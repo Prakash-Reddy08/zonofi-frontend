@@ -81,7 +81,7 @@ export const InvoicesScreen: React.FC = () => {
   const { timetoken } = actionDrawer;
   const appliedFilters = useAppSelector(getAppliedFilters);
   const currentTheme = useContext(ThemeContext);
-  const workspaceId = useAppSelector(getWorkspaceId)
+  const workspaceId = useAppSelector(getWorkspaceId);
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const selectedPrinci = useAppSelector(getSelectedPrincipalAccount);
   const sellerWorkspaceId = selectedPrinci?.principalWorkspaceId || workspaceId;
@@ -110,7 +110,20 @@ export const InvoicesScreen: React.FC = () => {
   const [endRecord, setEndRecord] = useState(20);
   const [totalCount, setTotalCount] = useState(0);
   const [selectedTab, setSelectedTab] = useState(0);
-  const [customerInviteId, setCustomerInviteId] = useState<string>('');
+  const [customerName, setCustomerName] = useState<string>('');
+  const [paymentReqPayloadDetails, setPaymentReqPayloadDetails] = useState<{
+    amount: number;
+    inviteId: string;
+    invoiceId: string;
+    docNumber: string;
+    invoiceDate: string;
+  }>({
+    amount: 0,
+    inviteId: '',
+    invoiceId: '',
+    docNumber: '',
+    invoiceDate: '',
+  });
 
   const [dateSelectionRange, setDateSelectionRange] = useState({
     startDate: new Date(moment().subtract(30, 'days').format('YYYY-MM-DD')),
@@ -328,29 +341,13 @@ export const InvoicesScreen: React.FC = () => {
     console.log('atleast i am here', type, data, text, isBot, onSuccess);
 
     try {
-
-      let updatedData= data;
-      updatedData = {
+      const message: any = {
         ...data,
-        conversation : { id: customerInviteId},
-        inviteId : customerInviteId
-      }
-
-      console.log('updatedData', updatedData, customerInviteId);
-
-      const message: MessagePayload = {
-        inviteId: customerInviteId,
-        type,
-        cAt: moment().valueOf(),
-        _v: 2,
-        data : updatedData,
         text,
         source: '',
       };
- 
-        
-        await publishBotMessage(sellerWorkspaceId, message, onSuccess);
-      
+
+      await publishBotMessage(sellerWorkspaceId, message, onSuccess);
     } catch (e) {
       console.error(e);
     }
@@ -544,7 +541,8 @@ export const InvoicesScreen: React.FC = () => {
                   setSortBy={setSortBy}
                   handleNavigate={navigateDetailPage}
                   selectedInvoiceIds={selectedInvoiceIds}
-                  setInviteId={setCustomerInviteId}
+                  setCustomerName={setCustomerName}
+                  setPaymentReqPayloadDetails={setPaymentReqPayloadDetails}
                 />
               ) : (
                 <EmptyView
@@ -567,7 +565,11 @@ export const InvoicesScreen: React.FC = () => {
       ) : (
         <DispatchNoteScreen />
       )}
-      <SendPaymentRequest onPublishMessage={onPublishMessage}/>
+      <SendPaymentRequest
+        customerName={customerName}
+        paymentReqPayloadDetails={paymentReqPayloadDetails}
+        onPublishMessage={onPublishMessage}
+      />
     </div>
   );
 };

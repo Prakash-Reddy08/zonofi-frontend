@@ -39,17 +39,27 @@ interface SendPaymentRequestMessage extends BotMessage {
 }
 
 interface SendPaymentRequestProps {
-  onPublishMessage  : (
+  onPublishMessage: (
     type: MessageType,
     data: any,
     text?: string,
     isBot?: boolean,
     onSuccess?: () => void
   ) => void;
+  paymentReqPayloadDetails: {
+    amount: number;
+    inviteId: string;
+    invoiceId: string;
+    docNumber: string;
+    invoiceDate: string;
+  };
+  customerName: string;
 }
 
 export const SendPaymentRequest: React.FC<SendPaymentRequestProps> = ({
+  customerName,
   onPublishMessage,
+  paymentReqPayloadDetails,
 }) => {
   const { theme } = React.useContext(ThemeContext);
   const styles = getStyles(theme);
@@ -122,31 +132,26 @@ export const SendPaymentRequest: React.FC<SendPaymentRequestProps> = ({
       invoiceDate: item.invoiceDate,
     }));
 
-    let sortedPaymentRequestPayload = sentPaymentRequestPayload
-      .sort((a, b) => {
-        const dateA = moment(a.invoiceDate);
-        const dateB = moment(b.invoiceDate);
-        return dateB.diff(dateA);
-      })
-      .map((item) => ({
-        ...item,
-        invoiceDate: moment(item.invoiceDate).format('Do MMM YYYY'),
-      }));
+    const sortedPaymentRequestPayload = [];
 
     if (mode.invoices.length === 0) {
-      sortedPaymentRequestPayload = {
+      sortedPaymentRequestPayload.push({
         //@ts-ignore
-        amount,
-        inviteId: currentChannel?.customerId,
-      };
+        amount: paymentReqPayloadDetails.amount,
+        inviteId: paymentReqPayloadDetails.inviteId,
+        invoiceId: paymentReqPayloadDetails.invoiceId,
+        docNumber: paymentReqPayloadDetails.docNumber,
+        invoiceDate: moment(paymentReqPayloadDetails.invoiceDate).format(
+          'Do MMM YYYY'
+        ),
+      });
     }
     const data: SendPaymentRequestMessage = {
       type: 'PaymentRequest',
       intent: 'PaymentRequest',
       ...(isIssue && { channelType: 'issue' }),
-      conversation: { id: currentChannel?.customerId || '' },
-      channelId: currentChannel?.id,
-      inviteId: currentChannel?.customerId || '',
+      conversation: { id: paymentReqPayloadDetails.inviteId },
+      inviteId: paymentReqPayloadDetails.inviteId,
       workspaceId: workspaceId,
       text: 'Payment Request',
       sendPaymentRequest: sortedPaymentRequestPayload,
@@ -159,7 +164,13 @@ export const SendPaymentRequest: React.FC<SendPaymentRequestProps> = ({
       //@ts-ignore
       data.sendPaymentRequest.invoice = mode.invoices;
     }
-    onPublishMessage(MessageType.PAYMENT, data, '', true, onCloseActionDrawer);
+    onPublishMessage(
+      MessageType.PAYMENT,
+      data,
+      'Payment Request',
+      true,
+      onCloseActionDrawer
+    );
   };
 
   const accordionData = [
@@ -169,6 +180,7 @@ export const SendPaymentRequest: React.FC<SendPaymentRequestProps> = ({
         'Enter the invoice amount and send the payment request. You can also manage your QR code image from here to receive the payment.',
       component: (
         <RequestPayment
+          amount={paymentReqPayloadDetails.amount}
           publishMessage={publishMessage}
           selected={selected}
           setSelected={setSelected}
@@ -177,23 +189,12 @@ export const SendPaymentRequest: React.FC<SendPaymentRequestProps> = ({
       ),
       showSearch: false,
     },
-    {
-      title: 'Send payment request for the pending invoices',
-      subtitle: 'Select invoices and send the payment request.',
-      component: (
-        <PendingInvoiceList
-          onContinue={onContinue}
-          searchKey={searchKey}
-          setToastMsg={setToastMsg}
-        />
-      ),
-      showSearch: true,
-    },
   ];
   return (
     <DrawerWrapper open={open} onClose={onCloseActionDrawer}>
       <main className="send-payment chat-drawer-main">
         <DrawerHeader
+          customerName={customerName}
           onCloseActionDrawer={onCloseActionDrawer}
           action={actionDrawer?.type || ''}
         />

@@ -7,11 +7,13 @@ import { Z_SVGS } from '../assets';
 interface DrawerHeaderProps {
   onCloseActionDrawer: () => void;
   action: string;
+  customerName: string;
 }
 
 export const DrawerHeader: React.FC<DrawerHeaderProps> = ({
   onCloseActionDrawer,
   action,
+  customerName,
 }) => {
   const { theme } = React.useContext(ThemeContext);
   const currentChannel = useAppSelector(getCurrentChannel);
@@ -26,12 +28,12 @@ export const DrawerHeader: React.FC<DrawerHeaderProps> = ({
         <span className="sub-heading" style={theme.fontConfig.semiBold}>
           <Avatar
             size="mini"
-            title={channelName}
+            title={customerName}
             id={id}
             emojiId={emojiId}
             variant={'user'}
           />
-          {` ${channelName}`}
+          {` ${customerName}`}
         </span>
       </div>
       <Z_SVGS.CloseCross

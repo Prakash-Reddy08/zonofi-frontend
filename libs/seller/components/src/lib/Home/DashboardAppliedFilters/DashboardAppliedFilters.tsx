@@ -288,7 +288,7 @@ export const DashboardAppliedFilters: React.FC<
           >
             {toTitleCase(item?.name)}
           </div>
-          {item?.options?.slice(0, 2)?.map((x) => (
+          {item?.options?.map((x) => (
             <>
               <div className="dashboard-applied-filter-vr-line" />
               <div

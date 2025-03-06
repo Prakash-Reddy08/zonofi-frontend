@@ -108,10 +108,21 @@ export const Settings: React.FC = () => {
       // @ts-ignore
       window.electron.setPreferences({
         ...pref,
-        userData: {
-          ...pref?.userData,
-          masterAlterId, // Saving masterAlterId to preferences
-          voucherAlterId, // Saving voucherAlterId to preferences
+        TEMP_PRODUCT_CUSTOMER_ALTERID: {
+          ...pref?.TEMP_PRODUCT_CUSTOMER_ALTERID,
+          [workspaceId]: masterAlterId,
+        },
+        PRODUCT_CUSTOMER_ALTERID: {
+          ...pref?.PRODUCT_CUSTOMER_ALTERID,
+          [workspaceId]: masterAlterId,
+        },
+        TEMP_VOUCHERS_ALTERID: {
+          ...pref?.TEMP_VOUqCHERS_ALTERID,
+          [workspaceId]: voucherAlterId,
+        },
+        VOUCHERS_ALTERID: {
+          ...pref?.VOUCHERS_ALTERID,
+          [workspaceId]: voucherAlterId,
         },
       });
     } catch (error) {
@@ -200,6 +211,7 @@ export const Settings: React.FC = () => {
         //@ts-ignore
         await window.electron.setPreferences({
           ...pref,
+
           settings: {
             ipAddress: config?.ipAddress,
             port: config?.port,
@@ -510,112 +522,61 @@ export const Settings: React.FC = () => {
         </div>
       ) : (
         <div>
-          {!Mapped && selectedErpType === 'CUSTOM' ? (
-            <div className="instructions">
-              <div className="setting_top_sec">
-                <h2>ZoSync Custom Setup</h2>
-                <p>Sync your data files with the ZoTok platform.</p>
-              </div>
-              <div className="inst_steps">
-                <h3>Step-by-Step Instructions:</h3>
-                <h5>Step 1:</h5>
-                <p>
-                  Go to the web app:{' '}
-                  <a href="https://app-prod.zono.digital" target="_blank">
-                    https://app-prod.zono.digital/
-                  </a>{' '}
-                  and configure column mapping settings.
-                  <br />
-                  Location: Setting / Import / ERP Data Sync / New Data Sync
-                </p>
-                <h5>Step 2: Upload the following Master files</h5>
-                <ul>
-                  <li>Customers</li>
-                  <li>Products</li>
-                  <li>Ledger</li>
-                  <li>Price Lists</li>
-                  <li>Invoices</li>
-                </ul>
-                <h5>Step 3:</h5>
-                <p>
-                  Once configuration is complete, return to this screen and
-                  click on "refresh configuration".
-                </p>
-                <div className="btn_sec">
-                  <button
-                    type="button"
-                    className="goToWebApp"
-                    onClick={handleGoToWebApp}
-                  >
-                    Go to Web App
-                  </button>
-                  <button
-                    type="button"
-                    className="checkConfiguration"
-                    onClick={handleCheckConfiguration}
-                  >
-                    Refresh Configuration
-                  </button>
-                </div>
-              </div>
+          <div>
+            <div className="setting_top_sec">
+              <h2>Settings</h2>
+              <p>
+                Choose a folder on your system to sync files, set frequency and type and sync
+              </p>
             </div>
-          ) : (
-            <div>
-              <div className="setting_top_sec">
-                <h2>Settings</h2>
-                <p>
-                  Setup host & port, sync frequency, which kind of vouchers to
-                  sync
-                </p>
-              </div>
-              <form onSubmit={handleSubmit}>
-                {selectedErpType === 'TALLY' ? (
-                  <TallyConfiguration
-                    config={config}
-                    masterStartDate={masterStartDate}
-                    voucherStartDate={voucherStartDate}
-                    startDate={startDate}
-                    setMasterStartDate={setMasterStartDate}
-                    setVoucherStartDate={setVoucherStartDate}
-                    setStartDate={setStartDate}
-                    onChangeVal={onChangeVal}
-                    productCustomerAlterId={productCustomerAlterId}
-                    vouchersAlterId={vouchersAlterId}
-                    isChanged={isChanged}
-                    salesOrderDate={startDate}
-                    setSalesOrderDate={setStartDate}
-                    latestAuditLogDate={config.latestAuditLogDate}
-                    masterAlterId={masterAlterId}
-                    voucherAlterId={voucherAlterId}
-                    handleMasterAlterIdChange={handleMasterAlterIdChange}
-                    handleVoucherAlterIdChange={handleVoucherAlterIdChange}
-                  />
-                ) : (
-                  <CustomConfiguration
-                    config={config}
-                    onChangeVal={onChangeVal}
-                    handleSelectFolder={handleSelectFolder}
-                    handleSalesSelectFolder={handleSalesSelectFolder}
-                    isSyncing={isSyncing}
-                    isChanged={isChanged}
-                    salesOrderDate={startDate}
-                    setSalesOrderDate={setStartDate}
-                    latestAuditLogDate={config.latestAuditLogDate}
-                    handleGoToWebApp={handleGoToWebApp}
-                    handleCheckConfiguration={handleCheckConfiguration}
-                    isCustomerMapped={isCustomerMapped}
-                    isProductMapped={isProductMapped}
-                    isLedgerMapped={isLedgerMapped}
-                    isInvoiceMapped={isInvoiceMapped}
-                    isPriceListMapped={isPriceListMapped}
-                    unmappedColumns={unmappedColumns}
-                  />
-                )}
-              </form>
-            </div>
-          )}
+            <form onSubmit={handleSubmit}>
+              {selectedErpType === 'TALLY' ? (
+                <TallyConfiguration
+                  config={config}
+                  masterStartDate={masterStartDate}
+                  voucherStartDate={voucherStartDate}
+                  startDate={startDate}
+                  setMasterStartDate={setMasterStartDate}
+                  setVoucherStartDate={setVoucherStartDate}
+                  setStartDate={setStartDate}
+                  onChangeVal={onChangeVal}
+                  productCustomerAlterId={productCustomerAlterId}
+                  vouchersAlterId={vouchersAlterId}
+                  isChanged={isChanged}
+                  salesOrderDate={startDate}
+                  setSalesOrderDate={setStartDate}
+                  latestAuditLogDate={config.latestAuditLogDate}
+                  masterAlterId={masterAlterId}
+                  voucherAlterId={voucherAlterId}
+                  handleMasterAlterIdChange={handleMasterAlterIdChange}
+                  handleVoucherAlterIdChange={handleVoucherAlterIdChange}
+                />
+              ) : (
+                <CustomConfiguration
+                  config={config}
+                  onChangeVal={onChangeVal}
+                  handleSelectFolder={handleSelectFolder}
+                  handleSalesSelectFolder={handleSalesSelectFolder}
+                  isSyncing={isSyncing}
+                  isChanged={isChanged}
+                  salesOrderDate={startDate}
+                  setSalesOrderDate={setStartDate}
+                  latestAuditLogDate={config.latestAuditLogDate}
+                  handleGoToWebApp={handleGoToWebApp}
+                  handleCheckConfiguration={handleCheckConfiguration}
+                  isCustomerMapped={isCustomerMapped}
+                  isProductMapped={isProductMapped}
+                  isLedgerMapped={isLedgerMapped}
+                  isInvoiceMapped={isInvoiceMapped}
+                  isPriceListMapped={isPriceListMapped}
+                  unmappedColumns={unmappedColumns}
+                />
+              )}
+            </form>
+          </div>
         </div>
       )}
     </div>
   );
+  
 };
