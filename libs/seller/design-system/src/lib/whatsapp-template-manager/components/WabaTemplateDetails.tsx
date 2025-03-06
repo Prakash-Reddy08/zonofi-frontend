@@ -151,7 +151,7 @@ export const WabaTemplateDetails: React.FC<WabaTemplateDetailsProps> = ({
                   ? 'Modify'
                   : ''}{' '}
                 Template{' '}
-                {`${whatsappTemplateDrawer?.screen === 'view' && 'Details'}`}
+                {`${whatsappTemplateDrawer?.screen === 'view' ? 'Details' : ''}`}
               </span>
             </div>
             <Button
