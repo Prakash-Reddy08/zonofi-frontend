@@ -15,6 +15,11 @@ import {
   getCurrentChannelId,
   getNotFoundChannelId,
   getCustomerThreads,
+  getGreaterThanChannelsFetchedForNotFoundChannel,
+  getLessThanChannelsFetchedForNotFoundChannel,
+  useLazyGetConnectedUsersDataApiQuery,
+  getWorkspaceId,
+  getAllConnectedWabaAccounts,
 } from '@zonofi/seller-rtk-store';
 import './threads-list-screen.scss';
 import {
@@ -46,9 +51,11 @@ export const ThreadsListScreen: React.FC = () => {
   const listRefGroupMessages = useRef<HTMLDivElement | null>(null);
 
   const [viewportWidth, setViewportWidth] = React.useState(window.innerWidth);
-
+  const [getConnectedWabaWahaAccounts] = useLazyGetConnectedUsersDataApiQuery();
+  const sellerWorkspaceId = useAppSelector(getWorkspaceId);
   const [searchParams] = useSearchParams();
   const paramChannelId = searchParams.get('channelId');
+  const connectedWabaAccounts = useAppSelector(getAllConnectedWabaAccounts);
 
   const setDetailsDrawer = (val: boolean) => {
     setDetailsDrawerState(val);
@@ -67,6 +74,12 @@ export const ThreadsListScreen: React.FC = () => {
   };
 
   const actionToastData = useAppSelector(getActionToastData);
+
+   React.useEffect(() => {
+    if(connectedWabaAccounts.length === 0) {
+      getConnectedWabaWahaAccounts({ sellerWorkspaceId });
+    }
+  }, []);
 
   useEffect(() => {
     if (paramChannelId) {
@@ -91,12 +104,15 @@ export const ThreadsListScreen: React.FC = () => {
     }
   }, [notFoundChannelId]);
 
+  const greaterThanChannelsFetchedForNotFoundChannel = useAppSelector(getGreaterThanChannelsFetchedForNotFoundChannel);
+  const lessThanChannelsFetchedForNotFoundChannel = useAppSelector(getLessThanChannelsFetchedForNotFoundChannel);
+
   useEffect(() => {
-    if (isChannelFound && notFoundChannelId) {
+    if (isChannelFound && notFoundChannelId && !greaterThanChannelsFetchedForNotFoundChannel && !lessThanChannelsFetchedForNotFoundChannel) {
       fetchChannelMetadataByUpdatedTimeGreaterThan(isChannelFound.updatedAt);
       fetchChannelMetadataByUpdatedTimeLessThan(isChannelFound.updatedAt);
     }
-  }, [customerThreads]);
+  }, [customerThreads, greaterThanChannelsFetchedForNotFoundChannel, lessThanChannelsFetchedForNotFoundChannel]);
 
   useEffect(() => {
     const handleResize = () => {

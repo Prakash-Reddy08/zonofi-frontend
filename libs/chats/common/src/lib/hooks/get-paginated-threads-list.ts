@@ -16,7 +16,7 @@ import { formatChannelMetaData } from '../functions';
 import { usePubNub } from 'pubnub-react';
 import Pubnub from 'pubnub';
 
-const BATCH_SIZE = 100;
+const BATCH_SIZE = 15;
 type ChannelDataEntry = Record<string, Partial<ChannelDetails>>;
 interface ChannelLastTimeMetadata {
   type: string;
