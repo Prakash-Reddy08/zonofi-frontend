@@ -15,6 +15,8 @@ import {
   getCurrentChannelId,
   getNotFoundChannelId,
   getCustomerThreads,
+  getGreaterThanChannelsFetchedForNotFoundChannel,
+  getLessThanChannelsFetchedForNotFoundChannel,
 } from '@zonofi/seller-rtk-store';
 import './threads-list-screen.scss';
 import {
@@ -89,12 +91,15 @@ export const ThreadsListScreen: React.FC = () => {
     }
   }, [notFoundChannelId]);
 
+  const greaterThanChannelsFetchedForNotFoundChannel = useAppSelector(getGreaterThanChannelsFetchedForNotFoundChannel);
+  const lessThanChannelsFetchedForNotFoundChannel = useAppSelector(getLessThanChannelsFetchedForNotFoundChannel);
+
   useEffect(() => {
-    if (isChannelFound && notFoundChannelId) {
+    if (isChannelFound && notFoundChannelId && !greaterThanChannelsFetchedForNotFoundChannel && !lessThanChannelsFetchedForNotFoundChannel) {
       fetchChannelMetadataByUpdatedTimeGreaterThan(isChannelFound.updatedAt);
       fetchChannelMetadataByUpdatedTimeLessThan(isChannelFound.updatedAt);
     }
-  }, [customerThreads]);
+  }, [customerThreads, greaterThanChannelsFetchedForNotFoundChannel, lessThanChannelsFetchedForNotFoundChannel]);
 
   useEffect(() => {
     const handleResize = () => {
