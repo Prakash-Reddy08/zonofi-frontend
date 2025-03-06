@@ -259,6 +259,7 @@ export const CampaignScreen: React.FC<{}> = () => {
             </div>
             <RevenueBreakdown
               data={revenueBreakdownData?.data}
+              totalOrderValue={revenueBreakdownData?.totalOrderValue}
               isDataLoading={revenueBreakdownData?.isLoading}
             />
           </div>

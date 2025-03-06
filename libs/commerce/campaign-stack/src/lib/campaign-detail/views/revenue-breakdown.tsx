@@ -18,6 +18,7 @@ interface RevenueBreakdownProps {
     value: number;
   }[];
   isDataLoading: boolean;
+  totalOrderValue: number
 }
 
 const COLORS = ['#4682B4', '#1E90FF', '#5F9EA0'];
@@ -25,8 +26,10 @@ const COLORS = ['#4682B4', '#1E90FF', '#5F9EA0'];
 export const RevenueBreakdown: React.FC<RevenueBreakdownProps> = ({
   data,
   isDataLoading,
+  totalOrderValue
 }) => {
   const [activeIndex, setActiveIndex] = useState(-1);
+  const totalValue = totalOrderValue
   const renderCustomLabel = ({ cx, cy }: any) => (
     <>
       <text
@@ -52,7 +55,7 @@ export const RevenueBreakdown: React.FC<RevenueBreakdownProps> = ({
     </>
   );
 
-  const totalValue = data.reduce((acc, item) => acc + item.value, 0);
+
 
   const renderLegend = (props: any) => {
     const { payload } = props;
