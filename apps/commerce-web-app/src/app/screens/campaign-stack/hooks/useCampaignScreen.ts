@@ -396,16 +396,16 @@ export const useCampaingScreen = () => {
         : 0,
       selfService:
         x?.orderSources?.agent?.value || x?.orderSources?.customer?.value
-          ? x?.orderSources?.agent?.value +
-            x?.orderSources?.customer?.value / 100
+          ? (x?.orderSources?.agent?.value +
+            x?.orderSources?.customer?.value) / 100
           : 0,
       campaign: x?.orderSources?.campaign?.value
         ? x?.orderSources?.campaign?.value / 100
         : 0,
       totalRevenue:
-      (x?.orderSources?.agent?.value + x?.orderSources?.customer?.value / 100) +
-        (x?.orderSources?.agent?.value / 100) +
-        (x?.orderSources?.campaign?.value / 100),
+      ((x?.orderSources?.agent?.value + x?.orderSources?.customer?.value) / 100) +
+        ((x?.orderSources?.agent?.value) / 100) +
+        ((x?.orderSources?.campaign?.value) / 100),
     })),
   };
 
