@@ -1,17 +1,29 @@
 /* eslint-disable-next-line */
-import React from 'react';
+import React, { useEffect } from 'react';
 import { SearchCard } from '../search-card/search-card';
 import { ThemeContext } from '@zonofi/shared';
 import { useContext } from 'react';
 import { GetStatus } from '@zonofi/zo-components';
+import { Button } from '@mui/material';
 
 export interface TemplateSearchCardProps {
   templateName: string;
   templateCategory: string;
+  setInitialJson: (initialJson: any) => void;
   templateStatus: string;
+  templateDetails: any;
   enableDivider: boolean;
   bgColor: string;
   fontColor: string;
+  whatsappTemplateDrawer: any;
+  setWhatsappTemplateDrawer: any;
+  selectedTab: number;
+  navigateToWhatsapp: (
+    templateDetails: any,
+    selectedTab: boolean,
+    updatedDate: any
+  ) => void;
+  updatedDate;
 }
 
 export const TemplateSearchCard: React.FC<TemplateSearchCardProps> = ({
@@ -21,43 +33,76 @@ export const TemplateSearchCard: React.FC<TemplateSearchCardProps> = ({
   enableDivider,
   bgColor,
   fontColor,
+  setInitialJson,
+  templateDetails,
+  whatsappTemplateDrawer,
+  setWhatsappTemplateDrawer,
+  selectedTab,
+  navigateToWhatsapp,
+  updatedDate,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
+
+  const selectedTabBool = selectedTab ? true : false;
+
+  useEffect(() => {
+    setInitialJson(templateDetails);
+  }, [templateDetails]);
+
   return (
     <SearchCard
       left={
         <div
           style={{
             display: 'flex',
-            flexDirection: 'row',
-            justifyContent: 'space-between',
-            alignItems: 'center',
+            flexDirection: 'column',
+            alignItems: 'flex-start',
             flex: 1,
           }}
         >
-          <div style={{ display: 'flex', flexDirection: 'column' }}>
+          <div
+            style={{
+              fontSize: '16px',
+              color: theme.text.primary,
+              fontFamily: theme.fontConfig.regular.fontFamily,
+              fontWeight: '600',
+              lineHeight: '22px',
+              justifyContent: 'center',
+            }}
+          >
+            {templateName}
+          </div>
+          <div
+            style={{
+              display: 'flex',
+              justifyContent: 'space-between',
+              alignItems: 'center',
+            }}
+          >
             <div
               style={{
-                fontSize: 16,
-                paddingBottom: 8,
+                fontSize: '12px',
                 color: theme.text.primary,
-                fontWeight: '600',
-                lineHeight: 22,
-                marginTop: -4,
-              }}
-            >
-              {templateName}
-            </div>
-            <div
-              style={{
-                fontSize: 12,
-                lineHeight: 16,
                 fontFamily: theme.fontConfig.regular.fontFamily,
-                color: theme.text.primary,
+                lineHeight: '16px',
+                justifyContent: 'center',
               }}
             >
               {templateCategory}
+            </div>
+            <div
+              style={{
+                display: 'flex',
+                justifyContent: 'center',
+                alignItems: 'center',
+              }}
+            >
+              <GetStatus
+                text={templateStatus}
+                bgColor={bgColor}
+                fontColor={fontColor}
+              />
             </div>
           </div>
         </div>
@@ -70,11 +115,18 @@ export const TemplateSearchCard: React.FC<TemplateSearchCardProps> = ({
             alignItems: 'center',
           }}
         >
-          <GetStatus
-            text={templateStatus}
-            bgColor={bgColor}
-            fontColor={fontColor}
-          />
+          <Button
+            variant="contained"
+            className="view-template-details"
+            style={{
+              fontFamily: theme.fontConfig.regular.fontFamily,
+            }}
+            onClick={() => {
+              navigateToWhatsapp(templateDetails, selectedTabBool, updatedDate);
+            }}
+          >
+            View Details
+          </Button>
         </div>
       }
       enableDivider={enableDivider}

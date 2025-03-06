@@ -5,16 +5,22 @@ import { RootState } from '../root';
 
 const CONFIQ_FEATURE_KEY = 'ConfigSettings';
 
+interface LastUpdated {
+  lastUpdated: string;
+  updatedDate: string;
+}
+
 interface ConfigState {
   catologueView: CatalogueView;
   fieldAutomationConfig: FieldAutomationConfig;
   refreshTemplateList: boolean;
-  lastUpdated?: string;
+  lastUpdated?: LastUpdated[];
 }
 
 const initialState: ConfigState = {
   catologueView: CatalogueView.ListView,
   refreshTemplateList: false,
+  lastUpdated: [],
   fieldAutomationConfig: {
     enableGeoTagging: false,
     geoFencingRadius: 100,
@@ -48,8 +54,24 @@ export const configSlice = createSlice({
     updateRefreshTemplateList(state, action: PayloadAction<boolean>) {
       state.refreshTemplateList = action.payload;
     },
-    updateLastUpdated(state, action: PayloadAction<string>) {
-      state.lastUpdated = action.payload;
+    updateLastUpdated(
+      state,
+      action: PayloadAction<{ lastUpdated: string; updatedDate: string }>
+    ) {
+      const { lastUpdated, updatedDate } = action.payload;
+      const existingEntryIndex = state.lastUpdated?.findIndex(
+        (entry) => entry.updatedDate === updatedDate
+      );
+      if (existingEntryIndex && existingEntryIndex !== -1) {
+        if (state.lastUpdated && state.lastUpdated[existingEntryIndex]) {
+          state.lastUpdated[existingEntryIndex] = {
+            ...state.lastUpdated[existingEntryIndex],
+            lastUpdated,
+          };
+        }
+      } else {
+        state.lastUpdated?.push({ lastUpdated, updatedDate });
+      }
     },
   },
   extraReducers: (builder) => {
@@ -87,8 +109,11 @@ export const configSlice = createSlice({
   },
 });
 
-export const { updateCatalogConfig, updateRefreshTemplateList } =
-  configSlice.actions;
+export const {
+  updateCatalogConfig,
+  updateRefreshTemplateList,
+  updateLastUpdated,
+} = configSlice.actions;
 
 export const getConfigState = (rootState: RootState): ConfigState =>
   rootState[CONFIQ_FEATURE_KEY];
