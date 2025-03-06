@@ -39,7 +39,10 @@ export const useWhatsappManager = () => {
     useLazyGetConnectedUsersDataApiQuery();
   const [createLinkUserApi, createLinkUserApiResponse] =
     useCreateLinkUserApiMutation();
-
+  const [errorHandler, setErrorHandler] = useState({
+    text: '',
+    message: '',
+  });
   const [createWabaAccountApi, createWabaAccountApiResponse] =
     useCreateLinkUserApiMutation();
 
@@ -48,7 +51,6 @@ export const useWhatsappManager = () => {
 
   const [deleteUserEntry, deleteUserEntryResonse] =
     useDeleteUserEntryMutation();
-
   const [makeWabaAsDefault, makeWabaAsDefaultResponse] =
     useMakeWabaAsDefaultMutation();
 
@@ -102,8 +104,8 @@ export const useWhatsappManager = () => {
   }, [createLinkUserApiResponse]);
 
   const onFetchQR = () => {
-    const alreadyExists = getConnectedUsersDataResponse?.data?.some(
-      (user) => user?.whatsappPhoneNo?.includes(phoneNumber)
+    const alreadyExists = getConnectedUsersDataResponse?.data?.some((user) =>
+      user?.whatsappPhoneNo?.includes(phoneNumber)
     );
     if (alreadyExists) {
       dispatch(
@@ -128,7 +130,6 @@ export const useWhatsappManager = () => {
       setInputDisabled(true);
       setIsEdit(true);
     }
-
   };
 
   const onChange = (key: string, val: any) => {
@@ -236,7 +237,7 @@ export const useWhatsappManager = () => {
         phone: '',
         profilePic: '',
       });
-      setWahaLinkQRCode(null)
+      setWahaLinkQRCode(null);
       setInputDisabled(false);
     }
   }, [isLinkWhatsappOpen]);
@@ -383,7 +384,31 @@ export const useWhatsappManager = () => {
     () => {}
   );
 
+  const handleValidationError = (text, message) => {
+    setErrorHandler({ text, message });
+  };
+
   const handleConnectWabaAccount = () => {
+    switch (true) {
+      case !wabaAccountDetails?.projectId:
+        handleValidationError('projectId', 'Project ID is required.');
+        return;
+
+      case !wabaAccountDetails?.email:
+        handleValidationError('WABAID', 'WABAID is required.');
+        return;
+
+      case !wabaAccountDetails?.password:
+        handleValidationError('password', 'Password is required.');
+        return;
+
+      default:
+        setErrorHandler({
+          text: 'apiFailure',
+          message: 'Provided user name or password is incorrect.',
+        });
+    }
+
     createWabaAccountApi({
       body: {
         workspaceId: workspaceId,
@@ -501,5 +526,7 @@ export const useWhatsappManager = () => {
     warningModal,
     setWarningModal,
     actionToastData,
+    errorHandler,
+    setErrorHandler,
   };
 };

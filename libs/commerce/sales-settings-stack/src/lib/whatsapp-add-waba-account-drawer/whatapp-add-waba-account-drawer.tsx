@@ -25,15 +25,17 @@ interface WhatappAddWabaAccountDrawerProps {
   options: option[];
   handleConnect: () => void;
   handleCreate: () => void;
-  handleShowError: () => void;
   isSuccess: boolean;
   value: string;
-  showError: boolean;
   disabled: boolean;
   isLoading: boolean;
   onChange: (key: string, val: any) => void;
   wabaAccountDetails: WabaAccountDetails;
   wabaResponse: string;
+  errorHandler: {
+    text: string;
+    message: string;
+  };
 }
 
 export const WhatsappAddWabaAccountDrawer: React.FC<
@@ -44,8 +46,6 @@ export const WhatsappAddWabaAccountDrawer: React.FC<
   options,
   handleConnect,
   handleCreate,
-  handleShowError,
-  showError,
   isSuccess,
   value,
   disabled,
@@ -53,12 +53,15 @@ export const WhatsappAddWabaAccountDrawer: React.FC<
   onChange,
   wabaAccountDetails,
   wabaResponse,
+  errorHandler,
 }) => {
   const [showPassword, setShowPassword] = React.useState<boolean>(false);
 
   const handlePasswordVisibility = () => {
     setShowPassword((prev) => !prev);
   };
+
+  console.log(errorHandler, 'errorHandler');
 
   return (
     <DrawerWrapperNew open={isOpen} onClose={onClose} width={'56%'}>
@@ -109,6 +112,7 @@ export const WhatsappAddWabaAccountDrawer: React.FC<
                 title="Project ID"
                 name="projectID"
                 onBlur={() => {}}
+                error={errorHandler?.text === 'projectId'}
                 required={true}
                 placeholder="Enter Project ID"
                 inputFieldProps={{
@@ -133,6 +137,7 @@ export const WhatsappAddWabaAccountDrawer: React.FC<
                 name="WABAID"
                 onBlur={() => {}}
                 required={true}
+                error={errorHandler?.text === 'WABAID'}
                 inputFieldProps={{
                   name: 'WABAID',
                   value: wabaAccountDetails?.email || '',
@@ -150,6 +155,7 @@ export const WhatsappAddWabaAccountDrawer: React.FC<
                 name="password"
                 onBlur={() => {}}
                 required={true}
+                error={errorHandler?.text === 'password'}
                 placeholder="Enter Your Password"
                 inputFieldProps={{
                   type: showPassword ? 'text' : 'password',
@@ -189,8 +195,8 @@ export const WhatsappAddWabaAccountDrawer: React.FC<
                 </div>
               </div>
             )}
-            {showError && (
-              <IncorrectCredsSnackbar errorTxt="Provided user name or password is incorrect." />
+            {errorHandler?.text && (
+              <IncorrectCredsSnackbar errorTxt={errorHandler?.message} />
             )}
             <div className="add-waba-account-drawer-body-button-container">
               <ZoButton
