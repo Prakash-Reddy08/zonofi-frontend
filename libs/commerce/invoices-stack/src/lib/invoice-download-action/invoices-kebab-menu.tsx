@@ -41,10 +41,15 @@ export const InvoicesKebabMenu: React.FC<InvoicesKebabMenuProps> = ({
               handleClose();
             }}
           >
-            {item.icon && (
-              <img src={item.icon} alt="icon" width={20} height={20} />
-            )}
-            <span>{item.text}</span>
+            <div style={{
+              display: 'flex',
+              gap: '8px',
+            }}>
+              {item.icon && (
+                <img src={item.icon} alt="icon" width={20} height={20} />
+              )}
+              <span>{item.text}</span>
+            </div>
           </MenuItem>
         ))}
       </Menu>

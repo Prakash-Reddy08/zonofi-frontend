@@ -7,8 +7,11 @@ import {
   CustomerLocationUpdateReq,
   CustomerLocationUpdateRes,
   VisitsRequest,
+  VisitsV2Res
 } from './visit-model';
 import { updateTodayVisitedCustomerIds } from './visit-slice';
+
+
 
 export const visitApi = Api.injectEndpoints({
   endpoints: (builder) => ({
@@ -33,7 +36,48 @@ export const visitApi = Api.injectEndpoints({
                 '[]'
               )
             ) {
-              const visitedCustomerIds = response.data.visits
+              const visitedCustomerIds = response.data?.visits
+                .filter(
+                  (visit) =>
+                    moment(visit.visitedDateTime).format('YYYY-MM-DD') ===
+                    moment().format('YYYY-MM-DD')
+                )
+                .map(
+                  (visit) => visit?.customerId || visit?.customerDetails?.id
+                );
+              dispatch(
+                updateTodayVisitedCustomerIds({
+                  append: false,
+                  payload: visitedCustomerIds,
+                })
+              );
+            }
+          })
+          .catch((error) => console.log('visit error', error));
+      },
+    }),
+    getWebVisits: builder.query<VisitsV2Res[], VisitsRequest>({
+      query: (args) => {
+        const newArgs = { ...args, random: Math.random() };
+        return {
+          url: `hub/reports/api/v2/salesmen-detail-report/${args.sellerWorkspaceId}`,
+          method: 'GET',
+          params: newArgs,
+        };
+      },
+      onQueryStarted(request, { dispatch, queryFulfilled }) {
+        queryFulfilled
+          .then((response) => {
+            if (
+              !request.customerId &&
+              moment(moment().format('YYYY-MM-DD')).isBetween(
+                moment(request.startDate),
+                moment(request.endDate),
+                undefined,
+                '[]'
+              )
+            ) {
+              const visitedCustomerIds = response.data.map((x) => x?.visits)?.flat()
                 .filter(
                   (visit) =>
                     moment(visit.visitedDateTime).format('YYYY-MM-DD') ===
@@ -82,6 +126,7 @@ export const visitApi = Api.injectEndpoints({
 
 export const {
   useLazyGetVisitsQuery,
+  useLazyGetWebVisitsQuery,
   useGetVisitsQuery,
   useRecordVisitMutation,
   useCustomerLocationUpdateMutation,
