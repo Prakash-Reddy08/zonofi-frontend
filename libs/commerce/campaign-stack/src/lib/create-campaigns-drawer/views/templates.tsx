@@ -112,6 +112,53 @@ export const Templates: React.FC<TemplatesProps> = ({
           </div>
         </div>
       </div>
+    ) : template?.productView === 'CUSTOM' ? (
+      <div
+        className="campaign-template-list-item"
+        style={{ backgroundImage: `url(${ChatSVGS.ChatBackground})` }}
+        onClick={() => {
+          setSelectedTemplate_ && setSelectedTemplate_(template);
+          goBack && goBack();
+        }}
+      >
+        <div className="campaign-template-list-item-header-content">
+          <TexWithTruncate
+            title={template?.campaignTitle}
+            fontStyle={'semibold'}
+            color="#fff"
+            fontSize={12}
+            truncateValue={36}
+          />
+          <div className="campaign-template-list-item-header-content-button-custom">
+            <GetString text={'Custom'} fontSize="10px" fontColor="#fff" />
+          </div>
+        </div>
+
+        <div className="campaign-template-list-item-card">
+          <div className="campaign-template-list-item-normal">
+            <div>
+              <div className="campaign-template-list-item-normal-content">
+                <img
+                  src={SHARED_SVGS.CampaignDefaultTemplate}
+                  className="campaign-template-list-item-header"
+                />
+                <div className="campaign-template-list-item-content">
+                  <div>
+                    {processText(
+                      {
+                        messages: template?.messages,
+                        templateDescription:
+                          template?.templateDescription ?? '',
+                      },
+                      theme
+                    )}
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
     ) : (
       <div
         className="campaign-template-list-item"
