@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import './whatsapp-templates-details.scss';
 import { WabaTemplatesDetailsHeader } from './components/WabaTemplateDetailsHeader';
 import { WabaTemplatesDetailsInformation } from './components/WabaTemplateDetailsInformation';
@@ -12,11 +12,16 @@ import {
 } from '@zonofi/shared';
 import { AppliedSmartFilterView } from '../applied-smart-filter-view/applied-smart-filter-view';
 import { useWhatsappTemplate } from './components/useWhatsappTemplate';
-import { color, fontSize, height } from '@mui/system';
 import { WabaTemplateDetails } from './components/WabaTemplateDetails';
-import { EmptyView } from '@zonofi/commerce-design-system';
 import { Toast, ToastType } from '../toast/toast';
-import { useTemplateCustomMutation } from '@zonofi/seller-rtk-store';
+import {
+  dispatch,
+  getSearchKey,
+  updateSearchKey,
+  useAppSelector,
+  useSearchTemplateMutation,
+} from '@zonofi/seller-rtk-store';
+import { TemplateSearchCard } from '../template-search-card/template-search-card';
 
 export interface TostMsg {
   toast: boolean;
@@ -28,6 +33,7 @@ export interface TostMsg {
 
 export const WhatsappTemplateDetailsScreen: React.FC = () => {
   const tabs = ['Default Templates', 'Custom Templates'];
+  const searchText = useAppSelector(getSearchKey);
 
   const {
     getRowData,
@@ -51,9 +57,16 @@ export const WhatsappTemplateDetailsScreen: React.FC = () => {
     handleGetTemplateList,
     templateCustom,
     templateCustomResponse,
+    getStatusLabel,
+    getColor,
+    workspaceId,
+    id,
   } = useWhatsappTemplate();
 
   console.log('Initial Json : ', initialJson);
+
+  const [searchTemplateListApi, searchTemplateListResponse] =
+    useSearchTemplateMutation();
 
   // useEffect(() => {
   //   const timer = setTimeout(() => {
@@ -70,6 +83,69 @@ export const WhatsappTemplateDetailsScreen: React.FC = () => {
     extraComponents: null,
   });
 
+  const [showSearchCard, setShowSearchCard] = useState<boolean>(false);
+  const [isSearchShow, setIsSearchShow] = useState(false);
+
+  const templateListData = useMemo(() => {
+    return isSearchShow && searchTemplateApiResponse?.isSuccess
+      ? searchTemplateApiResponse?.data?.wabaTemplates
+      : getTemplateListDataResponse?.data?.wabaTemplates;
+  }, [isSearchShow, searchTemplateApiResponse, getTemplateListDataResponse]);
+
+  const getTemplatesSearchList = (eventType) => {
+    if (eventType === 'searchTerm') {
+      searchTemplateListApi({
+        sellerWorkspaceId: workspaceId,
+        payload: {
+          wabaId: id,
+          platformFlag: selectedTab === 0 ? true : false,
+          sellerWorkSpaceId: workspaceId,
+          pageNo: pageNo,
+          pageSize: 300,
+          searchKey: searchText || '',
+        },
+      });
+    } else {
+      handleGetTemplateList();
+      setIsSearchShow(false);
+    }
+  };
+
+  const renderSearchCard = (item: any) => {
+    return (
+      <TemplateSearchCard
+        templateName={
+          item?.templateName ||
+          item?.templateDetails?.name ||
+          item?.templateBody?.name
+        }
+        templateCategory={
+          item?.category ||
+          item?.tempmateDetails?.category ||
+          item?.templateBody?.category
+        }
+        templateStatus={
+          getStatusLabel(item?.status) ||
+          getStatusLabel(item?.templateDetails?.status)
+        }
+        bgColor={
+          getColor(
+            getStatusLabel(item?.templateDetails?.status || item?.status)
+          ).bgColor
+        }
+        fontColor={
+          getColor(
+            getStatusLabel(item?.templateDetails?.status || item?.status)
+          ).fontColor
+        }
+        enableDivider={true}
+      />
+    );
+  };
+
+  const handleKeyEnter = () => {
+    setShowSearchCard(false);
+  };
   const CreateTemplate = () => {
     return (
       <div
@@ -136,6 +212,18 @@ export const WhatsappTemplateDetailsScreen: React.FC = () => {
     searchTemplateApiResponse,
   ]);
 
+  useEffect(() => {
+    if (searchText?.length > 2) {
+      console.log('Search Text : ', searchText);
+      console.log('templateData = ', templateListData);
+      setShowSearchCard(true);
+      getTemplatesSearchList('searchTerm');
+    }
+    if (searchText?.length === 0) {
+      setIsSearchShow(false);
+    }
+  }, [searchText]);
+
   return (
     <div className="waba-templates-details">
       <WabaTemplatesDetailsHeader wabaTemplateList={wabaTemplateList} />
@@ -193,6 +281,16 @@ export const WhatsappTemplateDetailsScreen: React.FC = () => {
               ),
               setPageSize: setPageSize,
               pageSize: pageSize,
+            }}
+            search={{
+              renderSearchCard: renderSearchCard,
+              handleKeyEnter: handleKeyEnter,
+              showSearchCard: showSearchCard,
+              searchData: templateListData ?? [],
+              isLoading: searchTemplateListResponse?.isLoading,
+              onCancelSearch: () => dispatch(updateSearchKey('')),
+              placeholderText:
+                'Search by Template name, Template Category, Template Status',
             }}
             extraJSXElements={selectedTab ? [<CreateTemplate />] : []}
           />

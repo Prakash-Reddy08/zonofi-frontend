@@ -368,6 +368,8 @@ export const useWhatsappTemplate = () => {
     initialJson: memoizedInitialJson,
     setInitialJson: setinitialJson,
     pageNo,
+    getStatusLabel,
+    getColor,
     setPageNo,
     pageSize,
     setPageSize,
@@ -381,5 +383,7 @@ export const useWhatsappTemplate = () => {
     handleGetTemplateList,
     templateCustom,
     templateCustomResponse,
+    workspaceId,
+    id
   };
 };
