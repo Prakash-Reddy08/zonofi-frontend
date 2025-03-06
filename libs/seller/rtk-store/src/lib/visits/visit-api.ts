@@ -7,6 +7,7 @@ import {
   CustomerLocationUpdateReq,
   CustomerLocationUpdateRes,
   VisitsRequest,
+  VisitsV2Res
 } from './visit-model';
 import { updateTodayVisitedCustomerIds } from './visit-slice';
 
@@ -14,7 +15,7 @@ import { updateTodayVisitedCustomerIds } from './visit-slice';
 
 export const visitApi = Api.injectEndpoints({
   endpoints: (builder) => ({
-    getVisits: builder.query<VisitsRes[], VisitsRequest>({
+    getVisits: builder.query<VisitsRes, VisitsRequest>({
       query: (args) => {
         const newArgs = { ...args, random: Math.random() };
         return {
@@ -35,7 +36,7 @@ export const visitApi = Api.injectEndpoints({
                 '[]'
               )
             ) {
-              const visitedCustomerIds = response.data.map((x) => x?.visits)?.flat()
+              const visitedCustomerIds = response.data?.visits
                 .filter(
                   (visit) =>
                     moment(visit.visitedDateTime).format('YYYY-MM-DD') ===
@@ -55,7 +56,7 @@ export const visitApi = Api.injectEndpoints({
           .catch((error) => console.log('visit error', error));
       },
     }),
-    getWebVisits: builder.query<VisitsRes[], VisitsRequest>({
+    getWebVisits: builder.query<VisitsV2Res[], VisitsRequest>({
       query: (args) => {
         const newArgs = { ...args, random: Math.random() };
         return {
