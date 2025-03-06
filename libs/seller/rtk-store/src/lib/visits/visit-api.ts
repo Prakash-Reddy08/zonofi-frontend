@@ -77,8 +77,8 @@ export const visitApi = Api.injectEndpoints({
                 '[]'
               )
             ) {
-              const visitedCustomerIds = response.data.visits
-                .filter(
+              const visitedCustomerIds = response.data.map((x) => x?.visits)?.flat()
+                ?.filter(
                   (visit) =>
                     moment(visit.visitedDateTime).format('YYYY-MM-DD') ===
                     moment().format('YYYY-MM-DD')
