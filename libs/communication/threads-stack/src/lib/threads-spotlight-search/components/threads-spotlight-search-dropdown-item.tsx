@@ -39,7 +39,7 @@ export const ThreadsSpotlightSearchDropdownItem = forwardRef<
   ) => {
     const phoneNumber = (phone: string) => {
       if (phone && phone.charAt(0) === '0')
-        return '+' + phone.slice(1, phone.length - 1);
+        return '+' + phone.slice(1, phone.length);
     };
 
     const toCamelCase = (str: string) => {
