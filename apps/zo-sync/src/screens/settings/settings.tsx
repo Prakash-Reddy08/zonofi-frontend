@@ -77,8 +77,8 @@ export const Settings: React.FC = () => {
   const [isLedgerMapped, setIsLedgerMapped] = useState(false);
   const [isInvoiceMapped, setIsInvoiceMapped] = useState(false);
   const [isPriceListMapped, setIsPriceListMapped] = useState(false);
-  const [masterAlterId, setMasterAlterId] = useState<string>('');
-  const [voucherAlterId, setVoucherAlterId] = useState<string>('');
+  const [masterAlterId, setMasterAlterId] = useState<string>('0');
+  const [voucherAlterId, setVoucherAlterId] = useState<string>('0');
 
   useEffect(() => {
     const fetchPreferences = async () => {
@@ -163,21 +163,6 @@ export const Settings: React.FC = () => {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-
-    // if (
-    //   selectedErpType === 'TALLY' &&
-    //   !config.isSyncMaster &&
-    //   !config.isSyncVoucher
-    // ) {
-    //   toast.error(
-    //     'Please select at least one checkbox before saving changes.',
-    //     {
-    //       position: 'top-right',
-    //       autoClose: 3000,
-    //     }
-    //   );
-    //   return;
-    // }
 
     try {
       dispatch(

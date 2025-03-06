@@ -59,11 +59,14 @@ interface TripData {
   clockouttime: string;
   numberOfOrders: number;
 }
-export interface VisitsRes {
+export interface VisitsV2Res {
   visits: VisitResponse[];
   tripData: TripData
 }
 
+export interface VisitsRes {
+  visits: VisitResponse[];
+}
 export interface VisitsRequest {
   customerId?: string;
   teamMemberId?: string;

@@ -49,12 +49,18 @@ const TallyConfiguration: React.FC<Props> = ({
   
 
   const CustomDateInput = React.forwardRef(
-    ({ value, onClick, displayValue }: any, ref) => (
+    ({ value, onClick, displayValue, configKey }: any, ref) => (
       <div onClick={onClick} className="custom-date-input">
         <span className={`date-placeholder ${value ? 'filled' : 'empty'}`}>
           {displayValue
             ? moment(displayValue).format('YYYY-MM-DD HH:mm:ss')
-            : value || 'YYYY-MM-DD'}
+            : value
+            ? moment(value).format('YYYY-MM-DD')
+            : configKey === 'startDate'
+            ? moment(config.startDate).format('YYYY-MM-DD')
+            : configKey === 'voucherStartDate'
+            ? moment(config.voucherStartDate).format('YYYY-MM-DD')
+            : 'YYYY-MM-DD'}
         </span>
         <img
           src={ZO_SVGS.Calendar}
@@ -150,7 +156,7 @@ const TallyConfiguration: React.FC<Props> = ({
       <div className="tallySettingTopSectioon">
         <h3 className="head">Import</h3>
         <div className="tallyDetails">
-          <div className="masterDatesection">
+          <div className="masterDatesection" style={{borderBottom:0}}>
             {!productCustomerAlterId && (
               <div className="form-group">
                 <label htmlFor="startDate">Master Start Date:</label>
@@ -165,29 +171,31 @@ const TallyConfiguration: React.FC<Props> = ({
                   }}
                   dateFormat="yyyy-MM-dd"
                   placeholderText="YYYY-MM-DD"
-                  customInput={<CustomDateInput />}
+                  customInput={<CustomDateInput configKey="startDate" />}
                 />
               </div>
             )}
             {/* {!vouchersAlterId && ( */}
-            <div className="form-group">
-              <label htmlFor="voucherStartDate">Voucher Start Date:</label>
-              <DatePicker
-                selected={voucherStartDate}
-                onChange={(date: Date | null) => {
-                  if (date) {
-                    setVoucherStartDate(date);
-                    onChangeVal(
-                      'voucherStartDate',
-                      moment(date).format('YYYYMMDD')
-                    );
-                  }
-                }}
-                dateFormat="yyyy-MM-dd"
-                placeholderText="YYYY-MM-DD"
-                customInput={<CustomDateInput />}
-              />
-            </div>
+            {!vouchersAlterId && (
+              <div className="form-group">
+                <label htmlFor="voucherStartDate">Voucher Start Date:</label>
+                <DatePicker
+                  selected={voucherStartDate}
+                  onChange={(date: Date | null) => {
+                    if (date) {
+                      setVoucherStartDate(date);
+                      onChangeVal(
+                        'voucherStartDate',
+                        moment(date).format('YYYYMMDD')
+                      );
+                    }
+                  }}
+                  dateFormat="yyyy-MM-dd"
+                  placeholderText="YYYY-MM-DD"
+                  customInput={<CustomDateInput configKey="voucherStartDate" />}
+                />
+              </div>
+            )}
             <div className="custom-checkbox-group">
               <label>Data:</label>
               {/* <span className="semiCol">:</span> */}
