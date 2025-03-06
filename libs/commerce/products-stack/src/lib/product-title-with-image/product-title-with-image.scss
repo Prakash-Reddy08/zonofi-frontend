@@ -22,7 +22,7 @@
 
 .product-title-with-image-info {
   min-width: 180px;
-  max-width: 180px;
+  max-width: inherit;
   display: flex;
   flex-direction: column;
   gap: 2px;

@@ -442,7 +442,7 @@ export const ProductCategoryMap: React.FC<ProductCategoryMapProps> = ({
               <img
                 src={
                   selectedCategoryCodes?.includes(item?.categoryCode) &&
-                  !_.isEmpty(selectedCategoryCodes)
+                    !_.isEmpty(selectedCategoryCodes)
                     ? SVGS.Checked
                     : SVGS.DefaultCheck
                 }
@@ -457,7 +457,7 @@ export const ProductCategoryMap: React.FC<ProductCategoryMapProps> = ({
                 }}
               />
             )}
-           
+
             <Text
               style={{
                 fontSize: 14,
@@ -524,11 +524,11 @@ export const ProductCategoryMap: React.FC<ProductCategoryMapProps> = ({
         >
           {categoryActionType === 'assign'
             ? categoriesList?.map((category) =>
-                renderOptionsRecursively(category, 0)
-              )
+              renderOptionsRecursively(category, 0)
+            )
             : selectedCategoriesList?.map((category) =>
-                renderOptionsRecursively(category, 0)
-              )}
+              renderOptionsRecursively(category, 0)
+            )}
         </ScrollView>
       </View>
     );
@@ -536,16 +536,66 @@ export const ProductCategoryMap: React.FC<ProductCategoryMapProps> = ({
 
   return (
     <CustomFooter
+      footerWidth='100%'
+      customInnerStyles={{
+        height:'70px',
+        paddingLeft:16,
+        paddingRight:16,
+        borderRadius:'8px'
+      }}
+      // left={
+      //   <Text
+      //     style={{
+      //       // color: theme.text.primary,
+      //       color: '#fff',
+      //       fontFamily: theme.fontConfig.regular.fontFamily,
+      //       fontSize: 16,
+      //     }}
+      //   >{`${selectedIds.length} Products Selected`}</Text>
+      // }
       left={
-        <Text
-          style={{
-            color: theme.text.primary,
-            fontFamily: theme.fontConfig.bold.fontFamily,
-          }}
-        >{`${selectedIds.length} Products Selected`}</Text>
+        <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+          <Text
+            style={{
+              color: '#fff',
+              fontFamily: theme.fontConfig.regular.fontFamily,
+              fontSize: 16,
+              marginRight: 16, 
+            }}
+          >{`${selectedIds.length} Products Selected`}</Text>
+          
+          <TouchableOpacity onPress={() => setSelectedIds([])}
+            style={[
+              styles[''],
+              {
+                backgroundColor: '#f7cfc5',
+                borderColor: '#dd360c',
+                borderWidth: 1,
+                borderStyle: 'solid',
+                borderRadius: 4,
+                paddingHorizontal:20,
+                paddingVertical:10,
+                display: 'flex',
+                justifyContent: 'center',
+                gap: 8,
+              },
+            ]}
+            >
+            <Text
+              style={{
+                color: '#dd360c',
+                  ...theme.fontConfig.regular,
+                fontSize: 14,
+                textAlign:'center'
+              }}
+            >
+              Clear Selection
+            </Text>
+          </TouchableOpacity>
+        </View>
       }
       right={
-        <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', paddingRight:16, }}>
           <TouchableOpacity>
             <Hoverable>
               {({ hovered }) => (
@@ -559,9 +609,11 @@ export const ProductCategoryMap: React.FC<ProductCategoryMapProps> = ({
                         styles['buttonStyle'],
                         {
                           backgroundColor:
-                            hovered || popup ? '#e8f4fb' : 'transparent',
+                            hovered || popup ? '#e8f4fb' : '#fff',
                           borderColor:
-                            hovered || popup ? '#78c4ef' : 'transparent',
+                            hovered || popup ? '#78c4ef' : '#78c4ef',
+                          width: 120,
+                          height: 44,
                         },
                       ]}
                     >
@@ -579,7 +631,7 @@ export const ProductCategoryMap: React.FC<ProductCategoryMapProps> = ({
                       <Text
                         style={{
                           color: hovered || popup ? '#33A7E8' : '#9ca3b3',
-                          fontFamily: theme.fontConfig.medium.fontFamily,
+                          fontFamily: theme.fontConfig.regular.fontFamily,
                           marginBottom: 3,
                           fontSize: 14,
                           marginRight: 3,
@@ -639,7 +691,18 @@ export const ProductCategoryMap: React.FC<ProductCategoryMapProps> = ({
             style={[
               styles['subContainer'],
               {
-                backgroundColor: 'transparent',
+                backgroundColor: '#f7cfc5',
+                borderColor: '#dd360c',
+                borderWidth: 1,
+                borderStyle: 'solid',
+                borderRadius: 4,
+                width: '120px',
+                height: '44px',
+                minHeight: '44px',
+                display: 'flex',
+                justifyContent: 'center',
+                gap: 8,
+                marginLeft:16,
               },
             ]}
             onPress={() => {
@@ -647,26 +710,19 @@ export const ProductCategoryMap: React.FC<ProductCategoryMapProps> = ({
               setCategoryEdit(false);
             }}
           >
-            <CustomSvg
-              svg={SVGS.RejectCross}
-              colors={{
-                fill: '#44546F',
-              }}
-              height={16}
-              width={16}
-            />
+
             <Text
               style={[
                 {
                   fontSize: 14,
-                  marginLeft: 5,
-                  color: '#44546F',
-                  ...theme.fontConfig.medium,
+                  color: '#dd360c',
+                  ...theme.fontConfig.regular,
                 },
               ]}
             >
               Cancel
             </Text>
+            <Icon name="close" type="antdesign" size={20} color="#dd360c" />
           </TouchableOpacity>
           <View style={[styles['subContainer']]}>
             <Button
@@ -694,14 +750,14 @@ export const ProductCategoryMap: React.FC<ProductCategoryMapProps> = ({
                   }
                 }
               }}
-              isLeftIcon={true}
+              isLeftIcon={false}
               icon={
                 <Icon
                   type="antdesign"
                   name="check"
                   color={'#fff'}
                   size={20}
-                  style={{ marginRight: 10 }}
+                  style={{ marginLeft: 8 }}
                 />
               }
               disabled={_.isEmpty(selectedCategoryCodes)}
@@ -762,24 +818,24 @@ const styles = EStyleSheet.create({
   },
   subContainer: {
     flexDirection: 'row',
-    height: 35,
+    height: 44,
     width: 120,
     alignItems: 'center',
-    paddingLeft: 10,
-    marginLeft: 10,
+    paddingLeft: 16,
+    // marginLeft: 10,
   },
   buttonContainer: {
-    borderRadius: 3.5,
-    height: 33,
-    width: 88,
+    borderRadius: 4,
+    height: 44,
+    width: 120,
     flexDirection: 'row',
     justifyContent: 'center',
     alignItems: 'center',
   },
   buttonText: {
-    ...fontConfig.default.semiBold,
+    ...fontConfig.default.regular,
     color: colors.white.color,
-    fontSize: 16,
+    fontSize: 14,
     textAlign: 'center',
   },
 });

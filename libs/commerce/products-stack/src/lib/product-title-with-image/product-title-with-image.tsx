@@ -19,8 +19,17 @@ export const ProductTitleWithImage: React.FC<ProductTitleWithImageProps> = ({
   // **Determine how many tags to show based on screen width**
   const [visibleTagsCount, setVisibleTagsCount] = useState(2);
 
+  // const updateVisibleTags = () => {
+  //   setVisibleTagsCount(window.innerWidth < 1279 ? 1 : 2);
+  // };
   const updateVisibleTags = () => {
-    setVisibleTagsCount(window.innerWidth < 1279 ? 1 : 2);
+    if (window.innerWidth < 1279) {
+      setVisibleTagsCount(1);
+    } else if (window.innerWidth >= 1280 && window.innerWidth <= 1479) {
+      setVisibleTagsCount(2);
+    } else {
+      setVisibleTagsCount(3);
+    }
   };
 
   useEffect(() => {

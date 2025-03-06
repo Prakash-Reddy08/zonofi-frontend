@@ -935,11 +935,14 @@ export const ProductsList: React.FC<ProductsListProps> = ({
                 : '#631805',
               borderColor: colors.transparent.color,
               borderRadius: 4,
+              // paddingVertical:4,
+              // paddingHorizontal:8,
             }}
             isBold={false}
             label={product.enabled ? 'Active' : 'Inactive'}
             borderless={true}
-            letterSpacing={true}
+            letterSpacing={false}
+            variant="small"
           />
         ),
         taxCategory: product.taxCategory.name,
