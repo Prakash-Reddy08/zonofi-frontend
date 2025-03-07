@@ -83,6 +83,9 @@ export enum ListInputItemOptions {
   promotionsbyStatus = 'By Status',
   promotionsbyMode = 'By Mode',
   promotionsbyType = 'By Type',
+  TemplateStatus = 'Template Status',
+  Language = 'Language',
+  TemplateCategory = 'Template Category',
 }
 
 export enum TreeInputItemOptions {
