@@ -90,7 +90,7 @@ export const AddToCartBtn: React.FC<AddToCartBtnProps> = ({
           handleDelete();
         }}
         className="create-order-cart-qty-wrapper-remove-btn"
-        endIcon={<SHARED_SVGS.DeleteIconRed />}
+        endIcon={<SHARED_SVGS.DeleteIconRedComponent />}
       />
     </div>
   );

@@ -380,7 +380,7 @@ import { ReactComponent as EnterKey } from './svgs/enter-key.svg';
 import { ReactComponent as DeleteKey } from './svgs/delete-key.svg';
 import { ReactComponent as MinusIconBlue } from './svgs/minus-icon-blue.svg';
 import { ReactComponent as PlusIconBlue } from './svgs/add-icon-blue.svg';
-// import { ReactComponent as DeleteIconRed } from './svgs/delete-icon-red.svg';
+import { ReactComponent as DeleteIconRedComponent } from './svgs/delete-icon-red-small.svg';
 import { ReactComponent as DiscountTag } from './svgs/discount-tag.svg';
 import { ReactComponent as AddIcon } from './svgs/Add.svg';
 import { ReactComponent as InfoIconValue } from './svgs/Info_white.svg';
@@ -798,4 +798,5 @@ export const SHARED_SVGS = {
   UpArrowGrey,
   DefaultCheckComponent,
   CheckedComponent,
+  DeleteIconRedComponent,
 };
