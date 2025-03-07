@@ -468,9 +468,9 @@ export const Settings: React.FC = () => {
       console.log('Preferences Response:', pref);
 
       setProductCustomerAlterId(
-        pref?.PRODUCT_CUSTOMER_ALTERID?.[workspaceId] || null
+        Number(pref?.PRODUCT_CUSTOMER_ALTERID?.[workspaceId]) || null
       );
-      setVouchersAlterId(pref?.VOUCHERS_ALTERID?.[workspaceId] || null);
+      setVouchersAlterId(Number(pref?.VOUCHERS_ALTERID?.[workspaceId]) || null);
 
       dispatch(
         updatePreferences({
@@ -499,6 +499,8 @@ export const Settings: React.FC = () => {
     });
   }, [workspaceId]);
 
+  console.log('vouchersAlterId', vouchersAlterId);
+
   return (
     <div className="settings">
       {loading ? (
@@ -511,7 +513,8 @@ export const Settings: React.FC = () => {
             <div className="setting_top_sec">
               <h2>Settings</h2>
               <p>
-                Choose a folder on your system to sync files, set frequency and type and sync
+                Choose a folder on your system to sync files, set frequency and
+                type and sync
               </p>
             </div>
             <form onSubmit={handleSubmit}>
@@ -563,5 +566,4 @@ export const Settings: React.FC = () => {
       )}
     </div>
   );
-  
 };

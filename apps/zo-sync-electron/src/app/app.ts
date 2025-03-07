@@ -684,25 +684,34 @@ export default class App {
 
     // Handler for folder selection
     ipcMain.handle('selectFolder', async () => {
+      const savedPreferences = loadPreferences();
+      let lastFolderPath = savedPreferences?.settings?.folderPath;
       const result = await dialog.showOpenDialog({
         properties: ['openDirectory'],
+        defaultPath: lastFolderPath || app.getPath('documents'),
       });
-
+    
       if (result.canceled) {
         return { success: false, folderPath: null };
       }
+    
+      lastFolderPath = result.filePaths[0];
       return { success: true, folderPath: result.filePaths[0] };
     });
-
+    
     ipcMain.handle('selectSalesFolder', async () => {
+      const savedPreferences = loadPreferences();
+      let lastSalesFolderPath = savedPreferences?.settings?.salesFolderPath;
       const result = await dialog.showOpenDialog({
         properties: ['openDirectory'],
+        defaultPath: lastSalesFolderPath || app.getPath('documents'),
       });
-      console.log('reached');
-
+    
       if (result.canceled) {
-        return { success: false, folderPath: null };
+        return { success: false, salesFolderPath: null };
       }
+    
+      lastSalesFolderPath = result.filePaths[0];
       return { success: true, salesFolderPath: result.filePaths[0] };
     });
 

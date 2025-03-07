@@ -6,6 +6,7 @@ import { useCompanies } from './useCompanies';
 export const Companies: React.FC = () => {
   const {
     loading,
+    orderLoading,
     isOnline,
     SyncData,
     Syncing,
@@ -17,10 +18,14 @@ export const Companies: React.FC = () => {
 
   return (
     <div className="companies">
-      {loading && (
+      {(loading || orderLoading) && (
         <div className="sync-overlay">
           <div className="sync-spinner"></div>
-          <p className="sync-message">Fetching Tally companies...</p>
+          <p className="sync-message">
+            {orderLoading
+              ? 'Exporting the orders...'
+              : 'Fetching Tally companies...'}
+          </p>
         </div>
       )}
 
