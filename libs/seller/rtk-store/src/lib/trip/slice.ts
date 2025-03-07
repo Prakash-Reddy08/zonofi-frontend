@@ -123,14 +123,7 @@ export const tripSlice = createSlice({
           return;
         }
 
-        if (
-          moment().isBetween(
-            action.meta.arg.originalArgs.startDate,
-            action.meta.arg.originalArgs.endDate,
-            undefined,
-            '[]'
-          )
-        ) {
+        if (action.meta.arg.originalArgs.isToday) {
           const foundTodayHistory = action.payload.records.find(
             (history) => history?.date === moment().format('YYYY-MM-DD')
           );
