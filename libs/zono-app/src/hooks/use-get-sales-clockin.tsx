@@ -83,6 +83,7 @@ export const useGetSalesClockIn = ({ onSuccess, onError }: Params) => {
       sellerWorkspaceId,
       startDate: moment().format('YYYY-MM-DD'),
       endDate: moment().format('YYYY-MM-DD'),
+      isToday: true,
     });
   }, [fetchTodayClockInHistory, sellerWorkspaceId, userData?.inviteId]);
 
