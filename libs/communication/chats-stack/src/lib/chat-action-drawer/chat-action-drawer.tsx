@@ -30,7 +30,7 @@ import {
   ChatActionSendPriceListDrawer,
   ChatActionMessageInfoDrawer,
   ChatActionViewCampaignDrawer,
-  ChatActionCreateOrder,
+  // ChatActionCreateOrder,
   ChatActionAcceptPaymentDrawer,
   ChatActionSendDispatchNotesDrawer,
   ChatActionSendOrderReceiptDrawer,
@@ -41,6 +41,7 @@ import { ChatActionType, MessagePayload, MessageType } from '@zonofi/common';
 import { usePublishMessage } from '@zonofi/chats-common';
 import CreateDispatchNote from './drawers/create-dispatch-note/create-dispatch-note';
 import { DispatchNoteDetailDrawer } from '@zonofi/commerce-dispatch-stack';
+import { ChatActionCreateOrder } from '@zonofi/seller-cart-stack';
 
 export const ChatActionDrawer: React.FC = () => {
   const pubnub = usePubNub();

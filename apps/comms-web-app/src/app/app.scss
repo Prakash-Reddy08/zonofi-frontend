@@ -8,6 +8,16 @@ li {
   text-rendering: optimizeLegibility;
 }
 
+button {
+  border: none;
+  background: none;
+  cursor: pointer;
+
+  :disabled {
+    cursor: default;
+  }
+}
+
 :root {
   --zoey-ai-primary-color: #4500ff;
   --zoey-ai-border-radius: 25px;
