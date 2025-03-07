@@ -34,6 +34,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { debounce, isEmpty } from 'lodash';
 import moment from 'moment';
+import _ from 'lodash';
 
 export const useCampaingScreen = () => {
   const workspaceId = useAppSelector(getWorkspaceId);
@@ -389,6 +390,7 @@ export const useCampaingScreen = () => {
  
   const campaignDayWiseReport = {
     isLoading: campaignReportDayWiseResponse?.isLoading,
+    isDataEmpty:  _.isUndefined(campaignReportDayWiseResponse?.data?.data),
     data: campaignReportDayWiseResponse?.data?.data?.map((x) => {
       const totalRevenue = (((x?.orderSources?.agent?.value ?? 0) + (x?.orderSources?.customer?.value ?? 0)) + (x?.orderSources?.sales?.value ?? 0) +  (x?.orderSources?.campaign?.value ?? 0)) /100 
       return {
@@ -404,8 +406,9 @@ export const useCampaingScreen = () => {
         campaign: x?.orderSources?.campaign?.value
           ? x?.orderSources?.campaign?.value / 100
           : 0,
-        totalRevenue: totalRevenue ,
+        totalRevenue: totalRevenue
       }
+
     }),
   };
 
