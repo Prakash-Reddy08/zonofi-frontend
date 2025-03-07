@@ -12,7 +12,7 @@ import React from 'react';
 import { useCustomersList } from '../hooks/useCustomersList';
 import { CampaignDataProps } from '../CreateCampaignsDrawer';
 import { GetStatus, GetString } from '@zonofi/zo-components';
-import { EmptyView } from '@zonofi/commerce-design-system';
+import { EmptyView } from '@zonofi/shared';
 import {
   ListInputItemOptions,
   StringInputItemOptions,
@@ -66,15 +66,13 @@ export const CustomersList: React.FC<CustomersListProps> = ({
           image: (
             <img
               src={
-                assignedCustomerIds?.includes(item.id) ? (
-                  SHARED_SVGS.ChechBoxGreySVG
-                ) : item?.isActive === 0 ? (
-                  SHARED_SVGS.NeutralGrey
-                ) : customersIds?.includes(item.id) ? (
-                  SHARED_SVGS.CheckBoxBlueSVG
-                ) : (
-                  SHARED_SVGS.UncheckedBox
-                )
+                assignedCustomerIds?.includes(item.id)
+                  ? SHARED_SVGS.ChechBoxGreySVG
+                  : item?.isActive === 0
+                  ? SHARED_SVGS.NeutralGrey
+                  : customersIds?.includes(item.id)
+                  ? SHARED_SVGS.CheckBoxBlueSVG
+                  : SHARED_SVGS.UncheckedBox
               }
               width={'15px'}
               height={'15px'}

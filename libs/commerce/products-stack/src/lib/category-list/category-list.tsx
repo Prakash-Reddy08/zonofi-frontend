@@ -33,7 +33,7 @@ import { Hoverable } from 'react-native-web-hover';
 import Popup from 'reactjs-popup';
 import Icon from 'react-native-easy-icon';
 import _ from 'lodash';
-import { CategoryObj } from '../product-category-map/product-category-map';
+import { CategoryObj } from '@zonofi/seller-design-system';
 
 /* eslint-disable-next-line */
 

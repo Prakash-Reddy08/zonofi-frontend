@@ -37,7 +37,7 @@ interface CreateCampaignDrawerProps {
   setIsDetailsUpdated?: React.Dispatch<React.SetStateAction<boolean>>;
   setActionType?: React.Dispatch<React.SetStateAction<CampaignActionType>>;
   setIsScheduled?: React.Dispatch<React.SetStateAction<boolean>>;
-  customerRefresh?:  () => void;
+  customerRefresh?: () => void;
   productRefresh?: () => void;
 }
 export interface CampaignDataProps {

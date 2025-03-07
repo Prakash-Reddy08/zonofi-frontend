@@ -20,12 +20,14 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import { useJsonToCsv } from 'react-json-csv';
-import { SVGS } from '@zonofi/commerce-design-system';
+import { Z_SVGS } from '@zonofi/seller-design-system';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import moment from 'moment';
 import { getFormattedAmount } from '@zonofi/common';
-import { InvoiceStatusTags } from '@zonofi/commerce-common';
-import { HeaderFeatures } from '@zonofi/seller-design-system';
+import {
+  HeaderFeatures,
+  InvoiceStatusTags,
+} from '@zonofi/seller-design-system';
 import { ALL_ROUTES } from '@zonofi/shared';
 
 export const useUploadedBulkFileView = () => {
@@ -328,7 +330,7 @@ export const useUploadedBulkFileView = () => {
     setSortBy,
     sortDirection,
     setSortDirection,
-    SVGS.sortbyIcon,
+    Z_SVGS.sortByIcon,
     handleNavigate
   );
 

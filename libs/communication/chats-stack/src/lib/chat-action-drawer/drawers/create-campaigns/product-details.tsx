@@ -1,4 +1,4 @@
-import React, { useContext, useState, useRef, useEffect } from 'react';
+import React, { useContext, useState, useEffect } from 'react';
 import {
   ThemeContext,
   SHARED_SVGS,
@@ -11,11 +11,9 @@ import {
 import {
   useAppSelector,
   getConfigByTableKey,
-  useGetProductsListMutation,
   Product,
   getCurrentChannel,
   getPrincipalWorkspaceDetails,
-  SchemeTypes,
   ListInputItemOptions,
   StringInputItemOptions,
   getPaginationKey,
@@ -28,16 +26,14 @@ import {
   ChannelTypeEnum,
 } from '@zonofi/seller-rtk-store';
 import { useReactTableCell } from '@zonofi/seller-utilities';
-import { COMMS_SVGS } from '../../../assets';
-import { getFormattedAmount, titleTruncate } from '@zonofi/common';
+import { getFormattedAmount } from '@zonofi/common';
 import _ from 'lodash';
 import {
   AppliedSmartFilterView,
   CustomHeader,
-  OfferTooltip,
 } from '@zonofi/seller-design-system';
 import { EmptyView } from '@zonofi/shared';
-import { ProductTitleWithImage } from '@zonofi/commerce-common';
+import { ProductTitleWithImage } from '@zonofi/seller-design-system';
 
 interface ProductDetailsProps {
   setSelectedIds: React.Dispatch<React.SetStateAction<number[]>>;

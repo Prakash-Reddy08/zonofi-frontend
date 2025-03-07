@@ -7,7 +7,7 @@ import {
   getCurrentChannel,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
-import { PaymentStatusTags } from '@zonofi/commerce-common';
+import { PaymentStatusTags } from '@zonofi/seller-design-system';
 import { Avatar } from '@zonofi/chats-web';
 
 interface DetailsHeaderProps {

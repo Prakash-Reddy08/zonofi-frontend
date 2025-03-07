@@ -9,11 +9,11 @@ import {
   SHARED_SVGS,
   TableSkeleton,
   Tag,
+  EmptyView,
 } from '@zonofi/shared';
 import React from 'react';
 import { useProductsList } from '../hooks/useProductsList';
 import { getFormattedAmount } from '@zonofi/common';
-import { EmptyView } from '@zonofi/commerce-design-system';
 import { CampaignDataProps } from '../CreateCampaignsDrawer';
 import {
   StringInputItemOptions,
@@ -42,7 +42,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
   } = useProductsList({
     campaignData,
     onChange,
-    assignedProductIds
+    assignedProductIds,
   });
 
   const getProductData = () => {

@@ -20,12 +20,12 @@ import {
   AppliedSmartFilterView,
   CustomHeader,
   SegmentActionsFooter,
+  ProductCategoryMap,
   Toast,
 } from '@zonofi/seller-design-system';
 import {
   ProductsList,
   ProductDetailsDrawer,
-  ProductCategoryMap,
   DownloadProductsDrawer,
   ProductAddDrawerV2,
   CreateProductDropdown,

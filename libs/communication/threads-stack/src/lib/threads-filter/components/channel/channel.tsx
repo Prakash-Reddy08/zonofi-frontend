@@ -1,5 +1,4 @@
-import { SVGS } from '@zonofi/commerce-design-system';
-import { Avatar, CustomSvg } from '@zonofi/shared';
+import { Avatar, CustomSvg, SHARED_SVGS as SVGS } from '@zonofi/shared';
 import React from 'react';
 import './channel.scss';
 

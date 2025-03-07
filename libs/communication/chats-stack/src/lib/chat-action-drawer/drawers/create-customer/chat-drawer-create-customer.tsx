@@ -22,7 +22,10 @@ import { MessageType } from '@zonofi/common';
 import { useDrawer } from '@zonofi/seller-utilities';
 import { usePubNub } from 'pubnub-react';
 import { DrawerHeader } from '../drawer-header';
-import { CustomerDrawerCfaSection, CustomerDrawerDivisionSection } from '@zonofi/commerce-common';
+import {
+  CustomerDrawerCfaSection,
+  CustomerDrawerDivisionSection,
+} from '@zonofi/seller-design-system';
 
 interface ChatDrawerForCreateCustomerProps {
   publishMessage: (

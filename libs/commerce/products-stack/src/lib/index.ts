@@ -1,5 +1,4 @@
 export * from './add-product-drawer/add-product-drawer';
-export * from './product-add-drawer/product-add-drawer';
 export * from './product-cfa-list/product-cfa-list';
 export * from './product-details/product-details';
 export * from './product-details-drawer/product-details-drawer-new';
@@ -7,7 +6,6 @@ export * from './product-other-details/product-other-details';
 export * from './product-search-card/product-search-card';
 export * from './products-list/products-list';
 export * from './category-list/category-list';
-export * from './product-category-map/product-category-map';
 export * from './category-search-card/category-search-card';
 export * from './download-products-drawer/download-products-drawer';
 export * from './product-list-drawer/product-list-drawer';

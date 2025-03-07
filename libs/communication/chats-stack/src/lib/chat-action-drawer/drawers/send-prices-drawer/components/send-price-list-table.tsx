@@ -15,7 +15,7 @@ import React, { KeyboardEvent, useEffect, useRef, useState } from 'react';
 import { getFormattedAmount } from '@zonofi/common';
 import { COMMS_SVGS } from '../../../../assets';
 import { PriceListItemForPayload } from '../../../../data-hooks';
-import { ProductTitleWithImageCommon } from '@zonofi/commerce-common';
+import { ProductTitleWithImageCommon } from '@zonofi/seller-design-system';
 
 export interface SendPriceListTableProps {
   selectedOption: Array<string>;

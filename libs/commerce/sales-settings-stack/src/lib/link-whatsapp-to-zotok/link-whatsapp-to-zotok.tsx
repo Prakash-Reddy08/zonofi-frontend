@@ -1,5 +1,5 @@
 import React from 'react';
-import { Spinner } from '@zonofi/commerce-common';
+import { Spinner } from '@zonofi/seller-design-system';
 import { MultiToast, Z_SVGS } from '@zonofi/seller-design-system';
 import {
   DrawerWrapperNew,
@@ -146,7 +146,9 @@ export const LinkToWhatsAppAccountDrawer: React.FC<
                               name="whatsapp-mobile-number"
                               onBlur={() => {}}
                               startAdornment={
-                                <span className="font-primary-regular">{'+91 '}</span>
+                                <span className="font-primary-regular">
+                                  {'+91 '}
+                                </span>
                               }
                               endAdornment={
                                 <span

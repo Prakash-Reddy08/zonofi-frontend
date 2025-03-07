@@ -30,7 +30,7 @@ import {
 } from '@zonofi/seller-design-system';
 import { ReplaceProduct } from '../replace-product/replace-product';
 import { getFormattedAmount } from '@zonofi/common';
-import { OrderStatusTags } from '@zonofi/commerce-common';
+import { OrderStatusTags } from '@zonofi/seller-design-system';
 
 export interface PoOrderDetailsListProps {
   data: POLines[];

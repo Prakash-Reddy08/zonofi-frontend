@@ -3,9 +3,9 @@ import {
   CustomerSearchCard,
   CustomersData,
   CustomerDetailsDrawer,
-  CustomerAddDrawer,
   DownloadCustomersDrawer,
 } from '@zonofi/commerce-customers-stack';
+import { CustomerAddDrawer } from '@zonofi/seller-design-system';
 import { Pressable, StyleSheet, View, Text } from 'react-native';
 import {
   AppliedSmartFilterView,
@@ -624,9 +624,9 @@ const Customers: React.FC = () => {
     } else {
       const updatedConfig = {
         ...selectedConfig,
-        checkBox:{
+        checkBox: {
           ...selectedConfig?.checkBox,
-          isCheckboxField:bulkInvite || assignSegments ||  removeSegments
+          isCheckboxField: bulkInvite || assignSegments || removeSegments,
         },
       };
       setUpdatedColumnConfig(updatedConfig);

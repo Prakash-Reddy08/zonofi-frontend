@@ -41,7 +41,7 @@ import {
 import React, { useContext, useEffect, useState } from 'react';
 import { Text, TouchableOpacity, View } from 'react-native';
 import Icon from 'react-native-easy-icon';
-import { CustomerAddDrawer } from '@zonofi/commerce-customers-stack';
+import { CustomerAddDrawer } from '@zonofi/seller-design-system';
 import dayjs from 'dayjs';
 import { useNavigate } from 'react-router-dom';
 import { isArray, isUndefined } from 'lodash';

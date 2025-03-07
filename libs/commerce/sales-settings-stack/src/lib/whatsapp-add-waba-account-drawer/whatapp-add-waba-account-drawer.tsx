@@ -1,5 +1,5 @@
 import React from 'react';
-import { Spinner } from '@zonofi/commerce-common';
+import { Spinner } from '@zonofi/seller-design-system';
 import { Z_SVGS } from '@zonofi/seller-design-system';
 import { IncorrectCredsSnackbar } from './components/incorrect-credentials-error';
 import {
@@ -52,7 +52,7 @@ export const WhatsappAddWabaAccountDrawer: React.FC<
   isLoading,
   onChange,
   wabaAccountDetails,
-  wabaResponse
+  wabaResponse,
 }) => {
   const [showPassword, setShowPassword] = React.useState<boolean>(false);
 
@@ -78,10 +78,10 @@ export const WhatsappAddWabaAccountDrawer: React.FC<
         {!isSuccess ? (
           <div className="add-waba-account-drawer-body">
             <span className="add-waba-account-drawer-body-heading font-primary-semibold">
-             Connect to existing WABA
+              Connect to existing WABA
             </span>
             <span className="add-waba-account-drawer-body-subHeading font-primary-regular">
-             Please provide your existing WABA credentials below
+              Please provide your existing WABA credentials below
             </span>
             <div className="add-waba-account-drawer-body-input">
               <div className="add-waba-account-drawer-body-select-container">

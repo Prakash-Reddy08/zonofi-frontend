@@ -40,7 +40,7 @@ import './chat-action-drawer.scss';
 import { ChatActionType, MessagePayload, MessageType } from '@zonofi/common';
 import { usePublishMessage } from '@zonofi/chats-common';
 import CreateDispatchNote from './drawers/create-dispatch-note/create-dispatch-note';
-import { DispatchNoteDetailDrawer } from '@zonofi/commerce-dispatch-stack';
+import { DispatchNoteDetailDrawer } from '@zonofi/seller-design-system';
 import { ChatActionCreateOrder } from '@zonofi/seller-cart-stack';
 
 export const ChatActionDrawer: React.FC = () => {

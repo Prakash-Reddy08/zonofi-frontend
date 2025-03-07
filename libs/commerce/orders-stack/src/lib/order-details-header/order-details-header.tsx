@@ -18,12 +18,9 @@ import {
   Image,
 } from 'react-native';
 import Icon from 'react-native-easy-icon';
-import {
-  OrderStatusTags,
-  DownloadButton,
-  OrderTypeTag,
-} from '@zonofi/commerce-common';
+import { OrderTypeTag } from '@zonofi/commerce-common';
 import { SVGS } from '@zonofi/commerce-design-system';
+import { OrderStatusTags } from '@zonofi/seller-design-system';
 import _ from 'lodash';
 import {
   Customer,

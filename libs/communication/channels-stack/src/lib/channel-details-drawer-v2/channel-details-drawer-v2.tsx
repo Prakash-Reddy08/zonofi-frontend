@@ -10,7 +10,7 @@ import {
   useAppSelector,
   useLazyGetChannelDetailsQuery,
 } from '@zonofi/seller-rtk-store';
-import { DrawerWrapper } from '@zonofi/commerce-common';
+import { DrawerWrapper } from '@zonofi/seller-design-system';
 import { COMMS_SVGS } from '@zonofi/communication-chats-stack';
 import { colors } from '@zonofi/shared';
 import { MultiToast } from '@zonofi/seller-design-system';

@@ -1,5 +1,5 @@
 import React, { useContext, useState } from 'react';
-import { CategoryObj } from '../product-category-map/product-category-map';
+import { CategoryObj } from '@zonofi/seller-design-system';
 import { Hoverable } from 'react-native-web-hover';
 import {
   Button,

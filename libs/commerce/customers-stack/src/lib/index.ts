@@ -1,4 +1,3 @@
-export * from './customer-add-drawer';
 export * from './customer-details/customer-details';
 export * from './customer-details-drawer/customer-details-drawer';
 export * from './customer-search-card/customer-search-card';
@@ -7,5 +6,4 @@ export * from './download-customers-drawer/download-customers-drawer';
 export * from './customer-list-drawer/customer-list-drawer';
 export * from './customer-add-drawer-v2/customer-add-drawer-v2';
 
-export * from './customer-add-drawer';
 export * from './customer-add-drawer-v2/customer-add-drawer-v2';

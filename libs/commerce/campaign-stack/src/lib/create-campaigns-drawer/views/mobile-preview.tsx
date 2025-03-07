@@ -1,4 +1,4 @@
-import { ChatMobileLayout } from '@zonofi/communication-chats-stack';
+import { ChatMobileLayout } from '@zonofi/seller-design-system';
 import {
   CampaignMessage,
   getWorkspace,

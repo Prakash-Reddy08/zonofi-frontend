@@ -400,6 +400,7 @@ import UpArrowWhite from './svgs/arrow_up_white.svg';
 import UpArrowGrey from './svgs/arrow_up_gray.svg';
 import { ReactComponent as DefaultCheckComponent } from './svgs/DefaultCheck.svg';
 import { ReactComponent as CheckedComponent } from './svgs/Checked.svg';
+import ChatBackground from './svgs/chat-background.svg';
 export const SHARED_PNGS = {
   DefaultSize: DefaultSize,
   CampaignIcon: Campaign,
@@ -799,4 +800,5 @@ export const SHARED_SVGS = {
   DefaultCheckComponent,
   CheckedComponent,
   DeleteIconRedComponent,
+  ChatBackground,
 };

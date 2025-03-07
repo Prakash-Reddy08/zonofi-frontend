@@ -49,8 +49,8 @@ import {
   DeleteWarningModal,
   SuccessModal,
   ConfirmationModal,
-  OrderStatusTags,
 } from '@zonofi/commerce-common';
+import { OrderStatusTags } from '@zonofi/seller-design-system';
 import { downloadReturnOrder } from '../download-return-order/download-return-order';
 
 /* eslint-disable-next-line */

@@ -1,9 +1,8 @@
 import React, { ReactElement, ReactNode, useContext } from 'react';
 import './HomeCard.scss';
 import { SHARED_SVGS, ThemeContext, globalStyles } from '@zonofi/shared';
-import { ChatSVGS } from '@zonofi/chats-common';
 import { Button } from '@mui/material';
-
+import { Z_SVGS } from '@zonofi/seller-design-system';
 export const HomeCard: React.FC<{
   children: ReactNode | ReactElement;
   title: string;
@@ -45,7 +44,7 @@ export const HomeCard: React.FC<{
             }}
           >
             {headerBtnText}
-            <ChatSVGS.Redirect />
+            <Z_SVGS.Redirect />
           </button>
         )}
         {isZoAi && (

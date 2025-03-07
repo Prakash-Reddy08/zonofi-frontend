@@ -1,5 +1,5 @@
 import { Drawer, IconButton } from '@mui/material';
-import { PaymentStatusTags } from '@zonofi/commerce-common';
+import { PaymentStatusTags } from '@zonofi/seller-design-system';
 import { SVGS } from '@zonofi/commerce-design-system';
 import { getFormattedAmount } from '@zonofi/common';
 import {

@@ -38,7 +38,7 @@ import {
   MessagePayload,
   MessageType,
 } from '@zonofi/common';
-import { OrderStatusTags } from '@zonofi/commerce-common';
+import { OrderStatusTags } from '@zonofi/seller-design-system';
 
 export const PendingSubmittedOrders: React.FC = () => {
   const theme = useContext(ThemeContext).theme;

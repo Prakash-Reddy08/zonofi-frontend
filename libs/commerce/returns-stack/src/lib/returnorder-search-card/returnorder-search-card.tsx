@@ -11,7 +11,7 @@ import {
   updateSearchKey,
 } from '@zonofi/seller-rtk-store';
 import { getFormattedAmount } from '@zonofi/common';
-import { OrderStatusTags } from '@zonofi/commerce-common';
+import { OrderStatusTags } from '@zonofi/seller-design-system';
 
 export interface ReturnorderSearchCardProps {
   id: string;

@@ -16,7 +16,7 @@ import {
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import { AddToOrder, TextWithOffer } from '@zonofi/seller-design-system';
 import { TexWithTruncate } from '@zonofi/shared';
-import { OrderStatusTags } from '@zonofi/commerce-common';
+import { OrderStatusTags } from '@zonofi/seller-design-system';
 export interface PoOrderEditListProps {
   data: EditLineData[];
   setData: (value: EditLineData[]) => void;

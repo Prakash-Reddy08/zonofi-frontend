@@ -4,7 +4,7 @@ import { ThreadsSpotlightSearchDropdownItem } from './threads-spotlight-search-d
 import { COMMS_SVGS } from '@zonofi/communication-chats-stack';
 import { SearchThreadsResponse } from '@zonofi/seller-rtk-store';
 import { NoProductsFound } from './no-products-found';
-import { Spinner } from '@zonofi/commerce-common';
+import { Spinner } from '@zonofi/seller-design-system';
 
 interface SpotlightSearchDropdownProps {
   customerData: SearchThreadsResponse['customerThreads'];

@@ -30,8 +30,6 @@ import {
 import { TextField } from '@mui/material';
 import {
   CategoryList,
-  CategoryObj,
-  CategoryItem,
   CategorySearchCard,
 } from '@zonofi/commerce-products-stack';
 import { StyleSheet, Text, View } from 'react-native';
@@ -39,6 +37,8 @@ import {
   AppliedSmartFilterView,
   CustomHeader,
   Toast,
+  CategoryObj,
+  CategoryItem,
 } from '@zonofi/seller-design-system';
 import { Hoverable } from 'react-native-web-hover';
 import { useLocation } from 'react-router-dom';
@@ -75,8 +75,6 @@ export const CategoryScreen: React.FC<CategoryProps> = ({
   const [filteredCategoryList, setFilterCategoryList] = useState<CategoryObj[]>(
     []
   );
-
-
 
   const [createCategory, createCategoryResponse] =
     useCreateCategoriesMutation();

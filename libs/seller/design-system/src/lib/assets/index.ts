@@ -206,6 +206,7 @@ import ERP3Blur from './pngs/erp-3-blur.png';
 import ERP4Blur from './pngs/erp-4-blur.png';
 import ERP5Blur from './pngs/erp-5-blur.png';
 import ERP6Blur from './pngs/erp-6-blur.png';
+import BatteryIcon from './pngs/iphone-battery-icon.png';
 
 import RightArrow from './svgs/arrow-right.svg';
 import WarningRoundYellowSmall from './svgs/warning-yellow-small.svg';
@@ -231,7 +232,16 @@ import Special from './svgs/Special.svg';
 import offer from './svgs/offer.svg';
 import New from './svgs/New.svg';
 import Folder from './svgs/folder.svg';
-
+import Details from './svgs/Details.svg';
+import DetailsBlue from './svgs/detailsBlue.svg';
+import LocationBlue from './svgs/locationBlue.svg';
+import CfaDivision from './svgs/cfaDivision.svg';
+import { ReactComponent as Redirect } from './svgs/redirect.svg';
+import sortByIcon from './svgs/sortbyIcon.svg';
+import Inventory from './svgs/inventory.svg';
+import InventoryBlue from './svgs/inventoryBlue.svg';
+import CFA from './svgs/Cfa.svg';
+import CFAblue from './svgs/CFAblue.svg';
 export const Z_SVGS = {
   DownloadApp: DownloadApp,
   UnReadBellIcon: UnReadBellIcon,
@@ -449,6 +459,16 @@ export const Z_SVGS = {
   offer,
   New,
   Folder,
+  Details,
+  DetailsBlue,
+  LocationBlue,
+  CfaDivision,
+  Redirect,
+  sortByIcon,
+  Inventory,
+  InventoryBlue,
+  CFA,
+  CFAblue,
 };
 
 export const Z_PNGS = {
@@ -468,4 +488,5 @@ export const Z_PNGS = {
   ERP4Blur,
   ERP5Blur,
   ERP6Blur,
+  BatteryIcon,
 };

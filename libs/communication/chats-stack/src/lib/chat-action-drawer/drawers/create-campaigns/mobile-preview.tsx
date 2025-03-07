@@ -1,11 +1,10 @@
-import { ChatMobileLayout } from '@zonofi/communication-chats-stack';
+import { ChatMobileLayout } from '@zonofi/seller-design-system';
 import {
   CampaignMessage,
   CampaignTemplate,
   getWorkspace,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
-import { GetString } from '@zonofi/zo-components';
 import React, { useContext } from 'react';
 import _ from 'lodash';
 import { fileData } from './hooks/chat-action-create-campaign';
@@ -33,7 +32,7 @@ export const processText = (
   },
   theme: Theme,
   fontSize?: string,
-  heighlightText?: boolean,
+  heighlightText?: boolean
 ) => {
   const messages = campaignData?.messages?.map((x) => x?.value) ?? [];
   const processedText = campaignData?.templateDescription
@@ -95,7 +94,8 @@ export const processProductText = (
             `<span style="color: #32A7E8;">${`{[${number}]}`}</span>`;
           return message;
         })
-        .replace(/\*/g, '')?.replace(/\n/g, '<br>');
+        .replace(/\*/g, '')
+        ?.replace(/\n/g, '<br>');
 
       return (
         <div

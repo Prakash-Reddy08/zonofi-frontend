@@ -24,7 +24,7 @@ import {
   InvoiceDownloadAction,
   SelectedInvoiceIds,
 } from '../invoice-download-action/invoice-download-action';
-import { InvoiceStatusTags } from '@zonofi/commerce-common';
+import { InvoiceStatusTags } from '@zonofi/seller-design-system';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { getFormattedAmount } from '@zonofi/common';
 interface Loaders {
