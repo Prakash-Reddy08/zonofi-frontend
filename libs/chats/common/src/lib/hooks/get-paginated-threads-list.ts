@@ -16,7 +16,7 @@ import { formatChannelMetaData } from '../functions';
 import { usePubNub } from 'pubnub-react';
 import Pubnub from 'pubnub';
 
-const BATCH_SIZE = 15;
+const BATCH_SIZE = 100;
 type ChannelDataEntry = Record<string, Partial<ChannelDetails>>;
 interface ChannelLastTimeMetadata {
   type: string;
@@ -247,14 +247,15 @@ export const useGetPaginatedThreadsList = (type: ChannelCustomType) => {
       await fetchDataWithoutPagination(`(${filter}) && (${customerIdFilter})`);
     },
     [fetchDataWithoutPagination, filter]
-  ); 
-
-
+  );
 
   const fetchChannelMetadataByUpdatedTimeGreaterThan = useCallback(
     async (updatedTime: string) => {
       const updatedTimeFilter = `channel.updated >= "${updatedTime}"`;
-      await handleFetchChannelMetadataApi(`${filter} && ${updatedTimeFilter}`, undefined).then((res) => {
+      await handleFetchChannelMetadataApi(
+        `${filter} && ${updatedTimeFilter}`,
+        undefined
+      ).then((res) => {
         if (res) {
           dispatch(updateGreaterThanChannelsFetchedForNotFoundChannel(true));
         }
@@ -266,7 +267,10 @@ export const useGetPaginatedThreadsList = (type: ChannelCustomType) => {
   const fetchChannelMetadataByUpdatedTimeLessThan = useCallback(
     async (updatedTime: string) => {
       const updatedTimeFilter = `channel.updated <= "${updatedTime}"`;
-      await handleFetchChannelMetadataApi(`${filter} && ${updatedTimeFilter}`, undefined).then((res) => {
+      await handleFetchChannelMetadataApi(
+        `${filter} && ${updatedTimeFilter}`,
+        undefined
+      ).then((res) => {
         if (res) {
           dispatch(updateLessThanChannelsFetchedForNotFoundChannel(true));
         }
@@ -274,8 +278,6 @@ export const useGetPaginatedThreadsList = (type: ChannelCustomType) => {
     },
     [filter, handleFetchChannelMetadataApi]
   );
-
-  
 
   return {
     fetchChannelMetadata,
