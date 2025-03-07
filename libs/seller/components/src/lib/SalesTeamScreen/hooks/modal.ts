@@ -20,7 +20,7 @@ export interface UseActivityTabState {
   isCustomerDetailsDrawerOpen: boolean;
   selectedId: string;
   updateCustomer: string;
-  VisitsRes:  VisitsV2Res[];
+  VisitsRes: VisitsV2Res[];
   updatedLatLng: {
     id: string;
     name: string;

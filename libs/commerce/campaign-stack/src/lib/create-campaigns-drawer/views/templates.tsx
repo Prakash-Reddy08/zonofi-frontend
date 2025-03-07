@@ -129,7 +129,7 @@ export const Templates: React.FC<TemplatesProps> = ({
             fontSize={12}
             truncateValue={36}
           />
-          <div className="campaign-template-list-item-header-content-button-oneframe">
+          <div className="campaign-template-list-item-header-content-button-custom">
             <GetString text={'Custom'} fontSize="10px" fontColor="#fff" />
           </div>
         </div>
