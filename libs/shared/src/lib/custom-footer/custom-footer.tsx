@@ -9,6 +9,7 @@ export interface CustomFooterProps {
   top?: DimensionValue;
   width?: DimensionValue;
   customStyles?: React.CSSProperties;
+  customInnerStyles?: React.CSSProperties;
   footerWidth?: string;
   marginLeft?: string;
   marginRight?: string;
@@ -21,6 +22,7 @@ export const CustomFooter: React.FC<CustomFooterProps> = ({
   top,
   width,
   customStyles,
+  customInnerStyles,
   footerWidth,
   marginLeft,
   marginRight,
@@ -66,6 +68,7 @@ export const CustomFooter: React.FC<CustomFooterProps> = ({
           elevation: 2,
           marginLeft: marginLeft ?? 'auto',
           marginRight: marginRight ?? 'auto',
+          ...customInnerStyles,
         }}
       >
         {left}
