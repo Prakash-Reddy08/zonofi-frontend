@@ -31,11 +31,11 @@ import {
   TouchableOpacity,
 } from 'react-native';
 import { View, Text } from 'react-native';
-import { SVGS, EmptyView } from '@zonofi/commerce-design-system';
+import { CART_SVGS } from '../assets';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import { isEmpty, isUndefined } from 'lodash';
 import Icon from 'react-native-easy-icon';
-import { OfferTooltip } from '@zonofi/seller-design-system';
+import { EmptyView, OfferTooltip } from '@zonofi/seller-design-system';
 
 interface Props {
   data: Products[];
@@ -262,8 +262,8 @@ export const RecommendedProductsList: React.FC<Props> = ({
               <Image
                 source={{
                   uri: selectedIds.includes(product.productVariantId)
-                    ? SVGS.Checked
-                    : SVGS.DefaultCheck,
+                    ? CART_SVGS.Checked
+                    : CART_SVGS.DefaultCheck,
                 }}
                 style={{
                   height: 15,
@@ -347,9 +347,9 @@ export const RecommendedProductsList: React.FC<Props> = ({
     checkboxIcon:
       selectedIds?.length > 0
         ? selectedIds?.length === data?.length
-          ? SVGS.Checked
-          : SVGS.Neutral
-        : SVGS.DefaultCheck,
+          ? CART_SVGS.Checked
+          : CART_SVGS.Neutral
+        : CART_SVGS.DefaultCheck,
     handleCheckboxClick: () => {
       if (selectedIds?.length === data?.length) {
         setSelectedIds([]);
@@ -381,7 +381,7 @@ export const RecommendedProductsList: React.FC<Props> = ({
         !isProductsReset &&
         isEmpty(data) && (
           <EmptyView
-            image={SVGS.NoProducts}
+            image={CART_SVGS.NoProducts}
             header={'No Recommended Products Found'}
           />
         )}
@@ -405,13 +405,13 @@ export const RecommendedProductsList: React.FC<Props> = ({
       )}
       {isError && isEmpty(data) && !isProductsReset && (
         <EmptyView
-          image={SVGS.NoProducts}
+          image={CART_SVGS.NoProducts}
           header={getErrorMessage(error?.data?.message?.stack)}
         />
       )}{' '}
       {(isUninitialized || isProductsReset) && (
         <EmptyView
-          image={SVGS.OtherNoProducts}
+          image={CART_SVGS.OtherNoProducts}
           header={Strings.RECOMMENDED_PRODUCTS_TEXT}
         />
       )}

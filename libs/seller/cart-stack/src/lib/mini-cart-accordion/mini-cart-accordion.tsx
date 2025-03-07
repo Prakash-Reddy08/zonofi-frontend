@@ -3,7 +3,8 @@ import CartOrderTitle from '../cart-order-title/cart-order-title';
 import GroupedDataAccordion from '../grouped-data-accordion/grouped-data-accordion';
 import { AccordionItem, CustomAccordianList, colors } from '@zonofi/shared';
 import { View } from 'react-native';
-import { EmptyView, SVGS } from '@zonofi/commerce-design-system';
+import { CART_SVGS } from '../assets';
+import { EmptyView } from '@zonofi/shared';
 import _ from 'lodash';
 import {
   OrderImportSourceEnum,
@@ -136,7 +137,7 @@ export const MiniCartAccordion: React.FC<MiniCartAccordionProps> = ({
     )
   ) : selectedTab === OrderImportSourceEnum.MANUAL ? (
     <EmptyView
-      image={SVGS.EmptyCart}
+      image={CART_SVGS.EmptyCart}
       minHeight="20vh"
       header="Your cart is empty"
       subHeader="Search products from the above search bar and add items to the cart"
@@ -147,7 +148,7 @@ export const MiniCartAccordion: React.FC<MiniCartAccordionProps> = ({
     />
   ) : (
     <EmptyView
-      image={SVGS.EmptyCart}
+      image={CART_SVGS.EmptyCart}
       header="Your cart is empty"
       subHeader={`You don't have any ${
         selectedTab === OrderImportSourceEnum.UPLOAD

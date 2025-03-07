@@ -10,7 +10,7 @@ import {
 import moment from 'moment';
 import React, { useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { View, Text, TouchableOpacity, Image } from 'react-native';
-import { SVGS } from '@zonofi/commerce-design-system';
+import { CART_SVGS } from '../assets';
 import _ from 'lodash';
 import {
   PoFile,
@@ -23,7 +23,10 @@ import {
   useAppSelector,
   useDeletePoFileMutation,
 } from '@zonofi/seller-rtk-store';
-import { OrderStatusTags, DeleteWarningModal } from '@zonofi/commerce-common';
+import {
+  OrderStatusTags,
+  DeleteWarningModal,
+} from '@zonofi/seller-design-system';
 // import './cart-order-title.css';
 
 /* eslint-disable-next-line */
@@ -85,7 +88,7 @@ export const CartOrderTitle: React.FC<CartOrderTitleProps> = ({
     if (disabled) {
       return (
         <CustomSvg
-          svg={SVGS.DownArrowComponent}
+          svg={CART_SVGS.DownArrowComponent}
           colors={{
             fill: colors.grey.color,
             stroke: colors.grey.color,
@@ -96,13 +99,13 @@ export const CartOrderTitle: React.FC<CartOrderTitleProps> = ({
     if (expandedId.includes(id)) {
       return (
         <img
-          src={SVGS.DownArrow}
+          src={CART_SVGS.DownArrow}
           style={{ transform: 'rotate(180deg)' }}
           alt=""
         />
       );
     }
-    return <img src={SVGS.DownArrow} alt="" />;
+    return <img src={CART_SVGS.DownArrow} alt="" />;
   };
 
   const deletePOHandler = () => {
@@ -160,7 +163,7 @@ export const CartOrderTitle: React.FC<CartOrderTitleProps> = ({
         popupRef={deleteRef}
         icon={
           <CustomSvg
-            svg={SVGS.ThreeDotsHorizontal}
+            svg={CART_SVGS.ThreeDotsHorizontal}
             colors={{
               fill: openOptions
                 ? theme.filterButton.selected.borderColor
@@ -200,7 +203,7 @@ export const CartOrderTitle: React.FC<CartOrderTitleProps> = ({
             }
           >
             <CustomSvg
-              svg={SVGS.DeleteIcon}
+              svg={CART_SVGS.DeleteIcon}
               colors={{
                 fill:
                   item?.freshdeskTicketId !== '' &&
@@ -245,8 +248,8 @@ export const CartOrderTitle: React.FC<CartOrderTitleProps> = ({
         <Image
           source={{
             uri: selectedIds?.includes(item.id)
-              ? SVGS.CheckedBig
-              : SVGS.UncheckedBig,
+              ? CART_SVGS.CheckedBig
+              : CART_SVGS.UncheckedBig,
           }}
           style={{ width: 24, height: 24, marginTop: 20 }}
         />

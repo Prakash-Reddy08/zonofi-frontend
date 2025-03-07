@@ -13,7 +13,7 @@ import {
   useUpdateActiveOrderItemMutation,
 } from '@zonofi/seller-rtk-store';
 import { Text } from 'react-native';
-import { SuccessModal } from '@zonofi/commerce-common';
+import { SuccessModal } from '@zonofi/seller-design-system';
 interface Props {
   selectedProducts: RecommendedProducts[];
   resetDataHandler?: () => void;

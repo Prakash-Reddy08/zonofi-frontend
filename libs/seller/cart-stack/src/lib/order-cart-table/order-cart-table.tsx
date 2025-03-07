@@ -1,4 +1,4 @@
-import { SVGS } from '@zonofi/commerce-design-system';
+import { CART_SVGS } from '../assets';
 import { AllInclusiveTable, RowData, SHARED_SVGS } from '@zonofi/shared';
 import _ from 'lodash';
 import React, { useEffect, useMemo, useState } from 'react';
@@ -23,7 +23,7 @@ import {
   useLazyGetConfigDetailsQuery,
 } from '@zonofi/seller-rtk-store';
 import CartGroupHeader from '../cart-group-header/cart-group-header';
-import { DeleteWarningModal } from '@zonofi/commerce-common';
+import { DeleteWarningModal } from '@zonofi/seller-design-system';
 
 type Row = Omit<RowData, 'original'> & {
   original: {
@@ -289,8 +289,8 @@ export const OrderCartTable: React.FC<OrderCartTableProps> = ({
     SHARED_SVGS.SortIcon,
     () => {},
     { checkboxIcon: '', handleCheckboxClick: () => {} },
-    SVGS.Info,
-    SVGS
+    CART_SVGS.Info,
+    CART_SVGS
   );
 
   return (

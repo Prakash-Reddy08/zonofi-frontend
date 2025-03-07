@@ -1,4 +1,4 @@
-import { SVGS } from '@zonofi/commerce-design-system';
+import { CART_SVGS } from '../assets';
 import { CustomSvg, ThemeContext, colors } from '@zonofi/shared';
 import _ from 'lodash';
 import React, { useContext, useMemo, useState } from 'react';
@@ -16,9 +16,9 @@ import {
   getSelectedCustomerDetails,
   useDeleteFromActiveOrderMutation,
 } from '@zonofi/seller-rtk-store';
-import { DeleteWarningModal } from '@zonofi/commerce-common';
 import { useGetCurrentChannelData } from '@zonofi/chats-common';
 import { hash } from '@zonofi/common';
+import { DeleteWarningModal } from '@zonofi/seller-design-system';
 
 /* eslint-disable-next-line */
 export interface CartGroupHeaderProps {
@@ -243,7 +243,7 @@ export const CartGroupHeader: React.FC<CartGroupHeaderProps> = ({
         style={{ width: 24, height: 24 }}
       >
         <CustomSvg
-          svg={SVGS.DeleteIcon}
+          svg={CART_SVGS.DeleteIcon}
           colors={{ fill: theme.text.primary }}
         />
       </TouchableOpacity>
@@ -257,7 +257,7 @@ export const CartGroupHeader: React.FC<CartGroupHeaderProps> = ({
           ]}
         >
           <CustomSvg
-            svg={SVGS.DownArrowComponent}
+            svg={CART_SVGS.DownArrowComponent}
             colors={{
               fill: theme.text.primary,
               stroke: theme.text.primary,

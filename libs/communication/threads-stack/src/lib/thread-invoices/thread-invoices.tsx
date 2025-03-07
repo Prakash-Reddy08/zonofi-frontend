@@ -1,5 +1,5 @@
 import { ChatActionType, getFormattedAmount } from '@zonofi/common';
-import { EmptyView } from '@zonofi/seller-design-system';
+import { EmptyView } from '@zonofi/shared';
 import {
   ChannelDetails,
   Invoice,
@@ -48,7 +48,7 @@ export const getInvoicePayload = (
     pageSize: 100,
     sortBy: 'orderDate',
     sortDirection: 'DESC',
-    
+
     workspaceId: selectedPrincipal?.sellerId,
     inviteId: channel?.customerId,
   };

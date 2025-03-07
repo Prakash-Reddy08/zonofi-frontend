@@ -1,4 +1,4 @@
-import { ConfirmationModal, SuccessModal } from '@zonofi/commerce-common';
+import { ConfirmationModal, SuccessModal } from '@zonofi/seller-design-system';
 import { getConfigValue } from '@zonofi/common';
 import {
   getPrincipalWorkspaceDetails,
@@ -103,10 +103,13 @@ export const CheckoutButton: React.FC<CheckoutButtonProps> = ({
   const checkout = () => {
     if (selectedPrincipal) {
       const { sellerId, isCfa, inviteId } = selectedPrincipal;
-      const customerId = selectedChannel?.customerId ||
-        (isCfa || loggedInUserType === 'sales' || loggedInUserType === 'principal'
+      const customerId =
+        selectedChannel?.customerId ||
+        (isCfa ||
+        loggedInUserType === 'sales' ||
+        loggedInUserType === 'principal'
           ? selectedCustomer?.id
-          : inviteId)
+          : inviteId);
       post({
         sellerWorkspaceId: sellerId,
         customerId,

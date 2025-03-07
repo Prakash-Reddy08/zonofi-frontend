@@ -1,5 +1,5 @@
 import React, { useContext, useEffect, useRef, useState } from 'react';
-import { DateRangeCalendar } from '@zonofi/seller-design-system';
+import { DateRangeCalendar } from '../date-range-calendar/date-range-calendar';
 import {
   EpochScreenType,
   dispatch,
@@ -7,16 +7,13 @@ import {
   updateEpochTimeWithScreen,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
-import {
-  CustomPopUp,
-  DateFilter,
-  ReportsDateDefaultOptionsArray,
-} from '@zonofi/shared';
+import { CustomPopUp } from '../custom-pop-up/custom-pop-up';
+import { DateFilter, ReportsDateDefaultOptionsArray } from '../helpers/dates';
 import { SHARED_SVGS } from '../assets';
 import { ThemeContext } from '../contexts/ThemeContext';
 import WeekList from './week-list';
 import moment from 'moment';
-import { GetString } from '@zonofi/zo-components';
+import { GetString } from '../get-string/get-string';
 
 interface SelectedDate {
   label: DateFilter;

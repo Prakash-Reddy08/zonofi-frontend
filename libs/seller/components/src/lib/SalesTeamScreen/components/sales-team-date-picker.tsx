@@ -1,5 +1,5 @@
 import React, { useRef } from 'react';
-import { DateRangeCalendar } from '@zonofi/seller-design-system';
+import { DateRangeCalendar } from '@zonofi/shared';
 import { CustomPopUp, SHARED_SVGS } from '@zonofi/shared';
 import { useActivityTab } from '../hooks/useActivityTab';
 
@@ -22,7 +22,7 @@ export const SalesTeamDatePicker: React.FC = () => {
           src={SHARED_SVGS.CalendarIcon}
           height={'16px'}
           width={'16px'}
-          className='sales-detail-screen-calender-icon'
+          className="sales-detail-screen-calender-icon"
           onClick={() => setPopup(!popup)}
         />
       }

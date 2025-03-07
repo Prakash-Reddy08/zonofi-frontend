@@ -32,8 +32,8 @@ import { CustomPopUp, Tag, ThemeContext, colors } from '@zonofi/shared';
 import { useLocation } from 'react-router-dom';
 import _, { isArray, isEmpty, isNull } from 'lodash';
 import { AddToCart, OfferTooltip } from '@zonofi/seller-design-system';
-import { FindAndMapProduct } from '@zonofi/commerce-orders-stack';
-import { ProductDetailsDrawer } from '@zonofi/commerce-products-stack';
+// import { FindAndMapProduct } from '@zonofi/commerce-orders-stack';
+// import { ProductDetailsDrawer } from '@zonofi/commerce-products-stack';
 import { Text, View } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import { fetchEventSource } from '@microsoft/fetch-event-source';
@@ -175,29 +175,29 @@ export const OrdersCart: React.FC = () => {
       pofileLines: POLineData[]
     ) => {
       console.log('line47', line);
-      const renderFindProduct = () => (
-        <FindAndMapProduct
-          mappingData={{
-            id: line.id,
-            poFileId: line?.poFileId ?? poFileId,
-            distributorErpSku: line.product?.sku.toString(),
-            distributorProductName: line.product?.description,
-            pts: Number(line.unitPrice),
-            source: line.modeOfOrder,
-            currentStock: line.quantity,
-            mappingErrorMessage: line.errorMessage,
-            orderId: line?.orderId,
-            quantity: line?.quantity,
-            uploadedQty: line?.uploadedQty,
-          }}
-          fromCart={true}
-          lines={pofileLines}
-          isMapped={
-            line.status === OrderStatusEnum.MAPPED ||
-            line.status === OrderStatusEnum.ORDER_CREATED
-          }
-        />
-      );
+    //   const renderFindProduct = () => (
+    //     <FindAndMapProduct
+    //       mappingData={{
+    //         id: line.id,
+    //         poFileId: line?.poFileId ?? poFileId,
+    //         distributorErpSku: line.product?.sku.toString(),
+    //         distributorProductName: line.product?.description,
+    //         pts: Number(line.unitPrice),
+    //         source: line.modeOfOrder,
+    //         currentStock: line.quantity,
+    //         mappingErrorMessage: line.errorMessage,
+    //         orderId: line?.orderId,
+    //         quantity: line?.quantity,
+    //         uploadedQty: line?.uploadedQty,
+    //       }}
+    //       fromCart={true}
+    //       lines={pofileLines}
+    //       isMapped={
+    //         line.status === OrderStatusEnum.MAPPED ||
+    //         line.status === OrderStatusEnum.ORDER_CREATED
+    //       }
+    //     />
+    //   );
       const discount =
         Number(line?.linePrice) - Number(line.discountedLinePrice);
 
@@ -365,7 +365,7 @@ export const OrdersCart: React.FC = () => {
                       fromCart={true}
                       minWidth={150}
                       defaultMOQ={line?.product?.MOQ}
-                      remappedContent={renderFindProduct()}
+                      remappedContent={<></>}
                       isMapped={
                         (line.status === OrderStatusEnum.MAPPED ||
                           line.status === OrderStatusEnum.ORDER_CREATED) &&
@@ -375,21 +375,21 @@ export const OrdersCart: React.FC = () => {
                     />
                   </View>
                 ) : (
-                  <FindAndMapProduct
-                    mappingData={{
-                      id: line.id,
-                      poFileId: line?.poFileId ?? poFileId,
-                      distributorErpSku: line.product?.sku.toString(),
-                      distributorProductName: line.product?.description,
-                      pts: Number(line.unitPrice),
-                      source: line.modeOfOrder,
-                      currentStock: line.quantity,
-                      mappingErrorMessage: line.errorMessage,
-                      uploadedQty: line?.uploadedQty,
-                    }}
-                    fromCart={true}
-                    lines={pofileLines}
-                  />
+                //   <FindAndMapProduct
+                //     mappingData={{
+                //       id: line.id,
+                //       poFileId: line?.poFileId ?? poFileId,
+                //       distributorErpSku: line.product?.sku.toString(),
+                //       distributorProductName: line.product?.description,
+                //       pts: Number(line.unitPrice),
+                //       source: line.modeOfOrder,
+                //       currentStock: line.quantity,
+                //       mappingErrorMessage: line.errorMessage,
+                //       uploadedQty: line?.uploadedQty,
+                //     }}
+                //     fromCart={true}
+                //     lines={pofileLines}
+                //   />
                 )
               ) : (
                 <>
@@ -446,7 +446,7 @@ export const OrdersCart: React.FC = () => {
                   minWidth={150}
                   defaultMOQ={line?.product?.MOQ}
                   isQtyInfo={true}
-                  remappedContent={renderFindProduct()}
+                  remappedContent={<></>}
                   isMapped={
                     (line.status === OrderStatusEnum.MAPPED ||
                       line.status === OrderStatusEnum.ORDER_CREATED) &&
@@ -455,20 +455,20 @@ export const OrdersCart: React.FC = () => {
                 />
               </View>
             ) : (
-              <FindAndMapProduct
-                mappingData={{
-                  id: line.id,
-                  poFileId: poFileId,
-                  distributorErpSku: line.product?.sku.toString(),
-                  distributorProductName: line.product?.description,
-                  pts: Number(line.unitPrice),
-                  source: line.modeOfOrder,
-                  currentStock: line.quantity,
-                  mappingErrorMessage: line.errorMessage,
-                }}
-                fromCart={true}
-                lines={pofileLines}
-              />
+            //   <FindAndMapProduct
+            //     mappingData={{
+            //       id: line.id,
+            //       poFileId: poFileId,
+            //       distributorErpSku: line.product?.sku.toString(),
+            //       distributorProductName: line.product?.description,
+            //       pts: Number(line.unitPrice),
+            //       source: line.modeOfOrder,
+            //       currentStock: line.quantity,
+            //       mappingErrorMessage: line.errorMessage,
+            //     }}
+            //     fromCart={true}
+            //     lines={pofileLines}
+            //   />
             )}
           </View>
         ),
@@ -677,7 +677,7 @@ export const OrdersCart: React.FC = () => {
         cfaUpdatedPoFileId={cfaUpdatedPoFileId}
         setCfaUpdatedPoFileId={setCfaUpdatedPoFileId}
       />
-      <ProductDetailsDrawer
+      {/* <ProductDetailsDrawer
         open={productDetailsModalOpen}
         closeDrawer={() => {
           setProductDetailsModalOpen(false);
@@ -685,7 +685,7 @@ export const OrdersCart: React.FC = () => {
         }}
         selectedId={activeProductDetailsId}
         showAddToCart={false}
-      />
+      /> */}
     </>
   );
 };

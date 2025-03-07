@@ -6,7 +6,7 @@ import {
   TableSkeleton,
   ThemeContext,
 } from '@zonofi/shared';
-import { EmptyView } from '@zonofi/seller-design-system';
+import { EmptyView } from '@zonofi/shared';
 import { useErpDataSyncList } from './hooks/use-erp-data-sync-list';
 import { ErpSyncConfigDrawer } from '@zonofi/seller-erp-stack';
 

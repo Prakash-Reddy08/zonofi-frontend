@@ -1,8 +1,5 @@
-import {
-  ReportsDateDefaultOptionsArray,
-  DateFilter,
-  ThemeContext,
-} from '@zonofi/shared';
+import { ReportsDateDefaultOptionsArray, DateFilter } from '../helpers/dates';
+import { ThemeContext } from '../contexts/ThemeContext';
 import React, { useContext } from 'react';
 import './styles.scss';
 

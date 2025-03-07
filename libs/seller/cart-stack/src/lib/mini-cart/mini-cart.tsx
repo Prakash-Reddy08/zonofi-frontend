@@ -1,4 +1,4 @@
-import { SVGS } from '@zonofi/commerce-design-system';
+import { CART_SVGS } from '../assets';
 import {
   CartPOFileDisplayData,
   POLineData,
@@ -39,9 +39,12 @@ import CartHeader from '../cart-header/cart-header';
 import { Divider } from 'react-native-paper';
 import MiniCartAccordion from '../mini-cart-accordion/mini-cart-accordion';
 import CheckoutButton from '../checkout-button/checkout-button';
-import { ProductSearchCard } from '@zonofi/commerce-products-stack';
-import { ToastComponent } from '@zonofi/seller-design-system';
+import {
+  ProductSearchCard,
+  ToastComponent,
+} from '@zonofi/seller-design-system';
 import { useGetCurrentChannelData } from '@zonofi/chats-common';
+import EStyleSheet from 'react-native-extended-stylesheet';
 
 /* eslint-disable-next-line */
 export interface MiniCartProps {
@@ -395,14 +398,12 @@ export const MiniCart: React.FC<MiniCartProps> = ({
         }}
         onPress={openExtended}
       >
-        <img src={SVGS.DrawerMarker} />
+        <img src={CART_SVGS.DrawerMarker} />
       </TouchableOpacity>
       <ToastComponent />
     </Modal>
   );
 };
-
-import EStyleSheet from 'react-native-extended-stylesheet';
 
 const styles = EStyleSheet.create({
   container: {

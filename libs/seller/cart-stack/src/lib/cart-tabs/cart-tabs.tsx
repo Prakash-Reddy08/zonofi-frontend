@@ -1,4 +1,4 @@
-import { SVGS } from '@zonofi/commerce-design-system';
+import { CART_SVGS } from '../assets';
 import {
   getSelectedCartTab,
   useAppSelector,
@@ -8,6 +8,9 @@ import { CustomSvg, Environment, ThemeContext, colors } from '@zonofi/shared';
 import _ from 'lodash';
 import React, { FunctionComponent, SVGProps, useContext } from 'react';
 import { Text, TouchableOpacity, View } from 'react-native';
+import EStyleSheet from 'react-native-extended-stylesheet';
+import { getConfigValue } from '@zonofi/common';
+
 // import './cart-tabs.css';
 
 /* eslint-disable-next-line */
@@ -63,18 +66,18 @@ export const CartTabs: React.FC<CartTabsProps> = ({
   const tabDetails = isZonoDigital
     ? [
         {
-          icon: SVGS.SearchPropertyLarge,
+          icon: CART_SVGS.SearchPropertyLarge,
           title: 'Manual Order',
           type: OrderImportSourceEnum.MANUAL,
         },
         {
-          icon: SVGS.UploadFileLarge,
+          icon: CART_SVGS.UploadFileLarge,
           title: 'Upload Order',
           total: uploadOrders,
           type: OrderImportSourceEnum.UPLOAD,
         },
         {
-          icon: SVGS.DTERPLargeComponent,
+          icon: CART_SVGS.DTERPLargeComponent,
           title: 'DT-ERP / WhatsApp',
           total: dterpOrders,
           type: OrderImportSourceEnum.DTERP,
@@ -82,24 +85,24 @@ export const CartTabs: React.FC<CartTabsProps> = ({
       ]
     : [
         {
-          icon: SVGS.SearchPropertyLarge,
+          icon: CART_SVGS.SearchPropertyLarge,
           title: 'Manual Order',
           type: OrderImportSourceEnum.MANUAL,
         },
         {
-          icon: SVGS.UploadFileLarge,
+          icon: CART_SVGS.UploadFileLarge,
           title: 'Upload Order',
           total: uploadOrders,
           type: OrderImportSourceEnum.UPLOAD,
         },
         {
-          icon: SVGS.BotLargeComponent,
+          icon: CART_SVGS.BotLargeComponent,
           title: 'Email Order',
           total: emailOrders,
           type: OrderImportSourceEnum.EMAIL,
         },
         {
-          icon: SVGS.DTERPLargeComponent,
+          icon: CART_SVGS.DTERPLargeComponent,
           title: 'DT-ERP / WhatsApp',
           total: dterpOrders,
           type: OrderImportSourceEnum.DTERP,
@@ -160,9 +163,6 @@ export const CartTabs: React.FC<CartTabsProps> = ({
     </View>
   );
 };
-
-import EStyleSheet from 'react-native-extended-stylesheet';
-import { getConfigValue } from '@zonofi/common';
 
 const styles = EStyleSheet.create({
   badge: {

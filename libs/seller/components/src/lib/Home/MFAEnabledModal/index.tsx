@@ -3,8 +3,7 @@ import { Button, Modal, Strings, ThemeContext, colors } from '@zonofi/shared';
 import { StyleSheet, Text, View } from 'react-native';
 import { Image } from 'react-native';
 import { useGetConnectedPOD } from '@zonofi/seller-utilities';
-import { SVGS } from '@zonofi/commerce-design-system';
-import { PNGS } from '../../Assets';
+import { SVGS, PNGS } from '../../Assets';
 import {
   ConfigModule,
   Hierarchy,
