@@ -11,6 +11,7 @@ import {
   getWorkspaceId,
   updateChatActionDrawer,
   updateCurrentChannel,
+  updateNotFoundChannelId,
   useAppSelector,
   useLazySearchThreadsQuery,
 } from '@zonofi/seller-rtk-store';
@@ -125,7 +126,8 @@ export const useThreadsSpotlightSearch = (
         (thread) => thread.id === channelId
       );
       if (!foundChannel) {
-        await fetchChannelMetadataByIds([channelId]);
+        // this triggers useeffect in threads-list-screen
+        dispatch(updateNotFoundChannelId(channelId));
       }
       dispatch(updateCurrentChannel(channelId));
       closeSearch();
@@ -167,7 +169,7 @@ export const useThreadsSpotlightSearch = (
       await dispatch(
         updateChatActionDrawer({
           open: true,
-          type: ChatActionType.SEND_PAYMENT_RECEIPT,
+          type: ChatActionType.SEND_PAYMENT_REQUEST,
           customerId,
         })
       );

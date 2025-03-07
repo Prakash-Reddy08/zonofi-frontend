@@ -7,6 +7,7 @@ import RadiatingDot from './radiating-dot';
 import { SHARED_SVGS } from '@zonofi/shared';
 import {
   dispatch,
+  getAllConnectedWabaAccounts,
   getWaConfigId,
   getWorkspaceId,
   updateWaConfigId,
@@ -37,11 +38,12 @@ export const ConnectedAccountsDisplay: React.FC<
   };
 
   const sellerWorkspaceId = useAppSelector(getWorkspaceId);
-  const [getConnectedWabaWahaAccounts, getConnectedWabaWahaAccountsResponse] =
-    useLazyGetConnectedUsersDataApiQuery();
+  const getConnectedWabaWahaAccountsResponse = useAppSelector(getAllConnectedWabaAccounts);
+  // const [getConnectedWabaWahaAccounts, getConnectedWabaWahaAccountsResponse] =
+  //   useLazyGetConnectedUsersDataApiQuery();
 
   React.useEffect(() => {
-    const phones = getConnectedWabaWahaAccountsResponse?.data?.map(
+    const phones = getConnectedWabaWahaAccountsResponse?.map(
       (account) => ({
         id: account.id,
         name: account.displayName,
@@ -53,14 +55,13 @@ export const ConnectedAccountsDisplay: React.FC<
       dispatch(updateWaConfigId(phones[0].id));
     }
   }, [getConnectedWabaWahaAccountsResponse]);
-  React.useEffect(() => {
-    getConnectedWabaWahaAccounts({ sellerWorkspaceId });
-  }, []);
+
+  
   const onManagePhones = () => {
     console.log('Managing phones...');
   };
 
-  const phones = getConnectedWabaWahaAccountsResponse?.data?.map((account) => ({
+  const phones = getConnectedWabaWahaAccountsResponse?.map((account) => ({
     id: account.id,
     name: account.displayName,
     phoneNumber: account.whatsappPhoneNo,
@@ -71,11 +72,11 @@ export const ConnectedAccountsDisplay: React.FC<
   const selectedWaConfigId = useAppSelector(getWaConfigId);
   let defaultPhone = null;
   if (selectedWaConfigId) {
-    defaultPhone = getConnectedWabaWahaAccountsResponse?.data?.find(
+    defaultPhone = getConnectedWabaWahaAccountsResponse?.find(
       (item) => item?.id === selectedWaConfigId
     );
   } else {
-    defaultPhone = getConnectedWabaWahaAccountsResponse?.data?.find(
+    defaultPhone = getConnectedWabaWahaAccountsResponse?.find(
       (item, i) => item?.isDefault
     );
   }

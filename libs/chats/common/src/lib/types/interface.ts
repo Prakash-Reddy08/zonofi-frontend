@@ -18,7 +18,9 @@ export interface ChannelMetaData {
   issueStatus?: IssueStatus;
   sellerWorkspaceId?: string;
   tags: string;
+  updatedAt: string;
 }
+
 
 enum ThreadType {
   Customerthread = 'customerthread',

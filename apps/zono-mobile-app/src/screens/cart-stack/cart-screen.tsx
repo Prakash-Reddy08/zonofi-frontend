@@ -67,7 +67,6 @@ export const CartScreen: React.FC<CartStackNavProps<'CartScreen'>> = ({
   );
 
   // handler
-  const navigateToCart = () => {};
   const handleGoBack = () => navigation.goBack();
   const handleSearch = () =>
     cartScreenModalGroupRef?.current?.showSearchModal();
@@ -144,7 +143,6 @@ export const CartScreen: React.FC<CartStackNavProps<'CartScreen'>> = ({
         onGoBack={handleGoBack}
         subHeaderText={subHeaderText}
         subHeaderTextWidth={ACTUAL_WIDTH * 0.8}
-        onCartClick={navigateToCart}
         onSearchClick={handleSearch}
       />
       {isLoading ? (
