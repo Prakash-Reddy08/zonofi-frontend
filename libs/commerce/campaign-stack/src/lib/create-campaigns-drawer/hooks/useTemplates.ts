@@ -77,11 +77,10 @@ export const useTemplates = () => {
           ) ?? '';
         const productView = campaign?.components?.some(
           (x) => x?.type === 'CAROUSEL'
-        )
-          ? 'GALLERY'
-          : campaign?.isCustomized
-          ? 'CUSTOM'
-          : 'LIST';
+        ) ? 'GALLERY'
+        : campaign?.isCustomized
+        ? 'CUSTOM'
+        : 'LIST';
         const imageUri = headerBody?.example?.header_handle?.[0] ?? '';
         const productList =
           carouselBody?.cards?.map((x) => {
@@ -127,9 +126,9 @@ export const useTemplates = () => {
               ?.replace('zono_digital_prod', '')
           ),
           environment: campaign?.name?.includes('prod')
-            ? 'qa'
+            ? 'prod'
             : campaign?.name?.includes('qa')
-            ? campaign?.name?.includes('prod')
+            ? 'qa'
             : 'all',
 
           campaignName: '',

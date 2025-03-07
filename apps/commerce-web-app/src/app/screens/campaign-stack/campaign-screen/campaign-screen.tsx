@@ -247,6 +247,7 @@ export const CampaignScreen: React.FC<{}> = () => {
             <DayWiseReport
               data={campaignDayWiseReport?.data}
               isDataLoading={campaignDayWiseReport?.isLoading}
+              isDataEmpty={campaignDayWiseReport?.isDataEmpty}
             />
           </div>
           <div className="campaign-screen-graph" style={globalStyles.mR0}>
@@ -259,6 +260,7 @@ export const CampaignScreen: React.FC<{}> = () => {
             </div>
             <RevenueBreakdown
               data={revenueBreakdownData?.data}
+              totalOrderValue={revenueBreakdownData?.totalOrderValue}
               isDataLoading={revenueBreakdownData?.isLoading}
             />
           </div>
