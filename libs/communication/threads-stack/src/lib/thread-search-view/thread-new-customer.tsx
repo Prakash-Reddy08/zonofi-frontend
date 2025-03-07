@@ -18,7 +18,7 @@ import * as React from 'react';
 interface ThreadNewCustomerProps {
   isOpen: boolean;
   onClose: () => void;
-  setSearchText: () => void;
+  setSearchText?: () => void;
 }
 
 interface FormDetails {
@@ -155,7 +155,7 @@ export const ThreadNewCustomerDrawer = (props: ThreadNewCustomerProps) => {
       //   })
       // );
       // dispatch(updateCurrentChannel(threadId));
-      setSearchText();
+      setSearchText && setSearchText();
     }
   }, [createCustomerThreadApiRes]);
 
@@ -165,7 +165,7 @@ export const ThreadNewCustomerDrawer = (props: ThreadNewCustomerProps) => {
         open={isOpen}
         closeDrawer={() => {
           onClose();
-          setSearchText();
+          setSearchText && setSearchText();
         }}
         type={'new'}
         isError={false}
@@ -202,7 +202,7 @@ export const ThreadNewCustomerDrawer = (props: ThreadNewCustomerProps) => {
               message: '',
             });
             onClose();
-            setSearchText();
+            setSearchText && setSearchText();
             setFormEdited(false);
           },
         }}

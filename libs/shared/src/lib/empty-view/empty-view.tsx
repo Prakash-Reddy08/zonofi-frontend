@@ -3,6 +3,7 @@ import { ThemeContext } from '../contexts/ThemeContext';
 import { useContext } from 'react';
 import { Text, View, Image } from 'react-native';
 import { heightPercentageToDP as hp } from 'react-native-responsive-screen';
+import { TextStyle } from 'react-native';
 
 /* eslint-disable-next-line */
 export interface EmptyViewProps {
@@ -13,6 +14,7 @@ export interface EmptyViewProps {
   icon?: ReactNode;
   headerStyle?: any;
   minHeight?: string;
+  EmptyViewHeaderStyle?: TextStyle;
 }
 
 export const EmptyView: React.FC<EmptyViewProps> = ({
@@ -23,6 +25,7 @@ export const EmptyView: React.FC<EmptyViewProps> = ({
   icon,
   headerStyle = {},
   minHeight = '83vh',
+  EmptyViewHeaderStyle,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -43,20 +46,11 @@ export const EmptyView: React.FC<EmptyViewProps> = ({
           alignItems: 'center',
         }}
       >
-        <View>
-          {icon ? (
-            icon
-          ) : (
-            <Image
-              resizeMode="contain"
-              source={{ uri: image }}
-              style={{
-                width: 64,
-                height: 56,
-              }}
-            />
-          )}
-        </View>
+        {image && (
+          <View>
+            <Image source={{ uri: image }} style={{ width: 56, height: 56 }} />
+          </View>
+        )}
         <View
           style={{
             marginTop: hp(3),
@@ -69,8 +63,7 @@ export const EmptyView: React.FC<EmptyViewProps> = ({
               ...theme.fontConfig.semiBold,
               color: theme.text.primary,
               fontSize: 16,
-              marginBottom: 5,
-              ...headerStyle,
+              ...EmptyViewHeaderStyle,
             }}
           >
             {header}

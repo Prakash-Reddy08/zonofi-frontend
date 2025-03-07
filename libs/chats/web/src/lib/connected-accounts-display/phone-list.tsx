@@ -1,15 +1,21 @@
 import React from 'react';
 import './phone-list.scss';
 import RadiatingDot from './radiating-dot';
-import { dispatch, updateWaConfigId } from '@zonofi/seller-rtk-store';
+import { useAppSelector, getWaConfigId } from '@zonofi/seller-rtk-store';
 
 interface PhoneListProps {
   phones: any[];
   onSelect: (id: string) => void;
+  waConfigId: string;
 }
 
-const PhoneList: React.FC<PhoneListProps> = ({ phones, onSelect }) => {
+const PhoneList: React.FC<PhoneListProps> = ({
+  phones,
+  onSelect,
+  waConfigId,
+}) => {
   console.log(phones?.map((phone) => phone?.lastSeen));
+
   return (
     <div className="phone-list">
       {phones
@@ -17,11 +23,16 @@ const PhoneList: React.FC<PhoneListProps> = ({ phones, onSelect }) => {
         .map((phone) => (
           <div
             onClick={() => {
-              onSelect(phone?.id);
+              (phone?.name || phone?.isActive) && onSelect(phone?.id);
             }}
-            style={{ cursor: 'pointer' }}
+            style={{
+              backgroundColor: !phone?.name ? '#f0f0f0a8' : '',
+              ...(phone?.isActive && { cursor: 'pointer' }),
+            }}
             key={phone?.id}
-            className="phone-item"
+            className={`phone-item${
+              phone?.id === waConfigId ? '-selected' : ''
+            }`}
           >
             <div className="phone-avatar-container">
               <div className="phone-avatar">

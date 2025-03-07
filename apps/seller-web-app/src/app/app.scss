@@ -20,6 +20,22 @@
   font-family: 'Segoe-UI-Italic';
 }
 
+.secondary-font-regular {
+  font-family: 'IBMPlexSans';
+}
+
+.secondary-font-semibold {
+  font-family: 'IBMPlexSans-SemiBold';
+}
+
+.secondary-font-bold {
+  font-family: 'IBMPlexSans-Bold';
+}
+
+.secondary-font-italic {
+  font-family: 'IBMPlexSans-Italic';
+}
+
 @media screen and (max-width: 1366px) {
   .seller-font-size-mini {
     font-size: 7px !important;

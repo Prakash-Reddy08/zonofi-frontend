@@ -10,6 +10,7 @@ import { UseActivityTabState, UseGoogleMapState } from '../hooks/modal';
 import moment from 'moment';
 import { SVGS } from '../../Assets';
 import { useGoogleAddress } from '../hooks/useGoogleAddress';
+import _ from 'lodash';
 interface VisitedCarsProps {
   visits: VisitResponse;
   activityData: UseActivityTabState;
@@ -439,6 +440,37 @@ const VisitedCard = (props: VisitedCarsProps) => {
             )}
           </div>
           {/* here */}
+
+          {!_.isNull(visits?.checkoutTime) && (
+            <div className="visited-card-loaction">
+              <img
+                alt="location"
+                src={SHARED_SVGS.LocationCheckIn}
+                height={'24px'}
+                width={'24px'}
+              />
+              <div className="visited-card-location-detail">
+                <GetString
+                  text={`${moment(visits?.checkoutTime).format(
+                    'h:mm A'
+                  )} Check Out`}
+                  fontSize="12px"
+                  fontColor="#151515"
+                  fontStyle="semibold"
+                />
+                <GetString
+                  text={`Address: ${isEmpty(location) ? '-' : location}`}
+                  fontSize="12px"
+                  fontColor="#44546F"
+                />
+                <GetString
+                  text={` Lat & Lon: ${visits?.lat}, ${visits?.lng}`}
+                  fontSize="12px"
+                  fontColor="#44546F"
+                />
+              </div>
+            </div>
+          )}
         </div>
       </div>
       {/* <CustomerDetailsDrawer

@@ -104,7 +104,7 @@ export const LinkToWhatsAppAccountDrawer: React.FC<
     <DrawerWrapperNew open={isOpen} onClose={onClose} width={'56%'}>
       <div className="link-whatsapp-account-drawer">
         <div className="link-whatsapp-account-drawer-header">
-          <span className="link-whatsapp-account-drawer-header-name font-primary-semibold">
+          <span className="link-whatsapp-account-drawer-header-name primary-font-semibold">
             Link Your WhatsApp to Zotok
           </span>
           <img
@@ -125,9 +125,7 @@ export const LinkToWhatsAppAccountDrawer: React.FC<
                   )}
 
                   <div className="whatsapp-connect__content">
-                    <div className="whatsapp-connect__number">
-                      <span>{step.number}</span>
-                    </div>
+                    <div className="whatsapp-connect__number"></div>
                     <div className="whatsapp-connect__details">
                       <GetString
                         text={step.title}
@@ -146,13 +144,13 @@ export const LinkToWhatsAppAccountDrawer: React.FC<
                               name="whatsapp-mobile-number"
                               onBlur={() => {}}
                               startAdornment={
-                                <span className="font-primary-regular">
+                                <span className="primary-font-regular">
                                   {'+91 '}
                                 </span>
                               }
                               endAdornment={
                                 <span
-                                  className="whatsapp-connect__input-mobile-field font-primary-regular"
+                                  className="whatsapp-connect__input-mobile-field primary-font-regular"
                                   style={{
                                     fontWeight: '400',
                                     fontSize: '12px',
@@ -187,11 +185,11 @@ export const LinkToWhatsAppAccountDrawer: React.FC<
                                 disabled={mobileNumber.length !== 10}
                                 isLoading={isLoading}
                                 label={'Fetch QR'}
-                                className="whatsapp-connect__input-mobile-button font-primary-semibold"
+                                className="whatsapp-connect__input-mobile-button primary-font-semibold"
                               />
                             ) : (
                               <button
-                                className="whatsapp-connect__input-mobile-edit-button font-primary-semibold"
+                                className="whatsapp-connect__input-mobile-edit-button primary-font-semibold"
                                 onClick={handleEdit}
                               >
                                 {!isLoading ? (
@@ -253,7 +251,7 @@ export const LinkToWhatsAppAccountDrawer: React.FC<
                   }}
                   size="medium"
                   label="Click To Refresh QR"
-                  className="whatsapp-connect__QR-container-button font-primary-semibold"
+                  className="whatsapp-connect__QR-container-button primary-font-semibold"
                 />
               </div>
             )}

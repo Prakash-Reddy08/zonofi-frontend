@@ -1,5 +1,4 @@
 import React, { useContext, useEffect, useRef, useState } from 'react';
-import { DateRangeCalendar } from '../date-range-calendar/date-range-calendar';
 import {
   EpochScreenType,
   dispatch,
@@ -11,6 +10,8 @@ import { CustomPopUp } from '../custom-pop-up/custom-pop-up';
 import { DateFilter, ReportsDateDefaultOptionsArray } from '../helpers/dates';
 import { SHARED_SVGS } from '../assets';
 import { ThemeContext } from '../contexts/ThemeContext';
+import { DateRangeCalendar } from '../data-range-calendar/data-range-calendar';
+
 import WeekList from './week-list';
 import moment from 'moment';
 import { GetString } from '../get-string/get-string';

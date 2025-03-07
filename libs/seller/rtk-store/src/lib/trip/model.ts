@@ -153,6 +153,7 @@ export interface TripClockInHistoryRequest {
   startDate?: string; // format (YYYY-MM-DD)
   endDate?: string;
   isActive?: boolean;
+  isToday?: boolean;
 }
 
 export interface ClockInData {

@@ -71,29 +71,32 @@ const CustomConfiguration: React.FC<Props> = ({
     {
       icon: ZO_SVGS.CustomerSettings,
       name: 'Customers',
-      isMapped: isCustomerMapped
-    }, {
+      isMapped: isCustomerMapped,
+    },
+    {
       icon: ZO_SVGS.ProductSettings,
       name: 'Products',
-      isMapped: isProductMapped
-    }, {
+      isMapped: isProductMapped,
+    },
+    {
       icon: ZO_SVGS.InvoiceSettings,
       name: 'Invoices',
-      isMapped: isInvoiceMapped
-    }, {
+      isMapped: isInvoiceMapped,
+    },
+    {
       icon: ZO_SVGS.LedgerSettings,
       name: 'Ledgers',
-      isMapped: isLedgerMapped
-    },{
+      isMapped: isLedgerMapped,
+    },
+    {
       icon: ZO_SVGS.PriceList,
       name: 'Price List',
-      isMapped: isPriceListMapped
+      isMapped: isPriceListMapped,
     },
-  ]
+  ];
 
   return (
     <>
-
       <NewSwitchTabs
         setSelectedTab={(val) => setActiveTab(val)}
         selectedTab={activeTab}
@@ -126,7 +129,7 @@ const CustomConfiguration: React.FC<Props> = ({
                   <label
                     className={`custom-radio ${
                       config?.syncType === 'Automatic Sync' ? 'select' : ''
-                    } disabled-radio`}
+                    }disabled-radio`}
                   >
                     <input
                       type="radio"

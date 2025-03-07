@@ -106,6 +106,7 @@ export interface InputTextProps {
   /**
    * Props to customizw the appearance of the label of the text field.
    */
+  customZoInputContainerStyle?: CSSProperties;
   inputLabelProps?: InputLabelProps;
   /**
    * Any additional elements or components to be rendered within this component.
@@ -173,6 +174,7 @@ export const ZoInputText: React.FC<InputTextProps> = ({
   inputLabelProps,
   title,
   inputType = 'string',
+  customZoInputContainerStyle,
 }) => {
   if (!ref) {
     ref = useRef<HTMLInputElement>(null);
@@ -197,7 +199,8 @@ export const ZoInputText: React.FC<InputTextProps> = ({
   }, [value, inputType]);
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const inputValue = inputType === 'number' ? Number(e.target.value) : e.target.value;
+    const inputValue =
+      inputType === 'number' ? Number(e.target.value) : e.target.value;
     setVal(inputValue);
   };
 
@@ -213,7 +216,10 @@ export const ZoInputText: React.FC<InputTextProps> = ({
   };
 
   return (
-    <div className="input_text font-regular">
+    <div
+      className="input_text font-regular"
+      style={{ ...customZoInputContainerStyle }}
+    >
       {title && (
         <span
           className={`input_text__title ${

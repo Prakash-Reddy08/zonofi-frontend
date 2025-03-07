@@ -77,8 +77,8 @@ export const Settings: React.FC = () => {
   const [isLedgerMapped, setIsLedgerMapped] = useState(false);
   const [isInvoiceMapped, setIsInvoiceMapped] = useState(false);
   const [isPriceListMapped, setIsPriceListMapped] = useState(false);
-  const [masterAlterId, setMasterAlterId] = useState<string>('');
-  const [voucherAlterId, setVoucherAlterId] = useState<string>('');
+  const [masterAlterId, setMasterAlterId] = useState<string>('0');
+  const [voucherAlterId, setVoucherAlterId] = useState<string>('0');
 
   useEffect(() => {
     const fetchPreferences = async () => {
@@ -163,21 +163,6 @@ export const Settings: React.FC = () => {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-
-    // if (
-    //   selectedErpType === 'TALLY' &&
-    //   !config.isSyncMaster &&
-    //   !config.isSyncVoucher
-    // ) {
-    //   toast.error(
-    //     'Please select at least one checkbox before saving changes.',
-    //     {
-    //       position: 'top-right',
-    //       autoClose: 3000,
-    //     }
-    //   );
-    //   return;
-    // }
 
     try {
       dispatch(
@@ -483,9 +468,9 @@ export const Settings: React.FC = () => {
       console.log('Preferences Response:', pref);
 
       setProductCustomerAlterId(
-        pref?.PRODUCT_CUSTOMER_ALTERID?.[workspaceId] || null
+        Number(pref?.PRODUCT_CUSTOMER_ALTERID?.[workspaceId]) || null
       );
-      setVouchersAlterId(pref?.VOUCHERS_ALTERID?.[workspaceId] || null);
+      setVouchersAlterId(Number(pref?.VOUCHERS_ALTERID?.[workspaceId]) || null);
 
       dispatch(
         updatePreferences({
@@ -514,6 +499,8 @@ export const Settings: React.FC = () => {
     });
   }, [workspaceId]);
 
+  console.log('vouchersAlterId', vouchersAlterId);
+
   return (
     <div className="settings">
       {loading ? (
@@ -526,7 +513,8 @@ export const Settings: React.FC = () => {
             <div className="setting_top_sec">
               <h2>Settings</h2>
               <p>
-                Choose a folder on your system to sync files, set frequency and type and sync
+                Choose a folder on your system to sync files, set frequency and
+                type and sync
               </p>
             </div>
             <form onSubmit={handleSubmit}>
@@ -578,5 +566,4 @@ export const Settings: React.FC = () => {
       )}
     </div>
   );
-  
 };

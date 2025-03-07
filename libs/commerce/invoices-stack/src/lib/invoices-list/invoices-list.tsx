@@ -43,6 +43,7 @@ interface InvoicesListProps {
   setSortDirection: (value: string) => void;
   handleNavigate: (id: string) => void;
   selectedInvoiceIds: SelectedInvoiceIds[];
+  setCustomerName: React.Dispatch<React.SetStateAction<string>>;
   setPaymentReqPayloadDetails: React.Dispatch<
     React.SetStateAction<{
       amount: number;
@@ -69,7 +70,7 @@ export const InvoicesList: React.FC<InvoicesListProps> = ({
   selectedIds,
   setSelectedIds,
   selectedInvoiceIds,
-
+  setCustomerName,
   setPaymentReqPayloadDetails,
 }) => {
   const currentTheme = useContext(ThemeContext);
@@ -266,15 +267,16 @@ export const InvoicesList: React.FC<InvoicesListProps> = ({
           <InvoiceDownloadAction
             docNumber={item.docNumber}
             selectedInvoiceIds={selectedInvoiceIds}
-            onOpenSendPRDrawer={() =>
+            onOpenSendPRDrawer={() => {
+              setCustomerName(item.customerName);
               setPaymentReqPayloadDetails({
                 amount: item.invoiceAmount,
                 inviteId: item.inviteId,
                 invoiceId: item.id,
                 docNumber: item.docNumber,
                 invoiceDate: item.createdDate,
-              })
-            }
+              });
+            }}
             downLoadOptions={{
               invoiceIds: [item.id],
               downloadType: 'IL',

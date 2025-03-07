@@ -80,9 +80,10 @@ export const useCustomersList = (props: CustomersListProps) => {
     setSelectedStatusFilter
   } = props;
   const navigate = useNavigate();
-  const { getChannelDetailsByCustomer } = useGetChannelDetails({
+  const { getChannelDetailsByCustomer, getChannelDetails } = useGetChannelDetails({
     onSuccess: (data) => {
       navigate(ALL_ROUTES.THREAD_BASE_ROUTE.path);
+      data?.id && getChannelDetails(data?.id)
     },
   });
 
