@@ -18,6 +18,7 @@ import {
   getSearchKey,
   updateSearchKey,
   useAppSelector,
+  ListInputItemOptions,
 } from '@zonofi/seller-rtk-store';
 import { TemplateSearchCard } from '../template-search-card/template-search-card';
 import { FetchBaseQueryError } from '@reduxjs/toolkit/dist/query';
@@ -63,6 +64,8 @@ export const WhatsappTemplateDetailsScreen: React.FC = () => {
     id,
     updatedDate,
     navgiteToWhatsapp,
+    tableData,
+    setTableData,
   } = useWhatsappTemplate();
 
   console.log('Initial Json : ', initialJson);
@@ -84,6 +87,8 @@ export const WhatsappTemplateDetailsScreen: React.FC = () => {
 
   const [showSearchCard, setShowSearchCard] = useState<boolean>(false);
   const [isSearchShow, setIsSearchShow] = useState(false);
+  const [prevTab, setPrevTab] = useState(selectedTab);
+  const [isTabSwitching, setIsTabSwitching] = useState(false);
   // const [templateListData, setTemplateListData] = useState([]);
 
   const getTemplatesSearchList = async (eventType) => {
@@ -169,10 +174,6 @@ export const WhatsappTemplateDetailsScreen: React.FC = () => {
     );
   };
 
-  useEffect(() => {
-    console.log('Template Custom Response : ', templateCustomResponse);
-  }, [templateCustomResponse]);
-
   const handleError = (error: FetchBaseQueryError, title: string) => {
     if (error.status === 400) {
       setToastMsg({
@@ -250,6 +251,21 @@ export const WhatsappTemplateDetailsScreen: React.FC = () => {
     }
   }, [searchText]);
 
+  useEffect(() => {
+    // If tab changed, set flag to show skeleton
+    if (prevTab !== selectedTab) {
+      setIsTabSwitching(true);
+      setPrevTab(selectedTab);
+    }
+  }, [selectedTab]);
+
+  useEffect(() => {
+    // Updating table data once API response is received
+    if (!getTemplateListDataResponse.isLoading) {
+      setIsTabSwitching(false); // Stop showing skeleton after data loads
+    }
+  }, [wabaTemplateList, getTemplateListDataResponse.isLoading]);
+
   return (
     <>
       <div className="waba-templates-details">
@@ -291,6 +307,11 @@ export const WhatsappTemplateDetailsScreen: React.FC = () => {
                     },
               }}
               filter={{
+                listInputItemOptions: [
+                  ListInputItemOptions.TemplateStatus,
+                  ListInputItemOptions.Language,
+                  ListInputItemOptions.TemplateCategory,
+                ],
                 stringInputItemOptions: [],
               }}
               pagination={{
@@ -327,14 +348,15 @@ export const WhatsappTemplateDetailsScreen: React.FC = () => {
           </div>
           <AppliedSmartFilterView />
           <div className="waba-templates-details-table-wrapper">
-            {getTemplateListDataResponse.isLoading ? (
+            {getTemplateListDataResponse.isLoading &&
+            (tableData.length === 0 || isTabSwitching) ? (
               <div style={{ flex: 1, display: 'flex' }}>
                 <TableSkeleton columnCount={5} />
               </div>
             ) : (
               <AllInclusiveTable
                 columns={columns}
-                data={getRowData() || []}
+                data={tableData || []}
                 overrideCellWidth={true}
                 customStyles={{
                   borderTop: '1px solid #EEEFF2',
