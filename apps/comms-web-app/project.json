@@ -12,7 +12,7 @@
         "outputPath": "dist/apps/comms-web-app",
         "index": "apps/comms-web-app/src/index.html",
         "baseHref": "/",
-        "main": "apps/comms-web-app/src/main.tsx",
+        "main": "apps/comms-web-app/src/main.ts",
         "polyfills": "apps/comms-web-app/src/polyfills.ts",
         "tsConfig": "apps/comms-web-app/tsconfig.app.json",
         "assets": [
