@@ -153,7 +153,6 @@ export const useCart = ({ onCloseRemapModal }: Params) => {
             productVariantId: selectedLine?.productVariantId,
             quantity: selectedLine?.moq,
             operator: 'add',
-            poFileLineId: selectedLine?.id,
           },
         ],
       },
