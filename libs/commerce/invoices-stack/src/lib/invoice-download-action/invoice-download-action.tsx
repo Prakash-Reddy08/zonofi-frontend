@@ -197,10 +197,12 @@ export const InvoiceDownloadAction: React.FC<Props> = ({
   const kebabMenuOptions = [
     {
       text: 'Invoice Download',
+      icon: SVGS.DownloadBlue,
       onClick: () => fetchDownload(),
     },
     {
       text: 'Send Payment Request',
+      icon: SHARED_SVGS.SendArrowBlack,
       onClick: (inviteId: string) => {
         onOpenSendPRDrawer()
         dispatch(updateChatActionDrawer({

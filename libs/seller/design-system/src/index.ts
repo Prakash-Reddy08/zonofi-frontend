@@ -52,3 +52,5 @@ export * from './lib/send-payment-request/send-payment-request';
 export * from './lib/send-payment-request/qr-code-card';
 export * from './lib/send-payment-request/qr-image-list';
 export * from './lib/send-payment-request/request-payment-request';
+export * from './lib/custom-date-dropdown/custom-date-dropdown';
+export * from './lib/loading-spinner/loading-spinner';

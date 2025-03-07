@@ -138,7 +138,7 @@ export const SplashScreen: React.FC<RootStackNavProps<'SplashScreen'>> = ({
           duration={1000}
           progress={0.6}
           onAnimationFinish={onAnimationFinish}
-          key={`${Math.random() * 123}-${authenticate}`}
+          key={`${Math.random() * 123}`}
           style={[
             {
               height: ACTUAL_HEIGHT * 0.2,
@@ -146,6 +146,8 @@ export const SplashScreen: React.FC<RootStackNavProps<'SplashScreen'>> = ({
             },
             globalStyles.alignSelfCenter,
           ]}
+          useNativeLooping
+          renderMode="HARDWARE"
         />
         <View style={[globalStyles.mH24, globalStyles.mT40]}>
           <ProgressBar

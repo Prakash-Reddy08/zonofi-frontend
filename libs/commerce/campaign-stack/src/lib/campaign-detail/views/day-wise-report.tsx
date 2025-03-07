@@ -16,6 +16,7 @@ import {
 import '../campaign-detail.scss';
 import { getCalculatedAmount, getFormattedAmount } from '@zonofi/common';
 import moment from 'moment';
+import { GetString } from '@zonofi/zo-components';
 
 interface DayWiseReportProps {
   data: {
@@ -105,7 +106,11 @@ export const DayWiseReport: React.FC<DayWiseReportProps> = ({
         ...globalStyles.flexColAlCenterJcCenter,
       }}
     >
-      <img src={SHARED_PNGS.NoDataGraph} style={{ height: 230 }} />
+          <img
+        src={SHARED_PNGS.NoDataGraph}
+        style={{ height: 100, ...globalStyles.mB10 }}
+      />
+      <GetString text="No data to show" />
     </div>
   ) : (
     <ResponsiveContainer width="100%" height="90%" maxHeight={280}>

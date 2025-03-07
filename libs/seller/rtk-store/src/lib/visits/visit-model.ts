@@ -51,6 +51,19 @@ export interface RecordCheckInRequest {
     sellerWorkspaceId: string;
   };
 }
+
+interface TripData {
+  date: string;
+  tripId: string;
+  clockintime: string;
+  clockouttime: string;
+  numberOfOrders: number;
+}
+export interface VisitsV2Res {
+  visits: VisitResponse[];
+  tripData: TripData
+}
+
 export interface VisitsRes {
   visits: VisitResponse[];
 }

@@ -1,5 +1,5 @@
 import React, { useContext, useEffect, useRef, useState } from 'react';
-import { DateRangeCalendar } from '@zonofi/seller-design-system';
+
 import {
   EpochScreenType,
   dispatch,
@@ -11,9 +11,11 @@ import {
   CustomPopUp,
   DateFilter,
   ReportsDateDefaultOptionsArray,
+  SHARED_SVGS,
+  ThemeContext,
 } from '@zonofi/shared';
-import { SHARED_SVGS } from '../assets';
-import { ThemeContext } from '../contexts/ThemeContext';
+import {DateRangeCalendar} from '../data-range-calendar/data-range-calendar'
+
 import WeekList from './week-list';
 import moment from 'moment';
 import { GetString } from '@zonofi/zo-components';

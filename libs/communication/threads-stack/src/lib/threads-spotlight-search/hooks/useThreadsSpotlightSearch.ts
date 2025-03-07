@@ -11,15 +11,18 @@ import {
   getWorkspaceId,
   updateChatActionDrawer,
   updateCurrentChannel,
+  updateNotFoundChannelId,
   useAppSelector,
   useLazySearchThreadsQuery,
 } from '@zonofi/seller-rtk-store';
-import React, { useEffect, useState, useCallback } from 'react';
+import React, { useEffect, useState, useCallback, useRef } from 'react';
 
 const BUTTONS_COUNT = 4;
 export const useThreadsSpotlightSearch = (
   isSpotlightSearchOpen: boolean,
-  closeSpotlightSearch: () => void
+  closeSpotlightSearch: () => void,
+  createCustomerDrawerOpen: boolean,
+  setCreateCustomerDrawerOpen: React.Dispatch<React.SetStateAction<boolean>>
 ) => {
   const sellerWorkSpaceId = useAppSelector(
     getSelectedPrincipalAccount
@@ -27,6 +30,7 @@ export const useThreadsSpotlightSearch = (
   const { fetchChannelMetadataByIds } = useGetPaginatedThreadsList(
     ChannelCustomType.CustomerThread
   );
+  const inputRef = useRef<HTMLInputElement | null>(null);
   const [query, setQuery] = useState('');
   const [dropdownVisible, setDropdownVisible] = useState(false);
   const [isKeyboardFocus, setIsKeyboardFocus] = useState<boolean>(true);
@@ -47,11 +51,6 @@ export const useThreadsSpotlightSearch = (
       console.log('data', data);
     },
   });
-
-
-  useEffect(() => {
-    setDropdownVisible(query.trim().length > 0);
-  }, [query]);
 
   const handleKeyDown = (event: React.KeyboardEvent) => {
     if (totalItems === 0) return;
@@ -101,11 +100,25 @@ export const useThreadsSpotlightSearch = (
     if (!isKeyboardFocus) setFocusedIndex(index);
   };
 
+  const onAddNewCustomerClick = () => {
+    closeSearch();
+    setCreateCustomerDrawerOpen(true);
+  };
+
+  const closeCreateCustomerDrawer = () => {
+    closeSearch();
+    setCreateCustomerDrawerOpen(false);
+  };
+
+  const closeSearch = () => {
+    closeSpotlightSearch();
+    setQuery('');
+  };
+
   const handleMouseHoverBtn = useCallback((index: number) => {
     setIsKeyboardFocus(false);
     setFocusedBtnIndex(index);
   }, []);
-
 
   const handleCustomerClick = useCallback(
     async (channelId: string) => {
@@ -113,10 +126,11 @@ export const useThreadsSpotlightSearch = (
         (thread) => thread.id === channelId
       );
       if (!foundChannel) {
-        await fetchChannelMetadataByIds([channelId]);
+        // this triggers useeffect in threads-list-screen
+        dispatch(updateNotFoundChannelId(channelId));
       }
       dispatch(updateCurrentChannel(channelId));
-      closeSpotlightSearch();
+      closeSearch();
       getChannelDetails(channelId);
     },
     [customerThreads]
@@ -138,7 +152,7 @@ export const useThreadsSpotlightSearch = (
           customerId,
         })
       );
-      closeSpotlightSearch();
+      closeSearch();
     },
     [customerThreads]
   );
@@ -155,11 +169,11 @@ export const useThreadsSpotlightSearch = (
       await dispatch(
         updateChatActionDrawer({
           open: true,
-          type: ChatActionType.SEND_PAYMENT_RECEIPT,
+          type: ChatActionType.SEND_PAYMENT_REQUEST,
           customerId,
         })
       );
-      closeSpotlightSearch();
+      closeSearch();
     },
     [customerThreads]
   );
@@ -180,10 +194,20 @@ export const useThreadsSpotlightSearch = (
           customerId,
         })
       );
-      closeSpotlightSearch();
+      closeSearch();
     },
     [customerThreads]
   );
+
+  useEffect(() => {
+    if (isSpotlightSearchOpen && inputRef.current) {
+      inputRef.current.focus();
+    }
+  }, [isSpotlightSearchOpen]);
+
+  useEffect(() => {
+    setDropdownVisible(query.trim().length > 0);
+  }, [query]);
 
   useEffect(() => {
     const handleMouseMove = () => setIsKeyboardFocus(false);
@@ -313,5 +337,10 @@ export const useThreadsSpotlightSearch = (
     handleCreateOrderClick,
     handleSendPaymentRequest,
     handleSendInvoice,
+    createCustomerDrawerOpen,
+    onAddNewCustomerClick,
+    closeCreateCustomerDrawer,
+    closeSearch,
+    inputRef,
   };
 };
