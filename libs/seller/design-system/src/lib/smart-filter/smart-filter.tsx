@@ -737,7 +737,41 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
               })
             );
             break;
-
+          case ListInputItemOptions.TemplateStatus:
+            dispatch(
+              addListInputItems({
+                key: ListInputItemOptions.TemplateStatus,
+                inputItems: [
+                  { id: 'Approved', value: 'Approved', selected: false },
+                  { id: 'Rejected', value: 'Rejected', selected: false },
+                  { id: 'PendingDelete', value: 'Pending', selected: false },
+                ],
+              })
+            );
+            break;
+          case ListInputItemOptions.TemplateCategory:
+            dispatch(
+              addListInputItems({
+                key: ListInputItemOptions.TemplateCategory,
+                inputItems: [
+                  { id: 'utility', value: 'Utility', selected: false },
+                  { id: 'marketing', value: 'Marketing', selected: false },
+                  { id: 'authentication', value: 'Authentication', selected: false },
+                ],
+              })
+            );
+            break;
+          case ListInputItemOptions.Language:
+            dispatch(
+              addListInputItems({
+                key: ListInputItemOptions.Language,
+                inputItems: [
+                  { id: 'hindi', value: 'Hindi', selected: false },
+                  { id: 'english', value: 'English', selected: false },
+                ],
+              })
+            );
+            break;
           default:
             break;
         }

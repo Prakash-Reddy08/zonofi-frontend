@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { JsonEditor } from 'json-edit-react';
-import { OnChangeFunction } from 'json-edit-react';
+import { OnChangeFunction, JsonEditorProps } from 'json-edit-react';
 
 interface JsonEditorComponentProps {
   setUpdateJson: any;
@@ -36,6 +36,8 @@ const JsonEditorComponent: React.FC<JsonEditorComponentProps> = ({
         restrictDrag={disableEdit}
         viewOnly={disableEdit}
         onChange={onChange}
+        className={'json-editor-component'}
+        collapse={false}
       />
     </div>
   );
