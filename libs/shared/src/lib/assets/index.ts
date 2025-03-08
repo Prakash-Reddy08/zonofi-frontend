@@ -270,6 +270,8 @@ import CloneIcon from './svgs/clone.svg';
 import Copy from './svgs/copy-icon.svg';
 import CheckIcon from './svgs/Check.svg';
 import EditPencilIcon from './svgs/edit.svg';
+import EnableIcon from './svgs/enableIcon.svg';
+import DisableIcon from './svgs/disableIcon.svg';
 import superAdminUpdateIcon from './svgs/adminVector.svg';
 import superAdminRewindIcon from './svgs/Rewind.svg';
 import SampleProductIcon from './svgs/sample-product-icon.svg';
@@ -433,6 +435,8 @@ export const SHARED_SVGS = {
   CheckIcon: CheckIcon,
   EditPencilIcon: EditPencilIcon,
   EditPencilIconWhite: EditPencilIconWhite,
+  EnableIcon,
+  DisableIcon,
   DocumentColor,
   DownloadComponent,
   // DownloadOutlineIcon,
