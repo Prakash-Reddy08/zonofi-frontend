@@ -1,4 +1,3 @@
-import React, { useContext, useEffect, useRef, useState } from 'react';
 import {
   EpochScreenType,
   dispatch,
@@ -6,15 +5,18 @@ import {
   updateEpochTimeWithScreen,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
-import { CustomPopUp } from '../custom-pop-up/custom-pop-up';
-import { DateFilter, ReportsDateDefaultOptionsArray } from '../helpers/dates';
-import { SHARED_SVGS } from '../assets';
-import { ThemeContext } from '../contexts/ThemeContext';
-import { DateRangeCalendar } from '../data-range-calendar/data-range-calendar';
+import {
+  CustomPopUp,
+  DateFilter,
+  DateRangeCalendar,
+  ReportsDateDefaultOptionsArray,
+  SHARED_SVGS,
+} from '@zonofi/shared';
+import React, { useEffect, useRef, useState } from 'react';
 
-import WeekList from './week-list';
+import { GetString } from '@zonofi/zo-components';
 import moment from 'moment';
-import { GetString } from '../get-string/get-string';
+import WeekList from './week-list';
 
 interface SelectedDate {
   label: DateFilter;
@@ -32,7 +34,6 @@ export const CustomDateDropdown: React.FC<CustomDateDropdownProps> = ({
   epochScreenType,
   background = 'white',
 }) => {
-  const { theme } = useContext(ThemeContext);
   const popupRef = useRef() as any;
   const [showDropdown, setShowDropdown] = useState(true);
 

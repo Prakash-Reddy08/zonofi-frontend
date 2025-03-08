@@ -1,12 +1,8 @@
-import React, { useContext } from 'react';
-import { useTemplates } from '../hooks/useTemplates';
-import { TemplateHeader } from '../sections/template-header';
 import {
+  CampaignTemplate,
   getWorkspace,
   useAppSelector,
-  CampaignTemplate,
 } from '@zonofi/seller-rtk-store';
-import { GetString } from '@zonofi/zo-components';
 import {
   globalStyles,
   SHARED_SVGS,
@@ -14,6 +10,10 @@ import {
   TexWithTruncate,
   ThemeContext,
 } from '@zonofi/shared';
+import { GetString } from '@zonofi/zo-components';
+import React, { useContext } from 'react';
+import { useTemplates } from '../hooks/useTemplates';
+import { TemplateHeader } from '../sections/template-header';
 import { processProductText, processText } from './mobile-preview';
 
 interface TemplatesProps {
@@ -112,7 +112,7 @@ export const Templates: React.FC<TemplatesProps> = ({
     ) : template?.productView === 'CUSTOM' ? (
       <div
         className="campaign-template-list-item"
-        style={{ backgroundImage: `url(${ChatSVGS.ChatBackground})` }}
+        style={{ backgroundImage: `url(${SHARED_SVGS.ChatBackground})` }}
         onClick={() => {
           setSelectedTemplate_ && setSelectedTemplate_(template);
           goBack && goBack();
