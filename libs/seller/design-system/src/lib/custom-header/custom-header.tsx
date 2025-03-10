@@ -18,7 +18,6 @@ import {
   StyleSheet,
   TouchableOpacity,
   Image,
-  ViewStyle,
 } from 'react-native';
 import { heightPercentageToDP as hp } from 'react-native-responsive-screen';
 import CustomSearchBar from '../custom-search-bar/custom-search-bar';

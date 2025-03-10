@@ -84,6 +84,7 @@ export const useWhatsappTemplate = () => {
   });
   const [templateDetails, setTemplateDetails] = useState({});
   console.log('InitialJson : ', initialJson);
+  const [tableData, setTableData] = useState<any>([]);
   const [pageSize, setPageSize] = useState(pagination);
   const [pageNo, setPageNo] = useState(1);
   const [updatedDate, setUpdatedDate] = useState<string>('');
@@ -165,6 +166,7 @@ export const useWhatsappTemplate = () => {
         pageSize: pageSize,
       },
     });
+    setTableData(getRowData());
     dispatch(updateRefreshTemplateList(false));
   };
 
@@ -322,10 +324,8 @@ export const useWhatsappTemplate = () => {
   }, [deleteTemplateApiResponse]);
 
   useEffect(() => {
-    if (templateCustomResponse) {
-      console.log('templateCustomResponse : ', templateCustomResponse);
-    }
-  }, [templateCustomResponse]);
+    setTableData(getRowData());
+  }, [wabaTemplateList]); //updating rowData when wabaTemplateList changes
 
   console.log(
     wabaTemplateList?.wabaTemplates?.map((item) => item.templateDetails)
@@ -339,6 +339,7 @@ export const useWhatsappTemplate = () => {
           <div className="whatsapp-getRow" key={item?.id}>
             <div
               className="whatsapp-getRow-container"
+              key={item?.id}
               onClick={() => {
                 selectedTab === 1
                   ? navgiteToWhatsapp(
@@ -353,7 +354,7 @@ export const useWhatsappTemplate = () => {
                     );
               }}
             >
-              <span className="whatsapp-getRow-container-text">
+              <span className="whatsapp-getRow-container-text" key={item?.id}>
                 {(item?.templateName &&
                   item?.templateName?.length > 0 &&
                   item?.templateName) ||
@@ -370,7 +371,7 @@ export const useWhatsappTemplate = () => {
                 </span>
               </div> */}
             </div>
-            <span className="whatsapp-getRow-text">
+            <span className="whatsapp-getRow-text" key={item?.id}>
               {item?.templateDetails
                 ? item?.templateDetails?.category
                 : item?.category
@@ -380,7 +381,7 @@ export const useWhatsappTemplate = () => {
           </div>
         ),
         Language: (
-          <div className="whatsapp-getRow-language">
+          <div className="whatsapp-getRow-language" key={item?.id}>
             <span className="whatsapp-getRow-language-text">
               {item?.language === 'en' ? 'English' : 'Hindi'}
             </span>
@@ -453,6 +454,9 @@ export const useWhatsappTemplate = () => {
     updatedDate,
     workspaceId,
     id,
-    navgiteToWhatsapp
+    navgiteToWhatsapp,
+    tableData,
+    setTableData,
+    wabaTemplateConfig
   };
 };
