@@ -1,244 +1,205 @@
 import React from 'react';
-import { ScrollView, View } from 'react-native';
+import { ScrollView, View, StyleSheet } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import ShimmerPlaceholder from 'react-native-shimmer-placeholder';
 import { globalStyles } from '../../styles';
 import { useGetLoggedInUserType } from '@zonofi/seller-rtk-store';
 import { InviteUserType } from '../../types';
 
-interface HomeScreenLoaderProps {
-  isLoading: boolean;
-}
-export const HomeScreenLoader: React.FC<HomeScreenLoaderProps> = (props) => {
-  const { isLoading } = props;
+const shimmerColors = ['#e0e0e0', '#f5f5f5', '#e0e0e0'];
+
+// Reusable ShimmerBox Component
+const ShimmerBox: React.FC<{
+  width: string | number;
+  height: number;
+  borderRadius?: number;
+  borderTopLeftRadius?: number;
+  borderTopRightRadius?: number;
+  borderBottomLeftRadius?: number;
+  borderBottomRightRadius?: number;
+  marginBottom?: number;
+  marginLeft?: number;
+  marginVertical?: number;
+  alignSelf?: 'center' | 'flex-start' | 'flex-end';
+}> = ({
+  width,
+  height,
+  borderRadius,
+  borderTopLeftRadius,
+  borderTopRightRadius,
+  borderBottomLeftRadius,
+  borderBottomRightRadius,
+  marginBottom,
+  marginLeft,
+  marginVertical,
+  alignSelf,
+}) => (
+  <ShimmerPlaceholder
+    visible={false}
+    shimmerColors={shimmerColors}
+    LinearGradient={LinearGradient}
+    style={[
+      {
+        width,
+        height,
+        borderRadius,
+        borderTopLeftRadius,
+        borderTopRightRadius,
+        borderBottomLeftRadius,
+        borderBottomRightRadius,
+        marginBottom,
+        marginLeft,
+        marginVertical,
+      },
+      alignSelf && { alignSelf },
+    ]}
+  />
+);
+
+export const HomeScreenLoader: React.FC = () => {
   const loggedInUserType = useGetLoggedInUserType();
 
   return (
-    <ScrollView style={[globalStyles.flex1]}>
+    <ScrollView style={globalStyles.flex1}>
       {loggedInUserType === InviteUserType.SALES_LOWER ? (
         <>
+          {/* Top Section */}
           <View
             style={[
-              globalStyles.p16,
-              globalStyles.mH16,
-              globalStyles.borderRdTop12,
-              { backgroundColor: '#f0f0f0' },
+              styles.container,
+              { borderTopLeftRadius: 12, borderTopRightRadius: 12 },
             ]}
           >
-            <ShimmerPlaceholder
-              visible={!isLoading}
-              shimmerColors={['#e0e0e0', '#f5f5f5', '#e0e0e0']}
-              style={[
-                { width: '40%' },
-                globalStyles.height25,
-                globalStyles.borderRd8,
-                globalStyles.mB20,
-              ]}
-              LinearGradient={LinearGradient}
+            <ShimmerBox
+              width="40%"
+              height={25}
+              marginBottom={20}
+              borderRadius={8}
             />
-            <View style={[globalStyles.flexRowJcSpaceBetn]}>
+            <View style={globalStyles.flexRowJcSpaceBetn}>
               {[...Array(3)].map((_, index) => (
-                <ShimmerPlaceholder
+                <ShimmerBox
                   key={index}
-                  visible={!isLoading}
-                  shimmerColors={['#e0e0e0', '#f5f5f5', '#e0e0e0']}
-                  LinearGradient={LinearGradient}
-                  style={[{ width: 80, height: 60 }, globalStyles.borderRd8]}
+                  width={80}
+                  height={60}
+                  borderRadius={8}
                 />
               ))}
             </View>
           </View>
-          <ShimmerPlaceholder
-            visible={!isLoading}
-            shimmerColors={['#e0e0e0', '#f5f5f5', '#e0e0e0']}
-            style={[
-              globalStyles.width92per,
-              { height: 65 },
-              globalStyles.borderRdBottom12,
-              globalStyles.alignSelfCenter,
-            ]}
-            LinearGradient={LinearGradient}
-          />
-          <View
-            style={[
-              { backgroundColor: '#f0f0f0' },
-              globalStyles.p20,
-              globalStyles.borderRd12,
-              globalStyles.mV16,
-              globalStyles.mH16,
-            ]}
-          >
-            <ShimmerPlaceholder
-              visible={!isLoading}
-              shimmerColors={['#e0e0e0', '#f5f5f5', '#e0e0e0']}
-              LinearGradient={LinearGradient}
-              style={[
-                { wodth: '50%' },
-                globalStyles.height25,
-                globalStyles.borderRd8,
-                globalStyles.mB16,
-              ]}
-            />
-            <View style={[globalStyles.flexRowJcSpaceBetn]}>
-              {[...Array(3)].map((_, index) => (
-                <ShimmerPlaceholder
-                  key={index}
-                  visible={!isLoading}
-                  shimmerColors={['#e0e0e0', '#f5f5f5', '#e0e0e0']}
-                  LinearGradient={LinearGradient}
-                  style={[{ width: 80, height: 80 }, globalStyles.borderRd40]}
-                />
-              ))}
-            </View>
-          </View>
-          <ShimmerPlaceholder
-            visible={!isLoading}
-            shimmerColors={['#e0e0e0', '#f5f5f5', '#e0e0e0']}
-            LinearGradient={LinearGradient}
-            style={[
-              globalStyles.width92per,
-              { height: 180 },
-              globalStyles.borderRd8,
-              globalStyles.alignSelfCenter,
-            ]}
+
+          {/* Middle ShimmerBox */}
+          <ShimmerBox
+            width="92%"
+            height={65}
+            borderBottomLeftRadius={12}
+            borderBottomRightRadius={12}
+            alignSelf="center"
           />
 
-          <ShimmerPlaceholder
-            visible={!isLoading}
-            shimmerColors={['#e0e0e0', '#f5f5f5', '#e0e0e0']}
-            LinearGradient={LinearGradient}
-            style={[
-              globalStyles.width92per,
-              { height: 180 },
-              globalStyles.borderRd8,
-              globalStyles.alignSelfCenter,
-              globalStyles.mV16,
-            ]}
+          {/* Middle Section */}
+          <View style={[styles.container, styles.middleContainer]}>
+            <ShimmerBox
+              width="50%"
+              height={25}
+              marginBottom={16}
+              borderRadius={8}
+            />
+            <View style={globalStyles.flexRowJcSpaceBetn}>
+              {[...Array(3)].map((_, index) => (
+                <ShimmerBox
+                  key={index}
+                  width={80}
+                  height={80}
+                  borderRadius={40}
+                />
+              ))}
+            </View>
+          </View>
+
+          {/* Bottom ShimmerBoxes */}
+          <ShimmerBox
+            width="92%"
+            height={180}
+            borderRadius={8}
+            alignSelf="center"
+            marginBottom={16}
+            // marginVertical={16}
+          />
+          <ShimmerBox
+            width="92%"
+            height={180}
+            borderRadius={8}
+            alignSelf="center"
           />
         </>
       ) : (
         <>
-          <ShimmerPlaceholder
-            visible={!isLoading}
-            shimmerColors={['#e0e0e0', '#f5f5f5', '#e0e0e0']}
-            style={[
-              { width: '30%' },
-              globalStyles.height20,
-              globalStyles.borderRd8,
-              globalStyles.mB16,
-              globalStyles.mL16,
-            ]}
-            LinearGradient={LinearGradient}
+          {/* Top Section for Non-SALES_LOWER User */}
+          <ShimmerBox
+            width="30%"
+            height={20}
+            marginBottom={16}
+            marginLeft={16}
+            borderRadius={8}
           />
 
-          <View style={[globalStyles.flexRowJcSpaceBetn]}>
+          {/* Middle Section */}
+          <View style={globalStyles.flexRowJcSpaceBetn}>
             {[...Array(3)].map((_, index) => (
-              <ShimmerPlaceholder
+              <ShimmerBox
                 key={index}
-                visible={!isLoading}
-                shimmerColors={['#e0e0e0', '#f5f5f5', '#e0e0e0']}
-                LinearGradient={LinearGradient}
-                style={[
-                  { width: '50%' },
-                  globalStyles.height140,
-                  globalStyles.borderRd8,
-                  globalStyles.mL16,
-                ]}
+                width="50%"
+                height={140}
+                marginLeft={16}
+                borderRadius={8}
               />
             ))}
           </View>
 
-          <View
-            style={[
-              globalStyles.p16,
-              globalStyles.mH16,
-              globalStyles.borderRd16,
-              globalStyles.mV16,
-              { backgroundColor: '#f0f0f0' },
-            ]}
-          >
+          {/* Middle Container */}
+          <View style={[styles.container, styles.middleContainer]}>
             {[...Array(2)].map((_, index) => (
               <View
                 key={index}
                 style={[globalStyles.flexRowJcSpaceBetn, globalStyles.mV10]}
               >
-                <ShimmerPlaceholder
-                  visible={!isLoading}
-                  shimmerColors={['#e0e0e0', '#f5f5f5', '#e0e0e0']}
-                  style={[
-                    globalStyles.height40,
-                    globalStyles.borderRd10,
-                    globalStyles.width45per,
-                  ]}
-                  LinearGradient={LinearGradient}
-                />
-                <ShimmerPlaceholder
-                  visible={!isLoading}
-                  shimmerColors={['#e0e0e0', '#f5f5f5', '#e0e0e0']}
-                  style={[
-                    globalStyles.height40,
-                    globalStyles.borderRd10,
-                    globalStyles.width45per,
-                  ]}
-                  LinearGradient={LinearGradient}
-                />
+                <ShimmerBox width="45%" height={40} borderRadius={10} />
+                <ShimmerBox width="45%" height={40} borderRadius={10} />
               </View>
             ))}
           </View>
 
-          <ShimmerPlaceholder
-            visible={!isLoading}
-            shimmerColors={['#e0e0e0', '#f5f5f5', '#e0e0e0']}
-            LinearGradient={LinearGradient}
-            style={[
-              globalStyles.width92per,
-              globalStyles.height155,
-              globalStyles.borderRd8,
-              globalStyles.alignSelfCenter,
-            ]}
+          {/* Bottom ShimmerBoxes */}
+          <ShimmerBox
+            width="92%"
+            height={155}
+            borderRadius={8}
+            alignSelf="center"
+          />
+          <ShimmerBox
+            width="92%"
+            height={155}
+            borderRadius={8}
+            alignSelf="center"
+            marginVertical={16}
           />
 
-          <ShimmerPlaceholder
-            visible={!isLoading}
-            shimmerColors={['#e0e0e0', '#f5f5f5', '#e0e0e0']}
-            LinearGradient={LinearGradient}
-            style={[
-              globalStyles.width92per,
-              globalStyles.height155,
-              globalStyles.borderRd8,
-              globalStyles.alignSelfCenter,
-              globalStyles.mV16,
-            ]}
-          />
-
-          <View
-            style={[
-              { backgroundColor: '#f0f0f0' },
-              globalStyles.p20,
-              globalStyles.borderRd12,
-              globalStyles.mB12,
-              globalStyles.mH16,
-            ]}
-          >
-            <ShimmerPlaceholder
-              visible={!isLoading}
-              shimmerColors={['#e0e0e0', '#f5f5f5', '#e0e0e0']}
-              LinearGradient={LinearGradient}
-              style={[
-                { wodth: '50%' },
-                globalStyles.height25,
-                globalStyles.borderRd8,
-                globalStyles.mB16,
-              ]}
+          {/* Bottom Section */}
+          <View style={[styles.container, styles.bottomContainer]}>
+            <ShimmerBox
+              width="50%"
+              height={25}
+              marginBottom={16}
+              borderRadius={8}
             />
-            <View style={[globalStyles.flexRowJcSpaceBetn]}>
+            <View style={globalStyles.flexRowJcSpaceBetn}>
               {[...Array(3)].map((_, index) => (
-                <ShimmerPlaceholder
+                <ShimmerBox
                   key={index}
-                  visible={!isLoading}
-                  shimmerColors={['#e0e0e0', '#f5f5f5', '#e0e0e0']}
-                  LinearGradient={LinearGradient}
-                  style={[{ width: 80, height: 80 }, globalStyles.borderRd40]}
+                  width={80}
+                  height={80}
+                  borderRadius={40}
                 />
               ))}
             </View>
@@ -248,3 +209,20 @@ export const HomeScreenLoader: React.FC<HomeScreenLoaderProps> = (props) => {
     </ScrollView>
   );
 };
+
+// Styles
+const styles = StyleSheet.create({
+  container: {
+    padding: 16,
+    marginHorizontal: 16,
+    backgroundColor: '#f0f0f0',
+  },
+  middleContainer: {
+    marginVertical: 16,
+    borderRadius: 12,
+  },
+  bottomContainer: {
+    marginBottom: 12,
+    borderRadius: 12,
+  },
+});

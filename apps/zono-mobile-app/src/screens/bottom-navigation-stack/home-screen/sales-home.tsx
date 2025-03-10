@@ -50,8 +50,8 @@ export const SalesHome: React.FC<SalesHomeProps> = ({
     else openClockInModal();
   };
 
-  return !isLoading ? (
-    <HomeScreenLoader isLoading={!isLoading} />
+  return isLoading ? (
+    <HomeScreenLoader />
   ) : (
     <React.Fragment>
       <SalesMetricsCard

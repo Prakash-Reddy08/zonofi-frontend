@@ -42,7 +42,7 @@ export const SellerHome: React.FC<SellerHomeProps> = ({
   } = useSellerHomeData(dateRange, isRefetch);
 
   return isLoading ? (
-    <HomeScreenLoader isLoading={isLoading} />
+    <HomeScreenLoader />
   ) : (
     <React.Fragment>
       <RevenueMetricsCard
