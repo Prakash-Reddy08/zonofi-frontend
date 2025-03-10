@@ -96,18 +96,10 @@ jobs:
       - name: Rename Executable
         run: mv "dist/executables/Zo Sync Setup 0.0.86.exe" "dist/executables/ZoSync-${{ github.event.inputs.env}}.exe"
 
-      - name: Install Tar package
-        run: sudo apt install -y tar
-
-      - name: Zip the executable
-        run: |
-          cd dist/executables
-          tar -czvf ZoSync-${{ github.event.inputs.env}}.tar.gz ZoSync-${{ github.event.inputs.env}}.exe
-
       - name: Empty S3 Directory Before Upload
         run: |
           aws s3 rm s3://zono-digital-zosync/${{ github.event.inputs.env}}/ --recursive
 
       - name: Upload to S3
         run: |
-          aws s3 cp dist/executables/ZoSync-${{ github.event.inputs.env}}.tar.gz s3://zono-digital-zosync/${{ github.event.inputs.env}}/
+          aws s3 cp dist/executables/ZoSync-${{ github.event.inputs.env}}.exe s3://zono-digital-zosync/${{ github.event.inputs.env}}/
