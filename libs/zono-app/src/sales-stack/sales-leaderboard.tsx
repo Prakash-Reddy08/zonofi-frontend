@@ -1,12 +1,6 @@
-import {
-  getUserData,
-  getWorkspaceId,
-  useAppSelector,
-  useGetSalesLeaderBoardMutation,
-} from '@zonofi/seller-rtk-store';
-import moment from 'moment';
 import React from 'react';
 import { StyleProp, TouchableOpacity, View, ViewStyle } from 'react-native';
+import { SalesLeaderBoardRes } from '@zonofi/seller-rtk-store';
 import LinearGradient from 'react-native-linear-gradient';
 import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder';
 import { SVGS } from '../assets';
@@ -26,51 +20,29 @@ import Icon from 'react-native-easy-icon';
 import { useNavigation } from '@react-navigation/native';
 import { getFormattedName } from '../helpers';
 const ShimmerView = createShimmerPlaceholder(LinearGradient);
-interface Props {
+
+interface SalesLeaderBoardProps {
   dateRange: DateRangeInString;
-  isRefetch: boolean;
+  salesLeaderBoard: SalesLeaderBoardRes;
+  isLoading?: boolean;
 }
 
-export const SalesLeaderBoard: React.FC<Props> = ({ dateRange, isRefetch }) => {
-  const customerId = useAppSelector(getUserData)?.inviteId;
-  const sellerWorkspaceId = useAppSelector(getWorkspaceId);
-
+export const SalesLeaderBoard: React.FC<SalesLeaderBoardProps> = ({
+  dateRange,
+  salesLeaderBoard,
+  isLoading,
+}) => {
   const navigation = useNavigation();
-  const [fetchSalesLeaderBoard, salesLeaderBoardRes] =
-    useGetSalesLeaderBoardMutation();
 
   const filteredData = React.useMemo(() => {
     return (
-      salesLeaderBoardRes.data?.data?.filter(
+      salesLeaderBoard?.data?.filter(
         (salesPerson) => Number(salesPerson?.totalValue) > 0
       ) || []
     );
-  }, [salesLeaderBoardRes.isSuccess]);
+  }, [salesLeaderBoard]);
 
-  React.useEffect(() => {
-    fetchSalesLeaderBoard({
-      startDate: moment(dateRange.startDate).format('YYYY-MM-DD').toString(),
-      endDate: moment(dateRange.endDate).format('YYYY-MM-DD').toString(),
-      teamMemberId: customerId,
-      sellerWorkspaceId,
-      pageNo: 1,
-      pageSize: 3,
-    });
-  }, [dateRange]);
-
-  React.useEffect(() => {
-    if (isRefetch) {
-      fetchSalesLeaderBoard({
-        startDate: moment(dateRange.startDate).format('YYYY-MM-DD').toString(),
-        endDate: moment(dateRange.endDate).format('YYYY-MM-DD').toString(),
-        teamMemberId: customerId,
-        sellerWorkspaceId,
-        pageNo: 1,
-        pageSize: 3,
-      });
-    }
-  }, [isRefetch]);
-  const isTeamMemberPresent = !isEmpty(salesLeaderBoardRes.data?.teamMember);
+  const isTeamMemberPresent = !isEmpty(salesLeaderBoard?.teamMember);
 
   const onPressViewAll = () => {
     // @ts-ignore
@@ -104,7 +76,7 @@ export const SalesLeaderBoard: React.FC<Props> = ({ dateRange, isRefetch }) => {
               globalStyles.pH10,
             ]}
           >
-            {salesLeaderBoardRes.isError || salesLeaderBoardRes.isLoading ? (
+            {isLoading ? (
               <ShimmerView
                 height={ACTUAL_HEIGHT * 0.1}
                 width={ACTUAL_WIDTH * 0.8}
@@ -188,8 +160,7 @@ export const SalesLeaderBoard: React.FC<Props> = ({ dateRange, isRefetch }) => {
           { backgroundColor: '#00445D' },
         ]}
       >
-        {salesLeaderBoardRes.isLoading ||
-        salesLeaderBoardRes.isUninitialized ? (
+        {isLoading ? (
           <ShimmerView
             height={ACTUAL_HEIGHT * 0.04}
             width={ACTUAL_WIDTH * 0.8}
@@ -200,11 +171,9 @@ export const SalesLeaderBoard: React.FC<Props> = ({ dateRange, isRefetch }) => {
           <>
             {isTeamMemberPresent && (
               <View style={[globalStyles.flexRowAlCenter, globalStyles.gap8]}>
-                <StarView
-                  value={salesLeaderBoardRes.data?.teamMember?.position}
-                />
+                <StarView value={salesLeaderBoard?.teamMember?.position} />
                 <Avatar
-                  title={salesLeaderBoardRes.data?.teamMember?.name}
+                  title={salesLeaderBoard?.teamMember?.name}
                   labelStyles={[globalStyles.ttHovesDemiBold16]}
                 />
                 <View style={[globalStyles.gap4]}>
@@ -214,9 +183,7 @@ export const SalesLeaderBoard: React.FC<Props> = ({ dateRange, isRefetch }) => {
                       { color: colors['lightTheme'].white },
                     ]}
                   >
-                    {getFormattedName(
-                      salesLeaderBoardRes.data?.teamMember?.name || ''
-                    )}
+                    {getFormattedName(salesLeaderBoard?.teamMember?.name || '')}
                   </Text>
                   <Text
                     style={[
@@ -227,8 +194,7 @@ export const SalesLeaderBoard: React.FC<Props> = ({ dateRange, isRefetch }) => {
                     {getCalculatedAmount(
                       String(
                         Number(
-                          salesLeaderBoardRes.data?.teamMember?.totalValue ||
-                            '0'
+                          salesLeaderBoard?.teamMember?.totalValue || '0'
                         ) / 100
                       )
                     )}

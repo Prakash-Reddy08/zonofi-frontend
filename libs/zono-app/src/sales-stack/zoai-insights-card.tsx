@@ -1,73 +1,50 @@
-import { useFocusEffect } from '@react-navigation/native';
-import {
-  getWorkspaceId,
-  useAppSelector,
-  useZoaiReportMutation,
-} from '@zonofi/seller-rtk-store';
 import React from 'react';
-import { Strings } from '../constants';
 import { View } from 'react-native';
+import { ZoAiReportResponse } from '@zonofi/seller-rtk-store';
+import { Strings } from '../constants';
 import { colors, globalStyles } from '../styles';
 import { SVGS } from '../assets';
 import { HeaderWithSub } from '../bottom-navigation-stack';
 import { Text } from '../common';
 import LinearGradient from 'react-native-linear-gradient';
 import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder';
+
 interface ZoAiInsightsCardProps {
-  isRefetch: boolean;
+  zoAiInsightsData: ZoAiReportResponse;
+  isLoading?: boolean;
 }
 
 export const ZoAiInsightsCard: React.FC<ZoAiInsightsCardProps> = ({
-  isRefetch,
+  zoAiInsightsData,
+  isLoading,
 }) => {
-  const workspaceId = useAppSelector(getWorkspaceId);
-  const [fetchZoAiReport, zoAiReportResponse] = useZoaiReportMutation();
-  const getData = () => {
-    fetchZoAiReport({
-      dueDate: new Date()?.toISOString(),
-      sellerWorkspaceId: workspaceId,
-    });
-  };
-
-  useFocusEffect(
-    React.useCallback(() => {
-      getData();
-    }, [])
-  );
-
-  React.useEffect(() => {
-    if (isRefetch) {
-      getData();
-    }
-  }, [isRefetch]);
-
   const insights = React.useMemo(
     () => [
       [
         {
           text: Strings.TOTAL_ORDERS,
-          val: zoAiReportResponse?.data?.totalOrders || '0',
+          val: zoAiInsightsData?.totalOrders || '0',
         },
         {
           text: Strings.NEED_ORDERS_APPROVAL,
-          val: zoAiReportResponse?.data?.ordersPendingApproval || '0',
+          val: zoAiInsightsData?.ordersPendingApproval || '0',
         },
       ],
       [
         {
           text: Strings.ORDERS_INVOICED,
-          val: zoAiReportResponse?.data?.ordersToBeInvoiced || '0',
+          val: zoAiInsightsData?.ordersToBeInvoiced || '0',
         },
         {
           text: Strings.OVERDUE_INVOICES,
-          val: zoAiReportResponse?.data?.dueInvoices || '0',
+          val: zoAiInsightsData?.dueInvoices || '0',
         },
       ],
     ],
-    [zoAiReportResponse]
+    [zoAiInsightsData]
   );
 
-  if (zoAiReportResponse.isLoading) {
+  if (isLoading) {
     return <ZoAiInsightsSkeletonCard />;
   }
 

@@ -1,17 +1,11 @@
-import {
-  SortDirection,
-  getAllAssignedCustomers,
-  getWorkspaceId,
-  store,
-  useAppSelector,
-  useGetCustomersByOrderValueMutation,
-  useGetLoggedInUserType,
-  useTopCustomersByOrderValueMutation,
-} from '@zonofi/seller-rtk-store';
-import { camelCase, isEmpty, startCase } from 'lodash';
-import moment from 'moment';
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
+import {
+  CustomerByOrderValueRes,
+  CustomersByOrderValueResponse,
+  useGetLoggedInUserType,
+} from '@zonofi/seller-rtk-store';
+import { camelCase, isEmpty, startCase } from 'lodash';
 import Icon from 'react-native-easy-icon';
 import { TouchableOpacity } from 'react-native-gesture-handler';
 import LinearGradient from 'react-native-linear-gradient';
@@ -23,12 +17,15 @@ import { colors, globalStyles } from '../styles';
 import { SalesChartHeader } from './sales-chart-header';
 import { DateRangeInString, InviteUserType } from '../types';
 import { Text } from '../common';
+
 const ShimmerView = createShimmerPlaceholder(LinearGradient);
 
 interface Props {
   chartType: 'top' | 'bottom';
+  customerByOrderValue?: CustomerByOrderValueRes;
+  sellerCustomerByOrderValue?: CustomersByOrderValueResponse;
   dateRange: DateRangeInString;
-  isRefetch: boolean;
+  isLoading?: boolean;
 }
 
 const tableChips = [
@@ -60,20 +57,12 @@ const tableBottomChips = [
 export const CustomersByOrderValueCard: React.FC<Props> = ({
   chartType,
   dateRange,
-  isRefetch,
+  sellerCustomerByOrderValue,
+  customerByOrderValue,
+  isLoading,
 }) => {
-  const [customerByOrderValue, customerByOrderValueRes] =
-    useGetCustomersByOrderValueMutation();
-  const [sellerCustomerByOrderValue, sellercustomerByOrderValueRes] =
-    useTopCustomersByOrderValueMutation();
   const loggedInUser = useGetLoggedInUserType();
   const [isViewAll, setIsViewAll] = React.useState(false);
-  const workspaceId = getWorkspaceId(store.getState());
-  const allAssignedCustomers = useAppSelector(getAllAssignedCustomers);
-  const allAssignedCustomersIds = React.useMemo(
-    () => allAssignedCustomers.map((customer) => customer.id),
-    [allAssignedCustomers]
-  );
 
   const handleViewAll = () => {
     setIsViewAll((prev) => !prev);
@@ -82,11 +71,9 @@ export const CustomersByOrderValueCard: React.FC<Props> = ({
   const customerData = React.useMemo(() => {
     if (loggedInUser === InviteUserType.SALES_LOWER) {
       return {
-        isLoading: customerByOrderValueRes?.isLoading,
-        isError: customerByOrderValueRes?.isError,
-        isSuccess: customerByOrderValueRes?.isSuccess,
+        isLoading: Boolean(isLoading),
         data:
-          customerByOrderValueRes?.data?.map((item) => ({
+          customerByOrderValue?.map((item) => ({
             customerName: item.customerName,
             orderPlacedCount: item.ordersPlaced,
             purchasedValue: item.purchasedValue,
@@ -94,60 +81,26 @@ export const CustomersByOrderValueCard: React.FC<Props> = ({
       };
     } else {
       return {
-        isLoading: sellercustomerByOrderValueRes?.isLoading,
-        isError: sellercustomerByOrderValueRes?.isError,
-        isSuccess: sellercustomerByOrderValueRes?.isSuccess,
+        isLoading: Boolean(isLoading),
         data:
-          sellercustomerByOrderValueRes?.data?.data?.map?.((item) => ({
+          sellerCustomerByOrderValue?.data?.map?.((item) => ({
             customerName: item.companyName,
             orderPlacedCount: item?.totalOrders || '0',
             purchasedValue: item.totalValue,
           })) || [],
       };
     }
-  }, [customerByOrderValueRes, sellercustomerByOrderValueRes]);
-  const isShowViewAllText =
-    customerData.isSuccess && customerData.data?.length > 5;
-  const fetchData = () => {
-    const commonPayload = {
-      sellerWorkspaceId: workspaceId,
-      startDate: moment(dateRange.startDate).format('YYYY-MM-DD').toString(),
-      endDate: moment(dateRange.endDate).format('YYYY-MM-DD').toString(),
-      sortDirection:
-        chartType === 'top'
-          ? SortDirection.DESCENDING
-          : SortDirection.ASCENDING,
-    };
-    if (loggedInUser === InviteUserType.SALES_LOWER) {
-      customerByOrderValue({
-        ...commonPayload,
-        sortBy: 'purchaseValue',
-        inviteIds: allAssignedCustomersIds,
-        limit: 10,
-      });
-    } else {
-      sellerCustomerByOrderValue({
-        ...commonPayload,
-        pageNo: 1,
-        pageSize: 10,
-      });
-    }
-  };
+  }, [customerByOrderValue, sellerCustomerByOrderValue]);
 
-  React.useEffect(() => {
-    fetchData();
-  }, [dateRange, allAssignedCustomersIds]);
-
-  React.useEffect(() => {
-    if (isRefetch) {
-      fetchData();
-    }
-  }, [isRefetch]);
+  const isShowViewAllText = React.useMemo(
+    () => customerData.data && customerData.data?.length > 5,
+    [customerData]
+  );
 
   const getTreeChart = () => {
     const MAX_CUSTOMERS = 10;
     const MAX_COLUMNS = 5;
-    const customerDataa = customerData.data ?? [];
+    const customerInfo = customerData.data ?? [];
     const treeData = [];
     let customerIndex = 0;
 
@@ -159,8 +112,8 @@ export const CustomersByOrderValueCard: React.FC<Props> = ({
         customerIndex < Math.min(tempIndex, MAX_CUSTOMERS);
         customerIndex++
       ) {
-        if (customerIndex < customerDataa.length) {
-          cardData.push(customerDataa[customerIndex]);
+        if (customerIndex < customerInfo.length) {
+          cardData.push(customerInfo[customerIndex]);
         } else {
           cardData.push({
             customerName: '',
@@ -176,7 +129,7 @@ export const CustomersByOrderValueCard: React.FC<Props> = ({
 
     return (
       <View>
-        {customerData.isLoading || customerData.isError ? (
+        {customerData.isLoading ? (
           <ShimmerView
             height={ACTUAL_HEIGHT * 0.1}
             width={ACTUAL_WIDTH * 0.84}
@@ -261,10 +214,7 @@ export const CustomersByOrderValueCard: React.FC<Props> = ({
           dateRange={dateRange}
         />
       </View>
-      {chartType === 'top' &&
-        customerData.isSuccess &&
-        customerData.data?.length > 0 &&
-        getTreeChart()}
+      {chartType === 'top' && customerData.data?.length > 0 && getTreeChart()}
       <View>
         <View
           style={[chartType === 'top' ? globalStyles.mT30 : globalStyles.mT10]}
