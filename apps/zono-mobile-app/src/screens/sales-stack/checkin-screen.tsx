@@ -1,11 +1,9 @@
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { useFocusEffect } from '@react-navigation/native';
 import {
-  dispatch,
   getCurrentChannel,
   getCurrentTrip,
   getFieldAutomationConfig,
-  updateCurrentChannel,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import {
@@ -26,7 +24,7 @@ export const CheckinScreen: React.FC<SalesStackNavProps<'CheckinScreen'>> = ({
 }) => {
   const trip = useAppSelector(getCurrentTrip);
   const currentChannel = useAppSelector(getCurrentChannel);
-  const { enableTripStockEntry, disableRetailingWithoutCheckIn } =
+  const { enableTripStockEntry } =
     useAppSelector(getFieldAutomationConfig) || {};
 
   const restrictCheckinRef = useRef<BottomSheetModal>(null);
@@ -38,9 +36,6 @@ export const CheckinScreen: React.FC<SalesStackNavProps<'CheckinScreen'>> = ({
 
   const handleGoBack = () => {
     navigation.canGoBack() && navigation.goBack();
-    if (disableRetailingWithoutCheckIn) {
-      dispatch(updateCurrentChannel(''));
-    }
   };
 
   useFocusEffect(

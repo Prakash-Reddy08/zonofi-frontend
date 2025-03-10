@@ -39,7 +39,7 @@ export const Synchistory: React.FC = () => {
     config,
     isSyncing,
     syncNow,
-    SyncOrder
+    SyncOrderCustom
   } = useSyncHistory();
 
   return (
@@ -170,7 +170,7 @@ export const Synchistory: React.FC = () => {
             {selectedErpType === 'CUSTOM' && (
               <button
                 className="sync-now-btn"
-                onClick={SyncOrder}
+                onClick={SyncOrderCustom}
                 type="button"
                 title={
                   isSyncing

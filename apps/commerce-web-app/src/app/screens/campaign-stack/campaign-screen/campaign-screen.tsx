@@ -4,7 +4,7 @@ import {
   AppliedSiftFilterView,
   AppliedSmartFilterView,
   CustomHeader,
-  CustomDateDropdown
+  CustomDateDropdown,
 } from '@zonofi/seller-design-system';
 import {
   AllInclusiveTable,
@@ -247,6 +247,7 @@ export const CampaignScreen: React.FC<{}> = () => {
             <DayWiseReport
               data={campaignDayWiseReport?.data}
               isDataLoading={campaignDayWiseReport?.isLoading}
+              isDataEmpty={campaignDayWiseReport?.isDataEmpty}
             />
           </div>
           <div className="campaign-screen-graph" style={globalStyles.mR0}>

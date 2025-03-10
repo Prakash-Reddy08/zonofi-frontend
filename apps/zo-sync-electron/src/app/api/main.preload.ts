@@ -47,4 +47,20 @@ contextBridge.exposeInMainWorld('electron', {
   removeSyncDataListenerSyncNow: (callback) => {
     ipcRenderer.removeListener('sync-now', callback);
   },
+  onTallySalesOrderSync: (callback) =>
+    ipcRenderer.on('sync-tallySalesOrder', (_, data) => {
+      console.log('Received sync-tallySalesOrder in Preload: ', data);
+      if (typeof callback === 'function') callback(data);
+    }),
+  removeSyncDataListenerTallySalesOrder: (callback) => {
+    ipcRenderer.removeListener('sync-tallySalesOrder', callback);
+  },
+  onCustomSalesOrderSync: (callback) =>
+    ipcRenderer.on('sync-customSalesOrder', (_, data) => {
+      console.log('Received sync-customSalesOrder in Preload: ', data);
+      if (typeof callback === 'function') callback(data);
+    }),
+  removeSyncDataListenerCustomSalesOrder: (callback) => {
+    ipcRenderer.removeListener('sync-customSalesOrder', callback);
+  },
 });

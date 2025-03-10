@@ -78,8 +78,8 @@ export const CampaignDetail = () => {
     isDetailsUpdated,
     isScheduled,
     setIsScheduled,
-    selectedStatusFilter, 
-    setSelectedStatusFilter
+    selectedStatusFilter,
+    setSelectedStatusFilter,
   } = useCampaignDetail({
     removalSuccess,
   });
@@ -88,7 +88,7 @@ export const CampaignDetail = () => {
     campaginDetails: campaginDetails?.data,
     openCampaignDrawer,
     selectedStatusFilter,
-    setSelectedStatusFilter
+    setSelectedStatusFilter,
   });
   const { productsdata } = useProductsList({
     setWarningModal,
@@ -296,18 +296,21 @@ export const CampaignDetail = () => {
           }
           right={
             <div className="custom-footer-container">
-              <button
-                onClick={handleCustomersObj}
-                className="custom-footer-assign-button"
-              >
-                <img src={SHARED_SVGS?.AddCircleBlueIcon} alt="addCircle" />
-                <span
-                  className="custom-footer-button-text"
-                  style={{ fontFamily: ' Segoe-UI' }}
+              {selectedTab === 'Customers' && (
+                <button
+                  onClick={handleCustomersObj}
+                  className="custom-footer-assign-button"
                 >
-                  Assign Segments/Routes
-                </span>
-              </button>
+                  <img src={SHARED_SVGS?.AddCircleBlueIcon} alt="addCircle" />
+                  <span
+                    className="custom-footer-button-text"
+                    style={{ fontFamily: ' Segoe-UI' }}
+                  >
+                    Assign Segments/Routes
+                  </span>
+                </button>
+              )}
+
               <DualButton
                 primary={{
                   text: `${
