@@ -273,7 +273,8 @@ export const CreateCampaignDrawer: React.FC<CreateCampaignDrawerProps> = ({
         open={warningModal}
         onClose={() => setWarningModal(false)}
         heading={
-          actionType === CampaignActionType.CREATE_CAMPAIGN
+          actionType === CampaignActionType.CREATE_CAMPAIGN ||
+          actionType === CampaignActionType.TEMPLATE_VIEW
             ? 'Discard Creating Campaign'
             : actionType === CampaignActionType.CAMPAIGN_EDIT
             ? 'Discard Campaign Edit'

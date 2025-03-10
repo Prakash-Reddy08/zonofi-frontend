@@ -119,7 +119,7 @@ export const ChatHeader: React.FC<ChatHeaderMobileProps> = ({
           {!isIssueThread &&
             type === ChannelTypeEnum.CUSTOMERTHREAD &&
             onCheckInOrOut && (
-              <TouchableOpacity onPress={onCheckInOrOut}>
+              <TouchableOpacity onPress={() => onCheckInOrOut()}>
                 {isAreadyCheckedIn && <ChatSVGS.GreenTickCheckIn />}
                 {!isAreadyCheckedIn && (
                   <View ref={checkinRef} onLayout={onCheckInLayout}>
