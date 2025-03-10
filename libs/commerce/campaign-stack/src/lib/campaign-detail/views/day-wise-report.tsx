@@ -27,14 +27,14 @@ interface DayWiseReportProps {
     totalRevenue: number;
   }[];
   isDataLoading: boolean;
+  isDataEmpty: boolean;
 }
 
 export const DayWiseReport: React.FC<DayWiseReportProps> = ({
   data,
   isDataLoading,
+  isDataEmpty
 }) => {
-  const isDataEmpty =
-    data?.length === 0 || data?.every((x) => x?.totalRevenue === 0);
 
   const renderYAxisTick = (value: number) => {
     return getCalculatedAmount(value?.toString());

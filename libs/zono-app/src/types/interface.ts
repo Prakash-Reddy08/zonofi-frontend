@@ -136,7 +136,7 @@ export interface ConversationModalRef {
   onCreateIssue: () => void;
   onUploadAction: (type: UploadActionType) => void;
   onDownloadInvoice: () => void;
-  onCheckInOrOut: () => void;
+  onCheckInOrOut: (onBackPress?: boolean) => void;
   onCollectPayment: () => void;
 }
 

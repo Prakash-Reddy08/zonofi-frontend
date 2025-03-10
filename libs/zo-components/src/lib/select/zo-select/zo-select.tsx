@@ -38,12 +38,17 @@ interface SingleSelectProps {
    * Custom style populated over the multi-select.
    */
   customMultiSelectStyle?: React.CSSProperties;
+
   /**
    * Custom style populated on the input feild
    */
   customInputStyle?: React.CSSProperties;
   /**
    * Provide this value for the required drop down (default: false)
+   */
+  customZoContainerStyle?: React.CSSProperties;
+  /**
+   * Top Container CSS
    */
   required?: boolean;
   /**
@@ -172,6 +177,7 @@ export function ZoSelect(props: SingleSelectProps) {
     onBlur,
     focusInput,
     startAdornment = null,
+    customZoContainerStyle,
   } = props;
   const { theme } = useContext(ThemeContext);
   const [borderColor, setBorderColor] = useState('#626F86');
@@ -212,7 +218,10 @@ export function ZoSelect(props: SingleSelectProps) {
   }, [focusInput]);
 
   return (
-    <div className="zo-select-container font-regular">
+    <div
+      className="zo-select-container font-regular"
+      style={{ ...customZoContainerStyle }}
+    >
       {title && (
         <span
           className={`select_title ${val ? 'active' : ''}`}
