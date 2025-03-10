@@ -5,6 +5,12 @@
   flex: 1;
 
   overflow: hidden;
+  &-top-container {
+    border: 1px solid #D9D9D9;
+    display: flex;
+    border-radius: 8px;
+    flex-direction: column;
+  }
 
   &--table-wrapper {
     flex: 1;
@@ -26,12 +32,20 @@
 
   &-back-button {
     display: flex;
-    gap: 8px;
+    gap: 4px;
     align-items: center;
-
+    &-container {
+      width: 36px;
+      height: 36px;
+      padding: 8px;
+      border-radius: 2px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      box-sizing: border-box;
+    }
     &-img {
       cursor: pointer;
-      margin-left: 8px;
     }
 
     &-text {
@@ -58,18 +72,19 @@
       justify-content: center;
       align-items: center;
       gap: 2px;
+      border-radius: 4px;
     }
   }
 }
 
 .waba-templates-info {
-  padding: 16px 24px;
+  padding: 16px 16px;
   display: flex;
   align-items: center;
   justify-content: space-between;
   border-bottom-left-radius: 8px;
   border-bottom-right-radius: 8px;
-  border-bottom: 1px solid #d9d9d9;
+ 
   background-color: white;
 
   &-desc {

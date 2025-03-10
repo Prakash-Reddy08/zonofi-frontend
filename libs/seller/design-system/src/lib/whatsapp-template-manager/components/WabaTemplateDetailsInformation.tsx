@@ -8,12 +8,7 @@ export const WabaTemplatesDetailsInformation: React.FC<any> = ({
   return (
     <div className="waba-templates-info">
       <div className="waba-templates-info-desc">
-        <GetString
-          text="WABA ID"
-          fontStyle="semibold"
-          fontSize="12px"
-          fontColor="#8C8C8C"
-        />
+        <GetString text="WABA ID" fontSize="14px" fontColor="#8C8C8C" />
 
         <TexWithTruncate
           title={wabaTemplateList?.wabaId ?? '-'}
@@ -21,58 +16,42 @@ export const WabaTemplatesDetailsInformation: React.FC<any> = ({
         />
       </div>
       <div className="waba-templates-info-desc">
-        <GetString
-          text="WhatsApp Number"
-          fontStyle="semibold"
-          fontSize="12px"
-          fontColor="#8C8C8C"
-        />
+        <GetString text="WhatsApp Number" fontSize="14px" fontColor="#8C8C8C" />
         <GetString
           text={
             wabaTemplateList?.whatsappPhoneNo
-              ? `+${wabaTemplateList.whatsappPhoneNo.slice(0,2)} ${wabaTemplateList.whatsappPhoneNo.slice(2)}`
+              ? `+${wabaTemplateList.whatsappPhoneNo.slice(
+                  0,
+                  2
+                )} ${wabaTemplateList.whatsappPhoneNo.slice(2)}`
               : '-'
           }
+          fontSize="16px"
         />
       </div>
       <div className="waba-templates-info-desc">
+        <GetString text="Message Limit" fontSize="14px" fontColor="#8C8C8C" />
 
         <GetString
-          text="Message Limit"
-          fontStyle="semibold"
-          fontSize="12px"
-          fontColor="#8C8C8C"
+          text={wabaTemplateList?.messageLimit ?? '-'}
+          fontSize="16px"
         />
-
-        <GetString text={wabaTemplateList?.messageLimit ?? '-'} />
       </div>
       <div className="waba-templates-info-desc">
-        <GetString
-          text="Quality Rating"
-          fontStyle="semibold"
-          fontSize="12px"
-          fontColor="#8C8C8C"
-        />
+        <GetString text="Quality Rating" fontSize="14px" fontColor="#8C8C8C" />
 
-        <GetString text={wabaTemplateList?.qualityRating ?? '-'} />
+        <GetString
+          text={wabaTemplateList?.qualityRating ?? '-'}
+          fontSize="16px"
+        />
       </div>
       <div className="waba-templates-info-desc">
-        <GetString
-          text="Sevice Provider"
-          fontStyle="semibold"
-          fontSize="12px"
-          fontColor="#8C8C8C"
-        />
+        <GetString text="Sevice Provider" fontSize="14px" fontColor="#8C8C8C" />
 
-        <GetString text={wabaTemplateList?.provider ?? '-'} />
+        <GetString text={wabaTemplateList?.provider ?? '-'} fontSize="16px" />
       </div>
       <div className="waba-templates-info-desc">
-        <GetString
-          text="Status"
-          fontStyle="semibold"
-          fontSize="12px"
-          fontColor="#8C8C8C"
-        />
+        <GetString text="Status" fontSize="14px" fontColor="#8C8C8C" />
 
         <GetString
           style={{
@@ -82,7 +61,11 @@ export const WabaTemplatesDetailsInformation: React.FC<any> = ({
             color: '#135439',
             borderRadius: '4px',
           }}
-          text={wabaTemplateList?.status ?? '-'}
+          text={
+            wabaTemplateList?.status === 'WORKING'
+              ? 'Active Now'
+              : 'Unavailable'
+          }
         />
       </div>
     </div>
