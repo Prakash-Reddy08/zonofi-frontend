@@ -82,6 +82,8 @@ export const CustomersList: React.FC<CustomersListProps> = ({
   React.useEffect(() => {
     dispatch(clearAppliedFilter());
   }, []);
+   
+
 
   const getCustomerData = (customerList: CampaignCustomer[]) => {
     return customerList?.map((item) => ({
