@@ -244,13 +244,11 @@ export const CampaignScreen: React.FC<{}> = () => {
                 background={'shaded'}
               />
             </div>
-            <div style={{ ...globalStyles.mT14 }}>
-              <DayWiseReport
-                data={campaignDayWiseReport?.data}
-                isDataLoading={campaignDayWiseReport?.isLoading}
-                isDataEmpty={campaignDayWiseReport?.isDataEmpty}
-              />
-            </div>
+            <DayWiseReport
+              data={campaignDayWiseReport?.data}
+              isDataLoading={campaignDayWiseReport?.isLoading}
+              isDataEmpty={campaignDayWiseReport?.isDataEmpty}
+            />
           </div>
           <div className="campaign-screen-graph" style={globalStyles.mR0}>
             <div className="campaign-screen-graph-header">
