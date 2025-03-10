@@ -30,6 +30,7 @@ export const useCompanies = () => {
   const [isSelectAll, setIsSelectAll] = useState(false);
   const [companiesList, setCompaniesList] = useState<any[]>([]);
   const [loading, setLoading] = useState(false);
+  const [orderLoading, setOrderLoading] = useState(false);
   const userData = useAppSelector(getUserData);
   const SellerworkspaceId = userData.workspaceId;
   const erpSystemCode = useAppSelector(getSelectedErpType);
@@ -267,6 +268,7 @@ export const useCompanies = () => {
   };
 
   const SyncOrder = async (): Promise<void> => {
+    setOrderLoading(true);
     try {
       if (!config.isSalesOrder) {
         toast.warning(
@@ -279,7 +281,6 @@ export const useCompanies = () => {
 
       if (!config?.port) return;
 
-      setLoading(true);
       const hostname = config?.ipAddress
         ? `http://${config.ipAddress}:${config.port}`
         : `http://localhost:${config?.port}`;
@@ -300,9 +301,12 @@ export const useCompanies = () => {
 
       const latestTimestamp = Math.max(...auditTimestamps);
       const latestDate =
-      latestTimestamp > 0
-      ? new Date(latestTimestamp).toISOString().replace('T', ' ').split('.')[0]
-      : null;    
+        latestTimestamp > 0
+          ? new Date(latestTimestamp)
+              .toISOString()
+              .replace('T', ' ')
+              .split('.')[0]
+          : null;
 
       console.log('Latest Audit Log Date:', latestDate);
 
@@ -328,12 +332,12 @@ export const useCompanies = () => {
             'toDate:',
             order?.date
           );
-
+          //Sales order XML request
           const xmlRequestData = getTallySalesOrderVoucher(order?.date);
-          // if (!xmlRequestData) continue;
 
           console.log('Fetching Tally Sales Order Voucher...');
           // @ts-ignore
+          //Sales order Tally api request
           const tallyResponse = await window.electron.getTallySalesOrderVoucher(
             {
               hostname,
@@ -360,22 +364,75 @@ export const useCompanies = () => {
 
       console.log('Final Updated JSON:', updatedJson);
 
-      const finalXmlRequest = getTallySalesOrderInsert(updatedJson);
-      if (!finalXmlRequest) {
-        console.error('Invalid XML request data');
-        return;
+      for (const order of updatedJson) {
+        const xmlRequest = getTallySalesOrderInsert([order]);
+        if (!xmlRequest) {
+          console.error(
+            `Invalid XML request data for order ${order.refOrderNumber}`
+          );
+          continue;
+        }
+
+        console.log(
+          `Sending XML request for order: ${order.refOrderNumber}...`
+        );
+
+        try {
+          // @ts-ignore
+          //Sales order create and cancel tally api call
+          const orderResponse = await window.electron.gettallySalesOrderInsert({
+            hostname,
+            xmlReqData: xmlRequest,
+          });
+
+          console.log(
+            `Tally Sales Order Insert Response for ${order.refOrderNumber}:`,
+            orderResponse
+          );
+
+          const lineErrorMatch = orderResponse.match(
+            /<LINEERROR>(.*?)<\/LINEERROR>/
+          );
+          if (lineErrorMatch) {
+            const errorMessage = lineErrorMatch[1];
+            console.log(
+              `Extracted Line Error for order ${order.refOrderNumber}:`,
+              errorMessage
+            );
+
+            const ledgerMatch = errorMessage.match(
+              /Ledger\s*&apos;(.+?)&apos;\s*does not exist/i
+            );
+            if (ledgerMatch) {
+              const ledgerName = ledgerMatch[1];
+              toast.warning(`Customer ${ledgerName} does not exist in Tally.`, {
+                position: 'top-right',
+              });
+            }
+
+            const stockItemMatch = errorMessage.match(
+              /Stock Item\s*&apos;(.+?)&apos;\s*does not exist/i
+            );
+            if (stockItemMatch) {
+              const productName = stockItemMatch[1];
+              toast.warning(`Product ${productName} does not exist in Tally.`, {
+                position: 'top-right',
+              });
+            }
+          }
+        } catch (error) {
+          console.error(
+            `Error while processing order ${order.refOrderNumber}:`,
+            error
+          );
+        }
       }
 
-      console.log('Sending final XML request...', finalXmlRequest);
-      // @ts-ignore
-      const orderResponse = await window.electron.gettallySalesOrderInsert({
-        hostname,
-        xmlReqData: finalXmlRequest,
-      });
-
-      console.log('Tally Sales Order Insert Response:', orderResponse);
+      setOrderLoading(false);
+      console.log('All orders processed successfully.');
     } catch (error) {
       console.error('Error in SyncOrder:', error);
+      setOrderLoading(false);
     }
   };
 
@@ -453,9 +510,6 @@ export const useCompanies = () => {
       if (!isNull(combinedXmlDataVouchers)) {
         uploadVoucherDataCallback(combinedXmlDataVouchers);
       }
-      // if (config?.isSalesOrder === true) {
-      //   await SyncOrder();
-      // }
     } catch (error) {
       console.error('Error in API calls or combining XML data: ', error);
     } finally {
@@ -471,6 +525,7 @@ export const useCompanies = () => {
     SyncOrder,
     fetchCompaniesData,
     loading,
+    orderLoading,
     isOnline,
     Syncing,
     Refreshing,

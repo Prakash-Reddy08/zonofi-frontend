@@ -6,9 +6,12 @@ import { GetStatus, KebabMenu } from '@zonofi/zo-components';
 import { SHARED_SVGS, TexWithTruncate } from '@zonofi/shared';
 import {
   dispatch,
+  getLastUpdated,
   getPaginationKey,
+  getPrincipalWorkspaceDetails,
   getRefreshTemplateList,
   getWorkspaceId,
+  updateLastUpdated,
   updateRefreshTemplateList,
   useAppSelector,
   useDeleteTemplateMutation,
@@ -81,8 +84,10 @@ export const useWhatsappTemplate = () => {
   });
   const [templateDetails, setTemplateDetails] = useState({});
   console.log('InitialJson : ', initialJson);
+  const [tableData, setTableData] = useState<any>([]);
   const [pageSize, setPageSize] = useState(pagination);
   const [pageNo, setPageNo] = useState(1);
+  const [updatedDate, setUpdatedDate] = useState<string>('');
 
   console.log(pageNo, setPageNo, 'return the pageNo setPageNo');
   console.log('selected Tab : ', selectedTab);
@@ -124,6 +129,8 @@ export const useWhatsappTemplate = () => {
     useState<WabaTemplateResponse>(defaultWabaTemplateResponse);
 
   const workspaceId = useAppSelector(getWorkspaceId);
+  const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
+  const lastUpdated = useAppSelector(getLastUpdated);
 
   const [getTemplateListData, getTemplateListDataResponse] =
     useTemplatListMutation();
@@ -140,9 +147,16 @@ export const useWhatsappTemplate = () => {
     ''
   );
 
-  const handleGetTemplateList = () => {
+  const getDaysSinceLastUpdate = (lastUpdatedTime: string): number => {
+    const lastUpdate = new Date(lastUpdatedTime);
+    const now = new Date();
+    const differenceInTime = now.getTime() - lastUpdate.getTime();
+    return Math.floor(differenceInTime / (1000 * 60 * 60 * 24));
+  };
+
+  const handleGetTemplateList = async () => {
     console.log(workspaceId, 'return the selectedPrincpal');
-    getTemplateListData({
+    await getTemplateListData({
       sellerWorkspaceId: workspaceId,
       payload: {
         wabaId: id,
@@ -152,6 +166,7 @@ export const useWhatsappTemplate = () => {
         pageSize: pageSize,
       },
     });
+    setTableData(getRowData());
     dispatch(updateRefreshTemplateList(false));
   };
 
@@ -161,33 +176,62 @@ export const useWhatsappTemplate = () => {
         text: 'Duplicate',
         icon: SHARED_SVGS?.CloneIcon,
         fontColor: '#262626',
-        onClick: (id) => {},
-      },
-      {
-        text: 'Delete',
-        icon: SHARED_SVGS?.DeleteIcon,
-        fontColor: '#262626',
-        onClick: () => {
-          deleteTemplateApi({
-            sellerWorkspaceId: workspaceId,
+
+        onClick: async () => {
+          console.log('Item receied in Kebab Menu : ', item);
+          await templateCustom({
             payload: {
-              templateName: item?.templateName,
-              wabaId: item?.wabaId,
-              language: item?.language,
+              wabaId: id,
+              templateContent: JSON.stringify({
+                ...((item?.templateDetails && item?.templateDetails) ||
+                  (item?.templateBody && item?.templateBody)),
+                id: '',
+                name: `${item?.templateName}_copy`,
+              }),
             },
+            sellerWorkspaceId: selectedPrincipal?.sellerId,
           });
+          await handleGetTemplateList();
         },
       },
+      ...(selectedTab === 1
+        ? [
+            {
+              text: 'Delete',
+              icon: SHARED_SVGS?.DeleteIcon,
+              fontColor: '#262626',
+              onClick: async () => {
+                await deleteTemplateApi({
+                  sellerWorkspaceId: workspaceId,
+                  payload: {
+                    templateName: item?.templateName,
+                    wabaId: item?.wabaId,
+                    language: item?.language,
+                  },
+                });
+              },
+            },
+          ]
+        : []),
     ];
   };
 
   const navgiteToWhatsapp = (
     templateDetails: any,
-    selectedTab: boolean = true
+    selectedTab: boolean = true,
+    updatedDate
   ) => {
     console.log('Received Template: ', templateDetails);
+    console.log('Received updatedDate: ', updatedDate);
     setinitialJson(templateDetails);
     setTemplateDetails(templateDetails);
+    setUpdatedDate(updatedDate);
+    dispatch(
+      updateLastUpdated({
+        lastUpdated: `${getDaysSinceLastUpdate(updatedDate)}`,
+        updatedDate,
+      })
+    );
     setWhatsappTemplateDrawer({
       open: true,
       screen: selectedTab === true ? 'edit' : 'view',
@@ -242,16 +286,34 @@ export const useWhatsappTemplate = () => {
       if (data) {
         setWabaTemplateList(data);
       }
+      console.log(
+        'lastUpdated : ',
+        lastUpdated,
+        ' ListApiResponse : ',
+        getTemplateListDataResponse?.data
+      );
+      getTemplateListDataResponse?.data?.wabaTemplates?.forEach((template) => {
+        dispatch(
+          updateLastUpdated({
+            lastUpdated: `${getDaysSinceLastUpdate(template?.updatedDate)}`,
+            updatedDate: template?.updatedDate,
+          })
+        );
+      });
     }
   }, [getTemplateListDataResponse]);
 
   useEffect(() => {
-    handleGetTemplateList();
+    (async () => {
+      await handleGetTemplateList();
+    })();
   }, [pageNo, pageSize, selectedTab]);
 
   useEffect(() => {
     if (refreshTemplateList) {
-      handleGetTemplateList();
+      (async () => {
+        await handleGetTemplateList();
+      })();
     }
   }, [refreshTemplateList]);
 
@@ -262,10 +324,8 @@ export const useWhatsappTemplate = () => {
   }, [deleteTemplateApiResponse]);
 
   useEffect(() => {
-    if (templateCustomResponse) {
-      console.log('templateCustomResponse : ', templateCustomResponse);
-    }
-  }, [templateCustomResponse]);
+    setTableData(getRowData());
+  }, [wabaTemplateList]); //updating rowData when wabaTemplateList changes
 
   console.log(
     wabaTemplateList?.wabaTemplates?.map((item) => item.templateDetails)
@@ -279,19 +339,22 @@ export const useWhatsappTemplate = () => {
           <div className="whatsapp-getRow" key={item?.id}>
             <div
               className="whatsapp-getRow-container"
+              key={item?.id}
               onClick={() => {
                 selectedTab === 1
                   ? navgiteToWhatsapp(
                       item?.templateDetails || item?.templateBody,
-                      true
+                      true,
+                      item?.updatedDate
                     )
                   : navgiteToWhatsapp(
                       item?.templateDetails || item?.templateBody,
-                      false
+                      false,
+                      item?.updatedDate
                     );
               }}
             >
-              <span className="whatsapp-getRow-container-text">
+              <span className="whatsapp-getRow-container-text" key={item?.id}>
                 {(item?.templateName &&
                   item?.templateName?.length > 0 &&
                   item?.templateName) ||
@@ -308,7 +371,7 @@ export const useWhatsappTemplate = () => {
                 </span>
               </div> */}
             </div>
-            <span className="whatsapp-getRow-text">
+            <span className="whatsapp-getRow-text" key={item?.id}>
               {item?.templateDetails
                 ? item?.templateDetails?.category
                 : item?.category
@@ -318,7 +381,7 @@ export const useWhatsappTemplate = () => {
           </div>
         ),
         Language: (
-          <div className="whatsapp-getRow-language">
+          <div className="whatsapp-getRow-language" key={item?.id}>
             <span className="whatsapp-getRow-language-text">
               {item?.language === 'en' ? 'English' : 'Hindi'}
             </span>
@@ -350,7 +413,11 @@ export const useWhatsappTemplate = () => {
             }
           />
         ),
-        lastEdited: item?.updatedDate,
+        lastEdited: `${
+          lastUpdated?.find(
+            (template) => template?.updatedDate === item?.updatedDate
+          )?.lastUpdated
+        } days ago`,
         action: (
           <div className="whatsapp-manager-kebab-menu">
             <KebabMenu options={wabaTemplatesAction(item)} CamId={item?.id} />
@@ -368,6 +435,8 @@ export const useWhatsappTemplate = () => {
     initialJson: memoizedInitialJson,
     setInitialJson: setinitialJson,
     pageNo,
+    getStatusLabel,
+    getColor,
     setPageNo,
     pageSize,
     setPageSize,
@@ -375,11 +444,19 @@ export const useWhatsappTemplate = () => {
     deleteTemplateApiResponse,
     searchTemplateApiResponse,
     setSelectedTab,
+    searchTemplateApi,
     selectedTab,
     templateDetails,
     setTemplateDetails,
     handleGetTemplateList,
     templateCustom,
     templateCustomResponse,
+    updatedDate,
+    workspaceId,
+    id,
+    navgiteToWhatsapp,
+    tableData,
+    setTableData,
+    wabaTemplateConfig
   };
 };

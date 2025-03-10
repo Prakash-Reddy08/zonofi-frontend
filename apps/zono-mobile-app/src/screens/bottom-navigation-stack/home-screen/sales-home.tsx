@@ -64,6 +64,7 @@ export const SalesHome: React.FC<SalesHomeProps> = (props) => {
             teamMemberId: userData?.inviteId || '',
             startDate: moment().format('YYYY-MM-DD'),
             endDate: moment().format('YYYY-MM-DD'),
+            isToday: true,
           });
         }
       });

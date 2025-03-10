@@ -38,7 +38,7 @@ export const useWabaTemplateDetails = ({
   const searchParams = new URLSearchParams(location.search);
   const id = searchParams.get('id');
 
-  const onPublish = (createNew: boolean = false) => {
+  const onPublish = async (createNew: boolean = false) => {
     let templateContent;
     console.log(
       'updated Json : ',
@@ -51,7 +51,7 @@ export const useWabaTemplateDetails = ({
         ...updatedJson,
         id: !createNew ? templateDetails?.id : '',
       });
-      templateCustom({
+      await templateCustom({
         payload: {
           wabaId: id,
           templateContent,
@@ -63,7 +63,7 @@ export const useWabaTemplateDetails = ({
         ...updatedJson,
         id: !createNew ? templateDetails?.id : '',
       });
-      templateCustom({
+      await templateCustom({
         payload: {
           wabaId: id,
           templateContent,
@@ -82,7 +82,7 @@ export const useWabaTemplateDetails = ({
         ...parsedTemplateContent,
         id: !createNew ? templateDetails?.id : '',
       });
-      templateCustom({
+      await templateCustom({
         payload: {
           wabaId: id,
           templateContent: templateContent,
@@ -107,7 +107,9 @@ export const useWabaTemplateDetails = ({
 
   useEffect(() => {
     if (templateCustomResponse && templateCustomResponse.isSuccess) {
-      handleGetTemplateList();
+      (async () => {
+        await handleGetTemplateList();
+      })();
     }
   }, [templateCustomResponse]);
 

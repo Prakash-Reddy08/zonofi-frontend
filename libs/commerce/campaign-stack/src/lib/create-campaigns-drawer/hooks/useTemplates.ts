@@ -36,9 +36,28 @@ export const useTemplates = () => {
     SelectedTemplate.CUSTOM,
   ];
   const getCampaignTemplateResponse = (templateType: SelectedTemplate) => {
-    const dataToUse = templateType === SelectedTemplate.CUSTOM ? getCustomTemplatesResponse : getTemplatesResponse;
+    const getAllTemplates = () => {
+      if (getTemplatesResponse?.data && getCustomTemplatesResponse?.data) {
+        return [
+          ...getTemplatesResponse?.data,
+          ...getCustomTemplatesResponse?.data,
+        ];
+      } else if (getTemplatesResponse?.data) {
+        return getTemplatesResponse?.data;
+      } else if (getCustomTemplatesResponse?.data) {
+        return getCustomTemplatesResponse?.data;
+      } else {
+        return [];
+      }
+    };
+    const dataToUse =
+      templateType === SelectedTemplate.CUSTOM
+        ? getCustomTemplatesResponse?.data
+        : templateType === SelectedTemplate.ALL
+        ? getAllTemplates()
+        : getTemplatesResponse?.data;
     const data =
-      dataToUse?.data?.map((campaign) => {
+      dataToUse?.map((campaign) => {
         const headerBody = campaign?.components?.find(
           (x) => x?.type === 'HEADER'
         );
@@ -58,9 +77,10 @@ export const useTemplates = () => {
           ) ?? '';
         const productView = campaign?.components?.some(
           (x) => x?.type === 'CAROUSEL'
-        )
-          ? 'GALLERY'
-          : 'LIST';
+        ) ? 'GALLERY'
+        : campaign?.isCustomized
+        ? 'CUSTOM'
+        : 'LIST';
         const imageUri = headerBody?.example?.header_handle?.[0] ?? '';
         const productList =
           carouselBody?.cards?.map((x) => {
@@ -93,7 +113,7 @@ export const useTemplates = () => {
                 : '',
               value: '',
               msgId: `message${index + 1}`,
-              isActive: false
+              isActive: false,
             }))
           : [];
         const messages_ = campaignBody?.example?.body_text?.[0] ?? [];
@@ -105,7 +125,12 @@ export const useTemplates = () => {
               ?.replace('zono_digital_qa', '')
               ?.replace('zono_digital_prod', '')
           ),
-          environment: campaign?.name?.includes('prod') ? 'prod' : 'qa',
+          environment: campaign?.name?.includes('prod')
+            ? 'prod'
+            : campaign?.name?.includes('qa')
+            ? 'qa'
+            : 'all',
+
           campaignName: '',
           campaignDescription,
           templateDescription: campaignBody?.text ?? '',
@@ -117,8 +142,12 @@ export const useTemplates = () => {
         };
       }) ?? [];
     const filteredData = isProdEnv
-      ? data?.filter((x) => x?.environment === 'prod')
-      : data?.filter((x) => x?.environment === 'qa');
+      ? data?.filter(
+          (x) => x?.environment === 'prod' || x?.environment === 'all'
+        )
+      : data?.filter(
+          (x) => x?.environment === 'qa' || x?.environment === 'all'
+        );
     if (templateType === SelectedTemplate.CAROUSEL) {
       return filteredData?.filter((x) => x?.productView === 'GALLERY');
     } else if (templateType === SelectedTemplate.ONE_FRAME) {
@@ -136,3 +165,4 @@ export const useTemplates = () => {
     templates,
   };
 };
+
