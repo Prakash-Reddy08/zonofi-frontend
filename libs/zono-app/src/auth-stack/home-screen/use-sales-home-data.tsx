@@ -121,7 +121,7 @@ export const useSalesHomeData = (
       }),
       fetchClockInHistory(),
       fetchTodayCheckInHistory({
-        ...(({ teamMemberId, ...rest }) => rest)(payload),
+        sellerWorkspaceId: String(workspaceId),
         isActive: true,
       }),
       fetchVisits({
