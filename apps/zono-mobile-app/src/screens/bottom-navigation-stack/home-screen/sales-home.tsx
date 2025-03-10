@@ -65,7 +65,7 @@ export const SalesHome: React.FC<SalesHomeProps> = (props) => {
   const tripId = useAppSelector(getCurrentTripId);
   const allAssignedCustomers = useAppSelector(getAllAssignedCustomers);
   const allAssignedCustomersIds = React.useMemo(
-    () => allAssignedCustomers.map((customer) => customer.id),
+    () => allAssignedCustomers.map((customer) => customer?.id),
     [allAssignedCustomers]
   );
 
