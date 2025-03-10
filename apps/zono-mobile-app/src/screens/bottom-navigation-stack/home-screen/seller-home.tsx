@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useFocusEffect } from '@react-navigation/native';
 import {
   CustomersByOrderValueResponse,
@@ -66,7 +66,7 @@ export const SellerHome: React.FC<SellerHomeProps> = (props) => {
     useTopCustomersByOrderValueMutation();
 
   // States for API data
-  const [isLoading, setIsLoading] = useState<boolean>(true);
+  const [isLoading, setIsLoading] = useState<boolean>(false);
   const [revenueReportData, setRevenueReportData] =
     useState<RevenueReportResponse | null>(null);
   const [zoAiReportData, setZoAiReportData] =
@@ -102,7 +102,6 @@ export const SellerHome: React.FC<SellerHomeProps> = (props) => {
         revenueDate: moment().format('YYYY-MM-DD'),
         sellerWorkspaceId: workspaceId,
       }),
-
       fetchReceivedOrders({ ...payload, viewField: 'count' }),
       fetchDailyPayments(payload),
       fetchDailyInvoices(payload),
@@ -158,29 +157,27 @@ export const SellerHome: React.FC<SellerHomeProps> = (props) => {
   };
 
   useFocusEffect(
-    React.useCallback(() => {
+    useCallback(() => {
       fetchSellerHomeApis();
       prevDateRangeRef.current = dateRange;
     }, [])
   );
 
-  React.useEffect(() => {
+  useEffect(() => {
     const prevDateRange = prevDateRangeRef.current;
     if (
       !prevDateRange ||
       prevDateRange.startDate !== dateRange.startDate ||
       prevDateRange.endDate !== dateRange.endDate
     ) {
-      setIsLoading(true);
       fetchSellerHomeApis();
     }
 
     prevDateRangeRef.current = dateRange;
   }, [dateRange]);
 
-  React.useEffect(() => {
+  useEffect(() => {
     if (isRefetch) {
-      setIsLoading(true);
       fetchSellerHomeApis();
     }
   }, [isRefetch]);
