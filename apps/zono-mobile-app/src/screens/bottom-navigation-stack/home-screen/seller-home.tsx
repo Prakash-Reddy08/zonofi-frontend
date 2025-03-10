@@ -4,6 +4,7 @@ import {
   CustomersByOrderValueCard,
   DateRangeInString,
   globalStyles,
+  HomeScreenLoader,
   QuickLinksGroup,
   RevenueMetricsCard,
   SalesLeaderBoard,
@@ -40,18 +41,17 @@ export const SellerHome: React.FC<SellerHomeProps> = ({
     isLoading,
   } = useSellerHomeData(dateRange, isRefetch);
 
-  return (
+  return isLoading ? (
+    <HomeScreenLoader isLoading={isLoading} />
+  ) : (
     <React.Fragment>
       <RevenueMetricsCard
         revenueMetricsData={revenueReportData as RevenueReportResponse}
-        isLoading={isLoading}
       />
       <ZoAiInsightsCard
         zoAiInsightsData={zoAiReportData as ZoAiReportResponse}
-        isLoading={isLoading}
       />
 
-      {/* No api calls */}
       <QuickLinksGroup
         containerStyle={globalStyles.mT0}
         isDistributorFlow={false}
@@ -61,13 +61,11 @@ export const SellerHome: React.FC<SellerHomeProps> = ({
         receivedOrdersReport={receivedOrdersData}
         dailyPaymentsReport={dailyPaymentsData as DailyPaymentsReportResponse}
         dailyInvoicesReport={dailyInvoicesData as DailyInvoicesReportResponse}
-        isLoading={isLoading}
         dateRange={dateRange}
       />
       <SalesLeaderBoard
         salesLeaderBoard={salesLeaderBoardData as SalesLeaderBoardRes}
         dateRange={dateRange}
-        isLoading={isLoading}
       />
       <CustomersByOrderValueCard
         key="top"
@@ -76,7 +74,6 @@ export const SellerHome: React.FC<SellerHomeProps> = ({
         sellerCustomerByOrderValue={
           customerByTopOrderValue as CustomersByOrderValueResponse
         }
-        isLoading={isLoading}
       />
       <CustomersByOrderValueCard
         key="bottom"
@@ -85,7 +82,6 @@ export const SellerHome: React.FC<SellerHomeProps> = ({
         sellerCustomerByOrderValue={
           customerByBottomOrderValue as CustomersByOrderValueResponse
         }
-        isLoading={isLoading}
       />
     </React.Fragment>
   );

@@ -3,6 +3,7 @@ import {
   AllCustomersChartCard,
   CustomersByOrderValueCard,
   DateRangeInString,
+  HomeScreenLoader,
   SalesLeaderBoard,
   SalesMetricsCard,
   useSalesHomeData,
@@ -49,24 +50,23 @@ export const SalesHome: React.FC<SalesHomeProps> = ({
     else openClockInModal();
   };
 
-  return (
+  return !isLoading ? (
+    <HomeScreenLoader isLoading={!isLoading} />
+  ) : (
     <React.Fragment>
       <SalesMetricsCard
         showClockinModal={showClockinModal}
         dateRange={dateRange}
         salesMetricsCard={visitsResponseData as VisitsRes}
-        isLoading={isLoading}
       />
       <SalesLeaderBoard
         salesLeaderBoard={salesLeaderBoardData as SalesLeaderBoardRes}
         dateRange={dateRange}
-        isLoading={isLoading}
       />
       <AllCustomersChartCard
         salesOrderReport={salesOrderReportData as SalesOrdersReportRes}
         salesInvoicesReport={salesInvoicesReportData as SalesInvoicesReportRes}
         paymentsOrderReport={paymentsOrderReportData as SalesPaymentsReportRes}
-        isLoading={isLoading}
         dateRange={dateRange}
       />
       <CustomersByOrderValueCard
@@ -76,7 +76,6 @@ export const SalesHome: React.FC<SalesHomeProps> = ({
         customerByOrderValue={
           customerByTopOrderValue as CustomerByOrderValueRes
         }
-        isLoading={isLoading}
       />
       <CustomersByOrderValueCard
         key="bottom"
@@ -85,7 +84,6 @@ export const SalesHome: React.FC<SalesHomeProps> = ({
         customerByOrderValue={
           customerByBottomOrderValue as CustomerByOrderValueRes
         }
-        isLoading={isLoading}
       />
     </React.Fragment>
   );

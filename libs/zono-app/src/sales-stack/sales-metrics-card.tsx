@@ -16,25 +16,18 @@ import { DateRangeInString } from '../types';
 import { Text } from '../common';
 import { SalesClockInCard } from './sales-clockin-card';
 import { padStartZero } from '../helpers';
-import LinearGradient from 'react-native-linear-gradient';
-import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder';
 import { TripStockCard } from './trip-stock-card';
 
-const ShimmerView = createShimmerPlaceholder(LinearGradient);
-
-const LOADER_SIZE = 60;
 interface SalesMetricsCardProps {
   dateRange: DateRangeInString;
   showClockinModal: () => void;
   salesMetricsCard: VisitsRes;
-  isLoading?: boolean;
 }
 
 export const SalesMetricsCard: React.FC<SalesMetricsCardProps> = ({
   dateRange,
   showClockinModal,
   salesMetricsCard,
-  isLoading,
 }) => {
   const navigation = useNavigation();
   const { enableTripStockEntry } =
@@ -127,24 +120,16 @@ export const SalesMetricsCard: React.FC<SalesMetricsCardProps> = ({
             disabled={false}
             onPress={() => onPressItem(index)}
           >
-            {isLoading ? (
-              <ShimmerView
-                height={LOADER_SIZE / 2}
-                width={LOADER_SIZE}
-                visible={false}
-                shimmerStyle={[globalStyles.mL12, globalStyles.borderRd12]}
-              />
-            ) : (
-              <Text
-                style={[
-                  globalStyles.ttHovesDemiBold24,
-                  globalStyles.textAlignLeft,
-                  { color: data.textColor },
-                ]}
-              >
-                {padStart(data.value, 2, '0')}
-              </Text>
-            )}
+            <Text
+              style={[
+                globalStyles.ttHovesDemiBold24,
+                globalStyles.textAlignLeft,
+                { color: data.textColor },
+              ]}
+            >
+              {padStart(data.value, 2, '0')}
+            </Text>
+
             <View
               style={[
                 globalStyles.flexRow,

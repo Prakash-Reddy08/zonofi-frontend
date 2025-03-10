@@ -5,25 +5,19 @@ import moment from 'moment';
 import { colors, globalStyles } from '../styles';
 import Icon from 'react-native-easy-icon';
 import { PNGS, SVGS } from '../assets';
-import { ACTUAL_HEIGHT, ACTUAL_WIDTH, Strings } from '../constants';
+import { Strings } from '../constants';
 import { getCalculatedAmount } from '@zonofi/common';
 import { IconInfoBox } from '../bottom-navigation-stack';
 import { Text } from '../common';
-import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder';
-import LinearGradient from 'react-native-linear-gradient';
 
 interface RevenueMetricsCardProps {
   revenueMetricsData: RevenueReportResponse;
-  isLoading?: boolean;
 }
 const IMAGE_SIZE = 36;
 
 export const RevenueMetricsCard: React.FC<RevenueMetricsCardProps> = ({
   revenueMetricsData,
-  isLoading,
 }) => {
-  const ShimmerView = createShimmerPlaceholder(LinearGradient);
-
   const getPercentage = (value: string | number, type: 'Month' | 'Year') => {
     const percentValue = Number(value);
 
@@ -184,40 +178,29 @@ export const RevenueMetricsCard: React.FC<RevenueMetricsCardProps> = ({
           style={[globalStyles.pB10, globalStyles.mR20, globalStyles.flexRow]}
         >
           {revenueMetrics.map((item, index) => {
-            if (isLoading) {
-              return (
-                <ShimmerView
-                  height={ACTUAL_HEIGHT * 0.15}
-                  width={ACTUAL_WIDTH * 0.54}
-                  visible={false}
-                  shimmerStyle={[globalStyles.mL16, globalStyles.borderRd16]}
-                />
-              );
-            } else {
-              return (
-                <IconInfoBox
-                  key={index}
-                  Icon={item.icon}
-                  containerStyles={[
-                    globalStyles.flex1,
-                    globalStyles.mL16,
-                    { minWidth: undefined },
-                  ]}
-                  headerStyle={[globalStyles.flex1, globalStyles.gap16]}
-                  headerTextStyle={{
-                    maxWidth: undefined,
-                    color: colors['lightTheme'].primaryTextBlack,
-                  }}
-                  headerText={item.headerText}
-                  subHeaderText={item.subHeaderText}
-                  subText={item.subText}
-                  subTextColor={colors['lightTheme'].primaryTextBlack}
-                  isShowSubSubView={true}
-                  subSubView={item.percentView}
-                  isLoading={false}
-                />
-              );
-            }
+            return (
+              <IconInfoBox
+                key={index}
+                Icon={item.icon}
+                containerStyles={[
+                  globalStyles.flex1,
+                  globalStyles.mL16,
+                  { minWidth: undefined },
+                ]}
+                headerStyle={[globalStyles.flex1, globalStyles.gap16]}
+                headerTextStyle={{
+                  maxWidth: undefined,
+                  color: colors['lightTheme'].primaryTextBlack,
+                }}
+                headerText={item.headerText}
+                subHeaderText={item.subHeaderText}
+                subText={item.subText}
+                subTextColor={colors['lightTheme'].primaryTextBlack}
+                isShowSubSubView={true}
+                subSubView={item.percentView}
+                isLoading={false}
+              />
+            );
           })}
         </View>
       </ScrollView>

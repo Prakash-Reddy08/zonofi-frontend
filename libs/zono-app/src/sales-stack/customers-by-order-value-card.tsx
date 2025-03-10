@@ -8,24 +8,19 @@ import {
 import { camelCase, isEmpty, startCase } from 'lodash';
 import Icon from 'react-native-easy-icon';
 import { TouchableOpacity } from 'react-native-gesture-handler';
-import LinearGradient from 'react-native-linear-gradient';
 import { Divider } from 'react-native-paper';
-import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder';
-import { ACTUAL_HEIGHT, ACTUAL_WIDTH, Strings } from '../constants';
+import { ACTUAL_HEIGHT, Strings } from '../constants';
 import { getCalculatedAmount } from '@zonofi/common';
 import { colors, globalStyles } from '../styles';
 import { SalesChartHeader } from './sales-chart-header';
 import { DateRangeInString, InviteUserType } from '../types';
 import { Text } from '../common';
 
-const ShimmerView = createShimmerPlaceholder(LinearGradient);
-
 interface Props {
   chartType: 'top' | 'bottom';
   customerByOrderValue?: CustomerByOrderValueRes;
   sellerCustomerByOrderValue?: CustomersByOrderValueResponse;
   dateRange: DateRangeInString;
-  isLoading?: boolean;
 }
 
 const tableChips = [
@@ -59,7 +54,6 @@ export const CustomersByOrderValueCard: React.FC<Props> = ({
   dateRange,
   sellerCustomerByOrderValue,
   customerByOrderValue,
-  isLoading,
 }) => {
   const loggedInUser = useGetLoggedInUserType();
   const [isViewAll, setIsViewAll] = React.useState(false);
@@ -71,7 +65,6 @@ export const CustomersByOrderValueCard: React.FC<Props> = ({
   const customerData = React.useMemo(() => {
     if (loggedInUser === InviteUserType.SALES_LOWER) {
       return {
-        isLoading: Boolean(isLoading),
         data:
           customerByOrderValue?.map((item) => ({
             customerName: item.customerName,
@@ -81,7 +74,6 @@ export const CustomersByOrderValueCard: React.FC<Props> = ({
       };
     } else {
       return {
-        isLoading: Boolean(isLoading),
         data:
           sellerCustomerByOrderValue?.data?.map?.((item) => ({
             customerName: item.companyName,
@@ -129,63 +121,54 @@ export const CustomersByOrderValueCard: React.FC<Props> = ({
 
     return (
       <View>
-        {customerData.isLoading ? (
-          <ShimmerView
-            height={ACTUAL_HEIGHT * 0.1}
-            width={ACTUAL_WIDTH * 0.84}
-            visible={false}
-            shimmerStyle={{ marginVertical: 10, borderRadius: 12 }}
-          />
-        ) : (
-          <View
-            style={[
-              globalStyles.flexRow,
-              globalStyles.gap2,
-              { minHeight: parentHeight },
-            ]}
-          >
-            {treeData.map((item, treeIndex) => (
-              <View style={[globalStyles.flex1, globalStyles.gap2]}>
-                {item.map((data: { purchasedValue: string }, index: number) => (
-                  <View
+        <View
+          style={[
+            globalStyles.flexRow,
+            globalStyles.gap2,
+            { minHeight: parentHeight },
+          ]}
+        >
+          {treeData.map((item, treeIndex) => (
+            <View style={[globalStyles.flex1, globalStyles.gap2]}>
+              {item.map((data: { purchasedValue: string }, index: number) => (
+                <View
+                  style={[
+                    globalStyles.pH12,
+                    globalStyles.pV2,
+                    globalStyles.borderRd4,
+                    globalStyles.alignItemsCenter,
+                    globalStyles.flexColAlCenterJcCenter,
+                    globalStyles.flex1,
+                    {
+                      backgroundColor:
+                        data?.purchasedValue === '-1'
+                          ? colors['lightTheme'].grey25Opacity
+                          : tableChips[treeIndex + index].backGroundColor,
+                      maxHeight: parentHeight / (treeIndex + 1),
+                    },
+                  ]}
+                >
+                  <Text
                     style={[
-                      globalStyles.pH12,
-                      globalStyles.pV2,
-                      globalStyles.borderRd4,
-                      globalStyles.alignItemsCenter,
-                      globalStyles.flexColAlCenterJcCenter,
-                      globalStyles.flex1,
+                      globalStyles.ttHovesMedium12,
                       {
-                        backgroundColor:
-                          data?.purchasedValue === '-1'
-                            ? colors['lightTheme'].grey25Opacity
-                            : tableChips[treeIndex + index].backGroundColor,
-                        maxHeight: parentHeight / (treeIndex + 1),
+                        color:
+                          chartType === 'top'
+                            ? tableChips[index].textColor
+                            : tableBottomChips[index].textColor,
                       },
                     ]}
                   >
-                    <Text
-                      style={[
-                        globalStyles.ttHovesMedium12,
-                        {
-                          color:
-                            chartType === 'top'
-                              ? tableChips[index].textColor
-                              : tableBottomChips[index].textColor,
-                        },
-                      ]}
-                    >
-                      {Number(data?.purchasedValue) >= 0 &&
-                        getCalculatedAmount(
-                          String(Number(data?.purchasedValue) / 100)
-                        )}
-                    </Text>
-                  </View>
-                ))}
-              </View>
-            ))}
-          </View>
-        )}
+                    {Number(data?.purchasedValue) >= 0 &&
+                      getCalculatedAmount(
+                        String(Number(data?.purchasedValue) / 100)
+                      )}
+                  </Text>
+                </View>
+              ))}
+            </View>
+          ))}
+        </View>
       </View>
     );
   };
@@ -255,14 +238,7 @@ export const CustomersByOrderValueCard: React.FC<Props> = ({
             ]}
           />
         </View>
-        {customerData.isLoading ? (
-          <ShimmerView
-            height={ACTUAL_HEIGHT * 0.2}
-            width={ACTUAL_WIDTH * 0.84}
-            visible={false}
-            shimmerStyle={{ marginVertical: 10, borderRadius: 12 }}
-          />
-        ) : isEmpty(customerData.data) ? (
+        {isEmpty(customerData.data) ? (
           <View
             style={[globalStyles.flexColAlCenterJcCenter, globalStyles.pV24]}
           >

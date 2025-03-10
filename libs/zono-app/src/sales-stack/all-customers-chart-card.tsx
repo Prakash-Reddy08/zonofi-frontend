@@ -33,7 +33,6 @@ interface AllCustomersChartCardProps {
   receivedOrdersReport?: ReceivedOrdersReportResponse[];
   dailyPaymentsReport?: DailyPaymentsReportResponse;
   dailyInvoicesReport?: DailyInvoicesReportResponse;
-  isLoading?: boolean;
   salesOrderReport?: SalesOrdersReportRes;
   salesInvoicesReport?: SalesInvoicesReportRes;
   paymentsOrderReport?: SalesPaymentsReportRes;
@@ -44,12 +43,10 @@ export const AllCustomersChartCard: React.FC<AllCustomersChartCardProps> = ({
   receivedOrdersReport,
   dailyPaymentsReport,
   dailyInvoicesReport,
-  isLoading,
   salesOrderReport,
   salesInvoicesReport,
   paymentsOrderReport,
 }) => {
-
   // local or store data
   const loggedInUser = useGetLoggedInUserType();
 
@@ -63,7 +60,6 @@ export const AllCustomersChartCard: React.FC<AllCustomersChartCardProps> = ({
   const getOrderData = React.useCallback((): OrderChartData => {
     if (loggedInUser === InviteUserType.SALES_LOWER) {
       return {
-        isLoading: Boolean(isLoading),
         data:
           salesOrderReport?.map((item) => ({
             order_date_range: item.order_date_range,
@@ -75,7 +71,6 @@ export const AllCustomersChartCard: React.FC<AllCustomersChartCardProps> = ({
     }
 
     return {
-      isLoading: Boolean(isLoading),
       data: receivedOrdersReport,
     };
   }, [salesOrderReport, receivedOrdersReport]);
@@ -83,13 +78,11 @@ export const AllCustomersChartCard: React.FC<AllCustomersChartCardProps> = ({
   const getPaymentData = React.useCallback((): PaymentsChartData => {
     if (loggedInUser === InviteUserType.SALES_LOWER) {
       return {
-        isLoading: Boolean(isLoading),
         paymentsMade: Number(paymentsOrderReport?.paymentsMade),
         data: paymentsOrderReport?.data,
       };
     } else {
       return {
-        isLoading: Boolean(isLoading),
         paymentsMade: Number(dailyPaymentsReport?.paymentCount),
         data: dailyPaymentsReport?.data?.map((item) => ({
           payments_date_range: item.payment_date_range,
@@ -102,13 +95,11 @@ export const AllCustomersChartCard: React.FC<AllCustomersChartCardProps> = ({
   const getInvoiceData = React.useCallback((): InvoiceChartData => {
     if (loggedInUser === InviteUserType.SALES_LOWER) {
       return {
-        isLoading: Boolean(isLoading),
         invoicesRaised: Number(salesInvoicesReport?.invoicesRaised),
         data: salesInvoicesReport?.data,
       };
     } else {
       return {
-        isLoading: Boolean(isLoading),
         invoicesRaised: Number(dailyInvoicesReport?.invoiceCount),
         data: dailyInvoicesReport?.data?.map((item) => ({
           invoice_date_range: item.invoice_date_range,

@@ -7,16 +7,13 @@ import { SVGS } from '../assets';
 import { HeaderWithSub } from '../bottom-navigation-stack';
 import { Text } from '../common';
 import LinearGradient from 'react-native-linear-gradient';
-import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder';
 
 interface ZoAiInsightsCardProps {
   zoAiInsightsData: ZoAiReportResponse;
-  isLoading?: boolean;
 }
 
 export const ZoAiInsightsCard: React.FC<ZoAiInsightsCardProps> = ({
   zoAiInsightsData,
-  isLoading,
 }) => {
   const insights = React.useMemo(
     () => [
@@ -43,10 +40,6 @@ export const ZoAiInsightsCard: React.FC<ZoAiInsightsCardProps> = ({
     ],
     [zoAiInsightsData]
   );
-
-  if (isLoading) {
-    return <ZoAiInsightsSkeletonCard />;
-  }
 
   return (
     <LinearGradient
@@ -122,44 +115,5 @@ export const ZoAiInsightsCard: React.FC<ZoAiInsightsCardProps> = ({
         ))}
       </View>
     </LinearGradient>
-  );
-};
-
-const ZoAiInsightsSkeletonCard = () => {
-  const ShimmerView = createShimmerPlaceholder(LinearGradient);
-  const shimmerRows = Array(3).fill(null);
-
-  return (
-    <View
-      style={[
-        globalStyles.p16,
-        globalStyles.mH16,
-        globalStyles.borderRd16,
-        { backgroundColor: '#DCDCDC' },
-      ]}
-    >
-      {shimmerRows.map((_, index) => (
-        <View
-          key={index}
-          style={[globalStyles.flexRowJcSpaceBetn, globalStyles.mV10]}
-        >
-          <ShimmerView
-            key={index}
-            style={[
-              globalStyles.height20,
-              globalStyles.borderRd10,
-              globalStyles.width45per,
-            ]}
-          />
-          <ShimmerView
-            style={[
-              globalStyles.height20,
-              globalStyles.borderRd10,
-              globalStyles.width45per,
-            ]}
-          />
-        </View>
-      ))}
-    </View>
   );
 };

@@ -1,12 +1,9 @@
 import React from 'react';
 import { StyleProp, TouchableOpacity, View, ViewStyle } from 'react-native';
 import { SalesLeaderBoardRes } from '@zonofi/seller-rtk-store';
-import LinearGradient from 'react-native-linear-gradient';
-import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder';
 import { SVGS } from '../assets';
 import { Avatar, EmptyStateView, Text } from '../common';
 import {
-  ACTUAL_HEIGHT,
   ACTUAL_WIDTH,
   Strings,
   ZONOAPPROUTES,
@@ -19,18 +16,15 @@ import { DateRangeInString } from '../types';
 import Icon from 'react-native-easy-icon';
 import { useNavigation } from '@react-navigation/native';
 import { getFormattedName } from '../helpers';
-const ShimmerView = createShimmerPlaceholder(LinearGradient);
 
 interface SalesLeaderBoardProps {
   dateRange: DateRangeInString;
   salesLeaderBoard: SalesLeaderBoardRes;
-  isLoading?: boolean;
 }
 
 export const SalesLeaderBoard: React.FC<SalesLeaderBoardProps> = ({
   dateRange,
   salesLeaderBoard,
-  isLoading,
 }) => {
   const navigation = useNavigation();
 
@@ -76,14 +70,7 @@ export const SalesLeaderBoard: React.FC<SalesLeaderBoardProps> = ({
               globalStyles.pH10,
             ]}
           >
-            {isLoading ? (
-              <ShimmerView
-                height={ACTUAL_HEIGHT * 0.1}
-                width={ACTUAL_WIDTH * 0.8}
-                visible={false}
-                shimmerStyle={{ marginVertical: 10, borderRadius: 12 }}
-              />
-            ) : !filteredData.length ? (
+            {!filteredData.length ? (
               <EmptyStateView
                 headerText={Strings.NO_DATA_FOUND.slice(0, -1)}
                 isIcon={false}
@@ -160,69 +147,57 @@ export const SalesLeaderBoard: React.FC<SalesLeaderBoardProps> = ({
           { backgroundColor: '#00445D' },
         ]}
       >
-        {isLoading ? (
-          <ShimmerView
-            height={ACTUAL_HEIGHT * 0.04}
-            width={ACTUAL_WIDTH * 0.8}
-            visible={false}
-            shimmerStyle={{ borderRadius: 12 }}
-          />
-        ) : (
-          <>
-            {isTeamMemberPresent && (
-              <View style={[globalStyles.flexRowAlCenter, globalStyles.gap8]}>
-                <StarView value={salesLeaderBoard?.teamMember?.position} />
-                <Avatar
-                  title={salesLeaderBoard?.teamMember?.name}
-                  labelStyles={[globalStyles.ttHovesDemiBold16]}
-                />
-                <View style={[globalStyles.gap4]}>
-                  <Text
-                    style={[
-                      globalStyles.ttHovesMedium14,
-                      { color: colors['lightTheme'].white },
-                    ]}
-                  >
-                    {getFormattedName(salesLeaderBoard?.teamMember?.name || '')}
-                  </Text>
-                  <Text
-                    style={[
-                      globalStyles.ttHovesMedium12,
-                      { color: colors['lightTheme'].white },
-                    ]}
-                  >
-                    {getCalculatedAmount(
-                      String(
-                        Number(
-                          salesLeaderBoard?.teamMember?.totalValue || '0'
-                        ) / 100
-                      )
-                    )}
-                  </Text>
-                </View>
-              </View>
-            )}
-            <TouchableOpacity
-              style={[globalStyles.flexRowAlCenter, globalStyles.gap6]}
-              onPress={onPressViewAll}
-            >
+        {isTeamMemberPresent && (
+          <View style={[globalStyles.flexRowAlCenter, globalStyles.gap8]}>
+            <StarView value={salesLeaderBoard?.teamMember?.position} />
+            <Avatar
+              title={salesLeaderBoard?.teamMember?.name}
+              labelStyles={[globalStyles.ttHovesDemiBold16]}
+            />
+            <View style={[globalStyles.gap4]}>
               <Text
                 style={[
                   globalStyles.ttHovesMedium14,
-                  { color: colors['lightTheme'].orange },
+                  { color: colors['lightTheme'].white },
                 ]}
               >
-                {isTeamMemberPresent ? Strings.VIEW_ALL : Strings.VIEW_FULL}
+                {getFormattedName(salesLeaderBoard?.teamMember?.name || '')}
               </Text>
-              <Icon
-                type={'antdesign'}
-                name={'right'}
-                color={colors['lightTheme'].orange}
-                size={18}
-              />
-            </TouchableOpacity>
-          </>
+              <Text
+                style={[
+                  globalStyles.ttHovesMedium12,
+                  { color: colors['lightTheme'].white },
+                ]}
+              >
+                {getCalculatedAmount(
+                  String(
+                    Number(salesLeaderBoard?.teamMember?.totalValue || '0') /
+                      100
+                  )
+                )}
+              </Text>
+            </View>
+          </View>
         )}
+        <TouchableOpacity
+          style={[globalStyles.flexRowAlCenter, globalStyles.gap6]}
+          onPress={onPressViewAll}
+        >
+          <Text
+            style={[
+              globalStyles.ttHovesMedium14,
+              { color: colors['lightTheme'].orange },
+            ]}
+          >
+            {isTeamMemberPresent ? Strings.VIEW_ALL : Strings.VIEW_FULL}
+          </Text>
+          <Icon
+            type={'antdesign'}
+            name={'right'}
+            color={colors['lightTheme'].orange}
+            size={18}
+          />
+        </TouchableOpacity>
       </View>
     </View>
   );
