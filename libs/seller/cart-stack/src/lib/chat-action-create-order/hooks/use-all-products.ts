@@ -4,6 +4,7 @@ import {
   getPrincipalWorkspaceDetails,
   getSearchKey,
   getSelectedCustomerDetails,
+  getWorkspaceId,
   useAppSelector,
   useEditOrderMutation,
   useGetCfaProductsListMutation,
@@ -21,7 +22,7 @@ export const useAllProducts = ({
   editOrderResponse,
   addToCartAPIResponse,
 }: useAllProductsProps) => {
-  const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
+  const workspaceId = useAppSelector(getWorkspaceId);
   const currentChannel = useAppSelector(getCurrentChannel);
   const selectedCustomer = useAppSelector(getSelectedCustomerDetails);
   const appliedFilters = useAppSelector(getAppliedFilters);
@@ -130,7 +131,7 @@ export const useAllProducts = ({
   const triggerFetchProducts = useCallback(() => {
     const filters = buildFilter();
     fetchProducts({
-      workspaceId: selectedPrincipal?.sellerId,
+      workspaceId,
       params: {
         pageNo,
         pageSize: pageSize,
@@ -153,7 +154,7 @@ export const useAllProducts = ({
     customerId,
     pageSize,
     searchText,
-    selectedPrincipal?.sellerId,
+    workspaceId,
     buildFilter,
     pageNo,
     searchText,

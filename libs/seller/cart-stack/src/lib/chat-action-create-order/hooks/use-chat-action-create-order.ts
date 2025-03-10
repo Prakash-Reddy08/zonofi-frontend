@@ -22,8 +22,6 @@ import {
   showToast,
   ErrorVariants,
   updateSelectedMessage,
-  getUserRoles,
-  getUserData,
 } from '@zonofi/seller-rtk-store';
 import { getCurrentChannel } from '@zonofi/seller-rtk-store';
 import {
@@ -32,23 +30,20 @@ import {
   CheckoutScreenData,
   CurrentPage,
   FooterFocusedAction,
-  CheckoutScreenDataTypeEnum,
 } from './interface';
 import { SHARED_SVGS, getDocumentAsync } from '@zonofi/shared';
 import { v4 as uuidv4 } from 'uuid';
-import _ from 'lodash';
 import { useGetOrderOrCartData } from './use-get-order-or-cart-data';
-import { useGetIsUserPermitted } from '@zonofi/seller-utilities';
 
 export const useChatActionCreateOrder = () => {
   const workspaceId = useAppSelector(getWorkspaceId);
   const footerRef = useRef<HTMLDivElement>(null);
   // Close dropdown if clicked outside
+  console.log('workspaceId', workspaceId);
   const userInviteId = useAppSelector(getUserInviteId);
   const actionDrawer = useAppSelector(getChatActionDrawer);
   const cartModalState = useAppSelector(getCartModalState);
   const orderSummary = useAppSelector(getCartSummary);
-  const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const currentChannel = useAppSelector(getCurrentChannel);
   const selectedCustomer = useAppSelector(getSelectedCustomerDetails);
   const { entityId: orderId, orderStatus } = actionDrawer;
@@ -254,7 +249,7 @@ export const useChatActionCreateOrder = () => {
   const onCheckout = () => {
     if (orderId && orderStatus === 'SubmittedByCustomer') {
       submitOrder({
-        workspaceId: selectedPrincipal?.sellerId,
+        workspaceId: workspaceId,
         body: [
           {
             orderId: productsInCart?.[0]?.orderId,
@@ -278,10 +273,10 @@ export const useChatActionCreateOrder = () => {
       });
     } else {
       getCartAPI({
-        workspaceId: selectedPrincipal?.sellerId,
+        workspaceId: workspaceId,
         params: {
           customerId: customerId || '',
-          sellerWorkspaceId: selectedPrincipal?.sellerId,
+          sellerWorkspaceId: workspaceId,
         },
       })
         ?.unwrap()
@@ -292,7 +287,7 @@ export const useChatActionCreateOrder = () => {
           if (poFileIds && poFileIds?.length !== 0) {
             checkoutOrderAPI({
               customerId: customerId || '',
-              sellerWorkspaceId: selectedPrincipal?.sellerId,
+              sellerWorkspaceId: workspaceId,
               poFileIds: poFileIds,
             }).then((checkoutRes) => {
               if ('data' in checkoutRes) {
@@ -320,10 +315,10 @@ export const useChatActionCreateOrder = () => {
   };
   const onCancel = () => {
     cancelOrder({
-      workspaceId: selectedPrincipal?.sellerId,
+      workspaceId: workspaceId,
       customerId: customerId || '',
       orderId: productsInCart?.[0]?.orderId,
-      sellerWorkspaceId: selectedPrincipal?.sellerId,
+      sellerWorkspaceId: workspaceId,
     });
   };
 
