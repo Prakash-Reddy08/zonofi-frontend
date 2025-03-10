@@ -20,7 +20,7 @@ export const TallyCustomerAPI = async ({
   fromDate,
   toDate,
 }: TallyCustomerAPIProps) => {
-  toast.info('Initiated fetching Customers from Tally');
+  // toast.info('Initiated fetching Customers from Tally');
 console.log('TallyCustomerAPIcalled');  
   let customerGroupsResponse = null;
   let customersResponse = null;
@@ -82,7 +82,7 @@ console.log('TallyCustomerAPIcalled');
     console.log('customersResponse: ', customersResponse);
   }
 
-  toast.success('Successfully fetched Customers from Tally');
+  // toast.success('Successfully fetched Customers from Tally');
 
   return {
     customerGroupsResponse,

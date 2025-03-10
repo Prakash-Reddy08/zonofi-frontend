@@ -715,8 +715,8 @@ export default class App {
       return { success: true, salesFolderPath: result.filePaths[0] };
     });
 
-    ipcMain.handle('getLocalFiles', async (event, { folderPath, mappedMasters }) => {
-      console.log('folderPath: ', folderPath, mappedMasters);
+    ipcMain.handle('getLocalFiles', async (event, { folderPath }) => {
+      console.log('folderPath: ', folderPath);
       try {
         const allFiles = readdirSync(folderPath);
         const validFiles = [];
@@ -743,27 +743,21 @@ export default class App {
           const extension = file.split('.').pop()?.toLowerCase();
           if (!['csv', 'xls', 'xlsx'].includes(extension)) continue;
     
-          const isCustomerFile = /customer/i.test(file);
-          const isProductFile = /product/i.test(file);
-          const isPriceListFile = /pricelist/i.test(file);
-          const isInvoiceFile = /invoice/i.test(file);
-          const isLedgerFile = /ledger/i.test(file);
-    
           let shouldIncludeFile = isAll;
     
           if (!isAll) {
-            shouldIncludeFile = mappedMasters.some((master) => {
-              return (
-                masterSyncMap[master] && 
-                (
-                  (master === 'CUSTOMER_MASTER' && isCustomerFile) ||
-                  (master === 'PRODUCT_MASTER' && isProductFile) ||
-                  (master === 'PRICE_LIST' && isPriceListFile) ||
-                  (master === 'INVOICE_INBOUND' && isInvoiceFile) ||
-                  (master === 'LEDGER_DETAILS' && isLedgerFile)
-                )
-              );
-            });
+            const isCustomerFile = /customer/i.test(file);
+            const isProductFile = /product/i.test(file);
+            const isPriceListFile = /pricelist/i.test(file);
+            const isInvoiceFile = /invoice/i.test(file);
+            const isLedgerFile = /ledger/i.test(file);
+    
+            shouldIncludeFile =
+              (masterSyncMap['CUSTOMER_MASTER'] && isCustomerFile) ||
+              (masterSyncMap['PRODUCT_MASTER'] && isProductFile) ||
+              (masterSyncMap['PRICE_LIST'] && isPriceListFile) ||
+              (masterSyncMap['INVOICE_INBOUND'] && isInvoiceFile) ||
+              (masterSyncMap['LEDGER_DETAILS'] && isLedgerFile);
           }
     
           if (!shouldIncludeFile) continue;
@@ -839,6 +833,7 @@ export default class App {
         };
       }
     });
+    
     
     
     
@@ -972,6 +967,8 @@ export default class App {
       savePreferences(preferences);
       initializeSyncJob();
       initializeSyncNowJob();
+      initializeTallySalesOrderSync();
+      initializeCustomSalesOrderSync();
       return true;
     });
 
@@ -1022,9 +1019,8 @@ export default class App {
 
     let currentCronJob: ScheduledTask | null = null;
     let currentCronJobSyncNow: ScheduledTask | null = null;
-    // const savedPreferencesconfig = loadPreferences();
-    // console.log('Configssss:', savedPreferencesconfig);
-    // console.log('freq', savedPreferencesconfig.settings.frequency);
+    let currentCronJobTallySalesOrder : ScheduledTask | null = null;
+    let currentCronJobCustomSalesOrder : ScheduledTask | null = null;
 
     function initializeSyncJob() {
       const savedPreferencesconfig = loadPreferences();
@@ -1076,6 +1072,111 @@ export default class App {
         console.error('Main window not found!');
       }
     }
+
+    function initializeTallySalesOrderSync() {
+      console.log('iam in');
+      const savedPreferencesConfig = loadPreferences();
+    
+      if (
+        savedPreferencesConfig.settings.syncType === 'Automatic Sync' &&
+        savedPreferencesConfig.userData.selectedErpType === 'TALLY' &&
+        savedPreferencesConfig.settings.frequency > 0 &&
+        savedPreferencesConfig.settings.isSalesOrder === true
+      ) {
+        setupTallySalesOrderCronJob(savedPreferencesConfig.settings.frequency);
+      } else {
+        if (currentCronJobTallySalesOrder) {
+          console.log('Clearing existing cron job for Tally');
+          currentCronJobTallySalesOrder.stop();
+          currentCronJobTallySalesOrder = null;
+        }
+      }
+    }
+    
+    function setupTallySalesOrderCronJob(frequencyInMinutes: number) {
+      const cronExpression = `*/${frequencyInMinutes} * * * *`;
+    
+      if (currentCronJobTallySalesOrder) {
+        console.log('Stopping existing cron job before scheduling a new one for Tally Sales Order');
+        currentCronJobTallySalesOrder.stop();
+        currentCronJobTallySalesOrder = null;
+      }
+    
+      currentCronJobTallySalesOrder = cron.schedule(cronExpression, () => {
+        console.log(
+          `Cron job triggered every ${frequencyInMinutes} minutes for Tally Sales Order`
+        );
+        triggerTallySalesOrderSync();
+      });
+    
+      console.log(
+        `Scheduled new cron job to run every ${frequencyInMinutes} minutes for Tally Sales Order`
+      );
+    }
+    
+    function triggerTallySalesOrderSync() {
+      const mainWindow = App.mainWindow;
+      if (mainWindow && mainWindow.webContents) {
+        mainWindow.webContents.send('sync-tallySalesOrder', {
+          message: 'Sync sales order event triggered!',
+        });
+      } else {
+        console.error('Main window not found!');
+      }
+    }
+
+    function initializeCustomSalesOrderSync() {
+      console.log('iam in custom');
+      const savedPreferencesConfig = loadPreferences();
+    
+      if (
+        savedPreferencesConfig.settings.syncType === 'Automatic Sync' &&
+        savedPreferencesConfig.userData.selectedErpType === 'CUSTOM' &&
+        savedPreferencesConfig.settings.frequency > 0 &&
+        savedPreferencesConfig.settings.isSalesOrder === true
+      ) {
+        setupCustomSalesOrderCronJob(savedPreferencesConfig.settings.frequency);
+      } else {
+        if (currentCronJobCustomSalesOrder) {
+          console.log('Clearing existing cron job for Tally');
+          currentCronJobCustomSalesOrder.stop();
+          currentCronJobCustomSalesOrder = null;
+        }
+      }
+    }
+    
+    function setupCustomSalesOrderCronJob(frequencyInMinutes: number) {
+      const cronExpression = `*/${frequencyInMinutes} * * * *`;
+    
+      if (currentCronJobCustomSalesOrder) {
+        console.log('Stopping existing cron job before scheduling a new one for custom Sales Order');
+        currentCronJobCustomSalesOrder.stop();
+        currentCronJobCustomSalesOrder = null;
+      }
+    
+      currentCronJobCustomSalesOrder = cron.schedule(cronExpression, () => {
+        console.log(
+          `Cron job triggered every ${frequencyInMinutes} minutes for custom Sales Order`
+        );
+        triggerCustomSalesOrderSync();
+      });
+    
+      console.log(
+        `Scheduled new cron job to run every ${frequencyInMinutes} minutes for custom Sales Order`
+      );
+    }
+    
+    function triggerCustomSalesOrderSync() {
+      const mainWindow = App.mainWindow;
+      if (mainWindow && mainWindow.webContents) {
+        mainWindow.webContents.send('sync-customSalesOrder', {
+          message: 'Sync sales order event triggered!',
+        });
+      } else {
+        console.error('Main window not found!');
+      }
+    }
+    
 
     function initializeSyncNowJob() {
       const savedPreferencesconfig = loadPreferences();
