@@ -1,18 +1,13 @@
 import { SHARED_SVGS } from '@zonofi/shared';
 import React from 'react';
-import { BankDetailsHeaderDropdown } from './bank-details-header-dropdown';
 import { ZoButton } from '@zonofi/zo-components';
 
 interface BankDetailsHeaderProps {
-  isDropdownOpen: boolean;
   onButtonClick: () => void;
-  dropdownItems: any[];
 }
 
 export const BankDetailsHeader: React.FC<BankDetailsHeaderProps> = ({
-  isDropdownOpen,
   onButtonClick,
-  dropdownItems,
 }) => {
   return (
     <div className="bank-details-screen-header">
@@ -36,10 +31,6 @@ export const BankDetailsHeader: React.FC<BankDetailsHeaderProps> = ({
               width: '143px',
               height: '44px',
             }}
-          />
-          <BankDetailsHeaderDropdown
-            isDropdownOpen={isDropdownOpen}
-            dropdownItems={dropdownItems}
           />
         </div>
       </div>

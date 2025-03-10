@@ -1,11 +1,9 @@
 import React from 'react';
-import { useReactTableCell } from '@zonofi/seller-utilities';
 import { AllInclusiveTable } from '@zonofi/shared';
-import { BankAccount } from '@zonofi/seller-rtk-store';
 
 interface BankDetailsBankAccountsProps {
   columns: any;
-  data: BankAccount[];
+  data: any;
   editAccount?: () => void;
   removeAccount?: () => void;
 }

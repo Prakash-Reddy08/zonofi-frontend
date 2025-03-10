@@ -1,0 +1,134 @@
+.add-bank-account-drawer {
+  display: flex;
+  flex-direction: column;
+
+  &-header {
+    display: flex;
+    justify-content: space-between;
+    padding: 16px;
+    border-bottom: 1px solid #d9d9d9;
+    gap: 12px;
+    position: sticky;
+    top: 0;
+    background-color: #ffffff;
+
+    &-text {
+      font-size: 14px;
+    }
+
+    &-close {
+      cursor: pointer;
+    }
+  }
+
+  &-body {
+    flex: 1;
+
+    &-content {
+      padding: 16px;
+      border: 1px solid #f0f0f0;
+      border-radius: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+      background-color: #ffffff;
+
+      &-header {
+        display: flex;
+        flex-direction: column;
+
+        .heading-text {
+          font-size: 16px;
+          color: #000000;
+        }
+
+        .subheading-text {
+          color: #8c8c8c;
+          font-size: 12px;
+        }
+      }
+
+      &-input {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+
+        .input-label {
+          font-size: 14px;
+          color: #000000;
+        }
+      }
+
+      &-dropdown {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+
+        .dropdownlabel {
+          font-size: 14px;
+          color: #000000;
+        }
+
+        .dropdown-container {
+          display: flex;
+          padding: 10px 12px;
+          border: 1px solid #d9d9d9;
+          border-radius: 6px;
+          gap: 8px;
+          cursor: pointer;
+
+          &-text {
+            flex: 1;
+            color: #8c8c8c;
+          }
+        }
+
+        &-container {
+          display: flex;
+          flex-direction: column;
+          border: 1px solid #d9d9d9;
+          background-color: #ffffff;
+          border-radius: 6px;
+          padding: 8px 0px;
+          gap: 4px;
+          flex: 1;
+          box-shadow: 0px 0px 12px 0px #00000040;
+
+          .dropdown-item-container {
+            padding: 8px 16px;
+            display: flex;
+            gap: 12px;
+            border: 1px;
+            cursor: pointer;
+          }
+        }
+      }
+
+      &-default {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+
+        &-text {
+          font-size: 14px;
+          color: #000000;
+        }
+      }
+    }
+  }
+
+  &-footer {
+    padding: 12px 24px;
+    display: flex;
+    gap: 16px;
+    box-shadow: 0px 0px 12px 0px #00000040;
+    position: sticky;
+    bottom: 0;
+    background-color: #ffffff;
+    z-index: 99;
+
+    &-btn {
+      flex: 1;
+    }
+  }
+}

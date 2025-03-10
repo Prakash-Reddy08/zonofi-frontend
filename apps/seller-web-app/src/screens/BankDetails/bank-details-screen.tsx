@@ -4,73 +4,122 @@ import { BankDetailsHeader } from './components/bank-details/bank-details-header
 import { BankDetailsBankAccounts } from './components/bank-details/bank-details-bank-accounts';
 import { BankDetailsUpiIds } from './components/bank-details/bank-details-upi-ids';
 import { useBankDetailsScreen } from './hooks/use-bank-details-screen';
-import { AddBankAccountDrawer } from './components/add-bank-account-drawer/add-bank-account-drawer';
-import { AddUpiIdDrawer } from './components/add-upi-id-drawer/add-upi-id-drawer';
 import { ZoToast } from '@zonofi/zo-components';
 import { SHARED_SVGS } from '@zonofi/shared';
+import { ActionsMenu, AddBankDetailsDrawer } from '@zonofi/seller-components';
 
 export const BankDetailsScreen: React.FC = () => {
   const {
     dropdownItems,
     onButtonClick,
+    onEditClick,
+    onDeleteClick,
+    onDropdownClick,
     isDropdownOpen,
     showToastMessage,
     toastMessage,
     isAdditionScuccess,
+    data,
+    addBankDetailsDrawerOpen,
     addBankAccountDrawerOpen,
     handleBankDetailsChange,
-    onCloseAddbankAccount,
-    isAddBankAccountAllowed,
-    onAddBankAccountDetails,
+    // onCloseAddbankAccount,
+    onCloseAddBankDetailsDrawer,
+    // isAddBankAccountAllowed,
+    isAddBankDetailsAllowed,
+    // onAddBankAccountDetails,
+    onAddBankDetails,
     addBankDetailsData,
     addBankDetailsErrors,
-    onCloseAddUpiId,
-    onAddUpiIdDetails,
+    // onCloseAddUpiId,
+    // onAddUpiIdDetails,
     handleUpiIdsChange,
     addUpiIdDrawerOpen,
-    isAddUpiIdAllowed,
+    // isAddUpiIdAllowed,
     addUpiIdsData,
     addUpiIdsErrors,
     onQRCodeImageUpload,
     bankAccountsTableColumns,
     upiIdsTableColumns,
   } = useBankDetailsScreen();
+
+  const getBankAccountsData = (data: any) => {
+    return data?.map((item, index) => {
+      console.log('item: ', item);
+      return {
+        sNo: index + 1,
+        bankName: item?.bankName,
+        accountNumber: item?.accountNumber,
+        accountHolderName: item?.accountHolderName,
+        ifscCode: item?.IFSCCode,
+        actions: (
+          <ActionsMenu
+            onEditClick={() => onEditClick(item?.id)}
+            onDeleteClick={() => onDeleteClick(item?.id)}
+          />
+        ),
+      };
+    });
+  };
+
+  const getUpiIdsData = (data: any) => {
+    return data?.map((item, index) => {
+      return {
+        sNo: index + 1,
+        upiId: item?.upiId,
+        phoneNumber: item?.mobileNo,
+        upiHolderName: item?.upiAccountHolderName,
+        actions: (
+          <ActionsMenu
+            onEditClick={() => onEditClick(item?.id)}
+            onDeleteClick={() => onDeleteClick(item?.id)}
+          />
+        ),
+      };
+    });
+  };
   return (
     <div className="bank-details-screen">
-      <BankDetailsHeader
-        isDropdownOpen={isDropdownOpen}
-        dropdownItems={dropdownItems}
-        onButtonClick={onButtonClick}
-      />
+      <BankDetailsHeader onButtonClick={onButtonClick} />
       <div className="bank-details-screen-tables">
-        <BankDetailsBankAccounts columns={bankAccountsTableColumns} data={[]} />
-        <BankDetailsUpiIds columns={upiIdsTableColumns} />
+        <BankDetailsBankAccounts
+          columns={bankAccountsTableColumns}
+          data={getBankAccountsData(data?.bankAccounts) || []}
+        />
+        <BankDetailsUpiIds
+          columns={upiIdsTableColumns}
+          data={getUpiIdsData(data?.upiAccounts) || []}
+        />
       </div>
-      <AddBankAccountDrawer
-        open={addBankAccountDrawerOpen}
-        closeDrawer={onCloseAddbankAccount}
+      <AddBankDetailsDrawer
+        open={addBankDetailsDrawerOpen}
+        closeDrawer={onCloseAddBankDetailsDrawer}
         companyName={'Sridhar Enterprises'}
-        onSubmit={onAddBankAccountDetails}
-        isDisabled={!isAddBankAccountAllowed}
+        onSubmit={onAddBankDetails}
+        isDisabled={!isAddBankDetailsAllowed}
         addBankDetailsData={addBankDetailsData}
         addBankDetailsErrors={addBankDetailsErrors}
         handleBankDetailsChange={handleBankDetailsChange}
-      />
-      <AddUpiIdDrawer
-        open={addUpiIdDrawerOpen}
-        closeDrawer={onCloseAddUpiId}
-        companyName={'Sridhar Enterprises'}
-        onSubmit={onAddUpiIdDetails}
-        isDisabled={!isAddUpiIdAllowed}
+        dropdownItems={dropdownItems}
+        isDropdownOpen={isDropdownOpen}
+        onDropdownClick={onDropdownClick}
         addUpiIdsData={addUpiIdsData}
         addUpiIdsErrors={addUpiIdsErrors}
         onQRCodeImageUpload={onQRCodeImageUpload}
         handleUpiIdsChange={handleUpiIdsChange}
+        addBankAccountDrawerOpen={addBankAccountDrawerOpen}
+        addUpiIdDrawerOpen={addUpiIdDrawerOpen}
       />
       <ZoToast
         displayToast={showToastMessage}
         toastMessage={toastMessage}
-        startAdornment={isAdditionScuccess ? <SHARED_SVGS.VerificationSuccess /> : <SHARED_SVGS.RejectCross />}
+        startAdornment={
+          isAdditionScuccess ? (
+            <SHARED_SVGS.VerificationSuccess />
+          ) : (
+            <SHARED_SVGS.RejectCross />
+          )
+        }
       />
     </div>
   );

@@ -358,6 +358,8 @@ import compairIcon from './svgs/Compair.svg';
 import closeBlackIcon from './svgs/closeBlackIcon.svg';
 import CloseBlack from './svgs/closeBlack.svg';
 import BankIcon from './svgs/bank.svg';
+import BankEmptyStateImage from './pngs/bank-empty-state.png';
+import UpiEmptyStateImage from './pngs/upi-empty-state.png';
 import DropdownOpen from './svgs/dropdownOpen.svg';
 import DropdownClose from './svgs/dropdownClose.svg';
 import BankAccount from './svgs/bankAccount.svg';
@@ -378,7 +380,9 @@ export const SHARED_PNGS = {
   CheckoutPng: CheckoutPng,
   Delete: Delete,
   Disconnect: Disconnect,
-  NoDataGraph: NoDataGraph
+  NoDataGraph: NoDataGraph,
+  BankEmptyStateImage: BankEmptyStateImage,
+  UpiEmptyStateImage: UpiEmptyStateImage,
 };
 
 export const SHARED_SVGS = {

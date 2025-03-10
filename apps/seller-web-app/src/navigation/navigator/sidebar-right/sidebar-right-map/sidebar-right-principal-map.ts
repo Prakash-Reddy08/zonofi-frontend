@@ -189,12 +189,12 @@ export const sidebarRightPrincipalMap: SidebarRightMap = {
       icon: SHARED_SVGS.sidebarGstPortalIcon,
       path: ALL_ROUTES.CREDENTIALS.path,
     },
-    // {
-    //   displayText: 'Bank Details',
-    //   permissions: [],
-    //   icon: SHARED_SVGS.bankSideBarIcon,
-    //   path: ALL_ROUTES.BANK_DETAILS.path,
-    // },
+    {
+      displayText: 'Bank Details',
+      permissions: [],
+      icon: SHARED_SVGS.bankSideBarIcon,
+      path: ALL_ROUTES.BANK_DETAILS.path,
+    },
     {
       displayText: 'Notification',
       permissions: [],

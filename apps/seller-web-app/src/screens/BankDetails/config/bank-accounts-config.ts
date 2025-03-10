@@ -6,7 +6,6 @@ export const bankAccountsConfig: Record<any, ColumnConfig> = {
   },
   bankName: {
     name: 'Bank Name',
-    field: 'textWithImage',
   },
   accountNumber: {
     name: 'Account Number',
@@ -23,6 +22,5 @@ export const bankAccountsConfig: Record<any, ColumnConfig> = {
   actions: {
     name: 'Actions',
     alignment: 'flex-end',
-    field: 'component',
   },
 };
