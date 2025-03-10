@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { memo } from 'react';
 import {
   AllCustomersChartCard,
   CustomersByOrderValueCard,
@@ -26,65 +26,66 @@ interface SalesHomeProps {
   showActiveCheckinModal: () => void;
 }
 
-export const SalesHome: React.FC<SalesHomeProps> = ({
-  dateRange,
-  isRefetch,
-  openClockInModal,
-  showActiveCheckinModal,
-}) => {
-  const currentVisitId = useAppSelector(getActiveVisitId);
+export const SalesHome: React.FC<SalesHomeProps> = memo(
+  ({ dateRange, isRefetch, openClockInModal, showActiveCheckinModal }) => {
+    const currentVisitId = useAppSelector(getActiveVisitId);
 
-  const {
-    visitsResponseData,
-    salesLeaderBoardData,
-    salesOrderReportData,
-    salesInvoicesReportData,
-    paymentsOrderReportData,
-    customerByTopOrderValue,
-    customerByBottomOrderValue,
-    isLoading,
-  } = useSalesHomeData(dateRange, isRefetch);
+    const {
+      visitsResponseData,
+      salesLeaderBoardData,
+      salesOrderReportData,
+      salesInvoicesReportData,
+      paymentsOrderReportData,
+      customerByTopOrderValue,
+      customerByBottomOrderValue,
+      isLoading,
+    } = useSalesHomeData(dateRange, isRefetch);
 
-  const showClockinModal = () => {
-    if (currentVisitId) showActiveCheckinModal();
-    else openClockInModal();
-  };
+    const showClockinModal = () => {
+      if (currentVisitId) showActiveCheckinModal();
+      else openClockInModal();
+    };
 
-  return isLoading ? (
-    <HomeScreenLoader />
-  ) : (
-    <React.Fragment>
-      <SalesMetricsCard
-        showClockinModal={showClockinModal}
-        dateRange={dateRange}
-        salesMetricsCard={visitsResponseData as VisitsRes}
-      />
-      <SalesLeaderBoard
-        salesLeaderBoard={salesLeaderBoardData as SalesLeaderBoardRes}
-        dateRange={dateRange}
-      />
-      <AllCustomersChartCard
-        salesOrderReport={salesOrderReportData as SalesOrdersReportRes}
-        salesInvoicesReport={salesInvoicesReportData as SalesInvoicesReportRes}
-        paymentsOrderReport={paymentsOrderReportData as SalesPaymentsReportRes}
-        dateRange={dateRange}
-      />
-      <CustomersByOrderValueCard
-        key="top"
-        chartType={'top'}
-        dateRange={dateRange}
-        customerByOrderValue={
-          customerByTopOrderValue as CustomerByOrderValueRes
-        }
-      />
-      <CustomersByOrderValueCard
-        key="bottom"
-        chartType={'bottom'}
-        dateRange={dateRange}
-        customerByOrderValue={
-          customerByBottomOrderValue as CustomerByOrderValueRes
-        }
-      />
-    </React.Fragment>
-  );
-};
+    return isLoading ? (
+      <HomeScreenLoader />
+    ) : (
+      <React.Fragment>
+        <SalesMetricsCard
+          showClockinModal={showClockinModal}
+          dateRange={dateRange}
+          salesMetricsCard={visitsResponseData as VisitsRes}
+        />
+        <SalesLeaderBoard
+          salesLeaderBoard={salesLeaderBoardData as SalesLeaderBoardRes}
+          dateRange={dateRange}
+        />
+        <AllCustomersChartCard
+          salesOrderReport={salesOrderReportData as SalesOrdersReportRes}
+          salesInvoicesReport={
+            salesInvoicesReportData as SalesInvoicesReportRes
+          }
+          paymentsOrderReport={
+            paymentsOrderReportData as SalesPaymentsReportRes
+          }
+          dateRange={dateRange}
+        />
+        <CustomersByOrderValueCard
+          key="top"
+          chartType={'top'}
+          dateRange={dateRange}
+          customerByOrderValue={
+            customerByTopOrderValue as CustomerByOrderValueRes
+          }
+        />
+        <CustomersByOrderValueCard
+          key="bottom"
+          chartType={'bottom'}
+          dateRange={dateRange}
+          customerByOrderValue={
+            customerByBottomOrderValue as CustomerByOrderValueRes
+          }
+        />
+      </React.Fragment>
+    );
+  }
+);
