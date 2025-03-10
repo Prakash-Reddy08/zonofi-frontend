@@ -25,9 +25,7 @@ import { toast } from 'react-toastify';
 
 export const useCompanies = () => {
   const [erpFileUploadAPI, reserpFileUploadAPI] = useErpFileUploadMutation();
-  const [selectedCompanies, setSelectedCompanies] = useState<string[]>([]);
   const [salesOrderApi, resSalesOrder] = useGetSalesOrdersMutation();
-  const [isSelectAll, setIsSelectAll] = useState(false);
   const [companiesList, setCompaniesList] = useState<any[]>([]);
   const [loading, setLoading] = useState(false);
   const [orderLoading, setOrderLoading] = useState(false);
@@ -45,6 +43,25 @@ export const useCompanies = () => {
   const [Refreshing, setRefreshing] = useState(false);
   const navigate = useNavigate();
   console.log('freq', config);
+
+  useEffect(() => {
+    // @ts-ignore
+    if (window.electron) {
+      console.log('window.electron is available for tally sales order');
+      console.log('electron called ', Math.random());
+      // @ts-ignore
+      window.electron.onTallySalesOrderSync(SyncOrder);
+    } else {
+      console.error('window.electron is not available for tally sales order!');
+    }
+    return () => {
+      // @ts-ignore
+      if (window.electron) {
+        // @ts-ignore
+        window.electron.removeSyncDataListenerTallySalesOrder(SyncOrder);
+      }
+    };
+  }, []);
 
   useEffect(() => {
     const updateOnlineStatus = () => {
