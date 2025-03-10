@@ -307,7 +307,7 @@ export const Ledger: React.FC = () => {
         })) || [];
   
       setLedgerRecords(ledgers);
-      setTotalPages(Math.ceil(response.data.totalRecords / 10)); 
+      setTotalPages(Math.ceil(response?.data?.totalRecords / 10)); 
     } catch (error) {
       console.error('Error fetching batch details:', error);
       setLedgerRecords([]);
