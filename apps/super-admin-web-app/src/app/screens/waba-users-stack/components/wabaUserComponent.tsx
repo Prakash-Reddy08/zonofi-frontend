@@ -1,9 +1,84 @@
 import React, { useState } from 'react';
 import { SHARED_SVGS } from '@zonofi/shared';
 
-export const wabaUserComponent = () => {
+export const useWabaUserComponent = () => {
   const [versionUpgradeDrawer, setVersionUpgradeDrawer] =
     useState<boolean>(false);
+  const [selectedTab, setSelectedTab] = useState<number>(0);
+  const [initialUsers, setInitialUsers] = useState<any>([
+    {
+      principal: 'John Doe',
+      wabaphonenumber: '+1234567890',
+      wabaId: 'WABA001',
+      projectName: 'Project Alpha',
+      currentVersion: '1.0.0',
+      newVersion: '1.1.0',
+      action: 'Update',
+    },
+    {
+      principal: 'Jane Smith',
+      wabaphonenumber: '+1987654321',
+      wabaId: 'WABA002',
+      projectName: 'Project Beta',
+      currentVersion: '2.3.1',
+      newVersion: '2.4.0',
+      action: 'Update',
+    },
+    {
+      principal: 'Alice Johnson asit biswal Css ',
+      wabaphonenumber: '+1122334455',
+      wabaId: 'WABA003',
+      projectName: 'Project Gamma',
+      currentVersion: '3.5.2',
+      newVersion: '3.6.0',
+      action: 'Review',
+    },
+    {
+      principal: 'Bob Brown',
+      wabaphonenumber: '+2233445566',
+      wabaId: 'WABA004',
+      projectName: 'Project Delta',
+      currentVersion: '4.0.0',
+      newVersion: '4.1.2',
+      action: 'Pending',
+    },
+    {
+      principal: 'Charlie White',
+      wabaphonenumber: '+3344556677',
+      wabaId: 'WABA005',
+      projectName: 'Project Epsilon',
+      currentVersion: '5.2.1',
+      newVersion: '5.3.0',
+      action: 'Update',
+    },
+    {
+      principal: 'Daniel Green',
+      wabaphonenumber: '+4455667788',
+      wabaId: 'WABA006',
+      projectName: 'Project Zeta',
+      currentVersion: '6.1.3',
+      newVersion: '6.2.5',
+      action: 'Approved',
+    },
+    {
+      principal: 'Ella Black',
+      wabaphonenumber: '+5566778899',
+      wabaId: 'WABA007',
+      projectName: 'Project Eta',
+      currentVersion: '7.0.2',
+      newVersion: '7.1.0',
+      action: 'Review',
+    },
+    {
+      principal: 'Frank Wilson',
+      wabaphonenumber: '+6677889900',
+      wabaId: 'WABA008',
+      projectName: 'Project Theta',
+      currentVersion: '8.4.0',
+      newVersion: '8.5.1',
+      action: 'Pending',
+    },
+  ]);
   const wabakebabMenuOptions = () => {
     return [
       {
@@ -37,5 +112,9 @@ export const wabaUserComponent = () => {
     wabakebabMenuOptions,
     versionUpgradeDrawer,
     setVersionUpgradeDrawer,
+    selectedTab,
+    setSelectedTab,
+    initialUsers,
+    setInitialUsers,
   };
 };

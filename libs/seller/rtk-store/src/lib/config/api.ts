@@ -129,16 +129,6 @@ export const configApi = Api.injectEndpoints({
         };
       },
     }),
-    filterTemplate: builder.mutation<any, TemplateFilterRequest>({
-      query(arg) {
-        const { sellerWorkspaceId, payload } = arg;
-        return {
-          url: `hub/orgs/api/whatsapp-config/templates/list/${sellerWorkspaceId}?sellerWorkspaceId=${sellerWorkspaceId}`,
-          body: payload,
-          method: 'POST',
-        };
-      },
-    }),
   }),
 });
 
@@ -151,5 +141,4 @@ export const {
   useTemplateCustomMutation,
   useDeleteTemplateMutation,
   useSearchTemplateMutation,
-  useFilterTemplateMutation,
 } = configApi;
