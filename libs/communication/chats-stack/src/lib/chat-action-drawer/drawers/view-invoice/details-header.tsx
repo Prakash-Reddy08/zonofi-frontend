@@ -7,7 +7,7 @@ import {
   getCurrentChannel,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
-import { InvoiceStatusTags } from '@zonofi/commerce-common';
+import { InvoiceStatusTags } from '@zonofi/seller-design-system';
 import InvoiceDownloadAction from './invoice-download-action';
 import { Avatar } from '@zonofi/chats-web';
 

@@ -1,4 +1,4 @@
-import  React, { useContext } from 'react';
+import React, { useContext } from 'react';
 import {
   AppliedSmartFilterView,
   CustomHeader,
@@ -8,7 +8,7 @@ import {
   ListInputItemOptions,
   updateSearchKey,
 } from '@zonofi/seller-rtk-store';
-import { 
+import {
   AllInclusiveTable,
   SHARED_SVGS,
   TableSkeleton,
@@ -19,7 +19,7 @@ import useDispatchNote from './hooks/useDispatchNote';
 import GetString from './components/getString';
 import moment from 'moment';
 import GetStatus from './components/getStatus';
-import { DispatchNoteDetailDrawer } from '../dispatch-note-detail-drawer/dispatch-note-detail-drawer';
+import { DispatchNoteDetailDrawer } from '../../../../../seller/design-system/src/lib/dispatch-note-detail-drawer/dispatch-note-detail-drawer';
 
 export const DispatchNoteTableScreen = () => {
   const { theme } = useContext(ThemeContext);

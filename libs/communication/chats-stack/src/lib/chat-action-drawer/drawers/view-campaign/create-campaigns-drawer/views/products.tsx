@@ -13,15 +13,13 @@ import {
 import React from 'react';
 import { useProductsList } from '../hooks/useProductsList';
 import { getFormattedAmount } from '@zonofi/common';
-import { EmptyView } from '@zonofi/commerce-design-system';
+import { EmptyView } from '@zonofi/shared';
 import { CampaignDataProps } from '../CreateCampaignsDrawer';
 import {
   StringInputItemOptions,
   ListInputItemOptions,
 } from '@zonofi/seller-rtk-store';
-import {
-  ProductTitleWithImage,
-} from '@zonofi/commerce-common';
+import { ProductTitleWithImage } from '@zonofi/seller-design-system';
 
 interface ProductsListProps {
   campaignData: CampaignDataProps;

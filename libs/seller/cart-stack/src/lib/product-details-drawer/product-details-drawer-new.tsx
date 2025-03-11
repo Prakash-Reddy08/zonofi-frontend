@@ -1,0 +1,61 @@
+import React, { useState } from 'react';
+import { View, Text, Modal } from 'react-native';
+import Drawer from 'react-modern-drawer';
+import { X, Edit, Leaf } from 'lucide-react';
+import './index.css';
+import ProductDetails from './components/ProductDetails/ProductDetails';
+
+interface ProductDetailsDrawerProps {
+  open: boolean;
+  closeDrawer: () => void;
+  selectedId?: number;
+  includeSku?: boolean;
+  showAddToCart?: boolean;
+  selectedSku?: string;
+  fetchProducts?: () => void;
+  onOpenEditDrawer?: () => void;
+  getForSpecificCustomer?: boolean;
+}
+
+export const ProductDetailsDrawer = ({
+  open,
+  closeDrawer,
+  selectedId,
+  includeSku = false,
+  showAddToCart = true,
+  selectedSku,
+  fetchProducts,
+  onOpenEditDrawer,
+  getForSpecificCustomer,
+}: ProductDetailsDrawerProps) => {
+  const [activeTab, setActiveTab] = React.useState('details');
+
+  const tabs = [
+    { id: 'details', label: 'Details' },
+    { id: 'images', label: 'Images' },
+    { id: 'cfas', label: 'CFAs' },
+  ];
+  return (
+    <Modal visible={open} transparent animationType="fade">
+      <Drawer
+        open={open}
+        onClose={closeDrawer}
+        direction="right"
+        style={{
+          width: '35%',
+          zIndex: 999999,
+        }}
+      >
+        <ProductDetails
+          onOpenEditDrawer={onOpenEditDrawer}
+          selectedId={selectedId?.toString()}
+          onClose={closeDrawer}
+          open={open}
+          getForSpecificCustomer={getForSpecificCustomer}
+        />
+      </Drawer>
+    </Modal>
+  );
+};
+
+export default ProductDetailsDrawer;

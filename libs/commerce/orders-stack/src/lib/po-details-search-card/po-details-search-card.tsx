@@ -5,7 +5,7 @@ import { useContext } from 'react';
 import { View, Text } from 'react-native';
 import Parser from 'html-react-parser';
 import { SearchCard } from '@zonofi/seller-design-system';
-import { OrderStatusTags } from '@zonofi/commerce-common';
+import { OrderStatusTags } from '@zonofi/seller-design-system';
 
 export interface PODetailsSearchCardProps {
   id: string;

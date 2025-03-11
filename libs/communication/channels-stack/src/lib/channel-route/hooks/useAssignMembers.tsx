@@ -30,7 +30,6 @@ import {
   ListInputItemOptions,
   StringInputItemOptions,
 } from '@zonofi/seller-rtk-store';
-import { SVGS } from '@zonofi/commerce-design-system';
 import { CustomHeaderProps } from '@zonofi/seller-design-system';
 import { CustomSvg, SHARED_SVGS } from '@zonofi/shared';
 import { MemberActionButton } from '../views/members/components/member-action-button';
@@ -388,8 +387,8 @@ export const useAssignMembers = ({
                 <CustomSvg
                   svg={
                     isChecked
-                      ? SVGS.CheckedComponent
-                      : SVGS.DefaultCheckComponent
+                      ? SHARED_SVGS.CheckedComponent
+                      : SHARED_SVGS.DefaultCheckComponent
                   }
                   colors={{}}
                   height={15}

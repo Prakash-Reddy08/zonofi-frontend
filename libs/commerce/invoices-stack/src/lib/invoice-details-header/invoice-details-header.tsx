@@ -4,7 +4,7 @@ import { View, Text, StyleSheet } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import InvoiceDownloadAction from '../invoice-download-action/invoice-download-action';
 import { useSearchParams } from 'react-router-dom';
-import { InvoiceStatusTags } from '@zonofi/commerce-common';
+import { InvoiceStatusTags } from '@zonofi/seller-design-system';
 import EStyleSheet from 'react-native-extended-stylesheet';
 
 /* eslint-disable-next-line */

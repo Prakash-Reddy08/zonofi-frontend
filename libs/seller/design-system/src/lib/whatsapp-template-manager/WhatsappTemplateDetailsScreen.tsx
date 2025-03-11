@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import './whatsapp-templates-details.scss';
 import { WabaTemplatesDetailsHeader } from './components/WabaTemplateDetailsHeader';
 import { WabaTemplatesDetailsInformation } from './components/WabaTemplateDetailsInformation';

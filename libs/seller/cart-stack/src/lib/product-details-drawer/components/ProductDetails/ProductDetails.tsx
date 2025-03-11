@@ -1,0 +1,188 @@
+import React, { useState, useEffect, useCallback } from 'react';
+import { X } from 'lucide-react';
+import TabHeader from './Tabs/TabHeader';
+import DetailsTab from './Details/DetailsTab';
+import ImagesTab from './Images/ImagesTab';
+import CFAsTab from './CFAs/CFAsTab';
+import {
+  getPrincipalWorkspaceDetails,
+  getSelectedCustomerDetails,
+  getWorkspaceId,
+  useAppSelector,
+  useGetCfaProductsListMutation,
+  useGetProductsListMutation,
+} from '@zonofi/seller-rtk-store';
+import './ProductDetails.scss';
+import { useLocation, useSearchParams } from 'react-router-dom';
+
+interface ProductDetailsProps {
+  onClose?: () => void;
+  selectedId?: string;
+  onOpenEditDrawer?: () => void;
+  open?: boolean;
+  getForSpecificCustomer?: boolean;
+}
+
+const ProductDetails: React.FC<ProductDetailsProps> = ({
+  onClose,
+  selectedId,
+  onOpenEditDrawer,
+  open,
+  getForSpecificCustomer,
+}) => {
+  const [activeTab, setActiveTab] = useState<'details' | 'images' | 'cfas'>(
+    'details'
+  );
+  const [getProducts, { data, isLoading }] = useGetProductsListMutation();
+  const [getCustomerProduct, getCustomerProductResponse] =
+    useGetCfaProductsListMutation();
+  const location = useLocation();
+  const [params] = useSearchParams();
+  const workspaceId = useAppSelector(getWorkspaceId);
+  const selectedCustomerDetails = useAppSelector(getSelectedCustomerDetails);
+  const customerId =
+    selectedCustomerDetails?.id ||
+    location.state?.customerId ||
+    params.get('customerId') ||
+    '';
+  const fetchProductDetails = useCallback(() => {
+    if (getForSpecificCustomer) {
+      getCustomerProduct({
+        workspaceId,
+        body: {
+          includeFacets: true,
+          includeDivisions: true,
+          includeCfas: true,
+          productVariantId: Number(selectedId),
+          customerId,
+        },
+        params: {
+          pageNo: 1,
+          pageSize: 10,
+          customerId,
+        },
+      });
+    } else {
+      getProducts({
+        workspaceId,
+        body: {
+          includeFacets: true,
+          includeDivisions: true,
+          includeCfas: true,
+          productVariantId: Number(selectedId),
+          customerId,
+        },
+        params: {
+          pageNo: 1,
+          pageSize: 10,
+          customerId,
+        },
+      });
+    }
+  }, [
+    customerId,
+    getCustomerProduct,
+    getForSpecificCustomer,
+    getProducts,
+    selectedId,
+    workspaceId,
+  ]);
+  useEffect(() => {
+    if (selectedId) {
+      fetchProductDetails();
+    }
+  }, [fetchProductDetails, selectedId]);
+
+  const productDetails = React.useMemo(
+    () =>
+      getForSpecificCustomer
+        ? getCustomerProductResponse.data?.products?.[0].productVariants?.[0]
+        : data?.products?.[0]?.productVariants?.[0] ?? null,
+    [
+      getForSpecificCustomer,
+      getCustomerProductResponse.data?.products,
+      data?.products,
+    ]
+  );
+
+  if (isLoading) {
+    return <div>Loading...</div>;
+  }
+
+  if (!productDetails) {
+    return <div>No product details found</div>;
+  }
+
+  const transformedProduct = {
+    sku: productDetails.sku || '-',
+    name: productDetails.name || '-',
+    packSize: productDetails.packSize?.toString() || '-',
+    taxCategory: productDetails.taxCategory?.name || '-',
+    price: `₹${(productDetails.price / 100).toFixed(2)}`,
+    tags: [],
+    description: productDetails.shortDescription || '-',
+    hsnCode: productDetails.hsnCode || '-',
+    baseUom: productDetails.baseUom || '-',
+    packSizeValue: productDetails.packSize?.toString() || '-',
+    maxOrderQty: productDetails?.maxOrderQty,
+    qtyMultiplier: productDetails?.qtyMultiplier,
+    expiryDate: productDetails?.expiryDate || '-',
+    minRemShelfLife: productDetails?.minRemShelfLife,
+    condition: productDetails?.condition || '-',
+    sortOrder: productDetails?.sortOrder || '-',
+    grossWeight: productDetails?.grossWeight || '-',
+    netWeight: productDetails?.netWeight || '-',
+    volume: productDetails?.volume || '-',
+    redirectUrl: productDetails?.assets?.[0]?.redirectUrl || '-',
+    MRP: productDetails?.MRP
+      ? `₹${(productDetails.MRP / 100).toFixed(2)}`
+      : '-',
+
+    boxQuantity: productDetails?.quantity?.toString() || '-',
+    categories: productDetails?.categories || [],
+    // isFreeProduct: productDetails.isFreeProduct || false
+  };
+
+  console.log(transformedProduct, 'transformedProduct', productDetails);
+
+  return (
+    <div className="product-details">
+      <header>
+        <h1>Product Details</h1>
+        <button className="close-button" onClick={onClose}>
+          <X size={20} />
+        </button>
+      </header>
+
+      <div className="tabs">
+        <TabHeader
+          activeTab={activeTab}
+          onTabChange={(tab) =>
+            setActiveTab(tab as 'details' | 'images' | 'cfas')
+          }
+        />
+
+        <div className="tab-content">
+          {activeTab === 'details' && (
+            <DetailsTab
+              product={transformedProduct}
+              onOpenEditDrawer={onOpenEditDrawer}
+            />
+          )}
+          {activeTab === 'images' && data && (
+            <ImagesTab
+              fetchProductDetails={fetchProductDetails}
+              data={data}
+              images={[]}
+            />
+          )}
+          {activeTab === 'cfas' && data && (
+            <CFAsTab fetchProductDetails={fetchProductDetails} data={data} />
+          )}
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default ProductDetails;

@@ -22,7 +22,7 @@ import {
 import { SHARED_SVGS, ThemeContext } from '@zonofi/shared';
 import { getFormattedAmount } from '@zonofi/common';
 import { useSearchParams } from 'react-router-dom';
-import { InvoiceStatusTags } from '@zonofi/commerce-common';
+import { InvoiceStatusTags } from '@zonofi/seller-design-system';
 import { getTaskTag } from './getTaskStatus';
 
 export const useErpInvoiceView = (onContinue, uploadBatchId, isLastPage) => {

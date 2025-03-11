@@ -7,7 +7,7 @@ import {
 } from '@zonofi/shared';
 import { View, Text, StyleSheet } from 'react-native';
 import Icon from 'react-native-easy-icon';
-import { PaymentStatusTags } from '@zonofi/commerce-common';
+import { PaymentStatusTags } from '@zonofi/seller-design-system';
 import { useSearchParams } from 'react-router-dom';
 
 /* eslint-disable-next-line */

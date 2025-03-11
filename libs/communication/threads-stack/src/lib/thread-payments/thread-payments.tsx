@@ -20,10 +20,10 @@ import moment from 'moment';
 import React, { useEffect } from 'react';
 import { formatTime } from '../thread-orders/thread-orders';
 import { TailSpin } from 'react-loader-spinner';
-import { EmptyView } from '@zonofi/seller-design-system';
+import { EmptyView } from '@zonofi/shared';
 import _ from 'lodash';
 import { ChatActionType, getFormattedAmount } from '@zonofi/common';
-import { PaymentStatusTags } from '@zonofi/commerce-common';
+import { PaymentStatusTags } from '@zonofi/seller-design-system';
 import Icon from 'react-native-easy-icon';
 import { COMMS_SVGS } from '@zonofi/communication-chats-stack';
 

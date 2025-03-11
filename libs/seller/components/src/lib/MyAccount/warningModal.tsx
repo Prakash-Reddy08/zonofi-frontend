@@ -1,4 +1,3 @@
-import { SVGS } from '@zonofi/commerce-design-system';
 import {
   Button,
   Modal,

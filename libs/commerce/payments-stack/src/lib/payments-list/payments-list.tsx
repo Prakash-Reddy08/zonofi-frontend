@@ -3,7 +3,7 @@ import { ThemeContext, AllInclusiveTable, SHARED_SVGS } from '@zonofi/shared';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import { PaymentList, ColumnKey, ColumnConfig } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
-import { PaymentStatusTags } from '@zonofi/commerce-common';
+import { PaymentStatusTags } from '@zonofi/seller-design-system';
 
 interface PaymentsListProps {
   paymentsList: PaymentList[];

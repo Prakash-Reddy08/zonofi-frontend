@@ -21,7 +21,7 @@ import {
   useLazyRecentOrdersReportQuery,
 } from '@zonofi/seller-rtk-store';
 import { useReactTableCell } from '@zonofi/seller-utilities';
-import { OrderStatusTags, getOrderStatusText } from '@zonofi/commerce-common';
+// import { OrderStatusTags } from '@zonofi/commerce-common';
 import { getFormattedAmount } from '@zonofi/common';
 import moment from 'moment';
 interface recentOrdersReport {
@@ -129,7 +129,8 @@ export const RecentOrdersReport: React.FC<recentOrdersReport> = ({
           </div>
         ),
         status: (
-          <OrderStatusTags orderStatus={getStatus(item.status)} inList={true} />
+          //   <OrderStatusTags orderStatus={getStatus(item.status)} inList={true} />
+          <></>
         ),
       };
     });

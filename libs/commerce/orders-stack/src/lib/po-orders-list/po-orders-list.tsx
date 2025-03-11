@@ -11,11 +11,8 @@ import { AllInclusiveTable, ThemeContext, SHARED_SVGS } from '@zonofi/shared';
 import moment from 'moment';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import { downloadPOorder } from './download-po-order';
-import {
-  OrderTypeTag,
-  DownloadButton,
-  OrderStatusTags,
-} from '@zonofi/commerce-common';
+import { OrderTypeTag, DownloadButton } from '@zonofi/commerce-common';
+import { OrderStatusTags } from '@zonofi/seller-design-system';
 import { getFormattedAmount } from '@zonofi/common';
 
 /* eslint-disable-next-line */

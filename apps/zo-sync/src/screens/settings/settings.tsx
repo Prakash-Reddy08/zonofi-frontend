@@ -104,9 +104,9 @@ export const Settings: React.FC = () => {
   const savePreferences = async () => {
     try {
       // @ts-ignore
-      const pref = await window.electron?.getPreferences();
+      const pref = await window?.electron?.getPreferences();
       // @ts-ignore
-      window.electron.setPreferences({
+      window?.electron?.setPreferences({
         ...pref,
         TEMP_PRODUCT_CUSTOMER_ALTERID: {
           ...pref?.TEMP_PRODUCT_CUSTOMER_ALTERID,
@@ -194,7 +194,7 @@ export const Settings: React.FC = () => {
         //@ts-ignore
         const pref = await window.electron.getPreferences();
         //@ts-ignore
-        await window.electron.setPreferences({
+        await window?.electron?.setPreferences({
           ...pref,
 
           settings: {
@@ -513,8 +513,9 @@ export const Settings: React.FC = () => {
             <div className="setting_top_sec">
               <h2>Settings</h2>
               <p>
-                Choose a folder on your system to sync files, set frequency and
-                type and sync
+                {selectedErpType === 'CUSTOM'
+                  ? 'Choose a folder on your system to sync files, set frequency type and sync.'
+                  : 'Setup host & port, sync frequency, which kind of vouchers to sync'}
               </p>
             </div>
             <form onSubmit={handleSubmit}>

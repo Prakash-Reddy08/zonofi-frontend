@@ -50,10 +50,11 @@ import _ from 'lodash';
 import {
   AppliedSmartFilterView,
   CustomHeader,
-  EmptyView,
   OfferTooltip,
 } from '@zonofi/seller-design-system';
-import { ProductTitleWithImageCommon } from '@zonofi/commerce-common';
+import { EmptyView } from '@zonofi/shared';
+
+import { ProductTitleWithImageCommon } from '@zonofi/seller-design-system';
 
 interface ChatDrawerForCreateOrderProps {
   setSelectedIds: React.Dispatch<React.SetStateAction<number[]>>;

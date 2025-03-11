@@ -5,9 +5,11 @@ import { useContext } from 'react';
 import { View, Text } from 'react-native';
 import Parser from 'html-react-parser';
 import { SearchCard } from '@zonofi/seller-design-system';
-import { PaymentStatusTags } from '@zonofi/commerce-common';
+import {
+  PaymentStatusTags,
+  OrderStatusTags,
+} from '@zonofi/seller-design-system';
 import _ from 'lodash';
-import { OrderStatusTags } from '@zonofi/commerce-common';
 
 export interface PaymentsSearchCardProps {
   id: string;

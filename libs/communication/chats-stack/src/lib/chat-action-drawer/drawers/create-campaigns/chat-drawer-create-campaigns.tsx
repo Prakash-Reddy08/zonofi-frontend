@@ -5,7 +5,6 @@ import {
   Strings,
   colors,
   Modal,
-  InputText,
 } from '@zonofi/shared';
 import { ActiveCampaignView, CampaignMessage } from '@zonofi/seller-rtk-store';
 import { ChatDrawerForViewCampaign } from './chat-drawer-view-campaigns';
@@ -14,7 +13,6 @@ import { COMMS_SVGS } from '../../../assets';
 import { ChatDetailsHeader } from './chat-details-header';
 import { DrawerWrapper } from '../../drawer-wrapper';
 import './create-campaigns.scss';
-import _, { template } from 'lodash';
 import { Box, FormControlLabel, Radio, RadioGroup } from '@mui/material';
 import { TransformWrapper, TransformComponent } from 'react-zoom-pan-pinch';
 import { Toast } from '@zonofi/seller-design-system';
@@ -30,9 +28,9 @@ import {
 } from '@zonofi/zo-components';
 import { useChatActionCreateCampaign } from './hooks/chat-action-create-campaign';
 import Switch from 'react-js-switch';
-import { Templates } from '@zonofi/commerce-campaign-stack';
-import { convertCamelCaseToRegularCase } from '@zonofi/common';
+import { Templates } from '@zonofi/seller-design-system';
 import Icon from 'react-native-easy-icon';
+import _ from 'lodash';
 
 interface ChatDrawerForCreateCampaign {}
 
@@ -714,7 +712,10 @@ export const ChatDrawerForCreateCampaign: React.FC<
                                       if (x?.msgId === item?.msgId) {
                                         return {
                                           ...x,
-                                          value: e.target.value?.replace('\n', ''),
+                                          value: e.target.value?.replace(
+                                            '\n',
+                                            ''
+                                          ),
                                           isActive: true,
                                         };
                                       }

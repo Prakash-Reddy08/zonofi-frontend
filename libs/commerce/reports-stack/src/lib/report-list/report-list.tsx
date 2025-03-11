@@ -21,7 +21,10 @@ import {
 import { getFormattedAmount } from '@zonofi/common';
 import moment from 'moment';
 import { isNaN } from 'lodash';
-import { InvoiceStatusTags, PaymentStatusTags } from '@zonofi/commerce-common';
+import {
+  InvoiceStatusTags,
+  PaymentStatusTags,
+} from '@zonofi/seller-design-system';
 import _ from 'lodash';
 import { useNavigate } from 'react-router-dom';
 import { ReportType } from '../../model';

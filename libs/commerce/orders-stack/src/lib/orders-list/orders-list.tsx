@@ -18,7 +18,7 @@ import moment from 'moment';
 import _ from 'lodash';
 import { TouchableOpacity } from 'react-native';
 import { downloadOrder } from './download-order';
-import { OrderStatusTags } from '@zonofi/commerce-common';
+import { OrderStatusTags } from '@zonofi/seller-design-system';
 import { getFormattedAmount } from '@zonofi/common';
 
 export interface OrdersListProps {

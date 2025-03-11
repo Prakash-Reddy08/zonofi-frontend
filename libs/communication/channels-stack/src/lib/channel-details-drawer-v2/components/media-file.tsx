@@ -1,4 +1,3 @@
-import { SVGS } from '@zonofi/commerce-design-system';
 import { CustomSvg, SHARED_SVGS } from '@zonofi/shared';
 import React from 'react';
 import './media-file.scss';
@@ -20,7 +19,11 @@ export const MediaFile: React.FC<MediaFileProps> = ({
     <div className="media-file-wrapper">
       <div className="media-file-checkbox">
         <CustomSvg
-          svg={isChecked ? SVGS.CheckedComponent : SVGS.DefaultCheckComponent}
+          svg={
+            isChecked
+              ? SHARED_SVGS.CheckedComponent
+              : SHARED_SVGS.DefaultCheckComponent
+          }
           colors={{}}
           height={15}
           width={15}

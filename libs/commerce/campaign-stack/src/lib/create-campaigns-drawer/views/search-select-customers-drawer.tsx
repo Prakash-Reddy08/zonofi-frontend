@@ -1,8 +1,8 @@
 import {
   AppliedSmartFilterView,
   CustomHeader,
-  EmptyView,
 } from '@zonofi/seller-design-system';
+import { EmptyView } from '@zonofi/shared';
 import React from 'react';
 import {
   AllInclusiveTable,
@@ -211,7 +211,7 @@ export const SearchSelectCustomersDrawer: React.FC<
             }}
           />
         </div>
-          <AppliedSmartFilterView />
+        <AppliedSmartFilterView />
 
         <div style={{ margin: '12px 16px', height: '90%' }}>
           {customersListResponse?.isLoading ? (

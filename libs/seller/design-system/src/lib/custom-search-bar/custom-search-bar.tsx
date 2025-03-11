@@ -6,6 +6,7 @@ import {
   scrollToItem,
   Tag,
   KeyboardAction,
+  EmptyView,
 } from '@zonofi/shared';
 import _, { debounce } from 'lodash';
 import React, { useContext, useEffect, useRef, useState } from 'react';
@@ -33,7 +34,6 @@ import {
   updateSearchKeyList,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
-import EmptyView from '../empty-view/empty-view';
 import { Z_SVGS } from '../assets';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { textInputValidate } from '@zonofi/common';

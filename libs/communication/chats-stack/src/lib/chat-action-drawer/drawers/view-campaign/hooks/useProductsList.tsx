@@ -27,25 +27,14 @@ import {
   ColumnKey,
   ColumnConfig,
 } from '@zonofi/seller-rtk-store';
-import { useCallback, useEffect, useState } from 'react';
-import { debounce, remove } from 'lodash';
+import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import {
-  CustomPopUp,
-  CustomSvg,
-  SHARED_SVGS,
-  colors,
-  Tag,
-  getTagItem,
-} from '@zonofi/shared';
-import { getFormattedAmount, titleTruncate } from '@zonofi/common';
+import { CustomSvg, SHARED_SVGS, getTagItem } from '@zonofi/shared';
+import { getFormattedAmount } from '@zonofi/common';
 import React from 'react';
 import { GetString } from '@zonofi/zo-components';
-import _ from 'lodash';
-import { OfferTooltip } from '@zonofi/seller-design-system';
-import { SVGS } from '@zonofi/commerce-design-system';
 import Icon from 'react-native-easy-icon';
-import { ProductTitleWithImage } from '@zonofi/commerce-common';
+import { ProductTitleWithImage } from '@zonofi/seller-design-system';
 interface ProductsListProps {
   setWarningModal: React.Dispatch<
     React.SetStateAction<{
@@ -55,7 +44,7 @@ interface ProductsListProps {
       onClick: () => void;
     }>
   >;
-  setRemovalSuccess: React.Dispatch<React.SetStateAction<boolean>>
+  setRemovalSuccess: React.Dispatch<React.SetStateAction<boolean>>;
   campaignId: string;
 }
 
@@ -79,7 +68,6 @@ export const useProductsList = (props: ProductsListProps) => {
 
   const appliedFilters = useAppSelector(getAppliedFilters);
   const getSelectedIds = (key) => getSelectedFilterIds(appliedFilters, key);
-
 
   const skuCode =
     appliedFilters?.stringInputItem &&
@@ -200,12 +188,10 @@ export const useProductsList = (props: ProductsListProps) => {
       getProductList();
       setRemovalSuccess(true);
       setTimeout(() => {
-          setRemovalSuccess(false);
+        setRemovalSuccess(false);
       }, 3000);
-
     }
   }, [removeProductFromCampaignResponse]);
-
 
   const renderItems = (
     itemsList: CategoryFilterItem[],
@@ -387,7 +373,7 @@ export const useProductsList = (props: ProductsListProps) => {
                 alt=""
               />
             </div>
-          )
+          ),
         },
 
         categories: (

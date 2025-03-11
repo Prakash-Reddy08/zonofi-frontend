@@ -11,7 +11,7 @@ import {
   updateSearchKey,
 } from '@zonofi/seller-rtk-store';
 import Parser from 'html-react-parser';
-import { OrderStatusTags } from '@zonofi/commerce-common';
+import { OrderStatusTags } from '@zonofi/seller-design-system';
 
 export interface PoorderSearchCardProps {
   id: string;

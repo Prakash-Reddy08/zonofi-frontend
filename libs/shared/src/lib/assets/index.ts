@@ -370,7 +370,39 @@ import { ReactComponent as ErrorIconRed } from './svgs/error-icon-red.svg';
 import zoeyIcon from './svgs/zoey-icon.svg';
 import NoDataGraph from './pngs/no-data-graph.png';
 import { ReactComponent as ZoeyIconComponent } from './svgs/zoey-icon.svg';
-
+import { ReactComponent as RightArrow } from './svgs/right-arrow.svg';
+import { ReactComponent as RightArrowBlack } from './svgs/right_arrow_black.svg';
+import { ReactComponent as RightArrowCart } from './svgs/right_arrow_cart.svg';
+import { ReactComponent as OrderNotepad } from './svgs/order-notepad.svg';
+import { ReactComponent as UpArrowKey } from './svgs/up-arrow-key.svg';
+import { ReactComponent as DownArrowKey } from './svgs/down-arrow-key.svg';
+import { ReactComponent as LeftArrowKey } from './svgs/left-arrow-key.svg';
+import { ReactComponent as RightArrowKey } from './svgs/right-arrow-key.svg';
+import { ReactComponent as EnterKey } from './svgs/enter-key.svg';
+import { ReactComponent as DeleteKey } from './svgs/delete-key.svg';
+import { ReactComponent as MinusIconBlue } from './svgs/minus-icon-blue.svg';
+import { ReactComponent as PlusIconBlue } from './svgs/add-icon-blue.svg';
+import { ReactComponent as DeleteIconRedComponent } from './svgs/delete-icon-red-small.svg';
+import { ReactComponent as DiscountTag } from './svgs/discount-tag.svg';
+import { ReactComponent as AddIcon } from './svgs/Add.svg';
+import { ReactComponent as InfoIconValue } from './svgs/Info_white.svg';
+import { ReactComponent as MicrophoneIcon } from './svgs/microphone_icon.svg';
+// import { ReactComponent as CloseCross } from './svgs/close.svg';
+import { ReactComponent as AddImage } from './svgs/add_image.svg';
+import { ReactComponent as DownloadBlackComponent } from './svgs/download-black.svg';
+import { ReactComponent as Search } from './svgs/search.svg';
+import { ReactComponent as ProductImage } from './svgs/image_1.svg';
+import { ReactComponent as FreeOffer } from './svgs/free.svg';
+import { ReactComponent as DiscountOffer } from './svgs/Discount_offer.svg';
+// import { ReactComponent as DeleteIcon } from './svgs/delete.svg';
+import { ReactComponent as FileBlue } from './svgs/file-blue.svg';
+// import { ReactComponent as OrderNotepad } from './svgs/order-notepad.svg';
+import { ReactComponent as Rightarrow } from './svgs/right_arrow.svg';
+import UpArrowWhite from './svgs/arrow_up_white.svg';
+import UpArrowGrey from './svgs/arrow_up_gray.svg';
+import { ReactComponent as DefaultCheckComponent } from './svgs/DefaultCheck.svg';
+import { ReactComponent as CheckedComponent } from './svgs/Checked.svg';
+import ChatBackground from './svgs/chat-background.svg';
 export const SHARED_PNGS = {
   DefaultSize: DefaultSize,
   CampaignIcon: Campaign,
@@ -742,4 +774,35 @@ export const SHARED_SVGS = {
   Upi,
   zoeyIcon,
   ZoeyIconComponent: ZoeyIconComponent,
+
+  RightArrow,
+  RightArrowCart,
+  RightArrowBlack,
+  OrderNotepad,
+  UpArrowKey,
+  DownArrowKey,
+  LeftArrowKey,
+  RightArrowKey,
+  DeleteKey,
+  MinusIconBlue,
+  PlusIconBlue,
+  DiscountTag,
+  EnterKey,
+  AddIcon,
+  InfoIconValue,
+  MicrophoneIcon,
+  AddImage,
+  DownloadBlackComponent,
+  Search,
+  ProductImage,
+  FreeOffer,
+  DiscountOffer,
+  FileBlue,
+  Rightarrow,
+  UpArrowWhite,
+  UpArrowGrey,
+  DefaultCheckComponent,
+  CheckedComponent,
+  DeleteIconRedComponent,
+  ChatBackground,
 };

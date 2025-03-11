@@ -1,6 +1,6 @@
 import {
-  ReportsDateDefaultOptionsArray,
   DateFilter,
+  ReportsDateDefaultOptionsArray,
   ThemeContext,
 } from '@zonofi/shared';
 import React, { useContext } from 'react';

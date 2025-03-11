@@ -1,0 +1,309 @@
+import {
+  NewSwitchTabs,
+  SHARED_SVGS,
+  Theme,
+  ThemeContext,
+  Tooltip,
+} from '@zonofi/shared';
+import React, { useMemo } from 'react';
+import {
+  OrderStatusEnum,
+  getChatActionDrawer,
+  getCurrentChannel,
+  getSelectedCustomerDetails,
+  useAppSelector,
+} from '@zonofi/seller-rtk-store';
+import { CreateOrderImageUploadHeader } from './create-order-image-upload-header/create-order-image-upload-header';
+import { CurrentPage, FileDetails } from '../hooks/interface';
+import { isEmpty } from 'lodash';
+import { OrderStatusTags } from '@zonofi/seller-design-system';
+
+interface ChatActionCreateOrderHeaderProps {
+  tabs: any[];
+  tab: number;
+  setTab: (val: number) => any;
+  isMicrophonePopupVisible: boolean;
+  closeMicrophonePopup: any;
+  toggleMicrophonePopup: any;
+  onCloseDrawer: () => void;
+  onImageUploadSearch: () => void;
+  onImageUploadClick: () => void;
+  onCloseImageUpload: () => void;
+  onUploadSelectedFile: () => void;
+  onCancelUpload: () => void;
+  fileDetails: FileDetails;
+  isFileError: boolean;
+  imageUploadOpen: boolean;
+  isUploadingFile: boolean;
+  refOrderNumber?: string;
+}
+
+export const ChatActionCreateOrderHeader: React.FC<
+  ChatActionCreateOrderHeaderProps
+> = ({
+  tabs,
+  tab,
+  setTab,
+  isMicrophonePopupVisible,
+  closeMicrophonePopup,
+  toggleMicrophonePopup,
+  onCloseDrawer,
+  onImageUploadSearch,
+  onImageUploadClick,
+  onCloseImageUpload,
+  onUploadSelectedFile,
+  onCancelUpload,
+  fileDetails,
+  isFileError,
+  imageUploadOpen,
+  isUploadingFile,
+  refOrderNumber,
+}) => {
+  const { theme } = React.useContext(ThemeContext);
+  const currentChannel = useAppSelector(getCurrentChannel);
+  const selectedCustomer = useAppSelector(getSelectedCustomerDetails);
+  const actionDrawer = useAppSelector(getChatActionDrawer);
+  const { orderStatus } = actionDrawer;
+
+  const currentPage: CurrentPage = useMemo(() => {
+    const pathName = window.location.pathname;
+    if (pathName.includes('customers/manual'))
+      return CurrentPage.SEARCH_AND_ADD_PRODUCT;
+    if (pathName.includes('/customers')) {
+      return CurrentPage.CUSTOMERS_PAGE;
+    }
+    return CurrentPage.THREADS;
+  }, []);
+
+  const getStatus = (status: string) => {
+    switch (status?.toUpperCase()) {
+      case 'SUBMITTEDBYCUSTOMER':
+      case 'ORDER_SUBMITTED':
+        return 'SUBMITTED';
+      case 'APPROVED':
+        return 'APPROVED BY CFA';
+      case 'WaitingForCNF':
+        return 'WAITING FOR CNF';
+      default:
+        return status?.toUpperCase();
+    }
+  };
+
+  const channelTitle = useMemo(() => {
+    if (
+      currentPage === CurrentPage.THREADS &&
+      isEmpty(currentChannel?.channelName)
+    ) {
+      return currentChannel?.companyName;
+    }
+    return currentPage === CurrentPage.THREADS
+      ? currentChannel?.channelName
+      : [
+          CurrentPage.SEARCH_AND_ADD_PRODUCT,
+          CurrentPage.CUSTOMERS_PAGE,
+        ].includes(currentPage)
+      ? selectedCustomer?.name
+      : '';
+  }, [currentChannel, currentPage, selectedCustomer]);
+  return (
+    <div className="chat-action-create-order-header">
+      {imageUploadOpen ? (
+        <CreateOrderImageUploadHeader
+          onImageUploadSearch={onImageUploadSearch}
+          onCloseImageUpload={onCloseImageUpload}
+          onUploadSelectedFile={onUploadSelectedFile}
+          onCancelUpload={onCancelUpload}
+          fileDetails={fileDetails}
+          isFileError={isFileError}
+          isUploadingFile={isUploadingFile}
+        />
+      ) : (
+        <>
+          <div className="headerleft_section">
+            <div className="title">
+              <span className="head" style={theme.fontConfig.semiBold}>
+                {[
+                  OrderStatusEnum.DRAFT,
+                  OrderStatusEnum.ADDING_ITEMS,
+                  'Submitted',
+                  OrderStatusEnum.SUBMITTED_BY_CUSTOMER,
+                  OrderStatusEnum.ORDER_SUBMITTED,
+                ].includes(orderStatus || '')
+                  ? `Edit Order - ${refOrderNumber}`
+                  : `Create Order for "${channelTitle}"`}
+              </span>
+              <OrderStatusTags
+                orderStatus={getStatus(orderStatus || '')}
+                inList={false}
+                isBold={true}
+              />
+            </div>
+            <div className="switch-tab-button-container">
+              <NewSwitchTabs
+                tabs={tabs}
+                selectedTab={tab}
+                setSelectedTab={setTab}
+                tabButtonStyle={{
+                  minWidth: 130,
+                  marginRight: 15,
+                  height: 40,
+                }}
+              />
+            </div>
+          </div>
+          <div
+            className="create-order-action-btn"
+            style={theme.fontConfig.regular}
+          >
+            {/* <div className="microphone">
+          {isMicrophonePopupVisible ? (
+            <div className="microphone-popup">
+              <div className="microphone-popup-content">
+                <div className="left">
+                  <span style={theme.fontConfig.semiBold}>Speak Now</span>
+                </div>
+                <div className="middle">
+                  <span className="speakerImg">
+                    <SHARED_SVGS.MicrophoneIcon
+                      style={{ width: '48px', height: '48px' }}
+                    />
+                  </span>
+                  <span style={theme.fontConfig.semiBold}>Listening...</span>
+                </div>
+                <div className="right" onClick={closeMicrophonePopup}>
+                  <SHARED_SVGS.CloseCross
+                    style={{
+                      cursor: 'pointer',
+                      width: '16px',
+                      height: '16px',
+                    }}
+                  />
+                </div>
+              </div>
+            </div>
+          ) : (
+            <span className="microphoneIcon">
+              <SHARED_SVGS.Microphone
+                style={{
+                  cursor: 'pointer',
+                  width: '24px',
+                  height: '24px',
+                }}
+                onClick={toggleMicrophonePopup}
+              />
+            </span>
+          )}
+        </div> */}
+            <Tooltip title="Image Upload">
+              <div className="image-upload">
+                <SHARED_SVGS.AddImage
+                  style={
+                    {
+                      // cursor: 'pointer',
+                      // width: '24px',
+                      // height: '24px',
+                    }
+                  }
+                  onClick={onImageUploadClick}
+                />
+              </div>
+            </Tooltip>
+            {/* <div className="separator"></div>
+            <Tooltip title="Download">
+              <div className="download">
+                <SHARED_SVGS.DownloadBlackComponent />
+              </div>
+            </Tooltip> */}
+            <Tooltip title="Close">
+              <div className="close">
+                <SHARED_SVGS.CloseCross
+                  // color={colors.gray.primary}
+                  onClick={onCloseDrawer}
+                  // style={{ cursor: 'pointer' }}
+                />
+              </div>
+            </Tooltip>
+          </div>
+        </>
+      )}
+    </div>
+  );
+};
+
+interface InputFieldProps {
+  value: string;
+  onChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
+  theme: Theme;
+  placeholder?: string;
+  inputRef?: React.RefObject<HTMLInputElement>;
+  onKeyDown?: (e: React.KeyboardEvent) => void;
+  onPressEnter?: () => void;
+}
+
+const InputField: React.FC<InputFieldProps> = ({
+  value,
+  onChange,
+  theme,
+  placeholder,
+  inputRef,
+  onKeyDown,
+  onPressEnter,
+}) => {
+  return (
+    <div
+      style={{
+        display: 'flex',
+        backgroundColor: '#FFFFFF',
+        borderRadius: 4,
+        borderWidth: 1,
+        borderColor: '#DCDFE4',
+        borderStyle: 'solid',
+        alignItems: 'center',
+        padding: '8px 12px',
+        width: '100%',
+      }}
+    >
+      <SHARED_SVGS.Search
+        style={{ width: '20px', height: '20px', marginRight: '8px' }}
+      />
+      <input
+        ref={inputRef}
+        type="text"
+        value={value}
+        onChange={onChange}
+        onKeyDown={onKeyDown}
+        onKeyUp={(e) => {
+          if (e.key === 'Enter') {
+            onPressEnter && onPressEnter();
+          }
+        }}
+        placeholder={placeholder}
+        style={{
+          border: 'none',
+          width: '100%',
+          background: 'inherit',
+          ...theme.fontConfig.regular,
+        }}
+        className="comms-font-size-small"
+      />
+      {value && (
+        <SHARED_SVGS.CloseCross
+          style={{
+            width: '12px',
+            height: '12px',
+            cursor: 'pointer',
+            color: '#ffffff',
+            background: '#8c8c8c',
+            padding: '4px',
+            borderRadius: '50px',
+          }}
+          onClick={() =>
+            onChange({
+              target: { value: '' },
+            } as React.ChangeEvent<HTMLInputElement>)
+          }
+        />
+      )}
+    </div>
+  );
+};

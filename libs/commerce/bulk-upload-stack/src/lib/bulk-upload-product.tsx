@@ -47,7 +47,7 @@ import React, { useContext, useEffect, useMemo, useState } from 'react';
 import { Text, TouchableOpacity, View } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import { useNavigate } from 'react-router-dom';
-import { ProductAddDrawer } from '@zonofi/commerce-products-stack';
+import { ProductAddDrawer } from '@zonofi/seller-design-system';
 import {
   isArray,
   isEmpty,

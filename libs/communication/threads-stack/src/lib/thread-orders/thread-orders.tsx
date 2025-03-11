@@ -24,8 +24,8 @@ import React, { useEffect } from 'react';
 import _ from 'lodash';
 import './styles.scss';
 import { ChatActionType, getFormattedAmount } from '@zonofi/common';
-import { OrderStatusTags } from '@zonofi/commerce-common';
-import { EmptyView } from '@zonofi/seller-design-system';
+import { OrderStatusTags } from '@zonofi/seller-design-system';
+import { EmptyView } from '@zonofi/shared';
 import Icon from 'react-native-easy-icon';
 import { COMMS_SVGS } from '@zonofi/communication-chats-stack';
 

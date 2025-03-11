@@ -12,7 +12,7 @@ import {
   updateActionToastDataVisibility,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
-import { MultiToast } from '@zonofi/seller-design-system';
+import { MultiToast } from '../multi-toast/multi-toast';
 
 export interface ICustomerSegmentDrawerProps {
   isOpen: boolean;

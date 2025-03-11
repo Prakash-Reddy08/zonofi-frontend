@@ -1,4 +1,4 @@
-import { ChatMobileLayout } from '@zonofi/communication-chats-stack';
+import { ChatMobileLayout } from '@zonofi/seller-design-system';
 import { getWorkspace, useAppSelector } from '@zonofi/seller-rtk-store';
 import { GetString } from '@zonofi/zo-components';
 import React, { useContext } from 'react';

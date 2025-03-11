@@ -11,11 +11,8 @@ import { useReactTableCell } from '@zonofi/seller-utilities';
 import moment from 'moment';
 import _ from 'lodash';
 import { Text, View } from 'react-native';
-import {
-  OrderTypeTag,
-  HeaddivisionsTags,
-  OrderStatusTags,
-} from '@zonofi/commerce-common';
+import { OrderTypeTag, HeaddivisionsTags } from '@zonofi/commerce-common';
+import { OrderStatusTags } from '@zonofi/seller-design-system';
 import { ReturnOrderDownLoadComponent } from '../download-return-order/return-download-component';
 import { getFormattedAmount } from '@zonofi/common';
 

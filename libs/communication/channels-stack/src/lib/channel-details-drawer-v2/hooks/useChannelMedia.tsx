@@ -1,23 +1,13 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import { channelMediaConfig } from '../configs/channel-media-config';
 import {
   SignedUrlResponse,
   useLazyGetSignedUrlListQuery,
 } from '@zonofi/seller-rtk-store';
-import { SVGS } from '@zonofi/commerce-design-system';
 import { useCallback, useEffect, useMemo } from 'react';
-import {
-  CfaCustomersListOptions,
-  colors,
-  CustomPopUp,
-  CustomSvg,
-  SHARED_SVGS,
-} from '@zonofi/shared';
+import { CfaCustomersListOptions, SHARED_SVGS } from '@zonofi/shared';
 import { MediaFile } from '../components/media-file';
-import { Popover } from '@mui/material';
-import Icon from 'react-native-easy-icon';
-import _ from 'lodash';
 
 interface UseChannelMediaProps {
   channelId: string;
@@ -48,7 +38,7 @@ export const useChannelMedia = ({ channelId }: UseChannelMediaProps) => {
   }, [channelId]);
   const checkboxData = useMemo(() => {
     return {
-      checkboxIcon: SVGS.DefaultCheck,
+      checkboxIcon: SHARED_SVGS.CheckBoxDefault,
       handleCheckboxClick: () => {},
     };
   }, []);
@@ -86,12 +76,7 @@ export const useChannelMedia = ({ channelId }: UseChannelMediaProps) => {
         },
         {
           text: 'Download',
-          icon: (
-            <SHARED_SVGS.Download
-              width={'16px'}
-              height={'16px'}
-            />
-          ),
+          icon: <SHARED_SVGS.Download width={'16px'} height={'16px'} />,
           action: () => {},
         },
       ];

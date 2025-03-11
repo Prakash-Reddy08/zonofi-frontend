@@ -18,7 +18,7 @@ import {
 import { Theme, ThemeContext, colors, globalStyles } from '@zonofi/shared';
 import * as React from 'react';
 import { AppSection } from './app-section';
-import './styles.css';
+// import './styles.css';
 import {
   ChannelListItem,
   useGetNestedChannelList,

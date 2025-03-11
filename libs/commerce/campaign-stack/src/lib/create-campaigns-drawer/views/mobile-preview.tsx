@@ -1,15 +1,14 @@
-import { ChatMobileLayout } from '@zonofi/communication-chats-stack';
+import { ChatMobileLayout } from '@zonofi/seller-design-system';
 import {
   CampaignMessage,
   getWorkspace,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
-import { GetString } from '@zonofi/zo-components';
+import { SHARED_SVGS, Theme, ThemeContext, globalStyles } from '@zonofi/shared';
+import _ from 'lodash';
 import React, { useContext } from 'react';
 import { CampaignDataProps } from '../CreateCampaignsDrawer';
-import _ from 'lodash';
 import { fileData } from '../hooks/useCreateCampaign';
-import { SHARED_SVGS, Theme, ThemeContext, globalStyles } from '@zonofi/shared';
 import './image-upload-modal-content.scss';
 
 interface MobilePreviewProps {

@@ -1,5 +1,5 @@
 import React from 'react';
-import { Spinner } from '@zonofi/commerce-common';
+import { Spinner } from '@zonofi/seller-design-system';
 import { MultiToast, Z_SVGS } from '@zonofi/seller-design-system';
 import {
   DrawerWrapperNew,
