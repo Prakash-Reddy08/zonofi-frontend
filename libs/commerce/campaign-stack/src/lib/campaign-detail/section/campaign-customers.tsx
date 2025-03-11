@@ -252,9 +252,11 @@ export const CampaignCustomers: React.FC<CampaignCustomersProps> = ({
         </div>
       ) : (
         <div
-          style={{
-            ...globalStyles.mB40 
-          }}
+        style={{
+          ...(customerIds && customerIds?.length > 0
+            ? { ...globalStyles.mB40 }
+            : {})
+        }}  
         >
 
           <AllInclusiveTable
