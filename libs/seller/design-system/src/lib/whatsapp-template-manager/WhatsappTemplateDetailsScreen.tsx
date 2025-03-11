@@ -19,6 +19,9 @@ import {
   updateSearchKey,
   useAppSelector,
   ListInputItemOptions,
+  getAppliedFilters,
+  getSelectedFilterIds,
+  useFilterTemplateMutation,
 } from '@zonofi/seller-rtk-store';
 import { TemplateSearchCard } from '../template-search-card/template-search-card';
 import { FetchBaseQueryError } from '@reduxjs/toolkit/dist/query';
@@ -36,7 +39,6 @@ export const WhatsappTemplateDetailsScreen: React.FC = () => {
   const searchText = useAppSelector(getSearchKey);
 
   const {
-    getRowData,
     columns,
     whatsappTemplateDrawer,
     setWhatsappTemplateDrawer,
@@ -68,6 +70,10 @@ export const WhatsappTemplateDetailsScreen: React.FC = () => {
     setTableData,
   } = useWhatsappTemplate();
 
+  const appliedFilters = useAppSelector(getAppliedFilters);
+
+  const getSelectedIds = (key) => getSelectedFilterIds(appliedFilters, key);
+
   console.log('Initial Json : ', initialJson);
 
   // useEffect(() => {
@@ -85,6 +91,8 @@ export const WhatsappTemplateDetailsScreen: React.FC = () => {
     extraComponents: null,
   });
 
+  const [getTemplateFilteredData, getTemplateFilteredDataResponse] =
+    useFilterTemplateMutation();
   const [showSearchCard, setShowSearchCard] = useState<boolean>(false);
   const [isSearchShow, setIsSearchShow] = useState(false);
   const [prevTab, setPrevTab] = useState(selectedTab);
@@ -265,6 +273,28 @@ export const WhatsappTemplateDetailsScreen: React.FC = () => {
       setIsTabSwitching(false); // Stop showing skeleton after data loads
     }
   }, [wabaTemplateList, getTemplateListDataResponse.isLoading]);
+
+  useEffect(() => {
+    console.log('appliedFilters : ', appliedFilters);
+    const getSelectedStatus = getSelectedIds(
+      ListInputItemOptions.TemplateStatus
+    );
+    const getSelectedCategory = getSelectedIds(
+      ListInputItemOptions.TemplateCategory
+    );
+    const getSelectedLanguage = getSelectedIds(ListInputItemOptions.Language);
+    console.log('getSelectedStatus : ', getSelectedStatus);
+    console.log('getSelectedCategory : ', getSelectedCategory);
+    console.log('getSelectedCategory : ', getSelectedLanguage);
+
+    const filters = {
+      status: getSelectedStatus,
+      languages: getSelectedLanguage,
+      categories: getSelectedCategory,
+    };
+
+    // if (appliedFilters?.)
+  }, [appliedFilters]);
 
   return (
     <>
