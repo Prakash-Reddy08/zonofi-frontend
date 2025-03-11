@@ -185,16 +185,10 @@ export const tripSlice = createSlice({
     builder.addMatcher(
       tripApi.endpoints.tripCheckInHistory.matchFulfilled,
       (state, action) => {
-        const startDate = action.meta.arg.originalArgs.startDate;
-        const endDate = action.meta.arg.originalArgs.endDate;
         const isActive = action.meta.arg.originalArgs.isActive;
         const visits = action.payload.visits;
 
-        if (
-          isActive &&
-          startDate === endDate &&
-          startDate === moment().format('YYYY-MM-DD')
-        ) {
+        if (isActive) {
           if (visits?.length) {
             const activeVisit = visits[0];
             const customerDetails = activeVisit?.customerDetails;
