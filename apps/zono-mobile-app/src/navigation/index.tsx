@@ -189,7 +189,9 @@ export const RootNavigator = () => {
       fallback={<Text>Loading ...</Text>}
       linking={linking}
       onReady={onMessagingInitialNotification}
-      // onStateChange={NewRelic.onStateChange}
+      onStateChange={(state) => {
+        if (isNewrelicStarted) NewRelic.onStateChange(state);
+      }}
     >
       <PubNubProvider client={pubnub}>
         <BottomSheetModalProvider>
