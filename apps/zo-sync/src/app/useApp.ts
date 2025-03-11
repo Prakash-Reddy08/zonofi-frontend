@@ -26,6 +26,8 @@ export const useApp = () => {
   const workspace = useAppSelector(getWorkspaces);
   const companyCode = useAppSelector(getWorkspace)?.code;
   console.log("companycodeusrapp",companyCode);
+  console.log('companyCode',companyCode);
+  console.log('erpSystemCode',erpSystemCode);
   console.log("useappworkspace",workspace);
 
   const [erpFileUploadAPI, reserpFileUploadAPI] = useErpFileUploadMutation();

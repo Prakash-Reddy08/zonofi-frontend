@@ -67,6 +67,8 @@ export const useSyncHistory = () => {
   const [listErpHistoryAPI, listErpHistoryAPIResponse] =
     useListErpUploadsMutation();
   const [isCalendarOpen, setIsCalendarOpen] = useState(false);
+  console.log('customerpcode',ErpSystemCode);
+  console.log('customCompanyCode',companyCode);
 
   const [appliedFilters, setAppliedFilters] = useState<{
     startDate: string;
