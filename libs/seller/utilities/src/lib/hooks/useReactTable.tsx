@@ -275,8 +275,8 @@ export const useReactTableCell = (
               <img
                 src={checkboxIcon}
                 style={{
-                  height: checkboxData?.checkboxHeight || 15,
-                  width: checkboxData?.checkboxWidth || 15,
+                  height: checkboxData?.checkboxHeight || 16,
+                  width: checkboxData?.checkboxWidth || 16,
                 }}
               />
             </TouchableOpacity>

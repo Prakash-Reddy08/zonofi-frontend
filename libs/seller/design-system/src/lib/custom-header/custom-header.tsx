@@ -659,7 +659,7 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
             width: 2,
             height: hp(2.8),
             backgroundColor: theme.filter.divider,
-            marginLeft: 7,
+            marginLeft: 14,
             marginRight: 14,
           }}
         />
@@ -785,6 +785,7 @@ const styles = StyleSheet.create({
   },
   heading: {
     marginRight: 10,
+    marginLeft:12,
   },
   subHeading: {
     fontSize: 16,

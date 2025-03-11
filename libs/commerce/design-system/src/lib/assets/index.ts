@@ -92,6 +92,8 @@ import { ReactComponent as InfoComponent } from './svgs/info.svg';
 import { ReactComponent as SearchPropertyLarge } from './svgs/search_property_large.svg';
 import { ReactComponent as UploadFileLarge } from './svgs/upload_file_large.svg';
 import { ReactComponent as DeleteIcon } from './svgs/deleteicon.svg';
+import { ReactComponent as ArrowUpIcon } from './svgs/arrow_up_Icon.svg';
+import { ReactComponent as DeleteNewIcon } from './svgs/deleteNew.svg';
 import DeleteWhite from './svgs/deleteWhite.svg';
 import EmptyCart from './svgs/empty_cart.svg';
 import DoubleTick from './svgs/double_tick.svg';
@@ -154,6 +156,8 @@ import SchemeFreeProduct from './svgs/scheme-free-product.svg';
 import CfaDivision from './svgs/cfaDivision.svg';
 import DropdownDownArrow from './svgs/arrow_down.svg';
 import DropdownUpArrow from './svgs/arrow_up.svg';
+import { ReactComponent as DropdownDownArrowNew } from './svgs/arrow_down.svg';
+import { ReactComponent as DropdownUpArrowNew } from './svgs/arrow_up.svg';
 import UpArrowWhite from './svgs/arrow_up_white.svg';
 import UpArrowGrey from './svgs/arrow_up_gray.svg';
 import { ReactComponent as BlockSvg } from './svgs/block.svg';
@@ -250,6 +254,8 @@ export const SVGS = {
   CircleIconPrimary: circleIcon,
   UploadFileLarge: UploadFileLarge,
   DeleteIcon: DeleteIcon,
+  ArrowUpIcon: ArrowUpIcon,
+  DeleteNewIcon: DeleteNewIcon,
   DeleteWhite: DeleteWhite,
   EmptyCart: EmptyCart,
   Danger: Danger,
@@ -313,6 +319,8 @@ export const SVGS = {
   UpArrowWhite,
   UpArrowGrey,
   BlockSvg,
+  DropdownDownArrowNew,
+  DropdownUpArrowNew,
   CheckTick,
   CheckboxDisabled,
   BlockWhiteSvg,

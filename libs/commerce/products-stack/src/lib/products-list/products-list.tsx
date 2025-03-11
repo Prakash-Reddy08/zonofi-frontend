@@ -518,9 +518,9 @@ export const ProductsList: React.FC<ProductsListProps> = ({
                   source={{
                     uri:
                       enableProducts && product.enabled
-                        ? SVGS.CheckboxDisabled
+                        ? SVGS.CheckBoxGrey
                         : disableProducts && !product.enabled
-                          ? SVGS.CheckboxDisabled
+                          ? SVGS.CheckBoxGrey
                           : categoryActionType === 'remove' &&
                             product?.categories?.length === 0
                             ? SVGS.CheckBoxGrey
@@ -529,8 +529,8 @@ export const ProductsList: React.FC<ProductsListProps> = ({
                               : SVGS.DefaultCheck,
                   }}
                   style={{
-                    height: 15,
-                    width: 15,
+                    height: 16,
+                    width: 16,
                   }}
                 />
               </TouchableOpacity>
