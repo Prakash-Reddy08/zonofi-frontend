@@ -30,6 +30,7 @@ contextBridge.exposeInMainWorld('electron', {
     ipcRenderer.invoke('setPreferences', payload),
   setAlterId1: async (payload) => ipcRenderer.invoke('setAlterId1', payload),
   setAlterId2: async (payload) => ipcRenderer.invoke('setAlterId2', payload),
+  setAlterId3: async (payload) => ipcRenderer.invoke('setAlterId3', payload),
   saveSalesOrdersCSV: async (payload) => ipcRenderer.invoke('saveSalesOrdersCSV', payload),
   onSyncData: (callback) =>
     ipcRenderer.on('sync-data', (_, data) => {

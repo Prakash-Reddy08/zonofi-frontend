@@ -62,6 +62,8 @@ export const useApp = () => {
           window.electron.setAlterId1({ workspaceId: workspaceId });
           // @ts-ignore
           window.electron.setAlterId2({ workspaceId: workspaceId });
+           // @ts-ignore
+           window.electron.setAlterId3({ workspaceId: workspaceId });
         });
 
       const uploadVoucherDataCallback = async (data) => {
@@ -89,6 +91,8 @@ export const useApp = () => {
             window.electron.setAlterId1({ workspaceId: workspaceId });
             // @ts-ignore
             window.electron.setAlterId2({ workspaceId: workspaceId });
+             // @ts-ignore
+             window.electron.setAlterId3({ workspaceId: workspaceId });
           });
       };
 

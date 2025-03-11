@@ -15,10 +15,13 @@ interface Props {
   setSalesOrderDate: (date: Date) => void;
   setStartDate: (date: Date) => void;
   onChangeVal: (key: string, value: any) => void;
-  handleMasterAlterIdChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
   handleVoucherAlterIdChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
+  handleProductAlterIdChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
+  handleCustomerAlterIdChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
   masterAlterId: string;
   voucherAlterId: string;
+  productAlterId: string;
+  customerAlterId: string;
   productCustomerAlterId: boolean;
   vouchersAlterId: boolean;
   isChanged: boolean;
@@ -36,10 +39,13 @@ const TallyConfiguration: React.FC<Props> = ({
   setSalesOrderDate,
   setStartDate,
   onChangeVal,
-  handleMasterAlterIdChange,
   handleVoucherAlterIdChange,
+  handleProductAlterIdChange,
+  handleCustomerAlterIdChange,
   productCustomerAlterId,
   vouchersAlterId,
+  productAlterId,
+  customerAlterId,
   isChanged,
   latestAuditLogDate,
   masterAlterId,
@@ -143,8 +149,8 @@ const TallyConfiguration: React.FC<Props> = ({
               onChange={(e) => onChangeVal('frequency', e.target.value)}
               disabled={config?.syncType === 'Manual Sync'}
             >
-              <option value="1">Every 1 Minutes</option>
               <option value="5">Every 5 Minutes</option>
+              <option value="30">Every 30 Minutes</option>
               <option value="180">Every 3 Hours</option>
               <option value="720">Every 12 Hours</option>
               <option value="1440">Every 24 Hours</option>
@@ -202,12 +208,22 @@ const TallyConfiguration: React.FC<Props> = ({
                 <label>
                   <input
                     type="checkbox"
-                    checked={config.isSyncMaster}
+                    checked={config.isProductMaster}
                     onChange={(e) =>
-                      onChangeVal('isSyncMaster', e.target.checked)
+                      onChangeVal('isProductMaster', e.target.checked)
                     }
                   />
-                  Master Data
+                  Product Data
+                </label>
+                <label>
+                  <input
+                    type="checkbox"
+                    checked={config.isCustomerMaster}
+                    onChange={(e) =>
+                      onChangeVal('isCustomerMaster', e.target.checked)
+                    }
+                  />
+                  Customer Data
                 </label>
                 <label>
                   <input
@@ -224,13 +240,23 @@ const TallyConfiguration: React.FC<Props> = ({
             {/* )} */}
             <div>
               <div className="form-group">
-                <label htmlFor="masterAlterId">Master Alter ID:</label>
+                <label htmlFor="masterAlterId">product Alter ID:</label>
                 <input
                   type="text"
-                  id="masterAlterId"
+                  id="productAlterId"
                   placeholder="Enter"
-                  value={masterAlterId}
-                  onChange={handleMasterAlterIdChange}
+                  value={productAlterId}
+                  onChange={handleProductAlterIdChange}
+                />
+              </div>
+              <div className="form-group">
+                <label htmlFor="masterAlterId">Customer Alter ID:</label>
+                <input
+                  type="text"
+                  id="customerAlterId"
+                  placeholder="Enter"
+                  value={customerAlterId}
+                  onChange={handleCustomerAlterIdChange}
                 />
               </div>
 

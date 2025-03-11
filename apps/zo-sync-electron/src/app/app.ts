@@ -404,7 +404,7 @@ export default class App {
       }
     );
 
-    const getLatestAlterIdAndUpdate = (
+    const getLatestAlterIdAndUpdateCustomer = (
       type: string,
       data: any,
       workspaceId: string
@@ -435,15 +435,63 @@ export default class App {
           const savedPreferences = loadPreferences();
 
           if (
-            !savedPreferences?.TEMP_PRODUCT_CUSTOMER_ALTERID ||
-            !savedPreferences?.TEMP_PRODUCT_CUSTOMER_ALTERID[workspaceId] ||
-            savedPreferences?.TEMP_PRODUCT_CUSTOMER_ALTERID[workspaceId] <
+            !savedPreferences?.TEMP_CUSTOMER_ALTERID ||
+            !savedPreferences?.TEMP_CUSTOMER_ALTERID[workspaceId] ||
+            savedPreferences?.TEMP_CUSTOMER_ALTERID[workspaceId] <
               latestAlterId
           ) {
             savePreferences({
               ...savedPreferences,
-              TEMP_PRODUCT_CUSTOMER_ALTERID: {
-                ...savedPreferences.TEMP_PRODUCT_CUSTOMER_ALTERID,
+              TEMP_CUSTOMER_ALTERID: {
+                ...savedPreferences.TEMP_CUSTOMER_ALTERID,
+                [workspaceId]: latestAlterId,
+              },
+            });
+          }
+        }
+      });
+    };
+
+    const getLatestAlterIdAndUpdateProduct = (
+      type: string,
+      data: any,
+      workspaceId: string
+    ) => {
+      parser.parseString(data, (err, result) => {
+        if (err) {
+          console.error('Error parsing XML:', err);
+          return;
+        }
+
+        // console.log('result: ', result);
+
+        const stockItems =
+          result?.ENVELOPE?.BODY?.[0]?.DATA?.[0]?.COLLECTION?.[0]?.[type];
+
+        if (stockItems) {
+          // Extract all ALTERID values and convert to numbers
+          const alterIds = stockItems?.map((item) => {
+            return parseInt(item?.ALTERID?.[0]?._, 10);
+          });
+
+          console.log('Product - Customer ALTERID Values:', alterIds);
+
+          // Find the highest ALTERID
+          const latestAlterId = Math.max(...alterIds);
+          console.log('productAlterid', latestAlterId);
+
+          const savedPreferences = loadPreferences();
+
+          if (
+            !savedPreferences?.TEMP_PRODUCT_ALTERID ||
+            !savedPreferences?.TEMP_PRODUCT_ALTERID[workspaceId] ||
+            savedPreferences?.TEMP_PRODUCT_ALTERID[workspaceId] <
+              latestAlterId
+          ) {
+            savePreferences({
+              ...savedPreferences,
+              TEMP_PRODUCT_ALTERID: {
+                ...savedPreferences.TEMP_PRODUCT_ALTERID,
                 [workspaceId]: latestAlterId,
               },
             });
@@ -467,7 +515,7 @@ export default class App {
           });
 
           if (response?.data) {
-            getLatestAlterIdAndUpdate('LEDGER', response?.data, workspaceId);
+            getLatestAlterIdAndUpdateCustomer('LEDGER', response?.data, workspaceId);
             return response?.data;
           }
 
@@ -494,7 +542,7 @@ export default class App {
           });
 
           if (response?.data) {
-            getLatestAlterIdAndUpdate('STOCKITEM', response?.data, workspaceId);
+            getLatestAlterIdAndUpdateProduct('STOCKITEM', response?.data, workspaceId);
             return response?.data;
           }
 
@@ -690,15 +738,15 @@ export default class App {
         properties: ['openDirectory'],
         defaultPath: lastFolderPath || app.getPath('documents'),
       });
-    
+
       if (result.canceled) {
         return { success: false, folderPath: null };
       }
-    
+
       lastFolderPath = result.filePaths[0];
       return { success: true, folderPath: result.filePaths[0] };
     });
-    
+
     ipcMain.handle('selectSalesFolder', async () => {
       const savedPreferences = loadPreferences();
       let lastSalesFolderPath = savedPreferences?.settings?.salesFolderPath;
@@ -706,11 +754,11 @@ export default class App {
         properties: ['openDirectory'],
         defaultPath: lastSalesFolderPath || app.getPath('documents'),
       });
-    
+
       if (result.canceled) {
         return { success: false, salesFolderPath: null };
       }
-    
+
       lastSalesFolderPath = result.filePaths[0];
       return { success: true, salesFolderPath: result.filePaths[0] };
     });
@@ -720,7 +768,7 @@ export default class App {
       try {
         const allFiles = readdirSync(folderPath);
         const validFiles = [];
-    
+
         const savedPreferences = loadPreferences();
         const {
           isSyncCustomer,
@@ -730,7 +778,7 @@ export default class App {
           isSyncLedger,
           isAll,
         } = savedPreferences?.settings || {};
-    
+
         const masterSyncMap = {
           CUSTOMER_MASTER: isSyncCustomer,
           PRODUCT_MASTER: isSyncProducts,
@@ -738,20 +786,20 @@ export default class App {
           INVOICE_INBOUND: isSyncInvoices,
           LEDGER_DETAILS: isSyncLedger,
         };
-    
+
         for (const file of allFiles) {
           const extension = file.split('.').pop()?.toLowerCase();
           if (!['csv', 'xls', 'xlsx'].includes(extension)) continue;
-    
+
           let shouldIncludeFile = isAll;
-    
+
           if (!isAll) {
             const isCustomerFile = /customer/i.test(file);
             const isProductFile = /product/i.test(file);
             const isPriceListFile = /pricelist/i.test(file);
             const isInvoiceFile = /invoice/i.test(file);
             const isLedgerFile = /ledger/i.test(file);
-    
+
             shouldIncludeFile =
               (masterSyncMap['CUSTOMER_MASTER'] && isCustomerFile) ||
               (masterSyncMap['PRODUCT_MASTER'] && isProductFile) ||
@@ -759,14 +807,14 @@ export default class App {
               (masterSyncMap['INVOICE_INBOUND'] && isInvoiceFile) ||
               (masterSyncMap['LEDGER_DETAILS'] && isLedgerFile);
           }
-    
+
           if (!shouldIncludeFile) continue;
-    
+
           validFiles.push(file);
         }
-    
+
         console.log('Filtered files: ', validFiles);
-    
+
         if (validFiles.length === 0) {
           return {
             success: false,
@@ -774,31 +822,17 @@ export default class App {
             files: null,
           };
         }
-    
-        const backupFolder = path.join(folderPath, 'backup');
-        if (!existsSync(backupFolder)) {
-          mkdirSync(backupFolder);
-        }
-    
+
         const temp = await Promise.all(
           validFiles.map(async (file) => {
             const uploadedFile = path.join(folderPath, file);
             console.log('Processing file: ', file);
-    
-            const newPath = path.join(backupFolder, file);
-    
+
             try {
-              renameSync(uploadedFile, newPath);
-              console.log(`Moved file: ${file} → ${newPath}`);
-            } catch (error) {
-              console.error(`Error moving file ${file}:`, error);
-            }
-    
-            try {
-              const blob = await convertToBlob(newPath);
+              const blob = await convertToBlob(uploadedFile);
               const base64Content = await blobToBase64(blob);
               console.log('Blob: ', blob);
-    
+
               const ext = path.extname(file);
               const fileType =
                 ext === '.csv'
@@ -806,7 +840,7 @@ export default class App {
                   : ext === '.xls' || ext === '.xlsx'
                   ? 'application/vnd.ms-excel'
                   : 'unknown';
-    
+
               return {
                 fileName: file,
                 base64Content,
@@ -818,7 +852,7 @@ export default class App {
             }
           })
         );
-    
+
         return {
           success: true,
           message: 'Files processed and uploaded successfully.',
@@ -833,10 +867,6 @@ export default class App {
         };
       }
     });
-    
-    
-    
-    
 
     ipcMain.handle('moveLocalFiles', async (event, { folderPath }) => {
       try {
@@ -913,13 +943,16 @@ export default class App {
             /_\d{4}-\d{2}-\d{2}_\d{2}-\d{2}-\d{2}-\d{3}$/,
             ''
           );
+          console.log('baseName', baseName);
 
           const newFileName = `${baseName}_${timestamp}${ext}`;
           const newPath = path.join(backupFolder, newFileName);
+          console.log('newFileName', newFileName);
 
           try {
             renameSync(filePath, newPath);
             console.log(`Moved file: ${file} → ${newFileName}`);
+            console.log(`Hellloooooo file: ${file} → ${newFileName}`);
           } catch (error) {
             console.error(`Error moving file ${file}:`, error);
           }
@@ -979,19 +1012,19 @@ export default class App {
       console.log('savedPreferences: ', savedPreferences);
 
       if (
-        savedPreferences?.TEMP_PRODUCT_CUSTOMER_ALTERID &&
-        savedPreferences?.TEMP_PRODUCT_CUSTOMER_ALTERID[workspaceId]
+        savedPreferences?.TEMP_PRODUCT_ALTERID &&
+        savedPreferences?.TEMP_PRODUCT_ALTERID[workspaceId]
       ) {
         console.log(
-          'savedPreferences?.TEMP_PRODUCT_CUSTOMER_ALTERID: ',
-          savedPreferences?.TEMP_PRODUCT_CUSTOMER_ALTERID
+          'savedPreferences?.TEMP_PRODUCT_ALTERID: ',
+          savedPreferences?.TEMP_PRODUCT_ALTERID
         );
         savePreferences({
           ...savedPreferences,
-          PRODUCT_CUSTOMER_ALTERID: {
-            ...savedPreferences.PRODUCT_CUSTOMER_ALTERID,
+          PRODUCT_ALTERID: {
+            ...savedPreferences.PRODUCT_ALTERID,
             [workspaceId]:
-              savedPreferences?.TEMP_PRODUCT_CUSTOMER_ALTERID[workspaceId],
+              savedPreferences?.TEMP_PRODUCT_ALTERID[workspaceId],
           },
         });
       }
@@ -1017,10 +1050,35 @@ export default class App {
       }
     });
 
+    ipcMain.handle('setAlterId3', (event, { workspaceId }) => {
+      console.log('called setAlterId');
+      const savedPreferences = loadPreferences();
+
+      console.log('savedPreferences: ', savedPreferences);
+
+      if (
+        savedPreferences?.TEMP_CUSTOMER_ALTERID &&
+        savedPreferences?.TEMP_CUSTOMER_ALTERID[workspaceId]
+      ) {
+        console.log(
+          'savedPreferences?.TEMP_CUSTOMER_ALTERID: ',
+          savedPreferences?.TEMP_CUSTOMER_ALTERID
+        );
+        savePreferences({
+          ...savedPreferences,
+          CUSTOMER_ALTERID: {
+            ...savedPreferences.CUSTOMER_ALTERID,
+            [workspaceId]:
+              savedPreferences?.TEMP_CUSTOMER_ALTERID[workspaceId],
+          },
+        });
+      }
+    });
+
     let currentCronJob: ScheduledTask | null = null;
     let currentCronJobSyncNow: ScheduledTask | null = null;
-    let currentCronJobTallySalesOrder : ScheduledTask | null = null;
-    let currentCronJobCustomSalesOrder : ScheduledTask | null = null;
+    let currentCronJobTallySalesOrder: ScheduledTask | null = null;
+    let currentCronJobCustomSalesOrder: ScheduledTask | null = null;
 
     function initializeSyncJob() {
       const savedPreferencesconfig = loadPreferences();
@@ -1076,7 +1134,7 @@ export default class App {
     function initializeTallySalesOrderSync() {
       console.log('iam in');
       const savedPreferencesConfig = loadPreferences();
-    
+
       if (
         savedPreferencesConfig.settings.syncType === 'Automatic Sync' &&
         savedPreferencesConfig.userData.selectedErpType === 'TALLY' &&
@@ -1092,28 +1150,30 @@ export default class App {
         }
       }
     }
-    
+
     function setupTallySalesOrderCronJob(frequencyInMinutes: number) {
       const cronExpression = `*/${frequencyInMinutes} * * * *`;
-    
+
       if (currentCronJobTallySalesOrder) {
-        console.log('Stopping existing cron job before scheduling a new one for Tally Sales Order');
+        console.log(
+          'Stopping existing cron job before scheduling a new one for Tally Sales Order'
+        );
         currentCronJobTallySalesOrder.stop();
         currentCronJobTallySalesOrder = null;
       }
-    
+
       currentCronJobTallySalesOrder = cron.schedule(cronExpression, () => {
         console.log(
           `Cron job triggered every ${frequencyInMinutes} minutes for Tally Sales Order`
         );
         triggerTallySalesOrderSync();
       });
-    
+
       console.log(
         `Scheduled new cron job to run every ${frequencyInMinutes} minutes for Tally Sales Order`
       );
     }
-    
+
     function triggerTallySalesOrderSync() {
       const mainWindow = App.mainWindow;
       if (mainWindow && mainWindow.webContents) {
@@ -1128,7 +1188,7 @@ export default class App {
     function initializeCustomSalesOrderSync() {
       console.log('iam in custom');
       const savedPreferencesConfig = loadPreferences();
-    
+
       if (
         savedPreferencesConfig.settings.syncType === 'Automatic Sync' &&
         savedPreferencesConfig.userData.selectedErpType === 'CUSTOM' &&
@@ -1144,28 +1204,30 @@ export default class App {
         }
       }
     }
-    
+
     function setupCustomSalesOrderCronJob(frequencyInMinutes: number) {
       const cronExpression = `*/${frequencyInMinutes} * * * *`;
-    
+
       if (currentCronJobCustomSalesOrder) {
-        console.log('Stopping existing cron job before scheduling a new one for custom Sales Order');
+        console.log(
+          'Stopping existing cron job before scheduling a new one for custom Sales Order'
+        );
         currentCronJobCustomSalesOrder.stop();
         currentCronJobCustomSalesOrder = null;
       }
-    
+
       currentCronJobCustomSalesOrder = cron.schedule(cronExpression, () => {
         console.log(
           `Cron job triggered every ${frequencyInMinutes} minutes for custom Sales Order`
         );
         triggerCustomSalesOrderSync();
       });
-    
+
       console.log(
         `Scheduled new cron job to run every ${frequencyInMinutes} minutes for custom Sales Order`
       );
     }
-    
+
     function triggerCustomSalesOrderSync() {
       const mainWindow = App.mainWindow;
       if (mainWindow && mainWindow.webContents) {
@@ -1176,7 +1238,6 @@ export default class App {
         console.error('Main window not found!');
       }
     }
-    
 
     function initializeSyncNowJob() {
       const savedPreferencesconfig = loadPreferences();
@@ -1235,8 +1296,10 @@ export default class App {
     ipcMain.handle('saveSalesOrdersCSV', async (_event, data) => {
       const savedPreferencesconfig = loadPreferences();
       console.log('savedPreferencesconfiged', savedPreferencesconfig);
-      const selectedFolderPath = savedPreferencesconfig?.settings?.salesFolderPath;
-      const latestAuditLogDate = savedPreferencesconfig?.settings?.latestAuditLogDate;
+      const selectedFolderPath =
+        savedPreferencesconfig?.settings?.salesFolderPath;
+      const latestAuditLogDate =
+        savedPreferencesconfig?.settings?.latestAuditLogDate;
       console.log('SalesselectedFolderPath', selectedFolderPath);
 
       if (!selectedFolderPath) {
@@ -1256,13 +1319,14 @@ export default class App {
         const worksheet = XLSX.utils.json_to_sheet(data);
         const csvContent = XLSX.utils.sheet_to_csv(worksheet);
 
-        const timestamp = latestAuditLogDate ? latestAuditLogDate.replace(/[:]/g, '-') : '';
-        console.log('timestamp',timestamp);
-        const temp = timestamp ? `SalesOrders_${timestamp}.csv` : `SalesOrders.csv`;
-        const filePath = path.join(
-          salesOrderFolderPath,
-          temp
-        );
+        const timestamp = latestAuditLogDate
+          ? latestAuditLogDate.replace(/[:]/g, '-')
+          : '';
+        console.log('timestamp', timestamp);
+        const temp = timestamp
+          ? `SalesOrders_${timestamp}.csv`
+          : `SalesOrders.csv`;
+        const filePath = path.join(salesOrderFolderPath, temp);
 
         fs.writeFileSync(filePath, csvContent, 'utf8');
 
