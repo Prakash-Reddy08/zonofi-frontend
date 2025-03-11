@@ -93,6 +93,7 @@
     "react-native-contacts": "*",
     "prop-types": "*",
     "react-native-color-matrix-image-filters": "*",
-    "@react-native-camera-roll/camera-roll": "*"
+    "@react-native-camera-roll/camera-roll": "*",
+    "@bugsnag/react-native": "*"
   }
 }

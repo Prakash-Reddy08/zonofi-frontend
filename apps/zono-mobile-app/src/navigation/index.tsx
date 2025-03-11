@@ -55,6 +55,7 @@ import { getConfigValue } from '@zonofi/common';
 import { isNull } from 'lodash';
 import { CampaignStack } from './campaign-stack';
 import { SalesStack } from './sales-stack';
+import Bugsnag from '@bugsnag/react-native';
 
 const RootStack = createNativeStackNavigator<RootStackParamList>();
 
@@ -156,6 +157,7 @@ export const RootNavigator = () => {
     if (userId) {
       pubnub.setUUID(userId);
       NewRelic.setUserId(userId);
+      Bugsnag.setUser(userId);
     }
   }, [userId]);
 
