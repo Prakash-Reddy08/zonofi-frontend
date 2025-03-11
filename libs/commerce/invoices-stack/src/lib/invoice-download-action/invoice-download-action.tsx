@@ -3,36 +3,22 @@ import {
   AlertMessage,
   Button,
   CheckListItem,
-  CustomPopUp,
-  CustomSvg,
   SHARED_SVGS,
   ThemeContext,
-  colors,
 } from '@zonofi/shared';
-import {
-  StyleSheet,
-  Text,
-  View,
-  Image,
-  TouchableOpacity,
-  ActivityIndicator,
-} from 'react-native';
+import { StyleSheet, Text, View, Image } from 'react-native';
 
 import { SVGS } from '@zonofi/commerce-design-system';
 import {
   dispatch,
   getPrincipalWorkspaceDetails,
   updateChatActionDrawer,
-  updateCurrentChannel,
   useAppSelector,
   useDownloadOrderInvoiceMutation,
 } from '@zonofi/seller-rtk-store';
 import { CustomFooter } from '@zonofi/commerce-design-system';
 import Icon from 'react-native-easy-icon';
-import { KebabMenu } from '@zonofi/zo-components';
-import { ChannelCustomType, useGetPaginatedThreadsList } from '@zonofi/chats-common';
 import { ChatActionType } from '@zonofi/common';
-import { Menu } from '@mui/material';
 import { InvoicesKebabMenu } from './invoices-kebab-menu';
 
 export interface SelectedInvoiceIds {
@@ -53,7 +39,7 @@ interface Props {
   isFooter?: boolean;
   selectedInvoiceIds: SelectedInvoiceIds[];
   fromDetails?: boolean;
-  onOpenSendPRDrawer?: () => void
+  onOpenSendPRDrawer?: () => void;
 }
 
 enum DownloadType {
@@ -72,7 +58,7 @@ export const InvoiceDownloadAction: React.FC<Props> = ({
   isFooter = false,
   selectedInvoiceIds,
   fromDetails = false,
-  onOpenSendPRDrawer
+  onOpenSendPRDrawer,
 }) => {
   const { theme } = useContext(ThemeContext);
   const [highlight, setHighlight] = useState(false);
@@ -204,14 +190,16 @@ export const InvoiceDownloadAction: React.FC<Props> = ({
       text: 'Send Payment Request',
       icon: SHARED_SVGS.SendArrowBlack,
       onClick: (inviteId: string) => {
-        onOpenSendPRDrawer()
-        dispatch(updateChatActionDrawer({
-        open: true,
-        type: ChatActionType.SEND_INVOICES,
-      }))},
+        onOpenSendPRDrawer?.();
+        dispatch(
+          updateChatActionDrawer({
+            open: true,
+            type: ChatActionType.SEND_INVOICES,
+          })
+        );
+      },
     },
   ];
-
 
   return isFooter ? (
     <CustomFooter
@@ -312,7 +300,7 @@ export const InvoiceDownloadAction: React.FC<Props> = ({
       top={'60%'}
     />
   ) : (
-    <InvoicesKebabMenu options={kebabMenuOptions}/>
+    <InvoicesKebabMenu options={kebabMenuOptions} />
   );
 };
 
