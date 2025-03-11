@@ -14,14 +14,16 @@ import {
 import {
   getConfigByTableKey,
   getWorkspaces,
+  ListInputItemOptions,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
-import { wabaUserComponent } from './components/wabaUserComponent';
+import { useWabaUserComponent } from './components/wabaUserComponent';
 
 import { WabaUserDrawer } from './components/WabaUserDrawer';
 import { GetString } from '@zonofi/zo-components';
 
 export const WabaUserScreen: React.FC = () => {
+  const tabs = ['WABA List', 'Master Templates'];
   const [successModal, setSuccessModal] = useState<boolean>(true);
   const { theme } = useContext(ThemeContext);
   const columnConfig = useAppSelector(getConfigByTableKey('wabaUser'));
@@ -31,82 +33,12 @@ export const WabaUserScreen: React.FC = () => {
     wabakebabMenuOptions,
     setVersionUpgradeDrawer,
     versionUpgradeDrawer,
-  } = wabaUserComponent();
+    selectedTab,
+    setSelectedTab,
+    initialUsers,
+    setInitialUsers,
+  } = useWabaUserComponent();
 
-  const data = [
-    {
-      principal: 'John Doe',
-      wabaphonenumber: '+1234567890',
-      wabaId: 'WABA001',
-      projectName: 'Project Alpha',
-      currentVersion: '1.0.0',
-      newVersion: '1.1.0',
-      action: 'Update',
-    },
-    {
-      principal: 'Jane Smith',
-      wabaphonenumber: '+1987654321',
-      wabaId: 'WABA002',
-      projectName: 'Project Beta',
-      currentVersion: '2.3.1',
-      newVersion: '2.4.0',
-      action: 'Update',
-    },
-    {
-      principal: 'Alice Johnson asit biswal Css ',
-      wabaphonenumber: '+1122334455',
-      wabaId: 'WABA003',
-      projectName: 'Project Gamma',
-      currentVersion: '3.5.2',
-      newVersion: '3.6.0',
-      action: 'Review',
-    },
-    {
-      principal: 'Bob Brown',
-      wabaphonenumber: '+2233445566',
-      wabaId: 'WABA004',
-      projectName: 'Project Delta',
-      currentVersion: '4.0.0',
-      newVersion: '4.1.2',
-      action: 'Pending',
-    },
-    {
-      principal: 'Charlie White',
-      wabaphonenumber: '+3344556677',
-      wabaId: 'WABA005',
-      projectName: 'Project Epsilon',
-      currentVersion: '5.2.1',
-      newVersion: '5.3.0',
-      action: 'Update',
-    },
-    {
-      principal: 'Daniel Green',
-      wabaphonenumber: '+4455667788',
-      wabaId: 'WABA006',
-      projectName: 'Project Zeta',
-      currentVersion: '6.1.3',
-      newVersion: '6.2.5',
-      action: 'Approved',
-    },
-    {
-      principal: 'Ella Black',
-      wabaphonenumber: '+5566778899',
-      wabaId: 'WABA007',
-      projectName: 'Project Eta',
-      currentVersion: '7.0.2',
-      newVersion: '7.1.0',
-      action: 'Review',
-    },
-    {
-      principal: 'Frank Wilson',
-      wabaphonenumber: '+6677889900',
-      wabaId: 'WABA008',
-      projectName: 'Project Theta',
-      currentVersion: '8.4.0',
-      newVersion: '8.5.1',
-      action: 'Pending',
-    },
-  ];
   return (
     <>
       <ListingPageBaseLayout
@@ -115,19 +47,40 @@ export const WabaUserScreen: React.FC = () => {
           theme.table.linearGradient.secondary,
         ])}
       >
-        <div
-          style={{
-            paddingLeft: '16px',
-            zIndex: 9,
-            marginTop: 8,
-            marginBottom: 8,
-          }}
-        >
+        <div style={{ paddingRight: 16, paddingLeft: 16 }}>
           <CustomHeader
-            heading={{ text: 'WABA List' }}
-            left={['heading']}
-            right={['pagination', 'break', 'other']}
-            filter={{}}
+            heading={{ text: 'WABA Templates' }}
+            left={['heading', 'tabs']}
+            right={[
+              'search',
+              'filter',
+              'break',
+              'refresh',
+              'break',
+              'pagination',
+            ]}
+            tabs={{
+              selectedTab: selectedTab,
+              setSelectedTab: setSelectedTab,
+              tabContent: tabs,
+              tabStyles: selectedTab
+                ? {
+                    backgroundColor: '#32A7E8 !important',
+                    color: 'white !important',
+                  }
+                : {
+                    backgroundColor: 'transparent !important',
+                    color: 'black !important',
+                  },
+            }}
+            filter={{
+              listInputItemOptions: [
+                ListInputItemOptions.TemplateStatus,
+                ListInputItemOptions.Language,
+                ListInputItemOptions.TemplateCategory,
+              ],
+              stringInputItemOptions: [],
+            }}
             // pagination={{
             //   pageNo,
             //   pageSize,
@@ -147,11 +100,12 @@ export const WabaUserScreen: React.FC = () => {
             //   placeholderText: 'Search by user, mobile number and email Id',
             //   searchKeyboardHandler: false,
             // }}
+            // extraJSXElements={selectedTab ? [<CreateTemplate />] : []}
           />
           <AppliedSmartFilterView />
           <WabaUserList
             columnConfig={columnConfig}
-            userList={data}
+            userList={initialUsers}
             wabakebabMenuOptions={wabakebabMenuOptions}
           />
         </div>
