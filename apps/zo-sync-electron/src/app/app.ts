@@ -1083,6 +1083,7 @@ export default class App {
     function initializeSyncJob() {
       const savedPreferencesconfig = loadPreferences();
       console.log('Configsed:', savedPreferencesconfig);
+      console.log("triggered")
 
       if (
         savedPreferencesconfig.settings.syncType === 'Automatic Sync' &&
@@ -1132,7 +1133,7 @@ export default class App {
     }
 
     function initializeTallySalesOrderSync() {
-      console.log('iam in');
+      // console.log('iam in');
       const savedPreferencesConfig = loadPreferences();
 
       if (
@@ -1186,7 +1187,7 @@ export default class App {
     }
 
     function initializeCustomSalesOrderSync() {
-      console.log('iam in custom');
+      // console.log('iam in custom');
       const savedPreferencesConfig = loadPreferences();
 
       if (

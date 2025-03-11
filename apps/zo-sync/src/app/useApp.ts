@@ -37,34 +37,36 @@ export const useApp = () => {
         config,
       });
 
-      const blob1 = new Blob([combinedXmlDataProductsCustomers], {
-        type: 'application/xml',
-      });
-      const formData1 = new FormData();
-      formData1.append('files', blob1, 'tally.xml');
-      // toast.info('Initiated uploading Products & Customers');
-      await erpFileUploadAPI({
-        params: {
-          syncType: 'Automatic',
-          erpSystemCode,
-          companyCode : companyCode,
-        },
-        workspaceId: SellerworkspaceId,
-        body: formData1,
-      })
-        ?.unwrap()
-        ?.then((res) => {
-          console.log('product-customer upload file response: ', res);
-
-          // toast.success('Successfully synced Products & Customers');
-
-          // @ts-ignore
-          window.electron.setAlterId1({ workspaceId: workspaceId });
-          // @ts-ignore
-          window.electron.setAlterId2({ workspaceId: workspaceId });
-           // @ts-ignore
-           window.electron.setAlterId3({ workspaceId: workspaceId });
+      if (!isNull(combinedXmlDataProductsCustomers)) {
+        const blob1 = new Blob([combinedXmlDataProductsCustomers], {
+          type: 'application/xml',
         });
+        const formData1 = new FormData();
+        formData1.append('files', blob1, 'tally.xml');
+        // toast.info('Initiated uploading Products & Customers');
+        await erpFileUploadAPI({
+          params: {
+            syncType: 'Automatic',
+            erpSystemCode,
+            companyCode: companyCode,
+          },
+          workspaceId: SellerworkspaceId,
+          body: formData1,
+        })
+          ?.unwrap()
+          ?.then((res) => {
+            console.log('product-customer upload file response: ', res);
+
+            // toast.success('Successfully synced Products & Customers');
+
+            // @ts-ignore
+            window.electron.setAlterId1({ workspaceId: workspaceId });
+            // @ts-ignore
+            window.electron.setAlterId2({ workspaceId: workspaceId });
+            // @ts-ignore
+            window.electron.setAlterId3({ workspaceId: workspaceId });
+          });
+      }
 
       const uploadVoucherDataCallback = async (data) => {
         const blob2 = new Blob([data], {
@@ -72,12 +74,12 @@ export const useApp = () => {
         });
         const formData2 = new FormData();
         formData2.append('files', blob2, 'tally.xml');
-        // toast.info('Initiated uploading Invoices');
+        toast.info('Initiated uploading Invoices');
         await erpFileUploadAPI({
           params: {
             syncType: 'Automatic',
             erpSystemCode,
-            companyCode : companyCode,
+            companyCode: companyCode,
           },
           workspaceId: SellerworkspaceId,
           body: formData2,
@@ -91,8 +93,8 @@ export const useApp = () => {
             window.electron.setAlterId1({ workspaceId: workspaceId });
             // @ts-ignore
             window.electron.setAlterId2({ workspaceId: workspaceId });
-             // @ts-ignore
-             window.electron.setAlterId3({ workspaceId: workspaceId });
+            // @ts-ignore
+            window.electron.setAlterId3({ workspaceId: workspaceId });
           });
       };
 
