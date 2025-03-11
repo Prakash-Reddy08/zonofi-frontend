@@ -114,24 +114,24 @@ export const useApp = () => {
     }
   };
 
-  useEffect(() => {
-    // @ts-ignore
-    if (window.electron) {
-      console.log('window.electron is available');
-      console.log('electron called ', Math.random());
-      // @ts-ignore
-      window.electron.onSyncData(SyncData);
-    } else {
-      console.error('window.electron is not available!');
-    }
-    return () => {
-      // @ts-ignore
-      if (window.electron) {
-        // @ts-ignore
-        window.electron.removeSyncDataListener(SyncData);
-      }
-    };
-  }, []);
+  // useEffect(() => {
+  //   // @ts-ignore
+  //   if (window.electron) {
+  //     console.log('window.electron is available');
+  //     console.log('electron called ', Math.random());
+  //     // @ts-ignore
+  //     window.electron.onSyncData(SyncData);
+  //   } else {
+  //     console.error('window.electron is not available!');
+  //   }
+  //   return () => {
+  //     // @ts-ignore
+  //     if (window.electron) {
+  //       // @ts-ignore
+  //       window.electron.removeSyncDataListener(SyncData);
+  //     }
+  //   };
+  // }, []);
 
   return {};
 };

@@ -46,6 +46,26 @@ export const useCompanies = () => {
   const navigate = useNavigate();
 
   useEffect(() => {
+    console.log('james bond');
+    // @ts-ignore
+    if (window.electron) {
+      console.log('window.electron is available');
+      console.log('electron called ', Math.random());
+      // @ts-ignore
+      window.electron.onSyncData(SyncData);
+    } else {
+      console.error('window.electron is not available!');
+    }
+    return () => {
+      // @ts-ignore
+      if (window.electron) {
+        // @ts-ignore
+        window.electron.removeSyncDataListener(SyncData);
+      }
+    };
+  }, []);
+
+  useEffect(() => {
     // @ts-ignore
     if (window.electron) {
       console.log('window.electron is available for tally sales order');
@@ -535,7 +555,7 @@ export const useCompanies = () => {
     } catch (error) {
       console.error('Error in API calls or combining XML data: ', error);
     } finally {
-      if (erpSystemCode === 'TALLY') {
+      if (erpSystemCode === 'TALLY' && config.syncType  === 'Manual Sync' ) {
         navigate('/home?screen=syncHistory');
         fetchData();
       }
