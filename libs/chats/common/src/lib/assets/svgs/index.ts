@@ -6,7 +6,6 @@ import InfoIconNative from './info.svg';
 import WhatsappIcon from './whatsapp-icon.svg';
 import ZoeyIcon from './zoey-icon.svg';
 import ChatBackground from './chat-background.svg';
-import TemplateBackground from './template-background.svg';
 import { ReactComponent as ArrowDownWeb } from './arrow-down.svg';
 import ArrowDownNative from './arrow-down.svg';
 import { ReactComponent as ForwardArrowWeb } from './forward.svg';
@@ -107,7 +106,7 @@ import { ReactComponent as OrderedWeb } from './ordered.svg';
 import ExpandEmojies from './ExpandEmojies.svg';
 import ExpandEmojiesSelected from './ExpandEmojiesSelected.svg';
 import HamburgerMenu from './HamburgerMenu.svg';
-import { ReactComponent as TagBlackOutline} from './tag-black-outline.svg';
+import { ReactComponent as TagBlackOutline } from './tag-black-outline.svg';
 // import LoadMoreEmojies from './LoadMoreEmojies.svg';
 
 export const ChatSVGS = {
@@ -118,7 +117,6 @@ export const ChatSVGS = {
   WhatsappIcon,
   ZoeyIcon,
   // LoadMoreEmojies: LoadMoreEmojies,
-  TemplateBackground,
   ChatBackground,
   ArrowDown: isWeb() ? ArrowDownWeb : ArrowDownNative,
   Forward: isWeb() ? ForwardArrowWeb : ForwardArrowNative,
