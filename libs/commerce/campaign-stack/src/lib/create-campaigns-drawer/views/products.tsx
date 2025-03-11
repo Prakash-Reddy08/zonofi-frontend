@@ -10,6 +10,7 @@ import {
   TableSkeleton,
   Tag,
   EmptyView,
+  globalStyles,
 } from '@zonofi/shared';
 import React from 'react';
 import { useProductsList } from '../hooks/useProductsList';

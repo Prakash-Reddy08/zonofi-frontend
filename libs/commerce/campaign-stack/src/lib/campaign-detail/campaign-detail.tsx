@@ -168,6 +168,7 @@ export const CampaignDetail = () => {
           }}
         />
       )}
+
       {isDetailsUpdated && (
         <CampaignLatestInfoToast
           message={`You've updated the campaign details!${
@@ -261,12 +262,13 @@ export const CampaignDetail = () => {
         (selectedTab === 'Products' &&
           productsdata?.selectedIds?.length > 0)) && (
         <CustomFooter
+          // position=''
           left={
             <div style={{ display: 'flex', alignItems: 'center' }}>
               <GetString
                 text={
                   selectedTab === 'Customers'
-                    ? `${customersData?.selectedIds?.length} Customers  Selected`
+                    ? `${customersData?.selectedIds?.length} Customers Selected`
                     : `${productsdata?.selectedIds?.length} Products Selected`
                 }
                 fontColor="#FFFFFF"
@@ -491,7 +493,7 @@ export const CampaignDetail = () => {
         headingStyle={{ fontSize: 14, color: '#000000', fontWeight: 600 }}
         contentStyle={{ fontSize: 16, fontWeight: 400, color: '#595959' }}
         imageContent={
-          <img src={SHARED_SVGS?.CampaginSuccessSvg} alt="campaginSuccess" />
+          <img src={SHARED_SVGS?.CampaginSuccessSvg} alt="campaginSuccess"  />
         }
       />
       {(customersData?.segmentType || segmentDrawerType) && (
