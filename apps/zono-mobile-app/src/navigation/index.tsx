@@ -152,14 +152,16 @@ export const RootNavigator = () => {
     secretKey: getConfigValue('PUBNUB_SECRET_KEY'),
     userId: userId || PubNub.generateUUID(),
   });
+  const isBugsnagStarted = Bugsnag.isStarted();
+  const isNewrelicStarted = NewRelic.isAgentStarted();
 
   React.useEffect(() => {
     if (userId) {
       pubnub.setUUID(userId);
-      NewRelic.setUserId(userId);
-      Bugsnag.setUser(userId);
+      if (isNewrelicStarted) NewRelic.setUserId(userId);
+      if (isBugsnagStarted) Bugsnag.setUser(userId);
     }
-  }, [userId]);
+  }, [userId, isNewrelicStarted, isBugsnagStarted]);
 
   const { onMessagingInitialNotification } = useNotificationServices();
 
