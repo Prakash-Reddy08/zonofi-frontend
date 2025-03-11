@@ -401,7 +401,6 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
         className="whatsapp-manager__title primary-font-semibold"
         sx={{
           fontFamily: 'Segoe-UI',
-         
         }}
       >
         WhatsApp Account Manager
