@@ -25,7 +25,7 @@ interface SellerHomeProps {
   isRefetch: boolean;
 }
 
-export const SellerHome: React.FC<SellerHomeProps> = memo(
+const SellerHome: React.FC<SellerHomeProps> = memo(
   ({ dateRange, isRefetch }) => {
     const {
       revenueReportData,
@@ -85,3 +85,5 @@ export const SellerHome: React.FC<SellerHomeProps> = memo(
     );
   }
 );
+
+export default SellerHome;

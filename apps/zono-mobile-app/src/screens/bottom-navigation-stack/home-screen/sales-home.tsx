@@ -26,7 +26,7 @@ interface SalesHomeProps {
   showActiveCheckinModal: () => void;
 }
 
-export const SalesHome: React.FC<SalesHomeProps> = memo(
+const SalesHome: React.FC<SalesHomeProps> = memo(
   ({ dateRange, isRefetch, openClockInModal, showActiveCheckinModal }) => {
     const currentVisitId = useAppSelector(getActiveVisitId);
 
@@ -89,3 +89,5 @@ export const SalesHome: React.FC<SalesHomeProps> = memo(
     );
   }
 );
+
+export default SalesHome;
