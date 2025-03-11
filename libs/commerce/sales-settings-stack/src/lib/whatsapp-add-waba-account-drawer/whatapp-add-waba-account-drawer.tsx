@@ -103,9 +103,6 @@ export const WhatsappAddWabaAccountDrawer: React.FC<
                     backgroundColor: disabled ? '#F0F0F0' : '#FFFFFF',
                     fontSize: 14,
                   }}
-                  customZoContainerStyle={{
-                    gap: 2,
-                  }}
                 />
               </div>
               <ZoInputText
