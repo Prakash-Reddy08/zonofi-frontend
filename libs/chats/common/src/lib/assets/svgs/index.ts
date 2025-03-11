@@ -5,7 +5,7 @@ import { ReactComponent as InfoIconWeb } from './info.svg';
 import InfoIconNative from './info.svg';
 import WhatsappIcon from './whatsapp-icon.svg';
 import ZoeyIcon from './zoey-icon.svg';
-import ChatBackground from './chat-background.svg';
+import ChatBackground from './chat-background-small.svg';
 import { ReactComponent as ArrowDownWeb } from './arrow-down.svg';
 import ArrowDownNative from './arrow-down.svg';
 import { ReactComponent as ForwardArrowWeb } from './forward.svg';
