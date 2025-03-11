@@ -67,61 +67,64 @@ const CustomConfiguration: React.FC<Props> = ({
     )
   );
 
+  const mastersData = [
+    {
+      icon: ZO_SVGS.CustomerSettings,
+      name: 'Customers',
+      isMapped: isCustomerMapped,
+    },
+    {
+      icon: ZO_SVGS.ProductSettings,
+      name: 'Products',
+      isMapped: isProductMapped,
+    },
+    {
+      icon: ZO_SVGS.InvoiceSettings,
+      name: 'Invoices',
+      isMapped: isInvoiceMapped,
+    },
+    {
+      icon: ZO_SVGS.LedgerSettings,
+      name: 'Ledgers',
+      isMapped: isLedgerMapped,
+    },
+    {
+      icon: ZO_SVGS.PriceList,
+      name: 'Price List',
+      isMapped: isPriceListMapped,
+    },
+  ];
+
   return (
     <>
-      {/* Tab Navigation
-      <div className="tab-navigation">
-        <div
-          className={`tab-item ${
-            activeTab === 'General Configuration' ? 'active' : ''
-          }`}
-          onClick={() => setActiveTab('General Configuration')}
-        >
-          <img
-            src={ZO_SVGS.Settings}
-            alt="Settings Icon"
-            className="settings-icon"
-          />
-          Configuration
-        </div>
-        <div
-          className={`tab-item ${
-            activeTab === 'Column Mapping' ? 'active' : ''
-          }`}
-          onClick={() => setActiveTab('Column Mapping')}
-        >
-          Column Mapping
-        </div>
-      </div> */}
-
       <NewSwitchTabs
         setSelectedTab={(val) => setActiveTab(val)}
         selectedTab={activeTab}
         tabs={tabs}
       />
 
-      <span className="line">line</span>
-
       {activeTab === 0 && (
         <div className="general-configuration">
           <div className="warning">
             <span className="step">
-              {unmappedColumns.length > 0 &&
-                `${unmappedColumns.join(', ')} columns are not mapped. `}
-              <span
-                className="click-here"
-                onClick={() => setActiveTab(1)}
-              >
-                Click here
-              </span>
-              {` to map them.`}
+              {unmappedColumns.length > 0 ? (
+                <>
+                  {`${unmappedColumns.join(', ')} columns are not mapped. `}
+                  <span className="click-here" onClick={() => setActiveTab(1)}>
+                    Click here
+                  </span>
+                  {` to map them.`}
+                </>
+              ) : (
+                'All Masters Mapped'
+              )}
             </span>
           </div>
           <div className="customTopSection">
             <h3 className="head">Automation</h3>
             <div className="form-groupTop">
               <div className="form-group">
-                <label>Sync Type</label>
+                <label>Sync Type:</label>
                 <div className="radio-group">
                   <label
                     className={`custom-radio ${
@@ -134,7 +137,6 @@ const CustomConfiguration: React.FC<Props> = ({
                       value="Automatic Sync"
                       checked={config?.syncType === 'Automatic Sync'}
                       onChange={(e) => onChangeVal('syncType', e.target.value)}
-                      disabled
                     />
                     <span className="radio-icon"></span>
                     Automatic Sync
@@ -157,12 +159,17 @@ const CustomConfiguration: React.FC<Props> = ({
                 </div>
               </div>
               <div className="form-group arrow" style={{ width: '420px' }}>
-                <label htmlFor="syncFrequency">Sync Frequency</label>
+                <label htmlFor="syncFrequency">Sync Frequency:</label>
                 <select
                   id="syncFrequency"
                   value={config?.frequency}
                   onChange={(e) => onChangeVal('frequency', e.target.value)}
-                  disabled={config?.syncType === 'Manual Sync'}
+                  disabled={config?.syncType !== 'Automatic Sync'}
+                  className={
+                    config?.syncType !== 'Automatic Sync'
+                      ? 'disabled-select'
+                      : ''
+                  }
                 >
                   <option value="1">Every 1 Minute</option>
                   <option value="5">Every 5 Minutes</option>
@@ -178,7 +185,7 @@ const CustomConfiguration: React.FC<Props> = ({
             <h3 className="head">Import</h3>
             <div className="form-groupTop">
               <div className="form-group">
-                <label htmlFor="path">Folder Path</label>
+                <label htmlFor="path">Folder Path:</label>
                 <input
                   type="text"
                   id="path"
@@ -200,7 +207,7 @@ const CustomConfiguration: React.FC<Props> = ({
 
               {/* Import Data Checkboxes */}
               <div className="custom-checkbox-group">
-                <label>Data</label>
+                <label>Data:</label>
                 <div className="checkbox-container">
                   {/* <label>
                     <input
@@ -271,14 +278,16 @@ const CustomConfiguration: React.FC<Props> = ({
             <h3 className="head">Export</h3>
             <div className="form-groupTop">
               <div className="form-group">
-                <label htmlFor="salesPath">Sales Order Folder Path</label>
+                <label htmlFor="salesOrderFolderPath">
+                  Sales Order Folder Path:
+                </label>
                 <input
                   type="text"
-                  id="salesPath"
+                  id="salesOrderFolderPath"
                   placeholder="Ex: D:/Documents/UserName/Desktop/Sales"
-                  value={config?.salesOrderFolderPath}
+                  value={config?.salesFolderPath}
                   onChange={(e) =>
-                    onChangeVal('salesOrderFolderPath', e.target.value)
+                    onChangeVal('salesFolderPath', e.target.value)
                   }
                 />
                 <button
@@ -288,7 +297,7 @@ const CustomConfiguration: React.FC<Props> = ({
                   type="button"
                 >
                   <span>
-                    {config?.salesOrderFolderPath
+                    {config?.salesFolderPath
                       ? 'Change Folder'
                       : 'Select Folder'}
                   </span>
@@ -297,7 +306,7 @@ const CustomConfiguration: React.FC<Props> = ({
 
               {/* Sales Order Date Picker */}
               <div className="form-group">
-                <label htmlFor="salesOrderDate">Sales Order Date</label>
+                <label htmlFor="salesOrderDate">Sales Order Date:</label>
                 <DatePicker
                   selected={salesOrderDate}
                   onChange={(date: Date | null) => {
@@ -330,7 +339,7 @@ const CustomConfiguration: React.FC<Props> = ({
               </div>
               {/* Export Data Checkbox */}
               <div className="form-group">
-                <label htmlFor="isSalesOrder">Data</label>
+                <label htmlFor="isSalesOrder">Data:</label>
                 <input
                   style={{ width: '14px' }}
                   type="checkbox"
@@ -364,76 +373,25 @@ const CustomConfiguration: React.FC<Props> = ({
               Step 2: Once Configured click on "Refresh".
             </span>
           </div>
-          <div className="customer">
-            <span className="cusIcon">
-              <img
-                src={ZO_SVGS.CustomerSettings}
-                alt="customerSettings"
-                height={40}
-                width={40}
-              />
-            </span>
-            <span className="masterContent">Customers</span>
-            <span className={isCustomerMapped ? 'mapped' : 'notMapped'}>
-              {isCustomerMapped ? 'Mapped' : 'Not Mapped'}
-            </span>
-          </div>
-          <div className="customer">
-            <span className="cusIcon">
-              <img
-                src={ZO_SVGS.ProductSettings}
-                alt="customerSettings"
-                height={40}
-                width={40}
-              />
-            </span>
-            <span className="masterContent">Products</span>
-            <span className={isProductMapped ? 'mapped' : 'notMapped'}>
-              {isProductMapped ? 'Mapped' : 'Not Mapped'}
-            </span>
-          </div>
-          <div className="customer">
-            <span className="cusIcon">
-              <img
-                src={ZO_SVGS.InvoiceSettings}
-                alt="customerSettings"
-                height={40}
-                width={40}
-              />
-            </span>
-            <span className="masterContent">Invoices</span>
-            <span className={isInvoiceMapped ? 'mapped' : 'notMapped'}>
-              {isInvoiceMapped ? 'Mapped' : 'Not Mapped'}
-            </span>
-          </div>
-          <div className="customer">
-            <span className="cusIcon">
-              <img
-                src={ZO_SVGS.LedgerSettings}
-                alt="customerSettings"
-                height={40}
-                width={40}
-              />
-            </span>
-            <span className="masterContent">Ledgers</span>
-            <span className={isLedgerMapped ? 'mapped' : 'notMapped'}>
-              {isLedgerMapped ? 'Mapped' : 'Not Mapped'}
-            </span>
-          </div>
-          <div className="customer">
-            <span className="cusIcon">
-              <img
-                src={ZO_SVGS.PriceList}
-                alt="customerSettings"
-                height={40}
-                width={40}
-              />
-            </span>
-            <span className="masterContent">PriceList</span>
-            <span className={isPriceListMapped ? 'mapped' : 'notMapped'}>
-              {isPriceListMapped ? 'Mapped' : 'Not Mapped'}
-            </span>
-          </div>
+
+          {mastersData?.map((i) => {
+            return (
+              <div className="customer">
+                <span className="cusIcon">
+                  <img
+                    src={i?.icon}
+                    alt="customerSettings"
+                    height={40}
+                    width={40}
+                  />
+                </span>
+                <span className="masterContent">{i?.name}</span>
+                <span className={i?.isMapped ? 'mapped' : 'notMapped'}>
+                  {i?.isMapped ? 'Mapped' : 'Not Mapped'}
+                </span>
+              </div>
+            );
+          })}
           <div className="lowerSection">
             <div className="btn_sec">
               <button

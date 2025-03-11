@@ -49,12 +49,18 @@ const TallyConfiguration: React.FC<Props> = ({
   
 
   const CustomDateInput = React.forwardRef(
-    ({ value, onClick, displayValue }: any, ref) => (
+    ({ value, onClick, displayValue, configKey }: any, ref) => (
       <div onClick={onClick} className="custom-date-input">
         <span className={`date-placeholder ${value ? 'filled' : 'empty'}`}>
           {displayValue
             ? moment(displayValue).format('YYYY-MM-DD HH:mm:ss')
-            : value || 'YYYY-MM-DD'}
+            : value
+            ? moment(value).format('YYYY-MM-DD')
+            : configKey === 'startDate'
+            ? moment(config.startDate).format('YYYY-MM-DD')
+            : configKey === 'voucherStartDate'
+            ? moment(config.voucherStartDate).format('YYYY-MM-DD')
+            : 'YYYY-MM-DD'}
         </span>
         <img
           src={ZO_SVGS.Calendar}
@@ -71,7 +77,7 @@ const TallyConfiguration: React.FC<Props> = ({
         <h3 className="head">Automation</h3>
         <div className="tallyDetails">
           <div className="form-group">
-            <label htmlFor="ipAddress">IP Address</label>
+            <label htmlFor="ipAddress">IP Address:</label>
             {/* <span className="semiCol">:</span> */}
             <input
               type="text"
@@ -82,7 +88,7 @@ const TallyConfiguration: React.FC<Props> = ({
             />
           </div>
           <div className="form-group">
-            <label htmlFor="port">Port</label>
+            <label htmlFor="port">Port:</label>
             {/* <span className="semiCol">:</span> */}
             <input
               type="text"
@@ -94,42 +100,7 @@ const TallyConfiguration: React.FC<Props> = ({
           </div>
 
           <div className="form-group">
-            <label htmlFor="batchSize">Batch Size</label>
-            {/* <span className="semiCol">:</span> */}
-            <div>
-              <input
-                type="number"
-                id="batchSize"
-                placeholder="Enter batch size"
-                value={config?.batchSize || ''}
-                onChange={(e) => {
-                  const value = e.target.value;
-
-                  if (value.length <= 4) {
-                    const numericValue = parseInt(value) || 0;
-                    if (numericValue > 5000) {
-                      setBatchSizeError('Batch size cannot exceed 5000.');
-                    } else {
-                      setBatchSizeError('');
-                    }
-                    onChangeVal('batchSize', numericValue);
-                  }
-                }}
-              />
-
-              {batchSizeError && (
-                <div
-                  className="batchError"
-                  style={{ color: 'red', marginLeft: '15px', fontSize: '12px' }}
-                >
-                  {batchSizeError}
-                </div>
-              )}
-            </div>
-          </div>
-
-          <div className="form-group">
-            <label>Sync Type</label>
+            <label>Sync Type:</label>
             <div className="radio-group">
               <label
                 className={`custom-radio ${
@@ -142,7 +113,6 @@ const TallyConfiguration: React.FC<Props> = ({
                   value="Automatic Sync"
                   checked={config?.syncType === 'Automatic Sync'}
                   onChange={(e) => onChangeVal('syncType', e.target.value)}
-                  disabled
                 />
                 <span className="radio-icon"></span>
                 Automatic Sync
@@ -164,19 +134,20 @@ const TallyConfiguration: React.FC<Props> = ({
               </label>
             </div>
           </div>
+
           <div className="form-group arrow" style={{ width: '418px' }}>
-            <label htmlFor="syncFrequency">Sync Frequency</label>
+            <label htmlFor="syncFrequency">Sync Frequency:</label>
             <select
               id="syncFrequency"
               value={config?.frequency}
               onChange={(e) => onChangeVal('frequency', e.target.value)}
               disabled={config?.syncType === 'Manual Sync'}
             >
-              <option value="1">Every 1 Minute</option>
+              <option value="1">Every 1 Minutes</option>
               <option value="5">Every 5 Minutes</option>
-              <option value="30">Every 30 Minutes</option>
-              <option value="45">Every 45 Minutes</option>
-              <option value="60">Every 60 Minutes</option>
+              <option value="180">Every 3 Hours</option>
+              <option value="720">Every 12 Hours</option>
+              <option value="1440">Every 24 Hours</option>
             </select>
           </div>
         </div>
@@ -184,10 +155,10 @@ const TallyConfiguration: React.FC<Props> = ({
       <div className="tallySettingTopSectioon">
         <h3 className="head">Import</h3>
         <div className="tallyDetails">
-          <div className="masterDatesection">
+          <div className="masterDatesection" style={{borderBottom:0}}>
             {!productCustomerAlterId && (
               <div className="form-group">
-                <label htmlFor="startDate">Master Start Date</label>
+                <label htmlFor="startDate">Master Start Date:</label>
                 {/* <span className="semiCol">:</span> */}
                 <DatePicker
                   selected={masterStartDate}
@@ -199,31 +170,33 @@ const TallyConfiguration: React.FC<Props> = ({
                   }}
                   dateFormat="yyyy-MM-dd"
                   placeholderText="YYYY-MM-DD"
-                  customInput={<CustomDateInput />}
+                  customInput={<CustomDateInput configKey="startDate" />}
                 />
               </div>
             )}
             {/* {!vouchersAlterId && ( */}
-            <div className="form-group">
-              <label htmlFor="voucherStartDate">Voucher Start Date</label>
-              <DatePicker
-                selected={voucherStartDate}
-                onChange={(date: Date | null) => {
-                  if (date) {
-                    setVoucherStartDate(date);
-                    onChangeVal(
-                      'voucherStartDate',
-                      moment(date).format('YYYYMMDD')
-                    );
-                  }
-                }}
-                dateFormat="yyyy-MM-dd"
-                placeholderText="YYYY-MM-DD"
-                customInput={<CustomDateInput />}
-              />
-            </div>
+            {!vouchersAlterId && (
+              <div className="form-group">
+                <label htmlFor="voucherStartDate">Voucher Start Date:</label>
+                <DatePicker
+                  selected={voucherStartDate}
+                  onChange={(date: Date | null) => {
+                    if (date) {
+                      setVoucherStartDate(date);
+                      onChangeVal(
+                        'voucherStartDate',
+                        moment(date).format('YYYYMMDD')
+                      );
+                    }
+                  }}
+                  dateFormat="yyyy-MM-dd"
+                  placeholderText="YYYY-MM-DD"
+                  customInput={<CustomDateInput configKey="voucherStartDate" />}
+                />
+              </div>
+            )}
             <div className="custom-checkbox-group">
-              <label>Data</label>
+              <label>Data:</label>
               {/* <span className="semiCol">:</span> */}
               <div className="checkbox-container">
                 <label>
@@ -251,25 +224,65 @@ const TallyConfiguration: React.FC<Props> = ({
             {/* )} */}
             <div>
               <div className="form-group">
-                <label htmlFor="masterAlterId">Master Alter ID</label>
+                <label htmlFor="masterAlterId">Master Alter ID:</label>
                 <input
                   type="text"
                   id="masterAlterId"
                   placeholder="Enter"
                   value={masterAlterId}
-                  onChange={handleMasterAlterIdChange} 
+                  onChange={handleMasterAlterIdChange}
                 />
               </div>
 
               <div className="form-group">
-                <label htmlFor="voucherAlterId">Voucher Alter ID</label>
+                <label htmlFor="voucherAlterId">Voucher Alter ID:</label>
                 <input
                   type="text"
                   id="voucherAlterId"
                   placeholder="Enter"
                   value={voucherAlterId}
-                  onChange={handleVoucherAlterIdChange} 
+                  onChange={handleVoucherAlterIdChange}
                 />
+              </div>
+
+              <div className="form-group">
+                <label htmlFor="batchSize">Batch Size:</label>
+                {/* <span className="semiCol">:</span> */}
+                <div>
+                  <div className="input-container">
+                    <input
+                      type="number"
+                      id="batchSize"
+                      placeholder="Enter batch size"
+                      value={config?.batchSize || ''}
+                      onChange={(e) => {
+                        const numericValue = Math.min(
+                          parseInt(e.target.value) || 0,
+                          5000
+                        );
+                        setBatchSizeError(
+                          numericValue > 5000
+                            ? 'Batch size cannot exceed 5000.'
+                            : ''
+                        );
+                        onChangeVal('batchSize', numericValue);
+                      }}
+                    />
+                  </div>
+
+                  {batchSizeError && (
+                    <div
+                      className="batchError"
+                      style={{
+                        color: 'red',
+                        marginLeft: '15px',
+                        fontSize: '12px',
+                      }}
+                    >
+                      {batchSizeError}
+                    </div>
+                  )}
+                </div>
               </div>
             </div>
           </div>
@@ -277,10 +290,10 @@ const TallyConfiguration: React.FC<Props> = ({
       </div>
 
       <div className="tallySettingTopSectioon">
-        <h3 className="head">Import</h3>
+        <h3 className="head">Export</h3>
         <div className="tallyDetails">
           <div className="form-group">
-            <label htmlFor="salesOrderDate">Sales Order Date</label>
+            <label htmlFor="salesOrderDate">Sales Order Date:</label>
             {/* <span className="semiCol">:</span> */}
             <DatePicker
               selected={salesOrderDate}
@@ -311,7 +324,7 @@ const TallyConfiguration: React.FC<Props> = ({
             />
           </div>
           <div className="form-group">
-            <label htmlFor="isSalesOrder">Data</label>
+            <label htmlFor="isSalesOrder">Data:</label>
             {/* <span className="semiCol">:</span> */}
             <input
               style={{ width: '14px' }}

@@ -19,6 +19,8 @@ import {
   useAppSelector,
   getWorkspaceId,
   getWorkspace,
+  getAllConnectedWabaAccounts,
+  GetConnectedUsersApiResponse,
 } from '@zonofi/seller-rtk-store';
 import {
   Button,
@@ -37,6 +39,7 @@ import {
   ChannelCustomType,
   useGetPaginatedThreadsList,
 } from '@zonofi/chats-common';
+import { ThreadNewCustomerDrawer } from '../thread-search-view/thread-new-customer';
 
 export const ThreadsSidePanelHeader: React.FC = () => {
   const { theme } = useContext(ThemeContext);
@@ -46,6 +49,8 @@ export const ThreadsSidePanelHeader: React.FC = () => {
   const loggedInUserType = useGetLoggedInUserType();
   const [open, setOpen] = useState(false);
   const [isSpotlightSearchOpen, setIsSpotlightSearchOpen] =
+    useState<boolean>(false);
+  const [createCustomerDrawerOpen, setCreateCustomerDrawerOpen] =
     useState<boolean>(false);
   const anchorRef = useRef<HTMLButtonElement>(null);
   const [generateShortUrlAPI, generateShortUrlAPIResponse] =
@@ -99,9 +104,14 @@ export const ThreadsSidePanelHeader: React.FC = () => {
   const wapp_platform_number = getConfigValue('WAPP_PLATFORM_NUMBER');
   const workspaceData = useAppSelector(getWorkspace);
   const firmName = workspaceData?.businessDetails?.legalName;
-  const invite_url = `https://api.whatsapp.com/send/?phone=${encodeURIComponent(
-    wapp_platform_number || ''
-  )}&text=hi ${firmName}`;
+  const connectedWabaAccounts = useAppSelector(getAllConnectedWabaAccounts);
+  const defaultWabaAccountNumber = connectedWabaAccounts.find(
+    (account: GetConnectedUsersApiResponse) => account.isDefault
+  )?.whatsappPhoneNo;
+  console.log(defaultWabaAccountNumber, 'defaultWabaAccountNumber', connectedWabaAccounts);
+  const invite_url = `https://api.whatsapp.com/send/?phone=${
+    defaultWabaAccountNumber ?? connectedWabaAccounts?.[0]?.whatsappPhoneNo ?? ''
+  }&text=hi`;
 
   const onClick = () => {
     fetchChannelMetadata();
@@ -129,7 +139,7 @@ export const ThreadsSidePanelHeader: React.FC = () => {
       body: { type: 'CUSTOMER_INVITE', url: invite_url },
       sellerWorkspaceId: workspaceId,
     });
-  }, []);
+  }, [invite_url]);
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
@@ -197,10 +207,12 @@ export const ThreadsSidePanelHeader: React.FC = () => {
             Spotlight search (Ctrl + F)
           </span>
         </div>
-          <ThreadsSpotlightSearch
-            isSpotlightSearchOpen={isSpotlightSearchOpen}
-            closeSpotlightSearch={closeSpotlightSearch}
-          />
+        <ThreadsSpotlightSearch
+          isSpotlightSearchOpen={isSpotlightSearchOpen}
+          closeSpotlightSearch={closeSpotlightSearch}
+          createCustomerDrawerOpen={createCustomerDrawerOpen}
+          setCreateCustomerDrawerOpen={setCreateCustomerDrawerOpen}
+        />
         {(loggedInUserType === 'principal' || loggedInUserType === 'cfa') && (
           <ThreadsFilter />
         )}
@@ -306,7 +318,7 @@ export const ThreadsSidePanelHeader: React.FC = () => {
                       />{' '}
                       Assign Team Members
                     </MenuItem>
-                    {/* <MenuItem
+                    <MenuItem
                       onClick={(e) => {
                         handleClose(e);
                         setOpenModal(true);
@@ -327,7 +339,7 @@ export const ThreadsSidePanelHeader: React.FC = () => {
                         alt="inviteCustomer"
                       />{' '}
                       Invite Customers
-                    </MenuItem> */}
+                    </MenuItem>
                   </MenuList>
                 </ClickAwayListener>
               </Paper>
@@ -440,6 +452,12 @@ export const ThreadsSidePanelHeader: React.FC = () => {
           </div>
         }
       />
+      {createCustomerDrawerOpen && (
+        <ThreadNewCustomerDrawer
+          isOpen={createCustomerDrawerOpen}
+          onClose={() => setCreateCustomerDrawerOpen(false)}
+        />
+      )}
     </div>
   );
 };

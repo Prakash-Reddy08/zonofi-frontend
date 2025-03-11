@@ -101,4 +101,4 @@ export * from './lib/custom-scroll-footer/custom-scroll-footer';
 export * from './lib/drill-down-text/drill-down-text';
 export * from './lib/summary-currency-value/summary-currency-value';
 export * from './lib/product-image/product-image';
-export * from './lib/custom-date-dropdown/custom-date-dropdown'
+export * from './lib/header-skeleton/header-skeleton';

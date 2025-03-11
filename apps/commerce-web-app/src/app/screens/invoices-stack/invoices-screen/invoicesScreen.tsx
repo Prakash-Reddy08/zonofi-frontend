@@ -110,7 +110,20 @@ export const InvoicesScreen: React.FC = () => {
   const [endRecord, setEndRecord] = useState(20);
   const [totalCount, setTotalCount] = useState(0);
   const [selectedTab, setSelectedTab] = useState(0);
-  const [customerInviteId, setCustomerInviteId] = useState<string>('');
+  const [customerName, setCustomerName] = useState<string>('');
+  const [paymentReqPayloadDetails, setPaymentReqPayloadDetails] = useState<{
+    amount: number;
+    inviteId: string;
+    invoiceId: string;
+    docNumber: string;
+    invoiceDate: string;
+  }>({
+    amount: 0,
+    inviteId: '',
+    invoiceId: '',
+    docNumber: '',
+    invoiceDate: '',
+  });
 
   const [dateSelectionRange, setDateSelectionRange] = useState({
     startDate: new Date(moment().subtract(30, 'days').format('YYYY-MM-DD')),
@@ -328,15 +341,6 @@ export const InvoicesScreen: React.FC = () => {
     console.log('atleast i am here', type, data, text, isBot, onSuccess);
 
     try {
-      // let updatedData= data;
-      // updatedData = {
-      //   ...data,
-      //   conversation : { id: customerInviteId},
-      //   inviteId : customerInviteId
-      // }
-
-      // console.log('updatedData', updatedData, customerInviteId);
-
       const message: any = {
         ...data,
         text,
@@ -537,7 +541,8 @@ export const InvoicesScreen: React.FC = () => {
                   setSortBy={setSortBy}
                   handleNavigate={navigateDetailPage}
                   selectedInvoiceIds={selectedInvoiceIds}
-                  setInviteId={setCustomerInviteId}
+                  setCustomerName={setCustomerName}
+                  setPaymentReqPayloadDetails={setPaymentReqPayloadDetails}
                 />
               ) : (
                 <EmptyView
@@ -561,7 +566,8 @@ export const InvoicesScreen: React.FC = () => {
         <DispatchNoteScreen />
       )}
       <SendPaymentRequest
-        customerInviteId={customerInviteId}
+        customerName={customerName}
+        paymentReqPayloadDetails={paymentReqPayloadDetails}
         onPublishMessage={onPublishMessage}
       />
     </div>

@@ -20,10 +20,9 @@ export const HorizontalBarGraph: React.FC<HorizontalBarGraphProps> = ({
   // Find the absolute max for symmetric range, defaulting to 1 if data is empty
   const minVal = isEmpty ? 0 : Math.min(...data.map((i) => i.valueIncrease));
   const maxVal = isEmpty ? 0 : Math.max(...data.map((i) => i.valueIncrease));
-  const symmetricRange = isEmpty
-    ? 1
-    : Math.max(Math.abs(minVal), Math.abs(maxVal));
-
+  const areAllZero = data?.every((item) => item?.valueIncrease === 0);
+  const symmetricRange =
+    isEmpty || areAllZero ? 1 : Math.max(Math.abs(minVal), Math.abs(maxVal));
   const chartOptions: EChartsOption = {
     tooltip: {
       trigger: 'axis',
@@ -106,7 +105,9 @@ export const HorizontalBarGraph: React.FC<HorizontalBarGraphProps> = ({
     ],
   };
 
-  return (
+  return isEmpty ? (
+    <></>
+  ) : (
     <div>
       <ReactECharts
         option={chartOptions}

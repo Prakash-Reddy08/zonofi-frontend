@@ -77,8 +77,8 @@ export const Settings: React.FC = () => {
   const [isLedgerMapped, setIsLedgerMapped] = useState(false);
   const [isInvoiceMapped, setIsInvoiceMapped] = useState(false);
   const [isPriceListMapped, setIsPriceListMapped] = useState(false);
-  const [masterAlterId, setMasterAlterId] = useState<string>('');
-  const [voucherAlterId, setVoucherAlterId] = useState<string>('');
+  const [masterAlterId, setMasterAlterId] = useState<string>('0');
+  const [voucherAlterId, setVoucherAlterId] = useState<string>('0');
 
   useEffect(() => {
     const fetchPreferences = async () => {
@@ -104,14 +104,25 @@ export const Settings: React.FC = () => {
   const savePreferences = async () => {
     try {
       // @ts-ignore
-      const pref = await window.electron?.getPreferences();
+      const pref = await window?.electron?.getPreferences();
       // @ts-ignore
-      window.electron.setPreferences({
+      window?.electron?.setPreferences({
         ...pref,
-        userData: {
-          ...pref?.userData,
-          masterAlterId, // Saving masterAlterId to preferences
-          voucherAlterId, // Saving voucherAlterId to preferences
+        TEMP_PRODUCT_CUSTOMER_ALTERID: {
+          ...pref?.TEMP_PRODUCT_CUSTOMER_ALTERID,
+          [workspaceId]: masterAlterId,
+        },
+        PRODUCT_CUSTOMER_ALTERID: {
+          ...pref?.PRODUCT_CUSTOMER_ALTERID,
+          [workspaceId]: masterAlterId,
+        },
+        TEMP_VOUCHERS_ALTERID: {
+          ...pref?.TEMP_VOUqCHERS_ALTERID,
+          [workspaceId]: voucherAlterId,
+        },
+        VOUCHERS_ALTERID: {
+          ...pref?.VOUCHERS_ALTERID,
+          [workspaceId]: voucherAlterId,
         },
       });
     } catch (error) {
@@ -153,21 +164,6 @@ export const Settings: React.FC = () => {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
-    // if (
-    //   selectedErpType === 'TALLY' &&
-    //   !config.isSyncMaster &&
-    //   !config.isSyncVoucher
-    // ) {
-    //   toast.error(
-    //     'Please select at least one checkbox before saving changes.',
-    //     {
-    //       position: 'top-right',
-    //       autoClose: 3000,
-    //     }
-    //   );
-    //   return;
-    // }
-
     try {
       dispatch(
         updatePreferences({
@@ -198,8 +194,9 @@ export const Settings: React.FC = () => {
         //@ts-ignore
         const pref = await window.electron.getPreferences();
         //@ts-ignore
-        await window.electron.setPreferences({
+        await window?.electron?.setPreferences({
           ...pref,
+
           settings: {
             ipAddress: config?.ipAddress,
             port: config?.port,
@@ -471,9 +468,9 @@ export const Settings: React.FC = () => {
       console.log('Preferences Response:', pref);
 
       setProductCustomerAlterId(
-        pref?.PRODUCT_CUSTOMER_ALTERID?.[workspaceId] || null
+        Number(pref?.PRODUCT_CUSTOMER_ALTERID?.[workspaceId]) || null
       );
-      setVouchersAlterId(pref?.VOUCHERS_ALTERID?.[workspaceId] || null);
+      setVouchersAlterId(Number(pref?.VOUCHERS_ALTERID?.[workspaceId]) || null);
 
       dispatch(
         updatePreferences({
@@ -502,6 +499,8 @@ export const Settings: React.FC = () => {
     });
   }, [workspaceId]);
 
+  console.log('vouchersAlterId', vouchersAlterId);
+
   return (
     <div className="settings">
       {loading ? (
@@ -510,110 +509,60 @@ export const Settings: React.FC = () => {
         </div>
       ) : (
         <div>
-          {!Mapped && selectedErpType === 'CUSTOM' ? (
-            <div className="instructions">
-              <div className="setting_top_sec">
-                <h2>ZoSync Custom Setup</h2>
-                <p>Sync your data files with the ZoTok platform.</p>
-              </div>
-              <div className="inst_steps">
-                <h3>Step-by-Step Instructions:</h3>
-                <h5>Step 1:</h5>
-                <p>
-                  Go to the web app:{' '}
-                  <a href="https://app-prod.zono.digital" target="_blank">
-                    https://app-prod.zono.digital/
-                  </a>{' '}
-                  and configure column mapping settings.
-                  <br />
-                  Location: Setting / Import / ERP Data Sync / New Data Sync
-                </p>
-                <h5>Step 2: Upload the following Master files</h5>
-                <ul>
-                  <li>Customers</li>
-                  <li>Products</li>
-                  <li>Ledger</li>
-                  <li>Price Lists</li>
-                  <li>Invoices</li>
-                </ul>
-                <h5>Step 3:</h5>
-                <p>
-                  Once configuration is complete, return to this screen and
-                  click on "refresh configuration".
-                </p>
-                <div className="btn_sec">
-                  <button
-                    type="button"
-                    className="goToWebApp"
-                    onClick={handleGoToWebApp}
-                  >
-                    Go to Web App
-                  </button>
-                  <button
-                    type="button"
-                    className="checkConfiguration"
-                    onClick={handleCheckConfiguration}
-                  >
-                    Refresh Configuration
-                  </button>
-                </div>
-              </div>
+          <div>
+            <div className="setting_top_sec">
+              <h2>Settings</h2>
+              <p>
+                {selectedErpType === 'CUSTOM'
+                  ? 'Choose a folder on your system to sync files, set frequency type and sync.'
+                  : 'Setup host & port, sync frequency, which kind of vouchers to sync'}
+              </p>
             </div>
-          ) : (
-            <div>
-              <div className="setting_top_sec">
-                <h2>Settings</h2>
-                <p>
-                  Setup host & port, sync frequency, which kind of vouchers to
-                  sync
-                </p>
-              </div>
-              <form onSubmit={handleSubmit}>
-                {selectedErpType === 'TALLY' ? (
-                  <TallyConfiguration
-                    config={config}
-                    masterStartDate={masterStartDate}
-                    voucherStartDate={voucherStartDate}
-                    startDate={startDate}
-                    setMasterStartDate={setMasterStartDate}
-                    setVoucherStartDate={setVoucherStartDate}
-                    setStartDate={setStartDate}
-                    onChangeVal={onChangeVal}
-                    productCustomerAlterId={productCustomerAlterId}
-                    vouchersAlterId={vouchersAlterId}
-                    isChanged={isChanged}
-                    salesOrderDate={startDate}
-                    setSalesOrderDate={setStartDate}
-                    latestAuditLogDate={config.latestAuditLogDate}
-                    masterAlterId={masterAlterId}
-                    voucherAlterId={voucherAlterId}
-                    handleMasterAlterIdChange={handleMasterAlterIdChange}
-                    handleVoucherAlterIdChange={handleVoucherAlterIdChange}
-                  />
-                ) : (
-                  <CustomConfiguration
-                    config={config}
-                    onChangeVal={onChangeVal}
-                    handleSelectFolder={handleSelectFolder}
-                    handleSalesSelectFolder={handleSalesSelectFolder}
-                    isSyncing={isSyncing}
-                    isChanged={isChanged}
-                    salesOrderDate={startDate}
-                    setSalesOrderDate={setStartDate}
-                    latestAuditLogDate={config.latestAuditLogDate}
-                    handleGoToWebApp={handleGoToWebApp}
-                    handleCheckConfiguration={handleCheckConfiguration}
-                    isCustomerMapped={isCustomerMapped}
-                    isProductMapped={isProductMapped}
-                    isLedgerMapped={isLedgerMapped}
-                    isInvoiceMapped={isInvoiceMapped}
-                    isPriceListMapped={isPriceListMapped}
-                    unmappedColumns={unmappedColumns}
-                  />
-                )}
-              </form>
-            </div>
-          )}
+            <form onSubmit={handleSubmit}>
+              {selectedErpType === 'TALLY' ? (
+                <TallyConfiguration
+                  config={config}
+                  masterStartDate={masterStartDate}
+                  voucherStartDate={voucherStartDate}
+                  startDate={startDate}
+                  setMasterStartDate={setMasterStartDate}
+                  setVoucherStartDate={setVoucherStartDate}
+                  setStartDate={setStartDate}
+                  onChangeVal={onChangeVal}
+                  productCustomerAlterId={productCustomerAlterId}
+                  vouchersAlterId={vouchersAlterId}
+                  isChanged={isChanged}
+                  salesOrderDate={startDate}
+                  setSalesOrderDate={setStartDate}
+                  latestAuditLogDate={config.latestAuditLogDate}
+                  masterAlterId={masterAlterId}
+                  voucherAlterId={voucherAlterId}
+                  handleMasterAlterIdChange={handleMasterAlterIdChange}
+                  handleVoucherAlterIdChange={handleVoucherAlterIdChange}
+                />
+              ) : (
+                <CustomConfiguration
+                  config={config}
+                  onChangeVal={onChangeVal}
+                  handleSelectFolder={handleSelectFolder}
+                  handleSalesSelectFolder={handleSalesSelectFolder}
+                  isSyncing={isSyncing}
+                  isChanged={isChanged}
+                  salesOrderDate={startDate}
+                  setSalesOrderDate={setStartDate}
+                  latestAuditLogDate={config.latestAuditLogDate}
+                  handleGoToWebApp={handleGoToWebApp}
+                  handleCheckConfiguration={handleCheckConfiguration}
+                  isCustomerMapped={isCustomerMapped}
+                  isProductMapped={isProductMapped}
+                  isLedgerMapped={isLedgerMapped}
+                  isInvoiceMapped={isInvoiceMapped}
+                  isPriceListMapped={isPriceListMapped}
+                  unmappedColumns={unmappedColumns}
+                />
+              )}
+            </form>
+          </div>
         </div>
       )}
     </div>

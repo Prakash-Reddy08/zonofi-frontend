@@ -23,6 +23,7 @@ import {
   updateIsDistributorFlow,
   useLazyGetCartQuery,
   getActiveVisitCustomer,
+  getFieldAutomationConfig,
 } from '@zonofi/seller-rtk-store';
 import {
   CartCountButton,
@@ -77,8 +78,10 @@ export const ConversationScreen: React.FC<
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const workspaceId = useAppSelector(getWorkspaceId);
   const teamMemberId = useAppSelector(getUserData)?.inviteId;
+  const { disableRetailingWithoutCheckIn } =
+    useAppSelector(getFieldAutomationConfig) || {};
   const activeVisitCustomer = useAppSelector(getActiveVisitCustomer);
-  const isCustomerCheckedIn =
+  const isCheckedIn =
     !isUndefined(activeVisitCustomer) && activeVisitCustomer?.id === customerId;
 
   // Derived State
@@ -99,13 +102,13 @@ export const ConversationScreen: React.FC<
     onIssueThreadCreateSuccess
   );
 
-  const onCheckInOrOut = () => {
-    ref.current?.onCheckInOrOut();
+  const onCheckInOrOut = (fromBack?: boolean) => {
+    ref.current?.onCheckInOrOut(fromBack);
   };
 
   const onGoBack = React.useCallback(() => {
-    if (isSales && isCustomerThread && isCustomerCheckedIn) {
-      onCheckInOrOut();
+    if (isSales && isCustomerThread && isCheckedIn) {
+      onCheckInOrOut(true);
       return true;
     } else {
       if (prevChannelIdRef.current) {
@@ -135,7 +138,7 @@ export const ConversationScreen: React.FC<
     }
   }, [
     channelId,
-    isCustomerCheckedIn,
+    isCheckedIn,
     isCustomerThread,
     isDistributor,
     isSales,
@@ -218,6 +221,10 @@ export const ConversationScreen: React.FC<
         });
         break;
       case ChatActionType.SEND_ORDERS:
+        if (disableRetailingWithoutCheckIn && !isCheckedIn) {
+          onCheckInOrOut();
+          break;
+        }
         ref?.current?.onCreateOrder();
         break;
       case ChatActionType.SEND_LEDGER:
@@ -233,6 +240,10 @@ export const ConversationScreen: React.FC<
         });
         break;
       case ChatActionType.COLLECT_PAYMENT:
+        if (disableRetailingWithoutCheckIn && !isCheckedIn) {
+          onCheckInOrOut();
+          break;
+        }
         ref?.current?.onCollectPayment();
         break;
       case ChatActionType.VIEW_CAMPAIGN:
@@ -294,13 +305,15 @@ export const ConversationScreen: React.FC<
       default:
         break;
     }
-    dispatch(closeChatActionDrawer());
+    if (!disableRetailingWithoutCheckIn || isCheckedIn)
+      dispatch(closeChatActionDrawer());
   }, [
     actionType,
-    customerId,
-    entityId,
-    navigation,
     onUpdateSelectedPrincipal,
+    entityId,
+    customerId,
+    disableRetailingWithoutCheckIn,
+    isCheckedIn,
     msgEnvolope,
     suggestions,
   ]);

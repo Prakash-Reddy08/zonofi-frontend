@@ -42,7 +42,7 @@ export const useApp = () => {
       });
       const formData1 = new FormData();
       formData1.append('files', blob1, 'tally.xml');
-      toast.info('Initiated uploading Products & Customers');
+      // toast.info('Initiated uploading Products & Customers');
       await erpFileUploadAPI({
         params: {
           syncType: 'Automatic',
@@ -56,7 +56,7 @@ export const useApp = () => {
         ?.then((res) => {
           console.log('product-customer upload file response: ', res);
 
-          toast.success('Successfully synced Products & Customers');
+          // toast.success('Successfully synced Products & Customers');
 
           // @ts-ignore
           window.electron.setAlterId1({ workspaceId: workspaceId });
@@ -70,7 +70,7 @@ export const useApp = () => {
         });
         const formData2 = new FormData();
         formData2.append('files', blob2, 'tally.xml');
-        toast.info('Initiated uploading Invoices');
+        // toast.info('Initiated uploading Invoices');
         await erpFileUploadAPI({
           params: {
             syncType: 'Automatic',
@@ -83,7 +83,7 @@ export const useApp = () => {
           ?.unwrap()
           ?.then((res) => {
             console.log('voucher upload file response: ', res);
-            toast.success('Successfully synced Invoices');
+            // toast.success('Successfully synced Invoices');
 
             // @ts-ignore
             window.electron.setAlterId1({ workspaceId: workspaceId });

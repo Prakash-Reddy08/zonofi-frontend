@@ -1,10 +1,11 @@
+import React, { useCallback, useMemo, useRef, useState } from 'react';
+import { ActivityIndicator, View } from 'react-native';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { useFocusEffect } from '@react-navigation/native';
 import {
   MobileSiftScreen,
   TrackEventType,
   dispatch,
-  getQueryParams,
   getSelectedPrincipalAccount,
   getTabsCurrentIndex,
   getUserData,
@@ -40,15 +41,13 @@ import {
   useGetHeaderText,
 } from '@zonofi/zono-app';
 import moment from 'moment';
-import React, { useCallback, useMemo, useRef, useState } from 'react';
-import { ActivityIndicator, View } from 'react-native';
 import ReactNativeBlobUtil from 'react-native-blob-util';
 import Icon from 'react-native-easy-icon';
 
 const SLIDER_MARGIN = 25;
 const SLIDER_HEIGHT = 36;
 const SAFE_MARGINS = SLIDER_MARGIN * 2;
-const DOWNLOAD_FORMAT = 'xls';
+const DOWNLOAD_FORMAT = 'xlsx';
 const SALES_ROUTES: DaybookRoutes[] = ['orders', 'checkins'];
 const NON_SALES_ROUTES: DaybookRoutes[] = [
   'orders',
@@ -134,28 +133,26 @@ export const DayBookScreen: React.FC<
     const startDate = `${moment().format('YYYY-MM-DD')}`;
     const endDate = `${moment().format('YYYY-MM-DD')}`;
     const fileName = `salesmen_detail_report_${startDate}_to_${endDate}`;
-    const sellerWorkspaceId =
-      loggedInUserType === InviteUserType.DISTRIBUTOR
-        ? selectedPrincipal.principalWorkspaceId
-        : workspaceId;
-
-    const params = {
-      startDate: startDate,
-      endDate: endDate,
-      sellerWorkspaceId: sellerWorkspaceId,
-      ...(isSales ? { teamMemberId: userData?.inviteId } : {}),
-    };
 
     downloadFile({
       filename: fileName,
-      method: 'GET',
-      url: `hub/reports/api/v1/salesmen-detail-report/download/${sellerWorkspaceId}?${getQueryParams(
-        params
-      )}`,
+      method: 'POST',
+      url: `hub/reports/api/v1/salesmen-detail-report/download`,
+      body: {
+        sellerWorkspaceId:
+          loggedInUserType === InviteUserType.DISTRIBUTOR
+            ? selectedPrincipal.principalWorkspaceId
+            : workspaceId,
+        startDate: startDate,
+        endDate: endDate,
+        ...(loggedInUserType === InviteUserType.SALES_LOWER
+          ? { teamMemberId: userData?.inviteId }
+          : {}),
+      },
       isShare: true,
       shareTitle: Strings.SHARE_ACTIVITY_SUMMARY,
     } as DownloadFileUrlData);
-  }, []);
+  }, [loggedInUserType]);
 
   const moreOptionActionItems: MoreOptionToolTipItem[] = React.useMemo(
     () => [

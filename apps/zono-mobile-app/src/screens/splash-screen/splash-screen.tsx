@@ -1,8 +1,6 @@
-import {
-  authenticate,
-  getIsAuthenticated,
-  useAppSelector,
-} from '@zonofi/seller-rtk-store';
+import React from 'react';
+import { InteractionManager, StatusBar, View } from 'react-native';
+import { getIsAuthenticated, useAppSelector } from '@zonofi/seller-rtk-store';
 import {
   ACTUAL_HEIGHT,
   ACTUAL_WIDTH,
@@ -15,8 +13,6 @@ import {
   globalStyles,
 } from '@zonofi/zono-app';
 import LottieView from 'lottie-react-native';
-import React from 'react';
-import { StatusBar, View } from 'react-native';
 import { ProgressBar } from 'react-native-paper';
 import { RootStackNavProps } from '@zonofi/zono-app';
 import { checkNotifications, RESULTS } from 'react-native-permissions';
@@ -32,8 +28,10 @@ export const SplashScreen: React.FC<RootStackNavProps<'SplashScreen'>> = ({
 
   useFocusEffect(
     React.useCallback(() => {
-      getData();
-      getMaybeLater();
+      InteractionManager.runAfterInteractions(() => {
+        getData();
+        getMaybeLater();
+      });
     }, [])
   );
 
@@ -65,21 +63,18 @@ export const SplashScreen: React.FC<RootStackNavProps<'SplashScreen'>> = ({
 
   React.useEffect(() => {
     if (animationFinished) {
-      if (isAuthenticated) {
-        checkNotificationPermission();
-      } else {
-        if (showIntroScreens) {
-          //@ts-ignore
-          navigation.navigate(ZONOAPPROUTES.AUTH_STACK, {
-            screen: ZONOAPPROUTES.ONBOARDING_SCREEN,
-          });
+      setTimeout(() => {
+        if (isAuthenticated) {
+          checkNotificationPermission();
         } else {
           //@ts-ignore
           navigation.navigate(ZONOAPPROUTES.AUTH_STACK, {
-            screen: ZONOAPPROUTES.LOGIN_SCREEN,
+            screen: showIntroScreens
+              ? ZONOAPPROUTES.ONBOARDING_SCREEN
+              : ZONOAPPROUTES.LOGIN_SCREEN,
           });
         }
-      }
+      }, 300); // Small delay prevents blocking
     }
   }, [animationFinished, showIntroScreens]);
 
@@ -136,9 +131,8 @@ export const SplashScreen: React.FC<RootStackNavProps<'SplashScreen'>> = ({
           autoPlay
           speed={0.6}
           duration={1000}
-          progress={0.6}
           onAnimationFinish={onAnimationFinish}
-          key={`${Math.random() * 123}-${authenticate}`}
+          key={`${Math.random() * 123}`}
           style={[
             {
               height: ACTUAL_HEIGHT * 0.2,
@@ -146,6 +140,8 @@ export const SplashScreen: React.FC<RootStackNavProps<'SplashScreen'>> = ({
             },
             globalStyles.alignSelfCenter,
           ]}
+          useNativeLooping
+          renderMode="HARDWARE"
         />
         <View style={[globalStyles.mH24, globalStyles.mT40]}>
           <ProgressBar

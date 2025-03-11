@@ -9,8 +9,8 @@ import {
   ChartSkeleton,
   SHARED_SVGS,
   SelectedDateRange,
+  SummaryCurrencyValue,
   ThemeContext,
-  TogglePopUp,
   globalStyles,
 } from '@zonofi/shared';
 import {
@@ -24,7 +24,7 @@ import {
 } from 'recharts';
 import './BusinessMetricCard.scss';
 import { isNull, isUndefined } from 'lodash';
-import { currencyFormat, currencyFormatNotation } from '@zonofi/common';
+import { currencyFormat } from '@zonofi/common';
 
 const getAmountFormatted = (amt?: number | null) => {
   if (!isUndefined(amt) && !isNull(amt) && isFinite(amt)) {
@@ -129,11 +129,11 @@ export const BusinessMetricsCard: React.FC<BusinessMetricsCardProps> = ({
       return (
         <div className="custom-tooltip" style={customTooltipStyles}>
           <span className="primary-font-regular comms-font-size-regular">
-            {payload?.[0].payload.tooltipValue}
+            {payload?.[0].payload?.tooltipValue}
           </span>
           <span
             className="primary-font-regular font comms-font-size-regular"
-            style={{ color: payload?.[1].fill }}
+            style={{ color: payload?.[1]?.fill }}
           >{`${payload?.[0].payload.tooltipValueFor}: ${
             isCurrency
               ? getAmountFormatted(payload?.[1]?.value)
@@ -174,39 +174,18 @@ export const BusinessMetricsCard: React.FC<BusinessMetricsCardProps> = ({
             metricsData?.type === BusinessMetricsEnum.TOTAL_OUTSTANDING ||
             metricsData?.type ===
               BusinessMetricsEnum.TOTAL_PAYMENTS_RECEIVED ? (
-              <div
-                style={{
-                  ...globalStyles.flexRowAlCenter,
-                  ...globalStyles.displayFlex,
-                }}
-              >
-                <div
-                  style={{ ...theme.fontConfig.semiBold }}
-                  className="seller-font-size-heading-large"
-                >
-                  {metricsData?.type === BusinessMetricsEnum.TOTAL_REVENUE
-                    ? currencyFormatNotation?.format(
-                        metricsData?.data?.currTotal
-                          ? metricsData?.data?.currTotal / 100
-                          : 0
-                      )
-                    : currencyFormatNotation?.format(
-                        metricsData?.data?.currTotal
-                          ? metricsData?.data?.currTotal
-                          : 0
-                      )}
-                </div>
-                <TogglePopUp
-                  heading={metricsData?.title}
-                  value={
-                    metricsData?.type === BusinessMetricsEnum.TOTAL_REVENUE
-                      ? getAmountFormatted(
-                          metricsData?.data?.currTotal / 100
-                        ) ?? '0'
-                      : getAmountFormatted(metricsData?.data?.currTotal) ?? '0'
-                  }
-                />
-              </div>
+              <SummaryCurrencyValue
+                value={
+                  metricsData?.type === BusinessMetricsEnum.TOTAL_REVENUE
+                    ? metricsData?.data?.currTotal
+                      ? metricsData?.data?.currTotal / 100
+                      : 0
+                    : metricsData?.data?.currTotal
+                    ? metricsData?.data?.currTotal
+                    : 0
+                }
+                popupLabel={metricsData?.title}
+              />
             ) : (
               <div
                 style={{
@@ -214,7 +193,7 @@ export const BusinessMetricsCard: React.FC<BusinessMetricsCardProps> = ({
                 }}
                 className="seller-font-size-heading"
               >
-                {metricsData?.data?.currTotal}
+                {metricsData?.data?.currTotal || 0}
               </div>
             )}
 

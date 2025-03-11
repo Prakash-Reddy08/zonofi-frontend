@@ -26,8 +26,8 @@ export const Syncfiles: React.FC = () => {
       // @ts-ignore
       window.electron.setPreferences({
         ...pref,
-        settings: {
-          ...pref?.settings,
+        userData: {
+          ...pref?.userData,
           selectedErpType: newVal,
         },
       });

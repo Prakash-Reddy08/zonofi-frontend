@@ -23,6 +23,8 @@ export const ActivityView = (props: ActivityViewProps) => {
     incrementDate,
     getVisitData,
     decrementDate,
+    VisitsRes,
+    downloadSalesmenDetailsApi,
   } = activityData;
 
   return (
@@ -68,7 +70,12 @@ export const ActivityView = (props: ActivityViewProps) => {
             </>
           }
         </div>
-        {/* <div className="sales-detail-screen-download-activity">
+        <div
+          className="sales-detail-screen-download-activity"
+          onClick={() => {
+            downloadSalesmenDetailsApi();
+          }}
+        >
           <img alt="download" src={SHARED_SVGS.DownloadBlue} />
           <span
             style={{
@@ -79,7 +86,7 @@ export const ActivityView = (props: ActivityViewProps) => {
           >
             Download
           </span>
-        </div> */}
+        </div>
       </div>
       <List
         className="sales-detail-screen-timeline-wrapper"
@@ -90,15 +97,15 @@ export const ActivityView = (props: ActivityViewProps) => {
           '& ul': { padding: 0 },
         }}
       >
-        {!isEmpty(userClockInData) ? (
-          userClockInData?.map((data, index) => (
+        {!isEmpty(VisitsRes) ? (
+          VisitsRes?.map((data, index) => (
             <li>
               <ul>
                 <ListSubheader className="user-activity-list-sub-header">
                   <div className="visited-card-date">
                     <div
                       style={{ width: '100%', border: '1px solid #DFE0E0' }}
-                      data-date={moment(data?.date).format('DD MMM YYYY')}
+                      data-date={moment(data?.tripData?. date).format('DD MMM YYYY')}
                     />
                     <span
                       style={{
@@ -111,7 +118,7 @@ export const ActivityView = (props: ActivityViewProps) => {
                         borderRadius: '24px',
                       }}
                     >
-                      {moment(data.date).format('DD MMM YYYY')}
+                      {moment(data?.tripData?.date).format('DD MMM YYYY')}
                     </span>
                     <div
                       style={{ width: '100%', border: '1px solid #DFE0E0' }}
@@ -123,22 +130,22 @@ export const ActivityView = (props: ActivityViewProps) => {
                     mapData={mapData}
                     activityData={activityData}
                     clockinTime={
-                      isEmpty(data.dayActivity[0]?.clockIn)
+                      isEmpty(data.tripData?.clockintime)
                         ? '-'
                         : moment(
-                            data.dayActivity[0]?.clockIn,
+                           data.tripData?.clockintime,
                             'HH:mm:ss'
                           ).format('hh:mm A')
                     }
                     clockOutTime={
-                      isEmpty(data.dayActivity.at(-1)?.clockOut)
+                      isEmpty(data.tripData.clockouttime)
                         ? '-'
                         : moment(
-                            data.dayActivity.at(-1)?.clockOut,
+                            data.tripData.clockouttime,
                             'HH:mm:ss'
                           ).format('hh:mm A')
                     }
-                    visits={getVisitData(data.date)}
+                    visits={data?.visits}
                   />
                 </div>
               </ul>

@@ -33,7 +33,7 @@ export const TallyVoucherAPI = async ({
   let voucherGroupsResponseafter = null;
 
   if (VOUCHERS_ALTERID && VOUCHERS_ALTERID !== undefined) {
-    toast.info('Initiated fetching Invoices from Tally');
+    // toast.info('Initiated fetching Invoices from Tally');
     console.log(
       'Request Payload Invoices Group: ',
       tallyInvoicesGroupRequestPayload
@@ -68,7 +68,7 @@ export const TallyVoucherAPI = async ({
       if (chunks > 0) {
         let ranges = generateRanges(minId, maxId, interval);
         console.log('Alter Id Ranges to be fetched: ', ranges);
-        toast.info(`Total ${ranges.length} ranges generated for processing.`);
+        // toast.info(`Total ${ranges.length} batches generated for processing.`);
 
         for (let i = 0; i < ranges?.length; i++) {
           console.log(
@@ -123,7 +123,7 @@ export const TallyVoucherAPI = async ({
           console.log('Uploading chunk...');
           console.log('combinedXmlData: ', combinedXmlData);
           await uploadVoucherDataCallback(combinedXmlData);
-          toast.success(`Successfully uploaded range ${i + 1} of ${ranges.length}.`);
+          // toast.success(`Successfully uploaded batch ${i + 1} of ${ranges.length}.`);
         }
       }
     }
@@ -144,7 +144,7 @@ export const TallyVoucherAPI = async ({
 
     console.log('voucherGroupsResponse: ', voucherGroupsResponse);
 
-    toast.info('Initiated fetching Invoices from Tally');
+    // toast.info('Initiated fetching Invoices from Tally');
 
     console.log(
       'Request Payload VouchersAlterIds: ',
@@ -174,7 +174,7 @@ export const TallyVoucherAPI = async ({
         if (chunks > 0) {
           let ranges = generateRanges(minId, maxId, interval);
           console.log('Alter Id Ranges to be fetched: ', ranges);
-          toast.info(`Total ${ranges.length} ranges generated for processing.`);
+          // toast.info(`Total ${ranges.length} batches generated for processing.`);
 
           for (let i = 0; i < ranges?.length; i++) {
             console.log(
@@ -229,7 +229,7 @@ export const TallyVoucherAPI = async ({
             console.log('Uploading chunk...');
             console.log('combinedXmlData: ', combinedXmlData);
             await uploadVoucherDataCallback(combinedXmlData);
-            toast.success(`Successfully uploaded range ${i + 1} of ${ranges.length}.`);
+            // toast.success(`Successfully uploaded batch ${i + 1} of ${ranges.length}.`);
           }
         }
       }
