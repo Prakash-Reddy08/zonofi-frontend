@@ -34,6 +34,7 @@ import Sms from './svgs/sms.svg';
 import TickIcon from './svgs/tick-icon.svg';
 import CrossIcon from './svgs/cross-icon.svg';
 import CloseCrossIcon from './svgs/closeCrossIcon.svg';
+import SuccessTick from './svgs/success-tick.svg';
 import CheckIconBlack from './svgs/checkIcon.svg';
 import CheckIconBlue from './svgs/check-blue-icon.svg';
 import KebabMenuIcon from './svgs/kabab-menu-icon.svg';
@@ -445,6 +446,7 @@ export const SHARED_SVGS = {
   BackArrowLT: BackArrowLT,
   LocationIcon: LocationIcon,
   InvoiceDoc: InvoiceDoc,
+  SuccessTick: SuccessTick,
   Navigation: Navigation,
   PaymentCollect: PaymentCollect,
   LocationNotAvilable: LocationNotAvilable,
