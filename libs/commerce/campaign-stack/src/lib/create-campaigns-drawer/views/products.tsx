@@ -9,7 +9,6 @@ import {
   SHARED_SVGS,
   TableSkeleton,
   Tag,
-  EmptyView,
 } from '@zonofi/shared';
 import React from 'react';
 import { useProductsList } from '../hooks/useProductsList';
