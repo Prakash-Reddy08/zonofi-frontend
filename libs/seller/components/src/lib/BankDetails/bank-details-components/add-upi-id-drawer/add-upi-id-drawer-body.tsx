@@ -53,30 +53,35 @@ export const AddUpiIdDrawerBody: React.FC<AddUpiIdDrawerBodyProps> = ({
         )}
         <div className="add-upi-id-drawer-body-content-input">
           <span className="add-upi-id-drawer-body-content-input-label primary-font-regular">
-            Add Beneficiary<span style={{ color: 'red' }}>*</span>
+            Add Upi Id<span style={{ color: 'red' }}>*</span>
           </span>
           <ZoInputText
-            name="beneficiary"
-            onBlur={(val) => handleUpiIdsChange('beneficiary', val)}
-            placeholder="Add Beneficiary"
-            endAdornment={
-              addUpiIdsData.isBeneficiaryVerified && (
-                <SHARED_SVGS.VerificationSuccess />
-              )
-            }
+            name="upiId"
+            onBlur={(val) => handleUpiIdsChange('upiId', val)}
+            placeholder="Add Upi Id"
           />
-          {!addUpiIdsData.isBeneficiaryVerified && (
-            <ZoButton
-              label="Verify"
-              onClick={() => {
-                handleUpiIdsChange('isBeneficiaryVerified', true);
-              }}
-              className="add-upi-id-drawer-body-content-input-btn"
-              size="extraSmall"
-            />
-          )}
         </div>
-        {addUpiIdsData.isBeneficiaryVerified && (
+        <div className="add-upi-id-drawer-body-content-input">
+          <span className="add-upi-id-drawer-body-content-input-label primary-font-regular">
+            Add Upi Account Holder Name<span style={{ color: 'red' }}>*</span>
+          </span>
+          <ZoInputText
+            name="upiHolderName"
+            onBlur={(val) => handleUpiIdsChange('upiHolderName', val)}
+            placeholder="Add Upi Holder Name"
+          />
+        </div>
+        <div className="add-upi-id-drawer-body-content-input">
+          <span className="add-upi-id-drawer-body-content-input-label primary-font-regular">
+            Add Phone Number<span style={{ color: 'red' }}>*</span>
+          </span>
+          <ZoInputText
+            name="phoneNumebr"
+            onBlur={(val) => handleUpiIdsChange('phoneNumber', val)}
+            placeholder="Add Phone Number"
+          />
+        </div>
+        {/* {addUpiIdsData.isBeneficiaryVerified && (
           <div className="add-upi-id-drawer-body-content-input">
             <span className="add-upi-id-drawer-body-content-input-label primary-font-regular">
               Registered Name
@@ -89,7 +94,7 @@ export const AddUpiIdDrawerBody: React.FC<AddUpiIdDrawerBodyProps> = ({
               placeholder="Add Beneficiary"
             />
           </div>
-        )}
+        )} */}
         <div className="add-upi-id-drawer-body-content-default">
           <ZoSwitch
             checked={addUpiIdsData.isDefaultUpi}

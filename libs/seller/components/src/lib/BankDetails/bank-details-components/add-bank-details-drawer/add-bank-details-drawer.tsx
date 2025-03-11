@@ -1,11 +1,5 @@
 import React from 'react';
 import './add-bank-details-drawer.scss';
-import {
-  AddBankDetailsErrors,
-  AddUpiIdsErrors,
-  BankDetails,
-  UpiIds,
-} from '../common/interface';
 import { AddBankDetailsDrawerHeader } from './add-bank-details-drawer-header';
 import { AddBankDetailsDrawerBody } from './add-bank-details-drawer-body';
 import { AddBankDetailsDrawerFooter } from './add-bank-details-drawer-footer';
@@ -14,68 +8,68 @@ import { useAddBankDetailsDrawer } from '../hooks/use-add-bank-details-drawer';
 
 interface AddBankDetailsDrawerProps {
   open: boolean;
-  isDisabled: boolean;
-  onSubmit: () => void;
   closeDrawer: () => void;
   companyName: string;
-  addBankDetailsData: BankDetails;
-  addBankDetailsErrors: AddBankDetailsErrors;
-  handleBankDetailsChange: (
-    field: keyof BankDetails,
-    value: string | boolean
-  ) => void;
-  addUpiIdsData: UpiIds;
-  onQRCodeImageUpload: () => void;
-  addUpiIdsErrors: AddUpiIdsErrors;
-  handleUpiIdsChange: (field: keyof UpiIds, any) => void;
-  addBankAccountDrawerOpen: boolean;
-  addUpiIdDrawerOpen: boolean;
-  dropdownItems: {
-    text: string;
-    icon: string;
-    onClick: () => void;
-  }[];
-  isDropdownOpen: boolean;
-  onDropdownClick: () => void;
+  onSubmit: () => void;
+  isEditingDetails: boolean;
+  isBankAccountEdit: boolean;
+  isUpiIdEdit: boolean;
+  bankAccountsEditDetails: any;
+  upiIdEditingDetails: any;
+  editId: string;
 }
 
 export const AddBankDetailsDrawer: React.FC<AddBankDetailsDrawerProps> = ({
   open,
-  isDisabled,
-  onSubmit,
   closeDrawer,
   companyName,
-  addBankDetailsData,
-  addBankDetailsErrors,
-  handleBankDetailsChange,
-  addUpiIdsData,
-  addUpiIdsErrors,
-  onQRCodeImageUpload,
-  handleUpiIdsChange,
-  addBankAccountDrawerOpen,
-  addUpiIdDrawerOpen,
-  dropdownItems,
-  isDropdownOpen,
-  onDropdownClick,
+  onSubmit,
+  isEditingDetails,
+  isBankAccountEdit,
+  isUpiIdEdit,
+  bankAccountsEditDetails,
+  upiIdEditingDetails,
+  editId,
 }) => {
-  // const {
-  //   addBankDetailsData,
-  //   addBankDetailsErrors,
-  //   handleBankDetailsChange,
-  //   addUpiIdsData,
-  //   addUpiIdsErrors,
-  //   onQRCodeImageUpload,
-  //   handleUpiIdsChange,
-  //   addBankAccountDrawerOpen,
-  //   addUpiIdDrawerOpen,
-  //   dropdownItems,
-  //   isDropdownOpen,
-  //   onDropdownClick,
-  // } = useAddBankDetailsDrawer();
+  const {
+    selectedItem,
+    onAddBankDetails,
+    addBankDetailsData,
+    addBankDetailsErrors,
+    handleBankDetailsChange,
+    addUpiIdsData,
+    addUpiIdsErrors,
+    onQRCodeImageUpload,
+    handleUpiIdsChange,
+    addBankAccountDrawerOpen,
+    addUpiIdDrawerOpen,
+    isAddBankDetailsAllowed,
+    dropdownItems,
+    isDropdownOpen,
+    onDropdownClick,
+    resetState,
+    isPaymentAdviseChecked,
+    paymentAdviseClick,
+    isPaymentRemindersChecked,
+    paymentReminderClick,
+    cfaOptions,
+    selectedCfaOptions,
+    handleCfaSelection,
+  } = useAddBankDetailsDrawer({
+    isEditingDetails,
+    isBankAccountEdit,
+    isUpiIdEdit,
+    bankAccountsEditDetails,
+    upiIdEditingDetails,
+    editId,
+  });
   return (
     <Drawer
       open={open}
-      onClose={closeDrawer}
+      onClose={() => {
+        closeDrawer();
+        resetState();
+      }}
       anchor="right"
       PaperProps={{
         sx: {
@@ -87,8 +81,14 @@ export const AddBankDetailsDrawer: React.FC<AddBankDetailsDrawerProps> = ({
       id="chat-drawer-root"
       disableEscapeKeyDown
     >
-      <AddBankDetailsDrawerHeader onClose={closeDrawer} />
+      <AddBankDetailsDrawerHeader
+        onClose={() => {
+          closeDrawer();
+          resetState();
+        }}
+      />
       <AddBankDetailsDrawerBody
+        selectedItem={selectedItem}
         companyName={companyName}
         addBankDetailsData={addBankDetailsData}
         addBankDetailsErrors={addBankDetailsErrors}
@@ -102,8 +102,28 @@ export const AddBankDetailsDrawer: React.FC<AddBankDetailsDrawerProps> = ({
         dropdownItems={dropdownItems}
         isDropdownOpen={isDropdownOpen}
         onDropdownClick={onDropdownClick}
+        isPaymentAdviseChecked={isPaymentAdviseChecked}
+        paymentAdviseClick={paymentAdviseClick}
+        isPaymentRemindersChecked={isPaymentRemindersChecked}
+        paymentReminderClick={paymentReminderClick}
+        cfaOptions={cfaOptions}
+        selectedCfaOptions={selectedCfaOptions}
+        handleCfaSelection={handleCfaSelection}
       />
-      <AddBankDetailsDrawerFooter onClick={onSubmit} isDisabled={!isDisabled} />
+      <AddBankDetailsDrawerFooter
+        onClick={async () => {
+          try {
+            const response = await onAddBankDetails();
+            if (response) {
+              onSubmit();
+              closeDrawer();
+            }
+          } catch (error) {
+            console.error('Error adding bank details:', error);
+          }
+        }}
+        isDisabled={!isAddBankDetailsAllowed}
+      />
     </Drawer>
   );
 };

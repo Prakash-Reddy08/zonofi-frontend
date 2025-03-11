@@ -6,6 +6,7 @@ export interface ValidationResult {
 export interface BankDetails {
   accountHolderName: string;
   accountNumber: string;
+  confirmAccountNumber: string;
   ifscCode: string;
   bankName: string;
   isDefaultBankAccount: boolean;
@@ -25,7 +26,6 @@ export interface BankDetailsState {
   isDropdownOpen: boolean;
   showToastMessage: boolean;
   toastMessage: string;
-  isEditingDetails: boolean;
   addBankDetailsDrawerOpen: boolean;
   addBankAccountDrawerOpen: boolean;
   addBankDetailsData: BankDetails;
@@ -49,68 +49,10 @@ export interface AddBankDetailsErrors {
 
 export interface AddUpiIdsErrors {
   qrCodeImage?: ValidationResult;
-  beneficiary?: ValidationResult;
 }
 
-export interface AccountsData {
-  bankAccounts: BankAccountsData[];
-  upiIds: UpiIdsData[];
-}
-
-export interface BankAccountsData {
+export interface CFAOption {
+  name: string;
+  label: string;
   id: string;
-  createdDate: string;
-  updatedDate: string;
-  workspaceId: string;
-  accountNumber: string;
-  inviteId: string;
-  accountHolderName: string;
-  IFSCCode: string;
-  bankName: string;
-  bankCity: string;
-  bankStateCode: string;
-  bankCountryCode: string;
-  utr: string;
-  branch: string;
-  micr: string;
-  accessType: string;
-  mobileNo: string;
-  upiAccountHolderName: string;
-  upiId: string;
-  isUsedForSettlement: boolean;
-  isUsedForCashBack: boolean;
-  status: string;
-  responsePayload: string;
-  responseMsg: string;
-  isDefault: boolean;
-  docs: string;
-}
-
-export interface UpiIdsData {
-  id: string;
-  createdDate: string;
-  updatedDate: string;
-  workspaceId: string;
-  accountNumber: string;
-  inviteId: string;
-  accountHolderName: string;
-  IFSCCode: string;
-  bankName: string;
-  bankCity: string;
-  bankStateCode: string;
-  bankCountryCode: string;
-  utr: string;
-  branch: string;
-  micr: string;
-  accessType: string;
-  mobileNo: string;
-  upiAccountHolderName: string;
-  upiId: string;
-  isUsedForSettlement: boolean;
-  isUsedForCashBack: boolean;
-  status: string;
-  responsePayload: string;
-  responseMsg: string;
-  isDefault: boolean;
-  docs: string;
 }

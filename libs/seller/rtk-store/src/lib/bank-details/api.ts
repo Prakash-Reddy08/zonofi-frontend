@@ -42,7 +42,7 @@ export const bankDetailsApi = Api.injectEndpoints({
     getOneAccount: builder.query<any, GetOneAccountRequest>({
       query(args) {
         return {
-          url: `hub/orgs/api/account/${args.params.sellerWorkspaceId}/${args.params.id}`,
+          url: `hub/orgs/api/account/${args.params.sellerWorkspaceId}`,
           method: 'GET',
           params: args.params,
         };
@@ -60,7 +60,7 @@ export const bankDetailsApi = Api.injectEndpoints({
     deleteUpiId: builder.query<any, DeleteUpiIdRequest>({
       query(args) {
         return {
-          url: `hub/orgs/api/upiid/${args.params.sellerWorkspaceId}/${args.id}`,
+          url: `hub/orgs/api/upi/${args.params.sellerWorkspaceId}/${args.id}`,
           method: 'DELETE',
           params: args.params,
         };

@@ -1,3 +1,4 @@
+import { SHARED_SVGS } from '@zonofi/shared';
 import React from 'react';
 
 interface AddBankDetailsDrawerBodyDropdownProps {
@@ -30,8 +31,16 @@ export const AddBankDetailsDrawerBodyDropdown: React.FC<
           onClick={onDropdownClick}
         >
           <span className="add-bank-details-drawer-body-dropdown-container-trigger-text primary-font-regular">
-            Demo Item{selectedItem}
+            {selectedItem}
           </span>
+          <img
+            src={
+              !isDropdownOpen
+                ? SHARED_SVGS.DropdownOpen
+                : SHARED_SVGS.DropdownClose
+            }
+            alt=""
+          />
         </div>
         {isDropdownOpen && (
           <div className="add-bank-details-drawer-body-dropdown-container-body">

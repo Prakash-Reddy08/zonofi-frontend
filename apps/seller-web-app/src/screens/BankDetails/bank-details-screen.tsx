@@ -10,35 +10,21 @@ import { ActionsMenu, AddBankDetailsDrawer } from '@zonofi/seller-components';
 
 export const BankDetailsScreen: React.FC = () => {
   const {
-    dropdownItems,
     onButtonClick,
-    onEditClick,
-    onDeleteClick,
-    onDropdownClick,
-    isDropdownOpen,
-    showToastMessage,
-    toastMessage,
-    isAdditionScuccess,
+    closeDrawer,
+    isDrawerOpen,
+    isEditingDetails,
+    isBankAccountEdit,
+    isUpiIdEdit,
+    editId,
+    getAccountsDetails,
+    onBankAccountEditClick,
+    onUpiIdEditClick,
+    bankAccountsEditDetails,
+    upiIdEditingDetails,
+    onDeleteBankAccountClick,
+    onDeleteUpiIdClick,
     data,
-    addBankDetailsDrawerOpen,
-    addBankAccountDrawerOpen,
-    handleBankDetailsChange,
-    // onCloseAddbankAccount,
-    onCloseAddBankDetailsDrawer,
-    // isAddBankAccountAllowed,
-    isAddBankDetailsAllowed,
-    // onAddBankAccountDetails,
-    onAddBankDetails,
-    addBankDetailsData,
-    addBankDetailsErrors,
-    // onCloseAddUpiId,
-    // onAddUpiIdDetails,
-    handleUpiIdsChange,
-    addUpiIdDrawerOpen,
-    // isAddUpiIdAllowed,
-    addUpiIdsData,
-    addUpiIdsErrors,
-    onQRCodeImageUpload,
     bankAccountsTableColumns,
     upiIdsTableColumns,
   } = useBankDetailsScreen();
@@ -54,8 +40,12 @@ export const BankDetailsScreen: React.FC = () => {
         ifscCode: item?.IFSCCode,
         actions: (
           <ActionsMenu
-            onEditClick={() => onEditClick(item?.id)}
-            onDeleteClick={() => onDeleteClick(item?.id)}
+            onEditClick={() => {
+              onBankAccountEditClick(item?.id);
+            }}
+            onDeleteClick={() => {
+              onDeleteBankAccountClick(item?.id);
+            }}
           />
         ),
       };
@@ -71,8 +61,12 @@ export const BankDetailsScreen: React.FC = () => {
         upiHolderName: item?.upiAccountHolderName,
         actions: (
           <ActionsMenu
-            onEditClick={() => onEditClick(item?.id)}
-            onDeleteClick={() => onDeleteClick(item?.id)}
+            onEditClick={() => {
+              onUpiIdEditClick(item?.id);
+            }}
+            onDeleteClick={() => {
+              onDeleteUpiIdClick(item?.id);
+            }}
           />
         ),
       };
@@ -91,26 +85,21 @@ export const BankDetailsScreen: React.FC = () => {
           data={getUpiIdsData(data?.upiAccounts) || []}
         />
       </div>
-      <AddBankDetailsDrawer
-        open={addBankDetailsDrawerOpen}
-        closeDrawer={onCloseAddBankDetailsDrawer}
-        companyName={'Sridhar Enterprises'}
-        onSubmit={onAddBankDetails}
-        isDisabled={!isAddBankDetailsAllowed}
-        addBankDetailsData={addBankDetailsData}
-        addBankDetailsErrors={addBankDetailsErrors}
-        handleBankDetailsChange={handleBankDetailsChange}
-        dropdownItems={dropdownItems}
-        isDropdownOpen={isDropdownOpen}
-        onDropdownClick={onDropdownClick}
-        addUpiIdsData={addUpiIdsData}
-        addUpiIdsErrors={addUpiIdsErrors}
-        onQRCodeImageUpload={onQRCodeImageUpload}
-        handleUpiIdsChange={handleUpiIdsChange}
-        addBankAccountDrawerOpen={addBankAccountDrawerOpen}
-        addUpiIdDrawerOpen={addUpiIdDrawerOpen}
-      />
-      <ZoToast
+      {isDrawerOpen && (
+        <AddBankDetailsDrawer
+          open={isDrawerOpen}
+          closeDrawer={closeDrawer}
+          companyName={'Sridhar Enterprises'}
+          onSubmit={getAccountsDetails}
+          isEditingDetails={isEditingDetails}
+          isBankAccountEdit={isBankAccountEdit}
+          isUpiIdEdit={isUpiIdEdit}
+          bankAccountsEditDetails={bankAccountsEditDetails}
+          upiIdEditingDetails={upiIdEditingDetails}
+          editId={editId}
+        />
+      )}
+      {/* <ZoToast
         displayToast={showToastMessage}
         toastMessage={toastMessage}
         startAdornment={
@@ -120,7 +109,7 @@ export const BankDetailsScreen: React.FC = () => {
             <SHARED_SVGS.RejectCross />
           )
         }
-      />
+      /> */}
     </div>
   );
 };

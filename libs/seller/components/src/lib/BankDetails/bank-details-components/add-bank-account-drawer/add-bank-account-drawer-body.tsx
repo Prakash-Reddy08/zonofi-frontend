@@ -42,6 +42,7 @@ export const AddBankAccountDrawerBody: React.FC<
             onBlur={(val: string) => {
               handleBankDetailsChange('accountHolderName', val);
             }}
+            value={addBankDetailsData.accountHolderName}
             placeholder="Enter Account Holder Name"
           />
         </div>
@@ -55,6 +56,7 @@ export const AddBankAccountDrawerBody: React.FC<
             onBlur={(val: string) => {
               handleBankDetailsChange('accountNumber', val);
             }}
+            value={addBankDetailsData.accountNumber}
             placeholder="Enter Account Number"
             helperText={
               !addBankDetailsErrors.accountNumber?.success &&
@@ -77,7 +79,7 @@ export const AddBankAccountDrawerBody: React.FC<
             name=""
             error={!addBankDetailsErrors.confirmAccountNumber?.success}
             onBlur={(val: string) => {
-              handleBankDetailsChange('accountNumber', val);
+              handleBankDetailsChange('confirmAccountNumber', val);
             }}
             placeholder="Enter Account Number"
             helperText={
@@ -103,6 +105,7 @@ export const AddBankAccountDrawerBody: React.FC<
             onBlur={(val: string) => {
               handleBankDetailsChange('ifscCode', val);
             }}
+            value={addBankDetailsData.ifscCode}
             placeholder="Enter IFSC Code"
             helperText={
               !addBankDetailsErrors.ifscCode?.success && 'Invalid IFSC Code'
@@ -124,6 +127,7 @@ export const AddBankAccountDrawerBody: React.FC<
             onBlur={(val: string) => {
               handleBankDetailsChange('bankName', val);
             }}
+            value={addBankDetailsData.bankName}
             placeholder="Enter Bank Name"
             startAdornment={<img src={SHARED_SVGS.BankIcon} alt="" />}
           />

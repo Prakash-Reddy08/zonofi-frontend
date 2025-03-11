@@ -3,7 +3,7 @@ export interface CreateBankAccountRequest {
     sellerWorkspaceId: string;
   };
   body: {
-    bankAccountId?: string;
+    id?: string;
     workspaceId: string;
     inviteId?: string;
     accountNumber: string;

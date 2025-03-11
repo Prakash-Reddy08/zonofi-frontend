@@ -1,5 +1,6 @@
 import React from 'react';
 import { AllInclusiveTable } from '@zonofi/shared';
+import { BankAccountsEmptyState } from '@zonofi/seller-components';
 
 interface BankDetailsBankAccountsProps {
   columns: any;
@@ -13,6 +14,7 @@ export const BankDetailsBankAccounts: React.FC<
   return (
     <div className="bank-details-screen-tables-bank-accounts">
       <AllInclusiveTable columns={columns} data={data} />
+      {data.length === 0 && <BankAccountsEmptyState />}
     </div>
   );
 };
