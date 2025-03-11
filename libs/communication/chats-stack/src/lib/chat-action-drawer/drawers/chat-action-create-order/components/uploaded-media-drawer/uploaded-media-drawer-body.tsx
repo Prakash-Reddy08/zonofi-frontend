@@ -219,7 +219,7 @@ export const UploadedMediaDrawerBody: React.FC<
                           onError={(e) => {
                             console.log('errorLoad', e);
                             if (
-                              e.currentTarget.contentWindow?.document.body.innerText.includes(
+                              e?.currentTarget?.contentWindow?.document?.body?.innerText?.includes(
                                 '204'
                               )
                             ) {
