@@ -58,6 +58,7 @@ if (!__DEV__) {
   try {
     NewRelic.startAgent(appToken, agentConfiguration);
     NewRelic.setJSAppVersion(appVersion.version);
+    NewRelic.setUserId('---no-user-id---');
   } catch (err) {
     console.error('Failed to start New Relic agent', err);
   }

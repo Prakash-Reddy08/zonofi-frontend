@@ -153,7 +153,10 @@ export const RootNavigator = () => {
   });
 
   React.useEffect(() => {
-    if (userId) pubnub.setUUID(userId);
+    if (userId) {
+      pubnub.setUUID(userId);
+      NewRelic.setUserId(userId);
+    }
   }, [userId]);
 
   const { onMessagingInitialNotification } = useNotificationServices();
@@ -182,7 +185,7 @@ export const RootNavigator = () => {
       fallback={<Text>Loading ...</Text>}
       linking={linking}
       onReady={onMessagingInitialNotification}
-      onStateChange={NewRelic.onStateChange}
+      // onStateChange={NewRelic.onStateChange}
     >
       <PubNubProvider client={pubnub}>
         <BottomSheetModalProvider>
@@ -201,5 +204,3 @@ export const RootNavigator = () => {
     </NavigationContainer>
   );
 };
-
-export * from '@zonofi/zono-app';

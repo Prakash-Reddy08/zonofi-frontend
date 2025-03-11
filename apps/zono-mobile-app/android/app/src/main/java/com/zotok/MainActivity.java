@@ -22,6 +22,8 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Map;
 
+import com.newrelic.agent.android.NewRelic;
+
 public class MainActivity extends ReactActivity {
 
     private static final String TAG = "MAIN_ACTIVITY";
@@ -59,6 +61,8 @@ public class MainActivity extends ReactActivity {
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(null);
+        NewRelic.withApplicationToken("AA6636c83444a139af9dd1c6d485ece15728fdf72f-NRMA")
+                .start(this.getApplicationContext());
         Log.d(TAG, "onCreate: handling intent");
         if (getIntent() != null) {
             handleIncomingShareIntent(getIntent(), false);
@@ -81,7 +85,8 @@ public class MainActivity extends ReactActivity {
         String action = intent.getAction();
         String type = intent.getType();
 
-        Log.d(TAG, "handleIncomingShareIntent: action = " + action + ", type = " + type + " equals = " + Intent.ACTION_SEND.equals(action));
+        Log.d(TAG, "handleIncomingShareIntent: action = " + action + ", type = " + type + " equals = "
+                + Intent.ACTION_SEND.equals(action));
 
         if (Intent.ACTION_SEND.equals(action) && type != null) {
             Uri fileUri = intent.getParcelableExtra(Intent.EXTRA_STREAM);
