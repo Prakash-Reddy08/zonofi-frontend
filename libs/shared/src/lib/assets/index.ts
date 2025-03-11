@@ -385,7 +385,7 @@ export const SHARED_PNGS = {
   Disconnect: Disconnect,
   NoDataGraph: NoDataGraph,
   BankEmptyStateImage: BankEmptyStateImage,
-  UpiEmptyStateImage: UpiEmptyStateImage,,
+  UpiEmptyStateImage: UpiEmptyStateImage,
 };
 
 export const SHARED_SVGS = {
