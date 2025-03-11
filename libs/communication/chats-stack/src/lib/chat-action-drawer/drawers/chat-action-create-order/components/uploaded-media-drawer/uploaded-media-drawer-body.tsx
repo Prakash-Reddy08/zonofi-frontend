@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { COMMS_SVGS } from '../../../../../assets';
-import { SHARED_SVGS } from '@zonofi/shared';
+import { Avatar, SHARED_SVGS } from '@zonofi/shared';
 import moment from 'moment';
 
 interface UploadedMediaDrawerBodyProps {
@@ -9,6 +9,7 @@ interface UploadedMediaDrawerBodyProps {
     filename: string;
     uploadeddate: string;
     uploadedby: string;
+    parsedOutput: string;
   }[];
   tab: number;
 }
@@ -29,6 +30,7 @@ export const UploadedMediaDrawerBody: React.FC<
       filename: string;
       uploadeddate: string;
       uploadedby: string;
+      parsedOutput: string;
     }[]
   ) => {
     const imageExtensions = [
@@ -41,7 +43,7 @@ export const UploadedMediaDrawerBody: React.FC<
       'webp',
       'tiff',
     ];
-    let images: {
+    const images: {
       url: string;
       filename: string;
       uploadeddate: string;
@@ -49,37 +51,49 @@ export const UploadedMediaDrawerBody: React.FC<
       fileType: string;
     }[] = [];
 
-    let others: {
+    const others: {
       url: string;
       filename: string;
       uploadeddate: string;
       uploadedby: string;
       fileType: string | undefined;
     }[] = [];
+    const text: {
+      url: string;
+      filename: string;
+      uploadeddate: string;
+      uploadedby: string;
+      fileType: string | undefined;
+      parsedOutput?: string;
+    }[] = [];
     files?.forEach((file) => {
       try {
-        const urlObj = new URL(file?.url);
-        const pathname = urlObj.pathname;
-        const fileName = pathname.substring(pathname.lastIndexOf('/') + 1);
-        const fileType = fileName?.includes('.')
-          ? fileName?.split('.')?.pop()?.toLowerCase()
-          : 'unknown';
+        if (file?.url && file?.url?.trim()) {
+          const urlObj = new URL(file?.url);
+          const pathname = urlObj.pathname;
+          const fileName = pathname.substring(pathname.lastIndexOf('/') + 1);
+          const fileType = fileName?.includes('.')
+            ? fileName?.split('.')?.pop()?.toLowerCase()
+            : 'unknown';
 
-        if (fileType && imageExtensions.includes(fileType)) {
-          images.push({ ...file, fileType });
-        } else {
-          others.push({ ...file, fileType });
+          if (fileType && imageExtensions.includes(fileType)) {
+            images.push({ ...file, fileType });
+          } else {
+            others.push({ ...file, fileType });
+          }
+        } else if (file?.parsedOutput) {
+          text.push({ ...file, fileType: undefined });
         }
       } catch (error) {
         console.error('Invalid URL:', file?.url);
-        others.push({ ...file, filename: 'invalid', fileType: 'unknown' });
+        // others.push({ ...file, filename: 'invalid', fileType: 'unknown' });
       }
     });
 
-    return { images, others };
+    return { images, others, text };
   };
 
-  const { images, others } = categorizeFiles(referenceFiles);
+  const { images, others, text } = categorizeFiles(referenceFiles);
   useEffect(() => {
     setLoading({});
   }, [tab]);
@@ -130,122 +144,156 @@ export const UploadedMediaDrawerBody: React.FC<
         )}
       </div>
     );
-  }
-  return (
-    <div className="uploaded-media-drawer-body">
-      {others?.length > 0 ? (
-        others?.map((obj) => {
-          const urlObj = new URL(obj?.url);
-          const pathname = urlObj.pathname;
-          const fileName = pathname.substring(pathname.lastIndexOf('/') + 1);
-          const fileType = fileName?.includes('.')
-            ? fileName?.split('.')?.pop()?.toLowerCase()
-            : 'unknown';
-          const getViewerUrl = (extension: string) => {
-            switch (extension?.toLowerCase()) {
-              case 'xlsx':
-              case 'xls':
-                // Microsoft Office Online viewer for Excel files
-                return `https://view.officeapps.live.com/op/embed.aspx?src=${encodeURIComponent(
-                  obj?.url
-                )}`;
-              case 'pdf':
-                // Direct URL for PDFs (uses browser's native PDF viewer)
-                return obj?.url;
-              case 'csv':
-                // Google Docs viewer for CSV files
-                return `https://docs.google.com/viewer?url=${encodeURIComponent(
-                  obj?.url
-                )}&embedded=true`;
-              default:
-                // Default to Google Docs viewer
-                return `https://docs.google.com/viewer?url=${encodeURIComponent(
-                  obj?.url
-                )}&embedded=true`;
-            }
-          };
-          return (
-            <div
-              className="uploaded-media-drawer-body-file-box"
-              onClick={() => onClickFileBox(obj?.url)}
-            >
-              <COMMS_SVGS.FileBlue width={20} height={'auto'} />
-              <div className="uploaded-media-drawer-body-file-box-left">
-                <span className="uploaded-media-drawer-body-file-box-left-title  primary-font-semibold">
-                  <span className="uploaded-media-drawer-body-image-date primary-font-regular">
-                    {obj?.uploadeddate && obj?.uploadeddate !== '-'
-                      ? `Uploaded on ${moment(obj?.uploadeddate).format(
-                          'Do MMM YYYY'
-                        )} by `
-                      : null}{' '}
-                    <span className="primary-font-semibold">
-                      {obj?.uploadedby}
+  } else if (tab === 1) {
+    return (
+      <div className="uploaded-media-drawer-body">
+        {others?.length > 0 ? (
+          others?.map((obj) => {
+            const urlObj = new URL(obj?.url);
+            const pathname = urlObj.pathname;
+            const fileName = pathname.substring(pathname.lastIndexOf('/') + 1);
+            const fileType = fileName?.includes('.')
+              ? fileName?.split('.')?.pop()?.toLowerCase()
+              : 'unknown';
+            const getViewerUrl = (extension: string) => {
+              switch (extension?.toLowerCase()) {
+                case 'xlsx':
+                case 'xls':
+                  // Microsoft Office Online viewer for Excel files
+                  return `https://view.officeapps.live.com/op/embed.aspx?src=${encodeURIComponent(
+                    obj?.url
+                  )}`;
+                case 'pdf':
+                  // Direct URL for PDFs (uses browser's native PDF viewer)
+                  return obj?.url;
+                case 'csv':
+                  // Google Docs viewer for CSV files
+                  return `https://docs.google.com/viewer?url=${encodeURIComponent(
+                    obj?.url
+                  )}&embedded=true`;
+                default:
+                  // Default to Google Docs viewer
+                  return `https://docs.google.com/viewer?url=${encodeURIComponent(
+                    obj?.url
+                  )}&embedded=true`;
+              }
+            };
+            return (
+              <div
+                className="uploaded-media-drawer-body-file-box"
+                onClick={() => onClickFileBox(obj?.url)}
+              >
+                <COMMS_SVGS.FileBlue width={20} height={'auto'} />
+                <div className="uploaded-media-drawer-body-file-box-left">
+                  <span className="uploaded-media-drawer-body-file-box-left-title  primary-font-semibold">
+                    <span className="uploaded-media-drawer-body-image-date primary-font-regular">
+                      {obj?.uploadeddate && obj?.uploadeddate !== '-'
+                        ? `Uploaded on ${moment(obj?.uploadeddate).format(
+                            'Do MMM YYYY'
+                          )} by `
+                        : null}{' '}
+                      <span className="primary-font-semibold">
+                        {obj?.uploadedby}
+                      </span>
                     </span>
-                  </span>
-                  <div className="pdf-container">
-                    {error[fileName] ? (
-                      <div className="pdf-container-loader">
-                        No Content Found
-                      </div>
-                    ) : (
-                      loading[fileName] !== false && (
-                        <div className="pdf-container-loader">Loading...</div>
-                      )
-                    )}
-                    {['xlsx', 'xls'].includes(fileType || '') ? (
-                      <iframe
-                        src={`${getViewerUrl(fileType || '')}`}
-                        title="PDF Preview"
-                        onLoad={() =>
-                          setLoading((prev) => ({ ...prev, [fileName]: false }))
-                        }
-                        onError={(e) => {
-                          console.log('errorLoad', e);
-                          if (
-                            e.currentTarget.contentWindow?.document.body.innerText.includes(
-                              '204'
-                            )
-                          ) {
-                            setError((prev) => ({ ...prev, [fileName]: true }));
+                    <div className="pdf-container">
+                      {error[fileName] ? (
+                        <div className="pdf-container-loader">
+                          No Content Found
+                        </div>
+                      ) : (
+                        loading[fileName] !== false && (
+                          <div className="pdf-container-loader">Loading...</div>
+                        )
+                      )}
+                      {['xlsx', 'xls'].includes(fileType || '') ? (
+                        <iframe
+                          src={`${getViewerUrl(fileType || '')}`}
+                          title="PDF Preview"
+                          onLoad={() =>
+                            setLoading((prev) => ({
+                              ...prev,
+                              [fileName]: false,
+                            }))
                           }
-                        }}
-                        loading="lazy"
-                        className="pdf-viewer"
-                      />
-                    ) : (
-                      <embed
-                        src={`${getViewerUrl(fileType || '')}#zoom=110`}
-                        title="PDF Preview"
-                        onError={(e) => {
-                          console.log('errorLoad', e);
-                          //   if (
-                          //     e.currentTarget.contentWindow?.document.body.innerText.includes(
-                          //       '204'
-                          //     )
-                          //   ) {
-                          setError((prev) => ({ ...prev, [fileName]: true }));
-                          //   }
-                        }}
-                        className="pdf-viewer"
-                        onLoad={() =>
-                          setLoading((prev) => ({ ...prev, [fileName]: false }))
-                        }
-                      />
-                    )}
-                  </div>
-                </span>
-                <span className="uploaded-media-drawer-body-file-box-left-subtitle  primary-font-regular">
-                  {obj?.fileType}
-                </span>
+                          onError={(e) => {
+                            console.log('errorLoad', e);
+                            if (
+                              e.currentTarget.contentWindow?.document.body.innerText.includes(
+                                '204'
+                              )
+                            ) {
+                              setError((prev) => ({
+                                ...prev,
+                                [fileName]: true,
+                              }));
+                            }
+                          }}
+                          loading="lazy"
+                          className="pdf-viewer"
+                        />
+                      ) : (
+                        <embed
+                          src={`${getViewerUrl(fileType || '')}#zoom=110`}
+                          title="PDF Preview"
+                          onError={(e) => {
+                            console.log('errorLoad', e);
+                            //   if (
+                            //     e.currentTarget.contentWindow?.document.body.innerText.includes(
+                            //       '204'
+                            //     )
+                            //   ) {
+                            setError((prev) => ({ ...prev, [fileName]: true }));
+                            //   }
+                          }}
+                          className="pdf-viewer"
+                          onLoad={() =>
+                            setLoading((prev) => ({
+                              ...prev,
+                              [fileName]: false,
+                            }))
+                          }
+                        />
+                      )}
+                    </div>
+                  </span>
+                  <span className="uploaded-media-drawer-body-file-box-left-subtitle  primary-font-regular">
+                    {obj?.fileType}
+                  </span>
+                </div>
               </div>
+            );
+          })
+        ) : (
+          <div className="uploaded-media-drawer-body-empty">
+            <span className="primary-font-regular">No Files Found</span>
+          </div>
+        )}
+      </div>
+    );
+  } else if (tab === 2) {
+    return (
+      <div className="uploaded-text-drawer">
+        {text.map((data, index) => (
+          <div key={index} className="uploaded-text-wrapper">
+            {data?.uploadeddate && (
+              <div className="uploaded-text-wrapper-date primary-font-regular">
+                {data?.uploadeddate}
+              </div>
+            )}
+            <div className="uploaded-text-wrapper-content">
+              <div className="uploaded-text-wrapper-content-user primary-font-semibold">
+                <Avatar title={data?.uploadedby || 'Unknown'} size={20} />{' '}
+                {data?.uploadedby}
+              </div>
+              <div className="uploaded-text-wrapper-content-text primary-font-regular">
+                {data?.parsedOutput}
+              </div>
+              <div className="uploaded-text-wrapper-content-footer primary-font-regular"></div>
             </div>
-          );
-        })
-      ) : (
-        <div className="uploaded-media-drawer-body-empty">
-          <span className="primary-font-regular">No Files Found</span>
-        </div>
-      )}
-    </div>
-  );
+          </div>
+        ))}
+      </div>
+    );
+  } else return null;
 };
