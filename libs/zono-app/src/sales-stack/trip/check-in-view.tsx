@@ -32,12 +32,7 @@ import {
   getCurrentTripId,
 } from '@zonofi/seller-rtk-store';
 import { PNGS, SVGS } from '../../assets';
-import {
-  ACTUAL_HEIGHT,
-  ACTUAL_WIDTH,
-  Strings,
-  ZONOAPPROUTES,
-} from '../../constants';
+import { ACTUAL_HEIGHT, ACTUAL_WIDTH, Strings } from '../../constants';
 import moment from 'moment';
 import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder';
 import LinearGradient from 'react-native-linear-gradient';
@@ -288,14 +283,7 @@ export const CheckInView: React.FC<CheckInViewProps> = ({ onGoBack }) => {
         })
       );
       dispatch(updateUnreadMessageCount({ [channelId]: { count: 0 } }));
-      setTimeout(
-        () =>
-          // @ts-ignore
-          navigation.navigate(ZONOAPPROUTES.THREADS_STACK, {
-            screen: ZONOAPPROUTES.CONVERSATION_SCREEN,
-          }),
-        400
-      );
+      setTimeout(() => onGoBack(), 400);
     }
     if (checkinResponse.isError) {
       dispatch(

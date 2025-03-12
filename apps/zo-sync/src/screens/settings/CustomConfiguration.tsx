@@ -71,29 +71,32 @@ const CustomConfiguration: React.FC<Props> = ({
     {
       icon: ZO_SVGS.CustomerSettings,
       name: 'Customers',
-      isMapped: isCustomerMapped
-    }, {
+      isMapped: isCustomerMapped,
+    },
+    {
       icon: ZO_SVGS.ProductSettings,
       name: 'Products',
-      isMapped: isProductMapped
-    }, {
+      isMapped: isProductMapped,
+    },
+    {
       icon: ZO_SVGS.InvoiceSettings,
       name: 'Invoices',
-      isMapped: isInvoiceMapped
-    }, {
+      isMapped: isInvoiceMapped,
+    },
+    {
       icon: ZO_SVGS.LedgerSettings,
       name: 'Ledgers',
-      isMapped: isLedgerMapped
-    },{
+      isMapped: isLedgerMapped,
+    },
+    {
       icon: ZO_SVGS.PriceList,
       name: 'Price List',
-      isMapped: isPriceListMapped
+      isMapped: isPriceListMapped,
     },
-  ]
+  ];
 
   return (
     <>
-
       <NewSwitchTabs
         setSelectedTab={(val) => setActiveTab(val)}
         selectedTab={activeTab}
@@ -126,7 +129,7 @@ const CustomConfiguration: React.FC<Props> = ({
                   <label
                     className={`custom-radio ${
                       config?.syncType === 'Automatic Sync' ? 'select' : ''
-                    } disabled-radio`}
+                    }`}
                   >
                     <input
                       type="radio"
@@ -134,7 +137,6 @@ const CustomConfiguration: React.FC<Props> = ({
                       value="Automatic Sync"
                       checked={config?.syncType === 'Automatic Sync'}
                       onChange={(e) => onChangeVal('syncType', e.target.value)}
-                      disabled
                     />
                     <span className="radio-icon"></span>
                     Automatic Sync
@@ -169,11 +171,11 @@ const CustomConfiguration: React.FC<Props> = ({
                       : ''
                   }
                 >
-                  <option value="1">Every 1 Minute</option>
+                  {/* <option value="1">Every 1 Minute</option> */}
                   <option value="5">Every 5 Minutes</option>
-                  <option value="30">Every 30 Minutes</option>
-                  <option value="45">Every 45 Minutes</option>
-                  <option value="60">Every 60 Minutes</option>
+                  <option value="180">Every 3 hours</option>
+                  <option value="720">Every 12 hours</option>
+                  <option value="1440">Every 24 hours</option>
                 </select>
               </div>
             </div>

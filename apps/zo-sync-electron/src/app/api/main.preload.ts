@@ -30,6 +30,7 @@ contextBridge.exposeInMainWorld('electron', {
     ipcRenderer.invoke('setPreferences', payload),
   setAlterId1: async (payload) => ipcRenderer.invoke('setAlterId1', payload),
   setAlterId2: async (payload) => ipcRenderer.invoke('setAlterId2', payload),
+  setAlterId3: async (payload) => ipcRenderer.invoke('setAlterId3', payload),
   saveSalesOrdersCSV: async (payload) => ipcRenderer.invoke('saveSalesOrdersCSV', payload),
   onSyncData: (callback) =>
     ipcRenderer.on('sync-data', (_, data) => {
@@ -46,5 +47,21 @@ contextBridge.exposeInMainWorld('electron', {
     }),
   removeSyncDataListenerSyncNow: (callback) => {
     ipcRenderer.removeListener('sync-now', callback);
+  },
+  onTallySalesOrderSync: (callback) =>
+    ipcRenderer.on('sync-tallySalesOrder', (_, data) => {
+      console.log('Received sync-tallySalesOrder in Preload: ', data);
+      if (typeof callback === 'function') callback(data);
+    }),
+  removeSyncDataListenerTallySalesOrder: (callback) => {
+    ipcRenderer.removeListener('sync-tallySalesOrder', callback);
+  },
+  onCustomSalesOrderSync: (callback) =>
+    ipcRenderer.on('sync-customSalesOrder', (_, data) => {
+      console.log('Received sync-customSalesOrder in Preload: ', data);
+      if (typeof callback === 'function') callback(data);
+    }),
+  removeSyncDataListenerCustomSalesOrder: (callback) => {
+    ipcRenderer.removeListener('sync-customSalesOrder', callback);
   },
 });
