@@ -23,6 +23,8 @@ export interface UserAuthState {
     ipAddress: string | undefined;
     port: string | undefined;
     startDate: string | undefined;
+    customerStartDate: string | undefined;
+    productStartDate: string | undefined;
     voucherStartDate: string | undefined;
     salesOrderDate: string | undefined;
     folderPath: string | undefined;
@@ -76,6 +78,8 @@ export const initialUserAuthState: UserAuthState = {
     ipAddress: undefined,
     port: undefined,
     startDate: undefined,
+    productStartDate: undefined,
+    customerStartDate: undefined,
     voucherStartDate: undefined,
     salesOrderDate: undefined,
     folderPath: undefined,
@@ -92,9 +96,9 @@ export const initialUserAuthState: UserAuthState = {
     isSyncMaster: true,
     isProductMaster : false,
     isCustomerMaster : false,
-    isSyncVoucher: true,
-    isSyncCustomer: true,
-    isSyncProducts: true,
+    isSyncVoucher: false,
+    isSyncCustomer: false,
+    isSyncProducts: false,
     isSyncPriceList: false,
     isSyncInvoices: false,
     isSyncLedger: false,
