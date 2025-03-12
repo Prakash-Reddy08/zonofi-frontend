@@ -23,34 +23,33 @@ export const TallyAPIProductsCustomers = async ({
   // @ts-ignore
   const preferences = await window.electron.getPreferences();
   console.log('preferences: ', preferences);
-  const PRODUCT_ALTERID =
-    preferences?.PRODUCT_ALTERID?.[workspaceId];
+  const PRODUCT_ALTERID = preferences?.PRODUCT_ALTERID?.[workspaceId];
   console.log('PRODUCT_ALTERID: ', PRODUCT_ALTERID);
-  const CUSTOMER_ALTERID =
-  preferences?.CUSTOMER_ALTERID?.[workspaceId];
-console.log('CUSTOMER_ALTERID: ', CUSTOMER_ALTERID);
+  const CUSTOMER_ALTERID = preferences?.CUSTOMER_ALTERID?.[workspaceId];
+  console.log('CUSTOMER_ALTERID: ', CUSTOMER_ALTERID);
 
   if (config?.port) {
     const hostname = config?.ipAddress
       ? `http://${config.ipAddress}:${config.port}`
       : `http://localhost:${config.port}`;
-  
+
     let productCustomerResponses: any[] = [];
-  
+
     if (config?.isCustomerMaster) {
       console.log('iam in customer');
-      const { customerGroupsResponse, customersResponse } = await TallyCustomerAPI({
-        CUSTOMER_ALTERID,
-        hostname,
-        workspaceId,
-        fromDate,
-        toDate,
-      });
-  
+      const { customerGroupsResponse, customersResponse } =
+        await TallyCustomerAPI({
+          CUSTOMER_ALTERID,
+          hostname,
+          workspaceId,
+          fromDate,
+          toDate,
+        });
+
       console.log('customerGroupsResponse', customerGroupsResponse);
       productCustomerResponses.push(customerGroupsResponse, customersResponse);
     }
-  
+
     if (config?.isProductMaster) {
       console.log('iam in product');
       const { productsResponse } = await TallyProductAPI({
@@ -60,28 +59,34 @@ console.log('CUSTOMER_ALTERID: ', CUSTOMER_ALTERID);
         fromDate,
         toDate,
       });
-  
+
       productCustomerResponses.push(productsResponse);
     }
-  
+
     console.log('productCustomerResponses:', productCustomerResponses);
-  
-    let combinedXmlData = `<ENVELOPE><BODY>`;
-  
-    productCustomerResponses.forEach((response: any, index: number) => {
-      if (response) {
-        const dataContent = response.match(/<DATA[^>]*>(.*?)<\/DATA>/s)?.[1]?.trim();
-        if (dataContent && dataContent.length > 0) {
-          combinedXmlData += `<DATA_${index + 1}>${dataContent}</DATA_${index + 1}>`;
+
+    if (productCustomerResponses?.length !== 0) {
+      let combinedXmlData = `<ENVELOPE><BODY>`;
+
+      productCustomerResponses.forEach((response: any, index: number) => {
+        if (response) {
+          const dataContent = response
+            .match(/<DATA[^>]*>(.*?)<\/DATA>/s)?.[1]
+            ?.trim();
+          if (dataContent && dataContent.length > 0) {
+            combinedXmlData += `<DATA_${index + 1}>${dataContent}</DATA_${
+              index + 1
+            }>`;
+          }
         }
-      }
-    });
-  
-    combinedXmlData += `</BODY></ENVELOPE>`;
-  
-    return combinedXmlData;
+      });
+
+      combinedXmlData += `</BODY></ENVELOPE>`;
+
+      return combinedXmlData;
+    }
+    return null;
   }
-  
 
   return null;
 };
@@ -126,33 +131,6 @@ export const TallyAPIVouchers = async ({
       uploadVoucherDataCallback,
       voucherInterval: Number(config?.batchSize),
     });
-
-    if (voucherGroupsResponse === null || vouchersResponse === null) {
-      return null;
-    }
-
-    const vouchersResponses = [voucherGroupsResponse, vouchersResponse];
-
-    console.log('vouchersResponse:', vouchersResponses);
-
-    let combinedXmlData = `<ENVELOPE><BODY>`;
-
-    vouchersResponses.forEach((response: any, index: number) => {
-      if (response) {
-        const dataContent = response
-          .match(/<DATA[^>]*>(.*?)<\/DATA>/s)?.[1]
-          .trim();
-        if (dataContent && dataContent.length > 0) {
-          combinedXmlData += `<DATA_${index + 1}>${dataContent}</DATA_${
-            index + 1
-          }>`;
-        }
-      }
-    });
-
-    combinedXmlData += `</BODY></ENVELOPE>`;
-
-    return combinedXmlData;
   }
 
   return null;
@@ -193,6 +171,5 @@ const getTallyFinancialYearRange = (
       d.getDate()
     ).padStart(2, '0')}`;
 
-  return { fromDate: formatDate(startDate), toDate: formatDate(today)};
+  return { fromDate: formatDate(startDate), toDate: formatDate(today) };
 };
-

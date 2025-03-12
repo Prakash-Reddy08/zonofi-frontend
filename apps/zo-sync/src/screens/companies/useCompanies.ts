@@ -549,9 +549,6 @@ export const useCompanies = () => {
         uploadVoucherDataCallback,
       });
 
-      if (!isNull(combinedXmlDataVouchers)) {
-        uploadVoucherDataCallback(combinedXmlDataVouchers);
-      }
     } catch (error) {
       console.error('Error in API calls or combining XML data: ', error);
     } finally {
