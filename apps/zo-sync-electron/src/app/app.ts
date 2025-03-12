@@ -27,7 +27,7 @@ import * as XLSX from 'xlsx';
 import * as fs from 'fs';
 import cron, { ScheduledTask } from 'node-cron';
 import { blobToBase64, convertToBlob } from './helpers';
-import installExtension, { REDUX_DEVTOOLS } from 'electron-devtools-installer';
+// import installExtension, { REDUX_DEVTOOLS } from 'electron-devtools-installer';
 
 export default class App {
   // Keep a global reference of the window object, if you don't, the window will
@@ -107,13 +107,13 @@ export default class App {
       },
     });
 
-    const userDataPath = ElectronApp.getPath('userData');
-    const fileName =
-      process.env[`NX_APP_ENV`] === 'PROD'
-        ? 'preferences-prod.json'
-        : 'preferences.json';
-    const preferencesFile = path.join(userDataPath, fileName);
-    JSON.parse(readFileSync(preferencesFile, 'utf8'));
+    // const userDataPath = ElectronApp.getPath('userData');
+    // const fileName =
+    //   process.env[`NX_APP_ENV`] === 'PROD'
+    //     ? 'preferences-prod.json'
+    //     : 'preferences.json';
+    // const preferencesFile = path.join(userDataPath, fileName);
+    // JSON.parse(readFileSync(preferencesFile, 'utf8'));
 
     // Create a custom menu
     const menuTemplate: Electron.MenuItemConstructorOptions[] = [
@@ -137,20 +137,20 @@ export default class App {
             },
           },
           { role: 'reload' }, // Adds a reload option
-          {
-            label: 'Preferences',
-            click: () => {
-              if (existsSync(preferencesFile)) {
-                shell.openPath(path.dirname(preferencesFile));
-              } else {
-                dialog.showMessageBox(App.mainWindow, {
-                  type: 'error',
-                  title: 'Preferences Not Found',
-                  message: `The preferences folder does not exist: ${preferencesFile}`,
-                });
-              }
-            },
-          },
+          // {
+          //   label: 'Preferences',
+          //   click: () => {
+          //     if (existsSync(preferencesFile)) {
+          //       shell.openPath(path.dirname(preferencesFile));
+          //     } else {
+          //       dialog.showMessageBox(App.mainWindow, {
+          //         type: 'error',
+          //         title: 'Preferences Not Found',
+          //         message: `The preferences folder does not exist: ${preferencesFile}`,
+          //       });
+          //     }
+          //   },
+          // },
         ],
       },
       {
@@ -212,9 +212,9 @@ export default class App {
     }
 
     // Install Redux DevTools
-    installExtension(REDUX_DEVTOOLS)
-      .then((name) => console.log(`Added Extension: ${name}`))
-      .catch((err) => console.log('An error occurred: ', err));
+    // installExtension(REDUX_DEVTOOLS)
+    //   .then((name) => console.log(`Added Extension: ${name}`))
+    //   .catch((err) => console.log('An error occurred: ', err));
   }
 
   static main(app: Electron.App, browserWindow: typeof BrowserWindow) {
