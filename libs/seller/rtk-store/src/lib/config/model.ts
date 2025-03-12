@@ -252,11 +252,23 @@ export interface TemplateDetailsPagination {
   totalPages: number;
 }
 
+export type TemplateStatus =
+  | 'REJECTED'
+  | 'APPROVED'
+  | 'PENDING_DELETION'
+  | 'FAIL'
+  | 'SUCCESS';
+
+export type Languages = 'en' | 'hi';
+
+export type TemplateCategory = 'UTILITY' | 'MARKETING';
+
+export interface TemplateFilterPayload {
+  status: TemplateStatus[];
+  language: Languages[];
+  category: TemplateCategory[];
+}
 export interface TemplateFilterRequest {
-  payload: {
-    status: 'REJECTED' | 'APPROVED' | 'PENDING_DELETION' | 'FAIL' | 'SUCCESS';
-    languages: 'hi' | 'en';
-    categories: 'UTILITY' | 'MARKETING';
-  };
+  payload: TemplateFilterPayload;
   sellerWorkspaceId: string;
 }

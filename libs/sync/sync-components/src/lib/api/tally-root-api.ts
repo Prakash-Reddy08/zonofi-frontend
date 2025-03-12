@@ -9,6 +9,8 @@ interface TallyAPIProductsCustomersProps {
     ipAddress: string;
     isSyncMaster: boolean;
     isSyncVoucher: boolean;
+    isCustomerMaster: boolean;
+    isProductMaster: boolean;
   };
 }
 
@@ -16,43 +18,58 @@ export const TallyAPIProductsCustomers = async ({
   workspaceId,
   config,
 }: TallyAPIProductsCustomersProps) => {
-  const { fromDate, toDate } = getTallyFinancialYearRange(config, 'MASTER');
+  const { fromDate: productStartDate, toDate: productToDate } = getTallyFinancialYearRange(
+    config,
+    'PRODUCT'
+  );
+  const { fromDate: customerStartDate, toDate: customerToDate } = getTallyFinancialYearRange(
+    config,
+    'CUSTOMER'
+  );
+  
 
   // @ts-ignore
   const preferences = await window.electron.getPreferences();
   console.log('preferences: ', preferences);
-  const PRODUCT_CUSTOMER_ALTERID =
-    preferences?.PRODUCT_CUSTOMER_ALTERID?.[workspaceId];
-  console.log('PRODUCT_CUSTOMER_ALTERID: ', PRODUCT_CUSTOMER_ALTERID);
+  const PRODUCT_ALTERID = preferences?.PRODUCT_ALTERID?.[workspaceId];
+  console.log('PRODUCT_ALTERID: ', PRODUCT_ALTERID);
+  const CUSTOMER_ALTERID = preferences?.CUSTOMER_ALTERID?.[workspaceId];
+  console.log('CUSTOMER_ALTERID: ', CUSTOMER_ALTERID);
 
-  if (config?.port && config?.isSyncMaster) {
+  if (config?.port) {
     const hostname = config?.ipAddress
       ? `http://${config.ipAddress}:${config.port}`
       : `http://localhost:${config.port}`;
 
-    const { customerGroupsResponse, customersResponse } =
-      await TallyCustomerAPI({
-        PRODUCT_CUSTOMER_ALTERID,
+    let productCustomerResponses: any[] = [];
+
+    if (config?.isCustomerMaster) {
+      console.log('iam in customer');
+      const { customerGroupsResponse, customersResponse } =
+        await TallyCustomerAPI({
+          CUSTOMER_ALTERID,
+          hostname,
+          workspaceId,
+          fromDate: customerStartDate,
+          toDate : customerToDate,
+        });
+
+      console.log('customerGroupsResponse', customerGroupsResponse);
+      productCustomerResponses.push(customerGroupsResponse, customersResponse);
+    }
+
+    if (config?.isProductMaster) {
+      console.log('iam in product');
+      const { productsResponse } = await TallyProductAPI({
+        PRODUCT_ALTERID,
         hostname,
         workspaceId,
-        fromDate,
-        toDate,
+        fromDate : productStartDate,
+        toDate : productToDate,
       });
-      console.log('customerGroupsResponse',customerGroupsResponse);
 
-    const { productsResponse } = await TallyProductAPI({
-      PRODUCT_CUSTOMER_ALTERID,
-      hostname,
-      workspaceId,
-      fromDate,
-      toDate,
-    });
-
-    const productCustomerResponses = [
-      customerGroupsResponse,
-      customersResponse,
-      productsResponse,
-    ];
+      productCustomerResponses.push(productsResponse);
+    }
 
     console.log('productCustomerResponses:', productCustomerResponses);
 
@@ -62,7 +79,7 @@ export const TallyAPIProductsCustomers = async ({
       if (response) {
         const dataContent = response
           .match(/<DATA[^>]*>(.*?)<\/DATA>/s)?.[1]
-          .trim();
+          ?.trim();
         if (dataContent && dataContent.length > 0) {
           combinedXmlData += `<DATA_${index + 1}>${dataContent}</DATA_${
             index + 1
@@ -105,6 +122,7 @@ export const TallyAPIVouchers = async ({
   console.log('VOUCHERS_ALTERID: ', VOUCHERS_ALTERID);
 
   if (config?.port && config?.isSyncVoucher) {
+    console.log('iam in voucher');
     const hostname = config?.ipAddress
       ? `http://${config.ipAddress}:${config.port}`
       : `http://localhost:${config.port}`;
@@ -118,33 +136,6 @@ export const TallyAPIVouchers = async ({
       uploadVoucherDataCallback,
       voucherInterval: Number(config?.batchSize),
     });
-
-    if (voucherGroupsResponse === null || vouchersResponse === null) {
-      return null;
-    }
-
-    const vouchersResponses = [voucherGroupsResponse, vouchersResponse];
-
-    console.log('vouchersResponsessss:', vouchersResponses);
-
-    let combinedXmlData = `<ENVELOPE><BODY>`;
-
-    vouchersResponses.forEach((response: any, index: number) => {
-      if (response) {
-        const dataContent = response
-          .match(/<DATA[^>]*>(.*?)<\/DATA>/s)?.[1]
-          .trim();
-        if (dataContent && dataContent.length > 0) {
-          combinedXmlData += `<DATA_${index + 1}>${dataContent}</DATA_${
-            index + 1
-          }>`;
-        }
-      }
-    });
-
-    combinedXmlData += `</BODY></ENVELOPE>`;
-
-    return combinedXmlData;
   }
 
   return null;
@@ -152,7 +143,7 @@ export const TallyAPIVouchers = async ({
 
 const getTallyFinancialYearRange = (
   config: any,
-  type: 'VOUCHER' | 'MASTER'
+  type: 'VOUCHER' | 'PRODUCT' | 'CUSTOMER'
 ) => {
   const today = new Date(),
     currentYear = today.getFullYear();
@@ -166,9 +157,15 @@ const getTallyFinancialYearRange = (
 
   let startDate;
 
-  if (type === 'MASTER') {
-    startDate = config?.startDate
-      ? parseDate(config?.startDate)
+  if (type === 'PRODUCT') {
+    startDate = config?.productStartDate
+      ? parseDate(config?.productStartDate)
+      : today.getMonth() < 3
+      ? new Date(currentYear - 1, 3, 1)
+      : new Date(currentYear, 3, 1);
+  } else if (type === 'CUSTOMER') {
+    startDate = config?.customerStartDate
+      ? parseDate(config?.customerStartDate)
       : today.getMonth() < 3
       ? new Date(currentYear - 1, 3, 1)
       : new Date(currentYear, 3, 1);
@@ -185,6 +182,5 @@ const getTallyFinancialYearRange = (
       d.getDate()
     ).padStart(2, '0')}`;
 
-  return { fromDate: formatDate(startDate), toDate: formatDate(today)};
+  return { fromDate: formatDate(startDate), toDate: formatDate(today) };  
 };
-

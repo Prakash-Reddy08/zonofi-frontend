@@ -12,13 +12,7 @@ import {
   Tooltip,
 } from '@zonofi/shared';
 import { useContext } from 'react';
-import {
-  View,
-  Text,
-  StyleSheet,
-  TouchableOpacity,
-  Image,
-} from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity, Image } from 'react-native';
 import { heightPercentageToDP as hp } from 'react-native-responsive-screen';
 import CustomSearchBar from '../custom-search-bar/custom-search-bar';
 import {
@@ -36,6 +30,8 @@ import {
   getToken,
   store,
   updateRefreshTemplateList,
+  clearAppliedFilter,
+  getIsTemplateListLoading,
 } from '@zonofi/seller-rtk-store';
 import SwitchTabs from '../switch-tabs/switch-tabs';
 import { SmartFilter } from '../smart-filter/smart-filter';
@@ -47,6 +43,7 @@ import './custom-header.css';
 import { ColumnFilter } from '../column-filter/column-filter';
 import { Hoverable } from 'react-native-web-hover';
 import { DummySmartFilter } from '../smart-filter/dummy-smart-filter';
+import { Spinner } from '../loading-spinner/loading-spinner';
 
 export type HeaderFeatures =
   | 'action'
@@ -201,6 +198,7 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
   onAddAction,
   actionJsxElement,
 }) => {
+  const isTemplateListLoading = useAppSelector(getIsTemplateListLoading);
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   const [highlight, setHighlight] = useState(false);
@@ -429,33 +427,54 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
     {
       id: 'refresh',
       content: (
-        <Hoverable>
-          {({ hovered }) => (
-            <TouchableOpacity
-              style={[
-                {
-                  paddingHorizontal: 5,
-                  backgroundColor: iconViewColor,
-                  borderColor: iconViewColor,
-                },
-              ]}
-              onPress={() => {
-                dispatch(updateRefreshTemplateList(true));
-              }}
-            >
-              {/* <Image
+        <Tooltip title="Refresh">
+          <Hoverable>
+            {({ hovered }) => (
+              <TouchableOpacity
+                style={[
+                  // {
+                  //   ...styles.refresh,
+                  // },
+                  {
+                    paddingHorizontal: 5,
+                    backgroundColor: iconViewColor,
+                    borderColor: iconViewColor,
+                  },
+                ]}
+                onPress={() => {
+                  dispatch(clearAppliedFilter());
+                  dispatch(updateRefreshTemplateList(true));
+                }}
+              >
+                {/* <Image
             source={{ uri: Z_SVGS.Refresh }}
             style={{ width: 20, height: 20 }}
           /> */}
-              <CustomSvg
-                svg={Z_SVGS.Refresh}
-                colors={{ fill: hovered ? '#32A7E8' : '#707D92' }}
-                height={20}
-                width={20}
-              />
-            </TouchableOpacity>
-          )}
-        </Hoverable>
+                {isTemplateListLoading ? (
+                  <Spinner
+                    color="#32A7E8"
+                    size="small"
+                    key={'refreshSpinner'}
+                  />
+                ) : (
+                  <CustomSvg
+                    svg={Z_SVGS.Refresh}
+                    colors={{ fill: hovered ? '#32A7E8' : '#707D92' }}
+                    height={20}
+                    width={20}
+                  />
+                )}
+                {/* <GetString
+                  text="Refresh"
+                  className="primary-font-regular"
+                  fontColor={hovered ? '#32A7E8' : '#000000'}
+                  fontSize="16px"
+                  style={{ lineHeight: '22px' }}
+                /> */}
+              </TouchableOpacity>
+            )}
+          </Hoverable>
+        </Tooltip>
       ),
     },
     {

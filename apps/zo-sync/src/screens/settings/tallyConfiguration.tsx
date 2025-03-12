@@ -6,40 +6,54 @@ import { ZO_SVGS } from '../../assets/svg';
 
 interface Props {
   config: any;
-  masterStartDate: Date | null;
   voucherStartDate: Date | null;
   salesOrderDate: Date | null;
   startDate: Date | null;
-  setMasterStartDate: (date: Date) => void;
   setVoucherStartDate: (date: Date) => void;
+  setCustomerStartDate: (date : Date) => void;
+  setProductStartDate: (date : Date) => void;
+  customerStartDate: Date | null;
+  productStartDate: Date | null;
   setSalesOrderDate: (date: Date) => void;
   setStartDate: (date: Date) => void;
   onChangeVal: (key: string, value: any) => void;
-  handleMasterAlterIdChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
   handleVoucherAlterIdChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
+  handleProductAlterIdChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
+  handleCustomerAlterIdChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
   masterAlterId: string;
   voucherAlterId: string;
-  productCustomerAlterId: boolean;
+  productAlterId: string;
+  customerAlterId: string;
+  // productCustomerAlterId: boolean;
   vouchersAlterId: boolean;
+  productHideAlterId: boolean;
+  customerHideAlterId: boolean;
   isChanged: boolean;
   latestAuditLogDate: Date | null;
 }
 
 const TallyConfiguration: React.FC<Props> = ({
   config,
-  masterStartDate,
   voucherStartDate,
   salesOrderDate,
   startDate,
-  setMasterStartDate,
+  setProductStartDate,
   setVoucherStartDate,
+  setCustomerStartDate,
+  customerStartDate,
+  productStartDate,
   setSalesOrderDate,
   setStartDate,
   onChangeVal,
-  handleMasterAlterIdChange,
   handleVoucherAlterIdChange,
-  productCustomerAlterId,
+  handleProductAlterIdChange,
+  handleCustomerAlterIdChange,
+  // productCustomerAlterId,
   vouchersAlterId,
+  productHideAlterId,
+  customerHideAlterId,
+  productAlterId,
+  customerAlterId,
   isChanged,
   latestAuditLogDate,
   masterAlterId,
@@ -56,8 +70,10 @@ const TallyConfiguration: React.FC<Props> = ({
             ? moment(displayValue).format('YYYY-MM-DD HH:mm:ss')
             : value
             ? moment(value).format('YYYY-MM-DD')
-            : configKey === 'startDate'
-            ? moment(config.startDate).format('YYYY-MM-DD')
+            : configKey === 'customerStartDate'
+            ? moment(config.customerStartDate).format('YYYY-MM-DD')
+            : configKey === 'productStartDate'
+            ? moment(config.productStartDate).format('YYYY-MM-DD')
             : configKey === 'voucherStartDate'
             ? moment(config.voucherStartDate).format('YYYY-MM-DD')
             : 'YYYY-MM-DD'}
@@ -143,7 +159,7 @@ const TallyConfiguration: React.FC<Props> = ({
               onChange={(e) => onChangeVal('frequency', e.target.value)}
               disabled={config?.syncType === 'Manual Sync'}
             >
-              <option value="1">Every 1 Minutes</option>
+              {/* <option value="1">Every 1 Minutes</option> */}
               <option value="5">Every 5 Minutes</option>
               <option value="180">Every 3 Hours</option>
               <option value="720">Every 12 Hours</option>
@@ -156,21 +172,39 @@ const TallyConfiguration: React.FC<Props> = ({
         <h3 className="head">Import</h3>
         <div className="tallyDetails">
           <div className="masterDatesection" style={{borderBottom:0}}>
-            {!productCustomerAlterId && (
+            {!productHideAlterId && (
               <div className="form-group">
-                <label htmlFor="startDate">Master Start Date:</label>
+                <label htmlFor="startDate">Product Start Date:</label>
                 {/* <span className="semiCol">:</span> */}
                 <DatePicker
-                  selected={masterStartDate}
+                  selected={productStartDate}
                   onChange={(date: Date | null) => {
                     if (date) {
-                      setMasterStartDate(date);
-                      onChangeVal('startDate', moment(date).format('YYYYMMDD'));
+                      setProductStartDate(date);
+                      onChangeVal('productStartDate', moment(date).format('YYYYMMDD'));
                     }
                   }}
                   dateFormat="yyyy-MM-dd"
                   placeholderText="YYYY-MM-DD"
-                  customInput={<CustomDateInput configKey="startDate" />}
+                  customInput={<CustomDateInput configKey="productStartDate" />}
+                />
+              </div>
+            )}
+            {!customerHideAlterId && (
+              <div className="form-group">
+                <label htmlFor="startDate">Customer Start Date:</label>
+                {/* <span className="semiCol">:</span> */}
+                <DatePicker
+                  selected={customerStartDate}
+                  onChange={(date: Date | null) => {
+                    if (date) {
+                      setCustomerStartDate(date);
+                      onChangeVal('customerStartDate', moment(date).format('YYYYMMDD'));
+                    }
+                  }}
+                  dateFormat="yyyy-MM-dd"
+                  placeholderText="YYYY-MM-DD"
+                  customInput={<CustomDateInput configKey="customerStartDate" />}
                 />
               </div>
             )}
@@ -202,12 +236,22 @@ const TallyConfiguration: React.FC<Props> = ({
                 <label>
                   <input
                     type="checkbox"
-                    checked={config.isSyncMaster}
+                    checked={config.isProductMaster}
                     onChange={(e) =>
-                      onChangeVal('isSyncMaster', e.target.checked)
+                      onChangeVal('isProductMaster', e.target.checked)
                     }
                   />
-                  Master Data
+                  Product Data
+                </label>
+                <label>
+                  <input
+                    type="checkbox"
+                    checked={config.isCustomerMaster}
+                    onChange={(e) =>
+                      onChangeVal('isCustomerMaster', e.target.checked)
+                    }
+                  />
+                  Customer Data
                 </label>
                 <label>
                   <input
@@ -224,13 +268,23 @@ const TallyConfiguration: React.FC<Props> = ({
             {/* )} */}
             <div>
               <div className="form-group">
-                <label htmlFor="masterAlterId">Master Alter ID:</label>
+                <label htmlFor="masterAlterId">product Alter ID:</label>
                 <input
                   type="text"
-                  id="masterAlterId"
+                  id="productAlterId"
                   placeholder="Enter"
-                  value={masterAlterId}
-                  onChange={handleMasterAlterIdChange}
+                  value={productAlterId}
+                  onChange={handleProductAlterIdChange}
+                />
+              </div>
+              <div className="form-group">
+                <label htmlFor="masterAlterId">Customer Alter ID:</label>
+                <input
+                  type="text"
+                  id="customerAlterId"
+                  placeholder="Enter"
+                  value={customerAlterId}
+                  onChange={handleCustomerAlterIdChange}
                 />
               </div>
 

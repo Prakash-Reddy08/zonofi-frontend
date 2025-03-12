@@ -29,8 +29,11 @@ export const Settings: React.FC = () => {
   const [isSyncing, setIsSyncing] = useState(false);
   const [erpFileUploadAPI, erpFileUploadAPIResponse] =
     useErpFileUploadMutation();
-  const [productCustomerAlterId, setProductCustomerAlterId] = useState(null);
+  const [customerAlterId, setCustomerAlterId] = useState(null);
+  const [productAlterId, setProductAlterId] = useState(null);
   const [vouchersAlterId, setVouchersAlterId] = useState(null);
+  const [productHideAlterId, setProductHideAlterId] = useState(null);
+  const [customerHideAlterId, setCustomerHideAlterId] = useState(null);
   const [erpColumnMapping] = useGetErpColumnMappingMutation();
   const [isAllMapped, setIsAllMapped] = useState(false);
   const [Mapped, setMapped] = useState(false);
@@ -43,10 +46,14 @@ export const Settings: React.FC = () => {
     folderPath: '',
     salesFolderPath: '',
     startDate: '',
+    customerStartDate: '',
+    productStartDate: '',
     voucherStartDate: '',
     salesOrderDate: '',
     batchSize: '',
-    isSyncMaster: false,
+    // isSyncMaster: false,
+    isProductMaster: false,
+    isCustomerMaster: false,
     isSyncVoucher: false,
     isSalesOrder: false,
     isSyncCustomer: false,
@@ -69,8 +76,11 @@ export const Settings: React.FC = () => {
     config?.voucherStartDate ? new Date(config.voucherStartDate) : null
   );
 
-  const [masterStartDate, setMasterStartDate] = useState<Date | null>(
-    config?.startDate ? new Date(config.startDate) : null
+  const [productStartDate, setProductStartDate] = useState<Date | null>(
+    config?.productStartDate ? new Date(config.productStartDate) : null
+  );
+  const [customerStartDate, setCustomerStartDate] = useState<Date | null>(
+    config?.customerStartDate ? new Date(config.customerStartDate) : null
   );
   const [isCustomerMapped, setIsCustomerMapped] = useState(false);
   const [isProductMapped, setIsProductMapped] = useState(false);
@@ -85,12 +95,15 @@ export const Settings: React.FC = () => {
       // @ts-ignore
       const preferences = await window.electron.getPreferences();
 
-      const masterAlterIdValue =
-        preferences?.PRODUCT_CUSTOMER_ALTERID?.[workspaceId];
+      const productAlterIdValue = preferences?.PRODUCT_ALTERID?.[workspaceId];
+      const customerAlterIdValue = preferences?.CUSTOMER_ALTERID?.[workspaceId];
       const voucherAlterIdValue = preferences?.VOUCHERS_ALTERID?.[workspaceId];
 
-      if (masterAlterIdValue !== undefined) {
-        setMasterAlterId(masterAlterIdValue);
+      if (productAlterIdValue !== undefined) {
+        setProductAlterId(productAlterIdValue);
+      }
+      if (customerAlterIdValue !== undefined) {
+        setCustomerAlterId(customerAlterIdValue);
       }
 
       if (voucherAlterIdValue !== undefined) {
@@ -108,13 +121,22 @@ export const Settings: React.FC = () => {
       // @ts-ignore
       window?.electron?.setPreferences({
         ...pref,
-        TEMP_PRODUCT_CUSTOMER_ALTERID: {
-          ...pref?.TEMP_PRODUCT_CUSTOMER_ALTERID,
-          [workspaceId]: masterAlterId,
+        TEMP_PRODUCT_ALTERID: {
+          ...pref?.TEMP_PRODUCT_ALTERID,
+          [workspaceId]: productAlterId,
         },
-        PRODUCT_CUSTOMER_ALTERID: {
-          ...pref?.PRODUCT_CUSTOMER_ALTERID,
-          [workspaceId]: masterAlterId,
+        PRODUCT_ALTERID: {
+          ...pref?.PRODUCT_ALTERID,
+          [workspaceId]: productAlterId,
+        },
+        ...pref,
+        TEMP_CUSTOMER_ALTERID: {
+          ...pref?.TEMP_CUSTOMER_ALTERID,
+          [workspaceId]: customerAlterId,
+        },
+        CUSTOMER_ALTERID: {
+          ...pref?.CUSTOMER_ALTERID,
+          [workspaceId]: customerAlterId,
         },
         TEMP_VOUCHERS_ALTERID: {
           ...pref?.TEMP_VOUqCHERS_ALTERID,
@@ -131,13 +153,18 @@ export const Settings: React.FC = () => {
   };
 
   useEffect(() => {
-    if (masterAlterId || voucherAlterId) {
+    if (productAlterId || customerAlterId || voucherAlterId) {
       savePreferences();
     }
-  }, [masterAlterId, voucherAlterId]);
+  }, [voucherAlterId, customerAlterId, productAlterId]);
 
-  const handleMasterAlterIdChange = (e) => {
-    setMasterAlterId(e.target.value);
+  const handleProductAlterIdChange = (e) => {
+    setProductAlterId(e.target.value);
+    setChanged(true);
+  };
+
+  const handleCustomerAlterIdChange = (e) => {
+    setCustomerAlterId(e.target.value);
     setChanged(true);
   };
 
@@ -163,6 +190,7 @@ export const Settings: React.FC = () => {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    let isSalesDateUpdated = false;
 
     try {
       dispatch(
@@ -170,16 +198,22 @@ export const Settings: React.FC = () => {
           ipAddress: config?.ipAddress,
           port: config?.port,
           startDate: config?.startDate,
+          customerStartDate: config?.customerStartDate,
+          productStartDate: config?.productStartDate,
           voucherStartDate: config?.voucherStartDate,
           salesOrderDate: config?.salesOrderDate,
           folderPath: config?.folderPath,
           syncType: config?.syncType,
           frequency: config?.frequency,
           batchSize: config?.batchSize,
-          isSyncMaster: config?.isSyncMaster,
+          // isSyncMaster: config?.isSyncMaster,
+          isProductMaster: config?.isProductMaster,
+          isCustomerMaster: config?.isCustomerMaster,
           isSyncVoucher: config?.isSyncVoucher,
           isSalesOrder: config?.isSalesOrder,
-          latestAuditLogDate: config?.latestAuditLogDate,
+          latestAuditLogDate: isSalesDateUpdated
+            ? config?.salesOrderDate
+            : config?.latestAuditLogDate,
           salesFolderPath: config?.salesFolderPath,
           isSyncCustomer: config?.isSyncCustomer,
           isSyncProducts: config?.isSyncProducts,
@@ -193,6 +227,11 @@ export const Settings: React.FC = () => {
       if (window.electron?.getPreferences) {
         //@ts-ignore
         const pref = await window.electron.getPreferences();
+
+        if (config?.salesOrderDate !== pref?.settings?.salesOrderDate) {
+          isSalesDateUpdated = true;
+        }
+
         //@ts-ignore
         await window?.electron?.setPreferences({
           ...pref,
@@ -201,16 +240,22 @@ export const Settings: React.FC = () => {
             ipAddress: config?.ipAddress,
             port: config?.port,
             startDate: config?.startDate,
+            customerStartDate: config?.customerStartDate,
+            productStartDate: config?.productStartDate,
             voucherStartDate: config?.voucherStartDate,
             salesOrderDate: config.salesOrderDate,
             folderPath: config?.folderPath,
             syncType: config?.syncType,
             frequency: config?.frequency,
             batchSize: config?.batchSize,
-            isSyncMaster: config.isSyncMaster,
+            // isSyncMaster: config.isSyncMaster,
+            isProductMaster: config?.isProductMaster,
+            isCustomerMaster: config?.isCustomerMaster,
             isSyncVoucher: config.isSyncVoucher,
             isSalesOrder: config.isSalesOrder,
-            latestAuditLogDate: config?.latestAuditLogDate,
+            latestAuditLogDate: isSalesDateUpdated
+              ? config?.salesOrderDate
+              : config?.latestAuditLogDate,
             salesFolderPath: config?.salesFolderPath,
             isSyncCustomer: config?.isSyncCustomer,
             isSyncProducts: config?.isSyncProducts,
@@ -299,13 +344,17 @@ export const Settings: React.FC = () => {
       ipAddress: getSettingsConfig?.ipAddress,
       port: getSettingsConfig?.port || '9000',
       startDate: getSettingsConfig?.startDate,
+      customerStartDate: getSettingsConfig?.customerStartDate,
+      productStartDate: getSettingsConfig?.productStartDate,
       voucherStartDate: getSettingsConfig?.voucherStartDate,
       salesOrderDate: getSettingsConfig?.salesOrderDate,
       syncType: getSettingsConfig?.syncType,
       frequency: getSettingsConfig?.frequency,
       folderPath: getSettingsConfig?.folderPath,
       batchSize: getSettingsConfig?.batchSize?.toString(),
-      isSyncMaster: getSettingsConfig.isSyncMaster,
+      // isSyncMaster: getSettingsConfig.isSyncMaster,
+      isProductMaster: getSettingsConfig?.isProductMaster,
+      isCustomerMaster: getSettingsConfig?.isCustomerMaster,
       isSyncVoucher: getSettingsConfig.isSyncVoucher,
       isSalesOrder: getSettingsConfig?.isSalesOrder,
       latestAuditLogDate: getSettingsConfig?.latestAuditLogDate,
@@ -467,8 +516,12 @@ export const Settings: React.FC = () => {
     window.electron?.getPreferences()?.then((pref) => {
       console.log('Preferences Response:', pref);
 
-      setProductCustomerAlterId(
-        Number(pref?.PRODUCT_CUSTOMER_ALTERID?.[workspaceId]) || null
+      setProductHideAlterId(
+        Number(pref?.PRODUCT_ALTERID?.[workspaceId]) || null
+      );
+
+      setCustomerHideAlterId(
+        Number(pref?.CUSTOMER_ALTERID?.[workspaceId]) || null
       );
       setVouchersAlterId(Number(pref?.VOUCHERS_ALTERID?.[workspaceId]) || null);
 
@@ -477,13 +530,17 @@ export const Settings: React.FC = () => {
           ipAddress: pref?.settings?.ipAddress,
           port: pref?.settings?.port || '9000',
           startDate: pref?.settings?.startDate,
+          customerStartDate: pref?.settings?.customerStartDate,
+          productStartDate: pref?.settings?.productStartDate,
           voucherStartDate: pref?.settings?.voucherStartDate,
           salesOrderDate: pref?.settings?.salesOrderDate,
           folderPath: pref?.settings?.folderPath,
           syncType: pref?.settings?.syncType,
           frequency: pref?.settings?.frequency,
           batchSize: pref?.settings?.batchSize,
-          isSyncMaster: pref?.settings?.isSyncMaster,
+          // isSyncMaster: pref?.settings?.isSyncMaster,
+          isProductMaster: pref?.settings?.isProductMaster,
+          isCustomerMaster: pref?.settings?.isCustomerMaster,
           isSyncVoucher: pref?.settings?.isSyncVoucher,
           isSalesOrder: pref?.settings?.isSalesOrder,
           latestAuditLogDate: pref?.settings?.latestAuditLogDate,
@@ -522,14 +579,15 @@ export const Settings: React.FC = () => {
               {selectedErpType === 'TALLY' ? (
                 <TallyConfiguration
                   config={config}
-                  masterStartDate={masterStartDate}
                   voucherStartDate={voucherStartDate}
                   startDate={startDate}
-                  setMasterStartDate={setMasterStartDate}
+                  productStartDate={productStartDate}
+                  customerStartDate={customerStartDate}
+                  setProductStartDate={setProductStartDate}
+                  setCustomerStartDate={setCustomerStartDate}
                   setVoucherStartDate={setVoucherStartDate}
                   setStartDate={setStartDate}
                   onChangeVal={onChangeVal}
-                  productCustomerAlterId={productCustomerAlterId}
                   vouchersAlterId={vouchersAlterId}
                   isChanged={isChanged}
                   salesOrderDate={startDate}
@@ -537,8 +595,13 @@ export const Settings: React.FC = () => {
                   latestAuditLogDate={config.latestAuditLogDate}
                   masterAlterId={masterAlterId}
                   voucherAlterId={voucherAlterId}
-                  handleMasterAlterIdChange={handleMasterAlterIdChange}
+                  productAlterId={productAlterId}
+                  customerAlterId={customerAlterId}
                   handleVoucherAlterIdChange={handleVoucherAlterIdChange}
+                  handleProductAlterIdChange={handleProductAlterIdChange}
+                  handleCustomerAlterIdChange={handleCustomerAlterIdChange}
+                  productHideAlterId={productHideAlterId}
+                  customerHideAlterId={customerHideAlterId}
                 />
               ) : (
                 <CustomConfiguration

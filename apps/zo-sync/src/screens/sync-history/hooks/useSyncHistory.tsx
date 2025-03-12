@@ -67,6 +67,8 @@ export const useSyncHistory = () => {
   const [listErpHistoryAPI, listErpHistoryAPIResponse] =
     useListErpUploadsMutation();
   const [isCalendarOpen, setIsCalendarOpen] = useState(false);
+  console.log('customerpcode',ErpSystemCode);
+  console.log('customCompanyCode',companyCode);
 
   const [appliedFilters, setAppliedFilters] = useState<{
     startDate: string;
@@ -608,13 +610,62 @@ export const useSyncHistory = () => {
       !config?.isSyncInvoices &&
       !config?.isSyncLedger
     ) {
-      toast.warn("Please select at least one master for importing the file from configurations");
+      toast.warn(
+        'Please select atleast one master for importing the file from configurations'
+      );
       return;
     }
-  
+
     setIsSyncing(true);
-  
+
     try {
+      const notMappedMasters = await handleCheckConfiguration();
+      const allMasters = [
+        'CUSTOMER_MASTER',
+        'PRODUCT_MASTER',
+        'LEDGER_DETAILS',
+        'INVOICE_INBOUND',
+        'PRICE_LIST',
+      ];
+
+      const mappedMasters = allMasters.filter(
+        (master) => !notMappedMasters.includes(master)
+      );
+
+      console.log('Mapped Masters:', mappedMasters);
+
+      const masterNamesMap: Record<string, string> = {
+        CUSTOMER_MASTER: 'Customer',
+        PRODUCT_MASTER: 'Product',
+        PRICE_LIST: 'Pricelist',
+        INVOICE_INBOUND: 'Invoice',
+        LEDGER_DETAILS: 'Ledger',
+      };
+
+      const missingMasters = [
+        config?.isSyncCustomer &&
+          !mappedMasters.includes('CUSTOMER_MASTER') &&
+          'CUSTOMER_MASTER',
+        config?.isSyncProducts &&
+          !mappedMasters.includes('PRODUCT_MASTER') &&
+          'PRODUCT_MASTER',
+        config?.isSyncPriceList &&
+          !mappedMasters.includes('PRICE_LIST') &&
+          'PRICE_LIST',
+        config?.isSyncInvoices &&
+          !mappedMasters.includes('INVOICE_INBOUND') &&
+          'INVOICE_INBOUND',
+        config?.isSyncLedger &&
+          !mappedMasters.includes('LEDGER_DETAILS') &&
+          'LEDGER_DETAILS',
+      ].filter(Boolean);
+
+      if (mappedMasters.length === 0) {
+        console.warn('No mapped masters available for sync.');
+        setIsSyncing(false);
+        return;
+      }
+
       // @ts-ignore
       window.electron
         .getLocalFiles({
@@ -632,18 +683,34 @@ export const useSyncHistory = () => {
           }) => {
             console.log('Raw API Response:', response);
             setStatus(response?.message);
-  
-            if (response?.success !== false && response?.files?.length !== 0 && response?.files !== null) {
+
+            if (missingMasters.length > 0) {
+              const formattedMissingMasters = missingMasters
+                .map((master) => masterNamesMap[master])
+                .join(', ');
+
+              toast.warn(
+                `Mapping not found for: ${formattedMissingMasters}. Please map them.`
+              );
+            }
+
+            if (
+              (response?.success !== false && response?.files?.length !== 0) ||
+              response?.files !== null
+            ) {
               const formData = new FormData();
-  
+
               response?.files?.forEach((file) => {
-                const blobFile = base64ToBlob(file?.base64Content, file?.fileType);
+                const blobFile = base64ToBlob(
+                  file?.base64Content,
+                  file?.fileType
+                );
                 console.log('blobFile: ', blobFile);
                 formData.append('files', blobFile, `${file?.fileName}`);
               });
-  
+
               console.log('formData: ', formData?.getAll('files'));
-  
+
               erpFileUploadAPI({
                 params: {
                   syncType: 'Automatic',
@@ -663,13 +730,12 @@ export const useSyncHistory = () => {
           console.error('Error fetching companies:', error);
           setIsSyncing(false);
         });
+      fetchData();
     } catch (error) {
       console.error('Error checking configuration:', error);
       setIsSyncing(false);
     }
   };
-  
-  
 
   useEffect(() => {
     if (!erpFileUploadAPIResponse?.isLoading) {
