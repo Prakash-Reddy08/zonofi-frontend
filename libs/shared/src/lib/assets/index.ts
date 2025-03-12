@@ -370,6 +370,7 @@ import { ReactComponent as VerificationSuccess } from './svgs/verification-succe
 import ErrorIconRed from './svgs/error-icon-red.svg';
 import zoeyIcon from './svgs/zoey-icon.svg';
 import NoDataGraph from './pngs/no-data-graph.png';
+import FallbackIcon from './svgs/FallbackIcon.svg';
 import { ReactComponent as ZoeyIconComponent } from './svgs/zoey-icon.svg';
 
 export const SHARED_PNGS = {
@@ -381,7 +382,7 @@ export const SHARED_PNGS = {
   CheckoutPng: CheckoutPng,
   Delete: Delete,
   Disconnect: Disconnect,
-  NoDataGraph: NoDataGraph
+  NoDataGraph: NoDataGraph,
 };
 
 export const SHARED_SVGS = {
@@ -527,6 +528,7 @@ export const SHARED_SVGS = {
   DeleteIcon: DeleteIcon,
   DeleteIconRed: DeleteIconRed,
   DeleteIconComponent,
+  FallbackIcon: FallbackIcon,
   minusComponent,
   SmallDeleteIcon: SmallDeleteIcon,
   CreateIcon: CreateIcon,

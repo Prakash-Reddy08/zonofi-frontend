@@ -274,22 +274,22 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
               : {}
           }
         >
-          <Text
-            style={[
-              styles.heading,
-              {
-                fontFamily: theme.fontConfig.semiBold.fontFamily,
-                color: theme.text.primary,
-              },
-              heading?.fontSize && {
+          <div
+            className={`heading ${
+              heading?.fontSize ? '' : 'custom-header-heading'
+            }`}
+            id={heading?.fontSize ? undefined : 'custom-header-heading'}
+            style={{
+              fontFamily: theme.fontConfig.semiBold.fontFamily,
+              color: theme.text.primary,
+              ...(heading?.fontSize && {
                 fontSize: heading?.fontSize,
-              },
+              }),
               ...headingStyle,
-            ]}
-            nativeID={heading?.fontSize ? '' : 'custom-header-heading'}
+            }}
           >
             {heading?.text}
-          </Text>
+          </div>
           {subHeading?.text && (
             <Text
               style={[
@@ -821,6 +821,7 @@ const styles = StyleSheet.create({
     justifyContent: 'flex-start',
     flexDirection: 'row',
     flex: 1,
+    alignItems: 'center',
   },
   right: {
     flexDirection: 'row',
