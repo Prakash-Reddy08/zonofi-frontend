@@ -18,7 +18,15 @@ export const TallyAPIProductsCustomers = async ({
   workspaceId,
   config,
 }: TallyAPIProductsCustomersProps) => {
-  const { fromDate, toDate } = getTallyFinancialYearRange(config, 'MASTER');
+  const { fromDate: productStartDate, toDate: productToDate } = getTallyFinancialYearRange(
+    config,
+    'PRODUCT'
+  );
+  const { fromDate: customerStartDate, toDate: customerToDate } = getTallyFinancialYearRange(
+    config,
+    'CUSTOMER'
+  );
+  
 
   // @ts-ignore
   const preferences = await window.electron.getPreferences();
@@ -42,8 +50,8 @@ export const TallyAPIProductsCustomers = async ({
           CUSTOMER_ALTERID,
           hostname,
           workspaceId,
-          fromDate,
-          toDate,
+          fromDate: customerStartDate,
+          toDate : customerToDate,
         });
 
       console.log('customerGroupsResponse', customerGroupsResponse);
@@ -56,8 +64,8 @@ export const TallyAPIProductsCustomers = async ({
         PRODUCT_ALTERID,
         hostname,
         workspaceId,
-        fromDate,
-        toDate,
+        fromDate : productStartDate,
+        toDate : productToDate,
       });
 
       productCustomerResponses.push(productsResponse);
@@ -65,27 +73,24 @@ export const TallyAPIProductsCustomers = async ({
 
     console.log('productCustomerResponses:', productCustomerResponses);
 
-    if (productCustomerResponses?.length !== 0) {
-      let combinedXmlData = `<ENVELOPE><BODY>`;
+    let combinedXmlData = `<ENVELOPE><BODY>`;
 
-      productCustomerResponses.forEach((response: any, index: number) => {
-        if (response) {
-          const dataContent = response
-            .match(/<DATA[^>]*>(.*?)<\/DATA>/s)?.[1]
-            ?.trim();
-          if (dataContent && dataContent.length > 0) {
-            combinedXmlData += `<DATA_${index + 1}>${dataContent}</DATA_${
-              index + 1
-            }>`;
-          }
+    productCustomerResponses.forEach((response: any, index: number) => {
+      if (response) {
+        const dataContent = response
+          .match(/<DATA[^>]*>(.*?)<\/DATA>/s)?.[1]
+          ?.trim();
+        if (dataContent && dataContent.length > 0) {
+          combinedXmlData += `<DATA_${index + 1}>${dataContent}</DATA_${
+            index + 1
+          }>`;
         }
-      });
+      }
+    });
 
-      combinedXmlData += `</BODY></ENVELOPE>`;
+    combinedXmlData += `</BODY></ENVELOPE>`;
 
-      return combinedXmlData;
-    }
-    return null;
+    return combinedXmlData;
   }
 
   return null;
@@ -138,7 +143,7 @@ export const TallyAPIVouchers = async ({
 
 const getTallyFinancialYearRange = (
   config: any,
-  type: 'VOUCHER' | 'MASTER'
+  type: 'VOUCHER' | 'PRODUCT' | 'CUSTOMER'
 ) => {
   const today = new Date(),
     currentYear = today.getFullYear();
@@ -152,9 +157,15 @@ const getTallyFinancialYearRange = (
 
   let startDate;
 
-  if (type === 'MASTER') {
-    startDate = config?.startDate
-      ? parseDate(config?.startDate)
+  if (type === 'PRODUCT') {
+    startDate = config?.productStartDate
+      ? parseDate(config?.productStartDate)
+      : today.getMonth() < 3
+      ? new Date(currentYear - 1, 3, 1)
+      : new Date(currentYear, 3, 1);
+  } else if (type === 'CUSTOMER') {
+    startDate = config?.customerStartDate
+      ? parseDate(config?.customerStartDate)
       : today.getMonth() < 3
       ? new Date(currentYear - 1, 3, 1)
       : new Date(currentYear, 3, 1);
@@ -171,5 +182,5 @@ const getTallyFinancialYearRange = (
       d.getDate()
     ).padStart(2, '0')}`;
 
-  return { fromDate: formatDate(startDate), toDate: formatDate(today) };
+  return { fromDate: formatDate(startDate), toDate: formatDate(today) };  
 };
