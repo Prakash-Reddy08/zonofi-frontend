@@ -18,6 +18,7 @@ import {
   useAppSelector,
   useErpFileUploadMutation,
   useGetSalesOrdersMutation,
+  useListErpUploadsMutation,
 } from '@zonofi/sync-store';
 import { useNavigate } from 'react-router-dom';
 import { isNull } from 'lodash';
@@ -41,8 +42,28 @@ export const useCompanies = () => {
   console.log('usecompaniesworkspace', workspace);
   const [Syncing, setIsSyncing] = useState(false);
   const [Refreshing, setRefreshing] = useState(false);
+  const [listErpHistoryAPI] = useListErpUploadsMutation();
   const navigate = useNavigate();
-  console.log('freq', config);
+
+  useEffect(() => {
+    console.log('james bond');
+    // @ts-ignore
+    if (window.electron) {
+      console.log('window.electron is available');
+      console.log('electron called ', Math.random());
+      // @ts-ignore
+      window.electron.onSyncData(SyncData);
+    } else {
+      console.error('window.electron is not available!');
+    }
+    return () => {
+      // @ts-ignore
+      if (window.electron) {
+        // @ts-ignore
+        window.electron.removeSyncDataListener(SyncData);
+      }
+    };
+  }, []);
 
   useEffect(() => {
     // @ts-ignore
@@ -467,7 +488,7 @@ export const useCompanies = () => {
         });
         const formData1 = new FormData();
         formData1.append('files', blob1, 'tally.xml');
-        toast.info('Initiated uploading Products & Customers');
+        // toast.info('Initiated uploading Products & Customers');
         await erpFileUploadAPI({
           params: {
             syncType: 'Automatic',
@@ -481,12 +502,14 @@ export const useCompanies = () => {
           ?.then((res) => {
             console.log('product-customer upload file response: ', res);
 
-            toast.success('Successfully synced Products & Customers');
+            // toast.success('Successfully synced Products & Customers');
 
             // @ts-ignore
             window.electron.setAlterId1({ workspaceId: workspaceId });
             // @ts-ignore
             window.electron.setAlterId2({ workspaceId: workspaceId });
+            // @ts-ignore
+            window.electron.setAlterId3({ workspaceId: workspaceId });
           });
       }
 
@@ -509,12 +532,14 @@ export const useCompanies = () => {
           ?.unwrap()
           ?.then((res) => {
             console.log('voucher upload file response: ', res);
-            toast.success('Successfully synced Invoices');
+            // toast.success('Successfully synced Invoices');
 
             // @ts-ignore
             window.electron.setAlterId1({ workspaceId: workspaceId });
             // @ts-ignore
             window.electron.setAlterId2({ workspaceId: workspaceId });
+            // @ts-ignore
+            window.electron.setAlterId3({ workspaceId: workspaceId });
           });
       };
 
@@ -524,17 +549,27 @@ export const useCompanies = () => {
         uploadVoucherDataCallback,
       });
 
-      if (!isNull(combinedXmlDataVouchers)) {
-        uploadVoucherDataCallback(combinedXmlDataVouchers);
-      }
     } catch (error) {
       console.error('Error in API calls or combining XML data: ', error);
     } finally {
-      if (erpSystemCode === 'TALLY') {
+      if (erpSystemCode === 'TALLY' && config.syncType  === 'Manual Sync' ) {
         navigate('/home?screen=syncHistory');
+        fetchData();
       }
       setIsSyncing(false);
     }
+  };
+
+  const fetchData = () => {
+    setRefreshing(true);
+    listErpHistoryAPI({
+      workspaceId,
+      params: {
+        pageNo: 1,
+        pageSize: 40,
+        ...(erpSystemCode && { erpSystemCode }),
+      },
+    });
   };
 
   return {

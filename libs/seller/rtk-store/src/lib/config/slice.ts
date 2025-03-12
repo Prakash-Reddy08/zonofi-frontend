@@ -15,6 +15,7 @@ interface ConfigState {
   fieldAutomationConfig: FieldAutomationConfig;
   refreshTemplateList: boolean;
   lastUpdated?: LastUpdated[];
+  isTemplateListLoading: boolean;
 }
 
 const initialState: ConfigState = {
@@ -27,6 +28,7 @@ const initialState: ConfigState = {
     enableTripStockEntry: false,
     disableRetailingWithoutCheckIn: false,
   },
+  isTemplateListLoading: false,
 };
 
 export const configSlice = createSlice({
@@ -53,6 +55,9 @@ export const configSlice = createSlice({
     },
     updateRefreshTemplateList(state, action: PayloadAction<boolean>) {
       state.refreshTemplateList = action.payload;
+    },
+    updateIsTemplateListLoading(state, action: PayloadAction<boolean>) {
+      state.isTemplateListLoading = action.payload;
     },
     updateLastUpdated(
       state,
@@ -113,6 +118,7 @@ export const {
   updateCatalogConfig,
   updateRefreshTemplateList,
   updateLastUpdated,
+  updateIsTemplateListLoading,
 } = configSlice.actions;
 
 export const getConfigState = (rootState: RootState): ConfigState =>
@@ -136,4 +142,9 @@ export const getRefreshTemplateList = createSelector(
 export const getLastUpdated = createSelector(
   getConfigState,
   (state) => state.lastUpdated
+);
+
+export const getIsTemplateListLoading = createSelector(
+  getConfigState,
+  (state) => state.isTemplateListLoading
 );
