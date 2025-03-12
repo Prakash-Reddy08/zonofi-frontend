@@ -28,6 +28,7 @@ const middlewares = [Api.middleware];
 
 const reduxStore = configureStore({
   reducer: pReducer,
+  devTools: true,
   middleware: (gDM) =>
     gDM({
       immutableCheck: false,
