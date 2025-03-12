@@ -30,6 +30,8 @@ import {
   DispatchListRequest,
   createDispatchNoteResponse,
   DispatchListDetailsRes,
+  DispatchNoteParsedDataRequest,
+  DispatchNoteParsedDataResponse,
 } from './model';
 import {
   addAccountDetails,
@@ -328,6 +330,19 @@ export const invoiceApi = Api.injectEndpoints({
         };
       },
     }),
+    getDispatchNoteParsedData: builder.query<
+      DispatchNoteParsedDataResponse,
+      DispatchNoteParsedDataRequest
+    >({
+      query(params) {
+        return {
+          url: `invoiceservice/dispatch-parser`,
+          method: 'POST',
+          params: {workspaceId: params.workspaceId},
+          body: params.body,
+        };
+      },
+    }),
     createDispatchNote: builder.mutation<
       createDispatchNoteResponse,
       createDispatchNoteReq
@@ -419,4 +434,5 @@ export const {
   useCreateDispatchNoteMutation,
   useLazyGetDispatchNoteListQuery,
   useLazyGetDispatchNoteDetailsQuery,
+  useLazyGetDispatchNoteParsedDataQuery
 } = invoiceApi;
