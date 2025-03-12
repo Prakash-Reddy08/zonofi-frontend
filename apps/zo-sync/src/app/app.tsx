@@ -14,14 +14,12 @@ const App: React.FC = () => {
   return (  
     <>
       <ToastContainer />
-      <Router>
         <Routes>
           <Route path="/syncfile" element={<Syncfiles />} />
           <Route path="/home" element={<Home />} />
           <Route path="/" element={<Login />} />
           <Route path="/CustomInstruction" element={<CustomInstruction />} />
         </Routes>
-      </Router>
     </>
   );
 };

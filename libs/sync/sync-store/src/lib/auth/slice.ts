@@ -37,6 +37,8 @@ export interface UserAuthState {
     };
     batchSize: number | undefined;
     isSyncMaster: boolean;
+    isProductMaster : boolean;
+    isCustomerMaster : boolean;
     isSyncVoucher: boolean;
     isSalesOrder: boolean;
     isSyncCustomer: boolean;
@@ -88,9 +90,11 @@ export const initialUserAuthState: UserAuthState = {
     },
     batchSize: 5000,
     isSyncMaster: true,
+    isProductMaster : false,
+    isCustomerMaster : false,
     isSyncVoucher: true,
-    isSyncCustomer: false,
-    isSyncProducts: false,
+    isSyncCustomer: true,
+    isSyncProducts: true,
     isSyncPriceList: false,
     isSyncInvoices: false,
     isSyncLedger: false,
