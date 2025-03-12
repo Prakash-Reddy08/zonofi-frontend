@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useFocusEffect } from '@react-navigation/native';
 import {
   ConfigModule,
@@ -9,7 +9,6 @@ import {
   SalesPaymentsReportRes,
   SortDirection,
   VisitsRes,
-  getAllAssignedCustomers,
   getCurrentTripId,
   getUserData,
   getWorkspaceId,
@@ -47,11 +46,6 @@ export const useSalesHomeData = (
   const userData = useAppSelector(getUserData);
   const { inviteId: teamMemberId = '' } = userData;
   const tripId = useAppSelector(getCurrentTripId);
-  const allAssignedCustomers = useAppSelector(getAllAssignedCustomers);
-  const allAssignedCustomersIds = useMemo(
-    () => allAssignedCustomers.map((customer) => customer?.id),
-    [allAssignedCustomers]
-  );
 
   const [fetchConfigDetails] = useLazyGetConfigDetailsQuery();
   const [fetchTodayClockInHistory] = useLazyTripClockInHistoryQuery();
@@ -134,16 +128,14 @@ export const useSalesHomeData = (
       fetchSalesInvoicesReport(payload),
       fetchPaymentsOrderReport(payload),
       fetchCustomerByTopOrderValue({
-        ...(({ teamMemberId, ...rest }) => rest)(payload),
+        ...payload,
         sortBy: 'purchaseValue',
-        inviteIds: allAssignedCustomersIds,
         limit: 10,
         sortDirection: SortDirection.DESCENDING,
       }),
       fetchCustomerByBottomOrderValue({
-        ...(({ teamMemberId, ...rest }) => rest)(payload),
+        ...payload,
         sortBy: 'purchaseValue',
-        inviteIds: allAssignedCustomersIds,
         limit: 10,
         sortDirection: SortDirection.ASCENDING,
       }),
@@ -200,7 +192,7 @@ export const useSalesHomeData = (
     });
 
     setData(newData);
-  }, [dateRange, teamMemberId, tripId, allAssignedCustomersIds]);
+  }, [dateRange, teamMemberId, tripId]);
 
   useFocusEffect(
     useCallback(() => {
