@@ -1,15 +1,19 @@
 import React from 'react';
 import './bank-details-screen.scss';
-import { BankDetailsHeader } from './components/bank-details/bank-details-header';
-import { BankDetailsBankAccounts } from './components/bank-details/bank-details-bank-accounts';
-import { BankDetailsUpiIds } from './components/bank-details/bank-details-upi-ids';
 import { useBankDetailsScreen } from './hooks/use-bank-details-screen';
 import { ZoToast } from '@zonofi/zo-components';
 import { SHARED_SVGS } from '@zonofi/shared';
-import { ActionsMenu, AddBankDetailsDrawer } from '@zonofi/seller-components';
+import {
+  ActionsMenu,
+  AddBankDetailsDrawer,
+  BankDetailsBankAccounts,
+  BankDetailsScreenHeader,
+  BankDetailsUpiIds,
+} from '@zonofi/seller-components';
 
 export const BankDetailsScreen: React.FC = () => {
   const {
+    areAccountsBeingFetched,
     onButtonClick,
     closeDrawer,
     isDrawerOpen,
@@ -31,7 +35,6 @@ export const BankDetailsScreen: React.FC = () => {
 
   const getBankAccountsData = (data: any) => {
     return data?.map((item, index) => {
-      console.log('item: ', item);
       return {
         sNo: index + 1,
         bankName: item?.bankName,
@@ -72,17 +75,22 @@ export const BankDetailsScreen: React.FC = () => {
       };
     });
   };
+  React.useEffect(() => {
+    console.log('areAccountsBeingFetched: ', areAccountsBeingFetched);
+  }, [areAccountsBeingFetched]);
   return (
     <div className="bank-details-screen">
-      <BankDetailsHeader onButtonClick={onButtonClick} />
+      <BankDetailsScreenHeader onButtonClick={onButtonClick} />
       <div className="bank-details-screen-tables">
         <BankDetailsBankAccounts
           columns={bankAccountsTableColumns}
           data={getBankAccountsData(data?.bankAccounts) || []}
+          areAccountsBeingFetched={areAccountsBeingFetched}
         />
         <BankDetailsUpiIds
           columns={upiIdsTableColumns}
           data={getUpiIdsData(data?.upiAccounts) || []}
+          areAccountsBeingFetched={areAccountsBeingFetched}
         />
       </div>
       {isDrawerOpen && (

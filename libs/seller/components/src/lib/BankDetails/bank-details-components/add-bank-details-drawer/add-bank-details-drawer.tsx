@@ -33,6 +33,7 @@ export const AddBankDetailsDrawer: React.FC<AddBankDetailsDrawerProps> = ({
 }) => {
   const {
     selectedItem,
+    setSelectedItem,
     onAddBankDetails,
     addBankDetailsData,
     addBankDetailsErrors,
@@ -43,7 +44,6 @@ export const AddBankDetailsDrawer: React.FC<AddBankDetailsDrawerProps> = ({
     handleUpiIdsChange,
     addBankAccountDrawerOpen,
     addUpiIdDrawerOpen,
-    isAddBankDetailsAllowed,
     dropdownItems,
     isDropdownOpen,
     onDropdownClick,
@@ -89,6 +89,7 @@ export const AddBankDetailsDrawer: React.FC<AddBankDetailsDrawerProps> = ({
       />
       <AddBankDetailsDrawerBody
         selectedItem={selectedItem}
+        setSelectedItem={setSelectedItem}
         companyName={companyName}
         addBankDetailsData={addBankDetailsData}
         addBankDetailsErrors={addBankDetailsErrors}
@@ -122,7 +123,6 @@ export const AddBankDetailsDrawer: React.FC<AddBankDetailsDrawerProps> = ({
             console.error('Error adding bank details:', error);
           }
         }}
-        isDisabled={!isAddBankDetailsAllowed}
       />
     </Drawer>
   );

@@ -47,6 +47,8 @@ export const useBankDetailsScreen = () => {
     useState<BankAccountsEditDetails>(BankAccountsEditDetailsInitialState);
   const [upiIdEditingDetails, setUpiIdEditingDetails] =
     useState<UpiIdEditingDetails>(UpiIdsEditDetailsInitialState);
+  const [areAccountsBeingFetched, setAreAccountsBeingFetched] =
+    useState<boolean>(false);
 
   const onButtonClick = useCallback(() => {
     setIsDrawerOpen(true);
@@ -65,55 +67,28 @@ export const useBankDetailsScreen = () => {
     getAccountsReq({ params: { sellerWorkspaceId: workspaceId } });
   }, [getAccountsReq, workspaceId]);
 
-  const onBankAccountEditClick = async (id: string) => {
-    try {
-      const response = await getOneAccountReq({
-        params: {
-          sellerWorkspaceId: workspaceId,
-          id: id,
-        },
-      }).unwrap(); // unwrap() resolves the promise immediately
-
-      setBankAccountEditDetails({
-        accountHolderName: response?.accountHolderName || '',
-        accountNumber: response?.accountNumber || '',
-        ifscCode: response?.IFSCCode || '',
-        bankName: response?.bankName || '',
-        isDefaultBankAccount: response?.isDefault || false,
-      });
-      setIsEditingDetails(true);
-      setIsDrawerOpen(true);
-      setIsBankAccountEdit(true);
-      setIsUpiIdEdit(false);
-      setEditId(id);
-    } catch (error) {
-      console.error('Failed to fetch bank account details', error);
-    }
+  const onBankAccountEditClick = (id: string) => {
+    getOneAccountReq({
+      params: {
+        sellerWorkspaceId: workspaceId,
+        id: id,
+      },
+    });
+    setIsBankAccountEdit(true);
+    setIsUpiIdEdit(false);
+    setEditId(id);
   };
 
   const onUpiIdEditClick = async (id: string) => {
-    try {
-      const response = await getOneAccountReq({
-        params: {
-          sellerWorkspaceId: workspaceId,
-          id: id,
-        },
-      }).unwrap(); // unwrap() resolves the promise immediately
-
-      setUpiIdEditingDetails({
-        upiId: response?.upiId || '',
-        phoneNumber: response?.mobileNo || '',
-        upiHolderName: response?.upiAccountHolderName || '',
-        isDefaultUpi: response?.isDefault || false,
-      });
-      setIsEditingDetails(true);
-      setIsDrawerOpen(true);
-      setIsBankAccountEdit(false);
-      setIsUpiIdEdit(true);
-      setEditId(id);
-    } catch (error) {
-      console.error('Failed to fetch UPI ID details', error);
-    }
+    getOneAccountReq({
+      params: {
+        sellerWorkspaceId: workspaceId,
+        id: id,
+      },
+    });
+    setIsBankAccountEdit(false);
+    setIsUpiIdEdit(true);
+    setEditId(id);
   };
 
   const onDeleteBankAccountClick = (id: string) => {
@@ -141,23 +116,40 @@ export const useBankDetailsScreen = () => {
   }, [getAccountsDetails]);
 
   useEffect(() => {
-    setBankAccountEditDetails({
-      accountHolderName: getOneAccountRes?.data?.accountHolderName || '',
-      accountNumber: getOneAccountRes?.data?.accountNumber || '',
-      ifscCode: getOneAccountRes?.data?.IFSCCode || '',
-      bankName: getOneAccountRes?.data?.bankName || '',
-      isDefaultBankAccount: getOneAccountRes?.data?.isDefault || false,
-    });
+    if (getAccountsRes?.isLoading) {
+      setAreAccountsBeingFetched(true);
+    } else {
+      setAreAccountsBeingFetched(false);
+    }
+  }, [getAccountsRes?.isLoading]);
 
-    setUpiIdEditingDetails({
-      upiId: getOneAccountRes?.data?.upiId || '',
-      phoneNumber: getOneAccountRes?.data?.mobileNo || '',
-      upiHolderName: getOneAccountRes?.data?.upiAccountHolderName || '',
-      isDefaultUpi: getOneAccountRes?.data?.isDefault || false,
-    });
+  useEffect(() => {
+    console.log('areAccountsBeingFetched in hook: ', areAccountsBeingFetched);
+  }, [areAccountsBeingFetched]);
+
+  useEffect(() => {
+    if (getOneAccountRes?.isSuccess) {
+      setBankAccountEditDetails({
+        accountHolderName: getOneAccountRes?.data?.accountHolderName || '',
+        accountNumber: getOneAccountRes?.data?.accountNumber || '',
+        ifscCode: getOneAccountRes?.data?.IFSCCode || '',
+        bankName: getOneAccountRes?.data?.bankName || '',
+        isDefaultBankAccount: getOneAccountRes?.data?.isDefault || false,
+      });
+
+      setUpiIdEditingDetails({
+        upiId: getOneAccountRes?.data?.upiId || '',
+        phoneNumber: getOneAccountRes?.data?.mobileNo || '',
+        upiHolderName: getOneAccountRes?.data?.upiAccountHolderName || '',
+        isDefaultUpi: getOneAccountRes?.data?.isDefault || false,
+      });
+      setIsEditingDetails(true);
+      setIsDrawerOpen(true);
+    }
   }, [getOneAccountRes]);
 
   return {
+    areAccountsBeingFetched,
     onButtonClick,
     isEditingDetails,
     isBankAccountEdit,

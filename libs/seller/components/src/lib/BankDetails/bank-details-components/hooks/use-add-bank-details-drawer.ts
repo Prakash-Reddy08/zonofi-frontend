@@ -136,7 +136,6 @@ export const useAddBankDetailsDrawer = ({
         isDropdownOpen: !bankDetailsState.isDropdownOpen,
       };
     });
-    console.log('isDropdownOpen: ', bankDetailsState.isDropdownOpen);
   };
 
   const onAddBankAccountClick = useCallback(() => {
@@ -154,7 +153,7 @@ export const useAddBankDetailsDrawer = ({
       addBankAccountDrawerOpen: false,
       isDropdownOpen: false,
     });
-    setSelectedItem('Add Upi Id');
+    setSelectedItem('Add UPI Id');
   }, [onDetailsChange]);
 
   const onCloseAddBankDetailsDrawer = useCallback(() => {
@@ -169,31 +168,44 @@ export const useAddBankDetailsDrawer = ({
 
   const handleBankDetailsChange = (
     field: keyof AddBankDetailsErrors,
-    value: string | boolean
+    value: any
   ) => {
-    let validationResult: ValidationResult = {
-      error: '',
-      success: true,
-    };
-    const val = typeof value !== 'boolean' && value.toString().toUpperCase();
+    let validationResult: ValidationResult = { error: '', success: true };
+    const val = value;
     switch (field) {
       case 'accountHolderName':
+        // if (!val) {
         validationResult = {
-          error: 'No Account Found',
-          success: false,
+          error: 'Account Holder Name Required',
+          success: val.length > 0,
         };
+        // }
         break;
       case 'accountNumber':
-        validationResult = bankAccountNumberValidate(val);
+        validationResult = {
+          error: 'Account Number Required',
+          success: val.length > 0,
+        };
         break;
       case 'confirmAccountNumber':
         validationResult = {
           error: 'Account Number is not matching',
-          success: bankDetailsState.addBankDetailsData.accountNumber === val,
+          success:
+            val.length > 0 &&
+            val === bankDetailsState.addBankDetailsData.accountNumber,
         };
         break;
       case 'ifscCode':
-        validationResult = bankIFSCValidate(val);
+        validationResult = {
+          error: 'IFSC Code required',
+          success: val.length > 0,
+        };
+        break;
+      case 'bankName':
+        validationResult = {
+          error: 'Bank Name Required',
+          success: val.length > 0,
+        };
         break;
       default:
         break;
@@ -225,77 +237,135 @@ export const useAddBankDetailsDrawer = ({
   };
 
   const onAddBankDetails = async () => {
-    try {
-      let response;
+    let hasErrors = false;
+    Object.entries(bankDetailsState.addBankDetailsData).forEach(
+      ([key, value]) => {
+        let validationResult: ValidationResult = { error: '', success: true };
+        const val = value;
 
-      if (isEditingDetails) {
-        if (bankDetailsState.addBankAccountDrawerOpen) {
-          response = await createBankAccountReq({
-            params: { sellerWorkspaceId: workspaceId },
-            body: {
-              id: editId,
-              accountHolderName:
-                bankDetailsState.addBankDetailsData.accountHolderName,
-              accountNumber: bankDetailsState.addBankDetailsData.accountNumber,
-              IFSCCode: bankDetailsState.addBankDetailsData.ifscCode,
-              isDefault:
-                bankDetailsState.addBankDetailsData.isDefaultBankAccount,
-              bankName: bankDetailsState.addBankDetailsData.bankName,
-              workspaceId: workspaceId,
-            },
-          }).unwrap(); // Ensure we get a resolved promise
+        switch (key) {
+          case 'accountHolderName':
+            validationResult = {
+              error: 'Account Holder Name Required',
+              success: val.length > 0,
+            };
+            break;
+          case 'accountNumber':
+            validationResult = {
+              error: 'Account Number Required',
+              success: val.length > 0,
+            };
+            break;
+          case 'confirmAccountNumber':
+            validationResult = {
+              error: 'Account Number is not matching',
+              success:
+                val.length > 0 &&
+                val === bankDetailsState.addBankDetailsData.accountNumber,
+            };
+            break;
+          case 'ifscCode':
+            validationResult = {
+              error: 'IFSC Code required',
+              success: val.length > 0,
+            };
+            break;
+          case 'bankName':
+            validationResult = {
+              error: 'Bank Name Required',
+              success: val.length > 0,
+            };
+            break;
+          default:
+            break;
         }
-
-        if (bankDetailsState.addUpiIdDrawerOpen) {
-          response = await createUpiIdReq({
-            body: {
-              workspaceId: workspaceId,
-              upiId: bankDetailsState.addUpiIdsData.upiId,
-              mobileNo: bankDetailsState.addUpiIdsData.phoneNumber,
-              upiAccountHolderName:
-                bankDetailsState.addUpiIdsData.upiHolderName,
-              isDefault: bankDetailsState.addUpiIdsData.isDefaultUpi,
-            },
-            params: { sellerWorkspaceId: workspaceId },
-          }).unwrap();
-        }
-      } else {
-        if (bankDetailsState.addBankAccountDrawerOpen) {
-          response = await createBankAccountReq({
-            params: { sellerWorkspaceId: workspaceId },
-            body: {
-              id: editId,
-              accountHolderName:
-                bankDetailsState.addBankDetailsData.accountHolderName,
-              accountNumber: bankDetailsState.addBankDetailsData.accountNumber,
-              IFSCCode: bankDetailsState.addBankDetailsData.ifscCode,
-              isDefault:
-                bankDetailsState.addBankDetailsData.isDefaultBankAccount,
-              bankName: bankDetailsState.addBankDetailsData.bankName,
-              workspaceId: workspaceId,
-            },
-          }).unwrap();
-        }
-
-        if (bankDetailsState.addUpiIdDrawerOpen) {
-          response = await createUpiIdReq({
-            body: {
-              workspaceId: workspaceId,
-              upiId: bankDetailsState.addUpiIdsData.upiId,
-              mobileNo: bankDetailsState.addUpiIdsData.phoneNumber,
-              upiAccountHolderName:
-                bankDetailsState.addUpiIdsData.upiHolderName,
-              isDefault: bankDetailsState.addUpiIdsData.isDefaultUpi,
-            },
-            params: { sellerWorkspaceId: workspaceId },
-          }).unwrap();
+        setBankDetailsState((prev) => ({
+          ...prev,
+          addBankDetailsErrors: {
+            ...prev.addBankDetailsErrors,
+            [key]: validationResult,
+          },
+        }));
+        if (!validationResult.success) {
+          hasErrors = true;
         }
       }
+    );
+    if (!hasErrors) {
+      try {
+        let response;
 
-      onCloseAddBankDetailsDrawer();
-      return response;
-    } catch (error) {
-      console.error('Error adding bank details:', error);
+        if (isEditingDetails) {
+          if (bankDetailsState.addBankAccountDrawerOpen) {
+            response = await createBankAccountReq({
+              params: { sellerWorkspaceId: workspaceId },
+              body: {
+                id: editId,
+                accountHolderName:
+                  bankDetailsState.addBankDetailsData.accountHolderName,
+                accountNumber:
+                  bankDetailsState.addBankDetailsData.accountNumber,
+                IFSCCode: bankDetailsState.addBankDetailsData.ifscCode,
+                isDefault:
+                  bankDetailsState.addBankDetailsData.isDefaultBankAccount,
+                bankName: bankDetailsState.addBankDetailsData.bankName,
+                workspaceId: workspaceId,
+              },
+            }).unwrap(); // Ensure we get a resolved promise
+          }
+
+          if (bankDetailsState.addUpiIdDrawerOpen) {
+            response = await createUpiIdReq({
+              body: {
+                workspaceId: workspaceId,
+                upiId: bankDetailsState.addUpiIdsData.upiId,
+                mobileNo: bankDetailsState.addUpiIdsData.phoneNumber,
+                upiAccountHolderName:
+                  bankDetailsState.addUpiIdsData.upiHolderName,
+                isDefault: bankDetailsState.addUpiIdsData.isDefaultUpi,
+              },
+              params: { sellerWorkspaceId: workspaceId },
+            }).unwrap();
+          }
+        } else {
+          if (bankDetailsState.addBankAccountDrawerOpen) {
+            response = await createBankAccountReq({
+              params: { sellerWorkspaceId: workspaceId },
+              body: {
+                id: editId,
+                accountHolderName:
+                  bankDetailsState.addBankDetailsData.accountHolderName,
+                accountNumber:
+                  bankDetailsState.addBankDetailsData.accountNumber,
+                IFSCCode: bankDetailsState.addBankDetailsData.ifscCode,
+                isDefault:
+                  bankDetailsState.addBankDetailsData.isDefaultBankAccount,
+                bankName: bankDetailsState.addBankDetailsData.bankName,
+                workspaceId: workspaceId,
+              },
+            }).unwrap();
+          }
+
+          if (bankDetailsState.addUpiIdDrawerOpen) {
+            response = await createUpiIdReq({
+              body: {
+                workspaceId: workspaceId,
+                upiId: bankDetailsState.addUpiIdsData.upiId,
+                mobileNo: bankDetailsState.addUpiIdsData.phoneNumber,
+                upiAccountHolderName:
+                  bankDetailsState.addUpiIdsData.upiHolderName,
+                isDefault: bankDetailsState.addUpiIdsData.isDefaultUpi,
+              },
+              params: { sellerWorkspaceId: workspaceId },
+            }).unwrap();
+          }
+        }
+
+        onCloseAddBankDetailsDrawer();
+        return response;
+      } catch (error) {
+        console.error('Error adding bank details:', error);
+      }
     }
   };
 
@@ -378,10 +448,6 @@ export const useAddBankDetailsDrawer = ({
   ]);
 
   useEffect(() => {
-    console.log('addBankDetailsData: ', bankDetailsState.addBankDetailsData);
-  }, [bankDetailsState.addBankDetailsData]);
-
-  useEffect(() => {
     setBankDetailsState((prev) => {
       const { addBankDetailsErrors, addUpiIdsData } = prev;
       const addBankDetailsData = bankDetailsState.addBankDetailsData;
@@ -420,12 +486,6 @@ export const useAddBankDetailsDrawer = ({
 
   useEffect(() => {
     if (!createBankAccountRes?.isLoading && !createUpiIdRes?.isLoading) {
-      console.log(
-        'loading state: ',
-        createBankAccountRes?.isLoading,
-        createUpiIdRes?.isLoading
-      );
-
       onCloseAddBankDetailsDrawer();
     }
   }, [
@@ -483,6 +543,7 @@ export const useAddBankDetailsDrawer = ({
   return {
     dropdownItems,
     selectedItem,
+    setSelectedItem,
     onDropdownClick,
     isDropdownOpen: bankDetailsState.isDropdownOpen,
     showToastMessage: bankDetailsState.showToastMessage,

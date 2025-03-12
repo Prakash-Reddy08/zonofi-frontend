@@ -18,6 +18,7 @@ export const bankAccountsConfig: Record<any, ColumnConfig> = {
   },
   alias: {
     name: 'Alias',
+    isVisible: false,
   },
   actions: {
     name: 'Actions',

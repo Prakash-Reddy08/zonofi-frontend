@@ -1,12 +1,13 @@
 import { SHARED_SVGS } from '@zonofi/shared';
 import React from 'react';
 import { ZoButton } from '@zonofi/zo-components';
+import './bank-details-screen-header.scss';
 
 interface BankDetailsHeaderProps {
   onButtonClick: () => void;
 }
 
-export const BankDetailsHeader: React.FC<BankDetailsHeaderProps> = ({
+export const BankDetailsScreenHeader: React.FC<BankDetailsHeaderProps> = ({
   onButtonClick,
 }) => {
   return (

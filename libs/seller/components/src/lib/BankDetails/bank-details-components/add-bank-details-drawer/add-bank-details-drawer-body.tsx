@@ -14,6 +14,7 @@ import { AddBankAccountDrawerBodyCfa } from '../add-bank-account-drawer/add-bank
 
 interface AddBankDetailsDrawerBodyProps {
   selectedItem: string;
+  setSelectedItem: React.Dispatch<React.SetStateAction<string>>;
   companyName: string;
   addBankDetailsData: BankDetails;
   addBankDetailsErrors: AddBankDetailsErrors;
@@ -47,6 +48,7 @@ export const AddBankDetailsDrawerBody: React.FC<
   AddBankDetailsDrawerBodyProps
 > = ({
   selectedItem,
+  setSelectedItem,
   companyName,
   addBankDetailsData,
   addBankDetailsErrors,
@@ -74,6 +76,7 @@ export const AddBankDetailsDrawerBody: React.FC<
         isDropdownOpen={isDropdownOpen}
         onDropdownClick={onDropdownClick}
         selectedItem={selectedItem}
+        setSelectedItem={setSelectedItem}
         dropdownItems={dropdownItems}
       />
       {addBankAccountDrawerOpen && (

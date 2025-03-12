@@ -1,10 +1,12 @@
 import { SHARED_SVGS } from '@zonofi/shared';
+import { ZoSelect } from '@zonofi/zo-components';
 import React from 'react';
 
 interface AddBankDetailsDrawerBodyDropdownProps {
   isDropdownOpen: boolean;
   onDropdownClick: () => void;
   selectedItem: string;
+  setSelectedItem: React.Dispatch<React.SetStateAction<string>>;
   dropdownItems: {
     text: string;
     icon: string;
@@ -14,7 +16,13 @@ interface AddBankDetailsDrawerBodyDropdownProps {
 
 export const AddBankDetailsDrawerBodyDropdown: React.FC<
   AddBankDetailsDrawerBodyDropdownProps
-> = ({ isDropdownOpen, onDropdownClick, selectedItem, dropdownItems }) => {
+> = ({
+  isDropdownOpen,
+  onDropdownClick,
+  selectedItem,
+  setSelectedItem,
+  dropdownItems,
+}) => {
   return (
     <div className="add-bank-details-drawer-body-dropdown">
       <div className="add-bank-details-drawer-body-dropdown-heading-container">
@@ -36,8 +44,8 @@ export const AddBankDetailsDrawerBodyDropdown: React.FC<
           <img
             src={
               !isDropdownOpen
-                ? SHARED_SVGS.DropdownOpen
-                : SHARED_SVGS.DropdownClose
+                ? SHARED_SVGS.SelectArrowDown
+                : SHARED_SVGS.SelectArrowUp
             }
             alt=""
           />
@@ -56,6 +64,16 @@ export const AddBankDetailsDrawerBodyDropdown: React.FC<
           </div>
         )}
       </div>
+      {/* <ZoSelect
+        options={dropdownItems.map((item) => ({
+          label: item?.text,
+          value: item?.text,
+          onClick: item?.onClick,
+        }))}
+        value={selectedItem}
+        onSelectValue={(val: string) => setSelectedItem(val)}
+        placeholder={''}
+      /> */}
     </div>
   );
 };

@@ -39,11 +39,22 @@ export const AddBankAccountDrawerBody: React.FC<
           </span>
           <ZoInputText
             name=""
+            error={!addBankDetailsErrors.accountHolderName?.success}
             onBlur={(val: string) => {
               handleBankDetailsChange('accountHolderName', val);
             }}
             value={addBankDetailsData.accountHolderName}
             placeholder="Enter Account Holder Name"
+            showIcon={!addBankDetailsErrors.accountHolderName?.success}
+            helperText={
+              !addBankDetailsErrors.accountHolderName?.success &&
+              addBankDetailsErrors.accountHolderName?.error
+            }
+            helperTextProps={{
+              style: {
+                color: 'red',
+              },
+            }}
           />
         </div>
         <div className="add-bank-account-drawer-body-content-input">
@@ -60,7 +71,7 @@ export const AddBankAccountDrawerBody: React.FC<
             placeholder="Enter Account Number"
             helperText={
               !addBankDetailsErrors.accountNumber?.success &&
-              'Invalid Account Number'
+              addBankDetailsErrors.accountNumber?.error
             }
             inputType="number"
             showIcon={!addBankDetailsErrors.accountNumber?.success}
@@ -84,7 +95,7 @@ export const AddBankAccountDrawerBody: React.FC<
             placeholder="Enter Account Number"
             helperText={
               !addBankDetailsErrors.confirmAccountNumber?.success &&
-              'Invalid Account Number'
+              addBankDetailsErrors.confirmAccountNumber.error
             }
             inputType="number"
             showIcon={!addBankDetailsErrors.confirmAccountNumber?.success}
@@ -106,14 +117,20 @@ export const AddBankAccountDrawerBody: React.FC<
               handleBankDetailsChange('ifscCode', val);
             }}
             value={addBankDetailsData.ifscCode}
-            placeholder="Enter IFSC Code"
+            placeholder="IFSC Code"
             helperText={
-              !addBankDetailsErrors.ifscCode?.success && 'Invalid IFSC Code'
+              !addBankDetailsErrors.ifscCode?.success &&
+              addBankDetailsErrors.ifscCode?.error
             }
             showIcon={!addBankDetailsErrors.ifscCode?.success}
             helperTextProps={{
               style: {
                 color: 'red',
+              },
+            }}
+            inputFieldProps={{
+              style: {
+                textTransform: 'uppercase',
               },
             }}
           />
@@ -130,6 +147,17 @@ export const AddBankAccountDrawerBody: React.FC<
             value={addBankDetailsData.bankName}
             placeholder="Enter Bank Name"
             startAdornment={<img src={SHARED_SVGS.BankIcon} alt="" />}
+            error={!addBankDetailsErrors.bankName?.success}
+            helperText={
+              !addBankDetailsErrors.bankName?.success &&
+              addBankDetailsErrors.bankName?.error
+            }
+            showIcon={!addBankDetailsErrors.bankName?.success}
+            helperTextProps={{
+              style: {
+                color: 'red',
+              },
+            }}
           />
         </div>
         <div className="add-bank-account-drawer-body-content-default">
