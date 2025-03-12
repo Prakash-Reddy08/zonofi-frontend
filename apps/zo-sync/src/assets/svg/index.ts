@@ -51,7 +51,7 @@ import Loading from './loading.gif';
 import info from './info.svg';
 import success_Tick from './Success_Tick.svg'
 import backArrow from './backArrow.svg'
-import customers_notMapped from './customers_NotMapped.svg';
+import customers_notMapped from './customers_notMapped.svg';
 import product_notMapped  from './product_notMapped.svg';
 import ledger_notMapped from './ledger_notMapped.svg';
 import invoices_notMapped from './invoices_notMapped.svg';

@@ -171,11 +171,11 @@ const CustomConfiguration: React.FC<Props> = ({
                       : ''
                   }
                 >
-                  <option value="1">Every 1 Minute</option>
+                  {/* <option value="1">Every 1 Minute</option> */}
                   <option value="5">Every 5 Minutes</option>
-                  <option value="30">Every 30 Minutes</option>
-                  <option value="45">Every 45 Minutes</option>
-                  <option value="60">Every 60 Minutes</option>
+                  <option value="180">Every 3 hours</option>
+                  <option value="720">Every 12 hours</option>
+                  <option value="1440">Every 24 hours</option>
                 </select>
               </div>
             </div>
