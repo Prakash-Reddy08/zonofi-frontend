@@ -90,11 +90,11 @@ export const AddBankDetailsDrawerBody: React.FC<
             isPaymentRemindersChecked={isPaymentRemindersChecked}
             paymentReminderClick={paymentReminderClick}
           />
-          <AddBankAccountDrawerBodyCfa
+          {/* <AddBankAccountDrawerBodyCfa
             cfaOptions={cfaOptions}
             selectedCfaOptions={selectedCfaOptions}
             handleCfaSelection={handleCfaSelection}
-          />
+          /> */}
         </div>
       )}
       {addUpiIdDrawerOpen && (
