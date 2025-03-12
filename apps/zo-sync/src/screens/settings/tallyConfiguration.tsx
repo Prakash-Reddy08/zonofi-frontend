@@ -268,7 +268,7 @@ const TallyConfiguration: React.FC<Props> = ({
             {/* )} */}
             <div>
               <div className="form-group">
-                <label htmlFor="masterAlterId">product Alter ID:</label>
+                <label htmlFor="masterAlterId">Product Alter ID:</label>
                 <input
                   type="text"
                   id="productAlterId"

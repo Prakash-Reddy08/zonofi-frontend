@@ -43,7 +43,7 @@ export const TallyAPIProductsCustomers = async ({
 
     let productCustomerResponses: any[] = [];
 
-    if (config?.isCustomerMaster) {
+    if (preferences?.settings?.isCustomerMaster) {
       console.log('iam in customer');
       const { customerGroupsResponse, customersResponse } =
         await TallyCustomerAPI({
@@ -58,7 +58,7 @@ export const TallyAPIProductsCustomers = async ({
       productCustomerResponses.push(customerGroupsResponse, customersResponse);
     }
 
-    if (config?.isProductMaster) {
+    if (preferences?.settings?.isProductMaster) {
       console.log('iam in product');
       const { productsResponse } = await TallyProductAPI({
         PRODUCT_ALTERID,
@@ -121,7 +121,7 @@ export const TallyAPIVouchers = async ({
   const VOUCHERS_ALTERID = preferences?.VOUCHERS_ALTERID?.[workspaceId];
   console.log('VOUCHERS_ALTERID: ', VOUCHERS_ALTERID);
 
-  if (config?.port && config?.isSyncVoucher) {
+  if (config?.port && preferences?.settings?.isSyncVoucher) {
     console.log('iam in voucher');
     const hostname = config?.ipAddress
       ? `http://${config.ipAddress}:${config.port}`

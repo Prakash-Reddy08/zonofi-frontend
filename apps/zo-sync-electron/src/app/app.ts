@@ -597,15 +597,15 @@ export default class App {
       }
     );
 
-    ipcMain.handle('sync-data', async () => {
-      try {
-        console.log('SyncData triggered');
-        return { success: true };
-      } catch (error) {
-        console.error('Error during sync:', error);
-        return { success: false, error: error.message };
-      }
-    });
+    // ipcMain.handle('sync-data', async () => {
+    //   try {
+    //     console.log('SyncData triggered');
+    //     return { success: true };
+    //   } catch (error) {
+    //     console.error('Error during sync:', error);
+    //     return { success: false, error: error.message };
+    //   }
+    // });
 
     ipcMain.handle('getCompanies', async (event, { hostname, xmlReqData }) => {
       if (!xmlReqData) {
@@ -936,18 +936,21 @@ export default class App {
         }
 
         if (!filters.isAll) {
+          const keywordsMap = {
+            isSyncCustomer: ['customer', 'customers'],
+            isSyncProducts: ['product', 'products'],
+            isSyncPriceList: ['pricelist', 'pricelists'],
+            isSyncInvoices: ['invoice', 'invoices'],
+            isSyncLedger: ['ledger', 'ledgers'],
+          };
+
           files = files.filter((file) => {
-            return (
-              (filters.isSyncCustomer &&
-                file.toLowerCase().includes('customer')) ||
-              (filters.isSyncProducts &&
-                file.toLowerCase().includes('products')) ||
-              (filters.isSyncPriceList &&
-                file.toLowerCase().includes('pricelist')) ||
-              (filters.isSyncInvoices &&
-                file.toLowerCase().includes('invoice')) ||
-              (filters.isSyncLedger && file.toLowerCase().includes('ledger'))
-            );
+            return Object.entries(keywordsMap).some(([filterKey, keywords]) => {
+              return (
+                filters[filterKey] &&
+                keywords.some((kw) => file.toLowerCase().includes(kw))
+              );
+            });
           });
         }
 
@@ -1140,6 +1143,7 @@ export default class App {
         }
       }
     }
+    let executionCount = 0;
 
     function initializeCronJobs(frequencyInMinutes: number) {
       const cronExpression = `*/${frequencyInMinutes} * * * *`;
@@ -1151,6 +1155,10 @@ export default class App {
       }
 
       currentCronJob = cron.schedule(cronExpression, () => {
+        executionCount++; // Increment the count
+        console.log(
+          `🕒 Cron job executed at: ${new Date().toISOString()} | Execution count: ${executionCount}`
+        );
         console.log(
           `Cron job triggered every ${frequencyInMinutes} minutes for Tally`
         );
