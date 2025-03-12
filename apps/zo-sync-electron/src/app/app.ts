@@ -1,4 +1,12 @@
-import { BrowserWindow, shell, screen, ipcMain, Menu, dialog } from 'electron';
+import {
+  BrowserWindow,
+  shell,
+  screen,
+  ipcMain,
+  Menu,
+  dialog,
+  app as ElectronApp,
+} from 'electron';
 import { rendererAppName, rendererAppPort } from './constants';
 import { environment } from '../environments/environment';
 import { join } from 'path';
@@ -19,6 +27,7 @@ import * as XLSX from 'xlsx';
 import * as fs from 'fs';
 import cron, { ScheduledTask } from 'node-cron';
 import { blobToBase64, convertToBlob } from './helpers';
+import installExtension, { REDUX_DEVTOOLS } from 'electron-devtools-installer';
 
 export default class App {
   // Keep a global reference of the window object, if you don't, the window will
@@ -97,6 +106,15 @@ export default class App {
         nodeIntegration: true, // Allow React to access Node.js APIs
       },
     });
+
+    const userDataPath = ElectronApp.getPath('userData');
+    const fileName =
+      process.env[`NX_APP_ENV`] === 'PROD'
+        ? 'preferences-prod.json'
+        : 'preferences.json';
+    const preferencesFile = path.join(userDataPath, fileName);
+    JSON.parse(readFileSync(preferencesFile, 'utf8'));
+
     // Create a custom menu
     const menuTemplate: Electron.MenuItemConstructorOptions[] = [
       {
@@ -119,6 +137,20 @@ export default class App {
             },
           },
           { role: 'reload' }, // Adds a reload option
+          {
+            label: 'Preferences',
+            click: () => {
+              if (existsSync(preferencesFile)) {
+                shell.openPath(path.dirname(preferencesFile));
+              } else {
+                dialog.showMessageBox(App.mainWindow, {
+                  type: 'error',
+                  title: 'Preferences Not Found',
+                  message: `The preferences folder does not exist: ${preferencesFile}`,
+                });
+              }
+            },
+          },
         ],
       },
       {
@@ -178,6 +210,11 @@ export default class App {
         })
       );
     }
+
+    // Install Redux DevTools
+    installExtension(REDUX_DEVTOOLS)
+      .then((name) => console.log(`Added Extension: ${name}`))
+      .catch((err) => console.log('An error occurred: ', err));
   }
 
   static main(app: Electron.App, browserWindow: typeof BrowserWindow) {
@@ -437,8 +474,7 @@ export default class App {
           if (
             !savedPreferences?.TEMP_CUSTOMER_ALTERID ||
             !savedPreferences?.TEMP_CUSTOMER_ALTERID[workspaceId] ||
-            savedPreferences?.TEMP_CUSTOMER_ALTERID[workspaceId] <
-              latestAlterId
+            savedPreferences?.TEMP_CUSTOMER_ALTERID[workspaceId] < latestAlterId
           ) {
             savePreferences({
               ...savedPreferences,
@@ -485,8 +521,7 @@ export default class App {
           if (
             !savedPreferences?.TEMP_PRODUCT_ALTERID ||
             !savedPreferences?.TEMP_PRODUCT_ALTERID[workspaceId] ||
-            savedPreferences?.TEMP_PRODUCT_ALTERID[workspaceId] <
-              latestAlterId
+            savedPreferences?.TEMP_PRODUCT_ALTERID[workspaceId] < latestAlterId
           ) {
             savePreferences({
               ...savedPreferences,
@@ -515,7 +550,11 @@ export default class App {
           });
 
           if (response?.data) {
-            getLatestAlterIdAndUpdateCustomer('LEDGER', response?.data, workspaceId);
+            getLatestAlterIdAndUpdateCustomer(
+              'LEDGER',
+              response?.data,
+              workspaceId
+            );
             return response?.data;
           }
 
@@ -542,7 +581,11 @@ export default class App {
           });
 
           if (response?.data) {
-            getLatestAlterIdAndUpdateProduct('STOCKITEM', response?.data, workspaceId);
+            getLatestAlterIdAndUpdateProduct(
+              'STOCKITEM',
+              response?.data,
+              workspaceId
+            );
             return response?.data;
           }
 
@@ -1023,8 +1066,7 @@ export default class App {
           ...savedPreferences,
           PRODUCT_ALTERID: {
             ...savedPreferences.PRODUCT_ALTERID,
-            [workspaceId]:
-              savedPreferences?.TEMP_PRODUCT_ALTERID[workspaceId],
+            [workspaceId]: savedPreferences?.TEMP_PRODUCT_ALTERID[workspaceId],
           },
         });
       }
@@ -1068,8 +1110,7 @@ export default class App {
           ...savedPreferences,
           CUSTOMER_ALTERID: {
             ...savedPreferences.CUSTOMER_ALTERID,
-            [workspaceId]:
-              savedPreferences?.TEMP_CUSTOMER_ALTERID[workspaceId],
+            [workspaceId]: savedPreferences?.TEMP_CUSTOMER_ALTERID[workspaceId],
           },
         });
       }
@@ -1083,7 +1124,7 @@ export default class App {
     function initializeSyncJob() {
       const savedPreferencesconfig = loadPreferences();
       console.log('Configsed:', savedPreferencesconfig);
-      console.log("triggered")
+      console.log('triggered');
 
       if (
         savedPreferencesconfig.settings.syncType === 'Automatic Sync' &&
