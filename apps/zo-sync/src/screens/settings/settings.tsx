@@ -46,7 +46,9 @@ export const Settings: React.FC = () => {
     voucherStartDate: '',
     salesOrderDate: '',
     batchSize: '',
-    isSyncMaster: false,
+    // isSyncMaster: false,
+    isProductMaster : false,
+    isCustomerMaster : false,
     isSyncVoucher: false,
     isSalesOrder: false,
     isSyncCustomer: false,
@@ -78,6 +80,8 @@ export const Settings: React.FC = () => {
   const [isInvoiceMapped, setIsInvoiceMapped] = useState(false);
   const [isPriceListMapped, setIsPriceListMapped] = useState(false);
   const [masterAlterId, setMasterAlterId] = useState<string>('0');
+  const [productAlterId, setProductAlterId] = useState<string>('0');
+  const [customerAlterId, setCustomerAlterId] = useState<string>('0');
   const [voucherAlterId, setVoucherAlterId] = useState<string>('0');
 
   useEffect(() => {
@@ -85,12 +89,15 @@ export const Settings: React.FC = () => {
       // @ts-ignore
       const preferences = await window.electron.getPreferences();
 
-      const masterAlterIdValue =
-        preferences?.PRODUCT_CUSTOMER_ALTERID?.[workspaceId];
+      const productAlterIdValue = preferences?.PRODUCT_ALTERID?.[workspaceId];
+      const customerAlterIdValue = preferences?.CUSTOMER_ALTERID?.[workspaceId];
       const voucherAlterIdValue = preferences?.VOUCHERS_ALTERID?.[workspaceId];
 
-      if (masterAlterIdValue !== undefined) {
-        setMasterAlterId(masterAlterIdValue);
+      if(productAlterIdValue !== undefined){
+        setProductAlterId(productAlterIdValue);
+      }
+      if(customerAlterIdValue !== undefined){
+        setCustomerAlterId(customerAlterIdValue);
       }
 
       if (voucherAlterIdValue !== undefined) {
@@ -108,13 +115,22 @@ export const Settings: React.FC = () => {
       // @ts-ignore
       window?.electron?.setPreferences({
         ...pref,
-        TEMP_PRODUCT_CUSTOMER_ALTERID: {
-          ...pref?.TEMP_PRODUCT_CUSTOMER_ALTERID,
-          [workspaceId]: masterAlterId,
+        TEMP_PRODUCT_ALTERID: {
+          ...pref?.TEMP_PRODUCT_ALTERID,
+          [workspaceId]: productAlterId,
         },
-        PRODUCT_CUSTOMER_ALTERID: {
-          ...pref?.PRODUCT_CUSTOMER_ALTERID,
-          [workspaceId]: masterAlterId,
+        PRODUCT_ALTERID: {
+          ...pref?.PRODUCT_ALTERID,
+          [workspaceId]: productAlterId,
+        },
+        ...pref,
+        TEMP_CUSTOMER_ALTERID: {
+          ...pref?.TEMP_CUSTOMER_ALTERID,
+          [workspaceId]: customerAlterId,
+        },
+        CUSTOMER_ALTERID: {
+          ...pref?.CUSTOMER_ALTERID,
+          [workspaceId]: customerAlterId,
         },
         TEMP_VOUCHERS_ALTERID: {
           ...pref?.TEMP_VOUqCHERS_ALTERID,
@@ -131,13 +147,19 @@ export const Settings: React.FC = () => {
   };
 
   useEffect(() => {
-    if (masterAlterId || voucherAlterId) {
+    if (productAlterId ||customerAlterId || voucherAlterId) {
       savePreferences();
     }
-  }, [masterAlterId, voucherAlterId]);
+  }, [voucherAlterId, customerAlterId,productAlterId]);
 
-  const handleMasterAlterIdChange = (e) => {
-    setMasterAlterId(e.target.value);
+
+  const handleProductAlterIdChange = (e) => {
+    setProductAlterId(e.target.value);
+    setChanged(true);
+  };
+
+  const handleCustomerAlterIdChange = (e) => {
+    setCustomerAlterId(e.target.value);
     setChanged(true);
   };
 
@@ -176,7 +198,9 @@ export const Settings: React.FC = () => {
           syncType: config?.syncType,
           frequency: config?.frequency,
           batchSize: config?.batchSize,
-          isSyncMaster: config?.isSyncMaster,
+          // isSyncMaster: config?.isSyncMaster,
+          isProductMaster : config?.isProductMaster,
+          isCustomerMaster : config?.isCustomerMaster,
           isSyncVoucher: config?.isSyncVoucher,
           isSalesOrder: config?.isSalesOrder,
           latestAuditLogDate: config?.latestAuditLogDate,
@@ -207,7 +231,9 @@ export const Settings: React.FC = () => {
             syncType: config?.syncType,
             frequency: config?.frequency,
             batchSize: config?.batchSize,
-            isSyncMaster: config.isSyncMaster,
+            // isSyncMaster: config.isSyncMaster,
+            isProductMaster : config?.isProductMaster,
+            isCustomerMaster : config?.isCustomerMaster,
             isSyncVoucher: config.isSyncVoucher,
             isSalesOrder: config.isSalesOrder,
             latestAuditLogDate: config?.latestAuditLogDate,
@@ -305,7 +331,9 @@ export const Settings: React.FC = () => {
       frequency: getSettingsConfig?.frequency,
       folderPath: getSettingsConfig?.folderPath,
       batchSize: getSettingsConfig?.batchSize?.toString(),
-      isSyncMaster: getSettingsConfig.isSyncMaster,
+      // isSyncMaster: getSettingsConfig.isSyncMaster,
+      isProductMaster : getSettingsConfig?.isProductMaster,
+      isCustomerMaster : getSettingsConfig?.isCustomerMaster,
       isSyncVoucher: getSettingsConfig.isSyncVoucher,
       isSalesOrder: getSettingsConfig?.isSalesOrder,
       latestAuditLogDate: getSettingsConfig?.latestAuditLogDate,
@@ -483,7 +511,9 @@ export const Settings: React.FC = () => {
           syncType: pref?.settings?.syncType,
           frequency: pref?.settings?.frequency,
           batchSize: pref?.settings?.batchSize,
-          isSyncMaster: pref?.settings?.isSyncMaster,
+          // isSyncMaster: pref?.settings?.isSyncMaster,
+          isProductMaster : pref?.settings?.isProductMaster,
+          isCustomerMaster : pref?.settings?.isCustomerMaster,
           isSyncVoucher: pref?.settings?.isSyncVoucher,
           isSalesOrder: pref?.settings?.isSalesOrder,
           latestAuditLogDate: pref?.settings?.latestAuditLogDate,
@@ -537,8 +567,12 @@ export const Settings: React.FC = () => {
                   latestAuditLogDate={config.latestAuditLogDate}
                   masterAlterId={masterAlterId}
                   voucherAlterId={voucherAlterId}
-                  handleMasterAlterIdChange={handleMasterAlterIdChange}
+                  productAlterId={productAlterId}
+                  customerAlterId={customerAlterId}
                   handleVoucherAlterIdChange={handleVoucherAlterIdChange}
+                  handleProductAlterIdChange={handleProductAlterIdChange}
+                  handleCustomerAlterIdChange={handleCustomerAlterIdChange}
+
                 />
               ) : (
                 <CustomConfiguration
