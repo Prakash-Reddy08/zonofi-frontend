@@ -62,7 +62,7 @@ export const TallyVoucherAPI = async ({
     let minId = voucherGroupsResponseafter?.minAlterId;
     let maxId = voucherGroupsResponseafter?.maxAlterId;
 
-    let numberOfAlterIds = maxId - minId;
+    let numberOfAlterIds = maxId - minId + 1;
 
     if (numberOfAlterIds > 0) {
       let interval = voucherInterval || 5000;
