@@ -107,7 +107,6 @@ export const useSettings = () => {
           syncType: pref?.settings?.syncType,
           frequency: pref?.settings?.frequency || 5,
           batchSize: pref?.settings?.batchSize,
-          // isSyncMaster: pref?.settings?.isSyncMaster,
           isProductMaster: pref?.settings?.isProductMaster,
           isCustomerMaster: pref?.settings?.isCustomerMaster,
           isSyncVoucher: pref?.settings?.isSyncVoucher,
@@ -163,7 +162,6 @@ export const useSettings = () => {
             ...pref?.PRODUCT_ALTERID,
             [workspaceId]: config?.productAlterId,
           },
-          ...pref,
           TEMP_CUSTOMER_ALTERID: {
             ...pref?.TEMP_CUSTOMER_ALTERID,
             [workspaceId]: config?.customerAlterId,
@@ -173,7 +171,7 @@ export const useSettings = () => {
             [workspaceId]: config?.customerAlterId,
           },
           TEMP_VOUCHERS_ALTERID: {
-            ...pref?.TEMP_VOUqCHERS_ALTERID,
+            ...pref?.TEMP_VOUCHERS_ALTERID,
             [workspaceId]: config?.voucherAlterId,
           },
           VOUCHERS_ALTERID: {
@@ -194,7 +192,6 @@ export const useSettings = () => {
             syncType: config?.syncType,
             frequency: config?.frequency,
             batchSize: config?.batchSize,
-            // isSyncMaster: config.isSyncMaster,
             isProductMaster: config?.isProductMaster,
             isCustomerMaster: config?.isCustomerMaster,
             isSyncVoucher: config.isSyncVoucher,
@@ -366,7 +363,6 @@ export const useSettings = () => {
       frequency: getSettingsConfig?.frequency,
       folderPath: getSettingsConfig?.folderPath,
       batchSize: getSettingsConfig?.batchSize?.toString(),
-      // isSyncMaster: getSettingsConfig.isSyncMaster,
       isProductMaster: getSettingsConfig?.isProductMaster,
       isCustomerMaster: getSettingsConfig?.isCustomerMaster,
       isSyncVoucher: getSettingsConfig.isSyncVoucher,
