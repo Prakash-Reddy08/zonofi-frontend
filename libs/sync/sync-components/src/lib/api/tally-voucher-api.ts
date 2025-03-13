@@ -106,21 +106,22 @@ export const TallyVoucherAPI = async ({
             vouchersResponse,
           ];
 
-          if (vouchersResponse?.length !== 0) {
+          if (
+            vouchersResponse?.length !== 0 &&
+            /<COLLECTION[^>]*>([\s\S]*?)<\/COLLECTION>/s.test(vouchersResponse) &&
+            vouchersResponse.match(/<COLLECTION[^>]*>([\s\S]*?)<\/COLLECTION>/s)?.[1]?.trim().length > 0
+          ) {
             let combinedXmlData = `<ENVELOPE><BODY>`;
-
+          
             groupAndVoucherResponses.forEach((res: any, index: number) => {
               if (res) {
-                const dataContent = res
-                  .match(/<DATA[^>]*>(.*?)<\/DATA>/s)?.[1]
-                  .trim();
+                const dataContent = res.match(/<DATA[^>]*>(.*?)<\/DATA>/s)?.[1]?.trim();
                 if (dataContent && dataContent.length > 0) {
-                  combinedXmlData += `<DATA_${index + 1}>${dataContent}</DATA_${
-                    index + 1
-                  }>`;
+                  combinedXmlData += `<DATA_${index + 1}>${dataContent}</DATA_${index + 1}>`;
                 }
               }
             });
+          
 
             combinedXmlData += `</BODY></ENVELOPE>`;
 
