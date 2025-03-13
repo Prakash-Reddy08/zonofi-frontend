@@ -77,7 +77,7 @@ export const useTemplates = () => {
           ) ?? '';
         const productView = campaign?.components?.some(
           (x) => x?.type === 'CAROUSEL'
-        ) ? 'GALLERY'
+        ) || campaign?.name?.includes('carousel') ? 'GALLERY'
         : campaign?.isCustomized
         ? 'CUSTOM'
         : 'LIST';

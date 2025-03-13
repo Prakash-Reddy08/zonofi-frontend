@@ -1,10 +1,10 @@
 .view-campaign-container {
   width: 42vw;
   display: flex;
+  background-color: #ECEFF4;
 }
 
 .view-campaign-detail {
-  margin: 8px;
   display: flex;
   flex-direction: column;
   flex: 1;
@@ -13,8 +13,7 @@
 
   &-header {
     display: flex;
-    padding: 8px 16px;
-    border-radius: 8px;
+    padding: 13px 16px;
     justify-content: space-between;
     border-bottom: 1px solid #d9d9d9;
     background-color: white;
@@ -27,11 +26,11 @@
     }
   }
   &-content {
-    background-color: #fff;
     border-radius: 8px;
     display: flex;
     flex-direction: column;
     overflow: scroll;
+    height: 100%;
   }
 
   &-info {
@@ -86,11 +85,12 @@
   &-card-wrapper {
     display: flex;
     flex-direction: column;
-    align-items: center;
     flex: 1;
     padding: 16px;
-    padding-top: 0px;
     padding-bottom: 0px;
+    background-color: #fff;
+    border-top-right-radius: 16px;
+    border-top-left-radius: 16px;
   }
 
   &-card {
@@ -188,6 +188,7 @@
   }
 }
 
+
 .view-customer-products-list {
   flex: 1;
   display: flex;
@@ -195,9 +196,7 @@
   border-radius: 8px;
   flex-direction: column;
   border: 1px solid #c9ccd680;
-  margin: 16px;
   margin-left: 8px;
-  margin-right: 8px;
   margin-bottom: 8px;
   height: 75%;
 }
@@ -245,4 +244,117 @@
     font-weight: 600;
     line-height: var(--Typeface-Line-Height-14-PX, 20px);
   }
+}
+
+
+.view-campaign-analytics-mobile-preview {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  background-color: #ecf0f5;
+  margin-top: 16px;
+  gap: 32px;
+  border-radius: 8px;
+  height: 100%;
+  &-header {
+    display: flex;
+    padding: 16px;
+    justify-content: space-between;
+    align-items: center;
+    background-color: #132c45;
+    align-self: stretch;
+    color: #ffffff;
+    overflow: hidden;
+    border-top-left-radius: 8px;
+    border-top-right-radius: 8px;
+    &-chip {
+      color: #fff;
+      border-radius: 4px;
+      background: #8c3cff;
+      display: flex;
+      padding: 2px 4px;
+      justify-content: center;
+      align-items: center;
+      gap: 2px;
+      font-size: 12px;
+    }
+  }
+  .view-campaign-mobile-preview-msg-template {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    width: 283px;
+    margin-left: 10px;
+    overflow-wrap: anywhere;
+    height: max-content;
+    max-width: 360px;
+    background-color: #ffffff;
+    box-shadow: 0px 1px 0.5px #0b141a21;
+    border-radius: 8px 8px 8px 0px;
+    .campaign-analytics-mobile-preview-img {
+      border-radius: 16px;
+      height: 170px;
+      margin-left: 8px;
+      margin-right: 8px;
+      margin-top: 16px;
+      background-color: #ebf6fd;
+      display: flex;
+      align-items: center;
+      border: 1px dashed #cfd3d8;
+      justify-content: center;
+    }
+  }
+  .campaign-mobile-preview-msg-carousel-template {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    width: 360px;
+    overflow-wrap: anywhere;
+    height: max-content;
+    background-color: transparent;
+    box-shadow: 0px 1px 0.5px #0b141a21;
+    border-radius: 8px 8px 8px 0px;
+  }
+}
+
+
+.view-campaign-analytics-table-container {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  margin-top: 10px;
+  background-color: #fff;
+}
+
+.view-campaign-analytics-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: center;
+  border: 0.5px solid #ccc;
+  box-shadow: 0px 0px 2px 0px #00000040;
+  border-top-left-radius: 2px;
+  border-top-right-radius: 2px;
+}
+
+.view-campaign-analytics-table th {
+  background-color: #f1f1f1;
+  padding: 10px;
+  color: #8C8C8C;
+  font-size: 14px;
+}
+
+.view-campaign-analytics-table td {
+  padding: 10px;
+  font-size: 16px;
+   background-color: #fff;
+}
+
+.view-campaign-analytics-strip {
+  background-color: #FFF7E6;
+  padding: 2px;
+  display: flex;
+  align-items: center;
+  margin-top: 4px;
+  margin-bottom: 14px;
 }
