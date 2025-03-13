@@ -332,6 +332,13 @@ export interface UploadDispatchFrom {
   updateCustomerMaster: boolean;
 }
 
+export interface UploadDispatchError {
+  dispatchDate: string;
+  dispatchDocNumber: string;
+  numOfBoxes: string;
+  totalWeightINKg: string;
+}
+
 export interface ProductStockGroupModalRef {
   onOpenCofirm: () => void;
 }
