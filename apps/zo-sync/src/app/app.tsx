@@ -4,13 +4,10 @@ import { Home, Syncfiles, Login } from '../screens';
 import './app.scss';
 import 'react-toastify/dist/ReactToastify.css';
 import { ToastContainer } from 'react-toastify';
-import { useApp } from './useApp';
 import CustomInstruction from '../screens/settings/customInstruction';
 
 
 const App: React.FC = () => {
-  useApp();
-
   return (  
     <>
       <ToastContainer />

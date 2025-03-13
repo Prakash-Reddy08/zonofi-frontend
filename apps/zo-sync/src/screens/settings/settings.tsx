@@ -29,8 +29,8 @@ export const Settings: React.FC = () => {
   const [isSyncing, setIsSyncing] = useState(false);
   const [erpFileUploadAPI, erpFileUploadAPIResponse] =
     useErpFileUploadMutation();
-  const [customerAlterId, setCustomerAlterId] = useState(null);
-  const [productAlterId, setProductAlterId] = useState(null);
+  // const [customerAlterId, setCustomerAlterId] = useState(null);
+  // const [productAlterId, setProductAlterId] = useState(null);
   const [vouchersAlterId, setVouchersAlterId] = useState(null);
   const [productHideAlterId, setProductHideAlterId] = useState(null);
   const [customerHideAlterId, setCustomerHideAlterId] = useState(null);
@@ -89,6 +89,8 @@ export const Settings: React.FC = () => {
   const [isPriceListMapped, setIsPriceListMapped] = useState(false);
   const [masterAlterId, setMasterAlterId] = useState<string>('0');
   const [voucherAlterId, setVoucherAlterId] = useState<string>('0');
+  const [productAlterId, setProductAlterId] = useState<string>('0');
+  const [customerAlterId, setCustomerAlterId] = useState<string>('0');
 
   useEffect(() => {
     const fetchPreferences = async () => {
