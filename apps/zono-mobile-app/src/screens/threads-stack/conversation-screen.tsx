@@ -346,12 +346,14 @@ export const ConversationScreen: React.FC<
     }
   }, [action, distributorIssueAction, loggedInUser]);
 
-  useEffect(() => {
-    if (open) {
-      handleChatAction();
-    }
-    handleMessageAction();
-  }, [open, handleChatAction, handleMessageAction]);
+  useFocusEffect(
+    useCallback(() => {
+      if (open) {
+        handleChatAction();
+      }
+      handleMessageAction();
+    }, [open, handleChatAction, handleMessageAction])
+  );
 
   const getCart = useCallback(() => {
     if (isCustomerThread) {
