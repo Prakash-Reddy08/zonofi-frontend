@@ -174,6 +174,22 @@ export const ConversationScreen: React.FC<
     customerDetails?.spaceName,
   ]);
 
+  const checkCheckinForAction = useCallback(
+    (action: () => void) => {
+      if (isSales && disableRetailingWithoutCheckIn && !isCheckedIn) {
+        onCheckInOrOut();
+        const checkInTimeout = setTimeout(() => {
+          if (isCheckedIn) action();
+        }, 400);
+
+        return () => clearTimeout(checkInTimeout);
+      }
+
+      action();
+    },
+    [disableRetailingWithoutCheckIn, isCheckedIn, isSales, onCheckInOrOut]
+  );
+
   const handleChatAction = useCallback(() => {
     switch (actionType) {
       case ChatActionType.VIEW_ORDER:
@@ -221,11 +237,7 @@ export const ConversationScreen: React.FC<
         });
         break;
       case ChatActionType.SEND_ORDERS:
-        if (disableRetailingWithoutCheckIn && !isCheckedIn) {
-          onCheckInOrOut();
-          break;
-        }
-        ref?.current?.onCreateOrder();
+        checkCheckinForAction(() => ref?.current?.onCreateOrder());
         break;
       case ChatActionType.SEND_LEDGER:
         //@ts-ignore
@@ -240,11 +252,7 @@ export const ConversationScreen: React.FC<
         });
         break;
       case ChatActionType.COLLECT_PAYMENT:
-        if (disableRetailingWithoutCheckIn && !isCheckedIn) {
-          onCheckInOrOut();
-          break;
-        }
-        ref?.current?.onCollectPayment();
+        checkCheckinForAction(() => ref?.current?.onCollectPayment());
         break;
       case ChatActionType.VIEW_CAMPAIGN:
         //@ts-ignore
@@ -346,12 +354,14 @@ export const ConversationScreen: React.FC<
     }
   }, [action, distributorIssueAction, loggedInUser]);
 
-  useEffect(() => {
-    if (open) {
-      handleChatAction();
-    }
-    handleMessageAction();
-  }, [open, handleChatAction, handleMessageAction]);
+  useFocusEffect(
+    useCallback(() => {
+      if (open) {
+        handleChatAction();
+      }
+      handleMessageAction();
+    }, [open, handleChatAction, handleMessageAction])
+  );
 
   const getCart = useCallback(() => {
     if (isCustomerThread) {

@@ -5,7 +5,7 @@ import {
   AppliedSmartFilterView,
   CustomHeader,
   CustomDateDropdown,
-  CustomEllipsis,
+  CustomEllipsis
 } from '@zonofi/seller-design-system';
 import {
   AllInclusiveTable,
