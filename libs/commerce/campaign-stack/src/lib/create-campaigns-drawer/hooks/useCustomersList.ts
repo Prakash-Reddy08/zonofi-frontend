@@ -176,7 +176,7 @@ export const useCustomersList = (props: CustomersListHookProps) => {
     );
     if (newCustomerIds && !_.isEmpty(newCustomerIds)) {
       newCustomerIds.forEach((id) => {
-        formData.append('customerIds[]', id);
+        !_.isUndefined(id) && formData.append('customerIds[]', id);
       });
     }
 
