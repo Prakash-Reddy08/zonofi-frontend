@@ -55,7 +55,7 @@ export const useCompanies = () => {
     } else {
       console.error('window.electron is not available!');
     }
-  
+
     return () => {
       // @ts-ignore
       if (window.electron) {
@@ -64,31 +64,28 @@ export const useCompanies = () => {
       }
     };
   }, []);
-  
 
   useEffect(() => {
-     // @ts-ignore
+    // @ts-ignore
     if (window.electron) {
       console.log('window.electron is available for tally sales order');
       console.log('electron called ', Math.random());
-       // @ts-ignore
+      // @ts-ignore
       window.electron.removeSyncDataListenerTallySalesOrder();
-       // @ts-ignore
+      // @ts-ignore
       window.electron.onTallySalesOrderSync(SyncOrder);
     } else {
       console.error('window.electron is not available for tally sales order!');
     }
-  
+
     return () => {
-       // @ts-ignore
+      // @ts-ignore
       if (window.electron) {
-         // @ts-ignore
+        // @ts-ignore
         window.electron.removeSyncDataListenerTallySalesOrder();
       }
     };
   }, []);
-  
-  
 
   useEffect(() => {
     const updateOnlineStatus = () => {
@@ -322,27 +319,27 @@ export const useCompanies = () => {
         return;
       }
       console.log('Starting order synchronization...');
-  
+
       if (!config?.port) return;
-  
+
       const hostname = config?.ipAddress
         ? `http://${config.ipAddress}:${config.port}`
         : `http://localhost:${config?.port}`;
-  
+
       // Fetch preferences and derive `epochTime` before API call
       // @ts-ignore
       const pref = await window.electron?.getPreferences();
       console.log('Retrieved Preferences:', pref);
-  
+
       const latestAuditLogDate = pref?.settings?.latestAuditLogDate;
       const salesOrderDate = pref?.settings?.salesOrderDate;
-  
+
       const epochTime = latestAuditLogDate
         ? Math.floor(new Date(latestAuditLogDate).getTime() / 1000)
         : Math.floor(new Date(salesOrderDate).getTime() / 1000);
-  
+
       console.log('Epoch Time:', epochTime);
-  
+
       // Proceed with API call after getting epochTime
       const response: any = await salesOrderApi({
         params: {
@@ -350,11 +347,11 @@ export const useCompanies = () => {
           timestamp: epochTime,
         },
       }).unwrap();
-  
+
       const auditTimestamps = response.map(
         (order: any) => Number(order?.auditLogData?.auditLogTimestamp) || 0
       );
-  
+
       const latestTimestamp = Math.max(...auditTimestamps);
       const date = new Date(latestTimestamp);
       const latestDate =
@@ -366,9 +363,9 @@ export const useCompanies = () => {
               hour12: false,
             })}.${date.getMilliseconds()}`
           : null;
-  
+
       console.log('Latest Audit Log Date:', latestDate);
-  
+
       // @ts-ignore
       await window.electron?.setPreferences({
         ...pref,
@@ -377,9 +374,9 @@ export const useCompanies = () => {
           latestAuditLogDate: latestDate,
         },
       });
-  
+
       let updatedJson = [...response];
-  
+
       for (const order of response) {
         if (order.state === 'Cancelled') {
           console.log(
@@ -390,23 +387,25 @@ export const useCompanies = () => {
           );
           // Sales order XML request
           const xmlRequestData = getTallySalesOrderVoucher(order?.date);
-  
+
           console.log('Fetching Tally Sales Order Voucher...');
           // @ts-ignore
-          const tallyResponse = await window.electron.getTallySalesOrderVoucher({
-            hostname,
-            xmlReqData: xmlRequestData,
-          });
-  
+          const tallyResponse = await window.electron.getTallySalesOrderVoucher(
+            {
+              hostname,
+              xmlReqData: xmlRequestData,
+            }
+          );
+
           console.log('Tally Response:', tallyResponse);
-  
+
           const referenceValues: string[] =
             tallyResponse
               ?.match(/<REFERENCE>(.*?)<\/REFERENCE>/g)
               ?.map((match) => match.replace(/<\/?REFERENCE>/g, '')) || [];
-  
+
           console.log('Extracted References:', referenceValues);
-  
+
           if (!referenceValues.includes(order.refOrderNumber)) {
             updatedJson = updatedJson.filter(
               (o) => o.refOrderNumber !== order.refOrderNumber
@@ -414,9 +413,9 @@ export const useCompanies = () => {
           }
         }
       }
-  
+
       console.log('Final Updated JSON:', updatedJson);
-  
+
       for (const order of updatedJson) {
         const xmlRequest = getTallySalesOrderInsert([order]);
         if (!xmlRequest) {
@@ -425,21 +424,23 @@ export const useCompanies = () => {
           );
           continue;
         }
-  
-        console.log(`Sending XML request for order: ${order.refOrderNumber}...`);
-  
+
+        console.log(
+          `Sending XML request for order: ${order.refOrderNumber}...`
+        );
+
         try {
           // @ts-ignore
           const orderResponse = await window.electron.gettallySalesOrderInsert({
             hostname,
             xmlReqData: xmlRequest,
           });
-  
+
           console.log(
             `Tally Sales Order Insert Response for ${order.refOrderNumber}:`,
             orderResponse
           );
-  
+
           const lineErrorMatch = orderResponse.match(
             /<LINEERROR>(.*?)<\/LINEERROR>/
           );
@@ -449,7 +450,7 @@ export const useCompanies = () => {
               `Extracted Line Error for order ${order.refOrderNumber}:`,
               errorMessage
             );
-  
+
             const ledgerMatch = errorMessage.match(
               /Ledger\s*&apos;(.+?)&apos;\s*does not exist/i
             );
@@ -459,7 +460,7 @@ export const useCompanies = () => {
                 position: 'top-right',
               });
             }
-  
+
             const stockItemMatch = errorMessage.match(
               /Stock Item\s*&apos;(.+?)&apos;\s*does not exist/i
             );
@@ -477,7 +478,7 @@ export const useCompanies = () => {
           );
         }
       }
-  
+
       setOrderLoading(false);
       console.log('All orders processed successfully.');
     } catch (error) {
@@ -485,7 +486,6 @@ export const useCompanies = () => {
       setOrderLoading(false);
     }
   };
-  
 
   const SyncData = async () => {
     console.log('📥 SyncData called');
@@ -496,7 +496,10 @@ export const useCompanies = () => {
         config,
       });
 
-      if (!isNull(combinedXmlDataProductsCustomers)) {
+      if (
+        !isNull(combinedXmlDataProductsCustomers) &&
+        (config?.isProductMaster || config?.isCustomerMaster)
+      ) {
         const blob1 = new Blob([combinedXmlDataProductsCustomers], {
           type: 'application/xml',
         });
@@ -567,7 +570,6 @@ export const useCompanies = () => {
         config,
         uploadVoucherDataCallback,
       });
-
     } catch (error) {
       console.error('Error in API calls or combining XML data: ', error);
     } finally {
