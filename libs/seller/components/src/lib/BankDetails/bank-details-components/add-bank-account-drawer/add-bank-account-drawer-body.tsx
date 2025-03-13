@@ -160,7 +160,7 @@ export const AddBankAccountDrawerBody: React.FC<
             }}
           />
         </div>
-        <div className="add-bank-account-drawer-body-content-default">
+        {/* <div className="add-bank-account-drawer-body-content-default">
           <ZoSwitch
             checked={addBankDetailsData.isDefaultBankAccount}
             onClick={() => {
@@ -173,7 +173,7 @@ export const AddBankAccountDrawerBody: React.FC<
           <span className="add-bank-account-drawer-body-content-default-text primary-font-regular">
             Set as Default Bank Account
           </span>
-        </div>
+        </div> */}
       </div>
     </div>
   );

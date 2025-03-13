@@ -17,14 +17,16 @@ const BankAccountsEditDetailsInitialState: BankAccountsEditDetails = {
   accountNumber: '',
   ifscCode: '',
   bankName: '',
-  isDefaultBankAccount: false,
+  // isDefaultBankAccount: false,
+  cfa: 'ALL',
+  notificationType: null,
 };
 
 const UpiIdsEditDetailsInitialState: UpiIdEditingDetails = {
   upiId: '',
   phoneNumber: '',
   upiHolderName: '',
-  isDefaultUpi: false,
+  // isDefaultUpi: false,
 };
 
 export const useBankDetailsScreen = () => {
@@ -124,25 +126,24 @@ export const useBankDetailsScreen = () => {
   }, [getAccountsRes?.isLoading]);
 
   useEffect(() => {
-    console.log('areAccountsBeingFetched in hook: ', areAccountsBeingFetched);
-  }, [areAccountsBeingFetched]);
-
-  useEffect(() => {
     if (getOneAccountRes?.isSuccess) {
       setBankAccountEditDetails({
         accountHolderName: getOneAccountRes?.data?.accountHolderName || '',
         accountNumber: getOneAccountRes?.data?.accountNumber || '',
         ifscCode: getOneAccountRes?.data?.IFSCCode || '',
         bankName: getOneAccountRes?.data?.bankName || '',
-        isDefaultBankAccount: getOneAccountRes?.data?.isDefault || false,
+        // isDefaultBankAccount: getOneAccountRes?.data?.isDefault || false,
+        cfa: getOneAccountRes?.data?.cfa,
+        notificationType: getOneAccountRes?.data?.notificationType,
       });
 
       setUpiIdEditingDetails({
         upiId: getOneAccountRes?.data?.upiId || '',
         phoneNumber: getOneAccountRes?.data?.mobileNo || '',
         upiHolderName: getOneAccountRes?.data?.upiAccountHolderName || '',
-        isDefaultUpi: getOneAccountRes?.data?.isDefault || false,
+        // isDefaultUpi: getOneAccountRes?.data?.isDefault || false,
       });
+      console.log("drawer open");
       setIsEditingDetails(true);
       setIsDrawerOpen(true);
     }

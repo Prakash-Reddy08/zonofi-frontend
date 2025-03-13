@@ -40,8 +40,8 @@ interface AddBankDetailsDrawerBodyProps {
   isPaymentRemindersChecked: boolean;
   paymentReminderClick: () => void;
   cfaOptions: CFAOption[];
-  selectedCfaOptions: CFAOption[];
-  handleCfaSelection: (_event: any, newValue: CFAOption[]) => void;
+  selectedCfaOption: CFAOption;
+  setSelectedCfaOption: React.Dispatch<React.SetStateAction<CFAOption>>;
 }
 
 export const AddBankDetailsDrawerBody: React.FC<
@@ -67,8 +67,8 @@ export const AddBankDetailsDrawerBody: React.FC<
   isPaymentRemindersChecked,
   paymentReminderClick,
   cfaOptions,
-  selectedCfaOptions,
-  handleCfaSelection,
+  selectedCfaOption,
+  setSelectedCfaOption,
 }) => {
   return (
     <div className="add-bank-details-drawer-body">
@@ -92,12 +92,14 @@ export const AddBankDetailsDrawerBody: React.FC<
             paymentAdviseClick={paymentAdviseClick}
             isPaymentRemindersChecked={isPaymentRemindersChecked}
             paymentReminderClick={paymentReminderClick}
+            handleBankDetailsChange={handleBankDetailsChange}
           />
-          {/* <AddBankAccountDrawerBodyCfa
+          <AddBankAccountDrawerBodyCfa
             cfaOptions={cfaOptions}
-            selectedCfaOptions={selectedCfaOptions}
-            handleCfaSelection={handleCfaSelection}
-          /> */}
+            selectedCfaOption={selectedCfaOption}
+            handleBankDetailsChange={handleBankDetailsChange}
+            addBankDetailsData={addBankDetailsData}
+          />
         </div>
       )}
       {addUpiIdDrawerOpen && (

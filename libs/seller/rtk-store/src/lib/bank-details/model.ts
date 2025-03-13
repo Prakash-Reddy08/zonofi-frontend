@@ -6,14 +6,16 @@ export interface CreateBankAccountRequest {
     id?: string;
     workspaceId: string;
     inviteId?: string;
-    accountNumber: string;
-    accountHolderName: string;
-    bankName: string;
-    IFSCCode: string;
+    accountNumber?: string;
+    accountHolderName?: string;
+    bankName?: string;
+    ifscCode?: string;
     isUsedForCashBack?: boolean;
     isUsedForSettlement?: boolean;
-    isDefault: boolean;
-    docs?: '';
+    isDefault?: boolean;
+    notificationType?: PaymentNotificationtype;
+    createdBy?: string;
+    cfa?: string;
   };
 }
 
@@ -22,12 +24,14 @@ export interface CreateUpiIdRequest {
     sellerWorkspaceId: string;
   };
   body: {
+    id?: string
     workspaceId: string;
-    upiId: string;
-    upiAccountHolderName: string;
+    upiId?: string;
+    upiAccountHolderName?: string;
     mobileNo?: string;
     isDefault?: boolean;
     isVerified?: boolean;
+    docs?: string;
   };
 }
 
@@ -56,4 +60,9 @@ export interface DeleteUpiIdRequest {
     sellerWorkspaceId: string;
   };
   id: string;
+}
+
+export enum PaymentNotificationtype {
+  GeneratePaymentNotification = "GeneratePaymentNotification",
+  PaymentReminders = "PaymentReminders",
 }

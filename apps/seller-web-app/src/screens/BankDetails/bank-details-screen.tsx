@@ -40,7 +40,7 @@ export const BankDetailsScreen: React.FC = () => {
         bankName: item?.bankName,
         accountNumber: item?.accountNumber,
         accountHolderName: item?.accountHolderName,
-        ifscCode: item?.IFSCCode,
+        ifscCode: item?.ifscCode,
         actions: (
           <ActionsMenu
             onEditClick={() => {

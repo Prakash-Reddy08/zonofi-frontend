@@ -1,3 +1,5 @@
+import { PaymentNotificationtype } from '@zonofi/seller-rtk-store';
+
 export interface ValidationResult {
   error?: string;
   success: boolean;
@@ -9,7 +11,9 @@ export interface BankDetails {
   confirmAccountNumber: string;
   ifscCode: string;
   bankName: string;
-  isDefaultBankAccount: boolean;
+  // isDefaultBankAccount: boolean;
+  notificationType?: PaymentNotificationtype | null;
+  cfa?: CFAOption;
 }
 
 export interface UpiIds {
@@ -19,7 +23,7 @@ export interface UpiIds {
   upiHolderName: string;
   phoneNumber?: string;
   isBeneficiaryVerified?: boolean;
-  isDefaultUpi: boolean;
+  // isDefaultUpi: boolean;
 }
 
 export interface BankDetailsState {
@@ -29,7 +33,7 @@ export interface BankDetailsState {
   addBankDetailsDrawerOpen: boolean;
   addBankAccountDrawerOpen: boolean;
   addBankDetailsData: BankDetails;
-  addBankDetailsErrors: { [key in keyof BankDetails]?: ValidationResult };
+  addBankDetailsErrors: AddBankDetailsErrors;
   isAddBankAccountAllowed: boolean;
   addUpiIdDrawerOpen: boolean;
   addUpiIdsData: UpiIds;
@@ -44,15 +48,20 @@ export interface AddBankDetailsErrors {
   confirmAccountNumber?: ValidationResult;
   ifscCode?: ValidationResult;
   bankName?: ValidationResult;
-  isDefaultBankAccount?: ValidationResult;
+  // isDefaultBankAccount?: ValidationResult;
 }
 
 export interface AddUpiIdsErrors {
   qrCodeImage?: ValidationResult;
+  beneficiary?: ValidationResult;
+  upiId?: ValidationResult;
+  upiHolderName?: ValidationResult;
+  phoneNumber?: ValidationResult;
+  isBeneficiaryVerified?: ValidationResult;
+  // isDefaultUpi: ValidationResult;
 }
 
 export interface CFAOption {
   name: string;
   label: string;
-  id: string;
 }

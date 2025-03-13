@@ -1,3 +1,5 @@
+import { PaymentNotificationtype } from '@zonofi/seller-rtk-store';
+
 export interface BankAccountsData {
   id: string;
   createdDate: string;
@@ -61,7 +63,9 @@ export interface BankAccountsEditDetails {
   accountNumber: string;
   ifscCode: string;
   bankName: string;
-  isDefaultBankAccount: boolean;
+  // isDefaultBankAccount: boolean;
+  cfa: string;
+  notificationType: PaymentNotificationtype;
 }
 
 export interface UpiIdEditingDetails {
@@ -71,5 +75,5 @@ export interface UpiIdEditingDetails {
   upiHolderName: string;
   phoneNumber?: string;
   isBeneficiaryVerified?: boolean;
-  isDefaultUpi: boolean;
+  // isDefaultUpi: boolean;
 }

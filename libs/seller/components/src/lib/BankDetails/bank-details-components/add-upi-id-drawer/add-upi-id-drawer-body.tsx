@@ -18,6 +18,7 @@ interface AddUpiIdDrawerBodyProps {
 export const AddUpiIdDrawerBody: React.FC<AddUpiIdDrawerBodyProps> = ({
   companyName,
   addUpiIdsData,
+  addUpiIdsErrors,
   onQRCodeImageUpload,
   handleUpiIdsChange,
 }) => {
@@ -59,6 +60,16 @@ export const AddUpiIdDrawerBody: React.FC<AddUpiIdDrawerBodyProps> = ({
             name="upiId"
             onBlur={(val) => handleUpiIdsChange('upiId', val)}
             placeholder="Add Upi Id"
+            error={!addUpiIdsErrors.upiId?.success}
+            showIcon={!addUpiIdsErrors.upiId?.success}
+            helperText={
+              !addUpiIdsErrors.upiId?.success && addUpiIdsErrors.upiId?.error
+            }
+            helperTextProps={{
+              style: {
+                color: 'red',
+              },
+            }}
           />
         </div>
         <div className="add-upi-id-drawer-body-content-input">
@@ -69,6 +80,17 @@ export const AddUpiIdDrawerBody: React.FC<AddUpiIdDrawerBodyProps> = ({
             name="upiHolderName"
             onBlur={(val) => handleUpiIdsChange('upiHolderName', val)}
             placeholder="Add Upi Holder Name"
+            error={!addUpiIdsErrors.upiHolderName?.success}
+            showIcon={!addUpiIdsErrors.upiHolderName?.success}
+            helperText={
+              !addUpiIdsErrors.upiHolderName?.success &&
+              addUpiIdsErrors.upiHolderName?.error
+            }
+            helperTextProps={{
+              style: {
+                color: 'red',
+              },
+            }}
           />
         </div>
         <div className="add-upi-id-drawer-body-content-input">
@@ -76,9 +98,20 @@ export const AddUpiIdDrawerBody: React.FC<AddUpiIdDrawerBodyProps> = ({
             Add Phone Number<span style={{ color: 'red' }}>*</span>
           </span>
           <ZoInputText
-            name="phoneNumebr"
+            name="phoneNumber"
             onBlur={(val) => handleUpiIdsChange('phoneNumber', val)}
             placeholder="Add Phone Number"
+            error={!addUpiIdsErrors.phoneNumber?.success}
+            showIcon={!addUpiIdsErrors.phoneNumber?.success}
+            helperText={
+              !addUpiIdsErrors.phoneNumber?.success &&
+              addUpiIdsErrors.phoneNumber?.error
+            }
+            helperTextProps={{
+              style: {
+                color: 'red',
+              },
+            }}
           />
         </div>
         {/* {addUpiIdsData.isBeneficiaryVerified && (
@@ -95,7 +128,7 @@ export const AddUpiIdDrawerBody: React.FC<AddUpiIdDrawerBodyProps> = ({
             />
           </div>
         )} */}
-        <div className="add-upi-id-drawer-body-content-default">
+        {/* <div className="add-upi-id-drawer-body-content-default">
           <ZoSwitch
             checked={addUpiIdsData.isDefaultUpi}
             onClick={() => {
@@ -105,7 +138,7 @@ export const AddUpiIdDrawerBody: React.FC<AddUpiIdDrawerBodyProps> = ({
           <span className="add-upi-id-drawer-body-content-default-text primary-font-regular">
             Set as Default UPI
           </span>
-        </div>
+        </div> */}
       </div>
     </div>
   );

@@ -1,16 +1,23 @@
 import { Autocomplete, TextField } from '@mui/material';
 import React from 'react';
-import { CFAOption } from '../common/interface';
+import { BankDetails, CFAOption } from '../common/interface';
+import { ZoSelect } from '@zonofi/zo-components';
 
 interface AddBankAccountDrawerBodyCfaProps {
   cfaOptions: CFAOption[];
-  selectedCfaOptions: CFAOption[];
-  handleCfaSelection: (_event: any, newValue: CFAOption[]) => void;
+  selectedCfaOption: CFAOption;
+  handleBankDetailsChange: (field: keyof BankDetails, value: any) => void;
+  addBankDetailsData: BankDetails;
 }
 
 export const AddBankAccountDrawerBodyCfa: React.FC<
   AddBankAccountDrawerBodyCfaProps
-> = ({ cfaOptions, selectedCfaOptions, handleCfaSelection }) => {
+> = ({
+  cfaOptions,
+  selectedCfaOption,
+  handleBankDetailsChange,
+  addBankDetailsData,
+}) => {
   return (
     <div className="add-bank-account-drawer-body-cfa">
       <div className="add-bank-account-drawer-body-cfa-text">
@@ -28,12 +35,30 @@ export const AddBankAccountDrawerBodyCfa: React.FC<
           height: 36,
         }}
       /> */}
-      <Autocomplete
+      {/* <Autocomplete
         options={cfaOptions}
         value={selectedCfaOptions[0]}
         getOptionLabel={(option) => option.label}
         onChange={(_event, newValue) => handleCfaSelection(_event, [newValue])}
         renderInput={(params) => <TextField {...params} label="Select CFA" />}
+      /> */}
+      <ZoSelect
+        options={cfaOptions.map((item) => {
+          return {
+            value: item?.name,
+            label: item?.label,
+          };
+        })}
+        value={addBankDetailsData?.cfa?.label}
+        onSelectValue={(selectedValue) => {
+          const selectedObject = cfaOptions.find(
+            (item) => item.name === selectedValue
+          );
+          if (selectedObject) {
+            handleBankDetailsChange('cfa', selectedObject); // Pass the full object
+          }
+        }}
+        placeholder={'ALL'}
       />
     </div>
   );

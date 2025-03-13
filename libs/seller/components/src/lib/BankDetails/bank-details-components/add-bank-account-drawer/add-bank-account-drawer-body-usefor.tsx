@@ -1,11 +1,17 @@
 import { SHARED_SVGS } from '@zonofi/shared';
 import React from 'react';
+import { BankDetails } from '../common/interface';
+import { PaymentNotificationtype } from '@zonofi/seller-rtk-store';
 
 interface AddBankAccountDrawerBodyUseForProps {
   isPaymentAdviseChecked: boolean;
   paymentAdviseClick: () => void;
   isPaymentRemindersChecked: boolean;
   paymentReminderClick: () => void;
+  handleBankDetailsChange: (
+    field: keyof BankDetails,
+    value: string | boolean
+  ) => void;
 }
 
 export const AddBankAccountDrawerBodyUseFor: React.FC<
@@ -15,6 +21,7 @@ export const AddBankAccountDrawerBodyUseFor: React.FC<
   paymentAdviseClick,
   isPaymentRemindersChecked,
   paymentReminderClick,
+  handleBankDetailsChange,
 }) => {
   return (
     <div className="add-bank-account-drawer-body-usefor">
@@ -30,7 +37,9 @@ export const AddBankAccountDrawerBodyUseFor: React.FC<
               : SHARED_SVGS.DefaultCheckboxNew
           }
           alt=""
-          onClick={paymentAdviseClick}
+          onClick={() => {
+            paymentAdviseClick();
+          }}
         />
         <div className="add-bank-account-drawer-body-usefor-item-text">
           <span className="primary-text primary-font-regular">
@@ -50,7 +59,9 @@ export const AddBankAccountDrawerBodyUseFor: React.FC<
               : SHARED_SVGS.DefaultCheckboxNew
           }
           alt=""
-          onClick={paymentReminderClick}
+          onClick={() => {
+            paymentReminderClick();
+          }}
         />
         <div className="add-bank-account-drawer-body-usefor-item-text">
           <span className="primary-text primary-font-regular">

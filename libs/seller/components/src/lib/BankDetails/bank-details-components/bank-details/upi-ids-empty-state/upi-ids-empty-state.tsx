@@ -1,5 +1,6 @@
 import { SHARED_PNGS } from '@zonofi/shared';
 import React from 'react';
+import './upi-ids-empty-state.scss';
 
 export const UpiIdsEmptyState: React.FC = () => {
   return (

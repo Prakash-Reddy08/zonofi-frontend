@@ -53,8 +53,8 @@ export const AddBankDetailsDrawer: React.FC<AddBankDetailsDrawerProps> = ({
     isPaymentRemindersChecked,
     paymentReminderClick,
     cfaOptions,
-    selectedCfaOptions,
-    handleCfaSelection,
+    selectedCfaOption,
+    setSelectedCfaOption,
   } = useAddBankDetailsDrawer({
     isEditingDetails,
     isBankAccountEdit,
@@ -108,12 +108,13 @@ export const AddBankDetailsDrawer: React.FC<AddBankDetailsDrawerProps> = ({
         isPaymentRemindersChecked={isPaymentRemindersChecked}
         paymentReminderClick={paymentReminderClick}
         cfaOptions={cfaOptions}
-        selectedCfaOptions={selectedCfaOptions}
-        handleCfaSelection={handleCfaSelection}
+        selectedCfaOption={selectedCfaOption}
+        setSelectedCfaOption={setSelectedCfaOption}
       />
       <AddBankDetailsDrawerFooter
         onClick={async () => {
           try {
+            console.log("upi id click");
             const response = await onAddBankDetails();
             if (response) {
               onSubmit();
