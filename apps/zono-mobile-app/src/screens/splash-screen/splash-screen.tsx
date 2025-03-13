@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useRef } from 'react';
 import { InteractionManager, StatusBar, View } from 'react-native';
 import { getIsAuthenticated, useAppSelector } from '@zonofi/seller-rtk-store';
 import {
@@ -21,6 +21,8 @@ import { useFocusEffect } from '@react-navigation/native';
 export const SplashScreen: React.FC<RootStackNavProps<'SplashScreen'>> = ({
   navigation,
 }) => {
+  const animationRef = useRef<LottieView>(null);
+
   const isAuthenticated = useAppSelector(getIsAuthenticated);
   const [showIntroScreens, setShowIntroScreens] = React.useState(false);
   const [maybeLaterPressed, setMaybeLaterPressed] = React.useState(false);
@@ -34,6 +36,14 @@ export const SplashScreen: React.FC<RootStackNavProps<'SplashScreen'>> = ({
       });
     }, [])
   );
+
+  useEffect(() => {
+    animationRef.current?.play();
+
+    return () => {
+      animationRef.current?.reset();
+    };
+  }, []);
 
   const navigateToHomeScreen = () => {
     //@ts-ignore
@@ -126,6 +136,7 @@ export const SplashScreen: React.FC<RootStackNavProps<'SplashScreen'>> = ({
       <View style={[globalStyles.flex50Percent]} />
       <View style={[globalStyles.flex1]}>
         <LottieView
+          ref={animationRef}
           source={LOTTIE.Logo}
           loop={false}
           autoPlay

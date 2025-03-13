@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import {
   View,
   Text,
@@ -39,7 +39,6 @@ import LinearGradient from 'react-native-linear-gradient';
 import { GradientButton } from '../../common';
 import { formatAddress, getHaversineDistance } from '../../helpers';
 import Geocoder from 'react-native-geocoding';
-import { useNavigation } from '@react-navigation/native';
 
 const ShimmerView = createShimmerPlaceholder(LinearGradient);
 
@@ -60,8 +59,15 @@ const getLatLngTxt = (lat: number | string, lng: number | string) => {
 };
 
 export const CheckInView: React.FC<CheckInViewProps> = ({ onGoBack }) => {
-  const navigation = useNavigation();
   const watchId = React.useRef<number>(null);
+  const mapRef = React.useRef(null);
+
+  useEffect(() => {
+    return () => {
+      mapRef.current = null;
+    };
+  }, []);
+
   // bottom sheet
   const bottomSheetRef = React.useRef<BottomSheet>(null);
   const snapPoints = React.useMemo(() => ['CONTENT_HEIGHT'], []);
@@ -315,6 +321,7 @@ export const CheckInView: React.FC<CheckInViewProps> = ({ onGoBack }) => {
       <View style={[globalStyles.flexColAlCenterJcCenter, globalStyles.flex1]}>
         <View style={[styles.container, containerStyle]}>
           <MapView
+            ref={mapRef}
             style={styles.map}
             region={{
               latitude: customerLocation.latitude,

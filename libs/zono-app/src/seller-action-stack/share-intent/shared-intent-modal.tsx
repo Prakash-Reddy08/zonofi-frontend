@@ -1,3 +1,4 @@
+import React, { Ref, forwardRef, useEffect, useMemo } from 'react';
 import { BottomSheetModal, BottomSheetView } from '@gorhom/bottom-sheet';
 import { useNavigation } from '@react-navigation/native';
 import {
@@ -14,7 +15,6 @@ import {
   useAppSelector,
   useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
-import React, { Ref, forwardRef, useMemo } from 'react';
 import ImagePicker from 'react-native-image-crop-picker';
 import PagerView from 'react-native-pager-view';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -57,6 +57,12 @@ export const SharedIntentModal = forwardRef(
     );
 
     const navigation = useNavigation();
+
+    useEffect(() => {
+      return () => {
+        ImagePicker.clean();
+      };
+    }, []);
 
     const getSharedFileType = React.useCallback(async () => {
       const fileStats = await ReactNativeBlobUtil.fs.stat(sharedIntent?.uri);

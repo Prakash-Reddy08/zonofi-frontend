@@ -1,4 +1,4 @@
-import React, { Ref } from 'react';
+import React, { Ref, useEffect } from 'react';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { ThreadActionModal } from '../../threads-stack';
 import { Strings } from '../../constants';
@@ -21,6 +21,12 @@ const imagePickerConfig = {
 export const CollectPaymentModal = React.forwardRef(
   (props: CollectPaymentModalProps, ref: Ref<BottomSheetModal>) => {
     const { onClose, onUploadPic } = props;
+
+    useEffect(() => {
+      return () => {
+        ImagePicker.clean();
+      };
+    }, []);
 
     const dispatchError = () => {
       dispatch(

@@ -1,6 +1,6 @@
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { isNumber } from 'lodash';
-import React from 'react';
+import React, { useEffect } from 'react';
 import { Image, StatusBar, StyleSheet, Vibration, View } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import ImageCropPicker, {
@@ -41,6 +41,14 @@ export const ImageCropModal = React.forwardRef<BottomSheetModal, Props>(
       ref?.current?.dismiss();
     };
 
+    useEffect(() => {
+      return () => {
+        if (carouselRef.current && carouselRef.current.scrollTo) {
+          carouselRef.current?.scrollTo({ index: 0 });
+        }
+      };
+    }, []);
+
     const onUpdateCurrentImgIndex = (index: number) => {
       carouselRef.current?.scrollTo({ index, animated: true });
       setCurrentImageIndex(index);
@@ -49,6 +57,12 @@ export const ImageCropModal = React.forwardRef<BottomSheetModal, Props>(
     const onUpdateImages = (imgs: UploadFile[]) => {
       setLocalImages(imgs);
     };
+
+    useEffect(() => {
+      return () => {
+        ImageCropPicker.clean();
+      };
+    }, []);
 
     const onCropPress = (imgId: string | undefined, path: string) => {
       try {

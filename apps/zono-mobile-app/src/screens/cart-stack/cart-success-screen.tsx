@@ -12,7 +12,7 @@ import {
   ZONOAPPROUTES,
 } from '@zonofi/zono-app';
 import LottieView from 'lottie-react-native';
-import React, { useCallback } from 'react';
+import React, { useCallback, useEffect, useRef } from 'react';
 import { BackHandler } from 'react-native';
 import { Animated, TouchableOpacity, View } from 'react-native';
 
@@ -21,12 +21,27 @@ const SUCCESS_VIEW_HEIGHT = ACTUAL_HEIGHT * 0.18;
 export const CartSuccessScreen: React.FC<
   CartStackNavProps<'CartSuccessScreen'>
 > = ({ navigation, route }) => {
+  const noMessageRef = useRef<LottieView>(null);
+  const messageRef = useRef<LottieView>(null);
+
   const { order, skuCount } = route.params?.data || {};
   const { refOrderNumber, id, inviteId } = order || {};
   const currentChannelId = useAppSelector(getCurrentChannelId);
 
   const slideAnim = React.useRef(new Animated.Value(ACTUAL_HEIGHT)).current; // Initial position for the sliding view
   const [showMessage, setShowMessage] = React.useState(false);
+
+  useEffect(() => {
+    if (!showMessage) {
+      noMessageRef.current?.play();
+    }
+    messageRef.current?.play();
+
+    return () => {
+      noMessageRef.current?.reset();
+      messageRef.current?.reset();
+    };
+  }, []);
 
   const handleAnimationFinish = () => {
     setShowMessage(true);
@@ -113,6 +128,7 @@ export const CartSuccessScreen: React.FC<
     >
       {!showMessage && (
         <LottieView
+          ref={noMessageRef}
           source={LOTTIE.SuccessTick}
           autoPlay
           loop={false}
@@ -143,6 +159,7 @@ export const CartSuccessScreen: React.FC<
         >
           <View style={globalStyles.alignItemsCenter}>
             <LottieView
+              ref={messageRef}
               source={LOTTIE.VerifiedGreen}
               autoPlay
               loop={false}

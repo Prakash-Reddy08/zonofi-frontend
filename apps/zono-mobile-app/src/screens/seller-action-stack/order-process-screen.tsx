@@ -9,7 +9,7 @@ import {
   useGetOrderProcessed,
 } from '@zonofi/zono-app';
 import LottieView from 'lottie-react-native';
-import React from 'react';
+import React, { useEffect, useRef } from 'react';
 import { View } from 'react-native';
 import { SellerActionStackNavProps } from '@zonofi/zono-app';
 import { PublishToBotRes } from '@zonofi/seller-rtk-store';
@@ -24,6 +24,16 @@ const LOTIE_HEIGHT = 200;
 export const OrderProcessScreen: React.FC<
   SellerActionStackNavProps<'OrderProcessScreen'>
 > = ({ navigation, route }) => {
+  const animationRef = useRef<LottieView>(null);
+
+  useEffect(() => {
+    animationRef.current?.play();
+
+    return () => {
+      animationRef.current?.reset();
+    };
+  }, []);
+
   const [orderProcessState, setOrderProcessState] =
     React.useState<OrderProcessState>({
       isLoading: true,
@@ -90,6 +100,7 @@ export const OrderProcessScreen: React.FC<
     >
       <View style={[globalStyles.alCentJcCenter, globalStyles.gap12]}>
         <LottieView
+          ref={animationRef}
           source={
             orderProcessState.isLoading
               ? LOTTIE.LoadingCircle

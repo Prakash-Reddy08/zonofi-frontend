@@ -61,6 +61,12 @@ export const CreateCampaignScreen: React.FC<
   });
 
   useEffect(() => {
+    return () => {
+      ImagePicker.clean();
+    };
+  }, []);
+
+  useEffect(() => {
     const isCampaignDataEmpty = Object.values(getCampaignData).every(
       (value) => value.trim() === ''
     );

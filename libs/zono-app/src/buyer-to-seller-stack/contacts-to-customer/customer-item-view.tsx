@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import {
   View,
   ViewStyle,
@@ -55,6 +55,8 @@ export const CustomerItemView: React.FC<CustomerItemView> = ({
   removeLoader,
   checkMode = '',
 }) => {
+  const animationRef = useRef<LottieView>(null);
+
   const allSelectedCustomerIds = useAppSelector(getBuyerSelectedIds) ?? [];
   const isSelected = allSelectedCustomerIds?.includes(item?.id);
   const { customerDetails } = item || {};
@@ -107,6 +109,7 @@ export const CustomerItemView: React.FC<CustomerItemView> = ({
       textStyle: { color: colors['lightTheme'].dimGray },
       icon: (
         <LottieView
+          ref={animationRef}
           source={LOTTIE.CampaignStatus}
           autoPlay
           loop

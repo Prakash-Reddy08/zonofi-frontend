@@ -101,6 +101,12 @@ export const PaymentAddQRScreen: React.FC<
   };
 
   useEffect(() => {
+    return () => {
+      ImagePicker.clean();
+    };
+  }, []);
+
+  useEffect(() => {
     if (!isEmpty(editQrData)) {
       onUpdateUploadedFiles({
         type: 'image',

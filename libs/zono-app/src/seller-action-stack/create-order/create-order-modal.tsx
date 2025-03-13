@@ -1,4 +1,4 @@
-import React, { Ref, useState } from 'react';
+import React, { Ref, useEffect, useState } from 'react';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import {
   ErrorVariants,
@@ -42,6 +42,13 @@ export const CreateOrderModal = React.forwardRef(
     const channel = useAppSelector(getCurrentChannel);
     const workspacedId = useAppSelector(getWorkspaceId);
     const userDetails = useAppSelector(getUserData);
+
+    useEffect(() => {
+      return () => {
+        ImagePicker.clean();
+      };
+    }, []);
+
     const onModalClose = () => {
       setloading(false);
       //@ts-ignore

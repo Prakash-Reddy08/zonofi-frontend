@@ -6,7 +6,7 @@ import {
 import { getConfigValue } from '@zonofi/common';
 import { getCurrentLocation, useAppSelector } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
-import React from 'react';
+import React, { useEffect, useRef } from 'react';
 import { StyleProp, StyleSheet, TextStyle, View } from 'react-native';
 import Geocoder from 'react-native-geocoding';
 import LinearGradient from 'react-native-linear-gradient';
@@ -28,6 +28,14 @@ interface Props {
 Geocoder.init(getConfigValue('GOOGLE_MAP_API_KEY'));
 export const SalesClockInNOutModal = React.forwardRef<BottomSheetModal, Props>(
   (props, ref) => {
+    const mapRef = useRef(null);
+
+    useEffect(() => {
+      return () => {
+        mapRef.current = null;
+      };
+    }, []);
+
     const { isClockOutType, clockInHeadingTxt = Strings.CONFIRM_CLOCK_IN } =
       props;
     const bottomInsets = useSafeAreaInsets().bottom;
@@ -171,6 +179,7 @@ export const SalesClockInNOutModal = React.forwardRef<BottomSheetModal, Props>(
             ]}
           >
             <MapView
+              ref={mapRef}
               style={styles.map}
               onPress={handleMapPress} // Capture map click
               initialRegion={location}

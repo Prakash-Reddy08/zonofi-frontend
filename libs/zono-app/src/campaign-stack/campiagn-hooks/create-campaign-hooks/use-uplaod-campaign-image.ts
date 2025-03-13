@@ -29,6 +29,12 @@ export const useUploadCampaignImage = (campaignDetails?: CampaignDetails) => {
     }
   }, [source]);
 
+  useEffect(() => {
+    return () => {
+      ImagePicker.clean();
+    };
+  }, []);
+
   const onUploadImagePress = () => {
     Keyboard.dismiss();
     ImagePicker.openPicker(imagePickerConfig as Options)

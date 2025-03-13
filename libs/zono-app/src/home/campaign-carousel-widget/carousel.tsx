@@ -1,8 +1,10 @@
 import { CumulativeCampaignDetails } from '@zonofi/seller-rtk-store';
-import React from 'react';
+import React, { useEffect } from 'react';
 import { StyleSheet, View, StyleProp, ViewStyle } from 'react-native';
-import type { ICarouselInstance } from 'react-native-reanimated-carousel';
-import { default as RNACarousel } from 'react-native-reanimated-carousel';
+import {
+  default as RNACarousel,
+  ICarouselInstance,
+} from 'react-native-reanimated-carousel';
 import { ACTUAL_WIDTH } from '../../constants';
 import { globalStyles } from '../../styles';
 
@@ -46,6 +48,14 @@ export const Carousal: React.FC<CarousalProps> = ({
     width: ACTUAL_WIDTH * 0.85,
     height: ACTUAL_WIDTH / 1.5,
   } as const;
+
+  useEffect(() => {
+    return () => {
+      if (ref.current && ref.current.scrollTo) {
+        ref.current?.scrollTo({ index: 0 });
+      }
+    };
+  }, []);
 
   return (
     <View>

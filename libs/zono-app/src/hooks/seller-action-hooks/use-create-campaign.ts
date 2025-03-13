@@ -101,6 +101,12 @@ export const useCreateCampaign = ({
     []
   );
 
+  useEffect(() => {
+    return () => {
+      ImagePicker.clean();
+    };
+  }, []);
+
   // Fetch Campaign Details
   useEffect(() => {
     if (!isEdit || !campaignId) return;

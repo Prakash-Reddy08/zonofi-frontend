@@ -8,7 +8,7 @@ import {
   Tag,
   useAddProductContext,
 } from '@zonofi/zono-app';
-import React from 'react';
+import React, { useEffect } from 'react';
 import { Image, StyleSheet, Text, View } from 'react-native';
 import Carousel, { ICarouselInstance } from 'react-native-reanimated-carousel';
 import { OtherDetailPreviewSection } from './other-detail-preview-section';
@@ -26,6 +26,14 @@ export const ProductPreviewSection: React.FC<Props> = ({
   const { images, product } = useAddProductContext();
 
   const [currentImageIndex, setCurrentImageIndex] = React.useState(0);
+
+  useEffect(() => {
+    return () => {
+      if (ref.current && ref.current.scrollTo) {
+        ref.current?.scrollTo({ index: 0 });
+      }
+    };
+  }, []);
 
   const baseOptions = {
     width: 174,
