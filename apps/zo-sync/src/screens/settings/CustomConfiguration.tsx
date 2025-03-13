@@ -171,7 +171,6 @@ const CustomConfiguration: React.FC<Props> = ({
                       : ''
                   }
                 >
-                  {/* <option value="1">Every 1 Minute</option> */}
                   <option value="5">Every 5 Minutes</option>
                   <option value="180">Every 3 hours</option>
                   <option value="720">Every 12 hours</option>
