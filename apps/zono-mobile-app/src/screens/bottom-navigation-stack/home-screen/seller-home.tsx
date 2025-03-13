@@ -1,87 +1,48 @@
-import React from 'react';
+import { useFocusEffect } from '@react-navigation/native';
+import {
+  dispatch,
+  getIsDistributorFlow,
+  updateIsDistributorFlow,
+  useAppSelector,
+} from '@zonofi/seller-rtk-store';
 import {
   AllCustomersChartCard,
   CustomersByOrderValueCard,
   DateRangeInString,
   globalStyles,
-  HomeScreenLoader,
   QuickLinksGroup,
   RevenueMetricsCard,
   SalesLeaderBoard,
-  useSellerHomeData,
   ZoAiInsightsCard,
 } from '@zonofi/zono-app';
-import {
-  CustomersByOrderValueResponse,
-  DailyInvoicesReportResponse,
-  DailyPaymentsReportResponse,
-  RevenueReportResponse,
-  SalesLeaderBoardRes,
-  ZoAiReportResponse,
-} from '@zonofi/seller-rtk-store';
+import React from 'react';
 
 interface SellerHomeProps {
   dateRange: DateRangeInString;
   isRefetch: boolean;
 }
 
-const SellerHome: React.FC<SellerHomeProps> = ({ dateRange, isRefetch }) => {
-  const {
-    revenueReportData,
-    zoAiReportData,
-    receivedOrdersData,
-    dailyPaymentsData,
-    dailyInvoicesData,
-    salesLeaderBoardData,
-    customerByTopOrderValue,
-    customerByBottomOrderValue,
-    isLoading,
-  } = useSellerHomeData(dateRange, isRefetch);
+export const SellerHome: React.FC<SellerHomeProps> = (props) => {
+  const isDistributorFlow = useAppSelector(getIsDistributorFlow);
 
-  return isLoading ? (
-    <HomeScreenLoader />
-  ) : (
+  useFocusEffect(
+    React.useCallback(() => {
+      if (isDistributorFlow) dispatch(updateIsDistributorFlow(false));
+    }, [isDistributorFlow])
+  );
+
+  return (
     <React.Fragment>
-      <RevenueMetricsCard
-        revenueMetricsData={revenueReportData as RevenueReportResponse}
-      />
-      <ZoAiInsightsCard
-        zoAiInsightsData={zoAiReportData as ZoAiReportResponse}
-      />
-
+      <RevenueMetricsCard {...props} />
+      <ZoAiInsightsCard {...props} />
       <QuickLinksGroup
         containerStyle={globalStyles.mT0}
         isDistributorFlow={false}
       />
-
-      <AllCustomersChartCard
-        receivedOrdersReport={receivedOrdersData}
-        dailyPaymentsReport={dailyPaymentsData as DailyPaymentsReportResponse}
-        dailyInvoicesReport={dailyInvoicesData as DailyInvoicesReportResponse}
-        dateRange={dateRange}
-      />
-      <SalesLeaderBoard
-        salesLeaderBoard={salesLeaderBoardData as SalesLeaderBoardRes}
-        dateRange={dateRange}
-      />
-      <CustomersByOrderValueCard
-        key="top"
-        chartType={'top'}
-        dateRange={dateRange}
-        sellerCustomerByOrderValue={
-          customerByTopOrderValue as CustomersByOrderValueResponse
-        }
-      />
-      <CustomersByOrderValueCard
-        key="bottom"
-        chartType={'bottom'}
-        dateRange={dateRange}
-        sellerCustomerByOrderValue={
-          customerByBottomOrderValue as CustomersByOrderValueResponse
-        }
-      />
+      <AllCustomersChartCard {...props} />
+      <SalesLeaderBoard {...props} />
+      <CustomersByOrderValueCard {...props} key="top" chartType={'top'} />
+      <CustomersByOrderValueCard {...props} key="bottom" chartType={'bottom'} />
     </React.Fragment>
   );
 };
-
-export default SellerHome;

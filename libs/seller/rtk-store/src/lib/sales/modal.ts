@@ -11,13 +11,13 @@ export interface CustomerByOrderValue {
 export type CustomerByOrderValueRes = CustomerByOrderValue[];
 
 export interface CustomerByOrderValueReq {
+  inviteIds: string[];
   sellerWorkspaceId: string;
   startDate: string;
   endDate: string;
   sortBy: string;
   sortDirection: SortDirection;
   limit: number;
-  teamMemberId: string;
 }
 
 export interface SalesLeaderBoardReq {
@@ -183,7 +183,7 @@ export interface AttendanceRecord {
   date: string;
   clockIn: string | null;
   clockOut: string | null;
-  totalWorkingHours: TotalWorkingHours;
+  totalWorkingHours: TotalWorkingHours,
 }
 export interface CurrentLocation {
   lat: number;

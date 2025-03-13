@@ -27,7 +27,6 @@
     android:theme="@style/AppTheme"
     android:networkSecurityConfig="@xml/network_security_config"
     android:filterTouchesWhenObscured="true"
-    android:usesCleartextTraffic="true" 
     >
     <!-- Firebase Notification Icon -->
     <meta-data android:name="com.google.firebase.messaging.default_notification_icon"
