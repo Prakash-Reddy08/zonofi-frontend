@@ -187,7 +187,7 @@ export const useSettings = () => {
             customerStartDate: config?.customerStartDate,
             productStartDate: config?.productStartDate,
             voucherStartDate: config?.voucherStartDate,
-            salesOrderDate: config.salesOrderDate,
+            salesOrderDate: new Date(config.salesOrderDate).getTime(),
             folderPath: config?.folderPath,
             syncType: config?.syncType,
             frequency: config?.frequency,
@@ -197,7 +197,7 @@ export const useSettings = () => {
             isSyncVoucher: config.isSyncVoucher,
             isSalesOrder: config.isSalesOrder,
             latestAuditLogDate: isSalesDateUpdated
-              ? config?.salesOrderDate
+              ? new Date(config.salesOrderDate).getTime()
               : config?.latestAuditLogDate,
             salesFolderPath: config?.salesFolderPath,
             isSyncCustomer: config?.isSyncCustomer,

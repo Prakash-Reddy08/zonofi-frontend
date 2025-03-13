@@ -335,8 +335,8 @@ export const useCompanies = () => {
       const salesOrderDate = pref?.settings?.salesOrderDate;
 
       const epochTime = latestAuditLogDate
-        ? Math.floor(new Date(latestAuditLogDate).getTime() / 1000)
-        : Math.floor(new Date(salesOrderDate).getTime() / 1000);
+        ? latestAuditLogDate
+        : salesOrderDate;
 
       console.log('Epoch Time:', epochTime);
 
@@ -348,32 +348,24 @@ export const useCompanies = () => {
         },
       }).unwrap();
 
-      const auditTimestamps = response.map(
-        (order: any) => Number(order?.auditLogData?.auditLogTimestamp) || 0
-      );
+      if (response?.length) {
+        const auditTimestamps = response.map(
+          (order: any) => Number(order?.auditLogData?.auditLogTimestamp) || 0
+        );
 
-      const latestTimestamp = Math.max(...auditTimestamps);
-      const date = new Date(latestTimestamp);
-      const latestDate =
-        latestTimestamp > 0
-          ? `${date.getFullYear()}-${
-              date.getMonth() + 1
-            }-${date.getDate()} ${date.toLocaleTimeString('en-IN', {
-              timeZone: 'Asia/Kolkata',
-              hour12: false,
-            })}.${date.getMilliseconds()}`
-          : null;
+        const latestTimestamp = Math.max(...auditTimestamps);
 
-      console.log('Latest Audit Log Date:', latestDate);
+        console.log('Latest Audit Log Date:', latestTimestamp);
 
-      // @ts-ignore
-      await window.electron?.setPreferences({
-        ...pref,
-        settings: {
-          ...pref?.settings,
-          latestAuditLogDate: latestDate,
-        },
-      });
+        // @ts-ignore
+        await window.electron?.setPreferences({
+          ...pref,
+          settings: {
+            ...pref?.settings,
+            latestAuditLogDate: latestTimestamp,
+          },
+        });
+      }
 
       let updatedJson = [...response];
 
