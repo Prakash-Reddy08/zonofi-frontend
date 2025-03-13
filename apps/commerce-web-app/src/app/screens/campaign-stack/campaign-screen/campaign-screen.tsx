@@ -11,7 +11,6 @@ import {
   CFA_COMMERCE_APP_ROUTES,
   SHARED_SVGS,
   TableSkeleton,
-  ThemeContext,
   TexWithTruncate,
   SHARED_PNGS,
   globalStyles,
@@ -21,7 +20,7 @@ import {
 
 import { useCampaingScreen } from '../hooks/useCampaignScreen';
 import { CreateCampaignDrawer } from '@zonofi/commerce-campaign-stack';
-import { CustomEllipsis } from '@zonofi/seller-design-system';
+import { CustomEllipsis, CustomDateDropdown } from '@zonofi/seller-design-system';
 import moment from 'moment';
 import { GetStatus, GetString, KebabMenu } from '@zonofi/zo-components';
 import { EmptyView } from '@zonofi/commerce-design-system';
@@ -42,7 +41,6 @@ import {
 } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
 export const CampaignScreen: React.FC<{}> = () => {
-  const { theme } = useContext(ThemeContext);
   const navigate = useNavigate();
   const {
     columns,
@@ -98,7 +96,7 @@ export const CampaignScreen: React.FC<{}> = () => {
               color={'#32A7E8'}
               textWithHover={true}
               fontSize={14}
-              fontFamily={theme.fontConfig.semiBold.fontFamily}
+              fontStyle="semibold"
             />
             <div className="campaign-screen-date-desc">
               <CustomSvg

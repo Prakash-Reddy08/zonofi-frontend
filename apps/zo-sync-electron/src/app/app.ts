@@ -1,4 +1,12 @@
-import { BrowserWindow, shell, screen, ipcMain, Menu, dialog } from 'electron';
+import {
+  BrowserWindow,
+  shell,
+  screen,
+  ipcMain,
+  Menu,
+  dialog,
+  app as ElectronApp,
+} from 'electron';
 import { rendererAppName, rendererAppPort } from './constants';
 import { environment } from '../environments/environment';
 import { join } from 'path';
@@ -19,6 +27,7 @@ import * as XLSX from 'xlsx';
 import * as fs from 'fs';
 import cron, { ScheduledTask } from 'node-cron';
 import { blobToBase64, convertToBlob } from './helpers';
+// import installExtension, { REDUX_DEVTOOLS } from 'electron-devtools-installer';
 
 export default class App {
   // Keep a global reference of the window object, if you don't, the window will
@@ -97,6 +106,15 @@ export default class App {
         nodeIntegration: true, // Allow React to access Node.js APIs
       },
     });
+
+    // const userDataPath = ElectronApp.getPath('userData');
+    // const fileName =
+    //   process.env[`NX_APP_ENV`] === 'PROD'
+    //     ? 'preferences-prod.json'
+    //     : 'preferences.json';
+    // const preferencesFile = path.join(userDataPath, fileName);
+    // JSON.parse(readFileSync(preferencesFile, 'utf8'));
+
     // Create a custom menu
     const menuTemplate: Electron.MenuItemConstructorOptions[] = [
       {
@@ -119,6 +137,20 @@ export default class App {
             },
           },
           { role: 'reload' }, // Adds a reload option
+          // {
+          //   label: 'Preferences',
+          //   click: () => {
+          //     if (existsSync(preferencesFile)) {
+          //       shell.openPath(path.dirname(preferencesFile));
+          //     } else {
+          //       dialog.showMessageBox(App.mainWindow, {
+          //         type: 'error',
+          //         title: 'Preferences Not Found',
+          //         message: `The preferences folder does not exist: ${preferencesFile}`,
+          //       });
+          //     }
+          //   },
+          // },
         ],
       },
       {
@@ -178,6 +210,11 @@ export default class App {
         })
       );
     }
+
+    // Install Redux DevTools
+    // installExtension(REDUX_DEVTOOLS)
+    //   .then((name) => console.log(`Added Extension: ${name}`))
+    //   .catch((err) => console.log('An error occurred: ', err));
   }
 
   static main(app: Electron.App, browserWindow: typeof BrowserWindow) {
@@ -437,8 +474,7 @@ export default class App {
           if (
             !savedPreferences?.TEMP_CUSTOMER_ALTERID ||
             !savedPreferences?.TEMP_CUSTOMER_ALTERID[workspaceId] ||
-            savedPreferences?.TEMP_CUSTOMER_ALTERID[workspaceId] <
-              latestAlterId
+            savedPreferences?.TEMP_CUSTOMER_ALTERID[workspaceId] < latestAlterId
           ) {
             savePreferences({
               ...savedPreferences,
@@ -485,8 +521,7 @@ export default class App {
           if (
             !savedPreferences?.TEMP_PRODUCT_ALTERID ||
             !savedPreferences?.TEMP_PRODUCT_ALTERID[workspaceId] ||
-            savedPreferences?.TEMP_PRODUCT_ALTERID[workspaceId] <
-              latestAlterId
+            savedPreferences?.TEMP_PRODUCT_ALTERID[workspaceId] < latestAlterId
           ) {
             savePreferences({
               ...savedPreferences,
@@ -515,7 +550,11 @@ export default class App {
           });
 
           if (response?.data) {
-            getLatestAlterIdAndUpdateCustomer('LEDGER', response?.data, workspaceId);
+            getLatestAlterIdAndUpdateCustomer(
+              'LEDGER',
+              response?.data,
+              workspaceId
+            );
             return response?.data;
           }
 
@@ -542,7 +581,11 @@ export default class App {
           });
 
           if (response?.data) {
-            getLatestAlterIdAndUpdateProduct('STOCKITEM', response?.data, workspaceId);
+            getLatestAlterIdAndUpdateProduct(
+              'STOCKITEM',
+              response?.data,
+              workspaceId
+            );
             return response?.data;
           }
 
@@ -554,15 +597,15 @@ export default class App {
       }
     );
 
-    ipcMain.handle('sync-data', async () => {
-      try {
-        console.log('SyncData triggered');
-        return { success: true };
-      } catch (error) {
-        console.error('Error during sync:', error);
-        return { success: false, error: error.message };
-      }
-    });
+    // ipcMain.handle('sync-data', async () => {
+    //   try {
+    //     console.log('SyncData triggered');
+    //     return { success: true };
+    //   } catch (error) {
+    //     console.error('Error during sync:', error);
+    //     return { success: false, error: error.message };
+    //   }
+    // });
 
     ipcMain.handle('getCompanies', async (event, { hostname, xmlReqData }) => {
       if (!xmlReqData) {
@@ -893,18 +936,21 @@ export default class App {
         }
 
         if (!filters.isAll) {
+          const keywordsMap = {
+            isSyncCustomer: ['customer', 'customers'],
+            isSyncProducts: ['product', 'products'],
+            isSyncPriceList: ['pricelist', 'pricelists'],
+            isSyncInvoices: ['invoice', 'invoices'],
+            isSyncLedger: ['ledger', 'ledgers'],
+          };
+
           files = files.filter((file) => {
-            return (
-              (filters.isSyncCustomer &&
-                file.toLowerCase().includes('customer')) ||
-              (filters.isSyncProducts &&
-                file.toLowerCase().includes('products')) ||
-              (filters.isSyncPriceList &&
-                file.toLowerCase().includes('pricelist')) ||
-              (filters.isSyncInvoices &&
-                file.toLowerCase().includes('invoice')) ||
-              (filters.isSyncLedger && file.toLowerCase().includes('ledger'))
-            );
+            return Object.entries(keywordsMap).some(([filterKey, keywords]) => {
+              return (
+                filters[filterKey] &&
+                keywords.some((kw) => file.toLowerCase().includes(kw))
+              );
+            });
           });
         }
 
@@ -1023,8 +1069,7 @@ export default class App {
           ...savedPreferences,
           PRODUCT_ALTERID: {
             ...savedPreferences.PRODUCT_ALTERID,
-            [workspaceId]:
-              savedPreferences?.TEMP_PRODUCT_ALTERID[workspaceId],
+            [workspaceId]: savedPreferences?.TEMP_PRODUCT_ALTERID[workspaceId],
           },
         });
       }
@@ -1068,8 +1113,7 @@ export default class App {
           ...savedPreferences,
           CUSTOMER_ALTERID: {
             ...savedPreferences.CUSTOMER_ALTERID,
-            [workspaceId]:
-              savedPreferences?.TEMP_CUSTOMER_ALTERID[workspaceId],
+            [workspaceId]: savedPreferences?.TEMP_CUSTOMER_ALTERID[workspaceId],
           },
         });
       }
@@ -1083,7 +1127,7 @@ export default class App {
     function initializeSyncJob() {
       const savedPreferencesconfig = loadPreferences();
       console.log('Configsed:', savedPreferencesconfig);
-      console.log("triggered")
+      console.log('triggered');
 
       if (
         savedPreferencesconfig.settings.syncType === 'Automatic Sync' &&
@@ -1099,6 +1143,7 @@ export default class App {
         }
       }
     }
+    let executionCount = 0;
 
     function initializeCronJobs(frequencyInMinutes: number) {
       const cronExpression = `*/${frequencyInMinutes} * * * *`;
@@ -1110,6 +1155,10 @@ export default class App {
       }
 
       currentCronJob = cron.schedule(cronExpression, () => {
+        executionCount++; // Increment the count
+        console.log(
+          `🕒 Cron job executed at: ${new Date().toISOString()} | Execution count: ${executionCount}`
+        );
         console.log(
           `Cron job triggered every ${frequencyInMinutes} minutes for Tally`
         );
