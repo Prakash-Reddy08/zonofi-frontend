@@ -1,96 +1,49 @@
-import {
-  getCurrentTripId,
-  getFieldAutomationConfig,
-  getUserData,
-  useAppSelector,
-  useLazyGetVisitsQuery,
-  useLazyTripStockListQuery,
-} from '@zonofi/seller-rtk-store';
-import moment from 'moment';
 import React from 'react';
 import { Pressable, View } from 'react-native';
+import {
+  VisitsRes,
+  getFieldAutomationConfig,
+  useAppSelector,
+} from '@zonofi/seller-rtk-store';
 import { SVGS } from '../assets';
 import { Strings, ZONOAPPROUTES } from '../constants';
 import { getCalculatedAmount } from '@zonofi/common';
 import { colors, globalStyles } from '../styles';
 import { SalesChartHeader } from './sales-chart-header';
-import { useFocusEffect, useNavigation } from '@react-navigation/native';
+import { useNavigation } from '@react-navigation/native';
 import { padStart } from 'lodash';
 import { DateRangeInString } from '../types';
 import { Text } from '../common';
 import { SalesClockInCard } from './sales-clockin-card';
 import { padStartZero } from '../helpers';
-import LinearGradient from 'react-native-linear-gradient';
-import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder';
 import { TripStockCard } from './trip-stock-card';
-const ShimmerView = createShimmerPlaceholder(LinearGradient);
 
-const LOADER_SIZE = 60;
-interface Props {
+interface SalesMetricsCardProps {
   dateRange: DateRangeInString;
-  isRefetch: boolean;
   showClockinModal: () => void;
+  salesMetricsCard: VisitsRes;
 }
 
-export const SalesMetricsCard: React.FC<Props> = ({
+export const SalesMetricsCard: React.FC<SalesMetricsCardProps> = ({
   dateRange,
-  isRefetch,
   showClockinModal,
+  salesMetricsCard,
 }) => {
   const navigation = useNavigation();
-  const { inviteId: customerId = '', workspaceId = '' } =
-    useAppSelector(getUserData);
-  const [fetchVisits, visitsResponse] = useLazyGetVisitsQuery();
-  const tripId = useAppSelector(getCurrentTripId);
   const { enableTripStockEntry } =
     useAppSelector(getFieldAutomationConfig) || {};
-  const [tripStockList] = useLazyTripStockListQuery();
-
-  React.useEffect(() => {
-    if (tripId) tripStockList({ tripId, sellerWorkspaceId: workspaceId });
-  }, [tripId, tripStockList, workspaceId]);
-
-  const isLoading = React.useMemo(
-    () =>
-      visitsResponse.isUninitialized ||
-      visitsResponse.isFetching ||
-      visitsResponse.isLoading,
-    [visitsResponse]
-  );
-
-  const getData = () => {
-    fetchVisits({
-      startDate: moment(dateRange.startDate).format('YYYY-MM-DD').toString(),
-      endDate: moment(dateRange.endDate).format('YYYY-MM-DD').toString(),
-      teamMemberId: customerId,
-      sellerWorkspaceId: workspaceId,
-      isSeller: false,
-    });
-  };
-
-  useFocusEffect(
-    React.useCallback(() => {
-      getData();
-    }, [dateRange])
-  );
-
-  React.useEffect(() => {
-    if (isRefetch) {
-      getData();
-    }
-  }, [isRefetch]);
 
   const salesMatrics = [
     {
       label: Strings.TOTAL_CHECKINS,
-      value: padStartZero(visitsResponse.data?.visits?.length || 0),
+      value: padStartZero(salesMetricsCard?.visits?.length || 0),
       textColor: colors['lightTheme'].orange,
       icon: <SVGS.LightGreySend />,
     },
     {
       label: Strings.ORDERS_PLACED,
       value: padStartZero(
-        visitsResponse.data?.visits?.reduce(
+        salesMetricsCard?.visits?.reduce(
           (totaOrdersCnt, visit) =>
             totaOrdersCnt + (visit.activities?.orders?.length || 0),
           0
@@ -102,7 +55,7 @@ export const SalesMetricsCard: React.FC<Props> = ({
     {
       label: Strings.AMOUNT_COLLECTED,
       value: getCalculatedAmount(
-        visitsResponse?.data?.visits
+        salesMetricsCard?.visits
           ?.reduce((totalCollectAmt, visit) => {
             let currTotalAmt = 0;
             if (visit?.activities?.payments?.length) {
@@ -167,24 +120,16 @@ export const SalesMetricsCard: React.FC<Props> = ({
             disabled={false}
             onPress={() => onPressItem(index)}
           >
-            {isLoading ? (
-              <ShimmerView
-                height={LOADER_SIZE / 2}
-                width={LOADER_SIZE}
-                visible={false}
-                shimmerStyle={[globalStyles.mL12, globalStyles.borderRd12]}
-              />
-            ) : (
-              <Text
-                style={[
-                  globalStyles.ttHovesDemiBold24,
-                  globalStyles.textAlignLeft,
-                  { color: data.textColor },
-                ]}
-              >
-                {padStart(data.value, 2, '0')}
-              </Text>
-            )}
+            <Text
+              style={[
+                globalStyles.ttHovesDemiBold24,
+                globalStyles.textAlignLeft,
+                { color: data.textColor },
+              ]}
+            >
+              {padStart(data.value, 2, '0')}
+            </Text>
+
             <View
               style={[
                 globalStyles.flexRow,
