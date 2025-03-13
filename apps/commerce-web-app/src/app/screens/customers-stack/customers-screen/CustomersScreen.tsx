@@ -85,6 +85,8 @@ import { getConfigValue } from '@zonofi/common';
 import { useGetIsUserPermitted } from '@zonofi/seller-utilities';
 import _ from 'lodash';
 import { fetchEventSource } from '@microsoft/fetch-event-source';
+import { Button } from '@mui/material';
+import AddCircleOutlineIcon from '@mui/icons-material/AddCircleOutline';
 interface SortBy {
   sortBy: string;
   sortDirection: string;
@@ -624,9 +626,9 @@ const Customers: React.FC = () => {
     } else {
       const updatedConfig = {
         ...selectedConfig,
-        checkBox:{
+        checkBox: {
           ...selectedConfig?.checkBox,
-          isCheckboxField:bulkInvite || assignSegments ||  removeSegments
+          isCheckboxField: bulkInvite || assignSegments || removeSegments
         },
       };
       setUpdatedColumnConfig(updatedConfig);
@@ -661,67 +663,94 @@ const Customers: React.FC = () => {
               setPopup(true);
             }}
             onClose={() => setPopup(false)}
+            // icon={
+            //   <View
+            //     style={[
+            //       styles.buttonStyle,
+            //       {
+            //         width: 140,
+            //         backgroundColor:
+            //           assignSegments || removeSegments
+            //             ? 'transparent'
+            //             : hovered || popup
+            //             ? '#e8f4fb'
+            //             : 'transparent',
+            //         borderColor:
+            //           assignSegments || removeSegments
+            //             ? '#D9D9D9'
+            //             : hovered || popup
+            //             ? '#78c4ef'
+            //             : 'transparent',
+            //       },
+            //     ]}
+            //   >
+            //     <View
+            //       style={{
+            //         backgroundColor:
+            //           assignSegments || removeSegments ? '#D9D9D9' : '#33A7E8',
+            //         borderRadius: 15,
+            //         flexDirection: 'row',
+            //         justifyContent: 'center',
+            //         alignItems: 'flex-end',
+            //         marginRight: 4,
+            //         paddingBottom: 0.3,
+            //         height: 18,
+            //         width: 18,
+            //       }}
+            //     >
+            //       <span
+            //         style={{
+            //           color:
+            //             assignSegments || removeSegments ? '#454545' : '#fff',
+            //         }}
+            //       >
+            //         +
+            //       </span>
+            //     </View>
+            //     <Text
+            //       style={{
+            //         color:
+            //           assignSegments || removeSegments ? '#454545' : '#33A7E8',
+            //         fontFamily: theme.fontConfig.medium.fontFamily,
+            //         fontSize: 16,
+            //         marginBottom: 3,
+            //       }}
+            //     >
+            //       Add Customer
+            //     </Text>
+            //   </View>
+            // }
             icon={
-              <View
-                style={[
-                  styles.buttonStyle,
-                  {
-                    width: 140,
-                    backgroundColor:
-                      assignSegments || removeSegments
-                        ? 'transparent'
-                        : hovered || popup
-                        ? '#e8f4fb'
-                        : 'transparent',
-                    borderColor:
-                      assignSegments || removeSegments
-                        ? '#D9D9D9'
-                        : hovered || popup
-                        ? '#78c4ef'
-                        : 'transparent',
+              <Button
+                variant="outlined"
+                startIcon={<AddCircleOutlineIcon />} // MUI Icon
+                sx={{
+                  // borderColor: '#78c4ef',
+                  color: '#33A7E8',
+                  textTransform: 'none',
+                  fontFamily: theme.fontConfig.semiBold.fontFamily,
+                  backgroundColor: hovered || popup ? '#e8f4fb' : '#e8f4fb',
+                  borderColor: hovered || popup ? '#78c4ef' : 'transparent',
+                  '&:hover': {
+                    backgroundColor: '#e0f2fe',
+                    borderColor: '#33A7E8',
                   },
-                ]}
+                  fontSize: {
+                    xs: 14,  // Default for extra small screens
+                    sm: 14,  // Small screens
+                    md: 14,  // Medium screens
+                    lg: 14,  // Large screens (up to 1440px)
+                    xl: 16,  // Extra large screens (1441px and above)
+                  },
+                }}
               >
-                <View
-                  style={{
-                    backgroundColor:
-                      assignSegments || removeSegments ? '#D9D9D9' : '#33A7E8',
-                    borderRadius: 15,
-                    flexDirection: 'row',
-                    justifyContent: 'center',
-                    alignItems: 'flex-end',
-                    marginRight: 4,
-                    paddingBottom: 0.3,
-                    height: 18,
-                    width: 18,
-                  }}
-                >
-                  <span
-                    style={{
-                      color:
-                        assignSegments || removeSegments ? '#454545' : '#fff',
-                    }}
-                  >
-                    +
-                  </span>
-                </View>
-                <Text
-                  style={{
-                    color:
-                      assignSegments || removeSegments ? '#454545' : '#33A7E8',
-                    fontFamily: theme.fontConfig.medium.fontFamily,
-                    fontSize: 16,
-                    marginBottom: 3,
-                  }}
-                >
-                  Add Customer
-                </Text>
-              </View>
+                Add Customer
+              </Button>
             }
             iconStyles={{
-              padding: 10,
-              marginHorizontal: 2,
-              marginVertical: 4,
+              padding: 4,
+              // marginHorizontal: 2,
+              // marginVertical: 4,
               fontFamily: theme.fontConfig.bold.fontFamily,
               color: colors.steelBlue.color,
               cursor: 'pointer',
@@ -733,7 +762,7 @@ const Customers: React.FC = () => {
             }}
             event="click"
             arrow={false}
-            position={['bottom left', 'bottom right']}
+            position={['bottom right', 'bottom right']}
             content={
               <View
                 style={{
@@ -742,6 +771,8 @@ const Customers: React.FC = () => {
                   borderColor: colors.chineseWhite.primary,
                   borderRadius: 6,
                   borderStyle: 'solid',
+                  paddingTop: 8,
+                  paddingBottom: 8,
                 }}
               >
                 <Hoverable>
@@ -759,12 +790,12 @@ const Customers: React.FC = () => {
                       style={{
                         backgroundColor:
                           selectedAction === CustomerActions.AddCustomer ||
-                          hovered
+                            hovered
                             ? '#e8f4fb'
                             : 'transparent',
                         borderColor:
                           selectedAction === CustomerActions.AddCustomer ||
-                          hovered
+                            hovered
                             ? '#78c4ef'
                             : 'transparent',
                       }}
@@ -776,7 +807,7 @@ const Customers: React.FC = () => {
                           size={18}
                           color={
                             selectedAction === CustomerActions.AddCustomer ||
-                            hovered
+                              hovered
                               ? '#33A7E8'
                               : '#3E3C3C'
                           }
@@ -819,7 +850,7 @@ const Customers: React.FC = () => {
                       style={{
                         backgroundColor:
                           selectedAction === CustomerActions.BulkUpload ||
-                          hovered
+                            hovered
                             ? '#e8f4fb'
                             : 'transparent',
                       }}
@@ -830,7 +861,7 @@ const Customers: React.FC = () => {
                           colors={{
                             fill:
                               selectedAction === CustomerActions.BulkUpload ||
-                              hovered
+                                hovered
                                 ? '#33A7E8'
                                 : '#3E3C3C',
                           }}
@@ -841,7 +872,7 @@ const Customers: React.FC = () => {
                             {
                               color:
                                 selectedAction === CustomerActions.BulkUpload ||
-                                hovered
+                                  hovered
                                   ? '#33A7E8'
                                   : theme.text.primary,
                               fontFamily: theme.fontConfig.regular.fontFamily,
@@ -876,7 +907,7 @@ const Customers: React.FC = () => {
                       style={{
                         backgroundColor:
                           selectedAction === CustomerActions.BulkInvite ||
-                          hovered
+                            hovered
                             ? '#e8f4fb'
                             : 'transparent',
                       }}
@@ -888,7 +919,7 @@ const Customers: React.FC = () => {
                             colors={{
                               fill:
                                 selectedAction === CustomerActions.BulkInvite ||
-                                hovered
+                                  hovered
                                   ? '#33A7E8'
                                   : '#3E3C3C',
                             }}
@@ -900,7 +931,7 @@ const Customers: React.FC = () => {
                             {
                               color:
                                 selectedAction === CustomerActions.BulkInvite ||
-                                hovered
+                                  hovered
                                   ? '#33A7E8'
                                   : theme.text.primary,
                               fontFamily: theme.fontConfig.regular.fontFamily,
@@ -987,7 +1018,7 @@ const Customers: React.FC = () => {
                       style={{
                         backgroundColor:
                           selectedAction === CustomerActions.AssignSegments ||
-                          hovered
+                            hovered
                             ? '#e8f4fb'
                             : 'transparent',
                       }}
@@ -1037,7 +1068,7 @@ const Customers: React.FC = () => {
                       style={{
                         backgroundColor:
                           selectedAction === CustomerActions.RemoveSegments ||
-                          hovered
+                            hovered
                             ? '#e8f4fb'
                             : 'transparent',
                       }}
@@ -1120,6 +1151,7 @@ const Customers: React.FC = () => {
     'search',
     'filter',
     'download',
+    'break',
     'other',
     'break',
     'pagination',
@@ -1232,10 +1264,10 @@ const Customers: React.FC = () => {
       try {
         await fetchEventSource(
           getConfigValue('API_ENDPOINT') +
-            'communication-v2/api/sse/listen?sellerWorkspaceId=' +
-            workspaceId +
-            '&userId=' +
-            userId,
+          'communication-v2/api/sse/listen?sellerWorkspaceId=' +
+          workspaceId +
+          '&userId=' +
+          userId,
           {
             headers: {
               Accept: 'text/event-stream',
@@ -1370,24 +1402,32 @@ const Customers: React.FC = () => {
           margin: 8,
           marginTop:
             isCfaOrdersToManualOrderFlow ||
-            isCfaReturnsToManualOrUploadReturnFlow
+              isCfaReturnsToManualOrUploadReturnFlow
               ? 0
               : 8,
           borderRadius: 4,
         }}
       >
-        <View style={{ paddingVertical: 10, paddingHorizontal: 12 }}>
+        <View style={{ paddingVertical: 8, paddingHorizontal: 12 }}>
           <CustomHeader
             left={['heading']}
             right={customHeaderRightOptions}
+            // heading={{
+            //   text: isCfaReturnsToManualOrUploadReturnFlow
+            //     ? 'Find customer & create return'
+            //     : isCfaOrdersToManualOrderFlow
+            //     ? 'Find Customer & add to cart'
+            //     : isLedgerFlow
+            //     ? 'Select Customer & Go to Ledger'
+            //     : 'Customers',
+            // }}
             heading={{
-              text: isCfaReturnsToManualOrUploadReturnFlow
-                ? 'Find customer & create return'
-                : isCfaOrdersToManualOrderFlow
-                ? 'Find Customer & add to cart'
-                : isLedgerFlow
-                ? 'Select Customer & Go to Ledger'
-                : 'Customers',
+              text: selectedAction || (
+                isCfaReturnsToManualOrUploadReturnFlow ? 'Find customer & create return' :
+                isCfaOrdersToManualOrderFlow ? 'Find Customer & add to cart' :
+                isLedgerFlow ? 'Select Customer & Go to Ledger' :
+                'Customers'
+              )
             }}
             pagination={{
               startRecord: startRecord,
@@ -1432,12 +1472,12 @@ const Customers: React.FC = () => {
             SiftScreenType={SiftScreenEnum.CUSTOMER_SCREEN}
             extraJSXElements={
               isZonoDigital &&
-              loggedInUser !== 'distributor' &&
-              !isLedgerFlow &&
-              isUserPermittedToCreateCustomers
+                loggedInUser !== 'distributor' &&
+                !isLedgerFlow &&
+                isUserPermittedToCreateCustomers
                 ? [<CreateCustomerDropdown />]
                 : isZonoDigital && loggedInUser !== 'distributor'
-                ? [
+                  ? [
                     // <Hoverable>
                     //   {({ hovered }) => (
                     //     <TouchableOpacity onPress={goToBulkLedgerUpload}>
@@ -1483,7 +1523,7 @@ const Customers: React.FC = () => {
                     //   )}
                     // </Hoverable>,
                   ]
-                : []
+                  : []
             }
           />
           <AppliedSmartFilterView
@@ -1512,7 +1552,7 @@ const Customers: React.FC = () => {
               header={'No customers added'}
               subHeader={' '}
               minHeight="84vh"
-              action={{ text: 'Add Customer', function: () => {} }}
+              action={{ text: 'Add Customer', function: () => { } }}
             />
           )
         ) : isEmptyView ? (

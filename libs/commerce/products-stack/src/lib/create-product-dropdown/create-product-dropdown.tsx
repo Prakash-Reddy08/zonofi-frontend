@@ -7,6 +7,7 @@ import { Hoverable } from 'react-native-web-hover';
 import { SVGS } from '@zonofi/commerce-design-system';
 import { Z_SVGS } from '@zonofi/seller-design-system';
 import { isOpenDrawerProps } from '@zonofi/seller-rtk-store';
+import './create-product-dropdown.scss';
 
 // ✅ Import Material-UI Components
 import { Button } from '@mui/material';
@@ -96,11 +97,12 @@ export const CreateProductDropdown: React.FC<CreateProductDropdownProps> = ({
             <Button
               variant="outlined"
               startIcon={<AddCircleOutlineIcon />} // MUI Icon
+              className='product-button'
               sx={{
                 // borderColor: '#78c4ef',
                 color: '#33A7E8',
                 textTransform: 'none',
-                fontSize: 16,
+                // fontSize: 16,
                 fontFamily: theme.fontConfig.semiBold.fontFamily,
                 backgroundColor: hovered || popup ? '#e8f4fb' : '#e8f4fb',
                 borderColor: hovered || popup ? '#78c4ef' : 'transparent',
