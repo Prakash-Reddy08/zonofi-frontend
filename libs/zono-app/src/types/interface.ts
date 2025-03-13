@@ -170,6 +170,8 @@ export interface RouteDataType {
   memberSelected?: ChannelTeamMember;
 }
 export interface OrderChartData {
+  isLoading: boolean;
+  isError: boolean;
   data: {
     order_date_range: string;
     cfaOrderCount: number;
@@ -179,6 +181,8 @@ export interface OrderChartData {
 }
 
 export interface InvoiceChartData {
+  isLoading: boolean;
+  isError: boolean;
   invoicesRaised: number;
   data: {
     invoice_date_range: string;
@@ -186,6 +190,8 @@ export interface InvoiceChartData {
   }[];
 }
 export interface PaymentsChartData {
+  isLoading: boolean;
+  isError: boolean;
   paymentsMade: number;
   data: {
     payments_date_range: string;

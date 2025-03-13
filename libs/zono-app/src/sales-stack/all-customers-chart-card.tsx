@@ -9,14 +9,17 @@ import {
 } from '../types';
 import { Text } from '../common';
 import {
-  DailyInvoicesReportResponse,
-  DailyPaymentsReportResponse,
-  ReceivedOrdersReportResponse,
-  SalesInvoicesReportRes,
-  SalesOrdersReportRes,
-  SalesPaymentsReportRes,
+  getUserData,
+  useAppSelector,
+  useDailyInvoicesReportMutation,
+  useDailyPaymentsReportMutation,
   useGetLoggedInUserType,
+  useGetSalesInvoicesReportMutation,
+  useGetSalesOrdersReportMutation,
+  useGetSalesPaymentsReportMutation,
+  useReceivedOrdersReportMutation,
 } from '@zonofi/seller-rtk-store';
+import moment from 'moment';
 import {
   NavigationState,
   SceneMap,
@@ -28,28 +31,35 @@ import { colors, globalStyles } from '../styles';
 import { SalesChartHeader } from './sales-chart-header';
 import { InvoicesBarChart, OrdersBarChart, PaymentBarChart } from './charts';
 
-interface AllCustomersChartCardProps {
+interface Props {
   dateRange: DateRangeInString;
-  receivedOrdersReport?: ReceivedOrdersReportResponse[];
-  dailyPaymentsReport?: DailyPaymentsReportResponse;
-  dailyInvoicesReport?: DailyInvoicesReportResponse;
-  salesOrderReport?: SalesOrdersReportRes;
-  salesInvoicesReport?: SalesInvoicesReportRes;
-  paymentsOrderReport?: SalesPaymentsReportRes;
+  isRefetch: boolean;
 }
 
-export const AllCustomersChartCard: React.FC<AllCustomersChartCardProps> = ({
+export const AllCustomersChartCard: React.FC<Props> = ({
   dateRange,
-  receivedOrdersReport,
-  dailyPaymentsReport,
-  dailyInvoicesReport,
-  salesOrderReport,
-  salesInvoicesReport,
-  paymentsOrderReport,
+  isRefetch,
 }) => {
+  // sales apis
+  const [fetchSalesOrderReport, salesOrdersReportRes] =
+    useGetSalesOrdersReportMutation();
+  const [fetchSalesInvoicesReport, salesInvoicesReportRes] =
+    useGetSalesInvoicesReportMutation();
+  const [fetchPaymentsOrderReport, salesPaymentsReportRes] =
+    useGetSalesPaymentsReportMutation();
+
+  // principal apis
+  const [fetchReceivedOrders, receivedOrdersRes] =
+    useReceivedOrdersReportMutation();
+  const [fetchDailyPayments, dailyPaymentsRes] =
+    useDailyPaymentsReportMutation();
+  const [fetchDailyInvoices, dailyInvoicesRes] =
+    useDailyInvoicesReportMutation();
+
   // local or store data
   const loggedInUser = useGetLoggedInUserType();
-
+  const { inviteId: teamMemberId, workspaceId: sellerWorkspaceId } =
+    useAppSelector(getUserData);
   const [index, setIndex] = React.useState(0);
   const [routes] = React.useState([
     { key: 'first', title: Strings.ORDERS },
@@ -60,8 +70,10 @@ export const AllCustomersChartCard: React.FC<AllCustomersChartCardProps> = ({
   const getOrderData = React.useCallback((): OrderChartData => {
     if (loggedInUser === InviteUserType.SALES_LOWER) {
       return {
+        isLoading: salesOrdersReportRes.isLoading,
+        isError: salesOrdersReportRes.isError,
         data:
-          salesOrderReport?.map((item) => ({
+          salesOrdersReportRes?.data?.map((item) => ({
             order_date_range: item.order_date_range,
             cfaOrderCount: 0,
             customerOrderCount: item.totalOrderByCustomer,
@@ -71,43 +83,53 @@ export const AllCustomersChartCard: React.FC<AllCustomersChartCardProps> = ({
     }
 
     return {
-      data: receivedOrdersReport,
+      isLoading: receivedOrdersRes.isLoading,
+      isError: receivedOrdersRes.isError,
+      data: receivedOrdersRes?.data?.data,
     };
-  }, [salesOrderReport, receivedOrdersReport]);
+  }, [salesOrdersReportRes, receivedOrdersRes]);
 
   const getPaymentData = React.useCallback((): PaymentsChartData => {
     if (loggedInUser === InviteUserType.SALES_LOWER) {
       return {
-        paymentsMade: Number(paymentsOrderReport?.paymentsMade),
-        data: paymentsOrderReport?.data,
+        isLoading: salesPaymentsReportRes.isLoading,
+        isError: salesPaymentsReportRes.isError,
+        paymentsMade: Number(salesPaymentsReportRes.data?.paymentsMade),
+        data: salesPaymentsReportRes.data?.data,
       };
     } else {
       return {
-        paymentsMade: Number(dailyPaymentsReport?.paymentCount),
-        data: dailyPaymentsReport?.data?.map((item) => ({
+        isLoading: dailyPaymentsRes.isLoading,
+        isError: dailyPaymentsRes.isError,
+        paymentsMade: Number(dailyPaymentsRes.data?.paymentCount),
+        data: dailyPaymentsRes.data?.data?.map((item) => ({
           payments_date_range: item.payment_date_range,
           paymentsMade: item.paymentCount,
         })),
       };
     }
-  }, [dailyPaymentsReport, paymentsOrderReport]);
+  }, [dailyPaymentsRes, salesPaymentsReportRes]);
 
   const getInvoiceData = React.useCallback((): InvoiceChartData => {
     if (loggedInUser === InviteUserType.SALES_LOWER) {
       return {
-        invoicesRaised: Number(salesInvoicesReport?.invoicesRaised),
-        data: salesInvoicesReport?.data,
+        isLoading: salesInvoicesReportRes.isLoading,
+        isError: salesInvoicesReportRes.isError,
+        invoicesRaised: Number(salesInvoicesReportRes.data?.invoicesRaised),
+        data: salesInvoicesReportRes.data?.data,
       };
     } else {
       return {
-        invoicesRaised: Number(dailyInvoicesReport?.invoiceCount),
-        data: dailyInvoicesReport?.data?.map((item) => ({
+        isLoading: dailyInvoicesRes.isLoading,
+        isError: dailyInvoicesRes.isError,
+        invoicesRaised: Number(dailyInvoicesRes.data?.invoiceCount),
+        data: dailyInvoicesRes.data?.data?.map((item) => ({
           invoice_date_range: item.invoice_date_range,
           invoicesRaised: item.invoiceCount,
         })),
       };
     }
-  }, [salesInvoicesReport, dailyInvoicesReport]);
+  }, [salesInvoicesReportRes, dailyInvoicesRes]);
 
   const FirstRoute = React.useCallback(
     () => <OrdersBarChart key="first" data={getOrderData()} />,
@@ -127,6 +149,34 @@ export const AllCustomersChartCard: React.FC<AllCustomersChartCardProps> = ({
     second: SecondRoute,
     third: ThirdRoute,
   });
+
+  const getData = () => {
+    const payload = {
+      startDate: moment(dateRange.startDate).format('YYYY-MM-DD').toString(),
+      endDate: moment(dateRange.endDate).format('YYYY-MM-DD').toString(),
+      teamMemberId: String(teamMemberId),
+      sellerWorkspaceId: String(sellerWorkspaceId),
+    };
+    if (loggedInUser === InviteUserType.SALES_LOWER) {
+      fetchSalesOrderReport(payload);
+      fetchSalesInvoicesReport(payload);
+      fetchPaymentsOrderReport(payload);
+    } else {
+      fetchReceivedOrders({ ...payload, viewField: 'count' });
+      fetchDailyPayments(payload);
+      fetchDailyInvoices(payload);
+    }
+  };
+
+  React.useEffect(() => {
+    getData();
+  }, [dateRange]);
+
+  React.useEffect(() => {
+    if (isRefetch) {
+      getData();
+    }
+  }, [isRefetch]);
 
   return (
     <View

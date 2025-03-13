@@ -33,14 +33,10 @@ export interface UserAuthState {
     frequency: number | undefined;
     selectedErpType: string | undefined;
     mappingCompleted: boolean;
-    scheduler: {
-      type: string | undefined;
-      frequenncy: string | undefined;
-    };
     batchSize: number | undefined;
     isSyncMaster: boolean;
-    isProductMaster : boolean;
-    isCustomerMaster : boolean;
+    isProductMaster: boolean;
+    isCustomerMaster: boolean;
     isSyncVoucher: boolean;
     isSalesOrder: boolean;
     isSyncCustomer: boolean;
@@ -49,7 +45,11 @@ export interface UserAuthState {
     isSyncInvoices: boolean;
     isSyncLedger: boolean;
     isAll: boolean;
-    latestAuditLogDate:string | undefined;
+    latestAuditLogDate: string | undefined;
+
+    customerAlterId: string;
+    productAlterId: string;
+    voucherAlterId: string;
   };
 }
 
@@ -85,17 +85,13 @@ export const initialUserAuthState: UserAuthState = {
     folderPath: undefined,
     salesFolderPath: undefined,
     syncType: 'Manual Sync',
-    frequency: 1,
+    frequency: undefined,
     selectedErpType: undefined,
     mappingCompleted: false,
-    scheduler: {
-      type: undefined,
-      frequenncy: undefined,
-    },
     batchSize: 5000,
     isSyncMaster: true,
-    isProductMaster : false,
-    isCustomerMaster : false,
+    isProductMaster: false,
+    isCustomerMaster: false,
     isSyncVoucher: false,
     isSyncCustomer: false,
     isSyncProducts: false,
@@ -105,6 +101,10 @@ export const initialUserAuthState: UserAuthState = {
     isAll: false,
     isSalesOrder: false,
     latestAuditLogDate: undefined,
+
+    customerAlterId: '0',
+    productAlterId: '0',
+    voucherAlterId: '0',
   },
 };
 
