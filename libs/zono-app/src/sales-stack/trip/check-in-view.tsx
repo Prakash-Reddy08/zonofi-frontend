@@ -10,7 +10,6 @@ import {
 } from 'react-native';
 import { colors, globalStyles } from '../../styles';
 import BottomSheet, {
-  BottomSheetView,
   useBottomSheetDynamicSnapPoints,
 } from '@gorhom/bottom-sheet';
 import MapView, { Circle, Marker } from 'react-native-maps';
@@ -39,7 +38,6 @@ import LinearGradient from 'react-native-linear-gradient';
 import { GradientButton } from '../../common';
 import { formatAddress, getHaversineDistance } from '../../helpers';
 import Geocoder from 'react-native-geocoding';
-import { useNavigation } from '@react-navigation/native';
 
 const ShimmerView = createShimmerPlaceholder(LinearGradient);
 
@@ -60,7 +58,6 @@ const getLatLngTxt = (lat: number | string, lng: number | string) => {
 };
 
 export const CheckInView: React.FC<CheckInViewProps> = ({ onGoBack }) => {
-  const navigation = useNavigation();
   const watchId = React.useRef<number>(null);
   // bottom sheet
   const bottomSheetRef = React.useRef<BottomSheet>(null);
