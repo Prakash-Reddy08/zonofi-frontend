@@ -1,11 +1,4 @@
-import { useEffect, useState } from 'react';
-import {
-  ScrollView,
-  TouchableOpacity,
-  View,
-  Linking,
-  ActivityIndicator,
-} from 'react-native';
+import { NavigationProp, RouteProp } from '@react-navigation/native';
 import { useGetChannelDetails } from '@zonofi/chats-common';
 import {
   getCommonThreads,
@@ -13,8 +6,10 @@ import {
   useRemoveChannelMemberMutation,
 } from '@zonofi/seller-rtk-store';
 import {
+  AdminType,
   Avatar,
   ChannelMmeberInfo,
+  RouteDataType,
   SVGS,
   Strings,
   ThreadDetailSection,
@@ -26,6 +21,14 @@ import {
   Text,
   ThreadsStackNavProps,
 } from '@zonofi/zono-app';
+import { useEffect, useState } from 'react';
+import {
+  ScrollView,
+  TouchableOpacity,
+  View,
+  Linking,
+  ActivityIndicator,
+} from 'react-native';
 
 export const MmemberViewInfoScreen: React.FC<
   ThreadsStackNavProps<'MmemberViewInfoScreen'>
@@ -40,7 +43,7 @@ export const MmemberViewInfoScreen: React.FC<
     channelRole,
   } =
     //@ts-ignore
-    route.params?.data ?? {};
+    route.params?.data;
 
   const [showAll, setShowAll] = useState(false);
   const [loadingUserId, setLoadingUserId] = useState<string | null>(null);

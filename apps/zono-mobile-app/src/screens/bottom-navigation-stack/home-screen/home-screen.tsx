@@ -1,4 +1,4 @@
-import React, { Suspense } from 'react';
+import React from 'react';
 import { View, StatusBar, ScrollView, RefreshControl } from 'react-native';
 import {
   getUserData,
@@ -25,16 +25,14 @@ import {
   DateRangeInString,
   useBackPressExitApp,
   CheckoutToast,
-  HomeScreenLoader,
-  InviteUserType,
 } from '@zonofi/zono-app';
 import moment from 'moment';
+import { SalesHome } from './sales-home';
+import { SellerHome } from './seller-home';
 import { DistributorHome } from './distributor-home';
 import { DrawerActions } from '@react-navigation/native';
 import { registerTranslation, en } from 'react-native-paper-dates';
 import { BottomNavigationStackNavProps } from '../../../navigation';
-const SellerHome = React.lazy(() => import('./seller-home'));
-const SalesHome = React.lazy(() => import('./sales-home'));
 
 const INITIAL_DATERANGE: DateRangeInDate = {
   startDate: moment().subtract(7, 'days').toDate(),
@@ -204,21 +202,7 @@ interface HomeScreenContentsProps {
 const HomeScreenContents: React.FC<HomeScreenContentsProps> = (props) => {
   const loggedInUserType = useGetLoggedInUserType();
 
-  if (loggedInUserType === InviteUserType.DISTRIBUTOR) {
-    return <DistributorHome />;
-  }
-
-  if (loggedInUserType === InviteUserType.SALES_LOWER) {
-    return (
-      <Suspense fallback={<HomeScreenLoader />}>
-        <SalesHome {...props} />
-      </Suspense>
-    );
-  }
-
-  return (
-    <Suspense fallback={<HomeScreenLoader />}>
-      <SellerHome {...props} />
-    </Suspense>
-  );
+  if (loggedInUserType === 'distributor') return <DistributorHome />;
+  if (loggedInUserType === 'sales') return <SalesHome {...props} />;
+  return <SellerHome {...props} />;
 };

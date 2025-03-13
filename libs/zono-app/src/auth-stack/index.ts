@@ -11,4 +11,3 @@ export * from './principle-invite-card';
 export * from './channel-member-invite-modal';
 export * from './custom-edit-button';
 export * from './distributor-action';
-export * from './home-screen'
