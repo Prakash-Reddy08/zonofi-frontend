@@ -40,11 +40,15 @@ export interface fileData {
 
 const campaignInitialState: CampaignDataProps = {
   customersIds: [],
+  selectedCampaignId: '',
+  draftCustomerIds: [],
   productsIds: [],
   assignedCustomerIds: [],
   assignedProductIds: [],
+  assignedParsedCustomerIds: [],
   campaignName: '',
   campaignDescription: '',
+  templateDescription: '',
   campaignType: 'ORDER',
   productView: 'LIST',
   uri: '',
@@ -52,6 +56,18 @@ const campaignInitialState: CampaignDataProps = {
   uploadFile: undefined,
   fileError: false,
   publishNow: false,
+  whatsAddEnabled: false,
+  scheduleEnable: false,
+  messages: [],
+  AddId: '',
+  postId: '',
+  startDate: '',
+  endDate: '',
+  startTime: '',
+  endTime: '',
+  totalCustomers: 0,
+  productList: [],
+  dateError: '',
 };
 
 export const useCreateCampaign = (props: CreareCampaignProps) => {
