@@ -368,6 +368,10 @@ const TallyConfiguration: React.FC<Props> = ({
                     salesOrderDate
                       ? moment(salesOrderDate).format('YYYY-MM-DD HH:mm:ss.SSS')
                       : latestAuditLogDate
+                      ? moment(latestAuditLogDate).format(
+                          'YYYY-MM-DD HH:mm:ss.SSS'
+                        )
+                      : ''
                   }
                 />
               }
