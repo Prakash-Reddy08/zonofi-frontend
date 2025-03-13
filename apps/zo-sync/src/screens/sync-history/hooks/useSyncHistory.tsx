@@ -172,16 +172,21 @@ export const useSyncHistory = () => {
     if (window.electron) {
       console.log('window.electron is available for custom sales order');
       console.log('electron called ', Math.random());
+
+      // @ts-ignore
+      window.electron.removeSyncDataListenerCustomSalesOrder();
+
       // @ts-ignore
       window.electron.onCustomSalesOrderSync(SyncOrderCustom);
     } else {
       console.error('window.electron is not available for custom sales order!');
     }
+
     return () => {
       // @ts-ignore
       if (window.electron) {
         // @ts-ignore
-        window.electron.removeSyncDataListenerCustomSalesOrder(SyncOrderCustom);
+        window.electron.removeSyncDataListenerCustomSalesOrder();
       }
     };
   }, []);
@@ -379,15 +384,18 @@ export const useSyncHistory = () => {
       console.log('window.electron is available');
       console.log('electron called ', Math.random());
       // @ts-ignore
+      window.electron.removeSyncDataListenerSyncNow();
+      // @ts-ignore
       window.electron.onSyncNow(syncNow);
     } else {
       console.error('window.electron is not available!');
     }
+
     return () => {
       // @ts-ignore
       if (window.electron) {
         // @ts-ignore
-        window.electron.removeSyncDataListenerSyncNow(syncNow);
+        window.electron.removeSyncDataListenerSyncNow();
       }
     };
   }, []);

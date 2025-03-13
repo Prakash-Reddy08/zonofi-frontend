@@ -46,7 +46,6 @@ export const useCompanies = () => {
   const navigate = useNavigate();
 
   useEffect(() => {
-    console.log('james bond');
     // @ts-ignore
     if (window.electron) {
       console.log('window.electron is available');
@@ -56,33 +55,40 @@ export const useCompanies = () => {
     } else {
       console.error('window.electron is not available!');
     }
+  
     return () => {
       // @ts-ignore
       if (window.electron) {
         // @ts-ignore
-        window.electron.removeSyncDataListener(SyncData);
+        window.electron.removeSyncDataListener();
       }
     };
   }, []);
+  
 
   useEffect(() => {
-    // @ts-ignore
+     // @ts-ignore
     if (window.electron) {
       console.log('window.electron is available for tally sales order');
       console.log('electron called ', Math.random());
-      // @ts-ignore
+       // @ts-ignore
+      window.electron.removeSyncDataListenerTallySalesOrder();
+       // @ts-ignore
       window.electron.onTallySalesOrderSync(SyncOrder);
     } else {
       console.error('window.electron is not available for tally sales order!');
     }
+  
     return () => {
-      // @ts-ignore
+       // @ts-ignore
       if (window.electron) {
-        // @ts-ignore
-        window.electron.removeSyncDataListenerTallySalesOrder(SyncOrder);
+         // @ts-ignore
+        window.electron.removeSyncDataListenerTallySalesOrder();
       }
     };
   }, []);
+  
+  
 
   useEffect(() => {
     const updateOnlineStatus = () => {
@@ -482,6 +488,7 @@ export const useCompanies = () => {
   
 
   const SyncData = async () => {
+    console.log('📥 SyncData called');
     setIsSyncing(true);
     try {
       const combinedXmlDataProductsCustomers = await TallyAPIProductsCustomers({
