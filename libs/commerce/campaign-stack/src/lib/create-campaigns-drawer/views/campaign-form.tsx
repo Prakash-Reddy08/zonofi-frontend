@@ -12,9 +12,7 @@ import {
   colors,
   globalStyles,
 } from '@zonofi/shared';
-import {
-  Radio,
-} from '@mui/material';
+import { Radio } from '@mui/material';
 import { CampaignDataProps } from '../CreateCampaignsDrawer';
 import { fileData } from '../hooks/useCreateCampaign';
 import _ from 'lodash';
@@ -208,7 +206,6 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
 
   return (
     <div className="campaign-form-wrapper">
-
       <div className="campaign-form">
         <div className="campaign-form-card">
           <ZoInputText
@@ -224,6 +221,7 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
             required={true}
             onFocus={() => {}}
             onBlur={() => {}}
+            customZoInputContinaerTitle={{ paddingBottom: 8, fontWeight: 600 }}
           />
         </div>
         <div className="campaign-form-card">

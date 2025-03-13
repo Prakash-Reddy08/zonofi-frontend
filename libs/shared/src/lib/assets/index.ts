@@ -287,6 +287,7 @@ import DownArrowBlue from './svgs/arrow_down-blue.svg';
 import RoiIcon from './svgs/roi-icon.svg';
 import VectorIcon from './svgs/Vector.svg';
 import { ReactComponent as CampaignIcon } from './svgs/campaign1.svg';
+import { ReactComponent as CampaignNewIcon } from './svgs/campaignNew.svg';
 import { ReactComponent as ApprovalIcon } from './svgs/approval-icon.svg';
 import { ReactComponent as OutlineWarning } from './svgs/outlined-warning.svg';
 import MertricsIcon from './svgs/metrics-icon.svg';
@@ -412,6 +413,7 @@ export const SHARED_SVGS = {
   // DownloadOutlineIcon,
   KebabMenu: KebabMenu,
   CampaignIcon: CampaignIcon,
+  CampaignNewIcon: CampaignNewIcon,
   BackArrowLT: BackArrowLT,
   LocationIcon: LocationIcon,
   InvoiceDoc: InvoiceDoc,
