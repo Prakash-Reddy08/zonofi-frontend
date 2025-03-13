@@ -283,7 +283,7 @@ export const CheckInView: React.FC<CheckInViewProps> = ({ onGoBack }) => {
         })
       );
       dispatch(updateUnreadMessageCount({ [channelId]: { count: 0 } }));
-      setTimeout(() => onGoBack(), 400);
+      setTimeout(() => onGoBack(), 1000);
     }
     if (checkinResponse.isError) {
       dispatch(
@@ -365,7 +365,6 @@ export const CheckInView: React.FC<CheckInViewProps> = ({ onGoBack }) => {
         contentHeight={animatedContentHeight}
         snapPoints={animatedSnapPoints}
         enablePanDownToClose={false}
-        enableDynamicSizing={true}
         handleIndicatorStyle={[
           {
             backgroundColor: colors['lightTheme'].silverSand,
@@ -373,7 +372,7 @@ export const CheckInView: React.FC<CheckInViewProps> = ({ onGoBack }) => {
           },
         ]}
       >
-        <BottomSheetView onLayout={handleContentLayout}>
+        <View onLayout={handleContentLayout}>
           <View
             style={[
               globalStyles.alignSelfFlexStart,
@@ -443,7 +442,7 @@ export const CheckInView: React.FC<CheckInViewProps> = ({ onGoBack }) => {
             )}
             text={Strings.YES_CHECK_IN}
           />
-        </BottomSheetView>
+        </View>
       </BottomSheet>
     </>
   );
