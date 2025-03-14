@@ -11,9 +11,11 @@ export const ButtonPreview = ({
     display: 'flex',
     alignSelf: 'center',
     justifyContent: 'center',
+    alignItems: 'center',
     height: '30px',
     marginTop: '5px',
-    backgroundColor: '#FFFFFF',
+    backgroundColor: '#32A7E8',
+    color: '#FFFFFF',
     boxSizing: 'border-box',
     padding: '5px 5px',
   } as const;

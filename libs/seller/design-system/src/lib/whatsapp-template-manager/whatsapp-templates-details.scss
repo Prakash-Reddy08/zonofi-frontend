@@ -220,6 +220,7 @@
   .template-left-container-details {
     display: flex;
     width: 62%;
+    border-right: 1px solid #d9d9d9;
     padding: 16px;
     box-sizing: border-box;
     flex-direction: column;
@@ -230,7 +231,7 @@
     align-self: stretch;
     border-radius: 0px;
     border-bottom: 1px solid #d9d9d9;
-    background: #fcfcfc;
+    background: #ecf0f4;
 
     label {
       font-size: 14px;
@@ -311,6 +312,7 @@
     flex-direction: column;
     flex: 1;
     overflow: hidden;
+    border-left: 1px solid #d9d9d9;
 
     &-header {
       display: flex;

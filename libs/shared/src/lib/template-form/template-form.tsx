@@ -567,57 +567,6 @@ export const TemplateForm: React.FC<TemplateFormProps> = ({
   };
 
   //   useEffects :
-  const isInitializedRef = useRef(false);
-
-  useEffect(() => {
-    if (
-      (isViewMode || isEditMode) &&
-      templateDetails &&
-      !isInitializedRef?.current
-    ) {
-      const template = templateDetails;
-      dispatch(updateTemplateName(template?.name || ''));
-      dispatch(
-        updateTemplateLanguage(
-          template?.language ||
-            templateItemData?.language ||
-            templateItemData?.templateBody?.language ||
-            ''
-        )
-      );
-      dispatch(
-        updateTemplateCategory(
-          template.category ||
-            templateItemData?.category ||
-            templateItemData?.templateBody?.category ||
-            ''
-        )
-      );
-      dispatch(
-        updateTemplateComponents(
-          template.components ||
-            templateItemData?.templateBody?.components ||
-            []
-        )
-      );
-    } else {
-      dispatch(updateTemplateName(''));
-      dispatch(updateTemplateLanguage(''));
-      dispatch(updateTemplateCategory(''));
-      dispatch(
-        updateTemplateComponents([
-          {
-            type: ComponentTypeEnum.BODY,
-            text: '',
-            example: { body_text: [['']] },
-          },
-        ])
-      );
-    }
-    // Mark initialization as complete
-    isInitializedRef.current = true;
-  }, [templateDetails]); // Only depends on templateDetails // Removed cleanup function
-
   useEffect(() => {
     const updatedJsonData = {
       name: templateName,
@@ -701,8 +650,6 @@ export const TemplateForm: React.FC<TemplateFormProps> = ({
 
     setUpdatedJson(updatedJsonData);
   }, [templateName, templateLanguage, templateCategory, components]);
-
-  useEffect(() => {}, []);
 
   return (
     <Box component={Paper} p={3} variant="outlined">

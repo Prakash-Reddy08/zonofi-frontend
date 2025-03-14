@@ -3,7 +3,7 @@ import React from 'react';
 
 export const DashedLine = () => {
   const lineStyle = {
-    width: '218px',
+    width: '100%',
     height: '0px',
     border: '1px dashed #000000',
     marginBottom: '8px',

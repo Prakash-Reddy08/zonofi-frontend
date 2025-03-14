@@ -13,6 +13,7 @@ import JsonEditorComponent from './editableJson';
 import { useWabaTemplateDetails } from './useWabaTemplateDetails';
 import { WhatsappTemplateDrawerState } from './useWhatsappTemplate';
 import {
+  ComponentTypeEnum,
   dispatch,
   getLastUpdated,
   updateTemplateCategory,
@@ -148,6 +149,53 @@ export const WabaTemplateDetails: React.FC<WabaTemplateDetailsProps> = ({
       );
     }
   }, [lastUpdated, updatedDate]);
+
+  useEffect(() => {
+    if (
+      (whatsappTemplateDrawer?.screen === 'edit' ||
+        whatsappTemplateDrawer?.screen === 'view') &&
+      templateDetails
+    ) {
+      const template = templateDetails;
+      dispatch(updateTemplateName(template?.name || ''));
+      dispatch(
+        updateTemplateLanguage(
+          template?.language ||
+            templateItemData?.language ||
+            templateItemData?.templateBody?.language ||
+            ''
+        )
+      );
+      dispatch(
+        updateTemplateCategory(
+          template.category ||
+            templateItemData?.category ||
+            templateItemData?.templateBody?.category ||
+            ''
+        )
+      );
+      dispatch(
+        updateTemplateComponents(
+          template.components ||
+            templateItemData?.templateBody?.components ||
+            []
+        )
+      );
+    } else {
+      dispatch(updateTemplateName(''));
+      dispatch(updateTemplateLanguage(''));
+      dispatch(updateTemplateCategory(''));
+      dispatch(
+        updateTemplateComponents([
+          {
+            type: ComponentTypeEnum.BODY,
+            text: '',
+            example: { body_text: [['']] },
+          },
+        ])
+      );
+    }
+  }, [templateDetails]);
 
   return (
     <Drawer
