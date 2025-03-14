@@ -44,7 +44,7 @@ export interface CampaignDataProps {
   campaignName: string;
   campaignDescription: string;
   campaignType: string;
-  productView: string;
+  productView: any;
   productsIds?: string[];
   assignedProductIds?: string[];
   assignedCustomerIds?: string[];
