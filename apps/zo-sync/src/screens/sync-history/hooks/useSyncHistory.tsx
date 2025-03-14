@@ -463,11 +463,11 @@ export const useSyncHistory = () => {
           timestamp: epochTime,
         },
       }).unwrap();
-
+  
       const auditTimestamps = response.map(
         (order: any) => Number(order?.auditLogData?.auditLogTimestamp) || 0
       );
-
+  
       const latestTimestamp = Math.max(...auditTimestamps);
       const latestDate =
         latestTimestamp > 0
@@ -476,9 +476,9 @@ export const useSyncHistory = () => {
               .replace('T', ' ')
               .split('.')[0]
           : null;
-
+  
       console.log('Latest Audit Log Date:', latestDate);
-
+  
       // @ts-ignore
       window.electron?.getPreferences()?.then((pref) => {
         // @ts-ignore
@@ -490,9 +490,9 @@ export const useSyncHistory = () => {
           },
         });
       });
-
+  
       console.log('Sales order data received:', response);
-
+  
       if (
         Array.isArray(response) &&
         response.length &&
@@ -519,14 +519,14 @@ export const useSyncHistory = () => {
               NetOrderValue: order?.subTotalWithTax || '',
             })) || []
         );
-
+  
         console.log('Formatted Data for Excel:', formattedData);
-
+  
         // @ts-ignore
         const { success, filePath } = await window.electron.saveSalesOrdersCSV(
           formattedData
         );
-
+  
         if (success) {
           toast.success(`Excel file successfully saved at: ${filePath}`);
         } else {
