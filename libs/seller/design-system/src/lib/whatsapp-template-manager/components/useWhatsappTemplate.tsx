@@ -90,6 +90,7 @@ export const useWhatsappTemplate = () => {
   const [pageSize, setPageSize] = useState(pagination);
   const [pageNo, setPageNo] = useState(1);
   const [updatedDate, setUpdatedDate] = useState<string>('');
+  const [templateItemData, setTemplateItemData] = useState<string>('');
 
   console.log(pageNo, setPageNo, 'return the pageNo setPageNo');
   console.log('selected Tab : ', selectedTab);
@@ -222,12 +223,14 @@ export const useWhatsappTemplate = () => {
   const navgiteToWhatsapp = (
     templateDetails: any,
     selectedTab: boolean = true,
-    updatedDate
+    updatedDate,
+    template: any
   ) => {
     console.log('Received Template: ', templateDetails);
     console.log('Received updatedDate: ', updatedDate);
     setinitialJson(templateDetails);
     setTemplateDetails(templateDetails);
+    setTemplateItemData(template);
     setUpdatedDate(updatedDate);
     dispatch(
       updateLastUpdated({
@@ -355,12 +358,14 @@ export const useWhatsappTemplate = () => {
                   ? navgiteToWhatsapp(
                       item?.templateDetails || item?.templateBody,
                       true,
-                      item?.updatedDate
+                      item?.updatedDate,
+                      item
                     )
                   : navgiteToWhatsapp(
                       item?.templateDetails || item?.templateBody,
                       false,
-                      item?.updatedDate
+                      item?.updatedDate,
+                      item
                     );
               }}
             >
@@ -452,6 +457,7 @@ export const useWhatsappTemplate = () => {
     setPageSize,
     getTemplateListDataResponse,
     deleteTemplateApiResponse,
+    templateItemData,
     searchTemplateApiResponse,
     setSelectedTab,
     searchTemplateApi,
