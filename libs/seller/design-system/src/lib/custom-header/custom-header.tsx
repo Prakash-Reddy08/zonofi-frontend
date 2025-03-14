@@ -84,7 +84,7 @@ export interface CustomHeaderProps {
   left: HeaderFeatures[];
   right: HeaderFeatures[];
   customHeading?: React.JSX.Element;
-  heading?: { text: string; fontSize?: number };
+  heading?: { text: string; fontSize?: number, styles?: any};
   subHeading?: { text: string; fontSize?: number; textColor?: string };
   subHeaderRight?: boolean;
   customHeight?: number;
@@ -262,7 +262,8 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
       id: 'heading',
       content: heading ? (
         <View
-          style={
+          style={[
+            heading?.styles ?  heading?.styles : {},
             subHeaderRight
               ? {
                   gap: 8,
@@ -272,7 +273,7 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
                   justifyContent: 'center',
                 }
               : {}
-          }
+            ]}
         >
           <div
             className={`heading ${

@@ -5,7 +5,7 @@ import {
 } from '../helpers/tally-product-payload';
 
 interface TallyProductAPIProps {
-  PRODUCT_CUSTOMER_ALTERID: string;
+  PRODUCT_ALTERID: string;
   hostname: string;
   workspaceId: string;
   fromDate: string;
@@ -13,7 +13,7 @@ interface TallyProductAPIProps {
 }
 
 export const TallyProductAPI = async ({
-  PRODUCT_CUSTOMER_ALTERID,
+  PRODUCT_ALTERID,
   hostname,
   workspaceId,
   fromDate,
@@ -22,15 +22,15 @@ export const TallyProductAPI = async ({
   // toast.info('Initiated fetching Products from Tally');
 
   let productsResponse = null;
-  if (PRODUCT_CUSTOMER_ALTERID && PRODUCT_CUSTOMER_ALTERID !== undefined) {
+  if (PRODUCT_ALTERID && PRODUCT_ALTERID !== undefined) {
     console.log(
       'Request Payload Products(Stock Items): ',
-      getTallyProductsWithAlterId(PRODUCT_CUSTOMER_ALTERID)
+      getTallyProductsWithAlterId(PRODUCT_ALTERID)
     );
     //@ts-ignore
     productsResponse = await window.electron.getStockItems({
       hostname,
-      xmlReqData: getTallyProductsWithAlterId(PRODUCT_CUSTOMER_ALTERID),
+      xmlReqData: getTallyProductsWithAlterId(PRODUCT_ALTERID),
       workspaceId,
     });
   } else {

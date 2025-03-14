@@ -91,7 +91,7 @@ export const useProductsList = (props: ProductsListProps) => {
       campaignId,
       ...(searchKey ? { searchKey } : {}),
       workspaceId: workspace.id,
-      pageNo: pageNo,
+      ...(searchKey ? { pageNo: 1 } : { pageNo: pageNo }),
       pageSize,
       ...(categoryCodes?.length > 0 ? { categoryCodes } : {}),
       ...(divisionIds?.length > 0 ? { divisionIds } : {}),

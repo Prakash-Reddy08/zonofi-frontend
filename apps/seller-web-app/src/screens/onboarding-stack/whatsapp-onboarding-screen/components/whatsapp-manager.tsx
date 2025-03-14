@@ -401,6 +401,10 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
         className="whatsapp-manager__title primary-font-semibold"
         sx={{
           fontFamily: 'Segoe-UI',
+          fontWeight: 600,
+          marginLeft: '8px',
+          fontSize: '20px',
+          lineHeight: '28px',
         }}
       >
         WhatsApp Account Manager
@@ -453,10 +457,10 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
               setIsWabaOpen(true);
             }}
           >
-            <img src={Z_SVGS.Add} alt="add" />
+            <img src={Z_SVGS.Add} alt="add" height={20} width={20} />
             <GetString
               text={'Connect/Create WABA'}
-              fontSize="14px"
+              fontSize="16px"
               fontColor="#32A7E8"
               fontStyle="semibold"
             />

@@ -316,9 +316,12 @@ export const WhatsappTemplateDetailsScreen: React.FC = () => {
   return (
     <>
       <div className="waba-templates-details">
-        <WabaTemplatesDetailsHeader wabaTemplateList={wabaTemplateList} />
-        <WabaTemplatesDetailsInformation wabaTemplateList={wabaTemplateList} />
-
+        <div className="waba-templates-details-top-container">
+          <WabaTemplatesDetailsHeader wabaTemplateList={wabaTemplateList} />
+          <WabaTemplatesDetailsInformation
+            wabaTemplateList={wabaTemplateList}
+          />
+        </div>
         <LinearGradientCard
           cardStyle={{
             marginTop: 12,

@@ -189,6 +189,7 @@ import AssignTeamMember from './svgs/assign-team-member.svg';
 import { ReactComponent as AssignTeamMember_ } from './svgs/assign-team-member.svg';
 import InfoIcon from './svgs/info-icon.svg';
 import { ReactComponent as KebabMenuIcon2 } from './svgs/Kebab-menu-icon.svg';
+import kebabMenuBlueIcon from './svgs/kebabMenuBlueIcon.svg';
 import InvoiceIcon from './svgs/invoices-icon.svg';
 import OrderIcon from './svgs/orders-icon.svg';
 import orderTagIcon from './svgs/orderTag-icon.svg';
@@ -367,11 +368,13 @@ import BankAccount from './svgs/bankAccount.svg';
 import Upi from './svgs/upi.svg';
 import { ReactComponent as CloudUpload } from './svgs/cloudUplaod.svg';
 import { ReactComponent as VerificationSuccess } from './svgs/verification-success.svg';
-import ErrorIconRed from './svgs/error-icon-red.svg';
+import { ReactComponent as ErrorIconRed } from './svgs/error-icon-red.svg';
 import zoeyIcon from './svgs/zoey-icon.svg';
 import NoDataGraph from './pngs/no-data-graph.png';
 import FallbackIcon from './svgs/FallbackIcon.svg';
 import { ReactComponent as ZoeyIconComponent } from './svgs/zoey-icon.svg';
+import WhatsAppGrid from './pngs/whatsapp-grid.png';
+import BulbIcon from './svgs/bulb.svg';
 import ImgPlaceholder from './svgs/img-placeholder.svg';
 
 export const SHARED_PNGS = {
@@ -384,12 +387,13 @@ export const SHARED_PNGS = {
   Delete: Delete,
   Disconnect: Disconnect,
   NoDataGraph: NoDataGraph,
+  WhatsAppGrid: WhatsAppGrid,
 };
 
 export const SHARED_SVGS = {
   ClickIcon: ClickIcon,
   ColumnIcon: ColumnIcon,
-
+  BulbIcon,
   RoiIcon: RoiIcon,
   DownArrowBlue: DownArrowBlue,
   ListView: ListView,
@@ -649,6 +653,7 @@ export const SHARED_SVGS = {
   AssignTeamMember_: AssignTeamMember_,
   InfoIcon,
   KebabMenuIcon2,
+  kebabMenuBlueIcon,
   AcceptTick,
   searchIcon,
   InvoiceIcon,

@@ -3,7 +3,7 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import { wabaTemplateConfig } from './wabaTemplateConfig';
 import { GetStatus, KebabMenu } from '@zonofi/zo-components';
-import { SHARED_SVGS, TexWithTruncate } from '@zonofi/shared';
+import { SHARED_SVGS } from '@zonofi/shared';
 import {
   dispatch,
   getLastUpdated,
@@ -23,6 +23,7 @@ import {
   WabaTemplateResponse,
 } from '@zonofi/seller-rtk-store';
 import { useLocation } from 'react-router-dom';
+import { Tooltip } from '@mui/material';
 
 export type WhatsappTemplateDrawerState = {
   open: boolean;
@@ -387,11 +388,13 @@ export const useWhatsappTemplate = () => {
               </div> */}
             </div>
             <span className="whatsapp-getRow-text" key={item?.id}>
-              {item?.templateDetails
-                ? item?.templateDetails?.category
-                : item?.category
-                ? item?.category
-                : item?.templateBody?.category}
+              {(
+                item?.templateDetails?.category ||
+                item?.category ||
+                item?.templateBody?.category
+              )
+                ?.toLowerCase()
+                ?.replace(/^\w/, (c) => c.toUpperCase())}
             </span>
           </div>
         ),
@@ -400,7 +403,30 @@ export const useWhatsappTemplate = () => {
             <span className="whatsapp-getRow-language-text">
               {item?.language === 'en' ? 'English' : 'Hindi'}
             </span>
-            <TexWithTruncate
+            <Tooltip
+              title={
+                item?.templateDetails?.components?.find(
+                  (obj) => obj.type === 'BODY'
+                )?.text ||
+                item?.templateBody?.components?.find(
+                  (obj) => obj.type === 'BODY'
+                )?.text
+              }
+            >
+              <span>
+                {((text) =>
+                  text.length > 60 ? text.slice(0, 60) + '...' : text)(
+                  item?.templateDetails?.components?.find(
+                    (obj) => obj.type === 'BODY'
+                  )?.text ||
+                    item?.templateBody?.components?.find(
+                      (obj) => obj.type === 'BODY'
+                    )?.text ||
+                    ''
+                )}
+              </span>
+            </Tooltip>
+            {/* <TexWithTruncate
               title={
                 item?.templateDetails?.components?.find(
                   (obj) => obj.type === 'BODY'
@@ -410,7 +436,7 @@ export const useWhatsappTemplate = () => {
                 )?.text
               }
               truncateValue={60}
-            />
+            /> */}
           </div>
         ),
         status: (

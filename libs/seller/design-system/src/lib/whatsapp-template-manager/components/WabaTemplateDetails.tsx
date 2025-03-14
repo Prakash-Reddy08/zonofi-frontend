@@ -326,7 +326,10 @@ export const WabaTemplateDetails: React.FC<WabaTemplateDetailsProps> = ({
                 )
               }
               className="publishicon"
-              style={{ fontFamily: theme.fontConfig.regular.fontFamily }}
+              style={{
+                fontFamily: theme.fontConfig.regular.fontFamily,
+                boxShadow: 'none',
+              }}
               onClick={() =>
                 onPublish(
                   whatsappTemplateDrawer?.screen === 'add' ? true : false
