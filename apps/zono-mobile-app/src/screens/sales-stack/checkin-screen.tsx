@@ -41,6 +41,10 @@ export const CheckinScreen: React.FC<SalesStackNavProps<'CheckinScreen'>> = ({
 
   const handleGoBack = () => {
     navigation.canGoBack() && navigation.goBack();
+  };
+
+  const handleCheckinSuccess = () => {
+    navigation.canGoBack() && navigation.goBack();
     if (route.params?.isOpenChatAction)
       dispatch(
         updateChatActionDrawer({ open: true, type: chatActionDrawer?.type })
@@ -70,7 +74,10 @@ export const CheckinScreen: React.FC<SalesStackNavProps<'CheckinScreen'>> = ({
             subHeaderText={currentChannel?.channelName || 'N/A'}
             subHeaderTextWidth={ACTUAL_WIDTH * 0.8}
           />
-          <CheckInView onGoBack={handleGoBack} />
+          <CheckInView
+            onGoBack={handleGoBack}
+            handleCheckinSuccess={handleCheckinSuccess}
+          />
         </View>
       )}
       <CheckinRestrictedModal
