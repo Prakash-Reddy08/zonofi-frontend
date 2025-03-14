@@ -31,13 +31,13 @@ console.log('TallyCustomerAPIcalled');
       tallyCustomersGroupRequestPayload
     );
     //@ts-ignore
-    customerGroupsResponse = await window.electron.getCustomerGroups({
-      hostname,
-      xmlReqData: tallyCustomersGroupRequestPayload,
-    });
+    // customerGroupsResponse = await window.electron.getCustomerGroups({
+    //   hostname,
+    //   xmlReqData: tallyCustomersGroupRequestPayload,
+    // });
     console.log('customerGroupsResponse',customerGroupsResponse);
 
-    groupNames = await extractGroupNames(customerGroupsResponse);
+    // groupNames = await extractGroupNames(customerGroupsResponse);
     console.log('groupnames',groupNames);
 
     console.log(
@@ -57,16 +57,16 @@ console.log('TallyCustomerAPIcalled');
       'Request Payload Customers Group: ',
       tallyCustomersGroupRequestPayload
     );
-    customerGroupsResponse =
-      //@ts-ignore
-      await window.electron.getCustomerGroups({
-        hostname,
-        xmlReqData: tallyCustomersGroupRequestPayload,
-      });
+    // customerGroupsResponse =
+    //   //@ts-ignore
+    //   await window.electron.getCustomerGroups({
+    //     hostname,
+    //     xmlReqData: tallyCustomersGroupRequestPayload,
+    //   });
 
-    console.log('customerGroupsResponse: ', customerGroupsResponse);
+    // console.log('customerGroupsResponse: ', customerGroupsResponse);
 
-    groupNames = await extractGroupNames(customerGroupsResponse);
+    // groupNames = await extractGroupNames(customerGroupsResponse);
     console.log(
       'Request Payload Customers(Ledger): ',
       // getTallyCustomerWithDateRange(fromDate, toDate,groupNames)
@@ -90,22 +90,22 @@ console.log('TallyCustomerAPIcalled');
   };
 };
 
-const extractGroupNames = (xmlData: string): string[] => {
-  try {
-    const parser = new DOMParser();
-    const xmlDoc = parser.parseFromString(xmlData, 'text/xml');
-    const groupElements = xmlDoc.getElementsByTagName('GROUP');
+// const extractGroupNames = (xmlData: string): string[] => {
+//   try {
+//     const parser = new DOMParser();
+//     const xmlDoc = parser.parseFromString(xmlData, 'text/xml');
+//     const groupElements = xmlDoc.getElementsByTagName('GROUP');
 
-    const groupNames: string[] = [];
-    for (let i = 0; i < groupElements.length; i++) {
-      const groupName = groupElements[i].getAttribute('NAME');
-      if (groupName) {
-        groupNames.push(groupName);
-      }
-    }
-    return groupNames;
-  } catch (error) {
-    console.error('Error parsing XML with DOMParser: ', error);
-    return [];
-  }
-};
+//     const groupNames: string[] = [];
+//     for (let i = 0; i < groupElements.length; i++) {
+//       const groupName = groupElements[i].getAttribute('NAME');
+//       if (groupName) {
+//         groupNames.push(groupName);
+//       }
+//     }
+//     return groupNames;
+//   } catch (error) {
+//     console.error('Error parsing XML with DOMParser: ', error);
+//     return [];
+//   }
+// };

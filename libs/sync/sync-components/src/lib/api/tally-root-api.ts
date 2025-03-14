@@ -35,24 +35,23 @@ export const TallyAPIProductsCustomers = async ({
     const hostname = config?.ipAddress
       ? `http://${config.ipAddress}:${config.port}`
       : `http://localhost:${config.port}`;
-
+  
     let productCustomerResponses: any[] = [];
-
+  
     if (preferences?.settings?.isCustomerMaster) {
       console.log('iam in customer');
-      const { customerGroupsResponse, customersResponse } =
-        await TallyCustomerAPI({
-          CUSTOMER_ALTERID,
-          hostname,
-          workspaceId,
-          fromDate: customerStartDate,
-          toDate: customerToDate,
-        });
-
+      const { customerGroupsResponse, customersResponse } = await TallyCustomerAPI({
+        CUSTOMER_ALTERID,
+        hostname,
+        workspaceId,
+        fromDate: customerStartDate,
+        toDate: customerToDate,
+      });
+  
       console.log('customerGroupsResponse', customerGroupsResponse);
       productCustomerResponses.push(customerGroupsResponse, customersResponse);
     }
-
+  
     if (preferences?.settings?.isProductMaster) {
       console.log('iam in product');
       const { productsResponse } = await TallyProductAPI({
@@ -62,34 +61,40 @@ export const TallyAPIProductsCustomers = async ({
         fromDate: productStartDate,
         toDate: productToDate,
       });
-
+  
       productCustomerResponses.push(productsResponse);
     }
-
+  
     console.log('productCustomerResponses:', productCustomerResponses);
-
-    if (productCustomerResponses?.length !== 0) {
+  
+    // Check if responses contain <COLLECTION> data
+    const hasValidCollectionData = productCustomerResponses.some(
+      (response) =>
+        response &&
+        /<COLLECTION[^>]*>([\s\S]*?)<\/COLLECTION>/s.test(response) &&
+        response.match(/<COLLECTION[^>]*>([\s\S]*?)<\/COLLECTION>/s)?.[1]?.trim().length > 0
+    );
+  
+    if (productCustomerResponses?.length !== 0 && hasValidCollectionData) {
       let combinedXmlData = `<ENVELOPE><BODY>`;
-
+  
       productCustomerResponses.forEach((response: any, index: number) => {
         if (response) {
-          const dataContent = response
-            .match(/<DATA[^>]*>(.*?)<\/DATA>/s)?.[1]
-            ?.trim();
+          const dataContent = response.match(/<DATA[^>]*>(.*?)<\/DATA>/s)?.[1]?.trim();
           if (dataContent && dataContent.length > 0) {
-            combinedXmlData += `<DATA_${index + 1}>${dataContent}</DATA_${
-              index + 1
-            }>`;
+            combinedXmlData += `<DATA_${index + 1}>${dataContent}</DATA_${index + 1}>`;
           }
         }
       });
-
+  
       combinedXmlData += `</BODY></ENVELOPE>`;
-
+  
       return combinedXmlData;
     }
+  
     return null;
   }
+  
 
   return null;
 };
