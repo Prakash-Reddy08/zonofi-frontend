@@ -31,9 +31,9 @@ import _ from 'lodash';
 import { ProtectedTouchableOpacity } from '@zonofi/seller-design-system';
 import { getConfigValue } from '@zonofi/common';
 import './side-bar.scss';
-import { FeedDrawer } from 'libs/seller/components/src/lib/Feeds/FeedDrawer';
 import moment from 'moment';
 import { WorkspaceList } from './workspace-list';
+import { FeedDrawer } from '@zonofi/seller-components';
 
 interface SideBarLeftProps {
   tourRefs: DtTourSidebarLeftRefs;

@@ -30,12 +30,10 @@ import {
   updateSearchActive,
   getSearchActive,
   updatePaginationKey,
-} from '@zonofi/seller-rtk-store';
-import {
   ListInputItemOptions,
   StringInputItemOptions,
-  ThemeContext,
-} from '@zonofi/shared';
+} from '@zonofi/seller-rtk-store';
+import { ThemeContext } from '@zonofi/shared';
 const SalesHeader = ({ disable = false }) => {
   const ref = useRef();
   const theme1 = useTheme();

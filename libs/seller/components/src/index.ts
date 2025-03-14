@@ -70,3 +70,4 @@ export * from './lib/SalesTeamScreen/hooks/useGoogleMap';
 export * from './lib/ERP';
 export * from './lib/Chip';
 export * from './lib/CampaignCustomerKebabMenu';
+export * from './lib/Feeds';

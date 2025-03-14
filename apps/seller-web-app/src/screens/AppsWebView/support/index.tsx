@@ -2,7 +2,7 @@ import React, { Suspense, useContext } from 'react';
 import { View } from 'react-native';
 import { LoadingSpinner, ThemeContext } from '@zonofi/shared';
 import LinearGradient from 'react-native-linear-gradient';
-import RemoteApp from 'support-web-app/Module';
+// import RemoteApp from 'support-web-app/Module';
 
 const SupportWebApp: React.FC = () => {
   const currentTheme = useContext(ThemeContext);
@@ -23,7 +23,7 @@ const SupportWebApp: React.FC = () => {
           </View>
         }
       >
-        <RemoteApp />
+        {/* <RemoteApp /> */}
       </Suspense>
     </LinearGradient>
   );

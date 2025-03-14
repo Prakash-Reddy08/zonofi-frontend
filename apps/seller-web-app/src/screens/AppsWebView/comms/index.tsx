@@ -1,7 +1,7 @@
 import React, { Suspense, useContext } from 'react';
 import { View } from 'react-native';
 import { LoadingSpinner, ThemeContext } from '@zonofi/shared';
-import RemoteApp from 'comms-web-app/Module';
+// const RemoteApp = React.lazy(() => import('comms-web-app/Module'));
 
 export const CommsWebAppScreen: React.FC = () => {
   const currentTheme = useContext(ThemeContext);
@@ -27,7 +27,7 @@ export const CommsWebAppScreen: React.FC = () => {
           </View>
         }
       >
-        <RemoteApp />
+        {/* <RemoteApp /> */}
       </Suspense>
     </View>
   );
