@@ -7,24 +7,10 @@ import svgr from '@svgr/rollup'; // Import the plugin
 
 export default defineConfig({
   root: path.resolve(__dirname, 'src'),
+  cacheDir: path.resolve(__dirname, '../../node_modules/.vite/apps/org'),
   plugins: [
     svgr(),
-    react({
-      include: '**/*.{js,jsx,ts,tsx}',
-      babel: {
-        plugins: [
-          ['@babel/plugin-proposal-private-methods', { loose: true }],
-          [
-            '@babel/plugin-proposal-private-property-in-object',
-            { loose: true },
-          ],
-          ['@babel/plugin-proposal-class-properties', { loose: true }],
-          ['@babel/plugin-transform-react-jsx', { loose: true }],
-          ['@babel/plugin-proposal-export-default-from', { loose: true }],
-          ['@babel/plugin-transform-private-methods', { loose: false }],
-        ],
-      },
-    }),
+    react(),
     nxViteTsPaths(),
     federation({
       name: 'seller-web-app',
@@ -39,11 +25,11 @@ export default defineConfig({
   ],
   build: {
     target: 'esnext',
-    outDir: path.resolve(__dirname, 'dist'), // Output directory
+    outDir: '../../dist/apps/seller-web-app',
     emptyOutDir: true,
+    reportCompressedSize: true,
     commonjsOptions: {
-      transformMixedEsModules: true, // Ensures React Native modules are properly transformed
-      //   include: [/node_modules/],
+      transformMixedEsModules: true,
     },
     rollupOptions: {
       external: [
@@ -78,29 +64,20 @@ export default defineConfig({
       'react-native-localization': 'react-localization',
       'react-native-maps': 'react-native-web-maps',
       'victory-native': 'victory',
-      '@': path.resolve(__dirname, '../../'),
-      //   ...Object.fromEntries(
-      //     Object.entries({
-      //       '@zonofi/chats-common': 'libs/chats/common/src',
-      //       '@zonofi/seller-design-system': 'libs/seller/design-system/src',
-      //       '@zonofi/common': 'libs/common/src',
-      //       '@zonofi/shared': 'libs/shared/src',
-      //       '@zonofi/seller-rtk-store': 'libs/seller/rtk-store/src',
-      //       '@zonofi/seller-utilities': 'libs/seller/utilities/src',
-      //       '@zonofi/seller-cart-stack': 'libs/seller/cart-stack/src',
-      //       '@zonofi/seller-onboarding-stack': 'libs/seller/onboarding-stack/src',
-      //       '@zonofi/seller-erp-stack': 'libs/seller/erp-stack/src',
-      //       '@zonofi/seller-components': 'libs/seller/components/src',
-      //       '@zonofi/chats-web': 'libs/chats/web/src',
-      //       '@zonofi/chats-native': 'libs/chats/mobile/src',
-
-      //     }).map(([key, value]) => [
-      //       key,
-      //       path.resolve(__dirname, `../../${value}`),
-      //     ])
-      //   ),
+      '/react-native-web/Libraries/Renderer/shims/ReactNative':
+        'path/to/mock/ReactNative.js',
+      '/react-native-web/Libraries/Renderer/shims/ReactFabric':
+        'path/to/mock/ReactFabric.js',
     },
     extensions: ['.web.js', '.ts', '.tsx', '.js', '.jsx'],
+    mainFields: ['module', 'main', 'browser'],
+  },
+  optimizeDeps: {
+    include: ['lodash', 'lodash-es'], // Add other dependencies that might be causing issues
+    esbuildOptions: {
+      // This helps with preserving path resolution in dependencies
+      preserveSymlinks: true,
+    },
   },
   define: {
     __DEV__: process.env.NODE_ENV !== 'production',
@@ -110,5 +87,10 @@ export default defineConfig({
     watch: {
       ignored: ['node_modules'],
     },
+    host: 'localhost',
+  },
+  preview: {
+    port: 4300,
+    host: 'localhost',
   },
 });
