@@ -313,8 +313,7 @@ export const ConversationScreen: React.FC<
       default:
         break;
     }
-    if (!disableRetailingWithoutCheckIn || isCheckedIn)
-      dispatch(closeChatActionDrawer());
+    setTimeout(() => dispatch(closeChatActionDrawer()), 1000);
   }, [
     actionType,
     onUpdateSelectedPrincipal,
@@ -354,12 +353,14 @@ export const ConversationScreen: React.FC<
     }
   }, [action, distributorIssueAction, loggedInUser]);
 
-  useEffect(() => {
-    if (open) {
-      handleChatAction();
-    }
-    handleMessageAction();
-  }, [open, handleChatAction, handleMessageAction]);
+  useFocusEffect(
+    useCallback(() => {
+      if (open) {
+        handleChatAction();
+      }
+      handleMessageAction();
+    }, [open, handleChatAction, handleMessageAction])
+  );
 
   const getCart = useCallback(() => {
     if (isCustomerThread) {
