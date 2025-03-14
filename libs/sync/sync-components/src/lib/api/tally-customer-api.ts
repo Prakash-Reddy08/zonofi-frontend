@@ -47,11 +47,11 @@ console.log('TallyCustomerAPIcalled');
 
     );
     //@ts-ignore
-    // customersResponse = await window.electron.getCustomers({
-    //   hostname,
-    //   xmlReqData: getTallyCustomersWithAlterId(CUSTOMER_ALTERID,groupNames),
-    //   workspaceId,
-    // });
+    customersResponse = await window.electron.getCustomers({
+      hostname,
+      xmlReqData: getTallyCustomersWithAlterId(CUSTOMER_ALTERID,groupNames),
+      workspaceId,
+    });
   } else {
     console.log(
       'Request Payload Customers Group: ',
@@ -74,11 +74,11 @@ console.log('TallyCustomerAPIcalled');
     );
 
     //@ts-ignore
-    // customersResponse = await window.electron.getCustomers({
-    //   hostname,
-    //   xmlReqData: getTallyCustomerWithDateRange(fromDate, toDate,groupNames),
-    //   workspaceId,
-    // });
+    customersResponse = await window.electron.getCustomers({
+      hostname,
+      xmlReqData: getTallyCustomerWithDateRange(fromDate, toDate,groupNames),
+      workspaceId,
+    });
     console.log('customersResponse: ', customersResponse);
   }
 
