@@ -43,6 +43,7 @@ import { campaignSlice } from '../campaigns';
 import { buyerToSellerSlice } from '../buyer-to-seller';
 import { configSlice } from '../config';
 import { tripSlice } from '../trip';
+import { wahaSlice } from '../waha';
 
 const appReducer = combineReducers({
   [Api.reducerPath]: Api.reducer,
@@ -88,6 +89,7 @@ const appReducer = combineReducers({
   [buyerToSellerSlice.name]: buyerToSellerSlice.reducer,
   [configSlice.name]: configSlice.reducer,
   [tripSlice.name]: tripSlice.reducer,
+  [wahaSlice.name]: wahaSlice.reducer,
 });
 
 export default appReducer;

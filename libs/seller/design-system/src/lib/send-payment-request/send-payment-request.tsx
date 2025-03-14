@@ -53,9 +53,11 @@ interface SendPaymentRequestProps {
     docNumber: string;
     invoiceDate: string;
   };
+  customerName: string;
 }
 
 export const SendPaymentRequest: React.FC<SendPaymentRequestProps> = ({
+  customerName,
   onPublishMessage,
   paymentReqPayloadDetails,
 }) => {
@@ -130,19 +132,10 @@ export const SendPaymentRequest: React.FC<SendPaymentRequestProps> = ({
       invoiceDate: item.invoiceDate,
     }));
 
-    let sortedPaymentRequestPayload = sentPaymentRequestPayload
-      .sort((a, b) => {
-        const dateA = moment(a.invoiceDate);
-        const dateB = moment(b.invoiceDate);
-        return dateB.diff(dateA);
-      })
-      .map((item) => ({
-        ...item,
-        invoiceDate: moment(item.invoiceDate).format('Do MMM YYYY'),
-      }));
+    const sortedPaymentRequestPayload = [];
 
     if (mode.invoices.length === 0) {
-      sortedPaymentRequestPayload = {
+      sortedPaymentRequestPayload.push({
         //@ts-ignore
         amount: paymentReqPayloadDetails.amount,
         inviteId: paymentReqPayloadDetails.inviteId,
@@ -151,7 +144,7 @@ export const SendPaymentRequest: React.FC<SendPaymentRequestProps> = ({
         invoiceDate: moment(paymentReqPayloadDetails.invoiceDate).format(
           'Do MMM YYYY'
         ),
-      };
+      });
     }
     const data: SendPaymentRequestMessage = {
       type: 'PaymentRequest',
@@ -171,7 +164,13 @@ export const SendPaymentRequest: React.FC<SendPaymentRequestProps> = ({
       //@ts-ignore
       data.sendPaymentRequest.invoice = mode.invoices;
     }
-    onPublishMessage(MessageType.PAYMENT, data, '', true, onCloseActionDrawer);
+    onPublishMessage(
+      MessageType.PAYMENT,
+      data,
+      'Payment Request',
+      true,
+      onCloseActionDrawer
+    );
   };
 
   const accordionData = [
@@ -195,6 +194,7 @@ export const SendPaymentRequest: React.FC<SendPaymentRequestProps> = ({
     <DrawerWrapper open={open} onClose={onCloseActionDrawer}>
       <main className="send-payment chat-drawer-main">
         <DrawerHeader
+          customerName={customerName}
           onCloseActionDrawer={onCloseActionDrawer}
           action={actionDrawer?.type || ''}
         />

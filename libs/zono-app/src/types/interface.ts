@@ -136,7 +136,7 @@ export interface ConversationModalRef {
   onCreateIssue: () => void;
   onUploadAction: (type: UploadActionType) => void;
   onDownloadInvoice: () => void;
-  onCheckInOrOut: () => void;
+  onCheckInOrOut: (onBackPress?: boolean) => void;
   onCollectPayment: () => void;
 }
 
@@ -330,6 +330,13 @@ export interface UploadDispatchFrom {
   orderIds: string[];
   invoiceIds: string[];
   updateCustomerMaster: boolean;
+}
+
+export interface UploadDispatchError {
+  dispatchDate: string;
+  dispatchDocNumber: string;
+  numOfBoxes: string;
+  totalWeightINKg: string;
 }
 
 export interface ProductStockGroupModalRef {

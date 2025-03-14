@@ -251,3 +251,24 @@ export interface TemplateDetailsPagination {
   limit: number;
   totalPages: number;
 }
+
+export type TemplateStatus =
+  | 'REJECTED'
+  | 'APPROVED'
+  | 'PENDING_DELETION'
+  | 'FAIL'
+  | 'SUCCESS';
+
+export type Languages = 'en' | 'hi';
+
+export type TemplateCategory = 'UTILITY' | 'MARKETING';
+
+export interface TemplateFilterPayload {
+  status: TemplateStatus[];
+  language: Languages[];
+  category: TemplateCategory[];
+}
+export interface TemplateFilterRequest {
+  payload: TemplateFilterPayload;
+  sellerWorkspaceId: string;
+}

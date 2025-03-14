@@ -1,12 +1,14 @@
 import { Drawer, Button, TextField } from '@mui/material';
-import React, { useContext } from 'react';
-import { SHARED_SVGS } from '@zonofi/shared';
+import React, { useContext, useEffect, useState } from 'react';
+import { LoadingSpinner, SHARED_SVGS } from '@zonofi/shared';
 import './whatsapp-template-list-details.scss';
 import { ThemeContext, colors } from '@zonofi/shared';
 // import EditableJson from './editableJson';
 import JsonEditorComponent from './editableJson';
 import { useWabaTemplateDetails } from './useWabaTemplateDetails';
 import { WhatsappTemplateDrawerState } from './useWhatsappTemplate';
+import { getLastUpdated, useAppSelector } from '@zonofi/seller-rtk-store';
+import { Spinner } from '../../loading-spinner/loading-spinner';
 
 interface WabaTemplateDetailsProps {
   whatsappTemplateDrawer: {
@@ -23,6 +25,7 @@ interface WabaTemplateDetailsProps {
   handleGetTemplateList: () => void;
   templateCustom: any;
   templateCustomResponse: any;
+  updatedDate: string;
 }
 
 export const WabaTemplateDetails: React.FC<WabaTemplateDetailsProps> = ({
@@ -34,6 +37,7 @@ export const WabaTemplateDetails: React.FC<WabaTemplateDetailsProps> = ({
   handleGetTemplateList,
   templateCustom,
   templateCustomResponse,
+  updatedDate,
 }) => {
   console.log('Received Initial Json : ', initialJson);
   const {
@@ -95,13 +99,30 @@ export const WabaTemplateDetails: React.FC<WabaTemplateDetailsProps> = ({
   //     },
   //   ],
   // };
-
+  const lastUpdated = useAppSelector(getLastUpdated);
+  const [lastEdited, setLastEdited] = useState<string>('');
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
 
   const handleChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     setTemplateName(event.target.value);
   };
+
+  useEffect(() => {
+    if (whatsappTemplateDrawer?.screen === 'add') {
+      setTemplateName('');
+    }
+  }, [whatsappTemplateDrawer]);
+
+  useEffect(() => {
+    if (lastUpdated && updatedDate) {
+      setLastEdited(
+        lastUpdated?.find((item) => item?.updatedDate === updatedDate)
+          ?.lastUpdated || ''
+      );
+    }
+  }, [lastUpdated, updatedDate]);
+
   return (
     <Drawer
       open={whatsappTemplateDrawer?.open}
@@ -127,7 +148,7 @@ export const WabaTemplateDetails: React.FC<WabaTemplateDetailsProps> = ({
         style={{ fontFamily: theme.fontConfig.regular.fontFamily }}
       >
         <div className="templatedetailsTopSec">
-          <div className="template-details-container-head">
+          <div className="template-details-container-head primary-font-semibold">
             <div className="template-container-headerleft">
               {whatsappTemplateDrawer?.screen === 'edit' && (
                 <img
@@ -138,8 +159,15 @@ export const WabaTemplateDetails: React.FC<WabaTemplateDetailsProps> = ({
                 />
               )}
               <span className='template-container-headerleft-text"'>
-                {whatsappTemplateDrawer?.screen === 'add' ? 'Add' : 'Modify'}{' '}
-                Template
+                {whatsappTemplateDrawer?.screen === 'add'
+                  ? 'Add'
+                  : whatsappTemplateDrawer?.screen === 'edit'
+                  ? 'Modify'
+                  : ''}{' '}
+                Template{' '}
+                {`${
+                  whatsappTemplateDrawer?.screen === 'view' ? 'Details' : ''
+                }`}
               </span>
             </div>
             <Button
@@ -200,6 +228,10 @@ export const WabaTemplateDetails: React.FC<WabaTemplateDetailsProps> = ({
                 style={{ fontFamily: theme.fontConfig.regular.fontFamily }}
                 value={templateName}
                 onChange={handleChange}
+                disabled={
+                  whatsappTemplateDrawer?.screen !== 'add' ||
+                  templateCustomResponse?.isLoading
+                }
               />
               <div className="templateJson_sec">
                 <div className="head_sec">
@@ -207,7 +239,9 @@ export const WabaTemplateDetails: React.FC<WabaTemplateDetailsProps> = ({
                     Template Json<span>*</span>
                   </label>
                   {whatsappTemplateDrawer?.screen === 'edit' && (
-                    <span className="last_info">Last edited 5 days ago</span>
+                    <span className="last_info">
+                      {lastEdited ? `${lastEdited} days ago` : `Just Now`}
+                    </span>
                   )}
                 </div>
                 <div className="details_sec">
@@ -221,6 +255,10 @@ export const WabaTemplateDetails: React.FC<WabaTemplateDetailsProps> = ({
                     <JsonEditorComponent
                       setUpdateJson={setUpdatedJson}
                       updateJson={updatedJson}
+                      disableEdit={
+                        whatsappTemplateDrawer?.screen === 'view' ||
+                        templateCustomResponse?.isLoading
+                      }
                     />
                   </div>
                   {/* <div className="ft_sec">
@@ -231,44 +269,58 @@ export const WabaTemplateDetails: React.FC<WabaTemplateDetailsProps> = ({
             </div>
           </div>
         </div>
-        <div className="template-container-footer">
-          <Button
-            variant="text"
-            startIcon={
-              <img
-                src={SHARED_SVGS?.ResetIcon}
-                alt="ResetIcon"
-                width={20}
-                height={20}
-                style={{ marginRight: 0 }}
-              />
-            }
-            className="resetIcon"
-            style={{ fontFamily: theme.fontConfig.regular.fontFamily }}
-            onClick={() => setUpdatedJson(initialJson)}
-          >
-            Reset Changes
-          </Button>
-          <Button
-            variant="contained"
-            startIcon={
-              <img
-                src={SHARED_SVGS?.PublishIcon}
-                alt="PublishIcon"
-                width={20}
-                height={20}
-                style={{ marginRight: 0 }}
-              />
-            }
-            className="publishicon"
-            style={{ fontFamily: theme.fontConfig.regular.fontFamily }}
-            onClick={() =>
-              onPublish(whatsappTemplateDrawer?.screen === 'add' ? true : false)
-            }
-          >
-            Publish Template
-          </Button>
-        </div>
+        {whatsappTemplateDrawer?.screen !== 'view' && (
+          <div className="template-container-footer">
+            <Button
+              variant="text"
+              startIcon={
+                <img
+                  src={SHARED_SVGS?.ResetIcon}
+                  alt="ResetIcon"
+                  width={20}
+                  height={20}
+                  style={{ marginRight: 0 }}
+                />
+              }
+              className="resetIcon"
+              style={{ fontFamily: theme.fontConfig.regular.fontFamily }}
+              onClick={() => setUpdatedJson(initialJson)}
+            >
+              Reset Changes
+            </Button>
+            <Button
+              variant="contained"
+              startIcon={
+                !templateCustomResponse?.isLoading && (
+                  <img
+                    src={SHARED_SVGS?.PublishIcon}
+                    alt="PublishIcon"
+                    width={20}
+                    height={20}
+                    style={{ marginRight: 0 }}
+                  />
+                )
+              }
+              className="publishicon"
+              style={{
+                fontFamily: theme.fontConfig.regular.fontFamily,
+                boxShadow: 'none',
+              }}
+              onClick={() =>
+                onPublish(
+                  whatsappTemplateDrawer?.screen === 'add' ? true : false
+                )
+              }
+              disabled={templateCustomResponse?.isLoading}
+            >
+              {templateCustomResponse?.isLoading ? (
+                <Spinner color="white" size="small" key={'spinner'} />
+              ) : (
+                'Publish Template'
+              )}
+            </Button>
+          </div>
+        )}
       </div>
     </Drawer>
   );

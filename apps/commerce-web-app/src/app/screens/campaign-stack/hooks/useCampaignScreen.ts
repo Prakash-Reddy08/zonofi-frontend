@@ -34,6 +34,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { debounce, isEmpty } from 'lodash';
 import moment from 'moment';
+import _ from 'lodash';
 
 export const useCampaingScreen = () => {
   const workspaceId = useAppSelector(getWorkspaceId);
@@ -218,7 +219,7 @@ export const useCampaingScreen = () => {
         ...(status ? { status } : {}),
         ...(imagePreview
           ? { imagePreview }
-          : { imagePreview: ['LIST', 'GALLERY'] }),
+          : { imagePreview: ['LIST', 'GALLERY', 'CUSTOM'] }),
         ...(type ? { type } : {}),
       },
       params: {
@@ -352,40 +353,63 @@ export const useCampaingScreen = () => {
 
   const revenueBreakdownData = {
     isLoading: overAllCampaignReportResponse?.isLoading,
+    totalOrderValue:
+      overAllCampaignReportResponse?.data?.data?.[0]?.totalOrderValue / 100 ?? 0,
     data: [
       {
         name: 'Self Service',
         value:
-          overAllCampaignReportResponse?.data?.data?.[0]?.orderSources?.customer
-            ?.value ?? 0,
+          overAllCampaignReportResponse?.data?.data?.[0]?.orderSources
+            ?.customer ||
+          overAllCampaignReportResponse?.data?.data?.[0]?.orderSources?.agent
+            ? (overAllCampaignReportResponse?.data?.data?.[0]?.orderSources
+                ?.customer?.value +
+                overAllCampaignReportResponse?.data?.data?.[0]?.orderSources
+                  ?.agent?.value) /
+              100
+            : 0,
       },
       {
         name: 'Field Force',
-        value:
-          overAllCampaignReportResponse?.data?.data?.[0]?.orderSources?.sales
-            ?.value ?? 0,
+        value: overAllCampaignReportResponse?.data?.data?.[0]?.orderSources
+          ?.sales?.value
+          ? overAllCampaignReportResponse?.data?.data?.[0]?.orderSources?.sales
+              ?.value / 100
+          : 0,
       },
       {
         name: 'Campaign',
-        value:
-          overAllCampaignReportResponse?.data?.data?.[0]?.orderSources?.campaign
-            ?.value ?? 0,
+        value: overAllCampaignReportResponse?.data?.data?.[0]?.orderSources
+          ?.campaign?.value
+          ? overAllCampaignReportResponse?.data?.data?.[0]?.orderSources
+              ?.campaign?.value / 100
+          : 0,
       },
     ],
   };
-
+ 
   const campaignDayWiseReport = {
     isLoading: campaignReportDayWiseResponse?.isLoading,
-    data: campaignReportDayWiseResponse?.data?.data?.map((x) => ({
-      date: x?.dateRange ? formatDateRange(x?.dateRange) : '-',
-      fieldTeam: x?.orderSources?.sales?.value ?? 0,
-      selfService: x?.orderSources?.agent?.value ?? 0,
-      campaign: x?.orderSources?.campaign?.value ?? 0,
-      totalRevenue:
-        x?.orderSources?.sales?.value +
-        x?.orderSources?.agent?.value +
-        x?.orderSources?.campaign?.value,
-    })),
+    isDataEmpty:  _.isUndefined(campaignReportDayWiseResponse?.data?.data),
+    data: campaignReportDayWiseResponse?.data?.data?.map((x) => {
+      const totalRevenue = (((x?.orderSources?.agent?.value ?? 0) + (x?.orderSources?.customer?.value ?? 0)) + (x?.orderSources?.sales?.value ?? 0) +  (x?.orderSources?.campaign?.value ?? 0)) /100 
+      return {
+        date: x?.dateRange ? formatDateRange(x?.dateRange) : '-',
+        fieldTeam: x?.orderSources?.sales?.value
+          ? x?.orderSources?.sales?.value / 100
+          : 0,
+        selfService:
+          x?.orderSources?.agent?.value || x?.orderSources?.customer?.value 
+            ? ((x?.orderSources?.agent?.value ?? 0) + (x?.orderSources?.customer?.value ?? 0)) /
+              100
+            : 0,
+        campaign: x?.orderSources?.campaign?.value
+          ? x?.orderSources?.campaign?.value / 100
+          : 0,
+        totalRevenue: totalRevenue
+      }
+
+    }),
   };
 
   return {

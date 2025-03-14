@@ -66,7 +66,7 @@
               align-items: center;
               box-sizing: border-box;
             }
-            .offlineicon{
+            .offlineicon {
               background: #9b2f0b;
               padding: 4px;
               border-radius: 4px;
@@ -226,13 +226,12 @@
     background-position: 16px 54%;
   }
 
-  .head_left{
+  .head_left {
     text-align: left;
     font-size: 14px;
     padding-left: 20px;
     border-bottom: 1px solid #d9d9d9;
   }
-  
 
   .companies_list {
     padding: 16px 24px;
@@ -422,12 +421,19 @@
     font-size: 16px;
   }
   td.nocompany_found {
-    text-align: center;
-    padding: 190px 0;
+    padding: 0;
+    justify-content: center;
+    display: flex;
+    gap: 0px;
+    height: 70vh;
+    align-items: center;
+    flex-direction: column;
     .icon {
-    display: block;
-    width: 30px;
-    margin: 0 auto;
+      display: block;
+      width: 180px;
+      margin: 0 auto;
+      height: 180px;
+      padding: 0;
     }
   }
   .sync-status {
@@ -435,5 +441,5 @@
     font-weight: bold;
     margin-left: 200px;
     font-size: 14px;
-  }  
+  }
 }

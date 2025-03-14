@@ -1,18 +1,44 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { JsonEditor } from 'json-edit-react';
+import { OnChangeFunction, JsonEditorProps } from 'json-edit-react';
 
 interface JsonEditorComponentProps {
   setUpdateJson: any;
   updateJson: any;
+  disableEdit: boolean;
 }
 
 const JsonEditorComponent: React.FC<JsonEditorComponentProps> = ({
   setUpdateJson,
   updateJson,
+  disableEdit = false,
 }) => {
+  const onChange: OnChangeFunction = ({ currentValue, newValue, name }) => {
+    if (name === 'name' || name === 'id') {
+      return currentValue;
+    }
+    return newValue;
+  };
+
+  useEffect(() => {
+    console.log('Update Json in the Editor Component : ', updateJson);
+  }, [updateJson]);
+
   return (
     <div style={{ padding: '20px' }}>
-      <JsonEditor data={updateJson} setData={setUpdateJson} />
+      <JsonEditor
+        data={updateJson}
+        setData={setUpdateJson}
+        restrictEdit={disableEdit}
+        restrictTypeSelection={disableEdit}
+        restrictDelete={disableEdit}
+        restrictAdd={disableEdit}
+        restrictDrag={disableEdit}
+        viewOnly={disableEdit}
+        onChange={onChange}
+        className={'json-editor-component'}
+        collapse={false}
+      />
     </div>
   );
 };

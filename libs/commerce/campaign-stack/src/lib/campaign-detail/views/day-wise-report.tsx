@@ -16,6 +16,7 @@ import {
 import '../campaign-detail.scss';
 import { getCalculatedAmount, getFormattedAmount } from '@zonofi/common';
 import moment from 'moment';
+import { GetString } from '@zonofi/zo-components';
 
 interface DayWiseReportProps {
   data: {
@@ -26,15 +27,14 @@ interface DayWiseReportProps {
     totalRevenue: number;
   }[];
   isDataLoading: boolean;
+  isDataEmpty: boolean;
 }
 
 export const DayWiseReport: React.FC<DayWiseReportProps> = ({
   data,
   isDataLoading,
+  isDataEmpty,
 }) => {
-  const isDataEmpty =
-    data?.length === 0 || data?.every((x) => x?.totalRevenue === 0);
-
   const renderYAxisTick = (value: number) => {
     return getCalculatedAmount(value?.toString());
   };
@@ -105,7 +105,11 @@ export const DayWiseReport: React.FC<DayWiseReportProps> = ({
         ...globalStyles.flexColAlCenterJcCenter,
       }}
     >
-      <img src={SHARED_PNGS.NoDataGraph} style={{ height: 230 }} />
+      <img
+        src={SHARED_PNGS.NoDataGraph}
+        style={{ height: 88, ...globalStyles.mB10 }}
+      />
+      <GetString text="No data to show" style={{ ...globalStyles.mL16 }} />
     </div>
   ) : (
     <ResponsiveContainer width="100%" height="90%" maxHeight={280}>

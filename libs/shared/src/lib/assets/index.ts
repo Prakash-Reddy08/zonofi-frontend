@@ -34,6 +34,7 @@ import Sms from './svgs/sms.svg';
 import TickIcon from './svgs/tick-icon.svg';
 import CrossIcon from './svgs/cross-icon.svg';
 import CloseCrossIcon from './svgs/closeCrossIcon.svg';
+import SuccessTick from './svgs/success-tick.svg';
 import CheckIconBlack from './svgs/checkIcon.svg';
 import CheckIconBlue from './svgs/check-blue-icon.svg';
 import KebabMenuIcon from './svgs/kabab-menu-icon.svg';
@@ -188,6 +189,7 @@ import AssignTeamMember from './svgs/assign-team-member.svg';
 import { ReactComponent as AssignTeamMember_ } from './svgs/assign-team-member.svg';
 import InfoIcon from './svgs/info-icon.svg';
 import { ReactComponent as KebabMenuIcon2 } from './svgs/Kebab-menu-icon.svg';
+import kebabMenuBlueIcon from './svgs/kebabMenuBlueIcon.svg';
 import InvoiceIcon from './svgs/invoices-icon.svg';
 import OrderIcon from './svgs/orders-icon.svg';
 import orderTagIcon from './svgs/orderTag-icon.svg';
@@ -270,6 +272,8 @@ import CloneIcon from './svgs/clone.svg';
 import Copy from './svgs/copy-icon.svg';
 import CheckIcon from './svgs/Check.svg';
 import EditPencilIcon from './svgs/edit.svg';
+import EnableIcon from './svgs/enableIcon.svg';
+import DisableIcon from './svgs/disableIcon.svg';
 import superAdminUpdateIcon from './svgs/adminVector.svg';
 import superAdminRewindIcon from './svgs/Rewind.svg';
 import SampleProductIcon from './svgs/sample-product-icon.svg';
@@ -364,10 +368,12 @@ import BankAccount from './svgs/bankAccount.svg';
 import Upi from './svgs/upi.svg';
 import { ReactComponent as CloudUpload } from './svgs/cloudUplaod.svg';
 import { ReactComponent as VerificationSuccess } from './svgs/verification-success.svg';
-import ErrorIconRed from './svgs/error-icon-red.svg';
+import { ReactComponent as ErrorIconRed } from './svgs/error-icon-red.svg';
 import zoeyIcon from './svgs/zoey-icon.svg';
 import NoDataGraph from './pngs/no-data-graph.png';
 import { ReactComponent as ZoeyIconComponent } from './svgs/zoey-icon.svg';
+import WhatsAppGrid from './pngs/whatsapp-grid.png';
+import BulbIcon from './svgs/bulb.svg'
 
 export const SHARED_PNGS = {
   DefaultSize: DefaultSize,
@@ -378,13 +384,14 @@ export const SHARED_PNGS = {
   CheckoutPng: CheckoutPng,
   Delete: Delete,
   Disconnect: Disconnect,
-  NoDataGraph: NoDataGraph
+  NoDataGraph: NoDataGraph,
+  WhatsAppGrid: WhatsAppGrid,
 };
 
 export const SHARED_SVGS = {
   ClickIcon: ClickIcon,
   ColumnIcon: ColumnIcon,
-
+  BulbIcon,
   RoiIcon: RoiIcon,
   DownArrowBlue: DownArrowBlue,
   ListView: ListView,
@@ -401,6 +408,8 @@ export const SHARED_SVGS = {
   CheckIcon: CheckIcon,
   EditPencilIcon: EditPencilIcon,
   EditPencilIconWhite: EditPencilIconWhite,
+  EnableIcon,
+  DisableIcon,
   DocumentColor,
   DownloadComponent,
   // DownloadOutlineIcon,
@@ -409,6 +418,7 @@ export const SHARED_SVGS = {
   BackArrowLT: BackArrowLT,
   LocationIcon: LocationIcon,
   InvoiceDoc: InvoiceDoc,
+  SuccessTick: SuccessTick,
   Navigation: Navigation,
   PaymentCollect: PaymentCollect,
   LocationNotAvilable: LocationNotAvilable,
@@ -639,6 +649,7 @@ export const SHARED_SVGS = {
   AssignTeamMember_: AssignTeamMember_,
   InfoIcon,
   KebabMenuIcon2,
+  kebabMenuBlueIcon,
   AcceptTick,
   searchIcon,
   InvoiceIcon,

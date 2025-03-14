@@ -3,12 +3,14 @@ import './customers.scss';
 import { ZO_SVGS } from '../../assets/svg';
 import { ZO_SYNC_PNGS } from '../../assets/png';
 import Pagination from '../pagination/pagination';
+import { useNavigate } from 'react-router-dom';
 import {
   getSelectedErpType,
   getUserData,
   getWorkspaceId,
   ListErpUploadsStatus,
   useAppSelector,
+  useGetErpColumnMappingMutation,
   useLazyGetUploadBatchUploadQuery,
   useListErpUploadsMutation,
 } from '@zonofi/sync-store';
@@ -36,6 +38,9 @@ export const Customers: React.FC = () => {
   const erpSystemCode = useAppSelector(getSelectedErpType);
   const [isOnline, setIsOnline] = useState(navigator.onLine);
   const [loading, setLoading] = useState<boolean>(false);
+  const [isCustomerMapped, setIsCustomerMapped] = useState(false);
+  const [erpColumnMapping] = useGetErpColumnMappingMutation();
+  const navigate = useNavigate();
   const [customerRecords, setCustomerRecords] = useState<Customer[]>(() => {
     const savedProducts = sessionStorage.getItem('customers');
     return savedProducts ? JSON.parse(savedProducts) : [];
@@ -49,8 +54,8 @@ export const Customers: React.FC = () => {
   const [tempStatusFilter, setTempStatusFilter] = useState<
     'all' | 'failed' | 'successful'
   >('all');
-    const [currentPage, setCurrentPage] = useState(1);
-    const [totalPages, setTotalPages] = useState(1);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
 
   const applyFilter = () => {
     setStatusFilter(tempStatusFilter);
@@ -76,8 +81,6 @@ export const Customers: React.FC = () => {
       return ledger.status === ListErpUploadsStatus.SUCCESSFUL;
     return true;
   });
-
-  
 
   useEffect(() => {
     const updateOnlineStatus = () => {
@@ -284,7 +287,7 @@ export const Customers: React.FC = () => {
 
   const fetchCustomerDetails = async () => {
     setLoading(true);
-  
+
     try {
       const params: any = {
         pageNo: currentPage,
@@ -293,9 +296,9 @@ export const Customers: React.FC = () => {
         erpSystemCode,
         sellerWorkspaceId,
       };
-  
+
       const response = await getUploadBatchDetails({ params });
-  
+
       const customers: Customer[] =
         response?.data?.records?.map((item: any) => {
           const suggestedMapping = item?.mapping_suggested?.[0] || {};
@@ -309,9 +312,9 @@ export const Customers: React.FC = () => {
             customerCode: suggestedMapping?.distributorCode || '-',
           };
         }) || [];
-  
+
       setCustomerRecords(customers);
-      setTotalPages(Math.ceil(response.data.totalRecords / 10))
+      setTotalPages(Math.ceil(response.data.totalRecords / 10));
     } catch (error) {
       console.error('Error fetching batch details:', error);
       setCustomerRecords([]);
@@ -319,11 +322,11 @@ export const Customers: React.FC = () => {
       setLoading(false);
     }
   };
-  
-    useEffect(() => {
-      fetchCustomerDetails();
-    }, [currentPage]); 
-  
+
+  useEffect(() => {
+    fetchCustomerDetails();
+  }, [currentPage]);
+
   // useEffect(() => {
   //   const fetchCustomerDetails = () => {
   //     setLoading(true);
@@ -423,7 +426,7 @@ export const Customers: React.FC = () => {
           customerCode: item?.mapping_suggested?.distributorCode || '-',
         })) || [];
       setCustomerRecords(customers);
-      setTotalPages(Math.ceil(response.data.totalRecords / 10))
+      setTotalPages(Math.ceil(response.data.totalRecords / 10));
     } catch (error) {
       console.error('Error fetching batch details:', error);
       setCustomerRecords([]);
@@ -433,10 +436,64 @@ export const Customers: React.FC = () => {
   };
 
   useEffect(() => {
+    if (erpSystemCode !== 'CUSTOM') {
+      setIsCustomerMapped(true);
+    } else {
+      const handleCheckCustomerMapping = async () => {
+        try {
+          const response = await erpColumnMapping({
+            params: {
+              master: 'CUSTOMER_MASTER',
+              workspaceId,
+            },
+          }).unwrap();
+
+          setIsCustomerMapped(response?.isMapped === true);
+        } catch (error) {
+          console.error('Error fetching CUSTOMER_MASTER mapping:', error);
+        }
+      };
+
+      handleCheckCustomerMapping();
+    }
+  }, [workspaceId, erpSystemCode]);
+
+  useEffect(() => {
     listCustomerCall();
   }, []);
 
-  return (
+  const handleNavigation = () => {
+    navigate('/home?screen=settings');
+  };
+
+  return !isCustomerMapped ? (
+    <div className="top_notMapped">
+      <h2>Customers</h2>
+      <div className="customerNotMapped">
+        <div className="icon_notMapped">
+          <img src={ZO_SVGS.customers_notMapped} />
+        </div>
+        <div className="notMapped_text">
+          <h2>Customer Masters Setup Pending</h2>
+          <h3>It seems you haven’t provided column mapping for Customers.</h3>
+          <h3>
+            Go to{' '}
+            <span
+              onClick={handleNavigation}
+              style={{
+                color: '#32A7E8',
+                textDecoration: 'underline',
+                cursor: 'pointer',
+              }}
+            >
+              Settings Column Mapping
+            </span>{' '}
+            to set it up.
+          </h3>
+        </div>
+      </div>
+    </div>
+  ) : (
     <div className="masters">
       {erpSystemCode === 'TALLY' ? (
         <div className="masters_top_sec">
@@ -492,7 +549,7 @@ export const Customers: React.FC = () => {
           <div className="left">
             <p>{filteredProductRecords.length} Customers Found</p>
           </div>
-          <div className='filter'>
+          <div className="filter">
             <Popup
               ref={popupRef}
               trigger={
@@ -593,7 +650,6 @@ export const Customers: React.FC = () => {
                 <th>Firm Name</th>
                 <th>GST Number</th>
                 <th>Mobile Number</th>
-                {/* <th>customer Code</th> */}
                 <th>Status</th>
               </tr>
             </thead>
@@ -618,7 +674,6 @@ export const Customers: React.FC = () => {
                     <td>{customer.firmName}</td>
                     <td>{customer.gstNumber}</td>
                     <td>{customer.mobileNumber}</td>
-                    {/* <td>{customer.customerCode}</td> */}
                     <td>{getStatusTag(customer.status)}</td>
                   </tr>
                 ))}

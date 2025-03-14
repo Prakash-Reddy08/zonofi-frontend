@@ -242,10 +242,11 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
       }, {} as Record<string, any>);
     }
 
-    const filterCFAData = formData?.allCfa?.filter(
-      (item) => item?.divisionCodes && item?.divisionCodes?.length > 0
-    );
-
+    const filterCFAData = Array.isArray(formData?.allCfa)
+    ? formData.allCfa.filter(
+        (item) => item?.divisionCodes && item?.divisionCodes?.length > 0
+      )
+    : [];
     let newCustomer: CreateCustomerRequest = {
       senderWorkspaceId: workspaceId,
       phone: '091' + formData?.mobile,

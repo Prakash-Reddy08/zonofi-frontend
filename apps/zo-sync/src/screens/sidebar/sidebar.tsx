@@ -41,25 +41,37 @@ export const Sidebar: React.FC<SidebarProps> = ({ setCurrScreen }) => {
   };
 
   const onLogout = () => {
-    dispatch(logOut());
-    // @ts-ignore
-    window.electron?.getPreferences()?.then((pref) => {
-      console.log('Preferences Response:', pref);
-      // @ts-ignore
-      window.electron
-        .setPreferences({
+     // @ts-ignore
+    if (!window.electron) {
+      console.warn('Electron not available, skipping preference update.');
+      dispatch(logOut());
+      navigate('/');
+      return;
+    }
+   // @ts-ignore
+    window.electron
+      .getPreferences()
+      .then((pref) => {
+        console.log('Preferences Response:', pref);
+         // @ts-ignore
+        return window.electron.setPreferences({
           ...pref,
           userData: undefined,
-        })
-        .then((res) => {
-          console.log('Preferences updated on logout:', res);
-          navigate('/');
-        })
-        .catch((err) => {
-          console.error('Error updating preferences on logout:', err);
         });
-    });
+      })
+      .then((res) => {
+        console.log('Preferences updated on logout:', res);
+        dispatch(logOut());
+        navigate('/');
+      })
+      .catch((err) => {
+        console.error('Error updating preferences on logout:', err);
+        dispatch(logOut());
+        navigate('/');
+      });
   };
+  
+  
 
   useEffect(() => {}, []);
 

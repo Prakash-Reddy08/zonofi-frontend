@@ -10,6 +10,7 @@ import {
 } from 'recharts';
 import { ChartSkeleton, SHARED_PNGS, globalStyles } from '@zonofi/shared';
 import '../campaign-detail.scss';
+import { GetString } from '@zonofi/zo-components';
 
 const COLORS = ['#3B82F6', '#F6B53B', '#983BF6', '#01C664', '#FE6A35'];
 
@@ -193,7 +194,11 @@ export const CampaignFunnel: React.FC<CampaignFunnelProps> = ({
         ...globalStyles.flexColAlCenterJcCenter,
       }}
     >
-      <img src={SHARED_PNGS.NoDataGraph} style={{ height: 350 }} />
+      <img
+        src={SHARED_PNGS.NoDataGraph}
+        style={{ height: 88, ...globalStyles.mB10}}
+      />
+      <GetString text="No data to show" style={{...globalStyles.mL16}} />
     </div>
   ) : (
     <ResponsiveContainer width="100%" height={450}>

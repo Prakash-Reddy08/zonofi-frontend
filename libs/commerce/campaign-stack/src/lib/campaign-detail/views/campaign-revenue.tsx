@@ -9,8 +9,9 @@ import {
   Tooltip,
   ResponsiveContainer,
 } from 'recharts';
-import '../campaign-detail.scss'
+import '../campaign-detail.scss';
 import { getCalculatedAmount } from '@zonofi/common';
+import { GetString } from '@zonofi/zo-components';
 
 interface CampaignRevenueProps {
   data: {
@@ -27,8 +28,8 @@ export const CampaignRevenue: React.FC<CampaignRevenueProps> = ({
   const isDataEmpty = data?.every((x) => x?.revenue === 0);
 
   const renderYAxisTick = (value: number) => {
-     return getCalculatedAmount(value?.toString())
-  }
+    return getCalculatedAmount(value?.toString());
+  };
 
   return isDataLoading ? (
     <div className="campaign-list-skeleton-loader">
@@ -43,7 +44,11 @@ export const CampaignRevenue: React.FC<CampaignRevenueProps> = ({
         ...globalStyles.flexColAlCenterJcCenter,
       }}
     >
-      <img src={SHARED_PNGS.NoDataGraph} style={{ height: 230 }} />
+      <img
+        src={SHARED_PNGS.NoDataGraph}
+        style={{ height: 88, ...globalStyles.mB10 }}
+      />
+      <GetString text="No data to show" style={{...globalStyles.mL16}} />
     </div>
   ) : (
     <ResponsiveContainer

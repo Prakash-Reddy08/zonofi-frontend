@@ -115,10 +115,6 @@ const ThreadItemView: React.FC<ThreadItemProps> = ({
           onActiveCheckIn?.();
           return;
         }
-        if (!isCheckedIn) {
-          checkLocationPermission();
-          return; // Exit early to prevent further navigation
-        }
       }
     }
 

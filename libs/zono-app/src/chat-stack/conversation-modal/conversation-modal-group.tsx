@@ -66,6 +66,7 @@ export const ConversationModalGroup = forwardRef(
     const invoiceDownloadModalRef = React.useRef<BottomSheetModal>(null);
     const collectPaymentModalRef = React.useRef<BottomSheetModal>(null);
     const checkoutModalRef = React.useRef<BottomSheetModal>(null);
+    const [checkoutOnBack, setCheckoutOnBack] = React.useState(false);
     const [isOpenImageModal, setIsOpenImageModal] = React.useState(false);
     const [selectedImage, setSelectedImage] = React.useState('');
     const [uploadActionType, setUploadActionType] =
@@ -86,16 +87,24 @@ export const ConversationModalGroup = forwardRef(
         // @ts-ignore
         navigation.navigate(ZONOAPPROUTES.SALES_STACK, {
           screen: ZONOAPPROUTES.CHECKIN_SCREEN,
+          params: {
+            isOpenChatAction: true,
+          },
         });
       },
     });
-    const onCheckInOrOut = React.useCallback(() => {
-      if (!isCustomerCheckedIn) {
-        checkLocationPermission();
-      } else {
-        checkoutModalRef.current?.present();
-      }
-    }, [isCustomerCheckedIn]);
+    const onCheckInOrOut = React.useCallback(
+      (onBackPress?: boolean) => {
+        if (!isCustomerCheckedIn) {
+          checkLocationPermission();
+        } else {
+          checkoutModalRef.current?.present();
+          console.log({ onBackPress });
+          setCheckoutOnBack(onBackPress || false);
+        }
+      },
+      [checkLocationPermission, isCustomerCheckedIn]
+    );
 
     const onUploadNavigate = (file: {
       uri: string;
@@ -270,10 +279,12 @@ export const ConversationModalGroup = forwardRef(
 
     const onTripCheckoutSuccess = () => {
       checkoutModalRef.current?.dismiss();
-      // @ts-ignore
-      navigation.navigate(ZONOAPPROUTES.BOTTOM_NAVIGATION_STACK, {
-        screen: ZONOAPPROUTES.THREAD_SCREEN,
-      });
+      console.log({ fromBack: checkoutOnBack });
+      if (checkoutOnBack)
+        // @ts-ignore
+        navigation.navigate(ZONOAPPROUTES.BOTTOM_NAVIGATION_STACK, {
+          screen: ZONOAPPROUTES.THREAD_SCREEN,
+        });
     };
 
     return (

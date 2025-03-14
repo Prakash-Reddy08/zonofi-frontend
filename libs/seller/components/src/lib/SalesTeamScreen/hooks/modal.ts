@@ -1,4 +1,4 @@
-import { ClockInRecord, VisitResponse } from '@zonofi/seller-rtk-store';
+import { ClockInRecord, VisitResponse, VisitsRes, VisitsV2Res } from '@zonofi/seller-rtk-store';
 
 interface LatLngData {
   id: string;
@@ -20,7 +20,7 @@ export interface UseActivityTabState {
   isCustomerDetailsDrawerOpen: boolean;
   selectedId: string;
   updateCustomer: string;
-  visitDataList: VisitResponse[]
+  VisitsRes: VisitsV2Res[];
   updatedLatLng: {
     id: string;
     name: string;

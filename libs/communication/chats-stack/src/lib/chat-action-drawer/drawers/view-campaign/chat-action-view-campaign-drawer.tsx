@@ -15,7 +15,8 @@ import {
   updateActionToastDataVisibility,
   MultiToastType,
 } from '@zonofi/seller-rtk-store';
-import { CampaignAnalytics } from './section/campaign-analytics';
+import { Analytics } from './views/analytics';
+import { CampaignTabs } from './section/campaign-tabs';
 import { CampaignCustomers } from './section/campaign-customers';
 import { CampaignProducts } from './section/campaign-products';
 import { useCustomersList } from './hooks/useCustomersList';
@@ -55,7 +56,6 @@ export const ChatActionViewCampaignDrawer: React.FC<{
     setActionType,
     selectedTab,
     setSelectedTab,
-    tabs,
     recentAddedCustomerIds,
     recentAddedProductIds,
     setRecentAddedCustomerIds,
@@ -144,7 +144,6 @@ export const ChatActionViewCampaignDrawer: React.FC<{
     <main className="view-campaign-container">
       <div
         className="view-campaign-detail"
-        style={{ margin: openCampaignDrawer ? 0 : 8 }}
       >
         <CampaignDetailHeader
           campaginDetails={campaginDetails}
@@ -180,12 +179,16 @@ export const ChatActionViewCampaignDrawer: React.FC<{
         )}
 
         <div className="view-campaign-detail-content">
-          <CampaignAnalytics campaginDetails={campaginDetails} />
+          <CampaignTabs
+            selectedTab={selectedTab}
+            setSelectedTab={setSelectedTab}
+          />
+          {selectedTab === 'Analytics' && <Analytics data={campaginDetails} />}
+
           {selectedTab === 'Customers' && (
             <CampaignCustomers
               selectedTab={selectedTab}
               setSelectedTab={setSelectedTab}
-              tabs={tabs}
               {...customersData}
               onAddCustomers={() => {
                 setActionType(CampaignActionType.CUSTOMER_EDIT);
@@ -200,7 +203,6 @@ export const ChatActionViewCampaignDrawer: React.FC<{
               selectedTab={selectedTab}
               isRefreshing={isRefreshing}
               setSelectedTab={setSelectedTab}
-              tabs={tabs}
               onAddProducts={() => {
                 setActionType(CampaignActionType.PRODUCT_EDIT);
                 setOpenCampaignDrawer(true);

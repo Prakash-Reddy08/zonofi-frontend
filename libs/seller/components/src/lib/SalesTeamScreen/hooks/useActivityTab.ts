@@ -9,7 +9,7 @@ import {
   useCustomerLocationUpdateMutation,
   useLazyClockInHistoryQuery,
   useDownloadSalesmenReportMutation,
-  useLazyGetVisitsQuery,
+  useLazyGetWebVisitsQuery,
   VisitResponse,
   DocumentMimeTypes,
 } from '@zonofi/seller-rtk-store';
@@ -70,7 +70,7 @@ export const useActivityTab = (): UseActivityTabState => {
   );
   const workSpace = useAppSelector(getWorkspace);
   const [getUserColckIn, userColckInRes] = useLazyClockInHistoryQuery();
-  const [getUserActivityReq, useActivityRes] = useLazyGetVisitsQuery();
+  const [getUserActivityReq, useActivityRes] = useLazyGetWebVisitsQuery();
   const [updateLatLng] = useCustomerLocationUpdateMutation();
   const setDateSelectionRange = (val: { startDate: Date; endDate: Date }) => {
     dispatch(
@@ -183,26 +183,32 @@ export const useActivityTab = (): UseActivityTabState => {
 
   useEffect(() => {
     if (!useActivityRes.isFetching && useActivityRes.isSuccess) {
-      const data = useActivityRes?.data?.visits?.reduce((acc, data) => {
-        const date = moment(data?.visitedDateTime).format('YYYY-MM-DD');
-        if (acc[date]) {
-          acc[date].push(data);
-        } else {
-          acc[date] = [data];
-        }
+      const data = useActivityRes?.data
+        ?.map((x) => x?.visits)
+        .flat()
+        ?.reduce((acc, data) => {
+          const date = moment(data?.visitedDateTime).format('YYYY-MM-DD');
+          if (acc[date]) {
+            acc[date].push(data);
+          } else {
+            acc[date] = [data];
+          }
 
-        return acc;
-      }, {});
+          return acc;
+        }, {});
       setUserVisitActivity(data);
 
-      const latlong = useActivityRes?.data?.visits?.map((visit) => ({
-        id: visit.id,
-        pinIcon: getLocationStatus(visit.locationStatus),
-        name: visit.customerDetails.name,
-        date: moment(visit.visitedDateTime).format('DD MMM YYYY'),
-        time: moment(visit.visitedDateTime).format('h:mm A'),
-        latAndLng: { lat: Number(visit.lat), lng: Number(visit.lng) },
-      }));
+      const latlong = useActivityRes?.data
+        ?.map((x) => x?.visits)
+        .flat()
+        ?.map((visit) => ({
+          id: visit.id,
+          pinIcon: getLocationStatus(visit.locationStatus),
+          name: visit.customerDetails.name,
+          date: moment(visit.visitedDateTime).format('DD MMM YYYY'),
+          time: moment(visit.visitedDateTime).format('h:mm A'),
+          latAndLng: { lat: Number(visit.lat), lng: Number(visit.lng) },
+        }));
       setLatLngData(latlong);
     }
   }, [useActivityRes]);
@@ -241,7 +247,9 @@ export const useActivityTab = (): UseActivityTabState => {
   }, [downloadSalesmenDetailsResponse]);
 
   useEffect(() => {
-    const data = useActivityRes?.data?.visits
+    const data = useActivityRes?.data
+      ?.map((x) => x?.visits)
+      .flat()
       ?.filter((visit) => visit.id === updateCustomer)
       .map((item) => ({ lat: Number(item?.lat), lng: Number(item?.lng) }))[0];
     setUpdateCustomerLatLng(data);
@@ -254,7 +262,7 @@ export const useActivityTab = (): UseActivityTabState => {
 
     fetchLocation();
   }, [updateCustomer]);
-  const visitDataList = useActivityRes?.data?.visits;
+  const VisitsRes = useActivityRes?.data;
   return {
     latLngData,
     modifyLocation,
@@ -271,7 +279,7 @@ export const useActivityTab = (): UseActivityTabState => {
     setSelectedId,
     setIsCustomerDetailsDrawerOpen,
     getVisitData,
-    visitDataList,
+    VisitsRes,
     setModifyLocation,
     setPopup,
     incrementDate,

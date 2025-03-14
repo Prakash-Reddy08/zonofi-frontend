@@ -97,6 +97,7 @@ const OrderTagComponent: React.FC<OrderTagProps> = ({
         workspaceId: principalWorkspaceDetails?.sellerId,
         sellerWorkspaceId: principalWorkspaceDetails?.sellerId,
         name: newTag,
+        isStatic: true
       });
     }
     setPopup({
