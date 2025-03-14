@@ -102,9 +102,9 @@ export const ConversationScreen: React.FC<
     onIssueThreadCreateSuccess
   );
 
-  const onCheckInOrOut = (fromBack?: boolean) => {
+  const onCheckInOrOut = React.useCallback((fromBack?: boolean) => {
     ref.current?.onCheckInOrOut(fromBack);
-  };
+  }, []);
 
   const onGoBack = React.useCallback(() => {
     if (isSales && isCustomerThread && isCheckedIn) {
@@ -354,14 +354,12 @@ export const ConversationScreen: React.FC<
     }
   }, [action, distributorIssueAction, loggedInUser]);
 
-  useFocusEffect(
-    useCallback(() => {
-      if (open) {
-        handleChatAction();
-      }
-      handleMessageAction();
-    }, [open, handleChatAction, handleMessageAction])
-  );
+  useEffect(() => {
+    if (open) {
+      handleChatAction();
+    }
+    handleMessageAction();
+  }, [open, handleChatAction, handleMessageAction]);
 
   const getCart = useCallback(() => {
     if (isCustomerThread) {
