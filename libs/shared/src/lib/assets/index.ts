@@ -372,6 +372,8 @@ import { ReactComponent as ErrorIconRed } from './svgs/error-icon-red.svg';
 import zoeyIcon from './svgs/zoey-icon.svg';
 import NoDataGraph from './pngs/no-data-graph.png';
 import { ReactComponent as ZoeyIconComponent } from './svgs/zoey-icon.svg';
+import WhatsAppGrid from './pngs/whatsapp-grid.png';
+import BulbIcon from './svgs/bulb.svg'
 
 export const SHARED_PNGS = {
   DefaultSize: DefaultSize,
@@ -383,12 +385,13 @@ export const SHARED_PNGS = {
   Delete: Delete,
   Disconnect: Disconnect,
   NoDataGraph: NoDataGraph,
+  WhatsAppGrid: WhatsAppGrid,
 };
 
 export const SHARED_SVGS = {
   ClickIcon: ClickIcon,
   ColumnIcon: ColumnIcon,
-
+  BulbIcon,
   RoiIcon: RoiIcon,
   DownArrowBlue: DownArrowBlue,
   ListView: ListView,
