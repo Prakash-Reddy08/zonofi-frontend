@@ -711,7 +711,7 @@ export const TemplateForm: React.FC<TemplateFormProps> = ({
         <Grid item xs={12} md={4}>
           <TextField
             label="Template Name"
-            fullWidth
+            fullWidth // Ensures the TextField takes the full width of the Grid item
             value={templateName}
             onChange={(e) => handleTemplateNameChange(e.target.value)}
             disabled={isMetadataDisabled}
@@ -723,7 +723,7 @@ export const TemplateForm: React.FC<TemplateFormProps> = ({
         {/* Template Language */}
         <Grid item xs={12} md={4}>
           <FormControl
-            fullWidth
+            fullWidth // Ensures the FormControl takes the full width of the Grid item
             variant="outlined"
             disabled={isMetadataDisabled}
             required={isAddMode}
@@ -735,6 +735,7 @@ export const TemplateForm: React.FC<TemplateFormProps> = ({
                 handleTemplateLanguageChange(e.target.value as Languages)
               }
               label="Template Language"
+              fullWidth // Ensures the Select takes the full width of the FormControl
             >
               <MenuItem value="en">English</MenuItem>
               <MenuItem value="hi">Hindi</MenuItem>
@@ -746,7 +747,7 @@ export const TemplateForm: React.FC<TemplateFormProps> = ({
         {/* Template Category */}
         <Grid item xs={12} md={4}>
           <FormControl
-            fullWidth
+            fullWidth // Ensures the FormControl takes the full width of the Grid item
             variant="outlined"
             disabled={isMetadataDisabled}
             required={isAddMode}
@@ -758,6 +759,7 @@ export const TemplateForm: React.FC<TemplateFormProps> = ({
                 handleTemplateCategoryChange(e.target.value as TemplateCategory)
               }
               label="Template Category"
+              fullWidth // Ensures the Select takes the full width of the FormControl
             >
               <MenuItem value="MARKETING">Marketing</MenuItem>
               <MenuItem value="UTILITY">Utility</MenuItem>
@@ -775,6 +777,7 @@ export const TemplateForm: React.FC<TemplateFormProps> = ({
                 value={selectedComponentType || ''}
                 onChange={(e) => setSelectedComponentType(e.target.value)}
                 label="Add Component"
+                fullWidth // Ensures the Select takes the full width of the FormControl
               >
                 <MenuItem value="BODY" disabled={isBodyDisabled}>
                   Body
@@ -809,26 +812,29 @@ export const TemplateForm: React.FC<TemplateFormProps> = ({
         </Grid>
 
         {selectedComponentType === 'BODY' && (
-          <TextField
-            label="Body Text"
-            fullWidth
-            multiline
-            rows={3}
-            value={newComponentText}
-            onChange={(e) => setNewComponentText(e.target.value)}
-            variant="outlined"
-            margin="normal"
-          />
+          <Grid item xs={12}>
+            <TextField
+              label="Body Text"
+              fullWidth // Ensures the TextField takes the full width of the Grid item
+              multiline
+              rows={3}
+              value={newComponentText}
+              onChange={(e) => setNewComponentText(e.target.value)}
+              variant="outlined"
+              margin="normal"
+            />
+          </Grid>
         )}
 
         {selectedComponentType === 'HEADER' && (
-          <>
+          <Grid item xs={12}>
             <FormControl fullWidth variant="outlined" margin="normal">
               <InputLabel>Header Format</InputLabel>
               <Select
                 value={newComponentFormat || ''}
                 onChange={(e) => setNewComponentFormat(e.target.value)}
                 label="Header Format"
+                fullWidth // Ensures the Select takes the full width of the FormControl
               >
                 <MenuItem value="TEXT" disabled={isTextFormatDisabled}>
                   Text
@@ -851,7 +857,7 @@ export const TemplateForm: React.FC<TemplateFormProps> = ({
             {newComponentFormat === 'TEXT' && (
               <TextField
                 label="Header Text"
-                fullWidth
+                fullWidth // Ensures the TextField takes the full width of the Grid item
                 value={newComponentText}
                 onChange={(e) => setNewComponentText(e.target.value)}
                 variant="outlined"
@@ -885,28 +891,31 @@ export const TemplateForm: React.FC<TemplateFormProps> = ({
               style={{ display: 'none' }}
               onChange={handleFileUpload}
             />
-          </>
+          </Grid>
         )}
 
         {selectedComponentType === 'FOOTER' && (
-          <TextField
-            label="Footer Text"
-            fullWidth
-            value={newComponentText}
-            onChange={(e) => setNewComponentText(e.target.value)}
-            variant="outlined"
-            margin="normal"
-          />
+          <Grid item xs={12}>
+            <TextField
+              label="Footer Text"
+              fullWidth // Ensures the TextField takes the full width of the Grid item
+              value={newComponentText}
+              onChange={(e) => setNewComponentText(e.target.value)}
+              variant="outlined"
+              margin="normal"
+            />
+          </Grid>
         )}
 
         {selectedComponentType === 'BUTTONS' && (
-          <>
+          <Grid item xs={12}>
             <FormControl fullWidth variant="outlined" margin="normal">
               <InputLabel>Button Type</InputLabel>
               <Select
                 value={newButtonType || ''}
                 onChange={(e) => setNewButtonType(e.target.value)}
                 label="Button Type"
+                fullWidth // Ensures the Select takes the full width of the FormControl
               >
                 <MenuItem value="URL" disabled={isURLButtonsDisabled}>
                   URL
@@ -922,7 +931,7 @@ export const TemplateForm: React.FC<TemplateFormProps> = ({
 
             <TextField
               label="Button Text"
-              fullWidth
+              fullWidth // Ensures the TextField takes the full width of the Grid item
               value={newButtonText}
               onChange={(e) => setNewButtonText(e.target.value)}
               variant="outlined"
@@ -932,14 +941,14 @@ export const TemplateForm: React.FC<TemplateFormProps> = ({
             {newButtonType === 'URL' && (
               <TextField
                 label="URL"
-                fullWidth
+                fullWidth // Ensures the TextField takes the full width of the Grid item
                 value={newButtonUrl}
                 onChange={(e) => setNewButtonUrl(e.target.value)}
                 variant="outlined"
                 margin="normal"
               />
             )}
-          </>
+          </Grid>
         )}
 
         {/* Render Components */}
@@ -975,7 +984,7 @@ export const TemplateForm: React.FC<TemplateFormProps> = ({
                     </Box>
                     <TextField
                       label="Text"
-                      fullWidth
+                      fullWidth // Ensures the TextField takes the full width of the Box
                       multiline
                       rows={3}
                       value={component?.text || ''}
@@ -1001,7 +1010,7 @@ export const TemplateForm: React.FC<TemplateFormProps> = ({
                           mb={1}
                         >
                           <TextField
-                            fullWidth
+                            fullWidth // Ensures the TextField takes the full width of the Box
                             label={`Example ${exampleIndex + 1}`}
                             value={example}
                             onChange={(e) =>
@@ -1063,7 +1072,7 @@ export const TemplateForm: React.FC<TemplateFormProps> = ({
                       </IconButton>
                     </Box>
                     <FormControl
-                      fullWidth
+                      fullWidth // Ensures the FormControl takes the full width of the Box
                       variant="outlined"
                       margin="normal"
                       disabled={isComponentDisabled}
@@ -1076,6 +1085,7 @@ export const TemplateForm: React.FC<TemplateFormProps> = ({
                           handleFormatChange(componentIndex, e.target.value)
                         }
                         label="Format"
+                        fullWidth // Ensures the Select takes the full width of the FormControl
                       >
                         <MenuItem value="TEXT" disabled={isTextFormatDisabled}>
                           Text
@@ -1110,7 +1120,7 @@ export const TemplateForm: React.FC<TemplateFormProps> = ({
                     {component?.format === 'TEXT' && (
                       <TextField
                         label="Header Text"
-                        fullWidth
+                        fullWidth // Ensures the TextField takes the full width of the Box
                         value={component?.text || ''}
                         onChange={(e) =>
                           handleTextChange(componentIndex, e.target.value)
@@ -1143,7 +1153,7 @@ export const TemplateForm: React.FC<TemplateFormProps> = ({
                           mb={1}
                         >
                           <TextField
-                            fullWidth
+                            fullWidth // Ensures the TextField takes the full width of the Box
                             label={`Example ${exampleIndex + 1}`}
                             value={example}
                             onChange={(e) =>
@@ -1209,7 +1219,7 @@ export const TemplateForm: React.FC<TemplateFormProps> = ({
                     </Box>
                     <TextField
                       label="Footer Text"
-                      fullWidth
+                      fullWidth // Ensures the TextField takes the full width of the Box
                       value={component?.text || ''}
                       onChange={(e) =>
                         handleTextChange(componentIndex, e.target.value)
@@ -1255,7 +1265,7 @@ export const TemplateForm: React.FC<TemplateFormProps> = ({
                         </Typography>
 
                         <FormControl
-                          fullWidth
+                          fullWidth // Ensures the FormControl takes the full width of the Box
                           variant="outlined"
                           margin="normal"
                           disabled={isComponentDisabled}
@@ -1273,6 +1283,7 @@ export const TemplateForm: React.FC<TemplateFormProps> = ({
                               )
                             }
                             label="Button Type"
+                            fullWidth // Ensures the Select takes the full width of the FormControl
                           >
                             <MenuItem value="URL">URL</MenuItem>
                             <MenuItem value="QUICK_REPLY">Quick Reply</MenuItem>
@@ -1281,7 +1292,7 @@ export const TemplateForm: React.FC<TemplateFormProps> = ({
 
                         <TextField
                           label="Button Text"
-                          fullWidth
+                          fullWidth // Ensures the TextField takes the full width of the Box
                           value={button.text || ''}
                           onChange={(e) =>
                             handleButtonChange(
@@ -1300,7 +1311,7 @@ export const TemplateForm: React.FC<TemplateFormProps> = ({
                         {button.type === 'URL' && (
                           <TextField
                             label="URL"
-                            fullWidth
+                            fullWidth // Ensures the TextField takes the full width of the Box
                             value={button.url || ''}
                             onChange={(e) =>
                               handleButtonChange(
@@ -1334,7 +1345,7 @@ export const TemplateForm: React.FC<TemplateFormProps> = ({
                             mb={1}
                           >
                             <TextField
-                              fullWidth
+                              fullWidth // Ensures the TextField takes the full width of the Box
                               label={`Example ${exampleIndex + 1}`}
                               value={example}
                               onChange={(e) =>
