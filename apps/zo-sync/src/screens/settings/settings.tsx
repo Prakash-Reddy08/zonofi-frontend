@@ -74,7 +74,7 @@ export const Settings: React.FC = () => {
               <p>
                 {selectedErpType === 'CUSTOM'
                   ? 'Choose a folder on your system to sync files, set frequency type and sync.'
-                  : 'Setup host & port, sync frequency, which kind of vouchers to sync'}
+                  : 'Configure sync settings, set up imports, and manage exports seamlessly.'}
               </p>
             </div>
             <form onSubmit={handleSubmit}>
