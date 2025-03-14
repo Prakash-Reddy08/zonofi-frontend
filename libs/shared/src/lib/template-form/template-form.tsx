@@ -600,10 +600,22 @@ export const TemplateForm: React.FC<TemplateFormProps> = ({
             []
         )
       );
-
-      // Mark initialization as complete
-      isInitializedRef.current = true;
+    } else {
+      dispatch(updateTemplateName(''));
+      dispatch(updateTemplateLanguage(''));
+      dispatch(updateTemplateCategory(''));
+      dispatch(
+        updateTemplateComponents([
+          {
+            type: ComponentTypeEnum.BODY,
+            text: '',
+            example: { body_text: [['']] },
+          },
+        ])
+      );
     }
+    // Mark initialization as complete
+    isInitializedRef.current = true;
   }, [templateDetails]); // Only depends on templateDetails // Removed cleanup function
 
   useEffect(() => {
@@ -634,7 +646,11 @@ export const TemplateForm: React.FC<TemplateFormProps> = ({
               type: component?.type,
               format: component?.format,
               text: component?.text || '', // Ensure text is not null
-              url: component?.url || '', // Ensure url is not null
+              url:
+                /*{component?.url}*/ component?.format &&
+                component?.format !== 'TEXT'
+                  ? 'https://www.shorekids.co.nz/wp-content/uploads/2014/08/image-placeholder.jpg'
+                  : '', // Ensure url is not null
               example: {
                 header_handle: component?.example?.header_handle || [''],
               },
@@ -685,6 +701,8 @@ export const TemplateForm: React.FC<TemplateFormProps> = ({
 
     setUpdatedJson(updatedJsonData);
   }, [templateName, templateLanguage, templateCategory, components]);
+
+  useEffect(() => {}, []);
 
   return (
     <Box component={Paper} p={3} variant="outlined">

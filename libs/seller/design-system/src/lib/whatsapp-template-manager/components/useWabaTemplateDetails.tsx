@@ -67,10 +67,11 @@ export const useWabaTemplateDetails = ({
     const cleanedComponents = components
       ? components.map((component: any) => {
           // Remove unnecessary fields from each component
-          const { type, text, buttons, format, url } = component;
+          const { type, text, buttons, format, url, example } = component;
           const cleanedComponent: any = { type };
 
           if (text) cleanedComponent.text = text;
+          if (example) cleanedComponent.example = example;
           if (buttons) cleanedComponent.buttons = buttons;
           if (format) cleanedComponent.format = format;
           if (url) cleanedComponent.url = url;

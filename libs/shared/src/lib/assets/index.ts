@@ -372,6 +372,7 @@ import zoeyIcon from './svgs/zoey-icon.svg';
 import NoDataGraph from './pngs/no-data-graph.png';
 import FallbackIcon from './svgs/FallbackIcon.svg';
 import { ReactComponent as ZoeyIconComponent } from './svgs/zoey-icon.svg';
+import ImgPlaceholder from './svgs/img-placeholder.svg';
 
 export const SHARED_PNGS = {
   DefaultSize: DefaultSize,
@@ -396,6 +397,7 @@ export const SHARED_SVGS = {
   ZoCoinIcon: ZoCoinIcon,
   ResendIcon: ResendIcon,
   ResetIcon: ResetIcon,
+  ImgPlaceholder: ImgPlaceholder,
   PublishIcon: PublishIcon,
   SampleProductIcon: SampleProductIcon,
   ShareIcon: ShareIcon,
