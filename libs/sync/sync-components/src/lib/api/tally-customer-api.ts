@@ -100,7 +100,7 @@ const extractGroupNames = (xmlData: string): string[] => {
     for (let i = 0; i < groupElements.length; i++) {
       const groupName = groupElements[i].getAttribute('NAME');
       if (groupName) {
-        groupNames.push(groupName);
+        groupNames.push(groupName.replace(/&/g, '&amp;'));
       }
     }
     return groupNames;
