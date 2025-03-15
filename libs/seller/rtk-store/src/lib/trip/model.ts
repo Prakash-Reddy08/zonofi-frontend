@@ -75,8 +75,6 @@ export interface TripClockoutRequest {
     sellerWorkspaceId: string;
   };
   body: {
-    clockOutTime: string;
-    teamMemberId: string;
     clockOutLocation: TripLocation;
     tripId: string;
   };

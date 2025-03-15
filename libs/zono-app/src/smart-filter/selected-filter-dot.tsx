@@ -32,22 +32,23 @@ export const SelectedFilterDot: React.FC<FilterSelectionOptionProps> = ({
   } = filters || {};
 
   const count = useMemo(() => {
+    let tempCnt = 0;
     if (item === 'Sort') {
-      return hasSelectedSort(sortFilter);
+      tempCnt += hasSelectedSort(sortFilter);
     }
     if (item === 'Date Range' && dateRange) {
-      return hasSelectedDateRange(dateRange);
+      tempCnt += hasSelectedDateRange(dateRange);
     }
     if (isListFilterKey(item)) {
-      return countSelectedListFilter(listFilter, item);
+      tempCnt += countSelectedListFilter(listFilter, item);
     }
     if (isSectionFilterKey(item)) {
-      return countSelectedSectionFilter(sectionFilter, item);
+      tempCnt += countSelectedSectionFilter(sectionFilter, item);
     }
     if (isTreeFilterKey(item)) {
-      return countSelectedTreeFilter(treeFilter, item);
+      tempCnt += countSelectedTreeFilter(treeFilter, item);
     }
-    return 0;
+    return tempCnt;
   }, [dateRange, item, listFilter, sectionFilter, sortFilter, treeFilter]);
 
   return (

@@ -66,8 +66,6 @@ export const useGetSalesClockIn = ({ onSuccess, onError }: Params) => {
             sellerWorkspaceId: sellerWorkspaceId,
           },
           body: {
-            clockOutTime: moment().format(),
-            teamMemberId: userData?.inviteId || '',
             clockOutLocation: location,
             tripId: tripId,
           },

@@ -196,9 +196,9 @@ export const CampaignFunnel: React.FC<CampaignFunnelProps> = ({
     >
       <img
         src={SHARED_PNGS.NoDataGraph}
-        style={{ height: 100, ...globalStyles.mB10 }}
+        style={{ height: 88, ...globalStyles.mB10}}
       />
-      <GetString text="No data to show" />
+      <GetString text="No data to show" style={{...globalStyles.mL16}} />
     </div>
   ) : (
     <ResponsiveContainer width="100%" height={450}>
