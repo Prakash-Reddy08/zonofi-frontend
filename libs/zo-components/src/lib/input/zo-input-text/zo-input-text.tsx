@@ -144,6 +144,7 @@ export interface InputTextProps {
   borderColor?: string;
   inputType?: 'string' | 'number' | 'password';
   customZoInputContinaerTitle?: React.CSSProperties;
+  extraTitle?: React.JSX.Element;
 }
 
 export const ZoInputText: React.FC<InputTextProps> = ({
@@ -177,6 +178,7 @@ export const ZoInputText: React.FC<InputTextProps> = ({
   inputType = 'string',
   customZoInputContainerStyle,
   customZoInputContinaerTitle,
+  extraTitle,
 }) => {
   if (!ref) {
     ref = useRef<HTMLInputElement>(null);
@@ -222,19 +224,26 @@ export const ZoInputText: React.FC<InputTextProps> = ({
       className="input_text font-regular"
       style={{ ...customZoInputContainerStyle }}
     >
-      {title && (
-        <span
-          className={`input_text__title ${
-            error ? 'input_text__error' : isFocused ? 'input_text__focused' : ''
-          }`}
-          style={{
-            ...customZoInputContinaerTitle,
-          }}
-        >
-          {title}
-          {required && <span className="input_text__asterisk">*</span>}
-        </span>
-      )}
+      <span className="zo-input-text-container">
+        {title && (
+          <span
+            className={`input_text__title ${
+              error
+                ? 'input_text__error'
+                : isFocused
+                ? 'input_text__focused'
+                : ''
+            }`}
+            style={{
+              ...customZoInputContinaerTitle,
+            }}
+          >
+            {title}
+            {required && <span className="input_text__asterisk">*</span>}
+          </span>
+        )}
+        {extraTitle && <span>{extraTitle}</span>}
+      </span>
       <TextField
         label={label}
         value={val}

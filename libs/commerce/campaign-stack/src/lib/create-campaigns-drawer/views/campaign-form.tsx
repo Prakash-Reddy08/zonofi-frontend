@@ -12,7 +12,7 @@ import {
   colors,
   globalStyles,
 } from '@zonofi/shared';
-import { Radio } from '@mui/material';
+import { Radio, Tooltip } from '@mui/material';
 import { CampaignDataProps } from '../CreateCampaignsDrawer';
 import { fileData } from '../hooks/useCreateCampaign';
 import _ from 'lodash';
@@ -477,15 +477,22 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
                   required={true}
                   onFocus={() => {}}
                   onBlur={() => {}}
+                  extraTitle={
+                    <div>
+                      <Tooltip title="Add ID">
+                        <img src={SHARED_SVGS?.Info} />
+                      </Tooltip>
+                    </div>
+                  }
                 />
               </div>
               <div style={{ ...globalStyles.mT10, width: '48%' }}>
                 <ZoInputText
-                  name="PostID"
-                  title="PostID"
+                  name="Post ID"
+                  title="Post ID"
                   value={campaignData.campaignName}
                   inputFieldProps={{
-                    name: 'PostID',
+                    name: 'Post ID',
                     value: campaignData.postId,
                     onChange: (e) => onChange('postId', e.target.value),
                     type: 'text',
@@ -494,6 +501,13 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
                   required={true}
                   onFocus={() => {}}
                   onBlur={() => {}}
+                  extraTitle={
+                    <div>
+                      <Tooltip title="Post ID">
+                        <img src={SHARED_SVGS?.Info} />
+                      </Tooltip>
+                    </div>
+                  }
                 />
               </div>
             </div>
