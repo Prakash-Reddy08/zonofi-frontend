@@ -74,6 +74,7 @@ function Routes() {
     subscribeKey: getConfigValue('PUBNUB_SUBSCRIBE_KEY'),
     secretKey: getConfigValue('PUBNUB_SECRET_KEY'),
     userId: userId || PubNub.generateUUID(),
+    suppressLeaveEvents: true,
   });
 
   return (
