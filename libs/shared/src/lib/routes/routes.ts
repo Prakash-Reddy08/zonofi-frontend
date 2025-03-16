@@ -14,6 +14,8 @@ export const USERS_LIST: any = {
   PRINCIPAL_USERS: '/principal/users',
   MAPPING_REPORT: '/mapping/reports',
   WABA_USERS: '/waba/users',
+  WABA_USERS_TEMPLATES: '/waba/users/templates',
+  WABA_USERS_MASTER_TEMPLATES: '/waba/users/master-templates',
 };
 
 export type allRoutesType = {

@@ -5,7 +5,7 @@ import {
   ThemeContext,
 } from '@zonofi/shared';
 import './wabaUser.scss';
-import React, { useContext, useState } from 'react';
+import React, { useContext, useEffect, useState } from 'react';
 import { WabaUserList } from './components/WabaUserList';
 import {
   AppliedSmartFilterView,
@@ -13,6 +13,7 @@ import {
 } from '@zonofi/seller-design-system';
 import {
   getConfigByTableKey,
+  getUpdatedWabaUsersList,
   getWorkspaces,
   ListInputItemOptions,
   useAppSelector,
@@ -28,6 +29,11 @@ export const WabaUserScreen: React.FC = () => {
   const { theme } = useContext(ThemeContext);
   const columnConfig = useAppSelector(getConfigByTableKey('wabaUser'));
   const workspaces = useAppSelector(getWorkspaces);
+
+  // waba users list from RTK:
+  const wabaUsersList = useAppSelector(getUpdatedWabaUsersList);
+
+  console.log(columnConfig);
   console.log(workspaces);
   const {
     wabakebabMenuOptions,
@@ -37,7 +43,91 @@ export const WabaUserScreen: React.FC = () => {
     setSelectedTab,
     initialUsers,
     setInitialUsers,
+    selectedWabaUser,
+    setSelectedWabaUser,
+    handleGetWabaUsersList,
+    getWabaUsersList,
+    getWabaUsersListResponse,
   } = useWabaUserComponent();
+
+  const dummyList = [
+    {
+      version: 'v1.0.0',
+      isCurrent: false,
+      branchName: 'main',
+      listUpdateVersions: [
+        'Update PyTorch in standalone package to PyTorch 2.6, CUDA 12.6',
+        'Add Nvidia Blackwell/50 series support',
+        'Drop support for Python 3.8',
+        'Improve error messages for common errors',
+        'Fix uni_pc samplers not working on audio and video models',
+        'Add FluxDisableGuidance node to disable guidance embed on Flux and Hunyuan video models',
+        'PromptServer: Return 400 for empty filename param',
+        'Remove comfy.samplers self-import',
+        'Frontend Update: v1.7.14',
+        'Use torch.special.expm1',
+        'Implement gradient-estimation sampler',
+      ],
+    },
+    {
+      version: 'v1.1.0',
+      isCurrent: false,
+      branchName: 'develop',
+      listUpdateVersions: [
+        'Update PyTorch in standalone package to PyTorch 2.6, CUDA 12.6',
+        'Add Nvidia Blackwell/50 series support',
+        'Drop support for Python 3.8',
+        'Improve error messages for common errors',
+        'Fix uni_pc samplers not working on audio and video models',
+        'Add FluxDisableGuidance node to disable guidance embed on Flux and Hunyuan video models',
+        'PromptServer: Return 400 for empty filename param',
+        'Remove comfy.samplers self-import',
+        'Frontend Update: v1.7.14',
+        'Use torch.special.expm1',
+        'Implement gradient-estimation sampler',
+      ],
+    },
+    {
+      version: 'v2.0.0',
+      isCurrent: true,
+      branchName: 'release',
+      listUpdateVersions: [
+        'Update PyTorch in standalone package to PyTorch 2.6, CUDA 12.6',
+        'Add Nvidia Blackwell/50 series support',
+        'Drop support for Python 3.8',
+        'Improve error messages for common errors',
+        'Fix uni_pc samplers not working on audio and video models',
+        'Add FluxDisableGuidance node to disable guidance embed on Flux and Hunyuan video models',
+        'PromptServer: Return 400 for empty filename param',
+        'Remove comfy.samplers self-import',
+        'Frontend Update: v1.7.14',
+        'Use torch.special.expm1',
+        'Implement gradient-estimation sampler',
+      ],
+    },
+    {
+      version: 'v2.1.0',
+      isCurrent: false,
+      branchName: 'feature/xyz',
+      listUpdateVersions: [
+        'Update PyTorch in standalone package to PyTorch 2.6, CUDA 12.6',
+        'Add Nvidia Blackwell/50 series support',
+        'Drop support for Python 3.8',
+        'Improve error messages for common errors',
+        'Fix uni_pc samplers not working on audio and video models',
+        'Add FluxDisableGuidance node to disable guidance embed on Flux and Hunyuan video models',
+        'PromptServer: Return 400 for empty filename param',
+        'Remove comfy.samplers self-import',
+        'Frontend Update: v1.7.14',
+        'Use torch.special.expm1',
+        'Implement gradient-estimation sampler',
+      ],
+    },
+  ];
+
+  useEffect(() => {
+    console.log('Waba Users List : ', wabaUsersList);
+  }, [wabaUsersList]);
 
   return (
     <>
@@ -107,6 +197,10 @@ export const WabaUserScreen: React.FC = () => {
             columnConfig={columnConfig}
             userList={initialUsers}
             wabakebabMenuOptions={wabakebabMenuOptions}
+            setVersionUpgradeDrawer={setVersionUpgradeDrawer}
+            setWabaUser={setSelectedWabaUser}
+            versionList={dummyList}
+            wabaUsersList={wabaUsersList}
           />
         </div>
         <WabaUserDrawer

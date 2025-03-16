@@ -9,6 +9,7 @@ import {
 import { PrincipalUserScreen } from '../screens/principal-users-stack';
 import { MappingReportScreen } from '../screens/mappingl-report-stack/mapping-report-screen';
 import { WabaUserScreen } from '../screens';
+import { WabaUsersTemplateScreen } from '../screens/waba-users-stack/waba-users-template-screen';
 
 export const AppNavigator = () => {
   return (
@@ -27,9 +28,11 @@ export const AppNavigator = () => {
         path={USERS_LIST.MAPPING_REPORT}
         element={<MappingReportScreen />}
       />
-      <Route path={USERS_LIST.WABA_USERS} element={<WabaUserScreen />}>
-      
-      </Route>
+      <Route path={USERS_LIST.WABA_USERS} element={<WabaUserScreen />}></Route>
+      <Route
+        path={USERS_LIST.WABA_USERS_TEMPLATES}
+        element={<WabaUsersTemplateScreen />}
+      />
     </Routes>
   );
 };

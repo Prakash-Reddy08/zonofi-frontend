@@ -16,9 +16,12 @@ export const wabaUserReportConfig: Record<
   wabaId: {
     name: 'WABA ID',
   },
-  projectName: {
-    name: 'Project Name',
+  projectId: {
+    name: 'Project ID',
   },
+  // projectName: {
+  //   name: 'Project Name',
+  // },
   currentVersion: {
     name: 'Current Version',
   },

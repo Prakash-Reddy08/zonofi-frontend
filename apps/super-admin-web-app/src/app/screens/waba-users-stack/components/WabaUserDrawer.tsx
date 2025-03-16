@@ -33,72 +33,72 @@ export const WabaUserDrawer: React.FC<wabaUserDrawerProps> = ({
       isLatest: false,
       branchName: 'main',
       listUpdateVersions: [
-        "Update PyTorch in standalone package to PyTorch 2.6, CUDA 12.6",
-        "Add Nvidia Blackwell/50 series support",
-        "Drop support for Python 3.8",
-        "Improve error messages for common errors",
-        "Fix uni_pc samplers not working on audio and video models",
-        "Add FluxDisableGuidance node to disable guidance embed on Flux and Hunyuan video models",
-        "PromptServer: Return 400 for empty filename param",
-        "Remove comfy.samplers self-import",
-        "Frontend Update: v1.7.14",
-        "Use torch.special.expm1",
-        "Implement gradient-estimation sampler"
-    ],
+        'Update PyTorch in standalone package to PyTorch 2.6, CUDA 12.6',
+        'Add Nvidia Blackwell/50 series support',
+        'Drop support for Python 3.8',
+        'Improve error messages for common errors',
+        'Fix uni_pc samplers not working on audio and video models',
+        'Add FluxDisableGuidance node to disable guidance embed on Flux and Hunyuan video models',
+        'PromptServer: Return 400 for empty filename param',
+        'Remove comfy.samplers self-import',
+        'Frontend Update: v1.7.14',
+        'Use torch.special.expm1',
+        'Implement gradient-estimation sampler',
+      ],
     },
     {
       version: 'v1.1.0',
       isLatest: false,
       branchName: 'develop',
-      listUpdateVersions:[
-        "Update PyTorch in standalone package to PyTorch 2.6, CUDA 12.6",
-        "Add Nvidia Blackwell/50 series support",
-        "Drop support for Python 3.8",
-        "Improve error messages for common errors",
-        "Fix uni_pc samplers not working on audio and video models",
-        "Add FluxDisableGuidance node to disable guidance embed on Flux and Hunyuan video models",
-        "PromptServer: Return 400 for empty filename param",
-        "Remove comfy.samplers self-import",
-        "Frontend Update: v1.7.14",
-        "Use torch.special.expm1",
-        "Implement gradient-estimation sampler"
-    ],
+      listUpdateVersions: [
+        'Update PyTorch in standalone package to PyTorch 2.6, CUDA 12.6',
+        'Add Nvidia Blackwell/50 series support',
+        'Drop support for Python 3.8',
+        'Improve error messages for common errors',
+        'Fix uni_pc samplers not working on audio and video models',
+        'Add FluxDisableGuidance node to disable guidance embed on Flux and Hunyuan video models',
+        'PromptServer: Return 400 for empty filename param',
+        'Remove comfy.samplers self-import',
+        'Frontend Update: v1.7.14',
+        'Use torch.special.expm1',
+        'Implement gradient-estimation sampler',
+      ],
     },
     {
       version: 'v2.0.0',
       isLatest: true,
       branchName: 'release',
       listUpdateVersions: [
-        "Update PyTorch in standalone package to PyTorch 2.6, CUDA 12.6",
-        "Add Nvidia Blackwell/50 series support",
-        "Drop support for Python 3.8",
-        "Improve error messages for common errors",
-        "Fix uni_pc samplers not working on audio and video models",
-        "Add FluxDisableGuidance node to disable guidance embed on Flux and Hunyuan video models",
-        "PromptServer: Return 400 for empty filename param",
-        "Remove comfy.samplers self-import",
-        "Frontend Update: v1.7.14",
-        "Use torch.special.expm1",
-        "Implement gradient-estimation sampler"
-    ],
+        'Update PyTorch in standalone package to PyTorch 2.6, CUDA 12.6',
+        'Add Nvidia Blackwell/50 series support',
+        'Drop support for Python 3.8',
+        'Improve error messages for common errors',
+        'Fix uni_pc samplers not working on audio and video models',
+        'Add FluxDisableGuidance node to disable guidance embed on Flux and Hunyuan video models',
+        'PromptServer: Return 400 for empty filename param',
+        'Remove comfy.samplers self-import',
+        'Frontend Update: v1.7.14',
+        'Use torch.special.expm1',
+        'Implement gradient-estimation sampler',
+      ],
     },
     {
       version: 'v2.1.0',
       isLatest: false,
       branchName: 'feature/xyz',
       listUpdateVersions: [
-        "Update PyTorch in standalone package to PyTorch 2.6, CUDA 12.6",
-        "Add Nvidia Blackwell/50 series support",
-        "Drop support for Python 3.8",
-        "Improve error messages for common errors",
-        "Fix uni_pc samplers not working on audio and video models",
-        "Add FluxDisableGuidance node to disable guidance embed on Flux and Hunyuan video models",
-        "PromptServer: Return 400 for empty filename param",
-        "Remove comfy.samplers self-import",
-        "Frontend Update: v1.7.14",
-        "Use torch.special.expm1",
-        "Implement gradient-estimation sampler"
-    ],
+        'Update PyTorch in standalone package to PyTorch 2.6, CUDA 12.6',
+        'Add Nvidia Blackwell/50 series support',
+        'Drop support for Python 3.8',
+        'Improve error messages for common errors',
+        'Fix uni_pc samplers not working on audio and video models',
+        'Add FluxDisableGuidance node to disable guidance embed on Flux and Hunyuan video models',
+        'PromptServer: Return 400 for empty filename param',
+        'Remove comfy.samplers self-import',
+        'Frontend Update: v1.7.14',
+        'Use torch.special.expm1',
+        'Implement gradient-estimation sampler',
+      ],
     },
   ];
   return (
@@ -119,6 +119,74 @@ export const WabaUserDrawer: React.FC<wabaUserDrawerProps> = ({
       <div>
         <div className="waba-drawer-container">
           <div className="waba-drawer-container-header">
+            <div className="waba-drawer-container-header-icon-container">
+              {!wabaUser /*|| wabaUserLoading*/ ? (
+                <HeaderSkeleton />
+              ) : (
+                <>
+                  <span
+                    style={{ display: 'flex' }}
+                    className="primary-font-regular"
+                  >
+                    {wabaUser?.profilePic ? (
+                      <img
+                        width={32}
+                        height={32}
+                        style={{ borderRadius: '50%', marginRight: '10px' }}
+                        src={wabaUser?.profilePic}
+                        alt="avatar"
+                      />
+                    ) : (
+                      <div
+                        style={{
+                          // marginLeft: '12px',
+                          display: 'flex',
+                          justifyContent: 'center',
+                          alignItems: 'center',
+                          background: '#E5EFFF',
+                          color: '#000',
+                          borderRadius: '50%',
+                          boxSizing: 'border-box',
+                          fontSize: '12px',
+                          lineHeight: '16px',
+                          width: '32px',
+                          height: '32px',
+                        }}
+                      >
+                        {getInitials(wabaUser?.displayName)}
+                      </div>
+                    )}
+                  </span>
+                  <span
+                    className="primary-font-semibold"
+                    style={{
+                      fontSize: '14px',
+                      lineHeight: '20px',
+                    }}
+                  >
+                    {' '}
+                    {startCase(camelCase(wabaUser?.displayName || '-'))}{' '}
+                  </span>
+                </>
+              )}
+            </div>{' '}
+            <div
+              className="waba-drawer-container-close-icon"
+              style={{
+                display: 'flex',
+                justifyContent: 'center',
+                alignItems: 'center',
+                cursor: 'pointer',
+              }}
+              onClick={() => setVersionUpgradeDrawer(false)}
+            >
+              <img
+                src={SHARED_SVGS?.closeBlackIcon}
+                alt="closeCross"
+                width={24}
+                height={24}
+              />
+            </div>
             <span className="waba-drawer-container-text">Upgrade Version</span>
             <img
               src={SHARED_SVGS?.closeBlackIcon}
@@ -126,7 +194,7 @@ export const WabaUserDrawer: React.FC<wabaUserDrawerProps> = ({
               width={24}
               height={24}
               onClick={() => setVersionUpgradeDrawer(false)}
-                className="waba-drawer-container-close-icon"
+              className="waba-drawer-container-close-icon"
             />
           </div>
         </div>

@@ -16,6 +16,11 @@ interface ConfigState {
   refreshTemplateList: boolean;
   lastUpdated?: LastUpdated[];
   isTemplateListLoading: boolean;
+  templateName: string;
+  templateCategory: TemplateCategory | '';
+  templateLanguage: Languages | '';
+  templateComponents: ComponentType[];
+  selectedWabaUser: any;
 }
 
 const initialState: ConfigState = {
@@ -29,6 +34,7 @@ const initialState: ConfigState = {
     disableRetailingWithoutCheckIn: false,
   },
   isTemplateListLoading: false,
+  selectedWabaUser: {},
 };
 
 export const configSlice = createSlice({
@@ -58,6 +64,24 @@ export const configSlice = createSlice({
     },
     updateIsTemplateListLoading(state, action: PayloadAction<boolean>) {
       state.isTemplateListLoading = action.payload;
+    },
+    updateTemplateName(state, action: PayloadAction<string>) {
+      state.templateName = action.payload;
+    },
+    updateTemplateLanguage(state, action: PayloadAction<Languages | ''>) {
+      state.templateLanguage = action.payload;
+    },
+    updateTemplateCategory(
+      state,
+      action: PayloadAction<TemplateCategory | ''>
+    ) {
+      state.templateCategory = action.payload;
+    },
+    updateTemplateComponents(state, action: PayloadAction<ComponentType[]>) {
+      state.templateComponents = action.payload;
+    },
+    updateSelectedWabaUser(state, action: PayloadAction<string>) {
+      state.selectedWabaUser = action.payload;
     },
     updateLastUpdated(
       state,
@@ -119,6 +143,11 @@ export const {
   updateRefreshTemplateList,
   updateLastUpdated,
   updateIsTemplateListLoading,
+  updateTemplateName,
+  updateTemplateCategory,
+  updateTemplateLanguage,
+  updateSelectedWabaUser,
+  updateTemplateComponents,
 } = configSlice.actions;
 
 export const getConfigState = (rootState: RootState): ConfigState =>
@@ -147,4 +176,24 @@ export const getLastUpdated = createSelector(
 export const getIsTemplateListLoading = createSelector(
   getConfigState,
   (state) => state.isTemplateListLoading
+);
+export const getTemplateName = createSelector(
+  getConfigState,
+  (state) => state.templateName
+);
+export const getTemplateCategory = createSelector(
+  getConfigState,
+  (state) => state.templateCategory
+);
+export const getTemplateLanguage = createSelector(
+  getConfigState,
+  (state) => state.templateLanguage
+);
+export const getTemplateComponents = createSelector(
+  getConfigState,
+  (state) => state.templateComponents
+);
+export const getSelectedWabaUser = createSelector(
+  getConfigState,
+  (state) => state.selectedWabaUser
 );
