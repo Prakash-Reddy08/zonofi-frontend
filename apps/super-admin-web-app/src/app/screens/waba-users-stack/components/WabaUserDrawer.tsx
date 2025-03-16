@@ -76,12 +76,12 @@ export const WabaUserDrawer: React.FC<wabaUserDrawerProps> = ({
                     style={{ display: 'flex' }}
                     className="primary-font-regular"
                   >
-                    {wabaUser?.icon ? (
+                    {wabaUser?.profilePic ? (
                       <img
                         width={32}
                         height={32}
                         style={{ borderRadius: '50%', marginRight: '10px' }}
-                        src={wabaUser?.icon}
+                        src={wabaUser?.profilePic}
                         alt="avatar"
                       />
                     ) : (
@@ -101,7 +101,7 @@ export const WabaUserDrawer: React.FC<wabaUserDrawerProps> = ({
                           height: '32px',
                         }}
                       >
-                        {getInitials(wabaUser?.principal)}
+                        {getInitials(wabaUser?.displayName)}
                       </div>
                     )}
                   </span>
@@ -113,7 +113,7 @@ export const WabaUserDrawer: React.FC<wabaUserDrawerProps> = ({
                     }}
                   >
                     {' '}
-                    {startCase(camelCase(wabaUser?.principal || '-'))}{' '}
+                    {startCase(camelCase(wabaUser?.displayName || '-'))}{' '}
                   </span>
                 </>
               )}

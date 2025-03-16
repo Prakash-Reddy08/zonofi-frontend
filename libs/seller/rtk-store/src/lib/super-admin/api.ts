@@ -22,7 +22,7 @@ export const superAdminApi = Api.injectEndpoints({
         };
       },
     }),
-    mappingReport:builder.mutation<any, any>({
+    mappingReport: builder.mutation<any, any>({
       query(body) {
         return {
           url: `reports/api/v2/mapping-report`,
@@ -31,14 +31,13 @@ export const superAdminApi = Api.injectEndpoints({
         };
       },
     }),
-    mappingDownload:builder.mutation<any, any>({
+    mappingDownload: builder.mutation<any, any>({
       query(body) {
         return {
           url: `reports/api/v2/mapping-report/download`,
           method: 'POST',
           body: body,
           responseHandler: (response) => response.arrayBuffer(),
-
         };
       },
     }),
@@ -59,6 +58,31 @@ export const superAdminApi = Api.injectEndpoints({
         };
       },
     }),
+    getWabaUsersList: builder.query<any, void>({
+      query(arg) {
+        return {
+          url: `admin/whatsapp-config/v2`,
+          method: 'GET',
+        };
+      },
+    }),
+    getWabaTemplateListByWabaId: builder.query<any, any>({
+      query(arg) {
+        const { wabaId } = arg;
+        return {
+          url: `admin/templates/platform/${wabaId}`,
+          method: 'GET',
+        };
+      },
+    }),
+    getVersionList: builder.query<any, void>({
+      query(arg) {
+        return {
+          url: `admin/platform/versions`,
+          method: 'GET',
+        };
+      },
+    }),
   }),
 });
 export const {
@@ -67,5 +91,8 @@ export const {
   useLazyGetWorkspaceRolesListQuery,
   useLazyGetUserSupportListQuery,
   useMappingReportMutation,
-useMappingDownloadMutation
+  useMappingDownloadMutation,
+  useLazyGetWabaUsersListQuery,
+  useLazyGetWabaTemplateListByWabaIdQuery,
+  useLazyGetVersionListQuery,
 } = superAdminApi;

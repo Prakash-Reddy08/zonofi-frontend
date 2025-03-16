@@ -1,7 +1,26 @@
-import React, { useState } from 'react';
-import { SHARED_SVGS } from '@zonofi/shared';
+import React, { useEffect, useState } from 'react';
+import { SHARED_SVGS, USERS_LIST } from '@zonofi/shared';
+import {
+  dispatch,
+  getUpdatedWabaUsersList,
+  updateRefreshWabaUsersList,
+  updateVersionList,
+  updateWabaUsersList,
+  useAppSelector,
+  useLazyGetVersionListQuery,
+  useLazyGetWabaUsersListQuery,
+} from '@zonofi/seller-rtk-store';
+import { useNavigate } from 'react-router-dom';
 
 export const useWabaUserComponent = () => {
+  const navigate = useNavigate();
+
+  // API getters and setters
+  const [getWabaUsersList, getWabaUsersListResponse] =
+    useLazyGetWabaUsersListQuery();
+  const [getVersionList, getVersionListResponse] = useLazyGetVersionListQuery();
+
+  // local states
   const [versionUpgradeDrawer, setVersionUpgradeDrawer] =
     useState<boolean>(false);
   const [selectedTab, setSelectedTab] = useState<number>(0);
@@ -80,6 +99,7 @@ export const useWabaUserComponent = () => {
       action: 'Pending',
     },
   ]);
+
   const wabakebabMenuOptions = () => {
     return [
       {
@@ -109,6 +129,59 @@ export const useWabaUserComponent = () => {
       },
     ];
   };
+
+  // get waba users
+  const handleGetWabaUsersList = async () => {
+    await getWabaUsersList();
+    dispatch(updateRefreshWabaUsersList(false));
+  };
+
+  const handleGetVersionList = async () => {
+    await getVersionList();
+  };
+
+  // useEffects
+
+  useEffect(() => {
+    if (selectedTab === 0) {
+      (async () => await handleGetWabaUsersList())();
+    }
+  }, [selectedTab]);
+
+  useEffect(() => {
+    (async () => await handleGetVersionList())();
+  }, []);
+
+  useEffect(() => {
+    if (getWabaUsersListResponse && getWabaUsersListResponse?.isSuccess) {
+      dispatch(updateWabaUsersList(getWabaUsersListResponse?.data?.data));
+      // setInitialUsers(getWabaUsersListResponse?.data);
+    }
+  }, [getWabaUsersListResponse]);
+
+  useEffect(() => {
+    if (getVersionListResponse && getVersionListResponse?.isSuccess) {
+      dispatch(updateVersionList(getVersionListResponse?.data?.data));
+    }
+  }, [getVersionListResponse]);
+
+  useEffect(() => {
+    if (
+      (getVersionListResponse && getVersionListResponse?.isLoading) ||
+      (getWabaUsersListResponse && getWabaUsersListResponse?.isLoading)
+    ) {
+      dispatch(updateRefreshWabaUsersList(true));
+    } else {
+      dispatch(updateRefreshWabaUsersList(false));
+    }
+  }, [getVersionListResponse, getWabaUsersListResponse]);
+
+  useEffect(() => {
+    if (selectedTab === 1) {
+      navigate(USERS_LIST.WABA_USERS_MASTER_TEMPLATES);
+    }
+  }, [selectedTab]);
+
   return {
     wabakebabMenuOptions,
     versionUpgradeDrawer,
@@ -119,5 +192,8 @@ export const useWabaUserComponent = () => {
     setInitialUsers,
     selectedWabaUser,
     setSelectedWabaUser,
+    handleGetWabaUsersList,
+    getWabaUsersListResponse,
+    getWabaUsersList,
   };
 };

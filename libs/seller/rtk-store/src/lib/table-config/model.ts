@@ -359,7 +359,7 @@ export type WabaUserReportColumnKey =
   | 'principal'
   | 'wabaphonenumber'
   | 'wabaId'
-  | 'projectName'
+  | 'projectId'
   | 'currentVersion'
   | 'action';
 

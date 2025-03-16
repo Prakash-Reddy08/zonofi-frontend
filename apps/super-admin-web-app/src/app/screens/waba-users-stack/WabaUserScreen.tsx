@@ -5,7 +5,7 @@ import {
   ThemeContext,
 } from '@zonofi/shared';
 import './wabaUser.scss';
-import React, { useContext, useState } from 'react';
+import React, { useContext, useEffect, useState } from 'react';
 import { WabaUserList } from './components/WabaUserList';
 import {
   AppliedSmartFilterView,
@@ -13,6 +13,7 @@ import {
 } from '@zonofi/seller-design-system';
 import {
   getConfigByTableKey,
+  getUpdatedWabaUsersList,
   getWorkspaces,
   ListInputItemOptions,
   useAppSelector,
@@ -28,6 +29,11 @@ export const WabaUserScreen: React.FC = () => {
   const { theme } = useContext(ThemeContext);
   const columnConfig = useAppSelector(getConfigByTableKey('wabaUser'));
   const workspaces = useAppSelector(getWorkspaces);
+
+  // waba users list from RTK:
+  const wabaUsersList = useAppSelector(getUpdatedWabaUsersList);
+
+  console.log(columnConfig);
   console.log(workspaces);
   const {
     wabakebabMenuOptions,
@@ -39,6 +45,9 @@ export const WabaUserScreen: React.FC = () => {
     setInitialUsers,
     selectedWabaUser,
     setSelectedWabaUser,
+    handleGetWabaUsersList,
+    getWabaUsersList,
+    getWabaUsersListResponse,
   } = useWabaUserComponent();
 
   const dummyList = [
@@ -115,6 +124,10 @@ export const WabaUserScreen: React.FC = () => {
       ],
     },
   ];
+
+  useEffect(() => {
+    console.log('Waba Users List : ', wabaUsersList);
+  }, [wabaUsersList]);
 
   return (
     <>
@@ -197,6 +210,7 @@ export const WabaUserScreen: React.FC = () => {
             setVersionUpgradeDrawer={setVersionUpgradeDrawer}
             setWabaUser={setSelectedWabaUser}
             versionList={dummyList}
+            wabaUsersList={wabaUsersList}
           />
         </div>
         <WabaUserDrawer
