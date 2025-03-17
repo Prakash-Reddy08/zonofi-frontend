@@ -87,6 +87,9 @@ export const ConversationModalGroup = forwardRef(
         // @ts-ignore
         navigation.navigate(ZONOAPPROUTES.SALES_STACK, {
           screen: ZONOAPPROUTES.CHECKIN_SCREEN,
+          params: {
+            isOpenChatAction: true,
+          },
         });
       },
     });

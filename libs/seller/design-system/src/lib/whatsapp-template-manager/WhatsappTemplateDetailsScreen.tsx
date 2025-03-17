@@ -61,6 +61,7 @@ export const WhatsappTemplateDetailsScreen: React.FC = () => {
     handleGetTemplateList,
     templateCustom,
     templateCustomResponse,
+    templateItemData,
     getStatusLabel,
     getColor,
     workspaceId,
@@ -129,6 +130,7 @@ export const WhatsappTemplateDetailsScreen: React.FC = () => {
       <TemplateSearchCard
         selectedTab={selectedTab}
         updatedDate={updatedDate}
+        item={item}
         navigateToWhatsapp={navgiteToWhatsapp}
         whatsappTemplateDrawer={whatsappTemplateDrawer}
         setWhatsappTemplateDrawer={setWhatsappTemplateDrawer}
@@ -438,6 +440,7 @@ export const WhatsappTemplateDetailsScreen: React.FC = () => {
           templateCustom={templateCustom}
           templateCustomResponse={templateCustomResponse}
           updatedDate={updatedDate}
+          templateItemData={templateItemData}
         />
       </div>
       <Toast

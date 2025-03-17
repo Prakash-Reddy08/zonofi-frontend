@@ -43,13 +43,13 @@ console.log('TallyCustomerAPIcalled');
     console.log(
       'Request Payload Customers(Ledger): ',
       // getTallyCustomersWithAlterId(PRODUCT_CUSTOMER_ALTERID,groupNames)
-      getTallyCustomersWithAlterId(CUSTOMER_ALTERID)
+      getTallyCustomersWithAlterId(CUSTOMER_ALTERID,groupNames)
 
     );
     //@ts-ignore
     customersResponse = await window.electron.getCustomers({
       hostname,
-      xmlReqData: getTallyCustomersWithAlterId(CUSTOMER_ALTERID),
+      xmlReqData: getTallyCustomersWithAlterId(CUSTOMER_ALTERID,groupNames),
       workspaceId,
     });
   } else {
@@ -69,14 +69,14 @@ console.log('TallyCustomerAPIcalled');
     groupNames = await extractGroupNames(customerGroupsResponse);
     console.log(
       'Request Payload Customers(Ledger): ',
-      // getTallyCustomerWithDateRange(fromDate, toDate,groupNames)
-      getTallyCustomerWithDateRange(fromDate, toDate)
+      getTallyCustomerWithDateRange(fromDate, toDate,groupNames)
+      // getTallyCustomerWithDateRange(fromDate, toDate)
     );
 
     //@ts-ignore
     customersResponse = await window.electron.getCustomers({
       hostname,
-      xmlReqData: getTallyCustomerWithDateRange(fromDate, toDate),
+      xmlReqData: getTallyCustomerWithDateRange(fromDate, toDate,groupNames),
       workspaceId,
     });
     console.log('customersResponse: ', customersResponse);
@@ -100,7 +100,7 @@ const extractGroupNames = (xmlData: string): string[] => {
     for (let i = 0; i < groupElements.length; i++) {
       const groupName = groupElements[i].getAttribute('NAME');
       if (groupName) {
-        groupNames.push(groupName);
+        groupNames.push(groupName.replace(/&/g, '&amp;'));
       }
     }
     return groupNames;

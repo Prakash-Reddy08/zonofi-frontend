@@ -102,9 +102,9 @@ export const ConversationScreen: React.FC<
     onIssueThreadCreateSuccess
   );
 
-  const onCheckInOrOut = (fromBack?: boolean) => {
+  const onCheckInOrOut = React.useCallback((fromBack?: boolean) => {
     ref.current?.onCheckInOrOut(fromBack);
-  };
+  }, []);
 
   const onGoBack = React.useCallback(() => {
     if (isSales && isCustomerThread && isCheckedIn) {
@@ -313,8 +313,7 @@ export const ConversationScreen: React.FC<
       default:
         break;
     }
-    if (!disableRetailingWithoutCheckIn || isCheckedIn)
-      dispatch(closeChatActionDrawer());
+    setTimeout(() => dispatch(closeChatActionDrawer()), 1000);
   }, [
     actionType,
     onUpdateSelectedPrincipal,

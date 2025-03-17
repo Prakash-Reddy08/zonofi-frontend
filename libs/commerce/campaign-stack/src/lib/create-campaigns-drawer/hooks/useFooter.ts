@@ -36,14 +36,15 @@ export const useFooter = (props: FooterProps) => {
         return (
           _.isEmpty(error) &&
           ((!_.isEmpty(fileData?.uri) &&
-            campaignData?.productView === 'LIST') ||
+            (campaignData?.productView === 'LIST' ||
+              campaignData?.productView === 'CUSTOM')) ||
             campaignData?.productView === 'GALLERY') &&
           ((campaignData?.whatsAddEnabled &&
             !_.isEmpty(campaignData?.postId) &&
             !_.isEmpty(campaignData?.AddId)) ||
             campaignData?.whatsAddEnabled === false) &&
           !_.isEmpty(campaignData?.campaignName) &&
-          campaignData?.messages?.every((x) => !_.isEmpty(x?.value))
+          (campaignData?.productView === 'CUSTOM' || campaignData?.messages?.every((x) => !_.isEmpty(x?.value)))
         );
       case 'Products':
         return !isEmpty(productsIds);
@@ -67,7 +68,7 @@ export const useFooter = (props: FooterProps) => {
         _.isEmpty(campaignData?.campaignDescription) ||
         (campaignData?.scheduleEnable &&
           (_.isEmpty(campaignData?.startDate) ||
-            _.isEmpty(campaignData?.startTime)))  ||
+            _.isEmpty(campaignData?.startTime))) ||
         campaignData?.messages?.some((x) => _.isEmpty(x?.value)) ||
         (campaignData?.whatsAddEnabled
           ? _.isEmpty(campaignData?.postId) || _.isEmpty(campaignData?.AddId)

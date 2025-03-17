@@ -37,25 +37,29 @@ export const TallyAPIProductsCustomers = async ({
       : `http://localhost:${config.port}`;
 
     let productCustomerResponses: any[] = [];
+    let customersResponse = '';
+    let customerGroupsResponse = '';
+    let productsResponse = '';
 
     if (preferences?.settings?.isCustomerMaster) {
       console.log('iam in customer');
-      const { customerGroupsResponse, customersResponse } =
-        await TallyCustomerAPI({
-          CUSTOMER_ALTERID,
-          hostname,
-          workspaceId,
-          fromDate: customerStartDate,
-          toDate: customerToDate,
-        });
+      const customerData = await TallyCustomerAPI({
+        CUSTOMER_ALTERID,
+        hostname,
+        workspaceId,
+        fromDate: customerStartDate,
+        toDate: customerToDate,
+      });
 
+      customersResponse = customerData.customersResponse;
+      customerGroupsResponse = customerData.customerGroupsResponse;
       console.log('customerGroupsResponse', customerGroupsResponse);
       productCustomerResponses.push(customerGroupsResponse, customersResponse);
     }
 
     if (preferences?.settings?.isProductMaster) {
       console.log('iam in product');
-      const { productsResponse } = await TallyProductAPI({
+      const productData = await TallyProductAPI({
         PRODUCT_ALTERID,
         hostname,
         workspaceId,
@@ -63,12 +67,32 @@ export const TallyAPIProductsCustomers = async ({
         toDate: productToDate,
       });
 
+      productsResponse = productData.productsResponse;
       productCustomerResponses.push(productsResponse);
     }
 
     console.log('productCustomerResponses:', productCustomerResponses);
 
-    if (productCustomerResponses?.length !== 0) {
+    const validDataMap: Record<string, boolean> = {};
+
+    const hasValidCollectionData = (response: string) =>
+      response &&
+      /<COLLECTION[^>]*>([\s\S]*?)<\/COLLECTION>/s.test(response) &&
+      response.match(/<COLLECTION[^>]*>([\s\S]*?)<\/COLLECTION>/s)?.[1]?.trim()
+        .length > 0;
+
+    if (hasValidCollectionData(customersResponse)) {
+      validDataMap['customer'] = true;
+    }
+
+    if (hasValidCollectionData(productsResponse)) {
+      validDataMap['product'] = true;
+    }
+
+    if (
+      productCustomerResponses.length !== 0 &&
+      Object.keys(validDataMap).length > 0
+    ) {
       let combinedXmlData = `<ENVELOPE><BODY>`;
 
       productCustomerResponses.forEach((response: any, index: number) => {
@@ -86,12 +110,16 @@ export const TallyAPIProductsCustomers = async ({
 
       combinedXmlData += `</BODY></ENVELOPE>`;
 
-      return combinedXmlData;
+      return {
+        combinedXmlDataProductsCustomers: combinedXmlData,
+        validDataMap,
+      };
     }
-    return null;
+
+    return { combinedXmlDataProductsCustomers: null, validDataMap: null };
   }
 
-  return null;
+  return { combinedXmlDataProductsCustomers: null, validDataMap: null };
 };
 
 interface TallyAPIVouchersProps {
@@ -112,6 +140,7 @@ export const TallyAPIVouchers = async ({
   uploadVoucherDataCallback,
 }: TallyAPIVouchersProps) => {
   const { fromDate, toDate } = getTallyFinancialYearRange(config, 'VOUCHER');
+  console.log('hi voucher');
 
   // @ts-ignore
   const preferences = await window.electron.getPreferences();

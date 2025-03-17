@@ -43,6 +43,7 @@ const ShimmerView = createShimmerPlaceholder(LinearGradient);
 
 interface CheckInViewProps {
   onGoBack: () => void;
+  handleCheckinSuccess: () => void;
 }
 
 interface Info {
@@ -57,7 +58,10 @@ const getLatLngTxt = (lat: number | string, lng: number | string) => {
   return '';
 };
 
-export const CheckInView: React.FC<CheckInViewProps> = ({ onGoBack }) => {
+export const CheckInView: React.FC<CheckInViewProps> = ({
+  onGoBack,
+  handleCheckinSuccess,
+}) => {
   const watchId = React.useRef<number>(null);
   // bottom sheet
   const bottomSheetRef = React.useRef<BottomSheet>(null);
@@ -280,7 +284,7 @@ export const CheckInView: React.FC<CheckInViewProps> = ({ onGoBack }) => {
         })
       );
       dispatch(updateUnreadMessageCount({ [channelId]: { count: 0 } }));
-      setTimeout(() => onGoBack(), 1000);
+      setTimeout(() => handleCheckinSuccess(), 1000);
     }
     if (checkinResponse.isError) {
       dispatch(

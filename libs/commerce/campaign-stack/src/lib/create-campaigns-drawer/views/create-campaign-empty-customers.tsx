@@ -48,8 +48,8 @@ export const CreateCampaignEmptyCustomers: React.FC<
           style={{
             color: '#8C8C8C',
             fontSize: 12,
-            fontFamily: theme.fontConfig.semiBold.fontFamily,
-            fontWeight: theme.fontConfig.semiBold.fontWeight,
+            fontFamily: theme.fontConfig.regular.fontFamily,
+            fontWeight: theme.fontConfig.regular.fontWeight,
           }}
         >
           Select Customers and add to the campaign

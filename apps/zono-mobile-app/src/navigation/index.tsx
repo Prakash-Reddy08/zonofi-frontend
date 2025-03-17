@@ -149,7 +149,8 @@ export const RootNavigator = () => {
     publishKey: getConfigValue('PUBNUB_PUBLISH_KEY'),
     subscribeKey: getConfigValue('PUBNUB_SUBSCRIBE_KEY'),
     secretKey: getConfigValue('PUBNUB_SECRET_KEY'),
-    userId: userId || PubNub.generateUUID(),
+    userId: userId || 'unknown-mobile-user',
+    suppressLeaveEvents: true,
   });
 
   React.useEffect(() => {

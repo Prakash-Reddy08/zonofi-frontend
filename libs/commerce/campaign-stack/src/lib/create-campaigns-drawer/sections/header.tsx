@@ -55,7 +55,12 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
     <div className="create-campaign-drawer-header-coin-close-btn">
       <SHARED_SVGS.CloseCross
         onClick={() => onClose()}
-        style={{ width: '16px', height: '16px', cursor: 'pointer' }}
+        style={{
+          width: '16px',
+          height: '16px',
+          cursor: 'pointer',
+          
+        }}
       />
     </div>
   );
@@ -135,7 +140,7 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
               style={{
                 ...globalStyles.displayFlex,
                 ...globalStyles.flexColumn,
-                ...globalStyles.mR4
+                ...globalStyles.mR4,
               }}
             >
               <TexWithTruncate

@@ -84,7 +84,7 @@ export interface CustomHeaderProps {
   left: HeaderFeatures[];
   right: HeaderFeatures[];
   customHeading?: React.JSX.Element;
-  heading?: { text: string; fontSize?: number };
+  heading?: { text: string; fontSize?: number, styles?: any};
   subHeading?: { text: string; fontSize?: number; textColor?: string };
   subHeaderRight?: boolean;
   customHeight?: number;
@@ -262,7 +262,8 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
       id: 'heading',
       content: heading ? (
         <View
-          style={
+          style={[
+            heading?.styles ?  heading?.styles : {},
             subHeaderRight
               ? {
                   gap: 8,
@@ -272,24 +273,24 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
                   justifyContent: 'center',
                 }
               : {}
-          }
-        >
-          <Text
-            style={[
-              styles.heading,
-              {
-                fontFamily: theme.fontConfig.semiBold.fontFamily,
-                color: theme.text.primary,
-              },
-              heading?.fontSize && {
-                fontSize: heading?.fontSize,
-              },
-              ...headingStyle,
             ]}
-            nativeID={heading?.fontSize ? '' : 'custom-header-heading'}
+        >
+          <div
+            className={`heading ${
+              heading?.fontSize ? '' : 'custom-header-heading'
+            }`}
+            id={heading?.fontSize ? undefined : 'custom-header-heading'}
+            style={{
+              fontFamily: theme.fontConfig.semiBold.fontFamily,
+              color: theme.text.primary,
+              ...(heading?.fontSize && {
+                fontSize: heading?.fontSize,
+              }),
+              ...headingStyle,
+            }}
           >
             {heading?.text}
-          </Text>
+          </div>
           {subHeading?.text && (
             <Text
               style={[
@@ -821,6 +822,7 @@ const styles = StyleSheet.create({
     justifyContent: 'flex-start',
     flexDirection: 'row',
     flex: 1,
+    alignItems: 'center',
   },
   right: {
     flexDirection: 'row',
