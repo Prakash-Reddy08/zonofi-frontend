@@ -43,10 +43,10 @@ interface MessageListCoreProps {
 export const useMessageListCore = ({
   channelId,
   isZoey = false,
-  listRefGroupMessages
+  listRefGroupMessages,
 }: MessageListCoreProps) => {
   const pubnub = usePubNub();
-  const { setMessageDelivered } = useSetMessageStatus();
+  // const { setMessageDelivered } = useSetMessageStatus();
 
   const [getWaGroupMessages, getWaGroupMessagesResponse] =
     useLazyGetWaGroupMessagesQuery();
@@ -171,7 +171,7 @@ export const useMessageListCore = ({
       )) as ProperFetchMessagesResponse;
       const newMessages = await Promise.all(
         (response?.channels[channelId] || []).map((m) => {
-          setMessageDelivered(m);
+          // setMessageDelivered(m);
           return updateMediaUrl(m);
         }) as unknown as MessageEnvelope[]
       );
@@ -306,6 +306,6 @@ export const useMessageListCore = ({
     goToBottom,
     toBottom,
     toTop,
-    timestamp
+    timestamp,
   };
 };
