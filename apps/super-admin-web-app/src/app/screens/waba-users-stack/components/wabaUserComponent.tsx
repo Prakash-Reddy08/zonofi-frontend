@@ -205,20 +205,20 @@ export const useWabaUserComponent = () => {
   // get waba users
   const handleGetWabaUsersList = async () => {
     await getWabaUsersList({
-      pageNo: pageNo,
-      pageSize: pageSize,
+      params: {
+        pageNo: pageNo,
+        pageSize: pageSize,
+      },
     });
-    dispatch(updateRefreshWabaUsersList(false));
   };
 
   const handleGetMasterTemplateList = async () => {
-    dispatch(updateWabaScreenLoading(true));
     await getWabaMasterTemplateList({
-      pageNo: pageNoMaster,
-      pageSize,
+      params: {
+        pageNo: pageNoMaster,
+        pageSize,
+      },
     });
-    dispatch(updateWabaScreenLoading(false));
-    dispatch(updateRefreshWabaUsersList(false));
   };
 
   // Pending..:
@@ -449,12 +449,22 @@ export const useWabaUserComponent = () => {
   // useEffects
   useEffect(() => {
     if (selectedTab === 0) {
-      (async () => await handleGetWabaUsersList())();
-    } else {
-      (async () => await handleGetMasterTemplateList())();
-      setWabaUserScreenTableData([]);
+      dispatch(updateWabaScreenLoading(true));
+      (async () => {
+        await handleGetWabaUsersList();
+      })();
     }
-  }, [selectedTab]);
+    if (selectedTab === 1) {
+      dispatch(updateWabaScreenLoading(true));
+      (async () => {
+        await handleGetMasterTemplateList();
+      })();
+    }
+
+    return () => {
+      dispatch(updateWabaScreenLoading(false));
+    };
+  }, [pageNo, pageNoMaster, pageSize, selectedTab]);
 
   useEffect(() => {
     (async () => await handleGetVersionList())();
@@ -476,13 +486,21 @@ export const useWabaUserComponent = () => {
   useEffect(() => {
     if (
       (getVersionListResponse && getVersionListResponse?.isLoading) ||
+      (getWabaMasterTemplateListResponse &&
+        getWabaMasterTemplateListResponse?.isLoading) ||
       (getWabaUsersListResponse && getWabaUsersListResponse?.isLoading)
     ) {
       dispatch(updateWabaScreenLoading(true));
-    } else {
-      dispatch(updateWabaScreenLoading(false));
     }
-  }, [getVersionListResponse, getWabaUsersListResponse]);
+
+    return () => {
+      dispatch(updateWabaScreenLoading(false));
+    };
+  }, [
+    getVersionListResponse,
+    getWabaUsersListResponse,
+    getWabaMasterTemplateListResponse,
+  ]);
 
   useEffect(() => {
     if (selectedTab === 0) {
@@ -498,6 +516,9 @@ export const useWabaUserComponent = () => {
         setWabaUserScreenTableData(getRowData());
       }
     }
+    return () => {
+      dispatch(updateWabaScreenLoading(false));
+    };
   }, [
     selectedTab,
     getWabaUsersListResponse,
@@ -506,13 +527,31 @@ export const useWabaUserComponent = () => {
 
   useEffect(() => {
     if (getRefreshWabaUserList) {
+      console.log('RefreshClicked');
       dispatch(updateWabaScreenLoading(true));
-      (async () => {
-        await handleGetWabaUsersList();
-      })();
-      dispatch(updateWabaScreenLoading(false));
+      if (selectedTab === 0) {
+        (async () => {
+          await handleGetWabaUsersList();
+        })();
+      } else {
+        (async () => {
+          await handleGetMasterTemplateList();
+        })();
+      }
     }
+    dispatch(updateRefreshWabaUsersList(false));
   }, [getRefreshWabaUserList]);
+
+  useEffect(() => {
+    console.log(
+      'PageNo : ',
+      pageNo,
+      ' pageNoMaster : ',
+      pageNoMaster,
+      ' pageSize : ',
+      pageSize
+    );
+  }, [pageNoMaster, pageNo, pageSize]);
 
   return {
     wabakebabMenuOptions,
@@ -531,6 +570,7 @@ export const useWabaUserComponent = () => {
     wabaUserScreenTableData,
     pageNo,
     setPageNo,
+    pageNoMaster,
     setPageNoMaster,
     pageSize,
     setPageSize,

@@ -12,11 +12,11 @@
     flex-direction: column;
   }
 
-  &--table-wrapper {
-    flex: 1;
-    display: flex;
-    overflow: scroll;
-  }
+  // &--table-wrapper {
+  //   flex: 1;
+  //   display: flex;
+  //   overflow: scroll;
+  // }
 
   .waba-templates-details-header {
     display: flex;
@@ -394,12 +394,4 @@
   //   border-bottom: 1px solid #d9d9d9;
   //   background: #fcfcfc;
   // }
-
-  .waba-master-templates-details-table-wrapper {
-    display: flex;
-    padding-inline: 16px;
-    flex: 1;
-    overflow: auto;
-    position: relative;
-  }
 }

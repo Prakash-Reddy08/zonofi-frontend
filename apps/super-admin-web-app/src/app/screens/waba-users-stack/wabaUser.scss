@@ -1,3 +1,12 @@
+.waba-super-admin-details {
+  margin: 8px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  flex: 1;
+  overflow: hidden;
+}
+
 .waba-container {
   padding-left: '16px';
   z-index: '9px';
@@ -261,4 +270,13 @@
 }
 
 .super-admin-waba-version-upgrade {
+}
+
+.waba-master-templates-details-table-wrapper {
+  display: flex;
+  padding-inline: 16px;
+  flex: 1;
+  overflow: auto;
+  z-index: -1;
+  position: relative;
 }
