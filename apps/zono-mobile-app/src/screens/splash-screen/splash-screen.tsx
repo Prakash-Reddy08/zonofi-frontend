@@ -1,8 +1,4 @@
-import {
-  authenticate,
-  getIsAuthenticated,
-  useAppSelector,
-} from '@zonofi/seller-rtk-store';
+import { getIsAuthenticated, useAppSelector } from '@zonofi/seller-rtk-store';
 import {
   ACTUAL_HEIGHT,
   ACTUAL_WIDTH,
