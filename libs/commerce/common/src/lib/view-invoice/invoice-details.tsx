@@ -7,7 +7,6 @@ import {
 } from '@zonofi/shared';
 import React, { useEffect, useRef, useState } from 'react';
 import _ from 'lodash';
-import { COMMS_SVGS } from '../../../assets';
 import {
   getConfigByTableKey,
   useAppSelector,
@@ -217,7 +216,7 @@ export const InvoiceDetails: React.FC<InvoiceDetailsProps> = ({
 
         <div className="search-container">
           <div className="search_bar">
-            <COMMS_SVGS.Search className="icon" />
+            <img src={SHARED_SVGS.searchIcon} className="icon" />
             <input
               onChange={(e) => {
                 onSearchHandler(e.target.value);
@@ -228,7 +227,8 @@ export const InvoiceDetails: React.FC<InvoiceDetailsProps> = ({
               ref={searchInputRef}
             />
             {(searchKey?.length !== 0 || searchActive) && (
-              <COMMS_SVGS.CloseCross
+              <img
+                src={SHARED_SVGS.CrossIcon}
                 className="close-icon"
                 onClick={() => {
                   onSearchHandler('');

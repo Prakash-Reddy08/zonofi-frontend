@@ -377,6 +377,8 @@ import { ReactComponent as ZoeyIconComponent } from './svgs/zoey-icon.svg';
 import WhatsAppGrid from './pngs/whatsapp-grid.png';
 import BulbIcon from './svgs/bulb.svg';
 import ImgPlaceholder from './svgs/img-placeholder.svg';
+import { ReactComponent as DateIcon }  from './svgs/date.svg'
+import { ReactComponent as ThreadIcon } from './svgs/thread.svg'
 
 export const SHARED_PNGS = {
   DefaultSize: DefaultSize,
@@ -397,6 +399,7 @@ export const SHARED_SVGS = {
   BulbIcon,
   RoiIcon: RoiIcon,
   DownArrowBlue: DownArrowBlue,
+  DateIcon,
   ListView: ListView,
   GalleryView: GalleryView,
   ZoCoinIcon: ZoCoinIcon,
@@ -494,6 +497,7 @@ export const SHARED_SVGS = {
   superAdminUpdateIcon,
   superAdminRewindIcon,
   Sms,
+  ThreadIcon,
   WabaUserIcon,
   closeBlackIcon,
   connectIcon: connect,
