@@ -1,4 +1,4 @@
-import React, { forwardRef, Ref } from 'react';
+import React, { forwardRef, Ref, useCallback } from 'react';
 import { View, Text, Image, ImageSourcePropType } from 'react-native';
 import {
   BottomSheetModal,
@@ -17,6 +17,7 @@ interface TripConfirmModalWrapperProps {
   buttonText: string;
   confirmationText: string;
   subText?: string;
+  onPanClose?: () => void;
 }
 
 export const TripConfirmModalWrapper = forwardRef(
@@ -28,6 +29,7 @@ export const TripConfirmModalWrapper = forwardRef(
       buttonText,
       confirmationText,
       subText,
+      onPanClose,
     }: TripConfirmModalWrapperProps,
     ref: Ref<BottomSheetModal>
   ) => {
@@ -40,6 +42,15 @@ export const TripConfirmModalWrapper = forwardRef(
     } = useBottomSheetDynamicSnapPoints(['CONTENT_HEIGHT']);
     const bottomInset = useSafeAreaInsets().bottom;
 
+    const handleSheetChange = useCallback(
+      (index: number) => {
+        if (index === -1) {
+          onPanClose?.();
+        }
+      },
+      [onPanClose]
+    );
+
     return (
       <BottomSheetModalWrapper
         ref={ref}
@@ -48,6 +59,8 @@ export const TripConfirmModalWrapper = forwardRef(
         snapPoints={animatedSnapPoints}
         bottomInset={bottomInset}
         onBackdropPress={onClose}
+        enablePanDownToClose
+        onChange={handleSheetChange}
       >
         <BottomSheetView
           onLayout={handleContentLayout}
