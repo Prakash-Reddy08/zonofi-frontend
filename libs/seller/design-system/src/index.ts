@@ -67,4 +67,8 @@ export * from './lib/order-status-tags/order-status-tags';
 export * from './lib/loading-spinner/loading-spinner';
 export * from './lib/product-category-map/product-category-map';
 export * from './lib/templates/mobile-preview';
+export * from './lib/loading-spinner/loading-spinner';
+
+export * from './lib/template-search-card/template-search-card';
+
 export * from './lib/custom-date-dropdown/custom-date-dropdown';

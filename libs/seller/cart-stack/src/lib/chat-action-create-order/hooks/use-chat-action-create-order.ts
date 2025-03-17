@@ -74,6 +74,7 @@ export const useChatActionCreateOrder = () => {
       filename: string;
       uploadeddate: string;
       uploadedby: string;
+      parsedOutput: string;
     }[]
   >([]);
   const [isMicrophonePopupVisible, setIsMicrophonePopupVisible] =
@@ -177,6 +178,7 @@ export const useChatActionCreateOrder = () => {
     return [
       { tabName: 'Images', tabIcon: '' },
       { tabName: 'Files', tabIcon: '' },
+      { tabName: 'Text', tabIcon: '' },
     ];
   }, []);
 
@@ -612,10 +614,11 @@ export const useChatActionCreateOrder = () => {
           filename: string;
           uploadeddate: string;
           uploadedby: string;
+          parsedOutput: string;
         }[] = [];
         orderOrCartAPIResponse?.data?.files?.forEach((i) => {
           if (i?.orderSourceFiles) {
-            imgs = imgs.concat(i?.orderSourceFiles || []);
+            imgs = imgs.concat((i?.orderSourceFiles as any) || []);
           }
         });
         console.log('imgs: ', imgs);
@@ -631,6 +634,7 @@ export const useChatActionCreateOrder = () => {
           filename: string;
           uploadeddate: string;
           uploadedby: string;
+          parsedOutput: string;
         }[] = [];
         orderOrCartAPIResponse?.data?.orderSourceFiles?.forEach((i) => {
           imgs.push(i);

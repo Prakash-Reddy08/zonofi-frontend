@@ -104,3 +104,4 @@ export * from './lib/product-image/product-image';
 export * from './lib/header-skeleton/header-skeleton';
 export * from './lib/date-range-calendar/date-range-calendar';
 export * from './lib/empty-view/empty-view';
+export * from './lib/create-template/create-template';

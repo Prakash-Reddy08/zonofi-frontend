@@ -34,6 +34,7 @@ import Sms from './svgs/sms.svg';
 import TickIcon from './svgs/tick-icon.svg';
 import CrossIcon from './svgs/cross-icon.svg';
 import CloseCrossIcon from './svgs/closeCrossIcon.svg';
+import SuccessTick from './svgs/success-tick.svg';
 import CheckIconBlack from './svgs/checkIcon.svg';
 import CheckIconBlue from './svgs/check-blue-icon.svg';
 import KebabMenuIcon from './svgs/kabab-menu-icon.svg';
@@ -404,6 +405,9 @@ import UpArrowGrey from './svgs/arrow_up_gray.svg';
 import { ReactComponent as DefaultCheckComponent } from './svgs/DefaultCheck.svg';
 import { ReactComponent as CheckedComponent } from './svgs/Checked.svg';
 import ChatBackground from './svgs/chat-background-small.svg';
+import WhatsAppGrid from './pngs/whatsapp-grid.png';
+import BulbIcon from './svgs/bulb.svg';
+
 export const SHARED_PNGS = {
   DefaultSize: DefaultSize,
   CampaignIcon: Campaign,
@@ -414,12 +418,13 @@ export const SHARED_PNGS = {
   Delete: Delete,
   Disconnect: Disconnect,
   NoDataGraph: NoDataGraph,
+  WhatsAppGrid: WhatsAppGrid,
 };
 
 export const SHARED_SVGS = {
   ClickIcon: ClickIcon,
   ColumnIcon: ColumnIcon,
-
+  BulbIcon,
   RoiIcon: RoiIcon,
   DownArrowBlue: DownArrowBlue,
   ListView: ListView,
@@ -446,6 +451,7 @@ export const SHARED_SVGS = {
   BackArrowLT: BackArrowLT,
   LocationIcon: LocationIcon,
   InvoiceDoc: InvoiceDoc,
+  SuccessTick: SuccessTick,
   Navigation: Navigation,
   PaymentCollect: PaymentCollect,
   LocationNotAvilable: LocationNotAvilable,

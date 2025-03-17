@@ -67,6 +67,8 @@ export const useSyncHistory = () => {
   const [listErpHistoryAPI, listErpHistoryAPIResponse] =
     useListErpUploadsMutation();
   const [isCalendarOpen, setIsCalendarOpen] = useState(false);
+  console.log('customerpcode',ErpSystemCode);
+  console.log('customCompanyCode',companyCode);
 
   const [appliedFilters, setAppliedFilters] = useState<{
     startDate: string;
@@ -170,16 +172,21 @@ export const useSyncHistory = () => {
     if (window.electron) {
       console.log('window.electron is available for custom sales order');
       console.log('electron called ', Math.random());
+
+      // @ts-ignore
+      window.electron.removeSyncDataListenerCustomSalesOrder();
+
       // @ts-ignore
       window.electron.onCustomSalesOrderSync(SyncOrderCustom);
     } else {
       console.error('window.electron is not available for custom sales order!');
     }
+
     return () => {
       // @ts-ignore
       if (window.electron) {
         // @ts-ignore
-        window.electron.removeSyncDataListenerCustomSalesOrder(SyncOrderCustom);
+        window.electron.removeSyncDataListenerCustomSalesOrder();
       }
     };
   }, []);
@@ -377,15 +384,18 @@ export const useSyncHistory = () => {
       console.log('window.electron is available');
       console.log('electron called ', Math.random());
       // @ts-ignore
+      window.electron.removeSyncDataListenerSyncNow();
+      // @ts-ignore
       window.electron.onSyncNow(syncNow);
     } else {
       console.error('window.electron is not available!');
     }
+
     return () => {
       // @ts-ignore
       if (window.electron) {
         // @ts-ignore
-        window.electron.removeSyncDataListenerSyncNow(syncNow);
+        window.electron.removeSyncDataListenerSyncNow();
       }
     };
   }, []);
@@ -453,11 +463,11 @@ export const useSyncHistory = () => {
           timestamp: epochTime,
         },
       }).unwrap();
-
+  
       const auditTimestamps = response.map(
         (order: any) => Number(order?.auditLogData?.auditLogTimestamp) || 0
       );
-
+  
       const latestTimestamp = Math.max(...auditTimestamps);
       const latestDate =
         latestTimestamp > 0
@@ -466,9 +476,9 @@ export const useSyncHistory = () => {
               .replace('T', ' ')
               .split('.')[0]
           : null;
-
+  
       console.log('Latest Audit Log Date:', latestDate);
-
+  
       // @ts-ignore
       window.electron?.getPreferences()?.then((pref) => {
         // @ts-ignore
@@ -480,9 +490,9 @@ export const useSyncHistory = () => {
           },
         });
       });
-
+  
       console.log('Sales order data received:', response);
-
+  
       if (
         Array.isArray(response) &&
         response.length &&
@@ -509,14 +519,14 @@ export const useSyncHistory = () => {
               NetOrderValue: order?.subTotalWithTax || '',
             })) || []
         );
-
+  
         console.log('Formatted Data for Excel:', formattedData);
-
+  
         // @ts-ignore
         const { success, filePath } = await window.electron.saveSalesOrdersCSV(
           formattedData
         );
-
+  
         if (success) {
           toast.success(`Excel file successfully saved at: ${filePath}`);
         } else {
@@ -608,13 +618,62 @@ export const useSyncHistory = () => {
       !config?.isSyncInvoices &&
       !config?.isSyncLedger
     ) {
-      toast.warn("Please select at least one master for importing the file from configurations");
+      toast.warn(
+        'Please select atleast one master for importing the file from configurations'
+      );
       return;
     }
-  
+
     setIsSyncing(true);
-  
+
     try {
+      const notMappedMasters = await handleCheckConfiguration();
+      const allMasters = [
+        'CUSTOMER_MASTER',
+        'PRODUCT_MASTER',
+        'LEDGER_DETAILS',
+        'INVOICE_INBOUND',
+        'PRICE_LIST',
+      ];
+
+      const mappedMasters = allMasters.filter(
+        (master) => !notMappedMasters.includes(master)
+      );
+
+      console.log('Mapped Masters:', mappedMasters);
+
+      const masterNamesMap: Record<string, string> = {
+        CUSTOMER_MASTER: 'Customer',
+        PRODUCT_MASTER: 'Product',
+        PRICE_LIST: 'Pricelist',
+        INVOICE_INBOUND: 'Invoice',
+        LEDGER_DETAILS: 'Ledger',
+      };
+
+      const missingMasters = [
+        config?.isSyncCustomer &&
+          !mappedMasters.includes('CUSTOMER_MASTER') &&
+          'CUSTOMER_MASTER',
+        config?.isSyncProducts &&
+          !mappedMasters.includes('PRODUCT_MASTER') &&
+          'PRODUCT_MASTER',
+        config?.isSyncPriceList &&
+          !mappedMasters.includes('PRICE_LIST') &&
+          'PRICE_LIST',
+        config?.isSyncInvoices &&
+          !mappedMasters.includes('INVOICE_INBOUND') &&
+          'INVOICE_INBOUND',
+        config?.isSyncLedger &&
+          !mappedMasters.includes('LEDGER_DETAILS') &&
+          'LEDGER_DETAILS',
+      ].filter(Boolean);
+
+      if (mappedMasters.length === 0) {
+        console.warn('No mapped masters available for sync.');
+        setIsSyncing(false);
+        return;
+      }
+
       // @ts-ignore
       window.electron
         .getLocalFiles({
@@ -632,18 +691,34 @@ export const useSyncHistory = () => {
           }) => {
             console.log('Raw API Response:', response);
             setStatus(response?.message);
-  
-            if (response?.success !== false && response?.files?.length !== 0 && response?.files !== null) {
+
+            if (missingMasters.length > 0) {
+              const formattedMissingMasters = missingMasters
+                .map((master) => masterNamesMap[master])
+                .join(', ');
+
+              toast.warn(
+                `Mapping not found for: ${formattedMissingMasters}. Please map them.`
+              );
+            }
+
+            if (
+              (response?.success !== false && response?.files?.length !== 0) ||
+              response?.files !== null
+            ) {
               const formData = new FormData();
-  
+
               response?.files?.forEach((file) => {
-                const blobFile = base64ToBlob(file?.base64Content, file?.fileType);
+                const blobFile = base64ToBlob(
+                  file?.base64Content,
+                  file?.fileType
+                );
                 console.log('blobFile: ', blobFile);
                 formData.append('files', blobFile, `${file?.fileName}`);
               });
-  
+
               console.log('formData: ', formData?.getAll('files'));
-  
+
               erpFileUploadAPI({
                 params: {
                   syncType: 'Automatic',
@@ -663,13 +738,12 @@ export const useSyncHistory = () => {
           console.error('Error fetching companies:', error);
           setIsSyncing(false);
         });
+      fetchData();
     } catch (error) {
       console.error('Error checking configuration:', error);
       setIsSyncing(false);
     }
   };
-  
-  
 
   useEffect(() => {
     if (!erpFileUploadAPIResponse?.isLoading) {

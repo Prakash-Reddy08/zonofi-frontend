@@ -18,6 +18,7 @@ import {
   useAppSelector,
   useErpFileUploadMutation,
   useGetSalesOrdersMutation,
+  useListErpUploadsMutation,
 } from '@zonofi/sync-store';
 import { useNavigate } from 'react-router-dom';
 import { isNull } from 'lodash';
@@ -41,8 +42,28 @@ export const useCompanies = () => {
   console.log('usecompaniesworkspace', workspace);
   const [Syncing, setIsSyncing] = useState(false);
   const [Refreshing, setRefreshing] = useState(false);
+  const [listErpHistoryAPI] = useListErpUploadsMutation();
   const navigate = useNavigate();
-  console.log('freq', config);
+
+  useEffect(() => {
+    // @ts-ignore
+    if (window.electron) {
+      console.log('window.electron is available');
+      console.log('electron called ', Math.random());
+      // @ts-ignore
+      window.electron.onSyncData(SyncData);
+    } else {
+      console.error('window.electron is not available!');
+    }
+
+    return () => {
+      // @ts-ignore
+      if (window.electron) {
+        // @ts-ignore
+        window.electron.removeSyncDataListener();
+      }
+    };
+  }, []);
 
   useEffect(() => {
     // @ts-ignore
@@ -50,15 +71,18 @@ export const useCompanies = () => {
       console.log('window.electron is available for tally sales order');
       console.log('electron called ', Math.random());
       // @ts-ignore
+      window.electron.removeSyncDataListenerTallySalesOrder();
+      // @ts-ignore
       window.electron.onTallySalesOrderSync(SyncOrder);
     } else {
       console.error('window.electron is not available for tally sales order!');
     }
+
     return () => {
       // @ts-ignore
       if (window.electron) {
         // @ts-ignore
-        window.electron.removeSyncDataListenerTallySalesOrder(SyncOrder);
+        window.electron.removeSyncDataListenerTallySalesOrder();
       }
     };
   }, []);
@@ -302,9 +326,21 @@ export const useCompanies = () => {
         ? `http://${config.ipAddress}:${config.port}`
         : `http://localhost:${config?.port}`;
 
-      const salesOrderDate = config.salesOrderDate;
-      const epochTime = new Date(salesOrderDate).getTime() / 1000;
-      console.log('epouchDate', epochTime);
+      // Fetch preferences and derive `epochTime` before API call
+      // @ts-ignore
+      const pref = await window.electron?.getPreferences();
+      console.log('Retrieved Preferences:', pref);
+
+      const latestAuditLogDate = pref?.settings?.latestAuditLogDate;
+      const salesOrderDate = pref?.settings?.salesOrderDate;
+
+      const epochTime = latestAuditLogDate
+        ? latestAuditLogDate
+        : salesOrderDate;
+
+      console.log('Epoch Time:', epochTime);
+
+      // Proceed with API call after getting epochTime
       const response: any = await salesOrderApi({
         params: {
           sellerWorkspaceId: SellerworkspaceId,
@@ -312,32 +348,24 @@ export const useCompanies = () => {
         },
       }).unwrap();
 
-      const auditTimestamps = response.map(
-        (order: any) => Number(order?.auditLogData?.auditLogTimestamp) || 0
-      );
+      if (response?.length) {
+        const auditTimestamps = response.map(
+          (order: any) => Number(order?.auditLogData?.auditLogTimestamp) || 0
+        );
 
-      const latestTimestamp = Math.max(...auditTimestamps);
-      const latestDate =
-        latestTimestamp > 0
-          ? new Date(latestTimestamp)
-              .toISOString()
-              .replace('T', ' ')
-              .split('.')[0]
-          : null;
+        const latestTimestamp = Math.max(...auditTimestamps);
 
-      console.log('Latest Audit Log Date:', latestDate);
+        console.log('Latest Audit Log Date:', latestTimestamp);
 
-      // @ts-ignore
-      window.electron?.getPreferences()?.then((pref) => {
         // @ts-ignore
-        window.electron.setPreferences({
+        await window.electron?.setPreferences({
           ...pref,
           settings: {
             ...pref?.settings,
-            latestAuditLogDate: latestDate,
+            latestAuditLogDate: latestTimestamp,
           },
         });
-      });
+      }
 
       let updatedJson = [...response];
 
@@ -349,12 +377,11 @@ export const useCompanies = () => {
             'toDate:',
             order?.date
           );
-          //Sales order XML request
+          // Sales order XML request
           const xmlRequestData = getTallySalesOrderVoucher(order?.date);
 
           console.log('Fetching Tally Sales Order Voucher...');
           // @ts-ignore
-          //Sales order Tally api request
           const tallyResponse = await window.electron.getTallySalesOrderVoucher(
             {
               hostname,
@@ -396,7 +423,6 @@ export const useCompanies = () => {
 
         try {
           // @ts-ignore
-          //Sales order create and cancel tally api call
           const orderResponse = await window.electron.gettallySalesOrderInsert({
             hostname,
             xmlReqData: xmlRequest,
@@ -454,6 +480,7 @@ export const useCompanies = () => {
   };
 
   const SyncData = async () => {
+    console.log('📥 SyncData called');
     setIsSyncing(true);
     try {
       const combinedXmlDataProductsCustomers = await TallyAPIProductsCustomers({
@@ -461,13 +488,16 @@ export const useCompanies = () => {
         config,
       });
 
-      if (!isNull(combinedXmlDataProductsCustomers)) {
+      if (
+        !isNull(combinedXmlDataProductsCustomers) &&
+        (config?.isProductMaster || config?.isCustomerMaster)
+      ) {
         const blob1 = new Blob([combinedXmlDataProductsCustomers], {
           type: 'application/xml',
         });
         const formData1 = new FormData();
         formData1.append('files', blob1, 'tally.xml');
-        toast.info('Initiated uploading Products & Customers');
+        // toast.info('Initiated uploading Products & Customers');
         await erpFileUploadAPI({
           params: {
             syncType: 'Automatic',
@@ -480,13 +510,20 @@ export const useCompanies = () => {
           ?.unwrap()
           ?.then((res) => {
             console.log('product-customer upload file response: ', res);
-
-            toast.success('Successfully synced Products & Customers');
+            if (config?.isProductMaster && config?.isCustomerMaster) {
+              toast.success('Successfully synced Products & Customers');
+            } else if (config?.isProductMaster) {
+              toast.success('Successfully synced Products');
+            } else if (config?.isCustomerMaster) {
+              toast.success('Successfully synced Customers');
+            }
 
             // @ts-ignore
             window.electron.setAlterId1({ workspaceId: workspaceId });
             // @ts-ignore
             window.electron.setAlterId2({ workspaceId: workspaceId });
+            // @ts-ignore
+            window.electron.setAlterId3({ workspaceId: workspaceId });
           });
       }
 
@@ -509,12 +546,14 @@ export const useCompanies = () => {
           ?.unwrap()
           ?.then((res) => {
             console.log('voucher upload file response: ', res);
-            toast.success('Successfully synced Invoices');
+            // toast.success('Successfully synced Invoices');
 
             // @ts-ignore
             window.electron.setAlterId1({ workspaceId: workspaceId });
             // @ts-ignore
             window.electron.setAlterId2({ workspaceId: workspaceId });
+            // @ts-ignore
+            window.electron.setAlterId3({ workspaceId: workspaceId });
           });
       };
 
@@ -523,18 +562,27 @@ export const useCompanies = () => {
         config,
         uploadVoucherDataCallback,
       });
-
-      if (!isNull(combinedXmlDataVouchers)) {
-        uploadVoucherDataCallback(combinedXmlDataVouchers);
-      }
     } catch (error) {
       console.error('Error in API calls or combining XML data: ', error);
     } finally {
-      if (erpSystemCode === 'TALLY') {
+      if (erpSystemCode === 'TALLY' && config.syncType === 'Manual Sync') {
         navigate('/home?screen=syncHistory');
+        fetchData();
       }
       setIsSyncing(false);
     }
+  };
+
+  const fetchData = () => {
+    setRefreshing(true);
+    listErpHistoryAPI({
+      workspaceId,
+      params: {
+        pageNo: 1,
+        pageSize: 40,
+        ...(erpSystemCode && { erpSystemCode }),
+      },
+    });
   };
 
   return {

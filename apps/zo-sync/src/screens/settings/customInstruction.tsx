@@ -171,7 +171,7 @@ const CustomInstruction = () => {
                 <p>
                   Go to the web app:{' '}
                   <a
-                    href="https://app-prod.zono.digital"
+                    href="https://app-qa.zono.digital"
                     target="_blank"
                     rel="noopener noreferrer"
                   >

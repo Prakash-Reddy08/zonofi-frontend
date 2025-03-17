@@ -1,10 +1,10 @@
 import {
   getAppliedFilters,
   getCurrentChannel,
-  getPrincipalWorkspaceDetails,
   getSearchKey,
   getSelectedCustomerDetails,
   getWorkspaceId,
+  StringInputItemOptions,
   useAppSelector,
   useEditOrderMutation,
   useGetCfaProductsListMutation,
@@ -63,6 +63,7 @@ export const useAllProducts = ({
     const selectedFilters =
       appliedFilters?.listInputItem &&
       Object.entries(appliedFilters?.listInputItem);
+    let filterResult;
     if (selectedFilters) {
       let temp: any[] = [];
       let selectedDivisions: any[] = [];
@@ -90,7 +91,10 @@ export const useAllProducts = ({
         : [];
       selectedStocks = !_.isUndefined(findStocks) ? findStocks[1] : [];
       selectedCFAs = !_.isUndefined(findCFA) ? findCFA[1] : [];
-
+      const findCategories = selectedFilters.find((x) => x[0] === 'Categories');
+      const selectedCategories = !_.isUndefined(findCategories)
+        ? findCategories[1]
+        : [];
       selectedFilters
         .filter(
           (x) =>
@@ -105,7 +109,11 @@ export const useAllProducts = ({
         ?.filter((x) => x.selected)
         ?.map((x) => x.id);
       const finalCollections = collections?.map((x) => x?.toString());
-      const filterResult = {
+      const categories = selectedCategories
+        ?.filter((x) => x.selected)
+        ?.map((x) => x.id);
+      const finalCategories = categories?.map((x) => x?.toString());
+      filterResult = {
         statusFilter: selectedStatus
           .filter((x) => x.selected)
           .map((x) => x.id)
@@ -123,8 +131,17 @@ export const useAllProducts = ({
           .map((x) => x.id),
         cfaIds: selectedCFAs?.filter((x) => x.selected).map((x) => x.id),
         collectionIds: finalCollections,
+        categoryCodes: finalCategories,
       };
-      return filterResult;
+    }
+    const skuCode = appliedFilters?.stringInputItem
+      ? appliedFilters?.stringInputItem[StringInputItemOptions.skuCode]
+      : '';
+    if (skuCode || selectedFilters) {
+      return {
+        ...filterResult,
+        skuCode: skuCode,
+      };
     }
     return {};
   }, [appliedFilters]);
@@ -140,8 +157,8 @@ export const useAllProducts = ({
       body: {
         customerId: customerId,
         includeFacets: false,
-        includeDivisions: false,
-        includeCfas: false,
+        includeDivisions: true,
+        includeCfas: true,
         includeCategoryCodesList: true,
         sortDirection: 'ASC',
         ...filters,

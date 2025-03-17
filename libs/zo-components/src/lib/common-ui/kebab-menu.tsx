@@ -56,15 +56,16 @@ export const KebabMenu: React.FC<KebabMenuProps | KebabMenuCampaignProps> = ({
   const handleClose = () => {
     setAnchorEl(null);
   };
-  const handleShare = () => {};
 
   return (
-    <div className="kebab-menu">
+    <div
+      className={`kebab-menu ${open ? "menu-open" : ""}`}
+      onMouseEnter={() => setSrc(SHARED_SVGS.kebabMenuBlueIcon)}
+      onMouseLeave={() => setSrc(SHARED_SVGS.KebabMenu)}
+    >
       <img
         alt="kebab"
-        src={src}
-        onMouseEnter={() => setSrc(SHARED_SVGS.kebabMenuBlueIcon)} // Change to hover image
-        onMouseLeave={() => setSrc(SHARED_SVGS.KebabMenu)}
+        src={open ? SHARED_SVGS.kebabMenuBlueIcon : src}
         onClick={handleClick}
         width={20}
         height={20}
