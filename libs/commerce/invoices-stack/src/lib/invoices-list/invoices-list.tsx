@@ -15,7 +15,7 @@ import {
 } from '@zonofi/shared';
 import { SVGS, ToastType } from '@zonofi/commerce-design-system';
 import { useReactTableCell } from '@zonofi/seller-utilities';
-import { Invoice, ColumnKey, ColumnConfig } from '@zonofi/seller-rtk-store';
+import { Invoice, ColumnKey, ColumnConfig, dispatch, updateChatActionDrawer } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import { CheckboxNavigate } from '@zonofi/shared';
 import _ from 'lodash';
@@ -26,7 +26,7 @@ import {
 } from '../invoice-download-action/invoice-download-action';
 import { InvoiceStatusTags } from '@zonofi/commerce-common';
 import EStyleSheet from 'react-native-extended-stylesheet';
-import { getFormattedAmount } from '@zonofi/common';
+import { ChatActionType, getFormattedAmount } from '@zonofi/common';
 interface Loaders {
   pdf: boolean;
   message: boolean;
@@ -256,7 +256,16 @@ export const InvoicesList: React.FC<InvoicesListProps> = ({
             }
             isHyperLink={true}
             navigate={() => {
-              handleNavigate(item?.id);
+              dispatch(
+                updateChatActionDrawer({
+                  open: true,
+                  type: ChatActionType.VIEW_INVOICE,
+                  entityId: item?.id,
+                  customerId: item?.inviteId,
+                  onClickNavigation: () => { },
+                })
+              );
+              // handleNavigate(item?.id);
             }}
           />
         ),
