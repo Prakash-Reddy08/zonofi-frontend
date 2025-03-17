@@ -116,7 +116,6 @@ export const SuccessModal: React.FC<SuccessModalProps> = ({
                   ...(primaryButton ? { marginRight: 20 } : {}),
                   ...(cancelButton?.backgroundColor && {
                     backgroundColor: cancelButton.backgroundColor,
-                    color: 'white',
                   }),
                 }}
                 onClick={cancelButton.onPress}
@@ -125,7 +124,9 @@ export const SuccessModal: React.FC<SuccessModalProps> = ({
                   style={{
                     ...theme.fontConfig.bold,
                     fontSize: 16,
-                    color: theme.secondary,
+                    color: cancelButton?.backgroundColor
+                      ? 'white'
+                      : theme.secondary,
                   }}
                 >
                   {cancelButton.text}

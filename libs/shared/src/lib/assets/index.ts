@@ -287,6 +287,7 @@ import DownArrowBlue from './svgs/arrow_down-blue.svg';
 import RoiIcon from './svgs/roi-icon.svg';
 import VectorIcon from './svgs/Vector.svg';
 import { ReactComponent as CampaignIcon } from './svgs/campaign1.svg';
+import { ReactComponent as CampaignNewIcon } from './svgs/campaignNew.svg';
 import { ReactComponent as ApprovalIcon } from './svgs/approval-icon.svg';
 import { ReactComponent as OutlineWarning } from './svgs/outlined-warning.svg';
 import MertricsIcon from './svgs/metrics-icon.svg';
@@ -371,9 +372,11 @@ import { ReactComponent as VerificationSuccess } from './svgs/verification-succe
 import { ReactComponent as ErrorIconRed } from './svgs/error-icon-red.svg';
 import zoeyIcon from './svgs/zoey-icon.svg';
 import NoDataGraph from './pngs/no-data-graph.png';
+import FallbackIcon from './svgs/FallbackIcon.svg';
 import { ReactComponent as ZoeyIconComponent } from './svgs/zoey-icon.svg';
 import WhatsAppGrid from './pngs/whatsapp-grid.png';
-import BulbIcon from './svgs/bulb.svg'
+import BulbIcon from './svgs/bulb.svg';
+import ImgPlaceholder from './svgs/img-placeholder.svg';
 
 export const SHARED_PNGS = {
   DefaultSize: DefaultSize,
@@ -399,6 +402,7 @@ export const SHARED_SVGS = {
   ZoCoinIcon: ZoCoinIcon,
   ResendIcon: ResendIcon,
   ResetIcon: ResetIcon,
+  ImgPlaceholder: ImgPlaceholder,
   PublishIcon: PublishIcon,
   SampleProductIcon: SampleProductIcon,
   ShareIcon: ShareIcon,
@@ -415,6 +419,7 @@ export const SHARED_SVGS = {
   // DownloadOutlineIcon,
   KebabMenu: KebabMenu,
   CampaignIcon: CampaignIcon,
+  CampaignNewIcon: CampaignNewIcon,
   BackArrowLT: BackArrowLT,
   LocationIcon: LocationIcon,
   InvoiceDoc: InvoiceDoc,
@@ -531,6 +536,7 @@ export const SHARED_SVGS = {
   DeleteIcon: DeleteIcon,
   DeleteIconRed: DeleteIconRed,
   DeleteIconComponent,
+  FallbackIcon: FallbackIcon,
   minusComponent,
   SmallDeleteIcon: SmallDeleteIcon,
   CreateIcon: CreateIcon,
