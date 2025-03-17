@@ -88,13 +88,13 @@ export const HomeModalGroup = forwardRef(
       [setOpenDateRange, setDateRange]
     );
 
-    useFocusEffect(
-      useCallback(() => {
-        if (visitId) {
-          activeCheckinRef.current?.present();
-        }
-      }, [visitId])
-    );
+    // useFocusEffect(
+    //   useCallback(() => {
+    //     if (visitId) {
+    //       activeCheckinRef.current?.present();
+    //     }
+    //   }, [visitId])
+    // );
 
     return (
       <React.Fragment>
