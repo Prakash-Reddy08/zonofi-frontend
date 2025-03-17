@@ -221,7 +221,14 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
             required={true}
             onFocus={() => {}}
             onBlur={() => {}}
-            customZoInputContinaerTitle={{ paddingBottom: 8, fontWeight: 600 }}
+            customZoInputContinaerTitle={{
+              paddingBottom: 8,
+              fontWeight: 500,
+              lineHeight: '20px',
+              fontFamily:'Segoe-UI-SemiBold'
+              
+
+            }}
           />
         </div>
         <div className="campaign-form-card">
