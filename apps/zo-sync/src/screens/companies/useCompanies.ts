@@ -483,7 +483,7 @@ export const useCompanies = () => {
     console.log('📥 SyncData called');
     setIsSyncing(true);
     try {
-      const combinedXmlDataProductsCustomers = await TallyAPIProductsCustomers({
+      const {combinedXmlDataProductsCustomers,validDataMap} = await TallyAPIProductsCustomers({
         workspaceId,
         config,
       });
@@ -510,11 +510,11 @@ export const useCompanies = () => {
           ?.unwrap()
           ?.then((res) => {
             console.log('product-customer upload file response: ', res);
-            if (config?.isProductMaster && config?.isCustomerMaster) {
+            if (validDataMap.product && validDataMap.customer) {
               toast.success('Successfully synced Products & Customers');
-            } else if (config?.isProductMaster) {
+            } else if (validDataMap.product) {
               toast.success('Successfully synced Products');
-            } else if (config?.isCustomerMaster) {
+            } else if (validDataMap.customer) {
               toast.success('Successfully synced Customers');
             }
 

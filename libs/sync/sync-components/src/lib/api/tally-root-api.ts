@@ -37,67 +37,83 @@ export const TallyAPIProductsCustomers = async ({
       : `http://localhost:${config.port}`;
   
     let productCustomerResponses: any[] = [];
-  
+    let customersResponse = '';
+    let customerGroupsResponse = '';
+    let productsResponse = '';
+
     if (preferences?.settings?.isCustomerMaster) {
       console.log('iam in customer');
-      const { customerGroupsResponse, customersResponse } = await TallyCustomerAPI({
+      const customerData = await TallyCustomerAPI({
         CUSTOMER_ALTERID,
         hostname,
         workspaceId,
         fromDate: customerStartDate,
         toDate: customerToDate,
       });
-  
+
+      customersResponse = customerData.customersResponse;
+      customerGroupsResponse = customerData.customerGroupsResponse;
       console.log('customerGroupsResponse', customerGroupsResponse);
       productCustomerResponses.push(customerGroupsResponse, customersResponse);
     }
-  
+
     if (preferences?.settings?.isProductMaster) {
       console.log('iam in product');
-      const { productsResponse } = await TallyProductAPI({
+      const productData = await TallyProductAPI({
         PRODUCT_ALTERID,
         hostname,
         workspaceId,
         fromDate: productStartDate,
         toDate: productToDate,
       });
-  
+      
+      productsResponse = productData.productsResponse;
       productCustomerResponses.push(productsResponse);
     }
-  
+
     console.log('productCustomerResponses:', productCustomerResponses);
-  
-    // Check if responses contain <COLLECTION> data
-    const hasValidCollectionData = productCustomerResponses.some(
-      (response) =>
-        response &&
-        /<COLLECTION[^>]*>([\s\S]*?)<\/COLLECTION>/s.test(response) &&
-        response.match(/<COLLECTION[^>]*>([\s\S]*?)<\/COLLECTION>/s)?.[1]?.trim().length > 0
-    );
-  
-    if (productCustomerResponses?.length !== 0 && hasValidCollectionData) {
+
+    const validDataMap: Record<string, boolean> = {};
+
+    const hasValidCollectionData = (response: string) =>
+      response &&
+      /<COLLECTION[^>]*>([\s\S]*?)<\/COLLECTION>/s.test(response) &&
+      response.match(/<COLLECTION[^>]*>([\s\S]*?)<\/COLLECTION>/s)?.[1]
+        ?.trim().length > 0;
+
+    if (hasValidCollectionData(customersResponse)) {
+      validDataMap['customer']= true;
+    }
+
+    if (hasValidCollectionData(productsResponse)) {
+      validDataMap['product'] = true;
+    }
+
+    if (productCustomerResponses.length !== 0 && Object.keys(validDataMap).length > 0) {
       let combinedXmlData = `<ENVELOPE><BODY>`;
-  
+
       productCustomerResponses.forEach((response: any, index: number) => {
         if (response) {
-          const dataContent = response.match(/<DATA[^>]*>(.*?)<\/DATA>/s)?.[1]?.trim();
+          const dataContent = response
+            .match(/<DATA[^>]*>(.*?)<\/DATA>/s)?.[1]
+            ?.trim();
           if (dataContent && dataContent.length > 0) {
             combinedXmlData += `<DATA_${index + 1}>${dataContent}</DATA_${index + 1}>`;
           }
         }
       });
-  
+
       combinedXmlData += `</BODY></ENVELOPE>`;
-  
-      return combinedXmlData;
+
+      return { combinedXmlDataProductsCustomers: combinedXmlData, validDataMap };
     }
-  
+
     return null;
   }
-  
 
   return null;
 };
+
 
 interface TallyAPIVouchersProps {
   workspaceId: string;
