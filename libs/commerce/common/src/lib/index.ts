@@ -20,3 +20,4 @@ export * from './customer-drawer-division-section';
 export * from './product-title-with-image-common/product-title-with-image-common';
 export * from './product-title-with-image/product-title-with-image';
 export * from './loading-spinner/loading-spinner';
+export * from  './view-invoice'

@@ -37,7 +37,84 @@ export const WabaUserScreen: React.FC = () => {
     setSelectedTab,
     initialUsers,
     setInitialUsers,
+    selectedWabaUser,
+    setSelectedWabaUser,
   } = useWabaUserComponent();
+
+  const dummyList = [
+    {
+      version: 'v1.0.0',
+      isCurrent: false,
+      branchName: 'main',
+      listUpdateVersions: [
+        'Update PyTorch in standalone package to PyTorch 2.6, CUDA 12.6',
+        'Add Nvidia Blackwell/50 series support',
+        'Drop support for Python 3.8',
+        'Improve error messages for common errors',
+        'Fix uni_pc samplers not working on audio and video models',
+        'Add FluxDisableGuidance node to disable guidance embed on Flux and Hunyuan video models',
+        'PromptServer: Return 400 for empty filename param',
+        'Remove comfy.samplers self-import',
+        'Frontend Update: v1.7.14',
+        'Use torch.special.expm1',
+        'Implement gradient-estimation sampler',
+      ],
+    },
+    {
+      version: 'v1.1.0',
+      isCurrent: false,
+      branchName: 'develop',
+      listUpdateVersions: [
+        'Update PyTorch in standalone package to PyTorch 2.6, CUDA 12.6',
+        'Add Nvidia Blackwell/50 series support',
+        'Drop support for Python 3.8',
+        'Improve error messages for common errors',
+        'Fix uni_pc samplers not working on audio and video models',
+        'Add FluxDisableGuidance node to disable guidance embed on Flux and Hunyuan video models',
+        'PromptServer: Return 400 for empty filename param',
+        'Remove comfy.samplers self-import',
+        'Frontend Update: v1.7.14',
+        'Use torch.special.expm1',
+        'Implement gradient-estimation sampler',
+      ],
+    },
+    {
+      version: 'v2.0.0',
+      isCurrent: true,
+      branchName: 'release',
+      listUpdateVersions: [
+        'Update PyTorch in standalone package to PyTorch 2.6, CUDA 12.6',
+        'Add Nvidia Blackwell/50 series support',
+        'Drop support for Python 3.8',
+        'Improve error messages for common errors',
+        'Fix uni_pc samplers not working on audio and video models',
+        'Add FluxDisableGuidance node to disable guidance embed on Flux and Hunyuan video models',
+        'PromptServer: Return 400 for empty filename param',
+        'Remove comfy.samplers self-import',
+        'Frontend Update: v1.7.14',
+        'Use torch.special.expm1',
+        'Implement gradient-estimation sampler',
+      ],
+    },
+    {
+      version: 'v2.1.0',
+      isCurrent: false,
+      branchName: 'feature/xyz',
+      listUpdateVersions: [
+        'Update PyTorch in standalone package to PyTorch 2.6, CUDA 12.6',
+        'Add Nvidia Blackwell/50 series support',
+        'Drop support for Python 3.8',
+        'Improve error messages for common errors',
+        'Fix uni_pc samplers not working on audio and video models',
+        'Add FluxDisableGuidance node to disable guidance embed on Flux and Hunyuan video models',
+        'PromptServer: Return 400 for empty filename param',
+        'Remove comfy.samplers self-import',
+        'Frontend Update: v1.7.14',
+        'Use torch.special.expm1',
+        'Implement gradient-estimation sampler',
+      ],
+    },
+  ];
 
   return (
     <>
@@ -47,9 +124,12 @@ export const WabaUserScreen: React.FC = () => {
           theme.table.linearGradient.secondary,
         ])}
       >
-        <div style={{ paddingRight: 16, paddingLeft: 16 }}>
+        <div
+          style={{ paddingRight: 16, paddingLeft: 16 }}
+          className="primary-font-regular"
+        >
           <CustomHeader
-            heading={{ text: 'WABA Templates' }}
+            heading={{ text: 'WABA Templates', fontSize: 16 }}
             left={['heading', 'tabs']}
             right={[
               'search',
@@ -101,17 +181,29 @@ export const WabaUserScreen: React.FC = () => {
             //   searchKeyboardHandler: false,
             // }}
             // extraJSXElements={selectedTab ? [<CreateTemplate />] : []}
+            headingStyle={{
+              fontSize: 16,
+              color: '#000',
+              alignItems: 'center',
+              jusitifyContent: 'center',
+              marginRight: '8px',
+            }}
           />
           <AppliedSmartFilterView />
           <WabaUserList
             columnConfig={columnConfig}
             userList={initialUsers}
             wabakebabMenuOptions={wabakebabMenuOptions}
+            setVersionUpgradeDrawer={setVersionUpgradeDrawer}
+            setWabaUser={setSelectedWabaUser}
+            versionList={dummyList}
           />
         </div>
         <WabaUserDrawer
           versionUpgradeDrawer={versionUpgradeDrawer}
           setVersionUpgradeDrawer={setVersionUpgradeDrawer}
+          wabaUser={selectedWabaUser}
+          versionList={dummyList}
         />
       </ListingPageBaseLayout>
       <SuccessModal
