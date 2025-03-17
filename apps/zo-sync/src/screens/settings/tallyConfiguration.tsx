@@ -10,21 +10,13 @@ interface Props {
   salesOrderDate: Date | null;
   startDate: Date | null;
   setVoucherStartDate: (date: Date) => void;
-  setCustomerStartDate: (date : Date) => void;
-  setProductStartDate: (date : Date) => void;
+  setCustomerStartDate: (date: Date) => void;
+  setProductStartDate: (date: Date) => void;
   customerStartDate: Date | null;
   productStartDate: Date | null;
   setSalesOrderDate: (date: Date) => void;
   setStartDate: (date: Date) => void;
   onChangeVal: (key: string, value: any) => void;
-  handleVoucherAlterIdChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
-  handleProductAlterIdChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
-  handleCustomerAlterIdChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
-  masterAlterId: string;
-  voucherAlterId: string;
-  productAlterId: string;
-  customerAlterId: string;
-  // productCustomerAlterId: boolean;
   vouchersAlterId: boolean;
   productHideAlterId: boolean;
   customerHideAlterId: boolean;
@@ -45,22 +37,13 @@ const TallyConfiguration: React.FC<Props> = ({
   setSalesOrderDate,
   setStartDate,
   onChangeVal,
-  handleVoucherAlterIdChange,
-  handleProductAlterIdChange,
-  handleCustomerAlterIdChange,
-  // productCustomerAlterId,
   vouchersAlterId,
   productHideAlterId,
   customerHideAlterId,
-  productAlterId,
-  customerAlterId,
   isChanged,
   latestAuditLogDate,
-  masterAlterId,
-  voucherAlterId,
 }) => {
   const [batchSizeError, setBatchSizeError] = useState('');
-  
 
   const CustomDateInput = React.forwardRef(
     ({ value, onClick, displayValue, configKey }: any, ref) => (
@@ -159,7 +142,6 @@ const TallyConfiguration: React.FC<Props> = ({
               onChange={(e) => onChangeVal('frequency', e.target.value)}
               disabled={config?.syncType === 'Manual Sync'}
             >
-              {/* <option value="1">Every 1 Minutes</option> */}
               <option value="5">Every 5 Minutes</option>
               <option value="180">Every 3 Hours</option>
               <option value="720">Every 12 Hours</option>
@@ -171,7 +153,7 @@ const TallyConfiguration: React.FC<Props> = ({
       <div className="tallySettingTopSectioon">
         <h3 className="head">Import</h3>
         <div className="tallyDetails">
-          <div className="masterDatesection" style={{borderBottom:0}}>
+          <div className="masterDatesection" style={{ borderBottom: 0 }}>
             {!productHideAlterId && (
               <div className="form-group">
                 <label htmlFor="startDate">Product Start Date:</label>
@@ -181,7 +163,10 @@ const TallyConfiguration: React.FC<Props> = ({
                   onChange={(date: Date | null) => {
                     if (date) {
                       setProductStartDate(date);
-                      onChangeVal('productStartDate', moment(date).format('YYYYMMDD'));
+                      onChangeVal(
+                        'productStartDate',
+                        moment(date).format('YYYYMMDD')
+                      );
                     }
                   }}
                   dateFormat="yyyy-MM-dd"
@@ -199,12 +184,17 @@ const TallyConfiguration: React.FC<Props> = ({
                   onChange={(date: Date | null) => {
                     if (date) {
                       setCustomerStartDate(date);
-                      onChangeVal('customerStartDate', moment(date).format('YYYYMMDD'));
+                      onChangeVal(
+                        'customerStartDate',
+                        moment(date).format('YYYYMMDD')
+                      );
                     }
                   }}
                   dateFormat="yyyy-MM-dd"
                   placeholderText="YYYY-MM-DD"
-                  customInput={<CustomDateInput configKey="customerStartDate" />}
+                  customInput={
+                    <CustomDateInput configKey="customerStartDate" />
+                  }
                 />
               </div>
             )}
@@ -273,8 +263,10 @@ const TallyConfiguration: React.FC<Props> = ({
                   type="text"
                   id="productAlterId"
                   placeholder="Enter"
-                  value={productAlterId}
-                  onChange={handleProductAlterIdChange}
+                  value={config?.productAlterId}
+                  onChange={(e) => {
+                    onChangeVal('productAlterId', e?.target?.value);
+                  }}
                 />
               </div>
               <div className="form-group">
@@ -283,8 +275,10 @@ const TallyConfiguration: React.FC<Props> = ({
                   type="text"
                   id="customerAlterId"
                   placeholder="Enter"
-                  value={customerAlterId}
-                  onChange={handleCustomerAlterIdChange}
+                  value={config?.customerAlterId}
+                  onChange={(e) => {
+                    onChangeVal('customerAlterId', e?.target?.value);
+                  }}
                 />
               </div>
 
@@ -294,8 +288,10 @@ const TallyConfiguration: React.FC<Props> = ({
                   type="text"
                   id="voucherAlterId"
                   placeholder="Enter"
-                  value={voucherAlterId}
-                  onChange={handleVoucherAlterIdChange}
+                  value={config?.voucherAlterId}
+                  onChange={(e) => {
+                    onChangeVal('voucherAlterId', e?.target?.value);
+                  }}
                 />
               </div>
 
@@ -372,6 +368,10 @@ const TallyConfiguration: React.FC<Props> = ({
                     salesOrderDate
                       ? moment(salesOrderDate).format('YYYY-MM-DD HH:mm:ss.SSS')
                       : latestAuditLogDate
+                      ? moment(latestAuditLogDate).format(
+                          'YYYY-MM-DD HH:mm:ss.SSS'
+                        )
+                      : ''
                   }
                 />
               }

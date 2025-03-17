@@ -768,7 +768,7 @@ export type CampaignStackNavProps<T extends keyof CampaignStackParamList> = {
  */
 export type SalesStackParamList = {
   ProductStockScreen: undefined;
-  CheckinScreen: undefined;
+  CheckinScreen: { isOpenChatAction?: boolean };
   ProductStockListScreen: undefined;
 };
 /**

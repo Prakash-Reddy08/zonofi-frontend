@@ -49,7 +49,10 @@ export const TallyVoucherAPI = async ({
       hostname,
       xmlReqData: getTallyVoucherAlterIdsWithinDateRangeAfter(VOUCHERS_ALTERID),
     });
-    console.log('voucherGroupsResponseafter', getTallyVoucherAlterIdsWithinDateRangeAfter(VOUCHERS_ALTERID));
+    console.log(
+      'voucherGroupsResponseafter',
+      getTallyVoucherAlterIdsWithinDateRangeAfter(VOUCHERS_ALTERID)
+    );
     console.log('voucherGroupsResponseafter1', voucherGroupsResponseafter);
     voucherTypeNames = extractVoucherTypesForParents(voucherGroupsResponse);
     console.log('voucherTypeNames1', voucherTypeNames);
@@ -59,7 +62,7 @@ export const TallyVoucherAPI = async ({
     let minId = voucherGroupsResponseafter?.minAlterId;
     let maxId = voucherGroupsResponseafter?.maxAlterId;
 
-    let numberOfAlterIds = maxId - minId;
+    let numberOfAlterIds = maxId - minId + 1;
 
     if (numberOfAlterIds > 0) {
       let interval = voucherInterval || 5000;
@@ -103,27 +106,30 @@ export const TallyVoucherAPI = async ({
             vouchersResponse,
           ];
 
-          let combinedXmlData = `<ENVELOPE><BODY>`;
-
-          groupAndVoucherResponses.forEach((res: any, index: number) => {
-            if (res) {
-              const dataContent = res
-                .match(/<DATA[^>]*>(.*?)<\/DATA>/s)?.[1]
-                .trim();
-              if (dataContent && dataContent.length > 0) {
-                combinedXmlData += `<DATA_${index + 1}>${dataContent}</DATA_${
-                  index + 1
-                }>`;
+          if (
+            vouchersResponse?.length !== 0 &&
+            /<COLLECTION[^>]*>([\s\S]*?)<\/COLLECTION>/s.test(vouchersResponse) &&
+            vouchersResponse.match(/<COLLECTION[^>]*>([\s\S]*?)<\/COLLECTION>/s)?.[1]?.trim().length > 0
+          ) {
+            let combinedXmlData = `<ENVELOPE><BODY>`;
+          
+            groupAndVoucherResponses.forEach((res: any, index: number) => {
+              if (res) {
+                const dataContent = res.match(/<DATA[^>]*>(.*?)<\/DATA>/s)?.[1]?.trim();
+                if (dataContent && dataContent.length > 0) {
+                  combinedXmlData += `<DATA_${index + 1}>${dataContent}</DATA_${index + 1}>`;
+                }
               }
-            }
-          });
+            });
+          
 
-          combinedXmlData += `</BODY></ENVELOPE>`;
+            combinedXmlData += `</BODY></ENVELOPE>`;
 
-          console.log('Uploading chunk...');
-          console.log('combinedXmlData: ', combinedXmlData);
-          await uploadVoucherDataCallback(combinedXmlData);
-          // toast.success(`Successfully uploaded batch ${i + 1} of ${ranges.length}.`);
+            console.log('Uploading chunk...');
+            console.log('combinedXmlData: ', combinedXmlData);
+            await uploadVoucherDataCallback(combinedXmlData);
+            // toast.success(`Successfully uploaded batch ${i + 1} of ${ranges.length}.`);
+          }
         }
       }
     }
@@ -238,7 +244,6 @@ export const TallyVoucherAPI = async ({
   return { voucherGroupsResponse, vouchersResponse };
 };
 
-
 const generateRanges = (start: number, end: number, interval: number) => {
   let ranges = [];
   let currentStart = start;
@@ -333,7 +338,7 @@ export const extractVoucherTypesForParents = (xmlData: string): string[] => {
       'Sales',
       'Credit Note',
       'Debit Note',
-      'Receipt'
+      'Receipt',
     ]);
 
     const voucherTypeNames: string[] = [];
@@ -358,7 +363,7 @@ export const extractVoucherTypesForParents = (xmlData: string): string[] => {
     const visitedParents = new Set<string>();
 
     const collectVoucherTypes = (parent: string) => {
-      console.log('parent',parent)
+      console.log('parent', parent);
       if (visitedParents.has(parent)) {
         return;
       }
