@@ -23,16 +23,19 @@ import {
 } from '@zonofi/seller-rtk-store';
 import './threads-list-screen.scss';
 import {
-  ChatActionViewInvoiceDrawer,
   ChatActionViewIssueThreadDrawer,
   ChatActionViewOrderDrawer,
   ChatActionViewPaymentDrawer,
   ViewWhatsappGroupMessagesDrawer,
 } from '@zonofi/communication-chats-stack';
+import {
+  ChatActionViewInvoiceDrawer
+} from '@zonofi/commerce-common';
 import { useSearchParams } from 'react-router-dom';
 import { ThreadDetailsScreen } from '../thread-details-screen/thread-details-screen';
 import { MultiToast } from '@zonofi/seller-design-system';
 import { ChatActionType } from '@zonofi/common';
+
 import {
   AddChannelMembers,
   ChannelDetailsDrawerV2,
