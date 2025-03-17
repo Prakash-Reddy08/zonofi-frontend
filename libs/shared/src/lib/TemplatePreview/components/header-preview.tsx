@@ -19,7 +19,7 @@ export const HeaderPreview = ({
 
   return (
     // eslint-disable-next-line react/jsx-no-useless-fragment
-    <div className="header">
+    <div className="template-preview-header-component">
       {nonTextHeaders.length > 0 && (
         <>
           {nonTextHeaders.map((item, index) => {
@@ -29,18 +29,18 @@ export const HeaderPreview = ({
                   <img
                     key={item.str}
                     src={item.str}
-                    className="header-preview"
+                    className="template-preview-header-component-header-preview"
                   />
                 );
               case 'VIDEO':
                 return (
-                  <video key={item.str} controls className="header-preview">
+                  <video key={item.str} controls className="template-preview-header-component-header-preview">
                     <source src={item.str} type="video/mp4" />
                   </video>
                 );
               case 'AUDIO':
                 return (
-                  <audio key={item.str} controls className="header-preview">
+                  <audio key={item.str} controls className="template-preview-header-component-header-preview">
                     <source src={item.str} type="audio/mpeg" />
                   </audio>
                 );
@@ -54,7 +54,7 @@ export const HeaderPreview = ({
                       fontSize: '14px',
                       lineHeight: '20px',
                     }}
-                    className="header-preview"
+                    className="template-preview-header-component-header-preview"
                   >
                     <FileCopyIcon /> {item.str}
                   </div>

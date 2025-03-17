@@ -1,4 +1,4 @@
-import React, { useContext, useEffect, useState } from 'react';
+import React, { useContext, useEffect, useMemo, useState } from 'react';
 import { Text, View, Platform } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import {
@@ -50,11 +50,12 @@ import {
 import { EmptyView, SVGS } from '@zonofi/commerce-design-system';
 import './invoice.scss';
 import DispatchNoteScreen from '../dispatch-note/dispatch-note-screen';
-import { MessagePayload, MessageType } from '@zonofi/common';
+import { ChatActionType, MessagePayload, MessageType } from '@zonofi/common';
 import uuid from 'react-native-uuid';
 import { usePubNub } from 'pubnub-react';
 import { usePublishMessage } from '@zonofi/chats-common';
 import { custom } from 'zod';
+import { ChatActionViewInvoiceDrawer } from '@zonofi/commerce-common';
 interface searchInvoice {
   workspaceId: string;
   searchKey: string;
@@ -136,6 +137,12 @@ export const InvoicesScreen: React.FC = () => {
   const getSelectedIds = (key) => getSelectedFilterIds(appliedFilters, key);
   const getSelectedValues = (key) =>
     getSelectedFilterValues(appliedFilters, key);
+
+  const showInvoiceDrawer = useMemo(() => {
+    return (
+      actionDrawer?.open && actionDrawer?.type === ChatActionType.VIEW_INVOICE
+    );
+  }, [actionDrawer]);
 
   const selectedDateFilters = appliedFilters?.calendarInputItem
     ? Object.entries(appliedFilters.calendarInputItem).flat(1)[0]
@@ -565,11 +572,25 @@ export const InvoicesScreen: React.FC = () => {
       ) : (
         <DispatchNoteScreen />
       )}
-      <SendPaymentRequest
-        customerName={customerName}
-        paymentReqPayloadDetails={paymentReqPayloadDetails}
-        onPublishMessage={onPublishMessage}
-      />
+      {actionDrawer?.type === ChatActionType.SEND_INVOICES && (
+        <SendPaymentRequest
+          customerName={customerName}
+          paymentReqPayloadDetails={paymentReqPayloadDetails}
+          onPublishMessage={onPublishMessage}
+        />
+      )}
+
+      {actionDrawer?.type === ChatActionType.VIEW_INVOICE && (
+        <div
+          className={`threads-order-drawer ${
+            showInvoiceDrawer ? 'threads-order-drawer-open' : ''
+          } ${
+            actionDrawer?.animations ? 'threads-order-drawer-animation' : ''
+          }`}
+        >
+          <ChatActionViewInvoiceDrawer isWindowComponent={false} />
+        </div>
+      )}
     </div>
   );
 };

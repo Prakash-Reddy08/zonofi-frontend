@@ -9,6 +9,7 @@ import {
   InvoiceDownloadType,
   InvoiceSelectedType,
   globalStyles,
+  SHARED_SVGS
 } from '@zonofi/shared';
 import {
   getPrincipalWorkspaceDetails,
@@ -16,7 +17,6 @@ import {
   useDownloadOrderInvoiceMutation,
 } from '@zonofi/seller-rtk-store';
 import { TailSpin } from 'react-loader-spinner';
-import { COMMS_SVGS } from '../../../assets';
 
 export interface SelectedInvoiceIds {
   id: string;
@@ -141,24 +141,26 @@ export const InvoiceDownloadAction: React.FC<InvoiceDownloadProps> = ({
             {fromDetails ? (
               downloadInvoiceResponse?.isLoading ? (
                 <TailSpin
-                  height={40}
-                  width={40}
+                  height={22}
+                  width={22}
                   color={'#6ABE4D'}
                   strokeWidth={2.6}
                 />
               ) : (
                 <CustomSvg
-                  svg={COMMS_SVGS.DownloadBlackComponent}
+                  svg={SHARED_SVGS.DownloadComponent}
                   colors={{
                     fill: highlight
                       ? theme.filter.highlight
                       : theme.filter.highlight,
                   }}
+                  height={22}
+                  width={22}
                 />
               )
             ) : (
               <img
-                src={isDisable ? COMMS_SVGS.DownloadGrey : COMMS_SVGS.DownloadBlue}
+                src={isDisable ? SHARED_SVGS.DownloadIcon : SHARED_SVGS.DownloadBlue}
                 style={{
                   height: 17,
                   width: 17,
@@ -207,7 +209,7 @@ export const InvoiceDownloadAction: React.FC<InvoiceDownloadProps> = ({
                   }}
                 >
                   <img
-                    src={COMMS_SVGS.DownloadBlue}
+                    src={SHARED_SVGS.DownloadBlue}
                     alt=""
                     style={{
                       width: 16,
