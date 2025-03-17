@@ -1,0 +1,62 @@
+.review-and-accept-payment-drawer {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+
+  &-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 16px;
+
+    .header-left {
+      display: flex;
+      gap: 5px;
+    }
+  }
+
+  &-body {
+    background-color: #f1f2f4;
+    display: flex;
+    flex: 1;
+    gap: 20px;
+    overflow: hidden;
+    padding: 20px;
+
+    .payment-proof {
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      background-color: #fff;
+      border-radius: 12px;
+
+      &-header {
+        display: flex;
+        justify-content: space-between;
+        padding: 15px 18px;
+      }
+    }
+
+    .payment-details {
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      background-color: #fff;
+      border-radius: 12px;
+
+      &-header {
+        display: flex;
+        flex-direction: column;
+        padding: 15px 18px;
+      }
+
+      &-body {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        padding: 20px;
+        flex: 1;
+      }
+    }
+  }
+}

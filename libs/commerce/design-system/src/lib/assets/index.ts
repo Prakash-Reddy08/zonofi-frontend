@@ -161,6 +161,8 @@ import { ReactComponent as CheckTick } from './svgs/check-tick.svg';
 import { ReactComponent as BlockWhiteSvg } from './svgs/block-white.svg';
 import CheckboxDisabled from './svgs/checkbox-disabled.svg';
 import { ReactComponent as TickDoneCheck } from './svgs/tick-done-check.svg';
+import { ReactComponent as CloseIconBlack } from './svgs/close.svg';
+
 export const SVGS = {
   DownloadCircle: DownloadCircle,
   DownloadBlue: DownloadBlue,
@@ -317,6 +319,7 @@ export const SVGS = {
   CheckboxDisabled,
   BlockWhiteSvg,
   TickDoneCheck,
+  CloseIconBlack,
 };
 
 export const PNGS = {
