@@ -76,7 +76,7 @@ export const SearchSelectCustomersDrawer: React.FC<
               />
               <GetString
                 text={`${item.name} | ${item.phone ? item.phone.slice(3) : ''}`}
-                fontColor="#595959"
+                fontColor="#8C8C8C"
                 fontSize="12px"
               />
             </div>
@@ -159,8 +159,8 @@ export const SearchSelectCustomersDrawer: React.FC<
             backgroundColor: '#fff',
             display: 'flex',
             alignItems: 'center',
-            paddingLeft: 18,
-            paddingRight: 18,
+            paddingLeft: 16,
+            paddingRight: 16,
           }}
         >
           <CustomHeader
@@ -211,7 +211,7 @@ export const SearchSelectCustomersDrawer: React.FC<
             }}
           />
         </div>
-          <AppliedSmartFilterView />
+        <AppliedSmartFilterView />
 
         <div style={{ margin: '12px 16px', height: '90%' }}>
           {customersListResponse?.isLoading ? (
@@ -226,6 +226,7 @@ export const SearchSelectCustomersDrawer: React.FC<
               data={getCustomerData(
                 customersListResponse?.data?.customers ?? []
               )}
+              wrapperClassName={'fixActionColumn'}
               overrideCellWidth={true}
               customStyles={{
                 borderTop: '1px solid #EEEFF2',

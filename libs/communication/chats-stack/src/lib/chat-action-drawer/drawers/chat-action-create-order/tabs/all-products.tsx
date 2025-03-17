@@ -52,13 +52,8 @@ export const ChatActionCreateOrderAllProducts: React.FC<
           filter={{
             stringInputItemOptions: [StringInputItemOptions.skuCode],
             listInputItemOptions: [
-              ListInputItemOptions.activeStatus,
               ListInputItemOptions.divisions,
-              // ListInputItemOptions.collections,
-              ListInputItemOptions.activeStatus,
-              ListInputItemOptions.cfaInventory,
-              ListInputItemOptions.stockLevel,
-              ListInputItemOptions.cfa,
+              ListInputItemOptions.categories,
             ],
           }}
           search={{

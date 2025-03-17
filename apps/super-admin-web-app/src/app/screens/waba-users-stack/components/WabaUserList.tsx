@@ -1,64 +1,30 @@
-import { ColumnConfig, ColumnKey } from '@zonofi/seller-rtk-store';
+import { ColumnConfig, ColumnKey, Version } from '@zonofi/seller-rtk-store';
 import { useReactTableCell } from '@zonofi/seller-utilities';
-import { AllInclusiveTable, SHARED_SVGS } from '@zonofi/shared';
-import { KebabMenu, ZoAvatar } from '@zonofi/zo-components';
+import { AllInclusiveTable } from '@zonofi/shared';
+import { GetString, ZoAvatar } from '@zonofi/zo-components';
 import React from 'react';
 
 import '../wabaUser.scss';
 import { useNavigate } from 'react-router-dom';
-import { fontFamily } from '@mui/system';
+import { SUPER_SVGS } from '@zonofi/super-admin-components';
+import { VersionControl } from './version-control';
 
 interface WabaUserListProps {
   columnConfig: Record<ColumnKey, ColumnConfig>;
   userList: any;
   wabakebabMenuOptions: any;
+  setVersionUpgradeDrawer: (boolean) => void;
+  setWabaUser: (any) => void;
+  versionList: Version[];
 }
-
-export const versionControl = (
-  version: string,
-  date: string,
-  hoverText: string,
-  screen: string
-) => {
-  return (
-    <div className="version-control-container">
-      <div className="version-title-container">
-        <span
-          className="version-title-container-text"
-          style={{
-            fontWeight: screen === 'details' ? 600 : 400,
-          }}
-        >
-          {version}
-        </span>
-        {hoverText && (
-          <div
-            className={`version-title-container-hover ${hoverText.toLowerCase()}`}
-          >
-            <span className="version-title-container-hover-text">
-              {hoverText}
-            </span>
-          </div>
-        )}
-      </div>
-
-      <div className="version-control-container-time">
-        <img
-          src={SHARED_SVGS?.TimeIcon}
-          alt="duration"
-          width={14}
-          height={14}
-        />
-        <span className="version-control-container-time-text">{date} ago</span>
-      </div>
-    </div>
-  );
-};
 
 export const WabaUserList: React.FC<WabaUserListProps> = ({
   columnConfig,
   userList,
   wabakebabMenuOptions,
+  setVersionUpgradeDrawer,
+  setWabaUser,
+  versionList,
 }) => {
   const columns = useReactTableCell(columnConfig);
   const navigate = useNavigate();
@@ -75,10 +41,43 @@ export const WabaUserList: React.FC<WabaUserListProps> = ({
       wabaphonenumber: item?.wabaphonenumber,
       wabaId: item?.wabaId,
       projectName: item?.projectName,
-      currentVersion: versionControl('v40.23', '5 days', 'Latest', 'each'),
-      newVersion: versionControl('v40.23', '5 days', 'Upgrade', 'each'),
+      currentVersion: (
+        <VersionControl
+          version="v40.23"
+          date="5 days"
+          hoverText="current"
+          screen="each"
+        />
+      ),
+      // newVersion: versionControl('v40.23', '5 days', 'Upgrade', 'each'),
       action: (
-        <KebabMenu options={wabakebabMenuOptions()} CamId={key.toString()} />
+        //
+        <div
+          style={{
+            display: 'flex',
+            gap: '8px',
+            padding: '4px 8px',
+            cursor: 'pointer',
+          }}
+          className="super-admin-waba-upgrade-version primary-font-semibold"
+          onClick={() => {
+            setWabaUser(item);
+            setVersionUpgradeDrawer(true);
+          }}
+        >
+          <img
+            src={SUPER_SVGS.Upgrade}
+            alt="upgrade-version"
+            width={16}
+            height={16}
+          />
+          <GetString
+            text="Upgrade"
+            fontColor="#32A7E8"
+            fontSize="12px"
+            fontStyle="semibold"
+          />
+        </div>
       ),
     }));
   };

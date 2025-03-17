@@ -251,3 +251,74 @@ export interface TemplateDetailsPagination {
   limit: number;
   totalPages: number;
 }
+
+export type TemplateStatus =
+  | 'REJECTED'
+  | 'APPROVED'
+  | 'PENDING_DELETION'
+  | 'FAIL'
+  | 'SUCCESS';
+
+export type Languages = 'en' | 'hi';
+
+export type TemplateCategory = 'UTILITY' | 'MARKETING';
+
+export enum ComponentTypeEnum {
+  BODY = 'BODY',
+  HEADER = 'HEADER',
+  FOOTER = 'FOOTER',
+  BUTTONS = 'BUTTONS',
+}
+
+export enum ButtonTypeEnum {
+  URL = 'URL',
+  QUICK_REPLY = 'QUICK_REPLY',
+}
+
+export interface ButtonType {
+  type: ButtonTypeEnum;
+  text: string;
+  url?: string; // Optional for QUICK_REPLY, required for URL
+  example?: string[];
+}
+
+export interface BodyComponent {
+  type: ComponentTypeEnum.BODY;
+  text: string;
+  example: { body_text: string[][] };
+}
+
+export interface HeaderComponent {
+  type: ComponentTypeEnum.HEADER;
+  format: 'TEXT' | 'IMAGE' | 'VIDEO' | 'AUDIO' | 'DOCUMENT';
+  url?: string | null | undefined;
+  text?: string; // Only if format is TEXT
+  example: { header_handle: string[] };
+}
+
+export interface FooterComponent {
+  type: ComponentTypeEnum.FOOTER;
+  text: string;
+}
+
+export interface ButtonsComponent {
+  type: ComponentTypeEnum.BUTTONS;
+  buttons: ButtonType[];
+}
+
+// Discriminated union for ComponentType
+export type ComponentType =
+  | BodyComponent
+  | HeaderComponent
+  | FooterComponent
+  | ButtonsComponent;
+
+export interface TemplateFilterPayload {
+  status: TemplateStatus[];
+  language: Languages[];
+  category: TemplateCategory[];
+}
+export interface TemplateFilterRequest {
+  payload: TemplateFilterPayload;
+  sellerWorkspaceId: string;
+}

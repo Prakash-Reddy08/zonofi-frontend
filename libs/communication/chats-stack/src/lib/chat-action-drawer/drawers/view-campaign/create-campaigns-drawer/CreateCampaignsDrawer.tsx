@@ -20,6 +20,7 @@ import {
   updateSearchKey,
   updateSearchActive,
   CampaignDetails,
+  WhatsappTemplateData,
 } from '@zonofi/seller-rtk-store';
 import { ImageUploadModalContent } from './views';
 import { DrawerWrapper } from '../../../drawer-wrapper';
@@ -43,13 +44,35 @@ export interface CampaignDataProps {
   productsIds?: string[];
   assignedProductIds?: string[];
   assignedCustomerIds?: string[];
+  assignedParsedCustomerIds?: string[];
+  selectedCampaignId?: string;
   customersIds?: string[];
+  draftCustomerIds?: string[];
   uri?: string;
   imageUri?: string;
   fileError?: boolean;
   uploadFile?: File | undefined;
   publishNow: boolean;
   status?: PublishStatus;
+  messages?: { id: string; value: string; msgId: string; isActive: boolean }[];
+  template?: WhatsappTemplateData;
+  whatsAddEnabled?: boolean;
+  AddId?: string;
+  postId?: string;
+  templateDescription?: string;
+  scheduleEnable?: boolean;
+  startDate?: any;
+  endDate?: any;
+  startTime?: any;
+  endTime?: any;
+  totalCustomers?: number;
+  productList?: {
+    imgUrl: string;
+    messages: { id: string; value: string }[];
+    productDescription: string;
+  }[];
+  dateError: string;
+  
 }
 
 export const CreateCampaignDrawer: React.FC<CreateCampaignDrawerProps> = ({

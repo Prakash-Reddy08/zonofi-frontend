@@ -77,7 +77,7 @@ export const useTemplates = () => {
           ) ?? '';
         const productView = campaign?.components?.some(
           (x) => x?.type === 'CAROUSEL'
-        ) ? 'GALLERY'
+        ) || campaign?.name?.includes('carousel') ? 'GALLERY'
         : campaign?.isCustomized
         ? 'CUSTOM'
         : 'LIST';
@@ -126,9 +126,9 @@ export const useTemplates = () => {
               ?.replace('zono_digital_prod', '')
           ),
           environment: campaign?.name?.includes('prod')
-            ? 'qa'
+            ? 'prod'
             : campaign?.name?.includes('qa')
-            ? campaign?.name?.includes('prod')
+            ? 'qa'
             : 'all',
 
           campaignName: '',

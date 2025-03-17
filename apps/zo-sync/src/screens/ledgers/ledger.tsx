@@ -8,11 +8,13 @@ import {
   getWorkspaceId,
   ListErpUploadsStatus,
   useAppSelector,
+  useGetErpColumnMappingMutation,
   useLazyGetUploadBatchUploadQuery,
   useListErpUploadsMutation,
 } from '@zonofi/sync-store';
 import moment from 'moment';
 import Popup from 'reactjs-popup';
+import { useNavigate } from 'react-router-dom';
 import Pagination from '../pagination/pagination';
 
 interface Ledger {
@@ -35,6 +37,8 @@ export const Ledger: React.FC = () => {
   const workspaceId = useAppSelector(getWorkspaceId);
   const erpSystemCode = useAppSelector(getSelectedErpType);
   const [isOnline, setIsOnline] = useState(navigator.onLine);
+  const [erpColumnMapping] = useGetErpColumnMappingMutation();
+  const [isLedgerMapped, setIsLedgerMapped] = useState(false);
   const [ledgerRecords, setLedgerRecords] = useState<Ledger[]>(() => {
     const savedLedgers = sessionStorage.getItem('ledgers');
     return savedLedgers ? JSON.parse(savedLedgers) : [];
@@ -51,6 +55,7 @@ export const Ledger: React.FC = () => {
   const [currentPage, setCurrentPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
   const [products, setProducts] = useState([]);
+  const navigate = useNavigate();
 
   const applyFilter = () => {
     setStatusFilter(tempStatusFilter);
@@ -307,7 +312,7 @@ export const Ledger: React.FC = () => {
         })) || [];
   
       setLedgerRecords(ledgers);
-      setTotalPages(Math.ceil(response.data.totalRecords / 10)); 
+      setTotalPages(Math.ceil(response?.data?.totalRecords / 10)); 
     } catch (error) {
       console.error('Error fetching batch details:', error);
       setLedgerRecords([]);
@@ -431,8 +436,62 @@ export const Ledger: React.FC = () => {
   useEffect(() => {
     listLedgerCall();
   }, []);
+
+    useEffect(() => {
+      if (erpSystemCode !== 'CUSTOM') {
+        setIsLedgerMapped(true);
+      } else {
+        const handleCheckCustomerMapping = async () => {
+          try {
+            const response = await erpColumnMapping({
+              params: {
+                master: 'LEDGER_DETAILS',
+                workspaceId,
+              },
+            }).unwrap();
   
-  return (
+            setIsLedgerMapped(response?.isMapped === true);
+          } catch (error) {
+            console.error('Error fetching CUSTOMER_MASTER mapping:', error);
+          }
+        };
+  
+        handleCheckCustomerMapping();
+      }
+    }, [workspaceId, erpSystemCode]);
+
+    const handleNavigation = () => {
+      navigate('/home?screen=settings');
+    };
+  
+  return !isLedgerMapped ? (
+      <div className="top_notMapped">
+        <h2>Ledgers</h2>
+        <div className="customerNotMapped">
+          <div className="icon_notMapped">
+            <img src={ZO_SVGS.ledger_notMapped} />
+          </div>
+          <div className="notMapped_text">
+            <h2>Ledger Masters Setup Pending</h2>
+            <h3>It seems you haven’t provided column mapping for Ledgers.</h3>
+            <h3>
+              Go to{' '}
+              <span
+                onClick={handleNavigation}
+                style={{
+                  color: '#32A7E8',
+                  textDecoration: 'underline',
+                  cursor: 'pointer',
+                }}
+              >
+                Settings Column Mapping
+              </span>{' '}
+              to set it up.
+            </h3>
+          </div>
+        </div>
+      </div>
+    ) : (
     <div className="masters">
       {erpSystemCode === 'TALLY' ? (
         <div className="masters_top_sec">

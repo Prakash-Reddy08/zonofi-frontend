@@ -64,6 +64,7 @@ export const SalesHome: React.FC<SalesHomeProps> = (props) => {
             teamMemberId: userData?.inviteId || '',
             startDate: moment().format('YYYY-MM-DD'),
             endDate: moment().format('YYYY-MM-DD'),
+            isToday: true,
           });
         }
       });
@@ -71,8 +72,6 @@ export const SalesHome: React.FC<SalesHomeProps> = (props) => {
 
   React.useEffect(() => {
     fetchTodayCheckInHistory({
-      startDate: moment().format('YYYY-MM-DD'),
-      endDate: moment().format('YYYY-MM-DD'),
       sellerWorkspaceId: workspaceId,
       isActive: true,
     });

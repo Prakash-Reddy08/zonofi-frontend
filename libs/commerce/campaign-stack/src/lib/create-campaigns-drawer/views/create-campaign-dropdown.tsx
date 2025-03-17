@@ -70,6 +70,7 @@ export const CreateCampaignDropdown: React.FC<CreateCampaignDropdownProps> = ({
               borderColor: colors.chineseWhite.primary,
               borderRadius: 6,
               borderStyle: 'solid',
+              height: 88,
             }}
           >
             <Pressable
@@ -79,7 +80,7 @@ export const CreateCampaignDropdown: React.FC<CreateCampaignDropdownProps> = ({
               }}
               style={[]}
             >
-              <View style={[styles.listItem]}>
+              <div className="select-customers-container">
                 <CustomSvg
                   svg={SVGS.SearchLarge}
                   height={16}
@@ -97,7 +98,7 @@ export const CreateCampaignDropdown: React.FC<CreateCampaignDropdownProps> = ({
                 >
                   Search and Add Customers
                 </Text>
-              </View>
+              </div>
             </Pressable>
 
             <Pressable
@@ -107,7 +108,7 @@ export const CreateCampaignDropdown: React.FC<CreateCampaignDropdownProps> = ({
               }}
               style={[]}
             >
-              <View style={[styles.listItem]}>
+              <div className="select-customers-container">
                 <CustomSvg
                   svg={SVGS.UploadIcon}
                   height={16}
@@ -125,7 +126,7 @@ export const CreateCampaignDropdown: React.FC<CreateCampaignDropdownProps> = ({
                 >
                   Upload File
                 </Text>
-              </View>
+              </div>
             </Pressable>
           </View>
         }

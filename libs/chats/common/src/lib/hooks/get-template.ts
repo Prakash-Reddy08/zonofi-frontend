@@ -905,7 +905,7 @@ export const useGetTemplateFromData = (
       ? Object.keys(originalTemplate)?.[0]
       : originalTemplate?.name || undefined;
   const templateName = msgType ? getTemplateKey(msgType, tmpName) : undefined;
-  console.log('templateName', templateName, envelope?.timetoken, type, tmpName, originalTemplate);
+  // console.log('templateName', templateName, envelope?.timetoken, type, tmpName, originalTemplate);
   if (type === MessageType.CHANNEL_UPDATE) {
     return { template: getTextTemplate(text), buttons: [] };
   } else if (type === MessageType.INTERACTIVE) {
@@ -937,7 +937,7 @@ export const useGetTemplateFromData = (
     if (messageTemplateSchema.safeParse(template).success) {
       const curr = templateName ?? Object.keys(template)?.[0];
       const buttons = getButtons(curr);
-      console.log('messageTemplateSchema', envelope?.timetoken);
+      // console.log('messageTemplateSchema', envelope?.timetoken);
 
       return { template, buttons };
     }

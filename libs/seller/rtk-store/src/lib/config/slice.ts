@@ -1,5 +1,13 @@
 import { createSelector, createSlice, PayloadAction } from '@reduxjs/toolkit';
-import { CatalogueView, ConfigModule, FieldAutomationConfig } from './model';
+import {
+  CatalogueView,
+  ComponentType,
+  ComponentTypeEnum,
+  ConfigModule,
+  FieldAutomationConfig,
+  Languages,
+  TemplateCategory,
+} from './model';
 import { configApi } from './api';
 import { RootState } from '../root';
 
@@ -15,18 +23,34 @@ interface ConfigState {
   fieldAutomationConfig: FieldAutomationConfig;
   refreshTemplateList: boolean;
   lastUpdated?: LastUpdated[];
+  isTemplateListLoading: boolean;
+  templateName: string;
+  templateCategory: TemplateCategory | '';
+  templateLanguage: Languages | '';
+  templateComponents: ComponentType[];
 }
 
 const initialState: ConfigState = {
   catologueView: CatalogueView.ListView,
   refreshTemplateList: false,
   lastUpdated: [],
+  templateCategory: 'UTILITY',
+  templateLanguage: 'en',
+  templateName: '',
+  templateComponents: [
+    {
+      type: ComponentTypeEnum.BODY,
+      text: '',
+      example: { body_text: [] },
+    },
+  ],
   fieldAutomationConfig: {
     enableGeoTagging: false,
     geoFencingRadius: 100,
     enableTripStockEntry: false,
     disableRetailingWithoutCheckIn: false,
   },
+  isTemplateListLoading: false,
 };
 
 export const configSlice = createSlice({
@@ -53,6 +77,24 @@ export const configSlice = createSlice({
     },
     updateRefreshTemplateList(state, action: PayloadAction<boolean>) {
       state.refreshTemplateList = action.payload;
+    },
+    updateIsTemplateListLoading(state, action: PayloadAction<boolean>) {
+      state.isTemplateListLoading = action.payload;
+    },
+    updateTemplateName(state, action: PayloadAction<string>) {
+      state.templateName = action.payload;
+    },
+    updateTemplateLanguage(state, action: PayloadAction<Languages | ''>) {
+      state.templateLanguage = action.payload;
+    },
+    updateTemplateCategory(
+      state,
+      action: PayloadAction<TemplateCategory | ''>
+    ) {
+      state.templateCategory = action.payload;
+    },
+    updateTemplateComponents(state, action: PayloadAction<ComponentType[]>) {
+      state.templateComponents = action.payload;
     },
     updateLastUpdated(
       state,
@@ -113,6 +155,11 @@ export const {
   updateCatalogConfig,
   updateRefreshTemplateList,
   updateLastUpdated,
+  updateIsTemplateListLoading,
+  updateTemplateName,
+  updateTemplateCategory,
+  updateTemplateLanguage,
+  updateTemplateComponents,
 } = configSlice.actions;
 
 export const getConfigState = (rootState: RootState): ConfigState =>
@@ -136,4 +183,25 @@ export const getRefreshTemplateList = createSelector(
 export const getLastUpdated = createSelector(
   getConfigState,
   (state) => state.lastUpdated
+);
+
+export const getIsTemplateListLoading = createSelector(
+  getConfigState,
+  (state) => state.isTemplateListLoading
+);
+export const getTemplateName = createSelector(
+  getConfigState,
+  (state) => state.templateName
+);
+export const getTemplateCategory = createSelector(
+  getConfigState,
+  (state) => state.templateCategory
+);
+export const getTemplateLanguage = createSelector(
+  getConfigState,
+  (state) => state.templateLanguage
+);
+export const getTemplateComponents = createSelector(
+  getConfigState,
+  (state) => state.templateComponents
 );

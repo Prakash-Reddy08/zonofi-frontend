@@ -73,9 +73,18 @@
     padding: 16px;
     background-color: white;
     display: flex;
-    gap: 8px;
     border-radius: 12px;
     border: 1px solid #d9d9d9;
+    &:nth-child(1) {
+      gap: 8px;
+    }
+    &:nth-child(2) {
+      gap: 8px;
+     }
+ 
+     &:nth-child(3) {
+       gap: 16px;
+     }
   }
 
   &-radio-btn {

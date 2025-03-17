@@ -210,7 +210,7 @@ export const Analytics: React.FC<AnalyticsProps> = ({
                 funnel?.MESSAGE_DELIVERED?.number ??
                 0,
             },
-            { name: 'Impressions', value: funnel?.engaged?.number ?? 0 },
+            { name: 'Impressions', value: funnel?.MESSAGE_SEEN?.number ?? 0 },
             { name: 'Engaged', value: funnel?.engaged?.number ?? 0 },
             { name: 'Ordered', value: funnel?.orderedCount?.number ?? 0 },
             { name: 'Error', value: funnel?.error?.number ?? 0 },

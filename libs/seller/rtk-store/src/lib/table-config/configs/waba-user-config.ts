@@ -22,9 +22,9 @@ export const wabaUserReportConfig: Record<
   currentVersion: {
     name: 'Current Version',
   },
-  newVersion: {
-    name: 'New Version',
-  },
+  // newVersion: {
+  //   name: 'New Version',
+  // },
   action: {
     name: 'Actions',
   },

@@ -55,6 +55,7 @@ import { getConfigValue } from '@zonofi/common';
 import { isNull } from 'lodash';
 import { CampaignStack } from './campaign-stack';
 import { SalesStack } from './sales-stack';
+import Bugsnag from '@bugsnag/react-native';
 
 const RootStack = createNativeStackNavigator<RootStackParamList>();
 
@@ -150,11 +151,18 @@ export const RootNavigator = () => {
     subscribeKey: getConfigValue('PUBNUB_SUBSCRIBE_KEY'),
     secretKey: getConfigValue('PUBNUB_SECRET_KEY'),
     userId: userId || PubNub.generateUUID(),
+    suppressLeaveEvents: true,
   });
+  const isBugsnagStarted = Bugsnag.isStarted();
+  const isNewrelicStarted = NewRelic.isAgentStarted();
 
   React.useEffect(() => {
-    if (userId) pubnub.setUUID(userId);
-  }, [userId]);
+    if (userId) {
+      pubnub.setUUID(userId);
+      if (isNewrelicStarted) NewRelic.setUserId(userId);
+      if (isBugsnagStarted) Bugsnag.setUser(userId);
+    }
+  }, [userId, isNewrelicStarted, isBugsnagStarted]);
 
   const { onMessagingInitialNotification } = useNotificationServices();
 
@@ -182,7 +190,9 @@ export const RootNavigator = () => {
       fallback={<Text>Loading ...</Text>}
       linking={linking}
       onReady={onMessagingInitialNotification}
-      onStateChange={NewRelic.onStateChange}
+      onStateChange={(state) => {
+        if (isNewrelicStarted) NewRelic.onStateChange(state);
+      }}
     >
       <PubNubProvider client={pubnub}>
         <BottomSheetModalProvider>
@@ -201,5 +211,3 @@ export const RootNavigator = () => {
     </NavigationContainer>
   );
 };
-
-export * from '@zonofi/zono-app';

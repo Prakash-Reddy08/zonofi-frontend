@@ -6,7 +6,7 @@ import NewRelic from 'newrelic-react-native-agent';
 import * as appVersion from '../package.json';
 import { Platform } from 'react-native';
 import { getConfigValue } from '@zonofi/common';
-import React from 'react';
+import Bugsnag from '@bugsnag/react-native';
 
 let appToken;
 
@@ -58,15 +58,10 @@ if (!__DEV__) {
   try {
     NewRelic.startAgent(appToken, agentConfiguration);
     NewRelic.setJSAppVersion(appVersion.version);
+    Bugsnag.start();
   } catch (err) {
     console.error('Failed to start New Relic agent', err);
   }
 }
 
-const StrictApp = () => (
-  <React.StrictMode>
-    <App />
-  </React.StrictMode>
-);
-
-AppRegistry.registerComponent('Zotok', () => StrictApp);
+AppRegistry.registerComponent('Zotok', () => App);

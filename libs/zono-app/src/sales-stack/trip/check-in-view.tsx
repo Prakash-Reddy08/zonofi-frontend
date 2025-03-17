@@ -10,7 +10,6 @@ import {
 } from 'react-native';
 import { colors, globalStyles } from '../../styles';
 import BottomSheet, {
-  BottomSheetView,
   useBottomSheetDynamicSnapPoints,
 } from '@gorhom/bottom-sheet';
 import MapView, { Circle, Marker } from 'react-native-maps';
@@ -32,24 +31,19 @@ import {
   getCurrentTripId,
 } from '@zonofi/seller-rtk-store';
 import { PNGS, SVGS } from '../../assets';
-import {
-  ACTUAL_HEIGHT,
-  ACTUAL_WIDTH,
-  Strings,
-  ZONOAPPROUTES,
-} from '../../constants';
+import { ACTUAL_HEIGHT, ACTUAL_WIDTH, Strings } from '../../constants';
 import moment from 'moment';
 import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder';
 import LinearGradient from 'react-native-linear-gradient';
 import { GradientButton } from '../../common';
 import { formatAddress, getHaversineDistance } from '../../helpers';
 import Geocoder from 'react-native-geocoding';
-import { useNavigation } from '@react-navigation/native';
 
 const ShimmerView = createShimmerPlaceholder(LinearGradient);
 
 interface CheckInViewProps {
   onGoBack: () => void;
+  handleCheckinSuccess: () => void;
 }
 
 interface Info {
@@ -64,8 +58,10 @@ const getLatLngTxt = (lat: number | string, lng: number | string) => {
   return '';
 };
 
-export const CheckInView: React.FC<CheckInViewProps> = ({ onGoBack }) => {
-  const navigation = useNavigation();
+export const CheckInView: React.FC<CheckInViewProps> = ({
+  onGoBack,
+  handleCheckinSuccess,
+}) => {
   const watchId = React.useRef<number>(null);
   // bottom sheet
   const bottomSheetRef = React.useRef<BottomSheet>(null);
@@ -288,14 +284,7 @@ export const CheckInView: React.FC<CheckInViewProps> = ({ onGoBack }) => {
         })
       );
       dispatch(updateUnreadMessageCount({ [channelId]: { count: 0 } }));
-      setTimeout(
-        () =>
-          // @ts-ignore
-          navigation.navigate(ZONOAPPROUTES.THREADS_STACK, {
-            screen: ZONOAPPROUTES.CONVERSATION_SCREEN,
-          }),
-        400
-      );
+      setTimeout(() => handleCheckinSuccess(), 1000);
     }
     if (checkinResponse.isError) {
       dispatch(
@@ -377,7 +366,6 @@ export const CheckInView: React.FC<CheckInViewProps> = ({ onGoBack }) => {
         contentHeight={animatedContentHeight}
         snapPoints={animatedSnapPoints}
         enablePanDownToClose={false}
-        enableDynamicSizing={true}
         handleIndicatorStyle={[
           {
             backgroundColor: colors['lightTheme'].silverSand,
@@ -385,7 +373,7 @@ export const CheckInView: React.FC<CheckInViewProps> = ({ onGoBack }) => {
           },
         ]}
       >
-        <BottomSheetView onLayout={handleContentLayout}>
+        <View onLayout={handleContentLayout}>
           <View
             style={[
               globalStyles.alignSelfFlexStart,
@@ -455,7 +443,7 @@ export const CheckInView: React.FC<CheckInViewProps> = ({ onGoBack }) => {
             )}
             text={Strings.YES_CHECK_IN}
           />
-        </BottomSheetView>
+        </View>
       </BottomSheet>
     </>
   );
