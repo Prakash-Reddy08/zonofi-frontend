@@ -293,7 +293,7 @@ export const useWhatsappTemplate = () => {
   }, [initialJson]);
 
   useEffect(() => {
-    if (getTemplateListDataResponse?.isSuccess) {
+    if (getTemplateListDataResponse && getTemplateListDataResponse?.isSuccess) {
       dispatch(updateIsTemplateListLoading(false));
       const data = getTemplateListDataResponse?.data;
       if (data) {
@@ -345,6 +345,10 @@ export const useWhatsappTemplate = () => {
       dispatch(updateRefreshTemplateList(true));
     }
   }, [deleteTemplateApiResponse]);
+
+  useEffect(() => {
+    setTableData(getRowData());
+  }, [lastUpdated]);
 
   console.log(
     wabaTemplateList?.wabaTemplates?.map((item) => item.templateDetails)
@@ -462,6 +466,7 @@ export const useWhatsappTemplate = () => {
           />
         ),
         lastEdited: `${
+          lastUpdated &&
           lastUpdated?.find(
             (template) => template?.updatedDate === item?.updatedDate
           )?.lastUpdated
