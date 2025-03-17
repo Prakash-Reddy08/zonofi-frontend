@@ -61,7 +61,8 @@ public class MainActivity extends ReactActivity {
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(null);
-        NewRelic.withApplicationToken("AA6636c83444a139af9dd1c6d485ece15728fdf72f-NRMA")
+        String newRelicToken = BuildConfig.NEW_RELIC_ANDROID_TOKEN;
+        NewRelic.withApplicationToken(newRelicToken)
                 .start(this.getApplicationContext());
         Log.d(TAG, "onCreate: handling intent");
         if (getIntent() != null) {

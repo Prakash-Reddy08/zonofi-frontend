@@ -33,10 +33,10 @@
       android:resource="@mipmap/ic_notification" />
      <!-- Google Maps API Key -->
     <meta-data android:name="com.google.android.geo.API_KEY"
-      android:value="AIzaSyDOWj9hk771hopkgxU5nf0M4hYbpFgGrYw" />
+      android:value="${GOOGLE_MAP_API_KEY}" />
     <!-- Bugsnag API Key -->
     <meta-data android:name="com.bugsnag.android.API_KEY"
-      android:value="738aee1cef6d72040b61f3419a24e514"/>
+      android:value="${BUGSNAG_API_KEY}" />
     <activity
       android:name=".MainActivity"
       android:label="${APP_NAME}"

@@ -101,6 +101,8 @@ android {
     def appName = project.config.get("APP_NAME")
     def deepLink = project.config.get("DEEP_LINK")
     def appLink = project.config.get("APP_LINK")
+    def googleMapsApiKey = project.config.get("GOOGLE_MAP_API_KEY")
+    def bugsnagApiKey = project.config.get("BUGSNAG_API_KEY")
 
     namespace "com.zotok"
     defaultConfig {
@@ -116,6 +118,8 @@ android {
             APP_NAME: appName,
             APP_LINK: appLink,
             DEEP_LINK: deepLink,
+            GOOGLE_MAP_API_KEY: googleMapsApiKey,
+            BUGSNAG_API_KEY: bugsnagApiKey
         ]
     }
 
