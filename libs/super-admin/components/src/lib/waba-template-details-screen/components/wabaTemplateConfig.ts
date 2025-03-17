@@ -22,3 +22,22 @@ export const wabaTemplateConfig: Record<any, ColumnConfig> = {
     isComponent: true,
   },
 };
+
+export const wabaMasterTemplateConfig: Record<any, ColumnConfig> = {
+  sNo: {
+    name: 'S.no',
+  },
+  templateName: {
+    name: 'Template Name',
+  },
+  Language: {
+    name: 'Language',
+  },
+  lastEdited: {
+    name: 'Last Edited',
+  },
+  action: {
+    name: 'Actions',
+    isComponent: true,
+  },
+};

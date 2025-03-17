@@ -1,16 +1,19 @@
 import {
+  AllInclusiveTable,
+  CreateTemplate,
+  HeaderFeatures,
   ListingPageBaseLayout,
   SHARED_SVGS,
   SuccessModal,
+  TableSkeleton,
   ThemeContext,
 } from '@zonofi/shared';
 import './wabaUser.scss';
 import React, { useContext, useEffect, useState } from 'react';
 import { WabaUserList } from './components/WabaUserList';
-import {
-  AppliedSmartFilterView,
-  CustomHeader,
-} from '@zonofi/seller-design-system';
+
+import { AppliedSmartFilterView } from '@zonofi/super-admin-components';
+import { CustomHeader } from '@zonofi/shared';
 import {
   getConfigByTableKey,
   getUpdatedWabaUsersList,
@@ -25,7 +28,7 @@ import { GetString } from '@zonofi/zo-components';
 
 export const WabaUserScreen: React.FC = () => {
   const tabs = ['WABA List', 'Master Templates'];
-  const [successModal, setSuccessModal] = useState<boolean>(true);
+  const [successModal, setSuccessModal] = useState<boolean>(false);
   const { theme } = useContext(ThemeContext);
   const columnConfig = useAppSelector(getConfigByTableKey('wabaUser'));
   const workspaces = useAppSelector(getWorkspaces);
@@ -48,6 +51,20 @@ export const WabaUserScreen: React.FC = () => {
     handleGetWabaUsersList,
     getWabaUsersList,
     getWabaUsersListResponse,
+    wabaUserScreenTableData,
+    columns,
+    pageNo,
+    setPageNo,
+    setPageNoMaster,
+    pageSize,
+    setPageSize,
+    getWabaMasterTemplateListResponse,
+    handleGetMasterTemplateList,
+    handleGetVersionList,
+    getVersionListResponse,
+    initialMasterJson,
+    masterTemplateDetails,
+    masterTemplateItemData,
   } = useWabaUserComponent();
 
   const dummyList = [
@@ -150,6 +167,9 @@ export const WabaUserScreen: React.FC = () => {
               'break',
               'refresh',
               'break',
+              ...(selectedTab === 1
+                ? (['other', 'break'] as HeaderFeatures[])
+                : []),
               'pagination',
             ]}
             tabs={{
@@ -174,16 +194,47 @@ export const WabaUserScreen: React.FC = () => {
               ],
               stringInputItemOptions: [],
             }}
-            // pagination={{
-            //   pageNo,
-            //   pageSize,
-            //   setPageNo,
-            //   setPageSize,
-            //   startRecord: principalsRes.data?.startRecord ?? 0,
-            //   endRecord: principalsRes.data?.endRecord ?? 0,
-            //   totalRecords: principalsRes.data?.total ?? 0,
-            //   lastPage: (principalsRes.data?.total ?? 0) / pageSize,
-            // }}
+            pagination={{
+              pageNo,
+              pageSize,
+              setPageNo: selectedTab === 0 ? setPageNo : setPageNoMaster,
+              setPageSize,
+              startRecord:
+                selectedTab === 0
+                  ? (getWabaUsersListResponse?.data?.page - 1) *
+                      getWabaUsersListResponse?.data?.limit +
+                    1
+                  : ((getWabaMasterTemplateListResponse?.data?.data?.page ||
+                      1) -
+                      1) *
+                      (getWabaMasterTemplateListResponse?.data?.data?.limit ||
+                        10) +
+                    1,
+              endRecord:
+                selectedTab === 0
+                  ? Math.min(
+                      (getWabaUsersListResponse?.data?.page - 1) *
+                        getWabaUsersListResponse?.data?.limit +
+                        getWabaUsersListResponse?.data?.limit,
+                      getWabaUsersListResponse?.data?.total
+                    )
+                  : ((getWabaMasterTemplateListResponse?.data?.date?.page ||
+                      1) -
+                      1) *
+                      (getWabaMasterTemplateListResponse?.data?.data?.limit ||
+                        10) +
+                    (getWabaMasterTemplateListResponse?.data?.data?.limit ||
+                      10),
+              totalRecords:
+                selectedTab === 0
+                  ? getWabaUsersListResponse?.data?.total
+                  : getWabaMasterTemplateListResponse?.data?.data?.length || 0,
+              lastPage:
+                selectedTab === 0
+                  ? (getWabaUsersListResponse?.data?.total ?? 0) / pageSize
+                  : (getWabaMasterTemplateListResponse?.data?.data?.length ||
+                      0) / pageSize,
+            }}
             // search={{
             //   searchData: principalsSearchRes.data?.workspaces ?? [],
             //   isLoading: principalsSearchRes.isFetching,
@@ -193,7 +244,7 @@ export const WabaUserScreen: React.FC = () => {
             //   placeholderText: 'Search by user, mobile number and email Id',
             //   searchKeyboardHandler: false,
             // }}
-            // extraJSXElements={selectedTab ? [<CreateTemplate />] : []}
+            extraJSXElements={selectedTab ? [<CreateTemplate />] : []}
             headingStyle={{
               fontSize: 16,
               color: '#000',
@@ -203,15 +254,36 @@ export const WabaUserScreen: React.FC = () => {
             }}
           />
           <AppliedSmartFilterView />
-          <WabaUserList
-            columnConfig={columnConfig}
-            userList={initialUsers}
-            wabakebabMenuOptions={wabakebabMenuOptions}
-            setVersionUpgradeDrawer={setVersionUpgradeDrawer}
-            setWabaUser={setSelectedWabaUser}
-            versionList={dummyList}
-            wabaUsersList={wabaUsersList}
-          />
+          {selectedTab === 0 ? (
+            <WabaUserList
+              columnConfig={columnConfig}
+              userList={initialUsers}
+              wabakebabMenuOptions={wabakebabMenuOptions}
+              setVersionUpgradeDrawer={setVersionUpgradeDrawer}
+              setWabaUser={setSelectedWabaUser}
+              versionList={dummyList}
+              wabaUsersList={wabaUsersList}
+            />
+          ) : (
+            <div className="waba-master-templates-details-table-wrapper">
+              {/* {wabaUserScreenTableData ? (
+                <div style={{ flex: 1, display: 'flex' }}>
+                  <TableSkeleton columnCount={5} />
+                </div>
+              ) :  */}
+
+              <AllInclusiveTable
+                columns={columns}
+                data={wabaUserScreenTableData || []}
+                overrideCellWidth={true}
+                customStyles={{
+                  borderTop: '1px solid #EEEFF2',
+                  borderBottom: '1px solid #EEEFF2',
+                }}
+                wrapperClassName={'fixMasterTemplateActionColumn'}
+              />
+            </div>
+          )}
         </div>
         <WabaUserDrawer
           versionUpgradeDrawer={versionUpgradeDrawer}

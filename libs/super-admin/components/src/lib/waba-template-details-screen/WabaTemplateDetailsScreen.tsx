@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import './whatsapp-templates-details.scss';
+import './waba-templates-details.scss';
 import { WabaTemplatesDetailsHeader } from './components/WabaTemplateDetailsHeader';
 import { WabaTemplatesDetailsInformation } from './components/WabaTemplateDetailsInformation';
 import { CustomHeader, HeaderFeatures } from '@zonofi/shared';
@@ -414,7 +414,7 @@ export const WabaTemplateDetailsScreen: React.FC = () => {
           </div>
           <AppliedSmartFilterView />
           <div className="waba-templates-details-table-wrapper">
-            {getTemplateListDataResponse.isLoading &&
+            {getTemplateListDataResponse?.isLoading &&
             (tableData?.length === 0 || isTabSwitching) ? (
               <div style={{ flex: 1, display: 'flex' }}>
                 <TableSkeleton columnCount={5} />

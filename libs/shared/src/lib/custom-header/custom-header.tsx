@@ -30,6 +30,9 @@ import {
   updateRefreshTemplateList,
   clearAppliedFilter,
   getIsTemplateListLoading,
+  updateRefreshWabaUsersList,
+  getRefreshWabaUsersList,
+  getWabaScreenLoading,
 } from '@zonofi/seller-rtk-store';
 import SwitchTabs from '../switch-tabs/switch-tabs';
 import { SmartFilter } from '../smart-filter/smart-filter';
@@ -204,7 +207,7 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
   actionJsxElement,
 }) => {
   const navigate = useNavigate();
-  const isTemplateListLoading = useAppSelector(getIsTemplateListLoading);
+  const isWabaUserListLoading = useAppSelector(getWabaScreenLoading);
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   const [highlight, setHighlight] = useState(false);
@@ -466,14 +469,14 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
                 ]}
                 onPress={() => {
                   dispatch(clearAppliedFilter());
-                  dispatch(updateRefreshTemplateList(true));
+                  dispatch(updateRefreshWabaUsersList(true));
                 }}
               >
                 {/* <Image
             source={{ uri: SHARED_SVGS.Refresh }}
             style={{ width: 20, height: 20 }}
           /> */}
-                {isTemplateListLoading ? (
+                {isWabaUserListLoading ? (
                   <Spinner
                     color="#32A7E8"
                     size="small"

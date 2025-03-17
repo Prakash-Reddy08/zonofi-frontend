@@ -111,3 +111,4 @@ export * from './lib/column-filter';
 export * from './lib/smart-filter';
 export * from './lib/switch-tabs';
 export * from './lib/date-range-calender-view';
+export * from './lib/custom-header';

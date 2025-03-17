@@ -379,6 +379,7 @@ import BulbIcon from './svgs/bulb.svg';
 import ImgPlaceholder from './svgs/img-placeholder.svg';
 import { ReactComponent as Refresh } from './svgs/Refresh.svg';
 import { ReactComponent as PencilLarge } from './svgs/pencilLarge.svg';
+import PencilLargeWabaMaster from './svgs/pencilLarge.svg';
 import { ReactComponent as SharedGrey } from './svgs/shareGrey.svg';
 import { ReactComponent as DownloadFile } from './svgs/downloadFile.svg';
 import SearchEnter from './svgs/search-enter.svg';
@@ -400,6 +401,7 @@ export const SHARED_SVGS = {
   ClickIcon: ClickIcon,
   ColumnIcon: ColumnIcon,
   DownloadFile: DownloadFile,
+  PencilLargeWabaMaster: PencilLargeWabaMaster,
   BulbIcon,
   RoiIcon: RoiIcon,
   SharedGrey: SharedGrey,

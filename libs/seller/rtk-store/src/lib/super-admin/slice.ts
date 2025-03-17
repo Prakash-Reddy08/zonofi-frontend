@@ -7,6 +7,7 @@ import {
 import { RootState } from '../root';
 import { superAdminApi } from './api';
 import { update } from 'lodash';
+import { LastUpdated } from '../config';
 
 export const SUPER_ADMIN_FEATURE_KEY = 'supeAdmin';
 
@@ -17,6 +18,8 @@ export interface SuperAdminState {
   wabaUsersTemplateList: any[];
   refreshWabaUsersList: boolean;
   versionList: any[];
+  wabaScreenLoading: boolean;
+  lastUpdatedSuper: LastUpdated[];
 }
 
 export const initialSuperAdminState: SuperAdminState = {
@@ -26,6 +29,8 @@ export const initialSuperAdminState: SuperAdminState = {
   wabaUsersTemplateList: [],
   refreshWabaUsersList: false,
   versionList: [],
+  wabaScreenLoading: false,
+  lastUpdatedSuper: [{ lastUpdated: '', updatedDate: '' }],
 };
 
 export const superAdminSlice = createSlice({
@@ -62,6 +67,31 @@ export const superAdminSlice = createSlice({
     updateVersionList(state, action: PayloadAction<any[]>) {
       state.versionList = action.payload;
     },
+    updateWabaScreenLoading(state, action: PayloadAction<boolean>) {
+      state.wabaScreenLoading = action.payload;
+    },
+    updateLastUpdatedSuper(
+      state,
+      action: PayloadAction<{ lastUpdated: string; updatedDate: string }>
+    ) {
+      const { lastUpdated, updatedDate } = action.payload;
+      const existingEntryIndex = state.lastUpdatedSuper?.findIndex(
+        (entry) => entry.updatedDate === updatedDate
+      );
+      if (existingEntryIndex && existingEntryIndex !== -1) {
+        if (
+          state.lastUpdatedSuper &&
+          state.lastUpdatedSuper[existingEntryIndex]
+        ) {
+          state.lastUpdatedSuper[existingEntryIndex] = {
+            ...state.lastUpdatedSuper[existingEntryIndex],
+            lastUpdated,
+          };
+        }
+      } else {
+        state.lastUpdatedSuper?.push({ lastUpdated, updatedDate });
+      }
+    },
   },
   extraReducers: (builder) => {
     builder.addMatcher(
@@ -82,6 +112,8 @@ export const {
   updateWabaUsersTemplateList,
   updateRefreshWabaUsersList,
   updateVersionList,
+  updateWabaScreenLoading,
+  updateLastUpdatedSuper,
 } = superAdminSlice.actions;
 
 export const getSuperAdminState = (rootState: RootState): SuperAdminState =>
@@ -115,4 +147,12 @@ export const getRefreshWabaUsersList = createSelector(
 export const getVersionList = createSelector(
   getSuperAdminState,
   (state) => state.versionList
+);
+export const getWabaScreenLoading = createSelector(
+  getSuperAdminState,
+  (state) => state.wabaScreenLoading
+);
+export const getLastUpdatedSuper = createSelector(
+  getSuperAdminState,
+  (state) => state.lastUpdatedSuper
 );

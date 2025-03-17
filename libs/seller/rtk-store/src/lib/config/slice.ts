@@ -13,7 +13,7 @@ import { RootState } from '../root';
 
 const CONFIQ_FEATURE_KEY = 'ConfigSettings';
 
-interface LastUpdated {
+export interface LastUpdated {
   lastUpdated: string;
   updatedDate: string;
 }
