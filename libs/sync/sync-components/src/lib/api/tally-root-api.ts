@@ -35,7 +35,7 @@ export const TallyAPIProductsCustomers = async ({
     const hostname = config?.ipAddress
       ? `http://${config.ipAddress}:${config.port}`
       : `http://localhost:${config.port}`;
-  
+
     let productCustomerResponses: any[] = [];
     let customersResponse = '';
     let customerGroupsResponse = '';
@@ -66,7 +66,7 @@ export const TallyAPIProductsCustomers = async ({
         fromDate: productStartDate,
         toDate: productToDate,
       });
-      
+
       productsResponse = productData.productsResponse;
       productCustomerResponses.push(productsResponse);
     }
@@ -78,18 +78,21 @@ export const TallyAPIProductsCustomers = async ({
     const hasValidCollectionData = (response: string) =>
       response &&
       /<COLLECTION[^>]*>([\s\S]*?)<\/COLLECTION>/s.test(response) &&
-      response.match(/<COLLECTION[^>]*>([\s\S]*?)<\/COLLECTION>/s)?.[1]
-        ?.trim().length > 0;
+      response.match(/<COLLECTION[^>]*>([\s\S]*?)<\/COLLECTION>/s)?.[1]?.trim()
+        .length > 0;
 
     if (hasValidCollectionData(customersResponse)) {
-      validDataMap['customer']= true;
+      validDataMap['customer'] = true;
     }
 
     if (hasValidCollectionData(productsResponse)) {
       validDataMap['product'] = true;
     }
 
-    if (productCustomerResponses.length !== 0 && Object.keys(validDataMap).length > 0) {
+    if (
+      productCustomerResponses.length !== 0 &&
+      Object.keys(validDataMap).length > 0
+    ) {
       let combinedXmlData = `<ENVELOPE><BODY>`;
 
       productCustomerResponses.forEach((response: any, index: number) => {
@@ -98,22 +101,26 @@ export const TallyAPIProductsCustomers = async ({
             .match(/<DATA[^>]*>(.*?)<\/DATA>/s)?.[1]
             ?.trim();
           if (dataContent && dataContent.length > 0) {
-            combinedXmlData += `<DATA_${index + 1}>${dataContent}</DATA_${index + 1}>`;
+            combinedXmlData += `<DATA_${index + 1}>${dataContent}</DATA_${
+              index + 1
+            }>`;
           }
         }
       });
 
       combinedXmlData += `</BODY></ENVELOPE>`;
 
-      return { combinedXmlDataProductsCustomers: combinedXmlData, validDataMap };
+      return {
+        combinedXmlDataProductsCustomers: combinedXmlData,
+        validDataMap,
+      };
     }
 
-    return null;
+    return { combinedXmlDataProductsCustomers: null, validDataMap: null };
   }
 
-  return null;
+  return { combinedXmlDataProductsCustomers: null, validDataMap: null };
 };
-
 
 interface TallyAPIVouchersProps {
   workspaceId: string;
@@ -133,6 +140,7 @@ export const TallyAPIVouchers = async ({
   uploadVoucherDataCallback,
 }: TallyAPIVouchersProps) => {
   const { fromDate, toDate } = getTallyFinancialYearRange(config, 'VOUCHER');
+  console.log('hi voucher');
 
   // @ts-ignore
   const preferences = await window.electron.getPreferences();
