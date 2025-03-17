@@ -371,9 +371,11 @@ import { ReactComponent as VerificationSuccess } from './svgs/verification-succe
 import { ReactComponent as ErrorIconRed } from './svgs/error-icon-red.svg';
 import zoeyIcon from './svgs/zoey-icon.svg';
 import NoDataGraph from './pngs/no-data-graph.png';
+import FallbackIcon from './svgs/FallbackIcon.svg';
 import { ReactComponent as ZoeyIconComponent } from './svgs/zoey-icon.svg';
 import WhatsAppGrid from './pngs/whatsapp-grid.png';
-import BulbIcon from './svgs/bulb.svg'
+import BulbIcon from './svgs/bulb.svg';
+import ImgPlaceholder from './svgs/img-placeholder.svg';
 
 export const SHARED_PNGS = {
   DefaultSize: DefaultSize,
@@ -399,6 +401,7 @@ export const SHARED_SVGS = {
   ZoCoinIcon: ZoCoinIcon,
   ResendIcon: ResendIcon,
   ResetIcon: ResetIcon,
+  ImgPlaceholder: ImgPlaceholder,
   PublishIcon: PublishIcon,
   SampleProductIcon: SampleProductIcon,
   ShareIcon: ShareIcon,
@@ -531,6 +534,7 @@ export const SHARED_SVGS = {
   DeleteIcon: DeleteIcon,
   DeleteIconRed: DeleteIconRed,
   DeleteIconComponent,
+  FallbackIcon: FallbackIcon,
   minusComponent,
   SmallDeleteIcon: SmallDeleteIcon,
   CreateIcon: CreateIcon,

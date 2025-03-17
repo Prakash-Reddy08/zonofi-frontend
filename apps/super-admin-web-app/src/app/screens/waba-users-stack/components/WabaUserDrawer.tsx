@@ -7,100 +7,48 @@ import {
   ListItem,
   ListItemSecondaryAction,
 } from '@mui/material';
-import { SHARED_SVGS } from '@zonofi/shared';
+import { HeaderSkeleton, SHARED_SVGS } from '@zonofi/shared';
 import React, { useState } from 'react';
-import { versionControl } from './WabaUserList';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import ExpandLessIcon from '@mui/icons-material/ExpandLess';
-import { Share } from 'react-native';
+import { camelCase, startCase } from 'lodash';
+import { Version } from '@zonofi/seller-rtk-store';
+import { VersionControl } from './version-control';
 
 interface wabaUserDrawerProps {
   versionUpgradeDrawer: boolean;
   setVersionUpgradeDrawer: (value: boolean) => void;
+  wabaUser: any;
+  versionList: Version[];
 }
 
 export const WabaUserDrawer: React.FC<wabaUserDrawerProps> = ({
   versionUpgradeDrawer,
   setVersionUpgradeDrawer,
+  wabaUser,
+  versionList,
 }) => {
+  console.log('WabaUser: ', wabaUser);
   const [expandedSupplier, setExpandedSupplier] = useState<number | null>(0);
   const handleToggle = (id: number) => {
     setExpandedSupplier(expandedSupplier === id ? null : id);
   };
-  const dummyList = [
-    {
-      version: 'v1.0.0',
-      isLatest: false,
-      branchName: 'main',
-      listUpdateVersions: [
-        "Update PyTorch in standalone package to PyTorch 2.6, CUDA 12.6",
-        "Add Nvidia Blackwell/50 series support",
-        "Drop support for Python 3.8",
-        "Improve error messages for common errors",
-        "Fix uni_pc samplers not working on audio and video models",
-        "Add FluxDisableGuidance node to disable guidance embed on Flux and Hunyuan video models",
-        "PromptServer: Return 400 for empty filename param",
-        "Remove comfy.samplers self-import",
-        "Frontend Update: v1.7.14",
-        "Use torch.special.expm1",
-        "Implement gradient-estimation sampler"
-    ],
-    },
-    {
-      version: 'v1.1.0',
-      isLatest: false,
-      branchName: 'develop',
-      listUpdateVersions:[
-        "Update PyTorch in standalone package to PyTorch 2.6, CUDA 12.6",
-        "Add Nvidia Blackwell/50 series support",
-        "Drop support for Python 3.8",
-        "Improve error messages for common errors",
-        "Fix uni_pc samplers not working on audio and video models",
-        "Add FluxDisableGuidance node to disable guidance embed on Flux and Hunyuan video models",
-        "PromptServer: Return 400 for empty filename param",
-        "Remove comfy.samplers self-import",
-        "Frontend Update: v1.7.14",
-        "Use torch.special.expm1",
-        "Implement gradient-estimation sampler"
-    ],
-    },
-    {
-      version: 'v2.0.0',
-      isLatest: true,
-      branchName: 'release',
-      listUpdateVersions: [
-        "Update PyTorch in standalone package to PyTorch 2.6, CUDA 12.6",
-        "Add Nvidia Blackwell/50 series support",
-        "Drop support for Python 3.8",
-        "Improve error messages for common errors",
-        "Fix uni_pc samplers not working on audio and video models",
-        "Add FluxDisableGuidance node to disable guidance embed on Flux and Hunyuan video models",
-        "PromptServer: Return 400 for empty filename param",
-        "Remove comfy.samplers self-import",
-        "Frontend Update: v1.7.14",
-        "Use torch.special.expm1",
-        "Implement gradient-estimation sampler"
-    ],
-    },
-    {
-      version: 'v2.1.0',
-      isLatest: false,
-      branchName: 'feature/xyz',
-      listUpdateVersions: [
-        "Update PyTorch in standalone package to PyTorch 2.6, CUDA 12.6",
-        "Add Nvidia Blackwell/50 series support",
-        "Drop support for Python 3.8",
-        "Improve error messages for common errors",
-        "Fix uni_pc samplers not working on audio and video models",
-        "Add FluxDisableGuidance node to disable guidance embed on Flux and Hunyuan video models",
-        "PromptServer: Return 400 for empty filename param",
-        "Remove comfy.samplers self-import",
-        "Frontend Update: v1.7.14",
-        "Use torch.special.expm1",
-        "Implement gradient-estimation sampler"
-    ],
-    },
-  ];
+  const sliceName = (initialsName: string) => {
+    return initialsName[0];
+  };
+  const getInitials = (principal: string) => {
+    if (!principal) {
+      return 'NA';
+    }
+    const splitPrincipal = principal?.split(' ');
+
+    const [firstChar, secondChar] = splitPrincipal
+      .slice(0, 2)
+      .map((principalInitials) => sliceName(principalInitials));
+
+    return `${firstChar}${secondChar}`.toUpperCase();
+  };
+
   return (
     <Drawer
       open={versionUpgradeDrawer}
@@ -119,15 +67,74 @@ export const WabaUserDrawer: React.FC<wabaUserDrawerProps> = ({
       <div>
         <div className="waba-drawer-container">
           <div className="waba-drawer-container-header">
-            <span className="waba-drawer-container-text">Upgrade Version</span>
-            <img
-              src={SHARED_SVGS?.closeBlackIcon}
-              alt="closeCross"
-              width={24}
-              height={24}
+            <div className="waba-drawer-container-header-icon-container">
+              {!wabaUser /*|| wabaUserLoading*/ ? (
+                <HeaderSkeleton />
+              ) : (
+                <>
+                  <span
+                    style={{ display: 'flex' }}
+                    className="primary-font-regular"
+                  >
+                    {wabaUser?.icon ? (
+                      <img
+                        width={32}
+                        height={32}
+                        style={{ borderRadius: '50%', marginRight: '10px' }}
+                        src={wabaUser?.icon}
+                        alt="avatar"
+                      />
+                    ) : (
+                      <div
+                        style={{
+                          // marginLeft: '12px',
+                          display: 'flex',
+                          justifyContent: 'center',
+                          alignItems: 'center',
+                          background: '#E5EFFF',
+                          color: '#000',
+                          borderRadius: '50%',
+                          boxSizing: 'border-box',
+                          fontSize: '12px',
+                          lineHeight: '16px',
+                          width: '32px',
+                          height: '32px',
+                        }}
+                      >
+                        {getInitials(wabaUser?.principal)}
+                      </div>
+                    )}
+                  </span>
+                  <span
+                    className="primary-font-semibold"
+                    style={{
+                      fontSize: '14px',
+                      lineHeight: '20px',
+                    }}
+                  >
+                    {' '}
+                    {startCase(camelCase(wabaUser?.principal || '-'))}{' '}
+                  </span>
+                </>
+              )}
+            </div>{' '}
+            <div
+              className="waba-drawer-container-close-icon"
+              style={{
+                display: 'flex',
+                justifyContent: 'center',
+                alignItems: 'center',
+                cursor: 'pointer',
+              }}
               onClick={() => setVersionUpgradeDrawer(false)}
-                className="waba-drawer-container-close-icon"
-            />
+            >
+              <img
+                src={SHARED_SVGS?.closeBlackIcon}
+                alt="closeCross"
+                width={24}
+                height={24}
+              />
+            </div>
           </div>
         </div>
         <div className="waba-drawer-container-context">
@@ -136,12 +143,11 @@ export const WabaUserDrawer: React.FC<wabaUserDrawerProps> = ({
               width: '100%',
             }}
           >
-            {dummyList.map((eachVersion, key) => (
+            {versionList.map((eachVersion, key) => (
               <ListItem
                 sx={{
                   alignItems: 'center',
                   mb: 1,
-
                   borderRadius: '6px',
                   display: 'flex',
                   flexDirection: 'column',
@@ -161,7 +167,12 @@ export const WabaUserDrawer: React.FC<wabaUserDrawerProps> = ({
                 >
                   <div className="each-list-item-container">
                     <div className="each-list-item-container-header">
-                      {versionControl('v40.23', '5 days', 'latest', 'details')}
+                      <VersionControl
+                        version="v40.23"
+                        date="5 days"
+                        hoverText="latest"
+                        screen="each"
+                      />
                       <ListItemSecondaryAction
                         sx={{
                           position: 'relative',
