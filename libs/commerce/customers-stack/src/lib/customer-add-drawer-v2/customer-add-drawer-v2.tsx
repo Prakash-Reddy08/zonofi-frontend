@@ -152,8 +152,6 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
     }
   }, [isOpenDrawer]);
 
- 
-
   const transformData = (cfaList) => {
     const hashCode = (str: string) => {
       let hash = 0;
@@ -243,10 +241,10 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
     }
 
     const filterCFAData = Array.isArray(formData?.allCfa)
-    ? formData.allCfa.filter(
-        (item) => item?.divisionCodes && item?.divisionCodes?.length > 0
-      )
-    : [];
+      ? formData.allCfa.filter(
+          (item) => item?.divisionCodes && item?.divisionCodes?.length > 0
+        )
+      : [];
     let newCustomer: CreateCustomerRequest = {
       senderWorkspaceId: workspaceId,
       phone: '091' + formData?.mobile,
@@ -455,7 +453,6 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
   };
   useEffect(() => {
     if (createCustomersAPIResponse?.isSuccess) {
-     
       if (
         createCustomersAPIResponse?.data?.message ===
         'All operations successful'
@@ -488,7 +485,6 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
         });
       }
     } else if (createCustomersAPIResponse?.isError) {
-  
       setErrorModal({
         show: true,
         message: createCustomersAPIResponse?.data?.message,
@@ -534,7 +530,6 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
 
   // Add useEffect to set form data when customerDetails is available
   React.useEffect(() => {
-  
     if (customerDetails && isOpenDrawer?.type === 'edit') {
       setFormData({
         // Basic details
@@ -646,6 +641,7 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
         address1: details?.physicalAddress?.address1 || '',
         address2: details?.physicalAddress?.address2 || '',
         country: 'IN',
+        state: details?.stateDetails?.name || '',
         shippingAddress1: details?.shippingAddress?.shippingAddress1 || '',
         shippingAddress2: details?.shippingAddress?.shippingAddress2 || '',
         shippingPin: details?.shippingAddress?.pincode || '',
