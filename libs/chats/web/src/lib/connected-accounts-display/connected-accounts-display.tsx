@@ -26,7 +26,7 @@ export const ConnectedAccountsDisplay: React.FC<
 > = ({ variant }) => {
   const [isExpanded, setIsExpanded] = useState(false);
   const [anchorEl, setAnchorEl] = useState<HTMLDivElement | null>(null);
-
+  const [phones, setPhones] = useState<any>([]);
   const handleClick = (event: React.MouseEvent<HTMLDivElement>) => {
     setAnchorEl(event.currentTarget);
     setIsExpanded(true);
@@ -38,35 +38,35 @@ export const ConnectedAccountsDisplay: React.FC<
   };
 
   const sellerWorkspaceId = useAppSelector(getWorkspaceId);
-  const getConnectedWabaWahaAccountsResponse = useAppSelector(getAllConnectedWabaAccounts);
+  const getConnectedWabaWahaAccountsResponse = useAppSelector(
+    getAllConnectedWabaAccounts
+  );
   // const [getConnectedWabaWahaAccounts, getConnectedWabaWahaAccountsResponse] =
   //   useLazyGetConnectedUsersDataApiQuery();
 
   React.useEffect(() => {
-    const phones = getConnectedWabaWahaAccountsResponse?.map(
-      (account) => ({
-        id: account.id,
-        name: account.displayName,
-        phoneNumber: account.whatsappPhoneNo,
-        isActive: account.status === 'active',
-      })
-    );
-    if (phones?.length === 1) {
-      dispatch(updateWaConfigId(phones[0].id));
+    if (getConnectedWabaWahaAccountsResponse) {
+      setPhones(
+        getConnectedWabaWahaAccountsResponse?.map((account) => ({
+          id: account?.id,
+          name: account?.displayName,
+          phoneNumber: account?.whatsappPhoneNo,
+          isActive:
+            account?.status === 'active' || account?.status === 'WORKING',
+        }))
+      );
     }
   }, [getConnectedWabaWahaAccountsResponse]);
 
-  
+  React.useEffect(() => {
+    if (phones?.length > 0) {
+      dispatch(updateWaConfigId(phones[0]?.id));
+    }
+  }, [phones]);
+
   const onManagePhones = () => {
     console.log('Managing phones...');
   };
-
-  const phones = getConnectedWabaWahaAccountsResponse?.map((account) => ({
-    id: account.id,
-    name: account.displayName,
-    phoneNumber: account.whatsappPhoneNo,
-    isActive: account.status === 'active',
-  }));
 
   const connectedCount = phones?.length || 0;
   const selectedWaConfigId = useAppSelector(getWaConfigId);
@@ -101,11 +101,27 @@ export const ConnectedAccountsDisplay: React.FC<
                 : defaultPhone?.displayName}
             </div>
             {isExpanded ? (
-              <div style={{ display: 'flex', position: 'relative', bottom: '1px', alignItems:'center', justifyContent: 'center'}}>
+              <div
+                style={{
+                  display: 'flex',
+                  position: 'relative',
+                  bottom: '1px',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                }}
+              >
                 <ChevronUp className="chevron-icon" />
               </div>
             ) : (
-              <div style={{ display: 'flex', position: 'relative', bottom: '1px', alignItems:'center', justifyContent: 'center'}}>
+              <div
+                style={{
+                  display: 'flex',
+                  position: 'relative',
+                  bottom: '1px',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                }}
+              >
                 <ChevronDown className="chevron-icon" />
               </div>
             )}
@@ -166,9 +182,11 @@ export const ConnectedAccountsDisplay: React.FC<
           <PhoneList
             phones={phones || []}
             onSelect={(id) => {
-              dispatch(updateWaConfigId(id));
+              phones?.find((phone) => phone?.id === id)?.isActive &&
+                dispatch(updateWaConfigId(id));
               handleClose();
             }}
+            waConfigId={selectedWaConfigId}
           />
         </div>
       </Popover>

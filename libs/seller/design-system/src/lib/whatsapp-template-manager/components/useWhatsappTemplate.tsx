@@ -3,7 +3,7 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import { wabaTemplateConfig } from './wabaTemplateConfig';
 import { GetStatus, KebabMenu } from '@zonofi/zo-components';
-import { SHARED_SVGS, TexWithTruncate } from '@zonofi/shared';
+import { SHARED_SVGS } from '@zonofi/shared';
 import {
   dispatch,
   getLastUpdated,
@@ -11,6 +11,8 @@ import {
   getPrincipalWorkspaceDetails,
   getRefreshTemplateList,
   getWorkspaceId,
+  TemplateFilterPayload,
+  updateIsTemplateListLoading,
   updateLastUpdated,
   updateRefreshTemplateList,
   useAppSelector,
@@ -21,6 +23,7 @@ import {
   WabaTemplateResponse,
 } from '@zonofi/seller-rtk-store';
 import { useLocation } from 'react-router-dom';
+import { Tooltip } from '@mui/material';
 
 export type WhatsappTemplateDrawerState = {
   open: boolean;
@@ -84,6 +87,7 @@ export const useWhatsappTemplate = () => {
   });
   const [templateDetails, setTemplateDetails] = useState({});
   console.log('InitialJson : ', initialJson);
+  const [tableData, setTableData] = useState<any>([]);
   const [pageSize, setPageSize] = useState(pagination);
   const [pageNo, setPageNo] = useState(1);
   const [updatedDate, setUpdatedDate] = useState<string>('');
@@ -153,7 +157,7 @@ export const useWhatsappTemplate = () => {
     return Math.floor(differenceInTime / (1000 * 60 * 60 * 24));
   };
 
-  const handleGetTemplateList = async () => {
+  const handleGetTemplateList = async (filters?: TemplateFilterPayload) => {
     console.log(workspaceId, 'return the selectedPrincpal');
     await getTemplateListData({
       sellerWorkspaceId: workspaceId,
@@ -163,8 +167,10 @@ export const useWhatsappTemplate = () => {
         sellerWorkSpaceId: workspaceId,
         pageNo: pageNo,
         pageSize: pageSize,
+        ...(filters && { filters: filters }),
       },
     });
+    // setTableData(getRowData());
     dispatch(updateRefreshTemplateList(false));
   };
 
@@ -280,8 +286,10 @@ export const useWhatsappTemplate = () => {
 
   useEffect(() => {
     if (getTemplateListDataResponse?.isSuccess) {
+      dispatch(updateIsTemplateListLoading(false));
       const data = getTemplateListDataResponse?.data;
       if (data) {
+        setTableData(getRowData());
         setWabaTemplateList(data);
       }
       console.log(
@@ -309,11 +317,20 @@ export const useWhatsappTemplate = () => {
 
   useEffect(() => {
     if (refreshTemplateList) {
+      dispatch(updateIsTemplateListLoading(true));
       (async () => {
         await handleGetTemplateList();
       })();
+      dispatch(updateIsTemplateListLoading(false));
     }
   }, [refreshTemplateList]);
+
+  useEffect(() => {
+    // setTableData(getRowData());
+    if (getTemplateListDataResponse?.isLoading) {
+      dispatch(updateIsTemplateListLoading(true));
+    }
+  }, [getTemplateListDataResponse]);
 
   useEffect(() => {
     if (deleteTemplateApiResponse && deleteTemplateApiResponse?.isSuccess) {
@@ -321,24 +338,19 @@ export const useWhatsappTemplate = () => {
     }
   }, [deleteTemplateApiResponse]);
 
-  useEffect(() => {
-    if (templateCustomResponse) {
-      console.log('templateCustomResponse : ', templateCustomResponse);
-    }
-  }, [templateCustomResponse]);
-
   console.log(
     wabaTemplateList?.wabaTemplates?.map((item) => item.templateDetails)
   );
 
   const getRowData = () => {
     return (
-      wabaTemplateList?.wabaTemplates?.map((item, key) => ({
+      getTemplateListDataResponse?.data?.wabaTemplates?.map((item, key) => ({
         sNo: key + 1 + (pageNo - 1) * pageSize,
         templateName: (
           <div className="whatsapp-getRow" key={item?.id}>
             <div
               className="whatsapp-getRow-container"
+              key={item?.id}
               onClick={() => {
                 selectedTab === 1
                   ? navgiteToWhatsapp(
@@ -353,7 +365,7 @@ export const useWhatsappTemplate = () => {
                     );
               }}
             >
-              <span className="whatsapp-getRow-container-text">
+              <span className="whatsapp-getRow-container-text" key={item?.id}>
                 {(item?.templateName &&
                   item?.templateName?.length > 0 &&
                   item?.templateName) ||
@@ -370,21 +382,46 @@ export const useWhatsappTemplate = () => {
                 </span>
               </div> */}
             </div>
-            <span className="whatsapp-getRow-text">
-              {item?.templateDetails
-                ? item?.templateDetails?.category
-                : item?.category
-                ? item?.category
-                : item?.templateBody?.category}
+            <span className="whatsapp-getRow-text" key={item?.id}>
+              {(
+                item?.templateDetails?.category ||
+                item?.category ||
+                item?.templateBody?.category
+              )
+                ?.toLowerCase()
+                ?.replace(/^\w/, (c) => c.toUpperCase())}
             </span>
           </div>
         ),
         Language: (
-          <div className="whatsapp-getRow-language">
+          <div className="whatsapp-getRow-language" key={item?.id}>
             <span className="whatsapp-getRow-language-text">
               {item?.language === 'en' ? 'English' : 'Hindi'}
             </span>
-            <TexWithTruncate
+            <Tooltip
+              title={
+                item?.templateDetails?.components?.find(
+                  (obj) => obj.type === 'BODY'
+                )?.text ||
+                item?.templateBody?.components?.find(
+                  (obj) => obj.type === 'BODY'
+                )?.text
+              }
+            >
+              <span>
+                {((text) =>
+                  text.length > 60 ? text.slice(0, 60) + '...' : text)(
+                  item?.templateDetails?.components?.find(
+                    (obj) => obj.type === 'BODY'
+                  )?.text ||
+                    item?.templateBody?.components?.find(
+                      (obj) => obj.type === 'BODY'
+                    )?.text ||
+                    ''
+                )}
+              </span>
+            </Tooltip>
+            {/* <TexWithTruncate
               title={
                 item?.templateDetails?.components?.find(
                   (obj) => obj.type === 'BODY'
@@ -394,7 +431,7 @@ export const useWhatsappTemplate = () => {
                 )?.text
               }
               truncateValue={60}
-            />
+            /> */}
           </div>
         ),
         status: (
@@ -453,6 +490,10 @@ export const useWhatsappTemplate = () => {
     updatedDate,
     workspaceId,
     id,
-    navgiteToWhatsapp
+    navgiteToWhatsapp,
+    setWabaTemplateList,
+    tableData,
+    setTableData,
+    wabaTemplateConfig,
   };
 };

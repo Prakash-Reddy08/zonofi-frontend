@@ -148,7 +148,7 @@ export const WabaTemplateDetails: React.FC<WabaTemplateDetailsProps> = ({
         style={{ fontFamily: theme.fontConfig.regular.fontFamily }}
       >
         <div className="templatedetailsTopSec">
-          <div className="template-details-container-head">
+          <div className="template-details-container-head primary-font-semibold">
             <div className="template-container-headerleft">
               {whatsappTemplateDrawer?.screen === 'edit' && (
                 <img
@@ -302,7 +302,10 @@ export const WabaTemplateDetails: React.FC<WabaTemplateDetailsProps> = ({
                 )
               }
               className="publishicon"
-              style={{ fontFamily: theme.fontConfig.regular.fontFamily }}
+              style={{
+                fontFamily: theme.fontConfig.regular.fontFamily,
+                boxShadow: 'none',
+              }}
               onClick={() =>
                 onPublish(
                   whatsappTemplateDrawer?.screen === 'add' ? true : false

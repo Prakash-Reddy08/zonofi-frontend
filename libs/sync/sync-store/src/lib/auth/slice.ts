@@ -23,6 +23,8 @@ export interface UserAuthState {
     ipAddress: string | undefined;
     port: string | undefined;
     startDate: string | undefined;
+    customerStartDate: string | undefined;
+    productStartDate: string | undefined;
     voucherStartDate: string | undefined;
     salesOrderDate: string | undefined;
     folderPath: string | undefined;
@@ -31,12 +33,10 @@ export interface UserAuthState {
     frequency: number | undefined;
     selectedErpType: string | undefined;
     mappingCompleted: boolean;
-    scheduler: {
-      type: string | undefined;
-      frequenncy: string | undefined;
-    };
     batchSize: number | undefined;
     isSyncMaster: boolean;
+    isProductMaster: boolean;
+    isCustomerMaster: boolean;
     isSyncVoucher: boolean;
     isSalesOrder: boolean;
     isSyncCustomer: boolean;
@@ -45,7 +45,11 @@ export interface UserAuthState {
     isSyncInvoices: boolean;
     isSyncLedger: boolean;
     isAll: boolean;
-    latestAuditLogDate:string | undefined;
+    latestAuditLogDate: string | undefined;
+
+    customerAlterId: string;
+    productAlterId: string;
+    voucherAlterId: string;
   };
 }
 
@@ -74,21 +78,21 @@ export const initialUserAuthState: UserAuthState = {
     ipAddress: undefined,
     port: undefined,
     startDate: undefined,
+    productStartDate: undefined,
+    customerStartDate: undefined,
     voucherStartDate: undefined,
     salesOrderDate: undefined,
     folderPath: undefined,
     salesFolderPath: undefined,
     syncType: 'Manual Sync',
-    frequency: 1,
+    frequency: undefined,
     selectedErpType: undefined,
     mappingCompleted: false,
-    scheduler: {
-      type: undefined,
-      frequenncy: undefined,
-    },
     batchSize: 5000,
     isSyncMaster: true,
-    isSyncVoucher: true,
+    isProductMaster: false,
+    isCustomerMaster: false,
+    isSyncVoucher: false,
     isSyncCustomer: false,
     isSyncProducts: false,
     isSyncPriceList: false,
@@ -97,6 +101,10 @@ export const initialUserAuthState: UserAuthState = {
     isAll: false,
     isSalesOrder: false,
     latestAuditLogDate: undefined,
+
+    customerAlterId: '0',
+    productAlterId: '0',
+    voucherAlterId: '0',
   },
 };
 

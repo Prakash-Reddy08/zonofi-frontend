@@ -1255,5 +1255,6 @@
   "REVIEW_PAYMENT": "Review Payment",
   "REJECT": "Reject",
   "ACTIVITY_DOWNLOAD": "Activity Download",
-  "SHARE_ACTIVITY_SUMMARY": "Share Activity Summary"
+  "SHARE_ACTIVITY_SUMMARY": "Share Activity Summary",
+  "FILL_MANDATORY_FIELD": "Fill the mandatory field"
 }

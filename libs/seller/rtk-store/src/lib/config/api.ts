@@ -8,6 +8,7 @@ import {
   CreateConfigSettingsRequest,
   ConfigSchemaRequest,
   ConfigSchema,
+  TemplateFilterRequest,
 } from './model';
 
 export const configApi = Api.injectEndpoints({

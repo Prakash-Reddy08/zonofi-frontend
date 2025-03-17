@@ -10,6 +10,7 @@ import {
   SHARED_SVGS,
   TableSkeleton,
   TexWithTruncate,
+  globalStyles,
 } from '@zonofi/shared';
 import React from 'react';
 import { useCustomersList } from '../hooks/useCustomersList';
@@ -203,15 +204,17 @@ export const CustomersList: React.FC<CustomersListProps> = ({
           selectAndSearchCustomersClick={setOpenCustomersDrawer}
         />
       ) : (
-        <AllInclusiveTable
-          columns={parsedColumns}
-          data={getCustomerData(customersData ?? []) || []}
-          overrideCellWidth={true}
-          customStyles={{
-            borderTop: '1px solid #EEEFF2',
-            borderBottom: '1px solid #EEEFF2',
-          }}
-        />
+   
+          <AllInclusiveTable
+            columns={parsedColumns}
+            data={getCustomerData(customersData ?? []) || []}
+            overrideCellWidth={true}
+            customStyles={{
+              borderTop: '1px solid #EEEFF2',
+              borderBottom: '1px solid #EEEFF2',
+            }}
+          />
+
       )}
 
       {actionToastData.visibility && (
