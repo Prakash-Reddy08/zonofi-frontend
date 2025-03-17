@@ -17,7 +17,6 @@ import { CreateOrderImageUploadHeader } from './create-order-image-upload-header
 import { CurrentPage, FileDetails } from '../hooks/interface';
 import { isEmpty } from 'lodash';
 import { OrderStatusTags } from '@zonofi/seller-design-system';
-
 interface ChatActionCreateOrderHeaderProps {
   tabs: any[];
   tab: number;
@@ -36,6 +35,7 @@ interface ChatActionCreateOrderHeaderProps {
   imageUploadOpen: boolean;
   isUploadingFile: boolean;
   refOrderNumber?: string;
+  handleDownloadXLSX: () => void;
 }
 
 export const ChatActionCreateOrderHeader: React.FC<
@@ -58,6 +58,7 @@ export const ChatActionCreateOrderHeader: React.FC<
   imageUploadOpen,
   isUploadingFile,
   refOrderNumber,
+  handleDownloadXLSX,
 }) => {
   const { theme } = React.useContext(ThemeContext);
   const currentChannel = useAppSelector(getCurrentChannel);
@@ -156,44 +157,44 @@ export const ChatActionCreateOrderHeader: React.FC<
             style={theme.fontConfig.regular}
           >
             {/* <div className="microphone">
-          {isMicrophonePopupVisible ? (
-            <div className="microphone-popup">
-              <div className="microphone-popup-content">
-                <div className="left">
-                  <span style={theme.fontConfig.semiBold}>Speak Now</span>
-                </div>
-                <div className="middle">
-                  <span className="speakerImg">
-                    <SHARED_SVGS.MicrophoneIcon
-                      style={{ width: '48px', height: '48px' }}
+            {isMicrophonePopupVisible ? (
+              <div className="microphone-popup">
+                <div className="microphone-popup-content">
+                  <div className="left">
+                    <span style={theme.fontConfig.semiBold}>Speak Now</span>
+                  </div>
+                  <div className="middle">
+                    <span className="speakerImg">
+                      <SHARED_SVGS.MicrophoneIcon
+                        style={{ width: '48px', height: '48px' }}
+                      />
+                    </span>
+                    <span style={theme.fontConfig.semiBold}>Listening...</span>
+                  </div>
+                  <div className="right" onClick={closeMicrophonePopup}>
+                    <SHARED_SVGS.CloseCross
+                      style={{
+                        cursor: 'pointer',
+                        width: '16px',
+                        height: '16px',
+                      }}
                     />
-                  </span>
-                  <span style={theme.fontConfig.semiBold}>Listening...</span>
-                </div>
-                <div className="right" onClick={closeMicrophonePopup}>
-                  <SHARED_SVGS.CloseCross
-                    style={{
-                      cursor: 'pointer',
-                      width: '16px',
-                      height: '16px',
-                    }}
-                  />
+                  </div>
                 </div>
               </div>
-            </div>
-          ) : (
-            <span className="microphoneIcon">
-              <SHARED_SVGS.Microphone
-                style={{
-                  cursor: 'pointer',
-                  width: '24px',
-                  height: '24px',
-                }}
-                onClick={toggleMicrophonePopup}
-              />
-            </span>
-          )}
-        </div> */}
+            ) : (
+              <span className="microphoneIcon">
+                <SHARED_SVGS.Microphone
+                  style={{
+                    cursor: 'pointer',
+                    width: '24px',
+                    height: '24px',
+                  }}
+                  onClick={toggleMicrophonePopup}
+                />
+              </span>
+            )}
+          </div> */}
             <Tooltip title="Image Upload">
               <div className="image-upload">
                 <SHARED_SVGS.AddImage
@@ -208,12 +209,12 @@ export const ChatActionCreateOrderHeader: React.FC<
                 />
               </div>
             </Tooltip>
-            {/* <div className="separator"></div>
+            <div className="separator"></div>
             <Tooltip title="Download">
-              <div className="download">
+              <div className="download" onClick={handleDownloadXLSX}>
                 <SHARED_SVGS.DownloadBlackComponent />
               </div>
-            </Tooltip> */}
+            </Tooltip>
             <Tooltip title="Close">
               <div className="close">
                 <SHARED_SVGS.CloseCross

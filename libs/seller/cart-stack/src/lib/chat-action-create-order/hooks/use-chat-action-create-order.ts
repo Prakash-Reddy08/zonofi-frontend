@@ -34,16 +34,17 @@ import {
 import { SHARED_SVGS, getDocumentAsync } from '@zonofi/shared';
 import { v4 as uuidv4 } from 'uuid';
 import { useGetOrderOrCartData } from './use-get-order-or-cart-data';
+import { downloadOrder } from '../utils/downloadOrder';
 
 export const useChatActionCreateOrder = () => {
   const workspaceId = useAppSelector(getWorkspaceId);
   const footerRef = useRef<HTMLDivElement>(null);
   // Close dropdown if clicked outside
-  console.log('workspaceId', workspaceId);
   const userInviteId = useAppSelector(getUserInviteId);
   const actionDrawer = useAppSelector(getChatActionDrawer);
   const cartModalState = useAppSelector(getCartModalState);
   const orderSummary = useAppSelector(getCartSummary);
+  const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const currentChannel = useAppSelector(getCurrentChannel);
   const selectedCustomer = useAppSelector(getSelectedCustomerDetails);
   const { entityId: orderId, orderStatus } = actionDrawer;
@@ -251,7 +252,7 @@ export const useChatActionCreateOrder = () => {
   const onCheckout = () => {
     if (orderId && orderStatus === 'SubmittedByCustomer') {
       submitOrder({
-        workspaceId: workspaceId,
+        workspaceId: selectedPrincipal?.sellerId,
         body: [
           {
             orderId: productsInCart?.[0]?.orderId,
@@ -275,10 +276,10 @@ export const useChatActionCreateOrder = () => {
       });
     } else {
       getCartAPI({
-        workspaceId: workspaceId,
+        workspaceId: selectedPrincipal?.sellerId,
         params: {
           customerId: customerId || '',
-          sellerWorkspaceId: workspaceId,
+          sellerWorkspaceId: selectedPrincipal?.sellerId,
         },
       })
         ?.unwrap()
@@ -289,7 +290,7 @@ export const useChatActionCreateOrder = () => {
           if (poFileIds && poFileIds?.length !== 0) {
             checkoutOrderAPI({
               customerId: customerId || '',
-              sellerWorkspaceId: workspaceId,
+              sellerWorkspaceId: selectedPrincipal?.sellerId,
               poFileIds: poFileIds,
             }).then((checkoutRes) => {
               if ('data' in checkoutRes) {
@@ -317,10 +318,10 @@ export const useChatActionCreateOrder = () => {
   };
   const onCancel = () => {
     cancelOrder({
-      workspaceId: workspaceId,
+      workspaceId: selectedPrincipal?.sellerId,
       customerId: customerId || '',
       orderId: productsInCart?.[0]?.orderId,
-      sellerWorkspaceId: workspaceId,
+      sellerWorkspaceId: selectedPrincipal?.sellerId,
     });
   };
 
@@ -372,7 +373,16 @@ export const useChatActionCreateOrder = () => {
       customerId || ''
     );
   };
-
+  const handleDownloadXLSX = () => {
+    downloadOrder({
+      customerId: customerId || '',
+      downloadtype: 'XLSX',
+      orderId: productsInCart?.[0]?.orderId?.toString() || '',
+      workspaceId,
+      poFileId: productsInCart?.[0]?.poFileId?.toString() || '',
+      type: 'sheet',
+    });
+  };
   const onUploadSelectedFile = () => {
     console.log('==========> uploadedFile: ', uploadedFile);
     if (uploadedFile) {
@@ -719,5 +729,6 @@ export const useChatActionCreateOrder = () => {
     showCancelPopup,
     setShowCancelPopup,
     onChangePrice,
+    handleDownloadXLSX,
   };
 };

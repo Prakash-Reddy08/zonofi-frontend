@@ -121,6 +121,7 @@ export const ChatActionCreateOrder: React.FC = () => {
     showCancelPopup,
     setShowCancelPopup,
     onChangePrice,
+    handleDownloadXLSX,
   } = useChatActionCreateOrder();
 
   return (
@@ -159,6 +160,7 @@ export const ChatActionCreateOrder: React.FC = () => {
                   imageUploadOpen={imageUploadOpen}
                   isUploadingFile={isUploadingFile}
                   refOrderNumber={refOrderNumber}
+                  handleDownloadXLSX={handleDownloadXLSX}
                 />
                 <div className="divider" />
                 {tab === 0 ? (
