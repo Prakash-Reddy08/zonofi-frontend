@@ -19,8 +19,7 @@ import React, { useContext, useEffect, useState } from 'react';
 import './view-invoice.scss';
 import { DetailsHeader } from './details-header';
 import { SummarySection } from './summary-section';
-import { DrawerWrapper } from '../../drawer-wrapper';
-import { OrderEditKeyboardShortcutInfo } from '../view-order/order-edit-keyboard-shortcut-info';
+import { DrawerWrapper } from '../drawer-wrapper';
 import { ChatDetailsHeader } from './chat-details-header';
 import { InvoiceDetails } from './invoice-details';
 import _ from 'lodash';
@@ -151,7 +150,7 @@ export const ChatActionViewInvoiceDrawer: React.FC<{
 
   const drawerComponent = (mainComponent: any) => {
     return (
-      <DrawerWrapper open={open} onClose={onCloseActionDrawer}>
+      <DrawerWrapper open={open} onClose={onCloseActionDrawer} width='50%'>
         {mainComponent}
       </DrawerWrapper>
     );
@@ -181,7 +180,6 @@ export const ChatActionViewInvoiceDrawer: React.FC<{
         <DetailsHeader
           data={response?.data}
           onClose={onCloseActionDrawer}
-          onOpenKeyboardInfo={() => setShowKeyboardShortcuts(true)}
           hideCloseIcon={
             hideCloseIcon || !_.isUndefined(actionDrawer?.onClickNavigation)
           }
@@ -234,10 +232,6 @@ export const ChatActionViewInvoiceDrawer: React.FC<{
           />
         )}
       </main>
-      <OrderEditKeyboardShortcutInfo
-        onClickClose={() => setShowKeyboardShortcuts(false)}
-        showKeyboardShortcuts={showKeyboardShortcuts}
-      />
     </>
   );
 

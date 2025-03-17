@@ -1225,6 +1225,7 @@
   "YOUR_LOCATION": "Your location",
   "YES_CHECK_IN": "Yes, Check-in",
   "CLOCKIN_HEADING_TEXT_TO_FILL_STOCK": "You have not clock-in yet.\n Clock-in first to fill the stock",
+  "COMPLETE_TRIP_CHECKOUT_AT_X": "Complete the trip by checking out at X.",
   "CHECKOUT_BEFORE_CLOCKOUT_PROMPT_X": "To complete your clock-out process, please ensure you check out at X before finishing your shift.",
   "CHECKOUT_BEFORE_CHECKIN_PROMPT_X_Y": "Before checking in at Y, please ensure you have successfully completed your check-out at X",
   "PURCHASE_INVOICE": "Purchase Invoice",

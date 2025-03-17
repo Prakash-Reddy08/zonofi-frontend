@@ -73,7 +73,8 @@ function Routes() {
     publishKey: getConfigValue('PUBNUB_PUBLISH_KEY'),
     subscribeKey: getConfigValue('PUBNUB_SUBSCRIBE_KEY'),
     secretKey: getConfigValue('PUBNUB_SECRET_KEY'),
-    userId: userId || PubNub.generateUUID(),
+    userId: userId || 'unknown-web-user',
+    suppressLeaveEvents: true,
   });
 
   return (

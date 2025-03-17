@@ -289,6 +289,7 @@ import RoiIcon from './svgs/roi-icon.svg';
 import VectorIcon from './svgs/Vector.svg';
 import { ReactComponent as CampaignIcon } from './svgs/campaign1.svg';
 import { ReactComponent as CampaignNewIcon } from './svgs/campaignNew.svg';
+import { ReactComponent as CampaignNewIcon } from './svgs/campaignNew.svg';
 import { ReactComponent as ApprovalIcon } from './svgs/approval-icon.svg';
 import { ReactComponent as OutlineWarning } from './svgs/outlined-warning.svg';
 import MertricsIcon from './svgs/metrics-icon.svg';
@@ -333,6 +334,7 @@ import ArrowLeftIcon from './svgs/arrowLeft.svg';
 import NonSelectIcon from './svgs/none_select.svg';
 import View from './svgs/view-icon.svg';
 import CloseRed from './svgs/closeRed.svg';
+import whiteCloseIcon from './svgs/close.svg';
 import whiteCloseIcon from './svgs/close.svg';
 import ArrowDownDark from './svgs/arrowDownBlack.svg';
 import CampaignDefaultTemplate from './svgs/campaign-default-template.svg';
@@ -387,6 +389,8 @@ import { ReactComponent as DownloadFile } from './svgs/downloadFile.svg';
 import SearchEnter from './svgs/search-enter.svg';
 import { ReactComponent as DateIcon } from './svgs/date.svg';
 import { ReactComponent as ThreadIcon } from './svgs/thread.svg';
+import { ReactComponent as DateIcon } from './svgs/date.svg';
+import { ReactComponent as ThreadIcon } from './svgs/thread.svg';
 
 export const SHARED_PNGS = {
   DefaultSize: DefaultSize,
@@ -410,6 +414,7 @@ export const SHARED_SVGS = {
   RoiIcon: RoiIcon,
   SharedGrey: SharedGrey,
   DownArrowBlue: DownArrowBlue,
+  DateIcon,
   DateIcon,
   ListView: ListView,
   SearchEnter: SearchEnter,
@@ -437,6 +442,7 @@ export const SHARED_SVGS = {
   // DownloadOutlineIcon,
   KebabMenu: KebabMenu,
   CampaignIcon: CampaignIcon,
+  CampaignNewIcon: CampaignNewIcon,
   CampaignNewIcon: CampaignNewIcon,
   BackArrowLT: BackArrowLT,
   LocationIcon: LocationIcon,
@@ -513,6 +519,7 @@ export const SHARED_SVGS = {
   superAdminUpdateIcon,
   superAdminRewindIcon,
   Sms,
+  ThreadIcon,
   ThreadIcon,
   WabaUserIcon,
   closeBlackIcon,
@@ -774,5 +781,6 @@ export const SHARED_SVGS = {
   Upi,
   zoeyIcon,
   ZoeyIconComponent: ZoeyIconComponent,
+  whiteCloseIcon,
   whiteCloseIcon,
 };

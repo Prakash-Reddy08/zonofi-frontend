@@ -1,5 +1,4 @@
-import { COMMS_SVGS } from '../../../assets';
-import { ThemeContext, colors } from '@zonofi/shared';
+import { ThemeContext, colors, SHARED_SVGS } from '@zonofi/shared';
 import moment from 'moment';
 import React from 'react';
 import {
@@ -14,14 +13,12 @@ import { Avatar } from '@zonofi/chats-web';
 interface DetailsHeaderProps {
   data: Invoice | undefined;
   onClose: () => void;
-  onOpenKeyboardInfo: () => void;
   hideCloseIcon: boolean | undefined;
 }
 
 export const DetailsHeader: React.FC<DetailsHeaderProps> = ({
   data,
   onClose,
-  onOpenKeyboardInfo,
   hideCloseIcon,
 }) => {
   const { theme } = React.useContext(ThemeContext);
@@ -60,13 +57,13 @@ export const DetailsHeader: React.FC<DetailsHeaderProps> = ({
           }}
         >
           <div className="sub-title-item">
-            <COMMS_SVGS.DateSkyBg />
+            <SHARED_SVGS.DateIcon />
             <span className="comms-font-size-regular">
               {moment(data?.invoiceDate).format('MMM D, hh:mm')}
             </span>
           </div>
           <div className="sub-title-item">
-            <COMMS_SVGS.ThreadOrangeBg />
+            <SHARED_SVGS.ThreadIcon />
             {data?.docNumber && (
               <span
                 style={theme.fontConfig.semiBold}
@@ -95,20 +92,12 @@ export const DetailsHeader: React.FC<DetailsHeaderProps> = ({
             endDate: '',
           }}
         />
-        {/* {loggedInUserType !== 'distributor' ? (
-          <COMMS_SVGS.AccessibilityIcon
-            width={22}
-            height={22}
-            style={{ cursor: 'pointer' }}
-            onClick={onOpenKeyboardInfo}
-          />
-        ) : null} */}
         {!hideCloseIcon && (
-          <COMMS_SVGS.CloseCross
-            height={22}
-            color={colors.gray.primary}
+          <img
+            src={SHARED_SVGS.CrossIconGrey}
+            alt=""
+            style={{ height: 22, cursor: 'pointer' }}
             onClick={onClose}
-            style={{ cursor: 'pointer' }}
           />
         )}
       </div>
