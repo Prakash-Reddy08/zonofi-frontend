@@ -332,6 +332,7 @@ import ArrowLeftIcon from './svgs/arrowLeft.svg';
 import NonSelectIcon from './svgs/none_select.svg';
 import View from './svgs/view-icon.svg';
 import CloseRed from './svgs/closeRed.svg';
+import whiteCloseIcon from './svgs/close.svg';
 import ArrowDownDark from './svgs/arrowDownBlack.svg';
 import CampaignDefaultTemplate from './svgs/campaign-default-template.svg';
 import ProductDefaultTemplate from './svgs/product-default-template.svg';
@@ -379,6 +380,7 @@ import BulbIcon from './svgs/bulb.svg';
 import ImgPlaceholder from './svgs/img-placeholder.svg';
 import { ReactComponent as DateIcon }  from './svgs/date.svg'
 import { ReactComponent as ThreadIcon } from './svgs/thread.svg'
+
 
 export const SHARED_PNGS = {
   DefaultSize: DefaultSize,
@@ -759,4 +761,5 @@ export const SHARED_SVGS = {
   Upi,
   zoeyIcon,
   ZoeyIconComponent: ZoeyIconComponent,
+  whiteCloseIcon,
 };

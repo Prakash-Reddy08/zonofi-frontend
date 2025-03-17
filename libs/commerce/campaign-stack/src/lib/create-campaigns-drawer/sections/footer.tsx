@@ -19,6 +19,7 @@ interface CampaignFooterProps {
   fileData: fileData;
   error: string;
   onCloseDrawer: () => void;
+  setCampaignData: React.Dispatch<React.SetStateAction<CampaignDataProps>>;
 }
 
 export const CampaignFooter: React.FC<CampaignFooterProps> = ({
@@ -31,6 +32,7 @@ export const CampaignFooter: React.FC<CampaignFooterProps> = ({
   fileData,
   error,
   onCloseDrawer,
+  setCampaignData,
 }) => {
   const {
     openAddProductDrawer,
@@ -70,11 +72,21 @@ export const CampaignFooter: React.FC<CampaignFooterProps> = ({
           //   style={{ cursor: 'pointer' }}
           //   onClick={() => setOpenAddProductDrawer({ open: true, type: 'new' })}
           // />
-          <GetString
-            text={`${campaignData?.productsIds?.length} Products Selected`}
-            fontStyle="semibold"
-            fontColor="#FFFFFF"
-          />
+          <div className="campaign-product-footer-container">
+            <GetString
+              text={`${campaignData?.productsIds?.length} Products Selected`}
+              fontStyle="semibold"
+              fontColor="#FFFFFF"
+            />
+            <span
+              className="campaign-product-footer-container-cleartitle"
+              onClick={() =>
+                setCampaignData((prev) => ({ ...prev, productsIds: [] }))
+              }
+            >
+              Clear Selection
+            </span>
+          </div>
         );
       case 'Customers':
         return isEmpty(campaignData?.customersIds) ? (
@@ -90,10 +102,20 @@ export const CampaignFooter: React.FC<CampaignFooterProps> = ({
           //   }}
           //   style={{ cursor: 'pointer' }}
           // />
+          <div className="campaign-customer-footer-container">
           <GetString
             text={`${campaignData?.totalCustomers} Customers Selected`}
             fontStyle="semibold"
           />
+             <span
+              className="campaign-product-footer-container-cleartitle"
+              onClick={() =>
+                setCampaignData((prev) => ({ ...prev, customersIds: [] }))
+              }
+            >
+              Clear Selection
+            </span>
+          </div>
         );
       case 'Preview':
         return (

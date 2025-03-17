@@ -232,6 +232,7 @@ export const CreateCampaignDrawer: React.FC<CreateCampaignDrawerProps> = ({
                   }
                 }}
                 onChange={onChange}
+                setCampaignData={setCampaignData}
               />
             </>
           )}
