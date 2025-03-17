@@ -38,7 +38,13 @@ interface InvoicesListProps {
   columnConfig: Record<ColumnKey, ColumnConfig>;
   setSortBy: (value: string) => void;
   sortDirection: string;
-  selectedIds: { id: any; docNumber: any }[];
+  selectedIds: {
+    id: any;
+    docNumber: any;
+    inviteId: string;
+    amount: string;
+    invoiceDate: string;
+  }[];
   setSelectedIds: Dispatch<SetStateAction<{}[]>>;
   setSortDirection: (value: string) => void;
   handleNavigate: (id: string) => void;
@@ -53,6 +59,8 @@ interface InvoicesListProps {
       invoiceDate: string;
     }>
   >;
+  bulkInvoiceDownload: boolean;
+  bulkSendPaymentRequest: boolean;
 }
 
 export interface ToastObj {
@@ -72,6 +80,8 @@ export const InvoicesList: React.FC<InvoicesListProps> = ({
   selectedInvoiceIds,
   setCustomerName,
   setPaymentReqPayloadDetails,
+  bulkInvoiceDownload,
+  bulkSendPaymentRequest,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -92,7 +102,13 @@ export const InvoicesList: React.FC<InvoicesListProps> = ({
       } else {
         setSelectedIds(
           invoicesList?.map((invoice) => {
-            return { id: invoice.id, docNumber: invoice.docNumber };
+            return {
+              id: invoice.id,
+              docNumber: invoice.docNumber,
+              inviteId: invoice.inviteId,
+              amount: invoice.invoiceAmount,
+              invoiceDate: invoice.invoiceDate,
+            };
           })
         );
       }
@@ -212,6 +228,9 @@ export const InvoicesList: React.FC<InvoicesListProps> = ({
                             !_.isEmpty(item?.referenceInvoiceNumber)
                               ? item?.referenceInvoiceNumber
                               : item?.docNumber,
+                          inviteId: item?.inviteId,
+                          amount: item?.invoiceAmount,
+                          invoiceDate: item?.invoiceDate,
                         },
                       ]);
                 }}
@@ -220,17 +239,19 @@ export const InvoicesList: React.FC<InvoicesListProps> = ({
                   paddingLeft: 5,
                 }}
               >
-                <Image
-                  source={{
-                    uri: selectedIds.some((obj) => obj.id === item.id)
-                      ? SVGS.Checked
-                      : SVGS.DefaultCheck,
-                  }}
-                  style={{
-                    height: 15,
-                    width: 15,
-                  }}
-                />
+                {(bulkInvoiceDownload || bulkSendPaymentRequest) && (
+                  <Image
+                    source={{
+                      uri: selectedIds.some((obj) => obj.id === item.id)
+                        ? SVGS.Checked
+                        : SVGS.DefaultCheck,
+                    }}
+                    style={{
+                      height: 15,
+                      width: 15,
+                    }}
+                  />
+                )}
               </TouchableOpacity>
             }
             isHyperLink={true}
@@ -309,10 +330,6 @@ export const InvoicesList: React.FC<InvoicesListProps> = ({
     handleNavigate,
     checkboxData
   );
-
-  React.useEffect(() => {
-    console.log('invoicesList: ', invoicesList);
-  }, [invoicesList]);
 
   return (
     <AllInclusiveTable

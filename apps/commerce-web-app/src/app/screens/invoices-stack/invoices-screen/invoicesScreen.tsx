@@ -7,6 +7,7 @@ import {
   InvoicesSearchCard,
   InvoicePaymentSummaryStatus,
   InvoiceDownloadAction,
+  InvoiceBulkActionsDropdown,
 } from '@zonofi/commerce-invoices-stack';
 import moment from 'moment-timezone';
 import { useNavigate } from 'react-router-dom';
@@ -40,6 +41,7 @@ import {
   getChatActionDrawer,
   getWorkspaceId,
   getSelectedPrincipalAccount,
+  ColumnConfig,
 } from '@zonofi/seller-rtk-store';
 import { ThemeContext } from '@zonofi/shared';
 import {
@@ -125,6 +127,10 @@ export const InvoicesScreen: React.FC = () => {
     docNumber: '',
     invoiceDate: '',
   });
+  const [bulkInvoiceDownload, setBulkInvoiceDownload] =
+    useState<boolean>(false);
+  const [bulkSendPaymentRequest, setBulkPaymentRequest] =
+    useState<boolean>(false);
 
   const [dateSelectionRange, setDateSelectionRange] = useState({
     startDate: new Date(moment().subtract(30, 'days').format('YYYY-MM-DD')),
@@ -132,7 +138,7 @@ export const InvoicesScreen: React.FC = () => {
   });
   const [sortDirection, setSortDirection] = useState('DESC');
   const [selectedInvoiceIds, setSelectedInvoiceIds] = useState<
-    { id: ''; docNumber: '' }[]
+    { id: ''; docNumber: '', inviteId: '', amount: '', invoiceDate: '' }[]
   >([]);
   const getSelectedIds = (key) => getSelectedFilterIds(appliedFilters, key);
   const getSelectedValues = (key) =>
@@ -158,7 +164,7 @@ export const InvoicesScreen: React.FC = () => {
     'DD/MM/YYYY'
   ).format('YYYY-MM-DD')} 00:00:00`;
 
-  const columnConfig = UseTableConfigSelector('Invoice');
+  const invoiceConfig = UseTableConfigSelector('Invoice');
   const columnKey =
     loggedInUserType === 'distributor'
       ? 'customerInvoice'
@@ -289,6 +295,31 @@ export const InvoicesScreen: React.FC = () => {
     }
   };
 
+  const removeCheckboxes = () => {
+    setBulkInvoiceDownload(false);
+    setBulkPaymentRequest(false);
+  };
+
+  const tempColumnConfig = useMemo(() => {
+    if (bulkInvoiceDownload || bulkSendPaymentRequest) {
+      const modifiedConfig: Record<any, ColumnConfig> = {
+        ...invoiceConfig,
+        invoiceNumber: {
+          ...invoiceConfig.invoiceNumber,
+          isCheckboxField: true,
+        },
+      };
+      return modifiedConfig;
+    } else {
+      return invoiceConfig;
+    }
+  }, [bulkInvoiceDownload, bulkSendPaymentRequest, invoiceConfig]);
+
+  const columnConfig: Record<any, ColumnConfig> = useMemo(() => {
+    const { ...rest } = tempColumnConfig;
+    return rest;
+  }, [tempColumnConfig]);
+
   React.useEffect(() => {
     if (searchText?.length > 2) {
       setShowSearchCard(true);
@@ -345,7 +376,6 @@ export const InvoicesScreen: React.FC = () => {
     isBot?: boolean,
     onSuccess?: () => void
   ) => {
-    console.log('atleast i am here', type, data, text, isBot, onSuccess);
 
     try {
       const message: any = {
@@ -515,6 +545,12 @@ export const InvoicesScreen: React.FC = () => {
                     );
                   },
                 }}
+                extraJSXElements={[
+                  <InvoiceBulkActionsDropdown
+                    setBulkInvoiceDownload={setBulkInvoiceDownload}
+                    setBulkPaymentRequest={setBulkPaymentRequest}
+                  />,
+                ]}
               />
               <AppliedSmartFilterView />
             </View>
@@ -550,6 +586,8 @@ export const InvoicesScreen: React.FC = () => {
                   selectedInvoiceIds={selectedInvoiceIds}
                   setCustomerName={setCustomerName}
                   setPaymentReqPayloadDetails={setPaymentReqPayloadDetails}
+                  bulkInvoiceDownload={bulkInvoiceDownload}
+                  bulkSendPaymentRequest={bulkSendPaymentRequest}
                 />
               ) : (
                 <EmptyView
@@ -560,13 +598,19 @@ export const InvoicesScreen: React.FC = () => {
                 />
               )}
             </View>
-
-            {selectedInvoiceIds?.length > 0 && (
-              <InvoiceDownloadAction
-                selectedInvoiceIds={selectedInvoiceIds}
-                isFooter={true}
-              />
-            )}
+s
+            <InvoiceDownloadAction
+              selectedInvoiceIds={selectedInvoiceIds}
+              setSelectedInvoiceIds={setSelectedInvoiceIds}
+              isFooter={true}
+              onPublishMessage={onPublishMessage}
+              bulkInvoiceDownload={bulkInvoiceDownload}
+              bulkSendPaymentRequest={bulkSendPaymentRequest}
+              removeCheckboxes={() => {
+                removeCheckboxes();
+                setSelectedInvoiceIds([]);
+              }}
+            />
           </LinearGradient>
         </LinearGradient>
       ) : (
