@@ -5,6 +5,7 @@ export const useWabaUserComponent = () => {
   const [versionUpgradeDrawer, setVersionUpgradeDrawer] =
     useState<boolean>(false);
   const [selectedTab, setSelectedTab] = useState<number>(0);
+  const [selectedWabaUser, setSelectedWabaUser] = useState<any>({});
   const [initialUsers, setInitialUsers] = useState<any>([
     {
       principal: 'John Doe',
@@ -116,5 +117,7 @@ export const useWabaUserComponent = () => {
     setSelectedTab,
     initialUsers,
     setInitialUsers,
+    selectedWabaUser,
+    setSelectedWabaUser,
   };
 };

@@ -321,7 +321,7 @@ export const CampaignCustomerUploadDrawer: React.FC<
                       cursor: 'pointer',
                       padding: '16px',
                       width: '49%',
-                      border: '2px dashed rgb(213, 219, 232)',
+                      border: '2px dashed #32A7E8',
                     }}
                     onClick={openFileSelector}
                   >
