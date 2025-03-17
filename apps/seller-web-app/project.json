@@ -87,6 +87,7 @@
       }
     }
   },
+  "// targets": "to see all targets run: nx show project org --web",
   "tags": [],
   "implicitDependencies": []
 }

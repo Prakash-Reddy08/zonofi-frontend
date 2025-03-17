@@ -458,7 +458,7 @@
     "ncp": "^2.0.0",
     "nx": "17.1.3",
     "nx-electron": "^19.0.0",
-    "patch-package": "^6.5.0",
+    "patch-package": "^8.0.0",
     "postcss-loader": "^8.1.1",
     "postinstall-postinstall": "^2.1.0",
     "prettier": "2.7.1",
@@ -477,6 +477,7 @@
     "typescript": "5.2.2",
     "uri-scheme": "^1.3.2",
     "url-loader": "^4.1.1",
+    "vite-plugin-commonjs": "^0.10.4",
     "vite-plugin-dts": "^4.5.3",
     "webpack": "5.75.0",
     "webpack-bundle-analyzer": "^4.9.1"
