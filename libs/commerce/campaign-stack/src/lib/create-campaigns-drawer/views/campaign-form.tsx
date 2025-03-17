@@ -141,7 +141,7 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
             />
             <div className="close-icon">
               <img
-                src={SHARED_SVGS.CrossIcon}
+                src={SHARED_SVGS.whiteCloseIcon}
                 onClick={cancelUpload}
                 style={{ cursor: 'pointer', height: 12, width: 12 }}
               />
