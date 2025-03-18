@@ -70,11 +70,13 @@
           &-main-text {
             font-size: 16px;
             color: #1d1d22;
+            text-align: center;
           }
 
           &-sub-text {
             font-size: 10px;
             color: #8c8c8c;
+            text-align: center;
           }
         }
       }
@@ -102,6 +104,10 @@
 
         &-label {
           font-size: 14px;
+
+          span {
+            color: red;
+          }
         }
 
         &-btn {
