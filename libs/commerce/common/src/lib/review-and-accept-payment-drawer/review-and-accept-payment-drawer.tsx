@@ -4,12 +4,15 @@ import './review-and-accept-payment-drawer.scss';
 import { Avatar } from '@zonofi/chats-web';
 import { SVGS } from '@zonofi/commerce-design-system';
 import { colors } from '@zonofi/shared';
-import { PaymentProof } from './components/payment-proof';
-import { PaymentDetails } from './components/payment-details';
+import { PaymentDetails, PaymentProof, SelectInvoice } from './components';
+import { useReviewAndAcceptPaymentDrawer } from './use-review-and-accept-payment-drawer';
+import { getCurrentChannel, useAppSelector } from '@zonofi/seller-rtk-store';
 
 export const ReviewAcceptPaymentDrawer: React.FC = () => {
+  const currentChannel = useAppSelector(getCurrentChannel);
+  const { formData } = useReviewAndAcceptPaymentDrawer();
   return (
-    <DrawerWrapper open={true} onClose={() => {}} width="90%">
+    <DrawerWrapper open={true} onClose={() => {}} width="80%">
       <div className="review-and-accept-payment-drawer">
         <div className="review-and-accept-payment-drawer-header primary-font-semibold">
           <div className="header-left">
@@ -25,8 +28,11 @@ export const ReviewAcceptPaymentDrawer: React.FC = () => {
           />
         </div>
         <div className="review-and-accept-payment-drawer-body">
-          <PaymentProof />
-          <PaymentDetails />
+          <PaymentProof formData={formData} />
+          <div className="review-and-accept-payment-drawer-body-section">
+            <PaymentDetails formData={formData} />
+            <SelectInvoice formData={formData} />
+          </div>
         </div>
       </div>
     </DrawerWrapper>

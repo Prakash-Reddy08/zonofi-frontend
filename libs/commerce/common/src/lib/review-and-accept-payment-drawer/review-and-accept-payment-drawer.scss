@@ -23,6 +23,13 @@
     overflow: hidden;
     padding: 20px;
 
+    &-section {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      flex: 1;
+    }
+
     .payment-proof {
       display: flex;
       flex-direction: column;
@@ -53,10 +60,56 @@
       &-body {
         display: flex;
         flex-direction: column;
-        gap: 8px;
+        gap: 20px;
         padding: 20px;
         flex: 1;
+
+        &-section {
+          display: flex;
+          align-items: center;
+          gap: 20px;
+        }
       }
+    }
+  }
+}
+
+.payment-details-body {
+  &-content {
+    display: flex;
+    justify-content: space-between;
+    align-items: start;
+    flex: 1;
+
+    .left-section {
+      display: flex;
+      align-items: start;
+
+      .checkbox {
+        margin-right: 10px;
+        width: 16px;
+        height: 16px;
+        color: inherit;
+
+        &.checked {
+          color: rgb(51, 167, 232);
+        }
+      }
+
+      .text-container {
+        display: flex;
+        flex-direction: column;
+
+        .doc-number {
+          line-height: 1;
+        }
+      }
+    }
+
+    .right-section {
+      display: flex;
+      align-items: center;
+      gap: 10px;
     }
   }
 }

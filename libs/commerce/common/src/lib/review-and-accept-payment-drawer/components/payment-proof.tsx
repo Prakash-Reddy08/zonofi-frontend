@@ -1,6 +1,11 @@
 import React from 'react';
+import { ReviewAcceptFormData } from '../interface';
 
-export const PaymentProof: React.FC = () => {
+interface PaymentProofProps {
+  formData: ReviewAcceptFormData;
+}
+
+export const PaymentProof: React.FC<PaymentProofProps> = ({ formData }) => {
   return (
     <div className="payment-proof">
       <div className="payment-proof-header">

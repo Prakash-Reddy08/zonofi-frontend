@@ -41,6 +41,7 @@ import { ChatActionType, MessagePayload, MessageType } from '@zonofi/common';
 import { usePublishMessage } from '@zonofi/chats-common';
 import CreateDispatchNote from './drawers/create-dispatch-note/create-dispatch-note';
 import { DispatchNoteDetailDrawer } from '@zonofi/commerce-dispatch-stack';
+import { ReviewAcceptPaymentDrawer } from '@zonofi/commerce-common';
 
 export const ChatActionDrawer: React.FC = () => {
   const pubnub = usePubNub();
@@ -217,7 +218,10 @@ export const ChatActionDrawer: React.FC = () => {
       );
     case ChatActionType.MESSAGE_INFO:
       return <ChatActionMessageInfoDrawer />;
+    case ChatActionType.REVIEW_AND_ACCEPT_PAYMENT:
+      return <ReviewAcceptPaymentDrawer />;
     default:
+      return <ReviewAcceptPaymentDrawer />;
       return null;
   }
 };
