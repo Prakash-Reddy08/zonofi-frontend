@@ -69,8 +69,6 @@ export const CatalogScreen: React.FC = () => {
     catalogueView,
   } = useCatalogScreen();
 
-  const { showCategory } = useScroll();
-
   return (
     <div className="catalog-screen-v2">
       <div className="catalog-screen-v2-header-category-container">
@@ -93,23 +91,17 @@ export const CatalogScreen: React.FC = () => {
           listView={listView}
           isCatalogueViewToggleDisabled={isCatalogueViewToggleDisabled}
           // headerRef={headerRef}
-          showCategory={showCategory}
+          showCategory={true}
         />
         {searchKey?.length <= 0 && categories.length > 0 && (
-          <div
-            className={
-              showCategory
-                ? `category-container`
-                : `category-container-not-visible`
-            }
-          >
+          <div>
             <Categories
               categories={categories}
               selectedCategories={selectedCategories}
               setCategories={setCategories}
               setSelectedCategories={setSelectedCategories}
               onClickCategory={onClickCategory}
-              showCategory={showCategory}
+              showCategory={true}
               showSearch={showSearch}
             />
           </div>
