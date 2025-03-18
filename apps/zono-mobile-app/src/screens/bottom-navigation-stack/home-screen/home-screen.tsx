@@ -12,6 +12,8 @@ import {
   useLazyGetAllLocationsQuery,
   dispatch,
   updateHasDefaultCfas,
+  useLazyGetDivisionsQuery,
+  updateHasDefaultdivision,
 } from '@zonofi/seller-rtk-store';
 import {
   colors,
@@ -52,6 +54,8 @@ export const HomeScreen: React.FC<
 
   const [fetchCFAsLoaction, fetchCFAsLoactionResponse] =
     useLazyGetAllLocationsQuery();
+  const [divisionsAPI, divisionsAPIResponse] = useLazyGetDivisionsQuery();
+
   const [fetchConfigDetails] = useLazyGetConfigDetailsQuery();
   const isBuyer = loggedInUserType === 'distributor';
   const activeVisitId = useAppSelector(getActiveVisitId);
@@ -123,6 +127,13 @@ export const HomeScreen: React.FC<
   }, [workspaceId]);
 
   React.useEffect(() => {
+    divisionsAPI({
+      workspaceId,
+      isNoCache: true,
+    });
+  }, []);
+
+  React.useEffect(() => {
     if (
       fetchCFAsLoactionResponse.isSuccess &&
       fetchCFAsLoactionResponse.data?.cfas
@@ -134,6 +145,17 @@ export const HomeScreen: React.FC<
       dispatch(updateHasDefaultCfas(hasDefaultCfas));
     }
   }, [fetchCFAsLoactionResponse]);
+
+  React.useEffect(() => {
+    if (
+      divisionsAPIResponse.isSuccess &&
+      divisionsAPIResponse.data?.divisions
+    ) {
+      const divisionData = divisionsAPIResponse.data.divisions;
+      const showDivision = divisionData.some((item) => item.isDefault === true);
+      dispatch(updateHasDefaultdivision(showDivision));
+    }
+  }, [divisionsAPIResponse]);
 
   return (
     <View

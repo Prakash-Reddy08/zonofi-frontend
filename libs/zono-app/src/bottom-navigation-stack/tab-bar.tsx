@@ -11,6 +11,7 @@ import {
   clearAllMessageData,
   dispatch,
   getCustomerHasDefaultCfas,
+  getCustomerHasDefaultDivision,
   getIsPrincipalModalState,
   updateBottomTabBarHeight,
   useAppSelector,
@@ -31,6 +32,7 @@ export const TabBar: React.FC<TabBarProps> = ({ bottomTabBarProps }) => {
   const [backdrop, setBackdrop] = React.useState(false);
   const getPrincipalModalOpen = useAppSelector(getIsPrincipalModalState);
   const hasDefaultCfas = useAppSelector(getCustomerHasDefaultCfas);
+  const hasDefaultDivision = useAppSelector(getCustomerHasDefaultDivision);
 
   const [isPrincipalModalOpen, setIsPrincipalModalOpen] = React.useState(false);
 
@@ -164,7 +166,7 @@ export const TabBar: React.FC<TabBarProps> = ({ bottomTabBarProps }) => {
       <AddCustomerModal
         ref={addCustomerModalRef}
         onLeftPress={() => addCustomerModalRef.current?.dismiss()}
-        hasDefaultCfas={hasDefaultCfas}
+        hasDefaultCfas={hasDefaultCfas && hasDefaultDivision}
       />
     </React.Fragment>
   );
