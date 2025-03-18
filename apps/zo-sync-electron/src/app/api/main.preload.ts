@@ -35,6 +35,8 @@ contextBridge.exposeInMainWorld('electron', {
   setAlterId3: async (payload) => ipcRenderer.invoke('setAlterId3', payload),
   saveSalesOrdersCSV: async (payload) =>
     ipcRenderer.invoke('saveSalesOrdersCSV', payload),
+  saveSalesOrdersJson: async (payload) =>
+    ipcRenderer.invoke('saveSalesOrdersJson', payload),
   onSyncData: (callback) => {
     ipcRenderer.removeAllListeners('sync-data');
     ipcRenderer.on('sync-data', (_, data) => {
@@ -78,4 +80,6 @@ contextBridge.exposeInMainWorld('electron', {
   removeSyncDataListenerCustomSalesOrder: () => {
     ipcRenderer.removeAllListeners('sync-customSalesOrder');
   },
+  getMetaData: (erpSystemCode) => ipcRenderer.invoke('get-metadata', erpSystemCode),
+  getSalesData: (timestamp, erpSystemCode) => ipcRenderer.invoke('get-sales-data', timestamp, erpSystemCode),  
 });

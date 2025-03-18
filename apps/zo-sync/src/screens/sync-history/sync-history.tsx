@@ -170,7 +170,7 @@ export const Synchistory: React.FC = () => {
             {selectedErpType === 'CUSTOM' && (
               <button
                 className="sync-now-btn"
-                onClick={SyncOrderCustom}
+                onClick={() => SyncOrderCustom(true)}
                 type="button"
                 title={
                   isSyncing

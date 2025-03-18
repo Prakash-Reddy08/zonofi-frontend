@@ -1386,5 +1386,104 @@ export default class App {
         return { success: false, error: error.message };
       }
     });
+    ipcMain.handle('saveSalesOrdersJson', async (_event, { syncType, orders }) => {
+      try {
+        console.log("inside");
+        console.log("syncType",syncType);
+        console.log("orders",orders);
+    
+        const savedPreferencesconfig = loadPreferences();
+        const latestDateTimeStamp = savedPreferencesconfig?.settings?.latestAuditLogDate
+          ? new Date(
+              savedPreferencesconfig?.settings?.latestAuditLogDate > 1e12
+                ? savedPreferencesconfig?.settings?.latestAuditLogDate
+                : savedPreferencesconfig?.settings?.latestAuditLogDate * 1000
+            )
+              .toISOString()
+              .replace('T', '_')
+              .replace(/:/g, '-')
+              .replace('Z', '')
+          : '';
+    
+        const userDataPath = app.getPath('userData');
+        const salesOrderFolderPath = path.join(userDataPath, `salesOrderHistory${syncType}`);
+    
+        if (!fs.existsSync(salesOrderFolderPath)) {
+          fs.mkdirSync(salesOrderFolderPath, { recursive: true });
+        }
+    
+        const jsonFileName = `${latestDateTimeStamp}.json`;
+        const jsonFilePath = path.join(salesOrderFolderPath, jsonFileName);
+        fs.writeFileSync(jsonFilePath, JSON.stringify(orders, null, 2), 'utf8');
+    
+        const metaDataFilePath = path.join(salesOrderFolderPath, 'metaData.json');
+    
+        let metaData: { timestamp: string }[] = [];
+        if (fs.existsSync(metaDataFilePath)) {
+          const existingData = fs.readFileSync(metaDataFilePath, 'utf8');
+          metaData = JSON.parse(existingData);
+        }
+    
+        if (!metaData.some(entry => entry.timestamp === latestDateTimeStamp)) {
+          metaData.push({ timestamp: latestDateTimeStamp });
+        }
+    
+        fs.writeFileSync(metaDataFilePath, JSON.stringify(metaData, null, 2), 'utf8');
+    
+        console.log(`Sales order JSON file saved at: ${jsonFilePath}`);
+        console.log(`MetaData JSON file updated at: ${metaDataFilePath}`);
+    
+        return { success: true, jsonFilePath, metaDataFilePath };
+      } catch (error) {
+        console.error('Error saving files:', error);
+        return { success: false, error: error.message };
+      }
+    });
+      
+    ipcMain.handle('get-metadata', async (_, erpSystemCode) => {
+      try {
+        console.log("Fetching metadata for:", erpSystemCode);
+    
+        if (!erpSystemCode) return [];
+    
+        const userDataPath = app.getPath('userData');
+        const metaDataPath = path.join(userDataPath, `salesOrderHistory${erpSystemCode}`, 'metaData.json');
+    
+        if (!fs.existsSync(metaDataPath)) return [];
+    
+        const metaData = JSON.parse(fs.readFileSync(metaDataPath, 'utf-8'));
+        return metaData
+          .map((entry) => entry.timestamp)
+          .sort((a, b) => new Date(b).getTime() - new Date(a).getTime());
+      } catch (error) {
+        console.error('Error reading metadata:', error);
+        return [];
+      }
+    });
+    
+    ipcMain.handle('get-sales-data', async (_, timestamp, erpSystemCode) => {
+      try {
+        console.log("Fetching sales data for:", erpSystemCode, "Timestamp:", timestamp);
+    
+        if (!erpSystemCode || !timestamp) return [];
+    
+        const userDataPath = app.getPath('userData');
+        const filePath = path.join(userDataPath, `salesOrderHistory${erpSystemCode}`, `${timestamp}.json`);
+    
+        console.log("filePath", filePath);
+    
+        if (!fs.existsSync(filePath)) return [];
+    
+        const fileData = JSON.parse(fs.readFileSync(filePath, 'utf-8'));
+        console.log("fileData", fileData);
+        console.log("fileData.orders", fileData.orders);
+    
+        return fileData || [];
+      } catch (error) {
+        console.error('Error fetching sales order data:', error);
+        return [];
+      }
+    });
+    
   }
 }
