@@ -107,6 +107,7 @@ export const AddUpiIdDrawerBody: React.FC<AddUpiIdDrawerBodyProps> = ({
               !addUpiIdsErrors.phoneNumber?.success &&
               addUpiIdsErrors.phoneNumber?.error
             }
+            inputType="number"
             helperTextProps={{
               style: {
                 color: 'red',
@@ -114,31 +115,6 @@ export const AddUpiIdDrawerBody: React.FC<AddUpiIdDrawerBodyProps> = ({
             }}
           />
         </div>
-        {/* {addUpiIdsData.isBeneficiaryVerified && (
-          <div className="add-upi-id-drawer-body-content-input">
-            <span className="add-upi-id-drawer-body-content-input-label primary-font-regular">
-              Registered Name
-            </span>
-            <ZoInputText
-              name="registeredName"
-              disabled={true}
-              onBlur={() => {}}
-              value={companyName}
-              placeholder="Add Beneficiary"
-            />
-          </div>
-        )} */}
-        {/* <div className="add-upi-id-drawer-body-content-default">
-          <ZoSwitch
-            checked={addUpiIdsData.isDefaultUpi}
-            onClick={() => {
-              handleUpiIdsChange('isDefaultUpi', !addUpiIdsData.isDefaultUpi);
-            }}
-          />
-          <span className="add-upi-id-drawer-body-content-default-text primary-font-regular">
-            Set as Default UPI
-          </span>
-        </div> */}
       </div>
     </div>
   );

@@ -100,7 +100,6 @@ export const useBankDetailsScreen = () => {
       },
       id: id,
     });
-    getAccountsDetails();
   };
 
   const onDeleteUpiIdClick = (id: string) => {
@@ -110,20 +109,23 @@ export const useBankDetailsScreen = () => {
       },
       id: id,
     });
-    getAccountsDetails();
   };
 
   useEffect(() => {
-    getAccountsDetails();
-  }, [getAccountsDetails]);
+    if (deleteUpiIdRes?.isSuccess) {
+      getAccountsDetails();
+    }
+  }, [deleteUpiIdRes]);
 
   useEffect(() => {
-    if (getAccountsRes?.isLoading) {
-      setAreAccountsBeingFetched(true);
-    } else {
-      setAreAccountsBeingFetched(false);
+    if (deleteBankAccountRes?.isSuccess) {
+      getAccountsDetails();
     }
-  }, [getAccountsRes?.isLoading]);
+  }, [deleteBankAccountRes]);
+
+  useEffect(() => {
+    getAccountsDetails();
+  }, []);
 
   useEffect(() => {
     if (getOneAccountRes?.isSuccess) {
@@ -143,14 +145,14 @@ export const useBankDetailsScreen = () => {
         upiHolderName: getOneAccountRes?.data?.upiAccountHolderName || '',
         // isDefaultUpi: getOneAccountRes?.data?.isDefault || false,
       });
-      console.log("drawer open");
+      console.log('drawer open');
       setIsEditingDetails(true);
       setIsDrawerOpen(true);
     }
   }, [getOneAccountRes]);
 
   return {
-    areAccountsBeingFetched,
+    areAccountsBeingFetched: getAccountsRes?.isLoading,
     onButtonClick,
     isEditingDetails,
     isBankAccountEdit,

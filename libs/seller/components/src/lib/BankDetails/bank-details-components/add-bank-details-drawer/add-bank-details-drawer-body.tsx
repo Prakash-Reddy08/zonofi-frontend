@@ -80,27 +80,12 @@ export const AddBankDetailsDrawerBody: React.FC<
         dropdownItems={dropdownItems}
       />
       {addBankAccountDrawerOpen && (
-        <div className="add-bank-details-drawer-container">
-          <AddBankAccountDrawerBody
-            companyName={''}
-            addBankDetailsData={addBankDetailsData}
-            addBankDetailsErrors={addBankDetailsErrors}
-            handleBankDetailsChange={handleBankDetailsChange}
-          />
-          <AddBankAccountDrawerBodyUseFor
-            isPaymentAdviseChecked={isPaymentAdviseChecked}
-            paymentAdviseClick={paymentAdviseClick}
-            isPaymentRemindersChecked={isPaymentRemindersChecked}
-            paymentReminderClick={paymentReminderClick}
-            handleBankDetailsChange={handleBankDetailsChange}
-          />
-          <AddBankAccountDrawerBodyCfa
-            cfaOptions={cfaOptions}
-            selectedCfaOption={selectedCfaOption}
-            handleBankDetailsChange={handleBankDetailsChange}
-            addBankDetailsData={addBankDetailsData}
-          />
-        </div>
+        <AddBankAccountDrawerBody
+          companyName={''}
+          addBankDetailsData={addBankDetailsData}
+          addBankDetailsErrors={addBankDetailsErrors}
+          handleBankDetailsChange={handleBankDetailsChange}
+        />
       )}
       {addUpiIdDrawerOpen && (
         <AddUpiIdDrawerBody
@@ -111,6 +96,19 @@ export const AddBankDetailsDrawerBody: React.FC<
           handleUpiIdsChange={handleUpiIdsChange}
         />
       )}
+      <AddBankAccountDrawerBodyUseFor
+        isPaymentAdviseChecked={isPaymentAdviseChecked}
+        paymentAdviseClick={paymentAdviseClick}
+        isPaymentRemindersChecked={isPaymentRemindersChecked}
+        paymentReminderClick={paymentReminderClick}
+        handleBankDetailsChange={handleBankDetailsChange}
+      />
+      <AddBankAccountDrawerBodyCfa
+        cfaOptions={cfaOptions}
+        selectedCfaOption={selectedCfaOption}
+        handleBankDetailsChange={handleBankDetailsChange}
+        addBankDetailsData={addBankDetailsData}
+      />
     </div>
   );
 };
