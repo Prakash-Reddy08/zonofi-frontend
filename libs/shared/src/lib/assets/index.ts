@@ -266,6 +266,7 @@ import PaymentCollect from './svgs/payment-collected.svg';
 import Navigation from './svgs/navigation.svg';
 import InvoiceDoc from './svgs/invoice_doc.svg';
 import BackArrowLT from './svgs/backArrowlight.svg';
+import LeftArrowIcon from './svgs/arrow_left.svg';
 import LocationIcon from './svgs/location-icon.svg';
 import KebabMenu from './svgs/kebab-menu.svg';
 import ShareIcon from './svgs/share.svg';
@@ -316,6 +317,7 @@ import { ReactComponent as GraphIcon } from './svgs/graph.svg';
 import { ReactComponent as RightIcon } from './svgs/right-blue.svg';
 import PlusOutline from './svgs/plus-outline.svg';
 import InfoNew from './svgs/info-icon-new.svg';
+import InfoIconBlack from './svgs/InfoIcon-black.svg'
 import DefaultProduct from './svgs/default-product.svg';
 import NoResults from './svgs/no-results.svg';
 import DownArrow from './svgs/down-arrow.svg';
@@ -365,6 +367,8 @@ import compairIcon from './svgs/Compair.svg';
 import closeBlackIcon from './svgs/closeBlackIcon.svg';
 import CloseBlack from './svgs/closeBlack.svg';
 import BankIcon from './svgs/bank.svg';
+import BankEmptyStateImage from './pngs/bank-empty-state.png';
+import UpiEmptyStateImage from './pngs/upi-empty-state.png';
 import DropdownOpen from './svgs/dropdownOpen.svg';
 import DropdownClose from './svgs/dropdownClose.svg';
 import BankAccount from './svgs/bankAccount.svg';
@@ -372,6 +376,7 @@ import Upi from './svgs/upi.svg';
 import { ReactComponent as CloudUpload } from './svgs/cloudUplaod.svg';
 import { ReactComponent as VerificationSuccess } from './svgs/verification-success.svg';
 import { ReactComponent as ErrorIconRed } from './svgs/error-icon-red.svg';
+import { ReactComponent as DownloadWhite } from './svgs/download-white.svg';
 import zoeyIcon from './svgs/zoey-icon.svg';
 import NoDataGraph from './pngs/no-data-graph.png';
 import FallbackIcon from './svgs/FallbackIcon.svg';
@@ -398,6 +403,8 @@ export const SHARED_PNGS = {
   Delete: Delete,
   Disconnect: Disconnect,
   NoDataGraph: NoDataGraph,
+  BankEmptyStateImage: BankEmptyStateImage,
+  UpiEmptyStateImage: UpiEmptyStateImage,
   WhatsAppGrid: WhatsAppGrid,
 };
 
@@ -439,6 +446,7 @@ export const SHARED_SVGS = {
   CampaignIcon: CampaignIcon,
   CampaignNewIcon: CampaignNewIcon,
   BackArrowLT: BackArrowLT,
+  LeftArrowIcon: LeftArrowIcon,
   LocationIcon: LocationIcon,
   InvoiceDoc: InvoiceDoc,
   SuccessTick: SuccessTick,
@@ -460,6 +468,7 @@ export const SHARED_SVGS = {
   ClockOut: ClockOut,
   CheckIn: CheckIn,
   DownloadBlue: DownloadBlue,
+  DownloadWhite: DownloadWhite,
   UploadIconBlue: UploadIconBlue,
   Pincode: Pincode,
   CityIcon: City,
@@ -726,6 +735,7 @@ export const SHARED_SVGS = {
   GraphIcon,
   PlusOutline,
   InfoNew,
+  InfoIconBlack,
   RightIcon,
   DefaultProduct,
   NoResults,

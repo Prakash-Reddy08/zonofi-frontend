@@ -71,12 +71,12 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
           <div className="create-campaign-drawer-header-back-icon-header">
             <img
               alt="right"
-              src={SHARED_SVGS.BackArrowLT}
+              src={SHARED_SVGS.LeftArrowIcon}
               style={{
                 cursor: 'pointer',
               }}
-              width={'16px'}
-              height={'16px'}
+              width={'24px'}
+              height={'24px'}
               onClick={() => {
                 if (currentStep !== 'Details') {
                   onClick && onClick();

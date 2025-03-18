@@ -1,19 +1,72 @@
 export interface CreateBankAccountRequest {
-  bankAccountId: string;
-  workspaceId: string;
-  inviteId?: string;
-  accountNumber: string;
-  IFSCCode: string;
-  isUsedForCashBack?: boolean;
-  isUsedForSettlement?: boolean;
-  isDefault: boolean;
-  docs?: '';
+  params: {
+    sellerWorkspaceId: string;
+  };
+  body: {
+    id?: string;
+    workspaceId: string;
+    inviteId?: string;
+    accountNumber?: string;
+    accountHolderName?: string;
+    bankName?: string;
+    IFSCCode?: string;
+    isUsedForCashBack?: boolean;
+    isUsedForSettlement?: boolean;
+    isDefault?: boolean;
+    notificationType?: PaymentNotificationtype;
+    createdBy?: string;
+    cfaCode?: string;
+  };
 }
 
 export interface CreateUpiIdRequest {
-  workspaceId: string;
-  upiId: string;
-  mobileNo?: string;
-  isDefault?: boolean;
-  isVerified?: boolean;
+  params: {
+    sellerWorkspaceId: string;
+  };
+  body: {
+    id?: string;
+    workspaceId: string;
+    upiId?: string;
+    upiAccountHolderName?: string;
+    mobileNo?: string;
+    isDefault?: boolean;
+    isVerified?: boolean;
+    docs?: string;
+    notificationType?: PaymentNotificationtype;
+    createdBy?: string;
+    cfaCode?: string;
+  };
+}
+
+export interface GetAccountsRequest {
+  params: {
+    sellerWorkspaceId: string;
+  };
+}
+
+export interface GetOneAccountRequest {
+  params: {
+    sellerWorkspaceId: string;
+    id: string;
+  };
+}
+
+export interface DeleteBankAccountRequest {
+  params: {
+    sellerWorkspaceId: string;
+  };
+  id: string;
+}
+
+export interface DeleteUpiIdRequest {
+  params: {
+    sellerWorkspaceId: string;
+  };
+  id: string;
+}
+
+export enum PaymentNotificationtype {
+  GeneratePaymentNotification = 'GeneratePaymentNotification',
+  PaymentReminders = 'PaymentReminders',
+  All = 'All',
 }
