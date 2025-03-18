@@ -1,17 +1,20 @@
 import React, { useEffect, useState } from 'react';
 import { JsonEditor } from 'json-edit-react';
-import { OnChangeFunction, JsonEditorProps } from 'json-edit-react';
+import { OnChangeFunction } from 'json-edit-react';
+import { Button } from '@mui/material';
 
 interface JsonEditorComponentProps {
   setUpdateJson: any;
   updateJson: any;
   disableEdit: boolean;
+  onSave?: () => void;
 }
 
 const JsonEditorComponent: React.FC<JsonEditorComponentProps> = ({
   setUpdateJson,
   updateJson,
   disableEdit = false,
+  onSave,
 }) => {
   const onChange: OnChangeFunction = ({ currentValue, newValue, name }) => {
     if (name === 'name' || name === 'id') {
@@ -20,12 +23,8 @@ const JsonEditorComponent: React.FC<JsonEditorComponentProps> = ({
     return newValue;
   };
 
-  useEffect(() => {
-    console.log('Update Json in the Editor Component : ', updateJson);
-  }, [updateJson]);
-
   return (
-    <div style={{ padding: '20px' }}>
+    <>
       <JsonEditor
         data={updateJson}
         setData={setUpdateJson}
@@ -39,7 +38,12 @@ const JsonEditorComponent: React.FC<JsonEditorComponentProps> = ({
         className={'json-editor-component'}
         collapse={false}
       />
-    </div>
+      {!disableEdit && (
+        <Button variant="contained" onClick={onSave} sx={{ mt: 2 }}>
+          Save Changes
+        </Button>
+      )}
+    </>
   );
 };
 
