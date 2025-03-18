@@ -191,7 +191,7 @@ export const BusinessMetricsCard: React.FC<BusinessMetricsCardProps> = ({
                 style={{
                   ...theme.fontConfig.semiBold,
                 }}
-                className="seller-font-size-heading"
+                className="seller-font-size-heading-large"
               >
                 {metricsData?.data?.currTotal || 0}
               </div>
