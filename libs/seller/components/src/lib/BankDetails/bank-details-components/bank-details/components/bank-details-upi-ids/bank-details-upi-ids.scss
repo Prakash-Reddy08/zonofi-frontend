@@ -1,0 +1,17 @@
+.bank-details-upi-ids {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+
+  &-heading {
+    font-size: 16px;
+  }
+
+  &-tables {
+    border: 1px solid #d9d9d9;
+    border-radius: 8px;
+    display: flex;
+    flex-direction: column;
+    height: 300px;
+  }
+}
