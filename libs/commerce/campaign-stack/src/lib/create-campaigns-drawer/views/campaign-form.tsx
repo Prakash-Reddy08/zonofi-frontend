@@ -225,15 +225,18 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
               paddingBottom: 8,
               fontWeight: 500,
               lineHeight: '20px',
-              fontFamily:'Segoe-UI-SemiBold'
-              
-
+              fontFamily: 'Segoe-UI-SemiBold',
             }}
           />
         </div>
         <div className="campaign-form-card">
-          <GetString text="Template Details" fontStyle="semibold" />
-          {(campaignData.productView === 'LIST' || campaignData.productView === 'CUSTOM') && (
+          <GetString
+            text="Template Details"
+            fontStyle="semibold"
+            style={{ marginBottom: -4 }}
+          />
+          {(campaignData.productView === 'LIST' ||
+            campaignData.productView === 'CUSTOM') && (
             <>
               <GetString
                 text="Upload relevant campaign image*"

@@ -266,6 +266,7 @@ import PaymentCollect from './svgs/payment-collected.svg';
 import Navigation from './svgs/navigation.svg';
 import InvoiceDoc from './svgs/invoice_doc.svg';
 import BackArrowLT from './svgs/backArrowlight.svg';
+import LeftArrowIcon from './svgs/arrow_left.svg';
 import LocationIcon from './svgs/location-icon.svg';
 import KebabMenu from './svgs/kebab-menu.svg';
 import ShareIcon from './svgs/share.svg';
@@ -439,6 +440,7 @@ export const SHARED_SVGS = {
   CampaignIcon: CampaignIcon,
   CampaignNewIcon: CampaignNewIcon,
   BackArrowLT: BackArrowLT,
+  LeftArrowIcon: LeftArrowIcon,
   LocationIcon: LocationIcon,
   InvoiceDoc: InvoiceDoc,
   SuccessTick: SuccessTick,
