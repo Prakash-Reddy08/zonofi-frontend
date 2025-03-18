@@ -163,6 +163,7 @@ import TrashIcon from './svgs/trash_can.svg';
 import EditIcon from './svgs/edit-icon.svg';
 import { ReactComponent as EditIconComponent } from './svgs/edit-icon.svg';
 import CalendarFaded from './svgs/calender-faded.svg';
+import Calender from './svgs/calendar.svg';
 import LockIcon from './svgs/lock.svg';
 import DownIcon from './svgs/down-icon.svg';
 import { ReactComponent as DownIconComponent } from './svgs/down-icon.svg';
@@ -378,9 +379,14 @@ import { ReactComponent as ZoeyIconComponent } from './svgs/zoey-icon.svg';
 import WhatsAppGrid from './pngs/whatsapp-grid.png';
 import BulbIcon from './svgs/bulb.svg';
 import ImgPlaceholder from './svgs/img-placeholder.svg';
-import { ReactComponent as DateIcon }  from './svgs/date.svg'
-import { ReactComponent as ThreadIcon } from './svgs/thread.svg'
-
+import { ReactComponent as Refresh } from './svgs/Refresh.svg';
+import { ReactComponent as PencilLarge } from './svgs/pencilLarge.svg';
+import PencilLargeWabaMaster from './svgs/pencilLarge.svg';
+import { ReactComponent as SharedGrey } from './svgs/shareGrey.svg';
+import { ReactComponent as DownloadFile } from './svgs/downloadFile.svg';
+import SearchEnter from './svgs/search-enter.svg';
+import { ReactComponent as ThreadIcon } from './svgs/thread.svg';
+import { ReactComponent as DateIcon } from './svgs/date.svg';
 
 export const SHARED_PNGS = {
   DefaultSize: DefaultSize,
@@ -398,15 +404,22 @@ export const SHARED_PNGS = {
 export const SHARED_SVGS = {
   ClickIcon: ClickIcon,
   ColumnIcon: ColumnIcon,
+  DownloadFile: DownloadFile,
+  PencilLargeWabaMaster: PencilLargeWabaMaster,
   BulbIcon,
   RoiIcon: RoiIcon,
+  SharedGrey: SharedGrey,
   DownArrowBlue: DownArrowBlue,
   DateIcon,
   ListView: ListView,
+  SearchEnter: SearchEnter,
+  PencilLarge: PencilLarge,
   GalleryView: GalleryView,
+  SearchNew: SearchNew,
   ZoCoinIcon: ZoCoinIcon,
   ResendIcon: ResendIcon,
   ResetIcon: ResetIcon,
+  Refresh: Refresh,
   ImgPlaceholder: ImgPlaceholder,
   PublishIcon: PublishIcon,
   SampleProductIcon: SampleProductIcon,
@@ -432,6 +445,7 @@ export const SHARED_SVGS = {
   Navigation: Navigation,
   PaymentCollect: PaymentCollect,
   LocationNotAvilable: LocationNotAvilable,
+  Calender: Calender,
   ZotokPinRed: ZotokPinRed,
   ZotokPinGreen: ZotokPinGreen,
   ZotokPinPurple: ZotokPinPurple,
@@ -554,7 +568,6 @@ export const SHARED_SVGS = {
   ZonoDigitalBgLogo: ZonoDigitalBgLogo,
   DTERP: DTERP,
   SearchProperty: SearchProperty,
-  SearchNew: SearchNew,
   Bot: Bot,
   ViewDetailsIcon: ViewDetailsIcon,
   MoveChannelIcon: MoveChannelIcon,
