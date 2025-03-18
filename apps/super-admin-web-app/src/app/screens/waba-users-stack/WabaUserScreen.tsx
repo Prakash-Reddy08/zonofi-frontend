@@ -1,18 +1,23 @@
 import {
+  AllInclusiveTable,
+  CreateTemplate,
+  HeaderFeatures,
+  LinearGradientCard,
   ListingPageBaseLayout,
   SHARED_SVGS,
   SuccessModal,
+  TableSkeleton,
   ThemeContext,
 } from '@zonofi/shared';
 import './wabaUser.scss';
-import React, { useContext, useState } from 'react';
+import React, { useContext, useEffect, useState } from 'react';
 import { WabaUserList } from './components/WabaUserList';
-import {
-  AppliedSmartFilterView,
-  CustomHeader,
-} from '@zonofi/seller-design-system';
+
+import { AppliedSmartFilterView } from '@zonofi/super-admin-components';
+import { CustomHeader } from '@zonofi/shared';
 import {
   getConfigByTableKey,
+  getUpdatedWabaUsersList,
   getWorkspaces,
   ListInputItemOptions,
   useAppSelector,
@@ -24,10 +29,15 @@ import { GetString } from '@zonofi/zo-components';
 
 export const WabaUserScreen: React.FC = () => {
   const tabs = ['WABA List', 'Master Templates'];
-  const [successModal, setSuccessModal] = useState<boolean>(true);
+  const [successModal, setSuccessModal] = useState<boolean>(false);
   const { theme } = useContext(ThemeContext);
   const columnConfig = useAppSelector(getConfigByTableKey('wabaUser'));
   const workspaces = useAppSelector(getWorkspaces);
+
+  // waba users list from RTK:
+  const wabaUsersList = useAppSelector(getUpdatedWabaUsersList);
+
+  console.log(columnConfig);
   console.log(workspaces);
   const {
     wabakebabMenuOptions,
@@ -39,6 +49,24 @@ export const WabaUserScreen: React.FC = () => {
     setInitialUsers,
     selectedWabaUser,
     setSelectedWabaUser,
+    handleGetWabaUsersList,
+    getWabaUsersList,
+    getWabaUsersListResponse,
+    wabaUserScreenTableData,
+    columns,
+    pageNo,
+    pageNoMaster,
+    setPageNo,
+    setPageNoMaster,
+    pageSize,
+    setPageSize,
+    getWabaMasterTemplateListResponse,
+    handleGetMasterTemplateList,
+    handleGetVersionList,
+    getVersionListResponse,
+    initialMasterJson,
+    masterTemplateDetails,
+    masterTemplateItemData,
   } = useWabaUserComponent();
 
   const dummyList = [
@@ -116,13 +144,19 @@ export const WabaUserScreen: React.FC = () => {
     },
   ];
 
+  useEffect(() => {
+    console.log('Waba Users List : ', wabaUsersList);
+  }, [wabaUsersList]);
+
   return (
-    <>
-      <ListingPageBaseLayout
-        colors={Object.values([
-          theme.table.linearGradient.primary,
-          theme.table.linearGradient.secondary,
-        ])}
+    <div className="waba-super-admin-details">
+      <LinearGradientCard
+        cardStyle={{
+          marginTop: 12,
+          borderRadius: 4,
+          flex: 1,
+          zIndex: 1,
+        }}
       >
         <div
           style={{ paddingRight: 16, paddingLeft: 16 }}
@@ -137,6 +171,9 @@ export const WabaUserScreen: React.FC = () => {
               'break',
               'refresh',
               'break',
+              ...(selectedTab === 1
+                ? (['other', 'break'] as HeaderFeatures[])
+                : []),
               'pagination',
             ]}
             tabs={{
@@ -161,16 +198,50 @@ export const WabaUserScreen: React.FC = () => {
               ],
               stringInputItemOptions: [],
             }}
-            // pagination={{
-            //   pageNo,
-            //   pageSize,
-            //   setPageNo,
-            //   setPageSize,
-            //   startRecord: principalsRes.data?.startRecord ?? 0,
-            //   endRecord: principalsRes.data?.endRecord ?? 0,
-            //   totalRecords: principalsRes.data?.total ?? 0,
-            //   lastPage: (principalsRes.data?.total ?? 0) / pageSize,
-            // }}
+            pagination={{
+              pageNo: selectedTab === 0 ? pageNo : pageNoMaster,
+              pageSize,
+              setPageNo: selectedTab === 0 ? setPageNo : setPageNoMaster,
+              setPageSize,
+              startRecord:
+                selectedTab === 0
+                  ? getWabaUsersListResponse?.data &&
+                    ((getWabaUsersListResponse?.data?.page || 1) - 1) *
+                      (getWabaUsersListResponse?.data?.limit || 0) +
+                      1
+                  : getWabaMasterTemplateListResponse?.data &&
+                    ((getWabaMasterTemplateListResponse?.data?.page || 1) - 1) *
+                      (getWabaMasterTemplateListResponse?.data?.limit || 0) +
+                      1,
+              endRecord:
+                selectedTab === 0
+                  ? Math.min(
+                      (getWabaUsersListResponse?.data?.page - 1) *
+                        (getWabaUsersListResponse?.data?.limit || 0) +
+                        (getWabaUsersListResponse?.data?.limit || 0),
+                      getWabaUsersListResponse?.data?.total || 0
+                    )
+                  : Math.min(
+                      ((getWabaMasterTemplateListResponse?.data?.page || 1) -
+                        1) *
+                        (getWabaMasterTemplateListResponse?.data?.limit || 0) +
+                        (getWabaMasterTemplateListResponse?.data?.limit || 0),
+                      getWabaMasterTemplateListResponse?.data?.total || 0
+                    ),
+              totalRecords:
+                selectedTab === 0
+                  ? getWabaUsersListResponse?.data?.total || 0
+                  : getWabaMasterTemplateListResponse?.data?.total || 0,
+              lastPage:
+                selectedTab === 0
+                  ? Math.trunc(
+                      (getWabaUsersListResponse?.data?.total || 0) / pageSize
+                    ) + 1
+                  : Math.trunc(
+                      (getWabaMasterTemplateListResponse?.data?.total || 0) /
+                        pageSize
+                    ) + 1,
+            }}
             // search={{
             //   searchData: principalsSearchRes.data?.workspaces ?? [],
             //   isLoading: principalsSearchRes.isFetching,
@@ -180,7 +251,7 @@ export const WabaUserScreen: React.FC = () => {
             //   placeholderText: 'Search by user, mobile number and email Id',
             //   searchKeyboardHandler: false,
             // }}
-            // extraJSXElements={selectedTab ? [<CreateTemplate />] : []}
+            extraJSXElements={selectedTab ? [<CreateTemplate />] : []}
             headingStyle={{
               fontSize: 16,
               color: '#000',
@@ -189,7 +260,9 @@ export const WabaUserScreen: React.FC = () => {
               marginRight: '8px',
             }}
           />
-          <AppliedSmartFilterView />
+        </div>
+        <AppliedSmartFilterView />
+        {selectedTab === 0 ? (
           <WabaUserList
             columnConfig={columnConfig}
             userList={initialUsers}
@@ -197,15 +270,35 @@ export const WabaUserScreen: React.FC = () => {
             setVersionUpgradeDrawer={setVersionUpgradeDrawer}
             setWabaUser={setSelectedWabaUser}
             versionList={dummyList}
+            wabaUsersList={wabaUsersList}
           />
-        </div>
+        ) : (
+          <div className="waba-master-templates-details-table-wrapper">
+            {/* {wabaUserScreenTableData ? (
+                <div style={{ flex: 1, display: 'flex' }}>
+                  <TableSkeleton columnCount={5} />
+                </div>
+              ) :  */}
+
+            <AllInclusiveTable
+              columns={columns}
+              data={wabaUserScreenTableData || []}
+              overrideCellWidth={true}
+              customStyles={{
+                borderTop: '1px solid #EEEFF2',
+                borderBottom: '1px solid #EEEFF2',
+              }}
+              wrapperClassName={'fixMasterTemplateActionColumn'}
+            />
+          </div>
+        )}
         <WabaUserDrawer
           versionUpgradeDrawer={versionUpgradeDrawer}
           setVersionUpgradeDrawer={setVersionUpgradeDrawer}
           wabaUser={selectedWabaUser}
           versionList={dummyList}
         />
-      </ListingPageBaseLayout>
+      </LinearGradientCard>
       <SuccessModal
         open={successModal}
         onClose={() => {
@@ -256,6 +349,6 @@ export const WabaUserScreen: React.FC = () => {
           <img src={SHARED_SVGS?.SuccessTick} alt="TemplatePublishSuccess" />
         }
       />
-    </>
+    </div>
   );
 };
