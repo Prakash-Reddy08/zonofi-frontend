@@ -6,7 +6,7 @@ export const UpiIdsEmptyState: React.FC = () => {
   return (
     <div className="upi-ids-empty-state">
       <img src={SHARED_PNGS.UpiEmptyStateImage} alt="No UPI Accounts" />
-      <span className="primary-font-semibold">No Upi Accounts Found</span>
+      <span className="primary-font-semibold">No UPI ID Linked Yet</span>
     </div>
   );
 };

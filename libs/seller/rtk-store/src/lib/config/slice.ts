@@ -13,7 +13,7 @@ import { RootState } from '../root';
 
 const CONFIQ_FEATURE_KEY = 'ConfigSettings';
 
-interface LastUpdated {
+export interface LastUpdated {
   lastUpdated: string;
   updatedDate: string;
 }
@@ -28,6 +28,7 @@ interface ConfigState {
   templateCategory: TemplateCategory | '';
   templateLanguage: Languages | '';
   templateComponents: ComponentType[];
+  selectedWabaUser: any;
 }
 
 const initialState: ConfigState = {
@@ -51,6 +52,7 @@ const initialState: ConfigState = {
     disableRetailingWithoutCheckIn: false,
   },
   isTemplateListLoading: false,
+  selectedWabaUser: {},
 };
 
 export const configSlice = createSlice({
@@ -95,6 +97,9 @@ export const configSlice = createSlice({
     },
     updateTemplateComponents(state, action: PayloadAction<ComponentType[]>) {
       state.templateComponents = action.payload;
+    },
+    updateSelectedWabaUser(state, action: PayloadAction<string>) {
+      state.selectedWabaUser = action.payload;
     },
     updateLastUpdated(
       state,
@@ -159,6 +164,7 @@ export const {
   updateTemplateName,
   updateTemplateCategory,
   updateTemplateLanguage,
+  updateSelectedWabaUser,
   updateTemplateComponents,
 } = configSlice.actions;
 
@@ -204,4 +210,8 @@ export const getTemplateLanguage = createSelector(
 export const getTemplateComponents = createSelector(
   getConfigState,
   (state) => state.templateComponents
+);
+export const getSelectedWabaUser = createSelector(
+  getConfigState,
+  (state) => state.selectedWabaUser
 );

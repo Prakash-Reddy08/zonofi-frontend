@@ -1,4 +1,3 @@
-import { Autocomplete, TextField } from '@mui/material';
 import React from 'react';
 import { BankDetails, CFAOption } from '../common/interface';
 import { ZoSelect } from '@zonofi/zo-components';
@@ -28,22 +27,8 @@ export const AddBankAccountDrawerBodyCfa: React.FC<
           Add CFA to this Bank Details
         </span>
       </div>
-      {/* <Autocomplete
-        renderInput={(params) => <TextField {...params} />}
-        options={cfaOptions}
-        sx={{
-          height: 36,
-        }}
-      /> */}
-      {/* <Autocomplete
-        options={cfaOptions}
-        value={selectedCfaOptions[0]}
-        getOptionLabel={(option) => option.label}
-        onChange={(_event, newValue) => handleCfaSelection(_event, [newValue])}
-        renderInput={(params) => <TextField {...params} label="Select CFA" />}
-      /> */}
       <ZoSelect
-        options={cfaOptions.map((item) => {
+        options={cfaOptions?.map((item) => {
           return {
             value: item?.name,
             label: item?.label,
@@ -51,7 +36,7 @@ export const AddBankAccountDrawerBodyCfa: React.FC<
         })}
         value={addBankDetailsData?.cfa?.label}
         onSelectValue={(selectedValue) => {
-          const selectedObject = cfaOptions.find(
+          const selectedObject = cfaOptions?.find(
             (item) => item.name === selectedValue
           );
           if (selectedObject) {

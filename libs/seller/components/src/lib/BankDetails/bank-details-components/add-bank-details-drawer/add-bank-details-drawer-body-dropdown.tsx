@@ -64,16 +64,6 @@ export const AddBankDetailsDrawerBodyDropdown: React.FC<
           </div>
         )}
       </div>
-      {/* <ZoSelect
-        options={dropdownItems.map((item) => ({
-          label: item?.text,
-          value: item?.text,
-          onClick: item?.onClick,
-        }))}
-        value={selectedItem}
-        onSelectValue={(val: string) => setSelectedItem(val)}
-        placeholder={''}
-      /> */}
     </div>
   );
 };

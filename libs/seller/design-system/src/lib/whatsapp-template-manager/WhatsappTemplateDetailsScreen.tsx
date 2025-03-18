@@ -315,7 +315,7 @@ export const WhatsappTemplateDetailsScreen: React.FC = () => {
 
   return (
     <>
-      <div className="waba-templates-details">
+      <div className="waba-super-admin-details">
         <div className="waba-templates-details-top-container">
           <WabaTemplatesDetailsHeader wabaTemplateList={wabaTemplateList} />
           <WabaTemplatesDetailsInformation

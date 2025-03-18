@@ -1,12 +1,18 @@
-import { ColumnConfig, ColumnKey, Version } from '@zonofi/seller-rtk-store';
+import {
+  ColumnConfig,
+  ColumnKey,
+  dispatch,
+  updateSelectedWabaUser,
+  Version,
+} from '@zonofi/seller-rtk-store';
 import { useReactTableCell } from '@zonofi/seller-utilities';
-import { AllInclusiveTable } from '@zonofi/shared';
+import { AllInclusiveTable, USERS_LIST } from '@zonofi/shared';
 import { GetString, ZoAvatar } from '@zonofi/zo-components';
 import React from 'react';
 
 import '../wabaUser.scss';
 import { useNavigate } from 'react-router-dom';
-import { SUPER_SVGS } from '@zonofi/super-admin-components';
+import { getPhoneNo, SUPER_SVGS } from '@zonofi/super-admin-components';
 import { VersionControl } from './version-control';
 
 interface WabaUserListProps {
@@ -16,6 +22,7 @@ interface WabaUserListProps {
   setVersionUpgradeDrawer: (boolean) => void;
   setWabaUser: (any) => void;
   versionList: Version[];
+  wabaUsersList: any[];
 }
 
 export const WabaUserList: React.FC<WabaUserListProps> = ({
@@ -25,25 +32,34 @@ export const WabaUserList: React.FC<WabaUserListProps> = ({
   setVersionUpgradeDrawer,
   setWabaUser,
   versionList,
+  wabaUsersList,
 }) => {
+  console.log('Received Waba Users List: ', wabaUsersList);
   const columns = useReactTableCell(columnConfig);
   const navigate = useNavigate();
 
   const getRowCellDataMap = (userList: any[]) => {
-    return userList.map((item: any, key) => ({
+    return userList?.map((user: any, key) => ({
       sNo: key + 1,
       principal: (
-        <div className="principal-container">
-          <ZoAvatar title={item?.principal} />
-          <span className="principal-container-name">{item?.principal}</span>
+        <div
+          className="principal-container"
+          onClick={() => {
+            dispatch(updateSelectedWabaUser(user));
+            const templateDetailsUrl = `${USERS_LIST.WABA_USERS_TEMPLATES}?wabaId=${user?.wabaId}&projectId=${user?.projectId}`;
+            navigate(templateDetailsUrl);
+          }}
+        >
+          <ZoAvatar title={user?.displayName} />
+          <span className="principal-container-name">{user?.displayName}</span>
         </div>
       ),
-      wabaphonenumber: item?.wabaphonenumber,
-      wabaId: item?.wabaId,
-      projectName: item?.projectName,
+      wabaphonenumber: getPhoneNo(user?.whatsappPhoneNo as string),
+      wabaId: user?.wabaId,
+      projectId: user?.projectId,
       currentVersion: (
         <VersionControl
-          version="v40.23"
+          version={user?.tag}
           date="5 days"
           hoverText="current"
           screen="each"
@@ -61,7 +77,7 @@ export const WabaUserList: React.FC<WabaUserListProps> = ({
           }}
           className="super-admin-waba-upgrade-version primary-font-semibold"
           onClick={() => {
-            setWabaUser(item);
+            setWabaUser(user);
             setVersionUpgradeDrawer(true);
           }}
         >
@@ -84,7 +100,13 @@ export const WabaUserList: React.FC<WabaUserListProps> = ({
   return (
     <AllInclusiveTable
       columns={columns}
-      data={getRowCellDataMap(userList ?? [])}
+      data={getRowCellDataMap(wabaUsersList ?? [])}
+      overrideCellWidth={true}
+      customStyles={{
+        borderTop: '1px solid #EEEFF2',
+        borderBottom: '1px solid #EEEFF2',
+      }}
+      wrapperClassName={'fixWabaUserColumn'}
     />
   );
 };

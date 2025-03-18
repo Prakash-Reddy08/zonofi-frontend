@@ -24,6 +24,8 @@ export interface UpiIds {
   phoneNumber?: string;
   isBeneficiaryVerified?: boolean;
   // isDefaultUpi: boolean;
+  notificationType?: PaymentNotificationtype | null;
+  cfa?: CFAOption;
 }
 
 export interface BankDetailsState {

@@ -18,7 +18,7 @@ import {
 } from '../common/interface';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { getDocumentAsync, SHARED_SVGS } from '@zonofi/shared';
-import { FileUploadOutput, UploadToS3 } from '@zonofi/common';
+import { UploadToS3 } from '@zonofi/common';
 
 const addBankDetailsDataInitialState: BankDetails = {
   accountHolderName: '',
@@ -40,6 +40,11 @@ const addUpiIdsDataInitialState: UpiIds = {
   upiHolderName: '',
   phoneNumber: '',
   // isDefaultUpi: false,
+  notificationType: null,
+  cfa: {
+    name: 'ALL',
+    label: 'ALL',
+  },
 };
 
 const validationResultInitialState: ValidationResult = {
@@ -112,12 +117,11 @@ export const useAddBankDetailsDrawer = ({
     name: 'All CFAs',
     label: 'ALL',
   });
-  const [selectedItem, setSelectedItem] = useState<string>('Add Bank Account');
+  const [selectedItem, setSelectedItem] = useState<string>('Bank Account');
   const [isPaymentAdviseChecked, setIsPaymentAdviseChecked] =
     useState<boolean>(false);
   const [isPaymentRemindersChecked, setIsPaymentRemindersChecked] =
     useState<boolean>(false);
-  const [uploadedFiles, setUploadedFiles] = useState<FileUploadOutput>();
 
   const resetState = () => {
     setBankDetailsState(bankDetailsInitialState);
@@ -125,7 +129,7 @@ export const useAddBankDetailsDrawer = ({
 
   const uploadFileToS3 = async (id: string) => {
     try {
-      const file = bankDetailsState.addUpiIdsData.qrCodeImage;
+      const file = bankDetailsState?.addUpiIdsData?.qrCodeImage;
       const response = await uploadDocument({
         workspaceId: workspaceId,
         documentType: 'upiQR',
@@ -135,7 +139,7 @@ export const useAddBankDetailsDrawer = ({
         sequenceNo: '1',
       }).unwrap();
 
-      await UploadToS3(response.presignedUrl, {
+      await UploadToS3(response?.presignedUrl, {
         uri: file.name?.toString(),
         type: file?.type,
       });
@@ -144,40 +148,106 @@ export const useAddBankDetailsDrawer = ({
         body: {
           workspaceId: workspaceId,
           id: id,
-          docs: response.presignedUrl, // Single file URL
+          docs: response?.presignedUrl, // Single file URL
         },
         params: {
           sellerWorkspaceId: workspaceId,
         },
       });
-
-      console.log('File uploaded successfully.');
     } catch (error) {
       console.error('Error uploading file:', error);
     }
   };
 
+  useEffect(() => {
+    console.log('bankDetailsState: ', bankDetailsState);
+  }, [bankDetailsState]);
+
   const paymentAdviseClick = () => {
-    setIsPaymentAdviseChecked(!isPaymentAdviseChecked);
-    if (paymentAdviseClick) {
-      handleBankDetailsChange(
-        'notificationType',
-        PaymentNotificationtype.GeneratePaymentNotification
-      );
-    } else {
-      handleBankDetailsChange('notificationType', null);
+    const newPaymentAdviseChecked = !isPaymentAdviseChecked;
+    setIsPaymentAdviseChecked(newPaymentAdviseChecked);
+
+    if (bankDetailsState.addBankAccountDrawerOpen) {
+      if (newPaymentAdviseChecked && isPaymentRemindersChecked) {
+        handleBankDetailsChange(
+          'notificationType',
+          PaymentNotificationtype.All
+        );
+      } else if (newPaymentAdviseChecked) {
+        handleBankDetailsChange(
+          'notificationType',
+          PaymentNotificationtype.GeneratePaymentNotification
+        );
+      } else if (isPaymentRemindersChecked) {
+        handleBankDetailsChange(
+          'notificationType',
+          PaymentNotificationtype.PaymentReminders
+        );
+      } else {
+        handleBankDetailsChange('notificationType', null);
+      }
+    }
+
+    if (bankDetailsState.addUpiIdDrawerOpen) {
+      if (newPaymentAdviseChecked && isPaymentRemindersChecked) {
+        handleUpiIdsChange('notificationType', PaymentNotificationtype.All);
+      } else if (newPaymentAdviseChecked) {
+        handleUpiIdsChange(
+          'notificationType',
+          PaymentNotificationtype.GeneratePaymentNotification
+        );
+      } else if (isPaymentRemindersChecked) {
+        handleUpiIdsChange(
+          'notificationType',
+          PaymentNotificationtype.PaymentReminders
+        );
+      } else {
+        handleUpiIdsChange('notificationType', null);
+      }
     }
   };
 
   const paymentReminderClick = () => {
-    setIsPaymentRemindersChecked(!isPaymentRemindersChecked);
-    if (paymentAdviseClick) {
-      handleBankDetailsChange(
-        'notificationType',
-        PaymentNotificationtype.PaymentReminders
-      );
-    } else {
-      handleBankDetailsChange('notificationType', null);
+    const newPaymentRemindersChecked = !isPaymentRemindersChecked;
+    setIsPaymentRemindersChecked(newPaymentRemindersChecked);
+
+    if (bankDetailsState.addBankAccountDrawerOpen) {
+      if (isPaymentAdviseChecked && newPaymentRemindersChecked) {
+        handleBankDetailsChange(
+          'notificationType',
+          PaymentNotificationtype.All
+        );
+      } else if (newPaymentRemindersChecked) {
+        handleBankDetailsChange(
+          'notificationType',
+          PaymentNotificationtype.PaymentReminders
+        );
+      } else if (isPaymentAdviseChecked) {
+        handleBankDetailsChange(
+          'notificationType',
+          PaymentNotificationtype.GeneratePaymentNotification
+        );
+      } else {
+        handleBankDetailsChange('notificationType', null);
+      }
+    }
+
+    if (bankDetailsState.addUpiIdDrawerOpen) {
+      if (isPaymentAdviseChecked && newPaymentRemindersChecked) {
+        handleUpiIdsChange('notificationType', PaymentNotificationtype.All);
+      } else if (newPaymentRemindersChecked) {
+        handleUpiIdsChange(
+          'notificationType',
+          PaymentNotificationtype.PaymentReminders
+        );
+      } else if (isPaymentAdviseChecked) {
+        handleUpiIdsChange(
+          'notificationType',
+          PaymentNotificationtype.GeneratePaymentNotification
+        );
+      } else {
+        handleUpiIdsChange('notificationType', null);
+      }
     }
   };
 
@@ -210,7 +280,7 @@ export const useAddBankDetailsDrawer = ({
       addUpiIdDrawerOpen: false,
       isDropdownOpen: false,
     });
-    setSelectedItem('Add Bank Account');
+    setSelectedItem('Bank Account');
   }, [onDetailsChange]);
 
   const onAddUpiIdClick = useCallback(() => {
@@ -219,7 +289,7 @@ export const useAddBankDetailsDrawer = ({
       addBankAccountDrawerOpen: false,
       isDropdownOpen: false,
     });
-    setSelectedItem('Add UPI Id');
+    setSelectedItem('UPI ID');
   }, [onDetailsChange]);
 
   const onCloseAddBankDetailsDrawer = useCallback(() => {
@@ -232,47 +302,88 @@ export const useAddBankDetailsDrawer = ({
     });
   }, [onDetailsChange]);
 
+  // const validationRules: Record<
+  //   keyof BankDetails,
+  //   (value: any, state: typeof bankDetailsState) => ValidationResult
+  // > = {
+  //   accountHolderName: (val) => ({
+  //     error: 'Account Holder Name Required',
+  //     success: val.length > 0,
+  //   }),
+  //   accountNumber: (val) => ({
+  //     error: 'Account Number Required',
+  //     success: val.length > 0,
+  //   }),
+  //   confirmAccountNumber: (val, state) => ({
+  //     error: 'Account Number is not matching',
+  //     success: val.length > 0 && val === state.addBankDetailsData.accountNumber,
+  //   }),
+  //   ifscCode: (val) => ({
+  //     error: 'IFSC Code required',
+  //     success: val.length > 0,
+  //   }),
+  //   bankName: (val) => ({
+  //     error: 'Bank Name Required',
+  //     success: val.length > 0,
+  //   }),
+  //   notificationType: (val) => ({
+  //     error: '',
+  //     success: true,
+  //   }),
+  //   cfa: (val) => ({
+  //     error: '',
+  //     success: true,
+  //   }),
+  // };
+
+  const validationRules: Record<
+    string,
+    (value: any, state: typeof bankDetailsState) => ValidationResult
+  > = {
+    accountHolderName: (val) => ({
+      error: 'Account Holder Name Required',
+      success: val.length > 0,
+    }),
+    accountNumber: (val) => ({
+      error: 'Account Number Required',
+      success: val.length > 0,
+    }),
+    confirmAccountNumber: (val, state) => ({
+      error: 'Account Number is not matching',
+      success: val.length > 0 && val === state.addBankDetailsData.accountNumber,
+    }),
+    ifscCode: (val) => ({
+      error: 'IFSC Code required',
+      success: val.length > 0,
+    }),
+    bankName: (val) => ({
+      error: 'Bank Name Required',
+      success: val.length > 0,
+    }),
+    upiId: (val) => ({
+      error: 'UPI ID Required',
+      success: val.length > 0,
+    }),
+    upiHolderName: (val) => ({
+      error: 'UPI Account Holder Name Required',
+      success: val.length > 0,
+    }),
+    phoneNumber: (val) => ({
+      error: 'Phone Number Required',
+      success: val.length > 0,
+    }),
+    qrCodeImage: (_, state) => ({
+      error: 'QR Code Image Required',
+      success: Boolean(state.addUpiIdsData.qrCodeImage),
+    }),
+  };
+
   const handleBankDetailsChange = (field: keyof BankDetails, value: any) => {
-    let validationResult: ValidationResult = { error: '', success: true };
-    const val = value;
-    switch (field) {
-      case 'accountHolderName':
-        // if (!val) {
-        validationResult = {
-          error: 'Account Holder Name Required',
-          success: val.length > 0,
-        };
-        // }
-        break;
-      case 'accountNumber':
-        validationResult = {
-          error: 'Account Number Required',
-          success: val.length > 0,
-        };
-        break;
-      case 'confirmAccountNumber':
-        validationResult = {
-          error: 'Account Number is not matching',
-          success:
-            val.length > 0 &&
-            val === bankDetailsState.addBankDetailsData.accountNumber,
-        };
-        break;
-      case 'ifscCode':
-        validationResult = {
-          error: 'IFSC Code required',
-          success: val.length > 0,
-        };
-        break;
-      case 'bankName':
-        validationResult = {
-          error: 'Bank Name Required',
-          success: val.length > 0,
-        };
-        break;
-      default:
-        break;
-    }
+    const validationResult = validationRules[field]?.(
+      value,
+      bankDetailsState
+    ) || { error: '', success: true };
+
     setBankDetailsState((prev) => ({
       ...prev,
       addBankDetailsData: {
@@ -290,30 +401,10 @@ export const useAddBankDetailsDrawer = ({
     field: keyof UpiIds,
     value: File | string | boolean
   ) => {
-    const val = typeof value === 'string' && value;
-    let validationResult: ValidationResult = { error: '', success: true };
-    switch (field) {
-      case 'upiId':
-        validationResult = {
-          error: 'Account Holder Name Required',
-          success: val.length > 0,
-        };
-        break;
-      case 'upiHolderName':
-        validationResult = {
-          error: 'Upi Account Holder Name Required',
-          success: val.length > 0,
-        };
-        break;
-      case 'phoneNumber':
-        validationResult = {
-          error: 'Phone Number Required',
-          success: val.length > 0,
-        };
-        break;
-      default:
-        break;
-    }
+    const validationResult = validationRules[field]?.(
+      value,
+      bankDetailsState
+    ) || { error: '', success: true };
     setBankDetailsState((prev) => ({
       ...prev,
       addUpiIdsData: {
@@ -332,45 +423,11 @@ export const useAddBankDetailsDrawer = ({
     if (bankDetailsState.addBankAccountDrawerOpen) {
       Object.entries(bankDetailsState.addBankDetailsData).forEach(
         ([key, value]) => {
-          let validationResult: ValidationResult = { error: '', success: true };
-          const val = value;
+          const validationResult = validationRules[key]?.(
+            value,
+            bankDetailsState
+          ) || { error: '', success: true };
 
-          switch (key) {
-            case 'accountHolderName':
-              validationResult = {
-                error: 'Account Holder Name Required',
-                success: val.length > 0,
-              };
-              break;
-            case 'accountNumber':
-              validationResult = {
-                error: 'Account Number Required',
-                success: val.length > 0,
-              };
-              break;
-            case 'confirmAccountNumber':
-              validationResult = {
-                error: 'Account Number is not matching',
-                success:
-                  val.length > 0 &&
-                  val === bankDetailsState.addBankDetailsData.accountNumber,
-              };
-              break;
-            case 'ifscCode':
-              validationResult = {
-                error: 'IFSC Code required',
-                success: val.length > 0,
-              };
-              break;
-            case 'bankName':
-              validationResult = {
-                error: 'Bank Name Required',
-                success: val.length > 0,
-              };
-              break;
-            default:
-              break;
-          }
           setBankDetailsState((prev) => ({
             ...prev,
             addBankDetailsErrors: {
@@ -386,37 +443,11 @@ export const useAddBankDetailsDrawer = ({
     }
     if (bankDetailsState.addUpiIdDrawerOpen) {
       Object.entries(bankDetailsState.addUpiIdsData).forEach(([key, value]) => {
-        let validationResult: ValidationResult = { error: '', success: true };
-        const val = value;
+        const validationResult = validationRules[key]?.(
+          value,
+          bankDetailsState
+        ) || { error: '', success: true };
 
-        switch (key) {
-          case 'upiId':
-            validationResult = {
-              error: 'Account Holder Name Required',
-              success: val.length > 0,
-            };
-            break;
-          case 'upiHolderName':
-            validationResult = {
-              error: 'Upi Account Holder Name Required',
-              success: val.length > 0,
-            };
-            break;
-          case 'phoneNumber':
-            validationResult = {
-              error: 'Phone Number Required',
-              success: val.length > 0,
-            };
-            break;
-          case 'qrCodeImage':
-            validationResult = {
-              error: 'QR Code Image Required',
-              success: Boolean(bankDetailsState.addUpiIdsData.qrCodeImage),
-            };
-            break;
-          default:
-            break;
-        }
         setBankDetailsState((prev) => ({
           ...prev,
           addUpiIdsErrors: {
@@ -444,11 +475,11 @@ export const useAddBankDetailsDrawer = ({
                   bankDetailsState.addBankDetailsData.accountHolderName,
                 accountNumber:
                   bankDetailsState.addBankDetailsData.accountNumber,
-                ifscCode: bankDetailsState.addBankDetailsData.ifscCode,
+                IFSCCode: bankDetailsState.addBankDetailsData.ifscCode,
                 // isDefault:
                 //   bankDetailsState.addBankDetailsData.isDefaultBankAccount,
                 bankName: bankDetailsState.addBankDetailsData.bankName,
-                cfa: bankDetailsState.addBankDetailsData.cfa.name,
+                cfaCode: bankDetailsState.addBankDetailsData.cfa.name,
                 notificationType:
                   bankDetailsState.addBankDetailsData.notificationType,
                 workspaceId: workspaceId,
@@ -466,6 +497,9 @@ export const useAddBankDetailsDrawer = ({
                 upiAccountHolderName:
                   bankDetailsState.addUpiIdsData.upiHolderName,
                 // isDefault: bankDetailsState.addUpiIdsData.isDefaultUpi,
+                cfaCode: bankDetailsState.addBankDetailsData.cfa.name,
+                notificationType:
+                  bankDetailsState.addBankDetailsData.notificationType,
               },
               params: { sellerWorkspaceId: workspaceId },
             }).unwrap();
@@ -479,11 +513,11 @@ export const useAddBankDetailsDrawer = ({
                   bankDetailsState.addBankDetailsData.accountHolderName,
                 accountNumber:
                   bankDetailsState.addBankDetailsData.accountNumber,
-                ifscCode: bankDetailsState.addBankDetailsData.ifscCode,
+                IFSCCode: bankDetailsState.addBankDetailsData.ifscCode,
                 // isDefault:
                 //   bankDetailsState.addBankDetailsData.isDefaultBankAccount,
                 bankName: bankDetailsState.addBankDetailsData.bankName,
-                cfa: bankDetailsState.addBankDetailsData.cfa.name,
+                cfaCode: bankDetailsState.addBankDetailsData.cfa.name,
                 notificationType:
                   bankDetailsState.addBankDetailsData.notificationType,
                 workspaceId: workspaceId,
@@ -492,7 +526,6 @@ export const useAddBankDetailsDrawer = ({
           }
 
           if (bankDetailsState.addUpiIdDrawerOpen) {
-            console.log('upi submit click');
             response = await createUpiIdReq({
               body: {
                 workspaceId: workspaceId,
@@ -501,12 +534,14 @@ export const useAddBankDetailsDrawer = ({
                 upiAccountHolderName:
                   bankDetailsState.addUpiIdsData.upiHolderName,
                 // isDefault: bankDetailsState.addUpiIdsData.isDefaultUpi,
+                cfaCode: bankDetailsState.addBankDetailsData.cfa.name,
+                notificationType:
+                  bankDetailsState.addBankDetailsData.notificationType,
               },
               params: { sellerWorkspaceId: workspaceId },
             }).unwrap();
           }
         }
-        console.log('upi submit');
         onCloseAddBankDetailsDrawer();
         return response;
       } catch (error) {
@@ -534,12 +569,12 @@ export const useAddBankDetailsDrawer = ({
     () => [
       {
         icon: SHARED_SVGS.BankAccount,
-        text: 'Add Bank Account',
+        text: 'Bank Account',
         onClick: onAddBankAccountClick,
       },
       {
         icon: SHARED_SVGS.Upi,
-        text: 'Add UPI ID',
+        text: 'UPI ID',
         onClick: onAddUpiIdClick,
       },
     ],
@@ -549,10 +584,6 @@ export const useAddBankDetailsDrawer = ({
   useEffect(() => {
     getCFAList();
   }, [getCFAList, workspaceId]);
-
-  useEffect(() => {
-    console.log('bankDetailsState', bankDetailsState);
-  }, [bankDetailsState]);
 
   useEffect(() => {
     if (cfaResponse.isSuccess) {
@@ -570,7 +601,6 @@ export const useAddBankDetailsDrawer = ({
 
   useEffect(() => {
     if (isEditingDetails) {
-      console.log('bankAccountsEditDetails: ', bankAccountsEditDetails);
       onDetailsChange({
         addBankAccountDrawerOpen: isBankAccountEdit,
         addUpiIdDrawerOpen: isUpiIdEdit,
@@ -688,6 +718,19 @@ export const useAddBankDetailsDrawer = ({
     }
     return undefined;
   }, [bankDetailsState.showToastMessage]);
+
+  useEffect(() => {
+    const handleKeyDown = (event) => {
+      if (event.key === 'Enter') {
+        onAddBankDetails();
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, []);
 
   return {
     dropdownItems,

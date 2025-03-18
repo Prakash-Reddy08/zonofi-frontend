@@ -6,7 +6,7 @@ export const BankAccountsEmptyState: React.FC = () => {
   return (
     <div className="bank-accounts-empty-state">
       <img src={SHARED_PNGS.BankEmptyStateImage} alt="No Accounts found" />
-      <span className="primary-font-semibold">No Bank Accounts Found</span>
+      <span className="primary-font-semibold">No Bank Account Linked Yet</span>
     </div>
   );
 };

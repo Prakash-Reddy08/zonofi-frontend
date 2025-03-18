@@ -54,12 +54,12 @@ export const AddUpiIdDrawerBody: React.FC<AddUpiIdDrawerBodyProps> = ({
         )}
         <div className="add-upi-id-drawer-body-content-input">
           <span className="add-upi-id-drawer-body-content-input-label primary-font-regular">
-            Add Upi Id<span style={{ color: 'red' }}>*</span>
+            UPI Id<span>*</span>
           </span>
           <ZoInputText
             name="upiId"
             onBlur={(val) => handleUpiIdsChange('upiId', val)}
-            placeholder="Add Upi Id"
+            placeholder="UPI ID"
             error={!addUpiIdsErrors.upiId?.success}
             showIcon={!addUpiIdsErrors.upiId?.success}
             helperText={
@@ -74,12 +74,12 @@ export const AddUpiIdDrawerBody: React.FC<AddUpiIdDrawerBodyProps> = ({
         </div>
         <div className="add-upi-id-drawer-body-content-input">
           <span className="add-upi-id-drawer-body-content-input-label primary-font-regular">
-            Add Upi Account Holder Name<span style={{ color: 'red' }}>*</span>
+            Upi Account Holder Name<span>*</span>
           </span>
           <ZoInputText
             name="upiHolderName"
             onBlur={(val) => handleUpiIdsChange('upiHolderName', val)}
-            placeholder="Add Upi Holder Name"
+            placeholder="Upi Holder Name"
             error={!addUpiIdsErrors.upiHolderName?.success}
             showIcon={!addUpiIdsErrors.upiHolderName?.success}
             helperText={
@@ -95,50 +95,40 @@ export const AddUpiIdDrawerBody: React.FC<AddUpiIdDrawerBodyProps> = ({
         </div>
         <div className="add-upi-id-drawer-body-content-input">
           <span className="add-upi-id-drawer-body-content-input-label primary-font-regular">
-            Add Phone Number<span style={{ color: 'red' }}>*</span>
+            Phone Number<span>*</span>
           </span>
           <ZoInputText
             name="phoneNumber"
             onBlur={(val) => handleUpiIdsChange('phoneNumber', val)}
-            placeholder="Add Phone Number"
+            startAdornment={
+              <span style={{ fontSize: '14px', color: '#000' }}>+91</span>
+            }
+            placeholder="Phone Number"
             error={!addUpiIdsErrors.phoneNumber?.success}
             showIcon={!addUpiIdsErrors.phoneNumber?.success}
             helperText={
               !addUpiIdsErrors.phoneNumber?.success &&
               addUpiIdsErrors.phoneNumber?.error
             }
+            inputType="number"
             helperTextProps={{
               style: {
                 color: 'red',
               },
             }}
-          />
-        </div>
-        {/* {addUpiIdsData.isBeneficiaryVerified && (
-          <div className="add-upi-id-drawer-body-content-input">
-            <span className="add-upi-id-drawer-body-content-input-label primary-font-regular">
-              Registered Name
-            </span>
-            <ZoInputText
-              name="registeredName"
-              disabled={true}
-              onBlur={() => {}}
-              value={companyName}
-              placeholder="Add Beneficiary"
-            />
-          </div>
-        )} */}
-        {/* <div className="add-upi-id-drawer-body-content-default">
-          <ZoSwitch
-            checked={addUpiIdsData.isDefaultUpi}
-            onClick={() => {
-              handleUpiIdsChange('isDefaultUpi', !addUpiIdsData.isDefaultUpi);
+            inputFieldProps={{
+              name: 'phoneNumber',
+              value: addUpiIdsData.phoneNumber,
+              onChange: (e: { target: { value: string } }) => {
+                const value = e.target.value
+                  .replace(/[^0-9\s]/g, '')
+                  .toUpperCase();
+                handleUpiIdsChange('phoneNumber', value);
+              },
+              maxLength: 10,
             }}
           />
-          <span className="add-upi-id-drawer-body-content-default-text primary-font-regular">
-            Set as Default UPI
-          </span>
-        </div> */}
+        </div>
       </div>
     </div>
   );

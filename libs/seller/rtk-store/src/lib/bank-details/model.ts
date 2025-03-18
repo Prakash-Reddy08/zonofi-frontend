@@ -9,13 +9,13 @@ export interface CreateBankAccountRequest {
     accountNumber?: string;
     accountHolderName?: string;
     bankName?: string;
-    ifscCode?: string;
+    IFSCCode?: string;
     isUsedForCashBack?: boolean;
     isUsedForSettlement?: boolean;
     isDefault?: boolean;
     notificationType?: PaymentNotificationtype;
     createdBy?: string;
-    cfa?: string;
+    cfaCode?: string;
   };
 }
 
@@ -32,6 +32,9 @@ export interface CreateUpiIdRequest {
     isDefault?: boolean;
     isVerified?: boolean;
     docs?: string;
+    notificationType?: PaymentNotificationtype;
+    createdBy?: string;
+    cfaCode?: string;
   };
 }
 
@@ -65,21 +68,5 @@ export interface DeleteUpiIdRequest {
 export enum PaymentNotificationtype {
   GeneratePaymentNotification = 'GeneratePaymentNotification',
   PaymentReminders = 'PaymentReminders',
-}
-
-
-export interface GetAccountsReponse {
-  bankAccounts: {
-    id: string;
-    bankName: string;
-    accountNumber: string;
-    accountHolderName: string;
-    ifscCode: string;
-  }[];
-  upiAccounts: {
-    id: string;
-    upiId: string;
-    mobileNo: string;
-    upiAccountHolderName: string;
-  }[];
+  All = 'All',
 }

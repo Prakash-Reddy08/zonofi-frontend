@@ -38,7 +38,7 @@ export const AddBankAccountDrawerBody: React.FC<
             Account Holder Name<span style={{ color: 'red' }}>*</span>
           </span>
           <ZoInputText
-            name=""
+            name="accountHolderName"
             error={!addBankDetailsErrors.accountHolderName?.success}
             onBlur={(val: string) => {
               handleBankDetailsChange('accountHolderName', val);
@@ -55,6 +55,14 @@ export const AddBankAccountDrawerBody: React.FC<
                 color: 'red',
               },
             }}
+            inputFieldProps={{
+              name: 'accountHolderName',
+              value: addBankDetailsData.accountHolderName,
+              onChange: (e: { target: { value: string } }) => {
+                const value = e.target.value.replace(/[^a-zA-Z\s]/g, '');
+                handleBankDetailsChange('accountHolderName', value);
+              },
+            }}
           />
         </div>
         <div className="add-bank-account-drawer-body-content-input">
@@ -62,7 +70,7 @@ export const AddBankAccountDrawerBody: React.FC<
             Account Number<span style={{ color: 'red' }}>*</span>
           </span>
           <ZoInputText
-            name=""
+            name="accountNumber"
             error={!addBankDetailsErrors.accountNumber?.success}
             onBlur={(val: string) => {
               handleBankDetailsChange('accountNumber', val);
@@ -80,6 +88,14 @@ export const AddBankAccountDrawerBody: React.FC<
                 color: 'red',
               },
             }}
+            inputFieldProps={{
+              name: 'accountNumber',
+              value: addBankDetailsData.accountNumber,
+              onChange: (e: { target: { value: string } }) => {
+                const value = e.target.value.replace(/[^0-9\s]/g, '');
+                handleBankDetailsChange('accountNumber', value);
+              },
+            }}
           />
         </div>
         <div className="add-bank-account-drawer-body-content-input">
@@ -87,7 +103,7 @@ export const AddBankAccountDrawerBody: React.FC<
             Confirm Account Number<span style={{ color: 'red' }}>*</span>
           </span>
           <ZoInputText
-            name=""
+            name="confirmAccountNumber"
             error={!addBankDetailsErrors.confirmAccountNumber?.success}
             onBlur={(val: string) => {
               handleBankDetailsChange('confirmAccountNumber', val);
@@ -104,6 +120,14 @@ export const AddBankAccountDrawerBody: React.FC<
                 color: 'red',
               },
             }}
+            inputFieldProps={{
+              name: 'confirmAccountNumber',
+              value: addBankDetailsData.confirmAccountNumber,
+              onChange: (e: { target: { value: string } }) => {
+                const value = e.target.value.replace(/[^0-9\s]/g, '');
+                handleBankDetailsChange('confirmAccountNumber', value);
+              },
+            }}
           />
         </div>
         <div className="add-bank-account-drawer-body-content-input">
@@ -111,7 +135,7 @@ export const AddBankAccountDrawerBody: React.FC<
             IFSC Code<span style={{ color: 'red' }}>*</span>
           </span>
           <ZoInputText
-            name=""
+            name="ifscCode"
             error={!addBankDetailsErrors.ifscCode?.success}
             onBlur={(val: string) => {
               handleBankDetailsChange('ifscCode', val);
@@ -129,8 +153,13 @@ export const AddBankAccountDrawerBody: React.FC<
               },
             }}
             inputFieldProps={{
-              style: {
-                textTransform: 'uppercase',
+              name: 'ifscCode',
+              value: addBankDetailsData.ifscCode,
+              onChange: (e: { target: { value: string } }) => {
+                const value = e.target.value
+                  .replace(/[^a-zA-Z0-9\s]/g, '')
+                  .toUpperCase();
+                handleBankDetailsChange('ifscCode', value);
               },
             }}
           />
@@ -140,7 +169,7 @@ export const AddBankAccountDrawerBody: React.FC<
             Bank Name<span style={{ color: 'red' }}>*</span>
           </span>
           <ZoInputText
-            name=""
+            name="bankName"
             onBlur={(val: string) => {
               handleBankDetailsChange('bankName', val);
             }}
@@ -158,22 +187,16 @@ export const AddBankAccountDrawerBody: React.FC<
                 color: 'red',
               },
             }}
-          />
-        </div>
-        {/* <div className="add-bank-account-drawer-body-content-default">
-          <ZoSwitch
-            checked={addBankDetailsData.isDefaultBankAccount}
-            onClick={() => {
-              handleBankDetailsChange(
-                'isDefaultBankAccount',
-                !addBankDetailsData.isDefaultBankAccount
-              );
+            inputFieldProps={{
+              name: 'bankName',
+              value: addBankDetailsData.bankName,
+              onChange: (e: { target: { value: string } }) => {
+                const value = e.target.value.replace(/[^a-zA-Z\s]/g, '');
+                handleBankDetailsChange('bankName', value);
+              },
             }}
           />
-          <span className="add-bank-account-drawer-body-content-default-text primary-font-regular">
-            Set as Default Bank Account
-          </span>
-        </div> */}
+        </div>
       </div>
     </div>
   );

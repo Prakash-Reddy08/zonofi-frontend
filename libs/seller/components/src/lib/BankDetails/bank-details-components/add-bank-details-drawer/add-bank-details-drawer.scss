@@ -29,6 +29,7 @@
     flex-direction: column;
     gap: 8px;
     background-color: #ecf0f5;
+    overflow: auto;
 
     &-content {
       padding: 16px;
