@@ -216,6 +216,7 @@ export interface ChannelDetails {
   marketingMessageLimitExhausted?: boolean;
   optedOut?: boolean;
   customerCode?: string;
+  lastVisitedTimeToken: string;
 }
 
 export interface ThreadTagListItem {
