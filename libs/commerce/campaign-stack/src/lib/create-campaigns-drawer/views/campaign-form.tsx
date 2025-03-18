@@ -294,7 +294,7 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
               <GetString text="Book Order" fontStyle="semibold" />
               <GetString
                 text="Display products with prices for buyer to place Order"
-                fontSize="14px"
+                fontSize="12px"
               />
             </div>
           </div>
@@ -328,7 +328,7 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
                 <GetString text="Book Enquiries" fontStyle="semibold" />
                 <GetString
                   text="Display products without prices for your buyers to enquire about prices"
-                  fontSize="14px"
+                  fontSize="12px"
                 />
               </div>
             </div>
@@ -490,7 +490,7 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
                   extraTitle={
                     <div>
                       <Tooltip title="Add ID">
-                        <img src={SHARED_SVGS?.Info} />
+                        <img src={SHARED_SVGS?.InfoIconBlack} />
                       </Tooltip>
                     </div>
                   }
@@ -514,7 +514,7 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
                   extraTitle={
                     <div>
                       <Tooltip title="Post ID">
-                        <img src={SHARED_SVGS?.Info} />
+                        <img src={SHARED_SVGS?.InfoIconBlack} />
                       </Tooltip>
                     </div>
                   }

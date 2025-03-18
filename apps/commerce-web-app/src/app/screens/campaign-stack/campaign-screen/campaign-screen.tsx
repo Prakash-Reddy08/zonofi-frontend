@@ -351,7 +351,7 @@ export const CampaignScreen: React.FC<{}> = () => {
                   borderTop: '1px solid #EEEFF2',
                   borderBottom: '1px solid #EEEFF2',
                 }}
-                wrapperClassName={'fixActionColumn custom-table'}
+                wrapperClassName={'fixActionColumn product-data-table'}
               />
             )}
           </div>
