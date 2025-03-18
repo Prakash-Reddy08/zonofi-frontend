@@ -478,7 +478,7 @@ const MessageTemplateView = forwardRef(
             lineHeight: '16px',
           }}
         >
-          {variant === 'sender' && (
+          {/* {variant === 'sender' && (
             <span style={{ gap: '2px' }}>
               <ChatSVGS.Eye
                 height={6}
@@ -493,7 +493,7 @@ const MessageTemplateView = forwardRef(
                 color={theme.text.secondary}
               />
             </span>
-          )}
+          )} */}
           {msgTime}
           {envelope?.message?.waConfig?.whatsappPhoneNo &&
             envelope?.message?.type === 'text' && (
@@ -657,9 +657,8 @@ const MessageTemplateView = forwardRef(
               }
 
               if (
-                !chatActionDrawer.msgId || 
-                (chatActionDrawer.msgId &&
-                chatActionDrawer.msgId !== dataKey)
+                !chatActionDrawer.msgId ||
+                (chatActionDrawer.msgId && chatActionDrawer.msgId !== dataKey)
               ) {
                 const res = await handleGetWaGroupMessages();
                 console.log(res);
