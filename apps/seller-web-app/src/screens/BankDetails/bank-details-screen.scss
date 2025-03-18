@@ -3,76 +3,14 @@
   background-color: #ffffff;
   border: 1px solid #d9d9d9;
   border-radius: 8px;
-  margin: 10px;
-
-  &-header {
-    display: flex;
-    padding: 24px 16px;
-    gap: 8px;
-
-    &-components {
-      display: flex;
-      flex: 1;
-      justify-content: space-between;
-      gap: 8px;
-
-      &-left {
-        display: flex;
-        flex-direction: column;
-        gap: 8px;
-        flex: 1;
-
-        &-heading {
-          font-size: 16px;
-          color: #000000;
-        }
-
-        &-subheading {
-          font-size: 14px;
-          color: #8c8c8c;
-        }
-      }
-
-      &-right {
-        cursor: pointer;
-        position: relative;
-
-        &-dropdown {
-          position: absolute;
-          padding: 8px 0px;
-          border-radius: 6px;
-          border: 1px solid #d9d9d9;
-          width: 200px;
-          top: 100%;
-          right: 0;
-          background-color: #ffffff;
-          z-index: 999;
-
-          &-item {
-            display: flex;
-            padding: 8px 16px;
-            border: 1px;
-            gap: 12px;
-            cursor: pointer;
-
-            &:hover {
-              background-color: #00000015;
-            }
-
-            &-active {
-              background-color: #00000010;
-              transform: scale(0.9);
-            }
-          }
-        }
-      }
-    }
-  }
+  margin: 10px 7px;
+  padding-bottom: 15px;
+  overflow: auto;
 
   &-tables {
     display: flex;
     flex-direction: column;
     gap: 16px;
-    padding: 0px 16px;
+    padding: 16px;
   }
 }
