@@ -75,7 +75,6 @@ export const CampaignFooter: React.FC<CampaignFooterProps> = ({
           <div className="campaign-product-footer-container">
             <GetString
               text={`${campaignData?.productsIds?.length} Products Selected`}
-              fontStyle="semibold"
               fontColor="#FFFFFF"
             />
             <span
@@ -103,11 +102,11 @@ export const CampaignFooter: React.FC<CampaignFooterProps> = ({
           //   style={{ cursor: 'pointer' }}
           // />
           <div className="campaign-customer-footer-container">
-          <GetString
-            text={`${campaignData?.totalCustomers} Customers Selected`}
-            fontStyle="semibold"
-          />
-             <span
+            <GetString
+              text={`${campaignData?.totalCustomers} Customers Selected`}
+              fontStyle="semibold"
+            />
+            <span
               className="campaign-product-footer-container-cleartitle"
               onClick={() =>
                 setCampaignData((prev) => ({ ...prev, customersIds: [] }))
@@ -146,7 +145,7 @@ export const CampaignFooter: React.FC<CampaignFooterProps> = ({
                 currentStep === 'Details'
                   ? 'Select Products'
                   : currentStep === 'Products'
-                  ? 'Proceed to Customers'
+                  ? 'Continue to select Customers'
                   : currentStep === 'Customers'
                   ? 'Go to Preview'
                   : currentStep === 'Preview'
