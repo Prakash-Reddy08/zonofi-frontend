@@ -138,7 +138,7 @@ export const InvoicesScreen: React.FC = () => {
   });
   const [sortDirection, setSortDirection] = useState('DESC');
   const [selectedInvoiceIds, setSelectedInvoiceIds] = useState<
-    { id: ''; docNumber: '', inviteId: '', amount: '', invoiceDate: '' }[]
+    { id: ''; docNumber: ''; inviteId: ''; amount: ''; invoiceDate: '' }[]
   >([]);
   const getSelectedIds = (key) => getSelectedFilterIds(appliedFilters, key);
   const getSelectedValues = (key) =>
@@ -376,7 +376,6 @@ export const InvoicesScreen: React.FC = () => {
     isBot?: boolean,
     onSuccess?: () => void
   ) => {
-
     try {
       const message: any = {
         ...data,
@@ -598,7 +597,7 @@ export const InvoicesScreen: React.FC = () => {
                 />
               )}
             </View>
-s
+
             <InvoiceDownloadAction
               selectedInvoiceIds={selectedInvoiceIds}
               setSelectedInvoiceIds={setSelectedInvoiceIds}

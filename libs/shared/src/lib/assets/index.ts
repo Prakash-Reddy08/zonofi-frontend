@@ -373,6 +373,7 @@ import Upi from './svgs/upi.svg';
 import { ReactComponent as CloudUpload } from './svgs/cloudUplaod.svg';
 import { ReactComponent as VerificationSuccess } from './svgs/verification-success.svg';
 import { ReactComponent as ErrorIconRed } from './svgs/error-icon-red.svg';
+import { ReactComponent as DownloadWhite } from './svgs/download-white.svg';
 import zoeyIcon from './svgs/zoey-icon.svg';
 import NoDataGraph from './pngs/no-data-graph.png';
 import FallbackIcon from './svgs/FallbackIcon.svg';
@@ -462,6 +463,7 @@ export const SHARED_SVGS = {
   ClockOut: ClockOut,
   CheckIn: CheckIn,
   DownloadBlue: DownloadBlue,
+  DownloadWhite: DownloadWhite,
   UploadIconBlue: UploadIconBlue,
   Pincode: Pincode,
   CityIcon: City,
