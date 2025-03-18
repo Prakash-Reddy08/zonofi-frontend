@@ -16,11 +16,13 @@ import React, { useState } from 'react';
 import { DrawerWrapper } from '../../drawer-wrapper';
 import './send-payment.scss';
 import {
+  SHARED_SVGS,
   Theme,
   ThemeContext,
   ToastType,
   TostMsg,
   colors,
+  globalStyles,
 } from '@zonofi/shared';
 import { COMMS_SVGS } from '../../../assets';
 import Icon from 'react-native-easy-icon';
@@ -31,6 +33,7 @@ import moment from 'moment';
 import { Toast } from '@zonofi/seller-design-system';
 import { DrawerHeader } from '../drawer-header';
 import { MessageType } from '@zonofi/common';
+import { GetString } from '@zonofi/zo-components';
 
 interface SendPaymentRequestMessage extends BotMessage {
   sendPaymentRequest: any;
@@ -72,6 +75,7 @@ export const ChatActionSendPaymentLink: React.FC<
   ];
   const { type } = currentChannelRes || {};
   const isIssue = type === ChannelTypeEnum.ISSUETHREAD;
+  const [selectedTab, setSelectedTab] = useState(0);
 
   const [openCard, setOpenCard] = useState(0);
   const [mode, setMode] = useState<{
@@ -164,35 +168,6 @@ export const ChatActionSendPaymentLink: React.FC<
     onPublishMessage(MessageType.PAYMENT, data, '', true, onCloseActionDrawer);
   };
 
-  const accordionData = [
-    {
-      title: 'Send payment request',
-      subtitle:
-        'Enter the invoice amount and send the payment request. You can also manage your QR code image from here to receive the payment.',
-      component: (
-        <RequestPayment
-          publishMessage={publishMessage}
-          selected={selected}
-          setSelected={setSelected}
-          setToastMsg={setToastMsg}
-        />
-      ),
-      showSearch: false,
-    },
-    {
-      title: 'Send payment request for the pending invoices',
-      subtitle: 'Select invoices and send the payment request.',
-      component: (
-        <PendingInvoiceList
-          onContinue={onContinue}
-          searchKey={searchKey}
-          setToastMsg={setToastMsg}
-        />
-      ),
-      showSearch: true,
-    },
-  ];
-
   return (
     <DrawerWrapper open={open} onClose={onCloseActionDrawer}>
       <main className="send-payment chat-drawer-main">
@@ -202,82 +177,79 @@ export const ChatActionSendPaymentLink: React.FC<
         />
         {mode.view === 'select' ? (
           <div className="accordion-list">
-            {accordionData.map(
-              ({ title, subtitle, component, showSearch }, index) => {
-                return (
-                  <>
-                    <div
-                      className="accordion-item"
-                      onClick={() => setOpenCard(index)}
-                      style={
-                        openCard === index ? styles.borderOpen : styles.border
-                      }
-                    >
-                      <div className="header-card">
-                        <div className="title">
-                          <div style={styles.accordionTitle}>{title}</div>
-                          <div style={styles.accordionSubtitle}>{subtitle}</div>
-                        </div>
-                        <div
-                          className="container"
-                          style={{ width: showSearch ? '50%' : '20%' }}
-                        >
-                          {showSearch && openCard === index && (
-                            <div className="search_bar">
-                              <COMMS_SVGS.Search className="icon" />
-                              <input
-                                onChange={(e) => {
-                                  setSearchKey(e.target.value);
-                                }}
-                                placeholder={'Search with invoice number'}
-                                style={theme.fontConfig.regular}
-                                value={searchKey}
-                              />
-                              {searchKey?.length !== 0 && (
-                                <COMMS_SVGS.CloseCross
-                                  className="close-icon"
-                                  onClick={() => setSearchKey('')}
-                                />
-                              )}
-                            </div>
-                          )}
-                          <Icon
-                            type="fontisto"
-                            name={
-                              index === openCard ? 'angle-up' : 'angle-down'
-                            }
-                            color={theme.secondary}
-                            size={20}
-                          />
-                        </div>
+            {selectedTab === 0 && (
+              <>
+                <RequestPayment
+                  publishMessage={publishMessage}
+                  selected={selected}
+                  invoiceCount={20}
+                  setSelected={setSelected}
+                  setToastMsg={setToastMsg}
+                />
+              </>
+            )}
+            {selectedTab === 1 && (
+              <>
+                <div className="accordion-item" style={styles.border}>
+                  <div className="header-card">
+                    <div className="title">
+                      <div style={styles.accordionTitle}>
+                        Send payment request for the pending invoices
                       </div>
-                      {openCard === index && (
-                        <div className="panel">{component}</div>
-                      )}
+                      <div style={styles.accordionSubtitle}>
+                        Select invoices and send the payment request.
+                      </div>
                     </div>
-                    {index !== accordionData.length - 1 && (
-                      <div style={styles.orText}>Or</div>
-                    )}
-                  </>
-                );
-              }
+                    <div className="container" style={{ width: '50%' }}>
+                      <div className="search_bar">
+                        <COMMS_SVGS.Search className="icon" />
+                        <input
+                          onChange={(e) => {
+                            setSearchKey(e.target.value);
+                          }}
+                          placeholder={'Search with invoice number'}
+                          style={theme.fontConfig.regular}
+                          value={searchKey}
+                        />
+                        {searchKey?.length !== 0 && (
+                          <COMMS_SVGS.CloseCross
+                            className="close-icon"
+                            onClick={() => setSearchKey('')}
+                          />
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                  <div className="panel">
+                    <PendingInvoiceList
+                      onContinue={onContinue}
+                      searchKey={searchKey}
+                      setToastMsg={setToastMsg}
+                    />
+                  </div>
+                </div>
+              </>
             )}
           </div>
         ) : (
           <div className="review-view">
-            <div style={styles.reviewHeader}>
+            <div
+              style={{
+                ...globalStyles.displayFlex,
+                ...globalStyles.flexRowAlCenter,
+              }}
+            >
               <div
                 style={{ marginRight: 8, cursor: 'pointer' }}
                 onClick={onBack}
               >
-                <Icon
-                  type="ionicon"
-                  name="chevron-back"
-                  color={theme.text.primary}
-                  size={20}
-                />
+                <img src={SHARED_SVGS.ArrowLeft} alt="" />
               </div>
-              Payment request for pending {mode.invoices.length} invoices
+              <GetString
+                text={`Payment request for pending ${mode.invoices.length} invoices`}
+                fontStyle="semibold"
+                fontSize="16px"
+              />
             </div>
             <div className="panel">
               <RequestPayment

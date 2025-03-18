@@ -380,7 +380,11 @@ import WhatsAppGrid from './pngs/whatsapp-grid.png';
 import BulbIcon from './svgs/bulb.svg';
 import ImgPlaceholder from './svgs/img-placeholder.svg';
 import { ReactComponent as DateIcon }  from './svgs/date.svg'
-import { ReactComponent as ThreadIcon } from './svgs/thread.svg'
+import { ReactComponent as ThreadIcon } from './svgs/thread.svg';
+import BankAvatar from './pngs/Bank.png'
+import QRAvatar from './pngs/qr.png';
+import BulletDefault from './svgs/bullet-default.svg';
+import BulletIcon from './svgs/bullet-icon.svg';
 
 export const SHARED_PNGS = {
   DefaultSize: DefaultSize,
@@ -395,12 +399,16 @@ export const SHARED_PNGS = {
   BankEmptyStateImage: BankEmptyStateImage,
   UpiEmptyStateImage: UpiEmptyStateImage,
   WhatsAppGrid: WhatsAppGrid,
+  BankAvatar,
+  QRAvatar
 };
 
 export const SHARED_SVGS = {
   ClickIcon: ClickIcon,
   ColumnIcon: ColumnIcon,
   BulbIcon,
+  BulletDefault,
+  BulletIcon,
   RoiIcon: RoiIcon,
   DownArrowBlue: DownArrowBlue,
   DateIcon,

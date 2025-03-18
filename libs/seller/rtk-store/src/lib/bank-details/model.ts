@@ -24,7 +24,7 @@ export interface CreateUpiIdRequest {
     sellerWorkspaceId: string;
   };
   body: {
-    id?: string
+    id?: string;
     workspaceId: string;
     upiId?: string;
     upiAccountHolderName?: string;
@@ -63,6 +63,23 @@ export interface DeleteUpiIdRequest {
 }
 
 export enum PaymentNotificationtype {
-  GeneratePaymentNotification = "GeneratePaymentNotification",
-  PaymentReminders = "PaymentReminders",
+  GeneratePaymentNotification = 'GeneratePaymentNotification',
+  PaymentReminders = 'PaymentReminders',
+}
+
+
+export interface GetAccountsReponse {
+  bankAccounts: {
+    id: string;
+    bankName: string;
+    accountNumber: string;
+    accountHolderName: string;
+    ifscCode: string;
+  }[];
+  upiAccounts: {
+    id: string;
+    upiId: string;
+    mobileNo: string;
+    upiAccountHolderName: string;
+  }[];
 }
