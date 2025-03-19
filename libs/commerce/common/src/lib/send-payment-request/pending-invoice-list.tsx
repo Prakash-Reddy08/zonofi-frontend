@@ -97,7 +97,6 @@ export const PendingInvoiceList: React.FC<PendingInvoiceListProps> = ({
     });
   };
 
-
   useEffect(() => {
     if (response?.isSuccess && response?.data) {
       setStartRecord(response?.data?.startRecord);
@@ -105,7 +104,7 @@ export const PendingInvoiceList: React.FC<PendingInvoiceListProps> = ({
       setTotalCount(response?.data?.totalInvoices);
     }
   }, [response]);
-  
+
   useEffect(() => {
     const payload: InvoiceRequest = {
       workspaceId: selectedPrincipal?.principalWorkspaceId || workspaceId,
@@ -246,13 +245,8 @@ export const PendingInvoiceList: React.FC<PendingInvoiceListProps> = ({
     }
   }, [downloadInvoiceResponse]);
   return response.isLoading ? (
-    <div
-      style={{
-        height: '100vh',
-        width: '100%',
-      }}
-    >
-      <TableSkeleton columnCount={5} />
+    <div className="pending-invoice-list">
+      <TableSkeleton columnCount={5} rowCount={21} />
     </div>
   ) : response?.isError ? (
     <span
@@ -264,7 +258,12 @@ export const PendingInvoiceList: React.FC<PendingInvoiceListProps> = ({
   ) : response?.data?.invoices?.length === 0 ? (
     <span
       className="comms-font-size-medium"
-      style={{ ...theme.fontConfig.regular, padding: 16 }}
+      style={{
+        ...theme.fontConfig.regular,
+        padding: 16,
+        alignSelf: 'center',
+        margin: 'auto',
+      }}
     >
       No invoices available for this customer
     </span>
