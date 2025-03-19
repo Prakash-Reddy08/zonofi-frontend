@@ -115,11 +115,6 @@ export const ZoAICockpit: React.FC<ZoAICockpitProps> = ({
               item?.kpi_name?.toLowerCase()?.includes(' sales per salesperson')
             ) {
               isCurrency = true;
-            }
-            if (
-              item &&
-              item?.kpi_name?.toLowerCase()?.includes('order value')
-            ) {
               kpi_value = kpi_value / 100;
             }
             return (
