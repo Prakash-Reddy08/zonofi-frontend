@@ -28,9 +28,7 @@ import {
   ChatActionViewPaymentDrawer,
   ViewWhatsappGroupMessagesDrawer,
 } from '@zonofi/communication-chats-stack';
-import {
-  ChatActionViewInvoiceDrawer
-} from '@zonofi/commerce-common';
+import { ChatActionViewInvoiceDrawer } from '@zonofi/commerce-common';
 import { useSearchParams } from 'react-router-dom';
 import { ThreadDetailsScreen } from '../thread-details-screen/thread-details-screen';
 import { MultiToast } from '@zonofi/seller-design-system';
@@ -78,8 +76,8 @@ export const ThreadsListScreen: React.FC = () => {
 
   const actionToastData = useAppSelector(getActionToastData);
 
-   React.useEffect(() => {
-    if(connectedWabaAccounts.length === 0) {
+  React.useEffect(() => {
+    if (connectedWabaAccounts.length === 0) {
       getConnectedWabaWahaAccounts({ sellerWorkspaceId });
     }
   }, []);
@@ -102,20 +100,33 @@ export const ThreadsListScreen: React.FC = () => {
     (thread) => thread.id === notFoundChannelId
   );
   useEffect(() => {
-    if (!isChannelFound) {
+    if (!isChannelFound && notFoundChannelId) {
       fetchChannelMetadataByIds([notFoundChannelId]);
     }
-  }, [notFoundChannelId]);
+  }, [notFoundChannelId, isChannelFound]);
 
-  const greaterThanChannelsFetchedForNotFoundChannel = useAppSelector(getGreaterThanChannelsFetchedForNotFoundChannel);
-  const lessThanChannelsFetchedForNotFoundChannel = useAppSelector(getLessThanChannelsFetchedForNotFoundChannel);
+  const greaterThanChannelsFetchedForNotFoundChannel = useAppSelector(
+    getGreaterThanChannelsFetchedForNotFoundChannel
+  );
+  const lessThanChannelsFetchedForNotFoundChannel = useAppSelector(
+    getLessThanChannelsFetchedForNotFoundChannel
+  );
 
   useEffect(() => {
-    if (isChannelFound && notFoundChannelId && !greaterThanChannelsFetchedForNotFoundChannel && !lessThanChannelsFetchedForNotFoundChannel) {
+    if (
+      isChannelFound &&
+      notFoundChannelId &&
+      !greaterThanChannelsFetchedForNotFoundChannel &&
+      !lessThanChannelsFetchedForNotFoundChannel
+    ) {
       fetchChannelMetadataByUpdatedTimeGreaterThan(isChannelFound.updatedAt);
       fetchChannelMetadataByUpdatedTimeLessThan(isChannelFound.updatedAt);
     }
-  }, [customerThreads, greaterThanChannelsFetchedForNotFoundChannel, lessThanChannelsFetchedForNotFoundChannel]);
+  }, [
+    customerThreads,
+    greaterThanChannelsFetchedForNotFoundChannel,
+    lessThanChannelsFetchedForNotFoundChannel,
+  ]);
 
   useEffect(() => {
     const handleResize = () => {
