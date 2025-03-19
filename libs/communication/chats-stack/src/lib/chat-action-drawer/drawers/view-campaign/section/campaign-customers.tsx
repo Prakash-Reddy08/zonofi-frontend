@@ -22,10 +22,6 @@ import { ListInputItemOptions, StringInputItemOptions } from '@zonofi/seller-rtk
 interface CampaignCustomersProps {
   setSelectedTab: React.Dispatch<React.SetStateAction<string>>;
   selectedTab: string;
-  tabs: {
-    tabName: string;
-    tabIcon: any;
-  }[];
   onAddCustomers: () => void;
   setPageSize: React.Dispatch<React.SetStateAction<number>>;
   setPageNo: React.Dispatch<React.SetStateAction<number>>;
@@ -51,7 +47,6 @@ interface CampaignCustomersProps {
 export const CampaignCustomers: React.FC<CampaignCustomersProps> = ({
   setSelectedTab,
   selectedTab,
-  tabs,
   onAddCustomers,
   columns,
   pageNo,
@@ -78,42 +73,6 @@ export const CampaignCustomers: React.FC<CampaignCustomersProps> = ({
     setPageNo(1);
   };
 
-  const customHeading = () => {
-    return (
-      <div style={{ display: 'flex' }}>
-        {tabs.map((tab) => (
-          <div
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              ...globalStyles.pL16,
-            }}
-          >
-            <CustomSvg
-              svg={tab.tabIcon}
-              height={16}
-              width={16}
-              colors={{
-                fill: selectedTab === tab?.tabName ? '#32A7E8' : '#000000',
-              }}
-            />
-            <GetString
-              text={tab?.tabName}
-              fontStyle={'bold'}
-              fontColor={tab.tabName === selectedTab ? '#2C9AD9' : '#626F86'}
-              onClick={() => setSelectedTab(tab?.tabName)}
-              style={{
-                cursor: 'pointer',
-                padding: '15.4px 8px',
-                borderBottom:
-                  tab?.tabName === selectedTab ? '2px solid #2C9AD9' : '',
-              }}
-            />
-          </div>
-        ))}
-      </div>
-    );
-  };
 
   const isUserPermittedToEditCampaign = useGetIsUserPermitted([
     'campaign_write',
@@ -128,7 +87,11 @@ export const CampaignCustomers: React.FC<CampaignCustomersProps> = ({
           //@ts-ignore
           ...(isUserPermittedToEditCampaign ? ['add'] : []),
         ]}
-        customHeading={customHeading()}
+        heading={{
+          text: 'Customers',
+          fontSize: 14,
+          styles: {marginLeft: 16}
+        }}
         customHeight={60}
         pagination={{
           startRecord: startRecord,

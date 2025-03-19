@@ -1225,6 +1225,7 @@
   "YOUR_LOCATION": "Your location",
   "YES_CHECK_IN": "Yes, Check-in",
   "CLOCKIN_HEADING_TEXT_TO_FILL_STOCK": "You have not clock-in yet.\n Clock-in first to fill the stock",
+  "COMPLETE_TRIP_CHECKOUT_AT_X": "Complete the trip by checking out at X.",
   "CHECKOUT_BEFORE_CLOCKOUT_PROMPT_X": "To complete your clock-out process, please ensure you check out at X before finishing your shift.",
   "CHECKOUT_BEFORE_CHECKIN_PROMPT_X_Y": "Before checking in at Y, please ensure you have successfully completed your check-out at X",
   "PURCHASE_INVOICE": "Purchase Invoice",
@@ -1233,8 +1234,8 @@
   "FREE_PRODUCT": "Free Product",
   "OFFER": "Offer",
   "ALL_TEMPLATES": "All",
-  "ONE_FORM": "One Form",
-  "CAROUSAL": "Carousal",
+  "ONE_FORM": "One Frame",
+  "CAROUSAL": "Carousel",
   "UNLOCKED": "Unlocked",
   "LOCKED": "Locked",
   "INVITED": "Invited",
@@ -1255,5 +1256,6 @@
   "REVIEW_PAYMENT": "Review Payment",
   "REJECT": "Reject",
   "ACTIVITY_DOWNLOAD": "Activity Download",
-  "SHARE_ACTIVITY_SUMMARY": "Share Activity Summary"
+  "SHARE_ACTIVITY_SUMMARY": "Share Activity Summary",
+  "FILL_MANDATORY_FIELD": "Fill the mandatory field"
 }

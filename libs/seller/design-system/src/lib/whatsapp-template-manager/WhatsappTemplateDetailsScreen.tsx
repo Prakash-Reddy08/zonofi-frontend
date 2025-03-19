@@ -2,12 +2,12 @@ import React, { useEffect, useMemo, useState } from 'react';
 import './whatsapp-templates-details.scss';
 import { WabaTemplatesDetailsHeader } from './components/WabaTemplateDetailsHeader';
 import { WabaTemplatesDetailsInformation } from './components/WabaTemplateDetailsInformation';
-import CustomHeader from '../custom-header/custom-header';
+import CustomHeader, { HeaderFeatures } from '../custom-header/custom-header';
 import {
   AllInclusiveTable,
   LinearGradientCard,
-  SHARED_SVGS,
   TableSkeleton,
+  CreateTemplate,
 } from '@zonofi/shared';
 import { AppliedSmartFilterView } from '../applied-smart-filter-view/applied-smart-filter-view';
 import { useWhatsappTemplate } from './components/useWhatsappTemplate';
@@ -19,6 +19,11 @@ import {
   updateSearchKey,
   useAppSelector,
   ListInputItemOptions,
+  getAppliedFilters,
+  getSelectedFilterIds,
+  Languages,
+  TemplateStatus,
+  TemplateCategory,
 } from '@zonofi/seller-rtk-store';
 import { TemplateSearchCard } from '../template-search-card/template-search-card';
 import { FetchBaseQueryError } from '@reduxjs/toolkit/dist/query';
@@ -36,7 +41,6 @@ export const WhatsappTemplateDetailsScreen: React.FC = () => {
   const searchText = useAppSelector(getSearchKey);
 
   const {
-    getRowData,
     columns,
     whatsappTemplateDrawer,
     setWhatsappTemplateDrawer,
@@ -57,6 +61,7 @@ export const WhatsappTemplateDetailsScreen: React.FC = () => {
     handleGetTemplateList,
     templateCustom,
     templateCustomResponse,
+    templateItemData,
     getStatusLabel,
     getColor,
     workspaceId,
@@ -66,7 +71,12 @@ export const WhatsappTemplateDetailsScreen: React.FC = () => {
     navgiteToWhatsapp,
     tableData,
     setTableData,
+    setWabaTemplateList,
   } = useWhatsappTemplate();
+
+  const appliedFilters = useAppSelector(getAppliedFilters);
+
+  const getSelectedIds = (key) => getSelectedFilterIds(appliedFilters, key);
 
   console.log('Initial Json : ', initialJson);
 
@@ -83,6 +93,12 @@ export const WhatsappTemplateDetailsScreen: React.FC = () => {
     title: '',
     msg: '',
     extraComponents: null,
+  });
+
+  const [appliedFiltersState, setAppliedFiltersState] = useState<any>({
+    status: [],
+    language: [],
+    category: [],
   });
 
   const [showSearchCard, setShowSearchCard] = useState<boolean>(false);
@@ -114,6 +130,7 @@ export const WhatsappTemplateDetailsScreen: React.FC = () => {
       <TemplateSearchCard
         selectedTab={selectedTab}
         updatedDate={updatedDate}
+        item={item}
         navigateToWhatsapp={navgiteToWhatsapp}
         whatsappTemplateDrawer={whatsappTemplateDrawer}
         setWhatsappTemplateDrawer={setWhatsappTemplateDrawer}
@@ -151,28 +168,28 @@ export const WhatsappTemplateDetailsScreen: React.FC = () => {
   const handleKeyEnter = () => {
     setShowSearchCard(false);
   };
-  const CreateTemplate = () => {
-    return (
-      <div
-        className="whatsapp-add-template"
-        onClick={() => {
-          setInitialJson({});
-          setWhatsappTemplateDrawer({
-            open: true,
-            screen: 'add',
-          });
-        }}
-      >
-        <img
-          src={SHARED_SVGS.AddCircle}
-          alt="plus icon"
-          width={20}
-          height={20}
-        />
-        <span className="whatsapp-add-template-text">Add Template</span>
-      </div>
-    );
-  };
+  // const CreateTemplate = () => {
+  //   return (
+  //     <div
+  //       className="whatsapp-add-template"
+  //       onClick={() => {
+  //         setInitialJson({});
+  //         setWhatsappTemplateDrawer({
+  //           open: true,
+  //           screen: 'add',
+  //         });
+  //       }}
+  //     >
+  //       <img
+  //         src={SHARED_SVGS.AddCircle}
+  //         alt="plus icon"
+  //         width={20}
+  //         height={20}
+  //       />
+  //       <span className="whatsapp-add-template-text">Add Template</span>
+  //     </div>
+  //   );
+  // };
 
   const handleError = (error: FetchBaseQueryError, title: string) => {
     if (error.status === 400) {
@@ -266,12 +283,45 @@ export const WhatsappTemplateDetailsScreen: React.FC = () => {
     }
   }, [wabaTemplateList, getTemplateListDataResponse.isLoading]);
 
+  useEffect(() => {
+    if (appliedFilters && appliedFilters?.listInputItem) {
+      setAppliedFiltersState(appliedFilters?.listInputItem);
+    }
+  }, [appliedFilters]);
+
+  useEffect(() => {
+    console.log('appliedFilters : ', appliedFilters);
+    const getSelectedStatus = getSelectedIds(
+      ListInputItemOptions.TemplateStatus
+    );
+    const getSelectedCategory = getSelectedIds(
+      ListInputItemOptions.TemplateCategory
+    );
+    const getSelectedLanguage = getSelectedIds(ListInputItemOptions.Language);
+    console.log('getSelectedStatus : ', getSelectedStatus);
+    console.log('getSelectedCategory : ', getSelectedCategory);
+    console.log('getSelectedCategory : ', getSelectedLanguage);
+
+    const filters = {
+      status: getSelectedStatus as TemplateStatus[],
+      language: getSelectedLanguage as Languages[],
+      category: getSelectedCategory as TemplateCategory[],
+    };
+
+    handleGetTemplateList(filters);
+
+    // if (appliedFilters?.)
+  }, [appliedFilters]);
+
   return (
     <>
-      <div className="waba-templates-details">
-        <WabaTemplatesDetailsHeader wabaTemplateList={wabaTemplateList} />
-        <WabaTemplatesDetailsInformation wabaTemplateList={wabaTemplateList} />
-
+      <div className="waba-super-admin-details">
+        <div className="waba-templates-details-top-container">
+          <WabaTemplatesDetailsHeader wabaTemplateList={wabaTemplateList} />
+          <WabaTemplatesDetailsInformation
+            wabaTemplateList={wabaTemplateList}
+          />
+        </div>
         <LinearGradientCard
           cardStyle={{
             marginTop: 12,
@@ -286,10 +336,14 @@ export const WhatsappTemplateDetailsScreen: React.FC = () => {
               right={[
                 'search',
                 'filter',
+                'break',
                 'refresh',
-                'columns',
-                'calendar',
-                'other',
+                'break',
+                // 'columns',
+                // 'calendar',
+                ...(selectedTab === 1
+                  ? (['other', 'break'] as HeaderFeatures[])
+                  : []),
                 'pagination',
               ]}
               tabs={{
@@ -343,7 +397,16 @@ export const WhatsappTemplateDetailsScreen: React.FC = () => {
                 placeholderText:
                   'Search by Template name, Template Category, Template Status',
               }}
-              extraJSXElements={selectedTab ? [<CreateTemplate />] : []}
+              extraJSXElements={
+                selectedTab
+                  ? [
+                      <CreateTemplate
+                        setInitialJson={setInitialJson}
+                        setWhatsappTemplateDrawer={setWhatsappTemplateDrawer}
+                      />,
+                    ]
+                  : []
+              }
             />
           </div>
           <AppliedSmartFilterView />
@@ -377,6 +440,7 @@ export const WhatsappTemplateDetailsScreen: React.FC = () => {
           templateCustom={templateCustom}
           templateCustomResponse={templateCustomResponse}
           updatedDate={updatedDate}
+          templateItemData={templateItemData}
         />
       </div>
       <Toast

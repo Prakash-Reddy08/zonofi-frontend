@@ -161,7 +161,7 @@ export const CampaignPreview: React.FC<CampaignPreviewProps> = ({
 
           <GetString
             text={'Total Products'}
-            fontColor="#afafaf"
+            fontColor="#8C8C8C"
             fontSize="12px"
             style={{ ...globalStyles.mT12 }}
           />
@@ -174,7 +174,7 @@ export const CampaignPreview: React.FC<CampaignPreviewProps> = ({
 
           <GetString
             text={'Total Customers'}
-            fontColor="#afafaf"
+            fontColor="#8C8C8C"
             fontSize="12px"
             style={{ ...globalStyles.mT12 }}
           />

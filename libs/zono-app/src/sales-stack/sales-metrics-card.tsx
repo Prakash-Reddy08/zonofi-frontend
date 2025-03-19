@@ -83,14 +83,14 @@ export const SalesMetricsCard: React.FC<Props> = ({
   const salesMatrics = [
     {
       label: Strings.TOTAL_CHECKINS,
-      value: padStartZero(visitsResponse.data?.visits.length || 0),
+      value: padStartZero(visitsResponse.data?.visits?.length || 0),
       textColor: colors['lightTheme'].orange,
       icon: <SVGS.LightGreySend />,
     },
     {
       label: Strings.ORDERS_PLACED,
       value: padStartZero(
-        visitsResponse.data?.visits.reduce(
+        visitsResponse.data?.visits?.reduce(
           (totaOrdersCnt, visit) =>
             totaOrdersCnt + (visit.activities?.orders?.length || 0),
           0

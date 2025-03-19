@@ -13,26 +13,36 @@ import {
   getCurrentChannel,
   ChannelTypeEnum,
   getCurrentChannelId,
+  getNotFoundChannelId,
+  getCustomerThreads,
+  getGreaterThanChannelsFetchedForNotFoundChannel,
+  getLessThanChannelsFetchedForNotFoundChannel,
+  useLazyGetConnectedUsersDataApiQuery,
+  getWorkspaceId,
+  getAllConnectedWabaAccounts,
 } from '@zonofi/seller-rtk-store';
 import './threads-list-screen.scss';
 import {
-  ChatActionViewInvoiceDrawer,
   ChatActionViewIssueThreadDrawer,
   ChatActionViewOrderDrawer,
   ChatActionViewPaymentDrawer,
   ViewWhatsappGroupMessagesDrawer,
 } from '@zonofi/communication-chats-stack';
+import { ChatActionViewInvoiceDrawer } from '@zonofi/commerce-common';
 import { useSearchParams } from 'react-router-dom';
 import { ThreadDetailsScreen } from '../thread-details-screen/thread-details-screen';
 import { MultiToast } from '@zonofi/seller-design-system';
 import { ChatActionType } from '@zonofi/common';
+
 import {
   AddChannelMembers,
-  ChannelDetailsDrawer,
   ChannelDetailsDrawerV2,
 } from '@zonofi/comms-channels-stack';
 import _ from 'lodash';
-import { SelectedTabEnum } from '@zonofi/shared';
+import {
+  useGetPaginatedThreadsList,
+  ChannelCustomType,
+} from '@zonofi/chats-common';
 
 export const ThreadsListScreen: React.FC = () => {
   const [detailsDrawerState, setDetailsDrawerState] = React.useState(false);
@@ -42,9 +52,11 @@ export const ThreadsListScreen: React.FC = () => {
   const listRefGroupMessages = useRef<HTMLDivElement | null>(null);
 
   const [viewportWidth, setViewportWidth] = React.useState(window.innerWidth);
-
+  const [getConnectedWabaWahaAccounts] = useLazyGetConnectedUsersDataApiQuery();
+  const sellerWorkspaceId = useAppSelector(getWorkspaceId);
   const [searchParams] = useSearchParams();
   const paramChannelId = searchParams.get('channelId');
+  const connectedWabaAccounts = useAppSelector(getAllConnectedWabaAccounts);
 
   const setDetailsDrawer = (val: boolean) => {
     setDetailsDrawerState(val);
@@ -64,11 +76,57 @@ export const ThreadsListScreen: React.FC = () => {
 
   const actionToastData = useAppSelector(getActionToastData);
 
+  React.useEffect(() => {
+    if (connectedWabaAccounts.length === 0) {
+      getConnectedWabaWahaAccounts({ sellerWorkspaceId });
+    }
+  }, []);
+
   useEffect(() => {
     if (paramChannelId) {
       dispatch(updateCurrentChannel(paramChannelId));
     }
   }, [paramChannelId]);
+
+  const {
+    fetchChannelMetadataByIds,
+    fetchChannelMetadataByUpdatedTimeGreaterThan,
+    fetchChannelMetadataByUpdatedTimeLessThan,
+  } = useGetPaginatedThreadsList(ChannelCustomType.CustomerThread);
+
+  const notFoundChannelId = useAppSelector(getNotFoundChannelId);
+  const customerThreads = useAppSelector(getCustomerThreads);
+  const isChannelFound = customerThreads?.find(
+    (thread) => thread.id === notFoundChannelId
+  );
+  useEffect(() => {
+    if (!isChannelFound && notFoundChannelId) {
+      fetchChannelMetadataByIds([notFoundChannelId]);
+    }
+  }, [notFoundChannelId, isChannelFound]);
+
+  const greaterThanChannelsFetchedForNotFoundChannel = useAppSelector(
+    getGreaterThanChannelsFetchedForNotFoundChannel
+  );
+  const lessThanChannelsFetchedForNotFoundChannel = useAppSelector(
+    getLessThanChannelsFetchedForNotFoundChannel
+  );
+
+  useEffect(() => {
+    if (
+      isChannelFound &&
+      notFoundChannelId &&
+      !greaterThanChannelsFetchedForNotFoundChannel &&
+      !lessThanChannelsFetchedForNotFoundChannel
+    ) {
+      fetchChannelMetadataByUpdatedTimeGreaterThan(isChannelFound.updatedAt);
+      fetchChannelMetadataByUpdatedTimeLessThan(isChannelFound.updatedAt);
+    }
+  }, [
+    customerThreads,
+    greaterThanChannelsFetchedForNotFoundChannel,
+    lessThanChannelsFetchedForNotFoundChannel,
+  ]);
 
   useEffect(() => {
     const handleResize = () => {

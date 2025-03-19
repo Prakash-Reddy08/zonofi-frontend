@@ -23,6 +23,7 @@ interface IThreadsTab {
   fromActivites?: boolean;
   size?: number;
   start?: number;
+  dataChannelId?: string;
 }
 
 const ThreadTag: React.FC<ThreadTagListItem> = ({
@@ -185,6 +186,7 @@ const ThreadsTabView: React.FC<IThreadsTab> = ({
   fromActivites = false,
   size,
   start,
+  dataChannelId,
 }) => {
   const {
     id: threadId,
@@ -217,6 +219,7 @@ const ThreadsTabView: React.FC<IThreadsTab> = ({
         height: size ? `${size}px` : undefined,
         transform: start ? `translateY(${start}px)` : undefined,
       }}
+      data-channel-id={threadId}
     >
       <div className="item-container">
         {type !== ChannelTypeEnum.ISSUETHREAD ? (

@@ -1,0 +1,47 @@
+.invoice-bulk-actions-dropdown {
+  position: relative;
+
+  &-trigger {
+    display: flex;
+    gap: 8px;
+    padding: 8px 12px;
+    border-radius: 4px;
+    color: rgb(44, 154, 217);
+    align-items: center;
+
+    &:hover {
+      background-color: #ebf6fd;
+    }
+  }
+
+  .dropdown-open {
+    background-color: #ebf6fd;
+  }
+
+  &-container {
+    position: absolute;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: max-content;
+    background-color: #fff;
+    border-radius: 4px;
+    box-shadow: 0px 0px 12px 0px #00000040;
+    padding: 4px 0px;
+    right: 0;
+    top: 45px;
+
+    &-item {
+      padding: 8px 16px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+
+      &:hover {
+        background-color: rgb(232, 244, 250);
+        color: rgb(120, 196, 239);
+      }
+    }
+  }
+}

@@ -68,6 +68,7 @@
   &-top {
     position: sticky;
     top: 0;
+    z-index: 200;
   }
   &-analytics-ab-test {
     display: flex;
@@ -101,7 +102,7 @@
   &-card-wrapper {
     display: flex;
     flex: 1;
-    padding: 32px;
+    padding: 16px;
   }
 
   &-card {

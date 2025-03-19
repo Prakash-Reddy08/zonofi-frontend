@@ -30,6 +30,7 @@ export type ColumnKey =
   | ZoeyPendingInvoiceColumnKey
   | PriceListColumnKey
   | PriceProductListColumnKey
+  | WabaUserReportColumnKey
   | ChatActionViewCampaignColumnKey
   | PrincipalReportsColumnKey
   | CustomerReportsColumnKey
@@ -358,9 +359,8 @@ export type WabaUserReportColumnKey =
   | 'principal'
   | 'wabaphonenumber'
   | 'wabaId'
-  | 'projectName'
+  | 'projectId'
   | 'currentVersion'
-  | 'newVersion'
   | 'action';
 
 export type AssignedCustomersColumnKey = 'customers' | 'roleAndExpiryDate';

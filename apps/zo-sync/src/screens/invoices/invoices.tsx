@@ -10,10 +10,12 @@ import {
   getWorkspaceId,
   ListErpUploadsStatus,
   useAppSelector,
+  useGetErpColumnMappingMutation,
   useLazyGetUploadBatchUploadQuery,
   useListErpUploadsMutation,
 } from '@zonofi/sync-store';
 import moment from 'moment';
+import { useNavigate } from 'react-router-dom';
 
 interface Invoice {
   invoiceNumber: string;
@@ -41,6 +43,11 @@ export const Invoices: React.FC = () => {
   const workspaceId = useAppSelector(getWorkspaceId);
   const [isOnline, setIsOnline] = useState(navigator.onLine);
   const erpSystemCode = useAppSelector(getSelectedErpType);
+    const [erpColumnMapping] = useGetErpColumnMappingMutation();
+  
+  const [isInvoiceMapped, setIsInvoiceMapped] = useState(false);
+  const [isPriceListMapped, setIsPriceListMapped] = useState(false);
+  const [isAllMapped, setIsAllMapped] = useState(false);
   const [invoiceRecords, setInvoiceRecords] = useState<Invoice[]>(() => {
     const savedInvoices = sessionStorage.getItem('invoices');
     return savedInvoices ? JSON.parse(savedInvoices) : [];
@@ -48,6 +55,7 @@ export const Invoices: React.FC = () => {
 
   const [loading, setLoading] = useState<boolean>(false);
   const popupRef = useRef<any>(null);
+   const navigate = useNavigate();
 
   const [statusFilter, setStatusFilter] = useState<
     'all' | 'failed' | 'successful'
@@ -490,7 +498,61 @@ export const Invoices: React.FC = () => {
     listInvoiceCall();
   }, []);
 
-  return (
+  useEffect(() => {
+    if (erpSystemCode !== 'CUSTOM') {
+      setIsInvoiceMapped(true);
+    } else {
+      const handleCheckCustomerMapping = async () => {
+        try {
+          const response = await erpColumnMapping({
+            params: {
+              master: 'INVOICE_INBOUND',
+              workspaceId,
+            },
+          }).unwrap();
+
+          setIsInvoiceMapped(response?.isMapped === true);
+        } catch (error) {
+          console.error('Error fetching CUSTOMER_MASTER mapping:', error);
+        }
+      };
+
+      handleCheckCustomerMapping();
+    }
+  }, [workspaceId, erpSystemCode]);
+
+  const handleNavigation = () => {
+    navigate('/home?screen=settings');
+  };
+
+  return !isInvoiceMapped ? (
+    <div className="top_notMapped">
+      <h2>Invoices</h2>
+      <div className="customerNotMapped">
+        <div className="icon_notMapped">
+          <img src={ZO_SVGS.invoices_notMapped} />
+        </div>
+        <div className="notMapped_text">
+          <h2>Invoice Masters Setup Pending</h2>
+          <h3>It seems you haven’t provided column mapping for Invoices.</h3>
+          <h3>
+            Go to{' '}
+            <span
+              onClick={handleNavigation}
+              style={{
+                color: '#32A7E8',
+                textDecoration: 'underline',
+                cursor: 'pointer',
+              }}
+            >
+              Settings Column Mapping
+            </span>{' '}
+            to set it up.
+          </h3>
+        </div>
+      </div>
+    </div>
+  ) : (
     <div className="masters">
       {erpSystemCode === 'TALLY' ? (
         <div className="masters_top_sec">

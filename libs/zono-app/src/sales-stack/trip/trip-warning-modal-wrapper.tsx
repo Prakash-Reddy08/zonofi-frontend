@@ -17,6 +17,7 @@ interface TripWarningModalWrapperProps {
   isLoading?: boolean;
   onButtonPress: () => void;
   onCloseModal?: () => void;
+  enablePanDownToClose?: boolean;
 }
 
 const IMAGE_HEIGHT = 228;
@@ -31,6 +32,7 @@ export const TripWarningModalWrapper = forwardRef(
       onButtonPress,
       isLoading = false,
       onCloseModal = () => {},
+      enablePanDownToClose = true,
     }: TripWarningModalWrapperProps,
     ref: Ref<BottomSheetModal>
   ) => {
@@ -58,6 +60,7 @@ export const TripWarningModalWrapper = forwardRef(
         ]}
         onBackdropPress={onCloseModal}
         onBackAction={onCloseModal}
+        enablePanDownToClose={enablePanDownToClose}
       >
         <BottomSheetView
           onLayout={handleContentLayout}

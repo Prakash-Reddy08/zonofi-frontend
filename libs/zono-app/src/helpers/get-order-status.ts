@@ -11,6 +11,7 @@ export const getOrderStatus = (status: string) => {
     case OrderStatusEnum.SUBMITTED_BY_SALES:
     case OrderStatusEnum.SUBMITTED_BY_CFA:
     case OrderStatusEnum.SUBMITTED:
+    case OrderStatusEnum.SUBMITTED_2:
       return Strings.TO_BE_ACCEPTED;
     case OrderStatusEnum.APPROVED:
     case OrderStatusEnum.APPROVED_BY_CFA:
