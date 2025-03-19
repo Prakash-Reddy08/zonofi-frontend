@@ -27,7 +27,6 @@
       "@zonofi/commerce-campaign-stack": [
         "libs/commerce/campaign-stack/src/index.ts"
       ],
-      //   "@zonofi/commerce-cart-stack": ["libs/commerce/cart-stack/src/index.ts"],
       "@zonofi/commerce-cfa-stack": ["libs/commerce/cfa-stack/src/index.ts"],
       "@zonofi/commerce-common": ["libs/commerce/common/src/index.ts"],
       "@zonofi/commerce-customers-stack": [
@@ -105,6 +104,7 @@
       "@zonofi/support": ["libs/support/src/index.ts"],
       "@zonofi/sync-components": ["libs/sync/sync-components/src/index.ts"],
       "@zonofi/sync-store": ["libs/sync/sync-store/src/index.ts"],
+      "@zonofi/test-stack": ["libs/seller/test-stack/src/index.ts"],
       "@zonofi/zo-components": ["libs/zo-components/src/index.ts"],
       "@zonofi/zono-app": ["libs/zono-app/src/index.ts"],
       "@zonofi/zono-money-design-system": [
