@@ -41,7 +41,7 @@ export const Templates: React.FC<TemplatesProps> = ({
     return template?.productView === 'LIST' ? (
       <div
         className="campaign-template-list-item"
-        style={{ backgroundImage: `url(${ChatSVGS.ChatBackground})` }}
+        style={{ backgroundImage: `url(${SHARED_SVGS.ChatBackground})` }}
         onClick={() => {
           setSelectedTemplate_ && setSelectedTemplate_(template);
           goBack && goBack();
@@ -115,7 +115,7 @@ export const Templates: React.FC<TemplatesProps> = ({
     ) : template?.productView === 'CUSTOM' ? (
       <div
         className="campaign-template-list-item"
-        style={{ backgroundImage: `url(${ChatSVGS.ChatBackground})` }}
+        style={{ backgroundImage: `url(${SHARED_SVGS.ChatBackground})` }}
         onClick={() => {
           setSelectedTemplate_ && setSelectedTemplate_(template);
           goBack && goBack();
@@ -162,7 +162,7 @@ export const Templates: React.FC<TemplatesProps> = ({
     ) : (
       <div
         className="campaign-template-list-item"
-        style={{ backgroundImage: `url(${ChatSVGS.ChatBackground})` }}
+        style={{ backgroundImage: `url(${SHARED_SVGS.ChatBackground})` }}
         onClick={() => {
           setSelectedTemplate_ && setSelectedTemplate_(template);
           goBack && goBack();

@@ -160,6 +160,13 @@ const IOSSwitch = styled(Switch)(({ theme }) => ({
   },
 }));
 
+interface DivisionProps{
+  code: string;
+  name: string;
+}
+type SelectedDivisions = {
+  [key: number]: DivisionProps[]; // Key is a number, value is an array of Division objects
+};
 interface OtherDetailsProps {
   formData: CompleteCustomerFormData;
   setFormData: (data: CompleteCustomerFormData) => void;
@@ -168,6 +175,8 @@ interface OtherDetailsProps {
   listDivisionAPIResponse: any;
   onBack: () => void;
   onContinue: () => void;
+  selectedDivisions: SelectedDivisions ;
+  setSelectedDivisions: (value: any) => void;
 }
 
 interface DivisionOption {
@@ -202,6 +211,8 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
   listDivisionAPIResponse,
   onBack,
   onContinue,
+  selectedDivisions,
+  setSelectedDivisions,
 }) => {
   // RTK Queries
 
@@ -215,6 +226,7 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
       label: string;
     }[]
   >([]);
+
   const [shippingStateOptions, setShippingStateOptions] = useState<
     {
       value: string;
@@ -402,6 +414,13 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
 
   React.useEffect(() => {
     onOpenCFADropdown();
+  }, []);
+
+  useEffect(() => {
+    if (formData.allCfa && !Array.isArray(formData?.allCfa)) {
+      console.log(formData?.allCfa, 'calling useEffect');
+      setSelectedDivisions(formData?.allCfa);
+    }
   }, []);
 
   // Add debounced search effect
@@ -1001,7 +1020,12 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
               onDeleteCfa={onDeleteCfa} // Handler for deleting CFA
               formData={formData} // Pass current form data
             /> */}
-            <CfaDivision formData={formData} setFormData={setFormData} />
+            <CfaDivision
+              formData={formData}
+              setFormData={setFormData}
+              setSelectedDivisions={setSelectedDivisions}
+              selectedDivisions={selectedDivisions}
+            />
           </section>
         </div>
       )}

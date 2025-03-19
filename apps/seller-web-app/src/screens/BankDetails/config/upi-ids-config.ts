@@ -5,18 +5,17 @@ export const upiIdsConfig: Record<any, ColumnConfig> = {
     name: 'S.no',
   },
   upiId: {
-    name: 'Bank Name',
-    field: 'textWithImage',
+    name: 'Upi Id',
+    // field: 'textWithImage',
   },
   phoneNumber: {
     name: 'Phone Number',
   },
-  accountHolderName: {
-    name: 'Account Holder Name',
+  upiHolderName: {
+    name: 'Upi Account Holder Name',
   },
   actions: {
     name: 'Actions',
     alignment: 'flex-end',
-    field: 'component',
   },
 };

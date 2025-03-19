@@ -158,17 +158,17 @@ const AppNavigator: React.FC = () => {
       try {
         pubnub.setUUID(userId);
 
-        const inboundChannel = `${userId}_inbound_v1`;
-
-        pubnub.subscribe({
-          channels: [`${userId}_zonofi_alerts`, inboundChannel],
-          channelGroups: channelGroups,
-        });
+        if (channelGroups.length === 0) {
+          pubnub.subscribe({
+            channels: [],
+            channelGroups: channelGroups,
+          });
+        }
       } catch (e) {
         console.error(e);
       }
     }
-  }, [pubnub, userId]);
+  }, [channelGroups, userId]);
 
   if (location.pathname === ALL_ROUTES.CHANNEL_INVITE_ACCEPT.path) {
     const searchParams = new URLSearchParams(location.search);

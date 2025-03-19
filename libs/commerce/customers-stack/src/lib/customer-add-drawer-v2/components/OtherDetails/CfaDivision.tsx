@@ -31,11 +31,6 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { CompleteCustomerFormData } from '../../types';
 
-interface Division {
-  code: string;
-  name: string;
-}
-
 interface Supplier {
   cfaCode: any;
   id: number;
@@ -84,18 +79,29 @@ const IOSSwitch = styled(Switch)(({ theme }) => ({
   },
 }));
 
+interface Division {
+  code: string;
+  name: string;
+}
+
+type SelectedDivisions = {
+  [key: number]: Division[]; // Key is a number, value is an array of Division objects
+};
 interface cfaDivisionProps {
   formData: CompleteCustomerFormData;
   setFormData: (data: CompleteCustomerFormData) => void;
+  setSelectedDivisions: (value: any) => void;
+  selectedDivisions: SelectedDivisions;
 }
 
-const CfaDivision: React.FC<cfaDivisionProps> = ({ formData, setFormData }) => {
+const CfaDivision: React.FC<cfaDivisionProps> = ({
+  formData,
+  setFormData,
+  selectedDivisions,
+  setSelectedDivisions,
+}) => {
   const [searchTerm, setSearchTerm] = useState('');
   const [expandedSupplier, setExpandedSupplier] = useState<number | null>(null);
-  const [selectedDivisions, setSelectedDivisions] = useState<{
-    [key: number]: Division[];
-  }>({});
-
   const [activeFilter, setActiveFilter] = useState('all'); // "all", "unlocked", "locked"
   const [selectedSuppliers, setSelectedSuppliers] = useState<number>(0);
   const [isSwitchEnabled, setIsSwitchEnabled] = useState<boolean>(false);
@@ -132,12 +138,6 @@ const CfaDivision: React.FC<cfaDivisionProps> = ({ formData, setFormData }) => {
     }
     return hash;
   };
-
-  useEffect(() => {
-    if (formData.allCfa) {
-      setSelectedDivisions(formData?.allCfa);
-    }
-  }, []);
 
   useEffect(() => {
     if (cfaSearchAPIResponse.isSuccess) {
@@ -403,7 +403,10 @@ const CfaDivision: React.FC<cfaDivisionProps> = ({ formData, setFormData }) => {
       .filter((item) => item !== null);
     setFormData({
       ...formData,
-      allCfa: filteredSelectedDivisions,
+      allCfa:
+        filteredSelectedDivisions?.length > 0
+          ? filteredSelectedDivisions
+          : formData?.allCfa,
     });
   }, [selectedDivisions]);
 
@@ -635,7 +638,6 @@ const CfaDivision: React.FC<cfaDivisionProps> = ({ formData, setFormData }) => {
                   }}
                 >
                   <div className="listitems_data">
-                  
                     <Checkbox
                       edge="start"
                       checked={
