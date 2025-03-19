@@ -41,6 +41,7 @@ interface WabaTemplateDetailsProps {
   templateCustomResponse: any;
   updatedDate: string;
   templateItemData: any;
+  wabaUser: string;
 }
 
 export const WabaTemplateDetails: React.FC<WabaTemplateDetailsProps> = ({
@@ -54,6 +55,7 @@ export const WabaTemplateDetails: React.FC<WabaTemplateDetailsProps> = ({
   templateCustomResponse,
   updatedDate,
   templateItemData,
+  wabaUser,
 }) => {
   console.log('Received Initial Json : ', initialJson);
   const {
@@ -190,7 +192,7 @@ export const WabaTemplateDetails: React.FC<WabaTemplateDetailsProps> = ({
           {
             type: ComponentTypeEnum.BODY,
             text: '',
-            example: { body_text: [['']] },
+            example: { body_text: [] },
           },
         ])
       );
@@ -337,7 +339,7 @@ export const WabaTemplateDetails: React.FC<WabaTemplateDetailsProps> = ({
               Template Preview
             </div>
             <div className="template-right-container-details-preview">
-              <TemplatePreview />
+              <TemplatePreview wabaUser={wabaUser} />
             </div>
           </div>
         </div>
