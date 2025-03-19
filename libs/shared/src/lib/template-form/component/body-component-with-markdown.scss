@@ -18,19 +18,54 @@
   }
 }
 
-.formatting-buttons {
+.formatting-buttons-container {
   display: flex;
   align-items: center;
-  justify-content: center;
-  width: 24px;
-  cursor: pointer;
-  box-sizing: border-box;
-  padding-inline: 4px;
-  font: 'Anuphan';
-  font-size: 20px;
-  line-height: 28px;
-  font-weight: 600;
-  color: black;
+  gap: 2px;
+  position: relative;
+
+  .emoji-picker-container {
+    display: flex;
+    top: 30px;
+    left: 30px;
+    position: absolute;
+    width: 380px;
+    z-index: 15;
+
+    .EmojiPickerReact {
+      padding: 5px;
+      --epr-emoji-size: 16px;
+      --epr-category-navigation-button-size: 16px;
+      .epr-emoji-category-label {
+        font-size: 16px;
+        line-height: 20px;
+        height: 22px;
+      }
+      .epr-category-nav {
+        padding: 6px 8px 6px 8px;
+      }
+    }
+  }
+
+  .formatting-buttons {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    cursor: pointer;
+    box-sizing: border-box;
+    padding-inline: 4px;
+    font: 'Anuphan';
+    font-size: 20px;
+    line-height: 28px;
+    font-weight: 600;
+    color: black;
+
+    &-Emoji {
+      display: flex;
+      position: relative;
+    }
+  }
 }
 
 .highlighted-variable {

@@ -792,130 +792,6 @@ export const TemplateForm: React.FC<TemplateFormProps> = ({
         </div>
 
         {/* Body Component */}
-        {/* <div
-          style={{
-            display: 'flex',
-            flexDirection: 'column',
-            gap: '24px',
-            alignItems: 'flex-start',
-            background: 'white',
-            padding: '16px',
-            boxShadow: '0px 1px 4px 0px rgba(0, 0, 0, 0.16)',
-            borderRadius: '8px',
-            boxSizing: 'border-box',
-            width: '100%',
-          }}
-        >
-          <div
-            style={{
-              display: 'flex',
-              width: '100%',
-              flexDirection: 'column',
-              gap: '16px',
-              alignItems: 'flex-start',
-              fontSize: '16px',
-              lineHeight: '22px',
-            }}
-          >
-            <div
-              style={{
-                display: 'flex',
-                flexDirection: 'column',
-                gap: '2px',
-                alignItems: 'flex-start',
-              }}
-            >
-              <span
-                className="primary-font-semibold"
-                style={{ fontSize: '16px', lineHeight: '22px' }}
-              >
-                Body
-              </span>
-              <span style={{ fontSize: '14px', lineHeight: '20px' }}>
-                Enter the text for your message in the language that you’ve
-                selected.
-              </span>
-            </div>
-            <ZoInputTextArea
-              onChange={(e) =>
-                handleTextChange(
-                  components.findIndex(
-                    (c) => c.type === ComponentTypeEnum.BODY
-                  ),
-                  e.target.value
-                )
-              }
-              disabled={isComponentDisabled}
-              required={!isViewMode}
-              placeholder={`Enter text in ${
-                templateLanguage === 'en' ? 'english' : 'hindi'
-              }`}
-              value={
-                foundComponentBody &&
-                ('text' in foundComponentBody ? foundComponentBody?.text : '')
-              }
-            />
-          </div>
-          <Typography variant="subtitle2" gutterBottom mt={2}>
-            Body Examples
-          </Typography>
-          {getExamples(
-            components.find(
-              (c) => c.type === ComponentTypeEnum.BODY
-            ) as ComponentType,
-            'body'
-          )?.map((example, exampleIndex) => (
-            <Box key={exampleIndex} display="flex" alignItems="center" mb={1}>
-              <TextField
-                fullWidth
-                label={`Example ${exampleIndex + 1}`}
-                value={example}
-                onChange={(e) =>
-                  handleBodyExampleChange(
-                    components.findIndex(
-                      (c) => c.type === ComponentTypeEnum.BODY
-                    ),
-                    exampleIndex,
-                    e.target.value
-                  )
-                }
-                variant="outlined"
-                size="small"
-                disabled={isComponentDisabled}
-              />
-              {!isComponentDisabled && (
-                <IconButton
-                  color="error"
-                  onClick={() =>
-                    removeBodyExample(
-                      components.findIndex(
-                        (c) => c.type === ComponentTypeEnum.BODY
-                      ),
-                      exampleIndex
-                    )
-                  }
-                >
-                  <DeleteIcon />
-                </IconButton>
-              )}
-            </Box>
-          ))}
-          {!isComponentDisabled && (
-            <Button
-              startIcon={<AddIcon />}
-              variant="outlined"
-              size="small"
-              onClick={() =>
-                addBodyExample(
-                  components.findIndex((c) => c.type === ComponentTypeEnum.BODY)
-                )
-              }
-              sx={{ mt: 1 }}
-            >
-              Add Example
-            </Button>
-          )}
-        </div> */}
         <BodyComponentWithMarkdown
           componentIndex={components.findIndex(
             (c) => c.type === ComponentTypeEnum.BODY
@@ -933,7 +809,7 @@ export const TemplateForm: React.FC<TemplateFormProps> = ({
         />
 
         {/* Header Component */}
-        <Grid item xs={12}>
+        {/* <Grid item xs={12}>
           <Box mb={3} p={2} border={1} borderColor="divider" borderRadius={1}>
             <Typography variant="subtitle1" gutterBottom>
               Header
@@ -1080,10 +956,10 @@ export const TemplateForm: React.FC<TemplateFormProps> = ({
               </Button>
             )}
           </Box>
-        </Grid>
+        </Grid> */}
 
         {/* Footer Component */}
-        <Grid item xs={12}>
+        {/* <Grid item xs={12}>
           <Box mb={3} p={2} border={1} borderColor="divider" borderRadius={1}>
             <Typography variant="subtitle1" gutterBottom>
               Footer
@@ -1111,10 +987,10 @@ export const TemplateForm: React.FC<TemplateFormProps> = ({
               required={isAddMode || isEditMode}
             />
           </Box>
-        </Grid>
+        </Grid> */}
 
         {/* Buttons Component */}
-        <Grid item xs={12}>
+        {/* <Grid item xs={12}>
           <Box mb={3} p={2} border={1} borderColor="divider" borderRadius={1}>
             <Typography variant="subtitle1" gutterBottom>
               Buttons
@@ -1273,7 +1149,7 @@ export const TemplateForm: React.FC<TemplateFormProps> = ({
               </Box>
             ))}
           </Box>
-        </Grid>
+        </Grid> */}
       </div>
     </div>
   );

@@ -12,13 +12,17 @@ import {
 import { SHARED_SVGS } from '../../assets';
 import { ZoInputText } from '@zonofi/zo-components';
 import Highlighter from 'react-highlight-words';
+import { useOuterClick } from '../../helpers';
 
 // Sample variable options - you can replace this with your actual data
 const variableOptions = [
   { name: 'Custom Contact Name', value: 'custom_contact_name' },
   { name: 'Custom Firm Name', value: 'custom_firm_name' },
-  { name: 'First Name', value: 'first_name' },
-  { name: 'Last Name', value: 'last_name' },
+  { name: 'Seller Firm Name', value: 'seller_firm_name' },
+  { name: 'Seller Waba Name', value: 'seller_waba_name' },
+  { name: 'Seller WABA link', value: 'seller_waba_link' },
+  { name: 'Campaign Name', value: 'campaign_name' },
+  { name: 'Custom', value: 'custom' },
 ];
 
 export const BodyComponentWithMarkdown: React.FC<{
@@ -63,9 +67,13 @@ export const BodyComponentWithMarkdown: React.FC<{
   const [variableAnchorEl, setVariableAnchorEl] = useState<any>(null);
   const [emojiAnchorEl, setEmojiAnchorEl] = useState<any>(null);
   const [cursorPosition, setCursorPosition] = useState<any>(null);
+  const [isEmojiPickerOpen, setIsEmojiPickerOpen] = useState<boolean>(false);
   const editorRef = useRef<any>(null);
   const textAreaRef = useRef<HTMLTextAreaElement>(null);
-  const [isEmojiPickerOpen, setIsEmojiPickerOpen] = useState<boolean>(false);
+  const pickerRef = useOuterClick((event) => {
+    if ((event.target as Element).closest('.formatting-buttons-Emoji')) return;
+    setIsEmojiPickerOpen(false);
+  });
 
   // Get all examples from the current body component
   const examples = getExamples(
@@ -146,7 +154,6 @@ export const BodyComponentWithMarkdown: React.FC<{
       markdownValue?.substring(end);
     setMarkdownValue(newValue);
 
-    // Set cursor after the inserted formatting
     setTimeout(() => {
       textarea?.focus();
       textarea?.setSelectionRange(
@@ -156,7 +163,6 @@ export const BodyComponentWithMarkdown: React.FC<{
     }, 0);
   };
 
-  // Handle variable button click
   const handleVariableButtonClick = (event) => {
     const textarea = textAreaRef?.current;
     if (textarea) {
@@ -164,32 +170,21 @@ export const BodyComponentWithMarkdown: React.FC<{
         start: textarea?.selectionStart,
         end: textarea?.selectionEnd,
       });
-
-      // Insert opening braces at cursor position
-      const newValue =
-        markdownValue.substring(0, textarea?.selectionStart + 1) +
-        '{{' +
-        markdownValue.substring(textarea?.selectionEnd + 1);
-      setMarkdownValue(newValue);
-
-      // Open popover
-      setVariableAnchorEl(event?.currentTarget);
+      setVariableAnchorEl(textarea);
     }
   };
 
-  // Handle emoji button click
   const handleEmojiButtonClick = (event) => {
     setIsEmojiPickerOpen(true);
     setEmojiAnchorEl(event?.currentTarget);
   };
 
-  // Handle emoji selection
   const handleEmojiSelect = (emoji) => {
     try {
       const textarea = textAreaRef?.current;
       if (textarea) {
         const start = textarea?.selectionStart;
-        const emojiText = emoji?.emoji || '😀'; // Fallback emoji if emoji.emoji is undefined
+        const emojiText = emoji?.emoji || '😀';
         const newValue =
           markdownValue?.substring(0, start) +
           emojiText +
@@ -199,8 +194,6 @@ export const BodyComponentWithMarkdown: React.FC<{
         setEmojiAnchorEl(null);
         setIsEmojiPickerOpen(false);
 
-        // Correctly set cursor position after the emoji
-        // Run this after state update with a slight delay
         setTimeout(() => {
           textarea?.focus();
           const newPosition = start + emojiText.length;
@@ -212,43 +205,91 @@ export const BodyComponentWithMarkdown: React.FC<{
     }
   };
 
-  // This function will apply bold formatting to variables and will be called when variables are added
   const applyBoldToVariables = (text: string): string => {
-    // Look for variables that aren't already bold
     const regex = /(?<!\*\*)\{\{([^}]+)\}\}(?!\*\*)/g;
     return text?.replace(regex, '**{{$1}}**');
   };
-  // Handle variable selection
+
   const handleVariableSelection = (
     variableName: string,
     variableValue: string
   ) => {
     if (cursorPosition) {
-      // Complete the variable syntax by adding closing braces
-      // Add the variable with formatting
       const variableText = `{{${variableName
         ?.split(' ')
         .join('_')
         .toLowerCase()}}}`;
       const newValue =
         markdownValue?.substring(0, cursorPosition?.start) +
-        applyBoldToVariables(variableText) + // Apply bold directly
-        markdownValue?.substring(cursorPosition?.start + 2); // +2 for the already inserted {{
+        applyBoldToVariables(variableText) +
+        markdownValue?.substring(cursorPosition?.start);
       setMarkdownValue(newValue);
 
-      // Add this variable to examples if it doesn't exist
       const existingVariableIndex = examples?.findIndex(
         (example) => example && example?.includes(variableValue)
       );
 
       if (existingVariableIndex === -1) {
         addBodyExample(componentIndex);
-        // Set the variable name and value in the new example
         const newExampleIndex = examples?.length;
         handleBodyExampleChange(componentIndex, newExampleIndex, variableValue);
       }
 
       setVariableAnchorEl(null);
+    }
+  };
+
+  const isCursorInVariable = (position: number) => {
+    const variables = extractVariables(markdownValue);
+    const regex = /\{\{([^}]+)\}\}/g;
+    let match;
+
+    while ((match = regex.exec(markdownValue)) !== null) {
+      const start = match.index;
+      const end = start + match[0].length;
+      if (position >= start && position <= end) {
+        return true;
+      }
+    }
+    return false;
+  };
+
+  const handleTextAreaKeyDown = (e: React.KeyboardEvent) => {
+    const textarea = textAreaRef?.current;
+    if (!textarea) return;
+
+    const cursorPos = textarea.selectionStart;
+    const isInVariable = isCursorInVariable(cursorPos);
+
+    if (['{', '/'].includes(e?.key)) {
+      e.preventDefault();
+      if (!isInVariable) {
+        setCursorPosition({
+          start: cursorPos,
+          end: cursorPos,
+        });
+        setVariableAnchorEl(textarea);
+      }
+    }
+
+    if (
+      isInVariable &&
+      !['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(e.key)
+    ) {
+      e.preventDefault();
+    }
+  };
+
+  const handleTextAreaChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
+    const newValue = e.target.value;
+    const textarea = textAreaRef.current;
+    if (!textarea) return;
+
+    const cursorPos = textarea.selectionStart;
+    const isInVariable = isCursorInVariable(cursorPos - 1);
+
+    if (!isInVariable) {
+      setMarkdownValue(newValue);
     }
   };
 
@@ -263,7 +304,10 @@ export const BodyComponentWithMarkdown: React.FC<{
         }}
       >
         <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '2px' }}>
+          <div
+            className="formatting-buttons-container"
+            style={{ display: 'flex', alignItems: 'center', gap: '2px' }}
+          >
             <div
               className="formatting-buttons"
               onClick={() => applyFormatting('bold')}
@@ -292,7 +336,7 @@ export const BodyComponentWithMarkdown: React.FC<{
               <s>S</s>
             </div>
             <div
-              className="formatting-buttons"
+              className="formatting-buttons formatting-buttons-Emoji"
               onClick={handleEmojiButtonClick}
               style={{
                 ...(isComponentDisabled ? { cursor: 'not-allowed' } : {}),
@@ -300,6 +344,41 @@ export const BodyComponentWithMarkdown: React.FC<{
             >
               <Emoji unified="1f60a" size={20} />
             </div>
+            {/* Emoji Picker Popover */}
+            {/* <Popover
+                open={Boolean(emojiAnchorEl)}
+                anchorEl={emojiAnchorEl}
+                onClose={() => setEmojiAnchorEl(null)}
+                anchorOrigin={{
+                  vertical: 'bottom',
+                  horizontal: 'left',
+                }}
+                transformOrigin={{
+                  vertical: 'top',
+                  horizontal: 'right',
+                }}
+                sx={{
+                  '& .MuiPaper-root': {
+                    display: 'contents',
+                    borderRadius: '10px',
+                  },
+                }}
+              > */}
+            <div className="emoji-picker-container" ref={pickerRef}>
+              <EmojiPicker
+                categories={[]}
+                width={264}
+                height={240}
+                open={isEmojiPickerOpen}
+                previewConfig={{
+                  showPreview: false,
+                }}
+                onEmojiClick={handleEmojiSelect}
+                lazyLoadEmojis={true}
+                className="primary-font-semibold"
+              />
+            </div>
+            {/* </Popover> */}
           </div>
           <div
             style={{
@@ -435,23 +514,18 @@ export const BodyComponentWithMarkdown: React.FC<{
       return { text: newText, cursorPos: newCursorPos };
     };
 
-    // Only apply the formatting if the text has changed and contains variables
+    // Do not allow formatting or inputs if inside a variable
     if (markdownValue && markdownValue.includes('{{')) {
       const textarea = textAreaRef?.current;
       const cursorPos = textarea?.selectionStart || 0;
-
       const { text: formattedText, cursorPos: newCursorPos } =
         formatVariablesInText(markdownValue, cursorPos);
 
-      // Only update if the formatting actually changed something
       if (formattedText !== markdownValue) {
         setMarkdownValue(formattedText);
-
-        // Restore cursor position after state update
         setTimeout(() => {
           if (textarea) {
             textarea.focus();
-            // Use the calculated new cursor position
             textarea.setSelectionRange(newCursorPos, newCursorPos);
           }
         }, 0);
@@ -595,9 +669,8 @@ export const BodyComponentWithMarkdown: React.FC<{
                     : { border: '1px solid #d9d9d9' }),
                 }}
                 value={markdownValue}
-                onChange={(e) => {
-                  setMarkdownValue(e.target.value);
-                }}
+                onChange={handleTextAreaChange}
+                onKeyDown={handleTextAreaKeyDown}
                 onFocus={() => setIsFocused(true)}
                 onBlur={() => setIsFocused(false)}
                 disabled={isComponentDisabled || markdownValue?.length > 1024}
@@ -708,7 +781,7 @@ export const BodyComponentWithMarkdown: React.FC<{
                         );
                         setMarkdownValue(newText);
                       }}
-                      disabled={isViewMode}
+                      disabled={true}
                       varient="outlined"
                       customZoInputContainerStyle={{
                         display: 'flex',
@@ -785,30 +858,6 @@ export const BodyComponentWithMarkdown: React.FC<{
             </ListItem>
           ))}
         </List>
-      </Popover>
-
-      {/* Emoji Picker Popover */}
-      <Popover
-        open={Boolean(emojiAnchorEl)}
-        anchorEl={emojiAnchorEl}
-        onClose={() => setEmojiAnchorEl(null)}
-        anchorOrigin={{
-          vertical: 'bottom',
-          horizontal: 'left',
-        }}
-      >
-        <EmojiPicker
-          categories={[]}
-          width={264}
-          height={240}
-          open={isEmojiPickerOpen}
-          previewConfig={{
-            showPreview: false,
-          }}
-          onEmojiClick={handleEmojiSelect}
-          lazyLoadEmojis={true}
-          className="font-primary-semibold"
-        />
       </Popover>
     </div>
   );
