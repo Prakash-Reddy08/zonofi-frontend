@@ -317,7 +317,7 @@ import { ReactComponent as GraphIcon } from './svgs/graph.svg';
 import { ReactComponent as RightIcon } from './svgs/right-blue.svg';
 import PlusOutline from './svgs/plus-outline.svg';
 import InfoNew from './svgs/info-icon-new.svg';
-import InfoIconBlack from './svgs/InfoIcon-black.svg'
+import InfoIconBlack from './svgs/InfoIcon-black.svg';
 import DefaultProduct from './svgs/default-product.svg';
 import NoResults from './svgs/no-results.svg';
 import DownArrow from './svgs/down-arrow.svg';
@@ -392,6 +392,7 @@ import { ReactComponent as DownloadFile } from './svgs/downloadFile.svg';
 import SearchEnter from './svgs/search-enter.svg';
 import { ReactComponent as ThreadIcon } from './svgs/thread.svg';
 import { ReactComponent as DateIcon } from './svgs/date.svg';
+import ChatBackground from './svgs/chat-background.svg';
 
 export const SHARED_PNGS = {
   DefaultSize: DefaultSize,
@@ -785,4 +786,5 @@ export const SHARED_SVGS = {
   zoeyIcon,
   ZoeyIconComponent: ZoeyIconComponent,
   whiteCloseIcon,
+  ChatBackground,
 };
