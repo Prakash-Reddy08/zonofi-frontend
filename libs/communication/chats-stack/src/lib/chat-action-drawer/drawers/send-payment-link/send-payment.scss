@@ -10,6 +10,7 @@ main.send-payment {
     .accordion-item {
       border-radius: 8px;
       background-color: #ffffff;
+      border: '1px solid #dfe0e0';
 
       .header-card {
         display: flex;
@@ -17,55 +18,17 @@ main.send-payment {
         align-items: center;
         justify-content: space-between;
         padding: 14px 20px;
+        padding-right: 0px;
         cursor: pointer;
-
+          
         .title {
           display: flex;
           flex-direction: column;
           gap: 4px;
         }
-
-        .container {
-          display: flex;
-          flex-direction: row;
-          align-items: center;
-          gap: 8px;
-          justify-content: flex-end;
-
-          .search_bar {
-            display: flex;
-            background: #ffffff;
-            border: 1px solid #d5dae3;
-            border-radius: 6px;
-            padding: 4px 10px;
-            align-items: center;
-            width: 75%;
-
-            .icon {
-              margin-right: 8px;
-            }
-
-            .close-icon {
-              width: 15px;
-              height: 15px;
-              opacity: 0.5;
-              cursor: pointer;
-            }
-
-            input {
-              font-size: 14px;
-              padding-block: 4px;
-              border: none;
-              flex: 1;
-
-              &::placeholder {
-                color: '#BFC0C2';
-                font-size: 14px;
-              }
-            }
-          }
-        }
       }
+   
+
     }
   }
 
@@ -78,127 +41,21 @@ main.send-payment {
   .panel {
     border-top: 1px solid #dfe0e0;
     display: flex;
-    max-height: 70vh;
+    flex-direction: column;
     overflow: hidden;
 
     .request-payment-view {
       display: flex;
-      flex-direction: row;
+      flex-direction: column;
       align-items: flex-start;
       padding: 20px;
-      width: 95%;
+      width: 100%;
+      border-bottom: 1px solid #bfc0c2;
 
       .payment-form {
         display: flex;
-        flex-direction: column;
-        border-right: 1px solid #dfe0e0;
         gap: 20px;
-        min-width: 35%;
-      }
-
-      .qr-list-container {
-        display: flex;
-        flex-direction: column;
-        gap: 24px;
-        margin: 0 8px;
-        overflow: hidden;
-
-        .heading {
-          display: flex;
-          flex-direction: column;
-          gap: 4px;
-        }
-
-        .qr-image-list {
-          position: relative;
-          display: flex;
-          flex-direction: row;
-          gap: 12px;
-          align-items: center;
-          overflow: hidden;
-          padding: 0 8px;
-
-          .arrow {
-            position: absolute;
-            z-index: 99;
-            height: 100%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            backdrop-filter: blur(50px);
-            padding: 4px;
-
-            &.left {
-              left: 0;
-            }
-
-            &.right {
-              right: 0;
-            }
-          }
-
-          .card-container {
-            overflow: hidden;
-            white-space: nowrap;
-            position: relative;
-
-            .qr-card-wrapper {
-              gap: 12px;
-              display: flex;
-              flex-direction: row;
-              transition: transform 1s ease-in-out;
-              align-items: center;
-
-              .qr-card {
-                width: 165px;
-                border-radius: 8px;
-                flex-shrink: 0;
-                border: 1px solid #bfc0c2;
-                position: relative;
-
-                &.upload {
-                  display: flex;
-                  flex-direction: column;
-                  align-items: center;
-                  justify-content: center;
-                  gap: 12px;
-                  cursor: pointer;
-                  min-height: 200px;
-                  width: 165px;
-                }
-
-                &.selected {
-                  border: 2px solid #6bbe4e;
-                }
-
-                .selected-tick {
-                  position: absolute;
-                  right: 6px;
-                  top: 6px;
-                }
-
-                .card-image {
-                  height: 165px;
-                  width: 100%;
-                  border-radius: 8px 8px 0 0;
-                  object-fit: cover;
-                  // border-bottom: 1px solid #bfc0c2;
-                }
-
-                .image-details {
-                  background: #ffffff;
-                  border-radius: 0 0 8px 8px;
-                  padding: 8px;
-                  display: flex;
-                  flex-direction: row;
-                  align-items: center;
-                  justify-content: space-between;
-                  border-top: 1px solid #bfc0c2;
-                }
-              }
-            }
-          }
-        }
+        width: 96.2%;
       }
     }
 
@@ -234,28 +91,5 @@ main.send-payment {
     padding: 8px 24px;
     width: fit-content;
     cursor: pointer;
-  }
-}
-
-.img-options-menu {
-  display: flex;
-  flex-direction: column;
-  padding: 8px 0;
-  background: #ffffff;
-  box-shadow: 0px 3px 6px hsla(0, 0%, 0%, 0.161);
-  border-radius: 6px;
-  width: 120px;
-
-  .menu-item {
-    display: flex;
-    flex-direction: row;
-    align-items: center;
-    padding: 8px 12px;
-    gap: 8px;
-
-    &:hover {
-      cursor: pointer;
-      background: #34a7e81a;
-    }
   }
 }

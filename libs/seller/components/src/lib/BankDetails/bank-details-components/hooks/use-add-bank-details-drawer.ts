@@ -117,7 +117,7 @@ export const useAddBankDetailsDrawer = ({
     name: 'All CFAs',
     label: 'ALL',
   });
-  const [selectedItem, setSelectedItem] = useState<string>('Add Bank Account');
+  const [selectedItem, setSelectedItem] = useState<string>('Bank Account');
   const [isPaymentAdviseChecked, setIsPaymentAdviseChecked] =
     useState<boolean>(false);
   const [isPaymentRemindersChecked, setIsPaymentRemindersChecked] =
@@ -280,7 +280,7 @@ export const useAddBankDetailsDrawer = ({
       addUpiIdDrawerOpen: false,
       isDropdownOpen: false,
     });
-    setSelectedItem('Add Bank Account');
+    setSelectedItem('Bank Account');
   }, [onDetailsChange]);
 
   const onAddUpiIdClick = useCallback(() => {
@@ -289,7 +289,7 @@ export const useAddBankDetailsDrawer = ({
       addBankAccountDrawerOpen: false,
       isDropdownOpen: false,
     });
-    setSelectedItem('Add UPI Id');
+    setSelectedItem('UPI ID');
   }, [onDetailsChange]);
 
   const onCloseAddBankDetailsDrawer = useCallback(() => {
@@ -569,12 +569,12 @@ export const useAddBankDetailsDrawer = ({
     () => [
       {
         icon: SHARED_SVGS.BankAccount,
-        text: 'Add Bank Account',
+        text: 'Bank Account',
         onClick: onAddBankAccountClick,
       },
       {
         icon: SHARED_SVGS.Upi,
-        text: 'Add UPI ID',
+        text: 'UPI ID',
         onClick: onAddUpiIdClick,
       },
     ],
@@ -718,6 +718,19 @@ export const useAddBankDetailsDrawer = ({
     }
     return undefined;
   }, [bankDetailsState.showToastMessage]);
+
+  useEffect(() => {
+    const handleKeyDown = (event) => {
+      if (event.key === 'Enter') {
+        onAddBankDetails();
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, []);
 
   return {
     dropdownItems,

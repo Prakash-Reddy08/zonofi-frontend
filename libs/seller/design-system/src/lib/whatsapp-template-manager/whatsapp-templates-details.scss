@@ -226,7 +226,7 @@
     flex-direction: column;
     align-items: flex-start;
     height: 100%;
-    overflow-y: auto;
+    overflow-y: hidden;
     gap: 12px;
     align-self: stretch;
     border-radius: 0px;
@@ -250,9 +250,13 @@
       border-bottom: 1px solid #d9d9d9;
     }
 
-    // .templateForm_sec {
-    //   display: flex;;
-    // }
+    .templateForm_sec {
+      display: flex;
+      justify-content: center;
+      width: 100%;
+      overflow-y: auto;
+      align-items: flex-start;
+    }
 
     .templateJson_sec {
       padding: 20px 0;

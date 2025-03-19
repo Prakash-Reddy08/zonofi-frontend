@@ -22,3 +22,4 @@ export * from './product-title-with-image/product-title-with-image';
 export * from './loading-spinner/loading-spinner';
 export * from './review-and-accept-payment-drawer/review-and-accept-payment-drawer';
 export * from  './view-invoice'
+export * from './send-payment-request'
