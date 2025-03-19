@@ -134,6 +134,7 @@ import Message from './svgs/message.svg';
 import Minus from './svgs/minus.svg';
 import AddMember from './svgs/add-member.svg';
 import Info from './svgs/info.svg';
+import { ReactComponent as InfoIconButton } from './svgs/info.svg';
 import InputInfo from './svgs/InputInfo.svg';
 import InputInfoError from './svgs/InputInfo_error.svg';
 import LockIconNew from './svgs/Lock-Icon.svg';
@@ -387,6 +388,9 @@ import { ReactComponent as DownloadFile } from './svgs/downloadFile.svg';
 import SearchEnter from './svgs/search-enter.svg';
 import { ReactComponent as ThreadIcon } from './svgs/thread.svg';
 import { ReactComponent as DateIcon } from './svgs/date.svg';
+import { ReactComponent as AddCircleUnfilled } from './svgs/add_circle.svg';
+import { ReactComponent as NotificationFilled } from './svgs/NotificationFilled.svg';
+import { ReactComponent as CampaignFilled } from './svgs/CampaignFilled.svg';
 
 export const SHARED_PNGS = {
   DefaultSize: DefaultSize,
@@ -407,9 +411,12 @@ export const SHARED_SVGS = {
   DownloadFile: DownloadFile,
   PencilLargeWabaMaster: PencilLargeWabaMaster,
   BulbIcon,
+  CampaignFilled: CampaignFilled,
   RoiIcon: RoiIcon,
+  NotificationFilled: NotificationFilled,
   SharedGrey: SharedGrey,
   DownArrowBlue: DownArrowBlue,
+  AddCircleUnfilled: AddCircleUnfilled,
   DateIcon,
   ListView: ListView,
   SearchEnter: SearchEnter,
@@ -646,6 +653,7 @@ export const SHARED_SVGS = {
   Minus,
   AddMember,
   Info,
+  InfoIconButton: InfoIconButton,
   InputInfo,
   InputInfoError,
   LockIconNew,
