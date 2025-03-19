@@ -1,4 +1,5 @@
 import {
+  Invoice,
   getChatActionDrawer,
   getPrincipalWorkspaceDetails,
   useAppSelector,
@@ -8,8 +9,9 @@ import { useEffect, useState } from 'react';
 import { ReviewAcceptFormData } from './interface';
 
 export const useReviewAndAcceptPaymentDrawer = () => {
-  const { open, type } = useAppSelector(getChatActionDrawer);
+  const { open, type, entityId } = useAppSelector(getChatActionDrawer);
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
+  const [selectedInvoices, setSelectedInvoices] = useState<Invoice[]>([]);
   const [formData, setFormData] = useState<ReviewAcceptFormData>({
     id: '',
     createdDate: '',
@@ -56,10 +58,19 @@ export const useReviewAndAcceptPaymentDrawer = () => {
   const [getPaymentDetailsAPI, getPaymentDetailsAPIResponse] =
     useLazyGetIndividualPaymentsQuery();
 
+  const onUpdateValue = (key: string, value: any) => {
+    setFormData((prevState) => {
+      return {
+        ...prevState,
+        [key]: value,
+      };
+    });
+  };
+
   useEffect(() => {
     if (open) {
       getPaymentDetailsAPI({
-        paymentId: '',
+        paymentId: entityId || '',
         includeSettlement: true,
         workspaceId: selectedPrincipal.customerId,
         sellerWorkspaceId: selectedPrincipal?.sellerId,
@@ -83,5 +94,8 @@ export const useReviewAndAcceptPaymentDrawer = () => {
     isLoading:
       getPaymentDetailsAPIResponse?.isLoading ||
       getPaymentDetailsAPIResponse?.isFetching,
+    onUpdateValue,
+    selectedInvoices,
+    setSelectedInvoices,
   };
 };

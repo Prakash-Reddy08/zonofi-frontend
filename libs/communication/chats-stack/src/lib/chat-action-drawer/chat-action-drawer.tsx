@@ -221,7 +221,6 @@ export const ChatActionDrawer: React.FC = () => {
     case ChatActionType.REVIEW_AND_ACCEPT_PAYMENT:
       return <ReviewAcceptPaymentDrawer />;
     default:
-      return <ReviewAcceptPaymentDrawer />;
       return null;
   }
 };

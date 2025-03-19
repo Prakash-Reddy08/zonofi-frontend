@@ -5,7 +5,7 @@ import {
   useAppSelector,
   useLazyGetInvoiceListQuery,
 } from '@zonofi/seller-rtk-store';
-import React, { useEffect, useState } from 'react';
+import React from 'react';
 import { SVGS } from '@zonofi/commerce-design-system';
 import { getFormattedAmount } from '@zonofi/common';
 import moment from 'moment';
@@ -13,12 +13,19 @@ import { ReviewAcceptFormData } from '../interface';
 
 interface SelectInvoiceProps {
   formData: ReviewAcceptFormData;
+  onUpdateValue: (key: string, value: any) => void;
+  selectedInvoices: Invoice[] | undefined;
+  setSelectedInvoices: (val: Invoice[]) => void;
 }
 
-export const SelectInvoice: React.FC<SelectInvoiceProps> = ({ formData }) => {
+export const SelectInvoice: React.FC<SelectInvoiceProps> = ({
+  formData,
+  onUpdateValue,
+  selectedInvoices,
+  setSelectedInvoices,
+}) => {
   const workspaceId = useAppSelector(getWorkspaceId);
 
-  const [selectedInvoices, setSelectedInvoices] = useState<Invoice[]>();
   const [listInvoicesAPI, listInvoicesAPIResponse] =
     useLazyGetInvoiceListQuery();
 
@@ -46,7 +53,8 @@ export const SelectInvoice: React.FC<SelectInvoiceProps> = ({ formData }) => {
       </div>
       <div className="payment-details-body">
         <Autocomplete
-          multiple={true}
+          multiple
+          disableCloseOnSelect
           onChange={(e, newVal) => setSelectedInvoices(newVal)}
           options={listInvoicesAPIResponse?.data?.invoices || []}
           onOpen={() => onOpenInvoiceDropdown('')}
@@ -120,6 +128,42 @@ export const SelectInvoice: React.FC<SelectInvoiceProps> = ({ formData }) => {
             />
           )}
         />
+        <div className="payment-details-invoice-section">
+          {selectedInvoices?.length !== 0 && (
+            <span className="seller-font-size-regular primary-font-regular">
+              {selectedInvoices?.length} Invoices selected
+            </span>
+          )}
+          {selectedInvoices?.map((invoice) => {
+            return (
+              <div className="payment-details-invoice-section-item seller-font-size-regular primary-font-regular">
+                <div className="payment-details-invoice-section-invoice">
+                  <img src={SVGS.Invoice} />
+                  <div>
+                    <span className="font-primary-semibold seller-font-size-regular">
+                      {invoice?.docNumber}
+                    </span>
+                    <div className="payment-details-invoice-section-invoice-info seller-font-size-regular">
+                      <span>
+                        Due: {moment(invoice?.dueDate).format('DD MMM YYYY')}
+                      </span>
+                      <div className="dot" />
+                      <span>
+                        Invoice Value:{' '}
+                        {getFormattedAmount(invoice?.invoiceAmount)}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+                <div className="payment-details-invoice-section-summary  seller-font-size-small">
+                  <span>Outstanding Amount: {0}</span>
+                  <span>Adjusted Amount: {0}</span>
+                  <span>Remaining Balance: {0}</span>
+                </div>
+              </div>
+            );
+          })}
+        </div>
       </div>
     </div>
   );

@@ -10,7 +10,15 @@ import { getCurrentChannel, useAppSelector } from '@zonofi/seller-rtk-store';
 
 export const ReviewAcceptPaymentDrawer: React.FC = () => {
   const currentChannel = useAppSelector(getCurrentChannel);
-  const { formData } = useReviewAndAcceptPaymentDrawer();
+  const {
+    formData,
+    isLoading,
+    onUpdateValue,
+    selectedInvoices,
+    setSelectedInvoices,
+  } = useReviewAndAcceptPaymentDrawer();
+  console.log('formData: ', formData);
+
   return (
     <DrawerWrapper open={true} onClose={() => {}} width="80%">
       <div className="review-and-accept-payment-drawer">
@@ -30,8 +38,13 @@ export const ReviewAcceptPaymentDrawer: React.FC = () => {
         <div className="review-and-accept-payment-drawer-body">
           <PaymentProof formData={formData} />
           <div className="review-and-accept-payment-drawer-body-section">
-            <PaymentDetails formData={formData} />
-            <SelectInvoice formData={formData} />
+            <PaymentDetails formData={formData} onUpdateValue={onUpdateValue} />
+            <SelectInvoice
+              formData={formData}
+              onUpdateValue={onUpdateValue}
+              selectedInvoices={selectedInvoices}
+              setSelectedInvoices={setSelectedInvoices}
+            />
           </div>
         </div>
       </div>

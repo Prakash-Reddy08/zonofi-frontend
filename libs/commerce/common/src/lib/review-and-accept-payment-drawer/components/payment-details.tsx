@@ -4,9 +4,13 @@ import { ReviewAcceptFormData } from '../interface';
 
 interface PaymentDetailsProps {
   formData: ReviewAcceptFormData;
+  onUpdateValue: (key: string, value: any) => void;
 }
 
-export const PaymentDetails: React.FC<PaymentDetailsProps> = ({ formData }) => {
+export const PaymentDetails: React.FC<PaymentDetailsProps> = ({
+  formData,
+  onUpdateValue,
+}) => {
   return (
     <div className="payment-details">
       <div className="payment-details-header">
@@ -26,7 +30,7 @@ export const PaymentDetails: React.FC<PaymentDetailsProps> = ({ formData }) => {
               value: 'UPI',
             },
           ]}
-          value={'UPI'}
+          value={formData?.paymentMode}
           onSelectValue={() => {}}
           placeholder={''}
         />
@@ -34,16 +38,16 @@ export const PaymentDetails: React.FC<PaymentDetailsProps> = ({ formData }) => {
           <ZoDateTimePicker
             label="Date and Time"
             title="Date and Time"
-            onChange={() => {}}
-            value={''}
+            onChange={(e) => onUpdateValue('paymentDate', e)}
+            value={formData?.paymentDate}
             placeholder=""
           />
           <ZoInputText
             name="Amount"
             title="Amount"
-            onBlur={() => {}}
+            onBlur={(val) => onUpdateValue('amountPaid', val)}
             defaultValue="0"
-            value={0}
+            value={formData?.amountPaid}
             required={true}
             placeholder="4000"
           />
@@ -52,18 +56,18 @@ export const PaymentDetails: React.FC<PaymentDetailsProps> = ({ formData }) => {
           <ZoInputText
             name="upi"
             title="UPI ID"
-            onBlur={() => {}}
+            onBlur={(val) => onUpdateValue('upiId', val)}
             defaultValue="0"
-            value={''}
+            value={formData?.upiId}
             required={true}
             placeholder="krishnamart@ybl"
           />
           <ZoInputText
-            name="upr"
+            name="utr"
             title="UTR No."
-            onBlur={() => {}}
+            onBlur={(val) => onUpdateValue('paymentRefCode', val)}
             defaultValue="0"
-            value={0}
+            value={formData?.paymentRefCode}
             required={true}
             placeholder="TS32734829423442332"
           />
@@ -71,9 +75,9 @@ export const PaymentDetails: React.FC<PaymentDetailsProps> = ({ formData }) => {
         <ZoInputText
           name="narration"
           title="Narration"
-          onBlur={() => {}}
+          onBlur={(val) => onUpdateValue('narration', val)}
           defaultValue=""
-          value={''}
+          value={formData?.narration}
           placeholder="Enter"
           required={true}
         />
