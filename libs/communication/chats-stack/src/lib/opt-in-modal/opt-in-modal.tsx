@@ -61,7 +61,7 @@ export const OptInModal: React.FC<OptInModalProps> = ({
           <div
             className="opt-in-modal-body"
             style={{
-              backgroundImage: `url(${ChatSVGS.ChatBackground})`,
+              backgroundImage: `url(${SHARED_SVGS.ChatBackground})`,
               backgroundRepeat: 'repeat',
               backgroundColor: '#FCF9F3',
             }}
