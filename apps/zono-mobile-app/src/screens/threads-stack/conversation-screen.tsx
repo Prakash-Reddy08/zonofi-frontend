@@ -102,9 +102,12 @@ export const ConversationScreen: React.FC<
     onIssueThreadCreateSuccess
   );
 
-  const onCheckInOrOut = React.useCallback((fromBack?: boolean) => {
-    ref.current?.onCheckInOrOut(fromBack);
-  }, []);
+  const onCheckInOrOut = React.useCallback(
+    (fromBack?: boolean, isDirect?: boolean) => {
+      ref.current?.onCheckInOrOut(fromBack, isDirect);
+    },
+    []
+  );
 
   const onGoBack = React.useCallback(() => {
     if (isSales && isCustomerThread && isCheckedIn) {
