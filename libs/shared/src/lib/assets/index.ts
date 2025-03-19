@@ -384,6 +384,10 @@ import { ReactComponent as ZoeyIconComponent } from './svgs/zoey-icon.svg';
 import WhatsAppGrid from './pngs/whatsapp-grid.png';
 import BulbIcon from './svgs/bulb.svg';
 import ImgPlaceholder from './svgs/img-placeholder.svg';
+import BankAvatar from './pngs/Bank.png'
+import QRAvatar from './pngs/qr.png';
+import BulletDefault from './svgs/bullet-default.svg';
+import BulletIcon from './svgs/bullet-icon.svg';
 import { ReactComponent as Refresh } from './svgs/Refresh.svg';
 import { ReactComponent as PencilLarge } from './svgs/pencilLarge.svg';
 import PencilLargeWabaMaster from './svgs/pencilLarge.svg';
@@ -392,6 +396,7 @@ import { ReactComponent as DownloadFile } from './svgs/downloadFile.svg';
 import SearchEnter from './svgs/search-enter.svg';
 import { ReactComponent as ThreadIcon } from './svgs/thread.svg';
 import { ReactComponent as DateIcon } from './svgs/date.svg';
+
 
 export const SHARED_PNGS = {
   DefaultSize: DefaultSize,
@@ -406,6 +411,8 @@ export const SHARED_PNGS = {
   BankEmptyStateImage: BankEmptyStateImage,
   UpiEmptyStateImage: UpiEmptyStateImage,
   WhatsAppGrid: WhatsAppGrid,
+  BankAvatar,
+  QRAvatar
 };
 
 export const SHARED_SVGS = {
@@ -414,6 +421,8 @@ export const SHARED_SVGS = {
   DownloadFile: DownloadFile,
   PencilLargeWabaMaster: PencilLargeWabaMaster,
   BulbIcon,
+  BulletDefault,
+  BulletIcon,
   RoiIcon: RoiIcon,
   SharedGrey: SharedGrey,
   DownArrowBlue: DownArrowBlue,
