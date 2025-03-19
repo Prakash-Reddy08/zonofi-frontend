@@ -7,7 +7,6 @@ import {
   NewSwitchTabs,
   TemplateForm,
 } from '@zonofi/shared';
-import './whatsapp-template-list-details.scss';
 // import EditableJson from './editableJson';
 import JsonEditorComponent from './editableJson';
 import { useWabaTemplateDetails } from './useWabaTemplateDetails';

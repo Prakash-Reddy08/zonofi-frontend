@@ -70,3 +70,40 @@ export enum PaymentNotificationtype {
   PaymentReminders = 'PaymentReminders',
   All = 'All',
 }
+
+
+export interface GetAccountsReponse {
+  bankAccounts: {
+    id: string;
+    bankName: string;
+    accountNumber: string;
+    accountHolderName: string;
+    ifscCode: string;
+  }[];
+  upiAccounts: {
+    id: string;
+    upiId: string;
+    mobileNo: string;
+    upiAccountHolderName: string;
+    qrCodeUrl?: string;
+  }[];
+}
+
+
+export interface BankAccountsEditDetails {
+  accountHolderName: string;
+  accountNumber: string;
+  ifscCode: string;
+  bankName: string;
+  cfa: string;
+  notificationType: PaymentNotificationtype | null;
+}
+
+export interface UpiIdEditingDetails {
+  qrCodeImage?: File;
+  beneficiary?: string;
+  upiId: string;
+  upiHolderName: string;
+  phoneNumber?: string;
+  isBeneficiaryVerified?: boolean;
+}
