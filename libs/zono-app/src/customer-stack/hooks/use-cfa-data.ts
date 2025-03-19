@@ -81,7 +81,10 @@ export const useCfaData = () => {
 
   return {
     cfasData,
-    isLoading: loading,
+    isLoading:
+      loading ||
+      fetchCFAsLocationResponse?.isLoading ||
+      fetchCFAsLocationResponse?.isFetching,
     onItemPress,
     onAssignCfasPress,
   };

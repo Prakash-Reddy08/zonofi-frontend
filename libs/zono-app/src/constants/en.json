@@ -1263,5 +1263,7 @@
   "ASSIGN": "Assign",
   "CFAs": "CFAs",
   "ASSIGN_DIVISION": "Assign Division",
-  "ASSIGN_MEMBERS":"Assign Team Members",
+  "ASSIGN_MEMBERS": "Assign Team Members",
+  "SEARCH_CFAs": "Search CFAs",
+  "SEARCH_TEAM_MEMEBRS": "Search Team Members"
 }

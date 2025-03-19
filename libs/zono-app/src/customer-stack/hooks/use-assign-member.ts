@@ -128,7 +128,7 @@ export const useAssignMember = (inviteId: string) => {
     allSelectedItems,
     onItemPress,
     onAssignTeamMember,
-    memberLoading: loading,
+    memberLoading: loading || fetchTeamMembersResponse?.isLoading,
     isLoading: assignTeamMemberResponse.isLoading,
   };
 };

@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { BackHandler, FlatList, View } from 'react-native';
 import {
   CustomerStackNavProps,
@@ -18,6 +18,7 @@ import {
   useAssignMember,
   ACTUAL_WIDTH,
   CampaignCustomerLoader,
+  SearchableHeader,
 } from '@zonofi/zono-app';
 import { upperCase } from 'lodash';
 
@@ -26,6 +27,7 @@ export const AssignTeamMemberScreen: React.FC<
 > = ({ navigation, route }) => {
   const { inviteId } = route?.params ?? {};
   const { subHeaderText } = useGetHeaderText();
+  const [showSearch, setShowSearch] = useState(false);
 
   const {
     teamMemberData,
@@ -45,7 +47,11 @@ export const AssignTeamMemberScreen: React.FC<
 
   useEffect(() => {
     const backAction = () => {
-      onGoBack();
+      if (showSearch) {
+        setShowSearch(false);
+      } else {
+        onGoBack();
+      }
       return true;
     };
 
@@ -55,7 +61,7 @@ export const AssignTeamMemberScreen: React.FC<
     );
 
     return () => backHandler.remove();
-  }, [navigation]);
+  }, [navigation, showSearch]);
 
   return (
     <View
@@ -64,13 +70,13 @@ export const AssignTeamMemberScreen: React.FC<
         { backgroundColor: colors['lightTheme'].cloudedPearl },
       ]}
     >
-      <TopHeader
+      <SearchableHeader
         headerText={Strings.ASSIGN_MEMBERS}
         onGoBack={onGoBack}
         subHeaderText={subHeaderText}
-        onSearchClick={() => {}}
-        subHeaderTextWidth={ACTUAL_WIDTH * 0.8}
-        truncateText={false}
+        onSearchClick={() => setShowSearch(!showSearch)}
+        placeholder={Strings.SEARCH_TEAM_MEMEBRS}
+        showSearch={showSearch}
       />
 
       <View style={[globalStyles.flex1, globalStyles.pH16, globalStyles.pT16]}>

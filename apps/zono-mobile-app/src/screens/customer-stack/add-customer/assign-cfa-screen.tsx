@@ -1,4 +1,5 @@
-import { FlatList, View } from 'react-native';
+import { useEffect, useState } from 'react';
+import { BackHandler, FlatList, View } from 'react-native';
 import {
   getNewCustomerData,
   useAppSelector,
@@ -7,7 +8,6 @@ import {
 } from '@zonofi/seller-rtk-store';
 import {
   CustomerStackNavProps,
-  TopHeader,
   colors,
   globalStyles,
   useGetHeaderText,
@@ -20,6 +20,7 @@ import {
   MODAL_TYPES,
   useCfaData,
   CampaignCustomerLoader,
+  SearchableHeader,
 } from '@zonofi/zono-app';
 import { upperCase } from 'lodash';
 
@@ -31,11 +32,31 @@ export const AssignCfaScreen: React.FC<
   const divisionData = useAppSelector(getDivisionListData);
   const allSelectedItems = useAppSelector(getAllSelectedItems);
 
+  const [showSearch, setShowSearch] = useState(false);
+
+  const { cfasData, isLoading, onItemPress, onAssignCfasPress } = useCfaData();
+
   const onGoBack = () => {
     navigation.canGoBack() && navigation.goBack();
   };
 
-  const { cfasData, isLoading, onItemPress, onAssignCfasPress } = useCfaData();
+  useEffect(() => {
+    const backAction = () => {
+      if (showSearch) {
+        setShowSearch(false);
+      } else {
+        onGoBack();
+      }
+      return true;
+    };
+
+    const backHandler = BackHandler.addEventListener(
+      'hardwareBackPress',
+      backAction
+    );
+
+    return () => backHandler.remove();
+  }, [showSearch]);
 
   return (
     <View
@@ -44,11 +65,13 @@ export const AssignCfaScreen: React.FC<
         { backgroundColor: colors['lightTheme'].cloudedPearl },
       ]}
     >
-      <TopHeader
+      <SearchableHeader
         headerText={Strings.ASSIGN_CFA}
         onGoBack={onGoBack}
         subHeaderText={subHeaderText}
-        onSearchClick={() => {}}
+        onSearchClick={() => setShowSearch(!showSearch)}
+        placeholder={Strings.SEARCH_CFAs}
+        showSearch={showSearch}
       />
 
       <View style={[globalStyles.flex1, globalStyles.p16]}>
