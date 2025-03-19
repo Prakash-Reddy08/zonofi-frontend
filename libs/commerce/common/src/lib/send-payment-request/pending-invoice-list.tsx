@@ -303,59 +303,6 @@ export const PendingInvoiceList: React.FC<PendingInvoiceListProps> = ({
           height: selectedInvoices.length === 0 ? '100%' : '90%',
         }}
       />
-      {selectedInvoices.length !== 0 && (
-        <footer>
-          <div>
-            <span
-              style={{
-                ...theme.fontConfig.semiBold,
-                color: theme.text.primary,
-              }}
-            >
-              Payment Request for {selectedInvoices?.length} Invoices
-            </span>
-          </div>
-
-          <button
-            className="send-payment-request"
-            style={{
-              ...theme.fontConfig.semiBold,
-              backgroundColor: theme.secondary,
-            }}
-            onClick={() => {
-              if (!channel?.isLockedCustomer) {
-                onContinue &&
-                  onContinue(
-                    selectedInvoices.map(
-                      ({
-                        id,
-                        docNumber,
-                        invoiceAmount,
-                        invoiceDate,
-                        inviteId,
-                      }) => ({
-                        id,
-                        docNumber,
-                        invoiceAmount,
-                        invoiceDate,
-                        inviteId,
-                      })
-                    )
-                  );
-              } else {
-                setToastMsg({
-                  toast: true,
-                  toastType: ToastType.ERROR,
-                  msg: `${channel?.channelName ?? 'customer'} is Locked`,
-                  title: `Error`,
-                });
-              }
-            }}
-          >
-            Continue
-          </button>
-        </footer>
-      )}
     </div>
   );
 };
