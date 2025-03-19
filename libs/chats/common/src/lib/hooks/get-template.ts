@@ -151,7 +151,13 @@ const TemplateButtonsMap = (
   },
   accept_payment: {
     text: 'Review and Accept Payment',
-    onPress: () => onButtonPress(ChatActionType.REVIEW_AND_ACCEPT_PAYMENT, props),
+    onPress: () => {
+      if (isWeb()) {
+        onButtonPress(ChatActionType.REVIEW_AND_ACCEPT_PAYMENT, props);
+      } else {
+        onButtonPress(ChatActionType.ACCEPT_PAYMENT, props);
+      }
+    },
     condition: !isDistrbutor,
     disabled: Object.keys((props as MessageEnvelope).actions || {}).some((x) =>
       ['accpetPayment', 'rejectPayment'].includes(x)
