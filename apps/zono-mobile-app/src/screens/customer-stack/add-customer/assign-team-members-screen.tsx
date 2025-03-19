@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react';
 import { BackHandler, FlatList, View } from 'react-native';
 import {
   CustomerStackNavProps,
-  TopHeader,
   colors,
   globalStyles,
   useGetHeaderText,
@@ -16,7 +15,6 @@ import {
   getMetricValue,
   ZONOAPPROUTES,
   useAssignMember,
-  ACTUAL_WIDTH,
   CampaignCustomerLoader,
   SearchableHeader,
 } from '@zonofi/zono-app';

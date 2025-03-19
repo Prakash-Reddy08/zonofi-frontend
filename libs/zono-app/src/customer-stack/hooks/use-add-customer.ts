@@ -73,9 +73,9 @@ export const useAddCustomer = () => {
         customers: [newCustomer],
       });
     } else {
-      dispatch(updateNewCustomerData(newCustomerInfo));
       //@ts-ignore
       navigation.navigate(ZONOAPPROUTES.ASSIGN_CFA_SCREEN);
+      dispatch(updateNewCustomerData(newCustomerInfo));
     }
   };
 

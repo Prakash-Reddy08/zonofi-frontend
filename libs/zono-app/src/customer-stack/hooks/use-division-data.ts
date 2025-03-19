@@ -33,6 +33,12 @@ export const useDivisionData = (data: any) => {
   const [cfaDivisionData, setCfaDivisionData] = useState<Location[]>([]);
 
   useEffect(() => {
+    return () => {
+      dispatch(updateSelectedCfaWithDivisions({ type: 'empty' }));
+    };
+  }, []);
+
+  useEffect(() => {
     if (data?.length > 0) {
       setCfaDivisionData(data);
     }

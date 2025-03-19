@@ -21,6 +21,7 @@ import {
   useCfaData,
   CampaignCustomerLoader,
   SearchableHeader,
+  getMetricValue,
 } from '@zonofi/zono-app';
 import { upperCase } from 'lodash';
 
@@ -142,7 +143,9 @@ export const AssignCfaScreen: React.FC<
       >
         <GradientButton
           onPress={onAssignCfasPress}
-          text={`${Strings.ASSIGN} ${allSelectedItems?.length} ${Strings.CFAS}`}
+          text={`${Strings.ASSIGN} ${getMetricValue(
+            allSelectedItems?.length
+          )} ${Strings.CFAS}`}
           gradientColor={Object.values(colors['lightTheme'].secondaryGradient)}
           disabled={allSelectedItems?.length === 0}
           isLoading={false}

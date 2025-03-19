@@ -1,7 +1,6 @@
 import {
   ErrorVariants,
   dispatch,
-  hideToast,
   showToast,
   updateAllSelectedItem,
   updateNewCustomerData,
@@ -29,22 +28,20 @@ export const handleCustomerCreation = (
         type: ErrorVariants.SUCCESS,
       })
     );
-    setTimeout(() => {
-      if (loggedInUserType === InviteUserType.SALES_LOWER) {
-        dispatch(updateNewCustomerData(null));
-        navigation.navigate(ZONOAPPROUTES.BOTTOM_NAVIGATION_STACK, {
-          screen: ZONOAPPROUTES.THREAD_SCREEN,
-        });
-      } else {
-        dispatch(updateAllSelectedItem({}));
-        navigation.navigate(ZONOAPPROUTES.ASSIGN_TEAM_MEMBER_SCREEN, {
-          inviteId: isNewUser
-            ? createCustomersAPIResponse?.data?.createdCustomers?.[0]?.inviteId
-            : createCustomersAPIResponse?.data?.updatedCustomers?.[0]?.inviteId,
-        });
-      }
-      dispatch(hideToast());
-    }, 1000);
+
+    if (loggedInUserType === InviteUserType.SALES_LOWER) {
+      dispatch(updateNewCustomerData(null));
+      navigation.navigate(ZONOAPPROUTES.BOTTOM_NAVIGATION_STACK, {
+        screen: ZONOAPPROUTES.THREAD_SCREEN,
+      });
+    } else {
+      dispatch(updateAllSelectedItem({}));
+      navigation.navigate(ZONOAPPROUTES.ASSIGN_TEAM_MEMBER_SCREEN, {
+        inviteId: isNewUser
+          ? createCustomersAPIResponse?.data?.createdCustomers?.[0]?.inviteId
+          : createCustomersAPIResponse?.data?.updatedCustomers?.[0]?.inviteId,
+      });
+    }
   } else if (
     createCustomersAPIResponse?.data?.errors ||
     createCustomersAPIResponse.isError
@@ -60,8 +57,5 @@ export const handleCustomerCreation = (
         type: ErrorVariants.DANGER,
       })
     );
-    setTimeout(() => {
-      dispatch(hideToast());
-    }, 1000);
   }
 };

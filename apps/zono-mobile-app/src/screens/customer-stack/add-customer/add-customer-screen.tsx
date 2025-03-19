@@ -155,6 +155,7 @@ export const AddCustomerScreen: React.FC<
                   color: colors['lightTheme'].danger,
                 },
               ]}
+              needErrorIcon
             />
           ))}
         </View>

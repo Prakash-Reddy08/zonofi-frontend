@@ -8,7 +8,6 @@ import {
   getSearchKey,
   getUserData,
   getWorkspaceId,
-  hideToast,
   showToast,
   updateAllSelectedItem,
   useAppSelector,
@@ -31,6 +30,12 @@ export const useAssignMember = (inviteId: string) => {
 
   const [teamMemberData, setTeamMemberData] = useState<TeamMember[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
+
+  useEffect(() => {
+    return () => {
+      dispatch(updateAllSelectedItem({}));
+    };
+  }, []);
 
   useEffect(() => {
     fetchTeamMembers({
@@ -84,22 +89,20 @@ export const useAssignMember = (inviteId: string) => {
 
   useEffect(() => {
     if (assignTeamMemberResponse.isSuccess) {
-      dispatch(
-        showToast({
-          canDisplay: true,
-          message: Strings.MEMEBER_ASSIGNED,
-          responseStatus: 'Success',
-          type: ErrorVariants.SUCCESS,
-        })
-      );
-
       setTimeout(() => {
-        //@ts-ignore
-        navigation.navigate(ZONOAPPROUTES.BOTTOM_NAVIGATION_STACK, {
-          screen: ZONOAPPROUTES.THREAD_SCREEN,
-        });
-        dispatch(hideToast());
-      }, 1000);
+        dispatch(
+          showToast({
+            canDisplay: true,
+            message: Strings.MEMEBER_ASSIGNED,
+            responseStatus: 'Success',
+            type: ErrorVariants.SUCCESS,
+          })
+        );
+      }, 100);
+      //@ts-ignore
+      navigation.navigate(ZONOAPPROUTES.BOTTOM_NAVIGATION_STACK, {
+        screen: ZONOAPPROUTES.THREAD_SCREEN,
+      });
     } else if (
       assignTeamMemberResponse?.data?.errors ||
       assignTeamMemberResponse.isError
@@ -117,9 +120,6 @@ export const useAssignMember = (inviteId: string) => {
           type: ErrorVariants.DANGER,
         })
       );
-      setTimeout(() => {
-        dispatch(hideToast());
-      }, 1000);
     }
   }, [assignTeamMemberResponse, navigation]);
 

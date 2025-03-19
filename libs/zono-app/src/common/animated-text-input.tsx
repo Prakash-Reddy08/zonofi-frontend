@@ -60,6 +60,7 @@ interface AnimatedTextInputProps {
   isLeftIcon?: boolean;
   placeholder?: string;
   placeholderTextColor?: ColorValue;
+  needErrorIcon?: boolean;
 }
 
 export const AnimatedTextInput = forwardRef(
@@ -99,6 +100,7 @@ export const AnimatedTextInput = forwardRef(
       isLeftIcon = false,
       placeholder = '',
       placeholderTextColor,
+      needErrorIcon,
     } = props;
 
     const animatedShared = useSharedValue(0);
@@ -271,15 +273,17 @@ export const AnimatedTextInput = forwardRef(
         </View>
         {displayError && errors.length > 0 && (
           <View style={[globalStyles.flexRowAlCenter]}>
-            <Icon
-              type={'antdesign'}
-              name={'exclamationcircleo'}
-              style={[
-                { color: colors['lightTheme'].red },
-                globalStyles.mR4,
-                globalStyles.mT3,
-              ]}
-            />
+            {needErrorIcon && (
+              <Icon
+                type={'antdesign'}
+                name={'exclamationcircleo'}
+                style={[
+                  { color: colors['lightTheme'].red },
+                  globalStyles.mR4,
+                  globalStyles.mT3,
+                ]}
+              />
+            )}
             <Text
               style={[
                 globalStyles.ttHovesRegular12,
