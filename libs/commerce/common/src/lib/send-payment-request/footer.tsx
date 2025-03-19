@@ -13,7 +13,7 @@ interface FooterProps {
   buttonDisabled: boolean;
   upiCount: number;
   bankAccountCount: number;
-  setFromInvoices: React.Dispatch<React.SetStateAction<boolean>>
+  setFromInvoices: React.Dispatch<React.SetStateAction<boolean>>;
 }
 
 export const Footer: React.FC<FooterProps> = ({
@@ -25,7 +25,7 @@ export const Footer: React.FC<FooterProps> = ({
   fromInvoices,
   upiCount,
   bankAccountCount,
-  setFromInvoices
+  setFromInvoices,
 }) => {
   return (
     <div className="send-payment-request-footer-container">
@@ -38,7 +38,9 @@ export const Footer: React.FC<FooterProps> = ({
               ? selectedIds?.length > 0
                 ? `${selectedIds?.length} Invoices Selected`
                 : ''
-              : `Selected:${upiCount > 0 ? ` UPI-${upiCount}` : ''}${
+              : `${upiCount > 0 || bankAccountCount > 0 ? 'Selected:' : ''}${
+                  upiCount > 0 ? ` UPI-${upiCount}` : ''
+                }${
                   bankAccountCount > 0
                     ? `, Bank Account-${bankAccountCount}`
                     : ''
@@ -71,7 +73,7 @@ export const Footer: React.FC<FooterProps> = ({
               border: '1px solid #32A7E8',
               borderRadius: '4px',
               height: '43px',
-              fontColor: '#32A7E8'
+              fontColor: '#32A7E8',
             }}
             secondary={{
               text: 'Send Payment Request',
@@ -91,7 +93,7 @@ export const Footer: React.FC<FooterProps> = ({
               onClick: () => {
                 onSendPaymentRequest();
               },
-              disabled: false,
+              disabled: buttonDisabled,
               backgroundColor: buttonDisabled ? '#999' : '#32A7E8',
               borderRadius: '4px',
               height: '43px',
