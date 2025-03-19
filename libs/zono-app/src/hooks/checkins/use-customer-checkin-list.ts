@@ -37,9 +37,7 @@ export const useCustomerCheckinList = ({
 
   React.useEffect(() => {
     if (response.isSuccess) {
-      const temp = [...(response.data?.visits || [])].sort((a, b) =>
-        moment(a.visitedDateTime).diff(moment(b.visitedDateTime))
-      );
+      const temp = [...(response.data?.visits || [])];
       setData(temp);
     }
   }, [response]);
