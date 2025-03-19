@@ -384,7 +384,7 @@ import { ReactComponent as ZoeyIconComponent } from './svgs/zoey-icon.svg';
 import WhatsAppGrid from './pngs/whatsapp-grid.png';
 import BulbIcon from './svgs/bulb.svg';
 import ImgPlaceholder from './svgs/img-placeholder.svg';
-import BankAvatar from './pngs/Bank.png'
+import BankAvatar from './pngs/bank.png'
 import QRAvatar from './pngs/qr.png';
 import BulletDefault from './svgs/bullet-default.svg';
 import BulletIcon from './svgs/bullet-icon.svg';
