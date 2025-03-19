@@ -18,7 +18,6 @@ export const updateLastVisitTimetoken = async (
             id: channel,
             custom: {
               last_message_time_token: Date.now() + '0000',
-              sid: channelData.sellerWorkspaceId || '',
             },
           },
         ],
