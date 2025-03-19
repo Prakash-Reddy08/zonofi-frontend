@@ -429,7 +429,6 @@ import { ReactComponent as DownloadFile } from './svgs/downloadFile.svg';
 import SearchEnter from './svgs/search-enter.svg';
 import { ReactComponent as ThreadIcon } from './svgs/thread.svg';
 import { ReactComponent as DateIcon } from './svgs/date.svg';
-import ChatBackground from './svgs/chat-background.svg';
 
 export const SHARED_PNGS = {
   DefaultSize: DefaultSize,

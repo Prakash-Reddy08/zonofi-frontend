@@ -36,7 +36,10 @@ import {
   ChatActionSendPaymentReceipt,
 } from './drawers';
 
-import { ChatActionSendPaymentRequest } from '@zonofi/commerce-common';
+import {
+  ChatActionSendPaymentRequest,
+  ReviewAcceptPaymentDrawer,
+} from '@zonofi/commerce-common';
 
 import './chat-action-drawer.scss';
 import { ChatActionType, MessagePayload, MessageType } from '@zonofi/common';

@@ -5,7 +5,6 @@ import { ReactComponent as InfoIconWeb } from './info.svg';
 import InfoIconNative from './info.svg';
 import WhatsappIcon from './whatsapp-icon.svg';
 import ZoeyIcon from './zoey-icon.svg';
-import TemplateBackground from './template-background.svg';
 import { ReactComponent as ArrowDownWeb } from './arrow-down.svg';
 import ArrowDownNative from './arrow-down.svg';
 import { ReactComponent as ForwardArrowWeb } from './forward.svg';
@@ -115,7 +114,6 @@ export const ChatSVGS = {
   InfoIcon: isWeb() ? InfoIconWeb : InfoIconNative,
   WhatsappIcon,
   ZoeyIcon,
-  TemplateBackground,
   ArrowDown: isWeb() ? ArrowDownWeb : ArrowDownNative,
   Forward: isWeb() ? ForwardArrowWeb : ForwardArrowNative,
   Eye: isWeb() ? EyeWeb : EyeNative,

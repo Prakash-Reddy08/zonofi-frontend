@@ -1,7 +1,7 @@
 import React, { useContext } from 'react';
 import { ChatSVGS } from '@zonofi/chats-common';
 import './chat-mobile-layout.scss';
-import { ThemeContext } from '@zonofi/shared';
+import { SHARED_SVGS, ThemeContext } from '@zonofi/shared';
 import { COMMS_PNGS, COMMS_SVGS } from '../assets';
 
 interface ChatMobileLayoutProps {

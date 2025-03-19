@@ -104,7 +104,6 @@
       "@zonofi/support": ["libs/support/src/index.ts"],
       "@zonofi/sync-components": ["libs/sync/sync-components/src/index.ts"],
       "@zonofi/sync-store": ["libs/sync/sync-store/src/index.ts"],
-      "@zonofi/test-stack": ["libs/seller/test-stack/src/index.ts"],
       "@zonofi/zo-components": ["libs/zo-components/src/index.ts"],
       "@zonofi/zono-app": ["libs/zono-app/src/index.ts"],
       "@zonofi/zono-money-design-system": [
