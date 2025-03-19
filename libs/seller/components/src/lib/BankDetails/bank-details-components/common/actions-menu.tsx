@@ -42,7 +42,7 @@ export const ActionsMenu: React.FC<ActionsMenuProps> = ({
             handleClose();
           }}
         >
-          <span>Edit</span>
+          <span>Edit Details</span>
         </MenuItem>
         <MenuItem
           onClick={() => {
@@ -50,7 +50,7 @@ export const ActionsMenu: React.FC<ActionsMenuProps> = ({
             handleClose();
           }}
         >
-          <span>Delete</span>
+          <span style={{ color: '#DD360C' }}>Delete</span>
         </MenuItem>
       </Menu>
     </div>

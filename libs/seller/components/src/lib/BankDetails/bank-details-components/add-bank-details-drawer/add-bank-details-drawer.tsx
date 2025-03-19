@@ -12,11 +12,21 @@ interface AddBankDetailsDrawerProps {
   companyName: string;
   onSubmit: () => void;
   isEditingDetails: boolean;
-  isBankAccountEdit: boolean;
-  isUpiIdEdit: boolean;
-  bankAccountsEditDetails: any;
-  upiIdEditingDetails: any;
+  isBankAccountEdit?: boolean;
+  isUpiIdEdit?: boolean;
+  bankAccountsEditDetails?: any;
+  upiIdEditingDetails?: any;
   editId: string;
+  setSuccessToast?: React.Dispatch<
+    React.SetStateAction<{
+      toastMessage: string;
+      isSuccess: boolean;
+    }>
+  >;
+  editDetails?: {
+    id: string;
+    editType: 'bankAccount' | 'upiId';
+  };
 }
 
 export const AddBankDetailsDrawer: React.FC<AddBankDetailsDrawerProps> = ({
@@ -30,6 +40,8 @@ export const AddBankDetailsDrawer: React.FC<AddBankDetailsDrawerProps> = ({
   bankAccountsEditDetails,
   upiIdEditingDetails,
   editId,
+  editDetails,
+  setSuccessToast,
 }) => {
   const {
     selectedItem,
@@ -62,6 +74,8 @@ export const AddBankDetailsDrawer: React.FC<AddBankDetailsDrawerProps> = ({
     bankAccountsEditDetails,
     upiIdEditingDetails,
     editId,
+    editDetails,
+    setSuccessToast,
   });
   return (
     <Drawer
@@ -124,7 +138,13 @@ export const AddBankDetailsDrawer: React.FC<AddBankDetailsDrawerProps> = ({
             console.error('Error adding bank details:', error);
           }
         }}
-        btnText={`${addBankAccountDrawerOpen ? 'Add Account' : 'Add UPI'}`}
+        btnText={`${
+          isEditingDetails
+            ? 'Save Changes'
+            : addBankAccountDrawerOpen
+            ? 'Add Account'
+            : 'Add UPI'
+        }`}
       />
     </Drawer>
   );
