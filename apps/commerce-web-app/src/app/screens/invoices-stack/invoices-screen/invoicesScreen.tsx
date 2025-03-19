@@ -57,7 +57,7 @@ import uuid from 'react-native-uuid';
 import { usePubNub } from 'pubnub-react';
 import { usePublishMessage } from '@zonofi/chats-common';
 import { custom } from 'zod';
-import { ChatActionViewInvoiceDrawer } from '@zonofi/commerce-common';
+import { ChatActionViewInvoiceDrawer , ChatActionSendPaymentRequest} from '@zonofi/commerce-common';
 interface searchInvoice {
   workspaceId: string;
   searchKey: string;
@@ -616,11 +616,12 @@ export const InvoicesScreen: React.FC = () => {
         <DispatchNoteScreen />
       )}
       {actionDrawer?.type === ChatActionType.SEND_INVOICES && (
-        <SendPaymentRequest
-          customerName={customerName}
-          paymentReqPayloadDetails={paymentReqPayloadDetails}
-          onPublishMessage={onPublishMessage}
-        />
+        <ChatActionSendPaymentRequest onPublishMessage={onPublishMessage} />
+        // <SendPaymentRequest
+        //   customerName={customerName}
+        //   paymentReqPayloadDetails={paymentReqPayloadDetails}
+        //   onPublishMessage={onPublishMessage}
+        // />
       )}
 
       {actionDrawer?.type === ChatActionType.VIEW_INVOICE && (

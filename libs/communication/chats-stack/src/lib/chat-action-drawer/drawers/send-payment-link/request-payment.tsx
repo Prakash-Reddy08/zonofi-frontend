@@ -1,5 +1,12 @@
-import { InputAdornment, TextField } from '@mui/material';
-import { ThemeContext, ToastType, TostMsg, colors } from '@zonofi/shared';
+import { InputAdornment, TextField, Tooltip } from '@mui/material';
+import {
+  SHARED_SVGS,
+  ThemeContext,
+  ToastType,
+  TostMsg,
+  colors,
+  globalStyles,
+} from '@zonofi/shared';
 import React, { useEffect, useMemo, useState } from 'react';
 import { QrImageList } from './qr-image-list';
 import {
@@ -11,6 +18,8 @@ import {
   getPrincipalWorkspaceDetails,
 } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
+import { GetString, ZoInputText } from '@zonofi/zo-components';
+import BankSelection from './bank-selection';
 
 type ImageSelection = SignedUrlResponse & { id: string };
 
@@ -20,6 +29,7 @@ interface RequestPaymentProps {
   selected: ImageSelection;
   setSelected: (vl: ImageSelection) => void;
   setToastMsg?: React.Dispatch<React.SetStateAction<TostMsg>>;
+  invoiceCount?: number;
 }
 
 export const RequestPayment: React.FC<RequestPaymentProps> = ({
@@ -28,11 +38,93 @@ export const RequestPayment: React.FC<RequestPaymentProps> = ({
   selected,
   setSelected,
   setToastMsg,
+  invoiceCount,
+
 }) => {
   const { theme } = React.useContext(ThemeContext);
   const [value, setValue] = useState(amount ? amount.toString() : '');
   const [note, setNote] = useState('');
-  const [qrCodes, setQrCodes] = useState<ImageSelection[]>([]);
+  const [selectedUPI, setSelectedUPI] = useState<string>('');
+  const [selectedBank, setSelectedBank] = useState<string>('');
+
+  const upiAccounts = [
+    {
+      id: '1',
+      name: 'Sreedhar Enterprises',
+      upiId: 'sreedhar.enterprises@ybl',
+      verified: true,
+      default: true,
+    },
+    {
+      id: '2',
+      name: 'Karthik Studios',
+      upiId: 'karthikstudios@okaxis',
+      verified: true,
+      default: false,
+    },
+    {
+      id: '3',
+      name: 'Kajal Agarwal',
+      upiId: 'kajal@gpay',
+      verified: true,
+      default: false,
+    },
+    {
+      id: '4',
+      name: 'Ranveer Singh',
+      upiId: 'ranveer45@ybl',
+      verified: true,
+      default: false,
+    },
+  ];
+
+
+
+
+  useEffect(() => {
+    const selectedUpiId =
+      upiAccounts.find((upi) => upi.default)?.id || upiAccounts[0]?.id;
+    const selectedBankAccountId =
+      bankAccounts.find((bank) => bank.default)?.id || bankAccounts[0]?.id;
+    setSelectedUPI(selectedUpiId);
+    setSelectedBank(selectedBankAccountId);
+  }, []);
+
+  const bankAccounts = [
+    {
+      id: '1',
+      bankName: 'HDFC BANK',
+      accountName: 'Sridhar Enterprises',
+      accountNumber: '********9023',
+      branchCode: 'HDFC003796',
+      default: true,
+    },
+    {
+      id: '2',
+      bankName: 'ICICI BANK',
+      accountName: 'Sridhar Enterprises',
+      accountNumber: '********9023',
+      branchCode: 'ICICI003796',
+      default: false,
+    },
+    {
+      id: '3',
+      bankName: 'KOTAK BANK',
+      accountName: 'Sridhar Enterprises',
+      accountNumber: '********9023',
+      branchCode: 'KOTB003796',
+      default: false,
+    },
+    {
+      id: '4',
+      bankName: 'IDFC BANK',
+      accountName: 'Sridhar Enterprises',
+      accountNumber: '********9023',
+      branchCode: 'IDFC003796',
+      default: false,
+    },
+  ];
+
   const channel = useAppSelector(getCurrentChannel);
   const [fetch, response] = useLazyGetSignedUrlListQuery();
   const workspaceId = useAppSelector(getWorkspaceId);
@@ -57,8 +149,7 @@ export const RequestPayment: React.FC<RequestPaymentProps> = ({
       id: 'payment',
       destination: 'workspaces',
       path: `workspaces/${workspaceId}`,
-      customerId:customerId 
-      
+      customerId: customerId,
     });
   };
 
@@ -72,76 +163,70 @@ export const RequestPayment: React.FC<RequestPaymentProps> = ({
         ...item,
         id: index.toString(),
       }));
-      setQrCodes(qrFiles);
+      // setQrCodes(qrFiles);
       if (_.isUndefined(selected)) setSelected(qrFiles?.[0]);
     }
   }, [response]);
 
   return (
-    <div className="request-payment-view">
-      <div className="payment-form">
-        <div
-          style={{
-            ...theme.fontConfig.semiBold,
-            color: theme.text.primary,
-            fontSize: 14,
-          }}
-        >
-          Payment Details
+    <div className="accordion-item">
+      <div className="header-card">
+        <div className="title">
+          <GetString
+            fontSize="16px"
+            fontStyle={'semibold'}
+            text="Send payment request for the pending invoices"
+          />
+          <GetString
+            fontSize="12px"
+            text="Enter amount to be received by the payee"
+          />
         </div>
-        <TextField
-          value={value}
-          onChange={(e) => setValue(e.target.value)}
-          onBlur={(e) => onBlur(e.target.value)}
-          id="outlined-basic"
-          label="Invoice Amount"
-          variant="outlined"
-          required={true}
-          placeholder="Enter amount"
-          name={'invoiceAmount'}
-          inputProps={{
-            style: { fontSize: 13 },
-          }}
-          InputLabelProps={{ style: { fontSize: 13 } }}
-          InputProps={{
-            sx: { borderRadius: '10px' },
-            startAdornment: (
-              <InputAdornment position="start">
-                <span style={{ fontSize: '13px' }}>&#8377;</span>
-              </InputAdornment>
-            ),
-          }}
-          style={{
-            flex: 1,
-            ...theme.fontConfig.regular,
-            width: '90%',
-          }}
-        />
-        <TextField
-          value={note}
-          onChange={(e) => setNote(e.target.value)}
-          id="outlined-multiline-static"
-          variant="outlined"
-          label="Note"
-          multiline
-          rows={3}
-          placeholder="Enter message"
-          name={'note'}
-          inputProps={{
-            style: { fontSize: 13 },
-            maxLength: 250,
-          }}
-          InputLabelProps={{ style: { fontSize: 13 } }}
-          InputProps={{
-            sx: { borderRadius: '10px' },
-          }}
-          style={{
-            flex: 1,
-            ...theme.fontConfig.regular,
-            width: '90%',
-          }}
-        />
-        <button
+      </div>
+      <div className="panel">
+        <div className="request-payment-view">
+          <div className="payment-form">
+            <ZoInputText
+              name="Invoice Amount"
+              title="Invoice Amount"
+              value={value}
+              inputFieldProps={{
+                name: 'Invoice Amount',
+                value: value,
+                onChange: (e) => setValue(e.target.value),
+                type: 'text',
+              }}
+              placeholder="Enter"
+              required={true}
+              onFocus={() => {}}
+              onBlur={(e) => onBlur(e)}
+              customZoInputContainerStyle={{ width: 220 }}
+              startAdornment={
+                <div>
+                  <InputAdornment position="start">
+                    <span style={{ fontSize: '13px' }}>&#8377;</span>
+                  </InputAdornment>
+                </div>
+              }
+            />
+            <ZoInputText
+              name="Notes"
+              title="Notes"
+              value={note}
+              inputFieldProps={{
+                name: 'Notes',
+                value: note,
+                onChange: (e) => setNote(e.target.value),
+                type: 'text',
+              }}
+              placeholder="Enter message"
+              required={true}
+              onFocus={() => {}}
+              onBlur={(e) => onBlur(e)}
+              customZoInputContainerStyle={{ width: '100%' }}
+            />
+
+            {/* <button
           className="send-payment-request"
           disabled={disabled}
           style={{
@@ -165,14 +250,61 @@ export const RequestPayment: React.FC<RequestPaymentProps> = ({
           }}
         >
           Send Payment Request
-        </button>
-      </div>
-      <QrImageList
+        </button> */}
+          </div>
+          {invoiceCount && (
+            <div className="payment-strip">
+              <img
+                src={SHARED_SVGS.InfoIcon}
+                style={{ width: 12, height: 12, ...globalStyles.mR12 }}
+              />
+              <GetString
+                text={`The displayed invoice amount is the total due for the ${invoiceCount} selected invoices.`}
+                fontSize="12px"
+              />
+            </div>
+          )}
+
+          {/* <QrImageList
         selected={selected}
         setSelected={setSelected}
         qrCodes={qrCodes}
         fetchUploadedFiles={fetchUploadedFiles}
-      />
+      /> */}
+        </div>
+        <div className="header-card">
+          <div className="title">
+            <GetString
+              fontSize="16px"
+              fontStyle={'semibold'}
+              text="Receive Payment To"
+            />
+            <GetString
+              fontSize="12px"
+              text="Select UPI or bank account to receive"
+            />
+          </div>
+
+          <div className="button" onClick={() => {}}>
+            <div style={theme.fontConfig.semiBold} className="create-button">
+              +
+            </div>
+            <div style={theme.fontConfig.semiBold} className="create-text">
+              Add New
+            </div>
+          </div>
+        </div>
+        <div className="payment-list">
+          <BankSelection
+            upiAccounts={upiAccounts}
+            bankAccounts={bankAccounts}
+            setSelectedUPI={setSelectedUPI}
+            setSelectedBank={setSelectedBank}
+            selectedUPI={selectedUPI}
+            selectedBank={selectedBank}
+          />
+        </div>
+      </div>
     </div>
   );
 };
