@@ -49,15 +49,15 @@ export const Footer: React.FC<FooterProps> = ({
           fontColor="#fff"
           fontSize="12px"
         />
-        {tab === 1 && selectedIds?.length > 0 && (
+        {(tab === 1 && selectedIds?.length > 0 && !fromInvoices) ? (
           <GetString
             text="Clear Selction"
             fontSize="12px"
             fontColor="#DD360C"
-            style={{ ...globalStyles.mL6 }}
+            style={{ ...globalStyles.mL6, cursor: 'pointer' }}
             onClick={clearSelection}
           />
-        )}
+        ) : null}
       </div>
 
       {tab === 0 || fromInvoices ? (

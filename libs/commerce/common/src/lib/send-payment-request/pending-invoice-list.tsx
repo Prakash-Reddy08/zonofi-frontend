@@ -97,16 +97,27 @@ export const PendingInvoiceList: React.FC<PendingInvoiceListProps> = ({
     });
   };
 
+
+  useEffect(() => {
+    if (response?.isSuccess && response?.data) {
+      setStartRecord(response?.data?.startRecord);
+      setEndRecord(response?.data?.endRecord);
+      setTotalCount(response?.data?.totalInvoices);
+    }
+  }, [response]);
+  
   useEffect(() => {
     const payload: InvoiceRequest = {
       workspaceId: selectedPrincipal?.principalWorkspaceId || workspaceId,
       inviteId: channel?.customerId,
       invoiceStatus: 'UD',
+      pageNo,
+      pageSize,
       body: { docNumbers: invoiceIds },
     };
     if (searchKey) payload.searchKey = searchKey;
     fetch(payload);
-  }, [searchKey]);
+  }, [searchKey, pageNo, pageSize]);
 
   const tableConfig: Record<string, ColumnConfig> = {
     invoiceNumber: {
