@@ -54,11 +54,13 @@ const agentConfiguration = {
   // crashCollectorAddress: ""
 };
 
+const env = getConfigValue('ENV');
+
 if (!__DEV__) {
   try {
     NewRelic.startAgent(appToken, agentConfiguration);
     NewRelic.setJSAppVersion(appVersion.version);
-    Bugsnag.start();
+    if (env === 'prod') Bugsnag.start();
   } catch (err) {
     console.error('Failed to start New Relic agent', err);
   }
