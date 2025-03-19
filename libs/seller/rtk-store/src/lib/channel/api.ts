@@ -473,9 +473,11 @@ export const communicationApi = Api.injectEndpoints({
       GetCampaignCustomTemplatesRequest
     >({
       query: (arg) => {
-       return { url: `hub/orgs/api/whatsapp-config/templates/custom/${arg.sellerWorkspaceId}`,
-        method: 'GET',
-        params: arg,}
+        return {
+          url: `hub/orgs/api/whatsapp-config/templates/custom/${arg.sellerWorkspaceId}`,
+          method: 'GET',
+          params: arg,
+        };
       },
       transformResponse: (
         response: WhatsappTemplateData[] | GetWhatsappTemplateResponse[]
@@ -486,7 +488,6 @@ export const communicationApi = Api.injectEndpoints({
           ) as WhatsappTemplateData[];
         } else return response as WhatsappTemplateData[];
       },
-
     }),
     getWhatsappTemplates: builder.mutation<
       WhatsappTemplateData[],
@@ -629,6 +630,7 @@ export const communicationApi = Api.injectEndpoints({
           url: `hub/communication-v2/api/channelGroup`,
           method: 'GET',
           params: arg,
+          cache: 'no-cache',
         };
       },
     }),

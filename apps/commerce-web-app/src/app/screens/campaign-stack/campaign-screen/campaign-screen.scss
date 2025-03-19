@@ -1,11 +1,13 @@
 .campaign-screen {
-  display: flex;
-  flex-direction: column;
+  // display: flex;
+  // flex-direction: column;
   margin: 8px;
   margin-top: 0px;
   padding-right: 0px;
   flex: 1;
-  overflow: hidden;
+  overflow: scroll;
+ 
+  
   border-radius: 8px;
   &-header {
     height: 48px;
@@ -21,14 +23,17 @@
     background-color: #fff;
     width: 50%;
     border-radius: 8px;
-    padding: 12px;
-    margin: 10px;
+    padding: 16px;
+    border: 1px solid #d9d9d9;
+    margin: 12px;
     margin-left: 0px;
+    margin-top: 8px;
     height: 323px;
     &-header {
       display: flex;
       justify-content: space-between;
       align-items: center;
+      margin-bottom: 8px;
     }
   }
   &-view {
@@ -38,6 +43,8 @@
     display: flex;
     flex-direction: column;
     overflow: scroll;
+    height: 97vh;
+    border: 1px solid #d9d9d9;
     &-table-wrapper {
       display: flex;
       height: 92%;
@@ -98,4 +105,14 @@
     margin-left: 4px;
     margin-right: 3px;
   }
+}
+
+.campaign-screen-product-desc:hover p {
+  color: #32A7E8!important;
+  cursor: pointer !important;
+  text-decoration: underline !important;
+}
+
+.recharts-responsive-container{
+  margin-left: -20px;
 }

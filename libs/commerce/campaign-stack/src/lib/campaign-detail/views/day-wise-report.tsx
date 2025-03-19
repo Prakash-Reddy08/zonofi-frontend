@@ -112,7 +112,7 @@ export const DayWiseReport: React.FC<DayWiseReportProps> = ({
       <GetString text="No data to show" style={{ ...globalStyles.mL16 }} />
     </div>
   ) : (
-    <ResponsiveContainer width="100%" height="90%" maxHeight={280}>
+    <ResponsiveContainer width="100%" height="90%" maxHeight={280}  >
       <ComposedChart
         data={data}
         barSize={20}
