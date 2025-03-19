@@ -92,12 +92,12 @@ export const ChatActionSendPaymentRequest: React.FC<
           showTabs={!fromInvoices}
           showBackIcon={fromInvoices}
           onGoback={() => {
-            setFromInvoices(false)
+            setFromInvoices(false);
           }}
         />
 
         <div className="accordion-list">
-          {(tab === 0 || fromInvoices) ? (
+          {tab === 0 || fromInvoices ? (
             <SendPaymentRequest
               amountValue={amountValue}
               setAmountValue={setAmountValue}
@@ -162,7 +162,16 @@ export const ChatActionSendPaymentRequest: React.FC<
         buttonDisabled={buttonDisabled}
         upiCount={!_.isEmpty(selectedUPI) ? 1 : 0}
         bankAccountCount={!_.isEmpty(selectedBank) ? 1 : 0}
-        setFromInvoices={setFromInvoices}
+        setFromInvoices={(val) => {
+          setFromInvoices(val);
+          if (val) {
+            const values = selectedInvoices?.map(
+              (x) => x?.invoiceAmount - x?.paidAmount
+            );
+            const amount = values?.reduce((acc, curr) => acc + curr, 0);
+            setAmountValue(amount?.toString());
+          }
+        }}
       />
     </DrawerWrapper>
   );
