@@ -26,13 +26,10 @@ interface TabBarProps {
 export const TabBar: React.FC<TabBarProps> = ({ bottomTabBarProps }) => {
   const { descriptors, navigation, state } = bottomTabBarProps;
   const bottomSheetModalRef = React.useRef<BottomSheet>(null);
-  const addCustomerModalRef = React.useRef<BottomSheetModal>(null);
 
   const [bottomSheetIndex, setBottomSheetIndex] = React.useState(-1);
   const [backdrop, setBackdrop] = React.useState(false);
   const getPrincipalModalOpen = useAppSelector(getIsPrincipalModalState);
-  const hasDefaultCfas = useAppSelector(getCustomerHasDefaultCfas);
-  const hasDefaultDivision = useAppSelector(getCustomerHasDefaultDivision);
 
   const [isPrincipalModalOpen, setIsPrincipalModalOpen] = React.useState(false);
 
@@ -82,7 +79,12 @@ export const TabBar: React.FC<TabBarProps> = ({ bottomTabBarProps }) => {
         navigation={navigation}
         backdrop={backdrop}
         onBackDropClick={hideBottomSheetModal}
-        onAddCustomerModal={() => addCustomerModalRef?.current?.present()}
+        onAddCustomerModal={() => {
+          //@ts-ignore
+          navigation.navigate(ZONOAPPROUTES.CUSTOMER_STACK, {
+            screen: ZONOAPPROUTES.ADD_CUSTOMER_SCREEN,
+          });
+        }}
       />
       <View
         onLayout={(event) => {
@@ -163,11 +165,6 @@ export const TabBar: React.FC<TabBarProps> = ({ bottomTabBarProps }) => {
           })}
         </Shadow>
       </View>
-      <AddCustomerModal
-        ref={addCustomerModalRef}
-        onLeftPress={() => addCustomerModalRef.current?.dismiss()}
-        hasDefaultCfas={hasDefaultCfas && hasDefaultDivision}
-      />
     </React.Fragment>
   );
 };

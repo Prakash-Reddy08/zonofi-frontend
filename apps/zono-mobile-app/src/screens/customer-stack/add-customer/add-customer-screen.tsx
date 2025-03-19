@@ -38,14 +38,14 @@ export const AddCustomerScreen: React.FC<
         label: `${Strings.FIRM_NAME} *`,
         keyboardType: InputKeyboardType.TEXT,
         validationRules: [valueRequired, nameLenValidation],
-        placeholder: 'Enter Firm Name',
+        placeholder: Strings.ENTER_FIRM_NAME,
       },
       {
         key: 'contactName',
         label: `${Strings.CUSTOMER_NAME} *`,
         keyboardType: InputKeyboardType.TEXT,
         validationRules: [valueRequired, nameLenValidation],
-        placeholder: 'Enter Customer Name',
+        placeholder: Strings.ENTER_CUSTOMER_NAME,
       },
       {
         key: 'mobile',
@@ -54,14 +54,14 @@ export const AddCustomerScreen: React.FC<
         prefix: '+91',
         validationRules: [valueRequired, mobileNumberValidate],
         maxLength: 10,
-        placeholder: 'Enter Mobile Number',
+        placeholder: Strings.ENTER_MOBILE_NUMBER,
       },
       {
         key: 'customerCode',
         label: `${Strings.CUSTOMER_CODE} *`,
         keyboardType: InputKeyboardType.TEXT,
         validationRules: [valueRequired],
-        placeholder: 'Enter Customer Code',
+        placeholder: Strings.ENTER_CUSTOMER_CODE,
       },
     ],
     []

@@ -36,7 +36,6 @@ export const ThreadsModalGroup = forwardRef(
     const filterRef = React.useRef<SmartFilterRef>(null);
     const addCustomerModalRef = React.useRef<BottomSheetModal>(null);
     const activeCheckInModalRef = React.useRef<BottomSheetModal>(null);
-    const hasDefaultCfas = useAppSelector(getCustomerHasDefaultCfas);
 
     const [fetchThreadFilters] = useGetThreadFiltersMutation();
     const workspaceId = getWorkspaceId(store.getState());
@@ -83,11 +82,6 @@ export const ThreadsModalGroup = forwardRef(
           ref={filterRef}
           screen={filterScreen}
           booleanFilterFields={[BooleanFilterKeys.UnreadMessages]}
-        />
-        <AddCustomerModal
-          ref={addCustomerModalRef}
-          onLeftPress={() => addCustomerModalRef.current?.dismiss()}
-          hasDefaultCfas={hasDefaultCfas}
         />
         <ActiveCheckInModal ref={activeCheckInModalRef} variant="threads" />
         <Toast />
