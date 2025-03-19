@@ -517,20 +517,26 @@ export const useCompanies = () => {
 
       console.log('Active Company GUID syncData:', activeCompanyGUID);
       // @ts-ignore
-      const pref =  await window.electron?.getPreferences();
+      const pref = await window.electron?.getPreferences();
 
-      if (config?.syncType === "Automatic Sync" && pref?.settings?.companyGuid !== activeCompanyGUID) {
+      if (
+        config?.syncType === 'Automatic Sync' &&
+        pref?.settings?.companyGuid !== activeCompanyGUID
+      ) {
         toast.error('Sync not possible. Different company.');
         setIsSyncing(false);
         return;
       }
-      
-      if (config?.syncType === "Manual Sync" && pref?.settings?.companyGuid !== activeCompanyGUID) {
+
+      if (
+        config?.syncType === 'Manual Sync' &&
+        pref?.settings?.companyGuid !== activeCompanyGUID
+      ) {
         setActiveCompanyGUID(activeCompanyGUID);
         setShowSyncConfirmation(true);
         return;
       }
-      
+
       const { combinedXmlDataProductsCustomers, validDataMap } =
         await TallyAPIProductsCustomers({
           workspaceId,
@@ -610,13 +616,13 @@ export const useCompanies = () => {
         config,
         uploadVoucherDataCallback,
       });
+      if (erpSystemCode === 'TALLY' && config.syncType === 'Manual Sync') {
+        navigate('/home?screen=syncHistory');
+        fetchData();
+      }
     } catch (error) {
       console.error('Error in API calls or combining XML data: ', error);
     } finally {
-      // if (erpSystemCode === 'TALLY' && config.syncType === 'Manual Sync') {
-      //   navigate('/home?screen=syncHistory');
-      //   fetchData();
-      // }
       setIsSyncing(false);
     }
   };
@@ -650,13 +656,13 @@ export const useCompanies = () => {
 
   const confirmCompany = async (activeCompanyGUID) => {
     if (!activeCompanyGUID) {
-      console.error("Active Company GUID is missing!");
+      console.error('Active Company GUID is missing!');
       return;
     }
-  
+
     // @ts-ignore
     const pref = await window.electron?.getPreferences();
-  
+
     // @ts-ignore
     await window?.electron?.setPreferences({
       ...pref,
@@ -689,11 +695,10 @@ export const useCompanies = () => {
         [workspaceId]: undefined,
       },
     });
-  
+
     setShowSyncConfirmation(false);
     SyncData();
   };
-  
 
   return {
     SyncData,
