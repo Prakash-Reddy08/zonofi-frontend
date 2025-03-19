@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useMemo, useRef } from 'react';
 import { View } from 'react-native';
 import {
   CustomerStackNavProps,
@@ -12,8 +12,6 @@ import {
   AnimatedTextInput,
   AnimatedTextInputRef,
   GradientButton,
-  ZONOAPPROUTES,
-  handleCustomerCreation,
   useAddCustomer,
 } from '@zonofi/zono-app';
 import {
@@ -21,16 +19,6 @@ import {
   nameLenValidation,
   valueRequired,
 } from '@zonofi/common';
-import {
-  dispatch,
-  getCustomerHasDefaultCfas,
-  getCustomerHasDefaultDivision,
-  getWorkspaceId,
-  updateNewCustomerData,
-  useAddCustomersMutation,
-  useAppSelector,
-  useGetLoggedInUserType,
-} from '@zonofi/seller-rtk-store';
 import { upperCase } from 'lodash';
 
 export const AddCustomerScreen: React.FC<
@@ -38,17 +26,6 @@ export const AddCustomerScreen: React.FC<
 > = ({ navigation, route }) => {
   const { subHeaderText } = useGetHeaderText();
   const inputRef = useRef<AnimatedTextInputRef>(null);
-  const hasDefaultCfas = useAppSelector(getCustomerHasDefaultCfas);
-  const hasDefaultDivision = useAppSelector(getCustomerHasDefaultDivision);
-  const workspaceId = useAppSelector(getWorkspaceId);
-  const loggedInUserType = useGetLoggedInUserType();
-
-  const [createCustomersAPI, createCustomersAPIResponse] =
-    useAddCustomersMutation();
-
-  const hasBothDefaultCfasAndDivision = useMemo(() => {
-    return hasDefaultCfas && hasDefaultDivision;
-  }, []);
 
   const onGoBack = () => {
     navigation.canGoBack() && navigation.goBack();
@@ -90,75 +67,15 @@ export const AddCustomerScreen: React.FC<
     []
   );
 
-  // const {
-  //   newCustomerInfo,
-  //   errors,
-  //   onChangeText,
-  //   onValidateError,
-  //   onAddCustomerPress,
-  //   hasBothDefaultCfasAndDivision,
-  //   createCustomersAPIResponse,
-  // } = useAddCustomer();
-
-  const [newCustomerInfo, setNewCustomerInfo] = useState({
-    firmName: '',
-    contactName: '',
-    mobile: '',
-    customerCode: '',
-  });
-
-  const [errors, setErrors] = useState({
-    firmName: true,
-    contactName: true,
-    mobile: true,
-    customerCode: true,
-  });
-
-  const onChangeText = (text: string, key: string) => {
-    setNewCustomerInfo((prev) => ({
-      ...prev,
-      [key]: text,
-    }));
-  };
-
-  const onValidateError = (isValid: boolean, key: string) => {
-    setErrors((prev) => ({
-      ...prev,
-      [key]: !isValid,
-    }));
-  };
-
-  const onAddCustomerPress = () => {
-    if (hasBothDefaultCfasAndDivision) {
-      const newCustomer = {
-        senderWorkspaceId: workspaceId,
-        phone: '091' + (newCustomerInfo?.mobile || ''),
-        customerDetails: {
-          name: newCustomerInfo?.contactName,
-          companyName: newCustomerInfo?.firmName,
-          telephone: '091' + newCustomerInfo?.mobile,
-          customerCode: newCustomerInfo?.customerCode,
-        },
-      };
-
-      createCustomersAPI({
-        sellerWorkspaceId: workspaceId,
-        customers: [newCustomer],
-      });
-    } else {
-      //naviagtion to assign-cfa screen
-      dispatch(updateNewCustomerData(newCustomerInfo));
-      navigation.navigate(ZONOAPPROUTES.ASSIGN_CFA_SCREEN);
-    }
-  };
-
-  useEffect(() => {
-    handleCustomerCreation(
-      createCustomersAPIResponse,
-      navigation,
-      loggedInUserType
-    );
-  }, [createCustomersAPIResponse]);
+  const {
+    newCustomerInfo,
+    errors,
+    onChangeText,
+    onValidateError,
+    onAddCustomerPress,
+    hasBothDefaultCfasAndDivision,
+    isLoading,
+  } = useAddCustomer();
 
   return (
     <View
@@ -168,7 +85,7 @@ export const AddCustomerScreen: React.FC<
       ]}
     >
       <TopHeader
-        headerText={'Add a customer'}
+        headerText={Strings.CUSTOMER_ADD}
         onCrossPress={onGoBack}
         subHeaderText={subHeaderText}
       />
@@ -265,10 +182,7 @@ export const AddCustomerScreen: React.FC<
               !newCustomerInfo.customerCode ||
               !newCustomerInfo.mobile
             }
-            isLoading={
-              hasBothDefaultCfasAndDivision &&
-              createCustomersAPIResponse.isLoading
-            }
+            isLoading={hasBothDefaultCfasAndDivision && isLoading}
           />
         </View>
       </View>

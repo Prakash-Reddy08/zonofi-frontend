@@ -1257,5 +1257,11 @@
   "REJECT": "Reject",
   "ACTIVITY_DOWNLOAD": "Activity Download",
   "SHARE_ACTIVITY_SUMMARY": "Share Activity Summary",
-  "FILL_MANDATORY_FIELD": "Fill the mandatory field"
+  "FILL_MANDATORY_FIELD": "Fill the mandatory field",
+  "ASSIGN_CFA": "Assign CFA",
+  "NO_DEFAULT_CFA": "There is no default CFA, please select a CFA for this customer",
+  "ASSIGN": "Assign",
+  "CFAs": "CFAs",
+  "ASSIGN_DIVISION": "Assign Division",
+  "ASSIGN_MEMBERS":"Assign Team Members",
 }

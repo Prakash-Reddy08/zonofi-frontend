@@ -1,17 +1,9 @@
-import { useEffect, useState } from 'react';
 import { FlatList, View } from 'react-native';
 import {
   getNewCustomerData,
-  getSearchKey,
-  getWorkspaceId,
   useAppSelector,
-  useLazyGetAllLocationsQuery,
-  Location,
-  dispatch,
-  updateAllSelectedItem,
   getDivisionListData,
   getAllSelectedItems,
-  updateShowDivisionIdsData,
 } from '@zonofi/seller-rtk-store';
 import {
   CustomerStackNavProps,
@@ -26,7 +18,8 @@ import {
   SVGS,
   CfaItemView,
   MODAL_TYPES,
-  ZONOAPPROUTES,
+  useCfaData,
+  CampaignCustomerLoader,
 } from '@zonofi/zono-app';
 import { upperCase } from 'lodash';
 
@@ -35,68 +28,14 @@ export const AssignCfaScreen: React.FC<
 > = ({ navigation, route }) => {
   const { subHeaderText } = useGetHeaderText();
   const newCustomerInfo = useAppSelector(getNewCustomerData);
-  const workspaceId = useAppSelector(getWorkspaceId);
-  const searchedKey = useAppSelector(getSearchKey) ?? '';
   const divisionData = useAppSelector(getDivisionListData);
   const allSelectedItems = useAppSelector(getAllSelectedItems);
-
-  const [fetchCFAsLoaction, fetchCFAsLoactionResponse] =
-    useLazyGetAllLocationsQuery();
 
   const onGoBack = () => {
     navigation.canGoBack() && navigation.goBack();
   };
 
-  const [cfasData, setCfasData] = useState<Location[]>([]);
-
-  useEffect(() => {
-    const params = {
-      workspaceId,
-      isNoCache: true,
-      ...(searchedKey?.length > 2 && { searchKey: searchedKey }),
-    };
-
-    fetchCFAsLoaction(params);
-  }, [searchedKey]);
-
-  useEffect(() => {
-    if (
-      fetchCFAsLoactionResponse.isSuccess &&
-      fetchCFAsLoactionResponse.data?.cfas
-    ) {
-      const cfasData = fetchCFAsLoactionResponse.data?.cfas;
-      setCfasData(cfasData);
-    }
-  }, [fetchCFAsLoactionResponse, searchedKey]);
-
-  const onItemPress = (item: Location) => {
-    dispatch(updateAllSelectedItem(item));
-  };
-
-  const onAssignCfasPress = () => {
-    const selectedCfaDivisionsData = allSelectedItems.map(
-      (item: {
-        id: string;
-        supplierName: string;
-        fulfillmentLocationCode: string;
-      }) => {
-        return {
-          id: item.id,
-          supplierName: item.supplierName,
-          fulfillmentLocationCode: item.fulfillmentLocationCode,
-          divisionData: divisionData.divisions.map((division) => ({
-            ...division,
-            isActive: division.isActive ?? true,
-          })),
-        };
-      }
-    );
-
-    navigation.navigate(ZONOAPPROUTES.ASSIGN_DIVISION_SCREEN, {
-      data: selectedCfaDivisionsData,
-    });
-    dispatch(updateShowDivisionIdsData({ items: allSelectedItems }));
-  };
+  const { cfasData, isLoading, onItemPress, onAssignCfasPress } = useCfaData();
 
   return (
     <View
@@ -106,9 +45,10 @@ export const AssignCfaScreen: React.FC<
       ]}
     >
       <TopHeader
-        headerText={'Assign CFA'}
+        headerText={Strings.ASSIGN_CFA}
         onGoBack={onGoBack}
         subHeaderText={subHeaderText}
+        onSearchClick={() => {}}
       />
 
       <View style={[globalStyles.flex1, globalStyles.p16]}>
@@ -120,7 +60,7 @@ export const AssignCfaScreen: React.FC<
             { color: colors['lightTheme'].secondaryBlack },
           ]}
         >
-          {`${upperCase('Assign CFA')}s`}
+          {`${upperCase(Strings.ASSIGN_CFA)}s`}
         </Text>
         <Text
           style={[
@@ -129,7 +69,7 @@ export const AssignCfaScreen: React.FC<
             { color: colors['lightTheme'].davysGrey },
           ]}
         >
-          {`There is no default CFA, please select a CFA for this customer`}
+          {Strings.NO_DEFAULT_CFA}
           <Text
             style={[
               globalStyles.ttHovesMedium12,
@@ -138,29 +78,35 @@ export const AssignCfaScreen: React.FC<
           >{` ${newCustomerInfo?.contactName}. `}</Text>
         </Text>
 
-        <FlatList
-          data={cfasData}
-          renderItem={({ item, index }) => (
-            <CfaItemView
-              item={item}
-              index={index}
-              isLast={index === cfasData?.length - 1}
-              type={MODAL_TYPES.CFA_DIVISION}
-              onItemPress={onItemPress}
-              numberOfDivisions={divisionData?.totalRecords}
-            />
-          )}
-          keyExtractor={(item) => item.id.toString()}
-          showsVerticalScrollIndicator={false}
-          keyboardShouldPersistTaps="handled"
-          contentContainerStyle={[globalStyles.pB100]}
-          ListEmptyComponent={() => (
-            <EmptyStateView
-              headerText={Strings.NO_CFAS}
-              icon={<SVGS.NoProduct />}
-            />
-          )}
-        />
+        {isLoading ? (
+          <CampaignCustomerLoader
+            containerStyle={{ ...globalStyles.borderRdTop12 }}
+          />
+        ) : (
+          <FlatList
+            data={cfasData}
+            renderItem={({ item, index }) => (
+              <CfaItemView
+                item={item}
+                index={index}
+                isLast={index === cfasData?.length - 1}
+                type={MODAL_TYPES.CFA_DIVISION}
+                onItemPress={onItemPress}
+                numberOfDivisions={divisionData?.totalRecords}
+              />
+            )}
+            keyExtractor={(item) => item.id.toString()}
+            showsVerticalScrollIndicator={false}
+            keyboardShouldPersistTaps="handled"
+            contentContainerStyle={[globalStyles.pB100]}
+            ListEmptyComponent={() => (
+              <EmptyStateView
+                headerText={Strings.NO_CFAS}
+                icon={<SVGS.NoProduct />}
+              />
+            )}
+          />
+        )}
       </View>
 
       <View
@@ -173,7 +119,7 @@ export const AssignCfaScreen: React.FC<
       >
         <GradientButton
           onPress={onAssignCfasPress}
-          text={`Assign ${allSelectedItems?.length} CFAs`}
+          text={`${Strings.ASSIGN} ${allSelectedItems?.length} ${Strings.CFAS}`}
           gradientColor={Object.values(colors['lightTheme'].secondaryGradient)}
           disabled={allSelectedItems?.length === 0}
           isLoading={false}

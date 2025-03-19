@@ -1,0 +1,134 @@
+import { useEffect, useState } from 'react';
+import { useNavigation } from '@react-navigation/native';
+import {
+  ErrorVariants,
+  TeamMember,
+  dispatch,
+  getAllSelectedItems,
+  getSearchKey,
+  getUserData,
+  getWorkspaceId,
+  hideToast,
+  showToast,
+  updateAllSelectedItem,
+  useAppSelector,
+  useAssignTeamMemberOrCustomerMutation,
+  useLazyGetChannelMembersSentInviteQuery,
+} from '@zonofi/seller-rtk-store';
+import { Strings, ZONOAPPROUTES } from '../../constants';
+
+export const useAssignMember = (inviteId: string) => {
+  const navigation = useNavigation();
+  const workspaceId = useAppSelector(getWorkspaceId);
+  const searchedKey = useAppSelector(getSearchKey) ?? '';
+  const userData = useAppSelector(getUserData);
+  const allSelectedItems = useAppSelector(getAllSelectedItems);
+
+  const [fetchTeamMembers, fetchTeamMembersResponse] =
+    useLazyGetChannelMembersSentInviteQuery();
+  const [assignTeamMember, assignTeamMemberResponse] =
+    useAssignTeamMemberOrCustomerMutation();
+
+  const [teamMemberData, setTeamMemberData] = useState<TeamMember[]>([]);
+  const [loading, setLoading] = useState<boolean>(true);
+
+  useEffect(() => {
+    fetchTeamMembers({
+      workspaceId: workspaceId,
+      includeInactive: true,
+      includePendingInvites: true,
+      includeTeamCustomersMapping: true,
+    })
+      .unwrap()
+      .finally(() => setLoading(false));
+  }, []);
+
+  useEffect(() => {
+    if (fetchTeamMembersResponse.isSuccess && fetchTeamMembersResponse.data) {
+      const teamMemberData = fetchTeamMembersResponse.data;
+      const notTheAdminData = teamMemberData?.filter(
+        (item) => item.userType !== null && item.userId !== userData.id
+      );
+
+      if (searchedKey?.length > 2) {
+        const filteredData = notTheAdminData?.filter((teamMember) => {
+          return (
+            teamMember?.name
+              ?.toLowerCase()
+              ?.includes(searchedKey?.toLowerCase()) ||
+            teamMember?.mobile?.includes(searchedKey) ||
+            teamMember?.userType
+              ?.toLowerCase()
+              ?.includes(searchedKey?.toLowerCase())
+          );
+        });
+        setTeamMemberData(filteredData);
+      } else {
+        setTeamMemberData(notTheAdminData);
+      }
+    }
+  }, [fetchTeamMembersResponse, searchedKey]);
+
+  const onItemPress = (item: TeamMember) => {
+    dispatch(updateAllSelectedItem(item));
+  };
+
+  const onAssignTeamMember = () => {
+    const newAssignedMember = allSelectedItems?.map((member) => member?.id);
+    assignTeamMember({
+      workspaceId: workspaceId,
+      customerIds: [inviteId],
+      teamMemberIds: newAssignedMember,
+    });
+  };
+
+  useEffect(() => {
+    if (assignTeamMemberResponse.isSuccess) {
+      dispatch(
+        showToast({
+          canDisplay: true,
+          message: Strings.MEMEBER_ASSIGNED,
+          responseStatus: 'Success',
+          type: ErrorVariants.SUCCESS,
+        })
+      );
+
+      setTimeout(() => {
+        //@ts-ignore
+        navigation.navigate(ZONOAPPROUTES.BOTTOM_NAVIGATION_STACK, {
+          screen: ZONOAPPROUTES.THREAD_SCREEN,
+        });
+        dispatch(hideToast());
+      }, 1000);
+    } else if (
+      assignTeamMemberResponse?.data?.errors ||
+      assignTeamMemberResponse.isError
+    ) {
+      const errorMessage = assignTeamMemberResponse?.error?.data?.message
+        ?.message?.length
+        ? assignTeamMemberResponse?.error?.data?.message?.message?.join('\n')
+        : assignTeamMemberResponse?.error?.data?.message ||
+          Strings.SOMETHING_WENT_WRONG;
+      dispatch(
+        showToast({
+          canDisplay: true,
+          message: errorMessage,
+          responseStatus: 'Error',
+          type: ErrorVariants.DANGER,
+        })
+      );
+      setTimeout(() => {
+        dispatch(hideToast());
+      }, 1000);
+    }
+  }, [assignTeamMemberResponse, navigation]);
+
+  return {
+    teamMemberData,
+    allSelectedItems,
+    onItemPress,
+    onAssignTeamMember,
+    memberLoading: loading,
+    isLoading: assignTeamMemberResponse.isLoading,
+  };
+};

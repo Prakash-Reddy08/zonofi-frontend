@@ -1,22 +1,4 @@
-import { useEffect, useState } from 'react';
 import { FlatList, View } from 'react-native';
-import {
-  DivisionDaum,
-  dispatch,
-  updateSelectedCfaWithDivisions,
-  Location,
-  removeCfaItem,
-  updateShowDivisionIdsData,
-  useAppSelector,
-  getNewCustomerData,
-  getWorkspaceId,
-  getSelectedCfaWithDivisions,
-  useAddCustomersMutation,
-  showToast,
-  ErrorVariants,
-  useGetLoggedInUserType,
-  updateAllSelectedItem,
-} from '@zonofi/seller-rtk-store';
 import {
   CustomerStackNavProps,
   TopHeader,
@@ -30,7 +12,7 @@ import {
   SVGS,
   Strings,
   GradientButton,
-  handleCustomerCreation,
+  useDivisionData,
 } from '@zonofi/zono-app';
 
 export const AssignDivisionScreen: React.FC<
@@ -38,96 +20,19 @@ export const AssignDivisionScreen: React.FC<
 > = ({ navigation, route }) => {
   const { data } = route?.params ?? {};
   const { subHeaderText } = useGetHeaderText();
-  const newCustomerInfo = useAppSelector(getNewCustomerData);
-  const workspaceId = useAppSelector(getWorkspaceId);
-  const selectedCfaDivisions = useAppSelector(getSelectedCfaWithDivisions);
-  const loggedInUserType = useGetLoggedInUserType();
 
-  const [createCustomersAPI, createCustomersAPIResponse] =
-    useAddCustomersMutation();
-
-  const [cfaDivisionData, setCfaDivisionData] = useState<Location[]>([]);
+  const {
+    cfaDivisionData,
+    onDivisionPress,
+    onRemovePress,
+    onShowDivisionPress,
+    onAddCustomer,
+    isLoading,
+  } = useDivisionData(data);
 
   const onGoBack = () => {
     navigation.canGoBack() && navigation.goBack();
   };
-
-  useEffect(() => {
-    if (data.length > 0) {
-      setCfaDivisionData(data);
-    }
-  }, []);
-
-  const onDivisionPress = (cfa: Location, division: DivisionDaum) => {
-    dispatch(
-      updateSelectedCfaWithDivisions({
-        cfa,
-        division,
-        type: 'single',
-      })
-    );
-  };
-
-  const onRemovePress = (item: Location) => {
-    const updatedData = cfaDivisionData.filter((cfa) => cfa?.id !== item?.id);
-    dispatch(removeCfaItem(item));
-    dispatch(updateAllSelectedItem(item));
-    setCfaDivisionData(updatedData);
-  };
-
-  const onShowDivisionPress = (item: Location) => {
-    dispatch(updateShowDivisionIdsData({ idToCheck: item.id }));
-  };
-
-  const onAddCustomer = () => {
-    const newCfaData = selectedCfaDivisions.map((cfa) => ({
-      cfaCode: cfa.fulfillmentLocationCode,
-      divisionCodes: cfa.division
-        .filter((division) => division.id !== '0' && division.code !== '')
-        .map((division) => ({
-          code: division.code,
-        })),
-    }));
-    
-    const newCustomer = {
-      senderWorkspaceId: workspaceId,
-      phone: '091' + (newCustomerInfo?.mobile || ''),
-      customerDetails: {
-        name: newCustomerInfo?.contactName,
-        companyName: newCustomerInfo?.firmName,
-        telephone: '091' + newCustomerInfo?.mobile,
-        customerCode: newCustomerInfo?.customerCode,
-      },
-      cfa: newCfaData,
-    };
-
-    if (
-      newCfaData.length > 0 &&
-      newCfaData.every((cfa) => cfa.divisionCodes.length > 0)
-    ) {
-      createCustomersAPI({
-        sellerWorkspaceId: workspaceId,
-        customers: [newCustomer],
-      });
-    } else {
-      dispatch(
-        showToast({
-          canDisplay: true,
-          message: Strings.SELECT_CFAS_DIVISION,
-          responseStatus: 'ERROR',
-          type: ErrorVariants.DANGER,
-        })
-      );
-    }
-  };
-
-  useEffect(() => {
-    handleCustomerCreation(
-      createCustomersAPIResponse,
-      navigation,
-      loggedInUserType
-    );
-  }, [createCustomersAPIResponse]);
 
   return (
     <View
@@ -137,7 +42,7 @@ export const AssignDivisionScreen: React.FC<
       ]}
     >
       <TopHeader
-        headerText={'Assign Division'}
+        headerText={Strings.ASSIGN_DIVISION}
         onGoBack={onGoBack}
         subHeaderText={subHeaderText}
       />
@@ -151,7 +56,7 @@ export const AssignDivisionScreen: React.FC<
             { color: colors['lightTheme'].secondaryBlack },
           ]}
         >
-          {`${getMetricValue(cfaDivisionData?.length)} CFAs`}
+          {`${getMetricValue(cfaDivisionData?.length)} ${Strings.CFAS}`}
         </Text>
 
         <FlatList
@@ -188,7 +93,7 @@ export const AssignDivisionScreen: React.FC<
           text={Strings.ADD_CUSTOMER}
           gradientColor={Object.values(colors['lightTheme'].secondaryGradient)}
           disabled={cfaDivisionData?.length === 0}
-          isLoading={createCustomersAPIResponse.isLoading}
+          isLoading={isLoading}
         />
       </View>
     </View>
