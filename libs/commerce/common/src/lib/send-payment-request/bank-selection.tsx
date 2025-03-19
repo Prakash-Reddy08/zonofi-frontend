@@ -8,6 +8,7 @@ export interface BankSelectionUPIAccount {
   id: string;
   name: string;
   upiId: string;
+  qrCodeUrl?: string;
 }
 
 export interface BankSelectionAccount {
@@ -25,6 +26,16 @@ interface BankSelectionProps {
   setSelectedBank: React.Dispatch<React.SetStateAction<string>>;
   selectedUPI: string;
   selectedBank: string;
+  upiActions: {
+    text: string;
+    icon: string;
+    onClick: (id: any) => void;
+  }[];
+  bankActions: {
+    text: string;
+    icon: string;
+    onClick: (id: any) => void;
+  }[];
 }
 
 export const BankSelection: React.FC<BankSelectionProps> = ({
@@ -34,31 +45,9 @@ export const BankSelection: React.FC<BankSelectionProps> = ({
   setSelectedBank,
   selectedUPI,
   selectedBank,
+  upiActions,
+  bankActions,
 }) => {
-  const upiActions = [
-    {
-      text: 'View',
-      icon: SHARED_SVGS.EyeSvg,
-      onClick: (id) => {},
-    },
-    {
-      text: 'Edit',
-      icon: SHARED_SVGS.EditPencilIcon,
-      onClick: (id) => {},
-    },
-  ];
-  const bankActions = [
-    {
-      text: 'Edit',
-      icon: SHARED_SVGS.EditPencilIcon,
-      onClick: (id) => {},
-    },
-    {
-      text: 'Delete',
-      icon: SHARED_SVGS.DeleteIcon,
-      onClick: (id) => {},
-    },
-  ];
   return (
     <div className="container">
       {/* UPI Section */}

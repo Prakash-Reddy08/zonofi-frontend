@@ -1,17 +1,13 @@
 import { InputAdornment } from '@mui/material';
-import {
-  SHARED_SVGS,
-  Theme,
-  TostMsg,
-  globalStyles,
-} from '@zonofi/shared';
+import { SHARED_SVGS, Theme, TostMsg, globalStyles } from '@zonofi/shared';
 import React from 'react';
-import {
-  SignedUrlResponse,
-} from '@zonofi/seller-rtk-store';
+import { SignedUrlResponse } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
 import { GetString, ZoInputText } from '@zonofi/zo-components';
-import BankSelection, { BankSelectionAccount, BankSelectionUPIAccount } from './bank-selection';
+import BankSelection, {
+  BankSelectionAccount,
+  BankSelectionUPIAccount,
+} from './bank-selection';
 
 type ImageSelection = SignedUrlResponse & { id: string };
 
@@ -29,6 +25,17 @@ interface SendPaymentRequestProps {
   selectedUPI: string;
   upiAccounts: BankSelectionUPIAccount[];
   bankAccounts: BankSelectionAccount[];
+  upiActions: {
+    text: string;
+    icon: string;
+    onClick: (id: any) => void;
+  }[];
+  bankActions: {
+    text: string;
+    icon: string;
+    onClick: (id: any) => void;
+  }[];
+  onOpenDrawer: () => void;
 }
 
 export const SendPaymentRequest: React.FC<SendPaymentRequestProps> = ({
@@ -45,14 +52,10 @@ export const SendPaymentRequest: React.FC<SendPaymentRequestProps> = ({
   setSelectedBank,
   selectedUPI,
   selectedBank,
+  upiActions,
+  bankActions,
+  onOpenDrawer,
 }) => {
-
-  // const disabled = useMemo(
-  //   () => _.isEmpty(value) || _.isUndefined(selected),
-  //   [value, selected]
-  // )
-
-
   return (
     <div className="accordion-item">
       <div className="header-card">
@@ -85,7 +88,7 @@ export const SendPaymentRequest: React.FC<SendPaymentRequestProps> = ({
               placeholder="Enter"
               required={true}
               onFocus={() => {}}
-              onBlur={(val) => { }}
+              onBlur={(val) => {}}
               customZoInputContainerStyle={{ width: 220 }}
               startAdornment={
                 <div>
@@ -111,10 +114,8 @@ export const SendPaymentRequest: React.FC<SendPaymentRequestProps> = ({
               onBlur={(e) => {}}
               customZoInputContainerStyle={{ width: '100%' }}
             />
-
-        
           </div>
-          {invoiceCount ? (
+          {invoiceCount && invoiceCount > 0 ? (
             <div className="payment-strip">
               <img
                 src={SHARED_SVGS.InfoIcon}
@@ -140,7 +141,12 @@ export const SendPaymentRequest: React.FC<SendPaymentRequestProps> = ({
             />
           </div>
 
-          <div className="button" onClick={() => {}}>
+          <div
+            className="button"
+            onClick={() => {
+              onOpenDrawer();
+            }}
+          >
             <div style={theme.fontConfig.semiBold} className="create-button">
               +
             </div>
@@ -157,35 +163,11 @@ export const SendPaymentRequest: React.FC<SendPaymentRequestProps> = ({
             setSelectedBank={setSelectedBank}
             selectedUPI={selectedUPI}
             selectedBank={selectedBank}
+            upiActions={upiActions}
+            bankActions={bankActions}
           />
         </div>
       </div>
     </div>
   );
 };
-
-    {/* <button
-          className="send-payment-request"
-          disabled={disabled}
-          style={{
-            ...theme.fontConfig.semiBold,
-            backgroundColor: disabled
-              ? theme.disabledButton.background
-              : theme.secondary,
-            color: disabled ? theme.disabledButton.text : colors.white.color,
-          }}
-          onClick={() => {
-            if (!channel?.isLockedCustomer) {
-              publishMessage(Number(value), selected?.file, note);
-            } else {
-              setToastMsg && setToastMsg({
-                toast: true,
-                toastType: ToastType.ERROR,
-                msg: `${channel?.channelName ?? 'customer'} is Locked`,
-                title: `Error`,
-              });
-            }
-          }}
-        >
-          Send Payment Request
-        </button> */}

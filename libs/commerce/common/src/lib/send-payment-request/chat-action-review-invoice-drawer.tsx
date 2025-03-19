@@ -49,11 +49,11 @@ export const ChatActionReviewInvoiceDrawer: React.FC = () => {
             Invoices sent for payment request
           </div>
           <div className="panel">
-            <PendingInvoiceList
+            {/* <PendingInvoiceList
               invoiceIds={suggestions}
               isReview={true}
               setToastMsg={setToastMsg}
-            />
+            /> */}
           </div>
         </div>
       </main>

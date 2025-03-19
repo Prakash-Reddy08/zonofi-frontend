@@ -2,6 +2,7 @@ import { MessageType } from '@zonofi/common';
 import {
   BotMessage,
   ChannelTypeEnum,
+  PaymentNotificationtype,
   closeChatActionDrawer,
   dispatch,
   getAllChannelsAndThreads,
@@ -13,12 +14,19 @@ import {
   store,
   useAppSelector,
   useLazyGetAccountsQuery,
+  BankAccountsEditDetails,
+  UpiIdEditingDetails,
+  useLazyGetOneAccountQuery,
+  useLazyDeleteBankAccountQuery,
+  useLazyDeleteUpiIdQuery,
+  Invoice,
 } from '@zonofi/seller-rtk-store';
 import { sum } from 'lodash';
 
-import { ThemeContext, ToastType, TostMsg } from '@zonofi/shared';
-import React, { useCallback, useEffect, useState } from 'react';
+import { SHARED_SVGS, ThemeContext, ToastType, TostMsg } from '@zonofi/shared';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import moment from 'moment';
+import _ from 'lodash';
 
 interface SendPaymentRequestProps {
   onPublishMessage: (
@@ -35,12 +43,26 @@ interface SendPaymentRequestMessage extends BotMessage {
   fileUrl: string;
 }
 
-export const useSendPaymentRequest = (props: SendPaymentRequestProps) => {
+const BankAccountsEditDetailsInitialState = {
+  accountHolderName: '',
+  accountNumber: '',
+  ifscCode: '',
+  bankName: '',
+  cfa: 'ALL',
+  notificationType: null,
+};
 
-  const { onPublishMessage } = props
+const UpiIdsEditDetailsInitialState = {
+  upiId: '',
+  phoneNumber: '',
+  upiHolderName: '',
+};
+
+export const useSendPaymentRequest = (props: SendPaymentRequestProps) => {
+  const { onPublishMessage } = props;
   const { theme } = React.useContext(ThemeContext); // Keeping it if required elsewhere
   const [getAccountsReq, getAccountsRes] = useLazyGetAccountsQuery();
-
+  const [isDrawerOpen, setIsDrawerOpen] = useState<boolean>(false);
   const [note, setNote] = useState('');
   const [amountValue, setAmountValue] = useState('');
   const [searchKey, setSearchKey] = useState<string>('');
@@ -48,6 +70,10 @@ export const useSendPaymentRequest = (props: SendPaymentRequestProps) => {
   const [selectedUPI, setSelectedUPI] = useState<string>('');
   const [selectedBank, setSelectedBank] = useState<string>('');
   const [openCard, setOpenCard] = useState(0);
+  const [editId, setEditId] = useState<string>('');
+  const [selectedInvoices, setSelectedInvoices] = useState<Invoice[]>([]);
+  const [fromInvoices, setFromInvoices] = useState<boolean>(false);
+
   const [mode, setMode] = useState<{
     view: 'select' | 'review';
     invoices: {
@@ -59,7 +85,9 @@ export const useSendPaymentRequest = (props: SendPaymentRequestProps) => {
     }[];
     amount: number;
   }>({ view: 'select', invoices: [], amount: 0 });
-
+  const [isBankAccountEdit, setIsBankAccountEdit] = useState<boolean>(false);
+  const [isUpiIdEdit, setIsUpiIdEdit] = useState<boolean>(false);
+  const [isEditingDetails, setIsEditingDetails] = useState<boolean>(false);
   const workspaceId = useAppSelector(getWorkspaceId);
   const actionDrawer = useAppSelector(getChatActionDrawer);
   const currentChannel = useAppSelector(getCurrentChannel);
@@ -75,21 +103,29 @@ export const useSendPaymentRequest = (props: SendPaymentRequestProps) => {
   const currentChannelRes = getAllChannelsAndThreads(store.getState())[
     channelId
   ];
+  const [getOneAccountReq, getOneAccountRes] = useLazyGetOneAccountQuery();
+  const [deleteBankAccountReq, deleteBankAccountRes] =
+    useLazyDeleteBankAccountQuery();
+  const [deleteUpiIdReq, deleteUpiIdRes] = useLazyDeleteUpiIdQuery();
+
+  const [bankAccountsEditDetails, setBankAccountEditDetails] =
+    useState<BankAccountsEditDetails>(BankAccountsEditDetailsInitialState);
+  const [upiIdEditingDetails, setUpiIdEditingDetails] =
+    useState<UpiIdEditingDetails>(UpiIdsEditDetailsInitialState);
 
   const { type } = currentChannelRes || {};
   const isIssue = type === ChannelTypeEnum.ISSUETHREAD;
 
   useEffect(() => {
-    setAmountValue(mode?.amount ? mode?.amount.toString() : '')
-  },[mode])
-
+    setAmountValue(mode?.amount ? mode?.amount.toString() : '');
+  }, [mode]);
 
   // Function to fetch account details
   const getAccountsDetails = useCallback(() => {
     if (workspaceId) {
       getAccountsReq({ params: { sellerWorkspaceId: workspaceId } });
     }
-  }, [workspaceId, getAccountsReq]);
+  }, [workspaceId]);
 
   useEffect(() => {
     getAccountsDetails();
@@ -113,101 +149,272 @@ export const useSendPaymentRequest = (props: SendPaymentRequestProps) => {
       branchCode: x?.ifscCode,
     })) || [];
 
-    const onContinue = (
-      invoices: {
-        id: string;
-        docNumber: string;
-        invoiceAmount: number;
-        invoiceDate: string;
-        inviteId: string;
-      }[]
-    ) => {
-      setMode({
-        view: 'review',
-        invoices,
-        amount: sum(invoices.map((x) => x.invoiceAmount)),
-      });
-    };
-  
-    const onBack = () => {
-      setMode({ ...mode, view: 'select' });
-      setOpenCard(1);
-    };
-  
-    const onCloseActionDrawer = () => {
-      dispatch(closeChatActionDrawer());
-      setOpenCard(0);
-      setMode({ view: 'select', invoices: [], amount: 0 });
-    };
-  
-    const publishMessage = (amount: number, url: string, note?: string) => {
-      const sentPaymentRequestPayload = mode.invoices?.map((item) => ({
-        amount: item.invoiceAmount,
-        inviteId: item.inviteId,
-        invoiceId: item.id,
-        docNumber: item.docNumber,
-        invoiceDate: item.invoiceDate,
+  const onContinue = (
+    invoices: {
+      id: string;
+      docNumber: string;
+      invoiceAmount: number;
+      invoiceDate: string;
+      inviteId: string;
+    }[]
+  ) => {
+    setMode({
+      view: 'review',
+      invoices,
+      amount: sum(invoices.map((x) => x.invoiceAmount)),
+    });
+  };
+
+  const onBack = () => {
+    setMode({ ...mode, view: 'select' });
+    setOpenCard(1);
+  };
+
+  const onCloseActionDrawer = () => {
+    dispatch(closeChatActionDrawer());
+    setOpenCard(0);
+    setMode({ view: 'select', invoices: [], amount: 0 });
+  };
+
+  const publishMessage = (amount: number, note?: string) => {
+    const sentPaymentRequestPayload = selectedInvoices?.map((item) => ({
+      amount: item.invoiceAmount,
+      inviteId: item.inviteId,
+      invoiceId: item.id,
+      docNumber: item.docNumber,
+      invoiceDate: item.invoiceDate,
+    }));
+
+    let sortedPaymentRequestPayload = sentPaymentRequestPayload
+      .sort((a, b) => {
+        const dateA = moment(a.invoiceDate);
+        const dateB = moment(b.invoiceDate);
+        return dateB.diff(dateA);
+      })
+      .map((item) => ({
+        ...item,
+        invoiceDate: moment(item.invoiceDate).format('Do MMM YYYY'),
       }));
-  
-      let sortedPaymentRequestPayload = sentPaymentRequestPayload
-        .sort((a, b) => {
-          const dateA = moment(a.invoiceDate);
-          const dateB = moment(b.invoiceDate);
-          return dateB.diff(dateA);
-        })
-        .map((item) => ({
-          ...item,
-          invoiceDate: moment(item.invoiceDate).format('Do MMM YYYY'),
-        }));
-  
-      if (mode.invoices.length === 0) {
-        sortedPaymentRequestPayload = {
-          //@ts-ignore
-          amount,
-          inviteId: currentChannel?.customerId,
-        };
-      }
-      const data: SendPaymentRequestMessage = {
-        type: 'PaymentRequest',
-        intent: 'PaymentRequest',
-        ...(isIssue && { channelType: 'issue' }),
-        conversation: { id: currentChannel?.customerId || '' },
-        channelId: currentChannel?.id,
-        inviteId: currentChannel?.customerId || '',
-        workspaceId: workspaceId,
-        text: 'Payment Request',
-        sendPaymentRequest: sortedPaymentRequestPayload,
-        fileUrl: url,
-        //@ts-ignore
-        amount,
-        note,
+
+    if (selectedInvoices.length === 0) {
+      sortedPaymentRequestPayload = [];
+    }
+
+    const getUpiDetails = (id: string) => {
+      const item = getAccountsRes?.data?.upiAccounts?.find((x) => x?.id === id);
+      const data = {
+        upiId: item?.upiId,
+        upiName: item?.upiAccountHolderName,
+        qrCodeUrl: item?.qrCodeUrl ?? '',
       };
-      if (mode.view === 'review' && mode.invoices.length !== 0) {
-        //@ts-ignore
-        data.sendPaymentRequest.invoice = mode.invoices;
-      }
-      onPublishMessage(MessageType.PAYMENT, data, '', true, onCloseActionDrawer);
-    }; 
-    
+      return data;
+    };
+
+    const getBankDetails = (id: string) => {
+      const item = getAccountsRes?.data?.bankAccounts?.find(
+        (x) => x?.id === id
+      );
+      const data = {
+        accountNumber: item?.accountNumber,
+        accountHolderName: item?.accountHolderName,
+        ifscCode: item?.ifscCode,
+        bankName: item?.bankName,
+      };
+
+      return data;
+    };
+    const data: SendPaymentRequestMessage = {
+      type: 'PaymentRequest',
+      intent: 'PaymentRequest',
+      conversation: { id: currentChannel?.customerId || '' },
+      channelId: currentChannel?.id || '',
+      inviteId: currentChannel?.customerId || '',
+      workspaceId: workspaceId,
+      text: 'Payment Request',
+
+      sendPaymentRequest: {
+        invoiceList: sortedPaymentRequestPayload,
+        ...(!_.isEmpty(selectedUPI)
+          ? { upiAccount: getUpiDetails(selectedUPI) }
+          : {}),
+        ...(!_.isEmpty(selectedBank)
+          ? { bankAccount: getBankDetails(selectedBank) }
+          : {}),
+      },
+      //@ts-ignore
+      amount,
+      note,
+    };
+    onPublishMessage(MessageType.PAYMENT, data, '', true, onCloseActionDrawer);
+  };
+
+  const onBankAccountEditClick = (id: string) => {
+    getOneAccountReq({
+      params: {
+        sellerWorkspaceId: workspaceId,
+        id: id,
+      },
+    });
+    setIsBankAccountEdit(true);
+    setIsUpiIdEdit(false);
+    setEditId(id);
+  };
+
+  const onUpiIdEditClick = async (id: string) => {
+    getOneAccountReq({
+      params: {
+        sellerWorkspaceId: workspaceId,
+        id: id,
+      },
+    });
+    setIsBankAccountEdit(false);
+    setIsUpiIdEdit(true);
+    setEditId(id);
+  };
+
   const tabs = [
     { tabName: 'Request', tabIcon: '' },
     { tabName: 'Invoices', tabIcon: '' },
-  ];  
+  ];
+
+  const closeDrawer = () => {
+    setIsDrawerOpen(false);
+    setIsEditingDetails(false);
+    setIsBankAccountEdit(false);
+    setIsUpiIdEdit(false);
+    setBankAccountEditDetails(BankAccountsEditDetailsInitialState);
+    setUpiIdEditingDetails(UpiIdsEditDetailsInitialState);
+  };
+
+  const onOpenDrawer = () => {
+    setIsDrawerOpen(true);
+  };
+
+  const onDeleteBankAccountClick = (id: string) => {
+    deleteBankAccountReq({
+      params: {
+        sellerWorkspaceId: workspaceId,
+      },
+      id: id,
+    });
+  };
+
+  const onDeleteUpiIdClick = (id: string) => {
+    deleteUpiIdReq({
+      params: {
+        sellerWorkspaceId: workspaceId,
+      },
+      id: id,
+    });
+  };
+
+  useEffect(() => {
+    if (deleteBankAccountRes?.isSuccess) {
+      getAccountsDetails();
+    }
+  }, [deleteBankAccountRes]);
+
+  useEffect(() => {
+    if (deleteUpiIdRes?.isSuccess) {
+      getAccountsDetails();
+    }
+  }, [deleteUpiIdRes]);
+
+  useEffect(() => {
+    if (getOneAccountRes?.isSuccess) {
+      setBankAccountEditDetails({
+        accountHolderName: getOneAccountRes?.data?.accountHolderName || '',
+        accountNumber: getOneAccountRes?.data?.accountNumber || '',
+        ifscCode: getOneAccountRes?.data?.IFSCCode || '',
+        bankName: getOneAccountRes?.data?.bankName || '',
+        cfa: getOneAccountRes?.data?.cfa,
+        notificationType: getOneAccountRes?.data?.notificationType,
+      });
+
+      setUpiIdEditingDetails({
+        upiId: getOneAccountRes?.data?.upiId || '',
+        phoneNumber: getOneAccountRes?.data?.mobileNo || '',
+        upiHolderName: getOneAccountRes?.data?.upiAccountHolderName || '',
+      });
+      setIsEditingDetails(true);
+      setIsDrawerOpen(true);
+    }
+  }, [getOneAccountRes]);
+
+  const upiActions = [
+    {
+      text: 'View',
+      icon: SHARED_SVGS.EyeSvg,
+      onClick: (id) => {},
+    },
+    {
+      text: 'Edit',
+      icon: SHARED_SVGS.EditPencilIcon,
+      onClick: (id) => {
+        onUpiIdEditClick(id);
+        onDeleteUpiIdClick(id);
+      },
+    },
+    {
+      text: 'Delete',
+      icon: SHARED_SVGS.DeleteIcon,
+      onClick: (id) => {
+        onDeleteUpiIdClick(id);
+      },
+    },
+  ];
+  const bankActions = [
+    {
+      text: 'Edit',
+      icon: SHARED_SVGS.EditPencilIcon,
+      onClick: (id) => {
+        onBankAccountEditClick(id);
+      },
+    },
+    {
+      text: 'Delete',
+      icon: SHARED_SVGS.DeleteIcon,
+      onClick: (id) => {
+        onDeleteBankAccountClick(id);
+      },
+    },
+  ];
+
+  const onSendPaymentRequest = () => {
+    if (!currentChannel?.isLockedCustomer) {
+      publishMessage(Number(amountValue), note);
+    } else {
+      setToastMsg &&
+        setToastMsg({
+          toast: true,
+          toastType: ToastType.ERROR,
+          msg: `${currentChannel?.channelName ?? 'customer'} is Locked`,
+          title: `Error`,
+        });
+    }
+  };
+
+  const buttonDisabled = useMemo(
+    () =>
+      _.isEmpty(amountValue) ||
+      (_.isEmpty(selectedUPI) && _.isEmpty(selectedUPI)),
+    [amountValue, selectedBank, selectedUPI]
+  );
 
   return {
     upiAccounts,
     bankAccounts,
-    amountValue, 
+    amountValue,
     setAmountValue,
-    note, 
+    note,
     setNote,
-    toastMsg, 
+    toastMsg,
     setToastMsg,
     open,
     tab,
     setTab,
     tabs,
-    openCard, 
+    openCard,
     setOpenCard,
     currentChannel,
     isIssue,
@@ -220,9 +427,27 @@ export const useSendPaymentRequest = (props: SendPaymentRequestProps) => {
     actionDrawer,
     mode,
     onBack,
-    selectedBank, 
+    selectedBank,
     setSelectedBank,
-    selectedUPI, 
+    selectedUPI,
     setSelectedUPI,
+    isDrawerOpen,
+    closeDrawer,
+    isBankAccountEdit,
+    isUpiIdEdit,
+    getAccountsDetails,
+    isEditingDetails,
+    bankAccountsEditDetails,
+    upiIdEditingDetails,
+    editId,
+    upiActions,
+    bankActions,
+    onOpenDrawer,
+    onSendPaymentRequest,
+    buttonDisabled,
+    selectedInvoices,
+    setSelectedInvoices,
+    fromInvoices,
+    setFromInvoices,
   };
 };

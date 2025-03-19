@@ -3,8 +3,6 @@ import React from 'react';
 import { DrawerWrapper } from '../drawer-wrapper';
 import { DrawerHeader } from '../drawer-header';
 import './send-payment.scss';
-
-import Icon from 'react-native-easy-icon';
 import { SendPaymentRequest } from './send-request-payment';
 import { PendingInvoiceList } from './pending-invoice-list';
 
@@ -12,8 +10,10 @@ import { Toast } from '@zonofi/seller-design-system';
 
 import { MessageType } from '@zonofi/common';
 import { useSendPaymentRequest } from './hooks/use-send-payment-request';
-import { SHARED_SVGS, globalStyles } from '@zonofi/shared';
-import { GetString } from '@zonofi/zo-components';
+
+import { AddBankDetailsDrawer } from '@zonofi/seller-components';
+import { Footer } from './footer';
+import _ from 'lodash';
 
 interface ChatActionSendPaymentRequestProps {
   onPublishMessage: (
@@ -60,6 +60,24 @@ export const ChatActionSendPaymentRequest: React.FC<
     setSelectedBank,
     selectedUPI,
     setSelectedUPI,
+    isDrawerOpen,
+    closeDrawer,
+    isBankAccountEdit,
+    isUpiIdEdit,
+    getAccountsDetails,
+    isEditingDetails,
+    bankAccountsEditDetails,
+    upiIdEditingDetails,
+    editId,
+    upiActions,
+    bankActions,
+    onOpenDrawer,
+    onSendPaymentRequest,
+    buttonDisabled,
+    selectedInvoices,
+    setSelectedInvoices,
+    fromInvoices,
+    setFromInvoices,
   } = useSendPaymentRequest({ onPublishMessage });
 
   return (
@@ -74,7 +92,7 @@ export const ChatActionSendPaymentRequest: React.FC<
         />
 
         <div className="accordion-list">
-          {tab === 0 && (
+          {(tab === 0 || fromInvoices) ? (
             <SendPaymentRequest
               amountValue={amountValue}
               setAmountValue={setAmountValue}
@@ -88,14 +106,19 @@ export const ChatActionSendPaymentRequest: React.FC<
               setSelectedUPI={setSelectedUPI}
               upiAccounts={upiAccounts}
               bankAccounts={bankAccounts}
-              invoiceCount={mode.invoices.length}
+              invoiceCount={selectedInvoices?.length}
+              upiActions={upiActions}
+              bankActions={bankActions}
+              onOpenDrawer={onOpenDrawer}
             />
-          )}
-          {tab === 1 && (
+          ) : null}
+          {tab === 1 && !fromInvoices && (
             <PendingInvoiceList
               onContinue={onContinue}
               searchKey={searchKey}
               setToastMsg={setToastMsg}
+              selectedInvoices={selectedInvoices}
+              setSelectedInvoices={setSelectedInvoices}
             />
           )}
         </div>
@@ -108,6 +131,33 @@ export const ChatActionSendPaymentRequest: React.FC<
         title={toastMsg.title}
         description={toastMsg.msg}
         toastType={toastMsg.toastType}
+      />
+      {isDrawerOpen && (
+        <AddBankDetailsDrawer
+          open={isDrawerOpen}
+          closeDrawer={closeDrawer}
+          companyName={''}
+          onSubmit={getAccountsDetails}
+          isEditingDetails={isEditingDetails}
+          isBankAccountEdit={isBankAccountEdit}
+          isUpiIdEdit={isUpiIdEdit}
+          bankAccountsEditDetails={bankAccountsEditDetails}
+          upiIdEditingDetails={upiIdEditingDetails}
+          editId={editId}
+        />
+      )}
+      <Footer
+        selectedIds={selectedInvoices?.map((x) => x?.id)}
+        clearSelection={() => {
+          setSelectedInvoices([]);
+        }}
+        tab={tab}
+        fromInvoices={fromInvoices}
+        onSendPaymentRequest={onSendPaymentRequest}
+        buttonDisabled={buttonDisabled}
+        upiCount={!_.isEmpty(selectedUPI) ? 1 : 0}
+        bankAccountCount={!_.isEmpty(selectedBank) ? 1 : 0}
+        setFromInvoices={setFromInvoices}
       />
     </DrawerWrapper>
   );

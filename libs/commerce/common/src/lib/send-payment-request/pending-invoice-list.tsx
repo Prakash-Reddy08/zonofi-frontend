@@ -27,6 +27,7 @@ import {
   TostMsg,
   colors,
   SHARED_SVGS,
+  TableSkeleton,
 } from '@zonofi/shared';
 import { GetString } from '@zonofi/zo-components';
 import _ from 'lodash';
@@ -47,6 +48,8 @@ interface PendingInvoiceListProps {
   isReview?: boolean;
   searchKey?: string;
   setToastMsg: React.Dispatch<React.SetStateAction<TostMsg>>;
+  setSelectedInvoices: React.Dispatch<React.SetStateAction<Invoice[]>>;
+  selectedInvoices: Invoice[];
 }
 
 export const PendingInvoiceList: React.FC<PendingInvoiceListProps> = ({
@@ -55,6 +58,8 @@ export const PendingInvoiceList: React.FC<PendingInvoiceListProps> = ({
   isReview = false,
   searchKey = '',
   setToastMsg,
+  setSelectedInvoices,
+  selectedInvoices,
 }) => {
   const { theme } = React.useContext(ThemeContext);
 
@@ -62,7 +67,6 @@ export const PendingInvoiceList: React.FC<PendingInvoiceListProps> = ({
   const [fetch, response] = useGetAllInvoiceMutation();
   const workspaceId = useAppSelector(getWorkspaceId);
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
-  const [selectedInvoices, setSelectedInvoices] = useState<Invoice[]>([]);
   const [downloadInvoice, downloadInvoiceResponse] =
     useDownloadOrderInvoiceMutation();
   const [pageNo, setPageNo] = useState(1);
@@ -233,14 +237,11 @@ export const PendingInvoiceList: React.FC<PendingInvoiceListProps> = ({
   return response.isLoading ? (
     <div
       style={{
-        height: '70vh',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
+        height: '100%',
         width: '100%',
       }}
     >
-      <LoadingSpinner />
+      <TableSkeleton columnCount={5} />
     </div>
   ) : response?.isError ? (
     <span
@@ -268,11 +269,11 @@ export const PendingInvoiceList: React.FC<PendingInvoiceListProps> = ({
           }}
           heading={{
             text: 'Invoices',
-            fontSize: 14
+            fontSize: 14,
           }}
           subHeading={{
             text: 'Select invoices and send the payment request.',
-            fontSize: 14
+            fontSize: 14,
           }}
           customHeight={50}
           pagination={{

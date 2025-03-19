@@ -3,6 +3,7 @@ main.send-payment {
     display: flex;
     flex-direction: column;
     gap: 12px;
+    max-height: 76vh;
     margin: 0 16px 16px 16px;
     flex: 1;
     overflow: auto;
@@ -16,7 +17,10 @@ main.send-payment {
     .accordion-item {
       border-radius: 8px;
       background-color: #ffffff;
-      border: '1px solid #dfe0e0';
+      border: 1px solid #dfe0e0;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
 
       .header-card {
         display: flex;
@@ -113,17 +117,18 @@ main.send-payment {
         }
       }
       .payment-list {
+       flex: 1;
         .container {
           display: flex;
           justify-content: space-between;
           padding: 20px;
           padding-top: 0px;
+          height: 89%
         }
         
         .section {
           width: 45%;
-          max-height: 48vh;
-          min-height: 48vh;
+          height: 100%;
           overflow: scroll;
           background: #fff;
           border-radius: 8px;
@@ -223,7 +228,7 @@ main.send-payment {
     border-top: 1px solid #dfe0e0;
     display: flex;
     flex-direction: column;
-    overflow: hidden;
+    flex: 1;
 
     .request-payment-view {
       display: flex;
@@ -302,4 +307,13 @@ main.send-payment {
       background: #34a7e81a;
     }
   }
+}
+
+.send-payment-request-footer-container {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    height: 60px;
+    background-color: #132C45;
+    padding: 4px 16px;
 }
