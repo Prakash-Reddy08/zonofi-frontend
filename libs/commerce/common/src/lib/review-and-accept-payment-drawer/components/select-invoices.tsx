@@ -156,9 +156,11 @@ export const SelectInvoice: React.FC<SelectInvoiceProps> = ({
                   </div>
                 </div>
                 <div className="payment-details-invoice-section-summary  seller-font-size-small">
-                  <span>Outstanding Amount: {0}</span>
-                  <span>Adjusted Amount: {0}</span>
-                  <span>Remaining Balance: {0}</span>
+                  <span>Outstanding Amount: {getFormattedAmount(0)}</span>
+                  <div className="dot" />
+                  <span>Adjusted Amount: {getFormattedAmount(0)}</span>
+                  <div className="dot" />
+                  <span>Remaining Balance: {getFormattedAmount(0)}</span>
                 </div>
               </div>
             );
