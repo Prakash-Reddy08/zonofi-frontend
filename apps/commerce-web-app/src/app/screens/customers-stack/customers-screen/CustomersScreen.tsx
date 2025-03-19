@@ -303,7 +303,11 @@ const Customers: React.FC = () => {
 
   React.useEffect(() => {
     buildData();
-  }, [pageNo, pageSize, Object.keys(appliedFilters)?.length && appliedFilters]);
+  }, [
+    pageNo,
+    pageSize,
+    Object.keys(appliedFilters)?.length && appliedFilters,
+  ]);
 
   React.useEffect(() => {
     setPageNo(1);
@@ -626,9 +630,9 @@ const Customers: React.FC = () => {
     } else {
       const updatedConfig = {
         ...selectedConfig,
-        checkBox:{
+        checkBox: {
           ...selectedConfig?.checkBox,
-          isCheckboxField:bulkInvite || assignSegments ||  removeSegments
+          isCheckboxField: bulkInvite || assignSegments || removeSegments,
         },
       };
       setUpdatedColumnConfig(updatedConfig);

@@ -91,6 +91,7 @@ export const useWhatsappTemplate = () => {
   const [pageSize, setPageSize] = useState(pagination);
   const [pageNo, setPageNo] = useState(1);
   const [updatedDate, setUpdatedDate] = useState<string>('');
+  const [templateItemData, setTemplateItemData] = useState<string>('');
 
   console.log(pageNo, setPageNo, 'return the pageNo setPageNo');
   console.log('selected Tab : ', selectedTab);
@@ -220,20 +221,27 @@ export const useWhatsappTemplate = () => {
     ];
   };
 
-  const navgiteToWhatsapp = (
-    templateDetails: any,
-    selectedTab: boolean = true,
-    updatedDate
-  ) => {
+  const navgiteToWhatsapp = ({
+    selectedTab = true,
+    template,
+    templateDetails,
+    updatedDateArg,
+  }: {
+    templateDetails: any;
+    selectedTab: boolean;
+    updatedDateArg: string;
+    template: any;
+  }) => {
     console.log('Received Template: ', templateDetails);
-    console.log('Received updatedDate: ', updatedDate);
+    console.log('Received updatedDate: ', updatedDateArg);
     setinitialJson(templateDetails);
     setTemplateDetails(templateDetails);
-    setUpdatedDate(updatedDate);
+    setTemplateItemData(template);
+    setUpdatedDate(updatedDateArg);
     dispatch(
       updateLastUpdated({
-        lastUpdated: `${getDaysSinceLastUpdate(updatedDate)}`,
-        updatedDate,
+        lastUpdated: `${getDaysSinceLastUpdate(updatedDateArg)}`,
+        updatedDate: updatedDateArg,
       })
     );
     setWhatsappTemplateDrawer({
@@ -285,7 +293,7 @@ export const useWhatsappTemplate = () => {
   }, [initialJson]);
 
   useEffect(() => {
-    if (getTemplateListDataResponse?.isSuccess) {
+    if (getTemplateListDataResponse && getTemplateListDataResponse?.isSuccess) {
       dispatch(updateIsTemplateListLoading(false));
       const data = getTemplateListDataResponse?.data;
       if (data) {
@@ -338,6 +346,10 @@ export const useWhatsappTemplate = () => {
     }
   }, [deleteTemplateApiResponse]);
 
+  useEffect(() => {
+    setTableData(getRowData());
+  }, [lastUpdated]);
+
   console.log(
     wabaTemplateList?.wabaTemplates?.map((item) => item.templateDetails)
   );
@@ -353,16 +365,20 @@ export const useWhatsappTemplate = () => {
               key={item?.id}
               onClick={() => {
                 selectedTab === 1
-                  ? navgiteToWhatsapp(
-                      item?.templateDetails || item?.templateBody,
-                      true,
-                      item?.updatedDate
-                    )
-                  : navgiteToWhatsapp(
-                      item?.templateDetails || item?.templateBody,
-                      false,
-                      item?.updatedDate
-                    );
+                  ? navgiteToWhatsapp({
+                      templateDetails:
+                        item?.templateDetails || item?.templateBody,
+                      selectedTab: true,
+                      updatedDateArg: item?.updatedDate,
+                      template: item,
+                    })
+                  : navgiteToWhatsapp({
+                      templateDetails:
+                        item?.templateDetails || item?.templateBody,
+                      selectedTab: false,
+                      updatedDateArg: item?.updatedDate,
+                      template: item,
+                    });
               }}
             >
               <span className="whatsapp-getRow-container-text" key={item?.id}>
@@ -450,6 +466,7 @@ export const useWhatsappTemplate = () => {
           />
         ),
         lastEdited: `${
+          lastUpdated &&
           lastUpdated?.find(
             (template) => template?.updatedDate === item?.updatedDate
           )?.lastUpdated
@@ -478,6 +495,7 @@ export const useWhatsappTemplate = () => {
     setPageSize,
     getTemplateListDataResponse,
     deleteTemplateApiResponse,
+    templateItemData,
     searchTemplateApiResponse,
     setSelectedTab,
     searchTemplateApi,

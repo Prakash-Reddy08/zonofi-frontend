@@ -68,6 +68,8 @@ export const ProductImage: React.FC<ProductImageProps> = ({ productImage }) => {
       src={imageSrc}
       className="product_item_default_img"
       alt="Product"
+      width={60}
+      height={60}
       onError={(e) => {
         console.warn(`Image failed to load: ${imageSrc}`);
         e.currentTarget.onerror = null;

@@ -12,9 +12,7 @@ import {
   colors,
   globalStyles,
 } from '@zonofi/shared';
-import {
-  Radio,
-} from '@mui/material';
+import { Radio, Tooltip } from '@mui/material';
 import { CampaignDataProps } from '../CreateCampaignsDrawer';
 import { fileData } from '../hooks/useCreateCampaign';
 import _ from 'lodash';
@@ -143,7 +141,7 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
             />
             <div className="close-icon">
               <img
-                src={SHARED_SVGS.CrossIcon}
+                src={SHARED_SVGS.whiteCloseIcon}
                 onClick={cancelUpload}
                 style={{ cursor: 'pointer', height: 12, width: 12 }}
               />
@@ -208,7 +206,6 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
 
   return (
     <div className="campaign-form-wrapper">
-
       <div className="campaign-form">
         <div className="campaign-form-card">
           <ZoInputText
@@ -224,11 +221,22 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
             required={true}
             onFocus={() => {}}
             onBlur={() => {}}
+            customZoInputContinaerTitle={{
+              paddingBottom: 8,
+              fontWeight: 500,
+              lineHeight: '20px',
+              fontFamily: 'Segoe-UI-SemiBold',
+            }}
           />
         </div>
         <div className="campaign-form-card">
-          <GetString text="Template Details" fontStyle="semibold" />
-          {campaignData.productView === 'LIST' && (
+          <GetString
+            text="Template Details"
+            fontStyle="semibold"
+            style={{ marginBottom: -4 }}
+          />
+          {(campaignData.productView === 'LIST' ||
+            campaignData.productView === 'CUSTOM') && (
             <>
               <GetString
                 text="Upload relevant campaign image*"
@@ -286,7 +294,7 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
               <GetString text="Book Order" fontStyle="semibold" />
               <GetString
                 text="Display products with prices for buyer to place Order"
-                fontSize="14px"
+                fontSize="12px"
               />
             </div>
           </div>
@@ -320,7 +328,7 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
                 <GetString text="Book Enquiries" fontStyle="semibold" />
                 <GetString
                   text="Display products without prices for your buyers to enquire about prices"
-                  fontSize="14px"
+                  fontSize="12px"
                 />
               </div>
             </div>
@@ -479,15 +487,22 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
                   required={true}
                   onFocus={() => {}}
                   onBlur={() => {}}
+                  extraTitle={
+                    <div>
+                      <Tooltip title="Add ID">
+                        <img src={SHARED_SVGS?.InfoIconBlack} />
+                      </Tooltip>
+                    </div>
+                  }
                 />
               </div>
               <div style={{ ...globalStyles.mT10, width: '48%' }}>
                 <ZoInputText
-                  name="PostID"
-                  title="PostID"
+                  name="Post ID"
+                  title="Post ID"
                   value={campaignData.campaignName}
                   inputFieldProps={{
-                    name: 'PostID',
+                    name: 'Post ID',
                     value: campaignData.postId,
                     onChange: (e) => onChange('postId', e.target.value),
                     type: 'text',
@@ -496,6 +511,13 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
                   required={true}
                   onFocus={() => {}}
                   onBlur={() => {}}
+                  extraTitle={
+                    <div>
+                      <Tooltip title="Post ID">
+                        <img src={SHARED_SVGS?.InfoIconBlack} />
+                      </Tooltip>
+                    </div>
+                  }
                 />
               </div>
             </div>

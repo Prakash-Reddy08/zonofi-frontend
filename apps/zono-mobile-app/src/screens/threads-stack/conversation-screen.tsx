@@ -313,7 +313,7 @@ export const ConversationScreen: React.FC<
       default:
         break;
     }
-    setTimeout(() => dispatch(closeChatActionDrawer()), 1000);
+    setTimeout(() => dispatch(closeChatActionDrawer()), 400);
   }, [
     actionType,
     onUpdateSelectedPrincipal,

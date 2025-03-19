@@ -6,7 +6,7 @@ export const principalInvoiceConfig: Record<
 > = {
   invoiceNumber: {
     name: 'Invoice Number',
-    isCheckboxField: true,
+    // isCheckboxField: false,
     isComponent: true,
   },
   invoiceDate: {

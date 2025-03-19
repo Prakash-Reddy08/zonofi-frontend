@@ -28,7 +28,11 @@ import { RequestPayment } from './request-payment-request';
 import { Z_SVGS } from '../assets';
 import { sum } from 'lodash';
 import moment from 'moment';
-import { MessageType } from '@zonofi/common';
+import {
+  ChatActionType,
+  CommerceActionType,
+  MessageType,
+} from '@zonofi/common';
 import { PendingInvoiceList } from './pending-invoice-list';
 
 type ImageSelection = SignedUrlResponse & { id: string };
@@ -191,7 +195,10 @@ export const SendPaymentRequest: React.FC<SendPaymentRequestProps> = ({
     },
   ];
   return (
-    <DrawerWrapper open={open} onClose={onCloseActionDrawer}>
+    <DrawerWrapper
+      open={open}
+      onClose={onCloseActionDrawer}
+    >
       <main className="send-payment chat-drawer-main">
         <DrawerHeader
           customerName={customerName}

@@ -36,7 +36,7 @@ interface CreateCampaignProps {
   setRecentAddedProductIds?: (ids: string[]) => void;
   setIsDetailsUpdated?: React.Dispatch<React.SetStateAction<boolean>>;
   setIsScheduled?: React.Dispatch<React.SetStateAction<boolean>>;
-  customerRefresh?:  () => void;
+  customerRefresh?: () => void;
   productRefresh?: () => void;
 }
 
@@ -487,7 +487,12 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
       formData.append('name', campaignData?.campaignName);
       formData.append('type', campaignData?.campaignType);
       formData.append('template', JSON.stringify(campaignData?.template));
-      formData.append('imagePreview', campaignData?.productView);
+      formData.append(
+        'imagePreview',
+        campaignData?.productView === 'CUSTOM'
+          ? 'LIST'
+          : campaignData?.productView
+      );
       if (campaignData?.whatsAddEnabled) {
         formData.append('adId', campaignData?.AddId || '');
         formData.append('postId', campaignData?.postId || '');
@@ -585,14 +590,14 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
           setRecentAddedCustomerIds(campaignData?.customersIds ?? []);
         setRecentAddedProductIds && setRecentAddedProductIds([]);
         setIsDetailsUpdated && setIsDetailsUpdated(false);
-        customerRefresh && customerRefresh()
+        customerRefresh && customerRefresh();
       }
       if (actionType === CampaignActionType.PRODUCT_EDIT) {
         setRecentAddedProductIds &&
           setRecentAddedProductIds(campaignData?.productsIds ?? []);
         setRecentAddedCustomerIds && setRecentAddedCustomerIds([]);
         setIsDetailsUpdated && setIsDetailsUpdated(false);
-        productRefresh && productRefresh()
+        productRefresh && productRefresh();
       }
       if (createCampaignResponse?.data?.id) {
         onChange('selectedCampaignId', createCampaignResponse?.data?.id);

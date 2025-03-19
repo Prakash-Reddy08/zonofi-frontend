@@ -26,7 +26,7 @@ import { BaseObjectsEvent, MessageActionEvent } from 'pubnub';
 import { usePubNub } from 'pubnub-react';
 import { useCallback, useEffect, useMemo } from 'react';
 import { formatChannelMetaData, getPresignedUrl } from '../functions';
-import { useSetMessageStatus } from './set-message-status';
+// import { useSetMessageStatus } from './set-message-status';
 import { ChannelMetaData } from '../types';
 
 export const usePubnubListener = () => {
@@ -35,7 +35,7 @@ export const usePubnubListener = () => {
   const unReadMessagesCount = useAppSelector(getUnreadMesssageCount);
   const loggedInUserType = useGetLoggedInUserType();
   const currentChannel = useAppSelector(getCurrentChannelId);
-  const { setMessageDelivered } = useSetMessageStatus();
+  // const { setMessageDelivered } = useSetMessageStatus();
 
   // Memoized channel type determination
   const getChannelType = useCallback(
@@ -76,17 +76,14 @@ export const usePubnubListener = () => {
   );
 
   // Batch process messages
-  const processMessage = useCallback(
-    (envelope: MessageEnvelope) => {
-      try {
-        dispatch(upsertMessage(envelope));
-        setMessageDelivered(envelope);
-      } catch (error) {
-        console.error('Error processing message batch:', error);
-      }
-    },
-    [setMessageDelivered]
-  );
+  const processMessage = useCallback((envelope: MessageEnvelope) => {
+    try {
+      dispatch(upsertMessage(envelope));
+      // setMessageDelivered(envelope);
+    } catch (error) {
+      console.error('Error processing message batch:', error);
+    }
+  }, []);
 
   // Handle PubNub messages
   const handleMessage = useCallback(
