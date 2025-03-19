@@ -270,6 +270,7 @@ export interface OfflinePaymentDetails {
   statusCode: number;
   responseStatus: string;
   clearingDate: string;
+  doctype: string;
 }
 
 export interface PaymentInvoiceMap {
@@ -1489,4 +1490,23 @@ export interface CreatePaymentTransactionResponse {
   clearingDate: string | null;
   statusCode: number;
   responseStatus: string;
+}
+
+export interface ConfirmPaymentTransactionRequest {
+  sellerWorkspaceId: string;
+  buyerWorkspaceId: string;
+  inviteId: string;
+  createdBy: string;
+  paymentDate: string;
+  amountPaid: number;
+  currencyCode: string;
+  paymentMode: string;
+  paymentType: string;
+  doctype: string;
+  paymentRefCode: string;
+  narration: string;
+  invoices: {
+    docNumber: string;
+    amount: number;
+  }[];
 }
