@@ -237,7 +237,7 @@ export const PendingInvoiceList: React.FC<PendingInvoiceListProps> = ({
   return response.isLoading ? (
     <div
       style={{
-        height: '100%',
+        height: '80vh',
         width: '100%',
       }}
     >

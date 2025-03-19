@@ -118,16 +118,17 @@ main.send-payment {
       }
       .payment-list {
        flex: 1;
+       display: flex;
         .container {
           display: flex;
           justify-content: space-between;
           padding: 20px;
           padding-top: 0px;
-          height: 89%
+          flex: 1;
         }
         
         .section {
-          width: 45%;
+          width: 68%;
           height: 100%;
           overflow: scroll;
           background: #fff;
