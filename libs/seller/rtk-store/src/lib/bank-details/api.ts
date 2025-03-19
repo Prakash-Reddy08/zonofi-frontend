@@ -5,6 +5,7 @@ import {
   DeleteBankAccountRequest,
   DeleteUpiIdRequest,
   GetAccountsRequest,
+  GetAccountsReponse,
   GetOneAccountRequest,
 } from './model';
 
@@ -30,7 +31,7 @@ export const bankDetailsApi = Api.injectEndpoints({
         };
       },
     }),
-    getAccounts: builder.query<any, GetAccountsRequest>({
+    getAccounts: builder.query<GetAccountsReponse, GetAccountsRequest>({
       query(args) {
         return {
           url: `hub/orgs/api/accounts/${args.params.sellerWorkspaceId}`,

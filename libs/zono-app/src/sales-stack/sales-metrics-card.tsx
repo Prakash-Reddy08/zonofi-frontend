@@ -47,8 +47,9 @@ export const SalesMetricsCard: React.FC<Props> = ({
   const [tripStockList] = useLazyTripStockListQuery();
 
   React.useEffect(() => {
-    if (tripId) tripStockList({ tripId, sellerWorkspaceId: workspaceId });
-  }, [tripId, tripStockList, workspaceId]);
+    if (enableTripStockEntry && tripId)
+      tripStockList({ tripId, sellerWorkspaceId: workspaceId });
+  }, [tripId, tripStockList, workspaceId, enableTripStockEntry]);
 
   const isLoading = React.useMemo(
     () =>
