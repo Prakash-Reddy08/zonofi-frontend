@@ -5,7 +5,6 @@ export * from './chat-action-invoices-drawer';
 export * from './chat-action-ledgers-drawer';
 export * from './create-order';
 export * from './view-order';
-export * from './view-invoice';
 export * from './product-details';
 export * from './create-customer/chat-drawer-create-customer';
 export * from './send-payment-link';

@@ -42,7 +42,7 @@ export const ChatMobileLayout: React.FC<ChatMobileLayoutProps> = ({
         className="chat-mobile-layout-body"
         style={{
           ...chatMobileStyle,
-          backgroundImage: `url(${ChatSVGS.ChatBackground})`,
+          backgroundImage: `url(${SHARED_SVGS.ChatBackground})`,
           backgroundRepeat: 'repeat',
           backgroundColor: '#FCF9F3',
         }}

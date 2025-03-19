@@ -183,6 +183,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
             borderTop: '1px solid #EEEFF2',
             borderBottom: '1px solid #EEEFF2',
           }}
+          wrapperClassName={'fixActionColumn custom-table'}
         />
       )}
     </div>

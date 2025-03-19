@@ -1,0 +1,177 @@
+import React, { useState } from 'react';
+import './send-payment.scss';
+import { GetString, KebabMenu } from '@zonofi/zo-components';
+import { SHARED_PNGS, SHARED_SVGS, globalStyles } from '@zonofi/shared';
+
+// Define TypeScript Interfaces
+export interface BankSelectionUPIAccount {
+  id: string;
+  name: string;
+  upiId: string;
+  qrCodeUrl?: string;
+}
+
+export interface BankSelectionAccount {
+  id: string;
+  bankName: string;
+  accountName: string;
+  accountNumber: string;
+  branchCode: string;
+}
+
+interface BankSelectionProps {
+  upiAccounts: BankSelectionUPIAccount[];
+  bankAccounts: BankSelectionAccount[];
+  setSelectedUPI: React.Dispatch<React.SetStateAction<string>>;
+  setSelectedBank: React.Dispatch<React.SetStateAction<string>>;
+  selectedUPI: string;
+  selectedBank: string;
+  upiActions: {
+    text: string;
+    icon: string;
+    onClick: (id: any) => void;
+  }[];
+  bankActions: {
+    text: string;
+    icon: string;
+    onClick: (id: any) => void;
+  }[];
+}
+
+export const BankSelection: React.FC<BankSelectionProps> = ({
+  upiAccounts,
+  bankAccounts,
+  setSelectedUPI,
+  setSelectedBank,
+  selectedUPI,
+  selectedBank,
+  upiActions,
+  bankActions,
+}) => {
+  return (
+    <div className="container">
+      {/* UPI Section */}
+      <div className="section">
+        <GetString
+          text="UPI"
+          fontSize="12px"
+          fontStyle="regular"
+          className="title"
+        />
+        {upiAccounts.map((upi) => (
+          <div
+            key={upi.id}
+            className={`upiItem ${selectedUPI === upi.id ? 'selected' : ''}`}
+          >
+            {selectedUPI === upi.id ? (
+              <img
+                src={SHARED_SVGS.BulletIcon}
+                alt=""
+                className="pointer"
+                onClick={() => setSelectedUPI(upi.id)}
+              />
+            ) : (
+              <img
+                src={SHARED_SVGS.BulletDefault}
+                alt=""
+                className="pointer"
+                onClick={() => setSelectedUPI(upi.id)}
+              />
+            )}
+            <div
+              className="image-avatar"
+              onClick={() => setSelectedUPI(upi.id)}
+            >
+              <img src={SHARED_PNGS.QRAvatar} alt="" />
+            </div>
+
+            <div className="upiDetails" onClick={() => setSelectedUPI(upi.id)}>
+              {/* <div className="upiHeader">
+                {upi.default && (
+                  <GetString text="Default" className="defaultBadge" />
+                )}
+                {upi.verified && (
+                  <GetString text="Verified" className="verifiedBadge" />
+                )}
+              </div> */}
+              <GetString
+                text={upi.name}
+                fontStyle="semibold"
+                className="upiName"
+              />
+              <GetString text={upi.upiId} fontColor="gray" className="upiId" />
+            </div>
+            <div style={{ marginLeft: 'auto', cursor: 'pointer' }}>
+              <KebabMenu options={upiActions} CamId={upi.id} />
+            </div>
+          </div>
+        ))}
+      </div>
+
+      {/* Bank Account Section */}
+      <div className="section">
+        <GetString text="Bank Account" fontSize="12px" className="title" />
+        {bankAccounts.map((bank) => (
+          <div
+            key={bank.id}
+            className={`bankItem ${selectedBank === bank.id ? 'selected' : ''}`}
+          >
+            {selectedBank === bank.id ? (
+              <img
+                src={SHARED_SVGS.BulletIcon}
+                alt=""
+                className="pointer"
+                onClick={() => setSelectedBank(bank.id)}
+              />
+            ) : (
+              <img
+                src={SHARED_SVGS.BulletDefault}
+                alt=""
+                className="pointer"
+                onClick={() => setSelectedBank(bank.id)}
+              />
+            )}
+
+            <div
+              className="image-avatar"
+              onClick={() => setSelectedBank(bank.id)}
+            >
+              <img src={SHARED_PNGS.BankAvatar} alt="" />
+            </div>
+
+            <div
+              className="bankDetails"
+              onClick={() => setSelectedBank(bank.id)}
+            >
+              <div className="bankHeader">
+                <GetString
+                  text={bank.bankName}
+                  fontStyle="bold"
+                  className="bankName"
+                />
+                {/* {bank.default && (
+                  <GetString text="Default" className="defaultBadge" />
+                )} */}
+              </div>
+              <GetString
+                text={bank.accountName}
+                fontStyle="semibold"
+                className="accountName"
+              />
+              <GetString
+                text={`${bank.accountNumber} • ${bank.branchCode}`}
+                fontColor="gray"
+                className="accountInfo"
+              />
+            </div>
+            <div style={{ marginLeft: 'auto', cursor: 'pointer' }}>
+              <KebabMenu options={bankActions} CamId={bank.id} />
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+};
+
+export default BankSelection;

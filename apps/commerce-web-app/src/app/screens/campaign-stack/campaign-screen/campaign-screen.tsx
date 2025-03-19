@@ -5,7 +5,7 @@ import {
   AppliedSmartFilterView,
   CustomHeader,
   CustomDateDropdown,
-  CustomEllipsis
+  CustomEllipsis,
 } from '@zonofi/seller-design-system';
 import {
   AllInclusiveTable,
@@ -20,7 +20,7 @@ import {
 } from '@zonofi/shared';
 
 import { useCampaingScreen } from '../hooks/useCampaignScreen';
-import { CreateCampaignDrawer } from '@zonofi/commerce-campaign-stack';
+import { CreateCampaignDrawer } from '@zonofi/commerce-campaign-stack'; 
 import moment from 'moment';
 import { GetStatus, GetString, KebabMenu } from '@zonofi/zo-components';
 import { EmptyView } from '@zonofi/commerce-design-system';
@@ -88,6 +88,7 @@ export const CampaignScreen: React.FC<{}> = () => {
             }
             width={'78px'}
             height={'52px'}
+           className='campaign-screen-img-desc-imgTag'
           />
           <div className="campaign-screen-product-desc">
             <TexWithTruncate
@@ -271,6 +272,7 @@ export const CampaignScreen: React.FC<{}> = () => {
               'calendar',
               'columns',
               'filter',
+              'break',
               'other',
               'break',
               'pagination',
@@ -349,7 +351,7 @@ export const CampaignScreen: React.FC<{}> = () => {
                   borderTop: '1px solid #EEEFF2',
                   borderBottom: '1px solid #EEEFF2',
                 }}
-                wrapperClassName={'fixActionColumn'}
+                wrapperClassName={'fixActionColumn product-data-table'}
               />
             )}
           </div>

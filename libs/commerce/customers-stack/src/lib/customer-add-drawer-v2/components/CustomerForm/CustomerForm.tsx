@@ -36,6 +36,11 @@ interface CustomerFormProps {
   isEdit: boolean;
 }
 
+interface DivisionPropsDetails {
+  code: string;
+  name: string;
+}
+
 export const CustomerForm: React.FC<CustomerFormProps> = ({
   formData,
   setFormData,
@@ -47,6 +52,9 @@ export const CustomerForm: React.FC<CustomerFormProps> = ({
   isEdit,
 }) => {
   const [isOtherDetailsOpen, setIsOtherDetailsOpen] = useState(false);
+  const [selectedDivisions, setSelectedDivisions] = useState<{
+    [key: number]: DivisionPropsDetails[];
+  }>({});
   const [isFocused, setIsFocused] = useState(false);
   const [listCategoriesAPI, listCategoriesAPIResponse] =
     useGetCategoriesMutation();
@@ -412,7 +420,6 @@ export const CustomerForm: React.FC<CustomerFormProps> = ({
             isLoading={isLoading}
             // disabled={isLoading || isLoadingProduct}
             onClick={() => {
-             
               onSubmit(formData);
             }}
           />
@@ -430,6 +437,8 @@ export const CustomerForm: React.FC<CustomerFormProps> = ({
       onContinue={() => {
         setIsOtherDetailsOpen(false);
       }}
+      setSelectedDivisions={setSelectedDivisions}
+      selectedDivisions={selectedDivisions}
     />
   );
 };
