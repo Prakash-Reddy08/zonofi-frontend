@@ -114,7 +114,7 @@ export const AddBankDetailsDrawer: React.FC<AddBankDetailsDrawerProps> = ({
       <AddBankDetailsDrawerFooter
         onClick={async () => {
           try {
-            console.log("upi id click");
+            console.log('upi id click');
             const response = await onAddBankDetails();
             if (response) {
               onSubmit();
@@ -124,6 +124,7 @@ export const AddBankDetailsDrawer: React.FC<AddBankDetailsDrawerProps> = ({
             console.error('Error adding bank details:', error);
           }
         }}
+        btnText={`${addBankAccountDrawerOpen ? 'Add Account' : 'Add UPI'}`}
       />
     </Drawer>
   );
