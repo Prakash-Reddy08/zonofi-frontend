@@ -89,6 +89,11 @@ export const ChatActionSendPaymentRequest: React.FC<
           tab={tab}
           setTab={setTab}
           tabs={tabs}
+          showTabs={!fromInvoices}
+          showBackIcon={fromInvoices}
+          onGoback={() => {
+            setFromInvoices(false)
+          }}
         />
 
         <div className="accordion-list">
