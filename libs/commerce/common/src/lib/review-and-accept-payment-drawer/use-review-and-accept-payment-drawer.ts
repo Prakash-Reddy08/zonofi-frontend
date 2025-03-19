@@ -1,0 +1,157 @@
+import {
+  Invoice,
+  PaymentActionMessage,
+  closeChatActionDrawer,
+  dispatch,
+  getChatActionDrawer,
+  getCurrentChannel,
+  getPrincipalWorkspaceDetails,
+  getWorkspaceId,
+  useAppSelector,
+  useConfirmPaymentTransactionMutation,
+  useLazyGetIndividualPaymentsQuery,
+} from '@zonofi/seller-rtk-store';
+import { useEffect, useState } from 'react';
+import { ReviewAcceptFormData } from './interface';
+import { usePublishMessage } from '@zonofi/chats-common';
+
+export const useReviewAndAcceptPaymentDrawer = () => {
+  const currentChannel = useAppSelector(getCurrentChannel);
+  const workspaceId = useAppSelector(getWorkspaceId);
+  const { open, type, entityId } = useAppSelector(getChatActionDrawer);
+  const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
+  const [selectedInvoices, setSelectedInvoices] = useState<Invoice[]>([]);
+  const [formData, setFormData] = useState<ReviewAcceptFormData>({
+    id: '',
+    createdDate: '',
+    updatedDate: '',
+    sellerWorkspaceId: '',
+    buyerWorkspaceId: '',
+    inviteId: '',
+    paymentDate: '',
+    amountPaid: 0,
+    allocatedAmount: 0,
+    currencyCode: '',
+    status: '',
+    subStatus: '',
+    paymentType: '',
+    paymentMode: '',
+    paymentProvider: '',
+    proofOfPayment: '',
+    approvedBy: '',
+    createdBy: '',
+    paymentRefCode: '',
+    instrumentNumber: '',
+    instrumentDate: '',
+    bankName: '',
+    bankAccountNumber: '',
+    bankReference: '',
+    channel: '',
+    cardNumber: '',
+    cardNetwork: '',
+    cardType: '',
+    bankCode: '',
+    upiId: '',
+    narration: '',
+    source: '',
+    isAllocated: false,
+    teamMemberId: '',
+    paymentInvoiceMap: [],
+    paymentSettleMent: null,
+    teamMemberName: '',
+    statusCode: 0,
+    responseStatus: '',
+    doctype: '',
+    clearingDate: '',
+  });
+
+  const [getPaymentDetailsAPI, getPaymentDetailsAPIResponse] =
+    useLazyGetIndividualPaymentsQuery();
+  const [confirmPaymentTransactionAPI, confirmPaymentTransactionAPIResponse] =
+    useConfirmPaymentTransactionMutation();
+
+  const { publishMessage, publishBotMessage } = usePublishMessage();
+
+  const onUpdateValue = (key: string, value: any) => {
+    setFormData((prevState) => {
+      return {
+        ...prevState,
+        [key]: value,
+      };
+    });
+  };
+
+  const onConfirmPayment = () => {
+    confirmPaymentTransactionAPI({
+      sellerWorkspaceId: formData?.sellerWorkspaceId,
+      buyerWorkspaceId: formData?.buyerWorkspaceId,
+      inviteId: formData?.inviteId,
+      createdBy: formData?.createdBy,
+      paymentDate: formData?.paymentDate,
+      amountPaid: formData?.amountPaid,
+      currencyCode: formData?.currencyCode,
+      paymentMode: formData?.paymentMode,
+      paymentType: formData?.paymentType,
+      doctype: formData?.doctype,
+      paymentRefCode: formData?.paymentRefCode,
+      narration: formData?.narration,
+      invoices: selectedInvoices?.map((i) => {
+        return {
+          docNumber: i?.docNumber,
+          amount: 0,
+        };
+      }),
+    });
+    dispatch(closeChatActionDrawer);
+  };
+
+  const onRejectPayment = async () => {
+    const botMsgData: PaymentActionMessage = {
+      type: 'reject',
+      intent: 'payment',
+      conversation: { id: currentChannel?.customerId || '' },
+      channelId: currentChannel?.id || '',
+      inviteId: currentChannel?.customerId || '',
+      workspaceId: workspaceId,
+      text: 'Reject Payment',
+      paymentId: formData?.id,
+    };
+    const onSuccess = () => {};
+    await publishBotMessage(workspaceId, botMsgData, onSuccess);
+    dispatch(closeChatActionDrawer);
+  };
+
+  useEffect(() => {
+    if (open) {
+      getPaymentDetailsAPI({
+        paymentId: entityId || '',
+        includeSettlement: true,
+        workspaceId: selectedPrincipal.customerId,
+        sellerWorkspaceId: selectedPrincipal?.sellerId,
+      });
+    }
+  }, [open]);
+
+  useEffect(() => {
+    if (getPaymentDetailsAPIResponse?.isSuccess) {
+      setFormData((prevState) => {
+        return {
+          ...prevState,
+          ...getPaymentDetailsAPIResponse?.data,
+        };
+      });
+    }
+  }, [getPaymentDetailsAPIResponse]);
+
+  return {
+    formData,
+    isLoading:
+      getPaymentDetailsAPIResponse?.isLoading ||
+      getPaymentDetailsAPIResponse?.isFetching,
+    onUpdateValue,
+    selectedInvoices,
+    setSelectedInvoices,
+    onConfirmPayment,
+    onRejectPayment,
+  };
+};

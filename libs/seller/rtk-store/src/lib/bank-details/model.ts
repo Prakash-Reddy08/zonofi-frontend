@@ -1,19 +1,109 @@
 export interface CreateBankAccountRequest {
-  bankAccountId: string;
-  workspaceId: string;
-  inviteId?: string;
-  accountNumber: string;
-  IFSCCode: string;
-  isUsedForCashBack?: boolean;
-  isUsedForSettlement?: boolean;
-  isDefault: boolean;
-  docs?: '';
+  params: {
+    sellerWorkspaceId: string;
+  };
+  body: {
+    id?: string;
+    workspaceId: string;
+    inviteId?: string;
+    accountNumber?: string;
+    accountHolderName?: string;
+    bankName?: string;
+    IFSCCode?: string;
+    isUsedForCashBack?: boolean;
+    isUsedForSettlement?: boolean;
+    isDefault?: boolean;
+    notificationType?: PaymentNotificationtype;
+    createdBy?: string;
+    cfaCode?: string;
+  };
 }
 
 export interface CreateUpiIdRequest {
-  workspaceId: string;
+  params: {
+    sellerWorkspaceId: string;
+  };
+  body: {
+    id?: string;
+    workspaceId: string;
+    upiId?: string;
+    upiAccountHolderName?: string;
+    mobileNo?: string;
+    isDefault?: boolean;
+    isVerified?: boolean;
+    docs?: string;
+    notificationType?: PaymentNotificationtype;
+    createdBy?: string;
+    cfaCode?: string;
+  };
+}
+
+export interface GetAccountsRequest {
+  params: {
+    sellerWorkspaceId: string;
+  };
+}
+
+export interface GetOneAccountRequest {
+  params: {
+    sellerWorkspaceId: string;
+    id: string;
+  };
+}
+
+export interface DeleteBankAccountRequest {
+  params: {
+    sellerWorkspaceId: string;
+  };
+  id: string;
+}
+
+export interface DeleteUpiIdRequest {
+  params: {
+    sellerWorkspaceId: string;
+  };
+  id: string;
+}
+
+export enum PaymentNotificationtype {
+  GeneratePaymentNotification = 'GeneratePaymentNotification',
+  PaymentReminders = 'PaymentReminders',
+  All = 'All',
+}
+
+
+export interface GetAccountsReponse {
+  bankAccounts: {
+    id: string;
+    bankName: string;
+    accountNumber: string;
+    accountHolderName: string;
+    ifscCode: string;
+  }[];
+  upiAccounts: {
+    id: string;
+    upiId: string;
+    mobileNo: string;
+    upiAccountHolderName: string;
+    qrCodeUrl?: string;
+  }[];
+}
+
+
+export interface BankAccountsEditDetails {
+  accountHolderName: string;
+  accountNumber: string;
+  ifscCode: string;
+  bankName: string;
+  cfa: string;
+  notificationType: PaymentNotificationtype | null;
+}
+
+export interface UpiIdEditingDetails {
+  qrCodeImage?: File;
+  beneficiary?: string;
   upiId: string;
-  mobileNo?: string;
-  isDefault?: boolean;
-  isVerified?: boolean;
+  upiHolderName: string;
+  phoneNumber?: string;
+  isBeneficiaryVerified?: boolean;
 }

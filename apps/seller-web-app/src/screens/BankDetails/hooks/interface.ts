@@ -1,44 +1,79 @@
-import { ValidationResult } from '@zonofi/common';
+import { PaymentNotificationtype } from '@zonofi/seller-rtk-store';
 
-export interface BankDetails {
+export interface BankAccountsData {
+  id: string;
+  createdDate: string;
+  updatedDate: string;
+  workspaceId: string;
+  accountNumber: string;
+  inviteId: string;
+  accountHolderName: string;
+  IFSCCode: string;
+  bankName: string;
+  bankCity: string;
+  bankStateCode: string;
+  bankCountryCode: string;
+  utr: string;
+  branch: string;
+  micr: string;
+  accessType: string;
+  mobileNo: string;
+  upiAccountHolderName: string;
+  upiId: string;
+  isUsedForSettlement: boolean;
+  isUsedForCashBack: boolean;
+  status: string;
+  responsePayload: string;
+  responseMsg: string;
+  isDefault: boolean;
+  docs: string;
+}
+
+export interface UpiIdsData {
+  id: string;
+  createdDate: string;
+  updatedDate: string;
+  workspaceId: string;
+  accountNumber: string;
+  inviteId: string;
+  accountHolderName: string;
+  IFSCCode: string;
+  bankName: string;
+  bankCity: string;
+  bankStateCode: string;
+  bankCountryCode: string;
+  utr: string;
+  branch: string;
+  micr: string;
+  accessType: string;
+  mobileNo: string;
+  upiAccountHolderName: string;
+  upiId: string;
+  isUsedForSettlement: boolean;
+  isUsedForCashBack: boolean;
+  status: string;
+  responsePayload: string;
+  responseMsg: string;
+  isDefault: boolean;
+  docs: string;
+}
+
+export interface BankAccountsEditDetails {
   accountHolderName: string;
   accountNumber: string;
   ifscCode: string;
   bankName: string;
-  isDefaultBankAccount: boolean;
+  // isDefaultBankAccount: boolean;
+  cfa: string;
+  notificationType: PaymentNotificationtype;
 }
 
-export interface UpiIds {
+export interface UpiIdEditingDetails {
   qrCodeImage?: File;
-  beneficiary: string;
-  isBeneficiaryVerified: boolean;
-  isDefaultUpi: boolean;
-}
-
-export interface BankDetailsState {
-  isDropdownOpen: boolean;
-  showToastMessage: boolean;
-  toastMessage: string;
-  addBankAccountDrawerOpen: boolean;
-  addBankDetailsData: BankDetails;
-  addBankDetailsErrors: { [key in keyof BankDetails]?: ValidationResult };
-  isAddBankAccountAllowed: boolean;
-  addUpiIdDrawerOpen: boolean;
-  addUpiIdsData: UpiIds;
-  addUpiIdsErrors: { [key in keyof UpiIds]?: ValidationResult };
-  isAddUpiIdAllowed: boolean;
-  isAdditionSuccess: boolean;
-}
-
-export interface AddBankDetailsErrors {
-  accountHolderName?: ValidationResult;
-  accountNumber?: ValidationResult;
-  ifscCode?: ValidationResult;
-  bankName?: ValidationResult;
-  isDefaultBankAccount?: ValidationResult;
-}
-
-export interface AddUpiIdsErrors {
-  qrCodeImage?: ValidationResult;
-  beneficiary?: ValidationResult;
+  beneficiary?: string;
+  upiId: string;
+  upiHolderName: string;
+  phoneNumber?: string;
+  isBeneficiaryVerified?: boolean;
+  // isDefaultUpi: boolean;
 }

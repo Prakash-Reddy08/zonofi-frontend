@@ -57,7 +57,7 @@ import uuid from 'react-native-uuid';
 import { usePubNub } from 'pubnub-react';
 import { usePublishMessage } from '@zonofi/chats-common';
 import { custom } from 'zod';
-import { ChatActionViewInvoiceDrawer } from '@zonofi/commerce-common';
+import { ChatActionViewInvoiceDrawer , ChatActionSendPaymentRequest} from '@zonofi/commerce-common';
 interface searchInvoice {
   workspaceId: string;
   searchKey: string;
@@ -138,7 +138,7 @@ export const InvoicesScreen: React.FC = () => {
   });
   const [sortDirection, setSortDirection] = useState('DESC');
   const [selectedInvoiceIds, setSelectedInvoiceIds] = useState<
-    { id: ''; docNumber: '', inviteId: '', amount: '', invoiceDate: '' }[]
+    { id: ''; docNumber: ''; inviteId: ''; amount: ''; invoiceDate: '' }[]
   >([]);
   const getSelectedIds = (key) => getSelectedFilterIds(appliedFilters, key);
   const getSelectedValues = (key) =>
@@ -376,7 +376,6 @@ export const InvoicesScreen: React.FC = () => {
     isBot?: boolean,
     onSuccess?: () => void
   ) => {
-
     try {
       const message: any = {
         ...data,
@@ -598,7 +597,7 @@ export const InvoicesScreen: React.FC = () => {
                 />
               )}
             </View>
-s
+
             <InvoiceDownloadAction
               selectedInvoiceIds={selectedInvoiceIds}
               setSelectedInvoiceIds={setSelectedInvoiceIds}
@@ -617,11 +616,12 @@ s
         <DispatchNoteScreen />
       )}
       {actionDrawer?.type === ChatActionType.SEND_INVOICES && (
-        <SendPaymentRequest
-          customerName={customerName}
-          paymentReqPayloadDetails={paymentReqPayloadDetails}
-          onPublishMessage={onPublishMessage}
-        />
+        <ChatActionSendPaymentRequest onPublishMessage={onPublishMessage} />
+        // <SendPaymentRequest
+        //   customerName={customerName}
+        //   paymentReqPayloadDetails={paymentReqPayloadDetails}
+        //   onPublishMessage={onPublishMessage}
+        // />
       )}
 
       {actionDrawer?.type === ChatActionType.VIEW_INVOICE && (

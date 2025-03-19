@@ -1,5 +1,5 @@
 import { ChannelByFolder, ChannelDetails } from '@zonofi/seller-rtk-store';
-import React from 'react';
+import React, { useCallback } from 'react';
 import { Divider, EmptyStateView, SectionList, Text } from '../../common';
 import { colors, globalStyles } from '../../styles';
 import { ThreadItem } from './thread-item';
@@ -16,6 +16,7 @@ import { RefreshControl } from 'react-native';
 import { ThreadsScreenTabs } from '../../types';
 import { isNull } from 'lodash';
 import { RouteItem } from './route-item';
+import { useFocusEffect } from '@react-navigation/native';
 
 export interface ThreadsSection {
   title: string;
@@ -35,6 +36,7 @@ interface ThreadsListProps {
   isLoading: boolean;
   filtersApplied: boolean;
   onActiveCheckIn: () => void;
+  currentTab: ThreadsScreenTabs;
 }
 
 function isChannelByFolderArray(
@@ -108,6 +110,7 @@ export const ThreadsList: React.FC<ThreadsListProps> = ({
   isLoading,
   filtersApplied,
   onActiveCheckIn,
+  currentTab,
 }) => {
   const { fetchChannelMetadata, hasNextPage } = useGetPaginatedThreadsList(
     type ? THREADS_SCREEN_TABS_MAP[type] : ChannelCustomType.All
@@ -120,10 +123,21 @@ export const ThreadsList: React.FC<ThreadsListProps> = ({
   }, []);
 
   const onEndReached = () => {
-    if (type !== ThreadsScreenTabs.Routes && hasNextPage && !filtersApplied) {
+    if (
+      data.length !== 0 &&
+      type !== ThreadsScreenTabs.Routes &&
+      hasNextPage &&
+      !filtersApplied
+    ) {
       fetchChannelMetadata();
     }
   };
+
+  useFocusEffect(
+    useCallback(() => {
+      if (type === currentTab && data.length === 0) fetchChannelMetadata();
+    }, [currentTab, data.length, fetchChannelMetadata, type])
+  );
 
   React.useEffect(() => {
     if (refreshing) fetchChannelMetadata(true);

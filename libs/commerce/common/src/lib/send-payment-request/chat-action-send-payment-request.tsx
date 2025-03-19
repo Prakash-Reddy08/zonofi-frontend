@@ -1,0 +1,169 @@
+import { SignedUrlResponse } from '@zonofi/seller-rtk-store';
+import React from 'react';
+import { DrawerWrapper } from '../drawer-wrapper';
+import { DrawerHeader } from '../drawer-header';
+import './send-payment.scss';
+import { SendPaymentRequest } from './send-request-payment';
+import { PendingInvoiceList } from './pending-invoice-list';
+
+import { Toast } from '@zonofi/seller-design-system';
+
+import { MessageType } from '@zonofi/common';
+import { useSendPaymentRequest } from './hooks/use-send-payment-request';
+
+import { AddBankDetailsDrawer } from '@zonofi/seller-components';
+import { Footer } from './footer';
+import _ from 'lodash';
+
+interface ChatActionSendPaymentRequestProps {
+  onPublishMessage: (
+    type: MessageType,
+    data: any,
+    text?: string,
+    isBot?: boolean,
+    onSuccess?: () => void
+  ) => void;
+}
+
+type ImageSelection = SignedUrlResponse & { id: string };
+
+export const ChatActionSendPaymentRequest: React.FC<
+  ChatActionSendPaymentRequestProps
+> = ({ onPublishMessage }) => {
+  const {
+    upiAccounts,
+    bankAccounts,
+    amountValue,
+    setAmountValue,
+    note,
+    setNote,
+    toastMsg,
+    setToastMsg,
+    open,
+    tab,
+    setTab,
+    tabs,
+    openCard,
+    setOpenCard,
+    currentChannel,
+    isIssue,
+    theme,
+    searchKey,
+    setSearchKey,
+    onContinue,
+    publishMessage,
+    onCloseActionDrawer,
+    actionDrawer,
+    mode,
+    onBack,
+    selectedBank,
+    setSelectedBank,
+    selectedUPI,
+    setSelectedUPI,
+    isDrawerOpen,
+    closeDrawer,
+    isBankAccountEdit,
+    isUpiIdEdit,
+    getAccountsDetails,
+    isEditingDetails,
+    bankAccountsEditDetails,
+    upiIdEditingDetails,
+    editId,
+    upiActions,
+    bankActions,
+    onOpenDrawer,
+    onSendPaymentRequest,
+    buttonDisabled,
+    selectedInvoices,
+    setSelectedInvoices,
+    fromInvoices,
+    setFromInvoices,
+  } = useSendPaymentRequest({ onPublishMessage });
+
+  return (
+    <DrawerWrapper open={open} onClose={onCloseActionDrawer}>
+      <main className="send-payment chat-drawer-main">
+        <DrawerHeader
+          onCloseActionDrawer={onCloseActionDrawer}
+          action={actionDrawer?.type || ''}
+          tab={tab}
+          setTab={setTab}
+          tabs={tabs}
+          showTabs={!fromInvoices}
+          showBackIcon={fromInvoices}
+          onGoback={() => {
+            setFromInvoices(false)
+          }}
+        />
+
+        <div className="accordion-list">
+          {(tab === 0 || fromInvoices) ? (
+            <SendPaymentRequest
+              amountValue={amountValue}
+              setAmountValue={setAmountValue}
+              note={note}
+              setNote={setNote}
+              setToastMsg={setToastMsg}
+              theme={theme}
+              selectedBank={selectedBank}
+              setSelectedBank={setSelectedBank}
+              selectedUPI={selectedUPI}
+              setSelectedUPI={setSelectedUPI}
+              upiAccounts={upiAccounts}
+              bankAccounts={bankAccounts}
+              invoiceCount={selectedInvoices?.length}
+              upiActions={upiActions}
+              bankActions={bankActions}
+              onOpenDrawer={onOpenDrawer}
+            />
+          ) : null}
+          {tab === 1 && !fromInvoices && (
+            <PendingInvoiceList
+              onContinue={onContinue}
+              searchKey={searchKey}
+              setToastMsg={setToastMsg}
+              selectedInvoices={selectedInvoices}
+              setSelectedInvoices={setSelectedInvoices}
+            />
+          )}
+        </div>
+      </main>
+      <Toast
+        open={toastMsg.toast}
+        setToast={() =>
+          setToastMsg({ ...toastMsg, title: '', msg: '', toast: false })
+        }
+        title={toastMsg.title}
+        description={toastMsg.msg}
+        toastType={toastMsg.toastType}
+      />
+      {isDrawerOpen && (
+        <AddBankDetailsDrawer
+          open={isDrawerOpen}
+          closeDrawer={closeDrawer}
+          companyName={''}
+          onSubmit={getAccountsDetails}
+          isEditingDetails={isEditingDetails}
+          isBankAccountEdit={isBankAccountEdit}
+          isUpiIdEdit={isUpiIdEdit}
+          bankAccountsEditDetails={bankAccountsEditDetails}
+          upiIdEditingDetails={upiIdEditingDetails}
+          editId={editId}
+        />
+      )}
+      <Footer
+        selectedIds={selectedInvoices?.map((x) => x?.id)}
+        clearSelection={() => {
+          setSelectedInvoices([]);
+        }}
+        tab={tab}
+        fromInvoices={fromInvoices}
+        onSendPaymentRequest={onSendPaymentRequest}
+        buttonDisabled={buttonDisabled}
+        upiCount={!_.isEmpty(selectedUPI) ? 1 : 0}
+        bankAccountCount={!_.isEmpty(selectedBank) ? 1 : 0}
+        setFromInvoices={setFromInvoices}
+      />
+    </DrawerWrapper>
+  );
+};
