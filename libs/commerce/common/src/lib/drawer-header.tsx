@@ -19,6 +19,9 @@ interface DrawerHeaderProps {
     tabName: string;
     tabIcon: string;
   }[];
+  showTabs: boolean;
+  showBackIcon: boolean;
+  onGoback?: () => void;
 }
 
 export const DrawerHeader: React.FC<DrawerHeaderProps> = ({
@@ -27,6 +30,9 @@ export const DrawerHeader: React.FC<DrawerHeaderProps> = ({
   tab,
   setTab,
   tabs,
+  showTabs,
+  showBackIcon,
+  onGoback,
 }) => {
   const { theme } = React.useContext(ThemeContext);
   const currentChannel = useAppSelector(getCurrentChannel);
@@ -46,9 +52,19 @@ export const DrawerHeader: React.FC<DrawerHeaderProps> = ({
         style={{
           ...globalStyles.m0,
           ...globalStyles.p16,
-          ...globalStyles.pB4
+          ...globalStyles.pB4,
         }}
       >
+        {showBackIcon ? (
+          <img
+            src={SHARED_SVGS.BackArrowLT}
+            style={{ width: 14, height: 20, cursor: 'pointer' }}
+            onClick={() => {
+              onGoback && onGoback();
+            }}
+          />
+        ) : null}
+
         <div className="title">
           <div
             style={{
@@ -71,19 +87,24 @@ export const DrawerHeader: React.FC<DrawerHeaderProps> = ({
             </span>
           </div>
         </div>
-        <img src={SHARED_SVGS.CrossIcon} style={{ cursor: 'pointer' }} />
+        <img
+          src={SHARED_SVGS.CrossIcon}
+          style={{ cursor: 'pointer' }}
+          onClick={onCloseActionDrawer}
+        />
       </div>
-
-      <NewSwitchTabs
-        tabs={tabs}
-        selectedTab={tab}
-        setSelectedTab={setTab}
-        tabButtonStyle={{
-          minWidth: 100,
-          marginRight: 10,
-          height: 40,
-        }}
-      />
+      {showTabs ? (
+        <NewSwitchTabs
+          tabs={tabs}
+          selectedTab={tab}
+          setSelectedTab={setTab}
+          tabButtonStyle={{
+            minWidth: 100,
+            marginRight: 10,
+            height: 40,
+          }}
+        />
+      ) : null}
     </div>
   );
 };
