@@ -19,8 +19,8 @@ export interface ChannelMetaData {
   sellerWorkspaceId?: string;
   tags: string;
   updatedAt: string;
+  lastVisitedTimeToken: string;
 }
-
 
 enum ThreadType {
   Customerthread = 'customerthread',
