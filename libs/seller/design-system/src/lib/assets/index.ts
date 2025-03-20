@@ -190,7 +190,7 @@ import UploadBlue from './svgs/upload-blue.svg';
 import SettingsBlue from './svgs/settings-blue.svg';
 import { ReactComponent as CheckboxUncheckedSVG } from './svgs/checkbox-unchecked.svg';
 import { ReactComponent as CheckboxCheckedSVG } from './svgs/checkbox-checked-pharma-blue.svg';
-import { ReactComponent as CheckboxNeutralSVG} from './svgs/checkbox-neutral.svg';
+import { ReactComponent as CheckboxNeutralSVG } from './svgs/checkbox-neutral.svg';
 import { ReactComponent as CheckboxChecked } from './svgs/checkbox-checked.svg';
 import { ReactComponent as CheckboxUnchecked } from './svgs/checkbox-unchecked.svg';
 import { ReactComponent as DownloadIconBlue } from './svgs/download-blue.svg';
@@ -226,7 +226,10 @@ import QR_Holder from './svgs/frame.svg';
 import Add from './svgs/Add.svg';
 import SuccessConnect from './svgs/SuccessConnect.svg';
 import ConnectError from './svgs/ConnectError.svg';
-import {ReactComponent as Refresh} from './svgs/Refresh.svg';
+import { ReactComponent as Refresh } from './svgs/Refresh.svg';
+import NewCalendarIcon from './svgs/new-calendar-icon.svg';
+import { ReactComponent as NewFilterIcon } from './svgs/new-filter-icon.svg';
+import NewSearchIcon from './svgs/new-search-icon.svg';
 
 export const Z_SVGS = {
   DownloadApp: DownloadApp,
@@ -441,6 +444,9 @@ export const Z_SVGS = {
   XLSFile,
   SearchEnter,
   SearchIcon: SearchIcon,
+  NewCalendarIcon,
+  NewFilterIcon: NewFilterIcon,
+  NewSearchIcon,
 };
 
 export const Z_PNGS = {

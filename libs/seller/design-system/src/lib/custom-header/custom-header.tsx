@@ -187,7 +187,7 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
   extraJSXElements,
   customComponents,
   iconViewColor = colors.transparent.color,
-  iconSize = 30,
+  iconSize = 20,
   headingStyle = {},
   addMembersContent,
   extraMessage,

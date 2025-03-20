@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState, useContext } from 'react';
 import Icon from 'react-native-easy-icon';
+import './smart-filter.scss';
 import {
   FlatList,
   ScrollView,
@@ -81,7 +82,7 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
   baseColor,
   open,
   setOpen,
-  iconSize = 30,
+  iconSize = 20,
   SiftScreenType,
 }) => {
   const navigate = useNavigate();
@@ -1120,12 +1121,13 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
           >
             {icon ?? (
               <CustomSvg
-                svg={Z_SVGS.FilterNew}
+                svg={Z_SVGS.NewFilterIcon}
                 height={iconSize}
                 width={iconSize}
                 colors={{
-                  fill: highlight ? theme.filter.highlight : theme.filter.text,
+                  fill: highlight ? theme.filter.highlight : 'black',
                 }}
+                className="smart-filter-icon"
               />
             )}
           </View>
