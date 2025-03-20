@@ -2,6 +2,8 @@ import React from 'react';
 import './companies.scss';
 import { ZO_SVGS } from '../../assets/svg';
 import { useCompanies } from './useCompanies';
+import { WarningModal } from '@zonofi/sync-components';
+import { stubTrue } from 'lodash';
 
 export const Companies: React.FC = () => {
   const {
@@ -14,10 +16,22 @@ export const Companies: React.FC = () => {
     fetchCompaniesData,
     Refreshing,
     companiesList,
+    showSyncConfirmation,
+    setShowSyncConfirmation,
+    confirmCompany,
+    checkCompanyGUID,
   } = useCompanies();
 
   return (
     <div className="companies">
+      {showSyncConfirmation && (
+        <WarningModal
+          message={'This is a different company. Would you like to proceed with the sync?'}
+          onConfirm={() => confirmCompany(checkCompanyGUID)} 
+          onCancel={() => setShowSyncConfirmation(false)}
+        />
+      )}
+
       {(loading || orderLoading) && (
         <div className="sync-overlay">
           <div className="sync-spinner"></div>
