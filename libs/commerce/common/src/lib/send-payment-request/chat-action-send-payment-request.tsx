@@ -9,11 +9,15 @@ import { PendingInvoiceList } from './pending-invoice-list';
 import { Toast } from '@zonofi/seller-design-system';
 
 import { MessageType } from '@zonofi/common';
-import { customerDetails, useSendPaymentRequest } from './hooks/use-send-payment-request';
+import {
+  customerDetails,
+  useSendPaymentRequest,
+} from './hooks/use-send-payment-request';
 
 import { AddBankDetailsDrawer } from '@zonofi/seller-components';
 import { Footer } from './footer';
 import _ from 'lodash';
+import { CustomHeader } from './custom-header';
 
 interface ChatActionSendPaymentRequestProps {
   onPublishMessage: (
@@ -24,14 +28,13 @@ interface ChatActionSendPaymentRequestProps {
     onSuccess?: () => void
   ) => void;
   fromInvoices_: boolean;
+  multiSelection?: boolean;
   customerDetails?: customerDetails;
 }
 
-type ImageSelection = SignedUrlResponse & { id: string };
-
 export const ChatActionSendPaymentRequest: React.FC<
   ChatActionSendPaymentRequestProps
-> = ({ onPublishMessage, fromInvoices_, customerDetails }) => {
+> = ({ onPublishMessage, fromInvoices_, customerDetails, multiSelection }) => {
   const {
     upiAccounts,
     bankAccounts,
@@ -67,31 +70,47 @@ export const ChatActionSendPaymentRequest: React.FC<
     fromInvoices,
     setFromInvoices,
     editDetails,
-    getAccountsLoading
-  } = useSendPaymentRequest({ onPublishMessage, fromInvoices_, customerDetails });
+    getAccountsLoading,
+  } = useSendPaymentRequest({
+    onPublishMessage,
+    fromInvoices_,
+    customerDetails,
+    multiSelection,
+  });
 
   return (
     <DrawerWrapper open={open} onClose={onCloseActionDrawer}>
       <main className="send-payment chat-drawer-main">
-        <DrawerHeader
-          onCloseActionDrawer={() => {
-            onCloseActionDrawer();
-            setAmountValue('');
-            setNote('');
-          }}
-          action={actionDrawer?.type || ''}
-          tab={tab}
-          setTab={setTab}
-          tabs={tabs}
-          showTabs={fromInvoices_ ? false : !fromInvoices }
-          showBackIcon={fromInvoices_ ? false : fromInvoices}
-          customerName={customerDetails?.customerName}
-          onGoback={() => {
-            setFromInvoices(false);
-            setAmountValue('');
-            setNote('');
-          }}
-        />
+        {multiSelection ? (
+          <CustomHeader
+            onCloseActionDrawer={() => {
+              onCloseActionDrawer();
+              setAmountValue('');
+              setNote('');
+            }}
+            onOpenDrawer={onOpenDrawer}
+          />
+        ) : (
+          <DrawerHeader
+            onCloseActionDrawer={() => {
+              onCloseActionDrawer();
+              setAmountValue('');
+              setNote('');
+            }}
+            action={actionDrawer?.type || ''}
+            tab={tab}
+            setTab={setTab}
+            tabs={tabs}
+            showTabs={fromInvoices_ ? false : !fromInvoices}
+            showBackIcon={fromInvoices_ ? false : fromInvoices}
+            customerName={customerDetails?.customerName}
+            onGoback={() => {
+              setFromInvoices(false);
+              setAmountValue('');
+              setNote('');
+            }}
+          />
+        )}
 
         <div
           className="accordion-list"
@@ -118,6 +137,7 @@ export const ChatActionSendPaymentRequest: React.FC<
               bankActions={bankActions}
               onOpenDrawer={onOpenDrawer}
               getAccountsLoading={getAccountsLoading}
+              multiSelection={multiSelection}
             />
           ) : null}
           {tab === 1 && !fromInvoices && (
@@ -146,7 +166,7 @@ export const ChatActionSendPaymentRequest: React.FC<
           closeDrawer={closeDrawer}
           companyName={''}
           onSubmit={getAccountsDetails}
-          editDetails={editDetails} 
+          editDetails={editDetails}
         />
       )}
       <Footer

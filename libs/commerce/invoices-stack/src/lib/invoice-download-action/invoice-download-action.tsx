@@ -85,6 +85,7 @@ interface Props {
     isBot?: boolean,
     onSuccess?: () => void
   ) => void;
+  bulkSendPayment?: () => void
 }
 
 enum DownloadType {
@@ -109,6 +110,7 @@ export const InvoiceDownloadAction: React.FC<Props> = ({
   bulkSendPaymentRequest,
   removeCheckboxes,
   onPublishMessage,
+  bulkSendPayment
 }) => {
   const { theme } = useContext(ThemeContext);
   const workspaceId = useAppSelector(getWorkspaceId);
@@ -474,7 +476,8 @@ export const InvoiceDownloadAction: React.FC<Props> = ({
               <ZoButton
                 onClick={() => {
                   removeCheckboxes?.();
-                  publishMessage(qrImage?.file, '');
+                  bulkSendPayment && bulkSendPayment();
+                  // publishMessage(qrImage?.file, '');
                 }}
                 label={'Select Payment Method'}
                 endIcon={

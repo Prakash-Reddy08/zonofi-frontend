@@ -32,7 +32,7 @@ import _ from 'lodash';
 export interface customerDetails {
   customerId?: string;
   customerName?: string;
-  pendingAmount: string;
+  pendingAmount?: string;
   invoices: {
     invoiceDate: string;
     amount: number;
@@ -51,6 +51,7 @@ interface SendPaymentRequestProps {
     onSuccess?: () => void
   ) => void;
   customerDetails?: customerDetails;
+  multiSelection?: boolean;
 }
 
 interface SendPaymentRequestMessage extends BotMessage {
@@ -74,7 +75,7 @@ const UpiIdsEditDetailsInitialState = {
 };
 
 export const useSendPaymentRequest = (props: SendPaymentRequestProps) => {
-  const { onPublishMessage, fromInvoices_, customerDetails } = props;
+  const { onPublishMessage, fromInvoices_, customerDetails, multiSelection } = props;
   const { theme } = React.useContext(ThemeContext); // Keeping it if required elsewhere
   const [getAccountsReq, getAccountsRes] = useGetAccountsMutation();
   const [isDrawerOpen, setIsDrawerOpen] = useState<boolean>(false);
@@ -402,7 +403,7 @@ export const useSendPaymentRequest = (props: SendPaymentRequestProps) => {
 
   const buttonDisabled = useMemo(
     () =>
-      _.isEmpty(amountValue) ||
+     (multiSelection ? false : _.isEmpty(amountValue)) ||
       (_.isEmpty(selectedUPI) && _.isEmpty(selectedBank)),
     [amountValue, selectedBank, selectedUPI]
   );
