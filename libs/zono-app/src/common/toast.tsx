@@ -59,7 +59,7 @@ export const Toast: React.FC<ToastProps> = ({
   useEffect(() => {
     const timer = setTimeout(() => {
       dispatch(hideToast());
-    }, 3000);
+    }, 4000);
 
     return () => {
       clearTimeout(timer);
