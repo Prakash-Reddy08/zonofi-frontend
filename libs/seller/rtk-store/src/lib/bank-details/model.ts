@@ -40,7 +40,7 @@ export interface CreateUpiIdRequest {
 
 export interface GetAccountsRequest {
   params: {
-    workspaceId: string;
+    sellerWorkspaceId: string;
   };
 }
 

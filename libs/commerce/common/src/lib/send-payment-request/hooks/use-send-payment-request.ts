@@ -140,7 +140,7 @@ export const useSendPaymentRequest = (props: SendPaymentRequestProps) => {
   // Function to fetch account details
   const getAccountsDetails = useCallback(() => {
     if (workspaceId) {
-      getAccountsReq({ params: { workspaceId } });
+      getAccountsReq({ params: { sellerWorkspaceId: workspaceId } });
     }
   }, [workspaceId]);
 
