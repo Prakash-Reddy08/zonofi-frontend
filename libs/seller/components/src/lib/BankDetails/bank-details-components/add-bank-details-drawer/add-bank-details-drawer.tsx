@@ -35,11 +35,6 @@ export const AddBankDetailsDrawer: React.FC<AddBankDetailsDrawerProps> = ({
   companyName,
   onSubmit,
   isEditingDetails,
-  isBankAccountEdit,
-  isUpiIdEdit,
-  bankAccountsEditDetails,
-  upiIdEditingDetails,
-  editId,
   editDetails,
   setSuccessToast,
 }) => {
@@ -68,14 +63,10 @@ export const AddBankDetailsDrawer: React.FC<AddBankDetailsDrawerProps> = ({
     selectedCfaOption,
     setSelectedCfaOption,
   } = useAddBankDetailsDrawer({
-    isEditingDetails,
-    isBankAccountEdit,
-    isUpiIdEdit,
-    bankAccountsEditDetails,
-    upiIdEditingDetails,
-    editId,
     editDetails,
     setSuccessToast,
+    onSubmit,
+    closeDrawer,
   });
   return (
     <Drawer
@@ -126,18 +117,7 @@ export const AddBankDetailsDrawer: React.FC<AddBankDetailsDrawerProps> = ({
         setSelectedCfaOption={setSelectedCfaOption}
       />
       <AddBankDetailsDrawerFooter
-        onClick={async () => {
-          try {
-            console.log('upi id click');
-            const response = await onAddBankDetails();
-            if (response) {
-              onSubmit();
-              closeDrawer();
-            }
-          } catch (error) {
-            console.error('Error adding bank details:', error);
-          }
-        }}
+        onClick={onAddBankDetails}
         btnText={`${
           isEditingDetails
             ? 'Save Changes'

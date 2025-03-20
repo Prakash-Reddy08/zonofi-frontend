@@ -214,7 +214,7 @@ export const ALL_ROUTES: any = {
   },
   BANK_DETAILS: {
     path: '/admin/myaccount/bankDetails',
-    permissions: ['workspace_write'],
+    permissions: [],
     isSellerPath: true,
   },
 
