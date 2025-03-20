@@ -30,7 +30,7 @@ export const CreateTemplate: React.FC<CreateTemplateProps> = ({
             {
               type: ComponentTypeEnum.BODY,
               text: '',
-              example: { body_text: [['']] },
+              example: { body_text: [] },
             },
           ])
         );

@@ -31,14 +31,10 @@ export const BodyComponentWithMarkdown: React.FC<{
   isViewMode: boolean;
   templateLanguage: Languages | '';
   foundComponentBody: BodyComponent;
-  handleTextChange: (componentIndex: number, value: string) => void;
-  handleBodyExampleChange: (
-    componentIndex: number,
-    exampleIndex: number,
-    value: string
-  ) => void;
-  addBodyExample: (componentIndex: number) => void;
-  removeBodyExample: (componentIndex: number, exampleIndex: number) => void;
+  handleTextChange: (componentType: ComponentTypeEnum, value: string) => void;
+  handleBodyExampleChange: (exampleIndex: number, value: string) => void;
+  addBodyExample: (value: string) => void;
+  removeBodyExample: (exampleIndex: number) => void;
   getExamples: (
     component: ComponentType,
     type: 'body' | 'header' | 'buttons',
@@ -115,7 +111,7 @@ export const BodyComponentWithMarkdown: React.FC<{
         ? foundComponentBody?.text
         : '')
     ) {
-      handleTextChange(componentIndex, markdownValue);
+      handleTextChange(ComponentTypeEnum.BODY, markdownValue);
     }
   }, [markdownValue]);
 
@@ -219,21 +215,16 @@ export const BodyComponentWithMarkdown: React.FC<{
         ?.split(' ')
         .join('_')
         .toLowerCase()}}}`;
+
+      // Insert variable into markdown
       const newValue =
-        markdownValue?.substring(0, cursorPosition?.start) +
+        markdownValue?.slice(0, cursorPosition?.start + 1) +
         applyBoldToVariables(variableText) +
         markdownValue?.substring(cursorPosition?.start);
       setMarkdownValue(newValue);
 
-      const existingVariableIndex = examples?.findIndex(
-        (example) => example && example?.includes(variableValue)
-      );
-
-      if (existingVariableIndex === -1) {
-        addBodyExample(componentIndex);
-        const newExampleIndex = examples?.length;
-        handleBodyExampleChange(componentIndex, newExampleIndex, variableValue);
-      }
+      // Add example with the variable value directly
+      addBodyExample(variableValue); // This should be the only call needed
 
       setVariableAnchorEl(null);
     }
@@ -261,6 +252,55 @@ export const BodyComponentWithMarkdown: React.FC<{
     const cursorPos = textarea.selectionStart;
     const isInVariable = isCursorInVariable(cursorPos);
 
+    // Handle backspace deletion for variables
+    if (e.key === 'Backspace') {
+      // Match bold-wrapped variables (**{{variable}}**)
+      const regex = /\*\*\{\{([^}]+)\}\}\*\*/g;
+      const variables = [];
+      let match;
+
+      while ((match = regex.exec(markdownValue)) !== null) {
+        variables.push({
+          start: match.index,
+          end: match.index + match[0].length,
+          name: match[1],
+        });
+      }
+
+      // Find variable at cursor position
+      const deletedVariable = variables.find(
+        (v) => cursorPos >= v.end - 1 && cursorPos <= v.end
+      );
+
+      if (deletedVariable) {
+        e.preventDefault();
+
+        // Remove variable text
+        const newText =
+          markdownValue.slice(0, deletedVariable.start) +
+          markdownValue.slice(deletedVariable.end);
+
+        setMarkdownValue(newText);
+
+        // Find and remove corresponding example
+        const variableIndex = variables.findIndex(
+          (v) => v.start === deletedVariable.start
+        );
+
+        if (variableIndex !== -1) {
+          removeBodyExample(variableIndex);
+        }
+
+        // Adjust cursor position
+        setTimeout(() => {
+          if (textarea) {
+            textarea.selectionStart = deletedVariable.start;
+            textarea.selectionEnd = deletedVariable.start;
+          }
+        }, 0);
+      }
+    }
+
     if (['{', '/'].includes(e?.key)) {
       e.preventDefault();
       if (!isInVariable) {
@@ -274,7 +314,7 @@ export const BodyComponentWithMarkdown: React.FC<{
 
     if (
       isInVariable &&
-      !['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(e.key)
+      !['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(e?.key)
     ) {
       e.preventDefault();
     }
@@ -282,10 +322,10 @@ export const BodyComponentWithMarkdown: React.FC<{
 
   const handleTextAreaChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
     const newValue = e.target.value;
-    const textarea = textAreaRef.current;
+    const textarea = textAreaRef?.current;
     if (!textarea) return;
 
-    const cursorPos = textarea.selectionStart;
+    const cursorPos = textarea?.selectionStart;
     const isInVariable = isCursorInVariable(cursorPos - 1);
 
     if (!isInVariable) {
@@ -431,19 +471,19 @@ export const BodyComponentWithMarkdown: React.FC<{
       while ((match = regex.exec(text)) !== null) {
         variablePositions.push({
           start: match.index,
-          end: match.index + match[0].length,
+          end: match.index + match[0]?.length,
           original: match[1],
-          formatted: match[1].toLowerCase().split(' ').join('_'),
+          formatted: match[1]?.toLowerCase()?.split(' ')?.join('_'),
         });
       }
 
       // Check if cursor is within a variable
-      const activeVariable = variablePositions.find(
-        (v) => cursorPos > v.start + 2 && cursorPos < v.end
+      const activeVariable = variablePositions?.find(
+        (v) => cursorPos > v?.start + 2 && cursorPos < v?.end
       );
 
       // If not inside variable or no variables, return unchanged
-      if (!activeVariable && variablePositions.length === 0) {
+      if (!activeVariable && variablePositions?.length === 0) {
         return { text, cursorPos };
       }
 
@@ -454,36 +494,37 @@ export const BodyComponentWithMarkdown: React.FC<{
 
       for (const v of variablePositions) {
         // Add text before this variable
-        newText += text.substring(lastIndex, v.start);
+        newText += text.substring(lastIndex, v?.start);
 
         // Check if this is our active variable (cursor is inside)
-        if (activeVariable && v.start === activeVariable.start) {
+        if (activeVariable && v?.start === activeVariable?.start) {
           // Calculate position within variable content (excluding '{{' and '}}')
-          const relativeCursorPos = cursorPos - v.start - 2;
+          const relativeCursorPos = cursorPos - v?.start - 2;
 
           // Handle different cases for cursor positioning
           if (relativeCursorPos > 0) {
             // We need to account for all transformations before the cursor
             const beforeCursor = v.original.substring(0, relativeCursorPos);
             const beforeCursorFormatted = beforeCursor
-              .toLowerCase()
-              .split(' ')
-              .join('_');
+              ?.toLowerCase()
+              ?.split(' ')
+              ?.join('_');
 
             // Calculate the difference in length caused by formatting before cursor
-            const lenDiff = beforeCursorFormatted.length - beforeCursor.length;
+            const lenDiff =
+              beforeCursorFormatted?.length - beforeCursor?.length;
 
             // If cursor was just after a space we added (which becomes _)
-            const isAfterSpace = beforeCursor.endsWith(' ');
+            const isAfterSpace = beforeCursor?.endsWith(' ');
 
             // If we just added a capital letter (now lowercase) at end of variable
             const justAddedCapital =
-              relativeCursorPos === v.original.length &&
-              beforeCursor.length > 0 &&
-              beforeCursor[beforeCursor.length - 1].toLowerCase() !==
-                beforeCursor[beforeCursor.length - 1];
+              relativeCursorPos === v?.original?.length &&
+              beforeCursor?.length > 0 &&
+              beforeCursor[beforeCursor?.length - 1]?.toLowerCase() !==
+                beforeCursor?.[beforeCursor?.length - 1];
 
-            newCursorPos = v.start + 2 + beforeCursorFormatted.length;
+            newCursorPos = v?.start + 2 + beforeCursorFormatted?.length;
 
             // Adjust for special cases
             if (isAfterSpace) {
@@ -725,6 +766,7 @@ export const BodyComponentWithMarkdown: React.FC<{
           {extractVariables(markdownValue)?.length > 0 &&
             extractVariables(markdownValue)?.map(
               (variableName, exampleIndex) => {
+                const exampleValue = examples[exampleIndex] || '';
                 // Get the original variable format from the text (with underscores)
                 const originalVariableFormat = variableName
                   .split(' ')
@@ -734,6 +776,7 @@ export const BodyComponentWithMarkdown: React.FC<{
 
                 return (
                   <div
+                    key={`${variableName}-${exampleIndex}`}
                     style={{
                       display: 'flex',
                       width: '100%',
@@ -799,7 +842,6 @@ export const BodyComponentWithMarkdown: React.FC<{
                       value={matchingExampleData}
                       onBlur={(value) =>
                         handleBodyExampleChange(
-                          componentIndex,
                           exampleIndex,
                           value // Pass the value, not the name
                         )
