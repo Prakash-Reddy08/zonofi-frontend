@@ -9,11 +9,6 @@ import {
   useLazyGetConfigDetailsQuery,
   getNotifyOrderStatus,
   getActiveVisitId,
-  useLazyGetAllLocationsQuery,
-  dispatch,
-  updateHasDefaultCfas,
-  useLazyGetDivisionsQuery,
-  updateHasDefaultdivision,
 } from '@zonofi/seller-rtk-store';
 import {
   colors,
@@ -51,10 +46,6 @@ export const HomeScreen: React.FC<
   const workspaceId = useAppSelector(getWorkspaceId);
   const userData = useAppSelector(getUserData);
   const orderStatus = useAppSelector(getNotifyOrderStatus);
-
-  const [fetchCFAsLoaction, fetchCFAsLoactionResponse] =
-    useLazyGetAllLocationsQuery();
-  const [divisionsAPI, divisionsAPIResponse] = useLazyGetDivisionsQuery();
 
   const [fetchConfigDetails] = useLazyGetConfigDetailsQuery();
   const isBuyer = loggedInUserType === 'distributor';
@@ -118,44 +109,6 @@ export const HomeScreen: React.FC<
       ref.current?.showTeamInviteModal();
     }
   }, [userData]);
-
-  React.useEffect(() => {
-    fetchCFAsLoaction({
-      workspaceId: workspaceId as string,
-      isNoCache: true,
-    });
-  }, [workspaceId]);
-
-  React.useEffect(() => {
-    divisionsAPI({
-      workspaceId,
-      isNoCache: true,
-    });
-  }, []);
-
-  React.useEffect(() => {
-    if (
-      fetchCFAsLoactionResponse.isSuccess &&
-      fetchCFAsLoactionResponse.data?.cfas
-    ) {
-      const cfasDivisionData = fetchCFAsLoactionResponse.data?.cfas;
-      const hasDefaultCfas = cfasDivisionData.some(
-        (item) => item.isDefault === true
-      );
-      dispatch(updateHasDefaultCfas(hasDefaultCfas));
-    }
-  }, [fetchCFAsLoactionResponse]);
-
-  React.useEffect(() => {
-    if (
-      divisionsAPIResponse.isSuccess &&
-      divisionsAPIResponse.data?.divisions
-    ) {
-      const divisionData = divisionsAPIResponse.data.divisions;
-      const showDivision = divisionData.some((item) => item.isDefault === true);
-      dispatch(updateHasDefaultdivision(showDivision));
-    }
-  }, [divisionsAPIResponse]);
 
   return (
     <View

@@ -19,6 +19,8 @@ import { useNavigation } from '@react-navigation/native';
 
 export const useAddCustomer = () => {
   const navigation = useNavigation();
+
+  // State Management
   const [newCustomerInfo, setNewCustomerInfo] = useState({
     firmName: '',
     contactName: '',
@@ -33,39 +35,35 @@ export const useAddCustomer = () => {
     customerCode: true,
   });
 
+  // Selectors
   const hasDefaultCfas = useAppSelector(getCustomerHasDefaultCfas);
   const hasDefaultDivision = useAppSelector(getCustomerHasDefaultDivision);
   const workspaceId = useAppSelector(getWorkspaceId);
   const loggedInUserType = useGetLoggedInUserType();
 
+  // API Hooks
   const [createCustomersAPI, createCustomersAPIResponse] =
     useAddCustomersMutation();
-
   const [fetchCFAsLoaction, fetchCFAsLoactionResponse] =
     useLazyGetAllLocationsQuery();
   const [divisionsAPI, divisionsAPIResponse] = useLazyGetDivisionsQuery();
 
+  // Effects for API calls
   useEffect(() => {
-    fetchCFAsLoaction({
-      workspaceId: workspaceId as string,
-      isNoCache: true,
-    });
+    fetchCFAsLoaction({ workspaceId: workspaceId as string, isNoCache: true });
   }, [workspaceId]);
 
   useEffect(() => {
-    divisionsAPI({
-      workspaceId,
-      isNoCache: true,
-    });
-  }, []);
+    divisionsAPI({ workspaceId, isNoCache: true });
+  }, [workspaceId]);
 
+  // Handle CFA and Division Data
   useEffect(() => {
     if (
       fetchCFAsLoactionResponse.isSuccess &&
       fetchCFAsLoactionResponse.data?.cfas
     ) {
-      const cfasDivisionData = fetchCFAsLoactionResponse.data?.cfas;
-      const hasDefaultCfas = cfasDivisionData.some(
+      const hasDefaultCfas = fetchCFAsLoactionResponse.data?.cfas.some(
         (item) => item.isDefault === true
       );
       dispatch(updateHasDefaultCfas(hasDefaultCfas));
@@ -77,28 +75,26 @@ export const useAddCustomer = () => {
       divisionsAPIResponse.isSuccess &&
       divisionsAPIResponse.data?.divisions
     ) {
-      const divisionData = divisionsAPIResponse.data.divisions;
-      const showDivision = divisionData.some((item) => item.isDefault === true);
-      dispatch(updateHasDefaultdivision(showDivision));
+      const hasDefaultDivision = divisionsAPIResponse.data?.divisions.some(
+        (item) => item.isDefault === true
+      );
+      dispatch(updateHasDefaultdivision(hasDefaultDivision));
     }
   }, [divisionsAPIResponse]);
 
-  const hasBothDefaultCfasAndDivision = useMemo(() => {
-    return hasDefaultCfas && hasDefaultDivision;
-  }, [hasDefaultCfas, hasDefaultDivision]);
+  // Derived Data
+  const hasBothDefaultCfasAndDivision = useMemo(
+    () => hasDefaultCfas && hasDefaultDivision,
+    [hasDefaultCfas, hasDefaultDivision]
+  );
 
+  // Handlers
   const onChangeText = (text: string, key: string) => {
-    setNewCustomerInfo((prev) => ({
-      ...prev,
-      [key]: text,
-    }));
+    setNewCustomerInfo((prev) => ({ ...prev, [key]: text }));
   };
 
   const onValidateError = (isValid: boolean, key: string) => {
-    setErrors((prev) => ({
-      ...prev,
-      [key]: !isValid,
-    }));
+    setErrors((prev) => ({ ...prev, [key]: !isValid }));
   };
 
   const onAddCustomerPress = () => {
@@ -133,6 +129,7 @@ export const useAddCustomer = () => {
     );
   }, [createCustomersAPIResponse]);
 
+  // Return Values
   return {
     newCustomerInfo,
     errors,

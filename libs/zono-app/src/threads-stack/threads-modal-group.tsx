@@ -1,3 +1,4 @@
+import React, { Ref, forwardRef, useEffect } from 'react';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import {
   BooleanFilterKeys,
@@ -5,19 +6,16 @@ import {
   EntityType,
   MobileSiftScreen,
   dispatch,
-  getCustomerHasDefaultCfas,
   getWorkspaceId,
   store,
   updateMobileFiltersByScreen,
-  useAppSelector,
   useGetThreadFiltersMutation,
 } from '@zonofi/seller-rtk-store';
-import React, { Ref, forwardRef, useEffect, useState } from 'react';
 import { FeedsModal } from '../bottom-navigation-stack';
 import { SmartFilter } from '../smart-filter';
 import { SmartFilterRef, ThreadScreenModalRef } from '../types';
 import { useNavigation } from '@react-navigation/native';
-import { ActiveCheckInModal, AddCustomerModal } from '../sales-stack';
+import { ActiveCheckInModal } from '../sales-stack';
 import { Toast } from '../common';
 
 interface ThreadsModalGroupProps {

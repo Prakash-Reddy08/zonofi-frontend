@@ -22,7 +22,7 @@ export const SearchableHeader: React.FC<SearchableHeaderProps> = ({
   onSearchClick = () => {},
 }) => {
   return showSearch ? (
-    <View style={[{ paddingTop: 28 }]}>
+    <View style={[globalStyles.pT32]}>
       <AnimatedSearchBar
         placeholder={placeholder}
         showSearchIcon

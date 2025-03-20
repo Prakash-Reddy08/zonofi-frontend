@@ -3,21 +3,18 @@ import { BottomTabBarProps } from '@react-navigation/bottom-tabs';
 import { BackHandler, View } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import { ZONOAPPROUTES } from '../constants';
-import BottomSheet, { BottomSheetModal } from '@gorhom/bottom-sheet';
+import BottomSheet from '@gorhom/bottom-sheet';
 import { MoreOptionsTabBarItem } from './more-options-tab-bar-item';
 import { TabBarItem } from './tab-bar-item';
 import { MoreOptionBottomSheetModal } from './more-options-bottom-sheet-modal';
 import {
   clearAllMessageData,
   dispatch,
-  getCustomerHasDefaultCfas,
-  getCustomerHasDefaultDivision,
   getIsPrincipalModalState,
   updateBottomTabBarHeight,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import { Shadow } from 'react-native-shadow-2';
-import { AddCustomerModal } from '../sales-stack';
 
 interface TabBarProps {
   bottomTabBarProps: BottomTabBarProps;
