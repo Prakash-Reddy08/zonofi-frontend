@@ -38,6 +38,7 @@ import SuccessTick from './svgs/success-tick.svg';
 import CheckIconBlack from './svgs/checkIcon.svg';
 import CheckIconBlue from './svgs/check-blue-icon.svg';
 import KebabMenuIcon from './svgs/kabab-menu-icon.svg';
+import { ReactComponent as KebabMenuIconFC } from './svgs/kabab-menu-icon.svg';
 import CheckBoxGreenSVG from './svgs/checkboxGreen.svg';
 import CheckBoxBlueSVG from './svgs/checkboxBlue.svg';
 import EyeSvg from './svgs/Union.svg';
@@ -147,6 +148,7 @@ import ReInviteIcon from './svgs/Re_Invite.svg';
 
 import ArrowRight from './svgs/arrow-right.svg';
 import ArrowLeft from './svgs/arrow-left.svg';
+import { ReactComponent as ArrowLeftFC } from './svgs/arrow-left.svg';
 import ArrowDown from './svgs/arrow-up.svg';
 import ArrowUp from './svgs/arrow-down.svg';
 import SelectArrowDown from './svgs/select_arrow_down.svg';
@@ -385,7 +387,7 @@ import { ReactComponent as ZoeyIconComponent } from './svgs/zoey-icon.svg';
 import WhatsAppGrid from './pngs/whatsapp-grid.png';
 import BulbIcon from './svgs/bulb.svg';
 import ImgPlaceholder from './svgs/img-placeholder.svg';
-import BankAvatar from './pngs/bank.png'
+import BankAvatar from './pngs/bank.png';
 import QRAvatar from './pngs/qr.png';
 import BulletDefault from './svgs/bullet-default.svg';
 import BulletIcon from './svgs/bullet-icon.svg';
@@ -401,7 +403,7 @@ import { ReactComponent as AddCircleUnfilled } from './svgs/add_circle.svg';
 import { ReactComponent as NotificationFilled } from './svgs/NotificationFilled.svg';
 import { ReactComponent as CampaignFilled } from './svgs/CampaignFilled.svg';
 import ChatBackground from './svgs/chat-background.svg';
-
+import { ReactComponent as TemplatePreviewBottom } from './svgs/template-preview-bottom.svg';
 
 export const SHARED_PNGS = {
   DefaultSize: DefaultSize,
@@ -417,7 +419,7 @@ export const SHARED_PNGS = {
   UpiEmptyStateImage: UpiEmptyStateImage,
   WhatsAppGrid: WhatsAppGrid,
   BankAvatar,
-  QRAvatar
+  QRAvatar,
 };
 
 export const SHARED_SVGS = {
@@ -436,6 +438,7 @@ export const SHARED_SVGS = {
   AddCircleUnfilled: AddCircleUnfilled,
   DateIcon,
   ListView: ListView,
+  TemplatePreviewBottom: TemplatePreviewBottom,
   SearchEnter: SearchEnter,
   PencilLarge: PencilLarge,
   GalleryView: GalleryView,
@@ -454,6 +457,7 @@ export const SHARED_SVGS = {
   CheckIcon: CheckIcon,
   EditPencilIcon: EditPencilIcon,
   EditPencilIconWhite: EditPencilIconWhite,
+  ArrowLeftFC: ArrowLeftFC,
   EnableIcon,
   DisableIcon,
   DocumentColor,
@@ -563,6 +567,7 @@ export const SHARED_SVGS = {
   brandLogoPoweredBy,
   TickIcon,
   KebabMenuIcon,
+  KebabMenuIconFC: KebabMenuIconFC,
   CrossIcon,
   CloseCrossIcon,
   CheckIconBlack,

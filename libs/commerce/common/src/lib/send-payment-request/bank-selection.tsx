@@ -48,6 +48,22 @@ export const BankSelection: React.FC<BankSelectionProps> = ({
   upiActions,
   bankActions,
 }) => {
+  const setBank = (id: string) => {
+    if (selectedBank === id) {
+      setSelectedBank('')
+    } else {
+      setSelectedBank(id)
+    }
+  }
+
+  const setUpi = (id: string) => {
+   if (selectedUPI === id) {
+    setSelectedUPI('')
+   } else {
+    setSelectedUPI(id)
+   }
+  }
+
   return (
     <div className="container">
       {/* UPI Section */}
@@ -68,24 +84,24 @@ export const BankSelection: React.FC<BankSelectionProps> = ({
                 src={SHARED_SVGS.BulletIcon}
                 alt=""
                 className="pointer"
-                onClick={() => setSelectedUPI(upi.id)}
+                onClick={() => setUpi(upi.id)}
               />
             ) : (
               <img
                 src={SHARED_SVGS.BulletDefault}
                 alt=""
                 className="pointer"
-                onClick={() => setSelectedUPI(upi.id)}
+                onClick={() => setUpi(upi.id)}
               />
             )}
             <div
               className="image-avatar"
-              onClick={() => setSelectedUPI(upi.id)}
+              onClick={() => setUpi(upi.id)}
             >
               <img src={SHARED_PNGS.QRAvatar} alt="" />
             </div>
 
-            <div className="upiDetails" onClick={() => setSelectedUPI(upi.id)}>
+            <div className="upiDetails" onClick={() => setUpi(upi.id)}>
               {/* <div className="upiHeader">
                 {upi.default && (
                   <GetString text="Default" className="defaultBadge" />
@@ -121,27 +137,27 @@ export const BankSelection: React.FC<BankSelectionProps> = ({
                 src={SHARED_SVGS.BulletIcon}
                 alt=""
                 className="pointer"
-                onClick={() => setSelectedBank(bank.id)}
+                onClick={() => setBank(bank.id)}
               />
             ) : (
               <img
                 src={SHARED_SVGS.BulletDefault}
                 alt=""
                 className="pointer"
-                onClick={() => setSelectedBank(bank.id)}
+                onClick={() => setBank(bank.id)}
               />
             )}
 
             <div
               className="image-avatar"
-              onClick={() => setSelectedBank(bank.id)}
+              onClick={() => setBank(bank.id)}
             >
               <img src={SHARED_PNGS.BankAvatar} alt="" />
             </div>
 
             <div
               className="bankDetails"
-              onClick={() => setSelectedBank(bank.id)}
+              onClick={() => setBank(bank.id)}
             >
               <div className="bankHeader">
                 <GetString

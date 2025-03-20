@@ -109,7 +109,7 @@ export const SendPaymentRequest: React.FC<SendPaymentRequestProps> = ({
                 type: 'text',
               }}
               placeholder="Enter message"
-              required={true}
+              required={false}
               onFocus={() => {}}
               onBlur={(e) => {}}
               customZoInputContainerStyle={{ width: '100%' }}

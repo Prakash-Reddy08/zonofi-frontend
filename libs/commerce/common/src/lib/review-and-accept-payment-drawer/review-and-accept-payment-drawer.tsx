@@ -4,9 +4,15 @@ import './review-and-accept-payment-drawer.scss';
 import { Avatar } from '@zonofi/chats-web';
 import { SVGS } from '@zonofi/commerce-design-system';
 import { colors } from '@zonofi/shared';
-import { PaymentDetails, PaymentProof, SelectInvoice } from './components';
+import {
+  PaymentDetails,
+  PaymentProof,
+  SelectInvoice,
+  PaymentButtons,
+} from './components';
 import { useReviewAndAcceptPaymentDrawer } from './use-review-and-accept-payment-drawer';
 import { getCurrentChannel, useAppSelector } from '@zonofi/seller-rtk-store';
+import { TailSpin } from 'react-loader-spinner';
 
 export const ReviewAcceptPaymentDrawer: React.FC = () => {
   const currentChannel = useAppSelector(getCurrentChannel);
@@ -16,6 +22,8 @@ export const ReviewAcceptPaymentDrawer: React.FC = () => {
     onUpdateValue,
     selectedInvoices,
     setSelectedInvoices,
+    onConfirmPayment,
+    onRejectPayment,
   } = useReviewAndAcceptPaymentDrawer();
   console.log('formData: ', formData);
 
@@ -25,8 +33,16 @@ export const ReviewAcceptPaymentDrawer: React.FC = () => {
         <div className="review-and-accept-payment-drawer-header primary-font-semibold">
           <div className="header-left">
             <span>Review and Accept Payment from</span>
-            <Avatar id="" size="mini" title="Kalavathi" />
-            <span>Kalavathi</span>
+            <Avatar
+              id=""
+              size="mini"
+              title={
+                currentChannel?.channelName || currentChannel?.description || ''
+              }
+            />
+            <span>
+              {currentChannel?.channelName || currentChannel?.description || ''}
+            </span>
           </div>
 
           <SVGS.CloseIconBlack
@@ -36,16 +52,31 @@ export const ReviewAcceptPaymentDrawer: React.FC = () => {
           />
         </div>
         <div className="review-and-accept-payment-drawer-body">
-          <PaymentProof formData={formData} />
-          <div className="review-and-accept-payment-drawer-body-section">
-            <PaymentDetails formData={formData} onUpdateValue={onUpdateValue} />
-            <SelectInvoice
-              formData={formData}
-              onUpdateValue={onUpdateValue}
-              selectedInvoices={selectedInvoices}
-              setSelectedInvoices={setSelectedInvoices}
-            />
-          </div>
+          {isLoading ? (
+            <div className="review-and-accept-payment-drawer-body-loader">
+              <TailSpin height={40} width={40} />
+            </div>
+          ) : (
+            <>
+              <PaymentProof formData={formData} />
+              <div className="review-and-accept-payment-drawer-body-section">
+                <PaymentDetails
+                  formData={formData}
+                  onUpdateValue={onUpdateValue}
+                />
+                <SelectInvoice
+                  formData={formData}
+                  onUpdateValue={onUpdateValue}
+                  selectedInvoices={selectedInvoices}
+                  setSelectedInvoices={setSelectedInvoices}
+                />
+                <PaymentButtons
+                  onConfirmPayment={onConfirmPayment}
+                  onRejectPayment={onRejectPayment}
+                />
+              </div>
+            </>
+          )}
         </div>
       </div>
     </DrawerWrapper>

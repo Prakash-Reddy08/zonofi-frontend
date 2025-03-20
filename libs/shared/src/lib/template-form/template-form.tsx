@@ -132,7 +132,7 @@ export const TemplateForm: React.FC<TemplateFormProps> = ({
   const templateName = useAppSelector(getTemplateName);
   const templateLanguage = useAppSelector(getTemplateLanguage);
   const templateCategory = useAppSelector(getTemplateCategory);
-  const components = useAppSelector(getTemplateComponents, shallowEqual) || [];
+  const components = useAppSelector(getTemplateComponents);
 
   const isViewMode = wabaTemplateDrawer.screen === 'view';
   const isEditMode = wabaTemplateDrawer.screen === 'edit';
@@ -153,89 +153,89 @@ export const TemplateForm: React.FC<TemplateFormProps> = ({
     dispatch(updateTemplateCategory(value));
   };
 
-  const handleComponentChange = (index: number, field: string, value: any) => {
-    const updatedComponents = [...components];
-    updatedComponents[index] = {
-      ...updatedComponents[index],
-      [field]: value,
-    };
-    dispatch(updateTemplateComponents(updatedComponents));
-  };
-
-  const handleTextChange = (componentIndex: number, value: string) => {
-    handleComponentChange(componentIndex, 'text', value);
-  };
-
-  const handleFormatChange = (componentIndex: number, value: string) => {
-    handleComponentChange(componentIndex, 'format', value);
-  };
-
-  const handleBodyExampleChange = (
-    componentIndex: number,
-    exampleIndex: number,
-    value: string
+  const handleComponentChange = (
+    componentType: ComponentTypeEnum,
+    field: string,
+    value: any
   ) => {
     const updatedComponents = components?.map((component, index) => {
-      if (
-        index === componentIndex &&
-        component?.type === ComponentTypeEnum.BODY
-      ) {
-        const bodyComponent = component as BodyComponent;
+      if (component?.type === componentType) {
         return {
-          ...bodyComponent,
-          example: {
-            body_text: bodyComponent?.example?.body_text?.map((textArray, i) =>
-              i === exampleIndex
-                ? textArray?.map((text, j) => (j === 0 ? value : text))
-                : textArray
-            ),
-          },
+          ...component,
+          [field]: value,
         };
       }
       return component;
     });
-
     dispatch(updateTemplateComponents(updatedComponents));
   };
 
-  const addBodyExample = (componentIndex: number) => {
-    const updatedComponents = components?.map((component, index) => {
-      if (
-        index === componentIndex &&
-        component?.type === ComponentTypeEnum.BODY
-      ) {
-        const bodyComponent = component as BodyComponent;
-        return {
-          ...bodyComponent,
-          example: {
-            body_text: [...(bodyComponent.example.body_text || []), ['']],
-          },
-        };
-      }
-      return component;
-    });
-
-    dispatch(updateTemplateComponents(updatedComponents));
+  const handleTextChange = (
+    componentType: ComponentTypeEnum,
+    value: string
+  ) => {
+    handleComponentChange(componentType, 'text', value);
   };
 
-  const removeBodyExample = (componentIndex: number, exampleIndex: number) => {
-    const updatedComponents = components?.map((component, index) => {
-      if (
-        index === componentIndex &&
-        component?.type === ComponentTypeEnum.BODY
-      ) {
+  const handleFormatChange = (
+    componentType: ComponentTypeEnum,
+    value: string
+  ) => {
+    handleComponentChange(componentType, 'format', value);
+  };
+
+  const handleBodyExampleChange = (exampleIndex: number, value: string) => {
+    const updatedComponents = components?.map((component) => {
+      if (component?.type === ComponentTypeEnum.BODY) {
+        const currentExamples = component.example?.body_text?.[0] || [];
         return {
           ...component,
           example: {
-            body_text: component?.example?.body_text?.filter(
-              (_, i) => i !== exampleIndex
-            ),
+            body_text: [
+              currentExamples.map((text, j) =>
+                j === exampleIndex ? value : text
+              ),
+            ],
           },
         };
       }
       return component;
     });
+    dispatch(updateTemplateComponents(updatedComponents));
+  };
 
+  const addBodyExample = (value: string = '') => {
+    const updatedComponents = components?.map((component) => {
+      if (component?.type === ComponentTypeEnum.BODY) {
+        const currentExamples = component.example?.body_text?.[0] || [];
+        return {
+          ...component,
+          example: {
+            body_text: [[...currentExamples, value]],
+          },
+        };
+      }
+      return component;
+    });
+    dispatch(updateTemplateComponents(updatedComponents));
+  };
+
+  const removeBodyExample = (exampleIndex: number) => {
+    const updatedComponents = components?.map((component) => {
+      if (component?.type === ComponentTypeEnum.BODY) {
+        return {
+          ...component,
+          example: {
+            body_text: [
+              (component.example?.body_text?.[0] || []).filter(
+                (_, i) => i !== exampleIndex
+              ),
+            ],
+          },
+        };
+      }
+      return component;
+    });
     dispatch(updateTemplateComponents(updatedComponents));
   };
 
@@ -424,6 +424,10 @@ export const TemplateForm: React.FC<TemplateFormProps> = ({
     dispatch(updateTemplateComponents(updatedComponents));
   };
 
+  useEffect(() => {
+    console.log('addBodyExample called : New Component : ', components);
+  }, [addBodyExample]);
+
   const getExamples = (
     component: ComponentType,
     type: 'body' | 'header' | 'buttons',
@@ -431,7 +435,7 @@ export const TemplateForm: React.FC<TemplateFormProps> = ({
   ): string[] => {
     // Handle BODY component
     if (type === 'body' && component?.type === ComponentTypeEnum.BODY) {
-      return component?.example?.body_text?.flat() || []; // Flatten the 2D array
+      return component?.example?.body_text?.[0] || ['']; // Flatten the 2D array
     }
 
     // Handle HEADER component
@@ -491,7 +495,7 @@ export const TemplateForm: React.FC<TemplateFormProps> = ({
             return {
               type: component?.type,
               text: component?.text,
-              example: { body_text: component?.example?.body_text || [''] },
+              example: { body_text: component?.example?.body_text || [] },
             };
           }
 
