@@ -81,7 +81,7 @@ export const AddBankDetailsDrawerBody: React.FC<
       />
       {addBankAccountDrawerOpen && (
         <AddBankAccountDrawerBody
-          companyName={''}
+          companyName={companyName}
           addBankDetailsData={addBankDetailsData}
           addBankDetailsErrors={addBankDetailsErrors}
           handleBankDetailsChange={handleBankDetailsChange}

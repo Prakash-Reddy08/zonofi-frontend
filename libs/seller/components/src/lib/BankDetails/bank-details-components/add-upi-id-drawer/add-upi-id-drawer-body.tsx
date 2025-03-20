@@ -1,5 +1,5 @@
 import { SHARED_SVGS } from '@zonofi/shared';
-import { ZoButton, ZoInputText, ZoSwitch } from '@zonofi/zo-components';
+import { ZoInputText } from '@zonofi/zo-components';
 import React from 'react';
 import { AddUpiIdsErrors, UpiIds } from '../common/interface';
 import './add-upi-id-drawer.scss';
@@ -59,7 +59,8 @@ export const AddUpiIdDrawerBody: React.FC<AddUpiIdDrawerBodyProps> = ({
           <ZoInputText
             name="upiId"
             onBlur={(val) => handleUpiIdsChange('upiId', val)}
-            placeholder="UPI ID"
+            placeholder="Enter UPI ID"
+            value={addUpiIdsData?.upiId}
             error={!addUpiIdsErrors.upiId?.success}
             showIcon={!addUpiIdsErrors.upiId?.success}
             helperText={
@@ -79,7 +80,8 @@ export const AddUpiIdDrawerBody: React.FC<AddUpiIdDrawerBodyProps> = ({
           <ZoInputText
             name="upiHolderName"
             onBlur={(val) => handleUpiIdsChange('upiHolderName', val)}
-            placeholder="Upi Holder Name"
+            placeholder="Enter Upi Holder Name"
+            value={addUpiIdsData?.upiHolderName}
             error={!addUpiIdsErrors.upiHolderName?.success}
             showIcon={!addUpiIdsErrors.upiHolderName?.success}
             helperText={
@@ -103,7 +105,7 @@ export const AddUpiIdDrawerBody: React.FC<AddUpiIdDrawerBodyProps> = ({
             startAdornment={
               <span style={{ fontSize: '14px', color: '#000' }}>+91</span>
             }
-            placeholder="Phone Number"
+            placeholder="Enter Phone Number"
             error={!addUpiIdsErrors.phoneNumber?.success}
             showIcon={!addUpiIdsErrors.phoneNumber?.success}
             helperText={
