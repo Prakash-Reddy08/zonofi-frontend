@@ -66,7 +66,8 @@ export const ChatActionSendPaymentRequest: React.FC<
     setSelectedInvoices,
     fromInvoices,
     setFromInvoices,
-    editDetails
+    editDetails,
+    getAccountsLoading
   } = useSendPaymentRequest({ onPublishMessage, fromInvoices_, customerDetails });
 
   return (
@@ -116,6 +117,7 @@ export const ChatActionSendPaymentRequest: React.FC<
               upiActions={upiActions}
               bankActions={bankActions}
               onOpenDrawer={onOpenDrawer}
+              getAccountsLoading={getAccountsLoading}
             />
           ) : null}
           {tab === 1 && !fromInvoices && (
