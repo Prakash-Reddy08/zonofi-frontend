@@ -1,5 +1,4 @@
 import {
-  Invoice,
   PaymentActionMessage,
   closeChatActionDrawer,
   dispatch,
@@ -12,7 +11,7 @@ import {
   useLazyGetIndividualPaymentsQuery,
 } from '@zonofi/seller-rtk-store';
 import { useEffect, useState } from 'react';
-import { ReviewAcceptFormData } from './interface';
+import { ReviewAcceptFormData, SelectedInvoices } from './interface';
 import { usePublishMessage } from '@zonofi/chats-common';
 
 export const useReviewAndAcceptPaymentDrawer = () => {
@@ -20,7 +19,9 @@ export const useReviewAndAcceptPaymentDrawer = () => {
   const workspaceId = useAppSelector(getWorkspaceId);
   const { open, type, entityId } = useAppSelector(getChatActionDrawer);
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
-  const [selectedInvoices, setSelectedInvoices] = useState<Invoice[]>([]);
+  const [selectedInvoices, setSelectedInvoices] = useState<SelectedInvoices[]>(
+    []
+  );
   const [formData, setFormData] = useState<ReviewAcceptFormData>({
     id: '',
     createdDate: '',
@@ -72,6 +73,10 @@ export const useReviewAndAcceptPaymentDrawer = () => {
 
   const { publishMessage, publishBotMessage } = usePublishMessage();
 
+  const onCloseDrawer = () => {
+    dispatch(closeChatActionDrawer);
+  };
+
   const onUpdateValue = (key: string, value: any) => {
     setFormData((prevState) => {
       return {
@@ -102,7 +107,7 @@ export const useReviewAndAcceptPaymentDrawer = () => {
         };
       }),
     });
-    dispatch(closeChatActionDrawer);
+    onCloseDrawer();
   };
 
   const onRejectPayment = async () => {
@@ -153,5 +158,6 @@ export const useReviewAndAcceptPaymentDrawer = () => {
     setSelectedInvoices,
     onConfirmPayment,
     onRejectPayment,
+    onCloseDrawer,
   };
 };
