@@ -105,8 +105,6 @@ export const BankDetailsScreen: React.FC = () => {
           closeDrawer={closeDrawer}
           companyName={companyName}
           onSubmit={getAccountsDetails}
-          isEditingDetails={isEditingDetails}
-          editId={editId}
           editDetails={editDetails}
           setSuccessToast={setSuccessToast}
         />
