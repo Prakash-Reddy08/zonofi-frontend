@@ -441,6 +441,7 @@ export const WhatsappTemplateDetailsScreen: React.FC = () => {
           templateCustomResponse={templateCustomResponse}
           updatedDate={updatedDate}
           templateItemData={templateItemData}
+          wabaUser={wabaTemplateList?.displayName}
         />
       </div>
       <Toast
