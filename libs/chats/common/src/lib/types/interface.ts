@@ -18,6 +18,8 @@ export interface ChannelMetaData {
   issueStatus?: IssueStatus;
   sellerWorkspaceId?: string;
   tags: string;
+  updatedAt: string;
+  lastVisitedTimeToken: string;
 }
 
 enum ThreadType {

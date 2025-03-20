@@ -7,6 +7,7 @@ import {
   dispatch,
   getActiveVisitId,
   getCurrentTripId,
+  getIsFirstTimeHome,
   getUserData,
   getWorkspace,
   store,
@@ -41,6 +42,7 @@ export const HomeModalGroup = forwardRef(
     const [clockInHeadingTxt, setClockInHeadingTxt] = React.useState(
       Strings.CONFIRM_CLOCK_IN
     );
+    const isFirstTimeHome = useAppSelector(getIsFirstTimeHome);
 
     const [openDateRange, setOpenDateRange] = React.useState(false);
 
@@ -90,10 +92,10 @@ export const HomeModalGroup = forwardRef(
 
     useFocusEffect(
       useCallback(() => {
-        if (visitId) {
+        if (visitId && isFirstTimeHome) {
           activeCheckinRef.current?.present();
         }
-      }, [visitId])
+      }, [visitId, isFirstTimeHome])
     );
 
     return (

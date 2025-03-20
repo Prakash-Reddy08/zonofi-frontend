@@ -83,7 +83,7 @@ export const SidebarLeftPrincipalList: SidebarItem[] = [
       ALL_ROUTES.CUSTOMER_GROUP_SETTINGS.path,
       ALL_ROUTES.ERP_UPLOAD_BATCH_DETAILS.path,
       ALL_ROUTES.ERP_UPLOAD_BATCH_COLUMN_MAPPING.path,
-      // ALL_ROUTES.BANK_DETAILS.path,
+      ALL_ROUTES.BANK_DETAILS.path,
     ],
     key: 'settings',
     path: ALL_ROUTES.FIRM_DETAILS.path,

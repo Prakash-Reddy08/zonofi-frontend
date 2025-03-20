@@ -1,4 +1,12 @@
-import { BrowserWindow, shell, screen, ipcMain, Menu, dialog } from 'electron';
+import {
+  BrowserWindow,
+  shell,
+  screen,
+  ipcMain,
+  Menu,
+  dialog,
+  app as ElectronApp,
+} from 'electron';
 import { rendererAppName, rendererAppPort } from './constants';
 import { environment } from '../environments/environment';
 import { join } from 'path';
@@ -19,6 +27,7 @@ import * as XLSX from 'xlsx';
 import * as fs from 'fs';
 import cron, { ScheduledTask } from 'node-cron';
 import { blobToBase64, convertToBlob } from './helpers';
+// import installExtension, { REDUX_DEVTOOLS } from 'electron-devtools-installer';
 
 export default class App {
   // Keep a global reference of the window object, if you don't, the window will
@@ -97,6 +106,15 @@ export default class App {
         nodeIntegration: true, // Allow React to access Node.js APIs
       },
     });
+
+    // const userDataPath = ElectronApp.getPath('userData');
+    // const fileName =
+    //   process.env[`NX_APP_ENV`] === 'PROD'
+    //     ? 'preferences-prod.json'
+    //     : 'preferences.json';
+    // const preferencesFile = path.join(userDataPath, fileName);
+    // JSON.parse(readFileSync(preferencesFile, 'utf8'));
+
     // Create a custom menu
     const menuTemplate: Electron.MenuItemConstructorOptions[] = [
       {
@@ -119,6 +137,20 @@ export default class App {
             },
           },
           { role: 'reload' }, // Adds a reload option
+          // {
+          //   label: 'Preferences',
+          //   click: () => {
+          //     if (existsSync(preferencesFile)) {
+          //       shell.openPath(path.dirname(preferencesFile));
+          //     } else {
+          //       dialog.showMessageBox(App.mainWindow, {
+          //         type: 'error',
+          //         title: 'Preferences Not Found',
+          //         message: `The preferences folder does not exist: ${preferencesFile}`,
+          //       });
+          //     }
+          //   },
+          // },
         ],
       },
       {
@@ -178,6 +210,11 @@ export default class App {
         })
       );
     }
+
+    // Install Redux DevTools
+    // installExtension(REDUX_DEVTOOLS)
+    //   .then((name) => console.log(`Added Extension: ${name}`))
+    //   .catch((err) => console.log('An error occurred: ', err));
   }
 
   static main(app: Electron.App, browserWindow: typeof BrowserWindow) {
@@ -404,7 +441,7 @@ export default class App {
       }
     );
 
-    const getLatestAlterIdAndUpdate = (
+    const getLatestAlterIdAndUpdateCustomer = (
       type: string,
       data: any,
       workspaceId: string
@@ -435,15 +472,61 @@ export default class App {
           const savedPreferences = loadPreferences();
 
           if (
-            !savedPreferences?.TEMP_PRODUCT_CUSTOMER_ALTERID ||
-            !savedPreferences?.TEMP_PRODUCT_CUSTOMER_ALTERID[workspaceId] ||
-            savedPreferences?.TEMP_PRODUCT_CUSTOMER_ALTERID[workspaceId] <
-              latestAlterId
+            !savedPreferences?.TEMP_CUSTOMER_ALTERID ||
+            !savedPreferences?.TEMP_CUSTOMER_ALTERID[workspaceId] ||
+            savedPreferences?.TEMP_CUSTOMER_ALTERID[workspaceId] < latestAlterId
           ) {
             savePreferences({
               ...savedPreferences,
-              TEMP_PRODUCT_CUSTOMER_ALTERID: {
-                ...savedPreferences.TEMP_PRODUCT_CUSTOMER_ALTERID,
+              TEMP_CUSTOMER_ALTERID: {
+                ...savedPreferences.TEMP_CUSTOMER_ALTERID,
+                [workspaceId]: latestAlterId,
+              },
+            });
+          }
+        }
+      });
+    };
+
+    const getLatestAlterIdAndUpdateProduct = (
+      type: string,
+      data: any,
+      workspaceId: string
+    ) => {
+      parser.parseString(data, (err, result) => {
+        if (err) {
+          console.error('Error parsing XML:', err);
+          return;
+        }
+
+        // console.log('result: ', result);
+
+        const stockItems =
+          result?.ENVELOPE?.BODY?.[0]?.DATA?.[0]?.COLLECTION?.[0]?.[type];
+
+        if (stockItems) {
+          // Extract all ALTERID values and convert to numbers
+          const alterIds = stockItems?.map((item) => {
+            return parseInt(item?.ALTERID?.[0]?._, 10);
+          });
+
+          console.log('Product - Customer ALTERID Values:', alterIds);
+
+          // Find the highest ALTERID
+          const latestAlterId = Math.max(...alterIds);
+          console.log('productAlterid', latestAlterId);
+
+          const savedPreferences = loadPreferences();
+
+          if (
+            !savedPreferences?.TEMP_PRODUCT_ALTERID ||
+            !savedPreferences?.TEMP_PRODUCT_ALTERID[workspaceId] ||
+            savedPreferences?.TEMP_PRODUCT_ALTERID[workspaceId] < latestAlterId
+          ) {
+            savePreferences({
+              ...savedPreferences,
+              TEMP_PRODUCT_ALTERID: {
+                ...savedPreferences.TEMP_PRODUCT_ALTERID,
                 [workspaceId]: latestAlterId,
               },
             });
@@ -467,7 +550,11 @@ export default class App {
           });
 
           if (response?.data) {
-            getLatestAlterIdAndUpdate('LEDGER', response?.data, workspaceId);
+            getLatestAlterIdAndUpdateCustomer(
+              'LEDGER',
+              response?.data,
+              workspaceId
+            );
             return response?.data;
           }
 
@@ -494,7 +581,11 @@ export default class App {
           });
 
           if (response?.data) {
-            getLatestAlterIdAndUpdate('STOCKITEM', response?.data, workspaceId);
+            getLatestAlterIdAndUpdateProduct(
+              'STOCKITEM',
+              response?.data,
+              workspaceId
+            );
             return response?.data;
           }
 
@@ -506,15 +597,15 @@ export default class App {
       }
     );
 
-    ipcMain.handle('sync-data', async () => {
-      try {
-        console.log('SyncData triggered');
-        return { success: true };
-      } catch (error) {
-        console.error('Error during sync:', error);
-        return { success: false, error: error.message };
-      }
-    });
+    // ipcMain.handle('sync-data', async () => {
+    //   try {
+    //     console.log('SyncData triggered');
+    //     return { success: true };
+    //   } catch (error) {
+    //     console.error('Error during sync:', error);
+    //     return { success: false, error: error.message };
+    //   }
+    // });
 
     ipcMain.handle('getCompanies', async (event, { hostname, xmlReqData }) => {
       if (!xmlReqData) {
@@ -684,34 +775,43 @@ export default class App {
 
     // Handler for folder selection
     ipcMain.handle('selectFolder', async () => {
+      const savedPreferences = loadPreferences();
+      let lastFolderPath = savedPreferences?.settings?.folderPath;
       const result = await dialog.showOpenDialog({
         properties: ['openDirectory'],
+        defaultPath: lastFolderPath || app.getPath('documents'),
       });
 
       if (result.canceled) {
         return { success: false, folderPath: null };
       }
+
+      lastFolderPath = result.filePaths[0];
       return { success: true, folderPath: result.filePaths[0] };
     });
 
     ipcMain.handle('selectSalesFolder', async () => {
+      const savedPreferences = loadPreferences();
+      let lastSalesFolderPath = savedPreferences?.settings?.salesFolderPath;
       const result = await dialog.showOpenDialog({
         properties: ['openDirectory'],
+        defaultPath: lastSalesFolderPath || app.getPath('documents'),
       });
-      console.log('reached');
 
       if (result.canceled) {
-        return { success: false, folderPath: null };
+        return { success: false, salesFolderPath: null };
       }
+
+      lastSalesFolderPath = result.filePaths[0];
       return { success: true, salesFolderPath: result.filePaths[0] };
     });
 
-    ipcMain.handle('getLocalFiles', async (event, { folderPath, mappedMasters }) => {
-      console.log('folderPath: ', folderPath, mappedMasters);
+    ipcMain.handle('getLocalFiles', async (event, { folderPath }) => {
+      console.log('folderPath: ', folderPath);
       try {
         const allFiles = readdirSync(folderPath);
         const validFiles = [];
-    
+
         const savedPreferences = loadPreferences();
         const {
           isSyncCustomer,
@@ -721,7 +821,7 @@ export default class App {
           isSyncLedger,
           isAll,
         } = savedPreferences?.settings || {};
-    
+
         const masterSyncMap = {
           CUSTOMER_MASTER: isSyncCustomer,
           PRODUCT_MASTER: isSyncProducts,
@@ -729,41 +829,35 @@ export default class App {
           INVOICE_INBOUND: isSyncInvoices,
           LEDGER_DETAILS: isSyncLedger,
         };
-    
+
         for (const file of allFiles) {
           const extension = file.split('.').pop()?.toLowerCase();
           if (!['csv', 'xls', 'xlsx'].includes(extension)) continue;
-    
-          const isCustomerFile = /customer/i.test(file);
-          const isProductFile = /product/i.test(file);
-          const isPriceListFile = /pricelist/i.test(file);
-          const isInvoiceFile = /invoice/i.test(file);
-          const isLedgerFile = /ledger/i.test(file);
-    
+
           let shouldIncludeFile = isAll;
-    
+
           if (!isAll) {
-            shouldIncludeFile = mappedMasters.some((master) => {
-              return (
-                masterSyncMap[master] && 
-                (
-                  (master === 'CUSTOMER_MASTER' && isCustomerFile) ||
-                  (master === 'PRODUCT_MASTER' && isProductFile) ||
-                  (master === 'PRICE_LIST' && isPriceListFile) ||
-                  (master === 'INVOICE_INBOUND' && isInvoiceFile) ||
-                  (master === 'LEDGER_DETAILS' && isLedgerFile)
-                )
-              );
-            });
+            const isCustomerFile = /customer/i.test(file);
+            const isProductFile = /product/i.test(file);
+            const isPriceListFile = /pricelist/i.test(file);
+            const isInvoiceFile = /invoice/i.test(file);
+            const isLedgerFile = /ledger/i.test(file);
+
+            shouldIncludeFile =
+              (masterSyncMap['CUSTOMER_MASTER'] && isCustomerFile) ||
+              (masterSyncMap['PRODUCT_MASTER'] && isProductFile) ||
+              (masterSyncMap['PRICE_LIST'] && isPriceListFile) ||
+              (masterSyncMap['INVOICE_INBOUND'] && isInvoiceFile) ||
+              (masterSyncMap['LEDGER_DETAILS'] && isLedgerFile);
           }
-    
+
           if (!shouldIncludeFile) continue;
-    
+
           validFiles.push(file);
         }
-    
+
         console.log('Filtered files: ', validFiles);
-    
+
         if (validFiles.length === 0) {
           return {
             success: false,
@@ -771,31 +865,17 @@ export default class App {
             files: null,
           };
         }
-    
-        const backupFolder = path.join(folderPath, 'backup');
-        if (!existsSync(backupFolder)) {
-          mkdirSync(backupFolder);
-        }
-    
+
         const temp = await Promise.all(
           validFiles.map(async (file) => {
             const uploadedFile = path.join(folderPath, file);
             console.log('Processing file: ', file);
-    
-            const newPath = path.join(backupFolder, file);
-    
+
             try {
-              renameSync(uploadedFile, newPath);
-              console.log(`Moved file: ${file} → ${newPath}`);
-            } catch (error) {
-              console.error(`Error moving file ${file}:`, error);
-            }
-    
-            try {
-              const blob = await convertToBlob(newPath);
+              const blob = await convertToBlob(uploadedFile);
               const base64Content = await blobToBase64(blob);
               console.log('Blob: ', blob);
-    
+
               const ext = path.extname(file);
               const fileType =
                 ext === '.csv'
@@ -803,7 +883,7 @@ export default class App {
                   : ext === '.xls' || ext === '.xlsx'
                   ? 'application/vnd.ms-excel'
                   : 'unknown';
-    
+
               return {
                 fileName: file,
                 base64Content,
@@ -815,7 +895,7 @@ export default class App {
             }
           })
         );
-    
+
         return {
           success: true,
           message: 'Files processed and uploaded successfully.',
@@ -830,9 +910,6 @@ export default class App {
         };
       }
     });
-    
-    
-    
 
     ipcMain.handle('moveLocalFiles', async (event, { folderPath }) => {
       try {
@@ -859,18 +936,21 @@ export default class App {
         }
 
         if (!filters.isAll) {
+          const keywordsMap = {
+            isSyncCustomer: ['customer', 'customers'],
+            isSyncProducts: ['product', 'products'],
+            isSyncPriceList: ['pricelist', 'pricelists'],
+            isSyncInvoices: ['invoice', 'invoices'],
+            isSyncLedger: ['ledger', 'ledgers'],
+          };
+
           files = files.filter((file) => {
-            return (
-              (filters.isSyncCustomer &&
-                file.toLowerCase().includes('customer')) ||
-              (filters.isSyncProducts &&
-                file.toLowerCase().includes('products')) ||
-              (filters.isSyncPriceList &&
-                file.toLowerCase().includes('pricelist')) ||
-              (filters.isSyncInvoices &&
-                file.toLowerCase().includes('invoice')) ||
-              (filters.isSyncLedger && file.toLowerCase().includes('ledger'))
-            );
+            return Object.entries(keywordsMap).some(([filterKey, keywords]) => {
+              return (
+                filters[filterKey] &&
+                keywords.some((kw) => file.toLowerCase().includes(kw))
+              );
+            });
           });
         }
 
@@ -909,13 +989,16 @@ export default class App {
             /_\d{4}-\d{2}-\d{2}_\d{2}-\d{2}-\d{2}-\d{3}$/,
             ''
           );
+          console.log('baseName', baseName);
 
           const newFileName = `${baseName}_${timestamp}${ext}`;
           const newPath = path.join(backupFolder, newFileName);
+          console.log('newFileName', newFileName);
 
           try {
             renameSync(filePath, newPath);
             console.log(`Moved file: ${file} → ${newFileName}`);
+            console.log(`Hellloooooo file: ${file} → ${newFileName}`);
           } catch (error) {
             console.error(`Error moving file ${file}:`, error);
           }
@@ -963,6 +1046,8 @@ export default class App {
       savePreferences(preferences);
       initializeSyncJob();
       initializeSyncNowJob();
+      initializeTallySalesOrderSync();
+      initializeCustomSalesOrderSync();
       return true;
     });
 
@@ -973,19 +1058,18 @@ export default class App {
       console.log('savedPreferences: ', savedPreferences);
 
       if (
-        savedPreferences?.TEMP_PRODUCT_CUSTOMER_ALTERID &&
-        savedPreferences?.TEMP_PRODUCT_CUSTOMER_ALTERID[workspaceId]
+        savedPreferences?.TEMP_PRODUCT_ALTERID &&
+        savedPreferences?.TEMP_PRODUCT_ALTERID[workspaceId]
       ) {
         console.log(
-          'savedPreferences?.TEMP_PRODUCT_CUSTOMER_ALTERID: ',
-          savedPreferences?.TEMP_PRODUCT_CUSTOMER_ALTERID
+          'savedPreferences?.TEMP_PRODUCT_ALTERID: ',
+          savedPreferences?.TEMP_PRODUCT_ALTERID
         );
         savePreferences({
           ...savedPreferences,
-          PRODUCT_CUSTOMER_ALTERID: {
-            ...savedPreferences.PRODUCT_CUSTOMER_ALTERID,
-            [workspaceId]:
-              savedPreferences?.TEMP_PRODUCT_CUSTOMER_ALTERID[workspaceId],
+          PRODUCT_ALTERID: {
+            ...savedPreferences.PRODUCT_ALTERID,
+            [workspaceId]: savedPreferences?.TEMP_PRODUCT_ALTERID[workspaceId],
           },
         });
       }
@@ -1011,57 +1095,208 @@ export default class App {
       }
     });
 
-    let currentCronJob: ScheduledTask | null = null;
-    let currentCronJobSyncNow: ScheduledTask | null = null;
-    // const savedPreferencesconfig = loadPreferences();
-    // console.log('Configssss:', savedPreferencesconfig);
-    // console.log('freq', savedPreferencesconfig.settings.frequency);
+    ipcMain.handle('setAlterId3', (event, { workspaceId }) => {
+      console.log('called setAlterId');
+      const savedPreferences = loadPreferences();
 
-    function initializeSyncJob() {
-      const savedPreferencesconfig = loadPreferences();
-      console.log('Configsed:', savedPreferencesconfig);
+      console.log('savedPreferences: ', savedPreferences);
 
       if (
-        savedPreferencesconfig.settings.syncType === 'Automatic Sync' &&
-        savedPreferencesconfig.userData.selectedErpType === 'TALLY' &&
-        savedPreferencesconfig.settings.frequency > 0
+        savedPreferences?.TEMP_CUSTOMER_ALTERID &&
+        savedPreferences?.TEMP_CUSTOMER_ALTERID[workspaceId]
       ) {
-        initializeCronJobs(savedPreferencesconfig.settings.frequency);
-      } else {
+        console.log(
+          'savedPreferences?.TEMP_CUSTOMER_ALTERID: ',
+          savedPreferences?.TEMP_CUSTOMER_ALTERID
+        );
+        savePreferences({
+          ...savedPreferences,
+          CUSTOMER_ALTERID: {
+            ...savedPreferences.CUSTOMER_ALTERID,
+            [workspaceId]: savedPreferences?.TEMP_CUSTOMER_ALTERID[workspaceId],
+          },
+        });
+      }
+    });
+
+    let currentCronJob: ScheduledTask | null = null;
+    let currentCronJobSyncNow: ScheduledTask | null = null;
+    let currentCronJobTallySalesOrder: ScheduledTask | null = null;
+    let currentCronJobCustomSalesOrder: ScheduledTask | null = null;
+    let executionCount = 0;
+
+    function initializeSyncJob() {
+      try {
+        const savedPreferencesconfig = loadPreferences();
+        console.log('Config loaded:', savedPreferencesconfig);
+        console.log('Sync job triggered');
+        console.log('Current cron job:', currentCronJob);
+    
+        if (
+          savedPreferencesconfig?.settings?.syncType === 'Automatic Sync' &&
+          savedPreferencesconfig?.userData?.selectedErpType === 'TALLY' &&
+          savedPreferencesconfig?.settings?.frequency > 0
+        ) {
+          initializeCronJobs(savedPreferencesconfig?.settings?.frequency);
+        } else {
+          if (currentCronJob) {
+            console.log('Clearing existing cron job for Tally');
+            currentCronJob.stop();
+            currentCronJob = null;
+          }
+        }
+        console.log('Updated cron job:', currentCronJob);
+      } catch (error) {
+        console.error('Error in initializeSyncJob:', error);
+      }
+    }
+    
+    function initializeCronJobs(frequencyInHours: number) {
+      try {
+        const cronExpression = `0 */${frequencyInHours} * * *`;
+        console.log(`Initializing cron job with frequency: ${frequencyInHours} hours for Tally`);
+    
         if (currentCronJob) {
-          console.log('Clearing existing cron job for Tally');
+          console.log('Stopping existing cron job before scheduling a new one');
           currentCronJob.stop();
           currentCronJob = null;
+        }
+    
+        currentCronJob = cron.schedule(cronExpression, () => {
+          try {
+            executionCount++;
+            console.log(`🕒 Cron job executed at: ${new Date().toISOString()} | Execution count: ${executionCount}`);
+            console.log(`Cron job triggered every ${frequencyInHours} HOUR for Tally`);
+            notifyRendererToSyncData();
+          } catch (error) {
+            console.error('Error in cron job execution:', error);
+          }
+        });
+    
+        console.log(`Scheduled new cron job with cron expression: ${cronExpression}`);
+        currentCronJob.start();
+      } catch (error) {
+        console.error('Error while initializing cron job:', error);
+      }
+    }
+    
+    function notifyRendererToSyncData() {
+      try {
+        const mainWindow = App.mainWindow;
+        if (mainWindow && mainWindow.webContents) {
+          mainWindow.webContents.send('sync-data', {
+            message: 'Sync data event triggered!',
+          });
+          console.log('sync-data event sent to renderer');
+        } else {
+          console.warn('Main window not found or not available!');
+        }
+      } catch (error) {
+        console.error('Error while sending sync-data event:', error);
+      }
+    }
+    function initializeTallySalesOrderSync() {
+      // console.log('iam in');
+      const savedPreferencesConfig = loadPreferences();
+
+      if (
+        savedPreferencesConfig.settings.syncType === 'Automatic Sync' &&
+        savedPreferencesConfig.userData.selectedErpType === 'TALLY' &&
+        savedPreferencesConfig.settings.frequency > 0 &&
+        savedPreferencesConfig.settings.isSalesOrder === true
+      ) {
+        setupTallySalesOrderCronJob(savedPreferencesConfig.settings.frequency);
+      } else {
+        if (currentCronJobTallySalesOrder) {
+          console.log('Clearing existing cron job for Tally');
+          currentCronJobTallySalesOrder.stop();
+          currentCronJobTallySalesOrder = null;
         }
       }
     }
 
-    function initializeCronJobs(frequencyInMinutes: number) {
-      const cronExpression = `*/${frequencyInMinutes} * * * *`;
+    function setupTallySalesOrderCronJob(frequencyInHours: number) {
+      const cronExpression = `0 */${frequencyInHours} * * *`;
 
-      if (currentCronJob) {
-        console.log('Stopping existing cron job before scheduling a new one');
-        currentCronJob.stop();
-        currentCronJob = null;
+      if (currentCronJobTallySalesOrder) {
+        console.log(
+          'Stopping existing cron job before scheduling a new one for Tally Sales Order'
+        );
+        currentCronJobTallySalesOrder.stop();
+        currentCronJobTallySalesOrder = null;
       }
 
-      currentCronJob = cron.schedule(cronExpression, () => {
+      currentCronJobTallySalesOrder = cron.schedule(cronExpression, () => {
         console.log(
-          `Cron job triggered every ${frequencyInMinutes} minutes for Tally`
+          `Cron job triggered every ${frequencyInHours} hour for Tally Sales Order`
         );
-        notifyRendererToSyncData();
+        triggerTallySalesOrderSync();
       });
 
       console.log(
-        `Scheduled new cron job to run every ${frequencyInMinutes} minutes for Tally`
+        `Scheduled new cron job to run every ${frequencyInHours} hour for Tally Sales Order`
       );
     }
 
-    function notifyRendererToSyncData() {
+    function triggerTallySalesOrderSync() {
       const mainWindow = App.mainWindow;
       if (mainWindow && mainWindow.webContents) {
-        mainWindow.webContents.send('sync-data', {
-          message: 'Sync data event triggered!',
+        mainWindow.webContents.send('sync-tallySalesOrder', {
+          message: 'Sync sales order event triggered!',
+        });
+      } else {
+        console.error('Main window not found!');
+      }
+    }
+
+    function initializeCustomSalesOrderSync() {
+      // console.log('iam in custom');
+      const savedPreferencesConfig = loadPreferences();
+
+      if (
+        savedPreferencesConfig.settings.syncType === 'Automatic Sync' &&
+        savedPreferencesConfig.userData.selectedErpType === 'CUSTOM' &&
+        savedPreferencesConfig.settings.frequency > 0 &&
+        savedPreferencesConfig.settings.isSalesOrder === true
+      ) {
+        setupCustomSalesOrderCronJob(savedPreferencesConfig.settings.frequency);
+      } else {
+        if (currentCronJobCustomSalesOrder) {
+          console.log('Clearing existing cron job for Tally');
+          currentCronJobCustomSalesOrder.stop();
+          currentCronJobCustomSalesOrder = null;
+        }
+      }
+    }
+
+    function setupCustomSalesOrderCronJob(frequencyInHours: number) {
+      const cronExpression = `0 */${frequencyInHours} * * *`;
+
+      if (currentCronJobCustomSalesOrder) {
+        console.log(
+          'Stopping existing cron job before scheduling a new one for custom Sales Order'
+        );
+        currentCronJobCustomSalesOrder.stop();
+        currentCronJobCustomSalesOrder = null;
+      }
+
+      currentCronJobCustomSalesOrder = cron.schedule(cronExpression, () => {
+        console.log(
+          `Cron job triggered every ${frequencyInHours} Hour for custom Sales Order`
+        );
+        triggerCustomSalesOrderSync();
+      });
+
+      console.log(
+        `Scheduled new cron job to run every ${frequencyInHours} Hour for custom Sales Order`
+      );
+    }
+
+    function triggerCustomSalesOrderSync() {
+      const mainWindow = App.mainWindow;
+      if (mainWindow && mainWindow.webContents) {
+        mainWindow.webContents.send('sync-customSalesOrder', {
+          message: 'Sync sales order event triggered!',
         });
       } else {
         console.error('Main window not found!');
@@ -1088,8 +1323,8 @@ export default class App {
       }
     }
 
-    function initializeCronJobsSyncNow(frequencyInMinutes: number) {
-      const cronExpression = `*/${frequencyInMinutes} * * * *`;
+    function initializeCronJobsSyncNow(frequencyInHours: number) {
+      const cronExpression = `0 */${frequencyInHours} * * *`;
 
       if (currentCronJobSyncNow) {
         console.log(
@@ -1101,13 +1336,13 @@ export default class App {
 
       currentCronJobSyncNow = cron.schedule(cronExpression, () => {
         console.log(
-          `Cron job triggered every ${frequencyInMinutes} minutes for Custom`
+          `Cron job triggered every ${frequencyInHours} Hour for Custom`
         );
         notifyRendererToSyncNow();
       });
 
       console.log(
-        `Scheduled new cron job to run every ${frequencyInMinutes} minutes for Custom`
+        `Scheduled new cron job to run every ${frequencyInHours} Hour for Custom`
       );
     }
 
@@ -1125,8 +1360,10 @@ export default class App {
     ipcMain.handle('saveSalesOrdersCSV', async (_event, data) => {
       const savedPreferencesconfig = loadPreferences();
       console.log('savedPreferencesconfiged', savedPreferencesconfig);
-      const selectedFolderPath = savedPreferencesconfig?.settings?.salesFolderPath;
-      const latestAuditLogDate = savedPreferencesconfig?.settings?.latestAuditLogDate;
+      const selectedFolderPath =
+        savedPreferencesconfig?.settings?.salesFolderPath;
+      const latestAuditLogDate =
+        savedPreferencesconfig?.settings?.latestAuditLogDate;
       console.log('SalesselectedFolderPath', selectedFolderPath);
 
       if (!selectedFolderPath) {
@@ -1146,13 +1383,14 @@ export default class App {
         const worksheet = XLSX.utils.json_to_sheet(data);
         const csvContent = XLSX.utils.sheet_to_csv(worksheet);
 
-        const timestamp = latestAuditLogDate ? latestAuditLogDate.replace(/[:]/g, '-') : '';
-        console.log('timestamp',timestamp);
-        const temp = timestamp ? `SalesOrders_${timestamp}.csv` : `SalesOrders.csv`;
-        const filePath = path.join(
-          salesOrderFolderPath,
-          temp
-        );
+        const timestamp = latestAuditLogDate
+          ? latestAuditLogDate.replace(/[:]/g, '-')
+          : '';
+        console.log('timestamp', timestamp);
+        const temp = timestamp
+          ? `SalesOrders_${timestamp}.csv`
+          : `SalesOrders.csv`;
+        const filePath = path.join(salesOrderFolderPath, temp);
 
         fs.writeFileSync(filePath, csvContent, 'utf8');
 

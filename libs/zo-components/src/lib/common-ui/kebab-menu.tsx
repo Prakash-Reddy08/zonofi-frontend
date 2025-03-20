@@ -1,5 +1,5 @@
 import * as React from 'react';
-import { SHARED_SVGS } from '@zonofi/shared';
+import { CustomSvg, SHARED_SVGS } from '@zonofi/shared';
 import { GetString } from './get-string';
 import Menu from '@mui/material/Menu';
 import MenuItem from '@mui/material/MenuItem';
@@ -30,23 +30,28 @@ export interface KebabMenuCampaignProps {
     onClick: ([campaignId]: string, name: string) => void;
   }[];
   CamId?: string;
-  payload?: any
+  payload?: any;
 }
 
-export interface KebabMenuCamapaignDetailsProps{
-  options:{
-    text:string;
-    icon?:string;
+export interface KebabMenuCamapaignDetailsProps {
+  options: {
+    text: string;
+    icon?:
+      | string
+      | React.FunctionComponent<
+          React.SVGProps<SVGSVGElement> & { title?: string }
+        >;
     onClick: ([campaignId]: string, name: string) => void;
-  }
+  };
 }
 
 export const KebabMenu: React.FC<KebabMenuProps | KebabMenuCampaignProps> = ({
   options,
   CamId,
-  payload
+  payload,
 }) => {
   const [anchorEl, setAnchorEl] = React.useState<null | HTMLElement>(null);
+  const [src, setSrc] = React.useState<string>(SHARED_SVGS.KebabMenu);
   const navigate = useNavigate();
   const open = Boolean(anchorEl);
   const handleClick = (event: React.MouseEvent<HTMLElement>) => {
@@ -55,13 +60,16 @@ export const KebabMenu: React.FC<KebabMenuProps | KebabMenuCampaignProps> = ({
   const handleClose = () => {
     setAnchorEl(null);
   };
-  const handleShare = () => {};
 
   return (
-    <div className='kebab-menu'>
+    <div
+      className={`kebab-menu ${open ? 'menu-open' : ''}`}
+      onMouseEnter={() => setSrc(SHARED_SVGS.kebabMenuBlueIcon)}
+      onMouseLeave={() => setSrc(SHARED_SVGS.KebabMenu)}
+    >
       <img
         alt="kebab"
-        src={SHARED_SVGS.KebabMenu}
+        src={open ? SHARED_SVGS.kebabMenuBlueIcon : src}
         onClick={handleClick}
         width={20}
         height={20}
@@ -118,5 +126,3 @@ export const KebabMenu: React.FC<KebabMenuProps | KebabMenuCampaignProps> = ({
     </div>
   );
 };
-
-

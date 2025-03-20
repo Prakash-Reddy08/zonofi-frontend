@@ -18,6 +18,7 @@ import {
   getMobileAppliedFilterByScreen,
 } from '@zonofi/seller-rtk-store';
 import { InvoiceSearchModal, PaymentSearchModal } from '../quick-links-stack';
+import { ActivityDownloadModal } from './activity-download-modal';
 
 interface DaybookModalGroupProps {
   daybookRoute: DaybookRoutes;
@@ -41,6 +42,7 @@ export const DaybookModalGroup = forwardRef(
     const appliedFilters = useAppSelector(
       getMobileAppliedFilterByScreen(filterScreen as MobileSiftScreen)
     );
+    const activityDownloadRef = React.useRef<BottomSheetModal>(null);
 
     React.useImperativeHandle(ref, () => ({
       onShowSearchModal: () => searchModalRef?.current?.present(),
@@ -48,6 +50,7 @@ export const DaybookModalGroup = forwardRef(
       openAppliedFilter: (filter: FilterSelectionItemOptions) => {
         filterRef?.current?.setFilterPage(filter);
       },
+      onActivityDownload: () => activityDownloadRef?.current?.present(),
     }));
 
     const isFilterApplied = hasAppliedFilters(
@@ -79,6 +82,10 @@ export const DaybookModalGroup = forwardRef(
             }
           />
         )}
+        <ActivityDownloadModal
+          ref={activityDownloadRef}
+          onBackdropPress={() => activityDownloadRef?.current?.close()}
+        />
       </>
     );
   }

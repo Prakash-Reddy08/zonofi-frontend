@@ -15,13 +15,15 @@ export interface TemplateSearchCardProps {
   enableDivider: boolean;
   bgColor: string;
   fontColor: string;
+  item: any;
   whatsappTemplateDrawer: any;
   setWhatsappTemplateDrawer: any;
   selectedTab: number;
   navigateToWhatsapp: (
     templateDetails: any,
     selectedTab: boolean,
-    updatedDate: any
+    updatedDate: any,
+    item: any
   ) => void;
   updatedDate;
 }
@@ -40,6 +42,7 @@ export const TemplateSearchCard: React.FC<TemplateSearchCardProps> = ({
   selectedTab,
   navigateToWhatsapp,
   updatedDate,
+  item,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -122,7 +125,12 @@ export const TemplateSearchCard: React.FC<TemplateSearchCardProps> = ({
               fontFamily: theme.fontConfig.regular.fontFamily,
             }}
             onClick={() => {
-              navigateToWhatsapp(templateDetails, selectedTabBool, updatedDate);
+              navigateToWhatsapp(
+                templateDetails,
+                selectedTabBool,
+                updatedDate,
+                item
+              );
             }}
           >
             View Details

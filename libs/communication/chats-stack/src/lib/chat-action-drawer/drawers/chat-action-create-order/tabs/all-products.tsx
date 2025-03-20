@@ -1,4 +1,7 @@
-import { CustomHeader } from '@zonofi/seller-design-system';
+import {
+  AppliedSmartFilterView,
+  CustomHeader,
+} from '@zonofi/seller-design-system';
 import React from 'react';
 import { useAllProducts } from '../hooks/use-all-products';
 import { getFormattedAmount } from '@zonofi/common';
@@ -52,13 +55,8 @@ export const ChatActionCreateOrderAllProducts: React.FC<
           filter={{
             stringInputItemOptions: [StringInputItemOptions.skuCode],
             listInputItemOptions: [
-              ListInputItemOptions.activeStatus,
               ListInputItemOptions.divisions,
-              // ListInputItemOptions.collections,
-              ListInputItemOptions.activeStatus,
-              ListInputItemOptions.cfaInventory,
-              ListInputItemOptions.stockLevel,
-              ListInputItemOptions.cfa,
+              ListInputItemOptions.categories,
             ],
           }}
           search={{
@@ -84,7 +82,7 @@ export const ChatActionCreateOrderAllProducts: React.FC<
           }}
         />
       </div>
-
+      <AppliedSmartFilterView />
       {fetchProductsResponse?.isLoading ? (
         <div className="create-order-loading">
           <TableSkeleton columnCount={3} />

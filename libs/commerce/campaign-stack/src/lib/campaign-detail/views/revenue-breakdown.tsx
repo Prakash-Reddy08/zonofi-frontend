@@ -194,9 +194,9 @@ export const RevenueBreakdown: React.FC<RevenueBreakdownProps> = ({
     >
       <img
         src={SHARED_PNGS.NoDataGraph}
-        style={{ height: 100, ...globalStyles.mB10 }}
+        style={{ height: 88, ...globalStyles.mB10 }}
       />
-      <GetString text="No data to show" />
+      <GetString text="No data to show" style={{...globalStyles.mL16}} />
     </div>
   ) : (
     <div style={{ width: '100%', height: 280, marginTop: 10 }}>

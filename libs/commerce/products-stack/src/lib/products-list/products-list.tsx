@@ -41,6 +41,7 @@ import { Hoverable } from 'react-native-web-hover';
 import Icon from 'react-native-easy-icon';
 import { getFormattedAmount, titleTruncate } from '@zonofi/common';
 import { ProductTitleWithImage } from '../product-title-with-image/product-title-with-image';
+import './product-list.scss';
 
 export interface ProductsListProps {
   data: ProductVariants[];
@@ -116,6 +117,12 @@ export const ProductsList: React.FC<ProductsListProps> = ({
   const loggedInUserType = useGetLoggedInUserType();
   const isUserPermittedToCreateOrder = useGetIsUserPermitted(['order_write']);
   const [selectedCategoryId, setSelectedCategoryId] = useState<number>();
+
+  const [productHover, setProductHover] = useState({
+    isHovered: false,
+    isPopupOpen: false,
+    id: 0,
+  });
 
   const handleKeyDown = (event: KeyboardEvent) => {
     // Product list handler
@@ -470,6 +477,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
         const discAmt = (orgPrice / 100) * disc;
         discountedPrice = orgPrice - discAmt;
       }
+
       return {
         id: product.id,
         productWithImage:
@@ -807,24 +815,8 @@ export const ProductsList: React.FC<ProductsListProps> = ({
             </div>
           ) : null,
         ],
-        status: (
-          <Tag
-            style={{
-              backgroundColor: product.enabled
-                ? theme.status.background.success
-                : theme.status.background.danger,
-              text: product.enabled
-                ? theme.status.success
-                : theme.status.danger,
-              borderColor: colors.transparent.color,
-              borderRadius: 4,
-            }}
-            label={product.enabled ? 'ACTIVE' : 'INACTIVE'}
-            borderless={true}
-            letterSpacing={true}
-          />
-        ),
-        scheme: promotion?.promotion ?? '-',
+
+        scheme: promotion?.promotion ?? 'N.A',
         pts: (
           <View style={styles.ptsWrapper}>
             {!_.isNaN(disc) && discType !== 'buy_x_get_y_free' ? (
@@ -929,7 +921,30 @@ export const ProductsList: React.FC<ProductsListProps> = ({
         //     100
         //   ) / 100 + '%' : '-',
         packSize: product.packSize ?? '1',
-        taxCategory: product.taxCategory.name,
+        status: (
+          <Tag
+            style={{
+              // backgroundColor: product.enabled
+              //   ? theme.status.background.success
+              //   : theme.status.background.danger,
+              // text: product.enabled
+              //   ? theme.status.success
+              //   : theme.status.danger,
+              backgroundColor: product.enabled ? '#CCEFE0' : '#F7CFC5',
+              text: product.enabled ? '#135439' : '#631805',
+              borderColor: colors.transparent.color,
+              borderRadius: 4,
+              // paddingVertical:4,
+              // paddingHorizontal:8,
+            }}
+            isBold={false}
+            label={product.enabled ? 'Active' : 'Inactive'}
+            borderless={true}
+            letterSpacing={false}
+            variant="small"
+          />
+        ),
+        taxCategory: product?.taxCategory?.name ?? '-',
         addToCart: {
           ...product,
           keyboardItemMetaData: { ...keyboardItemMetaData, itemIndex: index },
@@ -970,13 +985,45 @@ export const ProductsList: React.FC<ProductsListProps> = ({
         action: (
           <View style={{ flexDirection: 'row', justifyContent: 'flex-end' }}>
             <Popup
+              open={
+                (productHover?.isHovered || productHover?.isPopupOpen) &&
+                product?.productVariantId === productHover?.id
+                  ? true
+                  : false
+              }
               trigger={
                 <span
+                  className="dots_icon"
                   style={{
-                    color: '#9295a5',
+                    color:
+                      (productHover?.isHovered || productHover?.isPopupOpen) &&
+                      product?.productVariantId === productHover?.id
+                        ? '#32A7E8'
+                        : '#000',
                     fontSize: 24,
                     cursor: 'pointer',
+                    minWidth: '36px',
+                    textAlign: 'center',
+                    backgroundColor:
+                      (productHover?.isHovered || productHover?.isPopupOpen) &&
+                      product?.productVariantId === productHover?.id
+                        ? '#EBF6FD'
+                        : 'transparent',
                   }}
+                  onMouseEnter={() => {
+                    setProductHover({
+                      ...productHover,
+                      isHovered: true,
+                      id: product?.productVariantId ?? 0,
+                    });
+                  }} // Set hover to true
+                  onMouseLeave={() => {
+                    setProductHover({
+                      isPopupOpen: false,
+                      isHovered: false,
+                      id: 0,
+                    });
+                  }} // Set hover to false
                 >
                   &#8942;
                 </span>
@@ -985,6 +1032,20 @@ export const ProductsList: React.FC<ProductsListProps> = ({
               on={['click']}
               closeOnDocumentClick
               nested
+              onOpen={() => {
+                setProductHover({
+                  ...productHover,
+                  isPopupOpen: true,
+                  id: product?.productVariantId ?? 0,
+                });
+              }} // Set popup open state to true
+              onClose={() => {
+                setProductHover({
+                  isHovered: false,
+                  isPopupOpen: false,
+                  id: 0,
+                });
+              }} // Set popup open state to false
             >
               <View style={styles.popupContainer}>
                 <Hoverable>
@@ -993,11 +1054,26 @@ export const ProductsList: React.FC<ProductsListProps> = ({
                       style={[
                         {
                           backgroundColor: hovered ? '#4481B41F' : 'white',
+                          flexDirection: 'row',
+                          alignItems: 'center',
                         },
                         styles.paddingRow,
                       ]}
-                      onPress={() => onClickEdit && onClickEdit(product?.id)}
+                      // onPress={() => onClickEdit && onClickEdit(product?.id)}
+                      onPress={() => {
+                        onClickEdit && onClickEdit(product?.id);
+                        // setIsPopupOpen(false); // Close popup after clicking
+                      }}
                     >
+                      <Image
+                        resizeMode="contain"
+                        source={{ uri: SHARED_SVGS.EditPencilIcon }}
+                        style={{
+                          height: 20,
+                          width: 20,
+                          marginRight: 16,
+                        }}
+                      />
                       <Text
                         style={[
                           {
@@ -1006,7 +1082,6 @@ export const ProductsList: React.FC<ProductsListProps> = ({
                             ...theme.fontConfig.regular,
                           },
                         ]}
-                        nativeID="generic-table-cell-text"
                       >
                         Edit
                       </Text>
@@ -1019,14 +1094,35 @@ export const ProductsList: React.FC<ProductsListProps> = ({
                       style={[
                         {
                           backgroundColor: hovered ? '#4481B41F' : 'white',
+                          flexDirection: 'row',
+                          alignItems: 'center',
                         },
                         styles.paddingRow,
                       ]}
-                      onPress={() =>
+                      // onPress={() =>
+                      //   onClickDisableEnable &&
+                      //   onClickDisableEnable(product?.id)
+                      // }
+                      onPress={() => {
                         onClickDisableEnable &&
-                        onClickDisableEnable(product?.id)
-                      }
+                          onClickDisableEnable(product?.id);
+
+                        // setIsPopupOpen(false); // Close popup after clicking
+                      }}
                     >
+                      <Image
+                        resizeMode="contain"
+                        source={{
+                          uri: product?.enabled
+                            ? SHARED_SVGS.DisableIcon // Show Disable icon when enabled
+                            : SHARED_SVGS.EnableIcon, // Show Enable icon when disabled
+                        }}
+                        style={{
+                          height: 20,
+                          width: 20,
+                          marginRight: 16,
+                        }}
+                      />
                       <Text
                         style={[
                           {
@@ -1035,7 +1131,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
                             ...theme.fontConfig.regular,
                           },
                         ]}
-                        nativeID="generic-table-cell-text"
+                        // nativeID="generic-table-cell-text"
                       >
                         {`${product?.enabled ? 'Disable' : 'Enable'}`}
                       </Text>
@@ -1189,7 +1285,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
       containerRef={tableParams.containerRef}
       currentActiveIndex={tableParams.currentActiveIndex}
       listItemRefs={tableParams.listItemRefs}
-      wrapperClassName="fixActionColumn"
+      wrapperClassName="fixActionColumn product-data-table"
       showFixedColumnShadow={onSelect && true}
       headerPaddingLeft={onSelect && 32}
       rowPaddingLeft={onSelect && 32}
@@ -1222,9 +1318,9 @@ const styles = StyleSheet.create({
     color: '#24118A',
   },
   paddingRow: {
-    paddingLeft: 8,
-    paddingVertical: 6,
-    paddingRight: 12,
+    paddingLeft: 16,
+    paddingVertical: 8,
+    paddingRight: 16,
   },
   popupContainer: {
     shadowColor: colors.black.color,
@@ -1235,8 +1331,8 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: '#C9CCD680',
     borderRadius: 4,
-    paddingVertical: 6,
-    minWidth: 100,
+    paddingVertical: 8,
+    marginTop: -4,
   },
 });
 export default ProductsList;

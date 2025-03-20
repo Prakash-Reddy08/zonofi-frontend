@@ -12,6 +12,7 @@ interface UploadedMediaDrawerProps {
     filename: string;
     uploadeddate: string;
     uploadedby: string;
+    parsedOutput: string;
   }[];
 }
 

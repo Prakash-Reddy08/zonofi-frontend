@@ -4,6 +4,8 @@ import {
   getUserId,
   getWorkspace,
   store,
+  updateGreaterThanChannelsFetchedForNotFoundChannel,
+  updateLessThanChannelsFetchedForNotFoundChannel,
   updateUnreadMessageCount,
   upsertChannel,
   useAppSelector,
@@ -81,9 +83,11 @@ export const useGetPaginatedThreadsList = (type: ChannelCustomType) => {
         ...channel?.['custom'],
         id: channel.id,
         sellerWorkspaceId: sellerId,
+        updatedAt: channel?.updated,
         latestMessageTimeToken:
           channel?.['custom']?.latestMessageTimeToken ||
           new Date(channel?.updated).getTime().toString() + '0000',
+        lastVisitedTimeToken: lastTimetoken,
       } as ChannelMetaData;
 
       const channelId = channel.id;
@@ -228,6 +232,7 @@ export const useGetPaginatedThreadsList = (type: ChannelCustomType) => {
 
   const fetchChannelMetadataByIds = useCallback(
     async (channelIds: string[]) => {
+      if (channelIds.length === 0) return;
       const channelIdFilter = channelIds
         .map((x) => `channel.id == "${x}"`)
         .join(' || ');
@@ -238,6 +243,7 @@ export const useGetPaginatedThreadsList = (type: ChannelCustomType) => {
 
   const fetchChannelMetadataByCustomerIds = useCallback(
     async (customerIds: string[]) => {
+      if (customerIds.length === 0) return;
       const customerIdFilter = customerIds
         .map((x) => `channel.custom.customer_id == "${x}"`)
         .join(' || ');
@@ -246,12 +252,42 @@ export const useGetPaginatedThreadsList = (type: ChannelCustomType) => {
     [fetchDataWithoutPagination, filter]
   );
 
-  
+  const fetchChannelMetadataByUpdatedTimeGreaterThan = useCallback(
+    async (updatedTime: string) => {
+      const updatedTimeFilter = `channel.updated >= "${updatedTime}"`;
+      await handleFetchChannelMetadataApi(
+        `${filter} && ${updatedTimeFilter}`,
+        undefined
+      ).then((res) => {
+        if (res) {
+          dispatch(updateGreaterThanChannelsFetchedForNotFoundChannel(true));
+        }
+      });
+    },
+    [filter, handleFetchChannelMetadataApi]
+  );
+
+  const fetchChannelMetadataByUpdatedTimeLessThan = useCallback(
+    async (updatedTime: string) => {
+      const updatedTimeFilter = `channel.updated <= "${updatedTime}"`;
+      await handleFetchChannelMetadataApi(
+        `${filter} && ${updatedTimeFilter}`,
+        undefined
+      ).then((res) => {
+        if (res) {
+          dispatch(updateLessThanChannelsFetchedForNotFoundChannel(true));
+        }
+      });
+    },
+    [filter, handleFetchChannelMetadataApi]
+  );
 
   return {
     fetchChannelMetadata,
     hasNextPage: hasNextPageRef.current[type],
     fetchChannelMetadataByIds,
     fetchChannelMetadataByCustomerIds,
+    fetchChannelMetadataByUpdatedTimeGreaterThan,
+    fetchChannelMetadataByUpdatedTimeLessThan,
   };
 };

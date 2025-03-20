@@ -424,17 +424,12 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
       campaignCustomersResponse?.data?.data?.customers &&
       campaignCustomersResponse?.isSuccess
     ) {
-      const assignedCustomerIds =
-        campaignCustomersResponse?.data?.data?.customers?.map(
-          (x) => x?.inviteId
-        );
       const assignedParsedCustomerIds =
         campaignCustomersResponse?.data?.data?.customers?.map(
           (x) => x?.inviteId
         );
       setCampaignData({
         ...campaignData,
-        assignedCustomerIds,
         assignedParsedCustomerIds,
       });
     }

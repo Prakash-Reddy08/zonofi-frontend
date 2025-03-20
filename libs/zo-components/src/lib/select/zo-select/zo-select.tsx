@@ -10,6 +10,8 @@ import _ from 'lodash';
 
 export interface option {
   label: string;
+  icon?: any;
+  subValue?: string;
   value: string;
 }
 interface SingleSelectProps {
@@ -38,12 +40,17 @@ interface SingleSelectProps {
    * Custom style populated over the multi-select.
    */
   customMultiSelectStyle?: React.CSSProperties;
+
   /**
    * Custom style populated on the input feild
    */
   customInputStyle?: React.CSSProperties;
   /**
    * Provide this value for the required drop down (default: false)
+   */
+  customZoContainerStyle?: React.CSSProperties;
+  /**
+   * Top Container CSS
    */
   required?: boolean;
   /**
@@ -172,6 +179,7 @@ export function ZoSelect(props: SingleSelectProps) {
     onBlur,
     focusInput,
     startAdornment = null,
+    customZoContainerStyle,
   } = props;
   const { theme } = useContext(ThemeContext);
   const [borderColor, setBorderColor] = useState('#626F86');
@@ -212,7 +220,10 @@ export function ZoSelect(props: SingleSelectProps) {
   }, [focusInput]);
 
   return (
-    <div className="zo-select-container font-regular">
+    <div
+      className="zo-select-container font-regular"
+      style={{ ...customZoContainerStyle }}
+    >
       {title && (
         <span
           className={`select_title ${val ? 'active' : ''}`}
@@ -282,23 +293,121 @@ export function ZoSelect(props: SingleSelectProps) {
       >
         {options.map((option) => {
           return (
-            <MenuItem key={option.value} value={option.value}>
+            <MenuItem
+              key={option.value}
+              value={option.value}
+              sx={{
+                '& .option-container': {
+                  display: 'flex',
+                  justifyContent: 'space-between',
+                  gap: '12px',
+                  boxSizing: 'border-box',
+                },
+              }}
+            >
               <div className="option-container">
-                <span>
+                <span
+                  style={
+                    option?.icon
+                      ? {
+                          display: 'flex',
+                          justifyContent: 'center',
+                          width: '28px',
+                          alignItems: 'flex-start',
+                        }
+                      : {}
+                  }
+                >
                   {showAvatar &&
                     (setAvatar || (
                       <Avatar cfa={true} title={option.label} size={24} />
                     ))}
+                  {option?.icon && (
+                    // <div
+                    //   style={{
+                    //     display: 'flex',
+                    //     alignItems: 'flex-start',
+                    //     height: '100%',
+                    //     justifyContent: 'center',
+                    //   }}
+                    // >
+                    //   <img
+                    //     src={option?.icon}
+                    //     alt="list-item"
+                    //     width={20}
+                    //     height={20}
+                    //   />
+                    // </div>
+                    <div
+                      style={{
+                        display: 'flex',
+                        alignItems: 'flex-start',
+                        height: '100%',
+                        width: '52px',
+                        justifyContent: 'flex-start',
+                      }}
+                    >
+                      <option.icon width={20} height={20} />
+                    </div>
+                  )}
                 </span>
-                <ListItemText
-                  disableTypography
-                  primary={
-                    option.label?.includes('_')
-                      ? convertCamelCaseToRegularCase(option.label)
-                      : option.label
-                  }
-                  className="list-item-text"
-                />
+                {option?.subValue ? (
+                  <div
+                    style={{
+                      display: 'flex',
+                      flexDirection: 'column',
+                      flex: 1,
+                      gap: '2px',
+                      alignItems: 'flex-start',
+                    }}
+                  >
+                    <span
+                      className="font-regular"
+                      style={{ fontSize: '14px', lineHeight: '20px' }}
+                    >
+                      {option?.value}
+                    </span>
+                    <span
+                      className="font-regular"
+                      style={{
+                        fontSize: '12px',
+                        lineHeight: '16px',
+                        color: '#595959',
+                      }}
+                    >
+                      {option?.subValue}
+                    </span>
+                    {/* <ListItemText
+                      disableTypography
+                      primary={
+                        option.label?.includes('_')
+                          ? convertCamelCaseToRegularCase(option.label)
+                          : option.label
+                      }
+                      secondary={option?.subValue}
+                      className="list-item-text"
+                    /> */}
+                    {/* <ListItemText
+                      disableTypography
+                      primary={
+                        option.label?.includes('_')
+                          ? convertCamelCaseToRegularCase(option.label)
+                          : option.label
+                      }
+                      className="list-item-text"
+                    /> */}
+                  </div>
+                ) : (
+                  <ListItemText
+                    disableTypography
+                    primary={
+                      option.label?.includes('_')
+                        ? convertCamelCaseToRegularCase(option.label)
+                        : option.label
+                    }
+                    className="list-item-text"
+                  />
+                )}
               </div>
             </MenuItem>
           );

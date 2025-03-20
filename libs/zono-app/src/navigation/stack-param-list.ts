@@ -569,6 +569,10 @@ export type CustomerStackParamList = {
     navigationScreen: string;
   };
   CustomerCFAsPreviewScreen: { data: any };
+  AddCustomerScreen: undefined;
+  AssignCfaScreen: undefined;
+  AssignDivisionScreen: { data: any };
+  AssignTeamMemberScreen: { inviteId: string };
 };
 
 /**
@@ -768,7 +772,7 @@ export type CampaignStackNavProps<T extends keyof CampaignStackParamList> = {
  */
 export type SalesStackParamList = {
   ProductStockScreen: undefined;
-  CheckinScreen: undefined;
+  CheckinScreen: { isOpenChatAction?: boolean };
   ProductStockListScreen: undefined;
 };
 /**

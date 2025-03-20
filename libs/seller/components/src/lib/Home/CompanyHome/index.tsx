@@ -154,6 +154,11 @@ export const CompanyHome: React.FC = () => {
             tabButtonStyle={{
               height: 45,
             }}
+            tabButtonContainerStyles={{
+              paddingLeft: '0px !important',
+              paddingRight: '0px !important',
+              borderBottom: '1px solid #bfbfbf',
+            }}
           />
 
           <div className="company-home-report-header-right-container">

@@ -15,7 +15,7 @@ import { updateTodayVisitedCustomerIds } from './visit-slice';
 
 export const visitApi = Api.injectEndpoints({
   endpoints: (builder) => ({
-    getVisits: builder.query<VisitsRes[], VisitsRequest>({
+    getVisits: builder.query<VisitsRes, VisitsRequest>({
       query: (args) => {
         const newArgs = { ...args, random: Math.random() };
         return {
@@ -36,7 +36,7 @@ export const visitApi = Api.injectEndpoints({
                 '[]'
               )
             ) {
-              const visitedCustomerIds = response.data.map((x) => x?.visits)?.flat()
+              const visitedCustomerIds = response.data?.visits
                 .filter(
                   (visit) =>
                     moment(visit.visitedDateTime).format('YYYY-MM-DD') ===
@@ -78,7 +78,7 @@ export const visitApi = Api.injectEndpoints({
               )
             ) {
               const visitedCustomerIds = response.data.map((x) => x?.visits)?.flat()
-                ?.filter(
+                .filter(
                   (visit) =>
                     moment(visit.visitedDateTime).format('YYYY-MM-DD') ===
                     moment().format('YYYY-MM-DD')
