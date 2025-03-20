@@ -492,7 +492,7 @@ export const useCompanies = () => {
   };
 
   const SyncData = async () => {
-    console.log('📥 SyncData called');
+    console.log('SyncData called');
     setIsSyncing(true);
 
     try {
@@ -697,7 +697,7 @@ export const useCompanies = () => {
     });
 
     setShowSyncConfirmation(false);
-    SyncData();
+    // SyncData();
   };
 
   return {
