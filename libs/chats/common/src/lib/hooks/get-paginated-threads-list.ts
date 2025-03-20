@@ -78,12 +78,14 @@ export const useGetPaginatedThreadsList = (type: ChannelCustomType) => {
   const processChannelData = useCallback(
     (channel: any, sellerId: string, lastTimetoken: string) => {
       if (!channel?.id || !channel?.['custom']) return;
-
+      console.log('channel 877777', channel);
       const channelCustom = {
         ...channel?.['custom'],
         id: channel.id,
         sellerWorkspaceId: sellerId,
         updatedAt: channel?.updated,
+        last_message_time_token: channel?.['custom']?.last_message_time_token,
+        // latestMessageTimeToken: channel?.['custom']?.latestMessageTimeToken,
         latestMessageTimeToken:
           channel?.['custom']?.latestMessageTimeToken ||
           new Date(channel?.updated).getTime().toString() + '0000',
@@ -138,7 +140,8 @@ export const useGetPaginatedThreadsList = (type: ChannelCustomType) => {
   const handleFetchChannelMetadataApi = useCallback(
     async (
       filter: string,
-      nextPageToken: string | undefined
+      nextPageToken: string | undefined,
+      sort?: string | undefined
     ): Promise<{
       hasNextPage: boolean;
       next: string | undefined;
@@ -158,7 +161,7 @@ export const useGetPaginatedThreadsList = (type: ChannelCustomType) => {
         },
         limit: BATCH_SIZE,
         page: { next: nextPageToken },
-        sort: { 'channel.updated': 'desc' },
+        sort: { 'channel.updated': sort  ?? 'desc'},
         filter,
       });
 
@@ -234,6 +237,7 @@ export const useGetPaginatedThreadsList = (type: ChannelCustomType) => {
       const channelIdFilter = channelIds
         .map((x) => `channel.id == "${x}"`)
         .join(' || ');
+        console.log('I am fetching channel metadata by ids', channelIdFilter);
       await fetchDataWithoutPagination(`(${filter}) && (${channelIdFilter})`);
     },
     [fetchDataWithoutPagination, filter]
@@ -254,7 +258,7 @@ export const useGetPaginatedThreadsList = (type: ChannelCustomType) => {
   const fetchChannelMetadataByUpdatedTimeGreaterThan = useCallback(
     async (updatedTime: string) => {
       const updatedTimeFilter = `channel.updated >= "${updatedTime}"`;
-      await handleFetchChannelMetadataApi(`${filter} && ${updatedTimeFilter}`, undefined).then((res) => {
+      await handleFetchChannelMetadataApi(`${filter} && ${updatedTimeFilter}`, undefined, 'asc').then((res) => {
         if (res) {
           dispatch(updateGreaterThanChannelsFetchedForNotFoundChannel(true));
         }

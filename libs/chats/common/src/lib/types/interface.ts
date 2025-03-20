@@ -13,6 +13,7 @@ export interface ChannelMetaData {
   type: ThreadType;
   latestMessage?: string;
   latestWaMessageTimeToken?: string;
+  last_message_time_token?: string;
   phone?: string;
   action?: string;
   issueStatus?: IssueStatus;

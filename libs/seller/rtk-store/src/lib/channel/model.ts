@@ -199,6 +199,7 @@ export interface ChannelDetails {
   latestMessage?: string;
   latestMessageTimeToken?: string;
   latestTransactionMessage?: string;
+  last_message_time_token?: string;
   type: string;
   isActive: boolean;
   latestWaMessageTimeToken?: string;

@@ -1,6 +1,6 @@
 export const displayDateTime = (
   timestamp: string,
-  type?: 'short' | 'date' | 'time'
+  type?: 'short' | 'date' | 'time' | 'ISO'
 ) => {
   const dateTime = new Date(parseInt(timestamp) / 10000);
   const dt = dateTime.toISOString();
@@ -32,6 +32,8 @@ export const displayDateTime = (
   };
 
   switch (type) {
+    case 'ISO':
+      return date.toISOString();
     case 'time':
       return date.toLocaleString('en-US', timeOptions);
     case 'short':

@@ -29,6 +29,8 @@ export const formatChannelMetaData = (
     customer_companyName,
     tags,
     issueStatus,
+    last_message_time_token,
+    latestMessageTimeToken,
     ...restMetaData
   } = channelMetaData || {};
 
@@ -71,6 +73,8 @@ export const formatChannelMetaData = (
     issueStatus,
     threadTags,
     customerCode: customer_code,
+    last_message_time_token: last_message_time_token,
+    latestMessageTimeToken: latestMessageTimeToken,
   };
 };
 

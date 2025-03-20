@@ -172,7 +172,8 @@ export const ThreadsList: React.FC<ThreadsListProps> = ({
     if (greaterThanChannelsFetchedForNotFoundChannel && 
         lessThanChannelsFetchedForNotFoundChannel && 
         notFoundChannelId) {
-      findChannelByScrolling(notFoundChannelId);
+      // findChannelByScrolling(notFoundChannelId);
+      console.log(greaterThanChannelsFetchedForNotFoundChannel, lessThanChannelsFetchedForNotFoundChannel, notFoundChannelId, 'testing api on search');
     }
   }, [
     greaterThanChannelsFetchedForNotFoundChannel, 

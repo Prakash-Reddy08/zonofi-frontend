@@ -32,7 +32,7 @@ import {
 import { useSearchParams } from 'react-router-dom';
 import { ThreadDetailsScreen } from '../thread-details-screen/thread-details-screen';
 import { MultiToast } from '@zonofi/seller-design-system';
-import { ChatActionType } from '@zonofi/common';
+import { ChatActionType, displayDateTime } from '@zonofi/common';
 import {
   AddChannelMembers,
   ChannelDetailsDrawerV2,
@@ -99,18 +99,25 @@ export const ThreadsListScreen: React.FC = () => {
     (thread) => thread.id === notFoundChannelId
   );
   useEffect(() => {
-    if (!isChannelFound) {
+    console.log('notFoundChannelId ==========================>', notFoundChannelId, isChannelFound);
+
+    if (!isChannelFound && notFoundChannelId) {
+      console.log('notFoundChannelId ==========================>', notFoundChannelId, isChannelFound);
       fetchChannelMetadataByIds([notFoundChannelId]);
     }
-  }, [notFoundChannelId]);
+  }, [notFoundChannelId, isChannelFound]);
 
   const greaterThanChannelsFetchedForNotFoundChannel = useAppSelector(getGreaterThanChannelsFetchedForNotFoundChannel);
   const lessThanChannelsFetchedForNotFoundChannel = useAppSelector(getLessThanChannelsFetchedForNotFoundChannel);
 
   useEffect(() => {
+    const timetoken = isChannelFound?.last_message_time_token;
+   
     if (isChannelFound && notFoundChannelId && !greaterThanChannelsFetchedForNotFoundChannel && !lessThanChannelsFetchedForNotFoundChannel) {
-      fetchChannelMetadataByUpdatedTimeGreaterThan(isChannelFound.updatedAt);
-      fetchChannelMetadataByUpdatedTimeLessThan(isChannelFound.updatedAt);
+      console.log('timetoken', customerThreads, isChannelFound.latestMessageTimeToken, isChannelFound.last_message_time_token, isChannelFound);
+      const updatedAt =  timetoken ? displayDateTime(timetoken, 'ISO') : '';
+      fetchChannelMetadataByUpdatedTimeGreaterThan(updatedAt);
+      fetchChannelMetadataByUpdatedTimeLessThan(updatedAt);
     }
   }, [customerThreads, greaterThanChannelsFetchedForNotFoundChannel, lessThanChannelsFetchedForNotFoundChannel]);
 
