@@ -132,10 +132,6 @@ export const useSendPaymentRequest = (props: SendPaymentRequestProps) => {
   const { type } = currentChannelRes || {};
   const isIssue = type === ChannelTypeEnum.ISSUETHREAD;
 
-  useEffect(() => {
-    setAmountValue(mode?.amount ? mode?.amount.toString() : '');
-  }, [mode]);
-
   // Function to fetch account details
   const getAccountsDetails = useCallback(() => {
     if (workspaceId) {
@@ -146,6 +142,11 @@ export const useSendPaymentRequest = (props: SendPaymentRequestProps) => {
   useEffect(() => {
     getAccountsDetails();
   }, [getAccountsDetails]);
+
+  useEffect(() => {
+    customerDetails?.pendingAmount &&
+      setAmountValue(customerDetails?.pendingAmount?.toString());
+  }, [customerDetails]);
 
   // Extracting UPI Accounts
   const upiAccounts =
@@ -201,7 +202,7 @@ export const useSendPaymentRequest = (props: SendPaymentRequestProps) => {
           invoiceId: item.id,
           docNumber: item.docNumber,
           invoiceDate: item.invoiceDate,
-        }));
+        })) ?? [];
 
     let sortedPaymentRequestPayload = sentPaymentRequestPayload
       .sort((a, b) => {
@@ -213,10 +214,6 @@ export const useSendPaymentRequest = (props: SendPaymentRequestProps) => {
         ...item,
         invoiceDate: moment(item.invoiceDate).format('Do MMM YYYY'),
       }));
-
-    if (selectedInvoices.length === 0) {
-      sortedPaymentRequestPayload = [];
-    }
 
     const getUpiDetails = (id: string) => {
       const item = getAccountsRes?.data?.upiAccounts?.find((x) => x?.id === id);
@@ -340,6 +337,7 @@ export const useSendPaymentRequest = (props: SendPaymentRequestProps) => {
       getAccountsDetails();
     }
   }, [deleteUpiIdRes]);
+
 
   useEffect(() => {
     if (getOneAccountRes?.isSuccess) {
