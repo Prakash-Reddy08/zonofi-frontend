@@ -34,10 +34,23 @@ const downloadDirPath = ReactNativeBlobUtil.fs.dirs.DownloadDir;
 export const ActivityDownloadModal = React.forwardRef(
   (props: ActivityDownloadModalProps, ref: Ref<BottomSheetModal>) => {
     const { onBackdropPress } = props;
+
+    // Selectors
     const { filters = {} } =
       useAppSelector(getMobileFilterByScreen(screen)) || {};
     const { dateRange } = filters;
+    const workspaceId = useAppSelector(getWorkspaceId);
+    const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
+    const userData = useAppSelector(getUserData);
 
+    // Hooks and Constants
+    const loggedInUserType = useGetLoggedInUserType();
+    const insets = useSafeAreaInsets();
+    const statusBarHeight = insets.top;
+    const activeOffsetY = [-300, 300];
+    const snapPoints = useMemo(() => ['90%'], []);
+
+    // File Download Hook
     const { downloadFile, isLoading } = useDownloadFile({
       downloadFormat: DOWNLOAD_FORMAT,
       saveFilePath: downloadDirPath,
@@ -45,26 +58,15 @@ export const ActivityDownloadModal = React.forwardRef(
       onSuccess: () => ref?.current?.close(),
     });
 
-    const insets = useSafeAreaInsets();
-    const statusBarHeight = insets.top;
-
-    // Configurations
-    const activeOffsetY = [-300, 300];
-    const snapPoints = useMemo(() => ['90%'], []);
-
+    // Filter Initialization
     const { initializeFilters } = useSmartFilter(MobileSiftScreen.DAYBOOK);
-
     useFocusEffect(
       useCallback(() => {
         initializeFilters({});
       }, [])
     );
 
-    const workspaceId = useAppSelector(getWorkspaceId);
-    const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
-    const loggedInUserType = useGetLoggedInUserType();
-    const userData = useAppSelector(getUserData);
-
+    // Handlers
     const onItemPress = useCallback(
       (updateKey: FilterSelectionItemOptions, state: DateRangeFilterItem) => {
         updateFilterItem(screen, filters, updateKey, state);
@@ -73,8 +75,8 @@ export const ActivityDownloadModal = React.forwardRef(
     );
 
     const onDownloadPress = useCallback(() => {
-      const startDate = `${moment(dateRange?.startDate).format('YYYY-MM-DD')}`;
-      const endDate = `${moment(dateRange?.endDate).format('YYYY-MM-DD')}`;
+      const startDate = moment(dateRange?.startDate).format('YYYY-MM-DD');
+      const endDate = moment(dateRange?.endDate).format('YYYY-MM-DD');
       const fileName = `salesmen_detail_report_${startDate}_to_${endDate}`;
 
       downloadFile({
