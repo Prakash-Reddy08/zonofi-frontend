@@ -24,11 +24,12 @@ export const ReviewAcceptPaymentDrawer: React.FC = () => {
     setSelectedInvoices,
     onConfirmPayment,
     onRejectPayment,
+    onCloseDrawer,
   } = useReviewAndAcceptPaymentDrawer();
   console.log('formData: ', formData);
 
   return (
-    <DrawerWrapper open={true} onClose={() => {}} width="80%">
+    <DrawerWrapper open={true} onClose={onCloseDrawer} width="80%">
       <div className="review-and-accept-payment-drawer">
         <div className="review-and-accept-payment-drawer-header primary-font-semibold">
           <div className="header-left">
