@@ -13,13 +13,14 @@ import {
   getWorkspaceId,
   store,
   useAppSelector,
-  useLazyGetAccountsQuery,
+  useGetAccountsMutation,
   BankAccountsEditDetails,
   UpiIdEditingDetails,
   useLazyGetOneAccountQuery,
   useLazyDeleteBankAccountQuery,
   useLazyDeleteUpiIdQuery,
   Invoice,
+  getSearchKey,
 } from '@zonofi/seller-rtk-store';
 import { sum } from 'lodash';
 
@@ -75,21 +76,20 @@ const UpiIdsEditDetailsInitialState = {
 export const useSendPaymentRequest = (props: SendPaymentRequestProps) => {
   const { onPublishMessage, fromInvoices_, customerDetails } = props;
   const { theme } = React.useContext(ThemeContext); // Keeping it if required elsewhere
-  const [getAccountsReq, getAccountsRes] = useLazyGetAccountsQuery();
+  const [getAccountsReq, getAccountsRes] = useGetAccountsMutation();
   const [isDrawerOpen, setIsDrawerOpen] = useState<boolean>(false);
   const [note, setNote] = useState('');
   const [amountValue, setAmountValue] = useState(
     customerDetails?.pendingAmount ?? ''
   );
-  const [searchKey, setSearchKey] = useState<string>('');
+
   const [tab, setTab] = useState(0);
   const [selectedUPI, setSelectedUPI] = useState<string>('');
   const [selectedBank, setSelectedBank] = useState<string>('');
   const [openCard, setOpenCard] = useState(0);
-  const [editId, setEditId] = useState<string>('');
   const [selectedInvoices, setSelectedInvoices] = useState<Invoice[]>([]);
   const [fromInvoices, setFromInvoices] = useState<boolean>(fromInvoices_);
-
+  const searchKey = useAppSelector(getSearchKey);
   const [mode, setMode] = useState<{
     view: 'select' | 'review';
     invoices: {
@@ -101,9 +101,6 @@ export const useSendPaymentRequest = (props: SendPaymentRequestProps) => {
     }[];
     amount: number;
   }>({ view: 'select', invoices: [], amount: 0 });
-  const [isBankAccountEdit, setIsBankAccountEdit] = useState<boolean>(false);
-  const [isUpiIdEdit, setIsUpiIdEdit] = useState<boolean>(false);
-  const [isEditingDetails, setIsEditingDetails] = useState<boolean>(false);
   const workspaceId = useAppSelector(getWorkspaceId);
   const actionDrawer = useAppSelector(getChatActionDrawer);
   const currentChannel = useAppSelector(getCurrentChannel);
@@ -132,10 +129,18 @@ export const useSendPaymentRequest = (props: SendPaymentRequestProps) => {
   const { type } = currentChannelRes || {};
   const isIssue = type === ChannelTypeEnum.ISSUETHREAD;
 
+  const [editDetails, setEditDetails] = useState<{
+    id: string;
+    editType: 'bankAccount' | 'upiId';
+  }>({
+    id: '',
+    editType: 'bankAccount',
+  });
+
   // Function to fetch account details
   const getAccountsDetails = useCallback(() => {
     if (workspaceId) {
-      getAccountsReq({ params: { sellerWorkspaceId: workspaceId } });
+      getAccountsReq({ params: { workspaceId } });
     }
   }, [workspaceId]);
 
@@ -191,6 +196,14 @@ export const useSendPaymentRequest = (props: SendPaymentRequestProps) => {
     dispatch(closeChatActionDrawer());
     setOpenCard(0);
     setMode({ view: 'select', invoices: [], amount: 0 });
+  };
+
+  const onEditClick = (id: string, editType: 'bankAccount' | 'upiId') => {
+    setEditDetails({
+      id: id,
+      editType: editType,
+    });
+    setIsDrawerOpen(true);
   };
 
   const publishMessage = (amount: number, note?: string) => {
@@ -266,30 +279,6 @@ export const useSendPaymentRequest = (props: SendPaymentRequestProps) => {
     onPublishMessage(MessageType.PAYMENT, data, '', true, onCloseActionDrawer);
   };
 
-  const onBankAccountEditClick = (id: string) => {
-    getOneAccountReq({
-      params: {
-        sellerWorkspaceId: workspaceId,
-        id: id,
-      },
-    });
-    setIsBankAccountEdit(true);
-    setIsUpiIdEdit(false);
-    setEditId(id);
-  };
-
-  const onUpiIdEditClick = async (id: string) => {
-    getOneAccountReq({
-      params: {
-        sellerWorkspaceId: workspaceId,
-        id: id,
-      },
-    });
-    setIsBankAccountEdit(false);
-    setIsUpiIdEdit(true);
-    setEditId(id);
-  };
-
   const tabs = [
     { tabName: 'Request', tabIcon: '' },
     { tabName: 'Invoices', tabIcon: '' },
@@ -297,9 +286,6 @@ export const useSendPaymentRequest = (props: SendPaymentRequestProps) => {
 
   const closeDrawer = () => {
     setIsDrawerOpen(false);
-    setIsEditingDetails(false);
-    setIsBankAccountEdit(false);
-    setIsUpiIdEdit(false);
     setBankAccountEditDetails(BankAccountsEditDetailsInitialState);
     setUpiIdEditingDetails(UpiIdsEditDetailsInitialState);
   };
@@ -355,7 +341,7 @@ export const useSendPaymentRequest = (props: SendPaymentRequestProps) => {
         phoneNumber: getOneAccountRes?.data?.mobileNo || '',
         upiHolderName: getOneAccountRes?.data?.upiAccountHolderName || '',
       });
-      setIsEditingDetails(true);
+
       setIsDrawerOpen(true);
     }
   }, [getOneAccountRes]);
@@ -370,7 +356,7 @@ export const useSendPaymentRequest = (props: SendPaymentRequestProps) => {
       text: 'Edit',
       icon: SHARED_SVGS.EditPencilIcon,
       onClick: (id) => {
-        onUpiIdEditClick(id);
+        onEditClick(id, 'upiId')
         onDeleteUpiIdClick(id);
       },
     },
@@ -387,13 +373,15 @@ export const useSendPaymentRequest = (props: SendPaymentRequestProps) => {
       text: 'Edit',
       icon: SHARED_SVGS.EditPencilIcon,
       onClick: (id) => {
-        onBankAccountEditClick(id);
+        onEditClick(id, 'bankAccount')
+
       },
     },
     {
       text: 'Delete',
       icon: SHARED_SVGS.DeleteIcon,
       onClick: (id) => {
+      
         onDeleteBankAccountClick(id);
       },
     },
@@ -439,26 +427,16 @@ export const useSendPaymentRequest = (props: SendPaymentRequestProps) => {
     isIssue,
     theme,
     searchKey,
-    setSearchKey,
     onContinue,
-    publishMessage,
     onCloseActionDrawer,
     actionDrawer,
-    mode,
-    onBack,
     selectedBank,
     setSelectedBank,
     selectedUPI,
     setSelectedUPI,
     isDrawerOpen,
     closeDrawer,
-    isBankAccountEdit,
-    isUpiIdEdit,
     getAccountsDetails,
-    isEditingDetails,
-    bankAccountsEditDetails,
-    upiIdEditingDetails,
-    editId,
     upiActions,
     bankActions,
     onOpenDrawer,
@@ -468,5 +446,7 @@ export const useSendPaymentRequest = (props: SendPaymentRequestProps) => {
     setSelectedInvoices,
     fromInvoices,
     setFromInvoices,
+    setEditDetails,
+    editDetails,
   };
 };

@@ -56,7 +56,7 @@ export const PendingInvoiceList: React.FC<PendingInvoiceListProps> = ({
   onContinue,
   invoiceIds,
   isReview = false,
-  searchKey = '',
+  searchKey,
   setToastMsg,
   setSelectedInvoices,
   selectedInvoices,

@@ -45,32 +45,18 @@ export const ChatActionSendPaymentRequest: React.FC<
     tab,
     setTab,
     tabs,
-    openCard,
-    setOpenCard,
-    currentChannel,
-    isIssue,
     theme,
     searchKey,
-    setSearchKey,
     onContinue,
-    publishMessage,
     onCloseActionDrawer,
     actionDrawer,
-    mode,
-    onBack,
     selectedBank,
     setSelectedBank,
     selectedUPI,
     setSelectedUPI,
     isDrawerOpen,
     closeDrawer,
-    isBankAccountEdit,
-    isUpiIdEdit,
     getAccountsDetails,
-    isEditingDetails,
-    bankAccountsEditDetails,
-    upiIdEditingDetails,
-    editId,
     upiActions,
     bankActions,
     onOpenDrawer,
@@ -80,6 +66,7 @@ export const ChatActionSendPaymentRequest: React.FC<
     setSelectedInvoices,
     fromInvoices,
     setFromInvoices,
+    editDetails
   } = useSendPaymentRequest({ onPublishMessage, fromInvoices_, customerDetails });
 
   return (
@@ -157,12 +144,7 @@ export const ChatActionSendPaymentRequest: React.FC<
           closeDrawer={closeDrawer}
           companyName={''}
           onSubmit={getAccountsDetails}
-          isEditingDetails={isEditingDetails}
-          isBankAccountEdit={isBankAccountEdit}
-          isUpiIdEdit={isUpiIdEdit}
-          bankAccountsEditDetails={bankAccountsEditDetails}
-          upiIdEditingDetails={upiIdEditingDetails}
-          editId={editId}
+          editDetails={editDetails} 
         />
       )}
       <Footer
