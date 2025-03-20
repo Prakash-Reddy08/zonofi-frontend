@@ -138,15 +138,17 @@ export const useSendPaymentRequest = (props: SendPaymentRequestProps) => {
   });
 
   // Function to fetch account details
-  const getAccountsDetails = useCallback(() => {
+  const getAccountsDetails = () => {
     if (workspaceId) {
-      getAccountsReq({ params: { sellerWorkspaceId: workspaceId } });
+      getAccountsReq({
+        params: { sellerWorkspaceId: workspaceId, workspaceId },
+      });
     }
-  }, [workspaceId]);
+  };
 
   useEffect(() => {
     getAccountsDetails();
-  }, [getAccountsDetails]);
+  }, [workspaceId, customerDetails]);
 
   useEffect(() => {
     customerDetails?.pendingAmount &&
@@ -324,7 +326,6 @@ export const useSendPaymentRequest = (props: SendPaymentRequestProps) => {
     }
   }, [deleteUpiIdRes]);
 
-
   useEffect(() => {
     if (getOneAccountRes?.isSuccess) {
       setBankAccountEditDetails({
@@ -356,7 +357,7 @@ export const useSendPaymentRequest = (props: SendPaymentRequestProps) => {
       text: 'Edit',
       icon: SHARED_SVGS.EditPencilIcon,
       onClick: (id) => {
-        onEditClick(id, 'upiId')
+        onEditClick(id, 'upiId');
         onDeleteUpiIdClick(id);
       },
     },
@@ -373,15 +374,13 @@ export const useSendPaymentRequest = (props: SendPaymentRequestProps) => {
       text: 'Edit',
       icon: SHARED_SVGS.EditPencilIcon,
       onClick: (id) => {
-        onEditClick(id, 'bankAccount')
-
+        onEditClick(id, 'bankAccount');
       },
     },
     {
       text: 'Delete',
       icon: SHARED_SVGS.DeleteIcon,
       onClick: (id) => {
-      
         onDeleteBankAccountClick(id);
       },
     },
@@ -437,6 +436,7 @@ export const useSendPaymentRequest = (props: SendPaymentRequestProps) => {
     isDrawerOpen,
     closeDrawer,
     getAccountsDetails,
+    getAccountsLoading: getAccountsRes?.isLoading,
     upiActions,
     bankActions,
     onOpenDrawer,

@@ -50,7 +50,7 @@ export const useBankDetailsScreen = () => {
   };
 
   const getAccountsDetails = useCallback(() => {
-    getAccountsReq({ params: { sellerWorkspaceId: workspaceId } });
+    getAccountsReq({ params: { sellerWorkspaceId: workspaceId, workspaceId } });
   }, [getAccountsReq, workspaceId]);
 
   const onEditClick = (id: string, editType: 'bankAccount' | 'upiId') => {

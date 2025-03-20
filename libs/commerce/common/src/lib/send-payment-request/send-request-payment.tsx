@@ -36,6 +36,7 @@ interface SendPaymentRequestProps {
     onClick: (id: any) => void;
   }[];
   onOpenDrawer: () => void;
+  getAccountsLoading: boolean;
 }
 
 export const SendPaymentRequest: React.FC<SendPaymentRequestProps> = ({
@@ -55,6 +56,7 @@ export const SendPaymentRequest: React.FC<SendPaymentRequestProps> = ({
   upiActions,
   bankActions,
   onOpenDrawer,
+  getAccountsLoading
 }) => {
   return (
     <div className="accordion-item">
@@ -165,6 +167,7 @@ export const SendPaymentRequest: React.FC<SendPaymentRequestProps> = ({
             selectedBank={selectedBank}
             upiActions={upiActions}
             bankActions={bankActions}
+            getAccountsLoading={getAccountsLoading}
           />
         </div>
       </div>
