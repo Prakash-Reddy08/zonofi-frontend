@@ -346,6 +346,22 @@ export const InvoicesScreen: React.FC = () => {
   }, [Object.keys(appliedFilters)?.length && appliedFilters]);
 
   useEffect(() => {
+    const handleEscapeKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        console.log('Escape key clicked');
+        event.preventDefault();
+        removeCheckboxes?.();
+      }
+    };
+
+    window.addEventListener('keydown', handleEscapeKey);
+
+    return () => {
+      window.removeEventListener('keydown', handleEscapeKey);
+    };
+  },[]);
+
+  useEffect(() => {
     if (_.isEmpty(selectedDateFilters)) {
       setDateSelectionRange({
         startDate: new Date(moment().subtract(30, 'days').format('YYYY-MM-DD')),
