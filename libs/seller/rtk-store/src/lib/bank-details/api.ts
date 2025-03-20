@@ -31,12 +31,12 @@ export const bankDetailsApi = Api.injectEndpoints({
         };
       },
     }),
-    getAccounts: builder.query<GetAccountsReponse, GetAccountsRequest>({
+    getAccounts: builder.mutation<GetAccountsReponse, GetAccountsRequest>({
       query(args) {
         return {
-          url: `hub/orgs/api/accounts/${args.params.sellerWorkspaceId}`,
-          method: 'GET',
-          params: args.params,
+          url: `hub/orgs/api/accounts/${args.params.workspaceId}`,
+          method: 'POST',
+          body: args.params,
         };
       },
     }),
@@ -73,7 +73,7 @@ export const bankDetailsApi = Api.injectEndpoints({
 export const {
   useCreateBankAccountMutation,
   useCreateUpiIdMutation,
-  useLazyGetAccountsQuery,
+  useGetAccountsMutation,
   useLazyGetOneAccountQuery,
   useLazyDeleteBankAccountQuery,
   useLazyDeleteUpiIdQuery,

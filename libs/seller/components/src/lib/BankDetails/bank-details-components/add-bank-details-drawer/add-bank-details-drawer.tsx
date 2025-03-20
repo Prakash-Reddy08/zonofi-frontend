@@ -11,12 +11,6 @@ interface AddBankDetailsDrawerProps {
   closeDrawer: () => void;
   companyName: string;
   onSubmit: () => void;
-  isEditingDetails: boolean;
-  isBankAccountEdit?: boolean;
-  isUpiIdEdit?: boolean;
-  bankAccountsEditDetails?: any;
-  upiIdEditingDetails?: any;
-  editId: string;
   setSuccessToast?: React.Dispatch<
     React.SetStateAction<{
       toastMessage: string;
@@ -34,7 +28,6 @@ export const AddBankDetailsDrawer: React.FC<AddBankDetailsDrawerProps> = ({
   closeDrawer,
   companyName,
   onSubmit,
-  isEditingDetails,
   editDetails,
   setSuccessToast,
 }) => {
@@ -119,7 +112,7 @@ export const AddBankDetailsDrawer: React.FC<AddBankDetailsDrawerProps> = ({
       <AddBankDetailsDrawerFooter
         onClick={onAddBankDetails}
         btnText={`${
-          isEditingDetails
+          editDetails?.id
             ? 'Save Changes'
             : addBankAccountDrawerOpen
             ? 'Add Account'

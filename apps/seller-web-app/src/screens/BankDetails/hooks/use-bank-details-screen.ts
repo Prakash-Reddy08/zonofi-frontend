@@ -7,7 +7,7 @@ import {
   useAppSelector,
   useLazyDeleteBankAccountQuery,
   useLazyDeleteUpiIdQuery,
-  useLazyGetAccountsQuery,
+  useGetAccountsMutation,
   useLazyGetUserV2Query,
 } from '@zonofi/seller-rtk-store';
 
@@ -17,7 +17,7 @@ export const useBankDetailsScreen = () => {
   const upiIdsTableColumns = useReactTableCell(upiIdsConfig);
 
   const [getUserReq, getUserRes] = useLazyGetUserV2Query();
-  const [getAccountsReq, getAccountsRes] = useLazyGetAccountsQuery();
+  const [getAccountsReq, getAccountsRes] = useGetAccountsMutation();
   const [deleteBankAccountReq, deleteBankAccountRes] =
     useLazyDeleteBankAccountQuery();
   const [deleteUpiIdReq, deleteUpiIdRes] = useLazyDeleteUpiIdQuery();
@@ -50,7 +50,7 @@ export const useBankDetailsScreen = () => {
   };
 
   const getAccountsDetails = useCallback(() => {
-    getAccountsReq({ params: { sellerWorkspaceId: workspaceId } });
+    getAccountsReq({ params: { workspaceId } });
   }, [getAccountsReq, workspaceId]);
 
   const onEditClick = (id: string, editType: 'bankAccount' | 'upiId') => {
