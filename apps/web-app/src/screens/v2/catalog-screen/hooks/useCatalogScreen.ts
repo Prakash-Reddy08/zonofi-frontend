@@ -532,9 +532,15 @@ export const useCatalogScreen = () => {
         });
       } else {
         setIsEmpty(false);
-        setProductsList((prevState) => {
-          return [...productsToAdd];
-        });
+        if (listProductsAPIResponse?.originalArgs?.params?.pageNo !== 1) {
+          setProductsList((prevState) => {
+            return [...prevState, ...productsToAdd];
+          });
+        } else {
+          setProductsList((prevState) => {
+            return [...productsToAdd];
+          });
+        }
       }
     } else if (listProductsAPIResponse?.isError) {
       console.log('error: ', listProductsAPIResponse?.error);
@@ -782,7 +788,6 @@ export const useCatalogScreen = () => {
         workspaceId,
         sellerWorkspaceId: workspaceId,
       });
-
       const newData = getCampaignProductsAPIResponse?.data?.data?.products?.map(
         (item) => {
           let pv = item?.productVariants?.[0];
@@ -817,10 +822,12 @@ export const useCatalogScreen = () => {
         }
       }
       if (
-        listProductsAPIResponse?.data?.categoryCodes?.length >
+        getCampaignProductsAPIResponse?.data?.data?.categoryCodes?.length >
         categories?.length
       ) {
-        setCategories(listProductsAPIResponse?.data?.categoryCodes);
+        setCategories(
+          getCampaignProductsAPIResponse?.data?.data?.categoryCodes
+        );
       }
       if (selectedCategories?.length === 0) {
         setProductsList((prevState) => {
@@ -828,9 +835,15 @@ export const useCatalogScreen = () => {
         });
       } else {
         setIsEmpty(false);
-        setProductsList((prevState) => {
-          return [...newData];
-        });
+        if (getCampaignProductsAPIResponse?.originalArgs?.pageNo !== 1) {
+          setProductsList((prevState) => {
+            return [...prevState, ...newData];
+          });
+        } else {
+          setProductsList((prevState) => {
+            return [...newData];
+          });
+        }
       }
     } else if (getCampaignDetailsResponse?.isError) {
       console.log('error: ', getCampaignDetailsResponse?.error);
