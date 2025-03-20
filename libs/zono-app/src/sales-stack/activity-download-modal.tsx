@@ -13,14 +13,11 @@ import { Strings } from '../constants';
 import { DateRangeFilter } from '../smart-filter/date-range-filter';
 import {
   DateRangeFilterItem,
-  ErrorVariants,
   MobileSiftScreen,
-  dispatch,
   getMobileFilterByScreen,
   getSelectedPrincipalAccount,
   getUserData,
   getWorkspaceId,
-  showToast,
   useAppSelector,
   useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
@@ -62,17 +59,9 @@ export const ActivityDownloadModal = React.forwardRef(
     const { downloadFile, isLoading } = useDownloadFile({
       downloadFormat: DOWNLOAD_FORMAT,
       saveFilePath: downloadDirPath,
-      onClose: () => {
-        dispatch(
-          showToast({
-            canDisplay: true,
-            message: Strings.DOWNLOAD_FAILED,
-            responseStatus: 'Error',
-            type: ErrorVariants.DANGER,
-          })
-        );
-      },
+      onClose: () => {},
       onSuccess: () => ref?.current?.close(),
+      errorMessage: Strings.DOWNLOAD_FAILED,
     });
 
     // Filter Initialization
@@ -139,6 +128,11 @@ export const ActivityDownloadModal = React.forwardRef(
             { backgroundColor: colors['lightTheme'].whisperBlue },
           ]}
         >
+          <Toast
+            position={{
+              top: 0,
+            }}
+          />
           <View
             style={[
               globalStyles.flexRowAlCenter,
@@ -167,7 +161,7 @@ export const ActivityDownloadModal = React.forwardRef(
               </Text>
             </View>
           </View>
-          <Toast />
+
           {dateRange && (
             <View
               style={[
