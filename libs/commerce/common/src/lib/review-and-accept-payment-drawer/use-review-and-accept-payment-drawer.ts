@@ -103,7 +103,7 @@ export const useReviewAndAcceptPaymentDrawer = () => {
       invoices: selectedInvoices?.map((i) => {
         return {
           docNumber: i?.docNumber,
-          amount: 0,
+          amount: i?.adjustedAmount,
         };
       }),
     });
