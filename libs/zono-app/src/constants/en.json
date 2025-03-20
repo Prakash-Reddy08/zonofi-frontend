@@ -1258,5 +1258,6 @@
   "ACTIVITY_DOWNLOAD": "Activity Download",
   "SHARE_ACTIVITY_SUMMARY": "Share Activity Summary",
   "FILL_MANDATORY_FIELD": "Fill the mandatory field",
-  "DOWNLOAD_REPORT": "Download Activity Report"
+  "DOWNLOAD_REPORT": "Download Activity Report",
+  "DOWNLOAD_FAILED": "Download failed. Please try again."
 }

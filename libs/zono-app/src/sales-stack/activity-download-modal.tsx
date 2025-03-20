@@ -1,18 +1,26 @@
 import React, { Ref, useCallback, useMemo } from 'react';
+import { TouchableOpacity, View } from 'react-native';
 import { BottomSheetModal, BottomSheetView } from '@gorhom/bottom-sheet';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { BottomSheetModalWrapper, GradientButton, Text } from '../common';
+import {
+  BottomSheetModalWrapper,
+  GradientButton,
+  Text,
+  Toast,
+} from '../common';
 import { colors, globalStyles } from '../styles';
-import { TouchableOpacity, View } from 'react-native';
 import { Strings } from '../constants';
 import { DateRangeFilter } from '../smart-filter/date-range-filter';
 import {
   DateRangeFilterItem,
+  ErrorVariants,
   MobileSiftScreen,
+  dispatch,
   getMobileFilterByScreen,
   getSelectedPrincipalAccount,
   getUserData,
   getWorkspaceId,
+  showToast,
   useAppSelector,
   useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
@@ -54,7 +62,16 @@ export const ActivityDownloadModal = React.forwardRef(
     const { downloadFile, isLoading } = useDownloadFile({
       downloadFormat: DOWNLOAD_FORMAT,
       saveFilePath: downloadDirPath,
-      onClose: () => {},
+      onClose: () => {
+        dispatch(
+          showToast({
+            canDisplay: true,
+            message: Strings.DOWNLOAD_FAILED,
+            responseStatus: 'Error',
+            type: ErrorVariants.DANGER,
+          })
+        );
+      },
       onSuccess: () => ref?.current?.close(),
     });
 
@@ -139,7 +156,7 @@ export const ActivityDownloadModal = React.forwardRef(
                 {Strings.CLOSE}
               </Text>
             </TouchableOpacity>
-            <View style={[globalStyles.centerItem]}>
+            <View style={[[globalStyles.centerItem, { left: 5 }]]}>
               <Text
                 style={[
                   globalStyles.ttHovesDemiBold18,
@@ -150,6 +167,7 @@ export const ActivityDownloadModal = React.forwardRef(
               </Text>
             </View>
           </View>
+          <Toast />
           {dateRange && (
             <View
               style={[
