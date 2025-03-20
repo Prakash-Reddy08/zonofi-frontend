@@ -8,6 +8,10 @@ import {
   updateNewCustomerData,
   dispatch,
   useGetLoggedInUserType,
+  useLazyGetAllLocationsQuery,
+  updateHasDefaultCfas,
+  updateHasDefaultdivision,
+  useLazyGetDivisionsQuery,
 } from '@zonofi/seller-rtk-store';
 import { handleCustomerCreation } from '../helper';
 import { ZONOAPPROUTES } from '../../constants';
@@ -36,6 +40,48 @@ export const useAddCustomer = () => {
 
   const [createCustomersAPI, createCustomersAPIResponse] =
     useAddCustomersMutation();
+
+  const [fetchCFAsLoaction, fetchCFAsLoactionResponse] =
+    useLazyGetAllLocationsQuery();
+  const [divisionsAPI, divisionsAPIResponse] = useLazyGetDivisionsQuery();
+
+  useEffect(() => {
+    fetchCFAsLoaction({
+      workspaceId: workspaceId as string,
+      isNoCache: true,
+    });
+  }, [workspaceId]);
+
+  useEffect(() => {
+    divisionsAPI({
+      workspaceId,
+      isNoCache: true,
+    });
+  }, []);
+
+  useEffect(() => {
+    if (
+      fetchCFAsLoactionResponse.isSuccess &&
+      fetchCFAsLoactionResponse.data?.cfas
+    ) {
+      const cfasDivisionData = fetchCFAsLoactionResponse.data?.cfas;
+      const hasDefaultCfas = cfasDivisionData.some(
+        (item) => item.isDefault === true
+      );
+      dispatch(updateHasDefaultCfas(hasDefaultCfas));
+    }
+  }, [fetchCFAsLoactionResponse]);
+
+  useEffect(() => {
+    if (
+      divisionsAPIResponse.isSuccess &&
+      divisionsAPIResponse.data?.divisions
+    ) {
+      const divisionData = divisionsAPIResponse.data.divisions;
+      const showDivision = divisionData.some((item) => item.isDefault === true);
+      dispatch(updateHasDefaultdivision(showDivision));
+    }
+  }, [divisionsAPIResponse]);
 
   const hasBothDefaultCfasAndDivision = useMemo(() => {
     return hasDefaultCfas && hasDefaultDivision;
