@@ -33,8 +33,11 @@ export const AddUpiIdDrawerBody: React.FC<AddUpiIdDrawerBodyProps> = ({
           </span>
         </div>
         {!addUpiIdsData.qrCodeImage ? (
-          <div className="add-upi-id-drawer-body-content-upload">
-            <div className="upload-section" onClick={onQRCodeImageUpload}>
+          <div
+            className="add-upi-id-drawer-body-content-upload"
+            onClick={onQRCodeImageUpload}
+          >
+            <div className="upload-section">
               <SHARED_SVGS.CloudUpload />
               <span className="upload-section-main-text primary-font-semibold">
                 Upload QR Code

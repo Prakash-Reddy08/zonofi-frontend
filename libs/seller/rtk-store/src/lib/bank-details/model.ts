@@ -13,7 +13,7 @@ export interface CreateBankAccountRequest {
     isUsedForCashBack?: boolean;
     isUsedForSettlement?: boolean;
     isDefault?: boolean;
-    paymentNotificationType?: PaymentNotificationtype;
+    paymentNotificationtype?: PaymentNotificationtype;
     createdBy?: string;
     cfaCode?: string;
   };
@@ -32,7 +32,7 @@ export interface CreateUpiIdRequest {
     isDefault?: boolean;
     isVerified?: boolean;
     docs?: string;
-    paymentNotificationType?: PaymentNotificationtype;
+    paymentNotificationtype?: PaymentNotificationtype;
     createdBy?: string;
     cfaCode?: string;
   };
