@@ -121,6 +121,7 @@ export const CfaDetailsDrawer: React.FC<CfaDetailsDrawerProps> = ({
         },
         numberOfCustomers: response?.data?.cfa?.numberOfCustomers ?? 0,
         numberOfDivisions: response?.data?.cfa?.numberOfDivisions ?? 0,
+          physicalAddress: response?.data?.cfa?.physicalAddress ?? {address1: ''},
         email: response?.data?.cfa?.email ?? '-',
         phone: response?.data?.cfa?.phone ?? '-',
       });
