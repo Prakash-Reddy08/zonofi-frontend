@@ -227,9 +227,9 @@ import Add from './svgs/Add.svg';
 import SuccessConnect from './svgs/SuccessConnect.svg';
 import ConnectError from './svgs/ConnectError.svg';
 import { ReactComponent as Refresh } from './svgs/Refresh.svg';
-import NewCalendarIcon from './svgs/new-calendar-icon.svg';
+import { ReactComponent as NewCalendarIcon } from './svgs/new-calendar-icon.svg';
 import { ReactComponent as NewFilterIcon } from './svgs/new-filter-icon.svg';
-import NewSearchIcon from './svgs/new-search-icon.svg';
+import { ReactComponent as NewSearchIcon } from './svgs/new-search-icon.svg';
 
 export const Z_SVGS = {
   DownloadApp: DownloadApp,
@@ -444,9 +444,9 @@ export const Z_SVGS = {
   XLSFile,
   SearchEnter,
   SearchIcon: SearchIcon,
-  NewCalendarIcon,
+  NewCalendarIcon: NewCalendarIcon,
   NewFilterIcon: NewFilterIcon,
-  NewSearchIcon,
+  NewSearchIcon:NewSearchIcon,
 };
 
 export const Z_PNGS = {

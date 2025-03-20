@@ -45,6 +45,7 @@ import { Hoverable } from 'react-native-web-hover';
 import { DummySmartFilter } from '../smart-filter/dummy-smart-filter';
 import { Spinner } from '../loading-spinner/loading-spinner';
 import { ZoAvatar } from '@zonofi/zo-components';
+import { icons } from 'lucide-react';
 
 export type HeaderFeatures =
   | 'action'
@@ -383,6 +384,7 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
                 paddingHorizontal: 5,
                 backgroundColor: iconViewColor,
                 borderColor: iconViewColor,
+                marginRight: 5,
               },
             ]}
             onPress={() => {
@@ -392,10 +394,16 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
               }
             }}
           >
-            <Image
+            <CustomSvg
+              svg={Z_SVGS?.NewSearchIcon}
+              width={iconSize}
+              height={iconSize}
+              colors={{ fill: isSearchActive ? '#32a7e8' : 'black' }}
+            />
+            {/* <Image
               source={{ uri: Z_SVGS.SearchNew }}
               style={{ width: iconSize, height: iconSize }}
-            />
+            /> */}
           </TouchableOpacity>
         ) : null,
     },

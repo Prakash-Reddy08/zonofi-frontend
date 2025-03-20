@@ -1,10 +1,11 @@
 import React, { useContext, useRef, useState } from 'react';
-import { ThemeContext } from '@zonofi/shared';
+import { CustomSvg, ThemeContext } from '@zonofi/shared';
 import { Image, StyleSheet, TouchableOpacity, View } from 'react-native';
 import { Z_SVGS } from '../assets';
 import DateRangeCalendar from '../data-range-calendar/data-range-calendar';
 import { PopupActions } from 'reactjs-popup/dist/types';
 import Popup from 'reactjs-popup';
+import './data-range-calender-view.scss';
 
 interface Props {
   iconViewColor: string;
@@ -20,7 +21,7 @@ interface Props {
 export const CalendarComponent: React.FC<Props> = ({
   iconViewColor,
   calendar,
-  iconSize = 30,
+  iconSize = 20,
 }) => {
   const [highlight, setHighlight] = useState(false);
   const { theme } = useContext(ThemeContext);
@@ -37,17 +38,20 @@ export const CalendarComponent: React.FC<Props> = ({
               {
                 backgroundColor: iconViewColor,
                 borderColor: iconViewColor,
-                paddingHorizontal:5,
               },
               highlight
                 ? theme.filterButton.selected
                 : theme.filterButton.unselected,
-              
             ]}
           >
-            <Image
-              source={{ uri: Z_SVGS.Calender }}
-              style={{ height: iconSize, width: iconSize }}
+            <CustomSvg
+              svg={Z_SVGS?.NewCalendarIcon}
+              colors={{
+                fill: highlight ? '#32a7e8' : 'black',
+              }}
+              height={iconSize}
+              width={iconSize}
+              className="new-calender-icon"
             />
           </View>
         }
@@ -63,7 +67,6 @@ export const CalendarComponent: React.FC<Props> = ({
           calendar?.setOpen(false);
         }}
       >
-        
         {calendar ? (
           <DateRangeCalendar
             closeDialog={() => {
@@ -83,9 +86,9 @@ export const CalendarComponent: React.FC<Props> = ({
 
 const styles = StyleSheet.create({
   icon: {
-    borderRadius: 6,
+    borderRadius: 2,
     // padding: 4,
-    borderWidth: 1,
+   
   },
   margin: {
     // marginHorizontal: 6,
