@@ -13,6 +13,7 @@ interface Props {
   setCustomerStartDate: (date: Date) => void;
   setProductStartDate: (date: Date) => void;
   customerStartDate: Date | null;
+  voucherCustomerStartDate: Date | null;
   productStartDate: Date | null;
   setSalesOrderDate: (date: Date) => void;
   setStartDate: (date: Date) => void;
@@ -33,6 +34,7 @@ const TallyConfiguration: React.FC<Props> = ({
   setVoucherStartDate,
   setCustomerStartDate,
   customerStartDate,
+  voucherCustomerStartDate,
   productStartDate,
   setSalesOrderDate,
   setStartDate,
@@ -59,6 +61,8 @@ const TallyConfiguration: React.FC<Props> = ({
             ? moment(config.productStartDate).format('YYYY-MM-DD')
             : configKey === 'voucherStartDate'
             ? moment(config.voucherStartDate).format('YYYY-MM-DD')
+            : configKey === 'voucherCustomerStartDate'
+            ? moment(config.voucherCustomerStartDate).format('YYYY-MM-DD')
             : 'YYYY-MM-DD'}
         </span>
         <img
@@ -198,6 +202,29 @@ const TallyConfiguration: React.FC<Props> = ({
                 />
               </div>
             )}
+            {!customerHideAlterId && (
+              <div className="form-group">
+                <label htmlFor="startDate">Voucher Customer Start Date:</label>
+                {/* <span className="semiCol">:</span> */}
+                <DatePicker
+                  selected={voucherCustomerStartDate}
+                  onChange={(date: Date | null) => {
+                    if (date) {
+                      setCustomerStartDate(date);
+                      onChangeVal(
+                        'voucherCustomerStartDate',
+                        moment(date).format('YYYYMMDD')
+                      );
+                    }
+                  }}
+                  dateFormat="yyyy-MM-dd"
+                  placeholderText="YYYY-MM-DD"
+                  customInput={
+                    <CustomDateInput configKey="voucherCustomerStartDate" />
+                  }
+                />
+              </div>
+            )}
             {/* {!vouchersAlterId && ( */}
             {!vouchersAlterId && (
               <div className="form-group">
@@ -242,6 +269,16 @@ const TallyConfiguration: React.FC<Props> = ({
                     }
                   />
                   Customer Data
+                </label>
+                <label>
+                  <input
+                    type="checkbox"
+                    checked={config.isVoucherCustomerMaster}
+                    onChange={(e) =>
+                      onChangeVal('isVoucherCustomerMaster', e.target.checked)
+                    }
+                  />
+                  Vouchers Customers Data
                 </label>
                 <label>
                   <input
@@ -291,6 +328,21 @@ const TallyConfiguration: React.FC<Props> = ({
                   value={config?.voucherAlterId}
                   onChange={(e) => {
                     onChangeVal('voucherAlterId', e?.target?.value);
+                  }}
+                />
+              </div>
+
+              <div className="form-group">
+                <label htmlFor="voucherAlterId">
+                  Vouchers Customers Alter ID:
+                </label>
+                <input
+                  type="text"
+                  id="voucherCustomerAlterId"
+                  placeholder="Enter"
+                  value={config?.voucherCustomerAlterId}
+                  onChange={(e) => {
+                    onChangeVal('voucherCustomerAlterId', e?.target?.value);
                   }}
                 />
               </div>

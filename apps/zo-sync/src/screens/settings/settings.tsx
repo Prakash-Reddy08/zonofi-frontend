@@ -29,6 +29,7 @@ export const Settings: React.FC = () => {
     voucherStartDate,
     productStartDate,
     customerStartDate,
+    voucherCustomerStartDate,
     isCustomerMapped,
     isProductMapped,
     isLedgerMapped,
@@ -83,6 +84,7 @@ export const Settings: React.FC = () => {
                   config={config}
                   voucherStartDate={voucherStartDate}
                   startDate={startDate}
+                  voucherCustomerStartDate={voucherCustomerStartDate}
                   productStartDate={productStartDate}
                   customerStartDate={customerStartDate}
                   setProductStartDate={setProductStartDate}

@@ -2,6 +2,7 @@ declare global {
   interface Window {
     electron: {
       getStockItems: ({ hostname, xmlReqData, workspaceId }) => Promise<any>;
+      getTallyVoucherCustomers: ({ hostname, xmlReqData, workspaceId }) => Promise<any>;
       getCustomers: ({ hostname, xmlReqData, workspaceId }) => Promise<any>;
       getVouchers: ({ hostname, xmlReqData, workspaceId }) => Promise<any>;
       getVoucherAlterIds: ({ hostname, xmlReqData }) => Promise<any>;
