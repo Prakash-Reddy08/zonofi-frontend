@@ -57,7 +57,10 @@ import uuid from 'react-native-uuid';
 import { usePubNub } from 'pubnub-react';
 import { usePublishMessage } from '@zonofi/chats-common';
 import { custom } from 'zod';
-import { ChatActionViewInvoiceDrawer , ChatActionSendPaymentRequest} from '@zonofi/commerce-common';
+import {
+  ChatActionViewInvoiceDrawer,
+  ChatActionSendPaymentRequest,
+} from '@zonofi/commerce-common';
 interface searchInvoice {
   workspaceId: string;
   searchKey: string;
@@ -339,6 +342,22 @@ export const InvoicesScreen: React.FC = () => {
   useEffect(() => {
     getInvoiceSummary();
   }, [Object.keys(appliedFilters)?.length && appliedFilters]);
+
+  useEffect(() => {
+    const handleEscapeKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        console.log('Escape key clicked');
+        event.preventDefault();
+        removeCheckboxes?.();
+      }
+    };
+
+    window.addEventListener('keydown', handleEscapeKey);
+
+    return () => {
+      window.removeEventListener('keydown', handleEscapeKey);
+    };
+  },[]);
 
   useEffect(() => {
     if (_.isEmpty(selectedDateFilters)) {

@@ -15,7 +15,13 @@ import {
 } from '@zonofi/shared';
 import { SVGS, ToastType } from '@zonofi/commerce-design-system';
 import { useReactTableCell } from '@zonofi/seller-utilities';
-import { Invoice, ColumnKey, ColumnConfig, dispatch, updateChatActionDrawer } from '@zonofi/seller-rtk-store';
+import {
+  Invoice,
+  ColumnKey,
+  ColumnConfig,
+  dispatch,
+  updateChatActionDrawer,
+} from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import { CheckboxNavigate } from '@zonofi/shared';
 import _ from 'lodash';
@@ -106,7 +112,7 @@ export const InvoicesList: React.FC<InvoicesListProps> = ({
               id: invoice.id,
               docNumber: invoice.docNumber,
               inviteId: invoice.inviteId,
-              amount: invoice.invoiceAmount,
+              amount: invoice.invoiceAmount - invoice.paidAmount,
               invoiceDate: invoice.invoiceDate,
             };
           })
@@ -262,7 +268,7 @@ export const InvoicesList: React.FC<InvoicesListProps> = ({
                   type: ChatActionType.VIEW_INVOICE,
                   entityId: item?.id,
                   customerId: item?.inviteId,
-                  onClickNavigation: () => { },
+                  onClickNavigation: () => {},
                 })
               );
               // handleNavigate(item?.id);
