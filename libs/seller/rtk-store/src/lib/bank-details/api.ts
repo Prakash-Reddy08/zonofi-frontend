@@ -34,7 +34,7 @@ export const bankDetailsApi = Api.injectEndpoints({
     getAccounts: builder.mutation<GetAccountsReponse, GetAccountsRequest>({
       query(args) {
         return {
-          url: `hub/orgs/api/accounts/${args.params.workspaceId}`,
+          url: `hub/orgs/api/accounts/${args.params.sellerWorkspaceId}`,
           method: 'POST',
           body: args.params,
         };
