@@ -144,7 +144,7 @@ export const ActivityDownloadModal = React.forwardRef(
                   { color: colors['lightTheme'].black },
                 ]}
               >
-                {'Download Activity Report'}
+                {Strings.DOWNLOAD_REPORT}
               </Text>
             </View>
           </View>
