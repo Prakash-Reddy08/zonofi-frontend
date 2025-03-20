@@ -4,6 +4,7 @@ import React from 'react';
 
 interface AddBankDetailsDrawerBodyDropdownProps {
   isDropdownOpen: boolean;
+  closeDropdown: () => void;
   onDropdownClick: () => void;
   selectedItem: string;
   setSelectedItem: React.Dispatch<React.SetStateAction<string>>;
@@ -18,11 +19,30 @@ export const AddBankDetailsDrawerBodyDropdown: React.FC<
   AddBankDetailsDrawerBodyDropdownProps
 > = ({
   isDropdownOpen,
+  closeDropdown,
   onDropdownClick,
   selectedItem,
   setSelectedItem,
   dropdownItems,
 }) => {
+  const dropdownRef = React.useRef<HTMLDivElement | null>(null);
+
+  React.useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (
+        dropdownRef.current &&
+        !dropdownRef.current.contains(event.target as Node)
+      ) {
+        closeDropdown();
+      }
+    };
+
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+    };
+  }, []);
+
   return (
     <div className="add-bank-details-drawer-body-dropdown">
       <div className="add-bank-details-drawer-body-dropdown-heading-container">
@@ -33,7 +53,10 @@ export const AddBankDetailsDrawerBodyDropdown: React.FC<
           Please choose whether to add a Bank Account or VPA
         </span>
       </div>
-      <div className="add-bank-details-drawer-body-dropdown-container">
+      <div
+        className="add-bank-details-drawer-body-dropdown-container"
+        ref={dropdownRef}
+      >
         <div
           className="add-bank-details-drawer-body-dropdown-container-trigger"
           onClick={onDropdownClick}

@@ -12,6 +12,7 @@ interface AddBankAccountDrawerBodyUseForProps {
     field: keyof BankDetails,
     value: string | boolean
   ) => void;
+  addBankDetailsData: BankDetails;
 }
 
 export const AddBankAccountDrawerBodyUseFor: React.FC<
@@ -22,6 +23,7 @@ export const AddBankAccountDrawerBodyUseFor: React.FC<
   isPaymentRemindersChecked,
   paymentReminderClick,
   handleBankDetailsChange,
+  addBankDetailsData,
 }) => {
   return (
     <div className="add-bank-account-drawer-body-usefor">
@@ -32,7 +34,9 @@ export const AddBankAccountDrawerBodyUseFor: React.FC<
         <img
           className="add-bank-account-drawer-body-usefor-item-checkbox"
           src={
-            isPaymentAdviseChecked
+            addBankDetailsData.notificationType ===
+              PaymentNotificationtype.GeneratePaymentNotification ||
+            addBankDetailsData.notificationType === PaymentNotificationtype.All
               ? SHARED_SVGS.CheckedCheckboxNew
               : SHARED_SVGS.DefaultCheckboxNew
           }
@@ -54,7 +58,9 @@ export const AddBankAccountDrawerBodyUseFor: React.FC<
         <img
           className="add-bank-account-drawer-body-usefor-item-checkbox"
           src={
-            isPaymentRemindersChecked
+            addBankDetailsData.notificationType ===
+              PaymentNotificationtype.PaymentReminders ||
+            addBankDetailsData.notificationType === PaymentNotificationtype.All
               ? SHARED_SVGS.CheckedCheckboxNew
               : SHARED_SVGS.DefaultCheckboxNew
           }

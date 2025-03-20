@@ -34,6 +34,7 @@ interface AddBankDetailsDrawerBodyProps {
     onClick: () => void;
   }[];
   isDropdownOpen: boolean;
+  closeDropdown: () => void;
   onDropdownClick: () => void;
   isPaymentAdviseChecked: boolean;
   paymentAdviseClick: () => void;
@@ -61,6 +62,7 @@ export const AddBankDetailsDrawerBody: React.FC<
   addUpiIdDrawerOpen,
   dropdownItems,
   isDropdownOpen,
+  closeDropdown,
   onDropdownClick,
   isPaymentAdviseChecked,
   paymentAdviseClick,
@@ -74,6 +76,7 @@ export const AddBankDetailsDrawerBody: React.FC<
     <div className="add-bank-details-drawer-body">
       <AddBankDetailsDrawerBodyDropdown
         isDropdownOpen={isDropdownOpen}
+        closeDropdown={closeDropdown}
         onDropdownClick={onDropdownClick}
         selectedItem={selectedItem}
         setSelectedItem={setSelectedItem}
@@ -102,6 +105,7 @@ export const AddBankDetailsDrawerBody: React.FC<
         isPaymentRemindersChecked={isPaymentRemindersChecked}
         paymentReminderClick={paymentReminderClick}
         handleBankDetailsChange={handleBankDetailsChange}
+        addBankDetailsData={addBankDetailsData}
       />
       <AddBankAccountDrawerBodyCfa
         cfaOptions={cfaOptions}
