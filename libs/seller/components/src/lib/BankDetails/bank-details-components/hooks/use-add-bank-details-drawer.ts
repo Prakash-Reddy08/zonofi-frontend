@@ -585,7 +585,11 @@ export const useAddBankDetailsDrawer = ({
           ifscCode: getOneAccountRes?.data?.IFSCCode || '',
           bankName: getOneAccountRes?.data?.bankName || '',
           // isDefaultBankAccount: getOneAccountRes?.data?.isDefault || false,
-          cfa: getOneAccountRes?.data?.cfaCode,
+          cfa: {
+            name: getOneAccountRes?.data?.fulfillmentLocation
+              ?.fulfillmentLocationCode,
+            label: getOneAccountRes?.data?.fulfillmentLocation?.cityName,
+          },
           notificationType: getOneAccountRes?.data?.notificationType,
         };
         onDetailsChange({
@@ -600,7 +604,11 @@ export const useAddBankDetailsDrawer = ({
           phoneNumber: getOneAccountRes?.data?.mobileNo || '',
           upiHolderName: getOneAccountRes?.data?.upiAccountHolderName || '',
           // isDefaultUpi: getOneAccountRes?.data?.isDefault || false,
-          cfa: getOneAccountRes?.data?.cfaCode,
+          cfa: {
+            name: getOneAccountRes?.data?.fulfillmentLocation
+              ?.fulfillmentLocationCode,
+            label: getOneAccountRes?.data?.fulfillmentLocation?.cityName,
+          },
           notificationType: getOneAccountRes?.data?.notificationType,
         };
         onDetailsChange({
