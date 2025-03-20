@@ -697,7 +697,7 @@ export const useCompanies = () => {
     });
 
     setShowSyncConfirmation(false);
-    // SyncData();
+    SyncData();
   };
 
   return {
