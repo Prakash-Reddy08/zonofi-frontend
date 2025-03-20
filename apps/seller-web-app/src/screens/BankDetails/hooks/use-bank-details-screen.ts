@@ -7,8 +7,7 @@ import {
   useAppSelector,
   useLazyDeleteBankAccountQuery,
   useLazyDeleteUpiIdQuery,
-  useLazyGetAccountsQuery,
-  useLazyGetUserV2Query,
+  useGetAccountsMutation,
 } from '@zonofi/seller-rtk-store';
 
 export const useBankDetailsScreen = () => {
@@ -16,14 +15,11 @@ export const useBankDetailsScreen = () => {
   const bankAccountsTableColumns = useReactTableCell(bankAccountsConfig);
   const upiIdsTableColumns = useReactTableCell(upiIdsConfig);
 
-  const [getUserReq, getUserRes] = useLazyGetUserV2Query();
-  const [getAccountsReq, getAccountsRes] = useLazyGetAccountsQuery();
+  const [getAccountsReq, getAccountsRes] = useGetAccountsMutation();
   const [deleteBankAccountReq, deleteBankAccountRes] =
     useLazyDeleteBankAccountQuery();
   const [deleteUpiIdReq, deleteUpiIdRes] = useLazyDeleteUpiIdQuery();
   const [isDrawerOpen, setIsDrawerOpen] = useState<boolean>(false);
-  const [isEditingDetails, setIsEditingDetails] = useState<boolean>(false);
-  const [editId, setEditId] = useState<string>('');
   const [successToast, setSuccessToast] = useState<{
     toastMessage: string;
     isSuccess: boolean;
@@ -38,7 +34,6 @@ export const useBankDetailsScreen = () => {
     id: '',
     editType: 'bankAccount',
   });
-  const [companyName, setCompanyName] = useState<string>('');
 
   const onButtonClick = useCallback(() => {
     setIsDrawerOpen(true);
@@ -46,11 +41,14 @@ export const useBankDetailsScreen = () => {
 
   const closeDrawer = () => {
     setIsDrawerOpen(false);
-    setIsEditingDetails(false);
+    setEditDetails({
+      id: '',
+      editType: null,
+    });
   };
 
   const getAccountsDetails = useCallback(() => {
-    getAccountsReq({ params: { sellerWorkspaceId: workspaceId } });
+    getAccountsReq({ params: { sellerWorkspaceId: workspaceId, workspaceId } });
   }, [getAccountsReq, workspaceId]);
 
   const onEditClick = (id: string, editType: 'bankAccount' | 'upiId') => {
@@ -82,35 +80,52 @@ export const useBankDetailsScreen = () => {
   useEffect(() => {
     if (deleteUpiIdRes?.isSuccess) {
       getAccountsDetails();
+      setSuccessToast({
+        toastMessage: 'UPI ID Deleted Successfully',
+        isSuccess: true,
+      });
+      setSuccessToast({
+        toastMessage: '',
+        isSuccess: false,
+      });
     }
   }, [deleteUpiIdRes]);
 
   useEffect(() => {
     if (deleteBankAccountRes?.isSuccess) {
       getAccountsDetails();
+      setSuccessToast({
+        toastMessage: 'Bank Account Deleted Successfully',
+        isSuccess: true,
+      });
     }
   }, [deleteBankAccountRes]);
 
   useEffect(() => {
     getAccountsDetails();
-    getUserReq({
-      sellerWorkspaceId: workspaceId,
-    });
   }, []);
 
   useEffect(() => {
-    if (getUserRes?.isSuccess) {
-      setCompanyName(getUserRes?.data?.firstName);
+    if (deleteBankAccountRes?.isSuccess) {
+      setSuccessToast({
+        toastMessage: 'Bank Account Deleted Successfully',
+        isSuccess: true,
+      });
     }
-  }, [getUserRes]);
+  }, [deleteBankAccountRes]);
+
+  useEffect(() => {
+    if (deleteUpiIdRes?.isSuccess) {
+      setSuccessToast({
+        toastMessage: 'UPI ID Deleted Successfully',
+        isSuccess: true,
+      });
+    }
+  }, [deleteUpiIdRes]);
 
   return {
     areAccountsBeingFetched: getAccountsRes?.isLoading,
-    companyName,
     onButtonClick,
-    isEditingDetails,
-    editId,
-    setEditId,
     isDrawerOpen,
     closeDrawer,
     getAccountsDetails,

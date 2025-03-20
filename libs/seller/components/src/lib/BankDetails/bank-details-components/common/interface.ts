@@ -32,6 +32,7 @@ export interface BankDetailsState {
   isDropdownOpen: boolean;
   showToastMessage: boolean;
   toastMessage: string;
+  companyName: string;
   addBankDetailsDrawerOpen: boolean;
   addBankAccountDrawerOpen: boolean;
   addBankDetailsData: BankDetails;

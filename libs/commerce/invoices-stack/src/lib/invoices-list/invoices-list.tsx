@@ -42,7 +42,7 @@ interface Loaders {
 export interface CustomerDetails_ {
   customerId?: string;
   customerName?: string;
-  pendingAmount: string;
+  pendingAmount?: string;
   invoices: {
     invoiceDate: string;
     amount: number;
@@ -81,6 +81,7 @@ interface InvoicesListProps {
   bulkInvoiceDownload: boolean;
   bulkSendPaymentRequest: boolean;
   setCustomerDetails: React.Dispatch<React.SetStateAction<CustomerDetails_>>;
+  setMultiSelection: React.Dispatch<React.SetStateAction<boolean>>
 }
 
 export interface ToastObj {
@@ -103,6 +104,7 @@ export const InvoicesList: React.FC<InvoicesListProps> = ({
   bulkInvoiceDownload,
   bulkSendPaymentRequest,
   setCustomerDetails,
+  setMultiSelection
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -127,7 +129,7 @@ export const InvoicesList: React.FC<InvoicesListProps> = ({
               id: invoice.id,
               docNumber: invoice.docNumber,
               inviteId: invoice.inviteId,
-              amount: invoice.invoiceAmount,
+              amount: invoice.invoiceAmount - invoice.paidAmount,
               invoiceDate: invoice.invoiceDate,
             };
           })
@@ -334,6 +336,7 @@ export const InvoicesList: React.FC<InvoicesListProps> = ({
                   },
                 ],
               });
+              setMultiSelection(false)
             }}
             downLoadOptions={{
               invoiceIds: [item.id],

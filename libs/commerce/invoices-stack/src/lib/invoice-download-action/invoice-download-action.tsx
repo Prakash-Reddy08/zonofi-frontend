@@ -85,6 +85,7 @@ interface Props {
     isBot?: boolean,
     onSuccess?: () => void
   ) => void;
+  bulkSendPayment?: () => void
 }
 
 enum DownloadType {
@@ -109,6 +110,7 @@ export const InvoiceDownloadAction: React.FC<Props> = ({
   bulkSendPaymentRequest,
   removeCheckboxes,
   onPublishMessage,
+  bulkSendPayment
 }) => {
   const { theme } = useContext(ThemeContext);
   const workspaceId = useAppSelector(getWorkspaceId);
@@ -127,6 +129,7 @@ export const InvoiceDownloadAction: React.FC<Props> = ({
   const isDisable = selectedInvoiceIds?.some(
     (x) => x?.id === downLoadOptions?.invoiceIds[0]
   );
+  const [closeHovered, setCloseHovered] = useState<boolean>(false);
 
   useEffect(() => {
     if (
@@ -353,7 +356,7 @@ export const InvoiceDownloadAction: React.FC<Props> = ({
               flexDirection: 'row',
               alignItems: 'center',
               justifyContent: 'space-between',
-              minWidth: 250,
+              minWidth: 180,
             }}
           >
             <CustomPopUp
@@ -399,21 +402,29 @@ export const InvoiceDownloadAction: React.FC<Props> = ({
                 />
               }
             />
-            <Tooltip title="Esc to Close">
-              <ZoButton
-                onClick={() => removeCheckboxes && removeCheckboxes()}
-                label={'Cancel'}
-                endIcon={<img src={SHARED_SVGS.CloseRed} alt="" />}
-                size="medium"
+            <Tooltip
+              style={{
+                padding: '8px 12px',
+                fontSize: '14px',
+              }}
+              title="Esc to Close"
+              arrow
+            >
+              <div
                 style={{
-                  backgroundColor: 'transparent',
-                  border: '1px solid #DD360C',
-                  borderRadius: '4px',
-                  color: '#DD360C',
-                  padding: '12px 16px',
-                  width: '120px',
+                  ...styles.cancel,
+                  ...(closeHovered ? styles.hovered : {}),
                 }}
-              />
+                onMouseEnter={() => setCloseHovered(true)}
+                onMouseLeave={() => setCloseHovered(false)}
+                onClick={() => removeCheckboxes?.()}
+              >
+                {!closeHovered ? (
+                  <img src={SHARED_SVGS.CloseWhiteIcon} alt="" />
+                ) : (
+                  <img src={SHARED_SVGS.CloseBlueIcon} alt="" />
+                )}
+              </div>
             </Tooltip>
           </View>
         }
@@ -459,15 +470,16 @@ export const InvoiceDownloadAction: React.FC<Props> = ({
                 flexDirection: 'row',
                 alignItems: 'center',
                 justifyContent: 'space-between',
-                minWidth: 250,
+                minWidth: 270,
               }}
             >
               <ZoButton
                 onClick={() => {
                   removeCheckboxes?.();
-                  publishMessage(qrImage?.file, '');
+                  bulkSendPayment && bulkSendPayment();
+                  // publishMessage(qrImage?.file, '');
                 }}
-                label={'Send'}
+                label={'Select Payment Method'}
                 endIcon={
                   selectedInvoiceIds?.length === 0 ? (
                     <img src={SHARED_SVGS.SendArrowBlack} alt="" />
@@ -480,23 +492,33 @@ export const InvoiceDownloadAction: React.FC<Props> = ({
                 style={{
                   padding: '12px 16px',
                   borderRadius: '4px',
-                  width: '120px',
+                  width: '212px',
                 }}
               />
-              <ZoButton
-                onClick={() => removeCheckboxes && removeCheckboxes()}
-                label={'Cancel'}
-                endIcon={<img src={SHARED_SVGS.CloseRed} alt="" />}
-                size="medium"
+              <Tooltip
                 style={{
-                  backgroundColor: 'transparent',
-                  border: '1px solid #DD360C',
-                  borderRadius: '4px',
-                  color: '#DD360C',
-                  padding: '12px 16px',
-                  width: '120px',
+                  padding: '8px 12px',
+                  fontSize: '14px',
                 }}
-              />
+                title="Esc to Close"
+                arrow
+              >
+                <div
+                  style={{
+                    ...styles.cancel,
+                    ...(closeHovered ? styles.hovered : {}),
+                  }}
+                  onMouseEnter={() => setCloseHovered(true)}
+                  onMouseLeave={() => setCloseHovered(false)}
+                  onClick={() => removeCheckboxes?.()}
+                >
+                  {!closeHovered ? (
+                    <img src={SHARED_SVGS.CloseWhiteIcon} alt="" />
+                  ) : (
+                    <img src={SHARED_SVGS.CloseBlueIcon} alt="" />
+                  )}
+                </div>
+              </Tooltip>
             </View>
           }
           top={'60%'}
@@ -509,3 +531,18 @@ export const InvoiceDownloadAction: React.FC<Props> = ({
 };
 
 export default InvoiceDownloadAction;
+
+const styles = {
+  cancel: {
+    width: '44px',
+    height: '44px',
+    borderRadius: '2px',
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    cursor: 'pointer',
+  },
+  hovered: {
+    backgroundColor: '#EBF6FD',
+  },
+};

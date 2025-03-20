@@ -193,6 +193,7 @@ export const usePriceListHook = (priceListIdFromProps?: string) => {
       value: string,
       productItem: ColumnData
     ) => {
+      if (!value || productItem?.[field] === value) return;
       const newData = allInputData.map((item) =>
         item?.id === id ? { ...item, [field]: value } : item
       );
@@ -216,7 +217,6 @@ export const usePriceListHook = (priceListIdFromProps?: string) => {
             ...item,
             ...productItem,
             [field]: item?.[field],
-            
           }))[0] || null;
 
       let modifiedArr = [...modifiedData];

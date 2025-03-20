@@ -35,6 +35,7 @@ import {
 import { debounce, isEmpty } from 'lodash';
 import moment from 'moment';
 import _ from 'lodash';
+import { getConfigValue } from '@zonofi/common';
 
 export const useCampaingScreen = () => {
   const workspaceId = useAppSelector(getWorkspaceId);
@@ -101,14 +102,22 @@ export const useCampaingScreen = () => {
   // });
   const getSelectedIds = (key) => getSelectedFilterIds(appliedFilters, key);
   const navigate = useNavigate();
+
+  const getBaseUrl = () => {
+    return getConfigValue('APP_ENV') === 'PROD'
+      ? 'https://app.zono.money'
+      : 'https://stage.app.zono.money';
+  };
+
   const shareUrll = (campaignId: string, name: string) => {
+    const baseUrl = getBaseUrl();
     const shareUrl = encodeURIComponent(
-      `https://stage.app.zono.money/campaign/lp/${campaignId}?auto-redirect=wa&name=${name}`
+      `${baseUrl}/campaign/lp/${campaignId}?auto-redirect=wa&name=${name}`
     );
     if (navigator.share) {
       navigator
         .share({
-          url: `https://stage.app.zono.money/campaign/lp/${campaignId}?auto-redirect=wa&name=${name}`,
+          url: `${baseUrl}/campaign/lp/${campaignId}?auto-redirect=wa&name=${name}`,
           title: 'Sharing Cool things',
           text: 'Check out my really cool website.',
         })
