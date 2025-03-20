@@ -28,7 +28,20 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import moment from 'moment';
 import _ from 'lodash';
 
+export interface customerDetails {
+  customerId?: string;
+  customerName?: string;
+  pendingAmount: string;
+  invoices: {
+    invoiceDate: string;
+    amount: number;
+    inviteId: string;
+    invoiceId: string;
+    docNumber: string;
+  }[];
+}
 interface SendPaymentRequestProps {
+  fromInvoices_: boolean;
   onPublishMessage: (
     type: MessageType,
     data: any,
@@ -36,6 +49,7 @@ interface SendPaymentRequestProps {
     isBot?: boolean,
     onSuccess?: () => void
   ) => void;
+  customerDetails?: customerDetails;
 }
 
 interface SendPaymentRequestMessage extends BotMessage {
@@ -59,12 +73,14 @@ const UpiIdsEditDetailsInitialState = {
 };
 
 export const useSendPaymentRequest = (props: SendPaymentRequestProps) => {
-  const { onPublishMessage } = props;
+  const { onPublishMessage, fromInvoices_, customerDetails } = props;
   const { theme } = React.useContext(ThemeContext); // Keeping it if required elsewhere
   const [getAccountsReq, getAccountsRes] = useLazyGetAccountsQuery();
   const [isDrawerOpen, setIsDrawerOpen] = useState<boolean>(false);
   const [note, setNote] = useState('');
-  const [amountValue, setAmountValue] = useState('');
+  const [amountValue, setAmountValue] = useState(
+    customerDetails?.pendingAmount ?? ''
+  );
   const [searchKey, setSearchKey] = useState<string>('');
   const [tab, setTab] = useState(0);
   const [selectedUPI, setSelectedUPI] = useState<string>('');
@@ -72,7 +88,7 @@ export const useSendPaymentRequest = (props: SendPaymentRequestProps) => {
   const [openCard, setOpenCard] = useState(0);
   const [editId, setEditId] = useState<string>('');
   const [selectedInvoices, setSelectedInvoices] = useState<Invoice[]>([]);
-  const [fromInvoices, setFromInvoices] = useState<boolean>(false);
+  const [fromInvoices, setFromInvoices] = useState<boolean>(fromInvoices_);
 
   const [mode, setMode] = useState<{
     view: 'select' | 'review';
@@ -116,10 +132,6 @@ export const useSendPaymentRequest = (props: SendPaymentRequestProps) => {
   const { type } = currentChannelRes || {};
   const isIssue = type === ChannelTypeEnum.ISSUETHREAD;
 
-  useEffect(() => {
-    setAmountValue(mode?.amount ? mode?.amount.toString() : '');
-  }, [mode]);
-
   // Function to fetch account details
   const getAccountsDetails = useCallback(() => {
     if (workspaceId) {
@@ -130,6 +142,11 @@ export const useSendPaymentRequest = (props: SendPaymentRequestProps) => {
   useEffect(() => {
     getAccountsDetails();
   }, [getAccountsDetails]);
+
+  useEffect(() => {
+    customerDetails?.pendingAmount &&
+      setAmountValue(customerDetails?.pendingAmount?.toString());
+  }, [customerDetails]);
 
   // Extracting UPI Accounts
   const upiAccounts =
@@ -177,13 +194,15 @@ export const useSendPaymentRequest = (props: SendPaymentRequestProps) => {
   };
 
   const publishMessage = (amount: number, note?: string) => {
-    const sentPaymentRequestPayload = selectedInvoices?.map((item) => ({
-      amount: item.invoiceAmount,
-      inviteId: item.inviteId,
-      invoiceId: item.id,
-      docNumber: item.docNumber,
-      invoiceDate: item.invoiceDate,
-    }));
+    const sentPaymentRequestPayload = !_.isUndefined(customerDetails?.invoices)
+      ? customerDetails?.invoices
+      : selectedInvoices?.map((item) => ({
+          amount: item.invoiceAmount,
+          inviteId: item.inviteId,
+          invoiceId: item.id,
+          docNumber: item.docNumber,
+          invoiceDate: item.invoiceDate,
+        })) ?? [];
 
     let sortedPaymentRequestPayload = sentPaymentRequestPayload
       .sort((a, b) => {
@@ -195,10 +214,6 @@ export const useSendPaymentRequest = (props: SendPaymentRequestProps) => {
         ...item,
         invoiceDate: moment(item.invoiceDate).format('Do MMM YYYY'),
       }));
-
-    if (selectedInvoices.length === 0) {
-      sortedPaymentRequestPayload = [];
-    }
 
     const getUpiDetails = (id: string) => {
       const item = getAccountsRes?.data?.upiAccounts?.find((x) => x?.id === id);
@@ -227,11 +242,14 @@ export const useSendPaymentRequest = (props: SendPaymentRequestProps) => {
       type: 'PaymentRequest',
       intent: 'PaymentRequest',
       conversation: { id: currentChannel?.customerId || '' },
-      channelId: currentChannel?.id || '',
-      inviteId: currentChannel?.customerId || '',
+      ...(currentChannel?.id ? { channelId: currentChannel?.id } : {}),
+      ...(currentChannel?.customerId || customerDetails?.customerId
+        ? {
+            inviteId: customerDetails?.customerId || currentChannel?.customerId,
+          }
+        : {}),
       workspaceId: workspaceId,
       text: 'Payment Request',
-
       sendPaymentRequest: {
         invoiceList: sortedPaymentRequestPayload,
         ...(!_.isEmpty(selectedUPI)
@@ -320,6 +338,7 @@ export const useSendPaymentRequest = (props: SendPaymentRequestProps) => {
     }
   }, [deleteUpiIdRes]);
 
+
   useEffect(() => {
     if (getOneAccountRes?.isSuccess) {
       setBankAccountEditDetails({
@@ -397,7 +416,7 @@ export const useSendPaymentRequest = (props: SendPaymentRequestProps) => {
   const buttonDisabled = useMemo(
     () =>
       _.isEmpty(amountValue) ||
-      (_.isEmpty(selectedUPI) && _.isEmpty(selectedUPI)),
+      (_.isEmpty(selectedUPI) && _.isEmpty(selectedBank)),
     [amountValue, selectedBank, selectedUPI]
   );
 

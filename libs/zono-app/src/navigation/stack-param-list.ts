@@ -569,6 +569,10 @@ export type CustomerStackParamList = {
     navigationScreen: string;
   };
   CustomerCFAsPreviewScreen: { data: any };
+  AddCustomerScreen: undefined;
+  AssignCfaScreen: undefined;
+  AssignDivisionScreen: { data: any };
+  AssignTeamMemberScreen: { inviteId: string };
 };
 
 /**

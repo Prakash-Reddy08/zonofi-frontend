@@ -189,7 +189,7 @@ export const WabaTemplateDetails: React.FC<WabaTemplateDetailsProps> = ({
           {
             type: ComponentTypeEnum.BODY,
             text: '',
-            example: { body_text: [['']] },
+            example: { body_text: [] },
           },
         ])
       );

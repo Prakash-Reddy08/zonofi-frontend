@@ -3,6 +3,7 @@ import { Text, View, Platform } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import {
   InvoicesList,
+  CustomerDetails_,
   InvoiceSummaryCardGroup,
   InvoicesSearchCard,
   InvoicePaymentSummaryStatus,
@@ -57,7 +58,10 @@ import uuid from 'react-native-uuid';
 import { usePubNub } from 'pubnub-react';
 import { usePublishMessage } from '@zonofi/chats-common';
 import { custom } from 'zod';
-import { ChatActionViewInvoiceDrawer , ChatActionSendPaymentRequest} from '@zonofi/commerce-common';
+import {
+  ChatActionViewInvoiceDrawer,
+  ChatActionSendPaymentRequest,
+} from '@zonofi/commerce-common';
 interface searchInvoice {
   workspaceId: string;
   searchKey: string;
@@ -114,6 +118,7 @@ export const InvoicesScreen: React.FC = () => {
   const [totalCount, setTotalCount] = useState(0);
   const [selectedTab, setSelectedTab] = useState(0);
   const [customerName, setCustomerName] = useState<string>('');
+  const [customerDetails, setCustomerDetails] = useState<CustomerDetails_>()
   const [paymentReqPayloadDetails, setPaymentReqPayloadDetails] = useState<{
     amount: number;
     inviteId: string;
@@ -587,6 +592,7 @@ export const InvoicesScreen: React.FC = () => {
                   setPaymentReqPayloadDetails={setPaymentReqPayloadDetails}
                   bulkInvoiceDownload={bulkInvoiceDownload}
                   bulkSendPaymentRequest={bulkSendPaymentRequest}
+                  setCustomerDetails={setCustomerDetails}
                 />
               ) : (
                 <EmptyView
@@ -616,7 +622,11 @@ export const InvoicesScreen: React.FC = () => {
         <DispatchNoteScreen />
       )}
       {actionDrawer?.type === ChatActionType.SEND_INVOICES && (
-        <ChatActionSendPaymentRequest onPublishMessage={onPublishMessage} />
+        <ChatActionSendPaymentRequest
+          onPublishMessage={onPublishMessage}
+          fromInvoices_={true}
+          customerDetails={customerDetails}
+        />
         // <SendPaymentRequest
         //   customerName={customerName}
         //   paymentReqPayloadDetails={paymentReqPayloadDetails}

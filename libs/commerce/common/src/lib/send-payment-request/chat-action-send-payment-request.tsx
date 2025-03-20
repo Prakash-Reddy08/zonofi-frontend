@@ -9,7 +9,7 @@ import { PendingInvoiceList } from './pending-invoice-list';
 import { Toast } from '@zonofi/seller-design-system';
 
 import { MessageType } from '@zonofi/common';
-import { useSendPaymentRequest } from './hooks/use-send-payment-request';
+import { customerDetails, useSendPaymentRequest } from './hooks/use-send-payment-request';
 
 import { AddBankDetailsDrawer } from '@zonofi/seller-components';
 import { Footer } from './footer';
@@ -23,13 +23,15 @@ interface ChatActionSendPaymentRequestProps {
     isBot?: boolean,
     onSuccess?: () => void
   ) => void;
+  fromInvoices_: boolean;
+  customerDetails?: customerDetails;
 }
 
 type ImageSelection = SignedUrlResponse & { id: string };
 
 export const ChatActionSendPaymentRequest: React.FC<
   ChatActionSendPaymentRequestProps
-> = ({ onPublishMessage }) => {
+> = ({ onPublishMessage, fromInvoices_, customerDetails }) => {
   const {
     upiAccounts,
     bankAccounts,
@@ -78,21 +80,38 @@ export const ChatActionSendPaymentRequest: React.FC<
     setSelectedInvoices,
     fromInvoices,
     setFromInvoices,
-  } = useSendPaymentRequest({ onPublishMessage });
+  } = useSendPaymentRequest({ onPublishMessage, fromInvoices_, customerDetails });
 
   return (
     <DrawerWrapper open={open} onClose={onCloseActionDrawer}>
       <main className="send-payment chat-drawer-main">
         <DrawerHeader
-          onCloseActionDrawer={onCloseActionDrawer}
+          onCloseActionDrawer={() => {
+            onCloseActionDrawer();
+            setAmountValue('');
+            setNote('');
+          }}
           action={actionDrawer?.type || ''}
           tab={tab}
           setTab={setTab}
           tabs={tabs}
+          showTabs={fromInvoices_ ? false : !fromInvoices }
+          showBackIcon={fromInvoices_ ? false : fromInvoices}
+          customerName={customerDetails?.customerName}
+          onGoback={() => {
+            setFromInvoices(false);
+            setAmountValue('');
+            setNote('');
+          }}
         />
 
-        <div className="accordion-list">
-          {(tab === 0 || fromInvoices) ? (
+        <div
+          className="accordion-list"
+          style={
+            tab === 1 && !fromInvoices ? { flex: 'none', height: '76vh' } : {}
+          }
+        >
+          {tab === 0 || fromInvoices ? (
             <SendPaymentRequest
               amountValue={amountValue}
               setAmountValue={setAmountValue}
@@ -152,12 +171,25 @@ export const ChatActionSendPaymentRequest: React.FC<
           setSelectedInvoices([]);
         }}
         tab={tab}
-        fromInvoices={fromInvoices}
+        showBackIcon={!fromInvoices_}
+        fromInvoices={fromInvoices || fromInvoices_}
         onSendPaymentRequest={onSendPaymentRequest}
         buttonDisabled={buttonDisabled}
         upiCount={!_.isEmpty(selectedUPI) ? 1 : 0}
         bankAccountCount={!_.isEmpty(selectedBank) ? 1 : 0}
-        setFromInvoices={setFromInvoices}
+        setFromInvoices={(val) => {
+          setFromInvoices(val);
+          if (val) {
+            const values = selectedInvoices?.map(
+              (x) => x?.invoiceAmount - x?.paidAmount
+            );
+            const amount = values?.reduce((acc, curr) => acc + curr, 0);
+            setAmountValue(amount?.toString());
+          } else {
+            setAmountValue('');
+            setNote('');
+          }
+        }}
       />
     </DrawerWrapper>
   );

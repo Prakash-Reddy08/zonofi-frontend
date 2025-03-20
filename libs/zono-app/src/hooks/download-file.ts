@@ -51,6 +51,7 @@ interface DownloadFileProps {
   downloadFormat: string;
   onClose: () => void;
   onSuccess?: () => void;
+  errorMessage?: string;
 }
 
 export interface DownloadFileUrlData {
@@ -68,6 +69,7 @@ export const useDownloadFile = (props: DownloadFileProps) => {
     downloadFormat,
     onClose,
     onSuccess,
+    errorMessage = Strings.SOMETHING_WENT_WRONG,
   } = props;
   const [isFileExists, setIsFileExists] = useState<boolean | null>(null);
   const [isLoading, setLoading] = useState(false);
@@ -175,7 +177,7 @@ export const useDownloadFile = (props: DownloadFileProps) => {
           dispatch(
             showToast({
               canDisplay: true,
-              message: Strings.SOMETHING_WENT_WRONG,
+              message: errorMessage,
               responseStatus: 'Error',
               type: ErrorVariants.DANGER,
             })

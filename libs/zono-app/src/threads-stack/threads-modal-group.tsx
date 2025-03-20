@@ -1,3 +1,4 @@
+import React, { Ref, forwardRef, useEffect } from 'react';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import {
   BooleanFilterKeys,
@@ -5,19 +6,16 @@ import {
   EntityType,
   MobileSiftScreen,
   dispatch,
-  getCustomerHasDefaultCfas,
   getWorkspaceId,
   store,
   updateMobileFiltersByScreen,
-  useAppSelector,
   useGetThreadFiltersMutation,
 } from '@zonofi/seller-rtk-store';
-import React, { Ref, forwardRef, useEffect, useState } from 'react';
 import { FeedsModal } from '../bottom-navigation-stack';
 import { SmartFilter } from '../smart-filter';
 import { SmartFilterRef, ThreadScreenModalRef } from '../types';
 import { useNavigation } from '@react-navigation/native';
-import { ActiveCheckInModal, AddCustomerModal } from '../sales-stack';
+import { ActiveCheckInModal } from '../sales-stack';
 import { Toast } from '../common';
 
 interface ThreadsModalGroupProps {
@@ -36,7 +34,6 @@ export const ThreadsModalGroup = forwardRef(
     const filterRef = React.useRef<SmartFilterRef>(null);
     const addCustomerModalRef = React.useRef<BottomSheetModal>(null);
     const activeCheckInModalRef = React.useRef<BottomSheetModal>(null);
-    const hasDefaultCfas = useAppSelector(getCustomerHasDefaultCfas);
 
     const [fetchThreadFilters] = useGetThreadFiltersMutation();
     const workspaceId = getWorkspaceId(store.getState());
@@ -83,11 +80,6 @@ export const ThreadsModalGroup = forwardRef(
           ref={filterRef}
           screen={filterScreen}
           booleanFilterFields={[BooleanFilterKeys.UnreadMessages]}
-        />
-        <AddCustomerModal
-          ref={addCustomerModalRef}
-          onLeftPress={() => addCustomerModalRef.current?.dismiss()}
-          hasDefaultCfas={hasDefaultCfas}
         />
         <ActiveCheckInModal ref={activeCheckInModalRef} variant="threads" />
         <Toast />
