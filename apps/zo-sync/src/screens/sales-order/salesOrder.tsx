@@ -91,114 +91,136 @@ export const SalesOrder: React.FC = () => {
 
   return (
     <div className="salesorder-container">
-      <div className="salesorder_top_sec">
-        {/* <div className="custom_logo">
-          <img src={ZO_SYNC_PNGS.FolderLogo} alt="Custom Logo" />
-          <span>Custom Setup</span>
+      <div className="masters_top_sec">
+        {erpSystemCode === "TALLY" ? (
+          <>
+            <div className="tally_logo">
+              <img src={ZO_SVGS.TallyLogo} alt="Tally Logo" />
+            </div>
+            <div className="tallyconnect_online">
+              <ul>
+                <li>
+                  <a href="#">
+                    <span className="connecticon">connect icon</span> Tally Connected
+                  </a>
+                  <span className="pipeline">|</span>
+                </li>
+                <li>
+                  <a href="#">
+                    <span className={isOnline ? "onlineicon" : "offlineicon"}>
+                      <img
+                        src={isOnline ? ZO_SVGS.Vector : ZO_SVGS.Disconnected}
+                        alt={isOnline ? "Online Icon" : "Offline Icon"}
+                      />
+                    </span>
+                    {isOnline ? "Online" : "Offline"}
+                  </a>
+                </li>
+              </ul>
+            </div>
+          </>
+        ) : (
+          <>
+            <div className="custom_logo">
+              <img src={ZO_SYNC_PNGS.FolderLogo} alt="Custom Logo" />
+              <span>Custom Setup</span>
+            </div>
+            <div className="tallyconnect_online">
+              <ul>
+                <li>
+                  <a href="#">
+                    <span className="onlineicon">
+                      <img src={ZO_SVGS.Vector} alt="Online Icon" />
+                    </span>
+                    Online
+                  </a>
+                </li>
+              </ul>
+            </div>
+          </>
+        )}
+      </div>
+  
+      <div className="invoice_list_sec">
+        <div className="heading">
+          <div className="left">
+            <p>{orders?.length || 0} Orders Found</p>
+          </div>
+          <div className="right">
+            <select
+              id="fileSelector"
+              value={selectedTimestamp || ""}
+              onChange={handleDropdownChange}
+            >
+              {timestamps.map((timestamp) => (
+                <option key={timestamp} value={timestamp}>
+                  {timestamp}
+                </option>
+              ))}
+            </select>
+          </div>
         </div>
-        <div className="salesOrder_top_sec">
-          <ul>
-            <li>
-              <a>
-                <span className={isOnline ? 'onlineicon' : 'offlineicon'}>
-                  <img
-                    src={isOnline ? ZO_SVGS.Vector : ZO_SVGS.Disconnected}
-                    alt={isOnline ? 'Online Icon' : 'Offline Icon'}
-                  />
-                </span>
-                {isOnline ? 'Online' : 'Offline'}
-              </a>
-            </li>
-          </ul>
-        </div>  */}
-        <div className="invoice_list_sec">
-          <div className="heading">
-            <div className="left">
-              <p>{orders.length} Orders Found</p>
+  
+        <div className="salesorder-invoice-list">
+          {loading ? (
+            <div className="salesorder-loading-container">
+              <div className="salesorder-loading-spinner"></div>
             </div>
-
-            <div className="right">
-              <select
-                id="fileSelector"
-                value={selectedTimestamp || ''}
-                onChange={handleDropdownChange}
-              >
-                {timestamps.map((timestamp) => (
-                  <option key={timestamp} value={timestamp}>
-                    {timestamp}
-                  </option>
-                ))}
-              </select>
-            </div>
-          </div>
-
-          <div className="salesorder-invoice-list">
-            {loading ? (
-              <div className="salesorder-loading-container">
-                <div className="salesorder-loading-spinner"></div>
-              </div>
-            ) : orders.length > 0 ? (
-              <table>
-                <thead>
-                  <tr>
-                    <th>Order ID</th>
-                    {/* <th>Created At</th> */}
-                    <th>Order Number</th>
-                    <th>State</th>
-                    {/* <th>Total (₹)</th> */}
-                    <th>Total Quantity</th>
-                    <th>Discount (₹)</th>
-                    <th>SKU Count</th>
-                    {/* <th>SyncType</th> */}
-                    <th>Status</th>
+          ) : orders.length > 0 ? (
+            <table>
+              <thead>
+                <tr>
+                  <th>S.No</th>
+                  <th>Order Number</th>
+                  <th>State</th>
+                  <th>Total Quantity</th>
+                  <th>Discount (₹)</th>
+                  <th>SKU Count</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                {orders.map((order, index) => (
+                  <tr key={order.id}>
+                    <td>{index + 1}</td>
+                    <td>{order.refOrderNumber}</td>
+                    <td>{order.state}</td>
+                    <td>{order.totalQuantity}</td>
+                    <td>₹{order.discount?.toFixed(2) || "0.00"}</td>
+                    <td>{order.skuCount}</td>
+                    <td
+                      style={{
+                        color:
+                          order.status === "Successful"
+                            ? "#4F9E52"
+                            : order.status === "Failed"
+                            ? "#c93631"
+                            : "inherit",
+                        padding: "4px 7px",
+                        borderRadius: 4,
+                        fontSize: 10,
+                        textAlign: "center",
+                        fontWeight: "bold",
+                      }}
+                    >
+                      {order.status}
+                    </td>
                   </tr>
-                </thead>
-                <tbody>
-                  {orders.map((order, index) => (
-                    <tr key={order.id}>
-                      <td>{index + 1}</td>
-                      {/* <td>{order.createdAt}</td> */}
-                      <td>{order.refOrderNumber}</td>
-                      <td>{order.state}</td>
-                      {/* <td>₹{order.total.toFixed(2)}</td> */}
-                      {/* <td>₹{order.taxAmount.toFixed(2)}</td> */}
-                      <td>{order.totalQuantity}</td>
-                      <td>₹{order.discount.toFixed(2)}</td>
-                      <td>{order.skuCount}</td>
-                      {/* <td>{order.syncType}</td> */}
-                      <td
-                        style={{
-                          color:
-                            order.status === 'Successful'
-                              ? '#4F9E52'
-                              : order.status === 'Failed'
-                              ? '#c93631'
-                              : 'inherit',
-                          padding: '4px 7px',
-                          borderRadius: 4,
-                          fontSize: 10,
-                          textAlign: 'center',
-                          fontWeight: 'bold',
-                        }}
-                      >
-                        {order.status}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            ) : (
-              <p className="salesorder-noinvoice-found">
-                {selectedTimestamp
-                  ? 'No orders available for this file.'
-                  : 'Please select a file to view orders.'}
-              </p>
-            )}
-          </div>
+                ))}
+              </tbody>
+            </table>
+          ) : (
+            <p className="salesorder-noinvoice-found">
+              {selectedTimestamp
+                ? "No orders available for this file."
+                : "Please select a file to view orders."}
+            </p>
+          )}
         </div>
       </div>
     </div>
   );
+  
 };
 
 export default SalesOrder;

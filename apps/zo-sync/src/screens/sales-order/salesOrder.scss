@@ -2,8 +2,77 @@
   display: flex;
   flex-direction: column;
   padding: 20px;
-  background: #f9f9f9;
   border-radius: 10px;
+  overflow: auto;
+  .masters_top_sec {
+    padding: 8px 24px;
+    margin: 0;
+    border-bottom: 1px solid #d9d9d9;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    .tallyconnect_online {
+      padding: 0;
+      margin: 0;
+      ul {
+        padding: 0;
+        margin: 0;
+        display: flex;
+        gap: 16px;
+        li {
+          list-style: none;
+          line-height: 20px;
+          display: flex;
+          align-items: center;
+
+          a {
+            font-size: 14px;
+            font-weight: 600;
+            color: #000;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            .connecticon {
+              width: 12px;
+              height: 12px;
+              display: inline-block;
+              background: #2abb7f;
+              font-size: 0;
+              border-radius: 20px;
+            }
+            .onlineicon {
+              background: #2abb7f;
+              padding: 4px;
+              border-radius: 4px;
+              width: 28px;
+              height: 28px;
+              display: flex;
+              justify-content: center;
+              align-items: center;
+              box-sizing: border-box;
+            }
+            .offlineicon {
+              background: #9b2f0b;
+              padding: 4px;
+              border-radius: 4px;
+              width: 28px;
+              height: 28px;
+              display: flex;
+              justify-content: center;
+              align-items: center;
+              box-sizing: border-box;
+            }
+          }
+          .pipeline {
+            color: #8c8c8c;
+            padding: 0 0 0 16px;
+            height: 20px;
+          }
+        }
+      }
+    }
+  }
 
   h1 {
     font-size: 22px;
@@ -22,9 +91,6 @@
   .right {
     display: flex;
     justify-content: flex-end;
-    margin-bottom: 35px;
-    margin-left: 830px;
-    margin-top: 30px;
 
     select {
       padding: 8px;
@@ -46,6 +112,8 @@
 
     .heading {
       display: flex;
+      justify-content: space-between;
+      align-items: center;
     }
 
     p {
@@ -54,14 +122,11 @@
 
     .salesorder-invoice-list {
       background: #fff;
-      border-radius: 10px;
-      // padding: 15px;
-      box-shadow: 0px 2px 10px rgba(0, 0, 0, 0.1);
+      border-top: 1px solid #d9d9d9;
 
       table {
         width: 100%;
         border-collapse: collapse;
-        border: 1px solid #dfe0e0;
 
         thead {
           th {
@@ -84,6 +149,7 @@
             padding: 10px;
             text-wrap: nowrap;
             border-bottom: 1px solid #d9d9d9;
+            text-align: center;
 
             .status {
               display: inline-block;
@@ -112,6 +178,18 @@
           }
         }
       }
+    }
+  }
+
+  .custom_logo {
+    width: auto;
+    height: auto;
+    display: flex;
+    align-items: center;
+    font-weight: 600;
+    img {
+      width: 50px;
+      height: auto;
     }
   }
 
