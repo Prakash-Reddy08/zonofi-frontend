@@ -18,6 +18,7 @@ export const bankAccountsConfig: Record<any, ColumnConfig> = {
   },
   cfa: {
     name: 'CFA',
+    field: 'avatarNameStatus'
   },
   actions: {
     name: 'Actions',
