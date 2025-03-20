@@ -50,19 +50,19 @@ export const BankSelection: React.FC<BankSelectionProps> = ({
 }) => {
   const setBank = (id: string) => {
     if (selectedBank === id) {
-      setSelectedBank('')
+      setSelectedBank('');
     } else {
-      setSelectedBank(id)
+      setSelectedBank(id);
     }
-  }
+  };
 
   const setUpi = (id: string) => {
-   if (selectedUPI === id) {
-    setSelectedUPI('')
-   } else {
-    setSelectedUPI(id)
-   }
-  }
+    if (selectedUPI === id) {
+      setSelectedUPI('');
+    } else {
+      setSelectedUPI(id);
+    }
+  };
 
   return (
     <div className="container">
@@ -74,35 +74,33 @@ export const BankSelection: React.FC<BankSelectionProps> = ({
           fontStyle="regular"
           className="title"
         />
-        {upiAccounts.map((upi) => (
-          <div
-            key={upi.id}
-            className={`upiItem ${selectedUPI === upi.id ? 'selected' : ''}`}
-          >
-            {selectedUPI === upi.id ? (
-              <img
-                src={SHARED_SVGS.BulletIcon}
-                alt=""
-                className="pointer"
-                onClick={() => setUpi(upi.id)}
-              />
-            ) : (
-              <img
-                src={SHARED_SVGS.BulletDefault}
-                alt=""
-                className="pointer"
-                onClick={() => setUpi(upi.id)}
-              />
-            )}
+        <div style={{ height: '98%', overflow: 'scroll' }}>
+          {upiAccounts.map((upi) => (
             <div
-              className="image-avatar"
-              onClick={() => setUpi(upi.id)}
+              key={upi.id}
+              className={`upiItem ${selectedUPI === upi.id ? 'selected' : ''}`}
             >
-              <img src={SHARED_PNGS.QRAvatar} alt="" />
-            </div>
+              {selectedUPI === upi.id ? (
+                <img
+                  src={SHARED_SVGS.BulletIcon}
+                  alt=""
+                  className="pointer"
+                  onClick={() => setUpi(upi.id)}
+                />
+              ) : (
+                <img
+                  src={SHARED_SVGS.BulletDefault}
+                  alt=""
+                  className="pointer"
+                  onClick={() => setUpi(upi.id)}
+                />
+              )}
+              <div className="image-avatar" onClick={() => setUpi(upi.id)}>
+                <img src={SHARED_PNGS.QRAvatar} alt="" />
+              </div>
 
-            <div className="upiDetails" onClick={() => setUpi(upi.id)}>
-              {/* <div className="upiHeader">
+              <div className="upiDetails" onClick={() => setUpi(upi.id)}>
+                {/* <div className="upiHeader">
                 {upi.default && (
                   <GetString text="Default" className="defaultBadge" />
                 )}
@@ -110,81 +108,84 @@ export const BankSelection: React.FC<BankSelectionProps> = ({
                   <GetString text="Verified" className="verifiedBadge" />
                 )}
               </div> */}
-              <GetString
-                text={upi.name}
-                fontStyle="semibold"
-                className="upiName"
-              />
-              <GetString text={upi.upiId} fontColor="gray" className="upiId" />
+                <GetString
+                  text={upi.name}
+                  fontStyle="semibold"
+                  className="upiName"
+                />
+                <GetString
+                  text={upi.upiId}
+                  fontColor="gray"
+                  className="upiId"
+                />
+              </div>
+              <div style={{ marginLeft: 'auto', cursor: 'pointer' }}>
+                <KebabMenu options={upiActions} CamId={upi.id} />
+              </div>
             </div>
-            <div style={{ marginLeft: 'auto', cursor: 'pointer' }}>
-              <KebabMenu options={upiActions} CamId={upi.id} />
-            </div>
-          </div>
-        ))}
+          ))}
+        </div>
       </div>
 
       {/* Bank Account Section */}
       <div className="section">
         <GetString text="Bank Account" fontSize="12px" className="title" />
-        {bankAccounts.map((bank) => (
-          <div
-            key={bank.id}
-            className={`bankItem ${selectedBank === bank.id ? 'selected' : ''}`}
-          >
-            {selectedBank === bank.id ? (
-              <img
-                src={SHARED_SVGS.BulletIcon}
-                alt=""
-                className="pointer"
-                onClick={() => setBank(bank.id)}
-              />
-            ) : (
-              <img
-                src={SHARED_SVGS.BulletDefault}
-                alt=""
-                className="pointer"
-                onClick={() => setBank(bank.id)}
-              />
-            )}
-
+        <div style={{ height: '98%', overflow: 'scroll' }}>
+          {bankAccounts.map((bank) => (
             <div
-              className="image-avatar"
-              onClick={() => setBank(bank.id)}
+              key={bank.id}
+              className={`bankItem ${
+                selectedBank === bank.id ? 'selected' : ''
+              }`}
             >
-              <img src={SHARED_PNGS.BankAvatar} alt="" />
-            </div>
-
-            <div
-              className="bankDetails"
-              onClick={() => setBank(bank.id)}
-            >
-              <div className="bankHeader">
-                <GetString
-                  text={bank.bankName}
-                  fontStyle="bold"
-                  className="bankName"
+              {selectedBank === bank.id ? (
+                <img
+                  src={SHARED_SVGS.BulletIcon}
+                  alt=""
+                  className="pointer"
+                  onClick={() => setBank(bank.id)}
                 />
-                {/* {bank.default && (
+              ) : (
+                <img
+                  src={SHARED_SVGS.BulletDefault}
+                  alt=""
+                  className="pointer"
+                  onClick={() => setBank(bank.id)}
+                />
+              )}
+
+              <div className="image-avatar" onClick={() => setBank(bank.id)}>
+                <img src={SHARED_PNGS.BankAvatar} alt="" />
+              </div>
+
+              <div className="bankDetails" onClick={() => setBank(bank.id)}>
+                <div className="bankHeader">
+                  <GetString
+                    text={bank.bankName}
+                    fontStyle="bold"
+                    className="bankName"
+                  />
+                  {/* {bank.default && (
                   <GetString text="Default" className="defaultBadge" />
                 )} */}
+                </div>
+                <GetString
+                  text={bank.accountName}
+                  fontStyle="semibold"
+                  className="accountName"
+                />
+                <GetString
+                  text={`${bank.accountNumber} • ${bank.branchCode}`}
+                  fontColor="gray"
+                  className="accountInfo"
+                />
               </div>
-              <GetString
-                text={bank.accountName}
-                fontStyle="semibold"
-                className="accountName"
-              />
-              <GetString
-                text={`${bank.accountNumber} • ${bank.branchCode}`}
-                fontColor="gray"
-                className="accountInfo"
-              />
+              <div style={{ marginLeft: 'auto', cursor: 'pointer' }}>
+                <KebabMenu options={bankActions} CamId={bank.id} />
+              </div>
             </div>
-            <div style={{ marginLeft: 'auto', cursor: 'pointer' }}>
-              <KebabMenu options={bankActions} CamId={bank.id} />
-            </div>
-          </div>
-        ))}
+          ))}
+        </div>
       </div>
     </div>
   );

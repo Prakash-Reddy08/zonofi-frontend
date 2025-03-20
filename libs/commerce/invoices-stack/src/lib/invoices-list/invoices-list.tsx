@@ -15,7 +15,13 @@ import {
 } from '@zonofi/shared';
 import { SVGS, ToastType } from '@zonofi/commerce-design-system';
 import { useReactTableCell } from '@zonofi/seller-utilities';
-import { Invoice, ColumnKey, ColumnConfig, dispatch, updateChatActionDrawer } from '@zonofi/seller-rtk-store';
+import {
+  Invoice,
+  ColumnKey,
+  ColumnConfig,
+  dispatch,
+  updateChatActionDrawer,
+} from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import { CheckboxNavigate } from '@zonofi/shared';
 import _ from 'lodash';
@@ -31,6 +37,19 @@ interface Loaders {
   pdf: boolean;
   message: boolean;
   id: string;
+}
+
+export interface CustomerDetails_ {
+  customerId?: string;
+  customerName?: string;
+  pendingAmount: string;
+  invoices: {
+    invoiceDate: string;
+    amount: number;
+    inviteId: string;
+    invoiceId: string;
+    docNumber: string;
+  }[];
 }
 
 interface InvoicesListProps {
@@ -61,6 +80,7 @@ interface InvoicesListProps {
   >;
   bulkInvoiceDownload: boolean;
   bulkSendPaymentRequest: boolean;
+  setCustomerDetails: React.Dispatch<React.SetStateAction<CustomerDetails_>>;
 }
 
 export interface ToastObj {
@@ -82,6 +102,7 @@ export const InvoicesList: React.FC<InvoicesListProps> = ({
   setPaymentReqPayloadDetails,
   bulkInvoiceDownload,
   bulkSendPaymentRequest,
+  setCustomerDetails,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -262,7 +283,7 @@ export const InvoicesList: React.FC<InvoicesListProps> = ({
                   type: ChatActionType.VIEW_INVOICE,
                   entityId: item?.id,
                   customerId: item?.inviteId,
-                  onClickNavigation: () => { },
+                  onClickNavigation: () => {},
                 })
               );
               // handleNavigate(item?.id);
@@ -298,13 +319,20 @@ export const InvoicesList: React.FC<InvoicesListProps> = ({
             docNumber={item.docNumber}
             selectedInvoiceIds={selectedInvoiceIds}
             onOpenSendPRDrawer={() => {
-              setCustomerName(item.customerName);
-              setPaymentReqPayloadDetails({
-                amount: item.invoiceAmount,
-                inviteId: item.inviteId,
-                invoiceId: item.id,
-                docNumber: item.docNumber,
-                invoiceDate: item.createdDate,
+              const amount = item?.invoiceAmount - item?.paidAmount;
+              setCustomerDetails({
+                customerId: item?.id,
+                customerName: item?.customerName,
+                pendingAmount: amount?.toString(),
+                invoices: [
+                  {
+                    invoiceDate: item?.invoiceDate,
+                    amount: item?.invoiceAmount,
+                    inviteId: item?.inviteId,
+                    invoiceId: item?.invoicesId ?? '',
+                    docNumber: item?.docNumber,
+                  },
+                ],
               });
             }}
             downLoadOptions={{

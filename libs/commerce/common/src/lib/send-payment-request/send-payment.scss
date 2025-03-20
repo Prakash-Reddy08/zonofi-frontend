@@ -3,7 +3,6 @@ main.send-payment {
     display: flex;
     flex-direction: column;
     gap: 12px;
-    max-height: 76vh;
     margin: 0 16px 16px 16px;
     flex: 1;
 
@@ -23,6 +22,7 @@ main.send-payment {
       height: 100%;
       display: flex;
       flex-direction: column;
+      flex: 1;
 
       .header-card {
         display: flex;
@@ -121,18 +121,18 @@ main.send-payment {
       .payment-list {
        flex: 1;
        display: flex;
+       max-height: 43vh;
         .container {
           display: flex;
           justify-content: space-between;
           padding: 20px;
           padding-top: 0px;
+          padding-bottom: 0px;
           flex: 1;
         }
         
         .section {
           width: 45%;
-          height: 68%;
-          overflow: scroll;
           background: #fff;
           border-radius: 8px;
           padding: 15px;
