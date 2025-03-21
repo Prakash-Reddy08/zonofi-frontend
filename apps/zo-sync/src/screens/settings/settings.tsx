@@ -20,6 +20,7 @@ export const Settings: React.FC = () => {
     vouchersAlterId,
     productHideAlterId,
     customerHideAlterId,
+    voucherCustomerHideAlterId,
     erpColumnMapping,
     isAllMapped,
     Mapped,
@@ -99,6 +100,7 @@ export const Settings: React.FC = () => {
                   latestAuditLogDate={config.latestAuditLogDate}
                   productHideAlterId={productHideAlterId}
                   customerHideAlterId={customerHideAlterId}
+                  voucherCustomerHideAlterId={voucherCustomerHideAlterId}
                 />
               ) : (
                 <CustomConfiguration

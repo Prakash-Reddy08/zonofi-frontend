@@ -21,6 +21,7 @@ interface Props {
   vouchersAlterId: boolean;
   productHideAlterId: boolean;
   customerHideAlterId: boolean;
+  voucherCustomerHideAlterId: boolean;
   isChanged: boolean;
   latestAuditLogDate: Date | null;
 }
@@ -42,6 +43,7 @@ const TallyConfiguration: React.FC<Props> = ({
   vouchersAlterId,
   productHideAlterId,
   customerHideAlterId,
+  voucherCustomerHideAlterId,
   isChanged,
   latestAuditLogDate,
 }) => {
@@ -202,7 +204,7 @@ const TallyConfiguration: React.FC<Props> = ({
                 />
               </div>
             )}
-            {!customerHideAlterId && (
+            {!voucherCustomerHideAlterId && (
               <div className="form-group">
                 <label htmlFor="startDate">Voucher Customer Start Date:</label>
                 {/* <span className="semiCol">:</span> */}
@@ -333,7 +335,7 @@ const TallyConfiguration: React.FC<Props> = ({
               </div>
 
               <div className="form-group">
-                <label htmlFor="voucherAlterId">
+                <label htmlFor="voucherCustomerAlterId">
                   Vouchers Customers Alter ID:
                 </label>
                 <input

@@ -1189,25 +1189,25 @@ export default class App {
     });
 
     ipcMain.handle('setAlterId4', (event, { workspaceId }) => {
-      console.log('called setAlterId');
+      console.log('called setAlterId4');
       const savedPreferences = loadPreferences();
 
       console.log('savedPreferences: ', savedPreferences);
 
       if (
-        savedPreferences?.VOUCHERS_CUSTOMERS_ALTERID &&
-        savedPreferences?.VOUCHERS_CUSTOMERS_ALTERID[workspaceId]
+        savedPreferences?.TEMP_VOUCHERS_CUSTOMERS_ALTERID &&
+        savedPreferences?.TEMP_VOUCHERS_CUSTOMERS_ALTERID[workspaceId]
       ) {
         console.log(
           'savedPreferences?.VOUCHERS_CUSTOMERS_ALTERID: ',
-          savedPreferences?.VOUCHERS_CUSTOMERS_ALTERID
+          savedPreferences?.TEMP_VOUCHERS_CUSTOMERS_ALTERID
         );
         savePreferences({
           ...savedPreferences,
           VOUCHERS_CUSTOMERS_ALTERID: {
             ...savedPreferences.VOUCHERS_CUSTOMERS_ALTERID,
             [workspaceId]:
-              savedPreferences?.VOUCHERS_CUSTOMERS_ALTERID[workspaceId],
+              savedPreferences?.TEMP_VOUCHERS_CUSTOMERS_ALTERID[workspaceId],
           },
         });
       }

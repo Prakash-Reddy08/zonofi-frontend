@@ -28,6 +28,7 @@ export const useSettings = () => {
   const [vouchersAlterId, setVouchersAlterId] = useState(null);
   const [productHideAlterId, setProductHideAlterId] = useState(null);
   const [customerHideAlterId, setCustomerHideAlterId] = useState(null);
+  const [voucherCustomerHideAlterId,setVoucherCustomerHideAlterId] = useState(null);
   const [erpColumnMapping] = useGetErpColumnMappingMutation();
   const [isAllMapped, setIsAllMapped] = useState(false);
   const [Mapped, setMapped] = useState(false);
@@ -97,6 +98,9 @@ export const useSettings = () => {
 
       setCustomerHideAlterId(
         Number(pref?.CUSTOMER_ALTERID?.[workspaceId]) || null
+      );
+      setVoucherCustomerHideAlterId(
+        Number(pref?.VOUCHERS_CUSTOMERS_ALTERID?.[workspaceId]) || null
       );
       setVouchersAlterId(Number(pref?.VOUCHERS_ALTERID?.[workspaceId]) || null);
 
@@ -496,6 +500,7 @@ export const useSettings = () => {
     vouchersAlterId,
     productHideAlterId,
     customerHideAlterId,
+    voucherCustomerHideAlterId,
     erpColumnMapping,
     isAllMapped,
     Mapped,

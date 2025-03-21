@@ -22,6 +22,7 @@ declare global {
       setAlterId1: ({ workspaceId }) => Promise<any>;
       setAlterId2: ({ workspaceId }) => Promise<any>;
       setAlterId3: ({ workspaceId }) => Promise<any>;
+      setAlterId4: ({ workspaceId }) => Promise<any>
       saveSalesOrdersCSV: (event: string, data: any) => Promise<{ success: boolean; filePath?: string }>;
     };
   }
