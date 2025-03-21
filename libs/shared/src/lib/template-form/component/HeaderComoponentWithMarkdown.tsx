@@ -393,7 +393,9 @@ export const HeaderComponentWithMarkdown: React.FC<{
                               lineHeight: '14x',
                             }}
                           >
-                            {`${uploadedFile?.type} ${uploadedFile?.size}`}
+                            {`${uploadedFile?.file?.type?.split('/')[1]} ${
+                              uploadedFile?.size
+                            } MB`}
                           </div>
                         </div>
                       )}
