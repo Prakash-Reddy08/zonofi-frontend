@@ -27,19 +27,24 @@ import { Languages, TemplateCategory } from '@zonofi/seller-rtk-store';
 import { SHARED_SVGS } from '../assets';
 import { CustomSvg } from '../custom-svg/custom-svg';
 import { MediaPreview } from './components/media-preview';
+import { FileUploadOutput } from '@zonofi/common';
 
 interface TemplatePreviewProps {
   wabaUser?: string;
   headerMedia: {
     url: string;
-    type: 'image' | 'video' | 'document';
+    type: File['type'];
     file: File | null;
   } | null;
+  uploadedFile: FileUploadOutput | any | undefined;
+  isFileLoading: boolean;
 }
 
 export const TemplatePreview: React.FC<TemplatePreviewProps> = ({
   wabaUser,
   headerMedia,
+  uploadedFile,
+  isFileLoading,
 }) => {
   // Redux states
   const templateName = useAppSelector(getTemplateName);
@@ -64,9 +69,35 @@ export const TemplatePreview: React.FC<TemplatePreviewProps> = ({
     (component) => component.type === 'BUTTONS'
   ) as ButtonsComponent;
 
+  const shouldHaveMinPadding = () => {
+    const hasNonEmptyNonTextHeader =
+      headerComponent?.format &&
+      headerComponent.format !== 'TEXT' &&
+      headerComponent?.example?.header_handle?.length &&
+      headerComponent?.example?.header_handle?.length > 0;
+    const hasNoBody = !bodyComponent?.text?.length;
+    const hasNoFooter = !footerComponent?.text?.length;
+    const noContent = !(
+      headerComponent ||
+      bodyComponent ||
+      footerComponent ||
+      buttonsComponent
+    );
+
+    return (hasNonEmptyNonTextHeader && hasNoBody && hasNoFooter) || noContent;
+  };
+
   useEffect(() => {
     console.log('Updated BodyComponent : ', bodyComponent);
   }, [bodyComponent]);
+
+  useEffect(() => {
+    console.log('Updated HeaderComponent : ', headerComponent);
+  }, [headerComponent]);
+
+  useEffect(() => {
+    console.log('Uploaded File : ', { uploadedFile });
+  }, [uploadedFile]);
 
   return (
     // <>
@@ -97,12 +128,7 @@ export const TemplatePreview: React.FC<TemplatePreviewProps> = ({
       <div className="primary-font-regular template-preview-container-body">
         <div
           className="template-preview-container-body-template"
-          style={
-            headerComponent?.format !== 'TEXT' &&
-            (!bodyComponent?.text || !bodyComponent?.example)
-              ? { paddingTop: '4px' }
-              : { paddingTop: '12px' }
-          }
+          style={{ paddingTop: shouldHaveMinPadding() ? '4px' : '12px' }}
         >
           {/* Header Component */}
           {headerComponent &&
@@ -148,7 +174,7 @@ export const TemplatePreview: React.FC<TemplatePreviewProps> = ({
           {/* Footer Component - Add content check if needed */}
           {footerComponent?.text?.length > 0 && (
             <div className="template-preview-container-body-template-footer">
-              {footerComponent.text}
+              {parseBodyText(footerComponent.text)}
             </div>
           )}
 

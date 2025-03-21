@@ -37,6 +37,8 @@ import { shallowEqual } from 'react-redux';
 import { ZoInputText, ZoInputTextArea, ZoSelect } from '@zonofi/zo-components';
 import { SHARED_SVGS } from '../assets';
 import { HeaderComponentWithMarkdown } from './component/HeaderComoponentWithMarkdown';
+import { FooterComponentWithMarkdown } from './component/FooterComponentWithMarkdown';
+import { FileUploadOutput } from '@zonofi/common';
 
 interface TemplateFormProps {
   wabaTemplateDrawer: {
@@ -50,16 +52,20 @@ interface TemplateFormProps {
   templateItemData?: any;
   headerMedia: {
     url: string;
-    type: 'image' | 'video' | 'document';
+    type: File['type'];
     file: File | null;
   } | null;
   setHeaderMedia: React.Dispatch<
     React.SetStateAction<{
       url: string;
-      type: 'image' | 'video' | 'document';
+      type: File['type'];
       file: File | null;
     } | null>
   >;
+  uploadedFile: FileUploadOutput | any | undefined;
+  setUploadedFile: (files: FileUploadOutput | any | undefined) => void;
+  isFileLoading: boolean;
+  setIsFileLoading: (arg: boolean) => void;
 }
 
 enum ComponentTypeEnum {
@@ -138,6 +144,10 @@ export const TemplateForm: React.FC<TemplateFormProps> = ({
   templateItemData,
   headerMedia,
   setHeaderMedia,
+  uploadedFile,
+  setUploadedFile,
+  isFileLoading,
+  setIsFileLoading,
 }) => {
   const [headerUrl, setHeaderUrl] = useState<string | null>(null);
   const [newButtonText, setNewButtonText] = useState<string | null>(null);
@@ -185,6 +195,17 @@ export const TemplateForm: React.FC<TemplateFormProps> = ({
     dispatch(updateTemplateComponents(updatedComponents));
   };
 
+  const handleAddFooterComponent = (value: string) => {
+    const newComponent = {
+      type: ComponentTypeEnum.FOOTER,
+      text: value,
+    } as FooterComponent;
+
+    const updatedComponents = [...components, newComponent] as ComponentType[];
+
+    dispatch(updateTemplateComponents(updatedComponents));
+  };
+
   const handleComponentChange = (
     componentType: ComponentTypeEnum,
     field: string,
@@ -212,7 +233,9 @@ export const TemplateForm: React.FC<TemplateFormProps> = ({
       dispatch(updateTemplateComponents(updatedComponents));
     } else {
       if (field === 'text' && typeof value === 'string') {
-        handleAddHeaderComponent('TEXT', value);
+        componentType === ComponentTypeEnum.HEADER
+          ? handleAddHeaderComponent('TEXT', value)
+          : handleAddFooterComponent(value);
       } else {
         handleAddHeaderComponent('IMAGE', value);
       }
@@ -329,15 +352,13 @@ export const TemplateForm: React.FC<TemplateFormProps> = ({
     dispatch(updateTemplateComponents(updatedComponents));
   };
 
-  const removeHeaderExample = (exampleIndex: number) => {
+  const removeHeaderExample = () => {
     const updatedComponents = components?.map((component) => {
       if (component?.type === ComponentTypeEnum.HEADER) {
         return {
           ...component,
           example: {
-            header_handle: (component?.example?.header_handle || []).filter(
-              (_, i) => i !== exampleIndex
-            ),
+            header_handle: [],
           },
         };
       }
@@ -464,6 +485,14 @@ export const TemplateForm: React.FC<TemplateFormProps> = ({
   };
 
   useEffect(() => {
+    if (uploadedFile && uploadedFile?.uri) {
+      handleURLChange(ComponentTypeEnum.HEADER, {
+        header_handle: [uploadedFile?.uri],
+      });
+    }
+  }, [uploadedFile]);
+
+  useEffect(() => {
     console.log('addBodyExample called : New Component : ', components);
   }, [addBodyExample]);
 
@@ -494,29 +523,10 @@ export const TemplateForm: React.FC<TemplateFormProps> = ({
     return [];
   };
 
-  const handleFileUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
-    if (!event.target.files?.[0]) return;
-
-    const file = event.target.files[0];
-    const fileType = file.type.split('/')[0]; // 'image', 'video', etc.
-    const validTypes = ['image', 'video', 'application'];
-
-    if (!validTypes.includes(fileType)) {
-      alert('Unsupported file type');
-      return;
-    }
-
-    const fileUrl = URL.createObjectURL(file);
-
-    setHeaderMedia({
-      url: fileUrl,
-      type: fileType as 'image' | 'video' | 'document',
-      file,
-    });
-
-    // Update your components state
+  // Update your url link.
+  const handleFileUpload = async () => {
     handleURLChange(ComponentTypeEnum.HEADER, {
-      header_handle: [fileUrl],
+      header_handle: [uploadedFile?.uri],
     });
   };
 
@@ -538,7 +548,7 @@ export const TemplateForm: React.FC<TemplateFormProps> = ({
 
   const foundComponentFooter = useMemo(() => {
     return components.find((c) => c.type === ComponentTypeEnum.FOOTER);
-  }, [components]);
+  }, [components]) as FooterComponent;
 
   // 4. Cleanup Blob URLs when component unmounts
   useEffect(() => {
@@ -876,23 +886,6 @@ export const TemplateForm: React.FC<TemplateFormProps> = ({
           </div>
         </div>
 
-        {/* Body Component */}
-        <BodyComponentWithMarkdown
-          componentIndex={components.findIndex(
-            (c) => c.type === ComponentTypeEnum.BODY
-          )}
-          isComponentDisabled={isComponentDisabled}
-          isViewMode={isViewMode}
-          templateLanguage={templateLanguage}
-          foundComponentBody={foundComponentBody}
-          handleTextChange={handleTextChange}
-          handleBodyExampleChange={handleBodyExampleChange}
-          addBodyExample={addBodyExample}
-          removeBodyExample={removeBodyExample}
-          getExamples={getExamples}
-          components={components}
-        />
-
         {/* Header Component */}
         <HeaderComponentWithMarkdown
           componentIndex={components.findIndex(
@@ -910,6 +903,28 @@ export const TemplateForm: React.FC<TemplateFormProps> = ({
           components={components}
           handleFileUpload={handleFileUpload}
           handleURLChange={handleURLChange}
+          uploadedFile={uploadedFile}
+          setUploadedFile={setUploadedFile}
+          isFileLoading={isFileLoading}
+          setIsFileLoading={setIsFileLoading}
+          setHeaderMedia={setHeaderMedia}
+        />
+
+        {/* Body Component */}
+        <BodyComponentWithMarkdown
+          componentIndex={components.findIndex(
+            (c) => c.type === ComponentTypeEnum.BODY
+          )}
+          isComponentDisabled={isComponentDisabled}
+          isViewMode={isViewMode}
+          templateLanguage={templateLanguage}
+          foundComponentBody={foundComponentBody}
+          handleTextChange={handleTextChange}
+          handleBodyExampleChange={handleBodyExampleChange}
+          addBodyExample={addBodyExample}
+          removeBodyExample={removeBodyExample}
+          getExamples={getExamples}
+          components={components}
         />
         {/* <Grid item xs={12}>
           <Box mb={3} p={2} border={1} borderColor="divider" borderRadius={1}>
@@ -1059,7 +1074,17 @@ export const TemplateForm: React.FC<TemplateFormProps> = ({
             )}
           </Box>
         </Grid> */}
-
+        <FooterComponentWithMarkdown
+          componentIndex={components.findIndex(
+            (c) => c.type === ComponentTypeEnum.FOOTER
+          )}
+          isComponentDisabled={isComponentDisabled}
+          isViewMode={isViewMode}
+          templateLanguage={templateLanguage}
+          foundComponentFooter={foundComponentFooter}
+          handleTextChange={handleTextChange}
+          components={components}
+        />
         {/* Footer Component */}
         {/* <Grid item xs={12}>
           <Box mb={3} p={2} border={1} borderColor="divider" borderRadius={1}>
