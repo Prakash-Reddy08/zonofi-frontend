@@ -3,12 +3,12 @@ import { View, StatusBar, ScrollView, RefreshControl } from 'react-native';
 import {
   getUserData,
   ConfigModule,
-  getWorkspaceId,
+  getWorkspaceId,                                            
   useAppSelector,
   useGetLoggedInUserType,
   useLazyGetConfigDetailsQuery,
   getNotifyOrderStatus,
-  getActiveVisitId,
+  getActiveVisitId,                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               
   useLazyGetAllLocationsQuery,
   dispatch,
   updateHasDefaultCfas,
@@ -55,7 +55,7 @@ export const HomeScreen: React.FC<
   const [fetchCFAsLoaction, fetchCFAsLoactionResponse] =
     useLazyGetAllLocationsQuery();
   const [fetchConfigDetails] = useLazyGetConfigDetailsQuery();
-  const isBuyer = loggedInUserType === 'distributor';
+  const isBuyer = loggedInUserType === InviteUserType.DISTRIBUTOR;
   const activeVisitId = useAppSelector(getActiveVisitId);
   const { headerText, subHeaderText } = useGetHeaderText();
   const [refreshing, setRefreshing] = React.useState(false);

@@ -74,6 +74,7 @@ export const useSalesHomeData = (
   const prevDateRangeRef = useRef<DateRangeInString | null>(null);
 
   const fetchSalesHomeApis = useCallback(async () => {
+    setIsLoading(true);
     const payload = {
       startDate: moment(dateRange.startDate).format('YYYY-MM-DD').toString(),
       endDate: moment(dateRange.endDate).format('YYYY-MM-DD').toString(),
@@ -107,91 +108,64 @@ export const useSalesHomeData = (
       }
     };
 
-    const results = await Promise.allSettled([
-      fetchConfigDetails({
-        workspaceId,
-        module: ConfigModule.FIELD_AUTOMATION,
-        rollback: false,
-      }),
-      fetchClockInHistory(),
-      fetchTodayCheckInHistory({
-        sellerWorkspaceId: String(workspaceId),
-        isActive: true,
-      }),
-      fetchVisits({
-        ...payload,
-        isSeller: false,
-      }),
-      fetchTripStockListData(),
-      fetchSalesLeaderBoard({ ...payload, pageNo: 1, pageSize: 3 }),
-      fetchSalesOrderReport(payload),
-      fetchSalesInvoicesReport(payload),
-      fetchPaymentsOrderReport(payload),
-      fetchCustomerByTopOrderValue({
-        ...payload,
-        sortBy: 'purchaseValue',
-        limit: 10,
-        sortDirection: SortDirection.DESCENDING,
-      }),
-      fetchCustomerByBottomOrderValue({
-        ...payload,
-        sortBy: 'purchaseValue',
-        limit: 10,
-        sortDirection: SortDirection.ASCENDING,
-      }),
-    ]);
+    try {
+      const [
+        configDetails,
+        clockInHistory,
+        checkInHistory,
+        visits,
+        tripStockListData,
+        salesLeaderBoard,
+        salesOrderReport,
+        salesInvoicesReport,
+        paymentsOrderReport,
+        customerByTopOrderValue,
+        customerByBottomOrderValue,
+      ] = await Promise.all([
+        fetchConfigDetails({
+          workspaceId,
+          module: ConfigModule.FIELD_AUTOMATION,
+          rollback: false,
+        }).unwrap(),
+        fetchClockInHistory(),
+        fetchTodayCheckInHistory({
+          sellerWorkspaceId: String(workspaceId),
+          isActive: true,
+        }).unwrap(),
+        fetchVisits({ ...payload, isSeller: false }).unwrap(),
+        fetchTripStockListData(),
+        fetchSalesLeaderBoard({ ...payload, pageNo: 1, pageSize: 3 }).unwrap(),
+        fetchSalesOrderReport(payload).unwrap(),
+        fetchSalesInvoicesReport(payload).unwrap(),
+        fetchPaymentsOrderReport(payload).unwrap(),
+        fetchCustomerByTopOrderValue({
+          ...payload,
+          sortBy: 'purchaseValue',
+          limit: 10,
+          sortDirection: SortDirection.DESCENDING,
+        }).unwrap(),
+        fetchCustomerByBottomOrderValue({
+          ...payload,
+          sortBy: 'purchaseValue',
+          limit: 10,
+          sortDirection: SortDirection.ASCENDING,
+        }).unwrap(),
+      ]);
 
-    const newData: SalesHomeData = {
-      visitsResponseData: null,
-      salesLeaderBoardData: null,
-      salesOrderReportData: null,
-      salesInvoicesReportData: null,
-      paymentsOrderReportData: null,
-      customerByTopOrderValue: null,
-      customerByBottomOrderValue: null,
-    };
-
-    results.forEach((result, index) => {
-      if (result.status === 'fulfilled') {
-        switch (index) {
-          case 3:
-            newData.visitsResponseData = result.value?.data as VisitsRes;
-            break;
-          case 5:
-            newData.salesLeaderBoardData = result.value
-              ?.data as SalesLeaderBoardRes;
-            break;
-          case 6:
-            newData.salesOrderReportData = result.value
-              ?.data as SalesOrdersReportRes;
-            break;
-          case 7:
-            newData.salesInvoicesReportData = result.value
-              ?.data as SalesInvoicesReportRes;
-            break;
-          case 8:
-            newData.paymentsOrderReportData = result.value
-              ?.data as SalesPaymentsReportRes;
-            break;
-          case 9:
-            newData.customerByTopOrderValue = result.value
-              ?.data as CustomerByOrderValueRes;
-            break;
-          case 10:
-            newData.customerByBottomOrderValue = result.value
-              ?.data as CustomerByOrderValueRes;
-            break;
-          default:
-            break;
-        }
-        setIsLoading(false);
-      } else {
-        setIsLoading(false);
-        console.error(`Report ${index + 1} failed:`, result.reason);
-      }
-    });
-
-    setData(newData);
+      setData({
+        visitsResponseData: visits,
+        salesLeaderBoardData: salesLeaderBoard,
+        salesOrderReportData: salesOrderReport,
+        salesInvoicesReportData: salesInvoicesReport,
+        paymentsOrderReportData: paymentsOrderReport,
+        customerByTopOrderValue: customerByTopOrderValue,
+        customerByBottomOrderValue: customerByBottomOrderValue,
+      });
+    } catch (error) {
+      console.error('Error fetching sales home data:', error);
+    } finally {
+      setTimeout(() => setIsLoading(false), 500);
+    }
   }, [dateRange, teamMemberId, tripId]);
 
   useFocusEffect(
