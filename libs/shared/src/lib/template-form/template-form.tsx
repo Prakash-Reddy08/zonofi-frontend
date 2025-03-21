@@ -36,6 +36,7 @@ import {
 import { shallowEqual } from 'react-redux';
 import { ZoInputText, ZoInputTextArea, ZoSelect } from '@zonofi/zo-components';
 import { SHARED_SVGS } from '../assets';
+import { HeaderComponentWithMarkdown } from './component/HeaderComoponentWithMarkdown';
 
 interface TemplateFormProps {
   wabaTemplateDrawer: {
@@ -47,6 +48,18 @@ interface TemplateFormProps {
   updatedJson: any;
   templateName?: string;
   templateItemData?: any;
+  headerMedia: {
+    url: string;
+    type: 'image' | 'video' | 'document';
+    file: File | null;
+  } | null;
+  setHeaderMedia: React.Dispatch<
+    React.SetStateAction<{
+      url: string;
+      type: 'image' | 'video' | 'document';
+      file: File | null;
+    } | null>
+  >;
 }
 
 enum ComponentTypeEnum {
@@ -76,9 +89,9 @@ interface BodyComponent {
 
 interface HeaderComponent {
   type: ComponentTypeEnum.HEADER;
-  format: 'TEXT' | 'IMAGE' | 'VIDEO' | 'AUDIO' | 'DOCUMENT';
+  format: 'TEXT' | 'IMAGE' | 'VIDEO' | 'LOCATION' | 'DOCUMENT';
   text?: string;
-  example: { header_handle: string[] };
+  example?: { header_handle: string[] };
 }
 
 interface FooterComponent {
@@ -123,6 +136,8 @@ export const TemplateForm: React.FC<TemplateFormProps> = ({
   updatedJson,
   templateDetails,
   templateItemData,
+  headerMedia,
+  setHeaderMedia,
 }) => {
   const [headerUrl, setHeaderUrl] = useState<string | null>(null);
   const [newButtonText, setNewButtonText] = useState<string | null>(null);
@@ -153,21 +168,55 @@ export const TemplateForm: React.FC<TemplateFormProps> = ({
     dispatch(updateTemplateCategory(value));
   };
 
+  const handleAddHeaderComponent = (
+    format: HeaderComponent['format'],
+    value: string
+  ) => {
+    const newComponent = {
+      type: ComponentTypeEnum.HEADER,
+      format: format,
+      ...(format === 'TEXT'
+        ? { text: value }
+        : { example: { header_handle: [`${value}`] } }),
+    } as HeaderComponent;
+
+    const updatedComponents = [...components, newComponent] as ComponentType[];
+
+    dispatch(updateTemplateComponents(updatedComponents));
+  };
+
   const handleComponentChange = (
     componentType: ComponentTypeEnum,
     field: string,
     value: any
   ) => {
-    const updatedComponents = components?.map((component, index) => {
-      if (component?.type === componentType) {
-        return {
-          ...component,
-          [field]: value,
-        };
+    console.log(
+      'Handle Text Change called hanleComponents change with componentType and field and value : ',
+      componentType,
+      field,
+      value
+    );
+    const exisingComponent = components?.find(
+      (component) => component?.type === componentType
+    );
+    if (exisingComponent) {
+      const updatedComponents = components?.map((component, index) => {
+        if (component?.type === componentType) {
+          return {
+            ...component,
+            [field]: value,
+          };
+        }
+        return component;
+      });
+      dispatch(updateTemplateComponents(updatedComponents));
+    } else {
+      if (field === 'text' && typeof value === 'string') {
+        handleAddHeaderComponent('TEXT', value);
+      } else {
+        handleAddHeaderComponent('IMAGE', value);
       }
-      return component;
-    });
-    dispatch(updateTemplateComponents(updatedComponents));
+    }
   };
 
   const handleTextChange = (
@@ -175,6 +224,13 @@ export const TemplateForm: React.FC<TemplateFormProps> = ({
     value: string
   ) => {
     handleComponentChange(componentType, 'text', value);
+  };
+
+  const handleURLChange = (
+    componentType: ComponentTypeEnum,
+    value: HeaderComponent['example']
+  ) => {
+    handleComponentChange(componentType, 'example', value);
   };
 
   const handleFormatChange = (
@@ -239,63 +295,47 @@ export const TemplateForm: React.FC<TemplateFormProps> = ({
     dispatch(updateTemplateComponents(updatedComponents));
   };
 
-  const handleHeaderExampleChange = (
-    componentIndex: number,
-    exampleIndex: number,
-    value: string
-  ) => {
-    const updatedComponents = components?.map((component, index) => {
-      if (
-        index === componentIndex &&
-        component?.type === ComponentTypeEnum.HEADER
-      ) {
+  const handleHeaderExampleChange = (exampleIndex: number, value: string) => {
+    const updatedComponents = components?.map((component) => {
+      if (component?.type === ComponentTypeEnum.HEADER) {
+        const currentExamples = component.example?.header_handle || [];
         return {
           ...component,
           example: {
-            header_handle: component?.example?.header_handle?.map((text, i) =>
-              i === exampleIndex ? value : text
+            header_handle: currentExamples.map((text, j) =>
+              j === exampleIndex ? value : text
             ),
           },
         };
       }
       return component;
     });
-
     dispatch(updateTemplateComponents(updatedComponents));
   };
 
-  const addHeaderExample = (componentIndex: number) => {
-    const updatedComponents = components?.map((component, index) => {
-      if (
-        index === componentIndex &&
-        component?.type === ComponentTypeEnum.HEADER
-      ) {
+  const addHeaderExample = (value: string) => {
+    const updatedComponents = components?.map((component) => {
+      if (component?.type === ComponentTypeEnum.HEADER) {
+        const currentExamples = component.example?.header_handle || [];
         return {
           ...component,
           example: {
-            header_handle: [...(component?.example?.header_handle || []), ''],
+            header_handle: [...currentExamples, value],
           },
         };
       }
       return component;
     });
-
     dispatch(updateTemplateComponents(updatedComponents));
   };
 
-  const removeHeaderExample = (
-    componentIndex: number,
-    exampleIndex: number
-  ) => {
-    const updatedComponents = components?.map((component, index) => {
-      if (
-        index === componentIndex &&
-        component?.type === ComponentTypeEnum.HEADER
-      ) {
+  const removeHeaderExample = (exampleIndex: number) => {
+    const updatedComponents = components?.map((component) => {
+      if (component?.type === ComponentTypeEnum.HEADER) {
         return {
           ...component,
           example: {
-            header_handle: component?.example?.header_handle?.filter(
+            header_handle: (component?.example?.header_handle || []).filter(
               (_, i) => i !== exampleIndex
             ),
           },
@@ -303,7 +343,6 @@ export const TemplateForm: React.FC<TemplateFormProps> = ({
       }
       return component;
     });
-
     dispatch(updateTemplateComponents(updatedComponents));
   };
 
@@ -456,11 +495,29 @@ export const TemplateForm: React.FC<TemplateFormProps> = ({
   };
 
   const handleFileUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
-    if (event.target.files && event.target.files[0]) {
-      const file = event.target.files[0];
-      const fileUrl = URL.createObjectURL(file);
-      setHeaderUrl(fileUrl);
+    if (!event.target.files?.[0]) return;
+
+    const file = event.target.files[0];
+    const fileType = file.type.split('/')[0]; // 'image', 'video', etc.
+    const validTypes = ['image', 'video', 'application'];
+
+    if (!validTypes.includes(fileType)) {
+      alert('Unsupported file type');
+      return;
     }
+
+    const fileUrl = URL.createObjectURL(file);
+
+    setHeaderMedia({
+      url: fileUrl,
+      type: fileType as 'image' | 'video' | 'document',
+      file,
+    });
+
+    // Update your components state
+    handleURLChange(ComponentTypeEnum.HEADER, {
+      header_handle: [fileUrl],
+    });
   };
 
   const foundComponentButton = useMemo(() => {
@@ -474,12 +531,23 @@ export const TemplateForm: React.FC<TemplateFormProps> = ({
   }, [components]);
 
   const foundComponentHeader = useMemo(() => {
-    return components.find((c) => c.type === ComponentTypeEnum.HEADER);
+    return components.find(
+      (c) => c.type === ComponentTypeEnum.HEADER
+    ) as HeaderComponent;
   }, [components]);
 
   const foundComponentFooter = useMemo(() => {
     return components.find((c) => c.type === ComponentTypeEnum.FOOTER);
   }, [components]);
+
+  // 4. Cleanup Blob URLs when component unmounts
+  useEffect(() => {
+    return () => {
+      if (headerMedia?.url) {
+        URL.revokeObjectURL(headerMedia.url);
+      }
+    };
+  }, [headerMedia]);
 
   useEffect(() => {
     const updatedJsonData = {
@@ -487,50 +555,63 @@ export const TemplateForm: React.FC<TemplateFormProps> = ({
       language: templateLanguage,
       category: templateCategory,
       components: components
-        .map((component) => {
-          if (component.type === ComponentTypeEnum.BODY) {
-            if (!component?.text?.trim()) {
-              return null;
-            }
-            return {
-              type: component?.type,
-              text: component?.text,
-              example: { body_text: component?.example?.body_text || [] },
-            };
-          }
+        ?.map((component) => {
+          // Body Component
+          if (component?.type === ComponentTypeEnum.BODY) {
+            const text = String(component?.text || ''); // Safe conversion
+            if (!text.trim()) return null;
 
-          if (component?.type === ComponentTypeEnum.HEADER) {
-            if (!component?.text?.trim() && component?.format === 'TEXT') {
-              return null;
-            }
             return {
-              type: component?.type,
-              format: component?.format,
-              text: component?.text || '',
-              url:
-                component?.format && component?.format !== 'TEXT'
-                  ? 'https://www.shorekids.co.nz/wp-content/uploads/2014/08/image-placeholder.jpg'
-                  : '',
+              type: component.type,
+              text: text,
               example: {
-                header_handle: component?.example?.header_handle || [''],
+                body_text: component?.example?.body_text || [['']],
               },
             };
           }
 
-          if (component?.type === ComponentTypeEnum.FOOTER) {
-            if (!component?.text?.trim()) {
-              return null;
+          // Header Component
+          if (component?.type === ComponentTypeEnum.HEADER) {
+            if (component.format === 'TEXT') {
+              const text = String(component?.text || ''); // Safe conversion
+              if (!text.trim()) return null;
+
+              return {
+                type: component.type,
+                format: component.format,
+                text: text,
+                example: component.example,
+              };
             }
+
+            // Media format
             return {
-              type: component?.type,
-              text: component?.text,
+              type: component.type,
+              format: component.format,
+              example: {
+                header_handle: component?.example?.header_handle || [
+                  'https://www.shorekids.co.nz/wp-content/uploads/2014/08/image-placeholder.jpg',
+                ],
+              },
             };
           }
 
+          // Footer Component
+          if (component?.type === ComponentTypeEnum.FOOTER) {
+            const text = String(component?.text || ''); // Safe conversion
+            if (!text.trim()) return null;
+
+            return {
+              type: component.type,
+              text: text,
+            };
+          }
+
+          // Buttons Component
           if (component?.type === ComponentTypeEnum.BUTTONS) {
             const validButtons = component?.buttons
               ?.map((button) => {
-                if (!button.text?.trim()) {
+                if (button?.text && !button.text?.trim()) {
                   return null;
                 }
                 return {
@@ -813,6 +894,23 @@ export const TemplateForm: React.FC<TemplateFormProps> = ({
         />
 
         {/* Header Component */}
+        <HeaderComponentWithMarkdown
+          componentIndex={components.findIndex(
+            (c) => c.type === ComponentTypeEnum.HEADER
+          )}
+          isComponentDisabled={isComponentDisabled}
+          isViewMode={isViewMode}
+          templateLanguage={templateLanguage}
+          foundComponentHeader={foundComponentHeader}
+          handleTextChange={handleTextChange}
+          handleHeaderExampleChange={handleHeaderExampleChange}
+          addHeaderExample={addHeaderExample}
+          removeHeaderExample={removeHeaderExample}
+          getExamples={getExamples}
+          components={components}
+          handleFileUpload={handleFileUpload}
+          handleURLChange={handleURLChange}
+        />
         {/* <Grid item xs={12}>
           <Box mb={3} p={2} border={1} borderColor="divider" borderRadius={1}>
             <Typography variant="subtitle1" gutterBottom>

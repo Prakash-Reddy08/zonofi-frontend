@@ -31,8 +31,8 @@ export const CfaDetails: React.FC<CfaDetailsProps> = ({
           <DetailsItem heading={'Email'} value={details?.email} />
 
           <DetailsItem
-            heading={'Address'}
-            value={details?.fulfillmentAddress}
+            heading={'Physical Address'}
+            value={details?.physicalAddress?.address1}
           />
           <View style={styles.row}>
             <View style={{ width: '50%' }}>

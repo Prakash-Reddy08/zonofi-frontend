@@ -26,13 +26,20 @@ import { parseBodyText } from './components/body-parser';
 import { Languages, TemplateCategory } from '@zonofi/seller-rtk-store';
 import { SHARED_SVGS } from '../assets';
 import { CustomSvg } from '../custom-svg/custom-svg';
+import { MediaPreview } from './components/media-preview';
 
 interface TemplatePreviewProps {
   wabaUser?: string;
+  headerMedia: {
+    url: string;
+    type: 'image' | 'video' | 'document';
+    file: File | null;
+  } | null;
 }
 
 export const TemplatePreview: React.FC<TemplatePreviewProps> = ({
   wabaUser,
+  headerMedia,
 }) => {
   // Redux states
   const templateName = useAppSelector(getTemplateName);
@@ -41,21 +48,21 @@ export const TemplatePreview: React.FC<TemplatePreviewProps> = ({
   const components = useAppSelector(getTemplateComponents) || [];
 
   // Extract header, body, footer, and buttons from components
-  const headerComponent = components.filter(
+  const headerComponent = components.find(
     (component) => component.type === 'HEADER'
-  ) as HeaderComponent[] | undefined;
+  ) as HeaderComponent;
 
   const bodyComponent = components.find(
     (component) => component.type === 'BODY'
-  ) as BodyComponent | undefined;
+  ) as BodyComponent;
 
   const footerComponent = components.find(
     (component) => component.type === 'FOOTER'
-  ) as FooterComponent | undefined;
+  ) as FooterComponent;
 
   const buttonsComponent = components.find(
     (component) => component.type === 'BUTTONS'
-  ) as ButtonsComponent | undefined;
+  ) as ButtonsComponent;
 
   useEffect(() => {
     console.log('Updated BodyComponent : ', bodyComponent);
@@ -88,18 +95,86 @@ export const TemplatePreview: React.FC<TemplatePreviewProps> = ({
         </div>
       </div>
       <div className="primary-font-regular template-preview-container-body">
-        <div className="template-preview-container-body-template">
-          <div className="template-preview-container-body-template-header">
-            Dummy header
-          </div>
-          <div className="template-preview-container-body-template-body">
-            {bodyComponent?.text &&
-              parseBodyText(bodyComponent?.text, {
+        <div
+          className="template-preview-container-body-template"
+          style={
+            headerComponent?.format !== 'TEXT' &&
+            (!bodyComponent?.text || !bodyComponent?.example)
+              ? { paddingTop: '4px' }
+              : { paddingTop: '12px' }
+          }
+        >
+          {/* Header Component */}
+          {headerComponent &&
+            // Only render header container if there's valid content
+            ((headerComponent.format === 'TEXT' &&
+              headerComponent.text &&
+              headerComponent.text?.length > 0) ||
+              (headerComponent.format !== 'TEXT' &&
+                headerComponent?.example?.header_handle?.[0])) && (
+              <div
+                className="template-preview-container-body-template-header"
+                style={
+                  headerComponent?.format !== 'TEXT'
+                    ? { paddingInline: '4px' }
+                    : { paddingInline: '12px' }
+                }
+              >
+                {headerComponent?.format === 'TEXT' ? (
+                  headerComponent?.text && parseBodyText(headerComponent?.text)
+                ) : (
+                  // <img
+                  //   className="template-preview-container-template-header-img"
+                  //   src={
+                  //     headerComponent?.example?.header_handle?.[0] ||
+                  //     'https://www.shorekids.co.nz/wp-content/uploads/2014/08/image-placeholder.jpg'
+                  //   }
+                  //   alt="header-img"
+                  // />
+                  <MediaPreview headerMedia={headerMedia} />
+                )}
+              </div>
+            )}
+
+          {/* Body Component */}
+          {bodyComponent?.text?.length > 0 && (
+            <div className="template-preview-container-body-template-body">
+              {parseBodyText(bodyComponent.text, {
                 examples: bodyComponent?.example?.body_text,
               })}
-          </div>
-          <div className="template-preview-container-body-template-footer"></div>
-          <div className="template-preview-container-body-template-buttons"></div>
+            </div>
+          )}
+
+          {/* Footer Component - Add content check if needed */}
+          {footerComponent?.text?.length > 0 && (
+            <div className="template-preview-container-body-template-footer">
+              {footerComponent.text}
+            </div>
+          )}
+
+          {/* Buttons Component - Add content check */}
+          {buttonsComponent?.buttons?.length > 0 && (
+            <div className="template-preview-container-body-template-buttons">
+              {/* Render buttons here */}
+            </div>
+          )}
+
+          {/* Fallback Message */}
+          {!(
+            (headerComponent &&
+              ((headerComponent.format === 'TEXT' &&
+                headerComponent.text &&
+                headerComponent.text.length > 0) ||
+                (headerComponent.format !== 'TEXT' &&
+                  headerComponent.example?.header_handle?.[0]))) ||
+            bodyComponent?.text?.length > 0 ||
+            footerComponent?.text?.length > 0 ||
+            buttonsComponent?.buttons?.length > 0
+          ) && (
+            <span className="primary-font-regular template-preview-container-body-template-default-text">
+              No Content Present
+            </span>
+          )}
         </div>
       </div>
       <div className="template-preview-container-footer">

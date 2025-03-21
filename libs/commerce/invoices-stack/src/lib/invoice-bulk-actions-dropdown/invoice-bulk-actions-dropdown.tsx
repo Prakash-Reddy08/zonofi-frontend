@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import './invoice-bulk-actions-dropdown.scss';
 import { SHARED_SVGS } from '@zonofi/shared';
-import { useOuterClick } from '@zonofi/chats-web';
+import { Menu, MenuItem, IconButton } from '@mui/material';
 
 interface InvoiceBulkActionsDropdownProps {
   setBulkInvoiceDownload: React.Dispatch<React.SetStateAction<boolean>>;
@@ -11,71 +11,75 @@ interface InvoiceBulkActionsDropdownProps {
 export const InvoiceBulkActionsDropdown: React.FC<
   InvoiceBulkActionsDropdownProps
 > = ({ setBulkInvoiceDownload, setBulkPaymentRequest }) => {
-  const [isDropdownOpen, setIsDropdownOpen] = useState<boolean>(false);
-  const dropdownRef = useOuterClick((event) => {
-    if ((event.target as Element).closest('.invoice-bulk-actions-dropdown'))
-      return;
-    setIsDropdownOpen(false);
-  });
+  const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
+  const isDropdownOpen = Boolean(anchorEl);
 
-  const dropdownItems: { text: string; icon?: string; onClick: () => void }[] =
-    [
-      {
-        text: 'Bulk Invoice Download',
-        icon: SHARED_SVGS.DownloadBlue,
-        onClick: () => {
-          setBulkInvoiceDownload(true);
-          setBulkPaymentRequest(false);
-          setIsDropdownOpen(false);
-        },
-      },
-      {
-        text: 'Send Payment Request',
-        icon: SHARED_SVGS.SendArrowBlack,
-        onClick: () => {
-          setBulkPaymentRequest(true);
-          setBulkInvoiceDownload(false);
-          setIsDropdownOpen(false);
-        },
-      },
-    ];
-
-  const onDropdownClick = () => {
-    setIsDropdownOpen(!isDropdownOpen);
+  const handleClick = (event: React.MouseEvent<HTMLDivElement>) => {
+    setAnchorEl(event.currentTarget);
   };
+
+  const handleClose = () => {
+    setAnchorEl(null);
+  };
+
+  const handlePaymentRequest = () => {
+    setBulkPaymentRequest(true);
+    setBulkInvoiceDownload(false);
+    handleClose();
+  };
+
+  const handleInvoiceDownload = () => {
+    setBulkInvoiceDownload(true);
+    setBulkPaymentRequest(false);
+    handleClose();
+  };
+
   return (
     <div className="invoice-bulk-actions-dropdown">
       <div
         className={`invoice-bulk-actions-dropdown-trigger ${
           isDropdownOpen && 'dropdown-open'
         }`}
-        onClick={onDropdownClick}
+        onClick={handleClick}
       >
         <span className="invoice-bulk-actions-dropdown-trigger-text primary-font-regular">
           Bulk Actions
         </span>
-        <img src={SHARED_SVGS.BlueArrowDown} alt="" />
+        <img src={SHARED_SVGS.BlueArrowDown} alt="Dropdown" />
       </div>
-      {isDropdownOpen && (
+
+      <Menu
+        anchorEl={anchorEl}
+        open={isDropdownOpen}
+        onClose={handleClose}
+        anchorOrigin={{
+          vertical: 'bottom',
+          horizontal: 'right',
+        }}
+        transformOrigin={{
+          vertical: 'top',
+          horizontal: 'right',
+        }}
+      >
         <div
-          className="invoice-bulk-actions-dropdown-container"
-          ref={dropdownRef}
+          className="invoice-bulk-actions-dropdown-container-item"
+          onClick={handlePaymentRequest}
         >
-          {dropdownItems.map((item) => {
-            return (
-              <div
-                className="invoice-bulk-actions-dropdown-container-item"
-                onClick={item?.onClick}
-              >
-                <img src={item?.icon} alt="" width={20} />
-                <span className="invoice-bulk-actions-dropdown-container-item-text primary-font-regular">
-                  {item?.text}
-                </span>
-              </div>
-            );
-          })}
+          <img src={SHARED_SVGS.SendArrowBlack} alt="" width={20} />
+          <span className="invoice-bulk-actions-dropdown-container-item-text primary-font-regular">
+            Send Payment Request
+          </span>
         </div>
-      )}
+        <div
+          className="invoice-bulk-actions-dropdown-container-item"
+          onClick={handleInvoiceDownload}
+        >
+          <img src={SHARED_SVGS.Download} alt="" width={20} />
+          <span className="invoice-bulk-actions-dropdown-container-item-text primary-font-regular">
+            Download Invoices
+          </span>
+        </div>
+      </Menu>
     </div>
   );
 };

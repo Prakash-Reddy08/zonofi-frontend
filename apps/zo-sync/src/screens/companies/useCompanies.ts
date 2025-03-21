@@ -5,6 +5,7 @@ import {
   tallyActiveCompanyRequestPayload,
   TallyAPIProductsCustomers,
   TallyAPIVouchers,
+  TallyVouchersCustomersAPI,
   getTallySalesOrderVoucher,
 } from '@zonofi/sync-components';
 import { getTallySalesOrderInsert } from '@zonofi/sync-components';
@@ -23,6 +24,7 @@ import {
 import { useNavigate } from 'react-router-dom';
 import { isNull } from 'lodash';
 import { toast } from 'react-toastify';
+import { updateActionToastData } from '@zonofi/seller-rtk-store';
 
 export const useCompanies = () => {
   const [erpFileUploadAPI, reserpFileUploadAPI] = useErpFileUploadMutation();
@@ -320,7 +322,7 @@ export const useCompanies = () => {
     }
   };
 
-  const SyncOrder = async (): Promise<void> => {
+  const SyncOrder = async (isManual = false): Promise<void> => {
     setOrderLoading(true);
     try {
       if (!config.isSalesOrder) {
@@ -330,7 +332,6 @@ export const useCompanies = () => {
         );
         return;
       }
-      console.log('Starting order synchronization...');
 
       if (!config?.port) return;
 
@@ -341,18 +342,11 @@ export const useCompanies = () => {
       // Fetch preferences and derive `epochTime` before API call
       // @ts-ignore
       const pref = await window.electron?.getPreferences();
-      console.log('Retrieved Preferences:', pref);
 
       const latestAuditLogDate = pref?.settings?.latestAuditLogDate;
       const salesOrderDate = pref?.settings?.salesOrderDate;
+      const epochTime = latestAuditLogDate || salesOrderDate;
 
-      const epochTime = latestAuditLogDate
-        ? latestAuditLogDate
-        : salesOrderDate;
-
-      console.log('Epoch Time:', epochTime);
-
-      // Proceed with API call after getting epochTime
       const response: any = await salesOrderApi({
         params: {
           sellerWorkspaceId: SellerworkspaceId,
@@ -364,10 +358,7 @@ export const useCompanies = () => {
         const auditTimestamps = response.map(
           (order: any) => Number(order?.auditLogData?.auditLogTimestamp) || 0
         );
-
         const latestTimestamp = Math.max(...auditTimestamps);
-
-        console.log('Latest Audit Log Date:', latestTimestamp);
 
         // @ts-ignore
         await window.electron?.setPreferences({
@@ -383,16 +374,8 @@ export const useCompanies = () => {
 
       for (const order of response) {
         if (order.state === 'Cancelled') {
-          console.log(
-            'Checking cancelled order fromDate:',
-            order?.date,
-            'toDate:',
-            order?.date
-          );
-          // Sales order XML request
           const xmlRequestData = getTallySalesOrderVoucher(order?.date);
 
-          console.log('Fetching Tally Sales Order Voucher...');
           // @ts-ignore
           const tallyResponse = await window.electron.getTallySalesOrderVoucher(
             {
@@ -401,14 +384,10 @@ export const useCompanies = () => {
             }
           );
 
-          console.log('Tally Response:', tallyResponse);
-
           const referenceValues: string[] =
             tallyResponse
               ?.match(/<REFERENCE>(.*?)<\/REFERENCE>/g)
               ?.map((match) => match.replace(/<\/?REFERENCE>/g, '')) || [];
-
-          console.log('Extracted References:', referenceValues);
 
           if (!referenceValues.includes(order.refOrderNumber)) {
             updatedJson = updatedJson.filter(
@@ -417,21 +396,15 @@ export const useCompanies = () => {
           }
         }
       }
-
-      console.log('Final Updated JSON:', updatedJson);
+      updatedJson = updatedJson.map((order) => ({
+        ...order,
+        syncType: isManual ? 'Manual' : 'Automatic',
+      }));
 
       for (const order of updatedJson) {
         const xmlRequest = getTallySalesOrderInsert([order]);
-        if (!xmlRequest) {
-          console.error(
-            `Invalid XML request data for order ${order.refOrderNumber}`
-          );
-          continue;
-        }
-
-        console.log(
-          `Sending XML request for order: ${order.refOrderNumber}...`
-        );
+        console.log('xmlRequest',xmlRequest);
+        if (!xmlRequest) continue;
 
         try {
           // @ts-ignore
@@ -440,24 +413,22 @@ export const useCompanies = () => {
             xmlReqData: xmlRequest,
           });
 
-          console.log(
-            `Tally Sales Order Insert Response for ${order.refOrderNumber}:`,
-            orderResponse
-          );
+          order.syncType = isManual ? 'Manual' : 'Automatic';
 
           const lineErrorMatch = orderResponse.match(
             /<LINEERROR>(.*?)<\/LINEERROR>/
           );
+
           if (lineErrorMatch) {
             const errorMessage = lineErrorMatch[1];
-            console.log(
-              `Extracted Line Error for order ${order.refOrderNumber}:`,
-              errorMessage
-            );
 
             const ledgerMatch = errorMessage.match(
               /Ledger\s*&apos;(.+?)&apos;\s*does not exist/i
             );
+            const stockItemMatch = errorMessage.match(
+              /Stock Item\s*&apos;(.+?)&apos;\s*does not exist/i
+            );
+
             if (ledgerMatch) {
               const ledgerName = ledgerMatch[1];
               toast.warning(`Customer ${ledgerName} does not exist in Tally.`, {
@@ -465,28 +436,33 @@ export const useCompanies = () => {
               });
             }
 
-            const stockItemMatch = errorMessage.match(
-              /Stock Item\s*&apos;(.+?)&apos;\s*does not exist/i
-            );
             if (stockItemMatch) {
               const productName = stockItemMatch[1];
               toast.warning(`Product ${productName} does not exist in Tally.`, {
                 position: 'top-right',
               });
             }
+
+            order.status = 'Failed';
+          } else {
+            order.status = 'Successful';
           }
         } catch (error) {
-          console.error(
-            `Error while processing order ${order.refOrderNumber}:`,
-            error
-          );
+          order.status = 'Failed';
         }
+      }
+      console.log('upadted json', updatedJson);
+      // @ts-ignore
+      if (updatedJson.length > 0) {
+        // @ts-ignore
+        await window.electron.saveSalesOrdersJson({
+          syncType: 'Tally',
+          orders: updatedJson,
+        });
       }
 
       setOrderLoading(false);
-      console.log('All orders processed successfully.');
     } catch (error) {
-      console.error('Error in SyncOrder:', error);
       setOrderLoading(false);
     }
   };
@@ -616,6 +592,40 @@ export const useCompanies = () => {
         config,
         uploadVoucherDataCallback,
       });
+      const { XmlDataVouchersCustomers,validDataMaps} =
+      await TallyVouchersCustomersAPI({
+        workspaceId,
+        config,
+      });
+      if (
+        !isNull(XmlDataVouchersCustomers) &&
+        (config?.isVoucherCustomerMaster)
+      ) {
+        const blob1 = new Blob([XmlDataVouchersCustomers], {
+          type: 'application/xml',
+        });
+        const formData3 = new FormData();
+        formData3.append('files', blob1, 'tally.xml');
+        await erpFileUploadAPI({
+          params: {
+            syncType: 'Automatic',
+            erpSystemCode,
+            companyCode: companyCode,
+          },
+          workspaceId: SellerworkspaceId,
+          body: formData3,
+        })
+          ?.unwrap()
+          ?.then((res) => {
+            console.log('product-customer upload file response: ', res);
+            if (validDataMaps?.voucherCustomer) {
+              toast.success('Successfully synced Vouchers Customers');
+            }
+            // @ts-ignore
+            window.electron.setAlterId4({ workspaceId: workspaceId });
+          });
+      }
+
       if (erpSystemCode === 'TALLY' && config.syncType === 'Manual Sync') {
         navigate('/home?screen=syncHistory');
         fetchData();
@@ -638,21 +648,6 @@ export const useCompanies = () => {
       },
     });
   };
-
-  // const confirmCompany = async (activeCompanyGUID) => {
-  //   // @ts-ignore
-  //   const pref = await window.electron?.getPreferences();
-
-  //     // @ts-ignore
-  //     await window.electron?.setPreferences({
-  //       ...pref,
-  //       settings: {
-  //         ...pref?.settings,
-  //         companyGuid: activeCompanyGUID,
-  //       },
-  //     });
-  //     setShowSyncConfirmation(false);
-  // };
 
   const confirmCompany = async (activeCompanyGUID) => {
     if (!activeCompanyGUID) {

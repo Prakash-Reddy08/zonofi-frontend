@@ -1,0 +1,109 @@
+import React, { useState } from 'react';
+import Radio from '@mui/material/Radio';
+import RadioGroup from '@mui/material/RadioGroup';
+import FormControlLabel from '@mui/material/FormControlLabel';
+import FormControl from '@mui/material/FormControl';
+
+export const RowRadioButtonsGroup: React.FC<{
+  onFormatChange: (value: string) => void;
+}> = ({ onFormatChange }) => {
+  const [selectedValue, setSelectedValue] = useState('none');
+
+  const handleChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const value = event.target.value;
+    setSelectedValue(value);
+    onFormatChange?.(value);
+  };
+
+  const customStyles = {
+    '&.MuiFormControlLabel-root .MuiFormControlLabel-label': {
+      margin: 0,
+      display: 'flex',
+      gap: '4px',
+    },
+    '&.MuiTypography-root': {
+      font: 'Segoe UI',
+      margin: 0,
+      fontFamily: 'Segoe-UI',
+      fontSize: '14px',
+      fontWeight: 500,
+      lineHeight: '20px',
+    },
+  };
+
+  return (
+    <FormControl
+      sx={{
+        '&.MuiFormControl-root': {
+          width: '100%',
+          justifyContent: 'space-between',
+          font: 'Segoe UI',
+          fontSize: '14px',
+          fontWeight: 500,
+          lineHeight: '20px',
+        },
+      }}
+    >
+      <RadioGroup
+        row
+        aria-labelledby="demo-row-radio-buttons-group-label"
+        className="primary-font-semibold"
+        sx={{
+          display: 'flex',
+          justifyContent: 'space-between',
+          alignItems: 'center',
+          width: '100%',
+          font: 'Segoe UI',
+          color: '#000000',
+          '& .MuiRadio': {
+            color: '#8c8c8c',
+          },
+          '& .MuiRadio-selected': {
+            color: '#32A7E8',
+          },
+        }}
+        onChange={handleChange}
+        defaultValue={'None'}
+        defaultChecked={true}
+      >
+        <FormControlLabel
+          value="None"
+          control={<Radio />}
+          label="None"
+          defaultChecked={true}
+          sx={{ ...customStyles }}
+        />
+        <FormControlLabel
+          value="TEXT"
+          control={<Radio />}
+          label="Text"
+          sx={{ ...customStyles }}
+        />
+        <FormControlLabel
+          value="IMAGE"
+          control={<Radio />}
+          label="Image"
+          sx={{ ...customStyles }}
+        />
+        <FormControlLabel
+          value="VIDEO"
+          control={<Radio />}
+          label="Video"
+          sx={{ ...customStyles }}
+        />
+        <FormControlLabel
+          value="DOCUMENT"
+          control={<Radio />}
+          label="Document"
+          sx={{ ...customStyles }}
+        />
+        <FormControlLabel
+          value="LOCATION"
+          control={<Radio />}
+          label="Location"
+          sx={{ ...customStyles }}
+        />
+      </RadioGroup>
+    </FormControl>
+  );
+};

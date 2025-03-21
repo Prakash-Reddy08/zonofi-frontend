@@ -19,6 +19,7 @@ export const useReviewAndAcceptPaymentDrawer = () => {
   const workspaceId = useAppSelector(getWorkspaceId);
   const { open, type, entityId } = useAppSelector(getChatActionDrawer);
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
+  const [viewMode, setViewMode] = useState(false);
   const [selectedInvoices, setSelectedInvoices] = useState<SelectedInvoices[]>(
     []
   );
@@ -74,7 +75,7 @@ export const useReviewAndAcceptPaymentDrawer = () => {
   const { publishMessage, publishBotMessage } = usePublishMessage();
 
   const onCloseDrawer = () => {
-    dispatch(closeChatActionDrawer);
+    dispatch(closeChatActionDrawer());
   };
 
   const onUpdateValue = (key: string, value: any) => {
@@ -145,6 +146,19 @@ export const useReviewAndAcceptPaymentDrawer = () => {
           ...getPaymentDetailsAPIResponse?.data,
         };
       });
+      //@ts-ignore
+      let temp: SelectedInvoices[] =
+        getPaymentDetailsAPIResponse?.data?.paymentInvoiceMap?.map((i) => {
+          return {
+            ...i,
+            ...i?.invoice,
+            outstandingAmount: 0,
+            remainingAmount: 0,
+            adjustedAmount: 0,
+          };
+        });
+      console.log('temp: ', temp);
+      setSelectedInvoices([...temp]);
     }
   }, [getPaymentDetailsAPIResponse]);
 
@@ -159,5 +173,6 @@ export const useReviewAndAcceptPaymentDrawer = () => {
     onConfirmPayment,
     onRejectPayment,
     onCloseDrawer,
+    viewMode,
   };
 };
