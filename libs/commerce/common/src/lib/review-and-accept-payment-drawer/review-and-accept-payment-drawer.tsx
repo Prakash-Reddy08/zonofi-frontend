@@ -31,6 +31,7 @@ export const ReviewAcceptPaymentDrawer: React.FC = () => {
     onRejectPayment,
     onCloseDrawer,
     viewMode,
+    isConfirming,
   } = useReviewAndAcceptPaymentDrawer();
   console.log('formData: ', formData);
 
@@ -79,10 +80,11 @@ export const ReviewAcceptPaymentDrawer: React.FC = () => {
                   setSelectedInvoices={setSelectedInvoices}
                   viewMode={viewMode}
                 />
-                {viewMode && (
+                {!viewMode && (
                   <PaymentButtons
                     onConfirmPayment={onConfirmPayment}
                     onRejectPayment={onRejectPayment}
+                    isConfirming={isConfirming}
                   />
                 )}
               </div>
