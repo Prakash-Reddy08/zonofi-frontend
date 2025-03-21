@@ -213,7 +213,7 @@ export const useSendPaymentRequest = (props: SendPaymentRequestProps) => {
     const sentPaymentRequestPayload = !_.isUndefined(customerDetails?.invoices)
       ? customerDetails?.invoices
       : selectedInvoices?.map((item) => ({
-          amount: item.invoiceAmount,
+          amount: item.invoiceAmount - item.paidAmount,
           inviteId: item.inviteId,
           invoiceId: item.id,
           docNumber: item.docNumber,
