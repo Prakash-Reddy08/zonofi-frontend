@@ -213,6 +213,7 @@
     "env-cmd": "10.1.0",
     "file-loader": "^6.2.0",
     "file-saver": "2.0.5",
+    "filesize": "^10.1.6",
     "firebase": "^10.7.0",
     "freerasp-react-native": "^3.4.0",
     "ga-4-react": "^0.1.281",

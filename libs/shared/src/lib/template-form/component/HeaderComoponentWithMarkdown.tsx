@@ -13,6 +13,9 @@ import { RowRadioButtonsGroup } from './header-format-radio-buttons';
 import { UploadToS3, FileUploadOutput, Media } from '@zonofi/common';
 import { getDocumentAsync, ResizeImages } from '../../helpers';
 import { Spinner } from '../../loading-spinner-custom';
+import { filesize } from 'filesize';
+import { lineHeight } from '@mui/system';
+import { CustomSvg } from '../../custom-svg/custom-svg';
 
 export const HeaderComponentWithMarkdown: React.FC<{
   componentIndex: number;
@@ -388,14 +391,16 @@ export const HeaderComponentWithMarkdown: React.FC<{
                           </div>
                           <div
                             style={{
+                              display: 'flex',
+                              lineHeight: '14px',
                               color: '#8c8c8c',
                               fontSize: '10px',
-                              lineHeight: '14x',
+                              alignItems: 'center',
                             }}
                           >
-                            {`${uploadedFile?.file?.type?.split('/')[1]} ${
-                              uploadedFile?.size
-                            } MB`}
+                            {`${
+                              uploadedFile?.file?.type?.split('/')[1]
+                            } ${filesize(uploadedFile?.file?.size)}`}
                           </div>
                         </div>
                       )}
@@ -405,13 +410,28 @@ export const HeaderComponentWithMarkdown: React.FC<{
                         style={{
                           display: 'flex',
                           alignItems: 'center',
+                          gap: '5px',
                           justifyContent: 'space-between',
                         }}
                       >
-                        <SHARED_SVGS.Refresh width={20} height={20} />
-                        <SHARED_SVGS.DeleteIconComponent
+                        <CustomSvg
+                          svg={SHARED_SVGS.Refresh}
                           width={20}
                           height={20}
+                          colors={{
+                            fill: '#32A7E8',
+                          }}
+                          onClick={() => {
+                            handleRemoveMedia(uploadedFile);
+                          }}
+                        />
+                        <CustomSvg
+                          svg={SHARED_SVGS.DeleteIconComponent}
+                          width={20}
+                          height={20}
+                          colors={{
+                            fill: '#DD360C',
+                          }}
                         />
                       </div>
                     )}
