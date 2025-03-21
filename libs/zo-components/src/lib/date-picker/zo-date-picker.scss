@@ -1,0 +1,46 @@
+.zoDatePicker {
+  display: flex;
+  flex-direction: column;
+
+  .datepicker_title {
+    font-size: 14px;
+    padding-bottom: 4px;
+    font-weight: 400;
+    color: var(--text-black-p-black);
+    line-height: 16px;
+    height: 16px;
+    font-family: 'Segoe-UI';
+    display: inline-block;
+  }
+  .MuiFormControl-root {
+    width: 100%;
+    .MuiOutlinedInput-root {
+      padding-right: 10px;
+      height: 42px;
+    }
+  }
+}
+.css-11ugeu2-MuiFormControl-root-MuiTextField-root .MuiOutlinedInput-root {
+  padding-right: 16px;
+}
+// Font Family
+.font-regular {
+  font-family: 'Segoe-UI';
+  font-weight: 400;
+}
+.font-semiBold {
+  font-family: 'Segoe-UI-SemiBold';
+  font-weight: 600;
+}
+.font-bold {
+  font-family: 'Segoe-UI-Bold';
+  font-weight: 700;
+}
+
+.datepicker_title__active {
+  color: #32a7e8 !important; /* Active/selected state color */
+}
+
+.datepicker_title__error {
+  color: red !important; /* Error state color */
+}

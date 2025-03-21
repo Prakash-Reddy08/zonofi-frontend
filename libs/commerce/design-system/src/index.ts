@@ -4,7 +4,6 @@ export * from './lib/search-bar-pop-up/search-bar-pop-up';
 export * from './lib/search-list/search-list';
 export * from './lib/accordian-list/accordian-list';
 export * from './lib/floating-nav/floating-nav';
-export * from './lib/calendar/calendar';
 export * from './lib/status-filter/status-filter';
 export * from './lib/search-bar/search-bar';
 export * from './lib/header/header';

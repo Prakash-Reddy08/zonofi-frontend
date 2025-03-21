@@ -1,5 +1,5 @@
 import { PermissionsAndroid } from 'react-native';
-import { AndroidPermission, PermissionStatus } from '../../constants';
+import { AndroidPermission, PermissionStatus } from '../../types';
 
 export const androidCameraPermission = () =>
   new Promise(async (resolve) => {
@@ -23,4 +23,3 @@ export const androidCameraPermission = () =>
       return resolve(false);
     }
   });
-

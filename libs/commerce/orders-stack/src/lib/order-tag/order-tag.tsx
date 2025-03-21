@@ -2,18 +2,14 @@ import React, { useState, useContext, useEffect, useRef } from 'react';
 import './orderTag.css';
 import { triggerToast } from '@zonofi/seller-design-system';
 import { View, Text, StyleSheet, TouchableOpacity, Image } from 'react-native';
-
 import {
   CustomPopUp,
   ThemeContext,
   colors,
   CustomFooter,
   SHARED_SVGS,
-  Button,
   WarningModal,
 } from '@zonofi/shared';
-
-// import {useLazyGetTagQuery}from '@zonofi/seller-rtk-store';
 import {
   useLazyTagListQuery,
   getPrincipalWorkspaceDetails,
@@ -39,7 +35,7 @@ interface warningModal {
   action: () => void;
 }
 
-const TAG_COLORS: any = {
+const TAG_COLORS = {
   Morning: '#FFE1D9',
   Evening: '#E5F9B3',
   AfterNoon: '#C8FAF9',
@@ -78,7 +74,7 @@ const OrderTagComponent: React.FC<OrderTagProps> = ({
   const [isAddingNewTag, setIsAddingNewTag] = useState<boolean>(false);
 
   const [activeTag, setActiveTag] = useState<any>();
- 
+
   const [fetchTag, fetchTagResponse] = useLazyTagListQuery();
   const [createTag, createTagResponse] = useCreateTagMutation();
 
@@ -101,13 +97,14 @@ const OrderTagComponent: React.FC<OrderTagProps> = ({
         workspaceId: principalWorkspaceDetails?.sellerId,
         sellerWorkspaceId: principalWorkspaceDetails?.sellerId,
         name: newTag,
+        isStatic: true
       });
     }
     setPopup({
       open: false,
       id: '',
     });
-    
+
     if (newTag.trim() !== '') {
       setNewTag('');
       setIsAddingNewTag(false);
@@ -159,8 +156,6 @@ const OrderTagComponent: React.FC<OrderTagProps> = ({
       }
     }, 1000);
     return () => clearTimeout(timer);
-
-    
   };
 
   const handleSaveEdit = (index: number) => {
@@ -300,7 +295,7 @@ const OrderTagComponent: React.FC<OrderTagProps> = ({
             id: '',
           });
           handleDelete();
-          
+
           setOpenWarningModal(false);
         },
       }}
@@ -1018,9 +1013,7 @@ const OrderTagComponent: React.FC<OrderTagProps> = ({
   );
 };
 
-const OrderTag = React.memo(OrderTagComponent);
-
-export default OrderTag;
+export const OrderTag = React.memo(OrderTagComponent);
 
 const styles = StyleSheet.create({
   footerButton: {

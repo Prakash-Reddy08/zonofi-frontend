@@ -25,13 +25,8 @@ export const NewTag: React.FC<Props> = ({
         containerStyle,
       ]}
     >
-      {/* <SVGS.New /> */}
       <Text
-        style={[
-          textFontStyle,
-          // globalStyles.mL4,
-          { color: colors['lightTheme'].secondaryBlack },
-        ]}
+        style={[textFontStyle, { color: colors['lightTheme'].secondaryBlack }]}
       >
         {Strings.NEW}
       </Text>

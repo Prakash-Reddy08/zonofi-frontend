@@ -96,15 +96,15 @@ export const fontConfig = {
   },
   default: {
     bold: {
-      fontFamily: 'FiraSans-Bold',
+      fontFamily: 'Segoe-UI',
       fontWeight: '900' as '900',
     },
     semiBold: {
-      fontFamily: 'FiraSans-SemiBold',
+      fontFamily: 'Segoe-UI',
       fontWeight: '600' as '600',
     },
     regular: {
-      fontFamily: 'Fira Sans',
+      fontFamily: 'Segoe-UI',
       fontWeight: '500' as '500',
     },
     medium: {

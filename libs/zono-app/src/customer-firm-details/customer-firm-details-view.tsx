@@ -19,7 +19,7 @@ import {
   dateValidation,
   nameLenValidation,
 } from '@zonofi/common';
-import { InputKeyboardType } from '../types';
+import { FirmDetailsErrorKeys, InputKeyboardType } from '../types';
 
 interface FirmDetails {
   companyName: string | null;
@@ -136,7 +136,7 @@ export const CustomerFirmDetailsView: React.FC<
       icon: <SVGS.FirmName />,
       label: editfirmDetails ? `${Strings.FIRM_NAME} *` : Strings.FIRM_NAME,
       value: firmDetailsState?.companyName,
-      field: Strings.COMPANY_NAME,
+      field: FirmDetailsErrorKeys.COMPANY_NAME,
       validationRules: [valueRequired, nameLenValidation],
     },
     {
@@ -145,7 +145,7 @@ export const CustomerFirmDetailsView: React.FC<
         ? `${Strings.CUSTOMER_NAME} *`
         : Strings.CUSTOMER_NAME,
       value: firmDetailsState?.spaceName,
-      field: Strings.CUSTOMER_NAME_LABEL,
+      field: FirmDetailsErrorKeys.SPACE_NAME,
       validationRules: [valueRequired, nameLenValidation],
     },
     {
@@ -154,14 +154,14 @@ export const CustomerFirmDetailsView: React.FC<
         ? `${Strings.CUSTOMER_CODE} *`
         : Strings.CUSTOMER_CODE,
       value: firmDetailsState?.customerCode,
-      field: Strings.CUSTOMER_DETAILCODE,
+      field: FirmDetailsErrorKeys.CUSTOMER_DETAILCODE,
       validationRules: [valueRequired],
     },
     {
       icon: <SVGS.FirmMail />,
       label: Strings.EMAIL_ID,
       value: firmDetailsState?.companyEmail,
-      field: Strings.COMPANY_EMAIL,
+      field: FirmDetailsErrorKeys.COMPANY_EMAIL,
       keyboardType: InputKeyboardType.EMAIL,
       validationRules: [emailValidate],
     },
@@ -171,7 +171,7 @@ export const CustomerFirmDetailsView: React.FC<
         ? `${Strings.PHONE_NUMBER} *`
         : Strings.PHONE_NUMBER,
       value: firmDetailsState?.companyPhone1,
-      field: Strings.COMPANY_PHONE1,
+      field: FirmDetailsErrorKeys.COMPANY_PHONE1,
       maxLength: 10,
       prefix: '+91',
       keyboardType: InputKeyboardType.PHONE,
@@ -180,7 +180,7 @@ export const CustomerFirmDetailsView: React.FC<
     {
       label: `${Strings.PHONE_NUMBER} 2`,
       value: firmDetailsState?.companyPhone2,
-      field: Strings.COMPANY_PHONE2,
+      field: FirmDetailsErrorKeys.COMPANY_PHONE2,
       maxLength: 10,
       prefix: '+91',
       keyboardType: InputKeyboardType.PHONE,
@@ -193,25 +193,25 @@ export const CustomerFirmDetailsView: React.FC<
       icon: <SVGS.FirmGST />,
       label: Strings.GST_NO,
       value: firmLicenseState?.gstin,
-      field: Strings.GST_IN,
+      field: FirmDetailsErrorKeys.GST_IN,
       validationRules: [valueRequired],
     },
     {
       icon: <SVGS.FirmCST />,
       label: Strings.CST_NUMBER,
       value: firmLicenseState?.cstnumber,
-      field: Strings.CSTNUMBER,
+      field: FirmDetailsErrorKeys.CSTNUMBER,
     },
     {
       icon: <SVGS.FirmDL />,
       label: Strings.LICENSE_NUMBER,
       value: firmLicenseState?.dlNumber,
-      field: Strings.DLNUMBER,
+      field: FirmDetailsErrorKeys.DLNUMBER,
     },
     {
       label: Strings.LICENSE_DATE,
       value: firmLicenseState?.dlExpiry,
-      field: Strings.DLEXPIRY,
+      field: FirmDetailsErrorKeys.DLEXPIRY,
       validationRules: [dateValidation],
     },
   ];

@@ -27,6 +27,7 @@ interface ProductListHookProps {
   campaignData: CampaignDataProps;
   onChange: (key: string, val: any) => void;
   assignedProductIds?: string[];
+  showActive?: boolean;
 }
 
 export const useProductsList = (props: ProductListHookProps) => {

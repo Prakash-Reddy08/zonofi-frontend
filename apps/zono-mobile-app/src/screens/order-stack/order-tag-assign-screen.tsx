@@ -1,5 +1,4 @@
 import {
-  DateRangeInString,
   GradientButton,
   OrderAssignTagModal,
   SVGS,
@@ -57,7 +56,6 @@ export const OrderTagAssignScreen: React.FC<
     onUnSelectAllTags,
     selectedTags,
     unSelectedTags,
-    canTagsEdit,
   } = useOrderTag({
     orderTags: [],
     orderIds: selectedOrderIds.map(Number),
@@ -128,7 +126,6 @@ export const OrderTagAssignScreen: React.FC<
         dateRange={route.params?.dateRange}
         navigate={onSelectOrder}
         selectedIds={selectedOrderIds}
-        appliedFilters={route.params?.appliedFilters}
       />
       {!!selectedOrderIds.length && (
         <View

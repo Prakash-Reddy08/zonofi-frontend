@@ -1,11 +1,10 @@
 import React from 'react';
-import { SchemeTypes } from '../types';
-import { getPromotionDetails } from '../helpers';
+import { StyleProp, StyleSheet, View, ViewStyle } from 'react-native';
 import { SVGS } from '../assets';
-import Icon from 'react-native-easy-icon';
-import { colors, globalStyles } from '../styles';
 import { Tag } from '../common';
-import { StyleProp, View, ViewStyle } from 'react-native';
+import { getPromotionDetails } from '../helpers';
+import { globalStyles } from '../styles';
+import { ProductCardType, SchemeTypes } from '../types';
 
 interface PromotionTagProps {
   promotionType: string;
@@ -13,6 +12,8 @@ interface PromotionTagProps {
   freeQty: number;
   discount: number;
   containerStyle?: StyleProp<ViewStyle>;
+  promotionName?: string;
+  productType?: ProductCardType;
 }
 
 export const PromotionTag: React.FC<PromotionTagProps> = ({
@@ -21,31 +22,30 @@ export const PromotionTag: React.FC<PromotionTagProps> = ({
   freeQty,
   discount,
   containerStyle = [],
+  promotionName = '',
+  productType = ProductCardType.CATALOGUE,
 }) => {
   const offer = promotionType === SchemeTypes.BUYXGETY ? freeQty : discount;
   const { backgroundColor, text, textColor } = getPromotionDetails(
     promotionType,
     baseQty,
-    offer
+    offer,
+    999999,
+    promotionName
   );
-  const icon =
-    promotionType === SchemeTypes.BUYXGETY ? (
-      <Icon
-        name="sale"
-        type="material-community"
-        color={colors['lightTheme'].lightPurple}
-        size={11}
-        style={[globalStyles.pR4, globalStyles.mB2]}
-      />
-    ) : (
-      <View style={globalStyles.pR4}>
-        <SVGS.FreeItem
-          //@ts-ignore
-          height={10}
-          width={10}
-        />
-      </View>
-    );
+
+  const icon = (
+    <View style={styles.icon}>
+      {productType !== ProductCardType.CATALOGUE ? (
+        <SVGS.PromotionPurple />
+      ) : promotionType === SchemeTypes.BUYXGETY ? (
+        <SVGS.FreeOffer />
+      ) : (
+        <SVGS.DiscountOffer />
+      )}
+    </View>
+  );
+
   return (
     <Tag
       containerStyle={[containerStyle]}
@@ -54,6 +54,19 @@ export const PromotionTag: React.FC<PromotionTagProps> = ({
       text={text}
       iconLeft={icon}
       variant="small"
+      iconStyle={styles.tagIcon}
+      font={[globalStyles.ttHovesRegular12, globalStyles.lineHeight16]}
     />
   );
 };
+
+const styles = StyleSheet.create({
+  icon: {
+    paddingRight: 2,
+    paddingHorizontal: 0,
+    marginLeft: -1,
+  },
+  tagIcon: {
+    paddingTop: 0,
+  },
+});

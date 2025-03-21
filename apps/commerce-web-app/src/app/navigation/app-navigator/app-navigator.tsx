@@ -18,7 +18,6 @@ import {
   InvoiceDetailsScreen,
   UploadOrderProductsMappingScreen,
   CustomersScreen,
-  CfaOrderScreen,
   SearchAndAddProductsScreen,
   CfaUploadOrderSelectCustomerScreen,
   ReturnsScreen,
@@ -37,7 +36,7 @@ import {
   PriceListUpload,
   EditPriceList,
   OrderByCFAReportScreen,
-  OrderByCustomerReportScreen,
+  CFACustomerWiseProductReportScreen,
   OrderDetailsReportScreen,
   CustomerPerformanceReportScreen,
   ProductPerformanceReportScreen,
@@ -86,8 +85,6 @@ export const AppNavigator = () => {
     return <Children />;
   };
 
-  const loggedInUserType = useGetLoggedInUserType();
-
   return (
     <>
       <Routes>
@@ -124,11 +121,11 @@ export const AppNavigator = () => {
       )}
 
       {useRoutes(
-        [PRINCIPAL_COMMERCE_APP_ROUTES.CUSTOMER_REPORTS].map((path) => ({
+        [PRINCIPAL_COMMERCE_APP_ROUTES.ORDER_LINE_REPORTS].map((path) => ({
           path,
           element: permissionWrapper(
             CUSTOMER_COMMERCE_APP_ROUTES.PRODUCTS_LIST.permissions,
-            OrderByCustomerReportScreen
+            CFACustomerWiseProductReportScreen
           ),
         }))
       )}
@@ -339,9 +336,7 @@ export const AppNavigator = () => {
           path,
           element: permissionWrapper(
             CUSTOMER_COMMERCE_APP_ROUTES.ORDERS_LIST.permissions,
-            loggedInUserType === 'cfa' || loggedInUserType === 'sales'
-              ? CfaOrderScreen
-              : PrincipalOrderScreen
+            PrincipalOrderScreen
           ),
         }))
       )}
@@ -589,19 +584,13 @@ export const AppNavigator = () => {
       {useRoutes(
         [CFA_COMMERCE_APP_ROUTES.CAMPAIGN_LIST].map((path) => ({
           path,
-          element: permissionWrapper(
-            [],
-            CampaignScreen
-          ),
+          element: permissionWrapper([], CampaignScreen),
         }))
       )}
       {useRoutes(
         [CFA_COMMERCE_APP_ROUTES.CAMPAIGN_DETAILS].map((path) => ({
           path,
-          element: permissionWrapper(
-            [],
-            CampaignDetailScreen
-          ),
+          element: permissionWrapper([], CampaignDetailScreen),
         }))
       )}
     </>

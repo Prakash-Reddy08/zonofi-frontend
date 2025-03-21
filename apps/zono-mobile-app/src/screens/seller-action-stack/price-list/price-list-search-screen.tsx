@@ -16,8 +16,6 @@ import {
   ListShimmerLoader,
   ACTUAL_HEIGHT,
   ProductsScreenFilterModal,
-  AppliedFilters,
-  CategoriesComponent,
   CustomerProductList,
   Strings,
   usePriceListSearch,
@@ -85,11 +83,6 @@ export const PriceListSearchScreen: React.FC<
       <Divider
         style={[{ backgroundColor: colors['lightTheme'].grey50Opacity }]}
       />
-      <AppliedFilters
-        openFilters={() => {
-          handlePresentModalPress();
-        }}
-      />
       {config.loading && pageNo === 1 ? (
         <ListShimmerLoader
           paddingTop={10}
@@ -97,67 +90,64 @@ export const PriceListSearchScreen: React.FC<
           width={ACTUAL_WIDTH * 0.9}
         />
       ) : (
-        <>
-          <CategoriesComponent />
-          <FlatList
-            data={customerProductsList}
-            keyExtractor={(item) => item.productVariantId.toString()}
-            renderItem={({ item, index }) => (
-              <CustomerProductList
-                item={item}
-                index={index}
-                onItemPress={onItemPress}
+        <FlatList
+          data={customerProductsList}
+          keyExtractor={(item) => item.productVariantId.toString()}
+          renderItem={({ item, index }) => (
+            <CustomerProductList
+              item={item}
+              index={index}
+              onItemPress={onItemPress}
+            />
+          )}
+          showsVerticalScrollIndicator={false}
+          keyboardShouldPersistTaps={'handled'}
+          ListFooterComponent={
+            config.paginatedLoading && searchKey === '' ? (
+              <ActivityIndicator
+                size={'large'}
+                color={colors['lightTheme'].secondaryBlack}
+                style={[globalStyles.mT5]}
               />
-            )}
-            showsVerticalScrollIndicator={false}
-            keyboardShouldPersistTaps={'handled'}
-            ListFooterComponent={
-              config.paginatedLoading && searchKey === '' ? (
-                <ActivityIndicator
-                  size={'large'}
-                  color={colors['lightTheme'].secondaryBlack}
-                  style={[globalStyles.mT5]}
-                />
-              ) : null
-            }
-            contentContainerStyle={[{ flexGrow: 1 }, globalStyles.pB50]}
-            ListEmptyComponent={() => (
-              <EmptyStateView
-                icon={<SVGS.NoProduct />}
-                isIcon={false}
-                headerText={Strings.NO_PRODUCT_FOUND}
-                headerStyle={[
-                  globalStyles.ttHovesMedium16,
-                  {
-                    color: colors['lightTheme'].black,
-                  },
-                ]}
-                subHeaderText={
-                  isProductEditable
-                    ? Strings.ADD_X_PRODUCT_TO_CATAALOG.replace('X', searchKey)
-                    : undefined
-                }
-                subHeaderStyle={{
-                  maxWidth: ACTUAL_WIDTH * 0.5,
-                  color: colors['lightTheme'].darkGrey,
-                }}
-                containerStyle={[globalStyles.alCentJcCenter]}
-                isShowButton={isProductEditable}
-                onButtonPress={() => {
-                  navigation.navigate(ZONOAPPROUTES.ADD_PRODUCT_SCREEN, {
-                    isForCurrentCustomer: true,
-                  });
-                }}
-                buttonText={Strings.ADD_PRODUCTS.slice(0, -1)}
-              />
-            )}
-            refreshControl={
-              <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
-            }
-            onEndReachedThreshold={0.2}
-            onEndReached={handleEndReached}
-          />
-        </>
+            ) : null
+          }
+          contentContainerStyle={[{ flexGrow: 1 }, globalStyles.pB50]}
+          ListEmptyComponent={() => (
+            <EmptyStateView
+              icon={<SVGS.NoProduct />}
+              isIcon={false}
+              headerText={Strings.NO_PRODUCT_FOUND}
+              headerStyle={[
+                globalStyles.ttHovesMedium16,
+                {
+                  color: colors['lightTheme'].black,
+                },
+              ]}
+              subHeaderText={
+                isProductEditable
+                  ? Strings.ADD_X_PRODUCT_TO_CATAALOG.replace('X', searchKey)
+                  : undefined
+              }
+              subHeaderStyle={{
+                maxWidth: ACTUAL_WIDTH * 0.5,
+                color: colors['lightTheme'].darkGrey,
+              }}
+              containerStyle={[globalStyles.alCentJcCenter]}
+              isShowButton={isProductEditable}
+              onButtonPress={() => {
+                navigation.navigate(ZONOAPPROUTES.ADD_PRODUCT_SCREEN, {
+                  isForCurrentCustomer: true,
+                });
+              }}
+              buttonText={Strings.ADD_PRODUCTS.slice(0, -1)}
+            />
+          )}
+          refreshControl={
+            <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
+          }
+          onEndReachedThreshold={0.2}
+          onEndReached={handleEndReached}
+        />
       )}
       {savedProductIds.length > 0 && (
         <NextActionButton

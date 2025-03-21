@@ -1,7 +1,8 @@
 import {
   dispatch,
-  getFiltersActive,
-  updateFiltersActive,
+  getMobileAppliedFilterByScreen,
+  MobileSiftScreen,
+  TrackEventType,
   updateTopHeaderHeight,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
@@ -26,6 +27,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Toast } from './toast';
 import { getFormattedName } from '../helpers';
 import { Text } from './text';
+import { hasAppliedFilters } from '../smart-filter';
+import { TouchableEvent } from './touchable-event';
 
 export interface TopHeaderProps {
   // Navigation
@@ -54,18 +57,19 @@ export interface TopHeaderProps {
   onAddIconClick?: (() => void) | false;
   onshowCallClick?: (() => void) | false;
   onMarkAsReadClick?: (() => void) | false;
+  onImageSearchClick?: (() => void) | false;
   onShowLoader?: boolean;
   onPlusIconPress?: (() => void) | false;
   onCrossPress?: (() => void) | false;
 
   // Additional styles
   containerStyles?: StyleProp<ViewStyle>;
-  blurryBackground?: boolean;
   showBorderBottom?: boolean;
   headerTextWidth?: number;
   subHeaderTextWidth?: number;
   truncateText?: boolean;
   extraAction?: boolean | JSX.Element;
+  filterScreen?: MobileSiftScreen;
 }
 
 export const TopHeader: React.FC<TopHeaderProps> = ({
@@ -90,19 +94,26 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
   onCheckIconClick,
   onshowCallClick,
   onMarkAsReadClick,
+  onImageSearchClick,
   onShowLoader,
   onPlusIconPress,
   onCrossPress,
-
   containerStyles,
-  blurryBackground = true,
   showBorderBottom = false,
   headerTextWidth,
   subHeaderTextWidth,
   truncateText = true,
   extraAction = false,
+  filterScreen,
 }) => {
-  const showAppliedFilter = useAppSelector(getFiltersActive);
+  const appliedFilters = useAppSelector(
+    getMobileAppliedFilterByScreen(filterScreen as MobileSiftScreen)
+  );
+  const hasAppliedFilter = hasAppliedFilters(
+    filterScreen as MobileSiftScreen,
+    appliedFilters
+  );
+
   const insets = useSafeAreaInsets();
   const onLayoutChange = (e: LayoutChangeEvent) => {
     dispatch(updateTopHeaderHeight(e.nativeEvent.layout.height));
@@ -164,10 +175,7 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
           {onGoBack && (
             <TouchableOpacity
               activeOpacity={0.7}
-              onPress={() => {
-                dispatch(updateFiltersActive(false));
-                onGoBack?.();
-              }}
+              onPress={onGoBack}
               hitSlop={{ left: 10, right: 10, top: 10, bottom: 10 }}
             >
               <SVGS.BackIcon />
@@ -176,10 +184,7 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
           {onCrossPress && (
             <TouchableOpacity
               activeOpacity={0.7}
-              onPress={() => {
-                dispatch(updateFiltersActive(false));
-                onCrossPress?.();
-              }}
+              onPress={onCrossPress}
               hitSlop={{ left: 10, right: 10, top: 10, bottom: 10 }}
             >
               <SVGS.CrossBlack />
@@ -270,11 +275,21 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
               </TouchableOpacity>
             )}
             {onSearchClick && (
-              <TouchableOpacity
+              <TouchableEvent
                 activeOpacity={0.7}
+                eventType={TrackEventType.SEARCH}
                 onPress={() => onSearchClick?.()}
               >
                 <SVGS.SearchIconBold />
+              </TouchableEvent>
+            )}
+            {onImageSearchClick && (
+              <TouchableOpacity
+                activeOpacity={0.7}
+                hitSlop={{ left: 10, right: 10, top: 10, bottom: 10 }}
+                onPress={() => onImageSearchClick?.()}
+              >
+                <SVGS.PlusImage />
               </TouchableOpacity>
             )}
             {onAddIconClick && (
@@ -296,25 +311,12 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
                 </Text>
               </TouchableOpacity>
             )}
-            {onCalendarClick && (
-              <TouchableOpacity
-                activeOpacity={0.7}
-                onPress={() => onCalendarClick?.()}
-              >
-                <Icon
-                  name="calendar"
-                  type="antdesign"
-                  size={22}
-                  color={colors['lightTheme'].black}
-                />
-              </TouchableOpacity>
-            )}
             {onFilterClick && (
               <TouchableOpacity
                 activeOpacity={0.7}
                 onPress={() => onFilterClick?.()}
               >
-                {showAppliedFilter && (
+                {hasAppliedFilter && (
                   <Icon
                     name="dot-single"
                     type="entypo"
@@ -328,6 +330,20 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
                 )}
                 <SVGS.FilterIconBold />
               </TouchableOpacity>
+            )}
+            {onCalendarClick && (
+              <TouchableEvent
+                activeOpacity={0.7}
+                onPress={() => onCalendarClick?.()}
+                eventType={TrackEventType.CLICK_CALENDAR}
+              >
+                <Icon
+                  name="calendar"
+                  type="antdesign"
+                  size={22}
+                  color={colors['lightTheme'].black}
+                />
+              </TouchableEvent>
             )}
             {onReorderClick && (
               <TouchableOpacity
@@ -376,9 +392,6 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
                 </Text>
               </TouchableOpacity>
             )}
-            {onNavigateToFeeds && (
-              <NofiticationBell onPress={() => onNavigateToFeeds?.()} />
-            )}
             {onShowLoader && (
               <ActivityIndicator
                 size={'small'}
@@ -392,6 +405,9 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
               >
                 <SVGS.PlusIconBlack />
               </TouchableOpacity>
+            )}
+            {onNavigateToFeeds && (
+              <NofiticationBell onPress={() => onNavigateToFeeds?.()} />
             )}
           </View>
         )}

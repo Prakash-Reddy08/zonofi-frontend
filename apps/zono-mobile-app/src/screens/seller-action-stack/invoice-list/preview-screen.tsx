@@ -179,7 +179,7 @@ export const PreviewScreen: FC<SellerActionStackNavProps<'PreviewScreen'>> = ({
       key={item.id}
       item={item}
       screen="preview"
-      requiredThirdSection={
+      requiredSecondSection={
         <RemoveButton onRemove={handleRemove} item={item} />
       }
       isHideAddToCartOrOrder={isHideAddToCartOrOrder}

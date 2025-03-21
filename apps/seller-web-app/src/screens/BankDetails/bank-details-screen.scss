@@ -1,0 +1,16 @@
+.bank-details-screen {
+  flex: 1;
+  background-color: #ffffff;
+  border: 1px solid #d9d9d9;
+  border-radius: 8px;
+  margin: 10px 7px;
+  padding-bottom: 15px;
+  overflow: auto;
+
+  &-tables {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding: 16px;
+  }
+}

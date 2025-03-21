@@ -2,8 +2,6 @@ import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { AuthStackParamList } from '@zonofi/zono-app';
 import React from 'react';
 import {
-  AddAuthChannelScreen,
-  CustomerMobileOnboardingScreen,
   LoginScreen,
   OnboardingScreen,
   OtpVerifyScreen,
@@ -12,40 +10,24 @@ import {
 import { ZONOAPPROUTES } from '@zonofi/zono-app';
 
 const Stack = createNativeStackNavigator<AuthStackParamList>();
-type AuthStackProps = {};
 
-export const AuthStack: React.FC<AuthStackProps> = () => {
+export const AuthStack: React.FC = () => {
   return (
-    <Stack.Navigator>
-      <Stack.Screen
-        name={ZONOAPPROUTES.LOGIN_SCREEN}
-        component={LoginScreen}
-        options={{ headerShown: false, gestureEnabled: false }}
-      />
-      <Stack.Screen
-        name={ZONOAPPROUTES.OTP_SCREEN}
-        component={OtpVerifyScreen}
-        options={{ headerShown: false, gestureEnabled: false }}
-      />
-      <Stack.Screen
-        name={ZONOAPPROUTES.CUSTOMER_MOBILE_ONBOARDING_SCREEN}
-        component={CustomerMobileOnboardingScreen}
-        options={{ headerShown: false, gestureEnabled: false }}
-      />
-      <Stack.Screen
-        name={ZONOAPPROUTES.ADD_AUTH_CHANNEL_SCREEN}
-        component={AddAuthChannelScreen}
-        options={{ headerShown: false, gestureEnabled: false }}
-      />
+    <Stack.Navigator
+      screenOptions={{ headerShown: false, gestureEnabled: false }}
+    >
       <Stack.Screen
         name={ZONOAPPROUTES.ONBOARDING_SCREEN}
         component={OnboardingScreen}
-        options={{ headerShown: false, gestureEnabled: false }}
+      />
+      <Stack.Screen name={ZONOAPPROUTES.LOGIN_SCREEN} component={LoginScreen} />
+      <Stack.Screen
+        name={ZONOAPPROUTES.OTP_SCREEN}
+        component={OtpVerifyScreen}
       />
       <Stack.Screen
         name={ZONOAPPROUTES.PRINCIPLE_INVITE_SCREEN}
         component={PrincipleInviteScreen}
-        options={{ headerShown: false, gestureEnabled: false }}
       />
     </Stack.Navigator>
   );

@@ -8,7 +8,6 @@ import {
 } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import { SVGS } from '../assets';
-import { DatePickerModal } from 'react-native-paper-dates';
 import Animated, {
   useSharedValue,
   useAnimatedStyle,
@@ -20,6 +19,7 @@ import { Strings } from '../constants';
 import moment from 'moment';
 import { isUndefined } from 'lodash';
 import { Text } from './text';
+import { DatePickerModal } from './date-picker-modal';
 
 interface AnimatedDatePickerProps {
   title: string;

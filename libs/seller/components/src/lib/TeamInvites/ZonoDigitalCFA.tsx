@@ -2,7 +2,6 @@ import React from 'react';
 import { Autocomplete, Radio, TextField } from '@mui/material';
 import {
   AvatarNameStatus,
-  Button,
   LoadingSpinner,
   ThemeContext,
   colors,
@@ -11,7 +10,7 @@ import {
   Location,
   TeamMember,
   getPrincipalWorkspaceDetails,
-  getUserData,
+  getUserId,
   getWorkspaceId,
   useAppSelector,
   useLazyGetAllLocationsQuery,
@@ -46,7 +45,7 @@ export const ZonoDigitalCFA: React.FC<CFAProps> = ({
   const isUserAllowedToUpdateTeamMember = useGetIsUserPermitted([
     'team_member_write',
   ]);
-  const userId = useAppSelector(getUserData)?.id;
+  const userId = useAppSelector(getUserId);
   const [updateTeamMember, updateTeamMemberResponse] =
     useUpdateTeamMemberInviteMutation();
 

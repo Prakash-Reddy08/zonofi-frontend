@@ -1,32 +1,35 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
+  store,
+  dispatch,
+  showToast,
+  getUserData,
+  getExpiryDate,
+  useAppSelector,
+  clearProductId,
+  getWorkspaceId,
+  updateProductId,
+  updateExpiryDate,
+  updateShowLoader,
+  getCurrentChannel,
+  updateNewPriceData,
+  removeNewPriceData,
   PriceListMobileState,
   PriceProductListItem,
-  clearPriceListSearchData,
-  clearProductId,
-  dispatch,
-  getCurrentChannel,
-  getExpiryDate,
   getNewPricesListData,
   getPriceListSearchData,
-  getUserData,
-  getWorkspaceId,
-  removeNewPriceData,
-  showToast,
-  store,
-  updateExpiryDate,
-  updateNewPriceData,
-  updateProductId,
-  updateShowLoader,
-  useAppSelector,
+  clearPriceListSearchData,
+  usePriceListSearchMutation,
+  ProductInPriceListSearchResponse,
+  ErrorVariants,
 } from '@zonofi/seller-rtk-store';
-import { useNavigation } from '@react-navigation/native';
-import uuid from 'react-native-uuid';
 import moment from 'moment';
-import { usePublishMessage } from '@zonofi/chats-common';
-import { ErrorVariants } from '../../types';
-import { Strings, ZONOAPPROUTES } from '../../constants';
+import { isEmpty } from 'lodash';
+import uuid from 'react-native-uuid';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
+import { usePublishMessage } from '@zonofi/chats-common';
+import { Strings, ZONOAPPROUTES } from '../../constants';
+import { useNavigation } from '@react-navigation/native';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
 
 interface usePriceListProps {
@@ -66,43 +69,59 @@ export const usePriceList = (props: usePriceListProps) => {
 
   const { publishBotMessage } = usePublishMessage();
 
+  const [searchPriceListAPI, searchPriceListAPIResponse] =
+    usePriceListSearchMutation();
+
   useEffect(() => {
-    const priceListSearchDataCall = () => {
-      if (priceListSearchData?.products?.length > 0) {
-        const newProducts = priceListSearchData.products.map((product: any) => {
-          const {
-            name,
-            productVariantId,
-            PTR,
-            price,
-            cfas,
-            sku,
-            productId,
-            assets,
-          } = product?.productVariants?.[0] || {};
-          dispatch(updateProductId(productVariantId));
+    searchPriceListAPI({
+      customerId: channel?.customerId || '',
+      sellerWorkspaceId: channel?.sellerWorkspaceId || workspaceId,
+    });
+  }, [channel?.customerId]);
 
-          return {
-            productId,
-            name,
-            productVariantId,
-            ptr: Number((PTR ?? 0) / 100),
-            pts: Number((price ?? 0) / 100),
-            cfas: cfas || [],
-            sku,
-            oldPts: Number((price ?? 0) / 100),
-            assets,
-          };
+  useEffect(() => {
+    if (
+      searchPriceListAPIResponse.isSuccess &&
+      searchPriceListAPIResponse.data
+    ) {
+      const priceListSearchData = searchPriceListAPIResponse.data;
+      if (isEmpty(priceListSearchData?.products)) {
+        //@ts-ignore
+        navigation.navigate(ZONOAPPROUTES.SELLER_ACTION_STACK, {
+          screen: ZONOAPPROUTES.PRICE_LIST_SEARCH_SCREEN,
         });
-        setPriceListData(newProducts);
       } else {
-        onSearchClick();
-      }
-      dispatch(updateShowLoader(false));
-    };
+        const newProducts = priceListSearchData.products.map(
+          (product: ProductInPriceListSearchResponse) => {
+            const {
+              name,
+              productVariantId,
+              PTR,
+              price,
+              cfas,
+              sku,
+              productId,
+              assets,
+            } = product?.productVariants?.[0] || {};
+            dispatch(updateProductId(Number(productVariantId)));
 
-    priceListSearchDataCall();
-  }, [priceListSearchData]);
+            return {
+              productId,
+              name,
+              productVariantId: Number(productVariantId),
+              ptr: Number((PTR ?? 0) / 100),
+              pts: Number((price ?? 0) / 100),
+              cfas: cfas || [],
+              sku,
+              oldPts: Number((price ?? 0) / 100),
+              assets,
+            };
+          }
+        );
+        setPriceListData(newProducts);
+      }
+    }
+  }, [searchPriceListAPIResponse]);
 
   useEffect(() => {
     return () => {
@@ -138,14 +157,12 @@ export const usePriceList = (props: usePriceListProps) => {
     dispatch(updateShowLoader(true));
 
     let cfaIdsData: string[] = [];
-    let newPriceListItems: PriceProductListItem[] = [];
+    const newPriceListItems: PriceProductListItem[] = [];
     if (
       priceListSearchData?.priceList &&
       priceListSearchData?.priceList?.cfas?.length > 0
     ) {
-      cfaIdsData = priceListSearchData.priceList.cfas.map(
-        (item: any) => item.id
-      );
+      cfaIdsData = priceListSearchData.priceList.cfas.map((item) => item.id);
     } else {
       newPricesListData.forEach((item) => {
         const cfaIds = item?.cfas?.map((cfa) => cfa.cfaId);
@@ -248,14 +265,14 @@ export const usePriceList = (props: usePriceListProps) => {
     }));
   };
 
-  const onSuccess = (res: any) => {
+  const onSuccess = () => {
     priceListModalRef.current?.close();
     //@ts-ignore
     navigation.navigate(ZONOAPPROUTES.CONVERSATION_SCREEN);
     handleCommonActions();
   };
 
-  const onError = (err: any) => {
+  const onError = () => {
     handleCommonActions();
     dispatch(
       showToast({
@@ -293,5 +310,6 @@ export const usePriceList = (props: usePriceListProps) => {
     priceListModalRef,
     onNextPress,
     showLockedCustomerMsg,
+    isLoading: searchPriceListAPIResponse?.isLoading,
   };
 };

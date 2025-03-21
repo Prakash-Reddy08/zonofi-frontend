@@ -1,0 +1,9 @@
+.segment-group {
+  gap: 12px;
+  display: flex;
+  flex-direction: column;
+
+  .child-segment {
+    padding-left: calc(12px + 20px);
+  }
+}

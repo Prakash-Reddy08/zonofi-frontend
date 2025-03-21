@@ -1,4 +1,4 @@
-import { LoggedInUserType } from '@zonofi/seller-rtk-store';
+import { LoggedInUserType, TrackEventType } from '@zonofi/seller-rtk-store';
 import { Avatar } from '../common';
 import { Strings } from '../constants';
 import { colors } from '../styles';
@@ -61,6 +61,7 @@ export const generateCustomerMemeberDetails = ({
         descText: Strings.ADD_MEMBERS,
         showRightIcon: false,
         onPress: onAddMembers,
+        evenType: TrackEventType.CLICKS_ADD_MEMBER,
       },
       {
         leftIcon: (

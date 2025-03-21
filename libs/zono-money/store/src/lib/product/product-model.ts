@@ -53,6 +53,7 @@ export interface ProductCfa {
   cfaId: string;
   supplierName: string;
   minOrderQty: number;
+  isDefault: boolean;
 }
 
 export interface ProductDivision {
@@ -61,6 +62,7 @@ export interface ProductDivision {
   name: string;
   headDivisionId: string;
   headDivision: ProductHeadDivision;
+  isDefault: boolean;
 }
 
 export interface ProductHeadDivision {
@@ -79,12 +81,14 @@ export interface ProductInput {
 
 export interface Product {
   parentSku: string;
-  productAsset: any;
+  productAsset: Record<string, any>;
   source: string;
   preview: string;
   enabled: boolean;
   id: number;
   productVariants: ProductVariant[];
+  channelId: number;
+  workspaceId: string;
 }
 
 export interface ProductVariant {
@@ -141,6 +145,10 @@ export interface ProductVariant {
     sequenceNo: number;
     subType: string;
   }[];
+  categories: ProductVariantCategory[];
+  quantity: number;
+  popularity: number;
+  isDefault?: boolean;
 }
 
 export interface ProductPromotion {
@@ -169,6 +177,8 @@ export interface LineInOrder {
   quantity: number;
   productVariantId: number;
   orderId: number;
+  poFileId?: string;
+  orderLineId?: number;
 }
 
 export interface CatalogListData {
@@ -188,6 +198,14 @@ export interface CatalogListData {
   discountedPrice?: number;
   productImage?: string;
   updatingQty?: boolean;
+  isLoading?: boolean;
+  categories?: ProductVariantCategory[];
+}
+
+export interface ProductVariantCategory {
+  categoryId: number;
+  categoryName: string;
+  categoryCode: string;
 }
 
 export interface CatalogueOrderSummary {
@@ -200,4 +218,78 @@ export interface CatalogueOrderSummary {
 export enum SchemeTypes {
   BUYXGETY = 'buy_x_get_y_free',
   PRODUCTDISCOUNT = 'products_percentage_discount',
+}
+
+export interface CatalogProducts {
+  name: string;
+  image: string;
+  price: number;
+  promotions: CatalogProductsPromotion[];
+  tags: any[];
+  qtyInCart: number;
+}
+
+export interface CatalogProductsPromotion {
+  id: number;
+  name: string;
+  promotionType: string;
+  promotionCode: string;
+  enabled: boolean;
+  startsAt: any;
+  endsAt: any;
+  productVariantId: number;
+  discount: string;
+  discountType: any;
+  minQtyASC: number;
+  freeQtyASC: number;
+  promotionSubType: number;
+  promotion: string;
+}
+
+export interface ParseImageToProductsRequest {
+  workspaceId: string;
+  sellerWorkspaceId: string;
+  body: FormData;
+}
+
+export interface ParseImageToProductsResponse {
+  items: PIItems;
+}
+
+export interface PIItems {
+  matches: PIMatch[];
+  totalMatches: number;
+}
+
+export interface PIMatch {
+  originalInput: PIOriginalInput;
+  matchedProducts: PIMatchedProduct[];
+}
+
+export interface PIOriginalInput {
+  title: string;
+  quantity: number;
+}
+
+export interface PIMatchedProduct {
+  productId: number;
+  variantId: number;
+  title: string;
+  moq: number;
+  price: number;
+  imageUrl: string;
+  adjustedQuantity?: number;
+  isLoading?: boolean;
+}
+
+export interface getProductDetailsRequest {
+  includeFacets: boolean;
+  includeDivisions: boolean;
+  includeCfas: boolean;
+  productVariantId: number;
+}
+
+export interface getProductDetailsResponse {
+  products: Product[];
+  
 }

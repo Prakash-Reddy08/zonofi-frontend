@@ -91,7 +91,7 @@ export const useProductsList = (props: ProductsListProps) => {
       campaignId,
       ...(searchKey ? { searchKey } : {}),
       workspaceId: workspace.id,
-      pageNo: pageNo,
+      ...(searchKey ? { pageNo: 1 } : { pageNo: pageNo }),
       pageSize,
       ...(categoryCodes?.length > 0 ? { categoryCodes } : {}),
       ...(divisionIds?.length > 0 ? { divisionIds } : {}),
@@ -119,6 +119,10 @@ export const useProductsList = (props: ProductsListProps) => {
     });
   }, []);
 
+   useEffect(() => {
+   setPageNo(1);
+  }, [appliedFilters]);
+
   useEffect(() => {
     if (skuCode && skuCode?.length > 1) {
       getProductList(skuCode);
@@ -141,21 +145,21 @@ export const useProductsList = (props: ProductsListProps) => {
   const listInputItems = [
     {
       key: ListInputItemOptions.divisions,
-      showDropdown: true,
-      expanded: false,
+      showDropdown: false,
+      expanded: true,
       multiSelection: true,
       textWithImage: false,
       options: divisions,
-      label: 'DIVISIONS',
+      label: 'Divisions',
     },
     {
       key: ListInputItemOptions.categories,
-      showDropdown: true,
-      expanded: false,
+      showDropdown: false,
+      expanded: true,
       multiSelection: true,
       textWithImage: false,
       options: categories,
-      label: 'CATEGORIES',
+      label: 'Categories',
     },
   ];
 
@@ -378,7 +382,7 @@ export const useProductsList = (props: ProductsListProps) => {
 
       return {
         productTitle: {
-          title: <ProductTitleWithImage product={product} onClick={() => {}} />,
+          title: <ProductTitleWithImage product={product} onClick={() => {}} noAction={true}  />,
           image: (
             <div
               onClick={() => {
@@ -441,7 +445,7 @@ export const useProductsList = (props: ProductsListProps) => {
               setWarningModal({
                 open: true,
                 heading: `Delete Product`,
-                description: `${product?.name} product will be removed from the campaign`,
+                description: `${product?.name} will be removed from the campaign`,
                 onClick: () => {
                   removeProduct([product?.id]);
                 },

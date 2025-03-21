@@ -1,0 +1,279 @@
+import React, { useContext } from 'react';
+import { useTemplates } from '../hooks/useTemplates';
+import { TemplateHeader } from '../sections/template-header';
+import {
+  getWorkspace,
+  useAppSelector,
+  CampaignActionType,
+  CampaignTemplate,
+} from '@zonofi/seller-rtk-store';
+import { GetString } from '@zonofi/zo-components';
+import {
+  globalStyles,
+  SHARED_SVGS,
+  TableSkeleton,
+  TexWithTruncate,
+  ThemeContext,
+} from '@zonofi/shared';
+import _ from 'lodash';
+import { processProductText, processText } from './mobile-preview';
+import { ChatSVGS } from '@zonofi/chats-common';
+
+interface TemplatesProps {
+  setSelectedTemplate_?: React.Dispatch<CampaignTemplate>;
+  goBack?: () => void;
+}
+
+export const Templates: React.FC<TemplatesProps> = ({
+  setSelectedTemplate_,
+  goBack,
+}) => {
+  const { theme } = useContext(ThemeContext);
+  const {
+    templateData,
+    selectedTemplate,
+    setSelectedTemplate,
+    templates,
+    isTemplatesLoading,
+  } = useTemplates();
+  const workspace = useAppSelector(getWorkspace);
+  const renderTemplate = (template: CampaignTemplate) => {
+    return template?.productView === 'LIST' ? (
+      <div
+        className="campaign-template-list-item"
+        style={{ backgroundImage: `url(${SHARED_SVGS.ChatBackground})` }}
+        onClick={() => {
+          setSelectedTemplate_ && setSelectedTemplate_(template);
+          goBack && goBack();
+        }}
+      >
+        <div className="campaign-template-list-item-header-content">
+          <TexWithTruncate
+            title={template?.campaignTitle}
+            fontStyle={'semibold'}
+            color="#fff"
+            fontSize={12}
+            truncateValue={36}
+          />
+          <div className="campaign-template-list-item-header-content-button-oneframe">
+            <GetString text={'One Frame'} fontSize="10px" fontColor="#fff" />
+          </div>
+        </div>
+
+        <div className="campaign-template-list-item-card">
+          <div className="campaign-template-list-item-normal">
+            <div>
+              <div className="campaign-template-list-item-normal-content">
+                <img
+                  src={SHARED_SVGS.CampaignDefaultTemplate}
+                  className="campaign-template-list-item-header"
+                />
+                <div className="campaign-template-list-item-content">
+                  <div>
+                    {processText(
+                      {
+                        messages: template?.messages,
+                        templateDescription:
+                          template?.templateDescription ?? '',
+                      },
+                      theme
+                    )}
+                  </div>
+                </div>
+                {/* <div
+                  className="campaign-mobile-preview-hr-line"
+                  style={globalStyles.mT12}
+                />
+                <div
+                  className="campaign-mobile-preview-bottom-button"
+                  style={{
+                    ...theme.fontConfig.semiBold,
+                    ...globalStyles.font14,
+                    height: 42,
+                  }}
+                >
+                  <img src={SHARED_SVGS.ArrowLeftIcon} />
+                  <span style={{ ...globalStyles.mL3 }}>Know More</span>
+                </div> */}
+                {/* <div className="campaign-mobile-preview-hr-line" />
+                <div
+                  className="campaign-mobile-preview-bottom-button"
+                  style={{
+                    ...theme.fontConfig.semiBold,
+                    ...globalStyles.font14,
+                    height: 42,
+                  }}
+                >
+                  <img src={SHARED_SVGS.ArrowLeftIcon} />
+                  <span style={{ ...globalStyles.mL3 }}>May Be Later</span>
+                </div> */}
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    ) : template?.productView === 'CUSTOM' ? (
+      <div
+        className="campaign-template-list-item"
+        style={{ backgroundImage: `url(${SHARED_SVGS.ChatBackground})` }}
+        onClick={() => {
+          setSelectedTemplate_ && setSelectedTemplate_(template);
+          goBack && goBack();
+        }}
+      >
+        <div className="campaign-template-list-item-header-content">
+          <TexWithTruncate
+            title={template?.campaignTitle}
+            fontStyle={'semibold'}
+            color="#fff"
+            fontSize={12}
+            truncateValue={36}
+          />
+          <div className="campaign-template-list-item-header-content-button-custom">
+            <GetString text={'Custom'} fontSize="10px" fontColor="#fff" />
+          </div>
+        </div>
+
+        <div className="campaign-template-list-item-card">
+          <div className="campaign-template-list-item-normal">
+            <div>
+              <div className="campaign-template-list-item-normal-content">
+                <img
+                  src={SHARED_SVGS.CampaignDefaultTemplate}
+                  className="campaign-template-list-item-header"
+                />
+                <div className="campaign-template-list-item-content">
+                  <div>
+                    {processText(
+                      {
+                        messages: template?.messages,
+                        templateDescription:
+                          template?.templateDescription ?? '',
+                      },
+                      theme
+                    )}
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    ) : (
+      <div
+        className="campaign-template-list-item"
+        style={{ backgroundImage: `url(${SHARED_SVGS.ChatBackground})` }}
+        onClick={() => {
+          setSelectedTemplate_ && setSelectedTemplate_(template);
+          goBack && goBack();
+        }}
+      >
+        <div className="campaign-template-list-item-header-content">
+          <TexWithTruncate
+            title={template?.campaignTitle}
+            fontStyle={'semibold'}
+            color="#fff"
+            fontSize={12}
+            truncateValue={36}
+          />
+          <div className="campaign-template-list-item-header-content-button-carousel">
+            <GetString text={'Carousel'} fontSize="10px" fontColor="#fff" />
+          </div>
+        </div>
+
+        <div className="campaign-template-list-item-carousel">
+          <div className="campaign-template-list-item-header">
+            <div>
+              {processText(
+                {
+                  messages: template?.messages,
+                  templateDescription: template?.templateDescription ?? '',
+                },
+                theme
+              )}
+            </div>
+          </div>
+          <div className="campaign-template-list-item-product-list">
+            {template.productList?.map((product) => (
+              <div className="campaign-template-list-item-product">
+                <img src={SHARED_SVGS.ProductDefaultTemplate} alt="" />
+                <div className="campaign-template-list-item-product-content">
+                  <div>
+                    {processProductText(
+                      {
+                        messages: product?.messages?.map((x) => x?.value),
+                        productDescription: product?.productDescription ?? '',
+                      },
+                      theme
+                    )}
+                  </div>
+                </div>
+                <div
+                  className="campaign-mobile-preview-hr-line"
+                  style={globalStyles.mT12}
+                />
+                <div
+                  className="campaign-mobile-preview-bottom-button"
+                  style={{
+                    ...theme.fontConfig.semiBold,
+                    ...globalStyles.font14,
+                    height: 30,
+                  }}
+                >
+                  <img src={SHARED_SVGS.ArrowLeftIcon} />
+                  <span style={{ ...globalStyles.mL3 }}>Order Now</span>
+                </div>
+                <div className="campaign-mobile-preview-hr-line" />
+                <div
+                  className="campaign-mobile-preview-bottom-button"
+                  style={{
+                    ...theme.fontConfig.semiBold,
+                    ...globalStyles.font14,
+                    height: 30,
+                  }}
+                >
+                  <img src={SHARED_SVGS.View} />
+                  <span style={{ ...globalStyles.mL3 }}>View Catalogue</span>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    );
+  };
+  const columnLength = templateData?.length / 3;
+  return (
+    <div className="campaign-template">
+      <TemplateHeader
+        setSelectedTemplate={setSelectedTemplate}
+        selectedTemplate={selectedTemplate}
+        templates={templates}
+        isTemplatesLoading={isTemplatesLoading}
+      />
+      {isTemplatesLoading ? (
+        <div style={{ flex: 1, display: 'flex', backgroundColor: '#fff' }}>
+          <TableSkeleton columnCount={3} />
+        </div>
+      ) : (
+        <div className="campaign-template-list-container">
+          <div className="campaign-template-list">
+            {templateData
+              ?.slice(0, columnLength)
+              ?.map((template) => renderTemplate(template))}
+          </div>
+          <div className="campaign-template-list">
+            {templateData
+              ?.slice(columnLength, columnLength + columnLength)
+              ?.map((template) => renderTemplate(template))}
+          </div>
+          <div className="campaign-template-list">
+            {templateData
+              ?.slice(columnLength + columnLength, templateData?.length)
+              ?.map((template) => renderTemplate(template))}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};

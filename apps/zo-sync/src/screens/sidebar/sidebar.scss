@@ -12,29 +12,42 @@
     padding: 8px 16px;
     margin: 0 0 40px;
     border-bottom: 1px solid #1d5f84;
-    ul {
-      padding: 0;
-      margin: 0;
-      li {
-        color: #fff;
-        list-style: none;
-        display: flex;
-        align-items: center;
-        gap: 12px;
-        span {
-          display: flex;
-        }
-      }
-    }
   }
+  
+  .sidebat_top_sec ul {
+    padding: 0;
+    margin: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+  }
+  
+  .sidebat_top_sec ul li {
+    color: #fff;
+    list-style: none;
+    display: flex;
+    align-items: center;
+    margin-right: 70px;
+  }
+  
+  .sidebat_top_sec ul li:first-child {
+    margin-right: auto;
+  }
+  
+  .sidebat_top_sec ul li span {
+    display: flex;
+  }
+  
   .sidebar_userDetails {
     padding: 0 0 16px;
     margin: 0 auto;
     text-align: center;
+
     .icon {
       background: #e5efff;
-      width: 120px;
-      height: 120px;
+      width: 60px;
+      height: 60px;
       display: flex;
       justify-content: center;
       align-items: center;
@@ -73,7 +86,7 @@
   .sidebar_mid_sec {
     border: 0;
     border-bottom: 1px solid transparent;
-    border-image: linear-gradient(to right, #1d5f84, #132c45) 1;
+    border-image: linear-gradient(to right, #3692cd, #132c45) 1;
     border-top: 1px solid transparent;
     padding: 16px;
     margin: 0;
@@ -126,8 +139,23 @@
         background-repeat: no-repeat;
         background-position: 16px;
       }
-      li.vouchers a {
+      li.invoices a {
         background-image: url(../../assets/svg/invoice_sidebar.svg);
+        background-repeat: no-repeat;
+        background-position: 16px;
+      }
+      li.ledgers a {
+        background-image: url(../../assets/svg/Ledger.svg);
+        background-repeat: no-repeat;
+        background-position: 16px;
+      }
+      li.pricelist a {
+        background-image: url(../../assets/svg/Pricelist.svg);
+        background-repeat: no-repeat;
+        background-position: 16px;
+      }
+      li.salesOrders a {
+        background-image: url(../../assets/svg/salesOrder.svg);
         background-repeat: no-repeat;
         background-position: 16px;
       }
@@ -215,4 +243,19 @@
       margin: 0;
     }
   }
+
+  // .avatar {
+  //   background-color: #4caf50;
+  //   color: white;
+  //   display: flex;
+  //   justify-content: center;
+  //   align-items: center;
+  //   border-radius: 50%;
+  //   width: 40px;
+  //   height: 40px;
+  //   font-size: 14px;
+  //   font-weight: bold;
+  //   margin-right: 10px;
+  // }
+  
 }

@@ -1,40 +1,44 @@
+import { getCalculatedAmount } from '@zonofi/common';
 import {
-  getAppliedFilters,
-  getSelectedFilterIds,
+  getMobileAppliedFilterByScreen,
   getSelectedPrincipalAccount,
   getWorkspaceId,
-  ListInputItemOptions,
+  ListFilterKeys,
+  MobileSiftScreen,
   store,
   useAppSelector,
   useLazyGetPaymentDetailsQuery,
 } from '@zonofi/seller-rtk-store';
-import { DateRangeInString } from '../types';
-import { useEffect } from 'react';
 import moment from 'moment';
-import { colors, globalStyles } from '../styles';
+import React, { useEffect } from 'react';
 import { ScrollView, View } from 'react-native';
-import { IconInfoBox } from '../bottom-navigation-stack';
 import { SVGS } from '../assets';
-import { ACTUAL_WIDTH, Strings } from '../constants';
-import { getCalculatedAmount } from '@zonofi/common';
+import { IconInfoBox } from '../bottom-navigation-stack';
+import { ACTUAL_WIDTH, DEFAULT_DATE_RANGE_MAP, Strings } from '../constants';
+import { getSelectedFilterIds } from '../smart-filter';
+import { colors, globalStyles } from '../styles';
 
-interface PaymentSummaryProps {
-  dateRange: DateRangeInString;
-}
+interface PaymentSummaryProps {}
 
-export const PaymentSummary: React.FC<PaymentSummaryProps> = ({
-  dateRange,
-}) => {
+export const PaymentSummary: React.FC<PaymentSummaryProps> = () => {
   const [fetch, response] = useLazyGetPaymentDetailsQuery();
   const selectedPrincipal = getSelectedPrincipalAccount(store.getState());
   const workspaceId = useAppSelector(getWorkspaceId);
-  const appliedFilters = useAppSelector(getAppliedFilters);
+  const appliedFilters = useAppSelector(
+    getMobileAppliedFilterByScreen(MobileSiftScreen.PAYMENTS)
+  );
 
   const isLoading = response?.isLoading || response?.isFetching;
   //   handlers
   const getPaymentsDetailsData = () => {
-    const getSelectedIds = (key) => getSelectedFilterIds(appliedFilters, key);
-    const status = getSelectedIds(ListInputItemOptions.paymentStatus)[0];
+    const dateRange =
+      appliedFilters?.dateRange ||
+      DEFAULT_DATE_RANGE_MAP[MobileSiftScreen.PAYMENTS];
+
+    const status = getSelectedFilterIds(
+      appliedFilters,
+      ListFilterKeys.PaymentStatus
+    )[0];
     const requestObj = {
       endDate: `${moment(dateRange?.endDate).format('YYYY-MM-DD')} 23:59:59`,
       startDate: `${moment(dateRange?.startDate).format(
@@ -53,7 +57,7 @@ export const PaymentSummary: React.FC<PaymentSummaryProps> = ({
 
   useEffect(() => {
     getPaymentsDetailsData();
-  }, [dateRange, appliedFilters]);
+  }, [appliedFilters]);
 
   const summaryData = response?.data;
 

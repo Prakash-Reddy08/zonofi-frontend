@@ -55,7 +55,7 @@ interface InvoiceLine extends LineData {
   editedAmt?: number;
 }
 
-export const threadUploadInvoiceintitalProps={
+export const threadUploadInvoiceintitalProps = {
   orderNumbers: [],
   invoiceNumber: '',
   invoiceAmount: '',
@@ -79,7 +79,7 @@ export const threadUploadInvoiceintitalProps={
   paymentStatus: '',
   termsOfDelivery: '',
   totalAmount: '',
-}
+};
 
 const ALLOWED_FILE_TYPES = ['application/pdf', 'image/jpeg', 'image/png'];
 
@@ -96,7 +96,7 @@ const checkIfValidFile = (file: File) => {
 
 export const ChatActionCreateInvoiceDrawer: React.FC = () => {
   const theme = useContext(ThemeContext).theme;
-  const { channelName, id, emojiId } = useAppSelector(getCurrentChannel);
+  const { channelName, id, emojiId } = useAppSelector(getCurrentChannel) || {};
   const [activeSelectOption, setActiveSelectionOption] = useState('invoice');
 
   const [view, setView] = useState<'default' | 'editLines'>('default');
@@ -136,7 +136,6 @@ export const ChatActionCreateInvoiceDrawer: React.FC = () => {
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const [fetchInvoiceParsedData, invoiceParsedDataResponse] =
     useLazyGetInvoiceParsedDataQuery();
-  
 
   const [createInvoice, createInvoiceResponse] = useCreateInvoiceMutation();
   const [fetchOrderDetails, fetchOrderDetailsResponse] =
@@ -294,13 +293,15 @@ export const ChatActionCreateInvoiceDrawer: React.FC = () => {
           : '',
       });
     }
-    if (invoiceParsedDataResponse?.data?.deliveryNoteDate||invoiceParsedDataResponse?.data?.dispatchDocNo ) {
-      
+    if (
+      invoiceParsedDataResponse?.data?.deliveryNoteDate ||
+      invoiceParsedDataResponse?.data?.dispatchDocNo
+    ) {
       setDispatchNoteData((prevDispatchNoteData) => ({
         ...prevDispatchNoteData,
         isDispatchSelected: true,
       }));
-    }else{
+    } else {
       setDispatchNoteData((prevDispatchNoteData) => ({
         ...prevDispatchNoteData,
         isDispatchSelected: false,
@@ -518,7 +519,8 @@ export const ChatActionCreateInvoiceDrawer: React.FC = () => {
         });
         if (
           dispatchNoteData?.awbLrDocketNumber &&
-          dispatchNoteData?.dispatchDate && dispatchNoteData?.isDispatchSelected
+          dispatchNoteData?.dispatchDate &&
+          dispatchNoteData?.isDispatchSelected
         ) {
           createInvoice({
             workspaceId: workspaceId,
@@ -550,6 +552,7 @@ export const ChatActionCreateInvoiceDrawer: React.FC = () => {
               termsOfDelivery: dispatchNoteData?.deliveryTerms,
               deliveryDate: '',
             },
+            docType: 'INV',
           });
         } else {
           createInvoice({
@@ -566,12 +569,14 @@ export const ChatActionCreateInvoiceDrawer: React.FC = () => {
             orderIds: [fetchOrderDetailsResponse?.data?.id],
             itemList: itemList,
             isVersionTwo: true,
+            docType: 'INV',
           });
         }
       } else {
         if (
           dispatchNoteData?.awbLrDocketNumber &&
-          dispatchNoteData?.dispatchDate && dispatchNoteData?.isDispatchSelected
+          dispatchNoteData?.dispatchDate &&
+          dispatchNoteData?.isDispatchSelected
         ) {
           createInvoice({
             workspaceId: workspaceId,
@@ -605,6 +610,7 @@ export const ChatActionCreateInvoiceDrawer: React.FC = () => {
               termsOfDelivery: dispatchNoteData?.deliveryTerms,
               deliveryDate: '',
             },
+            docType: 'INV',
           });
         } else {
           createInvoice({
@@ -623,6 +629,7 @@ export const ChatActionCreateInvoiceDrawer: React.FC = () => {
                 return order?.orderId;
               }) || []),
             ],
+            docType: 'INV',
           });
         }
       }
@@ -682,6 +689,7 @@ export const ChatActionCreateInvoiceDrawer: React.FC = () => {
         isVersionTwo: true,
         dontPublishEvent: true,
         docs: '',
+        docType: 'INV',
       });
     } else {
       createInvoice({
@@ -701,6 +709,7 @@ export const ChatActionCreateInvoiceDrawer: React.FC = () => {
         ],
         dontPublishEvent: true,
         docs: '',
+        docType: 'INV',
       });
     }
   };

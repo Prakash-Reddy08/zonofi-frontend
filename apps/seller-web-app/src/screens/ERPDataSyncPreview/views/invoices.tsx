@@ -1,7 +1,8 @@
-import React, { useContext } from 'react';
+import React, { useContext, useMemo } from 'react';
 import {
   AppliedSmartFilterView,
   CustomHeader,
+  HeaderFeatures,
   Z_SVGS,
 } from '@zonofi/seller-design-system';
 import {
@@ -14,7 +15,11 @@ import {
 import './views.scss';
 import Footer from './footer';
 import { useErpInvoiceView } from '../hooks/use-erp-invoice-view';
-import { ListInputItemOptions } from '@zonofi/seller-rtk-store';
+import {
+  BulkImportStatus,
+  ListInputItemOptions,
+} from '@zonofi/seller-rtk-store';
+import { useSearchParams } from 'react-router-dom';
 
 interface InvoicesProps {
   onContinue: () => any;
@@ -28,6 +33,8 @@ export const Invoices: React.FC<InvoicesProps> = ({
   isLastPage,
 }) => {
   const { theme } = useContext(ThemeContext);
+  const [params] = useSearchParams();
+  const erpBatchStatus = params?.get('status');
 
   const {
     pageNo,
@@ -47,9 +54,20 @@ export const Invoices: React.FC<InvoicesProps> = ({
     firstButtonText,
     secondButtonText,
     progressBar,
-    onClickFirstButton
+    onClickFirstButton,
   } = useErpInvoiceView(onContinue, uploadBatchId, isLastPage);
-
+  const tableHeaderRightItems = useMemo(() => {
+    const items: HeaderFeatures[] = ['search', 'break', 'pagination'];
+    if (
+      erpBatchStatus === BulkImportStatus.COMPLETED ||
+      erpBatchStatus === BulkImportStatus.FAILED ||
+      erpBatchStatus === BulkImportStatus.CONFIRMED ||
+      erpBatchStatus === BulkImportStatus.PROCESSING
+    ) {
+      items.splice(2, 0, 'filter');
+    }
+    return items;
+  }, [erpBatchStatus]);
   return (
     <>
       <div className="erp-sync-preview-custom-header">
@@ -62,7 +80,7 @@ export const Invoices: React.FC<InvoicesProps> = ({
             fontSize: 16,
           }}
           left={['heading']}
-          right={['search', 'break', 'pagination']}
+          right={tableHeaderRightItems}
           pagination={{
             startRecord: getInvoicesPreviewAPIResponse?.data?.startRecord ?? 0,
             endRecord: getInvoicesPreviewAPIResponse?.data?.endRecord ?? 0,
@@ -77,17 +95,14 @@ export const Invoices: React.FC<InvoicesProps> = ({
             pageSize: pageSize,
           }}
           filter={{
-            listInputItemOptions: [
-              ListInputItemOptions.erpCustomerName,
-              ListInputItemOptions.erpMappingStatus,
-            ],
+            listInputItemOptions: [ListInputItemOptions.erpTaskStatus],
           }}
           search={{}}
         />
       </div>
-      {/* <div style={{ zIndex: 1, position: 'relative' }}>
+      <div style={{ zIndex: 1, position: 'relative' }}>
         <AppliedSmartFilterView />
-      </div> */}
+      </div>
       <div className="invoice-table">
         {getInvoicesPreviewAPIResponse?.isFetching ||
         getInvoicesPreviewAPIResponse?.isLoading ? (

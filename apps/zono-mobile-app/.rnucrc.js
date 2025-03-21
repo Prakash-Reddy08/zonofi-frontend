@@ -1,4 +1,4 @@
-var ncp = require('ncp').ncp;
+const ncp = require('ncp').ncp;
 
 module.exports = {
   on_env: async function (env) {

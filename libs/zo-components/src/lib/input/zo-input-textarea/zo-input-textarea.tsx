@@ -1,47 +1,59 @@
-import React, { useContext } from 'react';
+import React, { useContext, useState, useEffect, useRef } from 'react';
 import { TextareaAutosize as BaseTextareaAutosize } from '@mui/base/TextareaAutosize';
 import { ThemeContext } from '@zonofi/shared';
 import { styled } from '@mui/system';
+import '../zo-input-text/zo-input-text.scss';
+import './zo-input-textarea.scss';
 
 interface InputTextAreaProps {
-  /** Title for the input text area */
+
   title?: string;
-  /**
-   * The placeholder text displayed inside the input field when it is empty.
-   */
+  
+  required?: boolean;
+
+  disabled?: boolean;
+
   placeholder?: string;
-  /**
-   * The current value of the input field.
-   * This should be controlled by the parent component.
-   */
+
   value?: string | any;
-  /**
-   * Maximum number of rows to display.
-   */
+
   maxRows?: number;
-  /**
-   * Additional HTML attributes to be spread onto the input element.
-   */
+
+  ref?: any;
+
+  // onBlur: (val: string) => void;
+  onBlur?: (
+    e: React.FocusEvent<HTMLInputElement | HTMLTextAreaElement, Element>
+  ) => any;
+
+  focusInput?: boolean;
+
+  onFocus?: (
+    e: React.FocusEvent<HTMLInputElement | HTMLTextAreaElement, Element>
+  ) => any;
+
   inputTextAreaStyle?: React.CSSProperties;
-  /**
-   * onChange function to be called on onchange of input
-   */
-  onChange: (e: React.ChangeEvent<HTMLTextAreaElement>) => void;
+
   containerStyles?: React.CSSProperties;
+
+  inputFieldProps?: React.TextareaHTMLAttributes<HTMLTextAreaElement>;
+
+  onChange: (e: React.ChangeEvent<HTMLTextAreaElement>) => void;
+
 }
 
 const Textarea = styled(BaseTextareaAutosize)(
   ({ theme }) => `
     box-sizing: border-box;
     width: 100%;
-    font-size: 14px;
+    font-size: 16px;
     padding: 8px;
-    color: #091E42;
+    color: #000000;
     background: #fff;
-    border-radius: 4px;
-    border: 1px solid #626F86;
-    resize: none;
-
+    border-radius: 6px;
+    border: 1px solid #D9D9D9;
+    resize: vertical;
+        
      &::placeholder {
       color: #BFC0C2;
       opacity: 1;
@@ -50,7 +62,7 @@ const Textarea = styled(BaseTextareaAutosize)(
       fontWeight: 400;
     }
     &:hover {
-      border-color: none;
+      border-color: #000000;
     }
     &:focus {
       border-color: #33A7E8;
@@ -61,45 +73,73 @@ const Textarea = styled(BaseTextareaAutosize)(
   `
 );
 
-export const ZoInputTextArea = (props: InputTextAreaProps) => {
-  const { onChange, inputTextAreaStyle, placeholder, maxRows, value, title, containerStyles } =
-    props;
+export const ZoInputTextArea = ({
+  title,
+  placeholder = '',
+  value,
+  maxRows,
+  ref,
+  onBlur,
+  focusInput = false,
+  required = false,
+  disabled = false,
+  onFocus,
+  inputTextAreaStyle,
+  containerStyles,
+  inputFieldProps,
+  onChange = () => { },
+}: InputTextAreaProps) => {
+  if (!ref) {
+    ref = useRef<HTMLInputElement>(null);
+  }
+  const [val, setVal] = useState('');
   const { theme } = useContext(ThemeContext);
+  const [isFocused, setIsFocused] = useState(false);
 
-  const styleContainer = {
-    ...theme.fontConfig.regular,
-    height: '70px',
-    ...inputTextAreaStyle,
-  };
+  useEffect(() => {
+    if (focusInput) {
+      ref?.current?.focus();
+    } else {
+      ref?.current?.blur();
+    }
+  }, [focusInput]);
 
+  useEffect(() => {
+    setVal(value);
+  }, [value]);
+
+  // const styleContainer = {
+  //   height: '84px',
+  //   ...inputTextAreaStyle,
+  // };
   return (
-    <div
-      style={{
-        display: 'flex',
-        flexDirection: 'column',
-        gap: '6px',
-        ...(containerStyles ? containerStyles : {})
-      }}
-    >
+    <div className='input_text_area font-regular'>
       {title && (
-        <span
-          style={{
-            ...theme.fontConfig.regular,
-            fontSize: '12px',
-            color: '#091E42',
-          }}
-        >
+        <span className={`input_text_area__title ${isFocused ? 'input_text_area__focused' : ''}`}>
           {title}
+          {required && <span className="input_text__asterisk">*</span>}
         </span>
       )}
-      <Textarea
-        style={styleContainer}
-        value={value}
-        maxRows={maxRows}
-        onChange={(e) => {
-          onChange(e);
+      <Textarea className='font-regular'
+        // style={styleContainer}
+        style={{
+          ...inputTextAreaStyle,
         }}
+        value={val}
+        required={required}
+        disabled={disabled}
+        maxRows={maxRows}
+        onFocus={(e) => {
+          setIsFocused(true);
+          onFocus && onFocus(e);
+        }}
+        onBlur={(e) => {
+          setIsFocused(false);
+          onBlur && onBlur(e);
+        }}
+        onChange={(e) => onChange(e)}
         placeholder={placeholder}
+        {...inputFieldProps}
       />
     </div>
   );

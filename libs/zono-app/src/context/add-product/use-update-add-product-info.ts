@@ -7,7 +7,6 @@ import {
   useGetLoggedInUserType,
   useGetProductsListMutation,
   useLazyGetAllLocationsQuery,
-  useLazyGetDivisionsQuery,
   useLazySearchCustomerQuery,
 } from '@zonofi/seller-rtk-store';
 import {
@@ -36,8 +35,7 @@ import { v4 as uuidv4 } from 'uuid';
  */
 export const useUpdateAddProductInfo = () => {
   const {
-    setDivisionList,
-    setSelectedDivisionId,
+    setSelectedDivision,
     setCfaWithMOQ,
     setSelectedCfaWithMOQ,
     setProduct,
@@ -60,7 +58,6 @@ export const useUpdateAddProductInfo = () => {
   );
 
   const { customerId } = channel || {};
-  const [divisionsAPI, divisionApiRes] = useLazyGetDivisionsQuery();
   const [fetchProduct, productsRes] = useGetProductsListMutation();
   const [cfaApi, cfaApiRes] = useLazyGetAllLocationsQuery();
   const [fetchCustomerDetails, customerDetailsRes] =
@@ -95,11 +92,6 @@ export const useUpdateAddProductInfo = () => {
       getProductDetailData();
     }
     if (isCreateOrUpdateFlow) {
-      divisionsAPI({
-        workspaceId,
-        isNoCache: true,
-      });
-
       cfaApi({
         workspaceId,
         isNoCache: true,
@@ -182,11 +174,16 @@ export const useUpdateAddProductInfo = () => {
           qtyMultiplier: product.qtyMultiplier?.toString() || '',
           expiryDate: product.expiryDate?.toString() || '',
           currentStock: '',
+          ptr: product?.PTR?.toString() || '',
           id: product?.id?.toString(),
         });
         setImages(assets);
         setSelectedCfaWithMOQ(selectedCfa);
-        setSelectedDivisionId(division?.divisionId);
+        setSelectedDivision({
+          id: division?.divisionId,
+          name: division?.name,
+          code: division?.divisionCode,
+        });
         setProductDetail(product);
         setIsProductDetailLoading(false);
       }
@@ -198,39 +195,31 @@ export const useUpdateAddProductInfo = () => {
 
   React.useEffect(() => {
     if (
-      // check product details flow
+      // check product details flow not present
       !params?.id &&
-      // check add product for current cutomer flow
+      // check add product for current cutomer (price list) flow
       params?.isForCurrentCustomer &&
-      customerDetailsRes.isSuccess &&
-      divisionApiRes.isSuccess
+      customerDetailsRes.isSuccess
     ) {
       const firstcustomerCfa = customerDetailsRes.data?.cfa?.[0];
       const defaultSelectedCustomerCfa = {
         name: firstcustomerCfa?.name,
         cfaId: firstcustomerCfa?.id,
-        divisionId: firstcustomerCfa?.divisions?.[0]?.id,
         cfaCode: firstcustomerCfa?.cfaCode,
-        divisionName: firstcustomerCfa?.divisions?.[0]?.name,
-        divisionCode: firstcustomerCfa?.divisions?.[0]?.code,
-        divionsCount: firstcustomerCfa?.divisions?.length,
         moq: '1',
         isDefault: true,
       };
 
-      if (defaultSelectedCustomerCfa.divisionId) {
-        setSelectedDivisionId(defaultSelectedCustomerCfa.divisionId);
+      if (firstcustomerCfa?.divisions?.length) {
+        setSelectedDivision({
+          id: firstcustomerCfa?.divisions?.[0]?.id,
+          name: firstcustomerCfa?.divisions?.[0]?.name,
+          code: firstcustomerCfa?.divisions?.[0]?.code,
+        });
         setSelectedCfaWithMOQ([defaultSelectedCustomerCfa]);
       }
     }
-  }, [params, customerDetailsRes, divisionApiRes]);
-
-  React.useEffect(() => {
-    if (isCreateOrUpdateFlow && divisionApiRes.data?.divisions?.length) {
-      const divisionData = cloneDeep(divisionApiRes.data?.divisions);
-      setDivisionList(divisionData);
-    }
-  }, [isCreateOrUpdateFlow, divisionApiRes]);
+  }, [params, customerDetailsRes]);
 
   React.useEffect(() => {
     if (isCreateOrUpdateFlow && cfaApiRes.data?.cfas?.length) {

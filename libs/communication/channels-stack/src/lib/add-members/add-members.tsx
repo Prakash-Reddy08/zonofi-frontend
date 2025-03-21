@@ -11,7 +11,6 @@ import {
   getAppliedFilters,
   getCurrentChannel,
   getSearchKey,
-  getUserData,
   getWorkspaceId,
   updateSearchActive,
   updateSearchKey,
@@ -22,6 +21,7 @@ import {
   useGetLoggedInUserType,
   ListInputItemOptions,
   getSelectedFilterIds,
+  getUserId,
 } from '@zonofi/seller-rtk-store';
 import {
   RadioButton,
@@ -101,12 +101,10 @@ export const AddMembers: React.FC<AddMembersProps> = ({
   const workspaceId = useAppSelector(getWorkspaceId);
   const appliedFilters = useAppSelector(getAppliedFilters);
   const searchTerm = useAppSelector(getSearchKey);
-  const user = useAppSelector(getUserData);
+  const userId = useAppSelector(getUserId);
   const channel = useAppSelector(getCurrentChannel);
   const customersConfig = useAppSelector(getConfigByTableKey('commsCustomers'));
   const teamConfig = useAppSelector(getConfigByTableKey('commsTeamMembers'));
-
-  const userId = user?.id;
 
   const { role, ...newTeamConfig } = teamConfig || {};
 

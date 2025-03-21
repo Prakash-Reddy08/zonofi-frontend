@@ -1,4 +1,18 @@
 import { Invoice, InvoicesEntity } from '../invoice';
+
+export enum PaymentModeEnum {
+  CHQ = 'CHQ',
+  DD = 'DD',
+  BNTR = 'BNTR',
+  ONLINE = 'ONLINE',
+  CASH = 'CASH',
+  UPI = 'UPI',
+  WALLET = 'WALLET',
+  NET_BANKING = 'NET_BANKING',
+  CREDIT_CARD = 'CREDIT_CARD',
+  // TRANSFER = 'TF',
+  CREDIT_NOTE = 'CN',
+}
 export interface CreatePaymentResponse {
   paymentLink: string;
   orderToken: string;
@@ -212,6 +226,7 @@ export interface PaymentList {
   teamMemberName: string;
   source: string;
   invoices: PaymentInvoices[];
+  doctype: string;
 }
 
 export interface OfflinePaymentDetails {
@@ -255,6 +270,7 @@ export interface OfflinePaymentDetails {
   statusCode: number;
   responseStatus: string;
   clearingDate: string;
+  doctype: string;
 }
 
 export interface PaymentInvoiceMap {
@@ -1429,6 +1445,7 @@ export interface CreatePaymentTransactionRequest {
   paymentTransactionId?: string;
   isConfirmed?: boolean;
   instrumentNumber?: string;
+  doctype: string;
 }
 
 export interface CreatePaymentTransactionResponse {
@@ -1473,4 +1490,23 @@ export interface CreatePaymentTransactionResponse {
   clearingDate: string | null;
   statusCode: number;
   responseStatus: string;
+}
+
+export interface ConfirmPaymentTransactionRequest {
+  sellerWorkspaceId: string;
+  buyerWorkspaceId: string;
+  inviteId: string;
+  createdBy: string;
+  paymentDate: string;
+  amountPaid: number;
+  currencyCode: string;
+  paymentMode: string;
+  paymentType: string;
+  doctype: string;
+  paymentRefCode: string;
+  narration: string;
+  invoices: {
+    docNumber: string;
+    amount: number;
+  }[];
 }

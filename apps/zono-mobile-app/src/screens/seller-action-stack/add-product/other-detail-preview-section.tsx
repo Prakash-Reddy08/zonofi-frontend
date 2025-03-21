@@ -20,10 +20,8 @@ interface Props {
 export const OtherDetailPreviewSection: React.FC<Props> = ({
   isShowLoader,
 }) => {
-  const { product, selectedDivisionId, divisionList } = useAddProductContext();
-  const selectedDivision = divisionList.find(
-    (div) => div?.id === selectedDivisionId
-  );
+  const { product, selectedDivision } = useAddProductContext();
+
   const otherDetailsItem = React.useMemo(
     () => [
       [
@@ -119,9 +117,7 @@ export const OtherDetailPreviewSection: React.FC<Props> = ({
                     ]}
                   >
                     {item.key === 'division'
-                      ? selectedDivision?.name ||
-                        selectedDivision?.division?.name ||
-                        '-'
+                      ? selectedDivision?.name || 'N/A'
                       : product?.[
                           item.key as keyof Omit<IAddProduct, 'category'>
                         ] || '-'}

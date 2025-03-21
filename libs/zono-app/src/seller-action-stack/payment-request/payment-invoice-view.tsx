@@ -15,15 +15,13 @@ import {
 import moment from 'moment';
 import { isEmpty } from 'lodash';
 import { FlashList } from '@shopify/flash-list/src';
-import {
-  DateRangeInString,
-  EmptyStateView,
-  InvoiceInfoCard,
-  ListShimmerLoader,
-  SVGS,
-  globalStyles,
-  usePagination,
-} from '@zonofi/zono-app';
+import { DateRangeInString } from '../../types';
+import { usePagination } from '../../helpers';
+import { InvoiceInfoCard } from '../../quick-links-stack';
+import { globalStyles } from '../../styles';
+import { EmptyStateView, ListShimmerLoader } from '../../common';
+import { SVGS } from '../../assets';
+import { Strings } from '../../constants';
 
 interface PaymentInvoiceViewProps {
   dateRange?: DateRangeInString;
@@ -47,7 +45,7 @@ export const PaymentInvoiceView: React.FC<PaymentInvoiceViewProps> = ({
   const [refreshing, setRefreshing] = useState(false);
   const channel = useAppSelector(getCurrentChannel);
   const [loading, setLoading] = useState(false);
-  const [lastPageNo, setLastPageNo] = useState<number | null>(null);
+  const [lastPageNo, setLastPageNo] = useState<number | undefined>();
   const [invoiceList, setInvoiceList] = useState<Invoice[]>([]);
   const allSelectedItems = useAppSelector(getAllSelectedItems);
 
@@ -83,10 +81,10 @@ export const PaymentInvoiceView: React.FC<PaymentInvoiceViewProps> = ({
 
   useEffect(() => {
     setLoading(true);
-    if (searchKey?.length > 2) {
+    if (searchKey && searchKey?.length > 2) {
       fetchInvoice({
         workspaceId: selectedPrincipal?.principalWorkspaceId || workspaceId,
-        inviteId: channel.customerId,
+        inviteId: channel?.customerId,
         searchKey: searchKey,
       }).finally(() => {
         setLoading(false);
@@ -98,7 +96,7 @@ export const PaymentInvoiceView: React.FC<PaymentInvoiceViewProps> = ({
 
   useEffect(() => {
     resetPageNo();
-  }, [dateRange, searchKey.length === 0]);
+  }, [dateRange, searchKey?.length === 0]);
 
   useEffect(() => {
     paginate(
@@ -115,7 +113,7 @@ export const PaymentInvoiceView: React.FC<PaymentInvoiceViewProps> = ({
     ) {
       const newInvoices = fetchInvoiceResponse.data.invoices;
 
-      if (searchKey?.length > 2) {
+      if (searchKey && searchKey?.length > 2) {
         setInvoiceList(newInvoices);
       } else if (
         !config.loading &&
@@ -182,7 +180,9 @@ export const PaymentInvoiceView: React.FC<PaymentInvoiceViewProps> = ({
           estimatedItemSize={90}
           renderItem={renderItem}
           ListFooterComponent={
-            config.paginatedLoading && <ActivityIndicator size={'small'} />
+            config.paginatedLoading ? (
+              <ActivityIndicator size={'small'} />
+            ) : null
           }
           showsVerticalScrollIndicator={false}
           contentContainerStyle={{
@@ -193,7 +193,7 @@ export const PaymentInvoiceView: React.FC<PaymentInvoiceViewProps> = ({
           ListEmptyComponent={() => (
             <EmptyStateView
               icon={<SVGS.NoProduct />}
-              headerText="No Invoices Found"
+              headerText={Strings.NO_INVOICES_FOUND}
             />
           )}
           refreshControl={

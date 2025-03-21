@@ -1,7 +1,7 @@
 import { useEffect, useCallback, useRef } from 'react';
 import {
   dispatch,
-  getUserData,
+  getUserId,
   store,
   updateUnreadMessageCount,
 } from '@zonofi/seller-rtk-store';
@@ -27,7 +27,7 @@ const CHANNEL_TYPES = {
 
 export const useGetUnreadMessageCount = (workspaceId: string) => {
   const pubnub = usePubNub();
-  const uuid = getUserData(store.getState()).id;
+  const uuid = getUserId(store.getState());
   const nextPageTokenRef = useRef<string | undefined>(undefined);
   const abortControllerRef = useRef<AbortController | null>(null);
   const processingRef = useRef(false);

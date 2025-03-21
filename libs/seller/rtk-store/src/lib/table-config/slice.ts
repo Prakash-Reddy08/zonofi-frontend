@@ -1,6 +1,7 @@
 import { createSelector, createSlice, PayloadAction } from '@reduxjs/toolkit';
 import { RootState } from '../root';
 import { mappingReportConfig } from './configs/mapping-report-config';
+import { wabaUserReportConfig } from './configs/waba-user-config';
 
 import {
   cfaTrackPOConfig,
@@ -69,6 +70,7 @@ import {
   bulkImportsConfig,
   bulkDivisionUploadConfig,
   bulkHeadDivisionUploadConfig,
+  bulkPriceListUploadConfig,
   paymentTransactionConfig,
   bulkProductUploadConfig,
   cfaTrackPODetailsViewConfig,
@@ -86,6 +88,7 @@ import {
   chatActionViewInvoiceConfig,
   zoeyPendingInvoiceConfig,
   principalPaymentsConfig,
+  sellerPaymentActionConfig,
   customerPaymentsConfig,
   cfaPaymentsConfig,
   zoeyOrderListConfig,
@@ -102,6 +105,7 @@ import {
   customerReportsConfig,
   cfaReportsConfig,
   cfaOrderReportConfig,
+  cfaCustomerOrderReportConfig,
   customerOrderReportConfig,
   schedulerConfig,
   orderDetailsReportConfig,
@@ -111,14 +115,11 @@ import {
   InvoiceReportConfig,
   salesTeamCheckInReportConfig,
   paymentReportConfig,
-  chatActionCreateOrderConfig
+  chatActionCreateOrderConfig,
+  PriceProductListConfig2,
 } from './configs';
 import { ColumnConfig, ColumnKey, TableKey } from './model';
 import { zoeyDraftListConfig } from './configs/zoey-ai/draft-list-config';
-
-
-
-
 export const TABLE_CONFIG_FEATURE_KEY = 'tableConfig';
 
 interface TableConfig {
@@ -134,6 +135,7 @@ export const initialTableConfigState: TableConfig = {
   config: {
     priceListConfig: PriceListConfig,
     priceProductListConfig: PriceProductListConfig,
+    priceProductListConfig2: PriceProductListConfig2,
     cfaTrackPO: cfaTrackPOConfig,
     customerTrackPO: customerTrackPOConfig,
     principalOrders: principalOrderConfig,
@@ -181,7 +183,7 @@ export const initialTableConfigState: TableConfig = {
     cfaTeamInvites: cfaTeamInvitesConfig,
     principalTeamInvites: principalTeamInvitesConfig,
     ledger: ledgerConfig,
-    
+
     returnsDraft: returnsDraftConfig,
     principalInvoice: principalInvoiceConfig,
     customerInvoice: customerInvoiceConfig,
@@ -209,11 +211,13 @@ export const initialTableConfigState: TableConfig = {
     bulkUploadImportsConfig: bulkImportsConfig,
     bulkDivisionUpload: bulkDivisionUploadConfig,
     bulkHeadDivisionUpload: bulkHeadDivisionUploadConfig,
+    bulkPriceListUpload: bulkPriceListUploadConfig,
     paymentTransaction: paymentTransactionConfig,
     bulkProductUpload: bulkProductUploadConfig,
     bulkInvoiceUpload: bulkInvoiceUploadConfig,
     principalUser: principalUserConfig,
-    mappingReport:mappingReportConfig,
+    mappingReport: mappingReportConfig,
+    wabaUser: wabaUserReportConfig,
     chatActionCreateInvoice: chatActionCreateInvoiceConfig,
     chatActionSendPrices: chatActionSendPricesConfig,
     chatActionSendPricesEdit: chatActionSendPricesEditConfig,
@@ -231,6 +235,7 @@ export const initialTableConfigState: TableConfig = {
     chatActionViewPayment: chatActionViewPaymentConfig,
     zoeyPendingInvoice: zoeyPendingInvoiceConfig,
     principalPayments: principalPaymentsConfig,
+    principalSellerPayments: sellerPaymentActionConfig,
     customerPayments: customerPaymentsConfig,
     cfaPayments: cfaPaymentsConfig,
     zoeyOrderList: zoeyOrderListConfig,
@@ -242,13 +247,14 @@ export const initialTableConfigState: TableConfig = {
     customerReports: customerReportsConfig,
     customerOrderReport: customerOrderReportConfig,
     cfaOrderReport: cfaOrderReportConfig,
+    cfaCustomerOrderReport: cfaCustomerOrderReportConfig,
     scheduler: schedulerConfig,
     orderDetailsReport: orderDetailsReportConfig,
     customerPerformanceReport: CustomerPerformanceReportConfig,
     productPerformanceReport: ProductPerformanceReportConfig,
     salesLeaderboardReport: salesLeaderboardReportConfig,
     invoiceReport: InvoiceReportConfig,
-    salesTeamCheckInReport:  salesTeamCheckInReportConfig,
+    salesTeamCheckInReport: salesTeamCheckInReportConfig,
     paymentReport: paymentReportConfig,
   },
 };

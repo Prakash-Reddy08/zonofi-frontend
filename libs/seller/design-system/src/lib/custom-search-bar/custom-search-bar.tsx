@@ -48,6 +48,7 @@ export interface CustomSearchBarProps {
     keyboardItemMetaData?: KeyboardItemMetaData
   ) => JSX.Element;
   showSearchCard?: boolean;
+  showEnterIcon?: boolean;
   viewColor?: string;
   placeholderText?: string;
   getSearch?: (text: string) => void;
@@ -57,7 +58,7 @@ export interface CustomSearchBarProps {
   borderless?: boolean;
   searchKeyboardHandler?: boolean;
   iconSize?: number;
-  containerWidth?: number;
+  containerWidth?: any;
   borderColor?: string;
 }
 
@@ -77,6 +78,7 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
   iconSize = 32,
   borderColor = '#5281B080',
   containerWidth,
+  showEnterIcon,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -146,7 +148,7 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
       }
     }
     if (e.code === 'Enter' && handleKeyEnter) {
-      inputRef?.current?.clear();
+      !showEnterIcon && inputRef?.current?.clear();
       handleKeyEnter();
     } else if (e.code === 'Tab') {
       e.nativeEvent.preventDefault();
@@ -361,14 +363,19 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
             Press Enter
           </Text>
         ) : (
-          <TouchableOpacity onPress={onCancel}>
-            <Icon
-              type={'antdesign'}
-              name={'close'}
-              color={'#DD360C'}
-              size={20}
-            />
-          </TouchableOpacity>
+          <>
+            {showEnterIcon && (
+              <img src={Z_SVGS.SearchEnter} style={{ marginRight: 4 }} />
+            )}
+            <TouchableOpacity onPress={onCancel}>
+              <Icon
+                type={'antdesign'}
+                name={'close'}
+                color={'#DD360C'}
+                size={20}
+              />
+            </TouchableOpacity>
+          </>
         )}
       </View>
       {showSearchCard &&

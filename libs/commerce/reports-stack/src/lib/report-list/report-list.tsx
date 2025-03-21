@@ -40,7 +40,13 @@ interface ReportListProps {
 }
 
 export const getReportTag = (tag: string, theme: Theme) => {
-  const tagName = tag === '12am to 1pm' ? 'Morning' : 'Evening';
+  let tagName = '-';
+  if (tag === 'Morning' || tag === 'Evening') {
+    tagName = tag;
+  }
+  if (tagName === '-') {
+    return '-';
+  }
   return (
     <div
       style={{
@@ -100,6 +106,14 @@ export const ReportList: React.FC<ReportListProps> = ({
   const getTableData = (data: any[]) => {
     return data?.map((item, index) => ({
       sNo: item?.isFooter ? '' : startRecord + index,
+      refOrderNumber: (
+        <TexWithTruncate
+          title={
+            !_.isEmpty(item?.refordernumbers) ? item?.refordernumbers : '-'
+          }
+          truncateValue={25}
+        />
+      ),
       checkInStatus:
         (
           <span
@@ -205,7 +219,7 @@ export const ReportList: React.FC<ReportListProps> = ({
         ) : (
           item?.salesteammembername
         ),
-      totalSku: item?.skucount ?? '-',
+      totalSku: item?.skucount ? Math.trunc(item?.skucount) : '-',
       totalOrderValue:
         typeof item?.netordervalue === 'string'
           ? getFormattedAmount(Number(item?.netordervalue) / 100)
@@ -277,11 +291,17 @@ export const ReportList: React.FC<ReportListProps> = ({
       numberOfOrders: item?.noOfOrders ?? '-',
       totalSKU: item?.totalSku ?? '-',
       orderValue:
-        typeof item?.totalValue === 'string' || item?.orderValue === 'string'
+        typeof item?.totalValue === 'string' ||
+        item?.orderValue === 'string' ||
+        item?.totalvalue === 'string'
           ? getFormattedAmount(
-              Number(item?.orderValue ?? item?.totalValue) / 100
+              Number(item?.orderValue || item?.totalValue || item?.totalvalue) /
+                100
             )
-          : (item?.orderValue || item?.totalValue) ?? '-',
+          : getFormattedAmount(
+              Number(item?.orderValue || item?.totalValue || item?.totalvalue) /
+                100
+            ) ?? '-',
       invoiceOrderValue:
         typeof item?.orderValue === 'string'
           ? getFormattedAmount(Number(item?.orderValue) / 100)
@@ -488,7 +508,6 @@ export const ReportList: React.FC<ReportListProps> = ({
       state: item?.state ?? '-',
       district: item?.district ?? '-',
       pincode: item?.pincode ?? '-',
-
       sku:
         typeof item?.sku === 'string' ? (
           <TexWithTruncate title={item?.sku} truncateValue={20} />

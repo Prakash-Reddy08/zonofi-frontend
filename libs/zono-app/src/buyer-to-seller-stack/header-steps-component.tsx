@@ -1,11 +1,16 @@
 import React, { useEffect, useRef } from 'react';
 import { ColorValue, ScrollView, TouchableOpacity, View } from 'react-native';
+import {
+  dispatch,
+  useAppSelector,
+  getHeaderSteps,
+  updateSearchKey,
+} from '@zonofi/seller-rtk-store';
 import { SVGS } from '../assets';
 import { ACTUAL_WIDTH } from '../constants';
 import { getFormattedName } from '../helpers';
 import { titleTruncate } from '@zonofi/common';
 import { colors, globalStyles } from '../styles';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AnimatedSearchBar, Divider, Text, Toast } from '../common';
 
 interface HeaderWithStepsProps {
@@ -25,15 +30,8 @@ interface HeaderWithStepsProps {
   onSearchClick?: (() => void) | false;
   onRemoveSearch?: (() => void) | false;
   onPlusIconPress?: (() => void) | false;
+  onCancelPress?: () => void;
 }
-
-const steps = [
-  { id: 1, label: 'Seller Account' },
-  { id: 2, label: 'Add Customers' },
-  { id: 3, label: 'Campaign' },
-  { id: 4, label: 'Add Products' },
-  { id: 5, label: 'Review' },
-];
 
 export const HeaderWithSteps: React.FC<HeaderWithStepsProps> = ({
   headerText = '',
@@ -52,9 +50,10 @@ export const HeaderWithSteps: React.FC<HeaderWithStepsProps> = ({
   onRemoveSearch,
   onSearchClick,
   onPlusIconPress,
+  onCancelPress,
 }) => {
-  const insets = useSafeAreaInsets();
   const scrollViewRef = useRef<ScrollView>(null);
+  const steps = useAppSelector(getHeaderSteps) ?? [];
 
   useEffect(() => {
     if (currentStep >= 4) {
@@ -64,17 +63,20 @@ export const HeaderWithSteps: React.FC<HeaderWithStepsProps> = ({
 
   return (
     <View
-      style={{
-        paddingTop: insets.top,
-        backgroundColor: colors['lightTheme'].white,
-        elevation: 5,
-      }}
+      style={[
+        globalStyles.mT28,
+        {
+          backgroundColor: colors['lightTheme'].white,
+          elevation: 5,
+          zIndex: 99,
+        },
+      ]}
     >
       <View
         style={[
           globalStyles.flexRowAlCenterJcSpaceBetn,
           globalStyles.pH12,
-          !!subHeaderText ? globalStyles.pV18 : globalStyles.pV22,
+          globalStyles.mT20,
         ]}
       >
         <View style={[globalStyles.flexRowAlCenter, globalStyles.gap12]}>
@@ -164,27 +166,32 @@ export const HeaderWithSteps: React.FC<HeaderWithStepsProps> = ({
         </View>
       </View>
       {showSearchBar && (
-        <View style={[globalStyles.mTMinus16]}>
-          <AnimatedSearchBar
-            placeholder={searchPlaceHolder}
-            hideCancel
-            showSearchIcon
-            iconColor={colors['lightTheme'].secondaryBlack}
-            placeholderTextColor={colors['lightTheme'].textSecondary}
-            placeHolderStyle={[
-              globalStyles.ttHovesRegular16,
-              globalStyles.pH10,
-              globalStyles.height40,
-              globalStyles.pV0,
-            ]}
-            ICON_SIZE={16}
-            autoFocus={autoFocus}
-          />
-        </View>
+        <AnimatedSearchBar
+          placeholder={searchPlaceHolder}
+          hideCancel
+          showSearchIcon
+          iconColor={colors['lightTheme'].secondaryBlack}
+          placeholderTextColor={colors['lightTheme'].textSecondary}
+          placeHolderStyle={[
+            globalStyles.ttHovesRegular16,
+            globalStyles.pH10,
+            globalStyles.height40,
+            globalStyles.pV0,
+          ]}
+          ICON_SIZE={16}
+          autoFocus={autoFocus}
+          onPress={() => {
+            dispatch(updateSearchKey(''));
+            onCancelPress?.();
+          }}
+        />
       )}
 
       <Divider
-        style={[{ backgroundColor: colors['lightTheme'].grey50Opacity }]}
+        style={[
+          { backgroundColor: colors['lightTheme'].grey50Opacity },
+          globalStyles.mT12,
+        ]}
       />
       <ScrollView
         ref={scrollViewRef}

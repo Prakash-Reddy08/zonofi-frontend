@@ -1,0 +1,163 @@
+import {
+  CustomHeader,
+  CustomFilters,
+  CustomListInputItems,
+  CustomTextInputItems,
+  AppliedSmartFilterView,
+} from '@zonofi/seller-design-system';
+import { GetString } from '@zonofi/zo-components';
+import React, { useState } from 'react';
+import { useProductsList } from '../hooks/useProductsList';
+import { CampaignProductList } from '../views/campaign-product-list';
+import {
+  CustomSvg,
+  SHARED_SVGS,
+  TableSkeleton,
+  globalStyles,
+} from '@zonofi/shared';
+import { useGetIsUserPermitted } from '@zonofi/seller-utilities';
+import { ListInputItemOptions, StringInputItemOptions } from '@zonofi/seller-rtk-store';
+
+interface CampaignProductsProps {
+  setSelectedTab: React.Dispatch<React.SetStateAction<string>>;
+  selectedTab: string;
+  onAddProducts: () => void;
+  setPageSize: React.Dispatch<React.SetStateAction<number>>;
+  setPageNo: React.Dispatch<React.SetStateAction<number>>;
+  pageSize: number;
+  pageNo: number;
+  columns: any;
+  columnData: any;
+  startRecord: number;
+  endRecord: number;
+  totalRecords: number;
+  onCancelSearch: () => void;
+  handleKeyEnter: () => void;
+  isLoading: boolean;
+  isError: boolean;
+  productIds: string[];
+  textInputsItems: CustomTextInputItems[];
+  listInputItems: CustomListInputItems[];
+  isRefreshing: boolean;
+}
+
+export const CampaignProducts: React.FC<CampaignProductsProps> = ({
+  setSelectedTab,
+  selectedTab,
+  onAddProducts,
+  columns,
+  pageNo,
+  pageSize,
+  setPageNo,
+  setPageSize,
+  columnData,
+  startRecord,
+  endRecord,
+  totalRecords,
+  onCancelSearch,
+  handleKeyEnter,
+  isLoading,
+  isError,
+  productIds,
+  textInputsItems,
+  listInputItems,
+  isRefreshing,
+}) => {
+  const onSelectPage = (pageSize: number) => {
+    setPageSize(pageSize);
+    setPageNo(1);
+  };
+  const isUserPermittedToEditCampaign = useGetIsUserPermitted([
+    'campaign_write',
+  ]);
+
+  return (
+    <div className="view-customer-products-list">
+      <CustomHeader
+        left={['heading']}
+        right={[
+          'search',
+          'other',
+          //@ts-ignore
+          ...(isUserPermittedToEditCampaign ? ['add'] : []),
+        ]}
+        heading={{
+          text: 'Products',
+          fontSize: 14,
+          styles: {marginLeft: 16}
+        }}
+        customHeight={60}
+        pagination={{
+          startRecord: startRecord,
+          endRecord: endRecord,
+          totalRecords: totalRecords,
+          setPageNo: setPageNo,
+          pageNo: pageNo,
+          lastPage: Math.ceil(totalRecords / pageSize),
+          pageSize: pageSize,
+          setPageSize: onSelectPage,
+        }}
+        iconSize={25}
+        search={{
+          handleKeyEnter: handleKeyEnter,
+          onCancelSearch: onCancelSearch,
+          width: 'auto',
+          borderColor: '#32A7E8',
+          placeholderText: 'Search by Sku, product name',
+          searchActiveScreen: 'campaignProducts',
+        }}
+        onAddAction={onAddProducts}
+        extraJSXElements={[
+          <CustomFilters
+            listInputItems={listInputItems}
+            textInputItems={textInputsItems}
+            tabs={{
+              tabItems: [
+                {
+                  tabName: 'Divisions',
+                  tabIds: [ListInputItemOptions.divisions],
+                },
+                {
+                  tabName: 'Categories',
+                  tabIds: [ListInputItemOptions.categories],
+                },
+                {
+                  tabName: 'Others',
+                  tabIds: [StringInputItemOptions.skuCode],
+                },
+              ],
+            }}
+          />,
+        ]}
+      />
+      <AppliedSmartFilterView />
+      {isLoading || isRefreshing ? (
+        <div style={{ width: '100%', display: 'flex' }}>
+          <TableSkeleton columnCount={7} />
+        </div>
+      ) : productIds?.length === 0 || isError ? (
+        <div
+          style={{
+            ...globalStyles.displayFlex,
+            ...globalStyles.flexColAlCenterJcCenter,
+          }}
+        >
+          <img
+            src={SHARED_SVGS.NoResults}
+            style={{ height: 180, width: 180 }}
+          />
+          <GetString
+            text={'No Results Found'}
+            fontStyle={'semibold'}
+            fontColor={'#626F86'}
+            style={{
+              textAlign: 'center',
+            }}
+          />
+        </div>
+      ) : (
+        <CampaignProductList columns={columns} columnData={columnData} />
+      )}
+    </div>
+  );
+};

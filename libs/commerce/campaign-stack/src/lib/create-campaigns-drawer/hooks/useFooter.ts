@@ -18,15 +18,7 @@ interface FooterProps {
 
 export const useFooter = (props: FooterProps) => {
   const { campaignData, currentStep, fileData, error, actionType } = props;
-  const {
-    campaignName,
-    campaignDescription,
-    fileError,
-    customersIds,
-    productsIds,
-    productView,
-    uploadFile,
-  } = campaignData;
+  const { customersIds, productsIds } = campaignData;
   const [openAddProductDrawer, setOpenAddProductDrawer] =
     useState<isOpenDrawerProps>({
       open: false,
@@ -43,15 +35,30 @@ export const useFooter = (props: FooterProps) => {
       case 'Details':
         return (
           _.isEmpty(error) &&
-          ((!_.isEmpty(fileData?.uri) && productView === 'LIST') ||
-            productView === 'GALLERY') &&
-          campaignName &&
-          campaignDescription
+          ((!_.isEmpty(fileData?.uri) &&
+            (campaignData?.productView === 'LIST' ||
+              campaignData?.productView === 'CUSTOM')) ||
+            campaignData?.productView === 'GALLERY') &&
+          ((campaignData?.whatsAddEnabled &&
+            !_.isEmpty(campaignData?.postId) &&
+            !_.isEmpty(campaignData?.AddId)) ||
+            campaignData?.whatsAddEnabled === false) &&
+          !_.isEmpty(campaignData?.campaignName) &&
+          (campaignData?.productView === 'CUSTOM' || campaignData?.messages?.every((x) => !_.isEmpty(x?.value)))
         );
       case 'Products':
         return !isEmpty(productsIds);
       case 'Customers':
         return !isEmpty(customersIds);
+      case 'Preview':
+        return (
+          !campaignData?.scheduleEnable ||
+          (!_.isEmpty(campaignData?.startDate) &&
+            !_.isEmpty(campaignData?.startTime) &&
+            _.isEmpty(campaignData?.dateError))
+        );
+      default:
+        return true;
     }
   };
 
@@ -59,7 +66,15 @@ export const useFooter = (props: FooterProps) => {
     actionType === CampaignActionType.CAMPAIGN_EDIT
       ? _.isEmpty(campaignData?.campaignName) ||
         _.isEmpty(campaignData?.campaignDescription) ||
-        ((_.isEmpty(fileData?.uri) && _.isEmpty(campaignData.imageUri)) &&
+        (campaignData?.scheduleEnable &&
+          (_.isEmpty(campaignData?.startDate) ||
+            _.isEmpty(campaignData?.startTime))) ||
+        campaignData?.messages?.some((x) => _.isEmpty(x?.value)) ||
+        (campaignData?.whatsAddEnabled
+          ? _.isEmpty(campaignData?.postId) || _.isEmpty(campaignData?.AddId)
+          : false) ||
+        (_.isEmpty(fileData?.uri) &&
+          _.isEmpty(campaignData.imageUri) &&
           campaignData.productView === 'LIST')
       : false;
 

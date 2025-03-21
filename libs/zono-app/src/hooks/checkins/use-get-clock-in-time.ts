@@ -14,12 +14,9 @@ export const useGetClockinTime = (
 
   const getTime = () => {
     const isLastClockinSame = clockinTime === lastClockinTime;
-    const startTime = moment(clockinTime, 'HH:mm:ss');
-    const currentTime = moment().format('HH:mm:ss');
-    const endTime = moment(
-      clockoutTime ? clockoutTime : currentTime,
-      'HH:mm:ss'
-    );
+    const startTime = moment(clockinTime);
+    const currentTime = moment();
+    const endTime = moment(clockoutTime ? clockoutTime : currentTime);
     const duration = moment.duration(endTime.diff(startTime));
     const remainingHours = Math.floor(
       ((duration?.minutes() || 0) + (totalWorkingHours?.minutes || 0)) / 60
@@ -28,12 +25,14 @@ export const useGetClockinTime = (
       ((duration?.minutes() || 0) + (totalWorkingHours?.minutes || 0)) % 60;
 
     const totalHours =
-      (duration?.hours() || 0) +
+      Math.floor(duration?.asHours() || 0) +
       (totalWorkingHours?.hours || 0) +
       remainingHours;
 
     return {
-      hours: isLastClockinSame ? duration?.hours() || 0 : totalHours,
+      hours: isLastClockinSame
+        ? Math.floor(duration?.asHours() || 0)
+        : totalHours,
       mins: isLastClockinSame ? duration?.minutes() || 0 : totalMinutes,
     };
   };

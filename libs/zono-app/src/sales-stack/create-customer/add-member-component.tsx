@@ -1,17 +1,11 @@
 import { ScrollView, TextInputProps, View } from 'react-native';
-import {
-  AddCustomerHeader,
-  Strings,
-  globalStyles,
-  Text,
-  colors,
-  AnimatedTextInput,
-  AssignComponent,
-  GradientButton,
-  AnimatedTextInputRef,
-  Toast,
-} from '@zonofi/zono-app';
 import { upperCase } from 'lodash';
+import { AnimatedTextInputRef } from '../../types';
+import { AddCustomerHeader } from './add-member-header';
+import { Strings } from '../../constants';
+import { colors, globalStyles } from '../../styles';
+import { Toast,Text, AnimatedTextInput, GradientButton } from '../../common';
+import { AssignComponent } from './assign-component';
 
 interface AddMemberComponentProps {
   onLeftPress: () => void;

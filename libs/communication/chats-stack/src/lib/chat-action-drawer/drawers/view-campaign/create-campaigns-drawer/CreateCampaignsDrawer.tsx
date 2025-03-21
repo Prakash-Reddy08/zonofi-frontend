@@ -1,0 +1,326 @@
+import React, { useState } from 'react';
+import { CampaignHeader } from './sections/header';
+import { Campaign } from './sections/campaign';
+import { CampaignFooter } from './sections/footer';
+import './create-campaign-drawer.scss';
+import { DrawerWrapperNew, GetString } from '@zonofi/zo-components';
+import { useCreateCampaign } from './hooks/useCreateCampaign';
+import {
+  CFA_COMMERCE_APP_ROUTES,
+  globalStyles,
+  Modal,
+  SuccessModal,
+  WarningModal,
+} from '@zonofi/shared';
+import { SHARED_SVGS } from '@zonofi/shared';
+import {
+  CampaignActionType,
+  PublishStatus,
+  dispatch,
+  updateSearchKey,
+  updateSearchActive,
+  CampaignDetails,
+  WhatsappTemplateData,
+} from '@zonofi/seller-rtk-store';
+import { ImageUploadModalContent } from './views';
+import { DrawerWrapper } from '../../../drawer-wrapper';
+
+interface CreateCampaignDrawerProps {
+  open: boolean;
+  onClose: () => void;
+  actionType: CampaignActionType;
+  setRecentAddedCustomerIds?: (ids: string[]) => void;
+  setRecentAddedProductIds?: (ids: string[]) => void;
+  setIsDetailsUpdated?: React.Dispatch<React.SetStateAction<boolean>>;
+  isWindowComponent?: boolean;
+  campaginDetails?: CampaignDetails;
+  campaignId?: string;
+}
+export interface CampaignDataProps {
+  campaignName: string;
+  campaignDescription: string;
+  campaignType: string;
+  productView: string;
+  productsIds?: string[];
+  assignedProductIds?: string[];
+  assignedCustomerIds?: string[];
+  assignedParsedCustomerIds?: string[];
+  selectedCampaignId?: string;
+  customersIds?: string[];
+  draftCustomerIds?: string[];
+  uri?: string;
+  imageUri?: string;
+  fileError?: boolean;
+  uploadFile?: File | undefined;
+  publishNow: boolean;
+  status?: PublishStatus;
+  messages?: { id: string; value: string; msgId: string; isActive: boolean }[];
+  template?: WhatsappTemplateData;
+  whatsAddEnabled?: boolean;
+  AddId?: string;
+  postId?: string;
+  templateDescription?: string;
+  scheduleEnable?: boolean;
+  startDate?: any;
+  endDate?: any;
+  startTime?: any;
+  endTime?: any;
+  totalCustomers?: number;
+  productList?: {
+    imgUrl: string;
+    messages: { id: string; value: string }[];
+    productDescription: string;
+  }[];
+  dateError: string;
+  
+}
+
+export const CreateCampaignDrawer: React.FC<CreateCampaignDrawerProps> = ({
+  open,
+  onClose,
+  actionType,
+  setRecentAddedCustomerIds,
+  setRecentAddedProductIds,
+  setIsDetailsUpdated,
+  campaginDetails,
+  campaignId,
+  isWindowComponent = true,
+}) => {
+  const {
+    currentStep,
+    steps,
+    setCurrentStep,
+    onClickPublish,
+    campaignData,
+    warningModal,
+    setWarningModal,
+    onCloseActionDrawer,
+    onChange,
+    successModal,
+    setSuccessModal,
+    openUploadModal,
+    setOpenUploadModal,
+    fileUploaded,
+    setFileUploaded,
+    fileData,
+    setFileData,
+    uploadedFileDetails,
+    setUploadedFileDetails,
+    openFileSelector,
+    setCampaignData,
+    campaignInitialState,
+    updatedCampaignId,
+    navigate,
+    error,
+    fileSize,
+    cancelUpload,
+    base64Uri,
+  } = useCreateCampaign({
+    onClose,
+    actionType,
+    open,
+    setRecentAddedCustomerIds,
+    setRecentAddedProductIds,
+    setIsDetailsUpdated,
+    campaignId,
+  });
+
+  const drawerComponent = (mainComponent: any) => {
+    return (
+      <DrawerWrapper open={open} onClose={() => setWarningModal(true)}>
+        {mainComponent}
+      </DrawerWrapper>
+    );
+  };
+
+  const windowComponent = (mainComponent: any) => {
+    return mainComponent;
+  };
+
+  const mainComponent = open ? (
+    <main className="view-create-campaign-container">
+      <div className="view-create-campaign-drawer">
+        <CampaignHeader
+          onClose={() => {
+            dispatch(updateSearchKey(''));
+            dispatch(updateSearchActive(false));
+            setWarningModal(true);
+          }}
+          currentStep={currentStep}
+          steps={steps}
+          actionType={actionType}
+          onClick={() => {
+            dispatch(updateSearchKey(''));
+            dispatch(updateSearchActive(false));
+            setCurrentStep(steps[steps.indexOf(currentStep) - 1]);
+          }}
+          campaginDetails={campaginDetails}
+        />
+        <Campaign
+          currentStep={currentStep ?? ''}
+          campaignData={campaignData}
+          onChange={onChange}
+          fileUploaded={fileUploaded}
+          fileData={fileData}
+          setFileData={setFileData}
+          openUploadModal={openUploadModal}
+          openFileSelector={openFileSelector}
+          uploadedFileDetails={uploadedFileDetails}
+          cancelUpload={cancelUpload}
+          fileSize={fileSize}
+          error={error}
+        />
+        <CampaignFooter
+          campaignData={campaignData}
+          actionType={actionType}
+          currentStep={currentStep}
+          error={error}
+          fileData={fileData}
+          onClick={() => {
+            dispatch(updateSearchKey(''));
+            dispatch(updateSearchActive(false));
+            setCurrentStep(steps[steps.indexOf(currentStep) + 1]);
+          }}
+          onClickPublish={async (publishedNow: boolean) => {
+            await onClickPublish(publishedNow);
+            onCloseActionDrawer();
+            dispatch(updateSearchActive(false));
+            dispatch(updateSearchKey(''));
+          }}
+          onChange={onChange}
+        />
+      </div>
+      <Modal
+        open={openUploadModal}
+        onClickClose={() => {
+          cancelUpload();
+          setOpenUploadModal(false);
+        }}
+        modalContent={
+          <ImageUploadModalContent
+            setFileUploaded={setFileUploaded}
+            fileUploaded={fileUploaded}
+            setFileData={setFileData}
+            fileData={fileData}
+            cancelUpload={cancelUpload}
+            setOpenUploadModal={setOpenUploadModal}
+            setUploadedFileDetails={setUploadedFileDetails}
+            base64Uri={base64Uri}
+          />
+        }
+        customModalStyle={{
+          width: '48%',
+          height: '65%',
+          borderRadius: 16,
+          minWidth: 480,
+          minHeight: 440,
+          padding: 50,
+          paddingRight: 70,
+          paddingLeft: 70,
+        }}
+        customModalCloseButtonStyle={{
+          color: '#9295A5',
+        }}
+      />
+      <WarningModal
+        open={warningModal}
+        onClose={() => setWarningModal(false)}
+        heading={
+          actionType === CampaignActionType.CREATE_CAMPAIGN
+            ? 'Discard Creating Campaign'
+            : actionType === CampaignActionType.CAMPAIGN_EDIT
+            ? 'Discard Campaign Edit'
+            : actionType === CampaignActionType.CUSTOMER_EDIT
+            ? 'Discard Customer Edit'
+            : 'Discard Product Edit'
+        }
+        content={
+          actionType === CampaignActionType.CREATE_CAMPAIGN
+            ? 'All unsaved data will be lost if you discard this campaign'
+            : 'All unsaved changes will be lost'
+        }
+        primaryButton={{
+          text: 'Discard',
+          onPress: () => {
+            setWarningModal(false);
+            onCloseActionDrawer();
+          },
+        }}
+        cancelButton={{
+          text: 'Cancel',
+          onPress: () => setWarningModal(false),
+        }}
+      />
+      <SuccessModal
+        open={successModal}
+        onClose={() => {
+          setSuccessModal(false);
+          setWarningModal(false);
+          setCampaignData(campaignInitialState);
+        }}
+        heading={
+          campaignData.publishNow
+            ? 'Campaign Published'
+            : 'Campaign Saved as Draft'
+        }
+        content={
+          <div
+            style={{
+              display: 'flex',
+              flexDirection: 'column',
+              alignItems: 'center',
+            }}
+          >
+            <GetString
+              text={
+                campaignData.publishNow
+                  ? 'You have successfully published campaign'
+                  : 'Campaign saved successfully! You can publish later from the campaign list or detailed view'
+              }
+              fontColor="#595959"
+              fontSize="16px"
+              fontStyle="regular"
+            />
+            <GetString
+              text={
+                campaignData.publishNow
+                  ? `${campaignData?.productsIds?.length} products  & ${campaignData?.customersIds?.length} customers are added to this campaign `
+                  : `${campaignData?.productsIds?.length} products  & ${campaignData?.customersIds?.length} customers are added to this campaign`
+              }
+              fontColor="#595959"
+              fontSize="16px"
+              fontStyle="regular"
+              style={{ backgroundColor: '#EBF6FD', padding: 8, gap: 4 }}
+            />
+          </div>
+        }
+        primaryButton={{
+          text: 'View Campaign',
+          onPress: () => {
+            if (updatedCampaignId) {
+              navigate(
+                `${CFA_COMMERCE_APP_ROUTES.CAMPAIGN_DETAILS}?id=${updatedCampaignId}`
+              );
+            }
+          },
+        }}
+        cancelButton={{
+          text: 'Close',
+          onPress: () => {
+            setCampaignData(campaignInitialState);
+            setSuccessModal(false);
+          },
+        }}
+        headingStyle={{ fontSize: 14, color: '#000000', fontWeight: 600 }}
+        contentStyle={{ fontSize: 16, fontWeight: 400, color: '#595959' }}
+        imageContent={
+          <img src={SHARED_SVGS?.CampaginSuccessSvg} alt="campaginSuccess" />
+        }
+      />
+    </main>
+  ) : null;
+  if (isWindowComponent) {
+    return windowComponent(mainComponent);
+  }
+  return drawerComponent(mainComponent);
+};

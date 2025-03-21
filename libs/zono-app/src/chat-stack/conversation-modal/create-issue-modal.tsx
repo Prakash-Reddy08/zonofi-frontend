@@ -1,40 +1,29 @@
-import { Ref, forwardRef, useEffect, useMemo, useState } from 'react';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
-import { BottomSheetModalMethods } from '@gorhom/bottom-sheet/lib/typescript/types';
+import { useCreateIssueThread } from '@zonofi/chats-common';
 import { MessageEnvelope } from '@zonofi/common';
 import {
   dispatch,
+  ErrorVariants,
   getWorkspaceId,
+  showToast,
   updateSelectedMessage,
   useAppSelector,
   useLazyGetChannelMembersSentInviteQuery,
 } from '@zonofi/seller-rtk-store';
-import {
-  ModalWrapper,
-  Strings,
-  ThreadMemberItem,
-  ThreadMemberList,
-  ZONOAPPROUTES,
-} from '@zonofi/zono-app';
 import { isEmpty } from 'lodash';
-import {
-  useCreateIssueThread,
-  useGetChannelDetails,
-} from '@zonofi/chats-common';
+import { forwardRef, Ref, useEffect, useMemo, useState } from 'react';
+import { ModalWrapper, ThreadMemberItem, ThreadMemberList } from '../../common';
+import { Strings } from '../../constants';
 
 interface CreateIssueModalProps {
   envelope: MessageEnvelope;
   closeModal: () => void;
-  navigation: any;
+  onSuccess: (id: string) => void;
 }
 
 export const CreateIssueModal = forwardRef(
   (props: CreateIssueModalProps, ref: Ref<BottomSheetModal>) => {
-    const { envelope, closeModal, navigation } = props;
-    const { getChannelDetails } = useGetChannelDetails({
-      onSuccess: () => onCloseModal(),
-      onError: () => onCloseModal(),
-    });
+    const { envelope, closeModal, onSuccess } = props;
 
     const [teamMembers, setTeamMembers] = useState([]);
     const [selectedIds, setSelectedIds] = useState([]);
@@ -43,20 +32,19 @@ export const CreateIssueModal = forwardRef(
 
     const onCloseModal = () => {
       dispatch(updateSelectedMessage({ action: null, envelope: undefined }));
+      setSelectedIds([]);
       setLoader(false);
+      //@ts-ignore
+      ref.current.dismiss();
     };
 
-    const { issueFromCustomerThread } = useCreateIssueThread(envelope, (id) => {
-      onCloseModal();
-      navigation.navigate(ZONOAPPROUTES.THREADS_STACK, {
-        screen: ZONOAPPROUTES.ISSUE_THREAD_SCREEN,
-        params: {
-          id,
-        },
-      });
-      //@ts-ignore
-      ref.current.close();
-    });
+    const { issueFromCustomerThread, isIssueError } = useCreateIssueThread(
+      envelope,
+      (id) => {
+        id && onSuccess(id);
+        onCloseModal();
+      }
+    );
 
     const [fetchTeamMembers, fetchTeamMembersResponse] =
       useLazyGetChannelMembersSentInviteQuery();
@@ -77,6 +65,20 @@ export const CreateIssueModal = forwardRef(
         setTeamMembers(fetchTeamMembersResponse?.data ?? []);
       }
     }, [fetchTeamMembersResponse]);
+
+    useEffect(() => {
+      if (isIssueError) {
+        dispatch(
+          showToast({
+            type: ErrorVariants.DANGER,
+            message: 'Failed to Create Issue Thread!',
+            canDisplay: true,
+            responseStatus: 'Error',
+          })
+        );
+        onCloseModal();
+      }
+    }, [isIssueError]);
 
     const filteredList: { title: string; data: ThreadMemberItem[] }[] =
       useMemo(() => {

@@ -5,16 +5,12 @@ import { Button, Drawer } from '@mui/material';
 import { GroupsPreview } from './groups-preview/groups-preview';
 import { StepsToSync } from './steps-to-sync';
 import {
-  NotificationTypeEnum,
   getUserData,
   getWorkspaceId,
   useAppSelector,
   useLazyGetChannelsQuery,
 } from '@zonofi/seller-rtk-store';
-import {
-  PushNotificationPopUp,
-  triggerToast,
-} from '@zonofi/seller-design-system';
+import { PushNotificationPopUp } from '@zonofi/seller-design-system';
 
 export const SyncWAppGroups: React.FC<{
   open: boolean;

@@ -37,7 +37,9 @@ export const useCampaignDetail = ({
     CampaignActionType.CREATE_CAMPAIGN
   );
   const [isDetailsUpdated, setIsDetailsUpdated] = useState(false);
-  const [selectedTab, setSelectedTab] = useState('Customers');
+  const [isScheduled, setIsScheduled] = useState(false);
+  const [selectedTab, setSelectedTab] = useState('Analytics');
+  const [selectedStatusFilter, setSelectedStatusFilter] =  useState('');
   const [recentAddedCustomerIds, setRecentAddedCustomerIds] = useState<
     string[]
   >([]);
@@ -56,6 +58,10 @@ export const useCampaignDetail = ({
     usePublishCampaignMutation();
 
   const tabs = [
+    {
+      tabName: 'Analytics',
+      tabIcon: SHARED_SVGS.GraphIcon,
+    },
     {
       tabName: 'Customers',
       tabIcon: SHARED_SVGS.CustomersIcon,
@@ -83,6 +89,7 @@ export const useCampaignDetail = ({
       sellerWorkspaceId: workspace.id,
     });
   };
+
 
   useEffect(() => {
     if (publishCampaignResponse?.isSuccess) {
@@ -160,5 +167,9 @@ export const useCampaignDetail = ({
     getCampaignDetails,
     setIsDetailsUpdated,
     isDetailsUpdated,
+    isScheduled,
+    setIsScheduled,
+    selectedStatusFilter, 
+    setSelectedStatusFilter
   };
 };

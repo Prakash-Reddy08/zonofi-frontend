@@ -19,6 +19,7 @@ import {
   globalStyles,
   hasValue,
   Text,
+  ThreadsStackNavProps,
 } from '@zonofi/zono-app';
 import { useEffect, useState } from 'react';
 import {
@@ -29,15 +30,9 @@ import {
   ActivityIndicator,
 } from 'react-native';
 
-interface MmemberViewInfoScreenProps {
-  navigation: NavigationProp<any>;
-  route: RouteProp<{ data: RouteDataType }, 'data'>;
-}
-
-export const MmemberViewInfoScreen: React.FC<MmemberViewInfoScreenProps> = ({
-  navigation,
-  route,
-}) => {
+export const MmemberViewInfoScreen: React.FC<
+  ThreadsStackNavProps<'MmemberViewInfoScreen'>
+> = ({ navigation, route }) => {
   const {
     channelId,
     sellerWorkspaceId,
@@ -46,9 +41,7 @@ export const MmemberViewInfoScreen: React.FC<MmemberViewInfoScreenProps> = ({
     customerSelected,
     memberSelected,
     channelRole,
-  } =
-    //@ts-ignore
-    route.params?.data;
+  } = route.params?.data ?? {};
 
   const [showAll, setShowAll] = useState(false);
   const [loadingUserId, setLoadingUserId] = useState<string | null>(null);
@@ -155,7 +148,7 @@ export const MmemberViewInfoScreen: React.FC<MmemberViewInfoScreenProps> = ({
   //       ![AdminType.ADMIN, AdminType.CUSTOMERADMIN].includes(role)));
 
   const shouldShowRemoveButton = false;
-  
+
   return (
     <View
       style={[

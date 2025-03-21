@@ -35,6 +35,7 @@ export const ProductCatalogue: React.FC<ProductCatalogueProps> = ({
 }) => {
   const { theme } = useContext(ThemeContext);
   const [quantityMap, setQuantityMap] = useState<Record<number, any>>({});
+  btnDisabled = false;
 
   useEffect(() => {
     let quantityMapData: Record<number, any> = {};
@@ -188,7 +189,11 @@ export const ProductCatalogue: React.FC<ProductCatalogueProps> = ({
                   } addToCart`}
                   onClick={() => onAddToCart(item)}
                 >
-                  {buttonText}
+                  {item?.updatingQty ? (
+                    <LoadingSpinner size={15} />
+                  ) : (
+                    buttonText
+                  )}
                 </Button>
               )}
             </div>

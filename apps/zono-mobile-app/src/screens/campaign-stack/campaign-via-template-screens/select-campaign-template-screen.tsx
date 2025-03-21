@@ -1,0 +1,201 @@
+import React, { useMemo } from 'react';
+import { View } from 'react-native';
+import {
+  dispatch,
+  getWorkspaceId,
+  useAppSelector,
+  updateHeaderSteps,
+  getCurrentChannel,
+  updateTemplateData,
+  WhatsappTemplateData,
+  updateTemplateCampaignType,
+  useGetWhatsappTemplatesMutation,
+  MobileSiftScreen,
+  ListFilterKeys,
+  getMobileAppliedFilterByScreen,
+} from '@zonofi/seller-rtk-store';
+import {
+  colors,
+  Strings,
+  globalStyles,
+  TemplateView,
+  ACTUAL_WIDTH,
+  ACTUAL_HEIGHT,
+  ZONOAPPROUTES,
+  HeaderWithSteps,
+  useGetHeaderText,
+  TemplateTypeEnum,
+  CampaignStackNavProps,
+  TemplateComponentTypeEnum,
+  ChipFilter,
+  getSelectedFilterIds,
+} from '@zonofi/zono-app';
+import { getConfigValue } from '@zonofi/common';
+import { FlashList } from '@shopify/flash-list/src';
+import LinearGradient from 'react-native-linear-gradient';
+import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder';
+
+export const SelectCampaignTemplateScreen: React.FC<
+  CampaignStackNavProps<'SelectCampaignTemplateScreen'>
+> = ({ navigation, route }) => {
+  const ShimmerView = createShimmerPlaceholder(LinearGradient);
+  const { fromScreen = '' } = route?.params ?? {};
+  const envType = getConfigValue('ENV');
+
+  const isFromPromotion = useMemo(() => {
+    return fromScreen === ZONOAPPROUTES.PROMOTION_LIST_SCREEN;
+  }, [fromScreen]);
+
+  const subHeaderText = useGetHeaderText().subHeaderText;
+  const steps = isFromPromotion
+    ? [
+        { id: 1, label: 'Select Template' },
+        { id: 2, label: 'Campaign' },
+        { id: 3, label: 'Products' },
+        { id: 4, label: 'Customers' },
+        { id: 5, label: 'Review' },
+      ]
+    : [
+        { id: 1, label: 'Select Template' },
+        { id: 2, label: 'Campaign' },
+        { id: 3, label: 'Products' },
+        { id: 4, label: 'Review' },
+      ];
+
+  // redux state
+  const workspaceId: string = useAppSelector(getWorkspaceId);
+  const channel = useAppSelector(getCurrentChannel);
+  const { channelName } = channel || {};
+  const appliedFilters = useAppSelector(
+    getMobileAppliedFilterByScreen(MobileSiftScreen.CAMPAIGN_TEMPLATES)
+  );
+  // api
+  const [getTemplatesAPI, templatesResponse] =
+    useGetWhatsappTemplatesMutation();
+
+  // local state
+  const [templates, setTemplates] = React.useState<WhatsappTemplateData[]>([]);
+
+  const templateType = useMemo(
+    () => getSelectedFilterIds(appliedFilters, ListFilterKeys.TemplateType)[0],
+    [appliedFilters]
+  );
+
+  // derived state
+  const filteredTemplates = React.useMemo(() => {
+    const oneFormTemplates: WhatsappTemplateData[] = [],
+      carousalTemplates: WhatsappTemplateData[] = [];
+
+    templates?.forEach((template) => {
+      if (
+        template.components.find(
+          (item) => item.type === TemplateComponentTypeEnum.carousel
+        )
+      )
+        carousalTemplates.push(template);
+      else oneFormTemplates.push(template);
+    });
+
+    switch (templateType) {
+      case TemplateTypeEnum.ONE_FORM:
+        return oneFormTemplates;
+      case TemplateTypeEnum.CAROUSAL:
+        return carousalTemplates;
+      default:
+        return templates;
+    }
+  }, [templates, templateType]);
+
+  // handler
+  const onGoBack = () => {
+    navigation.goBack();
+  };
+
+  //effects
+  React.useEffect(() => {
+    dispatch(updateHeaderSteps(steps));
+    getTemplatesAPI({ sellerWorkspaceId: workspaceId, name: 'campaign' });
+  }, []);
+
+  React.useEffect(() => {
+    if (templatesResponse.isSuccess && !templatesResponse.isLoading) {
+      const filteredByEnv = templatesResponse.data?.filter((template) => {
+        return (
+          template.name.includes(envType) ||
+          (!template.name.includes('prod') && !template.name.includes('qa'))
+        );
+      });
+      setTemplates(filteredByEnv);
+    }
+  }, [envType, templatesResponse]);
+
+  const onTemplatePress = (template: WhatsappTemplateData) => {
+    dispatch(updateTemplateData(template));
+    const isTemplateCrousal = template?.components.some(
+      (item) => item.type === TemplateComponentTypeEnum.carousel
+    );
+
+    const templateCampaignType = isTemplateCrousal
+      ? TemplateTypeEnum.CAROUSAL
+      : TemplateTypeEnum.ONE_FORM;
+
+    dispatch(updateTemplateCampaignType(templateCampaignType));
+    //@ts-ignore
+    navigation.navigate(ZONOAPPROUTES.CREATE_CAMPAIGN_VIA_TEMPLATE);
+  };
+
+  return (
+    <View
+      style={[
+        globalStyles.flex1,
+        { backgroundColor: colors['lightTheme'].cloudedPearl },
+      ]}
+    >
+      <HeaderWithSteps
+        headerText={Strings.CREATE_CAMPAIGN}
+        currentStep={1}
+        onGoBack={onGoBack}
+        subHeaderText={
+          channelName ? `${Strings.THREADS} / ${channelName}` : subHeaderText
+        }
+      />
+      <ChipFilter
+        screen={MobileSiftScreen.CAMPAIGN_TEMPLATES}
+        filterKey={ListFilterKeys.TemplateType}
+      />
+      {templatesResponse.isLoading ? (
+        <View
+          style={[
+            globalStyles.flexRow,
+            globalStyles.justifyContentSpcbtwn,
+            globalStyles.pH16,
+            { flexWrap: 'wrap' },
+          ]}
+        >
+          {Array.from({ length: 6 }, (_, index) => (
+            <ShimmerView
+              key={index}
+              height={ACTUAL_HEIGHT * 0.3}
+              width={(ACTUAL_WIDTH - 44) / 2}
+              visible={false}
+              shimmerStyle={[globalStyles.mB12, globalStyles.borderRd8]}
+            />
+          ))}
+        </View>
+      ) : (
+        <FlashList
+          data={filteredTemplates}
+          numColumns={2}
+          contentContainerStyle={{
+            paddingLeft: 14,
+          }}
+          renderItem={({ item }) => (
+            <TemplateView template={item} onTemplatePress={onTemplatePress} />
+          )}
+          showsVerticalScrollIndicator={false}
+          estimatedItemSize={350}
+        />
+      )}
+    </View>
+  );
+};

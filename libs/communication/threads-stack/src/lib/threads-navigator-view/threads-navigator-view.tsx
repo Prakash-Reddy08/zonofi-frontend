@@ -1,0 +1,56 @@
+import React, { useMemo } from 'react';
+import TabContext from '@mui/lab/TabContext';
+import { ThreadsTabBar } from './threads-tab-bar';
+import {
+  ChannelTypeEnum,
+  closeChatActionDrawer,
+  dispatch,
+  getAppliedThreadsFilter,
+  threadsFiltersInitialState,
+  updateAppliedThreadsFitler,
+  updateCurrentChannel,
+  updateSelectedMessage,
+  updateThreadTabNavigationValue,
+  useAppSelector,
+} from '@zonofi/seller-rtk-store';
+import './threads-navigator-view.scss';
+import { ThreadsList } from '../threads-list';
+import { ThreadSidePanelClearFilter } from '../threads-side-panel-header';
+
+export const ThreadsNavigatorView: React.FC = () => {
+  const [value, setValue] = React.useState<ChannelTypeEnum>(
+    ChannelTypeEnum.CUSTOMERTHREAD
+  );
+  const appliedFilters = useAppSelector(getAppliedThreadsFilter);
+
+  const handleChange = (_: React.SyntheticEvent, newValue: ChannelTypeEnum) => {
+    setValue(newValue);
+    dispatch(updateThreadTabNavigationValue(newValue));
+    dispatch(closeChatActionDrawer());
+    dispatch(updateCurrentChannel(''));
+    dispatch(updateSelectedMessage({ action: null, envelope: undefined }));
+  };
+
+  const appliedFiltersCount = useMemo(() => {
+    return appliedFilters?.filteredChannels?.length;
+  }, [appliedFilters]);
+
+  return (
+    <TabContext value={value}>
+      <ThreadsTabBar handleChange={handleChange} />
+      {appliedFiltersCount > 0 && (
+        <ThreadSidePanelClearFilter
+          numOfFilters={appliedFiltersCount}
+          clearFilters={() => {
+            dispatch(
+              updateAppliedThreadsFitler({
+                threadsFilters: threadsFiltersInitialState,
+              })
+            );
+          }}
+        />
+      )}
+      <ThreadsList type={value} />
+    </TabContext>
+  );
+};

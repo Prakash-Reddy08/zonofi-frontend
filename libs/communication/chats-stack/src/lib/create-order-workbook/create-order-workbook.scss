@@ -1,0 +1,150 @@
+.create-order-workbook {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  background-color: #ecf0f4;
+}
+
+.create-order-workbook-keys {
+  display: flex;
+  justify-content: space-between;
+  padding: 10px;
+  padding-top: 0;
+
+  &-left {
+    display: flex;
+    gap: 8px;
+    &.show {
+      display: flex;
+    }
+    &.hide {
+      visibility: hidden;
+    }
+  }
+
+  &-container {
+    background-color: #fff;
+    padding: 3px 7px;
+    display: flex;
+    justify-content: center;
+    gap: 5px;
+    align-items: center;
+    border-radius: 5px;
+    font-size: 11px;
+
+    svg {
+      width: 14px;
+      height: 14px;
+    }
+  }
+
+  &-hide {
+    color: #32a7e8;
+    cursor: pointer;
+    font-size: 14px;
+  }
+}
+
+.create-order-workbook-table-root {
+  height: 100%;
+  width: 100%;
+  background-color: #fff;
+  overflow: auto;
+}
+
+.create-order-workbook-table {
+  width: 100%;
+  border-spacing: 0;
+  font-size: 15px !important;
+
+  thead {
+    position: sticky;
+    top: 0;
+    z-index: 99;
+  }
+
+  th {
+    height: 40px;
+    border-bottom: 2px solid #e4e8f0;
+    color: #8c8c8c;
+    text-align: left;
+    padding: 0 10px;
+    letter-spacing: 0.5px;
+    font-size: 13px;
+    background-color: #fff;
+  }
+
+  tr {
+    position: relative;
+
+    td:first-child,
+    th:first-child {
+      color: #8c8c8c;
+      border-right: 2px solid #e4e8f0;
+      text-align: center;
+      width: 34px;
+    }
+
+    th:nth-child(5) {
+      width: 120px;
+    }
+
+    td {
+      height: 40px;
+      padding: 0 10px;
+      border-bottom: 2px solid #efefef;
+      &.price-input-field {
+        width: 80px;
+      }
+    }
+  }
+
+  &-input {
+    border: none;
+    height: 95%;
+    width: 100%;
+    font-size: 15px !important;
+    &.unmapped-product {
+      color: #ff0000;
+      caret-color: #000;
+    }
+  }
+
+  &-title {
+    border: 2px solid transparent;
+  }
+
+  &-title-active {
+    border: 2px solid #000 !important;
+  }
+
+  &-grey-text {
+    color: #454545;
+  }
+
+  &-discount {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+
+  &-delete {
+    cursor: pointer;
+  }
+  &-delete-active {
+    border: 2px solid #000 !important;
+  }
+  &-strike-price {
+    text-decoration: line-through;
+  }
+
+  &-add-discount {
+    font-size: 13px;
+    color: #32a7e8;
+    cursor: pointer;
+  }
+
+  &-discount-icon {
+    cursor: pointer;
+  }
+}

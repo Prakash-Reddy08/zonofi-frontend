@@ -1,0 +1,125 @@
+.accordion-container {
+    margin-bottom: 16px;
+  }
+  
+  .accordion-summary {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    border: 1px #dfe0e0 solid;
+    border-radius: 8px;
+  }
+  
+  .accordion-summary-content {
+    display: flex;
+    align-items: center;
+    flex-direction: row;
+  }
+  
+  .checkbox-icon {
+    padding-right: 16px;
+  }
+  
+  .text-content {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  
+  .template-name {
+    font-size: 16px;
+    color: #1d1d22;
+  }
+  
+  .template-preview {
+    font-size: 12px;
+    color: #676769;
+    font-weight: 400;  
+  }
+  
+  .accordion-details {
+    text-align: left;
+    background-color: white;
+    padding: 20px;
+    border-right: 2px #6bbe4e solid;
+    border-bottom: 2px #6bbe4e solid;
+    border-left: 2px #6bbe4e solid;
+  }
+  
+  .accordion-details-content {
+    background: #ecf0f4;
+    padding: 24px;
+    border-radius: 8px;
+  }
+
+  .accordion-wrapper {
+    margin-bottom: 16px;
+  }
+  
+  .accordion-summary-item {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    border-radius: 8px 8px 0px 0px !important;
+    border-right: 2px #6bbE4E solid !important;
+    border-top: 2px #6bbE4E solid !important;
+    border-left: 2px #6bbE4E solid !important;
+    border-bottom: 1px #dfe0e0 solid !important;
+  }
+  
+  .accordion-content {
+    display: flex;
+    align-items: center;
+    flex-direction: row;
+  }
+  
+  .checkbox-image {
+    padding-right: 16px;
+  }
+  
+  .accordion-info {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  
+  .accordion-title {
+    font-size: 16px;
+    color: #1d1d22;
+  }
+  
+  .accordion-preview {
+    font-size: 12px;
+    color: #676769;
+  }
+  
+  .accordion-details-content {
+    text-align: left;
+    background-color: white;
+    padding: 20px !important;
+    border-right: 2px #6bbe4e solid;
+    border-bottom: 2px #6bbe4e solid;
+    border-left: 2px #6bbe4e solid;
+    border-radius: 0px 0px 8px 8px;
+  }
+  
+  .accordion-details-wrapper {
+    background: #ecf0f4;
+    padding: 24px;
+    border-radius: 8px;
+  }
+  
+  .custom-input {
+    background: #ecf0f4;
+    border: 1px #29346280 solid;
+    border-radius: 6px;
+  }
+  
+  .send-button {
+    margin-top: 8px !important;
+    background-color: rgb(68, 129, 180) !important;
+    border-radius: 54px !important;
+    font-size: 14px !important;
+    padding: 2px 16px !important;
+  }
+  

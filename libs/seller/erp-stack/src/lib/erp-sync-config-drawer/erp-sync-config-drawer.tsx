@@ -61,6 +61,8 @@ export const ErpSyncConfigDrawer: React.FC<ErpSyncConfigDrawerProps> = ({
     switch (selectedTab) {
       case 'configure':
         return <Configure />;
+      case 'configSetting':
+        return <Configure />;
       case 'columnMapping':
         return <Mapping onMappingComplete={onCloseDrawer}/>;
       case 'download':

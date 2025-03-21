@@ -6,21 +6,22 @@ import { ACTUAL_HEIGHT, ACTUAL_WIDTH, Strings } from '../constants';
 import { GradientButton, Text } from '../common';
 import { SVGS } from '../assets';
 import {
-  ListInputItemOptions,
-  getAppliedFilters,
   getSelectedPrincipalAccount,
   getWorkspaceId,
   store,
   useAppSelector,
   useGetProductsListMutation,
   useListOrdersMutation,
-  getSelectedFilterIds,
   useGetLoggedInUserType,
+  MobileSiftScreen,
+  getMobileAppliedFilterByScreen,
+  ListFilterKeys,
 } from '@zonofi/seller-rtk-store';
 import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder';
 import { InviteUserType } from '../types';
 import moment from 'moment';
 import { useFocusEffect } from '@react-navigation/native';
+import { getSelectedFilterIds } from '../smart-filter';
 
 interface PlaceOrderBannerProps {
   navigateToProducts: () => void;
@@ -34,28 +35,23 @@ export const PlaceOrderBanner: React.FC<PlaceOrderBannerProps> = ({
   const [fetchProducts, fetchProductsResponse] = useGetProductsListMutation();
   const selectedPrincipal = getSelectedPrincipalAccount(store.getState());
   const workspaceId = useAppSelector(getWorkspaceId);
-  const appliedFilters = useAppSelector(getAppliedFilters);
+  const appliedFilters = useAppSelector(
+    getMobileAppliedFilterByScreen(MobileSiftScreen.ORDERS)
+  );
 
   const loggedInUserType = useGetLoggedInUserType();
   const isNotDistributor = loggedInUserType !== InviteUserType.DISTRIBUTOR;
 
-  const headDivisionIds = getSelectedFilterIds(
-    appliedFilters,
-    ListInputItemOptions.headDivision
-  );
-  const cfaIds = getSelectedFilterIds(appliedFilters, ListInputItemOptions.cfa);
+  const cfaIds = getSelectedFilterIds(appliedFilters, ListFilterKeys.Cfa);
   const status = getSelectedFilterIds(
     appliedFilters,
-    ListInputItemOptions.orderStatus
+    ListFilterKeys.OrderStatus
   );
 
-  const [dateRange, setDateRange] = React.useState<{
-    startDate: string;
-    endDate: string;
-  }>({
+  const dateRange: { startDate: string; endDate: string } = {
     startDate: moment().subtract(30, 'days').toString(),
     endDate: moment().endOf('day').toString(),
-  });
+  };
 
   const messsage = React.useMemo(
     () =>
@@ -79,15 +75,6 @@ export const PlaceOrderBanner: React.FC<PlaceOrderBannerProps> = ({
           includeFacets: true,
           includeDivisions: true,
           includeCfas: true,
-          // sortDirection: selectedSortField.direction,
-          // sortBy: selectedSortField.field,
-          // inventoryFilter: '',
-          // stockFilter: '',
-          // divisionIds: [],
-          // cfaIds: [],
-          // statusFilter: '',
-          // collectionIds: [],
-          // skuCode: '',
         },
         dispatchFilter: false,
       });
@@ -114,7 +101,7 @@ export const PlaceOrderBanner: React.FC<PlaceOrderBannerProps> = ({
             .format()
             .toString(),
           endDate: moment(dateRange?.endDate?.toString()).format().toString(),
-          filterModel: { cfaIds, headDivisionIds, status },
+          filterModel: { cfaIds, status },
         },
       });
     }, [selectedPrincipal, workspaceId])

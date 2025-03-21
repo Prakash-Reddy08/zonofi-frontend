@@ -34,7 +34,7 @@ export const PersonalDetailsScreen: React.FC<
   const [fetchUser, userDetails] = useLazyGetUserV2Query();
   const inputRef = React.useRef<AnimatedTextInputRef>();
   const [updateUserToServer, updateUserResponse] = useUpdateUserMutation();
-  const userData = useAppSelector(getUserData);
+  const user = useAppSelector(getUserData);
   const workspaceId = useAppSelector(getWorkspaceId);
   const [name, setName] = React.useState('');
   const [errorMessage, setErrorMessage] = React.useState('');
@@ -47,8 +47,6 @@ export const PersonalDetailsScreen: React.FC<
       sellerWorkspaceId: workspaceId,
     });
   }, []);
-
-  const user = useAppSelector(getUserData);
 
   const inputOptions = [
     {
@@ -76,7 +74,7 @@ export const PersonalDetailsScreen: React.FC<
     setName(userDetails.data?.firstName);
     if (updateUserResponse?.isSuccess && userDetails?.isSuccess) {
       const tempUserData = {
-        ...userData,
+        ...user,
         firstName: userDetails.data?.firstName || '',
       };
       dispatch(updateUser(tempUserData));

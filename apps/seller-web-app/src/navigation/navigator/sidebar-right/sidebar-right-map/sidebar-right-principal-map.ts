@@ -1,14 +1,13 @@
 import { SVGS } from '@zonofi/seller-components';
 import {
   ALL_ROUTES,
-  ALL_ROUTES_VARIABLES,
   CFA_COMMERCE_APP_ROUTES,
   CUSTOMER_COMMERCE_APP_ROUTES,
   PERMISSIONS_LIST,
   PRINCIPAL_COMMERCE_APP_ROUTES,
   SHARED_SVGS,
 } from '@zonofi/shared';
-import { CustomerLeftSidebarKeys } from '../../primary-sidebar/side-bar-types';
+import { PrincipalLeftSidebarKeys } from '../../primary-sidebar/side-bar-types';
 
 export interface SidebarRightItem {
   pathMethod?: any;
@@ -20,7 +19,7 @@ export interface SidebarRightItem {
 }
 
 type SidebarRightMap = {
-  [key in CustomerLeftSidebarKeys]: SidebarRightItem[];
+  [key in PrincipalLeftSidebarKeys]: SidebarRightItem[];
 };
 
 const mapValueForPrinipalsAndHome: SidebarRightItem[] = [
@@ -40,7 +39,7 @@ const mapValueForPrinipalsAndHome: SidebarRightItem[] = [
     path: CFA_COMMERCE_APP_ROUTES.CAMPAIGN_LIST,
     permissions: PERMISSIONS_LIST.CAMPAIGNS.permissions,
     displayText: 'Campaign',
-    icon: SHARED_SVGS.CampaignIcon,
+    icon: SHARED_SVGS.CampaignNewIcon,
   },
   {
     path: CFA_COMMERCE_APP_ROUTES.ORDERS_LIST,
@@ -115,7 +114,6 @@ const mapValueForPrinipalsAndHome: SidebarRightItem[] = [
 export const sidebarRightPrincipalMap: SidebarRightMap = {
   sales: mapValueForPrinipalsAndHome,
   home: mapValueForPrinipalsAndHome,
-  principals: [],
   reports: [
     {
       displayText: 'Customer Analysis',
@@ -148,6 +146,12 @@ export const sidebarRightPrincipalMap: SidebarRightMap = {
       path: PRINCIPAL_COMMERCE_APP_ROUTES.ORDER_REPORTS,
     },
     {
+      displayText: 'Order Items Report',
+      permissions: [],
+      icon: SVGS.OrderItem,
+      path: PRINCIPAL_COMMERCE_APP_ROUTES.ORDER_LINE_REPORTS,
+    },
+    {
       displayText: 'Invoice Report',
       permissions: [],
       icon: SVGS.InvoiceTabIcon,
@@ -165,25 +169,6 @@ export const sidebarRightPrincipalMap: SidebarRightMap = {
       icon: SVGS.SupplyTrackerTabIcon,
       path: PRINCIPAL_COMMERCE_APP_ROUTES.CFA_REPORTS,
     },
-
-    // {
-    //   displayText: 'Customer',
-    //   permissions: [],
-    //   icon: SVGS.CustomersTabIcon,
-    //   path: PRINCIPAL_COMMERCE_APP_ROUTES.CUSTOMER_REPORTS,
-    // },
-    // {
-    //   displayText: 'OTIF',
-    //   permissions: [],
-    //   icon: SVGS.OtipIcon,
-    //   path: '',
-    // },
-    // {
-    //   displayText: 'Stock & Sales',
-    //   permissions: [],
-    //   icon: SVGS.StocksIcon,
-    //   path: '',
-    // },
   ],
   settings: [
     {
@@ -205,10 +190,10 @@ export const sidebarRightPrincipalMap: SidebarRightMap = {
       path: ALL_ROUTES.CREDENTIALS.path,
     },
     {
-      displayText: 'Payments',
+      displayText: 'Bank Details',
       permissions: [],
-      icon: SVGS.PaymentsIcon,
-      path: ALL_ROUTES.PAYMENTS.path,
+      icon: SHARED_SVGS.bankSideBarIcon,
+      path: ALL_ROUTES.BANK_DETAILS.path,
     },
     {
       displayText: 'Notification',
@@ -229,12 +214,6 @@ export const sidebarRightPrincipalMap: SidebarRightMap = {
       path: ALL_ROUTES.CONFIGURATIONS.path,
     },
     {
-      displayText: 'Customer Hierarchy',
-      permissions: [],
-      icon: SVGS.Hierarchy,
-      path: ALL_ROUTES.HIERARCHY_LIST.path,
-    },
-    {
       displayText: 'Import',
       permissions: [],
       icon: SHARED_SVGS.sidebarImportIcon,
@@ -246,11 +225,5 @@ export const sidebarRightPrincipalMap: SidebarRightMap = {
       icon: SHARED_SVGS.ConfigIconSVG,
       path: ALL_ROUTES.WORKSPACE_SETTINGS.path,
     },
-    // {
-    //   displayText: 'Import History',
-    //   permissions: [],
-    //   icon: SHARED_SVGS.sidebarImportIcon,
-    //   path: ALL_ROUTES.IMPORTS.path,
-    // },
   ],
 };

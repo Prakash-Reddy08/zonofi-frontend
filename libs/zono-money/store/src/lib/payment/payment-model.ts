@@ -522,3 +522,33 @@ export enum ManualTabs {
   CHQ = 'Cheque',
   CASH = 'Cash',
 }
+
+export interface ValidateGstInResponse {
+  firm_name: string;
+  address: UserAddress;
+  valid_till: string;
+  gstin_number: string;
+}
+
+export interface UserAddress {
+  bnm: string;
+  st: string;
+  loc: string;
+  bno: string;
+  dst: string;
+  lt: string;
+  locality: string;
+  pncd: string;
+  landMark: string;
+  stcd: string;
+  geocodelvl: string;
+  flno: string;
+  lg: string;
+}
+
+export interface ValidateGstInRequest {
+  gstNumber: string;
+  sellerWorkspaceId: string;
+  skipWorkspaceCheck?: boolean;
+  customerId: string;
+}

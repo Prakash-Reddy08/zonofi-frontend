@@ -40,7 +40,7 @@ export const MessageList: React.FC<MessageListProps> = ({
     setScrolledBottom,
     unreadMessages,
     setUnreadMessages,
-    messages,
+    groupedMessages,
     initMessagesLoaded,
     fetchHistory,
     fetchingMessages,
@@ -63,14 +63,6 @@ export const MessageList: React.FC<MessageListProps> = ({
     if (!loadMore || !initMessagesLoaded[channelId]) return;
     fetchMoreHistory();
   }, [initMessagesLoaded, channelId, loadMore]);
-
-  const groupedMessages: (string | MessageEnvelope)[] = Object.entries(
-    messages
-  ).reduce((acc: (string | MessageEnvelope)[], [k, v]) => {
-    acc.push(...v);
-    acc.push(k);
-    return acc;
-  }, []);
 
   const scrollToItem = (msgId: string) => {
     const index = groupedMessages.findIndex(
@@ -96,6 +88,7 @@ export const MessageList: React.FC<MessageListProps> = ({
             conversationStyles.flexRowAlCenterJcCenter,
             msgListStyles.dateContainer,
           ]}
+          key={item}
         >
           <Text
             style={[
@@ -111,10 +104,12 @@ export const MessageList: React.FC<MessageListProps> = ({
       // Render item
       return (
         <MessageItem
+          key={item.timetoken}
           isAppChannel={isAppChannel}
           envelope={item}
           navigateToIssueThread={navigateToIssueThread}
           scrollToItem={scrollToItem}
+          channelId={channelId}
         />
       );
     }
@@ -149,9 +144,9 @@ export const MessageList: React.FC<MessageListProps> = ({
         unreadMessages={unreadMessages}
         scrollToBottom={scrollToBottom}
       />
-      {!fetchingMessages && isEmpty(messages) ? (
+      {!fetchingMessages && isEmpty(groupedMessages) ? (
         <EmptyConversationView />
-      ) : fetchingMessages && isEmpty(messages) ? (
+      ) : fetchingMessages && isEmpty(groupedMessages) ? (
         <View
           style={[
             conversationStyles.flex1,
@@ -180,9 +175,8 @@ export const MessageList: React.FC<MessageListProps> = ({
               return typeof item === 'string' ? 'sectionHeader' : 'row';
             }}
             contentContainerStyle={styles.list}
-            inverted={isEmpty(messages) ? false : true}
+            inverted={isEmpty(groupedMessages) ? false : true}
             estimatedItemSize={300}
-            keyExtractor={(_, index) => index.toString()}
             onEndReached={() => {
               setLoadMore(true);
             }}

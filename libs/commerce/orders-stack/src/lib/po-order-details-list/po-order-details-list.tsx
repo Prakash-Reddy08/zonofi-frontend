@@ -1,4 +1,4 @@
-import React, { useContext, useEffect, useRef, useState } from 'react';
+import React, { useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { SVGS } from '@zonofi/commerce-design-system';
 import {
   AllInclusiveTable,
@@ -258,7 +258,10 @@ export const PoOrderDetailsList: React.FC<PoOrderDetailsListProps> = ({
     }
     return sequence;
   };
-
+  const isZeroSequence = useMemo(
+    () => data?.find((item) => item.sequence === 0),
+    [data]
+  );
   const getRowCellDataMap = (orderItems: POLines[]) => {
     return orderItems.map((item, index) => {
       const orderLine: EditLineData = {
@@ -266,10 +269,10 @@ export const PoOrderDetailsList: React.FC<PoOrderDetailsListProps> = ({
       };
 
       const sequenceNumber = (
-        item?.sequence === 0
+        item?.sequence && isZeroSequence
           ? item?.sequence + 1
           : item?.sequence
-          ? item?.sequence + 1
+          ? item?.sequence
           : index + 1
       )?.toString();
 
@@ -293,8 +296,10 @@ export const PoOrderDetailsList: React.FC<PoOrderDetailsListProps> = ({
           textOverflowLimit: 30,
           navigate: () => {
             setIsOpen(true);
-            item?.productVariant?.sku &&
-              setSelectedProductId(item?.productVariant?.sku);
+            item?.productVariant?.productVariantId &&
+              setSelectedProductId(
+                item?.productVariant?.productVariantId.toString()
+              );
           },
         },
 

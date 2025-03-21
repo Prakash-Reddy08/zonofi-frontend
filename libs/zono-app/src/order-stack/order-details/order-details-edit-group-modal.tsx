@@ -1,15 +1,18 @@
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
-import React, { Ref, forwardRef } from 'react';
 import {
   ComOrderData,
   ComOrderDataLine,
+  dispatch,
+  getSuccessOrderModal,
   ProductVariants,
+  SuccessOrderModalType,
+  updateSuccesOrderModal,
+  useAppSelector,
 } from '@zonofi/seller-rtk-store';
-import {
-  OrderDetailsSearchModal,
-  ReorderModal,
-  StatusHistoryModal,
-} from '../../order-stack';
+import React, { Ref, forwardRef } from 'react';
+import { useCancelOrder, useSuccessOrder } from '../../hooks';
+import { SuccessModal, OrderWarningModal } from '../../modals';
+import { ReorderModal, StatusHistoryModal } from '../../order-stack';
 import {
   AddProductToOrderModalType,
   DiscountType,
@@ -18,10 +21,12 @@ import {
 } from '../../types';
 import { AddOrderDiscountModal } from './add-order-discount-modal';
 import { AddProductToOrderModal } from './add-product-to-order-modal';
+import { OrderDownloadModal } from './order-download-modal';
 import { OrderLineDetailModal } from './order-line-detail-modal';
 import { OrderSummaryModal } from './order-summary-modal';
 import { OrderTagModal } from './order-tag-modal';
-import { OrderDownloadModal } from './order-download-modal';
+import { Image, ImageSourcePropType } from 'react-native';
+import { PNGS } from '../../assets';
 
 interface OrderDetailsEditModalGroupProps {
   status?: string;
@@ -65,8 +70,9 @@ export const OrderDetailsEditModalGroup = forwardRef(
       orderId,
     } = props;
 
-    const searchRef = React.useRef<BottomSheetModal>(null);
-    const filterRef = React.useRef<BottomSheetModal>(null);
+    // reduxt
+    const successOrderModal = useAppSelector(getSuccessOrderModal);
+    // ref
     const downloadRef = React.useRef<BottomSheetModal>(null);
     const statusHistoryRef = React.useRef<BottomSheetModal>(null);
     const reorderRef = React.useRef<BottomSheetModal>(null);
@@ -75,9 +81,9 @@ export const OrderDetailsEditModalGroup = forwardRef(
     const orderLineDetailModalRef = React.useRef<BottomSheetModal>(null);
     const orderSummaryModalRef = React.useRef<BottomSheetModal>(null);
     const orderTagModalRef = React.useRef<BottomSheetModal>(null);
+    const cancelOrderRef = React.useRef<BottomSheetModal>(null);
+    const successOrderRef = React.useRef<BottomSheetModal>(null);
 
-    const showSearchModal = () => searchRef?.current?.present();
-    const showFilterModal = () => filterRef?.current?.present();
     const showDownloadModal = () => downloadRef?.current?.present();
     const showStatusHistory = () => statusHistoryRef?.current?.present();
     const showReorderModal = () => reorderRef?.current?.present();
@@ -89,11 +95,55 @@ export const OrderDetailsEditModalGroup = forwardRef(
     const showOrderSummaryModal = () =>
       orderSummaryModalRef?.current?.present();
     const showOrderTagModal = () => orderTagModalRef?.current?.present();
+    const showSuccessOrderModal = () => successOrderRef?.current?.present();
+    const hideSuccessOrderModal = () => successOrderRef?.current?.dismiss();
+    const showCancelOrderModal = () => cancelOrderRef?.current?.present();
+    const hideCancelOrderModal = React.useCallback(
+      () => cancelOrderRef?.current?.dismiss(),
+      []
+    );
+
+    const {
+      headerText: cancelOrderHeaderTxt,
+      bodyText: cancelOrderBodyTxt,
+      primaryBtn: cancelOrderPrimaryBtn,
+      secondaryBtn: cancelOrderSecondaryBtn,
+      isLoading: cancelOrderIsLoading,
+      isError: cancelOrderIsError,
+    } = useCancelOrder({
+      customerId: orderSummary?.customerId,
+      orderId: Number(orderId),
+      customerName: orderSummary?.customerName,
+      onSuccess: () => {
+        dispatch(
+          updateSuccesOrderModal({
+            isOpen: true,
+            type: SuccessOrderModalType.CANCELLED,
+            data: {
+              customerName: orderSummary?.customerName,
+            },
+          })
+        );
+      },
+      onClose: hideCancelOrderModal,
+    });
+
+    const {
+      primaryText: successOdrPrimryTxt,
+      secondaryText: successOdrScondryTxt,
+      primaryBtn: successOdrPrimryBtn,
+    } = useSuccessOrder({
+      onClose: () =>
+        dispatch(
+          updateSuccesOrderModal({
+            isOpen: false,
+            type: null,
+          })
+        ),
+    });
 
     React.useImperativeHandle(ref, () => ({
       showDownloadModal,
-      showFilterModal,
-      showSearchModal,
       showStatusHistory,
       showReorderModal,
       showAddProductModal,
@@ -101,7 +151,16 @@ export const OrderDetailsEditModalGroup = forwardRef(
       showOrderLineDetailModal,
       showOrderSummaryModal,
       showOrderTagModal,
+      showCancelOrderModal,
     }));
+
+    React.useEffect(() => {
+      if (successOrderModal.isOpen) {
+        showSuccessOrderModal();
+      } else {
+        hideSuccessOrderModal();
+      }
+    }, [successOrderModal.isOpen]);
 
     return (
       <React.Fragment>
@@ -134,7 +193,6 @@ export const OrderDetailsEditModalGroup = forwardRef(
           bottomSheetModalRef={statusHistoryRef}
           status={status}
         />
-        <OrderDetailsSearchModal ref={searchRef} data={orderLines} />
         <OrderLineDetailModal
           ref={orderLineDetailModalRef}
           orderLine={selectedLine}
@@ -145,6 +203,22 @@ export const OrderDetailsEditModalGroup = forwardRef(
           tags={orderSummary?.tags}
           getOrder={getOrder}
           orderIds={[Number(orderId)]}
+        />
+        <OrderWarningModal
+          ref={cancelOrderRef}
+          headerText={cancelOrderHeaderTxt}
+          bodyText={cancelOrderBodyTxt}
+          primaryBtn={cancelOrderPrimaryBtn}
+          isLoading={cancelOrderIsLoading}
+          isError={cancelOrderIsError}
+          secondaryBtn={cancelOrderSecondaryBtn}
+          icon={<Image source={PNGS.CancelBox as ImageSourcePropType} />}
+        />
+        <SuccessModal
+          ref={successOrderRef}
+          primaryText={successOdrPrimryTxt}
+          secondaryText={successOdrScondryTxt}
+          primaryBtn={successOdrPrimryBtn}
         />
       </React.Fragment>
     );

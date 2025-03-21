@@ -22,7 +22,7 @@ import {
   FileUploadOutput,
   timeDiffIs24Hrs,
 } from '@zonofi/common';
-import { getPresignedUrl } from '../functions';
+import { getMediaType, getPresignedUrl } from '../functions';
 import { usePublishMessage } from '../hooks';
 
 interface MessageInputCoreProps {
@@ -131,10 +131,11 @@ export const useMessageInputCore = ({ channelId }: MessageInputCoreProps) => {
             file?.map(async (f) => {
               const { file } = f;
               const fileId = uuid.v4() as string;
-              const fileInfo = {
+              const fileInfo: Media = {
                 _id: fileId,
                 name: file.name,
                 cntType: file.type,
+                type: getMediaType(file.type),
               };
 
               const presignedUrl = await getPresignedUrl(
@@ -143,15 +144,11 @@ export const useMessageInputCore = ({ channelId }: MessageInputCoreProps) => {
                 fileInfo,
                 'put'
               );
-              const uploadFile = { type: f.file.type, uri: f.uri as string };
+              const uploadFile = { type: file.type, uri: f.uri as string };
               await UploadToS3(presignedUrl, uploadFile);
-              files.push({ ...fileInfo, _id: fileId });
-              localFiles.push({
-                name: f.name,
-                cntType: f.file.type,
-                path: f.uri as string,
-                _id: fileId,
-              });
+
+              files.push(fileInfo);
+              localFiles.push({ ...fileInfo, path: f.uri as string });
             })
           );
           message = { ...message, media: files };
@@ -168,6 +165,7 @@ export const useMessageInputCore = ({ channelId }: MessageInputCoreProps) => {
       dispatch(updateSelectedMessage({ action: null, envelope: undefined }));
     }
     setText('');
+    setMessageType(MessageType.TEXT);
   };
 
   return {

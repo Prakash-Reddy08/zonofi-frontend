@@ -13,7 +13,8 @@ interface TexWithTruncateProps {
   color?: string;
   textWithHyperLink?: boolean;
   textWithHover?: boolean;
-  onClickAction?: () => void
+  onClickAction?: () => void;
+  fontStyle?: 'semibold' | 'regular' | 'bold';
 }
 
 export const TexWithTruncate: React.FC<TexWithTruncateProps> = ({
@@ -24,10 +25,19 @@ export const TexWithTruncate: React.FC<TexWithTruncateProps> = ({
   fontSize = 16,
   color,
   textWithHyperLink = false,
-  onClickAction
+  onClickAction,
+  fontStyle = 'regular',
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
+
+  const fontConfig =
+    fontStyle === 'bold'
+      ? theme.fontConfig.bold
+      : fontStyle === 'semibold'
+      ? theme.fontConfig.semiBold
+      : theme.fontConfig.regular;
+
   return title?.length > truncateValue ? (
     <CustomPopUp
       icon={
@@ -40,13 +50,16 @@ export const TexWithTruncate: React.FC<TexWithTruncateProps> = ({
             fontSize,
             padding: 0,
             margin: 0,
-            marginBottom: 3,  
+            marginBottom: 3,
             whiteSpace: 'nowrap',
             cursor: textWithHyperLink || textWithHover ? 'pointer' : 'default',
-            textDecoration:  textWithHyperLink ? 'underline' : 'none',
+            textDecoration: textWithHyperLink ? 'underline' : 'none',
+            ...(fontConfig?.fontWeight
+              ? { fontWeight: fontConfig?.fontWeight }
+              : {}),
           }}
           onClick={() => {
-            onClickAction &&  onClickAction()
+            onClickAction && onClickAction();
           }}
         >
           {titleTruncate(title ?? '-', truncateValue)}
@@ -74,19 +87,20 @@ export const TexWithTruncate: React.FC<TexWithTruncateProps> = ({
     <p
       style={{
         color: color ? color : theme.text.primary,
-        fontFamily: fontFamily
-          ? fontFamily
-          : theme.fontConfig.regular.fontFamily,
+        fontFamily: fontFamily ? fontFamily : fontConfig.fontFamily,
         fontSize,
         padding: 0,
         margin: 0,
         marginBottom: 3,
         whiteSpace: 'nowrap',
         cursor: textWithHyperLink ? 'pointer' : 'default',
-        textDecoration:  textWithHyperLink ? 'underline' : 'none',
+        textDecoration: textWithHyperLink ? 'underline' : 'none',
+        ...(fontConfig?.fontWeight
+          ? { fontWeight: fontConfig?.fontWeight }
+          : {}),
       }}
       onClick={() => {
-        onClickAction &&  onClickAction()
+        onClickAction && onClickAction();
       }}
     >
       {title}

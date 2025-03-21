@@ -94,3 +94,11 @@
   font-family: 'Segoe-UI-SemiLight';
   src: url('../assets/fonts/Segoe-UI-SemiLight.ttf') format('truetype');
 }
+
+@font-face {
+  font-family: 'IBMPlexSans';
+  src: url('../assets/fonts/IBMPlexSans-Regular.ttf') format('truetype');
+}
+
+
+

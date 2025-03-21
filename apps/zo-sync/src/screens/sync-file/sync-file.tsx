@@ -5,11 +5,13 @@ import { ZO_SYNC_PNGS } from '../../assets/png';
 import {
   dispatch,
   getSelectedErpType,
+  logOut,
   updateSelectedErpType,
   useAppSelector,
 } from '@zonofi/sync-store';
+import { ZO_SVGS } from '../../assets/svg';
 
-export const Syncfiles = () => {
+export const Syncfiles: React.FC = () => {
   const selectedOption = useAppSelector(getSelectedErpType);
   const navigate = useNavigate();
 
@@ -19,6 +21,17 @@ export const Syncfiles = () => {
         option: newVal,
       })
     );
+    // @ts-ignore
+    window.electron?.getPreferences()?.then((pref) => {
+      // @ts-ignore
+      window.electron.setPreferences({
+        ...pref,
+        userData: {
+          ...pref?.userData,
+          selectedErpType: newVal,
+        },
+      });
+    });
   };
 
   useEffect(() => {
@@ -30,12 +43,41 @@ export const Syncfiles = () => {
 
   const handleNavigate = () => {
     localStorage.setItem('selectedOption', selectedOption);
-    navigate(`/home?screen=${selectedOption}`);
+    navigate(`/home?screen=settings`);
+  };
+
+  const onLogout = () => {
+    dispatch(logOut());
+    // @ts-ignore
+    window.electron?.getPreferences()?.then((pref) => {
+      console.log('Preferences Response:', pref);
+      // @ts-ignore
+      window.electron
+        .setPreferences({
+          ...pref,
+          userData: undefined,
+        })
+        .then((res) => {
+          console.log('Preferences updated on logout:', res);
+          navigate('/');
+        })
+        .catch((err) => {
+          console.error('Error updating preferences on logout:', err);
+        });
+    });
   };
 
   return (
     <div className="syncfiles">
       <div className="sync_heading_sec">
+        {/* <span className="icon">
+          <img
+            src={ZO_SVGS.BackBlackArrow}
+            alt="Back"
+            onClick={onLogout}
+            style={{ cursor: 'pointer' }}
+          />
+        </span> */}
         <h2>How do you want to Sync files?</h2>
         <p>
           Choose your preferred method to set up file synchronization for

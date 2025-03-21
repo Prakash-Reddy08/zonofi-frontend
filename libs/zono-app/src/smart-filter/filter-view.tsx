@@ -1,106 +1,133 @@
 import {
-  ListInputItemOptions,
-  StringInputItemOptions,
-  getFilters,
-  store,
+  DateRangeFilterItem,
+  ListFilterItem,
+  ListFilterKeys,
+  SectionFilterInputItem,
+  SectionFilterKeys,
+  SortFilterInput,
+  TreeFilterInputItem,
+  TreeFilterKeys,
+  getMobileFilterByScreen,
+  useAppSelector,
 } from '@zonofi/seller-rtk-store';
-import { FilterString } from './filter-string';
-import { FilterList } from './filter-list';
+import { ListFilter } from './list-filter';
 import { globalStyles } from '../styles';
-import { SortFilter } from '../constants';
-import { FilterSort } from './filter-sort';
-import PagerView from 'react-native-pager-view';
-import { Ref, forwardRef, useMemo } from 'react';
-import { isEmpty, isUndefined } from 'lodash';
-import { SearchFilterList } from './search-filter-list';
+import { SortFilter } from './sort-filter';
+import { ReactNode, useCallback, useMemo } from 'react';
+import { isEmpty } from 'lodash';
 import { View } from 'react-native';
+import { TreeFilter } from './tree-filter';
+import { FilterCommonProps } from './interface';
+import { FiltersLoader } from './filter-loader';
+import { SectionListFilter } from './section-list-filter';
+import { getCleanedFiltersData, updateFilterItem } from './helper';
+import { FilterSelectionItemOptions } from '../types';
+import { DateRangeFilter } from './date-range-filter';
 
-interface FilterViewProps {
-  stringInputItemOptions: StringInputItemOptions[];
-  listInputItemOptions: ListInputItemOptions[];
-  searchListInputItemOptions: ListInputItemOptions[];
-  sortFilters: SortFilter[];
-  onSearch?: (searchKey: string) => void;
-  currentPageIndex?: number;
+interface FilterViewProps extends FilterCommonProps {
+  currentPageIndex: number;
 }
 
-export const FilterView = forwardRef(
-  (props: FilterViewProps, ref: Ref<PagerView>) => {
-    const filterInputs = getFilters(store.getState());
+export const FilterView: React.FC<FilterViewProps> = ({
+  screen,
+  currentPageIndex,
+  hideFilters = [],
+}) => {
+  const { filters = {}, loading } =
+    useAppSelector(getMobileFilterByScreen(screen)) || {};
+  const {
+    listFilter = {},
+    sectionFilter = {},
+    treeFilter = {},
+    sortFilter = {},
+    dateRange,
+  } = getCleanedFiltersData(filters, hideFilters);
 
-    const {
-      listInputItemOptions = [],
-      searchListInputItemOptions = [],
-      sortFilters,
-      stringInputItemOptions = [],
-      onSearch,
-      currentPageIndex,
-    } = props;
+  const onItemPress = useCallback(
+    (
+      updateKey: FilterSelectionItemOptions,
+      state:
+        | boolean
+        | ListFilterItem
+        | SectionFilterInputItem
+        | TreeFilterInputItem
+        | SortFilterInput
+        | DateRangeFilterItem
+    ) => {
+      updateFilterItem(screen, filters, updateKey, state);
+    },
+    [filters, screen]
+  );
 
-    const filteredListInputOptions = listInputItemOptions?.filter(
-      (val) => !isUndefined(filterInputs.listInputItem?.[val])
+  const pages: ReactNode[] = useMemo(() => {
+    const filterPages: ReactNode[] = [];
+
+    if (!isEmpty(sortFilter)) {
+      filterPages.push(
+        <SortFilter data={sortFilter} onItemPress={onItemPress} />
+      );
+    }
+
+    Object.entries(listFilter).forEach(([filterKey, item]) =>
+      filterPages.push(
+        <ListFilter
+          {...item}
+          filterKey={filterKey as ListFilterKeys}
+          onItemPress={onItemPress}
+        />
+      )
     );
 
-    const pages = useMemo(() => {
-      const filters = [];
-
-      if (!isEmpty(sortFilters)) {
-        filters.push(<FilterSort sortFilters={sortFilters} />);
-      }
-
-      if (!isEmpty(stringInputItemOptions)) {
-        filters.push(
-          ...stringInputItemOptions.map((val) => (
-            <FilterString key={val} stringInputKey={val} />
-          ))
-        );
-      }
-
-      if (!isEmpty(filteredListInputOptions)) {
-        filters.push(
-          ...filteredListInputOptions.map((val) => (
-            <FilterList key={val} listInputKey={val} />
-          ))
-        );
-      }
-
-      if (!isEmpty(searchListInputItemOptions)) {
-        filters.push(
-          ...searchListInputItemOptions.map((val) => (
-            <SearchFilterList
-              key={val}
-              listInputKey={val}
-              onSearch={onSearch}
-            />
-          ))
-        );
-      }
-
-      return filters;
-    }, [
-      stringInputItemOptions,
-      sortFilters,
-      filteredListInputOptions,
-      searchListInputItemOptions,
-    ]);
-    const currentPage = useMemo(
-      () => pages?.find((_, index) => index === currentPageIndex),
-      [pages, currentPageIndex]
+    Object.entries(sectionFilter).forEach(([filterKey, item]) =>
+      filterPages.push(
+        <SectionListFilter
+          {...item}
+          filterKey={filterKey as SectionFilterKeys}
+          onItemPress={onItemPress}
+        />
+      )
     );
 
-    return (
-      // <PagerView
-      //   style={[globalStyles.flex60Percent, globalStyles.mH12]}
-      //   initialPage={0}
-      //   ref={ref}
-      //   orientation="vertical"
-      //   scrollEnabled={false}
-      //   useNext={false}
-      // >
-      <View style={[globalStyles.flex60Percent, globalStyles.mH12]}>
-        {Boolean(currentPage) && currentPage}
-      </View>
-      // </PagerView>
+    Object.entries(treeFilter).forEach(([filterKey, item]) =>
+      filterPages.push(
+        <TreeFilter
+          {...item}
+          filterKey={filterKey as TreeFilterKeys}
+          onItemPress={onItemPress}
+        />
+      )
     );
-  }
-);
+
+    if (dateRange) {
+      filterPages.push(
+        <DateRangeFilter data={dateRange} onItemPress={onItemPress} />
+      );
+    }
+
+    return filterPages;
+  }, [
+    dateRange,
+    listFilter,
+    onItemPress,
+    sectionFilter,
+    sortFilter,
+    treeFilter,
+  ]);
+
+  const currentPage = useMemo(
+    () => pages?.[currentPageIndex],
+    [pages, currentPageIndex]
+  );
+
+  return (
+    <View style={[globalStyles.flex60Percent, globalStyles.mH12]}>
+      {loading ? (
+        <View style={[globalStyles.mV12]}>
+          <FiltersLoader count={10} width={0.5} />
+        </View>
+      ) : (
+        currentPage
+      )}
+    </View>
+  );
+};

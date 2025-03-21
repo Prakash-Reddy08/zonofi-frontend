@@ -173,8 +173,9 @@
   }
 
   .action-footer {
-    box-shadow: 0px 0px 6px #00000029;
+    box-shadow: 0px 0px 2px #00000029;
     border-radius: 4px 4px 4px 0px;
+    background-color: #fff;
 
     .action-bar {
       display: flex;
@@ -189,6 +190,23 @@
         font-size: 14px;
       }
 
+
+      .action-button {
+        background-color: #2ABB7F;  
+        border-radius: 4px;
+        padding: 8px 28px;
+        color: #fff;
+        display: flex;
+        flex-direction: row;
+        align-items: center;
+        gap: 8px;
+        border: none;
+        cursor: pointer;
+      }
+      .action-button-reject {
+        background-color: #DD360C;   
+      }
+      
       button {
         background: var(--chat--light__hover--1);
         border-radius: 54px;
@@ -205,6 +223,31 @@
           background: 'white';
           border-color: var(--chat--light__hover--1);
         }
+      }
+
+      .button-inline {
+        background: var(--chat--light__hover--1);
+        border-radius: 4px;
+        padding: 8px 28px;
+        color: var(--chat--light__background--1);
+        display: flex;
+        flex-direction: row;
+        align-items: center;
+        gap: 8px;
+        border: none;
+        cursor: pointer;
+      }
+      .button-outline {
+        background: #fff;
+        color: var(--chat--light__hover--1);
+        border: 1px soild  var(--chat--light__hover--1);
+        border-style: solid!important;
+      }
+      .button-outline-reject {
+        background: #fff;
+        color: #DD360C;
+        border: 1px soild  #DD360C;
+        border-style: solid!important;
       }
     }
 

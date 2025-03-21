@@ -21,6 +21,9 @@ export interface AvatarNameStatusProps {
   rootStyle?: React.CSSProperties;
   customStatus?: string;
   showStatus?: boolean;
+  showCheckbox?: boolean;
+  checkbox?: JSX.Element;
+  isHyperLinkWithNoUnderline?: boolean;
 }
 
 export const AvatarNameStatus: React.FC<AvatarNameStatusProps> = ({
@@ -36,6 +39,9 @@ export const AvatarNameStatus: React.FC<AvatarNameStatusProps> = ({
   rootStyle,
   customStatus,
   showStatus = true,
+  showCheckbox = false,
+  checkbox,
+  isHyperLinkWithNoUnderline = false,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -114,7 +120,7 @@ export const AvatarNameStatus: React.FC<AvatarNameStatusProps> = ({
   };
 
   return (
-    <div
+    <div 
       style={
         rootStyle
           ? rootStyle
@@ -127,6 +133,7 @@ export const AvatarNameStatus: React.FC<AvatarNameStatusProps> = ({
             }
       }
     >
+      {showCheckbox && checkbox}
       {companyName && _.isString(companyName) ? (
         <>
           <span style={{ textDecoration: 'none', marginRight: 12 }}>
@@ -151,8 +158,8 @@ export const AvatarNameStatus: React.FC<AvatarNameStatusProps> = ({
                   whiteSpace: 'nowrap',
                   display: 'flex',
                   alignItems: 'center',
-                  textDecoration: isHyperLink === false ? 'none' : 'underline',
-                  cursor: isHyperLink === false ? 'default' : 'pointer',
+                  textDecoration: isHyperLink === false  ? 'none' : 'underline',
+                  cursor: isHyperLink === false  || isHyperLinkWithNoUnderline ? 'default' : 'pointer',
                   color:
                     isHyperLink === false
                       ? theme.text.primary

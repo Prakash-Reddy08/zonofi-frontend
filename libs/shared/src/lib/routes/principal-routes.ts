@@ -12,7 +12,7 @@ export const PRINCIPAL_COMMERCE_APP_ROUTES = {
   ORDERS_LIST: '/admin/sales/orders',
   REPORTS_LIST: '/admin/reports',
   CFA_REPORTS: '/admin/cfa-reports',
-  CUSTOMER_REPORTS: '/admin/customer-reports',
+  ORDER_LINE_REPORTS: '/admin/order-line-report',
   ORDER_REPORTS: '/admin/order-reports',
   SALES_LEADERBOARD_REPORTS: '/admin/sales-leaderboard-reports',
   // SALES_TEAM_ACTIVITY_MEMBER_DETAILS:

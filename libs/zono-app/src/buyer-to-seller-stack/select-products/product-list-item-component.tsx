@@ -1,7 +1,7 @@
-import { TextInput, TouchableOpacity, View } from 'react-native';
+import { TouchableOpacity, View, ViewStyle } from 'react-native';
 import { InputKeyboardType } from '../../types';
 import { colors, globalStyles } from '../../styles';
-import { ProductImageCard, Text } from '../../common';
+import { ProductImageCard, TextInput, Text } from '../../common';
 import { formatToIndianCurrency } from '../../helpers';
 import { ACTUAL_WIDTH, Strings } from '../../constants';
 import { ProductVariantStateData } from '@zonofi/seller-rtk-store';
@@ -13,6 +13,8 @@ interface ProductListItemProps {
   onPriceChange?: (productVariantId: number, newPrice: number) => void;
   needSelection?: boolean;
   isSelected: boolean;
+  needTextInput?: boolean;
+  textContainerStyle?: ViewStyle;
 }
 
 export const ProductListItem: React.FC<ProductListItemProps> = ({
@@ -22,6 +24,8 @@ export const ProductListItem: React.FC<ProductListItemProps> = ({
   onPriceChange,
   needSelection = false,
   isSelected,
+  needTextInput = true,
+  textContainerStyle,
 }) => {
   const handlePriceChange = (newPrice: string) => {
     const price = parseFloat(newPrice);
@@ -47,7 +51,13 @@ export const ProductListItem: React.FC<ProductListItemProps> = ({
           iconRequire={needSelection}
           source={item?.assets?.[0]?.redirectUrl}
         />
-        <View style={[globalStyles.mL12, globalStyles.flexColumnJcSpaceBtwn]}>
+        <View
+          style={[
+            textContainerStyle,
+            globalStyles.mL12,
+            globalStyles.flexColumnJcSpaceBtwn,
+          ]}
+        >
           <View>
             <Text
               style={[
@@ -87,7 +97,7 @@ export const ProductListItem: React.FC<ProductListItemProps> = ({
             </View>
           </View>
 
-          <View style={[globalStyles.mB4]}>
+          <View>
             <Text
               style={[
                 globalStyles.ttHovesMedium12,
@@ -100,45 +110,60 @@ export const ProductListItem: React.FC<ProductListItemProps> = ({
               {Strings.PRICE}
             </Text>
 
-            <View style={[globalStyles.flexRowAlCenter, globalStyles.mT4]}>
-              <Text
-                style={[
-                  globalStyles.ttHovesDemiBold16,
-                  globalStyles.mL8,
-                  globalStyles.posAbsolute,
-                  {
-                    color: colors['lightTheme'].black,
-                    opacity: isSelected ? 1 : 0.6,
-                  },
-                ]}
-              >
-                {Strings.RUPEE_SIGN}
-              </Text>
-              <TextInput
-                editable={isSelected}
-                style={[
-                  globalStyles.borderWidth1,
-                  globalStyles.borderRd8,
-                  globalStyles.pV0,
-                  globalStyles.pL18,
-                  globalStyles.pR12,
-                  globalStyles.ttHovesDemiBold16,
-                  globalStyles.height35,
-                  globalStyles.width110,
-                  {
-                    borderColor: colors['lightTheme'].textSecondary,
-                    color: colors['lightTheme'].black,
-                    opacity: isSelected ? 1 : 0.6,
-                  },
-                ]}
-                onChangeText={handlePriceChange}
-                value={formatToIndianCurrency(
-                  String(item?.productVariantPrice)
-                )}
-                placeholder="000"
-                keyboardType={InputKeyboardType.NUMBER}
-              />
-            </View>
+            {needTextInput ? (
+              <View style={[globalStyles.flexRowAlCenter, globalStyles.mT4]}>
+                <Text
+                  style={[
+                    globalStyles.ttHovesDemiBold16,
+                    globalStyles.mL8,
+                    globalStyles.posAbsolute,
+                    {
+                      color: colors['lightTheme'].black,
+                      opacity: isSelected ? 1 : 0.6,
+                    },
+                  ]}
+                >
+                  {Strings.RUPEE_SIGN}
+                </Text>
+                <TextInput
+                  editable={isSelected}
+                  style={[
+                    globalStyles.borderWidth1,
+                    globalStyles.borderRd8,
+                    globalStyles.pV0,
+                    globalStyles.pL18,
+                    globalStyles.pR12,
+                    globalStyles.ttHovesDemiBold16,
+                    globalStyles.height35,
+                    globalStyles.width110,
+                    {
+                      borderColor: colors['lightTheme'].textSecondary,
+                      color: colors['lightTheme'].black,
+                      opacity: isSelected ? 1 : 0.6,
+                    },
+                  ]}
+                  onChangeText={handlePriceChange}
+                  value={formatToIndianCurrency(
+                    String(item?.productVariantPrice)
+                  )}
+                  placeholder="000"
+                  keyboardType={InputKeyboardType.NUMBER}
+                />
+              </View>
+            ) : (
+              <View>
+                <Text
+                  style={[
+                    globalStyles.ttHovesDemiBold16,
+                    { color: colors['lightTheme'].black },
+                  ]}
+                >
+                  {`${Strings.RUPEE_SIGN}${formatToIndianCurrency(
+                    String(item?.productVariantPrice)
+                  )}`}
+                </Text>
+              </View>
+            )}
           </View>
         </View>
       </TouchableOpacity>

@@ -9,6 +9,9 @@ export const customerPaymentsConfig: Record<
     field: 'textWithImage',
     isHyperlink: true,
   },
+  docType: {
+    name: 'Doc Type',
+  },
   paymentDate: {
     name: 'Payment Date',
   },

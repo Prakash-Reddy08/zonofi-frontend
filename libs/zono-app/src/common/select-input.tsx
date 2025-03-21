@@ -32,6 +32,7 @@ interface SelectInputProps {
   labelBackGroundColor?: ColorValue;
   containerStyle?: StyleProp<ViewStyle>;
   borderColor?: ColorValue;
+  borderRadius?: number;
 }
 
 /**
@@ -50,6 +51,7 @@ export const SelectInput: React.FC<SelectInputProps> = ({
   labelTextStyle = globalStyles.ttHovesBold10.fontFamily,
   labelBackGroundColor = colors['lightTheme'].white,
   borderColor = colors['lightTheme'].textSecondary,
+  borderRadius = 12,
   containerStyle,
 }) => {
   const animatedShared = useSharedValue(0);
@@ -102,10 +104,10 @@ export const SelectInput: React.FC<SelectInputProps> = ({
       <ScrollView
         style={[
           globalStyles.borderWidth1,
-          globalStyles.borderRd12,
           globalStyles.p16,
           {
             borderColor: borderColor || colors['lightTheme'].textSecondary,
+            borderRadius,
           },
         ]}
         keyboardShouldPersistTaps={'always'}

@@ -8,18 +8,14 @@ import {
   getSelectedPrincipal,
   useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
-import { ThemeContext, fontConfig } from '@zonofi/shared';
+import { ThemeContext } from '@zonofi/shared';
 import { View, Text } from 'react-native';
-import FloatingTextInput from '../FloatingTextInput';
 import { Profile } from './Profile';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { ErrorMessage } from './ErrroMessage';
 import { AddressErrorMsg } from './FirmAddress';
 import _ from 'lodash';
-// import { InputText } from '@zonofi/shared';
-// import { InputText } from '../../../../../ui-components/src/lib/Inputs/InputText'
 import { ZoInputText } from '@zonofi/zo-components';
-import { SVGS } from '../Assets';
 
 export interface UserDetails {
   username: string;
@@ -27,14 +23,22 @@ export interface UserDetails {
   contentType?: string;
 }
 
-const getImageIcon = (src: string, marginLeft?: string, marginRight?: string, size?: string) => {
+const getImageIcon = (
+  src: string,
+  marginLeft?: string,
+  marginRight?: string,
+  size?: string
+) => {
   return (
     <img
       alt="icon"
       src={src}
       width={size || '20px'}
       height={size || '20px'}
-      style={{ marginLeft: marginLeft || '0px', marginRight: marginRight || '0px' }}
+      style={{
+        marginLeft: marginLeft || '0px',
+        marginRight: marginRight || '0px',
+      }}
     />
   );
 };
@@ -78,8 +82,8 @@ export const UserProfile: React.FC<UserProfileProps> = ({
 
   const isEmailDisabled =
     (_.isEmpty(userData.email) || addressErrorMsg?.emailId.isShow) &&
-      userDetailsResponse?.data &&
-      userDetailsResponse?.isSuccess
+    userDetailsResponse?.data &&
+    userDetailsResponse?.isSuccess
       ? false
       : true;
 
@@ -194,8 +198,8 @@ export const UserProfile: React.FC<UserProfileProps> = ({
                     });
                   },
                 }}
-              // helperText='Help text'
-              // showIcon={true}
+                // helperText='Help text'
+                // showIcon={true}
               />
               <ErrorMessage
                 message={addressErrorMsg?.userName.msg}
@@ -252,16 +256,15 @@ export const UserProfile: React.FC<UserProfileProps> = ({
                 value={userData?.mobile.slice(3)}
                 placeholder="Mobile Number"
                 startAdornment={
-                  <span className='m_country_code'>
+                  <span className="m_country_code">
                     +{userData?.mobile.slice(1, userData?.mobile.length - 10)}
                   </span>
                 }
-                editable={false}
                 disabled={true}
                 inputFieldProps={{
-                  onChange: () => { }, // No-op function since input is disabled
+                  onChange: () => {}, // No-op function since input is disabled
                 }}
-                onBlur={() => { }}
+                onBlur={() => {}}
                 helperText="This mobile is used for login"
                 showIcon={false}
               />
@@ -334,7 +337,6 @@ export const UserProfile: React.FC<UserProfileProps> = ({
               placeholder="Email Id"
               required={true}
               disabled={isEmailDisabled}
-              editable={!isEmailDisabled}
               inputFieldProps={{
                 onChange: (e) => {
                   const newValue = e.target.value;

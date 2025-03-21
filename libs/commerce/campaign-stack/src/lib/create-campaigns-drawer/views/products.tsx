@@ -19,9 +19,7 @@ import {
   StringInputItemOptions,
   ListInputItemOptions,
 } from '@zonofi/seller-rtk-store';
-import {
-  ProductTitleWithImage,
-} from '@zonofi/commerce-common';
+import { ProductTitleWithImage } from '@zonofi/commerce-common';
 
 interface ProductsListProps {
   campaignData: CampaignDataProps;
@@ -41,7 +39,11 @@ export const ProductsList: React.FC<ProductsListProps> = ({
     setPageSize,
     selectedCategoryId,
     setSelectedCategoryId,
-  } = useProductsList({ campaignData, onChange, assignedProductIds });
+  } = useProductsList({
+    campaignData,
+    onChange,
+    assignedProductIds,
+  });
 
   const getProductData = () => {
     if (productsResponse.isSuccess) {
@@ -58,7 +60,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
               src={
                 assignedProductIds?.includes(
                   item.productVariants?.[0]?.id.toString()
-                )
+                ) || !item?.productVariants?.[0]?.enabled
                   ? SHARED_SVGS.ChechBoxGreySVG
                   : productsIds?.includes(
                       item.productVariants[0]?.id?.toString()
@@ -71,17 +73,19 @@ export const ProductsList: React.FC<ProductsListProps> = ({
               style={{
                 paddingLeft: '4px',
                 paddingRight: '12px',
-                cursor: assignedProductIds?.includes(
-                  item.productVariants?.[0]?.id.toString()
-                )
-                  ? 'default'
-                  : 'pointer',
+                cursor:
+                  assignedProductIds?.includes(
+                    item.productVariants?.[0]?.id.toString()
+                  ) || !item?.productVariants?.[0]?.enabled
+                    ? 'default'
+                    : 'pointer',
               }}
               onClick={() => {
                 if (
                   !assignedProductIds?.includes(
                     item.productVariants?.[0]?.id.toString()
-                  )
+                  ) &&
+                  item?.productVariants?.[0]?.enabled
                 ) {
                   productsIds?.some(
                     (id) => item.productVariants?.[0]?.id.toString() === id
@@ -130,7 +134,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
       <CustomHeader
         left={['heading']}
         right={['search', 'filter', 'break', 'pagination']}
-        heading={{ text: 'Products List', fontSize: 14 }}
+        heading={{ text: 'Select Products', fontSize: 14 }}
         pagination={{
           startRecord: productsResponse?.data?.startRecord || 0,
           endRecord: productsResponse?.data?.endRecord || 0,
@@ -143,7 +147,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
         }}
         search={{
           placeholderText: 'Search by Product Name',
-          searchActiveScreen: 'campaignAddProducts',
+          searchActiveScreen: 'addCampaignProducts',
         }}
         filter={{
           stringInputItemOptions: [
@@ -179,6 +183,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
             borderTop: '1px solid #EEEFF2',
             borderBottom: '1px solid #EEEFF2',
           }}
+          wrapperClassName={'fixActionColumn custom-table'}
         />
       )}
     </div>

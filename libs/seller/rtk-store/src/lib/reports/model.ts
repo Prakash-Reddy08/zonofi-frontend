@@ -390,7 +390,7 @@ export interface RecentOrdersReportResponse {
   totalvalue: string;
   sellerworkspaceid: string;
   status: OrderStatusEnum;
-  customerFirmName:string;
+  customerFirmName: string;
 }
 
 export interface RecentInvoicesReportResponse {
@@ -527,9 +527,79 @@ export interface ReportDownloadRequest {
   endDate: string;
   startDate: string;
   sellerWorkspaceId: string;
-  inviteIds?: string[];
+  
   isSeller?: boolean;
+
+  filters?: {
+    inviteIds?: string[];
+    cfaIds?: string[];
+  };
+}
+
+export interface IOrderBy {
+  column: string;
+  order: string;
+}
+
+export interface cfaCustomerWiseProductReportRequest {
+  sellerWorkspaceId?: string;
+  startDate: string;
+  endDate: string;
+  inviteIds?: string[];
   cfaIds?: string[];
+  customerId?: string;
+  pageNumber?: number;
+  pageSize?: number;
+  isSeller?: boolean;
+  type?: string;
+  orderBy?: IOrderBy[];
+  heading?: string;
+  format?: string;
+  skus?: string[];
+  dispatchFilters?: boolean;
+}
+
+export interface cfaCustomerWiseProductReport {
+  sku: string;
+  cfaid: string;
+  cfaname: string;
+  orderids: string;
+  totalqty: string;
+  orderdate: string;
+  created_at: string;
+  totalvalue: string;
+  updated_at: string;
+  productname: string;
+  sellergstin: string;
+  sellerphone: string;
+  totalorders: string;
+  sellerworkspaceid: string;
+  sellerworkspacename: string;
+  refordernumbers: string[];
+  _airbyte_raw_id: string;
+  _airbyte_extracted_at: string;
+  _airbyte_meta: {
+    changes: string[];
+  };
+}
+
+export interface cfaCustomerWiseProductReportResponse {
+  data: cfaCustomerWiseProductReport[];
+  totalSku: number;
+  totalOrderCount: number;
+  totalOrderValue: number;
+  totalQuantity: number;
+  isSeller: boolean;
+  sellerDetails: {
+    workspacename: string;
+    gstin: null;
+    phone: string;
+  };
+  updatedAt: string;
+  startRecord: number;
+  endRecord: number;
+  totalRecords: number;
+  totalCustomers: number;
 }
 
 export interface LedgerSummaryReportsRequest {
@@ -737,8 +807,8 @@ export interface SalesLeaderboardReportDownloadRequest {
     column?: string;
     order?: string;
   }[];
-  pageNo: number;
-  pageSize: number;
+  pageNo?: number;
+  pageSize?: number;
   format: string;
   filters: {
     range: number;
@@ -807,8 +877,8 @@ export interface InvoiceReportRequest {
 }
 
 export interface CustomerReportDownloadRequest {
-  endDate?: string;
-  startDate?: string;
+  endDate: string;
+  startDate: string;
   sellerWorkspaceId?: string;
   orderBy?: {
     column?: string;
@@ -831,7 +901,7 @@ export interface PaymentsReportDownloadRequest {
     order?: string;
   }[];
   searchKey?: string;
-  pageNo: number;
+  pageNo?: number;
   filters?: any;
   pageSize?: number;
 }
@@ -845,7 +915,7 @@ export interface invoicesReportDownloadRequest {
     order?: string;
   }[];
   searchKey?: string;
-  pageNo: number;
+  pageNo?: number;
   filters?: any;
   pageSize?: number;
 }
@@ -861,8 +931,8 @@ export interface ProductReportDownloadRequest {
   filters?: any;
   format: string;
   sortDirection: string;
-  pageNo: number;
-  pageSize: number;
+  pageNo?: number;
+  pageSize?: number;
 }
 
 export interface ProductPerformanceReportFilterRequest {
@@ -1003,8 +1073,8 @@ export interface SalesTeamCheckinReportDownloadRequest {
     column?: string;
     order?: string;
   }[];
-  pageNo: number;
-  pageSize: number;
+  pageNo?: number;
+  pageSize?: number;
   format: string;
   filters: {
     customerIds: string[];
@@ -1121,12 +1191,12 @@ export interface OrderDetailsReportFilterRequest {
 export interface SupplyTrackerReportDownloadRequest {
   params?: any;
   body: {
-    startDate: string;
-    endDate: string;
+    startDate?: string;
+    endDate?: string;
     sellerWorkspaceId: string;
     isSeller: boolean;
-    pageSize: number;
-    pageNumber: number;
+    pageSize?: number;
+    pageNumber?: number;
     orderBy?: SupplyTrackerReportDownloadOrderBy[];
     format: string;
     cfaIds: string[];
@@ -1262,6 +1332,29 @@ export interface DashboardFilterResponse {
   endRecord: null;
 }
 
+export interface cfaCustomerWiseProductReportFilterRequest {
+  body: {
+    startDate: string;
+    endDate: string;
+    sellerWorkspaceId: string;
+    filters?: {
+      inviteIds?: string[];
+    };
+    type: string;
+  };
+  filterScreen: SiftScreenEnum;
+}
+export interface cfaCustomerWiseProductReportFilterResponse {
+  cfas: {
+    cfaId: string;
+    cfaName: string;
+  }[];
+  customers: {
+    inviteId: string;
+    customerName: string;
+  }[];
+}
+
 export interface DashboardFilterRequest {
   sellerWorkspaceId: string;
   type: DashboardFilterEnum;
@@ -1292,4 +1385,67 @@ export interface AppliedDashboardFiltersResponse {
 export interface AppliedDashboardFiltersRequest {
   sellerWorkspaceId: string;
   type: DashboardFilterTypeEnum;
+}
+
+export interface  CampaignCustomersReport {
+  _airbyte_raw_id: string;
+  created_at: string;
+  updated_at: string;
+  campaignid: string;
+  customername: string;
+  sellerworkspaceid: string;
+  inviteid: string;
+  campaignstatus: string;
+  customercode: string;
+  campaignname: string;
+  ordered: string;
+  email: string;
+  mobilenumber: string;
+  sellerworkspacename: string;
+  customerfirmname: string;
+  cfaname: string;
+  divisionname: string;
+  segments: string;
+  routes: string;
+  pincode: string;
+  city: string;
+  state: string;
+  addressline1: string;
+  addressline2: string;
+  publisheddate: string;
+  updateddate: string;
+  refordernumber: string;
+  sentsuccess: boolean;
+  sentfailure: boolean;
+  engaged: boolean;
+  impressions: string;
+}
+
+export interface CampaignCustomersReportResponse {
+  data: CampaignCustomersReport[];
+  startRecord: number;
+  endRecord: number;
+  totalRecords: number;
+}
+export interface CampaignCustomersReportRequest {
+  sellerWorkspaceId: string;
+  startDate: string;
+  endDate: string;
+  pageNo: number;
+  pageSize: number;
+  searchKey?: string;
+  campaignId?: string;
+  filters?: {
+      campaignStatus?: string[];
+      segments?: string[];
+      routes?: string[];
+  };
+}
+
+export interface salesmenReportDownloadRequest {
+  teamMemberId?: string;
+  customerId?: string;
+  startDate: string;
+  endDate: string;
+  sellerWorkspaceId: string;
 }

@@ -2,13 +2,7 @@ import React, { Ref, useState } from 'react';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import {
   ErrorVariants,
-  SVGS,
-  Strings,
-  ThreadActionModal,
-  UploadFileToBotApi,
-  ZONOAPPROUTES,
-} from '@zonofi/zono-app';
-import {
+  TrackEventType,
   dispatch,
   getCurrentChannel,
   getUserData,
@@ -23,6 +17,10 @@ import { useNavigation } from '@react-navigation/native';
 import DocumentPicker from 'react-native-document-picker';
 import { v4 as uuidv4 } from 'uuid';
 import ImagePicker, { Options } from 'react-native-image-crop-picker';
+import { Strings, ZONOAPPROUTES } from '../../constants';
+import { UploadFileToBotApi } from '../../helpers';
+import { SVGS } from '../../assets';
+import { ThreadActionModal } from '../../threads-stack';
 
 interface CreateOrderModalProps {
   onClose: () => void;
@@ -185,18 +183,21 @@ export const CreateOrderModal = React.forwardRef(
         icon: <SVGS.PhotoBlack />,
         text: Strings.CHOOSE_FROM_DEVICE,
         onPress: onChooseFromDevice,
+        eventType: TrackEventType.SELECTS_CHOOSE_FROM_DEVICE,
         showLoader: false,
       },
       {
         icon: <SVGS.CameraBlack />,
         text: Strings.TAKE_PHOTO,
         onPress: onTakePhoto,
+        eventType: TrackEventType.SELECTS_TAKE_PHOTO,
         showLoader: false,
       },
       {
         icon: <SVGS.CSVfile />,
         text: Strings.UPLOAD_CSV,
         onPress: onCSVFilePRess,
+        eventType: TrackEventType.SELECTS_UPLOAD_CSV_FILE,
         showLoader: loading,
       },
       {
@@ -207,6 +208,7 @@ export const CreateOrderModal = React.forwardRef(
           dispatch(updatefromSellerAction(true));
           onBrowseCataloguePress();
         },
+        eventType: TrackEventType.SELECTS_CATALOGUE_AND_ORDER,
         showLoader: false,
       },
     ];

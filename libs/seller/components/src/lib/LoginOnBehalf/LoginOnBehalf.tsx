@@ -95,7 +95,7 @@ const LoginOnBehalf = () => {
             workspaceId: '',
           })
         );
-        linkTo(ALL_ROUTES.HOME_PAGE.path);
+        linkTo(ALL_ROUTES.THREAD_BASE_ROUTE.path);
         dispatch(removeEvents());
       } else if (!isWebPlatform) {
         linkTo('/admin');

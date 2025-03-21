@@ -1,10 +1,17 @@
 import { MappedTemplate, MsgTemplate, Template } from '@zonofi/common';
-import { isUndefined, startCase } from 'lodash';
+import { isNull, isUndefined, startCase } from 'lodash';
 import { ReactNode, useMemo } from 'react';
 import { replacePlaceholders } from '../functions';
 import { FileParams } from './interface';
+import { BannerTypeKeys } from '../types';
 
-type TemplateComponentsType = 'image' | 'header' | 'body' | 'document';
+type TemplateComponentsType =
+  | 'image'
+  | 'header'
+  | 'body'
+  | 'document'
+  | 'banner'
+  | 'button';
 
 export type TemplateComponentsProps = Record<
   TemplateComponentsType,
@@ -22,6 +29,10 @@ const mapComponentsToParams = (template: Template): MappedTemplate => {
 
 export const useRenderComponent = (
   template: MsgTemplate,
+  bannerData: {
+    type: BannerTypeKeys;
+    timetoken: string;
+  } | null,
   templateUI: TemplateComponentsProps
 ): ReactNode[] => {
   const renderComponent = useMemo(() => {
@@ -30,8 +41,8 @@ export const useRenderComponent = (
     const templateName = temp.split('_').map(startCase).join(' ');
     const currentTemplate = templateValues?.[1];
     const data = mapComponentsToParams(currentTemplate);
-
-    const ui: ReactNode[] = data.map(({ type, text = '', parameters }) => {
+    const ui: ReactNode[] = [];
+    data.forEach(({ type, text = '', parameters }) => {
       const textParameters = parameters
         .map(({ text }) => text)
         .filter((x) => !isUndefined(x));
@@ -55,18 +66,27 @@ export const useRenderComponent = (
         case 'BODY':
           templateType = 'body';
           break;
+        case 'BUTTONS':
+          templateType = 'button';
+          break;
         default:
           break;
       }
 
       const result = replacePlaceholders(text, textParameters);
-      return templateUI[templateType](templateName, result, [
+      const element = templateUI[templateType](templateName, result, [
         ...imageParameters,
         ...documentParameters,
       ]);
+      if (!isNull(bannerData) && templateType === 'body') {
+        const { type, timetoken } = bannerData;
+        const element = templateUI['banner'](type, timetoken);
+        ui.push(element);
+      }
+      ui.push(element);
     });
     return ui;
-  }, [template, templateUI]);
+  }, [bannerData, template, templateUI]);
 
   return renderComponent;
 };

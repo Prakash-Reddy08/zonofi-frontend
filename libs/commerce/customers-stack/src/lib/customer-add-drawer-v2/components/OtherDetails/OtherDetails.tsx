@@ -1,0 +1,1079 @@
+import React, { useState, useEffect, useRef } from 'react';
+import { X, ArrowLeft, ChevronDown, ChevronLeft, Check } from 'lucide-react';
+import {
+  Select,
+  MenuItem,
+  ListSubheader,
+  FormControl,
+  InputLabel,
+  Tooltip,
+  SelectChangeEvent,
+  Autocomplete,
+  TextField,
+  Chip,
+  Paper,
+  Checkbox,
+  Box,
+  Tab,
+  Tabs,
+  Switch,
+  FormControlLabel,
+  styled,
+} from '@mui/material';
+import {
+  useLazyGetDivisionsQuery,
+  useLazyGetHeadDivisionsQuery,
+  useAppSelector,
+  getPrincipalWorkspaceDetails,
+  useLazyGetAllLocationsQuery,
+  Location,
+  CustomerFormDetails,
+  useLazyGetAllStatesQuery,
+} from '@zonofi/seller-rtk-store';
+import './OtherDetails.scss';
+import { CompleteCustomerFormData } from '../../types';
+import {
+  AvatarNameStatus,
+  taxOptions,
+  uomOptions,
+  SHARED_SVGS,
+} from '@zonofi/shared';
+import { ZoInputText, ZoDatePicker } from '@zonofi/zo-components';
+import { ZoSelect, ZoButton } from '@zonofi/zo-components';
+import { number } from 'prop-types';
+import { CustomerDrawerCfaAccordionSection } from '../../customer-drawer-cfa-accordion-section';
+import CfaDivision from './CfaDivision';
+import { textTransform } from '@mui/system';
+import { FirmDetails } from '@zonofi/seller-components';
+
+// Sample segments data
+const segments = [
+  'Frequent Orders',
+  'Monthly 5th day Segment',
+  'Monthly 6th day Segment',
+  'TestOne',
+  'Testing',
+  'New Segment',
+];
+
+// Sample routes data
+const routes = [
+  'Frequent Orders',
+  'Monthly 5th day Routes',
+  'Monthly 6th day Routes',
+  'TestOne',
+  'Testing',
+  'New Routes',
+];
+
+// Sample teams member data
+const teams = [
+  'Jacob King',
+  'Jackson Jenkins',
+  'Amarkanth',
+  'Addi',
+  'Sales Demo',
+  'Sales Operator',
+];
+
+// Handle 'Add Segment' click
+const handleAddSegment = () => {
+  alert('Add a new segment'); // Replace with logic to add a new segment
+};
+
+// Create a custom dropdown icon component
+const CustomDropdownIcon = () => (
+  <ChevronDown size={24} style={{ color: '#000000', marginRight: '6px' }} />
+);
+
+const getImageIcon = (src: string, marginRight?: string, size?: string) => {
+  return (
+    <img
+      alt="icon"
+      src={src}
+      width={size || '20px'}
+      height={size || '20px'}
+      style={{ marginRight: marginRight || '8px', cursor: 'pointer' }}
+    />
+  );
+};
+// Common Select styles you can reuse
+const commonSelectStyles = {
+  height: '40px',
+  '& .MuiSelect-select': {
+    paddingTop: '8px',
+    paddingBottom: '8px',
+    color: 'black',
+    fontSize: '14px',
+    fontFamily: 'Segoe-UI',
+  },
+  '& .MuiOutlinedInput-notchedOutline': {
+    borderColor: '#e5e7eb',
+  },
+  '&:hover .MuiOutlinedInput-notchedOutline': {
+    borderColor: '#e5e7eb',
+  },
+  // '& .MuiInputBase-input::placeholder': {
+  //   fontFamily: 'Segoe-UI',
+  //   fontSize: '10px',
+  // },
+};
+
+const IOSSwitch = styled(Switch)(({ theme }) => ({
+  width: 42,
+  height: 26,
+  padding: 0,
+  display: 'flex',
+  '&:active': {
+    '& .MuiSwitch-thumb': {
+      width: 22,
+    },
+    '& .MuiSwitch-switchBase.Mui-checked': {
+      transform: 'translateX(20px)',
+    },
+  },
+  '& .MuiSwitch-switchBase': {
+    padding: 2,
+    '&.Mui-checked': {
+      transform: 'translateX(16px)',
+      color: '#fff',
+      '& + .MuiSwitch-track': {
+        opacity: 1,
+        backgroundColor: '#2ABB7F', // Checked color
+      },
+    },
+  },
+  '& .MuiSwitch-thumb': {
+    boxShadow: '0 2px 4px 0 rgb(0 35 11 / 20%)',
+    width: 22,
+    height: 22,
+    borderRadius: 11,
+    transition: theme.transitions.create(['width'], {
+      duration: 200,
+    }),
+  },
+  '& .MuiSwitch-track': {
+    borderRadius: 13,
+    opacity: 1,
+    backgroundColor: theme.palette.mode === 'dark' ? '#39393D' : '#E9E9EA',
+    boxSizing: 'border-box',
+  },
+}));
+
+interface DivisionProps{
+  code: string;
+  name: string;
+}
+type SelectedDivisions = {
+  [key: number]: DivisionProps[]; // Key is a number, value is an array of Division objects
+};
+interface OtherDetailsProps {
+  formData: CompleteCustomerFormData;
+  setFormData: (data: CompleteCustomerFormData) => void;
+  onClose: () => void;
+  isEdit: boolean;
+  listDivisionAPIResponse: any;
+  onBack: () => void;
+  onContinue: () => void;
+  selectedDivisions: SelectedDivisions ;
+  setSelectedDivisions: (value: any) => void;
+}
+
+interface DivisionOption {
+  name: string;
+  code: string;
+  data: Array<{
+    name: string;
+    code: string;
+  }>;
+}
+
+interface Option {
+  id: string;
+  cfaCode: string;
+}
+
+// export const stateOptions = [
+//   { value: 'Maharashtra', label: 'Maharashtra' },
+//   { value: 'Delhi', label: 'Delhi' },
+//   { value: 'Karnataka', label: 'Karnataka' },
+//   { value: 'Tamil Nadu', label: 'Tamil Nadu' },
+//   { value: 'Telangana', label: 'Telangana' },
+//   { value: 'Rajasthan', label: 'Rajasthan' },
+//   // Add more states as needed
+// ];
+
+export const OtherDetails: React.FC<OtherDetailsProps> = ({
+  formData,
+  setFormData,
+  onClose,
+  isEdit,
+  listDivisionAPIResponse,
+  onBack,
+  onContinue,
+  selectedDivisions,
+  setSelectedDivisions,
+}) => {
+  // RTK Queries
+
+  const [cfaSearchAPI, cfaSearchAPIResponse] = useLazyGetAllLocationsQuery();
+
+  const [isSwitchOn, setIsSwitchOn] = useState(true);
+  const [getStatesAPI, getStatesAPIResponse] = useLazyGetAllStatesQuery();
+  const [stateOptions, setStateOptions] = useState<
+    {
+      value: string;
+      label: string;
+    }[]
+  >([]);
+
+  const [shippingStateOptions, setShippingStateOptions] = useState<
+    {
+      value: string;
+      label: string;
+    }[]
+  >([]);
+
+  const handleSwitchChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    setIsSwitchOn(event.target.checked);
+    console.log('Switch toggled:', event.target.checked);
+  };
+
+  useEffect(() => {
+    getStatesAPI();
+  }, []);
+  useEffect(() => {
+    if (getStatesAPIResponse?.isSuccess) {
+      const list: {
+        value: string;
+        label: string;
+      }[] = [];
+      getStatesAPIResponse?.data?.forEach((state) => {
+        if (state?.name && state?.stateCode) {
+          list.push({
+            label: state?.name,
+            value: state?.stateCode,
+          });
+        }
+      });
+      setStateOptions(list);
+      setShippingStateOptions(list);
+    }
+  }, [getStatesAPIResponse]);
+
+  // State
+  const [headDivisionOptions, setHeadDivisionOptions] = useState<
+    DivisionOption[]
+  >([]);
+  const [cfaSearchTerm, setCfaSearchTerm] = useState('');
+  const [cfaOptions, setCfaOptions] = useState<Option[]>([]);
+  const [cfaDivisionData, setCfaDivisionData] = useState<Location[]>([]);
+  console.log(cfaDivisionData, 'rerererer');
+
+  const [isFocused, setIsFocused] = useState(false);
+
+  // Tabs state for controlling active tab
+  const [selectedTab, setSelectedTab] = useState(0);
+  const [cfaInput, setCfaInput] = useState('');
+
+  useEffect(() => {
+    if (cfaSearchAPIResponse?.isSuccess) {
+      const cfaRes: any = cfaSearchAPIResponse.data?.cfas;
+      setCfaDivisionData(cfaRes);
+    }
+  }, [cfaSearchAPIResponse]);
+
+  // Handle Tab Change
+  const handleTabChange = (
+    event: any,
+    newValue: React.SetStateAction<number>
+  ) => {
+    setSelectedTab(newValue);
+  };
+
+  // Selectors
+  const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
+
+  // Load data on component mount instead of dropdown open
+  useEffect(() => {
+    // if (selectedPrincipal?.sellerId) {
+    //   listHeadDivisionAPI(selectedPrincipal.sellerId);
+    //   listDivisionAPI({
+    //     workspaceId: selectedPrincipal.sellerId,
+    //   });
+    // }
+  }, [selectedPrincipal?.sellerId]);
+
+  // Remove the onOpenHeadDivisionDropdown handler since we're loading data on mount
+
+  const extractHeadDivisionData = (data: any) => {
+    const result: { name: string; code: string; data: any }[] = [];
+
+    data.forEach((item: any) => {
+      const existing = result.find(
+        (entry) => entry.code === item.headDivision?.code
+      );
+
+      if (existing) {
+        existing.data.push({ name: item?.name, code: item?.code });
+      } else {
+        result.push({
+          name: item.headDivision?.name,
+          code: item.headDivision?.code,
+          data: [{ name: item?.name, code: item?.code }],
+        });
+      }
+    });
+
+    return result;
+  };
+
+  console.log(formData, 'formData');
+
+  // Effects
+  useEffect(() => {
+    if (listDivisionAPIResponse?.isSuccess) {
+      const extractData = extractHeadDivisionData(
+        listDivisionAPIResponse.data.divisions
+      );
+      setHeadDivisionOptions(extractData);
+    }
+  }, [listDivisionAPIResponse]);
+
+  const handleInputChange = (name: string, value: string) => {
+    setFormData({
+      ...formData,
+      [name]: value,
+    });
+  };
+
+  // Simplify division change handler
+  const handleDivisionChange = (event: SelectChangeEvent<unknown>) => {
+    const value = event.target.value as string;
+    handleInputChange('division', value);
+  };
+
+  // Add CFA handlers
+  const onOpenCFADropdown = () => {
+    cfaSearchAPI({
+      workspaceId: selectedPrincipal.sellerId,
+      searchKey: cfaSearchTerm,
+    });
+  };
+
+  const onSelectCfa = (selectedCfaId: string) => {
+    const selectedCfa = cfaSearchAPIResponse?.data?.cfas?.find(
+      (cfa) => cfa?.fulfillmentLocationCode === selectedCfaId
+    );
+    if (selectedCfa) {
+      setFormData({
+        ...formData,
+        cfas: [
+          ...(formData.cfas || []),
+          {
+            ...selectedCfa,
+            minOrderQty: 1,
+            cfaCode: selectedCfa.fulfillmentLocationCode || '',
+          },
+        ],
+      });
+    }
+  };
+
+  const onUpdateMOQ = (moqValue: number, selectedCfaId: string) => {
+    if (formData.cfas && moqValue > 0) {
+      setFormData({
+        ...formData,
+        cfas: formData.cfas.map((item) => {
+          if (item?.id === selectedCfaId) {
+            return { ...item, minOrderQty: moqValue };
+          }
+          return item;
+        }),
+      });
+    }
+  };
+
+  const onDeleteCfa = (id: string) => {
+    if (formData.cfas) {
+      setFormData({
+        ...formData,
+        cfas: formData.cfas.filter((cfa) => cfa?.id !== id),
+      });
+    }
+  };
+
+  // Add search handler
+  const handleCfaSearch = (searchValue: string) => {
+    setCfaSearchTerm(searchValue);
+    cfaSearchAPI({
+      workspaceId: selectedPrincipal.sellerId,
+      searchKey: searchValue,
+    });
+  };
+
+  React.useEffect(() => {
+    onOpenCFADropdown();
+  }, []);
+
+  useEffect(() => {
+    if (formData.allCfa && !Array.isArray(formData?.allCfa)) {
+      console.log(formData?.allCfa, 'calling useEffect');
+      setSelectedDivisions(formData?.allCfa);
+    }
+  }, []);
+
+  // Add debounced search effect
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      if (selectedPrincipal?.sellerId) {
+        cfaSearchAPI({
+          workspaceId: selectedPrincipal.sellerId,
+          searchKey: cfaSearchTerm,
+        });
+      }
+    }, 300); // 300ms delay
+
+    return () => clearTimeout(timer);
+  }, [cfaSearchTerm, selectedPrincipal?.sellerId]);
+
+  const handleChipDelete = (cfaCode: string, event: React.MouseEvent) => {
+    event.preventDefault();
+    event.stopPropagation();
+    const updatedCfas =
+      formData.cfas?.filter((item) => item.cfaCode !== cfaCode) || [];
+    setFormData({
+      ...formData,
+      cfas: updatedCfas,
+    });
+  };
+
+  return (
+    <div className="other-details-container">
+      <div className="customer-form-header fixed">
+        <div className="header-left">
+          <button className="back-button" onClick={onBack}>
+            <ChevronLeft size={24} />
+          </button>
+          <div className="header-content">
+            <h2>Other details (Optional)</h2>
+            <div className="breadcrumb">
+              <button className="back-button-addNewProduct" onClick={onBack}>
+                Add new customer
+              </button>{' '}
+              / Customer list
+            </div>
+          </div>
+        </div>
+        <button
+          className="close-button"
+          onClick={onClose}
+          style={{
+            backgroundColor: '#d9d9d9',
+            borderRadius: '50%',
+            padding: '4px',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+          }}
+        >
+          <X size={18} />
+        </button>
+      </div>
+
+      <Tabs
+        value={selectedTab}
+        onChange={handleTabChange}
+        aria-label="Form Tabs"
+      >
+        <Tab label="Details" />
+        <Tab label="CFA's/Divisions" />
+      </Tabs>
+      {selectedTab === 0 && (
+        <div className="form-content scrollable">
+          {/* <section className="segments-routes" style={{ marginTop: '16px' }}>
+            <h3>Segments/Routes</h3>
+            <p className="section-description">
+              Assign segments/routes to this Customer
+            </p>
+
+            <div className="form-field">
+              <FormControl fullWidth>
+                <div
+                  className="form-field"
+                  style={{
+                    marginBottom: 20,
+                    fontFamily: "'Segoe UI', sans-serif",
+                  }}
+                >
+                  
+                  <span
+                    className="title"
+                    style={{
+                      fontSize: '14px',
+                      paddingBottom: '2px',
+                      display: 'block',
+                    }}
+                  >
+                    Segments
+                  </span>
+                  <div className="segment_list">
+                    <div className="segmentlist_data_sec">
+                      {segments.length > 0 ? (
+                        <>
+                          <ul>
+                            {segments.slice(0, 3).map((segment, index) => (
+                              <li
+                                key={index}
+                                className="segment_item"
+                                title={segment}
+                              >
+                                {segment.length > 15
+                                  ? `${segment.slice(0, 15)}...`
+                                  : segment}
+                              </li>
+                            ))}
+                          </ul>
+                          {segments.length > 3 && (
+                            <div className="more_segment_wrapper">
+                              <span className="more_segment">
+                                +{segments.length - 3}
+                              </span>
+                              <div className="hover_segments">
+                                <ul>
+                                  {segments.slice(3).map((segment, index) => (
+                                    <li key={index}>{segment}</li>
+                                  ))}
+                                </ul>
+                              </div>
+                            </div>
+                          )}
+                        </>
+                      ) : (
+                        ''
+                      )}
+                    </div>
+                    <span className="add_segment" onClick={handleAddSegment}>
+                      <span className="icon">+</span> Add
+                    </span>
+                  </div>
+                </div>
+                <div
+                  className="form-field"
+                  style={{
+                    marginBottom: 20,
+                    fontFamily: "'Segoe UI', sans-serif",
+                  }}
+                >
+                 
+                  <span
+                    className="title"
+                    style={{
+                      fontSize: '14px',
+                      paddingBottom: '2px',
+                      display: 'block',
+                    }}
+                  >
+                    Routes
+                  </span>
+                  <div className="segment_list">
+                    <div className="segmentlist_data_sec">
+                      {routes.length > 0 ? (
+                        <>
+                          <ul>
+                            {routes.slice(0, 3).map((route, index) => (
+                              <li
+                                key={index}
+                                className="segment_item"
+                                title={route}
+                              >
+                                {route.length > 15
+                                  ? `${route.slice(0, 15)}...`
+                                  : route}
+                              </li>
+                            ))}
+                          </ul>
+                          {routes.length > 3 && (
+                            <div className="more_segment_wrapper">
+                              <span className="more_segment">
+                                +{routes.length - 3}
+                              </span>
+                              <div className="hover_segments">
+                                <ul>
+                                  {routes.slice(3).map((route, index) => (
+                                    <li key={index}>{route}</li>
+                                  ))}
+                                </ul>
+                              </div>
+                            </div>
+                          )}
+                        </>
+                      ) : (
+                        ''
+                      )}
+                    </div>
+                    <span className="add_segment" onClick={handleAddSegment}>
+                      <span className="icon">+</span> Add
+                    </span>
+                  </div>
+                </div>
+              </FormControl>
+            </div>
+          </section> */}
+
+          {/* <section className="team-member" style={{ marginTop: '16px' }}>
+            <h3>Team Member</h3>
+            <p className="section-description">
+              Add Team Members to this customer
+            </p>
+
+            <FormControl fullWidth>
+              <div
+                className="form-field"
+                style={{
+                  marginBottom: 20,
+                  fontFamily: "'Segoe UI', sans-serif",
+                }}
+              >
+                <div className="segment_list">
+                  <div className="segmentlist_data_sec">
+                    {teams.length > 0 ? (
+                      <>
+                        <ul>
+                          {teams.slice(0, 3).map((team, index) => (
+                            <li
+                              key={index}
+                              className="segment_item"
+                              title={team}
+                            >
+                              {team.length > 15
+                                ? `${team.slice(0, 15)}...`
+                                : team}
+                            </li>
+                          ))}
+                        </ul>
+                        {teams.length > 3 && (
+                          <div className="more_segment_wrapper">
+                            <span className="more_segment">
+                              +{teams.length - 3}
+                            </span>
+                            <div className="hover_segments">
+                              <ul>
+                                {teams.slice(3).map((team, index) => (
+                                  <li key={index}>{team}</li>
+                                ))}
+                              </ul>
+                            </div>
+                          </div>
+                        )}
+                      </>
+                    ) : (
+                      ''
+                    )}
+                  </div>
+                  <span className="add_segment" onClick={handleAddSegment}>
+                    <span className="icon">+</span> Add
+                  </span>
+                </div>
+              </div>
+            </FormControl>
+          </section> */}
+
+          <section className="address" style={{ marginTop: '16px' }}>
+            <h3>Address</h3>
+            <p className="section-description">
+              Enter the customer's location details.
+            </p>
+
+            <div
+              className="form-field"
+              style={{
+                marginBottom: 20,
+              }}
+            >
+              <ZoInputText
+                title="Address"
+                required={false}
+                placeholder="Address"
+                onFocus={() => setIsFocused(true)}
+                onBlur={() => setIsFocused(false)}
+                inputFieldProps={{
+                  name: 'address1',
+                  value: formData.address1,
+                  onChange: (e: { target: { value: string } }) =>
+                    handleInputChange('address1', e.target.value),
+                }}
+                name={''}
+              />
+            </div>
+            <div className="form-row">
+              <div className="form-field">
+                <ZoInputText
+                  title="Pin Code"
+                  required={false}
+                  placeholder="Pin Code"
+                  onFocus={() => setIsFocused(true)}
+                  onBlur={() => setIsFocused(false)}
+                  inputFieldProps={{
+                    name: 'pin',
+                    value: formData.pin,
+                    onChange: (e: { target: { value: string } }) =>
+                      handleInputChange('pin', e.target.value),
+                  }}
+                  name={''}
+                />
+              </div>
+              <div className="form-field">
+                <ZoInputText
+                  title="City"
+                  required={false}
+                  placeholder="City"
+                  onFocus={() => setIsFocused(true)}
+                  onBlur={() => setIsFocused(false)}
+                  inputFieldProps={{
+                    name: 'city',
+                    value: formData.city,
+                    onChange: (e: { target: { value: string } }) =>
+                      handleInputChange('city', e.target.value),
+                  }}
+                  name={''}
+                />
+              </div>
+            </div>
+            <div className="form-row">
+              <div className="form-field">
+                <ZoSelect
+                  title="State"
+                  value={formData?.state || 'Select'}
+                  options={stateOptions.map((state) => ({
+                    value: state.label,
+                    label: state.label,
+                  }))}
+                  placeholder="Select"
+                  onSelectValue={(selctedValue) => {
+                    const each = stateOptions.filter(
+                      (each) => each?.label === selctedValue
+                    );
+                    handleInputChange('stateCode', each[0]?.value);
+                  }}
+                  required={false} // Set `true` if the field is required
+                  endAdornment={<CustomDropdownIcon />} // Optional: if you want a custom dropdown icon
+                />
+              </div>
+              <div className="form-field">
+                <ZoSelect
+                  title="Country"
+                  value="IN" // Default value set to India
+                  options={[{ value: 'IN', label: 'India' }]}
+                  placeholder="Select"
+                  onSelectValue={(value) => handleInputChange('country', value)}
+                  required={false} // Set `true` if the field is required
+                  disabled={true}
+                />
+              </div>
+            </div>
+            <div style={{ padding: '16px', paddingTop: '0px' }}>
+              <FormControlLabel
+                control={
+                  <IOSSwitch
+                    checked={isSwitchOn}
+                    onChange={handleSwitchChange}
+                  />
+                }
+                label="Shipping address is same as physical address"
+              />
+            </div>
+            {!isSwitchOn && (
+              <div className="shipping_address_sec">
+                <h3 style={{ marginBottom: 16 }}>Shipping Address</h3>
+                <div
+                  className="form-field"
+                  style={{
+                    marginBottom: 20,
+                  }}
+                >
+                  <ZoInputText
+                    title="Address"
+                    required={false}
+                    placeholder="Address"
+                    onFocus={() => setIsFocused(true)}
+                    onBlur={() => setIsFocused(false)}
+                    inputFieldProps={{
+                      name: 'shippingAddress1',
+                      value: formData.shippingAddress1,
+                      onChange: (e: { target: { value: string } }) =>
+                        handleInputChange('shippingAddress1', e.target.value),
+                    }}
+                    name={''}
+                  />
+                </div>
+                <div className="form-row">
+                  <div className="form-field">
+                    <ZoInputText
+                      title="Pin Code"
+                      required={false}
+                      placeholder="Pin Code"
+                      onFocus={() => setIsFocused(true)}
+                      onBlur={() => setIsFocused(false)}
+                      inputFieldProps={{
+                        name: 'shippingPin',
+                        value: formData.shippingPin,
+                        onChange: (e: { target: { value: string } }) =>
+                          handleInputChange('shippingPin', e.target.value),
+                      }}
+                      name={''}
+                    />
+                  </div>
+                  <div className="form-field">
+                    <ZoInputText
+                      title="City"
+                      required={false}
+                      placeholder="City"
+                      onFocus={() => setIsFocused(true)}
+                      onBlur={() => setIsFocused(false)}
+                      inputFieldProps={{
+                        name: 'shippingCity',
+                        value: formData.shippingCity,
+                        onChange: (e: { target: { value: string } }) =>
+                          handleInputChange('shippingCity', e.target.value),
+                      }}
+                      name={''}
+                    />
+                  </div>
+                </div>
+                <div className="form-row">
+                  <div className="form-field">
+                    <ZoSelect
+                      title="State"
+                      value={formData.shippingState || 'Select'}
+                      options={stateOptions.map((state) => ({
+                        value: state.label,
+                        label: state.label,
+                      }))}
+                      placeholder="Select"
+                      onSelectValue={(selctedValue) => {
+                        const each = stateOptions.filter(
+                          (each) => each?.label === selctedValue
+                        );
+                        handleInputChange('shppingCode', each[0]?.value);
+                      }}
+                      required={false} // Set `true` if the field is required
+                      endAdornment={<CustomDropdownIcon />} // Optional: if you want a custom dropdown icon
+                    />
+                  </div>
+                  <div className="form-field">
+                    <ZoSelect
+                      title="Country"
+                      value="IN" // Default value set to India
+                      options={[{ value: 'IN', label: 'India' }]}
+                      placeholder="Select"
+                      onSelectValue={(value) =>
+                        handleInputChange('country', value)
+                      }
+                      required={false} // Set `true` if the field is required
+                      disabled={true}
+                    />
+                  </div>
+                </div>
+              </div>
+            )}
+          </section>
+
+          <section className="credit-settings" style={{ marginTop: '16px' }}>
+            <h3>Credit Settings</h3>
+            <p className="section-description">
+              Define the credit limit and payment timeline.
+            </p>
+
+            <div className="form-row">
+              <div className="form-field">
+                <ZoInputText
+                  title="Credit Limit"
+                  value={formData.creditLimit || ''}
+                  placeholder="Credit Limit"
+                  onFocus={() => setIsFocused(true)}
+                  onBlur={() => setIsFocused(false)}
+                  inputFieldProps={{
+                    type: 'number',
+                    onChange: (event) =>
+                      handleInputChange('creditLimit', event.target.value),
+                  }}
+                  required={false}
+                  name={''}
+                />
+              </div>
+
+              <div className="form-field">
+                <ZoInputText
+                  title="Credit Days"
+                  required={false}
+                  placeholder="Credit Days"
+                  onFocus={() => setIsFocused(true)}
+                  onBlur={() => setIsFocused(false)}
+                  inputFieldProps={{
+                    name: 'creditLimitPeriod',
+                    value: formData.creditLimitPeriod,
+                    onChange: (e: { target: { value: string } }) =>
+                      handleInputChange('creditLimitPeriod', e.target.value),
+                  }}
+                  name={''}
+                />
+              </div>
+            </div>
+          </section>
+          <section className="credit-settings" style={{ marginTop: '16px' }}>
+            <h3>Language Setting</h3>
+            <div
+              style={{
+                flexDirection: 'column',
+                width: '50%',
+                maxWidth: 400,
+                marginBottom: 12,
+              }}
+            >
+              <ZoSelect
+                title="Language"
+                value={formData?.language}
+                onSelectValue={(selected) => {
+                  handleInputChange('language', selected);
+                }}
+                placeholder="Select Language"
+                options={['English', 'Hindi']?.map((i) => {
+                  return {
+                    value: i,
+                    label: i,
+                  };
+                })} // Assuming stateOptions is an array of options
+                singleSelect={true} // Enabling single select mode
+                showAvatar={false}
+              />
+            </div>
+          </section>
+
+          <section className="license-details" style={{ marginTop: 16 }}>
+            <h3>License Details</h3>
+            <p className="section-description">
+              Fill in the required license information.
+            </p>
+
+            <div className="form-row">
+              <div className="form-field">
+                <ZoInputText
+                  title="GST Number"
+                  required={false}
+                  placeholder="GST Number"
+                  onFocus={() => setIsFocused(true)}
+                  onBlur={() => setIsFocused(false)}
+                  inputFieldProps={{
+                    name: 'gst',
+                    value: formData.gst,
+                    onChange: (e: { target: { value: string } }) =>
+                      handleInputChange('gst', e.target.value),
+                    maxLength: 15,
+                    style: {
+                      textTransform: 'uppercase',
+                    },
+                  }}
+                  endAdornment={
+                    <span style={{ fontSize: '12px', color: '#8C8C8C' }}>
+                      {formData.gst?.length || 0}/15
+                    </span>
+                  }
+                  name={''}
+                />
+              </div>
+
+              <div className="form-field">
+                <ZoInputText
+                  title="CST Number"
+                  required={false}
+                  placeholder="CST Number"
+                  onFocus={() => setIsFocused(true)}
+                  onBlur={() => setIsFocused(false)}
+                  inputFieldProps={{
+                    name: 'cst',
+                    value: formData.cst,
+                    onChange: (e: { target: { value: string } }) =>
+                      handleInputChange('cst', e.target.value),
+                  }}
+                  name={''}
+                />
+              </div>
+            </div>
+          </section>
+
+          {/* Add extra space at bottom for footer visibility */}
+          <div style={{ height: '100px' }} />
+        </div>
+      )}
+      {selectedTab === 1 && (
+        <div className="cfa_division">
+          <section style={{ background: 'none' }}>
+            {/* <div>
+              <input title='Search Cfa' placeholder='Search to add CFA' onChange={(e) => handleCfaSearch(e.target.value)} />
+            </div>
+            {cfaDivisionData && cfaDivisionData?.map((eachCfa) => <div>{eachCfa?.supplierName}</div>)} */}
+            {/* <CustomerDrawerCfaAccordionSection
+              cfaDivisions={cfaDivisionData} // Pass data from state
+              onSelectCfa={onSelectCfa} // Handler for selecting CFA
+              onUpdateMOQ={onUpdateMOQ} // Handler for updating MOQ
+              onDeleteCfa={onDeleteCfa} // Handler for deleting CFA
+              formData={formData} // Pass current form data
+            /> */}
+            <CfaDivision
+              formData={formData}
+              setFormData={setFormData}
+              setSelectedDivisions={setSelectedDivisions}
+              selectedDivisions={selectedDivisions}
+            />
+          </section>
+        </div>
+      )}
+
+      {/* Add form actions footer */}
+      <div
+        className="form-actions"
+        style={{
+          position: 'absolute',
+          bottom: 0,
+          left: 0,
+          right: 0,
+          padding: '1rem',
+          backgroundColor: 'white',
+          borderTop: '1px solid #e5e7eb',
+          display: 'flex',
+          justifyContent: 'space-around',
+          zIndex: 100,
+          margin: 0,
+          width: '100%',
+          boxSizing: 'border-box',
+        }}
+      >
+        <ZoButton
+          className="font-semiBold"
+          style={{ width: '48%' }}
+          label="Cancel"
+          variant="secondaryDanger"
+          size="medium"
+          shape="squared"
+          startIcon={<SHARED_SVGS.CloseCross width={12} height={12} />}
+          // endIcon={<ArrowForwardIcon />}
+          onClick={onClose}
+        />
+
+        <ZoButton
+          className="font-semiBold"
+          style={{ width: '48%' }}
+          label="Add Customer"
+          variant="primary"
+          size="medium"
+          shape="squared"
+          startIcon={<Check size={20} />}
+          // isLoading={isLoading}
+          // disabled={isLoading || isLoadingCustomer}
+          onClick={onContinue}
+        />
+      </div>
+    </div>
+  );
+};

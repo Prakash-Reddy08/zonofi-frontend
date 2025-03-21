@@ -30,18 +30,26 @@ import {
   DispatchListRequest,
   createDispatchNoteResponse,
   DispatchListDetailsRes,
+  DispatchNoteParsedDataRequest,
+  DispatchNoteParsedDataResponse,
 } from './model';
 import {
   addAccountDetails,
   getOutstandingCustomerList,
 } from '../customers/slice';
 import {
+  ListFilterKeys,
   ListInputItemOptions,
+  Mappings,
+  MobileSiftScreen,
   addListInputItems,
+  createListFiltersData,
+  getStatusFilters,
   mapDataToInputItems,
+  updateMobileFiltersByScreen,
 } from '../filter';
 import { getQueryParams } from '../helpers';
-import { getConfigValue } from '@zonofi/common';
+import { getConfigValue, isWeb } from '@zonofi/common';
 
 let INVITE_ID: string;
 
@@ -125,22 +133,70 @@ export const invoiceApi = Api.injectEndpoints({
         };
       },
       async onQueryStarted(request, { dispatch, queryFulfilled }) {
-        queryFulfilled.then((response) => {
-          if (request?.dispatchFilter) {
-            const customerInputItems = response?.data?.customers?.map((x) => ({
-              id: x?.customerId,
-              value: x?.name,
-              selected: false,
-              eitherOr: true,
-            }));
-            dispatch(
-              addListInputItems({
-                inputItems: customerInputItems,
-                key: ListInputItemOptions.cfaPrincipalCustomers,
-              })
-            );
-          }
-        });
+        if (request.dispatchFilter)
+          dispatch(
+            updateMobileFiltersByScreen({
+              screen: MobileSiftScreen.INVOICES,
+              filter: {},
+              loading: true,
+            })
+          );
+        queryFulfilled
+          .then((response) => {
+            const { data } = response;
+            if (request?.dispatchFilter) {
+              if (isWeb()) {
+                const customerInputItems = response?.data?.customers?.map(
+                  (x) => ({
+                    id: x?.customerId,
+                    value: x?.name,
+                    selected: false,
+                    eitherOr: true,
+                  })
+                );
+                dispatch(
+                  addListInputItems({
+                    inputItems: customerInputItems,
+                    key: ListInputItemOptions.cfaPrincipalCustomers,
+                  })
+                );
+              } else {
+                const mapping: Mappings<InvoiceList>[] = [
+                  {
+                    dataKey: 'customers',
+                    idKey: 'customerId',
+                    valueKey: 'name',
+                    filterKey: ListFilterKeys.Customers,
+                    multiSelect: false,
+                  },
+                ];
+                const listFilter = createListFiltersData(data, mapping) || {};
+                const invoiceStatues = data.summary.invoiceStatus;
+                const invoiceStatus = getStatusFilters(invoiceStatues);
+                listFilter[ListFilterKeys.InvoiceStatus] = {
+                  multiSelect: false,
+                  value: invoiceStatus,
+                };
+                dispatch(
+                  updateMobileFiltersByScreen({
+                    screen: MobileSiftScreen.INVOICES,
+                    loading: false,
+                    filter: { listFilter },
+                  })
+                );
+              }
+            }
+          })
+          .finally(() => {
+            if (request.dispatchFilter)
+              dispatch(
+                updateMobileFiltersByScreen({
+                  screen: MobileSiftScreen.INVOICES,
+                  filter: {},
+                  loading: false,
+                })
+              );
+          });
       },
     }),
     getCommunicationTemplate: builder.query<
@@ -274,6 +330,19 @@ export const invoiceApi = Api.injectEndpoints({
         };
       },
     }),
+    getDispatchNoteParsedData: builder.query<
+      DispatchNoteParsedDataResponse,
+      DispatchNoteParsedDataRequest
+    >({
+      query(params) {
+        return {
+          url: `invoiceservice/dispatch-parser`,
+          method: 'POST',
+          params: {workspaceId: params.workspaceId},
+          body: params.body,
+        };
+      },
+    }),
     createDispatchNote: builder.mutation<
       createDispatchNoteResponse,
       createDispatchNoteReq
@@ -365,4 +434,5 @@ export const {
   useCreateDispatchNoteMutation,
   useLazyGetDispatchNoteListQuery,
   useLazyGetDispatchNoteDetailsQuery,
+  useLazyGetDispatchNoteParsedDataQuery
 } = invoiceApi;

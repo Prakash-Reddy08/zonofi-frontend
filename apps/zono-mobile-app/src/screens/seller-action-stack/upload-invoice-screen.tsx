@@ -261,6 +261,7 @@ export const UploadInvoiceScreen: React.FC<
       orderIds: [invoiceDetails?.orderNumbers?.orderId],
       dontPublishEvent: true,
       docs: '',
+      docType: 'INV',
     });
   };
 
@@ -310,6 +311,7 @@ export const UploadInvoiceScreen: React.FC<
       inviteId: customerId,
       description: invoiceDetails?.note,
       orderIds: route.params?.orderId ? [Number(route.params?.orderId)] : [],
+      docType: 'INV',
     });
 
     if (errorOccured) {

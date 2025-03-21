@@ -1,14 +1,16 @@
 import {
   EntityType,
   getHomePageLastRefreshedDateTime,
+  TrackEventType,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import React from 'react';
-import { StyleSheet, TouchableOpacity } from 'react-native';
+import { StyleSheet } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import { SVGS } from '../assets';
 import { useEventsPagination } from '../helpers';
 import { colors, globalStyles } from '../styles';
+import { TouchableEvent } from '../common';
 
 interface NofiticationBell {
   onPress: () => void;
@@ -16,8 +18,9 @@ interface NofiticationBell {
 
 export const NofiticationBell: React.FC<NofiticationBell> = ({ onPress }) => {
   return (
-    <TouchableOpacity
+    <TouchableEvent
       onPress={onPress}
+      eventType={TrackEventType.VIEW_NOTIFICATIONS}
       style={[
         globalStyles.p8,
         globalStyles.borderRd20,
@@ -33,7 +36,7 @@ export const NofiticationBell: React.FC<NofiticationBell> = ({ onPress }) => {
         stroke={colors['lightTheme'].black}
       />
       <NotificationIcon />
-    </TouchableOpacity>
+    </TouchableEvent>
   );
 };
 

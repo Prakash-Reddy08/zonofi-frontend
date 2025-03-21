@@ -1,27 +1,22 @@
-import React, { Ref, forwardRef } from 'react';
-import { View } from 'react-native';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
-import { AnimatedSearchBar, BottomSheetModalWrapper } from '../common';
-import { colors, globalStyles } from '../styles';
 import {
   RecentSearchTypes,
   dispatch,
   updateSearchKey,
 } from '@zonofi/seller-rtk-store';
+import React, { Ref, forwardRef } from 'react';
+import { View } from 'react-native';
+import { AnimatedSearchBar, BottomSheetModalWrapper } from '../common';
 import { Strings } from '../constants';
-import { DateRangeInString } from '../types';
+import { colors, globalStyles } from '../styles';
 import { InvoiceSearchView } from './invoice-search-view';
 
-interface InvoiceSearchModalProps {
-  dateRange: DateRangeInString;
-}
+interface InvoiceSearchModalProps {}
 
 export const InvoiceSearchModal = forwardRef(
   (props: InvoiceSearchModalProps, ref: Ref<BottomSheetModal>) => {
     const snapPoints = React.useMemo(() => ['97%'], []);
     const activeOffsetY = [-250, 250];
-
-    const { dateRange } = props;
 
     return (
       <BottomSheetModalWrapper
@@ -49,7 +44,7 @@ export const InvoiceSearchModal = forwardRef(
             placeholder={Strings.SEARCH_BY_DOC_NUMBER}
           />
         </View>
-        <InvoiceSearchView dateRange={dateRange} searchRef={ref} />
+        <InvoiceSearchView searchRef={ref} />
       </BottomSheetModalWrapper>
     );
   }

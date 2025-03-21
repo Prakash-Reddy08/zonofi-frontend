@@ -18,6 +18,8 @@ interface CampaignFooterProps {
   actionType: CampaignActionType;
   fileData: fileData;
   error: string;
+  onCloseDrawer: () => void;
+  setCampaignData: React.Dispatch<React.SetStateAction<CampaignDataProps>>;
 }
 
 export const CampaignFooter: React.FC<CampaignFooterProps> = ({
@@ -29,6 +31,8 @@ export const CampaignFooter: React.FC<CampaignFooterProps> = ({
   actionType,
   fileData,
   error,
+  onCloseDrawer,
+  setCampaignData,
 }) => {
   const {
     openAddProductDrawer,
@@ -42,7 +46,20 @@ export const CampaignFooter: React.FC<CampaignFooterProps> = ({
   const getLeftContent = () => {
     switch (currentStep) {
       case 'Details':
-        return <div />;
+        return (
+          <div style={{ alignSelf: 'center' }}>
+            {!_.isEmpty(campaignData?.dateError) &&
+              campaignData?.scheduleEnable &&
+              actionType === CampaignActionType.CAMPAIGN_EDIT && (
+                <GetString
+                  text={`${campaignData?.dateError}*`}
+                  fontColor="#d2340a"
+                  style={{ fontStyle: 'italic' }}
+                  fontSize="12px"
+                />
+              )}
+          </div>
+        );
       case 'Products':
         return isEmpty(campaignData.productsIds) ? (
           <div />
@@ -55,10 +72,20 @@ export const CampaignFooter: React.FC<CampaignFooterProps> = ({
           //   style={{ cursor: 'pointer' }}
           //   onClick={() => setOpenAddProductDrawer({ open: true, type: 'new' })}
           // />
-          <GetString
-            text={`${campaignData?.productsIds?.length} Products Selected`}
-            fontStyle="semibold"
-          />
+          <div className="campaign-product-footer-container">
+            <GetString
+              text={`${campaignData?.productsIds?.length} Products Selected`}
+              fontColor="#FFFFFF"
+            />
+            <span
+              className="campaign-product-footer-container-cleartitle"
+              onClick={() =>
+                setCampaignData((prev) => ({ ...prev, productsIds: [] }))
+              }
+            >
+              Clear Selection
+            </span>
+          </div>
         );
       case 'Customers':
         return isEmpty(campaignData?.customersIds) ? (
@@ -74,11 +101,37 @@ export const CampaignFooter: React.FC<CampaignFooterProps> = ({
           //   }}
           //   style={{ cursor: 'pointer' }}
           // />
-          <GetString
-            text={`${campaignData?.customersIds?.length} Customers Selected`}
-            fontStyle="semibold"
-          />
+          <div className="campaign-customer-footer-container">
+            <GetString
+              text={`${campaignData?.totalCustomers} Customers Selected`}
+              fontStyle="semibold"
+            />
+            <span
+              className="campaign-product-footer-container-cleartitle"
+              onClick={() =>
+                setCampaignData((prev) => ({ ...prev, customersIds: [] }))
+              }
+            >
+              Clear Selection
+            </span>
+          </div>
         );
+      case 'Preview':
+        return (
+          <div style={{ alignSelf: 'center' }}>
+            {!_.isEmpty(campaignData?.dateError) &&
+              campaignData?.scheduleEnable && (
+                <GetString
+                  text={`${campaignData?.dateError}*`}
+                  fontColor="#d2340a"
+                  style={{ fontStyle: 'italic' }}
+                  fontSize="12px"
+                />
+              )}
+          </div>
+        );
+      default:
+        return <div />;
     }
   };
   return (
@@ -92,47 +145,58 @@ export const CampaignFooter: React.FC<CampaignFooterProps> = ({
                 currentStep === 'Details'
                   ? 'Select Products'
                   : currentStep === 'Products'
-                  ? 'Select Customers'
+                  ? 'Continue to select Customers'
+                  : currentStep === 'Customers'
+                  ? 'Go to Preview'
+                  : currentStep === 'Preview'
+                  ? _.isEmpty(campaignData.startDate)
+                    ? 'Publish Now'
+                    : 'Save & Schedule'
                   : 'Publish Now',
               onClick: () => {
-                if (currentStep === 'Customers') {
-                  onChange('publishNow', true);
-                  onClickPublish(true);
+                if (currentStep === 'Details' || currentStep === 'Products') {
+                  onClickPublish(false);
+                  onClick();
+                } else if (currentStep === 'Preview') {
+                  onClickPublish(
+                    _.isEmpty(campaignData.startDate) ? true : false
+                  );
                 } else {
                   onClick();
                 }
               },
+              font: 'semibold',
+              borderRadius: '4px',
               disabled: !getPrimaryButtonStatus(),
               backgroundColor: !getPrimaryButtonStatus() ? '#7EC8F1' : '',
             }}
-            secondary={
-              currentStep === 'Customers'
-                ? {
-                    text: 'Publish Later',
-                    onClick: () => {
-                      onChange('publishNow', false);
-                      onClickPublish(false);
-                    },
-                    disabled: !getPrimaryButtonStatus(),
-                    fontColor: '#32A7E8',
-                    backgroundColor: 'white',
-                    border: '1px solid #32A7E8',
-                  }
-                : undefined
-            }
+            showArrow={currentStep === 'Preview' ? false : true}
+            secondary={undefined}
+          />
+        ) : actionType === CampaignActionType.CUSTOMER_EDIT ? (
+          <DualButton
+            primary={{
+              text: 'Done',
+              onClick: () => {
+                onCloseDrawer();
+              },
+              disabled: isSaveDisabled,
+              backgroundColor: isSaveDisabled ? '#999' : '#32A7E8',
+              borderRadius: '4px',
+            }}
           />
         ) : (
           <DualButton
             primary={{
-              text: 'Save',
+              text: `${'Save'}`,
               onClick: () => {
                 onChange('publishNow', false);
                 onClickPublish(false);
+                onCloseDrawer();
               },
               disabled: isSaveDisabled,
               backgroundColor: isSaveDisabled ? '#999' : '#32A7E8',
-              width: '62px',
-              height: '44px',
+              borderRadius: '4px',
             }}
           />
         )}

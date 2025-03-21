@@ -2,19 +2,6 @@ import { CategoryChildren } from '@zonofi/seller-rtk-store';
 import { AddProductCategory, IAddProduct } from './add-product-context';
 
 /*
- if file is 'jpg' and mime type is 'jpeg'
- then mimeType  should be 'image/jpg'
-*/
-const getMimeType = (filePath: string, mimeType: string) => {
-  const fileNameWithExt = filePath.split('/').at(-1);
-  const ext = fileNameWithExt?.split('.')?.[1];
-  if (ext === 'jpg' && mimeType.split('/')?.[1] === 'jpeg') {
-    return 'image/jpg';
-  }
-  return mimeType;
-};
-
-/*
    some filepath doesn't have ext at the end so need to append it the end. 
   */
 const getFilePathWithExt = (filePath: string, mimeType: string) => {
@@ -29,19 +16,22 @@ const getFilePathWithExt = (filePath: string, mimeType: string) => {
 /*
    Function to validate the product required fields payload
    */
-const getValidateProductPayload = (payload: IAddProduct) => {
+const getValidateProductPayload = (
+  payload: IAddProduct,
+  excludeValidation?: (keyof IAddProduct)[]
+) => {
   console.log('product validation => ', payload);
   const errors = [];
-  if (!payload.title) {
+  if (!payload.title && !excludeValidation?.includes('title')) {
     errors.push(`Product title is required`);
   }
-  if (!payload.sku) {
+  if (!payload.sku && !excludeValidation?.includes('sku')) {
     errors.push(`Sku code is required`);
   }
-  if (!payload.price) {
+  if (!payload.price && !excludeValidation?.includes('price')) {
     errors.push(`Selling price is required`);
   }
-  if (!payload.category.length) {
+  if (!payload.category.length && !excludeValidation?.includes('category')) {
     errors.push(`Category  is required`);
   }
   return errors;
@@ -81,4 +71,4 @@ const recurseCategory = (
   }
 };
 
-export { getMimeType, getFilePathWithExt, getValidateProductPayload };
+export { getFilePathWithExt, getValidateProductPayload };

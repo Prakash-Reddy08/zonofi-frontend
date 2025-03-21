@@ -1,20 +1,15 @@
 import React, { useContext, useState } from 'react';
 import { Animated, StyleSheet, View } from 'react-native';
-import { Environment, Strings, ThemeContext, colors } from '@zonofi/shared';
+import { Strings, ThemeContext, colors } from '@zonofi/shared';
 import {
   dispatch,
-  getUserData,
   updateHomePageLastRefreshedDateTime,
   useAppSelector,
   getWorkspace,
   useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
-import { LogoutMenu } from './LogoutMenu';
 import _ from 'lodash';
-import { HelpMenu } from '../../HelpMenu';
-import { FeedsButton } from '../../Feeds';
-import { getConfigValue } from '@zonofi/common';
 
 interface Props {
   scrollPosition: Animated.Value;
@@ -26,16 +21,12 @@ export const TopHeader: React.FC<Props> = ({
   toggleKeyboardShortcutsModal,
 }) => {
   const { theme } = useContext(ThemeContext);
-  const userData = useAppSelector(getUserData);
   const workspaceDetails = useAppSelector(getWorkspace);
   const loggedInUserType = useGetLoggedInUserType();
   const companyName = ['principal', 'cfa'].includes(loggedInUserType)
     ? workspaceDetails?.businessDetails?.companyName
     : workspaceDetails?.spaceName;
-  const isPharmConnect = getConfigValue('ENV') === Environment.PHARM_CONNECT;
-  const welcomeText = isPharmConnect
-    ? Strings.WELCOME_MESSAGE_3
-    : Strings.WELCOME_MESSAGE_ZONO_DIGITAL;
+  const welcomeText = Strings.WELCOME_MESSAGE_ZONO_DIGITAL;
   const [isOpen, setIsOpen] = useState(false);
   const onOpenFeed = () => {
     dispatch(updateHomePageLastRefreshedDateTime(moment().valueOf()));
@@ -129,9 +120,7 @@ export const TopHeader: React.FC<Props> = ({
                   fontSize: 16,
                   color: '#808285',
                 },
-                isPharmConnect
-                  ? theme.fontConfig.semiBold
-                  : theme.fontConfig.regular,
+                theme.fontConfig.regular,
               ]}
             >
               {welcomeText.slice(0, -1)}
@@ -161,7 +150,6 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
   },
   gap10: {
-    // @ts-ignore
     gap: 10,
   },
   width100Percent: {

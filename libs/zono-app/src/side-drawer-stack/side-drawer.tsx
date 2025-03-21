@@ -35,10 +35,13 @@ import Icon from 'react-native-easy-icon';
 import { InviteUserType } from '../types';
 import DeviceInfo from 'react-native-device-info';
 
-export const MainSideDrawer: React.FC<DrawerContentComponentProps> = (
-  props
-) => {
-  const user = useAppSelector(getUserData);
+export const SideDrawer: React.FC<DrawerContentComponentProps> = (props) => {
+  const {
+    workspaceRoles = [],
+    firstName = '',
+    email,
+    mobile,
+  } = useAppSelector(getUserData);
 
   const workspace = getWorkspace(store.getState());
   const [fetchProfilePic, profilePicRes] = useLazyGetDocumentsQuery();
@@ -52,26 +55,26 @@ export const MainSideDrawer: React.FC<DrawerContentComponentProps> = (
   };
 
   const profilePicTag = React.useMemo(() => {
-    let tag = user?.workspaceRoles?.[0];
+    let tag = workspaceRoles?.[0];
 
     if (
-      user?.workspaceRoles?.length > 1 &&
+      workspaceRoles?.length > 1 &&
       loggedInUserType === InviteUserType.CFA_LOWER
     ) {
-      if (user.workspaceRoles[0] === Strings.ADM) {
-        tag = `${Strings.ADMIN}/${user.workspaceRoles[1]}`;
+      if (workspaceRoles[0] === Strings.ADM) {
+        tag = `${Strings.ADMIN}/${workspaceRoles[1]}`;
       } else {
-        tag = user.workspaceRoles[1];
+        tag = workspaceRoles[1];
       }
     } else if (
-      user?.workspaceRoles?.length > 0 &&
-      user.workspaceRoles[0] === Strings.ADM
+      workspaceRoles?.length > 0 &&
+      workspaceRoles[0] === Strings.ADM
     ) {
       tag = Strings.ADMIN;
     }
 
     return tag;
-  }, [user, loggedInUserType]);
+  }, [workspaceRoles, loggedInUserType]);
 
   const onLogout = () => {
     logout();
@@ -115,18 +118,8 @@ export const MainSideDrawer: React.FC<DrawerContentComponentProps> = (
         });
       },
     },
-    // {
-    //   name: Strings.MY_TEAM,
-    //   icon: <SVGS.TeamDarkBlue />,
-    //   onPress: () => {},
-    // },
   ];
   const bottomItem = [
-    // {
-    //   name: Strings.CONFIG_SETTINGS,
-    //   icon: <SVGS.SettingsGrey />,
-    //   onPress: () => {},
-    // },
     {
       name: Strings.LOGOUT,
       icon: <SVGS.LogoutRed />,
@@ -154,7 +147,7 @@ export const MainSideDrawer: React.FC<DrawerContentComponentProps> = (
       <BackButton />
       <View style={[globalStyles.gap8]} onLayout={onLayoutChange}>
         <Avatar
-          title={user?.firstName || ''}
+          title={firstName}
           profileUrl={profilePicRes?.data?.[0]?.url}
           size={56}
         />
@@ -173,8 +166,9 @@ export const MainSideDrawer: React.FC<DrawerContentComponentProps> = (
                     maxWidth: ACTUAL_WIDTH * 0.6,
                   },
                 ]}
+                selectable
               >
-                {titleTruncate(getFormattedName(user?.firstName), 20)}
+                {titleTruncate(getFormattedName(firstName), 20)}
               </Text>
               {profilePicTag && (
                 <Text
@@ -216,10 +210,9 @@ export const MainSideDrawer: React.FC<DrawerContentComponentProps> = (
                 color: '#626F86',
               },
             ]}
+            selectable
           >
-            {`${user?.email || ''} ${
-              user?.mobile ? `· +91 ${user?.mobile?.slice(3)}` : ''
-            }`}
+            {`${email || ''} ${mobile ? `· +91 ${mobile?.slice(3)}` : ''}`}
           </Text>
           <Text
             style={[
@@ -229,6 +222,7 @@ export const MainSideDrawer: React.FC<DrawerContentComponentProps> = (
                 color: '#626F86',
               },
             ]}
+            selectable
           >
             {subHeaderText}
           </Text>
@@ -307,7 +301,7 @@ export const MainSideDrawer: React.FC<DrawerContentComponentProps> = (
               >
                 {`${Strings.POWERED_BY_ZOTOK.replace(
                   'X',
-                  `${DeviceInfo.getVersion()}`
+                  `${DeviceInfo.getVersion()}-${DeviceInfo.getBuildNumber()}`
                 )}`}
               </Text>
             )}

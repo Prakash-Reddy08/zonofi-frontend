@@ -5,6 +5,16 @@ interface DropdownInputProps {
   label: string;
 }
 
+export enum LanguageCode {
+  ENGLISH = 'en',
+  HINDI = 'hi',
+}
+
+export enum LanguageLabel {
+  ENGLISH = 'English',
+  HINDI = 'Hindi',
+}
+
 export interface CustomerFormDetails {
   name: string;
   code: string;
@@ -25,7 +35,10 @@ export interface CustomerFormDetails {
   id?: string;
   inviteId?: string;
   country?: string;
-
+  languageCode?: {
+    label: string;
+    value: string;
+  };
   firmName: string;
   creditLimit: string;
   creditLimitPeriod: string;
@@ -353,6 +366,8 @@ export enum CustomerActions {
   BulkUpload = 'Bulk Upload',
   BulkInvite = 'Bulk Invite',
   DownloadCustomers = 'Download Customers',
+  AssignSegments = 'Assign Segments',
+  RemoveSegments = 'Remove Segments',
 }
 
 export interface CustomerData {
@@ -415,8 +430,21 @@ export interface CustomerData {
   stateName?: string;
   isLoading?: boolean;
   teamCustomers?: AssignedTeamMember[];
+  shippingAddress: string;
+  customer_segment?: CustomerSegment[];
+  routes?: Route[];
 }
 
+export interface Route {
+  channelId: string;
+  channelName: string;
+  folderType: string;
+}
+export interface CustomerSegment {
+  channelId: string;
+  channelName: string;
+  folderType: string;
+}
 export interface AssignedTeamMember {
   id: string;
   name: string;
@@ -424,6 +452,71 @@ export interface AssignedTeamMember {
   mobile: string;
   userType: string;
   roles: string[];
+}
+
+export interface AssignRouterCustomer {
+  id: string;
+  invitedWorkspaceId?: string;
+  teamMemberId?: string;
+  phone?: string;
+  senderUserId?: string;
+  senderWorkspaceId?: string;
+  status?: string;
+  createdDate?: string;
+  updatedDate?: string;
+  gstin?: string;
+  businessPAN?: string;
+  distributorCode?: string;
+  postalCode?: string;
+  physicalAddress?: string;
+  companyName?: string;
+  stateId?: string;
+  countryId?: string;
+  mobile?: string;
+  cityName?: string;
+  name?: string;
+  email?: string;
+  spaceName?: string;
+  address?: string;
+  profilePic?: string;
+  wgstin?: string;
+  workspaceMembersCount?: number;
+  bankAccount?: BankAccount;
+  profile?: Profile;
+  sellerWorkspaceId?: string;
+  inviteId?: string;
+  city?: string;
+  totalDebit?: number;
+  totalCredit?: number;
+  outStandingBalance?: number;
+  openingBalance?: number;
+  overdueAmount?: number;
+  partyAccountBook?: CustomerPartyAccountBook;
+  lastPayment?: LastPayment;
+  dueInvoice?: DueInvoice;
+  Ledger?: LedgerListResponse;
+  dlNumber?: string | null;
+  visits?: Visits[];
+  accountDetails?: AccountDetails;
+  Invoices?: CustomerPaymentInvoices;
+  Payments?: PaymentTransactions;
+  messageHistory?: MessageHistory;
+  customerCode?: string;
+  lastPaymentDate?: Date;
+  dueDate?: Date;
+  isSelected?: boolean;
+  customerGroups?: CustomerGroups[];
+  divisionCount?: number;
+  isActive?: number;
+  cartCount?: number;
+  closingBalance?: number;
+  orderCount?: OrderCount;
+  stateName?: string;
+  isLoading?: boolean;
+  teamCustomers?: AssignedTeamMember[];
+  shippingAddress?: string;
+  customer_segment?: CustomerSegment[];
+  routes?: Route[];
 }
 
 interface OrderCount {
@@ -469,7 +562,8 @@ export interface CustomerSearchListRequest {
   pageSize?: number;
   customerGroupIds?: string[];
   customerCode?: string;
-
+  routes?: string[];
+  customer_segment?: string[];
   inviteId?: any[];
   pinCodes?: string[];
   includeCustomerGroupAssignments?: number;
@@ -728,6 +822,10 @@ export interface CustomerSearchResponse {
   dlExpiry: string;
   customerGroups: CustomerGroups[];
   cfa: CustomerSearchCFA[];
+  location: {
+    lat: number;
+    lng: number;
+  };
   stateDetails?: {
     id: string;
     createdDate: string | null;
@@ -739,6 +837,7 @@ export interface CustomerSearchResponse {
   };
   grossCreditLimit: number;
   creditLimitPeriod: number;
+  languageCode: string;
 }
 
 export interface CustomerSearchCFA {
@@ -819,17 +918,24 @@ export interface CustomerDetailsData {
   status: string;
   telephone: string;
   creditLimitPeriod: number;
+  language: string;
 }
 
 export interface CreateCustomerRequest {
-  senderWorkspaceId: string;
+  senderWorkspaceId?: string;
   phone: string;
   phone2?: string;
   companyCode?: string;
+
   isActive?: string;
   customerDetails: CreateCustomerDetails;
   cfa?: CreateCustomerCfa[];
   location?: number[];
+}
+
+export interface CreateCusomerBlukRequest {
+  sellerWorkspaceId?: string;
+  customers: [CreateCustomerRequest];
 }
 
 export interface CreateCustomerDetails {
@@ -844,7 +950,6 @@ export interface CreateCustomerDetails {
   grossCreditLimit?: number;
   creditLimitPeriod?: number;
   shippingAddress?: CreateCustomerShippingAddress;
-  distributorCode: string;
   name: string;
   companyName: string;
   physicalAddress: CreateCustomerPhysicalAddress;
@@ -852,7 +957,10 @@ export interface CreateCustomerDetails {
   stateCode: string;
   countryCode: string;
   cityName: string;
+  customerCode?: string;
+  distributorCode?: string;
   id?: string;
+  languageCode?: string;
 }
 
 export interface CreateCustomerShippingAddress {
@@ -920,12 +1028,6 @@ export interface CustomerAssignedDetail {
   status: string;
   phone: string;
   companyName: string;
-}
-
-export interface CheckinCustomer {
-  id: string;
-  name: string;
-  physicalAddress: PhysicalAddress;
 }
 
 export interface AllCustomersAssignedParams {
@@ -1028,4 +1130,11 @@ export interface CfaData {
 interface PhysicalAddress {
   address1: string;
   address2: string;
+}
+
+export interface NewCustomerData {
+  firmName: string | null;
+  contactName: string | null;
+  mobile: string | null;
+  customerCode: string | null;
 }

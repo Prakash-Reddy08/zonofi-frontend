@@ -1,30 +1,27 @@
+import { MessageInputProps, useMessageInputCore } from '@zonofi/chats-common';
+import { theme } from '@zonofi/common';
+import { getCurrentChannel, useAppSelector } from '@zonofi/seller-rtk-store';
 import React, { useState } from 'react';
-import {
-  ChatSVGS,
-  MessageInputProps,
-  chatStyles,
-  useMessageInputCore,
-} from '@zonofi/chats-common';
-import {
-  ActivityIndicator,
-  TextInput,
-  TouchableOpacity,
-  View,
-} from 'react-native';
+import { View } from 'react-native';
+import Animated, { Layout } from 'react-native-reanimated';
+import { ChatActionsButton, ChatActionsMenu } from '../chat-actions-menu';
+import { conversationStyles } from '../styles';
+import { FilePreview } from './file-preview';
 import { ReplyTo } from './reply-to';
 import { messageInputStyles } from './styles';
-import { conversationStyles } from '../styles';
-import { ChatActionsButton, ChatActionsMenu } from '../chat-actions-menu';
-import { theme } from '@zonofi/common';
-import { FilePreview } from './file-preview';
-import { useAppSelector, getCurrentChannelId } from '@zonofi/seller-rtk-store';
+import { InputBox } from './input-box';
 
-export const MessageInput: React.FC<MessageInputProps> = ({
+interface MessageInputNativeProps extends MessageInputProps {
+  onCheckInOrOut?: (() => void) | false;
+}
+
+export const MessageInput: React.FC<MessageInputNativeProps> = ({
   hidden,
   channelId: subChannelId,
+  onCheckInOrOut = false,
 }) => {
-  const channel = useAppSelector(getCurrentChannelId);
-  const channelId = subChannelId || channel;
+  const channel = useAppSelector(getCurrentChannel);
+  const channelId = subChannelId || channel?.id || '';
 
   const {
     disabled,
@@ -40,7 +37,8 @@ export const MessageInput: React.FC<MessageInputProps> = ({
   const [showActionsMenu, setShowActionsMenu] = useState(false);
 
   return hidden ? null : (
-    <View
+    <Animated.View
+      layout={Layout}
       style={[
         messageInputStyles.container,
         { backgroundColor: theme.chat.input.container },
@@ -52,61 +50,31 @@ export const MessageInput: React.FC<MessageInputProps> = ({
           onCrossPress={() => handleFileChange([])}
         />
       )}
-
       <ReplyTo />
-      <View style={[conversationStyles.flexRowAlCenter]}>
+      <View
+        style={[conversationStyles.flexRowAlCenter, conversationStyles.gap8]}
+      >
         <ChatActionsButton
           isRotated={showActionsMenu}
           setIsRotated={setShowActionsMenu}
         />
-        <View
-          style={[
-            conversationStyles.flexRowAlCenterJcFlexStart,
-            conversationStyles.flex1,
-            messageInputStyles.inputBox,
-          ]}
-        >
-          <TextInput
-            placeholder={
-              disabled
-                ? 'You can send only template messages'
-                : 'Type message...'
-            }
-            placeholderTextColor={theme.text.secondary}
-            style={[
-              conversationStyles.flex1,
-              chatStyles.fontRegular16Primary,
-              messageInputStyles.input,
-            ]}
-            onChangeText={handleInputChange}
-            value={text}
-            keyboardType="default"
-            returnKeyType="done"
-            multiline={true}
-            scrollEnabled={true}
-            editable={!disabled}
-          />
-          <TouchableOpacity disabled={inputDisabled} onPress={sendMessage}>
-            {loader ? (
-              <ActivityIndicator color={theme.text.highlight} size={'small'} />
-            ) : (
-              <ChatSVGS.Airplane
-                style={{
-                  color: inputDisabled
-                    ? theme.text.secondary
-                    : theme.text.highlight,
-                }}
-              />
-            )}
-          </TouchableOpacity>
-        </View>
+        <InputBox
+          disabled={disabled}
+          inputDisabled={inputDisabled}
+          sendMessage={sendMessage}
+          handleInputChange={handleInputChange}
+          text={text}
+          loader={loader}
+          style={conversationStyles.flex1}
+        />
       </View>
       {showActionsMenu && (
         <ChatActionsMenu
           onClose={() => setShowActionsMenu(false)}
           handleFileChange={handleFileChange}
+          onCheckInOrOut={onCheckInOrOut}
         />
       )}
-    </View>
+    </Animated.View>
   );
 };

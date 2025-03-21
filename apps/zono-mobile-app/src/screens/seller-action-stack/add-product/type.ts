@@ -9,7 +9,6 @@ export interface PhotoProps extends UploadFile {
 
 export interface SelectCategoryItem extends Omit<CategoryChildren, 'children'> {
   isSelected?: boolean;
-  // 'Oil-SubOil-SubSubOil-SubSubSubOil
   categoryHeirarchy: string;
   children: SelectCategoryItem[];
 }

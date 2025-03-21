@@ -2,7 +2,7 @@ import {
   ChannelDetails,
   dispatch,
   getAllChannelsAndThreads,
-  getSelectedPrincipalAccount,
+  getCurrentChannelId,
   getWorkspaceId,
   store,
   updateCurrentChannel,
@@ -25,24 +25,28 @@ export const useGetChannelDetails = (props: GetChannelDetailsProps) => {
   const pubnub = usePubNub();
   const { onSuccess, onError } = props;
   const workspaceId = getWorkspaceId(store.getState());
-  const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const [fetch, response] = useLazyGetChannelDetailsQuery();
   const [fetchCustomer, customerResponse] = useLazyGetCustomerListSearchQuery();
   const allChannels = getAllChannelsAndThreads(store.getState());
-  const sellerWorkspaceId =
-    selectedPrincipal?.principalWorkspaceId || workspaceId;
+  const currentChannelId = useAppSelector(getCurrentChannelId);
+
   const [isLoading, setIsLoading] = useState(false);
   const [channelId, setChannelId] = useState('');
 
   const getChannelDetails = (channelId: string, isSubChannel?: boolean) => {
     setChannelId(channelId);
+    const sellerWorkspaceId =
+      allChannels?.[channelId]?.sellerWorkspaceId || workspaceId;
     try {
       setIsLoading(true);
       if (!isSubChannel) {
         dispatch(updateCurrentChannel(channelId));
       }
       dispatch(updateUnreadMessageCount({ [channelId]: { count: 0 } }));
+      if (currentChannelId !== channelId)
+        updateLastVisitTimetoken(pubnub, currentChannelId);
       updateLastVisitTimetoken(pubnub, channelId);
+
       fetch({
         channelId,
         workspaceId,
@@ -50,7 +54,11 @@ export const useGetChannelDetails = (props: GetChannelDetailsProps) => {
       })
         .unwrap()
         .then((data) => {
+          console.log('i am fetching channel details 1', data);
+
           if (data?.customerId) {
+            console.log('i am fetching channel details 2', channelId);
+
             fetchCustomer({
               workspaceId,
               inviteId: [data?.customerId],
@@ -68,22 +76,50 @@ export const useGetChannelDetails = (props: GetChannelDetailsProps) => {
     }
   };
 
+  const getChannelDetailsByCustomer = (
+    customerId: string,
+    channelType: string
+  ) => {
+    try {
+      setIsLoading(true);
+      fetch({
+        customerId,
+        workspaceId,
+        sellerWorkspaceId: workspaceId,
+        channelType,
+      })
+        .unwrap()
+        .then((data) => {
+          dispatch(updateCurrentChannel(data?.id));
+          onSuccess && onSuccess(data);
+        })
+        .catch((error) => {
+          onError && onError();
+        });
+    } catch (error) {
+      onError && onError();
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
   useEffect(() => {
+    console.log('customerResponse veryyyyyy', customerResponse);
     if (customerResponse?.isSuccess && customerResponse?.data) {
       const customer = customerResponse?.data?.customers?.[0];
       const isLockedCustomer = customer?.isActive === 0;
       const currentChannel = allChannels?.[channelId];
 
-      if (currentChannel?.customerId === customer?.id) {
-        dispatch(
-          upsertChannel({
-            [channelId]: {
-              isLockedCustomer,
-              customerInfo: customer,
-            },
-          })
-        );
-      }
+      // if (currentChannel?.customerId === customer?.id) {
+      dispatch(
+        upsertChannel({
+          [channelId]: {
+            isLockedCustomer,
+            customerInfo: customer,
+          },
+        })
+      );
+      // }
     }
     dispatch(
       upsertChannel({
@@ -96,6 +132,7 @@ export const useGetChannelDetails = (props: GetChannelDetailsProps) => {
 
   return {
     getChannelDetails,
+    getChannelDetailsByCustomer,
     channelDetails: response.data,
     channelDetailsIsLoading:
       response?.isLoading || response?.isFetching || isLoading,

@@ -1,48 +1,37 @@
-import React, { useCallback, useEffect, useState } from 'react';
-import { DateRangeInString } from '../types';
+import React, { useEffect, useState } from 'react';
 import { usePagination } from '../helpers';
 import {
   Invoice,
-  getAppliedFilters,
   getSelectedPrincipalAccount,
   getWorkspaceId,
   store,
   useAppSelector,
-  ListInputItemOptions,
-  getSelectedFilterIds,
   useLazyGetInvoiceListQuery,
-  updateSelectedInvoiceStatus,
-  dispatch,
-  getSelectedInvoiceStatus,
-  clearAppliedFilter,
+  getMobileAppliedFilterByScreen,
+  MobileSiftScreen,
+  ListFilterKeys,
+  getMobileSearchByScreen,
+  MobileSearchValue,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
-import { isEmpty } from 'lodash';
+import { isEmpty, isUndefined } from 'lodash';
 import { colors, globalStyles } from '../styles';
-import {
-  ActivityIndicator,
-  RefreshControl,
-  TouchableOpacity,
-  View,
-} from 'react-native';
+import { ActivityIndicator, RefreshControl } from 'react-native';
 import { InvoiceInfoCard } from './invoice-info-card';
-import { EmptyStateView, ListShimmerLoader, Text } from '../common';
+import { EmptyStateView, ListShimmerLoader } from '../common';
 import { SVGS } from '../assets';
 import { FlashList } from '@shopify/flash-list/src';
-import { ScrollView } from 'react-native';
-import { useFocusEffect } from '@react-navigation/native';
-import { ZONOAPPROUTES } from '../constants';
+import { DEFAULT_DATE_RANGE_MAP, Strings, ZONOAPPROUTES } from '../constants';
 import { useNavigation } from '@react-navigation/native';
+import { getSelectedFilterIds } from '../smart-filter';
 
 interface InvoiceViewProps {
-  dateRange: DateRangeInString;
   paddingTop?: number;
   screen?: string;
 }
 
 export const InvoiceView: React.FC<InvoiceViewProps> = ({
-  paddingTop = 0,
-  dateRange,
+  paddingTop = 4,
   screen = '',
 }) => {
   const [refreshing, setRefreshing] = React.useState(false);
@@ -56,84 +45,110 @@ export const InvoiceView: React.FC<InvoiceViewProps> = ({
 
   const navigation = useNavigation();
   const { paginate, config, pageNo, nextPage, resetPageNo } = usePagination();
-  const [loading, setLoading] = useState(false);
   const selectedPrincipal = getSelectedPrincipalAccount(store.getState());
   const workspaceId = useAppSelector(getWorkspaceId);
   const [fetchInvoice, fetchInvoiceResponse] = useLazyGetInvoiceListQuery();
-  const appliedFilters = useAppSelector(getAppliedFilters);
-  const [lastPageNo, setLastPageNo] = useState<number | undefined>(undefined);
-  const sortField = appliedFilters?.sortField;
+  const appliedFilters = useAppSelector(
+    getMobileAppliedFilterByScreen(MobileSiftScreen.INVOICES)
+  );
 
-  const selectedInvoiceStatus = useAppSelector(getSelectedInvoiceStatus);
+  const dateRange = React.useMemo(
+    () =>
+      appliedFilters?.dateRange ||
+      DEFAULT_DATE_RANGE_MAP[MobileSiftScreen.INVOICES],
+    [appliedFilters?.dateRange]
+  );
+
+  const mobileSearch = useAppSelector(
+    getMobileSearchByScreen(MobileSiftScreen.INVOICES)
+  );
+
+  const [lastPageNo, setLastPageNo] = useState<number | undefined>(undefined);
+  const sortField = appliedFilters?.sortFilter || {
+    field: 'createdDate',
+    direction: 'DESC',
+  };
 
   const [invoiceList, setInvoiceList] = useState<Invoice[]>([]);
 
-  const invoiceStatusTypes = [
-    { id: '', value: 'All' },
-    { id: 'PD', value: 'Paid' },
-    {
-      id: 'P',
-      value: 'Pending',
+  const fetchInvoiceList = React.useCallback(
+    (searchKey?: string) => {
+      const inviteIdFilter = getSelectedFilterIds(
+        appliedFilters,
+        ListFilterKeys.Customers
+      )?.[0];
+      const invoiceStatusFilterId = getSelectedFilterIds(
+        appliedFilters,
+        ListFilterKeys.InvoiceStatus
+      )?.[0];
+      const dispatchFilter = [inviteIdFilter, invoiceStatusFilterId].every(
+        (x) => isUndefined(x) || isEmpty(x)
+      );
+      console.log({ dispatchFilter, inviteIdFilter, invoiceStatusFilterId });
+      fetchInvoice({
+        workspaceId: selectedPrincipal?.principalWorkspaceId || workspaceId,
+        invoiceStatus: invoiceStatusFilterId || '',
+        inviteId: inviteIdFilter || selectedPrincipal?.inviteId || '',
+        endDate: moment(dateRange?.endDate).format('YYYY-MM-DD'),
+        startDate: moment(dateRange?.startDate).format('YYYY-MM-DD'),
+        pageNo: pageNo,
+        pageSize: 20,
+        sortBy: sortField?.field,
+        sortDirection: sortField?.direction,
+        ...(searchKey ? { searchKey } : {}),
+        dispatchFilter: dispatchFilter,
+      });
     },
-    {
-      id: 'PP',
-      value: 'Partially paid',
-    },
-    {
-      id: 'C',
-      value: 'Cancelled',
-    },
-    {
-      id: 'OD',
-      value: 'Over Due',
-    },
-    {
-      id: 'UD',
-      value: 'Un Paid',
-    },
-  ];
+    [pageNo, JSON.stringify(appliedFilters)]
+  );
 
-  useEffect(() => {
-    setLoading(true);
-    const inviteIdFilter = getSelectedFilterIds(
-      appliedFilters,
-      ListInputItemOptions.cfaPrincipalCustomers
-    );
-    const invoiceStatusFilterId = getSelectedFilterIds(
-      appliedFilters,
-      ListInputItemOptions.invoiceStatus
-    )?.[0];
+  const handleFetchInvoiceList = React.useCallback(
+    (mobileSearch?: MobileSearchValue) => {
+      if (mobileSearch?.active && mobileSearch?.searchKey?.length > 2) {
+        fetchInvoiceList(mobileSearch?.searchKey);
+      } else {
+        fetchInvoiceList();
+      }
+    },
+    [fetchInvoiceList]
+  );
 
-    fetchInvoiceList(
-      selectedInvoiceStatus.id || invoiceStatusFilterId,
-      inviteIdFilter
-    );
-  }, [dateRange, appliedFilters, pageNo, selectedInvoiceStatus]);
-
-  const fetchInvoiceList = (
-    invoiceStatusFilter: string,
-    inviteIdFilter: string | any[]
-  ) => {
-    fetchInvoice({
-      workspaceId: selectedPrincipal?.principalWorkspaceId || workspaceId,
-      invoiceStatus: invoiceStatusFilter ? invoiceStatusFilter : '',
-      inviteId: inviteIdFilter?.[0] || selectedPrincipal?.inviteId || '',
-      endDate: moment(dateRange?.endDate).format('YYYY-MM-DD'),
-      startDate: moment(dateRange?.startDate).format('YYYY-MM-DD'),
-      pageNo: pageNo,
-      pageSize: 20,
-      sortBy: sortField?.field ? sortField?.field : 'createdDate',
-      sortDirection:
-        sortField.direction && sortField?.field ? sortField?.direction : 'DESC',
-      dispatchFilter: isEmpty(invoiceStatusFilter) && isEmpty(inviteIdFilter),
-    }).then(() => {
-      setLoading(false);
-    });
+  const handleInvoicePage = () => {
+    if (pageNo === 1) {
+      handleFetchInvoiceList(mobileSearch);
+    } else {
+      resetPageNo();
+    }
   };
 
   useEffect(() => {
-    resetPageNo();
-  }, [dateRange, appliedFilters]);
+    handleFetchInvoiceList(mobileSearch);
+  }, [handleFetchInvoiceList]);
+
+  useEffect(() => {
+    if (pageNo !== 1) {
+      resetPageNo();
+    }
+  }, [JSON.stringify(appliedFilters)]);
+
+  useEffect(() => {
+    if (refreshing) {
+      handleInvoicePage();
+    }
+  }, [refreshing, pageNo, handleFetchInvoiceList]);
+
+  useEffect(() => {
+    // case 1: active but search is empty (may be previously search was there)
+    if (mobileSearch?.active && !mobileSearch?.searchKey?.length) {
+      handleInvoicePage();
+      // case 2: not active and search is also non empty (cancelling without clearing)
+    } else if (!mobileSearch?.active && mobileSearch?.searchKey?.length) {
+      handleInvoicePage();
+      // case 3: active and search length > 2 (actively searching)
+    } else if (mobileSearch?.active && mobileSearch?.searchKey?.length > 2) {
+      handleInvoicePage();
+    }
+  }, [mobileSearch]);
 
   useEffect(() => {
     paginate(
@@ -168,7 +183,7 @@ export const InvoiceView: React.FC<InvoiceViewProps> = ({
       });
       setLastPageNo(currentPageNo);
     }
-  }, [fetchInvoiceResponse, appliedFilters, config]);
+  }, [fetchInvoiceResponse, config]);
 
   const handleEndReached = () => {
     if (!isEmpty(fetchInvoiceResponse?.data?.invoices)) {
@@ -199,110 +214,38 @@ export const InvoiceView: React.FC<InvoiceViewProps> = ({
     );
   }, []);
 
-  useFocusEffect(
-    useCallback(() => {
-      return () => {
-        dispatch(clearAppliedFilter());
-      };
-    }, [])
-  );
-
-  return (
-    <>
-      {screen != 'Daybook' ? (
-        <View style={[{ height: 'auto' }]}>
-          <ScrollView
-            horizontal={true}
-            showsHorizontalScrollIndicator={false}
-            contentContainerStyle={[
-              globalStyles.flexRow,
-              globalStyles.pH10,
-              globalStyles.mV10,
-            ]}
-          >
-            {invoiceStatusTypes?.map((i) => (
-              <View>
-                <TouchableOpacity
-                  onPress={() => {
-                    resetPageNo();
-                    dispatch(updateSelectedInvoiceStatus(i));
-                  }}
-                  style={[
-                    globalStyles.borderRd20,
-                    globalStyles.flexRowAlCenterJcCenter,
-                    globalStyles.p6,
-                    globalStyles.pH14,
-                    globalStyles.mH2,
-                    {
-                      borderWidth: 1,
-                      borderColor:
-                        selectedInvoiceStatus?.value === i?.value
-                          ? colors['lightTheme'].black
-                          : colors['lightTheme'].darkGrey,
-                      backgroundColor:
-                        selectedInvoiceStatus?.value === i?.value
-                          ? colors['lightTheme'].black
-                          : colors['lightTheme'].transparent,
-                      opacity: 1,
-                    },
-                  ]}
-                >
-                  <Text
-                    style={[
-                      globalStyles.ttHovesDemiBold14,
-                      {
-                        color:
-                          selectedInvoiceStatus?.value === i?.value
-                            ? colors['lightTheme'].white
-                            : colors['lightTheme'].darkGrey,
-                      },
-                    ]}
-                  >
-                    {i?.value}
-                  </Text>
-                </TouchableOpacity>
-              </View>
-            ))}
-          </ScrollView>
-        </View>
-      ) : (
-        <></>
-      )}
-
-      {pageNo === 1 && loading ? (
-        <ListShimmerLoader paddingTop={paddingTop} />
-      ) : (
-        <FlashList
-          data={invoiceList}
-          estimatedItemSize={90}
-          renderItem={renderItem}
-          onEndReached={handleEndReached}
-          onEndReachedThreshold={0.2}
-          ListFooterComponent={
-            config.paginatedLoading ? (
-              <ActivityIndicator
-                size={'large'}
-                color={colors['lightTheme'].black}
-              />
-            ) : null
-          }
-          showsVerticalScrollIndicator={false}
-          contentContainerStyle={{
-            paddingTop: paddingTop,
-            ...globalStyles.pH12,
-            paddingBottom: screen === 'payment' ? 200 : 20,
-          }}
-          ListEmptyComponent={() => (
-            <EmptyStateView
-              icon={<SVGS.NoProduct />}
-              headerText="No Invoices Found"
-            />
-          )}
-          refreshControl={
-            <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
-          }
+  return pageNo === 1 && config?.loading ? (
+    <ListShimmerLoader paddingTop={paddingTop} />
+  ) : (
+    <FlashList
+      data={invoiceList}
+      estimatedItemSize={90}
+      renderItem={renderItem}
+      onEndReached={handleEndReached}
+      onEndReachedThreshold={0.2}
+      ListFooterComponent={
+        config.paginatedLoading ? (
+          <ActivityIndicator
+            size={'large'}
+            color={colors['lightTheme'].black}
+          />
+        ) : null
+      }
+      showsVerticalScrollIndicator={false}
+      contentContainerStyle={{
+        paddingTop: paddingTop,
+        ...globalStyles.pH12,
+        paddingBottom: screen === 'payment' ? 200 : 20,
+      }}
+      ListEmptyComponent={() => (
+        <EmptyStateView
+          icon={<SVGS.NoProduct />}
+          headerText={Strings.NO_INVOICES_FOUND}
         />
       )}
-    </>
+      refreshControl={
+        <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
+      }
+    />
   );
 };

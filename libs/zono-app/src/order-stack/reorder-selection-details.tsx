@@ -1,9 +1,10 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect } from 'react';
 import { ReorderHeader } from '../common';
 import { ScrollView, View } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import {
   dispatch,
+  ErrorVariants,
   getReOrderCustomerId,
   getReOrderProductsList,
   getSearchKey,
@@ -19,8 +20,7 @@ import { OrderedProductsInfoCard } from './ordered-product-card-info';
 import { Strings, ZONOAPPROUTES } from '../constants';
 import { useNavigation } from '@react-navigation/native';
 import { ViewCart } from '../common/bottom-view-cart-card';
-import _ from 'lodash';
-import { ErrorVariants, InviteUserType } from '../types';
+import { InviteUserType } from '../types';
 
 interface Props {
   handleCloseModalPress?: () => void;
@@ -103,9 +103,9 @@ export const ReorderDetails: React.FC<Props> = ({ handleCloseModalPress }) => {
         handleCloseModalPress();
         dispatch(
           showToast({
-            message:
-              `${failedProducts?.length} products failed.` ??
-              Strings.SOMETHING_WENT_WRONG,
+            message: failedProducts?.length
+              ? `${failedProducts?.length} products failed.`
+              : Strings.SOMETHING_WENT_WRONG,
             type: ErrorVariants.DANGER,
             canDisplay: true,
             responseStatus: 'Error',
@@ -123,7 +123,7 @@ export const ReorderDetails: React.FC<Props> = ({ handleCloseModalPress }) => {
         totalWithTax += Number(i?.price) * Number(i?.quantity);
       }
     });
-    return totalWithTax;
+    return totalWithTax.toFixed(2);
   };
 
   return (
@@ -164,12 +164,7 @@ export const ReorderDetails: React.FC<Props> = ({ handleCloseModalPress }) => {
               ]
             : [colors['lightTheme'].black, colors['lightTheme'].black]
         }
-        gradientStyles={[
-          {
-            bottom: 2,
-          },
-          globalStyles.pV18,
-        ]}
+        gradientStyles={[{ bottom: 2 }, globalStyles.pV18]}
       />
     </>
   );

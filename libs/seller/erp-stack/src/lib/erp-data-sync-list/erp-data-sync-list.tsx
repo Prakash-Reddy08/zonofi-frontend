@@ -101,7 +101,8 @@ export const ERPDataSyncList: React.FC<ERPDataSyncListProps> = ({
       </div>
       {listErpUploadsAPIResponse?.isLoading ? (
         <TableSkeleton columnCount={5} />
-      ) : listErpUploadsAPIResponse?.data?.records?.length === 0 ? (
+      ) : listErpUploadsAPIResponse?.data?.records?.length === 0 ||
+        listErpUploadsAPIResponse?.isError ? (
         <EmptyView
           header="No records found"
           image={SHARED_SVGS.InfoIcon}

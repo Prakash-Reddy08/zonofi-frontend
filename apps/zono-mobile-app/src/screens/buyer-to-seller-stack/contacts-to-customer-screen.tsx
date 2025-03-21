@@ -1,14 +1,17 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Alert, View } from 'react-native';
 import {
+  SVGS,
   colors,
   Strings,
   globalStyles,
   ZONOAPPROUTES,
+  EmptyStateView,
   HeaderWithSteps,
   AccessContactsComponent,
   BuyerToSellerStackNavProps,
   ContactToCustomerListComponent,
+  groupCustomersByInitial,
 } from '@zonofi/zono-app';
 import {
   RESULTS,
@@ -23,7 +26,6 @@ import {
   getWorkspace,
   ErrorVariants,
   useAppSelector,
-  AllContactsData,
   OrganizedContactsData,
   updatedBuyerSelectedIds,
 } from '@zonofi/seller-rtk-store';
@@ -50,27 +52,6 @@ export const ContactsToCustomerScreen: React.FC<
       dispatch(updatedBuyerSelectedIds(null));
     };
   }, []);
-
-  const organizeContacts = (contacts: AllContactsData[]) => {
-    const sections: { [key: string]: AllContactsData[] } = {};
-
-    contacts.forEach((contact: AllContactsData) => {
-      const initialChar = contact.customerDetails.name[0].toUpperCase();
-      const sectionKey = /^[A-Z]$/.test(initialChar) ? initialChar : '#';
-
-      if (!sections[sectionKey]) {
-        sections[sectionKey] = [];
-      }
-      sections[sectionKey].push(contact);
-    });
-
-    return Object.keys(sections)
-      .sort((a, b) => (a === '#' ? -1 : b === '#' ? 1 : a.localeCompare(b)))
-      .map((title) => ({
-        title,
-        data: sections[title],
-      }));
-  };
 
   const onContinuePress = async () => {
     const permissionStatus = await request(PERMISSIONS.ANDROID.READ_CONTACTS);
@@ -99,11 +80,12 @@ export const ContactsToCustomerScreen: React.FC<
                   customerCode: `${upperCase(
                     workspace?.spaceName?.slice(0, 3)
                   )}${formattedNumber?.slice(0, 4)}`,
+                  isActive: true,
                 },
               };
             }
           );
-          const organizedData = organizeContacts(allContactsData);
+          const organizedData = groupCustomersByInitial(allContactsData);
           setContactsData(organizedData);
         })
         .catch(() => {
@@ -167,12 +149,19 @@ export const ContactsToCustomerScreen: React.FC<
         onRemoveSearch={showSearch && onSearchClick}
         autoFocus
       />
-      {isEmpty(filteredContacts) ? (
-        <AccessContactsComponent onContinuePress={onContinuePress} />
-      ) : (
+
+      {!isEmpty(filteredContacts) ? (
         <ContactToCustomerListComponent
           AllContactsToCustomerData={filteredContacts}
         />
+      ) : searchKey ? (
+        <EmptyStateView
+          icon={<SVGS.NoProduct />}
+          backGroundColor={colors['lightTheme'].white}
+          headerText={Strings.NO_CUSTOMERS_FOUND}
+        />
+      ) : (
+        <AccessContactsComponent onContinuePress={onContinuePress} />
       )}
     </View>
   );

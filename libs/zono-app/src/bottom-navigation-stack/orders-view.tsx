@@ -1,61 +1,61 @@
+import React, { useCallback, useEffect, useState } from 'react';
+import { RefreshControl } from 'react-native';
 import {
-  ListInputItemOptions,
-  OrderData,
-  OrderInvoice,
-  getAppliedFilters,
+  useFocusEffect,
+  useNavigation,
+  useRoute,
+} from '@react-navigation/native';
+import { FlashList } from '@shopify/flash-list/src';
+import {
+  dispatch,
+  getMobileAppliedFilterByScreen,
+  getMobileSearchByScreen,
+  getNotifyOrderStatus,
   getSelectedPrincipalAccount,
   getWorkspaceId,
+  ListFilterKeys,
+  MobileSiftScreen,
+  OrderData,
+  SortDirection,
   store,
+  updateMobileAppliedFiltersByScreen,
+  updateNotifyOrderStatus,
   useAppSelector,
   useListOrdersMutation,
   useOrdersFiltersMutation,
-  getSelectedFilterIds,
-  dispatch,
-  clearAppliedFilter,
-  SortDirection,
 } from '@zonofi/seller-rtk-store';
-import moment from 'moment';
-import React, { useCallback, useEffect, useState } from 'react';
-import { usePagination } from '../helpers';
-import { RefreshControl, Animated as RNAnimated } from 'react-native';
-import { colors, globalStyles } from '../styles';
-import { LatestOrderCard } from './latest-order-card';
 import _ from 'lodash';
-import { EmptyStateView, ListShimmerLoader, Toast } from '../common';
-import { BottomSheetModal } from '@gorhom/bottom-sheet';
-// import { InvoiceDownloadModal } from '../order-stack';
+import moment from 'moment';
 import { SVGS } from '../assets';
-import { FlashList } from '@shopify/flash-list/src';
+import { EmptyStateView, ListShimmerLoader, Toast } from '../common';
 import {
   ACTUAL_HEIGHT,
   ACTUAL_WIDTH,
+  DEFAULT_DATE_RANGE_MAP,
   Strings,
   ZONOAPPROUTES,
 } from '../constants';
-import { useFocusEffect, useRoute } from '@react-navigation/native';
+import { usePagination } from '../helpers';
+import { colors, globalStyles } from '../styles';
 import { DateRangeInString } from '../types';
+import { LatestOrderCard } from './latest-order-card';
+import { getSelectedFilterIds } from '../smart-filter';
+
 interface OrdersViewProps {
-  navigate: (orderId: string, customerId?: string) => void;
   dateRange: DateRangeInString;
   paddingTop?: number;
   setDatesChanged?: (val: boolean) => void;
   datesChanged?: boolean;
-  headerTransparentOnScroll?: RNAnimated.Value;
-  parentScreenType?: string;
-  selectedIds?: string[];
 }
-const AnimatedFlashList = RNAnimated.createAnimatedComponent(FlashList);
+
 export const OrdersView: React.FC<OrdersViewProps> = ({
-  navigate,
-  dateRange,
   datesChanged,
   setDatesChanged,
   paddingTop = 0,
-  headerTransparentOnScroll,
-  parentScreenType,
-  selectedIds = [],
 }) => {
+  const navigation = useNavigation();
   const [refreshing, setRefreshing] = React.useState(false);
+
   const onRefresh = React.useCallback(() => {
     setRefreshing(true);
     setTimeout(() => {
@@ -63,26 +63,33 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
     }, 2000);
   }, []);
 
+  useFocusEffect(
+    useCallback(() => {
+      return () => {
+        dispatch(updateNotifyOrderStatus(''));
+      };
+    }, [])
+  );
+
   const [fetchOrders, ordersResponse] = useListOrdersMutation();
   const [fetchOrderFilters] = useOrdersFiltersMutation();
   const selectedPrincipal = getSelectedPrincipalAccount(store.getState());
-  const appliedFilters = useAppSelector(getAppliedFilters);
+  const mobileSearch = useAppSelector(
+    getMobileSearchByScreen(MobileSiftScreen.ORDERS)
+  );
+  const appliedFilters = useAppSelector(
+    getMobileAppliedFilterByScreen(MobileSiftScreen.ORDERS)
+  );
+  const notifyOrderStatus = useAppSelector(getNotifyOrderStatus);
   const workspaceId = useAppSelector(getWorkspaceId);
   const { config, paginate, pageNo, nextPage, resetPageNo } = usePagination();
-  const sortField = appliedFilters?.sortField;
+  const sortField = appliedFilters?.sortFilter;
+  const dateRange =
+    appliedFilters?.dateRange ||
+    DEFAULT_DATE_RANGE_MAP[MobileSiftScreen.ORDERS];
   const pageSize = 20;
 
   const [ordersData, setOrdersData] = useState<OrderData[]>();
-  const [selectedOrder, setSelectedOrder] = React.useState<{
-    id: string;
-    invoices: OrderInvoice[];
-    refNumber: string;
-  }>();
-  const downloadInvoiceModalRef = React.useRef<BottomSheetModal>(null);
-  const showInvoiceDownloadModal = React.useCallback(() => {
-    downloadInvoiceModalRef?.current?.present();
-  }, []);
-
   const routes = useRoute();
 
   const customerId = React.useMemo(
@@ -101,6 +108,70 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
     [routes, selectedPrincipal, workspaceId]
   );
 
+  const divisionIds =
+    getSelectedFilterIds(appliedFilters, ListFilterKeys.Divisions) || [];
+  const cfaIds = getSelectedFilterIds(appliedFilters, ListFilterKeys.Cfa) || [];
+  const status =
+    getSelectedFilterIds(appliedFilters, ListFilterKeys.OrderStatus) || [];
+
+  const customerIds =
+    getSelectedFilterIds(appliedFilters, ListFilterKeys.Customers) || [];
+  const importSource = getSelectedFilterIds(
+    appliedFilters,
+    ListFilterKeys.ImportSource
+  )[0];
+  const tagIds =
+    getSelectedFilterIds(appliedFilters, ListFilterKeys.OrderTags).map(
+      Number
+    ) || [];
+
+  const getOrders = React.useCallback(
+    (searchKeyword?: string) => {
+      fetchOrders({
+        params: {
+          workspaceId: sellerWorkspaceId,
+        },
+        body: {
+          workspaceId: sellerWorkspaceId,
+          customerId: customerId,
+          pageNo: pageNo,
+          pageSize: pageSize,
+          skip: pageNo,
+          sortBy: sortField?.field || '',
+          sortDirection: sortField?.direction || SortDirection.ASCENDING,
+          includeSummary: true,
+          includeInvoice: true,
+          includeProductInfo: true,
+          includeCFA: true,
+          includeDivision: true,
+          includeStatus: true,
+          startDate: moment(dateRange?.startDate?.toString())
+            .startOf('day')
+            .format(),
+          endDate: dateRange?.endDate
+            ? moment(dateRange?.endDate?.toString())
+                .add(1, 'days')
+                .startOf('day')
+                .format()
+            : moment(dateRange?.startDate?.toString())
+                .add(1, 'days')
+                .startOf('day')
+                .format(),
+          filterModel: {
+            cfaIds,
+            status,
+            divisionIds,
+            customerIds,
+            importSource,
+            tagIds,
+          },
+          ...(searchKeyword ? { searchKeyword } : {}),
+        },
+      });
+      setDatesChanged?.(false);
+    },
+    [appliedFilters, pageNo, dateRange?.startDate, dateRange?.endDate]
+  );
   useEffect(() => {
     if (!config.loading && !config.paginatedLoading && ordersResponse?.data) {
       if (pageNo === 1) {
@@ -126,9 +197,14 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
 
   useEffect(() => {
     if (refreshing) {
+      if (pageNo === 1) {
+        if (mobileSearch?.active && mobileSearch?.searchKey?.length > 2)
+          getOrders(mobileSearch?.searchKey);
+        else getOrders();
+      }
       resetPageNo();
     }
-  }, [refreshing]);
+  }, [pageNo, refreshing, getOrders]);
 
   useEffect(() => {
     if (pageNo !== 1) {
@@ -136,216 +212,106 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
     }
   }, [appliedFilters, datesChanged]);
 
-  const divisionIds = getSelectedFilterIds(
-    appliedFilters,
-    ListInputItemOptions.divisions
-  );
-  const cfaIds = getSelectedFilterIds(appliedFilters, ListInputItemOptions.cfa);
-  const status = getSelectedFilterIds(
-    appliedFilters,
-    ListInputItemOptions.orderStatus
-  );
-
-  const customerIds = getSelectedFilterIds(
-    appliedFilters,
-    ListInputItemOptions.customers
-  );
-  const importSource = getSelectedFilterIds(
-    appliedFilters,
-    ListInputItemOptions.importSource
-  )[0];
-
-  const tagIds = getSelectedFilterIds(
-    appliedFilters,
-    ListInputItemOptions.Ztag
-  ).map(Number);
-
   React.useEffect(() => {
     fetchOrderFilters({
       workspaceId: sellerWorkspaceId,
-      customerId: customerId,
-      startDate: moment(dateRange?.startDate?.toString()).format().toString(),
-      endDate: moment(dateRange?.endDate?.toString()).format().toString(),
-      filterModel: {
-        divisionIds,
-        cfaIds,
-        status,
-        customerIds,
-        importSource,
-        tagIds,
-      },
-    });
-  }, []);
-
-  React.useEffect(() => {
-    fetchOrders({
-      params: {
-        workspaceId: sellerWorkspaceId,
-      },
-      body: {
-        workspaceId: sellerWorkspaceId,
-        customerId: customerId,
-        pageNo: pageNo,
-        pageSize: pageSize,
-        skip: pageNo,
-        sortBy: sortField.field,
-        sortDirection: sortField.direction,
-        includeSummary: true,
-        includeInvoice: true,
-        includeProductInfo: true,
-        includeCFA: true,
-        includeDivision: true,
-        includeStatus: true,
-        startDate: moment(dateRange?.startDate?.toString())
-          .startOf('day')
-          .format(),
-        endDate: dateRange?.endDate
-          ? moment(dateRange?.endDate?.toString())
-              .add(1, 'days')
-              .startOf('day')
-              .format()
-          : moment(dateRange?.startDate?.toString())
-              .add(1, 'days')
-              .startOf('day')
-              .format(),
-        filterModel: {
-          cfaIds,
-          status,
-          divisionIds,
-          customerIds,
-          importSource,
-          tagIds,
-        },
-      },
-    });
-    setDatesChanged?.(false);
-  }, [appliedFilters, pageNo, dateRange?.startDate, dateRange?.endDate]);
-
-  useFocusEffect(
-    useCallback(() => {
-      return () => {
+      customerId: selectedPrincipal?.inviteId ?? '',
+      startDate: moment(dateRange?.startDate).format().toString(),
+      endDate: moment(dateRange?.endDate).format().toString(),
+    })
+      .unwrap()
+      .then(() => {
         dispatch(
-          clearAppliedFilter({
-            field: 'orderDate',
-            direction: SortDirection.DESCENDING,
+          updateMobileAppliedFiltersByScreen({
+            screen: MobileSiftScreen.ORDERS,
           })
         );
-      };
-    }, [])
-  );
+      });
+  }, [notifyOrderStatus, JSON.stringify(dateRange)]);
 
-  const onOrderDownload = (item: OrderData) => {
-    setSelectedOrder({
-      id: item?.id?.toString(),
-      refNumber: item?.orderMetaData?.refOrderNumber,
-      invoices: item?.invoiceSummary?.invoices,
-    });
-    showInvoiceDownloadModal();
-  };
+  React.useEffect(() => {
+    if (mobileSearch?.active && mobileSearch?.searchKey?.length > 2)
+      getOrders(mobileSearch?.searchKey);
+    else getOrders();
+  }, [getOrders]);
+
+  React.useEffect(() => {
+    if (mobileSearch?.active && mobileSearch?.searchKey?.length > 2) {
+      if (pageNo === 1) {
+        getOrders(mobileSearch?.searchKey);
+      } else resetPageNo();
+    } else if (mobileSearch?.active && !mobileSearch?.searchKey.length) {
+      getOrders();
+    } else if (!mobileSearch?.active && mobileSearch?.searchKey.length) {
+      if (pageNo === 1) {
+        getOrders();
+      } else resetPageNo();
+    }
+  }, [mobileSearch]);
+
+  const navigateToOrderDetails = useCallback(
+    (orderId: string, customerId?: string) => {
+      //@ts-ignore
+      navigation.navigate(ZONOAPPROUTES.ORDER_STACK, {
+        screen: ZONOAPPROUTES.ORDER_DETAILS_SCREEN,
+        params: {
+          orderId,
+          customerId,
+          fromDaybook: true,
+        },
+      });
+    },
+    [navigation]
+  );
 
   const renderItem = React.useCallback(
     ({ item }: { item: OrderData }) => {
       return (
         <LatestOrderCard
           orderItem={item}
-          onPress={navigate}
+          onPress={navigateToOrderDetails}
           isLatest={false}
-          onDownloadPress={() => onOrderDownload(item)}
-          containerStyles={[globalStyles.pV12, globalStyles.mV4]}
-          isShowCustomerName={parentScreenType === ZONOAPPROUTES.DAYBOOK_SCREEN}
         />
       );
     },
-    [selectedIds]
+    [navigateToOrderDetails]
   );
 
   return pageNo === 1 && config?.loading ? (
     <ListShimmerLoader
       paddingTop={paddingTop}
-      height={ACTUAL_HEIGHT * 0.1}
-      width={ACTUAL_WIDTH * 0.9}
+      height={ACTUAL_HEIGHT * 0.19}
+      width={ACTUAL_WIDTH * 0.94}
+      shimmerStyle={[globalStyles.mV6]}
     />
   ) : (
     <React.Fragment>
-      {headerTransparentOnScroll ? (
-        <AnimatedFlashList
-          data={ordersData}
-          estimatedItemSize={200}
-          contentContainerStyle={{
-            paddingHorizontal: 12,
-            paddingBottom: globalStyles.pB20.paddingBottom,
-            paddingTop: paddingTop || 10,
-            backgroundColor: colors['lightTheme'].background,
-          }}
-          onScroll={RNAnimated.event(
-            [
-              {
-                nativeEvent: {
-                  contentOffset: {
-                    y: headerTransparentOnScroll,
-                  },
-                },
-              },
-            ],
-            {
-              useNativeDriver: true,
-            }
-          )}
-          showsVerticalScrollIndicator={false}
-          renderItem={renderItem}
-          onEndReached={handleEndReached}
-          onEndReachedThreshold={0.2}
-          ListEmptyComponent={() =>
-            !(ordersResponse?.isUninitialized || ordersResponse?.isLoading) &&
-            _.isEmpty(ordersResponse?.data?.order) && (
-              <EmptyStateView
-                icon={<SVGS.NoProduct />}
-                headerText={Strings.NO_ORDERS_FOUND}
-              />
-            )
-          }
-          refreshControl={
-            <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
-          }
-          extraData={selectedIds}
-        />
-      ) : (
-        <FlashList
-          data={ordersData}
-          estimatedItemSize={200}
-          contentContainerStyle={{
-            paddingHorizontal: 12,
-            paddingTop: paddingTop || 10,
-            paddingBottom: globalStyles.pB20.paddingBottom,
-            backgroundColor: colors['lightTheme'].background,
-          }}
-          showsVerticalScrollIndicator={false}
-          renderItem={renderItem}
-          onEndReached={handleEndReached}
-          onEndReachedThreshold={0.2}
-          ListEmptyComponent={() =>
-            !(ordersResponse?.isUninitialized || ordersResponse?.isLoading) &&
-            _.isEmpty(ordersResponse?.data?.order) && (
-              <EmptyStateView
-                icon={<SVGS.NoProduct />}
-                headerText={Strings.NO_ORDERS_FOUND}
-              />
-            )
-          }
-          refreshControl={
-            <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
-          }
-          extraData={selectedIds}
-        />
-      )}
-      {/* <InvoiceDownloadModal
-        ref={downloadInvoiceModalRef}
-        invoices={selectedOrder?.invoices}
-        orderNo={selectedOrder?.refNumber}
-        variant={'order'}
-        selectedId={selectedOrder?.id}
-        summaryFileName={selectedOrder?.refNumber}
-      /> */}
+      <FlashList
+        data={ordersData}
+        estimatedItemSize={200}
+        contentContainerStyle={{
+          paddingHorizontal: 12,
+          paddingTop: paddingTop || 4,
+          paddingBottom: globalStyles.pB20.paddingBottom,
+          backgroundColor: colors['lightTheme'].background,
+        }}
+        showsVerticalScrollIndicator={false}
+        renderItem={renderItem}
+        onEndReached={handleEndReached}
+        onEndReachedThreshold={0.2}
+        ListEmptyComponent={() =>
+          !(ordersResponse?.isUninitialized || ordersResponse?.isLoading) &&
+          _.isEmpty(ordersResponse?.data?.order) && (
+            <EmptyStateView
+              icon={<SVGS.NoProduct />}
+              headerText={Strings.NO_ORDERS_FOUND}
+            />
+          )
+        }
+        refreshControl={
+          <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
+        }
+      />
       <Toast />
     </React.Fragment>
   );

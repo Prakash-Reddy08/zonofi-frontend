@@ -1,5 +1,5 @@
 import { createSelector, createSlice, PayloadAction } from '@reduxjs/toolkit';
-import { RootState, store } from '../root';
+import { RootState } from '../root';
 import { invoiceApi } from './api';
 import { Customer, SelectedInvoices } from './model';
 
@@ -16,7 +16,6 @@ export interface InitialState {
   filterText: string;
   customerSearch: boolean;
   companyCodeMap: Record<string, string>;
-  selectedInvoiceStatus: statusObject;
 }
 
 export const initialState: InitialState = {
@@ -35,7 +34,7 @@ export const initialState: InitialState = {
     lastPayment: undefined,
 
     dueInvoice: undefined,
-    openingBalance: null,
+    openingBalance: undefined,
     closingBalance: 0,
     lastPaidInvoice: undefined,
     // invoiceAmount: 0,
@@ -47,7 +46,6 @@ export const initialState: InitialState = {
   filterText: '',
   customerSearch: false,
   companyCodeMap: {},
-  selectedInvoiceStatus: { id: '', value: 'All' },
 };
 
 export const invoiceSlice = createSlice({
@@ -72,9 +70,6 @@ export const invoiceSlice = createSlice({
     setCustomerSearch(state, action: PayloadAction<boolean>) {
       state.customerSearch = action.payload;
     },
-    updateSelectedInvoiceStatus(state, action: PayloadAction<statusObject>) {
-      state.selectedInvoiceStatus = action.payload;
-    },
   },
   extraReducers: (builder) => {
     builder.addMatcher(
@@ -98,7 +93,6 @@ export const {
   updateSelectedInvoiceItems,
   filterList,
   setCustomerSearch,
-  updateSelectedInvoiceStatus,
 } = invoiceSlice.actions;
 
 export const getInvoiceSliceState = (rootState: RootState): InitialState =>
@@ -132,9 +126,4 @@ export const getCustomerSearch = createSelector(
 export const getCompanyCodeMap = createSelector(
   getInvoiceSliceState,
   (state) => state.companyCodeMap
-);
-
-export const getSelectedInvoiceStatus = createSelector(
-  getInvoiceSliceState,
-  (state) => state.selectedInvoiceStatus
 );

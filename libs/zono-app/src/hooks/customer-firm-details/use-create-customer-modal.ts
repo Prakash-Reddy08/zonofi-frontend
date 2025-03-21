@@ -1,8 +1,8 @@
+import React from 'react';
 import { Ref, useEffect, useMemo, useState } from 'react';
-import { ErrorVariants, InputKeyboardType, MODAL_TYPES } from '../../types';
+import { InputKeyboardType, MODAL_TYPES } from '../../types';
 import {
   DivisionDaum,
-  clearSelectedCfaWithDivisions,
   dispatch,
   getAllSelectedItems,
   getDivisionListData,
@@ -16,11 +16,19 @@ import {
   updateShowDivisionIdsData,
   useAppSelector,
   useAssignTeamMemberOrCustomerMutation,
-  useCreateCustomerMutation,
   useLazyGetAllLocationsQuery,
   useLazyGetChannelMembersSentInviteQuery,
   useLazyGetDivisionsQuery,
   Location,
+  updateSelectedCfaDivisionDetails,
+  clearShowDivisionIds,
+  TeamMember,
+  useAddCustomersMutation,
+  ErrorVariants,
+  hideToast,
+  clearSelectedCfaWithDivisions,
+  getUserData,
+  useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
 import { Strings } from '../../constants';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
@@ -29,27 +37,28 @@ import {
   valueRequired,
   nameLenValidation,
 } from '@zonofi/common';
+import { useFocusEffect } from '@react-navigation/native';
 
 interface UseCreateCustomerModalParams {
   ref: Ref<BottomSheetModal>;
   hasDefaultCfas?: boolean;
-  onAddCustomerPress: () => void;
 }
 
 export const useCreateCustomerModal = ({
   ref,
   hasDefaultCfas = false,
-  onAddCustomerPress,
 }: UseCreateCustomerModalParams) => {
   // State
   const [modalType, setModalType] = useState(MODAL_TYPES.ADD_CUSTOMER);
-  const [cfasData, setCfasData] = useState([]);
+  const [cfasData, setCfasData] = useState<Location[]>([]);
   const [cfaDivisionData, setCfaDivisionData] = useState<Location[]>([]);
-  const [teamMemberData, setTeamMemeberData] = useState([]);
-  const [selectedTeamMemberData, SetSelectedTeamMemberData] = useState([]);
+  const [teamMemberData, setTeamMemeberData] = useState<TeamMember[]>([]);
+  const [selectedTeamMemberData, SetSelectedTeamMemberData] = useState<
+    Location[]
+  >([]);
   const [loading, setLoading] = useState(false);
   const [hasDefaultDivision, setHasDefaultDivision] = useState(false);
-
+  const [isMemberAssignedCalled, setIsMemberAssignedCalled] = useState(false);
   const [newCustomerInfo, setNewCustomerInfo] = useState({
     firmName: '',
     contactName: '',
@@ -65,15 +74,16 @@ export const useCreateCustomerModal = ({
   });
 
   // Hooks
-  const searchedKey = useAppSelector(getSearchKey);
+  const searchedKey = useAppSelector(getSearchKey) ?? '';
   const workspaceData = useAppSelector(getWorkspace);
+  const userData = useAppSelector(getUserData);
   const workspaceId = workspaceData.id;
 
   // API Queries
   const [fetchCFAsLoaction, fetchCFAsLoactionResponse] =
     useLazyGetAllLocationsQuery();
-  const [createCustomerAPI, createCustomerAPIResponse] =
-    useCreateCustomerMutation();
+  const [createCustomersAPI, createCustomersAPIResponse] =
+    useAddCustomersMutation();
   const [fetchTeamMembers, fetchTeamMembersResponse] =
     useLazyGetChannelMembersSentInviteQuery();
   const [assignTeamMember, assignTeamMemberResponse] =
@@ -83,6 +93,7 @@ export const useCreateCustomerModal = ({
   const allSelectedItems = useAppSelector(getAllSelectedItems);
   const divisionData = useAppSelector(getDivisionListData);
   const selectedCfaDivisions = useAppSelector(getSelectedCfaWithDivisions);
+  const loggedInUserType = useGetLoggedInUserType();
 
   const inputs = useMemo(
     () => [
@@ -133,8 +144,22 @@ export const useCreateCustomerModal = ({
   useEffect(() => {
     divisionsAPI({
       workspaceId,
+      isNoCache: true,
     });
   }, []);
+
+  useFocusEffect(
+    React.useCallback(() => {
+      setModalType(MODAL_TYPES.ADD_CUSTOMER);
+      return () => {
+        dispatch(updateSelectedCfaDivisionDetails([]));
+        dispatch(updateAllSelectedItem({}));
+        dispatch(clearSelectedCfaWithDivisions());
+        dispatch(clearShowDivisionIds());
+        setModalType(MODAL_TYPES.ADD_CUSTOMER);
+      };
+    }, [])
+  );
 
   useEffect(() => {
     if (modalType === MODAL_TYPES.CFA_DIVISION) {
@@ -142,10 +167,12 @@ export const useCreateCustomerModal = ({
         fetchCFAsLoaction({
           workspaceId,
           searchKey: searchedKey,
+          isNoCache: true,
         });
       } else {
         fetchCFAsLoaction({
           workspaceId,
+          isNoCache: true,
         });
       }
     }
@@ -168,7 +195,7 @@ export const useCreateCustomerModal = ({
       divisionsAPIResponse.data?.divisions
     ) {
       const divisionData = divisionsAPIResponse.data.divisions;
-      let showDivision = divisionData.some((item) => item.isDefault === true);
+      const showDivision = divisionData.some((item) => item.isDefault === true);
       setHasDefaultDivision(showDivision);
     }
   }, [divisionsAPIResponse]);
@@ -187,7 +214,7 @@ export const useCreateCustomerModal = ({
     if (fetchTeamMembersResponse.isSuccess && fetchTeamMembersResponse.data) {
       const teamMemberData = fetchTeamMembersResponse.data;
       const notTheAdminData = teamMemberData?.filter(
-        (item) => item.userType !== null
+        (item) => item.userType !== null && item.userId !== userData.id
       );
 
       if (searchedKey?.length > 2) {
@@ -195,14 +222,13 @@ export const useCreateCustomerModal = ({
           return (
             teamMember?.name
               ?.toLowerCase()
-              ?.includes(searchedKey.toLowerCase()) ||
+              ?.includes(searchedKey?.toLowerCase()) ||
             teamMember?.mobile?.includes(searchedKey) ||
             teamMember?.userType
               ?.toLowerCase()
-              ?.includes(searchedKey.toLowerCase())
+              ?.includes(searchedKey?.toLowerCase())
           );
         });
-
         setTeamMemeberData(filteredData);
       } else {
         setTeamMemeberData(notTheAdminData);
@@ -211,11 +237,17 @@ export const useCreateCustomerModal = ({
   }, [fetchTeamMembersResponse, searchedKey]);
 
   useEffect(() => {
-    if (createCustomerAPIResponse.isSuccess) {
+    if (
+      (createCustomersAPIResponse.data &&
+        createCustomersAPIResponse?.data?.createdCustomers?.length) ||
+      createCustomersAPIResponse?.data?.updatedCustomers?.length
+    ) {
+      const isNewUser =
+        createCustomersAPIResponse?.data?.createdCustomers?.length;
       dispatch(
         showToast({
           canDisplay: true,
-          message: Strings.USER_CREATED,
+          message: isNewUser ? Strings.USER_CREATED : Strings.USER_UPDATED,
           responseStatus: 'Success',
           type: ErrorVariants.SUCCESS,
         })
@@ -228,21 +260,39 @@ export const useCreateCustomerModal = ({
           mobile: '',
           customerCode: '',
         });
-        dispatch(updateAllSelectedItem({}));
-        setModalType(MODAL_TYPES.TEAM_MEMBER);
+
+        if (loggedInUserType === 'sales') {
+          //@ts-ignore
+          ref.current?.dismiss();
+          setModalType(MODAL_TYPES.ADD_CUSTOMER);
+        } else {
+          dispatch(updateAllSelectedItem({}));
+          setModalType(MODAL_TYPES.TEAM_MEMBER);
+        }
+
+        dispatch(hideToast());
       }, 1000);
-    } else if (createCustomerAPIResponse.isError) {
+    } else if (
+      createCustomersAPIResponse?.data?.errors ||
+      createCustomersAPIResponse.isError
+    ) {
       setLoading(false);
       dispatch(
         showToast({
           canDisplay: true,
-          message: Strings.SOMETHING_WENT_WRONG,
+          message:
+            createCustomersAPIResponse.data?.errors?.[0]?.message ??
+            createCustomersAPIResponse.data?.message ??
+            Strings.SOMETHING_WENT_WRONG,
           responseStatus: 'ERROR',
           type: ErrorVariants.DANGER,
         })
       );
+      setTimeout(() => {
+        dispatch(hideToast());
+      }, 2000);
     }
-  }, [createCustomerAPIResponse]);
+  }, [createCustomersAPIResponse]);
 
   useEffect(() => {
     if (assignTeamMemberResponse.isSuccess) {
@@ -254,24 +304,35 @@ export const useCreateCustomerModal = ({
           type: ErrorVariants.SUCCESS,
         })
       );
-      dispatch(updateAllSelectedItem({}));
-      dispatch(clearSelectedCfaWithDivisions());
+
       setTimeout(() => {
         setCfaDivisionData([]);
         SetSelectedTeamMemberData([]);
         //@ts-ignore
         ref.current?.dismiss();
-        onAddCustomerPress?.();
-        dispatch(
-          showToast({
-            canDisplay: true,
-            message: 'User Created Successfully',
-            responseStatus: 'Success',
-            type: ErrorVariants.SUCCESS,
-          })
-        );
         setModalType(MODAL_TYPES.ADD_CUSTOMER);
+        dispatch(hideToast());
       }, 1000);
+    } else if (
+      assignTeamMemberResponse?.data?.errors ||
+      assignTeamMemberResponse.isError
+    ) {
+      const errorMessage = assignTeamMemberResponse?.error?.data?.message
+        ?.message?.length
+        ? assignTeamMemberResponse?.error?.data?.message?.message?.join('\n')
+        : assignTeamMemberResponse?.error?.data?.message ||
+          Strings.SOMETHING_WENT_WRONG;
+      dispatch(
+        showToast({
+          canDisplay: true,
+          message: errorMessage,
+          responseStatus: 'Error',
+          type: ErrorVariants.DANGER,
+        })
+      );
+      setTimeout(() => {
+        dispatch(hideToast());
+      }, 2000);
     }
   }, [assignTeamMemberResponse]);
 
@@ -337,6 +398,29 @@ export const useCreateCustomerModal = ({
 
   const onAddCustomer = () => {
     setLoading(true);
+    const customerDetails = {
+      name: newCustomerInfo?.contactName,
+      companyName: newCustomerInfo?.firmName,
+      telephone: '091' + newCustomerInfo?.mobile,
+      customerCode: newCustomerInfo?.customerCode,
+    };
+
+    const handleApiCall = (
+      cfaData: { cfaCode: string; divisionCodes: { code: string }[] }[]
+    ) => {
+      const newCustomer = {
+        senderWorkspaceId: workspaceId,
+        phone: '091' + (newCustomerInfo?.mobile || ''),
+        customerDetails: customerDetails,
+        ...(cfaData.length > 0 ? { cfa: cfaData } : {}),
+      };
+
+      createCustomersAPI({
+        sellerWorkspaceId: workspaceId,
+        customers: [newCustomer],
+      });
+    };
+
     const newCfaData = selectedCfaDivisions.map((cfa) => ({
       cfaCode: cfa.fulfillmentLocationCode,
       divisionCodes: cfa.division
@@ -345,48 +429,6 @@ export const useCreateCustomerModal = ({
           code: division.code,
         })),
     }));
-
-    const customerDetails = {
-      telephone: '091' + newCustomerInfo?.mobile,
-      email: '',
-      CSTNumber: '',
-      gstin: '',
-      distributorCode: newCustomerInfo?.customerCode,
-      name: newCustomerInfo?.contactName,
-      companyName: newCustomerInfo?.firmName,
-      physicalAddress: {
-        address1: '',
-        address2: '',
-      },
-      shippingAddress: {
-        shippingAddress1: '',
-        shippingAddress2: '',
-        city: '',
-        state: '',
-        countryCode: 'IN',
-        pincode: '',
-      },
-      postalCode: '',
-      stateCode: '',
-      countryCode: 'IN',
-      cityName: '',
-      grossCreditLimit: 0,
-      creditLimitPeriod: 0,
-    };
-
-    const handleApiCall = (
-      cfaData: { cfaCode: string; divisionCodes: { code: string }[] }[]
-    ) => {
-      createCustomerAPI({
-        workspaceId: workspaceId as string,
-        body: {
-          senderWorkspaceId: workspaceId as string,
-          phone: '091' + (newCustomerInfo?.mobile || ''),
-          customerDetails,
-          cfa: cfaData,
-        },
-      });
-    };
 
     const hasValidCfaData =
       newCfaData.length > 0 &&
@@ -412,12 +454,30 @@ export const useCreateCustomerModal = ({
   };
 
   const onSaveTeamMember = () => {
-    const newAssignedTeam = selectedTeamMemberData.map((member) => member.id);
+    const newAssignedTeam = selectedTeamMemberData.map((member) => member?.id);
+    const isNewUser =
+      createCustomersAPIResponse?.data?.createdCustomers?.length;
+    const inviteId =
+      createCustomersAPIResponse?.data?.[
+        isNewUser ? 'createdCustomers' : 'updatedCustomers'
+      ]?.[0]?.inviteId;
+
     assignTeamMember({
       workspaceId: workspaceId,
-      customerIds: [createCustomerAPIResponse?.data?.customer?.id],
+      customerIds: [inviteId],
       teamMemberIds: newAssignedTeam,
     });
+    setIsMemberAssignedCalled(true);
+  };
+
+  const onAssignMemberLeftPress = () => {
+    //@ts-ignore
+    ref?.current?.close();
+    setTimeout(() => {
+      SetSelectedTeamMemberData([]);
+      setIsMemberAssignedCalled(false);
+      setModalType(MODAL_TYPES.ADD_CUSTOMER);
+    }, 100);
   };
 
   return {
@@ -449,7 +509,9 @@ export const useCreateCustomerModal = ({
     selectedTeamMemberData,
     onSaveTeamMember,
     assignTeamMemberResponse,
-    createCustomerAPIResponse,
+    createCustomersAPIResponse,
     hasDefaultDivision,
+    isMemberAssignedCalled,
+    onAssignMemberLeftPress,
   };
 };

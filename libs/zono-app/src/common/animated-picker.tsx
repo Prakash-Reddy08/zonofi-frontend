@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { View, StyleProp, ViewStyle, ColorValue } from 'react-native';
 import Animated, {
   Easing,
@@ -22,6 +22,8 @@ interface AnimatedPickerProps {
   labeltextColor?: ColorValue;
   borderColor?: ColorValue;
   valueType?: string;
+  labelType?: string;
+  mode?: 'dropdown' | 'dialog';
 }
 
 export const AnimatedPicker: React.FC<AnimatedPickerProps> = ({
@@ -35,6 +37,8 @@ export const AnimatedPicker: React.FC<AnimatedPickerProps> = ({
   borderColor = colors['lightTheme'].textSecondary,
   labelTextStyle = globalStyles.ttHovesBold10.fontFamily,
   valueType = 'name',
+  labelType = 'name',
+  mode,
 }) => {
   const animatedShared = useSharedValue(0);
   const [heights, setHeights] = React.useState({
@@ -95,6 +99,7 @@ export const AnimatedPicker: React.FC<AnimatedPickerProps> = ({
           onValueChange={(itemValue) => {
             onValueChange(itemValue);
           }}
+          mode={mode}
           style={[
             globalStyles.ttHovesMedium16,
             globalStyles.height50,
@@ -114,7 +119,7 @@ export const AnimatedPicker: React.FC<AnimatedPickerProps> = ({
           {dataList.map((stateItem) => (
             <Picker.Item
               key={stateItem.id}
-              label={stateItem.name}
+              label={stateItem[labelType]}
               value={stateItem[valueType]}
               style={[
                 globalStyles.ttHovesMedium16,

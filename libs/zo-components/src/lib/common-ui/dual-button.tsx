@@ -1,6 +1,13 @@
 import { Button } from '@mui/material';
 import React, { useContext } from 'react';
-import { ThemeContext } from '@zonofi/shared';
+import {
+  Font,
+  SHARED_SVGS,
+  ThemeContext,
+  CustomSvg,
+  LoadingSpinner,
+} from '@zonofi/shared';
+import Icon from 'react-native-easy-icon';
 
 interface ButtonProps {
   /**
@@ -39,42 +46,83 @@ interface ButtonProps {
   border?: string;
   borderRadius?: string;
   icon?: any;
-  styles?:  React.CSSProperties;
+  styles?: React.CSSProperties;
+  font?: 'regular' | 'semibold' | 'bold';
+  isLoading?: boolean;
+  loadingText?: string;
 }
 
 interface DualButtonProps {
   primary: ButtonProps;
   secondary?: ButtonProps;
+  showArrow?: boolean;
+  buttonStyles?: React.CSSProperties;
 }
 
 export const DualButton = (props: DualButtonProps) => {
   const { primary, secondary = null } = props;
   const { theme } = useContext(ThemeContext);
+  const font =
+    primary.font === 'regular'
+      ? theme.fontConfig.regular
+      : primary.font === 'semibold'
+      ? theme.fontConfig.semiBold
+      : theme.fontConfig.bold;
   return (
-    <div style={{ display: 'flex', gap: '12px' }}>
+    <div
+      style={{
+        display: 'flex',
+        gap: '12px',
+        ...(props?.buttonStyles ? props?.buttonStyles : {}),
+      }}
+    >
+      {/* {primary.isLoading  && <LoadingSpinner size={'small'} /> } */}
+      {/* uploading customers */}
       <Button
         onClick={() => {
           primary.onClick();
         }}
         style={{
-          ...theme.fontConfig.regular,
+          ...(primary.font ? font : theme.fontConfig.regular),
           fontSize: primary.fontSize || '14px',
           color: primary.fontColor || 'white',
-          padding: '4px 12px',
-          ...(primary.height ? {height: primary.height}: {}),
-          width: primary.width || '150px',
+          padding: '8px 12px',
+          ...(primary.height ? { height: primary.height } : {}),
+          width: primary.width || 'auto',
           borderRadius: primary.borderRadius || '8px',
           backgroundColor: primary.backgroundColor || '#32A7E8',
           boxShadow: 'none',
           textTransform: 'capitalize',
           border: primary.border,
-          ...(primary?.styles ? primary?.styles: {}),
-    
+          ...(primary?.styles ? primary?.styles : {}),
         }}
         disabled={primary.disabled}
+        endIcon={
+          props?.showArrow && (
+            <div style={{ marginLeft: 4, marginTop: 3 }}>
+              <CustomSvg
+                svg={SHARED_SVGS?.Right}
+                colors={{
+                  fill: '#fff',
+                }}
+              />
+            </div>
+          )
+        }
       >
-        {primary.icon && primary.icon} 
-        {primary.text}
+        {primary.isLoading ? (
+          <div style={{ display: 'flex', alignItems: 'center' }}>
+            <LoadingSpinner size={'small'} />
+            <div style={{ ...theme.fontConfig.regular, fontSize: 14 }}>
+              {primary?.loadingText}
+            </div>
+          </div>
+        ) : (
+          <>
+            {primary.icon && primary.icon}
+            {primary.text}
+          </>
+        )}
       </Button>
       {secondary && (
         <Button
@@ -83,17 +131,18 @@ export const DualButton = (props: DualButtonProps) => {
             ...theme.fontConfig.regular,
             fontSize: secondary.fontSize || '14px',
             color: secondary.fontColor || 'white',
-            padding: '4px 12px',
-            width: secondary.width || '150px',
+            padding: '8px 12px',
+            width: secondary.width || 'auto',
             borderRadius: primary.borderRadius || '8px',
             backgroundColor: secondary.backgroundColor || '#DCDFE4',
             boxShadow: 'none',
             textTransform: 'capitalize',
             border: secondary.border,
-            ...(secondary?.styles ? primary?.styles: {}),
+            ...(secondary?.styles ? primary?.styles : {}),
           }}
           disabled={secondary.disabled}
         >
+          {secondary.icon && secondary.icon}
           {secondary.text}
         </Button>
       )}

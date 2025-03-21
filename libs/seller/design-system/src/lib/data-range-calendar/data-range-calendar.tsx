@@ -130,6 +130,7 @@ export const DateRangeCalendar: React.FC<DateRangeCalenderProps> = ({
           height: 467,
           width: 705,
         }}
+        className="seller-design-system-date-range-calendar"
       >
         <View
           style={{

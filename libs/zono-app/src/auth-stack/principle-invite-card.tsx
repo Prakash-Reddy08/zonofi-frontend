@@ -1,16 +1,13 @@
 import React from 'react';
 import { View, TouchableOpacity, Image } from 'react-native';
-import {
-  Avatar,
-  SVGS,
-  Strings,
-  colors,
-  getFormattedName,
-  globalStyles,
-} from '@zonofi/zono-app';
 import { Divider } from 'react-native-paper';
 import { PrincipalInvite } from '@zonofi/seller-rtk-store';
-import { Text } from '../common';
+import { Avatar, Text } from '../common';
+import { titleTruncate } from '@zonofi/common';
+import { colors, globalStyles } from '../styles';
+import { getFormattedName } from '../helpers';
+import { Strings } from '../constants';
+import { SVGS } from '../assets';
 
 interface InviteItem extends PrincipalInvite {
   selected?: boolean;
@@ -19,8 +16,8 @@ interface InviteItem extends PrincipalInvite {
 interface InviteCardProps {
   item: InviteItem;
   index: number;
-  onViewDetailsPress?: (item: any) => void;
-  onConnectNow: (item: any) => void;
+  onViewDetailsPress?: (item: InviteItem) => void;
+  onConnectNow: (item: InviteItem) => void;
 }
 const IMAGE_DIMENTION = 60;
 
@@ -65,7 +62,12 @@ export const PrincipalInviteCard: React.FC<InviteCardProps> = ({
           >
             {`${Strings.ID} `}
             <Text style={{ color: colors['lightTheme'].textSecondary }}>
-              {item?.customerDetails?.distributorCode}
+              {titleTruncate(
+                getFormattedName(
+                  String(item?.customerDetails?.distributorCode)
+                ),
+                30
+              )}
             </Text>
           </Text>
         </View>
@@ -111,7 +113,7 @@ export const PrincipalInviteCard: React.FC<InviteCardProps> = ({
 
             <TouchableOpacity
               activeOpacity={0.7}
-              onPress={() => onViewDetailsPress(item)}
+              onPress={() => onViewDetailsPress?.(item)}
             >
               <Text
                 style={[

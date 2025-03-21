@@ -2,42 +2,30 @@ import React, { useState, useEffect } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { Sidebar } from '../sidebar/sidebar';
 import { Companies } from '../companies/companies';
-import './home.scss';
 import { Settings } from '../settings/settings';
 import { Products } from '../products/products';
 import { Customers } from '../customers/customers';
 import { Synchistory } from '../sync-history/sync-history';
-import {
-  getWorkspaceId,
-  useAppSelector,
-  useListErpUploadsMutation,
-} from '@zonofi/sync-store';
+import { Invoices } from '../invoices/invoices';
+import { Ledger } from '../ledgers/ledger';
+import { PriceList } from '../pricelist/pricelist';
+import { SalesOrder } from '../sales-order/salesOrder';
+import { getSelectedErpType, useAppSelector } from '@zonofi/sync-store';
 
-import { Vouchers } from "../vouchers/vouchers"
-export const Home = () => {
+import { Vouchers } from '../vouchers/vouchers';
+import { SettingInstructions } from '../setting-instructions/setting-instructions';
+import './home.scss';
+
+export const Home: React.FC = () => {
   const [currScreen, setCurrScreen] = useState<string>('settings');
-  const [isCustomSetup, setIsCustomSetup] = useState<boolean>(false);
+  const erpSystemCode = useAppSelector(getSelectedErpType);
   const location = useLocation();
   const navigate = useNavigate();
 
-  const workspaceId = useAppSelector(getWorkspaceId);
-  const [listHistory, listHistoryResponse] = useListErpUploadsMutation();
-  useEffect(() => {
-    listHistory({
-      workspaceId: workspaceId,
-      params: {
-        pageNo: 1,
-        pageSize: 20,
-      },
-    });
-  }, []);
-
   useEffect(() => {
     const params = new URLSearchParams(location.search);
-    const screen = params.get('screen') || 'settings';
-
-    setCurrScreen(screen);
-    setIsCustomSetup(screen === 'customSetup' || screen === 'tallySyncSetup');
+    const erpSystemCode = params.get('screen') || 'settings';
+    setCurrScreen(erpSystemCode);
   }, [location]);
 
   const handleScreenChange = (screen: string) => {
@@ -46,6 +34,33 @@ export const Home = () => {
   };
 
   const renderScreen = () => {
+    if (erpSystemCode === 'CUSTOM') {
+      switch (currScreen) {
+        case 'companies':
+          return <Companies />;
+        case 'syncHistory':
+          return <Synchistory />;
+        case 'products':
+          return <Products />;
+        case 'customers':
+          return <Customers />;
+        case 'vouchers':
+          return <Vouchers />;
+        case 'settings':
+          return <SettingInstructions />;
+        case 'invoices':
+          return <Invoices />;
+        case 'ledgers':
+          return <Ledger />;
+        case 'pricelist':
+          return <PriceList />;
+        case 'salesOrders':
+          return <SalesOrder />;
+        default:
+          return <SettingInstructions />;
+      }
+    }
+
     switch (currScreen) {
       case 'companies':
         return <Companies />;
@@ -57,12 +72,20 @@ export const Home = () => {
         return <Customers />;
       case 'vouchers':
         return <Vouchers />;
+      case 'settings':
+        return <Settings />;
+      case 'invoices':
+        return <Invoices />;
+      case 'ledgers':
+        return <Ledger />;
+      case 'pricelist':
+        return <PriceList />;
+      case 'salesOrders':
+        return <SalesOrder />;
       default:
         return <Settings />;
     }
   };
-
-  console.log('workspaceId: ', workspaceId);
 
   return (
     <div className="home_mainSection">

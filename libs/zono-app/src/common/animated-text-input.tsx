@@ -1,8 +1,8 @@
-import React, { Ref, forwardRef } from 'react';
+import React, { Ref, forwardRef, useState } from 'react';
 import {
   Pressable,
   StyleProp,
-  TextInput,
+  TextInput as RNTextInput,
   View,
   ViewStyle,
   Platform,
@@ -23,6 +23,7 @@ import { TextInputMaskOptionProp } from 'react-native-masked-text';
 import { isUndefined } from 'lodash';
 import { Text } from './text';
 import { ValidationRule, useInput } from '@zonofi/common';
+import Icon from 'react-native-easy-icon';
 
 interface AnimatedTextInputProps {
   label: string;
@@ -55,6 +56,11 @@ interface AnimatedTextInputProps {
   prefixTextStyle?: StyleProp<TextStyle>;
   checkFocus?: boolean;
   displayErrorTop?: TextStyle;
+  leftIcon?: React.ReactNode;
+  isLeftIcon?: boolean;
+  placeholder?: string;
+  placeholderTextColor?: ColorValue;
+  needErrorIcon?: boolean;
 }
 
 export const AnimatedTextInput = forwardRef(
@@ -90,9 +96,15 @@ export const AnimatedTextInput = forwardRef(
       prefixTextStyle,
       checkFocus = true,
       displayErrorTop,
+      leftIcon,
+      isLeftIcon = false,
+      placeholder = '',
+      placeholderTextColor,
+      needErrorIcon,
     } = props;
 
     const animatedShared = useSharedValue(0);
+    const [isFocused, setIsFocused] = useState(false);
 
     const [heights, setHeights] = React.useState({
       containerHeight: 0,
@@ -107,7 +119,7 @@ export const AnimatedTextInput = forwardRef(
       }
     };
 
-    const textRef = React.useRef<TextInput>(null);
+    const textRef = React.useRef<RNTextInput>(null);
 
     React.useEffect(() => {
       if (autofocus) {
@@ -132,27 +144,29 @@ export const AnimatedTextInput = forwardRef(
     }));
 
     const onFocus = () => {
+      setIsFocused(true);
       animatedShared.value = withTiming(1, {
         duration: 250,
         easing: Easing.linear,
       });
-      textRef.current.focus();
+      textRef.current?.focus();
     };
 
     const onBlur = () => {
+      setIsFocused(false);
       if (!textRef?.current?.props?.value && !text) {
         animatedShared.value = withTiming(0, {
           duration: 250,
           easing: Easing.linear,
         });
-        textRef.current.blur();
+        textRef.current?.blur();
       }
     };
 
     const animatedStyle = {
       animatedText: useAnimatedStyle(() => {
         const topVal =
-          heights.containerHeight / 2 - heights.labelHeight / 2 + 12;
+          heights.containerHeight / 2 - heights.labelHeight / 2 + 15;
         return {
           top: interpolate(animatedShared.value, [0, 1], [topVal, -6]),
           fontSize: interpolate(animatedShared.value, [0, 1], [16, 10]),
@@ -169,7 +183,7 @@ export const AnimatedTextInput = forwardRef(
     };
 
     const onClear = () => {
-      textRef.current.clear();
+      textRef.current?.clear();
     };
 
     const checkTheValue = (text: string) => {
@@ -201,6 +215,7 @@ export const AnimatedTextInput = forwardRef(
             },
           ]}
         >
+          {isLeftIcon && leftIcon}
           {prefix && (!checkFocus || textRef?.current?.isFocused()) && (
             <Text
               style={
@@ -214,7 +229,7 @@ export const AnimatedTextInput = forwardRef(
               {prefix}
             </Text>
           )}
-          <TextInput
+          <RNTextInput
             ref={textRef}
             onSubmitEditing={onSubmitEditing}
             value={text}
@@ -243,6 +258,9 @@ export const AnimatedTextInput = forwardRef(
             cursorColor={colors['lightTheme'].textPrimary}
             multiline={multiline}
             autoFocus={autofocus}
+            placeholder={isFocused ? placeholder : ''}
+            placeholderTextColor={placeholderTextColor}
+            allowFontScaling={false}
           />
           {requireCount && (
             <Text
@@ -254,17 +272,30 @@ export const AnimatedTextInput = forwardRef(
           )}
         </View>
         {displayError && errors.length > 0 && (
-          <Text
-            style={[
-              globalStyles.ttHovesRegular12,
-              displayErrorTop ? displayErrorTop : globalStyles.mT8,
-              globalStyles.textAlignCenter,
-              { color: colors['lightTheme'].red },
-              errorTextStyle,
-            ]}
-          >
-            {errors}
-          </Text>
+          <View style={[globalStyles.flexRowAlCenter]}>
+            {needErrorIcon && (
+              <Icon
+                type={'antdesign'}
+                name={'exclamationcircleo'}
+                style={[
+                  { color: colors['lightTheme'].red },
+                  globalStyles.mR4,
+                  globalStyles.mT3,
+                ]}
+              />
+            )}
+            <Text
+              style={[
+                globalStyles.ttHovesRegular12,
+                displayErrorTop ? displayErrorTop : globalStyles.mT8,
+                globalStyles.textAlignCenter,
+                { color: colors['lightTheme'].red },
+                errorTextStyle,
+              ]}
+            >
+              {errors}
+            </Text>
+          </View>
         )}
         <Pressable onPress={onFocus} style={[globalStyles.posAbsolute]}>
           <Animated.Text
@@ -272,7 +303,7 @@ export const AnimatedTextInput = forwardRef(
               animatedStyle.animatedText,
               {
                 backgroundColor: 'white',
-                left: 12,
+                left: isLeftIcon && !textRef?.current?.isFocused() ? 40 : 12,
                 color:
                   errors.length > 0
                     ? colors['lightTheme'].darkRed

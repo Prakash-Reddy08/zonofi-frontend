@@ -10,7 +10,6 @@ import {
   updateSelectedPrincipal,
   useAppSelector,
   useCreateThreadMutation,
-  useGetLoggedInUserType,
   useLazySearchThreadsQuery,
 } from '@zonofi/seller-rtk-store';
 import { Strings, ZONOAPPROUTES } from '../constants';
@@ -21,19 +20,11 @@ import {
   ThreadDetailSection,
   ThreadSectionProps,
 } from './thread-detail-section';
-import { InviteUserType } from '../types';
 import { useGetChannelDetails } from '@zonofi/chats-common';
+import { useNavigation } from '@react-navigation/native';
 
-interface ThreadSearchViewProps {
-  navigation: any;
-  closeSearch: () => void;
-  onPressAddCustomer: () => void;
-}
-export const ThreadSearchView: React.FC<ThreadSearchViewProps> = ({
-  navigation,
-  closeSearch,
-  onPressAddCustomer,
-}) => {
+export const ThreadSearchView: React.FC = () => {
+  const navigation = useNavigation();
   const [loadingUserId, setLoadingUserId] = useState<string | null>(null);
   const [loader, setLoader] = useState(false);
   const [fetchSearchThreads, searchThreadsRes] = useLazySearchThreadsQuery();
@@ -50,10 +41,6 @@ export const ThreadSearchView: React.FC<ThreadSearchViewProps> = ({
       setLoadingUserId('');
     },
   });
-  const loggedInUserType = useGetLoggedInUserType();
-  const isPrincipalOrIsCfa =
-    loggedInUserType === InviteUserType.PRINCIPAL ||
-    loggedInUserType === InviteUserType.CFA_LOWER;
 
   const onCreateThread = (inviteId: string) => {
     setLoader(true);
@@ -71,9 +58,10 @@ export const ThreadSearchView: React.FC<ThreadSearchViewProps> = ({
   }, [searchKey]);
 
   const customerThreadsCount =
-    searchThreadsRes.data?.customerThread?.length || 0;
-  const threadsCount = searchThreadsRes.data?.threads.length || 0;
-  const membersCount = searchThreadsRes.data?.members.length || 0;
+    searchThreadsRes.data?.customerThreads?.length || 0;
+  const threadsCount =
+    searchThreadsRes.data?.groupsAndIssueThreads?.length || 0;
+  const membersCount = searchThreadsRes.data?.teamMembers?.length || 0;
   const sellerWorkspaceId =
     selectedPrincipal?.principalWorkspaceId || workspaceId;
 
@@ -96,36 +84,14 @@ export const ThreadSearchView: React.FC<ThreadSearchViewProps> = ({
       );
     }
     //@ts-ignore
-    navigation.navigate(ZONOAPPROUTES.THREADS_STACK, {
-      screen: ZONOAPPROUTES.CONVERSATION_SCREEN,
-    });
+    navigation.navigate(ZONOAPPROUTES.CONVERSATION_SCREEN);
     setLoader(false);
     setLoadingUserId('');
   };
 
-  const addCustomer = {
-    leftIcon: (
-      <Avatar
-        size={24}
-        styles={[
-          globalStyles.mL10,
-          {
-            backgroundColor: colors['lightTheme'].brandiesBlue,
-          },
-        ]}
-        icon={'plus'}
-        iconColor={colors['lightTheme'].white}
-      />
-    ),
-    textColor: colors['lightTheme'].brandiesBlue,
-    descText: Strings.CUSTOMER_ADD,
-    showRightIcon: false,
-    onPress: onPressAddCustomer,
-  };
-
   const customerSearch: ThreadDetailItemProps[] = React.useMemo(
     () => [
-      ...(searchThreadsRes.data?.customerThread?.map((thread) => ({
+      ...(searchThreadsRes.data?.customerThreads?.map((thread) => ({
         leftIcon: (
           <Avatar
             size={42}
@@ -148,13 +114,12 @@ export const ThreadSearchView: React.FC<ThreadSearchViewProps> = ({
           loadingUserId ===
             (thread?.channelId ? thread.channelId : thread.inviteId),
       })) || []),
-      ...(isPrincipalOrIsCfa ? [addCustomer] : []),
     ],
     [searchThreadsRes.data, loader]
   );
 
   const threadSearch: ThreadDetailItemProps[] =
-    searchThreadsRes.data?.threads?.map((thread) => ({
+    searchThreadsRes.data?.groupsAndIssueThreads?.map((thread) => ({
       leftIcon: (
         <Avatar
           size={42}
@@ -171,7 +136,7 @@ export const ThreadSearchView: React.FC<ThreadSearchViewProps> = ({
     })) || [];
 
   const memberSearch: ThreadDetailItemProps[] =
-    searchThreadsRes.data?.members?.map((thread) => ({
+    searchThreadsRes.data?.teamMembers?.map((thread) => ({
       leftIcon: (
         <Avatar
           size={42}
@@ -179,12 +144,12 @@ export const ThreadSearchView: React.FC<ThreadSearchViewProps> = ({
             marginHorizontal: 0,
             backgroundColor: colors['lightTheme'].cerulean,
           }}
-          title={thread?.firstName}
+          title={thread?.userFirstName}
         />
       ),
-      descText: thread?.firstName || '-',
-      onPress: () => onCreateThread(String(thread?.teamMemberId)),
-      isloading: loader && loadingUserId === thread?.teamMemberId,
+      descText: thread?.userFirstName || '-',
+      onPress: () => onCreateThread(String(thread?.inviteId)),
+      isloading: loader && loadingUserId === thread?.inviteId,
     })) || [];
 
   const searchListData: ThreadSectionProps[] =
@@ -206,6 +171,7 @@ export const ThreadSearchView: React.FC<ThreadSearchViewProps> = ({
   React.useEffect(() => {
     if (threadResponse?.isSuccess) {
       setLoader(false);
+      // @ts-ignore
       navigation.navigate(ZONOAPPROUTES.CONVERSATION_SCREEN);
     }
   }, [threadResponse, loader]);

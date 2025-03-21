@@ -26,6 +26,7 @@ import { usePubNub } from 'pubnub-react';
 import { usePublishMessage } from '@zonofi/chats-common';
 import { MessagePayload, MessageType } from '@zonofi/common';
 import { DrawerHeader } from '../drawer-header';
+import './styles.scss';
 
 interface ChatDrawerForSendTemplateProps {
   publishMessage: (
@@ -34,47 +35,55 @@ interface ChatDrawerForSendTemplateProps {
     text?: string
   ) => void;
 }
-function parseTemplate(templateName) {
+
+function parseTemplate(templateName: string) {
   // Replace underscores with spaces and split the string into an array of words
   const words = templateName.split('_');
 
   // Capitalize the first letter of each word
   const capitalizedWords = words.map(
-    (word) => word.charAt(0).toUpperCase() + word.slice(1)
+    (word: string) => word.charAt(0).toUpperCase() + word.slice(1)
   );
 
   // Join the words back together with spaces
   return capitalizedWords.join(' ');
 }
 
-const AccordionNonExpandDefault: React.FC<{
+interface AccordionNonExpandDefaultProps {
   item: WhatsappTemplateData;
-  setSelectedTemplate: any;
-  selectedTemplate: any;
-}> = ({ item, setSelectedTemplate, selectedTemplate }) => {
+  setSelectedTemplate: React.Dispatch<React.SetStateAction<string>>;
+  selectedTemplate: string;
+}
+
+const AccordionNonExpandDefault: React.FC<AccordionNonExpandDefaultProps> = ({
+  item,
+  setSelectedTemplate,
+  selectedTemplate,
+}) => {
   const { theme } = useContext(ThemeContext);
 
   const previewArray: string[] = [];
 
-  const str = item?.components[0]?.text;
+  const str = item?.components[0]?.text || '';
   const placeHolderArray = item?.components?.[0]?.example?.body_text?.[0] || [];
 
-  str.split('\n').forEach((line, index) => {
-    line.split(/(\{\{\d+\}\})/).forEach((part, index) => {
+  str.split('\n').forEach((line) => {
+    line.split(/(\{\{\d+\}\})/).forEach((part) => {
       // Check if the part matches the pattern {{number}}
-      if (part.match(/\{\{\d+\}\}/)) {
-        // If it matches, render it as a separate component
-        const number = Number(part.match(/\d+/)?.[0]);
-
-        placeHolderArray[number - 1] &&
+      const match = part.match(/\{\{\d+\}\}/);
+      if (match) {
+        const number = Number(match[0].match(/\d+/)?.[0]);
+        if (placeHolderArray[number - 1]) {
           previewArray.push(placeHolderArray[number - 1]);
+        }
       } else {
         previewArray.push(part);
       }
     });
   });
+
   return (
-    <div style={{ marginBottom: 16 }}>
+    <div className="accordion-container">
       <Accordion
         expanded={item?.name === selectedTemplate}
         onClick={() => setSelectedTemplate(item?.name)}
@@ -88,50 +97,19 @@ const AccordionNonExpandDefault: React.FC<{
               size={20}
             />
           }
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'flex-start',
-            border: '1px #DFE0E0 solid',
-            borderRadius: 8,
-          }}
+          className="accordion-summary"
         >
-          {/* <ExpandMoreIcon style={{ color: '#4481B4' }} /> */}
-          <div
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              flexDirection: 'row',
-            }}
-          >
+          <div className="accordion-summary-content">
             <img
-              style={{ paddingRight: 16 }}
+              className="checkbox-icon"
               src={SHARED_SVGS.ChechBoxGreySVG}
+              alt=""
             />
-            <div
-              style={{
-                display: 'flex',
-                flexDirection: 'column',
-                alignItems: 'flex-start',
-              }}
-            >
-              <div
-                style={{
-                  fontSize: 16,
-                  color: '#1D1D22',
-                  ...theme.fontConfig.semiBold,
-                }}
-              >
+            <div className="text-content">
+              <div className="template-name primary-font-semibold">
                 {parseTemplate(item?.name)}
               </div>
-
-              <div
-                style={{
-                  fontSize: 12,
-                  color: '#676769',
-                  ...theme.fontConfig.regular,
-                }}
-              >
+              <div className="template-preview">
                 <CustomEllipsis
                   content={previewArray.join('')}
                   underline={false}
@@ -143,33 +121,24 @@ const AccordionNonExpandDefault: React.FC<{
           </div>
         </AccordionSummary>
 
-        <AccordionDetails
-          style={{
-            textAlign: 'left',
-            backgroundColor: 'white',
-            padding: 20,
-            borderRight: '2px #6BBE4E solid',
-            borderBottom: '2px #6BBE4E solid',
-            borderLeft: '2px #6BBE4E solid',
-          }}
-        >
-          <div
-            style={{ background: '#ECF0F4', padding: 24, borderRadius: 8 }}
-          ></div>
+        <AccordionDetails className="accordion-details">
+          <div className="accordion-details-content"></div>
         </AccordionDetails>
       </Accordion>
     </div>
   );
 };
 
-const AccordionExpandDefault: React.FC<{
-  item: any;
-  setSelectedTemplate: any;
-  selectedTemplate: any;
-  createPayload: any;
-  setInputValue: any;
-  inputValues: any;
-}> = ({
+interface AccordionExpandDefaultProps {
+  item: WhatsappTemplateData;
+  setSelectedTemplate: (templateName: string) => void;
+  selectedTemplate: string;
+  createPayload: () => void;
+  setInputValue: (value: string, name: string, number: string) => void;
+  inputValues: Record<string, string>;
+}
+
+const AccordionExpandDefault: React.FC<AccordionExpandDefaultProps> = ({
   item,
   setSelectedTemplate,
   selectedTemplate,
@@ -179,7 +148,7 @@ const AccordionExpandDefault: React.FC<{
 }) => {
   const { theme } = useContext(ThemeContext);
 
-  const str = item.components[0]?.text;
+  const str = item.components[0]?.text ?? '';
 
   // Split the string into lines and handle components enclosed within double curly braces
   const parts = str.split('\n').map((line, index) => {
@@ -190,24 +159,18 @@ const AccordionExpandDefault: React.FC<{
         const number = part.match(/\d+/)?.[0];
         return (
           <input
-            value={inputValues[`${item.name}_${number}`]}
-            onChange={(e) => setInputValue(e.target.value, item.name, number)}
-            style={{
-              background: '#ECF0F4',
-              border: '1px #29346280 solid',
-              borderRadius: 6,
-              ...theme.fontConfig.regular,
-            }}
+            key={index}
+            value={inputValues[`${item.name}_${number}`] ?? ''}
+            onChange={(e) =>
+              setInputValue(e.target.value, item.name, number ?? '')
+            }
+            className="custom-input primary-font-regular "
           />
         );
       } else {
         // If it doesn't match, return it as a text
         return (
-          <span
-            style={{
-              ...theme.fontConfig.regular,
-            }}
-          >
+          <span key={index} className="custom-text primary-font-regular ">
             {part}
           </span>
         );
@@ -222,17 +185,18 @@ const AccordionExpandDefault: React.FC<{
     );
   });
   const previewArray: string[] = [];
-  const placeHolderArray = item.components[0]?.example.body_text?.[0] || [];
+  const placeHolderArray = item?.components?.[0]?.example?.body_text?.[0] || [];
 
-  str.split('\n').forEach((line, index) => {
-    line.split(/(\{\{\d+\}\})/).forEach((part, index) => {
-      // Check if the part matches the pattern {{number}}
+  str.split('\n').forEach((line) => {
+    line.split(/(\{\{\d+\}\})/).forEach((part) => {
       if (part.match(/\{\{\d+\}\}/)) {
-        // If it matches, render it as a separate component
-        const number = part.match(/\d+/)[0];
-
-        placeHolderArray[number - 1] &&
-          previewArray.push(placeHolderArray[number - 1]);
+        const number = part.match(/\d+/)?.[0];
+        if (number) {
+          const idx = parseInt(number, 10) - 1;
+          if (placeHolderArray[idx]) {
+            previewArray.push(placeHolderArray[idx]);
+          }
+        }
       } else {
         previewArray.push(part);
       }
@@ -240,7 +204,7 @@ const AccordionExpandDefault: React.FC<{
   });
 
   return (
-    <div style={{ marginBottom: 16 }}>
+    <div className="accordion-wrapper">
       <Accordion expanded={item.name === selectedTemplate}>
         <AccordionSummary
           onClick={() => setSelectedTemplate('')}
@@ -252,53 +216,19 @@ const AccordionExpandDefault: React.FC<{
               size={20}
             />
           }
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'flex-start',
-            borderRadius: '8px 8px 0px 0px',
-            borderRight: '2px #6BBE4E solid',
-            borderTop: '2px #6BBE4E solid',
-            borderLeft: '2px #6BBE4E solid',
-            borderBottom: '1px #DFE0E0 solid',
-          }}
+          className="accordion-summary-item"
         >
-          <div
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              flexDirection: 'row',
-            }}
-          >
+          <div className="accordion-content">
             <img
-              style={{ paddingRight: 16 }}
+              className="checkbox-image"
               src={SHARED_SVGS.CheckBoxGreenSVG}
+              alt=""
             />
-            <div
-              style={{
-                display: 'flex',
-                flexDirection: 'column',
-                alignItems: 'flex-start',
-              }}
-            >
-              <div
-                style={{
-                  fontSize: 16,
-                  color: '#1D1D22',
-                  ...theme.fontConfig.semiBold,
-                }}
-              >
+            <div className="accordion-info">
+              <div className="accordion-title primary-font-semibold">
                 {parseTemplate(item.name)}
               </div>
-
-              <div
-                style={{
-                  fontSize: 12,
-                  color: '#676769',
-                  ...theme.fontConfig.regular,
-                  // visibility: 'hidden',
-                }}
-              >
+              <div className="accordion-preview primary-font-regular ">
                 <CustomEllipsis
                   content={previewArray.join('')}
                   underline={false}
@@ -310,40 +240,14 @@ const AccordionExpandDefault: React.FC<{
           </div>
         </AccordionSummary>
 
-        <AccordionDetails
-          style={{
-            textAlign: 'left',
-            backgroundColor: 'white',
-            padding: 20,
-            borderRight: '2px #6BBE4E solid',
-            borderBottom: '2px #6BBE4E solid',
-            borderLeft: '2px #6BBE4E solid',
-            borderRadius: '0px 0px 8px 8px',
-          }}
-        >
-          <div
-            style={{
-              background: '#ECF0F4',
-              padding: 24,
-              borderRadius: 8,
-              // display: 'flex',
-              // flexDirection: 'row',
-            }}
-          >
-            {parts}
-          </div>
+        <AccordionDetails className="accordion-details-content">
+          <div className="accordion-details-wrapper">{parts}</div>
           <Button
             onClick={createPayload}
             variant="contained"
+            className="send-button"
             style={{
-              marginTop: 8,
-              backgroundColor: '#4481B4',
-              borderRadius: 54,
               ...theme.fontConfig.semiBold,
-              fontSize: 14,
-              padding: 2,
-              paddingLeft: 16,
-              paddingRight: 16,
             }}
           >
             Send Message
@@ -353,6 +257,7 @@ const AccordionExpandDefault: React.FC<{
     </div>
   );
 };
+
 export const ChatDrawerForSendTemplate: React.FC<
   ChatDrawerForSendTemplateProps
 > = () => {
@@ -402,14 +307,20 @@ export const ChatDrawerForSendTemplate: React.FC<
     const parameterData = [];
     Object.keys(inputValues)
       .sort()
-      .map((nameNumberKey) => {
+      .forEach((nameNumberKey) => {
         if (nameNumberKey.includes(selectedTemplate))
           parameterData.push({
             type: 'text',
             text: inputValues[nameNumberKey],
           });
       });
-    const templateData: TemplateFormat = {
+    console.log(
+      selectedTemplate,
+      parameterData,
+      'selectedTemplate ========================>'
+    );
+
+    let templateData: TemplateFormat = {
       name: selectedTemplate,
       components: {
         body: {
@@ -421,6 +332,25 @@ export const ChatDrawerForSendTemplate: React.FC<
       },
     };
 
+    if (selectedTemplate === 'custom_kyc_test') {
+      templateData = {
+        ...templateData,
+        language: 'hi',
+        components: {
+          ...templateData.components,
+          button: {
+            sub_type: 'url',
+            index: '0',
+            parameters: [
+              {
+                type: 'text',
+                text: 'kyc',
+              },
+            ],
+          },
+        },
+      };
+    }
     const textData = getTemplatesResponse?.data
       ?.find((item) => item?.name === selectedTemplate)
       ?.components?.[0]?.text?.split(/(\{\{\d+\}\})/)

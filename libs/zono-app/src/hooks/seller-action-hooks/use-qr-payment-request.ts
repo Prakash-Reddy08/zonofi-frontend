@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 import {
+  ErrorVariants,
   Invoice,
   SignedUrlResponse,
   TrackEventType,
@@ -16,11 +17,7 @@ import {
   useQrCodeWorkspaceDocumentsMutation,
   useTrackEventMutation,
 } from '@zonofi/seller-rtk-store';
-import {
-  AnimatedTextInputRef,
-  ErrorVariants,
-  InviteUserType,
-} from '../../types';
+import { AnimatedTextInputRef, InviteUserType } from '../../types';
 import React from 'react';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import Animated, { useAnimatedRef } from 'react-native-reanimated';

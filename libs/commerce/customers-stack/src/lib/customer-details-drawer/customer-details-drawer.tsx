@@ -143,6 +143,11 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
         status: data?.invite?.status,
         cfaDetails: data?.cfa,
         creditLimitPeriod: data?.creditLimitPeriod,
+        language: data?.languageCode
+          ? data.languageCode === 'en'
+            ? 'English'
+            : 'Hindi'
+          : '-',
       });
       // setCustomerName(data.companyName);
       setIsLoading(false);

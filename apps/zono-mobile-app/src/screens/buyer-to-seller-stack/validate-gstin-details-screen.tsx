@@ -173,6 +173,7 @@ export const ValidateGSTINDetailsScreen: React.FC<
         onGoBack={handleGoBack}
         stepsBackgroundColor={colors['lightTheme'].background}
         isUpcomingBackgroundColor={colors['lightTheme'].background}
+        truncateText={false}
       />
       <ScrollView
         contentContainerStyle={[globalStyles.pB100]}

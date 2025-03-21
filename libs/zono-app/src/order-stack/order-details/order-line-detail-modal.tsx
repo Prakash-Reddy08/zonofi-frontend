@@ -14,10 +14,10 @@ import {
 } from '../../bottom-navigation-stack';
 import { Strings } from '../../constants';
 import { getFormattedAmount } from '@zonofi/common';
-import { LineDiscountDetails } from './product-edit-card';
 import { SVGS } from '../../assets';
 import { isEmpty, uniq } from 'lodash';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { LineDiscountDetails } from './line-discount-details';
 
 interface Props {
   orderLine: ComOrderDataLine;
@@ -165,7 +165,12 @@ export const OrderLineDetailModal = React.forwardRef(
             }
             thirdSection={
               isDiscountApplied && (
-                <LineDiscountDetails data={orderLine} isEdit={false} />
+                <LineDiscountDetails
+                  discount={orderLine.lineDiscount!}
+                  price={orderLine?.price}
+                  qnty={orderLine?.newQty}
+                  isEdit={false}
+                />
               )
             }
           />

@@ -1,10 +1,6 @@
 const { composePlugins, withNx } = require('@nx/webpack');
-// const { withReact } = require('@nx/react');
 const webpack = require('webpack');
 const { BundleAnalyzerPlugin } = require('webpack-bundle-analyzer');
-const TerserPlugin = require('terser-webpack-plugin');
-const LodashModuleReplacementPlugin = require('lodash-webpack-plugin');
-const WebpackObfuscator = require('webpack-obfuscator');
 
 module.exports = composePlugins(withNx(), async (config) => {
   config.resolve.alias = {
@@ -42,46 +38,6 @@ module.exports = composePlugins(withNx(), async (config) => {
   // Production specific configs ========================
 
   config.mode = 'production';
-  config.optimization = {
-    minimize: true,
-    minimizer: [
-      new TerserPlugin({
-        terserOptions: {
-          compress: {
-            drop_console: true, // Remove console.logs for production
-          },
-        },
-      }),
-    ],
-    splitChunks: {
-      chunks: 'all', // Enable code splitting
-    },
-  };
-
-  config.plugins.push(
-    new webpack.IgnorePlugin({
-      resourceRegExp: /^\.\/locale$/,
-      contextRegExp: /moment$/,
-    })
-  );
-
-  config.plugins.push(
-    new LodashModuleReplacementPlugin({
-      collections: true,
-      paths: true,
-    })
-  );
-
-  config.plugins.push(
-    new WebpackObfuscator({
-      disableConsoleOutput: true,
-      stringArray: true,
-      stringArrayIndexShift: true,
-      stringArrayRotate: true,
-      stringArrayShuffle: true,
-      unicodeEscapeSequence: true,
-    })
-  );
 
   // ======================================
 

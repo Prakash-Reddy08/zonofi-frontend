@@ -38,14 +38,14 @@ export const GetString: React.FC<getStringProps> = ({
       onClick={() => onClick && onClick()}
     >
       {showAvatar && <Avatar size={24} cfa={true} title={text} />}
-      {icon && <img alt="img" src={icon} width={'16px'} height={'16px'} />}
+      {icon && <img alt="img" src={icon} width={'20px'} height={'20px'} />}
       <span
         style={{
           ...fontConfig,
           fontSize: fontSize || '14px',
           color: fontColor || '#1D1D22',
           overflowWrap: 'anywhere',
-          textTransform: 'capitalize',
+          // textTransform: 'capitalize',
           textDecoration: showTextUnderLine ? 'underline' : '',
           ...style,
         }}

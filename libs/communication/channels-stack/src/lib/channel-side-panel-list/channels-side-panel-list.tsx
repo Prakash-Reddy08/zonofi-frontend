@@ -13,16 +13,21 @@ import {
   ChannelListRequest,
   getWorkspaceId,
   useGetLoggedInUserType,
+  useCreateFolderMutation,
 } from '@zonofi/seller-rtk-store';
 import { Theme, ThemeContext, colors, globalStyles } from '@zonofi/shared';
 import * as React from 'react';
 import { AppSection } from './app-section';
 import './styles.css';
-import { useGetNestedChannelList } from '@zonofi/comms-helpers';
+import {
+  ChannelListItem,
+  useGetNestedChannelList,
+} from '@zonofi/comms-helpers';
 import { ChannelItem, ChannelItemProps } from './channel-item';
 import { ChannelListModals } from './channel-list-modals';
 import Icon from 'react-native-easy-icon';
 import { WhatsAppChannel } from './whatsapp-channel';
+import { IFolderOption } from '../channel-route/views/about/components/creatable-folder-select';
 
 export interface IChannelsSidePanelListProps {
   openDetailsDrawer: () => void;
@@ -64,7 +69,27 @@ export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
     React.useState(false);
   const [collapseChannel, setCollapseChannel] = React.useState(false);
   const [getChannels, channelListResponse] = useLazyGetChannelsQuery();
+  const [selectedSectionId, setSelectedSectionId] = React.useState<
+    string | undefined
+  >(undefined);
+  const [selectedFolderId, setSelectedFolderId] = React.useState<
+    string | undefined
+  >(undefined);
+  const [selectedPopupAction, setSelectedPopupAction] = React.useState<
+    'create-folder' | 'create-channel' | undefined
+  >(undefined);
+  const [selectedFolderOption, setSelectedFolderOption] =
+    React.useState<IFolderOption>({
+      value: '',
+      label: '',
+      level: 0,
+    });
+  const [sectionName, setSectionName] = React.useState('');
+  const [disableFolderOption, setDisableFolderOption] =
+    React.useState<boolean>(false);
+  const [createFolderAPI, createFolderAPIResponse] = useCreateFolderMutation();
 
+  const [folderName, setFolderName] = React.useState('');
   const [selectedFolderData, setSelectedFolderData] =
     React.useState<SelectedFolderType>({
       id: '',
@@ -109,7 +134,27 @@ export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
   }, [selectedPrincipal]);
 
   const items = Array.from({ length: 30 }, (_, index) => `Item ${index + 1}`);
+  const onCreateFolder = (folderName: string, id: string) => {
+    createFolderAPI({
+      workspaceId: workspaceId,
+      inviteId,
+      body: {
+        name: folderName,
+        parentId: id,
+        sellerWorkspaceId:
+          selectedPrincipal?.workspaceId === ''
+            ? workspaceId
+            : selectedPrincipal?.workspaceId,
+      },
+    });
+  };
 
+  React.useEffect(() => {
+    if (createFolderAPIResponse.isSuccess) {
+      setSelectedFolderId(undefined);
+      setFolderName('');
+    }
+  }, [createFolderAPIResponse]);
   const channelItemProps: ChannelItemProps = {
     ...props,
     selectedFolderData,
@@ -125,12 +170,43 @@ export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
     setSelectedMoveFolderId,
     setMoveFolderModalOpen,
     setMoveChannelModalOpen,
+    selectedFolderId,
+    setSelectedFolderId,
+    onCreateFolder,
+    isCreatingFolder: createFolderAPIResponse.isLoading,
+    selectedPopupAction,
+    setSelectedPopupAction,
     listItem: {
       isFolder: false,
       id: '',
       name: '',
       isRoot: false,
     },
+    setSelectedFolderOption,
+    setDisableFolderOption,
+    level: 0,
+    setSectionName,
+    parentSectionName: '',
+    setSelectedSectionId,
+    parentSectionId: '',
+  };
+  function formatToTitleCase(input: string): string {
+    return input
+      .split('_')
+      .map((word) => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase()) // Capitalize each word
+      .join(' ');
+  }
+  const getFolderIdsArray = (
+    nestedChannelsList: ChannelListItem[],
+    folderIds: string[]
+  ): string[] => {
+    nestedChannelsList?.forEach((list) => {
+      if (list.id) {
+        folderIds.push(list.id);
+        getFolderIdsArray(list.child || [], folderIds);
+      }
+    });
+    return folderIds;
   };
 
   return (
@@ -211,13 +287,17 @@ export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
                   />
                 );
               })
-            : nestedChannelsList?.map((chnl) => (
-                <ChannelItem
-                  {...channelItemProps}
-                  listItem={chnl}
-                  key={chnl.id}
-                />
-              ))}
+            : nestedChannelsList?.map((chnl) => {
+                return (
+                  <ChannelItem
+                    {...channelItemProps}
+                    listItem={chnl}
+                    key={chnl.id}
+                    parentSectionName={formatToTitleCase(chnl.name)}
+                    parentSectionId={chnl.id}
+                  />
+                );
+              })}
         </Collapse>
         <AppSection />
       </List>
@@ -237,6 +317,13 @@ export const ChannelsSidePanelList = (props: IChannelsSidePanelListProps) => {
         setRenameChannelModalOpen={setRenameChannelModalOpen}
         warningModalOpen={warningModalOpen}
         setWarningModalOpen={setWarningModalOpen}
+        selectedPopupAction={selectedPopupAction}
+        setSelectedPopupAction={setSelectedPopupAction}
+        selectedSectionId={selectedSectionId}
+        selectedFolderOption={selectedFolderOption}
+        disableFolderOption={disableFolderOption}
+        sectionName={sectionName}
+        selectedFolderId={selectedFolderId}
       />
     </div>
   );

@@ -110,15 +110,7 @@ export const useParseFile = (sellerWorkspaceId: string) => {
 
       const responseJson = await response.json();
       const parsedText = responseJson?.parsedText;
-      const multilineAlphabetRegex = /^(?=.*[a-zA-Z]).+$/m;
-      const isValidTextLength =
-        parsedText.replace(/[^a-zA-Z]/g, '')?.length > 2;
-
-      if (multilineAlphabetRegex.test(parsedText) && isValidTextLength) {
-        onSuccess(parsedText);
-      } else {
-        onError?.();
-      }
+      onSuccess(parsedText);
     } catch (error) {
       onError && onError();
     }

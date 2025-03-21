@@ -1,62 +1,39 @@
 import { createDrawerNavigator } from '@react-navigation/drawer';
-import {
-  getUserData,
-  getWorkspace,
-  getWorkspaceId,
-  store,
-  useGetLoggedInUserType,
-} from '@zonofi/seller-rtk-store';
+import { getUserChannelGroups, useAppSelector } from '@zonofi/seller-rtk-store';
 import {
   ACTUAL_WIDTH,
-  InviteUserType,
-  MainSideDrawer,
+  SideDrawer,
   ZONOAPPROUTES,
   colors,
 } from '@zonofi/zono-app';
 import { usePubNub } from 'pubnub-react';
 import React from 'react';
 import { SideDrawerStackParamList } from '@zonofi/zono-app';
-import {
-  usePubnubListener,
-  useGetUnreadMessageCount,
-  useGetAllChannelsMetaData,
-} from '@zonofi/chats-common';
+import { usePubnubListener } from '@zonofi/chats-common';
 import { BottomNavigationStack } from './bottom-navigation-stack';
 
-export const SideDrawerStack: React.FC = () => {
-  const Drawer = createDrawerNavigator<SideDrawerStackParamList>();
-  const loggedInUserType = useGetLoggedInUserType();
-  const isDistributor = loggedInUserType === InviteUserType.DISTRIBUTOR;
+const Drawer = createDrawerNavigator<SideDrawerStackParamList>();
 
+export const SideDrawerStack: React.FC = () => {
   const pubnub = usePubNub();
-  const userId = getUserData(store.getState()).id;
-  const workspace = getWorkspace(store.getState());
-  const workspaceId = getWorkspaceId(store.getState());
-  const principalWorkspaceIds =
-    workspace.principal?.map((x) => x.principalWorkspaceId) || [];
+  const channelGroups = useAppSelector(getUserChannelGroups);
 
   usePubnubListener();
 
   React.useEffect(() => {
     if (pubnub) {
       try {
-        const channelGroup = `${userId}_CGD`;
-        const inboundChannel = `${userId}_inbound_v1`;
-        pubnub.subscribe({
-          channels: [`${userId}_zonofi_alerts`, inboundChannel],
-          channelGroups: [channelGroup],
-          withPresence: true,
-        });
+        if (channelGroups.length !== 0) {
+          pubnub.subscribe({
+            channels: [],
+            channelGroups: channelGroups,
+          });
+        }
       } catch (e) {
         console.error(e);
       }
     }
-  }, [pubnub, userId]);
-
-  useGetUnreadMessageCount(!isDistributor ? workspaceId : '');
-  useGetAllChannelsMetaData(
-    isDistributor ? principalWorkspaceIds : [workspaceId]
-  );
+  }, [channelGroups]);
 
   return (
     <Drawer.Navigator
@@ -71,7 +48,7 @@ export const SideDrawerStack: React.FC = () => {
           borderRightColor: colors['lightTheme'].teal,
         },
       }}
-      drawerContent={(props) => <MainSideDrawer {...props} />}
+      drawerContent={(props) => <SideDrawer {...props} />}
     >
       <Drawer.Screen
         name={ZONOAPPROUTES.BOTTOM_NAVIGATION_STACK}

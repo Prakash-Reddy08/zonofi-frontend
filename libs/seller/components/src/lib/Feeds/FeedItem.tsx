@@ -143,7 +143,8 @@ export const FeedItem: React.FC<PaymentFeedItemProps> = ({
                         `Order #${
                           addInfo?.refOrderNumber ||
                           addInfo?.erpOrderNumber ||
-                          addInfo?.billingRefNumber
+                          addInfo?.billingRefNumber || 
+                          ''
                         } - ${toTitleCase(
                           getOrderVariant(addInfo?.status || 'Billed')
                         )}`.trim(),
@@ -559,10 +560,11 @@ const getCustomerFeed = (
 const getOrderVariant = (type: string) => {
   switch (type) {
     case OrderStatus.CREATED:
-    case OrderStatus.ADDING_ITEMS:
     case OrderStatus.ARRANGING_PAYMENT:
     case OrderStatus.PAYMENT_AUTHORIZED:
-      return OrderVariants.ACTIVE;
+      return OrderVariants.ACTIVE
+    case OrderStatus.ADDING_ITEMS:      
+      return OrderVariants.DRAFT;
     case OrderStatus.MODIFYING:
       return OrderVariants.MODIFIED;
     case OrderStatus.WAITING_FOR_CONFIRMATION:
@@ -578,7 +580,7 @@ const getOrderVariant = (type: string) => {
     case OrderStatus.APPROVED:
       return OrderVariants.APPROVED;
     default:
-      return null;
+      return '';
   }
 };
 

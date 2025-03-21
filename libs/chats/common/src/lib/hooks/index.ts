@@ -14,3 +14,6 @@ export * from './edit-message';
 export * from './set-message-status';
 export * from './get-issue-threads-by-customer';
 export * from './use-chat-action-view-issue-thread';
+export * from './get-paginated-threads-list';
+export * from './use-tag-management';
+export * from './use-reactions-management';

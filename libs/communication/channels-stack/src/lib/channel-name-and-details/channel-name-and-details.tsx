@@ -6,7 +6,6 @@ import {
   getCurrentChannel,
   getSelectedPrincipalAccount,
   getUserData,
-  getWorkspace,
   getWorkspaceId,
   useAppSelector,
   useCreateChannelMutation,
@@ -21,7 +20,7 @@ export const ChannelNameAndDetails: React.FC<IChannelNameAndDetailsProps> = ({
   disableInput,
 }) => {
   const inviteId = useAppSelector(getUserData).inviteId;
-  const workspaceId = useAppSelector(getWorkspace).id;
+  const workspaceId = useAppSelector(getWorkspaceId);
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
 
   const sellerWorkspaceId = selectedPrincipal.workspaceId;

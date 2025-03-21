@@ -1,0 +1,306 @@
+import { useReactTableCell } from '@zonofi/seller-utilities';
+import { customersList } from '../configs/customers';
+import { SHARED_SVGS } from '@zonofi/shared';
+import {
+  getAppliedFilters,
+  getPaginationKey,
+  getSearchActiveScreen,
+  getSearchKey,
+  getWorkspace,
+  InputItem,
+  ListInputItemOptions,
+  StringInputItemOptions,
+  useAppSelector,
+  useGetLoggedInUserType,
+  useLazyGetCustomerListQuery,
+  clearAppliedFilter,
+  dispatch,
+} from '@zonofi/seller-rtk-store';
+import React, { useCallback, useEffect, useState } from 'react';
+import { CampaignDataProps } from '../CreateCampaignsDrawer';
+import { debounce } from 'lodash';
+
+interface CustomersListHookProps {
+  campaignData: CampaignDataProps;
+  onChange: (key: string, val: any) => void;
+  assignedCustomerIds?: string[];
+}
+
+export const useCustomersList = (props: CustomersListHookProps) => {
+  const { campaignData, onChange, assignedCustomerIds } = props;
+  const { customersIds } = campaignData;
+  const [FetchCustomerList, customersListResponse] =
+    useLazyGetCustomerListQuery();
+  const [sortBy, setSortBy] = useState('');
+  const cfaView =
+    useGetLoggedInUserType() === 'cfa' || useGetLoggedInUserType() === 'sales';
+  const searchText = useAppSelector(getSearchKey);
+  const workspace = useAppSelector(getWorkspace);
+  const pagination = useAppSelector(getPaginationKey);
+  const searchKey = useAppSelector(getSearchKey);
+  const [pageSize, setPageSize] = useState(pagination);
+  const [pageNo, setPageNo] = useState(1);
+  const appliedFilters = useAppSelector(getAppliedFilters);
+  const activeSearchScreen = useAppSelector(getSearchActiveScreen);
+
+
+  React.useEffect(() => {
+    dispatch(clearAppliedFilter());
+  }, []);
+
+  const checkboxData = {
+    checkboxIcon: (() => {
+      if (!customersIds?.length) {
+        return SHARED_SVGS.CheckBoxDefault;
+      }
+
+      const currentPageIds =
+        customersListResponse?.data?.customers
+          ?.filter(
+            (x) => !assignedCustomerIds?.includes(x?.id) && !(x?.isActive === 0)
+          )
+          ?.map((item) => item.id) || [];
+
+      const currentPageSelectedCount = currentPageIds.filter((id) =>
+        customersIds.includes(id)
+      ).length;
+
+      if (currentPageSelectedCount === 0) {
+        return SHARED_SVGS.CheckBoxDefault;
+      }
+      if (currentPageSelectedCount === currentPageIds.length) {
+        return SHARED_SVGS.CheckBoxZonoBlue;
+      }
+      return SHARED_SVGS.Neutral;
+    })(),
+    handleCheckboxClick: () => {
+      const currentPageIds =
+        customersListResponse?.data?.customers
+          ?.filter(
+            (x) => !assignedCustomerIds?.includes(x?.id) && !(x?.isActive === 0)
+          )
+          ?.map((item) => item.id) || [];
+
+      if (currentPageIds?.every((id) => customersIds?.includes(id))) {
+        // Deselect only the customers from current page
+        const currentPageIds = customersListResponse?.data?.customers
+          ?.filter(
+            (x) => !assignedCustomerIds?.includes(x?.id) && !(x?.isActive === 0)
+          )
+          ?.map((item) => item.id);
+        const newSelectedIds = customersIds?.filter(
+          (id) => !currentPageIds?.includes(id)
+        );
+        onChange('customersIds', newSelectedIds);
+      } else {
+        // Add current page customers to existing selection
+        const currentPageIds =
+          customersListResponse?.data?.customers
+            ?.filter(
+              (x) =>
+                !assignedCustomerIds?.includes(x?.id) && !(x?.isActive === 0)
+            )
+            ?.map((item) => item.id) ?? [];
+        const newSelectedIds = [...(customersIds ?? []), ...currentPageIds];
+
+        onChange('customersIds', newSelectedIds);
+      }
+    },
+  };
+
+  const buildData = async () => {
+    const statusCode: InputItem[] =
+      (appliedFilters?.listInputItem &&
+        appliedFilters?.listInputItem[
+          ListInputItemOptions.customerStatus
+        ]?.filter((x) => x.selected)) ??
+      [];
+    let isActive;
+    let statusArray: boolean[] = [];
+    statusCode?.forEach((x) => {
+      if (x.value === 'Unlocked') {
+        statusArray = [...statusArray, true];
+      } else if (x.value === 'Locked') {
+        statusArray = [...statusArray, false];
+      }
+    });
+
+    const customerCode =
+      appliedFilters?.stringInputItem ?
+      appliedFilters?.stringInputItem[StringInputItemOptions.customerCode] : '';
+
+    const mobileNumber =
+      appliedFilters?.stringInputItem ?
+      appliedFilters?.stringInputItem[StringInputItemOptions.mobileNumber] : '';
+
+    if (statusArray?.length > 0) {
+      const regexPattern = new RegExp('true');
+      isActive = regexPattern.test(statusArray.join('')) ? 1 : 0;
+    }
+
+    let payloadObj: any = {
+      workspaceId: workspace?.id,
+      includeCustomerGroupAssignments: 1,
+      includeWorkspaceMembers: 1,
+      includeTeamCustomersMapping: true,
+      pageNo: pageNo,
+      pageSize: pageSize,
+    };
+
+    const selectedCustomers: InputItem[] =
+      appliedFilters?.listInputItem ?
+      appliedFilters?.listInputItem[ListInputItemOptions.customers]?.filter(
+        (x) => x.selected
+      ) : [];
+    const selectedRoutes: InputItem[] =
+      appliedFilters?.listInputItem ?
+      appliedFilters?.listInputItem[ListInputItemOptions.groups]?.filter(
+        (x) => x.selected
+      ) : [];
+    const selectedDivisions: InputItem[] =
+      appliedFilters?.listInputItem ?
+      appliedFilters?.listInputItem[ListInputItemOptions.divisions]?.filter(
+        (x) => x.selected
+      ) : [];
+
+    if (customerCode?.length > 0) {
+      payloadObj = { ...payloadObj, customerCode: customerCode };
+    }
+
+    if (selectedRoutes?.length > 0) {
+      payloadObj = {
+        ...payloadObj,
+        customerGroupIds: selectedRoutes.map((x) => x.id),
+      };
+    }
+    if (selectedCustomers?.length > 0) {
+      payloadObj = {
+        ...payloadObj,
+        inviteIds: selectedCustomers.map((x) => x.id),
+      };
+    }
+    if (selectedDivisions?.length > 0) {
+      payloadObj = {
+        ...payloadObj,
+        divisionIds: selectedDivisions.map((x) => x.id),
+      };
+    }
+
+    if (mobileNumber?.length > 0) {
+      payloadObj = { ...payloadObj, searchKey: mobileNumber };
+    }
+    if (searchText?.length > 0) {
+      payloadObj = { ...payloadObj, searchKey: searchText };
+    }
+    if (statusArray?.length > 0) {
+      payloadObj = { ...payloadObj, isActive };
+    }
+
+    const getOnBoardingStatus = () => {
+      const onBoardingStatus: InputItem[] =
+        appliedFilters?.listInputItem &&
+        appliedFilters?.listInputItem[
+          ListInputItemOptions.onboardingStatus
+        ]?.filter((x) => x.selected);
+
+      const status = onBoardingStatus?.map((x) => {
+        if (x.value === 'Not Invited') {
+          return 'N';
+        } else if (x.value === 'Invited') {
+          return 'P';
+        } else if (x.value === 'Accepted') {
+          return 'A';
+        }
+        return '';
+      });
+
+      return status;
+    };
+
+    const onboardingStatus = getOnBoardingStatus();
+    if (onboardingStatus) {
+      payloadObj = { ...payloadObj, onboardingStatus };
+    }
+    if (cfaView) {
+      payloadObj = {
+        ...payloadObj,
+        includeOrderCount: 1,
+      };
+    }
+    await FetchCustomerList(payloadObj);
+  };
+
+  useEffect(() => {
+    buildData();
+  }, [pageNo, pageSize, Object.keys(appliedFilters)?.length && appliedFilters]);
+
+  const getStatus = (status: number | undefined) => {
+    switch (status) {
+      case 0:
+        return {
+          text: 'Locked',
+          bgColor: '#fdf3ec',
+          fontColor: '#F08943',
+        };
+      default:
+        return {
+          text: 'Unlocked',
+          bgColor: '#4F9E521A',
+          fontColor: '#4F9E52',
+        };
+    }
+  };
+  const columns = useReactTableCell(
+    customersList,
+    () => {},
+    '',
+    () => {},
+    '',
+    () => {},
+    checkboxData
+  );
+
+  const getCustomerList = () => {
+    FetchCustomerList({
+      workspaceId: workspace.id,
+      pageNo: pageNo,
+      pageSize: pageSize,
+    });
+  };
+
+  const debounceSearch = useCallback(
+    debounce((searchKey) => {
+      if (activeSearchScreen === 'campaignAddCustomers') {
+        FetchCustomerList({
+          workspaceId: workspace.id,
+          searchKey: searchKey,
+        });
+      }
+    }, 1000),
+    [searchKey]
+  );
+
+  useEffect(() => {
+    if (searchKey !== '') {
+      debounceSearch(searchKey);
+    }
+
+    if (searchKey?.length === 0) {
+      getCustomerList();
+    }
+
+    return () => {
+      debounceSearch.cancel();
+    };
+  }, [searchKey]);
+
+  return {
+    columns,
+    customersListResponse,
+    pageNo,
+    pageSize,
+    setPageNo,
+    setPageSize,
+    getStatus,
+  };
+};

@@ -1,5 +1,6 @@
 const { composePlugins, withNx } = require('@nx/webpack');
 const { withReact } = require('@nx/react');
+const HtmlWebpackPlugin = require('html-webpack-plugin');
 
 // Nx plugins for webpack.
 module.exports = composePlugins(withNx(), withReact(), (config) => {
@@ -21,6 +22,17 @@ module.exports = composePlugins(withNx(), withReact(), (config) => {
   config.experiments = { outputModule: true };
   config.externalsType = 'import';
   config.output.environment = { module: true, dynamicImport: true };
+
+  config.plugins.push(
+    new HtmlWebpackPlugin({
+      // Other options...
+      base: false, // Disable the <base> tag
+      scriptLoading: 'module',
+      inject: 'body',
+      template: 'src/index.html',
+      // title: 'ZoSync',
+    })
+  );
 
   config.module.rules.push(
     {
@@ -128,6 +140,10 @@ module.exports = composePlugins(withNx(), withReact(), (config) => {
       ],
     }
   );
-  
+
+  if (config && config?.plugins?.[4]) {
+    config.plugins?.splice(4, 1);
+  }
+
   return config;
 });

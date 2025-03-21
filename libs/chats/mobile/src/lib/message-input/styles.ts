@@ -1,4 +1,4 @@
-import { theme } from '@zonofi/common';
+import { colors, theme } from '@zonofi/common';
 import { StyleSheet } from 'react-native';
 import { ACTUAL_HEIGHT } from '../styles';
 
@@ -30,8 +30,19 @@ export const messageInputStyles = StyleSheet.create({
     borderRadius: 8,
     backgroundColor: theme.chat.input.background,
   },
+  optionsContainer: {
+    paddingHorizontal: 16,
+  },
   input: {
     maxHeight: ACTUAL_HEIGHT * 0.4,
     textAlignVertical: 'top',
+  },
+  quickActionButton: {
+    borderRadius: 12,
+    backgroundColor: colors.black,
+    paddingVertical: 12,
+    paddingHorizontal: 16,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
 });

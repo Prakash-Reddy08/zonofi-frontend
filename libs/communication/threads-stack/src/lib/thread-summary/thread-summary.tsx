@@ -1,3 +1,5 @@
+import { useState } from 'react';
+
 import {
   CustomerData,
   Invoice,
@@ -12,6 +14,7 @@ import {
   PaymentList,
   getCurrentChannelId,
 } from '@zonofi/seller-rtk-store';
+
 import {
   SHARED_SVGS,
   SelectedTabEnum,
@@ -44,9 +47,16 @@ import {
 import _, { isEmpty } from 'lodash';
 import { TailSpin } from 'react-loader-spinner';
 import { Avatar } from '@zonofi/chats-web';
+import { CustomerSegmentDrawer } from '@zonofi/seller-design-system';
+import { Chips } from '@zonofi/seller-components';
+import { useGetChannelDetails } from '@zonofi/chats-common';
 
 export const ThreadSummary: React.FC = () => {
   const { theme } = React.useContext(ThemeContext);
+
+  const [segmentDrawerType, setSegmentDrawerType] = useState<
+    null | 'remove' | 'assign'
+  >(null);
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const [fetchSummary, summaryResponse] = useLedgerSummaryReportMutation();
   const [fetchLatestOrders, latestOrdersResponse] = useListOrdersMutation();
@@ -54,12 +64,33 @@ export const ThreadSummary: React.FC = () => {
     useLazyGetInvoiceListQuery();
   const [fetchPayments, latestPaymentsResponse] =
     useGetCustomerPaymentsMutation();
-
+  const { getChannelDetails } = useGetChannelDetails({});
   const channel = useAppSelector(getCurrentChannel);
+
+  const customerSegment = channel?.customerInfo?.customer_segment;
+  const updatedChipSegment = customerSegment?.map((each) => ({
+    text: each?.channelName,
+  }));
+  const [tab, setTab] = useState(0);
+
+  const customerRoutes = channel?.customerInfo?.routes;
+  const updatedChipRoute = customerRoutes?.map((each) => ({
+    text: each?.channelName,
+  }));
   const channelId = useAppSelector(getCurrentChannelId);
+  const customerIdObj = [{ id: channel?.customerId }];
   const customer = channel?.customerInfo;
 
-  const title = titleTruncate(channel?.channelName ?? channel?.customerName ?? '', 50);
+  const title = titleTruncate(
+    channel?.channelName ?? channel?.customerName ?? '',
+    50
+  );
+  function refreshCustomerScreen(): void {
+    setSegmentDrawerType(null);
+    if (channel?.id) {
+      getChannelDetails(channel?.id);
+    }
+  }
 
   useEffect(() => {
     if (channel?.customerId) {
@@ -167,7 +198,9 @@ export const ThreadSummary: React.FC = () => {
     icon: any,
     marginLeft: number,
     marginRight: number,
-    marginBottom: number
+    marginBottom: number,
+    width: number,
+    height: number
   ) => {
     return (
       <div
@@ -177,14 +210,22 @@ export const ThreadSummary: React.FC = () => {
           marginBottom,
         }}
       >
-        <img src={icon} style={{ marginRight, marginLeft }} alt="" />
+        <img
+          src={icon}
+          style={{ marginRight, marginLeft }}
+          alt=""
+          width={width}
+          height={height}
+        />
         <div
           style={{
             ...theme.fontConfig.regular,
             ...globalStyles.font12,
-            color: '#676769',
+            color: '#8C8C8C',
+            fontWeight: 400,
+            fontSize: 12,
+            marginRight: 16,
           }}
-          className="comms-font-size-regular"
         >
           {name}
         </div>
@@ -246,13 +287,11 @@ export const ThreadSummary: React.FC = () => {
 
   const customerDetails = useMemo(() => {
     return {
-      name: channel?.customerIsLoading
+      name: channel?.customerIsLoading ? '-----' : customer?.name ?? 'N/A',
+      mobile: channel?.customerIsLoading
         ? '-----'
-        : customer?.name ?? 'N/A',
-      mobile: channel?.customerIsLoading ? '-----' : customer?.phone || customer?.mobile,
-      email: channel?.customerIsLoading
-        ? '-----'
-        : customer?.email ?? 'N/A',
+        : customer?.phone || customer?.mobile,
+      email: channel?.customerIsLoading ? '-----' : customer?.email ?? 'N/A',
     };
   }, [channelId, JSON.stringify(channel), JSON.stringify(customer)]);
 
@@ -302,42 +341,120 @@ export const ThreadSummary: React.FC = () => {
       }}
     >
       <div
-        style={{ borderBottom: 'none', padding: 16, backgroundColor: '#fff' }}
+        style={{
+          borderBottom: 'none',
+          backgroundColor: '#fff',
+          border: '1px solid #d5ae3',
+          borderRadius: 5,
+          height: 'auto',
+          flexDirection: 'column',
+          display: 'flex',
+          margin: 12,
+          paddingTop: 12,
+          paddingBottom: 8,
+        }}
       >
-        <div className="pn-header__left">
-          <Avatar
-            size="small"
-            title={title}
-            id={channel?.id}
-            variant={customer?.isActive === 0 ? 'locked' : 'user'}
-            emojiId={channel?.emojiId}
-          />
-          <div>
-            <div
-              style={{ ...theme.fontConfig.semiBold, ...globalStyles.mB2 }}
-              className="pn-header__left__text comms-font-size-regular"
-            >
-              {title}
+        <div>
+          <div className="pn-header__left thread-summary">
+            <Avatar
+              size="medium"
+              title={title}
+              id={channel?.id}
+              variant={customer?.isActive === 0 ? 'locked' : 'user'}
+              emojiId={channel?.emojiId}
+            />
+            <div>
+              <div
+                style={{
+                  ...theme.fontConfig.semiBold,
+                  ...globalStyles.mB2,
+                  fontFamily: 'Segoe-UI',
+                  fontWeight: 400,
+
+                }}
+                className="pn-header__left__text thread-summary-text comms-font-size-regular"
+              >
+                {title}
+                <img
+                  src={
+                    customer?.isActive === 0
+                      ? SHARED_SVGS?.LockIconNew
+                      : SHARED_SVGS?.UnLockIconNew
+                  }
+                  alt="summaryIsActive"
+                />
+              </div>
+
+              <CustomerSegmentDrawer
+                isOpen={segmentDrawerType !== null}
+                tab={tab}
+                onClose={() => setSegmentDrawerType(null)}
+                type={segmentDrawerType}
+                selectedCustomers={customerIdObj}
+                refreshCustomerScreen={refreshCustomerScreen}
+              />
+            </div>
+          </div>
+        </div>
+
+        <div className="thread-summary-customer-details-container">
+          <div style={{ borderBottom: '1px solid #F0F0F0' }}>
+            <div className="thread-summary-name-mobile">
+              {renderDetailItem(
+                customerDetails?.name,
+                SHARED_SVGS.UserIcon,
+                0,
+                5,
+                8,
+                16,
+                16
+              )}
+              {renderDetailItem(
+                channel?.customerIsLoading
+                  ? '-----'
+                  : customerDetails?.mobile
+                  ? formatPhoneNumber(customerDetails?.mobile)
+                  : 'N/A',
+                SHARED_SVGS.PhoneIcon,
+                0,
+                4,
+                8,
+                16,
+                16
+              )}
             </div>
 
+            {renderDetailItem(
+              customerDetails?.email,
+              SHARED_SVGS.Email,
+              3,
+              8.6,
+              0,
+              11,
+              13
+            )}
             <div
               style={{
                 ...globalStyles.displayFlex,
                 ...globalStyles.flexRowAlCenter,
+                paddingTop: 8,
+                paddingBottom: 8,
+                gap: 4,
               }}
             >
               <img
                 src={SHARED_SVGS.Location}
                 alt={''}
-                style={{ height: 16, width: 14, ...globalStyles.mR3 }}
+                style={{ height: 13, width: 15, ...globalStyles.mB0 }}
               />
               <div
                 style={{
                   ...theme.fontConfig.regular,
                   ...globalStyles.font12,
-                  color: '#808285',
+                  color: '#8C8C8C',
+                  fontWeight: 400,
+                  fontSize: 12,
                 }}
-                className="comms-font-size-small"
               >
                 {!isEmpty(customer) && !isEmpty(customer?.cityName)
                   ? `${customer?.cityName ?? 'NA'}`
@@ -345,23 +462,99 @@ export const ThreadSummary: React.FC = () => {
               </div>
             </div>
           </div>
+          <div
+            style={{
+              display: 'flex',
+              flexDirection: 'column',
+              alignItems: 'flex-start',
+              gap: '4px',
+              fontFamily: 'Segoe-UI',
+              alignSelf: 'stretch',
+              marginTop: 8,
+              marginBottom: 8,
+              marginLeft: 4,
+              marginRight: 4,
+            }}
+          >
+            <span
+              className="summary-route-header"
+              style={{ fontFamily: 'Segoe-UI' }}
+            >
+              segments
+            </span>
+            <div
+              style={{
+                display: 'flex',
+                flexWrap: 'wrap',
+                maxHeight: 'calc(2 * 1.5em)',
+                overflow: 'hidden',
+              }}
+            >
+              <Chips tags={updatedChipSegment} />
+              <button
+                onClick={() => {
+                  setSegmentDrawerType('assign');
+                  setTab(1);
+                }}
+                className="summary-route-button"
+              >
+                <img
+                  src={SHARED_SVGS?.PlusIconBlack}
+                  alt="AddCircle"
+                  width={12}
+                  height={12}
+                />
+                <p
+                  className="summary-route-add"
+                  style={{ fontFamily: 'Segoe-UI' }}
+                >
+                  Add
+                </p>
+              </button>
+            </div>
+          </div>
+          <div
+            style={{
+              display: 'flex',
+              flexDirection: 'column',
+              alignItems: 'flex-start',
+              gap: '4px',
+              fontFamily: 'Segoe-UI',
+              alignSelf: 'stretch',
+              margin: 4,
+            }}
+          >
+            <span
+              className="summary-route-header"
+              style={{ fontFamily: 'Segoe-UI' }}
+            >
+              routes
+            </span>
+            <div>
+              <Chips tags={updatedChipRoute} />
+              <button
+                onClick={() => {
+                  setSegmentDrawerType('assign');
+                  setTab(0);
+                }}
+                className="summary-route-button"
+              >
+                <img
+                  src={SHARED_SVGS?.PlusIconBlack}
+                  alt="AddCircle"
+                  width={12}
+                  height={12}
+                />
+                <p
+                  className="summary-route-add"
+                  style={{ fontFamily: 'Segoe-UI' }}
+                >
+                  Add
+                </p>
+              </button>
+            </div>
+          </div>
         </div>
-      </div>
-
-      <div className="thread-summary-customer-details-container">
-        {renderDetailItem(customerDetails?.name, SHARED_SVGS.UserIcon, 0, 5, 8)}
-        {renderDetailItem(
-          channel?.customerIsLoading
-            ? '-----'
-            : customerDetails?.mobile
-            ? formatPhoneNumber(customerDetails?.mobile)
-            : 'N/A',
-          SHARED_SVGS.PhoneIcon,
-          0,
-          4,
-          8
-        )}
-        {renderDetailItem(customerDetails?.email, SHARED_SVGS.Email, 3, 8.6, 0)}
       </div>
 
       <div
@@ -373,10 +566,11 @@ export const ThreadSummary: React.FC = () => {
         <div
           style={{
             ...theme.fontConfig.semiBold,
-            ...globalStyles.font12,
-            color: '#808285',
+            ...globalStyles.font14,
+            color: '#000',
             ...globalStyles.mL14,
-            ...globalStyles.font12,
+
+            fontWeight: 600,
           }}
           className="comms-font-size-regular"
         >
@@ -438,9 +632,11 @@ export const ThreadSummary: React.FC = () => {
             className="comms-font-size-regular"
             style={{
               ...theme.fontConfig.semiBold,
-              color: '#808285',
-              ...globalStyles.font12,
+              ...globalStyles.font14,
+              color: '#000',
               ...globalStyles.mL14,
+
+              fontWeight: 600,
             }}
           >
             Recent Orders
@@ -466,9 +662,11 @@ export const ThreadSummary: React.FC = () => {
             className="comms-font-size-regular"
             style={{
               ...theme.fontConfig.semiBold,
-              color: '#808285',
-              ...globalStyles.font12,
+              ...globalStyles.font14,
+              color: '#000',
               ...globalStyles.mL14,
+
+              fontWeight: 600,
             }}
           >
             Recent Payments

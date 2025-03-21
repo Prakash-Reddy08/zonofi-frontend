@@ -73,7 +73,7 @@ export const AttendanceHistoryCard: React.FC<AttendanceHistoryCardProps> = ({
         >
           {!isToday && !clockOut
             ? '-'
-            : `${hours}${Number(mins) > 0 ? `:${mins}h` : 'h'}`}
+            : `${hours}:${mins.toString().padStart(2, '0')}h`}
         </Text>
       </View>
       <View style={[globalStyles.flexRowAlCenterJcSpaceBetn]}>
@@ -146,7 +146,7 @@ const SubText: React.FC<SubTextProps> = ({
           },
         ]}
       >
-        {time} {` ${isclockIn ? Strings.DOT_SEPERATOR_M : ''} `}
+        {moment(time).format('HH:mm:ss')} {` ${isclockIn ? Strings.DOT_SEPERATOR_M : ''} `}
       </Text>
     </View>
   ) : (

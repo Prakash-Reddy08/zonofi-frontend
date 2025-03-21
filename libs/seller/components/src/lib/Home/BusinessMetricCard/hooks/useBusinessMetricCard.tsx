@@ -3,12 +3,12 @@ import {
   BusinessMetricsEnum,
   BusinessSummaryReportResponse,
 } from '@zonofi/seller-rtk-store';
-import { SelectedReportDate, DateFilter } from '@zonofi/shared';
+import { SelectedDateRange } from '@zonofi/shared';
 import moment from 'moment';
 
 interface BusinessMatricCardHookProps {
   metricsData: BusinessSummaryReportResponse;
-  selectedDate: SelectedReportDate;
+  selectedDate: SelectedDateRange;
   type: any;
 }
 
@@ -26,15 +26,11 @@ export const useBusinessMetricCard = ({
     const weekDaysShort = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
     const dayOfWeek = date.getDay();
     const weekdayName = weekDaysShort[dayOfWeek];
-    console.log(item, 'return the item ');
+
     const name =
-      selectedDate.label === DateFilter.This_Week ||
-      selectedDate.label === DateFilter.Last_Week
+      selectedDate.label === 'This Week' || selectedDate.label === 'Last Week'
         ? weekdayName
-        : `${moment(prevDate, 'DD-MM-YYYY').format('DD-MM')} ${moment(
-            currentDate,
-            'DD-MM-YYYY'
-          ).format('DD-MM')}`;
+        : `${moment(prevDate, 'DD-MM-YYYY').format('DD-MMM')}`;
     const updateCurValue =
       type === BusinessMetricsEnum.TOTAL_REVENUE
         ? Number(item?.currValue) / 100
@@ -43,12 +39,31 @@ export const useBusinessMetricCard = ({
       type === BusinessMetricsEnum.TOTAL_REVENUE
         ? Number(item?.prevValue) / 100
         : item?.prevValue;
+    const tooltipValue =
+      selectedDate.label === 'This Week' || selectedDate.label === 'Last Week'
+        ? weekdayName
+        : `${moment(prevDate, 'DD-MM-YYYY').format('DD,MMM')} - ${moment(
+            currentDate,
+            'DD-MM-YYYY'
+          ).format('DD,MMM')}`;
+    const tooltipValueFor =
+      type === BusinessMetricsEnum.TOTAL_REVENUE
+        ? 'Revenue'
+        : type === BusinessMetricsEnum.NO_OF_INVOICES_SENT
+        ? 'Invoices'
+        : type === BusinessMetricsEnum.TOTAL_OUTSTANDING
+        ? 'Outstanding'
+        : type === BusinessMetricsEnum.TOTAL_PAYMENTS_RECEIVED
+        ? 'Payments'
+        : '';
 
     return {
       name,
       updateCurValue,
       currValue: updateCurValue,
       prevValue: updatePrevValue,
+      tooltipValue,
+      tooltipValueFor,
     };
   });
   return data;

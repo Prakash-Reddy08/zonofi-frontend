@@ -7,13 +7,21 @@ import {
   dispatch,
   updateChannelPagination,
   getIsScrollToBottom,
+  getWaGroupMessageBoundries,
   updateScrollToBottom,
+  updateScrollToTop,
+  getWaGroupDetails,
+  getWorkspaceId,
+  useLazyGetWaGroupMessagesQuery,
+  updateWaGroupMessagesInfo,
+  updateWaGroupMessagesLoading,
 } from '@zonofi/seller-rtk-store';
 import { FetchMessagesResponse } from 'pubnub';
 import { usePubNub } from 'pubnub-react';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { getPresignedUrl, groupMessagesByDay } from '../functions';
 import { usePrevious, useSetMessageStatus } from '../hooks';
+import { isEmpty } from 'lodash';
 
 interface ProperFetchMessagesResponse extends FetchMessagesResponse {
   error: boolean;
@@ -29,20 +37,33 @@ interface ProperFetchMessagesResponse extends FetchMessagesResponse {
 interface MessageListCoreProps {
   channelId: string;
   isZoey?: boolean;
+  listRefGroupMessages?: React.MutableRefObject<HTMLDivElement | null>;
 }
 
 export const useMessageListCore = ({
   channelId,
   isZoey = false,
+  listRefGroupMessages,
 }: MessageListCoreProps) => {
   const pubnub = usePubNub();
-  const { setMessageDelivered } = useSetMessageStatus();
+  // const { setMessageDelivered } = useSetMessageStatus();
+
+  const [getWaGroupMessages, getWaGroupMessagesResponse] =
+    useLazyGetWaGroupMessagesQuery();
 
   const goToBottom = useAppSelector(getIsScrollToBottom);
   const prevChannelId = usePrevious(channelId);
   const messages = useAppSelector(
     getChannelMessages(channelId)
   ) as MessageEnvelope[];
+
+  const workspaceId = useAppSelector(getWorkspaceId);
+
+  const { sessionId, messageId, timestamp } = useAppSelector(getWaGroupDetails);
+  const { topMessageTimestamp, bottomMessageTimestamp } = useAppSelector(
+    getWaGroupMessageBoundries
+  );
+
   const prevMessages = usePrevious(messages);
   const setMessages = useCallback(
     (messages: MessageEnvelope[]) => {
@@ -64,16 +85,42 @@ export const useMessageListCore = ({
   );
 
   const [scrolledBottom, setScrolledBottom] = useState(true);
+  const [scrolledBottomGroup, setScrolledBottomGroup] = useState(false);
+  const [scrolledTop, setScrolledTop] = useState(false);
+  // const [ groupMessageTimestamps, setGroupMessageTimestamps] = useState<GroupMessageTimestampsProps>()
   const [unreadMessages, setUnreadMessages] = useState(0);
   const [initMessagesLoaded, setInitMessagesLoaded] = useState<
     Record<string, boolean>
   >({});
   const [fetchingMessages, setFetchingMessages] = useState(false);
+  const [fetchingGroupMessages, setFetchingGroupMessages] = useState(false);
+
+  const groupedMessages: (string | MessageEnvelope)[] = useMemo(() => {
+    const gMsgs = groupMessagesByDay(messages);
+    const msgs: (string | MessageEnvelope)[] = Object.entries(gMsgs)
+      .filter(([_, msgList]) =>
+        msgList.some(({ actions }) =>
+          isEmpty(Object.keys(actions?.['deleted'] || {}))
+        )
+      )
+      .reduce((acc: (string | MessageEnvelope)[], [k, v]) => {
+        acc.push(...v);
+        acc.push(k);
+        return acc;
+      }, []);
+    return msgs;
+  }, [messages]);
 
   const toBottom = () => {
     setUnreadMessages(0);
     setScrolledBottom(true);
     dispatch(updateScrollToBottom(false));
+  };
+
+  const toTop = () => {
+    setUnreadMessages(0);
+    setScrolledTop(true);
+    dispatch(updateScrollToTop(false));
   };
 
   const updateMediaUrl = useCallback(async (envelope: MessageEnvelope) => {
@@ -93,7 +140,7 @@ export const useMessageListCore = ({
           const presignedUrl = await getPresignedUrl(
             channelId,
             messageId,
-            { name, cntType },
+            { name, cntType, type: file?.type, _id: file?._id },
             'get'
           );
           return { ...file, cUrl: presignedUrl };
@@ -124,7 +171,7 @@ export const useMessageListCore = ({
       )) as ProperFetchMessagesResponse;
       const newMessages = await Promise.all(
         (response?.channels[channelId] || []).map((m) => {
-          setMessageDelivered(m);
+          // setMessageDelivered(m);
           return updateMediaUrl(m);
         }) as unknown as MessageEnvelope[]
       );
@@ -142,6 +189,67 @@ export const useMessageListCore = ({
       setFetchingMessages(false);
     }
   };
+
+  const fetchGroupMessagesHistory = async () => {
+    console.log('Fetching messages. Scroll flags:', {
+      scrolledTop,
+      scrolledBottomGroup,
+    });
+
+    if (!scrolledTop && !scrolledBottomGroup) {
+      console.log('Skipping API call: No scroll action detected.');
+      return;
+    }
+
+    setFetchingGroupMessages(true);
+
+    try {
+      const messages = getWaGroupMessagesResponse?.data?.messages;
+      const params = {
+        sessionId: sessionId || '',
+        messageId: messageId || '',
+        ...(scrolledTop
+          ? { lte: Number(topMessageTimestamp) } // Fetch newer messages
+          : { gte: Number(bottomMessageTimestamp) }), // Fetch older messages
+        limit: 10,
+        sellerWorkspaceId: workspaceId,
+      };
+
+      console.log('params', params);
+
+      const response = await getWaGroupMessages(params).unwrap();
+
+      if (response?.messages?.length) {
+        dispatch(
+          updateWaGroupMessagesInfo({
+            ...response,
+            isNewMessage: !scrolledTop,
+          })
+        );
+      }
+
+      // Reset scroll flags
+      setScrolledTop(false);
+      setScrolledBottomGroup(false);
+    } catch (error) {
+      console.error(error);
+    } finally {
+      setFetchingGroupMessages(false);
+    }
+  };
+
+  useEffect(() => {
+    getWaGroupMessagesResponse &&
+      getWaGroupMessagesResponse?.isSuccess &&
+      getWaGroupMessagesResponse?.data &&
+      console.log(
+        'Api called with new-timestamp and data :',
+        { messageId, sessionId, bottomMessageTimestamp, topMessageTimestamp },
+        `with new response result : ${JSON.stringify(
+          getWaGroupMessagesResponse?.data
+        )}`
+      );
+  }, [getWaGroupMessagesResponse]);
 
   useEffect(() => {
     if (!pubnub || !channelId) return;
@@ -165,18 +273,39 @@ export const useMessageListCore = ({
       setUnreadMessages((unread) => unread + 1);
   }, [messages, prevMessages, scrolledBottom]);
 
+  useEffect(() => {
+    getWaGroupMessagesResponse?.data &&
+      dispatch(updateWaGroupMessagesInfo(getWaGroupMessagesResponse?.data));
+  }, [getWaGroupMessagesResponse?.data]);
+
+  useEffect(() => {
+    dispatch(
+      updateWaGroupMessagesLoading(getWaGroupMessagesResponse?.isLoading)
+    );
+  }, [getWaGroupMessagesResponse?.isLoading]);
+
   return {
     prevChannelId,
     scrolledBottom,
+    scrolledTop,
+    setScrolledTop,
     setScrolledBottom,
+    scrolledBottomGroup,
+    setScrolledBottomGroup,
     unreadMessages,
     setUnreadMessages,
-    messages: groupMessagesByDay(messages),
+    groupedMessages,
     initMessagesLoaded,
+    fetchGroupMessagesHistory,
+    getWaGroupMessagesResponse,
+    getWaGroupMessages,
     fetchHistory,
     fetchingMessages,
+    fetchingGroupMessages,
     hasNewMessages: (prevMessages?.length || 0) !== messages.length,
     goToBottom,
     toBottom,
+    toTop,
+    timestamp,
   };
 };

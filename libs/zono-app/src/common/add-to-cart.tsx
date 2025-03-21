@@ -1,32 +1,33 @@
+import { getFormattedAmount } from '@zonofi/common';
 import {
   POLineData,
-  dispatch,
+  TrackEventType,
   getActivePOOrderLines,
   getSelectedPrincipalAccount,
-  showToast,
   useAppSelector,
-  useDeleteFromActiveOrderMutation,
-  useUpdateActiveOrderItemMutation,
 } from '@zonofi/seller-rtk-store';
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { flatMap, isUndefined } from 'lodash';
+import React, { useMemo, useState } from 'react';
 import {
+  ActivityIndicator,
+  StyleSheet,
   TouchableOpacity,
   View,
-  ActivityIndicator,
-  TextInput,
-  StyleSheet,
 } from 'react-native';
-import { colors, globalStyles } from '../styles';
-import { Strings } from '../constants';
 import Icon from 'react-native-easy-icon';
-import _ from 'lodash';
+import { SVGS } from '../assets';
+import { ACTUAL_WIDTH, Strings } from '../constants';
+import { useCart } from '../hooks';
+import { colors, globalStyles } from '../styles';
 import {
-  CartAction,
-  ErrorVariants,
   ImportSourceEnum,
   InputKeyboardType,
+  ProductCardType,
+  RemapProductType,
 } from '../types';
 import { GradientButton } from './gradient-button';
+import { Text } from './text';
+import { TextInput } from './text-input';
 
 enum AddToCartVariant {
   CART = 'cart',
@@ -39,20 +40,45 @@ interface AddToCartProps {
   defaultMOQ?: number;
   isDisabled?: boolean;
   variant?: AddToCartVariant;
+  productCardType?: ProductCardType;
+  isShowTotalAmount?: boolean;
+  remapLine?: POLineData;
+  onOpenRemapModal?: (product: POLineData) => void;
+  onCloseRemapModal?: () => void;
+  remapType?: RemapProductType;
 }
+
+const EMPTY_CART_LOADER_SIZE = 18,
+  CART_LOADER_SIZE = 20,
+  INPUT_WIDTH = 36;
 
 export const AddToCartView: React.FC<AddToCartProps> = ({
   selectedOrder,
   defaultMOQ = 1,
   isDisabled = false,
   variant = AddToCartVariant.LIST,
+  isShowTotalAmount = true,
+  productCardType,
+  remapLine,
+  remapType,
+  onOpenRemapModal,
+  onCloseRemapModal,
 }) => {
-  const [post, response] = useUpdateActiveOrderItemMutation();
-  const [deleteLine, deleteResponse] = useDeleteFromActiveOrderMutation();
+  const {
+    onIncrement,
+    onDecrement,
+    onChangeQuantity,
+    onDelete,
+    onAddToCart,
+    onReplaceUnMappedProduct,
+    onReplace,
+    isLoading,
+  } = useCart({
+    onCloseRemapModal,
+  });
   let orderLines = useAppSelector(getActivePOOrderLines);
-  const [type, setType] = useState('');
   if (selectedOrder?.poFile) {
-    orderLines = _.flatMap(selectedOrder?.poFileRes?.files, 'lines');
+    orderLines = flatMap(selectedOrder?.poFileRes?.files, 'lines');
   }
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
 
@@ -67,87 +93,65 @@ export const AddToCartView: React.FC<AddToCartProps> = ({
         line?.product?.productVariantId === selectedOrderId;
       return isMatching;
     });
+
     if (variant === AddToCartVariant.CART) {
-      const { quantity, modeOfOrder, orderId, orderLineId } = selectedOrder;
+      const {
+        quantity,
+        modeOfOrder,
+        orderId,
+        orderLineId,
+        unitPrice,
+        productVariantId,
+        discountedUnitPrice,
+        poFileId,
+        poFileLineId,
+      } = selectedOrder;
       return {
         quantity,
         importSource: modeOfOrder,
         orderId,
         orderLineId,
+        price: discountedUnitPrice || unitPrice,
+        productVariantId,
+        poFileId,
+        poFileLineId,
       };
     } else if (filteredProduct) {
-      const { quantity, orderId, orderLineId } = filteredProduct;
-      return {
+      const {
         quantity,
-        importSource: ImportSourceEnum.MANUAL,
         orderId,
         orderLineId,
+        unitPrice,
+        productVariantId,
+        discountedUnitPrice,
+        poFileId,
+        poFileLineId,
+      } = filteredProduct;
+      return {
+        quantity,
+        importSource: ImportSourceEnum.WHATSAPP,
+        orderId,
+        orderLineId,
+        price: discountedUnitPrice || unitPrice,
+        productVariantId: productVariantId || selectedOrder?.productVariantId,
+        poFileId,
+        poFileLineId,
       };
     } else {
       return {
         quantity: 0,
-        importSource: ImportSourceEnum.MANUAL,
+        importSource: ImportSourceEnum.WHATSAPP,
       };
     }
   }, [variant, orderLines, selectedOrder]);
 
   const [quantity, setQuantity] = useState<number>(Number(product.quantity));
 
-  const isLoading = useMemo(
-    () => response.isLoading || deleteResponse?.isLoading,
-    [response, deleteResponse]
-  );
-
-  const sendPostRequest = useCallback(
-    (quantity: number) => {
-      if (!isLoading) {
-        post({
-          sellerWorkspaceId: selectedPrincipal?.principalWorkspaceId,
-          body: {
-            customerId: selectedPrincipal?.inviteId,
-            sellerWorkspaceId: selectedPrincipal?.principalWorkspaceId,
-            poFileId: selectedOrder.poFileId,
-            source: product.importSource,
-            lines: [
-              {
-                productVariantId: selectedOrder?.id,
-                quantity: quantity,
-                operator: quantity > product.quantity ? 'add' : 'minus',
-                ...(selectedOrder?.poFileLineId !== undefined && {
-                  poFileLineId: selectedOrder.poFileLineId,
-                }),
-              },
-            ],
-          },
-          isDispatchPOFile: product.importSource === ImportSourceEnum.MANUAL,
-        });
-      }
-    },
-    [isLoading, post, selectedPrincipal, selectedOrder, product]
-  );
-
-  const deleteRequest = useCallback(() => {
-    if (!isLoading) {
-      deleteLine({
-        sellerWorkspaceId: selectedPrincipal?.principalWorkspaceId,
-        customerId: selectedPrincipal?.inviteId,
-        importSource: product.importSource,
-        lines: [
-          { orderId: product?.orderId, orderLineId: product?.orderLineId },
-        ],
-        ...(product.importSource !== ImportSourceEnum.MANUAL &&
-          selectedOrder?.poFileId && {
-            poFileId: selectedOrder.poFileId,
-          }),
-      });
-    }
-  }, [deleteLine, isLoading, selectedPrincipal, product]);
-
   const getDefaultValueIfNotExists = (
     value: number | undefined,
     defaultValue: number
   ) => {
-    return _.isUndefined(value) || value === 0 ? defaultValue : value;
+    return isUndefined(value) || value === 0 ? defaultValue : value;
   };
 
   const minOrderQty = useMemo(
@@ -155,118 +159,70 @@ export const AddToCartView: React.FC<AddToCartProps> = ({
     [selectedOrder, defaultMOQ]
   );
 
-  const getQuantity = useCallback(
-    (action: CartAction) => {
-      switch (action) {
-        case CartAction.add:
-          setQuantity(Number(product.quantity) + 1);
-          return Number(product.quantity) + 1;
-        case CartAction.delete:
-          setQuantity(Number(product.quantity) - 1);
-          return Number(product.quantity) - 1;
-        case CartAction.remove:
-          setQuantity(0);
-          return 0;
-        default:
-          throw new Error('invalid action');
-      }
-    },
-    [product.quantity]
-  );
-
-  const changeQuantityToCart = useCallback(
-    (action: CartAction) => {
-      const quantity = getQuantity(action);
-      if (action === CartAction.remove) {
-        deleteRequest();
-      } else {
-        setType(quantity > product.quantity ? 'add' : 'minus');
-        sendPostRequest(quantity);
-      }
-    },
-    [deleteRequest, getQuantity, minOrderQty, sendPostRequest]
-  );
-
-  const displayToast = (message: string, variant: ErrorVariants) => {
-    dispatch(
-      showToast({
-        canDisplay: true,
-        message,
-        responseStatus: '',
-        type: variant,
-      })
-    );
-  };
-
-  useEffect(() => {
-    if (response.isSuccess && response.data) {
-      if (response.data.errors && !_.isEmpty(response.data.errors)) {
-        displayToast(response.data.errors[0].msg, ErrorVariants.DANGER);
-      } else if (
-        response.originalArgs?.body?.lines?.[0]?.quantity === minOrderQty
-      ) {
-        displayToast(Strings.PRODUCT_ADDED, ErrorVariants.SUCCESS);
-      }
-    } else if (response.isError) {
-      displayToast(Strings.FAILED_TO_UPDATE_PRODUCT, ErrorVariants.DANGER);
-    }
-  }, [response, minOrderQty]);
-
-  useEffect(() => {
-    if (deleteResponse?.isSuccess && deleteResponse?.data) {
-      if (!_.isEmpty(deleteResponse?.data?.msg)) {
-        displayToast(Strings.PRODUCT_REMOVED, ErrorVariants.DANGER);
-      } else {
-        displayToast(Strings.FAILED_TO_DELETE_PRODUCT, ErrorVariants.WARNING);
-      }
-    } else if (deleteResponse.isError) {
-      displayToast(Strings.FAILED_TO_DELETE_PRODUCT, ErrorVariants.WARNING);
-    }
-  }, [deleteResponse]);
-
-  const updateQuantity = useCallback(
-    (value: number) => {
-      setQuantity(value);
-      sendPostRequest(value);
-    },
-    [sendPostRequest]
-  );
-
   const DeleteButton = () => {
     return (
       <TouchableOpacity
-        onPress={() => changeQuantityToCart(CartAction.remove)}
+        onPress={() =>
+          onDelete(
+            selectedOrder,
+            selectedPrincipal?.principalWorkspaceId,
+            selectedPrincipal?.inviteId,
+            !selectedOrder?.productVariantId
+          )
+        }
         style={[
           globalStyles.padding7,
-          globalStyles.alignItemsCenter,
+          // globalStyles.alignItemsCenter,
           styles(variant).deleteIcon,
-          {
-            borderWidth: 1,
-            borderRadius: 50,
-            borderColor: colors['lightTheme'].danger,
-          },
         ]}
       >
-        <Icon
-          type="feather"
-          name="trash-2"
-          color={colors['lightTheme'].danger}
-          size={22}
-        />
+        <SVGS.Delete />
       </TouchableOpacity>
     );
   };
 
   return product.quantity === 0 ? (
-    isLoading ? (
-      <ActivityIndicator
-        color={colors['lightTheme'].grey}
-        size={variant === AddToCartVariant.DETAILS ? 40 : 20}
-      />
-    ) : (
+    <View style={[globalStyles.flexRowAlCenter, globalStyles.gap2]}>
       <GradientButton
-        onPress={() => sendPostRequest(minOrderQty)}
-        text={Strings.ADD_TO_CART}
+        onPress={() => {
+          if (
+            (remapLine && remapType === RemapProductType.REMAP) ||
+            remapType === RemapProductType.REPLACE
+          ) {
+            const func =
+              remapType === RemapProductType.REPLACE
+                ? onReplace
+                : onReplaceUnMappedProduct;
+            func(
+              remapLine,
+              selectedPrincipal?.principalWorkspaceId,
+              selectedPrincipal?.inviteId,
+              {
+                productVariantId: selectedOrder?.productVariantId,
+                moq: selectedOrder?.minOrderQty,
+              }
+            );
+          } else if (selectedOrder?.productVariantId) {
+            onAddToCart(
+              { ...(selectedOrder || {}), moq: minOrderQty },
+              selectedPrincipal?.principalWorkspaceId,
+              selectedPrincipal?.inviteId
+            );
+          } else {
+            onOpenRemapModal?.(selectedOrder);
+          }
+        }}
+        text={
+          remapLine
+            ? remapType?.toUpperCase() || ''
+            : selectedOrder?.productVariantId
+            ? Strings.ADD_TO_CART
+            : Strings.MAP_PRODUCT
+        }
+        loaderColor={colors['lightTheme'].black}
+        isLoading={isLoading}
+        loaderStyle={[globalStyles.pH30]}
+        loaderSize={EMPTY_CART_LOADER_SIZE}
         containerStyle={[
           globalStyles.pH12,
           styles(variant).addToCartButton,
@@ -275,35 +231,29 @@ export const AddToCartView: React.FC<AddToCartProps> = ({
             borderWidth: 1.5,
             borderBottomWidth: 3,
             borderRadius: 50,
-            borderColor: 'black',
+            borderColor: colors['lightTheme'].black,
           },
         ]}
-        gradientColor={
-          variant === AddToCartVariant.DETAILS
-            ? [colors['lightTheme'].black, colors['lightTheme'].black]
-            : [colors['lightTheme'].white, colors['lightTheme'].white]
-        }
+        gradientColor={[colors['lightTheme'].white, colors['lightTheme'].white]}
         textStyle={[
           globalStyles.ttHovesDemiBold14,
           globalStyles.textAlignCenter,
-          globalStyles.mT2,
           {
-            color:
-              variant === AddToCartVariant.DETAILS
-                ? colors['lightTheme'].white
-                : colors['lightTheme'].black,
+            color: colors['lightTheme'].black,
           },
         ]}
         disabled={isDisabled}
       />
-    )
+      {productCardType === ProductCardType.CART && <DeleteButton />}
+    </View>
   ) : (
     <View
-      style={
-        variant === AddToCartVariant.CART
-          ? [globalStyles.flexRowAlCenter]
-          : styles(variant).alignment
-      }
+      style={[
+        globalStyles.gap4,
+        variant !== AddToCartVariant.DETAILS
+          ? [globalStyles.flexColumnAlCenter]
+          : styles(variant).alignment,
+      ]}
     >
       <View
         style={[
@@ -311,14 +261,6 @@ export const AddToCartView: React.FC<AddToCartProps> = ({
           variant === AddToCartVariant.DETAILS && globalStyles.flex1,
         ]}
       >
-        {variant !== AddToCartVariant.CART && isLoading && (
-          <ActivityIndicator
-            style={[globalStyles.pH9]}
-            color={colors['lightTheme'].grey}
-            size={20}
-          />
-        )}
-        {variant !== AddToCartVariant.CART && <DeleteButton />}
         <View
           style={[
             styles(variant).alignment,
@@ -333,31 +275,23 @@ export const AddToCartView: React.FC<AddToCartProps> = ({
               borderRadius: 50,
               borderColor: colors['lightTheme'].black,
             },
+            { backgroundColor: colors['lightTheme'].black },
           ]}
         >
-          {isLoading &&
-          variant === AddToCartVariant.CART &&
-          type === 'minus' ? (
-            <ActivityIndicator
-              style={[globalStyles.pH9]}
-              color={colors['lightTheme'].grey}
-              size={20}
-            />
-          ) : (
-            <QuantityButton
-              type={'minus'}
-              isMoq={product.quantity === minOrderQty}
-              isLoading={isLoading}
-              onPress={() => changeQuantityToCart(CartAction.delete)}
-            />
-          )}
-
-          <View
-            style={[
-              globalStyles.pH2,
-              variant === AddToCartVariant.DETAILS && globalStyles.flex1,
-            ]}
-          >
+          <QuantityButton
+            type={'minus'}
+            isMoq={product.quantity === minOrderQty}
+            isLoading={isLoading}
+            onPress={() =>
+              onDecrement(
+                product,
+                selectedPrincipal?.principalWorkspaceId,
+                selectedPrincipal?.inviteId
+              )
+            }
+            eventType={TrackEventType.CLICKS_SUB_PRODUCT}
+          />
+          <View style={[globalStyles.pH2]}>
             <TextInput
               onChangeText={(value) => {
                 setIsEdit(true);
@@ -374,32 +308,58 @@ export const AddToCartView: React.FC<AddToCartProps> = ({
                 {
                   color: isLoading
                     ? colors['lightTheme'].grey
-                    : colors['lightTheme'].textPrimary,
+                    : colors['lightTheme'].white,
+                },
+                variant !== AddToCartVariant.DETAILS && {
+                  maxWidth: INPUT_WIDTH,
                 },
               ]}
               onBlur={() => {
-                updateQuantity(quantity);
+                onChangeQuantity(
+                  product,
+                  quantity,
+                  selectedPrincipal?.principalWorkspaceId,
+                  selectedPrincipal?.inviteId
+                );
                 setIsEdit(false);
               }}
               keyboardType={InputKeyboardType.NUMBER}
             />
+            {isLoading && (
+              <ActivityIndicator
+                color={colors['lightTheme'].white}
+                style={[
+                  globalStyles.pT4,
+                  globalStyles.alignItemsCenter,
+                  globalStyles.posAbsolute,
+                ]}
+                size={CART_LOADER_SIZE}
+              />
+            )}
           </View>
-          {isLoading && variant === AddToCartVariant.CART && type === 'add' ? (
-            <ActivityIndicator
-              style={[globalStyles.pH9]}
-              color={colors['lightTheme'].grey}
-              size={20}
-            />
-          ) : (
-            <QuantityButton
-              type={'plus'}
-              isMoq={false}
-              isLoading={isLoading}
-              onPress={() => changeQuantityToCart(CartAction.add)}
-            />
-          )}
+          <QuantityButton
+            type={'plus'}
+            isMoq={false}
+            isLoading={isLoading}
+            onPress={() =>
+              onIncrement(
+                product,
+                selectedPrincipal?.principalWorkspaceId,
+                selectedPrincipal?.inviteId
+              )
+            }
+            eventType={TrackEventType.CLICKS_ADD_PRODUCT}
+          />
         </View>
+        {productCardType === ProductCardType.CART && <DeleteButton />}
       </View>
+      {!isUndefined(product?.price) && isShowTotalAmount && (
+        <Text style={styles(variant).linePrice}>
+          {getFormattedAmount(
+            (isEdit ? quantity : product.quantity) * product?.price
+          )}
+        </Text>
+      )}
     </View>
   );
 };
@@ -409,6 +369,7 @@ interface QuantityButtonProps {
   isMoq: boolean;
   isLoading: boolean;
   onPress: () => void;
+  eventType?: TrackEventType;
 }
 
 const QuantityButton: React.FC<QuantityButtonProps> = ({
@@ -416,11 +377,13 @@ const QuantityButton: React.FC<QuantityButtonProps> = ({
   isMoq,
   isLoading,
   onPress,
+  eventType,
 }) => {
   return (
     <GradientButton
       onPress={onPress}
       text=""
+      eventType={eventType}
       icon={
         <Icon
           name={type}
@@ -428,7 +391,7 @@ const QuantityButton: React.FC<QuantityButtonProps> = ({
           color={
             isLoading || isMoq
               ? colors['lightTheme'].silverSand
-              : colors['lightTheme'].black
+              : colors['lightTheme'].white
           }
           size={21}
         />
@@ -444,7 +407,7 @@ const QuantityButton: React.FC<QuantityButtonProps> = ({
           borderRadius: 50,
         },
       ]}
-      gradientColor={[colors['lightTheme'].white, colors['lightTheme'].white]}
+      gradientColor={[colors['lightTheme'].black, colors['lightTheme'].black]}
       disabled={isLoading || isMoq}
     />
   );
@@ -455,15 +418,16 @@ const styles = (variant: AddToCartVariant) =>
     deleteIcon:
       variant === AddToCartVariant.DETAILS
         ? { ...globalStyles.flex40Percent, ...globalStyles.mL24 }
-        : globalStyles.mL12,
+        : globalStyles.mL2,
     addToCartButton:
       variant === AddToCartVariant.DETAILS
         ? {
-            ...globalStyles.pV12,
+            ...globalStyles.pV8,
+            width: ACTUAL_WIDTH * 0.9,
             ...globalStyles.borderRd50,
           }
         : {
-            ...globalStyles.pV4,
+            ...globalStyles.pV8,
             ...globalStyles.borderRd16,
           },
     addToCartText:
@@ -474,6 +438,14 @@ const styles = (variant: AddToCartVariant) =>
       variant === AddToCartVariant.DETAILS
         ? globalStyles.flexRowAlCenterJcSpaceBetn
         : globalStyles.flexRowAlCenter,
+    linePrice: {
+      color: colors['lightTheme'].primaryTextBlack,
+      // ...globalStyles.mR2,
+      ...globalStyles.ttHovesMedium12,
+      ...(variant !== AddToCartVariant.DETAILS
+        ? { ...globalStyles.alignSelfFlexEnd, ...globalStyles.mR4 }
+        : {}),
+    },
   });
 
 export const AddToCart = React.memo(AddToCartView);

@@ -22,10 +22,15 @@ import {
   useLazyGetCumulativeCampaignsQuery,
   updateCampaigns,
   CumulativeCampaignDetails,
+  getUserData,
 } from '@zonofi/seller-rtk-store';
 import { useNavigation } from '@react-navigation/native';
 
 export const DistributorHome: React.FC = () => {
+  const userData = useAppSelector(getUserData);
+  const { workspaceRoles } = userData || {};
+  const isAdmin = workspaceRoles?.[0] === 'adm';
+
   const workspace = getWorkspace(store.getState());
   const workspaceId = workspace?.id;
   const linkedWorkSpaces = workspace?.principal;
@@ -103,13 +108,15 @@ export const DistributorHome: React.FC = () => {
   const onCreateCampaignPress = () => {
     //@ts-ignore
     navigation.navigate(ZONOAPPROUTES.BUYER_TO_SELLER_STACK, {
-      screen: ZONOAPPROUTES.BEGIN_CAMPAIGN__SCREEN,
+      screen: ZONOAPPROUTES.BEGIN_CAMPAIGN_SCREEN,
     });
   };
 
   return (
     <React.Fragment>
-      {/* <CreateCampaignCard onCreateCampaignPress={onCreateCampaignPress} /> */}
+      {/* {isAdmin && (
+        <CreateCampaignCard onCreateCampaignPress={onCreateCampaignPress} />
+      )} */}
       <CampaignCarouselWidget
         isLoading={campaignsRes.isError || campaignsRes.isFetching}
         isShowCampaign={isShowCampaign}
@@ -122,7 +129,6 @@ export const DistributorHome: React.FC = () => {
             globalStyles.ttHovesBold10,
             globalStyles.lineHeight18,
             globalStyles.letterSpaceOneAndtwoTenth,
-            // globalStyles.mB14,
             { color: colors['lightTheme'].primaryTextBlack },
           ]}
         >

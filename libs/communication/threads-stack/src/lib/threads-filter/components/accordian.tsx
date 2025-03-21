@@ -2,6 +2,7 @@ import React, { useContext, useState } from 'react';
 import './accordian.scss';
 import { ThemeContext } from '@zonofi/shared';
 import { COMMS_SVGS } from '@zonofi/communication-chats-stack';
+import { Divider } from 'react-native-paper';
 
 interface ThreadFilterAccordianProps {
   title: string;
@@ -13,28 +14,29 @@ export const ThreadFilterAccordian: React.FC<ThreadFilterAccordianProps> = ({
   body,
 }) => {
   const { theme } = useContext(ThemeContext);
-  const [showAccordian, setShowAccordian] = useState(false);
   return (
     <div className="threads-filter-accordian">
-      <div
-        className="threads-filter-accordian-header"
-        onClick={() => setShowAccordian(!showAccordian)}
-      >
+      <div className="threads-filter-accordian-header">
+        {/* <COMMS_SVGS.GreyArrowRight
+          className={`threads-filter-accordian-arrow ${
+            showAccordian ? ' threads-filter-accordian-arrow-show' : ''
+          }`}
+        /> */}
         <span
           style={theme.fontConfig.semiBold}
           className="comms-font-size-regular"
         >
           {title}
         </span>
-        <COMMS_SVGS.GreyArrowRight
-          className={`threads-filter-accordian-arrow ${
-            showAccordian ? ' threads-filter-accordian-arrow-show' : ''
-          }`}
-        />
       </div>
-      {showAccordian && (
-        <div className="threads-filter-accordian-list">{body}</div>
-      )}
+
+      <div className="threads-filter-accordian-list">{body}</div>
+
+      <Divider
+        style={{
+          width: '100%',
+        }}
+      />
     </div>
   );
 };

@@ -2,7 +2,6 @@ import { ToastType } from '@zonofi/seller-design-system';
 import {
   TeamMember,
   UserType,
-  getUserData,
   getWorkspace,
   getWorkspaceId,
   useAddSupportUserMutation,
@@ -104,25 +103,14 @@ export const SupportUserDetails: React.FC<SupportUserDetails> = ({
   });
   const [isEmailEdit, setIsEmailEdit] = useState(false);
   const [isMobileEdit, setIsMobileEdit] = useState(false);
-  const inviteId = useAppSelector(getUserData)?.inviteId;
   const [editUser, userEditedResponse] = useAddSupportUserMutation();
-  const [fetchsupportList, userSupportListResponse] =
-    useLazyGetUserSupportListQuery();
+  const [fetchsupportList] = useLazyGetUserSupportListQuery();
 
   // const userTypeOptions = ['CFA', 'Sales', 'Member'];
-  const userTypeOptions = ['CFA', 'Member'];
-  const userTypesOpt = ['Member'];
-  const userRoleOptions = rolesResponse?.data?.roles?.map((x) => x?.title);
-  const pickImage = async () => {
-    // const media = await pickImagesWeb();
-  };
   const isUserAllowedToUpdateTeamMember = useGetIsUserPermitted([
     'team_member_write',
   ]);
 
-  const getGradientColors = () => {
-    return isDisable ? ['#999', '#999'] : ['#4481B4', '#22415A'];
-  };
   React.useEffect(() => {
     if (!_.isEmpty(emailStatus?.message)) {
       const emailTimerId = setTimeout(

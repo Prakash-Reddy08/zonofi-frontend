@@ -1,12 +1,16 @@
 import React, { useCallback, useState } from 'react';
-import { BottomNavigationStackNavProps } from '@zonofi/zono-app';
 import {
   AppliedFilters,
-  InitialSortValues,
+  FilterSelectionItemOptions,
+  getSelectedFilterIds,
+  QuickLinksStackNavProps,
+  SmartFilter,
+  SmartFilterRef,
+  DatePickerModal,
+} from '@zonofi/zono-app';
+import {
   OrdersScreenSearchModal,
   OrdersView,
-  RNSmartFilter,
-  SortFilters,
   Strings,
   ZONOAPPROUTES,
   TopHeader,
@@ -14,44 +18,44 @@ import {
   globalStyles,
   MoreOptionTootlip,
   MoreOptionToolTipItem,
-  InviteUserType,
   useDownloadFile,
   SVGS,
 } from '@zonofi/zono-app';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import {
-  clearAppliedFilter,
   dispatch,
   updateSearchKey,
   useAppSelector,
   getSelectedPrincipalAccount,
-  ListInputItemOptions,
   getWorkspaceId,
   useGetLoggedInUserType,
-  getAppliedFilters,
-  getSelectedFilterIds,
+  MobileSiftScreen,
+  ListFilterKeys,
+  getMobileAppliedFilterByScreen,
 } from '@zonofi/seller-rtk-store';
 import { useFocusEffect } from '@react-navigation/native';
-import { DatePickerModal } from 'react-native-paper-dates';
 import moment from 'moment';
-import { View, Animated as RNAnimated } from 'react-native';
+import { View } from 'react-native';
 import { ActivityIndicator } from 'react-native';
 import Icon from 'react-native-easy-icon';
-import ReactNativeBlobUtil from 'react-native-blob-util';
 
 export const OrdersScreen: React.FC<
-  BottomNavigationStackNavProps<'OrdersScreen'>
+  QuickLinksStackNavProps<'OrdersScreen'>
 > = ({ navigation, route }) => {
   const isNavigationFromThread = route?.params?.isThread;
   // ref
-  const bottomSheetModalRef = React.useRef<BottomSheetModal>(null);
+  const filterRef = React.useRef<SmartFilterRef>(null);
   const ordersScreenSearchFilterBottomSheetModalRef =
     React.useRef<BottomSheetModal>(null);
 
   // callbacks
   const handlePresentModalPress = React.useCallback(() => {
-    bottomSheetModalRef.current?.present();
+    filterRef.current?.openFilterModal();
   }, []);
+
+  const handleAppliedFilterPress = (filter: FilterSelectionItemOptions) => {
+    filterRef?.current?.setFilterPage(filter);
+  };
 
   const [dateRange, setDateRange] = useState<{
     startDate: string;
@@ -68,16 +72,14 @@ export const OrdersScreen: React.FC<
   const workspaceId = useAppSelector(getWorkspaceId);
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const loggedInUserType = useGetLoggedInUserType();
-  const isSales = loggedInUserType === InviteUserType.SALES_LOWER;
-  const appliedFilters = useAppSelector(getAppliedFilters);
-  const orderCfaIds = getSelectedFilterIds(
-    appliedFilters,
-    ListInputItemOptions.cfa
+  const appliedFilters = useAppSelector(
+    getMobileAppliedFilterByScreen(MobileSiftScreen.ORDERS)
   );
-  const orderStatus = getSelectedFilterIds(
-    appliedFilters,
-    ListInputItemOptions.orderStatus
-  );
+  const orderCfaIds =
+    getSelectedFilterIds(appliedFilters, ListFilterKeys.Cfa) || [];
+  const orderStatus =
+    getSelectedFilterIds(appliedFilters, ListFilterKeys.OrderStatus) || [];
+
   const { downloadFile, isLoading } = useDownloadFile({
     downloadFormat: 'pdf',
     onClose: () => {},
@@ -139,7 +141,6 @@ export const OrdersScreen: React.FC<
             screen: ZONOAPPROUTES.ORDER_TAG_ASSIGN_SCREEN,
             params: {
               dateRange,
-              appliedFilters,
             },
           });
         },
@@ -173,7 +174,6 @@ export const OrdersScreen: React.FC<
   useFocusEffect(
     useCallback(() => {
       return () => {
-        dispatch(clearAppliedFilter());
         dispatch(updateSearchKey(''));
       };
     }, [])
@@ -220,15 +220,13 @@ export const OrdersScreen: React.FC<
           onMenuOptionClick={
             loggedInUserType !== 'distributor' && onMenuOptionClick
           }
+          filterScreen={MobileSiftScreen.ORDERS}
         />
         <AppliedFilters
-          openFilters={() => {
-            handlePresentModalPress();
-          }}
-          initialSortValue={InitialSortValues.initialOrderSort}
+          screen={MobileSiftScreen.ORDERS}
+          openFilters={handleAppliedFilterPress}
         />
         <OrdersView
-          navigate={navigateToOrderDetails}
           dateRange={dateRange}
           datesChanged={datesChanged}
           setDatesChanged={setDatesChanged}
@@ -239,20 +237,10 @@ export const OrdersScreen: React.FC<
         navigateToOrderDetails={navigateToOrderDetails}
         placeholderText={Strings.SEARCH_BY_ORDER_PO_CO_NUMBER}
       />
-      <RNSmartFilter
-        ref={bottomSheetModalRef}
-        listInputItemOptions={[
-          ListInputItemOptions.cfa,
-          ListInputItemOptions.orderStatus,
-          ListInputItemOptions.importSource,
-        ]}
-        sortFilters={[
-          SortFilters.orderDateFilter,
-          SortFilters.skuCountFilter,
-          SortFilters.orderAmountFilter,
-          SortFilters.orderSavingsFilter,
-        ]}
-        initialSortField={InitialSortValues.initialOrderSort}
+      <SmartFilter
+        ref={filterRef}
+        screen={MobileSiftScreen.ORDERS}
+        listFilterFields={[ListFilterKeys.ImportSource]}
       />
       <DatePickerModal
         locale="en"

@@ -15,6 +15,11 @@ export const useErpSyncConfigDrawer = () => {
       Icon: SVGS.ERPConfigTabIcon2,
       value: 'columnMapping',
     },
+    {
+      label: 'Config Setting',
+      Icon: SVGS.ERPConfigTabIcon1,
+      value: 'configSetting',
+    },
     // {
     //   label: 'Download Setup',
     //   Icon: SVGS.ERPConfigTabIcon3,

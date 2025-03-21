@@ -32,7 +32,7 @@ export const MessageBody: React.FC<MessageBodyProps> = ({ text }) => {
   );
 };
 
-const renderTextWithLinks = (text: string): JSX.Element[] => {
+export const renderTextWithLinks = (text: string): JSX.Element[] => {
   const links = extractLinks(text);
   if (!links) {
     return [<Text key={text}>{text}</Text>];

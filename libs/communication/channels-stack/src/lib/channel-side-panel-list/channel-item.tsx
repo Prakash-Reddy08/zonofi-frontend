@@ -34,6 +34,9 @@ import PopupItem from './popup-item';
 import { COMMS_SVGS } from '@zonofi/communication-chats-stack';
 import { ChannelListItem } from '@zonofi/comms-helpers';
 import { useGetChannelDetails } from '@zonofi/chats-common';
+import { CreateFolder } from '../channel-route/views/components/create-folder';
+import { IFolderOption } from '../channel-route/views/about/components/creatable-folder-select';
+import { useSearchParams } from 'react-router-dom';
 
 interface StringBooleanObject {
   [key: string]: boolean;
@@ -69,6 +72,23 @@ export interface ChannelItemProps {
   setMoveChannelModalOpen: (val: boolean) => void;
   isWhatsapp?: boolean;
   onWhatsappSync?: () => void;
+  selectedFolderId: string | undefined;
+  setSelectedFolderId: React.Dispatch<React.SetStateAction<string | undefined>>;
+  onCreateFolder: (folderName: string, id: string) => void;
+  selectedPopupAction: 'create-folder' | 'create-channel' | undefined;
+  setSelectedPopupAction: React.Dispatch<
+    React.SetStateAction<'create-folder' | 'create-channel' | undefined>
+  >;
+  isCreatingFolder: boolean;
+  setSelectedFolderOption: React.Dispatch<React.SetStateAction<IFolderOption>>;
+  setDisableFolderOption: React.Dispatch<React.SetStateAction<boolean>>;
+  level: number;
+  setSelectedSectionId: React.Dispatch<
+    React.SetStateAction<string | undefined>
+  >;
+  parentSectionId: string;
+  setSectionName: React.Dispatch<React.SetStateAction<string>>;
+  parentSectionName: string;
 }
 
 export const ChannelItem: React.FC<ChannelItemProps> = (props) => {
@@ -94,6 +114,19 @@ export const ChannelItem: React.FC<ChannelItemProps> = (props) => {
     setMoveChannelModalOpen,
     isWhatsapp = false,
     onWhatsappSync,
+    selectedFolderId,
+    setSelectedFolderId,
+    selectedPopupAction,
+    setSelectedPopupAction,
+    onCreateFolder,
+    isCreatingFolder,
+    setSelectedFolderOption,
+    setDisableFolderOption,
+    setSelectedSectionId,
+    level,
+    parentSectionId,
+    setSectionName,
+    parentSectionName,
   } = props;
   console.log(listItem, isWhatsapp, 'CHANNELITEM');
   const { theme } = React.useContext(ThemeContext);
@@ -107,7 +140,7 @@ export const ChannelItem: React.FC<ChannelItemProps> = (props) => {
     'channel_write',
   ]);
   const loggedInUser = useGetLoggedInUserType();
-
+  const [params, setSearchParams] = useSearchParams();
   const [collapseOpenState, setCollapseOpenState] =
     React.useState<StringBooleanObject>({});
   const [anchor, setAnchor] = React.useState<null | HTMLElement>(null);
@@ -169,7 +202,7 @@ export const ChannelItem: React.FC<ChannelItemProps> = (props) => {
   const onChannelPress = (channelId: string) => {
     dispatch(updateCurrentChannel(channelId));
     dispatch(updateUnreadMessageCount({ [channelId]: { count: 0 } }));
-
+    setSearchParams({}, { replace: true });
     const channel = channelListData[channelId];
     if (!channel?.customers && !channel?.teamMembers) {
       getChannelDetails(channelId);
@@ -353,6 +386,10 @@ export const ChannelItem: React.FC<ChannelItemProps> = (props) => {
         ? popupItemContentForSubFolder.filter(
             (item) => item.name !== 'Delete Folder'
           )
+        : level >= 4
+        ? popupItemContentForSubFolder.filter(
+            (i) => i.name !== 'Create New Sub-folder'
+          )
         : popupItemContentForSubFolder
       ).map((item) => (
         <PopupItem
@@ -466,16 +503,25 @@ export const ChannelItem: React.FC<ChannelItemProps> = (props) => {
       name: 'Create Channel',
       icon: <COMMS_SVGS.Channel />,
       onClick: () => {
-        setCreateChannelModalOpen(true);
+        setSelectedSectionId(parentSectionId);
+        setSelectedFolderId(listItem.id);
+        setSectionName(parentSectionName);
+        setSelectedPopupAction('create-channel');
+        setSelectedFolderOption({
+          value: listItem.id,
+          label: listItem.name,
+          level,
+        });
         setRightClickPopoverOpen(false);
       },
     },
     {
-      name: 'Create Sub-folder',
+      name: 'Create New Folder',
       icon: <COMMS_SVGS.SubFolder />,
       onClick: () => {
         setRightClickPopoverOpen(false);
-        setCreateSubFolderModalOpen(true);
+        setSelectedFolderId(listItem.id);
+        setSelectedPopupAction('create-folder');
       },
     },
     {
@@ -501,12 +547,29 @@ export const ChannelItem: React.FC<ChannelItemProps> = (props) => {
       name: 'Create Channel',
       icon: <COMMS_SVGS.Channel />,
       onClick: () => {
-        props.setCreateChannelModalOpen(true);
+        setSelectedSectionId(parentSectionId);
+        setSelectedFolderId(listItem.id);
+        setSectionName(parentSectionName);
+        setSelectedFolderOption({
+          value: listItem.id,
+          label: listItem.name,
+          level,
+        });
+        setSelectedPopupAction('create-channel');
         setRightClickPopoverOpen(false);
       },
     },
     {
-      name: 'Edit Sub-folder',
+      name: 'Create Sub-folder',
+      icon: <COMMS_SVGS.SubFolder />,
+      onClick: () => {
+        setRightClickPopoverOpen(false);
+        setSelectedFolderId(listItem.id);
+        setSelectedPopupAction('create-folder');
+      },
+    },
+    {
+      name: 'Rename',
       icon: <Icon name="edit-2" size={12} color="#808285" type="feather" />,
       onClick: () => {
         setRightClickPopoverOpen(false);
@@ -516,7 +579,7 @@ export const ChannelItem: React.FC<ChannelItemProps> = (props) => {
     },
 
     {
-      name: 'Delete Sub-folder',
+      name: 'Delete',
       icon: <Icon name="delete" size={12} color="#808285" type="antdesign" />,
       onClick: () => {
         setRightClickPopoverOpen(false);
@@ -548,6 +611,7 @@ export const ChannelItem: React.FC<ChannelItemProps> = (props) => {
         />
       ),
       onClick: () => {
+        setSearchParams({ channelId: listItem.id }, { replace: true });
         setRightClickPopoverOpen(false);
         openDetailsDrawer();
       },
@@ -623,6 +687,7 @@ export const ChannelItem: React.FC<ChannelItemProps> = (props) => {
               [listItem.id]: !isFolderOpen,
             });
           }
+          setSelectedFolderId(undefined);
         }}
         sx={itemStyle}
         onContextMenu={(e) => {
@@ -803,26 +868,33 @@ export const ChannelItem: React.FC<ChannelItemProps> = (props) => {
           </ListItemIcon>
         )}
       </ListItemButton>
-      {childExists && (
-        <Collapse
-          in={isFolderOpen}
-          timeout="auto"
-          unmountOnExit
-          sx={{ marginLeft: '16px' }}
-        >
-          {childExists &&
-            listItem?.child?.map((lci) => {
-              return (
-                <ChannelItem
-                  {...props}
-                  listItem={lci}
-                  key={lci.id}
-                  isWhatsapp={lci?.id?.toLowerCase()?.includes('whatsapp')}
-                />
-              );
-            })}
-        </Collapse>
-      )}
+      <Collapse
+        in={isFolderOpen}
+        timeout="auto"
+        unmountOnExit
+        sx={{ marginLeft: '16px' }}
+      >
+        {listItem.id === selectedFolderId &&
+          selectedPopupAction === 'create-folder' && (
+            <CreateFolder
+              onAddFolder={(name) => onCreateFolder(name, listItem.id)}
+              onCancel={() => setSelectedFolderId(undefined)}
+              isLoading={isCreatingFolder}
+            />
+          )}
+        {childExists &&
+          listItem?.child?.map((lci) => {
+            return (
+              <ChannelItem
+                {...props}
+                listItem={lci}
+                key={lci.id}
+                level={level + 1}
+                isWhatsapp={lci?.id?.toLowerCase()?.includes('whatsapp')}
+              />
+            );
+          })}
+      </Collapse>
       {!isWhatsapp &&
         isParentFolder &&
         listItem.isFolder &&

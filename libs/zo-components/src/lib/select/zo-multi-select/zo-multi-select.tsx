@@ -9,7 +9,7 @@ import { Avatar, SHARED_SVGS, ThemeContext } from '@zonofi/shared';
 
 interface option {
   name: string;
-  id: string;
+  id: number | string;
 }
 interface MultiSelectProps {
   /**
@@ -74,6 +74,14 @@ interface MultiSelectProps {
    * Provide the Limit tags. by defaut 4 is given
    */
   limitTag?: number;
+  /**
+   * Options are loading
+   */
+  loading?: boolean;
+  /**
+   * On open the dropdown
+   */
+  onOpenDropdown?: any;
 }
 
 const uncheckedIcon = (
@@ -86,16 +94,38 @@ const uncheckedIcon = (
   />
 );
 const checkedIcon = (
-  <Icon type={'antdesign'} name={'checksquare'} size={16} color="#2C9AD9" />
+  <Icon
+    type={'antdesign'}
+    name={'checksquare'}
+    size={16}
+    color="#2C9AD9"
+    style={{ borderRadius: 6 }}
+  />
 );
 const closeIcon = (
   <Icon
     type={'evilicon'}
     name={'close'}
     size={16}
-    color="#626F86"
+    color="#000"
     //@ts-ignore
     style={{ cursor: 'pointer' }}
+  />
+);
+
+const ArrowIcon = ({ isOpen }: { isOpen: boolean }) => (
+  <img
+    src={isOpen ? SHARED_SVGS.SelectArrowUp : SHARED_SVGS.SelectArrowDown}
+    alt="Arrow Icon"
+    style={{
+      width: '16px',
+      height: '16px',
+      marginRight: '0px',
+      transition: 'transform 0.3s ease',
+      filter: isOpen
+        ? 'invert(29%) sepia(10%) saturate(178%) hue-rotate(199deg) brightness(87%) contrast(88%)' // Example dark color
+        : 'invert(29%) sepia(10%) saturate(178%) hue-rotate(199deg) brightness(87%) contrast(88%)', // Example gray color
+    }}
   />
 );
 
@@ -114,11 +144,15 @@ export function MultiSelect(props: MultiSelectProps) {
     singleSelect = false,
     endAdornment = null,
     disabled = false,
-    limitTag =4,
+    limitTag = 4,
     onclick,
+    loading,
+    onOpenDropdown,
   } = props;
   const { theme } = useContext(ThemeContext);
-  const [borderColor, setBorderColor] = useState('#626F86');
+  const [borderColor, setBorderColor] = useState('#D9D9D9');
+  const [textColor, setTextColor] = useState('#000');
+  const [isOpen, setIsOpen] = useState(false);
 
   return (
     <div
@@ -132,8 +166,9 @@ export function MultiSelect(props: MultiSelectProps) {
         <span
           style={{
             ...theme.fontConfig.regular,
-            fontSize: '12px',
-            color: '#091E42',
+            fontSize: '14px',
+            color: textColor,
+            fontWeight: 400,
           }}
         >
           {title}
@@ -146,27 +181,40 @@ export function MultiSelect(props: MultiSelectProps) {
         limitTags={limitTag}
         options={options}
         readOnly={disabled}
+        loading={loading}
         className="autocomplete-search-location"
         sx={{
-
           '& fieldset': {
             border: 'none',
           },
           '& MuiAutocomplete-inputRoot': {
             fontFamily: 'Segoe-UI',
-            fontSize: '12px',
+            fontSize: '14px',
             fontWeight: '500',
           },
         }}
         ListboxProps={{
           sx: {
+            boxShadow: '0px 4px 6px rgba(0, 0, 0, 0.1)',
+            border: '1px solid #D9D9D9',
+            borderRadius: '8px',
+            backgroundColor: '#FFFFFF',
             '& .MuiAutocomplete-option[aria-selected="true"]': {
               backgroundColor: 'white',
             },
           },
         }}
-        style={{ width: '400px', backgroundColor:'white', ...customMultiSelectStyle }}
+        style={{
+          width: '100%',
+          backgroundColor: 'white',
+          ...customMultiSelectStyle,
+        }}
         clearIcon={null}
+        onOpen={() => {
+          setIsOpen(true);
+          onOpenDropdown();
+        }}
+        onClose={() => setIsOpen(false)}
         onChange={(event, newValue) => {
           if (!singleSelect) {
             // Handle multi-select
@@ -240,13 +288,27 @@ export function MultiSelect(props: MultiSelectProps) {
             placeholder={placeholder}
             InputProps={{
               ...params.InputProps,
-              endAdornment: endAdornment,
-              onClick :() => onclick && onclick(),
-              onFocus: () => setBorderColor('#33A7E8'),
-              onBlur: () => setBorderColor('#626F86'),
+              // endAdornment: endAdornment,
+              endAdornment: (
+                <>
+                  {endAdornment}
+                  <ArrowIcon isOpen={isOpen} />
+                </>
+              ),
+              onClick: () => onclick && onclick(),
+              // onFocus: () => setBorderColor('#33A7E8'),
+              // onBlur: () => setBorderColor('#D9D9D9'),
+              onFocus: () => {
+                setBorderColor('#33A7E8');
+                setTextColor('#33A7E8');
+              },
+              onBlur: () => {
+                setBorderColor('#D9D9D9');
+                setTextColor('#000');
+              },
               sx: {
-                minHeight: '88px',
-                maxHeight: '88px',
+                minHeight: '48px',
+                height: 'auto',
                 width: '100%',
                 alignItems: 'flex-start',
                 border: `1px solid ${borderColor}`,
@@ -290,10 +352,12 @@ export function MultiSelect(props: MultiSelectProps) {
               style={{
                 fontSize: '12px',
                 fontFamily: 'Segoe-UI',
-                border: '0.5px solid #CFD3D8',
+                border: '0.5px solid #D9D9D9',
                 backgroundColor: '#FFFFFF',
-                borderRadius: '4px',
-                padding: '0px 8px',
+                borderRadius: '20px',
+                height: 'auto',
+                padding: '2px 6px',
+                margin: '0 2px 2px 0 ',
               }}
             />
           ))

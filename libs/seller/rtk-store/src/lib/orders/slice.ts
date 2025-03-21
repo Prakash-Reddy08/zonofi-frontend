@@ -22,6 +22,7 @@ import {
   ComOrderDataLine,
 } from './model';
 import _ from 'lodash';
+import { Platform } from 'react-native';
 
 const SLICE_FEATURE_KEY = 'Orders';
 const emptyPOFileArray: PoFile[] = [];
@@ -48,6 +49,7 @@ interface OrderData {
   reOrderCustomerId: string;
   reOrderProductsSelectedList: LineData[];
   selectedOrders: PoFile[];
+  notifyOrderStatus: string;
 }
 
 export const initialOrderState: OrderData = {
@@ -87,6 +89,7 @@ export const initialOrderState: OrderData = {
   reOrderProductsList: [],
   reOrderProductsSelectedList: [],
   selectedOrders: [],
+  notifyOrderStatus: '',
 };
 
 export const ordersSlice = createSlice({
@@ -185,6 +188,12 @@ export const ordersSlice = createSlice({
               'manual',
             schemeType: '',
             discountedUnitPrice: Number(line.proratedLinePrice) / line.quantity,
+            lineDiscount: {
+              discount: line.adjustments?.[0]?.lineDiscount?.toString() || '0',
+              discountType: 'direct',
+            },
+            freeQuantity: 0,
+            promotionName: line.adjustments?.[0]?.promotionCode || '',
           }));
           const matchingFileIndex = activeOrder?.files?.findIndex(
             (file) => file.id === order.pofileId
@@ -415,6 +424,9 @@ export const ordersSlice = createSlice({
     updateReorderCustomerId(state, action: PayloadAction<string>) {
       state.reOrderCustomerId = action.payload;
     },
+    updateNotifyOrderStatus(state, action: PayloadAction<string>) {
+      state.notifyOrderStatus = action.payload;
+    },
   },
   extraReducers: (builder) => {
     builder.addMatcher(
@@ -433,6 +445,13 @@ export const ordersSlice = createSlice({
       ordersApi.endpoints.listCart.matchFulfilled,
       (state, action) => {
         ordersSlice.caseReducers.updateActivePOOrder(state, action);
+      }
+    );
+    builder.addMatcher(
+      ordersApi.endpoints.getCart.matchFulfilled,
+      (state, action) => {
+        if (Platform.OS !== 'web')
+          ordersSlice.caseReducers.updateActivePOOrder(state, action);
       }
     );
     builder.addMatcher(
@@ -486,6 +505,7 @@ export const {
   updateSelectedOrder,
   updateReOrderProductsSelectedList,
   updateReorderCustomerId,
+  updateNotifyOrderStatus,
 } = ordersSlice.actions;
 
 export const getOrdersSliceState = (rootState: RootState): OrderData =>
@@ -531,9 +551,14 @@ export const getActiveOrderLines = createSelector(
 export const getActivePOOrderLines = createSelector(
   getOrdersSliceState,
   (state) =>
-    _.flatMap(state?.activePOOrder?.files, 'lines').sort(
-      (line: POLineData) => line?.orderLineId - line?.orderLineId
-    )
+    _.flatMap(state?.activePOOrder?.files, (file) => {
+      return (
+        (file?.lines?.map((line) => ({
+          poFileId: file.id,
+          ...(line || {}),
+        })) as POLineData[]) || []
+      );
+    }).sort((line1: POLineData, line2: POLineData) => line1?.orderLineId - line2?.orderLineId)
 );
 
 export const getActiveManualPOOrderLines = createSelector(
@@ -602,4 +627,9 @@ export const getReOrderProductsSelectedList = createSelector(
 export const getReOrderCustomerId = createSelector(
   getOrdersSliceState,
   (state) => state?.reOrderCustomerId
+);
+
+export const getNotifyOrderStatus = createSelector(
+  getOrdersSliceState,
+  (state) => state?.notifyOrderStatus
 );

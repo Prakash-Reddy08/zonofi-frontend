@@ -12,7 +12,7 @@ import { Chip, Skeleton } from '@mui/material';
 interface CriteriaProps {
   cfaNames?: string[];
   customerNames?: string[];
-  pincodes?: string[];
+  segments?: string[];
   isLoading?: boolean;
 }
 
@@ -22,7 +22,7 @@ interface ChipLabelProps {
 }
 
 export const Criteria = (props: CriteriaProps) => {
-  const { cfaNames, customerNames, pincodes, isLoading = false } = props;
+  const { cfaNames, customerNames, segments, isLoading = false } = props;
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
 
@@ -75,7 +75,7 @@ export const Criteria = (props: CriteriaProps) => {
         {Strings.CRITERIA}
       </span>
       <div className="details-section">
-        {(isLoading || pincodes?.length !== 0) && (
+        {(isLoading || segments?.length !== 0) && (
           <div className="detail-con">
             <div className="head-subHead" style={{ marginTop: '16px' }}>
               <span
@@ -85,13 +85,13 @@ export const Criteria = (props: CriteriaProps) => {
                   color: `${colors.raisinBlack.secondary}`,
                 }}
               >
-                {Strings.PIN_CODE}
+                Segment
               </span>
               {isLoading ? (
                 <Skeleton animation="wave" width={'100%'} height={'8rem'} />
               ) : (
                 <div className="price-criteria-chip-container">
-                  {pincodes?.map((item) => {
+                  {segments?.map((item) => {
                     return ChipLabel({ title: item, avatar: LoactioIcon });
                   })}
                 </div>

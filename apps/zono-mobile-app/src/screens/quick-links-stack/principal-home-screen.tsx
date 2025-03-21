@@ -21,35 +21,24 @@ import {
   LedgerInfoScroll,
   ACTUAL_WIDTH,
   EmptyCard,
-  CheckInModal,
   InviteUserType,
-  CheckinModalType,
-  MissedCheckinButton,
   Text,
-  useCheckLocation,
   QuickLinksStackNavProps,
 } from '@zonofi/zono-app';
 import {
   EntityType,
   dispatch,
   getCampaigns,
-  getDefaultCategory,
-  getCheckinCustomer,
   getSelectedPrincipalAccount,
   store,
-  updateCategoriesChipList,
   updateIsDistributorFlow,
-  updateSelectedChipCategory,
   updateSellerCustomerDetails,
-  updateSubCategoriesChipList,
   updatefromSellerAction,
   useAppSelector,
   useGetLoggedInUserType,
   useLazySearchCustomerQuery,
-  getTodayVisitCustomerIds,
 } from '@zonofi/seller-rtk-store';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
-import { useFocusEffect } from '@react-navigation/native';
 import { getConfigValue } from '@zonofi/common';
 
 const IMAGE_DIMENTION = ACTUAL_WIDTH * 0.84;
@@ -59,26 +48,11 @@ export const PrincipalHomeScreen: React.FC<
 > = ({ navigation }) => {
   const selectedPrincipalAccount = useAppSelector(getSelectedPrincipalAccount);
   const loggedInUserType = useGetLoggedInUserType();
-  const isSales = loggedInUserType === InviteUserType.SALES_LOWER;
   const isDistributor = loggedInUserType === InviteUserType.DISTRIBUTOR;
 
   const bottomSheetModalRef = React.useRef<BottomSheetModal>(null);
-  const checkinBottomSheetModalRef = React.useRef<BottomSheetModal>(null);
-  const handlePressCheckinModal = React.useCallback(() => {
-    checkinBottomSheetModalRef.current?.present();
-  }, []);
-  const { checkLocationPermission } = useCheckLocation({
-    onSuccess: handlePressCheckinModal,
-  });
-
-  const checkinCustomer = useAppSelector(getCheckinCustomer);
-  const visitedCustomersListObj = useAppSelector(getTodayVisitCustomerIds);
-  const foundCurrentCustomerInVisitedList =
-    visitedCustomersListObj[checkinCustomer?.id || ''];
 
   const allCampaigns = getCampaigns(store.getState());
-
-  const defaultAllCategory = useAppSelector(getDefaultCategory);
 
   const filteredCampaigns = React.useMemo(
     () =>
@@ -89,12 +63,6 @@ export const PrincipalHomeScreen: React.FC<
       ),
     [allCampaigns, selectedPrincipalAccount]
   );
-
-  useFocusEffect(() => {
-    dispatch(updateCategoriesChipList([]));
-    dispatch(updateSubCategoriesChipList([]));
-    dispatch(updateSelectedChipCategory({ ...defaultAllCategory }));
-  });
 
   React.useEffect(() => {
     if (!isDistributor) {
@@ -126,10 +94,6 @@ export const PrincipalHomeScreen: React.FC<
       screen: ZONOAPPROUTES.ORDERS_SCREEN,
     });
   };
-  const navigateToReturns = () => {
-    //@ts-ignore
-    navigation.navigate(ZONOAPPROUTES.RETURNS_SCREEN);
-  };
   const navigateToInvoice = () => {
     //@ts-ignore
     navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
@@ -148,13 +112,6 @@ export const PrincipalHomeScreen: React.FC<
     navigation.navigate(ZONOAPPROUTES.ORDER_STACK, {
       screen: ZONOAPPROUTES.ORDER_DETAILS_SCREEN,
       params: { orderId, customerId },
-    });
-  };
-  const navigateToReturnDetails = (id: number) => {
-    //@ts-ignore
-    navigation.navigate(ZONOAPPROUTES.RETURNS_STACK, {
-      screen: ZONOAPPROUTES.RETURN_DETAILS_SCREEN,
-      params: { id: id },
     });
   };
 
@@ -191,9 +148,7 @@ export const PrincipalHomeScreen: React.FC<
   const [selectedTab, setSelecteTab] = React.useState(0);
 
   const subHeaderText = () => {
-    if (isSales) {
-      return checkinCustomer?.physicalAddress?.address1;
-    } else if (isDistributor) {
+    if (isDistributor) {
       return SubHeader;
     } else {
       return selectedPrincipalAccount.address;
@@ -255,9 +210,6 @@ export const PrincipalHomeScreen: React.FC<
       />
       <ScrollView>
         <View style={[{ backgroundColor: colors['lightTheme'].blueGray }]}>
-          {isSales && !foundCurrentCustomerInVisitedList && (
-            <MissedCheckinButton onPress={checkLocationPermission} />
-          )}
           <PlaceOrderBanner navigateToProducts={navigateToProducts} />
 
           <View style={[globalStyles.mT8]}>
@@ -379,8 +331,6 @@ export const PrincipalHomeScreen: React.FC<
             <OrdersAndDashboardInfo
               navigateToOrders={navigateToOrders}
               navigateToOrderDetails={navigateToOrderDetails}
-              navigateToReturns={navigateToReturns}
-              navigateToReturnDetails={navigateToReturnDetails}
               navigateToInvoices={navigateToInvoice}
             />
           ) : (
@@ -398,10 +348,6 @@ export const PrincipalHomeScreen: React.FC<
             ref={bottomSheetModalRef}
             entityTypes={[EntityType.Order, EntityType.Claim]}
             navigation={navigation}
-          />
-          <CheckInModal
-            type={CheckinModalType.HOME_SCREEN}
-            ref={checkinBottomSheetModalRef}
           />
         </View>
       </ScrollView>

@@ -28,6 +28,7 @@ module.exports = composePlugins(withNx(), async (config) => {
     })
   );
 
+  config.output.filename = '[name].[contenthash].js';
   config.resolve.extensions.unshift('.web.js');
   config.resolve.extensions.unshift('.ts');
   config.resolve.extensions.unshift('.tsx');

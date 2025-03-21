@@ -15,18 +15,25 @@ import {
   OrderStatusEnum,
   MultiToastType,
   actionToastContent,
+  OrderDiscount,
 } from '@zonofi/seller-rtk-store';
 import { ThemeContext, SHARED_SVGS, colors, CustomSvg } from '@zonofi/shared';
 import { OrderLevelDiscount } from '@zonofi/seller-design-system';
-import _ from 'lodash';
+import _, { fill } from 'lodash';
 import React, { useEffect, useRef, useState } from 'react';
 import { OrderData, OrderDataLine } from './interface';
 import { useGetIsUserPermitted } from '@zonofi/seller-utilities';
+import { Button } from '@mui/material';
 
 export interface OrderSummaryDetails {
   netOrderValue: number;
   schemeSavings: number;
   status: string;
+}
+
+interface HandleDiscountPayload {
+  discount: number;
+  discountType: DiscountType;
 }
 interface ApproveFooterProps {
   skuCount: number;
@@ -44,6 +51,7 @@ interface ApproveFooterProps {
   ) => any;
   showNotify: boolean;
   orderSummaryDetails: OrderSummaryDetails;
+  orderDiscountData?: OrderDiscount;
   lineData: OrderData;
   onSave: (updatedLine: OrderDataLine, isPriceUpdated?: boolean) => void;
   isZoAIScreen?: boolean;
@@ -64,6 +72,7 @@ export const ApproveFooter: React.FC<ApproveFooterProps> = ({
   keyboardHandler,
   showNotify,
   orderSummaryDetails,
+  orderDiscountData,
   onSave,
   lineData,
   onOrderAccept,
@@ -226,6 +235,145 @@ export const ApproveFooter: React.FC<ApproveFooterProps> = ({
     }
   };
 
+  const discountRender = () => {
+    let isDiscountApplied = false;
+    console.log('orderDiscountData', orderDiscountData);
+    if (orderDiscountData && Number(orderDiscountData?.discount) > 0) {
+      isDiscountApplied = true;
+    }
+    if (!isDiscountApplied)
+      return (
+        <div style={{ display: 'flex', justifyContent: 'flex-start' }}>
+          <Button
+            style={{
+              ...theme.fontConfig.regular,
+              padding: 0,
+              margin: 0,
+              color: '#0067FF',
+              whiteSpace: 'nowrap',
+              display: 'flex',
+              alignItems: 'center',
+              cursor: 'pointer',
+              justifyContent: 'flex-start',
+              textTransform: 'none',
+            }}
+            className="comms-font-size-small"
+            onClick={(e) => {
+              handleClick(e);
+              setDiscountPopupOpen(true);
+              //  setOpenDiscountPopup(true);
+            }}
+          >
+            <img src={SHARED_SVGS.PlusIcon} style={{ marginRight: 4 }} alt="" />
+            Add Discount
+          </Button>
+        </div>
+      );
+    return (
+      <span
+        style={{
+          ...theme.fontConfig.regular,
+          padding: 0,
+          margin: 0,
+          color: '#5B3EF4',
+          whiteSpace: 'nowrap',
+          display: 'flex',
+          justifyContent: 'space-between',
+          cursor: 'pointer',
+        }}
+        className="comms-font-size-small"
+      >
+        <span
+          style={{
+            ...theme.fontConfig.regular,
+            padding: 0,
+            margin: 0,
+            color: '#5B3EF4',
+            whiteSpace: 'nowrap',
+            display: 'flex',
+            alignItems: 'center',
+            cursor: 'pointer',
+          }}
+          className="comms-font-size-small"
+          onClick={handleOpen}
+        >
+          <span
+            style={{
+              marginLeft: 0,
+              color: '#0067FF',
+              display: 'flex',
+              marginRight: '5px',
+            }}
+          >
+            <img
+              src={SHARED_SVGS.DiscountIcon}
+              style={{ marginRight: '2px' }}
+              alt=""
+            />
+            Discount: {discountValue()}
+          </span>
+          <span style={{ marginRight: '5px' }}>
+            <CustomSvg
+              svg={SHARED_SVGS.EditIconComponent}
+              colors={{
+                fill: '#0067FF',
+              }}
+              height={20}
+              width={20}
+            />
+          </span>
+        </span>
+        <CustomSvg
+          svg={SHARED_SVGS.DeleteIconComponent}
+          colors={{
+            fill: '#DD360C',
+          }}
+          height={20}
+          width={20}
+          onClick={() =>
+            handleApplyDiscount({
+              discount: 0,
+              discountType: 'percent',
+            })
+          }
+        />
+      </span>
+    );
+  };
+
+  const discountValue = () => {
+    if (orderDiscountData?.discountType === 'percent') {
+      return `${orderDiscountData?.discount} %`;
+    } else {
+      return `₹ ${Number(orderDiscountData?.discount)}`;
+    }
+  };
+
+  const handleOpen = (event: React.MouseEvent<HTMLButtonElement>) => {
+    console.log('click is happening', anchorEl);
+    setAnchorEl(event.currentTarget);
+    setDiscountPopupOpen(true);
+  };
+
+  const handleApplyDiscount = (payload: HandleDiscountPayload) => {
+    setDiscountPopupOpen(false);
+    editOrderInParentDrawer({
+      workspaceId: selectedPrincipal?.principalWorkspaceId || workspaceId,
+      body: {
+        customerId: customerId,
+        lines: [
+          {
+            productVariantId: lineData.lines[0]?.productVariantId,
+            quantity: lineData.lines[0]?.quantity,
+          },
+        ],
+        discount: payload.discount,
+        discountType: payload.discountType,
+        orderId: lineData.lines[0]?.orderId?.toString(),
+      },
+    });
+  };
+
   return (
     <footer>
       {discountPopupOpen && (
@@ -233,27 +381,7 @@ export const ApproveFooter: React.FC<ApproveFooterProps> = ({
           openDiscountPopup={discountPopupOpen}
           orderValue={orderSummaryDetails?.netOrderValue}
           handleClose={handleClose}
-          handleApplyDiscount={(payload) => {
-            console.log(lineData, 'LINE DATA');
-            //  setOpenDiscountPopup(false);
-            setDiscountPopupOpen(false);
-            editOrderInParentDrawer({
-              workspaceId:
-                selectedPrincipal?.principalWorkspaceId || workspaceId,
-              body: {
-                customerId: customerId,
-                lines: [
-                  {
-                    productVariantId: lineData.lines[0]?.productVariantId,
-                    quantity: lineData.lines[0]?.quantity,
-                  },
-                ],
-                discount: payload.discount,
-                discountType: payload.discountType,
-                orderId: lineData.lines[0]?.orderId?.toString(),
-              },
-            });
-          }}
+          handleApplyDiscount={(payload) => handleApplyDiscount(payload)}
           anchorEl={anchorEl}
           // orderValue={order}
           id={id}
@@ -311,23 +439,29 @@ export const ApproveFooter: React.FC<ApproveFooterProps> = ({
               Net Order Value
             </span>
           </span>
-          <span style={{ lineHeight: '10px', paddingBottom: '5px' }}>
+          <span style={{ display: 'flex' }}>
             {orderSummaryDetails.schemeSavings > 0 && (
-              <span
-                style={{
-                  ...theme.fontConfig.regular,
-                  color: '#2ABB7F',
-                  fontWeight: 600,
-                  fontSize: 12,
-                  fontStyle: 'italic',
-                }}
-              >
-                {`₹${orderSummaryDetails?.schemeSavings?.toLocaleString() || 0} 
-                 Scheme Savings •`}
-              </span>
+              <div>
+                <span
+                  style={{
+                    ...theme.fontConfig.regular,
+                    color: '#2ABB7F',
+                    fontWeight: 600,
+                    fontSize: 12,
+                    fontStyle: 'italic',
+                    marginRight: '8px',
+                  }}
+                >
+                  {` Scheme Savings ₹${
+                    orderSummaryDetails?.schemeSavings?.toLocaleString() || 0
+                  } `}
+                </span>
+                <span>|&nbsp;&nbsp;</span>
+              </div>
             )}
 
-            {isUserAllowedToEditDiscount && (
+            {/* {isUserAllowedToEditDiscount && discountRender()} */}
+            {/*(
               <button
                 style={{
                   color: '#0067FF',
@@ -348,7 +482,7 @@ export const ApproveFooter: React.FC<ApproveFooterProps> = ({
                 />
                 Add discount
               </button>
-            )}
+            )}*/}
           </span>
         </span>
       </div>
@@ -381,7 +515,7 @@ export const ApproveFooter: React.FC<ApproveFooterProps> = ({
               height={16}
               width={16}
             />
-            {` Cancel Order`}
+            {` Cancel `}
           </button>
         )}
         {showApproveOrderBtn && isUserAllowedToAcceptOrder && (

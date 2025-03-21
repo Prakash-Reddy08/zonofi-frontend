@@ -4,7 +4,7 @@ import LinearGradient from 'react-native-linear-gradient';
 import Icon from 'react-native-easy-icon';
 import { Strings, ZONOAPPROUTES } from '../constants';
 import React, { Ref, forwardRef, useMemo } from 'react';
-import { AppName, ImportSourceEnum, PoFileTemplateStatus } from '../types';
+import { ImportSourceEnum } from '../types';
 import { ActivityIndicator, Divider } from 'react-native-paper';
 import { BottomSheetModalWrapper, Text } from '../common';
 import {
@@ -131,42 +131,23 @@ const CheckoutModalBottomSheetView: React.FC<
 
   const importSource = Object.keys(orderType)[currentTabIndex];
 
-  const skuCount = useMemo(() => {
-    if (currentTabIndex === 0) {
-      return cartData
-        ?.filter((x) => x.importSource === ImportSourceEnum.MANUAL)
-        ?.map((val) => val.lines.length)
-        .reduce((prev, curr) => prev + curr, 0);
-    } else {
-      return selectedPos?.length > 0 && selectedOrders
-        ? selectedOrders.reduce((accumulator, currentValue) => {
-            return accumulator + Number(currentValue.mappedLineCount);
-          }, 0)
-        : currPoFile?.lines?.filter(
-            (line) =>
-              line.quantity > 0 &&
-              line.status === PoFileTemplateStatus.ORDER_CREATED
-          )?.length;
-    }
-  }, [cartData, selectedPos, currentTabIndex, currPoFile]);
+  const skuCount = useMemo(
+    () =>
+      cartData
+        ?.map((val) => val?.lines?.length || 0)
+        .reduce((prev, curr) => prev + curr, 0),
+    [cartData]
+  );
 
   const subTexts = useMemo(() => {
     if (variant === 'success') {
       return [
         {
-          highlight: true,
-          text:
-            importSource === ImportSourceEnum?.MANUAL
-              ? orderType[importSource]
-              : `${selectedPos?.length} ${orderType[importSource]}${
-                  selectedPos?.length <= 1 ? '' : 's'
-                }`,
-        },
-        {
           highlight: false,
-          text: `${Strings.X_PRODUCTS.replace('X', skuCount?.toString())}${
-            skuCount > 1 ? 's' : ''
-          } ${Strings.WILL_CHECKOUT}`,
+          text: `${skuCount > 1 ? 'Total ' : ''}${Strings.X_PRODUCTS.replace(
+            'X',
+            skuCount?.toString()
+          )}${skuCount > 1 ? 's' : ''} ${Strings.WILL_CHECKOUT}`,
         },
       ];
     } else {

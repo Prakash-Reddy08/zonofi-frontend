@@ -26,12 +26,13 @@ export interface AvatarProps {
   variant?: AvatarVariant;
   emojiId?: string;
   imgUrl?: string;
+  className?: string;
 }
 
 // UNREAD COUNT BUBBLE
 export interface UnreadCountBubbleProps {
   unreadMessages: number;
-  scrollToBottom: () => void;
+  scrollToBottom?: () => void;
 }
 
 // MESSAGE LIST
@@ -39,6 +40,11 @@ export interface MessageListProps {
   isAppChannel: boolean;
   navigateToIssueThread: (threadId: string) => void;
   channelId?: string;
+  footerRef?: React.RefObject<HTMLDivElement | null>;
+  messages?: MessageEnvelope[];
+  showGroupMessages?: boolean;
+  listRef?: React.MutableRefObject<HTMLDivElement | null>;
+  listRefGroupMessages?: React.MutableRefObject<HTMLDivElement | null>;
 }
 
 // MESSAGE ITEM
@@ -47,20 +53,57 @@ export interface MessageItemProps {
   envelope: MessageEnvelope;
   navigateToIssueThread: (threadId: string) => void;
   scrollToItem: (msgId: string) => void;
+  scrollToItemGroupMessage?: (msgId: string | null) => void;
+  channelId: string;
+  footerRef?: React.RefObject<HTMLDivElement | null>;
+  getWaGroupMessages?: any;
+  getWaGroupMessagesResponse?: any;
+  showGroupMessages?: boolean;
+  key?: string | number;
+  timestamp?: string | number;
+  focusedMessage?: string | number | null;
+  setFocusedMessage?: React.Dispatch<
+    React.SetStateAction<string | number | null>
+  >;
+  listRefGroupMessages?: React.MutableRefObject<HTMLDivElement | null>;
 }
 
 // MESSAGE TEMPLATE
 export type MessageVariant = 'sender' | 'receiver';
 
+export interface ReactionList {
+  emoji: string;
+  count: number;
+}
+
+export interface Reactions {
+  uuid: string;
+  actionTimetoken: number | string;
+}
+
 export interface MessageTemplateProps {
   envelope: MessageEnvelope;
   scrollToItem?: (msgId: string) => void;
   customStyles?: any;
+  replyData?: any;
+  key?: string | number;
+  showGroupMessages?: boolean;
+  msgId?: string;
+  timestamp?: string | number;
+  scrollToItemGroupMessage?: (msgId: string | null) => void;
+  focusedMessage?: string | number | null;
+  setFocusedMessage?: React.Dispatch<
+    React.SetStateAction<string | number | null>
+  >;
+  timetoken?: string;
+  listRefGroupMessages?: React.MutableRefObject<HTMLDivElement | null>;
 }
 
 export interface FileParams {
   link?: string;
   filename?: string;
+  fileName?: string;
+  caption?: string;
 }
 
 export interface ImageViewProps extends FileParams {
@@ -76,7 +119,8 @@ export type MessageActionKeys =
   | 'issue'
   | 'delete'
   | 'parse'
-  | 'info';
+  | 'info'
+  | 'updateTag';
 //   | 'edit'
 //   | 'star'
 //   | 'pin'

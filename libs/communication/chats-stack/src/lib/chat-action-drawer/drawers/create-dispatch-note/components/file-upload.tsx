@@ -29,7 +29,7 @@ const FileUpload = (props: FileUploadProps) => {
   const {
     selectedType,
     setSelectedType,
-    isFileUploaded,
+    // isFileUploaded,
     fileSize,
     fileError,
     fileOption,
@@ -38,6 +38,8 @@ const FileUpload = (props: FileUploadProps) => {
     openFileSelector,
   } = useUploadFileSetup(props);
 
+  const isFileUploaded = props.dispatchNoteData.isFileUploaded;
+
   const onChooseOption = (
     event: React.MouseEvent<HTMLDivElement, MouseEvent>
   ) => {
@@ -45,7 +47,10 @@ const FileUpload = (props: FileUploadProps) => {
     if (target && target.matches('.dispatch-note-file-option')) {
       cancelUpload();
       setOpenFileOption(false);
-      props.onChange('selectedDocType', target.textContent?.split(' ').join(''));
+      props.onChange(
+        'selectedDocType',
+        target.textContent?.split(' ').join('')
+      );
       setSelectedType(target.textContent || '');
       openFileSelector();
     }
@@ -98,8 +103,10 @@ const FileUpload = (props: FileUploadProps) => {
                     }}
                   >
                     {selectedType}•{' '}
-                    {uploadedFile?.type.split('/')[1].toUpperCase()} •{' '}
-                    {fileSize.size + fileSize.unit}
+                    {uploadedFile?.type?.includes('/')
+                      ? uploadedFile.type.split('/')[1]?.toUpperCase()
+                      : 'UNKNOWN'}{' '}
+                    • {fileSize.size + fileSize.unit}
                   </span>
                 </div>
               </div>

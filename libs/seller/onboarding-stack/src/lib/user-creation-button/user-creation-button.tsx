@@ -2,7 +2,7 @@ import { Button } from '@zonofi/seller-design-system';
 import {
   getUserCreationFormValues,
   getUserCreationValid,
-  getUserData,
+  getUserId,
   showToast,
   useCreateUserMutation,
   useAppSelector,
@@ -29,7 +29,7 @@ export const UserCreationButton: React.FC<UserCreationButtonProps> = ({
 }) => {
   const isValid = useAppSelector(getUserCreationValid);
   const formValues = useAppSelector(getUserCreationFormValues);
-  const userId = useAppSelector(getUserData)?.id;
+  const userId = useAppSelector(getUserId);
   const [post, response] = useCreateUserMutation();
   const dispatch = useDispatch();
 

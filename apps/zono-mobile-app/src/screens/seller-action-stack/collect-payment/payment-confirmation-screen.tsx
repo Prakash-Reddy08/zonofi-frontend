@@ -17,7 +17,7 @@ import { getCurrentChannel, store } from '@zonofi/seller-rtk-store';
 export const PaymentConfirmationScreen: FC<
   SellerActionStackNavProps<'PaymentConfirmationScreen'>
 > = ({ navigation, route }) => {
-  const { amount, type } = route.params;
+  const { amount = '', type = '' } = route.params ?? {};
   const channel = getCurrentChannel(store.getState());
   const insets = useSafeAreaInsets();
   const statusBarHeight = insets.top;
@@ -79,7 +79,7 @@ export const PaymentConfirmationScreen: FC<
             { color: colors['lightTheme'].deepIndigo },
           ]}
         >
-          {`${channel.channelName}.`}
+          {`${channel?.channelName}.`}
         </Text>
       </Text>
 
@@ -100,6 +100,7 @@ export const PaymentConfirmationScreen: FC<
         activeOpacity={0.7}
         style={[globalStyles.mT26]}
         onPress={onHomeButton}
+        hitSlop={globalStyles.hitSlopStyle}
       >
         <Text
           style={[

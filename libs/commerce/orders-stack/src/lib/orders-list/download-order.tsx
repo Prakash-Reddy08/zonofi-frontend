@@ -8,11 +8,13 @@ export const downloadOrder = async ({
   customerId,
   type,
   downloadtype,
+  poFileId,
 }: {
   workspaceId: string;
-  orderId: string;
+  orderId?: string;
   fileName?: string;
   customerId: string;
+  poFileId?: string;
   type?: string;
   downloadtype: string; // Accepts 'csv' or 'pdf'
 }) => {
@@ -23,14 +25,17 @@ export const downloadOrder = async ({
 
   // Determine file type and related settings based on `downloadtype`
   const isCsv = downloadtype === 'CSV';
-  const contentType = isCsv ? 'text/csv' : 'application/pdf';
-  const fileExtension = isCsv ? '.csv' : '.pdf';
-  console.log(isCsv,"return the isCSV")
-  
+  const isXlsx = downloadtype === 'XLSX';
+  const contentType = isCsv
+    ? 'text/csv'
+    : isXlsx
+    ? 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+    : 'application/pdf';
+  const fileExtension = isCsv ? '.csv' : isXlsx ? '.xlsx' : '.pdf';
 
   // Fetch the file
   fetch(
-    `${baseUrl}order/download/${workspaceId}?orderId=${orderId}&downloadContentType=${downloadtype}&customerId=${customerId}&type=${type}`,
+    `${baseUrl}order/download/${workspaceId}?orderId=${orderId}&downloadContentType=${downloadtype}&customerId=${customerId}&type=${type}&poFileId=${poFileId}`,
     {
       method: 'GET',
       headers: {

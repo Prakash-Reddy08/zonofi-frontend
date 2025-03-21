@@ -11,7 +11,6 @@ import {
   store,
 } from '@zonofi/seller-rtk-store';
 
-
 import {
   LoadingSpinner,
   ThemeContext,
@@ -58,8 +57,6 @@ export const QrImageList: React.FC<QrImageListProps> = ({
   const [updateUpload, updateResponse] = useQrCodeWorkspaceDocumentsMutation();
   const [deleteFile, deleteResponse] = useLazyDeleteDocumentQuery();
   const user = getUserData(store.getState());
-  console.log(user, 'return the user');
-  const cfaId = user?.cfaIDs?.[0];
 
   const userName = user?.firstName;
   const workspaceId = useAppSelector(getWorkspaceId);
@@ -180,17 +177,16 @@ export const QrImageList: React.FC<QrImageListProps> = ({
     }
   }
 
-  const handleDelete =async () => {
+  const handleDelete = async () => {
     setWarningModal(false);
     await deleteFile({
       workspaceId,
       documentType: 'payment/qr_code',
       entityId: deleteFileName.substring(0, deleteFileName.lastIndexOf('.')),
     });
-    fetchUploadedFiles()
+    fetchUploadedFiles();
   };
 
-  console.log(deleteFileName, 'return the deleteFileDetails');
 
   const handleDefault = () => {
     setDefaultWarningModel(false);
@@ -203,11 +199,11 @@ export const QrImageList: React.FC<QrImageListProps> = ({
       subType: 'qr_code',
       defaultQr: 'true',
       userName: userName,
-      ...(loggerType === 'cfa' ? { teamMemberId: user?.inviteId  } : {}),
+      ...(loggerType === 'cfa' ? { teamMemberId: user?.inviteId } : {}),
     };
-     console.log("handleDefault")
+    console.log('handleDefault');
     updateUpload(uploadData);
-    fetchUploadedFiles()
+    fetchUploadedFiles();
   };
 
   const onUploadFile = async (presignedUrl: string) => {
@@ -272,29 +268,31 @@ export const QrImageList: React.FC<QrImageListProps> = ({
   };
 
   const renderCards = () => {
-    let cards = qrCodes.sort((a, b) => (b.defaultQr === 'true' ? 1 : -1)).map((item, index) => {
-      const { file, filename, id, type, defaultQr, userName } = item;
-      return (
-        <QrCodeCard
-          key={index}
-          fileName={filename}
-          url={file}
-          defaultQr={defaultQr}
-          userName={userName}
-          selected={id === selected?.id}
-          onSelect={() => setSelected(item)}
-          onDelete={() => {
-            setWarningModal(true);
-            setDeleteFileName(filename);
-          }}
-          onDefault={() => {
-            setDeleteFileName(filename);
-            setDefaultWarningModel(true);
-            setFileType(type);
-          }}
-        />
-      );
-    });
+    let cards = qrCodes
+      .sort((a, b) => (b.defaultQr === 'true' ? 1 : -1))
+      .map((item, index) => {
+        const { file, filename, id, type, defaultQr, userName } = item;
+        return (
+          <QrCodeCard
+            key={index}
+            fileName={filename}
+            url={file}
+            defaultQr={defaultQr}
+            userName={userName}
+            selected={id === selected?.id}
+            onSelect={() => setSelected(item)}
+            onDelete={() => {
+              setWarningModal(true);
+              setDeleteFileName(filename);
+            }}
+            onDefault={() => {
+              setDeleteFileName(filename);
+              setDefaultWarningModel(true);
+              setFileType(type);
+            }}
+          />
+        );
+      });
     cards = [...cards, uploadCard()];
     return cards;
   };

@@ -112,6 +112,7 @@ export const ChatActionViewIssueThreadDrawer: React.FC<any> = () => {
           isAppChannel={false}
           navigateToIssueThread={() => {}}
           channelId={subChannelId}
+          showGroupMessages={false}
         />
       </div>
       <MessageInput

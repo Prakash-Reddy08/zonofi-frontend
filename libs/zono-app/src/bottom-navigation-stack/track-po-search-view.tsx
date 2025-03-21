@@ -8,10 +8,10 @@ import {
   store,
   useAppSelector,
   useListPoOrdersMutation,
+  SortDirection,
 } from '@zonofi/seller-rtk-store';
 import { SearchView } from '../common';
 import moment from 'moment';
-import { SortDirection } from '../constants';
 
 interface TrackPOSearchView {
   navigateToPODetails: (id: string) => void;

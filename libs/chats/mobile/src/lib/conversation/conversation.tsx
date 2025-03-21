@@ -12,13 +12,12 @@ import { MessageList } from '../message-list';
 import { MessageInput } from '../message-input';
 import { Text } from '../text';
 import { colors } from '@zonofi/common';
-import { isUndefined } from 'lodash';
-import { IssueStatus } from '@zonofi/seller-rtk-store';
+import { ChannelTypeEnum, IssueStatus } from '@zonofi/seller-rtk-store';
 import { MessageNotSent, CustomerOptedOut } from '../extra-chat-info';
 
 interface ConversationMobileProps extends ConversationProps {
   issueThreadId?: string;
-  onCheckin?: (() => void) | false;
+  onCheckInOrOut?: ((onBackPress?: boolean, direct?: boolean) => void) | false;
   headerRightSection?: JSX.Element[];
 }
 
@@ -27,12 +26,18 @@ export const Conversation: React.FC<ConversationMobileProps> = ({
   onGoBack,
   navigateToIssueThread,
   issueThreadId,
-  onCheckin = false,
+  onCheckInOrOut = false,
   headerRightSection = [],
 }) => {
   // hook
-  const { hideInput, isApp, marketingMessageLimitExhausted, optedOut } =
-    useGetCurrentChannelData();
+  const {
+    hideInput,
+    isApp,
+    marketingMessageLimitExhausted,
+    optedOut,
+    channelId,
+    type,
+  } = useGetCurrentChannelData();
   const {
     channelDetails,
     onUpdateThread,
@@ -41,10 +46,10 @@ export const Conversation: React.FC<ConversationMobileProps> = ({
     threadStatus: issueThreadStatus,
   } = useChatActionViewIssueThread({
     onSuccess: () => {},
-    channelId: issueThreadId,
+    channelId: channelId,
   });
 
-  const isIssueThread = !isUndefined(issueThreadId);
+  const isIssueThread = type === ChannelTypeEnum.ISSUETHREAD;
   const IssueThreadAction: React.FC<{ isActive: boolean }> = ({ isActive }) => {
     return (
       <TouchableOpacity
@@ -87,7 +92,7 @@ export const Conversation: React.FC<ConversationMobileProps> = ({
           companyName: channelDetails?.companyName || '',
           issueStatus: issueThreadStatus as IssueStatus,
         }}
-        onCheckin={onCheckin}
+        onCheckInOrOut={onCheckInOrOut}
       />
       <View style={[conversationStyles.flex1]}>
         <MessageList
@@ -100,6 +105,7 @@ export const Conversation: React.FC<ConversationMobileProps> = ({
         <MessageInput
           hidden={isIssueThread ? !isThreadActive : hideInput}
           channelId={issueThreadId}
+          onCheckInOrOut={onCheckInOrOut}
         />
       </View>
     </View>

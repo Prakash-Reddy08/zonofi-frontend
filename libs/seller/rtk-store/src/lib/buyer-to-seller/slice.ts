@@ -1,6 +1,7 @@
 import { PayloadAction, createSelector, createSlice } from '@reduxjs/toolkit';
 import { isEmpty, isNull } from 'lodash';
 import { RootState } from '../root';
+import { ProductVariantStateData } from './model';
 
 export const BUYER_TO_SELLER_FEATURE_KEY = 'buyerToSellerData';
 
@@ -13,6 +14,8 @@ export interface BuyerToSellerDataState {
     path: string;
     type: string;
   };
+  productForCampaign: ProductVariantStateData[];
+  needToReload: boolean;
 }
 
 export const initialBuyerToSellerState: BuyerToSellerDataState = {
@@ -24,6 +27,8 @@ export const initialBuyerToSellerState: BuyerToSellerDataState = {
     path: '',
     type: '',
   },
+  productForCampaign: [],
+  needToReload: false,
 };
 
 export const buyerToSellerSlice = createSlice({
@@ -32,16 +37,16 @@ export const buyerToSellerSlice = createSlice({
   reducers: {
     updatedBuyerSelectedIds(
       state,
-      action: PayloadAction<string | number | null>
+      action: PayloadAction<string | number | (string | number)[] | null>
     ) {
-      if (!isNull(action.payload)) {
-        const id = action.payload;
-        const index = state.buyerSelectedIds.indexOf(id);
-
-        if (index === -1) {
-          state.buyerSelectedIds.push(id);
+      if (Array.isArray(action.payload)) {
+        state.buyerSelectedIds = action.payload.filter((id) => id != null);
+      } else if (action.payload !== null) {
+        const idIndex = state.buyerSelectedIds.indexOf(action.payload);
+        if (idIndex > -1) {
+          state.buyerSelectedIds.splice(idIndex, 1);
         } else {
-          state.buyerSelectedIds.splice(index, 1);
+          state.buyerSelectedIds.push(action.payload);
         }
       } else {
         state.buyerSelectedIds = [];
@@ -59,7 +64,29 @@ export const buyerToSellerSlice = createSlice({
         type: string;
       }>
     ) {
-      state.createCampaignData = action.payload;
+      if (!isNull(action.payload)) {
+        state.createCampaignData = action.payload;
+      } else {
+        state.createCampaignData = {
+          title: '',
+          description: '',
+          path: '',
+          type: '',
+        };
+      }
+    },
+    updateProductForCampiagn(
+      state,
+      action: PayloadAction<ProductVariantStateData[]>
+    ) {
+      if (!isEmpty(action.payload)) {
+        state.productForCampaign = action.payload;
+      } else {
+        state.productForCampaign = [];
+      }
+    },
+    updateNeedToReloadApi(state, action: PayloadAction<boolean>) {
+      state.needToReload = action.payload;
     },
   },
 });
@@ -70,6 +97,8 @@ export const {
   updatedBuyerSelectedIds,
   updateHasFetchedEmptyProducts,
   updateCreateCampaignData,
+  updateProductForCampiagn,
+  updateNeedToReloadApi,
 } = buyerToSellerSlice.actions;
 
 export const getBuyerToSellerSliceState = (
@@ -89,4 +118,14 @@ export const getHasFetchedEmptyProducts = createSelector(
 export const getCreateCampaignData = createSelector(
   getBuyerToSellerSliceState,
   (state) => state.createCampaignData
+);
+
+export const getProductsForCampaign = createSelector(
+  getBuyerToSellerSliceState,
+  (state) => state.productForCampaign
+);
+
+export const getNeedToReloadApi = createSelector(
+  getBuyerToSellerSliceState,
+  (state) => state.needToReload
 );

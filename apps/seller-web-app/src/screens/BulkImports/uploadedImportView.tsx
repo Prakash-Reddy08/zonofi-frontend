@@ -1,4 +1,4 @@
-import React, { useContext, useMemo } from 'react';
+import React, { useContext, useEffect, useMemo } from 'react';
 import {
   ThemeContext,
   AllInclusiveTable,
@@ -10,8 +10,9 @@ import {
   CustomHeader,
 } from '@zonofi/seller-design-system';
 import { BulkUploadHeader } from '@zonofi/commerce-bulk-upload-stack';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useUploadedBulkFileView } from './hooks/useUploadedBulkFileView';
+import { PriceListAssignedCustomerList } from '@zonofi/commerce-price-list-stack';
 
 export const UploadedBulkFileView: React.FC = () => {
   const { theme } = useContext(ThemeContext);
@@ -40,7 +41,13 @@ export const UploadedBulkFileView: React.FC = () => {
     setOpenCalender,
     dateSelectionRange,
     setDateSelectionRange,
+    getPriceListData,
+    customersListDrawer,
+    setCustomersListDrawer,
   } = useUploadedBulkFileView();
+
+  const [searchParams] = useSearchParams();
+  const entity = searchParams.get('entity');
 
   return (
     <div
@@ -105,11 +112,13 @@ export const UploadedBulkFileView: React.FC = () => {
               setOpen: setOpenCalender,
             }}
             search={{}}
-            tabs={{
-              setSelectedTab: setSelectedTab,
-              selectedTab: selectedTab,
-              tabContent: tabs,
-            }}
+            tabs={
+              entity !== 'PRICE_LIST' && {
+                setSelectedTab: setSelectedTab,
+                selectedTab: selectedTab,
+                tabContent: tabs,
+              }
+            }
           />
           <AppliedSmartFilterView />
         </div>
@@ -138,11 +147,26 @@ export const UploadedBulkFileView: React.FC = () => {
           ) : (
             <AllInclusiveTable
               columns={columns}
-              data={getRowCellDataMap(editableData ?? []) ?? []}
+              data={
+                entity === 'PRICE_LIST'
+                  ? getPriceListData()
+                  : getRowCellDataMap(editableData ?? []) ?? []
+              }
               wrapperClassName="fixActionColumn"
             />
           )}
         </div>
+        <PriceListAssignedCustomerList
+          open={customersListDrawer?.open}
+          onClose={() =>
+            setCustomersListDrawer({
+              open: false,
+              customerList: [],
+            })
+          }
+          customerList={customersListDrawer?.customerList}
+          headingText="View Customers"
+        />
       </div>
     </div>
   );

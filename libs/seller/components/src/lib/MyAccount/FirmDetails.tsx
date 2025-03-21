@@ -4,15 +4,14 @@ import {
   useAppSelector,
   DocumentSubType,
 } from '@zonofi/seller-rtk-store';
-import FloatingTextInput from '../FloatingTextInput';
 import { View, Text } from 'react-native';
 import { ErrorMessage } from './ErrroMessage';
-import { fontConfig, ThemeContext } from '@zonofi/shared';
+import { ThemeContext } from '@zonofi/shared';
 import { FirmDetailsConstants, allowedDocumentTypes } from './constants';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { UploadOption } from '@zonofi/seller-design-system';
 import { AddressErrorMsg, FirmDetails_ } from './FirmAddress';
-import { ZoInputText } from '@zonofi/zo-components';
+import { ZoInputText, ZoSelect } from '@zonofi/zo-components';
 interface FirmDetailsProps {
   firmDetails: FirmDetails_;
   setFirmDetails: React.Dispatch<React.SetStateAction<FirmDetails_>>;
@@ -37,12 +36,6 @@ export const FirmDetails: React.FC<FirmDetailsProps> = ({
   const user = useAppSelector(getUserData);
   const [isFocused, setIsFocused] = useState(false);
 
-  const placeHolderColor = user?.workspaceRoles?.includes('adm')
-    ? theme.input.placeHolder
-    : '#BFC0C2';
-  const textColor = user?.workspaceRoles?.includes('adm')
-    ? theme.text.primary
-    : '#BFC0C2';
   const isDisabled = !user?.workspaceRoles?.includes('adm');
 
   return (
@@ -67,7 +60,9 @@ export const FirmDetails: React.FC<FirmDetailsProps> = ({
             gap: 16,
           }}
         >
-          <View style={{ flexDirection: 'column', width: '50%', maxWidth: 400 }}>
+          <View
+            style={{ flexDirection: 'column', width: '50%', maxWidth: 400 }}
+          >
             {/* <FloatingTextInput
               containerStyle={[
                 styles.inputContainerStyle,
@@ -121,7 +116,10 @@ export const FirmDetails: React.FC<FirmDetailsProps> = ({
                   if (!isValidName) {
                     setAddressErrorMsg({
                       ...addressErrorMsg,
-                      firmName: { isShow: true, msg: 'Firm name can only contain letters and spaces' },
+                      firmName: {
+                        isShow: true,
+                        msg: 'Firm name can only contain letters and spaces',
+                      },
                     });
                   } else {
                     setAddressErrorMsg({
@@ -148,7 +146,9 @@ export const FirmDetails: React.FC<FirmDetailsProps> = ({
             )}
           </View>
 
-          <View style={{ flexDirection: 'column', width: '50%', maxWidth: 400 }}>
+          <View
+            style={{ flexDirection: 'column', width: '50%', maxWidth: 400 }}
+          >
             {/* <FloatingTextInput
             containerStyle={[
               styles.inputContainerStyle,
@@ -192,7 +192,9 @@ export const FirmDetails: React.FC<FirmDetailsProps> = ({
           </View>
           <View
             style={{
-              flexDirection: 'column', width: '50%', maxWidth: 400
+              flexDirection: 'column',
+              width: '50%',
+              maxWidth: 400,
             }}
           >
             {/* <FloatingTextInput
@@ -258,7 +260,10 @@ export const FirmDetails: React.FC<FirmDetailsProps> = ({
                   if (!isValidEmail) {
                     setAddressErrorMsg({
                       ...addressErrorMsg,
-                      firmEmail: { isShow: true, msg: 'Please enter a valid email address' },
+                      firmEmail: {
+                        isShow: true,
+                        msg: 'Please enter a valid email address',
+                      },
                     });
                   } else {
                     setAddressErrorMsg({
@@ -284,11 +289,16 @@ export const FirmDetails: React.FC<FirmDetailsProps> = ({
               />
             )}
           </View>
-
-
         </View>
-        <View style={{ flexDirection: 'row', width: '100%', flexWrap: 'wrap', marginBottom: 12, gap: 16, }}>
+        <View
+          style={{
+            flexDirection: 'row',
+            width: '100%',
+            flexWrap: 'wrap',
 
+            gap: 16,
+          }}
+        >
           {/* <FloatingTextInput
             containerStyle={[
               styles.inputContainerStyle,
@@ -314,7 +324,9 @@ export const FirmDetails: React.FC<FirmDetailsProps> = ({
               setIsSaveActive(true);
             }}
           /> */}
-          <View style={{ flexDirection: 'column', width: '50%', maxWidth: 400 }}>
+          <View
+            style={{ flexDirection: 'column', width: '50%', maxWidth: 400 }}
+          >
             <ZoInputText
               name="companyRefCode"
               title="Company Reference Code"
@@ -334,7 +346,9 @@ export const FirmDetails: React.FC<FirmDetailsProps> = ({
               }}
             />
           </View>
-          <View style={{ flexDirection: 'column', width: '50%', maxWidth: 400 }}>
+          <View
+            style={{ flexDirection: 'column', width: '50%', maxWidth: 400 }}
+          >
             {/* <FloatingTextInput
               containerStyle={[
                 styles.inputContainerStyle,
@@ -394,10 +408,18 @@ export const FirmDetails: React.FC<FirmDetailsProps> = ({
               isShow={addressErrorMsg?.gstNumber.isShow}
             />
           </View>
-          <View style={{ flexDirection: 'column', width: '50%', maxWidth: 400 }}>
+          <View
+            style={{ flexDirection: 'column', width: '50%', maxWidth: 400 }}
+          >
             {user.workspaceRoles?.includes('adm') && (
               <>
-                <Text style={{ marginBottom: 2, fontSize: 14, fontFamily: 'Segoe-UI', }}>
+                <Text
+                  style={{
+                    marginBottom: 2,
+                    fontSize: 14,
+                    fontFamily: 'Segoe-UI',
+                  }}
+                >
                   GST Document
                 </Text>
                 <UploadOption
@@ -418,6 +440,44 @@ export const FirmDetails: React.FC<FirmDetailsProps> = ({
               </>
             )}
           </View>
+        </View>
+        <View
+          style={{
+            flexDirection: 'column',
+            width: '50%',
+            maxWidth: 400,
+            marginBottom: 12,
+          }}
+        >
+          <ZoSelect
+            title="Language"
+            value={firmDetails?.language || ''}
+            onSelectValue={(selected) => {
+              setIsSaveActive(true);
+              setAddressErrorMsg({
+                ...addressErrorMsg,
+                state: { isShow: false, msg: '' },
+              });
+              setFirmDetails({
+                ...firmDetails,
+                language: selected,
+              });
+            }}
+            disabled={isDisabled}
+            placeholder="Select State"
+            options={['English', 'Hindi']?.map((i) => {
+              return {
+                value: i,
+                label: i,
+              };
+            })} // Assuming stateOptions is an array of options
+            singleSelect={true} // Enabling single select mode
+            showAvatar={false}
+          />
+          <ErrorMessage
+            message={addressErrorMsg?.state.msg}
+            isShow={addressErrorMsg?.state.isShow}
+          />
         </View>
       </View>
     </View>

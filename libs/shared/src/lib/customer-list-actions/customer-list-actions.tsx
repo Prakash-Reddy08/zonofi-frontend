@@ -1,6 +1,6 @@
 //@ts-nocheck
 import { useLinkTo } from '@react-navigation/native';
-import React, { useContext } from 'react';
+import React, { useContext, useState } from 'react';
 import { StyleSheet, Text, TouchableOpacity, View, Image } from 'react-native';
 import Popup from 'reactjs-popup';
 import { ThemeContext } from '../contexts/ThemeContext';
@@ -35,6 +35,10 @@ export const CustomerListActions: React.FC<CustomerListActionsProps> = ({
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
 
+  // State to track hover status and popup visibility
+  const [isHovered, setIsHovered] = useState(false);
+  const [isPopupOpen, setIsPopupOpen] = useState(false);
+
   const inviteOptions = (inviteId: any, senderWorkspaceId: any) => {
     return (
       <View style={styles.popupContainer}>
@@ -62,9 +66,9 @@ export const CustomerListActions: React.FC<CustomerListActionsProps> = ({
                 resizeMode="contain"
                 source={{ uri: SHARED_SVGS.Email }}
                 style={{
-                  height: 16,
-                  width: 16,
-                  marginRight: 10,
+                  height: 20,
+                  width: 20,
+                  marginRight: 16,
                 }}
               />
               <Text
@@ -103,9 +107,9 @@ export const CustomerListActions: React.FC<CustomerListActionsProps> = ({
                 source={{ uri: SHARED_SVGS.Sms }}
                 resizeMode="contain"
                 style={{
-                  height: 16,
-                  width: 16,
-                  marginRight: 10,
+                  height: 20,
+                  width: 20,
+                  marginRight: 16,
                 }}
               />
               <Text
@@ -145,6 +149,15 @@ export const CustomerListActions: React.FC<CustomerListActionsProps> = ({
                     styles.paddingRow,
                   ]}
                 >
+                  <Image
+                    resizeMode="contain"
+                    source={{ uri: SHARED_SVGS.InviteIcon }}
+                    style={{
+                      height: 20,
+                      width: 20,
+                      marginRight: 16,
+                    }}
+                  />
                   <Text
                     style={{
                       fontSize: 16,
@@ -159,7 +172,7 @@ export const CustomerListActions: React.FC<CustomerListActionsProps> = ({
             </Hoverable>
           </View>
         }
-        position={['left top']}
+        position={['bottom right']}
         on={['click']}
         arrow={false}
         closeOnDocumentClick
@@ -193,6 +206,15 @@ export const CustomerListActions: React.FC<CustomerListActionsProps> = ({
                     styles.paddingRow,
                   ]}
                 >
+                  <Image
+                    resizeMode="contain"
+                    source={{ uri: SHARED_SVGS.ReInviteIcon }}
+                    style={{
+                      height: 20,
+                      width: 20,
+                      marginRight: 16,
+                    }}
+                  />
                   <Text
                     style={{
                       fontSize: 16,
@@ -207,7 +229,7 @@ export const CustomerListActions: React.FC<CustomerListActionsProps> = ({
             </Hoverable>
           </View>
         }
-        position={['left top']}
+        position={['bottom right']}
         on={['click']}
         arrow={false}
         closeOnDocumentClick
@@ -230,23 +252,31 @@ export const CustomerListActions: React.FC<CustomerListActionsProps> = ({
     return (
       <Popup
         trigger={
-          <span
+          <span className='dots_icon'
             style={{
-              color: '#9295a5',
+              color: isHovered || isPopupOpen ? '#32A7E8' : '#000',
               fontSize: 24,
+              fontWeight:500,
               cursor: 'pointer',
+              minWidth: '36px',
+              textAlign: 'center',
+              backgroundColor: isHovered || isPopupOpen ? '#EBF6FD' : 'transparent',
             }}
+            onMouseEnter={() => setIsHovered(true)}  // Set hover to true
+            onMouseLeave={() => setIsHovered(false)} // Set hover to false
           >
             &#8942;
           </span>
         }
-        position={['left top']}
-        on={['hover']}
+        position={['bottom right']}
+        on={['click']}
         closeOnDocumentClick
         nested
+        onOpen={() => setIsPopupOpen(true)}  // Set popup open state to true
+        onClose={() => setIsPopupOpen(false)} // Set popup open state to false
       >
         <View style={styles.popupContainer}>
-          <Text
+          {/* <Text
             style={[
               {
                 fontSize: 12,
@@ -257,7 +287,7 @@ export const CustomerListActions: React.FC<CustomerListActionsProps> = ({
             ]}
           >
             More Options
-          </Text>
+          </Text> */}
 
           {onClickEdit && (
             <Hoverable>
@@ -266,11 +296,22 @@ export const CustomerListActions: React.FC<CustomerListActionsProps> = ({
                   style={[
                     {
                       backgroundColor: hovered ? '#4481B41F' : 'white',
+                      flexDirection: 'row',
+                      alignItems: 'center',
                     },
                     styles.paddingRow,
                   ]}
                   onPress={() => onClickEdit && onClickEdit(inviteId)}
                 >
+                  <Image
+                    resizeMode="contain"
+                    source={{ uri: SHARED_SVGS.EditPencilIcon }}
+                    style={{
+                      height: 20,
+                      width: 20,
+                      marginRight: 16,
+                    }}
+                  />
                   <Text
                     style={[
                       {
@@ -298,6 +339,8 @@ export const CustomerListActions: React.FC<CustomerListActionsProps> = ({
                 style={[
                   {
                     backgroundColor: hovered ? '#4481B41F' : 'white',
+                    flexDirection: 'row',
+                    alignItems: 'center',
                   },
                   styles.paddingRow,
                 ]}
@@ -309,6 +352,17 @@ export const CustomerListActions: React.FC<CustomerListActionsProps> = ({
                   })
                 }
               >
+                <Image
+                  resizeMode="contain"
+                  source={{
+                    uri: item?.isActive === 1 ? SHARED_SVGS.LockNewIcon : SHARED_SVGS.UnLockNewIcon,
+                  }}
+                  style={{
+                    height: 20,
+                    width: 20,
+                    marginRight: 16,
+                  }}
+                />
                 <Text
                   style={[
                     {
@@ -318,7 +372,7 @@ export const CustomerListActions: React.FC<CustomerListActionsProps> = ({
                     },
                   ]}
                 >
-                  {item?.isActive === 1 ? `De-active User` : `Active User`}
+                  {item?.isActive === 1 ? `Lock` : `Unlock`}
                 </Text>
               </TouchableOpacity>
             )}
@@ -375,13 +429,15 @@ export const CustomerListActions: React.FC<CustomerListActionsProps> = ({
               )
             }
           </Hoverable>
-          <Hoverable>
+          {/* <Hoverable>
             {({ hovered }) =>
               item?.isActive && item?.status !== 'N' ? (
                 <TouchableOpacity
                   style={[
                     {
                       backgroundColor: hovered ? '#4481B41F' : 'white',
+                      flexDirection: 'row',
+                      alignItems: 'center',
                     },
                     styles.paddingRow,
                   ]}
@@ -390,6 +446,15 @@ export const CustomerListActions: React.FC<CustomerListActionsProps> = ({
                     shareLinkHandler();
                   }}
                 >
+                  <Image
+                    resizeMode="contain"
+                    source={{ uri: SHARED_SVGS.ShareIcon }}
+                    style={{
+                      height: 20,
+                      width: 20,
+                      marginRight: 16,
+                    }}
+                  />
                   <Text
                     style={{
                       fontSize: 16,
@@ -402,7 +467,7 @@ export const CustomerListActions: React.FC<CustomerListActionsProps> = ({
                 </TouchableOpacity>
               ) : null
             }
-          </Hoverable>
+          </Hoverable> */}
         </View>
       </Popup>
     );
@@ -425,9 +490,9 @@ export default CustomerListActions;
 
 const styles = StyleSheet.create({
   paddingRow: {
-    paddingLeft: 8,
-    paddingVertical: 6,
-    paddingRight: 12,
+    paddingLeft: 16,
+    paddingVertical: 8,
+    paddingRight: 16,
   },
   popupContainer: {
     shadowColor: colors.black.color,
@@ -438,5 +503,8 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: '#C9CCD680',
     borderRadius: 4,
+    paddingTop: 8,
+    paddingBottom: 8,
+    marginTop:'-4px',
   },
 });

@@ -1,6 +1,11 @@
 import { createSelector, createSlice, PayloadAction } from '@reduxjs/toolkit';
 import { userApi } from './api';
-import { SendOTPResponse, User, UserPermissionsResponse } from './model';
+import {
+  SendOTPResponse,
+  User,
+  UserPermissionsResponse,
+  UserTokens,
+} from './model';
 import { RootState } from '../root';
 
 export const USERAUTH_FEATURE_KEY = 'userAuth';
@@ -14,6 +19,41 @@ export interface UserAuthState {
   userPermissions: string[];
   otpPayloadValue: any;
   selectedErpType: string;
+  preference: {
+    ipAddress: string | undefined;
+    port: string | undefined;
+    startDate: string | undefined;
+    customerStartDate: string | undefined;
+    productStartDate: string | undefined;
+    voucherStartDate: string | undefined;
+    voucherCustomerStartDate: string | undefined;
+    salesOrderDate: string | undefined;
+    folderPath: string | undefined;
+    salesFolderPath: string | undefined;
+    syncType: string | undefined;
+    frequency: number | undefined;
+    selectedErpType: string | undefined;
+    mappingCompleted: boolean;
+    batchSize: number | undefined;
+    isSyncMaster: boolean;
+    isProductMaster: boolean;
+    isCustomerMaster: boolean;
+    isVoucherCustomerMaster: boolean;
+    isSyncVoucher: boolean;
+    isSalesOrder: boolean;
+    isSyncCustomer: boolean;
+    isSyncProducts: boolean;
+    isSyncPriceList: boolean;
+    isSyncInvoices: boolean;
+    isSyncLedger: boolean;
+    isAll: boolean;
+    latestAuditLogDate: string | undefined;
+
+    customerAlterId: string;
+    productAlterId: string;
+    voucherAlterId: string;
+    voucherCustomerAlterId: string;
+  };
 }
 
 export const initialUserAuthState: UserAuthState = {
@@ -37,6 +77,41 @@ export const initialUserAuthState: UserAuthState = {
   userPermissions: [],
   otpPayloadValue: {}, // for accept invite cfa case
   selectedErpType: '',
+  preference: {
+    ipAddress: undefined,
+    port: undefined,
+    startDate: undefined,
+    productStartDate: undefined,
+    customerStartDate: undefined,
+    voucherStartDate: undefined,
+    voucherCustomerStartDate: undefined,
+    salesOrderDate: undefined,
+    folderPath: undefined,
+    salesFolderPath: undefined,
+    syncType: 'Manual Sync',
+    frequency: undefined,
+    selectedErpType: undefined,
+    mappingCompleted: false,
+    batchSize: 5000,
+    isSyncMaster: true,
+    isProductMaster: false,
+    isCustomerMaster: false,
+    isVoucherCustomerMaster: false,
+    isSyncVoucher: false,
+    isSyncCustomer: false,
+    isSyncProducts: false,
+    isSyncPriceList: false,
+    isSyncInvoices: false,
+    isSyncLedger: false,
+    isAll: false,
+    isSalesOrder: false,
+    latestAuditLogDate: undefined,
+
+    customerAlterId: '0',
+    productAlterId: '0',
+    voucherAlterId: '0',
+    voucherCustomerAlterId: '0',
+  },
 };
 
 export const userSlice = createSlice({
@@ -50,13 +125,13 @@ export const userSlice = createSlice({
       state.userData = {
         ...action.payload,
         inviteUserType:
-          action.payload.inviteUserType ||
+          action.payload?.inviteUserType ||
           action.payload?.inviteDetails?.userType, // made a workaround for bug in returnsScreen, need to find rootcause
       };
-      if (action.payload.temptoken) {
+      if (action.payload?.temptoken) {
         state.token = action.payload.temptoken;
       } else {
-        state.token = action.payload.token;
+        state.token = action.payload?.token;
       }
     },
     logOut(state) {
@@ -100,6 +175,13 @@ export const userSlice = createSlice({
     updateSelectedErpType(state, action: PayloadAction<{ option: string }>) {
       state.selectedErpType = action.payload.option;
     },
+    updatePreferences(state, action: PayloadAction<any>) {
+      state.preference = action.payload;
+    },
+    onRefreshToken(state, action: PayloadAction<UserTokens>) {
+      state.userData.refreshToken = action.payload.refreshToken;
+      state.token = action.payload.token;
+    },
   },
   extraReducers: (builder) => {
     builder.addMatcher(
@@ -128,6 +210,8 @@ export const {
   updateUserPermissions,
   updateOtp,
   updateSelectedErpType,
+  updatePreferences,
+  onRefreshToken,
 } = userSlice.actions;
 
 export const getUserAuthState = (rootState: RootState): UserAuthState =>
@@ -150,11 +234,22 @@ export const getIsAuthenticated = createSelector(
   (state) => state.isAuthenticated
 );
 
-export const getWorkspaceId = createSelector(
-  getUserAuthState,
-  (state) => state.userData.workspaceId
-);
+// export const getWorkspaceId = createSelector(
+//   getUserAuthState,
+//   (state) => state.userData.workspaceId
+// );
+
 export const getSelectedErpType = createSelector(
   getUserAuthState,
   (state) => state.selectedErpType
+);
+
+export const getSettingsPreference = createSelector(
+  getUserAuthState,
+  (state) => state.preference
+);
+
+export const getRefreshToken = createSelector(
+  getUserAuthState,
+  (state) => state.userData.refreshToken
 );

@@ -1,10 +1,6 @@
 import { View } from 'react-native';
 import { colors, globalStyles } from '../styles';
-import {
-  CategoryChildren,
-  getSelectedChipCategory,
-  useAppSelector,
-} from '@zonofi/seller-rtk-store';
+import { useAppSelector } from '@zonofi/seller-rtk-store';
 import CategoryChip from './category-chip';
 import React from 'react';
 
@@ -21,8 +17,6 @@ const SubCategoryChips: React.FC<SubCategoryChipsProps> = ({
   leftChips,
   rightChips,
 }) => {
-  const getSelectedCategory = useAppSelector(getSelectedChipCategory);
-
   const getIsSelected = (i) => {
     return (
       (i?.name === 'All' &&

@@ -1,7 +1,5 @@
-import { isEmpty, isUndefined } from 'lodash';
-
 export function formatTo12Hour(timeString: string) {
-  if (isEmpty(timeString) || isUndefined(timeString)) {
+  if (!timeString || timeString === 'undefined') {
     return 'N.A.';
   }
   if (timeString.includes('AM') || timeString.includes('PM')) {

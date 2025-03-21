@@ -8,33 +8,19 @@ import {
   useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
 import { OrderDownloadButton } from './order-download-button';
-import { useRef, useState } from 'react';
-import EStyleSheet from 'react-native-extended-stylesheet';
-// import { OrderTag } from '../order-tag/order-tag';
-import OrderTag from '../order-tag/order-tag';
-
-import { PopupActions } from 'reactjs-popup/dist/types';
-import {
-  AllInclusiveTable,
-  SHARED_SVGS,
-  Button,
-  CustomPopUp,
-  CustomSvg,
-} from '@zonofi/shared';
-import React, { Dispatch, SetStateAction } from 'react';
+import { OrderTag } from '../order-tag/order-tag';
+import { AllInclusiveTable, SHARED_SVGS, CustomSvg } from '@zonofi/shared';
+import React, { Dispatch, SetStateAction, useState } from 'react';
 import './styles.css';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import { SVGS } from '@zonofi/commerce-design-system';
 import moment from 'moment';
 import _ from 'lodash';
-import { TouchableOpacity, Text, View, Image } from 'react-native';
+import { TouchableOpacity } from 'react-native';
 import { downloadOrder } from './download-order';
-import { OrderStatusTags, DownloadButton } from '@zonofi/commerce-common';
+import { OrderStatusTags } from '@zonofi/commerce-common';
 import { getFormattedAmount } from '@zonofi/common';
-import { setPointerCapture } from 'konva/lib/PointerEvents';
-import Popup from 'reactjs-popup';
 
-/* eslint-disable-next-line */
 export interface OrdersListProps {
   data: OrderData[];
   setSortBy: (value: string) => void;
@@ -57,7 +43,7 @@ export const OrdersList: React.FC<OrdersListProps> = ({
   setSortBy,
   sortDirection,
   setSortDirection,
-  selectedIds,
+  selectedIds = [],
   setSelectedIds,
   columnConfig,
   handleNavigate,
@@ -66,8 +52,6 @@ export const OrdersList: React.FC<OrdersListProps> = ({
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const selectedCustomer = useAppSelector(getSelectedCustomerDetails);
   const [activeOrder, setActiveorder] = useState(null);
-  const [highlight, setHighlight] = useState(false);
-  const popupRef = useRef<PopupActions>();
   const loggedInUserType = useGetLoggedInUserType();
   const checkbox = loggedInUserType === 'principal';
   console.log('OrderListDetails');
@@ -80,9 +64,9 @@ export const OrdersList: React.FC<OrdersListProps> = ({
         : SVGS.DefaultCheck,
     handleCheckboxClick: () => {
       if (selectedIds?.length === data?.length) {
-        setSelectedIds([]);
+        setSelectedIds?.([]);
       } else {
-        setSelectedIds(
+        setSelectedIds?.(
           data?.map((orderdata) => {
             return {
               id: orderdata.id,
@@ -99,9 +83,11 @@ export const OrdersList: React.FC<OrdersListProps> = ({
     refOrderNumber,
     invoices,
     customerId,
+    poFileId,
   }: {
     orderId: string;
     customerId: string;
+    poFileId: string;
     refOrderNumber: string;
     invoices: {
       id: string;
@@ -119,6 +105,7 @@ export const OrdersList: React.FC<OrdersListProps> = ({
             fileName: refOrderNumber,
             customerId:
               customerId || selectedCustomer?.id || selectedPrincipal?.inviteId,
+            poFileId: poFileId,
             type: type,
             downloadtype: downloadtype,
           });
@@ -141,8 +128,10 @@ export const OrdersList: React.FC<OrdersListProps> = ({
             <TouchableOpacity
               onPress={() => {
                 selectedIds?.some((obj) => obj.id === item?.id)
-                  ? setSelectedIds(selectedIds.filter((x) => x.id !== item?.id))
-                  : setSelectedIds([
+                  ? setSelectedIds?.(
+                      selectedIds.filter((x) => x.id !== item?.id)
+                    )
+                  : setSelectedIds?.([
                       ...selectedIds,
                       {
                         id: item?.id,
@@ -205,6 +194,7 @@ export const OrdersList: React.FC<OrdersListProps> = ({
           <DownloadView
             orderId={item?.id?.toString()}
             customerId={item?.customerId ?? ''}
+            poFileId={item?.poFile.id ?? ''}
             refOrderNumber={
               item?.orderMetaData?.refOrderNumber || item?.id?.toString()
             }
@@ -300,14 +290,3 @@ export const OrdersList: React.FC<OrdersListProps> = ({
     />
   );
 };
-
-export default OrdersList;
-
-const styles = EStyleSheet.create({
-  icon: {
-    paddingVertical: 4,
-    borderRadius: 6,
-    paddingHorizontal: 10,
-    borderWidth: 1,
-  },
-});

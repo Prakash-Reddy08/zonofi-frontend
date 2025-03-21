@@ -3,14 +3,16 @@ import { useState } from 'react';
 import { PublishStatus } from '@zonofi/seller-rtk-store';
 import { useSearchParams } from 'react-router-dom';
 import { useGetIsUserPermitted } from '@zonofi/seller-utilities';
+import { getConfigValue } from '@zonofi/common';
 
 interface HeaderProps {
   onPublish: () => void;
   isPublished: boolean;
+  customerCount?: number
 }
 
 export const useHeader = (props: HeaderProps) => {
-  const { onPublish, isPublished } = props;
+  const { onPublish, isPublished, customerCount } = props;
   const [openAction, setOpenAction] = useState(false);
   const [params] = useSearchParams();
   const getColor = (status: PublishStatus) => {
@@ -25,14 +27,23 @@ export const useHeader = (props: HeaderProps) => {
   };
   const campaignId = params?.get('id') || '';
 
+  const getBaseUrl = () => {
+    if (getConfigValue('APP_ENV') === 'PROD') {
+      return 'https://app.zono.money';
+    } else  {
+      return 'https://stage.app.zono.money';
+    } 
+  };
+
   const shareUrl = (campaignId: string) => {
+    const baseUrl = getBaseUrl();
     const shareUrl = encodeURIComponent(
-      `https://stage.app.zono.money/campaign/lp/${campaignId}?auto-redirect=wa`
+      `${baseUrl}/campaign/lp/${campaignId}?auto-redirect=wa`
     );
     if (navigator.share) {
       navigator
         .share({
-          url: `https://stage.app.zono.money/campaign/lp/${campaignId}?auto-redirect=wa`,
+          url: `${baseUrl}/campaign/lp/${campaignId}?auto-redirect=wa`,
           title: 'Sharing Cool things',
           text: 'Check out my really cool website.',
         })
@@ -54,7 +65,7 @@ export const useHeader = (props: HeaderProps) => {
 
   const actionButtonOptions = {
     options: [
-      ...(isUserPermittedToPublishCampaign
+      ...(isUserPermittedToPublishCampaign && customerCount && customerCount > 0
         ? [
             {
               text: isPublished ? 'Resend' : 'Publish',

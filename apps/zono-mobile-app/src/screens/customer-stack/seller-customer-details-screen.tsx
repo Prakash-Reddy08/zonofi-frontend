@@ -51,13 +51,7 @@ export const SellerCustomerDetailScreen: React.FC<
   }, [getSellerCustomer]);
 
   const onGoBack = React.useCallback(() => {
-    if (!isEnabled) {
-      navigation.canGoBack() && navigation.goBack();
-    } else {
-      navigation.navigate(ZONOAPPROUTES.BOTTOM_NAVIGATION_STACK, {
-        screen: ZONOAPPROUTES.CUSTOMERS_SCREEN,
-      });
-    }
+    navigation.canGoBack() && navigation.goBack();
   }, [isEnabled]);
   const options = ['call', 'message'];
 

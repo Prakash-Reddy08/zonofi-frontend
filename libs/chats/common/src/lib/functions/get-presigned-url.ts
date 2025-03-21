@@ -1,20 +1,13 @@
-import {
-  dispatch,
-  getUserData,
-  mediaApi,
-  store,
-} from '@zonofi/seller-rtk-store';
+import { Media } from '@zonofi/common';
+import { dispatch, getUserId, mediaApi, store } from '@zonofi/seller-rtk-store';
 
 export const getPresignedUrl = async (
   channelId: string,
   messageId: string,
-  media: {
-    name: string;
-    cntType: string;
-  },
+  media: Media,
   method: 'get' | 'put'
 ) => {
-  const userId = getUserData(store.getState()).id;
+  const userId = getUserId(store.getState());
   const signedUrl: any = await dispatch(
     mediaApi.endpoints.getSignUrl.initiate({
       fileName: `/${media.name}`,

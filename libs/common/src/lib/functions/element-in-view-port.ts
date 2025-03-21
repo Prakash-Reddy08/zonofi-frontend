@@ -4,17 +4,17 @@ export const elementInViewport = (element: any) => {
   }
   const elementStyle = window.getComputedStyle(element);
   //Particular cases when the element is not visible at all
-//   if (
-//     elementStyle.height == '0px' ||
-//     elementStyle.display == 'none' ||
-//     elementStyle.opacity == '0' ||
-//     elementStyle.visibility == 'hidden' ||
-//     elementStyle.clipPath == 'circle(0px at 50% 50%)' ||
-//     elementStyle.transform == 'scale(0)' ||
-//     element.hasAttribute('hidden')
-//   ) {
-//     return false;
-//   }
+  //   if (
+  //     elementStyle.height == '0px' ||
+  //     elementStyle.display == 'none' ||
+  //     elementStyle.opacity == '0' ||
+  //     elementStyle.visibility == 'hidden' ||
+  //     elementStyle.clipPath == 'circle(0px at 50% 50%)' ||
+  //     elementStyle.transform == 'scale(0)' ||
+  //     element.hasAttribute('hidden')
+  //   ) {
+  //     return false;
+  //   }
 
   const rect = element.getBoundingClientRect();
 
@@ -52,6 +52,24 @@ export const elementInViewport = (element: any) => {
       }
     }
   }
+
+  // console.log('rect.bottom: ', rect.bottom);
+  // console.log(
+  //   'document.documentElement.clientHeight: ',
+  //   document.documentElement.clientHeight
+  // );
+  // console.log('rect.right: ', rect.right);
+  // console.log(
+  //   'document.documentElement.clientWidth: ',
+  //   document.documentElement.clientWidth
+  // );
+
+  // console.log(
+  //   'calculation: ',
+  //   rect.bottom <=
+  //     (window.innerHeight || document.documentElement.clientHeight) &&
+  //     rect.right <= (window.innerWidth || document.documentElement.clientWidth)
+  // );
 
   return (
     rect.top >= 0 &&

@@ -201,6 +201,7 @@ export const userSlice = createSlice({
     },
     updateUserRoles(state, action: PayloadAction<string[]>) {
       state.userRoles = action.payload;
+      state.userData.workspaceRoles = action.payload;
     },
     updateOtp(state, action: PayloadAction<string>) {
       state.otp = action.payload;
@@ -277,16 +278,6 @@ export const userSlice = createSlice({
       }
     );
     builder.addMatcher(
-      userApi.endpoints.trackEvent.matchFulfilled,
-      (state, action) => {
-        userSlice.caseReducers.onAuthSuccess(state, action);
-      }
-    );
-    // builder.addMatcher(
-    // userApi.endpoints.loginOnBehalf.matchFulfilled,
-    // (state, action) => userSlice.caseReducers.onAuthSuccess(state, action)
-    // );
-    builder.addMatcher(
       userApi.endpoints.regenerateToken.matchFulfilled,
       (state, action) => userSlice.caseReducers.onRefreshToken(state, action)
     );
@@ -355,6 +346,11 @@ export const getRefreshToken = createSelector(
 export const getUserData = createSelector(
   getUserAuthState,
   (state) => state.userData
+);
+
+export const getUserId = createSelector(
+  getUserAuthState,
+  (state) => state.userData?.id
 );
 
 export const getLastMessageTimeToken = createSelector(

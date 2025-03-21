@@ -24,6 +24,8 @@ export const ImageView: React.FC<ImageViewProps> = ({
 }) => {
   const { downloadFile, loading } = useFileDownloader();
 
+  if (isEmpty(link)) return null;
+
   return (
     <TouchableOpacity
       style={[styles.imageWrapper]}

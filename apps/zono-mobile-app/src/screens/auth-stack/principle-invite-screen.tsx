@@ -8,11 +8,14 @@ import {
   globalStyles,
   PrincipalInviteCard,
   Text,
+  AuthStackNavProps,
+  Toast,
 } from '@zonofi/zono-app';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
   AppName,
   DevicePlatform,
+  ErrorVariants,
   PrincipalInvite,
   authenticate,
   dispatch,
@@ -20,6 +23,7 @@ import {
   getRefreshToken,
   getToken,
   getUserData,
+  showToast,
   storeFCMToken,
   updatePrincipalDetailsModalOpen,
   updateUser,
@@ -35,7 +39,9 @@ import BottomSheet, { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { useNavigation } from '@react-navigation/native';
 import messaging from '@react-native-firebase/messaging';
 
-export const PrincipleInviteScreen: React.FC = () => {
+export const PrincipleInviteScreen: React.FC<
+  AuthStackNavProps<'PrincipleInviteScreen'>
+> = () => {
   const insets = useSafeAreaInsets();
   const [customerDetails, setCustomerDetails] =
     useState<PrincipalInvite | null>(null);
@@ -56,8 +62,8 @@ export const PrincipleInviteScreen: React.FC = () => {
 
   const navigation = useNavigation();
   const user = useAppSelector(getUserData);
-  const token = useAppSelector(getToken);
-  const refreshToken = useAppSelector(getRefreshToken);
+  const token = useAppSelector(getToken) || '';
+  const refreshToken = useAppSelector(getRefreshToken) || '';
   const principalInvites = useAppSelector(getPrincipalInvite);
 
   const [createWorkspace, createWorkspaceResponse] =
@@ -103,8 +109,8 @@ export const PrincipleInviteScreen: React.FC = () => {
   const onConnectNow = async () => {
     setLoader(true);
     const address = [
-      customerDetails?.customerDetails?.physicalAddress.address1,
-      customerDetails?.customerDetails?.physicalAddress.address2,
+      customerDetails?.customerDetails?.physicalAddress?.address1 ?? '',
+      customerDetails?.customerDetails?.physicalAddress?.address2 ?? '',
     ]
       .filter(Boolean)
       .join(', ');
@@ -140,7 +146,8 @@ export const PrincipleInviteScreen: React.FC = () => {
               firstName: String(customerDetails?.customerDetails?.name),
             })
           );
-        });
+        })
+        .finally(() => setLoader(false));
     } catch (error) {
       setLoader(false);
     }
@@ -176,18 +183,32 @@ export const PrincipleInviteScreen: React.FC = () => {
     }
   }, [createWorkspaceResponse]);
 
+  useEffect(() => {
+    if (
+      createWorkspaceResponse.isError ||
+      acceptPrincipalInviteResponse.isError
+    ) {
+      dispatch(
+        showToast({
+          message: Strings.SOMETHING_WENT_WRONG,
+          type: ErrorVariants.DANGER,
+          canDisplay: true,
+          responseStatus: 'Error',
+        })
+      );
+    }
+  }, [createWorkspaceResponse, acceptPrincipalInviteResponse]);
+
   const updateFCMTokenCall = async () => {
     const fcmtoken = await messaging().getToken();
-    dispatch(
-      updateFCMToken({
-        appName: AppName.SELLER,
-        devicePlatform: DevicePlatform.ANDROID,
-        token: fcmtoken,
-        userId: user?.id,
-        deviceId: fcmtoken,
-        sellerWorkspaceId: createWorkspaceResponse?.data?.id,
-      })
-    );
+    updateFCMToken({
+      appName: AppName.SELLER,
+      devicePlatform: DevicePlatform.ANDROID,
+      token: fcmtoken,
+      userId: user?.id,
+      deviceId: fcmtoken,
+      sellerWorkspaceId: createWorkspaceResponse?.data?.id,
+    });
     dispatch(storeFCMToken(fcmtoken));
   };
 
@@ -197,6 +218,7 @@ export const PrincipleInviteScreen: React.FC = () => {
         backgroundColor={colors['lightTheme'].header}
         barStyle="dark-content"
       />
+      <Toast />
       <View style={[globalStyles.flex1, { marginTop: insets.top }]}>
         <View style={[globalStyles.mT46, globalStyles.pH32, globalStyles.mB20]}>
           <Text

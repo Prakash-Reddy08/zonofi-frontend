@@ -3,8 +3,6 @@ import {
   clearAppliedFilter,
   closeChatActionDrawer,
   dispatch,
-  getHasUnreadMessageData,
-  getKycStatus,
   getSelectedPrincipalAccount,
   getWorkspace,
   updateCurrentChannel,
@@ -13,15 +11,7 @@ import {
   useAppSelector,
   useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
-import { useGetConnectedPOD } from '@zonofi/seller-utilities';
-import {
-  ALL_ROUTES,
-  colors,
-  CustomPopUp,
-  CustomSvg,
-  Environment,
-  ThemeContext,
-} from '@zonofi/shared';
+import { ALL_ROUTES, CustomSvg, ThemeContext } from '@zonofi/shared';
 import React, { useContext } from 'react';
 import { StyleSheet, View, Text } from 'react-native';
 import { ScrollView } from 'react-native-gesture-handler';
@@ -36,7 +26,6 @@ import {
   PoweredBy,
   ProtectedTouchableOpacity,
 } from '@zonofi/seller-design-system';
-import { getConfigValue } from '@zonofi/common';
 
 interface SideBarRightProps {
   tourRefs: DtTourSidebarRightRefs;
@@ -44,8 +33,6 @@ interface SideBarRightProps {
 
 export const SidebarRight: React.FC<SideBarRightProps> = ({ tourRefs }) => {
   const { theme } = useContext(ThemeContext);
-  const isPharmConnect = getConfigValue('ENV') === Environment.PHARM_CONNECT;
-  const isZonoDigital = getConfigValue('ENV') === Environment.ZONO_DIGITAL;
   const loggedInUser = useGetLoggedInUserType();
   const navigate = useNavigate();
   const location = useLocation();
@@ -53,36 +40,11 @@ export const SidebarRight: React.FC<SideBarRightProps> = ({ tourRefs }) => {
     getSelectedPrincipalAccount
   ).spaceName;
   const selectedSidebarKey = useGetSelectedSidebarKey();
-  const workspace = useAppSelector(getWorkspace);
-  const hasUnreadMessages = useAppSelector(getHasUnreadMessageData);
-
-  const kycStatus = useAppSelector(getKycStatus);
-  const connectedPOD = useGetConnectedPOD();
-  const isApproved = kycStatus === 'APPROVED';
-
-  const getFilteredSideBarKey = (settings: SidebarRightItem[]) => {
-    return settings?.filter((item) => {
-      if (item?.displayText === 'GST Portal') {
-        return workspace?.isSeller && item;
-      } else if (item?.displayText === 'Payments') {
-        return isApproved && item;
-      } else if (item?.displayText === 'Import History') {
-        return connectedPOD.pod !== 'pharmConnect' && item;
-      } else if (item?.displayText === 'Import') {
-        return isZonoDigital && item;
-      } else {
-        return item;
-      }
-    });
-  };
 
   const renderAppSideBar = () => {
     const obj = sidebarRightMap(loggedInUser);
 
-    const settings = getFilteredSideBarKey(obj?.settings);
-    const filteredObj = { ...obj, settings };
-
-    const sideBarList = filteredObj[selectedSidebarKey];
+    const sideBarList = obj[selectedSidebarKey];
     const handleSideBarEntityClick = (prop) => {
       if (!prop.disable) {
         navigate(prop.path);
@@ -103,7 +65,6 @@ export const SidebarRight: React.FC<SideBarRightProps> = ({ tourRefs }) => {
       isPrincipalsSelected
     ) => {
       let isHighlighted = false;
-      let unreadMarker = false;
       const currentPath = location.pathname;
 
       const { icon, path, pathMethod, displayText } = sidebarData;
@@ -139,143 +100,46 @@ export const SidebarRight: React.FC<SideBarRightProps> = ({ tourRefs }) => {
       if (path && currentPath.includes(path)) {
         isHighlighted = true;
       }
-      if (displayText === 'Channels') {
-        unreadMarker = hasUnreadMessages.channel;
-      }
-      if (displayText === 'Threads') {
-        unreadMarker = hasUnreadMessages.thread;
-      }
 
       return (
         <Hoverable>
           {({ hovered }) => (
-            <>
-              {unreadMarker && (
-                <View
-                  style={{
-                    height: 10,
-                    width: 10,
-                    borderRadius: 10,
-                    backgroundColor: 'red',
-                    position: 'absolute',
-                    zIndex: 1,
-                    top: 10,
-                    right: 20,
-                  }}
-                />
-              )}
-              {displayText === 'Customers' && isPharmConnect ? (
-                <CustomPopUp
-                  icon={
-                    <View
-                      style={[
-                        {
-                          backgroundColor: hovered
-                            ? '#ffffff33'
-                            : 'transparent',
-                          justifyContent: 'center',
-                          alignItems: 'center',
-                          paddingVertical: 10,
-                          borderRadius: 4,
-                          flex: 1,
-                        },
-                      ]}
-                    >
-                      <CustomSvg
-                        colors={
-                          isHighlighted
-                            ? { fill: theme.sideBar.right.hoverIconColor }
-                            : { fill: theme.sideBar.right.iconColor }
-                        }
-                        width={24}
-                        height={24}
-                        svg={icon}
-                      />
-                      <Text
-                        style={{
-                          color: isHighlighted
-                            ? theme.sideBar.right.hoverIconColor
-                            : theme.sideBar.right.iconColor,
-                          textAlign: 'center',
-                          fontSize: 12,
-                          ...theme.fontConfig.semiBold,
-                        }}
-                        nativeID="seller-sidebar-text"
-                      >
-                        {displayText}
-                      </Text>
-                    </View>
-                  }
-                  arrow={true}
-                  color={'transparent'}
-                  event={'hover'}
-                  content={
-                    <span
-                      style={{
-                        marginTop: -17,
-                        color: colors.white.color,
-                        ...theme.fontConfig.regular,
-                        fontSize: 13,
-                      }}
-                    >
-                      Distributors
-                    </span>
-                  }
-                  border={{
-                    borderRadius: 3,
-                  }}
-                />
-              ) : (
-                <View
-                  style={[
-                    {
-                      backgroundColor: hovered ? '#ffffff33' : 'transparent',
-                      justifyContent: 'center',
-                      alignItems: 'center',
-                      paddingVertical: 10,
-                      borderRadius: 4,
-                      flex: 1,
-                    },
-                  ]}
-                >
-                  <CustomSvg
-                    colors={
-                      isHighlighted
-                        ? { fill: theme.sideBar.right.hoverIconColor }
-                        : { fill: theme.sideBar.right.iconColor }
-                    }
-                    width={24}
-                    height={24}
-                    svg={icon}
-                  />
-                  <Text
-                    style={{
-                      color: isHighlighted
-                        ? theme.sideBar.right.hoverIconColor
-                        : theme.sideBar.right.iconColor,
-                      textAlign: 'center',
-                      fontSize: 12,
-                      ...theme.fontConfig.semiBold,
-                    }}
-                    nativeID="seller-sidebar-text"
-                  >
-                    {displayText}
-                  </Text>
-                </View>
-              )}
-
-              {/* {isHighlighted && (
-                <View
-                  style={{
-                    width: 5,
-                    backgroundColor: colors.royalOrange.color,
-                    height: '100%',
-                    position: 'absolute',
-                    right: 0,
-                  }}
-                />
-              )} */}
-            </>
+            <View
+              style={[
+                {
+                  backgroundColor: hovered ? '#ffffff33' : 'transparent',
+                  justifyContent: 'center',
+                  alignItems: 'center',
+                  paddingVertical: 10,
+                  borderRadius: 4,
+                  flex: 1,
+                },
+              ]}
+            >
+              <CustomSvg
+                colors={
+                  isHighlighted
+                    ? { fill: theme.sideBar.right.hoverIconColor }
+                    : { fill: theme.sideBar.right.iconColor }
+                }
+                width={24}
+                height={24}
+                svg={icon}
+              />
+              <Text
+                style={{
+                  color: isHighlighted
+                    ? theme.sideBar.right.hoverIconColor
+                    : theme.sideBar.right.iconColor,
+                  textAlign: 'center',
+                  fontSize: 12,
+                  ...theme.fontConfig.semiBold,
+                }}
+                nativeID="seller-sidebar-text"
+              >
+                {displayText}
+              </Text>
+            </View>
           )}
         </Hoverable>
       );

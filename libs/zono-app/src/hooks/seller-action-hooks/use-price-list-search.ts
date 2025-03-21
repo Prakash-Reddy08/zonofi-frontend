@@ -1,18 +1,16 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { BackHandler } from 'react-native';
 import {
+  MobileSiftScreen,
   PriceProductListItem,
-  clearProductId,
   dispatch,
-  getAppliedFilters,
-  getCategoriesList,
   getCurrentChannel,
+  getMobileAppliedFilterByScreen,
   getPriceListSearchData,
   getSavedProductIds,
   getSearchKey,
   getWorkspaceId,
   store,
-  updateCategoriesChipList,
   updateProductId,
   useAppSelector,
   useGetLoggedInUserType,
@@ -21,7 +19,7 @@ import {
 import { isEmpty } from 'lodash';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { useNavigation } from '@react-navigation/native';
-import { useGetProductsList } from '../get-products-list';
+import { useGetProductsList } from '../products';
 import { usePagination } from '../../helpers';
 import { ZONOAPPROUTES } from '../../constants';
 import { useGetIsUserPermitted } from '../get-is-user-permitted';
@@ -31,10 +29,12 @@ export const usePriceListSearch = () => {
   const channel = getCurrentChannel(store.getState());
   const priceListSearchData = useAppSelector(getPriceListSearchData);
   const searchKey = useAppSelector(getSearchKey) ?? '';
-  const appliedFilters = useAppSelector(getAppliedFilters);
-  const categoryList = useAppSelector(getCategoriesList);
+  const appliedFilters = useAppSelector(
+    getMobileAppliedFilterByScreen(MobileSiftScreen.PRODUCTS)
+  );
   const savedProductIds = useAppSelector(getSavedProductIds);
   const workspaceId = useAppSelector(getWorkspaceId);
+  const categoryList = [];
   const loggedInUser = useGetLoggedInUserType();
   const isProductEditable =
     useGetIsUserPermitted(['product_write']) && loggedInUser !== 'distributor';
@@ -124,7 +124,6 @@ export const usePriceListSearch = () => {
       });
 
       if (allCategories.length === 1) allCategories = [];
-      dispatch(updateCategoriesChipList(allCategories));
     }
   }, [productsResponse]);
 

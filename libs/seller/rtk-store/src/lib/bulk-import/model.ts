@@ -13,6 +13,7 @@ export interface BulkImportDataRequest {
     pageNo: number;
     pageSize: number;
     searchKey?: string;
+    uploadStatus?: string;
   };
   body?: {
     in?: {
@@ -234,6 +235,27 @@ export interface BulkImportDataRecord {
   bankReference: any;
   bankName: any;
   paymentMode: any;
+
+  code: any;
+  isArchived: boolean;
+  priceListItems: string;
+  priceConditions: string;
+  // priceListItems: {
+  //   skuCode: string;
+  //   pts: string;
+  // }[];
+  // priceConditions: {
+  //   customerIds: string[];
+  // };
+  criteria: string;
+  type: string;
+  startDate: any;
+  endDate: any;
+
+  customers: {
+    customerId: string;
+    customerName: string;
+  }[];
 }
 
 export interface ERPMappingSuggested {
@@ -381,13 +403,14 @@ export interface ColumnMappingDetails {
 
 export enum ListErpUploadsStatus {
   PREPARING = 'PREPARING',
+  READY_TO_PROCESS = 'READY_TO_PROCESS',
   CONFIRMED = 'CONFIRMED',
   PROCESSING = 'PROCESSING',
-  READY_TO_PROCESS = 'READY_TO_PROCESS',
   COMPLETED = 'COMPLETED',
   COLUMN_MAPPING_FOUND = 'COLUMN_MAPPING_FOUND',
   COLUMN_MAPPING_NOT_FOUND = 'COLUMN_MAPPING_NOT_FOUND',
   FAILED = 'FAILED',
+  EMPTY = '',
 }
 
 export interface ErpUploadBatchDetailsRequest {
@@ -823,6 +846,7 @@ export const codeToMaster = {
   Customer: 'CUSTOMER_MASTER',
   Invoice: 'INVOICE_INBOUND',
   Ledger: 'LEDGER_DETAILS',
+  PriceList: 'PRICE_LIST',
 };
 
 export const mastersToCode = {
@@ -830,6 +854,7 @@ export const mastersToCode = {
   CUSTOMER_MASTER: 'Customer',
   INVOICE_INBOUND: 'Invoice',
   LEDGER_DETAILS: 'Ledger',
+  PRICE_LIST: 'PriceList',
 };
 
 export interface ListData {
@@ -843,4 +868,54 @@ export interface ListData {
   type: string;
   required: boolean;
   error: boolean;
+}
+export interface UpdateErpSyncSettingsResponse {
+  id: string;
+  createdAt: string;
+  updatedAt: string;
+  erpSystemId: string;
+  companyCode: string;
+  workspaceId: string;
+  settingsValue: {
+    syncType: string;
+    frequency: string;
+    host: string;
+    port: number;
+    filesPath: string;
+  };
+  priceLevel: string;
+}
+
+export interface UpdateErpSyncSettingsRequest {
+  params: {
+    sellerWorkspaceId: string;
+  };
+  body: {
+    settings?: {
+      syncType: string;
+      frequency: string;
+      host: string;
+      port: number;
+      filesPath: string;
+    };
+    priceLevel: string;
+  };
+}
+
+export interface GetErpSyncSettingResponse {
+  id: string;
+  createdAt: string;
+  updatedAt: string;
+  erpSystemId: string;
+  companyCode: string;
+  workspaceId: string;
+  settingsValue: {
+    host: string;
+    port: number;
+    syncType: string;
+    filesPath: string;
+    frequency: string;
+  };
+  priceLevel: string;
+  erpSystemCode: string;
 }

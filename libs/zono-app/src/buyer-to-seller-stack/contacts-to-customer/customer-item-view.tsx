@@ -1,14 +1,22 @@
+import { useState } from 'react';
 import {
+  View,
+  ViewStyle,
+  TouchableOpacity,
+  ActivityIndicator,
+} from 'react-native';
+import {
+  useAppSelector,
   AllContactsData,
   getBuyerSelectedIds,
-  useAppSelector,
 } from '@zonofi/seller-rtk-store';
-import { TouchableOpacity, View } from 'react-native';
+import Icon from 'react-native-easy-icon';
+import { LOTTIE, SVGS } from '../../assets';
+import LottieView from 'lottie-react-native';
 import { colors, globalStyles } from '../../styles';
 import { Avatar, Divider, Text } from '../../common';
-import { LOTTIE, SVGS } from '../../assets';
-import { Strings } from '../../constants';
-import LottieView from 'lottie-react-native';
+import { CampaignaCustomerStatus } from '../../types';
+import { ACTUAL_WIDTH, Strings } from '../../constants';
 
 interface CustomerItemView {
   item: AllContactsData;
@@ -18,9 +26,17 @@ interface CustomerItemView {
   isDisabled?: boolean;
   showSelection?: boolean;
   showStatus?: boolean;
+  containerStyle?: ViewStyle;
+  loading?: boolean;
+  selectedCustomer?: string;
+  needTopRadius?: boolean;
+  localSelectedIds?: (string | number)[];
+  showRemove?: boolean;
+  onRemovePress?: (id: string) => void;
+  removeLoader?: boolean;
+  checkMode?: string;
 }
 
-type StatusType = 'send' | 'failed' | 'sending';
 export const CustomerItemView: React.FC<CustomerItemView> = ({
   item,
   index,
@@ -29,13 +45,24 @@ export const CustomerItemView: React.FC<CustomerItemView> = ({
   isDisabled = false,
   showSelection = false,
   showStatus = false,
+  containerStyle,
+  loading = false,
+  selectedCustomer,
+  needTopRadius = false,
+  localSelectedIds = [],
+  showRemove = false,
+  onRemovePress,
+  removeLoader,
+  checkMode = '',
 }) => {
   const allSelectedCustomerIds = useAppSelector(getBuyerSelectedIds) ?? [];
   const isSelected = allSelectedCustomerIds?.includes(item?.id);
   const { customerDetails } = item || {};
+  const localSelected = localSelectedIds?.includes(item?.id);
+  const [removeCustomerId, setRemoveCustomerId] = useState<string>('');
 
   const messageStatusComponents: Record<
-    StatusType,
+    CampaignaCustomerStatus,
     {
       text: string;
       textStyle: object;
@@ -43,12 +70,12 @@ export const CustomerItemView: React.FC<CustomerItemView> = ({
       viewStyle?: object;
     }
   > = {
-    send: {
+    Sent: {
       text: Strings.SENT,
       textStyle: { color: colors['lightTheme'].dimGray },
-      icon: <SVGS.SelectedNeon />,
+      icon: <SVGS.BlueTick />,
     },
-    failed: {
+    Failed: {
       text: Strings.FAILED,
       textStyle: { color: colors['lightTheme'].dimGray, ...globalStyles.mR8 },
       icon: (
@@ -58,9 +85,24 @@ export const CustomerItemView: React.FC<CustomerItemView> = ({
           height={18}
         />
       ),
-      viewStyle: { ...globalStyles.mR4 },
+      viewStyle: { ...globalStyles.mR2 },
     },
-    sending: {
+    Impression: {
+      text: Strings.IMPRESSION,
+      textStyle: { color: colors['lightTheme'].dimGray, ...globalStyles.mR8 },
+      icon: <SVGS.ImpressionBlue />,
+    },
+    Engaged: {
+      text: Strings.ENGAGED,
+      textStyle: { color: colors['lightTheme'].dimGray, ...globalStyles.mR8 },
+      icon: <SVGS.EngagedPurple />,
+    },
+    Ordered: {
+      text: Strings.ORDERED,
+      textStyle: { color: colors['lightTheme'].dimGray, ...globalStyles.mR8 },
+      icon: <SVGS.OrderedGreen />,
+    },
+    Sending: {
       text: Strings.SENDING,
       textStyle: { color: colors['lightTheme'].dimGray },
       icon: (
@@ -68,7 +110,9 @@ export const CustomerItemView: React.FC<CustomerItemView> = ({
           source={LOTTIE.CampaignStatus}
           autoPlay
           loop
-          style={[globalStyles.WH34]}
+          style={[globalStyles.WH26]}
+          useNativeLooping
+          renderMode="HARDWARE"
         />
       ),
     },
@@ -76,51 +120,87 @@ export const CustomerItemView: React.FC<CustomerItemView> = ({
 
   const messageSentStatus = (status: string) => {
     const statusComponent =
-      messageStatusComponents[status as StatusType] ||
-      messageStatusComponents.sending;
+      messageStatusComponents?.[status as CampaignaCustomerStatus];
 
     return (
-      <View style={[globalStyles.flexRowAlCenter, statusComponent.viewStyle]}>
+      <View style={[globalStyles.flexRowAlCenter, statusComponent?.viewStyle]}>
         <Text
           style={[
             globalStyles.ttHovesRegular12,
             globalStyles.mR4,
-            statusComponent.textStyle,
+            statusComponent?.textStyle,
           ]}
         >
-          {statusComponent.text}
+          {statusComponent?.text}
         </Text>
-        {statusComponent.icon}
+        {statusComponent?.icon}
       </View>
     );
   };
 
   return (
-    <View style={[globalStyles.mH16]}>
+    <View>
       <TouchableOpacity
-        disabled={isDisabled}
-        activeOpacity={0.7}
+        disabled={(isDisabled && isSelected) || !customerDetails?.isActive}
+        activeOpacity={0.8}
         style={[
           globalStyles.flexRowAlCenterJcSpaceBetn,
           globalStyles.pT16,
           globalStyles.pB10,
-          index === 0 && globalStyles.borderRdTop12,
+          globalStyles.pH6,
+          needTopRadius && index === 0 && globalStyles.borderRdTop12,
           index === datalength - 1 && globalStyles.borderRdBottom12,
-          { backgroundColor: colors['lightTheme'].white },
+          {
+            backgroundColor:
+              (isDisabled && isSelected) || !customerDetails?.isActive
+                ? colors['lightTheme'].lightGray
+                : colors['lightTheme'].white,
+          },
+          containerStyle,
         ]}
         onPress={() => onCustomerPress?.(item?.id)}
       >
         <View style={[globalStyles.flexRowAlCenter]}>
-          <Avatar profileUrl="" title={customerDetails?.name} size={36} />
+          {loading && item?.id === selectedCustomer ? (
+            <ActivityIndicator
+              size={'large'}
+              color={colors['lightTheme'].mistGray}
+              style={[globalStyles.mH12]}
+            />
+          ) : (
+            <Avatar
+              profileUrl=""
+              title={
+                customerDetails?.name
+                  ? customerDetails?.name
+                  : customerDetails?.companyName
+              }
+              size={38}
+            />
+          )}
           <View>
-            <Text
-              style={[
-                globalStyles.ttHovesMedium14,
-                { color: colors['lightTheme'].black },
-              ]}
-            >
-              {customerDetails?.name}
-            </Text>
+            <View style={[globalStyles.flexRowAlCenter]}>
+              <Text
+                style={[
+                  globalStyles.ttHovesMedium14,
+                  {
+                    color: colors['lightTheme'].black,
+                    maxWidth: ACTUAL_WIDTH * 0.5,
+                  },
+                ]}
+                numberOfLines={2}
+              >
+                {customerDetails?.name
+                  ? customerDetails?.name
+                  : customerDetails?.companyName}
+              </Text>
+              {!customerDetails?.isActive && (
+                <View style={[globalStyles.mL5]}>
+                  <SVGS.LockIcon width={12} height={12} />
+                </View>
+              )}
+            </View>
+
             <Text
               style={[
                 globalStyles.ttHovesRegular12,
@@ -131,16 +211,74 @@ export const CustomerItemView: React.FC<CustomerItemView> = ({
             </Text>
           </View>
         </View>
-        {showSelection && (
-          <View style={[globalStyles.mR10]}>
-            {isSelected ? <SVGS.SelectedCheck /> : <SVGS.UnselectedCheck />}
-          </View>
-        )}
-        {showStatus && (
-          <View style={[globalStyles.mR10]}>
-            {messageSentStatus(String(item?.customerDetails?.status))}
-          </View>
-        )}
+
+        <View style={[globalStyles.flexRow]}>
+          {showSelection && (
+            <View style={[globalStyles.mR10]}>
+              {!customerDetails?.isActive ? (
+                <Icon
+                  type="antdesign"
+                  name="minuscircle"
+                  color={colors['lightTheme'].ashGray}
+                  size={18}
+                  style={[globalStyles.mR2]}
+                />
+              ) : (
+                <Icon
+                  type={'material'}
+                  name={
+                    checkMode === 'both'
+                      ? isSelected && localSelected
+                        ? 'check-circle'
+                        : 'radio-button-unchecked'
+                      : isSelected || localSelected
+                      ? 'check-circle'
+                      : 'radio-button-unchecked'
+                  }
+                  color={
+                    isDisabled && isSelected
+                      ? colors['lightTheme'].ashGray
+                      : checkMode === 'both'
+                      ? isSelected && localSelected
+                        ? colors['lightTheme'].brandiesBlue
+                        : colors['lightTheme'].ashGray
+                      : isSelected || localSelected
+                      ? colors['lightTheme'].brandiesBlue
+                      : colors['lightTheme'].ashGray
+                  }
+                  size={20}
+                />
+              )}
+            </View>
+          )}
+
+          {showStatus && (
+            <View style={[globalStyles.mR10]}>
+              {messageSentStatus(String(customerDetails?.status))}
+            </View>
+          )}
+
+          {showRemove &&
+            (removeLoader && item?.id === removeCustomerId ? (
+              <ActivityIndicator
+                size={'small'}
+                color={colors['lightTheme'].red70Opacity}
+                style={[globalStyles.mR10]}
+              />
+            ) : (
+              <TouchableOpacity
+                activeOpacity={0.7}
+                style={[globalStyles.mR10]}
+                hitSlop={globalStyles.hitSlopStyle}
+                onPress={() => {
+                  setRemoveCustomerId(item?.id);
+                  onRemovePress?.(item?.id);
+                }}
+              >
+                <SVGS.Delete width={20} height={20} />
+              </TouchableOpacity>
+            ))}
+        </View>
       </TouchableOpacity>
       {index !== datalength - 1 && (
         <Divider

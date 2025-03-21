@@ -24,6 +24,9 @@ import {
   ListErpUploadsRequest,
   ListErpUploadsResponse,
   UpdateColumnMappingRequest,
+  UpdateErpSyncSettingsResponse,
+  UpdateErpSyncSettingsRequest,
+  GetErpSyncSettingResponse,
 } from './model';
 
 export const bulkImportApi = Api.injectEndpoints({
@@ -154,7 +157,7 @@ export const bulkImportApi = Api.injectEndpoints({
           url: `mdm-integration/erp-sync/details/download/${arg?.id}`,
           params: arg?.params,
           method: 'POST',
-          responseHandler: (response) => response.blob(),
+          // responseHandler: (response) => response.,
         };
       },
     }),
@@ -205,6 +208,36 @@ export const bulkImportApi = Api.injectEndpoints({
         };
       },
     }),
+    updateErpSyncSettings: builder.mutation<
+      UpdateErpSyncSettingsResponse,
+      UpdateErpSyncSettingsRequest
+    >({
+      query(arg) {
+        return {
+          url: `/mdm-integration/erp-sync/settings`,
+          method: 'POST',
+          body: arg?.body,
+          params: arg?.params,
+        };
+      },
+    }),
+
+    getErpSyncSettings: builder.query<
+      GetErpSyncSettingResponse,
+      {
+        params: {
+          sellerWorkspaceId: string;
+        };
+      }
+    >({
+      query(args) {
+        return {
+          url: 'mdm-integration/erp-sync/settings',
+          method: 'GET',
+          params: args?.params,
+        };
+      },
+    }),
   }),
 });
 
@@ -219,4 +252,6 @@ export const {
   useDownloadErpUploadedFileMutation,
   useUpdateColumnMappingMutation,
   useGetErpColumnMappingMutation,
+  useUpdateErpSyncSettingsMutation,
+  useLazyGetErpSyncSettingsQuery,
 } = bulkImportApi;

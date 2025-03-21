@@ -1,7 +1,6 @@
 import { CustomHeader } from '@zonofi/seller-design-system';
 import {
   getConfigByTableKey,
-  getUserData,
   getWorkspaceId,
   useAppSelector,
   useLazyGetChannelMembersSentInviteQuery,
@@ -64,8 +63,6 @@ export const SupportUserScreen: React.FC = () => {
       Object.values(userSupportListResponse?.data)?.length,
     userSupportListResponse?.data,
   ]);
-
-  const inviteId = useAppSelector(getUserData)?.inviteId;
 
   const teamsList = isSearchEnter ? filteredTeamMember : supportList?.data;
   [];

@@ -7,7 +7,7 @@ import {
   PRINCIPAL_COMMERCE_APP_ROUTES,
   SHARED_SVGS,
 } from '@zonofi/shared';
-import { CustomerLeftSidebarKeys } from '../../primary-sidebar/side-bar-types';
+import { PrincipalLeftSidebarKeys } from '../../primary-sidebar/side-bar-types';
 
 export interface SidebarRightItem {
   pathMethod?: any;
@@ -19,7 +19,7 @@ export interface SidebarRightItem {
 }
 
 type SidebarRightMap = {
-  [key in CustomerLeftSidebarKeys]: SidebarRightItem[];
+  [key in PrincipalLeftSidebarKeys]: SidebarRightItem[];
 };
 
 const mapValueForCFAAndHome: SidebarRightItem[] = [
@@ -106,7 +106,6 @@ const mapValueForCFAAndHome: SidebarRightItem[] = [
 export const sidebarRightCFAMap: SidebarRightMap = {
   sales: mapValueForCFAAndHome,
   home: mapValueForCFAAndHome,
-  principals: [],
   reports: [
     {
       displayText: 'Customer Analysis',
@@ -139,6 +138,12 @@ export const sidebarRightCFAMap: SidebarRightMap = {
       path: PRINCIPAL_COMMERCE_APP_ROUTES.ORDER_REPORTS,
     },
     {
+      displayText: 'Order Items Report',
+      permissions: [],
+      icon: SVGS.OrderItem,
+      path: PRINCIPAL_COMMERCE_APP_ROUTES.ORDER_LINE_REPORTS,
+    },
+    {
       displayText: 'Invoice Report',
       permissions: [],
       icon: SVGS.InvoiceTabIcon,
@@ -156,19 +161,6 @@ export const sidebarRightCFAMap: SidebarRightMap = {
       icon: SVGS.SupplyTrackerTabIcon,
       path: PRINCIPAL_COMMERCE_APP_ROUTES.CFA_REPORTS,
     },
-
-    // {
-    //   displayText: 'OTIF',
-    //   permissions: [],
-    //   icon: SVGS.OtipIcon,
-    //   path: '',
-    // },
-    // {
-    //   displayText: 'Stock & Sales',
-    //   permissions: [],
-    //   icon: SVGS.StocksIcon,
-    //   path: '',
-    // },
   ],
   settings: [
     {
@@ -190,10 +182,10 @@ export const sidebarRightCFAMap: SidebarRightMap = {
       path: ALL_ROUTES.CREDENTIALS.path,
     },
     {
-      displayText: 'Payments',
+      displayText: 'Bank Details',
       permissions: [],
-      icon: SHARED_SVGS.sidebarPaymentsIcon,
-      path: ALL_ROUTES.PAYMENTS.path,
+      icon: SHARED_SVGS.bankSideBarIcon,
+      path: ALL_ROUTES.BANK_DETAILS.path,
     },
     {
       displayText: 'Notification',

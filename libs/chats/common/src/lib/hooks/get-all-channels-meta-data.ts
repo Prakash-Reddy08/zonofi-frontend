@@ -1,9 +1,8 @@
 import { useCallback, useRef, useEffect, useMemo } from 'react';
 import {
   ChannelDetails,
-  getUserData,
+  getUserId,
   store,
-  useGetLoggedInUserType,
   dispatch,
   upsertChannel,
 } from '@zonofi/seller-rtk-store';
@@ -16,14 +15,10 @@ const BATCH_SIZE = 100;
 
 export const useGetAllChannelsMetaData = (workspaceIds: string[]) => {
   const pubnub = usePubNub();
-  const user = getUserData(store.getState());
-  const uuid = user.id;
+  const uuid = getUserId(store.getState());
   const nextPageTokenRef = useRef<string | undefined>(undefined);
   const abortControllerRef = useRef<AbortController | null>(null);
   const batchQueueRef = useRef<Record<string, Partial<ChannelDetails>>>({});
-
-  const loggedInUserType = useGetLoggedInUserType();
-  const isDistributor = loggedInUserType === 'distributor';
 
   // Memoized filter creation
   const filter = useMemo(() => {
@@ -35,28 +30,22 @@ export const useGetAllChannelsMetaData = (workspaceIds: string[]) => {
   }, []);
 
   // Process channel data
-  const processChannelData = useCallback(
-    (channel: any, customSid: string) => {
-      if (!channel?.id || !channel?.['custom']) return;
+  const processChannelData = useCallback((channel: any, customSid: string) => {
+    if (!channel?.id || !channel?.['custom']) return;
 
-      const channelCustom = {
-        ...channel?.['custom'],
-        id: channel.id,
-        sellerWorkspaceId: customSid,
-        latestMessageTimeToken:
-          channel?.['custom']?.latestMessageTimeToken ||
-          new Date(channel?.updated).getTime().toString() + '0000',
-      } as ChannelMetaData;
+    const channelCustom = {
+      ...channel?.['custom'],
+      id: channel.id,
+      sellerWorkspaceId: customSid,
+      latestMessageTimeToken:
+        channel?.['custom']?.latestMessageTimeToken ||
+        new Date(channel?.updated).getTime().toString() + '0000',
+    } as ChannelMetaData;
 
-      const channelId = channel.id;
-      const channelMetadata = formatChannelMetaData(
-        channelCustom,
-        isDistributor
-      );
-      batchQueueRef.current[channelId] = channelMetadata;
-    },
-    [isDistributor]
-  );
+    const channelId = channel.id;
+    const channelMetadata = formatChannelMetaData(channelCustom);
+    batchQueueRef.current[channelId] = channelMetadata;
+  }, []);
 
   const fetchMetaData = useCallback(async () => {
     if (!pubnub) return;

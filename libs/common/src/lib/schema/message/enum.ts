@@ -19,6 +19,10 @@ export enum MessageType {
   CHANNEL_UPDATE = 'CU',
   INTERACTIVE = 'interactive',
   DISPATCH = 'dispatch',
+  TYPEBOT = 'typeBot',
+  DISPACH_NOTE = 'dispatchList',
+  ORDER_RECEIPT = 'orderReceipt',
+  PAYMENT_RECEIPT = 'paymentReceipt',
 }
 
 export const ImageFileExtentions = [
@@ -48,12 +52,16 @@ export enum PnGcmMessageType {
 
 export enum ChatActionType {
   // SEND_PRICES = 'Send Prices',
+  ACCEPT_PAYMENT = 'ACCEPT PAYMENT',
   CREATE_DISPATCH_NOTES = 'Create Dispatch Note',
   SEND_PRICE_LIST = 'Send Price List',
   SEND_SCHEMES = 'Send Schemes',
   SEND_ORDERS = 'Send Orders',
   SEND_INVOICES = 'Send Invoices',
   SEND_LEDGER = 'Send Ledger',
+  SEND_DISPATCH_NOTES = 'Send Dispatch Note',
+  SEND_PAYMENT_RECEIPT = 'Send Payment Receipt',
+  SEND_ORDER_RECEIPT = 'Send Order Receipt',
   SEND_PAYMENT_REQUEST = 'Send Payment Request',
   REVIEW_PAYMENT_INVOICE = 'Review Invoices',
   CREATE_INVOICE = 'Upload Invoice',
@@ -72,11 +80,22 @@ export enum ChatActionType {
   ACCEPT_CUSTOMER = 'Accept and create Customer',
   SEND_TEMPLATE = 'Send Template',
   SEND_CAMPAIGNS = 'Send Campaigns',
+  VIEW_CAMPAIGN = 'View Campaign',
+  CREATE_ORDER = 'Create Order',
+  UPLOAD_PAYMENT = 'Upload Payment',
+  CREATE_PAYMENT = 'Create Payment',
   VIEW_ISSUE_THREAD = 'View Issue Thread',
   VIEW_DISPATCH_NOTE = 'View Dispatch Note',
   COLLECT_PAYMENT = 'Collect Payment',
   MESSAGE_INFO = 'Message Info',
   NONE = 'None',
+  VIEW_WHATSAPP_GROUP_MESSAGES = 'View Whatsapp Group Messages',
+  TAG_MANAGEMENT = 'Modify Tags',
+  REVIEW_AND_ACCEPT_PAYMENT = 'Review and Accept Payment',
+}
+
+export enum CommerceActionType {
+  SEND_PAYMENT_REQUEST = 'Send Payment Request',
 }
 
 export type MessageActionType =
@@ -84,7 +103,16 @@ export type MessageActionType =
   | 'delete'
   | 'forward'
   | 'issue'
+  | 'view_order'
   | 'download_invoice'
-  | 'confirm_payment'
+  | 'accept_payment'
   | 'reject_payment'
   | 'create_customer';
+
+export enum MediaType {
+  AUDIO = 'audio',
+  DOCUMENT = 'document',
+  IMAGE = 'image',
+  STICKER = 'sticker',
+  VIDEO = 'video',
+}

@@ -8,7 +8,7 @@ import { theme } from '@zonofi/common';
 import DOMPurify from 'dompurify';
 import Parser from 'html-react-parser';
 
-export const MessageBody: React.FC<MessageBodyProps> = ({ text }) => {
+export const  MessageBody: React.FC<MessageBodyProps> = ({ text }) => {
   if (text.length === 0) return null;
   const parts = (text || '')?.split(/(\*.*?\*)/g) || [];
 

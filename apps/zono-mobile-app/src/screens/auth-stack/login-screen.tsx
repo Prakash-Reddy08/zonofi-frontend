@@ -2,39 +2,31 @@ import {
   AuthErrorStateRefObject,
   LoginScreenView,
   colors,
+  globalStyles,
   useBackPressExitApp,
 } from '@zonofi/zono-app';
 import React from 'react';
-import { StatusBar } from 'react-native';
-import LinearGradient from 'react-native-linear-gradient';
+import { StatusBar, View } from 'react-native';
 import { AuthStackNavProps } from '@zonofi/zono-app';
 
-export const LoginScreen: React.FC<AuthStackNavProps<'LoginScreen'>> = ({
-  navigation,
-  route,
-}) => {
+export const LoginScreen: React.FC<AuthStackNavProps<'LoginScreen'>> = () => {
   const errorRef = React.useRef<AuthErrorStateRefObject>(null);
 
   // backpress to exit app
   useBackPressExitApp();
 
   return (
-    <LinearGradient
-      colors={Object.values(colors.lightTheme.authScreenColors)}
-      start={{ x: 0, y: 0.4 }}
-      end={{ x: 0, y: 0 }}
-      angle={25}
-      style={{ flex: 1 }}
+    <View
+      style={[
+        globalStyles.flex1,
+        { backgroundColor: colors['lightTheme'].white },
+      ]}
     >
       <StatusBar
         backgroundColor={colors['lightTheme'].header}
         barStyle="dark-content"
       />
-      <LoginScreenView
-        navigation={navigation}
-        route={route}
-        errorRef={errorRef}
-      />
-    </LinearGradient>
+      <LoginScreenView errorRef={errorRef} />
+    </View>
   );
 };

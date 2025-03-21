@@ -362,11 +362,11 @@ export const DualOtpForm: React.FC<DualOtpForm> = ({
         if (TourEnabledLogins.includes(value)) {
           console.log('run tour');
 
-          navigateFunction(ALL_ROUTES.HOME_PAGE.path, {
+          navigateFunction(ALL_ROUTES.THREAD_BASE_ROUTE.path, {
             state: { runTour: true },
           });
         } else {
-          navigateFunction(ALL_ROUTES.HOME_PAGE.path);
+          navigateFunction(ALL_ROUTES.THREAD_BASE_ROUTE.path);
         }
       }
     }

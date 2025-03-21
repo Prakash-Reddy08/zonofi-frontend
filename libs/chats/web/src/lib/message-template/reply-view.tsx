@@ -9,29 +9,82 @@ import {
   useGetMessageData,
   useRenderComponent,
 } from '@zonofi/chats-common';
+import { isNaN } from 'lodash';
 
 export const ReplyView: React.FC<MessageTemplateProps> = ({
   envelope,
+  replyData,
   scrollToItem = () => {},
+  key,
+  msgId = "",
+  showGroupMessages = false
 }) => {
-  const { variant, userName, userNameColor, template, msgId } =
+  const { variant, userName, userNameColor, template} =
     useGetMessageData(envelope);
 
-  const renderedComponents = useRenderComponent(template, TemplateComponents);
+  const renderedComponents = useRenderComponent(
+    template,
+    null,
+    TemplateComponents
+  );
+
+  let replyName = replyData?.name;
+  if (!isNaN(Number(replyName))) {
+    const firstTwo = replyName.slice(0, 2);
+    const remaining = replyName.slice(2);
+    replyName = `+${firstTwo} ${remaining}`;
+  }
 
   return (
     <div
       className="reply-view"
       style={{ borderLeftColor: userNameColor }}
-      onClick={() => scrollToItem(msgId)}
+      onClick={() => {
+        console.log(
+          'msgId : ',
+          msgId,
+          ' GroupMessageEnvelope: ',
+          envelope,
+          'replyData : ',
+          replyData
+        );
+        return scrollToItem(showGroupMessages ? replyData?.id : msgId);
+      }}
     >
-      <div
-        className="comms-font-size-small"
-        style={{ ...chatStyles.fontSemiBold12, color: userNameColor }}
-      >
-        {variant === 'sender' ? 'You' : userName}
-      </div>
-      {renderedComponents}
+      {replyData?.body ? (
+        <>
+          <div
+            style={{
+              display: 'flex',
+              flexDirection: 'row',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+            }}
+          >
+            <div
+              className="comms-font-size-small"
+              style={{ ...chatStyles.fontSemiBold12, color: userNameColor }}
+            >{`~${replyName}`}</div>
+            {/* <div className="comms-font-size-mini reply-number" style={{color: '#B0B0B0'}}>{replyNumber}</div> */}
+          </div>
+          <div
+            className={`comms-font-size-regular`}
+            style={chatStyles.fontRegular12}
+          >
+            {replyData?.body}
+          </div>
+        </>
+      ) : (
+        <>
+          <div
+            className="comms-font-size-small"
+            style={{ ...chatStyles.fontSemiBold12, color: userNameColor }}
+          >
+            {variant === 'sender' ? 'You' : userName}
+          </div>
+          {renderedComponents}
+        </>
+      )}
     </div>
   );
 };
@@ -97,4 +150,6 @@ const TemplateComponents: TemplateComponentsProps = {
       </div>
     </div>
   ),
+  banner: (_x: string, _y: string) => null,
+  button: (_x: string, _y: string) => null,
 };

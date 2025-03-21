@@ -46,9 +46,10 @@ const Reference = (props: ReferenceProps) => {
     const { selectedInvoice, selectedOrder } = dispatchNoteData;
     if (selectedInvoice.length !== 0 || selectedOrder.length !== 0) {
       setReference(true);
-    } else {
-      setReference(false);
-    }
+    } 
+    // else {
+    //   setReference(false);
+    // }
   }, [dispatchNoteData]);
 
   return (

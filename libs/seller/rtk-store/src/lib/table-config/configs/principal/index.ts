@@ -12,3 +12,4 @@ export * from './customer-config';
 export * from './invoice-config';
 export * from './payments-config';
 export * from './report-config';
+export * from './seller-payment-action-config';

@@ -6,6 +6,9 @@ export const cfaPaymentsConfig: Record<CfaPaymentsColumnKey, ColumnConfig> = {
     field: 'textWithImage',
     isHyperlink: true,
   },
+  docType: {
+    name: 'Doc Type',
+  },
   paymentDate: {
     name: 'Payment Date',
   },

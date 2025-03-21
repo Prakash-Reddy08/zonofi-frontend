@@ -6,7 +6,8 @@ export const getPromotionDetails = (
   type: string,
   baseQty: number,
   offer: number,
-  maxQty = 999999
+  maxQty = 999999,
+  promotionName = ''
 ) => {
   let backgroundColor = '';
   let textColor = '';
@@ -14,8 +15,8 @@ export const getPromotionDetails = (
   let description = '';
   switch (type) {
     case SchemeTypes.PRODUCTDISCOUNT:
-      backgroundColor = colors['lightTheme'].lightCyan;
-      textColor = colors['lightTheme'].darkCyan;
+      backgroundColor = colors['lightTheme'].white;
+      textColor = colors['lightTheme'].red70Opacity;
       text = Strings.BUY_X_GET_Y_PERCENT_OFF.replace(
         'X',
         baseQty.toString()
@@ -28,9 +29,9 @@ export const getPromotionDetails = (
         .replace('Z', maxQty.toString());
       break;
     case SchemeTypes.BUYXGETY:
-      backgroundColor = colors['lightTheme'].classicPurple;
+      backgroundColor = colors['lightTheme'].white;
       textColor = colors['lightTheme'].lightPurple;
-      text = Strings.BUY_X_GET_Y_FREE.replace('X', baseQty.toString()).replace(
+      text = Strings.BUY_X_GET_Y.replace('X', baseQty.toString()).replace(
         'Y',
         offer.toString()
       );
@@ -42,6 +43,9 @@ export const getPromotionDetails = (
         .replace('Z', maxQty.toString());
       break;
     default:
+      backgroundColor = colors['lightTheme'].classicPurple;
+      textColor = colors['lightTheme'].lightPurple;
+      text = promotionName;
       break;
   }
   return { backgroundColor, text, textColor, description };

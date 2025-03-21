@@ -1,14 +1,10 @@
 import React from 'react';
 import { View, Text } from 'react-native';
-import {
-  AddCustomerHeader,
-  AssignComponent,
-  GradientButton,
-  Strings,
-  Toast,
-  colors,
-  globalStyles,
-} from '@zonofi/zono-app';
+import { AddCustomerHeader } from './add-member-header';
+import { Strings } from '../../constants';
+import { colors, globalStyles } from '../../styles';
+import { GradientButton, Toast } from '../../common';
+import { AssignComponent } from './assign-component';
 
 export interface TeamMemberComponentProps {
   selectedTeamMembersData: any[];
@@ -24,6 +20,8 @@ export interface TeamMemberComponentProps {
   isLoading?: boolean;
   onSelectMmeberPress: () => void;
   customerName: string;
+  isMemberAssignedCalled: boolean;
+  leftButtonPress?: () => void;
 }
 
 export const TeamMemberComponent: React.FC<TeamMemberComponentProps> = ({
@@ -34,6 +32,8 @@ export const TeamMemberComponent: React.FC<TeamMemberComponentProps> = ({
   isLoading = false,
   onSelectMmeberPress,
   customerName,
+  isMemberAssignedCalled = false,
+  leftButtonPress = () => {},
 }) => {
   return (
     <>
@@ -41,6 +41,8 @@ export const TeamMemberComponent: React.FC<TeamMemberComponentProps> = ({
         mainTitle={Strings.SELECT_TEAM_MEMBER}
         mainViewStyle={globalStyles.pB20}
         marginTop={30}
+        leftButtonPress={leftButtonPress}
+        leftButtonLabel={isMemberAssignedCalled ? Strings.CLOSE : ''}
       />
       <Toast />
       <View
@@ -60,7 +62,7 @@ export const TeamMemberComponent: React.FC<TeamMemberComponentProps> = ({
         </Text>
       </View>
 
-      <View style={[globalStyles.pH12]}>
+      <View style={[globalStyles.pH12, globalStyles.flex1, globalStyles.pB70]}>
         <AssignComponent
           data={selectedTeamMembersData}
           renderItem={({ item, index }) => renderMemberItem({ item, index })}

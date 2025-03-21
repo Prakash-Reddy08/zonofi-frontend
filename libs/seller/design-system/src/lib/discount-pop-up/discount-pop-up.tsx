@@ -58,7 +58,12 @@ export default function DiscountPopupNew(props: IDiscountPopupProps) {
       }}
     >
       <div
-        style={{ fontSize: 16, color: 'white', ...theme.fontConfig.semiBold, fontWeight:500, }}
+        style={{
+          fontSize: 16,
+          color: 'white',
+          ...theme.fontConfig.semiBold,
+          fontWeight: 500,
+        }}
       >
         {props.isDiscountApplied ? 'Edit Discount' : 'Add Discount'}
       </div>
@@ -134,24 +139,48 @@ export default function DiscountPopupNew(props: IDiscountPopupProps) {
           label="Discount Type"
           //@ts-ignore
           onChange={(e) => setDiscountType(e.target.value)}
-          sx={{ backgroundColor: 'white', height: 32, paddingTop: '8px',
-            paddingBottom: '8px', border:'none', borderRadius:0, borderTopLeftRadius:4, borderBottomLeftRadius:4,
+          sx={{
+            backgroundColor: 'white',
+            height: 32,
+            paddingTop: '8px',
+            paddingBottom: '8px',
+            border: 'none',
+            borderRadius: 0,
+            borderTopLeftRadius: 4,
+            borderBottomLeftRadius: 4,
             '& .MuiOutlinedInput-notchedOutline': {
-          border: 'none'
-          },
-          '&.Mui-focused .MuiOutlinedInput-notchedOutline': {
-            border: 'none'
-          },
-          '&:hover .MuiOutlinedInput-notchedOutline': {
-            border: 'none'
-          },
-              ...theme.fontConfig.regular,}}
-          >
+              border: 'none',
+            },
+            '&.Mui-focused .MuiOutlinedInput-notchedOutline': {
+              border: 'none',
+            },
+            '&:hover .MuiOutlinedInput-notchedOutline': {
+              border: 'none',
+            },
+            ...theme.fontConfig.regular,
+          }}
+        >
           <MenuItem value="percent">
-            <em style={{ fontSize: 14, ...theme.fontConfig.semiBold, fontWeight:500, }}>%</em>
+            <em
+              style={{
+                fontSize: 14,
+                ...theme.fontConfig.semiBold,
+                fontWeight: 500,
+              }}
+            >
+              %
+            </em>
           </MenuItem>
           <MenuItem value="direct">
-            <em style={{ fontSize: 14, ...theme.fontConfig.semiBold, fontWeight:500, }}>₹</em>
+            <em
+              style={{
+                fontSize: 14,
+                ...theme.fontConfig.semiBold,
+                fontWeight: 500,
+              }}
+            >
+              ₹
+            </em>
           </MenuItem>
         </Select>
         <input
@@ -168,13 +197,16 @@ export default function DiscountPopupNew(props: IDiscountPopupProps) {
             paddingTop: 6,
             paddingBottom: 6,
             ...theme.fontConfig.semiBold,
-            fontWeight:500,
+            fontWeight: 500,
             fontSize: 14,
-            paddingLeft:'10px',
+            paddingLeft: '10px',
           }}
+          ref={(input) => input && input.focus()}
           type="number"
-          value={discountInputValue}
+          value={Number(discountInputValue)?.toString()}
+          autoFocus={true}
           onChange={(e) => {
+            if (e.target.value === '') setDiscountInputVaue(undefined);
             if (discountType === 'direct') {
               setDiscountInputVaue(Number(e.target.value));
             } else if (
@@ -182,6 +214,17 @@ export default function DiscountPopupNew(props: IDiscountPopupProps) {
               Number(e.target.value) < 101
             ) {
               setDiscountInputVaue(Number(e.target.value));
+            }
+          }}
+          onKeyDown={(e) => {
+            if (e.key !== 'Escape') {
+              e.stopPropagation();
+            }
+            if (e.key === 'Enter') {
+              props.handleApplyDiscount({
+                discount: discountInputValue || 0,
+                discountType: discountType,
+              });
             }
           }}
         />
@@ -215,7 +258,7 @@ export default function DiscountPopupNew(props: IDiscountPopupProps) {
       <div
         style={{
           ...theme.fontConfig.regular,
-          fontWeight:600,
+          fontWeight: 600,
           fontSize: 10,
           color: 'white',
           marginBottom: 12,
@@ -228,7 +271,7 @@ export default function DiscountPopupNew(props: IDiscountPopupProps) {
           display: 'flex',
           justifyContent: 'space-between',
           ...theme.fontConfig.regular,
-          fontWeight:600,
+          fontWeight: 600,
           fontSize: 12,
           color: '#F1F2F4',
           marginBottom: 4,
@@ -242,7 +285,7 @@ export default function DiscountPopupNew(props: IDiscountPopupProps) {
           display: 'flex',
           justifyContent: 'space-between',
           ...theme.fontConfig.regular,
-          fontWeight:600,
+          fontWeight: 600,
           fontSize: 12,
           color: '#F1F2F4',
           marginBottom: 4,
@@ -273,7 +316,7 @@ export default function DiscountPopupNew(props: IDiscountPopupProps) {
           display: 'flex',
           justifyContent: 'space-between',
           ...theme.fontConfig.regular,
-          fontWeight:600,
+          fontWeight: 600,
           fontSize: 12,
           color: '#F1F2F4',
           marginBottom: 4,
@@ -296,7 +339,7 @@ export default function DiscountPopupNew(props: IDiscountPopupProps) {
           display: 'flex',
           justifyContent: 'space-between',
           ...theme.fontConfig.regular,
-          fontWeight:600,
+          fontWeight: 600,
           fontSize: 12,
           color: '#F1F2F4',
           marginBottom: 4,
@@ -338,27 +381,41 @@ export default function DiscountPopupNew(props: IDiscountPopupProps) {
         display: 'flex',
         width: '100%',
         justifyContent: 'flex-end',
-        marginTop:'10px',
+        marginTop: '10px',
       }}
     >
       <Button
         style={{
-          background: inlineTotal() < 0 ? 'grey' : 'rgb(52, 167, 232)',
+          background:
+            inlineTotal() < 0 || discountInputValue === undefined
+              ? 'grey'
+              : 'rgb(52, 167, 232)',
           ...theme.fontConfig.semiBold,
-          fontWeight:500,
-          width:'100%',
+          fontWeight: 500,
+          width: '100%',
           fontSize: 14,
           color: 'white',
           cursor: 'pointer',
           textTransform: 'none',
         }}
-        disabled={inlineTotal() < 0}
+        disabled={inlineTotal() < 0 || discountInputValue === undefined}
         onClick={() =>
           props.handleApplyDiscount({
             discount: discountInputValue || 0,
             discountType: discountType,
           })
         }
+        onKeyDown={(e) => {
+          if (e.key !== 'Escape') {
+            e.stopPropagation();
+          }
+          if (e.key === 'Enter') {
+            props.handleApplyDiscount({
+              discount: discountInputValue || 0,
+              discountType: discountType,
+            });
+          }
+        }}
       >
         Apply
       </Button>

@@ -28,7 +28,7 @@ import {
   updateAppliedFilters,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
-import _, { round } from 'lodash';
+import _ from 'lodash';
 import { isEmpty } from 'lodash';
 
 import { MappingReportList } from './mapping-report-list';
@@ -137,8 +137,6 @@ export const MappingReportScreen: React.FC = () => {
                 id: 'AUTO',
                 value: 'auto',
                 selected: true,
-                icon: '',
-                parentId: '',
                 eitherOr: false,
               },
             ],
@@ -165,8 +163,6 @@ export const MappingReportScreen: React.FC = () => {
                 id: 'MANUAL',
                 value: 'MANUAL',
                 selected: true,
-                icon: '',
-                parentId: '',
                 eitherOr: false,
               },
             ],
@@ -271,7 +267,9 @@ export const MappingReportScreen: React.FC = () => {
               startRecord: postMappingReportResponse?.data?.startRecord ?? 0,
               endRecord: postMappingReportResponse?.data?.endRecord ?? 0,
               totalRecords: postMappingReportResponse?.data?.totalRecords ?? 0,
-              lastPage: Math.ceil((postMappingReportResponse?.data?.totalRecords ?? 0) / pageSize)
+              lastPage: Math.ceil(
+                (postMappingReportResponse?.data?.totalRecords ?? 0) / pageSize
+              ),
             }}
             extraJSXElements={[
               <MappingDonwloadAction

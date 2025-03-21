@@ -1,6 +1,6 @@
 import React from 'react';
 import { View, Image } from 'react-native';
-import { globalStyles } from '../styles';
+import { colors, globalStyles } from '../styles';
 import { SVGS } from '../assets';
 
 interface ProductImageCardProps {
@@ -17,10 +17,17 @@ export const ProductImageCard: React.FC<ProductImageCardProps> = ({
   backgroundColor = '#F5F5F5',
 }) => {
   return (
-    <View>
+    <View
+      style={[
+        globalStyles.borderRd8,
+        globalStyles.borderWidth1,
+        globalStyles.height110,
+        { borderColor: colors['lightTheme'].snowColor },
+      ]}
+    >
       {iconRequire && (
         <View
-          style={[globalStyles.posAbsolute, { top: 6, left: 6, zIndex: 99 }]}
+          style={[globalStyles.posAbsolute, { top: 6, left: 6, zIndex: 999 }]}
         >
           {isSelected ? <SVGS.SquareSelected /> : <SVGS.SquareUnselected />}
         </View>
@@ -30,7 +37,7 @@ export const ProductImageCard: React.FC<ProductImageCardProps> = ({
           style={[
             globalStyles.pH22,
             globalStyles.pV31,
-            globalStyles.borderRd12,
+            globalStyles.borderRd8,
             { backgroundColor },
           ]}
         >

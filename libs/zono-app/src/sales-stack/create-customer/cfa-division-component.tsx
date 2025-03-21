@@ -1,16 +1,17 @@
 import { FlatList, View } from 'react-native';
-import {
-  GradientButton,
-  colors,
-  globalStyles,
-  Text,
-  AddCustomerHeader,
-  Strings,
-  MODAL_TYPES,
-  ListShimmerLoader,
-  ACTUAL_HEIGHT,
-} from '@zonofi/zono-app';
+
 import { upperCase } from 'lodash';
+import { colors, globalStyles } from '../../styles';
+import { AddCustomerHeader } from './add-member-header';
+import { MODAL_TYPES } from '../../types';
+import { ACTUAL_HEIGHT, Strings } from '../../constants';
+import {
+  EmptyStateView,
+  GradientButton,
+  ListShimmerLoader,
+  Text,
+} from '../../common';
+import { SVGS } from '../../assets';
 
 interface CFAsDivisionComponentProps {
   onLeftPress: () => void;
@@ -90,6 +91,16 @@ export const CFAsDivisionComponent: React.FC<CFAsDivisionComponentProps> = ({
             showsVerticalScrollIndicator={false}
             keyboardShouldPersistTaps="handled"
             contentContainerStyle={[globalStyles.pB100]}
+            ListEmptyComponent={() => (
+              <EmptyStateView
+                headerText={
+                  modalType === MODAL_TYPES.CFA_DIVISION
+                    ? Strings.NO_CFAS
+                    : Strings.NO_TEAM_MEMBER
+                }
+                icon={<SVGS.NoProduct />}
+              />
+            )}
           />
         )}
 

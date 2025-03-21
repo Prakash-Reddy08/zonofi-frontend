@@ -9,11 +9,17 @@ interface UploadMediaModalProps {
   onDocumentOpen: () => void;
   onCameraOpen: () => void;
   onGalleryOpen: () => void;
+  tittleText?: string;
 }
 
 export const UploadMediaModal = React.forwardRef(
   (
-    { onDocumentOpen, onCameraOpen, onGalleryOpen }: UploadMediaModalProps,
+    {
+      onDocumentOpen,
+      onCameraOpen,
+      onGalleryOpen,
+      tittleText,
+    }: UploadMediaModalProps,
     ref: Ref<BottomSheetModal>
   ) => {
     const onClose = () => {
@@ -44,7 +50,7 @@ export const UploadMediaModal = React.forwardRef(
         ref={ref}
         onBackdropPress={onClose}
         onLeftTextPress={onClose}
-        tittleText={Strings.UPLOAD_INVOICE}
+        tittleText={tittleText || Strings.UPLOAD_INVOICE}
         threadActionData={uploadActions}
       />
     );

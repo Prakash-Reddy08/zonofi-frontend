@@ -14,8 +14,6 @@ import { Toast, ToastType, Z_SVGS } from '@zonofi/seller-design-system';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import {
   TeamMember,
-  useAppSelector,
-  getUserData,
   useUpdateCustomerMutation,
   useDeleteCustomerMutation,
   useGetLoggedInUserType,
@@ -172,11 +170,8 @@ export const SupportUserList: React.FC<TeamInvitesListProps> = ({
   const [openOptionsId, setOpenOptionsId] = useState('');
   const [actionType, setActionType] = useState<ActionType>();
   const [selectedTeamMember, setSelectedMember] = useState<TeamMember>();
-  const [openWarningModal, setOpenWarningModal] = useState(false);
-  const [warningMessage, setWarningMessage] = useState('');
   const [toast, setToast] = useState(false);
   const [toastMessage, setToastMessage] = useState<ToastObj>();
-  const inviteId = useAppSelector(getUserData)?.inviteId;
   const optionsRef = useRef() as any;
 
   const [updateCustomerData, updateCustomerResponse] =

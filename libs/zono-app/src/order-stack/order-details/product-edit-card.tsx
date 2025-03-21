@@ -1,21 +1,35 @@
-import { getCalculatedAmount } from '@zonofi/common';
 import {
+  CatalogueView,
   ComOrderDataLine,
+  getCatalogConfig,
+  useAppSelector,
   useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
-import { camelCase, isEmpty, startCase, uniq } from 'lodash';
+import { camelCase, startCase, uniq } from 'lodash';
 import React from 'react';
-import { Keyboard, TextInput, TouchableOpacity, View } from 'react-native';
-import Icon from 'react-native-easy-icon';
-import { SVGS } from '../../assets';
+import {
+  Image,
+  ImageSourcePropType,
+  Keyboard,
+  StyleSheet,
+  TextInput as RNTextInput,
+  TouchableOpacity,
+  View,
+} from 'react-native';
+import { PNGS, SVGS } from '../../assets';
 import { ThreeVerticalSectionsCard } from '../../bottom-navigation-stack';
-import { Tag, Text } from '../../common';
+import { Tag, Text, TextInput } from '../../common';
 import { Strings } from '../../constants';
-import { colors, globalStyles } from '../../styles';
-import { AddToOrder } from './add-to-order';
 import { useGetIsUserPermitted } from '../../hooks';
+import { colors, globalStyles } from '../../styles';
 import { OrderEditActionType } from '../../types';
+import { AddToOrder } from './add-to-order';
+import { LineDiscountDetails } from './line-discount-details';
+import { getFormattedAmount } from '@zonofi/common';
+import Icon from 'react-native-easy-icon';
 
+const IMAGE_WIDTH = 84;
+const IMAGE_HEIGHT = 96;
 interface Props {
   // data
   data: ComOrderDataLine;
@@ -46,8 +60,10 @@ export const ProductEditCard: React.FC<Props> = ({
   const [price, setPrice] = React.useState(data.price.toString());
   const [isEdit, setIsEdit] = React.useState(false);
   const [isAddToOrderFocus, setIsAddOrderFocus] = React.useState(false);
-  const priceTextInputRef = React.useRef(null);
-  const addToOrderRef = React.useRef(null);
+  const priceTextInputRef = React.useRef<RNTextInput>(null);
+  const addToOrderRef = React.useRef<RNTextInput>(null);
+  const isShowImage =
+    useAppSelector(getCatalogConfig) === CatalogueView.ListWithImagesView;
   const isDistributor = useGetLoggedInUserType() === 'distributor';
   const isUserPermittedToEditPrice = useGetIsUserPermitted([
     'sales_order_price_edit',
@@ -59,6 +75,11 @@ export const ProductEditCard: React.FC<Props> = ({
     isUserPermittedToEditPrice &&
     Boolean(data.productVariantId);
 
+  const promotions = React.useMemo(
+    () => uniq(data?.promotionNames) || [],
+    [data?.promotionNames]
+  );
+
   const onChangePrice = (price: string) => {
     setPrice(price);
   };
@@ -67,7 +88,7 @@ export const ProductEditCard: React.FC<Props> = ({
     setIsAddOrderFocus(isFocus);
   };
   const onUpdatePrice = () => {
-    onSave(
+    onSave?.(
       {
         ...data,
         newPrice: Number(price),
@@ -108,44 +129,61 @@ export const ProductEditCard: React.FC<Props> = ({
   return (
     <View
       style={[
-        globalStyles.borderRd8,
-        globalStyles.mH16,
-        globalStyles.pV4,
-        globalStyles.pH12,
+        globalStyles.flexRow,
+        globalStyles.p12,
+        globalStyles.gap12,
         globalStyles.mV4,
-        { backgroundColor: colors['lightTheme'].secondary },
+        globalStyles.mH16,
+        globalStyles.borderRd12,
+        globalStyles.borderWidth1,
+        {
+          backgroundColor: colors['lightTheme'].secondary,
+          borderColor: colors['lightTheme'].cloudedPearl,
+        },
       ]}
     >
+      {isShowImage && (
+        <Image
+          style={[
+            globalStyles.borderRd6,
+            globalStyles.borderWidth1,
+            {
+              width: IMAGE_WIDTH,
+              height: IMAGE_HEIGHT,
+              borderColor: colors['lightTheme'].snowColor,
+            },
+          ]}
+          source={
+            data?.assetUrl
+              ? {
+                  uri: `${data.assetUrl}`,
+                }
+              : (PNGS.DefaultProductImg as ImageSourcePropType)
+          }
+          resizeMode="cover"
+        />
+      )}
       <ThreeVerticalSectionsCard
         border={true}
         isShowDefaultContainerStyle={false}
+        containerStyles={[
+          { marginVertical: 0, marginHorizontal: 0 },
+          // globalStyles.borderWidth1,
+          globalStyles.flex1,
+        ]}
         firstSection={
           <View style={globalStyles.flexRowAlStartJcSpaceBetn}>
             <View style={[globalStyles.flexColumn]}>
-              {!isEmpty(data?.promotionNames) && (
-                <View
-                  style={[
-                    globalStyles.flexRow,
-                    globalStyles.flexWrap,
-                    globalStyles.gap8,
-                  ]}
-                >
-                  {uniq(data.promotionNames)?.map((promotionName) => (
-                    <Tag
-                      containerStyle={[
-                        globalStyles.alignSelfFlexStart,
-                        globalStyles.gap2,
-                      ]}
-                      variant="small"
-                      iconLeft={<SVGS.PromotionPurple />}
-                      backgroundColor={colors['lightTheme'].classicPurple}
-                      text={promotionName}
-                      textColor={colors['lightTheme'].lightPurple}
-                    />
-                  ))}
-                </View>
-              )}
-              <View style={[globalStyles.flexRow, globalStyles.gap8]}>
+              <View
+                style={[
+                  globalStyles.flexRow,
+                  globalStyles.flexWrap,
+                  {
+                    rowGap: 0,
+                    columnGap: 8,
+                  },
+                ]}
+              >
                 <Text
                   style={[
                     globalStyles.ttHovesDemiBold16,
@@ -164,7 +202,7 @@ export const ProductEditCard: React.FC<Props> = ({
                   <TouchableOpacity
                     style={globalStyles.mT4}
                     onPress={() => {
-                      onRemap(data);
+                      onRemap?.(data);
                     }}
                   >
                     <SVGS.Replace />
@@ -181,16 +219,70 @@ export const ProductEditCard: React.FC<Props> = ({
                   {`Parsed: ${startCase(camelCase(data.uploadedProductName))}`}
                 </Text>
               )}
-              {data?.productVariantId && data?.lineDiscount?.discount && (
+              <View
+                style={[
+                  globalStyles.flexRow,
+                  globalStyles.mT2,
+                  globalStyles.flexWrap,
+                ]}
+              >
+                {promotions?.map((promotionName, index) => (
+                  <View style={globalStyles.flexRow}>
+                    <Tag
+                      containerStyle={[
+                        globalStyles.alignSelfFlexStart,
+                        globalStyles.gap2,
+                      ]}
+                      variant="small"
+                      iconLeft={<SVGS.PromotionPurple />}
+                      backgroundColor={colors['lightTheme'].classicPurple}
+                      text={promotionName}
+                      textColor={colors['lightTheme'].lightPurple}
+                    />
+                    {(index !== promotions.length - 1 ||
+                      (isPriceOrDiscountEdit &&
+                        !data?.lineDiscount?.discount)) && (
+                      <Text
+                        style={[
+                          globalStyles.ttHovesMedium12,
+                          globalStyles.mH2,
+                          {
+                            color: colors['lightTheme'].black,
+                          },
+                        ]}
+                      >
+                        {Strings.DOT_SEPERATOR_M}
+                      </Text>
+                    )}
+                  </View>
+                ))}
+                {isPriceOrDiscountEdit && !data?.lineDiscount?.discount && (
+                  <TouchableOpacity onPress={() => onOpenDiscountModal?.(data)}>
+                    <Text
+                      style={[
+                        globalStyles.ttHovesMedium12,
+                        {
+                          color: colors['lightTheme'].brandiesBlue,
+                        },
+                      ]}
+                    >
+                      {Strings.PLUS_DISCOUNT}
+                    </Text>
+                  </TouchableOpacity>
+                )}
+              </View>
+
+              {!!data?.productVariantId && !!data?.lineDiscount?.discount && (
                 <LineDiscountDetails
-                  data={data}
+                  discount={data?.lineDiscount}
+                  price={data?.price}
+                  qnty={data?.newQty}
                   isEdit={isPriceOrDiscountEdit}
                   onRemoveDiscount={() => {
-                    onSave(
+                    onSave?.(
                       {
                         ...data,
                         discount: 0,
-                        // @ts-ignore
                         discountType: data?.lineDiscount?.discountType,
                       },
                       false,
@@ -200,20 +292,6 @@ export const ProductEditCard: React.FC<Props> = ({
                 />
               )}
             </View>
-            {isEditable && (
-              <TouchableOpacity
-                onPress={() => {
-                  onDelete(data);
-                }}
-              >
-                <Icon
-                  name="close"
-                  type="antdesign"
-                  size={20}
-                  color={colors['lightTheme'].textPrimaryGrey}
-                />
-              </TouchableOpacity>
-            )}
           </View>
         }
         secondSection={
@@ -224,82 +302,29 @@ export const ProductEditCard: React.FC<Props> = ({
               globalStyles.gap8,
             ]}
           >
-            <View
-              style={[globalStyles.flex1, isEditable && globalStyles.gap10]}
-            >
-              <Text
-                style={[
-                  globalStyles.ttHovesMedium12,
-                  { color: colors['lightTheme'].textSecondary },
-                ]}
-              >
-                {Strings.TOTAL_AMNT.slice(0, -2)}
-              </Text>
-              <TouchableOpacity
-                activeOpacity={data?.productVariantId ? 0.4 : 1}
-                style={[globalStyles.flexRow, globalStyles.gap4]}
-                disabled={Boolean(!data?.productVariantId)}
-                onPress={() => {
-                  onOpenOrderLineDetailModal &&
-                    onOpenOrderLineDetailModal(data);
-                }}
-              >
-                <Text
-                  style={[
-                    globalStyles.ttHovesDemiBold16,
-                    { color: colors['lightTheme'].textPrimary },
-                  ]}
-                >
-                  {getCalculatedAmount(
-                    String(data?.discountedTotal || data?.total || 0)
-                  )}
-                </Text>
-                {onOpenOrderLineDetailModal && (
+            <View style={[isEditable && globalStyles.gap4]}>
+              {isPriceOrDiscountEdit ? (
+                <View style={[styles.priceContainer]}>
                   <Icon
-                    type={'feather'}
-                    name={'info'}
-                    size={15}
-                    style={[globalStyles.pT2]}
+                    name={'rupee'}
+                    type="font-awesome"
+                    size={14}
+                    style={styles.rupeeIcon}
                     color={colors['lightTheme'].black}
                   />
-                )}
-              </TouchableOpacity>
-            </View>
-            <View style={[globalStyles.flex1, isEditable && globalStyles.gap4]}>
-              <Text
-                style={[
-                  globalStyles.ttHovesMedium12,
-                  { color: colors['lightTheme'].textSecondary },
-                ]}
-              >
-                {Strings.PTS}
-              </Text>
-              {isPriceOrDiscountEdit ? (
-                <TextInput
-                  ref={priceTextInputRef}
-                  style={[
-                    globalStyles.flex1,
-                    globalStyles.borderWidth1,
-                    globalStyles.borderRd8,
-                    globalStyles.pR2,
-                    globalStyles.pH8,
-                    globalStyles.ttHovesDemiBold16,
-                    {
-                      paddingVertical: 0,
-                      borderColor: colors['lightTheme'].textSecondary,
-                      color: colors['lightTheme'].textPrimary,
-                    },
-                  ]}
-                  value={`₹${isEdit ? price : data.newPrice}`}
-                  onChangeText={(text) => {
-                    if (!isNaN(Number(text.slice(1))))
-                      onChangePrice(text.slice(1));
-                  }}
-                  keyboardType="numeric"
-                  textAlign="left"
-                  onBlur={onUpdatePrice}
-                  onFocus={onFocus}
-                />
+                  <TextInput
+                    ref={priceTextInputRef}
+                    style={styles.priceTextInput}
+                    value={`${isEdit ? price : data.newPrice}`}
+                    onChangeText={(text) => {
+                      onChangePrice(text);
+                    }}
+                    keyboardType="numeric"
+                    textAlign="left"
+                    onBlur={onUpdatePrice}
+                    onFocus={onFocus}
+                  />
+                </View>
               ) : (
                 <Text
                   style={[
@@ -307,24 +332,16 @@ export const ProductEditCard: React.FC<Props> = ({
                     { color: colors['lightTheme'].textPrimary },
                   ]}
                 >
-                  {`₹${data.newPrice || '0'}`}
+                  {getFormattedAmount(data.newPrice)}
                 </Text>
               )}
             </View>
             <View style={[globalStyles.flex1, isEditable && globalStyles.gap4]}>
-              <Text
-                style={[
-                  globalStyles.ttHovesMedium12,
-                  globalStyles.mL6,
-                  { color: colors['lightTheme'].textSecondary },
-                ]}
-              >
-                {Strings.QUANTITY}
-              </Text>
               {isEditable && data?.productVariantId ? (
-                <View style={[globalStyles.mH8]}>
+                <View style={[globalStyles.mL8]}>
                   <AddToOrder
                     ref={addToOrderRef}
+                    isDelete={false}
                     data={data}
                     onSave={onSave}
                     onDelete={onDelete}
@@ -332,111 +349,53 @@ export const ProductEditCard: React.FC<Props> = ({
                   />
                 </View>
               ) : (
-                <Text
-                  style={[
-                    globalStyles.ttHovesMedium14,
-                    globalStyles.mL8,
-                    { color: colors['lightTheme'].textPrimary },
-                  ]}
-                >
-                  {data.quantity || '0'}
-                </Text>
+                <View style={globalStyles.flexRowAlCenter}>
+                  <Text
+                    style={[
+                      globalStyles.ttHovesMedium14,
+                      globalStyles.mL8,
+                      { color: colors['lightTheme'].textPrimary },
+                    ]}
+                  >
+                    {getFormattedAmount(data?.quantity * data?.newPrice || 0)}
+                  </Text>
+                  <Text
+                    style={[
+                      globalStyles.ttHovesMedium14,
+                      globalStyles.mL8,
+                      { color: colors['lightTheme'].textPrimary },
+                    ]}
+                  >
+                    {data.quantity || '0'}
+                  </Text>
+                </View>
               )}
             </View>
           </View>
-        }
-        thirdSection={
-          Boolean(data.productVariantId) &&
-          isPriceOrDiscountEdit && (
-            <View style={[globalStyles.alignSelfFlexEnd, globalStyles.mT12]}>
-              <TouchableOpacity onPress={() => onOpenDiscountModal(data)}>
-                <Text
-                  style={[
-                    globalStyles.ttHovesMedium14,
-                    globalStyles.lineHeight24,
-                    globalStyles.textUnderline,
-                    {
-                      color: colors['lightTheme'].brandiesBlue,
-                    },
-                  ]}
-                >
-                  {Strings.ADD_DISCOUNT}
-                </Text>
-              </TouchableOpacity>
-            </View>
-          )
         }
       />
     </View>
   );
 };
 
-interface DiscountDetailsProps {
-  data: ComOrderDataLine;
-  isEdit: boolean;
-  onRemoveDiscount?: () => void;
-}
-
-export const LineDiscountDetails: React.FC<DiscountDetailsProps> = ({
-  data,
-  isEdit,
-  onRemoveDiscount,
-}) => {
-  const isPercentDiscount = data?.lineDiscount.discountType === 'percent';
-  return (
-    <View style={[globalStyles.flexRow]}>
-      <Text
-        style={[
-          globalStyles.ttHovesMedium14,
-          { color: colors['lightTheme'].limeGreen },
-        ]}
-      >
-        <Text>{`${!isPercentDiscount ? '₹' : ''} ${
-          Number(data?.lineDiscount.discount) / (!isPercentDiscount ? 100 : 1)
-        }${isPercentDiscount ? '%' : ''} Offer applied!`}</Text>
-        {isPercentDiscount && (
-          <Text>
-            <Text style={{ color: colors['lightTheme'].textSecondary }}>
-              {' worth '}
-            </Text>
-            <Text>
-              {getCalculatedAmount(
-                String(
-                  ((data.price * data.newQty) / 100) *
-                    Number(data?.lineDiscount.discount)
-                )
-              )}
-            </Text>
-          </Text>
-        )}
-      </Text>
-      {isEdit && (
-        <TouchableOpacity
-          onPress={() => {
-            onRemoveDiscount?.();
-          }}
-          style={[
-            globalStyles.borderRd2,
-            globalStyles.mH2,
-            globalStyles.pH2,
-            globalStyles.borderWidth1,
-            {
-              borderColor: colors['lightTheme'].textSecondaryGRey,
-            },
-          ]}
-        >
-          <Text
-            style={[
-              globalStyles.ttHovesMedium12,
-              {
-                color: colors['lightTheme'].danger,
-              },
-            ]}
-          >
-            {Strings.REMOVE}
-          </Text>
-        </TouchableOpacity>
-      )}
-    </View>
-  );
-};
+const styles = StyleSheet.create({
+  priceContainer: {
+    ...globalStyles.flexRowAlCenter,
+    ...globalStyles.borderWidth1,
+    ...globalStyles.borderRd8,
+    ...globalStyles.pH4,
+    borderColor: colors['lightTheme'].textSecondary,
+  },
+  priceTextInput: {
+    ...globalStyles.ttHovesDemiBold16,
+    paddingVertical: 0,
+    color: colors['lightTheme'].textPrimary,
+    maxWidth: 70,
+    minWidth: 70,
+    maxHeight: 35,
+  },
+  rupeeIcon: {
+    marginRight: -2,
+    marginTop: 2,
+  },
+});

@@ -14,7 +14,7 @@ import { Text } from '../common';
 const IMAGE_DIMENTION = ACTUAL_WIDTH * 0.9;
 
 interface Props {
-  updateOffersCount: (count: number) => void;
+  updateOffersCount?: (count: number) => void;
 }
 
 export const OfferSchemesView: React.FC<Props> = ({ updateOffersCount }) => {
@@ -31,7 +31,7 @@ export const OfferSchemesView: React.FC<Props> = ({ updateOffersCount }) => {
 
   React.useEffect(() => {
     if (cumulativeSchemeRes.isSuccess) {
-      updateOffersCount(cumulativeSchemeRes?.data?.length || 0);
+      updateOffersCount?.(cumulativeSchemeRes?.data?.length || 0);
     }
   }, [cumulativeSchemeRes]);
 

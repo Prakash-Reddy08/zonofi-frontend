@@ -83,6 +83,13 @@ import {
   UpdateDashboardFilterRequest,
   AppliedDashboardFiltersResponse,
   AppliedDashboardFiltersRequest,
+  cfaCustomerWiseProductReportRequest,
+  cfaCustomerWiseProductReportResponse,
+  cfaCustomerWiseProductReportFilterResponse,
+  cfaCustomerWiseProductReportFilterRequest,
+  CampaignCustomersReportResponse,
+  CampaignCustomersReportRequest,
+  salesmenReportDownloadRequest
 } from './model';
 import {
   mapDataToInputItems,
@@ -323,10 +330,77 @@ export const reportsApi = Api.injectEndpoints({
           url: `/hub/reports/api/v2/customer-or-cfa-product-wise-order-report/download`,
           method: 'POST',
           body: arg,
-          responseHandler: (response) => response.text(),
+          responseHandler: (response) => response.blob(),
         };
       },
     }),
+
+    downloadSalesmenReport:builder.mutation<string, salesmenReportDownloadRequest>({
+      query(arg) {
+        return {
+          url: `/hub/reports/api/v1/salesmen-detail-report/download`,
+          method: 'POST',
+          body: arg,
+          responseHandler: (response) => response.blob(),
+        };
+      },
+    }), 
+
+    cfaCustomerWiseProductReport: builder.mutation<
+      cfaCustomerWiseProductReportResponse,
+      cfaCustomerWiseProductReportRequest
+    >({
+      query(arg) {
+        return {
+          url: `/hub/reports/api/v2/customer-or-cfa-product-wise-order-report`,
+          method: 'POST',
+          body: arg,
+        };
+      },
+    }),
+
+    cfaCustomerWiseProductReportFilter: builder.mutation<
+      cfaCustomerWiseProductReportFilterResponse,
+      cfaCustomerWiseProductReportFilterRequest
+    >({
+      query(arg) {
+        return {
+          url: `/hub/reports/api/v2/customer-or-cfa-product-wise-order-report/filter`,
+          method: 'POST',
+          body: arg.body,
+        };
+      },
+      onQueryStarted(request, { dispatch, queryFulfilled }) {
+        if (request?.filterScreen as SiftScreenEnum) {
+          queryFulfilled?.then((response) => {
+            const customerInputItems = mapDataToInputItemsFromAppliedFilter(
+              response?.data?.customers,
+              'inviteId',
+              'customerName',
+              ''
+            )?.filter((x: any) => x.value);
+
+            const fulfillmentsInputItems = mapDataToInputItemsFromAppliedFilter(
+              response?.data?.cfas,
+              'cfaId',
+              'cfaName',
+              ''
+            )?.filter((x: any) => x.value);
+
+            dispatch(
+              updateSiftByScreen({
+                screen: request?.filterScreen,
+                filters: {
+                  customer: customerInputItems,
+                  cfa: fulfillmentsInputItems,
+                },
+              })
+            );
+          });
+        }
+      },
+    }),
+
     customerCfaReport: builder.mutation<
       CustomerCfaReportResponse,
       CustomerCfaReportRequest
@@ -984,6 +1058,19 @@ export const reportsApi = Api.injectEndpoints({
       },
     }),
 
+    campaignCustomersReport: builder.mutation<
+      CampaignCustomersReportResponse,
+      CampaignCustomersReportRequest
+    >({
+      query(arg) {
+        return {
+          url: '/hub/reports/api/v2/campaign',
+          method: 'POST',
+          body: arg,
+        };
+      },
+    }),
+
     businessSummaryReport: builder.mutation<
       BusinessSummaryReportResponse,
       BusinessSummaryReportRequest
@@ -1038,13 +1125,13 @@ export const reportsApi = Api.injectEndpoints({
         return {
           url: `/hub/reports/api/v2/dashboard/segment-analysis/details`,
           method: 'POST',
-          params: {sellerWorkspaceId: arg.sellerWorkspaceId},
+          params: { sellerWorkspaceId: arg.sellerWorkspaceId },
           body: arg,
         };
       },
     }),
 
-    getDashboardFilters: builder.mutation<
+    listDashboardFilters: builder.mutation<
       DashboardFilterResponse,
       DashboardFilterRequest
     >({
@@ -1069,7 +1156,7 @@ export const reportsApi = Api.injectEndpoints({
         };
       },
     }),
-    appliedDashboardFilters: builder.query<
+    getAppliedDashboardFilters: builder.query<
       AppliedDashboardFiltersResponse,
       AppliedDashboardFiltersRequest
     >({
@@ -1131,6 +1218,10 @@ export const {
   useGetKpiDetailsMutation,
   useGetSegmentAnalysisMutation,
   useUpdateDashboardFiltersMutation,
-  useGetDashboardFiltersMutation,
-  useLazyAppliedDashboardFiltersQuery,
+  useListDashboardFiltersMutation,
+  useLazyGetAppliedDashboardFiltersQuery,
+  useCfaCustomerWiseProductReportMutation,
+  useCfaCustomerWiseProductReportFilterMutation,
+  useCampaignCustomersReportMutation,
+  useDownloadSalesmenReportMutation
 } = reportsApi;

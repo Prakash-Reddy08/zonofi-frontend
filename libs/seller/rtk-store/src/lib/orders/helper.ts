@@ -85,6 +85,7 @@ const extractDataFromOrder = (
       lineTax,
       linePrice,
       cfaId,
+      assetUrl: productVariant?.assetUrl,
     };
   });
 
@@ -186,6 +187,7 @@ const extractDataFromPO = (data: PoOrderDetailsResponse): ComOrderData => {
       lineTax,
       linePrice,
       cfaId,
+      assetUrl: productVariant?.assetUrl,
     };
   });
 
@@ -268,4 +270,27 @@ const extractOrderLineFromPO = (data: POLines): ComOrderDataLine => {
   };
 };
 
-export { extractDataFromOrder, extractDataFromPO, extractOrderLineFromPO };
+const getOrderStatus = (status: string) => {
+  switch (status) {
+    case 'SubmittedByCustomer':
+      return 'Submitted';
+    case 'Approved':
+      return 'Accepted';
+    case 'WaitingForCNF':
+      return 'Waiting For CNF';
+    case 'AddingItems':
+      return 'Draft';
+    case 'Mapped':
+    case 'Mapping':
+      return 'Draft';
+    default:
+      return status;
+  }
+};
+
+export {
+  extractDataFromOrder,
+  extractDataFromPO,
+  extractOrderLineFromPO,
+  getOrderStatus,
+};

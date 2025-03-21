@@ -1,0 +1,119 @@
+.msg-input-root-connections {
+  display: flex;
+  flex-direction: column;
+  // border-top: 1px solid #00000014;
+  // box-shadow: 2px -3px 6px 0px #0000000f;
+  box-sizing: border-box;
+  border-radius: 8px 8px 0 0;
+  // position: relative;
+  // z-index: 5;
+}
+
+$primary-color: #007aff;
+$border-color: #e1e1e1;
+$text-primary: #333;
+$text-secondary: #666;
+$background-white: #fff;
+$hover-background: #f5f5f5;
+$font-famiily: 'Segoe-UI';
+
+.phone-connection {
+  width: 100%;
+  max-width: 400px;
+  // background: $background-white;
+  border-radius: 12px;
+  // box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  position: relative;
+
+  &-phone-connection-opened {
+    width: 100%;
+    max-width: 400px;
+    background: $background-white;
+    border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    overflow: visible;
+    position: relative;
+  }
+
+  .connection-summary {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    cursor: pointer;
+    // border-bottom: 1px solid $border-color;
+    // background: $background-white;
+    border-radius: 12px;
+
+    &:hover {
+      // background-color: ;
+    }
+
+    .connection-info {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      align-self: flex-start;
+      font-size: 14px;
+      font-family: $font-famiily;
+      font-weight: 400;
+      color: $text-secondary;
+      .icon {
+        color: $primary-color;
+      }
+    }
+
+    .chevron-icon {
+      color: $text-secondary;
+    }
+  }
+}
+
+.connection-details {
+  background: $background-white;
+  border-radius: 12px;
+  // padding: 16px;
+  min-width: 300px;
+}
+
+.action-buttons {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+
+  button {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 16px 12px 16px;
+    border: none;
+    background: none;
+    width: 100%;
+    text-align: left;
+    cursor: pointer;
+    border-radius: 8px;
+
+    font-size: 14px;
+    font-family: $font-famiily;
+    font-weight: 400;
+    color: #000000;
+
+    &:hover {
+      background-color: $hover-background;
+    }
+
+    .icon {
+      color: $primary-color;
+    }
+  }
+}
+
+.section-title {
+  display: flex;
+  font-size: 12px;
+  font-family: $font-famiily;
+  line-height: 16px;
+  font-weight: 400;
+  color: #595959;
+  padding: 12px 16px 12px 16px;
+  // margin-bottom: 16px;
+}

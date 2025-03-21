@@ -2,15 +2,16 @@
   padding: 0;
   margin: 0;
   display: flex;
-  align-items: center;
+  min-height: 100vh;
 }
 .loginpage_sec .login_left {
   width: 60%;
-  padding: 70px 31px;
   margin: 0;
   background-color: #164b68;
   z-index: 1;
   position: relative;
+  display: flex;
+  align-items: center;
 }
 .loginpage_sec .login_left::before {
   content: '';
@@ -50,16 +51,13 @@
 }
 .loginpage_sec .login_right {
   width: 40%;
-  padding: 0;
-  margin: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
 }
 .login_control {
-  width: 100%;
-  margin: 0 auto;
-  padding: 40px;
-  text-align: left;
-  max-width: 442px;
-  box-sizing: border-box;
+  flex: 1;
+  max-width: 400px;
 }
 .login_control .logo {
   padding: 0 0 80px;
@@ -147,9 +145,10 @@
   font-size: 14px;
   font-weight: 600;
   line-height: 44px;
-  margin: 40px 0 0;
+  margin: 0px 0 0;
   padding: 0;
   cursor: pointer;
+  margin-top: 40px;
 }
 .login_control .InValidButton {
   width: 100%;
@@ -161,8 +160,9 @@
   font-size: 14px;
   font-weight: 600;
   line-height: 44px;
-  margin: 40px 0 0;
+  margin: 0px 0 0;
   padding: 0;
+  margin-top: 40px;
 }
 .policy_sec {
   text-align: center;
@@ -190,7 +190,7 @@
 .otpContainer {
   display: flex;
   flex-direction: column;
-  padding: 20px 0 0px;
+  padding: 0px 0 0px;
   margin: 0;
 }
 .otpContainer input {
@@ -213,4 +213,45 @@
   padding: 2px 0;
   margin: 0;
   color: #ce4545;
+  margin-left: 120px;
+  margin-right: 124px
+}
+.timer{
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  height: 30px;
+  position: relative;
+  top: 38px;
+}
+.resendOtpButton {
+  background: none;
+  border: 0;
+  background-image: url(../../assets/svg/synchronize_btn.svg);
+}
+
+.resendOtpButton.enabled {
+  color: #6DBF50;
+}
+
+.resendOtpButton.disabled {
+  color: grey;
+  cursor: not-allowed;
+}
+.error {
+  font-size: 16px;
+  display: flex;
+  margin-left: 100px;
+  margin-top: 10px;
+}
+
+.icon {
+  width: 20px;
+  height: 20px;
+  display: flex;
+  justify-content: flex-start;
+  align-items: end;
+  margin: 0 0 20px;
+  margin-top: 5px;
+  padding : 20px;
 }

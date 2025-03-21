@@ -8,6 +8,7 @@ import {
   updateCurrentChannel,
   upsertChannel,
   useAppSelector,
+  useBulkCustomersUploadMutation,
   useCreateCustomerThreadMutation,
 } from '@zonofi/seller-rtk-store';
 import { useDrawer } from '@zonofi/seller-utilities';
@@ -17,7 +18,7 @@ import * as React from 'react';
 interface ThreadNewCustomerProps {
   isOpen: boolean;
   onClose: () => void;
-  setSearchText: () => void;
+  setSearchText?: () => void;
 }
 
 interface FormDetails {
@@ -29,8 +30,9 @@ interface FormDetails {
 
 export const ThreadNewCustomerDrawer = (props: ThreadNewCustomerProps) => {
   const { isOpen, onClose, setSearchText } = props;
-  const [createCustomerThread, response] = useCreateCustomerThreadMutation();
 
+  const [createCustomerThreadApi, createCustomerThreadApiRes] =
+    useBulkCustomersUploadMutation();
   // Initial state for the form details
   const initialState: FormDetails = React.useMemo(() => {
     return {
@@ -85,17 +87,16 @@ export const ThreadNewCustomerDrawer = (props: ThreadNewCustomerProps) => {
       });
       return;
     }
-    createCustomerThread({
-      workspaceId: workSpaceId,
-      body: [
+    createCustomerThreadApi({
+      sellerWorkspaceId: workSpaceId,
+      customers: [
         {
           phone: '091' + newMemberDetails.mobile,
-          isActive: true,
           senderWorkspaceId: workSpaceId,
           customerDetails: {
             name: newMemberDetails.customerName,
             companyName: newMemberDetails.firmName,
-            distributorCode: newMemberDetails.customerCode,
+            customerCode: newMemberDetails.customerCode,
           },
         },
       ],
@@ -103,42 +104,60 @@ export const ThreadNewCustomerDrawer = (props: ThreadNewCustomerProps) => {
   };
 
   React.useEffect(() => {
-    if (response?.error) {
+    if (createCustomerThreadApiRes?.error) {
       setErrorModal({
         show: true,
-        message: (response?.error as any)?.data?.message || '',
+        message:
+          (createCustomerThreadApiRes?.error as any)?.data?.message || '',
       });
     }
 
-    if (response.isSuccess) {
-      const data = response?.data?.[0];
-      onClose();
-      triggerToast({
-        title: 'New Customer Added',
-        body: `New customer ${data?.customerDetails?.companyName} has been added to the customer and a new thread has been created.`,
-        orderId: '',
-        inviteId: '',
-        notificationType: NotificationTypeEnum.CUSTOMERTHREAD,
-        channelId: '',
-        poFileId: '',
-        orderType: '',
-      });
-      const thread = data?.customerThread;
-      const { id: threadId } = thread || {};
-      dispatch(
-        upsertChannel({
-          [threadId]: {
-            ...thread,
-            type: ChannelTypeEnum.CUSTOMERTHREAD,
-            customerId: data?.customerDetails?.inviteId,
-            isActive: true,
-          },
-        })
-      );
-      dispatch(updateCurrentChannel(threadId));
-      setSearchText();
+    if (createCustomerThreadApiRes.isSuccess) {
+      const data = createCustomerThreadApiRes?.data;
+      let customerNameRes = '';
+      if (
+        createCustomerThreadApiRes?.data?.message ===
+        'All operations successful'
+      ) {
+        const customerGroup = data?.createdCustomers || data?.updatedCustomers;
+
+        customerNameRes = customerGroup?.[0]?.customerDetails?.companyName;
+        onClose();
+        triggerToast({
+          title: data?.createdCustomers
+            ? 'New Customer Added'
+            : 'Updated Customer',
+          body: `New customer ${customerNameRes} has been added to the customer and a new thread has been created.`,
+          orderId: '',
+          inviteId: '',
+          notificationType: NotificationTypeEnum.CUSTOMERTHREAD,
+          channelId: '',
+          poFileId: '',
+          orderType: '',
+        });
+      } else if (createCustomerThreadApiRes?.data?.errors[0]?.message) {
+        setErrorModal({
+          show: true,
+          message: createCustomerThreadApiRes?.data?.errors[0]?.message,
+        });
+      }
+
+      // const thread = data?.customerThread;
+      // const { id: threadId } = thread || {};
+      // dispatch(
+      //   upsertChannel({
+      //     [threadId]: {
+      //       ...thread,
+      //       type: ChannelTypeEnum.CUSTOMERTHREAD,
+      //       customerId: inviteIdRes,
+      //       isActive: true,
+      //     },
+      //   })
+      // );
+      // dispatch(updateCurrentChannel(threadId));
+      setSearchText && setSearchText();
     }
-  }, [response]);
+  }, [createCustomerThreadApiRes]);
 
   return (
     <>
@@ -146,7 +165,7 @@ export const ThreadNewCustomerDrawer = (props: ThreadNewCustomerProps) => {
         open={isOpen}
         closeDrawer={() => {
           onClose();
-          setSearchText();
+          setSearchText && setSearchText();
         }}
         type={'new'}
         isError={false}
@@ -163,7 +182,7 @@ export const ThreadNewCustomerDrawer = (props: ThreadNewCustomerProps) => {
         formEdited={formEdited}
         setFormEdited={setFormEdited}
         drawerName={Strings.CUSTOMER}
-        isLoading={response?.isLoading}
+        isLoading={createCustomerThreadApiRes?.isLoading}
       />
       <WarningModal
         open={errorModal.show}
@@ -183,7 +202,7 @@ export const ThreadNewCustomerDrawer = (props: ThreadNewCustomerProps) => {
               message: '',
             });
             onClose();
-            setSearchText();
+            setSearchText && setSearchText();
             setFormEdited(false);
           },
         }}

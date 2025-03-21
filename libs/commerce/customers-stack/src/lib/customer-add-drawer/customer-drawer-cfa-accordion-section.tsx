@@ -38,17 +38,21 @@ export const CustomerDrawerCfaAccordionSection: React.FC<
   const [openModal, setOpenModal] = useState(false);
 
   const [cfaDivisionData, setCfaDivisionData] = useState<Location[]>([]);
+  const [searchKey, setSearchKey] = useState('');
+ 
 
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   useEffect(() => {
     cfaSearchAPI({
       workspaceId: selectedPrincipal.sellerId,
-      searchKey: '',
+      searchKey: searchKey,
     });
-    divisionsAPI({
-      workspaceId: selectedPrincipal?.sellerId,
-    });
-  }, []);
+    if (searchKey === '') {
+      divisionsAPI({
+        workspaceId: selectedPrincipal?.sellerId,
+      });
+    }
+  }, [searchKey]);
 
   const onOpenCFADropdown = () => {
     setOpenModal(true);
@@ -472,6 +476,7 @@ export const CustomerDrawerCfaAccordionSection: React.FC<
           <TextField
             {...params}
             label={''}
+            onChange={(e) => setSearchKey(e.target.value)}
             placeholder={'Search to add CFA'}
             inputProps={{
               ...params.inputProps,

@@ -1,48 +1,69 @@
-import React, { Ref, forwardRef } from 'react';
-import { RNSmartFilter } from '../smart-filter';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
-import { DateRangeInString, ScreenHeaderModalGroupRefObject } from '../types';
+import {
+  getMobileAppliedFilterByScreen,
+  ListFilterKeys,
+  MobileSiftScreen,
+  useAppSelector,
+} from '@zonofi/seller-rtk-store';
+import React, { Ref, forwardRef } from 'react';
+import { hasAppliedFilters, SmartFilter } from '../smart-filter';
+import {
+  FilterSelectionItemOptions,
+  ScreenHeaderModalGroupRefObject,
+  SmartFilterRef,
+} from '../types';
 import { InvoiceSearchModal } from './invoice-search-modal';
-import { SortFilters } from '../constants';
 
-interface InvoiceScreenModalGroupProps {
-  dateRange: DateRangeInString;
-}
+interface InvoiceScreenModalGroupProps {}
 
 export const InvoiceScreenModalGroup = forwardRef(
   (
     props: InvoiceScreenModalGroupProps,
     ref: Ref<ScreenHeaderModalGroupRefObject>
   ) => {
-    const { dateRange } = props;
-
     const searchRef = React.useRef<BottomSheetModal>(null);
-    const filterRef = React.useRef<BottomSheetModal>(null);
+    const filterRef = React.useRef<SmartFilterRef>(null);
+    const appliedFilters = useAppSelector(
+      getMobileAppliedFilterByScreen(MobileSiftScreen.INVOICES)
+    );
 
+    const isFilterApplied = hasAppliedFilters(
+      MobileSiftScreen.INVOICES,
+      appliedFilters,
+      [ListFilterKeys.InvoiceStatus, ListFilterKeys.Customers]
+    );
     const showFilterModal = React.useCallback(() => {
-      filterRef.current?.present();
+      filterRef.current?.openFilterModal();
     }, []);
 
+    const showAppliedFilterModal = React.useCallback(
+      (filter: FilterSelectionItemOptions) => {
+        filterRef.current?.openFilterModal();
+      },
+      []
+    );
     const showSearchModal = React.useCallback(() => {
       searchRef.current?.present();
     }, []);
 
     React.useImperativeHandle(ref, () => ({
       showFilterModal,
+      showAppliedFilterModal,
       showSearchModal,
+      showDownloadModal: () => {},
     }));
 
     return (
       <React.Fragment>
-        <InvoiceSearchModal ref={searchRef} dateRange={dateRange} />
-        <RNSmartFilter
+        <InvoiceSearchModal ref={searchRef} />
+        <SmartFilter
           ref={filterRef}
-          sortFilters={[
-            SortFilters.invoiceDate,
-            SortFilters.dueDate,
-            SortFilters.invoiceAmount,
-            SortFilters.amountPaid,
-          ]}
+          screen={MobileSiftScreen.INVOICES}
+          hideFilters={
+            isFilterApplied
+              ? []
+              : [ListFilterKeys.InvoiceStatus, ListFilterKeys.Customers]
+          }
         />
       </React.Fragment>
     );

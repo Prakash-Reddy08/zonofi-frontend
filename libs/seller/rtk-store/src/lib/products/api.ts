@@ -1,8 +1,6 @@
 import { Api } from '../api/root-api';
-import { Platform } from 'react-native';
 import {
   CreateProductRequest,
-  CreateProductResponse,
   Products,
   TaxCategoryResponse,
   AddDivisionsToProductResponse,
@@ -19,12 +17,11 @@ import {
   DownloadGeneratedProductListRequest,
   DownloadGeneratedProductListResponse,
   ProductsRequest,
+  ParseImageToProductsRequest,
+  ParseImageToProductsResponse,
 } from './model';
-import {
-  addListInputItems,
-  ListInputItemOptions,
-  mapDataToInputItems,
-} from '../filter';
+import { MobileSiftScreen, updateMobileFiltersByScreen } from '../filter';
+import { handleProductListFilters } from './helpers';
 
 export const productsApi = Api.injectEndpoints({
   endpoints: (builder) => ({
@@ -35,7 +32,11 @@ export const productsApi = Api.injectEndpoints({
         return {
           url: `hub/commerce-v2/products/search/${workspaceId}`,
           method: 'POST',
-          body: body,
+          body: {
+            ...body,
+            sortDirection: body.sortDirection || 'ASC',
+            sortBy: body.sortBy || 'sortOrder',
+          },
           params: {
             ...params,
             sellerWorkspaceId: sellerWorkspaceId || workspaceId,
@@ -43,54 +44,32 @@ export const productsApi = Api.injectEndpoints({
         };
       },
       async onQueryStarted(request, { dispatch, queryFulfilled }) {
+        if (request.dispatchFilter) {
+          dispatch(
+            updateMobileFiltersByScreen({
+              screen: MobileSiftScreen.PRODUCTS,
+              filter: {},
+              loading: false,
+            })
+          );
+        }
         queryFulfilled
           .then((response) => {
+            const { data } = response;
             if (request?.dispatchFilter) {
-              const divisionInputItems = mapDataToInputItems(
-                response?.data?.divisionSummary,
-                'divisionId',
-                'name'
-              );
-
-              dispatch(
-                addListInputItems({
-                  inputItems: divisionInputItems,
-                  key: ListInputItemOptions.divisions,
-                })
-              );
-              const cfaInputItems = mapDataToInputItems(
-                response?.data?.cfaSummary,
-                'cfaId',
-                'supplierName'
-              );
-              dispatch(
-                addListInputItems({
-                  inputItems: cfaInputItems,
-                  key: ListInputItemOptions.cfa,
-                })
-              );
-              const categories = response?.data?.categoryCodes;
-              Platform.OS !== 'web' &&
-                categories?.unshift({
-                  categoryCode: '',
-                  categoryId: 0,
-                  categoryName: 'All',
-                  selected: true,
-                });
-              const categoryInputItems = mapDataToInputItems(
-                categories,
-                'categoryCode',
-                'categoryName'
-              );
-              dispatch(
-                addListInputItems({
-                  inputItems: categoryInputItems,
-                  key: ListInputItemOptions.categories,
-                })
-              );
+              handleProductListFilters(dispatch, data);
             }
           })
-          .catch((error) => console.log(error));
+          .catch((error) => console.log(error))
+          .finally(() =>
+            dispatch(
+              updateMobileFiltersByScreen({
+                screen: MobileSiftScreen.PRODUCTS,
+                filter: {},
+                loading: false,
+              })
+            )
+          );
       },
     }),
     getCfaProductsList: builder.mutation<Products, ProductsRequest>({
@@ -100,7 +79,11 @@ export const productsApi = Api.injectEndpoints({
         return {
           url: `hub/commerce-v2/products/search/customer/${workspaceId}`,
           method: 'POST',
-          body: body,
+          body:  {
+            ...body,
+            sortDirection: body.sortDirection || 'ASC',
+            sortBy: body.sortBy || 'sortOrder',
+          },
           params: {
             ...params,
             sellerWorkspaceId: sellerWorkspaceId || workspaceId,
@@ -108,54 +91,32 @@ export const productsApi = Api.injectEndpoints({
         };
       },
       async onQueryStarted(request, { dispatch, queryFulfilled }) {
+        if (request.dispatchFilter) {
+          dispatch(
+            updateMobileFiltersByScreen({
+              screen: MobileSiftScreen.PRODUCTS,
+              filter: {},
+              loading: false,
+            })
+          );
+        }
         queryFulfilled
           .then((response) => {
+            const { data } = response;
             if (request?.dispatchFilter) {
-              const divisionInputItems = mapDataToInputItems(
-                response?.data?.divisionSummary,
-                'divisionId',
-                'name'
-              );
-              dispatch(
-                addListInputItems({
-                  inputItems: divisionInputItems,
-                  key: ListInputItemOptions.divisions,
-                })
-              );
-              const cfaInputItems = mapDataToInputItems(
-                response?.data?.cfaSummary,
-                'cfaId',
-                'supplierName'
-              );
-              dispatch(
-                addListInputItems({
-                  inputItems: cfaInputItems,
-                  key: ListInputItemOptions.cfa,
-                })
-              );
-              const categories = response?.data?.categoryCodes;
-              Platform.OS !== 'web' &&
-                categories?.unshift({
-                  categoryCode: '',
-                  categoryId: 0,
-                  categoryName: 'All',
-                  selected: true,
-                });
-              const categoryInputItems = mapDataToInputItems(
-                categories,
-                'categoryCode',
-                'categoryName',
-                'selected'
-              );
-              dispatch(
-                addListInputItems({
-                  inputItems: categoryInputItems,
-                  key: ListInputItemOptions.categories,
-                })
-              );
+              handleProductListFilters(dispatch, data);
             }
           })
-          .catch((error) => console.log(error));
+          .catch((error) => console.log(error))
+          .finally(() =>
+            dispatch(
+              updateMobileFiltersByScreen({
+                screen: MobileSiftScreen.PRODUCTS,
+                filter: {},
+                loading: false,
+              })
+            )
+          );
       },
     }),
     postProductDetails: builder.mutation<
@@ -296,6 +257,22 @@ export const productsApi = Api.injectEndpoints({
         method: 'GET',
       }),
     }),
+    parseImageToProducts: builder.mutation<
+      ParseImageToProductsResponse,
+      ParseImageToProductsRequest
+    >({
+      query(arg) {
+        return {
+          url: `hub/bot/api/v1/parse-products/${arg?.workspaceId}`,
+          method: 'POST',
+          params: {
+            sellerWorkspaceId: arg?.sellerWorkspaceId,
+            random: Math.random(),
+          },
+          body: arg?.body,
+        };
+      },
+    }),
   }),
 });
 
@@ -313,4 +290,5 @@ export const {
   useInitiateProductListDownloadMutation,
   useLazyDownloadedProductsHistoryQuery,
   useLazyDownloadGeneratedProductListQuery,
+  useParseImageToProductsMutation,
 } = productsApi;

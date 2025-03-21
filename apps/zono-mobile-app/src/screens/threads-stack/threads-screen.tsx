@@ -1,11 +1,15 @@
+import React, { useMemo } from 'react';
 import { View } from 'react-native';
-import { BottomNavigationStackNavProps } from '@zonofi/zono-app';
+import {
+  BottomNavigationStackNavProps,
+  ThreadsScreenTabs,
+  useGetIsUserPermitted,
+} from '@zonofi/zono-app';
 import {
   InviteUserType,
   Strings,
   ThreadScreenModalRef,
   ThreadsModalGroup,
-  ThreadsTab,
   ThreadsView,
   TopHeader,
   ZONOAPPROUTES,
@@ -14,8 +18,22 @@ import {
   useGetHeaderText,
 } from '@zonofi/zono-app';
 import { DrawerActions } from '@react-navigation/native';
-import React from 'react';
-import { useGetLoggedInUserType } from '@zonofi/seller-rtk-store';
+import {
+  MobileSiftScreen,
+  getShowRoutesState,
+  useAppSelector,
+  useGetLoggedInUserType,
+} from '@zonofi/seller-rtk-store';
+
+const THREADS_FILTER_SCREEN: Record<
+  ThreadsScreenTabs,
+  MobileSiftScreen | undefined
+> = {
+  [ThreadsScreenTabs.Issues]: MobileSiftScreen.ISSUE_THREADS,
+  [ThreadsScreenTabs.Customers]: MobileSiftScreen.CUSTOMER_THREADS,
+  [ThreadsScreenTabs.Routes]: undefined,
+  [ThreadsScreenTabs.Groups]: undefined,
+};
 
 export const ThreadsScreen: React.FC<
   BottomNavigationStackNavProps<'ThreadsScreen'>
@@ -24,25 +42,39 @@ export const ThreadsScreen: React.FC<
   const { subHeaderText } = useGetHeaderText();
   const loggedInUser = useGetLoggedInUserType();
   const isDistributor = loggedInUser === InviteUserType.DISTRIBUTOR;
-  const [selectedTab, setSelectedTab] = React.useState<ThreadsTab>(
-    ThreadsTab.CUSTOMER
-  );
+  const [selectedTab, setSelectedTab] = React.useState(0);
+  const isUserAllowedToAddCustomer = useGetIsUserPermitted(['customer_write']);
+  const showRoutes = useAppSelector(getShowRoutesState);
 
   const showFilter = React.useCallback(() => {
     ref.current?.onShowFilterModal();
   }, []);
+
+  const filterScreen: MobileSiftScreen | undefined = useMemo(() => {
+    const tab = Object.values(ThreadsScreenTabs).slice(showRoutes ? 0 : 1)[
+      selectedTab
+    ];
+    const screen = THREADS_FILTER_SCREEN?.[tab];
+    return screen;
+  }, [selectedTab, showRoutes]);
+
   const handleSearchModalPress = () => {
     //@ts-ignore
     navigation.navigate(ZONOAPPROUTES.THREADS_STACK, {
       screen: ZONOAPPROUTES.THREAD_SEARCH_SCREEN,
     });
   };
-  const onNavigateClosedThreads = React.useCallback(() => {
-    // @ts-ignore
-    navigation.navigate(ZONOAPPROUTES.THREADS_STACK, {
-      screen: ZONOAPPROUTES.CLOSED_THREAD_SCREEN,
+
+  const handleOpenAddCustomerModal = () => {
+    //@ts-ignore
+    navigation.navigate(ZONOAPPROUTES.CUSTOMER_STACK, {
+      screen: ZONOAPPROUTES.ADD_CUSTOMER_SCREEN,
     });
-  }, []);
+  };
+
+  const handleActiveCheckinModal = () => {
+    ref.current?.onOpenActiveCheckInModal();
+  };
 
   return (
     <>
@@ -61,27 +93,21 @@ export const ThreadsScreen: React.FC<
           }}
           headerText={Strings.THREADS}
           subHeaderText={subHeaderText}
-          onNavigateToFeeds={() => {
-            //@ts-ignore
-            navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
-              screen: ZONOAPPROUTES.FEEDS_SCREEN,
-            });
-          }}
           onSearchClick={handleSearchModalPress}
-          onFilterClick={!isDistributor && showFilter}
+          onFilterClick={!isDistributor && filterScreen && showFilter}
+          filterScreen={filterScreen}
+          onPlusIconPress={
+            isUserAllowedToAddCustomer && handleOpenAddCustomerModal
+          }
         />
         <ThreadsView
-          onNavigateClosedThreads={onNavigateClosedThreads}
+          filterScreen={filterScreen}
           selectedTab={selectedTab}
           setSelectedTab={setSelectedTab}
+          onActiveCheckIn={handleActiveCheckinModal}
         />
       </View>
-      <ThreadsModalGroup
-        ref={ref}
-        isSales={!isDistributor}
-        navigation={navigation}
-        selectedTab={selectedTab}
-      />
+      <ThreadsModalGroup ref={ref} filterScreen={filterScreen} />
     </>
   );
 };

@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useRef } from 'react';
 import './conversation.scss';
 import { useLocation } from 'react-router-dom';
 import { isEmpty } from 'lodash';
@@ -12,12 +12,15 @@ import { ChatHeader } from '../chat-header';
 import { MessageList } from '../message-list';
 import { MessageInput } from '../message-input';
 import { CustomerOptedOut, MessageNotSent } from '../extra-chat-info';
+import { SHARED_PNGS, SHARED_SVGS, globalStyles } from '@zonofi/shared';
 
 interface ConversationWebProps extends ConversationProps {
   headerRightSection: JSX.Element;
   handleUploadMedia: (onSuccess: (files: FileUploadOutput[]) => void) => void;
   isBackShow?: boolean;
   onCustomerLocked: () => void;
+  listRef?: React.MutableRefObject<HTMLDivElement | null>;
+  listRefGroupMessages?: React.MutableRefObject<HTMLDivElement | null>;
 }
 
 export const Conversation: React.FC<ConversationWebProps> = ({
@@ -27,10 +30,14 @@ export const Conversation: React.FC<ConversationWebProps> = ({
   handleUploadMedia,
   onCustomerLocked,
   isBackShow,
+  listRef,
+  listRefGroupMessages,
 }) => {
   const location = useLocation();
   const entityIsChannels = location.pathname.split('/')[2] === 'communication';
   const entityName = entityIsChannels ? 'Channel' : 'Thread';
+
+  const footerRef = useRef<HTMLDivElement | null>(null);
 
   const {
     channelId,
@@ -42,20 +49,37 @@ export const Conversation: React.FC<ConversationWebProps> = ({
 
   return isEmpty(channelId) ? (
     <div
-      className="pn-msg__empty comms-font-size-medium"
+      className="pn-msg__empty"
       style={{
         ...theme.fontConfig.regular,
-        color: theme.text.primary,
-        background: theme.chat.header,
+        ...globalStyles.displayFlex,
+        ...globalStyles.flexColumnAlCenter,
       }}
     >
-      Please select a {entityName}
+      <img src={SHARED_PNGS.ThreadsNoView} style={globalStyles.mB10} />
+      <div className="comms-font-size-medium" style={theme.fontConfig.semiBold}>
+        {`No ${
+          location?.pathname?.includes('thread') ? 'thread' : 'channel'
+        } selected`}
+      </div>
+      <div
+        className="comms-font-size-medium"
+        style={{
+          ...theme.fontConfig.regular,
+          maxWidth: 257,
+          textAlign: 'center',
+        }}
+      >
+        {`Please select one message from the ${
+          location?.pathname?.includes('thread') ? 'thread' : 'channel'
+        } bar.`}
+      </div>
     </div>
   ) : (
     <div
       className="conversation"
       style={{
-        backgroundImage: `url(${ChatSVGS.ChatBackground})`,
+        backgroundImage: `url(${SHARED_SVGS.ChatBackground})`,
         backgroundRepeat: 'repeat',
         backgroundColor: '#FCF9F3',
       }}
@@ -68,6 +92,10 @@ export const Conversation: React.FC<ConversationWebProps> = ({
       <MessageList
         isAppChannel={isApp}
         navigateToIssueThread={navigateToIssueThread}
+        footerRef={footerRef}
+        showGroupMessages={false}
+        listRef={listRef}
+        listRefGroupMessages={listRefGroupMessages}
       />
       {marketingMessageLimitExhausted && <MessageNotSent />}
       {optedOut && <CustomerOptedOut />}
@@ -75,6 +103,7 @@ export const Conversation: React.FC<ConversationWebProps> = ({
         hidden={hideInput}
         handleUploadMedia={handleUploadMedia}
         onCustomerLocked={onCustomerLocked}
+        footerRef={footerRef}
       />
     </div>
   );

@@ -123,17 +123,8 @@ export const OrderDetails: React.FC<OrderDetailsProps> = ({
 
   const workspaceId = useAppSelector(getWorkspaceId);
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
-  const [fetchCustomerProducts, fetchCustomerProductsResponse] =
-    useGetProductsListMutation();
-  const [fetchCfaProducts, fetchCfaProductsResponse] =
+  const [fetchProducts, fetchProductsResponse] =
     useGetCfaProductsListMutation();
-  const [fetchProducts, fetchProductsResponse] = useMemo(
-    () =>
-      loggedInUser === 'distributor'
-        ? [fetchCustomerProducts, fetchCustomerProductsResponse]
-        : [fetchCfaProducts, fetchCfaProductsResponse],
-    [loggedInUser, fetchCustomerProductsResponse, fetchCfaProductsResponse]
-  );
 
   const onSearchHandler = (value: string) => {
     setSearchKey(value);
@@ -151,7 +142,10 @@ export const OrderDetails: React.FC<OrderDetailsProps> = ({
             //@ts-ignore
             cfaIds: [data?.cfaId],
           },
-          body: { searchKey: value },
+          body: {
+            searchKey: value,
+            customerId: customerId,
+          },
         });
       }
     }
@@ -580,6 +574,7 @@ export const OrderDetails: React.FC<OrderDetailsProps> = ({
             schemeSavings: data?.discount,
             status: data?.status,
           }}
+          orderDiscountData={data?.orderDiscount}
           skuCount={Number(data?.skuCount || 0)}
           customerId={customerId}
           orderId={orderId}

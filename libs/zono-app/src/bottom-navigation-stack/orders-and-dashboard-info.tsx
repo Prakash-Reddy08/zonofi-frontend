@@ -1,53 +1,39 @@
-import { View } from 'react-native';
-import React, { useMemo, useRef, useState } from 'react';
-import { LatestInvoiceCard } from './latest-invoice-card';
-import { Toast } from '../common';
-import { SortDirection } from '../constants';
-import { LatestOrderCard } from './latest-order-card';
+import { BottomSheetModal } from '@gorhom/bottom-sheet';
+import { useFocusEffect } from '@react-navigation/native';
 import {
-  getLatestReturn,
   getSelectedPrincipalAccount,
+  SortDirection,
   useAppSelector,
-  useListOrdersMutation,
   useLazyGetInvoiceListQuery,
+  useListOrdersMutation,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
-import { globalStyles } from '../styles';
-import { BottomSheetModal } from '@gorhom/bottom-sheet';
-import { DateRangeInString } from '../types';
-import { getCurrentFinancialYearDates } from '../helpers';
-import { useFocusEffect } from '@react-navigation/native';
+import React, { useMemo, useRef } from 'react';
+import { View } from 'react-native';
+import { Toast } from '../common';
 import { InvoiceDownloadModal } from '../quick-links-stack';
+import { globalStyles } from '../styles';
+import { DateRangeInString } from '../types';
+import { LatestInvoiceCard } from './latest-invoice-card';
+import { LatestOrderCard } from './latest-order-card';
 
 interface OrdersAndDashboardInfoProps {
   navigateToOrders: () => void;
   navigateToOrderDetails: (orderId: string, customerId?: string) => void;
-  navigateToReturns: () => void;
-  navigateToReturnDetails: (id: number) => void;
   navigateToInvoices: () => void;
 }
-
-const DATE_FORMAT = 'YYYY-MM-DD';
 
 export const OrdersAndDashboardInfo: React.FC<OrdersAndDashboardInfoProps> = ({
   navigateToInvoices,
   navigateToOrders,
-  navigateToReturns,
   navigateToOrderDetails,
-  navigateToReturnDetails,
 }) => {
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
-  const latestReturn = useAppSelector(getLatestReturn);
 
   const [fetchLatestOrder, fetchLatestOrderResponse] = useListOrdersMutation();
   const [fetchInvoice, invoiceResponse] = useLazyGetInvoiceListQuery();
 
-  const [downloadType, setDownloadType] = useState<
-    'order' | 'return' | 'invoice'
-  >();
   const downloadRef = useRef<BottomSheetModal>(null);
-
-  const fiscalYear = getCurrentFinancialYearDates(DATE_FORMAT);
 
   const dateRange: DateRangeInString = {
     startDate: moment().subtract(30, 'days').format().toString(),
@@ -84,26 +70,6 @@ export const OrdersAndDashboardInfo: React.FC<OrdersAndDashboardInfoProps> = ({
         },
       });
 
-      const body = {
-        includeProduct: false,
-        includeSummary: false,
-        includeImportSources: false,
-        includeStatus: true,
-        includecfaIds: false,
-        pageNo: 1,
-        pageSize: 1,
-        sortBy: 'date',
-        sortDirection: 'DESC',
-        searchKeyword: '',
-        customerId: selectedPrincipal.inviteId,
-        userType: 'C',
-        filters: {},
-        ...dateRange,
-      };
-      // fetchLatestReturn({
-      //   body: body,
-      //   workSpaceId: selectedPrincipal?.principalWorkspaceId,
-      // });
       fetchInvoice({
         workspaceId: selectedPrincipal?.principalWorkspaceId,
         inviteId: selectedPrincipal?.inviteId,
@@ -138,31 +104,12 @@ export const OrdersAndDashboardInfo: React.FC<OrdersAndDashboardInfoProps> = ({
           isLoading={fetchLatestOrderResponse?.isLoading}
           onLatestPress={navigateToOrders}
           onPress={navigateToOrderDetails}
-          onDownloadPress={() => {
-            setDownloadType('order');
-            downloadRef?.current?.present();
-          }}
-          containerStyles={[
-            globalStyles.borderRd16,
-            { borderWidth: 0, borderColor: 'transparent' },
-          ]}
         />
-        {/* <LatestReturnCard
-          isLatest={true}
-          onLatestPress={navigateToReturns}
-          isLoading={fetchLatestReturnResponse?.isLoading}
-          onPress={navigateToReturnDetails}
-          onDownloadPress={() => {
-            setDownloadType('return');
-            downloadRef?.current?.present();
-          }}
-        /> */}
         <LatestInvoiceCard
           invoiceItem={latestInvoice}
           isLoading={invoiceResponse?.isLoading}
           onLatestPress={navigateToInvoices}
           onDownloadPress={() => {
-            setDownloadType('invoice');
             downloadRef?.current?.present();
           }}
         />

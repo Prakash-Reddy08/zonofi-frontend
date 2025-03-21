@@ -3,7 +3,8 @@ import { colors, globalStyles } from '../styles';
 import React from 'react';
 import { Strings } from '../constants';
 import _ from 'lodash';
-import { Text } from '../common';
+import { Text, TouchableEvent } from '../common';
+import { TrackEventType } from '@zonofi/seller-rtk-store';
 
 interface IconTextBoxProps {
   Icon: React.ReactNode;
@@ -12,6 +13,7 @@ interface IconTextBoxProps {
   comingSoon?: boolean;
   alignment?: 'row' | 'col';
   textStyle?: StyleProp<TextStyle>;
+  eventType?: TrackEventType;
 }
 
 export const IconTextBox: React.FC<IconTextBoxProps> = ({
@@ -21,11 +23,13 @@ export const IconTextBox: React.FC<IconTextBoxProps> = ({
   comingSoon = false,
   alignment = 'row',
   textStyle = [globalStyles.ttHovesDemiBold16, globalStyles.mT4],
+  eventType,
 }) => {
   return (
-    <TouchableOpacity
+    <TouchableEvent
       disabled={_.isUndefined(onPress) || comingSoon}
       onPress={onPress}
+      eventType={eventType}
       style={[
         globalStyles.borderRd8,
         globalStyles.mL4,
@@ -82,6 +86,6 @@ export const IconTextBox: React.FC<IconTextBoxProps> = ({
           {text}
         </Text>
       </View>
-    </TouchableOpacity>
+    </TouchableEvent>
   );
 };

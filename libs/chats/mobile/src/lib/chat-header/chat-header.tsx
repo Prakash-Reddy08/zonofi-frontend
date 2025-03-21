@@ -7,22 +7,24 @@ import {
 import { colors, theme, titleTruncate } from '@zonofi/common';
 import {
   ChannelTypeEnum,
-  getTodayVisitCustomerIds,
+  getActiveVisitCustomer,
   IssueStatus as IssueStatusEnum,
+  TrackEventType,
   useAppSelector,
   useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
-import { camelCase, startCase } from 'lodash';
+import { camelCase, isUndefined, startCase } from 'lodash';
 import React from 'react';
 import { StatusBar, StyleSheet, TouchableOpacity, View } from 'react-native';
 import { ACTUAL_WIDTH, conversationStyles } from '../styles';
 import { Text } from '../text';
 import { CheckinTooltipContent, Tooltip, useTooltip } from '../tooltip';
 import { IssueStatus } from './issue-status';
+import { TouchableEvent } from '../touchable-event';
 
 interface ChatHeaderMobileProps extends ChatHeaderProps {
   // actions
-  onCheckin?: (() => void) | false;
+  onCheckInOrOut?: ((onBackPress?: boolean, direct?: boolean) => void) | false;
 
   rightSection?: JSX.Element[];
   isIssueThread?: boolean;
@@ -35,7 +37,7 @@ interface ChatHeaderMobileProps extends ChatHeaderProps {
 export const ChatHeader: React.FC<ChatHeaderMobileProps> = ({
   onGoBack,
   onOpenDetails,
-  onCheckin = false,
+  onCheckInOrOut = false,
 
   rightSection = [],
   isIssueThread = false,
@@ -43,11 +45,11 @@ export const ChatHeader: React.FC<ChatHeaderMobileProps> = ({
 }) => {
   const {
     channelName,
-    channelMembersCount,
     locked,
     type,
     customerId,
     optedOut = false,
+    customerCode,
   } = useGetCurrentChannelData();
 
   const isSales = useGetLoggedInUserType() === 'sales';
@@ -63,9 +65,10 @@ export const ChatHeader: React.FC<ChatHeaderMobileProps> = ({
   } = useTooltip(isShowCheckinToolTip);
   const title = isIssueThread ? issueThreadData?.channelName : channelName;
 
-  const visitedCustomers = useAppSelector(getTodayVisitCustomerIds);
-  const isAreadyCheckedIn = !!visitedCustomers[customerId || ''];
-  
+  const activeVisitCustomer = useAppSelector(getActiveVisitCustomer);
+  const isAreadyCheckedIn =
+    !isUndefined(activeVisitCustomer) && activeVisitCustomer?.id === customerId;
+
   return (
     <>
       <View
@@ -95,9 +98,14 @@ export const ChatHeader: React.FC<ChatHeaderMobileProps> = ({
               {optedOut && <ChatSVGS.Unsubscribe color="#DD360C" />}
               {!isIssueThread && locked && <ChatSVGS.Lock />}
             </View>
-            {!isIssueThread && channelMembersCount && (
+            {/* {!isIssueThread && channelMembersCount && (
               <Text style={[chatStyles.fontRegular12Secondary]}>
                 {channelMembersCount}
+              </Text>
+            )} */}
+            {!isIssueThread && customerCode && (
+              <Text style={[chatStyles.fontRegular12Secondary]}>
+                {titleTruncate(customerCode, 30)}
               </Text>
             )}
             {isIssueThread && !!issueThreadData?.companyName && (
@@ -110,11 +118,8 @@ export const ChatHeader: React.FC<ChatHeaderMobileProps> = ({
         <View style={[conversationStyles.flexRowAlCenter, styles.rightSection]}>
           {!isIssueThread &&
             type === ChannelTypeEnum.CUSTOMERTHREAD &&
-            onCheckin && (
-              <TouchableOpacity
-                onPress={onCheckin}
-                disabled={isAreadyCheckedIn}
-              >
+            onCheckInOrOut && (
+              <TouchableOpacity onPress={() => onCheckInOrOut(false, true)}>
                 {isAreadyCheckedIn && <ChatSVGS.GreenTickCheckIn />}
                 {!isAreadyCheckedIn && (
                   <View ref={checkinRef} onLayout={onCheckInLayout}>
@@ -126,16 +131,22 @@ export const ChatHeader: React.FC<ChatHeaderMobileProps> = ({
           {!!rightSection.length && rightSection?.map((section) => section)}
           {!isIssueThread && type === ChannelTypeEnum.CUSTOMERTHREAD && (
             <View style={[conversationStyles.flexRowAlCenter]}>
-              <TouchableOpacity onPress={onOpenDetails}>
+              <TouchableEvent
+                onPress={onOpenDetails}
+                eventType={TrackEventType.CUSTOMER_PROFILE_OPEN}
+              >
                 <ChatSVGS.MarketInfoIcon />
-              </TouchableOpacity>
+              </TouchableEvent>
             </View>
           )}
           {(isIssueThread || type !== ChannelTypeEnum.CUSTOMERTHREAD) && (
             <View style={[conversationStyles.flexRowAlCenter]}>
-              <TouchableOpacity onPress={onOpenDetails}>
+              <TouchableEvent
+                onPress={onOpenDetails}
+                eventType={TrackEventType.CLICKS_DETAILS}
+              >
                 <ChatSVGS.InfoIcon color={theme.text.primary} />
-              </TouchableOpacity>
+              </TouchableEvent>
             </View>
           )}
         </View>

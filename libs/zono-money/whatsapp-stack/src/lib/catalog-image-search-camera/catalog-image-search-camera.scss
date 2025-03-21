@@ -1,0 +1,22 @@
+.catalog-image-search-camera {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 20px;
+
+  &-button {
+    background-color: #fff;
+    border: 1px solid #333333;
+    border-radius: 40px;
+    width: 60px;
+    height: 60px;
+    display: flex;
+    justify-content: center;
+    margin: 3px;
+  }
+
+  &-img {
+    width: 16px;
+  }
+}

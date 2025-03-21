@@ -1,0 +1,23 @@
+.input_text_area {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  margin-bottom: 0px;
+
+  textarea {
+    overflow: scroll !important;
+    resize: vertical;
+  }
+  .input_text_area__title {
+    font-size: 14px;
+    padding-bottom: 4px;
+    font-weight: 400;
+    color: var(--text-black-p-black);
+    line-height: 16px;
+    height: 16px;
+    font-family: 'Segoe-UI';
+  }
+  .input_text_area__focused {
+    color: var(--primary-cyan-prim-p-c6);
+  }
+}

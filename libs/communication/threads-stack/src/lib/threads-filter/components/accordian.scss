@@ -5,18 +5,18 @@
 
 .threads-filter-accordian-header {
   display: flex;
-  justify-content: space-between;
+
   align-items: center;
   padding: 10px 15px;
   cursor: pointer;
 }
 
 .threads-filter-accordian-list {
-  padding: 15px;
+  padding: 42px;
   padding-top: 0;
   padding-bottom: 5px;
   display: flex;
-  flex-wrap: wrap;
+  flex-direction: column;
   gap: 10px;
 }
 
@@ -25,6 +25,7 @@
   height: 14px;
   rotate: 90deg;
   transition: all 250ms ease;
+  margin-right: 4px;
 
   &-show {
     rotate: 270deg;

@@ -18,6 +18,7 @@ import {
 import {
   addListInputItems,
   deleteListInputItem,
+  InputItem,
   ListInputItemOptions,
 } from '../filter';
 import {
@@ -42,7 +43,7 @@ export const returnsApi = Api.injectEndpoints({
               const importSourcesInputItems =
                 response?.data?.importSources?.map((x, i) => {
                   return {
-                    id: i,
+                    id: i.toString(),
                     value: x.importSource,
                     selected: false,
                   };
@@ -59,10 +60,10 @@ export const returnsApi = Api.injectEndpoints({
                   const status =
                     x.status === 'APPROVED' ? 'ACKNOWLEDGED BY CFA' : x.status;
                   return {
-                    id: i,
+                    id: i.toString(),
                     value: status,
                     selected: false,
-                  };
+                  } as InputItem;
                 }
               );
 

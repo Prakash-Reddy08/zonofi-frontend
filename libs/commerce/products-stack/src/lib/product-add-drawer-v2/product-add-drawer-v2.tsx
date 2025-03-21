@@ -74,6 +74,7 @@ export const ProductAddDrawerV2: React.FC<ProductAddDrawerV2Props> = ({
     // Pricing and tax
     mrp: '',
     tax: { value: '', label: '' },
+    ptr: '',
     taxCategory: '',
 
     // Base unit and pack size
@@ -118,6 +119,7 @@ export const ProductAddDrawerV2: React.FC<ProductAddDrawerV2Props> = ({
 
         // Pricing and tax
         mrp: '',
+        ptr: '',
         tax: { value: '', label: '' },
         taxCategory: '',
 
@@ -183,8 +185,9 @@ export const ProductAddDrawerV2: React.FC<ProductAddDrawerV2Props> = ({
         condition: formData?.conditions,
         facets: [],
         MRP: Number(formData?.mrp) * 100,
-        PTR: 0, // Add if needed
+      
         price: Number(formData?.price) * 100,
+        PTR: Number(formData?.ptr) * 100,
         upcCode: formData?.upc,
         stock: 0, // Add if needed
         ZINS: false, // Add if needed
@@ -323,6 +326,9 @@ export const ProductAddDrawerV2: React.FC<ProductAddDrawerV2Props> = ({
           ? (productDetails.price / 100).toString()
           : '',
         sku: productDetails.sku || '',
+        ptr: productDetails.PTR
+          ? (productDetails.PTR / 100).toString()
+          : '', 
 
         categories:
           productDetails.categories?.map((cat) => cat.categoryId.toString()) ||

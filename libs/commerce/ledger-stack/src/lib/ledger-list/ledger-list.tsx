@@ -7,7 +7,13 @@ import {
   ColumnKey,
 } from '@zonofi/seller-rtk-store';
 import { useReactTableCell } from '@zonofi/seller-utilities';
-import { AllInclusiveTable, colors, SHARED_SVGS, ThemeContext, getLedgerDocType } from '@zonofi/shared';
+import {
+  AllInclusiveTable,
+  colors,
+  SHARED_SVGS,
+  ThemeContext,
+  getLedgerDocType,
+} from '@zonofi/shared';
 import moment from 'moment';
 import React, { useContext } from 'react';
 import { Image, Text, TouchableOpacity, View } from 'react-native';
@@ -24,7 +30,6 @@ export interface LedgerListProps {
   columnConfig: Record<ColumnKey, ColumnConfig>;
   handleNavigate: (value: string) => void;
 }
-
 
 export const LedgerList: React.FC<LedgerListProps> = ({
   ledgers,

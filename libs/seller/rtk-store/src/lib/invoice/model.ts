@@ -31,6 +31,7 @@ export interface InvoiceLine {
   listPrice: number;
   listPriceWithTax: number;
   lineTotalWithTax: number;
+  lineTotal: number;
   SGSTAmount: number;
   CGSTAmount: number;
   IGSTAmount: number;
@@ -393,6 +394,9 @@ export interface InvoiceList {
   statusCode: number;
   responseStatus: string;
   customers: CustomerData[];
+  summary: {
+    invoiceStatus: string[];
+  };
 }
 
 export interface InvPayment {
@@ -697,6 +701,12 @@ export interface InvoiceParsedDataRequest {
   body: any;
 }
 
+export interface DispatchNoteParsedDataRequest {
+  workspaceId?: string;
+  body: any;
+}
+
+
 export interface InvoiceParsedDataResponse {
   invoiceNumber?: string;
   invoiceDate?: string;
@@ -725,6 +735,52 @@ export interface InvoiceParsedDataResponse {
   SenderGstin: string;
   irn: string;
   eWayBillNumber: string;
+  paymentMode: string;
+  upiId: string;
+  bankReference: string;
+  amountPaid: string;
+  paymentDate: string;
+}
+
+export interface DispatchNoteParsedDataResponse {
+  // invoiceNumber?: string;
+  // invoiceDate?: string;
+  // invoiceAmount?: string;
+  // dueDate?: string;
+  // note?: string;
+  // totalAmount: string;
+  // deliveryNote: string;
+  // motorVehicleNo: string;
+  // otherReferences: string;
+  // buyersOrderNo: string;
+  // dispatchDocNo: string;
+  // deliveryNoteDate: string;
+  // dispatchedThrough: string;
+  // destination: string;
+  // lrNo: string;
+  // Pincode?: string;
+  // termsOfDelivery: string;
+  // paymentStatus: string;
+  // transactionDate: string;
+  // transactionTime: string;
+  // upiTransactionId: string;
+  // bankTransactionId: string;
+  // SenderPhoneNumber: string;
+  // ShipToPhoneNumber: string;
+  // SenderGstin: string;
+  // irn: string;
+  // eWayBillNumber: string;
+  // paymentMode: string;
+  // upiId: string;
+  // bankReference: string;
+  // amountPaid: string;
+  // paymentDate: string;
+
+  parsedText: {
+    extracted_data: string;
+  };
+  statusCode: number;
+  responseStatus: string;
 }
 
 export interface createDispatchNoteReq {
@@ -850,7 +906,10 @@ export interface DispatchList {
   invoiceId?: string;
   deliveryDate: string;
 }
-
+interface orderDisptach {
+  orderId: string;
+  refOrderNumber: string;
+}
 export interface DispatchListDetailsRes {
   id: string;
   createdDate: string;
@@ -874,10 +933,12 @@ export interface DispatchListDetailsRes {
   termsOfDelivery: string;
   orderIds: string[];
   docs: Docs;
+  orders: orderDisptach[];
   invoiceId: string;
   deliveryDate: string;
   statusCode: number;
   responseStatus: string;
+  invoice?: Invoice;
 }
 
 export type Docs = Partial<Record<DispatchNoteEnum, string>>;

@@ -73,7 +73,36 @@ const buttonsActionSchema = z.object({
   ),
 });
 
-const actionSchema = flowActionSchema.or(buttonsActionSchema);
+const rowSchema = z.object({
+  title: z.string(),
+  description: z.string(),
+  id: z.string(),
+});
+
+const sectionSchema = z.object({
+  rows: z.array(rowSchema),
+  title: z.string(),
+});
+
+const listActionSchema = z.object({
+  button: z.string(),
+  sections: z.array(sectionSchema),
+});
+
+const parametersSchema = z.object({
+  display_text: z.string(),
+  url: z.string(),
+});
+
+const ctaUrlSchema = z.object({
+  name: z.string(),
+  parameters: parametersSchema,
+});
+
+const actionSchema = flowActionSchema
+  .or(buttonsActionSchema)
+  .or(listActionSchema)
+  .or(ctaUrlSchema);
 
 const footerSchema = z.object({
   text: z.string(),
@@ -84,17 +113,13 @@ const baseInteractiveSchema = z.object({
   footer: footerSchema.optional(),
 });
 
-const interactiveButtonSchema = baseInteractiveSchema.extend({
-  type: z.literal('button'),
+export const interactiveSchema = baseInteractiveSchema.extend({
+  type: z.union([
+    z.literal('button'),
+    z.literal('flow'),
+    z.literal('list'),
+    z.literal('cta_url'),
+  ]),
   header: headerSchema.optional(),
   body: bodySchema,
 });
-const interactiveFlowSchema = baseInteractiveSchema.extend({
-  type: z.literal('flow'),
-  header: headerSchema.optional(),
-  body: bodySchema,
-});
-
-export const interactiveSchema = interactiveButtonSchema.or(
-  interactiveFlowSchema
-);

@@ -1,42 +1,32 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import { FlashList } from '@shopify/flash-list/src';
 import {
-  ActivityIndicator,
-  RefreshControl,
-  ScrollView,
-  TouchableOpacity,
-  View,
-} from 'react-native';
-import { colors, globalStyles } from '../styles';
-import { LedgerInfoCard } from './ledger-info-card';
-import {
-  BottomSheetModalWrapper,
-  EmptyStateView,
-  LedgerPaymentDetails,
-  ListShimmerLoader,
-  Text,
-} from '../common';
-import { SVGS } from '../assets';
-import {
+  ListFilterKeys,
+  MobileSiftScreen,
   PartyAccountBook,
-  getAppliedFilters,
+  getMobileAppliedFilterByScreen,
   getSelectedPrincipalAccount,
   store,
   useAppSelector,
   useGetCustomerLedgerMutation,
   useLazyGetIndividualPaymentsQuery,
-  dispatch,
-  updateSelectedTransactionType,
-  getSelectedTransactionType,
 } from '@zonofi/seller-rtk-store';
-import { usePagination } from '../helpers';
+import _, { isEmpty } from 'lodash';
 import moment from 'moment';
-import _ from 'lodash';
-import { FlashList } from '@shopify/flash-list/src';
+import React, { useEffect, useMemo, useState } from 'react';
+import { ActivityIndicator, RefreshControl } from 'react-native';
+import { SVGS } from '../assets';
+import {
+  BottomSheetModalWrapper,
+  EmptyStateView,
+  LedgerPaymentDetails,
+  ListShimmerLoader,
+} from '../common';
+import { ACTUAL_HEIGHT, ACTUAL_WIDTH, Strings } from '../constants';
+import { usePagination } from '../helpers';
+import { getSelectedFilterIds } from '../smart-filter';
 import { DateRangeInString } from '../types';
-import { ACTUAL_HEIGHT, ACTUAL_WIDTH } from '../constants';
-
+import { LedgerInfoCard } from './ledger-info-card';
 interface LedgerViewProps {
-  dateRange: DateRangeInString;
   paddingTop?: number;
   shimmerWidth?: number;
   shimmerHeight?: number;
@@ -44,6 +34,7 @@ interface LedgerViewProps {
   chipsRequired?: boolean;
   screen?: string;
   onLedgerListUpdate?: (ledgerList: PartyAccountBook[]) => void;
+  dateRange?: DateRangeInString;
 }
 
 export const LedgerView: React.FC<LedgerViewProps> = ({
@@ -52,7 +43,6 @@ export const LedgerView: React.FC<LedgerViewProps> = ({
   shimmerWidth = ACTUAL_WIDTH * 0.95,
   shimmerHeight = ACTUAL_HEIGHT * 0.1,
   containerStyle,
-  chipsRequired = true,
   screen = '',
   onLedgerListUpdate = () => {},
 }) => {
@@ -72,44 +62,38 @@ export const LedgerView: React.FC<LedgerViewProps> = ({
     useLazyGetIndividualPaymentsQuery();
   const selectedPrincipal = getSelectedPrincipalAccount(store.getState());
 
-  const appliedFilters = useAppSelector(getAppliedFilters);
-  const sortField = appliedFilters?.sortField;
-
-  const transactionType = useAppSelector(getSelectedTransactionType);
+  const appliedFilters = useAppSelector(
+    getMobileAppliedFilterByScreen(MobileSiftScreen.LEDGER)
+  );
+  const sortField = appliedFilters?.sortFilter;
 
   const [ledgerList, setLedgerList] = useState<PartyAccountBook[]>([]);
   const listLength = useMemo(() => ledgerList.length - 1, [ledgerList]);
-
-  const invoiceTypes = [
-    { key: 'All', value: '' },
-    { key: 'Purchase Invoice', value: 'INV' },
-    { key: 'Debit Note', value: 'DN' },
-    { key: 'Credit Note', value: 'CN' },
-    { key: 'Payment Transaction', value: 'PYMNT' },
-  ];
 
   const snapPoints = React.useMemo(() => ['50%', '90%'], []);
 
   const modalRef = React.useRef(null);
 
   useEffect(() => {
+    const transactionTypeIds =
+      getSelectedFilterIds(appliedFilters, ListFilterKeys.LedgerTransaction) ||
+      [];
     fetchLedgerApi({
       sellerWorkspaceId: selectedPrincipal?.principalWorkspaceId,
       inviteId: selectedPrincipal?.inviteId,
       startDate: moment(dateRange?.startDate).format('YYYY-MM-DD'),
       endDate: moment(dateRange?.endDate).format('YYYY-MM-DD'),
-      filter:
-        transactionType.value !== ''
-          ? JSON.stringify({
-              transactionType: [transactionType.value],
-            })
-          : '',
+      filter: !isEmpty(transactionTypeIds)
+        ? JSON.stringify({
+            transactionType: transactionTypeIds,
+          })
+        : '',
       pageNo: pageNo,
       pageSize: 20,
       sortBy: '',
       sortDirection: 'DESC',
     });
-  }, [dateRange, appliedFilters, pageNo, transactionType]);
+  }, [dateRange, appliedFilters, pageNo]);
 
   useEffect(() => {
     if (
@@ -206,7 +190,7 @@ export const LedgerView: React.FC<LedgerViewProps> = ({
 
   useEffect(() => {
     resetPageNo();
-  }, [dateRange, appliedFilters?.listInputItem]);
+  }, [appliedFilters]);
 
   useEffect(() => {
     paginate(
@@ -220,65 +204,6 @@ export const LedgerView: React.FC<LedgerViewProps> = ({
     if (!_.isEmpty(fetchLedgerResponse?.data?.partyAccountBook)) {
       nextPage();
     }
-  };
-
-  const TransactionChips = () => {
-    return (
-      <View style={[{ height: 'auto' }]}>
-        <ScrollView
-          horizontal={true}
-          showsHorizontalScrollIndicator={false}
-          contentContainerStyle={[
-            globalStyles.flexRow,
-            globalStyles.pH10,
-            globalStyles.mV10,
-          ]}
-        >
-          {invoiceTypes?.map((i) => (
-            <View>
-              <TouchableOpacity
-                onPress={() => {
-                  resetPageNo();
-                  dispatch(updateSelectedTransactionType(i));
-                }}
-                style={[
-                  globalStyles.borderRd20,
-                  globalStyles.flexRowAlCenterJcCenter,
-                  globalStyles.p6,
-                  globalStyles.pH14,
-                  globalStyles.mH2,
-                  {
-                    borderWidth: 1,
-                    borderColor:
-                      transactionType?.value === i?.value
-                        ? colors['lightTheme'].black
-                        : colors['lightTheme'].darkGrey,
-                    backgroundColor:
-                      transactionType?.value === i?.value
-                        ? colors['lightTheme'].black
-                        : colors['lightTheme'].transparent,
-                  },
-                ]}
-              >
-                <Text
-                  style={[
-                    globalStyles.ttHovesDemiBold14,
-                    {
-                      color:
-                        transactionType?.value === i?.value
-                          ? colors['lightTheme'].white
-                          : colors['lightTheme'].darkGrey,
-                    },
-                  ]}
-                >
-                  {i?.key}
-                </Text>
-              </TouchableOpacity>
-            </View>
-          ))}
-        </ScrollView>
-      </View>
-    );
   };
 
   const renderItem = React.useCallback(
@@ -312,7 +237,6 @@ export const LedgerView: React.FC<LedgerViewProps> = ({
 
   return (
     <>
-      {chipsRequired && <TransactionChips />}
       {config.loading && pageNo === 1 ? (
         <ListShimmerLoader
           paddingTop={paddingTop}
@@ -334,7 +258,7 @@ export const LedgerView: React.FC<LedgerViewProps> = ({
           ListEmptyComponent={() => (
             <EmptyStateView
               icon={<SVGS.NoProduct />}
-              headerText="No Transactions Found"
+              headerText={Strings.NO_TRANSACTIONS_FOUND}
             />
           )}
           refreshControl={

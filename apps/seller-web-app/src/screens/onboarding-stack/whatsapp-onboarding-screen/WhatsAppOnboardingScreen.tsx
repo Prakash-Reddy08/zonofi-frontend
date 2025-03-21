@@ -1,16 +1,19 @@
-import React from 'react';
-import { OnboardingForm } from './OnboardingForm';
-import {
-  ThemeContext,
-  Theme,
-  ListingPageBaseLayout,
-  Modal,
-} from '@zonofi/shared';
-import { OnboardingCorousel } from './OnboardingCorousel';
-import { SuccessScreen } from './SuccessScreen';
-import { OnboardingSuccessModalCotent } from './SuccessModal';
-import { Toast, ToastType } from '@zonofi/seller-design-system';
+import React, { useState, useContext, useEffect } from 'react';
+import { ThemeContext, Theme, WarningModal, SHARED_PNGS } from '@zonofi/shared';
 import './style.scss';
+import {
+  LinkToWhatsAppAccountDrawer,
+  WabaAddNewAccountDrawer,
+  WhatsappAddWabaAccountDrawer,
+} from '@zonofi/commerce-sales-settings-stack';
+import { WhatsAppAccountManager } from './whatsapp-account-manager-screen';
+import { useWhatsappManager } from './hooks/use-whatsapp-manager';
+import { MultiToast } from '@zonofi/seller-design-system';
+import {
+  MultiToastType,
+  dispatch,
+  updateActionToastDataVisibility,
+} from '@zonofi/seller-rtk-store';
 
 interface Props {}
 
@@ -40,34 +43,106 @@ const getStyles = (theme: Theme): Record<sKey, React.CSSProperties> => ({
 });
 
 export const WhatsAppOnboardingScreen: React.FC<Props> = () => {
-  const { theme } = React.useContext(ThemeContext);
+  const {
+    phoneNumber,
+    setPhoneNumber,
+    onFetchQR,
+    isFetchQRLoading,
+    isEdit,
+    setIsEdit,
+    inputDisabled,
+    setInputDisabled,
+    wahaLinkQRCode,
+    setWahaLinkQRCode,
+    connectedUserData,
+    isDataLoading,
+    wabaColumns,
+    wahaColumns,
+    wabaAccountDetails,
+    onChange,
+    handleConnectWabaAccount,
+    isSuccess,
+    fetchDeletedUserEntry,
+    makeWabaAsDefaultApi,
+    disconnectWahaUser,
+    updateWahaQrCodeApi,
+    isLinkWhatsappOpen,
+    setIsLinkWhatsappOpen,
+    isQrConnectfetched,
+    wabaResponse,
+    seIsQrConnectfetched,
+    warningModal,
+    setWarningModal,
+    actionToastData,
+    errorHandler,
+
+    setErrorHandler,
+  } = useWhatsappManager();
+
+  const { theme } = useContext(ThemeContext);
   const styles = getStyles(theme);
-  const [isOnboarded, setIsOnboarded] = React.useState(false);
-  const [isOpen, setIsOpen] = React.useState(false);
-  const [isToastOpen, setIsToastOpen] = React.useState(false);
-  const [isShowBackgroundBlur, setIsShowBackGroundBlur] = React.useState(false);
+  const [isOnboarded, setIsOnboarded] = useState(false);
 
-  const handleError = () => {
-    setIsShowBackGroundBlur(false);
-    setIsToastOpen(true);
-    setTimeout(() => setIsToastOpen(false), 1500);
+  const [isToastOpen, setIsToastOpen] = useState(false);
+
+  // Whatsapp-WABA-Drawer States
+  const [isShowBackgroundBlur, setIsShowBackGroundBlur] = useState(false);
+  const [isWabaDrawerOpen, setIsWabaDrawerOpen] = useState(false);
+  const [value, setValue] = useState<any>('Redington');
+  const [disabled, setDisabled] = useState<boolean>(true);
+  const [isLoading, setIsLoading] = useState<boolean>(false);
+  const [isAddNewWabaDrawerOpen, setIsAddNewWabaDrawerOpen] =
+    useState<boolean>(false);
+
+  // const handleError = () => {
+  //   setIsShowBackGroundBlur(false);
+  //   setIsToastOpen(true);
+  //   setTimeout(() => setIsToastOpen(false), 1500);
+  // };
+
+  // const handleSuccess = () => {
+  //   setIsShowBackGroundBlur(false);
+  //   setTimeout(() => setIsOnboarded(true), 500);
+  //   // setIsOpen(true);
+  // };
+
+  // Whatsapp-WABA-Drawer-Handler-Functions
+  // const handleDrawerOpen = () => {
+  //   setIsWabaDrawerOpen(false);
+  // };
+
+  // const onLinkWhatsappClose = () => {
+  //   setIsLinkWhatsappOpen(false);
+  // };
+
+  // const handleBackgrounBlur = () => {
+  //   setTimeout(() => setIsShowBackGroundBlur(true), 100);
+  // };
+
+  const options = [
+    {
+      label: 'Redington',
+      value: 'Redington',
+    },
+    {
+      label: 'example',
+      value: 'example',
+    },
+  ];
+
+  const handleCreateProject = () => {
+    setIsAddNewWabaDrawerOpen(true);
+    setIsWabaDrawerOpen(false);
   };
 
-  const handleSuccess = () => {
-    setIsShowBackGroundBlur(false);
-    setTimeout(() => setIsOnboarded(true), 500);
-    setIsOpen(true);
-  };
+  useEffect(() => {
+    setErrorHandler({
+      text: '',
+      message: '',
+    });
+  }, [isWabaDrawerOpen]);
 
-  const onClose = () => {
-    setIsOpen(false);
-  };
-
-  const handleBackgrounBlur = () => {
-    setTimeout(() => setIsShowBackGroundBlur(true), 100);
-  };
-
-  React.useEffect(() => {
+  useEffect(() => {
     const baseLayoutComponent = document.getElementById('base-layout');
     if (isShowBackgroundBlur)
       baseLayoutComponent.style.setProperty('filter', 'blur(4px)');
@@ -81,41 +156,102 @@ export const WhatsAppOnboardingScreen: React.FC<Props> = () => {
 
   return (
     <>
-      {isOnboarded ? (
-        <SuccessScreen />
-      ) : (
-        <ListingPageBaseLayout colors={Object.values(['#ECF0F5', '#ECF0F5'])}>
-          <div style={styles.container}>
-            <section data-name="left" style={styles.left}>
-              <OnboardingCorousel />
-            </section>
-            <section data-name="right">
-              <OnboardingForm
-                handleError={handleError}
-                handleSuccess={handleSuccess}
-                handleBackgrounBlur={handleBackgrounBlur}
-              />
-            </section>
-          </div>
-        </ListingPageBaseLayout>
-      )}
-      <Modal
-        open={isOpen}
-        onClickClose={onClose}
-        customModalStyle={{
-          paddingHorizontal: 40,
-          paddingTop: 80,
-          paddingBottom: 40,
-        }}
-        modalContent={<OnboardingSuccessModalCotent onPress={onClose} />}
+      <WhatsAppAccountManager
+        isWabaOpen={isWabaDrawerOpen}
+        isLinkWhatsappOpen={isLinkWhatsappOpen}
+        setIsWabaOpen={setIsWabaDrawerOpen}
+        setIsLinkWhatsappOpen={setIsLinkWhatsappOpen}
+        connectedUserData={connectedUserData}
+        isDataLoading={isDataLoading}
+        wahaColumns={wahaColumns}
+        wabaColumns={wabaColumns}
+        fetchDeletedUserEntry={fetchDeletedUserEntry}
+        makeWabaAsDefaultApi={makeWabaAsDefaultApi}
+        disconnectWahaUser={disconnectWahaUser}
+        updateWahaQrCodeApi={updateWahaQrCodeApi}
+        setWarningModal={setWarningModal}
       />
-      {/* <Toast
-        open={isToastOpen}
-        setToast={setIsToastOpen}
-        title={'Error!'}
-        description={'Something went wrong, Please try again.'}
-        toastType={ToastType.ERROR}
-      /> */}
+      <WhatsappAddWabaAccountDrawer
+        disabled={disabled}
+        handleConnect={handleConnectWabaAccount}
+        handleCreate={handleCreateProject}
+        isLoading={isLoading}
+        isOpen={isWabaDrawerOpen}
+        onClose={() => {
+          setIsWabaDrawerOpen(false);
+        }}
+        wabaAccountDetails={wabaAccountDetails}
+        onChange={onChange}
+        options={options}
+        isSuccess={isSuccess}
+        value={value}
+        width="56%"
+        wabaResponse={wabaResponse}
+        errorHandler={errorHandler}
+      />
+      <WabaAddNewAccountDrawer
+        isOpen={isAddNewWabaDrawerOpen}
+        onClose={() => {
+          setIsAddNewWabaDrawerOpen(false);
+        }}
+      />
+      <LinkToWhatsAppAccountDrawer
+        isOpen={isLinkWhatsappOpen}
+        onClose={() => {
+          setIsLinkWhatsappOpen(false);
+        }}
+        mobileNumber={phoneNumber}
+        setMobileNumber={setPhoneNumber}
+        onFetchQR={onFetchQR}
+        isLoading={isFetchQRLoading}
+        isEdit={isEdit}
+        setIsEdit={setIsEdit}
+        inputDisabled={inputDisabled}
+        setInputDisabled={setInputDisabled}
+        wahaLinkQRCode={wahaLinkQRCode}
+        setWahaLinkQRCode={setWahaLinkQRCode}
+        updateWahaQrCodeApi={updateWahaQrCodeApi}
+        isQrConnectfetched={isQrConnectfetched}
+        seIsQrConnectfetched={seIsQrConnectfetched}
+        actionToastData={actionToastData}
+      />
+      <WarningModal
+        open={warningModal?.open}
+        onClose={() => setWarningModal({ ...warningModal, open: false })}
+        heading={warningModal?.heading}
+        content={warningModal?.description}
+        primaryButton={{
+          text: warningModal?.varient === 'delete' ? 'Remove' : 'Disconnect',
+          onPress: () => {
+            warningModal?.onClick && warningModal?.onClick();
+            setWarningModal({ ...warningModal, open: false });
+          },
+        }}
+        cancelButton={{
+          text: 'Cancel',
+          onPress: () => setWarningModal({ ...warningModal, open: false }),
+        }}
+        warningIcon={
+          warningModal?.varient === 'delete'
+            ? SHARED_PNGS.Delete
+            : SHARED_PNGS.Disconnect
+        }
+      />
+
+      {actionToastData.visibility && (
+        <MultiToast
+          toastsInfoList={[
+            {
+              open: actionToastData.visibility,
+              onClose: () => dispatch(updateActionToastDataVisibility(false)),
+              toastType: actionToastData.type,
+              title: actionToastData.title,
+              description: actionToastData.description,
+              showButton: false,
+            },
+          ]}
+        />
+      )}
     </>
   );
 };

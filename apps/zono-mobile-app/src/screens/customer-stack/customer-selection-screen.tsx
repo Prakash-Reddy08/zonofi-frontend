@@ -1,11 +1,15 @@
+import { BottomSheetModal } from '@gorhom/bottom-sheet';
+import { useFocusEffect } from '@react-navigation/native';
 import { FlashList } from '@shopify/flash-list/src';
 import {
-  ListInputItemOptions,
-  getAppliedFilters,
+  CustomerData,
+  ListFilterKeys,
+  MobileSiftScreen,
+  dispatch,
+  getMobileAppliedFilterByScreen,
   getUserData,
+  updateSelectedPrincipal,
   useAppSelector,
-  useGetLoggedInUserType,
-  useLazyGetAllAssignedCustomersQuery,
   useLazyGetCustomerListQuery,
   useLazyGetFilterDivisionsQuery,
 } from '@zonofi/seller-rtk-store';
@@ -15,25 +19,31 @@ import {
   CustomerCard,
   CustomerSearchModal,
   EmptyStateView,
-  InviteUserType,
-  RNSmartFilter,
+  QuickLinksStackNavProps,
   SVGS,
+  SmartFilter,
+  SmartFilterRef,
   Strings,
   Text,
   TopHeader,
   ZONOAPPROUTES,
   colors,
+  getSelectedFilterIds,
   globalStyles,
   usePagination,
 } from '@zonofi/zono-app';
-import React, { useState, useEffect } from 'react';
-import { RefreshControl, ScrollView, StatusBar, View } from 'react-native';
+import { isEmpty } from 'lodash';
+import React, { useCallback, useEffect, useState } from 'react';
+import {
+  BackHandler,
+  RefreshControl,
+  ScrollView,
+  StatusBar,
+  View,
+} from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import { Divider } from 'react-native-paper';
 import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder';
-import { isEmpty } from 'lodash';
-import { BottomSheetModal } from '@gorhom/bottom-sheet';
-import { QuickLinksStackNavProps } from '@zonofi/zono-app';
 
 const ShimmerView = createShimmerPlaceholder(LinearGradient);
 
@@ -43,79 +53,56 @@ export const CustomerSelectionScreen: React.FC<
   const { workspaceId, inviteId } = useAppSelector(getUserData);
   const [refreshing, setRefreshing] = useState(false);
   const { config, paginate, pageNo, nextPage, resetPageNo } = usePagination();
-
-  const [fetchAssignedCustomers, fetchAssignedCustomersResponse] =
-    useLazyGetAllAssignedCustomersQuery();
   const [fetchCustomers, fetchCustomersResponse] =
     useLazyGetCustomerListQuery();
   const [divisionFetch] = useLazyGetFilterDivisionsQuery();
 
-  const [DATA, setDATA] = useState([]);
-
-  const loggedInUserType = useGetLoggedInUserType();
-  const isSales = loggedInUserType === InviteUserType.SALES_LOWER;
+  const [DATA, setDATA] = useState<CustomerData[]>([]);
 
   const pageSize = 20;
   const navigationScreen = ZONOAPPROUTES.LEDGER_SCREEN;
-  const checkinBottomSheetModalRef = React.useRef<BottomSheetModal>(null);
   const searchModalRef = React.useRef<BottomSheetModal>(null);
-  const filterModalRef = React.useRef<BottomSheetModal>(null);
+  const filterModalRef = React.useRef<SmartFilterRef>(null);
 
-  const onCheckInModalPress = () =>
-    checkinBottomSheetModalRef?.current?.present();
   const onSearchModalPress = () => searchModalRef?.current?.present();
-  const showFilter = () => filterModalRef.current?.present();
+  const showFilter = () => filterModalRef.current?.openFilterModal();
   const updateRefresh = (val: boolean) => setRefreshing(val);
   const [lastPageNo, setLastPageNo] = useState(null);
 
   const [loading, setLoading] = useState(false);
-  const appliedFilters = useAppSelector(getAppliedFilters);
+  const appliedFilters = useAppSelector(
+    getMobileAppliedFilterByScreen(MobileSiftScreen.CUSTOMERS)
+  );
+
+  const goBackHandler = React.useCallback(() => {
+    dispatch(
+      updateSelectedPrincipal({
+        principalWorkspaceId: '',
+        inviteId: '',
+        customerName: '',
+        id: '',
+        workspaceId: '',
+      })
+    );
+    navigation.canGoBack() && navigation.goBack();
+  }, [navigation]);
 
   const fetchCustomersData = async () => {
     setLoading(true);
-    const selectedDivisions =
-      appliedFilters?.listInputItem &&
-      appliedFilters?.listInputItem[ListInputItemOptions.divisions]?.filter(
-        (x) => x.selected
-      );
+    const selectedDivisions = getSelectedFilterIds(
+      appliedFilters,
+      ListFilterKeys.Divisions
+    );
 
-    const statusCode =
-      appliedFilters?.listInputItem &&
-      appliedFilters?.listInputItem[
-        ListInputItemOptions.customerStatus
-      ]?.filter((x) => x.selected);
+    const customerStatus = getSelectedFilterIds(
+      appliedFilters,
+      ListFilterKeys.CustomerStatus
+    );
 
-    let statusArray: boolean[] = [];
-    statusCode?.forEach((x) => {
-      if (x.value === 'Unlocked') {
-        statusArray = [...statusArray, true];
-      } else if (x.value === 'Locked') {
-        statusArray = [...statusArray, false];
-      }
-    });
-
-    let isActive: number;
-    if (statusArray?.length > 0) {
-      const regexPattern = new RegExp('true');
-      isActive = regexPattern.test(statusArray.join('')) ? 1 : 0;
-    }
-
-    const onBoardingStatus =
-      appliedFilters?.listInputItem &&
-      appliedFilters?.listInputItem[
-        ListInputItemOptions.onboardingStatus
-      ]?.filter((x) => x.selected);
-
-    let onboardingStatus: string;
-    onBoardingStatus?.forEach((x) => {
-      if (x.value === 'Not Invited') {
-        onboardingStatus = 'N';
-      } else if (x.value === 'Invited') {
-        onboardingStatus = 'P';
-      } else if (x.value === 'Accepted') {
-        onboardingStatus = 'A';
-      }
-    });
+    const onboardingStatus = getSelectedFilterIds(
+      appliedFilters,
+      ListFilterKeys.OnboardingStatus
+    );
 
     let payload: any = {
       workspaceId: workspaceId,
@@ -123,27 +110,21 @@ export const CustomerSelectionScreen: React.FC<
       pageSize: pageSize,
     };
 
-    if (statusArray?.length > 0) {
-      payload = { ...payload, isActive };
+    if (customerStatus.filter((id) => id !== '').length) {
+      payload = { ...payload, isActive: Number(customerStatus[0]) };
     }
-    if (selectedDivisions?.length > 0) {
+    if (selectedDivisions.length > 0) {
       payload = {
         ...payload,
-        divisionIds: selectedDivisions.map((x) => x.id),
+        divisionIds: selectedDivisions,
       };
     }
-    if (onboardingStatus) {
-      payload = { ...payload, onboardingStatus };
+    if (onboardingStatus.length) {
+      payload = { ...payload, onboardingStatus: onboardingStatus[0] };
     }
+
     await fetchCustomers(payload);
     setLoading(false);
-  };
-
-  const fetchAssignedCustomersData = () => {
-    fetchAssignedCustomers({
-      workspaceId: workspaceId,
-      teamMemberId: inviteId,
-    });
   };
 
   const getCustomerDivisions = () => {
@@ -156,50 +137,33 @@ export const CustomerSelectionScreen: React.FC<
 
   useEffect(() => {
     setRefreshing(false);
-    if (isSales) {
-      if (
-        fetchAssignedCustomersResponse.isSuccess &&
-        fetchAssignedCustomersResponse?.data?.data
-      ) {
-        setDATA(fetchAssignedCustomersResponse.data.data);
-      }
-    } else {
-      if (
-        !config.loading &&
-        !config.paginatedLoading &&
-        !fetchCustomersResponse.isFetching &&
-        fetchCustomersResponse.data?.customers
-      ) {
-        const currentPageNo = fetchCustomersResponse.originalArgs?.pageNo;
 
-        setDATA((prevData) => {
-          if (currentPageNo === 1) {
-            return fetchCustomersResponse.data?.customers;
+    if (
+      !config.loading &&
+      !config.paginatedLoading &&
+      !fetchCustomersResponse.isFetching &&
+      fetchCustomersResponse.data?.customers
+    ) {
+      const currentPageNo = fetchCustomersResponse.originalArgs?.pageNo;
+
+      setDATA((prevData) => {
+        if (currentPageNo === 1) {
+          return fetchCustomersResponse.data?.customers;
+        } else {
+          if (currentPageNo !== lastPageNo) {
+            return [...prevData, ...fetchCustomersResponse.data?.customers];
           } else {
-            if (currentPageNo !== lastPageNo) {
-              return [...prevData, ...fetchCustomersResponse.data?.customers];
-            } else {
-              return prevData;
-            }
+            return prevData;
           }
-        });
-        setLastPageNo(currentPageNo);
-      }
+        }
+      });
+      setLastPageNo(currentPageNo);
     }
-  }, [
-    fetchAssignedCustomersResponse,
-    fetchCustomersResponse,
-    Object.keys(appliedFilters)?.length && appliedFilters,
-    config,
-    pageNo,
-  ]);
+  }, [fetchCustomersResponse, appliedFilters, config, pageNo]);
 
   useEffect(() => {
     if (refreshing) {
       resetPageNo();
-      if (isSales) {
-        fetchAssignedCustomersData();
-      }
     }
   }, [refreshing]);
 
@@ -219,24 +183,30 @@ export const CustomerSelectionScreen: React.FC<
 
   useEffect(() => {
     resetPageNo();
-  }, [Object.keys(appliedFilters)?.length && appliedFilters]);
+  }, [appliedFilters]);
 
   useEffect(() => {
-    if (isSales) {
-      fetchAssignedCustomersData();
-    } else {
-      fetchCustomersData();
-    }
-  }, [
-    Object.keys(appliedFilters)?.length && appliedFilters,
-    workspaceId,
-    inviteId,
-    pageNo,
-  ]);
+    fetchCustomersData();
+  }, [appliedFilters, workspaceId, inviteId, pageNo]);
 
   useEffect(() => {
     getCustomerDivisions();
   }, []);
+
+  useFocusEffect(
+    useCallback(() => {
+      const backAction = () => {
+        goBackHandler();
+        return true; // Prevent default back action
+      };
+      const backHandler = BackHandler.addEventListener(
+        'hardwareBackPress',
+        backAction
+      );
+      return () => backHandler.remove(); // Clean up the back handler on component unmount
+    }, [goBackHandler])
+  );
+
   const numbersArray = Array.from({ length: 7 }, (_, index) => index + 1);
   return (
     <View
@@ -248,10 +218,13 @@ export const CustomerSelectionScreen: React.FC<
       <StatusBar backgroundColor={colors['lightTheme'].homeScreen.header} />
       <TopHeader
         headerText="Customers"
-        onGoBack={navigation.canGoBack() && navigation.goBack}
-        subHeaderText={`${DATA.length || 0} ${'Customers'}`}
+        onGoBack={goBackHandler}
+        subHeaderText={`${
+          fetchCustomersResponse.data?.totalCount || 0
+        } ${'Customers'}`}
         onSearchClick={onSearchModalPress}
-        onFilterClick={!isSales && showFilter}
+        onFilterClick={showFilter}
+        filterScreen={MobileSiftScreen.CUSTOMERS}
       />
       <View
         style={[
@@ -279,9 +252,7 @@ export const CustomerSelectionScreen: React.FC<
             route.params.navigationScreen || 'ledger'
           )}
         </Text>
-        {fetchAssignedCustomersResponse.isLoading ||
-        fetchAssignedCustomersResponse.isFetching ||
-        (pageNo === 1 && loading) ? (
+        {pageNo === 1 && loading ? (
           <ScrollView
             showsVerticalScrollIndicator={false}
             contentContainerStyle={{ alignItems: 'center' }}
@@ -307,7 +278,6 @@ export const CustomerSelectionScreen: React.FC<
                 index={index}
                 data={item}
                 navigationScreen={navigationScreen}
-                onOpenCheckInModal={onCheckInModalPress}
               />
             )}
             onEndReachedThreshold={0.1}
@@ -333,15 +303,14 @@ export const CustomerSelectionScreen: React.FC<
       </View>
       <CustomerSearchModal
         ref={searchModalRef}
-        onCheckInModalPress={onCheckInModalPress}
         navigationScreen={navigationScreen}
       />
-      <RNSmartFilter
+      <SmartFilter
         ref={filterModalRef}
-        listInputItemOptions={[
-          ListInputItemOptions.divisions,
-          ListInputItemOptions.customerStatus,
-          ListInputItemOptions.onboardingStatus,
+        screen={MobileSiftScreen.CUSTOMERS}
+        listFilterFields={[
+          ListFilterKeys.CustomerStatus,
+          ListFilterKeys.OnboardingStatus,
         ]}
       />
     </View>

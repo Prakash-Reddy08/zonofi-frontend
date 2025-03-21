@@ -1,3 +1,80 @@
+diff --git a/node_modules/react-native-paper-dates/lib/typescript/Time/TimePickerModal.d.ts b/node_modules/react-native-paper-dates/lib/typescript/Time/TimePickerModal.d.ts
+index 5b3af23..a537aad 100644
+--- a/node_modules/react-native-paper-dates/lib/typescript/Time/TimePickerModal.d.ts
++++ b/node_modules/react-native-paper-dates/lib/typescript/Time/TimePickerModal.d.ts
+@@ -16,6 +16,7 @@ export declare function TimePickerModal({ visible, onDismiss, onConfirm, hours,
+     animationType?: 'slide' | 'fade' | 'none';
+     keyboardIcon?: string;
+     clockIcon?: string;
++    minutesInterval?: number
+ }): JSX.Element;
+ declare const _default: React.MemoExoticComponent<typeof TimePickerModal>;
+ export default _default;
+diff --git a/node_modules/react-native-paper-dates/src/Time/TimePickerModal.tsx b/node_modules/react-native-paper-dates/src/Time/TimePickerModal.tsx
+index 2870eea..ea58e93 100644
+--- a/node_modules/react-native-paper-dates/src/Time/TimePickerModal.tsx
++++ b/node_modules/react-native-paper-dates/src/Time/TimePickerModal.tsx
+@@ -42,6 +42,7 @@ export function TimePickerModal({
+   locale,
+   keyboardIcon = 'keyboard-outline',
+   clockIcon = 'clock-outline',
++  minutesInterval = 1
+ }: {
+   locale?: undefined | string
+   label?: string
+@@ -56,6 +57,7 @@ export function TimePickerModal({
+   animationType?: 'slide' | 'fade' | 'none'
+   keyboardIcon?: string
+   clockIcon?: string
++  minutesInterval?: number
+ }) {
+   const theme = useTheme()
+ 
+@@ -69,6 +71,9 @@ export function TimePickerModal({
+   const [localMinutes, setLocalMinutes] = React.useState<number>(
+     getMinutes(minutes)
+   )
++  const interval = React.useMemo(()=>
++    isValidMinuteInterval(minutesInterval) ? minutesInterval : 1
++  ,[])
+ 
+   React.useEffect(() => {
+     setLocalHours(getHours(hours))
+@@ -93,7 +98,8 @@ export function TimePickerModal({
+       }
+ 
+       setLocalHours(params.hours)
+-      setLocalMinutes(params.minutes)
++      const minutes = snapRealMinutesToInterval(params.minutes, interval)
++      setLocalMinutes(minutes)
+     },
+     [setFocused, setLocalHours, setLocalMinutes]
+   )
+@@ -194,6 +200,24 @@ function getMinutes(minutes: number | undefined | null): number {
+ function getHours(hours: number | undefined | null): number {
+   return hours === undefined || hours === null ? new Date().getHours() : hours
+ }
++function isValidMinuteInterval(interval: number): boolean {
++  return interval > 1 && interval <= 30 && 60 % interval === 0;
++}
++function snapRealMinutesToInterval(realMinutes: number, timePickerInterval: number): number {
++  if (timePickerInterval === 1) return realMinutes; 
++
++  const halfInterval = timePickerInterval / 2;
++  const remainder = realMinutes % timePickerInterval;
++
++  if (remainder >= halfInterval) {
++    return realMinutes + (timePickerInterval - remainder);
++  } else {
++    return realMinutes - remainder;
++  }
++}
++
++
++
+ 
+ const styles = StyleSheet.create({
+   modalRoot: {
 diff --git a/node_modules/react-native-paper-dates/src/Time/timeUtils.ts b/node_modules/react-native-paper-dates/src/Time/timeUtils.ts
 index 2c0200e..9aba1d0 100644
 --- a/node_modules/react-native-paper-dates/src/Time/timeUtils.ts

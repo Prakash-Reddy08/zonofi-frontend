@@ -1,5 +1,6 @@
 import { ReactComponent as Airplane } from './airplane.svg';
 import { ReactComponent as InfoIcon } from './info.svg';
+import { ReactComponent as InfoIconValue } from './Info_white.svg';
 import { ReactComponent as InfoIconReverse } from './info_reverse.svg';
 import { ReactComponent as MemberIcon } from './user.svg';
 import { ReactComponent as AddCustomer } from './add-user.svg';
@@ -13,6 +14,7 @@ import { ReactComponent as ForwardArrow } from './forward.svg';
 import { ReactComponent as ShareIcon } from './share.svg';
 import { ReactComponent as EmojiIcon } from './emoji.svg';
 import { ReactComponent as AddButton } from './add-button.svg';
+import { ReactComponent as AddIcon } from './Add.svg';
 import { ReactComponent as MsgImage } from './msgImage.svg';
 import { ReactComponent as MsgDoc } from './msgDoc.svg';
 import { ReactComponent as MsgCatalog } from './msgCatalog.svg';
@@ -35,10 +37,20 @@ import CheckboxNeutralZonoBlueSVG from './checkbox-neutral-zono-blue.svg';
 
 import CheckboxUncheckedSVG from './checkbox-unchecked.svg';
 import { ReactComponent as ReplyArrow } from './reply.svg';
+import { ReactComponent as FreeProduct } from './free_product.svg';
+import { ReactComponent as ProductImage } from './image_1.svg';
 import { ReactComponent as RightArrow } from './right-arrow.svg';
+import { ReactComponent as Rightarrow } from './right_arrow.svg';
+import { ReactComponent as RightArrowBlack } from './right_arrow_black.svg';
+import { ReactComponent as RightArrowCart } from './right_arrow_cart.svg';
+import { ReactComponent as Menu } from './arrow_right.svg';
 import { ReactComponent as Order } from './order.svg';
 import { ReactComponent as OrderDetail } from './order-detail.svg';
 import { ReactComponent as Search } from './search.svg';
+import { ReactComponent as Microphone } from './Microphone.svg';
+import { ReactComponent as AddImage } from './add_image.svg';
+import { ReactComponent as Cart } from './Cart.svg';
+import { ReactComponent as Keyboard } from './Keyboard.svg';
 import { ReactComponent as Ledgers } from './ledgers.svg';
 import { ReactComponent as Invoices } from './invoices.svg';
 import { ReactComponent as Orders } from './orders.svg';
@@ -102,26 +114,54 @@ import MessageInfoNotDelivered from './message-info-not-delivered.svg';
 import MessageInfoSeen from './message-info-seen.svg';
 import { ReactComponent as LeftArrow } from './left-arrow.svg';
 import { ReactComponent as GreyArrowRight } from './grey-arrow-right.svg';
-
+import { ReactComponent as FreeOffer } from './free.svg';
+import { ReactComponent as DiscountOffer } from './Discount_offer.svg';
+import { ReactComponent as CampaignSaleIcon } from './CampaignSale.svg';
+import { ReactComponent as SearchEnterKey } from './search_enter_key.svg';
+import { ReactComponent as MicrophoneIcon } from './microphone_icon.svg';
+import { ReactComponent as ImageUploadIcon } from './image.svg';
+import { ReactComponent as ImageFileIcon } from './CSV.svg';
+import { ReactComponent as DownKey } from './down-key.svg';
+import { ReactComponent as UpKey } from './up-key.svg';
+import { ReactComponent as TabKey } from './tab-key.svg';
+import AccordionImage from './accordion.svg';
+import AccordionDownImage from './accordionActive.svg';
+import { ReactComponent as OrderNotepad } from './order-notepad.svg';
+import { ReactComponent as UpArrowKey } from './up-arrow-key.svg';
+import { ReactComponent as DownArrowKey } from './down-arrow-key.svg';
+import { ReactComponent as LeftArrowKey } from './left-arrow-key.svg';
+import { ReactComponent as RightArrowKey } from './right-arrow-key.svg';
+import { ReactComponent as EnterKey } from './enter-key.svg';
+import { ReactComponent as DeleteKey } from './delete-key.svg';
+import { ReactComponent as MinusIconBlue } from './minus-icon-blue.svg';
+import { ReactComponent as PlusIconBlue } from './add-icon-blue.svg';
+import { ReactComponent as DeleteIconRed } from './delete-icon-red.svg';
+import { ReactComponent as DiscountTag } from './discount-tag.svg';
+import GroupIconFallback from './GroupIconFallback.svg';
+import { ReactComponent as EscapeKey } from './escape-key.svg';
 const isPharmConnect = getConfigValue('ENV') === Environment.PHARM_CONNECT;
 
 export const COMMS_SVGS = {
   Airplane,
   AirplaneOutline,
   InfoIcon,
+  InfoIconValue,
   InfoIconReverse,
   MemberIcon,
   AddCustomer,
   LinkIcon,
   PlusIcon,
   Eye,
+  GroupIconFallback,
   CopyIcon,
   DeleteIcon,
   EditIcon,
   ForwardArrow,
+  Menu,
   ShareIcon,
   EmojiIcon,
   AddButton,
+  AddIcon,
   MsgCatalog,
   MsgDoc,
   MsgImage,
@@ -147,9 +187,15 @@ export const COMMS_SVGS = {
   CampaignIcon,
   ReplyArrow,
   RightArrow,
+  Rightarrow,
+  RightArrowCart,
   Order,
   OrderDetail,
   Search,
+  Microphone,
+  AddImage,
+  Cart,
+  Keyboard,
   Ledgers,
   Invoices,
   Orders,
@@ -209,5 +255,32 @@ export const COMMS_SVGS = {
   MessageInfoNotDelivered,
   MessageInfoSeen,
   LeftArrow,
+  AccordionImage,
+  AccordionDownImage,
   GreyArrowRight,
+  FreeProduct,
+  ProductImage,
+  FreeOffer,
+  DiscountOffer,
+  CampaignSaleIcon,
+  SearchEnterKey,
+  MicrophoneIcon,
+  ImageUploadIcon,
+  ImageFileIcon,
+  EnterKey,
+  DownKey,
+  TabKey,
+  UpKey,
+  OrderNotepad,
+  UpArrowKey,
+  DownArrowKey,
+  LeftArrowKey,
+  RightArrowKey,
+  DeleteKey,
+  MinusIconBlue,
+  PlusIconBlue,
+  DeleteIconRed,
+  RightArrowBlack,
+  DiscountTag,
+  EscapeKey,
 };

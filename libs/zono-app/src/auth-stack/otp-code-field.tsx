@@ -20,14 +20,14 @@ import { OtpLockMessage } from './otp-lock';
 import { VerifyOtpButton } from './verify-otp-button';
 import { AuthErrorState, AuthState } from '../types';
 import { Text } from '../common';
+import { useNavigation } from '@react-navigation/native';
+import { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { AuthStackParamList } from '../navigation';
 
 interface OtpCodeFieldProps {
   mfaStatus: boolean;
   authState: AuthState;
   setAuthState: (val: AuthState) => void;
-  navigation: any;
-  onVerifyOtpSuccessCustomNavigation?: () => void;
-  forPrincipalInvite?: boolean;
   addNewChannel?: boolean;
 }
 
@@ -37,11 +37,10 @@ export const OtpCodeField: React.FC<OtpCodeFieldProps> = ({
   mfaStatus,
   authState,
   setAuthState,
-  navigation,
-  onVerifyOtpSuccessCustomNavigation,
-  forPrincipalInvite = false,
   addNewChannel = false,
 }) => {
+  const navigation =
+    useNavigation<NativeStackNavigationProp<AuthStackParamList>>();
   const { channel, inputValue, otp } = authState;
   const displayTexts = useMemo(() => {
     if (mfaStatus && !addNewChannel) {
@@ -359,9 +358,6 @@ export const OtpCodeField: React.FC<OtpCodeFieldProps> = ({
         setAuthState={setAuthState}
         error={error}
         setError={setError}
-        navigation={navigation}
-        onVerifyOtpSuccessCustomNavigation={onVerifyOtpSuccessCustomNavigation}
-        forPrincipalInvite={forPrincipalInvite}
       />
     </React.Fragment>
   );

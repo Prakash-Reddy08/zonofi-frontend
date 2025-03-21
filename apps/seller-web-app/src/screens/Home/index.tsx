@@ -1,11 +1,10 @@
-import React, { Suspense, lazy, useEffect, useState } from 'react';
+import React, { Suspense, useEffect, useState } from 'react';
 import { usePushNotificationService } from '@zonofi/seller-utilities';
 import {
   dispatch,
   getIsAuthenticated,
   getPushNotificationToken,
   getSelectedPrincipalAccount,
-  getUserData,
   getWorkspaceId,
   updatePushNotificationToken,
   useAppSelector,
@@ -13,11 +12,13 @@ import {
   useGetLoggedInUserType,
   AppName,
   DevicePlatform,
+  getUserId,
 } from '@zonofi/seller-rtk-store';
-import { Environment } from '@zonofi/shared';
-import { NotificationPermissionPopUp } from '@zonofi/seller-components';
-import { getConfigValue } from '@zonofi/common';
-import Helmet from 'react-helmet';
+import {
+  CompanyHome,
+  NotificationPermissionPopUp,
+  ZonoDigitalHome,
+} from '@zonofi/seller-components';
 
 declare global {
   interface Window {
@@ -26,39 +27,16 @@ declare global {
   }
 }
 
-// const LazyLoadedDistributorHome = lazy(() =>
-//   import('@zonofi/seller-components').then(({ DistributorHome }) => ({
-//     default: DistributorHome,
-//   }))
-// );
-
-const LazyLoadedCompanyHome = lazy(() =>
-  import('@zonofi/seller-components').then(({ CompanyHome }) => ({
-    default: CompanyHome,
-  }))
-);
-
-// const LazyLoadedHome = lazy(() =>
-//   import('@zonofi/seller-components').then(({ Home }) => ({
-//     default: Home,
-//   }))
-// );
-
-const LazyLoadedZonoDigitalHome = lazy(() =>
-  import('@zonofi/seller-components').then(({ ZonoDigitalHome }) => ({
-    default: ZonoDigitalHome,
-  }))
-);
 export const HomeLayout = () => {
   const userType = useGetLoggedInUserType();
-  const isZonoDigital = getConfigValue('ENV') === Environment.ZONO_DIGITAL;
+
   const isAuthenticated = useAppSelector(getIsAuthenticated);
   const pushNotificationToken = useAppSelector(getPushNotificationToken);
   const workspaceId = useAppSelector(getWorkspaceId);
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
 
-  const userData = useAppSelector(getUserData);
-  const [updateFCMToken, updateFCMTokenResponse] = useUpdateFCMTokenMutation();
+  const userId = useAppSelector(getUserId);
+  const [updateFCMToken] = useUpdateFCMTokenMutation();
   const { getClientToken, addMessageListener } = usePushNotificationService();
   const [showRequestPopUp, setShowRequestPopUp] = useState(false);
 
@@ -73,12 +51,9 @@ export const HomeLayout = () => {
       updateFCMToken({
         appName: AppName.SELLER,
         token: clientToken,
-        userId: userData?.id,
+        userId: userId,
         devicePlatform: DevicePlatform.WEB,
         sellerWorkspaceId: workspaceId,
-        // userType === 'distributor'
-        //   ? selectedPrincipal?.principalWorkspaceId
-        //   : workspaceId,
       });
     }
   };
@@ -93,14 +68,9 @@ export const HomeLayout = () => {
   };
 
   useEffect(() => {
-    if (isZonoDigital && isAuthenticated && pushNotificationToken === '') {
+    if (isAuthenticated && pushNotificationToken === '') {
       if (Notification.permission === 'default') {
         setShowRequestPopUp(true);
-        // Notification.requestPermission().then(async (permission) => {
-        //   if (permission === 'granted') {
-        //     updateToken();
-        //   }
-        // });
       } else if (Notification.permission === 'granted') {
         updateToken();
       }
@@ -113,15 +83,9 @@ export const HomeLayout = () => {
     }
   }, [selectedPrincipal]);
 
-  const podEnv = getConfigValue('ENV');
-
   return (
     <Suspense fallback={<div>Loading...</div>}>
-      {userType === 'distributor' ? (
-        <LazyLoadedZonoDigitalHome />
-      ) : (
-        <LazyLoadedCompanyHome />
-      )}
+      {userType === 'distributor' ? <ZonoDigitalHome /> : <CompanyHome />}
       <NotificationPermissionPopUp
         show={showRequestPopUp}
         onDeny={() => setShowRequestPopUp(false)}

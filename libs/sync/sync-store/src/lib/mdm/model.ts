@@ -303,7 +303,7 @@ export interface ErpFileUploadRequest {
   workspaceId: string;
   params: {
     syncType: string;
-    erpSystemCode: 'CUSTOM' | 'TALLY';
+    erpSystemCode: string;
     companyCode: string;
   };
   body: FormData;
@@ -314,6 +314,15 @@ export interface ListErpUploadsRequest {
   params: {
     pageSize: number;
     pageNo: number;
+    erpSystemCode?: string;
+  };
+  body?: {
+    date?: {
+      createdAt: {
+        startDate: string;
+        endDate: string;
+      };
+    };
   };
 }
 
@@ -337,6 +346,12 @@ export interface ListErpUploadsResponseRecord {
   status: ListErpUploadsStatus;
   columnMappingDetails: ColumnMappingDetails;
   erpSystemCode: string;
+  entityTypeStats: {
+    [key: string]: {
+      totalRecords: string;
+      processedRecords: string;
+    };
+  };
 }
 
 export interface ColumnMappingDetails {
@@ -353,6 +368,14 @@ export enum ListErpUploadsStatus {
   COLUMN_MAPPING_FOUND = 'COLUMN_MAPPING_FOUND',
   COLUMN_MAPPING_NOT_FOUND = 'COLUMN_MAPPING_NOT_FOUND',
   FAILED = 'FAILED',
+  ANALYSED = 'ANALYSED',
+  TRANSFORMED = 'TRANSFORMED',
+  SUCCESSFUL = 'SUCCESSFUL',
+  SENTTOQUEUE = 'SENT_TO_QUEUE',
+  SKIPPED = 'SKIPPED',
+  NO_DATA_FOUND = 'NO_DATA_FOUND',
+  EXISTING = 'EXISTING',
+  MAPPING_NOT_FOUND ='MAPPING_NOT_FOUND'
 }
 
 export interface ErpUploadBatchDetailsResponse {
@@ -723,6 +746,52 @@ export interface GetErpColumnMappingRequest {
     master: string;
   };
 }
+export interface GetSalesOrderRequest {
+  params: {
+    sellerWorkspaceId: string;
+    timestamp: string | number;
+  };
+}
+
+export interface  GetSalesOrderResponse{
+  id: number
+  poFileId: string
+  date: string
+  state: string
+  userType: string
+  documentDate: string
+  customerCode: string
+  customerFirmName: string
+  subTotal: number
+  subTotalWithTax: number
+  taxAmount: number
+  total: number
+  totalWithTax: number
+  cfaCode: string
+  refOrderNumber: string
+  totalQuantity: number
+  discount: number
+  customerPhoneNumber: string
+  poNumber: string
+  lines: Line[]
+}
+
+export interface Line {
+  id: number
+  sku: string
+  name: string
+  category: string
+  listPrice: string
+  quantity: string
+  sequence: number
+  proratedUnitPrice: string
+  proratedLinePriceWithTax: string
+  proratedUnitPriceWithTax: string
+  proratedLineTax: string
+  linePrice: string
+  uom: string
+}
+
 
 export interface GetErpColumnMappingResponse {
   id: string;
@@ -745,6 +814,8 @@ export interface GetErpColumnMappingResponse {
   fileColumnNames: string[];
   fileData: any[];
 }
+
+
 
 export interface MappedFields {
   mappedFields: string[];
@@ -800,4 +871,63 @@ export interface ListData {
   type: string;
   required: boolean;
   error: boolean;
+}
+
+export interface BulkImportDataRequestUpload{
+  params : {
+  pageNo: number;
+  pageSize: number;
+  entity: string,
+  erpSystemCode : string,
+  sellerWorkspaceId : string,
+  erpSyncBatchId: string,
+  }
+  body?: {
+    in?: {
+      customerFirmName?: string[];
+      mapping_status?: string[];
+      upload_status?: string[];
+      transactionType?: string[];
+    };
+    date?: {
+      transactionDate?: TransactionDate;
+      dueDate?: TransactionDate;
+    };
+  };
+}
+
+
+export interface BulkImportDataResponseUpload {
+  records: BulkImportDataRecord[];
+  mappingStatusAndCounts?: {
+    EXISTING: number;
+    MAPPING_FOUND: number;
+    MAPPED_PARTIALLY: number;
+    MAPPING_NOT_FOUND: number;
+    null: number;
+  };
+  id: string;
+  createdAt: string;
+  updatedAt: string;
+  totalRecords: number;
+  processedRecords: number;
+  notProcessedRecords: number;
+  failedRecords: number;
+  successfulRecords: number;
+  status: BulkImportStatus;
+  entity: string;
+  companyCode: string;
+  workspaceId: string;
+  reprocessCount: number;
+  fileName: string;
+  parentUploadBatches: any;
+  erpSyncBatchId: string;
+  startRecord: number;
+  endRecord: number;
+
+  mapping_status?: BulkRecordMappingStatus[];
+  upload_status?: string[];
+  customerFirmName?: string[];
+  transactionType?: string[];
+  dateFilter?: string[];
 }

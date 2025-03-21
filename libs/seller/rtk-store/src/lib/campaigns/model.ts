@@ -1,15 +1,29 @@
 import { getProductsDetailsResponse, ProductVariantAttribute } from '../orders';
 import { Product, Promotion } from '../products';
+import { WhatsappTemplateData } from '../channel';
+import { CustomerSegment } from '../customers';
 
 export enum PublishStatus {
   PUBLISHED = 'Published',
   NOT_PUBLISHED = 'Not Published',
+  EXPIRED = 'Expired',
 }
 export enum CampaignActionType {
+  'TEMPLATE_VIEW' = 'Template View',
   'CREATE_CAMPAIGN' = 'Create Campaign',
   'CAMPAIGN_EDIT' = 'Campaign Edit',
   'CUSTOMER_EDIT' = 'Customer Edit',
   'PRODUCT_EDIT' = 'Product Edit',
+  'PREVIEW' = 'Preview',
+  'UPLOAD_CUSTOMER' = 'Upload Customer',
+  'SEARCH_AND_ADD' = 'Search And Add',
+}
+
+export enum SelectedTemplate {
+  'ALL' = 'All',
+  'ONE_FRAME' = 'One Frame',
+  'CAROUSEL' = 'Carousel',
+  'CUSTOM' = 'Custom',
 }
 
 export enum CampaignMessageStatus {
@@ -66,8 +80,15 @@ export enum CampaignMessageEnum {
   MISSING_COMPLIANCE = 'MISSING_COMPLIANCE',
   CHAR_POLICY_VIOLATION = 'CHAR_POLICY_VIOLATION',
   RESTRICTED_BY_META = 'RESTRICTED_BY_META',
+  ENGAGED = 'ENGAGED',
+  ORDERED = 'ORDERED',
   engaged = 'engaged',
   ordered = 'ordered',
+  ERROR = 'ERROR',
+  SENT = 'SENT',
+  IMPRESSIONS = 'IMPRESSIONS',
+  error = 'error',
+  ERROR_2 = 'error',
 }
 
 export interface CreateCampaignRequest {
@@ -90,6 +111,8 @@ export interface CampaignItem {
   id: string;
   createdDate: string;
   updatedDate: string;
+  startDate: string;
+  endDate: string;
   code: string;
   name: string;
   customers?: customer[];
@@ -107,6 +130,16 @@ export interface CampaignItem {
   type: string;
 }
 
+export enum CampaignMessage {
+  CUSTOMER_CONTACT_NAME = 'customer_contact_name',
+  CUSTOMER_FIRM_NAME = 'customer_firm_name',
+  SELLER_FIRM_NAME = 'seller_firm_name',
+  SELLER_WABA_NUMBER = 'seller_waba_number',
+  SELLER_WABA_NUMBER_WA_ME_LINK = 'seller_waba_number_wa_me_link',
+  CAMPAIGN_NAME = 'campaign_name',
+  CUSTOM_MESSAGE = 'custom_message',
+}
+
 interface customer {
   createdAt: string;
   updatedAt: string;
@@ -122,6 +155,7 @@ export interface CreateCampaignResponse {
   message: Message | string;
   id: string;
   data: CampaignItem;
+  isScheduled?: boolean;
 }
 
 export interface CampaignListRequest {
@@ -287,11 +321,16 @@ export interface CampaignDetails {
   description: string;
   type: string;
   productView: string;
+  template: string;
   source: string;
   imagePreview: string;
   productVariants: Product[];
   campaignFunnel: CampaignFunnelDetails;
   returnOnInvestments: ReturnOnInvestmentsDetails;
+  adId: string;
+  postId: string;
+  startDate: string;
+  endDate: string;
 }
 
 export interface CampaignFunnelDetails {
@@ -304,6 +343,8 @@ export interface CampaignFunnelDetails {
   MESSAGE_SENT: FunnelCount;
   MESSAGE_SEEN: FunnelCount;
   MESSAGE_ENGAGED: FunnelCount;
+  engaged: FunnelCount;
+  error: FunnelCount;
 }
 
 export interface ReturnOnInvestmentsDetails {
@@ -314,6 +355,7 @@ export interface ReturnOnInvestmentsDetails {
 interface MetricDataItem {
   dateTime: string;
   description: string;
+  type?: string;
 }
 
 export type MetricData = Record<CampaignMessageEnum, MetricDataItem>;
@@ -339,7 +381,8 @@ export interface CampaignCustomer {
   firstName: string;
   customerCode: string;
   totalReturn: number;
-  metric: MetricData;
+  metric?: MetricData;
+  customerChannels: CustomerSegment[];
 }
 export interface CampaignCustomersData {
   customers: CampaignCustomer[];
@@ -352,6 +395,8 @@ export interface CampaignCustomersData {
     options: {
       name: CampaignMessageEnum;
       count: number;
+      channelId?: string;
+      channelName?: string;
     }[];
   }[];
 }
@@ -370,6 +415,7 @@ export interface CampaignCustomersRequest {
   searchKey?: string;
   stats?: string;
   sellerWorkspaceId: string;
+  isActive?: number;
 }
 
 export interface CampaignProduct {
@@ -418,6 +464,7 @@ export interface CampaignProductsRequest {
   categoryCodes?: string[];
   pageNo?: number;
   pageSize?: number;
+  customerId?: string;
 }
 
 export interface RemoveProductFromCampaigntResponse {
@@ -609,4 +656,151 @@ export interface PublishCampaignRequest {
     sendAll?: boolean;
     customerIds?: string[];
   };
+}
+
+export interface CampaignTemplate {
+  campaignName: string;
+  campaignDescription: string;
+  productView: string;
+  imageUri: string;
+  productList: {
+    imgUrl: string;
+    productDescription: string;
+    messages: { id: string; value: string }[];
+  }[];
+  messages: {
+    id: string;
+    value: string;
+    msgId: string;
+    isActive: boolean;
+  }[];
+  template: WhatsappTemplateData;
+  templateDescription: string;
+  campaignTitle: string;
+}
+
+const njn = {
+  success: true,
+  campaign: {
+    id: '211507cf-a429-4154-9275-184a9865a10b',
+    name: 'ferwgreg',
+    isNew: true,
+  },
+  stats: {
+    totalRecords: 8,
+    processedRecords: 8,
+    matchedCustomers: 0,
+    addedToCampaign: 0,
+  },
+};
+
+export interface CampaignCustomerUploadResponse {
+  totalRecords: number;
+  previewData: any[];
+  excelColumns: string[];
+  dbFields: {
+    field: string;
+    label: string;
+  }[];
+  success: boolean;
+  campaign: {
+    id: string;
+    name: string;
+    isNew: boolean;
+  };
+  stats: {
+    totalRecords: number;
+    processedRecords: number;
+    matchedCustomers: number;
+    addedToCampaign: number;
+  };
+}
+export interface CampaignCustomerUploadRequest {
+  workspaceId: string;
+  sellerWorkspaceId: string;
+  body: any;
+}
+
+export interface CampaignCustomerReportDownloadRequest {
+  sellerWorkspaceId: string;
+    pageNo: number;
+    pageSize: number;
+    campaignId: string;
+    filters: {
+        campaignStatus?: string[];
+        segments?: string[];
+      };
+}
+
+export interface CampaignRevenueResponse {
+  data: {
+    dateRange: string;
+    orderValue: number;
+  }[];
+}
+export interface CampaignRevenueRequest {
+  startDate: string;
+  endDate: string;
+  sellerWorkspaceId: string;
+}
+
+export interface RevenueBreakdownResponse {
+  data: {
+    agent: {
+      orderValue: number;
+      orderPercent: number;
+    };
+    customer: {
+      orderValue: number;
+      orderPercent: number;
+    };
+    sales: {
+      orderValue: number;
+      orderPercent: number;
+    };
+    camapign: {
+      orderValue: number;
+      orderPercent: number;
+    };
+    totalOrderValue: number;
+    updatedAt: string;
+  };
+}
+export interface RevenueBreakdownRequest {
+  startDate: string;
+  endDate: string;
+  sellerWorkspaceId: string;
+}
+
+interface CampaignReport {
+  dateRange: string;
+  orderSources: {
+    agent: {
+      value: number;
+      percent: number;
+    };
+    customer: {
+      value: number;
+      percent: number;
+    };
+    sales: {
+      value: number;
+      percent: number;
+    };
+    campaign: {
+      value: number;
+      percent: number;
+    };
+  };
+  totalOrderValue: number;
+  updatedAt?: string;
+}
+export interface CampaignReportResponse {
+  data: CampaignReport[];
+}
+export interface CampaignReportRequest {
+  startDate: string;
+  endDate: string;
+  sellerWorkspaceId: string;
+  groupBy: 'dateRange' | 'overall';
 }

@@ -31,7 +31,6 @@ import {
   addListInputItems,
   clearAppliedFilter,
   getSearchKey,
-  useLazyDownloadOrderDetailsQuery,
   updateSearchKey,
   updateSearchActive,
   useUpdateActiveOrderItemMutation,
@@ -43,7 +42,6 @@ import {
   LineData,
   useLazyDownloadPOFileDetailsQuery,
   EditLineData,
-  useEditOrderMutation,
   UpdatedLine,
   ModifiedQtyInput,
   getSearchActiveScreen,
@@ -57,11 +55,9 @@ import {
   DiscountType,
   getSelectedPrincipalAccount,
   useUpdateQtyOrRemapOrderMutation,
-  getUserData,
-  store,
   useCancelOrderMutation,
+  useUpdatePoFileMutation,
 } from '@zonofi/seller-rtk-store';
-import { downloadOrder } from 'libs/commerce/orders-stack/src/lib/orders-list/download-order';
 import { useNavigate, useLocation, useSearchParams } from 'react-router-dom';
 import { EmptyView, SVGS } from '@zonofi/commerce-design-system';
 import _, { isEmpty, isString } from 'lodash';
@@ -72,6 +68,7 @@ import {
   OrderDetailsSummary,
   OrdersDetailsSearchCard,
   OrderLogs,
+  downloadOrder,
 } from '@zonofi/commerce-orders-stack';
 import {
   Image,
@@ -94,10 +91,7 @@ import {
   AddProductDrawer,
   ProductDetailsDrawer,
 } from '@zonofi/commerce-products-stack';
-import {
-  UseTableConfigSelector,
-  useGetIsUserPermitted,
-} from '@zonofi/seller-utilities';
+import { useGetIsUserPermitted } from '@zonofi/seller-utilities';
 import { getFormattedAmount } from '@zonofi/common';
 
 interface HandleDiscountPayload {
@@ -185,8 +179,9 @@ export const OrderDetailsScreen: React.FC = () => {
     useState<CreateOrderResponse>();
   const [fetchSummary, summaryResponse] = useGetCustomerInvoicesMutation();
   const [editOrder, editOrderResponse] = useUpdateQtyOrRemapOrderMutation();
+  const [updatePOFileAPI, updatePOFileAPIResponse] = useUpdatePoFileMutation();
+
   const isUserPermittedToCreateOrder = useGetIsUserPermitted(['order_write']);
-  const userData = getUserData(store.getState());
 
   const [deletingLine, setDeletingLine] = useState<
     LineData | EditLineData | any
@@ -357,10 +352,13 @@ export const OrderDetailsScreen: React.FC = () => {
   }, []);
 
   useEffect(() => {
-    if (cancelOrderResponse?.isSuccess && cancelOrderResponse?.data) {
+    if (
+      (cancelOrderResponse?.isSuccess && cancelOrderResponse?.data) ||
+      updatePOFileAPIResponse?.isSuccess
+    ) {
       fetch(getPayload());
     }
-  }, [cancelOrderResponse]);
+  }, [cancelOrderResponse, updatePOFileAPIResponse]);
 
   const [sortDirection, setSortDirection] = useState('DESC');
 
@@ -835,7 +833,6 @@ export const OrderDetailsScreen: React.FC = () => {
     .map((filteredKey) => ({ ...columnConfig[filteredKey], key: filteredKey }));
 
   const onDownloadOrder = (type: string, downloadtype: string) => {
-    console.log(response?.data, 'return the responsedatass');
     downloadOrder({
       workspaceId: workspaceId,
       orderId: response?.data?.id?.toString(),
@@ -844,6 +841,7 @@ export const OrderDetailsScreen: React.FC = () => {
         selectedCustomer?.id || selectedPrincipal?.inviteId || customerId,
       type: type,
       downloadtype: downloadtype,
+      poFileId: response?.data?.poFile?.id
     });
 
     // downloadOrderDetails({
@@ -1144,8 +1142,9 @@ export const OrderDetailsScreen: React.FC = () => {
     } else if (activeModalType === 'cancelOrder') {
       return renderWarningModal({
         type: 'warning',
-        title: 'Warning',
-        description: 'Are you sure, you want to Cancel Order?',
+        title: 'Cancel Order?',
+        description:
+          'Are you sure you want to Cancel Order? This action is irreversible',
         singleBtn: false,
         btnLeftText: 'No',
         btnLeftOnClick: () => {
@@ -1367,7 +1366,9 @@ export const OrderDetailsScreen: React.FC = () => {
           setActiveModalType('cancelOrder');
           setShowWarningModal(true);
         }}
-        onDownload={onDownloadOrder}
+        onDownload={(type: string, downloadtype: string) => {
+          onDownloadOrder && onDownloadOrder(type, downloadtype);
+        }}
         invoices={
           orderDetailsSummary?.invoiceSummary?.invoices?.map((x) => ({
             id: x.invoiceId,
@@ -1454,6 +1455,8 @@ export const OrderDetailsScreen: React.FC = () => {
             },
           });
         }}
+        updatePOFileAPI={updatePOFileAPI}
+        updatePOFileAPIResponse={updatePOFileAPIResponse}
       />
       <LinearGradientCard
         cardStyle={{
@@ -1631,6 +1634,7 @@ export const OrderDetailsScreen: React.FC = () => {
         }}
         selectedId={selectedId}
         includeSku={false}
+        getForSpecificCustomer={true}
       />
       <OrderLogs
         open={openAuditLogs}

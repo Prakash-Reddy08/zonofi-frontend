@@ -32,9 +32,10 @@ export const MessageInsightDetails: React.FC<MessageInsightDetailsProps> = ({
     seen: COMMS_SVGS.MessageInfoSeen,
   };
   const titleMap: Record<string, any> = {
-    EX_MESSAGE_SENT: 'Sent',
-    EX_MESSAGE_DELIVERED: 'Delivered',
-    EX_MESSAGE_SEEN: 'Seen',
+    MESSAGE_SENT: 'Sent',
+    MESSAGE_DELIVERED: 'Delivered',
+    MESSAGE_SEEN: 'Seen',
+    MESSAGE_ENGAGED: 'Engaged',
   };
   const { theme } = useContext(ThemeContext);
   const actionDrawer = useAppSelector(getChatActionDrawer);

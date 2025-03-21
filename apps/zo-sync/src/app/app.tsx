@@ -1,29 +1,23 @@
 import React from 'react';
-import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
-import { Provider as ReduxProvider } from 'react-redux';
-import {
-  Home,
-  SettingInstructions,
-  Settings,
-  Syncfiles,
-  Login,
-} from '../screens';
+import { HashRouter as Router, Routes, Route } from 'react-router-dom';
+import { Home, Syncfiles, Login } from '../screens';
 import './app.scss';
-import { store } from '@zonofi/sync-store';
+import 'react-toastify/dist/ReactToastify.css';
+import { ToastContainer } from 'react-toastify';
+import CustomInstruction from '../screens/settings/customInstruction';
+
 
 const App: React.FC = () => {
-  return (
-    <ReduxProvider store={store}>
-      <Router>
+  return (  
+    <>
+      <ToastContainer />
         <Routes>
-          <Route path="/" element={<Login />} />
           <Route path="/syncfile" element={<Syncfiles />} />
-          <Route path="/settings" element={<Settings />} />
-          <Route path="/setting" element={<SettingInstructions />} />
           <Route path="/home" element={<Home />} />
+          <Route path="/" element={<Login />} />
+          <Route path="/CustomInstruction" element={<CustomInstruction />} />
         </Routes>
-      </Router>
-    </ReduxProvider>
+    </>
   );
 };
 

@@ -47,6 +47,7 @@ const baseQuery = fetchBaseQuery({
     if (accessToken) {
       headers.set('authorization', `Bearer ${accessToken}`);
     }
+
     return headers;
   },
 });
@@ -67,7 +68,10 @@ export const baseQueryWithReAuth: BaseQueryFn<
 
   //   result = await baseQuery(args, api, extraOptions);
   // }
-
+  if (result?.error?.status === 401) {
+    //using js redirect to /error-screen
+    window.location.href = '/error-screen';
+  }
   return result;
 };
 

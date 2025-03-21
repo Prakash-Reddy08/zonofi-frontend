@@ -50,7 +50,7 @@ export const MapView = ({
         >
           <React.Fragment>
             {!modifyLocation ? (
-              latLngData.map((location, index) => (
+              latLngData?.map((location, index) => (
                 <React.Fragment key={index}>
                   <MarkerF
                     position={location.latAndLng}

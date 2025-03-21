@@ -5,6 +5,7 @@ import People from './pngs/people.png';
 import Upload from './pngs/upload.png';
 import Upload2X from './pngs/Upload2x.png';
 import LeftArrow from './pngs/icon-left-back-grey.png';
+import SelectCustomersImage from './pngs/select-customers-image.png';
 
 import DownloadCircle from './svgs/downloadCircle.svg';
 import CheckBoxGreen from './svgs/checkboxGreen.svg';
@@ -54,6 +55,7 @@ import Disable from './svgs/Disabled.svg';
 import Neutral from './svgs/Neutral.svg';
 import DefaultCheck from './svgs/DefaultCheck.svg';
 import Checked from './svgs/Checked.svg';
+import Map from './svgs/MapIcon.svg';
 import { ReactComponent as DefaultCheckComponent } from './svgs/DefaultCheck.svg';
 import { ReactComponent as CheckedComponent } from './svgs/Checked.svg';
 import New from './svgs/New.svg';
@@ -150,6 +152,17 @@ import { ReactComponent as DownloadInprogress } from './svgs/downloadInprogress.
 import SchemeDiscount from './svgs/scheme-discount.svg';
 import SchemeFreeProduct from './svgs/scheme-free-product.svg';
 import CfaDivision from './svgs/cfaDivision.svg';
+import DropdownDownArrow from './svgs/arrow_down.svg';
+import DropdownUpArrow from './svgs/arrow_up.svg';
+import UpArrowWhite from './svgs/arrow_up_white.svg';
+import UpArrowGrey from './svgs/arrow_up_gray.svg';
+import { ReactComponent as BlockSvg } from './svgs/block.svg';
+import { ReactComponent as CheckTick } from './svgs/check-tick.svg';
+import { ReactComponent as BlockWhiteSvg } from './svgs/block-white.svg';
+import CheckboxDisabled from './svgs/checkbox-disabled.svg';
+import { ReactComponent as TickDoneCheck } from './svgs/tick-done-check.svg';
+import { ReactComponent as CloseIconBlack } from './svgs/close.svg';
+import Invoice from './svgs/invoice.svg';
 
 export const SVGS = {
   DownloadCircle: DownloadCircle,
@@ -206,6 +219,7 @@ export const SVGS = {
   Neutral: Neutral,
   DefaultCheck: DefaultCheck,
   Checked: Checked,
+  Map: Map,
 
   New: New,
   offer: offer,
@@ -297,6 +311,17 @@ export const SVGS = {
   CfaDivision,
   DefaultCheckComponent,
   CheckedComponent,
+  DropdownDownArrow,
+  DropdownUpArrow,
+  UpArrowWhite,
+  UpArrowGrey,
+  BlockSvg,
+  CheckTick,
+  CheckboxDisabled,
+  BlockWhiteSvg,
+  TickDoneCheck,
+  CloseIconBlack,
+  Invoice,
 };
 
 export const PNGS = {
@@ -307,4 +332,5 @@ export const PNGS = {
   Upload: Upload,
   Upload2X: Upload2X,
   LeftArrow,
+  SelectCustomersImage,
 };

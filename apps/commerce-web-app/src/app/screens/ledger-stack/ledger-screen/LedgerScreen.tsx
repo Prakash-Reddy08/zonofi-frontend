@@ -1,7 +1,6 @@
 import {
   checkRouteType,
   colors,
-  ComingSoon,
   LinearGradientCard,
   highlight,
   TableSkeleton,
@@ -24,7 +23,6 @@ import {
   useGetCustomerLedgerMutation,
   useLazyGetCustomerSearchRecordsQuery,
   useLazyGetLedgerTransactionsQuery,
-  useLazyGetPrincipalLedgerBalanceQuery,
   getSelectedPrincipalAccount,
   getConfigByTableKey,
   getSearchKey,
@@ -42,7 +40,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import { useGetConnectedPOD } from '@zonofi/seller-utilities';
-import { Text, View } from 'react-native';
+import { View } from 'react-native';
 import { SummaryCardHeader } from '@zonofi/commerce-common';
 import {
   AppliedSmartFilterView,
@@ -54,7 +52,6 @@ import { LedgerSearchCard } from './LedgerSearchCard';
 import { TouchableOpacity } from 'react-native';
 import { LedgerDownloadAction } from './LedgerDownloadAction';
 import _ from 'lodash';
-import { getConfigValue } from '@zonofi/common';
 
 const defaultDateRange = {
   startDate: new Date(moment().subtract(30, 'days').format('YYYY-MM-DD')),
@@ -300,8 +297,6 @@ export const LedgerScreen: React.FC = () => {
     [connectedPOD]
   );
 
-  const isProdEnv = getConfigValue('APP_ENV') === 'PROD';
-
   const fetchV1Ledger = () => {
     fetchLedgerTransaction({
       workspaceId: workspaceId,
@@ -388,8 +383,6 @@ export const LedgerScreen: React.FC = () => {
                 id: 'PYMNT',
                 value: 'Payment Transaction',
                 selected: true,
-                icon: '',
-                parentId: '',
                 eitherOr: false,
               },
             ],
@@ -412,24 +405,18 @@ export const LedgerScreen: React.FC = () => {
                 id: 'CN',
                 value: 'Credit Note',
                 selected: true,
-                icon: '',
-                parentId: '',
                 eitherOr: false,
               },
               {
                 id: 'DN',
                 value: 'Debit Note',
                 selected: true,
-                icon: '',
-                parentId: '',
                 eitherOr: false,
               },
               {
                 id: 'INV',
                 value: 'Purchase Invoice',
                 selected: true,
-                icon: '',
-                parentId: '',
                 eitherOr: false,
               },
             ],
@@ -683,35 +670,12 @@ export const LedgerScreen: React.FC = () => {
 
   return (
     <View style={{ padding: 8, paddingTop: 0, height: '100%', zIndex: -1 }}>
-      {isProdEnv ? (
-        <View
-          // @ts-ignore
-          style={{
-            flexDirection: 'row',
-            justifyContent: 'space-between',
-            alignItems: 'center',
-            marginVertical: '3vh',
-          }}
-        >
-          <Text
-            style={{
-              ...theme.fontConfig.bold,
-              fontSize: 20,
-              color: theme.text.primary,
-              paddingLeft: 12,
-            }}
-          >
-            Ledgers
-          </Text>
-        </View>
-      ) : (
-        <SummaryCardHeader
-          heading={'Ledger'}
-          cards={cards}
-          setSelected={setSelected}
-          selected={selected}
-        />
-      )}
+      <SummaryCardHeader
+        heading={'Ledger'}
+        cards={cards}
+        setSelected={setSelected}
+        selected={selected}
+      />
 
       <LinearGradientCard
         cardStyle={{
@@ -721,158 +685,152 @@ export const LedgerScreen: React.FC = () => {
           zIndex: -1,
         }}
       >
-        {isProdEnv ? (
-          <ComingSoon featureName="Ledger" />
-        ) : (
-          <>
-            <View style={{ paddingHorizontal: 20, marginVertical: 6.8 }}>
-              <CustomHeader
-                heading={{ text: '' }}
-                left={showCreditLimit ? [`allDivisions`, 'tabs'] : ['tabs']}
-                right={
-                  selectedTab === 1
-                    ? ['search', 'filter', 'calendar', 'other', 'pagination']
-                    : [
-                        'search',
-                        'filter',
-                        'columns',
-                        'calendar',
-                        'other',
-                        'pagination',
-                      ]
-                }
-                pagination={{
-                  startRecord: isZonoIndiaV1
-                    ? ledgerTransactionResponse?.data?.startRecord ?? 0
-                    : response?.data?.startRecord ?? 0,
-                  endRecord: isZonoIndiaV1
-                    ? ledgerTransactionResponse?.data?.endRecord ?? 0
-                    : response?.data?.endRecord ?? 0,
-                  totalRecords: isZonoIndiaV1
-                    ? ledgerTransactionResponse?.data?.totalCount ?? 0
-                    : response?.data?.totalPartyAccountBook ?? 0,
-                  setPageNo: setPageNo,
-                  pageNo: pageNo,
-                  lastPage: Math.ceil(
-                    isZonoIndiaV1
-                      ? ledgerTransactionResponse?.data?.totalCount
-                      : response?.data?.totalPartyAccountBook / pageSize
-                  ),
-                  pageSize: pageSize,
-                  setPageSize: onSelectPage,
-                }}
-                tabs={{
-                  setSelectedTab: setSelectedTab,
-                  selectedTab: selectedTab,
-                  tabContent: tabs,
-                  selectedDropDown: selectedDivisionName
-                    ? selectedDivisionName
-                    : 'All Divisions',
-                  dropDownTabs: [
-                    selectedDivisionName
-                      ? selectedDivisionName
-                      : 'All Divisions',
-                  ],
-                }}
-                listItemsDropDownData={{
-                  selectedId: selectedDivisionId,
-                  setSelectedId: (id: string) => {
-                    setSelectedDivisionId(id);
-                    setSelectedDivisionName(
-                      divisions?.find((x) => x?.id === id).name
-                    );
-                  },
-                  listItems: divisions,
-                }}
-                filter={{
-                  listInputItemOptions: [
-                    selectedTab === 0
-                      ? ListInputItemOptions.ledgerTransactionType
-                      : ListInputItemOptions.outstandingTransactionType,
-                  ],
-                }}
-                search={{
-                  renderSearchCard,
-                  searchData: searchResponse?.data?.partyAccountBook,
-                  showSearchCard: showSearchCard,
-                  handleKeyEnter: handleKeyEnter,
-                  isLoading: searchResponse?.isLoading,
-                  placeholderText: 'Search by Document Number',
-                  onCancelSearch: () => {
-                    setPageNo(1);
-                  },
-                }}
-                calendar={{
-                  dateSelectionRange: dateSelectionRange,
-                  setDateSelectionRange: setDateSelectionRange,
-                  open: openCalender,
-                  setOpen: setOpenCalender,
-                }}
-                extraJSXElements={[
-                  <TouchableOpacity
-                    style={{ justifyContent: 'center' }}
-                    disabled={isEmpty(response.data?.partyAccountBook)}
-                  >
-                    <LedgerDownloadAction
-                      downLoadOptions={ledgerDownLoadOptions}
-                      companyName={
-                        summaryResponse?.data?.customers?.[0]?.companyName
-                      }
-                      dateSelectionRange={dateSelectionRange}
-                      isDisabled={isEmpty(response.data?.partyAccountBook)}
-                    />
-                  </TouchableOpacity>,
-                ]}
-                columnsFilter={{
-                  columns: additionalColumns,
-                  setColumns: (val) => {
-                    dispatch(
-                      updateColumnToggleState({
-                        key: columnKey,
-                        toggleColumn: val.key,
-                      })
-                    );
-                  },
-                }}
+        <>
+          <View style={{ paddingHorizontal: 20, marginVertical: 6.8 }}>
+            <CustomHeader
+              heading={{ text: '' }}
+              left={showCreditLimit ? [`allDivisions`, 'tabs'] : ['tabs']}
+              right={
+                selectedTab === 1
+                  ? ['search', 'filter', 'calendar', 'other', 'pagination']
+                  : [
+                      'search',
+                      'filter',
+                      'columns',
+                      'calendar',
+                      'other',
+                      'pagination',
+                    ]
+              }
+              pagination={{
+                startRecord: isZonoIndiaV1
+                  ? ledgerTransactionResponse?.data?.startRecord ?? 0
+                  : response?.data?.startRecord ?? 0,
+                endRecord: isZonoIndiaV1
+                  ? ledgerTransactionResponse?.data?.endRecord ?? 0
+                  : response?.data?.endRecord ?? 0,
+                totalRecords: isZonoIndiaV1
+                  ? ledgerTransactionResponse?.data?.totalCount ?? 0
+                  : response?.data?.totalPartyAccountBook ?? 0,
+                setPageNo: setPageNo,
+                pageNo: pageNo,
+                lastPage: Math.ceil(
+                  isZonoIndiaV1
+                    ? ledgerTransactionResponse?.data?.totalCount
+                    : response?.data?.totalPartyAccountBook / pageSize
+                ),
+                pageSize: pageSize,
+                setPageSize: onSelectPage,
+              }}
+              tabs={{
+                setSelectedTab: setSelectedTab,
+                selectedTab: selectedTab,
+                tabContent: tabs,
+                selectedDropDown: selectedDivisionName
+                  ? selectedDivisionName
+                  : 'All Divisions',
+                dropDownTabs: [
+                  selectedDivisionName ? selectedDivisionName : 'All Divisions',
+                ],
+              }}
+              listItemsDropDownData={{
+                selectedId: selectedDivisionId,
+                setSelectedId: (id: string) => {
+                  setSelectedDivisionId(id);
+                  setSelectedDivisionName(
+                    divisions?.find((x) => x?.id === id).name
+                  );
+                },
+                listItems: divisions,
+              }}
+              filter={{
+                listInputItemOptions: [
+                  selectedTab === 0
+                    ? ListInputItemOptions.ledgerTransactionType
+                    : ListInputItemOptions.outstandingTransactionType,
+                ],
+              }}
+              search={{
+                renderSearchCard,
+                searchData: searchResponse?.data?.partyAccountBook,
+                showSearchCard: showSearchCard,
+                handleKeyEnter: handleKeyEnter,
+                isLoading: searchResponse?.isLoading,
+                placeholderText: 'Search by Document Number',
+                onCancelSearch: () => {
+                  setPageNo(1);
+                },
+              }}
+              calendar={{
+                dateSelectionRange: dateSelectionRange,
+                setDateSelectionRange: setDateSelectionRange,
+                open: openCalender,
+                setOpen: setOpenCalender,
+              }}
+              extraJSXElements={[
+                <TouchableOpacity
+                  style={{ justifyContent: 'center' }}
+                  disabled={isEmpty(response.data?.partyAccountBook)}
+                >
+                  <LedgerDownloadAction
+                    downLoadOptions={ledgerDownLoadOptions}
+                    companyName={
+                      summaryResponse?.data?.customers?.[0]?.companyName
+                    }
+                    dateSelectionRange={dateSelectionRange}
+                    isDisabled={isEmpty(response.data?.partyAccountBook)}
+                  />
+                </TouchableOpacity>,
+              ]}
+              columnsFilter={{
+                columns: additionalColumns,
+                setColumns: (val) => {
+                  dispatch(
+                    updateColumnToggleState({
+                      key: columnKey,
+                      toggleColumn: val.key,
+                    })
+                  );
+                },
+              }}
+            />
+          </View>
+          <AppliedSmartFilterView />
+          {customersResponse.isFetching ||
+          ledgerTransactionResponse.isFetching ||
+          response.isLoading ? (
+            <View
+              // @ts-ignore
+              style={{ height: '72vh' }}
+            >
+              <TableSkeleton
+                // columnCount={Object?.keys(columnConfig)?.length}
+                columnCount={5}
               />
             </View>
-            <AppliedSmartFilterView />
-            {customersResponse.isFetching ||
-            ledgerTransactionResponse.isFetching ||
-            response.isLoading ? (
-              <View
-                // @ts-ignore
-                style={{ height: '72vh' }}
-              >
-                <TableSkeleton
-                  // columnCount={Object?.keys(columnConfig)?.length}
-                  columnCount={5}
-                />
-              </View>
-            ) : !isEmpty(filteredLedgerData) ? (
-              <LedgerList
-                ledgers={filteredLedgerData}
-                isSales={isCfaOrPrincipalView}
-                setSortBy={setSortBy}
-                sortDirection={sortDirection}
-                setSelectedId={setSelectedId}
-                setSortDirection={setSortDirection}
-                columnConfig={getModifiedConfig(ledgerColumnConfig)}
-                handleNavigate={(id) => {
-                  setToPaymentDetails(true);
-                  navigateToPaymentDetails(id);
-                }}
-              />
-            ) : (
-              <EmptyView
-                image={SVGS.NoProducts}
-                header={'No Transaction Found'}
-                subHeader={''}
-                minHeight={'75vh'}
-              />
-            )}
-          </>
-        )}
+          ) : !isEmpty(filteredLedgerData) ? (
+            <LedgerList
+              ledgers={filteredLedgerData}
+              isSales={isCfaOrPrincipalView}
+              setSortBy={setSortBy}
+              sortDirection={sortDirection}
+              setSelectedId={setSelectedId}
+              setSortDirection={setSortDirection}
+              columnConfig={getModifiedConfig(ledgerColumnConfig)}
+              handleNavigate={(id) => {
+                setToPaymentDetails(true);
+                navigateToPaymentDetails(id);
+              }}
+            />
+          ) : (
+            <EmptyView
+              image={SVGS.NoProducts}
+              header={'No Transaction Found'}
+              subHeader={''}
+              minHeight={'75vh'}
+            />
+          )}
+        </>
       </LinearGradientCard>
     </View>
   );

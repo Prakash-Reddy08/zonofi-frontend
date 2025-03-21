@@ -51,6 +51,7 @@ export const AddProductCard: React.FC<AddProductCardProps> = ({
     discountedPrice: 0,
     discountedTotal: 0,
     promotionIds: [],
+    orderId: 0,
   };
 
   const onMapProduct = () => {

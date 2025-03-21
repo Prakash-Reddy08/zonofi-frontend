@@ -12,13 +12,9 @@
         "compiler": "babel",
         "outputPath": "dist/apps/zo-sync",
         "index": "apps/zo-sync/src/index.html",
-        "baseHref": "/",
         "main": "apps/zo-sync/src/main.tsx",
         "tsConfig": "apps/zo-sync/tsconfig.app.json",
         "assets": ["apps/zo-sync/src/assets"],
-        "styles": [],
-        "scripts": [],
-        "isolatedConfig": true,
         "progress": true,
         "webpackConfig": "apps/zo-sync/webpack.config.js"
       },

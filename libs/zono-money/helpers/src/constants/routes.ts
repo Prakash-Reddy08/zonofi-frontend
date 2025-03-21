@@ -59,6 +59,7 @@ export const FIELD_COLLECTION_ROUTES = {
 };
 
 export const WEBROUTES = {
+  ES_SCREEN: '/es',
   LOGIN_SCREEN: '/login',
   OTP_SCREEN: '/otp-verify',
   VENDOR_SCREEN: '/vendor',
@@ -73,6 +74,7 @@ export const WEBROUTES = {
   ADD_BANK_DETAILS_RESPONSE_SCREEN: '/bank-upi-response',
   MOBILE_NUMBER_CHANGE: '/mobile-number-change',
   ERROR_SCREEN: '/error-screen',
+  UNAUTHORIZED_SCREEN: '/unauthorized',
   OFFERS: '/offers',
   DOWNLOAD_RECEIPT: '/download-receipt',
   UPI_VERIFICATION_TIMER_SCREEN: '/upi-payment-verify',
@@ -86,7 +88,13 @@ export const WEBROUTES = {
   CAMPAIGN: '/campaign',
   CATALOGUE: '/catalogue',
   PRICELIST: '/pricelist',
+  GST_SCREEN: '/gst',
+  KYC_SCREEN: '/kyc',
   FACEBOOK: '/campaign/lp',
+  CATALOGUE_IMAGE_SEARCH: '/v2/catalogue/search/image',
+  CART: '/cart',
+  PRODUCT_DETAILS: '/product',
+  REORDER: '/reorder',
 };
 
 export const SELLER_NATIVE_APP_ROUTES = {

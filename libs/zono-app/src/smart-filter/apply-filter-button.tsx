@@ -1,142 +1,51 @@
 import {
-  InputItem,
-  ListInputItem,
   dispatch,
-  getFilters,
-  isInitialSort,
-  updateAppliedFilters,
-  updateFiltersActive,
   useAppSelector,
+  getMobileFilterByScreen,
+  updateMobileAppliedFiltersByScreen,
 } from '@zonofi/seller-rtk-store';
 import React from 'react';
 import { View } from 'react-native';
 import { colors, globalStyles } from '../styles';
-import { SortField, Strings } from '../constants';
-import _ from 'lodash';
+import { Strings } from '../constants';
 import { GradientButton } from '../common';
+import { FilterCommonProps } from './interface';
+import { getCleanedFiltersData, getTotalSelectedFiltersCount } from './helper';
 
-interface ApplyFilterButtonProps {
+interface ApplyFilterButtonProps extends FilterCommonProps {
   handleCloseModalPress: () => void;
-  initialSortField?: SortField;
-  hideSort?: boolean;
 }
 
 export const ApplyFilterButton: React.FC<ApplyFilterButtonProps> = ({
+  screen,
   handleCloseModalPress,
-  initialSortField,
-  hideSort,
+  hideFilters = [],
 }) => {
-  const filterState = useAppSelector(getFilters);
-  const sortField = filterState.sortField;
-
-  const selectedListItemCount = React.useMemo(() => {
-    const val =
-      Object.values(
-        (filterState.listInputItem as ListInputItem) || {}
-      )?.reduce?.((acc, listItems: InputItem[]) => {
-        if (listItems) {
-          const selectedCount =
-            listItems?.filter((listItem: InputItem) => listItem?.selected)
-              .length || 0;
-
-          acc += selectedCount;
-        }
-        return acc;
-      }, 0) || 0;
-    return val;
-  }, [filterState.listInputItem]);
-
-  const selectedSearchListItemCount = React.useMemo(() => {
-    const val =
-      Object.values(filterState.searchListInputItem || {})?.reduce?.(
-        (acc, x) => {
-          if (x?.listInputItem) {
-            acc +=
-              x?.listInputItem?.filter?.(
-                (listItem: InputItem) => listItem?.selected
-              ).length || 0;
-          }
-          return acc;
-        },
-        0
-      ) || 0;
-    return val;
-  }, [filterState.searchListInputItem]);
-
-  const stringFilterCount = React.useMemo(
-    () =>
-      Object.values(filterState.stringInputItem || {}).filter(
-        (filteralue: string) => Boolean(filteralue)
-      ).length,
-    [filterState.stringInputItem]
-  );
-
-  const booleanFilterCount = React.useMemo(
-    () =>
-      Object.values(filterState.booleanInputItem || {}).filter(
-        (filterValue) => filterValue
-      ).length,
-    [filterState.booleanInputItem]
-  );
-
-  const sortCount = React.useMemo(
-    () => (hideSort || isInitialSort(initialSortField, sortField) ? 0 : 1),
-    [sortField]
-  );
-
-  const isFiltersActive = React.useMemo(() => {
-    return (
-      selectedListItemCount +
-        selectedSearchListItemCount +
-        stringFilterCount +
-        booleanFilterCount >
-        0 || !_.isEmpty(sortField?.field)
-    );
-  }, [
-    selectedListItemCount,
-    selectedSearchListItemCount,
-    stringFilterCount,
-    booleanFilterCount,
-    sortField?.field,
-  ]);
-
-  const filterCount = React.useMemo(() => {
-    return (
-      selectedListItemCount +
-      selectedSearchListItemCount +
-      stringFilterCount +
-      booleanFilterCount +
-      sortCount
-    );
-  }, [
-    selectedListItemCount,
-    selectedSearchListItemCount,
-    stringFilterCount,
-    booleanFilterCount,
-    sortCount,
-  ]);
+  const { filters = {} } =
+    useAppSelector(getMobileFilterByScreen(screen)) || {};
+  const cleanedFilters = getCleanedFiltersData(filters, hideFilters);
+  const selectedFilterCount = getTotalSelectedFiltersCount(cleanedFilters);
 
   const buttonText = React.useMemo(() => {
     let temp = Strings.APPLY_FILTER;
-    if (filterCount > 0) {
-      temp = temp.replace(' ', ` ${filterCount} `);
+    if (selectedFilterCount > 0) {
+      temp = temp.replace(' ', ` ${selectedFilterCount} `);
     }
-    if (filterCount > 1) {
+    if (selectedFilterCount > 1) {
       temp = `${temp}s`;
     }
     return temp;
-  }, [filterCount]);
+  }, [selectedFilterCount]);
 
   return (
     <View style={[globalStyles.p12]}>
       <GradientButton
         onPress={() => {
-          dispatch(updateAppliedFilters());
-          dispatch(updateFiltersActive(true));
+          dispatch(updateMobileAppliedFiltersByScreen({ screen }));
           handleCloseModalPress();
         }}
         text={buttonText}
-        disabled={!isFiltersActive}
+        disabled={selectedFilterCount === 0}
         gradientColor={[colors['lightTheme'].black, colors['lightTheme'].black]}
       />
     </View>

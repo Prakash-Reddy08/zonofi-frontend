@@ -21,6 +21,7 @@ export interface CompleteProductFormData {
 
   // Pricing and tax
   mrp: string;
+  ptr: string;
   tax: { value: string; label: string };
   taxCategory: string;
 

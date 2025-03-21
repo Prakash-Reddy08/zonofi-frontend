@@ -16,12 +16,12 @@ import { colors, globalStyles } from '../styles';
 import { Strings } from '../constants';
 import { InviteUserType } from '../types';
 
-interface OrdersSearchViewProps {
+interface CustomersSearchViewProps {
   onClose: () => void;
   navigationScreen?: string;
 }
 
-export const CustomersSearchView: React.FC<OrdersSearchViewProps> = ({
+export const CustomersSearchView: React.FC<CustomersSearchViewProps> = ({
   onClose,
   navigationScreen,
 }) => {
@@ -33,11 +33,6 @@ export const CustomersSearchView: React.FC<OrdersSearchViewProps> = ({
   const [fetch, response] = useLazyGetAllAssignedCustomersQuery();
   const [fetchCustomers, fetchCustomersResponse] =
     useLazyGetCustomerListQuery();
-
-  const onOpenCheckInModal = () => {
-    onClose?.();
-    onOpenCheckInModal?.();
-  };
 
   React.useEffect(() => {
     if (searchTerm.length > 2) {
@@ -96,7 +91,6 @@ export const CustomersSearchView: React.FC<OrdersSearchViewProps> = ({
           >
             <CustomerCard
               data={item}
-              onOpenCheckInModal={onOpenCheckInModal}
               onPressHandle={onClose}
               containerStyle={[globalStyles.pV12]}
               navigationScreen={navigationScreen}

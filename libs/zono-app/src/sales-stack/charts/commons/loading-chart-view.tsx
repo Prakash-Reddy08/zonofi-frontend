@@ -1,4 +1,4 @@
-import { ACTUAL_HEIGHT, ACTUAL_WIDTH } from 'libs/zono-app/src/constants';
+import { ACTUAL_HEIGHT, ACTUAL_WIDTH } from '../../../constants';
 import LinearGradient from 'react-native-linear-gradient';
 import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder';
 

@@ -1,0 +1,444 @@
+import React, { useState, useEffect } from 'react';
+import { X, Plus, ChevronRight, ChevronDown, Check } from 'lucide-react';
+
+import {
+  ZoInputText,
+  ZoInputTextArea,
+  ZoButton,
+  MultiSelect,
+} from '@zonofi/zo-components';
+import {
+  getPrincipalWorkspaceDetails,
+  getSelectedPrincipal,
+  getSelectedPrincipalAccount,
+  getWorkspaceId,
+  Product,
+  Customer,
+  useAppSelector,
+  useLazyGetDivisionsQuery,
+  useLazyGetHeadDivisionsQuery,
+} from '@zonofi/seller-rtk-store';
+import { OtherDetails } from '../OtherDetails/OtherDetails';
+import './CustomerForm.scss';
+import { CompleteCustomerFormData } from '../../types';
+import { useGetCategoriesMutation } from '@zonofi/seller-rtk-store';
+import { SHARED_SVGS } from '@zonofi/shared';
+import CircularProgress from '@mui/material/CircularProgress';
+
+interface CustomerFormProps {
+  formData: CompleteCustomerFormData;
+  setFormData: (data: CompleteCustomerFormData) => void;
+  onSubmit: (formData: CompleteCustomerFormData) => void;
+  onCancel: () => void;
+  isLoading: boolean;
+  existingCustomer?: Customer;
+  isLoadingCustomer: boolean;
+  isEdit: boolean;
+}
+
+interface DivisionPropsDetails {
+  code: string;
+  name: string;
+}
+
+export const CustomerForm: React.FC<CustomerFormProps> = ({
+  formData,
+  setFormData,
+  onSubmit,
+  onCancel,
+  isLoading,
+  existingCustomer,
+  isLoadingCustomer,
+  isEdit,
+}) => {
+  const [isOtherDetailsOpen, setIsOtherDetailsOpen] = useState(false);
+  const [selectedDivisions, setSelectedDivisions] = useState<{
+    [key: number]: DivisionPropsDetails[];
+  }>({});
+  const [isFocused, setIsFocused] = useState(false);
+  const [listCategoriesAPI, listCategoriesAPIResponse] =
+    useGetCategoriesMutation();
+  const [categories, setCategories] = useState<
+    Array<{ id: number; name: string }>
+  >([]);
+  const [listDivisionAPI, listDivisionAPIResponse] = useLazyGetDivisionsQuery();
+  const [listHeadDivisionAPI, listHeadDivisionAPIResponse] =
+    useLazyGetHeadDivisionsQuery();
+  const workspaceId = useAppSelector(getWorkspaceId);
+  useEffect(() => {
+    // Fetch categories when component mounts
+    listCategoriesAPI({
+      workspaceId,
+      sellerWorkspaceId: workspaceId,
+      toplevelOnly: false,
+      includeProductCount: true,
+    });
+  }, []);
+
+  const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
+
+  useEffect(() => {
+    if (selectedPrincipal?.sellerId) {
+      listHeadDivisionAPI(selectedPrincipal.sellerId);
+      listDivisionAPI({
+        workspaceId: selectedPrincipal.sellerId,
+      });
+    }
+  }, [selectedPrincipal?.sellerId]);
+
+  useEffect(() => {
+    if (listCategoriesAPIResponse?.data?.individualCategories) {
+      const formattedCategories =
+        listCategoriesAPIResponse.data.individualCategories.map((cat) => ({
+          id: cat.id,
+          name: cat.name,
+        }));
+      setCategories(formattedCategories);
+    }
+  }, [listCategoriesAPIResponse]);
+
+  const handleInputChange = (name: string, value: string) => {
+    setFormData({
+      ...formData,
+      [name]: value,
+    });
+  };
+
+  // const handleCategoryChange = (categories: string[]) => {
+  //   setFormData({
+  //     ...formData,
+  //     categories,
+  //   });
+  // };
+  // const handleCategoryChange = (selectedCategories: any) => {
+  //   setFormData({
+  //     ...formData,
+  //     categories: selectedCategories,
+  //   });
+  // };
+  const CustomDropdownIcon = () => (
+    <ChevronDown size={22} style={{ color: '#333', marginRight: '2px' }} />
+  );
+  const showCFAError = formData.division && formData.cfas?.length === 0;
+
+  if (isLoading) {
+    return <div>Loading...</div>;
+  }
+
+  return !isOtherDetailsOpen ? (
+    <div
+      style={{
+        height: '100%',
+        display: 'flex',
+        flexDirection: 'column',
+      }}
+    >
+      <div className="customer-form-header">
+        <h2>{isEdit ? 'Edit customer' : 'Add new customer'}</h2>
+        <button
+          className="close-button"
+          onClick={onCancel}
+          style={{
+            backgroundColor: '#d9d9d9',
+            borderRadius: '50%',
+            padding: '4px',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+          }}
+        >
+          <X size={18} />
+        </button>
+      </div>
+
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          onSubmit(formData);
+        }}
+        className="customer-form"
+        style={{
+          backgroundColor: 'rgb(236,242,247)',
+          flex: 1,
+          overflow: 'auto',
+          paddingBottom: '100px',
+        }}
+      >
+        <div style={{ backgroundColor: 'rgb(236,242,247)' }}>
+          <div
+            className="form-section"
+            style={{
+              margin: '16px',
+              padding: '16px 16px .1px',
+              borderRadius: 12,
+              backgroundColor: 'white',
+            }}
+          >
+            <h3>Basic details</h3>
+            <p className="section-description">
+              Fill in the key details to create the profile.
+            </p>
+
+            <div
+              style={{
+                marginBottom: 20,
+              }}
+            >
+              <ZoInputText
+                title="Company Name"
+                required={true}
+                placeholder="Company Name"
+                onFocus={() => setIsFocused(true)}
+                onBlur={() => setIsFocused(false)}
+                inputFieldProps={{
+                  name: 'firmName',
+                  value: formData.firmName,
+                  onChange: (e: { target: { value: string } }) =>
+                    handleInputChange('firmName', e.target.value),
+                  style: {
+                    textTransform: 'capitalize',
+                  },
+                }}
+                name={''}
+              />
+            </div>
+            <div
+              style={{
+                marginBottom: 20,
+              }}
+            >
+              <ZoInputText
+                title="Customer Name"
+                required={true}
+                placeholder="Customer Name"
+                onFocus={() => setIsFocused(true)}
+                onBlur={() => setIsFocused(false)}
+                inputFieldProps={{
+                  name: 'name',
+                  value: formData.name,
+                  onChange: (e: { target: { value: string } }) =>
+                    handleInputChange('name', e.target.value),
+                  style: {
+                    textTransform: 'capitalize',
+                  },
+                }}
+                name={''}
+              />
+            </div>
+            <div className="form-row" style={{ marginBottom: 20 }}>
+              <ZoInputText
+                title="Mobile Number 1"
+                startAdornment={
+                  <span style={{ fontSize: '14px', color: '#000' }}>+91</span>
+                }
+                placeholder="Mobile Number"
+                disabled={isEdit}
+                inputFieldProps={{
+                  name: 'mobile',
+                  value: formData.mobile,
+                  onChange: (e: { target: { value: string } }) => {
+                    const value = e.target.value.replace(/\D/g, ''); // Remove non-numeric characters
+                    if (value.length <= 10) {
+                      // Allow only up to 10 digits
+                      handleInputChange('mobile', value);
+                    }
+                  },
+                  maxLength: 10, // Ensure no more than 10 digits
+                }}
+                required={true}
+                endAdornment={
+                  <span style={{ fontSize: '12px', color: '#8C8C8C' }}>
+                    {formData.mobile?.length || 0}/10
+                  </span>
+                }
+                onFocus={() => setIsFocused(true)}
+                onBlur={() => setIsFocused(false)}
+                name="mobile"
+              />
+              <ZoInputText
+                title="Mobile Number 2"
+                startAdornment={
+                  <span style={{ fontSize: '14px', color: '#000' }}>+91</span>
+                }
+                placeholder="Mobile Number"
+                disabled={isEdit}
+                inputFieldProps={{
+                  name: 'mobile2',
+                  value: formData.mobile2,
+                  onChange: (e: { target: { value: string } }) => {
+                    const value = e.target.value.replace(/\D/g, ''); // Remove non-numeric characters
+                    if (value.length <= 10) {
+                      // Allow only up to 10 digits
+                      handleInputChange('mobile2', value);
+                    }
+                  },
+                  maxLength: 10,
+                }}
+                required={false}
+                endAdornment={
+                  <span style={{ fontSize: '12px', color: '#8C8C8C' }}>
+                    {formData.mobile2?.length || 0}/10
+                  </span>
+                }
+                onFocus={() => setIsFocused(true)}
+                onBlur={() => setIsFocused(false)}
+                name="mobile2"
+              />
+            </div>
+            <div
+              style={{
+                marginBottom: 20,
+              }}
+            >
+              <ZoInputText
+                title="Email"
+                required={false}
+                placeholder="Email"
+                onFocus={() => setIsFocused(true)}
+                onBlur={() => setIsFocused(false)}
+                inputFieldProps={{
+                  name: 'email',
+                  value: formData.email,
+                  onChange: (e: { target: { value: string } }) =>
+                    handleInputChange('email', e.target.value),
+                }}
+                name={''}
+              />
+            </div>
+            <div className="form-row" style={{ marginBottom: 20 }}>
+              <ZoInputText
+                title="Customer Code"
+                placeholder="Customer Code"
+                disabled={isEdit}
+                inputFieldProps={{
+                  name: 'code',
+                  value: formData.code,
+                  onChange: (e: { target: { value: string } }) =>
+                    handleInputChange('code', e.target.value),
+                  maxLength: 10,
+                  style: {
+                    textTransform: 'uppercase',
+                  },
+                }}
+                required={true}
+                onFocus={() => setIsFocused(true)}
+                onBlur={() => setIsFocused(false)}
+                name="code"
+              />
+            </div>
+          </div>
+        </div>
+        <div
+          className="other-details-button-container"
+          style={{
+            backgroundColor: 'rgb(236,242,247',
+            padding: '0px 16px 16px 16px',
+          }}
+        >
+          <button
+            type="button"
+            onClick={() => setIsOtherDetailsOpen(true)}
+            className="other-details-button"
+          >
+            <div>
+              <h3
+                style={{
+                  marginBottom: '0.25rem',
+                  marginTop: 0,
+                  fontWeight: 600,
+                }}
+              >
+                Other details (Optional)
+              </h3>
+              <p>
+                Click here to enter the customer shipping information and CFA's
+                selection
+              </p>
+            </div>
+            <ChevronRight color="#32A7E8" size={24} />
+          </button>
+        </div>
+        <div style={{ height: '200px' }} />
+        {showCFAError && (
+          <div
+            style={{
+              color: '#DD360C',
+              textAlign: 'center',
+              padding: '0.5rem',
+              position: 'absolute',
+              bottom: '80px',
+              width: '100%',
+            }}
+          >
+            CFA selection in other details is required if division is selected
+          </div>
+        )}
+        <div
+          className="form-actions"
+          style={{
+            position: 'absolute',
+            bottom: 0,
+            left: 0,
+            right: 0,
+            padding: '1rem',
+            backgroundColor: 'white',
+            borderTop: '1px solid #e5e7eb',
+            display: 'flex',
+            justifyContent: 'space-around',
+            zIndex: 99,
+            margin: 0,
+            width: '100%',
+            boxSizing: 'border-box',
+          }}
+        >
+          <ZoButton
+            className="font-semiBold"
+            style={{ width: '48%' }}
+            label="Cancel"
+            variant="secondaryDanger"
+            size="medium"
+            shape="squared"
+            startIcon={<SHARED_SVGS.CloseCross width={12} height={12} />}
+            // endIcon={<ArrowForwardIcon />}
+            onClick={onCancel}
+          />
+
+          <ZoButton
+            className="font-semiBold"
+            style={{ width: '48%' }}
+            label={
+              isLoading
+                ? 'Adding...'
+                : isEdit
+                ? 'Update Customer'
+                : 'Add Customer'
+            }
+            variant="primary"
+            size="medium"
+            shape="squared"
+            startIcon={isLoading ? null : <Check size={20} />}
+            isLoading={isLoading}
+            // disabled={isLoading || isLoadingProduct}
+            onClick={() => {
+              onSubmit(formData);
+            }}
+          />
+        </div>
+      </form>
+    </div>
+  ) : (
+    <OtherDetails
+      formData={formData}
+      setFormData={setFormData}
+      onClose={() => onCancel()}
+      isEdit={isEdit}
+      listDivisionAPIResponse={listDivisionAPIResponse}
+      onBack={() => setIsOtherDetailsOpen(false)}
+      onContinue={() => {
+        setIsOtherDetailsOpen(false);
+      }}
+      setSelectedDivisions={setSelectedDivisions}
+      selectedDivisions={selectedDivisions}
+    />
+  );
+};

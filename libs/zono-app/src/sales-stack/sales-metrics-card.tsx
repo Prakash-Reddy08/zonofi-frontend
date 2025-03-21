@@ -1,8 +1,10 @@
 import {
+  getCurrentTripId,
+  getFieldAutomationConfig,
   getUserData,
   useAppSelector,
-  useGetLoggedInUserType,
   useLazyGetVisitsQuery,
+  useLazyTripStockListQuery,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import React from 'react';
@@ -14,12 +16,13 @@ import { colors, globalStyles } from '../styles';
 import { SalesChartHeader } from './sales-chart-header';
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import { padStart } from 'lodash';
-import { DateRangeInString, InviteUserType } from '../types';
+import { DateRangeInString } from '../types';
 import { Text } from '../common';
 import { SalesClockInCard } from './sales-clockin-card';
 import { padStartZero } from '../helpers';
 import LinearGradient from 'react-native-linear-gradient';
 import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder';
+import { TripStockCard } from './trip-stock-card';
 const ShimmerView = createShimmerPlaceholder(LinearGradient);
 
 const LOADER_SIZE = 60;
@@ -38,7 +41,15 @@ export const SalesMetricsCard: React.FC<Props> = ({
   const { inviteId: customerId = '', workspaceId = '' } =
     useAppSelector(getUserData);
   const [fetchVisits, visitsResponse] = useLazyGetVisitsQuery();
-  const isSales = useGetLoggedInUserType() === InviteUserType.SALES_LOWER;
+  const tripId = useAppSelector(getCurrentTripId);
+  const { enableTripStockEntry } =
+    useAppSelector(getFieldAutomationConfig) || {};
+  const [tripStockList] = useLazyTripStockListQuery();
+
+  React.useEffect(() => {
+    if (enableTripStockEntry && tripId)
+      tripStockList({ tripId, sellerWorkspaceId: workspaceId });
+  }, [tripId, tripStockList, workspaceId, enableTripStockEntry]);
 
   const isLoading = React.useMemo(
     () =>
@@ -54,7 +65,7 @@ export const SalesMetricsCard: React.FC<Props> = ({
       endDate: moment(dateRange.endDate).format('YYYY-MM-DD').toString(),
       teamMemberId: customerId,
       sellerWorkspaceId: workspaceId,
-      isSeller: !isSales,
+      isSeller: false,
     });
   };
 
@@ -73,14 +84,14 @@ export const SalesMetricsCard: React.FC<Props> = ({
   const salesMatrics = [
     {
       label: Strings.TOTAL_CHECKINS,
-      value: padStartZero(visitsResponse.data?.visits.length || 0),
+      value: padStartZero(visitsResponse.data?.visits?.length || 0),
       textColor: colors['lightTheme'].orange,
       icon: <SVGS.LightGreySend />,
     },
     {
       label: Strings.ORDERS_PLACED,
       value: padStartZero(
-        visitsResponse.data?.visits.reduce(
+        visitsResponse.data?.visits?.reduce(
           (totaOrdersCnt, visit) =>
             totaOrdersCnt + (visit.activities?.orders?.length || 0),
           0
@@ -197,6 +208,9 @@ export const SalesMetricsCard: React.FC<Props> = ({
         ))}
       </View>
       <SalesClockInCard showClockinModal={showClockinModal} />
+      {enableTripStockEntry && (
+        <TripStockCard showClockinModal={showClockinModal} />
+      )}
     </View>
   );
 };

@@ -1,20 +1,14 @@
 import React, { useContext, useEffect, useState } from 'react';
 import { SHARED_SVGS, ThemeContext } from '@zonofi/shared';
 import { Button, Drawer } from '@mui/material';
-// import { GroupsPreview } from './groups-preview/groups-preview';
-// import { StepsToSync } from './steps-to-sync';
 import { AssignTeamMembersList } from './assign-team-members-list';
 import {
-  NotificationTypeEnum,
   getUserData,
   getWorkspaceId,
   useAppSelector,
   useLazyGetChannelsQuery,
 } from '@zonofi/seller-rtk-store';
-import {
-  PushNotificationPopUp,
-  triggerToast,
-} from '@zonofi/seller-design-system';
+import { PushNotificationPopUp } from '@zonofi/seller-design-system';
 import './styles.scss';
 
 export const AssignTeamMembersThreadsDrawer: React.FC<{

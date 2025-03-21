@@ -52,13 +52,14 @@ export const Toast: React.FC<ToastProps> = ({
     return {
       opacity: withSpring(canDisplay ? 1 : 0),
       zIndex: withSpring(canDisplay ? 9999 : 0),
+      pointerEvents: canDisplay ? 'auto' : 'none', // Disable touch interaction when hidden
     };
   });
 
   useEffect(() => {
     const timer = setTimeout(() => {
       dispatch(hideToast());
-    }, 3000);
+    }, 4000);
 
     return () => {
       clearTimeout(timer);

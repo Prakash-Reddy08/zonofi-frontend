@@ -1,0 +1,173 @@
+import {
+  AppliedSmartFilterView,
+  CustomHeader,
+} from '@zonofi/seller-design-system';
+import { GetString } from '@zonofi/zo-components';
+import React from 'react';
+import {
+  AllInclusiveTable,
+  CustomSvg,
+  SHARED_SVGS,
+  TableSkeleton,
+  globalStyles,
+} from '@zonofi/shared';
+import {
+  CustomFilters,
+  CustomTextInputItems,
+  CustomListInputItems,
+} from '@zonofi/seller-design-system';
+import { useGetIsUserPermitted } from '@zonofi/seller-utilities';
+import { ListInputItemOptions, StringInputItemOptions } from '@zonofi/seller-rtk-store';
+
+interface CampaignCustomersProps {
+  setSelectedTab: React.Dispatch<React.SetStateAction<string>>;
+  selectedTab: string;
+  onAddCustomers: () => void;
+  setPageSize: React.Dispatch<React.SetStateAction<number>>;
+  setPageNo: React.Dispatch<React.SetStateAction<number>>;
+  pageSize: number;
+  pageNo: number;
+  columns: any;
+  columnData: any;
+  startRecord: number;
+  endRecord: number;
+  totalRecords: number;
+  onCancelSearch: () => void;
+  handleKeyEnter: () => void;
+  isLoading: boolean;
+  isError: boolean;
+  customerIds: string[];
+  textInputsItems: CustomTextInputItems[];
+  listInputItems: CustomListInputItems[];
+  filterTab: number;
+  setFilterTab: React.Dispatch<React.SetStateAction<number>>;
+  isRefreshing: boolean;
+}
+
+export const CampaignCustomers: React.FC<CampaignCustomersProps> = ({
+  setSelectedTab,
+  selectedTab,
+  onAddCustomers,
+  columns,
+  pageNo,
+  pageSize,
+  setPageNo,
+  setPageSize,
+  columnData,
+  startRecord,
+  endRecord,
+  totalRecords,
+  handleKeyEnter,
+  onCancelSearch,
+  isLoading,
+  isError,
+  customerIds,
+  listInputItems,
+  textInputsItems,
+  filterTab,
+  setFilterTab,
+  isRefreshing,
+}) => {
+  const onSelectPage = (pageSize: number) => {
+    setPageSize(pageSize);
+    setPageNo(1);
+  };
+
+
+  const isUserPermittedToEditCampaign = useGetIsUserPermitted([
+    'campaign_write',
+  ]);
+  return (
+    <div className="view-customer-products-list">
+      <CustomHeader
+        left={['heading']}
+        right={[
+          'search',
+          'other',
+          //@ts-ignore
+          ...(isUserPermittedToEditCampaign ? ['add'] : []),
+        ]}
+        heading={{
+          text: 'Customers',
+          fontSize: 14,
+          styles: {marginLeft: 16}
+        }}
+        customHeight={60}
+        pagination={{
+          startRecord: startRecord,
+          endRecord: endRecord,
+          totalRecords: totalRecords,
+          setPageNo: setPageNo,
+          pageNo: pageNo,
+          lastPage: Math.ceil(totalRecords / pageSize),
+          pageSize: pageSize,
+          setPageSize: onSelectPage,
+        }}
+        onAddAction={onAddCustomers}
+        iconSize={25}
+        search={{
+          searchActiveScreen: 'campaignCustomers',
+          handleKeyEnter: handleKeyEnter,
+          onCancelSearch: onCancelSearch,
+          width: 'auto',
+          borderColor: '#32A7E8',
+          placeholderText: 'Search by firm, contact name',
+        }}
+        extraJSXElements={[
+          <CustomFilters
+            listInputItems={listInputItems}
+            textInputItems={textInputsItems}
+            tabs={{
+              tabItems: [
+                {
+                  tabName: 'Status',
+                  tabIds: [ListInputItemOptions.messageStatus],
+                },
+                {
+                  tabName: 'Customer Segments',
+                  tabIds: [ListInputItemOptions.customerSegments],
+                },
+                {
+                  tabName: 'Others',
+                  tabIds: [StringInputItemOptions.customerCode],
+                },
+              ],
+            }}
+          />,
+        ]}
+      />
+      <AppliedSmartFilterView />
+      {isLoading || isRefreshing ? (
+        <div style={{ width: '100%', display: 'flex' }}>
+          <TableSkeleton columnCount={7} />
+        </div>
+      ) : customerIds?.length === 0 || isError ? (
+        <div
+          style={{
+            ...globalStyles.displayFlex,
+            ...globalStyles.flexColAlCenterJcCenter,
+          }}
+        >
+          <img
+            src={SHARED_SVGS.NoResults}
+            style={{ height: 180, width: 180 }}
+          />
+          <GetString
+            text={'No Results Found'}
+            fontStyle={'semibold'}
+            fontColor={'#626F86'}
+            style={{
+              textAlign: 'center',
+            }}
+          />
+        </div>
+      ) : (
+        <AllInclusiveTable
+          columns={columns}
+          data={columnData || []}
+          overrideCellWidth={true}
+        />
+      )}
+    </div>
+  );
+};

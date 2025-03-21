@@ -18,19 +18,23 @@ import { useGetIsUserPermitted } from '@zonofi/seller-utilities';
 interface ChatDetailsHeader {
   onClose: () => void;
   setActiveScreen?: React.Dispatch<React.SetStateAction<ActiveCampaignView>>;
+  activeSreen?: ActiveCampaignView;
   clearData?: () => void;
   onGoBack?: () => void;
   title?: string;
   subTitle?: string;
+  showBackIcon?: boolean;
 }
 
 export const ChatDetailsHeader: React.FC<ChatDetailsHeader> = ({
   onClose,
   setActiveScreen,
+  activeSreen,
   clearData,
   onGoBack,
   title,
   subTitle,
+  showBackIcon = true,
 }) => {
   const { theme } = useContext(ThemeContext);
   const currentChannel = useAppSelector(getCurrentChannel);
@@ -39,17 +43,28 @@ export const ChatDetailsHeader: React.FC<ChatDetailsHeader> = ({
   ]);
 
   return (
-    <section className="header-section">
+    <section
+      className="header-section"
+      style={{
+        backgroundColor:
+          activeSreen === ActiveCampaignView.TEMPLATE_VIEW
+            ? '#fff'
+            : 'transparent',
+      }}
+    >
       <div
         className="header-content"
         style={{ ...globalStyles.displayFlex, ...globalStyles.flexRowAlCenter }}
       >
-        <div
-          style={{ ...globalStyles.mR10, cursor: 'pointer' }}
-          onClick={onGoBack}
-        >
-          <img src={SHARED_SVGS.ArrowLeft} alt="" />
-        </div>
+        {showBackIcon && (
+          <div
+            style={{ ...globalStyles.mR10, cursor: 'pointer' }}
+            onClick={onGoBack}
+          >
+            <img src={SHARED_SVGS.ArrowLeft} alt="" />
+          </div>
+        )}
+
         <div
           style={{ ...globalStyles.displayFlex, ...globalStyles.flexColumn }}
         >
@@ -104,7 +119,7 @@ export const ChatDetailsHeader: React.FC<ChatDetailsHeader> = ({
             onClick={() => {
               clearData && clearData();
               setActiveScreen &&
-                setActiveScreen(ActiveCampaignView.CREATE_CAMPAIGN_VIEW);
+                setActiveScreen(ActiveCampaignView.TEMPLATE_VIEW);
             }}
           >
             <div

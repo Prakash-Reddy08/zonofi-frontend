@@ -72,7 +72,7 @@ export const PriceListUploadHeader: React.FC<PriceListUploadHeaderProps> = ({
               color: `${page > 1 ? '#2ABB7F' : colors.raisinBlack.secondary}`,
             }}
           >
-            Criteria
+            Criterias
           </div>
         </div>
         <div className="header-divider" />

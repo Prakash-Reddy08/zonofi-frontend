@@ -90,12 +90,7 @@ const TransporterVehicleDetails = (props: TransporterVehicleDetailsProps) => {
   }, [vechileNumber]);
 
   const onChangePhoneNumber = (value: string) => {
-    const { success } = mobileNumberValidate(
-      value || dispatchNoteData.driverPhoneNumber
-    );
-    if (success) {
-      onChange('driverPhoneNumber', value);
-    }
+    onChange('driverPhoneNumber', value);
   };
 
   useEffect(() => {
@@ -103,9 +98,10 @@ const TransporterVehicleDetails = (props: TransporterVehicleDetailsProps) => {
       dispatchNoteData;
     if (transporterName || vehicleNumber || driverName || driverPhoneNumber) {
       setTransporterVehicleDetails(true);
-    } else {
-      setTransporterVehicleDetails(false);
-    }
+    } 
+    // else {
+    //   setTransporterVehicleDetails(false);
+    // }
   }, [dispatchNoteData]);
 
   const resetData = () => {
@@ -219,7 +215,7 @@ const TransporterVehicleDetails = (props: TransporterVehicleDetailsProps) => {
               value: dispatchNoteData.driverPhoneNumber,
               maxLength: 10,
               onChange: (e) => {
-                onChangePhoneNumber(e.target.value);
+                onChange('driverPhoneNumber', e?.target?.value);
               },
             }}
             textFeildStyleProps={{

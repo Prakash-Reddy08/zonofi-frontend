@@ -29,7 +29,6 @@ import { OtherDetailsSection } from './other-details-section';
 import { ProductEditForm } from './product-edit-form';
 import { ProductPreviewSection } from './product-preview-section';
 import { PhotoProps } from './type';
-import { StatusBar } from 'react-native';
 import { ProductInfoTabBar } from './product-info-tab-bar';
 
 export const AddProductScreen: React.FC<

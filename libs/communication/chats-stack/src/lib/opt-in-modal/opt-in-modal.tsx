@@ -1,5 +1,5 @@
 import React, { useContext, useEffect, useMemo, useState } from 'react';
-import { CustomSvg, Modal, ThemeContext } from '@zonofi/shared';
+import { CustomSvg, Modal, SHARED_SVGS, ThemeContext } from '@zonofi/shared';
 import './opt-in-modal.scss';
 import { ChatSVGS } from '@zonofi/chats-common';
 import { getConfigValue } from '@zonofi/common';
@@ -61,7 +61,7 @@ export const OptInModal: React.FC<OptInModalProps> = ({
           <div
             className="opt-in-modal-body"
             style={{
-              backgroundImage: `url(${ChatSVGS.ChatBackground})`,
+              backgroundImage: `url(${SHARED_SVGS.ChatBackground})`,
               backgroundRepeat: 'repeat',
               backgroundColor: '#FCF9F3',
             }}
@@ -109,12 +109,7 @@ export const OptInModal: React.FC<OptInModalProps> = ({
                 setCopied(true);
               }}
             >
-              {copied ? null : (
-                <CustomSvg
-                  svg={ChatSVGS.CopyGreyComponent}
-                  colors={{ fill: '#fff' }}
-                />
-              )}
+              {copied ? null : <ChatSVGS.CopyGrey color={'#fff'} />}
               {copied ? 'Copied' : 'Copy Message'}
             </span>
           </div>

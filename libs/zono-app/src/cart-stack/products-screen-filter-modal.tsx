@@ -1,61 +1,54 @@
-import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import {
-  ListInputItemOptions,
-  StringInputItemOptions,
-  getIsDistributorFlow,
+  ListFilterKeys,
+  MobileSiftScreen,
   getTabsCurrentIndex,
   useAppSelector,
-  useGetLoggedInUserType,
+  getMobileAppliedFilterByScreen,
+  TreeFilterKeys,
 } from '@zonofi/seller-rtk-store';
-
-import { Ref, forwardRef } from 'react';
-import { RNSmartFilter } from '../smart-filter';
-import { SortFilters, ZONOAPPROUTES } from '../constants';
-import { InviteUserType } from '../types';
+import { Ref, forwardRef, useMemo } from 'react';
+import { hasAppliedFilters, SmartFilter } from '../smart-filter';
+import { ZONOAPPROUTES } from '../constants';
+import { SmartFilterRef } from '../types';
 
 interface ProductsScreenFilterModalProps {}
 
 export const ProductsScreenFilterModal = forwardRef(
-  (props: ProductsScreenFilterModalProps, ref: Ref<BottomSheetModal>) => {
+  (props: ProductsScreenFilterModalProps, ref: Ref<SmartFilterRef>) => {
     const currentTabConfig = useAppSelector(getTabsCurrentIndex);
 
     const currentTabIndex = currentTabConfig[ZONOAPPROUTES.PRODUCTS_SCREEN];
 
-    const isCfa =
-      useAppSelector(useGetLoggedInUserType) === InviteUserType.CFA_LOWER;
+    const filterScreen = useMemo(
+      () =>
+        currentTabIndex === 1
+          ? MobileSiftScreen.SCHEMES
+          : MobileSiftScreen.PRODUCTS,
+      [currentTabIndex]
+    );
 
-    const isDistributorFlow = useAppSelector(getIsDistributorFlow);
+    const appliedFilters = useAppSelector(
+      getMobileAppliedFilterByScreen(filterScreen)
+    );
+
+    const isFilterApplied = hasAppliedFilters(filterScreen, appliedFilters, [
+      ListFilterKeys.SchemeStatus,
+      TreeFilterKeys.Categories,
+    ]);
 
     return (
-      <RNSmartFilter
+      <SmartFilter
         ref={ref}
-        stringInputItemOptions={[StringInputItemOptions.skuCode]}
-        listInputItemOptions={
-          currentTabIndex === 1
-            ? [
-                ListInputItemOptions.divisions,
-                ListInputItemOptions.schemeType,
-              ]
-            : isCfa && isDistributorFlow
-            ? [
-                ListInputItemOptions.divisions,
-                ListInputItemOptions.stockLevel,
-              ]
-            : [
-                ListInputItemOptions.divisions,
-                ListInputItemOptions.collections,
-                ListInputItemOptions.cfa,
-                ListInputItemOptions.schemeType,
-              ]
+        screen={filterScreen}
+        listFilterFields={
+          filterScreen === MobileSiftScreen.SCHEMES
+            ? [ListFilterKeys.SchemeType]
+            : [ListFilterKeys.SchemeType, ListFilterKeys.Status]
         }
-        sortFilters={
-          currentTabIndex === 1
-            ? [
-                SortFilters.ptsSchemesFilter,
-                SortFilters.discountSchemesFilter,
-                SortFilters.freeQtySchemesFilter,
-              ]
-            : [SortFilters.ptsProductsFilter]
+        hideFilters={
+          isFilterApplied
+            ? [TreeFilterKeys.Categories]
+            : [ListFilterKeys.SchemeStatus, TreeFilterKeys.Categories]
         }
       />
     );

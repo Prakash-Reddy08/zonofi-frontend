@@ -31,6 +31,9 @@ import {
   SendCampaignResponse,
   PublishToBotRes,
   GenerateShortUrlRequest,
+  ChannelByFolder,
+  ChannelByFolderRequest,
+  GetCampaignCustomTemplatesRequest,
 } from './model';
 import {
   commsSlice,
@@ -367,16 +370,32 @@ export const communicationApi = Api.injectEndpoints({
             '&'
           )}`,
           method: 'GET',
+          params: {
+            sellerWorkspaceId: principalWorkspaceId,
+          },
         };
       },
     }),
     getChannelDetails: builder.query<ChannelDetails, ChannelDetailsRequest>({
       query: (payload) => {
-        const { workspaceId, channelId: id, sellerWorkspaceId } = payload;
+        const {
+          workspaceId,
+          customerId,
+          channelType,
+          channelId: id,
+          sellerWorkspaceId,
+        } = payload;
         return {
           url: `hub/communication-v2/api/channel/member`,
           method: 'GET',
-          params: { workspaceId, id, sellerWorkspaceId, random: Math.random() },
+          params: {
+            workspaceId,
+            id,
+            sellerWorkspaceId,
+            customerId,
+            channelType,
+            random: Math.random(),
+          },
         };
       },
       async onQueryStarted(request, { dispatch, queryFulfilled }) {
@@ -430,7 +449,7 @@ export const communicationApi = Api.injectEndpoints({
         return {
           url: 'hub/communication-v2/api/communicate/send',
           method: 'POST',
-          body: arg,
+          body: { ...arg },
         };
       },
     }),
@@ -447,6 +466,27 @@ export const communicationApi = Api.injectEndpoints({
           params: { sellerInviteId: arg.sellerInviteId, random: Math.random() },
           body: arg.body.formData || arg.body,
         };
+      },
+    }),
+    getCampaignCustomTemplates: builder.mutation<
+      WhatsappTemplateData[],
+      GetCampaignCustomTemplatesRequest
+    >({
+      query: (arg) => {
+        return {
+          url: `hub/orgs/api/whatsapp-config/templates/custom/${arg.sellerWorkspaceId}`,
+          method: 'GET',
+          params: arg,
+        };
+      },
+      transformResponse: (
+        response: WhatsappTemplateData[] | GetWhatsappTemplateResponse[]
+      ) => {
+        if ('data' in response[0]) {
+          return (response as GetWhatsappTemplateResponse[]).map(
+            (res) => res.data
+          ) as WhatsappTemplateData[];
+        } else return response as WhatsappTemplateData[];
       },
     }),
     getWhatsappTemplates: builder.mutation<
@@ -581,6 +621,33 @@ export const communicationApi = Api.injectEndpoints({
         };
       },
     }),
+    getUserChannelGroups: builder.query<
+      string[],
+      { sellerWorkspaceId: string }
+    >({
+      query(arg) {
+        return {
+          url: `hub/communication-v2/api/channelGroup`,
+          method: 'GET',
+          params: arg,
+          cache: 'no-cache',
+        };
+      },
+    }),
+    getChannelByFolder: builder.query<
+      ChannelByFolder[],
+      ChannelByFolderRequest
+    >({
+      query(arg) {
+        const { sellerWorkspaceId } = arg;
+        return {
+          url: `hub/communication-v2/api/channels/folder/${sellerWorkspaceId}`,
+          method: 'GET',
+          params: arg,
+          cache: 'no-cache',
+        };
+      },
+    }),
   }),
 });
 
@@ -612,4 +679,7 @@ export const {
   useParseFileMutation,
   useSendCampaignsMutation,
   useGenerateShortUrlMutation,
+  useLazyGetUserChannelGroupsQuery,
+  useLazyGetChannelByFolderQuery,
+  useGetCampaignCustomTemplatesMutation,
 } = communicationApi;

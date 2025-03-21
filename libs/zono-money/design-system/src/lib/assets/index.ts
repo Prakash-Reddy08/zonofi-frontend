@@ -31,6 +31,7 @@ import Offer2 from './pngs/offer2.png';
 import Offer3 from './pngs/offer3.png';
 import Offer4 from './pngs/offer4.png';
 import Gpay from './pngs/Gpay_icon.png';
+import Kyc from './pngs/kycImage.png';
 import UserLogin from './svgs/login_user.svg';
 import ZCoinBackground from './svgs/Zcoins.svg';
 import Promo from './svgs/promo.svg';
@@ -85,7 +86,39 @@ import SearchBlack from './svgs/search-black.svg';
 import LeftArrowBlack from './svgs/left-arrow-black.svg';
 import PlusPrimaryCyan from './svgs/plus_primary_cyan.svg';
 import MinusPrimaryCyan from './svgs/minus_primary_cyan.svg';
-
+import Camera from './svgs/camera.svg';
+import Cart from './svgs/cart.svg';
+import Search from './svgs/search.svg';
+import CameraBlue from './svgs/camera_cyan.svg';
+import DeleteRed from './svgs/delete.svg';
+import ImageUploadCharacter from './svgs/image-upload-character.svg';
+import ImageScanActive from './svgs/image-scan-active.svg';
+import ImageScanInActive from './svgs/image-scan-inactive.svg';
+import ImageAddActive from './svgs/image-add-active.svg';
+import ImageAddInactive from './svgs/image-add-inactive.svg';
+import PlusIconBlue from './svgs/add-blue.svg';
+import CartBox from './svgs/cart-box.svg';
+import NotesIcon from './svgs/notes.svg';
+import BellIcon from './svgs/bellImage.svg';
+import greenTick from './svgs/greenTick.svg';
+import BlueInfo from './svgs/blueInfo.svg';
+import ActiveIcon from './svgs/activeTick.svg';
+import InactiveIcon from './svgs/InactiveTick.svg';
+import SuccessfulKycMsgIcon from './svgs/successfulKycIcon.svg';
+import WarningRed from './svgs/warning-red.svg';
+import ErrorScreenImageV2 from './svgs/error-screen-v2.svg';
+import Restricted from './svgs/restricted.svg';
+import CheckGreenIcon from './svgs/tick_done_check.svg';
+import ListView from './svgs/list_view.svg';
+import GridView from './svgs/grid_view.svg';
+import ErrorIconRed from './svgs/error-icon-red.svg';
+import ChantIconBlack from './svgs/chat-black.svg';
+import CartIconWhite from './svgs/cart-icon-white.svg';
+import ViewToggleDisabled from './svgs/title-view-disabled.svg';
+import EmptySearch from './svgs/empty-search.svg';
+import EmptyCart from './svgs/empty-cart.svg';
+import CloseIconBlack from './svgs/close-icon-black.svg';
+import VideoPlayIcon from './svgs/video-play.svg';
 export const SVGS = {
   ZonoFiSmallLogo: ZonoFiSmallLogo,
   ZonoFieldCollectionLogo: ZonoFieldCollection,
@@ -113,7 +146,9 @@ export const SVGS = {
   CreditedArrowTransaction: CreditedArrowTransaction,
   DebitedArrowTransaction: DebitedArrowTransaction,
   ErrorSVG: ErrorSVG,
+  EmptySearch: EmptySearch,
   ErrorScreenImage: ErrorScreenImage,
+  EmptyCart: EmptyCart,
   Share: Share,
   UserLogin: UserLogin,
   Promo: Promo,
@@ -168,6 +203,37 @@ export const SVGS = {
   LeftArrowBlack,
   PlusPrimaryCyan,
   MinusPrimaryCyan,
+  Camera,
+  Cart,
+  ListView: ListView,
+  GridView: GridView,
+  Search,
+  CameraBlue,
+  DeleteRed,
+  ImageScanActive,
+  ImageScanInActive,
+  ImageAddActive,
+  ImageAddInactive,
+  ImageUploadCharacter,
+  PlusIconBlue,
+  CartBox,
+  NotesIcon,
+  BellIcon,
+  greenTick,
+  BlueInfo,
+  InactiveIcon,
+  ActiveIcon,
+  SuccessfulKycMsgIcon,
+  WarningRed,
+  ErrorScreenImageV2,
+  Restricted,
+  CheckGreenIcon,
+  ErrorIconRed,
+  ChantIconBlack,
+  CartIconWhite,
+  ViewToggleDisabled,
+  CloseIconBlack,
+  VideoPlayIcon,
 };
 
 export const PNGS = {
@@ -176,6 +242,7 @@ export const PNGS = {
   Offer3: Offer3,
   Offer4: Offer4,
   Gpay: Gpay,
+  Kyc: Kyc,
 };
 
 export const ICONS = {

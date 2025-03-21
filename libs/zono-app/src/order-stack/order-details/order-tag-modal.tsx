@@ -14,7 +14,12 @@ import {
   useLazyTagListQuery,
 } from '@zonofi/seller-rtk-store';
 import React from 'react';
-import { ScrollView, TouchableOpacity, View } from 'react-native';
+import {
+  ActivityIndicator,
+  ScrollView,
+  TouchableOpacity,
+  View,
+} from 'react-native';
 import Icon from 'react-native-easy-icon';
 import { Divider } from 'react-native-paper';
 import { SVGS } from '../../assets';
@@ -45,8 +50,17 @@ export const OrderTagModal = React.forwardRef<BottomSheetModal, Props>(
 
     const [applyTag, applyTagRes] = useApplyTagMutation();
 
+    const isTagLoading = React.useMemo(
+      () =>
+        fetchTagRes.isFetching ||
+        fetchTagRes.isLoading ||
+        createTagRes.isLoading ||
+        applyTagRes.isLoading,
+      [fetchTagRes, createTagRes, applyTagRes]
+    );
+
     // state variables
-    const searchKey = useAppSelector(getSearchKey);
+    const searchKey = useAppSelector(getSearchKey) || '';
     const userData = useAppSelector(getUserData);
     const workspaceId = useAppSelector(getWorkspaceId);
     const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
@@ -83,18 +97,10 @@ export const OrderTagModal = React.forwardRef<BottomSheetModal, Props>(
 
     const onCreateNewTag = (tagName: string) => {
       createTag({
-        workspaceId: sellerWorkspaceId,
-        sellerWorkspaceId: sellerWorkspaceId,
+        workspaceId: sellerWorkspaceId || workspaceId,
+        sellerWorkspaceId: sellerWorkspaceId || workspaceId,
         name: tagName,
-      });
-    };
-
-    const onDeleteTag = (tagId: number) => {
-      createTag({
-        workspaceId: sellerWorkspaceId,
-        sellerWorkspaceId: sellerWorkspaceId,
-        id: tagId,
-        isArchived: true,
+        isStatic: true,
       });
     };
 
@@ -183,13 +189,13 @@ export const OrderTagModal = React.forwardRef<BottomSheetModal, Props>(
             (sTag) => sTag.id !== curTagId
           );
           setSelectedTags(filterSTag);
-          setUnSelectedTags((prev) => [curTag, ...prev]);
+          if (curTag) setUnSelectedTags((prev) => [curTag, ...prev]);
         } else {
           const filterUnTag = unSelectedTags.filter(
             (sTag) => sTag.id !== curTagId
           );
           setUnSelectedTags(filterUnTag);
-          setSelectedTags((prev) => [curTag, ...prev]);
+          if (curTag) setSelectedTags((prev) => [curTag, ...prev]);
         }
       }
     }, [applyTagRes]);
@@ -248,6 +254,7 @@ export const OrderTagModal = React.forwardRef<BottomSheetModal, Props>(
         snapPoints={snapPoints}
         onBackdropPress={onClose}
         enablePanDownToClose={false}
+        activeOffsetY={[-300, 300]}
       >
         <View
           style={[
@@ -271,11 +278,15 @@ export const OrderTagModal = React.forwardRef<BottomSheetModal, Props>(
                 globalStyles.mH20,
               ]}
             >
-              <TouchableOpacity onPress={onClose}>
+              <TouchableOpacity onPress={onClose} disabled={isTagLoading}>
                 <Text
                   style={[
                     globalStyles.ttHovesDemiBold16,
-                    { color: colors['lightTheme'].brandiesBlue },
+                    {
+                      color: isTagLoading
+                        ? colors['lightTheme'].grey
+                        : colors['lightTheme'].brandiesBlue,
+                    },
                   ]}
                 >
                   {Strings.CLOSE}
@@ -291,15 +302,21 @@ export const OrderTagModal = React.forwardRef<BottomSheetModal, Props>(
               >
                 {Strings.ADD_TAG}
               </Text>
-              <TouchableOpacity onPress={onClose}>
-                <Text
-                  style={[
-                    globalStyles.ttHovesDemiBold16,
-                    { color: colors['lightTheme'].brandiesBlue },
-                  ]}
-                >
-                  {Strings.DONE}
-                </Text>
+              <TouchableOpacity onPress={onClose} disabled={isTagLoading}>
+                {isTagLoading ? (
+                  <ActivityIndicator
+                    color={colors['lightTheme'].brandiesBlue}
+                  />
+                ) : (
+                  <Text
+                    style={[
+                      globalStyles.ttHovesDemiBold16,
+                      { color: colors['lightTheme'].brandiesBlue },
+                    ]}
+                  >
+                    {Strings.DONE}
+                  </Text>
+                )}
               </TouchableOpacity>
             </View>
             <AnimatedSearchBar
@@ -310,9 +327,7 @@ export const OrderTagModal = React.forwardRef<BottomSheetModal, Props>(
               recentSearchType={RecentSearchTypes.TAGS}
             />
           </View>
-          {isTagsEmpty ? (
-            <EmptyTagView canTagsEdit={false} />
-          ) : isSearchNotFound ? (
+          {isTagsEmpty || isSearchNotFound ? (
             <EmptyTagView
               canTagsEdit={canTagsEdit}
               onPress={() => onCreateNewTag(searchKey)}
@@ -386,7 +401,7 @@ const EmptyTagView: React.FC<EmptyTagViewProps> = ({
       >
         {Strings.No_TAG_RESULT_MATCH}
       </Text>
-      {canTagsEdit && (
+      {canTagsEdit && !!value && (
         <TouchableOpacity
           onPress={onPress}
           style={[
@@ -406,7 +421,9 @@ const EmptyTagView: React.FC<EmptyTagViewProps> = ({
                 color: colors['lightTheme'].black,
               },
             ]}
-          >{`Create "${value}"`}</Text>
+          >
+            {Strings.CREATE_X.replace('X', value)}
+          </Text>
         </TouchableOpacity>
       )}
     </View>

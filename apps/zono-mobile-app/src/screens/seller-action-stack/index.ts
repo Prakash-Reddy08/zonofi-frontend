@@ -6,4 +6,5 @@ export * from './send-ledger';
 export * from './send-campaign';
 export * from './price-list';
 export * from './collect-payment';
-export * from  './add-product';
+export * from './add-product';
+export * from './dispatch';

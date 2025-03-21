@@ -12,10 +12,11 @@ import {
   LedgerView,
   GradientButton,
   ZONOAPPROUTES,
-  ErrorVariants,
+  DatePickerModal,
 } from '@zonofi/zono-app';
 import moment from 'moment';
 import {
+  ErrorVariants,
   PartyAccountBook,
   dispatch,
   getCurrentChannel,
@@ -24,7 +25,6 @@ import {
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import { SellerActionStackNavProps } from '@zonofi/zono-app';
-import { DatePickerModal } from 'react-native-paper-dates';
 import { usePublishMessage } from '@zonofi/chats-common';
 import uuid from 'react-native-uuid';
 
@@ -203,7 +203,6 @@ export const SendLedgerScreen: React.FC<
           ...globalStyles.pB100,
         }}
         shimmerWidth={ACTUAL_WIDTH * 0.9}
-        chipsRequired={false}
         screen="thread"
         onLedgerListUpdate={onLedgerListUpdate}
       />

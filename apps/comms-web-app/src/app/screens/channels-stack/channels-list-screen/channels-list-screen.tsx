@@ -4,7 +4,7 @@ import { ChannelsListLeftContainer } from '../index';
 import { ConversationView } from '../../conversation/conversation-view';
 import {
   AddChannelMembers,
-  ChannelDetailsDrawer,
+  ChannelDetailsDrawerV2,
   ChannelInviteAcceptModal,
   SyncWAppGroups,
 } from '@zonofi/comms-channels-stack';
@@ -79,13 +79,18 @@ export const ChannelsListScreen: React.FC = () => {
         tabSelection={tabSelection}
         variant="channel"
       />
-      <ChannelDetailsDrawer
+      {/* <ChannelDetailsDrawer
         open={detailsDrawerState && !openModal}
         onClose={() => setDetailsDrawerState(false)}
         onOpenAddChannelMembers={(val: string) => {
           setTabSelection(val);
           setOpenModal(true);
         }}
+          /> */}
+      <ChannelDetailsDrawerV2
+        openChannelDetails={detailsDrawerState && !openModal}
+        setOpenChannelDetails={setDetailsDrawerState}
+        screen="channel"
       />
       {actionToastData.visibility && (
         <MultiToast

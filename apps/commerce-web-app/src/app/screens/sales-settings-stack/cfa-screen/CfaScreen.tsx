@@ -391,7 +391,7 @@ export const CfaScreen: React.FC = () => {
       open: true,
       type: 'edit',
     });
-    cfaDetailsAPI({cfaId:selectedCFAId, workspaceId: workspaceId});
+    cfaDetailsAPI({ cfaId: selectedCFAId, workspaceId: workspaceId });
   };
 
   const isUserPermittedToCreateCFAs = useGetIsUserPermitted(['cfa_write']);
@@ -422,10 +422,10 @@ export const CfaScreen: React.FC = () => {
           pagination={{
             startRecord: response?.data?.startRecord ?? 0,
             endRecord: response?.data?.endRecord ?? 0,
-            totalRecords: response.data?.totalRecords ?? 0,
+            totalRecords: response.data?.totalCount ?? 0,
             setPageNo: setPageNo,
             pageNo: pageNo,
-            lastPage: Math.ceil(response?.data?.totalRecords / pageDetails),
+            lastPage: Math.ceil(response?.data?.totalCount / pageDetails),
             setPageSize: onSelectPage,
             pageSize: pageDetails,
           }}
@@ -458,7 +458,7 @@ export const CfaScreen: React.FC = () => {
         >
           <TableSkeleton columnCount={5} />
         </View>
-      ) : response?.data?.totalRecords > 0 ? (
+      ) : response?.data?.totalCount > 0 ? (
         <CfaList
           onOpenDrawer={onOpenDrawer}
           data={

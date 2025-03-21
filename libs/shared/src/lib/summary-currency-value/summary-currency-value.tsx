@@ -1,17 +1,25 @@
 import React, { useContext } from 'react';
-import { getCalculatedAmount, getFormattedAmount } from '@zonofi/common';
 import { globalStyles } from '../styles/global-style';
 import { TogglePopUp } from '../toggle-pop-up/toggle-pop-up';
 import { ThemeContext } from '../contexts/ThemeContext';
+import { isNull, isUndefined } from 'lodash';
+import { currencyFormat, currencyFormatNotation } from '@zonofi/common';
 
-interface  SummaryCurrencyValue {
-  value: any, 
-  popupLabel: string
+interface SummaryCurrencyValue {
+  value: any;
+  popupLabel: string;
 }
+
+const getAmountFormatted = (amt?: number | null) => {
+  if (!isUndefined(amt) && !isNull(amt) && isFinite(amt)) {
+    return currencyFormat.format(amt);
+  }
+  return '₹0';
+};
 
 export const SummaryCurrencyValue: React.FC<SummaryCurrencyValue> = ({
   value,
-  popupLabel
+  popupLabel,
 }) => {
   const { theme } = useContext(ThemeContext);
 
@@ -19,17 +27,17 @@ export const SummaryCurrencyValue: React.FC<SummaryCurrencyValue> = ({
     <div
       style={{ ...globalStyles.flexRowAlCenter, ...globalStyles.displayFlex }}
     >
-      <div
+      <span
         style={{
           ...theme.fontConfig.semiBold,
-          ...globalStyles.font20,
         }}
+        className=" seller-font-size-heading-large"
       >
-        {getCalculatedAmount(value ? value?.toString() : '0')}
-      </div>
+        {currencyFormatNotation?.format(value ? value?.toString() : '0')}
+      </span>
       <TogglePopUp
         heading={popupLabel}
-        value={getFormattedAmount(value) ?? '0'}
+        value={getAmountFormatted(value) ?? '0'}
       />
     </div>
   );

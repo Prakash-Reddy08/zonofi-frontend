@@ -2,6 +2,7 @@ import React from 'react';
 import { colors, displayDateTime, theme } from '@zonofi/common';
 import Icon from 'react-native-easy-icon';
 import {
+  BannerTypeKeys,
   ChatSVGS,
   FileParams,
   MessageTemplateProps,
@@ -22,6 +23,9 @@ import { MessageTag } from './message-tag';
 import { MessageBody } from './message-body';
 import { isUndefined } from 'lodash';
 import { Divider } from 'react-native-paper';
+import { Banner } from './banner';
+import { TrackEventType } from '@zonofi/seller-rtk-store';
+import { TouchableEvent } from '../touchable-event';
 
 interface MessageTemplateNativeProps extends MessageTemplateProps {
   onLongPress: () => void;
@@ -52,6 +56,9 @@ const MessageTemplateView: React.FC<MessageTemplateNativeProps> = ({
     repliedForMessage,
     tag,
     actionButton,
+    bannerData,
+    failedToSend,
+    waConfigName,
   } = useGetMessageData(envelope);
 
   const { messageCount, getMessageCount } = useGetTotalMessageCount();
@@ -65,6 +72,7 @@ const MessageTemplateView: React.FC<MessageTemplateNativeProps> = ({
 
   const renderedComponents = useRenderComponent(
     template,
+    bannerData,
     TemplateComponents(variant, onLongPress)
   );
 
@@ -72,7 +80,11 @@ const MessageTemplateView: React.FC<MessageTemplateNativeProps> = ({
     <View
       style={[
         styles.container,
-        { backgroundColor: msgTheme.background[variant] },
+        {
+          backgroundColor: failedToSend
+            ? msgTheme.background.failure
+            : msgTheme.background[variant],
+        },
       ]}
     >
       <View style={styles.subContainer}>
@@ -98,7 +110,7 @@ const MessageTemplateView: React.FC<MessageTemplateNativeProps> = ({
           <ReplyView envelope={repliedForMessage} scrollToItem={scrollToItem} />
         )}
         <MessageTag text={tag} />
-        {renderedComponents}
+        <View style={{ paddingVertical: 4 }}>{renderedComponents}</View>
         {actionButton && (
           <TouchableOpacity
             onPress={actionButton?.onPress}
@@ -136,8 +148,20 @@ const MessageTemplateView: React.FC<MessageTemplateNativeProps> = ({
             />
           </TouchableOpacity>
         )}
+        {variant === 'sender' && failedToSend && (
+          <View style={[conversationStyles.flexRowAlCenter, styles.failed]}>
+            <ChatSVGS.WarningRed
+              // @ts-ignore
+              height={8}
+              width={8}
+            />
+            <Text style={[chatStyles.fontRegular10Failure]}>
+              Failed to send
+            </Text>
+          </View>
+        )}
         <View style={[conversationStyles.flexRowAlCenter]}>
-          {variant === 'sender' && (
+          {/* {variant === 'sender' && (
             <>
               <ChatSVGS.Eye
                 // @ts-ignore
@@ -155,8 +179,20 @@ const MessageTemplateView: React.FC<MessageTemplateNativeProps> = ({
                 color={theme.text.secondary}
               />
             </>
-          )}
+          )} */}
           <Text style={[chatStyles.fontRegular10Secondary]}>{msgTime}</Text>
+          {variant === 'receiver' && (
+            <Text style={[chatStyles.fontRegular10Secondary]}>
+              {' | '}
+              <Icon
+                type="feather"
+                name="arrow-down-right"
+                color={theme.text.secondary}
+                size={14}
+              />
+              {waConfigName}
+            </Text>
+          )}
         </View>
         {buttons.map(
           ({
@@ -166,11 +202,14 @@ const MessageTemplateView: React.FC<MessageTemplateNativeProps> = ({
             disabled = false,
           }) => {
             return (
-              <TouchableOpacity
+              <TouchableEvent
                 style={[
                   conversationStyles.flexRowAlCenterJcCenter,
                   styles.actionButton,
                 ]}
+                eventType={
+                  text.toLowerCase().replace(/ /g, '_') as TrackEventType
+                }
                 onPress={onPress}
                 disabled={disabled}
               >
@@ -182,7 +221,7 @@ const MessageTemplateView: React.FC<MessageTemplateNativeProps> = ({
                 >
                   {text}
                 </Text>
-              </TouchableOpacity>
+              </TouchableEvent>
             );
           }
         )}
@@ -286,6 +325,10 @@ const TemplateComponents = (
       ))}
     </View>
   ),
+  banner: (type: string, text: string) => (
+    <Banner type={type as BannerTypeKeys} timetoken={text} />
+  ),
+  button: (_x: string, _y: string) => null,
 });
 
 export const styles = StyleSheet.create({
@@ -340,6 +383,10 @@ export const styles = StyleSheet.create({
   },
   redirectIcon: {
     marginTop: 2,
+  },
+  failed: {
+    paddingVertical: 4,
+    gap: 4,
   },
 });
 

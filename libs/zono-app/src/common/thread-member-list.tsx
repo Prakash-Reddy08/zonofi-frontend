@@ -1,12 +1,13 @@
 import React from 'react';
 import { View, TouchableOpacity } from 'react-native';
 import { colors, globalStyles } from '../styles';
-import { Avatar, ListShimmerLoader, SectionList } from '.';
+import { Avatar, ListShimmerLoader, SectionList, TouchableEvent } from '.';
 import Icon from 'react-native-easy-icon';
 import Animated, { SlideInDown, SlideOutDown } from 'react-native-reanimated';
 import { ACTUAL_HEIGHT, ACTUAL_WIDTH } from '../constants';
 import { isEmpty } from 'lodash';
 import { Text } from './text';
+import { TrackEventType } from '@zonofi/seller-rtk-store';
 
 export interface ThreadMemberItem {
   id: string;
@@ -47,10 +48,11 @@ export const ThreadMemberList: React.FC<ThreadMemberProps> = React.memo(
       const selected = selectedIds?.includes(id);
       return (
         <>
-          <TouchableOpacity
+          <TouchableEvent
             disabled={disabled}
             activeOpacity={0.8}
             onPress={() => onItemPress(id, name)}
+            eventType={TrackEventType.SELECT_MEMBER_FROM_LIST}
           >
             <View
               style={[
@@ -88,7 +90,10 @@ export const ThreadMemberList: React.FC<ThreadMemberProps> = React.memo(
                   <Text
                     style={[
                       globalStyles.ttHovesMedium16,
-                      { color: colors['lightTheme'].primaryTextBlack },
+                      {
+                        color: colors['lightTheme'].primaryTextBlack,
+                        maxWidth: ACTUAL_WIDTH * 0.65,
+                      },
                     ]}
                   >
                     {name}
@@ -118,7 +123,7 @@ export const ThreadMemberList: React.FC<ThreadMemberProps> = React.memo(
                 />
               </View>
             </View>
-          </TouchableOpacity>
+          </TouchableEvent>
           {isLast && <View style={[globalStyles.pB20]} />}
         </>
       );

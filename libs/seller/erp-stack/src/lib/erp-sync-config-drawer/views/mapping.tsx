@@ -179,7 +179,7 @@ export const Mapping: React.FC<MappingProps> = ({ onMappingComplete }) => {
     let temp = [...listData];
 
     temp = temp?.map((i) => {
-      if (i?.required && !i?.selectedFileColumn) {
+      if (i?.required && isEmpty(i?.selectedFileColumn?.value)) {
         requiredFieldsMapped = false;
         return { ...i, error: true };
       }
@@ -366,6 +366,13 @@ export const Mapping: React.FC<MappingProps> = ({ onMappingComplete }) => {
               <ListItemText
                 disableTypography
                 primary={'Ledger Master'}
+                sx={{ margin: 0 }}
+              />
+            </MenuItem>
+            <MenuItem key={'pricelist'} value={'PriceList'}>
+              <ListItemText
+                disableTypography
+                primary={'Price List'}
                 sx={{ margin: 0 }}
               />
             </MenuItem>

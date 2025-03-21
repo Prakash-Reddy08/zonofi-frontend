@@ -1,77 +1,73 @@
+import React, { Ref, forwardRef, useEffect } from 'react';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import {
-  BooleanInputItemOptions,
+  BooleanFilterKeys,
   ChannelTypeEnum,
   EntityType,
-  ListInputItemOptions,
+  MobileSiftScreen,
+  dispatch,
   getWorkspaceId,
   store,
+  updateMobileFiltersByScreen,
   useGetThreadFiltersMutation,
 } from '@zonofi/seller-rtk-store';
-import React, { Ref, forwardRef, useEffect } from 'react';
 import { FeedsModal } from '../bottom-navigation-stack';
-import { RNSmartFilter } from '../smart-filter';
-import { ThreadScreenModalRef, ThreadsTab } from '../types';
+import { SmartFilter } from '../smart-filter';
+import { SmartFilterRef, ThreadScreenModalRef } from '../types';
+import { useNavigation } from '@react-navigation/native';
+import { ActiveCheckInModal } from '../sales-stack';
+import { Toast } from '../common';
 
 interface ThreadsModalGroupProps {
-  isSales: boolean;
-  navigation: any;
-  selectedTab: number;
+  filterScreen?: MobileSiftScreen;
 }
 
 export const ThreadsModalGroup = forwardRef(
-  (props: ThreadsModalGroupProps, ref: Ref<ThreadScreenModalRef>) => {
-    const { isSales, navigation, selectedTab } = props;
-
+  (
+    {
+      filterScreen = MobileSiftScreen.CUSTOMER_THREADS,
+    }: ThreadsModalGroupProps,
+    ref: Ref<ThreadScreenModalRef>
+  ) => {
+    const navigation = useNavigation();
     const feedsModalRef = React.useRef<BottomSheetModal>(null);
-    const filterRef = React.useRef<BottomSheetModal>(null);
+    const filterRef = React.useRef<SmartFilterRef>(null);
+    const addCustomerModalRef = React.useRef<BottomSheetModal>(null);
+    const activeCheckInModalRef = React.useRef<BottomSheetModal>(null);
 
     const [fetchThreadFilters] = useGetThreadFiltersMutation();
     const workspaceId = getWorkspaceId(store.getState());
 
     useEffect(() => {
+      dispatch(
+        updateMobileFiltersByScreen({
+          screen: filterScreen,
+          loading: true,
+          filter: {},
+        })
+      );
       const channelType =
-        selectedTab === ThreadsTab.CUSTOMER
-          ? 'C'
-          : selectedTab === ThreadsTab.ISSUE
+        filterScreen === MobileSiftScreen.ISSUE_THREADS
           ? ChannelTypeEnum.ISSUETHREAD
-          : ChannelTypeEnum.GROUPTHREAD;
-      if (selectedTab !== ThreadsTab.CHANNEL) {
-        fetchThreadFilters({
-          workspaceId,
-          body: {
-            channelType,
-          },
-          params: {
-            sellerWorkspaceId: workspaceId,
-          },
-        });
-      }
-    }, [selectedTab]);
+          : 'C';
+
+      fetchThreadFilters({
+        workspaceId,
+        body: {
+          channelType,
+        },
+        params: {
+          sellerWorkspaceId: workspaceId,
+        },
+      });
+    }, [filterScreen]);
 
     React.useImperativeHandle(ref, () => ({
       onShowFeedsModal: () => feedsModalRef?.current?.present(),
-      onShowFilterModal: () => filterRef?.current?.present(),
+      onShowFilterModal: () => filterRef?.current?.openFilterModal(),
+      onOpenAddCustomerModal: () => addCustomerModalRef?.current?.present(),
+      onOpenActiveCheckInModal: () => activeCheckInModalRef?.current?.present(),
     }));
-
-    const listInputItemOptions = React.useMemo(
-      () =>
-        selectedTab === ThreadsTab.CUSTOMER
-          ? [
-              ListInputItemOptions.threadCfa,
-              ListInputItemOptions.threadTeamMembers,
-              ListInputItemOptions.threadStatus,
-              ListInputItemOptions.threadDivision,
-            ]
-          : selectedTab === ThreadsTab.ISSUE
-          ? [
-              ListInputItemOptions.issueType,
-              ListInputItemOptions.customers,
-              ListInputItemOptions.threadTeamMembers,
-            ]
-          : [],
-      [selectedTab]
-    );
 
     return (
       <>
@@ -80,11 +76,13 @@ export const ThreadsModalGroup = forwardRef(
           entityTypes={[EntityType.Order, EntityType.Claim]}
           navigation={navigation}
         />
-        <RNSmartFilter
+        <SmartFilter
           ref={filterRef}
-          booleanInputItemOptions={[BooleanInputItemOptions.UnreadMessages]}
-          listInputItemOptions={listInputItemOptions}
+          screen={filterScreen}
+          booleanFilterFields={[BooleanFilterKeys.UnreadMessages]}
         />
+        <ActiveCheckInModal ref={activeCheckInModalRef} variant="threads" />
+        <Toast />
       </>
     );
   }

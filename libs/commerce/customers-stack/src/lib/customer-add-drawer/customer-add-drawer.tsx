@@ -18,6 +18,9 @@ import {
   useCreateCustomerMutation,
   useLazyGetAllStatesQuery,
   useLazyGetDivisionsQuery,
+  useAddCustomersMutation,
+  LanguageCode,
+  LanguageLabel,
 } from '@zonofi/seller-rtk-store';
 import { useDrawer } from '@zonofi/seller-utilities';
 import dayjs from 'dayjs';
@@ -40,6 +43,7 @@ interface CustomerAddDrawerProps {
   currentBulkEdit?: CustomerFormDetails;
   handleBulkEdit?: (val: any) => any;
 }
+
 
 export const CustomerAddDrawer: React.FC<CustomerAddDrawerProps> = ({
   isOpenDrawer,
@@ -84,6 +88,10 @@ export const CustomerAddDrawer: React.FC<CustomerAddDrawerProps> = ({
       shippingAddress1: '',
       shippingAddress2: '',
       shippingPin: '',
+      languageCode: {
+        label: '',
+        value: '',
+      },
       shippingCity: '',
       shippingState: {
         label: '',
@@ -119,6 +127,17 @@ export const CustomerAddDrawer: React.FC<CustomerAddDrawerProps> = ({
     }[]
   >([]);
 
+  const languageCodeOptions = [
+    {
+      value: LanguageCode.ENGLISH,
+      label: LanguageLabel.ENGLISH,
+    },
+    {
+      value: LanguageCode.HINDI,
+      label: LanguageLabel.HINDI,
+    },
+  ];
+
   const [divisionDropdownOptions, setDivisionDropdownOptions] = useState<
     { value: string; label: string }[]
   >([]);
@@ -126,6 +145,8 @@ export const CustomerAddDrawer: React.FC<CustomerAddDrawerProps> = ({
   const [getStatesAPI, getStatesAPIResponse] = useLazyGetAllStatesQuery();
   const [createCustomerAPI, createCustomerAPIResponse] =
     useCreateCustomerMutation();
+  const [createCustomersAPI, createCustomersAPIResponse] =
+    useAddCustomersMutation();
   const [divisionsAPI, divisionsAPIResponse] = useLazyGetDivisionsQuery();
 
   const workspaceId = useAppSelector(getWorkspaceId);
@@ -230,6 +251,7 @@ export const CustomerAddDrawer: React.FC<CustomerAddDrawerProps> = ({
   const dropdownOptions = {
     state: stateOptions,
     shippingState: shippingStateOptions,
+    languageCode: languageCodeOptions,
   };
 
   const onChangeDropdown = (e: SelectChangeEvent<string>, name: string) => {
@@ -341,6 +363,7 @@ export const CustomerAddDrawer: React.FC<CustomerAddDrawerProps> = ({
     dropdownOptions: {
       state: dropdownOptions?.state,
       shippingState: dropdownOptions?.shippingState,
+      languageCode: dropdownOptions?.languageCode,
     },
     onOpenDropdown: {
       state: onOpenStatesDropdown,
@@ -451,51 +474,84 @@ export const CustomerAddDrawer: React.FC<CustomerAddDrawerProps> = ({
       });
     }
 
+    function cleanObject(obj: any): any {
+      if (!_.isPlainObject(obj)) return obj;
+
+      return Object.entries(obj).reduce((acc, [key, value]) => {
+        if (_.isPlainObject(value)) {
+          const cleanedValue = cleanObject(value);
+          if (!_.isEmpty(cleanedValue)) {
+            acc[key] = cleanedValue;
+          }
+        } else if (!_.isNil(value) && value !== '') {
+          acc[key] = value;
+        }
+        return acc;
+      }, {} as Record<string, any>);
+    }
+
     let newCustomer: CreateCustomerRequest = {
       senderWorkspaceId: workspaceId,
       phone: '091' + customerDetails?.mobile,
-      phone2: '091' + customerDetails?.mobile2,
+      phone2: customerDetails?.mobile2
+        ? '091' + customerDetails?.mobile2
+        : undefined,
+     
+
       customerDetails: {
         name: customerDetails?.name,
         companyName: customerDetails?.firmName,
         telephone: '091' + customerDetails?.mobile,
         email: customerDetails?.email,
         CSTNumber: customerDetails?.cst,
+        languageCode: customerDetails?.languageCode?.value ?? 'en',
         gstin: customerDetails?.gst,
-        ...(!_.isEmpty(customerDetails?.dlNumber)
+        physicalAddress: {
+          address1: customerDetails?.address1 || '',
+          address2: customerDetails?.address2 || '',
+        },
+        ...(customerDetails?.dlNumber
           ? { dlNumber: customerDetails?.dlNumber }
           : {}),
-        ...(!_.isEmpty(customerDetails?.dlExpiry) &&
-        !_.isNull(customerDetails?.dlExpiry) &&
-        !_.isUndefined(customerDetails?.dlExpiry)
+        ...(customerDetails?.dlExpiry
           ? {
-              dlExpiry: dayjs(customerDetails?.dlExpiry, 'DD/MM/YYYY').format(
+              dlExpiry: dayjs(customerDetails.dlExpiry, 'DD/MM/YYYY').format(
                 'YYYY-MM-DD'
               ),
             }
           : {}),
-        distributorCode: customerDetails?.code,
-        physicalAddress: {
-          address1: customerDetails?.address1,
-          address2: customerDetails?.address2,
-        },
-        shippingAddress: {
-          shippingAddress1: customerDetails?.shippingAddress1,
-          shippingAddress2: customerDetails?.shippingAddress2,
-          city: customerDetails?.shippingCity,
-          state: customerDetails?.shippingState?.label,
-          countryCode: customerDetails?.shippingCountry,
-          pincode: customerDetails?.shippingPin,
-        },
+        customerCode: customerDetails?.code,
+        ...(customerDetails?.address1 && {
+          physicalAddress: {
+            address1: customerDetails.address1 || '',
+            address2: customerDetails.address2 || '',
+          },
+        }),
+        ...((customerDetails?.shippingAddress1 ||
+          customerDetails?.shippingPin) && {
+          shippingAddress: {
+            shippingAddress1: customerDetails?.shippingAddress1 || '',
+            shippingAddress2: customerDetails?.shippingAddress2 || '',
+            city: customerDetails?.shippingCity || '',
+            state: customerDetails?.shippingState?.label || '',
+            countryCode: customerDetails?.shippingCountry || '',
+            pincode: customerDetails?.shippingPin || '',
+          },
+        }),
         postalCode: customerDetails?.pin,
         stateCode: customerDetails?.state?.value,
         countryCode: 'IN',
         cityName: customerDetails?.city,
-        grossCreditLimit: Number(customerDetails?.creditLimit),
-        creditLimitPeriod: Number(customerDetails?.creditLimitPeriod),
+        grossCreditLimit: customerDetails?.creditLimit
+          ? Number(customerDetails.creditLimit)
+          : undefined,
+        creditLimitPeriod: customerDetails?.creditLimitPeriod
+          ? Number(customerDetails.creditLimitPeriod)
+          : undefined,
       },
-      cfa: cfa,
+      ...(cfa && cfa.length > 0 && { cfa: cfa }),
     };
+
     if (customerDetails?.id !== '') {
       newCustomer = {
         ...newCustomer,
@@ -506,10 +562,18 @@ export const CustomerAddDrawer: React.FC<CustomerAddDrawerProps> = ({
         },
       };
     }
-    createCustomerAPI({
-      workspaceId: workspaceId,
-      body: newCustomer,
-    });
+    newCustomer = cleanObject(newCustomer);
+
+    // createCustomerAPI({
+    //   workspaceId: workspaceId,
+    //   body: newCustomer,
+    // });
+
+    const payload = {
+      sellerWorkspaceId: workspaceId,
+      customers: [newCustomer],
+    };
+    createCustomersAPI(payload);
   };
 
   const onBulkEditSave = () => {
@@ -638,6 +702,10 @@ export const CustomerAddDrawer: React.FC<CustomerAddDrawerProps> = ({
         cfa: details?.cfa || [],
         division: divisions || [],
         shippingSameAsPhysical: false,
+        languageCode: {
+          label: details?.languageCode === LanguageCode.ENGLISH ? LanguageLabel.ENGLISH : LanguageLabel.HINDI,
+          value: details?.languageCode 
+        },
       });
     }
   }, [customerDetailsResponse, getCustomerDetailsIsLoading]);
@@ -674,8 +742,12 @@ export const CustomerAddDrawer: React.FC<CustomerAddDrawerProps> = ({
   }, [getStatesAPIResponse]);
 
   useEffect(() => {
-    if (createCustomerAPIResponse?.isSuccess) {
-      if (createCustomerAPIResponse?.data?.status === 'created') {
+    if (createCustomersAPIResponse?.isSuccess) {
+      console.log(createCustomersAPIResponse, 'return the customerApi');
+      if (
+        createCustomersAPIResponse?.data?.message ===
+        'All operations successful'
+      ) {
         if (customerDetails?.id) {
           dispatch(
             showToast({
@@ -697,14 +769,20 @@ export const CustomerAddDrawer: React.FC<CustomerAddDrawerProps> = ({
         }
         onCloseAddCustomerDrawer(true);
         setFormEdited(false);
+      }else if (createCustomersAPIResponse?.data?.errors[0]?.message){
+        setErrorModal({
+          show: true,
+          message: createCustomersAPIResponse?.data?.errors[0]?.message,
+        });
       }
-    } else if (createCustomerAPIResponse?.isError) {
+    } else if (createCustomersAPIResponse?.isError) {
+      console.log(createCustomersAPIResponse?.isError, 'return the error');
       setErrorModal({
         show: true,
-        message: (createCustomerAPIResponse?.error as any)?.data?.message,
+        message: createCustomersAPIResponse?.data?.message,
       });
     }
-  }, [createCustomerAPIResponse]);
+  }, [createCustomersAPIResponse]);
 
   useEffect(() => {
     if (divisionsAPIResponse?.isSuccess) {

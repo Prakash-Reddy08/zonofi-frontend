@@ -2,7 +2,42 @@
   .MuiFormControl-root {
     .MuiInputBase-root {
       width: 100%;
+      display: flex;
+      align-items: center;
+      cursor: pointer;
+      font-family: 'Segoe-UI';
+      height: auto !important;
+      min-height: inherit;
       padding-right: 9px !important;
+      .MuiAutocomplete-input {
+        cursor: pointer;
+        min-width: inherit !important;
+        max-width: inherit !important;
+      }
     }
   }
+  .css-2xibw8-MuiInputBase-root-MuiOutlinedInput-root:hover {
+    border: 1px solid #000;
+  }
+
+  .css-wjsjww-MuiChip-label {
+    padding-left: 6px;
+    padding-right: 4px;
+  }
+}
+.css-10frzeb-MuiAutocomplete-root
+  .MuiAutocomplete-inputRoot
+  .MuiAutocomplete-input {
+  min-width: inherit !important;
+}
+.custom-placeholder::placeholder {
+  color: #bfc0c2;
+  opacity: 1;
+  font-size: 14px;
+  font-family: 'Segoe UI';
+}
+.MuiAutocomplete-hasPopupIcon.MuiAutocomplete-hasClearIcon.css-10frzeb-MuiAutocomplete-root
+  .MuiOutlinedInput-root {
+  padding-top: 6px;
+  padding-bottom: 5px;
 }

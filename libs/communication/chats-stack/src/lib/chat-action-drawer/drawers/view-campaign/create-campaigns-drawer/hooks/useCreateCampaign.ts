@@ -1,0 +1,437 @@
+import {
+  CampaignActionType,
+  getWorkspace,
+  useAppSelector,
+  useCreateCampaignMutation,
+  useUpdateCampaignMutation,
+  useLazyGetCampaignDetailsQuery,
+  useLazyGetCampaignCustomersQuery,
+  useGetCampaignProductsMutation,
+  showToast,
+  dispatch,
+  ErrorVariants,
+  actionToastContent,
+  updateActionToastData,
+  MultiToastType,
+} from '@zonofi/seller-rtk-store';
+import React, { useEffect, useState } from 'react';
+import { CampaignDataProps } from '../CreateCampaignsDrawer';
+import { useNavigate, useSearchParams } from 'react-router-dom';
+import _ from 'lodash';
+import { Strings, getDocumentAsync, getFileSize } from '@zonofi/shared';
+import { checkIsValidFile } from '@zonofi/common';
+
+const steps = ['Details', 'Products', 'Customers'];
+interface CreareCampaignProps {
+  actionType: CampaignActionType;
+  onClose: () => void;
+  open: boolean;
+  setRecentAddedCustomerIds?: (ids: string[]) => void;
+  setRecentAddedProductIds?: (ids: string[]) => void;
+  setIsDetailsUpdated?: React.Dispatch<React.SetStateAction<boolean>>;
+  campaignId?: string;
+}
+
+export interface fileData {
+  uri: string;
+  type: string;
+  data: any;
+}
+
+const campaignInitialState: CampaignDataProps = {
+  customersIds: [],
+  selectedCampaignId: '',
+  draftCustomerIds: [],
+  productsIds: [],
+  assignedCustomerIds: [],
+  assignedProductIds: [],
+  assignedParsedCustomerIds: [],
+  campaignName: '',
+  campaignDescription: '',
+  templateDescription: '',
+  campaignType: 'ORDER',
+  productView: 'LIST',
+  uri: '',
+  imageUri: '',
+  uploadFile: undefined,
+  fileError: false,
+  publishNow: false,
+  whatsAddEnabled: false,
+  scheduleEnable: false,
+  messages: [],
+  AddId: '',
+  postId: '',
+  startDate: '',
+  endDate: '',
+  startTime: '',
+  endTime: '',
+  totalCustomers: 0,
+  productList: [],
+  dateError: '',
+};
+
+export const useCreateCampaign = (props: CreareCampaignProps) => {
+  const {
+    onClose,
+    actionType,
+    open,
+    setRecentAddedCustomerIds,
+    setRecentAddedProductIds,
+    setIsDetailsUpdated,
+    campaignId,
+  } = props;
+  const workspace = useAppSelector(getWorkspace);
+  const [currentStep, setCurrentStep] = useState<string>();
+  const [createCampaign, createCampaignResponse] = useCreateCampaignMutation();
+  const [getCampaign, getCampaignDetailsResponse] =
+    useLazyGetCampaignDetailsQuery();
+  const [openUploadModal, setOpenUploadModal] = useState(false);
+  const [fileUploaded, setFileUploaded] = useState(false);
+  const [campaignData, setCampaignData] =
+    useState<CampaignDataProps>(campaignInitialState);
+  const [warningModal, setWarningModal] = useState(false);
+  const [successModal, setSuccessModal] = useState(false);
+  const [uploadedFileDetails, setUploadedFileDetails] = useState<File>();
+  const [error, setError] = useState('');
+  const [base64Uri, setBase64Uri] = useState<string>('');
+  const [fileSize, setFileSize] = useState({ size: 0, unit: 'bytes' });
+  const [fileData, setFileData] = useState<fileData>({
+    uri: '',
+    type: '',
+    data: '',
+  });
+  const [fetchCampaignCustomer, campaignCustomersResponse] =
+    useLazyGetCampaignCustomersQuery();
+  const [fetchCampaignProduct, campaignProductsResponse] =
+    useGetCampaignProductsMutation();
+  const navigate = useNavigate();
+
+  const getCustomerList = () => {
+    fetchCampaignCustomer({
+      id: campaignId,
+      workspaceId: workspace.id,
+      pageNo: 1,
+      pageSize: 2000,
+      sellerWorkspaceId: workspace.id,
+    });
+  };
+
+  const getProductList = () => {
+    fetchCampaignProduct({
+      campaignId: campaignId ?? '',
+      workspaceId: workspace.id,
+      sellerWorkspaceId: workspace.id,
+    });
+  };
+
+  const onCloseActionDrawer = () => {
+    if (actionType === CampaignActionType.CREATE_CAMPAIGN) {
+      setCurrentStep('Details');
+    }
+    onClose && onClose();
+  };
+  const [params] = useSearchParams();
+
+  const onChange = (key: string, val: any) => {
+    setCampaignData((prevState) => {
+      return {
+        ...prevState,
+        [key]: val,
+      };
+    });
+  };
+
+  const getCampaignDetails = () => {
+    getCampaign({
+      workspaceId: workspace.id,
+      campaignId: campaignId ?? '',
+      sellerWorkspaceId: workspace.id,
+    });
+  };
+
+  const cancelUpload = () => {
+    setUploadedFileDetails(undefined);
+    setFileUploaded(false);
+    setFileData({
+      uri: '',
+      type: '',
+      data: '',
+    });
+  };
+
+  const ALLOWED_MIME_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
+
+  React.useEffect(() => {
+    if (uploadedFileDetails) {
+      const fileSize = getFileSize(uploadedFileDetails.size);
+      if (fileSize.size > 5 && fileSize.unit === 'mb') {
+        setFileUploaded(true);
+        setError(Strings.FILE_SIZE_EXCEEDED_ERROR);
+      } else if (!checkIsValidFile(uploadedFileDetails, ALLOWED_MIME_TYPES)) {
+        setFileUploaded(true);
+        setError(Strings.INVALID_FILE_FORMAT_ERROR);
+      } else {
+        setFileSize(fileSize);
+        setOpenUploadModal(true);
+        setError('');
+      }
+    }
+  }, [uploadedFileDetails]);
+
+  useEffect(() => {
+    if (actionType === CampaignActionType.CREATE_CAMPAIGN) {
+      setCurrentStep(steps[0]);
+    } else if (actionType === CampaignActionType.CAMPAIGN_EDIT) {
+      getCampaignDetails();
+      setCurrentStep(steps[0]);
+    } else if (actionType === CampaignActionType.CUSTOMER_EDIT) {
+      setCurrentStep(steps[2]);
+      getCustomerList();
+    } else if (actionType === CampaignActionType.PRODUCT_EDIT) {
+      setCurrentStep(steps[1]);
+      getProductList();
+    }
+  }, [actionType, open]);
+
+  useEffect(() => {
+    if (
+      campaignProductsResponse?.data?.data?.products &&
+      campaignProductsResponse?.isSuccess
+    ) {
+      const assignedProductIds =
+        campaignProductsResponse?.data?.data?.products?.map((x) =>
+          x?.productVariants?.[0]?.id?.toString()
+        );
+
+      setCampaignData({ ...campaignData, assignedProductIds });
+    }
+  }, [campaignProductsResponse]);
+
+  useEffect(() => {
+    if (
+      getCampaignDetailsResponse?.data &&
+      getCampaignDetailsResponse?.isSuccess
+    ) {
+      const data_ = getCampaignDetailsResponse?.data?.data;
+      if (data_?.source && !_.isEmpty(data_?.source)) {
+        setFileUploaded(true);
+      }
+      setCampaignData({
+        ...campaignData,
+        campaignName: data_?.campaignName ?? '',
+        campaignDescription: data_?.description ?? '',
+        campaignType: data_.type,
+        productView: data_.productView,
+        productsIds: [],
+        customersIds: [],
+        imageUri: data_?.source,
+        status: data_?.status,
+        fileError: false,
+        publishNow: false,
+      });
+    }
+  }, [getCampaignDetailsResponse]);
+
+  useEffect(() => {
+    console.log(campaignCustomersResponse?.data, 'check47')
+    if (
+      campaignCustomersResponse?.data?.data?.customers &&
+      campaignCustomersResponse?.isSuccess
+    ) {
+      const assignedCustomerIds =
+        campaignCustomersResponse?.data?.data?.customers?.map(
+          (x) => x?.inviteId
+        );
+      setCampaignData({ ...campaignData, assignedCustomerIds });
+    }
+
+  }, [campaignCustomersResponse]);
+
+  const base64ToFile = (dataURI: string, fileName: string) => {
+    const base64String = dataURI.split(',')[1];
+    const binaryString = window.atob(base64String);
+    const len = binaryString.length;
+    const byteArray = new Uint8Array(len);
+    for (let i = 0; i < len; i++) {
+      byteArray[i] = binaryString.charCodeAt(i);
+    }
+    const blob = new Blob([byteArray], { type: 'image/png' });
+    const filename = fileName.replace(/\.[^/.]+$/, '') + '.png';
+    return new File([blob], filename, { type: 'image/png' });
+  };
+
+  const onClickPublish = async (publishedNow: boolean) => {
+    const formData = new FormData();
+
+    if (
+      actionType === CampaignActionType.CAMPAIGN_EDIT ||
+      actionType === CampaignActionType.CREATE_CAMPAIGN
+    ) {
+      formData.append('name', campaignData?.campaignName);
+      formData.append('type', campaignData?.campaignType);
+      formData.append('imagePreview', campaignData?.productView);
+    }
+
+    //@ts-ignore
+    formData.append('sendNow', publishedNow);
+
+    // Filter out already assigned customer IDs
+    const newCustomerIds = campaignData.customersIds?.filter(
+      (id) => !campaignData.assignedCustomerIds?.includes(id)
+    );
+
+    if (newCustomerIds && !_.isEmpty(newCustomerIds)) {
+      newCustomerIds.forEach((id) => {
+        formData.append('customerIds[]', id);
+      });
+    }
+
+    // Filter out already assigned product IDs
+    const newProductIds = campaignData.productsIds?.filter(
+      (id) => !campaignData.assignedProductIds?.includes(id)
+    );
+
+    if (newProductIds && !_.isEmpty(newProductIds)) {
+      newProductIds.forEach((id) => {
+        formData.append('productVariants[]', id);
+      });
+    }
+
+    if (!(actionType === CampaignActionType.CREATE_CAMPAIGN) && campaignId) {
+      formData.append('id', campaignId);
+    }
+
+    if (fileData?.uri && !_.isEmpty(fileData?.uri)) {
+      const file = base64ToFile(
+        fileData?.uri ?? '',
+        uploadedFileDetails?.name?.slice(0, 25) ?? 'image.png'
+      );
+      formData.append('files', file);
+    }
+
+    await createCampaign({
+      workspaceId: workspace.id,
+      sellerWorkspaceId: workspace.id,
+      body: formData,
+    });
+  };
+
+  useEffect(() => {
+    if (createCampaignResponse.isSuccess) {
+      if (actionType === CampaignActionType.CUSTOMER_EDIT) {
+        setRecentAddedCustomerIds &&
+          setRecentAddedCustomerIds(campaignData?.customersIds ?? []);
+        setRecentAddedProductIds && setRecentAddedProductIds([]);
+        setIsDetailsUpdated && setIsDetailsUpdated(false);
+      }
+      if (actionType === CampaignActionType.PRODUCT_EDIT) {
+        setRecentAddedProductIds &&
+          setRecentAddedProductIds(campaignData?.productsIds ?? []);
+        setRecentAddedCustomerIds && setRecentAddedCustomerIds([]);
+        setIsDetailsUpdated && setIsDetailsUpdated(false);
+      }
+      if (actionType === CampaignActionType.CREATE_CAMPAIGN) {
+        setSuccessModal(true);
+      }
+      if (actionType === CampaignActionType.CAMPAIGN_EDIT) {
+        setRecentAddedCustomerIds && setRecentAddedCustomerIds([]);
+        setRecentAddedProductIds && setRecentAddedProductIds([]);
+        setIsDetailsUpdated && setIsDetailsUpdated(true);
+      }
+      if (actionType === CampaignActionType.CAMPAIGN_EDIT) {
+        const actionToastContentData = actionToastContent({
+          actionPerformed: 'edited',
+          entity: 'campaign',
+        });
+        dispatch(
+          updateActionToastData({
+            visibility: true,
+            title: actionToastContentData.title,
+            description: actionToastContentData.description,
+            type: MultiToastType.SUCCESS,
+          })
+        );
+      }
+      if (actionType === CampaignActionType.CUSTOMER_EDIT) {
+        const actionToastContentData = actionToastContent({
+          actionPerformed: 'updated',
+          entity: 'customers',
+        });
+        dispatch(
+          updateActionToastData({
+            visibility: true,
+            title: actionToastContentData.title,
+            description: actionToastContentData.description,
+            type: MultiToastType.SUCCESS,
+          })
+        );
+      }
+      if (actionType === CampaignActionType.PRODUCT_EDIT) {
+        const actionToastContentData = actionToastContent({
+          actionPerformed: 'updated',
+          entity: 'products',
+        });
+        dispatch(
+          updateActionToastData({
+            visibility: true,
+            title: actionToastContentData.title,
+            description: actionToastContentData.description,
+            type: MultiToastType.SUCCESS,
+          })
+        );
+      }
+    }
+  }, [createCampaignResponse]);
+
+  const openFileSelector = () => {
+    getDocumentAsync({})
+      .then((result: any) => {
+        const file = result?.output[0].file;
+        setBase64Uri(result?.output[0].uri as string);
+
+        setFileData({
+          uri: result?.output[0].uri as string,
+          type: result?.output[0].file.type,
+          data: result?.output[0].data,
+        });
+
+        setUploadedFileDetails(file);
+      })
+      .catch((err) => {
+        console.log('err: ', err);
+      });
+  };
+
+  return {
+    steps,
+    currentStep,
+    setCurrentStep,
+    onClickPublish,
+    campaignData,
+    setCampaignData,
+    warningModal,
+    setWarningModal,
+    onCloseActionDrawer,
+    onChange,
+    successModal,
+    setSuccessModal,
+    openUploadModal,
+    setOpenUploadModal,
+    fileUploaded,
+    setFileUploaded,
+    fileData,
+    setFileData,
+    uploadedFileDetails,
+    setUploadedFileDetails,
+    campaignInitialState,
+    updatedCampaignId: createCampaignResponse?.data?.id,
+    navigate,
+    error,
+    setError,
+    fileSize,
+    setFileSize,
+    openFileSelector,
+    cancelUpload,
+    base64Uri,
+  };
+};

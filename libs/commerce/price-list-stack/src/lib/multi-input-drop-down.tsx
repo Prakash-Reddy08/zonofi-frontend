@@ -21,6 +21,7 @@ interface MultiInputDropDownProps {
   setAvatar?: React.ReactNode;
   searchable?: boolean;
   onSearch?: (searchTerm: string) => void;
+  disabled?: boolean;
 }
 
 const uncheckedIcon = (
@@ -57,6 +58,7 @@ export const MultiInputDropDwon = (props: MultiInputDropDownProps) => {
     setAvatar,
     searchable,
     onSearch,
+    disabled = false,
   } = props;
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -95,7 +97,10 @@ export const MultiInputDropDwon = (props: MultiInputDropDownProps) => {
             fontSize: '12px',
             fontWeight: '500',
           },
+          filter: disabled ? 'blur(1px)' : 'none', // Replace "someCondition" with your actual logic
+          pointerEvents: disabled ? 'none' : 'auto', // Prevent interaction if blurred
         }}
+        disabled={disabled}
         ListboxProps={{
           sx: {
             '& .MuiAutocomplete-option[aria-selected="true"]': {
@@ -106,11 +111,16 @@ export const MultiInputDropDwon = (props: MultiInputDropDownProps) => {
         style={{ width: '100%' }}
         clearIcon={null}
         onChange={(event, newValue) => {
+          if (
+            event.nativeEvent instanceof KeyboardEvent &&
+            event.nativeEvent.key === 'Backspace'
+          ) {
+            return;
+          }
           if (newValue.find((option) => option.all))
             return onSelectValue(
-              value.length === options.length ? [] : options
+              value?.length === options?.length ? [] : options
             );
-
           onSelectValue(newValue);
         }}
         getOptionLabel={(option: any) => option.name}
@@ -122,6 +132,11 @@ export const MultiInputDropDwon = (props: MultiInputDropDownProps) => {
             // { name: 'Select All', all: true },
             ...filtered,
           ];
+        }}
+        onKeyDown={(event) => {
+          if (event.key === 'Backspace') {
+            event.stopPropagation();
+          }
         }}
         renderOption={(props, option, { selected }) => {
           return (
@@ -139,7 +154,9 @@ export const MultiInputDropDwon = (props: MultiInputDropDownProps) => {
                   icon={uncheckedIcon}
                   checkedIcon={checkedIcon}
                   checked={
-                    option.all ? !!(value.length === options.length) : selected
+                    option.all
+                      ? !!(value?.length === options?.length)
+                      : selected
                   }
                 />
                 {setAvatar ? (
@@ -167,6 +184,11 @@ export const MultiInputDropDwon = (props: MultiInputDropDownProps) => {
             placeholder={placeholder}
             InputProps={{
               ...params.InputProps,
+              onChange: (event) => {
+                if (onSearch) {
+                  onSearch(event.target.value);
+                }
+              },
               endAdornment: null,
               onFocus: () => setBorderColor('#33A7E8'),
               onBlur: () => setBorderColor('#626F86'),
@@ -192,7 +214,6 @@ export const MultiInputDropDwon = (props: MultiInputDropDownProps) => {
                 '& .MuiInputBase-input': {
                   width: '100% !important',
                   minHeight: '24px',
-                  borderBottom: '1px solid #E0E0E0',
                   marginBottom: '8px',
                   paddingBottom: '8px !important',
                   padding: '0 !important',
@@ -237,6 +258,7 @@ export const MultiInputDropDwon = (props: MultiInputDropDownProps) => {
                 border: '0.5px solid #CFD3D8',
                 backgroundColor: '#FFFFFF',
                 borderRadius: '4px',
+                marginRight: '4px',
                 padding: '0px 8px',
               }}
             />

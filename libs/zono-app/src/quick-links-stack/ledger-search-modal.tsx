@@ -10,18 +10,13 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { Strings } from '../constants';
 import { LedgerSearchView } from './ledger-search-view';
-import { DateRangeInString } from '../types';
 
-interface LedgerSearchModalProps {
-  dateRange: DateRangeInString;
-}
+interface LedgerSearchModalProps {}
 
 export const LedgerSearchModal = forwardRef(
   (props: LedgerSearchModalProps, ref: Ref<BottomSheetModal>) => {
     const snapPoints = React.useMemo(() => ['97%'], []);
     const activeOffsetY = [-250, 250];
-
-    const { dateRange } = props;
 
     return (
       <BottomSheetModalWrapper
@@ -48,7 +43,7 @@ export const LedgerSearchModal = forwardRef(
             placeholder={Strings.SEARCH_BY_DOC_NUMBER}
           />
         </View>
-        <LedgerSearchView dateRange={dateRange} />
+        <LedgerSearchView />
       </BottomSheetModalWrapper>
     );
   }

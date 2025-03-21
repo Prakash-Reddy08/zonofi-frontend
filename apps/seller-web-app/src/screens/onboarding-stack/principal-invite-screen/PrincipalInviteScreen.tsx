@@ -1,5 +1,5 @@
 import React, { useContext, useEffect, useState } from 'react';
-import { PatternedBackdrop, Z_SVGS } from '@zonofi/seller-design-system';
+import { PatternedBackdrop } from '@zonofi/seller-design-system';
 import {
   dispatch,
   PrincipalInvite,
@@ -16,11 +16,9 @@ import {
 import { Button, SHARED_SVGS, ThemeContext, colors } from '@zonofi/shared';
 import { Image, Text } from 'react-native';
 import { StyleSheet, View } from 'react-native';
-import { useNavigate } from 'react-router-dom';
 
 export const PrincipalInviteScreen: React.FC = () => {
   const { theme } = useContext(ThemeContext);
-  const navigate = useNavigate();
   const [customerDetails, setCustomerDetails] = useState<PrincipalInvite>(null);
   const principalInvites = useAppSelector(getPrincipalInvite);
   const [createWorkspace, createWorkspaceResponse] =
@@ -29,8 +27,7 @@ export const PrincipalInviteScreen: React.FC = () => {
     useAcceptPrincipalInviteMutation();
   const [fetchWorkspaces] = useLazyGetWorkspaceQuery();
 
-  const [getUserPermissions, getUserPermissionsResponse] =
-    useLazyGetUserPermissionsQuery();
+  const [getUserPermissions] = useLazyGetUserPermissionsQuery();
 
   const user = useAppSelector(getUserData);
 
@@ -57,11 +54,13 @@ export const PrincipalInviteScreen: React.FC = () => {
       companyName: customerDetails?.customerDetails?.companyName,
       spaceName: customerDetails?.customerDetails?.companyName,
       companyEmail: customerDetails?.customerDetails?.email ?? '',
-      gstin: customerDetails?.customerDetails?.gstin,
       isoCountryCode: 'IN',
       defaultCurrencyCode: 'INR',
       timeZone: 'Asia/Kolkata',
       address: completeAddress,
+      ...(customerDetails?.customerDetails?.gstin
+        ? { gstin: customerDetails?.customerDetails?.gstin }
+        : {}),
     })
       .unwrap()
       .then((res) => {

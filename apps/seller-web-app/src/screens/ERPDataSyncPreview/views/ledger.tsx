@@ -1,13 +1,17 @@
 import {
   AppliedSmartFilterView,
   CustomHeader,
+  HeaderFeatures,
 } from '@zonofi/seller-design-system';
 import { AllInclusiveTable, TableSkeleton, ThemeContext } from '@zonofi/shared';
-import React, { useContext } from 'react';
+import React, { useContext, useMemo } from 'react';
 import Footer from './footer';
 import { useSearchParams } from 'react-router-dom';
 import { useErpLedgerView } from '../hooks/use-erp-ledger-view';
-import { ListInputItemOptions } from '@zonofi/seller-rtk-store';
+import {
+  BulkImportStatus,
+  ListInputItemOptions,
+} from '@zonofi/seller-rtk-store';
 import { LedgerListDrawer } from '@zonofi/commerce-ledger-stack';
 
 interface LedgerProps {
@@ -43,7 +47,18 @@ export const Ledger: React.FC<LedgerProps> = ({
     setOpenPaymentListDrawer,
     onSelectLedger,
   } = useErpLedgerView(onContinue, uploadBatchId);
-
+  const tableHeaderRightItems = useMemo(() => {
+    const items: HeaderFeatures[] = ['search', 'break', 'pagination'];
+    if (
+      erpBatchStatus === BulkImportStatus.COMPLETED ||
+      erpBatchStatus === BulkImportStatus.FAILED ||
+      erpBatchStatus === BulkImportStatus.CONFIRMED ||
+      erpBatchStatus === BulkImportStatus.PROCESSING
+    ) {
+      items.splice(2, 0, 'filter');
+    }
+    return items;
+  }, [erpBatchStatus]);
   return (
     <>
       <div className="erp-sync-preview-custom-header">
@@ -56,7 +71,7 @@ export const Ledger: React.FC<LedgerProps> = ({
             fontSize: 16,
           }}
           left={['heading']}
-          right={['search', 'break', 'pagination']}
+          right={tableHeaderRightItems}
           pagination={{
             startRecord: getLedgerPreviewAPIResponse?.data?.startRecord ?? 0,
             endRecord: getLedgerPreviewAPIResponse?.data?.endRecord ?? 0,
@@ -70,18 +85,14 @@ export const Ledger: React.FC<LedgerProps> = ({
             pageSize: pageSize,
           }}
           filter={{
-            listInputItemOptions: [
-              ListInputItemOptions.erpCustomerName,
-              ListInputItemOptions.erpMappingStatus,
-              ListInputItemOptions.erpTransactionType,
-            ],
+            listInputItemOptions: [ListInputItemOptions.erpTaskStatus],
           }}
           search={{}}
         />
       </div>
-      {/* <div style={{ zIndex: 1, position: 'relative' }}>
+      <div style={{ zIndex: 1, position: 'relative' }}>
         <AppliedSmartFilterView />
-      </div> */}
+      </div>
       <div className="invoice-table">
         {getLedgerPreviewAPIResponse?.isFetching ||
         getLedgerPreviewAPIResponse?.isLoading ? (

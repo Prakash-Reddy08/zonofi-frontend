@@ -8,6 +8,7 @@ import { MoreOptionsTabBarItem } from './more-options-tab-bar-item';
 import { TabBarItem } from './tab-bar-item';
 import { MoreOptionBottomSheetModal } from './more-options-bottom-sheet-modal';
 import {
+  clearAllMessageData,
   dispatch,
   getIsPrincipalModalState,
   updateBottomTabBarHeight,
@@ -22,6 +23,7 @@ interface TabBarProps {
 export const TabBar: React.FC<TabBarProps> = ({ bottomTabBarProps }) => {
   const { descriptors, navigation, state } = bottomTabBarProps;
   const bottomSheetModalRef = React.useRef<BottomSheet>(null);
+
   const [bottomSheetIndex, setBottomSheetIndex] = React.useState(-1);
   const [backdrop, setBackdrop] = React.useState(false);
   const getPrincipalModalOpen = useAppSelector(getIsPrincipalModalState);
@@ -74,6 +76,12 @@ export const TabBar: React.FC<TabBarProps> = ({ bottomTabBarProps }) => {
         navigation={navigation}
         backdrop={backdrop}
         onBackDropClick={hideBottomSheetModal}
+        onAddCustomerModal={() => {
+          //@ts-ignore
+          navigation.navigate(ZONOAPPROUTES.CUSTOMER_STACK, {
+            screen: ZONOAPPROUTES.ADD_CUSTOMER_SCREEN,
+          });
+        }}
       />
       <View
         onLayout={(event) => {
@@ -119,6 +127,8 @@ export const TabBar: React.FC<TabBarProps> = ({ bottomTabBarProps }) => {
               if (!isFocused && !event.defaultPrevented) {
                 navigation.navigate(route.name);
               }
+              if (route.name !== ZONOAPPROUTES.THREAD_SCREEN)
+                dispatch(clearAllMessageData());
 
               hideBottomSheetModal();
             };
@@ -127,6 +137,8 @@ export const TabBar: React.FC<TabBarProps> = ({ bottomTabBarProps }) => {
                 type: 'tabLongPress',
                 target: route.key,
               });
+              if (route.name !== ZONOAPPROUTES.THREAD_SCREEN)
+                dispatch(clearAllMessageData());
             };
 
             return route.name === ZONOAPPROUTES.MORE_OPTIONS_SCREEN ? (

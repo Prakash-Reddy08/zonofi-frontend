@@ -1,11 +1,17 @@
 import { Api } from '../api';
 import {
   BulkImportDataRequest,
-  BulkImportDataResponse,
   ErpFileUploadRequest,
   ErpFileUploadResponse,
   ListErpUploadsRequest,
   ListErpUploadsResponse,
+  BulkImportDataRequestUpload,
+  BulkImportDataResponse,
+  BulkImportDataResponseUpload,
+  GetErpColumnMappingResponse,
+  GetErpColumnMappingRequest,
+  GetSalesOrderRequest,
+  GetSalesOrderResponse
 } from './model';
 
 export const erpApi = Api.injectEndpoints({
@@ -23,6 +29,18 @@ export const erpApi = Api.injectEndpoints({
         };
       },
     }),
+    getUploadBatchUpload: builder.query<
+    BulkImportDataResponseUpload,
+    BulkImportDataRequestUpload
+  >({
+    query(arg) {
+      return {
+        url: `mdm-integration/uploadbatch/details`,
+        method: 'GET',
+        params: arg?.params,
+      };
+    },
+  }),
     erpFileUpload: builder.mutation<
       ErpFileUploadResponse,
       ErpFileUploadRequest
@@ -45,6 +63,7 @@ export const erpApi = Api.injectEndpoints({
           url: `mdm-integration/erp-sync/history/${args?.workspaceId}`,
           method: 'POST',
           params: args?.params,
+          body: args?.body,
         };
       },
     }),
@@ -53,7 +72,7 @@ export const erpApi = Api.injectEndpoints({
       {
         params: {
           sellerWorkspaceId: string;
-          erpSystemCode: string;
+          // erpSystemCode: string;
         };
       }
     >({
@@ -89,6 +108,31 @@ export const erpApi = Api.injectEndpoints({
         };
       },
     }),
+    getSalesOrders: builder.mutation<
+    GetSalesOrderResponse,
+    GetSalesOrderRequest
+    >({
+      query(arg) {
+        return {
+          url: `mdm-integration/sales-orders`,
+          method: 'GET',
+          params: arg?.params,
+        };
+      },
+    }),
+    
+    getErpColumnMapping: builder.mutation<
+          GetErpColumnMappingResponse,
+          GetErpColumnMappingRequest
+        >({
+          query(arg) {
+            return {
+              url: `mdm-integration/erp-sync/column-mapping`,
+              method: 'GET',
+              params: arg?.params,
+            };
+          },
+        }),
   }),
 });
 
@@ -98,4 +142,7 @@ export const {
   useListErpUploadsMutation,
   useLazyGetErpSyncSettingsQuery,
   useUpdateErpSyncSettingsQuery,
+  useLazyGetUploadBatchUploadQuery,
+  useGetErpColumnMappingMutation,
+  useGetSalesOrdersMutation
 } = erpApi;

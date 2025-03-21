@@ -22,6 +22,8 @@ import { isOwnMessage } from '../functions';
 import { MessageActionsData } from '../components';
 import Clipboard from '@react-native-clipboard/clipboard';
 import { useParseFile } from './parse-file';
+import { MessageTagKeyProps } from './get-message-data';
+import { isArray } from 'lodash';
 
 const handleCopy = async (text: string) => {
   Clipboard.setString(text);
@@ -60,7 +62,13 @@ const showToastMessage = (toast: MsgActionToast) => {
 };
 
 export const useGetMessageActionsMap = (envelope: MessageEnvelope) => {
-  const { message, actions, channel } = envelope || {};
+  const {
+    message,
+    actions,
+    channel,
+    uuid = '',
+    publisher = '',
+  } = envelope || {};
   const { text, type, sType, sId, media = [], fileUrl } = message || {};
   const messageType = type === MessageType.ISSUE ? sType || type : type;
   const currentChannel = getAllChannelsAndThreads(store.getState())?.[
@@ -74,7 +82,7 @@ export const useGetMessageActionsMap = (envelope: MessageEnvelope) => {
     sellerWorkspaceId,
   } = currentChannel || {};
 
-  const isOwn = isOwnMessage(sId, currentChannel);
+  const isOwn = isOwnMessage(sId || uuid || publisher, currentChannel);
 
   const editedText = (
     Object.entries(actions?.['updated'] || {}).pop() || []
@@ -103,6 +111,28 @@ export const useGetMessageActionsMap = (envelope: MessageEnvelope) => {
       status: 'success',
     });
   };
+
+  let messageTag: MessageTagKeyProps | undefined;
+  if (envelope?.actions?.tags) {
+    // Get all tags with their timetokens
+    const tagEntries = Object.entries(envelope.actions.tags).map(
+      ([key, actions]) => ({
+        key,
+        timetoken: actions[0]?.actionTimetoken || 0,
+      })
+    );
+    // Sort by timetoken in descending order and get the latest tag
+    const latestTag = tagEntries.sort(
+      (a, b) => Number(b.timetoken) - Number(a.timetoken)
+    )[0];
+
+    if (latestTag) {
+      messageTag = JSON.parse(latestTag.key) as MessageTagKeyProps;
+    }
+  }
+
+  const hasTags =
+    messageTag?.tag !== 'personal' || messageTag?.sub_tag !== 'null';
 
   const msgActions: MessageActionsData = {
     copy: {
@@ -172,18 +202,20 @@ export const useGetMessageActionsMap = (envelope: MessageEnvelope) => {
     parse: {
       title: 'Parse',
       icon: fileParseLoading ? 'Spinner' : 'Copy',
-      condition: media.some(
-        (x) =>
-          x.cntType.includes('image') ||
-          x.cntType.includes('pdf') ||
-          ImageFileExtentions.includes(x.cntType)
-      ),
+      condition:
+        isArray(media) &&
+        media.some(
+          (x) =>
+            x.cntType.includes('image') ||
+            x.cntType.includes('pdf') ||
+            ImageFileExtentions.includes(x.cntType)
+        ),
       onPress: () => onParseFile(fileSource, contentType, onParseFileSuccess),
     },
     info: {
       title: 'Message Info',
       icon: 'InfoIcon',
-      condition: isOwn && isWeb(),
+      condition: isOwn,
       onPress: () =>
         dispatch(
           updateChatActionDrawer({
@@ -193,11 +225,20 @@ export const useGetMessageActionsMap = (envelope: MessageEnvelope) => {
           })
         ),
     },
-    // edit: {
-    //   title: 'Edit',
-    //   icon: 'Edit',
-    //   condition: false,
-    // },
+    updateTag: {
+      title: 'Modify Tags',
+      icon: 'Tag',
+      condition: hasTags,
+      onPress: () => {
+        dispatch(
+          updateChatActionDrawer({
+            open: true,
+            type: ChatActionType.TAG_MANAGEMENT,
+            msgEnvolope: envelope,
+          })
+        );
+      },
+    },
     // star: {
     //   title: '',
     //   icon: '',
@@ -210,5 +251,5 @@ export const useGetMessageActionsMap = (envelope: MessageEnvelope) => {
     // },
   };
 
-  return { msgActions, actionsLoading: fileParseLoading };
+  return { msgActions, actionsLoading: fileParseLoading, messageTag };
 };

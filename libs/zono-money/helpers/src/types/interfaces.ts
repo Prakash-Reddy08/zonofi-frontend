@@ -1,11 +1,5 @@
-import { ValidationResult, ValidationRule } from '@zonofi/common';
+import { ValidationRule } from '@zonofi/common';
 import { InputKeyboardType } from './enum';
-
-export interface InputValueResult {
-  isValid: boolean;
-  result: ValidationResult[];
-  value: string;
-}
 
 export interface PaymentErrorBottomSheetModalRef {
   showBottomSheetModal: () => void;
@@ -87,11 +81,12 @@ export interface OrderData {
   poNumber: string;
   userType: string;
   totalQuantity: number;
+  poFileIds?: string[];
 }
 
 export interface OrderDataLine {
   sequence: string | number;
-  orderId?: number;
+  orderId: number;
   orderLineId?: number;
   poFileLineId?: string;
   skuCode: string;
@@ -119,6 +114,14 @@ export interface OrderDataLine {
   taxCategory?: string;
   moqError?: boolean;
   productImage?: string;
+  isLoading?: boolean;
+}
+export interface FallBackScreenProps {
+  image: string;
+  message: string;
+  description: string;
+  buttonName?: string;
+  onButtonClick?: () => void;
 }
 
 export type DiscountType = 'percent' | 'direct';

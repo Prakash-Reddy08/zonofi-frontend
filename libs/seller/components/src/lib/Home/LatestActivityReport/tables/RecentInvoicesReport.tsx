@@ -1,7 +1,7 @@
 import {
   AllInclusiveTable,
   ChartSkeleton,
-  SelectedReportDate,
+  SelectedDateRange,
   ThemeContext,
 } from '@zonofi/shared';
 import { useNavigate } from 'react-router-dom';
@@ -9,11 +9,9 @@ import { useNavigate } from 'react-router-dom';
 import React, { useContext, useEffect } from 'react';
 import { HomeCard } from '../../HomeCard/HomeCard';
 import {
-  RecentInvoicesReportResponse,
   getUserData,
   useGetLoggedInUserType,
   useInvoiceReportMutation,
-  useLazyRecentInvoiceReportQuery,
 } from '@zonofi/seller-rtk-store';
 import '../LatestActivityReport.scss';
 
@@ -27,7 +25,7 @@ import { getFormattedAmount } from '@zonofi/common';
 import moment from 'moment';
 
 interface RecentInvoicesReport {
-  selectedDate: SelectedReportDate;
+  selectedDate: SelectedDateRange;
 }
 
 export const RecentInvoicesReport: React.FC<RecentInvoicesReport> = ({
@@ -147,7 +145,7 @@ export const RecentInvoicesReport: React.FC<RecentInvoicesReport> = ({
     },
     customer: {
       name: 'Customer',
-      isComponent:true
+      isComponent: true,
     },
     status: {
       name: 'Status',
@@ -219,10 +217,10 @@ export const RecentInvoicesReport: React.FC<RecentInvoicesReport> = ({
         cfaId: cfaId,
         pageNo: 1,
         pageSize: 10,
-        startDate: moment(selectedDate?.dateTime?.startDate)
+        startDate: moment(selectedDate?.range().startDate)
           .format('YYYY-MM-DD')
           .toString(),
-        endDate: moment(selectedDate?.dateTime?.endDate)
+        endDate: moment(selectedDate?.range().endDate)
           .format('YYYY-MM-DD')
           .toString(),
         orderBy: [
@@ -241,10 +239,10 @@ export const RecentInvoicesReport: React.FC<RecentInvoicesReport> = ({
         sellerWorkspaceId: workspaceId,
         pageNo: 1,
         pageSize: 10,
-        startDate: moment(selectedDate?.dateTime?.startDate)
+        startDate: moment(selectedDate?.range().startDate)
           .format('YYYY-MM-DD')
           .toString(),
-        endDate: moment(selectedDate?.dateTime?.endDate)
+        endDate: moment(selectedDate?.range().endDate)
           .format('YYYY-MM-DD')
           .toString(),
         orderBy: [

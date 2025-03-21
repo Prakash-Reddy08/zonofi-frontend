@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo } from 'react';
+import React, { useEffect, useMemo, useRef } from 'react';
 import { ConversationView } from '../../conversation/conversation-view';
 import { ThreadsListLeftContainer } from '@zonofi/comms-threads-stack';
 import {
@@ -13,33 +13,50 @@ import {
   getCurrentChannel,
   ChannelTypeEnum,
   getCurrentChannelId,
+  getNotFoundChannelId,
+  getCustomerThreads,
+  getGreaterThanChannelsFetchedForNotFoundChannel,
+  getLessThanChannelsFetchedForNotFoundChannel,
+  useLazyGetConnectedUsersDataApiQuery,
+  getWorkspaceId,
+  getAllConnectedWabaAccounts,
 } from '@zonofi/seller-rtk-store';
 import './threads-list-screen.scss';
 import {
-  ChatActionViewInvoiceDrawer,
   ChatActionViewIssueThreadDrawer,
   ChatActionViewOrderDrawer,
   ChatActionViewPaymentDrawer,
+  ViewWhatsappGroupMessagesDrawer,
 } from '@zonofi/communication-chats-stack';
+import { ChatActionViewInvoiceDrawer } from '@zonofi/commerce-common';
 import { useSearchParams } from 'react-router-dom';
 import { ThreadDetailsScreen } from '../thread-details-screen/thread-details-screen';
 import { MultiToast } from '@zonofi/seller-design-system';
 import { ChatActionType } from '@zonofi/common';
+
 import {
   AddChannelMembers,
-  ChannelDetailsDrawer,
+  ChannelDetailsDrawerV2,
 } from '@zonofi/comms-channels-stack';
 import _ from 'lodash';
+import {
+  useGetPaginatedThreadsList,
+  ChannelCustomType,
+} from '@zonofi/chats-common';
 
 export const ThreadsListScreen: React.FC = () => {
   const [detailsDrawerState, setDetailsDrawerState] = React.useState(false);
   const channel = useAppSelector(getCurrentChannelId);
   const actionDrawer = useAppSelector(getChatActionDrawer);
+  const listRef = useRef<HTMLDivElement | null>(null);
+  const listRefGroupMessages = useRef<HTMLDivElement | null>(null);
 
   const [viewportWidth, setViewportWidth] = React.useState(window.innerWidth);
-
+  const [getConnectedWabaWahaAccounts] = useLazyGetConnectedUsersDataApiQuery();
+  const sellerWorkspaceId = useAppSelector(getWorkspaceId);
   const [searchParams] = useSearchParams();
   const paramChannelId = searchParams.get('channelId');
+  const connectedWabaAccounts = useAppSelector(getAllConnectedWabaAccounts);
 
   const setDetailsDrawer = (val: boolean) => {
     setDetailsDrawerState(val);
@@ -59,11 +76,57 @@ export const ThreadsListScreen: React.FC = () => {
 
   const actionToastData = useAppSelector(getActionToastData);
 
+  React.useEffect(() => {
+    if (connectedWabaAccounts.length === 0) {
+      getConnectedWabaWahaAccounts({ sellerWorkspaceId });
+    }
+  }, []);
+
   useEffect(() => {
     if (paramChannelId) {
       dispatch(updateCurrentChannel(paramChannelId));
     }
   }, [paramChannelId]);
+
+  const {
+    fetchChannelMetadataByIds,
+    fetchChannelMetadataByUpdatedTimeGreaterThan,
+    fetchChannelMetadataByUpdatedTimeLessThan,
+  } = useGetPaginatedThreadsList(ChannelCustomType.CustomerThread);
+
+  const notFoundChannelId = useAppSelector(getNotFoundChannelId);
+  const customerThreads = useAppSelector(getCustomerThreads);
+  const isChannelFound = customerThreads?.find(
+    (thread) => thread.id === notFoundChannelId
+  );
+  useEffect(() => {
+    if (!isChannelFound && notFoundChannelId) {
+      fetchChannelMetadataByIds([notFoundChannelId]);
+    }
+  }, [notFoundChannelId, isChannelFound]);
+
+  const greaterThanChannelsFetchedForNotFoundChannel = useAppSelector(
+    getGreaterThanChannelsFetchedForNotFoundChannel
+  );
+  const lessThanChannelsFetchedForNotFoundChannel = useAppSelector(
+    getLessThanChannelsFetchedForNotFoundChannel
+  );
+
+  useEffect(() => {
+    if (
+      isChannelFound &&
+      notFoundChannelId &&
+      !greaterThanChannelsFetchedForNotFoundChannel &&
+      !lessThanChannelsFetchedForNotFoundChannel
+    ) {
+      fetchChannelMetadataByUpdatedTimeGreaterThan(isChannelFound.updatedAt);
+      fetchChannelMetadataByUpdatedTimeLessThan(isChannelFound.updatedAt);
+    }
+  }, [
+    customerThreads,
+    greaterThanChannelsFetchedForNotFoundChannel,
+    lessThanChannelsFetchedForNotFoundChannel,
+  ]);
 
   useEffect(() => {
     const handleResize = () => {
@@ -87,6 +150,8 @@ export const ThreadsListScreen: React.FC = () => {
           <ConversationView
             setDetailsDrawer={setDetailsDrawer}
             isBackShow={viewportWidth <= 766}
+            listRef={listRef}
+            listRefGroupMessages={listRefGroupMessages}
           />
         </div>
       )}
@@ -95,6 +160,8 @@ export const ThreadsListScreen: React.FC = () => {
         viewportWidth={viewportWidth}
         detailsDrawerState={detailsDrawerState}
         setDetailsDrawer={setDetailsDrawer}
+        listRef={listRef}
+        listRefGroupMessages={listRefGroupMessages}
       />
 
       {actionToastData.visibility && (
@@ -103,7 +170,7 @@ export const ThreadsListScreen: React.FC = () => {
             {
               open: actionToastData.visibility,
               onClose: () => dispatch(updateActionToastDataVisibility(false)),
-              toastType: MultiToastType.SUCCESS,
+              toastType: actionToastData.type || MultiToastType.SUCCESS,
               title: actionToastData.title,
               description: actionToastData.description,
               showButton: false,
@@ -119,7 +186,15 @@ const ThreadsRight: React.FC<{
   viewportWidth: number;
   setDetailsDrawer: (val: boolean) => void;
   detailsDrawerState: boolean;
-}> = ({ viewportWidth, setDetailsDrawer, detailsDrawerState }) => {
+  listRef: React.MutableRefObject<HTMLDivElement | null>;
+  listRefGroupMessages: React.MutableRefObject<HTMLDivElement | null>;
+}> = ({
+  viewportWidth,
+  setDetailsDrawer,
+  detailsDrawerState,
+  listRef,
+  listRefGroupMessages,
+}) => {
   const [openModal, setOpenModal] = React.useState(false);
   const [tabSelection, setTabSelection] = React.useState('');
   const currentChannel = useAppSelector(getCurrentChannel);
@@ -150,6 +225,13 @@ const ThreadsRight: React.FC<{
     );
   }, [actionDrawer]);
 
+  const showWaGroupMessagesDrawer = useMemo(() => {
+    return (
+      actionDrawer?.open &&
+      actionDrawer?.type === ChatActionType.VIEW_WHATSAPP_GROUP_MESSAGES
+    );
+  }, [actionDrawer]);
+
   useEffect(() => {
     if (channelType === ChannelTypeEnum.CUSTOMERTHREAD) {
       if (viewportWidth > 766) {
@@ -159,6 +241,17 @@ const ThreadsRight: React.FC<{
       setDetailsDrawer(false);
     }
   }, [channelType]);
+
+  useEffect(() => {
+    dispatch(
+      updateChatActionDrawer({
+        open: true,
+        type: ChatActionType.DETAILS,
+        entityId: currentChannel?.customerId,
+        tab: 0,
+      })
+    );
+  }, [currentChannel?.customerId]);
 
   return (
     <React.Fragment>
@@ -177,6 +270,12 @@ const ThreadsRight: React.FC<{
         </div>
       )}
       {showIssueThread ? <ChatActionViewIssueThreadDrawer /> : null}
+      {showWaGroupMessagesDrawer ? (
+        <ViewWhatsappGroupMessagesDrawer
+          listRef={listRef}
+          listRefGroupMessages={listRefGroupMessages}
+        />
+      ) : null}
 
       {actionDrawer?.type === ChatActionType.VIEW_INVOICE && (
         <div
@@ -216,6 +315,7 @@ const ThreadsRight: React.FC<{
             isBackShow={viewportWidth <= 766}
           />
         )}
+
       {detailsDrawerState &&
         actionDrawer.type === ChatActionType.DETAILS &&
         channelType !== ChannelTypeEnum.CUSTOMERTHREAD && (
@@ -230,13 +330,14 @@ const ThreadsRight: React.FC<{
               tabSelection={tabSelection}
               variant="thread"
             />
-            <ChannelDetailsDrawer
-              open={detailsDrawerState && !openModal}
-              onClose={() => setDetailsDrawer(false)}
-              onOpenAddChannelMembers={(val: string) => {
-                setTabSelection(val);
-                setOpenModal(true);
-              }}
+            <ChannelDetailsDrawerV2
+              openChannelDetails={detailsDrawerState && !openModal}
+              setOpenChannelDetails={() => setDetailsDrawer(false)}
+              //   onOpenAddChannelMembers={(val: string) => {
+              //     setTabSelection(val);
+              //     setOpenModal(true);
+              //   }}
+              screen="thread-issues"
             />
           </>
         )}

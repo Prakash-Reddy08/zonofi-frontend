@@ -1,38 +1,19 @@
-import { BottomSheetModal } from '@gorhom/bottom-sheet';
-import { useNavigation } from '@react-navigation/native';
 import { PaymentList, RecentSearchTypes } from '@zonofi/seller-rtk-store';
-import React, { Ref } from 'react';
+import React from 'react';
 import { SearchView } from '../common';
-import { ZONOAPPROUTES } from '../constants';
 import { useGetPayment } from '../hooks';
 import { globalStyles } from '../styles';
-import { DateRangeInString } from '../types';
 import { PaymentCard } from './payment-card';
 
 interface PaymentSearchViewProps {
-  dateRange?: DateRangeInString;
-  searchRef?: Ref<BottomSheetModal>;
+  onPress: (id: string) => void;
 }
 
 export const PaymentSearchView: React.FC<PaymentSearchViewProps> = ({
-  dateRange,
-  searchRef,
+  onPress,
 }) => {
-  const { data, isLoading } = useGetPayment({
-    dateRange,
-  });
-
-  const navigation = useNavigation();
-  const onPress = (id: string) => {
-    // @ts-ignore
-    navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
-      screen: ZONOAPPROUTES.PAYMENT_DETAILS_SCREEN,
-      params: {
-        id,
-      },
-    });
-  };
-
+  const { data, isLoading } = useGetPayment(true);
+  
   const renderPaymentCard = (item: PaymentList) => (
     <PaymentCard
       key={item.id}

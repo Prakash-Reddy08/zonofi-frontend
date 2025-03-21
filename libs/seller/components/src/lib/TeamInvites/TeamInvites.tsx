@@ -10,7 +10,7 @@ import {
   useAppSelector,
   useLazyGetChannelMembersSentInviteQuery,
   getWorkspaceId,
-  getUserData,
+  getUserId,
   getTeamMembers,
   dispatch,
   updateSearchKey,
@@ -48,7 +48,7 @@ export const TeamInvites: React.FC<TeamInvitesProps> = () => {
     msg: '',
   });
 
-  const userId = useAppSelector(getUserData)?.id;
+  const userId = useAppSelector(getUserId);
   const teamMembers = useAppSelector(getTeamMembers);
 
   const fetchTeams = () => {
@@ -97,7 +97,10 @@ export const TeamInvites: React.FC<TeamInvitesProps> = () => {
       const remainingList = filteredList?.filter(
         (x) => x.userId !== userId && x?.inviteType !== 'teamowner'
       );
-      return teamMembers?.length > 0 ? [teamOwner, user, ...remainingList] : [];
+      const result = [];
+      if (teamOwner) result.push(teamOwner);
+      if (user) result.push(user);
+      return result.concat(remainingList ?? []);
     }
   };
 

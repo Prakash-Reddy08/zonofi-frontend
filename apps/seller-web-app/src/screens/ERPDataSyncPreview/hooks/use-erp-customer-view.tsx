@@ -2,12 +2,15 @@ import {
   BulkImportDataRecord,
   BulkImportStatus,
   BulkRecordMappingStatus,
+  ColumnConfig,
   CustomerData,
   ERPMappingSuggested,
   ErrorVariants,
   ListErpUploadsStatus,
+  SiftScreenEnum,
   dispatch,
   getAppliedFilters,
+  getAppliedFiltersByScreen,
   getSearchKey,
   showToast,
   useAppSelector,
@@ -26,6 +29,7 @@ import { ERPDataSyncCustomersConfig } from '../configs/customers';
 import {
   DropDown,
   MappingStatusTag,
+  SVGS,
   TextPair,
   confirmModalDataCustomer,
 } from '@zonofi/seller-components';
@@ -42,7 +46,7 @@ export const useErpCustomerView = (
 
   const searchKey = useAppSelector(getSearchKey);
   const appliedFilters = useAppSelector(getAppliedFilters);
-
+  const appliedSiftFilters = useAppSelector(getAppliedFilters);
   const [pageSize, setPageSize] = useState(20);
   const [pageNo, setPageNo] = useState(1);
   const [editedRecords, setEditedRecords] = useState<
@@ -74,25 +78,6 @@ export const useErpCustomerView = (
     setPageSize(pageSize);
     setPageNo(1);
   };
-
-  const tempConfig = useMemo(() => {
-    if (
-      erpBatchStatus !== BulkImportStatus.COMPLETED &&
-      erpBatchStatus !== BulkImportStatus.FAILED
-    ) {
-      const { taskStatus, reason, ...rest } = ERPDataSyncCustomersConfig;
-      return rest;
-    }
-    return ERPDataSyncCustomersConfig;
-  }, [erpBatchStatus]);
-
-  const columns = useReactTableCell(
-    tempConfig,
-    () => {},
-    '',
-    () => {},
-    ''
-  );
 
   const onConfirm = () => {
     updateRecordAPI({
@@ -282,6 +267,40 @@ export const useErpCustomerView = (
     let temp = { ...item };
     temp = { ...temp, toBeProcessed: !item?.toBeProcessed };
     verifyAndUpdate(temp);
+  };
+
+  const selectAll = () => {
+    let temp = getCustomersPreviewAPIResponse?.data?.records?.map((i) => {
+      return {
+        ...i,
+        toBeProcessed: true,
+      };
+    });
+    let tempEditedRecords = {};
+
+    temp?.forEach((i) => {
+      tempEditedRecords[i?.id] = i;
+    });
+    setEditedRecords((prevState) => {
+      return { ...prevState, ...tempEditedRecords };
+    });
+  };
+
+  const unselectAll = () => {
+    let temp = getCustomersPreviewAPIResponse?.data?.records?.map((i) => {
+      return {
+        ...i,
+        toBeProcessed: false,
+      };
+    });
+    let tempEditedRecords = {};
+
+    temp?.forEach((i) => {
+      tempEditedRecords[i?.id] = i;
+    });
+    setEditedRecords((prevState) => {
+      return { ...prevState, ...tempEditedRecords };
+    });
   };
 
   const onSelectCreateNew = (recordToUpdate: BulkImportDataRecord) => {
@@ -577,6 +596,63 @@ export const useErpCustomerView = (
         };
   }, [erpBatchStatus, getCustomersPreviewAPIResponse, mappedValue]);
 
+  const isAllChecked = useMemo(() => {
+    let res = true;
+    for (
+      let i = 0;
+      i < getCustomersPreviewAPIResponse?.data?.records?.length;
+      i++
+    ) {
+      const element = getCustomersPreviewAPIResponse?.data?.records?.[i];
+      let isEdited = editedRecords?.[element?.id];
+      if (isEdited) {
+        if (!isEdited?.toBeProcessed) {
+          res = false;
+          break;
+        }
+      } else if (!element?.toBeProcessed) {
+        res = false;
+        break;
+      }
+    }
+    return res;
+  }, [getCustomersPreviewAPIResponse, editedRecords]);
+
+  const tempConfig = useMemo(() => {
+    let temp: Record<any, ColumnConfig> = {
+      ...ERPDataSyncCustomersConfig,
+      updateData: {
+        ...ERPDataSyncCustomersConfig.updateData,
+        headerExtra: {
+          type: 'checkbox',
+          onClick: isAllChecked ? unselectAll : selectAll,
+          disabled: !isBatchEditable,
+        },
+      },
+    };
+    if (
+      erpBatchStatus !== BulkImportStatus.COMPLETED &&
+      erpBatchStatus !== BulkImportStatus.FAILED &&
+      erpBatchStatus !== BulkImportStatus.CONFIRMED &&
+      erpBatchStatus !== BulkImportStatus.PROCESSING
+    ) {
+      const { taskStatus, reason, ...rest } = temp;
+      return rest;
+    }
+    return temp;
+  }, [erpBatchStatus, isBatchEditable, isAllChecked]);
+
+  const columns = useReactTableCell(
+    tempConfig,
+    () => {},
+    '',
+    () => {},
+    '',
+    () => {},
+    null,
+    isAllChecked ? SHARED_SVGS.CheckBoxZonoBlue : SHARED_SVGS.CheckBoxDefault
+  );
+
   useEffect(() => {
     if (uploadBatchId) {
       const mapping_status = appliedFilters?.listInputItem?.['Sync Status']
@@ -584,7 +660,8 @@ export const useErpCustomerView = (
           return item?.selected;
         })
         ?.map((item) => item?.id?.toString());
-
+      const taskStatus = appliedFilters?.listInputItem?.['Task Status'] || [];
+      const selectedFilter = taskStatus.find((item) => item?.selected);
       getCustomersPreviewAPI({
         uploadBatchId: uploadBatchId,
         params: {
@@ -592,6 +669,7 @@ export const useErpCustomerView = (
           pageNo,
           pageSize,
           searchKey,
+          ...(selectedFilter ? { uploadStatus: selectedFilter.value } : {}),
         },
         body: {
           in: {
@@ -606,6 +684,7 @@ export const useErpCustomerView = (
     pageSize,
     searchKey,
     appliedFilters?.listInputItem,
+    appliedSiftFilters,
   ]);
 
   useEffect(() => {

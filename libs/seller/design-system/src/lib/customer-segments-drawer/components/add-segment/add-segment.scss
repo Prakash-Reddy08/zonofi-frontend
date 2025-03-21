@@ -1,0 +1,38 @@
+.add-input-container {
+  display: flex;
+  align-items: center;
+  border: 1px solid #d9d9d9;
+  border-radius: 4px;
+  height: 36px;
+  padding: 0 10.5px;
+  column-gap: 8px;
+  width: 100%;
+  .add-input {
+    width: 100%;
+    border: none;
+    color: #333;
+    background-color: transparent;
+    &::placeholder {
+      color: #999;
+    }
+  }
+  &:focus {
+    outline: none;
+    border-color: #66afe9;
+    box-shadow: 0 0 5px rgba(102, 175, 233, 0.5);
+  }
+  .save {
+    cursor: pointer;
+    color: #32a7e8;
+    font-size: 12px;
+    &.disabled {
+      color: #999;
+      cursor: not-allowed;
+    }
+  }
+  .cancel {
+    cursor: pointer;
+    color: #dd360c;
+    font-size: 12px;
+  }
+}

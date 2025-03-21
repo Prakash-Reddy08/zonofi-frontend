@@ -28,6 +28,8 @@ export interface InputTextProps {
    * This should be controlled by the parent component.
    */
   value?: string | any;
+
+  type?: string;
   /**
    * Indicates whether the input field is required. If true, the field must be filled out before form submission. (By default value is false)
    */
@@ -147,6 +149,7 @@ export const InputText: React.FC<InputTextProps> = ({
   endAdornment,
   placeholder,
   onBlur,
+  type = 'text',
   required = false,
   varient = 'outlined',
   defaultValue,
@@ -192,7 +195,6 @@ export const InputText: React.FC<InputTextProps> = ({
     padding: '12px',
     fontSize: '14px',
     fontFamily: 'Segoe-UI',
-    fontWeight: '600',
     ...(inputFieldProps?.style || {}),
   };
 
@@ -229,6 +231,7 @@ export const InputText: React.FC<InputTextProps> = ({
         label={label}
         value={val}
         key={key}
+        type={type}
         inputRef={ref}
         defaultValue={defaultValue}
         name={name}
@@ -245,6 +248,7 @@ export const InputText: React.FC<InputTextProps> = ({
           ...textFeildStyleProps,
         }}
         sx={{
+
           input: {
             '&::placeholder': {
               color: '#BFC0C2',
@@ -255,27 +259,33 @@ export const InputText: React.FC<InputTextProps> = ({
               fontWeight: '400',
             },
           },
-          '& .MuiOutlinedInput-root': {
-            '& fieldset': {
-              borderColor: borderColor || '#626F86', // Default border color
-              borderWidth: '1px',
-              borderRadius: '6px',
+          '& .MuiInputLabel-root': {
+            color: '#1D1D22',
+            fontSize: 14,
+            fontFamily: theme.fontConfig.regular.fontFamily,
+            transform: 'translate(14px, 12px) scale(1)',
+            '&.Mui-focused': {
+              fontFamily: theme.fontConfig.semiBold.fontFamily,
+              color: '#1D1D22',
+              fontSize: 12,
+              transform: 'translate(14px, -6px) scale(0.75)',
             },
-            '&.Mui-focused fieldset': {
-              borderColor: '#33A7E8', // Border color when focused
-              borderWidth: '1px',
-              borderRadius: '6px',
+            '&.MuiInputLabel-shrink': {
+              transform: 'translate(14px, -6px) scale(0.75)',
             },
           },
         }}
+        className="text-input"
         FormHelperTextProps={{ style: helperTextStyle }}
         InputLabelProps={{
           shrink: true,
           style: {
-            fontSize: '16px',
+            fontSize: '14px',
             fontFamily: 'Segoe-UI',
             fontWeight: '600',
             color: '#2C3E5D',
+            lineHeight: '17px',
+            height: '42px',
             ...inputLabelProps,
           },
         }}

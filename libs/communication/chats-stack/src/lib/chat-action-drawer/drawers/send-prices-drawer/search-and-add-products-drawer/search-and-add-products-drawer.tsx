@@ -39,7 +39,7 @@ export const SearchAndAddProductsDrawer: React.FC<
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedProducts, setSelectedProducts] = useState<string[]>([]);
   const [filterDropDown, setFilterDropDown] = useState<any[]>([]);
-  console.log(filterDropDown, 'return the filterDropDown');
+  
   const {
     currentStep,
     setCurrentStep,
@@ -73,6 +73,7 @@ export const SearchAndAddProductsDrawer: React.FC<
 
   const workspaceId = useAppSelector(getWorkspaceId);
   const { customerId } = currentChannel || {};
+  const [debouncedSearchQuery, setDebouncedSearchQuery] = useState(searchQuery);
 
   const categoryList = useMemo(() => {
     return selectedCategoryCodes.map((each) => each?.categoryCode);
@@ -105,14 +106,26 @@ export const SearchAndAddProductsDrawer: React.FC<
     }
   }, [getProductsListResponse]);
 
-  React.useEffect(() => {
-    handleSearch();
-  }, [searchQuery]);
+  // React.useEffect(() => {
+  //   handleSearch();
+  // }, [searchQuery]);
 
+  // Debouncing logic for the search query
   React.useEffect(() => {
-    handleSearch();
-    console.log('return the handleSearch');
-  }, []);
+    const timeoutId = setTimeout(() => {
+      if (searchQuery) {
+        setDebouncedSearchQuery(searchQuery); 
+        handleSearch(); 
+      }
+    }, 300); 
+  
+    return () => clearTimeout(timeoutId); 
+  }, [searchQuery]);
+  
+  // React.useEffect(() => {
+  //   handleSearch();
+  //   console.log('return the handleSearch');
+  // }, []);
 
   return (
     <DrawerWrapperNew width="45%" onClose={onClose} open={open}>

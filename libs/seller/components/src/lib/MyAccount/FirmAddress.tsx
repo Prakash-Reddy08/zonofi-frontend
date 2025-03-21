@@ -4,11 +4,9 @@ import {
   getUserData,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
-import FloatingTextInput from '../FloatingTextInput';
 import { View, Text } from 'react-native';
-import { SelectDropDown } from './selectDropDown';
 import { ErrorMessage } from './ErrroMessage';
-import { fontConfig, ThemeContext } from '@zonofi/shared';
+import { ThemeContext } from '@zonofi/shared';
 import { FirmDetailsConstants, stateOptions } from './constants';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { Effects } from './TimeZoneAndHierarchyDetails';
@@ -29,6 +27,7 @@ export interface FirmDetails_ {
     formatted: string;
     suburb: string;
   };
+  language: string;
 }
 interface Msg {
   isShow: boolean;
@@ -77,20 +76,7 @@ export const FirmAddress: React.FC<FirmAddressProps> = ({
   const user = useAppSelector(getUserData);
   const [isFocused, setIsFocused] = useState(false);
 
-  const placeHolderColor = user?.workspaceRoles?.includes('adm')
-    ? theme.input.placeHolder
-    : '#BFC0C2';
-  const textColor = user?.workspaceRoles?.includes('adm')
-    ? theme.text.primary
-    : '#BFC0C2';
   const isDisabled = !user?.workspaceRoles?.includes('adm');
-
-  // const stateOptions = [
-  //   { id: '1', name: 'Andhra Pradesh' },
-  //   { id: '2', name: 'Maharashtra' },
-  //   { id: '3', name: 'Telangana' },
-  //   // Other states
-  // ];
 
   return (
     <View>
@@ -105,13 +91,15 @@ export const FirmAddress: React.FC<FirmAddressProps> = ({
         {FirmDetailsConstants.ADDRESS_DETAILS}
       </Text>
       {/* <View style={styles.container2}> */}
-      <View style={{
-        flexDirection: 'row',
-        width: '100%',
-        flexWrap: 'wrap',
-        marginBottom: 20,
-        gap: 16,
-      }}>
+      <View
+        style={{
+          flexDirection: 'row',
+          width: '100%',
+          flexWrap: 'wrap',
+          marginBottom: 20,
+          gap: 16,
+        }}
+      >
         <View style={{ flexDirection: 'column', width: '50%', maxWidth: 400 }}>
           {/* <FloatingTextInput
             containerStyle={[
@@ -247,7 +235,6 @@ export const FirmAddress: React.FC<FirmAddressProps> = ({
                 });
               },
             }}
-
           />
           <ErrorMessage
             message={addressErrorMsg?.pincode.msg}
@@ -334,55 +321,12 @@ export const FirmAddress: React.FC<FirmAddressProps> = ({
             marginTop: screenWidth <= 1010 ? 10 : undefined,
           }}
         >
-          <View style={{ flexDirection: 'column', width: '50%', maxWidth: 400 }}>
-            {/* <SelectDropDown
-              data={stateOptions}
-              title="State*"
-              showDropdown={showState}
-              containerStyles={[
-                styles.selectContainerStyle,
-                { width: 192.5, paddingRight: 10, marginBottom: -24 },
-              ]}
-              dropDownContainerStyles={[
-                styles.dropDownContainerStyles,
-                { width: 192.5 },
-              ]}
-              textStyles={{ color: textColor }}
-              labelStyles={{ color: placeHolderColor }}
-              setShowDropdown={setShowState}
-              selectedValue={firmDetails?.physicalAddress?.state}
-              changeSelected={(v) => {
-                setIsSaveActive(true);
-                setAddressErrorMsg({
-                  ...addressErrorMsg,
-                  state: { isShow: false, msg: '' },
-                });
-                setFirmDetails({
-                  ...firmDetails,
-                  physicalAddress: {
-                    ...firmDetails.physicalAddress,
-                    state: v,
-                  },
-                });
-              }}
-              disabled={isDisabled}
-              onOpen={() => {
-                setEffects({
-                  showCurrency: false,
-                  showRoutesHierarchy: false,
-                  showHierarchy: false,
-                  showTimeZone: false,
-                });
-              }}
-            />
-
-            <ErrorMessage
-              message={addressErrorMsg?.state.msg}
-              isShow={addressErrorMsg?.state.isShow}
-            /> */}
+          <View
+            style={{ flexDirection: 'column', width: '50%', maxWidth: 400 }}
+          >
             <ZoSelect
               title="State"
-              value={firmDetails?.physicalAddress?.state || ""}
+              value={firmDetails?.physicalAddress?.state || ''}
               onSelectValue={(selected) => {
                 setIsSaveActive(true);
                 setAddressErrorMsg({
@@ -403,8 +347,8 @@ export const FirmAddress: React.FC<FirmAddressProps> = ({
               options={stateOptions?.map((i) => {
                 return {
                   value: i,
-                  label: i
-                }
+                  label: i,
+                };
               })} // Assuming stateOptions is an array of options
               singleSelect={true} // Enabling single select mode
               showAvatar={false}
@@ -413,9 +357,10 @@ export const FirmAddress: React.FC<FirmAddressProps> = ({
               message={addressErrorMsg?.state.msg}
               isShow={addressErrorMsg?.state.isShow}
             />
-
           </View>
-          <View style={{ flexDirection: 'column', width: '50%', maxWidth: 400 }}>
+          <View
+            style={{ flexDirection: 'column', width: '50%', maxWidth: 400 }}
+          >
             {/* <FloatingTextInput
             containerStyle={[
               styles.inputContainerStyle,

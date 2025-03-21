@@ -80,7 +80,9 @@
     box-shadow: 0px 2px 0px #333;
     cursor: pointer;
     padding: 0;
-    margin: 0 0 4px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
   }
   .right_btn .addToCart_disabled {
     opacity: 0.5;
@@ -119,6 +121,15 @@
     border: 0;
     background-color: inherit;
     color: #fff;
+  }
+
+  .product_item_offer_text {
+    font-size: 10px;
+    color: #6bbe4d;
+    background-color: #f7fff4;
+    border: 1px solid #6bbe4d;
+    border-radius: 4px;
+    padding: 0px 6px;
   }
 }
 
@@ -248,7 +259,9 @@
       font-size: 14px;
       font-weight: 600;
       box-shadow: 0px 2px 0px #333;
-      margin: 0 0 4px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
     }
     .addToCart_disabled {
       opacity: 0.5;

@@ -1,0 +1,10 @@
+.form-main {
+  flex: 0.9;
+  .form-inputs {
+    display: flex;
+    gap: 16px;
+  }
+  .form-textarea {
+    margin-top: 16px;
+  }
+}

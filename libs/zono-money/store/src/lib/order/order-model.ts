@@ -185,6 +185,12 @@ export interface POLineData {
   taxCategory?: string;
   errorMessage?: string;
   poFileId?: string;
+
+  lineDiscount: LineDiscount;
+  promotions: any[];
+  assetUrl: string;
+  freeQuantity: number;
+  promotionName: string;
 }
 
 export interface PoFile {
@@ -786,4 +792,67 @@ export interface POFileDetailsByIdResponse {
     taxCategory: string;
   }[];
   freeQuantity: number;
+}
+
+export interface GetCartRequest {
+  workspaceId: string;
+  params: {
+    sellerWorkspaceId: string;
+    customerId: string;
+    includeActiveOrders?: boolean;
+    includeInvoice?: boolean;
+    includeInvoiceLines?: boolean;
+    includeOrderInvoices?: boolean;
+    includeSummary?: boolean;
+    importSource?: 'manual' | 'upload' | 'whatsapp';
+  };
+}
+
+export interface GetCartSummaryRequest {
+  sellerWorkspaceId: string;
+  customerId: string;
+}
+
+export interface GetCartSummaryResponse {
+  totalFreeQuantity: number;
+  totalSKUCount: number;
+  grossOrderValue: number;
+  totalDiscount: number;
+  totalTax: number;
+  totalItemsCount: number;
+  totalOrderValue: number;
+  grossOrderNumber: number;
+}
+
+export interface DeleteLinesRequest {
+  params: {
+    sellerWorkspaceId: string;
+  };
+  body: {
+    customerId: string;
+    sellerWorkspaceId: string;
+    lines: DeletedLine[];
+    importSource?: string;
+    poFileId?: string;
+  };
+}
+
+export interface DeletedLine {
+  orderId: number;
+  orderLineId?: number;
+}
+
+export interface EmbeddedSignupCallbackRequest {
+  event: string;
+  esLinkID: string;
+  data: {
+    phone_number_id: string;
+    waba_id: string;
+  };
+  sellerWorkspaceId: string;
+}
+
+export interface EmbeddedSignupCallbackResponse {
+  message: string;
+  requestId: number;
 }

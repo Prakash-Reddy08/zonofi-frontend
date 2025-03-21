@@ -13,7 +13,6 @@ import {
   useGetLoggedInUserType,
   getUserData,
 } from '@zonofi/seller-rtk-store';
-import moment from 'moment';
 import { getCalculatedAmount } from '@zonofi/common';
 
 export const TopCustomers: React.FC<{

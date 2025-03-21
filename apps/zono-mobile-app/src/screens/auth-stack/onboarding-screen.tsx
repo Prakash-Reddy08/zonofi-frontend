@@ -43,7 +43,6 @@ export const OnboardingScreen: React.FC<
 > = ({ navigation }) => {
   const onPress = async () => {
     await storeDataInAsyncStorage('true', AsyncStorageKeys.HIDEINTROSCREENS);
-    // @ts-ignore
     navigation.navigate(ZONOAPPROUTES.LOGIN_SCREEN);
   };
   return (

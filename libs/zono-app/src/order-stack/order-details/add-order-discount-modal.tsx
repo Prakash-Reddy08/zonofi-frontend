@@ -6,12 +6,11 @@ import {
   Keyboard,
   KeyboardEventListener,
   StyleSheet,
-  TextInput,
   TouchableOpacity,
   View,
 } from 'react-native';
 import { Divider } from 'react-native-paper';
-import { BottomSheetModalWrapper, Text } from '../../common';
+import { BottomSheetModalWrapper, Text, TextInput } from '../../common';
 import { Strings } from '../../constants';
 import { OrderLedgerDetails } from '../../order-stack';
 import { colors, globalStyles } from '../../styles';
@@ -23,7 +22,7 @@ interface AddOrderDiscountModalProps {
   // itemLevel || orderLevel
   orderDiscountType: OrderDiscountLevel;
   data: ComOrderDataLine;
-  orderSummary: ComOrderData;
+  orderSummary?: ComOrderData;
   onApply: (
     line: ComOrderDataLine,
     discountType: DiscountType,
@@ -58,7 +57,7 @@ export const AddOrderDiscountModal = React.forwardRef(
     const [error, setError] = React.useState('');
     const insets = useSafeAreaInsets();
     const handleClosePress = useCallback(() => {
-      ref.current?.close();
+      ref?.current?.close();
       setDiscountValue('');
       setDiscountType(DiscountType.PERCENT);
     }, []);
@@ -87,7 +86,7 @@ export const AddOrderDiscountModal = React.forwardRef(
       const orderline =
         orderDiscountType === OrderDiscountLevel.ITEM
           ? data
-          : orderSummary.lines.find((line) => line.productVariantId);
+          : orderSummary?.lines.find((line) => line.productVariantId);
 
       onApply(
         orderline,
@@ -440,7 +439,7 @@ export const AddOrderDiscountModal = React.forwardRef(
                       placeholderTextColor={
                         colors['lightTheme'].primaryTextBlack
                       }
-                      placeholder="Enter value"
+                      placeholder={Strings.ENTER_VALUE}
                       keyboardType="numeric"
                       value={discountValue}
                       onChangeText={(text) => {

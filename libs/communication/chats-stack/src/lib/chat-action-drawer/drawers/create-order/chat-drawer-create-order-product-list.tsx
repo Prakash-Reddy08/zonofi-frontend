@@ -76,7 +76,8 @@ export const ChatDrawerCreateOrderProductListTab: React.FC<
   const searchKey = useAppSelector(getSearchKey);
   const [pageNo, setPageNo] = useState(1);
   const [pageSize, setPageSize] = useState(pagination ?? 20);
-  const getSelectedIds = (key) => getSelectedFilterIds(appliedFilters, key);
+  const getSelectedIds = (key: ListInputItemOptions) =>
+    getSelectedFilterIds(appliedFilters, key);
   const containerRef = useRef<any>(null);
   const listItemRefs = useRef<any[]>([]);
   const [postCart, cartResponse] = useUpdateActiveOrderItemMutation();

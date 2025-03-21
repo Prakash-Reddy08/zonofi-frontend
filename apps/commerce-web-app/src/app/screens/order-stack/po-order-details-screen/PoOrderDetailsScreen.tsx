@@ -49,10 +49,12 @@ import {
   getWorkspaceId,
   getSelectedPrincipalAccount,
   useCancelOrderMutation,
+  useUpdatePoFileMutation,
 } from '@zonofi/seller-rtk-store';
 import { useNavigate, useLocation } from 'react-router-dom';
 import LinearGradient from 'react-native-linear-gradient';
 import {
+  downloadOrder,
   OrderDetailsHeader,
   PODetailsSearchCard,
   PoOrderDetailsList,
@@ -138,6 +140,7 @@ export const PoOrderDetailsScreen: React.FC = () => {
   const [submitOrder, submitResponse] = useUpdateOrderMutation();
   const [notifyToBuyer, notifyToBuyerResponse] = useNotifyToBuyerMutation();
   const [updateCoNumber, updateCoNumberResponse] = useUpdateOrderMutation();
+  const [updatePOFileAPI, updatePOFileAPIResponse] = useUpdatePoFileMutation();
 
   const selectedPrincipalAccount = useAppSelector(getSelectedPrincipalAccount);
 
@@ -519,8 +522,9 @@ export const PoOrderDetailsScreen: React.FC = () => {
     } else if (activeModalType === 'cancelOrder') {
       return renderWarningModal({
         type: 'warning',
-        title: 'Warning',
-        description: 'Are you sure, you want to Cancel Order?',
+        title: 'Cancel Order?',
+        description:
+          'Are you sure you want to Cancel Order? This action is irreversible',
         singleBtn: false,
         btnLeftText: 'No',
         btnLeftOnClick: () => {
@@ -640,6 +644,8 @@ export const PoOrderDetailsScreen: React.FC = () => {
         },
         uploadedDate: response?.data?.uploadedDate,
         orderStatus: response?.data?.orderState,
+        poFileId: response?.data?.pofileId,
+        poNumber: response?.data?.poNumber,
       });
     }
   }, [response, appliedFilters]);
@@ -914,6 +920,8 @@ export const PoOrderDetailsScreen: React.FC = () => {
         },
         uploadedDate: response?.data?.uploadedDate,
         orderStatus: response?.data?.orderState,
+        poFileId: response?.data?.pofileId,
+        poNumber: response?.data?.poNumber,
       });
     }
     if (editDiscountResponse?.isError) {
@@ -1060,6 +1068,8 @@ export const PoOrderDetailsScreen: React.FC = () => {
         },
         uploadedDate: response?.data?.uploadedDate,
         orderStatus: response?.data?.orderState,
+        poFileId: response?.data?.pofileId,
+        poNumber: response?.data?.poNumber,
       });
     }
     if (editOrderResponse?.isError) {
@@ -1185,6 +1195,18 @@ export const PoOrderDetailsScreen: React.FC = () => {
   }, [updateCoNumberResponse]);
 
   const accessToken = useAppSelector(getToken);
+  const onDownloadOrder = (type: string, downloadtype: string) => {
+    downloadOrder({
+      workspaceId: workspaceId,
+      orderId: response?.data?.lines[0]?.orderId.toString(),
+      fileName: response?.data?.refOrderNumber,
+      customerId: response?.data?.customerId,
+
+      type: type,
+      downloadtype: downloadtype,
+      poFileId: response?.data?.pofileId
+    });
+  };
 
   useEffect(() => {
     let ctrl = new AbortController();
@@ -1319,10 +1341,13 @@ export const PoOrderDetailsScreen: React.FC = () => {
   }, [response]);
 
   useEffect(() => {
-    if (cancelOrderResponse?.isSuccess && cancelOrderResponse?.data) {
+    if (
+      (cancelOrderResponse?.isSuccess && cancelOrderResponse?.data) ||
+      updatePOFileAPIResponse?.isSuccess
+    ) {
       fetch(getPayload());
     }
-  }, [cancelOrderResponse]);
+  }, [cancelOrderResponse, updatePOFileAPIResponse]);
 
   return (
     <LinearGradient
@@ -1343,7 +1368,9 @@ export const PoOrderDetailsScreen: React.FC = () => {
             invoiceNumber: curInvoice.invoiceNumber,
           })
         )}
-        onDownload={onDownload}
+        onDownload={(type: string, downloadtype: string) => {
+          onDownloadOrder && onDownloadOrder(type, downloadtype);
+        }}
         onSubmit={onSubmitOrder}
         showReOrderIcon={false}
         showOrderLogs={false}
@@ -1404,6 +1431,8 @@ export const PoOrderDetailsScreen: React.FC = () => {
             },
           });
         }}
+        updatePOFileAPI={updatePOFileAPI}
+        updatePOFileAPIResponse={updatePOFileAPIResponse}
       />
       <LinearGradientCard
         cardStyle={{
@@ -1577,8 +1606,9 @@ export const PoOrderDetailsScreen: React.FC = () => {
           setIsOpen(false);
           setSelectedProductId(undefined);
         }}
-        selectedSku={selectedProductId?.toString()}
+        selectedId={Number(selectedProductId)}
         includeSku={true}
+        getForSpecificCustomer={true}
       />
       <Modal
         open={showWarningModal}

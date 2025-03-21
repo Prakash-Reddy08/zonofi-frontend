@@ -1,24 +1,38 @@
 .switch-tab-button-container {
-    display: flex;
-    flex-direction: row;
-    align-items: center;
-    padding-right: 20px;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  padding-right: 20px;
 }
 .swicth-tab-button {
-    display: flex;
-    flex-direction: row;
-    justify-content: center;
-    align-items: center;
-    min-width: 115px;
-    height: 35px;
-    cursor: pointer;
+  display: flex;
+  flex-direction: row;
+  justify-content: center;
+  align-items: center;
+  min-width: 115px;
+  height: 35px;
+  cursor: pointer;
 }
 
 .swicth-active-tab-button {
-   border-style: solid;
-   border-width: 0px;
-   border-bottom-width: 2px;
-   border-bottom-color: #2C9AD9;
-   cursor: pointer;
+  border-style: solid;
+  border-width: 0px;
+  border-bottom-width: 2px;
+  border-bottom-color: #2c9ad9;
+  cursor: pointer;
+}
 
+.switch-tab-button-icon-container {
+  position: relative;
+}
+
+.switch-tab-button-info {
+  background-color: #dd360c;
+  color: #fff;
+  position: absolute;
+  right: 0;
+  top: 0;
+  font-size: 8px;
+  border-radius: 14px;
+  padding: 2px 4px;
 }

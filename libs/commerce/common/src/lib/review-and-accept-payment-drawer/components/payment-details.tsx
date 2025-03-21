@@ -1,0 +1,120 @@
+import React from 'react';
+import { ZoDateTimePicker, ZoInputText, ZoSelect } from '@zonofi/zo-components';
+import { ReviewAcceptFormData } from '../interface';
+import { PaymentSummary } from './payment-summary';
+import { getFormattedAmount } from '@zonofi/common';
+
+interface PaymentDetailsProps {
+  formData: ReviewAcceptFormData;
+  onUpdateValue: (key: string, value: any) => void;
+  viewMode: boolean;
+}
+
+export const PaymentDetails: React.FC<PaymentDetailsProps> = ({
+  formData,
+  onUpdateValue,
+  viewMode,
+}) => {
+  return (
+    <div className="payment-details">
+      <div className="payment-details-header">
+        <span className="primary-font-semibold seller-font-size-medium">
+          Payment Details
+        </span>
+        <span className="primary-font-regular seller-font-size-regular">
+          The information below is pre-populated from the uploaded image
+        </span>
+      </div>
+      <div className="payment-details-body">
+        {viewMode ? (
+          <>
+            <PaymentSummary
+              label="Payment Mode"
+              value={formData?.paymentMode}
+            />
+            <div className="payment-details-body-section">
+              <PaymentSummary
+                label="Date and Time"
+                value={formData?.paymentDate}
+              />
+              <PaymentSummary
+                label="Amount"
+                value={getFormattedAmount(formData?.amountPaid)}
+              />
+            </div>
+            <div className="payment-details-body-section">
+              <PaymentSummary label="UPI ID" value={formData?.upiId} />
+              <PaymentSummary label="UTR No" value={formData?.paymentRefCode} />
+            </div>
+            <PaymentSummary
+              label="Narration"
+              value={formData?.narration || '-'}
+            />
+          </>
+        ) : (
+          <>
+            <ZoSelect
+              title="Payment Mode"
+              options={[
+                {
+                  label: 'UPI',
+                  value: 'UPI',
+                },
+              ]}
+              value={formData?.paymentMode}
+              onSelectValue={() => {}}
+              placeholder={''}
+            />
+            <div className="payment-details-body-section">
+              <ZoDateTimePicker
+                label="Date and Time"
+                title="Date and Time"
+                onChange={(e) => onUpdateValue('paymentDate', e)}
+                value={formData?.paymentDate}
+                placeholder=""
+              />
+              <ZoInputText
+                name="Amount"
+                title="Amount"
+                onBlur={(val) => onUpdateValue('amountPaid', val)}
+                defaultValue="0"
+                value={formData?.amountPaid}
+                required={true}
+                placeholder="4000"
+              />
+            </div>
+            <div className="payment-details-body-section">
+              <ZoInputText
+                name="upi"
+                title="UPI ID"
+                onBlur={(val) => onUpdateValue('upiId', val)}
+                defaultValue="0"
+                value={formData?.upiId}
+                required={true}
+                placeholder="krishnamart@ybl"
+              />
+              <ZoInputText
+                name="utr"
+                title="UTR No."
+                onBlur={(val) => onUpdateValue('paymentRefCode', val)}
+                defaultValue="0"
+                value={formData?.paymentRefCode}
+                required={true}
+                placeholder="TS32734829423442332"
+              />
+            </div>
+            <ZoInputText
+              name="narration"
+              title="Narration"
+              onBlur={(val) => onUpdateValue('narration', val)}
+              defaultValue=""
+              value={formData?.narration}
+              placeholder="Enter"
+              required={true}
+            />
+          </>
+        )}
+      </div>
+    </div>
+  );
+};

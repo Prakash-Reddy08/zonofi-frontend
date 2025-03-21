@@ -4,6 +4,7 @@ export interface CustomerInviteResponse {
   inviteId: string;
   seller: Seller;
   buyer: Buyer;
+  waConfig?: WAConfig;
 }
 
 export interface Seller {
@@ -24,6 +25,10 @@ export interface Buyer {
   userId?: string;
 }
 
+export interface WAConfig {
+  wabaId: string;
+  whatsappPhoneNo: string;
+}
 export interface LastLinkClicked {
   path: string;
   inviteId: string;

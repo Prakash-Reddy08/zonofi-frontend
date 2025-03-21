@@ -13,6 +13,9 @@ export const USERS_LIST: any = {
   MANAGE_ACCESS: '/support/users/access',
   PRINCIPAL_USERS: '/principal/users',
   MAPPING_REPORT: '/mapping/reports',
+  WABA_USERS: '/waba/users',
+  WABA_USERS_TEMPLATES: '/waba/users/templates',
+  WABA_USERS_MASTER_TEMPLATES: '/waba/users/master-templates',
 };
 
 export type allRoutesType = {
@@ -209,6 +212,11 @@ export const ALL_ROUTES: any = {
     path: '/admin/myAccount/notifications',
     permissions: ['workspace_read'],
   },
+  BANK_DETAILS: {
+    path: '/admin/myaccount/bankDetails',
+    permissions: [],
+    isSellerPath: true,
+  },
 
   ZONO_MONEY_BASE_ROUTE: {
     path: '/admin/payments',
@@ -384,6 +392,10 @@ export const ALL_ROUTES: any = {
     path: '/admin/whatsapp/onboarding',
     permissions: [],
   },
+  WHATSAPP_TEMPLATE_DETAILS: {
+    path: '/admin/whatsapp/template',
+    permissions: [],
+  },
 };
 
 export const CUSTOMER_COMMERCE_APP_ROUTES = {
@@ -447,7 +459,7 @@ export const CUSTOMER_COMMERCE_APP_ROUTES = {
       `/admin/principal/${principalName
         .split(' ')
         .join('-')}/place-order/manual`,
-    permissions: ['order_write'],
+    permissions: ['order_write', 'sales_order_write'],
   },
   UPLOAD_ORDER: {
     path: '/admin/principal/:principal/place-order/upload',

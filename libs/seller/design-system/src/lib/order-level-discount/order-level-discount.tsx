@@ -73,11 +73,12 @@ export const OrderLevelDiscount = (props: IOrderLevelDiscountProps) => {
         display: 'flex',
         width: '100%',
         justifyContent: 'space-between',
-        marginBottom: 18, gap:10,
+        marginBottom: 18,
+        gap: 10,
       }}
     >
       <div style={{ fontSize: 14, color: 'white' }}>
-        <span style={{ ...theme.fontConfig.semiBold, fontWeight:500, }}>
+        <span style={{ ...theme.fontConfig.semiBold, fontWeight: 500 }}>
           Order Level Discount:
         </span>{' '}
         <span style={{ ...theme.fontConfig.regular }}>
@@ -87,7 +88,6 @@ export const OrderLevelDiscount = (props: IOrderLevelDiscountProps) => {
       <div
         onClick={() => {
           props.handleClose();
-          
         }}
         style={{ cursor: 'pointer' }}
       >
@@ -145,26 +145,48 @@ export const OrderLevelDiscount = (props: IOrderLevelDiscountProps) => {
           label="Discount Type"
           //@ts-ignore
           onChange={(e) => setDiscountType(e.target.value)}
-          sx={{ backgroundColor: 'white', height: 36, paddingTop: '8px',
-            paddingBottom: '8px', border:'none', borderRadius:0, borderTopLeftRadius:4, borderBottomLeftRadius:4,
+          sx={{
+            backgroundColor: 'white',
+            height: 36,
+            paddingTop: '8px',
+            paddingBottom: '8px',
+            border: 'none',
+            borderRadius: 0,
+            borderTopLeftRadius: 4,
+            borderBottomLeftRadius: 4,
             '& .MuiOutlinedInput-notchedOutline': {
-          border: 'none'
-          },
-          '&.Mui-focused .MuiOutlinedInput-notchedOutline': {
-            border: 'none'
-          },
-          '&:hover .MuiOutlinedInput-notchedOutline': {
-            border: 'none'
-          },
-              ...theme.fontConfig.regular, }}
+              border: 'none',
+            },
+            '&.Mui-focused .MuiOutlinedInput-notchedOutline': {
+              border: 'none',
+            },
+            '&:hover .MuiOutlinedInput-notchedOutline': {
+              border: 'none',
+            },
+            ...theme.fontConfig.regular,
+          }}
         >
           <MenuItem value="percent">
-            <em style={{fontSize:14, ...theme.fontConfig.semiBold,
-            fontWeight:500,}}>%</em>
+            <em
+              style={{
+                fontSize: 14,
+                ...theme.fontConfig.semiBold,
+                fontWeight: 500,
+              }}
+            >
+              %
+            </em>
           </MenuItem>
           <MenuItem value="direct">
-            <em style={{fontSize:14, ...theme.fontConfig.semiBold,
-            fontWeight:500,}}>₹</em>
+            <em
+              style={{
+                fontSize: 14,
+                ...theme.fontConfig.semiBold,
+                fontWeight: 500,
+              }}
+            >
+              ₹
+            </em>
           </MenuItem>
         </Select>
         <input
@@ -180,14 +202,18 @@ export const OrderLevelDiscount = (props: IOrderLevelDiscountProps) => {
             paddingTop: 8,
             paddingBottom: 8,
             ...theme.fontConfig.semiBold,
-            fontWeight:500,
+            fontWeight: 500,
             fontSize: 14,
             width: 250,
-            paddingLeft:'10px',
+            paddingLeft: '10px',
           }}
           type="number"
           value={discountInputValue}
           onChange={(e) => {
+            if (e.target.value === '') {
+              setDiscountInputVaue(undefined);
+              return;
+            }
             if (
               (Number(e.target.value) > -1 && Number(e.target.value) < 101) ||
               discountType === 'direct'
@@ -218,7 +244,7 @@ export const OrderLevelDiscount = (props: IOrderLevelDiscountProps) => {
               ? 'grey'
               : 'rgb(52, 167, 232)',
           ...theme.fontConfig.semiBold,
-          fontWeight:500,
+          fontWeight: 500,
           fontSize: 14,
           height: 36,
           color: 'white',
@@ -294,7 +320,9 @@ export const OrderLevelDiscount = (props: IOrderLevelDiscountProps) => {
       }}
       PaperProps={{
         style: {
-          transform: 'translateY(-58px)', borderRadius:0, right:26, // Add the bottom offset here
+          transform: 'translateY(-58px)',
+          borderRadius: 0,
+          right: 26, // Add the bottom offset here
           transition: 'transform 0.3s ease-in-out',
         },
       }}

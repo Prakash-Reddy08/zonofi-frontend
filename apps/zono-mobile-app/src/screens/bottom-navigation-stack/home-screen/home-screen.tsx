@@ -1,13 +1,14 @@
 import React from 'react';
 import { View, StatusBar, ScrollView, RefreshControl } from 'react-native';
 import {
-  ConfigModule,
   getUserData,
+  ConfigModule,
   getWorkspaceId,
   useAppSelector,
   useGetLoggedInUserType,
-  useLazyClockInHistoryQuery,
   useLazyGetConfigDetailsQuery,
+  getNotifyOrderStatus,
+  getActiveVisitId,
 } from '@zonofi/seller-rtk-store';
 import {
   colors,
@@ -20,7 +21,8 @@ import {
   HomeModalGroupRef,
   DateRangeInString,
   useBackPressExitApp,
-  DistributorAction,
+  CheckoutToast,
+  BottomNavigationStackNavProps,
 } from '@zonofi/zono-app';
 import moment from 'moment';
 import { SalesHome } from './sales-home';
@@ -28,7 +30,6 @@ import { SellerHome } from './seller-home';
 import { DistributorHome } from './distributor-home';
 import { DrawerActions } from '@react-navigation/native';
 import { registerTranslation, en } from 'react-native-paper-dates';
-import { BottomNavigationStackNavProps } from '../../../navigation';
 
 const INITIAL_DATERANGE: DateRangeInDate = {
   startDate: moment().subtract(7, 'days').toDate(),
@@ -44,10 +45,11 @@ export const HomeScreen: React.FC<
   const loggedInUserType = useGetLoggedInUserType();
   const workspaceId = useAppSelector(getWorkspaceId);
   const userData = useAppSelector(getUserData);
+  const orderStatus = useAppSelector(getNotifyOrderStatus);
+
   const [fetchConfigDetails] = useLazyGetConfigDetailsQuery();
-  const [fetchHistory] = useLazyClockInHistoryQuery();
   const isBuyer = loggedInUserType === 'distributor';
-  const isSales = loggedInUserType === 'sales';
+  const activeVisitId = useAppSelector(getActiveVisitId);
   const { headerText, subHeaderText } = useGetHeaderText();
   const [refreshing, setRefreshing] = React.useState(false);
   const [dateRange, setDateRange] =
@@ -75,7 +77,17 @@ export const HomeScreen: React.FC<
     ref.current?.showDatePickerModal(true);
   }, []);
 
-  const openClockInModal = () => ref.current?.showClockinModal();
+  const openClockInModal = (txt?: string) => ref.current?.showClockinModal(txt);
+  const showActiveCheckinModal = () => ref.current?.showActiveCheckinModal();
+
+  React.useEffect(() => {
+    if (orderStatus) {
+      //@ts-ignore
+      navigation.navigate(ZONOAPPROUTES.BOTTOM_NAVIGATION_STACK, {
+        screen: ZONOAPPROUTES.DAYBOOK_SCREEN,
+      });
+    }
+  }, [orderStatus]);
 
   React.useEffect(() => {
     fetchConfigDetails({
@@ -83,25 +95,20 @@ export const HomeScreen: React.FC<
       module: ConfigModule.CATALOGUE,
       rollback: false,
     });
-  }, []);
-
-  React.useEffect(() => {
-    if (isSales) {
-      fetchHistory({
-        sellerWorkspaceId: workspaceId,
-        teamMemberId: userData?.inviteId || '',
-        startDate: moment(dateRange.startDate).format('YYYY-MM-DD'),
-        endDate: moment(dateRange.endDate).format('YYYY-MM-DD'),
-      });
-    }
-  }, [isSales]);
+  }, [fetchConfigDetails, workspaceId]);
 
   const onBeSellerPress = () => {
     //@ts-ignore
     navigation.navigate(ZONOAPPROUTES.BUYER_TO_SELLER_STACK, {
-      screen: ZONOAPPROUTES.BEGIN_CAMPAIGN__SCREEN,
+      screen: ZONOAPPROUTES.BEGIN_CAMPAIGN_SCREEN,
     });
   };
+
+  React.useEffect(() => {
+    if (userData?.newUser) {
+      ref.current?.showTeamInviteModal();
+    }
+  }, [userData]);
 
   return (
     <View
@@ -117,8 +124,11 @@ export const HomeScreen: React.FC<
         onOpenMenuDrawer={onOpenMenuDrawer}
         onNavigateToFeeds={onNavigateToFeeds}
         onCalendarClick={!isBuyer && onOpenDatePicker}
-        // extraAction={isBuyer && <DistributorAction onPress={onBeSellerPress} />}
+        // extraAction={
+        //   isBuyer && isAdmin && <DistributorAction onPress={onBeSellerPress} />
+        // }
       />
+      {loggedInUserType === 'sales' && !!activeVisitId && <CheckoutToast />}
       <ScrollView
         showsVerticalScrollIndicator={false}
         style={[
@@ -142,6 +152,7 @@ export const HomeScreen: React.FC<
           }}
           isRefetch={refreshing}
           openClockInModal={openClockInModal}
+          showActiveCheckinModal={showActiveCheckinModal}
         />
         <View
           style={{ marginBottom: bottomInsets === 0 ? 80 : bottomInsets }}
@@ -160,6 +171,7 @@ interface HomeScreenContentsProps {
   dateRange: DateRangeInString;
   isRefetch: boolean;
   openClockInModal: () => void;
+  showActiveCheckinModal: () => void;
 }
 
 const HomeScreenContents: React.FC<HomeScreenContentsProps> = (props) => {

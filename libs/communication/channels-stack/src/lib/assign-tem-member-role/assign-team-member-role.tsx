@@ -3,8 +3,6 @@ import { IssueRole } from '@zonofi/seller-rtk-store';
 import { ThemeContext, CustomPopUp } from '@zonofi/shared';
 import { SHARED_SVGS } from '@zonofi/shared';
 
-import { COMMS_SVGS } from '@zonofi/communication-chats-stack';
-
 interface AssignTeamMemberProps {
   updateChannelMemberRoleRes: any; // Replace `any` with the appropriate type
   eachItemRes: any; // Replace `any` with the appropriate type
@@ -12,7 +10,7 @@ interface AssignTeamMemberProps {
   unassignMemberToChannel: any;
 }
 
-const AssignTeamMember: React.FC<AssignTeamMemberProps> = ({
+export const AssignTeamMember: React.FC<AssignTeamMemberProps> = ({
   updateChannelMemberRoleRes,
   eachItemRes,
   assignMemberToChannel,
@@ -261,5 +259,3 @@ const AssignTeamMember: React.FC<AssignTeamMemberProps> = ({
 
   return <span>span data</span>;
 };
-
-export default AssignTeamMember;

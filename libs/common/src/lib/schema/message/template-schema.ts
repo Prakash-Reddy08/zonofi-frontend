@@ -3,12 +3,17 @@ import { z } from 'zod';
 
 const formatTypeSchema = z.union([z.literal('IMAGE'), z.literal('DOCUMENT')]);
 
-export const parameterTypeSchema = z.union([
-  z.literal('image'),
-  z.literal('text'),
-  z.literal('payload'),
-  z.literal('document'),
+export const parameterTypeSchema = z.enum([
+  'image',
+  'text',
+  'payload',
+  'document',
 ]);
+
+const normalizedParameterTypeSchema = z
+  .string()
+  .transform((val) => val.toLowerCase())
+  .pipe(parameterTypeSchema);
 
 const exampleSchema = z.object({
   header_handle: z.array(z.string()).optional(),
@@ -25,6 +30,7 @@ const buttonSchema = z.object({
 const fileSchema = z.object({
   link: z.string(),
   filename: z.string().optional(),
+  caption: z.string().optional(),
 });
 
 export const componentSchema = z.object({
@@ -37,7 +43,7 @@ export const componentSchema = z.object({
 
 export const parameterSchema = z.object({
   text: z.coerce.string().optional(),
-  type: parameterTypeSchema,
+  type: normalizedParameterTypeSchema,
   payload: z.string().optional(),
   image: fileSchema.optional(),
   document: fileSchema.optional(),
@@ -73,7 +79,23 @@ export const templateSchemaV2 = z.object({
   }),
 });
 
-export const transformSchema = templateSchemaV2.transform((template) => {
+export const templateSchemaV3 = z.object({
+  category: z.string().optional(),
+  components: templateComponents,
+  id: z.string().optional(),
+  language: z.string().optional(),
+  name: z.string(),
+  status: z.string().optional(),
+  waba_id: z.string().optional(),
+});
+
+export type TemplateParameters = z.infer<typeof parameterSchema>;
+
+export type TemplateParams = z.infer<typeof templateParams>;
+
+export type TemplateComponent = z.infer<typeof componentSchema>;
+
+export const transformSchemaV2toV1 = templateSchemaV2.transform((template) => {
   const { name, components } = template;
 
   const updatedComponents = components.map(({ type, parameters, buttons }) => {
@@ -97,12 +119,45 @@ export const transformSchema = templateSchemaV2.transform((template) => {
     };
   });
 
-  const params = components.map(({ type, parameters = [] }) => ({
-    type,
-    parameters,
-  }));
+  const params: TemplateParams = components.map(
+    ({ type, parameters = [] }) => ({
+      type,
+      parameters,
+    })
+  );
 
   return { [name]: { components: updatedComponents, params } };
+});
+
+export const transformSchemaV3toV1 = templateSchemaV3.transform((template) => {
+  const { name, components } = template;
+
+  const params: TemplateParams = components.map(
+    ({ type, example, format, text }) => {
+      const parameters: TemplateParameters[] = [];
+      if (format === 'IMAGE') {
+        parameters.push({
+          type: 'image',
+          image: { link: example?.header_handle?.[0] || '' },
+        });
+      } else if (format === 'DOCUMENT') {
+        parameters.push({
+          type: 'document',
+          image: { link: example?.header_handle?.[0] || '' },
+        });
+      } else if (text) {
+        example?.body_text?.[0]?.forEach((text) =>
+          parameters.push({
+            type: 'text',
+            text,
+          })
+        );
+      }
+      return { type, parameters };
+    }
+  );
+
+  return { [name]: { components, params } };
 });
 
 export const noIntentTemplateSchema = z.record(

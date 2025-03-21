@@ -1,6 +1,5 @@
 import React, { useContext } from 'react';
 import './chat-action-message-info-drawer.scss';
-import { COMMS_SVGS } from '@zonofi/communication-chats-stack';
 import { SHARED_SVGS, ThemeContext, colors } from '@zonofi/shared';
 import { ChatSVGS } from '@zonofi/chats-common';
 import { MessageInsight } from './components/message-insight';
@@ -8,60 +7,62 @@ import { useChatActionMessageInfoDrawer } from './hooks/useChatActionMessageInfo
 import { MessageInsightDetails } from './components/message-insight-details';
 import { MessageTemplate } from '@zonofi/chats-web';
 import { getChatActionDrawer, useAppSelector } from '@zonofi/seller-rtk-store';
+import { handleCopy, MessageEnvelope } from '@zonofi/common';
+import { COMMS_SVGS } from '../../../assets';
 
 export const ChatActionMessageInfoDrawer: React.FC = () => {
   const { theme } = useContext(ThemeContext);
   const actionDrawer = useAppSelector(getChatActionDrawer);
   const { selectedMsgState, setSelectedMsgState, onCloseActionDrawer, onBack } =
     useChatActionMessageInfoDrawer();
+  console.log('actionDrawer', actionDrawer);
 
   return (
     <div className="chat-action-message-info-drawer">
       <div className="chat-action-message-info-header">
-        {/* {selectedMsgState?.id !== '' ? (
-          <img
-            src={SHARED_SVGS.ArrowUp}
-            color={colors.gray.primary}
-            onClick={() => setSelectedMsgState({ id: '', title: '' })}
-            style={{
-              width: 16,
-              height: 16,
-              cursor: 'pointer',
-              rotate: '90deg',
-            }}
-          />
-        ) : (
-          <COMMS_SVGS.CloseCross
-            color={colors.gray.primary}
-            onClick={onCloseActionDrawer}
-            style={{ width: 16, height: 16, cursor: 'pointer' }}
-          />
-        )} */}
         <COMMS_SVGS.CloseCross
           color={colors.gray.primary}
+          className="close-cross-icon"
           onClick={onCloseActionDrawer}
-          style={{ width: 16, height: 16, cursor: 'pointer' }}
         />
-        <span
-          className="comms-font-size-regular"
-          style={theme.fontConfig.semiBold}
-        >
-          Message Info
-          {/* {selectedMsgState?.id !== ''
-            ? selectedMsgState?.title
-            : 'Message Info'} */}
+        <span className="comms-font-size-regular message-info-header">
+          <div
+            className="comms-font-size-regular"
+            style={theme.fontConfig.semiBold}
+          >
+            Message Info
+          </div>
+          {actionDrawer?.msgEnvolope?.message?._id && (
+            <div
+              style={{
+                color: colors.gray.primary,
+                ...theme.fontConfig.regular,
+              }}
+              className="comms-font-size-small message-info-id"
+            >
+              <div className="message-info-id-text">
+                ID : {actionDrawer?.msgEnvolope?.message?._id}
+              </div>
+              <COMMS_SVGS.CopyIcon
+                className="copy-icon"
+                onClick={() =>
+                  handleCopy(actionDrawer?.msgEnvolope?.message?._id || '')
+                }
+              />
+            </div>
+          )}
         </span>
       </div>
       <div
         className="chat-action-message-info-preview"
         style={{
-          backgroundImage: `url(${ChatSVGS.ChatBackground})`,
+          backgroundImage: `url(${SHARED_SVGS.ChatBackground})`,
           backgroundRepeat: 'repeat',
           backgroundColor: '#FCF9F3',
         }}
       >
         <MessageTemplate
-          envelope={actionDrawer?.msgEnvolope}
+          envelope={actionDrawer?.msgEnvolope as MessageEnvelope}
           customStyles={{
             boxShadow: 'rgba(11, 20, 26, 0.13) 0px 1px 0.5px',
             padding: '4px',
@@ -79,6 +80,7 @@ export const ChatActionMessageInfoDrawer: React.FC = () => {
           <MessageInsightDetails onBack={onBack} />
         ) : (
           <MessageInsight
+            selectedMsgId={actionDrawer?.msgEnvolope?.message?._id || ''}
             onSelectMsgState={(val) =>
               setSelectedMsgState({
                 id: val?.id,

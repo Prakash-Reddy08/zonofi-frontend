@@ -40,6 +40,7 @@ import {
   CreateConfigSettingsRequest,
   dispatch,
   showToast,
+  CatalogueView,
 } from '@zonofi/seller-rtk-store';
 import { useGetIsUserPermitted } from '@zonofi/seller-utilities';
 
@@ -98,7 +99,10 @@ export const ConfigSettingsDrawer: React.FC<ConfigSettingsDrawerProps> = ({
   const [getConfigDetails, configDetailsRes] = useLazyGetConfigDetailsQuery();
   const [createConfigSettings, createConfigSettingsRes] =
     useCreateConfigSettingsMutation();
-  const [dropDownFocus, setDropDownFocus] = useState(false);
+  const [dropDownFocus, setDropDownFocus] = useState({
+    id: '',
+    focus: false,
+  });
   const workspaceId = useAppSelector(getWorkspaceId);
   useEffect(() => {
     if (!_.isEmpty(module)) setLoading(true);
@@ -172,7 +176,7 @@ export const ConfigSettingsDrawer: React.FC<ConfigSettingsDrawerProps> = ({
   const generateSettings = (obj: ConfigSetting, name: string) => {
     const nameOfSetting = convertCamelCaseToRegularCase(getNames(name));
 
-    const settingName = { id: '1', mainText: nameOfSetting, };
+    const settingName = { id: '1', mainText: nameOfSetting };
     let key = 0;
     const settingsValues = obj?.options?.map((x: any) => {
       key += 1;
@@ -197,11 +201,22 @@ export const ConfigSettingsDrawer: React.FC<ConfigSettingsDrawerProps> = ({
       default: obj?.default ?? '',
       hierarchy: obj?.hierarchy?.length > 0 ? obj?.hierarchy[0] : '',
     };
+
     if (configDetailsRes?.data) {
       settingsObj.createDate = getSelectedDay(
         configDetailsRes?.data?.updatedDate
       );
-      Object.keys(configDetailsRes?.data?.config)?.forEach((x: string) => {
+      const isCatelogueViewIncludes = Object.keys(
+        configDetailsRes?.data?.config ?? {}
+      )?.includes('catalogueView');
+      let configData = configDetailsRes?.data?.config;
+      if (
+        configDetailsRes?.data?.module === ConfigModule.CATALOGUE &&
+        !isCatelogueViewIncludes
+      ) {
+        configData = { ...configData, catalogueView: CatalogueView.ListView };
+      }
+      Object.keys(configData)?.forEach((x: string) => {
         if (name === x) {
           const id = settingsValues?.find(
             (z) =>
@@ -269,6 +284,7 @@ export const ConfigSettingsDrawer: React.FC<ConfigSettingsDrawerProps> = ({
       const hierarchySettingsList = settingsList.filter(
         (x) => x.hierarchy === hierarchy || hierarchy === Hierarchy.WORKSPACE
       );
+
       if (module === ConfigModule.CREDIT_LIMIT && !showCreditLimit) {
         const filteredList = hierarchySettingsList?.filter(
           (x) =>
@@ -436,7 +452,11 @@ export const ConfigSettingsDrawer: React.FC<ConfigSettingsDrawerProps> = ({
               {configSettingsList?.map((x: configSettings) => {
                 const isSearchInput =
                   x.name === 'Rejected By Policy' ||
-                  x.name === 'Near Expiry Days'
+                  x.name === 'Near Expiry Days' ||
+                  x.name === 'Bot Campaign Menu Flow Id' ||
+                  x.name === 'Bot Campaign Registration Flow Id' ||
+                  x.name === 'Bot Unknown Menu Flow Id' ||
+                  x.name === 'Bot Unknown Registration Flow Id'
                     ? true
                     : false;
                 const onSetSettingsValue = (
@@ -445,15 +465,19 @@ export const ConfigSettingsDrawer: React.FC<ConfigSettingsDrawerProps> = ({
                   manual: boolean,
                   value?: string
                 ) => {
-                  const val = obj.filter((s) => s.id === id)[0];
+                  const val = obj?.filter((s) => s?.id === id)[0];
                   let newConfigSettings: configSettings[] = [];
                   let stateConfigSettings: configSettings[] = [];
+
                   if (manual) {
                     newConfigSettings = configSettingsList
                       .filter((y) => y.id === x.id)
                       .map((z) => ({
                         ...z,
-                        settingValue: { id: id, mainText: value ?? '' },
+                        settingValue: {
+                          id: value ?? '',
+                          mainText: value ?? '',
+                        },
                       }));
                     stateConfigSettings = configSettingsList.map((y) =>
                       y.id === x.id
@@ -479,7 +503,6 @@ export const ConfigSettingsDrawer: React.FC<ConfigSettingsDrawerProps> = ({
                     heading={x.settingName.mainText}
                     description={x.buttonVarient}
                     toggleSwitch={(id) => {
-                      console.log('check', id,  x.settingsValues, x.settingValue?.mainText)
                       onSetSettingsValue(id, x.settingsValues, false);
                     }}
                     selected={getBoolean(x.settingValue?.mainText)}
@@ -503,7 +526,7 @@ export const ConfigSettingsDrawer: React.FC<ConfigSettingsDrawerProps> = ({
                       {x.buttonVarient}
                     </p>
                     <div style={styles['container2']}>
-                      {isSearchInput ? (
+                      {isSearchInput || x.inputType === 'number' ? (
                         <TextField
                           variant="outlined"
                           inputProps={{
@@ -520,6 +543,11 @@ export const ConfigSettingsDrawer: React.FC<ConfigSettingsDrawerProps> = ({
                           placeholder={''}
                           required={false}
                           onChange={(e) => {
+                            const isNumberInput =
+                              x.name === 'Rejected By Policy' ||
+                              x.name === 'Near Expiry Days' ||
+                              x.inputType === 'number';
+
                             const val = e?.target?.value?.match(/\d+/g) || [];
                             let number = val[0] || '';
                             if (number.length >= 10) {
@@ -529,7 +557,7 @@ export const ConfigSettingsDrawer: React.FC<ConfigSettingsDrawerProps> = ({
                               x.setting,
                               x.settingsValues,
                               true,
-                              val.toString()
+                              isNumberInput ? val.toString() : e?.target?.value
                             );
                           }}
                           value={x.settingValue?.mainText}
@@ -556,12 +584,13 @@ export const ConfigSettingsDrawer: React.FC<ConfigSettingsDrawerProps> = ({
                           error={false}
                         >
                           <InputLabel
-                            id="select-label"
+                            id={x.id}
                             style={{
                               fontSize: 13,
                               ...((x.settingValue?.mainText &&
                                 x.settingValue?.mainText?.length > 0) ||
-                              dropDownFocus
+                              (dropDownFocus?.id === x?.id &&
+                                dropDownFocus?.focus)
                                 ? {
                                     transform:
                                       'translate(14px, -6px) scale(0.75)',
@@ -574,7 +603,8 @@ export const ConfigSettingsDrawer: React.FC<ConfigSettingsDrawerProps> = ({
                             shrink={
                               (x.settingValue?.mainText &&
                                 x.settingValue?.mainText?.length > 0) ||
-                              dropDownFocus
+                              (dropDownFocus?.id === x?.id &&
+                                dropDownFocus?.focus)
                                 ? true
                                 : false
                             }
@@ -585,14 +615,19 @@ export const ConfigSettingsDrawer: React.FC<ConfigSettingsDrawerProps> = ({
                           </InputLabel>
 
                           <Select
-                            labelId="select-label"
+                            labelId={x?.id}
                             name={x?.name}
                             id={x?.name}
                             key={x?.id}
                             required={false}
                             value={x.settingValue?.mainText}
                             onOpen={() => {}}
-                            onFocus={() => setDropDownFocus(true)}
+                            onFocus={() =>
+                              setDropDownFocus({
+                                id: x?.id,
+                                focus: true,
+                              })
+                            }
                             onChange={(e) => {
                               const id =
                                 x.settingsValues?.find(

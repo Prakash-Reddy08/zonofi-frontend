@@ -1,5 +1,14 @@
+import { isWeb } from '@zonofi/common';
 import { Api } from '../api';
-import { addListInputItems, ListInputItemOptions } from '../filter';
+import {
+  addListInputItems,
+  createListFiltersData,
+  ListFilterKeys,
+  ListInputItemOptions,
+  Mappings,
+  MobileSiftScreen,
+  updateMobileFiltersByScreen,
+} from '../filter';
 import {
   CreateBuyXGetYRequest,
   Scheme,
@@ -28,41 +37,85 @@ export const schemesApi = Api.injectEndpoints({
         };
       },
       async onQueryStarted(request, { dispatch, queryFulfilled }) {
+        if (request.params?.dispatchFilters) {
+          dispatch(
+            updateMobileFiltersByScreen({
+              screen: MobileSiftScreen.SCHEMES,
+              filter: {},
+              loading: false,
+            })
+          );
+        }
         queryFulfilled
           .then((response) => {
+            const { data } = response;
             if (request?.params?.dispatchFilters) {
-              const cfaInputItems = response?.data?.cfa?.map((x) => {
-                return {
-                  id: x.id,
-                  value: x.supplierName,
-                  selected: false,
-                };
-              });
-              dispatch(
-                addListInputItems({
-                  inputItems: cfaInputItems,
-                  key: ListInputItemOptions.cfa,
-                })
-              );
+              if (isWeb()) {
+                const cfaInputItems = data?.cfa?.map((x) => {
+                  return {
+                    id: x.id,
+                    value: x.supplierName,
+                    selected: false,
+                  };
+                });
+                dispatch(
+                  addListInputItems({
+                    inputItems: cfaInputItems,
+                    key: ListInputItemOptions.cfa,
+                  })
+                );
 
-              const divisionInputItems = response?.data?.division?.map((x) => {
-                return {
-                  id: x?.divisionId || x?.id,
-                  value: x.name,
-                  selected: false,
-                };
-              });
-              dispatch(
-                addListInputItems({
-                  inputItems: divisionInputItems,
-                  key: ListInputItemOptions.divisions,
-                })
-              );
+                const divisionInputItems = data?.division?.map((x) => {
+                  return {
+                    id: x?.divisionId || x?.id,
+                    value: x.name,
+                    selected: false,
+                  };
+                });
+                dispatch(
+                  addListInputItems({
+                    inputItems: divisionInputItems,
+                    key: ListInputItemOptions.divisions,
+                  })
+                );
+              } else {
+                const mapping: Mappings<Schemes>[] = [
+                  {
+                    dataKey: 'cfa',
+                    idKey: 'id',
+                    valueKey: 'supplierName',
+                    filterKey: ListFilterKeys.Cfa,
+                  },
+                  {
+                    dataKey: 'division',
+                    idKey: 'divisionId',
+                    valueKey: 'name',
+                    filterKey: ListFilterKeys.Divisions,
+                  },
+                ];
+                const listFilter = createListFiltersData(data, mapping);
+                dispatch(
+                  updateMobileFiltersByScreen({
+                    screen: MobileSiftScreen.SCHEMES,
+                    filter: { listFilter },
+                    loading: false,
+                  })
+                );
+              }
             }
           })
           .catch((error) => {
             console.log(error);
-          });
+          })
+          .finally(() =>
+            dispatch(
+              updateMobileFiltersByScreen({
+                screen: MobileSiftScreen.SCHEMES,
+                filter: {},
+                loading: false,
+              })
+            )
+          );
       },
     }),
 

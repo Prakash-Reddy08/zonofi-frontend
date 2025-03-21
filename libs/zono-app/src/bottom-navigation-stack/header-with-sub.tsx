@@ -3,6 +3,7 @@ import {
   FlexAlignType,
   StyleProp,
   TextStyle,
+  TouchableOpacity,
   View,
   ViewStyle,
 } from 'react-native';
@@ -29,6 +30,7 @@ interface HeaderWithSubProps {
   isIcon?: boolean;
   isIconLeft?: boolean;
   icon?: JSX.Element;
+  onPress?: () => void;
 }
 export const HeaderWithSub: React.FC<HeaderWithSubProps> = ({
   header,
@@ -48,6 +50,7 @@ export const HeaderWithSub: React.FC<HeaderWithSubProps> = ({
   isIcon = false,
   isIconLeft = false,
   icon,
+  onPress,
 }) => {
   const [tooltipOpen, setTooltipOpen] = React.useState(false);
 
@@ -72,7 +75,14 @@ export const HeaderWithSub: React.FC<HeaderWithSubProps> = ({
       >
         {header}
       </Text>
-      <View style={[globalStyles.flexRowAlCenter, subContainerStyle]}>
+      <TouchableOpacity
+        activeOpacity={1}
+        disabled={!isIcon}
+        onPress={() => {
+          onPress?.();
+        }}
+        style={[globalStyles.flexRowAlCenter, subContainerStyle]}
+      >
         {isIcon && isIconLeft && icon}
         <Text
           style={[
@@ -108,7 +118,7 @@ export const HeaderWithSub: React.FC<HeaderWithSubProps> = ({
           </View>
         )}
         {isIcon && !isIconLeft && icon}
-      </View>
+      </TouchableOpacity>
     </View>
   );
 };

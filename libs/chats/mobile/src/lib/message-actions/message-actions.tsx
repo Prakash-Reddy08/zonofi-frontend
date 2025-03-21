@@ -77,11 +77,10 @@ export const MessageActions: React.FC<MessageActionsNativeProps> = ({
 
 const styles = StyleSheet.create({
   container: {
-    paddingHorizontal: 4,
+    padding: 4,
     borderRadius: 8,
     position: 'absolute',
     backgroundColor: colors.white,
-    width: 100,
     gap: 2,
   },
 });

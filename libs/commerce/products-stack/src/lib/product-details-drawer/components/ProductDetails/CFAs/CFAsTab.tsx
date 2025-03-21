@@ -395,10 +395,10 @@ const CFAsTab: React.FC<{
         )}
       </div>
 
-      <button className="edit-button" onClick={handleButtonClick}>
+    { data?.divisionSummary?.length > 0 && <button className="edit-button" onClick={handleButtonClick}>
         <span className="edit-icon">✎</span>
         {isEditing ? 'Save' : 'Add/ Update CFAs'}
-      </button>
+      </button>}
     </div>
   );
 };

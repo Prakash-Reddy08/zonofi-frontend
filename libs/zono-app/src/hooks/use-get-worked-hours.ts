@@ -16,24 +16,16 @@ export const useGetWorkedHours = (
     [date]
   );
   const getTime = () => {
-    const startTime = moment(clockinTime, 'HH:mm:ss');
-    const currentTime = moment().format('HH:mm:ss');
-    const endTime = moment(
-      clockoutTime ? clockoutTime : currentTime,
-      'HH:mm:ss'
-    );
+    const startTime = moment(clockinTime);
+    const currentTime = moment();
+    const endTime = moment(clockoutTime ? clockoutTime : currentTime);
     const duration = moment.duration(endTime.diff(startTime));
-    const remainingHours = Math.floor(
-      ((duration?.minutes() || 0) + (totalWorkingHours?.minutes || 0)) / 60
-    );
+   
     const totalMinutes =
       ((duration?.minutes() || 0) + (totalWorkingHours?.minutes || 0)) % 60;
 
     return {
-      hours:
-        (duration?.hours() || 0) +
-        (totalWorkingHours?.hours || 0) +
-        remainingHours,
+      hours: Math.floor(duration?.asHours() || 0),
       mins: totalMinutes,
     };
   };

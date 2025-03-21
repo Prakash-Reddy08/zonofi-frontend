@@ -1,6 +1,6 @@
 import { colors, ThemeContext } from '@zonofi/shared';
 import _ from 'lodash';
-import React, { useContext, useState } from 'react';
+import React, { useContext, useState,useCallback} from 'react';
 import {
   FlatList,
   TouchableOpacity,
@@ -40,9 +40,24 @@ export const CartFilters: React.FC<CartFiltersProps> = ({
     setText('');
   };
 
-  React.useEffect(() => {
-    getSearch && getSearch(text ?? '');
-  }, [text]);
+   // Debounced function to handle search
+   const debouncedGetSearch = useCallback(
+    _.debounce((searchText: string) => {
+      getSearch && getSearch(searchText);
+    }, 300), // 300ms debounce delay
+    [getSearch]
+  );
+
+  const handleTextChange = (text: string) => {
+    if (textInputValidate(text).success) {
+      setText(text);
+      debouncedGetSearch(text);
+    }
+  };
+
+  // React.useEffect(() => {
+  //   getSearch && getSearch(text ?? '');
+  // }, [text]);
 
   return (
     <View style={{ position: 'relative' }}>
@@ -59,7 +74,23 @@ export const CartFilters: React.FC<CartFiltersProps> = ({
             size={20}
             color={colors.gray.primary}
           />
-          <TextInput
+            <TextInput
+            ref={filterRef}
+            value={text}
+            onChangeText={handleTextChange}
+            placeholder={'Search by Product SKU, Product title'}
+            placeholderTextColor={'rgba(0,0,0,0.5)'}
+            nativeID="cart-filters-search-text"
+            style={[
+              {
+                paddingLeft: 5,
+                ...theme.fontConfig.semiBold,
+                flex: 1,
+              },
+            ]}
+            autoComplete="off"
+          />
+          {/* <TextInput
             ref={filterRef}
             value={text}
             onChangeText={(text) => {
@@ -78,7 +109,7 @@ export const CartFilters: React.FC<CartFiltersProps> = ({
               },
             ]}
             autoComplete="off"
-          />
+          /> */}
         </View>
         {!_.isEmpty(text) && (
           <TouchableOpacity onPress={onCancel}>

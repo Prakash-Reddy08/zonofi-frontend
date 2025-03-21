@@ -3,9 +3,8 @@ import {
   getWorkspaceId,
   useAppSelector,
   useLazyGetDivisionsQuery,
-  Division_,
   useAssignTeamMemberToDivisionMutation,
-  getUserData,
+  getUserId,
   TeamMember,
 } from '@zonofi/seller-rtk-store';
 import { StyleSheet, View, Text } from 'react-native';
@@ -44,7 +43,7 @@ export const Divisions: React.FC<DivisionsProps> = ({
   const isUserAllowedToUpdateTeamMember = useGetIsUserPermitted([
     'team_member_write',
   ]);
-  const userId = useAppSelector(getUserData)?.id;
+  const userId = useAppSelector(getUserId);
 
   const saveChanges = () => {
     assignTeamMember({

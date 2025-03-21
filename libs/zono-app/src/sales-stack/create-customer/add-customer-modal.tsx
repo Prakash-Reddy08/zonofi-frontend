@@ -1,10 +1,9 @@
-import { Ref, forwardRef, useEffect, useMemo, useRef } from 'react';
+import { Ref, forwardRef, useMemo, useRef } from 'react';
 import { View } from 'react-native';
 import {
   dispatch,
   updateSelectedCfaDivisionDetails,
   updateAllSelectedItem,
-  clearShowDivisionIds,
 } from '@zonofi/seller-rtk-store';
 import { isEmpty } from 'lodash';
 import { BottomSheetModal, BottomSheetView } from '@gorhom/bottom-sheet';
@@ -21,12 +20,11 @@ import { useCreateCustomerModal } from './../../hooks';
 interface AddCustomerModalProps {
   onLeftPress?: () => void;
   hasDefaultCfas?: boolean;
-  onAddCustomerPress: () => void;
 }
 
 export const AddCustomerModal = forwardRef(
   (props: AddCustomerModalProps, ref: Ref<BottomSheetModal>) => {
-    const { onLeftPress, hasDefaultCfas = false, onAddCustomerPress } = props;
+    const { onLeftPress, hasDefaultCfas = false } = props;
     // Refs
     const inputRef = useRef<AnimatedTextInputRef>();
 
@@ -67,9 +65,10 @@ export const AddCustomerModal = forwardRef(
       selectedTeamMemberData,
       onSaveTeamMember,
       assignTeamMemberResponse,
-      createCustomerAPIResponse,
-      hasDefaultDivision,
-    } = useCreateCustomerModal({ ref, hasDefaultCfas, onAddCustomerPress });
+      createCustomersAPIResponse,
+      isMemberAssignedCalled,
+      onAssignMemberLeftPress,
+    } = useCreateCustomerModal({ ref, hasDefaultCfas });
 
     const renderAllCfaItem = (
       { item, index }: { item: any; index: number },
@@ -101,9 +100,6 @@ export const AddCustomerModal = forwardRef(
                 });
                 setCfaDivisionData([]);
                 setModalType(MODAL_TYPES.ADD_CUSTOMER);
-                dispatch(updateSelectedCfaDivisionDetails([]));
-                dispatch(updateAllSelectedItem({}));
-                dispatch(clearShowDivisionIds());
                 onLeftPress?.();
               }}
               inputs={inputs}
@@ -112,7 +108,7 @@ export const AddCustomerModal = forwardRef(
               newCustomerInfo={newCustomerInfo}
               onChangeText={onChangeText}
               onValidateError={onValidateError}
-              hasDefaultCfaDivision={hasDefaultCfas && hasDefaultDivision}
+              hasDefaultCfaDivision={hasDefaultCfas}
               cfaDivisionData={cfaDivisionData ?? []}
               onSelectCfaPress={() => {
                 setModalType(MODAL_TYPES.CFA_DIVISION);
@@ -196,10 +192,14 @@ export const AddCustomerModal = forwardRef(
               isSaveDisabled={isEmpty(selectedTeamMemberData)}
               isLoading={assignTeamMemberResponse.isLoading}
               customerName={
-                createCustomerAPIResponse?.data &&
-                createCustomerAPIResponse?.data?.customer?.customerDetails
-                  ?.companyName
+                (createCustomersAPIResponse?.data &&
+                  createCustomersAPIResponse?.data?.createdCustomers?.[0]
+                    ?.customerDetails?.companyName) ||
+                createCustomersAPIResponse?.data?.updatedCustomers?.[0]
+                  ?.customerDetails?.companyName
               }
+              isMemberAssignedCalled={isMemberAssignedCalled}
+              leftButtonPress={onAssignMemberLeftPress}
             />
           );
         default:

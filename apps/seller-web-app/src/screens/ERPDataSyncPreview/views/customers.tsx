@@ -1,7 +1,9 @@
-import React, { useContext } from 'react';
+import React, { useContext, useMemo } from 'react';
 import {
+  AppliedSiftFilterView,
   AppliedSmartFilterView,
   CustomHeader,
+  HeaderFeatures,
   Z_SVGS,
 } from '@zonofi/seller-design-system';
 import {
@@ -16,7 +18,12 @@ import { CustomerListDrawer } from '@zonofi/commerce-customers-stack';
 import Footer from './footer';
 import { useSearchParams } from 'react-router-dom';
 import { useErpCustomerView } from '../hooks/use-erp-customer-view';
-import { ListInputItemOptions } from '@zonofi/seller-rtk-store';
+import {
+  BulkImportStatus,
+  EpochScreenType,
+  ListInputItemOptions,
+  SiftScreenEnum,
+} from '@zonofi/seller-rtk-store';
 
 interface CustomersProps {
   onContinue: () => any;
@@ -57,13 +64,25 @@ export const Customers: React.FC<CustomersProps> = ({
     onClickFirstButton,
   } = useErpCustomerView(onContinue, uploadBatchId, erpBatchStatus, isLastPage);
 
+  const tableHeaderRightItems = useMemo(() => {
+    const items: HeaderFeatures[] = ['search', 'break', 'pagination'];
+    if (
+      erpBatchStatus === BulkImportStatus.COMPLETED ||
+      erpBatchStatus === BulkImportStatus.FAILED ||
+      erpBatchStatus === BulkImportStatus.CONFIRMED ||
+      erpBatchStatus === BulkImportStatus.PROCESSING
+    ) {
+      items.splice(2, 0, 'filter');
+    }
+    return items;
+  }, [erpBatchStatus]);
   return (
     <>
       <div className="erp-sync-preview-custom-header">
         <CustomHeader
           customHeight={50}
           left={['heading']}
-          right={['search', 'break', 'pagination']}
+          right={tableHeaderRightItems}
           pagination={{
             startRecord: getCustomersPreviewAPIResponse?.data?.startRecord ?? 0,
             endRecord: getCustomersPreviewAPIResponse?.data?.endRecord ?? 0,
@@ -78,7 +97,7 @@ export const Customers: React.FC<CustomersProps> = ({
             pageSize: pageSize,
           }}
           filter={{
-            listInputItemOptions: [ListInputItemOptions.erpMappingStatus],
+            listInputItemOptions: [ListInputItemOptions.erpTaskStatus],
           }}
           search={{}}
           heading={{
@@ -90,9 +109,9 @@ export const Customers: React.FC<CustomersProps> = ({
           }}
         />
       </div>
-      {/* <div style={{ zIndex: 1, position: 'relative' }}>
+      <div style={{ zIndex: 1, position: 'relative' }}>
         <AppliedSmartFilterView />
-      </div> */}
+      </div>
       {getCustomersPreviewAPIResponse?.isFetching ||
       getCustomersPreviewAPIResponse?.isLoading ? (
         <TableSkeleton columnCount={5} />

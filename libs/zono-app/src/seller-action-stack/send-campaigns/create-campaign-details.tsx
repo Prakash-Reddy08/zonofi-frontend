@@ -1,16 +1,15 @@
 import React, { useEffect, useState } from 'react';
 import {
   View,
-  TextInput,
   NativeSyntheticEvent,
   TextInputContentSizeChangeEventData,
 } from 'react-native';
-import { Text, UploadFileView } from '../../common';
 import { MediaFile } from '../../types';
 import { isEmpty, isNull } from 'lodash';
 import { Divider } from 'react-native-paper';
 import { DocumentView } from '../upload-invoice';
 import { colors, globalStyles } from '../../styles';
+import { Text, TextInput, UploadFileView } from '../../common';
 import LinearGradient from 'react-native-linear-gradient';
 import { ACTUAL_HEIGHT, ACTUAL_WIDTH, Strings } from '../../constants';
 import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder';
@@ -51,7 +50,7 @@ export const CreateCampaignDetails: React.FC<CreateCampaignDetailsProps> = ({
     }
     setInputs((prev) => ({
       ...prev,
-      [key]: text,
+      [key]: text.replace(/\r?\n/g, ''),
     }));
   };
 
@@ -85,6 +84,7 @@ export const CreateCampaignDetails: React.FC<CreateCampaignDetailsProps> = ({
       multiline: false,
       autofocus: true,
       canEdit,
+      maxLength: 100,
     },
     {
       placeholder: Strings.ENTER_CAMPAIGN_DESC,
@@ -99,16 +99,15 @@ export const CreateCampaignDetails: React.FC<CreateCampaignDetailsProps> = ({
       multiline: true,
       autofocus: false,
       canEdit,
+      maxLength: 1024,
     },
   ];
 
   const handleContentSizeChange = (
     e: NativeSyntheticEvent<TextInputContentSizeChangeEventData>
   ) => {
-    const contentHeight = e.nativeEvent.contentSize.height;
-    if (contentHeight > descriptionHeight) {
-      setDescriptionHeight(contentHeight);
-    }
+    const contentHeight = Math.max(38, e.nativeEvent.contentSize.height);
+    setDescriptionHeight(contentHeight);
   };
 
   const options = [
@@ -234,6 +233,7 @@ export const CreateCampaignDetails: React.FC<CreateCampaignDetailsProps> = ({
                         : undefined
                     }
                     editable={input.canEdit}
+                    maxLength={input.maxLength}
                   />
                 )
               )}

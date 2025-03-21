@@ -13,19 +13,32 @@ interface ImageParameter {
   };
 }
 
+export interface GroupMessageTimestampsProps {
+  topMessageTimestamp: string;
+  bottomMessageTimestamp : string;
+}
+
 interface TextParameter {
   type: 'text';
   text: string;
 }
 
-type Parameter = ImageParameter | TextParameter;
+export interface ButtonParameter {
+  type: 'payload';
+  payload: string;
+}
+
+type Parameter = ImageParameter | TextParameter | ButtonParameter;
 
 interface Component {
+  index?: string;
+  sub_type?: string;
   parameters: Parameter[];
 }
 
 export interface TemplateFormat {
   name: string;
+  language?: string;
   components: {
     [componentName: string]: Component;
   };
@@ -249,11 +262,16 @@ export interface ActionDrawer {
   onClickNavigation?: () => void;
   channelId?: string;
   msgEnvolope?: MessageEnvelope;
+  campaignId?: string;
+  orderStatus?: string;
+  timestamp?: string | number;
+  msgId?: string;
 }
 
 export interface BotMessage {
   type: string;
   intent?: string;
+  channelType?: string;
   conversation: { id: string };
   channelId: string;
   inviteId: string;

@@ -27,7 +27,7 @@ import {
 
 interface OnboardingVerifyEmailProps {
   email: string;
-  onContactsVerified: (isLogin: boolean) => any;
+  onContactsVerified: (isLogin: boolean,workspaceId:string) => any;
   isLogin: boolean;
   onError: (errMsg: string) => any;
 }
@@ -69,6 +69,7 @@ export const OnboardingVerifyEmail: React.FC<OnboardingVerifyEmailProps> = ({
   });
 
   const onSubmit = () => {
+    console.log('verifyEmailRESSS');
     verifyEmail({
       authChannel: 'email',
       email: email,
@@ -94,7 +95,10 @@ export const OnboardingVerifyEmail: React.FC<OnboardingVerifyEmailProps> = ({
 
   useEffect(() => {
     if (verifyEmailResponse?.isSuccess && verifyEmailResponse?.data) {
-      onContactsVerified(isLogin);
+      const workspaceId =
+        verifyEmailResponse?.isSuccess &&
+        verifyEmailResponse?.data?.workspaceId;
+      onContactsVerified(isLogin, workspaceId);
     } else if (verifyEmailResponse?.isError) {
       onError((verifyEmailResponse?.error as any)?.data?.message);
     }
