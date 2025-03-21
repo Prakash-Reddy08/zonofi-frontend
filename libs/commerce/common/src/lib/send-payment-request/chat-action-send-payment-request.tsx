@@ -18,6 +18,8 @@ import { AddBankDetailsDrawer } from '@zonofi/seller-components';
 import { Footer } from './footer';
 import _ from 'lodash';
 import { CustomHeader } from './custom-header';
+import { Modal, colors, globalStyles } from '@zonofi/shared';
+import { GetString } from '@zonofi/zo-components';
 
 interface ChatActionSendPaymentRequestProps {
   onPublishMessage: (
@@ -71,6 +73,9 @@ export const ChatActionSendPaymentRequest: React.FC<
     setFromInvoices,
     editDetails,
     getAccountsLoading,
+    openQrCodeModal, 
+    setOpenQrCodeModal,
+    selectedQrDetails
   } = useSendPaymentRequest({
     onPublishMessage,
     fromInvoices_,
@@ -193,6 +198,114 @@ export const ChatActionSendPaymentRequest: React.FC<
             setAmountValue('');
             setNote('');
           }
+        }}
+      />
+       <Modal
+        open={openQrCodeModal}
+        onClickClose={() => {
+          setOpenQrCodeModal(false);
+        }}
+        modalContent={
+          <div>
+          <div
+            style={{
+              ...globalStyles.displayFlex,
+              ...globalStyles.flexColumn,
+              width: '100%',
+            }}
+          >
+              <div
+                style={{
+                  ...theme.fontConfig.semiBold,
+                  color: 'rgb(71, 85, 105)',
+                  ...globalStyles.font18,
+                  alignSelf: 'center',
+                  zIndex: 10,
+                  cursor: 'default',
+                }}
+              >
+                {selectedQrDetails?.upiName}
+              </div>
+         
+          </div>
+          
+          <img src={selectedQrDetails?.qrCodeUrl}  style={{
+              position: 'relative',
+              marginTop: 30,
+              overflow: 'hidden',
+              height: '40vh',
+              borderRadius: 12,
+            }} />
+        
+          <div
+            style={{
+              ...globalStyles.displayFlex,
+              ...globalStyles.flexRowAlCenterJcCenter,
+              ...globalStyles.mT20,
+            }}
+          >
+            <div
+              style={{
+                width: '48%',
+                border: `1px dashed ${colors.steelBlue.color}`,
+                ...globalStyles.pT12,
+                ...globalStyles.pB12,
+                ...globalStyles.borderRd6,
+                ...globalStyles.mR10,
+                ...globalStyles.displayFlex,
+                ...globalStyles.flexRowJcCenter,
+                cursor: 'pointer',
+              }}
+              onClick={() => {
+                setOpenQrCodeModal(false);
+              }}
+            >
+              <GetString
+                text="Cancel"
+                fontStyle="bold"
+                fontSize="16px"
+                fontColor={colors.steelBlue.color}
+              />
+            </div>
+            <div
+              style={{
+                width: '48%',
+                ...globalStyles.pT12,
+                ...globalStyles.pB12,
+                ...globalStyles.borderRd6,
+                ...globalStyles.displayFlex,
+                ...globalStyles.flexRowJcCenter,
+                cursor: 'pointer',
+                background: `linear-gradient(90deg, ${Object.values(
+                  theme.gradientButton
+                )})`,
+              }}
+              onClick={() => {
+                
+              }}
+            >
+              <GetString
+                text="Download"
+                fontStyle="bold"
+                fontSize="16px"
+                fontColor="#fff"
+              />
+            </div>
+          </div>
+        </div>
+        }
+        customModalStyle={{
+          width: '48%',
+          height: '65%',
+          borderRadius: 16,
+          minWidth: 480,
+          minHeight: 440,
+          padding: 50,
+          paddingRight: 70,
+          paddingLeft: 70,
+        }}
+        customModalCloseButtonStyle={{
+          color: '#9295A5',
         }}
       />
     </DrawerWrapper>
