@@ -30,7 +30,7 @@ export const parseBodyText = (
 
   // Main regex pattern (order is important)
   const regex =
-    /(\*\*\{\{.*?\}\}\*\*|\*\*\*.*?\*\*\*|\*\*.*?\*\*|\*.*?\*|~~.*?~~|\n)/g;
+    /(\{\{.*?\}\}|(\*\*\{\{.*?\}\}\*\*)|\*\*\*.*?\*\*\*|\*\*.*?\*\*|\*.*?\*|~~.*?~~|\n)/g;
 
   let match;
   let lastIndex = 0;
@@ -51,19 +51,18 @@ export const parseBodyText = (
     }
 
     // Handle variables in bold (**{{var}}**)
-    if (fullMatch.startsWith('**{{') && fullMatch.endsWith('}}**')) {
-      const variableContent = fullMatch.slice(4, -4).trim();
+    if (fullMatch.startsWith('{{') && fullMatch.endsWith('}}')) {
+      const variableContent = fullMatch.slice(2, -2).trim();
+
       const exampleValue =
         options?.examples?.[0]?.[variableIndex] || variableContent;
 
       elements.push(
-        <GetString
+        <span
           key={`var-${variableIndex}`}
-          text={exampleValue}
-          fontStyle="semibold"
           className="primary-font-semibold"
           style={{
-            display: 'inline-block',
+            display: 'inline',
             backgroundColor: '#EAF8F2',
             paddingInline: '4px',
             fontSize: '14px',
@@ -74,13 +73,48 @@ export const parseBodyText = (
             color: '#1E855A',
             borderRadius: '4px',
           }} // Prevent line breaks
-        />
+        >
+          {parseBodyText(exampleValue)}
+        </span>
       );
       variableIndex++;
       lastIndex = regex.lastIndex;
       continue;
     }
+    // Modified variable handling block
+    if (fullMatch.includes('{{')) {
+      // Extract variable name from any format
+      const variableContent = fullMatch
+        .replace(/\*\*/g, '') // Remove bold formatting
+        .replace(/\*/g, '') // Remove italic formatting
+        .replace(/\{\{/g, '')
+        .replace(/\}\}/g, '')
+        .trim();
 
+      const exampleValue =
+        options?.examples?.[0]?.[variableIndex] || variableContent;
+
+      elements.push(
+        <span
+          key={`var-${variableIndex}`}
+          className="primary-font-semibold"
+          style={{
+            display: 'inline',
+            backgroundColor: '#EAF8F2',
+            paddingInline: '4px',
+            fontSize: '14px',
+            fontWeight: 500,
+            color: '#1E855A',
+            borderRadius: '4px',
+          }}
+        >
+          {exampleValue}
+        </span>
+      );
+      variableIndex++;
+      lastIndex = regex.lastIndex;
+      continue;
+    }
     // Handle bold+italic (***text***)
     if (fullMatch.startsWith('***')) {
       const content = fullMatch.slice(3, -3);

@@ -2,21 +2,16 @@ import { MessageType } from '@zonofi/common';
 import {
   BotMessage,
   ChannelTypeEnum,
-  PaymentNotificationtype,
   closeChatActionDrawer,
   dispatch,
   getAllChannelsAndThreads,
   getChatActionDrawer,
   getCurrentChannel,
   getCurrentChannelId,
-  getSelectedPrincipalAccount,
   getWorkspaceId,
   store,
   useAppSelector,
   useGetAccountsMutation,
-  BankAccountsEditDetails,
-  UpiIdEditingDetails,
-  useLazyGetOneAccountQuery,
   useLazyDeleteBankAccountQuery,
   useLazyDeleteUpiIdQuery,
   Invoice,
@@ -32,7 +27,7 @@ import _ from 'lodash';
 export interface customerDetails {
   customerId?: string;
   customerName?: string;
-  pendingAmount: string;
+  pendingAmount?: string;
   invoices: {
     invoiceDate: string;
     amount: number;
@@ -51,6 +46,7 @@ interface SendPaymentRequestProps {
     onSuccess?: () => void
   ) => void;
   customerDetails?: customerDetails;
+  multiSelection?: boolean;
 }
 
 interface SendPaymentRequestMessage extends BotMessage {
@@ -74,7 +70,7 @@ const UpiIdsEditDetailsInitialState = {
 };
 
 export const useSendPaymentRequest = (props: SendPaymentRequestProps) => {
-  const { onPublishMessage, fromInvoices_, customerDetails } = props;
+  const { onPublishMessage, fromInvoices_, customerDetails, multiSelection } = props;
   const { theme } = React.useContext(ThemeContext); // Keeping it if required elsewhere
   const [getAccountsReq, getAccountsRes] = useGetAccountsMutation();
   const [isDrawerOpen, setIsDrawerOpen] = useState<boolean>(false);
@@ -116,15 +112,9 @@ export const useSendPaymentRequest = (props: SendPaymentRequestProps) => {
   const currentChannelRes = getAllChannelsAndThreads(store.getState())[
     channelId
   ];
-  const [getOneAccountReq, getOneAccountRes] = useLazyGetOneAccountQuery();
   const [deleteBankAccountReq, deleteBankAccountRes] =
     useLazyDeleteBankAccountQuery();
   const [deleteUpiIdReq, deleteUpiIdRes] = useLazyDeleteUpiIdQuery();
-
-  const [bankAccountsEditDetails, setBankAccountEditDetails] =
-    useState<BankAccountsEditDetails>(BankAccountsEditDetailsInitialState);
-  const [upiIdEditingDetails, setUpiIdEditingDetails] =
-    useState<UpiIdEditingDetails>(UpiIdsEditDetailsInitialState);
 
   const { type } = currentChannelRes || {};
   const isIssue = type === ChannelTypeEnum.ISSUETHREAD;
@@ -196,6 +186,8 @@ export const useSendPaymentRequest = (props: SendPaymentRequestProps) => {
 
   const onCloseActionDrawer = () => {
     dispatch(closeChatActionDrawer());
+    setSelectedUPI('')
+    setSelectedBank('')
     setOpenCard(0);
     setMode({ view: 'select', invoices: [], amount: 0 });
   };
@@ -288,8 +280,6 @@ export const useSendPaymentRequest = (props: SendPaymentRequestProps) => {
 
   const closeDrawer = () => {
     setIsDrawerOpen(false);
-    setBankAccountEditDetails(BankAccountsEditDetailsInitialState);
-    setUpiIdEditingDetails(UpiIdsEditDetailsInitialState);
   };
 
   const onOpenDrawer = () => {
@@ -325,27 +315,6 @@ export const useSendPaymentRequest = (props: SendPaymentRequestProps) => {
       getAccountsDetails();
     }
   }, [deleteUpiIdRes]);
-
-  useEffect(() => {
-    if (getOneAccountRes?.isSuccess) {
-      setBankAccountEditDetails({
-        accountHolderName: getOneAccountRes?.data?.accountHolderName || '',
-        accountNumber: getOneAccountRes?.data?.accountNumber || '',
-        ifscCode: getOneAccountRes?.data?.IFSCCode || '',
-        bankName: getOneAccountRes?.data?.bankName || '',
-        cfa: getOneAccountRes?.data?.cfa,
-        notificationType: getOneAccountRes?.data?.notificationType,
-      });
-
-      setUpiIdEditingDetails({
-        upiId: getOneAccountRes?.data?.upiId || '',
-        phoneNumber: getOneAccountRes?.data?.mobileNo || '',
-        upiHolderName: getOneAccountRes?.data?.upiAccountHolderName || '',
-      });
-
-      setIsDrawerOpen(true);
-    }
-  }, [getOneAccountRes]);
 
   const upiActions = [
     {
@@ -402,7 +371,7 @@ export const useSendPaymentRequest = (props: SendPaymentRequestProps) => {
 
   const buttonDisabled = useMemo(
     () =>
-      _.isEmpty(amountValue) ||
+     (multiSelection ? false : _.isEmpty(amountValue)) ||
       (_.isEmpty(selectedUPI) && _.isEmpty(selectedBank)),
     [amountValue, selectedBank, selectedUPI]
   );

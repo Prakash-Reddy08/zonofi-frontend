@@ -96,7 +96,7 @@ const checkIfValidFile = (file: File) => {
 
 export const ChatActionCreateInvoiceDrawer: React.FC = () => {
   const theme = useContext(ThemeContext).theme;
-  const { channelName, id, emojiId } = useAppSelector(getCurrentChannel);
+  const { channelName, id, emojiId } = useAppSelector(getCurrentChannel) || {};
   const [activeSelectOption, setActiveSelectionOption] = useState('invoice');
 
   const [view, setView] = useState<'default' | 'editLines'>('default');
