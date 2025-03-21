@@ -8,10 +8,12 @@ import {
   useLazyDeleteBankAccountQuery,
   useLazyDeleteUpiIdQuery,
   useGetAccountsMutation,
+  getUserId,
 } from '@zonofi/seller-rtk-store';
 
 export const useBankDetailsScreen = () => {
   const workspaceId = useAppSelector(getWorkspaceId);
+  const userId = useAppSelector(getUserId);
   const bankAccountsTableColumns = useReactTableCell(bankAccountsConfig);
   const upiIdsTableColumns = useReactTableCell(upiIdsConfig);
 
@@ -84,10 +86,6 @@ export const useBankDetailsScreen = () => {
         toastMessage: 'UPI ID Deleted Successfully',
         isSuccess: true,
       });
-      setSuccessToast({
-        toastMessage: '',
-        isSuccess: false,
-      });
     }
   }, [deleteUpiIdRes]);
 
@@ -123,6 +121,16 @@ export const useBankDetailsScreen = () => {
     }
   }, [deleteUpiIdRes]);
 
+  useEffect(() => {
+    let timer;
+    if (successToast.isSuccess) {
+      timer = setTimeout(() => {
+        setSuccessToast({ toastMessage: '', isSuccess: false });
+      }, 3000);
+    }
+    return () => clearTimeout(timer);
+  }, [successToast.isSuccess]);
+
   return {
     areAccountsBeingFetched: getAccountsRes?.isLoading,
     onButtonClick,
@@ -139,5 +147,6 @@ export const useBankDetailsScreen = () => {
     editDetails,
     setEditDetails,
     onEditClick,
+    userId,
   };
 };

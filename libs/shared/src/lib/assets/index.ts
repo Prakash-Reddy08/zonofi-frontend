@@ -174,7 +174,7 @@ import UpIcon from './svgs/up-icon.svg';
 import { ReactComponent as UpIconComponent } from './svgs/up-icon.svg';
 import Plus from './svgs/plus.svg';
 import TrendingUp from './svgs/trending-up.svg';
-import { ReactComponent as Download } from './svgs/Download.svg';
+import Download from './svgs/Download.svg';
 import { ReactComponent as DownloadComponent } from './svgs/Download.svg';
 import New from './svgs/New.svg';
 import offer from './svgs/offer.svg';

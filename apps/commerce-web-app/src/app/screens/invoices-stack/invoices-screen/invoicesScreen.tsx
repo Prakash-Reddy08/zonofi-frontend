@@ -305,6 +305,7 @@ export const InvoicesScreen: React.FC = () => {
   const removeCheckboxes = () => {
     setBulkInvoiceDownload(false);
     setBulkPaymentRequest(false);
+    setSelectedInvoiceIds([]);
   };
 
   const tempColumnConfig = useMemo(() => {
@@ -352,7 +353,7 @@ export const InvoicesScreen: React.FC = () => {
       if (event.key === 'Escape') {
         console.log('Escape key clicked');
         event.preventDefault();
-        removeCheckboxes?.();
+        removeCheckboxes();
       }
     };
 
@@ -361,7 +362,7 @@ export const InvoicesScreen: React.FC = () => {
     return () => {
       window.removeEventListener('keydown', handleEscapeKey);
     };
-  },[]);
+  }, []);
 
   useEffect(() => {
     if (_.isEmpty(selectedDateFilters)) {
@@ -650,10 +651,7 @@ export const InvoicesScreen: React.FC = () => {
                   })
                 );
               }}
-              removeCheckboxes={() => {
-                removeCheckboxes();
-                setSelectedInvoiceIds([]);
-              }}
+              removeCheckboxes={removeCheckboxes}
             />
           </LinearGradient>
         </LinearGradient>

@@ -139,23 +139,23 @@ export const useAddBankDetailsDrawer = ({
       const file = bankDetailsState?.addUpiIdsData?.qrCodeImage;
       const response = await uploadDocument({
         workspaceId: workspaceId,
-        documentType: 'upiQR',
+        documentType: 'payment',
         entityId: id,
         mimeType: file?.type,
-        subType: 'qrCode',
-        sequenceNo: '1',
+        subType: 'qr_code',
       }).unwrap();
 
       await UploadToS3(response?.presignedUrl, {
         uri: file.name?.toString(),
         type: file?.type,
       });
+      const urlObject = new URL(response?.presignedUrl);
 
       await createUpiIdReq({
         body: {
           workspaceId: workspaceId,
           id: id,
-          docs: response?.presignedUrl, // Single file URL
+          docs: urlObject?.pathname?.substring(1),
         },
         params: {
           sellerWorkspaceId: workspaceId,
@@ -689,7 +689,7 @@ export const useAddBankDetailsDrawer = ({
 
   useEffect(() => {
     if (createBankAccountRes?.isSuccess) {
-      setSuccessToast({
+      setSuccessToast?.({
         toastMessage: editDetails?.id
           ? 'Bank Account Updated Successfully'
           : 'Bank Account Added Successfully',
@@ -704,7 +704,7 @@ export const useAddBankDetailsDrawer = ({
   useEffect(() => {
     if (createUpiIdRes?.isSuccess) {
       uploadFileToS3(createUpiIdRes?.data?.id);
-      setSuccessToast({
+      setSuccessToast?.({
         toastMessage: editDetails?.id
           ? 'UPI ID Updated Successfully'
           : 'UPI ID Added Successfully',

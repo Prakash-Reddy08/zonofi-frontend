@@ -90,7 +90,7 @@ export const BankSelection: React.FC<BankSelectionProps> = ({
         >
           {
             getAccountsLoading ? (
-              <TableSkeleton columnCount={4} />
+              <TableSkeleton columnCount={2} />
             ) : (
               upiAccounts?.length > 0 ? (
                 upiAccounts.map((upi) => (
@@ -128,6 +128,7 @@ export const BankSelection: React.FC<BankSelectionProps> = ({
                           <GetString text="Verified" className="verifiedBadge" />
                         )}
                       </div> */}
+                      <GetString text='UPI' fontSize='12px' />
                       <GetString
                         text={upi.name}
                         fontStyle="semibold"
@@ -154,7 +155,7 @@ export const BankSelection: React.FC<BankSelectionProps> = ({
 
       {/* Bank Account Section */}
       <div className="section">
-        <GetString text="Bank Account" fontSize="12px" className="title" />
+        <GetString text="BANK ACCOUNT" fontSize="12px" className="title" />
         <div
           style={{
             height: '98%',
@@ -165,7 +166,7 @@ export const BankSelection: React.FC<BankSelectionProps> = ({
         >
            {
             getAccountsLoading ? (
-              <TableSkeleton columnCount={4} />
+              <TableSkeleton columnCount={2} />
             ) : (
               bankAccounts?.length > 0 ? (
                 bankAccounts.map((bank) => (
