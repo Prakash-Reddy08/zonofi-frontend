@@ -337,7 +337,7 @@ export const InvoicesList: React.FC<InvoicesListProps> = ({
             onOpenSendPRDrawer={() => {
               const amount = item?.invoiceAmount - item?.paidAmount;
               setCustomerDetails({
-                customerId: item?.id,
+                customerId: item?.inviteId,
                 customerName: item?.customerName,
                 pendingAmount: amount?.toString(),
                 invoices: [
@@ -345,7 +345,7 @@ export const InvoicesList: React.FC<InvoicesListProps> = ({
                     invoiceDate: item?.invoiceDate,
                     amount: item?.invoiceAmount,
                     inviteId: item?.inviteId,
-                    invoiceId: item?.invoicesId ?? '',
+                    invoiceId: item?.id ?? '',
                     docNumber: item?.docNumber,
                   },
                 ],
