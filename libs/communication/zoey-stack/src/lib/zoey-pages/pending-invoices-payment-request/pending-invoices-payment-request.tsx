@@ -145,7 +145,7 @@ export const ChatActionSendPaymentRequest: React.FC<
     if (mode.view === 'review' && mode.invoices.length !== 0) {
       // data.sendPaymentRequest.invoice = mode.invoices;
     }
-    onPublishMessage(MessageType.PAYMENT, data, '', true, onCloseActionDrawer);
+    onPublishMessage(MessageType.PAYMENT, data, 'Payment Request', true, onCloseActionDrawer);
   };
 
   return (

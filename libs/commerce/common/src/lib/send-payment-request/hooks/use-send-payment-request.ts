@@ -281,7 +281,7 @@ export const useSendPaymentRequest = (props: SendPaymentRequestProps) => {
         note,
       },
     };
-    onPublishMessage(MessageType.PAYMENT, data, '', true, onCloseActionDrawer);
+    onPublishMessage(MessageType.PAYMENT, data, 'Payment Request', true, onCloseActionDrawer);
   };
 
   const tabs = [
