@@ -422,7 +422,7 @@ export const HeaderComponentWithMarkdown: React.FC<{
                             fill: '#32A7E8',
                           }}
                           onClick={() => {
-                            handleRemoveMedia(uploadedFile);
+                            // handleRemoveMedia(uploadedFile);
                           }}
                         />
                         <CustomSvg
