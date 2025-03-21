@@ -108,7 +108,6 @@ export const useReviewAndAcceptPaymentDrawer = () => {
         };
       }),
     });
-    onCloseDrawer();
   };
 
   const onRejectPayment = async () => {
@@ -122,9 +121,10 @@ export const useReviewAndAcceptPaymentDrawer = () => {
       text: 'Reject Payment',
       paymentId: formData?.id,
     };
-    const onSuccess = () => {};
+    const onSuccess = () => {
+      onCloseDrawer();
+    };
     await publishBotMessage(workspaceId, botMsgData, onSuccess);
-    dispatch(closeChatActionDrawer);
   };
 
   useEffect(() => {
@@ -162,6 +162,12 @@ export const useReviewAndAcceptPaymentDrawer = () => {
     }
   }, [getPaymentDetailsAPIResponse]);
 
+  useEffect(() => {
+    if (confirmPaymentTransactionAPIResponse?.isSuccess) {
+      onCloseDrawer();
+    }
+  }, [confirmPaymentTransactionAPIResponse]);
+
   return {
     formData,
     isLoading:
@@ -174,5 +180,6 @@ export const useReviewAndAcceptPaymentDrawer = () => {
     onRejectPayment,
     onCloseDrawer,
     viewMode,
+    isConfirming: confirmPaymentTransactionAPIResponse?.isLoading,
   };
 };
