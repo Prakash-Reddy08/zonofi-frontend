@@ -23,6 +23,7 @@ import {
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import { Spinner } from '../../loading-spinner/loading-spinner';
+import { FileUploadOutput } from '@zonofi/common';
 
 interface WabaTemplateDetailsProps {
   whatsappTemplateDrawer: {
@@ -125,9 +126,14 @@ export const WabaTemplateDetails: React.FC<WabaTemplateDetailsProps> = ({
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
 
+  const [uploadedFile, setUploadedFile] = useState<
+    FileUploadOutput | any | undefined
+  >();
+  const [isFileLoading, setIsFileLoading] = useState<boolean>(false);
+
   const [headerMedia, setHeaderMedia] = useState<{
     url: string;
-    type: 'image' | 'video' | 'document';
+    type: File['type'];
     file: File | null;
   } | null>(null);
 
@@ -303,6 +309,10 @@ export const WabaTemplateDetails: React.FC<WabaTemplateDetailsProps> = ({
                   templateItemData={templateItemData}
                   headerMedia={headerMedia}
                   setHeaderMedia={setHeaderMedia}
+                  uploadedFile={uploadedFile}
+                  setUploadedFile={setUploadedFile}
+                  isFileLoading={isFileLoading}
+                  setIsFileLoading={setIsFileLoading}
                 />
               </div>
             ) : (
@@ -347,7 +357,12 @@ export const WabaTemplateDetails: React.FC<WabaTemplateDetailsProps> = ({
               Template Preview
             </div>
             <div className="template-right-container-details-preview">
-              <TemplatePreview wabaUser={wabaUser} headerMedia={headerMedia} />
+              <TemplatePreview
+                wabaUser={wabaUser}
+                headerMedia={headerMedia}
+                uploadedFile={uploadedFile}
+                isFileLoading={isFileLoading}
+              />
             </div>
           </div>
         </div>
