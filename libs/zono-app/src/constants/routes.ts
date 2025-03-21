@@ -101,4 +101,8 @@ export const ZONOAPPROUTES = {
   CHECKIN_SCREEN: 'CheckinScreen',
   ROUTE_CUSTOMERS_SCREEN: 'RouteCustomersScreen',
   REVIEW_INVOICE: 'ReviewInvoice',
+  ADD_CUSTOMER_SCREEN: 'AddCustomerScreen',
+  ASSIGN_CFA_SCREEN: 'AssignCfaScreen',
+  ASSIGN_DIVISION_SCREEN: 'AssignDivisionScreen',
+  ASSIGN_TEAM_MEMBER_SCREEN: 'AssignTeamMemberScreen',
 } as const;

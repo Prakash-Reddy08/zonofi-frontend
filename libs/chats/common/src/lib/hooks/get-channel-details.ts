@@ -2,11 +2,13 @@ import {
   ChannelDetails,
   dispatch,
   getAllChannelsAndThreads,
+  getCurrentChannelId,
   getWorkspaceId,
   store,
   updateCurrentChannel,
   updateUnreadMessageCount,
   upsertChannel,
+  useAppSelector,
   useLazyGetChannelDetailsQuery,
   useLazyGetCustomerListSearchQuery,
 } from '@zonofi/seller-rtk-store';
@@ -26,6 +28,7 @@ export const useGetChannelDetails = (props: GetChannelDetailsProps) => {
   const [fetch, response] = useLazyGetChannelDetailsQuery();
   const [fetchCustomer, customerResponse] = useLazyGetCustomerListSearchQuery();
   const allChannels = getAllChannelsAndThreads(store.getState());
+  const currentChannelId = useAppSelector(getCurrentChannelId);
 
   const [isLoading, setIsLoading] = useState(false);
   const [channelId, setChannelId] = useState('');
@@ -40,7 +43,10 @@ export const useGetChannelDetails = (props: GetChannelDetailsProps) => {
         dispatch(updateCurrentChannel(channelId));
       }
       dispatch(updateUnreadMessageCount({ [channelId]: { count: 0 } }));
+      if (currentChannelId !== channelId)
+        updateLastVisitTimetoken(pubnub, currentChannelId);
       updateLastVisitTimetoken(pubnub, channelId);
+
       fetch({
         channelId,
         workspaceId,
@@ -48,8 +54,10 @@ export const useGetChannelDetails = (props: GetChannelDetailsProps) => {
       })
         .unwrap()
         .then((data) => {
+          console.log('i am fetching channel details 1', data);
+
           if (data?.customerId) {
-            console.log('i am fetching channel details 3', channelId);
+            console.log('i am fetching channel details 2', channelId);
 
             fetchCustomer({
               workspaceId,
@@ -96,20 +104,21 @@ export const useGetChannelDetails = (props: GetChannelDetailsProps) => {
   };
 
   useEffect(() => {
+    console.log('customerResponse veryyyyyy', customerResponse);
     if (customerResponse?.isSuccess && customerResponse?.data) {
       const customer = customerResponse?.data?.customers?.[0];
       const isLockedCustomer = customer?.isActive === 0;
       const currentChannel = allChannels?.[channelId];
 
       // if (currentChannel?.customerId === customer?.id) {
-        dispatch(
-          upsertChannel({
-            [channelId]: {
-              isLockedCustomer,
-              customerInfo: customer,
-            },
-          })
-        );
+      dispatch(
+        upsertChannel({
+          [channelId]: {
+            isLockedCustomer,
+            customerInfo: customer,
+          },
+        })
+      );
       // }
     }
     dispatch(

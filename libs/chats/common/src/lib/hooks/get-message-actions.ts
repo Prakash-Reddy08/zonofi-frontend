@@ -23,6 +23,7 @@ import { MessageActionsData } from '../components';
 import Clipboard from '@react-native-clipboard/clipboard';
 import { useParseFile } from './parse-file';
 import { MessageTagKeyProps } from './get-message-data';
+import { isArray } from 'lodash';
 
 const handleCopy = async (text: string) => {
   Clipboard.setString(text);
@@ -201,12 +202,14 @@ export const useGetMessageActionsMap = (envelope: MessageEnvelope) => {
     parse: {
       title: 'Parse',
       icon: fileParseLoading ? 'Spinner' : 'Copy',
-      condition: media.some(
-        (x) =>
-          x.cntType.includes('image') ||
-          x.cntType.includes('pdf') ||
-          ImageFileExtentions.includes(x.cntType)
-      ),
+      condition:
+        isArray(media) &&
+        media.some(
+          (x) =>
+            x.cntType.includes('image') ||
+            x.cntType.includes('pdf') ||
+            ImageFileExtentions.includes(x.cntType)
+        ),
       onPress: () => onParseFile(fileSource, contentType, onParseFileSuccess),
     },
     info: {
@@ -227,14 +230,14 @@ export const useGetMessageActionsMap = (envelope: MessageEnvelope) => {
       icon: 'Tag',
       condition: hasTags,
       onPress: () => {
-         dispatch(
+        dispatch(
           updateChatActionDrawer({
             open: true,
             type: ChatActionType.TAG_MANAGEMENT,
             msgEnvolope: envelope,
           })
-         )
-      }
+        );
+      },
     },
     // star: {
     //   title: '',

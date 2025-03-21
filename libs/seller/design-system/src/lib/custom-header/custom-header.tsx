@@ -44,6 +44,7 @@ import { ColumnFilter } from '../column-filter/column-filter';
 import { Hoverable } from 'react-native-web-hover';
 import { DummySmartFilter } from '../smart-filter/dummy-smart-filter';
 import { Spinner } from '../loading-spinner/loading-spinner';
+import { ZoAvatar } from '@zonofi/zo-components';
 
 export type HeaderFeatures =
   | 'action'
@@ -84,7 +85,12 @@ export interface CustomHeaderProps {
   left: HeaderFeatures[];
   right: HeaderFeatures[];
   customHeading?: React.JSX.Element;
-  heading?: { text: string; fontSize?: number, styles?: any};
+  heading?: {
+    text: string;
+    fontSize?: number;
+    styles?: any;
+    profilePic?: string;
+  };
   subHeading?: { text: string; fontSize?: number; textColor?: string };
   subHeaderRight?: boolean;
   customHeight?: number;
@@ -263,7 +269,7 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
       content: heading ? (
         <View
           style={[
-            heading?.styles ?  heading?.styles : {},
+            heading?.styles ? heading?.styles : {},
             subHeaderRight
               ? {
                   gap: 8,
@@ -272,25 +278,28 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
                   alignItems: 'center',
                   justifyContent: 'center',
                 }
-              : {}
-            ]}
+              : {},
+          ]}
         >
-          <Text
-            style={[
-              styles.heading,
-              {
-                fontFamily: theme.fontConfig.semiBold.fontFamily,
-                color: theme.text.primary,
-              },
-              heading?.fontSize && {
+          <div
+            className={`heading ${
+              heading?.fontSize ? '' : 'custom-header-heading'
+            }`}
+            id={heading?.fontSize ? undefined : 'custom-header-heading'}
+            style={{
+              fontFamily: theme.fontConfig.semiBold.fontFamily,
+              color: theme.text.primary,
+              display: 'flex',
+              gap: '8px',
+              ...(heading?.fontSize && {
                 fontSize: heading?.fontSize,
-              },
+              }),
               ...headingStyle,
-            ]}
-            nativeID={heading?.fontSize ? '' : 'custom-header-heading'}
+            }}
           >
+            {heading?.profilePic && <ZoAvatar title={heading?.profilePic} />}
             {heading?.text}
-          </Text>
+          </div>
           {subHeading?.text && (
             <Text
               style={[
@@ -822,6 +831,7 @@ const styles = StyleSheet.create({
     justifyContent: 'flex-start',
     flexDirection: 'row',
     flex: 1,
+    alignItems: 'center',
   },
   right: {
     flexDirection: 'row',

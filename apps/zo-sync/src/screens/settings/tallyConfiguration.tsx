@@ -13,6 +13,7 @@ interface Props {
   setCustomerStartDate: (date: Date) => void;
   setProductStartDate: (date: Date) => void;
   customerStartDate: Date | null;
+  voucherCustomerStartDate: Date | null;
   productStartDate: Date | null;
   setSalesOrderDate: (date: Date) => void;
   setStartDate: (date: Date) => void;
@@ -20,6 +21,7 @@ interface Props {
   vouchersAlterId: boolean;
   productHideAlterId: boolean;
   customerHideAlterId: boolean;
+  voucherCustomerHideAlterId: boolean;
   isChanged: boolean;
   latestAuditLogDate: Date | null;
 }
@@ -33,6 +35,7 @@ const TallyConfiguration: React.FC<Props> = ({
   setVoucherStartDate,
   setCustomerStartDate,
   customerStartDate,
+  voucherCustomerStartDate,
   productStartDate,
   setSalesOrderDate,
   setStartDate,
@@ -40,6 +43,7 @@ const TallyConfiguration: React.FC<Props> = ({
   vouchersAlterId,
   productHideAlterId,
   customerHideAlterId,
+  voucherCustomerHideAlterId,
   isChanged,
   latestAuditLogDate,
 }) => {
@@ -59,6 +63,8 @@ const TallyConfiguration: React.FC<Props> = ({
             ? moment(config.productStartDate).format('YYYY-MM-DD')
             : configKey === 'voucherStartDate'
             ? moment(config.voucherStartDate).format('YYYY-MM-DD')
+            : configKey === 'voucherCustomerStartDate'
+            ? moment(config.voucherCustomerStartDate).format('YYYY-MM-DD')
             : 'YYYY-MM-DD'}
         </span>
         <img
@@ -142,10 +148,10 @@ const TallyConfiguration: React.FC<Props> = ({
               onChange={(e) => onChangeVal('frequency', e.target.value)}
               disabled={config?.syncType === 'Manual Sync'}
             >
-              <option value="5">Every 5 Minutes</option>
-              <option value="180">Every 3 Hours</option>
-              <option value="720">Every 12 Hours</option>
-              <option value="1440">Every 24 Hours</option>
+              <option value="1">Every 1 Hour</option>
+              <option value="3">Every 3 Hours</option>
+              <option value="6">Every 6 Hours</option>
+              <option value="12">Every 12 Hours</option>
             </select>
           </div>
         </div>
@@ -198,6 +204,29 @@ const TallyConfiguration: React.FC<Props> = ({
                 />
               </div>
             )}
+            {!voucherCustomerHideAlterId && (
+              <div className="form-group">
+                <label htmlFor="startDate">Voucher Customer Start Date:</label>
+                {/* <span className="semiCol">:</span> */}
+                <DatePicker
+                  selected={voucherCustomerStartDate}
+                  onChange={(date: Date | null) => {
+                    if (date) {
+                      setCustomerStartDate(date);
+                      onChangeVal(
+                        'voucherCustomerStartDate',
+                        moment(date).format('YYYYMMDD')
+                      );
+                    }
+                  }}
+                  dateFormat="yyyy-MM-dd"
+                  placeholderText="YYYY-MM-DD"
+                  customInput={
+                    <CustomDateInput configKey="voucherCustomerStartDate" />
+                  }
+                />
+              </div>
+            )}
             {/* {!vouchersAlterId && ( */}
             {!vouchersAlterId && (
               <div className="form-group">
@@ -242,6 +271,16 @@ const TallyConfiguration: React.FC<Props> = ({
                     }
                   />
                   Customer Data
+                </label>
+                <label>
+                  <input
+                    type="checkbox"
+                    checked={config.isVoucherCustomerMaster}
+                    onChange={(e) =>
+                      onChangeVal('isVoucherCustomerMaster', e.target.checked)
+                    }
+                  />
+                  Vouchers Customers Data
                 </label>
                 <label>
                   <input
@@ -291,6 +330,21 @@ const TallyConfiguration: React.FC<Props> = ({
                   value={config?.voucherAlterId}
                   onChange={(e) => {
                     onChangeVal('voucherAlterId', e?.target?.value);
+                  }}
+                />
+              </div>
+
+              <div className="form-group">
+                <label htmlFor="voucherCustomerAlterId">
+                  Vouchers Customers Alter ID:
+                </label>
+                <input
+                  type="text"
+                  id="voucherCustomerAlterId"
+                  placeholder="Enter"
+                  value={config?.voucherCustomerAlterId}
+                  onChange={(e) => {
+                    onChangeVal('voucherCustomerAlterId', e?.target?.value);
                   }}
                 />
               </div>

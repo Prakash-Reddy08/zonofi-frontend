@@ -788,6 +788,8 @@ export const PriceProductList: React.FC<PriceProductListProps> = ({
     return tableData?.map((item: ColumnData, index) => {
       const modifiedItem: any =
         modifiedColumns.find((col) => col.id === item?.id) || {};
+      const priceInputKey = `price-input-${index}`;
+      const marginInputKey = `margin-input-${index}`;
       return {
         sNo: item?.sNo,
         productTitle: item?.productTitle,
@@ -823,7 +825,7 @@ export const PriceProductList: React.FC<PriceProductListProps> = ({
         sellingPrice: getFormattedAmount(Number(item?.sellingPrice)),
         sellingPriceInput: (
           <InputText
-            key={index}
+            key={priceInputKey}
             name={'price'}
             placeholder={'Enter'}
             type="number"
@@ -831,13 +833,13 @@ export const PriceProductList: React.FC<PriceProductListProps> = ({
               !getUpdatePriceListValue() && item.ptr !== '' && item.price === ''
             }
             onBlur={(value) => {
-              setActiveRow(-1);
-              setActiveInputType(undefined);
-              handleInputChange(item?.id.toString(), 'price', value, item);
+              //   setActiveRow(-1);
+              //   setActiveInputType(undefined);
+              if (value && item?.price !== value) {
+                handleInputChange(item?.id.toString(), 'price', value, item);
+              }
             }}
-            value={
-              ((item?.isModified && item?.price) && item?.price) || ''
-            }
+            value={(item?.isModified && item?.price && item?.price) || ''}
             startAdornment={<RupeeSymbol />}
             onKeyDown={(e, value) =>
               keyboardHandler(index, e, 'price', value, item)
@@ -854,7 +856,7 @@ export const PriceProductList: React.FC<PriceProductListProps> = ({
         ),
         marginPriceInput: (
           <InputText
-            key={`${index}-marginPriceInput`}
+            key={marginInputKey}
             name={'ptr'}
             placeholder={'Enter'}
             type="number"
@@ -864,20 +866,27 @@ export const PriceProductList: React.FC<PriceProductListProps> = ({
             //   modifiedItem.price === ''
             // }
             onBlur={(value) => {
-              setActiveRow(-1);
-              setActiveInputType(undefined);
-              handleInputChange(item?.id.toString(), 'ptr', value, item);
+              //   setActiveRow(-1);
+              //   setActiveInputType(undefined);
+              if (value && item?.ptr !== value) {
+                handleInputChange(item?.id.toString(), 'ptr', value, item);
+              }
             }}
-            value={(item?.isModified && item?.ptr) && item?.ptr}
+            value={
+              item?.isModified &&
+              item?.ptr &&
+              item?.ptr !== item?.marginPrice &&
+              item?.ptr
+            }
             startAdornment={<RupeeSymbol />}
-            // onKeyDown={(e, value) =>
-            //   keyboardHandler(index, e, 'price', value, item)
-            // }
-            // focusInput={activeRow === index && activeInputType === 'price'}
-            // onFocus={() => {
-            //   setActiveRow(index);
-            //   setActiveInputType('price');
-            // }}
+            onKeyDown={(e, value) =>
+              keyboardHandler(index, e, 'ptr', value, item)
+            }
+            focusInput={activeRow === index && activeInputType === 'margin'}
+            onFocus={() => {
+              setActiveRow(index);
+              setActiveInputType('margin');
+            }}
             inputFieldProps={{
               autoComplete: 'off',
             }}

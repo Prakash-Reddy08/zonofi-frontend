@@ -1,13 +1,27 @@
 import { Drawer, Button, TextField } from '@mui/material';
 import React, { useContext, useEffect, useState } from 'react';
-import { LoadingSpinner, SHARED_SVGS } from '@zonofi/shared';
+import {
+  ThemeContext,
+  SHARED_SVGS,
+  TemplatePreview,
+  NewSwitchTabs,
+  TemplateForm,
+} from '@zonofi/shared';
 import './whatsapp-template-list-details.scss';
-import { ThemeContext, colors } from '@zonofi/shared';
 // import EditableJson from './editableJson';
 import JsonEditorComponent from './editableJson';
 import { useWabaTemplateDetails } from './useWabaTemplateDetails';
 import { WhatsappTemplateDrawerState } from './useWhatsappTemplate';
-import { getLastUpdated, useAppSelector } from '@zonofi/seller-rtk-store';
+import {
+  ComponentTypeEnum,
+  dispatch,
+  getLastUpdated,
+  updateTemplateCategory,
+  updateTemplateComponents,
+  updateTemplateLanguage,
+  updateTemplateName,
+  useAppSelector,
+} from '@zonofi/seller-rtk-store';
 import { Spinner } from '../../loading-spinner/loading-spinner';
 
 interface WabaTemplateDetailsProps {
@@ -26,6 +40,8 @@ interface WabaTemplateDetailsProps {
   templateCustom: any;
   templateCustomResponse: any;
   updatedDate: string;
+  templateItemData: any;
+  wabaUser: string;
 }
 
 export const WabaTemplateDetails: React.FC<WabaTemplateDetailsProps> = ({
@@ -38,6 +54,8 @@ export const WabaTemplateDetails: React.FC<WabaTemplateDetailsProps> = ({
   templateCustom,
   templateCustomResponse,
   updatedDate,
+  templateItemData,
+  wabaUser,
 }) => {
   console.log('Received Initial Json : ', initialJson);
   const {
@@ -46,6 +64,9 @@ export const WabaTemplateDetails: React.FC<WabaTemplateDetailsProps> = ({
     templateName,
     setTemplateName,
     onPublish,
+    selectedTemplateTab,
+    setSelectedTemplateTab,
+    tabs,
   } = useWabaTemplateDetails({
     initialJson,
     setWhatsappTemplateDrawer,
@@ -104,8 +125,22 @@ export const WabaTemplateDetails: React.FC<WabaTemplateDetailsProps> = ({
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
 
+  const [headerMedia, setHeaderMedia] = useState<{
+    url: string;
+    type: 'image' | 'video' | 'document';
+    file: File | null;
+  } | null>(null);
+
   const handleChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     setTemplateName(event.target.value);
+  };
+
+  // Function to save JSON Editor changes to Redux
+  const handleSaveJson = () => {
+    dispatch(updateTemplateName(updatedJson.name));
+    dispatch(updateTemplateLanguage(updatedJson.language));
+    dispatch(updateTemplateCategory(updatedJson.category));
+    dispatch(updateTemplateComponents(updatedJson.components));
   };
 
   useEffect(() => {
@@ -122,6 +157,53 @@ export const WabaTemplateDetails: React.FC<WabaTemplateDetailsProps> = ({
       );
     }
   }, [lastUpdated, updatedDate]);
+
+  useEffect(() => {
+    if (
+      (whatsappTemplateDrawer?.screen === 'edit' ||
+        whatsappTemplateDrawer?.screen === 'view') &&
+      templateDetails
+    ) {
+      const template = templateDetails;
+      dispatch(updateTemplateName(template?.name || ''));
+      dispatch(
+        updateTemplateLanguage(
+          template?.language ||
+            templateItemData?.language ||
+            templateItemData?.templateBody?.language ||
+            ''
+        )
+      );
+      dispatch(
+        updateTemplateCategory(
+          template.category ||
+            templateItemData?.category ||
+            templateItemData?.templateBody?.category ||
+            ''
+        )
+      );
+      dispatch(
+        updateTemplateComponents(
+          template.components ||
+            templateItemData?.templateBody?.components ||
+            []
+        )
+      );
+    } else {
+      dispatch(updateTemplateName(''));
+      dispatch(updateTemplateLanguage(''));
+      dispatch(updateTemplateCategory(''));
+      dispatch(
+        updateTemplateComponents([
+          {
+            type: ComponentTypeEnum.BODY,
+            text: '',
+            example: { body_text: [] },
+          },
+        ])
+      );
+    }
+  }, [templateDetails]);
 
   return (
     <Drawer
@@ -147,92 +229,83 @@ export const WabaTemplateDetails: React.FC<WabaTemplateDetailsProps> = ({
         className="templateDetails_drawer"
         style={{ fontFamily: theme.fontConfig.regular.fontFamily }}
       >
-        <div className="templatedetailsTopSec">
-          <div className="template-details-container-head primary-font-semibold">
-            <div className="template-container-headerleft">
-              {whatsappTemplateDrawer?.screen === 'edit' && (
-                <img
-                  src={SHARED_SVGS?.EditPencilIcon}
-                  alt="editPencil"
-                  width={20}
-                  height={20}
-                />
-              )}
-              <span className='template-container-headerleft-text"'>
-                {whatsappTemplateDrawer?.screen === 'add'
-                  ? 'Add'
-                  : whatsappTemplateDrawer?.screen === 'edit'
-                  ? 'Modify'
-                  : ''}{' '}
-                Template{' '}
-                {`${
-                  whatsappTemplateDrawer?.screen === 'view' ? 'Details' : ''
-                }`}
-              </span>
-            </div>
-            <Button
-              variant="text"
-              startIcon={
-                <img
-                  src={SHARED_SVGS?.CloseCrossIcon}
-                  alt="closeCross"
-                  width={20}
-                  height={20}
-                  onClick={() =>
-                    setWhatsappTemplateDrawer({
-                      open: false,
-                      screen: '',
-                    })
-                  }
-                />
-              }
-              sx={{
-                '& .MuiButton-startIcon': {
-                  marginLeft: '0px !important',
-                  marginRight: '0px !important',
-                },
-              }}
-              className="closeIcon"
-              style={{
-                fontFamily: theme.fontConfig.regular.fontFamily,
-                width: '40px',
-                height: '40px',
-                borderRadius: '50px',
-                minWidth: 'inherit',
-              }}
-            />
+        <div className="template-details-container-head">
+          <div className="template-container-headerleft">
+            {whatsappTemplateDrawer?.screen === 'edit' && (
+              <img
+                src={SHARED_SVGS?.EditPencilIcon}
+                alt="editPencil"
+                width={20}
+                height={20}
+              />
+            )}
+            <span className='template-container-headerleft-text"'>
+              {whatsappTemplateDrawer?.screen === 'add'
+                ? 'Add'
+                : whatsappTemplateDrawer?.screen === 'edit'
+                ? 'Modify'
+                : ''}{' '}
+              Template{' '}
+              {`${whatsappTemplateDrawer?.screen === 'view' ? 'Details' : ''}`}
+            </span>
           </div>
-          <div className="template-container-details">
-            <div className="template-left-container-details">
-              <label>
-                Template Name<span>*</span>
-              </label>
-              <TextField
-                variant="outlined"
-                placeholder="Template Name"
-                sx={{
-                  backgroundColor: 'white',
-                  borderRadius: 1,
-                  width: '354px',
-                  height: '42px',
-                  fontSize: '16px',
-                  color: '#000',
-                  '& .MuiOutlinedInput-input': {
-                    height: '42px',
-                    lineHeight: '42px',
-                    padding: '0px 12px',
-                    fontSize: '14px',
-                    fontFamily: 'Segoe-UI',
-                  },
-                }}
-                style={{ fontFamily: theme.fontConfig.regular.fontFamily }}
-                value={templateName}
-                onChange={handleChange}
-                disabled={
-                  whatsappTemplateDrawer?.screen !== 'add' ||
-                  templateCustomResponse?.isLoading
+          <Button
+            variant="text"
+            startIcon={
+              <img
+                src={SHARED_SVGS?.CloseCrossIcon}
+                alt="closeCross"
+                width={20}
+                height={20}
+                onClick={() =>
+                  setWhatsappTemplateDrawer({
+                    open: false,
+                    screen: '',
+                  })
                 }
               />
+            }
+            sx={{
+              '& .MuiButton-startIcon': {
+                marginLeft: '0px !important',
+                marginRight: '0px !important',
+              },
+            }}
+            className="closeIcon"
+            style={{
+              fontFamily: theme.fontConfig.regular.fontFamily,
+              width: '40px',
+              height: '40px',
+              borderRadius: '50px',
+              minWidth: 'inherit',
+            }}
+          />
+        </div>
+        <div className="template-container-details">
+          <div className="template-left-container-details">
+            <div className="template-details-tabs-container">
+              <NewSwitchTabs
+                tabs={tabs}
+                setSelectedTab={setSelectedTemplateTab}
+                selectedTab={selectedTemplateTab}
+                tabButtonStyle={{
+                  height: 44,
+                }}
+              />
+            </div>
+            {selectedTemplateTab === 0 ? (
+              <div className="templateForm_sec">
+                <TemplateForm
+                  wabaTemplateDrawer={whatsappTemplateDrawer}
+                  templateDetails={templateDetails}
+                  setUpdatedJson={setUpdatedJson}
+                  updatedJson={updatedJson}
+                  templateItemData={templateItemData}
+                  headerMedia={headerMedia}
+                  setHeaderMedia={setHeaderMedia}
+                />
+              </div>
+            ) : (
               <div className="templateJson_sec">
                 <div className="head_sec">
                   <label>
@@ -259,6 +332,7 @@ export const WabaTemplateDetails: React.FC<WabaTemplateDetailsProps> = ({
                         whatsappTemplateDrawer?.screen === 'view' ||
                         templateCustomResponse?.isLoading
                       }
+                      onSave={handleSaveJson}
                     />
                   </div>
                   {/* <div className="ft_sec">
@@ -266,6 +340,14 @@ export const WabaTemplateDetails: React.FC<WabaTemplateDetailsProps> = ({
                   </div> */}
                 </div>
               </div>
+            )}
+          </div>
+          <div className="template-right-container-details">
+            <div className="template-right-container-details-header primary-font-semibold">
+              Template Preview
+            </div>
+            <div className="template-right-container-details-preview">
+              <TemplatePreview wabaUser={wabaUser} headerMedia={headerMedia} />
             </div>
           </div>
         </div>

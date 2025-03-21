@@ -136,7 +136,7 @@ export interface ConversationModalRef {
   onCreateIssue: () => void;
   onUploadAction: (type: UploadActionType) => void;
   onDownloadInvoice: () => void;
-  onCheckInOrOut: (onBackPress?: boolean) => void;
+  onCheckInOrOut: (onBackPress?: boolean, isDirect?: boolean) => void;
   onCollectPayment: () => void;
 }
 
@@ -287,6 +287,7 @@ export interface DaybookScreenModalRef {
   onShowSearchModal: () => void;
   onShowFilterModal: () => void;
   openAppliedFilter: (filter: FilterSelectionItemOptions) => void;
+  onActivityDownload: () => void;
 }
 
 export type DaybookRoutes = 'orders' | 'invoices' | 'payments' | 'checkins';

@@ -304,7 +304,11 @@ const Customers: React.FC = () => {
 
   React.useEffect(() => {
     buildData();
-  }, [pageNo, pageSize, Object.keys(appliedFilters)?.length && appliedFilters]);
+  }, [
+    pageNo,
+    pageSize,
+    Object.keys(appliedFilters)?.length && appliedFilters,
+  ]);
 
   React.useEffect(() => {
     setPageNo(1);

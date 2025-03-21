@@ -44,7 +44,7 @@ export interface CampaignDataProps {
   campaignName: string;
   campaignDescription: string;
   campaignType: string;
-  productView: string;
+  productView: any;
   productsIds?: string[];
   assignedProductIds?: string[];
   assignedCustomerIds?: string[];
@@ -232,6 +232,7 @@ export const CreateCampaignDrawer: React.FC<CreateCampaignDrawerProps> = ({
                   }
                 }}
                 onChange={onChange}
+                setCampaignData={setCampaignData}
               />
             </>
           )}

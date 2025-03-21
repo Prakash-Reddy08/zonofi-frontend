@@ -1,10 +1,5 @@
 import { createDrawerNavigator } from '@react-navigation/drawer';
-import {
-  getUserChannelGroups,
-  getUserId,
-  store,
-  useAppSelector,
-} from '@zonofi/seller-rtk-store';
+import { getUserChannelGroups, useAppSelector } from '@zonofi/seller-rtk-store';
 import {
   ACTUAL_WIDTH,
   SideDrawer,
@@ -21,7 +16,6 @@ const Drawer = createDrawerNavigator<SideDrawerStackParamList>();
 
 export const SideDrawerStack: React.FC = () => {
   const pubnub = usePubNub();
-  const userId = getUserId(store.getState());
   const channelGroups = useAppSelector(getUserChannelGroups);
 
   usePubnubListener();
@@ -29,17 +23,17 @@ export const SideDrawerStack: React.FC = () => {
   React.useEffect(() => {
     if (pubnub) {
       try {
-        const inboundChannel = `${userId}_inbound_v1`;
-        pubnub.subscribe({
-          channels: [`${userId}_zonofi_alerts`, inboundChannel],
-          channelGroups: channelGroups,
-          withPresence: true,
-        });
+        if (channelGroups.length !== 0) {
+          pubnub.subscribe({
+            channels: [],
+            channelGroups: channelGroups,
+          });
+        }
       } catch (e) {
         console.error(e);
       }
     }
-  }, [pubnub, userId]);
+  }, [channelGroups]);
 
   return (
     <Drawer.Navigator

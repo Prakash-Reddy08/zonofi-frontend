@@ -1360,7 +1360,7 @@ export const ChatDrawerForCreateCampaign: React.FC<
                   ? _.isEmpty(timings.startDate)
                     ? 'Publish Now'
                     : 'Save & Schedule'
-                  : 'Proceed to Products'}
+                  : 'Continue to select Products'}
 
                 {activeScreen !== ActiveCampaignView.PREVIEW_VIEW && (
                   <Icon
