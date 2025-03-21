@@ -17,6 +17,7 @@ import {
   Invoice,
   getSearchKey,
 } from '@zonofi/seller-rtk-store';
+import { v4 as uuidv4 } from 'uuid';
 import { sum } from 'lodash';
 
 import { SHARED_SVGS, ThemeContext, ToastType, TostMsg } from '@zonofi/shared';
@@ -250,7 +251,7 @@ export const useSendPaymentRequest = (props: SendPaymentRequestProps) => {
       type: 'PaymentRequest',
       intent: 'PaymentRequest',
       conversation: {
-        id: currentChannel?.customerId || customerDetails?.customerId || '',
+        id: currentChannel?.customerId || customerDetails?.customerId || uuidv4(),
       },
       ...(currentChannel?.id ? { channelId: currentChannel?.id } : {}),
       ...(currentChannel?.customerId || customerDetails?.customerId
