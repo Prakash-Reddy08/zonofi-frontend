@@ -12,6 +12,7 @@ interface PaymentsListProps {
   sortDirection: string;
   setSortDirection: (value: string) => void;
   handleNavigate: (id: string) => void;
+  onOpenDetails: (id: string) => void;
 }
 
 export const PaymentsList: React.FC<PaymentsListProps> = ({
@@ -21,6 +22,7 @@ export const PaymentsList: React.FC<PaymentsListProps> = ({
   sortDirection,
   setSortDirection,
   handleNavigate,
+  onOpenDetails,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -60,6 +62,17 @@ export const PaymentsList: React.FC<PaymentsListProps> = ({
         modeOfPayment: item?.paymentMode ?? '-',
         amount: item?.amountPaid,
         status: <PaymentStatusTags paymentStatus={item?.status} />,
+        action: (
+          <div
+            className=""
+            style={{ cursor: 'pointer', color: '#34a7e8' }}
+            onClick={() => onOpenDetails(item?.id)}
+          >
+            <span className="seller-font-size-medium primary-font-semibold">
+              View
+            </span>
+          </div>
+        ),
       };
     });
   };
