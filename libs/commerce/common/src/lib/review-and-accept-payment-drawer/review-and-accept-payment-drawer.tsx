@@ -18,7 +18,15 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { TailSpin } from 'react-loader-spinner';
 
-export const ReviewAcceptPaymentDrawer: React.FC = () => {
+interface ReviewAcceptPaymentDrawerProps {
+  isOpen?: boolean;
+  paymentId?: string;
+  onClose?: () => void;
+}
+
+export const ReviewAcceptPaymentDrawer: React.FC<
+  ReviewAcceptPaymentDrawerProps
+> = ({ isOpen, paymentId, onClose }) => {
   const currentChannel = useAppSelector(getCurrentChannel);
   const { open } = useAppSelector(getChatActionDrawer);
   const {
@@ -32,11 +40,15 @@ export const ReviewAcceptPaymentDrawer: React.FC = () => {
     onCloseDrawer,
     viewMode,
     isConfirming,
-  } = useReviewAndAcceptPaymentDrawer();
+  } = useReviewAndAcceptPaymentDrawer({ onClose, paymentId , isOpen});
   console.log('formData: ', formData);
 
   return (
-    <DrawerWrapper open={open} onClose={onCloseDrawer} width="80%">
+    <DrawerWrapper
+      open={open || isOpen || false}
+      onClose={onCloseDrawer || onClose}
+      width="80%"
+    >
       <div className="review-and-accept-payment-drawer">
         <div className="review-and-accept-payment-drawer-header primary-font-semibold">
           <div className="header-left">

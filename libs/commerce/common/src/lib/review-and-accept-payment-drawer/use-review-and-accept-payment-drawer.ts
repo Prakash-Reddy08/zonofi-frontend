@@ -14,7 +14,15 @@ import { useEffect, useState } from 'react';
 import { ReviewAcceptFormData, SelectedInvoices } from './interface';
 import { usePublishMessage } from '@zonofi/chats-common';
 
-export const useReviewAndAcceptPaymentDrawer = () => {
+export const useReviewAndAcceptPaymentDrawer = ({
+  onClose,
+  paymentId,
+  isOpen,
+}: {
+  onClose?: () => void;
+  paymentId?: string;
+  isOpen?: boolean;
+}) => {
   const currentChannel = useAppSelector(getCurrentChannel);
   const workspaceId = useAppSelector(getWorkspaceId);
   const { open, type, entityId } = useAppSelector(getChatActionDrawer);
@@ -76,6 +84,7 @@ export const useReviewAndAcceptPaymentDrawer = () => {
 
   const onCloseDrawer = () => {
     dispatch(closeChatActionDrawer());
+    onClose && onClose();
   };
 
   const onUpdateValue = (key: string, value: any) => {
@@ -128,15 +137,15 @@ export const useReviewAndAcceptPaymentDrawer = () => {
   };
 
   useEffect(() => {
-    if (open) {
+    if (open || isOpen) {
       getPaymentDetailsAPI({
-        paymentId: entityId || '',
+        paymentId: entityId || paymentId || '',
         includeSettlement: true,
         workspaceId: selectedPrincipal.customerId,
         sellerWorkspaceId: selectedPrincipal?.sellerId,
       });
     }
-  }, [open]);
+  }, [open, paymentId, entityId, isOpen]);
 
   useEffect(() => {
     if (getPaymentDetailsAPIResponse?.isSuccess) {
