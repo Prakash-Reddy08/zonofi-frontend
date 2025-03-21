@@ -32,7 +32,7 @@ export const AddUpiIdDrawerBody: React.FC<AddUpiIdDrawerBodyProps> = ({
             payments with ${companyName}`}
           </span>
         </div>
-        {!addUpiIdsData.qrCodeImage ? (
+        {!addUpiIdsData.qrCodeImage && !addUpiIdsData.qrCodeUrl ? (
           <div
             className="add-upi-id-drawer-body-content-upload"
             onClick={onQRCodeImageUpload}
@@ -50,8 +50,22 @@ export const AddUpiIdDrawerBody: React.FC<AddUpiIdDrawerBodyProps> = ({
         ) : (
           <div className="add-upi-id-drawer-body-content-image">
             <img
-              src={URL.createObjectURL(addUpiIdsData.qrCodeImage)}
+              className="add-upi-id-drawer-body-content-image-cancel"
+              src={SHARED_SVGS.closeBlackIcon}
+              alt=""
+              onClick={() => {
+                handleUpiIdsChange('qrCodeImage', null);
+                handleUpiIdsChange('qrCodeUrl', '');
+              }}
+            />
+            <img
+              src={
+                addUpiIdsData.qrCodeUrl
+                  ? addUpiIdsData.qrCodeUrl
+                  : URL.createObjectURL(addUpiIdsData.qrCodeImage.file)
+              }
               alt="QR Code"
+              className="add-upi-id-drawer-body-content-image-fit"
             />
           </div>
         )}

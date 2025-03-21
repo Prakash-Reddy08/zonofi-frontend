@@ -103,7 +103,7 @@ export const ActivityDownloadModal = React.forwardRef(
         isShare: true,
         shareTitle: Strings.SHARE_ACTIVITY_SUMMARY,
       } as DownloadFileUrlData);
-    }, [loggedInUserType]);
+    }, [loggedInUserType, dateRange]);
 
     return (
       <BottomSheetModalWrapper

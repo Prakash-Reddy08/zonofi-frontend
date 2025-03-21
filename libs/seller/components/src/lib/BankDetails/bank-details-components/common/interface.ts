@@ -1,3 +1,4 @@
+import { FileUploadOutput } from '@zonofi/common';
 import { PaymentNotificationtype } from '@zonofi/seller-rtk-store';
 
 export interface ValidationResult {
@@ -17,7 +18,7 @@ export interface BankDetails {
 }
 
 export interface UpiIds {
-  qrCodeImage?: File;
+  qrCodeImage?: FileUploadOutput;
   beneficiary?: string;
   upiId: string;
   upiHolderName: string;
@@ -26,6 +27,7 @@ export interface UpiIds {
   // isDefaultUpi: boolean;
   notificationType?: PaymentNotificationtype | null;
   cfa?: CFAOption;
+  qrCodeUrl?: string;
 }
 
 export interface BankDetailsState {

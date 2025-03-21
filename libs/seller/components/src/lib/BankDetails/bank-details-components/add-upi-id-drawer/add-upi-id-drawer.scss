@@ -88,8 +88,19 @@
         justify-content: center;
         align-items: center;
         border: 1px;
+        position: relative;
 
-        img {
+        &-cancel {
+          position: absolute;
+          width: 25px;
+          z-index: 99999;
+          height: 25px;
+          top: 10px;
+          right: 10px;
+          z-index: 9;
+        }
+
+        &-fit {
           object-fit: cover;
           border-radius: 8px;
           width: 100%;

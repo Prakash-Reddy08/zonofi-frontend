@@ -161,7 +161,7 @@ const MessageTemplateView: React.FC<MessageTemplateNativeProps> = ({
           </View>
         )}
         <View style={[conversationStyles.flexRowAlCenter]}>
-          {variant === 'sender' && (
+          {/* {variant === 'sender' && (
             <>
               <ChatSVGS.Eye
                 // @ts-ignore
@@ -179,7 +179,7 @@ const MessageTemplateView: React.FC<MessageTemplateNativeProps> = ({
                 color={theme.text.secondary}
               />
             </>
-          )}
+          )} */}
           <Text style={[chatStyles.fontRegular10Secondary]}>{msgTime}</Text>
           {variant === 'receiver' && (
             <Text style={[chatStyles.fontRegular10Secondary]}>
