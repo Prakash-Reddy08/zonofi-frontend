@@ -138,13 +138,12 @@ export const ProductsScreen: React.FC<
           showSearch: true,
           showCart: isDistributorFlow,
           subHeaderText: selectedPrincipal?.spaceName,
+          showAddIcon: currentTabIndex === 0 && canCreateProduct,
           onImageSearchClick: handlePresentSearchWithImagePress,
           filterScreen:
             currentTabIndex === 1
               ? MobileSiftScreen.SCHEMES
               : MobileSiftScreen.PRODUCTS,
-          onAddIconClick:
-            currentTabIndex === 0 && canCreateProduct && navigateToAddProduct,
         }}
         initialPagePosition={route?.params?.id || 0}
         tabBarConfig={{
@@ -166,6 +165,7 @@ export const ProductsScreen: React.FC<
           handleAppliedFilterPress: handleAppliedFilterPress,
           showBack: true,
           showHeader: true,
+          onPlusIconPress: navigateToAddProduct,
         }}
         showBelowTabHeader={true}
       />
