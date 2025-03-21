@@ -208,6 +208,11 @@ export const CfaAddDrawer: React.FC<CfaAddDrawerProps> = ({
       cityName: cfaDetails?.city ?? '',
       phone: cfaDetails?.phone ?? '',
       email: cfaDetails?.email ?? '',
+      physicalAddress: {
+        address1: typeof cfaDetails?.physicalAddress === 'string' 
+          ? cfaDetails.physicalAddress 
+          : cfaDetails?.physicalAddress?.address1 ?? ''
+      },
     };
 
     if (cfaDetails?.id !== '') {
@@ -278,6 +283,9 @@ export const CfaAddDrawer: React.FC<CfaAddDrawerProps> = ({
         businessPan: cfaResponse?.businessPan,
         gstNumber: cfaResponse?.GSTNumber,
         id: cfaResponse?.id,
+        physicalAddress: {
+          address1: cfaResponse?.physicalAddress?.address1 ?? ''
+        },
       });
     }
   }, [cfaResponse, getCfaResponseIsLoading]);
@@ -300,6 +308,7 @@ export const CfaAddDrawer: React.FC<CfaAddDrawerProps> = ({
         customers: currentBulkEdit?.customers ?? '',
         businessPan: currentBulkEdit?.businessPan ?? '',
         gstNumber: currentBulkEdit?.gstNumber ?? '',
+        physicalAddress: currentBulkEdit?.physicalAddress ?? '',
       });
     }
   }, [bulkCfaEdit, currentBulkEdit]);

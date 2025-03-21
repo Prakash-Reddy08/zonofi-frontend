@@ -22,6 +22,7 @@ interface DrawerHeaderProps {
   showTabs: boolean;
   showBackIcon: boolean;
   onGoback?: () => void;
+  customerName?: string;
 }
 
 export const DrawerHeader: React.FC<DrawerHeaderProps> = ({
@@ -33,6 +34,7 @@ export const DrawerHeader: React.FC<DrawerHeaderProps> = ({
   showTabs,
   showBackIcon,
   onGoback,
+  customerName
 }) => {
   const { theme } = React.useContext(ThemeContext);
   const currentChannel = useAppSelector(getCurrentChannel);
@@ -78,12 +80,12 @@ export const DrawerHeader: React.FC<DrawerHeaderProps> = ({
               fontSize="16px"
               style={{ ...globalStyles.mR8 }}
             />
-            <Avatar size={32} title={channelName ?? ''} />
+            <Avatar size={32} title={(customerName || channelName) ?? ''} />
             <span
               className="sub-heading"
               style={{ ...theme.fontConfig.semiBold, ...globalStyles.mL8 }}
             >
-              {channelName}
+              {channelName || customerName}
             </span>
           </div>
         </div>

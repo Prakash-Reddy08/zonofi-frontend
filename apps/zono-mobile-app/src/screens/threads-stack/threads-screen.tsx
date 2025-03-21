@@ -66,7 +66,10 @@ export const ThreadsScreen: React.FC<
   };
 
   const handleOpenAddCustomerModal = () => {
-    ref.current?.onOpenAddCustomerModal();
+    //@ts-ignore
+    navigation.navigate(ZONOAPPROUTES.CUSTOMER_STACK, {
+      screen: ZONOAPPROUTES.ADD_CUSTOMER_SCREEN,
+    });
   };
 
   const handleActiveCheckinModal = () => {

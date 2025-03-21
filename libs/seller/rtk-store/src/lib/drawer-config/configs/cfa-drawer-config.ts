@@ -54,6 +54,18 @@ export const CFADrawerConfig: Record<CFADrawerKey, DrawerConfigValues> = {
             inputs: [
               {
                 inputType: 'textInput',
+                label: 'Physical Address',
+                name: 'physicalAddress',
+                required: true,
+                placeholder: 'Enter Physical Address',
+              },
+            ],
+          },
+          
+            {
+            inputs: [
+              {
+                inputType: 'textInput',
                 label: 'Pin Code',
                 name: 'pin',
                 required: true,

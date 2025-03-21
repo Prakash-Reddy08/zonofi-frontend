@@ -17,15 +17,12 @@ export const BankDetailsScreen: React.FC = () => {
     onButtonClick,
     closeDrawer,
     isDrawerOpen,
-    isEditingDetails,
-    editId,
     getAccountsDetails,
     onDeleteBankAccountClick,
     onDeleteUpiIdClick,
     data,
     bankAccountsTableColumns,
     upiIdsTableColumns,
-    companyName,
     successToast,
     setSuccessToast,
     editDetails,
@@ -45,6 +42,9 @@ export const BankDetailsScreen: React.FC = () => {
         accountNumber: maskAccountNumber(item?.accountNumber),
         accountHolderName: item?.accountHolderName,
         ifscCode: item?.ifscCode,
+        cfa: {
+          companyname: item?.fullfillmentLocation?.cityName,
+        },
         actions: (
           <ActionsMenu
             onEditClick={() => onEditClick(item?.id, 'bankAccount')}
@@ -62,7 +62,7 @@ export const BankDetailsScreen: React.FC = () => {
       return {
         sNo: index + 1,
         upiId: item?.upiId,
-        phoneNumber: item?.mobileNo,
+        phoneNumber: `+91 ${item?.mobileNo}`,
         upiHolderName: item?.upiAccountHolderName,
         actions: (
           <ActionsMenu
@@ -103,10 +103,7 @@ export const BankDetailsScreen: React.FC = () => {
         <AddBankDetailsDrawer
           open={isDrawerOpen}
           closeDrawer={closeDrawer}
-          companyName={companyName}
           onSubmit={getAccountsDetails}
-          isEditingDetails={isEditingDetails}
-          editId={editId}
           editDetails={editDetails}
           setSuccessToast={setSuccessToast}
         />

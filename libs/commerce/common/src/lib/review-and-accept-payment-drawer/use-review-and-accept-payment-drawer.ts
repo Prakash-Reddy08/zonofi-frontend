@@ -1,5 +1,4 @@
 import {
-  Invoice,
   PaymentActionMessage,
   closeChatActionDrawer,
   dispatch,
@@ -12,7 +11,7 @@ import {
   useLazyGetIndividualPaymentsQuery,
 } from '@zonofi/seller-rtk-store';
 import { useEffect, useState } from 'react';
-import { ReviewAcceptFormData } from './interface';
+import { ReviewAcceptFormData, SelectedInvoices } from './interface';
 import { usePublishMessage } from '@zonofi/chats-common';
 
 export const useReviewAndAcceptPaymentDrawer = () => {
@@ -20,7 +19,10 @@ export const useReviewAndAcceptPaymentDrawer = () => {
   const workspaceId = useAppSelector(getWorkspaceId);
   const { open, type, entityId } = useAppSelector(getChatActionDrawer);
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
-  const [selectedInvoices, setSelectedInvoices] = useState<Invoice[]>([]);
+  const [viewMode, setViewMode] = useState(false);
+  const [selectedInvoices, setSelectedInvoices] = useState<SelectedInvoices[]>(
+    []
+  );
   const [formData, setFormData] = useState<ReviewAcceptFormData>({
     id: '',
     createdDate: '',
@@ -72,6 +74,10 @@ export const useReviewAndAcceptPaymentDrawer = () => {
 
   const { publishMessage, publishBotMessage } = usePublishMessage();
 
+  const onCloseDrawer = () => {
+    dispatch(closeChatActionDrawer());
+  };
+
   const onUpdateValue = (key: string, value: any) => {
     setFormData((prevState) => {
       return {
@@ -98,11 +104,11 @@ export const useReviewAndAcceptPaymentDrawer = () => {
       invoices: selectedInvoices?.map((i) => {
         return {
           docNumber: i?.docNumber,
-          amount: 0,
+          amount: i?.adjustedAmount,
         };
       }),
     });
-    dispatch(closeChatActionDrawer);
+    onCloseDrawer();
   };
 
   const onRejectPayment = async () => {
@@ -140,6 +146,19 @@ export const useReviewAndAcceptPaymentDrawer = () => {
           ...getPaymentDetailsAPIResponse?.data,
         };
       });
+      //@ts-ignore
+      let temp: SelectedInvoices[] =
+        getPaymentDetailsAPIResponse?.data?.paymentInvoiceMap?.map((i) => {
+          return {
+            ...i,
+            ...i?.invoice,
+            outstandingAmount: 0,
+            remainingAmount: 0,
+            adjustedAmount: 0,
+          };
+        });
+      console.log('temp: ', temp);
+      setSelectedInvoices([...temp]);
     }
   }, [getPaymentDetailsAPIResponse]);
 
@@ -153,5 +172,7 @@ export const useReviewAndAcceptPaymentDrawer = () => {
     setSelectedInvoices,
     onConfirmPayment,
     onRejectPayment,
+    onCloseDrawer,
+    viewMode,
   };
 };

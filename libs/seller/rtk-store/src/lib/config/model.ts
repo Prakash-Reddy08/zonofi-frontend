@@ -290,10 +290,9 @@ export interface BodyComponent {
 
 export interface HeaderComponent {
   type: ComponentTypeEnum.HEADER;
-  format: 'TEXT' | 'IMAGE' | 'VIDEO' | 'AUDIO' | 'DOCUMENT';
-  url?: string | null | undefined;
+  format: 'TEXT' | 'IMAGE' | 'VIDEO' | 'LOCATION' | 'DOCUMENT';
   text?: string; // Only if format is TEXT
-  example: { header_handle: string[] };
+  example?: { header_handle: string[] };
 }
 
 export interface FooterComponent {

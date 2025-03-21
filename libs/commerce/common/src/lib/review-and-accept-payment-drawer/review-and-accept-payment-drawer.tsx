@@ -11,11 +11,16 @@ import {
   PaymentButtons,
 } from './components';
 import { useReviewAndAcceptPaymentDrawer } from './use-review-and-accept-payment-drawer';
-import { getCurrentChannel, useAppSelector } from '@zonofi/seller-rtk-store';
+import {
+  getChatActionDrawer,
+  getCurrentChannel,
+  useAppSelector,
+} from '@zonofi/seller-rtk-store';
 import { TailSpin } from 'react-loader-spinner';
 
 export const ReviewAcceptPaymentDrawer: React.FC = () => {
   const currentChannel = useAppSelector(getCurrentChannel);
+  const { open } = useAppSelector(getChatActionDrawer);
   const {
     formData,
     isLoading,
@@ -24,11 +29,13 @@ export const ReviewAcceptPaymentDrawer: React.FC = () => {
     setSelectedInvoices,
     onConfirmPayment,
     onRejectPayment,
+    onCloseDrawer,
+    viewMode,
   } = useReviewAndAcceptPaymentDrawer();
   console.log('formData: ', formData);
 
   return (
-    <DrawerWrapper open={true} onClose={() => {}} width="80%">
+    <DrawerWrapper open={open} onClose={onCloseDrawer} width="80%">
       <div className="review-and-accept-payment-drawer">
         <div className="review-and-accept-payment-drawer-header primary-font-semibold">
           <div className="header-left">
@@ -47,7 +54,7 @@ export const ReviewAcceptPaymentDrawer: React.FC = () => {
 
           <SVGS.CloseIconBlack
             color={colors.gray.primary}
-            onClick={() => {}}
+            onClick={onCloseDrawer}
             style={{ cursor: 'pointer' }}
           />
         </div>
@@ -63,17 +70,21 @@ export const ReviewAcceptPaymentDrawer: React.FC = () => {
                 <PaymentDetails
                   formData={formData}
                   onUpdateValue={onUpdateValue}
+                  viewMode={viewMode}
                 />
                 <SelectInvoice
                   formData={formData}
                   onUpdateValue={onUpdateValue}
                   selectedInvoices={selectedInvoices}
                   setSelectedInvoices={setSelectedInvoices}
+                  viewMode={viewMode}
                 />
-                <PaymentButtons
-                  onConfirmPayment={onConfirmPayment}
-                  onRejectPayment={onRejectPayment}
-                />
+                {viewMode && (
+                  <PaymentButtons
+                    onConfirmPayment={onConfirmPayment}
+                    onRejectPayment={onRejectPayment}
+                  />
+                )}
               </div>
             </>
           )}

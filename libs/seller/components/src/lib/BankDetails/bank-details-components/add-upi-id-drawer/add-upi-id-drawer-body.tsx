@@ -43,7 +43,7 @@ export const AddUpiIdDrawerBody: React.FC<AddUpiIdDrawerBodyProps> = ({
                 Upload QR Code
               </span>
               <span className="upload-section-sub-text priamry-font-regular">
-                JPG,PNG,PDF Upto 5 MB
+                JPG,PNG Upto 5 MB
               </span>
             </div>
           </div>
@@ -57,7 +57,7 @@ export const AddUpiIdDrawerBody: React.FC<AddUpiIdDrawerBodyProps> = ({
         )}
         <div className="add-upi-id-drawer-body-content-input">
           <span className="add-upi-id-drawer-body-content-input-label primary-font-regular">
-            UPI Id<span>*</span>
+            UPI ID<span>*</span>
           </span>
           <ZoInputText
             name="upiId"
@@ -78,12 +78,12 @@ export const AddUpiIdDrawerBody: React.FC<AddUpiIdDrawerBodyProps> = ({
         </div>
         <div className="add-upi-id-drawer-body-content-input">
           <span className="add-upi-id-drawer-body-content-input-label primary-font-regular">
-            Upi Account Holder Name<span>*</span>
+            UPI Account Holder Name<span>*</span>
           </span>
           <ZoInputText
             name="upiHolderName"
             onBlur={(val) => handleUpiIdsChange('upiHolderName', val)}
-            placeholder="Enter Upi Holder Name"
+            placeholder="Enter UPI Holder Name"
             value={addUpiIdsData?.upiHolderName}
             error={!addUpiIdsErrors.upiHolderName?.success}
             showIcon={!addUpiIdsErrors.upiHolderName?.success}
@@ -128,7 +128,7 @@ export const AddUpiIdDrawerBody: React.FC<AddUpiIdDrawerBodyProps> = ({
                 const value = e.target.value
                   .replace(/[^0-9\s]/g, '')
                   .toUpperCase();
-                handleUpiIdsChange('phoneNumber', value);
+                value.length <= 10 && handleUpiIdsChange('phoneNumber', value);
               },
               maxLength: 10,
             }}
