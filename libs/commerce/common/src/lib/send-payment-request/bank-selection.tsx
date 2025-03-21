@@ -90,7 +90,7 @@ export const BankSelection: React.FC<BankSelectionProps> = ({
         >
           {
             getAccountsLoading ? (
-              <TableSkeleton columnCount={4} />
+              <TableSkeleton columnCount={2} />
             ) : (
               upiAccounts?.length > 0 ? (
                 upiAccounts.map((upi) => (
@@ -166,7 +166,7 @@ export const BankSelection: React.FC<BankSelectionProps> = ({
         >
            {
             getAccountsLoading ? (
-              <TableSkeleton columnCount={4} />
+              <TableSkeleton columnCount={2} />
             ) : (
               bankAccounts?.length > 0 ? (
                 bankAccounts.map((bank) => (

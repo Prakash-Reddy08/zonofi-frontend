@@ -70,7 +70,8 @@ const UpiIdsEditDetailsInitialState = {
 };
 
 export const useSendPaymentRequest = (props: SendPaymentRequestProps) => {
-  const { onPublishMessage, fromInvoices_, customerDetails, multiSelection } = props;
+  const { onPublishMessage, fromInvoices_, customerDetails, multiSelection } =
+    props;
   const { theme } = React.useContext(ThemeContext); // Keeping it if required elsewhere
   const [getAccountsReq, getAccountsRes] = useGetAccountsMutation();
   const [isDrawerOpen, setIsDrawerOpen] = useState<boolean>(false);
@@ -186,8 +187,8 @@ export const useSendPaymentRequest = (props: SendPaymentRequestProps) => {
 
   const onCloseActionDrawer = () => {
     dispatch(closeChatActionDrawer());
-    setSelectedUPI('')
-    setSelectedBank('')
+    setSelectedUPI('');
+    setSelectedBank('');
     setOpenCard(0);
     setMode({ view: 'select', invoices: [], amount: 0 });
   };
@@ -245,10 +246,12 @@ export const useSendPaymentRequest = (props: SendPaymentRequestProps) => {
 
       return data;
     };
-    const data: SendPaymentRequestMessage = {
+    const data = {
       type: 'PaymentRequest',
       intent: 'PaymentRequest',
-      conversation: { id: currentChannel?.customerId || '' },
+      conversation: {
+        id: currentChannel?.customerId || customerDetails?.customerId || '',
+      },
       ...(currentChannel?.id ? { channelId: currentChannel?.id } : {}),
       ...(currentChannel?.customerId || customerDetails?.customerId
         ? {
@@ -265,10 +268,10 @@ export const useSendPaymentRequest = (props: SendPaymentRequestProps) => {
         ...(!_.isEmpty(selectedBank)
           ? { bankAccount: getBankDetails(selectedBank) }
           : {}),
+        //@ts-ignore
+        amount,
+        note,
       },
-      //@ts-ignore
-      amount,
-      note,
     };
     onPublishMessage(MessageType.PAYMENT, data, '', true, onCloseActionDrawer);
   };
@@ -371,7 +374,7 @@ export const useSendPaymentRequest = (props: SendPaymentRequestProps) => {
 
   const buttonDisabled = useMemo(
     () =>
-     (multiSelection ? false : _.isEmpty(amountValue)) ||
+      (multiSelection ? false : _.isEmpty(amountValue)) ||
       (_.isEmpty(selectedUPI) && _.isEmpty(selectedBank)),
     [amountValue, selectedBank, selectedUPI]
   );
