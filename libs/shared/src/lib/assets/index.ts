@@ -438,7 +438,6 @@ import { ReactComponent as DateIcon } from './svgs/date.svg';
 import { ReactComponent as AddCircleUnfilled } from './svgs/add_circle.svg';
 import { ReactComponent as NotificationFilled } from './svgs/NotificationFilled.svg';
 import { ReactComponent as CampaignFilled } from './svgs/CampaignFilled.svg';
-import ChatBackground from './svgs/chat-background.svg';
 import { ReactComponent as TemplatePreviewBottom } from './svgs/template-preview-bottom.svg';
 
 export const SHARED_PNGS = {
