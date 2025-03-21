@@ -1352,6 +1352,11 @@
     deepmerge "^3.2.0"
     hoist-non-react-statics "^3.3.0"
 
+"@chamaeleonidae/chmln@^1.0.1":
+  version "1.0.1"
+  resolved "https://registry.yarnpkg.com/@chamaeleonidae/chmln/-/chmln-1.0.1.tgz#93f6e8686a3089e1220ad85374e916f92c39c19e"
+  integrity sha512-Ys9LkOzDtjsUY9bbwFU0SbPqpXAjHCmDGZ7N90hEZdncRomgXGUi/BUvzVNsyPk97EpH9JtlrYHcIZhtGPDaXQ==
+
 "@colors/colors@1.5.0":
   version "1.5.0"
   resolved "https://registry.npmjs.org/@colors/colors/-/colors-1.5.0.tgz"
