@@ -31,6 +31,7 @@ import {
   MetricData,
   updateListInputItem,
   updateAppliedFilters,
+  getCustomerThreads,
 } from '@zonofi/seller-rtk-store';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { debounce, isError } from 'lodash';
@@ -80,13 +81,29 @@ export const useCustomersList = (props: CustomersListProps) => {
     setSelectedStatusFilter,
   } = props;
   const navigate = useNavigate();
-  const { getChannelDetailsByCustomer, getChannelDetails } =
-    useGetChannelDetails({
-      onSuccess: (data) => {
-        navigate(ALL_ROUTES.THREAD_BASE_ROUTE.path);
-        data?.id && getChannelDetails(data?.id);
-      },
-    });
+  const [currentChannel, setCurrentChannel] = useState<string>('');
+  const customerThreads = useAppSelector(getCustomerThreads);
+  const { getChannelDetails } = useGetChannelDetails({
+    onSuccess: (data) => {
+      // console.log('data channel details are fetched 1', data);
+      // if(customerThreads?.find(x => x?.id === currentChannel)?.customerInfo) {
+      //   navigate(ALL_ROUTES.THREAD_BASE_ROUTE.path);
+      // }
+    },
+  });
+
+  React.useEffect(() => {
+    if(customerThreads?.find(x => x?.id === currentChannel)?.customerInfo) {
+      navigate(ALL_ROUTES.THREAD_BASE_ROUTE.path);
+    }
+  }, [customerThreads, currentChannel]);
+  const { getChannelDetailsByCustomer } = useGetChannelDetails({
+    onSuccess: (data) => {
+      console.log('data channel details are fetched 2', data);
+      data?.id && setCurrentChannel(data?.id);
+      data?.id && getChannelDetails(data?.id);
+    },
+  });
 
   const workspace = useAppSelector(getWorkspace);
   const pagination = useAppSelector(getPaginationKey);

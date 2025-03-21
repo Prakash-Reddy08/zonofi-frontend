@@ -2,26 +2,22 @@ import { MessageType } from '@zonofi/common';
 import {
   BotMessage,
   ChannelTypeEnum,
-  PaymentNotificationtype,
   closeChatActionDrawer,
   dispatch,
   getAllChannelsAndThreads,
   getChatActionDrawer,
   getCurrentChannel,
   getCurrentChannelId,
-  getSelectedPrincipalAccount,
   getWorkspaceId,
   store,
   useAppSelector,
   useGetAccountsMutation,
-  BankAccountsEditDetails,
-  UpiIdEditingDetails,
-  useLazyGetOneAccountQuery,
   useLazyDeleteBankAccountQuery,
   useLazyDeleteUpiIdQuery,
   Invoice,
   getSearchKey,
 } from '@zonofi/seller-rtk-store';
+import { v4 as uuidv4 } from 'uuid';
 import { sum } from 'lodash';
 
 import { SHARED_SVGS, ThemeContext, ToastType, TostMsg } from '@zonofi/shared';
@@ -32,7 +28,7 @@ import _ from 'lodash';
 export interface customerDetails {
   customerId?: string;
   customerName?: string;
-  pendingAmount: string;
+  pendingAmount?: string;
   invoices: {
     invoiceDate: string;
     amount: number;
@@ -51,6 +47,7 @@ interface SendPaymentRequestProps {
     onSuccess?: () => void
   ) => void;
   customerDetails?: customerDetails;
+  multiSelection?: boolean;
 }
 
 interface SendPaymentRequestMessage extends BotMessage {
@@ -74,7 +71,8 @@ const UpiIdsEditDetailsInitialState = {
 };
 
 export const useSendPaymentRequest = (props: SendPaymentRequestProps) => {
-  const { onPublishMessage, fromInvoices_, customerDetails } = props;
+  const { onPublishMessage, fromInvoices_, customerDetails, multiSelection } =
+    props;
   const { theme } = React.useContext(ThemeContext); // Keeping it if required elsewhere
   const [getAccountsReq, getAccountsRes] = useGetAccountsMutation();
   const [isDrawerOpen, setIsDrawerOpen] = useState<boolean>(false);
@@ -104,6 +102,10 @@ export const useSendPaymentRequest = (props: SendPaymentRequestProps) => {
   const workspaceId = useAppSelector(getWorkspaceId);
   const actionDrawer = useAppSelector(getChatActionDrawer);
   const currentChannel = useAppSelector(getCurrentChannel);
+  const [selectedQrDetails, setSelectedQrDetails] = useState({
+    qrCodeUrl: '',
+    upiName: '' ,
+  })
   const { open } = actionDrawer;
 
   const [toastMsg, setToastMsg] = useState<TostMsg>({
@@ -116,15 +118,11 @@ export const useSendPaymentRequest = (props: SendPaymentRequestProps) => {
   const currentChannelRes = getAllChannelsAndThreads(store.getState())[
     channelId
   ];
-  const [getOneAccountReq, getOneAccountRes] = useLazyGetOneAccountQuery();
   const [deleteBankAccountReq, deleteBankAccountRes] =
     useLazyDeleteBankAccountQuery();
   const [deleteUpiIdReq, deleteUpiIdRes] = useLazyDeleteUpiIdQuery();
-
-  const [bankAccountsEditDetails, setBankAccountEditDetails] =
-    useState<BankAccountsEditDetails>(BankAccountsEditDetailsInitialState);
-  const [upiIdEditingDetails, setUpiIdEditingDetails] =
-    useState<UpiIdEditingDetails>(UpiIdsEditDetailsInitialState);
+  
+  const [openQrCodeModal, setOpenQrCodeModal] = useState(false)
 
   const { type } = currentChannelRes || {};
   const isIssue = type === ChannelTypeEnum.ISSUETHREAD;
@@ -138,15 +136,17 @@ export const useSendPaymentRequest = (props: SendPaymentRequestProps) => {
   });
 
   // Function to fetch account details
-  const getAccountsDetails = useCallback(() => {
+  const getAccountsDetails = () => {
     if (workspaceId) {
-      getAccountsReq({ params: { workspaceId } });
+      getAccountsReq({
+        params: { sellerWorkspaceId: workspaceId, workspaceId },
+      });
     }
-  }, [workspaceId]);
+  };
 
   useEffect(() => {
     getAccountsDetails();
-  }, [getAccountsDetails]);
+  }, [workspaceId, customerDetails]);
 
   useEffect(() => {
     customerDetails?.pendingAmount &&
@@ -159,6 +159,7 @@ export const useSendPaymentRequest = (props: SendPaymentRequestProps) => {
       id: x?.id,
       name: x?.upiAccountHolderName,
       upiId: x?.upiId,
+      qrCodeUrl: x?.qrCodeUrl
     })) || [];
 
   // Extracting Bank Accounts
@@ -194,6 +195,8 @@ export const useSendPaymentRequest = (props: SendPaymentRequestProps) => {
 
   const onCloseActionDrawer = () => {
     dispatch(closeChatActionDrawer());
+    setSelectedUPI('');
+    setSelectedBank('');
     setOpenCard(0);
     setMode({ view: 'select', invoices: [], amount: 0 });
   };
@@ -251,10 +254,12 @@ export const useSendPaymentRequest = (props: SendPaymentRequestProps) => {
 
       return data;
     };
-    const data: SendPaymentRequestMessage = {
+    const data = {
       type: 'PaymentRequest',
       intent: 'PaymentRequest',
-      conversation: { id: currentChannel?.customerId || '' },
+      conversation: {
+        id: currentChannel?.customerId || customerDetails?.customerId || uuidv4(),
+      },
       ...(currentChannel?.id ? { channelId: currentChannel?.id } : {}),
       ...(currentChannel?.customerId || customerDetails?.customerId
         ? {
@@ -271,10 +276,10 @@ export const useSendPaymentRequest = (props: SendPaymentRequestProps) => {
         ...(!_.isEmpty(selectedBank)
           ? { bankAccount: getBankDetails(selectedBank) }
           : {}),
+        //@ts-ignore
+        amount,
+        note,
       },
-      //@ts-ignore
-      amount,
-      note,
     };
     onPublishMessage(MessageType.PAYMENT, data, '', true, onCloseActionDrawer);
   };
@@ -286,8 +291,6 @@ export const useSendPaymentRequest = (props: SendPaymentRequestProps) => {
 
   const closeDrawer = () => {
     setIsDrawerOpen(false);
-    setBankAccountEditDetails(BankAccountsEditDetailsInitialState);
-    setUpiIdEditingDetails(UpiIdsEditDetailsInitialState);
   };
 
   const onOpenDrawer = () => {
@@ -324,40 +327,24 @@ export const useSendPaymentRequest = (props: SendPaymentRequestProps) => {
     }
   }, [deleteUpiIdRes]);
 
-
-  useEffect(() => {
-    if (getOneAccountRes?.isSuccess) {
-      setBankAccountEditDetails({
-        accountHolderName: getOneAccountRes?.data?.accountHolderName || '',
-        accountNumber: getOneAccountRes?.data?.accountNumber || '',
-        ifscCode: getOneAccountRes?.data?.IFSCCode || '',
-        bankName: getOneAccountRes?.data?.bankName || '',
-        cfa: getOneAccountRes?.data?.cfa,
-        notificationType: getOneAccountRes?.data?.notificationType,
-      });
-
-      setUpiIdEditingDetails({
-        upiId: getOneAccountRes?.data?.upiId || '',
-        phoneNumber: getOneAccountRes?.data?.mobileNo || '',
-        upiHolderName: getOneAccountRes?.data?.upiAccountHolderName || '',
-      });
-
-      setIsDrawerOpen(true);
-    }
-  }, [getOneAccountRes]);
-
   const upiActions = [
     {
       text: 'View',
-      icon: SHARED_SVGS.EyeSvg,
-      onClick: (id) => {},
+      icon: SHARED_SVGS.blackEyeSvg,
+      onClick: (id) => {
+        setOpenQrCodeModal(true)
+        const selectedUpi = upiAccounts?.find((x) => x?.id === id)
+        setSelectedQrDetails({
+          upiName: selectedUpi?.name ?? '',
+          qrCodeUrl: selectedUpi?.qrCodeUrl ?? ''
+        })
+      },
     },
     {
       text: 'Edit',
       icon: SHARED_SVGS.EditPencilIcon,
       onClick: (id) => {
-        onEditClick(id, 'upiId')
-        onDeleteUpiIdClick(id);
+        onEditClick(id, 'upiId');
       },
     },
     {
@@ -373,15 +360,13 @@ export const useSendPaymentRequest = (props: SendPaymentRequestProps) => {
       text: 'Edit',
       icon: SHARED_SVGS.EditPencilIcon,
       onClick: (id) => {
-        onEditClick(id, 'bankAccount')
-
+        onEditClick(id, 'bankAccount');
       },
     },
     {
       text: 'Delete',
       icon: SHARED_SVGS.DeleteIcon,
       onClick: (id) => {
-      
         onDeleteBankAccountClick(id);
       },
     },
@@ -403,7 +388,7 @@ export const useSendPaymentRequest = (props: SendPaymentRequestProps) => {
 
   const buttonDisabled = useMemo(
     () =>
-      _.isEmpty(amountValue) ||
+      (multiSelection ? false : _.isEmpty(amountValue)) ||
       (_.isEmpty(selectedUPI) && _.isEmpty(selectedBank)),
     [amountValue, selectedBank, selectedUPI]
   );
@@ -437,6 +422,7 @@ export const useSendPaymentRequest = (props: SendPaymentRequestProps) => {
     isDrawerOpen,
     closeDrawer,
     getAccountsDetails,
+    getAccountsLoading: getAccountsRes?.isLoading,
     upiActions,
     bankActions,
     onOpenDrawer,
@@ -448,5 +434,8 @@ export const useSendPaymentRequest = (props: SendPaymentRequestProps) => {
     setFromInvoices,
     setEditDetails,
     editDetails,
+    openQrCodeModal, 
+    setOpenQrCodeModal,
+    selectedQrDetails
   };
 };

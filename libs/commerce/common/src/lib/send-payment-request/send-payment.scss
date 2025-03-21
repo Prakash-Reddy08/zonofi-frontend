@@ -321,3 +321,43 @@ main.send-payment {
     padding: 4px 16px;
     z-index: 200
 }
+
+
+
+.create-bank-account-header-button {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  height: 38px;
+  border-width: 1px;
+  border-radius: 4px;
+  border-style: solid;
+  width: 116px;
+  background-color: transparent;
+  border-color: transparent;
+  margin-right: 6px;
+  cursor: pointer;
+  &:hover {
+    background-color: #e8f4fb;
+    border-color: #78c4ef;
+  }
+  .create-button {
+    background-color: #33a7e8;
+    border-radius: 15px;
+    color: #fff;
+    display: flex;
+    flex-direction: row;
+    justify-content: center;
+    align-items: flex-end;
+    margin-right: 4px;
+    padding-bottom: 0.3px;
+    height: 18px;
+    width: 18px;
+  }
+  .create-text {
+    color: #32a7e8;
+    font-size: 16px;
+    margin-bottom: 3px;
+  }
+}

@@ -174,7 +174,7 @@ import UpIcon from './svgs/up-icon.svg';
 import { ReactComponent as UpIconComponent } from './svgs/up-icon.svg';
 import Plus from './svgs/plus.svg';
 import TrendingUp from './svgs/trending-up.svg';
-import { ReactComponent as Download } from './svgs/Download.svg';
+import Download from './svgs/Download.svg';
 import { ReactComponent as DownloadComponent } from './svgs/Download.svg';
 import New from './svgs/New.svg';
 import offer from './svgs/offer.svg';
@@ -352,6 +352,7 @@ import NeutralCheckboxNew from './svgs/neutral-checkbox-new.svg';
 import ThreadsNoView from './pngs/threads-no-view.png';
 import FileNew from './svgs/file-new.svg';
 import FileUpload from './svgs/file-upload.svg';
+import { ReactComponent as FileUploadComponent } from './svgs/file-upload.svg';
 import FileUploadBlue from './svgs/file-upload-blue.svg';
 import ToggleOpen from './svgs/toggle_open.svg';
 import ToggleClose from './svgs/toggle_close.svg';
@@ -791,6 +792,7 @@ export const SHARED_SVGS = {
   Rupee,
   FileNew,
   FileUpload,
+  FileUploadComponent: FileUploadComponent,
   FileUploadBlue,
   Right,
   VectorIcon,

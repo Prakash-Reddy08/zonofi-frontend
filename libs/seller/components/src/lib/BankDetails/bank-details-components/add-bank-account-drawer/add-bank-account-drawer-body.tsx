@@ -107,6 +107,7 @@ export const AddBankAccountDrawerBody: React.FC<
             onBlur={(val: string) => {
               handleBankDetailsChange('confirmAccountNumber', val);
             }}
+            value={addBankDetailsData.confirmAccountNumber}
             placeholder="Enter Account Number"
             helperText={
               !addBankDetailsErrors.confirmAccountNumber?.success &&
