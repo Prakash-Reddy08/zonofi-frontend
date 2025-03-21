@@ -48,6 +48,7 @@ const addUpiIdsDataInitialState: UpiIds = {
     name: 'ALL',
     label: 'ALL',
   },
+  qrCodeUrl: '',
 };
 
 const validationResultInitialState: ValidationResult = {
@@ -587,6 +588,10 @@ export const useAddBankDetailsDrawer = ({
   }, [getCFAList, workspaceId]);
 
   useEffect(() => {
+    console.log('bankDetailsState: ', bankDetailsState);
+  }, [bankDetailsState]);
+
+  useEffect(() => {
     if (cfaResponse?.isSuccess) {
       const allOption: CFAOption = { name: 'All CFAs', label: 'ALL' };
       const options = cfaResponse?.data?.cfas.map((cfa) => {
@@ -650,6 +655,7 @@ export const useAddBankDetailsDrawer = ({
               'ALL',
           },
           notificationType: getOneAccountRes?.data?.paymentNotificationtype,
+          qrCodeUrl: getOneAccountRes?.data?.docs,
         };
         onDetailsChange({
           addBankAccountDrawerOpen: false,

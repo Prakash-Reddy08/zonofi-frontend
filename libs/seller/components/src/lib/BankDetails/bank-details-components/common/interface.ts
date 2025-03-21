@@ -27,6 +27,7 @@ export interface UpiIds {
   // isDefaultUpi: boolean;
   notificationType?: PaymentNotificationtype | null;
   cfa?: CFAOption;
+  qrCodeUrl?: string;
 }
 
 export interface BankDetailsState {
