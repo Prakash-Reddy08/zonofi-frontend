@@ -82,34 +82,34 @@ export const useSalesHomeData = (
       sellerWorkspaceId: String(workspaceId),
     };
 
-    const fetchClockInHistory = () => {
-      fetchTodayClockInHistory({
-        sellerWorkspaceId: workspaceId,
-        teamMemberId: teamMemberId,
-        isActive: true,
-      })
-        .unwrap()
-        .then((response) => {
-          if (isEmpty(response.records)) {
-            fetchTodayClockInHistory({
-              sellerWorkspaceId: workspaceId,
-              teamMemberId: teamMemberId,
-              startDate: moment().format('YYYY-MM-DD'),
-              endDate: moment().format('YYYY-MM-DD'),
-            });
-          }
-        });
-      return;
+    const fetchClockInHistory = async () => {
+      try {
+        const response = await fetchTodayClockInHistory({
+          sellerWorkspaceId: workspaceId,
+          teamMemberId: teamMemberId,
+          isActive: true,
+        }).unwrap();
+
+        if (isEmpty(response.records)) {
+          return fetchTodayClockInHistory({
+            sellerWorkspaceId: workspaceId,
+            teamMemberId: teamMemberId,
+            startDate: moment().format('YYYY-MM-DD'),
+            endDate: moment().format('YYYY-MM-DD'),
+          }).unwrap();
+        }
+      } catch (error) {
+        console.error('Error fetching clock-in history:', error);
+      }
     };
 
-    const fetchTripStockListData = () => {
+    const fetchTripStockListData = async () => {
       if (tripId) {
-        tripStockList({
+        return tripStockList({
           tripId,
           sellerWorkspaceId: workspaceId,
         }).unwrap();
       }
-      return;
     };
 
     const promises = [
@@ -154,8 +154,9 @@ export const useSalesHomeData = (
           customerByTopOrderValue: null,
           customerByBottomOrderValue: null,
         };
+
         results.forEach((result, index) => {
-          console.log(`results=--at-=-${index}==-==-<>>`, result);
+          console.log(`Result at index ${index}:`, result);
           if (result.status === 'fulfilled') {
             switch (index) {
               case 0:
@@ -196,10 +197,12 @@ export const useSalesHomeData = (
             }
           }
         });
+
         setData(newData);
         setIsLoading(false);
       })
-      .catch(() => {
+      .catch((error) => {
+        console.error('Error in API calls:', error);
         setIsLoading(false);
       });
   }, [dateRange, teamMemberId, tripId]);
