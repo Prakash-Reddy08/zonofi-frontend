@@ -24,6 +24,7 @@ declare global {
       setAlterId3: ({ workspaceId }) => Promise<any>;
       setAlterId4: ({ workspaceId }) => Promise<any>
       saveSalesOrdersCSV: (event: string, data: any) => Promise<{ success: boolean; filePath?: string }>;
+      saveSalesOrdersJson: (saveResult: { syncType: string; orders: any[] }) => Promise<any>;
     };
   }
 }

@@ -207,6 +207,20 @@ export const Sidebar: React.FC<SidebarProps> = ({ setCurrScreen }) => {
                 Ledgers
               </a>
             </li>
+
+            <li
+              className={`salesOrders ${
+                isActive('/home?screen=salesOrders') ? 'active' : ''
+              }`}
+            >
+              <a
+                onClick={() =>
+                  handleNavigation('salesOrders', '/home?screen=salesOrders')
+                }
+              >
+                Sales Orders
+              </a>
+            </li>
           </ul>
         </div>
         <div className="sidebar_last_sec">

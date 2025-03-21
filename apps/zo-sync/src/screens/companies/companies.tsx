@@ -40,7 +40,7 @@ export const Companies: React.FC = () => {
               : 'Fetching Tally companies...'}
           </p>
         </div>
-      )}
+      )} */}
 
       {/* Content */}
       <div className="companies_top_sec">
@@ -89,7 +89,7 @@ export const Companies: React.FC = () => {
               </li>
               <li className="syncnow">
                 <button
-                  onClick={SyncOrder}
+                  onClick={() => SyncOrder(true)}
                   disabled={Syncing}
                   title={
                     Syncing
