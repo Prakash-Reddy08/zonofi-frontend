@@ -19,6 +19,10 @@ interface DrawerHeaderProps {
     tabName: string;
     tabIcon: string;
   }[];
+  showTabs: boolean;
+  showBackIcon: boolean;
+  onGoback?: () => void;
+  customerName?: string;
 }
 
 export const DrawerHeader: React.FC<DrawerHeaderProps> = ({
@@ -27,6 +31,10 @@ export const DrawerHeader: React.FC<DrawerHeaderProps> = ({
   tab,
   setTab,
   tabs,
+  showTabs,
+  showBackIcon,
+  onGoback,
+  customerName
 }) => {
   const { theme } = React.useContext(ThemeContext);
   const currentChannel = useAppSelector(getCurrentChannel);
@@ -46,9 +54,19 @@ export const DrawerHeader: React.FC<DrawerHeaderProps> = ({
         style={{
           ...globalStyles.m0,
           ...globalStyles.p16,
-          ...globalStyles.pB4
+          ...globalStyles.pB4,
         }}
       >
+        {showBackIcon ? (
+          <img
+            src={SHARED_SVGS.BackArrowLT}
+            style={{ width: 14, height: 20, cursor: 'pointer' }}
+            onClick={() => {
+              onGoback && onGoback();
+            }}
+          />
+        ) : null}
+
         <div className="title">
           <div
             style={{
@@ -62,28 +80,33 @@ export const DrawerHeader: React.FC<DrawerHeaderProps> = ({
               fontSize="16px"
               style={{ ...globalStyles.mR8 }}
             />
-            <Avatar size={32} title={channelName ?? ''} />
+            <Avatar size={32} title={(customerName || channelName) ?? ''} />
             <span
               className="sub-heading"
               style={{ ...theme.fontConfig.semiBold, ...globalStyles.mL8 }}
             >
-              {channelName}
+              {channelName || customerName}
             </span>
           </div>
         </div>
-        <img src={SHARED_SVGS.CrossIcon} style={{ cursor: 'pointer' }} />
+        <img
+          src={SHARED_SVGS.CrossIcon}
+          style={{ cursor: 'pointer' }}
+          onClick={onCloseActionDrawer}
+        />
       </div>
-
-      <NewSwitchTabs
-        tabs={tabs}
-        selectedTab={tab}
-        setSelectedTab={setTab}
-        tabButtonStyle={{
-          minWidth: 100,
-          marginRight: 10,
-          height: 40,
-        }}
-      />
+      {showTabs ? (
+        <NewSwitchTabs
+          tabs={tabs}
+          selectedTab={tab}
+          setSelectedTab={setTab}
+          tabButtonStyle={{
+            minWidth: 100,
+            marginRight: 10,
+            height: 40,
+          }}
+        />
+      ) : null}
     </div>
   );
 };

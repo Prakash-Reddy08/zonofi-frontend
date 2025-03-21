@@ -54,8 +54,10 @@ export const useGetChannelDetails = (props: GetChannelDetailsProps) => {
       })
         .unwrap()
         .then((data) => {
+          console.log('i am fetching channel details 1', data);
+
           if (data?.customerId) {
-            console.log('i am fetching channel details 3', channelId);
+            console.log('i am fetching channel details 2', channelId);
 
             fetchCustomer({
               workspaceId,
@@ -102,6 +104,7 @@ export const useGetChannelDetails = (props: GetChannelDetailsProps) => {
   };
 
   useEffect(() => {
+    console.log('customerResponse veryyyyyy', customerResponse);
     if (customerResponse?.isSuccess && customerResponse?.data) {
       const customer = customerResponse?.data?.customers?.[0];
       const isLockedCustomer = customer?.isActive === 0;

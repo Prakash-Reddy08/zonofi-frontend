@@ -13,7 +13,7 @@ export interface CreateBankAccountRequest {
     isUsedForCashBack?: boolean;
     isUsedForSettlement?: boolean;
     isDefault?: boolean;
-    notificationType?: PaymentNotificationtype;
+    paymentNotificationtype?: PaymentNotificationtype;
     createdBy?: string;
     cfaCode?: string;
   };
@@ -32,7 +32,7 @@ export interface CreateUpiIdRequest {
     isDefault?: boolean;
     isVerified?: boolean;
     docs?: string;
-    notificationType?: PaymentNotificationtype;
+    paymentNotificationtype?: PaymentNotificationtype;
     createdBy?: string;
     cfaCode?: string;
   };
@@ -41,6 +41,7 @@ export interface CreateUpiIdRequest {
 export interface GetAccountsRequest {
   params: {
     sellerWorkspaceId: string;
+    workspaceId: string;
   };
 }
 
@@ -71,7 +72,6 @@ export enum PaymentNotificationtype {
   All = 'All',
 }
 
-
 export interface GetAccountsReponse {
   bankAccounts: {
     id: string;
@@ -88,7 +88,6 @@ export interface GetAccountsReponse {
     qrCodeUrl?: string;
   }[];
 }
-
 
 export interface BankAccountsEditDetails {
   accountHolderName: string;

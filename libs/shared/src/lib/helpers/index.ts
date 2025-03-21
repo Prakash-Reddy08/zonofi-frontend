@@ -24,3 +24,4 @@ export * from './dates';
 export * from './resize-images';
 export * from './upload-file-to-bot';
 export * from './getGroupMessageBoundryTimestamps';
+export * from './use-outer-click';

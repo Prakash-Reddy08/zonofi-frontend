@@ -7,7 +7,6 @@ import {
   NewSwitchTabs,
   TemplateForm,
 } from '@zonofi/shared';
-import './whatsapp-template-list-details.scss';
 // import EditableJson from './editableJson';
 import JsonEditorComponent from './editableJson';
 import { useWabaTemplateDetails } from './useWabaTemplateDetails';
@@ -123,6 +122,12 @@ export const WabaTemplateDetails: React.FC<WabaTemplateDetailsProps> = ({
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
 
+  const [headerMedia, setHeaderMedia] = useState<{
+    url: string;
+    type: 'image' | 'video' | 'document';
+    file: File | null;
+  } | null>(null);
+
   const handleChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     setTemplateName(event.target.value);
   };
@@ -190,7 +195,7 @@ export const WabaTemplateDetails: React.FC<WabaTemplateDetailsProps> = ({
           {
             type: ComponentTypeEnum.BODY,
             text: '',
-            example: { body_text: [['']] },
+            example: { body_text: [] },
           },
         ])
       );
@@ -293,6 +298,8 @@ export const WabaTemplateDetails: React.FC<WabaTemplateDetailsProps> = ({
                   setUpdatedJson={setUpdatedJson}
                   updatedJson={updatedJson}
                   templateItemData={templateItemData}
+                  headerMedia={headerMedia}
+                  setHeaderMedia={setHeaderMedia}
                 />
               </div>
             ) : (
@@ -337,7 +344,7 @@ export const WabaTemplateDetails: React.FC<WabaTemplateDetailsProps> = ({
               Template Preview
             </div>
             <div className="template-right-container-details-preview">
-              <TemplatePreview />
+              <TemplatePreview headerMedia={headerMedia} />
             </div>
           </div>
         </div>

@@ -217,6 +217,7 @@ export const SellerThreadsView: React.FC<SellerThreadsViewProps> = ({
             isLoading={isLoading}
             filtersApplied={areFiltersApplied}
             onActiveCheckIn={onActiveCheckIn}
+            currentTab={currentTab}
           />
         ))}
       </PagerView>

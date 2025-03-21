@@ -4,48 +4,90 @@ import './review-and-accept-payment-drawer.scss';
 import { Avatar } from '@zonofi/chats-web';
 import { SVGS } from '@zonofi/commerce-design-system';
 import { colors } from '@zonofi/shared';
-import { PaymentDetails, PaymentProof, SelectInvoice } from './components';
+import {
+  PaymentDetails,
+  PaymentProof,
+  SelectInvoice,
+  PaymentButtons,
+} from './components';
 import { useReviewAndAcceptPaymentDrawer } from './use-review-and-accept-payment-drawer';
-import { getCurrentChannel, useAppSelector } from '@zonofi/seller-rtk-store';
+import {
+  getChatActionDrawer,
+  getCurrentChannel,
+  useAppSelector,
+} from '@zonofi/seller-rtk-store';
+import { TailSpin } from 'react-loader-spinner';
 
 export const ReviewAcceptPaymentDrawer: React.FC = () => {
   const currentChannel = useAppSelector(getCurrentChannel);
+  const { open } = useAppSelector(getChatActionDrawer);
   const {
     formData,
     isLoading,
     onUpdateValue,
     selectedInvoices,
     setSelectedInvoices,
+    onConfirmPayment,
+    onRejectPayment,
+    onCloseDrawer,
+    viewMode,
   } = useReviewAndAcceptPaymentDrawer();
   console.log('formData: ', formData);
 
   return (
-    <DrawerWrapper open={true} onClose={() => {}} width="80%">
+    <DrawerWrapper open={open} onClose={onCloseDrawer} width="80%">
       <div className="review-and-accept-payment-drawer">
         <div className="review-and-accept-payment-drawer-header primary-font-semibold">
           <div className="header-left">
             <span>Review and Accept Payment from</span>
-            <Avatar id="" size="mini" title="Kalavathi" />
-            <span>Kalavathi</span>
+            <Avatar
+              id=""
+              size="mini"
+              title={
+                currentChannel?.channelName || currentChannel?.description || ''
+              }
+            />
+            <span>
+              {currentChannel?.channelName || currentChannel?.description || ''}
+            </span>
           </div>
 
           <SVGS.CloseIconBlack
             color={colors.gray.primary}
-            onClick={() => {}}
+            onClick={onCloseDrawer}
             style={{ cursor: 'pointer' }}
           />
         </div>
         <div className="review-and-accept-payment-drawer-body">
-          <PaymentProof formData={formData} />
-          <div className="review-and-accept-payment-drawer-body-section">
-            <PaymentDetails formData={formData} onUpdateValue={onUpdateValue} />
-            <SelectInvoice
-              formData={formData}
-              onUpdateValue={onUpdateValue}
-              selectedInvoices={selectedInvoices}
-              setSelectedInvoices={setSelectedInvoices}
-            />
-          </div>
+          {isLoading ? (
+            <div className="review-and-accept-payment-drawer-body-loader">
+              <TailSpin height={40} width={40} />
+            </div>
+          ) : (
+            <>
+              <PaymentProof formData={formData} />
+              <div className="review-and-accept-payment-drawer-body-section">
+                <PaymentDetails
+                  formData={formData}
+                  onUpdateValue={onUpdateValue}
+                  viewMode={viewMode}
+                />
+                <SelectInvoice
+                  formData={formData}
+                  onUpdateValue={onUpdateValue}
+                  selectedInvoices={selectedInvoices}
+                  setSelectedInvoices={setSelectedInvoices}
+                  viewMode={viewMode}
+                />
+                {viewMode && (
+                  <PaymentButtons
+                    onConfirmPayment={onConfirmPayment}
+                    onRejectPayment={onRejectPayment}
+                  />
+                )}
+              </div>
+            </>
+          )}
         </div>
       </div>
     </DrawerWrapper>

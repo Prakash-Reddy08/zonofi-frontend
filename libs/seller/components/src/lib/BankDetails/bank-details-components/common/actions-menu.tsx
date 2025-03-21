@@ -23,14 +23,26 @@ export const ActionsMenu: React.FC<ActionsMenuProps> = ({
   return (
     <div>
       <img src={SHARED_SVGS.KebabMenu} alt="" onClick={handleClick} />
-      <Menu anchorEl={anchorEl} open={open} onClose={handleClose}>
+      <Menu
+        anchorEl={anchorEl}
+        open={open}
+        onClose={handleClose}
+        anchorOrigin={{
+          vertical: 'bottom',
+          horizontal: 'right',
+        }}
+        transformOrigin={{
+          vertical: 'top',
+          horizontal: 'right',
+        }}
+      >
         <MenuItem
           onClick={() => {
             onEditClick();
             handleClose();
           }}
         >
-          <span>Edit</span>
+          <span>Edit Details</span>
         </MenuItem>
         <MenuItem
           onClick={() => {
@@ -38,7 +50,7 @@ export const ActionsMenu: React.FC<ActionsMenuProps> = ({
             handleClose();
           }}
         >
-          <span>Delete</span>
+          <span style={{ color: '#DD360C' }}>Delete</span>
         </MenuItem>
       </Menu>
     </div>

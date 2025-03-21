@@ -159,7 +159,7 @@ const AppNavigator: React.FC = () => {
       try {
         pubnub.setUUID(userId);
 
-        if (channelGroups.length === 0) {
+        if (channelGroups.length !== 0) {
           pubnub.subscribe({
             channels: [],
             channelGroups: channelGroups,

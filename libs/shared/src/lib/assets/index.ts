@@ -38,6 +38,7 @@ import SuccessTick from './svgs/success-tick.svg';
 import CheckIconBlack from './svgs/checkIcon.svg';
 import CheckIconBlue from './svgs/check-blue-icon.svg';
 import KebabMenuIcon from './svgs/kabab-menu-icon.svg';
+import { ReactComponent as KebabMenuIconFC } from './svgs/kabab-menu-icon.svg';
 import CheckBoxGreenSVG from './svgs/checkboxGreen.svg';
 import CheckBoxBlueSVG from './svgs/checkboxBlue.svg';
 import EyeSvg from './svgs/Union.svg';
@@ -134,6 +135,7 @@ import Message from './svgs/message.svg';
 import Minus from './svgs/minus.svg';
 import AddMember from './svgs/add-member.svg';
 import Info from './svgs/info.svg';
+import { ReactComponent as InfoIconButton } from './svgs/info.svg';
 import InputInfo from './svgs/InputInfo.svg';
 import InputInfoError from './svgs/InputInfo_error.svg';
 import LockIconNew from './svgs/Lock-Icon.svg';
@@ -146,6 +148,7 @@ import ReInviteIcon from './svgs/Re_Invite.svg';
 
 import ArrowRight from './svgs/arrow-right.svg';
 import ArrowLeft from './svgs/arrow-left.svg';
+import { ReactComponent as ArrowLeftFC } from './svgs/arrow-left.svg';
 import ArrowDown from './svgs/arrow-up.svg';
 import ArrowUp from './svgs/arrow-down.svg';
 import SelectArrowDown from './svgs/select_arrow_down.svg';
@@ -199,6 +202,8 @@ import iconInfo from './svgs/icon-info.svg';
 import Rupee from './svgs/rupee.svg';
 import ColumnIcon from './svgs/column-icon.svg';
 
+import CloseBlueIcon from './svgs/close_blue.svg';
+import CloseWhiteIcon from './svgs/close_white.svg';
 import { ReactComponent as CloseCross } from './svgs/close.svg';
 import { ReactComponent as AddIconComponent } from './svgs/addIconComponent.svg';
 import { ReactComponent as CloseGrey } from './svgs/closeGrey.svg';
@@ -347,6 +352,7 @@ import NeutralCheckboxNew from './svgs/neutral-checkbox-new.svg';
 import ThreadsNoView from './pngs/threads-no-view.png';
 import FileNew from './svgs/file-new.svg';
 import FileUpload from './svgs/file-upload.svg';
+import { ReactComponent as FileUploadComponent } from './svgs/file-upload.svg';
 import FileUploadBlue from './svgs/file-upload-blue.svg';
 import ToggleOpen from './svgs/toggle_open.svg';
 import ToggleClose from './svgs/toggle_close.svg';
@@ -429,6 +435,11 @@ import { ReactComponent as DownloadFile } from './svgs/downloadFile.svg';
 import SearchEnter from './svgs/search-enter.svg';
 import { ReactComponent as ThreadIcon } from './svgs/thread.svg';
 import { ReactComponent as DateIcon } from './svgs/date.svg';
+import { ReactComponent as AddCircleUnfilled } from './svgs/add_circle.svg';
+import { ReactComponent as NotificationFilled } from './svgs/NotificationFilled.svg';
+import { ReactComponent as CampaignFilled } from './svgs/CampaignFilled.svg';
+import ChatBackground from './svgs/chat-background.svg';
+import { ReactComponent as TemplatePreviewBottom } from './svgs/template-preview-bottom.svg';
 
 export const SHARED_PNGS = {
   DefaultSize: DefaultSize,
@@ -453,13 +464,17 @@ export const SHARED_SVGS = {
   DownloadFile: DownloadFile,
   PencilLargeWabaMaster: PencilLargeWabaMaster,
   BulbIcon,
+  CampaignFilled: CampaignFilled,
   BulletDefault,
   BulletIcon,
   RoiIcon: RoiIcon,
+  NotificationFilled: NotificationFilled,
   SharedGrey: SharedGrey,
   DownArrowBlue: DownArrowBlue,
+  AddCircleUnfilled: AddCircleUnfilled,
   DateIcon,
   ListView: ListView,
+  TemplatePreviewBottom: TemplatePreviewBottom,
   SearchEnter: SearchEnter,
   PencilLarge: PencilLarge,
   GalleryView: GalleryView,
@@ -478,6 +493,7 @@ export const SHARED_SVGS = {
   CheckIcon: CheckIcon,
   EditPencilIcon: EditPencilIcon,
   EditPencilIconWhite: EditPencilIconWhite,
+  ArrowLeftFC: ArrowLeftFC,
   EnableIcon,
   DisableIcon,
   DocumentColor,
@@ -587,6 +603,7 @@ export const SHARED_SVGS = {
   brandLogoPoweredBy,
   TickIcon,
   KebabMenuIcon,
+  KebabMenuIconFC: KebabMenuIconFC,
   CrossIcon,
   CloseCrossIcon,
   CheckIconBlack,
@@ -612,6 +629,8 @@ export const SHARED_SVGS = {
   CreateIcon: CreateIcon,
   WarningIcon,
   CloseIcon,
+  CloseBlueIcon,
+  CloseWhiteIcon,
   CopyIcon,
   Verified,
   UploadFile,
@@ -696,6 +715,7 @@ export const SHARED_SVGS = {
   Minus,
   AddMember,
   Info,
+  InfoIconButton: InfoIconButton,
   InputInfo,
   InputInfoError,
   LockIconNew,
@@ -805,6 +825,7 @@ export const SHARED_SVGS = {
   Rupee,
   FileNew,
   FileUpload,
+  FileUploadComponent: FileUploadComponent,
   FileUploadBlue,
   Right,
   VectorIcon,

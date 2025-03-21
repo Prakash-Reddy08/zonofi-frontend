@@ -3,6 +3,7 @@ import { Text, View, Platform } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import {
   InvoicesList,
+  CustomerDetails_,
   InvoiceSummaryCardGroup,
   InvoicesSearchCard,
   InvoicePaymentSummaryStatus,
@@ -42,6 +43,7 @@ import {
   getWorkspaceId,
   getSelectedPrincipalAccount,
   ColumnConfig,
+  updateChatActionDrawer,
 } from '@zonofi/seller-rtk-store';
 import { ThemeContext } from '@zonofi/shared';
 import {
@@ -57,7 +59,10 @@ import uuid from 'react-native-uuid';
 import { usePubNub } from 'pubnub-react';
 import { usePublishMessage } from '@zonofi/chats-common';
 import { custom } from 'zod';
-import { ChatActionViewInvoiceDrawer , ChatActionSendPaymentRequest} from '@zonofi/commerce-common';
+import {
+  ChatActionViewInvoiceDrawer,
+  ChatActionSendPaymentRequest,
+} from '@zonofi/commerce-common';
 interface searchInvoice {
   workspaceId: string;
   searchKey: string;
@@ -114,6 +119,7 @@ export const InvoicesScreen: React.FC = () => {
   const [totalCount, setTotalCount] = useState(0);
   const [selectedTab, setSelectedTab] = useState(0);
   const [customerName, setCustomerName] = useState<string>('');
+  const [customerDetails, setCustomerDetails] = useState<CustomerDetails_>();
   const [paymentReqPayloadDetails, setPaymentReqPayloadDetails] = useState<{
     amount: number;
     inviteId: string;
@@ -140,6 +146,7 @@ export const InvoicesScreen: React.FC = () => {
   const [selectedInvoiceIds, setSelectedInvoiceIds] = useState<
     { id: ''; docNumber: ''; inviteId: ''; amount: ''; invoiceDate: '' }[]
   >([]);
+  const [multiSelection, setMultiSelection] = useState(false);
   const getSelectedIds = (key) => getSelectedFilterIds(appliedFilters, key);
   const getSelectedValues = (key) =>
     getSelectedFilterValues(appliedFilters, key);
@@ -339,6 +346,22 @@ export const InvoicesScreen: React.FC = () => {
   useEffect(() => {
     getInvoiceSummary();
   }, [Object.keys(appliedFilters)?.length && appliedFilters]);
+
+  useEffect(() => {
+    const handleEscapeKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        console.log('Escape key clicked');
+        event.preventDefault();
+        removeCheckboxes?.();
+      }
+    };
+
+    window.addEventListener('keydown', handleEscapeKey);
+
+    return () => {
+      window.removeEventListener('keydown', handleEscapeKey);
+    };
+  },[]);
 
   useEffect(() => {
     if (_.isEmpty(selectedDateFilters)) {
@@ -587,6 +610,8 @@ export const InvoicesScreen: React.FC = () => {
                   setPaymentReqPayloadDetails={setPaymentReqPayloadDetails}
                   bulkInvoiceDownload={bulkInvoiceDownload}
                   bulkSendPaymentRequest={bulkSendPaymentRequest}
+                  setCustomerDetails={setCustomerDetails}
+                  setMultiSelection={setMultiSelection}
                 />
               ) : (
                 <EmptyView
@@ -605,6 +630,26 @@ export const InvoicesScreen: React.FC = () => {
               onPublishMessage={onPublishMessage}
               bulkInvoiceDownload={bulkInvoiceDownload}
               bulkSendPaymentRequest={bulkSendPaymentRequest}
+              bulkSendPayment={() => {
+                const invoices = selectedInvoiceIds?.map((x) => ({
+                  invoiceDate: x?.invoiceDate,
+                  amount: Number(x?.amount),
+                  inviteId: x?.inviteId,
+                  invoiceId: x?.id,
+                  docNumber: x?.docNumber,
+                }));
+                setCustomerDetails({
+                  invoices,
+                });
+                setMultiSelection(true);
+
+                dispatch(
+                  updateChatActionDrawer({
+                    open: true,
+                    type: ChatActionType.SEND_INVOICES,
+                  })
+                );
+              }}
               removeCheckboxes={() => {
                 removeCheckboxes();
                 setSelectedInvoiceIds([]);
@@ -616,12 +661,12 @@ export const InvoicesScreen: React.FC = () => {
         <DispatchNoteScreen />
       )}
       {actionDrawer?.type === ChatActionType.SEND_INVOICES && (
-        <ChatActionSendPaymentRequest onPublishMessage={onPublishMessage} />
-        // <SendPaymentRequest
-        //   customerName={customerName}
-        //   paymentReqPayloadDetails={paymentReqPayloadDetails}
-        //   onPublishMessage={onPublishMessage}
-        // />
+        <ChatActionSendPaymentRequest
+          onPublishMessage={onPublishMessage}
+          fromInvoices_={true}
+          customerDetails={customerDetails}
+          multiSelection={multiSelection}
+        />
       )}
 
       {actionDrawer?.type === ChatActionType.VIEW_INVOICE && (

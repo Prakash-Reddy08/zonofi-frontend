@@ -16,9 +16,9 @@ export const bankAccountsConfig: Record<any, ColumnConfig> = {
   ifscCode: {
     name: 'IFSC Code',
   },
-  alias: {
-    name: 'Alias',
-    isVisible: false,
+  cfa: {
+    name: 'CFA',
+    field: 'avatarNameStatus'
   },
   actions: {
     name: 'Actions',

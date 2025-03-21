@@ -66,7 +66,6 @@ export const AddCustomerModal = forwardRef(
       onSaveTeamMember,
       assignTeamMemberResponse,
       createCustomersAPIResponse,
-      hasDefaultDivision,
       isMemberAssignedCalled,
       onAssignMemberLeftPress,
     } = useCreateCustomerModal({ ref, hasDefaultCfas });
@@ -109,7 +108,7 @@ export const AddCustomerModal = forwardRef(
               newCustomerInfo={newCustomerInfo}
               onChangeText={onChangeText}
               onValidateError={onValidateError}
-              hasDefaultCfaDivision={hasDefaultCfas && hasDefaultDivision}
+              hasDefaultCfaDivision={hasDefaultCfas}
               cfaDivisionData={cfaDivisionData ?? []}
               onSelectCfaPress={() => {
                 setModalType(MODAL_TYPES.CFA_DIVISION);

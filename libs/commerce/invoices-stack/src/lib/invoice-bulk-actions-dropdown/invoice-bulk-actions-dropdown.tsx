@@ -12,23 +12,26 @@ export const InvoiceBulkActionsDropdown: React.FC<
   InvoiceBulkActionsDropdownProps
 > = ({ setBulkInvoiceDownload, setBulkPaymentRequest }) => {
   const [isDropdownOpen, setIsDropdownOpen] = useState<boolean>(false);
-  const dropdownRef = useOuterClick((event) => {
-    if ((event.target as Element).closest('.invoice-bulk-actions-dropdown'))
-      return;
-    setIsDropdownOpen(false);
-  });
+  const dropdownRef = React.useRef<HTMLDivElement>(null);
+
+  React.useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (
+        dropdownRef.current &&
+        !dropdownRef.current.contains(event.target as Node)
+      ) {
+        setIsDropdownOpen(false);
+      }
+    };
+
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+    };
+  }, []);
 
   const dropdownItems: { text: string; icon?: string; onClick: () => void }[] =
     [
-      {
-        text: 'Bulk Invoice Download',
-        icon: SHARED_SVGS.DownloadBlue,
-        onClick: () => {
-          setBulkInvoiceDownload(true);
-          setBulkPaymentRequest(false);
-          setIsDropdownOpen(false);
-        },
-      },
       {
         text: 'Send Payment Request',
         icon: SHARED_SVGS.SendArrowBlack,
@@ -38,13 +41,22 @@ export const InvoiceBulkActionsDropdown: React.FC<
           setIsDropdownOpen(false);
         },
       },
+      {
+        text: 'Download Invoices',
+        icon: SHARED_SVGS.DownloadBlue,
+        onClick: () => {
+          setBulkInvoiceDownload(true);
+          setBulkPaymentRequest(false);
+          setIsDropdownOpen(false);
+        },
+      },
     ];
 
   const onDropdownClick = () => {
     setIsDropdownOpen(!isDropdownOpen);
   };
   return (
-    <div className="invoice-bulk-actions-dropdown">
+    <div className="invoice-bulk-actions-dropdown" ref={dropdownRef}>
       <div
         className={`invoice-bulk-actions-dropdown-trigger ${
           isDropdownOpen && 'dropdown-open'
@@ -57,10 +69,7 @@ export const InvoiceBulkActionsDropdown: React.FC<
         <img src={SHARED_SVGS.BlueArrowDown} alt="" />
       </div>
       {isDropdownOpen && (
-        <div
-          className="invoice-bulk-actions-dropdown-container"
-          ref={dropdownRef}
-        >
+        <div className="invoice-bulk-actions-dropdown-container">
           {dropdownItems.map((item) => {
             return (
               <div

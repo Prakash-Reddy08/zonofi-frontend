@@ -7,50 +7,33 @@ import {
   useAppSelector,
   useLazyDeleteBankAccountQuery,
   useLazyDeleteUpiIdQuery,
-  useLazyGetAccountsQuery,
-  useLazyGetOneAccountQuery,
+  useGetAccountsMutation,
 } from '@zonofi/seller-rtk-store';
-import { BankAccountsEditDetails, UpiIdEditingDetails } from './interface';
-
-const BankAccountsEditDetailsInitialState: BankAccountsEditDetails = {
-  accountHolderName: '',
-  accountNumber: '',
-  ifscCode: '',
-  bankName: '',
-  // isDefaultBankAccount: false,
-  cfa: 'ALL',
-  notificationType: null,
-};
-
-const UpiIdsEditDetailsInitialState: UpiIdEditingDetails = {
-  upiId: '',
-  phoneNumber: '',
-  upiHolderName: '',
-  // isDefaultUpi: false,
-};
 
 export const useBankDetailsScreen = () => {
   const workspaceId = useAppSelector(getWorkspaceId);
-
   const bankAccountsTableColumns = useReactTableCell(bankAccountsConfig);
   const upiIdsTableColumns = useReactTableCell(upiIdsConfig);
 
-  const [getAccountsReq, getAccountsRes] = useLazyGetAccountsQuery();
-  const [getOneAccountReq, getOneAccountRes] = useLazyGetOneAccountQuery();
+  const [getAccountsReq, getAccountsRes] = useGetAccountsMutation();
   const [deleteBankAccountReq, deleteBankAccountRes] =
     useLazyDeleteBankAccountQuery();
   const [deleteUpiIdReq, deleteUpiIdRes] = useLazyDeleteUpiIdQuery();
   const [isDrawerOpen, setIsDrawerOpen] = useState<boolean>(false);
-  const [isEditingDetails, setIsEditingDetails] = useState<boolean>(false);
-  const [editId, setEditId] = useState<string>('');
-  const [isBankAccountEdit, setIsBankAccountEdit] = useState<boolean>(false);
-  const [isUpiIdEdit, setIsUpiIdEdit] = useState<boolean>(false);
-  const [bankAccountsEditDetails, setBankAccountEditDetails] =
-    useState<BankAccountsEditDetails>(BankAccountsEditDetailsInitialState);
-  const [upiIdEditingDetails, setUpiIdEditingDetails] =
-    useState<UpiIdEditingDetails>(UpiIdsEditDetailsInitialState);
-  const [areAccountsBeingFetched, setAreAccountsBeingFetched] =
-    useState<boolean>(false);
+  const [successToast, setSuccessToast] = useState<{
+    toastMessage: string;
+    isSuccess: boolean;
+  }>({
+    toastMessage: '',
+    isSuccess: false,
+  });
+  const [editDetails, setEditDetails] = useState<{
+    id: string;
+    editType: 'bankAccount' | 'upiId';
+  }>({
+    id: '',
+    editType: 'bankAccount',
+  });
 
   const onButtonClick = useCallback(() => {
     setIsDrawerOpen(true);
@@ -58,39 +41,22 @@ export const useBankDetailsScreen = () => {
 
   const closeDrawer = () => {
     setIsDrawerOpen(false);
-    setIsEditingDetails(false);
-    setIsBankAccountEdit(false);
-    setIsUpiIdEdit(false);
-    setBankAccountEditDetails(BankAccountsEditDetailsInitialState);
-    setUpiIdEditingDetails(UpiIdsEditDetailsInitialState);
+    setEditDetails({
+      id: '',
+      editType: null,
+    });
   };
 
   const getAccountsDetails = useCallback(() => {
-    getAccountsReq({ params: { sellerWorkspaceId: workspaceId } });
+    getAccountsReq({ params: { sellerWorkspaceId: workspaceId, workspaceId } });
   }, [getAccountsReq, workspaceId]);
 
-  const onBankAccountEditClick = (id: string) => {
-    getOneAccountReq({
-      params: {
-        sellerWorkspaceId: workspaceId,
-        id: id,
-      },
+  const onEditClick = (id: string, editType: 'bankAccount' | 'upiId') => {
+    setEditDetails({
+      id: id,
+      editType: editType,
     });
-    setIsBankAccountEdit(true);
-    setIsUpiIdEdit(false);
-    setEditId(id);
-  };
-
-  const onUpiIdEditClick = async (id: string) => {
-    getOneAccountReq({
-      params: {
-        sellerWorkspaceId: workspaceId,
-        id: id,
-      },
-    });
-    setIsBankAccountEdit(false);
-    setIsUpiIdEdit(true);
-    setEditId(id);
+    setIsDrawerOpen(true);
   };
 
   const onDeleteBankAccountClick = (id: string) => {
@@ -114,12 +80,24 @@ export const useBankDetailsScreen = () => {
   useEffect(() => {
     if (deleteUpiIdRes?.isSuccess) {
       getAccountsDetails();
+      setSuccessToast({
+        toastMessage: 'UPI ID Deleted Successfully',
+        isSuccess: true,
+      });
+      setSuccessToast({
+        toastMessage: '',
+        isSuccess: false,
+      });
     }
   }, [deleteUpiIdRes]);
 
   useEffect(() => {
     if (deleteBankAccountRes?.isSuccess) {
       getAccountsDetails();
+      setSuccessToast({
+        toastMessage: 'Bank Account Deleted Successfully',
+        isSuccess: true,
+      });
     }
   }, [deleteBankAccountRes]);
 
@@ -128,48 +106,38 @@ export const useBankDetailsScreen = () => {
   }, []);
 
   useEffect(() => {
-    if (getOneAccountRes?.isSuccess) {
-      setBankAccountEditDetails({
-        accountHolderName: getOneAccountRes?.data?.accountHolderName || '',
-        accountNumber: getOneAccountRes?.data?.accountNumber || '',
-        ifscCode: getOneAccountRes?.data?.IFSCCode || '',
-        bankName: getOneAccountRes?.data?.bankName || '',
-        // isDefaultBankAccount: getOneAccountRes?.data?.isDefault || false,
-        cfa: getOneAccountRes?.data?.cfa,
-        notificationType: getOneAccountRes?.data?.notificationType,
+    if (deleteBankAccountRes?.isSuccess) {
+      setSuccessToast({
+        toastMessage: 'Bank Account Deleted Successfully',
+        isSuccess: true,
       });
-
-      setUpiIdEditingDetails({
-        upiId: getOneAccountRes?.data?.upiId || '',
-        phoneNumber: getOneAccountRes?.data?.mobileNo || '',
-        upiHolderName: getOneAccountRes?.data?.upiAccountHolderName || '',
-        // isDefaultUpi: getOneAccountRes?.data?.isDefault || false,
-      });
-      console.log('drawer open');
-      setIsEditingDetails(true);
-      setIsDrawerOpen(true);
     }
-  }, [getOneAccountRes]);
+  }, [deleteBankAccountRes]);
+
+  useEffect(() => {
+    if (deleteUpiIdRes?.isSuccess) {
+      setSuccessToast({
+        toastMessage: 'UPI ID Deleted Successfully',
+        isSuccess: true,
+      });
+    }
+  }, [deleteUpiIdRes]);
 
   return {
     areAccountsBeingFetched: getAccountsRes?.isLoading,
     onButtonClick,
-    isEditingDetails,
-    isBankAccountEdit,
-    isUpiIdEdit,
-    editId,
     isDrawerOpen,
     closeDrawer,
     getAccountsDetails,
     data: getAccountsRes?.data,
-    upiIdsData: getAccountsRes?.data?.upiAccounts,
-    bankAccountsEditDetails,
-    upiIdEditingDetails,
-    onBankAccountEditClick,
-    onUpiIdEditClick,
     onDeleteBankAccountClick,
     onDeleteUpiIdClick,
     bankAccountsTableColumns,
     upiIdsTableColumns,
+    successToast,
+    setSuccessToast,
+    editDetails,
+    setEditDetails,
+    onEditClick,
   };
 };

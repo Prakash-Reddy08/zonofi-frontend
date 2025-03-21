@@ -1,5 +1,5 @@
 import { SHARED_SVGS } from '@zonofi/shared';
-import { ZoButton, ZoInputText, ZoSwitch } from '@zonofi/zo-components';
+import { ZoInputText } from '@zonofi/zo-components';
 import React from 'react';
 import { AddUpiIdsErrors, UpiIds } from '../common/interface';
 import './add-upi-id-drawer.scss';
@@ -33,14 +33,17 @@ export const AddUpiIdDrawerBody: React.FC<AddUpiIdDrawerBodyProps> = ({
           </span>
         </div>
         {!addUpiIdsData.qrCodeImage ? (
-          <div className="add-upi-id-drawer-body-content-upload">
-            <div className="upload-section" onClick={onQRCodeImageUpload}>
+          <div
+            className="add-upi-id-drawer-body-content-upload"
+            onClick={onQRCodeImageUpload}
+          >
+            <div className="upload-section">
               <SHARED_SVGS.CloudUpload />
               <span className="upload-section-main-text primary-font-semibold">
                 Upload QR Code
               </span>
               <span className="upload-section-sub-text priamry-font-regular">
-                JPG,PNG,PDF Upto 5 MB
+                JPG,PNG Upto 5 MB
               </span>
             </div>
           </div>
@@ -54,12 +57,13 @@ export const AddUpiIdDrawerBody: React.FC<AddUpiIdDrawerBodyProps> = ({
         )}
         <div className="add-upi-id-drawer-body-content-input">
           <span className="add-upi-id-drawer-body-content-input-label primary-font-regular">
-            UPI Id<span>*</span>
+            UPI ID<span>*</span>
           </span>
           <ZoInputText
             name="upiId"
             onBlur={(val) => handleUpiIdsChange('upiId', val)}
-            placeholder="UPI ID"
+            placeholder="Enter UPI ID"
+            value={addUpiIdsData?.upiId}
             error={!addUpiIdsErrors.upiId?.success}
             showIcon={!addUpiIdsErrors.upiId?.success}
             helperText={
@@ -74,12 +78,13 @@ export const AddUpiIdDrawerBody: React.FC<AddUpiIdDrawerBodyProps> = ({
         </div>
         <div className="add-upi-id-drawer-body-content-input">
           <span className="add-upi-id-drawer-body-content-input-label primary-font-regular">
-            Upi Account Holder Name<span>*</span>
+            UPI Account Holder Name<span>*</span>
           </span>
           <ZoInputText
             name="upiHolderName"
             onBlur={(val) => handleUpiIdsChange('upiHolderName', val)}
-            placeholder="Upi Holder Name"
+            placeholder="Enter UPI Holder Name"
+            value={addUpiIdsData?.upiHolderName}
             error={!addUpiIdsErrors.upiHolderName?.success}
             showIcon={!addUpiIdsErrors.upiHolderName?.success}
             helperText={
@@ -103,7 +108,7 @@ export const AddUpiIdDrawerBody: React.FC<AddUpiIdDrawerBodyProps> = ({
             startAdornment={
               <span style={{ fontSize: '14px', color: '#000' }}>+91</span>
             }
-            placeholder="Phone Number"
+            placeholder="Enter Phone Number"
             error={!addUpiIdsErrors.phoneNumber?.success}
             showIcon={!addUpiIdsErrors.phoneNumber?.success}
             helperText={
@@ -123,7 +128,7 @@ export const AddUpiIdDrawerBody: React.FC<AddUpiIdDrawerBodyProps> = ({
                 const value = e.target.value
                   .replace(/[^0-9\s]/g, '')
                   .toUpperCase();
-                handleUpiIdsChange('phoneNumber', value);
+                value.length <= 10 && handleUpiIdsChange('phoneNumber', value);
               },
               maxLength: 10,
             }}

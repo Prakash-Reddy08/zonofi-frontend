@@ -201,7 +201,7 @@ export const useGetMessageActionsMap = (envelope: MessageEnvelope) => {
     parse: {
       title: 'Parse',
       icon: fileParseLoading ? 'Spinner' : 'Copy',
-      condition: media.some(
+      condition: media?.some(
         (x) =>
           x.cntType.includes('image') ||
           x.cntType.includes('pdf') ||
@@ -227,14 +227,14 @@ export const useGetMessageActionsMap = (envelope: MessageEnvelope) => {
       icon: 'Tag',
       condition: hasTags,
       onPress: () => {
-         dispatch(
+        dispatch(
           updateChatActionDrawer({
             open: true,
             type: ChatActionType.TAG_MANAGEMENT,
             msgEnvolope: envelope,
           })
-         )
-      }
+        );
+      },
     },
     // star: {
     //   title: '',

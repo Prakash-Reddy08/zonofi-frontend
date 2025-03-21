@@ -23,7 +23,7 @@ export const SideDrawerStack: React.FC = () => {
   React.useEffect(() => {
     if (pubnub) {
       try {
-        if (channelGroups.length === 0) {
+        if (channelGroups.length !== 0) {
           pubnub.subscribe({
             channels: [],
             channelGroups: channelGroups,

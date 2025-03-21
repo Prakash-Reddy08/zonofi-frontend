@@ -9,27 +9,26 @@ import { useAddBankDetailsDrawer } from '../hooks/use-add-bank-details-drawer';
 interface AddBankDetailsDrawerProps {
   open: boolean;
   closeDrawer: () => void;
-  companyName: string;
+  companyName?: string;
   onSubmit: () => void;
-  isEditingDetails: boolean;
-  isBankAccountEdit: boolean;
-  isUpiIdEdit: boolean;
-  bankAccountsEditDetails: any;
-  upiIdEditingDetails: any;
-  editId: string;
+  setSuccessToast?: React.Dispatch<
+    React.SetStateAction<{
+      toastMessage: string;
+      isSuccess: boolean;
+    }>
+  >;
+  editDetails?: {
+    id: string;
+    editType: 'bankAccount' | 'upiId';
+  };
 }
 
 export const AddBankDetailsDrawer: React.FC<AddBankDetailsDrawerProps> = ({
   open,
   closeDrawer,
-  companyName,
   onSubmit,
-  isEditingDetails,
-  isBankAccountEdit,
-  isUpiIdEdit,
-  bankAccountsEditDetails,
-  upiIdEditingDetails,
-  editId,
+  editDetails,
+  setSuccessToast,
 }) => {
   const {
     selectedItem,
@@ -46,8 +45,8 @@ export const AddBankDetailsDrawer: React.FC<AddBankDetailsDrawerProps> = ({
     addUpiIdDrawerOpen,
     dropdownItems,
     isDropdownOpen,
+    closeDropdown,
     onDropdownClick,
-    resetState,
     isPaymentAdviseChecked,
     paymentAdviseClick,
     isPaymentRemindersChecked,
@@ -55,25 +54,26 @@ export const AddBankDetailsDrawer: React.FC<AddBankDetailsDrawerProps> = ({
     cfaOptions,
     selectedCfaOption,
     setSelectedCfaOption,
+    onCloseAddBankDetailsDrawer,
+    companyName,
   } = useAddBankDetailsDrawer({
-    isEditingDetails,
-    isBankAccountEdit,
-    isUpiIdEdit,
-    bankAccountsEditDetails,
-    upiIdEditingDetails,
-    editId,
+    editDetails,
+    setSuccessToast,
+    onSubmit,
+    closeDrawer,
   });
   return (
     <Drawer
       open={open}
       onClose={() => {
+        onCloseAddBankDetailsDrawer();
         closeDrawer();
-        resetState();
       }}
       anchor="right"
       PaperProps={{
         sx: {
-          width: '25%',
+          maxWidth: '430px',
+          minWidth: '380px',
           overflowX: 'hidden',
           zIndex: 999999,
         },
@@ -83,8 +83,8 @@ export const AddBankDetailsDrawer: React.FC<AddBankDetailsDrawerProps> = ({
     >
       <AddBankDetailsDrawerHeader
         onClose={() => {
+          onCloseAddBankDetailsDrawer();
           closeDrawer();
-          resetState();
         }}
       />
       <AddBankDetailsDrawerBody
@@ -102,7 +102,10 @@ export const AddBankDetailsDrawer: React.FC<AddBankDetailsDrawerProps> = ({
         addUpiIdDrawerOpen={addUpiIdDrawerOpen}
         dropdownItems={dropdownItems}
         isDropdownOpen={isDropdownOpen}
-        onDropdownClick={onDropdownClick}
+        closeDropdown={closeDropdown}
+        onDropdownClick={() => {
+          !editDetails?.id && onDropdownClick();
+        }}
         isPaymentAdviseChecked={isPaymentAdviseChecked}
         paymentAdviseClick={paymentAdviseClick}
         isPaymentRemindersChecked={isPaymentRemindersChecked}
@@ -112,19 +115,14 @@ export const AddBankDetailsDrawer: React.FC<AddBankDetailsDrawerProps> = ({
         setSelectedCfaOption={setSelectedCfaOption}
       />
       <AddBankDetailsDrawerFooter
-        onClick={async () => {
-          try {
-            console.log('upi id click');
-            const response = await onAddBankDetails();
-            if (response) {
-              onSubmit();
-              closeDrawer();
-            }
-          } catch (error) {
-            console.error('Error adding bank details:', error);
-          }
-        }}
-        btnText={`${addBankAccountDrawerOpen ? 'Add Account' : 'Add UPI'}`}
+        onClick={onAddBankDetails}
+        btnText={`${
+          editDetails?.id
+            ? 'Save Changes'
+            : addBankAccountDrawerOpen
+            ? 'Add Account'
+            : 'Add UPI'
+        }`}
       />
     </Drawer>
   );

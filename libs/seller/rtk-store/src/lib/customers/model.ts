@@ -7,14 +7,13 @@ interface DropdownInputProps {
 
 export enum LanguageCode {
   ENGLISH = 'en',
-  HINDI = 'hi'
+  HINDI = 'hi',
 }
 
 export enum LanguageLabel {
   ENGLISH = 'English',
-  HINDI = 'Hindi'
+  HINDI = 'Hindi',
 }
-
 
 export interface CustomerFormDetails {
   name: string;
@@ -1131,4 +1130,11 @@ export interface CfaData {
 interface PhysicalAddress {
   address1: string;
   address2: string;
+}
+
+export interface NewCustomerData {
+  firmName: string | null;
+  contactName: string | null;
+  mobile: string | null;
+  customerCode: string | null;
 }

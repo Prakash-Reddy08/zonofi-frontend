@@ -17,35 +17,37 @@ export const BankDetailsScreen: React.FC = () => {
     onButtonClick,
     closeDrawer,
     isDrawerOpen,
-    isEditingDetails,
-    isBankAccountEdit,
-    isUpiIdEdit,
-    editId,
     getAccountsDetails,
-    onBankAccountEditClick,
-    onUpiIdEditClick,
-    bankAccountsEditDetails,
-    upiIdEditingDetails,
     onDeleteBankAccountClick,
     onDeleteUpiIdClick,
     data,
     bankAccountsTableColumns,
     upiIdsTableColumns,
+    successToast,
+    setSuccessToast,
+    editDetails,
+    onEditClick,
   } = useBankDetailsScreen();
 
   const getBankAccountsData = (data: any) => {
     return data?.map((item, index) => {
+      const maskAccountNumber = (accountNumber: string): string => {
+        if (!accountNumber || accountNumber.length < 4) return accountNumber; // Handle edge cases
+        return '*'.repeat(accountNumber.length - 4) + accountNumber.slice(-4);
+      };
+
       return {
         sNo: index + 1,
         bankName: item?.bankName,
-        accountNumber: item?.accountNumber,
+        accountNumber: maskAccountNumber(item?.accountNumber),
         accountHolderName: item?.accountHolderName,
         ifscCode: item?.ifscCode,
+        cfa: {
+          companyname: item?.fullfillmentLocation?.cityName,
+        },
         actions: (
           <ActionsMenu
-            onEditClick={() => {
-              onBankAccountEditClick(item?.id);
-            }}
+            onEditClick={() => onEditClick(item?.id, 'bankAccount')}
             onDeleteClick={() => {
               onDeleteBankAccountClick(item?.id);
             }}
@@ -60,13 +62,11 @@ export const BankDetailsScreen: React.FC = () => {
       return {
         sNo: index + 1,
         upiId: item?.upiId,
-        phoneNumber: item?.mobileNo,
+        phoneNumber: `+91 ${item?.mobileNo}`,
         upiHolderName: item?.upiAccountHolderName,
         actions: (
           <ActionsMenu
-            onEditClick={() => {
-              onUpiIdEditClick(item?.id);
-            }}
+            onEditClick={() => onEditClick(item?.id, 'upiId')}
             onDeleteClick={() => {
               onDeleteUpiIdClick(item?.id);
             }}
@@ -75,12 +75,18 @@ export const BankDetailsScreen: React.FC = () => {
       };
     });
   };
-  React.useEffect(() => {
-    console.log('areAccountsBeingFetched: ', areAccountsBeingFetched);
-  }, [areAccountsBeingFetched]);
+
   return (
     <div className="bank-details-screen">
-      <BankDetailsScreenHeader onButtonClick={onButtonClick} />
+      <BankDetailsScreenHeader
+        onButtonClick={() => {
+          onButtonClick();
+          setSuccessToast({
+            toastMessage: '',
+            isSuccess: false,
+          });
+        }}
+      />
       <div className="bank-details-screen-tables">
         <BankDetailsBankAccounts
           columns={bankAccountsTableColumns}
@@ -97,27 +103,16 @@ export const BankDetailsScreen: React.FC = () => {
         <AddBankDetailsDrawer
           open={isDrawerOpen}
           closeDrawer={closeDrawer}
-          companyName={'Sridhar Enterprises'}
           onSubmit={getAccountsDetails}
-          isEditingDetails={isEditingDetails}
-          isBankAccountEdit={isBankAccountEdit}
-          isUpiIdEdit={isUpiIdEdit}
-          bankAccountsEditDetails={bankAccountsEditDetails}
-          upiIdEditingDetails={upiIdEditingDetails}
-          editId={editId}
+          editDetails={editDetails}
+          setSuccessToast={setSuccessToast}
         />
       )}
-      {/* <ZoToast
-        displayToast={showToastMessage}
-        toastMessage={toastMessage}
-        startAdornment={
-          isAdditionScuccess ? (
-            <SHARED_SVGS.VerificationSuccess />
-          ) : (
-            <SHARED_SVGS.RejectCross />
-          )
-        }
-      /> */}
+      <ZoToast
+        displayToast={successToast.isSuccess}
+        toastMessage={successToast.toastMessage}
+        startAdornment={<SHARED_SVGS.VerificationSuccess />}
+      />
     </div>
   );
 };
