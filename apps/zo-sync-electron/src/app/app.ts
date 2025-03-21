@@ -597,15 +597,84 @@ export default class App {
       }
     );
 
-    // ipcMain.handle('sync-data', async () => {
-    //   try {
-    //     console.log('SyncData triggered');
-    //     return { success: true };
-    //   } catch (error) {
-    //     console.error('Error during sync:', error);
-    //     return { success: false, error: error.message };
-    //   }
-    // });
+    ipcMain.handle(
+      'getTallyVoucherCustomers',
+      async (event, { hostname, xmlReqData, workspaceId }) => {
+        if (!xmlReqData) {
+          return;
+        }
+        try {
+          console.log('calling getTallyVoucherCustomers');
+          const response = await axios.post(hostname, xmlReqData, {
+            headers: {
+              'Content-Type': 'application/xml',
+            },
+          });
+
+          if (response?.data) {
+            getLatestAlterIdAndUpdateVoucherCustomers(
+              'LEDGER',
+              response?.data,
+              workspaceId
+            );
+            return response?.data;
+          }
+
+          return null;
+        } catch (error) {
+          console.error('Error fetching voucher customer data from Tally:', error);
+          return error;
+        }
+      }
+    );
+
+    const getLatestAlterIdAndUpdateVoucherCustomers = (
+      type: string,
+      data: any,
+      workspaceId: string
+    ) => {
+      parser.parseString(data, (err, result) => {
+        if (err) {
+          console.error('Error parsing XML:', err);
+          return;
+        }
+
+        // console.log('result: ', result);
+
+        const voucherCustomers =
+          result?.ENVELOPE?.BODY?.[0]?.DATA?.[0]?.COLLECTION?.[0]?.[type];
+
+        if (voucherCustomers) {
+          // Extract all ALTERID values and convert to numbers
+          const alterIds = voucherCustomers?.map((item) => {
+            return parseInt(item?.ALTERID?.[0]?._, 10);
+          });
+
+          console.log('Product - Customer ALTERID Values:', alterIds);
+
+          // Find the highest ALTERID
+          const latestAlterId = Math.max(...alterIds);
+          console.log('voucherCustomers', latestAlterId);
+
+          const savedPreferences = loadPreferences();
+
+          if (
+            !savedPreferences?.TEMP_VOUCHERS_CUSTOMERS_ALTERID ||
+            !savedPreferences?.TEMP_VOUCHERS_CUSTOMERS_ALTERID[workspaceId] ||
+            savedPreferences?.TEMP_VOUCHERS_CUSTOMERS_ALTERID[workspaceId] <
+              latestAlterId
+          ) {
+            savePreferences({
+              ...savedPreferences,
+              TEMP_VOUCHERS_CUSTOMERS_ALTERID: {
+                ...savedPreferences.TEMP_VOUCHERS_CUSTOMERS_ALTERID,
+                [workspaceId]: latestAlterId,
+              },
+            });
+          }
+        }
+      });
+    };
 
     ipcMain.handle('getCompanies', async (event, { hostname, xmlReqData }) => {
       if (!xmlReqData) {
@@ -1119,6 +1188,31 @@ export default class App {
       }
     });
 
+    ipcMain.handle('setAlterId4', (event, { workspaceId }) => {
+      console.log('called setAlterId4');
+      const savedPreferences = loadPreferences();
+
+      console.log('savedPreferences: ', savedPreferences);
+
+      if (
+        savedPreferences?.TEMP_VOUCHERS_CUSTOMERS_ALTERID &&
+        savedPreferences?.TEMP_VOUCHERS_CUSTOMERS_ALTERID[workspaceId]
+      ) {
+        console.log(
+          'savedPreferences?.VOUCHERS_CUSTOMERS_ALTERID: ',
+          savedPreferences?.TEMP_VOUCHERS_CUSTOMERS_ALTERID
+        );
+        savePreferences({
+          ...savedPreferences,
+          VOUCHERS_CUSTOMERS_ALTERID: {
+            ...savedPreferences.VOUCHERS_CUSTOMERS_ALTERID,
+            [workspaceId]:
+              savedPreferences?.TEMP_VOUCHERS_CUSTOMERS_ALTERID[workspaceId],
+          },
+        });
+      }
+    });
+
     let currentCronJob: ScheduledTask | null = null;
     let currentCronJobSyncNow: ScheduledTask | null = null;
     let currentCronJobTallySalesOrder: ScheduledTask | null = null;
@@ -1131,7 +1225,7 @@ export default class App {
         console.log('Config loaded:', savedPreferencesconfig);
         console.log('Sync job triggered');
         console.log('Current cron job:', currentCronJob);
-    
+
         if (
           savedPreferencesconfig?.settings?.syncType === 'Automatic Sync' &&
           savedPreferencesconfig?.userData?.selectedErpType === 'TALLY' &&
@@ -1150,36 +1244,44 @@ export default class App {
         console.error('Error in initializeSyncJob:', error);
       }
     }
-    
+
     function initializeCronJobs(frequencyInHours: number) {
       try {
         const cronExpression = `0 */${frequencyInHours} * * *`;
-        console.log(`Initializing cron job with frequency: ${frequencyInHours} hours for Tally`);
-    
+        console.log(
+          `Initializing cron job with frequency: ${frequencyInHours} hours for Tally`
+        );
+
         if (currentCronJob) {
           console.log('Stopping existing cron job before scheduling a new one');
           currentCronJob.stop();
           currentCronJob = null;
         }
-    
+
         currentCronJob = cron.schedule(cronExpression, () => {
           try {
             executionCount++;
-            console.log(`🕒 Cron job executed at: ${new Date().toISOString()} | Execution count: ${executionCount}`);
-            console.log(`Cron job triggered every ${frequencyInHours} HOUR for Tally`);
+            console.log(
+              `Cron job executed at: ${new Date().toISOString()} | Execution count: ${executionCount}`
+            );
+            console.log(
+              `Cron job triggered every ${frequencyInHours} HOUR for Tally`
+            );
             notifyRendererToSyncData();
           } catch (error) {
             console.error('Error in cron job execution:', error);
           }
         });
-    
-        console.log(`Scheduled new cron job with cron expression: ${cronExpression}`);
+
+        console.log(
+          `Scheduled new cron job with cron expression: ${cronExpression}`
+        );
         currentCronJob.start();
       } catch (error) {
         console.error('Error while initializing cron job:', error);
       }
     }
-    
+
     function notifyRendererToSyncData() {
       try {
         const mainWindow = App.mainWindow;

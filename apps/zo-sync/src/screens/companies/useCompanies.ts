@@ -5,6 +5,7 @@ import {
   tallyActiveCompanyRequestPayload,
   TallyAPIProductsCustomers,
   TallyAPIVouchers,
+  TallyVouchersCustomersAPI,
   getTallySalesOrderVoucher,
 } from '@zonofi/sync-components';
 import { getTallySalesOrderInsert } from '@zonofi/sync-components';
@@ -402,6 +403,7 @@ export const useCompanies = () => {
 
       for (const order of updatedJson) {
         const xmlRequest = getTallySalesOrderInsert([order]);
+        console.log('xmlRequest',xmlRequest);
         if (!xmlRequest) continue;
 
         try {
@@ -590,6 +592,40 @@ export const useCompanies = () => {
         config,
         uploadVoucherDataCallback,
       });
+      const { XmlDataVouchersCustomers,validDataMaps} =
+      await TallyVouchersCustomersAPI({
+        workspaceId,
+        config,
+      });
+      if (
+        !isNull(XmlDataVouchersCustomers) &&
+        (config?.isVoucherCustomerMaster)
+      ) {
+        const blob1 = new Blob([XmlDataVouchersCustomers], {
+          type: 'application/xml',
+        });
+        const formData3 = new FormData();
+        formData3.append('files', blob1, 'tally.xml');
+        await erpFileUploadAPI({
+          params: {
+            syncType: 'Automatic',
+            erpSystemCode,
+            companyCode: companyCode,
+          },
+          workspaceId: SellerworkspaceId,
+          body: formData3,
+        })
+          ?.unwrap()
+          ?.then((res) => {
+            console.log('product-customer upload file response: ', res);
+            if (validDataMaps?.voucherCustomer) {
+              toast.success('Successfully synced Vouchers Customers');
+            }
+            // @ts-ignore
+            window.electron.setAlterId4({ workspaceId: workspaceId });
+          });
+      }
+
       if (erpSystemCode === 'TALLY' && config.syncType === 'Manual Sync') {
         navigate('/home?screen=syncHistory');
         fetchData();
@@ -612,21 +648,6 @@ export const useCompanies = () => {
       },
     });
   };
-
-  // const confirmCompany = async (activeCompanyGUID) => {
-  //   // @ts-ignore
-  //   const pref = await window.electron?.getPreferences();
-
-  //     // @ts-ignore
-  //     await window.electron?.setPreferences({
-  //       ...pref,
-  //       settings: {
-  //         ...pref?.settings,
-  //         companyGuid: activeCompanyGUID,
-  //       },
-  //     });
-  //     setShowSyncConfirmation(false);
-  // };
 
   const confirmCompany = async (activeCompanyGUID) => {
     if (!activeCompanyGUID) {

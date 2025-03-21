@@ -97,7 +97,7 @@ export const ChatActionSendPaymentRequest: React.FC<
               setAmountValue('');
               setNote('');
             }}
-            action={actionDrawer?.type || ''}
+            action={'Send Payment request'}
             tab={tab}
             setTab={setTab}
             tabs={tabs}

@@ -68,7 +68,7 @@ export const SendPaymentRequest: React.FC<SendPaymentRequestProps> = ({
             <GetString
               fontSize="16px"
               fontStyle={'semibold'}
-              text="Send payment request for the pending invoices"
+              text="Amount to be Received"
             />
             <GetString
               fontSize="12px"
@@ -84,11 +84,11 @@ export const SendPaymentRequest: React.FC<SendPaymentRequestProps> = ({
             <div className="request-payment-view">
               <div className="payment-form">
                 <ZoInputText
-                  name="Invoice Amount"
-                  title="Invoice Amount"
+                  name="Amount"
+                  title="Amount"
                   value={amountValue}
                   inputFieldProps={{
-                    name: 'Invoice Amount',
+                    name: 'Amount',
                     value: amountValue,
                     onChange: (e) => setAmountValue(e.target.value),
                     type: 'text',
