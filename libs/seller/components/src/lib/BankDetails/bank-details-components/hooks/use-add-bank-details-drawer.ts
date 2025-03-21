@@ -689,7 +689,7 @@ export const useAddBankDetailsDrawer = ({
 
   useEffect(() => {
     if (createBankAccountRes?.isSuccess) {
-      setSuccessToast({
+      setSuccessToast?.({
         toastMessage: editDetails?.id
           ? 'Bank Account Updated Successfully'
           : 'Bank Account Added Successfully',
@@ -704,7 +704,7 @@ export const useAddBankDetailsDrawer = ({
   useEffect(() => {
     if (createUpiIdRes?.isSuccess) {
       uploadFileToS3(createUpiIdRes?.data?.id);
-      setSuccessToast({
+      setSuccessToast?.({
         toastMessage: editDetails?.id
           ? 'UPI ID Updated Successfully'
           : 'UPI ID Added Successfully',
