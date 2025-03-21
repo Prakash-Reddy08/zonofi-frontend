@@ -381,7 +381,12 @@ export const useWhatsappTemplate = () => {
                     });
               }}
             >
-              <span className="whatsapp-getRow-container-text" key={item?.id}>
+              <span
+                className={`whatsapp-getRow-container-text ${
+                  selectedTab === 1 ? 'hover-effect' : ''
+                }`}
+                key={item?.id}
+              >
                 {(item?.templateName &&
                   item?.templateName?.length > 0 &&
                   item?.templateName) ||

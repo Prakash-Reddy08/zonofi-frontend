@@ -62,3 +62,10 @@
   //   }
   // }
 }
+.hover-effect {
+  &:hover {
+    cursor: pointer;
+    color: #32a7e8;
+    text-decoration: underline;
+  }
+}
