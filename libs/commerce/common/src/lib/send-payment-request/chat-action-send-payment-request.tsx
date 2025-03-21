@@ -73,9 +73,9 @@ export const ChatActionSendPaymentRequest: React.FC<
     setFromInvoices,
     editDetails,
     getAccountsLoading,
-    openQrCodeModal, 
+    openQrCodeModal,
     setOpenQrCodeModal,
-    selectedQrDetails
+    selectedQrDetails,
   } = useSendPaymentRequest({
     onPublishMessage,
     fromInvoices_,
@@ -120,7 +120,7 @@ export const ChatActionSendPaymentRequest: React.FC<
         <div
           className="accordion-list"
           style={
-            tab === 1 && !fromInvoices ? { flex: 'none', height: '76vh' } : {}
+            tab === 1 && !fromInvoices ? { flex: 'none', height: '76vh', backgroundColor: '#FFF' } : {}
           }
         >
           {tab === 0 || fromInvoices ? (
@@ -200,20 +200,20 @@ export const ChatActionSendPaymentRequest: React.FC<
           }
         }}
       />
-       <Modal
+      <Modal
         open={openQrCodeModal}
         onClickClose={() => {
           setOpenQrCodeModal(false);
         }}
         modalContent={
           <div>
-          <div
-            style={{
-              ...globalStyles.displayFlex,
-              ...globalStyles.flexColumn,
-              width: '100%',
-            }}
-          >
+            <div
+              style={{
+                ...globalStyles.displayFlex,
+                ...globalStyles.flexColumn,
+                width: '100%',
+              }}
+            >
               <div
                 style={{
                   ...theme.fontConfig.semiBold,
@@ -226,73 +226,73 @@ export const ChatActionSendPaymentRequest: React.FC<
               >
                 {selectedQrDetails?.upiName}
               </div>
-         
-          </div>
-          
-          <img src={selectedQrDetails?.qrCodeUrl}  style={{
-              position: 'relative',
-              marginTop: 30,
-              overflow: 'hidden',
-              height: '40vh',
-              borderRadius: 12,
-            }} />
-        
-          <div
-            style={{
-              ...globalStyles.displayFlex,
-              ...globalStyles.flexRowAlCenterJcCenter,
-              ...globalStyles.mT20,
-            }}
-          >
+            </div>
+
+            <img
+              src={selectedQrDetails?.qrCodeUrl}
+              style={{
+                position: 'relative',
+                marginTop: 30,
+                overflow: 'hidden',
+                height: '40vh',
+                borderRadius: 12,
+              }}
+            />
+
             <div
               style={{
-                width: '48%',
-                border: `1px dashed ${colors.steelBlue.color}`,
-                ...globalStyles.pT12,
-                ...globalStyles.pB12,
-                ...globalStyles.borderRd6,
-                ...globalStyles.mR10,
                 ...globalStyles.displayFlex,
-                ...globalStyles.flexRowJcCenter,
-                cursor: 'pointer',
-              }}
-              onClick={() => {
-                setOpenQrCodeModal(false);
+                ...globalStyles.flexRowAlCenterJcCenter,
+                ...globalStyles.mT20,
               }}
             >
-              <GetString
-                text="Cancel"
-                fontStyle="bold"
-                fontSize="16px"
-                fontColor={colors.steelBlue.color}
-              />
-            </div>
-            <div
-              style={{
-                width: '48%',
-                ...globalStyles.pT12,
-                ...globalStyles.pB12,
-                ...globalStyles.borderRd6,
-                ...globalStyles.displayFlex,
-                ...globalStyles.flexRowJcCenter,
-                cursor: 'pointer',
-                background: `linear-gradient(90deg, ${Object.values(
-                  theme.gradientButton
-                )})`,
-              }}
-              onClick={() => {
-                
-              }}
-            >
-              <GetString
-                text="Download"
-                fontStyle="bold"
-                fontSize="16px"
-                fontColor="#fff"
-              />
+              <div
+                style={{
+                  width: '48%',
+                  border: `1px dashed ${colors.steelBlue.color}`,
+                  ...globalStyles.pT12,
+                  ...globalStyles.pB12,
+                  ...globalStyles.borderRd6,
+                  ...globalStyles.mR10,
+                  ...globalStyles.displayFlex,
+                  ...globalStyles.flexRowJcCenter,
+                  cursor: 'pointer',
+                }}
+                onClick={() => {
+                  setOpenQrCodeModal(false);
+                }}
+              >
+                <GetString
+                  text="Cancel"
+                  fontStyle="bold"
+                  fontSize="16px"
+                  fontColor={colors.steelBlue.color}
+                />
+              </div>
+              <div
+                style={{
+                  width: '48%',
+                  ...globalStyles.pT12,
+                  ...globalStyles.pB12,
+                  ...globalStyles.borderRd6,
+                  ...globalStyles.displayFlex,
+                  ...globalStyles.flexRowJcCenter,
+                  cursor: 'pointer',
+                  background: `linear-gradient(90deg, ${Object.values(
+                    theme.gradientButton
+                  )})`,
+                }}
+                onClick={() => {}}
+              >
+                <GetString
+                  text="Download"
+                  fontStyle="bold"
+                  fontSize="16px"
+                  fontColor="#fff"
+                />
+              </div>
             </div>
           </div>
-        </div>
         }
         customModalStyle={{
           width: '48%',
