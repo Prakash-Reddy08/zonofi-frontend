@@ -68,7 +68,7 @@ export const SendPaymentRequest: React.FC<SendPaymentRequestProps> = ({
             <GetString
               fontSize="16px"
               fontStyle={'semibold'}
-              text="Send payment request for the pending invoices"
+              text="Amount to be Received"
             />
             <GetString
               fontSize="12px"
