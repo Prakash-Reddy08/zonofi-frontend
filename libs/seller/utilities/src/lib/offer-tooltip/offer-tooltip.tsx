@@ -8,7 +8,7 @@ import {
 } from '@zonofi/shared';
 import React, { useContext, useEffect, useState } from 'react';
 import { View, Image, Text } from 'react-native';
-import { Z_SVGS } from '../assets';
+import { SELLER_UTILS_SVGS } from '../assets';
 import {
   getPrincipalWorkspaceDetails,
   useLazyGetSchemeQuery,
@@ -64,12 +64,12 @@ export const OfferTooltip: React.FC<OfferTooltipProps> = ({
   };
 
   const icon = offerApplied
-    ? Z_SVGS.DoubleTick
+    ? SELLER_UTILS_SVGS.DoubleTick
     : offerMissed
-    ? Z_SVGS.Danger
+    ? SELLER_UTILS_SVGS.Danger
     : variant === 'Free Product'
-    ? Z_SVGS.Free
-    : Z_SVGS.Offer;
+    ? SELLER_UTILS_SVGS.Free
+    : SELLER_UTILS_SVGS.Offer;
 
   useEffect(() => {
     if (highlight && promotionId !== 0) {

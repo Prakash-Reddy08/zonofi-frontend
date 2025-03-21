@@ -1,6 +1,6 @@
 import React from 'react';
 import { StyleSheet } from 'react-native';
-import { colors } from '../colors/colors';
+import { colors } from '@zonofi/seller-utilities';
 import { Avatar } from 'react-native-paper';
 import { widthPercentageToDP as wp } from 'react-native-responsive-screen';
 import _ from 'lodash';

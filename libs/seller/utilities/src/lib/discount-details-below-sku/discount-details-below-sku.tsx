@@ -1,4 +1,4 @@
-import { Button, SvgIcon } from '@mui/material';
+import { Button } from '@mui/material';
 import { CustomSvg, SHARED_SVGS, ThemeContext } from '@zonofi/shared';
 import * as React from 'react';
 import {
@@ -6,9 +6,8 @@ import {
   DiscountPayloadData,
 } from '../sku-name-order-details/sku-name-order-details';
 import DiscountPopupNew from '../discount-pop-up/discount-pop-up';
-import { Image } from 'react-native';
-import { useGetIsUserPermitted } from '@zonofi/seller-utilities';
 import { useGetLoggedInUserType } from '@zonofi/seller-rtk-store';
+import { useGetIsUserPermitted } from '../functions';
 
 export interface DiscountDetailsBelowSKUProps {
   handleApplyDiscount: (data: DiscountPayloadData) => void;

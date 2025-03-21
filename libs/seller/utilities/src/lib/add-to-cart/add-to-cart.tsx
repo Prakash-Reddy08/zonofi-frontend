@@ -42,7 +42,7 @@ import {
   heightPercentageToDP as hp,
   widthPercentageToDP as wp,
 } from 'react-native-responsive-screen';
-import { Z_SVGS } from '../assets';
+import { SELLER_UTILS_SVGS } from '../assets';
 import DeleteWarningModal from '../delete-warning-modal/delete-warning-modal';
 
 interface AddToCartProps {
@@ -663,7 +663,7 @@ export const AddToCart: React.FC<AddToCartProps> = ({
           style={{ marginLeft: 5, marginRight: 5, alignItems: 'center' }}
         >
           <CustomSvg
-            svg={Z_SVGS.DeleteIconComponent}
+            svg={SELLER_UTILS_SVGS.DeleteIconComponent}
             height={28}
             width={28}
             colors={{}}

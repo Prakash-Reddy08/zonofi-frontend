@@ -17,7 +17,9 @@
       "outputs": ["{options.outputPath}"],
       "defaultConfiguration": "production",
       "options": {
-        "outputPath": "dist/libs/seller/cart-stack"
+        "outputPath": "dist/libs/seller/cart-stack",
+        "parallel": true,
+        "maxParallel": 4
       },
       "configurations": {
         "development": {

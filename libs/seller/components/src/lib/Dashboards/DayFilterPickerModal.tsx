@@ -2,7 +2,7 @@ import React, { useContext, useRef, useState } from 'react';
 import { ScrollView, View } from 'react-native';
 import DaySelectionOptionGroup from './DaySelectionOptionGroup';
 import { ThemeContext } from '@zonofi/shared';
-import { Button } from '@zonofi/seller-design-system';
+import { Button } from '@zonofi/seller-utilities';
 
 interface DayFilterPickerModalProps {
   getDateSelectedId: (dateSelectedId: string) => void;
@@ -18,9 +18,7 @@ export const DayFilterPickerModal: React.FC<DayFilterPickerModalProps> = ({
   const ref = useRef() as any;
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
-  const [id, setId] = useState<string>(
-    selectedId
-  );
+  const [id, setId] = useState<string>(selectedId);
 
   return (
     <ScrollView

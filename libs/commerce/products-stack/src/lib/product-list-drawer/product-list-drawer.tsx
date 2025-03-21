@@ -1,7 +1,5 @@
 import { Drawer, IconButton } from '@mui/material';
 import { SVGS } from '@zonofi/commerce-design-system';
-import { titleTruncate } from '@zonofi/common';
-import { OfferTooltip } from '@zonofi/seller-design-system';
 import {
   ColumnConfig,
   EditLineData,

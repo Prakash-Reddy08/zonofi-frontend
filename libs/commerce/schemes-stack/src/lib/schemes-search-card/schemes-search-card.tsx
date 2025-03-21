@@ -1,5 +1,5 @@
-import React, { useEffect, useMemo, useState } from 'react';
-import { AddToCart, SearchCard } from '@zonofi/seller-design-system';
+import React, { useMemo } from 'react';
+import { AddToCart } from '@zonofi/seller-utilities';
 import { KeyboardItemMetaData, Tag, ThemeContext } from '@zonofi/shared';
 import { useContext } from 'react';
 import { View, Text, Image } from 'react-native';
@@ -12,6 +12,7 @@ import {
 import Parser from 'html-react-parser';
 import { getToolTipMap } from '../scheme-list/scheme-list';
 import { SVGS } from '@zonofi/commerce-design-system';
+import { SearchCard } from '@zonofi/seller-design-system';
 
 /* eslint-disable-next-line */
 export interface SchemesSearchCardProps {

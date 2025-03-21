@@ -1,4 +1,5 @@
-import { Z_SVGS, Button } from '@zonofi/seller-design-system';
+import { Z_SVGS } from '@zonofi/seller-design-system';
+import { Button } from '@zonofi/seller-utilities';
 import {
   getKycData,
   getKycStatus,

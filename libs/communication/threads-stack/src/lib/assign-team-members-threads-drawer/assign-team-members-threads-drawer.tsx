@@ -8,7 +8,7 @@ import {
   useAppSelector,
   useLazyGetChannelsQuery,
 } from '@zonofi/seller-rtk-store';
-import { PushNotificationPopUp } from '@zonofi/seller-design-system';
+import { PushNotificationPopUp } from '@zonofi/seller-utilities';
 import './styles.scss';
 
 export const AssignTeamMembersThreadsDrawer: React.FC<{

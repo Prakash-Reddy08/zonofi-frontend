@@ -22,7 +22,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { ReplaceProduct } from '../replace-product/replace-product';
 import { TexWithTruncate } from '@zonofi/shared';
-import { TextWithOffer } from '@zonofi/seller-design-system';
+import { TextWithOffer } from '@zonofi/seller-utilities';
 import { getFormattedAmount, titleTruncate } from '@zonofi/common';
 import _ from 'lodash';
 

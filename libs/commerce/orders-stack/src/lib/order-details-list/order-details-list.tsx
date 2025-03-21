@@ -19,16 +19,14 @@ import {
   OrderStatusEnum,
 } from '@zonofi/seller-rtk-store';
 import {
+  TextWithOffer,
   useGetIsUserPermitted,
   useReactTableCell,
 } from '@zonofi/seller-utilities';
 import { TouchableOpacity } from 'react-native-gesture-handler';
 import _ from 'lodash';
 import Popup from 'reactjs-popup';
-import {
-  ProtectedTouchableOpacity,
-  TextWithOffer,
-} from '@zonofi/seller-design-system';
+import { ProtectedTouchableOpacity } from '@zonofi/seller-design-system';
 import { TexWithTruncate } from '@zonofi/shared';
 import Icon from 'react-native-easy-icon';
 import { SVGS } from '@zonofi/commerce-design-system';

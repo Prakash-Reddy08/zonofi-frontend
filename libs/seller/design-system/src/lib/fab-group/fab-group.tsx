@@ -3,7 +3,7 @@ import { View, Text, StyleSheet, StyleProp, ViewStyle } from 'react-native';
 import { FAB, Portal } from 'react-native-paper';
 import { IconSource } from 'react-native-paper/lib/typescript/components/Icon';
 import { heightPercentageToDP as hp } from 'react-native-responsive-screen';
-import { colors } from '../colors/colors';
+import { colors } from '@zonofi/seller-utilities';
 import { fontConfig } from '@zonofi/shared';
 
 /* eslint-disable-next-line */

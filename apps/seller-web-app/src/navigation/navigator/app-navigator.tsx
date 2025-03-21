@@ -46,7 +46,7 @@ import { HEADER_TRUE_PATHS } from './header-true-paths';
 import onboardingRoutes from './routes-split/onboardingRoutes';
 import settingsRoutes from './routes-split/settingsRoutes';
 import miscSellerAppRoutes from './routes-split/miscSellerAppRoutes';
-import { PushNotificationPopUp } from '@zonofi/seller-design-system';
+import { PushNotificationPopUp } from '@zonofi/seller-utilities';
 import { usePubNub } from 'pubnub-react';
 import { usePubnubListener } from '@zonofi/chats-common';
 import { useApplySiftFromReduxStore } from '../../helpers/apply-sift-from-redux-store';

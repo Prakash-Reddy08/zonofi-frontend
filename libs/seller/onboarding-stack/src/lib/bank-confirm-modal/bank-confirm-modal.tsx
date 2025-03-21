@@ -5,7 +5,7 @@
 // } from '@gorhom/bottom-sheet';
 // import { BottomSheetModalMethods } from '@gorhom/bottom-sheet/lib/typescript/types';
 // import { BlurView } from '@react-native-community/blur';
-import { Button } from '@zonofi/seller-design-system';
+import { Button } from '@zonofi/seller-utilities';
 import { colors, fontConfig, Strings } from '@zonofi/shared';
 import React, { forwardRef } from 'react';
 import { StyleSheet, Text, TouchableOpacity } from 'react-native';

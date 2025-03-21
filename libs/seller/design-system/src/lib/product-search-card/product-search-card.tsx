@@ -20,8 +20,7 @@ import { Text, TouchableOpacity, View } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import { useLocation } from 'react-router-dom';
 import SearchCard from '../search-card/search-card';
-import AddToCart from '../add-to-cart/add-to-cart';
-import { AddToOrder } from '../add-to-order/add-to-order';
+import { AddToOrder, AddToCart } from '@zonofi/seller-utilities';
 
 /* eslint-disable-next-line */
 export interface ProductSearchCardProps {

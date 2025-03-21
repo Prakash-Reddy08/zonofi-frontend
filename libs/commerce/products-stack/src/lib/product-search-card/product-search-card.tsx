@@ -1,10 +1,7 @@
 import { SVGS } from '@zonofi/commerce-design-system';
 import { getConfigValue } from '@zonofi/common';
-import {
-  AddToCart,
-  AddToOrder,
-  SearchCard,
-} from '@zonofi/seller-design-system';
+import { SearchCard } from '@zonofi/seller-design-system';
+import { AddToCart, AddToOrder } from '@zonofi/seller-utilities';
 import {
   EditLineData,
   getPrincipalWorkspaceDetails,

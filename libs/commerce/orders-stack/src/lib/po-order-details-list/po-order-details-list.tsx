@@ -24,10 +24,8 @@ import {
 import { isArray } from 'lodash';
 import _ from 'lodash';
 import { TexWithTruncate } from '@zonofi/shared';
-import {
-  ProtectedTouchableOpacity,
-  TextWithOffer,
-} from '@zonofi/seller-design-system';
+import { ProtectedTouchableOpacity } from '@zonofi/seller-design-system';
+import { TextWithOffer } from '@zonofi/seller-utilities';
 import { ReplaceProduct } from '../replace-product/replace-product';
 import { getFormattedAmount } from '@zonofi/common';
 import { OrderStatusTags } from '@zonofi/seller-design-system';

@@ -14,7 +14,7 @@ import {
   ColumnKey,
 } from '@zonofi/seller-rtk-store';
 import { useReactTableCell } from '@zonofi/seller-utilities';
-import { AddToOrder, TextWithOffer } from '@zonofi/seller-design-system';
+import { AddToOrder, TextWithOffer } from '@zonofi/seller-utilities';
 import { TexWithTruncate } from '@zonofi/shared';
 import { OrderStatusTags } from '@zonofi/seller-design-system';
 export interface PoOrderEditListProps {

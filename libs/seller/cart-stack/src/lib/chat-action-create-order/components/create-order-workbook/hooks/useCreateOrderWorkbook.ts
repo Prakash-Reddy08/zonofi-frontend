@@ -17,7 +17,7 @@ import {
 import { isUndefined } from 'lodash';
 import { RowItem } from '../model';
 import { scrollToItem } from '@zonofi/shared';
-import { DiscountPayloadData } from '@zonofi/seller-design-system';
+import { DiscountPayloadData } from '@zonofi/seller-utilities';
 import { FooterFocusedAction } from '../../../hooks/interface';
 import { useGetIsUserPermitted } from '@zonofi/seller-utilities';
 

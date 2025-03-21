@@ -50,8 +50,8 @@ import _ from 'lodash';
 import {
   AppliedSmartFilterView,
   CustomHeader,
-  OfferTooltip,
 } from '@zonofi/seller-design-system';
+import { OfferTooltip } from '@zonofi/seller-utilities';
 import { EmptyView } from '@zonofi/shared';
 
 import { ProductTitleWithImageCommon } from '@zonofi/seller-design-system';

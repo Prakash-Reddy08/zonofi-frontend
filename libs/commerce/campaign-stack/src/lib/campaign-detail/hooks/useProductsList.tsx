@@ -42,8 +42,6 @@ import { getFormattedAmount, titleTruncate } from '@zonofi/common';
 import React from 'react';
 import { GetString } from '@zonofi/zo-components';
 import _ from 'lodash';
-import { OfferTooltip } from '@zonofi/seller-design-system';
-import { SVGS } from '@zonofi/commerce-design-system';
 import Icon from 'react-native-easy-icon';
 import { ProductTitleWithImage } from '@zonofi/commerce-common';
 interface ProductsListProps {
@@ -119,8 +117,8 @@ export const useProductsList = (props: ProductsListProps) => {
     });
   }, []);
 
-   useEffect(() => {
-   setPageNo(1);
+  useEffect(() => {
+    setPageNo(1);
   }, [appliedFilters]);
 
   useEffect(() => {
@@ -382,7 +380,13 @@ export const useProductsList = (props: ProductsListProps) => {
 
       return {
         productTitle: {
-          title: <ProductTitleWithImage product={product} onClick={() => {}} noAction={true}  />,
+          title: (
+            <ProductTitleWithImage
+              product={product}
+              onClick={() => {}}
+              noAction={true}
+            />
+          ),
           image: (
             <div
               onClick={() => {
@@ -411,7 +415,7 @@ export const useProductsList = (props: ProductsListProps) => {
                 alt=""
               />
             </div>
-          )
+          ),
         },
 
         categories: (

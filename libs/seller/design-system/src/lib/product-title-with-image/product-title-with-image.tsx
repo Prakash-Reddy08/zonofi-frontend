@@ -2,7 +2,7 @@ import React from 'react';
 import './product-title-with-image.scss';
 import { ProductImage, TexWithTruncate, getTagItem } from '@zonofi/shared';
 import { ProductVariants, SchemeTypes } from '@zonofi/seller-rtk-store';
-import { OfferTooltip } from '../offer-tooltip/offer-tooltip';
+import { OfferTooltip } from '@zonofi/seller-utilities';
 
 interface ProductTitleWithImageProps {
   product: ProductVariants;

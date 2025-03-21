@@ -11,7 +11,7 @@ import {
 import _ from 'lodash';
 import React, { useEffect, useRef, useState } from 'react';
 import { OrderDataLine } from './interface';
-import { SkuNameOrderDetails } from '@zonofi/seller-design-system';
+import { SkuNameOrderDetails } from '@zonofi/seller-utilities';
 import Popup from 'reactjs-popup';
 import {
   useGetLoggedInUserType,

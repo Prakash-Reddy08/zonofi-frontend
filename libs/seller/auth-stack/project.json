@@ -12,9 +12,29 @@
         "lintFilePatterns": ["libs/seller/auth-stack/**/*.{ts,tsx,js,jsx}"]
       }
     },
+    "build": {
+      "executor": "@nx/vite:build",
+      "outputs": ["{options.outputPath}"],
+      "defaultConfiguration": "production",
+      "options": {
+        "outputPath": "dist/libs/seller/auth-stack",
+        "parallel": true,
+        "maxParallel": 4
+      },
+      "configurations": {
+        "development": {
+          "mode": "development",
+          "skipTypeCheck": true
+        },
+        "production": {
+          "mode": "production",
+          "skipTypeCheck": true
+        }
+      }
+    },
     "test": {
       "executor": "@nx/jest:jest",
-      "outputs": ["{workspaceRoot}/coverage/libs/seller/auth-stack"],
+      "outputs": ["{workspaceRoot}/coverage/{projectRoot}"],
       "options": {
         "jestConfig": "libs/seller/auth-stack/jest.config.ts"
       }

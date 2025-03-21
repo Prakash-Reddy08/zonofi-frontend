@@ -3,7 +3,7 @@ import React, { useContext } from 'react';
 import { Text } from 'react-native';
 import { View, Image } from 'react-native';
 import { heightPercentageToDP as hp } from 'react-native-responsive-screen';
-import { Z_SVGS } from '../assets';
+import { SELLER_UTILS_SVGS } from '../assets';
 
 /* eslint-disable-next-line */
 export interface DeleteWarningModalProps {
@@ -19,7 +19,7 @@ export const DeleteWarningModal: React.FC<DeleteWarningModalProps> = ({
   onClose,
   warningMessage,
   deleteHandler,
-  buttonText = 'Delete'
+  buttonText = 'Delete',
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -38,7 +38,7 @@ export const DeleteWarningModal: React.FC<DeleteWarningModalProps> = ({
         <View>
           <View style={{ alignItems: 'center', justifyContent: 'center' }}>
             <Image
-              source={{ uri: Z_SVGS.WarningSymbol }}
+              source={{ uri: SELLER_UTILS_SVGS.WarningSymbol }}
               style={{
                 height: 100,
                 width: 100,

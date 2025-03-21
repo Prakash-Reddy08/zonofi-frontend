@@ -3,7 +3,7 @@
 //   useBottomSheetDynamicSnapPoints,
 // } from '@gorhom/bottom-sheet';
 // import { BottomSheetMethods } from '@gorhom/bottom-sheet/lib/typescript/types';
-import { Button } from '@zonofi/seller-design-system';
+import { Button } from '@zonofi/seller-utilities';
 import { getFirmAddress, getFirmName } from '@zonofi/seller-rtk-store';
 import { useAppSelector } from '@zonofi/seller-utilities';
 import {

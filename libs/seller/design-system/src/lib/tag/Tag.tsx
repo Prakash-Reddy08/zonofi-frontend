@@ -5,7 +5,7 @@ import {
   heightPercentageToDP as hp,
   widthPercentageToDP as wp,
 } from 'react-native-responsive-screen';
-import { colors } from '../colors/colors';
+import { colors } from '@zonofi/seller-utilities';
 /* eslint-disable-next-line */
 export interface TagProps {
   variant: StatusVariants;

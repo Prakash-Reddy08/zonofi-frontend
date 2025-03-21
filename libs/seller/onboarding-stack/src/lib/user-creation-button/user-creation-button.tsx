@@ -1,4 +1,4 @@
-import { Button } from '@zonofi/seller-design-system';
+import { Button } from '@zonofi/seller-utilities';
 import {
   getUserCreationFormValues,
   getUserCreationValid,

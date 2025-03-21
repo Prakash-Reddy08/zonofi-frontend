@@ -1,6 +1,6 @@
 import React, { useState, useContext, useEffect, useRef } from 'react';
 import './orderTag.css';
-import { triggerToast } from '@zonofi/seller-design-system';
+import { triggerToast } from '@zonofi/seller-utilities';
 import { View, Text, StyleSheet, TouchableOpacity, Image } from 'react-native';
 import {
   CustomPopUp,
@@ -97,7 +97,7 @@ const OrderTagComponent: React.FC<OrderTagProps> = ({
         workspaceId: principalWorkspaceDetails?.sellerId,
         sellerWorkspaceId: principalWorkspaceDetails?.sellerId,
         name: newTag,
-        isStatic: true
+        isStatic: true,
       });
     }
     setPopup({

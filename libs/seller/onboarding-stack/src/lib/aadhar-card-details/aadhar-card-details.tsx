@@ -1,5 +1,5 @@
 import { aadharNumberValidate, valueRequired } from '@zonofi/common';
-import { Button } from '@zonofi/seller-design-system';
+import { Button } from '@zonofi/seller-utilities';
 import {
   getKycData,
   getWorkspaceId,

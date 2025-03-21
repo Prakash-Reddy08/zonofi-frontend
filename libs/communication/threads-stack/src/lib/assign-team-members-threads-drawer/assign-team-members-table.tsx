@@ -31,7 +31,7 @@ import {
   Tabs,
   TooltipProps,
 } from '@mui/material';
-import { triggerToast } from '@zonofi/seller-design-system';
+import { triggerToast } from '@zonofi/seller-utilities';
 import { Avatar } from '../avatar/avatar';
 import { styled } from '@mui/system';
 import { tooltipClasses } from '@mui/material/Tooltip';

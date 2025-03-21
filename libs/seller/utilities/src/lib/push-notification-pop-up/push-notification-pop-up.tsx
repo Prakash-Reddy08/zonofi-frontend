@@ -17,7 +17,7 @@ import {
   NotificationTypeEnum,
 } from '@zonofi/seller-rtk-store';
 import './push-notification-pop-up.scss';
-import { Z_SVGS } from '../assets';
+import { SELLER_UTILS_SVGS } from '../assets';
 
 // minified version is also included
 // import 'react-toastify/dist/ReactToastify.min.css';
@@ -146,13 +146,13 @@ export const ToastContent: React.FC<any> = ({
       <div>
         {notificationType === NotificationTypeEnum.CUSTOMERTHREAD ||
         notificationType === NotificationTypeEnum.TEXT ? (
-          <img src={Z_SVGS.NotificationThreadIcon} />
+          <img src={SELLER_UTILS_SVGS.NotificationThreadIcon} />
         ) : notificationType === NotificationTypeEnum.REMINDER ? (
-          <img src={Z_SVGS.NotificationZoeyIcon} />
+          <img src={SELLER_UTILS_SVGS.NotificationZoeyIcon} />
         ) : notificationType === NotificationTypeEnum.WAPPGROUPSYNCED ? (
-          <img src={Z_SVGS.NotificationWAppSyncedIcon} />
+          <img src={SELLER_UTILS_SVGS.NotificationWAppSyncedIcon} />
         ) : (
-          <img src={Z_SVGS.NotificationTransactionIcon} />
+          <img src={SELLER_UTILS_SVGS.NotificationTransactionIcon} />
         )}
       </div>
       <div

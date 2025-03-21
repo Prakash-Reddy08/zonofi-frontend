@@ -1,14 +1,12 @@
 import { EditLineData, ProductVariants } from '@zonofi/seller-rtk-store';
 import {
   CustomSvg,
-  LoadingSpinner,
   ProductQuantityInfo,
   ThemeContext,
   colors,
 } from '@zonofi/shared';
 import _ from 'lodash';
 import React, { useContext, useEffect, useMemo, useState } from 'react';
-import { NativeSyntheticEvent } from 'react-native';
 import {
   FlexAlignType,
   Pressable,
@@ -17,14 +15,13 @@ import {
   TextInput,
   TouchableOpacity,
   View,
-  Image,
 } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import {
   heightPercentageToDP as hp,
   widthPercentageToDP as wp,
 } from 'react-native-responsive-screen';
-import { Z_SVGS } from '../assets';
+import { SELLER_UTILS_SVGS } from '../assets';
 
 interface AddToOrderProps {
   product: ProductVariants;
@@ -344,7 +341,7 @@ export const AddToOrder: React.FC<AddToOrderProps> = ({
                 style={{ marginLeft: 5, marginRight: 5, alignItems: 'center' }}
               >
                 <CustomSvg
-                  svg={Z_SVGS.DeleteIconComponent}
+                  svg={SELLER_UTILS_SVGS.DeleteIconComponent}
                   height={28}
                   width={28}
                   colors={{}}

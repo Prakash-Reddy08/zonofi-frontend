@@ -22,11 +22,6 @@ import {
   TexWithTruncate,
   getConfigBasedHeaderText,
 } from '@zonofi/shared';
-import {
-  AddToCart,
-  AddToOrder,
-  TextWithOffer,
-} from '@zonofi/seller-design-system';
 import Icon from 'react-native-easy-icon';
 import { Text, TouchableOpacity, View, Image } from 'react-native';
 import _ from 'lodash';
@@ -38,6 +33,9 @@ import {
 } from '@zonofi/seller-rtk-store';
 import './useReactTable.css';
 import EStyleSheet from 'react-native-extended-stylesheet';
+import AddToCart from '../add-to-cart/add-to-cart';
+import TextWithOffer from '../text-with-offer/text-with-offer';
+import { AddToOrder } from '../add-to-order/add-to-order';
 
 export const useReactTableCell = (
   columnConfig: Record<ColumnKey, ColumnConfig> | undefined,

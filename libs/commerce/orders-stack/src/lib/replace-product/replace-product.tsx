@@ -33,7 +33,7 @@ import {
 import ProductSearchCardGeneric from '../product-search-card-generic/product-search-card-generic';
 import Icon from 'react-native-easy-icon';
 import { isEmpty } from 'lodash';
-import { AddToCart } from '@zonofi/seller-design-system';
+import { AddToCart } from '@zonofi/seller-utilities';
 import _ from 'lodash';
 
 interface ReplaceProductProps {

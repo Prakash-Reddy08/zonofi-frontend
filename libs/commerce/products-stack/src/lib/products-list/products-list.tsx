@@ -28,10 +28,8 @@ import {
 } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
 import { SVGS } from '@zonofi/commerce-design-system';
-import {
-  OfferTooltip,
-  ProtectedTouchableOpacity,
-} from '@zonofi/seller-design-system';
+import { ProtectedTouchableOpacity } from '@zonofi/seller-design-system';
+import { OfferTooltip } from '@zonofi/seller-utilities';
 import {
   useGetIsUserPermitted,
   useReactTableCell,

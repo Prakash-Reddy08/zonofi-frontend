@@ -1,4 +1,4 @@
-import { triggerToast } from '@zonofi/seller-design-system';
+import { triggerToast } from '@zonofi/seller-utilities';
 import {
   ChannelTypeEnum,
   NotificationTypeEnum,

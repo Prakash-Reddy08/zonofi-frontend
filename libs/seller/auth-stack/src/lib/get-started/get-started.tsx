@@ -1,4 +1,5 @@
-import { Button, Z_SVGS } from '@zonofi/seller-design-system';
+import { Z_SVGS } from '@zonofi/seller-design-system';
+import { Button } from '@zonofi/seller-utilities';
 import {
   Environment,
   SHARED_SVGS,

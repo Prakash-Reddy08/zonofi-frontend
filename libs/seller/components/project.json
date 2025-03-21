@@ -12,6 +12,26 @@
         "lintFilePatterns": ["libs/seller/components/**/*.{ts,tsx,js,jsx}"]
       }
     },
+    "build": {
+      "executor": "@nx/vite:build",
+      "outputs": ["{options.outputPath}"],
+      "defaultConfiguration": "production",
+      "options": {
+        "outputPath": "dist/libs/seller/components",
+        "parallel": true,
+        "maxParallel": 4
+      },
+      "configurations": {
+        "development": {
+          "skipTypeCheck": true,
+          "mode": "development"
+        },
+        "production": {
+          "skipTypeCheck": true,
+          "mode": "production"
+        }
+      }
+    },
     "test": {
       "executor": "@nx/jest:jest",
       "outputs": ["{workspaceRoot}/coverage/libs/seller/components"],

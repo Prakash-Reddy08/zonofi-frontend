@@ -55,10 +55,6 @@ import {
   ThemeContext,
   colors,
 } from '@zonofi/shared';
-import { SmartFilterAccordion } from '../smart-filter-accordian/smart-filter-accordian';
-import { Button } from '../button/button';
-import { SmartFilterSearchBar } from '../smart-filter-search-bar/smart-filter-search-bar';
-import { SmartFilterCheckListItem } from '../smart-filter-check-list-item/smart-filter-check-list-item';
 import { Z_SVGS } from '../assets';
 import { getConfigValue, textInputValidate } from '@zonofi/common';
 import { useNavigate } from 'react-router-dom';
@@ -68,7 +64,6 @@ import { useDummySmartFilter } from './use-dummy-smart-filter';
 import { DummySmartFilterAccordian } from '../smart-filter-accordian/dummy-smart-filter-accordian';
 import { DummySmartFilterCheckListItem } from '../smart-filter-check-list-item/dummy-smart-filter-check-list';
 import { DummyRecursiveTreeList } from './DummyRecursiveTreeList';
-
 
 interface SmartFilterProps {
   listInputItemOptions?: ListInputItemOptions[];
@@ -1144,7 +1139,6 @@ export const DummySmartFilter: React.FC<SmartFilterProps> = ({
                       }}
                     >
                       <img src={SHARED_SVGS?.searchIcon} alt="searchIcon" />
-                      
                     </InputAdornment>
                   }
                   endAdornment={
@@ -1161,13 +1155,13 @@ export const DummySmartFilter: React.FC<SmartFilterProps> = ({
                     >
                       {localSearchKey?.length !== 0 ? (
                         <CustomSvg
-                        svg={SHARED_SVGS?.CloseCross}
-                        height={13}
-                        width={13}
-                        colors={{
-                          fill: '#808285',
-                        }}
-                      />
+                          svg={SHARED_SVGS?.CloseCross}
+                          height={13}
+                          width={13}
+                          colors={{
+                            fill: '#808285',
+                          }}
+                        />
                       ) : null}
                     </InputAdornment>
                   }

@@ -13,7 +13,7 @@ import {
   POLineData,
   SelectedLine,
 } from '@zonofi/seller-rtk-store';
-import { DiscountDetailsBelowSKU } from '@zonofi/seller-design-system';
+import { DiscountDetailsBelowSKU } from '@zonofi/seller-utilities';
 import { FooterFocusedAction } from '../../hooks/interface';
 
 interface CreateOrderWorkbookProps {

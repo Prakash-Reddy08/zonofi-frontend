@@ -5,7 +5,7 @@ import {
   heightPercentageToDP as hp,
   widthPercentageToDP as wp,
 } from 'react-native-responsive-screen';
-import { Button, colors } from '@zonofi/seller-design-system';
+import { Button, colors } from '@zonofi/seller-utilities';
 import {
   CodeField,
   Cursor,

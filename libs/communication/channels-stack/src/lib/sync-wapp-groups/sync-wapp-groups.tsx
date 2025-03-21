@@ -10,7 +10,7 @@ import {
   useAppSelector,
   useLazyGetChannelsQuery,
 } from '@zonofi/seller-rtk-store';
-import { PushNotificationPopUp } from '@zonofi/seller-design-system';
+import { PushNotificationPopUp } from '@zonofi/seller-utilities';
 
 export const SyncWAppGroups: React.FC<{
   open: boolean;

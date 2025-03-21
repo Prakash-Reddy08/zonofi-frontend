@@ -1,7 +1,6 @@
 import {
   AppliedSmartFilterView,
   CustomHeader,
-  OfferTooltip,
 } from '@zonofi/seller-design-system';
 import {
   AllInclusiveTable,

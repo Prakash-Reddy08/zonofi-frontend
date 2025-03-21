@@ -16,7 +16,7 @@ import { PreviewHeader } from './preview-header';
 import { PreviewList } from './preview-list';
 import { PreviewTable } from './preview-table';
 import { isUndefined } from 'lodash';
-import { triggerToast } from '@zonofi/seller-design-system';
+import { triggerToast } from '@zonofi/seller-utilities';
 
 export const GroupsPreview: React.FC = () => {
   const workspaceId = useAppSelector(getWorkspaceId);

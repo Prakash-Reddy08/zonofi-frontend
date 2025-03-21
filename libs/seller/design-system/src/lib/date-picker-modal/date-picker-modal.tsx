@@ -15,8 +15,7 @@ import {
   updateDateFilter,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
-import { Button } from '../button/button';
-import { colors } from '../colors/colors';
+import { Button, colors } from '@zonofi/seller-utilities';
 // import { BottomSheetModalMethods } from '@gorhom/bottom-sheet/lib/typescript/types';
 // import {
 //   BottomSheetModal,
@@ -25,7 +24,7 @@ import { colors } from '../colors/colors';
 // } from '@gorhom/bottom-sheet';
 //TO-DO
 // import { BlurView } from '@react-native-community/blur';
-import { Strings, fontConfig,  } from '@zonofi/shared';
+import { Strings, fontConfig } from '@zonofi/shared';
 
 /* eslint-disable-next-line */
 export interface DatePickerModalProps {

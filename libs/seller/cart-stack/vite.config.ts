@@ -10,14 +10,29 @@ export default defineConfig({
   cacheDir: '../../../node_modules/.vite/cart-stack',
 
   plugins: [
-    svgr(),
-    react(),
+    svgr({
+      svgo: true,
+      svgoConfig: {
+        multipass: true,
+      },
+    }),
+    react({
+      babel: {
+        babelrc: false,
+        configFile: false,
+        plugins: [],
+        presets: [['@babel/preset-react', { runtime: 'automatic' }]],
+      },
+    }),
     commonjs(),
     nxViteTsPaths(),
     dts({
       entryRoot: 'src',
       tsConfigFilePath: path.join(__dirname, 'tsconfig.lib.json'),
       skipDiagnostics: true,
+      compilerOptions: {
+        skipLibCheck: true,
+      },
     }),
   ],
 
@@ -29,6 +44,11 @@ export default defineConfig({
   // Configuration for building your library.
   // See: https://vitejs.dev/guide/build.html#library-mode
   build: {
+    target: 'esnext', // Modern JS for faster builds
+    minify: 'esbuild', // Faster than terser
+    reportCompressedSize: false, // Skip size calculations
+    cssCodeSplit: false, // Avoid extra CSS processing
+    emptyOutDir: true, // Preserve output directory
     lib: {
       // Could also be a dictionary or array of multiple entry points.
       entry: 'src/index.ts',
@@ -65,6 +85,10 @@ export default defineConfig({
         /^react-native/,
         /^@react-native-community/,
       ],
+      output: {
+        // Compact output for a slightly smaller bundle
+        compact: true,
+      },
     },
   },
   resolve: {
@@ -78,5 +102,22 @@ export default defineConfig({
     },
     extensions: ['.web.js', '.ts', '.tsx', '.js', '.jsx'],
     mainFields: ['module', 'main', 'browser'],
+  },
+  // Add esbuild for faster transpilation
+  esbuild: {
+    logOverride: { 'this-is-undefined-in-esm': 'silent' },
+    tsconfigRaw: {
+      compilerOptions: {
+        target: 'esnext',
+      },
+    },
+  },
+
+  // Optimize for faster development too
+  optimizeDeps: {
+    include: ['react', 'react-dom'],
+    esbuildOptions: {
+      target: 'esnext',
+    },
   },
 });
