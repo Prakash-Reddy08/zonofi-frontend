@@ -3,7 +3,8 @@ import { View, StyleSheet, Text, Image, TouchableOpacity } from 'react-native';
 import Popup from 'reactjs-popup';
 import { Checkbox, List, Searchbar } from 'react-native-paper';
 import { ColumnKey } from '@zonofi/seller-rtk-store';
-import { colors, SHARED_SVGS, ThemeContext } from '@zonofi/shared';
+import { colors, CustomSvg, SHARED_SVGS, ThemeContext } from '@zonofi/shared';
+import './column-filter.scss';
 
 /* eslint-disable-next-line */
 export interface ColumnFilterProps {
@@ -15,7 +16,7 @@ export interface ColumnFilterProps {
 export const ColumnFilter: React.FC<ColumnFilterProps> = ({
   columns,
   setColumns,
-  iconSize = 30,
+  iconSize = 20,
 }) => {
   const [searchInput, setSearchInput] = useState('');
   const [initialColumns, setInitialColumns] = useState(columns);
@@ -61,10 +62,16 @@ export const ColumnFilter: React.FC<ColumnFilterProps> = ({
               : theme.filterButton.unselected,
           ]}
         >
+          <CustomSvg
+            svg={SHARED_SVGS?.CustomColumnsIcon}
+            colors={{ fill: highlight ? '#32a7e8' : 'black' }}
+            className="column-filter-image"
+          />
+          {/* 
           <Image
             source={{ uri: SHARED_SVGS.CustomColumns }}
             style={{ width: iconSize, height: iconSize }}
-          />
+          /> */}
         </View>
       }
     >
@@ -185,8 +192,8 @@ const styles = StyleSheet.create({
     borderStyle: 'solid',
   },
   icon: {
-    borderRadius: 6,
-    borderWidth: 1,
+    borderRadius: 2,
+    marginRight: 4,
   },
   filterSearchInputStyle: {},
   // filterHeaderText: {

@@ -88,9 +88,9 @@ const styles = StyleSheet.create({
   icon: {
     borderRadius: 2,
     // padding: 4,
-   
   },
   margin: {
     // marginHorizontal: 6,
+    marginRight: 3,
   },
 });

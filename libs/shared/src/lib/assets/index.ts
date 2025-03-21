@@ -404,6 +404,8 @@ import { ReactComponent as NotificationFilled } from './svgs/NotificationFilled.
 import { ReactComponent as CampaignFilled } from './svgs/CampaignFilled.svg';
 import ChatBackground from './svgs/chat-background.svg';
 import { ReactComponent as TemplatePreviewBottom } from './svgs/template-preview-bottom.svg';
+import { ReactComponent as CustomColumnsIcon } from './svgs/custom_column.svg';
+import { ReactComponent as AddCircleBlackIcon } from './svgs/add_cricle_black.svg';
 
 export const SHARED_PNGS = {
   DefaultSize: DefaultSize,
@@ -809,4 +811,6 @@ export const SHARED_SVGS = {
   ZoeyIconComponent: ZoeyIconComponent,
   whiteCloseIcon,
   ChatBackground,
+  AddCircleBlackIcon: AddCircleBlackIcon,
+  CustomColumnsIcon: CustomColumnsIcon,
 };
