@@ -339,9 +339,9 @@ export const getTallySalesOrderInsert = (orders: GetSalesOrderResponse[]) => {
                                     : 'Create'
                                 }">
                                     <DATE>${order?.date}</DATE>   
-                                    <VCHSTATUSDATE>${
+                                    <VCHDATE>${
                                       order?.date
-                                    }</VCHSTATUSDATE>
+                                    }</VCHDATE>
                                     <PARTYNAME>${
                                       order?.customerFirmName
                                     }</PARTYNAME>
