@@ -331,7 +331,6 @@ export const useSendPaymentRequest = (props: SendPaymentRequestProps) => {
       icon: SHARED_SVGS.EditPencilIcon,
       onClick: (id) => {
         onEditClick(id, 'upiId');
-        onDeleteUpiIdClick(id);
       },
     },
     {
