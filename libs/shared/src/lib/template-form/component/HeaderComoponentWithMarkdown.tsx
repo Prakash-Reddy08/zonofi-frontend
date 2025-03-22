@@ -24,7 +24,7 @@ export const HeaderComponentWithMarkdown: React.FC<{
   templateLanguage: Languages | '';
   foundComponentHeader: HeaderComponent;
   handleTextChange: (componentType: ComponentTypeEnum, value: string) => void;
-  handleHeaderExampleChange: (exampleIndex: number, value: string) => void;
+  handleHeaderExampleChange: (value: string) => void;
   addHeaderExample: (value: string) => void;
   removeHeaderExample: () => void;
   getExamples: (
@@ -43,6 +43,7 @@ export const HeaderComponentWithMarkdown: React.FC<{
   isFileLoading: boolean;
   setIsFileLoading: (arg: boolean) => void;
   setHeaderMedia: (media: any) => void;
+  handleHeaderFormatChange: (value: HeaderComponent['format']) => void;
 }> = ({
   componentIndex,
   isComponentDisabled,
@@ -62,6 +63,7 @@ export const HeaderComponentWithMarkdown: React.FC<{
   isFileLoading,
   setIsFileLoading,
   setHeaderMedia,
+  handleHeaderFormatChange,
 }) => {
   const [headerValue, setHeaderValue] = useState(
     foundComponentHeader && 'text' in foundComponentHeader
@@ -167,6 +169,11 @@ export const HeaderComponentWithMarkdown: React.FC<{
     console.error('File upload failed');
   };
 
+  const handleRemoveHeaderMedia = () => {
+    setUploadedFile(undefined);
+    removeHeaderExample();
+  };
+
   useEffect(() => {
     if (uploadedFile) {
       setHeaderMedia({
@@ -189,10 +196,10 @@ export const HeaderComponentWithMarkdown: React.FC<{
     }
   }, [headerValue]);
 
-  const handleHeaderFormatChange = (value: string) => {
+  const handleFormatChange = (value: string) => {
     setSelectedHeaderFormat(value as HeaderComponent['format']);
     setUploadedFile(undefined);
-    removeHeaderExample();
+    handleHeaderFormatChange(value as HeaderComponent['format']);
   };
 
   // render part :
@@ -247,7 +254,7 @@ export const HeaderComponentWithMarkdown: React.FC<{
             header.
           </span>
         </div>
-        <RowRadioButtonsGroup onFormatChange={handleHeaderFormatChange} />
+        <RowRadioButtonsGroup onFormatChange={handleFormatChange} />
         {selectedHeaderFormat !== 'None' &&
           selectedHeaderFormat !== 'LOCATION' && (
             <div
@@ -302,15 +309,12 @@ export const HeaderComponentWithMarkdown: React.FC<{
                     display: 'flex',
                     flexDirection: 'column',
                     width: '100%',
-                    gap: '4px',
-                    maxHeight: '58px',
+                    gap: '8px',
                     alignItems: 'center',
                   }}
                 >
                   <div
-                    onClick={() =>
-                      // document.getElementById('file-upload')?.click()
-                      /* 
+                    /* FILE : 
                       uri: string | null | ArrayBuffer;
                       name: string;
                       file: File;
@@ -319,13 +323,16 @@ export const HeaderComponentWithMarkdown: React.FC<{
                       data: any;
                       type?: string;
                     */
-                      handleHeaderMediaUpload(onSuccess)
+                    onClick={
+                      uploadedFile
+                        ? () => {}
+                        : () => handleHeaderMediaUpload(onSuccess)
                     }
                     style={{
                       display: 'flex',
                       padding: '8px',
                       flex: 1,
-                      cursor: 'pointer',
+                      ...(!uploadedFile && { cursor: 'pointer' }),
                       width: '100%',
                       justifyContent: 'space-between',
                       ...(uploadedFile
@@ -334,6 +341,7 @@ export const HeaderComponentWithMarkdown: React.FC<{
 
                       background: uploadedFile ? '#F0F0F0' : '#EBF6FD',
                       borderRadius: '4px',
+                      alignItems: 'center',
                       boxSizing: 'border-box',
                       gap: '8px',
                     }}
@@ -350,8 +358,8 @@ export const HeaderComponentWithMarkdown: React.FC<{
                         <Spinner size="small" color="#32A7#8" />
                       ) : (
                         <SHARED_SVGS.FileUploadComponent
-                          width={20}
-                          height={20}
+                          width={24}
+                          height={24}
                         />
                       )}
                       {!uploadedFile ? (
@@ -366,7 +374,7 @@ export const HeaderComponentWithMarkdown: React.FC<{
                           Drop File here or{' '}
                           <span
                             className="primary-font-semibold"
-                            style={{ color: '32A7E8', cursor: 'pointer' }}
+                            style={{ color: '#32A7E8', cursor: 'pointer' }}
                           >
                             <u>Browse</u>
                           </span>
@@ -410,27 +418,30 @@ export const HeaderComponentWithMarkdown: React.FC<{
                         style={{
                           display: 'flex',
                           alignItems: 'center',
-                          gap: '5px',
+                          gap: '8px',
                           justifyContent: 'space-between',
                         }}
                       >
                         <CustomSvg
                           svg={SHARED_SVGS.Refresh}
-                          width={20}
-                          height={20}
+                          width={16}
+                          height={16}
                           colors={{
                             fill: '#32A7E8',
                           }}
-                          onClick={() => {
-                            // handleRemoveMedia(uploadedFile);
-                          }}
+                          style={{ cursor: 'pointer' }}
+                          onClick={() => handleHeaderMediaUpload(onSuccess)}
                         />
                         <CustomSvg
                           svg={SHARED_SVGS.DeleteIconComponent}
-                          width={20}
-                          height={20}
+                          width={16}
+                          height={16}
                           colors={{
                             fill: '#DD360C',
+                          }}
+                          style={{ cursor: 'pointer' }}
+                          onClick={() => {
+                            handleRemoveHeaderMedia();
                           }}
                         />
                       </div>

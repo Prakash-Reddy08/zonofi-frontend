@@ -224,8 +224,22 @@ export const TemplateForm: React.FC<TemplateFormProps> = ({
       const updatedComponents = components?.map((component, index) => {
         if (component?.type === componentType) {
           return {
-            ...component,
-            [field]: value,
+            ...(componentType === ComponentTypeEnum.HEADER
+              ? ({
+                  ...(field === 'text'
+                    ? { ...component, format: 'TEXT', text: `${value}` }
+                    : field === 'format'
+                    ? {
+                        ...component,
+                        format: value as HeaderComponent['format'],
+                        example: { header_handle: [] },
+                      }
+                    : {
+                        ...component,
+                        example: { header_handle: [`${value}`] },
+                      }),
+                } as HeaderComponent)
+              : { ...component, [field]: value }),
           };
         }
         return component;
@@ -237,7 +251,7 @@ export const TemplateForm: React.FC<TemplateFormProps> = ({
           ? handleAddHeaderComponent('TEXT', value)
           : handleAddFooterComponent(value);
       } else {
-        handleAddHeaderComponent('IMAGE', value);
+        handleAddHeaderComponent(value as HeaderComponent['format'], '');
       }
     }
   };
@@ -256,11 +270,8 @@ export const TemplateForm: React.FC<TemplateFormProps> = ({
     handleComponentChange(componentType, 'example', value);
   };
 
-  const handleFormatChange = (
-    componentType: ComponentTypeEnum,
-    value: string
-  ) => {
-    handleComponentChange(componentType, 'format', value);
+  const handleFormatChange = (value: HeaderComponent['format']) => {
+    handleComponentChange(ComponentTypeEnum.HEADER, 'format', value);
   };
 
   const handleBodyExampleChange = (exampleIndex: number, value: string) => {
@@ -318,16 +329,15 @@ export const TemplateForm: React.FC<TemplateFormProps> = ({
     dispatch(updateTemplateComponents(updatedComponents));
   };
 
-  const handleHeaderExampleChange = (exampleIndex: number, value: string) => {
+  const handleHeaderExampleChange = (value: string) => {
     const updatedComponents = components?.map((component) => {
       if (component?.type === ComponentTypeEnum.HEADER) {
-        const currentExamples = component.example?.header_handle || [];
+        const currentExample = component.example?.header_handle?.[0] || [];
         return {
           ...component,
           example: {
-            header_handle: currentExamples.map((text, j) =>
-              j === exampleIndex ? value : text
-            ),
+            header_handle:
+              currentExample === value ? [currentExample] : [value],
           },
         };
       }
@@ -339,11 +349,10 @@ export const TemplateForm: React.FC<TemplateFormProps> = ({
   const addHeaderExample = (value: string) => {
     const updatedComponents = components?.map((component) => {
       if (component?.type === ComponentTypeEnum.HEADER) {
-        const currentExamples = component.example?.header_handle || [];
         return {
           ...component,
           example: {
-            header_handle: [...currentExamples, value],
+            header_handle: [value],
           },
         };
       }
@@ -901,6 +910,7 @@ export const TemplateForm: React.FC<TemplateFormProps> = ({
           removeHeaderExample={removeHeaderExample}
           getExamples={getExamples}
           components={components}
+          handleHeaderFormatChange={handleFormatChange}
           handleFileUpload={handleFileUpload}
           handleURLChange={handleURLChange}
           uploadedFile={uploadedFile}

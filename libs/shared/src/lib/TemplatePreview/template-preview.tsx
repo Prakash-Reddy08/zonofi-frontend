@@ -93,6 +93,7 @@ export const TemplatePreview: React.FC<TemplatePreviewProps> = ({
 
   useEffect(() => {
     console.log('Updated HeaderComponent : ', headerComponent);
+    console.log('Updated Header Component Format : ', headerComponent?.format);
   }, [headerComponent]);
 
   useEffect(() => {
