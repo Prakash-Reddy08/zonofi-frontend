@@ -54,7 +54,19 @@ export const TallyAPIProductsCustomers = async ({
 
       customersResponse = customerData.customersResponse;
       // customerGroupsResponse = customerData.customerGroupsResponse;
-      console.log('customerGroupsResponse', customerGroupsResponse);
+      const groupHeader = `<GROUP NAME="Sundry Debtors" RESERVEDNAME="Sundry Debtors">
+      <PARENT TYPE="String">Sundry Debtors</PARENT>
+      </GROUP>\n`;
+
+      customersResponse = customersResponse.replace(
+        /<COLLECTION[^>]*>/,
+        (match) => `${match}\n${groupHeader}`
+      );
+
+      console.log('Updated customersResponse:', customersResponse);
+
+     // console.log('customerGroupsResponse', customerGroupsResponse);
+
       productCustomerResponses.push(customerGroupsResponse, customersResponse);
     }
 
@@ -244,10 +256,16 @@ export const TallyVouchersCustomersAPI = async ({
       };
     }
 
-    return { XmlDataVouchersCustomers: null,  validDataMaps: { voucherCustomer: false }, };
+    return {
+      XmlDataVouchersCustomers: null,
+      validDataMaps: { voucherCustomer: false },
+    };
   }
 
-  return { XmlDataVouchersCustomers: null,  validDataMaps: { voucherCustomer: false }, };
+  return {
+    XmlDataVouchersCustomers: null,
+    validDataMaps: { voucherCustomer: false },
+  };
 };
 
 const getTallyFinancialYearRange = (

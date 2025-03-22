@@ -90,14 +90,14 @@ export const Companies: React.FC = () => {
               <li className="syncOrders">
                 <button
                   onClick={() => SyncOrder(true)}
-                  disabled={Syncing}
+                  disabled={orderLoading}
                   title={
-                    Syncing
+                    orderLoading
                       ? 'Exporting in progress, please wait...'
                       : 'Click to Export Sales Orders'
                   }
                 >
-                  {Syncing ? 'Exporting...' : 'Export Orders'}
+                  {orderLoading ? 'Exporting...' : 'Export Orders'}
                 </button>
               </li>
               {/* <li className="syncnow">
