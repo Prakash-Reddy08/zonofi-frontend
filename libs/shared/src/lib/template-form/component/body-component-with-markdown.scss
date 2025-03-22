@@ -1,6 +1,16 @@
+.editor-wrapper-div {
+  display: flex;
+  width: 100%;
+  justify-content: center;
+  align-items: center;
+  height: 150px;
+  max-height: 250px;
+  overflow: auto;
+}
+
 .key-container {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   font-size: 14px;
   line-height: 20px;
   gap: 4px;

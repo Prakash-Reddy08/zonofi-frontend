@@ -724,10 +724,18 @@ export const BodyComponentWithMarkdown: React.FC<{
                 display: 'flex',
                 position: 'relative',
                 width: '100%',
+                borderRadius: '8px',
+                maxHeight: '200px',
                 maxWidth: '748px',
+                overflow: 'auto',
                 height: 'auto',
                 justifyContent: 'center',
-                alignItems: 'center',
+                alignItems: 'flex-start',
+                ...(isFocused
+                  ? {
+                      border: '1px solid #32A7E8',
+                    }
+                  : { border: '1px solid #8c8c8c' }),
               }}
             >
               <div
@@ -743,19 +751,16 @@ export const BodyComponentWithMarkdown: React.FC<{
                   padding: '10px 12px',
                   boxSizing: 'border-box',
                   borderRadius: '6px',
+                  border: 'none',
                   minHeight: '150px',
                   overflow: 'hidden',
                   overflowWrap: 'break-word',
                   fontFamily: 'inherit',
                   fontSize: 'inherit',
+                  scrollbarWidth: 'none',
                   lineHeight: 'inherit',
                   whiteSpace: 'pre-wrap', // Preserve line breaks and spaces
                   pointerEvents: 'none', // Ensure clicks pass through to the textarea
-                  ...(isFocused
-                    ? {
-                        border: '1px solid transparent',
-                      }
-                    : { border: '1px solid transparent' }),
                 }}
               >
                 <Highlighter
@@ -766,6 +771,7 @@ export const BodyComponentWithMarkdown: React.FC<{
                     fontWeight: 'semibold',
                     width: '100%',
                     height: '100%',
+                    border: 'none',
                     lineHeight: 'inherit',
                     whiteSpace: 'pre-wrap',
                     background: 'transparent',
@@ -793,6 +799,7 @@ export const BodyComponentWithMarkdown: React.FC<{
                   borderRadius: '6px',
                   resize: 'none',
                   fontFamily: 'inherit',
+                  border: 'none',
                   fontSize: 'inherit',
                   lineHeight: 'inherit',
                   whiteSpace: 'pre-wrap',
@@ -802,11 +809,6 @@ export const BodyComponentWithMarkdown: React.FC<{
                   caretColor: '#000', // Show the cursor
                   position: 'relative',
                   zIndex: 1, // textarea to be on top
-                  ...(isFocused
-                    ? {
-                        border: '1px solid #32A7E8',
-                      }
-                    : { border: '1px solid #d9d9d9' }),
                 }}
                 onChange={(e) => {
                   handleTextAreaChange(e);
