@@ -157,7 +157,9 @@ import BlueArrowDown from './svgs/arrow_down.svg';
 import { ReactComponent as WarningIconComponent } from './svgs/warning-icon.svg';
 import Warning from './svgs/warning-icon.svg';
 import AddCircle from './svgs/add-circle.svg';
+import { ReactComponent as AddCircleComp } from './svgs/add-circle.svg';
 import AddCircleBlueIcon from './svgs/add_circel_blue.svg';
+import { ReactComponent as AddCircleBlueIconComp } from './svgs/add_circel_blue.svg';
 import UncheckedBox from './svgs/unchecked_checkbox.svg';
 import CheckedBox from './svgs/Checked_Checkbox.svg';
 import CalendarIcon from './svgs/calendarIcon.svg';
@@ -522,6 +524,8 @@ export const SHARED_SVGS = {
   UncheckedBox: UncheckedBox,
   CheckedBox: CheckedBox,
   AddCircle: AddCircle,
+  AddCircleComp: AddCircleComp,
+  AddCircleBlueIconComp: AddCircleBlueIconComp,
   Warning: Warning,
   CustomColumns,
   ConfigIconSVG,

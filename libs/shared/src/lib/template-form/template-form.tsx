@@ -39,6 +39,7 @@ import { SHARED_SVGS } from '../assets';
 import { HeaderComponentWithMarkdown } from './component/HeaderComoponentWithMarkdown';
 import { FooterComponentWithMarkdown } from './component/FooterComponentWithMarkdown';
 import { FileUploadOutput } from '@zonofi/common';
+import { ButtonsComponentWithMarkdown } from './component/ButtonsComponentWithMarkdown';
 
 interface TemplateFormProps {
   wabaTemplateDrawer: {
@@ -80,11 +81,48 @@ enum ButtonTypeEnum {
   QUICK_REPLY = 'QUICK_REPLY',
 }
 
+// New enum for URL button subtypes
+enum ButtonURLSubTypeEnum {
+  VIEW_CATALOGUE = 'view_catalogue',
+  VIEW_PRODUCT = 'view_product',
+  VIEW_ORDER = 'view_order',
+  VIEW_CAMPAIGN = 'view_campaign',
+  REORDER = 'reorder',
+  CUSTOM_URL = 'custom_url',
+}
+
+// Mapping from subtype to display text
+const ButtonURLSubTypeDisplayText: Record<ButtonURLSubTypeEnum, string> = {
+  [ButtonURLSubTypeEnum.VIEW_CATALOGUE]: 'View Catalogue',
+  [ButtonURLSubTypeEnum.VIEW_PRODUCT]: 'View Product',
+  [ButtonURLSubTypeEnum.VIEW_ORDER]: 'View Order',
+  [ButtonURLSubTypeEnum.VIEW_CAMPAIGN]: 'View Campaign',
+  [ButtonURLSubTypeEnum.REORDER]: 'Reorder',
+  [ButtonURLSubTypeEnum.CUSTOM_URL]: 'Custom URL',
+}
+
+// Mapping from subtype to URL template
+// These URLs use variables in {{variable_name}} format
+const ButtonURLSubTypeURLTemplate: Record<ButtonURLSubTypeEnum, string> = {
+  [ButtonURLSubTypeEnum.VIEW_CATALOGUE]: 'app-qa.zono.digital/{{view_catalogue}}',
+  [ButtonURLSubTypeEnum.VIEW_PRODUCT]: 'app-qa.zono.digital/{{view_product}}',
+  [ButtonURLSubTypeEnum.VIEW_ORDER]: 'app-qa.zono.digital/{{view_order}}',
+  [ButtonURLSubTypeEnum.VIEW_CAMPAIGN]: 'app-qa.zono.digital/{{view_campaign}}',
+  [ButtonURLSubTypeEnum.REORDER]: 'app-qa.zono.digital/{{reorder}}',
+  [ButtonURLSubTypeEnum.CUSTOM_URL]: '', // Empty for custom URL as it will be provided by user
+}
+
 interface ButtonType {
   type: ButtonTypeEnum;
   text: string;
   url?: string;
   example?: string[];
+
+  // For internal use
+   _metadata?: {
+    urlSubType?: ButtonURLSubTypeEnum;
+    isExpanded?: boolean;
+  }
 }
 
 interface BodyComponent {
@@ -135,6 +173,7 @@ const languageOptions = [
   { label: 'English', value: 'en' },
   { label: 'Hindi', value: 'hi' },
 ];
+
 
 export const TemplateForm: React.FC<TemplateFormProps> = ({
   wabaTemplateDrawer,
@@ -205,6 +244,14 @@ export const TemplateForm: React.FC<TemplateFormProps> = ({
 
     dispatch(updateTemplateComponents(updatedComponents));
   };
+
+  const handleAddButtonsComponent = (btnType: ButtonType['type'], text: string, value?: string) => {
+    const newButton = {
+      type: btnType,
+      text: text,
+      ...(btnType === ButtonTypeEnum.URL ? value ? { url: value } : { url: } : {}),
+    }
+  }
 
   const handleComponentChange = (
     componentType: ComponentTypeEnum,
@@ -539,9 +586,9 @@ export const TemplateForm: React.FC<TemplateFormProps> = ({
     });
   };
 
-  const foundComponentButton = useMemo(() => {
+  const foundComponentButtons = useMemo(() => {
     return components.find((c) => c.type === ComponentTypeEnum.BUTTONS);
-  }, [components]);
+  }, [components]) as ButtonsComponent;
 
   const foundComponentBody = useMemo(() => {
     return components.find(
@@ -1095,6 +1142,7 @@ export const TemplateForm: React.FC<TemplateFormProps> = ({
           handleTextChange={handleTextChange}
           components={components}
         />
+
         {/* Footer Component */}
         {/* <Grid item xs={12}>
           <Box mb={3} p={2} border={1} borderColor="divider" borderRadius={1}>
@@ -1127,6 +1175,18 @@ export const TemplateForm: React.FC<TemplateFormProps> = ({
         </Grid> */}
 
         {/* Buttons Component */}
+        <ButtonsComponentWithMarkdown
+          componentIndex={components.findIndex(
+            (c) => c.type === ComponentTypeEnum.BUTTONS
+          )}
+          isComponentDisabled={isComponentDisabled}
+          isViewMode={isViewMode}
+          templateLanguage={templateLanguage}
+          foundComponentButtons={foundComponentButtons}
+          handleTextChange={handleTextChange}
+          components={components}
+          handleAddButtonsComponent={handleAddButtonsComponent}
+        />
         {/* <Grid item xs={12}>
           <Box mb={3} p={2} border={1} borderColor="divider" borderRadius={1}>
             <Typography variant="subtitle1" gutterBottom>
