@@ -78,6 +78,7 @@ enum ComponentTypeEnum {
 
 enum ButtonTypeEnum {
   URL = 'URL',
+  FLOW = 'FLOW',
   QUICK_REPLY = 'QUICK_REPLY',
 }
 
@@ -99,18 +100,19 @@ const ButtonURLSubTypeDisplayText: Record<ButtonURLSubTypeEnum, string> = {
   [ButtonURLSubTypeEnum.VIEW_CAMPAIGN]: 'View Campaign',
   [ButtonURLSubTypeEnum.REORDER]: 'Reorder',
   [ButtonURLSubTypeEnum.CUSTOM_URL]: 'Custom URL',
-}
+};
 
 // Mapping from subtype to URL template
 // These URLs use variables in {{variable_name}} format
 const ButtonURLSubTypeURLTemplate: Record<ButtonURLSubTypeEnum, string> = {
-  [ButtonURLSubTypeEnum.VIEW_CATALOGUE]: 'app-qa.zono.digital/{{view_catalogue}}',
+  [ButtonURLSubTypeEnum.VIEW_CATALOGUE]:
+    'app-qa.zono.digital/{{view_catalogue}}',
   [ButtonURLSubTypeEnum.VIEW_PRODUCT]: 'app-qa.zono.digital/{{view_product}}',
   [ButtonURLSubTypeEnum.VIEW_ORDER]: 'app-qa.zono.digital/{{view_order}}',
   [ButtonURLSubTypeEnum.VIEW_CAMPAIGN]: 'app-qa.zono.digital/{{view_campaign}}',
   [ButtonURLSubTypeEnum.REORDER]: 'app-qa.zono.digital/{{reorder}}',
   [ButtonURLSubTypeEnum.CUSTOM_URL]: '', // Empty for custom URL as it will be provided by user
-}
+};
 
 interface ButtonType {
   type: ButtonTypeEnum;
@@ -119,10 +121,10 @@ interface ButtonType {
   example?: string[];
 
   // For internal use
-   _metadata?: {
+  _metadata?: {
     urlSubType?: ButtonURLSubTypeEnum;
     isExpanded?: boolean;
-  }
+  };
 }
 
 interface BodyComponent {
@@ -174,7 +176,6 @@ const languageOptions = [
   { label: 'Hindi', value: 'hi' },
 ];
 
-
 export const TemplateForm: React.FC<TemplateFormProps> = ({
   wabaTemplateDrawer,
   setUpdatedJson,
@@ -192,6 +193,9 @@ export const TemplateForm: React.FC<TemplateFormProps> = ({
   const [newButtonText, setNewButtonText] = useState<string | null>(null);
   const [newButtonType, setNewButtonType] = useState<string | null>(null);
   const [newButtonUrl, setNewButtonUrl] = useState<string | null>(null);
+
+  // Add state for draggable items
+  const [draggableItems, setDraggableItems] = useState<ButtonType[]>([]);
 
   const templateName = useAppSelector(getTemplateName);
   const templateLanguage = useAppSelector(getTemplateLanguage);
@@ -245,13 +249,57 @@ export const TemplateForm: React.FC<TemplateFormProps> = ({
     dispatch(updateTemplateComponents(updatedComponents));
   };
 
-  const handleAddButtonsComponent = (btnType: ButtonType['type'], text: string, value?: string) => {
-    const newButton = {
+  // In your parent component (TemplateForm)
+  const handleAddButtonsComponent = (
+    btnType: ButtonTypeEnum,
+    text: string,
+    url?: string,
+    urlSubType?: ButtonURLSubTypeEnum
+  ) => {
+    // Create the new button object WITHOUT id
+    const newButton: ButtonType = {
       type: btnType,
       text: text,
-      ...(btnType === ButtonTypeEnum.URL ? value ? { url: value } : { url: } : {}),
+      ...(btnType === ButtonTypeEnum.URL && { url }),
+      example:
+        urlSubType && urlSubType !== ButtonURLSubTypeEnum.CUSTOM_URL
+          ? [`{{${urlSubType}}`]
+          : [],
+      _metadata: {
+        urlSubType,
+        isExpanded: true,
+      },
+    };
+
+    // Check if BUTTONS component already exists
+    const buttonsComponentExists = components.some(
+      (component) => component?.type === ComponentTypeEnum.BUTTONS
+    );
+
+    let updatedComponents;
+
+    if (buttonsComponentExists) {
+      // Update existing BUTTONS component
+      updatedComponents = components.map((component) => {
+        if (component?.type === ComponentTypeEnum.BUTTONS) {
+          return {
+            ...component,
+            buttons: [...(component.buttons || []), newButton],
+          };
+        }
+        return component;
+      });
+    } else {
+      // Create a new BUTTONS component
+      const newButtonsComponent = {
+        type: ComponentTypeEnum.BUTTONS,
+        buttons: [newButton],
+      } as ButtonsComponent;
+      updatedComponents = [...components, newButtonsComponent];
     }
-  }
+
+    dispatch(updateTemplateComponents(updatedComponents));
+  };
 
   const handleComponentChange = (
     componentType: ComponentTypeEnum,
@@ -300,6 +348,34 @@ export const TemplateForm: React.FC<TemplateFormProps> = ({
       } else {
         handleAddHeaderComponent(value as HeaderComponent['format'], '');
       }
+    }
+  };
+
+  // Handle items change
+  const handleItemsChange = (newItems: ButtonType[]) => {
+    const buttons = newItems.map(({ _metadata, ...rest }) => ({
+      ...rest,
+      _metadata: {
+        urlSubType: _metadata?.urlSubType,
+      },
+    }));
+
+    const existingButtonsIndex = components.findIndex(
+      (c) => c.type === ComponentTypeEnum.BUTTONS
+    );
+
+    if (existingButtonsIndex >= 0) {
+      const updatedComponents = components.map((c, index) =>
+        index === existingButtonsIndex ? { ...c, buttons } : c
+      );
+      dispatch(updateTemplateComponents(updatedComponents));
+    } else {
+      dispatch(
+        updateTemplateComponents([
+          ...components,
+          { type: ComponentTypeEnum.BUTTONS, buttons },
+        ])
+      );
     }
   };
 
@@ -541,6 +617,21 @@ export const TemplateForm: React.FC<TemplateFormProps> = ({
   };
 
   useEffect(() => {
+    const buttonsComponent = components.find(
+      (c) => c.type === ComponentTypeEnum.BUTTONS
+    ) as ButtonsComponent | undefined;
+
+    // Generate temporary IDs for existing buttons
+    const itemsWithIds =
+      buttonsComponent?.buttons.map((b) => ({
+        ...b,
+        id: crypto.randomUUID(),
+      })) || [];
+
+    setDraggableItems(itemsWithIds);
+  }, [components]);
+
+  useEffect(() => {
     if (uploadedFile && uploadedFile?.uri) {
       handleURLChange(ComponentTypeEnum.HEADER, {
         header_handle: [uploadedFile?.uri],
@@ -570,7 +661,14 @@ export const TemplateForm: React.FC<TemplateFormProps> = ({
     // Handle BUTTONS component
     if (type === 'buttons' && component?.type === ComponentTypeEnum.BUTTONS) {
       if (buttonIndex !== undefined && component?.buttons?.[buttonIndex]) {
-        return component?.buttons?.[buttonIndex]?.example || [];
+        const button = component.buttons[buttonIndex];
+        if (
+          button.type === ButtonTypeEnum.URL &&
+          button._metadata?.urlSubType
+        ) {
+          return button.example || [];
+        }
+        return button?.example || [];
       }
       return [];
     }
@@ -1186,6 +1284,8 @@ export const TemplateForm: React.FC<TemplateFormProps> = ({
           handleTextChange={handleTextChange}
           components={components}
           handleAddButtonsComponent={handleAddButtonsComponent}
+          items={draggableItems}
+          setItems={handleItemsChange}
         />
         {/* <Grid item xs={12}>
           <Box mb={3} p={2} border={1} borderColor="divider" borderRadius={1}>

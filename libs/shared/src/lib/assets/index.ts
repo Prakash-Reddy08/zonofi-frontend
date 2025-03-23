@@ -409,6 +409,7 @@ import { ReactComponent as NotificationFilled } from './svgs/NotificationFilled.
 import { ReactComponent as CampaignFilled } from './svgs/CampaignFilled.svg';
 import ChatBackground from './svgs/chat-background.svg';
 import { ReactComponent as TemplatePreviewBottom } from './svgs/template-preview-bottom.svg';
+import { ReactComponent as External_Link } from './svgs/External_Link.svg';
 
 export const SHARED_PNGS = {
   DefaultSize: DefaultSize,
@@ -527,6 +528,7 @@ export const SHARED_SVGS = {
   AddCircleComp: AddCircleComp,
   AddCircleBlueIconComp: AddCircleBlueIconComp,
   Warning: Warning,
+  External_Link: External_Link,
   CustomColumns,
   ConfigIconSVG,
   Email,

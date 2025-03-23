@@ -2,6 +2,7 @@ import React, { useState, useRef, useEffect } from 'react';
 import './buttons-component-with-markdown.scss';
 import {
   ButtonsComponent,
+  ButtonTypeEnum,
   ComponentType,
   ComponentTypeEnum,
   Languages,
@@ -9,6 +10,76 @@ import {
 import { SHARED_SVGS } from '../../assets';
 import { ZoButton, ZoInputText } from '@zonofi/zo-components';
 import { DraggableButtonList } from './customDraggableList';
+import DescriptionOutlinedIcon from '@mui/icons-material/DescriptionOutlined';
+import QuestionAnswerOutlinedIcon from '@mui/icons-material/QuestionAnswerOutlined';
+import FeaturedPlayListOutlinedIcon from '@mui/icons-material/FeaturedPlayListOutlined';
+
+enum ButtonURLSubTypeEnum {
+  VIEW_CATALOGUE = 'view_catalogue',
+  VIEW_PRODUCT = 'view_product',
+  VIEW_ORDER = 'view_order',
+  VIEW_CAMPAIGN = 'view_campaign',
+  REORDER = 'reorder',
+  CUSTOM_URL = 'custom_url',
+}
+
+// Display texts for button types
+const ButtonTypeDisplayText: Record<ButtonTypeEnum, string> = {
+  [ButtonTypeEnum.URL]: 'URL',
+  [ButtonTypeEnum.FLOW]: 'Flow',
+  [ButtonTypeEnum.QUICK_REPLY]: 'Quick Reply',
+};
+
+// Button type constraints
+const ButtonTypeConstraints: Record<
+  ButtonTypeEnum,
+  { maxCount: number; description: string }
+> = {
+  [ButtonTypeEnum.URL]: { maxCount: 2, description: '2 buttons maximum' },
+  [ButtonTypeEnum.FLOW]: { maxCount: 1, description: '1 button maximum' },
+  [ButtonTypeEnum.QUICK_REPLY]: {
+    maxCount: 2,
+    description: '2 replies maximum',
+  },
+};
+
+const ButtonURLSubTypeDisplayText: Record<ButtonURLSubTypeEnum, string> = {
+  [ButtonURLSubTypeEnum.VIEW_CATALOGUE]: 'View Catalogue',
+  [ButtonURLSubTypeEnum.VIEW_PRODUCT]: 'View Product',
+  [ButtonURLSubTypeEnum.VIEW_ORDER]: 'View Order',
+  [ButtonURLSubTypeEnum.VIEW_CAMPAIGN]: 'View Campaign',
+  [ButtonURLSubTypeEnum.REORDER]: 'Reorder',
+  [ButtonURLSubTypeEnum.CUSTOM_URL]: 'Custom URL',
+};
+
+const ButtonURLSubTypeURLTemplate: Record<ButtonURLSubTypeEnum, string> = {
+  [ButtonURLSubTypeEnum.VIEW_CATALOGUE]:
+    'app-qa.zono.digital/{{view_catalogue}}',
+  [ButtonURLSubTypeEnum.VIEW_PRODUCT]: 'app-qa.zono.digital/{{view_product}}',
+  [ButtonURLSubTypeEnum.VIEW_ORDER]: 'app-qa.zono.digital/{{view_order}}',
+  [ButtonURLSubTypeEnum.VIEW_CAMPAIGN]: 'app-qa.zono.digital/{{view_campaign}}',
+  [ButtonURLSubTypeEnum.REORDER]: 'app-qa.zono.digital/{{reorder}}',
+  [ButtonURLSubTypeEnum.CUSTOM_URL]: '',
+};
+
+// Button interface
+interface ButtonType {
+  type: ButtonTypeEnum;
+  text: string;
+  url?: string;
+  example?: string[];
+  _metadata?: {
+    urlSubType?: ButtonURLSubTypeEnum;
+    isExpanded?: boolean;
+  };
+}
+
+// Icons for button types
+const ButtonTypeIcons: Record<ButtonTypeEnum, React.ReactElement> = {
+  [ButtonTypeEnum.URL]: <DescriptionOutlinedIcon />,
+  [ButtonTypeEnum.FLOW]: <FeaturedPlayListOutlinedIcon />,
+  [ButtonTypeEnum.QUICK_REPLY]: <QuestionAnswerOutlinedIcon />,
+};
 
 export const ButtonsComponentWithMarkdown: React.FC<{
   componentIndex: number;
@@ -17,7 +88,15 @@ export const ButtonsComponentWithMarkdown: React.FC<{
   templateLanguage: Languages | '';
   foundComponentButtons: ButtonsComponent;
   handleTextChange: (componentType: ComponentTypeEnum, value: string) => void;
+  handleAddButtonsComponent: (
+    btnType: ButtonTypeEnum,
+    text: string,
+    url?: string,
+    urlSubType?: ButtonURLSubTypeEnum
+  ) => void;
   components: ComponentType[];
+  items: ButtonType[];
+  setItems: (items: ButtonType[]) => void;
 }> = ({
   componentIndex,
   isComponentDisabled,
@@ -26,12 +105,15 @@ export const ButtonsComponentWithMarkdown: React.FC<{
   foundComponentButtons,
   handleTextChange,
   components,
+  items,
+  setItems,
 }) => {
   const [buttonsValue, setButtonsValue] = useState(
     foundComponentButtons && 'text' in foundComponentButtons
       ? foundComponentButtons?.text || ''
       : ''
   );
+
   //   const [isFocused, setIsFocused] = useState(false);
   //   const [uploadedFile, setUploadedFile] = useState<any>();
 
@@ -145,7 +227,7 @@ export const ButtonsComponentWithMarkdown: React.FC<{
             width: 'auto',
           }}
         /> */}
-        <DraggableButtonList />
+        <DraggableButtonList items={items} setItems={setItems} />
       </div>
     </div>
   );

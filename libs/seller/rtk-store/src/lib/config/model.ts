@@ -272,6 +272,7 @@ export enum ComponentTypeEnum {
 
 export enum ButtonTypeEnum {
   URL = 'URL',
+  FLOW = 'FLOW',
   QUICK_REPLY = 'QUICK_REPLY',
 }
 

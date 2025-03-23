@@ -181,9 +181,25 @@ export const TemplatePreview: React.FC<TemplatePreviewProps> = ({
 
           {/* Buttons Component - Add content check */}
           {buttonsComponent?.buttons?.length > 0 && (
-            <div className="template-preview-container-body-template-buttons">
-              {/* Render buttons here */}
-            </div>
+            <>
+              {buttonsComponent.buttons.map((button, index) => (
+                <div
+                  key={`button-${index}`} // Key should be on the parent container
+                  className="template-preview-container-body-template-buttons-wrapper"
+                >
+                  <div className="template-preview-container-body-template-buttons-button-divider"></div>
+                  <div className="primary-font-semibold template-preview-container-body-template-buttons-button-style">
+                    <CustomSvg
+                      svg={SHARED_SVGS.External_Link}
+                      width={20}
+                      height={20}
+                      colors={{ fill: '#1E855A' }}
+                    />
+                    <span>{button?.text}</span>
+                  </div>
+                </div>
+              ))}
+            </>
           )}
 
           {/* Fallback Message */}
