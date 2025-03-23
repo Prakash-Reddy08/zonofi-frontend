@@ -48,6 +48,9 @@ import QuestionAnswerOutlinedIcon from '@mui/icons-material/QuestionAnswerOutlin
 import FeaturedPlayListOutlinedIcon from '@mui/icons-material/FeaturedPlayListOutlined';
 import AddCircleOutlineIcon from '@mui/icons-material/AddCircleOutline';
 import ArrowForwardIosIcon from '@mui/icons-material/ArrowForwardIos';
+import { SHARED_SVGS } from '../../assets';
+import { CustomSvg } from '../../custom-svg/custom-svg';
+import { ZoSelect } from '@zonofi/zo-components';
 
 // Button type enums
 enum ButtonTypeEnum {
@@ -165,6 +168,43 @@ const SortableItem: React.FC<SortableItemProps> = ({
     });
   };
 
+  const handleButtonTypeChange = (event: SelectChangeEvent<ButtonTypeEnum>) => {
+    const newType = event.target.value as ButtonTypeEnum;
+
+    // Default values for different button types
+    let updatedItem: Partial<UIButtonType> = {
+      type: newType,
+    };
+
+    // Set appropriate defaults based on new type
+    if (newType === ButtonTypeEnum.URL) {
+      updatedItem.text =
+        ButtonURLSubTypeDisplayText[ButtonURLSubTypeEnum.VIEW_CATALOGUE];
+      updatedItem.url =
+        ButtonURLSubTypeURLTemplate[ButtonURLSubTypeEnum.VIEW_CATALOGUE];
+      updatedItem._metadata = {
+        ...item._metadata,
+        urlSubType: ButtonURLSubTypeEnum.VIEW_CATALOGUE,
+      };
+    } else if (newType === ButtonTypeEnum.QUICK_REPLY) {
+      updatedItem.text = 'Quick Reply';
+      updatedItem.url = undefined;
+      updatedItem._metadata = {
+        ...item._metadata,
+        urlSubType: undefined,
+      };
+    } else if (newType === ButtonTypeEnum.FLOW) {
+      updatedItem.text = 'Flow Button';
+      updatedItem.url = undefined;
+      updatedItem._metadata = {
+        ...item._metadata,
+        urlSubType: undefined,
+      };
+    }
+
+    onUpdate(item.id, updatedItem);
+  };
+
   const handleSubTypeChange = (
     event: SelectChangeEvent<ButtonURLSubTypeEnum>
   ) => {
@@ -194,59 +234,339 @@ const SortableItem: React.FC<SortableItemProps> = ({
     });
   };
 
+  const ButtonTypeOptions = [
+    { label: 'URL', value: ButtonTypeEnum.URL },
+    { label: 'FLOW', value: ButtonTypeEnum.FLOW },
+    { label: 'QUICk_REPLY', value: ButtonTypeEnum.QUICK_REPLY },
+  ];
+
   return (
-    <Box
+    // <Box
+    //   ref={setNodeRef}
+    //   style={style}
+    //   sx={{
+    //     mb: 2,
+    //   }}
+    // >
+    //   <Paper
+    //     elevation={0}
+    //     sx={{
+    //       p: 2,
+    //       borderRadius: 1,
+    //       border: '1px solid #E0E0E0',
+    //     }}
+    //   >
+    //     <Box sx={{ display: 'flex', alignItems: 'center' }}>
+    //       <Box {...attributes} {...listeners} sx={{ cursor: 'grab', mr: 1 }}>
+    //         <DragIndicatorIcon sx={{ color: 'text.secondary' }} />
+    //       </Box>
+
+    //       <Box sx={{ display: 'flex', alignItems: 'center', flexGrow: 1 }}>
+    //         {/* Replace text with dropdown for button type */}
+    //         <FormControl size="small" sx={{ minWidth: 120 }}>
+    //           <Select
+    //             value={item.type}
+    //             onChange={handleButtonTypeChange}
+    //             displayEmpty
+    //             variant="standard"
+    //             disableUnderline
+    //             sx={{
+    //               '& .MuiSelect-select': {
+    //                 display: 'flex',
+    //                 alignItems: 'center',
+    //                 pl: 0,
+    //               },
+    //             }}
+    //             renderValue={() => (
+    //               <Box sx={{ display: 'flex', alignItems: 'center' }}>
+    //                 {ButtonTypeIcons[item.type]}
+    //                 <Typography variant="body1" sx={{ ml: 1 }}>
+    //                   {ButtonTypeDisplayText[item.type]}
+    //                 </Typography>
+    //               </Box>
+    //             )}
+    //             MenuProps={{
+    //               PaperProps: {
+    //                 sx: {
+    //                   maxHeight: 200,
+    //                   width: 'auto',
+    //                   minWidth: 120,
+    //                 },
+    //               },
+    //             }}
+    //           >
+    //             {Object.values(ButtonTypeEnum).map((type) => (
+    //               <MenuItem key={type} value={type}>
+    //                 <Box sx={{ display: 'flex', alignItems: 'center' }}>
+    //                   {ButtonTypeIcons[type]}
+    //                   <Typography variant="body1" sx={{ ml: 1 }}>
+    //                     {ButtonTypeDisplayText[type]}
+    //                   </Typography>
+    //                 </Box>
+    //               </MenuItem>
+    //             ))}
+    //           </Select>
+    //         </FormControl>
+
+    //         {/* Display the button text next to the dropdown */}
+    //         <Typography variant="body1" sx={{ ml: 2 }}>
+    //           {item.text}
+    //         </Typography>
+    //       </Box>
+
+    //       <IconButton sx={{ ml: 'auto' }} onClick={toggleExpand}>
+    //         {isExpanded ? <KeyboardArrowUpIcon /> : <KeyboardArrowDownIcon />}
+    //       </IconButton>
+
+    //       <IconButton color="error" onClick={() => onDelete(item.id)}>
+    //         <DeleteOutlineIcon />
+    //       </IconButton>
+    //     </Box>
+
+    //     {isExpanded && (
+    //       <Box sx={{ mt: 2, ml: 4 }}>
+    //         {isURLType && (
+    //           <>
+    //             <FormControl fullWidth size="small" sx={{ mb: 2 }}>
+    //               <InputLabel id={`subtype-select-${item.id}`}>
+    //                 Button Type
+    //               </InputLabel>
+    //               <Select
+    //                 labelId={`subtype-select-${item.id}`}
+    //                 value={
+    //                   item._metadata?.urlSubType ||
+    //                   ButtonURLSubTypeEnum.VIEW_CATALOGUE
+    //                 }
+    //                 label="Button Type"
+    //                 onChange={handleSubTypeChange}
+    //               >
+    //                 {Object.values(ButtonURLSubTypeEnum).map((subType) => (
+    //                   <MenuItem key={subType} value={subType}>
+    //                     {ButtonURLSubTypeDisplayText[subType]}
+    //                   </MenuItem>
+    //                 ))}
+    //               </Select>
+    //             </FormControl>
+
+    //             {/* Show text field for custom buttons */}
+    //             {isCustomURL && (
+    //               <TextField
+    //                 fullWidth
+    //                 size="small"
+    //                 label="Button Text"
+    //                 value={item?.text}
+    //                 onChange={handleTextChange}
+    //                 sx={{ mb: 2 }}
+    //               />
+    //             )}
+
+    //             {/* URL field - read-only for predefined types, editable for custom */}
+    //             <TextField
+    //               fullWidth
+    //               size="small"
+    //               label="URL"
+    //               value={item.url || ''}
+    //               onChange={handleURLChange}
+    //               disabled={!isCustomURL}
+    //               InputProps={{
+    //                 startAdornment: (
+    //                   <InputAdornment position="start">
+    //                     <LinkIcon fontSize="small" />
+    //                   </InputAdornment>
+    //                 ),
+    //               }}
+    //             />
+    //           </>
+    //         )}
+
+    //         {/* For QUICK_REPLY type */}
+    //         {item.type === ButtonTypeEnum.QUICK_REPLY && (
+    //           <TextField
+    //             fullWidth
+    //             size="small"
+    //             label="Button Text"
+    //             value={item.text}
+    //             onChange={handleTextChange}
+    //           />
+    //         )}
+
+    //         {/* For FLOW type */}
+    //         {item.type === ButtonTypeEnum.FLOW && (
+    //           <TextField
+    //             fullWidth
+    //             size="small"
+    //             label="Button Text"
+    //             value={item.text}
+    //             onChange={handleTextChange}
+    //           />
+    //         )}
+    //       </Box>
+    //     )}
+    //   </Paper>
+    // </Box>
+    <div
       ref={setNodeRef}
-      style={style}
-      sx={{
-        mb: 2,
+      style={{
+        ...(style || {}),
       }}
     >
-      <Paper
-        elevation={0}
-        sx={{
-          p: 2,
-          borderRadius: 1,
-          border: '1px solid #E0E0E0',
+      <div
+        style={{
+          paddingBlock: '10px',
+          backgroundColor: 'white',
         }}
       >
-        <Box sx={{ display: 'flex', alignItems: 'center' }}>
-          <Box {...attributes} {...listeners} sx={{ cursor: 'grab', mr: 1 }}>
-            <DragIndicatorIcon sx={{ color: 'text.secondary' }} />
-          </Box>
+        <div
+          style={{
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+            width: '100%',
+          }}
+        >
+          <div
+            style={{
+              display: 'flex',
+              gap: '4px',
+              justifyContent: 'center',
+              alignItems: 'center',
+            }}
+          >
+            {/* Drag handle */}
+            <div
+              {...attributes}
+              {...listeners}
+              style={{ cursor: 'grab', marginRight: '8px' }}
+            >
+              <DragIndicatorIcon style={{ color: '#666' }} />
+            </div>
+            {/* Button type selector */}
+            <FormControl size="small" className="primary-font-regular">
+              <Select
+                value={item?.type}
+                onChange={handleButtonTypeChange}
+                displayEmpty
+                variant="standard"
+                disableUnderline
+                IconComponent={() => {
+                  return (
+                    <div
+                      style={{
+                        display: 'flex',
+                        justifyContent: 'center',
+                        alignItems: 'center',
+                        cursor: 'pointer',
+                      }}
+                    >
+                      <SHARED_SVGS.DownArrowComp width={16} height={16} />
+                    </div>
+                  );
+                }}
+                sx={{
+                  '& .MuiSelect-select': {
+                    justifyContent: 'center',
+                    alignItems: 'center',
+                    padding: '4px',
+                  },
+                }}
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  borderRadius: '4px',
+                  padding: '4px 8px',
+                  border: 'none',
+                  backgroundColor: '#F5F5F5',
+                }}
+                MenuProps={{
+                  PaperProps: {
+                    style: {
+                      maxHeight: 200,
+                      minWidth: 120,
+                    },
+                  },
+                }}
+              >
+                {Object.values(ButtonTypeEnum).map((type) => (
+                  <MenuItem key={type} value={type}>
+                    <div
+                      style={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        gap: '8px',
+                      }}
+                      className="primary-font-regular"
+                    >
+                      <span
+                        className="primary-font-regular"
+                        style={{
+                          fontSize: '14px',
+                          lineHeight: '20px',
+                          color: '#000000',
+                        }}
+                      >
+                        {ButtonTypeDisplayText[type]}
+                      </span>
+                    </div>
+                  </MenuItem>
+                ))}
+              </Select>
+            </FormControl>
+          </div>
 
-          <Box sx={{ display: 'flex', alignItems: 'center', flexGrow: 1 }}>
-            {ButtonTypeIcons[item.type]}
-            <Typography variant="body1" sx={{ ml: 1 }}>
-              {item.text}
-            </Typography>
-          </Box>
-
-          <IconButton sx={{ ml: 'auto' }} onClick={toggleExpand}>
-            {isExpanded ? <KeyboardArrowUpIcon /> : <KeyboardArrowDownIcon />}
-          </IconButton>
-
-          <IconButton color="error" onClick={() => onDelete(item.id)}>
-            <DeleteOutlineIcon />
-          </IconButton>
-        </Box>
+          {/* Delete button */}
+          <div
+            onClick={() => onDelete(item.id)}
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              cursor: 'pointer',
+            }}
+          >
+            <CustomSvg
+              svg={SHARED_SVGS.DeleteIconComponent}
+              width={20}
+              height={20}
+              colors={{ fill: '#DD360C' }}
+            />
+          </div>
+        </div>
 
         {isExpanded && (
-          <Box sx={{ mt: 2, ml: 4 }}>
+          <div style={{ marginTop: '16px', marginLeft: '32px' }}>
             {isURLType && (
               <>
-                <FormControl fullWidth size="small" sx={{ mb: 2 }}>
-                  <InputLabel id={`subtype-select-${item.id}`}>
-                    Button Type
-                  </InputLabel>
+                <FormControl
+                  fullWidth
+                  size="small"
+                  style={{ marginBottom: '16px' }}
+                >
                   <Select
-                    labelId={`subtype-select-${item.id}`}
                     value={
                       item._metadata?.urlSubType ||
                       ButtonURLSubTypeEnum.VIEW_CATALOGUE
                     }
-                    label="Button Type"
                     onChange={handleSubTypeChange}
+                    IconComponent={() => {
+                      return (
+                        <div
+                          style={{
+                            display: 'flex',
+                            justifyContent: 'center',
+                            alignItems: 'center',
+                            cursor: 'pointer',
+                          }}
+                        >
+                          <SHARED_SVGS.DownArrowComp width={16} height={16} />
+                        </div>
+                      );
+                    }}
+                    sx={{
+                      width: '100%',
+                      paddingRight: '12px',
+                      border: '1px solid #d9d9d9',
+                    }}
                   >
                     {Object.values(ButtonURLSubTypeEnum).map((subType) => (
                       <MenuItem key={subType} value={subType}>
@@ -256,62 +576,71 @@ const SortableItem: React.FC<SortableItemProps> = ({
                   </Select>
                 </FormControl>
 
-                {/* Show text field for custom buttons */}
                 {isCustomURL && (
                   <TextField
                     fullWidth
                     size="small"
-                    label="Button Text"
-                    value={item.text}
+                    value={item?.text}
                     onChange={handleTextChange}
-                    sx={{ mb: 2 }}
+                    sx={{ width: '100%' }}
                   />
                 )}
 
-                {/* URL field - read-only for predefined types, editable for custom */}
                 <TextField
                   fullWidth
                   size="small"
-                  label="URL"
                   value={item.url || ''}
                   onChange={handleURLChange}
                   disabled={!isCustomURL}
                   InputProps={{
                     startAdornment: (
-                      <InputAdornment position="start">
-                        <LinkIcon fontSize="small" />
-                      </InputAdornment>
+                      <div
+                        style={{
+                          display: 'flex',
+                          gap: '6px',
+                          alignItems: 'center',
+                        }}
+                      >
+                        <CustomSvg
+                          svg={SHARED_SVGS.link_url}
+                          width={16}
+                          height={16}
+                          colors={{ fill: '#000' }}
+                        />
+                        <div
+                          style={{
+                            height: '100%',
+                            width: '1px',
+                            backgroundColor: '#D9D9D9',
+                          }}
+                        />
+                      </div>
                     ),
+                  }}
+                  sx={{
+                    display: 'flex',
+                    gap: '6px',
+                    alignItems: 'center',
+                    width: '100%',
+                    paddingRight: '12px',
                   }}
                 />
               </>
             )}
 
-            {/* For QUICK_REPLY type */}
-            {item.type === ButtonTypeEnum.QUICK_REPLY && (
+            {(item.type === ButtonTypeEnum.QUICK_REPLY ||
+              item.type === ButtonTypeEnum.FLOW) && (
               <TextField
                 fullWidth
                 size="small"
-                label="Button Text"
                 value={item.text}
                 onChange={handleTextChange}
               />
             )}
-
-            {/* For FLOW type */}
-            {item.type === ButtonTypeEnum.FLOW && (
-              <TextField
-                fullWidth
-                size="small"
-                label="Button Text"
-                value={item.text}
-                onChange={handleTextChange}
-              />
-            )}
-          </Box>
+          </div>
         )}
-      </Paper>
-    </Box>
+      </div>
+    </div>
   );
 };
 
@@ -652,16 +981,34 @@ export const DraggableButtonList: React.FC<DraggableButtonListProps> = ({
           items={uiItems.map((item) => item.id)}
           strategy={verticalListSortingStrategy}
         >
-          <List sx={{ p: 0 }}>
-            {uiItems?.map((item) => (
-              <SortableItem
-                key={item.id}
-                item={item}
-                onUpdate={handleUpdateItem}
-                onDelete={handleDeleteItem}
-              />
+          <div
+            style={{
+              display: 'flex',
+              flexDirection: 'column',
+              gap: '8px',
+              width: '100%',
+            }}
+          >
+            {uiItems?.map((item, idx) => (
+              <>
+                <SortableItem
+                  key={item.id}
+                  item={item}
+                  onUpdate={handleUpdateItem}
+                  onDelete={handleDeleteItem}
+                />
+                {idx < uiItems?.length - 1 && (
+                  <div
+                    style={{
+                      width: '100%',
+                      height: '1px',
+                      backgroundColor: '#F0F0F0',
+                    }}
+                  />
+                )}
+              </>
             ))}
-          </List>
+          </div>
         </SortableContext>
       </DndContext>
     </Box>

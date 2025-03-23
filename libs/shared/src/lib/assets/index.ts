@@ -328,6 +328,7 @@ import InfoIconBlack from './svgs/InfoIcon-black.svg';
 import DefaultProduct from './svgs/default-product.svg';
 import NoResults from './svgs/no-results.svg';
 import DownArrow from './svgs/down-arrow.svg';
+import { ReactComponent as DownArrowComp } from './svgs/down-arrow.svg';
 import ArrowUpNew from './svgs/arrow-up-new.svg';
 import RefreshIconCampaign from './svgs/refresh-icon-campaign.svg';
 import MiscTagForCustomer from './svgs/miscTagForCustomer.svg';
@@ -410,6 +411,7 @@ import { ReactComponent as CampaignFilled } from './svgs/CampaignFilled.svg';
 import ChatBackground from './svgs/chat-background.svg';
 import { ReactComponent as TemplatePreviewBottom } from './svgs/template-preview-bottom.svg';
 import { ReactComponent as External_Link } from './svgs/External_Link.svg';
+import { ReactComponent as link_url } from './svgs/link_url.svg';
 
 export const SHARED_PNGS = {
   DefaultSize: DefaultSize,
@@ -529,6 +531,7 @@ export const SHARED_SVGS = {
   AddCircleBlueIconComp: AddCircleBlueIconComp,
   Warning: Warning,
   External_Link: External_Link,
+  link_url: link_url,
   CustomColumns,
   ConfigIconSVG,
   Email,
@@ -774,6 +777,7 @@ export const SHARED_SVGS = {
   DefaultProduct,
   NoResults,
   DownArrow,
+  DownArrowComp,
   ArrowUpNew,
   RefreshIconCampaign,
   MiscTagForCustomer,
