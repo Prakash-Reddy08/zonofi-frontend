@@ -9,23 +9,17 @@ import {
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import { isEmpty } from 'lodash';
-import {
-  AnimatedSearchBar,
-  GradientButton,
-  Strings,
-  ZONOAPPROUTES,
-  colors,
-  globalStyles,
-} from '@zonofi/zono-app';
-import { Text } from '../../common';
+import { AnimatedSearchBar, GradientButton, Text } from '../../common';
+import { useNavigation } from '@react-navigation/native';
+import { colors, globalStyles } from '../../styles';
+import { Strings } from '../../constants';
 
-interface FromInvoicesRequestViewProps {
-  navigation: any;
-}
+interface FromInvoicesRequestViewProps {}
 
 export const FromInvoicesRequestView: React.FC<
   FromInvoicesRequestViewProps
-> = ({ navigation }) => {
+> = () => {
+  const navigation = useNavigation();
   useEffect(() => {
     dispatch(updateAllSelectedItem({}));
   }, []);
@@ -40,6 +34,7 @@ export const FromInvoicesRequestView: React.FC<
   const allSelectedItems = useAppSelector(getAllSelectedItems);
 
   const handleContinuePress = () => {
+    //@ts-ignore
     navigation.navigate(ZONOAPPROUTES.PAYMENT_FROM_INVOICES_SCREEN, {
       data: allSelectedItems,
     });

@@ -4,28 +4,21 @@ import { Invoice } from '@zonofi/seller-rtk-store';
 import { PaymentDetailSection } from './payment-detail-section';
 import { isEmpty } from 'lodash';
 import { QRCodeList } from './qr-code-list';
-import {
-  AnimatedTextInput,
-  GradientButton,
-  InputKeyboardType,
-  QRManageSelectionModal,
-  Strings,
-  colors,
-  formatToIndianCurrency,
-  globalStyles,
-  usePaymentRequest,
-} from '@zonofi/zono-app';
-import { Text } from '../../common';
+import { AnimatedTextInput, GradientButton, Text } from '../../common';
+import { colors, globalStyles } from '../../styles';
+import { Strings } from '../../constants';
+import { formatToIndianCurrency } from '../../helpers';
+import { InputKeyboardType } from '../../types';
+import { QRManageSelectionModal } from './qa-manage-modal';
+import { usePaymentRequest } from '../../hooks';
 
 interface PaymentRequestViewProps {
-  navigation: any;
   onAddNewQRPress?: () => void;
   allItems?: Invoice[];
   screen?: string;
 }
 
 export const PaymentRequestView: React.FC<PaymentRequestViewProps> = ({
-  navigation,
   onAddNewQRPress,
   allItems,
   screen,
