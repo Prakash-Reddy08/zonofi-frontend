@@ -47,9 +47,20 @@ export const SelectInvoice: React.FC<SelectInvoiceProps> = ({
     let tempPaymentAmount = formData?.amountPaid;
     let temp = listOfInvoices?.map((invoice) => {
       let outstandingAmount = invoice?.invoiceAmount - invoice?.paidAmount;
-      let remainingAmount = outstandingAmount - tempPaymentAmount;
-      let adjustedAmount = outstandingAmount - remainingAmount;
-      tempPaymentAmount = tempPaymentAmount - adjustedAmount;
+      let remainingAmount = 0;
+      let adjustedAmount = 0;
+      if (tempPaymentAmount === 0) {
+        adjustedAmount = 0;
+        remainingAmount = outstandingAmount;
+      } else if (outstandingAmount <= tempPaymentAmount) {
+        remainingAmount = 0;
+        adjustedAmount = outstandingAmount - remainingAmount;
+        tempPaymentAmount = tempPaymentAmount - adjustedAmount;
+      } else if (outstandingAmount > tempPaymentAmount) {
+        remainingAmount = outstandingAmount - tempPaymentAmount;
+        adjustedAmount = outstandingAmount - remainingAmount;
+        tempPaymentAmount = tempPaymentAmount - adjustedAmount;
+      }
       return {
         ...invoice,
         outstandingAmount,
@@ -199,15 +210,11 @@ export const SelectInvoice: React.FC<SelectInvoiceProps> = ({
                       Adjusted Amount:{' '}
                       {getFormattedAmount(invoice?.adjustedAmount)}
                     </span>
-                    {invoice?.remainingAmount !== 0 && (
-                      <>
-                        <div className="dot" />
-                        <span>
-                          Remaining Balance:{' '}
-                          {getFormattedAmount(invoice?.remainingAmount)}
-                        </span>
-                      </>
-                    )}
+                    <div className="dot" />
+                    <span>
+                      Remaining Balance:{' '}
+                      {getFormattedAmount(invoice?.remainingAmount)}
+                    </span>
                   </div>
                 )}
               </div>

@@ -11,6 +11,7 @@ interface Props {
   startDate: Date | null;
   setVoucherStartDate: (date: Date) => void;
   setCustomerStartDate: (date: Date) => void;
+  setVoucherCustomerStartDate: (date: Date) => void;
   setProductStartDate: (date: Date) => void;
   customerStartDate: Date | null;
   voucherCustomerStartDate: Date | null;
@@ -34,6 +35,7 @@ const TallyConfiguration: React.FC<Props> = ({
   setProductStartDate,
   setVoucherStartDate,
   setCustomerStartDate,
+  setVoucherCustomerStartDate,
   customerStartDate,
   voucherCustomerStartDate,
   productStartDate,
@@ -212,7 +214,7 @@ const TallyConfiguration: React.FC<Props> = ({
                   selected={voucherCustomerStartDate}
                   onChange={(date: Date | null) => {
                     if (date) {
-                      setCustomerStartDate(date);
+                      setVoucherCustomerStartDate(date);
                       onChangeVal(
                         'voucherCustomerStartDate',
                         moment(date).format('YYYYMMDD')
@@ -266,9 +268,9 @@ const TallyConfiguration: React.FC<Props> = ({
                   <input
                     type="checkbox"
                     checked={config.isCustomerMaster}
-                    onChange={(e) =>
-                      onChangeVal('isCustomerMaster', e.target.checked)
-                    }
+                    onChange={(e) => {
+                      onChangeVal('isCustomerMaster', e.target.checked);
+                    }}
                   />
                   Customer Data
                 </label>
@@ -276,12 +278,13 @@ const TallyConfiguration: React.FC<Props> = ({
                   <input
                     type="checkbox"
                     checked={config.isVoucherCustomerMaster}
-                    onChange={(e) =>
-                      onChangeVal('isVoucherCustomerMaster', e.target.checked)
-                    }
+                    onChange={(e) => {
+                      onChangeVal('isVoucherCustomerMaster', e.target.checked);
+                    }}
                   />
                   Vouchers Customers Data
                 </label>
+
                 <label>
                   <input
                     type="checkbox"

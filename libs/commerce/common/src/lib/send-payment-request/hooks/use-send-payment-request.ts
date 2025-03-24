@@ -102,6 +102,10 @@ export const useSendPaymentRequest = (props: SendPaymentRequestProps) => {
   const workspaceId = useAppSelector(getWorkspaceId);
   const actionDrawer = useAppSelector(getChatActionDrawer);
   const currentChannel = useAppSelector(getCurrentChannel);
+  const [selectedQrDetails, setSelectedQrDetails] = useState({
+    qrCodeUrl: '',
+    upiName: '' ,
+  })
   const { open } = actionDrawer;
 
   const [toastMsg, setToastMsg] = useState<TostMsg>({
@@ -117,6 +121,8 @@ export const useSendPaymentRequest = (props: SendPaymentRequestProps) => {
   const [deleteBankAccountReq, deleteBankAccountRes] =
     useLazyDeleteBankAccountQuery();
   const [deleteUpiIdReq, deleteUpiIdRes] = useLazyDeleteUpiIdQuery();
+  
+  const [openQrCodeModal, setOpenQrCodeModal] = useState(false)
 
   const { type } = currentChannelRes || {};
   const isIssue = type === ChannelTypeEnum.ISSUETHREAD;
@@ -153,6 +159,7 @@ export const useSendPaymentRequest = (props: SendPaymentRequestProps) => {
       id: x?.id,
       name: x?.upiAccountHolderName,
       upiId: x?.upiId,
+      qrCodeUrl: x?.qrCodeUrl
     })) || [];
 
   // Extracting Bank Accounts
@@ -206,7 +213,7 @@ export const useSendPaymentRequest = (props: SendPaymentRequestProps) => {
     const sentPaymentRequestPayload = !_.isUndefined(customerDetails?.invoices)
       ? customerDetails?.invoices
       : selectedInvoices?.map((item) => ({
-          amount: item.invoiceAmount,
+          amount: item.invoiceAmount - item.paidAmount,
           inviteId: item.inviteId,
           invoiceId: item.id,
           docNumber: item.docNumber,
@@ -274,7 +281,7 @@ export const useSendPaymentRequest = (props: SendPaymentRequestProps) => {
         note,
       },
     };
-    onPublishMessage(MessageType.PAYMENT, data, '', true, onCloseActionDrawer);
+    onPublishMessage(MessageType.PAYMENT, data, 'Payment Request', true, onCloseActionDrawer);
   };
 
   const tabs = [
@@ -323,8 +330,15 @@ export const useSendPaymentRequest = (props: SendPaymentRequestProps) => {
   const upiActions = [
     {
       text: 'View',
-      icon: SHARED_SVGS.EyeSvg,
-      onClick: (id) => {},
+      icon: SHARED_SVGS.blackEyeSvg,
+      onClick: (id) => {
+        setOpenQrCodeModal(true)
+        const selectedUpi = upiAccounts?.find((x) => x?.id === id)
+        setSelectedQrDetails({
+          upiName: selectedUpi?.name ?? '',
+          qrCodeUrl: selectedUpi?.qrCodeUrl ?? ''
+        })
+      },
     },
     {
       text: 'Edit',
@@ -420,5 +434,8 @@ export const useSendPaymentRequest = (props: SendPaymentRequestProps) => {
     setFromInvoices,
     setEditDetails,
     editDetails,
+    openQrCodeModal, 
+    setOpenQrCodeModal,
+    selectedQrDetails
   };
 };

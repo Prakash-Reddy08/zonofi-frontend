@@ -1,13 +1,4 @@
 import { ProductVariants } from '../products';
-interface Translations {
-  createdAt: string;
-  updatedAt: string;
-  languageCode: string;
-  name: string;
-  categoryCode: string;
-  description: string;
-  id: number;
-}
 
 export interface Children {
   categoryCode: string;
@@ -17,18 +8,6 @@ export interface Children {
   parentId: number;
   description: string;
   productsCount: number;
-}
-
-interface Parent {
-  createdAt: string;
-  updatedAt: string;
-  isRoot: boolean;
-  position: number;
-  isPrivate: boolean;
-  filters: never[];
-  inheritFilters: boolean;
-  id: number;
-  channelId: number;
 }
 
 export interface Categories {
@@ -44,16 +23,15 @@ export interface Categories {
   featuredAsset: null;
   name: string;
   categoryCode: string;
-  // translations: Translations[];
   parentId: number;
   description: string;
-  children: Children[];
+  children: Categories[];
   productsCount: number;
 }
 
 export interface CategoriesResponse {
   individualCategories: Categories[];
-  categories?: Children[];
+  categories: Categories[];
   categoriesCount: number;
   pageNo: number;
   sortOrder: string;

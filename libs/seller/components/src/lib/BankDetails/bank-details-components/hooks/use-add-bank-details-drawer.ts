@@ -48,6 +48,7 @@ const addUpiIdsDataInitialState: UpiIds = {
     name: 'ALL',
     label: 'ALL',
   },
+  qrCodeUrl: '',
 };
 
 const validationResultInitialState: ValidationResult = {
@@ -139,23 +140,23 @@ export const useAddBankDetailsDrawer = ({
       const file = bankDetailsState?.addUpiIdsData?.qrCodeImage;
       const response = await uploadDocument({
         workspaceId: workspaceId,
-        documentType: 'upiQR',
+        documentType: 'payment',
         entityId: id,
-        mimeType: file?.type,
-        subType: 'qrCode',
-        sequenceNo: '1',
+        mimeType: file?.file?.type,
+        subType: 'qr_code',
       }).unwrap();
 
       await UploadToS3(response?.presignedUrl, {
-        uri: file.name?.toString(),
-        type: file?.type,
+        uri: file?.uri.toString(),
+        type: file?.file?.type,
       });
+      const urlObject = new URL(response?.presignedUrl);
 
       await createUpiIdReq({
         body: {
           workspaceId: workspaceId,
           id: id,
-          docs: response?.presignedUrl, // Single file URL
+          docs: urlObject?.pathname?.substring(1),
         },
         params: {
           sellerWorkspaceId: workspaceId,
@@ -550,18 +551,20 @@ export const useAddBankDetailsDrawer = ({
   };
 
   const onQRCodeImageUpload = () => {
-    getDocumentAsync({ type: 'image/*' }).then((result) => {
-      if (result) {
-        const file = result?.output?.[0]?.file;
-        setBankDetailsState((prev) => ({
-          ...prev,
-          addUpiIdsData: {
-            ...prev.addUpiIdsData,
-            qrCodeImage: file,
-          },
-        }));
+    getDocumentAsync({ type: 'image/jpeg, image/png, image/jpg' }).then(
+      (result) => {
+        if (result) {
+          const file = result?.output?.[0];
+          setBankDetailsState((prev) => ({
+            ...prev,
+            addUpiIdsData: {
+              ...prev.addUpiIdsData,
+              qrCodeImage: file,
+            },
+          }));
+        }
       }
-    });
+    );
   };
 
   const dropdownItems = useMemo(
@@ -585,7 +588,11 @@ export const useAddBankDetailsDrawer = ({
   }, [getCFAList, workspaceId]);
 
   useEffect(() => {
-    if (cfaResponse.isSuccess) {
+    console.log('bankDetailsState: ', bankDetailsState);
+  }, [bankDetailsState]);
+
+  useEffect(() => {
+    if (cfaResponse?.isSuccess) {
       const allOption: CFAOption = { name: 'All CFAs', label: 'ALL' };
       const options = cfaResponse?.data?.cfas.map((cfa) => {
         return {
@@ -621,8 +628,10 @@ export const useAddBankDetailsDrawer = ({
           bankName: getOneAccountRes?.data?.bankName || '',
           // isDefaultBankAccount: getOneAccountRes?.data?.isDefault || false,
           cfa: {
-            name: getOneAccountRes?.data?.cfaCode,
-            label: getOneAccountRes?.data?.fulfillmentLocation?.cityName,
+            name: getOneAccountRes?.data?.cfaCode || 'ALL',
+            label:
+              getOneAccountRes?.data?.fulfillmentLocation?.supplierName ||
+              'ALL',
           },
           notificationType: getOneAccountRes?.data?.paymentNotificationtype,
         };
@@ -640,10 +649,13 @@ export const useAddBankDetailsDrawer = ({
           upiHolderName: getOneAccountRes?.data?.upiAccountHolderName || '',
           // isDefaultUpi: getOneAccountRes?.data?.isDefault || false,
           cfa: {
-            name: getOneAccountRes?.data?.cfaCode,
-            label: getOneAccountRes?.data?.fulfillmentLocation?.cityName,
+            name: getOneAccountRes?.data?.cfaCode || 'ALL',
+            label:
+              getOneAccountRes?.data?.fulfillmentLocation?.supplierName ||
+              'ALL',
           },
           notificationType: getOneAccountRes?.data?.paymentNotificationtype,
+          qrCodeUrl: getOneAccountRes?.data?.docs,
         };
         onDetailsChange({
           addBankAccountDrawerOpen: false,
@@ -689,7 +701,7 @@ export const useAddBankDetailsDrawer = ({
 
   useEffect(() => {
     if (createBankAccountRes?.isSuccess) {
-      setSuccessToast({
+      setSuccessToast?.({
         toastMessage: editDetails?.id
           ? 'Bank Account Updated Successfully'
           : 'Bank Account Added Successfully',
@@ -704,7 +716,7 @@ export const useAddBankDetailsDrawer = ({
   useEffect(() => {
     if (createUpiIdRes?.isSuccess) {
       uploadFileToS3(createUpiIdRes?.data?.id);
-      setSuccessToast({
+      setSuccessToast?.({
         toastMessage: editDetails?.id
           ? 'UPI ID Updated Successfully'
           : 'UPI ID Added Successfully',

@@ -17,6 +17,11 @@ interface Order {
   skuCount: number;
   syncType: string;
   status: string;
+  lines?: OrderLine[];
+}
+
+interface OrderLine{
+  id: number;
 }
 
 export const SalesOrder: React.FC = () => {
@@ -64,21 +69,28 @@ export const SalesOrder: React.FC = () => {
   useEffect(() => {
     const fetchSalesOrderData = async () => {
       if (!selectedTimestamp || !erpSystemCode) return;
-
+  
       setLoading(true);
       // @ts-ignore
       const data: Order[] = await window.electron.getSalesData(
         selectedTimestamp,
         erpSystemCode
       );
-      console.log('data', data);
-
-      setOrders(data);
+  
+      const updatedOrders = data.map(order => ({
+        ...order,
+        skuCount: order.lines?.length || 0,
+      }));
+  
+      console.log('Updated Orders:', updatedOrders);
+  
+      setOrders(updatedOrders);
       setLoading(false);
     };
-
+  
     fetchSalesOrderData();
   }, [selectedTimestamp, erpSystemCode]);
+  
 
   const handleDropdownChange = (
     event: React.ChangeEvent<HTMLSelectElement>
@@ -172,8 +184,8 @@ export const SalesOrder: React.FC = () => {
                 <tr>
                   <th>S.No</th>
                   <th>Order Number</th>
-                  <th>State</th>
-                  <th>Total Quantity</th>
+                  <th>Order Status</th>
+                  {/* <th>Total Quantity</th> */}
                   <th>Discount (₹)</th>
                   <th>SKU Count</th>
                   <th>Status</th>
@@ -185,7 +197,7 @@ export const SalesOrder: React.FC = () => {
                     <td>{index + 1}</td>
                     <td>{order.refOrderNumber}</td>
                     <td>{order.state}</td>
-                    <td>{order.totalQuantity}</td>
+                    {/* <td>{order.totalQuantity}</td> */}
                     <td>₹{order.discount?.toFixed(2) || "0.00"}</td>
                     <td>{order.skuCount}</td>
                     <td

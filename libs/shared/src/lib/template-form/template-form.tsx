@@ -37,6 +37,9 @@ import { shallowEqual } from 'react-redux';
 import { ZoInputText, ZoInputTextArea, ZoSelect } from '@zonofi/zo-components';
 import { SHARED_SVGS } from '../assets';
 import { HeaderComponentWithMarkdown } from './component/HeaderComoponentWithMarkdown';
+import { FooterComponentWithMarkdown } from './component/FooterComponentWithMarkdown';
+import { FileUploadOutput } from '@zonofi/common';
+import { ButtonsComponentWithMarkdown } from './component/ButtonsComponentWithMarkdown';
 
 interface TemplateFormProps {
   wabaTemplateDrawer: {
@@ -50,16 +53,20 @@ interface TemplateFormProps {
   templateItemData?: any;
   headerMedia: {
     url: string;
-    type: 'image' | 'video' | 'document';
+    type: File['type'];
     file: File | null;
   } | null;
   setHeaderMedia: React.Dispatch<
     React.SetStateAction<{
       url: string;
-      type: 'image' | 'video' | 'document';
+      type: File['type'];
       file: File | null;
     } | null>
   >;
+  uploadedFile: FileUploadOutput | any | undefined;
+  setUploadedFile: (files: FileUploadOutput | any | undefined) => void;
+  isFileLoading: boolean;
+  setIsFileLoading: (arg: boolean) => void;
 }
 
 enum ComponentTypeEnum {
@@ -71,14 +78,53 @@ enum ComponentTypeEnum {
 
 enum ButtonTypeEnum {
   URL = 'URL',
+  FLOW = 'FLOW',
   QUICK_REPLY = 'QUICK_REPLY',
 }
+
+// New enum for URL button subtypes
+enum ButtonURLSubTypeEnum {
+  VIEW_CATALOGUE = 'view_catalogue',
+  VIEW_PRODUCT = 'view_product',
+  VIEW_ORDER = 'view_order',
+  VIEW_CAMPAIGN = 'view_campaign',
+  REORDER = 'reorder',
+  CUSTOM_URL = 'custom_url',
+}
+
+// Mapping from subtype to display text
+const ButtonURLSubTypeDisplayText: Record<ButtonURLSubTypeEnum, string> = {
+  [ButtonURLSubTypeEnum.VIEW_CATALOGUE]: 'View Catalogue',
+  [ButtonURLSubTypeEnum.VIEW_PRODUCT]: 'View Product',
+  [ButtonURLSubTypeEnum.VIEW_ORDER]: 'View Order',
+  [ButtonURLSubTypeEnum.VIEW_CAMPAIGN]: 'View Campaign',
+  [ButtonURLSubTypeEnum.REORDER]: 'Reorder',
+  [ButtonURLSubTypeEnum.CUSTOM_URL]: 'Custom URL',
+};
+
+// Mapping from subtype to URL template
+// These URLs use variables in {{variable_name}} format
+const ButtonURLSubTypeURLTemplate: Record<ButtonURLSubTypeEnum, string> = {
+  [ButtonURLSubTypeEnum.VIEW_CATALOGUE]:
+    'app-qa.zono.digital/{{view_catalogue}}',
+  [ButtonURLSubTypeEnum.VIEW_PRODUCT]: 'app-qa.zono.digital/{{view_product}}',
+  [ButtonURLSubTypeEnum.VIEW_ORDER]: 'app-qa.zono.digital/{{view_order}}',
+  [ButtonURLSubTypeEnum.VIEW_CAMPAIGN]: 'app-qa.zono.digital/{{view_campaign}}',
+  [ButtonURLSubTypeEnum.REORDER]: 'app-qa.zono.digital/{{reorder}}',
+  [ButtonURLSubTypeEnum.CUSTOM_URL]: '', // Empty for custom URL as it will be provided by user
+};
 
 interface ButtonType {
   type: ButtonTypeEnum;
   text: string;
   url?: string;
   example?: string[];
+
+  // For internal use
+  _metadata?: {
+    urlSubType?: ButtonURLSubTypeEnum;
+    isExpanded?: boolean;
+  };
 }
 
 interface BodyComponent {
@@ -138,11 +184,18 @@ export const TemplateForm: React.FC<TemplateFormProps> = ({
   templateItemData,
   headerMedia,
   setHeaderMedia,
+  uploadedFile,
+  setUploadedFile,
+  isFileLoading,
+  setIsFileLoading,
 }) => {
   const [headerUrl, setHeaderUrl] = useState<string | null>(null);
   const [newButtonText, setNewButtonText] = useState<string | null>(null);
   const [newButtonType, setNewButtonType] = useState<string | null>(null);
   const [newButtonUrl, setNewButtonUrl] = useState<string | null>(null);
+
+  // Add state for draggable items
+  const [draggableItems, setDraggableItems] = useState<ButtonType[]>([]);
 
   const templateName = useAppSelector(getTemplateName);
   const templateLanguage = useAppSelector(getTemplateLanguage);
@@ -185,6 +238,69 @@ export const TemplateForm: React.FC<TemplateFormProps> = ({
     dispatch(updateTemplateComponents(updatedComponents));
   };
 
+  const handleAddFooterComponent = (value: string) => {
+    const newComponent = {
+      type: ComponentTypeEnum.FOOTER,
+      text: value,
+    } as FooterComponent;
+
+    const updatedComponents = [...components, newComponent] as ComponentType[];
+
+    dispatch(updateTemplateComponents(updatedComponents));
+  };
+
+  // In your parent component (TemplateForm)
+  const handleAddButtonsComponent = (
+    btnType: ButtonTypeEnum,
+    text: string,
+    url?: string,
+    urlSubType?: ButtonURLSubTypeEnum
+  ) => {
+    // Create the new button object WITHOUT id
+    const newButton: ButtonType = {
+      type: btnType,
+      text: text,
+      ...(btnType === ButtonTypeEnum.URL && { url }),
+      example:
+        urlSubType && urlSubType !== ButtonURLSubTypeEnum.CUSTOM_URL
+          ? [`{{${urlSubType}}`]
+          : [],
+      _metadata: {
+        urlSubType,
+        isExpanded: true,
+      },
+    };
+
+    // Check if BUTTONS component already exists
+    const buttonsComponentExists = components.some(
+      (component) => component?.type === ComponentTypeEnum.BUTTONS
+    );
+
+    let updatedComponents;
+
+    if (buttonsComponentExists) {
+      // Update existing BUTTONS component
+      updatedComponents = components.map((component) => {
+        if (component?.type === ComponentTypeEnum.BUTTONS) {
+          return {
+            ...component,
+            buttons: [...(component.buttons || []), newButton],
+          };
+        }
+        return component;
+      });
+    } else {
+      // Create a new BUTTONS component
+      const newButtonsComponent = {
+        type: ComponentTypeEnum.BUTTONS,
+        buttons: [newButton],
+      } as ButtonsComponent;
+      updatedComponents = [...components, newButtonsComponent];
+    }
+
+    dispatch(updateTemplateComponents(updatedComponents));
+  };
+
   const handleComponentChange = (
     componentType: ComponentTypeEnum,
     field: string,
@@ -203,8 +319,22 @@ export const TemplateForm: React.FC<TemplateFormProps> = ({
       const updatedComponents = components?.map((component, index) => {
         if (component?.type === componentType) {
           return {
-            ...component,
-            [field]: value,
+            ...(componentType === ComponentTypeEnum.HEADER
+              ? ({
+                  ...(field === 'text'
+                    ? { ...component, format: 'TEXT', text: `${value}` }
+                    : field === 'format'
+                    ? {
+                        ...component,
+                        format: value as HeaderComponent['format'],
+                        example: { header_handle: [] },
+                      }
+                    : {
+                        ...component,
+                        example: { header_handle: [`${value}`] },
+                      }),
+                } as HeaderComponent)
+              : { ...component, [field]: value }),
           };
         }
         return component;
@@ -212,10 +342,40 @@ export const TemplateForm: React.FC<TemplateFormProps> = ({
       dispatch(updateTemplateComponents(updatedComponents));
     } else {
       if (field === 'text' && typeof value === 'string') {
-        handleAddHeaderComponent('TEXT', value);
+        componentType === ComponentTypeEnum.HEADER
+          ? handleAddHeaderComponent('TEXT', value)
+          : handleAddFooterComponent(value);
       } else {
-        handleAddHeaderComponent('IMAGE', value);
+        handleAddHeaderComponent(value as HeaderComponent['format'], '');
       }
+    }
+  };
+
+  // Handle items change
+  const handleItemsChange = (newItems: ButtonType[]) => {
+    const buttons = newItems.map(({ _metadata, ...rest }) => ({
+      ...rest,
+      _metadata: {
+        urlSubType: _metadata?.urlSubType,
+      },
+    }));
+
+    const existingButtonsIndex = components.findIndex(
+      (c) => c.type === ComponentTypeEnum.BUTTONS
+    );
+
+    if (existingButtonsIndex >= 0) {
+      const updatedComponents = components.map((c, index) =>
+        index === existingButtonsIndex ? { ...c, buttons } : c
+      );
+      dispatch(updateTemplateComponents(updatedComponents));
+    } else {
+      dispatch(
+        updateTemplateComponents([
+          ...components,
+          { type: ComponentTypeEnum.BUTTONS, buttons },
+        ])
+      );
     }
   };
 
@@ -233,11 +393,8 @@ export const TemplateForm: React.FC<TemplateFormProps> = ({
     handleComponentChange(componentType, 'example', value);
   };
 
-  const handleFormatChange = (
-    componentType: ComponentTypeEnum,
-    value: string
-  ) => {
-    handleComponentChange(componentType, 'format', value);
+  const handleFormatChange = (value: HeaderComponent['format']) => {
+    handleComponentChange(ComponentTypeEnum.HEADER, 'format', value);
   };
 
   const handleBodyExampleChange = (exampleIndex: number, value: string) => {
@@ -295,16 +452,15 @@ export const TemplateForm: React.FC<TemplateFormProps> = ({
     dispatch(updateTemplateComponents(updatedComponents));
   };
 
-  const handleHeaderExampleChange = (exampleIndex: number, value: string) => {
+  const handleHeaderExampleChange = (value: string) => {
     const updatedComponents = components?.map((component) => {
       if (component?.type === ComponentTypeEnum.HEADER) {
-        const currentExamples = component.example?.header_handle || [];
+        const currentExample = component.example?.header_handle?.[0] || [];
         return {
           ...component,
           example: {
-            header_handle: currentExamples.map((text, j) =>
-              j === exampleIndex ? value : text
-            ),
+            header_handle:
+              currentExample === value ? [currentExample] : [value],
           },
         };
       }
@@ -316,11 +472,10 @@ export const TemplateForm: React.FC<TemplateFormProps> = ({
   const addHeaderExample = (value: string) => {
     const updatedComponents = components?.map((component) => {
       if (component?.type === ComponentTypeEnum.HEADER) {
-        const currentExamples = component.example?.header_handle || [];
         return {
           ...component,
           example: {
-            header_handle: [...currentExamples, value],
+            header_handle: [value],
           },
         };
       }
@@ -329,15 +484,13 @@ export const TemplateForm: React.FC<TemplateFormProps> = ({
     dispatch(updateTemplateComponents(updatedComponents));
   };
 
-  const removeHeaderExample = (exampleIndex: number) => {
+  const removeHeaderExample = () => {
     const updatedComponents = components?.map((component) => {
       if (component?.type === ComponentTypeEnum.HEADER) {
         return {
           ...component,
           example: {
-            header_handle: (component?.example?.header_handle || []).filter(
-              (_, i) => i !== exampleIndex
-            ),
+            header_handle: [],
           },
         };
       }
@@ -464,6 +617,29 @@ export const TemplateForm: React.FC<TemplateFormProps> = ({
   };
 
   useEffect(() => {
+    const buttonsComponent = components.find(
+      (c) => c.type === ComponentTypeEnum.BUTTONS
+    ) as ButtonsComponent | undefined;
+
+    // Generate temporary IDs for existing buttons
+    const itemsWithIds =
+      buttonsComponent?.buttons.map((b) => ({
+        ...b,
+        id: crypto.randomUUID(),
+      })) || [];
+
+    setDraggableItems(itemsWithIds);
+  }, [components]);
+
+  useEffect(() => {
+    if (uploadedFile && uploadedFile?.uri) {
+      handleURLChange(ComponentTypeEnum.HEADER, {
+        header_handle: [uploadedFile?.uri],
+      });
+    }
+  }, [uploadedFile]);
+
+  useEffect(() => {
     console.log('addBodyExample called : New Component : ', components);
   }, [addBodyExample]);
 
@@ -485,7 +661,14 @@ export const TemplateForm: React.FC<TemplateFormProps> = ({
     // Handle BUTTONS component
     if (type === 'buttons' && component?.type === ComponentTypeEnum.BUTTONS) {
       if (buttonIndex !== undefined && component?.buttons?.[buttonIndex]) {
-        return component?.buttons?.[buttonIndex]?.example || [];
+        const button = component.buttons[buttonIndex];
+        if (
+          button.type === ButtonTypeEnum.URL &&
+          button._metadata?.urlSubType
+        ) {
+          return button.example || [];
+        }
+        return button?.example || [];
       }
       return [];
     }
@@ -494,35 +677,16 @@ export const TemplateForm: React.FC<TemplateFormProps> = ({
     return [];
   };
 
-  const handleFileUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
-    if (!event.target.files?.[0]) return;
-
-    const file = event.target.files[0];
-    const fileType = file.type.split('/')[0]; // 'image', 'video', etc.
-    const validTypes = ['image', 'video', 'application'];
-
-    if (!validTypes.includes(fileType)) {
-      alert('Unsupported file type');
-      return;
-    }
-
-    const fileUrl = URL.createObjectURL(file);
-
-    setHeaderMedia({
-      url: fileUrl,
-      type: fileType as 'image' | 'video' | 'document',
-      file,
-    });
-
-    // Update your components state
+  // Update your url link.
+  const handleFileUpload = async () => {
     handleURLChange(ComponentTypeEnum.HEADER, {
-      header_handle: [fileUrl],
+      header_handle: [uploadedFile?.uri],
     });
   };
 
-  const foundComponentButton = useMemo(() => {
+  const foundComponentButtons = useMemo(() => {
     return components.find((c) => c.type === ComponentTypeEnum.BUTTONS);
-  }, [components]);
+  }, [components]) as ButtonsComponent;
 
   const foundComponentBody = useMemo(() => {
     return components.find(
@@ -538,7 +702,7 @@ export const TemplateForm: React.FC<TemplateFormProps> = ({
 
   const foundComponentFooter = useMemo(() => {
     return components.find((c) => c.type === ComponentTypeEnum.FOOTER);
-  }, [components]);
+  }, [components]) as FooterComponent;
 
   // 4. Cleanup Blob URLs when component unmounts
   useEffect(() => {
@@ -876,23 +1040,6 @@ export const TemplateForm: React.FC<TemplateFormProps> = ({
           </div>
         </div>
 
-        {/* Body Component */}
-        <BodyComponentWithMarkdown
-          componentIndex={components.findIndex(
-            (c) => c.type === ComponentTypeEnum.BODY
-          )}
-          isComponentDisabled={isComponentDisabled}
-          isViewMode={isViewMode}
-          templateLanguage={templateLanguage}
-          foundComponentBody={foundComponentBody}
-          handleTextChange={handleTextChange}
-          handleBodyExampleChange={handleBodyExampleChange}
-          addBodyExample={addBodyExample}
-          removeBodyExample={removeBodyExample}
-          getExamples={getExamples}
-          components={components}
-        />
-
         {/* Header Component */}
         <HeaderComponentWithMarkdown
           componentIndex={components.findIndex(
@@ -908,8 +1055,31 @@ export const TemplateForm: React.FC<TemplateFormProps> = ({
           removeHeaderExample={removeHeaderExample}
           getExamples={getExamples}
           components={components}
+          handleHeaderFormatChange={handleFormatChange}
           handleFileUpload={handleFileUpload}
           handleURLChange={handleURLChange}
+          uploadedFile={uploadedFile}
+          setUploadedFile={setUploadedFile}
+          isFileLoading={isFileLoading}
+          setIsFileLoading={setIsFileLoading}
+          setHeaderMedia={setHeaderMedia}
+        />
+
+        {/* Body Component */}
+        <BodyComponentWithMarkdown
+          componentIndex={components.findIndex(
+            (c) => c.type === ComponentTypeEnum.BODY
+          )}
+          isComponentDisabled={isComponentDisabled}
+          isViewMode={isViewMode}
+          templateLanguage={templateLanguage}
+          foundComponentBody={foundComponentBody}
+          handleTextChange={handleTextChange}
+          handleBodyExampleChange={handleBodyExampleChange}
+          addBodyExample={addBodyExample}
+          removeBodyExample={removeBodyExample}
+          getExamples={getExamples}
+          components={components}
         />
         {/* <Grid item xs={12}>
           <Box mb={3} p={2} border={1} borderColor="divider" borderRadius={1}>
@@ -1059,6 +1229,17 @@ export const TemplateForm: React.FC<TemplateFormProps> = ({
             )}
           </Box>
         </Grid> */}
+        <FooterComponentWithMarkdown
+          componentIndex={components.findIndex(
+            (c) => c.type === ComponentTypeEnum.FOOTER
+          )}
+          isComponentDisabled={isComponentDisabled}
+          isViewMode={isViewMode}
+          templateLanguage={templateLanguage}
+          foundComponentFooter={foundComponentFooter}
+          handleTextChange={handleTextChange}
+          components={components}
+        />
 
         {/* Footer Component */}
         {/* <Grid item xs={12}>
@@ -1092,6 +1273,20 @@ export const TemplateForm: React.FC<TemplateFormProps> = ({
         </Grid> */}
 
         {/* Buttons Component */}
+        <ButtonsComponentWithMarkdown
+          componentIndex={components.findIndex(
+            (c) => c.type === ComponentTypeEnum.BUTTONS
+          )}
+          isComponentDisabled={isComponentDisabled}
+          isViewMode={isViewMode}
+          templateLanguage={templateLanguage}
+          foundComponentButtons={foundComponentButtons}
+          handleTextChange={handleTextChange}
+          components={components}
+          handleAddButtonsComponent={handleAddButtonsComponent}
+          items={draggableItems}
+          setItems={handleItemsChange}
+        />
         {/* <Grid item xs={12}>
           <Box mb={3} p={2} border={1} borderColor="divider" borderRadius={1}>
             <Typography variant="subtitle1" gutterBottom>

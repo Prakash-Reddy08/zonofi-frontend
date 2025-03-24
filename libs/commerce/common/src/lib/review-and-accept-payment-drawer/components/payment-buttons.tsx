@@ -4,11 +4,13 @@ import React from 'react';
 interface PaymentButtonsProps {
   onConfirmPayment: () => void;
   onRejectPayment: () => void;
+  isConfirming: boolean;
 }
 
 export const PaymentButtons: React.FC<PaymentButtonsProps> = ({
   onConfirmPayment,
   onRejectPayment,
+  isConfirming,
 }) => {
   return (
     <div className="payment-details-payment-buttons">
@@ -23,6 +25,7 @@ export const PaymentButtons: React.FC<PaymentButtonsProps> = ({
         label={'Accept & Continue'}
         variant="primary"
         className="payment-details-payment-button"
+        isLoading={isConfirming}
       />
     </div>
   );

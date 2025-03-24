@@ -188,27 +188,31 @@
     }
   }
 
-  .syncnow button {
-    border-radius: 4px;
-    background: #32a7e8;
-    height: 32px;
-    border: 0;
-    padding: 0 16px 0 42px;
-    color: #fff;
-    font-size: 12px;
-    line-height: 32px;
-    font-weight: 600;
-    cursor: pointer;
-    background-image: url(../../assets/svg/synchronize_btn.svg);
-    background-repeat: no-repeat;
-    background-position: 16px 54%;
+  .syncnow button,
+  .syncOrders button {
+      border-radius: 4px;
+      background: #32a7e8;
+      height: 32px;
+      border: 0;
+      padding: 0 16px 0 42px;
+      color: #fff;
+      font-size: 12px;
+      line-height: 32px;
+      font-weight: 600;
+      cursor: pointer;
+      background-image: url(../../assets/svg/synchronize_btn.svg);
+      background-repeat: no-repeat;
+      background-position: 16px 54%;
   }
-  .syncnow button:disabled {
-    background-color: #d3d3d3;
-    color: #a9a9a9;
-    border: 1px solid #d3d3d3;
-    cursor: not-allowed;
+  
+  .syncnow button:disabled,
+  .syncOrders button:disabled {
+      background-color: #d3d3d3;
+      color: #a9a9a9;
+      border: 1px solid #d3d3d3;
+      cursor: not-allowed;
   }
+  
 
   .refresh button {
     border-radius: 4px;

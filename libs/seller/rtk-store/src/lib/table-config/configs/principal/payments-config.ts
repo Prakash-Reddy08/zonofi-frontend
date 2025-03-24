@@ -1,7 +1,9 @@
 import { ColumnConfig, PrincipalPaymentsColumnKey } from '../../model';
 
+type PrincipalPaymentsConfig = PrincipalPaymentsColumnKey | 'action';
+
 export const principalPaymentsConfig: Record<
-  PrincipalPaymentsColumnKey,
+  PrincipalPaymentsConfig,
   ColumnConfig
 > = {
   paymentId: {
@@ -31,6 +33,10 @@ export const principalPaymentsConfig: Record<
   },
   status: {
     name: 'Status',
+    isComponent: true,
+  },
+  action: {
+    name: '',
     isComponent: true,
   },
 };

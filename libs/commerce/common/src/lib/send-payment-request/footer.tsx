@@ -42,9 +42,9 @@ export const Footer: React.FC<FooterProps> = ({
                 : ''
               : `${upiCount > 0 || bankAccountCount > 0 ? 'Selected:' : ''}${
                   upiCount > 0 ? ` UPI-${upiCount}` : ''
-                }${
+                }${upiCount > 0 && bankAccountCount > 0 ? ',' : ''}${
                   bankAccountCount > 0
-                    ? `, Bank Account-${bankAccountCount}`
+                    ? ` Bank Account-${bankAccountCount}`
                     : ''
                 }`
           }

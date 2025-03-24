@@ -100,12 +100,10 @@ export const AddBankDetailsDrawerBody: React.FC<
         />
       )}
       <AddBankAccountDrawerBodyUseFor
-        isPaymentAdviseChecked={isPaymentAdviseChecked}
         paymentAdviseClick={paymentAdviseClick}
-        isPaymentRemindersChecked={isPaymentRemindersChecked}
         paymentReminderClick={paymentReminderClick}
-        handleBankDetailsChange={handleBankDetailsChange}
         addBankDetailsData={addBankDetailsData}
+        addUpiIdsData={addUpiIdsData}
       />
       <AddBankAccountDrawerBodyCfa
         cfaOptions={cfaOptions}
