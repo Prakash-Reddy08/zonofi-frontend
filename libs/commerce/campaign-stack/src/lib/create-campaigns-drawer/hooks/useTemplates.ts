@@ -75,12 +75,13 @@ export const useTemplates = () => {
             /\*?\{\{(\d)\}\}\*?/g,
             (_, index) => bodyTextValues[index - 1]
           ) ?? '';
-        const productView = campaign?.components?.some(
-          (x) => x?.type === 'CAROUSEL'
-        ) || campaign?.name?.includes('carousel') ? 'GALLERY'
-        : campaign?.isCustomized
-        ? 'CUSTOM'
-        : 'LIST';
+        const productView =
+          campaign?.components?.some((x) => x?.type === 'CAROUSEL') ||
+          campaign?.name?.includes('carousel')
+            ? 'GALLERY'
+            : campaign?.isCustomized
+            ? 'CUSTOM'
+            : 'LIST';
         const imageUri = headerBody?.example?.header_handle?.[0] ?? '';
         const productList =
           carouselBody?.cards?.map((x) => {
@@ -107,12 +108,22 @@ export const useTemplates = () => {
         const messages = campaignBody?.example?.body_text?.[0]
           ? campaignBody?.example?.body_text?.[0]?.map((value, index) => ({
               id: Object.values(CampaignMessage)?.includes(
-                value as CampaignMessage
+                value?.replace('{{', '')?.replace('}}', '') as CampaignMessage
               )
-                ? value
+                ? value?.replace('{{', '')?.replace('}}', '')
+                : CampaignMessage.CUSTOM_MESSAGE,
+              value: Object.values(CampaignMessage)?.includes(
+                value?.replace('{{', '')?.replace('}}', '') as CampaignMessage
+              )
+                ? value?.replace('{{', '')?.replace('}}', '')
                 : '',
-              value: '',
-              msgId: `message${index + 1}`,
+              msgId: Object.values(CampaignMessage)?.includes(
+                value?.replace('{{', '')?.replace('}}', '') as CampaignMessage
+              )
+                ? value?.replace('{{', '')?.replace('}}', '')
+                : value === '{{custom}}'
+                ? `customTemplate${index}`
+                : '',
               isActive: false,
             }))
           : [];
@@ -165,4 +176,3 @@ export const useTemplates = () => {
     templates,
   };
 };
-
