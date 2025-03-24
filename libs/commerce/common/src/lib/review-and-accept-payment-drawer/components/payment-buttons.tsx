@@ -1,3 +1,4 @@
+import { SHARED_SVGS } from '@zonofi/shared';
 import { ZoButton } from '@zonofi/zo-components';
 import React from 'react';
 
@@ -18,14 +19,16 @@ export const PaymentButtons: React.FC<PaymentButtonsProps> = ({
         onClick={onRejectPayment}
         label={'Reject'}
         variant="primaryDanger"
-        className="payment-details-payment-button"
+        className="payment-details-payment-button payment-details-payment-button-reject"
+        startIcon={<img src={SHARED_SVGS.CloseWhiteIcon} />}
       />
       <ZoButton
         onClick={onConfirmPayment}
         label={'Accept & Continue'}
         variant="primary"
-        className="payment-details-payment-button"
+        className="payment-details-payment-button payment-details-payment-button-accept"
         isLoading={isConfirming}
+        startIcon={<img src={SHARED_SVGS.CheckWhiteIcon} />}
       />
     </div>
   );

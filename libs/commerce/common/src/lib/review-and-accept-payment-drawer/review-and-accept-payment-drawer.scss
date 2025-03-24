@@ -131,6 +131,14 @@
 
       &-payment-button {
         flex: 1;
+
+        &-reject {
+          background-color: #dd360c;
+        }
+
+        &-accept {
+          background-color: #2abb7f;
+        }
       }
     }
   }

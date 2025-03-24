@@ -10,6 +10,7 @@ import { SVGS } from '@zonofi/commerce-design-system';
 import { getFormattedAmount } from '@zonofi/common';
 import moment from 'moment';
 import { ReviewAcceptFormData, SelectedInvoices } from '../interface';
+import InvoiceStatusTags from '../../invoice-status-tags/invoice-status-tags';
 
 interface SelectInvoiceProps {
   formData: ReviewAcceptFormData;
@@ -99,7 +100,7 @@ export const SelectInvoice: React.FC<SelectInvoiceProps> = ({
               listInvoicesAPIResponse?.data?.invoices?.filter(
                 (option) =>
                   !selectedInvoices?.some(
-                    (selected) => selected.id === option.id
+                    (selected) => selected?.id === option?.id
                   )
               ) || []
             }
@@ -122,21 +123,16 @@ export const SelectInvoice: React.FC<SelectInvoiceProps> = ({
                 >
                   <div className="payment-details-body-content primary-font-regular">
                     <div className="left-section">
-                      
-                        <img src={SVGS.CheckBox} className="checkbox" alt=''/>
-                      
+                      <img src={SVGS.CheckBox} className="checkbox" alt="" />
+
                       <div className="text-container">
                         <div className="main-text">
                           <span className="seller-font-size-regular doc-number">
                             {option?.docNumber}
                           </span>
-                          {option?.invoiceStatus === 'PP' ? (
-                            <PartiallyPaidTag />
-                          ) : option?.invoiceStatus === 'PD' ? (
-                            <PendingTag />
-                          ) : (
-                            <PaidTag/>
-                          )}
+                          <InvoiceStatusTags
+                            invoiceStatus={option?.invoiceStatus}
+                          />
                         </div>
                         <span className="seller-font-size-small">
                           {moment(option?.dueDate).format('DD MMM YYYY')}
@@ -248,36 +244,3 @@ export const SelectInvoice: React.FC<SelectInvoiceProps> = ({
     </div>
   );
 };
-
-const styles = {
-  partiallyPaid: {
-    padding: '2px 4px',
-    borderRadius: '4px',
-    backgroundColor: '#FFEBC2',
-    color: '#734D00',
-  },
-  pending: {
-    padding: '2px 4px',
-    borderRadius: '4px',
-    backgroundColor: '#FCEBE7',
-    color: '#631805',
-  },
-  paid: {
-    padding: '2px 4px',
-    borderRadius: '4px',
-    backgroundColor: 'rgba(100, 230, 186, 0.1)',
-    color: 'rgb(0, 193, 127)'
-  }
-};
-
-const PendingTag: React.FC = () => {
-  return <span style={{ ...styles.pending }}>Pending</span>;
-};
-
-const PartiallyPaidTag: React.FC = () => {
-  return <span style={{ ...styles.partiallyPaid }}>Partially Paid</span>;
-};
-
-const PaidTag: React.FC = () => {
-  return <span style={{ ...styles.paid }}>Paid</span>
-}
