@@ -10,6 +10,7 @@ import { SVGS } from '@zonofi/commerce-design-system';
 import { getFormattedAmount } from '@zonofi/common';
 import moment from 'moment';
 import { ReviewAcceptFormData, SelectedInvoices } from '../interface';
+import InvoiceStatusTags from '../../invoice-status-tags/invoice-status-tags';
 
 interface SelectInvoiceProps {
   formData: ReviewAcceptFormData;
@@ -47,9 +48,20 @@ export const SelectInvoice: React.FC<SelectInvoiceProps> = ({
     let tempPaymentAmount = formData?.amountPaid;
     let temp = listOfInvoices?.map((invoice) => {
       let outstandingAmount = invoice?.invoiceAmount - invoice?.paidAmount;
-      let remainingAmount = outstandingAmount - tempPaymentAmount;
-      let adjustedAmount = outstandingAmount - remainingAmount;
-      tempPaymentAmount = tempPaymentAmount - adjustedAmount;
+      let remainingAmount = 0;
+      let adjustedAmount = 0;
+      if (tempPaymentAmount === 0) {
+        adjustedAmount = 0;
+        remainingAmount = outstandingAmount;
+      } else if (outstandingAmount <= tempPaymentAmount) {
+        remainingAmount = 0;
+        adjustedAmount = outstandingAmount - remainingAmount;
+        tempPaymentAmount = tempPaymentAmount - adjustedAmount;
+      } else if (outstandingAmount > tempPaymentAmount) {
+        remainingAmount = outstandingAmount - tempPaymentAmount;
+        adjustedAmount = outstandingAmount - remainingAmount;
+        tempPaymentAmount = tempPaymentAmount - adjustedAmount;
+      }
       return {
         ...invoice,
         outstandingAmount,
@@ -79,17 +91,30 @@ export const SelectInvoice: React.FC<SelectInvoiceProps> = ({
         )}
       </div>
       <div className="payment-details-body">
+        {viewMode && selectedInvoices?.length === 0 && (
+          <span className="seller-font-size-regular primary-font-regular">
+            No invoices mapped
+          </span>
+        )}
         {!viewMode && (
           <Autocomplete
             multiple
             disableCloseOnSelect
             onChange={(e, newVal) => onSelectAnInvoice(newVal)}
-            options={listInvoicesAPIResponse?.data?.invoices || []}
+            options={
+              listInvoicesAPIResponse?.data?.invoices?.filter(
+                (option) =>
+                  !selectedInvoices?.some(
+                    (selected) => selected?.id === option?.id
+                  )
+              ) || []
+            }
             onOpen={() => onOpenInvoiceDropdown('')}
             value={selectedInvoices}
             getOptionLabel={(option) => option?.docNumber}
             loading={listInvoicesAPIResponse?.isFetching}
             renderOption={(props, option, { selected }) => {
+              console.log('selected: ', selected);
               return (
                 <li
                   {...props}
@@ -103,15 +128,17 @@ export const SelectInvoice: React.FC<SelectInvoiceProps> = ({
                 >
                   <div className="payment-details-body-content primary-font-regular">
                     <div className="left-section">
-                      {selected ? (
-                        <img src={SVGS.Checked} className="checkbox checked" />
-                      ) : (
-                        <img src={SVGS.CheckBox} className="checkbox" />
-                      )}
+                      <img src={SVGS.CheckBox} className="checkbox" alt="" />
+
                       <div className="text-container">
-                        <span className="seller-font-size-regular doc-number">
-                          {option?.docNumber}
-                        </span>
+                        <div className="main-text">
+                          <span className="seller-font-size-regular doc-number">
+                            {option?.docNumber}
+                          </span>
+                          <InvoiceStatusTags
+                            invoiceStatus={option?.invoiceStatus}
+                          />
+                        </div>
                         <span className="seller-font-size-small">
                           {moment(option?.dueDate).format('DD MMM YYYY')}
                         </span>
@@ -183,7 +210,9 @@ export const SelectInvoice: React.FC<SelectInvoiceProps> = ({
                       <div className="dot" />
                       <span>
                         Invoice Value:{' '}
-                        {getFormattedAmount(invoice?.invoiceAmount)}
+                        <span>
+                          {getFormattedAmount(invoice?.invoiceAmount)}
+                        </span>
                       </span>
                     </div>
                   </div>
@@ -192,22 +221,24 @@ export const SelectInvoice: React.FC<SelectInvoiceProps> = ({
                   <div className="payment-details-invoice-section-summary  seller-font-size-small">
                     <span>
                       Outstanding Amount:{' '}
-                      {getFormattedAmount(invoice?.outstandingAmount)}
+                      <span className="outstanding-amount">
+                        {getFormattedAmount(invoice?.outstandingAmount)}
+                      </span>
                     </span>
                     <div className="dot" />
                     <span>
                       Adjusted Amount:{' '}
-                      {getFormattedAmount(invoice?.adjustedAmount)}
+                      <span className="adjusted-amount">
+                        {getFormattedAmount(invoice?.adjustedAmount)}
+                      </span>
                     </span>
-                    {invoice?.remainingAmount !== 0 && (
-                      <>
-                        <div className="dot" />
-                        <span>
-                          Remaining Balance:{' '}
-                          {getFormattedAmount(invoice?.remainingAmount)}
-                        </span>
-                      </>
-                    )}
+                    <div className="dot" />
+                    <span>
+                      Remaining Balance:{' '}
+                      <span className="remaining-amount">
+                        {getFormattedAmount(invoice?.remainingAmount)}
+                      </span>
+                    </span>
                   </div>
                 )}
               </div>

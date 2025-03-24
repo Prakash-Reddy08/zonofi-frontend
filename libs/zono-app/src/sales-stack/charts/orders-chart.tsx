@@ -15,7 +15,6 @@ import { colors, globalStyles } from '../../styles';
 import { OrderChartData } from '../../types';
 import { Box } from './commons';
 import { EmptyChartView } from './commons/empty-chart-view';
-import { LoadingChartView } from './commons/loading-chart-view';
 import { Text } from '../../common';
 interface Props {
   data: OrderChartData;
@@ -129,9 +128,7 @@ export const OrdersBarChart: React.FC<Props> = ({ data }) => {
           </View>
         ))}
       </View>
-      {data.isLoading ? (
-        <LoadingChartView />
-      ) : maxOrders <= 0 || chartData?.length === 0 ? (
+      {maxOrders <= 0 || chartData?.length === 0 ? (
         <EmptyChartView />
       ) : (
         <VictoryChart

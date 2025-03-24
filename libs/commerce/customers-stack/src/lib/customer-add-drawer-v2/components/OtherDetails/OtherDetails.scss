@@ -186,11 +186,12 @@ $font-family: 'Segoe-UI', sans-serif;
   .segments-routes,
   .team-member,
   .address,
+  .price-list,
   .license-details,
   .credit-settings {
     padding: 16px;
     border-radius: 12px;
-    margin: 0px 16px 8px 16px;
+    margin: 16px 16px 0px 16px;
     background-color: white;
 
     .form-row {
@@ -739,14 +740,18 @@ input[type='number'] {
   padding: 16px 16px 2px;
 }
 
-.zo-select-container .css-cbqfdl-MuiInputBase-root-MuiOutlinedInput-root-MuiSelect-root .MuiSelect-select {
+.zo-select-container
+  .css-cbqfdl-MuiInputBase-root-MuiOutlinedInput-root-MuiSelect-root
+  .MuiSelect-select {
   color: #454545;
   font-family: 'Segoe-UI';
   padding-top: 10px;
   padding-bottom: 10px;
 }
 
-.css-cbqfdl-MuiInputBase-root-MuiOutlinedInput-root-MuiSelect-root.Mui-focused .MuiOutlinedInput-notchedOutline .MuiSelect-select {
+.css-cbqfdl-MuiInputBase-root-MuiOutlinedInput-root-MuiSelect-root.Mui-focused
+  .MuiOutlinedInput-notchedOutline
+  .MuiSelect-select {
   color: #000;
 }
 
@@ -787,7 +792,7 @@ input[type='number'] {
   align-items: center;
   justify-content: space-between;
   gap: 4px;
-  font-family: "Segoe-UI", sans-serif;
+  font-family: 'Segoe-UI', sans-serif;
 
   .segmentlist_data_sec {
     display: flex;
@@ -864,7 +869,7 @@ input[type='number'] {
   }
 
   .add_segment {
-    color: #32A7E8;
+    color: #32a7e8;
     cursor: pointer;
     margin-left: 4px;
     font-size: 12px;
@@ -873,7 +878,7 @@ input[type='number'] {
     border-radius: 4px;
 
     .icon {
-      background-color: #32A7E8;
+      background-color: #32a7e8;
       color: #fff;
       font-size: 16px;
       width: 18px;
@@ -884,7 +889,6 @@ input[type='number'] {
       text-align: center;
     }
   }
-
 }
 
 .MuiTabs-root.css-1ujnqem-MuiTabs-root {
@@ -897,7 +901,7 @@ input[type='number'] {
     max-width: inherit;
     min-width: inherit;
     box-sizing: border-box;
-    font-family: "Segoe-UI", sans-serif;
+    font-family: 'Segoe-UI', sans-serif;
     font-size: 14px;
     color: #454545;
     font-weight: 600;
@@ -905,12 +909,12 @@ input[type='number'] {
   }
 
   .css-1h9z7r5-MuiButtonBase-root-MuiTab-root.Mui-selected {
-    color: #32A7E8;
+    color: #32a7e8;
   }
 
   .css-1aquho2-MuiTabs-indicator {
     height: 3px;
-    background-color: #32A7E8;
+    background-color: #32a7e8;
   }
 }
 
@@ -940,7 +944,7 @@ input[type='number'] {
   }
 
   .css-1isisa7-MuiTypography-root {
-    font-family: "Segoe-UI", sans-serif;
+    font-family: 'Segoe-UI', sans-serif;
     font-size: 14px;
     font-weight: 600;
     line-height: 20px;
@@ -957,10 +961,10 @@ input[type='number'] {
     .locked {
       display: inline-block;
       font-size: 12px;
-      background: #FCEBE7;
+      background: #fcebe7;
       padding: 2px 4px;
       border-radius: 4px;
-      color: #DD360C;
+      color: #dd360c;
 
       img {
         position: relative;
@@ -972,10 +976,10 @@ input[type='number'] {
     .unlocked {
       display: inline-block;
       font-size: 12px;
-      background: #EAF8F2;
+      background: #eaf8f2;
       padding: 2px 4px;
       border-radius: 4px;
-      color: #2ABB7F;
+      color: #2abb7f;
 
       img {
         position: relative;
@@ -986,9 +990,9 @@ input[type='number'] {
   }
 
   .MuiTypography-root.MuiTypography-body2.css-r40f8v-MuiTypography-root {
-    font-family: "Segoe-UI", sans-serif;
+    font-family: 'Segoe-UI', sans-serif;
     font-size: 12px;
-    color: #8C8C8C;
+    color: #8c8c8c;
     line-height: 16px;
     display: flex;
     align-items: center;
@@ -1032,33 +1036,31 @@ input[type='number'] {
     border-radius: 6px;
 
     .division_head_sec {
-      font-family: "Segoe-UI", sans-serif;
+      font-family: 'Segoe-UI', sans-serif;
       font-size: 12px;
     }
 
     .division_items {
-      font-family: "Segoe-UI", sans-serif;
+      font-family: 'Segoe-UI', sans-serif;
       font-size: 12px;
     }
 
     .clear_division {
-      color: #DD360C;
+      color: #dd360c;
       font-weight: 600;
     }
   }
-
-
 }
 
 .css-j204z7-MuiFormControlLabel-root .MuiFormControlLabel-label {
-  font-family: "Segoe-UI", sans-serif;
+  font-family: 'Segoe-UI', sans-serif;
   font-size: 12px;
   color: #000;
   margin-left: 8px;
 }
 
 .css-ahj2mt-MuiTypography-root {
-  font-family: "Segoe-UI", sans-serif !important;
+  font-family: 'Segoe-UI', sans-serif !important;
 }
 
 .css-1f2kvjf-MuiFormControlLabel-root .MuiFormControlLabel-label {

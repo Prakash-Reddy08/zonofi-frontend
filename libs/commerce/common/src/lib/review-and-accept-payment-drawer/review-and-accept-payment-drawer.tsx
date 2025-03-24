@@ -18,7 +18,15 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { TailSpin } from 'react-loader-spinner';
 
-export const ReviewAcceptPaymentDrawer: React.FC = () => {
+interface ReviewAcceptPaymentDrawerProps {
+  isOpen?: boolean;
+  paymentId?: string;
+  onClose?: () => void;
+}
+
+export const ReviewAcceptPaymentDrawer: React.FC<
+  ReviewAcceptPaymentDrawerProps
+> = ({ isOpen, paymentId, onClose }) => {
   const currentChannel = useAppSelector(getCurrentChannel);
   const { open } = useAppSelector(getChatActionDrawer);
   const {
@@ -31,15 +39,23 @@ export const ReviewAcceptPaymentDrawer: React.FC = () => {
     onRejectPayment,
     onCloseDrawer,
     viewMode,
-  } = useReviewAndAcceptPaymentDrawer();
+    isConfirming,
+    getPaymentDetailsAPIResponse,
+  } = useReviewAndAcceptPaymentDrawer({ onClose, paymentId, isOpen });
   console.log('formData: ', formData);
 
   return (
-    <DrawerWrapper open={open} onClose={onCloseDrawer} width="80%">
+    <DrawerWrapper
+      open={open || isOpen || false}
+      onClose={onCloseDrawer || onClose}
+      width="80%"
+    >
       <div className="review-and-accept-payment-drawer">
         <div className="review-and-accept-payment-drawer-header primary-font-semibold">
           <div className="header-left">
-            <span>Review and Accept Payment from</span>
+            <span>
+              {viewMode ? 'Payment from' : 'Review and Accept Payment from'}
+            </span>
             <Avatar
               id=""
               size="mini"
@@ -63,6 +79,10 @@ export const ReviewAcceptPaymentDrawer: React.FC = () => {
             <div className="review-and-accept-payment-drawer-body-loader">
               <TailSpin height={40} width={40} />
             </div>
+          ) : getPaymentDetailsAPIResponse?.isError ? (
+            <span className="seller-font-size-regular primary-font-regular">
+              Something went wrong!
+            </span>
           ) : (
             <>
               <PaymentProof formData={formData} />
@@ -79,10 +99,11 @@ export const ReviewAcceptPaymentDrawer: React.FC = () => {
                   setSelectedInvoices={setSelectedInvoices}
                   viewMode={viewMode}
                 />
-                {viewMode && (
+                {!viewMode && (
                   <PaymentButtons
                     onConfirmPayment={onConfirmPayment}
                     onRejectPayment={onRejectPayment}
+                    isConfirming={isConfirming}
                   />
                 )}
               </div>

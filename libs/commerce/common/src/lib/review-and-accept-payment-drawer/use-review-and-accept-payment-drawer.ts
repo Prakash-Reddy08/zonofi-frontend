@@ -13,13 +13,22 @@ import {
 import { useEffect, useState } from 'react';
 import { ReviewAcceptFormData, SelectedInvoices } from './interface';
 import { usePublishMessage } from '@zonofi/chats-common';
+import { PaymentStatusCode } from '@zonofi/common';
 
-export const useReviewAndAcceptPaymentDrawer = () => {
+export const useReviewAndAcceptPaymentDrawer = ({
+  onClose,
+  paymentId,
+  isOpen,
+}: {
+  onClose?: () => void;
+  paymentId?: string;
+  isOpen?: boolean;
+}) => {
   const currentChannel = useAppSelector(getCurrentChannel);
   const workspaceId = useAppSelector(getWorkspaceId);
   const { open, type, entityId } = useAppSelector(getChatActionDrawer);
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
-  const [viewMode, setViewMode] = useState(false);
+  const [viewMode, setViewMode] = useState(true);
   const [selectedInvoices, setSelectedInvoices] = useState<SelectedInvoices[]>(
     []
   );
@@ -76,6 +85,7 @@ export const useReviewAndAcceptPaymentDrawer = () => {
 
   const onCloseDrawer = () => {
     dispatch(closeChatActionDrawer());
+    onClose && onClose();
   };
 
   const onUpdateValue = (key: string, value: any) => {
@@ -108,7 +118,6 @@ export const useReviewAndAcceptPaymentDrawer = () => {
         };
       }),
     });
-    onCloseDrawer();
   };
 
   const onRejectPayment = async () => {
@@ -122,21 +131,22 @@ export const useReviewAndAcceptPaymentDrawer = () => {
       text: 'Reject Payment',
       paymentId: formData?.id,
     };
-    const onSuccess = () => {};
+    const onSuccess = () => {
+      onCloseDrawer();
+    };
     await publishBotMessage(workspaceId, botMsgData, onSuccess);
-    dispatch(closeChatActionDrawer);
   };
 
   useEffect(() => {
-    if (open) {
+    if (open || isOpen) {
       getPaymentDetailsAPI({
-        paymentId: entityId || '',
+        paymentId: entityId || paymentId || '',
         includeSettlement: true,
         workspaceId: selectedPrincipal.customerId,
         sellerWorkspaceId: selectedPrincipal?.sellerId,
       });
     }
-  }, [open]);
+  }, [open, paymentId, entityId, isOpen]);
 
   useEffect(() => {
     if (getPaymentDetailsAPIResponse?.isSuccess) {
@@ -159,8 +169,21 @@ export const useReviewAndAcceptPaymentDrawer = () => {
         });
       console.log('temp: ', temp);
       setSelectedInvoices([...temp]);
+      if (
+        getPaymentDetailsAPIResponse?.data?.status?.includes(
+          PaymentStatusCode.SENT
+        )
+      ) {
+        setViewMode(false);
+      }
     }
   }, [getPaymentDetailsAPIResponse]);
+
+  useEffect(() => {
+    if (confirmPaymentTransactionAPIResponse?.isSuccess) {
+      onCloseDrawer();
+    }
+  }, [confirmPaymentTransactionAPIResponse]);
 
   return {
     formData,
@@ -174,5 +197,7 @@ export const useReviewAndAcceptPaymentDrawer = () => {
     onRejectPayment,
     onCloseDrawer,
     viewMode,
+    isConfirming: confirmPaymentTransactionAPIResponse?.isLoading,
+    getPaymentDetailsAPIResponse,
   };
 };

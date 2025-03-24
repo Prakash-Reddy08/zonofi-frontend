@@ -53,8 +53,12 @@ export const TallyAPIProductsCustomers = async ({
       });
 
       customersResponse = customerData.customersResponse;
-      // customerGroupsResponse = customerData.customerGroupsResponse;
+      customerGroupsResponse = customerData.customerGroupsResponse;
+
+      console.log('Updated customersResponse:', customersResponse);
+
       console.log('customerGroupsResponse', customerGroupsResponse);
+
       productCustomerResponses.push(customerGroupsResponse, customersResponse);
     }
 
@@ -202,6 +206,8 @@ export const TallyVouchersCustomersAPI = async ({
       : `http://localhost:${config.port}`;
 
     let voucherCustomersResponse = '';
+    let voucherCustomerGroupsResponse = '';
+    let vouchersCustomersResponses: any[] = [];
 
     const voucherData = await TallyVoucherCustomersAPI({
       VOUCHERS_CUSTOMERS_ALTERID,
@@ -211,9 +217,18 @@ export const TallyVouchersCustomersAPI = async ({
       toDate: voucherCustomerToDate,
     });
 
+    voucherCustomerGroupsResponse = voucherData.voucherCustomerGroupsResponse;
+
+    console.log('customerGroupsResponse', voucherCustomerGroupsResponse);
+
     voucherCustomersResponse = voucherData?.VoucherCustomersResponse;
 
     console.log('voucherCustomersResponse:', voucherCustomersResponse);
+
+    vouchersCustomersResponses.push(
+      voucherCustomerGroupsResponse,
+      voucherCustomersResponse
+    );
 
     const validDataMaps: Record<string, boolean> = {};
 
@@ -229,25 +244,45 @@ export const TallyVouchersCustomersAPI = async ({
     if (hasValidCollectionData(voucherCustomersResponse)) {
       let combinedXmlData = `<ENVELOPE><BODY>`;
 
-      const dataContent = voucherCustomersResponse
-        .match(/<DATA[^>]*>(.*?)<\/DATA>/s)?.[1]
-        ?.trim();
-      if (dataContent && dataContent.length > 0) {
-        combinedXmlData += `<DATA_1>${dataContent}</DATA_1>`;
+      // const dataContent = vouchersCustomersResponses.join('')
+      //   .match(/<DATA[^>]*>(.*?)<\/DATA>/s)?.[1]
+      //   ?.trim();
+
+      if (vouchersCustomersResponses.length !== 0) {
+        let combinedXmlData = `<ENVELOPE><BODY>`;
+
+        vouchersCustomersResponses.forEach((response: any, index: number) => {
+          if (response) {
+            const dataContent = response
+              .match(/<DATA[^>]*>(.*?)<\/DATA>/s)?.[1]
+              ?.trim();
+            if (dataContent && dataContent?.length > 0) {
+              combinedXmlData += `<DATA_${index + 1}>${dataContent}</DATA_${
+                index + 1
+              }>`;
+            }
+          }
+        });
+
+        combinedXmlData += `</BODY></ENVELOPE>`;
+
+        return {
+          XmlDataVouchersCustomers: combinedXmlData,
+          validDataMaps: { voucherCustomer: true },
+        };
       }
 
-      combinedXmlData += `</BODY></ENVELOPE>`;
-
       return {
-        XmlDataVouchersCustomers: combinedXmlData,
-        validDataMaps: { voucherCustomer: true },
+        XmlDataVouchersCustomers: null,
+        validDataMaps: { voucherCustomer: false },
       };
     }
-
-    return { XmlDataVouchersCustomers: null,  validDataMaps: { voucherCustomer: false }, };
   }
 
-  return { XmlDataVouchersCustomers: null,  validDataMaps: { voucherCustomer: false }, };
+  return {
+    XmlDataVouchersCustomers: null,
+    validDataMaps: { voucherCustomer: false },
+  };
 };
 
 const getTallyFinancialYearRange = (

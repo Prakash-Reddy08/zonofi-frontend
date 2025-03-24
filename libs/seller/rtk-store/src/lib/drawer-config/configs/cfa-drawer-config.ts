@@ -61,8 +61,8 @@ export const CFADrawerConfig: Record<CFADrawerKey, DrawerConfigValues> = {
               },
             ],
           },
-          
-            {
+
+          {
             inputs: [
               {
                 inputType: 'textInput',
@@ -100,6 +100,11 @@ export const CFADrawerConfig: Record<CFADrawerKey, DrawerConfigValues> = {
             ],
           },
         ],
+      },
+      {
+        sectionName: 'Price List',
+        sectionId: 'priceList',
+        isCustomSection: true,
       },
     ],
   },

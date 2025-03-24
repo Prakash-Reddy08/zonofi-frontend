@@ -37,7 +37,9 @@ interface PendingInvoiceListProps {
       invoiceAmount: number;
       invoiceDate: string;
       inviteId: string;
-    }[]
+      customerName: string;
+    }[],
+    isBulkRequest: boolean,
   ) => void;
   invoiceIds?: string[];
   isReview?: boolean;
@@ -52,6 +54,7 @@ interface PendingInvoiceListProps {
 }
 
 export const PendingInvoiceList: React.FC<PendingInvoiceListProps> = ({
+
   onContinue,
   invoiceIds,
   isReview = false,
@@ -292,11 +295,12 @@ export const PendingInvoiceList: React.FC<PendingInvoiceListProps> = ({
                     {
                       id: item?.id,
                       docNumber: item?.docNumber,
-                      invoiceAmount: item?.invoiceAmount,
+                      invoiceAmount: item?.invoiceAmount - item?.paidAmount,
                       invoiceDate: item?.invoiceDate,
                       inviteId: item?.inviteId,
-                    },
-                  ]);
+                      customerName: item?.customerName,
+                    }
+                  ], false);
               }}
               className="comms-font-size-regular"
               disabled={isButtonDisable}
@@ -367,14 +371,17 @@ export const PendingInvoiceList: React.FC<PendingInvoiceListProps> = ({
                     invoiceAmount,
                     invoiceDate,
                     inviteId,
+                    customerName
                   }) => ({
                     id,
                     docNumber,
                     invoiceAmount,
                     invoiceDate,
                     inviteId,
+                    customerName
                   })
-                )
+                ),
+                selectedInvoices?.length === 1 ? false : true
               )
             }
           >

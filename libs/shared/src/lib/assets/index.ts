@@ -157,7 +157,9 @@ import BlueArrowDown from './svgs/arrow_down.svg';
 import { ReactComponent as WarningIconComponent } from './svgs/warning-icon.svg';
 import Warning from './svgs/warning-icon.svg';
 import AddCircle from './svgs/add-circle.svg';
+import { ReactComponent as AddCircleComp } from './svgs/add-circle.svg';
 import AddCircleBlueIcon from './svgs/add_circel_blue.svg';
+import { ReactComponent as AddCircleBlueIconComp } from './svgs/add_circel_blue.svg';
 import UncheckedBox from './svgs/unchecked_checkbox.svg';
 import CheckedBox from './svgs/Checked_Checkbox.svg';
 import CalendarIcon from './svgs/calendarIcon.svg';
@@ -326,6 +328,7 @@ import InfoIconBlack from './svgs/InfoIcon-black.svg';
 import DefaultProduct from './svgs/default-product.svg';
 import NoResults from './svgs/no-results.svg';
 import DownArrow from './svgs/down-arrow.svg';
+import { ReactComponent as DownArrowComp } from './svgs/down-arrow.svg';
 import ArrowUpNew from './svgs/arrow-up-new.svg';
 import RefreshIconCampaign from './svgs/refresh-icon-campaign.svg';
 import MiscTagForCustomer from './svgs/miscTagForCustomer.svg';
@@ -407,6 +410,11 @@ import { ReactComponent as NotificationFilled } from './svgs/NotificationFilled.
 import { ReactComponent as CampaignFilled } from './svgs/CampaignFilled.svg';
 import ChatBackground from './svgs/chat-background.svg';
 import { ReactComponent as TemplatePreviewBottom } from './svgs/template-preview-bottom.svg';
+import PriceList from './svgs/price-list.svg';
+import { ReactComponent as External_Link } from './svgs/External_Link.svg';
+import { ReactComponent as link_url } from './svgs/link_url.svg';
+import FileUploadImage from './pngs/file_upload.png';
+import CheckWhiteIcon from './svgs/check_white.svg';
 
 export const SHARED_PNGS = {
   DefaultSize: DefaultSize,
@@ -423,6 +431,7 @@ export const SHARED_PNGS = {
   WhatsAppGrid: WhatsAppGrid,
   BankAvatar,
   QRAvatar,
+  FileUploadImage,
 };
 
 export const SHARED_SVGS = {
@@ -522,7 +531,11 @@ export const SHARED_SVGS = {
   UncheckedBox: UncheckedBox,
   CheckedBox: CheckedBox,
   AddCircle: AddCircle,
+  AddCircleComp: AddCircleComp,
+  AddCircleBlueIconComp: AddCircleBlueIconComp,
   Warning: Warning,
+  External_Link: External_Link,
+  link_url: link_url,
   CustomColumns,
   ConfigIconSVG,
   Email,
@@ -768,6 +781,7 @@ export const SHARED_SVGS = {
   DefaultProduct,
   NoResults,
   DownArrow,
+  DownArrowComp,
   ArrowUpNew,
   RefreshIconCampaign,
   MiscTagForCustomer,
@@ -815,4 +829,6 @@ export const SHARED_SVGS = {
   ZoeyIconComponent: ZoeyIconComponent,
   whiteCloseIcon,
   ChatBackground,
+  CheckWhiteIcon,
+  PriceList,
 };

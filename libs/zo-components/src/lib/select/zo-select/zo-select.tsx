@@ -274,7 +274,9 @@ export function ZoSelect(props: SingleSelectProps) {
         displayEmpty
         onOpen={handleOpen} // Trigger open state
         onClose={handleClose} // Trigger close state
-        IconComponent={() => <ArrowIcon isOpen={open} />}
+        IconComponent={() =>
+          endAdornment ? endAdornment : <ArrowIcon isOpen={open} />
+        }
         className="custom-select font-regular"
         sx={{
           '& .MuiSelect-select': {
