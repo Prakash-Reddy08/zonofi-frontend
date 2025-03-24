@@ -1005,10 +1005,8 @@ export const TemplateForm: React.FC<TemplateFormProps> = ({
                   handleTemplateLanguageChange(val as Languages)
                 }
                 placeholder="Select"
-                defaultValue={templateLanguage}
-                c
                 value={
-                  categoryOptions.find(
+                  languageOptions.find(
                     (option) => option?.value === templateLanguage
                   )?.label || templateLanguage
                 }
