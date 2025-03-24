@@ -44,9 +44,14 @@ export const useCompanies = () => {
   console.log('usecompaniesworkspace', workspace);
   const [Syncing, setIsSyncing] = useState(false);
   const [Refreshing, setRefreshing] = useState(false);
-  const [showSyncConfirmation, setShowSyncConfirmation] = useState(false);
+  const [showSyncConfirmation, setShowSyncConfirmation] = useState({
+    open: false,
+    type: 'order',
+  });
   const [listErpHistoryAPI] = useListErpUploadsMutation();
-  const [checkCompanyGUID, setActiveCompanyGUID] = useState<string | null>(null);
+  const [checkCompanyGUID, setActiveCompanyGUID] = useState<string | null>(
+    null
+  );
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -323,8 +328,45 @@ export const useCompanies = () => {
   };
 
   const SyncOrder = async (isManual = false): Promise<void> => {
-    setOrderLoading(true);
     try {
+      // Fetch active company GUID
+      // @ts-ignore
+      const activeCompaniesResponse = await window.electron.getActiveCompanies({
+        hostname: config?.ipAddress
+          ? `http://${config.ipAddress}:${config.port}`
+          : `http://localhost:${config?.port}`,
+        xmlReqData: tallyActiveCompanyRequestPayload,
+      });
+
+      const parser = new DOMParser();
+      const activeCompaniesXml = parser.parseFromString(
+        activeCompaniesResponse,
+        'application/xml'
+      );
+
+      const firstGuidElement = activeCompaniesXml.querySelector(
+        'COLLECTION > COMPANY > GUID'
+      );
+      const activeCompanyGUID = firstGuidElement?.textContent || '';
+
+      console.log('Active Company GUID syncData:', activeCompanyGUID);
+      // @ts-ignore
+      const pref = await window.electron?.getPreferences();
+
+      const isDifferentCompany =
+        pref?.settings?.companyGuid !== activeCompanyGUID;
+
+      if (isDifferentCompany) {
+        if (config?.syncType === 'Manual Sync') {
+          setActiveCompanyGUID(activeCompanyGUID);
+          setShowSyncConfirmation({ open: true, type: 'order' });
+        } else if (config?.syncType === 'Automatic Sync') {
+          toast.error('Sync not possible. Different company.');
+          setIsSyncing(false);
+        }
+        return;
+      }
+
       if (!config.isSalesOrder) {
         toast.warning(
           'Please select a sales order to export data on the settings!',
@@ -334,15 +376,13 @@ export const useCompanies = () => {
       }
 
       if (!config?.port) return;
-
+      setOrderLoading(true);
       const hostname = config?.ipAddress
         ? `http://${config.ipAddress}:${config.port}`
         : `http://localhost:${config?.port}`;
 
       // Fetch preferences and derive `epochTime` before API call
       // @ts-ignore
-      const pref = await window.electron?.getPreferences();
-
       const latestAuditLogDate = pref?.settings?.latestAuditLogDate;
       const salesOrderDate = pref?.settings?.salesOrderDate;
       const epochTime = latestAuditLogDate || salesOrderDate;
@@ -453,7 +493,7 @@ export const useCompanies = () => {
           order.status = 'Failed';
         }
       }
-      console.log('upadted json', updatedJson);
+      console.log('updated json', updatedJson);
       // @ts-ignore
       if (updatedJson.length > 0) {
         // @ts-ignore
@@ -503,7 +543,7 @@ export const useCompanies = () => {
       if (isDifferentCompany) {
         if (config?.syncType === 'Manual Sync') {
           setActiveCompanyGUID(activeCompanyGUID);
-          setShowSyncConfirmation(true);
+          setShowSyncConfirmation({ open: true, type: 'importData' });
         } else if (config?.syncType === 'Automatic Sync') {
           toast.error('Sync not possible. Different company.');
           setIsSyncing(false);
@@ -689,8 +729,12 @@ export const useCompanies = () => {
       },
     });
 
-    setShowSyncConfirmation(false);
-    SyncData();
+    setShowSyncConfirmation({ open: false, type: 'order' });
+    if (showSyncConfirmation.type === 'order') {
+      SyncOrder();
+    } else {
+      SyncData();
+    }
   };
 
   return {
