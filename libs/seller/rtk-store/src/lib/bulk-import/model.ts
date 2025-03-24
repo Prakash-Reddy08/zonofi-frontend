@@ -256,6 +256,7 @@ export interface BulkImportDataRecord {
     customerId: string;
     customerName: string;
   }[];
+  priceListCode: string;
 }
 
 export interface ERPMappingSuggested {
