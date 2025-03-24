@@ -1,5 +1,6 @@
 import {
   ChannelTypeEnum,
+  CustomerThreadStatusFilter2,
   Folder,
   ThreadsFitlers,
   dispatch,

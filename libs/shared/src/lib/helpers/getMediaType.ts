@@ -41,7 +41,9 @@ export const getFileInfo = (url: string) => {
   try {
     const pathname = new URL(url).pathname; // Extract the path from the URL
     const filename = pathname.split('/').pop(); // Get the file name with extension
-    const extension = filename.includes('.') ? filename.split('.').pop() : null; // Extract extension
+    const extension = filename?.includes('.')
+      ? filename?.split('.').pop()
+      : null; // Extract extension
 
     return { filename, extension };
   } catch (error) {

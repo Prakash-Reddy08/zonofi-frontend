@@ -132,6 +132,7 @@ export const HeaderComponentWithMarkdown: React.FC<{
   };
 
   const onSuccess = (files: FileUploadOutput) => {
+    console.log('Called onSuccess with files : ', files);
     setUploadedFile(files);
     setIsFileLoading(false);
   };
@@ -184,6 +185,7 @@ export const HeaderComponentWithMarkdown: React.FC<{
 
   useEffect(() => {
     if (uploadedFile) {
+      console.log('updated uploadFile : ', uploadedFile);
       setHeaderMedia({
         url: uploadedFile?.uri,
         type: uploadedFile?.file?.type,
@@ -217,7 +219,11 @@ export const HeaderComponentWithMarkdown: React.FC<{
   // render part :
   useEffect(() => {
     console.log('selectedHeaderFormat : ', selectedHeaderFormat);
-  }, [selectedHeaderFormat]);
+    console.log(
+      'foundComponentHeader example value : ',
+      foundComponentHeader?.example?.header_handle?.[0]
+    );
+  }, [selectedHeaderFormat, foundComponentHeader]);
 
   return (
     <div
@@ -413,11 +419,13 @@ export const HeaderComponentWithMarkdown: React.FC<{
                               lineHeight: '16x',
                             }}
                           >
-                            {getFileInfo(
+                            {
+                              /*{getFileInfo(
                               foundComponentHeader?.example
                                 ?.header_handle?.[0] ||
                                 'https://www.shorekids.co.nz/wp-content/uploads/2014/08/image-placeholder.jpg'
-                            )?.filename || uploadedFile?.name}
+                            )?.filename ||}*/ uploadedFile?.name
+                            }
                           </div>
                           <div
                             style={{
@@ -428,24 +436,14 @@ export const HeaderComponentWithMarkdown: React.FC<{
                               alignItems: 'center',
                             }}
                           >
-                            {`${
-                              getFileType(
-                                foundComponentHeader?.example
-                                  ?.header_handle?.[0] ||
-                                  'https://www.shorekids.co.nz/wp-content/uploads/2014/08/image-placeholder.jpg'
-                              ) || uploadedFile?.file?.type?.split('/')[1]
-                            } ${
-                              uploadedFile &&
-                              !foundComponentHeader?.example?.header_handle?.[0]
-                                ? filesize(uploadedFile?.file?.size)
-                                : ''
+                            {`${uploadedFile?.file?.type?.split('/')[1]} ${
+                              uploadedFile && filesize(uploadedFile?.file?.size)
                             }`}
                           </div>
                         </div>
                       )}
                     </div>
-                    {(uploadedFile ||
-                      foundComponentHeader?.example?.header_handle?.[0]) && (
+                    {uploadedFile && (
                       <div
                         style={{
                           display: 'flex',
@@ -479,20 +477,19 @@ export const HeaderComponentWithMarkdown: React.FC<{
                       </div>
                     )}
                   </div>
-                  {!uploadedFile &&
-                    !foundComponentHeader?.example?.header_handle?.[0] && (
-                      <span
-                        className="primary-font-regular"
-                        style={{
-                          fontSize: '10px',
-                          lineHeight: '14px',
-                          color: '#8c8c8c',
-                          alignSelf: 'flex-start',
-                        }}
-                      >
-                        JPG,PNG,PDF Upto 5MB
-                      </span>
-                    )}
+                  {!uploadedFile && (
+                    <span
+                      className="primary-font-regular"
+                      style={{
+                        fontSize: '10px',
+                        lineHeight: '14px',
+                        color: '#8c8c8c',
+                        alignSelf: 'flex-start',
+                      }}
+                    >
+                      JPG,PNG,PDF Upto 5MB
+                    </span>
+                  )}
                 </div>
               )}
             </div>

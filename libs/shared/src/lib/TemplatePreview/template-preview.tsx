@@ -23,7 +23,6 @@ import {
   getTemplateComponents,
 } from '@zonofi/seller-rtk-store';
 import { parseBodyText } from './components/body-parser';
-import { Languages, TemplateCategory } from '@zonofi/seller-rtk-store';
 import { SHARED_SVGS } from '../assets';
 import { CustomSvg } from '../custom-svg/custom-svg';
 import { MediaPreview } from './components/media-preview';
@@ -49,8 +48,8 @@ export const TemplatePreview: React.FC<TemplatePreviewProps> = ({
 }) => {
   // Redux states
   const templateName = useAppSelector(getTemplateName);
-  const templateLanguage = useAppSelector(getTemplateLanguage);
-  const templateCategory = useAppSelector(getTemplateCategory);
+  // const templateLanguage = useAppSelector(getTemplateLanguage);
+  // const templateCategory = useAppSelector(getTemplateCategory);
   const components = useAppSelector(getTemplateComponents) || [];
 
   // Extract header, body, footer, and buttons from components
@@ -75,9 +74,15 @@ export const TemplatePreview: React.FC<TemplatePreviewProps> = ({
       headerComponent?.format &&
       headerComponent.format !== 'TEXT' &&
       headerComponent?.example?.header_handle?.length &&
-      headerComponent?.example?.header_handle?.length > 0;
+      headerComponent?.example?.header_handle?.length > 0 &&
+      headerMedia &&
+      headerMedia?.url;
     const hasNoBody = !bodyComponent?.text?.length;
     const hasNoFooter = !footerComponent?.text?.length;
+    const hasNoButtons =
+      !buttonsComponent ||
+      !buttonsComponent?.buttons ||
+      !buttonsComponent?.buttons?.length;
     const noContent = !(
       headerComponent ||
       bodyComponent ||
@@ -85,7 +90,10 @@ export const TemplatePreview: React.FC<TemplatePreviewProps> = ({
       buttonsComponent
     );
 
-    return (hasNonEmptyNonTextHeader && hasNoBody && hasNoFooter) || noContent;
+    return (
+      (hasNonEmptyNonTextHeader && hasNoBody && hasNoFooter && hasNoButtons) ||
+      noContent
+    );
   };
 
   useEffect(() => {
