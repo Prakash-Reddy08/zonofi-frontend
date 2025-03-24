@@ -43,6 +43,8 @@ interface WabaTemplateDetailsProps {
   updatedDate: string;
   templateItemData: any;
   wabaUser: string;
+  uploadedFile: FileUploadOutput | any | undefined;
+  setUploadedFile: (file: FileUploadOutput | any | undefined) => void;
 }
 
 export const WabaTemplateDetails: React.FC<WabaTemplateDetailsProps> = ({
@@ -57,6 +59,8 @@ export const WabaTemplateDetails: React.FC<WabaTemplateDetailsProps> = ({
   updatedDate,
   templateItemData,
   wabaUser,
+  uploadedFile,
+  setUploadedFile,
 }) => {
   console.log('Received Initial Json : ', initialJson);
   const {
@@ -75,6 +79,7 @@ export const WabaTemplateDetails: React.FC<WabaTemplateDetailsProps> = ({
     setTemplateDetails,
     handleGetTemplateList,
     templateCustom,
+    uploadedFile,
     templateCustomResponse,
   });
 
@@ -126,9 +131,6 @@ export const WabaTemplateDetails: React.FC<WabaTemplateDetailsProps> = ({
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
 
-  const [uploadedFile, setUploadedFile] = useState<
-    FileUploadOutput | any | undefined
-  >();
   const [isFileLoading, setIsFileLoading] = useState<boolean>(false);
 
   const [headerMedia, setHeaderMedia] = useState<{
@@ -148,12 +150,6 @@ export const WabaTemplateDetails: React.FC<WabaTemplateDetailsProps> = ({
     dispatch(updateTemplateCategory(updatedJson.category));
     dispatch(updateTemplateComponents(updatedJson.components));
   };
-
-  useEffect(() => {
-    if (whatsappTemplateDrawer?.screen === 'add') {
-      setTemplateName('');
-    }
-  }, [whatsappTemplateDrawer]);
 
   useEffect(() => {
     if (lastUpdated && updatedDate) {
@@ -195,31 +191,30 @@ export const WabaTemplateDetails: React.FC<WabaTemplateDetailsProps> = ({
             []
         )
       );
-    } else {
-      dispatch(updateTemplateName(''));
-      dispatch(updateTemplateLanguage(''));
-      dispatch(updateTemplateCategory(''));
-      dispatch(
-        updateTemplateComponents([
-          {
-            type: ComponentTypeEnum.BODY,
-            text: '',
-            example: { body_text: [] },
-          },
-        ])
-      );
     }
   }, [templateDetails]);
 
   return (
     <Drawer
       open={whatsappTemplateDrawer?.open}
-      onClose={() =>
+      onClose={() => {
         setWhatsappTemplateDrawer({
           open: false,
           screen: '',
-        })
-      }
+        });
+        dispatch(updateTemplateName(''));
+        dispatch(updateTemplateLanguage(''));
+        dispatch(updateTemplateCategory(''));
+        dispatch(
+          updateTemplateComponents([
+            {
+              type: ComponentTypeEnum.BODY,
+              text: '',
+              example: { body_text: [] },
+            },
+          ])
+        );
+      }}
       anchor="right"
       PaperProps={{
         sx: {

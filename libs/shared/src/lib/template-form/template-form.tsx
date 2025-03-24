@@ -1006,9 +1006,9 @@ export const TemplateForm: React.FC<TemplateFormProps> = ({
                 }
                 placeholder="Select"
                 value={
-                  categoryOptions.find(
+                  languageOptions.find(
                     (option) => option?.value === templateLanguage
-                  )?.label || ''
+                  )?.label || templateLanguage
                 }
                 singleSelect={true}
                 required={isAddMode}
@@ -1047,6 +1047,7 @@ export const TemplateForm: React.FC<TemplateFormProps> = ({
           )}
           isComponentDisabled={isComponentDisabled}
           isViewMode={isViewMode}
+          templateCategory={templateCategory}
           templateLanguage={templateLanguage}
           foundComponentHeader={foundComponentHeader}
           handleTextChange={handleTextChange}

@@ -6,12 +6,13 @@ import {
   ComponentTypeEnum,
   Languages,
   useUploadWorkspaceDocumentsMutation,
+  TemplateCategory,
 } from '@zonofi/seller-rtk-store';
 import { SHARED_SVGS } from '../../assets';
 import { ZoInputText } from '@zonofi/zo-components';
 import { RowRadioButtonsGroup } from './header-format-radio-buttons';
 import { UploadToS3, FileUploadOutput, Media } from '@zonofi/common';
-import { getDocumentAsync, ResizeImages } from '../../helpers';
+import { getDocumentAsync, getFileType, ResizeImages } from '../../helpers';
 import { Spinner } from '../../loading-spinner-custom';
 import { filesize } from 'filesize';
 import { lineHeight } from '@mui/system';
@@ -21,6 +22,7 @@ export const HeaderComponentWithMarkdown: React.FC<{
   componentIndex: number;
   isComponentDisabled: boolean;
   isViewMode: boolean;
+  templateCategory: TemplateCategory | '';
   templateLanguage: Languages | '';
   foundComponentHeader: HeaderComponent;
   handleTextChange: (componentType: ComponentTypeEnum, value: string) => void;
@@ -49,6 +51,7 @@ export const HeaderComponentWithMarkdown: React.FC<{
   isComponentDisabled,
   isViewMode,
   templateLanguage,
+  templateCategory,
   foundComponentHeader,
   handleTextChange,
   handleHeaderExampleChange,
@@ -202,6 +205,10 @@ export const HeaderComponentWithMarkdown: React.FC<{
     handleHeaderFormatChange(value as HeaderComponent['format']);
   };
 
+  useEffect(() => {
+    setSelectedHeaderFormat(foundComponentHeader?.format);
+  }, []);
+
   // render part :
   useEffect(() => {
     console.log('selectedHeaderFormat : ', selectedHeaderFormat);
@@ -254,8 +261,12 @@ export const HeaderComponentWithMarkdown: React.FC<{
             header.
           </span>
         </div>
-        <RowRadioButtonsGroup onFormatChange={handleFormatChange} />
-        {selectedHeaderFormat !== 'None' &&
+        <RowRadioButtonsGroup
+          onFormatChange={handleFormatChange}
+          selectedHeaderFormat={foundComponentHeader?.format || 'None'}
+        />
+        {foundComponentHeader?.format !== 'LOCATION' &&
+          selectedHeaderFormat !== 'None' &&
           selectedHeaderFormat !== 'LOCATION' && (
             <div
               style={{
@@ -267,7 +278,8 @@ export const HeaderComponentWithMarkdown: React.FC<{
                 background: 'transparent',
               }}
             >
-              {selectedHeaderFormat === 'TEXT' ? (
+              {foundComponentHeader?.format === 'TEXT' ||
+              selectedHeaderFormat === 'TEXT' ? (
                 <ZoInputText
                   name={'header-text'}
                   value={headerValue}
@@ -362,7 +374,8 @@ export const HeaderComponentWithMarkdown: React.FC<{
                           height={24}
                         />
                       )}
-                      {!uploadedFile ? (
+                      {!uploadedFile &&
+                      !foundComponentHeader?.example?.header_handle?.[0] ? (
                         <span
                           className="primary-font-regular"
                           style={{
@@ -395,7 +408,8 @@ export const HeaderComponentWithMarkdown: React.FC<{
                               lineHeight: '16x',
                             }}
                           >
-                            {uploadedFile?.name}
+                            {foundComponentHeader?.example
+                              ?.header_handle?.[0] || uploadedFile?.name}
                           </div>
                           <div
                             style={{
@@ -407,13 +421,23 @@ export const HeaderComponentWithMarkdown: React.FC<{
                             }}
                           >
                             {`${
-                              uploadedFile?.file?.type?.split('/')[1]
-                            } ${filesize(uploadedFile?.file?.size)}`}
+                              getFileType(
+                                foundComponentHeader?.example
+                                  ?.header_handle?.[0] ||
+                                  'https://www.shorekids.co.nz/wp-content/uploads/2014/08/image-placeholder.jpg'
+                              ) || uploadedFile?.file?.type?.split('/')[1]
+                            } ${
+                              uploadedFile &&
+                              !foundComponentHeader?.example
+                                ?.header_handle?.[0] &&
+                              filesize(uploadedFile?.file?.size)
+                            }`}
                           </div>
                         </div>
                       )}
                     </div>
-                    {uploadedFile && (
+                    {(uploadedFile ||
+                      foundComponentHeader?.example?.header_handle?.[0]) && (
                       <div
                         style={{
                           display: 'flex',
@@ -447,19 +471,20 @@ export const HeaderComponentWithMarkdown: React.FC<{
                       </div>
                     )}
                   </div>
-                  {!uploadedFile && (
-                    <span
-                      className="primary-font-regular"
-                      style={{
-                        fontSize: '10px',
-                        lineHeight: '14px',
-                        color: '#8c8c8c',
-                        alignSelf: 'flex-start',
-                      }}
-                    >
-                      JPG,PNG,PDF Upto 5MB
-                    </span>
-                  )}
+                  {!uploadedFile &&
+                    !foundComponentHeader?.example?.header_handle?.[0] && (
+                      <span
+                        className="primary-font-regular"
+                        style={{
+                          fontSize: '10px',
+                          lineHeight: '14px',
+                          color: '#8c8c8c',
+                          alignSelf: 'flex-start',
+                        }}
+                      >
+                        JPG,PNG,PDF Upto 5MB
+                      </span>
+                    )}
                 </div>
               )}
             </div>
