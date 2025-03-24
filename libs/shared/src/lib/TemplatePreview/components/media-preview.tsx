@@ -21,8 +21,12 @@ export const MediaPreview: React.FC<MediaPreviewProps> = ({
   type,
 }) => {
   useEffect(() => {
-    console.log('headerMedia changed from Media preview : ', headerMedia);
-  }, [headerMedia]);
+    console.log({
+      'headerMedia changed from Media preview': headerMedia,
+      'URL Received from foundComponent': url,
+      'Type Received from foundComponent': type,
+    });
+  }, [headerMedia, url, type]);
 
   if (!headerMedia && !url) return null;
 

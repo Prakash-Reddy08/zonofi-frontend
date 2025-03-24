@@ -733,7 +733,7 @@ export const TemplateForm: React.FC<TemplateFormProps> = ({
               type: component.type,
               format: component.format,
               example: {
-                header_handle: component?.example?.header_handle || [
+                header_handle: component?.example?.header_handle?.[0] || [
                   'https://www.shorekids.co.nz/wp-content/uploads/2014/08/image-placeholder.jpg',
                 ],
               },

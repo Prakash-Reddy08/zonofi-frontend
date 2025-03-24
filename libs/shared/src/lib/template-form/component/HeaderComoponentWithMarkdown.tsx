@@ -12,7 +12,12 @@ import { SHARED_SVGS } from '../../assets';
 import { ZoInputText } from '@zonofi/zo-components';
 import { RowRadioButtonsGroup } from './header-format-radio-buttons';
 import { UploadToS3, FileUploadOutput, Media } from '@zonofi/common';
-import { getDocumentAsync, getFileType, ResizeImages } from '../../helpers';
+import {
+  getDocumentAsync,
+  getFileInfo,
+  getFileType,
+  ResizeImages,
+} from '../../helpers';
 import { Spinner } from '../../loading-spinner-custom';
 import { filesize } from 'filesize';
 import { lineHeight } from '@mui/system';
@@ -206,7 +211,7 @@ export const HeaderComponentWithMarkdown: React.FC<{
   };
 
   useEffect(() => {
-    setSelectedHeaderFormat(foundComponentHeader?.format);
+    setSelectedHeaderFormat(foundComponentHeader?.format || 'None');
   }, []);
 
   // render part :
@@ -263,10 +268,10 @@ export const HeaderComponentWithMarkdown: React.FC<{
         </div>
         <RowRadioButtonsGroup
           onFormatChange={handleFormatChange}
-          selectedHeaderFormat={foundComponentHeader?.format || 'None'}
+          selectedHeaderFormat={selectedHeaderFormat || 'None'}
         />
-        {foundComponentHeader?.format !== 'LOCATION' &&
-          selectedHeaderFormat !== 'None' &&
+        {selectedHeaderFormat !== 'None' &&
+          foundComponentHeader?.format !== 'LOCATION' &&
           selectedHeaderFormat !== 'LOCATION' && (
             <div
               style={{
@@ -408,8 +413,11 @@ export const HeaderComponentWithMarkdown: React.FC<{
                               lineHeight: '16x',
                             }}
                           >
-                            {foundComponentHeader?.example
-                              ?.header_handle?.[0] || uploadedFile?.name}
+                            {getFileInfo(
+                              foundComponentHeader?.example
+                                ?.header_handle?.[0] ||
+                                'https://www.shorekids.co.nz/wp-content/uploads/2014/08/image-placeholder.jpg'
+                            )?.filename || uploadedFile?.name}
                           </div>
                           <div
                             style={{
@@ -428,9 +436,9 @@ export const HeaderComponentWithMarkdown: React.FC<{
                               ) || uploadedFile?.file?.type?.split('/')[1]
                             } ${
                               uploadedFile &&
-                              !foundComponentHeader?.example
-                                ?.header_handle?.[0] &&
-                              filesize(uploadedFile?.file?.size)
+                              !foundComponentHeader?.example?.header_handle?.[0]
+                                ? filesize(uploadedFile?.file?.size)
+                                : ''
                             }`}
                           </div>
                         </div>
