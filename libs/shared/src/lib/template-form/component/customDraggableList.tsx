@@ -733,9 +733,9 @@ export const DraggableButtonList: React.FC<DraggableButtonListProps> = ({
   }, {} as Record<ButtonTypeEnum, number>);
 
   const uiItems = useMemo<UIButtonType[]>(() => {
-    return items.map((item) => ({
+    return items.map((item, index) => ({
       ...item,
-      id: item._metadata?.urlSubType || crypto.randomUUID(),
+      id: index.toString(),
       _metadata: {
         ...item._metadata,
         isExpanded: item._metadata?.isExpanded ?? true,
