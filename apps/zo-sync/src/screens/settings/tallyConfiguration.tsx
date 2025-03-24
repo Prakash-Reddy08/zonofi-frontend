@@ -13,14 +13,17 @@ interface Props {
   setCustomerStartDate: (date: Date) => void;
   setVoucherCustomerStartDate: (date: Date) => void;
   setProductStartDate: (date: Date) => void;
+  setVoucherProductStartDate: (date: Date) => void;
   customerStartDate: Date | null;
   voucherCustomerStartDate: Date | null;
   productStartDate: Date | null;
+  voucherProductStartDate: Date | null;
   setSalesOrderDate: (date: Date) => void;
   setStartDate: (date: Date) => void;
   onChangeVal: (key: string, value: any) => void;
   vouchersAlterId: boolean;
   productHideAlterId: boolean;
+  voucherProductHideAlterId: boolean;
   customerHideAlterId: boolean;
   voucherCustomerHideAlterId: boolean;
   isChanged: boolean;
@@ -35,15 +38,18 @@ const TallyConfiguration: React.FC<Props> = ({
   setProductStartDate,
   setVoucherStartDate,
   setCustomerStartDate,
+  setVoucherProductStartDate,
   setVoucherCustomerStartDate,
   customerStartDate,
   voucherCustomerStartDate,
   productStartDate,
+  voucherProductStartDate,
   setSalesOrderDate,
   setStartDate,
   onChangeVal,
   vouchersAlterId,
   productHideAlterId,
+  voucherProductHideAlterId,
   customerHideAlterId,
   voucherCustomerHideAlterId,
   isChanged,
@@ -67,6 +73,8 @@ const TallyConfiguration: React.FC<Props> = ({
             ? moment(config.voucherStartDate).format('YYYY-MM-DD')
             : configKey === 'voucherCustomerStartDate'
             ? moment(config.voucherCustomerStartDate).format('YYYY-MM-DD')
+            : configKey === 'voucherProductStartDate'
+            ? moment(config.voucherProductStartDate).format('YYYY-MM-DD')
             : 'YYYY-MM-DD'}
         </span>
         <img
@@ -230,6 +238,79 @@ const TallyConfiguration: React.FC<Props> = ({
                   value={config?.productAlterId}
                   onChange={(e) =>
                     onChangeVal('productAlterId', e?.target?.value)
+                  }
+                />
+              </div>
+            </div>
+
+            <div className="form-group">
+              <div
+                className="checkbox-container"
+                style={{ alignItems: 'center', marginLeft: 0, gap: 0 }}
+              >
+                <label className="checkBoxSettings">
+                  <input
+                    className="checkBoxInput"
+                    type="checkbox"
+                    checked={config.isVoucherProductMaster}
+                    onChange={(e) =>
+                      onChangeVal('isVoucherProductMaster', e.target.checked)
+                    }
+                  />
+                  Voucher Products Data
+                </label>
+              </div>
+
+              <label
+                htmlFor="startDate"
+                className="labelStartDate"
+                style={{
+                  color: voucherProductHideAlterId ? '#aaa' : 'black',
+                  cursor: voucherProductHideAlterId ? 'not-allowed' : 'default',
+                }}
+              >
+                Start Date:
+              </label>
+              <div
+                style={{
+                  opacity: voucherProductHideAlterId ? 0.4 : 1,
+                  pointerEvents: voucherProductHideAlterId ? 'none' : 'auto',
+                }}
+              >
+                <DatePicker
+                  selected={voucherProductStartDate}
+                  onChange={(date: Date | null) => {
+                    if (date) {
+                      setVoucherProductStartDate(date);
+                      onChangeVal(
+                        'voucherProductStartDate',
+                        moment(date).format('YYYYMMDD')
+                      );
+                    }
+                  }}
+                  dateFormat="yyyy-MM-dd"
+                  placeholderText="YYYY-MM-DD"
+                  customInput={
+                    <CustomDateInput
+                      configKey="voucherProductStartDate"
+                      disabled={voucherProductHideAlterId}
+                    />
+                  }
+                  disabled={voucherProductHideAlterId}
+                />
+              </div>
+
+              <div className="masterAlter">
+                <label className="alterIds" htmlFor="voucherProductAlterID">
+                  Alter ID:
+                </label>
+                <input
+                  type="text"
+                  id="voucherProductAlterID"
+                  placeholder="Enter"
+                  value={config?.voucherProductAlterID}
+                  onChange={(e) =>
+                    onChangeVal('voucherProductAlterID', e?.target?.value)
                   }
                 />
               </div>

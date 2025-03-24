@@ -2,6 +2,7 @@ import { TallyCustomerAPI } from './tally-customer-api';
 import { TallyProductAPI } from './tally-product-api';
 import { TallyVoucherAPI } from './tally-voucher-api';
 import { TallyVoucherCustomersAPI } from './tally-voucher-customer-api';
+import { TallyAPIVoucherProducts } from './tally-voucher-product-api';
 
 interface TallyAPIProductsCustomersProps {
   workspaceId: string;
@@ -284,10 +285,100 @@ export const TallyVouchersCustomersAPI = async ({
     validDataMaps: { voucherCustomer: false },
   };
 };
+interface TallyAPIVoucherProductsProps {
+  workspaceId: string;
+  config: {
+    port: string;
+    ipAddress: string;
+    isVoucherProductMaster: boolean;
+  };
+}
+
+export const TallyAPIVouchersProducts = async ({
+  workspaceId,
+  config,
+}: TallyAPIVoucherProductsProps) => {
+  const { fromDate: voucherProductStartDate, toDate: voucherProductToDate } =
+    getTallyFinancialYearRange(config, 'VOUCHERPRODUCTS');
+
+  // @ts-ignore
+  const preferences = await window.electron.getPreferences();
+  console.log('preferences: ', preferences);
+  const VOUCHER_PRODUCTS_ALTERID = preferences?.VOUCHER_PRODUCTS_ALTERID?.[workspaceId];
+  console.log('VOUCHER_PRODUCTS_ALTERID: ', VOUCHER_PRODUCTS_ALTERID);
+
+  if (config?.port) {
+    const hostname = config?.ipAddress
+      ? `http://${config.ipAddress}:${config.port}`
+      : `http://localhost:${config.port}`;
+
+    let voucherProductsResponse = '';
+
+    if (preferences?.settings?.isVoucherProductMaster) {
+      console.log('iam in VoucherProduct');
+      const response = await TallyAPIVoucherProducts({
+        VOUCHER_PRODUCTS_ALTERID,
+        hostname,
+        workspaceId,
+        fromDate: voucherProductStartDate,
+        toDate: voucherProductToDate,
+      });
+
+      voucherProductsResponse =
+        typeof response === 'string' ? response : JSON.stringify(response);
+    }
+
+    console.log('voucherProductsResponse:', voucherProductsResponse);
+
+    const validDataMapped: Record<string, boolean> = {};
+
+    const hasValidCollectionData = (response: string) =>
+      response &&
+      /<COLLECTION[^>]*>([\s\S]*?)<\/COLLECTION>/s.test(response) &&
+      response.match(/<COLLECTION[^>]*>([\s\S]*?)<\/COLLECTION>/s)?.[1]?.trim()
+        .length > 0;
+
+    if (hasValidCollectionData(voucherProductsResponse)) {
+      validDataMapped['voucherProducts'] = true;
+    }
+
+    if (
+      voucherProductsResponse.length !== 0 &&
+      Object.keys(validDataMapped).length > 0
+    ) {
+      let combinedXmlData = `<ENVELOPE><BODY>`;
+
+      const dataContent = voucherProductsResponse
+        .match(/<DATA[^>]*>(.*?)<\/DATA>/s)?.[1]
+        ?.trim();
+
+      if (dataContent && dataContent.length > 0) {
+        combinedXmlData += `<DATA_1>${dataContent}</DATA_1>`;
+      }
+
+      combinedXmlData += `</BODY></ENVELOPE>`;
+
+      return {
+        voucherProductsData: combinedXmlData,
+        validDataMapped,
+      };
+    }
+
+    return { voucherProductsData: null, validDataMapped: null };
+  }
+
+  return { voucherProductsData: null, validDataMapped: null };
+};
+
 
 const getTallyFinancialYearRange = (
   config: any,
-  type: 'VOUCHER' | 'PRODUCT' | 'CUSTOMER' | 'VOUCHERCUSTOMERS'
+  type:
+    | 'VOUCHER'
+    | 'PRODUCT'
+    | 'CUSTOMER'
+    | 'VOUCHERCUSTOMERS'
+    | 'VOUCHERPRODUCTS'
 ) => {
   const today = new Date(),
     currentYear = today.getFullYear();
@@ -316,6 +407,12 @@ const getTallyFinancialYearRange = (
   } else if (type === 'VOUCHERCUSTOMERS') {
     startDate = config?.voucherCustomerStartDate
       ? parseDate(config?.voucherCustomerStartDate)
+      : today.getMonth() < 3
+      ? new Date(currentYear - 1, 3, 1)
+      : new Date(currentYear, 3, 1);
+  } else if (type === 'VOUCHERPRODUCTS') {
+    startDate = config?.voucherProductStartDate
+      ? parseDate(config?.voucherProductStartDate)
       : today.getMonth() < 3
       ? new Date(currentYear - 1, 3, 1)
       : new Date(currentYear, 3, 1);

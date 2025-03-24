@@ -535,6 +535,53 @@ export default class App {
       });
     };
 
+    const getLatestAlterIdAndUpdateVoucherProduct = (
+      type: string,
+      data: any,
+      workspaceId: string
+    ) => {
+      parser.parseString(data, (err, result) => {
+        if (err) {
+          console.error('Error parsing XML:', err);
+          return;
+        }
+
+        // console.log('result: ', result);
+
+        const stockItems =
+          result?.ENVELOPE?.BODY?.[0]?.DATA?.[0]?.COLLECTION?.[0]?.[type];
+
+        if (stockItems) {
+          // Extract all ALTERID values and convert to numbers
+          const alterIds = stockItems?.map((item) => {
+            return parseInt(item?.ALTERID?.[0]?._, 10);
+          });
+
+          console.log('voucher - product ALTERID Values:', alterIds);
+
+          // Find the highest ALTERID
+          const latestAlterId = Math.max(...alterIds);
+          console.log('voucherProductAlterid', latestAlterId);
+
+          const savedPreferences = loadPreferences();
+
+          if (
+            !savedPreferences?.TEMP_VOUCHER_PRODUCTS_ALTERID ||
+            !savedPreferences?.TEMP_VOUCHER_PRODUCTS_ALTERID[workspaceId] ||
+            savedPreferences?.TEMP_VOUCHER_PRODUCTS_ALTERID[workspaceId] < latestAlterId
+          ) {
+            savePreferences({
+              ...savedPreferences,
+              TEMP_VOUCHER_PRODUCTS_ALTERID: {
+                ...savedPreferences.TEMP_VOUCHER_PRODUCTS_ALTERID,
+                [workspaceId]: latestAlterId,
+              },
+            });
+          }
+        }
+      });
+    };
+
     ipcMain.handle(
       'getCustomers',
       async (event, { hostname, xmlReqData, workspaceId }) => {
@@ -582,6 +629,37 @@ export default class App {
 
           if (response?.data) {
             getLatestAlterIdAndUpdateProduct(
+              'STOCKITEM',
+              response?.data,
+              workspaceId
+            );
+            return response?.data;
+          }
+
+          return null;
+        } catch (error) {
+          console.error('Error fetching stockitem data from Tally:', error);
+          return error;
+        }
+      }
+    );
+
+    ipcMain.handle(
+      'getVoucherStockItems',
+      async (event, { hostname, xmlReqData, workspaceId }) => {
+        if (!xmlReqData) {
+          return;
+        }
+        try {
+          console.log('calling getVoucherStockItems');
+          const response = await axios.post(hostname, xmlReqData, {
+            headers: {
+              'Content-Type': 'application/xml',
+            },
+          });
+
+          if (response?.data) {
+            getLatestAlterIdAndUpdateVoucherProduct(
               'STOCKITEM',
               response?.data,
               workspaceId
@@ -659,15 +737,15 @@ export default class App {
           const savedPreferences = loadPreferences();
 
           if (
-            !savedPreferences?.TEMP_VOUCHERS_CUSTOMERS_ALTERID ||
-            !savedPreferences?.TEMP_VOUCHERS_CUSTOMERS_ALTERID[workspaceId] ||
-            savedPreferences?.TEMP_VOUCHERS_CUSTOMERS_ALTERID[workspaceId] <
+            !savedPreferences?.TEMP_VOUCHER_PRODUCTS_ALTERID ||
+            !savedPreferences?.TEMP_VOUCHER_PRODUCTS_ALTERID[workspaceId] ||
+            savedPreferences?.TEMP_VOUCHER_PRODUCTS_ALTERID[workspaceId] <
               latestAlterId
           ) {
             savePreferences({
               ...savedPreferences,
-              TEMP_VOUCHERS_CUSTOMERS_ALTERID: {
-                ...savedPreferences.TEMP_VOUCHERS_CUSTOMERS_ALTERID,
+              TEMP_VOUCHER_PRODUCTS_ALTERID: {
+                ...savedPreferences.TEMP_VOUCHER_PRODUCTS_ALTERID,
                 [workspaceId]: latestAlterId,
               },
             });
@@ -1208,6 +1286,31 @@ export default class App {
             ...savedPreferences.VOUCHERS_CUSTOMERS_ALTERID,
             [workspaceId]:
               savedPreferences?.TEMP_VOUCHERS_CUSTOMERS_ALTERID[workspaceId],
+          },
+        });
+      }
+    });
+
+    ipcMain.handle('setAlterId5', (event, { workspaceId }) => {
+      console.log('called setAlterId5');
+      const savedPreferences = loadPreferences();
+
+      console.log('savedPreferences: ', savedPreferences);
+
+      if (
+        savedPreferences?.TEMP_VOUCHER_PRODUCTS_ALTERID &&
+        savedPreferences?.TEMP_VOUCHER_PRODUCTS_ALTERID[workspaceId]
+      ) {
+        console.log(
+          'savedPreferences?.TEMP_VOUCHER_PRODUCTS_ALTERID: ',
+          savedPreferences?.TEMP_VOUCHER_PRODUCTS_ALTERID
+        );
+        savePreferences({
+          ...savedPreferences,
+          VOUCHER_PRODUCTS_ALTERID: {
+            ...savedPreferences.VOUCHER_PRODUCTS_ALTERID,
+            [workspaceId]:
+              savedPreferences?.TEMP_VOUCHER_PRODUCTS_ALTERID[workspaceId],
           },
         });
       }
