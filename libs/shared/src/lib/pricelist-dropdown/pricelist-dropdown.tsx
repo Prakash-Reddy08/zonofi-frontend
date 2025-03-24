@@ -97,10 +97,10 @@ export const PriceListDropdown: React.FC<PriceListDropdownProps> = ({
     if (priceListResonse.isSuccess) {
       const response = priceListResonse?.data?.pricing || [];
       const formattedData: PriceListOption[] = response?.map((note) => ({
-        id: note.code,
-        title: note.code,
-        subtitle: note.criteria,
-        date: note.createdOn,
+        id: note?.code,
+        title: note?.code,
+        subtitle: note?.criteria,
+        date: note?.createdOn,
       }));
       setOptions(formattedData);
     }
