@@ -297,6 +297,7 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
           ? Number(formData.creditLimitPeriod)
           : undefined,
       },
+      priceListCode: formData?.priceList?.code || undefined,
       ...(filterCFAData && filterCFAData.length > 0 && { cfa: filterCFAData }),
     };
 
