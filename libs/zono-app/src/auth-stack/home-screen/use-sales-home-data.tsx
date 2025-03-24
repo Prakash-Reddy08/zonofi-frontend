@@ -73,38 +73,36 @@ export const useSalesHomeData = (
 
   const prevDateRangeRef = useRef<DateRangeInString | null>(null);
 
-  const fetchAdditionalData = useCallback(() => {
+  const fetchAdditionalData = useCallback(async () => {
     try {
-      fetchConfigDetails({
+      await fetchConfigDetails({
         workspaceId,
         module: ConfigModule.FIELD_AUTOMATION,
         rollback: false,
       }).unwrap();
 
-      fetchTodayClockInHistory({
+      const clockInHistory = await fetchTodayClockInHistory({
         sellerWorkspaceId: workspaceId,
         teamMemberId: teamMemberId,
         isActive: true,
-      })
-        .unwrap()
-        .then((clockInHistory) => {
-          if (isEmpty(clockInHistory.records)) {
-            fetchTodayClockInHistory({
-              sellerWorkspaceId: workspaceId,
-              teamMemberId: teamMemberId,
-              startDate: moment().format('YYYY-MM-DD'),
-              endDate: moment().format('YYYY-MM-DD'),
-            }).unwrap();
-          }
-        });
+      }).unwrap();
 
-      fetchTodayCheckInHistory({
+      if (isEmpty(clockInHistory.records)) {
+        await fetchTodayClockInHistory({
+          sellerWorkspaceId: workspaceId,
+          teamMemberId: teamMemberId,
+          startDate: moment().format('YYYY-MM-DD'),
+          endDate: moment().format('YYYY-MM-DD'),
+        }).unwrap();
+      }
+
+      await fetchTodayCheckInHistory({
         sellerWorkspaceId: String(workspaceId),
         isActive: true,
       }).unwrap();
 
       if (tripId) {
-        tripStockList({
+        await tripStockList({
           tripId,
           sellerWorkspaceId: workspaceId,
         }).unwrap();
@@ -112,7 +110,7 @@ export const useSalesHomeData = (
     } catch (error) {
       console.error('Error in additional API calls:', error);
     }
-  }, []);
+  }, [workspaceId, teamMemberId, tripId]);
 
   const fetchSalesHomeApis = useCallback(async () => {
     const payload = {
@@ -123,80 +121,56 @@ export const useSalesHomeData = (
     };
 
     try {
-      fetchVisits({ ...payload, isSeller: false })
-        .unwrap()
-        .then((data) => {
-          setData((prevData) => ({
-            ...prevData,
-            visitsResponseData: data,
-          }));
-        });
+      const visitsResponseData = await fetchVisits({
+        ...payload,
+        isSeller: false,
+      }).unwrap();
 
-      fetchSalesLeaderBoard({ ...payload, pageNo: 1, pageSize: 3 })
-        .unwrap()
-        .then((data) => {
-          setData((prevData) => ({
-            ...prevData,
-            salesLeaderBoardData: data,
-          }));
-        });
+      const salesLeaderBoardData = await fetchSalesLeaderBoard({
+        ...payload,
+        pageNo: 1,
+        pageSize: 3,
+      }).unwrap();
 
-      fetchSalesOrderReport(payload)
-        .unwrap()
-        .then((data) => {
-          setData((prevData) => ({
-            ...prevData,
-            salesOrderReportData: data,
-          }));
-        });
+      const salesOrderReportData = await fetchSalesOrderReport(
+        payload
+      ).unwrap();
 
-      fetchSalesInvoicesReport(payload)
-        .unwrap()
-        .then((data) => {
-          setData((prevData) => ({
-            ...prevData,
-            salesInvoicesReportData: data,
-          }));
-        });
+      const salesInvoicesReportData = await fetchSalesInvoicesReport(
+        payload
+      ).unwrap();
 
-      fetchPaymentsOrderReport(payload)
-        .unwrap()
-        .then((data) => {
-          setData((prevData) => ({
-            ...prevData,
-            paymentsOrderReportData: data,
-          }));
-        });
+      const paymentsOrderReportData = await fetchPaymentsOrderReport(
+        payload
+      ).unwrap();
 
-      fetchCustomerByTopOrderValue({
+      const customerByTopOrderValue = await fetchCustomerByTopOrderValue({
         ...payload,
         sortBy: 'purchaseValue',
         limit: 10,
         sortDirection: SortDirection.DESCENDING,
-      })
-        .unwrap()
-        .then((data) => {
-          setData((prevData) => ({
-            ...prevData,
-            customerByTopOrderValue: data,
-          }));
-        });
+      }).unwrap();
 
-      fetchCustomerByBottomOrderValue({
+      const customerByBottomOrderValue = await fetchCustomerByBottomOrderValue({
         ...payload,
         sortBy: 'purchaseValue',
         limit: 10,
         sortDirection: SortDirection.ASCENDING,
-      })
-        .unwrap()
-        .then((data) => {
-          setData((prevData) => ({
-            ...prevData,
-            customerByBottomOrderValue: data,
-          }));
-        });
+      }).unwrap();
+
+      setData({
+        visitsResponseData,
+        salesLeaderBoardData,
+        salesOrderReportData,
+        salesInvoicesReportData,
+        paymentsOrderReportData,
+        customerByTopOrderValue,
+        customerByBottomOrderValue,
+      });
     } catch (error) {
       console.error('Error in API calls:', error);
+    } finally {
+      setIsLoading(false);
     }
   }, [dateRange, teamMemberId]);
 
@@ -231,14 +205,6 @@ export const useSalesHomeData = (
       fetchSalesHomeApis();
     }
   }, [isRefetch]);
-
-  useEffect(() => {
-    if (isLoading) {
-      setTimeout(() => {
-        setIsLoading(false);
-      }, 2000);
-    }
-  }, [isLoading]);
 
   return { ...data, isLoading };
 };
