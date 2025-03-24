@@ -5,7 +5,8 @@ export type DrawerInputTypes =
   | 'checkboxDropdownInput'
   | 'multiDropdownInput'
   | 'datePicker'
-  | 'dropDonwWithCustomOption';
+  | 'dropDonwWithCustomOption'
+  | 'priceListDropdown';
 
 export interface DrawerInput {
   inputType: DrawerInputTypes;

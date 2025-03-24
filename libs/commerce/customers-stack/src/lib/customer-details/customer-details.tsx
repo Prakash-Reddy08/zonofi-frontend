@@ -1,7 +1,7 @@
 /* eslint-disable-next-line */
 import { View, ScrollView } from 'react-native';
 import React from 'react';
-import { colors, DetailsItem } from '@zonofi/shared';
+import { colors, DetailsItem, PriceLists } from '@zonofi/shared';
 import { CustomerDetailsData } from '@zonofi/seller-rtk-store';
 import { DetailsSection } from '@zonofi/commerce-common';
 import EStyleSheet from 'react-native-extended-stylesheet';
@@ -50,6 +50,29 @@ export const CustomerDetails: React.FC<CustomerDetailsProps> = ({
             />
           </View>
         </View>
+      ),
+      divider: true,
+    },
+    {
+      heading: 'Price List',
+      value: (
+        <PriceLists
+          title="Price Lists"
+          items={[
+            {
+              title: 'Hyderabad Price list',
+              subtitle: 'cfa-Price',
+              date: '02/10/2025',
+              status: 'Active',
+            },
+            {
+              title: 'Hyderabad Price list',
+              subtitle: 'cfa-Price',
+              date: '02/10/2025',
+              status: 'Expired',
+            },
+          ]}
+        />
       ),
       divider: true,
     },

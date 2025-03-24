@@ -104,7 +104,6 @@ export const useGetChannelDetails = (props: GetChannelDetailsProps) => {
   };
 
   useEffect(() => {
-    console.log('customerResponse veryyyyyy', customerResponse);
     if (customerResponse?.isSuccess && customerResponse?.data) {
       const customer = customerResponse?.data?.customers?.[0];
       const isLockedCustomer = customer?.isActive === 0;
