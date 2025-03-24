@@ -79,88 +79,63 @@ export const useSellerHomeData = (
     };
 
     try {
-      fetchZoAiReport({
+      const zoAiReportData = await fetchZoAiReport({
         dueDate: new Date().toISOString(),
         sellerWorkspaceId: workspaceId,
-      })
-        .unwrap()
-        .then((data) => {
-          setData((prevData) => ({
-            ...prevData,
-            zoAiReportData: data,
-          }));
-        });
-      fetchRevenueReport({
+      }).unwrap();
+
+      const revenueReportData = await fetchRevenueReport({
         revenueDate: moment().format('YYYY-MM-DD'),
         sellerWorkspaceId: workspaceId,
-      })
-        .unwrap()
-        .then((data) => {
-          setData((prevData) => ({
-            ...prevData,
-            revenueReportData: data,
-          }));
-        });
-      fetchReceivedOrders({ ...payload, viewField: 'count' })
-        .unwrap()
-        .then((data) => {
-          setData((prevData) => ({
-            ...prevData,
-            receivedOrdersData: data?.data,
-          }));
-        });
-      fetchDailyPayments(payload)
-        .unwrap()
-        .then((data) => {
-          setData((prevData) => ({
-            ...prevData,
-            dailyPaymentsData: data,
-          }));
-        });
-      fetchDailyInvoices(payload)
-        .unwrap()
-        .then((data) => {
-          setData((prevData) => ({
-            ...prevData,
-            dailyInvoicesData: data,
-          }));
-        });
-      fetchSalesLeaderBoard({ ...payload, pageNo: 1, pageSize: 3 })
-        .unwrap()
-        .then((data) => {
-          setData((prevData) => ({
-            ...prevData,
-            salesLeaderBoardData: data,
-          }));
-        });
-      sellerCustomerByTopOrderValue({
+      }).unwrap();
+
+      const receivedOrdersData = await fetchReceivedOrders({
+        ...payload,
+        viewField: 'count',
+      }).unwrap();
+
+      const dailyPaymentsData = await fetchDailyPayments(payload).unwrap();
+
+      const dailyInvoicesData = await fetchDailyInvoices(payload).unwrap();
+
+      const salesLeaderBoardData = await fetchSalesLeaderBoard({
+        ...payload,
+        pageNo: 1,
+        pageSize: 3,
+      }).unwrap();
+
+      const customerByTopOrderValue = await sellerCustomerByTopOrderValue({
         ...(({ teamMemberId, ...rest }) => rest)(payload),
         sortDirection: SortDirection.DESCENDING,
         pageNo: 1,
         pageSize: 10,
-      })
-        .unwrap()
-        .then((data) => {
-          setData((prevData) => ({
-            ...prevData,
-            customerByTopOrderValue: data,
-          }));
-        });
-      sellerCustomerByBottomOrderValue({
-        ...(({ teamMemberId, ...rest }) => rest)(payload),
-        sortDirection: SortDirection.ASCENDING,
-        pageNo: 1,
-        pageSize: 10,
-      })
-        .unwrap()
-        .then((data) => {
-          setData((prevData) => ({
-            ...prevData,
-            customerByBottomOrderValue: data,
-          }));
-        });
+      }).unwrap();
+
+      const customerByBottomOrderValue = await sellerCustomerByBottomOrderValue(
+        {
+          ...(({ teamMemberId, ...rest }) => rest)(payload),
+          sortDirection: SortDirection.ASCENDING,
+          pageNo: 1,
+          pageSize: 10,
+        }
+      ).unwrap();
+
+      setData({
+        zoAiReportData,
+        revenueReportData,
+        receivedOrdersData: receivedOrdersData?.data || [],
+        dailyPaymentsData,
+        dailyInvoicesData,
+        salesLeaderBoardData,
+        customerByTopOrderValue,
+        customerByBottomOrderValue,
+      });
     } catch (error) {
       console.error('Error in API calls:', error);
+    } finally {
+      setTimeout(() => {
+        setIsLoading(false);
+      }, 1000);
     }
   }, [dateRange, teamMemberId]);
 
@@ -197,14 +172,6 @@ export const useSellerHomeData = (
       fetchSellerHomeApis();
     }
   }, [isRefetch]);
-
-  useEffect(() => {
-    if (isLoading) {
-      setTimeout(() => {
-        setIsLoading(false);
-      }, 2000);
-    }
-  }, [isLoading]);
 
   return { ...data, isLoading };
 };
