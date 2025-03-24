@@ -125,22 +125,13 @@ export const PriceListDropdown: React.FC<PriceListDropdownProps> = ({
           className="price-list-dropdown__toggle-button"
           onClick={() => setIsOpen(!isOpen)}
         >
-          <svg
+          <img
             className={`price-list-dropdown__toggle-icon ${
               isOpen ? 'price-list-dropdown__toggle-icon--open' : ''
             }`}
-            fill="none"
-            stroke="currentColor"
-            viewBox="0 0 24 24"
-            xmlns="http://www.w3.org/2000/svg"
-          >
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeWidth="2"
-              d="M19 9l-7 7-7-7"
-            />
-          </svg>
+            src={SHARED_SVGS.ArrowDown}
+            alt=""
+          />
         </button>
       </div>
 

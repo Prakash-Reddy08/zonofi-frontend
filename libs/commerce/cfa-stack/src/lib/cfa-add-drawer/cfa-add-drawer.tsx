@@ -177,8 +177,8 @@ export const CfaAddDrawer: React.FC<CfaAddDrawerProps> = ({
               return {
                 ...prevState,
                 priceList: {
-                  code: e.id,
-                  name: e.title,
+                  code: e?.id,
+                  name: e?.title,
                 },
               };
             });
@@ -234,7 +234,7 @@ export const CfaAddDrawer: React.FC<CfaAddDrawerProps> = ({
       physicalAddress: {
         address1:
           typeof cfaDetails?.physicalAddress === 'string'
-            ? cfaDetails.physicalAddress
+            ? cfaDetails?.physicalAddress
             : cfaDetails?.physicalAddress?.address1 ?? '',
       },
       priceListCode: cfaDetails?.priceList?.code ?? '',

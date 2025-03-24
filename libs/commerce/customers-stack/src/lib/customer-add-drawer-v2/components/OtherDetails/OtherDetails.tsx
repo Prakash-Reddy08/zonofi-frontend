@@ -689,8 +689,8 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
                 setFormData({
                   ...formData,
                   priceList: {
-                    code: e.id,
-                    name: e.title,
+                    code: e?.id,
+                    name: e?.title,
                   },
                 });
               }}
