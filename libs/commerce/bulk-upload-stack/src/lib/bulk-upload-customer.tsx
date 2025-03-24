@@ -550,10 +550,7 @@ export const BulkUploadCustomer: React.FC<BulkCustomerProps> = ({
             cityName: item?.city,
             grossCreditLimit: Number(item?.grossCreditLimit),
             creditLimitPeriod: Number(item?.creditLimitPeriod),
-            priceList: {
-              code: item?.priceListCode,
-              name: item?.priceListCode,
-            },
+            priceListCode: item?.priceListCode,
           },
           cfa: newCfas,
           creditLimitDetails: [],
