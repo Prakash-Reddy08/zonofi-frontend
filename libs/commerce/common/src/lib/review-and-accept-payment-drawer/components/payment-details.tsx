@@ -3,6 +3,7 @@ import { ZoDateTimePicker, ZoInputText, ZoSelect } from '@zonofi/zo-components';
 import { ReviewAcceptFormData } from '../interface';
 import { PaymentSummary } from './payment-summary';
 import { getFormattedAmount } from '@zonofi/common';
+import { PaymentModeEnum } from '@zonofi/seller-rtk-store';
 
 interface PaymentDetailsProps {
   formData: ReviewAcceptFormData;
@@ -55,12 +56,12 @@ export const PaymentDetails: React.FC<PaymentDetailsProps> = ({
           <>
             <ZoSelect
               title="Payment Mode"
-              options={[
-                {
-                  label: 'UPI',
-                  value: 'UPI',
-                },
-              ]}
+              options={Object.keys(PaymentModeEnum)?.map((option) => ({
+                value: option,
+                label: Object.fromEntries(Object.entries(PaymentModeEnum))[
+                  option
+                ],
+              }))}
               value={formData?.paymentMode}
               onSelectValue={() => {}}
               placeholder={''}
@@ -111,7 +112,7 @@ export const PaymentDetails: React.FC<PaymentDetailsProps> = ({
               defaultValue=""
               value={formData?.narration}
               placeholder="Enter"
-              required={true}
+              required={false}
             />
           </>
         )}
