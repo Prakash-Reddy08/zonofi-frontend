@@ -255,7 +255,7 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
             text="Select the values required for the message"
             fontSize="12px"
           />
-          {campaignData?.messages?.map((item, index) => {
+          {campaignData?.messages?.map ((item, index) => {
             return (
               <CampaignTemplateDropDown
                 item={item}
