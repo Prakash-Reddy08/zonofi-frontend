@@ -25,10 +25,10 @@ export const ERPDataSyncPricelistConfig: Record<any, ColumnConfig> = {
   productPtr: {
     name: 'Price with Margin',
   },
-  customers: {
-    name: 'Customers',
-    isComponent: true,
-  },
+  //   customers: {
+  //     name: 'Customers',
+  //     isComponent: true,
+  //   },
   mappingStatus: {
     name: 'Mapping Status',
   },
