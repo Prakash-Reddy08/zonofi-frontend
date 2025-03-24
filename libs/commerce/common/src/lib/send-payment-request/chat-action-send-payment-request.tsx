@@ -32,11 +32,18 @@ interface ChatActionSendPaymentRequestProps {
   fromInvoices_: boolean;
   multiSelection?: boolean;
   customerDetails?: customerDetails;
+  isWindowComponent?: boolean;
 }
 
 export const ChatActionSendPaymentRequest: React.FC<
   ChatActionSendPaymentRequestProps
-> = ({ onPublishMessage, fromInvoices_, customerDetails, multiSelection }) => {
+> = ({
+  onPublishMessage,
+  fromInvoices_,
+  customerDetails,
+  multiSelection,
+  isWindowComponent = false,
+}) => {
   const {
     upiAccounts,
     bankAccounts,
@@ -83,8 +90,8 @@ export const ChatActionSendPaymentRequest: React.FC<
     multiSelection,
   });
 
-  return (
-    <DrawerWrapper open={open} onClose={onCloseActionDrawer}>
+  const mainComponent = (
+    <>
       <main className="send-payment chat-drawer-main">
         {multiSelection ? (
           <CustomHeader
@@ -120,7 +127,9 @@ export const ChatActionSendPaymentRequest: React.FC<
         <div
           className="accordion-list"
           style={
-            tab === 1 && !fromInvoices ? { flex: 'none', height: '76vh', backgroundColor: '#FFF' } : {}
+            tab === 1 && !fromInvoices
+              ? { flex: 'none', height: '76vh', backgroundColor: '#FFF' }
+              : {}
           }
         >
           {tab === 0 || fromInvoices ? (
@@ -308,6 +317,23 @@ export const ChatActionSendPaymentRequest: React.FC<
           color: '#9295A5',
         }}
       />
-    </DrawerWrapper>
+    </>
   );
+
+  const windowComponent = (mainComponent: any) => {
+    return mainComponent;
+  };
+
+  const drawerComponent = (mainComponent: any) => {
+    return (
+      <DrawerWrapper open={open} onClose={onCloseActionDrawer}>
+        {mainComponent}
+      </DrawerWrapper>
+    );
+  };
+
+  if (isWindowComponent) {
+    return windowComponent(mainComponent);
+  }
+  return drawerComponent(mainComponent);
 };

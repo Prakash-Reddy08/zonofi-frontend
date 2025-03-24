@@ -6,6 +6,7 @@ import {
   useAppSelector,
   updateZoeyScreen,
   SignedUrlResponse,
+  updateChatActionDrawer,
 } from '@zonofi/seller-rtk-store';
 import React, { useState } from 'react';
 import './send-payment-request.scss';
@@ -17,7 +18,8 @@ import { PendingInvoiceList } from './pending-invoice-list';
 import { sum } from 'lodash';
 import { ZoeyPageContainer } from '../../zoey-components';
 import moment from 'moment';
-import { MessageType } from '@zonofi/common';
+import { ChatActionType, MessageType } from '@zonofi/common';
+import { ChatActionSendPaymentRequest } from '@zonofi/commerce-common';
 
 interface SendPaymentRequestItem {
   amount: number;
@@ -30,7 +32,7 @@ interface SendPaymentRequestMessage extends BotMessage {
   fileUrl: string;
 }
 
-interface ChatActionSendPaymentRequestProps {
+interface SendPaymentRequestProps {
   onPublishMessage: (
     type: MessageType,
     data: any,
@@ -47,9 +49,9 @@ export interface paymentRequestSuccess {
   success: boolean;
 }
 
-export const ChatActionSendPaymentRequest: React.FC<
-  ChatActionSendPaymentRequestProps
-> = ({ onPublishMessage }) => {
+export const SendPaymentRequest: React.FC<SendPaymentRequestProps> = ({
+  onPublishMessage,
+}) => {
   const { theme } = React.useContext(ThemeContext);
   const styles = getStyles(theme);
 
@@ -62,16 +64,17 @@ export const ChatActionSendPaymentRequest: React.FC<
 
   const [mode, setMode] = useState<{
     view: 'select' | 'review';
+    isBulkRequest: boolean;
     invoices: {
       id: string;
       docNumber: string;
       invoiceDate: string;
       invoiceAmount: number;
       inviteId: string;
+      customerName: string;
     }[];
     amount: number;
-  }>({ view: 'select', invoices: [], amount: 0 });
-  const [selected, setSelected] = useState<ImageSelection>();
+  }>({ view: 'select', invoices: [], amount: 0, isBulkRequest: false });
   const [searchKey, setSearchKey] = useState<string>('');
   const [selectedId, setSelectedId] = useState<string>('');
 
@@ -82,9 +85,18 @@ export const ChatActionSendPaymentRequest: React.FC<
       invoiceAmount: number;
       invoiceDate: string;
       inviteId: string;
-    }[]
+      customerName: string;
+    }[],
+    isBulkRequest: boolean
   ) => {
+    dispatch(
+      updateChatActionDrawer({
+        open: true,
+        type: ChatActionType.SEND_PAYMENT_REQUEST,
+      })
+    );
     setMode({
+      isBulkRequest: isBulkRequest,
       view: 'review',
       invoices,
       amount: sum(invoices.map((x) => x.invoiceAmount)),
@@ -96,7 +108,7 @@ export const ChatActionSendPaymentRequest: React.FC<
   };
 
   const onCloseActionDrawer = () => {
-    setMode({ view: 'select', invoices: [], amount: 0 });
+    setMode({ view: 'select', invoices: [], amount: 0, isBulkRequest: false });
 
     setPaymentRequestSuccess((prevState) => {
       const filteredState = prevState?.map((x) => {
@@ -145,30 +157,34 @@ export const ChatActionSendPaymentRequest: React.FC<
     if (mode.view === 'review' && mode.invoices.length !== 0) {
       // data.sendPaymentRequest.invoice = mode.invoices;
     }
-    onPublishMessage(MessageType.PAYMENT, data, 'Payment Request', true, onCloseActionDrawer);
+    onPublishMessage(
+      MessageType.PAYMENT,
+      data,
+      'Payment Request',
+      true,
+      onCloseActionDrawer
+    );
   };
 
   return (
-    <ZoeyPageContainer>
-      <div className="zoey-pending-invoices" style={{ width: '100%' }}>
-        <div className="zoey-pending-invoices-header">
-          <div
-            className="zoey-pending-invoices-header-action"
-            onClick={() => {
-              if (mode.view === 'select') {
+    <>
+      <ZoeyPageContainer>
+        <div className="zoey-pending-invoices" style={{ width: '100%' }}>
+          <div className="zoey-pending-invoices-header">
+            <div
+              className="zoey-pending-invoices-header-action"
+              onClick={() => {
                 dispatch(updateZoeyScreen('chat'));
-              } else {
-                setMode({ ...mode, view: 'select' });
-              }
-            }}
-          >
-            <COMMS_SVGS.RightArrow className="arrow" />
-            <span style={{ ...theme.fontConfig.semiBold, ...{ fontSize: 16 } }}>
-              Back
-            </span>
+              }}
+            >
+              <COMMS_SVGS.RightArrow className="arrow" />
+              <span
+                style={{ ...theme.fontConfig.semiBold, ...{ fontSize: 16 } }}
+              >
+                Back
+              </span>
+            </div>
           </div>
-        </div>
-        {mode.view === 'select' ? (
           <div className="accordion-list">
             <div
               className="accordion-item"
@@ -218,34 +234,27 @@ export const ChatActionSendPaymentRequest: React.FC<
               </div>
             </div>
           </div>
-        ) : (
-          <div className="review-view">
-            <div style={styles.reviewHeader}>
-              <div
-                style={{ marginRight: 8, cursor: 'pointer' }}
-                onClick={onBack}
-              >
-                <Icon
-                  type="ionicon"
-                  name="chevron-back"
-                  color={theme.text.primary}
-                  size={18}
-                />
-              </div>
-              Payment request for pending {mode.invoices.length} invoices
-            </div>
-            <div className="panel">
-              <RequestPayment
-                publishMessage={publishMessage}
-                amount={mode.amount}
-                selected={selected}
-                setSelected={setSelected}
-              />
-            </div>
-          </div>
-        )}
-      </div>
-    </ZoeyPageContainer>
+        </div>
+      </ZoeyPageContainer>
+      <ChatActionSendPaymentRequest
+        onPublishMessage={onPublishMessage}
+        multiSelection={mode.isBulkRequest}
+        fromInvoices_={true}
+        customerDetails={{
+          invoices: mode.invoices?.map((x) => ({
+            invoiceDate: x?.invoiceDate,
+            amount: x?.invoiceAmount,
+            inviteId: x?.inviteId,
+            invoiceId: x?.inviteId,
+            docNumber: x?.docNumber,
+          })),
+          customerId: mode.invoices?.[0]?.inviteId,
+          customerName: mode.invoices?.[0]?.customerName,
+          pendingAmount: mode.amount?.toString(),
+        }}
+        isWindowComponent={false}
+      />
+    </>
   );
 };
 
