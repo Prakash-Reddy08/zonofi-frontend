@@ -6,12 +6,13 @@ import {
   ComponentTypeEnum,
   Languages,
   useUploadWorkspaceDocumentsMutation,
+  TemplateCategory,
 } from '@zonofi/seller-rtk-store';
 import { SHARED_SVGS } from '../../assets';
 import { ZoInputText } from '@zonofi/zo-components';
 import { RowRadioButtonsGroup } from './header-format-radio-buttons';
 import { UploadToS3, FileUploadOutput, Media } from '@zonofi/common';
-import { getDocumentAsync, ResizeImages } from '../../helpers';
+import { getDocumentAsync, getFileType, ResizeImages } from '../../helpers';
 import { Spinner } from '../../loading-spinner-custom';
 import { filesize } from 'filesize';
 import { lineHeight } from '@mui/system';
@@ -21,6 +22,7 @@ export const HeaderComponentWithMarkdown: React.FC<{
   componentIndex: number;
   isComponentDisabled: boolean;
   isViewMode: boolean;
+  templateCategory: TemplateCategory | '';
   templateLanguage: Languages | '';
   foundComponentHeader: HeaderComponent;
   handleTextChange: (componentType: ComponentTypeEnum, value: string) => void;
@@ -49,6 +51,7 @@ export const HeaderComponentWithMarkdown: React.FC<{
   isComponentDisabled,
   isViewMode,
   templateLanguage,
+  templateCategory,
   foundComponentHeader,
   handleTextChange,
   handleHeaderExampleChange,
@@ -177,8 +180,13 @@ export const HeaderComponentWithMarkdown: React.FC<{
   useEffect(() => {
     if (uploadedFile) {
       setHeaderMedia({
-        url: uploadedFile?.uri,
-        type: uploadedFile?.file?.type,
+        url:
+          foundComponentHeader?.example?.header_handle?.[0] ||
+          'https://www.shorekids.co.nz/wp-content/uploads/2014/08/image-placeholder.jpg',
+        type: getFileType(
+          foundComponentHeader?.example?.header_handle?.[0] ||
+            'https://www.shorekids.co.nz/wp-content/uploads/2014/08/image-placeholder.jpg'
+        ),
         file: uploadedFile?.file,
       });
     }
@@ -254,7 +262,10 @@ export const HeaderComponentWithMarkdown: React.FC<{
             header.
           </span>
         </div>
-        <RowRadioButtonsGroup onFormatChange={handleFormatChange} />
+        <RowRadioButtonsGroup
+          onFormatChange={handleFormatChange}
+          selectedHeaderFormat={foundComponentHeader?.format || 'None'}
+        />
         {selectedHeaderFormat !== 'None' &&
           selectedHeaderFormat !== 'LOCATION' && (
             <div

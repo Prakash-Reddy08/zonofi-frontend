@@ -28,6 +28,7 @@ import { SHARED_SVGS } from '../assets';
 import { CustomSvg } from '../custom-svg/custom-svg';
 import { MediaPreview } from './components/media-preview';
 import { FileUploadOutput } from '@zonofi/common';
+import { getFileType } from '../helpers';
 
 interface TemplatePreviewProps {
   wabaUser?: string;
@@ -158,7 +159,19 @@ export const TemplatePreview: React.FC<TemplatePreviewProps> = ({
                   //   }
                   //   alt="header-img"
                   // />
-                  <MediaPreview headerMedia={headerMedia} />
+                  <MediaPreview
+                    headerMedia={headerMedia}
+                    url={
+                      headerComponent?.example?.header_handle?.[0] ||
+                      'https://www.shorekids.co.nz/wp-content/uploads/2014/08/image-placeholder.jpg'
+                    }
+                    type={
+                      getFileType(
+                        headerComponent?.example?.header_handle?.[0] ||
+                          'https://www.shorekids.co.nz/wp-content/uploads/2014/08/image-placeholder.jpg'
+                      ) as File['type']
+                    }
+                  />
                 )}
               </div>
             )}

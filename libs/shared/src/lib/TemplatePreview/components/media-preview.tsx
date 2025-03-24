@@ -1,5 +1,9 @@
 import React, { useEffect } from 'react';
-import { getMediaType } from '../../helpers/getMediaType';
+import {
+  getFileInfo,
+  getMediaType,
+  getMediaTypeFromUrl,
+} from '../../helpers/getMediaType';
 
 interface MediaPreviewProps {
   headerMedia: {
@@ -7,24 +11,32 @@ interface MediaPreviewProps {
     type: File['type'];
     file: File | null;
   } | null;
+  url: string;
+  type: File['type'];
 }
 
-export const MediaPreview: React.FC<MediaPreviewProps> = ({ headerMedia }) => {
+export const MediaPreview: React.FC<MediaPreviewProps> = ({
+  headerMedia,
+  url,
+  type,
+}) => {
   useEffect(() => {
     console.log('headerMedia changed from Media preview : ', headerMedia);
   }, [headerMedia]);
 
-  if (!headerMedia) return null;
+  if (!headerMedia && !url) return null;
 
-  const mediaType = headerMedia?.url && getMediaType(headerMedia?.url);
   const placeholder =
     'https://www.shorekids.co.nz/wp-content/uploads/2014/08/image-placeholder.jpg';
+  const mediaType = url
+    ? getMediaTypeFromUrl(url || placeholder)
+    : getMediaType(headerMedia?.url || placeholder);
 
   return (
     <>
       {mediaType === 'image' && (
         <img
-          src={headerMedia?.url || placeholder}
+          src={url || headerMedia?.url}
           alt="Header preview"
           className="media-preview-image"
         />
@@ -33,8 +45,8 @@ export const MediaPreview: React.FC<MediaPreviewProps> = ({ headerMedia }) => {
       {mediaType === 'video' && (
         <video controls className="media-preview-video">
           <source
-            src={headerMedia?.url || placeholder}
-            type={headerMedia?.url?.split(';')?.[0]?.split(':')?.[1]}
+            src={url || headerMedia?.url}
+            type={type || headerMedia?.url?.split(';')?.[0]?.split(':')?.[1]}
           />
           Your browser does not support the video tag.
         </video>
@@ -43,11 +55,11 @@ export const MediaPreview: React.FC<MediaPreviewProps> = ({ headerMedia }) => {
       {mediaType === 'document' && (
         <div className="document-preview">
           <a
-            href={headerMedia?.url}
-            download={headerMedia?.file?.name}
+            href={url || headerMedia?.url}
+            download={getFileInfo(url)?.filename || headerMedia?.file?.name}
             className="document-download-link"
           >
-            Download {headerMedia?.file?.name}
+            Download {getFileInfo(url)?.filename || headerMedia?.file?.name}
           </a>
         </div>
       )}

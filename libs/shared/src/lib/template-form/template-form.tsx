@@ -1047,6 +1047,7 @@ export const TemplateForm: React.FC<TemplateFormProps> = ({
           )}
           isComponentDisabled={isComponentDisabled}
           isViewMode={isViewMode}
+          templateCategory={templateCategory}
           templateLanguage={templateLanguage}
           foundComponentHeader={foundComponentHeader}
           handleTextChange={handleTextChange}

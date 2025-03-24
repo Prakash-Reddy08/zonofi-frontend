@@ -52,7 +52,7 @@ export const useWabaTemplateDetails = ({
     useUploadWorkspaceDocumentsMutation();
 
   // Clean up the updatedJson to include only required fields
-  const cleanUpdatedJson = (json: any) => {
+  const cleanUpdatedJson = async (json: any) => {
     if (!json) {
       return json;
     }
@@ -78,54 +78,74 @@ export const useWabaTemplateDetails = ({
 
     // Clean up components (if present)
     const cleanedComponents = components
-      ? components.map(async (component: any) => {
-          // Remove unnecessary fields from each component
-          const { type, text, buttons, format, example } = component;
-          const cleanedComponent: any = { type };
+      ? await Promise.all(
+          components.map(async (component: any) => {
+            // Remove unnecessary fields from each component
+            const { type, text, buttons, format, example } = component;
+            const cleanedComponent: any = { type };
 
-          if (text) cleanedComponent.text = text;
-          if (example && (example?.length > 0 || example?.[0]?.length > 0))
-            cleanedComponent.example = example;
-          if (buttons) cleanedComponent.buttons = buttons;
-          if (format) cleanedComponent.format = format;
+            if (text) cleanedComponent.text = text;
+            if (
+              type !== ComponentTypeEnum.HEADER &&
+              example &&
+              (example?.length > 0 || example?.[0]?.length > 0)
+            )
+              cleanedComponent.example = example;
+            if (buttons) cleanedComponent.buttons = buttons;
+            if (format) cleanedComponent.format = format;
 
-          if (
-            type === ComponentTypeEnum.HEADER &&
-            format !== ('TEXT' as HeaderComponent['format'])
-          ) {
-            let errorOccured = false;
-            let presignedUrl: string = '';
-            const response = await getPresignedUrl({
-              workspaceId: workspaceId,
-              documentType: 'templates',
-              entityId: id!,
-              mimeType: uploadedFile?.file?.type,
-              subType: `template_${getMediaType(uploadedFile?.uri)}s`,
-            })
-              .unwrap()
-              .catch(() => {
-                errorOccured = true;
-              });
-
-            if (response && response?.presignedUrl) {
-              console.log('Got Presigned URL : ', response.presignedUrl);
-              const presignedUrl = response.presignedUrl;
-
-              try {
-                console.log('Uploading ');
-                await UploadToS3(presignedUrl, {
-                  uri: uploadedFile?.uri as string,
-                  type: getMediaType(uploadedFile?.uri as string),
+            if (
+              type === ComponentTypeEnum.HEADER &&
+              format !== ('TEXT' as HeaderComponent['format'])
+            ) {
+              let errorOccured = false;
+              let presignedUrl: string = '';
+              const response = await getPresignedUrl({
+                workspaceId: workspaceId,
+                documentType: 'templates',
+                entityId: id!,
+                mimeType: uploadedFile?.file?.type,
+                subType: `template_${getMediaType(uploadedFile?.uri)}s`,
+              })
+                .unwrap()
+                .catch(() => {
+                  errorOccured = true;
                 });
-                console.log('Uploaded To S3');
-              } catch (e) {
-                console.error(e);
-              }
-            }
-          }
 
-          return cleanedComponent;
-        })
+              if (response && response?.presignedUrl) {
+                console.log('Got Presigned URL : ', response.presignedUrl);
+                presignedUrl = response.presignedUrl;
+
+                try {
+                  console.log('Uploading ');
+                  await UploadToS3(presignedUrl, {
+                    uri: uploadedFile?.uri.toString() as string,
+                    type: uploadedFile?.file?.type,
+                  });
+                  console.log('Uploaded To S3');
+                } catch (e) {
+                  console.error(e);
+                }
+              }
+
+              const urlObject = new URL(presignedUrl);
+
+              console.log('URL Object : ', urlObject);
+
+              cleanedComponent.example = {
+                header_handle: [`${urlObject.origin + urlObject?.pathname}`],
+              };
+            }
+            if (
+              type === ComponentTypeEnum.HEADER &&
+              format === ('TEXT' as HeaderComponent['format'])
+            ) {
+              cleanedComponent.example = { header_text: [text] };
+            }
+
+            return cleanedComponent;
+          })
+        )
       : [];
 
     // Return the cleaned JSON object
@@ -141,7 +161,7 @@ export const useWabaTemplateDetails = ({
     let templateContent;
 
     // Clean up the updatedJson before processing
-    const cleanedJson = cleanUpdatedJson(updatedJson);
+    const cleanedJson = await cleanUpdatedJson(updatedJson);
 
     if (typeof updatedJson?.templateContent === 'object') {
       // Case 1: updatedJson.templateContent is an object

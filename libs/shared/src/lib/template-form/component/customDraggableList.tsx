@@ -611,7 +611,7 @@ const SortableItem: React.FC<SortableItemProps> = ({
                           style={{
                             height: '100%',
                             width: '1px',
-                            backgroundColor: '#D9D9D9',
+                            backgroundColor: '#D9D9D9 !impotant',
                           }}
                         />
                       </div>
