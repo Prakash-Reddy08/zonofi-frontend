@@ -1,9 +1,9 @@
 import { ColumnConfig, CustomersColumnKey } from '../../model';
 
 export const customerConfig: Record<CustomersColumnKey, ColumnConfig> = {
-  checkBox:{
-    name:'',
-    field: "checkbox",
+  checkBox: {
+    name: '',
+    field: 'checkbox',
     isCheckboxField: false,
   },
   slNumber: { name: 'S.No' },
@@ -20,7 +20,7 @@ export const customerConfig: Record<CustomersColumnKey, ColumnConfig> = {
   //   name: 'Status',
   //   field: 'customerListStatusTag',
   // },
-  customerCode: { name: 'Customer Code',field:'component' },
+  customerCode: { name: 'Customer Code', field: 'component' },
   routes: {
     name: 'Routes',
     field: 'component',
@@ -28,6 +28,11 @@ export const customerConfig: Record<CustomersColumnKey, ColumnConfig> = {
   },
   segments: {
     name: 'Segments',
+    field: 'component',
+    isComponent: true,
+  },
+  priceList: {
+    name: 'Price List',
     field: 'component',
     isComponent: true,
   },

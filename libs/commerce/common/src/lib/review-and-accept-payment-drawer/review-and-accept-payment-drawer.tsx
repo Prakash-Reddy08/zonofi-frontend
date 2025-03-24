@@ -40,7 +40,8 @@ export const ReviewAcceptPaymentDrawer: React.FC<
     onCloseDrawer,
     viewMode,
     isConfirming,
-  } = useReviewAndAcceptPaymentDrawer({ onClose, paymentId , isOpen});
+    getPaymentDetailsAPIResponse,
+  } = useReviewAndAcceptPaymentDrawer({ onClose, paymentId, isOpen });
   console.log('formData: ', formData);
 
   return (
@@ -52,7 +53,9 @@ export const ReviewAcceptPaymentDrawer: React.FC<
       <div className="review-and-accept-payment-drawer">
         <div className="review-and-accept-payment-drawer-header primary-font-semibold">
           <div className="header-left">
-            <span>Review and Accept Payment from</span>
+            <span>
+              {viewMode ? 'Payment from' : 'Review and Accept Payment from'}
+            </span>
             <Avatar
               id=""
               size="mini"
@@ -76,6 +79,10 @@ export const ReviewAcceptPaymentDrawer: React.FC<
             <div className="review-and-accept-payment-drawer-body-loader">
               <TailSpin height={40} width={40} />
             </div>
+          ) : getPaymentDetailsAPIResponse?.isError ? (
+            <span className="seller-font-size-regular primary-font-regular">
+              Something went wrong!
+            </span>
           ) : (
             <>
               <PaymentProof formData={formData} />

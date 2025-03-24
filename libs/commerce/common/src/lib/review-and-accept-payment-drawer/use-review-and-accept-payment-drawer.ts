@@ -13,6 +13,7 @@ import {
 import { useEffect, useState } from 'react';
 import { ReviewAcceptFormData, SelectedInvoices } from './interface';
 import { usePublishMessage } from '@zonofi/chats-common';
+import { PaymentStatusCode } from '@zonofi/common';
 
 export const useReviewAndAcceptPaymentDrawer = ({
   onClose,
@@ -27,7 +28,7 @@ export const useReviewAndAcceptPaymentDrawer = ({
   const workspaceId = useAppSelector(getWorkspaceId);
   const { open, type, entityId } = useAppSelector(getChatActionDrawer);
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
-  const [viewMode, setViewMode] = useState(false);
+  const [viewMode, setViewMode] = useState(true);
   const [selectedInvoices, setSelectedInvoices] = useState<SelectedInvoices[]>(
     []
   );
@@ -168,6 +169,13 @@ export const useReviewAndAcceptPaymentDrawer = ({
         });
       console.log('temp: ', temp);
       setSelectedInvoices([...temp]);
+      if (
+        getPaymentDetailsAPIResponse?.data?.status?.includes(
+          PaymentStatusCode.SENT
+        )
+      ) {
+        setViewMode(false);
+      }
     }
   }, [getPaymentDetailsAPIResponse]);
 
@@ -190,5 +198,6 @@ export const useReviewAndAcceptPaymentDrawer = ({
     onCloseDrawer,
     viewMode,
     isConfirming: confirmPaymentTransactionAPIResponse?.isLoading,
+    getPaymentDetailsAPIResponse,
   };
 };

@@ -392,7 +392,7 @@ export const getTallySalesOrderInsert = (orders: GetSalesOrderResponse[]) => {
                                           order?.customerFirmName
                                         }</LEDGERNAME>
                                         <ISDEEMEDPOSITIVE>Yes</ISDEEMEDPOSITIVE>
-                                        <AMOUNT>${order?.total}</AMOUNT>
+                                        <AMOUNT>-${order?.total}</AMOUNT>
                                     </LEDGERENTRIES.LIST>
                                 </VOUCHER>
                             </TALLYMESSAGE>

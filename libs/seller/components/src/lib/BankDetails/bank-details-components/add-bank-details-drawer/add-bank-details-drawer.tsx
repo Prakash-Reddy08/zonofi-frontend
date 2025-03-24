@@ -5,6 +5,7 @@ import { AddBankDetailsDrawerBody } from './add-bank-details-drawer-body';
 import { AddBankDetailsDrawerFooter } from './add-bank-details-drawer-footer';
 import { Drawer } from '@mui/material';
 import { useAddBankDetailsDrawer } from '../hooks/use-add-bank-details-drawer';
+import { Toast, ToastType } from '@zonofi/seller-design-system';
 
 interface AddBankDetailsDrawerProps {
   open: boolean;
@@ -47,15 +48,15 @@ export const AddBankDetailsDrawer: React.FC<AddBankDetailsDrawerProps> = ({
     isDropdownOpen,
     closeDropdown,
     onDropdownClick,
-    isPaymentAdviseChecked,
     paymentAdviseClick,
-    isPaymentRemindersChecked,
     paymentReminderClick,
     cfaOptions,
     selectedCfaOption,
     setSelectedCfaOption,
     onCloseAddBankDetailsDrawer,
     companyName,
+    toastMsg,
+    setToastMsg,
   } = useAddBankDetailsDrawer({
     editDetails,
     setSuccessToast,
@@ -66,8 +67,8 @@ export const AddBankDetailsDrawer: React.FC<AddBankDetailsDrawerProps> = ({
     <Drawer
       open={open}
       onClose={() => {
-        onCloseAddBankDetailsDrawer();
         closeDrawer();
+        onCloseAddBankDetailsDrawer();
       }}
       anchor="right"
       PaperProps={{
@@ -82,9 +83,11 @@ export const AddBankDetailsDrawer: React.FC<AddBankDetailsDrawerProps> = ({
       disableEscapeKeyDown
     >
       <AddBankDetailsDrawerHeader
+        editDetails={editDetails}
         onClose={() => {
           onCloseAddBankDetailsDrawer();
           closeDrawer();
+          onCloseAddBankDetailsDrawer();
         }}
       />
       <AddBankDetailsDrawerBody
@@ -102,17 +105,14 @@ export const AddBankDetailsDrawer: React.FC<AddBankDetailsDrawerProps> = ({
         addUpiIdDrawerOpen={addUpiIdDrawerOpen}
         dropdownItems={dropdownItems}
         isDropdownOpen={isDropdownOpen}
-        closeDropdown={closeDropdown}
-        onDropdownClick={() => {
-          !editDetails?.id && onDropdownClick();
-        }}
-        isPaymentAdviseChecked={isPaymentAdviseChecked}
+        onDropdownClick={onDropdownClick}
+        editDetails={editDetails}
         paymentAdviseClick={paymentAdviseClick}
-        isPaymentRemindersChecked={isPaymentRemindersChecked}
         paymentReminderClick={paymentReminderClick}
         cfaOptions={cfaOptions}
         selectedCfaOption={selectedCfaOption}
         setSelectedCfaOption={setSelectedCfaOption}
+        closeDropdown={closeDropdown}
       />
       <AddBankDetailsDrawerFooter
         onClick={onAddBankDetails}
@@ -123,6 +123,21 @@ export const AddBankDetailsDrawer: React.FC<AddBankDetailsDrawerProps> = ({
             ? 'Add Account'
             : 'Add UPI'
         }`}
+      />
+      <Toast
+        open={toastMsg.toast}
+        setToast={() =>
+          setToastMsg({
+            toast: false,
+            toastType: ToastType.ERROR,
+            title: '',
+            msg: '',
+            extraComponents: null,
+          })
+        }
+        title={toastMsg.title}
+        description={toastMsg.msg}
+        toastType={toastMsg.toastType}
       />
     </Drawer>
   );

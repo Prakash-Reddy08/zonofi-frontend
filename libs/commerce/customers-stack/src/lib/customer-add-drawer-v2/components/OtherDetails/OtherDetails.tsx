@@ -45,6 +45,7 @@ import { CustomerDrawerCfaAccordionSection } from '../../customer-drawer-cfa-acc
 import CfaDivision from './CfaDivision';
 import { textTransform } from '@mui/system';
 import { FirmDetails } from '@zonofi/seller-components';
+import { PriceListDropdown } from '@zonofi/shared';
 
 // Sample segments data
 const segments = [
@@ -160,7 +161,7 @@ const IOSSwitch = styled(Switch)(({ theme }) => ({
   },
 }));
 
-interface DivisionProps{
+interface DivisionProps {
   code: string;
   name: string;
 }
@@ -175,7 +176,7 @@ interface OtherDetailsProps {
   listDivisionAPIResponse: any;
   onBack: () => void;
   onContinue: () => void;
-  selectedDivisions: SelectedDivisions ;
+  selectedDivisions: SelectedDivisions;
   setSelectedDivisions: (value: any) => void;
 }
 
@@ -491,7 +492,7 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
       </Tabs>
       {selectedTab === 0 && (
         <div className="form-content scrollable">
-          {/* <section className="segments-routes" style={{ marginTop: '16px' }}>
+          {/* <section className="segments-routes">
             <h3>Segments/Routes</h3>
             <p className="section-description">
               Assign segments/routes to this Customer
@@ -621,7 +622,7 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
             </div>
           </section> */}
 
-          {/* <section className="team-member" style={{ marginTop: '16px' }}>
+          {/* <section className="team-member">
             <h3>Team Member</h3>
             <p className="section-description">
               Add Team Members to this customer
@@ -678,8 +679,25 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
               </div>
             </FormControl>
           </section> */}
-
-          <section className="address" style={{ marginTop: '16px' }}>
+          <section className="price-list">
+            <h3>Price List</h3>
+            <p className="section-description">
+              Add specific price list to this customer
+            </p>
+            <PriceListDropdown
+              screen="CUSTOMERS"
+              onChange={(e) => {
+                setFormData({
+                  ...formData,
+                  priceList: {
+                    code: e?.id,
+                    name: e?.title,
+                  },
+                });
+              }}
+            />
+          </section>
+          <section className="address">
             <h3>Address</h3>
             <p className="section-description">
               Enter the customer's location details.
@@ -879,7 +897,7 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
             )}
           </section>
 
-          <section className="credit-settings" style={{ marginTop: '16px' }}>
+          <section className="credit-settings">
             <h3>Credit Settings</h3>
             <p className="section-description">
               Define the credit limit and payment timeline.
@@ -921,7 +939,7 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
               </div>
             </div>
           </section>
-          <section className="credit-settings" style={{ marginTop: '16px' }}>
+          <section className="credit-settings">
             <h3>Language Setting</h3>
             <div
               style={{

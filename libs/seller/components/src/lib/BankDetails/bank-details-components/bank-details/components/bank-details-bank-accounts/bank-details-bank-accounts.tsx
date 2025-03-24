@@ -22,7 +22,11 @@ export const BankDetailsBankAccounts: React.FC<
         </div>
       ) : (
         <div className="bank-details-bank-accounts-tables">
-          <AllInclusiveTable columns={columns} data={data} />
+          <AllInclusiveTable
+            columns={columns}
+            data={data}
+            wrapperClassName="fixActionColumn customer-data-table"
+          />
           {data.length === 0 && <BankAccountsEmptyState />}
         </div>
       )}

@@ -515,7 +515,8 @@ export type CustomersColumnKey =
   // | 'dlNumber'
   // | 'groups'
   | 'teamMember'
-  | 'action';
+  | 'action'
+  | 'priceList';
 // | 'gstNumber'
 
 export type CfaCustomersColumnKey =
@@ -584,6 +585,7 @@ export type BulkCustomersColumnKey =
   | 'email'
   | 'cfa'
   | 'division'
+  | 'priceListCode'
   | 'gstNumber'
   | 'cstNumber'
   | 'licenseNumber'
@@ -649,8 +651,7 @@ export type BulkPriceListUploadColumnKey =
   | 'sku'
   | 'productName'
   | 'price'
-  | 'priceWithMargin'
-  | 'customers';
+  | 'priceWithMargin';
 
 export type CfaSelectCustomerColumnKey =
   | 'customerName'

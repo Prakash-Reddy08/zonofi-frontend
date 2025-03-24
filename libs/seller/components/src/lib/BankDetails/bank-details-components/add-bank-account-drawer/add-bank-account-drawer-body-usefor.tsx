@@ -21,7 +21,7 @@ export const AddBankAccountDrawerBodyUseFor: React.FC<
   return (
     <div className="add-bank-account-drawer-body-usefor">
       <span className="add-bank-account-drawer-body-usefor-text primary-font-regular">
-        Use these details for<span style={{ color: 'red' }}>*</span>
+        Use these details for
       </span>
       <div className="add-bank-account-drawer-body-usefor-item">
         <img

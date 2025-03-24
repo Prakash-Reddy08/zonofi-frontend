@@ -3,6 +3,7 @@ import { ZoDateTimePicker, ZoInputText, ZoSelect } from '@zonofi/zo-components';
 import { ReviewAcceptFormData } from '../interface';
 import { PaymentSummary } from './payment-summary';
 import { getFormattedAmount } from '@zonofi/common';
+import { PaymentModeEnum } from '@zonofi/seller-rtk-store';
 
 interface PaymentDetailsProps {
   formData: ReviewAcceptFormData;
@@ -18,10 +19,10 @@ export const PaymentDetails: React.FC<PaymentDetailsProps> = ({
   return (
     <div className="payment-details">
       <div className="payment-details-header">
-        <span className="primary-font-semibold seller-font-size-medium">
+        <span className="primary-font-semibold seller-font-size-medium heading">
           Payment Details
         </span>
-        <span className="primary-font-regular seller-font-size-regular">
+        <span className="primary-font-regular seller-font-size-regular sub-heading">
           The information below is pre-populated from the uploaded image
         </span>
       </div>
@@ -55,19 +56,19 @@ export const PaymentDetails: React.FC<PaymentDetailsProps> = ({
           <>
             <ZoSelect
               title="Payment Mode"
-              options={[
-                {
-                  label: 'UPI',
-                  value: 'UPI',
-                },
-              ]}
+              options={Object.keys(PaymentModeEnum)?.map((option) => ({
+                value: option,
+                label: Object.fromEntries(Object.entries(PaymentModeEnum))[
+                  option
+                ],
+              }))}
               value={formData?.paymentMode}
               onSelectValue={() => {}}
               placeholder={''}
             />
             <div className="payment-details-body-section">
               <ZoDateTimePicker
-                label="Date and Time"
+                label=""
                 title="Date and Time"
                 onChange={(e) => onUpdateValue('paymentDate', e)}
                 value={formData?.paymentDate}
@@ -81,6 +82,7 @@ export const PaymentDetails: React.FC<PaymentDetailsProps> = ({
                 value={formData?.amountPaid}
                 required={true}
                 placeholder="4000"
+                startAdornment={<span style={{ fontSize: '16px' }}>₹</span>}
               />
             </div>
             <div className="payment-details-body-section">
@@ -110,7 +112,7 @@ export const PaymentDetails: React.FC<PaymentDetailsProps> = ({
               defaultValue=""
               value={formData?.narration}
               placeholder="Enter"
-              required={true}
+              required={false}
             />
           </>
         )}

@@ -931,6 +931,7 @@ export interface CreateCustomerRequest {
   customerDetails: CreateCustomerDetails;
   cfa?: CreateCustomerCfa[];
   location?: number[];
+  priceListCode?: string;
 }
 
 export interface CreateCusomerBlukRequest {
