@@ -54,11 +54,7 @@ export const useGetChannelDetails = (props: GetChannelDetailsProps) => {
       })
         .unwrap()
         .then((data) => {
-          console.log('i am fetching channel details 1', data);
-
           if (data?.customerId) {
-            console.log('i am fetching channel details 2', channelId);
-
             fetchCustomer({
               workspaceId,
               inviteId: [data?.customerId],
