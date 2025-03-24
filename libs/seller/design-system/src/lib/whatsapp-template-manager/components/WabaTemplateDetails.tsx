@@ -197,31 +197,30 @@ export const WabaTemplateDetails: React.FC<WabaTemplateDetailsProps> = ({
             []
         )
       );
-    } else {
-      dispatch(updateTemplateName(''));
-      dispatch(updateTemplateLanguage(''));
-      dispatch(updateTemplateCategory(''));
-      dispatch(
-        updateTemplateComponents([
-          {
-            type: ComponentTypeEnum.BODY,
-            text: '',
-            example: { body_text: [] },
-          },
-        ])
-      );
     }
   }, [templateDetails]);
 
   return (
     <Drawer
       open={whatsappTemplateDrawer?.open}
-      onClose={() =>
+      onClose={() => {
         setWhatsappTemplateDrawer({
           open: false,
           screen: '',
-        })
-      }
+        });
+        dispatch(updateTemplateName(''));
+        dispatch(updateTemplateLanguage(''));
+        dispatch(updateTemplateCategory(''));
+        dispatch(
+          updateTemplateComponents([
+            {
+              type: ComponentTypeEnum.BODY,
+              text: '',
+              example: { body_text: [] },
+            },
+          ])
+        );
+      }}
       anchor="right"
       PaperProps={{
         sx: {

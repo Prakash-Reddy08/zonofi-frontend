@@ -180,13 +180,8 @@ export const HeaderComponentWithMarkdown: React.FC<{
   useEffect(() => {
     if (uploadedFile) {
       setHeaderMedia({
-        url:
-          foundComponentHeader?.example?.header_handle?.[0] ||
-          'https://www.shorekids.co.nz/wp-content/uploads/2014/08/image-placeholder.jpg',
-        type: getFileType(
-          foundComponentHeader?.example?.header_handle?.[0] ||
-            'https://www.shorekids.co.nz/wp-content/uploads/2014/08/image-placeholder.jpg'
-        ),
+        url: uploadedFile?.uri,
+        type: uploadedFile?.file?.type,
         file: uploadedFile?.file,
       });
     }
@@ -209,6 +204,10 @@ export const HeaderComponentWithMarkdown: React.FC<{
     setUploadedFile(undefined);
     handleHeaderFormatChange(value as HeaderComponent['format']);
   };
+
+  useEffect(() => {
+    setSelectedHeaderFormat(foundComponentHeader?.format);
+  }, []);
 
   // render part :
   useEffect(() => {
@@ -266,7 +265,8 @@ export const HeaderComponentWithMarkdown: React.FC<{
           onFormatChange={handleFormatChange}
           selectedHeaderFormat={foundComponentHeader?.format || 'None'}
         />
-        {selectedHeaderFormat !== 'None' &&
+        {foundComponentHeader?.format !== 'LOCATION' &&
+          selectedHeaderFormat !== 'None' &&
           selectedHeaderFormat !== 'LOCATION' && (
             <div
               style={{
@@ -278,7 +278,8 @@ export const HeaderComponentWithMarkdown: React.FC<{
                 background: 'transparent',
               }}
             >
-              {selectedHeaderFormat === 'TEXT' ? (
+              {foundComponentHeader?.format === 'TEXT' ||
+              selectedHeaderFormat === 'TEXT' ? (
                 <ZoInputText
                   name={'header-text'}
                   value={headerValue}
@@ -373,7 +374,8 @@ export const HeaderComponentWithMarkdown: React.FC<{
                           height={24}
                         />
                       )}
-                      {!uploadedFile ? (
+                      {!uploadedFile &&
+                      !foundComponentHeader?.example?.header_handle?.[0] ? (
                         <span
                           className="primary-font-regular"
                           style={{
@@ -406,7 +408,8 @@ export const HeaderComponentWithMarkdown: React.FC<{
                               lineHeight: '16x',
                             }}
                           >
-                            {uploadedFile?.name}
+                            {foundComponentHeader?.example
+                              ?.header_handle?.[0] || uploadedFile?.name}
                           </div>
                           <div
                             style={{
@@ -418,13 +421,23 @@ export const HeaderComponentWithMarkdown: React.FC<{
                             }}
                           >
                             {`${
-                              uploadedFile?.file?.type?.split('/')[1]
-                            } ${filesize(uploadedFile?.file?.size)}`}
+                              getFileType(
+                                foundComponentHeader?.example
+                                  ?.header_handle?.[0] ||
+                                  'https://www.shorekids.co.nz/wp-content/uploads/2014/08/image-placeholder.jpg'
+                              ) || uploadedFile?.file?.type?.split('/')[1]
+                            } ${
+                              uploadedFile &&
+                              !foundComponentHeader?.example
+                                ?.header_handle?.[0] &&
+                              filesize(uploadedFile?.file?.size)
+                            }`}
                           </div>
                         </div>
                       )}
                     </div>
-                    {uploadedFile && (
+                    {(uploadedFile ||
+                      foundComponentHeader?.example?.header_handle?.[0]) && (
                       <div
                         style={{
                           display: 'flex',
@@ -458,19 +471,20 @@ export const HeaderComponentWithMarkdown: React.FC<{
                       </div>
                     )}
                   </div>
-                  {!uploadedFile && (
-                    <span
-                      className="primary-font-regular"
-                      style={{
-                        fontSize: '10px',
-                        lineHeight: '14px',
-                        color: '#8c8c8c',
-                        alignSelf: 'flex-start',
-                      }}
-                    >
-                      JPG,PNG,PDF Upto 5MB
-                    </span>
-                  )}
+                  {!uploadedFile &&
+                    !foundComponentHeader?.example?.header_handle?.[0] && (
+                      <span
+                        className="primary-font-regular"
+                        style={{
+                          fontSize: '10px',
+                          lineHeight: '14px',
+                          color: '#8c8c8c',
+                          alignSelf: 'flex-start',
+                        }}
+                      >
+                        JPG,PNG,PDF Upto 5MB
+                      </span>
+                    )}
                 </div>
               )}
             </div>
