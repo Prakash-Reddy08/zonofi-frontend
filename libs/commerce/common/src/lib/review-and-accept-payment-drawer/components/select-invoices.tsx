@@ -91,6 +91,11 @@ export const SelectInvoice: React.FC<SelectInvoiceProps> = ({
         )}
       </div>
       <div className="payment-details-body">
+        {viewMode && selectedInvoices?.length === 0 && (
+          <span className="seller-font-size-regular primary-font-regular">
+            No invoices mapped
+          </span>
+        )}
         {!viewMode && (
           <Autocomplete
             multiple
