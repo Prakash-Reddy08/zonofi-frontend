@@ -95,12 +95,20 @@ export const SelectInvoice: React.FC<SelectInvoiceProps> = ({
             multiple
             disableCloseOnSelect
             onChange={(e, newVal) => onSelectAnInvoice(newVal)}
-            options={listInvoicesAPIResponse?.data?.invoices || []}
+            options={
+              listInvoicesAPIResponse?.data?.invoices?.filter(
+                (option) =>
+                  !selectedInvoices?.some(
+                    (selected) => selected.id === option.id
+                  )
+              ) || []
+            }
             onOpen={() => onOpenInvoiceDropdown('')}
             value={selectedInvoices}
             getOptionLabel={(option) => option?.docNumber}
             loading={listInvoicesAPIResponse?.isFetching}
             renderOption={(props, option, { selected }) => {
+              console.log('selected: ', selected);
               return (
                 <li
                   {...props}
@@ -114,15 +122,22 @@ export const SelectInvoice: React.FC<SelectInvoiceProps> = ({
                 >
                   <div className="payment-details-body-content primary-font-regular">
                     <div className="left-section">
-                      {selected ? (
-                        <img src={SVGS.Checked} className="checkbox checked" />
-                      ) : (
-                        <img src={SVGS.CheckBox} className="checkbox" />
-                      )}
+                      
+                        <img src={SVGS.CheckBox} className="checkbox" alt=''/>
+                      
                       <div className="text-container">
-                        <span className="seller-font-size-regular doc-number">
-                          {option?.docNumber}
-                        </span>
+                        <div className="main-text">
+                          <span className="seller-font-size-regular doc-number">
+                            {option?.docNumber}
+                          </span>
+                          {option?.invoiceStatus === 'PP' ? (
+                            <PartiallyPaidTag />
+                          ) : option?.invoiceStatus === 'PD' ? (
+                            <PendingTag />
+                          ) : (
+                            <PaidTag/>
+                          )}
+                        </div>
                         <span className="seller-font-size-small">
                           {moment(option?.dueDate).format('DD MMM YYYY')}
                         </span>
@@ -194,7 +209,9 @@ export const SelectInvoice: React.FC<SelectInvoiceProps> = ({
                       <div className="dot" />
                       <span>
                         Invoice Value:{' '}
-                        {getFormattedAmount(invoice?.invoiceAmount)}
+                        <span>
+                          {getFormattedAmount(invoice?.invoiceAmount)}
+                        </span>
                       </span>
                     </div>
                   </div>
@@ -203,17 +220,23 @@ export const SelectInvoice: React.FC<SelectInvoiceProps> = ({
                   <div className="payment-details-invoice-section-summary  seller-font-size-small">
                     <span>
                       Outstanding Amount:{' '}
-                      {getFormattedAmount(invoice?.outstandingAmount)}
+                      <span className="outstanding-amount">
+                        {getFormattedAmount(invoice?.outstandingAmount)}
+                      </span>
                     </span>
                     <div className="dot" />
                     <span>
                       Adjusted Amount:{' '}
-                      {getFormattedAmount(invoice?.adjustedAmount)}
+                      <span className="adjusted-amount">
+                        {getFormattedAmount(invoice?.adjustedAmount)}
+                      </span>
                     </span>
                     <div className="dot" />
                     <span>
                       Remaining Balance:{' '}
-                      {getFormattedAmount(invoice?.remainingAmount)}
+                      <span className="remaining-amount">
+                        {getFormattedAmount(invoice?.remainingAmount)}
+                      </span>
                     </span>
                   </div>
                 )}
@@ -225,3 +248,36 @@ export const SelectInvoice: React.FC<SelectInvoiceProps> = ({
     </div>
   );
 };
+
+const styles = {
+  partiallyPaid: {
+    padding: '2px 4px',
+    borderRadius: '4px',
+    backgroundColor: '#FFEBC2',
+    color: '#734D00',
+  },
+  pending: {
+    padding: '2px 4px',
+    borderRadius: '4px',
+    backgroundColor: '#FCEBE7',
+    color: '#631805',
+  },
+  paid: {
+    padding: '2px 4px',
+    borderRadius: '4px',
+    backgroundColor: 'rgba(100, 230, 186, 0.1)',
+    color: 'rgb(0, 193, 127)'
+  }
+};
+
+const PendingTag: React.FC = () => {
+  return <span style={{ ...styles.pending }}>Pending</span>;
+};
+
+const PartiallyPaidTag: React.FC = () => {
+  return <span style={{ ...styles.partiallyPaid }}>Partially Paid</span>;
+};
+
+const PaidTag: React.FC = () => {
+  return <span style={{ ...styles.paid }}>Paid</span>
+}

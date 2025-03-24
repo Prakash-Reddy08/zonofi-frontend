@@ -413,6 +413,7 @@ import { ReactComponent as TemplatePreviewBottom } from './svgs/template-preview
 import PriceList from './svgs/price-list.svg';
 import { ReactComponent as External_Link } from './svgs/External_Link.svg';
 import { ReactComponent as link_url } from './svgs/link_url.svg';
+import FileUploadImage from './pngs/file_upload.png';
 
 export const SHARED_PNGS = {
   DefaultSize: DefaultSize,
@@ -429,6 +430,7 @@ export const SHARED_PNGS = {
   WhatsAppGrid: WhatsAppGrid,
   BankAvatar,
   QRAvatar,
+  FileUploadImage,
 };
 
 export const SHARED_SVGS = {
