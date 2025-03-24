@@ -414,6 +414,7 @@ import PriceList from './svgs/price-list.svg';
 import { ReactComponent as External_Link } from './svgs/External_Link.svg';
 import { ReactComponent as link_url } from './svgs/link_url.svg';
 import FileUploadImage from './pngs/file_upload.png';
+import CheckWhiteIcon from './svgs/check_white.svg';
 
 export const SHARED_PNGS = {
   DefaultSize: DefaultSize,
@@ -828,5 +829,6 @@ export const SHARED_SVGS = {
   ZoeyIconComponent: ZoeyIconComponent,
   whiteCloseIcon,
   ChatBackground,
+  CheckWhiteIcon,
   PriceList,
 };
