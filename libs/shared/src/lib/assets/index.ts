@@ -57,6 +57,7 @@ import {
 import PlusIconBlack from './svgs/plusIconBlack.svg';
 import CaretDownIcon from './svgs/carretDownIcon.svg';
 import DocIcon from './svgs/doc-icon.svg';
+import { ReactComponent as DocIconComp } from './svgs/doc-icon.svg';
 import UploadIcon from './svgs/upload-icon.svg';
 import DeleteIcon from './svgs/delete-icon.svg';
 import DeleteIconRed from './svgs/delete-icon-red.svg';
@@ -473,6 +474,7 @@ export const SHARED_SVGS = {
   EnableIcon,
   DisableIcon,
   DocumentColor,
+  DocIconComp: DocIconComp,
   DownloadComponent,
   // DownloadOutlineIcon,
   KebabMenu: KebabMenu,

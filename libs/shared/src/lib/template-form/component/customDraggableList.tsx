@@ -19,15 +19,11 @@ import { CSS } from '@dnd-kit/utilities';
 import {
   Box,
   Paper,
-  Typography,
-  IconButton,
   TextField,
-  InputAdornment,
   List,
   Select,
   MenuItem,
   FormControl,
-  InputLabel,
   Popover,
   ListItemIcon,
   ListItemText,
@@ -38,11 +34,7 @@ import {
   Button,
 } from '@mui/material';
 import { SelectChangeEvent } from '@mui/material/Select';
-import DeleteOutlineIcon from '@mui/icons-material/DeleteOutline';
 import DragIndicatorIcon from '@mui/icons-material/DragIndicator';
-import LinkIcon from '@mui/icons-material/Link';
-import KeyboardArrowDownIcon from '@mui/icons-material/KeyboardArrowDown';
-import KeyboardArrowUpIcon from '@mui/icons-material/KeyboardArrowUp';
 import DescriptionOutlinedIcon from '@mui/icons-material/DescriptionOutlined';
 import QuestionAnswerOutlinedIcon from '@mui/icons-material/QuestionAnswerOutlined';
 import FeaturedPlayListOutlinedIcon from '@mui/icons-material/FeaturedPlayListOutlined';
@@ -50,7 +42,6 @@ import AddCircleOutlineIcon from '@mui/icons-material/AddCircleOutline';
 import ArrowForwardIosIcon from '@mui/icons-material/ArrowForwardIos';
 import { SHARED_SVGS } from '../../assets';
 import { CustomSvg } from '../../custom-svg/custom-svg';
-import { ZoSelect } from '@zonofi/zo-components';
 
 // Button type enums
 enum ButtonTypeEnum {
@@ -490,11 +481,15 @@ const ButtonTypeOption = ({
   onSelect,
   onHover,
   disableOption,
+  setShowURLSubTypes,
+  hoveredType,
 }: {
   buttonType: ButtonTypeEnum;
   onSelect: (type: ButtonTypeEnum) => void;
   onHover: (type: ButtonTypeEnum | null) => void;
   disableOption: boolean;
+  setShowURLSubTypes: (showUrlSubType: boolean) => void;
+  hoveredType: ButtonTypeEnum | null;
 }) => {
   const constraints = ButtonTypeConstraints[buttonType];
 
@@ -502,10 +497,17 @@ const ButtonTypeOption = ({
     <ListItem disablePadding sx={{ opacity: disableOption ? 0.5 : 1 }}>
       <ListItemButton
         onClick={() => !disableOption && onSelect(buttonType)}
-        onMouseEnter={() =>
-          buttonType === ButtonTypeEnum.URL && onHover(buttonType)
-        }
-        onMouseLeave={() => onHover(null)}
+        onMouseEnter={() => {
+          buttonType === ButtonTypeEnum.URL && onHover(buttonType);
+          setShowURLSubTypes(true);
+        }}
+        onMouseLeave={() => {
+          onHover(null);
+          // Delay closing to allow for hover transitions
+          setTimeout(() => {
+            if (!hoveredType) setShowURLSubTypes(false);
+          }, 100);
+        }}
         disabled={disableOption}
         sx={{
           py: 2,
@@ -660,8 +662,11 @@ export const DraggableButtonList: React.FC<DraggableButtonListProps> = ({
 
   // function to handle mouse leave from the main popover
   const handleMainPopoverMouseLeave = () => {
-    // Don't immediately hide the URL subtypes
-    setHoveredType(null);
+    // Only hide if not hovering over subtype popper
+    if (!showURLSubTypes) {
+      setHoveredType(null);
+      setShowURLSubTypes(false);
+    }
   };
 
   // Add a new button of the selected subtype
@@ -751,7 +756,7 @@ export const DraggableButtonList: React.FC<DraggableButtonListProps> = ({
                 horizontal: 'left',
               }}
               transformOrigin={{
-                vertical: 'top',
+                vertical: 'top', // Changed from 'top' to align with secondary popper
                 horizontal: 'left',
               }}
               sx={{
@@ -771,6 +776,8 @@ export const DraggableButtonList: React.FC<DraggableButtonListProps> = ({
                   onSelect={handleAddButtonType}
                   onHover={handleButtonTypeHover}
                   disableOption={isButtonTypeLimitReached(type)}
+                  setShowURLSubTypes={setShowURLSubTypes}
+                  hoveredType={hoveredType}
                 />
               ))}
             </Popover>
@@ -784,11 +791,22 @@ export const DraggableButtonList: React.FC<DraggableButtonListProps> = ({
                 {
                   name: 'offset',
                   options: {
-                    offset: [10, 0],
+                    offset: [0, -32],
+                  },
+                },
+                {
+                  name: 'preventOverflow',
+                  options: {
+                    padding: 8,
                   },
                 },
               ]}
-              sx={{ zIndex: 1301 }}
+              sx={{
+                zIndex: 1301,
+                '&:hover': {
+                  visibility: 'visible !important', // Keep visible on hover
+                },
+              }}
             >
               <Paper
                 elevation={3}

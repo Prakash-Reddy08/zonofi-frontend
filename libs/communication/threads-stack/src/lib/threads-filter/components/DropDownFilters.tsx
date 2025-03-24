@@ -2,14 +2,17 @@ import { COMMS_SVGS } from '@zonofi/communication-chats-stack';
 import React, { FC } from 'react';
 import { ThreadFilterAccordian } from './accordian';
 import { theme } from '@zonofi/common';
-import { CustomerThreadStatusFilter2, ThreadsFitlers } from '@zonofi/seller-rtk-store';
+import {
+  CustomerThreadStatusFilter2,
+  ThreadsFitlers,
+} from '@zonofi/seller-rtk-store';
 
 // Define the type for props
 type Props = {
-  statusesObj: CustomerThreadStatusFilter2;
+  statusesObj: any;
   localAppliedFilters: ThreadsFitlers;
   text: string;
-  onClickCheckboxTransaction:  (item: string, key: string,text:string) => void;
+  onClickCheckboxTransaction: (item: string, key: string, text: string) => void;
 };
 const keyToTitleMap: Record<string, string> = {
   campaign: 'Campaign',
@@ -40,7 +43,7 @@ export const DropDownFilter: FC<Props> = ({
           <div
             key={item} // Provide a unique key for each item
             className="thread-filter-item"
-            onClick={() => onClickCheckboxTransaction(item, key,text)}
+            onClick={() => onClickCheckboxTransaction(item, key, text)}
           >
             <img
               alt="checkbox"

@@ -12,7 +12,12 @@ import { SHARED_SVGS } from '../../assets';
 import { ZoInputText } from '@zonofi/zo-components';
 import { RowRadioButtonsGroup } from './header-format-radio-buttons';
 import { UploadToS3, FileUploadOutput, Media } from '@zonofi/common';
-import { getDocumentAsync, getFileType, ResizeImages } from '../../helpers';
+import {
+  getDocumentAsync,
+  getFileInfo,
+  getFileType,
+  ResizeImages,
+} from '../../helpers';
 import { Spinner } from '../../loading-spinner-custom';
 import { filesize } from 'filesize';
 import { lineHeight } from '@mui/system';
@@ -127,6 +132,7 @@ export const HeaderComponentWithMarkdown: React.FC<{
   };
 
   const onSuccess = (files: FileUploadOutput) => {
+    console.log('Called onSuccess with files : ', files);
     setUploadedFile(files);
     setIsFileLoading(false);
   };
@@ -179,6 +185,7 @@ export const HeaderComponentWithMarkdown: React.FC<{
 
   useEffect(() => {
     if (uploadedFile) {
+      console.log('updated uploadFile : ', uploadedFile);
       setHeaderMedia({
         url: uploadedFile?.uri,
         type: uploadedFile?.file?.type,
@@ -206,13 +213,17 @@ export const HeaderComponentWithMarkdown: React.FC<{
   };
 
   useEffect(() => {
-    setSelectedHeaderFormat(foundComponentHeader?.format);
+    setSelectedHeaderFormat(foundComponentHeader?.format || 'None');
   }, []);
 
   // render part :
   useEffect(() => {
     console.log('selectedHeaderFormat : ', selectedHeaderFormat);
-  }, [selectedHeaderFormat]);
+    console.log(
+      'foundComponentHeader example value : ',
+      foundComponentHeader?.example?.header_handle?.[0]
+    );
+  }, [selectedHeaderFormat, foundComponentHeader]);
 
   return (
     <div
@@ -263,10 +274,10 @@ export const HeaderComponentWithMarkdown: React.FC<{
         </div>
         <RowRadioButtonsGroup
           onFormatChange={handleFormatChange}
-          selectedHeaderFormat={foundComponentHeader?.format || 'None'}
+          selectedHeaderFormat={selectedHeaderFormat || 'None'}
         />
-        {foundComponentHeader?.format !== 'LOCATION' &&
-          selectedHeaderFormat !== 'None' &&
+        {selectedHeaderFormat !== 'None' &&
+          foundComponentHeader?.format !== 'LOCATION' &&
           selectedHeaderFormat !== 'LOCATION' && (
             <div
               style={{
@@ -408,8 +419,13 @@ export const HeaderComponentWithMarkdown: React.FC<{
                               lineHeight: '16x',
                             }}
                           >
-                            {foundComponentHeader?.example
-                              ?.header_handle?.[0] || uploadedFile?.name}
+                            {
+                              /*{getFileInfo(
+                              foundComponentHeader?.example
+                                ?.header_handle?.[0] ||
+                                'https://www.shorekids.co.nz/wp-content/uploads/2014/08/image-placeholder.jpg'
+                            )?.filename ||}*/ uploadedFile?.name
+                            }
                           </div>
                           <div
                             style={{
@@ -420,24 +436,14 @@ export const HeaderComponentWithMarkdown: React.FC<{
                               alignItems: 'center',
                             }}
                           >
-                            {`${
-                              getFileType(
-                                foundComponentHeader?.example
-                                  ?.header_handle?.[0] ||
-                                  'https://www.shorekids.co.nz/wp-content/uploads/2014/08/image-placeholder.jpg'
-                              ) || uploadedFile?.file?.type?.split('/')[1]
-                            } ${
-                              uploadedFile &&
-                              !foundComponentHeader?.example
-                                ?.header_handle?.[0] &&
-                              filesize(uploadedFile?.file?.size)
+                            {`${uploadedFile?.file?.type?.split('/')[1]} ${
+                              uploadedFile && filesize(uploadedFile?.file?.size)
                             }`}
                           </div>
                         </div>
                       )}
                     </div>
-                    {(uploadedFile ||
-                      foundComponentHeader?.example?.header_handle?.[0]) && (
+                    {uploadedFile && (
                       <div
                         style={{
                           display: 'flex',
@@ -471,20 +477,19 @@ export const HeaderComponentWithMarkdown: React.FC<{
                       </div>
                     )}
                   </div>
-                  {!uploadedFile &&
-                    !foundComponentHeader?.example?.header_handle?.[0] && (
-                      <span
-                        className="primary-font-regular"
-                        style={{
-                          fontSize: '10px',
-                          lineHeight: '14px',
-                          color: '#8c8c8c',
-                          alignSelf: 'flex-start',
-                        }}
-                      >
-                        JPG,PNG,PDF Upto 5MB
-                      </span>
-                    )}
+                  {!uploadedFile && (
+                    <span
+                      className="primary-font-regular"
+                      style={{
+                        fontSize: '10px',
+                        lineHeight: '14px',
+                        color: '#8c8c8c',
+                        alignSelf: 'flex-start',
+                      }}
+                    >
+                      JPG,PNG,PDF Upto 5MB
+                    </span>
+                  )}
                 </div>
               )}
             </div>
@@ -493,204 +498,3 @@ export const HeaderComponentWithMarkdown: React.FC<{
     </div>
   );
 };
-
-// {
-// {
-//   /* <textarea
-//       ref={textAreaRef}
-//       style={{
-//         width: '100%',
-//         minHeight: '150px',
-//         boxSizing: 'border-box',
-//         padding: '10px 12px',
-//         borderRadius: '6px',
-//         resize: 'vertical',
-//         gap: '8px',
-//         fontFamily: 'inherit',
-//         background: '#ffffff',
-//         ...(isFocused
-//           ? {
-//               border: '1px solid #32A7E8',
-//             }
-//           : { border: '1px solid #d9d9d9' }),
-//       }}
-//       value={headerValue}
-//       onChange={(e) => {
-//         setHeaderValue(e.target.value);
-//         }}
-//         onFocus={() => setIsFocused(true)}
-//         onBlur={() => setIsFocused(false)}
-//         disabled={isComponentDisabled || headerValue?.length > 60}
-//         placeholder={`Enter text in ${
-//             templateLanguage === 'en' ? 'english' : 'hindi'
-//             }`}
-//             /> */
-// }
-//   /* <div
-//           style={{
-//             display: 'flex',
-//             flexDirection: 'column',
-//             gap: '8px',
-//             width: '100%',
-//             justifyContent: 'center',
-//           }}
-//         >
-//           {extractVariables(selectedHeaderFormat, headerValue)?.length > 0 && (
-//             <span
-//               className="primary-font-semibold"
-//               style={{
-//                 fontSize: '14px',
-//                 lineHeight: '20px',
-//                 alignSelf: 'flex-start',
-//                 display: 'flex',
-//               }}
-//             >
-//               Selected Variables
-//             </span>
-//           )} */
-// }
-// {
-//   /* Show variables found in the text */
-// }
-// {
-//   /* {extractVariables(headerValue)?.length > 0 &&
-//             extractVariables(headerValue)?.map((variableName, exampleIndex) => {
-//               // Get the original variable format from the text (with underscores)
-//               const originalVariableFormat = variableName
-//                 .split(' ')
-//                 .join('_')
-//                 .toLowerCase();
-//               const matchingExampleData = examples[exampleIndex] || '';
-
-//               return (
-//                 <div
-//                   style={{
-//                     display: 'flex',
-//                     width: '100%',
-//                     gap: '8px',
-//                     alignItems: 'center',
-//                     justifyContent: 'space-between',
-//                   }}
-//                 >
-//                   <ZoInputText
-//                     name={`${variableName}` + exampleIndex}
-//                     value={variableName}
-//                     onFocus={(e) => {
-//                       // Create new formatted variable name for the text
-//                       const newFormattedVarName = e?.target?.value
-//                         .split(' ')
-//                         .join('_')
-//                         .toLowerCase();
-
-//                       // Update variable name in text - use the original format in the regex
-//                       const regex = new RegExp(
-//                         `\\{\\{${originalVariableFormat}\\}\\}`,
-//                         'g'
-//                       );
-//                       const newText = headerValue?.replace(
-//                         regex,
-//                         `{{${newFormattedVarName}}}`
-//                       );
-//                       setHeaderValue(newText);
-//                     }}
-//                     onBlur={(name) => {
-//                       // Create new formatted variable name for the text
-//                       const newFormattedVarName = name
-//                         .split(' ')
-//                         .join('_')
-//                         .toLowerCase();
-
-//                       // Update variable name in text - use the original format in the regex
-//                       const regex = new RegExp(
-//                         `\\{\\{${originalVariableFormat}\\}\\}`,
-//                         'g'
-//                       );
-//                       const newText = headerValue?.replace(
-//                         regex,
-//                         `{{${newFormattedVarName}}}`
-//                       );
-//                       setHeaderValue(newText);
-//                     }}
-//                     disabled={isViewMode}
-//                     varient="outlined"
-//                     customZoInputContainerStyle={{
-//                       display: 'flex',
-//                       justifyContent: 'flex-start',
-//                       alignSelf: 'stretch',
-//                       border: '1px solid #d9d9d9',
-//                       borderRadius: '6px',
-//                       backgroundColor: '#ffffff',
-//                       fontSize: '14px',
-//                       boxSizing: 'border-box',
-//                     }}
-//                   />
-//                   <ZoInputText
-//                     name={`exampleValue-` + exampleIndex}
-//                     value={matchingExampleData}
-//                     onBlur={(value) =>
-//                       handleHeaderExampleChange(
-//                         componentIndex,
-//                         exampleIndex,
-//                         value // Pass the value, not the name
-//                       )
-//                     }
-//                     disabled={isComponentDisabled}
-//                     customZoInputContainerStyle={{
-//                       display: 'flex',
-//                       justifyContent: 'flex-start',
-//                       alignSelf: 'stretch',
-//                       border: '1px solid #d9d9d9',
-//                       borderRadius: '6px',
-//                       backgroundColor: '#ffffff',
-//                       fontSize: '14px',
-//                       boxSizing: 'border-box',
-//                     }}
-//                     placeholder="Ex: Custom Contact Name"
-//                   />
-//                 </div>
-//               );
-//             })}
-//           {extractVariables(headerValue)?.length > 0 && (
-//             <span
-//               className="primary-font-regular"
-//               style={{ fontSize: '14px', lineHeight: '20px', color: '#8c8c8c' }}
-//             >
-//               <i>
-//                 Enter a sample value for your variables to give context to the
-//                 WhatsApp’s template approval team.
-//               </i>
-//             </span>
-//           )} */
-// }
-// {
-//   /* </div> */
-// }
-
-// {
-//   /* Variable Popover */
-// }
-// {
-//   /* <Popover
-//         open={Boolean(variableAnchorEl)}
-//         anchorEl={variableAnchorEl}
-//         onClose={() => setVariableAnchorEl(null)}
-//         anchorOrigin={{
-//           vertical: 'bottom',
-//           horizontal: 'left',
-//         }}
-//       >
-//         <List sx={{ width: 300, maxHeight: 300, overflow: 'auto' }}>
-//           {variableOptions?.map((option) => (
-//             <ListItem
-//               component="button"
-//               key={option?.value}
-//               onClick={() =>
-//                 handleVariableSelection(option?.name, option?.value)
-//               }
-//             >
-//               <ListItemText primary={option?.name} secondary={option?.value} />
-//             </ListItem>
-//           ))}
-//         </List>
-//       </Popover> */
-// }
