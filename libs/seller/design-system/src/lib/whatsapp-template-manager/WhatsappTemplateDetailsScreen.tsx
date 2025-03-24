@@ -27,6 +27,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { TemplateSearchCard } from '../template-search-card/template-search-card';
 import { FetchBaseQueryError } from '@reduxjs/toolkit/dist/query';
+import { FileUploadOutput } from '@zonofi/common';
 
 export interface TostMsg {
   toast: boolean;
@@ -105,6 +106,10 @@ export const WhatsappTemplateDetailsScreen: React.FC = () => {
   const [isSearchShow, setIsSearchShow] = useState(false);
   const [prevTab, setPrevTab] = useState(selectedTab);
   const [isTabSwitching, setIsTabSwitching] = useState(false);
+
+  const [uploadedFile, setUploadedFile] = useState<
+    FileUploadOutput | any | undefined
+  >();
   // const [templateListData, setTemplateListData] = useState([]);
 
   const getTemplatesSearchList = async (eventType) => {
@@ -442,6 +447,8 @@ export const WhatsappTemplateDetailsScreen: React.FC = () => {
           updatedDate={updatedDate}
           templateItemData={templateItemData}
           wabaUser={wabaTemplateList?.displayName}
+          uploadedFile={uploadedFile}
+          setUploadedFile={setUploadedFile}
         />
       </div>
       <Toast

@@ -43,6 +43,8 @@ interface WabaTemplateDetailsProps {
   updatedDate: string;
   templateItemData: any;
   wabaUser: string;
+  uploadedFile: FileUploadOutput | any | undefined;
+  setUploadedFile: (file: FileUploadOutput | any | undefined) => void;
 }
 
 export const WabaTemplateDetails: React.FC<WabaTemplateDetailsProps> = ({
@@ -57,6 +59,8 @@ export const WabaTemplateDetails: React.FC<WabaTemplateDetailsProps> = ({
   updatedDate,
   templateItemData,
   wabaUser,
+  uploadedFile,
+  setUploadedFile,
 }) => {
   console.log('Received Initial Json : ', initialJson);
   const {
@@ -75,6 +79,7 @@ export const WabaTemplateDetails: React.FC<WabaTemplateDetailsProps> = ({
     setTemplateDetails,
     handleGetTemplateList,
     templateCustom,
+    uploadedFile,
     templateCustomResponse,
   });
 
@@ -126,9 +131,6 @@ export const WabaTemplateDetails: React.FC<WabaTemplateDetailsProps> = ({
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
 
-  const [uploadedFile, setUploadedFile] = useState<
-    FileUploadOutput | any | undefined
-  >();
   const [isFileLoading, setIsFileLoading] = useState<boolean>(false);
 
   const [headerMedia, setHeaderMedia] = useState<{

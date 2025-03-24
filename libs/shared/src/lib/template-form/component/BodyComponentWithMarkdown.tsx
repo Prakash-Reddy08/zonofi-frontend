@@ -388,7 +388,11 @@ export const BodyComponentWithMarkdown: React.FC<{
           >
             <div
               className="formatting-buttons"
-              onClick={() => applyFormatting('bold')}
+              onClick={(e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                applyFormatting('bold');
+              }}
               style={{
                 ...(isComponentDisabled ? { cursor: 'not-allowed' } : {}),
               }}
@@ -822,7 +826,7 @@ export const BodyComponentWithMarkdown: React.FC<{
                 onKeyUp={updateHeights}
                 value={markdownValue}
                 onFocus={() => setIsFocused(true)}
-                onBlur={() => setIsFocused(false)}
+                // onBlur={() => setIsFocused(false)}
                 disabled={isComponentDisabled || markdownValue?.length > 1024}
                 placeholder={`Enter text in ${
                   templateLanguage === 'en' ? 'english' : 'hindi'

@@ -1,4 +1,5 @@
 import React, { useEffect } from 'react';
+import { getMediaType } from '../../helpers/getMediaType';
 
 interface MediaPreviewProps {
   headerMedia: {
@@ -14,13 +15,6 @@ export const MediaPreview: React.FC<MediaPreviewProps> = ({ headerMedia }) => {
   }, [headerMedia]);
 
   if (!headerMedia) return null;
-
-  const getMediaType = (uri: string) => {
-    const mimeType = uri?.match(/^data:(.+?);/)?.[1];
-    if (mimeType?.startsWith('image/')) return 'image';
-    if (mimeType?.startsWith('video/')) return 'video';
-    return 'document';
-  };
 
   const mediaType = headerMedia?.url && getMediaType(headerMedia?.url);
   const placeholder =
