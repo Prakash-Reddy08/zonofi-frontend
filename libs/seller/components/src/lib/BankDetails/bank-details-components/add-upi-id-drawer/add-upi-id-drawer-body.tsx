@@ -33,19 +33,29 @@ export const AddUpiIdDrawerBody: React.FC<AddUpiIdDrawerBodyProps> = ({
           </span>
         </div>
         {!addUpiIdsData.qrCodeImage && !addUpiIdsData.qrCodeUrl ? (
-          <div
-            className="add-upi-id-drawer-body-content-upload"
-            onClick={onQRCodeImageUpload}
-          >
-            <div className="upload-section">
-              <SHARED_SVGS.CloudUpload />
-              <span className="upload-section-main-text primary-font-semibold">
-                Upload QR Code
-              </span>
-              <span className="upload-section-sub-text priamry-font-regular">
-                JPG,PNG Upto 5 MB
-              </span>
+          <div className="add-upi-id-drawer-body-content-upl">
+            <div
+              className="add-upi-id-drawer-body-content-upload"
+              onClick={onQRCodeImageUpload}
+            >
+              <div className="upload-section">
+                <SHARED_SVGS.CloudUpload />
+                <span className="upload-section-main-text primary-font-semibold">
+                  Upload QR Code
+                </span>
+                <span className="upload-section-sub-text priamry-font-regular">
+                  JPG,PNG Upto 5 MB
+                </span>
+              </div>
             </div>
+            {!addUpiIdsErrors?.qrCodeImage?.success && (
+              <div className="add-upi-id-drawer-body-content-upl-error primary-font-regular">
+                <img src={SHARED_SVGS.InputInfoError} alt="" width={18}/>
+                <span className="add-upi-id-drawer-body-content-upl-error-text primary-font-regular">
+                  {addUpiIdsErrors?.qrCodeImage?.error}
+                </span>
+              </div>
+            )}
           </div>
         ) : (
           <div className="add-upi-id-drawer-body-content-image">

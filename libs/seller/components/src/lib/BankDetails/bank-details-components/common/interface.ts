@@ -70,3 +70,17 @@ export interface CFAOption {
   name: string;
   label: string;
 }
+
+export enum ToastType {
+  WARNING = 'WARNING',
+  DANGER = 'DANGER',
+  SUCCESS = 'SUCCESS',
+  ERROR = 'ERROR',
+}
+export interface ToastMsg {
+  toast: boolean;
+  toastType: ToastType;
+  msg: string;
+  title: string;
+  extraComponents?: JSX.Element | null;
+}

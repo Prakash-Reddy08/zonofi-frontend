@@ -25,7 +25,11 @@ export const BankDetailsUpiIds: React.FC<BankDetailsUpiIdsProps> = ({
         </div>
       ) : (
         <div className="bank-details-upi-ids-tables">
-          <AllInclusiveTable columns={columns} data={data} />
+          <AllInclusiveTable
+            columns={columns}
+            data={data}
+            wrapperClassName="fixActionColumn customer-data-table"
+          />
           {data.length === 0 && <UpiIdsEmptyState />}
         </div>
       )}

@@ -131,6 +131,24 @@ export const useBankDetailsScreen = () => {
     return () => clearTimeout(timer);
   }, [successToast.isSuccess]);
 
+  useEffect(() => {
+    if (deleteBankAccountRes?.isSuccess) {
+      setSuccessToast({
+        toastMessage: 'Bank Account Deleted Successfully',
+        isSuccess: true,
+      });
+    }
+  }, [deleteBankAccountRes]);
+
+  useEffect(() => {
+    if (deleteUpiIdRes?.isSuccess) {
+      setSuccessToast({
+        toastMessage: 'UPI ID Deleted Successfully',
+        isSuccess: true,
+      });
+    }
+  }, [deleteUpiIdRes]);
+
   return {
     areAccountsBeingFetched: getAccountsRes?.isLoading,
     onButtonClick,
