@@ -2,11 +2,11 @@ import { COMMS_SVGS } from '@zonofi/communication-chats-stack';
 import React, { FC } from 'react';
 import { ThreadFilterAccordian } from './accordian';
 import { theme } from '@zonofi/common';
-import { ThreadsFitlers } from '@zonofi/seller-rtk-store';
+import { CustomerThreadStatusFilter2, ThreadsFitlers } from '@zonofi/seller-rtk-store';
 
 // Define the type for props
 type Props = {
-  statusesObj: any;
+  statusesObj: CustomerThreadStatusFilter2;
   localAppliedFilters: ThreadsFitlers;
   text: string;
   onClickCheckboxTransaction:  (item: string, key: string,text:string) => void;
@@ -28,7 +28,7 @@ export const DropDownFilter: FC<Props> = ({
   const result: JSX.Element[] = [];
 
   Object.keys(statusesObj).forEach((key) => {
-    const items = statusesObj[key];
+    const items = Object.keys(statusesObj[key]);
 
     if (items?.length > 0) {
       const body = items.map((item) => {
