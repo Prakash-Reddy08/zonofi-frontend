@@ -96,4 +96,8 @@ export interface CompleteCustomerFormData {
 
   stateName: string;
   stateCode: string;
+  priceList?: {
+    name: string;
+    code: string;
+  };
 }
