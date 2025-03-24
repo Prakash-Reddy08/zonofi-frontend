@@ -1,43 +1,23 @@
-import {
-  getWorkspaceId,
-  useAppSelector,
-  useRevenueReportMutation,
-} from '@zonofi/seller-rtk-store';
+import React from 'react';
+import { ScrollView, View, Image } from 'react-native';
+import { RevenueReportResponse } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import { colors, globalStyles } from '../styles';
-import { ScrollView, View } from 'react-native';
 import Icon from 'react-native-easy-icon';
-import React from 'react';
 import { PNGS, SVGS } from '../assets';
-import { ACTUAL_HEIGHT, ACTUAL_WIDTH, Strings } from '../constants';
+import { Strings } from '../constants';
 import { getCalculatedAmount } from '@zonofi/common';
-import { useFocusEffect } from '@react-navigation/native';
 import { IconInfoBox } from '../bottom-navigation-stack';
-import { Image } from 'react-native';
 import { Text } from '../common';
-import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder';
-import LinearGradient from 'react-native-linear-gradient';
 
 interface RevenueMetricsCardProps {
-  isRefetch: boolean;
+  revenueMetricsData: RevenueReportResponse;
 }
 const IMAGE_SIZE = 36;
 
 export const RevenueMetricsCard: React.FC<RevenueMetricsCardProps> = ({
-  isRefetch,
+  revenueMetricsData,
 }) => {
-  const ShimmerView = createShimmerPlaceholder(LinearGradient);
-  const [fetchRevenueReport, revenueReportResponse] =
-    useRevenueReportMutation();
-
-  const workspaceId = useAppSelector(getWorkspaceId);
-  const getData = () => {
-    fetchRevenueReport({
-      revenueDate: moment().format('yyyy-MM-DD'),
-      sellerWorkspaceId: workspaceId,
-    });
-  };
-
   const getPercentage = (value: string | number, type: 'Month' | 'Year') => {
     const percentValue = Number(value);
 
@@ -60,6 +40,7 @@ export const RevenueMetricsCard: React.FC<RevenueMetricsCardProps> = ({
       }
       return downStyle;
     };
+
     return (
       <View style={[globalStyles.flexRow, globalStyles.gap4]}>
         <View
@@ -100,6 +81,7 @@ export const RevenueMetricsCard: React.FC<RevenueMetricsCardProps> = ({
       </View>
     );
   };
+
   const revenueMetrics = React.useMemo(
     () => [
       {
@@ -111,18 +93,16 @@ export const RevenueMetricsCard: React.FC<RevenueMetricsCardProps> = ({
         ),
         headerText: Strings.REVENUE,
         subHeaderText: `${
-          revenueReportResponse?.data?.financialYear
-            ? `FY ${revenueReportResponse?.data?.financialYear}`
+          revenueMetricsData?.financialYear
+            ? `FY ${revenueMetricsData?.financialYear}`
             : ''
         } `,
         percentView: getPercentage(
-          revenueReportResponse?.data?.revenueFY?.percentIncrease,
+          Number(revenueMetricsData?.revenueFY?.percentIncrease),
           'Year'
         ),
         subText: getCalculatedAmount(
-          String(
-            (revenueReportResponse?.data?.revenueFY?.totalValue || 0) / 100
-          )
+          String((revenueMetricsData?.revenueFY?.totalValue || 0) / 100)
         ),
       },
       {
@@ -136,24 +116,23 @@ export const RevenueMetricsCard: React.FC<RevenueMetricsCardProps> = ({
         subHeaderText: `${Strings.CURRENT_MONTH} (${moment().format('MMM')})`,
         subText: getCalculatedAmount(
           String(
-            (revenueReportResponse?.data?.revenueCurrentMonth?.totalValue ||
-              0) / 100
+            (revenueMetricsData?.revenueCurrentMonth?.totalValue || 0) / 100
           )
         ),
         percentView: getPercentage(
-          revenueReportResponse?.data?.revenueCurrentMonth?.percentIncrease,
+          Number(revenueMetricsData?.revenueCurrentMonth?.percentIncrease),
           'Month'
         ),
       },
       {
         icon: <SVGS.TVOrange />,
         headerText: Strings.AOV,
-        subHeaderText: `FY ${revenueReportResponse?.data?.financialYear}`,
+        subHeaderText: `FY ${revenueMetricsData?.financialYear}`,
         subText: getCalculatedAmount(
-          String((revenueReportResponse?.data?.aovFY?.avgTotalValue || 0) / 100)
+          String((revenueMetricsData?.aovFY?.avgTotalValue || 0) / 100)
         ),
         percentView: getPercentage(
-          revenueReportResponse?.data?.aovFY?.percentIncrease,
+          Number(revenueMetricsData?.aovFY?.percentIncrease),
           'Year'
         ),
       },
@@ -163,30 +142,17 @@ export const RevenueMetricsCard: React.FC<RevenueMetricsCardProps> = ({
         subHeaderText: `${Strings.CURRENT_MONTH} (${moment().format('MMM')})`,
         subText: getCalculatedAmount(
           String(
-            (revenueReportResponse?.data?.aovCurrentMonth?.avgOrderValue || 0) /
-              100
+            (revenueMetricsData?.aovCurrentMonth?.avgOrderValue || 0) / 100
           )
         ),
         percentView: getPercentage(
-          revenueReportResponse?.data?.aovCurrentMonth?.percentIncrease,
+          Number(revenueMetricsData?.aovCurrentMonth?.percentIncrease),
           'Month'
         ),
       },
     ],
-    [revenueReportResponse]
+    [revenueMetricsData]
   );
-
-  useFocusEffect(
-    React.useCallback(() => {
-      getData();
-    }, [])
-  );
-
-  React.useEffect(() => {
-    if (isRefetch) {
-      getData();
-    }
-  }, [isRefetch]);
 
   return (
     <View style={[globalStyles.gap12]}>
@@ -212,40 +178,29 @@ export const RevenueMetricsCard: React.FC<RevenueMetricsCardProps> = ({
           style={[globalStyles.pB10, globalStyles.mR20, globalStyles.flexRow]}
         >
           {revenueMetrics.map((item, index) => {
-            if (revenueReportResponse.isLoading) {
-              return (
-                <ShimmerView
-                  height={ACTUAL_HEIGHT * 0.15}
-                  width={ACTUAL_WIDTH * 0.54}
-                  visible={false}
-                  shimmerStyle={[globalStyles.mL16, globalStyles.borderRd16]}
-                />
-              );
-            } else {
-              return (
-                <IconInfoBox
-                  key={index}
-                  Icon={item.icon}
-                  containerStyles={[
-                    globalStyles.flex1,
-                    globalStyles.mL16,
-                    { minWidth: undefined },
-                  ]}
-                  headerStyle={[globalStyles.flex1, globalStyles.gap16]}
-                  headerTextStyle={{
-                    maxWidth: undefined,
-                    color: colors['lightTheme'].primaryTextBlack,
-                  }}
-                  headerText={item.headerText}
-                  subHeaderText={item.subHeaderText}
-                  subText={item.subText}
-                  subTextColor={colors['lightTheme'].primaryTextBlack}
-                  isShowSubSubView={true}
-                  subSubView={item.percentView}
-                  isLoading={false}
-                />
-              );
-            }
+            return (
+              <IconInfoBox
+                key={index}
+                Icon={item.icon}
+                containerStyles={[
+                  globalStyles.flex1,
+                  globalStyles.mL16,
+                  { minWidth: undefined },
+                ]}
+                headerStyle={[globalStyles.flex1, globalStyles.gap16]}
+                headerTextStyle={{
+                  maxWidth: undefined,
+                  color: colors['lightTheme'].primaryTextBlack,
+                }}
+                headerText={item.headerText}
+                subHeaderText={item.subHeaderText}
+                subText={item.subText}
+                subTextColor={colors['lightTheme'].primaryTextBlack}
+                isShowSubSubView={true}
+                subSubView={item.percentView}
+                isLoading={false}
+              />
+            );
           })}
         </View>
       </ScrollView>
