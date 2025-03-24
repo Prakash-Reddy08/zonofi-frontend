@@ -21,6 +21,7 @@ export const BankDetailsScreen: React.FC = () => {
     onDeleteBankAccountClick,
     onDeleteUpiIdClick,
     data,
+    cfaData,
     bankAccountsTableColumns,
     upiIdsTableColumns,
     successToast,
@@ -31,20 +32,16 @@ export const BankDetailsScreen: React.FC = () => {
 
   const getBankAccountsData = (data: any) => {
     return data?.map((item, index) => {
-      const maskAccountNumber = (accountNumber: string): string => {
-        if (!accountNumber || accountNumber.length < 4) return accountNumber; // Handle edge cases
-        return '*'.repeat(accountNumber.length - 4) + accountNumber.slice(-4);
-      };
-
+      const cfaLocation = cfaData?.find((cfa: any) => {
+        return cfa?.fulfillmentLocationCode === item?.cfaCode;
+      });
       return {
         sNo: index + 1,
         bankName: item?.bankName,
-        accountNumber: maskAccountNumber(item?.accountNumber),
+        accountNumber: item?.accountNumber,
         accountHolderName: item?.accountHolderName,
         ifscCode: item?.ifscCode,
-        cfa: {
-          companyname: item?.fullfillmentLocation?.cityName,
-        },
+        cfa: cfaLocation?.supplierName ?? 'All',
         actions: (
           <ActionsMenu
             onEditClick={() => onEditClick(item?.id, 'bankAccount')}
@@ -59,11 +56,15 @@ export const BankDetailsScreen: React.FC = () => {
 
   const getUpiIdsData = (data: any) => {
     return data?.map((item, index) => {
+      const cfaLocation = cfaData?.find((cfa: any) => {
+        return cfa?.fulfillmentLocationCode === item?.cfaCode;
+      });
       return {
         sNo: index + 1,
         upiId: item?.upiId,
         phoneNumber: `+91 ${item?.mobileNo}`,
         upiHolderName: item?.upiAccountHolderName,
+        cfa: cfaLocation?.supplierName ?? 'All',
         actions: (
           <ActionsMenu
             onEditClick={() => onEditClick(item?.id, 'upiId')}
