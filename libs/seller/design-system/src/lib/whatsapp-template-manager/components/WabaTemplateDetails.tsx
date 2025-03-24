@@ -152,12 +152,6 @@ export const WabaTemplateDetails: React.FC<WabaTemplateDetailsProps> = ({
   };
 
   useEffect(() => {
-    if (whatsappTemplateDrawer?.screen === 'add') {
-      setTemplateName('');
-    }
-  }, [whatsappTemplateDrawer]);
-
-  useEffect(() => {
     if (lastUpdated && updatedDate) {
       setLastEdited(
         lastUpdated?.find((item) => item?.updatedDate === updatedDate)
