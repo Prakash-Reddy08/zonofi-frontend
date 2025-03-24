@@ -133,6 +133,8 @@ export const CheckInView: React.FC<CheckInViewProps> = ({
               customerLocation.latitude,
               customerLocation.longitude
             )}`
+          : customerLocation?.address
+          ? `${customerLocation?.address}\n`
           : '-',
     },
     {
