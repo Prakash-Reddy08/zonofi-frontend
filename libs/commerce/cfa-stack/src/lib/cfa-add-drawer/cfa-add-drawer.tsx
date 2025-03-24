@@ -16,7 +16,12 @@ import {
   ErrorVariants,
 } from '@zonofi/seller-rtk-store';
 import { useDrawer } from '@zonofi/seller-utilities';
-import { AllInclusiveDrawer, ThemeContext, WarningModal } from '@zonofi/shared';
+import {
+  AllInclusiveDrawer,
+  PriceListDropdown,
+  ThemeContext,
+  WarningModal,
+} from '@zonofi/shared';
 import { isEmpty } from 'lodash';
 
 interface CfaAddDrawerProps {
@@ -163,6 +168,24 @@ export const CfaAddDrawer: React.FC<CfaAddDrawerProps> = ({
   };
 
   const { tabs, inputValidator } = useDrawer({
+    customSectionComponent: {
+      priceList: (
+        <PriceListDropdown
+          onChange={(e) => {
+            setFormEdited(true);
+            setCfaDetails((prevState) => {
+              return {
+                ...prevState,
+                priceList: {
+                  code: e.id,
+                  name: e.title,
+                },
+              };
+            });
+          }}
+        />
+      ),
+    },
     drawerConfig,
     onChange,
     formDetails: bulkCfaEdit ? bulkEditRow : cfaDetails,
@@ -209,10 +232,12 @@ export const CfaAddDrawer: React.FC<CfaAddDrawerProps> = ({
       phone: cfaDetails?.phone ?? '',
       email: cfaDetails?.email ?? '',
       physicalAddress: {
-        address1: typeof cfaDetails?.physicalAddress === 'string' 
-          ? cfaDetails.physicalAddress 
-          : cfaDetails?.physicalAddress?.address1 ?? ''
+        address1:
+          typeof cfaDetails?.physicalAddress === 'string'
+            ? cfaDetails.physicalAddress
+            : cfaDetails?.physicalAddress?.address1 ?? '',
       },
+      priceListCode: cfaDetails?.priceList?.code ?? '',
     };
 
     if (cfaDetails?.id !== '') {
@@ -224,7 +249,9 @@ export const CfaAddDrawer: React.FC<CfaAddDrawerProps> = ({
 
     createCfaAPI({
       workspaceId: workspaceId,
-      body: Object.fromEntries(Object.entries(newCfa).filter(([, v])=>!isEmpty(v))) as CfaUpdateRequest,
+      body: Object.fromEntries(
+        Object.entries(newCfa).filter(([, v]) => !isEmpty(v))
+      ) as CfaUpdateRequest,
     });
   };
 
@@ -284,7 +311,7 @@ export const CfaAddDrawer: React.FC<CfaAddDrawerProps> = ({
         gstNumber: cfaResponse?.GSTNumber,
         id: cfaResponse?.id,
         physicalAddress: {
-          address1: cfaResponse?.physicalAddress?.address1 ?? ''
+          address1: cfaResponse?.physicalAddress?.address1 ?? '',
         },
       });
     }

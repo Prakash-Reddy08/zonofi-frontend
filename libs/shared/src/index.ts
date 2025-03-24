@@ -112,3 +112,5 @@ export * from './lib/smart-filter';
 export * from './lib/switch-tabs';
 export * from './lib/date-range-calender-view';
 export * from './lib/custom-header';
+export * from './lib/pricelist-dropdown/pricelist-dropdown';
+export * from './lib/price-lists/price-lists';

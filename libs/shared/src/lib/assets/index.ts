@@ -407,7 +407,7 @@ import { ReactComponent as NotificationFilled } from './svgs/NotificationFilled.
 import { ReactComponent as CampaignFilled } from './svgs/CampaignFilled.svg';
 import ChatBackground from './svgs/chat-background.svg';
 import { ReactComponent as TemplatePreviewBottom } from './svgs/template-preview-bottom.svg';
-
+import PriceList from './svgs/price-list.svg';
 export const SHARED_PNGS = {
   DefaultSize: DefaultSize,
   CampaignIcon: Campaign,
@@ -815,4 +815,5 @@ export const SHARED_SVGS = {
   ZoeyIconComponent: ZoeyIconComponent,
   whiteCloseIcon,
   ChatBackground,
+  PriceList,
 };
