@@ -16,8 +16,8 @@ import { highlight, useOuterClick } from '../../helpers';
 
 // Sample variable options - you can replace this with your actual data
 const variableOptions = [
-  { name: 'Custom Contact Name', value: 'custom_contact_name' },
-  { name: 'Custom Firm Name', value: 'custom_firm_name' },
+  { name: 'Customer Contact Name', value: 'customer_contact_name' },
+  { name: 'Customer Firm Name', value: 'customer_firm_name' },
   { name: 'Seller Firm Name', value: 'seller_firm_name' },
   { name: 'Seller Waba Name', value: 'seller_waba_name' },
   { name: 'Seller WABA link', value: 'seller_waba_link' },
@@ -1001,6 +1001,17 @@ export const BodyComponentWithMarkdown: React.FC<{
         }}
       >
         <List sx={{ width: 300, maxHeight: 300, overflow: 'auto' }}>
+          <ListItem
+            style={{
+              fontSize: '12px',
+              lineHeight: '16px',
+              color: '#8c8c8c',
+              letterSpacing: '4%',
+            }}
+            className="primary-font-regular"
+          >
+            {(variableOptions || [])?.length} Variables
+          </ListItem>
           {variableOptions?.map((option) => (
             <ListItem
               component="button"
@@ -1009,7 +1020,10 @@ export const BodyComponentWithMarkdown: React.FC<{
                 handleVariableSelection(option?.name, option?.value)
               }
             >
-              <ListItemText primary={option?.name} secondary={option?.value} />
+              <ListItemText
+                primary={option?.name}
+                secondary={`{{${option?.value}}}`}
+              />
             </ListItem>
           ))}
         </List>
