@@ -50,6 +50,23 @@
         }
       }
 
+      &-upl {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+
+        &-error {
+          display: flex;
+          flex-direction: row;
+          gap: 2px;
+
+          &-text {
+            color: #d32f2f;
+            font-size: 14px;
+          }
+        }
+      }
+
       &-upload {
         display: flex;
         height: 169px;
