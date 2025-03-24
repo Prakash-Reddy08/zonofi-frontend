@@ -9,6 +9,7 @@ import {
   useLazyDeleteUpiIdQuery,
   useGetAccountsMutation,
   getUserId,
+  useLazyGetAllLocationsQuery,
 } from '@zonofi/seller-rtk-store';
 
 export const useBankDetailsScreen = () => {
@@ -21,6 +22,7 @@ export const useBankDetailsScreen = () => {
   const [deleteBankAccountReq, deleteBankAccountRes] =
     useLazyDeleteBankAccountQuery();
   const [deleteUpiIdReq, deleteUpiIdRes] = useLazyDeleteUpiIdQuery();
+  const [cfaRequest, cfaResponse] = useLazyGetAllLocationsQuery();
   const [isDrawerOpen, setIsDrawerOpen] = useState<boolean>(false);
   const [successToast, setSuccessToast] = useState<{
     toastMessage: string;
@@ -51,7 +53,8 @@ export const useBankDetailsScreen = () => {
 
   const getAccountsDetails = useCallback(() => {
     getAccountsReq({ params: { sellerWorkspaceId: workspaceId, workspaceId } });
-  }, [getAccountsReq, workspaceId]);
+    cfaRequest({ workspaceId: workspaceId });
+  }, [getAccountsReq, cfaRequest, workspaceId]);
 
   const onEditClick = (id: string, editType: 'bankAccount' | 'upiId') => {
     setEditDetails({
@@ -156,6 +159,7 @@ export const useBankDetailsScreen = () => {
     closeDrawer,
     getAccountsDetails,
     data: getAccountsRes?.data,
+    cfaData: cfaResponse?.data?.cfas,
     onDeleteBankAccountClick,
     onDeleteUpiIdClick,
     bankAccountsTableColumns,

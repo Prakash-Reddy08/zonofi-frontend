@@ -4,11 +4,11 @@ export const bankAccountsConfig: Record<any, ColumnConfig> = {
   sNo: {
     name: 'S.no',
   },
-  accountHolderName: {
-    name: 'Account Holder Name',
-  },
   accountNumber: {
     name: 'Account Number',
+  },
+  accountHolderName: {
+    name: 'Account Holder Name',
   },
   bankName: {
     name: 'Bank Name',
@@ -18,7 +18,6 @@ export const bankAccountsConfig: Record<any, ColumnConfig> = {
   },
   cfa: {
     name: 'CFA',
-    field: 'avatarNameStatus',
   },
   actions: {
     name: 'Actions',
