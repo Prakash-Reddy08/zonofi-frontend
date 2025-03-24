@@ -1,11 +1,12 @@
 import { Autocomplete, TextField } from '@mui/material';
 import {
   Invoice,
+  getCurrentChannel,
   getWorkspaceId,
   useAppSelector,
   useLazyGetInvoiceListQuery,
 } from '@zonofi/seller-rtk-store';
-import React from 'react';
+import React, { useEffect } from 'react';
 import { SVGS } from '@zonofi/commerce-design-system';
 import { getFormattedAmount } from '@zonofi/common';
 import moment from 'moment';
@@ -28,6 +29,7 @@ export const SelectInvoice: React.FC<SelectInvoiceProps> = ({
   viewMode,
 }) => {
   const workspaceId = useAppSelector(getWorkspaceId);
+  const currentChannel = useAppSelector(getCurrentChannel);
 
   const [listInvoicesAPI, listInvoicesAPIResponse] =
     useLazyGetInvoiceListQuery();
@@ -38,13 +40,15 @@ export const SelectInvoice: React.FC<SelectInvoiceProps> = ({
       pageNo: 1,
       pageSize: 10,
       sortDirection: 'ASC',
-      inviteId: '30b4b373-7f5b-4b1c-ad64-37c044153b37',
+      inviteId: currentChannel?.customerId || formData?.inviteId,
       dispatchFilter: false,
       ...(searchKey?.length !== 0 ? { searchKey: searchKey } : {}),
     });
   };
 
-  const onSelectAnInvoice = (listOfInvoices: Invoice[]) => {
+  const onSelectAnInvoice = (
+    listOfInvoices: Invoice[] | SelectedInvoices[]
+  ) => {
     let tempPaymentAmount = formData?.amountPaid;
     let temp = listOfInvoices?.map((invoice) => {
       let outstandingAmount = invoice?.invoiceAmount - invoice?.paidAmount;
@@ -71,6 +75,12 @@ export const SelectInvoice: React.FC<SelectInvoiceProps> = ({
     });
     setSelectedInvoices([...temp]);
   };
+
+  useEffect(() => {
+    if (formData?.amountPaid) {
+      onSelectAnInvoice(selectedInvoices || []);
+    }
+  }, [formData?.amountPaid]);
 
   return (
     <div className="payment-details">
