@@ -71,100 +71,97 @@ export const useSellerHomeData = (
     useTopCustomersByOrderValueMutation();
 
   const fetchSellerHomeApis = useCallback(async () => {
-    setIsLoading(true);
-
     const payload = {
-      startDate: moment(dateRange.startDate).format('YYYY-MM-DD'),
-      endDate: moment(dateRange.endDate).format('YYYY-MM-DD'),
+      startDate: moment(dateRange.startDate).format('YYYY-MM-DD').toString(),
+      endDate: moment(dateRange.endDate).format('YYYY-MM-DD').toString(),
       teamMemberId: String(teamMemberId),
       sellerWorkspaceId: String(sellerWorkspaceId),
     };
 
-    const promises = [
+    try {
       fetchZoAiReport({
         dueDate: new Date().toISOString(),
         sellerWorkspaceId: workspaceId,
-      }).unwrap(),
+      })
+        .unwrap()
+        .then((data) => {
+          setData((prevData) => ({
+            ...prevData,
+            zoAiReportData: data,
+          }));
+        });
       fetchRevenueReport({
         revenueDate: moment().format('YYYY-MM-DD'),
         sellerWorkspaceId: workspaceId,
-      }).unwrap(),
-      fetchReceivedOrders({ ...payload, viewField: 'count' }).unwrap(),
-      fetchDailyPayments(payload).unwrap(),
-      fetchDailyInvoices(payload).unwrap(),
-      fetchSalesLeaderBoard({ ...payload, pageNo: 1, pageSize: 3 }).unwrap(),
+      })
+        .unwrap()
+        .then((data) => {
+          setData((prevData) => ({
+            ...prevData,
+            revenueReportData: data,
+          }));
+        });
+      fetchReceivedOrders({ ...payload, viewField: 'count' })
+        .unwrap()
+        .then((data) => {
+          setData((prevData) => ({
+            ...prevData,
+            receivedOrdersData: data?.data,
+          }));
+        });
+      fetchDailyPayments(payload)
+        .unwrap()
+        .then((data) => {
+          setData((prevData) => ({
+            ...prevData,
+            dailyPaymentsData: data,
+          }));
+        });
+      fetchDailyInvoices(payload)
+        .unwrap()
+        .then((data) => {
+          setData((prevData) => ({
+            ...prevData,
+            dailyInvoicesData: data,
+          }));
+        });
+      fetchSalesLeaderBoard({ ...payload, pageNo: 1, pageSize: 3 })
+        .unwrap()
+        .then((data) => {
+          setData((prevData) => ({
+            ...prevData,
+            salesLeaderBoardData: data,
+          }));
+        });
       sellerCustomerByTopOrderValue({
         ...(({ teamMemberId, ...rest }) => rest)(payload),
         sortDirection: SortDirection.DESCENDING,
         pageNo: 1,
         pageSize: 10,
-      }).unwrap(),
+      })
+        .unwrap()
+        .then((data) => {
+          setData((prevData) => ({
+            ...prevData,
+            customerByTopOrderValue: data,
+          }));
+        });
       sellerCustomerByBottomOrderValue({
         ...(({ teamMemberId, ...rest }) => rest)(payload),
         sortDirection: SortDirection.ASCENDING,
         pageNo: 1,
         pageSize: 10,
-      }).unwrap(),
-    ];
-
-    Promise.allSettled(promises)
-      .then((results) => {
-        const newData: SellerHomeData = {
-          revenueReportData: null,
-          zoAiReportData: null,
-          receivedOrdersData: [],
-          dailyPaymentsData: null,
-          dailyInvoicesData: null,
-          salesLeaderBoardData: null,
-          customerByTopOrderValue: null,
-          customerByBottomOrderValue: null,
-        };
-
-        results.forEach((result, index) => {
-          if (result.status === 'fulfilled') {
-            switch (index) {
-              case 0:
-                newData.zoAiReportData = result.value as ZoAiReportResponse;
-                break;
-              case 1:
-                newData.revenueReportData =
-                  result.value as RevenueReportResponse;
-                break;
-              case 2:
-                newData.receivedOrdersData = result.value
-                  ?.data as ReceivedOrdersReportResponse[];
-                break;
-              case 3:
-                newData.dailyPaymentsData =
-                  result.value as DailyPaymentsReportResponse;
-                break;
-              case 4:
-                newData.dailyInvoicesData =
-                  result.value as DailyInvoicesReportResponse;
-                break;
-              case 5:
-                newData.salesLeaderBoardData =
-                  result.value as SalesLeaderBoardRes;
-                break;
-              case 6:
-                newData.customerByTopOrderValue =
-                  result.value as CustomersByOrderValueResponse;
-                break;
-              case 7:
-                newData.customerByBottomOrderValue =
-                  result.value as CustomersByOrderValueResponse;
-                break;
-              default:
-                break;
-            }
-          }
-        });
-        setData(newData);
-        setIsLoading(false);
       })
-      .catch(() => {
-        setIsLoading(false);
-      });
+        .unwrap()
+        .then((data) => {
+          setData((prevData) => ({
+            ...prevData,
+            customerByBottomOrderValue: data,
+          }));
+        });
+    } catch (error) {
+      console.error('Error in API calls:', error);
+    }
   }, [dateRange, teamMemberId]);
 
   useFocusEffect(
@@ -200,6 +197,14 @@ export const useSellerHomeData = (
       fetchSellerHomeApis();
     }
   }, [isRefetch]);
+
+  useEffect(() => {
+    if (isLoading) {
+      setTimeout(() => {
+        setIsLoading(false);
+      }, 2000);
+    }
+  }, [isLoading]);
 
   return { ...data, isLoading };
 };
