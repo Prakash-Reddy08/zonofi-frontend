@@ -403,7 +403,7 @@ export const useCompanies = () => {
 
       for (const order of updatedJson) {
         const xmlRequest = getTallySalesOrderInsert([order]);
-        console.log('xmlRequest',xmlRequest);
+        console.log('xmlRequest', xmlRequest);
         if (!xmlRequest) continue;
 
         try {
@@ -413,7 +413,7 @@ export const useCompanies = () => {
             xmlReqData: xmlRequest,
           });
 
-          console.log("orderResponse",orderResponse);
+          console.log('orderResponse', orderResponse);
 
           order.syncType = isManual ? 'Manual' : 'Automatic';
 
@@ -497,21 +497,17 @@ export const useCompanies = () => {
       // @ts-ignore
       const pref = await window.electron?.getPreferences();
 
-      if (
-        config?.syncType === 'Automatic Sync' &&
-        pref?.settings?.companyGuid !== activeCompanyGUID
-      ) {
-        toast.error('Sync not possible. Different company.');
-        setIsSyncing(false);
-        return;
-      }
+      const isDifferentCompany =
+        pref?.settings?.companyGuid !== activeCompanyGUID;
 
-      if (
-        config?.syncType === 'Manual Sync' &&
-        pref?.settings?.companyGuid !== activeCompanyGUID
-      ) {
-        setActiveCompanyGUID(activeCompanyGUID);
-        setShowSyncConfirmation(true);
+      if (isDifferentCompany) {
+        if (config?.syncType === 'Manual Sync') {
+          setActiveCompanyGUID(activeCompanyGUID);
+          setShowSyncConfirmation(true);
+        } else if (config?.syncType === 'Automatic Sync') {
+          toast.error('Sync not possible. Different company.');
+          setIsSyncing(false);
+        }
         return;
       }
 
@@ -594,14 +590,14 @@ export const useCompanies = () => {
         config,
         uploadVoucherDataCallback,
       });
-      const { XmlDataVouchersCustomers,validDataMaps} =
-      await TallyVouchersCustomersAPI({
-        workspaceId,
-        config,
-      });
+      const { XmlDataVouchersCustomers, validDataMaps } =
+        await TallyVouchersCustomersAPI({
+          workspaceId,
+          config,
+        });
       if (
         !isNull(XmlDataVouchersCustomers) &&
-        (config?.isVoucherCustomerMaster)
+        config?.isVoucherCustomerMaster
       ) {
         const blob1 = new Blob([XmlDataVouchersCustomers], {
           type: 'application/xml',

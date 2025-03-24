@@ -536,5 +536,6 @@ export const useSettings = () => {
     setVoucherStartDate,
     setProductStartDate,
     setCustomerStartDate,
+    setVoucherCustomerStartDate,
   };
 };

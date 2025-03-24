@@ -184,7 +184,7 @@ export const SalesOrder: React.FC = () => {
                 <tr>
                   <th>S.No</th>
                   <th>Order Number</th>
-                  <th>State</th>
+                  <th>Order Status</th>
                   {/* <th>Total Quantity</th> */}
                   <th>Discount (₹)</th>
                   <th>SKU Count</th>
