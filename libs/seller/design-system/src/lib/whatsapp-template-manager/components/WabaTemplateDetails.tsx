@@ -364,23 +364,6 @@ export const WabaTemplateDetails: React.FC<WabaTemplateDetailsProps> = ({
         {whatsappTemplateDrawer?.screen !== 'view' && (
           <div className="template-container-footer">
             <Button
-              variant="text"
-              startIcon={
-                <img
-                  src={SHARED_SVGS?.ResetIcon}
-                  alt="ResetIcon"
-                  width={20}
-                  height={20}
-                  style={{ marginRight: 0 }}
-                />
-              }
-              className="resetIcon"
-              style={{ fontFamily: theme.fontConfig.regular.fontFamily }}
-              onClick={() => setUpdatedJson(initialJson)}
-            >
-              Reset Changes
-            </Button>
-            <Button
               variant="contained"
               startIcon={
                 !templateCustomResponse?.isLoading && (
