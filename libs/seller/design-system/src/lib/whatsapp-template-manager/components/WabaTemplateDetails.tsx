@@ -23,6 +23,7 @@ import {
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import { Spinner } from '../../loading-spinner/loading-spinner';
+import { FileUploadOutput } from '@zonofi/common';
 
 interface WabaTemplateDetailsProps {
   whatsappTemplateDrawer: {
@@ -41,6 +42,9 @@ interface WabaTemplateDetailsProps {
   templateCustomResponse: any;
   updatedDate: string;
   templateItemData: any;
+  wabaUser: string;
+  uploadedFile: FileUploadOutput | any | undefined;
+  setUploadedFile: (file: FileUploadOutput | any | undefined) => void;
 }
 
 export const WabaTemplateDetails: React.FC<WabaTemplateDetailsProps> = ({
@@ -54,6 +58,9 @@ export const WabaTemplateDetails: React.FC<WabaTemplateDetailsProps> = ({
   templateCustomResponse,
   updatedDate,
   templateItemData,
+  wabaUser,
+  uploadedFile,
+  setUploadedFile,
 }) => {
   console.log('Received Initial Json : ', initialJson);
   const {
@@ -72,6 +79,7 @@ export const WabaTemplateDetails: React.FC<WabaTemplateDetailsProps> = ({
     setTemplateDetails,
     handleGetTemplateList,
     templateCustom,
+    uploadedFile,
     templateCustomResponse,
   });
 
@@ -123,6 +131,14 @@ export const WabaTemplateDetails: React.FC<WabaTemplateDetailsProps> = ({
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
 
+  const [isFileLoading, setIsFileLoading] = useState<boolean>(false);
+
+  const [headerMedia, setHeaderMedia] = useState<{
+    url: string;
+    type: File['type'];
+    file: File | null;
+  } | null>(null);
+
   const handleChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     setTemplateName(event.target.value);
   };
@@ -134,12 +150,6 @@ export const WabaTemplateDetails: React.FC<WabaTemplateDetailsProps> = ({
     dispatch(updateTemplateCategory(updatedJson.category));
     dispatch(updateTemplateComponents(updatedJson.components));
   };
-
-  useEffect(() => {
-    if (whatsappTemplateDrawer?.screen === 'add') {
-      setTemplateName('');
-    }
-  }, [whatsappTemplateDrawer]);
 
   useEffect(() => {
     if (lastUpdated && updatedDate) {
@@ -181,31 +191,30 @@ export const WabaTemplateDetails: React.FC<WabaTemplateDetailsProps> = ({
             []
         )
       );
-    } else {
-      dispatch(updateTemplateName(''));
-      dispatch(updateTemplateLanguage(''));
-      dispatch(updateTemplateCategory(''));
-      dispatch(
-        updateTemplateComponents([
-          {
-            type: ComponentTypeEnum.BODY,
-            text: '',
-            example: { body_text: [['']] },
-          },
-        ])
-      );
     }
   }, [templateDetails]);
 
   return (
     <Drawer
       open={whatsappTemplateDrawer?.open}
-      onClose={() =>
+      onClose={() => {
         setWhatsappTemplateDrawer({
           open: false,
           screen: '',
-        })
-      }
+        });
+        dispatch(updateTemplateName(''));
+        dispatch(updateTemplateLanguage(''));
+        dispatch(updateTemplateCategory(''));
+        dispatch(
+          updateTemplateComponents([
+            {
+              type: ComponentTypeEnum.BODY,
+              text: '',
+              example: { body_text: [] },
+            },
+          ])
+        );
+      }}
       anchor="right"
       PaperProps={{
         sx: {
@@ -293,6 +302,12 @@ export const WabaTemplateDetails: React.FC<WabaTemplateDetailsProps> = ({
                   setUpdatedJson={setUpdatedJson}
                   updatedJson={updatedJson}
                   templateItemData={templateItemData}
+                  headerMedia={headerMedia}
+                  setHeaderMedia={setHeaderMedia}
+                  uploadedFile={uploadedFile}
+                  setUploadedFile={setUploadedFile}
+                  isFileLoading={isFileLoading}
+                  setIsFileLoading={setIsFileLoading}
                 />
               </div>
             ) : (
@@ -337,29 +352,17 @@ export const WabaTemplateDetails: React.FC<WabaTemplateDetailsProps> = ({
               Template Preview
             </div>
             <div className="template-right-container-details-preview">
-              <TemplatePreview />
+              <TemplatePreview
+                wabaUser={wabaUser}
+                headerMedia={headerMedia}
+                uploadedFile={uploadedFile}
+                isFileLoading={isFileLoading}
+              />
             </div>
           </div>
         </div>
         {whatsappTemplateDrawer?.screen !== 'view' && (
           <div className="template-container-footer">
-            <Button
-              variant="text"
-              startIcon={
-                <img
-                  src={SHARED_SVGS?.ResetIcon}
-                  alt="ResetIcon"
-                  width={20}
-                  height={20}
-                  style={{ marginRight: 0 }}
-                />
-              }
-              className="resetIcon"
-              style={{ fontFamily: theme.fontConfig.regular.fontFamily }}
-              onClick={() => setUpdatedJson(initialJson)}
-            >
-              Reset Changes
-            </Button>
             <Button
               variant="contained"
               startIcon={

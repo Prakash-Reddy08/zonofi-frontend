@@ -16,6 +16,9 @@ export const bulkCustomerUploadConfig: Record<BulkCustomersColumnKey, ColumnConf
   email: {
     name: 'Email ID',
   },
+  priceListCode: {
+    name: 'Price List'
+  },
   gstNumber: {
     name: 'GST Number',
     isVisible: true,

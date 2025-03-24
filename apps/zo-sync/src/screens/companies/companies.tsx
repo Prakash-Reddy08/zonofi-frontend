@@ -2,6 +2,7 @@ import React from 'react';
 import './companies.scss';
 import { ZO_SVGS } from '../../assets/svg';
 import { useCompanies } from './useCompanies';
+import { WarningModal } from '@zonofi/sync-components';
 
 export const Companies: React.FC = () => {
   const {
@@ -14,10 +15,22 @@ export const Companies: React.FC = () => {
     fetchCompaniesData,
     Refreshing,
     companiesList,
+    showSyncConfirmation,
+    setShowSyncConfirmation,
+    confirmCompany,
+    checkCompanyGUID,
   } = useCompanies();
 
   return (
     <div className="companies">
+      {showSyncConfirmation.open && (
+        <WarningModal
+          message={'This is a different company. Would you like to proceed with the sync?'}
+          onConfirm={() => confirmCompany(checkCompanyGUID)} 
+          onCancel={() => setShowSyncConfirmation({ open: false, type: 'order' })}
+        />
+      )}
+
       {(loading || orderLoading) && (
         <div className="sync-overlay">
           <div className="sync-spinner"></div>
@@ -74,17 +87,17 @@ export const Companies: React.FC = () => {
                   {Syncing ? 'Syncing...' : 'Import Data'}
                 </button>
               </li>
-              <li className="syncnow">
+              <li className="syncOrders">
                 <button
-                  onClick={SyncOrder}
-                  disabled={Syncing}
+                  onClick={() => SyncOrder(true)}
+                  disabled={orderLoading}
                   title={
-                    Syncing
+                    orderLoading
                       ? 'Exporting in progress, please wait...'
                       : 'Click to Export Sales Orders'
                   }
                 >
-                  {Syncing ? 'Exporting...' : 'Export Orders'}
+                  {orderLoading ? 'Exporting...' : 'Export Orders'}
                 </button>
               </li>
               {/* <li className="syncnow">

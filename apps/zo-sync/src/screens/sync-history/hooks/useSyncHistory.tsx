@@ -442,7 +442,7 @@ export const useSyncHistory = () => {
     return new Blob([byteArray], { type: mimeType });
   }
 
-  const SyncOrderCustom = async (): Promise<void> => {
+  const SyncOrderCustom = async (isManual = false): Promise<void> => {
     try {
       if (!config.isSalesOrder) {
         toast.warning(
@@ -451,12 +451,12 @@ export const useSyncHistory = () => {
         );
         return;
       }
-
+  
       console.log('Starting order synchronization...');
       const salesOrderDate = config.salesOrderDate;
       const epochTime = new Date(salesOrderDate).getTime() / 1000;
       console.log('epochDate', epochTime);
-
+  
       const response: any = await salesOrderApi({
         params: {
           sellerWorkspaceId: SellerworkspaceId,
@@ -469,15 +469,7 @@ export const useSyncHistory = () => {
       );
   
       const latestTimestamp = Math.max(...auditTimestamps);
-      const latestDate =
-        latestTimestamp > 0
-          ? new Date(latestTimestamp)
-              .toISOString()
-              .replace('T', ' ')
-              .split('.')[0]
-          : null;
-  
-      console.log('Latest Audit Log Date:', latestDate);
+      console.log('Latest Audit Log Date:', latestTimestamp);
   
       // @ts-ignore
       window.electron?.getPreferences()?.then((pref) => {
@@ -486,7 +478,7 @@ export const useSyncHistory = () => {
           ...pref,
           settings: {
             ...pref?.settings,
-            latestAuditLogDate: latestDate,
+            latestAuditLogDate: latestTimestamp,
           },
         });
       });
@@ -498,26 +490,25 @@ export const useSyncHistory = () => {
         response.length &&
         selectedErpType === 'CUSTOM'
       ) {
-        const formattedData = response.flatMap(
-          (order: any) =>
-            order.lines?.map((line: any) => ({
-              OrderNumber: order?.refOrderNumber || '',
-              poNumber: order?.poNumber || '',
-              OrderDate: order?.date || '',
-              Status: order?.state || '',
-              SKUCode: line?.sku || '',
-              OrderSavings: line?.discount || '',
-              GSTAmount: line?.proratedLineTax || '',
-              ProductTitle: line?.name || '',
-              Price: line?.listPrice || '',
-              OrderedQTY: line?.quantity || '',
-              OrderedAMT: line?.proratedLinePriceWithTax || '',
-              cfaName: order?.cfaCode || '',
-              CustomerName: order?.customerFirmName || '',
-              customerCode: order?.customerCode || '',
-              SKUcount: '1',
-              NetOrderValue: order?.subTotalWithTax || '',
-            })) || []
+        const formattedData = response.flatMap((order: any) =>
+          order.lines?.map((line: any) => ({
+            OrderNumber: order?.refOrderNumber || '',
+            poNumber: order?.poNumber || '',
+            OrderDate: order?.date || '',
+            Status: order?.state || '',
+            SKUCode: line?.sku || '',
+            OrderSavings: line?.discount || '',
+            GSTAmount: line?.proratedLineTax || '',
+            ProductTitle: line?.name || '',
+            Price: line?.listPrice || '',
+            OrderedQTY: line?.quantity || '',
+            OrderedAMT: line?.proratedLinePriceWithTax || '',
+            cfaName: order?.cfaCode || '',
+            CustomerName: order?.customerFirmName || '',
+            customerCode: order?.customerCode || '',
+            SKUcount: '1',
+            NetOrderValue: order?.subTotalWithTax || '',
+          })) || []
         );
   
         console.log('Formatted Data for Excel:', formattedData);
@@ -526,6 +517,18 @@ export const useSyncHistory = () => {
         const { success, filePath } = await window.electron.saveSalesOrdersCSV(
           formattedData
         );
+  
+        const updatedResponse = response.map((order: any) => ({
+          ...order,
+          syncType: isManual ? 'Manual' : 'Automatic',
+          ...(isManual && { status: 'Successful' }),
+        }));
+  
+        // @ts-ignore
+        await window.electron.saveSalesOrdersJson({
+          syncType: 'Custom',
+          orders: updatedResponse,
+        });
   
         if (success) {
           toast.success(`Excel file successfully saved at: ${filePath}`);
@@ -537,10 +540,11 @@ export const useSyncHistory = () => {
         toast.error('No valid orders found in the response.');
       }
     } catch (error) {
-      // toast.error('Error in SyncOrderCustom');
       console.error('Error in SyncOrderCustom:', error);
     }
   };
+  
+  
 
   const handleCheckConfiguration = async (): Promise<string[]> => {
     setIsLoading(true);

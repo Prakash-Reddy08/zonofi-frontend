@@ -22,7 +22,7 @@ export const TallyProductAPI = async ({
   // toast.info('Initiated fetching Products from Tally');
 
   let productsResponse = null;
-  if (PRODUCT_ALTERID && PRODUCT_ALTERID !== undefined) {
+  if (PRODUCT_ALTERID && PRODUCT_ALTERID !== undefined && PRODUCT_ALTERID > '0') {
     console.log(
       'Request Payload Products(Stock Items): ',
       getTallyProductsWithAlterId(PRODUCT_ALTERID)

@@ -226,21 +226,12 @@
     flex-direction: column;
     align-items: flex-start;
     height: 100%;
-    overflow-y: auto;
+    overflow-y: hidden;
     gap: 12px;
     align-self: stretch;
     border-radius: 0px;
     border-bottom: 1px solid #d9d9d9;
     background: #ecf0f4;
-
-    label {
-      font-size: 14px;
-      color: #000;
-
-      span {
-        color: #dd360c;
-      }
-    }
 
     .template-details-tabs-container {
       display: flex;
@@ -250,9 +241,13 @@
       border-bottom: 1px solid #d9d9d9;
     }
 
-    // .templateForm_sec {
-    //   display: flex;;
-    // }
+    .templateForm_sec {
+      display: flex;
+      justify-content: center;
+      width: 100%;
+      overflow-y: auto;
+      align-items: flex-start;
+    }
 
     .templateJson_sec {
       padding: 20px 0;
@@ -311,6 +306,7 @@
     display: flex;
     flex-direction: column;
     flex: 1;
+    gap: 51px;
     overflow: hidden;
     border-left: 1px solid #d9d9d9;
 
@@ -331,6 +327,7 @@
     &-preview {
       display: flex;
       justify-content: center;
+      align-items: flex-start;
       flex: 1;
       align-items: center;
     }

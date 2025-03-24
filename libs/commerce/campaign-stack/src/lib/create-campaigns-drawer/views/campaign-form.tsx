@@ -141,7 +141,7 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
             />
             <div className="close-icon">
               <img
-                src={SHARED_SVGS.CrossIcon}
+                src={SHARED_SVGS.CloseCrossIcon}
                 onClick={cancelUpload}
                 style={{ cursor: 'pointer', height: 12, width: 12 }}
               />
@@ -221,12 +221,22 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
             required={true}
             onFocus={() => {}}
             onBlur={() => {}}
-            customZoInputContinaerTitle={{ paddingBottom: 8, fontWeight: 600 }}
+            customZoInputContinaerTitle={{
+              paddingBottom: 8,
+              fontWeight: 500,
+              lineHeight: '20px',
+              fontFamily: 'Segoe-UI-SemiBold',
+            }}
           />
         </div>
         <div className="campaign-form-card">
-          <GetString text="Template Details" fontStyle="semibold" />
-          {campaignData.productView === 'LIST' && (
+          <GetString
+            text="Template Details"
+            fontStyle="semibold"
+            style={{ marginBottom: -4 }}
+          />
+          {(campaignData.productView === 'LIST' ||
+            campaignData.productView === 'CUSTOM') && (
             <>
               <GetString
                 text="Upload relevant campaign image*"
@@ -245,7 +255,7 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
             text="Select the values required for the message"
             fontSize="12px"
           />
-          {campaignData?.messages?.map((item, index) => {
+          {campaignData?.messages?.map ((item, index) => {
             return (
               <CampaignTemplateDropDown
                 item={item}
@@ -284,7 +294,7 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
               <GetString text="Book Order" fontStyle="semibold" />
               <GetString
                 text="Display products with prices for buyer to place Order"
-                fontSize="14px"
+                fontSize="12px"
               />
             </div>
           </div>
@@ -318,7 +328,7 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
                 <GetString text="Book Enquiries" fontStyle="semibold" />
                 <GetString
                   text="Display products without prices for your buyers to enquire about prices"
-                  fontSize="14px"
+                  fontSize="12px"
                 />
               </div>
             </div>
@@ -480,7 +490,7 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
                   extraTitle={
                     <div>
                       <Tooltip title="Add ID">
-                        <img src={SHARED_SVGS?.Info} />
+                        <img src={SHARED_SVGS?.InfoIconBlack} />
                       </Tooltip>
                     </div>
                   }
@@ -504,7 +514,7 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
                   extraTitle={
                     <div>
                       <Tooltip title="Post ID">
-                        <img src={SHARED_SVGS?.Info} />
+                        <img src={SHARED_SVGS?.InfoIconBlack} />
                       </Tooltip>
                     </div>
                   }

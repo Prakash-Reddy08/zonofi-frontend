@@ -1,0 +1,203 @@
+import {
+  PaymentActionMessage,
+  closeChatActionDrawer,
+  dispatch,
+  getChatActionDrawer,
+  getCurrentChannel,
+  getPrincipalWorkspaceDetails,
+  getWorkspaceId,
+  useAppSelector,
+  useConfirmPaymentTransactionMutation,
+  useLazyGetIndividualPaymentsQuery,
+} from '@zonofi/seller-rtk-store';
+import { useEffect, useState } from 'react';
+import { ReviewAcceptFormData, SelectedInvoices } from './interface';
+import { usePublishMessage } from '@zonofi/chats-common';
+import { PaymentStatusCode } from '@zonofi/common';
+
+export const useReviewAndAcceptPaymentDrawer = ({
+  onClose,
+  paymentId,
+  isOpen,
+}: {
+  onClose?: () => void;
+  paymentId?: string;
+  isOpen?: boolean;
+}) => {
+  const currentChannel = useAppSelector(getCurrentChannel);
+  const workspaceId = useAppSelector(getWorkspaceId);
+  const { open, type, entityId } = useAppSelector(getChatActionDrawer);
+  const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
+  const [viewMode, setViewMode] = useState(true);
+  const [selectedInvoices, setSelectedInvoices] = useState<SelectedInvoices[]>(
+    []
+  );
+  const [formData, setFormData] = useState<ReviewAcceptFormData>({
+    id: '',
+    createdDate: '',
+    updatedDate: '',
+    sellerWorkspaceId: '',
+    buyerWorkspaceId: '',
+    inviteId: '',
+    paymentDate: '',
+    amountPaid: 0,
+    allocatedAmount: 0,
+    currencyCode: '',
+    status: '',
+    subStatus: '',
+    paymentType: '',
+    paymentMode: '',
+    paymentProvider: '',
+    proofOfPayment: '',
+    approvedBy: '',
+    createdBy: '',
+    paymentRefCode: '',
+    instrumentNumber: '',
+    instrumentDate: '',
+    bankName: '',
+    bankAccountNumber: '',
+    bankReference: '',
+    channel: '',
+    cardNumber: '',
+    cardNetwork: '',
+    cardType: '',
+    bankCode: '',
+    upiId: '',
+    narration: '',
+    source: '',
+    isAllocated: false,
+    teamMemberId: '',
+    paymentInvoiceMap: [],
+    paymentSettleMent: null,
+    teamMemberName: '',
+    statusCode: 0,
+    responseStatus: '',
+    doctype: '',
+    clearingDate: '',
+  });
+
+  const [getPaymentDetailsAPI, getPaymentDetailsAPIResponse] =
+    useLazyGetIndividualPaymentsQuery();
+  const [confirmPaymentTransactionAPI, confirmPaymentTransactionAPIResponse] =
+    useConfirmPaymentTransactionMutation();
+
+  const { publishMessage, publishBotMessage } = usePublishMessage();
+
+  const onCloseDrawer = () => {
+    dispatch(closeChatActionDrawer());
+    onClose && onClose();
+  };
+
+  const onUpdateValue = (key: string, value: any) => {
+    setFormData((prevState) => {
+      return {
+        ...prevState,
+        [key]: value,
+      };
+    });
+  };
+
+  const onConfirmPayment = () => {
+    confirmPaymentTransactionAPI({
+      sellerWorkspaceId: formData?.sellerWorkspaceId,
+      buyerWorkspaceId: formData?.buyerWorkspaceId,
+      inviteId: formData?.inviteId,
+      createdBy: formData?.createdBy,
+      paymentDate: formData?.paymentDate,
+      amountPaid: formData?.amountPaid,
+      currencyCode: formData?.currencyCode,
+      paymentMode: formData?.paymentMode,
+      paymentType: formData?.paymentType,
+      doctype: formData?.doctype,
+      paymentRefCode: formData?.paymentRefCode,
+      narration: formData?.narration,
+      invoices: selectedInvoices?.map((i) => {
+        return {
+          docNumber: i?.docNumber,
+          amount: i?.adjustedAmount,
+        };
+      }),
+    });
+  };
+
+  const onRejectPayment = async () => {
+    const botMsgData: PaymentActionMessage = {
+      type: 'reject',
+      intent: 'payment',
+      conversation: { id: currentChannel?.customerId || '' },
+      channelId: currentChannel?.id || '',
+      inviteId: currentChannel?.customerId || '',
+      workspaceId: workspaceId,
+      text: 'Reject Payment',
+      paymentId: formData?.id,
+    };
+    const onSuccess = () => {
+      onCloseDrawer();
+    };
+    await publishBotMessage(workspaceId, botMsgData, onSuccess);
+  };
+
+  useEffect(() => {
+    if (open || isOpen) {
+      getPaymentDetailsAPI({
+        paymentId: entityId || paymentId || '',
+        includeSettlement: true,
+        workspaceId: selectedPrincipal.customerId,
+        sellerWorkspaceId: selectedPrincipal?.sellerId,
+      });
+    }
+  }, [open, paymentId, entityId, isOpen]);
+
+  useEffect(() => {
+    if (getPaymentDetailsAPIResponse?.isSuccess) {
+      setFormData((prevState) => {
+        return {
+          ...prevState,
+          ...getPaymentDetailsAPIResponse?.data,
+        };
+      });
+      //@ts-ignore
+      let temp: SelectedInvoices[] =
+        getPaymentDetailsAPIResponse?.data?.paymentInvoiceMap?.map((i) => {
+          return {
+            ...i,
+            ...i?.invoice,
+            outstandingAmount: 0,
+            remainingAmount: 0,
+            adjustedAmount: 0,
+          };
+        });
+      console.log('temp: ', temp);
+      setSelectedInvoices([...temp]);
+      if (
+        getPaymentDetailsAPIResponse?.data?.status?.includes(
+          PaymentStatusCode.SENT
+        )
+      ) {
+        setViewMode(false);
+      }
+    }
+  }, [getPaymentDetailsAPIResponse]);
+
+  useEffect(() => {
+    if (confirmPaymentTransactionAPIResponse?.isSuccess) {
+      onCloseDrawer();
+    }
+  }, [confirmPaymentTransactionAPIResponse]);
+
+  return {
+    formData,
+    isLoading:
+      getPaymentDetailsAPIResponse?.isLoading ||
+      getPaymentDetailsAPIResponse?.isFetching,
+    onUpdateValue,
+    selectedInvoices,
+    setSelectedInvoices,
+    onConfirmPayment,
+    onRejectPayment,
+    onCloseDrawer,
+    viewMode,
+    isConfirming: confirmPaymentTransactionAPIResponse?.isLoading,
+    getPaymentDetailsAPIResponse,
+  };
+};

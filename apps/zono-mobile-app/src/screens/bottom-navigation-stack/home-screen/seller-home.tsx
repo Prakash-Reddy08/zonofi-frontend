@@ -1,48 +1,87 @@
-import { useFocusEffect } from '@react-navigation/native';
-import {
-  dispatch,
-  getIsDistributorFlow,
-  updateIsDistributorFlow,
-  useAppSelector,
-} from '@zonofi/seller-rtk-store';
+import React from 'react';
 import {
   AllCustomersChartCard,
   CustomersByOrderValueCard,
   DateRangeInString,
   globalStyles,
+  HomeScreenLoader,
   QuickLinksGroup,
   RevenueMetricsCard,
   SalesLeaderBoard,
+  useSellerHomeData,
   ZoAiInsightsCard,
 } from '@zonofi/zono-app';
-import React from 'react';
+import {
+  CustomersByOrderValueResponse,
+  DailyInvoicesReportResponse,
+  DailyPaymentsReportResponse,
+  RevenueReportResponse,
+  SalesLeaderBoardRes,
+  ZoAiReportResponse,
+} from '@zonofi/seller-rtk-store';
 
 interface SellerHomeProps {
   dateRange: DateRangeInString;
   isRefetch: boolean;
 }
 
-export const SellerHome: React.FC<SellerHomeProps> = (props) => {
-  const isDistributorFlow = useAppSelector(getIsDistributorFlow);
+const SellerHome: React.FC<SellerHomeProps> = ({ dateRange, isRefetch }) => {
+  const {
+    revenueReportData,
+    zoAiReportData,
+    receivedOrdersData,
+    dailyPaymentsData,
+    dailyInvoicesData,
+    salesLeaderBoardData,
+    customerByTopOrderValue,
+    customerByBottomOrderValue,
+    isLoading,
+  } = useSellerHomeData(dateRange, isRefetch);
 
-  useFocusEffect(
-    React.useCallback(() => {
-      if (isDistributorFlow) dispatch(updateIsDistributorFlow(false));
-    }, [isDistributorFlow])
-  );
-
-  return (
+  return isLoading ? (
+    <HomeScreenLoader />
+  ) : (
     <React.Fragment>
-      <RevenueMetricsCard {...props} />
-      <ZoAiInsightsCard {...props} />
+      <RevenueMetricsCard
+        revenueMetricsData={revenueReportData as RevenueReportResponse}
+      />
+      <ZoAiInsightsCard
+        zoAiInsightsData={zoAiReportData as ZoAiReportResponse}
+      />
+
       <QuickLinksGroup
         containerStyle={globalStyles.mT0}
         isDistributorFlow={false}
       />
-      <AllCustomersChartCard {...props} />
-      <SalesLeaderBoard {...props} />
-      <CustomersByOrderValueCard {...props} key="top" chartType={'top'} />
-      <CustomersByOrderValueCard {...props} key="bottom" chartType={'bottom'} />
+
+      <AllCustomersChartCard
+        receivedOrdersReport={receivedOrdersData}
+        dailyPaymentsReport={dailyPaymentsData as DailyPaymentsReportResponse}
+        dailyInvoicesReport={dailyInvoicesData as DailyInvoicesReportResponse}
+        dateRange={dateRange}
+      />
+      <SalesLeaderBoard
+        salesLeaderBoard={salesLeaderBoardData as SalesLeaderBoardRes}
+        dateRange={dateRange}
+      />
+      <CustomersByOrderValueCard
+        key="top"
+        chartType={'top'}
+        dateRange={dateRange}
+        sellerCustomerByOrderValue={
+          customerByTopOrderValue as CustomersByOrderValueResponse
+        }
+      />
+      <CustomersByOrderValueCard
+        key="bottom"
+        chartType={'bottom'}
+        dateRange={dateRange}
+        sellerCustomerByOrderValue={
+          customerByBottomOrderValue as CustomersByOrderValueResponse
+        }
+      />
     </React.Fragment>
   );
 };
+
+export default SellerHome;

@@ -71,6 +71,7 @@ export const ConversationModalGroup = forwardRef(
     const [selectedImage, setSelectedImage] = React.useState('');
     const [uploadActionType, setUploadActionType] =
       React.useState<UploadActionType>(UploadActionType.INVOICE);
+    const [directCheckIn, setDirectCheckIn] = React.useState(false);
     const onCloseModal = () => {
       dispatch(updateSelectedMessage({ action: null, envelope: undefined }));
     };
@@ -88,18 +89,18 @@ export const ConversationModalGroup = forwardRef(
         navigation.navigate(ZONOAPPROUTES.SALES_STACK, {
           screen: ZONOAPPROUTES.CHECKIN_SCREEN,
           params: {
-            isOpenChatAction: true,
+            isOpenChatAction: !directCheckIn,
           },
         });
       },
     });
     const onCheckInOrOut = React.useCallback(
-      (onBackPress?: boolean) => {
+      (onBackPress?: boolean, direct?: boolean) => {
         if (!isCustomerCheckedIn) {
           checkLocationPermission();
+          setDirectCheckIn(direct || false);
         } else {
           checkoutModalRef.current?.present();
-          console.log({ onBackPress });
           setCheckoutOnBack(onBackPress || false);
         }
       },
@@ -279,7 +280,6 @@ export const ConversationModalGroup = forwardRef(
 
     const onTripCheckoutSuccess = () => {
       checkoutModalRef.current?.dismiss();
-      console.log({ fromBack: checkoutOnBack });
       if (checkoutOnBack)
         // @ts-ignore
         navigation.navigate(ZONOAPPROUTES.BOTTOM_NAVIGATION_STACK, {

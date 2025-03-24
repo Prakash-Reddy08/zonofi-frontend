@@ -21,6 +21,12 @@ export interface CfaUpdateRequest {
   numberOfDivisions?: number;
   email?: string;
   id?: string;
+  physicalAddress?: {
+    address1?: string;
+    address2?: string;
+    address3?: string;
+  };
+  priceListCode?: string;
 }
 
 export interface CfaCustomerRequest {
@@ -86,7 +92,7 @@ export interface Location {
   id: string;
   supplierName: string;
   fulfillmentLocationCode: string;
-  physicalAddress?: any;
+  physicalAddress?: { address1: string };
   fulfillmentAddress: string;
   GSTNumber?: string;
   PAN?: string;
@@ -120,7 +126,7 @@ export interface DivisionDaum {
 export interface LocationDetails {
   id: string;
   fulfillmentLocationCode: string;
-  physicalAddress: any;
+  physicalAddress: { address1: string };
   supplierName: string;
   fulfillmentAddress: string;
   GSTNumber: string;
@@ -259,6 +265,8 @@ export interface CfaFormDetails {
   customers: string;
   gstNumber: string;
   businessPan: string;
+  physicalAddress?: { address1: string };
+  priceList?: { code: string; name: string };
 }
 
 export interface MakeCFADefaultResponse {}

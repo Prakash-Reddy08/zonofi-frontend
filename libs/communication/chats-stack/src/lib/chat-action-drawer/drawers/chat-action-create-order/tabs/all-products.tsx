@@ -1,4 +1,7 @@
-import { CustomHeader } from '@zonofi/seller-design-system';
+import {
+  AppliedSmartFilterView,
+  CustomHeader,
+} from '@zonofi/seller-design-system';
 import React from 'react';
 import { useAllProducts } from '../hooks/use-all-products';
 import { getFormattedAmount } from '@zonofi/common';
@@ -79,7 +82,7 @@ export const ChatActionCreateOrderAllProducts: React.FC<
           }}
         />
       </div>
-
+      <AppliedSmartFilterView />
       {fetchProductsResponse?.isLoading ? (
         <div className="create-order-loading">
           <TableSkeleton columnCount={3} />

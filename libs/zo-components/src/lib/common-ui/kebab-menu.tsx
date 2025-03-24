@@ -36,7 +36,11 @@ export interface KebabMenuCampaignProps {
 export interface KebabMenuCamapaignDetailsProps {
   options: {
     text: string;
-    icon?: string;
+    icon?:
+      | string
+      | React.FunctionComponent<
+          React.SVGProps<SVGSVGElement> & { title?: string }
+        >;
     onClick: ([campaignId]: string, name: string) => void;
   };
 }
@@ -56,10 +60,15 @@ export const KebabMenu: React.FC<KebabMenuProps | KebabMenuCampaignProps> = ({
   const handleClose = () => {
     setAnchorEl(null);
   };
+  React.useEffect(() => {
+    if (!open) {
+      setSrc(SHARED_SVGS.KebabMenu);
+    }
+  }, [open]);
 
   return (
     <div
-      className={`kebab-menu ${open ? "menu-open" : ""}`}
+      className={`kebab-menu ${open ? 'menu-open' : ''}`}
       onMouseEnter={() => setSrc(SHARED_SVGS.kebabMenuBlueIcon)}
       onMouseLeave={() => setSrc(SHARED_SVGS.KebabMenu)}
     >

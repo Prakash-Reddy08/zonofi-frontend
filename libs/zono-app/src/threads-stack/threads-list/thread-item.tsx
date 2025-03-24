@@ -26,7 +26,6 @@ import { ACTUAL_WIDTH, Strings, ZONOAPPROUTES } from '../../constants';
 import { MessageCounter } from '../show-message-counter';
 import { usePubNub } from 'pubnub-react';
 import { InviteUserType } from '../../types';
-import { useCheckLocation } from '../../hooks';
 import { isUndefined } from 'lodash';
 
 interface ThreadItemProps {
@@ -42,11 +41,6 @@ const ThreadItemView: React.FC<ThreadItemProps> = ({
   const navigation = useNavigation();
   const loggedInUser = useGetLoggedInUserType();
   const isSales = loggedInUser === InviteUserType.SALES_LOWER;
-  const { checkLocationPermission } = useCheckLocation({
-    onSuccess: () => {
-      navigateToScreen(ZONOAPPROUTES.SALES_STACK, ZONOAPPROUTES.CHECKIN_SCREEN);
-    },
-  });
   const selectedPrincipal = getSelectedPrincipalAccount(store.getState());
   const { disableRetailingWithoutCheckIn } =
     useAppSelector(getFieldAutomationConfig) || {};
@@ -73,9 +67,6 @@ const ThreadItemView: React.FC<ThreadItemProps> = ({
   const unreadCount = useAppSelector(getChannelUnreadMesssageCount(channelId));
   const [isTagsExpanded, setIsTagsExpanded] = React.useState<boolean>(false);
   const activeCheckinCustomer = useAppSelector(getActiveVisitCustomer);
-  const isCheckedIn =
-    !isUndefined(activeCheckinCustomer) &&
-    activeCheckinCustomer?.id === customerId;
   const showActiveCheckinModal =
     !isUndefined(activeCheckinCustomer) &&
     activeCheckinCustomer?.id !== customerId;

@@ -2,7 +2,7 @@ import { ScrollView, View, StyleSheet } from 'react-native';
 import React from 'react';
 import { DetailsSection } from '@zonofi/commerce-common';
 import { CfaUpdateRequest } from '@zonofi/seller-rtk-store';
-import { DetailsItem } from '@zonofi/shared';
+import { DetailsItem, PriceLists } from '@zonofi/shared';
 
 /* eslint-disable-next-line */
 export interface CfaDetailsProps {
@@ -31,8 +31,8 @@ export const CfaDetails: React.FC<CfaDetailsProps> = ({
           <DetailsItem heading={'Email'} value={details?.email} />
 
           <DetailsItem
-            heading={'Address'}
-            value={details?.fulfillmentAddress}
+            heading={'Physical Address'}
+            value={details?.physicalAddress?.address1}
           />
           <View style={styles.row}>
             <View style={{ width: '50%' }}>
@@ -47,6 +47,29 @@ export const CfaDetails: React.FC<CfaDetailsProps> = ({
             <DetailsItem heading={'Country'} value={details?.country} />
           </View>
         </View>
+      ),
+      divider: true,
+    },
+    {
+      heading: 'Price List',
+      value: (
+        <PriceLists
+          title="Price Lists"
+          items={[
+            {
+              title: 'Hyderabad Price list',
+              subtitle: 'cfa-Price',
+              date: '02/10/2025',
+              status: 'Active',
+            },
+            {
+              title: 'Hyderabad Price list',
+              subtitle: 'cfa-Price',
+              date: '02/10/2025',
+              status: 'Expired',
+            },
+          ]}
+        />
       ),
       divider: true,
     },

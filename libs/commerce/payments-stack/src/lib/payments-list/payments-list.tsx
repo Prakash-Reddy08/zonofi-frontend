@@ -1,9 +1,10 @@
-import React, { useContext, useState } from 'react';
-import { ThemeContext, AllInclusiveTable, SHARED_SVGS } from '@zonofi/shared';
+import React, { useState } from 'react';
+import { AllInclusiveTable, CustomSvg, SHARED_SVGS } from '@zonofi/shared';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import { PaymentList, ColumnKey, ColumnConfig } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import { PaymentStatusTags } from '@zonofi/commerce-common';
+import { PaymentStatusCode } from '@zonofi/common';
 
 interface PaymentsListProps {
   paymentsList: PaymentList[];
@@ -12,6 +13,7 @@ interface PaymentsListProps {
   sortDirection: string;
   setSortDirection: (value: string) => void;
   handleNavigate: (id: string) => void;
+  onOpenDetails: (id: string) => void;
 }
 
 export const PaymentsList: React.FC<PaymentsListProps> = ({
@@ -21,10 +23,18 @@ export const PaymentsList: React.FC<PaymentsListProps> = ({
   sortDirection,
   setSortDirection,
   handleNavigate,
+  onOpenDetails,
 }) => {
-  const currentTheme = useContext(ThemeContext);
-  const { theme } = currentTheme;
   const [toast, setToast] = useState(false);
+
+  const getOptionText = (status: string) => {
+    switch (status) {
+      case PaymentStatusCode.SENT:
+        return 'Confirm';
+      default:
+        return 'View';
+    }
+  };
 
   React.useEffect(() => {
     if (toast) {
@@ -41,10 +51,11 @@ export const PaymentsList: React.FC<PaymentsListProps> = ({
           image: null,
           isHyperLink: true,
           navigate: () =>
-            handleNavigate(
-              item?.id
-              // item?.paymentRefCode
-            ),
+            // handleNavigate(
+            //   item?.id
+            //   // item?.paymentRefCode
+            // ),
+            onOpenDetails(item?.id),
         },
         docType: item?.doctype ?? '-',
         paymentDate: moment(item?.paymentDate).format('Do MMM, YYYY'),
@@ -60,6 +71,31 @@ export const PaymentsList: React.FC<PaymentsListProps> = ({
         modeOfPayment: item?.paymentMode ?? '-',
         amount: item?.amountPaid,
         status: <PaymentStatusTags paymentStatus={item?.status} />,
+        action: (
+          <div
+            className=""
+            style={{
+              cursor: 'pointer',
+              color: '#34a7e8',
+              display: 'flex',
+              gap: 10,
+              alignItems: 'center',
+            }}
+            onClick={() => onOpenDetails(item?.id)}
+          >
+            <span className="seller-font-size-medium primary-font-semibold">
+              {getOptionText(item?.status)}
+            </span>
+            <CustomSvg
+              svg={SHARED_SVGS.Right}
+              height={14}
+              width={14}
+              colors={{
+                fill: '#32A7E8',
+              }}
+            />
+          </div>
+        ),
       };
     });
   };

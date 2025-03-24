@@ -1,9 +1,17 @@
 import React from 'react';
 import { SHARED_SVGS } from '../assets';
+import {
+  ComponentTypeEnum,
+  dispatch,
+  updateTemplateCategory,
+  updateTemplateComponents,
+  updateTemplateLanguage,
+  updateTemplateName,
+} from '@zonofi/seller-rtk-store';
 
 interface CreateTemplateProps {
-  setInitialJson: any;
-  setWhatsappTemplateDrawer: any;
+  setInitialJson?: (json: any) => void;
+  setWhatsappTemplateDrawer?: any;
 }
 export const CreateTemplate: React.FC<CreateTemplateProps> = ({
   setInitialJson,
@@ -13,8 +21,20 @@ export const CreateTemplate: React.FC<CreateTemplateProps> = ({
     <div
       className="whatsapp-add-template"
       onClick={() => {
-        setInitialJson({});
-        setWhatsappTemplateDrawer({
+        setInitialJson?.({});
+        dispatch(updateTemplateName(''));
+        dispatch(updateTemplateLanguage(''));
+        dispatch(updateTemplateCategory(''));
+        dispatch(
+          updateTemplateComponents([
+            {
+              type: ComponentTypeEnum.BODY,
+              text: '',
+              example: { body_text: [] },
+            },
+          ])
+        );
+        setWhatsappTemplateDrawer?.({
           open: true,
           screen: 'add',
         });

@@ -4,6 +4,7 @@ import {
   Button,
   CheckListItem,
   CustomPopUp,
+  CustomFooter,
   CustomSvg,
   SHARED_SVGS,
   ThemeContext,
@@ -20,24 +21,33 @@ import {
 
 import { SVGS } from '@zonofi/commerce-design-system';
 import {
+  BotMessage,
   dispatch,
   getPrincipalWorkspaceDetails,
+  getWorkspaceId,
+  SignedUrlResponse,
   updateChatActionDrawer,
   updateCurrentChannel,
   useAppSelector,
   useDownloadOrderInvoiceMutation,
+  useLazyGetSignedUrlListQuery,
 } from '@zonofi/seller-rtk-store';
-import { CustomFooter } from '@zonofi/commerce-design-system';
 import Icon from 'react-native-easy-icon';
-import { KebabMenu } from '@zonofi/zo-components';
-import { ChannelCustomType, useGetPaginatedThreadsList } from '@zonofi/chats-common';
-import { ChatActionType } from '@zonofi/common';
-import { Menu } from '@mui/material';
+import { ZoButton } from '@zonofi/zo-components';
+import { ChatActionType, MessageType } from '@zonofi/common';
 import { InvoicesKebabMenu } from './invoices-kebab-menu';
+import moment from 'moment';
+import { InvoiceDownloadOptions } from './invoice-download-options/invoice-download-options';
+import { Tooltip } from '@mui/material';
+
+type ImageSelection = SignedUrlResponse & { id: string };
 
 export interface SelectedInvoiceIds {
   id: string;
   docNumber: string;
+  inviteId: string;
+  amount: string;
+  invoiceDate: string;
 }
 
 interface Props {
@@ -52,8 +62,30 @@ interface Props {
   docNumber?: string;
   isFooter?: boolean;
   selectedInvoiceIds: SelectedInvoiceIds[];
+  setSelectedInvoiceIds?: React.Dispatch<
+    React.SetStateAction<
+      {
+        id: '';
+        docNumber: '';
+        inviteId: '';
+        amount: '';
+        invoiceDate: '';
+      }[]
+    >
+  >;
   fromDetails?: boolean;
-  onOpenSendPRDrawer?: () => void
+  onOpenSendPRDrawer?: () => void;
+  bulkInvoiceDownload?: boolean;
+  bulkSendPaymentRequest?: boolean;
+  removeCheckboxes?: () => void;
+  onPublishMessage?: (
+    type: MessageType,
+    data: any,
+    text?: string,
+    isBot?: boolean,
+    onSuccess?: () => void
+  ) => void;
+  bulkSendPayment?: () => void
 }
 
 enum DownloadType {
@@ -71,10 +103,17 @@ export const InvoiceDownloadAction: React.FC<Props> = ({
   docNumber = '',
   isFooter = false,
   selectedInvoiceIds,
+  setSelectedInvoiceIds,
   fromDetails = false,
-  onOpenSendPRDrawer
+  onOpenSendPRDrawer,
+  bulkInvoiceDownload,
+  bulkSendPaymentRequest,
+  removeCheckboxes,
+  onPublishMessage,
+  bulkSendPayment
 }) => {
   const { theme } = useContext(ThemeContext);
+  const workspaceId = useAppSelector(getWorkspaceId);
   const [highlight, setHighlight] = useState(false);
   const [downloadType, setDownloadType] = useState<DownloadType>(
     DownloadType.AIOCD
@@ -83,11 +122,14 @@ export const InvoiceDownloadAction: React.FC<Props> = ({
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const [downloadInvoice, downloadInvoiceResponse] =
     useDownloadOrderInvoiceMutation();
+  const [fetch, response] = useLazyGetSignedUrlListQuery();
+  const [qrImage, setQrImage] = useState<ImageSelection>();
   const [selectedId, setSelectedIds] = useState(SelectedType.WITHOUT_HEADER);
-
+  const [popupOpen, setPopupOpen] = useState<boolean>(false);
   const isDisable = selectedInvoiceIds?.some(
     (x) => x?.id === downLoadOptions?.invoiceIds[0]
   );
+  const [closeHovered, setCloseHovered] = useState<boolean>(false);
 
   useEffect(() => {
     if (
@@ -108,7 +150,40 @@ export const InvoiceDownloadAction: React.FC<Props> = ({
     }
   }, [downloadInvoiceResponse.data]);
 
-  const handleDownload = async (id: string, docNumber: string) => {
+  const publishMessage = (url: string, note?: string) => {
+    let amount = 0;
+    const sentPaymentRequestPayload = selectedInvoiceIds?.map((item) => {
+      amount += Number(item?.amount);
+      return {
+        amount: item?.amount,
+        inviteId: item?.inviteId,
+        invoiceId: item?.id,
+        docNumber: item?.docNumber,
+        invoiceDate: moment(item?.invoiceDate).format('Do MMM YYYY'),
+      };
+    });
+    const data: any = {
+      type: 'PaymentRequest',
+      intent: 'PaymentRequest',
+      conversation: { id: selectedInvoiceIds[0].inviteId },
+      inviteId: selectedInvoiceIds[0].inviteId,
+      workspaceId: workspaceId,
+      text: 'Payment Request',
+      sendPaymentRequest: sentPaymentRequestPayload,
+      fileUrl: url,
+      //@ts-ignore
+      amount,
+      note,
+    };
+    onPublishMessage?.(MessageType.PAYMENT, data, 'Payment Request', true);
+  };
+
+  const handleDownload = async (
+    id: string,
+    docNumber: string,
+    inviteId: string,
+    amount: string
+  ) => {
     try {
       const response = await downloadInvoice({
         workspaceId: selectedPrincipal.sellerId,
@@ -204,135 +279,270 @@ export const InvoiceDownloadAction: React.FC<Props> = ({
       text: 'Send Payment Request',
       icon: SHARED_SVGS.SendArrowBlack,
       onClick: (inviteId: string) => {
-        onOpenSendPRDrawer()
-        dispatch(updateChatActionDrawer({
-        open: true,
-        type: ChatActionType.SEND_INVOICES,
-      }))},
+        onOpenSendPRDrawer && onOpenSendPRDrawer();
+        dispatch(
+          updateChatActionDrawer({
+            open: true,
+            type: ChatActionType.SEND_INVOICES,
+          })
+        );
+      },
     },
   ];
 
+  const fetchUploadedFiles = () => {
+    fetch({
+      id: 'payment',
+      destination: 'workspaces',
+      path: `workspaces/${workspaceId}`,
+    });
+  };
+
+  useEffect(() => {
+    fetchUploadedFiles();
+  }, []);
+
+  useEffect(() => {
+    if (response?.isSuccess && response?.data) {
+      const qrFiles = response?.data?.map((item, index) => ({
+        ...item,
+        id: index.toString(),
+      }));
+      setQrImage(qrFiles?.[0]);
+    }
+  }, [response]);
+
+  useEffect(() => {
+    if (downloadInvoiceResponse?.isSuccess) {
+      removeCheckboxes?.();
+    }
+  }, [downloadInvoiceResponse, removeCheckboxes]);
 
   return isFooter ? (
-    <CustomFooter
-      left={
-        <Text
-          style={{
-            color: theme.text.primary,
-            fontFamily: theme.fontConfig.bold.fontFamily,
+    bulkInvoiceDownload ? (
+      <CustomFooter
+        footerWidth="100%"
+        customInnerStyles={{
+          height: '70px',
+          paddingLeft: 16,
+          paddingRight: 16,
+          borderRadius: '8px',
+        }}
+        left={
+          <div
+            style={{
+              color: '#ffffff',
+              display: 'flex',
+              gap: '12px',
+            }}
+          >
+            <span className="primary-font-regular" style={{ color: '#ffffff' }}>
+              {`${selectedInvoiceIds.length} Selected`}{' '}
+            </span>
+            {selectedInvoiceIds.length > 0 && (
+              <span
+                className="primary-font-regular"
+                onClick={() => setSelectedInvoiceIds?.([])}
+                style={{ color: '#DD360C', cursor: 'pointer' }}
+              >
+                Clear Selection
+              </span>
+            )}
+          </div>
+        }
+        right={
+          <View
+            style={{
+              flexDirection: 'row',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              minWidth: 180,
+            }}
+          >
+            <CustomPopUp
+              open={popupOpen}
+              onOpen={() => setPopupOpen(true)}
+              onClose={() => setPopupOpen(false)}
+              icon={
+                <ZoButton
+                  onClick={() => {}}
+                  label={'Download'}
+                  endIcon={<SHARED_SVGS.DownloadWhite />}
+                  style={{ width: '120px' }}
+                />
+              }
+              event={'click'}
+              position={'top right'}
+              content={
+                <InvoiceDownloadOptions
+                  withHeaderClick={() => {
+                    setIncludeHeaders(false);
+                    selectedInvoiceIds?.map(
+                      async (invoice) =>
+                        await handleDownload(
+                          invoice.id,
+                          invoice.docNumber,
+                          invoice.inviteId,
+                          invoice.amount
+                        )
+                    );
+                  }}
+                  withoutHeaderClick={() => {
+                    setIncludeHeaders(true);
+                    selectedInvoiceIds?.map(
+                      async (invoice) =>
+                        await handleDownload(
+                          invoice.id,
+                          invoice.docNumber,
+                          invoice.inviteId,
+                          invoice.amount
+                        )
+                    );
+                  }}
+                />
+              }
+            />
+            <Tooltip
+              style={{
+                padding: '8px 12px',
+                fontSize: '14px',
+              }}
+              title="Esc to Close"
+              arrow
+            >
+              <div
+                style={{
+                  ...styles.cancel,
+                  ...(closeHovered ? styles.hovered : {}),
+                }}
+                onMouseEnter={() => setCloseHovered(true)}
+                onMouseLeave={() => setCloseHovered(false)}
+                onClick={() => removeCheckboxes?.()}
+              >
+                {!closeHovered ? (
+                  <img src={SHARED_SVGS.CloseWhiteIcon} alt="" />
+                ) : (
+                  <img src={SHARED_SVGS.CloseBlueIcon} alt="" />
+                )}
+              </div>
+            </Tooltip>
+          </View>
+        }
+        top={'60%'}
+      />
+    ) : (
+      bulkSendPaymentRequest && (
+        <CustomFooter
+          footerWidth="100%"
+          customInnerStyles={{
+            height: '70px',
+            paddingLeft: 16,
+            paddingRight: 16,
+            borderRadius: '8px',
           }}
-        >{`${selectedInvoiceIds.length} Invoices Selected`}</Text>
-      }
-      right={
-        <View
-          style={{ flexDirection: 'row', alignItems: 'center', minWidth: 580 }}
-        >
-          <CheckListItem
-            listItem={{
-              id: SelectedType.WITHOUT_HEADER,
-              value: 'Universal CSV without header',
-              fontSize: 13,
-              width: 'auto',
-              icon: (
-                <Image
-                  source={{
-                    uri:
-                      selectedId === SelectedType.WITHOUT_HEADER
-                        ? SVGS.Checked
-                        : SVGS.CheckBox,
-                  }}
-                  style={styles.checkBox}
-                />
-              ),
-            }}
-            onPress={() => {
-              setSelectedIds(SelectedType.WITHOUT_HEADER);
-              setIncludeHeaders(false);
-            }}
-            selectedIds={[selectedId]}
-            showCheckIcon={false}
-          />
-          <CheckListItem
-            listItem={{
-              id: SelectedType.WITH_HEADER,
-              value: 'Universal CSV with header',
-              fontSize: 13,
-              width: 'auto',
-              icon: (
-                <Image
-                  source={{
-                    uri:
-                      selectedId === SelectedType.WITH_HEADER
-                        ? SVGS.Checked
-                        : SVGS.CheckBox,
-                  }}
-                  style={styles.checkBox}
-                />
-              ),
-            }}
-            onPress={() => {
-              setSelectedIds(SelectedType.WITH_HEADER);
-              setIncludeHeaders(true);
-            }}
-            selectedIds={[selectedId]}
-            showCheckIcon={false}
-          />
-
-          <Button
-            variant={'gradient'}
-            text={'Download'}
-            onPress={() => {
-              selectedInvoiceIds?.map(
-                async (invoice) =>
-                  await handleDownload(invoice.id, invoice.docNumber)
-              );
-            }}
-            gradientColors={Object.values(theme.gradientButton)}
-            textStyle={[
-              {
-                fontFamily: theme.fontConfig.semiBold.fontFamily,
-                color: '#fff',
-                fontSize: 15,
-              },
-            ]}
-            style={styles.button}
-            icon={
-              <Icon
-                type={'font-awesome'}
-                name={'arrow-circle-right'}
-                color={'white'}
-                size={16}
-                style={{ marginLeft: 8, marginTop: 3 }}
+          left={
+            <div
+              style={{
+                display: 'flex',
+                gap: '12px',
+              }}
+            >
+              <span
+                className="primary-font-regular"
+                style={{ color: '#ffffff' }}
+              >
+                {`${selectedInvoiceIds.length} selected`}{' '}
+              </span>
+              {selectedInvoiceIds.length > 0 && (
+                <span
+                  className="primary-font-regular"
+                  onClick={() => setSelectedInvoiceIds?.([])}
+                  style={{ color: '#DD360C', cursor: 'pointer' }}
+                >
+                  Clear Selection
+                </span>
+              )}
+            </div>
+          }
+          right={
+            <View
+              style={{
+                flexDirection: 'row',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                minWidth: 270,
+              }}
+            >
+              <ZoButton
+                onClick={() => {
+                  removeCheckboxes?.();
+                  bulkSendPayment && bulkSendPayment();
+                  // publishMessage(qrImage?.file, '');
+                }}
+                label={'Select Payment Method'}
+                endIcon={
+                  selectedInvoiceIds?.length === 0 ? (
+                    <img src={SHARED_SVGS.SendArrowBlack} alt="" />
+                  ) : (
+                    <img src={SHARED_SVGS.PublishIcon} alt="" />
+                  )
+                }
+                size="medium"
+                disabled={selectedInvoiceIds?.length === 0}
+                style={{
+                  padding: '12px 16px',
+                  borderRadius: '4px',
+                  width: '212px',
+                }}
               />
-            }
-            isLoading={downloadInvoiceResponse?.isLoading}
-          />
-        </View>
-      }
-      top={'60%'}
-    />
+              <Tooltip
+                style={{
+                  padding: '8px 12px',
+                  fontSize: '14px',
+                }}
+                title="Esc to Close"
+                arrow
+              >
+                <div
+                  style={{
+                    ...styles.cancel,
+                    ...(closeHovered ? styles.hovered : {}),
+                  }}
+                  onMouseEnter={() => setCloseHovered(true)}
+                  onMouseLeave={() => setCloseHovered(false)}
+                  onClick={() => removeCheckboxes?.()}
+                >
+                  {!closeHovered ? (
+                    <img src={SHARED_SVGS.CloseWhiteIcon} alt="" />
+                  ) : (
+                    <img src={SHARED_SVGS.CloseBlueIcon} alt="" />
+                  )}
+                </div>
+              </Tooltip>
+            </View>
+          }
+          top={'60%'}
+        />
+      )
+    )
   ) : (
-    <InvoicesKebabMenu options={kebabMenuOptions}/>
+    <InvoicesKebabMenu options={kebabMenuOptions} />
   );
 };
 
 export default InvoiceDownloadAction;
 
-const styles = StyleSheet.create({
-  icon: {
-    paddingVertical: 4,
-    borderRadius: 5,
-    paddingHorizontal: 8,
-    borderWidth: 1,
+const styles = {
+  cancel: {
+    width: '44px',
+    height: '44px',
+    borderRadius: '2px',
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    cursor: 'pointer',
   },
-  button: {
-    paddingVertical: 10,
-    borderRadius: 10,
-    paddingHorizontal: 15,
+  hovered: {
+    backgroundColor: '#EBF6FD',
   },
-  checkBox: {
-    height: 16,
-    width: 16,
-    // marginRight: 8,
-  },
-});
+};

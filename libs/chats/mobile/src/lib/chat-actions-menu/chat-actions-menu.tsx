@@ -27,7 +27,7 @@ import { isUndefined } from 'lodash';
 interface ChatActionMenuProps {
   onClose: () => void;
   handleFileChange: (file: FileUploadOutput[]) => void;
-  onCheckInOrOut?: (() => void) | false;
+  onCheckInOrOut?: ((onBackPress?: boolean, direct?: boolean) => void) | false;
 }
 
 const ITEM_WIDTH = 75;
@@ -105,7 +105,7 @@ export const ChatActionsMenu: React.FC<ChatActionMenuProps> = ({
     image: onGalleryOpen,
     camera: onCameraOpen,
     file: onDocumentOpen,
-    checkout: onCheckInOrOut ? onCheckInOrOut : () => {},
+    checkout: onCheckInOrOut ? () => onCheckInOrOut(false, true) : () => {},
   };
 
   const chatActions = useGetChatActions({ channelId, actionEvents }).filter(

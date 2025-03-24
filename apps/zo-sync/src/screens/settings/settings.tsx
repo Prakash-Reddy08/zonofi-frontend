@@ -20,6 +20,7 @@ export const Settings: React.FC = () => {
     vouchersAlterId,
     productHideAlterId,
     customerHideAlterId,
+    voucherCustomerHideAlterId,
     erpColumnMapping,
     isAllMapped,
     Mapped,
@@ -29,6 +30,7 @@ export const Settings: React.FC = () => {
     voucherStartDate,
     productStartDate,
     customerStartDate,
+    voucherCustomerStartDate,
     isCustomerMapped,
     isProductMapped,
     isLedgerMapped,
@@ -54,6 +56,7 @@ export const Settings: React.FC = () => {
     setVoucherStartDate,
     setProductStartDate,
     setCustomerStartDate,
+    setVoucherCustomerStartDate,
   } = useSettings();
 
   console.log('config?.productAlterId: ', config?.productAlterId);
@@ -83,10 +86,12 @@ export const Settings: React.FC = () => {
                   config={config}
                   voucherStartDate={voucherStartDate}
                   startDate={startDate}
+                  voucherCustomerStartDate={voucherCustomerStartDate}
                   productStartDate={productStartDate}
                   customerStartDate={customerStartDate}
                   setProductStartDate={setProductStartDate}
                   setCustomerStartDate={setCustomerStartDate}
+                  setVoucherCustomerStartDate={setVoucherCustomerStartDate}
                   setVoucherStartDate={setVoucherStartDate}
                   setStartDate={setStartDate}
                   onChangeVal={onChangeVal}
@@ -97,6 +102,7 @@ export const Settings: React.FC = () => {
                   latestAuditLogDate={config.latestAuditLogDate}
                   productHideAlterId={productHideAlterId}
                   customerHideAlterId={customerHideAlterId}
+                  voucherCustomerHideAlterId={voucherCustomerHideAlterId}
                 />
               ) : (
                 <CustomConfiguration

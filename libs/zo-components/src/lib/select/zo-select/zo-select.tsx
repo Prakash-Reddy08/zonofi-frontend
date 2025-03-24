@@ -10,6 +10,8 @@ import _ from 'lodash';
 
 export interface option {
   label: string;
+  icon?: any;
+  subValue?: string;
   value: string;
 }
 interface SingleSelectProps {
@@ -272,7 +274,9 @@ export function ZoSelect(props: SingleSelectProps) {
         displayEmpty
         onOpen={handleOpen} // Trigger open state
         onClose={handleClose} // Trigger close state
-        IconComponent={() => <ArrowIcon isOpen={open} />}
+        IconComponent={() =>
+          endAdornment ? endAdornment : <ArrowIcon isOpen={open} />
+        }
         className="custom-select font-regular"
         sx={{
           '& .MuiSelect-select': {
@@ -291,23 +295,121 @@ export function ZoSelect(props: SingleSelectProps) {
       >
         {options.map((option) => {
           return (
-            <MenuItem key={option.value} value={option.value}>
+            <MenuItem
+              key={option.value}
+              value={option.value}
+              sx={{
+                '& .option-container': {
+                  display: 'flex',
+                  justifyContent: 'space-between',
+                  gap: '12px',
+                  boxSizing: 'border-box',
+                },
+              }}
+            >
               <div className="option-container">
-                <span>
+                <span
+                  style={
+                    option?.icon
+                      ? {
+                          display: 'flex',
+                          justifyContent: 'center',
+                          width: '28px',
+                          alignItems: 'flex-start',
+                        }
+                      : {}
+                  }
+                >
                   {showAvatar &&
                     (setAvatar || (
                       <Avatar cfa={true} title={option.label} size={24} />
                     ))}
+                  {option?.icon && (
+                    // <div
+                    //   style={{
+                    //     display: 'flex',
+                    //     alignItems: 'flex-start',
+                    //     height: '100%',
+                    //     justifyContent: 'center',
+                    //   }}
+                    // >
+                    //   <img
+                    //     src={option?.icon}
+                    //     alt="list-item"
+                    //     width={20}
+                    //     height={20}
+                    //   />
+                    // </div>
+                    <div
+                      style={{
+                        display: 'flex',
+                        alignItems: 'flex-start',
+                        height: '100%',
+                        width: '52px',
+                        justifyContent: 'flex-start',
+                      }}
+                    >
+                      <option.icon width={20} height={20} />
+                    </div>
+                  )}
                 </span>
-                <ListItemText
-                  disableTypography
-                  primary={
-                    option.label?.includes('_')
-                      ? convertCamelCaseToRegularCase(option.label)
-                      : option.label
-                  }
-                  className="list-item-text"
-                />
+                {option?.subValue ? (
+                  <div
+                    style={{
+                      display: 'flex',
+                      flexDirection: 'column',
+                      flex: 1,
+                      gap: '2px',
+                      alignItems: 'flex-start',
+                    }}
+                  >
+                    <span
+                      className="font-regular"
+                      style={{ fontSize: '14px', lineHeight: '20px' }}
+                    >
+                      {option?.value}
+                    </span>
+                    <span
+                      className="font-regular"
+                      style={{
+                        fontSize: '12px',
+                        lineHeight: '16px',
+                        color: '#595959',
+                      }}
+                    >
+                      {option?.subValue}
+                    </span>
+                    {/* <ListItemText
+                      disableTypography
+                      primary={
+                        option.label?.includes('_')
+                          ? convertCamelCaseToRegularCase(option.label)
+                          : option.label
+                      }
+                      secondary={option?.subValue}
+                      className="list-item-text"
+                    /> */}
+                    {/* <ListItemText
+                      disableTypography
+                      primary={
+                        option.label?.includes('_')
+                          ? convertCamelCaseToRegularCase(option.label)
+                          : option.label
+                      }
+                      className="list-item-text"
+                    /> */}
+                  </div>
+                ) : (
+                  <ListItemText
+                    disableTypography
+                    primary={
+                      option.label?.includes('_')
+                        ? convertCamelCaseToRegularCase(option.label)
+                        : option.label
+                    }
+                    className="list-item-text"
+                  />
+                )}
               </div>
             </MenuItem>
           );

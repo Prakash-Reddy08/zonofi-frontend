@@ -28,6 +28,7 @@ export const useSettings = () => {
   const [vouchersAlterId, setVouchersAlterId] = useState(null);
   const [productHideAlterId, setProductHideAlterId] = useState(null);
   const [customerHideAlterId, setCustomerHideAlterId] = useState(null);
+  const [voucherCustomerHideAlterId,setVoucherCustomerHideAlterId] = useState(null);
   const [erpColumnMapping] = useGetErpColumnMappingMutation();
   const [isAllMapped, setIsAllMapped] = useState(false);
   const [Mapped, setMapped] = useState(false);
@@ -43,10 +44,12 @@ export const useSettings = () => {
     customerStartDate: '',
     productStartDate: '',
     voucherStartDate: '',
+    voucherCustomerStartDate: '',
     salesOrderDate: '',
     batchSize: '',
     isProductMaster: false,
     isCustomerMaster: false,
+    isVoucherCustomerMaster: false,
     isSyncVoucher: false,
     isSalesOrder: false,
     isSyncCustomer: false,
@@ -56,10 +59,10 @@ export const useSettings = () => {
     isSyncLedger: false,
     isAll: false,
     latestAuditLogDate: null,
-
     productAlterId: '0',
     customerAlterId: '0',
     voucherAlterId: '0',
+    voucherCustomerAlterId: '0',
   });
   const [isChanged, setChanged] = useState(false);
   const [startDate, setStartDate] = useState<Date | null>(
@@ -74,6 +77,10 @@ export const useSettings = () => {
   const [customerStartDate, setCustomerStartDate] = useState<Date | null>(
     config?.customerStartDate ? new Date(config.customerStartDate) : null
   );
+  const [voucherCustomerStartDate, setVoucherCustomerStartDate] = useState<Date | null>(
+    config?.voucherCustomerStartDate ? new Date(config.voucherCustomerStartDate) : null
+  );
+
   const [isCustomerMapped, setIsCustomerMapped] = useState(false);
   const [isProductMapped, setIsProductMapped] = useState(false);
   const [isLedgerMapped, setIsLedgerMapped] = useState(false);
@@ -92,6 +99,9 @@ export const useSettings = () => {
       setCustomerHideAlterId(
         Number(pref?.CUSTOMER_ALTERID?.[workspaceId]) || null
       );
+      setVoucherCustomerHideAlterId(
+        Number(pref?.VOUCHERS_CUSTOMERS_ALTERID?.[workspaceId]) || null
+      );
       setVouchersAlterId(Number(pref?.VOUCHERS_ALTERID?.[workspaceId]) || null);
 
       dispatch(
@@ -100,6 +110,7 @@ export const useSettings = () => {
           port: pref?.settings?.port || '9000',
           startDate: pref?.settings?.startDate,
           customerStartDate: pref?.settings?.customerStartDate,
+          voucherCustomerStartDate: pref?.settings?.voucherCustomerStartDate,
           productStartDate: pref?.settings?.productStartDate,
           voucherStartDate: pref?.settings?.voucherStartDate,
           salesOrderDate: pref?.settings?.salesOrderDate,
@@ -109,6 +120,7 @@ export const useSettings = () => {
           batchSize: pref?.settings?.batchSize,
           isProductMaster: pref?.settings?.isProductMaster,
           isCustomerMaster: pref?.settings?.isCustomerMaster,
+          isVoucherCustomerMaster: pref?.settings?.isVoucherCustomerMaster,
           isSyncVoucher: pref?.settings?.isSyncVoucher,
           isSalesOrder: pref?.settings?.isSalesOrder,
           latestAuditLogDate: pref?.settings?.latestAuditLogDate,
@@ -123,6 +135,7 @@ export const useSettings = () => {
           customerAlterId: pref?.CUSTOMER_ALTERID?.[workspaceId],
           productAlterId: pref?.PRODUCT_ALTERID?.[workspaceId],
           voucherAlterId: pref?.VOUCHERS_ALTERID?.[workspaceId],
+          voucherCustomerAlterId: pref?.VOUCHERS_CUSTOMERS_ALTERID?.[workspaceId],
         })
       );
     });
@@ -178,6 +191,14 @@ export const useSettings = () => {
             ...pref?.VOUCHERS_ALTERID,
             [workspaceId]: config?.voucherAlterId,
           },
+          TEMP_VOUCHERS_CUSTOMERS_ALTERID: {
+            ...pref?.TEMP_VOUCHERS_CUSTOMERS_ALTERID,
+            [workspaceId]: config?.voucherCustomerAlterId,
+          },
+          VOUCHERS_CUSTOMERS_ALTERID: {
+            ...pref?.VOUCHERS_CUSTOMERS_ALTERID,
+            [workspaceId]: config?.voucherCustomerAlterId,
+          },
 
           settings: {
             ...pref.settings,
@@ -185,6 +206,7 @@ export const useSettings = () => {
             port: config?.port,
             startDate: config?.startDate,
             customerStartDate: config?.customerStartDate,
+            voucherCustomerStartDate: config?.voucherCustomerStartDate,
             productStartDate: config?.productStartDate,
             voucherStartDate: config?.voucherStartDate,
             salesOrderDate: new Date(config.salesOrderDate).getTime(),
@@ -194,6 +216,7 @@ export const useSettings = () => {
             batchSize: config?.batchSize,
             isProductMaster: config?.isProductMaster,
             isCustomerMaster: config?.isCustomerMaster,
+            isVoucherCustomerMaster: config?.isVoucherCustomerMaster,
             isSyncVoucher: config.isSyncVoucher,
             isSalesOrder: config.isSalesOrder,
             latestAuditLogDate: isSalesDateUpdated
@@ -356,6 +379,7 @@ export const useSettings = () => {
       port: getSettingsConfig?.port || '9000',
       startDate: getSettingsConfig?.startDate,
       customerStartDate: getSettingsConfig?.customerStartDate,
+      voucherCustomerStartDate: getSettingsConfig?.voucherCustomerStartDate,
       productStartDate: getSettingsConfig?.productStartDate,
       voucherStartDate: getSettingsConfig?.voucherStartDate,
       salesOrderDate: getSettingsConfig?.salesOrderDate,
@@ -365,6 +389,7 @@ export const useSettings = () => {
       batchSize: getSettingsConfig?.batchSize?.toString(),
       isProductMaster: getSettingsConfig?.isProductMaster,
       isCustomerMaster: getSettingsConfig?.isCustomerMaster,
+      isVoucherCustomerMaster: getSettingsConfig?.isVoucherCustomerMaster,
       isSyncVoucher: getSettingsConfig.isSyncVoucher,
       isSalesOrder: getSettingsConfig?.isSalesOrder,
       latestAuditLogDate: getSettingsConfig?.latestAuditLogDate,
@@ -379,6 +404,7 @@ export const useSettings = () => {
       customerAlterId: getSettingsConfig?.customerAlterId,
       productAlterId: getSettingsConfig?.productAlterId,
       voucherAlterId: getSettingsConfig?.voucherAlterId,
+      voucherCustomerAlterId: getSettingsConfig?.voucherCustomerAlterId,
     });
   }, [getSettingsConfig, location?.pathname]);
 
@@ -474,6 +500,7 @@ export const useSettings = () => {
     vouchersAlterId,
     productHideAlterId,
     customerHideAlterId,
+    voucherCustomerHideAlterId,
     erpColumnMapping,
     isAllMapped,
     Mapped,
@@ -483,6 +510,7 @@ export const useSettings = () => {
     voucherStartDate,
     productStartDate,
     customerStartDate,
+    voucherCustomerStartDate,
     isCustomerMapped,
     isProductMapped,
     isLedgerMapped,
@@ -508,5 +536,6 @@ export const useSettings = () => {
     setVoucherStartDate,
     setProductStartDate,
     setCustomerStartDate,
+    setVoucherCustomerStartDate,
   };
 };

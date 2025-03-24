@@ -36,10 +36,9 @@ export const PaymentRequestScreen: React.FC<
     []
   );
 
-  const FirstRoute = () => {
+  const FirstRoute = useCallback(() => {
     return (
       <PaymentRequestView
-        navigation={navigation}
         onAddNewQRPress={() => {
           //@ts-ignore
           navigation.navigate(ZONOAPPROUTES.PAYMENT_ADD_QR_SCREEN);
@@ -47,11 +46,11 @@ export const PaymentRequestScreen: React.FC<
         screen={'paymentview'}
       />
     );
-  };
+  }, []);
 
-  const SecondRoute = () => {
-    return <FromInvoicesRequestView navigation={navigation} />;
-  };
+  const SecondRoute = useCallback(() => {
+    return <FromInvoicesRequestView />;
+  }, []);
 
   const renderFirm = useCallback(
     (route: { key: string }) => {
