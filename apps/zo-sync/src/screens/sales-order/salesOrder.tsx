@@ -185,7 +185,7 @@ export const SalesOrder: React.FC = () => {
                   <th>S.No</th>
                   <th>Order Number</th>
                   <th>State</th>
-                  <th>Total Quantity</th>
+                  {/* <th>Total Quantity</th> */}
                   <th>Discount (₹)</th>
                   <th>SKU Count</th>
                   <th>Status</th>
@@ -197,7 +197,7 @@ export const SalesOrder: React.FC = () => {
                     <td>{index + 1}</td>
                     <td>{order.refOrderNumber}</td>
                     <td>{order.state}</td>
-                    <td>{order.totalQuantity}</td>
+                    {/* <td>{order.totalQuantity}</td> */}
                     <td>₹{order.discount?.toFixed(2) || "0.00"}</td>
                     <td>{order.skuCount}</td>
                     <td

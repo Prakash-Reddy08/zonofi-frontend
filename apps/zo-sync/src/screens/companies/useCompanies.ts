@@ -413,6 +413,8 @@ export const useCompanies = () => {
             xmlReqData: xmlRequest,
           });
 
+          console.log("orderResponse",orderResponse);
+
           order.syncType = isManual ? 'Manual' : 'Automatic';
 
           const lineErrorMatch = orderResponse.match(

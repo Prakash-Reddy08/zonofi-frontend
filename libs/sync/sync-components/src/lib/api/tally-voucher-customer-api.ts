@@ -21,7 +21,7 @@ export const TallyVoucherCustomersAPI = async ({
 
   let VoucherCustomersResponse = null;
 
-  if (VOUCHERS_CUSTOMERS_ALTERID && VOUCHERS_CUSTOMERS_ALTERID !== undefined) {
+  if (VOUCHERS_CUSTOMERS_ALTERID && VOUCHERS_CUSTOMERS_ALTERID !== undefined && VOUCHERS_CUSTOMERS_ALTERID > '0') {
     console.log(
       'Request Payload Customers(Ledger): ',
       getTallyVoucherCustomersWithAlterId(fromDate,VOUCHERS_CUSTOMERS_ALTERID)
