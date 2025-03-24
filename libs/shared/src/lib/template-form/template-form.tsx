@@ -1,25 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { BodyComponentWithMarkdown } from './component/BodyComponentWithMarkdown';
 import {
-  TextField,
-  Select,
-  MenuItem,
-  FormControl,
-  InputLabel,
-  Box,
-  Typography,
-  Button,
-  Paper,
-  Grid,
-  IconButton,
-  Radio,
-  RadioGroup,
-  FormControlLabel,
-} from '@mui/material';
-import FileUploadIcon from '@mui/icons-material/FileUpload';
-import AddIcon from '@mui/icons-material/Add';
-import DeleteIcon from '@mui/icons-material/Delete';
-import {
   useAppSelector,
   dispatch,
   updateTemplateName,
@@ -33,8 +14,7 @@ import {
   TemplateCategory,
   Languages,
 } from '@zonofi/seller-rtk-store';
-import { shallowEqual } from 'react-redux';
-import { ZoInputText, ZoInputTextArea, ZoSelect } from '@zonofi/zo-components';
+import { ZoInputText, ZoSelect } from '@zonofi/zo-components';
 import { SHARED_SVGS } from '../assets';
 import { HeaderComponentWithMarkdown } from './component/HeaderComoponentWithMarkdown';
 import { FooterComponentWithMarkdown } from './component/FooterComponentWithMarkdown';
@@ -1016,27 +996,6 @@ export const TemplateForm: React.FC<TemplateFormProps> = ({
                 customZoContainerStyle={{ alignSelf: 'stretch' }}
               />
             </div>
-            {/* <FormControl
-              fullWidth
-              variant="outlined"
-              disabled={isMetadataDisabled}
-              required={isAddMode}
-              sx={{ mb: 2 }}
-            >
-              <InputLabel>Template Category</InputLabel>
-              <Select
-                value={templateCategory}
-                onChange={(e) =>
-                  handleTemplateCategoryChange(
-                    e.target.value as TemplateCategory
-                  )
-                }
-                label="Template Category"
-              >
-                <MenuItem value="MARKETING">Marketing</MenuItem>
-                <MenuItem value="UTILITY">Utility</MenuItem>
-              </Select>
-            </FormControl> */}
           </div>
         </div>
 
@@ -1082,154 +1041,8 @@ export const TemplateForm: React.FC<TemplateFormProps> = ({
           getExamples={getExamples}
           components={components}
         />
-        {/* <Grid item xs={12}>
-          <Box mb={3} p={2} border={1} borderColor="divider" borderRadius={1}>
-            <Typography variant="subtitle1" gutterBottom>
-              Header
-            </Typography>
-            <FormControl component="fieldset">
-              <RadioGroup
-                value={
-                  foundComponentHeader && 'format' in foundComponentHeader
-                    ? foundComponentHeader?.format
-                    : ''
-                }
-                onChange={(e) =>
-                  handleFormatChange(
-                    components.findIndex(
-                      (c) => c.type === ComponentTypeEnum.HEADER
-                    ),
-                    e.target.value
-                  )
-                }
-              >
-                <FormControlLabel
-                  value="TEXT"
-                  control={<Radio />}
-                  label="Text"
-                />
-                <FormControlLabel
-                  value="IMAGE"
-                  control={<Radio />}
-                  label="Image"
-                />
-                <FormControlLabel
-                  value="VIDEO"
-                  control={<Radio />}
-                  label="Video"
-                />
-                <FormControlLabel
-                  value="DOCUMENT"
-                  control={<Radio />}
-                  label="Document"
-                />
-                <FormControlLabel
-                  value="AUDIO"
-                  control={<Radio />}
-                  label="Audio"
-                />
-              </RadioGroup>
-            </FormControl>
-            {foundComponentHeader &&
-              'format' in foundComponentHeader &&
-              foundComponentHeader.format === 'TEXT' && (
-                <TextField
-                  label="Header Text"
-                  fullWidth
-                  value={
-                    foundComponentHeader && 'text' in foundComponentHeader
-                      ? foundComponentHeader?.text
-                      : ''
-                  }
-                  onChange={(e) =>
-                    handleTextChange(
-                      components.findIndex(
-                        (c) => c.type === ComponentTypeEnum.HEADER
-                      ),
-                      e.target.value
-                    )
-                  }
-                  variant="outlined"
-                  margin="normal"
-                  disabled={isComponentDisabled}
-                  required={isAddMode || isEditMode}
-                />
-              )}
-            {foundComponentHeader &&
-              'format' in foundComponentHeader &&
-              foundComponentHeader.format !== 'TEXT' && (
-                <Box>
-                  <Typography variant="subtitle2" gutterBottom mt={2}>
-                    Uploaded File:{' '}
-                    {foundComponentHeader && 'url' in foundComponentHeader
-                      ? foundComponentHeader?.url
-                      : ''}
-                  </Typography>
-                </Box>
-              )}
-            <Typography variant="subtitle2" gutterBottom mt={2}>
-              Header Examples
-            </Typography>
-            {getExamples(
-              components.find(
-                (c) => c.type === ComponentTypeEnum.HEADER
-              ) as ComponentType,
-              'header'
-            )?.map((example, exampleIndex) => (
-              <Box key={exampleIndex} display="flex" alignItems="center" mb={1}>
-                <TextField
-                  fullWidth
-                  label={`Example ${exampleIndex + 1}`}
-                  value={example}
-                  onChange={(e) =>
-                    handleHeaderExampleChange(
-                      components.findIndex(
-                        (c) => c.type === ComponentTypeEnum.HEADER
-                      ),
-                      exampleIndex,
-                      e.target.value
-                    )
-                  }
-                  variant="outlined"
-                  size="small"
-                  disabled={isComponentDisabled}
-                />
-                {!isComponentDisabled && (
-                  <IconButton
-                    color="error"
-                    onClick={() =>
-                      removeHeaderExample(
-                        components.findIndex(
-                          (c) => c.type === ComponentTypeEnum.HEADER
-                        ),
-                        exampleIndex
-                      )
-                    }
-                  >
-                    <DeleteIcon />
-                  </IconButton>
-                )}
-              </Box>
-            ))}
-            {!isComponentDisabled && (
-              <Button
-                startIcon={<AddIcon />}
-                variant="outlined"
-                size="small"
-                onClick={() =>
-                  addHeaderExample(
-                    components.findIndex(
-                      (c) => c.type === ComponentTypeEnum.HEADER
-                    )
-                  )
-                }
-                sx={{ mt: 1 }}
-              >
-                Add Example
-              </Button>
-            )}
-          </Box>
-        </Grid> */}
+
+        {/* Footer Component */}
         <FooterComponentWithMarkdown
           componentIndex={components.findIndex(
             (c) => c.type === ComponentTypeEnum.FOOTER
@@ -1241,37 +1054,6 @@ export const TemplateForm: React.FC<TemplateFormProps> = ({
           handleTextChange={handleTextChange}
           components={components}
         />
-
-        {/* Footer Component */}
-        {/* <Grid item xs={12}>
-          <Box mb={3} p={2} border={1} borderColor="divider" borderRadius={1}>
-            <Typography variant="subtitle1" gutterBottom>
-              Footer
-            </Typography>
-            <TextField
-              label="Footer Text"
-              fullWidth
-              value={
-                foundComponentFooter &&
-                ('text' in foundComponentFooter
-                  ? foundComponentFooter?.text
-                  : '')
-              }
-              onChange={(e) =>
-                handleTextChange(
-                  components.findIndex(
-                    (c) => c.type === ComponentTypeEnum.FOOTER
-                  ),
-                  e.target.value
-                )
-              }
-              variant="outlined"
-              margin="normal"
-              disabled={isComponentDisabled}
-              required={isAddMode || isEditMode}
-            />
-          </Box>
-        </Grid> */}
 
         {/* Buttons Component */}
         <ButtonsComponentWithMarkdown
@@ -1288,166 +1070,6 @@ export const TemplateForm: React.FC<TemplateFormProps> = ({
           items={draggableItems}
           setItems={handleItemsChange}
         />
-        {/* <Grid item xs={12}>
-          <Box mb={3} p={2} border={1} borderColor="divider" borderRadius={1}>
-            <Typography variant="subtitle1" gutterBottom>
-              Buttons
-            </Typography>
-            {(foundComponentButton && 'buttons' in foundComponentButton
-              ? foundComponentButton.buttons
-              : []
-            ).map((button, buttonIndex) => (
-              <Box
-                key={buttonIndex}
-                p={2}
-                mb={2}
-                border={1}
-                borderColor="divider"
-                borderRadius={1}
-              >
-                <Typography variant="subtitle2" gutterBottom>
-                  Button {buttonIndex + 1}
-                </Typography>
-                <FormControl
-                  fullWidth
-                  variant="outlined"
-                  margin="normal"
-                  disabled={isComponentDisabled}
-                  required={isAddMode || isEditMode}
-                >
-                  <InputLabel>Button Type</InputLabel>
-                  <Select
-                    value={button.type || ''}
-                    onChange={(e) =>
-                      handleButtonChange(
-                        components.findIndex(
-                          (c) => c.type === ComponentTypeEnum.BUTTONS
-                        ),
-                        buttonIndex,
-                        'type',
-                        e.target.value
-                      )
-                    }
-                    label="Button Type"
-                  >
-                    <MenuItem value="URL">URL</MenuItem>
-                    <MenuItem value="QUICK_REPLY">Quick Reply</MenuItem>
-                  </Select>
-                </FormControl>
-                <TextField
-                  label="Button Text"
-                  fullWidth
-                  value={button.text || ''}
-                  onChange={(e) =>
-                    handleButtonChange(
-                      components.findIndex(
-                        (c) => c.type === ComponentTypeEnum.BUTTONS
-                      ),
-                      buttonIndex,
-                      'text',
-                      e.target.value
-                    )
-                  }
-                  variant="outlined"
-                  margin="normal"
-                  disabled={isComponentDisabled}
-                  required={isAddMode || isEditMode}
-                />
-                {button.type === 'URL' && (
-                  <TextField
-                    label="URL"
-                    fullWidth
-                    value={button.url || ''}
-                    onChange={(e) =>
-                      handleButtonChange(
-                        components.findIndex(
-                          (c) => c.type === ComponentTypeEnum.BUTTONS
-                        ),
-                        buttonIndex,
-                        'url',
-                        e.target.value
-                      )
-                    }
-                    variant="outlined"
-                    margin="normal"
-                    disabled={isComponentDisabled}
-                    required={isAddMode || isEditMode}
-                  />
-                )}
-                <Typography variant="subtitle2" gutterBottom mt={2}>
-                  Button Examples
-                </Typography>
-                {getExamples(
-                  components.find(
-                    (c) => c.type === ComponentTypeEnum.BUTTONS
-                  ) as ComponentType,
-                  'buttons',
-                  buttonIndex
-                )?.map((example, exampleIndex) => (
-                  <Box
-                    key={exampleIndex}
-                    display="flex"
-                    alignItems="center"
-                    mb={1}
-                  >
-                    <TextField
-                      fullWidth
-                      label={`Example ${exampleIndex + 1}`}
-                      value={example}
-                      onChange={(e) =>
-                        handleButtonExampleChange(
-                          components.findIndex(
-                            (c) => c.type === ComponentTypeEnum.BUTTONS
-                          ),
-                          buttonIndex,
-                          exampleIndex,
-                          e.target.value
-                        )
-                      }
-                      variant="outlined"
-                      size="small"
-                      disabled={isComponentDisabled}
-                    />
-                    {!isComponentDisabled && (
-                      <IconButton
-                        color="error"
-                        onClick={() =>
-                          removeButtonExample(
-                            components.findIndex(
-                              (c) => c.type === ComponentTypeEnum.BUTTONS
-                            ),
-                            buttonIndex,
-                            exampleIndex
-                          )
-                        }
-                      >
-                        <DeleteIcon />
-                      </IconButton>
-                    )}
-                  </Box>
-                ))}
-                {!isComponentDisabled && (
-                  <Button
-                    startIcon={<AddIcon />}
-                    variant="outlined"
-                    size="small"
-                    onClick={() =>
-                      addButtonExample(
-                        components.findIndex(
-                          (c) => c.type === ComponentTypeEnum.BUTTONS
-                        ),
-                        buttonIndex
-                      )
-                    }
-                    sx={{ mt: 1 }}
-                  >
-                    Add Example
-                  </Button>
-                )}
-              </Box>
-            ))}
-          </Box>
-        </Grid> */}
       </div>
     </div>
   );
