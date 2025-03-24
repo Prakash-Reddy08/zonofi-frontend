@@ -133,9 +133,7 @@ export const useSellerHomeData = (
     } catch (error) {
       console.error('Error in API calls:', error);
     } finally {
-      setTimeout(() => {
-        setIsLoading(false);
-      }, 1000);
+      setIsLoading(false);
     }
   }, [dateRange, teamMemberId]);
 
