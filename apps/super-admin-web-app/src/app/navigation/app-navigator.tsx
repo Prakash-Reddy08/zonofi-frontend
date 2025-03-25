@@ -37,6 +37,9 @@ export const AppNavigator = () => {
         path={USERS_LIST.WABA_USERS_MASTER_TEMPLATES}
         element={<WabaUsersTemplateScreen />}
       />
+      <Route
+        path={USERS_LIST.WABA_USERS_TEMPLATE_MANAGER}
+        element={<WabaTemplateManagerSuper />}
     </Routes>
   );
 };
