@@ -25,18 +25,8 @@ import {
 import { useLocation, useNavigate } from 'react-router-dom';
 import { Tooltip } from '@mui/material';
 
-export type WhatsappTemplateDrawerState = {
-  open: boolean;
-  screen: 'view' | 'add' | 'edit' | '';
-};
-
 export const useWhatsappTemplate = () => {
   const [selectedTab, setSelectedTab] = useState(0);
-  const [whatsappTemplateDrawer, setWhatsappTemplateDrawer] =
-    useState<WhatsappTemplateDrawerState>({
-      open: false,
-      screen: 'add',
-    });
   const pagination = useAppSelector(getPaginationKey);
   const refreshTemplateList = useAppSelector(getRefreshTemplateList);
   const location = useLocation();
@@ -246,10 +236,6 @@ export const useWhatsappTemplate = () => {
         updatedDate: updatedDateArg,
       })
     );
-    setWhatsappTemplateDrawer({
-      open: true,
-      screen: selectedTab === true ? 'edit' : 'view',
-    });
     console.log(
       'InitialJson : ',
       initialJson,
@@ -496,8 +482,6 @@ export const useWhatsappTemplate = () => {
   return {
     getRowData,
     columns,
-    setWhatsappTemplateDrawer,
-    whatsappTemplateDrawer,
     wabaTemplateList,
     initialJson: memoizedInitialJson,
     setInitialJson: setinitialJson,

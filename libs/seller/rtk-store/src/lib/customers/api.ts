@@ -424,6 +424,7 @@ export const customersApi = Api.injectEndpoints({
         includeInactive: boolean;
         includeCFA: boolean;
         isNoCache?: boolean;
+        customerCode?: string;
       }
     >({
       query(arg) {
@@ -433,6 +434,7 @@ export const customersApi = Api.injectEndpoints({
             inviteId: arg.inviteId,
             includeInactive: arg.includeInactive,
             includeCFA: arg.includeCFA,
+            customerCode: arg?.customerCode,
           },
           method: 'GET',
           ...(arg.isNoCache
