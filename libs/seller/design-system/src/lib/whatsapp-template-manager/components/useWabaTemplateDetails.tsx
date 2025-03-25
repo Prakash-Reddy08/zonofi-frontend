@@ -1,50 +1,40 @@
 import React, { useEffect, useState } from 'react';
 import {
   ComponentTypeEnum,
-  getPrincipalWorkspaceDetails,
   getWorkspaceId,
   HeaderComponent,
+  PrincipalWorkspaceDetails,
   useAppSelector,
-  useTemplateCustomMutation,
   useUploadWorkspaceDocumentsMutation,
 } from '@zonofi/seller-rtk-store';
 
-import { useLocation } from 'react-router-dom';
-import { WhatsappTemplateDrawerState } from './useWhatsappTemplate';
 import { FileUploadOutput, UploadToS3 } from '@zonofi/common';
 import { getMediaType } from '@zonofi/shared';
 
 interface UseWabaTemplateDetails {
   initialJson: any;
-  setWhatsappTemplateDrawer: ({
-    open,
-    screen,
-  }: WhatsappTemplateDrawerState) => void;
   templateDetails: any;
-  setTemplateDetails: (templateDetails: any) => void;
-  handleGetTemplateList: () => void;
   templateCustom: any;
   templateCustomResponse: any;
   uploadedFile: FileUploadOutput | any | undefined;
+  navigateBack: () => void;
+  templateId: string;
+  selectedPrincipal: PrincipalWorkspaceDetails;
 }
 
 export const useWabaTemplateDetails = ({
   initialJson,
-  setWhatsappTemplateDrawer,
   templateDetails,
-  setTemplateDetails,
-  handleGetTemplateList,
   templateCustom,
   templateCustomResponse,
   uploadedFile,
+  navigateBack,
+  templateId,
+  selectedPrincipal,
 }: UseWabaTemplateDetails) => {
   const [updatedJson, setUpdatedJson] = useState(initialJson);
-  const [templateName, setTemplateName] = useState('');
-  const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const [selectedTemplateTab, setSelectedTemplateTab] = useState<number>(0);
-  const location = useLocation();
-  const searchParams = new URLSearchParams(location.search);
-  const id = searchParams.get('id');
+  const id = templateId;
   const workspaceId = useAppSelector(getWorkspaceId);
 
   //   Media Uplaod for header
@@ -103,7 +93,10 @@ export const useWabaTemplateDetails = ({
               const response = await getPresignedUrl({
                 workspaceId: workspaceId,
                 documentType: 'templates',
-                entityId: id!,
+                entityId:
+                  templateId?.length > 0
+                    ? templateId
+                    : `${Date.now().toString()}`,
                 mimeType: uploadedFile?.file?.type,
                 subType: `template_${getMediaType(uploadedFile?.uri)}s`,
               })
@@ -131,6 +124,10 @@ export const useWabaTemplateDetails = ({
               const urlObject = new URL(presignedUrl);
 
               console.log('URL Object : ', urlObject);
+              console.log(
+                'URL Complete before publish :',
+                `${urlObject.origin + urlObject?.pathname}`
+              );
 
               cleanedComponent.example = {
                 header_handle: [`${urlObject.origin + urlObject?.pathname}`],
@@ -198,11 +195,6 @@ export const useWabaTemplateDetails = ({
       },
       sellerWorkspaceId: selectedPrincipal?.sellerId,
     });
-
-    setWhatsappTemplateDrawer({
-      open: false,
-      screen: '',
-    });
   };
 
   const tabs = [
@@ -218,23 +210,22 @@ export const useWabaTemplateDetails = ({
     setUpdatedJson(initialJson);
   }, [initialJson]);
 
-  useEffect(() => {
-    setTemplateName(updatedJson?.name);
-  }, [updatedJson]);
+  // useEffect(() => {
+  //   setTemplateName(updatedJson?.name);
+  // }, [updatedJson]);
 
   useEffect(() => {
     if (templateCustomResponse && templateCustomResponse.isSuccess) {
-      (async () => {
-        await handleGetTemplateList();
-      })();
+      // (async () => {
+      //   await handleGetTemplateList();
+      // })();
+      navigateBack();
     }
   }, [templateCustomResponse]);
 
   return {
     updatedJson,
     setUpdatedJson,
-    setTemplateName,
-    templateName,
     onPublish,
     selectedTemplateTab,
     setSelectedTemplateTab,
