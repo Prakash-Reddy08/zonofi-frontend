@@ -197,6 +197,7 @@ export const ChatActionSendPaymentRequest: React.FC<
         bankAccountCount={!_.isEmpty(selectedBank) ? 1 : 0}
         setFromInvoices={(val) => {
           setFromInvoices(val);
+          console.log('val: ', val);
           if (val) {
             const values = selectedInvoices?.map(
               (x) => x?.invoiceAmount - x?.paidAmount
