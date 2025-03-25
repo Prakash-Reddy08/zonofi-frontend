@@ -334,7 +334,7 @@ export const HeaderComponentWithMarkdown: React.FC<{
                     fontSize: '14px',
                     boxSizing: 'border-box',
                   }}
-                  placeholder="Ex: Custom Contact Name"
+                  placeholder="Enter Text"
                   endAdornment={
                     <span
                       className="primary-font-regular"
