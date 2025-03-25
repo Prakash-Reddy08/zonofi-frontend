@@ -19,9 +19,9 @@ export const sellerPaymentActionConfig: Record<
     name: 'Customer Name',
     field: 'avatarNameStatus',
   },
-  typeOfPayment: {
-    name: 'Type Of Payment',
-  },
+  // typeOfPayment: {
+  //   name: 'Type Of Payment',
+  // },
   modeOfPayment: {
     name: 'Payment Mode',
   },
