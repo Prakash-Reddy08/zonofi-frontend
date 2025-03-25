@@ -344,10 +344,17 @@
 //           overflow-y: auto;
 //           height: 100%;
 
+<<<<<<< HEAD
 //           .head_sec {
 //             display: flex;
 //             justify-content: space-between;
 //             align-items: center;
+=======
+          .head_sec {
+            // display: flex;
+            // justify-content: space-between;
+            // align-items: center;
+>>>>>>> 1a8de3f262b39d61943d240b4675c3a3f1577d5b
 
 //             .last_info {
 //               color: #8c8c8c;
@@ -355,6 +362,7 @@
 //             }
 //           }
 
+<<<<<<< HEAD
 //           .details_sec {
 //             display: flex;
 //             flex-direction: column;
@@ -369,6 +377,22 @@
 //             .jer-editor-container {
 //               font-size: 14px;
 //               font-family: Segoe-UI !important;
+=======
+          .details_sec {
+            // display: flex;
+            // flex-direction: column;
+            // flex: 1;
+            // height: 100%;
+            // overflow-y: auto;
+            // border: 1px solid #d9d9d9;
+            // border-radius: 6px;
+            // padding: 8px 0 0;
+            // margin: 8px 0 0;
+
+            // .jer-editor-container {
+            //   font-size: 14px;
+            //   font-family: Segoe-UI !important;
+>>>>>>> 1a8de3f262b39d61943d240b4675c3a3f1577d5b
 
 //               textarea {
 //                 width: 500px;
@@ -377,6 +401,7 @@
 //               }
 //             }
 
+<<<<<<< HEAD
 //             .ft_sec {
 //               padding: 4px 8px;
 //               background-color: #f0f0f0;
@@ -387,6 +412,18 @@
 //           }
 //         }
 //       }
+=======
+            .ft_sec {
+              // padding: 4px 8px;
+              // background-color: #f0f0f0;
+              // text-align: right;
+              // color: #454545;
+              // font-size: 12px;
+            }
+          }
+        }
+      }
+>>>>>>> 1a8de3f262b39d61943d240b4675c3a3f1577d5b
 
 //       .template-right-container-details {
 //         display: flex;
