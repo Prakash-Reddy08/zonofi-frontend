@@ -777,7 +777,9 @@ export interface DispatchNoteParsedDataResponse {
   // paymentDate: string;
 
   parsedText: {
-    extracted_data: Record<string, string>;
+    response: {
+      extracted_data: Record<string, string>;
+    };
   };
   statusCode: number;
   responseStatus: string;
