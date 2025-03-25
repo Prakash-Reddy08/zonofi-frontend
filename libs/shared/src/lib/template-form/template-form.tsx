@@ -47,6 +47,7 @@ interface TemplateFormProps {
       file: File | null;
     } | null>
   >;
+  templateDetails: any;
   uploadedFile: FileUploadOutput | any | undefined;
   setUploadedFile: (files: FileUploadOutput | any | undefined) => void;
   isFileLoading: boolean;
@@ -143,13 +144,13 @@ type ComponentType =
 const categoryOptions = [
   {
     label: 'Utility',
-    subValue: 'Send promotions or information about your product',
+    subValue: 'Send messages about an existing order or account',
     value: 'UTILITY',
     icon: SHARED_SVGS.NotificationFilled,
   },
   {
     label: 'Marketing',
-    subValue: 'Send messages about an existing order or account',
+    subValue: 'Send promotions or information about your product',
     icon: SHARED_SVGS.CampaignFilled,
     value: 'MARKETING',
   },
@@ -165,6 +166,7 @@ export const TemplateForm: React.FC<TemplateFormProps> = ({
   setUpdatedJson,
   headerMedia,
   setHeaderMedia,
+  templateDetails,
   uploadedFile,
   setUploadedFile,
   isFileLoading,
@@ -199,7 +201,8 @@ export const TemplateForm: React.FC<TemplateFormProps> = ({
   const isComponentDisabled = isViewMode;
 
   const handleTemplateNameChange = (value: string) => {
-    dispatch(updateTemplateName(value));
+    const updatedValue = value?.split(' ')?.join('')?.toLowerCase();
+    dispatch(updateTemplateName(updatedValue));
   };
 
   const handleTemplateLanguageChange = (value: Languages) => {
@@ -632,6 +635,14 @@ export const TemplateForm: React.FC<TemplateFormProps> = ({
     console.log('addBodyExample called : New Component : ', components);
   }, [addBodyExample]);
 
+  useEffect(() => {
+    console.log('templateName, temlateLanguage and templateCategory : ', {
+      templateName,
+      templateLanguage,
+      templateCategory,
+    });
+  }, [templateName, templateLanguage, templateCategory]);
+
   const getExamples = (
     component: ComponentType,
     type: 'body' | 'header' | 'buttons',
@@ -703,6 +714,20 @@ export const TemplateForm: React.FC<TemplateFormProps> = ({
   }, [headerMedia]);
 
   useEffect(() => {
+    if (
+      screen !== 'add' &&
+      templateDetails &&
+      (templateDetails?.templateDetails || templateDetails?.templateBody)
+    ) {
+      const existingComponents =
+        templateDetails?.templateDetails?.components ||
+        templateDetails?.templateBody?.comopnents;
+      if (existingComponents)
+        dispatch(updateTemplateComponents(existingComponents));
+    }
+  }, [templateDetails]);
+
+  useEffect(() => {
     const updatedJsonData = {
       name: templateName,
       language: templateLanguage,
@@ -771,7 +796,7 @@ export const TemplateForm: React.FC<TemplateFormProps> = ({
                   type: button?.type,
                   text: button?.text,
                   ...(button?.type === ButtonTypeEnum.URL && {
-                    url: button?.url || '',
+                    url: 'https://app.zono.money/{{1}}',
                   }),
                   ...(button?.type !== ButtonTypeEnum.QUICK_REPLY && {
                     example: [button?.example?.[0] || ''],

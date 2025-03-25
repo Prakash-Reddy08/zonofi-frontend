@@ -87,7 +87,7 @@ export const HeaderComponentWithMarkdown: React.FC<{
   //   for updating header format
   const [selectedHeaderFormat, setSelectedHeaderFormat] = useState<
     HeaderComponent['format'] | 'None'
-  >('None');
+  >(foundComponentHeader?.format || 'None');
 
   const [variableAnchorEl, setVariableAnchorEl] = useState<any>(null);
   const textAreaRef = useRef<HTMLTextAreaElement>(null);
