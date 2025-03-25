@@ -25,6 +25,11 @@ import {
 import { useLocation, useNavigate } from 'react-router-dom';
 import { Tooltip } from '@mui/material';
 
+export type WhatsappTemplateDrawerStateSuper = {
+  open: boolean;
+  screen: 'view' | 'add' | 'edit' | '';
+};
+
 export const useWabaTemplate = () => {
   const [selectedTab, setSelectedTab] = useState(0);
   const pagination = useAppSelector(getPaginationKey);
@@ -32,6 +37,8 @@ export const useWabaTemplate = () => {
   const location = useLocation();
   const searchParams = new URLSearchParams(location.search);
   const id = searchParams.get('wabaId');
+
+  const naviagate = useNavigate();
   const [initialJson, setinitialJson] = useState<any>({
     name: 'my_first_template',
     category: 'MARKETING',
@@ -332,13 +339,7 @@ export const useWabaTemplate = () => {
               className="whatsapp-getRow-container"
               key={item?.id}
               onClick={() => {
-                navigate(
-                  `template-manager?templateId=${item?.id}&wabaId=${
-                    id || ''
-                  }&pageNo=${pageNo}&pageSize=${pageSize}&screen=${
-                    selectedTab === 1 ? 'edit' : 'view'
-                  }&platformFlag=${selectedTab === 1 ? '1' : '0'}`
-                );
+                // navigate;
               }}
             >
               <span className="whatsapp-getRow-container-text" key={item?.id}>

@@ -1,4 +1,4 @@
-export * from './components/WabaTemplateDetails';
+// export * from './components/WabaTemplateDetails';
 export * from './components/WabaTemplateDetailsHeader';
 export * from './components/WabaTemplateDetailsInformation';
 export * from './components/editableJson';

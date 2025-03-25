@@ -16,6 +16,7 @@ export const USERS_LIST: any = {
   WABA_USERS: '/waba/users',
   WABA_USERS_TEMPLATES: '/waba/users/templates',
   WABA_USERS_MASTER_TEMPLATES: '/waba/users/master-templates',
+  WABA_USER_TEMPLATE_MANAGER: '/waba/users/template-manager',
 };
 
 export type allRoutesType = {

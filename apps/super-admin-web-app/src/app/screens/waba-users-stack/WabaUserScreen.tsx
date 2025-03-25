@@ -148,137 +148,143 @@
 //     console.log('Waba Users List : ', wabaUsersList);
 //   }, [wabaUsersList]);
 
-//   return (
-//     <div className="waba-super-admin-details">
-//       <LinearGradientCard
-//         cardStyle={{
-//           marginTop: 12,
-//           borderRadius: 4,
-//           flex: 1,
-//           zIndex: 1,
-//         }}
-//       >
-//         <div
-//           style={{ paddingRight: 16, paddingLeft: 16 }}
-//           className="primary-font-regular"
-//         >
-//           <CustomHeader
-//             heading={{ text: 'WABA Templates', fontSize: 16 }}
-//             left={['heading', 'tabs']}
-//             right={[
-//               'search',
-//               'filter',
-//               'break',
-//               'refresh',
-//               'break',
-//               ...(selectedTab === 1
-//                 ? (['other', 'break'] as HeaderFeatures[])
-//                 : []),
-//               'pagination',
-//             ]}
-//             tabs={{
-//               selectedTab: selectedTab,
-//               setSelectedTab: setSelectedTab,
-//               tabContent: tabs,
-//               tabStyles: selectedTab
-//                 ? {
-//                     backgroundColor: '#32A7E8 !important',
-//                     color: 'white !important',
-//                   }
-//                 : {
-//                     backgroundColor: 'transparent !important',
-//                     color: 'black !important',
-//                   },
-//             }}
-//             filter={{
-//               listInputItemOptions: [
-//                 ListInputItemOptions.TemplateStatus,
-//                 ListInputItemOptions.Language,
-//                 ListInputItemOptions.TemplateCategory,
-//               ],
-//               stringInputItemOptions: [],
-//             }}
-//             pagination={{
-//               pageNo: selectedTab === 0 ? pageNo : pageNoMaster,
-//               pageSize,
-//               setPageNo: selectedTab === 0 ? setPageNo : setPageNoMaster,
-//               setPageSize,
-//               startRecord:
-//                 selectedTab === 0
-//                   ? getWabaUsersListResponse?.data &&
-//                     ((getWabaUsersListResponse?.data?.page || 1) - 1) *
-//                       (getWabaUsersListResponse?.data?.limit || 0) +
-//                       1
-//                   : getWabaMasterTemplateListResponse?.data &&
-//                     ((getWabaMasterTemplateListResponse?.data?.page || 1) - 1) *
-//                       (getWabaMasterTemplateListResponse?.data?.limit || 0) +
-//                       1,
-//               endRecord:
-//                 selectedTab === 0
-//                   ? Math.min(
-//                       (getWabaUsersListResponse?.data?.page - 1) *
-//                         (getWabaUsersListResponse?.data?.limit || 0) +
-//                         (getWabaUsersListResponse?.data?.limit || 0),
-//                       getWabaUsersListResponse?.data?.total || 0
-//                     )
-//                   : Math.min(
-//                       ((getWabaMasterTemplateListResponse?.data?.page || 1) -
-//                         1) *
-//                         (getWabaMasterTemplateListResponse?.data?.limit || 0) +
-//                         (getWabaMasterTemplateListResponse?.data?.limit || 0),
-//                       getWabaMasterTemplateListResponse?.data?.total || 0
-//                     ),
-//               totalRecords:
-//                 selectedTab === 0
-//                   ? getWabaUsersListResponse?.data?.total || 0
-//                   : getWabaMasterTemplateListResponse?.data?.total || 0,
-//               lastPage:
-//                 selectedTab === 0
-//                   ? Math.trunc(
-//                       (getWabaUsersListResponse?.data?.total || 0) / pageSize
-//                     ) + 1
-//                   : Math.trunc(
-//                       (getWabaMasterTemplateListResponse?.data?.total || 0) /
-//                         pageSize
-//                     ) + 1,
-//             }}
-//             // search={{
-//             //   searchData: principalsSearchRes.data?.workspaces ?? [],
-//             //   isLoading: principalsSearchRes.isFetching,
-//             //   handleKeyEnter,
-//             //   showSearchCard: showSearchCard,
-//             //   renderSearchCard,
-//             //   placeholderText: 'Search by user, mobile number and email Id',
-//             //   searchKeyboardHandler: false,
-//             // }}
-//             extraJSXElements={selectedTab ? [<CreateTemplate />] : []}
-//             headingStyle={{
-//               fontSize: 16,
-//               color: '#000',
-//               alignItems: 'center',
-//               jusitifyContent: 'center',
-//               marginRight: '8px',
-//             }}
-//           />
-//         </div>
-//         <AppliedSmartFilterView />
-//         {selectedTab === 0 ? (
-//           <WabaUserList
-//             columnConfig={columnConfig}
-//             userList={initialUsers}
-//             wabakebabMenuOptions={wabakebabMenuOptions}
-//             setVersionUpgradeDrawer={setVersionUpgradeDrawer}
-//             setWabaUser={setSelectedWabaUser}
-//             versionList={dummyList}
-//             wabaUsersList={wabaUsersList}
-//           />
-//         ) : (
-//           <div className="waba-master-templates-details-table-wrapper">
-//             {/* {wabaUserScreenTableData ? (
-//                 <div style={{ flex: 1, display: 'flex' }}>
-//                   <TableSkeleton columnCount={5} />
-//                 </div>
-//               ) :  */}
+  return (
+    <div className="waba-super-admin-details">
+      <LinearGradientCard
+        cardStyle={{
+          marginTop: 12,
+          borderRadius: 4,
+          flex: 1,
+          zIndex: 1,
+        }}
+      >
+        <div
+          style={{ paddingRight: 16, paddingLeft: 16 }}
+          className="primary-font-regular"
+        >
+          <CustomHeader
+            heading={{ text: 'WABA Templates', fontSize: 16 }}
+            left={['heading', 'tabs']}
+            right={[
+              'search',
+              'filter',
+              'break',
+              'refresh',
+              'break',
+              ...(selectedTab === 1
+                ? (['other', 'break'] as HeaderFeatures[])
+                : []),
+              'pagination',
+            ]}
+            tabs={{
+              selectedTab: selectedTab,
+              setSelectedTab: setSelectedTab,
+              tabContent: tabs,
+              tabStyles: selectedTab
+                ? {
+                    backgroundColor: '#32A7E8 !important',
+                    color: 'white !important',
+                  }
+                : {
+                    backgroundColor: 'transparent !important',
+                    color: 'black !important',
+                  },
+            }}
+            filter={{
+              listInputItemOptions: [
+                ListInputItemOptions.TemplateStatus,
+                ListInputItemOptions.Language,
+                ListInputItemOptions.TemplateCategory,
+              ],
+              stringInputItemOptions: [],
+            }}
+            pagination={{
+              pageNo: selectedTab === 0 ? pageNo : pageNoMaster,
+              pageSize,
+              setPageNo: selectedTab === 0 ? setPageNo : setPageNoMaster,
+              setPageSize,
+              startRecord:
+                selectedTab === 0
+                  ? getWabaUsersListResponse?.data &&
+                    ((getWabaUsersListResponse?.data?.page || 1) - 1) *
+                      (getWabaUsersListResponse?.data?.limit || 0) +
+                      1
+                  : getWabaMasterTemplateListResponse?.data &&
+                    ((getWabaMasterTemplateListResponse?.data?.page || 1) - 1) *
+                      (getWabaMasterTemplateListResponse?.data?.limit || 0) +
+                      1,
+              endRecord:
+                selectedTab === 0
+                  ? Math.min(
+                      (getWabaUsersListResponse?.data?.page - 1) *
+                        (getWabaUsersListResponse?.data?.limit || 0) +
+                        (getWabaUsersListResponse?.data?.limit || 0),
+                      getWabaUsersListResponse?.data?.total || 0
+                    )
+                  : Math.min(
+                      ((getWabaMasterTemplateListResponse?.data?.page || 1) -
+                        1) *
+                        (getWabaMasterTemplateListResponse?.data?.limit || 0) +
+                        (getWabaMasterTemplateListResponse?.data?.limit || 0),
+                      getWabaMasterTemplateListResponse?.data?.total || 0
+                    ),
+              totalRecords:
+                selectedTab === 0
+                  ? getWabaUsersListResponse?.data?.total || 0
+                  : getWabaMasterTemplateListResponse?.data?.total || 0,
+              lastPage:
+                selectedTab === 0
+                  ? Math.trunc(
+                      (getWabaUsersListResponse?.data?.total || 0) / pageSize
+                    ) + 1
+                  : Math.trunc(
+                      (getWabaMasterTemplateListResponse?.data?.total || 0) /
+                        pageSize
+                    ) + 1,
+            }}
+            // search={{
+            //   searchData: principalsSearchRes.data?.workspaces ?? [],
+            //   isLoading: principalsSearchRes.isFetching,
+            //   handleKeyEnter,
+            //   showSearchCard: showSearchCard,
+            //   renderSearchCard,
+            //   placeholderText: 'Search by user, mobile number and email Id',
+            //   searchKeyboardHandler: false,
+            // }}
+            extraJSXElements={
+              selectedTab
+                ? [
+                    /*<CreateTemplate />*/
+                  ]
+                : []
+            }
+            headingStyle={{
+              fontSize: 16,
+              color: '#000',
+              alignItems: 'center',
+              jusitifyContent: 'center',
+              marginRight: '8px',
+            }}
+          />
+        </div>
+        <AppliedSmartFilterView />
+        {selectedTab === 0 ? (
+          <WabaUserList
+            columnConfig={columnConfig}
+            userList={initialUsers}
+            wabakebabMenuOptions={wabakebabMenuOptions}
+            setVersionUpgradeDrawer={setVersionUpgradeDrawer}
+            setWabaUser={setSelectedWabaUser}
+            versionList={dummyList}
+            wabaUsersList={wabaUsersList}
+          />
+        ) : (
+          <div className="waba-master-templates-details-table-wrapper">
+            {/* {wabaUserScreenTableData ? (
+                <div style={{ flex: 1, display: 'flex' }}>
+                  <TableSkeleton columnCount={5} />
+                </div>
+              ) :  */}
 
 //             <AllInclusiveTable
 //               columns={columns}
