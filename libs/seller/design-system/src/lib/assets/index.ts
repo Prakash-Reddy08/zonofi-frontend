@@ -26,7 +26,6 @@ import StatusCancelled from './svgs/statusCancelled.svg';
 import StatusPending from './svgs/statusPending.svg';
 import Boxes from './svgs/boxes.svg';
 import Download from './svgs/download.svg';
-import Share from './svgs/share.svg';
 import Cancel from './svgs/cancel.svg';
 import Bell from './svgs/bell.svg';
 import ClaimFeed from './svgs/claimFeed.svg';
@@ -272,7 +271,6 @@ export const Z_SVGS = {
   StatusPending: StatusPending,
   Boxes: Boxes,
   Download: Download,
-  Share: Share,
   Cancel: Cancel,
   Bell: Bell,
   ClaimFeed: ClaimFeed,
