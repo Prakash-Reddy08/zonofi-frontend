@@ -35,6 +35,8 @@ import {
   navigationRef,
   useNotificationServices,
   useShareIntent,
+  ErrorBoundary,
+  FallbackWithoutNavigation,
 } from '@zonofi/zono-app';
 
 // Redux and State Management
@@ -185,29 +187,34 @@ export const RootNavigator = () => {
   }, []);
 
   return (
-    <NavigationContainer
-      ref={navigationRef}
-      fallback={<Text>Loading ...</Text>}
-      linking={linking}
-      onReady={onMessagingInitialNotification}
-      onStateChange={(state) => {
-        if (isNewrelicStarted) NewRelic.onStateChange(state);
-      }}
-    >
-      <PubNubProvider client={pubnub}>
-        <BottomSheetModalProvider>
-          <RootStack.Navigator>
-            <RootStack.Screen
-              name={ZONOAPPROUTES.SPLASH_SCREEN}
-              component={SplashScreen}
-              options={{ headerShown: false }}
-            />
-            {isAuthenticated ? AppNavigator() : AuthNavigator()}
-          </RootStack.Navigator>
-          <ConnectivityComponent />
-          <SharedIntentModal ref={shareFileRef} />
-        </BottomSheetModalProvider>
-      </PubNubProvider>
-    </NavigationContainer>
+    <ErrorBoundary FallbackComponent={FallbackWithoutNavigation}>
+      <NavigationContainer
+        ref={navigationRef}
+        fallback={<Text>Loading ...</Text>}
+        linking={linking}
+        onReady={onMessagingInitialNotification}
+        onStateChange={(state) => {
+          if (isNewrelicStarted) NewRelic.onStateChange(state);
+        }}
+      >
+        <PubNubProvider client={pubnub}>
+          <BottomSheetModalProvider>
+            <RootStack.Navigator>
+              <RootStack.Group
+                screenOptions={{ presentation: 'modal', headerShown: false }}
+              >
+                <RootStack.Screen
+                  name={ZONOAPPROUTES.SPLASH_SCREEN}
+                  component={SplashScreen}
+                />
+              </RootStack.Group>
+              {isAuthenticated ? AppNavigator() : AuthNavigator()}
+            </RootStack.Navigator>
+            <ConnectivityComponent />
+            <SharedIntentModal ref={shareFileRef} />
+          </BottomSheetModalProvider>
+        </PubNubProvider>
+      </NavigationContainer>
+    </ErrorBoundary>
   );
 };

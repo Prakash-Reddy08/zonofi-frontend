@@ -5,6 +5,8 @@ import {
   ACTUAL_HEIGHT,
   ACTUAL_WIDTH,
   AsyncStorageKeys,
+  ErrorBoundary,
+  FallbackWithNavigation,
   LOTTIE,
   PoweredBy,
   ZONOAPPROUTES,
@@ -105,59 +107,61 @@ export const SplashScreen: React.FC<RootStackNavProps<'SplashScreen'>> = ({
   };
 
   return (
-    <View
-      style={[
-        globalStyles.flex1,
-        globalStyles.alignItemsCenter,
-        { backgroundColor: colors['lightTheme'].white },
-      ]}
-    >
-      <StatusBar translucent backgroundColor={'transparent'} />
+    <ErrorBoundary fallback={<FallbackWithNavigation />}>
       <View
         style={[
-          globalStyles.posAbsolute,
-          globalStyles.posLeft0,
-          globalStyles.posRight0,
-          globalStyles.posTop0,
-          globalStyles.width100,
-          globalStyles.height100,
+          globalStyles.flex1,
+          globalStyles.alignItemsCenter,
+          { backgroundColor: colors['lightTheme'].white },
         ]}
-      ></View>
-      <View style={[globalStyles.flex50Percent]} />
-      <View style={[globalStyles.flex1]}>
-        <LottieView
-          source={LOTTIE.Logo}
-          loop={false}
-          autoPlay
-          speed={0.6}
-          duration={1000}
-          onAnimationFinish={onAnimationFinish}
-          key={`${Math.random() * 123}`}
+      >
+        <StatusBar translucent backgroundColor={'transparent'} />
+        <View
           style={[
-            {
-              height: ACTUAL_HEIGHT * 0.2,
-              width: ACTUAL_WIDTH * 0.6,
-            },
+            globalStyles.posAbsolute,
+            globalStyles.posLeft0,
+            globalStyles.posRight0,
+            globalStyles.posTop0,
+            globalStyles.width100,
+            globalStyles.height100,
+          ]}
+        ></View>
+        <View style={[globalStyles.flex50Percent]} />
+        <View style={[globalStyles.flex1]}>
+          <LottieView
+            source={LOTTIE.Logo}
+            loop={false}
+            autoPlay
+            speed={0.6}
+            duration={1000}
+            onAnimationFinish={onAnimationFinish}
+            key={`${Math.random() * 123}`}
+            style={[
+              {
+                height: ACTUAL_HEIGHT * 0.2,
+                width: ACTUAL_WIDTH * 0.6,
+              },
+              globalStyles.alignSelfCenter,
+            ]}
+            useNativeLooping
+            renderMode="HARDWARE"
+          />
+          <View style={[globalStyles.mH24, globalStyles.mT40]}>
+            <ProgressBar
+              progress={0.5}
+              indeterminate
+              color={colors['lightTheme'].black}
+              style={[globalStyles.borderRd8]}
+            />
+          </View>
+        </View>
+        <PoweredBy
+          containerStyle={[
+            globalStyles.flexRowAlCenter,
             globalStyles.alignSelfCenter,
           ]}
-          useNativeLooping
-          renderMode="HARDWARE"
         />
-        <View style={[globalStyles.mH24, globalStyles.mT40]}>
-          <ProgressBar
-            progress={0.5}
-            indeterminate
-            color={colors['lightTheme'].black}
-            style={[globalStyles.borderRd8]}
-          />
-        </View>
       </View>
-      <PoweredBy
-        containerStyle={[
-          globalStyles.flexRowAlCenter,
-          globalStyles.alignSelfCenter,
-        ]}
-      />
-    </View>
+    </ErrorBoundary>
   );
 };
