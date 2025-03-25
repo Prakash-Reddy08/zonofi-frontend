@@ -23,11 +23,11 @@ import {
   getTemplateComponents,
 } from '@zonofi/seller-rtk-store';
 import { parseBodyText } from './components/body-parser';
-import { Languages, TemplateCategory } from '@zonofi/seller-rtk-store';
 import { SHARED_SVGS } from '../assets';
 import { CustomSvg } from '../custom-svg/custom-svg';
 import { MediaPreview } from './components/media-preview';
 import { FileUploadOutput } from '@zonofi/common';
+import { getFileType } from '../helpers';
 
 interface TemplatePreviewProps {
   wabaUser?: string;
@@ -48,8 +48,8 @@ export const TemplatePreview: React.FC<TemplatePreviewProps> = ({
 }) => {
   // Redux states
   const templateName = useAppSelector(getTemplateName);
-  const templateLanguage = useAppSelector(getTemplateLanguage);
-  const templateCategory = useAppSelector(getTemplateCategory);
+  // const templateLanguage = useAppSelector(getTemplateLanguage);
+  // const templateCategory = useAppSelector(getTemplateCategory);
   const components = useAppSelector(getTemplateComponents) || [];
 
   // Extract header, body, footer, and buttons from components
@@ -74,9 +74,15 @@ export const TemplatePreview: React.FC<TemplatePreviewProps> = ({
       headerComponent?.format &&
       headerComponent.format !== 'TEXT' &&
       headerComponent?.example?.header_handle?.length &&
-      headerComponent?.example?.header_handle?.length > 0;
+      headerComponent?.example?.header_handle?.length > 0 &&
+      headerMedia &&
+      headerMedia?.url;
     const hasNoBody = !bodyComponent?.text?.length;
     const hasNoFooter = !footerComponent?.text?.length;
+    const hasNoButtons =
+      !buttonsComponent ||
+      !buttonsComponent?.buttons ||
+      !buttonsComponent?.buttons?.length;
     const noContent = !(
       headerComponent ||
       bodyComponent ||
@@ -84,7 +90,10 @@ export const TemplatePreview: React.FC<TemplatePreviewProps> = ({
       buttonsComponent
     );
 
-    return (hasNonEmptyNonTextHeader && hasNoBody && hasNoFooter) || noContent;
+    return (
+      (hasNonEmptyNonTextHeader && hasNoBody && hasNoFooter && hasNoButtons) ||
+      noContent
+    );
   };
 
   useEffect(() => {
@@ -158,7 +167,19 @@ export const TemplatePreview: React.FC<TemplatePreviewProps> = ({
                   //   }
                   //   alt="header-img"
                   // />
-                  <MediaPreview headerMedia={headerMedia} />
+                  <MediaPreview
+                    headerMedia={headerMedia}
+                    url={
+                      headerComponent?.example?.header_handle?.[0] ||
+                      'https://www.shorekids.co.nz/wp-content/uploads/2014/08/image-placeholder.jpg'
+                    }
+                    type={
+                      getFileType(
+                        headerComponent?.example?.header_handle?.[0] ||
+                          'https://www.shorekids.co.nz/wp-content/uploads/2014/08/image-placeholder.jpg'
+                      ) as File['type']
+                    }
+                  />
                 )}
               </div>
             )}

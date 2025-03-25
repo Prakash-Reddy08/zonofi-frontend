@@ -19,15 +19,11 @@ import { CSS } from '@dnd-kit/utilities';
 import {
   Box,
   Paper,
-  Typography,
-  IconButton,
   TextField,
-  InputAdornment,
   List,
   Select,
   MenuItem,
   FormControl,
-  InputLabel,
   Popover,
   ListItemIcon,
   ListItemText,
@@ -38,11 +34,7 @@ import {
   Button,
 } from '@mui/material';
 import { SelectChangeEvent } from '@mui/material/Select';
-import DeleteOutlineIcon from '@mui/icons-material/DeleteOutline';
 import DragIndicatorIcon from '@mui/icons-material/DragIndicator';
-import LinkIcon from '@mui/icons-material/Link';
-import KeyboardArrowDownIcon from '@mui/icons-material/KeyboardArrowDown';
-import KeyboardArrowUpIcon from '@mui/icons-material/KeyboardArrowUp';
 import DescriptionOutlinedIcon from '@mui/icons-material/DescriptionOutlined';
 import QuestionAnswerOutlinedIcon from '@mui/icons-material/QuestionAnswerOutlined';
 import FeaturedPlayListOutlinedIcon from '@mui/icons-material/FeaturedPlayListOutlined';
@@ -50,7 +42,6 @@ import AddCircleOutlineIcon from '@mui/icons-material/AddCircleOutline';
 import ArrowForwardIosIcon from '@mui/icons-material/ArrowForwardIos';
 import { SHARED_SVGS } from '../../assets';
 import { CustomSvg } from '../../custom-svg/custom-svg';
-import { ZoSelect } from '@zonofi/zo-components';
 
 // Button type enums
 enum ButtonTypeEnum {
@@ -241,169 +232,6 @@ const SortableItem: React.FC<SortableItemProps> = ({
   ];
 
   return (
-    // <Box
-    //   ref={setNodeRef}
-    //   style={style}
-    //   sx={{
-    //     mb: 2,
-    //   }}
-    // >
-    //   <Paper
-    //     elevation={0}
-    //     sx={{
-    //       p: 2,
-    //       borderRadius: 1,
-    //       border: '1px solid #E0E0E0',
-    //     }}
-    //   >
-    //     <Box sx={{ display: 'flex', alignItems: 'center' }}>
-    //       <Box {...attributes} {...listeners} sx={{ cursor: 'grab', mr: 1 }}>
-    //         <DragIndicatorIcon sx={{ color: 'text.secondary' }} />
-    //       </Box>
-
-    //       <Box sx={{ display: 'flex', alignItems: 'center', flexGrow: 1 }}>
-    //         {/* Replace text with dropdown for button type */}
-    //         <FormControl size="small" sx={{ minWidth: 120 }}>
-    //           <Select
-    //             value={item.type}
-    //             onChange={handleButtonTypeChange}
-    //             displayEmpty
-    //             variant="standard"
-    //             disableUnderline
-    //             sx={{
-    //               '& .MuiSelect-select': {
-    //                 display: 'flex',
-    //                 alignItems: 'center',
-    //                 pl: 0,
-    //               },
-    //             }}
-    //             renderValue={() => (
-    //               <Box sx={{ display: 'flex', alignItems: 'center' }}>
-    //                 {ButtonTypeIcons[item.type]}
-    //                 <Typography variant="body1" sx={{ ml: 1 }}>
-    //                   {ButtonTypeDisplayText[item.type]}
-    //                 </Typography>
-    //               </Box>
-    //             )}
-    //             MenuProps={{
-    //               PaperProps: {
-    //                 sx: {
-    //                   maxHeight: 200,
-    //                   width: 'auto',
-    //                   minWidth: 120,
-    //                 },
-    //               },
-    //             }}
-    //           >
-    //             {Object.values(ButtonTypeEnum).map((type) => (
-    //               <MenuItem key={type} value={type}>
-    //                 <Box sx={{ display: 'flex', alignItems: 'center' }}>
-    //                   {ButtonTypeIcons[type]}
-    //                   <Typography variant="body1" sx={{ ml: 1 }}>
-    //                     {ButtonTypeDisplayText[type]}
-    //                   </Typography>
-    //                 </Box>
-    //               </MenuItem>
-    //             ))}
-    //           </Select>
-    //         </FormControl>
-
-    //         {/* Display the button text next to the dropdown */}
-    //         <Typography variant="body1" sx={{ ml: 2 }}>
-    //           {item.text}
-    //         </Typography>
-    //       </Box>
-
-    //       <IconButton sx={{ ml: 'auto' }} onClick={toggleExpand}>
-    //         {isExpanded ? <KeyboardArrowUpIcon /> : <KeyboardArrowDownIcon />}
-    //       </IconButton>
-
-    //       <IconButton color="error" onClick={() => onDelete(item.id)}>
-    //         <DeleteOutlineIcon />
-    //       </IconButton>
-    //     </Box>
-
-    //     {isExpanded && (
-    //       <Box sx={{ mt: 2, ml: 4 }}>
-    //         {isURLType && (
-    //           <>
-    //             <FormControl fullWidth size="small" sx={{ mb: 2 }}>
-    //               <InputLabel id={`subtype-select-${item.id}`}>
-    //                 Button Type
-    //               </InputLabel>
-    //               <Select
-    //                 labelId={`subtype-select-${item.id}`}
-    //                 value={
-    //                   item._metadata?.urlSubType ||
-    //                   ButtonURLSubTypeEnum.VIEW_CATALOGUE
-    //                 }
-    //                 label="Button Type"
-    //                 onChange={handleSubTypeChange}
-    //               >
-    //                 {Object.values(ButtonURLSubTypeEnum).map((subType) => (
-    //                   <MenuItem key={subType} value={subType}>
-    //                     {ButtonURLSubTypeDisplayText[subType]}
-    //                   </MenuItem>
-    //                 ))}
-    //               </Select>
-    //             </FormControl>
-
-    //             {/* Show text field for custom buttons */}
-    //             {isCustomURL && (
-    //               <TextField
-    //                 fullWidth
-    //                 size="small"
-    //                 label="Button Text"
-    //                 value={item?.text}
-    //                 onChange={handleTextChange}
-    //                 sx={{ mb: 2 }}
-    //               />
-    //             )}
-
-    //             {/* URL field - read-only for predefined types, editable for custom */}
-    //             <TextField
-    //               fullWidth
-    //               size="small"
-    //               label="URL"
-    //               value={item.url || ''}
-    //               onChange={handleURLChange}
-    //               disabled={!isCustomURL}
-    //               InputProps={{
-    //                 startAdornment: (
-    //                   <InputAdornment position="start">
-    //                     <LinkIcon fontSize="small" />
-    //                   </InputAdornment>
-    //                 ),
-    //               }}
-    //             />
-    //           </>
-    //         )}
-
-    //         {/* For QUICK_REPLY type */}
-    //         {item.type === ButtonTypeEnum.QUICK_REPLY && (
-    //           <TextField
-    //             fullWidth
-    //             size="small"
-    //             label="Button Text"
-    //             value={item.text}
-    //             onChange={handleTextChange}
-    //           />
-    //         )}
-
-    //         {/* For FLOW type */}
-    //         {item.type === ButtonTypeEnum.FLOW && (
-    //           <TextField
-    //             fullWidth
-    //             size="small"
-    //             label="Button Text"
-    //             value={item.text}
-    //             onChange={handleTextChange}
-    //           />
-    //         )}
-    //       </Box>
-    //     )}
-    //   </Paper>
-    // </Box>
     <div
       ref={setNodeRef}
       style={{
@@ -592,6 +420,9 @@ const SortableItem: React.FC<SortableItemProps> = ({
                   value={item.url || ''}
                   onChange={handleURLChange}
                   disabled={!isCustomURL}
+                  placeholder={
+                    isCustomURL ? 'Please enter your custom url' : undefined
+                  } // Added placeholder
                   InputProps={{
                     startAdornment: (
                       <div
@@ -650,11 +481,15 @@ const ButtonTypeOption = ({
   onSelect,
   onHover,
   disableOption,
+  setShowURLSubTypes,
+  hoveredType,
 }: {
   buttonType: ButtonTypeEnum;
   onSelect: (type: ButtonTypeEnum) => void;
   onHover: (type: ButtonTypeEnum | null) => void;
   disableOption: boolean;
+  setShowURLSubTypes: (showUrlSubType: boolean) => void;
+  hoveredType: ButtonTypeEnum | null;
 }) => {
   const constraints = ButtonTypeConstraints[buttonType];
 
@@ -662,10 +497,17 @@ const ButtonTypeOption = ({
     <ListItem disablePadding sx={{ opacity: disableOption ? 0.5 : 1 }}>
       <ListItemButton
         onClick={() => !disableOption && onSelect(buttonType)}
-        onMouseEnter={() =>
-          buttonType === ButtonTypeEnum.URL && onHover(buttonType)
-        }
-        onMouseLeave={() => onHover(null)}
+        onMouseEnter={() => {
+          buttonType === ButtonTypeEnum.URL && onHover(buttonType);
+          setShowURLSubTypes(true);
+        }}
+        onMouseLeave={() => {
+          onHover(null);
+          // Delay closing to allow for hover transitions
+          setTimeout(() => {
+            if (!hoveredType) setShowURLSubTypes(false);
+          }, 100);
+        }}
         disabled={disableOption}
         sx={{
           py: 2,
@@ -733,9 +575,9 @@ export const DraggableButtonList: React.FC<DraggableButtonListProps> = ({
   }, {} as Record<ButtonTypeEnum, number>);
 
   const uiItems = useMemo<UIButtonType[]>(() => {
-    return items.map((item) => ({
+    return items.map((item, index) => ({
       ...item,
-      id: item._metadata?.urlSubType || crypto.randomUUID(),
+      id: index.toString(),
       _metadata: {
         ...item._metadata,
         isExpanded: item._metadata?.isExpanded ?? true,
@@ -773,6 +615,17 @@ export const DraggableButtonList: React.FC<DraggableButtonListProps> = ({
     id: string,
     updatedProperties: Partial<UIButtonType>
   ) => {
+    // Check for duplicate subtypes
+    if (updatedProperties._metadata?.urlSubType) {
+      const duplicate = uiItems.some(
+        (item) =>
+          item.id !== id &&
+          item._metadata?.urlSubType ===
+            updatedProperties?._metadata?.urlSubType
+      );
+      if (duplicate) return;
+    }
+
     const newUIItems = uiItems.map((item) =>
       item.id === id ? { ...item, ...updatedProperties } : item
     );
@@ -809,12 +662,19 @@ export const DraggableButtonList: React.FC<DraggableButtonListProps> = ({
 
   // function to handle mouse leave from the main popover
   const handleMainPopoverMouseLeave = () => {
-    // Don't immediately hide the URL subtypes
-    setHoveredType(null);
+    // Only hide if not hovering over subtype popper
+    if (!showURLSubTypes) {
+      setHoveredType(null);
+      setShowURLSubTypes(false);
+    }
   };
 
   // Add a new button of the selected subtype
   const handleAddURLSubType = (subType: ButtonURLSubTypeEnum) => {
+    // Check if subtype already exists
+    const exists = items.some((item) => item._metadata?.urlSubType === subType);
+    if (exists) return;
+
     const newId = `url-${Date.now()}`;
     const newItem = {
       id: newId,
@@ -896,7 +756,7 @@ export const DraggableButtonList: React.FC<DraggableButtonListProps> = ({
                 horizontal: 'left',
               }}
               transformOrigin={{
-                vertical: 'top',
+                vertical: 'top', // Changed from 'top' to align with secondary popper
                 horizontal: 'left',
               }}
               sx={{
@@ -916,6 +776,8 @@ export const DraggableButtonList: React.FC<DraggableButtonListProps> = ({
                   onSelect={handleAddButtonType}
                   onHover={handleButtonTypeHover}
                   disableOption={isButtonTypeLimitReached(type)}
+                  setShowURLSubTypes={setShowURLSubTypes}
+                  hoveredType={hoveredType}
                 />
               ))}
             </Popover>
@@ -929,11 +791,22 @@ export const DraggableButtonList: React.FC<DraggableButtonListProps> = ({
                 {
                   name: 'offset',
                   options: {
-                    offset: [10, 0],
+                    offset: [0, -32],
+                  },
+                },
+                {
+                  name: 'preventOverflow',
+                  options: {
+                    padding: 8,
                   },
                 },
               ]}
-              sx={{ zIndex: 1301 }}
+              sx={{
+                zIndex: 1301,
+                '&:hover': {
+                  visibility: 'visible !important', // Keep visible on hover
+                },
+              }}
             >
               <Paper
                 elevation={3}

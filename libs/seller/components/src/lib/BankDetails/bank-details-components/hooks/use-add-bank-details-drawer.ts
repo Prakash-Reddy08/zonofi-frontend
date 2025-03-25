@@ -16,6 +16,8 @@ import {
   BankDetails,
   BankDetailsState,
   CFAOption,
+  ToastMsg,
+  ToastType,
   UpiIds,
   ValidationResult,
 } from '../common/interface';
@@ -134,6 +136,13 @@ export const useAddBankDetailsDrawer = ({
     useState<boolean>(false);
   const [isPaymentRemindersChecked, setIsPaymentRemindersChecked] =
     useState<boolean>(false);
+  const [toastMsg, setToastMsg] = useState<ToastMsg>({
+    toast: false,
+    toastType: ToastType.WARNING,
+    title: '',
+    msg: '',
+    extraComponents: null,
+  });
 
   const uploadFileToS3 = async (id: string) => {
     try {
@@ -202,17 +211,17 @@ export const useAddBankDetailsDrawer = ({
 
     if (bankDetailsState.addUpiIdDrawerOpen) {
       if (
-        bankDetailsState.addBankDetailsData.notificationType ===
+        bankDetailsState.addUpiIdsData.notificationType ===
         PaymentNotificationtype.GeneratePaymentNotification
       ) {
         handleUpiIdsChange('notificationType', null);
       } else if (
-        bankDetailsState.addBankDetailsData.notificationType ===
+        bankDetailsState.addUpiIdsData.notificationType ===
         PaymentNotificationtype.PaymentReminders
       ) {
         handleUpiIdsChange('notificationType', PaymentNotificationtype.All);
       } else if (
-        bankDetailsState.addBankDetailsData.notificationType ===
+        bankDetailsState.addUpiIdsData.notificationType ===
         PaymentNotificationtype.All
       ) {
         handleUpiIdsChange(
@@ -263,17 +272,17 @@ export const useAddBankDetailsDrawer = ({
 
     if (bankDetailsState.addUpiIdDrawerOpen) {
       if (
-        bankDetailsState.addBankDetailsData.notificationType ===
+        bankDetailsState.addUpiIdsData.notificationType ===
         PaymentNotificationtype.PaymentReminders
       ) {
         handleUpiIdsChange('notificationType', null);
       } else if (
-        bankDetailsState.addBankDetailsData.notificationType ===
+        bankDetailsState.addUpiIdsData.notificationType ===
         PaymentNotificationtype.GeneratePaymentNotification
       ) {
         handleUpiIdsChange('notificationType', PaymentNotificationtype.All);
       } else if (
-        bankDetailsState.addBankDetailsData.notificationType ===
+        bankDetailsState.addUpiIdsData.notificationType ===
         PaymentNotificationtype.All
       ) {
         handleUpiIdsChange(
@@ -321,6 +330,7 @@ export const useAddBankDetailsDrawer = ({
       addBankAccountDrawerOpen: true,
       addUpiIdDrawerOpen: false,
       isDropdownOpen: false,
+      addUpiIdsData: addUpiIdsDataInitialState,
     });
     setSelectedItem('Bank Account');
   }, [onDetailsChange]);
@@ -330,6 +340,7 @@ export const useAddBankDetailsDrawer = ({
       addUpiIdDrawerOpen: true,
       addBankAccountDrawerOpen: false,
       isDropdownOpen: false,
+      addBankDetailsData: addBankDetailsDataInitialState,
     });
     setSelectedItem('UPI ID');
   }, [onDetailsChange]);
@@ -501,9 +512,9 @@ export const useAddBankDetailsDrawer = ({
               upiAccountHolderName:
                 bankDetailsState.addUpiIdsData.upiHolderName,
               // isDefault: bankDetailsState.addUpiIdsData.isDefaultUpi,
-              cfaCode: bankDetailsState.addBankDetailsData.cfa.name,
+              cfaCode: bankDetailsState.addUpiIdsData.cfa.name,
               paymentNotificationtype:
-                bankDetailsState.addBankDetailsData.notificationType,
+                bankDetailsState.addUpiIdsData.notificationType,
             },
             params: { sellerWorkspaceId: workspaceId },
           }).unwrap();
@@ -538,9 +549,9 @@ export const useAddBankDetailsDrawer = ({
               upiAccountHolderName:
                 bankDetailsState.addUpiIdsData.upiHolderName,
               // isDefault: bankDetailsState.addUpiIdsData.isDefaultUpi,
-              cfaCode: bankDetailsState.addBankDetailsData.cfa.name,
+              cfaCode: bankDetailsState.addUpiIdsData.cfa.name,
               paymentNotificationtype:
-                bankDetailsState.addBankDetailsData.notificationType,
+                bankDetailsState.addUpiIdsData.notificationType,
               createdBy: userId,
             },
             params: { sellerWorkspaceId: workspaceId },
@@ -586,10 +597,6 @@ export const useAddBankDetailsDrawer = ({
   useEffect(() => {
     getCFAList();
   }, [getCFAList, workspaceId]);
-
-  useEffect(() => {
-    console.log('bankDetailsState: ', bankDetailsState);
-  }, [bankDetailsState]);
 
   useEffect(() => {
     if (cfaResponse?.isSuccess) {
@@ -710,13 +717,23 @@ export const useAddBankDetailsDrawer = ({
       onSubmit();
       closeDrawer();
       onCloseAddBankDetailsDrawer();
+    } else if (
+      createBankAccountRes?.isError ||
+      createBankAccountRes?.isSuccess
+    ) {
+      setToastMsg({
+        toast: true,
+        toastType: ToastType.ERROR,
+        msg: (createBankAccountRes?.error as any)?.data?.message,
+        title: 'Error',
+      });
     }
   }, [createBankAccountRes, editDetails]);
 
   useEffect(() => {
     if (createUpiIdRes?.isSuccess) {
       uploadFileToS3(createUpiIdRes?.data?.id);
-      setSuccessToast?.({
+      setSuccessToast({
         toastMessage: editDetails?.id
           ? 'UPI ID Updated Successfully'
           : 'UPI ID Added Successfully',
@@ -725,6 +742,13 @@ export const useAddBankDetailsDrawer = ({
       onSubmit();
       closeDrawer();
       onCloseAddBankDetailsDrawer();
+    } else if (createUpiIdRes?.isError || createUpiIdRes?.isSuccess) {
+      setToastMsg({
+        toast: true,
+        toastType: ToastType.ERROR,
+        msg: 'Cannot apply settings',
+        title: 'Error',
+      });
     }
   }, [createUpiIdRes, editDetails]);
 
@@ -794,5 +818,7 @@ export const useAddBankDetailsDrawer = ({
     cfaOptions,
     selectedCfaOption,
     setSelectedCfaOption,
+    setToastMsg,
+    toastMsg,
   };
 };

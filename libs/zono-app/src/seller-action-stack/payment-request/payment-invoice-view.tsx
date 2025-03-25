@@ -77,7 +77,7 @@ export const PaymentInvoiceView: React.FC<PaymentInvoiceViewProps> = ({
     }).finally(() => {
       setLoading(false);
     });
-  }, [screen, pageNo, selectedPrincipal, workspaceId, channel, fetchInvoice]);
+  }, [screen, pageNo, channel]);
 
   useEffect(() => {
     setLoading(true);

@@ -57,6 +57,7 @@ import {
 import PlusIconBlack from './svgs/plusIconBlack.svg';
 import CaretDownIcon from './svgs/carretDownIcon.svg';
 import DocIcon from './svgs/doc-icon.svg';
+import { ReactComponent as DocIconComp } from './svgs/doc-icon.svg';
 import UploadIcon from './svgs/upload-icon.svg';
 import DeleteIcon from './svgs/delete-icon.svg';
 import DeleteIconRed from './svgs/delete-icon-red.svg';
@@ -414,6 +415,7 @@ import PriceList from './svgs/price-list.svg';
 import { ReactComponent as External_Link } from './svgs/External_Link.svg';
 import { ReactComponent as link_url } from './svgs/link_url.svg';
 import FileUploadImage from './pngs/file_upload.png';
+import TemplateMangerBackground from './pngs/TemplateManagerBackground.png';
 import CheckWhiteIcon from './svgs/check_white.svg';
 
 export const SHARED_PNGS = {
@@ -432,6 +434,7 @@ export const SHARED_PNGS = {
   BankAvatar,
   QRAvatar,
   FileUploadImage,
+  TemplateMangerBackground,
 };
 
 export const SHARED_SVGS = {
@@ -473,6 +476,7 @@ export const SHARED_SVGS = {
   EnableIcon,
   DisableIcon,
   DocumentColor,
+  DocIconComp: DocIconComp,
   DownloadComponent,
   // DownloadOutlineIcon,
   KebabMenu: KebabMenu,

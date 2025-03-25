@@ -23,11 +23,11 @@ export const Companies: React.FC = () => {
 
   return (
     <div className="companies">
-      {showSyncConfirmation && (
+      {showSyncConfirmation.open && (
         <WarningModal
           message={'This is a different company. Would you like to proceed with the sync?'}
           onConfirm={() => confirmCompany(checkCompanyGUID)} 
-          onCancel={() => setShowSyncConfirmation(false)}
+          onCancel={() => setShowSyncConfirmation({ open: false, type: 'order' })}
         />
       )}
 

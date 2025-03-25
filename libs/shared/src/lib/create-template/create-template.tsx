@@ -8,15 +8,24 @@ import {
   updateTemplateLanguage,
   updateTemplateName,
 } from '@zonofi/seller-rtk-store';
+import { useNavigate } from 'react-router-dom';
+import { ALL_ROUTES } from '../routes';
 
 interface CreateTemplateProps {
   setInitialJson?: (json: any) => void;
   setWhatsappTemplateDrawer?: any;
+  pageNo: string;
+  pageSize: string;
+  wabaId: string;
 }
 export const CreateTemplate: React.FC<CreateTemplateProps> = ({
   setInitialJson,
   setWhatsappTemplateDrawer,
+  pageNo,
+  pageSize,
+  wabaId,
 }) => {
+  const navigate = useNavigate();
   return (
     <div
       className="whatsapp-add-template"
@@ -38,6 +47,9 @@ export const CreateTemplate: React.FC<CreateTemplateProps> = ({
           open: true,
           screen: 'add',
         });
+        navigate(
+          `template-manager?templateId=${''}&wabaId=${wabaId}&pageNo=${pageNo}&pageSize=${pageSize}&screen=${'add'}&platformFlag=1`
+        );
       }}
     >
       <img src={SHARED_SVGS.AddCircle} alt="plus icon" width={20} height={20} />

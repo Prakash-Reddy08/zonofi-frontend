@@ -1,9 +1,3 @@
-import {
-  AnimatedSearchBar,
-  Strings,
-  colors,
-  globalStyles,
-} from '@zonofi/zono-app';
 import React from 'react';
 import {
   View,
@@ -13,6 +7,9 @@ import {
   ViewStyle,
 } from 'react-native';
 import { Divider } from 'react-native-paper';
+import { Strings } from '../constants';
+import { colors, globalStyles } from '../styles';
+import { AnimatedSearchBar } from '../common';
 
 interface AddCustomerHeaderProps {
   mainTitle: string;

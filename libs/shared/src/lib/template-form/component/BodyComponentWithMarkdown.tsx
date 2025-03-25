@@ -16,8 +16,8 @@ import { highlight, useOuterClick } from '../../helpers';
 
 // Sample variable options - you can replace this with your actual data
 const variableOptions = [
-  { name: 'Custom Contact Name', value: 'custom_contact_name' },
-  { name: 'Custom Firm Name', value: 'custom_firm_name' },
+  { name: 'Customer Contact Name', value: 'customer_contact_name' },
+  { name: 'Customer Firm Name', value: 'customer_firm_name' },
   { name: 'Seller Firm Name', value: 'seller_firm_name' },
   { name: 'Seller Waba Name', value: 'seller_waba_name' },
   { name: 'Seller WABA link', value: 'seller_waba_link' },
@@ -388,7 +388,11 @@ export const BodyComponentWithMarkdown: React.FC<{
           >
             <div
               className="formatting-buttons"
-              onClick={() => applyFormatting('bold')}
+              onClick={(e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                applyFormatting('bold');
+              }}
               style={{
                 ...(isComponentDisabled ? { cursor: 'not-allowed' } : {}),
               }}
@@ -822,10 +826,14 @@ export const BodyComponentWithMarkdown: React.FC<{
                 onKeyUp={updateHeights}
                 value={markdownValue}
                 onFocus={() => setIsFocused(true)}
-                onBlur={() => setIsFocused(false)}
+                // onBlur={() => setIsFocused(false)}
                 disabled={isComponentDisabled || markdownValue?.length > 1024}
-                placeholder={`Enter text in ${
-                  templateLanguage === 'en' ? 'english' : 'hindi'
+                placeholder={`Enter text ${
+                  templateLanguage === 'en'
+                    ? 'in english'
+                    : templateLanguage === 'hi'
+                    ? 'in hindi'
+                    : ''
                 }`}
               />
             </div>
@@ -997,6 +1005,17 @@ export const BodyComponentWithMarkdown: React.FC<{
         }}
       >
         <List sx={{ width: 300, maxHeight: 300, overflow: 'auto' }}>
+          <ListItem
+            style={{
+              fontSize: '12px',
+              lineHeight: '16px',
+              color: '#8c8c8c',
+              letterSpacing: '4%',
+            }}
+            className="primary-font-regular"
+          >
+            {(variableOptions || [])?.length} Variables
+          </ListItem>
           {variableOptions?.map((option) => (
             <ListItem
               component="button"
@@ -1005,7 +1024,10 @@ export const BodyComponentWithMarkdown: React.FC<{
                 handleVariableSelection(option?.name, option?.value)
               }
             >
-              <ListItemText primary={option?.name} secondary={option?.value} />
+              <ListItemText
+                primary={option?.name}
+                secondary={`{{${option?.value}}}`}
+              />
             </ListItem>
           ))}
         </List>
