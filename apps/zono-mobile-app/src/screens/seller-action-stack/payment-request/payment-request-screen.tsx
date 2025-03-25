@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useCallback, useMemo, useState } from 'react';
 import { View } from 'react-native';
 import {
   FromInvoicesRequestView,
@@ -11,7 +11,7 @@ import {
   globalStyles,
   SellerActionStackNavProps,
 } from '@zonofi/zono-app';
-import { getCurrentChannel, store } from '@zonofi/seller-rtk-store';
+import { getCurrentChannel, store, Location } from '@zonofi/seller-rtk-store';
 
 export const PaymentRequestScreen: React.FC<
   SellerActionStackNavProps<'PaymentRequestScreen'>
@@ -41,14 +41,23 @@ export const PaymentRequestScreen: React.FC<
     isSelected: option.id === selectedTabId,
   }));
 
+  const handleContinuePress = useCallback((items: Location[]) => {
+    setSelectedTabId(PaymentTabOptions.REQUEST);
+  }, []);
+  
   const tabViews = useMemo(
     () => ({
       [PaymentTabOptions.REQUEST]: <PaymentRequestView key="payment" />,
-      [PaymentTabOptions.INVOICE]: <FromInvoicesRequestView key="invoices" />,
+      [PaymentTabOptions.INVOICE]: (
+        <FromInvoicesRequestView
+          key="invoices"
+          handleContinuePress={handleContinuePress}
+        />
+      ),
     }),
-    []
+    [handleContinuePress]
   );
-
+  
   return (
     <View
       style={[

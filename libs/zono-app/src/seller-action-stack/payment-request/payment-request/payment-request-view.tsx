@@ -84,6 +84,7 @@ export const PaymentRequestView: React.FC<PaymentRequestViewProps> = () => {
       <ScrollView
         showsVerticalScrollIndicator={false}
         contentContainerStyle={[globalStyles.pB80]}
+        keyboardShouldPersistTaps="handled"
       >
         <SectionHeader
           title={Strings.AMOUNT_TO_BE_RECEIVED}
@@ -117,7 +118,12 @@ export const PaymentRequestView: React.FC<PaymentRequestViewProps> = () => {
           onPress={onSendPaymentRequest}
           text={Strings.SEND_PAYMENT_REQUEST}
           gradientColor={Object.values(colors['lightTheme'].secondaryGradient)}
-          disabled={false}
+          disabled={
+            state.amount.trim() === '' ||
+            state.notes.trim() === '' ||
+            Object.keys(selectedMethods).length === 0 ||
+            Object.values(selectedMethods).every((val) => val === null)
+          }
           isLoading={false}
         />
       </View>

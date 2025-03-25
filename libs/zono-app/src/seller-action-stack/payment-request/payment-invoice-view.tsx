@@ -21,6 +21,7 @@ import { globalStyles } from '../../styles';
 import { EmptyStateView, ListShimmerLoader } from '../../common';
 import { SVGS } from '../../assets';
 import { Strings } from '../../constants';
+import { useFocusEffect } from '@react-navigation/native';
 
 interface PaymentInvoiceViewProps {
   dateRange?: DateRangeInString;
@@ -78,20 +79,22 @@ export const PaymentInvoiceView: React.FC<PaymentInvoiceViewProps> = ({
     });
   }, [screen, pageNo]);
 
-  useEffect(() => {
-    setLoading(true);
-    if (searchKey && searchKey?.length > 2) {
-      fetchInvoice({
-        workspaceId: selectedPrincipal?.principalWorkspaceId || workspaceId,
-        inviteId: channel?.customerId,
-        searchKey: searchKey,
-      }).finally(() => {
-        setLoading(false);
-      });
-    } else {
-      fetchInvoiceList();
-    }
-  }, [dateRange, pageNo, searchKey]);
+  useFocusEffect(
+    useCallback(() => {
+      setLoading(true);
+      if (searchKey && searchKey?.length > 2) {
+        fetchInvoice({
+          workspaceId: selectedPrincipal?.principalWorkspaceId || workspaceId,
+          inviteId: channel?.customerId,
+          searchKey: searchKey,
+        }).finally(() => {
+          setLoading(false);
+        });
+      } else {
+        fetchInvoiceList();
+      }
+    }, [dateRange, pageNo, searchKey])
+  );
 
   useEffect(() => {
     resetPageNo();
