@@ -42,7 +42,7 @@ export const MapView = ({
         <GoogleMap
           mapContainerStyle={containerStyle}
           zoom={5}
-          center={ZotokLocation}
+          center={latLngData[0]?.latAndLng ?? ZotokLocation}
           onLoad={onLoad as (mapInstance: google.maps.Map) => void}
           onUnmount={onUnmount}
           options={mapOptions}
