@@ -1,112 +1,72 @@
-import React, { useCallback, useMemo } from 'react';
-import { View, Animated as RNAnimated } from 'react-native';
+import React, { useMemo, useState } from 'react';
+import { View } from 'react-native';
 import {
-  ACTUAL_WIDTH,
   FromInvoicesRequestView,
   PaymentRequestView,
+  PaymentTabOptions,
+  SelectionTabs,
   Strings,
-  TabView,
-  ZONOAPPROUTES,
+  TopHeader,
   colors,
   globalStyles,
+  SellerActionStackNavProps,
 } from '@zonofi/zono-app';
 import { getCurrentChannel, store } from '@zonofi/seller-rtk-store';
-import { SellerActionStackNavProps } from '@zonofi/zono-app';
-
-// Constants for styling
-const SLIDER_MARGIN = 25;
-const SLIDER_HEIGHT = 36;
-const SAFE_MARGINS = SLIDER_MARGIN * 2;
 
 export const PaymentRequestScreen: React.FC<
   SellerActionStackNavProps<'PaymentRequestScreen'>
 > = ({ navigation, route }) => {
-  const headerTransparentOnScroll = new RNAnimated.Value(0);
   const channel = getCurrentChannel(store.getState());
   const { channelName } = channel || {};
 
-  //@ts-ignore
-  const initialPage = route?.params?.initialPage ?? 0;
+  const onGoBack = () => {
+    navigation.canGoBack() && navigation.goBack();
+  };
 
-  const firmList = useMemo(
-    () => [
-      { key: 'first', title: 'Request' },
-      { key: 'second', title: 'From Invoices' },
-    ],
-    []
+  const TAB_CONFIG = [
+    { id: PaymentTabOptions.REQUEST, title: Strings.REQUEST },
+    { id: PaymentTabOptions.INVOICE, title: Strings.INVOICE },
+  ] as const;
+
+  const [selectedTabId, setSelectedTabId] = useState<PaymentTabOptions>(
+    PaymentTabOptions.REQUEST
   );
 
-  const FirstRoute = useCallback(() => {
-    return (
-      <PaymentRequestView
-        onAddNewQRPress={() => {
-          //@ts-ignore
-          navigation.navigate(ZONOAPPROUTES.PAYMENT_ADD_QR_SCREEN);
-        }}
-        screen={'paymentview'}
-      />
-    );
-  }, []);
+  const tabs = useMemo(
+    () =>
+      TAB_CONFIG.map((option) => ({
+        ...option,
+        isSelected: option.id === selectedTabId,
+      })),
+    [selectedTabId]
+  );
 
-  const SecondRoute = useCallback(() => {
-    return <FromInvoicesRequestView />;
-  }, []);
-
-  const renderFirm = useCallback(
-    (route: { key: string }) => {
-      switch (route.key) {
-        case 'first':
-          return <FirstRoute />;
-        case 'second':
-          return <SecondRoute />;
-        default:
-          return null;
-      }
-    },
-    [FirstRoute, SecondRoute]
+  const tabViews = useMemo(
+    () => ({
+      [PaymentTabOptions.REQUEST]: <PaymentRequestView key="payment" />,
+      [PaymentTabOptions.INVOICE]: <FromInvoicesRequestView key="invoices" />,
+    }),
+    []
   );
 
   return (
     <View
       style={[
         globalStyles.flex1,
-        {
-          backgroundColor: colors['lightTheme'].red,
-        },
+        { backgroundColor: colors['lightTheme'].cloudedPearl },
       ]}
     >
-      <TabView
-        currScreenName={ZONOAPPROUTES.PAYMENT_REQUEST_SCREEN}
-        SceneList={firmList}
-        renderScene={renderFirm}
-        tabBarConfig={{
-          height: SLIDER_HEIGHT,
-          safeMargins: SAFE_MARGINS,
-          tabContainerStyle: { marginTop: 20 },
-          tabsTextColor:
-            colors['lightTheme'].screenTabHeaderColors.tabsTextColor,
-          tabSliderTextColor:
-            colors['lightTheme'].screenTabHeaderColors.tabSliderTextColor,
-          tabViewBackgroundColor:
-            colors['lightTheme'].screenTabHeaderColors.tabViewBackgroundColor,
-          tabSliderBackgroundColor:
-            colors['lightTheme'].screenTabHeaderColors.tabSliderBackgroundColor,
-          tabViewTextColor:
-            colors['lightTheme'].screenTabHeaderColors.tabViewTextColor,
-          internalItemPaddingHorizontal: 20,
-          showHeader: true,
-        }}
-        headerProps={{
-          headerText: Strings.PAYMENT_REQUEST,
-          showNavigator: true,
-          headerTextWidth: ACTUAL_WIDTH * 0.7,
-          subHeaderText: `${Strings.THREADS} / ${channelName}` || '',
-        }}
-        viewBackgroundColor={colors['lightTheme'].background}
-        headerTransparentOnScroll={headerTransparentOnScroll}
-        scrollEnabled={false}
-        initialPagePosition={initialPage}
+      <TopHeader
+        headerText={Strings.PAYMENT_REQUEST}
+        onGoBack={onGoBack}
+        subHeaderText={`${Strings.THREADS} / ${channelName}`}
       />
+      <SelectionTabs
+        selectionTabs={tabs}
+        onSelectedTabPress={(item) => setSelectedTabId(item.id)}
+        tabStyle={{ paddingHorizontal: 65 }}
+      />
+      {tabViews[selectedTabId]}
     </View>
   );
 };

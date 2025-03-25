@@ -1,6 +1,7 @@
+import { useMemo } from 'react';
+import { TouchableOpacity, View } from 'react-native';
 import { PaymentMethodType } from '@zonofi/seller-rtk-store';
 import { SVGS } from '../../../assets';
-import { TouchableOpacity, View } from 'react-native';
 import { colors, globalStyles } from '../../../styles';
 import { Divider, Text } from '../../../common';
 import { Image } from 'react-native';
@@ -10,135 +11,95 @@ import { upperCase } from 'lodash';
 export interface PaymentMethodCardInterface {
   item: PaymentMethodType;
   isLast?: boolean;
+  onPress: (item: PaymentMethodType) => void;
 }
 
 export const PaymentMethodCard: React.FC<PaymentMethodCardInterface> = (
   props
 ) => {
-  const { item, isLast = false } = props;
+  const { item, isLast = false, onPress } = props;
+  const isUPI = useMemo(() => item?.type === 'upi', [item?.type]);
+
+  const paymentConfig = useMemo(
+    () => ({
+      upi: {
+        icon: (
+          <Image
+            source={{ uri: item?.qrCodeUrl }}
+            style={{ width: 42, height: 42 }}
+            resizeMode="cover"
+          />
+        ),
+        title: 'UPI',
+        name: item?.upiAccountHolderName,
+        subText: item?.upiId,
+      },
+      bank: {
+        icon: <SVGS.BankIcon />,
+        title: upperCase(item?.bankName),
+        name: item?.accountHolderName,
+        subText: `**********${item?.accountNumber?.slice(-4)} ${
+          Strings.DOT_SEPERATOR_M
+        } ${item?.ifscCode}`,
+      },
+    }),
+    [item]
+  );
+
+  const { icon, title, name, subText } = paymentConfig[isUPI ? 'upi' : 'bank'];
+
   return (
     <View>
-      {item?.type === 'upi' ? (
-        <TouchableOpacity
+      <TouchableOpacity
+        style={[
+          globalStyles.flexRowAlCenter,
+          globalStyles.mV12,
+          globalStyles.pH16,
+        ]}
+        activeOpacity={0.7}
+        onPress={() => onPress(item)}
+      >
+        <SVGS.UnselectedCheck />
+        <View
           style={[
-            globalStyles.flexRowAlCenter,
-            globalStyles.mV12,
-            globalStyles.pH16,
+            globalStyles.pV7,
+            isUPI ? globalStyles.pH7 : globalStyles.pH8,
+            globalStyles.borderRd6,
+            globalStyles.mL8,
+            globalStyles.mR12,
+            { backgroundColor: colors['lightTheme'].snowColor },
           ]}
-          activeOpacity={0.7}
         >
-          <SVGS.UnselectedCheck />
-          <View
+          {icon}
+        </View>
+        <View>
+          <Text
             style={[
-              globalStyles.p6,
-              globalStyles.borderRd6,
-              globalStyles.mL8,
-              globalStyles.mR12,
-              { backgroundColor: colors['lightTheme'].snowColor },
+              globalStyles.ttHovesRegular12,
+              { color: colors['lightTheme'].davysGrey },
             ]}
           >
-            <Image
-              source={{ uri: item?.qrCodeUrl }}
-              style={{ width: 42, height: 42 }}
-              resizeMode={'cover'}
-            />
-          </View>
-          <View>
-            <Text
-              style={[
-                globalStyles.ttHovesRegular12,
-                { color: colors['lightTheme'].davysGrey },
-              ]}
-            >
-              {'UPI'}
-            </Text>
-            <Text
-              style={[
-                globalStyles.ttHovesMedium16,
-                { color: colors['lightTheme'].black },
-              ]}
-            >
-              {item?.upiAccountHolderName}
-            </Text>
-            <Text
-              style={[
-                globalStyles.ttHovesRegular12,
-                { color: colors['lightTheme'].davysGrey },
-              ]}
-            >
-              {item?.upiId}
-            </Text>
-          </View>
-        </TouchableOpacity>
-      ) : (
-        <TouchableOpacity
-          style={[
-            globalStyles.flexRowAlCenter,
-            globalStyles.mV12,
-            globalStyles.pH16,
-          ]}
-          activeOpacity={0.7}
-        >
-          <SVGS.UnselectedCheck />
-          <View
+            {title}
+          </Text>
+          <Text
             style={[
-              globalStyles.p7,
-              globalStyles.borderRd6,
-              globalStyles.mL8,
-              globalStyles.mR12,
-              { backgroundColor: colors['lightTheme'].snowColor },
+              globalStyles.ttHovesMedium16,
+              { color: colors['lightTheme'].black },
             ]}
           >
-            <SVGS.BankIcon />
-          </View>
+            {name}
+          </Text>
+          <Text
+            style={[
+              globalStyles.ttHovesRegular12,
+              { color: colors['lightTheme'].davysGrey },
+            ]}
+          >
+            {subText}
+          </Text>
+        </View>
+      </TouchableOpacity>
 
-          <View>
-            <Text
-              style={[
-                globalStyles.ttHovesRegular12,
-                { color: colors['lightTheme'].davysGrey },
-              ]}
-            >
-              {upperCase(item?.bankName)}
-            </Text>
-            <Text
-              style={[
-                globalStyles.ttHovesMedium16,
-                { color: colors['lightTheme'].black },
-              ]}
-            >
-              {item?.accountHolderName}
-            </Text>
-            <View style={[globalStyles.flexRowAlCenterJcCenter]}>
-              <Text
-                style={[
-                  globalStyles.ttHovesRegular12,
-                  { color: colors['lightTheme'].davysGrey },
-                ]}
-              >
-                {`**********${item.accountNumber.slice(-4)}`}
-              </Text>
-              <Text
-                style={[
-                  globalStyles.ttHovesRegular12,
-                  globalStyles.mH2,
-                  { color: colors['lightTheme'].davysGrey },
-                ]}
-              >
-                {Strings.DOT_SEPERATOR_M}
-              </Text>
-              <Text
-                style={[
-                  globalStyles.ttHovesRegular12,
-                  { color: colors['lightTheme'].davysGrey },
-                ]}
-              >
-                {item?.ifscCode}
-              </Text>
-            </View>
-          </View>
-        </TouchableOpacity>
-      )}
       {!isLast && (
         <Divider
           style={{
