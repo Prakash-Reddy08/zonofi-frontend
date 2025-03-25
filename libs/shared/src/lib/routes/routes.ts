@@ -396,6 +396,10 @@ export const ALL_ROUTES: any = {
     path: '/admin/whatsapp/template',
     permissions: [],
   },
+  WHATSAPP_TEMPLATE_MANAGER: {
+    path: '/admin/whatsapp/template/template-manager', // Relative to parent route
+    permissions: [],
+  },
 };
 
 export const CUSTOMER_COMMERCE_APP_ROUTES = {

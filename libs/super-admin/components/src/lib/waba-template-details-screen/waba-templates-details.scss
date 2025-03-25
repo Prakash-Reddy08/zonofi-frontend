@@ -345,9 +345,9 @@
           height: 100%;
 
           .head_sec {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
+            // display: flex;
+            // justify-content: space-between;
+            // align-items: center;
 
             .last_info {
               color: #8c8c8c;
@@ -356,19 +356,19 @@
           }
 
           .details_sec {
-            display: flex;
-            flex-direction: column;
-            flex: 1;
-            height: 100%;
-            overflow-y: auto;
-            border: 1px solid #d9d9d9;
-            border-radius: 6px;
-            padding: 8px 0 0;
-            margin: 8px 0 0;
+            // display: flex;
+            // flex-direction: column;
+            // flex: 1;
+            // height: 100%;
+            // overflow-y: auto;
+            // border: 1px solid #d9d9d9;
+            // border-radius: 6px;
+            // padding: 8px 0 0;
+            // margin: 8px 0 0;
 
-            .jer-editor-container {
-              font-size: 14px;
-              font-family: Segoe-UI !important;
+            // .jer-editor-container {
+            //   font-size: 14px;
+            //   font-family: Segoe-UI !important;
 
               textarea {
                 width: 500px;
@@ -378,11 +378,11 @@
             }
 
             .ft_sec {
-              padding: 4px 8px;
-              background-color: #f0f0f0;
-              text-align: right;
-              color: #454545;
-              font-size: 12px;
+              // padding: 4px 8px;
+              // background-color: #f0f0f0;
+              // text-align: right;
+              // color: #454545;
+              // font-size: 12px;
             }
           }
         }

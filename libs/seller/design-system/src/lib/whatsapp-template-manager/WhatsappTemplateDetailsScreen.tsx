@@ -57,12 +57,8 @@ export const WhatsappTemplateDetailsScreen: React.FC = () => {
     searchTemplateApiResponse,
     selectedTab,
     setSelectedTab,
-    templateDetails,
-    setTemplateDetails,
     handleGetTemplateList,
-    templateCustom,
     templateCustomResponse,
-    templateItemData,
     getStatusLabel,
     getColor,
     workspaceId,
@@ -71,8 +67,6 @@ export const WhatsappTemplateDetailsScreen: React.FC = () => {
     updatedDate,
     navgiteToWhatsapp,
     tableData,
-    setTableData,
-    setWabaTemplateList,
   } = useWhatsappTemplate();
 
   const appliedFilters = useAppSelector(getAppliedFilters);
@@ -408,6 +402,9 @@ export const WhatsappTemplateDetailsScreen: React.FC = () => {
                       <CreateTemplate
                         setInitialJson={setInitialJson}
                         setWhatsappTemplateDrawer={setWhatsappTemplateDrawer}
+                        pageNo={pageNo.toString()}
+                        pageSize={pageSize.toString()}
+                        wabaId={id || ''}
                       />,
                     ]
                   : []
@@ -435,7 +432,7 @@ export const WhatsappTemplateDetailsScreen: React.FC = () => {
             )}
           </div>
         </LinearGradientCard>
-        <WabaTemplateDetails
+        {/* <WabaTemplateDetails
           whatsappTemplateDrawer={whatsappTemplateDrawer}
           setWhatsappTemplateDrawer={setWhatsappTemplateDrawer}
           initialJson={initialJson}
@@ -449,7 +446,7 @@ export const WhatsappTemplateDetailsScreen: React.FC = () => {
           wabaUser={wabaTemplateList?.displayName}
           uploadedFile={uploadedFile}
           setUploadedFile={setUploadedFile}
-        />
+        /> */}
       </div>
       <Toast
         open={toastMsg.toast}
