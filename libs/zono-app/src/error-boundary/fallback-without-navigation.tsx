@@ -2,17 +2,15 @@ import React from 'react';
 import { View, Text, TouchableOpacity } from 'react-native';
 import RNExitApp from 'react-native-exit-app';
 import { colors, globalStyles } from '../styles';
-import { useNavigation } from '@react-navigation/native';
+import { FallbackComponentProps } from './fallback-component';
 
-export const FallbackWithNavigation: React.FC = () => {
-  const navigation = useNavigation();
-
+export const FallbackWithoutNavigation: React.FC<FallbackComponentProps> = ({
+  error,
+  resetError,
+}) => {
   const handleExitApp = () => {
+    resetError();
     RNExitApp.exitApp();
-  };
-
-  const handleGoBack = () => {
-    navigation.canGoBack() && navigation.goBack();
   };
 
   return (
@@ -20,6 +18,7 @@ export const FallbackWithNavigation: React.FC = () => {
       style={[
         globalStyles.flex1,
         globalStyles.alCentJcCenter,
+        globalStyles.pH16,
         {
           backgroundColor: colors['lightTheme'].green10,
         },
@@ -38,19 +37,18 @@ export const FallbackWithNavigation: React.FC = () => {
         The app has encountered an unexpected error. You can either go back or
         exit the app and try again.
       </Text>
-      <TouchableOpacity onPress={handleGoBack} style={{ marginBottom: 10 }}>
-        <Text
-          style={[
-            globalStyles.ttHovesMedium16,
-            {
-              color: colors['lightTheme'].primaryTextBlack,
-              textDecorationLine: 'underline',
-            },
-          ]}
-        >
-          Go Back
-        </Text>
-      </TouchableOpacity>
+      <Text
+        style={[
+          globalStyles.ttHovesMedium14,
+          {
+            color: colors['lightTheme'].primaryTextBlack,
+            marginBottom: 20,
+            textAlign: 'center',
+          },
+        ]}
+      >
+        Error: {error.message}
+      </Text>
       <TouchableOpacity onPress={handleExitApp}>
         <Text
           style={[

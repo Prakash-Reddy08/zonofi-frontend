@@ -27,7 +27,6 @@ import { NotificationEnableScreen, SplashScreen } from '../screens';
 // Components and Utilities
 import {
   ConnectivityComponent,
-  FallbackScreen,
   RootStackParamList,
   SharedIntentModal,
   Text,
@@ -37,6 +36,7 @@ import {
   useNotificationServices,
   useShareIntent,
   ErrorBoundary,
+  FallbackWithoutNavigation,
 } from '@zonofi/zono-app';
 
 // Redux and State Management
@@ -187,7 +187,7 @@ export const RootNavigator = () => {
   }, []);
 
   return (
-    <ErrorBoundary fallback={<FallbackScreen />}>
+    <ErrorBoundary FallbackComponent={FallbackWithoutNavigation}>
       <NavigationContainer
         ref={navigationRef}
         fallback={<Text>Loading ...</Text>}

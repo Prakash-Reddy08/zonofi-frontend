@@ -1,40 +1,56 @@
-import React, { ReactNode } from 'react';
+import React, { type ComponentType, type PropsWithChildren } from 'react';
+import {
+  FallbackComponent,
+  FallbackComponentProps,
+} from './fallback-component';
+import NewRelic from 'newrelic-react-native-agent';
+import Bugsnag from '@bugsnag/react-native';
 
-interface ErrorBoundaryProps {
-  children: ReactNode;
-  fallback: ReactNode; // The fallback UI to render in case of an error
-}
+export type Props = PropsWithChildren<{
+  FallbackComponent: ComponentType<FallbackComponentProps>;
+  onError?: (error: Error, stackTrace: string) => void;
+}>;
 
-interface ErrorBoundaryState {
-  hasError: boolean;
-}
+type State = { error: Error | null };
 
-export class ErrorBoundary extends React.Component<
-  ErrorBoundaryProps,
-  ErrorBoundaryState
-> {
-  constructor(props: ErrorBoundaryProps) {
-    super(props);
-    this.state = { hasError: false };
+export class ErrorBoundary extends React.Component<Props, State> {
+  state: State = { error: null };
+
+  static defaultProps: {
+    FallbackComponent: ComponentType<FallbackComponentProps>;
+  } = {
+    FallbackComponent: FallbackComponent,
+  };
+
+  static getDerivedStateFromError(error: Error): State {
+    return { error };
   }
 
-  static getDerivedStateFromError(error: Error): ErrorBoundaryState {
-    // Update state so the next render will show the fallback UI.
-    return { hasError: true };
-  }
-
-  componentDidCatch(error: Error, info: React.ErrorInfo): void {
-    // Log the error and stack trace to your error tracking service
-    console.log(' fallback error => ', error, info?.componentStack);
-  }
-
-  render(): ReactNode {
-    if (this.state.hasError) {
-      // Render the custom fallback UI
-      return this.props.fallback;
+  componentDidCatch(error: Error, info: { componentStack: string }) {
+    if (typeof this.props.onError === 'function') {
+      NewRelic.logAll(
+        error,
+        new Map([['componentStack', info.componentStack]])
+      );
+      Bugsnag.notify(error);
+      this.props.onError(error, info.componentStack);
     }
+  }
 
-    // Render the children if no error occurred
-    return this.props.children;
+  resetError: () => void = () => {
+    this.setState({ error: null });
+  };
+
+  render() {
+    const { FallbackComponent } = this.props;
+
+    return this.state.error ? (
+      <FallbackComponent
+        error={this.state.error}
+        resetError={this.resetError}
+      />
+    ) : (
+      this.props.children
+    );
   }
 }

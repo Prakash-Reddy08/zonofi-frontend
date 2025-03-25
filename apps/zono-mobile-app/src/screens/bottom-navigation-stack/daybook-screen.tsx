@@ -19,7 +19,6 @@ import {
   DaybookRoutes,
   DaybookScreenModalRef,
   ErrorBoundary,
-  FallbackWithNavigation,
   FilterSelectionItemOptions,
   InviteUserType,
   InvoiceView,
@@ -258,7 +257,7 @@ export const DayBookScreen: React.FC<
   }, []);
 
   return (
-    <ErrorBoundary fallback={<FallbackWithNavigation />}>
+    <ErrorBoundary>
       <View style={{ flex: 1 }}>
         <TabView
           currScreenName={ZONOAPPROUTES.DAYBOOK_SCREEN}
