@@ -1,7 +1,7 @@
 import React, { useEffect } from 'react';
 import { View } from 'react-native';
 import moment from 'moment';
-import { PaymentInvoiceView } from './payment-invoice-view';
+import { PaymentInvoiceView } from '../payment-invoice-view';
 import {
   dispatch,
   getAllSelectedItems,
@@ -9,10 +9,10 @@ import {
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import { isEmpty } from 'lodash';
-import { AnimatedSearchBar, GradientButton, Text } from '../../common';
+import { AnimatedSearchBar, GradientButton, Text } from '../../../common';
 import { useNavigation } from '@react-navigation/native';
-import { colors, globalStyles } from '../../styles';
-import { Strings } from '../../constants';
+import { colors, globalStyles } from '../../../styles';
+import { Strings } from '../../../constants';
 
 interface FromInvoicesRequestViewProps {}
 

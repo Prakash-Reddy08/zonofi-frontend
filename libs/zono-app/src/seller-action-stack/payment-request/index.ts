@@ -1,4 +1,3 @@
-export * from './from-invoices-request-view';
 export * from './payment-detail-section';
 export * from './payment-invoice-view';
 export * from './qr-code-list';
@@ -7,3 +6,4 @@ export * from './pagination'
 export * from './qr-image-view-skeleton'
 export * from './qa-manage-modal'
 export * from './payment-request'
+export * from './invoice-view'

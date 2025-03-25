@@ -3,7 +3,6 @@ import { ActivityIndicator, RefreshControl, ScrollView } from 'react-native';
 import {
   Invoice,
   dispatch,
-  getAllSelectedItems,
   getCurrentChannel,
   getSearchKey,
   getSelectedPrincipalAccount,
@@ -47,7 +46,6 @@ export const PaymentInvoiceView: React.FC<PaymentInvoiceViewProps> = ({
   const [loading, setLoading] = useState(false);
   const [lastPageNo, setLastPageNo] = useState<number | undefined>();
   const [invoiceList, setInvoiceList] = useState<Invoice[]>([]);
-  const allSelectedItems = useAppSelector(getAllSelectedItems);
 
   const { paginate, config, pageNo, nextPage, resetPageNo } = usePagination();
   const [fetchInvoice, fetchInvoiceResponse] = useLazyGetInvoiceListQuery();
@@ -57,6 +55,7 @@ export const PaymentInvoiceView: React.FC<PaymentInvoiceViewProps> = ({
 
   const onRefresh = useCallback(() => {
     setRefreshing(true);
+    fetchInvoiceList();
     setTimeout(() => {
       setRefreshing(false);
     }, 2000);
@@ -77,7 +76,7 @@ export const PaymentInvoiceView: React.FC<PaymentInvoiceViewProps> = ({
     }).finally(() => {
       setLoading(false);
     });
-  }, [screen, pageNo, channel]);
+  }, [screen, pageNo]);
 
   useEffect(() => {
     setLoading(true);
@@ -136,7 +135,7 @@ export const PaymentInvoiceView: React.FC<PaymentInvoiceViewProps> = ({
         onTotalInvoicesUpdate(fetchInvoiceResponse?.data?.totalInvoices);
       }
     }
-  }, [fetchInvoiceResponse, config, searchKey, allSelectedItems]);
+  }, [fetchInvoiceResponse, config, searchKey]);
 
   const handleEndReached = useCallback(() => {
     if (!isEmpty(fetchInvoiceResponse?.data?.invoices)) {

@@ -24,22 +24,22 @@ export const PaymentRequestScreen: React.FC<
   };
 
   const TAB_CONFIG = [
-    { id: PaymentTabOptions.REQUEST, title: Strings.REQUEST },
-    { id: PaymentTabOptions.INVOICE, title: Strings.INVOICE },
+    { id: PaymentTabOptions.REQUEST, title: Strings.REQUEST, isSelected: true },
+    {
+      id: PaymentTabOptions.INVOICE,
+      title: Strings.INVOICE,
+      isSelected: false,
+    },
   ] as const;
 
   const [selectedTabId, setSelectedTabId] = useState<PaymentTabOptions>(
     PaymentTabOptions.REQUEST
   );
 
-  const tabs = useMemo(
-    () =>
-      TAB_CONFIG.map((option) => ({
-        ...option,
-        isSelected: option.id === selectedTabId,
-      })),
-    [selectedTabId]
-  );
+  const tabs = TAB_CONFIG.map((option) => ({
+    ...option,
+    isSelected: option.id === selectedTabId,
+  }));
 
   const tabViews = useMemo(
     () => ({
