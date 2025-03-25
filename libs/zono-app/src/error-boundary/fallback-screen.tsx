@@ -4,9 +4,10 @@ import { colors, globalStyles } from '../styles';
 import { Text } from '../common';
 import RNExitApp from 'react-native-exit-app';
 
-interface FallbackScreenProps {}
-export const FallbackScreen: React.FC<FallbackScreenProps> = () => {
-  const fallbackRedirect = () => {};
+export const FallbackScreen: React.FC = () => {
+  const fallbackRedirect = () => {
+    RNExitApp.exitApp();
+  };
 
   React.useEffect(() => {
     const backHandler = BackHandler.addEventListener(
@@ -29,16 +30,30 @@ export const FallbackScreen: React.FC<FallbackScreenProps> = () => {
         },
       ]}
     >
+      <Text
+        style={[
+          globalStyles.ttHovesMedium16,
+          {
+            color: colors['lightTheme'].primaryTextBlack,
+            marginBottom: 20,
+            textAlign: 'center',
+          },
+        ]}
+      >
+        The app has encountered an unexpected error and needs to close. Please
+        exit the app and try again.
+      </Text>
       <TouchableOpacity onPress={fallbackRedirect}>
         <Text
           style={[
             globalStyles.ttHovesMedium16,
             {
               color: colors['lightTheme'].primaryTextBlack,
+              textDecorationLine: 'underline',
             },
           ]}
         >
-          fallback screen
+          Exit App
         </Text>
       </TouchableOpacity>
     </View>
