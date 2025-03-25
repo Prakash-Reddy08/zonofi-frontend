@@ -251,7 +251,13 @@ export const WabaUserScreen: React.FC = () => {
             //   placeholderText: 'Search by user, mobile number and email Id',
             //   searchKeyboardHandler: false,
             // }}
-            extraJSXElements={selectedTab ? [<CreateTemplate />] : []}
+            extraJSXElements={
+              selectedTab
+                ? [
+                    /*<CreateTemplate />*/
+                  ]
+                : []
+            }
             headingStyle={{
               fontSize: 16,
               color: '#000',

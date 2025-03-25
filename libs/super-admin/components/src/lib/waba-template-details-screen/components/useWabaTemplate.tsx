@@ -25,23 +25,20 @@ import {
 import { useLocation, useNavigate } from 'react-router-dom';
 import { Tooltip } from '@mui/material';
 
-export type WhatsappTemplateDrawerState = {
+export type WhatsappTemplateDrawerStateSuper = {
   open: boolean;
   screen: 'view' | 'add' | 'edit' | '';
 };
 
 export const useWabaTemplate = () => {
   const [selectedTab, setSelectedTab] = useState(0);
-  const [whatsappTemplateDrawer, setWhatsappTemplateDrawer] =
-    useState<WhatsappTemplateDrawerState>({
-      open: false,
-      screen: 'add',
-    });
   const pagination = useAppSelector(getPaginationKey);
   const refreshTemplateList = useAppSelector(getRefreshTemplateList);
   const location = useLocation();
   const searchParams = new URLSearchParams(location.search);
   const id = searchParams.get('wabaId');
+
+  const naviagate = useNavigate();
   const [initialJson, setinitialJson] = useState<any>({
     name: 'my_first_template',
     category: 'MARKETING',
@@ -230,10 +227,6 @@ export const useWabaTemplate = () => {
         updatedDate,
       })
     );
-    setWhatsappTemplateDrawer({
-      open: true,
-      screen: selectedTab === true ? 'edit' : 'view',
-    });
     console.log(
       'InitialJson : ',
       initialJson,
@@ -344,19 +337,7 @@ export const useWabaTemplate = () => {
               className="whatsapp-getRow-container"
               key={item?.id}
               onClick={() => {
-                selectedTab === 1
-                  ? navgiteToWhatsapp(
-                      item?.data || item?.templateBody,
-                      true,
-                      item?.updatedDate,
-                      item
-                    )
-                  : navgiteToWhatsapp(
-                      item?.data || item?.templateBody,
-                      false,
-                      item?.updatedDate,
-                      item
-                    );
+                // navigate;
               }}
             >
               <span className="whatsapp-getRow-container-text" key={item?.id}>
@@ -455,8 +436,6 @@ export const useWabaTemplate = () => {
   return {
     getRowData,
     columns,
-    setWhatsappTemplateDrawer,
-    whatsappTemplateDrawer,
     wabaTemplateList,
     initialJson: memoizedInitialJson,
     setInitialJson: setinitialJson,

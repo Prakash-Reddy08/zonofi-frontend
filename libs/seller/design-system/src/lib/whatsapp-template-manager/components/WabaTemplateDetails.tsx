@@ -13,7 +13,6 @@ import './whatsapp-template-list-details.scss';
 // import EditableJson from './editableJson';
 import JsonEditorComponent from './editableJson';
 import { useWabaTemplateDetails } from './useWabaTemplateDetails';
-import { WhatsappTemplateDrawerState } from './useWhatsappTemplate';
 import {
   ComponentTypeEnum,
   dispatch,
