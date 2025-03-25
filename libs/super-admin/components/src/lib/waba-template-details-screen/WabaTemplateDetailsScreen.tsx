@@ -35,9 +35,9 @@ import { ZoAvatar } from '@zonofi/zo-components';
 //   extraComponents?: JSX.Element | null;
 // }
 
-// export const WabaTemplateDetailsScreen: React.FC = () => {
-//   const tabs = ['Default Templates', 'Custom Templates'];
-//   const searchText = useAppSelector(getSearchKey);
+export const WabaTemplateDetailsScreen: React.FC = () => {
+  const tabs = ['Default Templates', 'Custom Templates'];
+  const searchText = useAppSelector(getSearchKey);
 
   const {
     columns,
@@ -71,34 +71,34 @@ import { ZoAvatar } from '@zonofi/zo-components';
     setWabaTemplateList,
   } = useWabaTemplate();
 
-//   const appliedFilters = useAppSelector(getAppliedFilters);
+  //   const appliedFilters = useAppSelector(getAppliedFilters);
 
-//   const selectedWabaUser = useAppSelector(getSelectedWabaUser);
+  //   const selectedWabaUser = useAppSelector(getSelectedWabaUser);
 
-//   const getSelectedIds = (key) => getSelectedFilterIds(appliedFilters, key);
+  //   const getSelectedIds = (key) => getSelectedFilterIds(appliedFilters, key);
 
-//   console.log('Initial Json : ', initialJson);
+  //   console.log('Initial Json : ', initialJson);
 
-//   // useEffect(() => {
-//   //   const timer = setTimeout(() => {
-//   //     setWhatsappTemplateDrawer(true);
-//   //   }, 2000);
+  //   // useEffect(() => {
+  //   //   const timer = setTimeout(() => {
+  //   //     setWhatsappTemplateDrawer(true);
+  //   //   }, 2000);
 
-//   //   return () => clearTimeout(timer); // Cleanup to prevent memory leaks
-//   // }, []);
-//   const [toastMsg, setToastMsg] = useState<TostMsg>({
-//     toast: false,
-//     toastType: ToastType.WARNING,
-//     title: '',
-//     msg: '',
-//     extraComponents: null,
-//   });
+  //   //   return () => clearTimeout(timer); // Cleanup to prevent memory leaks
+  //   // }, []);
+  //   const [toastMsg, setToastMsg] = useState<TostMsg>({
+  //     toast: false,
+  //     toastType: ToastType.WARNING,
+  //     title: '',
+  //     msg: '',
+  //     extraComponents: null,
+  //   });
 
-//   const [appliedFiltersState, setAppliedFiltersState] = useState<any>({
-//     status: [],
-//     language: [],
-//     category: [],
-//   });
+  //   const [appliedFiltersState, setAppliedFiltersState] = useState<any>({
+  //     status: [],
+  //     language: [],
+  //     category: [],
+  //   });
 
   const [showSearchCard, setShowSearchCard] = useState<boolean>(false);
   const [prevTab, setPrevTab] = useState(selectedTab);
@@ -166,70 +166,70 @@ import { ZoAvatar } from '@zonofi/zo-components';
     setShowSearchCard(false);
   };
 
-  const handleError = (error: FetchBaseQueryError, title: string) => {
-    if (error.status === 400) {
-      setToastMsg({
-        toast: true,
-        toastType: ToastType.ERROR,
-        msg:
-          (error.data as any)?.message?.message ||
-          (error.data as any)?.message ||
-          '',
-        title,
-      });
-    } else if (error.status === 500) {
-      setToastMsg({
-        toast: true,
-        toastType: ToastType.ERROR,
-        msg: (error.data as any)?.message?.message || 'Internal Server Error !',
-        title,
-      });
-    }
-    setTimeout(() => {
-      setToastMsg({
-        toast: false,
-        toastType: ToastType.ERROR,
-        title: '',
-        msg: '',
-      });
-    }, 6000);
-  };
+  // const handleError = (error: FetchBaseQueryError, title: string) => {
+  //   if (error.status === 400) {
+  //     setToastMsg({
+  //       toast: true,
+  //       toastType: ToastType.ERROR,
+  //       msg:
+  //         (error.data as any)?.message?.message ||
+  //         (error.data as any)?.message ||
+  //         '',
+  //       title,
+  //     });
+  //   } else if (error.status === 500) {
+  //     setToastMsg({
+  //       toast: true,
+  //       toastType: ToastType.ERROR,
+  //       msg: (error.data as any)?.message?.message || 'Internal Server Error !',
+  //       title,
+  //     });
+  //   }
+  //   setTimeout(() => {
+  //     setToastMsg({
+  //       toast: false,
+  //       toastType: ToastType.ERROR,
+  //       title: '',
+  //       msg: '',
+  //     });
+  //   }, 6000);
+  // };
 
-  useEffect(() => {
-    if (getTemplateListDataResponse?.error as FetchBaseQueryError) {
-      handleError(
-        getTemplateListDataResponse.error as FetchBaseQueryError,
-        'GET Request Error!'
-      );
-    }
-  }, [getTemplateListDataResponse]);
+  // useEffect(() => {
+  //   if (getTemplateListDataResponse?.error as FetchBaseQueryError) {
+  //     handleError(
+  //       getTemplateListDataResponse.error as FetchBaseQueryError,
+  //       'GET Request Error!'
+  //     );
+  //   }
+  // }, [getTemplateListDataResponse]);
 
-  useEffect(() => {
-    if (templateCustomResponse?.error as FetchBaseQueryError) {
-      handleError(
-        templateCustomResponse.error as FetchBaseQueryError,
-        'Update Error!'
-      );
-    }
-  }, [templateCustomResponse]);
+  // useEffect(() => {
+  //   if (templateCustomResponse?.error as FetchBaseQueryError) {
+  //     handleError(
+  //       templateCustomResponse.error as FetchBaseQueryError,
+  //       'Update Error!'
+  //     );
+  //   }
+  // }, [templateCustomResponse]);
 
-  useEffect(() => {
-    if (searchTemplateApiResponse?.error as FetchBaseQueryError) {
-      handleError(
-        searchTemplateApiResponse.error as FetchBaseQueryError,
-        'Invalid SearchKey'
-      );
-    }
-  }, [searchTemplateApiResponse]);
+  // useEffect(() => {
+  //   if (searchTemplateApiResponse?.error as FetchBaseQueryError) {
+  //     handleError(
+  //       searchTemplateApiResponse.error as FetchBaseQueryError,
+  //       'Invalid SearchKey'
+  //     );
+  //   }
+  // }, [searchTemplateApiResponse]);
 
-  useEffect(() => {
-    if (deleteTemplateApiResponse?.error as FetchBaseQueryError) {
-      handleError(
-        deleteTemplateApiResponse.error as FetchBaseQueryError,
-        'Failed To Delete'
-      );
-    }
-  }, [deleteTemplateApiResponse]);
+  // useEffect(() => {
+  //   if (deleteTemplateApiResponse?.error as FetchBaseQueryError) {
+  //     handleError(
+  //       deleteTemplateApiResponse.error as FetchBaseQueryError,
+  //       'Failed To Delete'
+  //     );
+  //   }
+  // }, [deleteTemplateApiResponse]);
 
   useEffect(() => {
     if (searchText && searchText?.length > 2) {
@@ -255,35 +255,35 @@ import { ZoAvatar } from '@zonofi/zo-components';
     }
   }, [wabaTemplateList, getTemplateListDataResponse.isLoading]);
 
-  useEffect(() => {
-    if (appliedFilters && appliedFilters?.listInputItem) {
-      setAppliedFiltersState(appliedFilters?.listInputItem);
-    }
-  }, [appliedFilters]);
+  // useEffect(() => {
+  //   if (appliedFilters && appliedFilters?.listInputItem) {
+  //     setAppliedFiltersState(appliedFilters?.listInputItem);
+  //   }
+  // }, [appliedFilters]);
 
-  useEffect(() => {
-    console.log('appliedFilters : ', appliedFilters);
-    const getSelectedStatus = getSelectedIds(
-      ListInputItemOptions.TemplateStatus
-    );
-    const getSelectedCategory = getSelectedIds(
-      ListInputItemOptions.TemplateCategory
-    );
-    const getSelectedLanguage = getSelectedIds(ListInputItemOptions.Language);
-    console.log('getSelectedStatus : ', getSelectedStatus);
-    console.log('getSelectedCategory : ', getSelectedCategory);
-    console.log('getSelectedCategory : ', getSelectedLanguage);
+  // useEffect(() => {
+  //   console.log('appliedFilters : ', appliedFilters);
+  //   const getSelectedStatus = getSelectedIds(
+  //     ListInputItemOptions.TemplateStatus
+  //   );
+  //   const getSelectedCategory = getSelectedIds(
+  //     ListInputItemOptions.TemplateCategory
+  //   );
+  //   const getSelectedLanguage = getSelectedIds(ListInputItemOptions.Language);
+  //   console.log('getSelectedStatus : ', getSelectedStatus);
+  //   console.log('getSelectedCategory : ', getSelectedCategory);
+  //   console.log('getSelectedCategory : ', getSelectedLanguage);
 
-    const filters = {
-      status: getSelectedStatus as TemplateStatus[],
-      language: getSelectedLanguage as Languages[],
-      category: getSelectedCategory as TemplateCategory[],
-    };
+  //   const filters = {
+  //     status: getSelectedStatus as TemplateStatus[],
+  //     language: getSelectedLanguage as Languages[],
+  //     category: getSelectedCategory as TemplateCategory[],
+  //   };
 
-    handleGetTemplateList(filters);
+  //   handleGetTemplateList(filters);
 
-    // if (appliedFilters?.)
-  }, [appliedFilters]);
+  //   // if (appliedFilters?.)
+  // }, [appliedFilters]);
 
   return (
     <>
@@ -297,7 +297,7 @@ import { ZoAvatar } from '@zonofi/zo-components';
           }}
         >
           <div style={{ paddingRight: 16, paddingLeft: 16 }}>
-            <CustomHeader
+            {/* <CustomHeader
               heading={{
                 text: selectedWabaUser?.displayName,
                 profilePic: selectedWabaUser?.displayName,
@@ -381,7 +381,7 @@ import { ZoAvatar } from '@zonofi/zo-components';
                     ]
                   : []
               }
-            />
+            /> */}
           </div>
           <AppliedSmartFilterView />
           <div className="waba-templates-details-table-wrapper">
@@ -405,7 +405,7 @@ import { ZoAvatar } from '@zonofi/zo-components';
           </div>
         </LinearGradientCard>
       </div>
-      <Toast
+      {/* <Toast
         open={toastMsg.toast}
         setToast={() =>
           setToastMsg({ ...toastMsg, title: '', msg: '', toast: false })
@@ -414,7 +414,7 @@ import { ZoAvatar } from '@zonofi/zo-components';
         description={toastMsg.msg}
         toastType={toastMsg.toastType}
         extraComponents={toastMsg.extraComponents}
-      />
+      /> */}
     </>
   );
 };

@@ -27,130 +27,131 @@
 // import { WabaUserDrawer } from './components/WabaUserDrawer';
 // import { GetString } from '@zonofi/zo-components';
 
-// export const WabaUserScreen: React.FC = () => {
-//   const tabs = ['WABA List', 'Master Templates'];
-//   const [successModal, setSuccessModal] = useState<boolean>(false);
-//   const { theme } = useContext(ThemeContext);
-//   const columnConfig = useAppSelector(getConfigByTableKey('wabaUser'));
-//   const workspaces = useAppSelector(getWorkspaces);
+export const WabaUserScreen: React.FC = () => {
+  //   const tabs = ['WABA List', 'Master Templates'];
+  //   const [successModal, setSuccessModal] = useState<boolean>(false);
+  //   const { theme } = useContext(ThemeContext);
+  //   const columnConfig = useAppSelector(getConfigByTableKey('wabaUser'));
+  //   const workspaces = useAppSelector(getWorkspaces);
 
-//   // waba users list from RTK:
-//   const wabaUsersList = useAppSelector(getUpdatedWabaUsersList);
+  //   // waba users list from RTK:
+  //   const wabaUsersList = useAppSelector(getUpdatedWabaUsersList);
 
-//   console.log(columnConfig);
-//   console.log(workspaces);
-//   const {
-//     wabakebabMenuOptions,
-//     setVersionUpgradeDrawer,
-//     versionUpgradeDrawer,
-//     selectedTab,
-//     setSelectedTab,
-//     initialUsers,
-//     setInitialUsers,
-//     selectedWabaUser,
-//     setSelectedWabaUser,
-//     handleGetWabaUsersList,
-//     getWabaUsersList,
-//     getWabaUsersListResponse,
-//     wabaUserScreenTableData,
-//     columns,
-//     pageNo,
-//     pageNoMaster,
-//     setPageNo,
-//     setPageNoMaster,
-//     pageSize,
-//     setPageSize,
-//     getWabaMasterTemplateListResponse,
-//     handleGetMasterTemplateList,
-//     handleGetVersionList,
-//     getVersionListResponse,
-//     initialMasterJson,
-//     masterTemplateDetails,
-//     masterTemplateItemData,
-//   } = useWabaUserComponent();
+  //   console.log(columnConfig);
+  //   console.log(workspaces);
+  //   const {
+  //     wabakebabMenuOptions,
+  //     setVersionUpgradeDrawer,
+  //     versionUpgradeDrawer,
+  //     selectedTab,
+  //     setSelectedTab,
+  //     initialUsers,
+  //     setInitialUsers,
+  //     selectedWabaUser,
+  //     setSelectedWabaUser,
+  //     handleGetWabaUsersList,
+  //     getWabaUsersList,
+  //     getWabaUsersListResponse,
+  //     wabaUserScreenTableData,
+  //     columns,
+  //     pageNo,
+  //     pageNoMaster,
+  //     setPageNo,
+  //     setPageNoMaster,
+  //     pageSize,
+  //     setPageSize,
+  //     getWabaMasterTemplateListResponse,
+  //     handleGetMasterTemplateList,
+  //     handleGetVersionList,
+  //     getVersionListResponse,
+  //     initialMasterJson,
+  //     masterTemplateDetails,
+  //     masterTemplateItemData,
+  //   } = useWabaUserComponent();
 
-//   const dummyList = [
-//     {
-//       version: 'v1.0.0',
-//       isCurrent: false,
-//       branchName: 'main',
-//       listUpdateVersions: [
-//         'Update PyTorch in standalone package to PyTorch 2.6, CUDA 12.6',
-//         'Add Nvidia Blackwell/50 series support',
-//         'Drop support for Python 3.8',
-//         'Improve error messages for common errors',
-//         'Fix uni_pc samplers not working on audio and video models',
-//         'Add FluxDisableGuidance node to disable guidance embed on Flux and Hunyuan video models',
-//         'PromptServer: Return 400 for empty filename param',
-//         'Remove comfy.samplers self-import',
-//         'Frontend Update: v1.7.14',
-//         'Use torch.special.expm1',
-//         'Implement gradient-estimation sampler',
-//       ],
-//     },
-//     {
-//       version: 'v1.1.0',
-//       isCurrent: false,
-//       branchName: 'develop',
-//       listUpdateVersions: [
-//         'Update PyTorch in standalone package to PyTorch 2.6, CUDA 12.6',
-//         'Add Nvidia Blackwell/50 series support',
-//         'Drop support for Python 3.8',
-//         'Improve error messages for common errors',
-//         'Fix uni_pc samplers not working on audio and video models',
-//         'Add FluxDisableGuidance node to disable guidance embed on Flux and Hunyuan video models',
-//         'PromptServer: Return 400 for empty filename param',
-//         'Remove comfy.samplers self-import',
-//         'Frontend Update: v1.7.14',
-//         'Use torch.special.expm1',
-//         'Implement gradient-estimation sampler',
-//       ],
-//     },
-//     {
-//       version: 'v2.0.0',
-//       isCurrent: true,
-//       branchName: 'release',
-//       listUpdateVersions: [
-//         'Update PyTorch in standalone package to PyTorch 2.6, CUDA 12.6',
-//         'Add Nvidia Blackwell/50 series support',
-//         'Drop support for Python 3.8',
-//         'Improve error messages for common errors',
-//         'Fix uni_pc samplers not working on audio and video models',
-//         'Add FluxDisableGuidance node to disable guidance embed on Flux and Hunyuan video models',
-//         'PromptServer: Return 400 for empty filename param',
-//         'Remove comfy.samplers self-import',
-//         'Frontend Update: v1.7.14',
-//         'Use torch.special.expm1',
-//         'Implement gradient-estimation sampler',
-//       ],
-//     },
-//     {
-//       version: 'v2.1.0',
-//       isCurrent: false,
-//       branchName: 'feature/xyz',
-//       listUpdateVersions: [
-//         'Update PyTorch in standalone package to PyTorch 2.6, CUDA 12.6',
-//         'Add Nvidia Blackwell/50 series support',
-//         'Drop support for Python 3.8',
-//         'Improve error messages for common errors',
-//         'Fix uni_pc samplers not working on audio and video models',
-//         'Add FluxDisableGuidance node to disable guidance embed on Flux and Hunyuan video models',
-//         'PromptServer: Return 400 for empty filename param',
-//         'Remove comfy.samplers self-import',
-//         'Frontend Update: v1.7.14',
-//         'Use torch.special.expm1',
-//         'Implement gradient-estimation sampler',
-//       ],
-//     },
-//   ];
+  //   const dummyList = [
+  //     {
+  //       version: 'v1.0.0',
+  //       isCurrent: false,
+  //       branchName: 'main',
+  //       listUpdateVersions: [
+  //         'Update PyTorch in standalone package to PyTorch 2.6, CUDA 12.6',
+  //         'Add Nvidia Blackwell/50 series support',
+  //         'Drop support for Python 3.8',
+  //         'Improve error messages for common errors',
+  //         'Fix uni_pc samplers not working on audio and video models',
+  //         'Add FluxDisableGuidance node to disable guidance embed on Flux and Hunyuan video models',
+  //         'PromptServer: Return 400 for empty filename param',
+  //         'Remove comfy.samplers self-import',
+  //         'Frontend Update: v1.7.14',
+  //         'Use torch.special.expm1',
+  //         'Implement gradient-estimation sampler',
+  //       ],
+  //     },
+  //     {
+  //       version: 'v1.1.0',
+  //       isCurrent: false,
+  //       branchName: 'develop',
+  //       listUpdateVersions: [
+  //         'Update PyTorch in standalone package to PyTorch 2.6, CUDA 12.6',
+  //         'Add Nvidia Blackwell/50 series support',
+  //         'Drop support for Python 3.8',
+  //         'Improve error messages for common errors',
+  //         'Fix uni_pc samplers not working on audio and video models',
+  //         'Add FluxDisableGuidance node to disable guidance embed on Flux and Hunyuan video models',
+  //         'PromptServer: Return 400 for empty filename param',
+  //         'Remove comfy.samplers self-import',
+  //         'Frontend Update: v1.7.14',
+  //         'Use torch.special.expm1',
+  //         'Implement gradient-estimation sampler',
+  //       ],
+  //     },
+  //     {
+  //       version: 'v2.0.0',
+  //       isCurrent: true,
+  //       branchName: 'release',
+  //       listUpdateVersions: [
+  //         'Update PyTorch in standalone package to PyTorch 2.6, CUDA 12.6',
+  //         'Add Nvidia Blackwell/50 series support',
+  //         'Drop support for Python 3.8',
+  //         'Improve error messages for common errors',
+  //         'Fix uni_pc samplers not working on audio and video models',
+  //         'Add FluxDisableGuidance node to disable guidance embed on Flux and Hunyuan video models',
+  //         'PromptServer: Return 400 for empty filename param',
+  //         'Remove comfy.samplers self-import',
+  //         'Frontend Update: v1.7.14',
+  //         'Use torch.special.expm1',
+  //         'Implement gradient-estimation sampler',
+  //       ],
+  //     },
+  //     {
+  //       version: 'v2.1.0',
+  //       isCurrent: false,
+  //       branchName: 'feature/xyz',
+  //       listUpdateVersions: [
+  //         'Update PyTorch in standalone package to PyTorch 2.6, CUDA 12.6',
+  //         'Add Nvidia Blackwell/50 series support',
+  //         'Drop support for Python 3.8',
+  //         'Improve error messages for common errors',
+  //         'Fix uni_pc samplers not working on audio and video models',
+  //         'Add FluxDisableGuidance node to disable guidance embed on Flux and Hunyuan video models',
+  //         'PromptServer: Return 400 for empty filename param',
+  //         'Remove comfy.samplers self-import',
+  //         'Frontend Update: v1.7.14',
+  //         'Use torch.special.expm1',
+  //         'Implement gradient-estimation sampler',
+  //       ],
+  //     },
+  //   ];
 
-//   useEffect(() => {
-//     console.log('Waba Users List : ', wabaUsersList);
-//   }, [wabaUsersList]);
+  //   useEffect(() => {
+  //     console.log('Waba Users List : ', wabaUsersList);
+  //   }, [wabaUsersList]);
 
-  return (
-    <div className="waba-super-admin-details">
-      <LinearGradientCard
+  return <></>;
+};
+// <div className="waba-super-admin-details">
+/* <LinearGradientCard
         cardStyle={{
           marginTop: 12,
           borderRadius: 4,
@@ -255,20 +256,21 @@
               selectedTab
                 ? [
                     /*<CreateTemplate />*/
-                  ]
-                : []
-            }
-            headingStyle={{
-              fontSize: 16,
-              color: '#000',
-              alignItems: 'center',
-              jusitifyContent: 'center',
-              marginRight: '8px',
-            }}
-          />
-        </div>
-        <AppliedSmartFilterView />
-        {selectedTab === 0 ? (
+//           ]
+//         : []
+//     }
+//     headingStyle={{
+//       fontSize: 16,
+//       color: '#000',
+//       alignItems: 'center',
+//       jusitifyContent: 'center',
+//       marginRight: '8px',
+//     }}
+//   />
+// </div>
+// <AppliedSmartFilterView /> */}
+{
+  /* {selectedTab === 0 ? (
           <WabaUserList
             columnConfig={columnConfig}
             userList={initialUsers}
@@ -277,14 +279,19 @@
             setWabaUser={setSelectedWabaUser}
             versionList={dummyList}
             wabaUsersList={wabaUsersList}
-          />
-        ) : (
-          <div className="waba-master-templates-details-table-wrapper">
-            {/* {wabaUserScreenTableData ? (
+          /> */
+}
+{
+  /* ) : (
+          <div className="waba-master-templates-details-table-wrapper"> */
+}
+{
+  /* {wabaUserScreenTableData ? (
                 <div style={{ flex: 1, display: 'flex' }}>
                   <TableSkeleton columnCount={5} />
                 </div>
-              ) :  */}
+              ) :  */
+}
 
 //             <AllInclusiveTable
 //               columns={columns}
