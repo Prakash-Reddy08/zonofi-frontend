@@ -25,6 +25,7 @@ export interface UserAuthState {
     startDate: string | undefined;
     customerStartDate: string | undefined;
     productStartDate: string | undefined;
+    voucherProductStartDate: string | undefined;
     voucherStartDate: string | undefined;
     voucherCustomerStartDate: string | undefined;
     salesOrderDate: string | undefined;
@@ -37,6 +38,7 @@ export interface UserAuthState {
     batchSize: number | undefined;
     isSyncMaster: boolean;
     isProductMaster: boolean;
+    isVoucherProductMaster: boolean;
     isCustomerMaster: boolean;
     isVoucherCustomerMaster: boolean;
     isSyncVoucher: boolean;
@@ -51,6 +53,7 @@ export interface UserAuthState {
 
     customerAlterId: string;
     productAlterId: string;
+    voucherProductAlterID: string;
     voucherAlterId: string;
     voucherCustomerAlterId: string;
   };
@@ -82,6 +85,7 @@ export const initialUserAuthState: UserAuthState = {
     port: undefined,
     startDate: undefined,
     productStartDate: undefined,
+    voucherProductStartDate: undefined,
     customerStartDate: undefined,
     voucherStartDate: undefined,
     voucherCustomerStartDate: undefined,
@@ -95,6 +99,7 @@ export const initialUserAuthState: UserAuthState = {
     batchSize: 5000,
     isSyncMaster: true,
     isProductMaster: false,
+    isVoucherProductMaster: false,
     isCustomerMaster: false,
     isVoucherCustomerMaster: false,
     isSyncVoucher: false,
@@ -109,6 +114,7 @@ export const initialUserAuthState: UserAuthState = {
 
     customerAlterId: '0',
     productAlterId: '0',
+    voucherProductAlterID: '0',
     voucherAlterId: '0',
     voucherCustomerAlterId: '0',
   },
