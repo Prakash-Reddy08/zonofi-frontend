@@ -1,0 +1,73 @@
+import React from 'react';
+import { View } from 'react-native';
+import { colors, globalStyles } from '../../../styles';
+import { EmptyStateView, Text } from '../../../common';
+import { Strings } from '../../../constants';
+import { SVGS } from '../../../assets';
+import { PaymentMethodType } from '@zonofi/seller-rtk-store';
+import { PaymentMethodCard } from './payment-method-card';
+
+interface PaymentMethodsListProps {
+  paymentMethods: PaymentMethodType[];
+}
+
+export const PaymentMethodsList: React.FC<PaymentMethodsListProps> = ({
+  paymentMethods,
+}) => {
+  if (paymentMethods?.length === 0) {
+    return (
+      <EmptyStateView
+        headerText={Strings.NO_UPI_OR_BANK}
+        icon={<SVGS.NoProduct />}
+        containerStyle={[globalStyles.mH16]}
+      />
+    );
+  }
+
+  return (
+    <View
+      style={[
+        globalStyles.borderRd12,
+        { backgroundColor: colors['lightTheme'].white },
+      ]}
+    >
+      <View style={[globalStyles.pH16, globalStyles.pT16]}>
+        <Text
+          style={[
+            globalStyles.ttHovesMedium12,
+            { color: colors['lightTheme'].black },
+          ]}
+        >
+          {Strings.UPI_AND_BANK}
+        </Text>
+        <View
+          style={[
+            globalStyles.p8,
+            globalStyles.flexRowAlCenter,
+            globalStyles.mV12,
+            { backgroundColor: colors['lightTheme'].lightIceBlue },
+          ]}
+        >
+          <SVGS.InfoIcon width={16} height={16} />
+          <Text
+            style={[
+              globalStyles.ttHovesRegular12,
+              globalStyles.mL5,
+              { color: colors['lightTheme'].black },
+            ]}
+          >
+            {Strings.SELECT_ONLY_ONE_UPI_BANK}
+          </Text>
+        </View>
+      </View>
+      {paymentMethods.map((item, index) => (
+        <PaymentMethodCard
+          key={item.id.toString()}
+          item={item}
+          isLast={index === paymentMethods.length - 1}
+          onPress={() => {}}
+        />
+      ))}
+    </View>
+  );
+};

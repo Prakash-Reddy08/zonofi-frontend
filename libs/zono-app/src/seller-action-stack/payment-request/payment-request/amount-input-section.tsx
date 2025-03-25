@@ -1,0 +1,100 @@
+import React from 'react';
+import { View } from 'react-native';
+import { colors, globalStyles } from '../../../styles';
+import { AnimatedTextInput } from '../../../common';
+import { Strings } from '../../../constants';
+import { AnimatedTextInputRef, InputKeyboardType } from '../../../types';
+import { amountValidate, valueRequired } from '@zonofi/common';
+
+interface AmountInputSectionProps {}
+
+export const AmountInputSection: React.FC<AmountInputSectionProps> = (
+  props
+) => {
+  const amountRef = React.useRef<AnimatedTextInputRef>(null);
+  const noteRef = React.useRef<AnimatedTextInputRef>(null);
+
+  const inputFields = [
+    {
+      key: 'amount',
+      ref: amountRef,
+      value: '',
+      label: ` ${Strings.AMOUNT} `,
+      prefix: Strings.RUPEE_SIGN,
+      maxLength: 16,
+      placeholder: Strings.ENTER_AMOUNT,
+      onChangeText: () => {},
+      textInputheight: 50,
+      keyboardType: InputKeyboardType.NUMBER,
+      validationRules: [valueRequired, amountValidate],
+      prefixTextStyle: [
+        globalStyles.ttHovesMedium16,
+        { color: colors['lightTheme'].textPrimary },
+      ],
+      checkFocus: false,
+      displayError: true,
+      displayErrorTop: globalStyles.mT2,
+      errorTextStyle: [
+        globalStyles.ttHovesMedium14,
+        globalStyles.textAlignLeft,
+        { color: colors['lightTheme'].danger },
+      ],
+      containerStyleAdditions: [globalStyles.mB30, globalStyles.height50],
+    },
+    {
+      key: 'note',
+      ref: noteRef,
+      value: '',
+      label: ` ${Strings.NOTE} `,
+      placeholder: Strings.ENTER_MESSAGE,
+      onChangeText: () => {},
+      textInputheight: 70,
+      keyboardType: InputKeyboardType.EMAIL,
+      multiline: true,
+      containerStyleAdditions: [globalStyles.mB4, globalStyles.height72],
+    },
+  ];
+
+  return (
+    <View
+      style={[
+        globalStyles.p16,
+        globalStyles.borderRd12,
+        globalStyles.mV12,
+        { backgroundColor: colors['lightTheme'].white },
+      ]}
+    >
+      {inputFields.map((field) => (
+        <AnimatedTextInput
+          key={field.key}
+          ref={field.ref}
+          value={field.value}
+          label={field.label}
+          onChangeText={field.onChangeText}
+          prefix={field.prefix}
+          maxLength={field.maxLength}
+          containerStyle={[
+            globalStyles.width100,
+            globalStyles.alignSelfCenter,
+            ...(field.containerStyleAdditions || []),
+          ]}
+          validationRules={field.validationRules}
+          placeholder={field.placeholder}
+          placeholderTextColor={colors['lightTheme'].mistGray}
+          textInputheight={field.textInputheight}
+          prefixTextStyle={field.prefixTextStyle}
+          labelText={globalStyles.ttHovesMedium14.fontFamily}
+          bordercolor={colors['lightTheme'].dimGray}
+          labeltextColor={colors['lightTheme'].dimGray}
+          textFontStyle={globalStyles.ttHovesMedium16}
+          checkFocus={field.checkFocus}
+          keyboardType={field.keyboardType}
+          displayError={field.displayError}
+          displayErrorTop={field.displayErrorTop}
+          errorTextStyle={field.errorTextStyle}
+          multiline={field.multiline}
+        />
+      ))}
+    </View>
+  );
+};
