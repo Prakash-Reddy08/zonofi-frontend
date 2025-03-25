@@ -26,6 +26,7 @@ export interface CustomerDetailsDrawer {
   closeDrawer: () => void;
   editableView?: boolean;
   selectedId: string;
+  customerCode?: string;
   enableIcon?: boolean;
   includeSku?: boolean;
 }
@@ -34,6 +35,7 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
   open,
   closeDrawer,
   selectedId,
+  customerCode,
   enableIcon,
   includeSku = false,
 }) => {
@@ -115,8 +117,9 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
       inviteId: selectedId,
       includeInactive: true,
       includeCFA: true,
+      customerCode,
     };
-    let response = await getCustomerDetails(requestObject);
+    const response = await getCustomerDetails(requestObject);
     if (response && response.isSuccess && response.data) {
       let data = response.data;
       setCustomerDetails({
@@ -148,6 +151,7 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
             ? 'English'
             : 'Hindi'
           : '-',
+        priceLists: data?.priceLists,
       });
       // setCustomerName(data.companyName);
       setIsLoading(false);

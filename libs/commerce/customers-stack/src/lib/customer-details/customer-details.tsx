@@ -58,20 +58,16 @@ export const CustomerDetails: React.FC<CustomerDetailsProps> = ({
       value: (
         <PriceLists
           title="Price Lists"
-          items={[
-            {
-              title: 'Hyderabad Price list',
-              subtitle: 'cfa-Price',
-              date: '02/10/2025',
-              status: 'Active',
-            },
-            {
-              title: 'Hyderabad Price list',
-              subtitle: 'cfa-Price',
-              date: '02/10/2025',
-              status: 'Expired',
-            },
-          ]}
+          items={
+            customerDetails?.priceLists?.map((item) => {
+              return {
+                subtitle: item?.criteria || '',
+                title: item?.name || item?.code || '',
+                date: item?.createdDate,
+                status: item?.isActive ? 'Active' : 'Expired',
+              };
+            }) || []
+          }
         />
       ),
       divider: true,
