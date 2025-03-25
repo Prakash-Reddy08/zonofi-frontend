@@ -121,7 +121,9 @@ export const FooterComponentWithMarkdown: React.FC<{
               fontSize: '14px',
               boxSizing: 'border-box',
             }}
-            placeholder="Ex: Custom Contact Name"
+            placeholder={`Enter text ${
+              templateLanguage === 'en' ? 'in english' : 'in hindi'
+            }`}
             endAdornment={
               <span
                 className="primary-font-regular"
