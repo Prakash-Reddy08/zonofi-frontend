@@ -17,14 +17,14 @@ export const PaymentButtons: React.FC<PaymentButtonsProps> = ({
     <div className="payment-details-payment-buttons">
       <ZoButton
         onClick={onRejectPayment}
-        label={'Reject'}
+        label={'Reject & Confirm'}
         variant="primaryDanger"
         className="payment-details-payment-button payment-details-payment-button-reject"
         startIcon={<img src={SHARED_SVGS.CloseWhiteIcon} />}
       />
       <ZoButton
         onClick={onConfirmPayment}
-        label={'Accept & Continue'}
+        label={'Accept & Confirm'}
         variant="primary"
         className="payment-details-payment-button payment-details-payment-button-accept"
         isLoading={isConfirming}
