@@ -117,3 +117,4 @@ export * from './lib/price-lists/price-lists';
 export { Toast } from './lib/toast';
 export * from './lib/useTemplateCreateOrUpdate/useTemplateCreateOrUpdate';
 export * from './lib/toggle-switch/toggle-switch';
+export * from './lib/reset-template-states/reset-template-states';

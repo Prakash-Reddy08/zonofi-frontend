@@ -107,7 +107,8 @@ export const FooterComponentWithMarkdown: React.FC<{
             disabled={isComponentDisabled || footerValue?.length > 60}
             inputFieldProps={{
               onChange: (e) => {
-                handleTextChange(ComponentTypeEnum.FOOTER, footerValue);
+                setFooterValue(e.target.value);
+                handleTextChange(ComponentTypeEnum.FOOTER, e.target.value);
               },
             }}
             customZoInputContainerStyle={{

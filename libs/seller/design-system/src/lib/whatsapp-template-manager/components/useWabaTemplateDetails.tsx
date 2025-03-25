@@ -9,7 +9,8 @@ import {
 } from '@zonofi/seller-rtk-store';
 
 import { FileUploadOutput, UploadToS3 } from '@zonofi/common';
-import { getMediaType } from '@zonofi/shared';
+import { getMediaType, resetTemplateStates } from '@zonofi/shared';
+import { useNavigate } from 'react-router-dom';
 
 interface UseWabaTemplateDetails {
   initialJson: any;
@@ -21,6 +22,7 @@ interface UseWabaTemplateDetails {
   templateId: string;
   selectedPrincipal: PrincipalWorkspaceDetails;
   wabaId: string;
+  headerMedia: any;
 }
 
 export const useWabaTemplateDetails = ({
@@ -33,11 +35,13 @@ export const useWabaTemplateDetails = ({
   templateId,
   wabaId,
   selectedPrincipal,
+  headerMedia,
 }: UseWabaTemplateDetails) => {
   const [updatedJson, setUpdatedJson] = useState(initialJson);
   const [selectedTemplateTab, setSelectedTemplateTab] = useState<number>(0);
   const id = templateId;
   const workspaceId = useAppSelector(getWorkspaceId);
+  const navigate = useNavigate();
 
   //   Media Uplaod for header
   const [getPresignedUrl, getPresignedUrlRespnse] =
@@ -74,75 +78,130 @@ export const useWabaTemplateDetails = ({
           components.map(async (component: any) => {
             // Remove unnecessary fields from each component
             const { type, text, buttons, format, example } = component;
+
+            console.log('Before CleanUp : ', {
+              type,
+              text,
+              buttons,
+              format,
+              example,
+            });
+            console.log('processing component : ', component);
+
             const cleanedComponent: any = { type };
 
-            if (text) cleanedComponent.text = text;
-            if (
-              type !== ComponentTypeEnum.HEADER &&
-              example &&
-              (example?.length > 0 || example?.[0]?.length > 0)
-            )
-              cleanedComponent.example = example;
-            if (buttons) cleanedComponent.buttons = buttons;
-            if (format) cleanedComponent.format = format;
-
-            if (
-              type === ComponentTypeEnum.HEADER &&
-              format !== ('TEXT' as HeaderComponent['format'])
-            ) {
-              let errorOccured = false;
-              let presignedUrl: string = '';
-              const response = await getPresignedUrl({
-                workspaceId: workspaceId,
-                documentType: 'templates',
-                entityId:
-                  templateId?.length > 0
-                    ? templateId
-                    : `${Date.now().toString()}`,
-                mimeType: uploadedFile?.file?.type,
-                subType: `template_${getMediaType(uploadedFile?.uri)}s`,
-              })
-                .unwrap()
-                .catch(() => {
-                  errorOccured = true;
-                });
-
-              if (response && response?.presignedUrl) {
-                console.log('Got Presigned URL : ', response.presignedUrl);
-                presignedUrl = response.presignedUrl;
-
-                try {
-                  console.log('Uploading ');
-                  await UploadToS3(presignedUrl, {
-                    uri: uploadedFile?.uri.toString() as string,
-                    type: uploadedFile?.file?.type,
-                  });
-                  console.log('Uploaded To S3');
-                } catch (e) {
-                  console.error(e);
-                }
+            if (type === ComponentTypeEnum.BODY) {
+              if (text) {
+                cleanedComponent.text = text;
               }
-
-              const urlObject = new URL(presignedUrl);
-
-              console.log('URL Object : ', urlObject);
-              console.log(
-                'URL Complete before publish :',
-                `${urlObject.origin + urlObject?.pathname}`
-              );
-
-              cleanedComponent.example = {
-                header_handle: [`${urlObject.origin + urlObject?.pathname}`],
-              };
-            }
-            if (
-              type === ComponentTypeEnum.HEADER &&
-              format === ('TEXT' as HeaderComponent['format'])
-            ) {
-              cleanedComponent.example = { header_text: [text] };
+              if (example && example?.body_text) {
+                cleanedComponent.example = example;
+              }
             }
 
+            if (type === ComponentTypeEnum.HEADER) {
+              if (format && format === ('TEXT' as HeaderComponent['format'])) {
+                cleanedComponent.format = format;
+                cleanedComponent.text = text;
+              }
+              if (
+                format &&
+                ['IMAGE', 'VIDEO', 'DOCUMENT', 'LOCATION'].includes(format)
+              ) {
+                cleanedComponent.format = format;
+                cleanedComponent.example = example;
+              }
+            }
+
+            if (type === ComponentTypeEnum.FOOTER) {
+              cleanedComponent.text = text;
+            }
+
+            if (type === ComponentTypeEnum.BUTTONS) {
+              cleanedComponent.buttons = buttons;
+            }
+            console.log('cleaned component : ', cleanedComponent);
             return cleanedComponent;
+            // if (text) cleanedComponent.text = text;
+            // if (
+            //   type === ComponentTypeEnum.BODY &&
+            //   example &&
+            //   example?.body_text &&
+            //   (example?.length > 0 || example?.[0]?.length > 0)
+            // ) {
+            //   cleanedComponent.example = example;
+            // }
+            // if (buttons) cleanedComponent.buttons = buttons;
+
+            // if (type === ComponentTypeEnum.HEADER && format) {
+            //   cleanedComponent.format = format;
+            // }
+
+            // if (
+            //   type === ComponentTypeEnum.HEADER &&
+            //   format !== ('TEXT' as HeaderComponent['format']) &&
+            //   !headerMedia?.url.startsWith('https')
+            // ) {
+            //   console.log('In this loop');
+            //   let errorOccured = false;
+            //   let presignedUrl: string = '';
+            //   const response = await getPresignedUrl({
+            //     workspaceId: workspaceId,
+            //     documentType: 'templates',
+            //     entityId:
+            //       templateId?.length > 0
+            //         ? templateId
+            //         : `${Date.now().toString()}`,
+            //     mimeType: uploadedFile?.file?.type,
+            //     subType: `template_${getMediaType(uploadedFile?.uri)}s`,
+            //   })
+            //     .unwrap()
+            //     .catch(() => {
+            //       errorOccured = true;
+            //     });
+
+            //   if (response && response?.presignedUrl) {
+            //     console.log('Got Presigned URL : ', response.presignedUrl);
+            //     presignedUrl = response.presignedUrl;
+
+            //     try {
+            //       console.log('Uploading ');
+            //       await UploadToS3(presignedUrl, {
+            //         uri: uploadedFile?.uri.toString() as string,
+            //         type: uploadedFile?.file?.type,
+            //       });
+            //       console.log('Uploaded To S3');
+            //     } catch (e) {
+            //       console.error(e);
+            //     }
+            //   }
+
+            //   const urlObject = new URL(presignedUrl);
+
+            //   console.log('URL Object : ', urlObject);
+            //   console.log(
+            //     'URL Complete before publish :',
+            //     `${urlObject.origin + urlObject?.pathname}`
+            //   );
+
+            //   cleanedComponent.example = {
+            //     header_handle: [
+            //       headerMedia?.url.startsWith('https')
+            //         ? headerMedia?.url
+            //         : `${urlObject.origin + urlObject?.pathname}`,
+            //     ],
+            //   };
+            // }
+            // if (
+            //   type === ComponentTypeEnum.HEADER &&
+            //   example &&
+            //   example?.header_handle &&
+            //   format === ('TEXT' as HeaderComponent['format'])
+            // ) {
+            //   cleanedComponent.example = { header_text: [text] };
+            // }
+            //
+            // return cleanedComponent;
           })
         )
       : [];
@@ -197,6 +256,9 @@ export const useWabaTemplateDetails = ({
       },
       sellerWorkspaceId: selectedPrincipal?.sellerId,
     });
+
+    resetTemplateStates();
+    navigate(-1);
   };
 
   const tabs = [

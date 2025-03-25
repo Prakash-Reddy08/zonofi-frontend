@@ -633,7 +633,7 @@ export const TemplateForm: React.FC<TemplateFormProps> = ({
 
   useEffect(() => {
     console.log('addBodyExample called : New Component : ', components);
-  }, [addBodyExample]);
+  }, [components]);
 
   useEffect(() => {
     console.log('templateName, temlateLanguage and templateCategory : ', {
