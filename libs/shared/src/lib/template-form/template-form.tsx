@@ -770,8 +770,12 @@ export const TemplateForm: React.FC<TemplateFormProps> = ({
                 return {
                   type: button?.type,
                   text: button?.text,
-                  url: button?.url || '',
-                  example: button?.example || [],
+                  ...(button?.type === ButtonTypeEnum.URL && {
+                    url: button?.url || '',
+                  }),
+                  ...(button?.type !== ButtonTypeEnum.QUICK_REPLY && {
+                    example: [button?.example?.[0] || ''],
+                  }),
                 };
               })
               ?.filter(Boolean);

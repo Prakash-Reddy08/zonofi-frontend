@@ -20,6 +20,7 @@ interface UseWabaTemplateDetails {
   navigateBack: () => void;
   templateId: string;
   selectedPrincipal: PrincipalWorkspaceDetails;
+  wabaId: string;
 }
 
 export const useWabaTemplateDetails = ({
@@ -30,6 +31,7 @@ export const useWabaTemplateDetails = ({
   uploadedFile,
   navigateBack,
   templateId,
+  wabaId,
   selectedPrincipal,
 }: UseWabaTemplateDetails) => {
   const [updatedJson, setUpdatedJson] = useState(initialJson);
@@ -190,7 +192,7 @@ export const useWabaTemplateDetails = ({
     // Make the API call
     await templateCustom({
       payload: {
-        wabaId: id,
+        wabaId: wabaId,
         templateContent,
       },
       sellerWorkspaceId: selectedPrincipal?.sellerId,

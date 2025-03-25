@@ -50,6 +50,7 @@ interface WabaTemplateDetailsProps {
   selectedPrincipal: PrincipalWorkspaceDetails;
   templateId: string;
   screen: 'edit' | 'view' | 'add';
+  wabaId: string;
 }
 
 export const WabaTemplateDetails: React.FC<WabaTemplateDetailsProps> = ({
@@ -64,9 +65,13 @@ export const WabaTemplateDetails: React.FC<WabaTemplateDetailsProps> = ({
   navigateBack,
   selectedPrincipal,
   templateId,
+  wabaId,
   screen,
 }) => {
-  console.log('Received Initial Json : ', initialJson);
+  console.log('Received props from new waba template details screen Json : ', {
+    templateDetails,
+    wabaUser,
+  });
   const { updatedJson, setUpdatedJson, onPublish } = useWabaTemplateDetails({
     initialJson,
     templateDetails,
@@ -76,6 +81,7 @@ export const WabaTemplateDetails: React.FC<WabaTemplateDetailsProps> = ({
     navigateBack,
     templateId,
     selectedPrincipal,
+    wabaId,
   });
 
   const lastUpdated = useAppSelector(getLastUpdated);

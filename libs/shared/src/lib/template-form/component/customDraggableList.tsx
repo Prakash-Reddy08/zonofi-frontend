@@ -315,7 +315,11 @@ const SortableItem: React.FC<SortableItemProps> = ({
                 }}
               >
                 {Object.values(ButtonTypeEnum).map((type) => (
-                  <MenuItem key={type} value={type}>
+                  <MenuItem
+                    key={type}
+                    disabled={type === ButtonTypeEnum.FLOW}
+                    value={type}
+                  >
                     <div
                       style={{
                         display: 'flex',
@@ -791,7 +795,7 @@ export const DraggableButtonList: React.FC<DraggableButtonListProps> = ({
                 {
                   name: 'offset',
                   options: {
-                    offset: [0, -32],
+                    offset: [0, 0],
                   },
                 },
                 {

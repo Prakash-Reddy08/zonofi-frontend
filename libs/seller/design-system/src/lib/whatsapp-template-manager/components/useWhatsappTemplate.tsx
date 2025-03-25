@@ -361,7 +361,7 @@ export const useWhatsappTemplate = () => {
                 //     template: item,
                 //   })
                 navigate(
-                  `template-manager?templateId=${item?.id}&wabaId=${
+                  `template-manager?templateId=${item?.templateId}&wabaId=${
                     id || ''
                   }&pageNo=${pageNo}&pageSize=${pageSize}&screen=${
                     selectedTab === 1 ? 'edit' : 'view'
