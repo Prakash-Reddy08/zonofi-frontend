@@ -6,6 +6,7 @@ import {
   TallyAPIProductsCustomers,
   TallyAPIVouchers,
   TallyVouchersCustomersAPI,
+  TallyAPIVouchersProducts,
   getTallySalesOrderVoucher,
 } from '@zonofi/sync-components';
 import { getTallySalesOrderInsert } from '@zonofi/sync-components';
@@ -601,7 +602,7 @@ export const useCompanies = () => {
         });
         const formData2 = new FormData();
         formData2.append('files', blob2, 'tally.xml');
-        toast.info('Initiated uploading Invoices');
+        toast.info('Initiated uploading Vouchers');
         await erpFileUploadAPI({
           params: {
             syncType: 'Automatic',
@@ -661,6 +662,37 @@ export const useCompanies = () => {
             }
             // @ts-ignore
             window.electron.setAlterId4({ workspaceId: workspaceId });
+          });
+      }
+
+      const { voucherProductsData, validDataMapped } =
+        await TallyAPIVouchersProducts({
+          workspaceId,
+          config,
+        });
+      if (!isNull(voucherProductsData) && config?.isVoucherProductMaster) {
+        const blob1 = new Blob([voucherProductsData], {
+          type: 'application/xml',
+        });
+        const formData4 = new FormData();
+        formData4.append('files', blob1, 'tally.xml');
+        await erpFileUploadAPI({
+          params: {
+            syncType: 'Automatic',
+            erpSystemCode,
+            companyCode: companyCode,
+          },
+          workspaceId: SellerworkspaceId,
+          body: formData4,
+        })
+          ?.unwrap()
+          ?.then((res) => {
+            console.log('product-customer upload file response: ', res);
+            if (validDataMapped?.voucherProducts) {
+              toast.success('Successfully synced Voucher Products');
+            }
+            // @ts-ignore
+            window.electron.setAlterId5({ workspaceId: workspaceId });
           });
       }
 

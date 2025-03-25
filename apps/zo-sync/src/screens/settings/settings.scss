@@ -51,7 +51,7 @@
       padding: 0;
       display: flex;
       align-items: center;
-      gap: 14px;
+      gap: 80px;
 
       label {
         font-size: 14px;
@@ -63,7 +63,7 @@
         font-weight: 600;
         // min-width: 85px;
       }
-      .labelStartDate{
+      .labelStartDate {
         min-width: 65px;
       }
 
@@ -105,9 +105,21 @@
         display: flex;
         align-items: center;
         margin-left: 20px;
-        .alterIds{
+        .alterIds {
           min-width: 65px;
         }
+      }
+      .startDateGap {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+      }
+    }
+
+    .form-group.automation {
+      gap: 50px;
+      label {
+        min-width: 100px;
       }
     }
 
@@ -129,6 +141,7 @@
 
     .form-group.arrow {
       position: relative;
+      gap: 14px;
       select {
         width: 100%;
         appearance: none;
@@ -149,8 +162,11 @@
         margin-left: 16px;
         height: 36px;
       }
+      #syncFrequency {
+        margin-left: 0;
+      }
       select:disabled {
-        margin-left: 3px;
+        margin-left: 0;
         background-color: #f0f0f0;
         color: #a8a8a8;
         cursor: not-allowed;
@@ -171,7 +187,7 @@
     }
 
     .radio-group {
-      margin-left: 4px;
+      margin-left: 1px;
       display: flex;
       gap: 16px;
 
@@ -405,7 +421,7 @@ input[type='number'] {
 .checkbox-container {
   display: flex;
   gap: 10px;
-  margin-left: 10px;
+  // margin-left: 10px;
   min-width: 210px;
   label {
     font-size: 14px;
@@ -669,6 +685,20 @@ input[type='number'] {
     box-sizing: border-box;
   }
 }
+.tallySettingTopSectioon .tallyDetails .form-group.Export {
+  gap: 190px;
+  .salesOrder {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+}
+.settings form .form-group.batchSize {
+  gap: 12px;
+  label {
+    min-width: inherit;
+  }
+}
 .disabled-radio {
   color: grey !important;
   opacity: 0.6;
@@ -679,3 +709,14 @@ input[type='number'] {
   filter: grayscale(100%);
 }
 
+.line {
+  border-bottom: 1px solid #ececec;
+  width: 100%;
+}
+
+.disabled-field {
+  color: #aaa;
+  cursor: not-allowed;
+  opacity: 0.4;
+  pointer-events: none;
+}

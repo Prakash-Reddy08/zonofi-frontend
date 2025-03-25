@@ -32,7 +32,7 @@ const addBankDetailsDataInitialState: BankDetails = {
   ifscCode: '',
   bankName: '',
   // isDefaultBankAccount: false,
-  notificationType: null,
+  paymentNotificationtype: null,
   cfa: {
     name: 'ALL',
     label: 'ALL',
@@ -45,7 +45,7 @@ const addUpiIdsDataInitialState: UpiIds = {
   upiHolderName: '',
   phoneNumber: '',
   // isDefaultUpi: false,
-  notificationType: null,
+  paymentNotificationtype: null,
   cfa: {
     name: 'ALL',
     label: 'ALL',
@@ -197,23 +197,23 @@ export const useAddBankDetailsDrawer = ({
       return PaymentNotificationtype.All;
     if (currentType === PaymentNotificationtype.All)
       return PaymentNotificationtype.GeneratePaymentNotification;
-    return PaymentNotificationtype.GeneratePaymentNotification;
+    return PaymentNotificationtype.PaymentReminders;
   };
 
   const paymentAdviseClick = () => {
     if (bankDetailsState.addBankAccountDrawerOpen) {
       handleBankDetailsChange(
-        'notificationType',
+        'paymentNotificationtype',
         togglePaymentAdvise(
-          bankDetailsState.addBankDetailsData.notificationType
+          bankDetailsState.addBankDetailsData.paymentNotificationtype
         )
       );
     }
 
     if (bankDetailsState.addUpiIdDrawerOpen) {
       handleUpiIdsChange(
-        'notificationType',
-        togglePaymentAdvise(bankDetailsState.addUpiIdsData.notificationType)
+        'paymentNotificationtype',
+        togglePaymentAdvise(bankDetailsState.addUpiIdsData.paymentNotificationtype)
       );
     }
   };
@@ -221,17 +221,17 @@ export const useAddBankDetailsDrawer = ({
   const paymentReminderClick = () => {
     if (bankDetailsState.addBankAccountDrawerOpen) {
       handleBankDetailsChange(
-        'notificationType',
+        'paymentNotificationtype',
         togglePaymentReminder(
-          bankDetailsState.addBankDetailsData.notificationType
+          bankDetailsState.addBankDetailsData.paymentNotificationtype
         )
       );
     }
 
     if (bankDetailsState.addUpiIdDrawerOpen) {
       handleUpiIdsChange(
-        'notificationType',
-        togglePaymentReminder(bankDetailsState.addUpiIdsData.notificationType)
+        'paymentNotificationtype',
+        togglePaymentReminder(bankDetailsState.addUpiIdsData.paymentNotificationtype)
       );
     }
   };
@@ -467,7 +467,7 @@ export const useAddBankDetailsDrawer = ({
               bankName: bankDetailsState.addBankDetailsData.bankName,
               cfaCode: bankDetailsState.addBankDetailsData.cfa.name,
               paymentNotificationtype:
-                bankDetailsState.addBankDetailsData.notificationType,
+                bankDetailsState.addBankDetailsData.paymentNotificationtype,
               workspaceId: workspaceId,
               createdBy: userId,
             },
@@ -485,7 +485,7 @@ export const useAddBankDetailsDrawer = ({
               // isDefault: bankDetailsState.addUpiIdsData.isDefaultUpi,
               cfaCode: bankDetailsState.addUpiIdsData.cfa.name,
               paymentNotificationtype:
-                bankDetailsState.addUpiIdsData.notificationType,
+                bankDetailsState.addUpiIdsData.paymentNotificationtype,
               createdBy: userId,
             },
             params: { sellerWorkspaceId: workspaceId },
@@ -601,7 +601,7 @@ export const useAddBankDetailsDrawer = ({
               getOneAccountRes?.data?.fulfillmentLocation?.supplierName ||
               'ALL',
           },
-          notificationType: getOneAccountRes?.data?.paymentNotificationtype,
+          paymentNotificationtype: getOneAccountRes?.data?.paymentNotificationtype,
         };
         onDetailsChange({
           addBankAccountDrawerOpen: editDetails.editType === 'bankAccount',
@@ -622,7 +622,7 @@ export const useAddBankDetailsDrawer = ({
               getOneAccountRes?.data?.fulfillmentLocation?.supplierName ||
               'ALL',
           },
-          notificationType: getOneAccountRes?.data?.paymentNotificationtype,
+          paymentNotificationtype: getOneAccountRes?.data?.paymentNotificationtype,
           qrCodeUrl: getOneAccountRes?.data?.docs,
         };
         onDetailsChange({
