@@ -57,3 +57,4 @@ export * from './lib/whatsapp-template-manager/components/WabaTemplateDetails';
 export * from './lib/template-search-card/template-search-card';
 
 export * from './lib/custom-date-dropdown/custom-date-dropdown';
+export * from './lib/dual-drawer/dual-drawer';

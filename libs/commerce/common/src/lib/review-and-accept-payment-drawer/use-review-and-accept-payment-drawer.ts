@@ -32,6 +32,7 @@ export const useReviewAndAcceptPaymentDrawer = ({
   const [selectedInvoices, setSelectedInvoices] = useState<SelectedInvoices[]>(
     []
   );
+  const [isPaymentProofOpen, setIsPaymentProofOpen] = useState<boolean>(false);
   const [formData, setFormData] = useState<ReviewAcceptFormData>({
     id: '',
     createdDate: '',
@@ -137,6 +138,10 @@ export const useReviewAndAcceptPaymentDrawer = ({
     await publishBotMessage(workspaceId, botMsgData, onSuccess);
   };
 
+  const onPaymentProofClick = () => {
+    setIsPaymentProofOpen(!isPaymentProofOpen);
+  };
+
   useEffect(() => {
     if (open || isOpen) {
       getPaymentDetailsAPI({
@@ -190,6 +195,8 @@ export const useReviewAndAcceptPaymentDrawer = ({
     isLoading:
       getPaymentDetailsAPIResponse?.isLoading ||
       getPaymentDetailsAPIResponse?.isFetching,
+    isPaymentProofOpen,
+    onPaymentProofClick,
     onUpdateValue,
     selectedInvoices,
     setSelectedInvoices,
