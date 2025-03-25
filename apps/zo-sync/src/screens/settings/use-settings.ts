@@ -80,9 +80,12 @@ export const useSettings = () => {
   const [productStartDate, setProductStartDate] = useState<Date | null>(
     config?.productStartDate ? new Date(config.productStartDate) : null
   );
-  const [voucherProductStartDate, setVoucherProductStartDate] = useState<Date | null>(
-    config?.voucherProductStartDate ? new Date(config.voucherProductStartDate) : null
-  );
+  const [voucherProductStartDate, setVoucherProductStartDate] =
+    useState<Date | null>(
+      config?.voucherProductStartDate
+        ? new Date(config.voucherProductStartDate)
+        : null
+    );
   const [customerStartDate, setCustomerStartDate] = useState<Date | null>(
     config?.customerStartDate ? new Date(config.customerStartDate) : null
   );
@@ -519,6 +522,18 @@ export const useSettings = () => {
   useEffect(() => {
     getDataFromPrefAndUpdateStore();
   }, [workspaceId]);
+
+  useEffect(() => {
+    if (!config.isCustomerMaster) {
+      onChangeVal('isVoucherCustomerMaster', false);
+    }
+  }, [config.isCustomerMaster]);
+
+  useEffect(() => {
+    if (!config.isProductMaster) {
+      onChangeVal('isVoucherProductMaster', false);
+    }
+  }, [config.isProductMaster]);
 
   return {
     getSettingsConfig,

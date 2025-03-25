@@ -666,38 +666,35 @@ export const useCompanies = () => {
       }
 
       const { voucherProductsData, validDataMapped } =
-      await TallyAPIVouchersProducts({
-        workspaceId,
-        config,
-      });
-    if (
-      !isNull(voucherProductsData) &&
-      config?.isVoucherProductMaster
-    ) {
-      const blob1 = new Blob([voucherProductsData], {
-        type: 'application/xml',
-      });
-      const formData4 = new FormData();
-      formData4.append('files', blob1, 'tally.xml');
-      await erpFileUploadAPI({
-        params: {
-          syncType: 'Automatic',
-          erpSystemCode,
-          companyCode: companyCode,
-        },
-        workspaceId: SellerworkspaceId,
-        body: formData4,
-      })
-        ?.unwrap()
-        ?.then((res) => {
-          console.log('product-customer upload file response: ', res);
-          if (validDataMapped?.voucherProducts) {
-            toast.success('Successfully synced Voucher Products');
-          }
-          // @ts-ignore
-          window.electron.setAlterId5({ workspaceId: workspaceId });
+        await TallyAPIVouchersProducts({
+          workspaceId,
+          config,
         });
-    }
+      if (!isNull(voucherProductsData) && config?.isVoucherProductMaster) {
+        const blob1 = new Blob([voucherProductsData], {
+          type: 'application/xml',
+        });
+        const formData4 = new FormData();
+        formData4.append('files', blob1, 'tally.xml');
+        await erpFileUploadAPI({
+          params: {
+            syncType: 'Automatic',
+            erpSystemCode,
+            companyCode: companyCode,
+          },
+          workspaceId: SellerworkspaceId,
+          body: formData4,
+        })
+          ?.unwrap()
+          ?.then((res) => {
+            console.log('product-customer upload file response: ', res);
+            if (validDataMapped?.voucherProducts) {
+              toast.success('Successfully synced Voucher Products');
+            }
+            // @ts-ignore
+            window.electron.setAlterId5({ workspaceId: workspaceId });
+          });
+      }
 
       if (erpSystemCode === 'TALLY' && config.syncType === 'Manual Sync') {
         navigate('/home?screen=syncHistory');

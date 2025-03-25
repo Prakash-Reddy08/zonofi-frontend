@@ -43,7 +43,7 @@ export const TallyAPIProductsCustomers = async ({
     let customerGroupsResponse = '';
     let productsResponse = '';
 
-    if (preferences?.settings?.isCustomerMaster) {
+    if (preferences?.settings?.isCustomerMaster && !preferences?.settings?.isVoucherCustomerMaster) {
       console.log('iam in customer');
       const customerData = await TallyCustomerAPI({
         CUSTOMER_ALTERID,
@@ -63,7 +63,7 @@ export const TallyAPIProductsCustomers = async ({
       productCustomerResponses.push(customerGroupsResponse, customersResponse);
     }
 
-    if (preferences?.settings?.isProductMaster) {
+    if (preferences?.settings?.isProductMaster && !preferences?.settings?.isVoucherProductMaster) {
       console.log('iam in product');
       const productData = await TallyProductAPI({
         PRODUCT_ALTERID,
@@ -115,6 +115,7 @@ export const TallyAPIProductsCustomers = async ({
       });
 
       combinedXmlData += `</BODY></ENVELOPE>`;
+      console.log("combinedXmlData",combinedXmlData);
 
       return {
         combinedXmlDataProductsCustomers: combinedXmlData,

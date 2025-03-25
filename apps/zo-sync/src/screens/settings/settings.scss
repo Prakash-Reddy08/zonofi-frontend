@@ -421,7 +421,7 @@ input[type='number'] {
 .checkbox-container {
   display: flex;
   gap: 10px;
-  margin-left: 10px;
+  // margin-left: 10px;
   min-width: 210px;
   label {
     font-size: 14px;
@@ -712,4 +712,11 @@ input[type='number'] {
 .line {
   border-bottom: 1px solid #ececec;
   width: 100%;
+}
+
+.disabled-field {
+  color: #aaa;
+  cursor: not-allowed;
+  opacity: 0.4;
+  pointer-events: none;
 }
