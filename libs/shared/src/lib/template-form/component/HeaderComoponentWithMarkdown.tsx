@@ -6,21 +6,30 @@ import {
   ComponentTypeEnum,
   Languages,
   useUploadWorkspaceDocumentsMutation,
+  TemplateCategory,
 } from '@zonofi/seller-rtk-store';
 import { SHARED_SVGS } from '../../assets';
 import { ZoInputText } from '@zonofi/zo-components';
 import { RowRadioButtonsGroup } from './header-format-radio-buttons';
 import { UploadToS3, FileUploadOutput, Media } from '@zonofi/common';
-import { getDocumentAsync, ResizeImages } from '../../helpers';
+import {
+  getDocumentAsync,
+  getFileInfo,
+  getFileType,
+  ResizeImages,
+} from '../../helpers';
 import { Spinner } from '../../loading-spinner-custom';
 import { filesize } from 'filesize';
 import { lineHeight } from '@mui/system';
 import { CustomSvg } from '../../custom-svg/custom-svg';
+import { ToastMsgTemplateForm } from '../template-form';
+import { ToastType } from '../../types';
 
 export const HeaderComponentWithMarkdown: React.FC<{
   componentIndex: number;
   isComponentDisabled: boolean;
   isViewMode: boolean;
+  templateCategory: TemplateCategory | '';
   templateLanguage: Languages | '';
   foundComponentHeader: HeaderComponent;
   handleTextChange: (componentType: ComponentTypeEnum, value: string) => void;
@@ -44,11 +53,13 @@ export const HeaderComponentWithMarkdown: React.FC<{
   setIsFileLoading: (arg: boolean) => void;
   setHeaderMedia: (media: any) => void;
   handleHeaderFormatChange: (value: HeaderComponent['format']) => void;
+  setToastMsg: (toastMsg: ToastMsgTemplateForm) => void;
 }> = ({
   componentIndex,
   isComponentDisabled,
   isViewMode,
   templateLanguage,
+  templateCategory,
   foundComponentHeader,
   handleTextChange,
   handleHeaderExampleChange,
@@ -64,6 +75,7 @@ export const HeaderComponentWithMarkdown: React.FC<{
   setIsFileLoading,
   setHeaderMedia,
   handleHeaderFormatChange,
+  setToastMsg,
 }) => {
   const [headerValue, setHeaderValue] = useState(
     foundComponentHeader && 'text' in foundComponentHeader
@@ -124,6 +136,7 @@ export const HeaderComponentWithMarkdown: React.FC<{
   };
 
   const onSuccess = (files: FileUploadOutput) => {
+    console.log('Called onSuccess with files : ', files);
     setUploadedFile(files);
     setIsFileLoading(false);
   };
@@ -158,15 +171,33 @@ export const HeaderComponentWithMarkdown: React.FC<{
             return f;
           })
         );
-        if (files[0]) {
+        if (
+          files[0] &&
+          Number(filesize(files[0]?.file?.size).toString().split(' ')?.[0]) <= 5
+        ) {
           onSuccess(files[0]);
         } else {
+          setToastMsg({
+            toast: true,
+            toastType: ToastType.ERROR,
+            title: 'File size limit exceeded',
+            msg: 'Cannot accept files more than 5 MB',
+          });
+          setIsFileLoading(false);
           console.warn('No valid files found, retrying upload');
         }
         return;
       }
+    } else {
+      setToastMsg({
+        toast: true,
+        toastType: ToastType.ERROR,
+        title: 'Upload Error',
+        msg: 'File Upload Failed',
+      });
+      setIsFileLoading(false);
+      console.error('File upload failed');
     }
-    console.error('File upload failed');
   };
 
   const handleRemoveHeaderMedia = () => {
@@ -176,6 +207,7 @@ export const HeaderComponentWithMarkdown: React.FC<{
 
   useEffect(() => {
     if (uploadedFile) {
+      console.log('updated uploadFile : ', uploadedFile);
       setHeaderMedia({
         url: uploadedFile?.uri,
         type: uploadedFile?.file?.type,
@@ -202,10 +234,18 @@ export const HeaderComponentWithMarkdown: React.FC<{
     handleHeaderFormatChange(value as HeaderComponent['format']);
   };
 
+  useEffect(() => {
+    setSelectedHeaderFormat(foundComponentHeader?.format || 'None');
+  }, []);
+
   // render part :
   useEffect(() => {
     console.log('selectedHeaderFormat : ', selectedHeaderFormat);
-  }, [selectedHeaderFormat]);
+    console.log(
+      'foundComponentHeader example value : ',
+      foundComponentHeader?.example?.header_handle?.[0]
+    );
+  }, [selectedHeaderFormat, foundComponentHeader]);
 
   return (
     <div
@@ -254,8 +294,12 @@ export const HeaderComponentWithMarkdown: React.FC<{
             header.
           </span>
         </div>
-        <RowRadioButtonsGroup onFormatChange={handleFormatChange} />
+        <RowRadioButtonsGroup
+          onFormatChange={handleFormatChange}
+          selectedHeaderFormat={selectedHeaderFormat || 'None'}
+        />
         {selectedHeaderFormat !== 'None' &&
+          foundComponentHeader?.format !== 'LOCATION' &&
           selectedHeaderFormat !== 'LOCATION' && (
             <div
               style={{
@@ -267,7 +311,8 @@ export const HeaderComponentWithMarkdown: React.FC<{
                 background: 'transparent',
               }}
             >
-              {selectedHeaderFormat === 'TEXT' ? (
+              {foundComponentHeader?.format === 'TEXT' ||
+              selectedHeaderFormat === 'TEXT' ? (
                 <ZoInputText
                   name={'header-text'}
                   value={headerValue}
@@ -362,7 +407,8 @@ export const HeaderComponentWithMarkdown: React.FC<{
                           height={24}
                         />
                       )}
-                      {!uploadedFile ? (
+                      {!uploadedFile &&
+                      !foundComponentHeader?.example?.header_handle?.[0] ? (
                         <span
                           className="primary-font-regular"
                           style={{
@@ -395,7 +441,13 @@ export const HeaderComponentWithMarkdown: React.FC<{
                               lineHeight: '16x',
                             }}
                           >
-                            {uploadedFile?.name}
+                            {
+                              /*{getFileInfo(
+                              foundComponentHeader?.example
+                                ?.header_handle?.[0] ||
+                                'https://www.shorekids.co.nz/wp-content/uploads/2014/08/image-placeholder.jpg'
+                            )?.filename ||}*/ uploadedFile?.name
+                            }
                           </div>
                           <div
                             style={{
@@ -406,9 +458,9 @@ export const HeaderComponentWithMarkdown: React.FC<{
                               alignItems: 'center',
                             }}
                           >
-                            {`${
-                              uploadedFile?.file?.type?.split('/')[1]
-                            } ${filesize(uploadedFile?.file?.size)}`}
+                            {`${uploadedFile?.file?.type?.split('/')[1]} ${
+                              uploadedFile && filesize(uploadedFile?.file?.size)
+                            }`}
                           </div>
                         </div>
                       )}
@@ -468,204 +520,3 @@ export const HeaderComponentWithMarkdown: React.FC<{
     </div>
   );
 };
-
-// {
-// {
-//   /* <textarea
-//       ref={textAreaRef}
-//       style={{
-//         width: '100%',
-//         minHeight: '150px',
-//         boxSizing: 'border-box',
-//         padding: '10px 12px',
-//         borderRadius: '6px',
-//         resize: 'vertical',
-//         gap: '8px',
-//         fontFamily: 'inherit',
-//         background: '#ffffff',
-//         ...(isFocused
-//           ? {
-//               border: '1px solid #32A7E8',
-//             }
-//           : { border: '1px solid #d9d9d9' }),
-//       }}
-//       value={headerValue}
-//       onChange={(e) => {
-//         setHeaderValue(e.target.value);
-//         }}
-//         onFocus={() => setIsFocused(true)}
-//         onBlur={() => setIsFocused(false)}
-//         disabled={isComponentDisabled || headerValue?.length > 60}
-//         placeholder={`Enter text in ${
-//             templateLanguage === 'en' ? 'english' : 'hindi'
-//             }`}
-//             /> */
-// }
-//   /* <div
-//           style={{
-//             display: 'flex',
-//             flexDirection: 'column',
-//             gap: '8px',
-//             width: '100%',
-//             justifyContent: 'center',
-//           }}
-//         >
-//           {extractVariables(selectedHeaderFormat, headerValue)?.length > 0 && (
-//             <span
-//               className="primary-font-semibold"
-//               style={{
-//                 fontSize: '14px',
-//                 lineHeight: '20px',
-//                 alignSelf: 'flex-start',
-//                 display: 'flex',
-//               }}
-//             >
-//               Selected Variables
-//             </span>
-//           )} */
-// }
-// {
-//   /* Show variables found in the text */
-// }
-// {
-//   /* {extractVariables(headerValue)?.length > 0 &&
-//             extractVariables(headerValue)?.map((variableName, exampleIndex) => {
-//               // Get the original variable format from the text (with underscores)
-//               const originalVariableFormat = variableName
-//                 .split(' ')
-//                 .join('_')
-//                 .toLowerCase();
-//               const matchingExampleData = examples[exampleIndex] || '';
-
-//               return (
-//                 <div
-//                   style={{
-//                     display: 'flex',
-//                     width: '100%',
-//                     gap: '8px',
-//                     alignItems: 'center',
-//                     justifyContent: 'space-between',
-//                   }}
-//                 >
-//                   <ZoInputText
-//                     name={`${variableName}` + exampleIndex}
-//                     value={variableName}
-//                     onFocus={(e) => {
-//                       // Create new formatted variable name for the text
-//                       const newFormattedVarName = e?.target?.value
-//                         .split(' ')
-//                         .join('_')
-//                         .toLowerCase();
-
-//                       // Update variable name in text - use the original format in the regex
-//                       const regex = new RegExp(
-//                         `\\{\\{${originalVariableFormat}\\}\\}`,
-//                         'g'
-//                       );
-//                       const newText = headerValue?.replace(
-//                         regex,
-//                         `{{${newFormattedVarName}}}`
-//                       );
-//                       setHeaderValue(newText);
-//                     }}
-//                     onBlur={(name) => {
-//                       // Create new formatted variable name for the text
-//                       const newFormattedVarName = name
-//                         .split(' ')
-//                         .join('_')
-//                         .toLowerCase();
-
-//                       // Update variable name in text - use the original format in the regex
-//                       const regex = new RegExp(
-//                         `\\{\\{${originalVariableFormat}\\}\\}`,
-//                         'g'
-//                       );
-//                       const newText = headerValue?.replace(
-//                         regex,
-//                         `{{${newFormattedVarName}}}`
-//                       );
-//                       setHeaderValue(newText);
-//                     }}
-//                     disabled={isViewMode}
-//                     varient="outlined"
-//                     customZoInputContainerStyle={{
-//                       display: 'flex',
-//                       justifyContent: 'flex-start',
-//                       alignSelf: 'stretch',
-//                       border: '1px solid #d9d9d9',
-//                       borderRadius: '6px',
-//                       backgroundColor: '#ffffff',
-//                       fontSize: '14px',
-//                       boxSizing: 'border-box',
-//                     }}
-//                   />
-//                   <ZoInputText
-//                     name={`exampleValue-` + exampleIndex}
-//                     value={matchingExampleData}
-//                     onBlur={(value) =>
-//                       handleHeaderExampleChange(
-//                         componentIndex,
-//                         exampleIndex,
-//                         value // Pass the value, not the name
-//                       )
-//                     }
-//                     disabled={isComponentDisabled}
-//                     customZoInputContainerStyle={{
-//                       display: 'flex',
-//                       justifyContent: 'flex-start',
-//                       alignSelf: 'stretch',
-//                       border: '1px solid #d9d9d9',
-//                       borderRadius: '6px',
-//                       backgroundColor: '#ffffff',
-//                       fontSize: '14px',
-//                       boxSizing: 'border-box',
-//                     }}
-//                     placeholder="Ex: Custom Contact Name"
-//                   />
-//                 </div>
-//               );
-//             })}
-//           {extractVariables(headerValue)?.length > 0 && (
-//             <span
-//               className="primary-font-regular"
-//               style={{ fontSize: '14px', lineHeight: '20px', color: '#8c8c8c' }}
-//             >
-//               <i>
-//                 Enter a sample value for your variables to give context to the
-//                 WhatsApp’s template approval team.
-//               </i>
-//             </span>
-//           )} */
-// }
-// {
-//   /* </div> */
-// }
-
-// {
-//   /* Variable Popover */
-// }
-// {
-//   /* <Popover
-//         open={Boolean(variableAnchorEl)}
-//         anchorEl={variableAnchorEl}
-//         onClose={() => setVariableAnchorEl(null)}
-//         anchorOrigin={{
-//           vertical: 'bottom',
-//           horizontal: 'left',
-//         }}
-//       >
-//         <List sx={{ width: 300, maxHeight: 300, overflow: 'auto' }}>
-//           {variableOptions?.map((option) => (
-//             <ListItem
-//               component="button"
-//               key={option?.value}
-//               onClick={() =>
-//                 handleVariableSelection(option?.name, option?.value)
-//               }
-//             >
-//               <ListItemText primary={option?.name} secondary={option?.value} />
-//             </ListItem>
-//           ))}
-//         </List>
-//       </Popover> */
-// }

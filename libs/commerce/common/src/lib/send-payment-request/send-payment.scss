@@ -83,6 +83,7 @@ main.send-payment {
           align-items: center;
           gap: 8px;
           justify-content: flex-end;
+          overflow: hidden;
 
           .search_bar {
             display: flex;
@@ -132,7 +133,17 @@ main.send-payment {
         }
         
         .section {
-          width: 49%
+          width: 100%
+        }
+
+        .note-strip {
+          height: 24px;
+          width: 98%;
+          background-color: #E6F0FF;
+          display: flex;
+          align-items: center;
+          padding-left: 12px;
+          margin-bottom: 12px
         }
         
         .title {
@@ -144,8 +155,9 @@ main.send-payment {
           display: flex;
           align-items: center;
           padding: 10px;
+          width: 30%;
           border: 1px solid #ddd;
-          border-radius: 6px;
+          border-radius: 8px;
           margin-bottom: 10px;
           transition: background 0.3s ease;
         }
@@ -183,7 +195,7 @@ main.send-payment {
           justify-content: center;
           align-items: center;
           margin-right: 8px;
-          margin-left: 8px;
+          margin-bottom: 8px;
         }
         
         .defaultBadge {

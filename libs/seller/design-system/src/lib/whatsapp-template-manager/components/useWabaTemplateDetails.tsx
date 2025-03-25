@@ -1,45 +1,48 @@
 import React, { useEffect, useState } from 'react';
 import {
-  getPrincipalWorkspaceDetails,
+  ComponentTypeEnum,
+  getWorkspaceId,
+  HeaderComponent,
+  PrincipalWorkspaceDetails,
   useAppSelector,
-  useTemplateCustomMutation,
+  useUploadWorkspaceDocumentsMutation,
 } from '@zonofi/seller-rtk-store';
 
-import { useLocation } from 'react-router-dom';
-import { WhatsappTemplateDrawerState } from './useWhatsappTemplate';
+import { FileUploadOutput, UploadToS3 } from '@zonofi/common';
+import { getMediaType } from '@zonofi/shared';
 
 interface UseWabaTemplateDetails {
   initialJson: any;
-  setWhatsappTemplateDrawer: ({
-    open,
-    screen,
-  }: WhatsappTemplateDrawerState) => void;
   templateDetails: any;
-  setTemplateDetails: (templateDetails: any) => void;
-  handleGetTemplateList: () => void;
   templateCustom: any;
   templateCustomResponse: any;
+  uploadedFile: FileUploadOutput | any | undefined;
+  navigateBack: () => void;
+  templateId: string;
+  selectedPrincipal: PrincipalWorkspaceDetails;
 }
 
 export const useWabaTemplateDetails = ({
   initialJson,
-  setWhatsappTemplateDrawer,
   templateDetails,
-  setTemplateDetails,
-  handleGetTemplateList,
   templateCustom,
   templateCustomResponse,
+  uploadedFile,
+  navigateBack,
+  templateId,
+  selectedPrincipal,
 }: UseWabaTemplateDetails) => {
   const [updatedJson, setUpdatedJson] = useState(initialJson);
-  const [templateName, setTemplateName] = useState('');
-  const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const [selectedTemplateTab, setSelectedTemplateTab] = useState<number>(0);
-  const location = useLocation();
-  const searchParams = new URLSearchParams(location.search);
-  const id = searchParams.get('id');
+  const id = templateId;
+  const workspaceId = useAppSelector(getWorkspaceId);
+
+  //   Media Uplaod for header
+  const [getPresignedUrl, getPresignedUrlRespnse] =
+    useUploadWorkspaceDocumentsMutation();
 
   // Clean up the updatedJson to include only required fields
-  const cleanUpdatedJson = (json: any) => {
+  const cleanUpdatedJson = async (json: any) => {
     if (!json) {
       return json;
     }
@@ -65,19 +68,81 @@ export const useWabaTemplateDetails = ({
 
     // Clean up components (if present)
     const cleanedComponents = components
-      ? components.map((component: any) => {
-          // Remove unnecessary fields from each component
-          const { type, text, buttons, format, url, example } = component;
-          const cleanedComponent: any = { type };
+      ? await Promise.all(
+          components.map(async (component: any) => {
+            // Remove unnecessary fields from each component
+            const { type, text, buttons, format, example } = component;
+            const cleanedComponent: any = { type };
 
-          if (text) cleanedComponent.text = text;
-          if (example) cleanedComponent.example = example;
-          if (buttons) cleanedComponent.buttons = buttons;
-          if (format) cleanedComponent.format = format;
-          if (url) cleanedComponent.url = url;
+            if (text) cleanedComponent.text = text;
+            if (
+              type !== ComponentTypeEnum.HEADER &&
+              example &&
+              (example?.length > 0 || example?.[0]?.length > 0)
+            )
+              cleanedComponent.example = example;
+            if (buttons) cleanedComponent.buttons = buttons;
+            if (format) cleanedComponent.format = format;
 
-          return cleanedComponent;
-        })
+            if (
+              type === ComponentTypeEnum.HEADER &&
+              format !== ('TEXT' as HeaderComponent['format'])
+            ) {
+              let errorOccured = false;
+              let presignedUrl: string = '';
+              const response = await getPresignedUrl({
+                workspaceId: workspaceId,
+                documentType: 'templates',
+                entityId:
+                  templateId?.length > 0
+                    ? templateId
+                    : `${Date.now().toString()}`,
+                mimeType: uploadedFile?.file?.type,
+                subType: `template_${getMediaType(uploadedFile?.uri)}s`,
+              })
+                .unwrap()
+                .catch(() => {
+                  errorOccured = true;
+                });
+
+              if (response && response?.presignedUrl) {
+                console.log('Got Presigned URL : ', response.presignedUrl);
+                presignedUrl = response.presignedUrl;
+
+                try {
+                  console.log('Uploading ');
+                  await UploadToS3(presignedUrl, {
+                    uri: uploadedFile?.uri.toString() as string,
+                    type: uploadedFile?.file?.type,
+                  });
+                  console.log('Uploaded To S3');
+                } catch (e) {
+                  console.error(e);
+                }
+              }
+
+              const urlObject = new URL(presignedUrl);
+
+              console.log('URL Object : ', urlObject);
+              console.log(
+                'URL Complete before publish :',
+                `${urlObject.origin + urlObject?.pathname}`
+              );
+
+              cleanedComponent.example = {
+                header_handle: [`${urlObject.origin + urlObject?.pathname}`],
+              };
+            }
+            if (
+              type === ComponentTypeEnum.HEADER &&
+              format === ('TEXT' as HeaderComponent['format'])
+            ) {
+              cleanedComponent.example = { header_text: [text] };
+            }
+
+            return cleanedComponent;
+          })
+        )
       : [];
 
     // Return the cleaned JSON object
@@ -93,7 +158,7 @@ export const useWabaTemplateDetails = ({
     let templateContent;
 
     // Clean up the updatedJson before processing
-    const cleanedJson = cleanUpdatedJson(updatedJson);
+    const cleanedJson = await cleanUpdatedJson(updatedJson);
 
     if (typeof updatedJson?.templateContent === 'object') {
       // Case 1: updatedJson.templateContent is an object
@@ -130,11 +195,6 @@ export const useWabaTemplateDetails = ({
       },
       sellerWorkspaceId: selectedPrincipal?.sellerId,
     });
-
-    setWhatsappTemplateDrawer({
-      open: false,
-      screen: '',
-    });
   };
 
   const tabs = [
@@ -150,23 +210,22 @@ export const useWabaTemplateDetails = ({
     setUpdatedJson(initialJson);
   }, [initialJson]);
 
-  useEffect(() => {
-    setTemplateName(updatedJson?.name);
-  }, [updatedJson]);
+  // useEffect(() => {
+  //   setTemplateName(updatedJson?.name);
+  // }, [updatedJson]);
 
   useEffect(() => {
     if (templateCustomResponse && templateCustomResponse.isSuccess) {
-      (async () => {
-        await handleGetTemplateList();
-      })();
+      // (async () => {
+      //   await handleGetTemplateList();
+      // })();
+      navigateBack();
     }
   }, [templateCustomResponse]);
 
   return {
     updatedJson,
     setUpdatedJson,
-    setTemplateName,
-    templateName,
     onPublish,
     selectedTemplateTab,
     setSelectedTemplateTab,

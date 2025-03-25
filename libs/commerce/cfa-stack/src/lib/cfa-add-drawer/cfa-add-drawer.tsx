@@ -171,6 +171,7 @@ export const CfaAddDrawer: React.FC<CfaAddDrawerProps> = ({
     customSectionComponent: {
       priceList: (
         <PriceListDropdown
+          screen="CFA"
           onChange={(e) => {
             setFormEdited(true);
             setCfaDetails((prevState) => {

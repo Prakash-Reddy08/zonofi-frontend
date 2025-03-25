@@ -599,10 +599,6 @@ export const useAddBankDetailsDrawer = ({
   }, [getCFAList, workspaceId]);
 
   useEffect(() => {
-    console.log('bankDetailsState: ', bankDetailsState);
-  }, [bankDetailsState]);
-
-  useEffect(() => {
     if (cfaResponse?.isSuccess) {
       const allOption: CFAOption = { name: 'All CFAs', label: 'ALL' };
       const options = cfaResponse?.data?.cfas.map((cfa) => {
@@ -728,7 +724,7 @@ export const useAddBankDetailsDrawer = ({
       setToastMsg({
         toast: true,
         toastType: ToastType.ERROR,
-        msg: 'Cannot apply settings',
+        msg: (createBankAccountRes?.error as any)?.data?.message,
         title: 'Error',
       });
     }

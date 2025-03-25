@@ -24,6 +24,7 @@ interface PriceListDropdownProps {
   placeholder?: string;
   className?: string;
   value?: PriceListOption | null;
+  screen: 'CUSTOMERS' | 'CFA';
 }
 
 export const PriceListDropdown: React.FC<PriceListDropdownProps> = ({
@@ -31,6 +32,7 @@ export const PriceListDropdown: React.FC<PriceListDropdownProps> = ({
   placeholder = 'Select price list...',
   className = '',
   value = null,
+  screen,
 }) => {
   const dropdownRef = useOuterClick((event) => {
     if ((event.target as Element).closest('.price-list-dropdown')) return;
@@ -54,10 +56,17 @@ export const PriceListDropdown: React.FC<PriceListDropdownProps> = ({
             pageNo: 1,
             pageSize: 20,
             searchKey: searchValue,
+            criteria:
+              screen === 'CUSTOMERS'
+                ? ['customer-price', 'customer-segment']
+                : screen === 'CFA'
+                ? ['cfa-price']
+                : [],
+            status: 'Active',
           },
         });
       }, 500),
-    [priceListReq, selectedPrincipal]
+    [priceListReq, selectedPrincipal, screen]
   );
   const filteredOptions = options.filter((option) =>
     option.title.toLowerCase().includes(searchTerm.toLowerCase())
@@ -89,18 +98,25 @@ export const PriceListDropdown: React.FC<PriceListDropdownProps> = ({
           workspaceId: selectedPrincipal,
           pageNo: 1,
           pageSize: 20,
+          criteria:
+            screen === 'CUSTOMERS'
+              ? ['customer-price', 'customer-segment']
+              : screen === 'CFA'
+              ? ['cfa-price']
+              : [],
+          status: 'Active',
         },
       });
     }
-  }, [isOpen, selectedPrincipal, priceListResonse]);
+  }, [isOpen, selectedPrincipal, priceListResonse, screen]);
   useEffect(() => {
     if (priceListResonse.isSuccess) {
       const response = priceListResonse?.data?.pricing || [];
       const formattedData: PriceListOption[] = response?.map((note) => ({
-        id: note.code,
-        title: note.name,
-        subtitle: note.criteria,
-        date: note.createdOn,
+        id: note?.code,
+        title: note?.code,
+        subtitle: note?.criteria,
+        date: note?.createdOn,
       }));
       setOptions(formattedData);
     }

@@ -69,7 +69,7 @@ export interface DeleteUpiIdRequest {
 export enum PaymentNotificationtype {
   GeneratePaymentNotification = 'GeneratePaymentNotification',
   PaymentReminders = 'PaymentReminders',
-  All = 'All',
+  All = 'ALL',
 }
 
 export interface GetAccountsReponse {

@@ -1,15 +1,12 @@
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useState } from 'react';
 import './footer-component-with-markdown.scss';
 import {
   FooterComponent,
   ComponentType,
   ComponentTypeEnum,
   Languages,
-  useUploadWorkspaceDocumentsMutation,
 } from '@zonofi/seller-rtk-store';
-import { SHARED_SVGS } from '../../assets';
-import { ZoInputText } from '@zonofi/zo-components';
-import { UploadToS3, FileUploadOutput, Media } from '@zonofi/common';
+import { ZoInputTextArea } from '@zonofi/zo-components';
 
 export const FooterComponentWithMarkdown: React.FC<{
   componentIndex: number;
@@ -45,18 +42,6 @@ export const FooterComponentWithMarkdown: React.FC<{
       })
       .join(' ');
   };
-
-  // Handle markdown changes
-  useEffect(() => {
-    if (
-      footerValue !==
-      (foundComponentFooter && 'text' in foundComponentFooter
-        ? foundComponentFooter?.text
-        : '')
-    ) {
-      handleTextChange(ComponentTypeEnum.FOOTER, footerValue);
-    }
-  }, [footerValue]);
 
   // render part :
   return (
@@ -115,18 +100,18 @@ export const FooterComponentWithMarkdown: React.FC<{
             background: 'transparent',
           }}
         >
-          <ZoInputText
-            name={'footer-text'}
-            value={footerValue}
+          <ZoInputTextArea
+            // name={'footer-text'}
+            onChange={(e) => {}}
             onBlur={(value) => {}}
             disabled={isComponentDisabled || footerValue?.length > 60}
             inputFieldProps={{
               onChange: (e) => {
-                setFooterValue(e.target.value);
-                handleTextChange(ComponentTypeEnum.FOOTER, footerValue);
+                handleTextChange(ComponentTypeEnum.FOOTER, e.target.value);
               },
+              maxLength: 60,
             }}
-            customZoInputContainerStyle={{
+            inputTextAreaStyle={{
               display: 'flex',
               justifyContent: 'flex-start',
               alignSelf: 'stretch',
@@ -137,18 +122,18 @@ export const FooterComponentWithMarkdown: React.FC<{
               boxSizing: 'border-box',
             }}
             placeholder="Ex: Custom Contact Name"
-            endAdornment={
-              <span
-                className="primary-font-regular"
-                style={{
-                  display: 'flex',
-                  alignSelf: 'center',
-                  fontSize: '14px',
-                  lineHeight: '20px',
-                  color: '#8c8c8c',
-                }}
-              >{`${footerValue?.length || 0}/60`}</span>
-            }
+            // endAdornment={
+            //   <span
+            //     className="primary-font-regular"
+            //     style={{
+            //       display: 'flex',
+            //       alignSelf: 'center',
+            //       fontSize: '14px',
+            //       lineHeight: '20px',
+            //       color: '#8c8c8c',
+            //     }}
+            //   >{`${footerValue?.length || 0}/60`}</span>
+            // }
           />
         </div>
       </div>

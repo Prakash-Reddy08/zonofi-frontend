@@ -685,6 +685,7 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
               Add specific price list to this customer
             </p>
             <PriceListDropdown
+              screen="CUSTOMERS"
               onChange={(e) => {
                 setFormData({
                   ...formData,
