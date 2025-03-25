@@ -22,6 +22,8 @@ import { Spinner } from '../../loading-spinner-custom';
 import { filesize } from 'filesize';
 import { lineHeight } from '@mui/system';
 import { CustomSvg } from '../../custom-svg/custom-svg';
+import { ToastMsgTemplateForm } from '../template-form';
+import { ToastType } from '../../types';
 
 export const HeaderComponentWithMarkdown: React.FC<{
   componentIndex: number;
@@ -51,6 +53,7 @@ export const HeaderComponentWithMarkdown: React.FC<{
   setIsFileLoading: (arg: boolean) => void;
   setHeaderMedia: (media: any) => void;
   handleHeaderFormatChange: (value: HeaderComponent['format']) => void;
+  setToastMsg: (toastMsg: ToastMsgTemplateForm) => void;
 }> = ({
   componentIndex,
   isComponentDisabled,
@@ -72,6 +75,7 @@ export const HeaderComponentWithMarkdown: React.FC<{
   setIsFileLoading,
   setHeaderMedia,
   handleHeaderFormatChange,
+  setToastMsg,
 }) => {
   const [headerValue, setHeaderValue] = useState(
     foundComponentHeader && 'text' in foundComponentHeader
@@ -167,15 +171,33 @@ export const HeaderComponentWithMarkdown: React.FC<{
             return f;
           })
         );
-        if (files[0]) {
+        if (
+          files[0] &&
+          Number(filesize(files[0]?.file?.size).toString().split(' ')?.[0]) <= 5
+        ) {
           onSuccess(files[0]);
         } else {
+          setToastMsg({
+            toast: true,
+            toastType: ToastType.ERROR,
+            title: 'File size limit exceeded',
+            msg: 'Cannot accept files more than 5 MB',
+          });
+          setIsFileLoading(false);
           console.warn('No valid files found, retrying upload');
         }
         return;
       }
+    } else {
+      setToastMsg({
+        toast: true,
+        toastType: ToastType.ERROR,
+        title: 'Upload Error',
+        msg: 'File Upload Failed',
+      });
+      setIsFileLoading(false);
+      console.error('File upload failed');
     }
-    console.error('File upload failed');
   };
 
   const handleRemoveHeaderMedia = () => {

@@ -20,17 +20,21 @@ import { HeaderComponentWithMarkdown } from './component/HeaderComoponentWithMar
 import { FooterComponentWithMarkdown } from './component/FooterComponentWithMarkdown';
 import { FileUploadOutput } from '@zonofi/common';
 import { ButtonsComponentWithMarkdown } from './component/ButtonsComponentWithMarkdown';
+import { Toast } from '../toast';
+import { ToastType } from '../types';
+
+export interface ToastMsgTemplateForm {
+  toast: boolean;
+  toastType: ToastType;
+  title: string;
+  msg: string;
+  extraComponents?: JSX.Element | null;
+}
 
 interface TemplateFormProps {
-  wabaTemplateDrawer: {
-    open: boolean;
-    screen: string;
-  };
-  templateDetails?: any;
+  screen: 'add' | 'edit' | 'view';
   setUpdatedJson: (json: any) => void;
   updatedJson: any;
-  templateName?: string;
-  templateItemData?: any;
   headerMedia: {
     url: string;
     type: File['type'];
@@ -157,11 +161,8 @@ const languageOptions = [
 ];
 
 export const TemplateForm: React.FC<TemplateFormProps> = ({
-  wabaTemplateDrawer,
+  screen,
   setUpdatedJson,
-  updatedJson,
-  templateDetails,
-  templateItemData,
   headerMedia,
   setHeaderMedia,
   uploadedFile,
@@ -169,6 +170,14 @@ export const TemplateForm: React.FC<TemplateFormProps> = ({
   isFileLoading,
   setIsFileLoading,
 }) => {
+  const [toastMsg, setToastMsg] = useState<ToastMsgTemplateForm>({
+    toast: false,
+    toastType: ToastType.WARNING,
+    title: '',
+    msg: '',
+    extraComponents: null,
+  });
+
   const [headerUrl, setHeaderUrl] = useState<string | null>(null);
   const [newButtonText, setNewButtonText] = useState<string | null>(null);
   const [newButtonType, setNewButtonType] = useState<string | null>(null);
@@ -182,9 +191,9 @@ export const TemplateForm: React.FC<TemplateFormProps> = ({
   const templateCategory = useAppSelector(getTemplateCategory);
   const components = useAppSelector(getTemplateComponents);
 
-  const isViewMode = wabaTemplateDrawer.screen === 'view';
-  const isEditMode = wabaTemplateDrawer.screen === 'edit';
-  const isAddMode = wabaTemplateDrawer.screen === 'add';
+  const isViewMode = screen === 'view';
+  const isEditMode = screen === 'edit';
+  const isAddMode = screen === 'add';
 
   const isMetadataDisabled = isViewMode || isEditMode;
   const isComponentDisabled = isViewMode;
@@ -786,43 +795,43 @@ export const TemplateForm: React.FC<TemplateFormProps> = ({
   }, [templateName, templateLanguage, templateCategory, components]);
 
   return (
-    <div
-      style={{
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        maxWidth: '748px',
-        flex: 1,
-      }}
-    >
+    <>
       <div
-        className="primary-font-regular"
         style={{
           display: 'flex',
-          flexDirection: 'column',
-          gap: '12px',
           alignItems: 'center',
-          padding: '16px',
           justifyContent: 'center',
-          width: '100%',
+          maxWidth: '748px',
+          flex: 1,
         }}
       >
-        {/* Template Name, Language, and Category */}
         <div
+          className="primary-font-regular"
           style={{
             display: 'flex',
             flexDirection: 'column',
-            gap: '24px',
-            alignItems: 'flex-start',
-            background: 'white',
-            padding: '16px',
-            boxShadow: '0px 1px 4px 0px rgba(0, 0, 0, 0.16)',
-            borderRadius: '8px',
-            boxSizing: 'border-box',
+            gap: '12px',
+            alignItems: 'center',
+            justifyContent: 'center',
             width: '100%',
           }}
         >
-          {/* <TextField
+          {/* Template Name, Language, and Category */}
+          <div
+            style={{
+              display: 'flex',
+              flexDirection: 'column',
+              gap: '24px',
+              alignItems: 'flex-start',
+              background: 'white',
+              padding: '16px',
+              boxShadow: '0px 1px 4px 0px rgba(0, 0, 0, 0.16)',
+              borderRadius: '8px',
+              boxSizing: 'border-box',
+              width: '100%',
+            }}
+          >
+            {/* <TextField
             title="Template Name"
             fullWidth
             value={templateName}
@@ -832,245 +841,257 @@ export const TemplateForm: React.FC<TemplateFormProps> = ({
             required={isAddMode}
             sx={{ mb: 2 }}
           /> */}
-          <div
-            style={{
-              display: 'flex',
-              width: '100%',
-              flexDirection: 'column',
-              gap: '16px',
-              alignItems: 'flex-start',
-              fontSize: '16px',
-              lineHeight: '22px',
-            }}
-          >
             <div
               style={{
                 display: 'flex',
+                width: '100%',
                 flexDirection: 'column',
-                gap: '2px',
+                gap: '16px',
                 alignItems: 'flex-start',
+                fontSize: '16px',
+                lineHeight: '22px',
               }}
             >
-              <span
-                className="primary-font-semibold"
+              <div
                 style={{
+                  display: 'flex',
+                  flexDirection: 'column',
+                  gap: '2px',
+                  alignItems: 'flex-start',
+                }}
+              >
+                <span
+                  className="primary-font-semibold"
+                  style={{
+                    fontSize: '16px',
+                    lineHeight: '22px',
+                  }}
+                >
+                  Name
+                </span>
+                <span
+                  style={{
+                    fontSize: '14px',
+                    lineHeight: '20px',
+                    color: '#8c8c8c',
+                  }}
+                >
+                  Name your message template
+                </span>
+              </div>
+              <ZoInputText
+                name="templateName"
+                value={templateName}
+                required={isAddMode}
+                onBlur={(name) => handleTemplateNameChange(name)}
+                disabled={isMetadataDisabled}
+                varient="outlined"
+                placeholder="Enter Template Name"
+              />
+            </div>
+            <div
+              style={{
+                display: 'flex',
+                width: '100%',
+                gap: '16px',
+                justifyContent: 'space-between',
+                fontSize: '16px',
+                alignItems: 'center',
+              }}
+            >
+              <div
+                className="primary-font-regular"
+                style={{
+                  display: 'flex',
+                  flexDirection: 'column',
+                  gap: '16px',
+                  flex: 1,
+                  alignItems: 'flex-start',
                   fontSize: '16px',
                   lineHeight: '22px',
                 }}
               >
-                Name
-              </span>
-              <span
-                style={{
-                  fontSize: '14px',
-                  lineHeight: '20px',
-                  color: '#8c8c8c',
-                }}
-              >
-                Name your message template
-              </span>
-            </div>
-            <ZoInputText
-              name="templateName"
-              value={templateName}
-              required={isAddMode}
-              onBlur={(name) => handleTemplateNameChange(name)}
-              disabled={isMetadataDisabled}
-              varient="outlined"
-              placeholder="Enter Template Name"
-            />
-          </div>
-          <div
-            style={{
-              display: 'flex',
-              width: '100%',
-              gap: '16px',
-              justifyContent: 'space-between',
-              fontSize: '16px',
-              alignItems: 'center',
-            }}
-          >
-            <div
-              className="primary-font-regular"
-              style={{
-                display: 'flex',
-                flexDirection: 'column',
-                gap: '16px',
-                flex: 1,
-                alignItems: 'flex-start',
-                fontSize: '16px',
-                lineHeight: '22px',
-              }}
-            >
+                <div
+                  style={{
+                    display: 'flex',
+                    flexDirection: 'column',
+                    gap: '2px',
+                    alignItems: 'flex-start',
+                  }}
+                >
+                  <span
+                    className="primary-font-semibold"
+                    style={{ fontSize: '16px', lineHeight: '22px' }}
+                  >
+                    Category
+                  </span>
+                  <span
+                    style={{
+                      fontSize: '14px',
+                      lineHeight: '20px',
+                      color: '#8c8c8c',
+                    }}
+                  >
+                    Choose a message template category.
+                  </span>
+                </div>
+                <ZoSelect
+                  options={categoryOptions}
+                  onSelectValue={(val) =>
+                    handleTemplateCategoryChange(val as TemplateCategory)
+                  }
+                  placeholder="Select"
+                  value={
+                    categoryOptions.find(
+                      (option) => option?.value === templateCategory
+                    )?.label || ''
+                  }
+                  singleSelect={true}
+                  required={isAddMode}
+                  disabled={isMetadataDisabled}
+                  customZoContainerStyle={{ alignSelf: 'stretch' }}
+                />
+              </div>
               <div
+                className="primary-font-regular"
                 style={{
                   display: 'flex',
                   flexDirection: 'column',
-                  gap: '2px',
+                  gap: '16px',
+                  flex: 1,
                   alignItems: 'flex-start',
+                  fontSize: '16px',
+                  lineHeight: '22px',
                 }}
               >
-                <span
-                  className="primary-font-semibold"
-                  style={{ fontSize: '16px', lineHeight: '22px' }}
-                >
-                  Category
-                </span>
-                <span
+                <div
                   style={{
-                    fontSize: '14px',
-                    lineHeight: '20px',
-                    color: '#8c8c8c',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    gap: '2px',
+                    alignItems: 'flex-start',
                   }}
                 >
-                  Choose a message template category.
-                </span>
+                  <span
+                    className="primary-font-semibold"
+                    style={{ fontSize: '16px', lineHeight: '22px' }}
+                  >
+                    Language
+                  </span>
+                  <span
+                    style={{
+                      fontSize: '14px',
+                      lineHeight: '20px',
+                      color: '#8c8c8c',
+                    }}
+                  >
+                    Choose language for your message template.
+                  </span>
+                </div>
+                <ZoSelect
+                  options={languageOptions}
+                  onSelectValue={(val) =>
+                    handleTemplateLanguageChange(val as Languages)
+                  }
+                  placeholder="Select"
+                  value={
+                    languageOptions.find(
+                      (option) => option?.value === templateLanguage
+                    )?.label || templateLanguage
+                  }
+                  singleSelect={true}
+                  required={isAddMode}
+                  disabled={isMetadataDisabled}
+                  customZoContainerStyle={{ alignSelf: 'stretch' }}
+                />
               </div>
-              <ZoSelect
-                options={categoryOptions}
-                onSelectValue={(val) =>
-                  handleTemplateCategoryChange(val as TemplateCategory)
-                }
-                placeholder="Select"
-                value={
-                  categoryOptions.find(
-                    (option) => option?.value === templateCategory
-                  )?.label || ''
-                }
-                singleSelect={true}
-                required={isAddMode}
-                disabled={isMetadataDisabled}
-                customZoContainerStyle={{ alignSelf: 'stretch' }}
-              />
-            </div>
-            <div
-              className="primary-font-regular"
-              style={{
-                display: 'flex',
-                flexDirection: 'column',
-                gap: '16px',
-                flex: 1,
-                alignItems: 'flex-start',
-                fontSize: '16px',
-                lineHeight: '22px',
-              }}
-            >
-              <div
-                style={{
-                  display: 'flex',
-                  flexDirection: 'column',
-                  gap: '2px',
-                  alignItems: 'flex-start',
-                }}
-              >
-                <span
-                  className="primary-font-semibold"
-                  style={{ fontSize: '16px', lineHeight: '22px' }}
-                >
-                  Language
-                </span>
-                <span
-                  style={{
-                    fontSize: '14px',
-                    lineHeight: '20px',
-                    color: '#8c8c8c',
-                  }}
-                >
-                  Choose language for your message template.
-                </span>
-              </div>
-              <ZoSelect
-                options={languageOptions}
-                onSelectValue={(val) =>
-                  handleTemplateLanguageChange(val as Languages)
-                }
-                placeholder="Select"
-                value={
-                  languageOptions.find(
-                    (option) => option?.value === templateLanguage
-                  )?.label || templateLanguage
-                }
-                singleSelect={true}
-                required={isAddMode}
-                disabled={isMetadataDisabled}
-                customZoContainerStyle={{ alignSelf: 'stretch' }}
-              />
             </div>
           </div>
+
+          {/* Header Component */}
+          <HeaderComponentWithMarkdown
+            componentIndex={components.findIndex(
+              (c) => c.type === ComponentTypeEnum.HEADER
+            )}
+            isComponentDisabled={isComponentDisabled}
+            isViewMode={isViewMode}
+            templateCategory={templateCategory}
+            templateLanguage={templateLanguage}
+            foundComponentHeader={foundComponentHeader}
+            handleTextChange={handleTextChange}
+            handleHeaderExampleChange={handleHeaderExampleChange}
+            addHeaderExample={addHeaderExample}
+            removeHeaderExample={removeHeaderExample}
+            getExamples={getExamples}
+            components={components}
+            handleHeaderFormatChange={handleFormatChange}
+            handleFileUpload={handleFileUpload}
+            handleURLChange={handleURLChange}
+            uploadedFile={uploadedFile}
+            setUploadedFile={setUploadedFile}
+            isFileLoading={isFileLoading}
+            setIsFileLoading={setIsFileLoading}
+            setHeaderMedia={setHeaderMedia}
+            setToastMsg={setToastMsg}
+          />
+
+          {/* Body Component */}
+          <BodyComponentWithMarkdown
+            componentIndex={components.findIndex(
+              (c) => c.type === ComponentTypeEnum.BODY
+            )}
+            isComponentDisabled={isComponentDisabled}
+            isViewMode={isViewMode}
+            templateLanguage={templateLanguage}
+            foundComponentBody={foundComponentBody}
+            handleTextChange={handleTextChange}
+            handleBodyExampleChange={handleBodyExampleChange}
+            addBodyExample={addBodyExample}
+            removeBodyExample={removeBodyExample}
+            getExamples={getExamples}
+            components={components}
+          />
+
+          {/* Footer Component */}
+          <FooterComponentWithMarkdown
+            componentIndex={components.findIndex(
+              (c) => c.type === ComponentTypeEnum.FOOTER
+            )}
+            isComponentDisabled={isComponentDisabled}
+            isViewMode={isViewMode}
+            templateLanguage={templateLanguage}
+            foundComponentFooter={foundComponentFooter}
+            handleTextChange={handleTextChange}
+            components={components}
+          />
+
+          {/* Buttons Component */}
+          <ButtonsComponentWithMarkdown
+            componentIndex={components.findIndex(
+              (c) => c.type === ComponentTypeEnum.BUTTONS
+            )}
+            isComponentDisabled={isComponentDisabled}
+            isViewMode={isViewMode}
+            templateLanguage={templateLanguage}
+            foundComponentButtons={foundComponentButtons}
+            handleTextChange={handleTextChange}
+            components={components}
+            handleAddButtonsComponent={handleAddButtonsComponent}
+            items={draggableItems}
+            setItems={handleItemsChange}
+          />
         </div>
-
-        {/* Header Component */}
-        <HeaderComponentWithMarkdown
-          componentIndex={components.findIndex(
-            (c) => c.type === ComponentTypeEnum.HEADER
-          )}
-          isComponentDisabled={isComponentDisabled}
-          isViewMode={isViewMode}
-          templateCategory={templateCategory}
-          templateLanguage={templateLanguage}
-          foundComponentHeader={foundComponentHeader}
-          handleTextChange={handleTextChange}
-          handleHeaderExampleChange={handleHeaderExampleChange}
-          addHeaderExample={addHeaderExample}
-          removeHeaderExample={removeHeaderExample}
-          getExamples={getExamples}
-          components={components}
-          handleHeaderFormatChange={handleFormatChange}
-          handleFileUpload={handleFileUpload}
-          handleURLChange={handleURLChange}
-          uploadedFile={uploadedFile}
-          setUploadedFile={setUploadedFile}
-          isFileLoading={isFileLoading}
-          setIsFileLoading={setIsFileLoading}
-          setHeaderMedia={setHeaderMedia}
-        />
-
-        {/* Body Component */}
-        <BodyComponentWithMarkdown
-          componentIndex={components.findIndex(
-            (c) => c.type === ComponentTypeEnum.BODY
-          )}
-          isComponentDisabled={isComponentDisabled}
-          isViewMode={isViewMode}
-          templateLanguage={templateLanguage}
-          foundComponentBody={foundComponentBody}
-          handleTextChange={handleTextChange}
-          handleBodyExampleChange={handleBodyExampleChange}
-          addBodyExample={addBodyExample}
-          removeBodyExample={removeBodyExample}
-          getExamples={getExamples}
-          components={components}
-        />
-
-        {/* Footer Component */}
-        <FooterComponentWithMarkdown
-          componentIndex={components.findIndex(
-            (c) => c.type === ComponentTypeEnum.FOOTER
-          )}
-          isComponentDisabled={isComponentDisabled}
-          isViewMode={isViewMode}
-          templateLanguage={templateLanguage}
-          foundComponentFooter={foundComponentFooter}
-          handleTextChange={handleTextChange}
-          components={components}
-        />
-
-        {/* Buttons Component */}
-        <ButtonsComponentWithMarkdown
-          componentIndex={components.findIndex(
-            (c) => c.type === ComponentTypeEnum.BUTTONS
-          )}
-          isComponentDisabled={isComponentDisabled}
-          isViewMode={isViewMode}
-          templateLanguage={templateLanguage}
-          foundComponentButtons={foundComponentButtons}
-          handleTextChange={handleTextChange}
-          components={components}
-          handleAddButtonsComponent={handleAddButtonsComponent}
-          items={draggableItems}
-          setItems={handleItemsChange}
-        />
       </div>
-    </div>
+      <Toast
+        open={toastMsg.toast}
+        setToast={() =>
+          setToastMsg({ ...toastMsg, title: '', msg: '', toast: false })
+        }
+        title={toastMsg.title}
+        description={toastMsg.msg}
+        toastType={toastMsg.toastType}
+        extraComponents={toastMsg.extraComponents}
+      />
+    </>
   );
 };
