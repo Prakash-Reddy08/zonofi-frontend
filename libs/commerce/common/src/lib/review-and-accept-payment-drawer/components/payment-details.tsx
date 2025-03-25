@@ -3,7 +3,10 @@ import { ZoDateTimePicker, ZoInputText, ZoSelect } from '@zonofi/zo-components';
 import { ReviewAcceptFormData } from '../interface';
 import { PaymentSummary } from './payment-summary';
 import { getFormattedAmount } from '@zonofi/common';
-import { PaymentModeEnum } from '@zonofi/seller-rtk-store';
+import {
+  PaymentModeEnum,
+  PaymentModeMappingEnum,
+} from '@zonofi/seller-rtk-store';
 
 interface PaymentDetailsProps {
   formData: ReviewAcceptFormData;
@@ -58,13 +61,17 @@ export const PaymentDetails: React.FC<PaymentDetailsProps> = ({
               title="Payment Mode"
               options={Object.keys(PaymentModeEnum)?.map((option) => ({
                 value: option,
-                label: Object.fromEntries(Object.entries(PaymentModeEnum))[
-                  option
-                ],
+                label: Object.fromEntries(
+                  Object.entries(PaymentModeMappingEnum)
+                )[option],
               }))}
-              value={formData?.paymentMode}
-              onSelectValue={() => {}}
-              placeholder={''}
+              value={
+                Object.fromEntries(Object.entries(PaymentModeMappingEnum))[
+                  formData?.paymentMode
+                ]
+              }
+              onSelectValue={(e) => onUpdateValue('paymentMode', e)}
+              placeholder={'Cash'}
             />
             <div className="payment-details-body-section">
               <ZoDateTimePicker
@@ -100,7 +107,7 @@ export const PaymentDetails: React.FC<PaymentDetailsProps> = ({
                 title="UTR No."
                 onBlur={(val) => onUpdateValue('paymentRefCode', val)}
                 defaultValue="0"
-                value={formData?.paymentRefCode}
+                value={formData?.bankReference}
                 required={true}
                 placeholder="TS32734829423442332"
               />

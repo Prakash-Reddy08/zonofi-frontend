@@ -28,7 +28,7 @@ export const useReviewAndAcceptPaymentDrawer = ({
   const workspaceId = useAppSelector(getWorkspaceId);
   const { open, type, entityId } = useAppSelector(getChatActionDrawer);
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
-  const [viewMode, setViewMode] = useState(true);
+  const [viewMode, setViewMode] = useState(false);
   const [selectedInvoices, setSelectedInvoices] = useState<SelectedInvoices[]>(
     []
   );
@@ -174,13 +174,13 @@ export const useReviewAndAcceptPaymentDrawer = ({
         });
       console.log('temp: ', temp);
       setSelectedInvoices([...temp]);
-      if (
-        getPaymentDetailsAPIResponse?.data?.status?.includes(
-          PaymentStatusCode.SENT
-        )
-      ) {
-        setViewMode(false);
-      }
+      // if (
+      //   getPaymentDetailsAPIResponse?.data?.status?.includes(
+      //     PaymentStatusCode.SENT
+      //   )
+      // ) {
+      //   setViewMode(false);
+      // }
     }
   }, [getPaymentDetailsAPIResponse]);
 

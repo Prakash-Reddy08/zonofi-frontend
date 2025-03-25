@@ -13,14 +13,12 @@ import { ALL_ROUTES } from '../routes';
 
 interface CreateTemplateProps {
   setInitialJson?: (json: any) => void;
-  setWhatsappTemplateDrawer?: any;
   pageNo: string;
   pageSize: string;
   wabaId: string;
 }
 export const CreateTemplate: React.FC<CreateTemplateProps> = ({
   setInitialJson,
-  setWhatsappTemplateDrawer,
   pageNo,
   pageSize,
   wabaId,
@@ -43,10 +41,6 @@ export const CreateTemplate: React.FC<CreateTemplateProps> = ({
             },
           ])
         );
-        setWhatsappTemplateDrawer?.({
-          open: true,
-          screen: 'add',
-        });
         navigate(
           `template-manager?templateId=${''}&wabaId=${wabaId}&pageNo=${pageNo}&pageSize=${pageSize}&screen=${'add'}&platformFlag=1`
         );
