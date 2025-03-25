@@ -6,12 +6,18 @@ import { GetStatus, KebabMenu } from '@zonofi/zo-components';
 import { ALL_ROUTES, SHARED_SVGS } from '@zonofi/shared';
 import {
   dispatch,
+  getAppliedFilters,
   getLastUpdated,
   getPaginationKey,
   getPrincipalWorkspaceDetails,
   getRefreshTemplateList,
+  getSelectedFilterIds,
   getWorkspaceId,
+  Languages,
+  ListInputItemOptions,
+  TemplateCategory,
   TemplateFilterPayload,
+  TemplateStatus,
   updateIsTemplateListLoading,
   updateLastUpdated,
   updateRefreshTemplateList,
@@ -142,7 +148,32 @@ export const useWhatsappTemplate = () => {
     () => {},
     ''
   );
+  const appliedFilters = useAppSelector(getAppliedFilters);
 
+  const getSelectedIds = useCallback(
+    (key: any) => getSelectedFilterIds(appliedFilters, key),
+    [appliedFilters]
+  );
+
+  const filters = useMemo(() => {
+    const getSelectedStatus = getSelectedIds(
+      ListInputItemOptions.TemplateStatus
+    );
+    const getSelectedCategory = getSelectedIds(
+      ListInputItemOptions.TemplateCategory
+    );
+    const getSelectedLanguage = getSelectedIds(ListInputItemOptions.Language);
+    console.log('getSelectedStatus : ', getSelectedStatus);
+    console.log('getSelectedCategory : ', getSelectedCategory);
+    console.log('getSelectedCategory : ', getSelectedLanguage);
+
+    const filters = {
+      status: getSelectedStatus as TemplateStatus[],
+      language: getSelectedLanguage as Languages[],
+      category: getSelectedCategory as TemplateCategory[],
+    };
+    return filters;
+  }, [getSelectedIds]);
   const getDaysSinceLastUpdate = (lastUpdatedTime: string): number => {
     const lastUpdate = new Date(lastUpdatedTime);
     const now = new Date();
@@ -188,7 +219,7 @@ export const useWhatsappTemplate = () => {
             },
             sellerWorkspaceId: selectedPrincipal?.sellerId,
           });
-          await handleGetTemplateList();
+          await handleGetTemplateList(filters);
         },
       },
       ...(selectedTab === 1
@@ -307,7 +338,7 @@ export const useWhatsappTemplate = () => {
 
   useEffect(() => {
     (async () => {
-      await handleGetTemplateList();
+      await handleGetTemplateList(filters);
     })();
   }, [pageNo, pageSize, selectedTab]);
 
@@ -315,7 +346,7 @@ export const useWhatsappTemplate = () => {
     if (refreshTemplateList) {
       dispatch(updateIsTemplateListLoading(true));
       (async () => {
-        await handleGetTemplateList();
+        await handleGetTemplateList(filters);
       })();
       dispatch(updateIsTemplateListLoading(false));
     }
