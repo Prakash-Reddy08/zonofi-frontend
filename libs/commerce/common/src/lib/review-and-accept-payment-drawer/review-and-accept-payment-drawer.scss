@@ -229,7 +229,15 @@
     justify-content: center;
     align-items: center;
     background-color: #f1f2f4;
-    height: 100vh;
+
+    &-image-container {
+      width: 80%;
+    }
+
+    &-image {
+      width: 100%;
+      height: auto;
+    }
 
     &-container {
       display: flex;

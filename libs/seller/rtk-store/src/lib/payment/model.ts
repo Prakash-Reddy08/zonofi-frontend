@@ -285,6 +285,7 @@ export interface OfflinePaymentDetails {
   responseStatus: string;
   clearingDate: string;
   doctype: string;
+  url: string;
 }
 
 export interface PaymentInvoiceMap {
