@@ -146,8 +146,23 @@ export interface LocationDetails {
   numberOfDivisions?: number;
   email: string;
   cityName?: string;
+  priceLists?: CFAPriceList[];
 }
 
+export interface CFAPriceList {
+  id: string;
+  createdDate: string;
+  updatedDate: string;
+  name: string;
+  code: string;
+  type: any;
+  criteria: string;
+  isActive: boolean;
+  isArchived: boolean;
+  startDate: string;
+  endDate: string;
+  channelId: number;
+}
 export interface State {
   id?: string;
   name: string;

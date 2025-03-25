@@ -27,17 +27,17 @@ import { TemplateSearchCard } from './components/template-search-card';
 import { FetchBaseQueryError } from '@reduxjs/toolkit/dist/query';
 import { ZoAvatar } from '@zonofi/zo-components';
 
-export interface TostMsg {
-  toast: boolean;
-  toastType: ToastType;
-  msg: string;
-  title: string;
-  extraComponents?: JSX.Element | null;
-}
+// export interface TostMsg {
+//   toast: boolean;
+//   toastType: ToastType;
+//   msg: string;
+//   title: string;
+//   extraComponents?: JSX.Element | null;
+// }
 
-export const WabaTemplateDetailsScreen: React.FC = () => {
-  const tabs = ['Default Templates', 'Custom Templates'];
-  const searchText = useAppSelector(getSearchKey);
+// export const WabaTemplateDetailsScreen: React.FC = () => {
+//   const tabs = ['Default Templates', 'Custom Templates'];
+//   const searchText = useAppSelector(getSearchKey);
 
   const {
     columns,
@@ -71,34 +71,34 @@ export const WabaTemplateDetailsScreen: React.FC = () => {
     setWabaTemplateList,
   } = useWabaTemplate();
 
-  const appliedFilters = useAppSelector(getAppliedFilters);
+//   const appliedFilters = useAppSelector(getAppliedFilters);
 
-  const selectedWabaUser = useAppSelector(getSelectedWabaUser);
+//   const selectedWabaUser = useAppSelector(getSelectedWabaUser);
 
-  const getSelectedIds = (key) => getSelectedFilterIds(appliedFilters, key);
+//   const getSelectedIds = (key) => getSelectedFilterIds(appliedFilters, key);
 
-  console.log('Initial Json : ', initialJson);
+//   console.log('Initial Json : ', initialJson);
 
-  // useEffect(() => {
-  //   const timer = setTimeout(() => {
-  //     setWhatsappTemplateDrawer(true);
-  //   }, 2000);
+//   // useEffect(() => {
+//   //   const timer = setTimeout(() => {
+//   //     setWhatsappTemplateDrawer(true);
+//   //   }, 2000);
 
-  //   return () => clearTimeout(timer); // Cleanup to prevent memory leaks
-  // }, []);
-  const [toastMsg, setToastMsg] = useState<TostMsg>({
-    toast: false,
-    toastType: ToastType.WARNING,
-    title: '',
-    msg: '',
-    extraComponents: null,
-  });
+//   //   return () => clearTimeout(timer); // Cleanup to prevent memory leaks
+//   // }, []);
+//   const [toastMsg, setToastMsg] = useState<TostMsg>({
+//     toast: false,
+//     toastType: ToastType.WARNING,
+//     title: '',
+//     msg: '',
+//     extraComponents: null,
+//   });
 
-  const [appliedFiltersState, setAppliedFiltersState] = useState<any>({
-    status: [],
-    language: [],
-    category: [],
-  });
+//   const [appliedFiltersState, setAppliedFiltersState] = useState<any>({
+//     status: [],
+//     language: [],
+//     category: [],
+//   });
 
   const [showSearchCard, setShowSearchCard] = useState<boolean>(false);
   const [prevTab, setPrevTab] = useState(selectedTab);

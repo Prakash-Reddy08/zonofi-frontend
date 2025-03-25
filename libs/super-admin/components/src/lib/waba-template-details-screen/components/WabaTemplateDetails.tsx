@@ -110,7 +110,58 @@
 //   const [lastEdited, setLastEdited] = useState<string>('');
 //   const currentTheme = useContext(ThemeContext);
 //   const { theme } = currentTheme;
+//   // const initialDefaultTemplate = {
+//   //   name: 'my_first_template',
+//   //   category: 'MARKETING',
+//   //   language: 'en',
+//   //   components: [
+//   //     {
+//   //       type: 'HEADER',
+//   //       format: 'IMAGE',
+//   //       example: {
+//   //         header_handle: [
+//   //           'https://sample-videos.com/img/Sample-png-image-500kb.png',
+//   //         ],
+//   //       },
+//   //     },
+//   //     {
+//   //       type: 'BODY',
+//   //       text: 'Hello {{1}}, this is your template tutorial. This part right here is the body of the message that will be sent to the user.',
+//   //       example: {
+//   //         body_text: [['Romit']],
+//   //       },
+//   //     },
+//   //     {
+//   //       type: 'BUTTONS',
+//   //       buttons: [
+//   //         {
+//   //           type: 'PHONE_NUMBER',
+//   //           text: 'Call Us',
+//   //           phone_number: '917089379345',
+//   //         },
+//   //         {
+//   //           type: 'URL',
+//   //           text: 'Visit',
+//   //           url: 'https://redington.com/{{1}}',
+//   //           example: ['https://redington.com/events'],
+//   //         },
+//   //       ],
+//   //     },
+//   //     {
+//   //       type: 'FOOTER',
+//   //       text: 'This portion is the header. Use it as required',
+//   //     },
+//   //   ],
+//   // };
+//   const lastUpdated = useAppSelector(getLastUpdated);
+//   const [lastEdited, setLastEdited] = useState<string>('');
+//   const currentTheme = useContext(ThemeContext);
+//   const { theme } = currentTheme;
 
+//   const [uploadedFile, setUploadedFile] = useState<
+//     FileUploadOutput | any | undefined
+//   >({});
+//   const [isFileLoading, setIsFileLoading] = useState<boolean>(false);
 //   const [uploadedFile, setUploadedFile] = useState<
 //     FileUploadOutput | any | undefined
 //   >({});
@@ -121,7 +172,15 @@
 //     type: File['type'];
 //     file: File | null;
 //   } | null>(null);
+//   const [headerMedia, setHeaderMedia] = useState<{
+//     url: string;
+//     type: File['type'];
+//     file: File | null;
+//   } | null>(null);
 
+//   const handleChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+//     setTemplateName(event.target.value);
+//   };
 //   const handleChange = (event: React.ChangeEvent<HTMLInputElement>) => {
 //     setTemplateName(event.target.value);
 //   };
@@ -134,6 +193,14 @@
 //     dispatch(updateTemplateComponents(updatedJson.components));
 //   };
 
+//   useEffect(() => {
+//     if (lastUpdated && updatedDate) {
+//       setLastEdited(
+//         lastUpdated?.find((item) => item?.updatedDate === updatedDate)
+//           ?.lastUpdated || ''
+//       );
+//     }
+//   }, [lastUpdated, updatedDate]);
 //   useEffect(() => {
 //     if (lastUpdated && updatedDate) {
 //       setLastEdited(

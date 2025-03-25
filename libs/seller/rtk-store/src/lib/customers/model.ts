@@ -838,6 +838,22 @@ export interface CustomerSearchResponse {
   grossCreditLimit: number;
   creditLimitPeriod: number;
   languageCode: string;
+  priceLists?: CustomerPriceList[];
+}
+
+export interface CustomerPriceList {
+  id: string;
+  createdDate: string;
+  updatedDate: string;
+  name: string;
+  code: string;
+  type: any;
+  criteria: string;
+  isActive: boolean;
+  isArchived: boolean;
+  startDate: string;
+  endDate: string;
+  channelId: number;
 }
 
 export interface CustomerSearchCFA {
@@ -919,6 +935,7 @@ export interface CustomerDetailsData {
   telephone: string;
   creditLimitPeriod: number;
   language: string;
+  priceLists?: CustomerPriceList[];
 }
 
 export interface CreateCustomerRequest {

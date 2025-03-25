@@ -3,7 +3,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import { wabaTemplateConfig } from './wabaTemplateConfig';
 import { GetStatus, KebabMenu } from '@zonofi/zo-components';
-import { SHARED_SVGS, USERS_LIST } from '@zonofi/shared';
+import { ALL_ROUTES, SHARED_SVGS, USERS_LIST } from '@zonofi/shared';
 import {
   dispatch,
   getLastUpdated,
@@ -125,6 +125,8 @@ export const useWabaTemplate = () => {
       totalPages: 0,
     },
   };
+
+  const navigate = useNavigate();
 
   const [wabaTemplateList, setWabaTemplateList] = useState<any[]>([]);
 
