@@ -54,7 +54,7 @@ interface Info {
 }
 
 const getLatLngTxt = (lat: number | string, lng: number | string) => {
-  if (lat && lng) return `Lat & Lon: ${lat}, ${lng}`;
+  if (lat && lng) return `Lat & Long: ${lat}, ${lng}`;
   return '';
 };
 
