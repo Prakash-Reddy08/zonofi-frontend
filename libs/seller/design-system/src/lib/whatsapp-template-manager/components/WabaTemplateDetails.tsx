@@ -51,6 +51,7 @@ interface WabaTemplateDetailsProps {
   templateId: string;
   screen: 'edit' | 'view' | 'add';
   wabaId: string;
+  getTemplateWithIdResponse: any;
 }
 
 export const WabaTemplateDetails: React.FC<WabaTemplateDetailsProps> = ({
@@ -67,6 +68,7 @@ export const WabaTemplateDetails: React.FC<WabaTemplateDetailsProps> = ({
   templateId,
   wabaId,
   screen,
+  getTemplateWithIdResponse,
 }) => {
   console.log('Received props from new waba template details screen Json : ', {
     templateDetails,
@@ -115,35 +117,51 @@ export const WabaTemplateDetails: React.FC<WabaTemplateDetailsProps> = ({
     }
   }, [lastUpdated, updatedDate]);
 
+  // useEffect(() => {
+  //   if (
+  //     (screen === 'edit' || screen === 'view') &&
+  //     !getTemplateWithIdResponse?.isLoading &&
+  //     templateDetails
+  //   ) {
+  //     const template = templateDetails;
+  //     dispatch(
+  //       updateTemplateName(
+  //         template?.templateName ||
+  //           template?.templateDetails?.name ||
+  //           template?.templateBody?.name
+  //       )
+  //     );
+  //     dispatch(
+  //       updateTemplateLanguage(
+  //         template?.language ||
+  //           template?.templateDetails?.language ||
+  //           template?.templateBody?.language
+  //       )
+  //     );
+  //     dispatch(
+  //       updateTemplateCategory(
+  //         template.category ||
+  //           template?.templateDetails?.category ||
+  //           template?.templateBody?.category
+  //       )
+  //     );
+  //     dispatch(
+  //       updateTemplateComponents(
+  //         template?.templateDetails?.components ||
+  //           template?.templateBody?.components ||
+  //           []
+  //       )
+  //     );
+  //   }
+  // }, [templateDetails, templateId, getTemplateWithIdResponse]);
+
   useEffect(() => {
-    if ((screen === 'edit' || screen === 'view') && templateDetails) {
-      const template = templateDetails;
-      dispatch(updateTemplateName(template?.name || ''));
-      dispatch(
-        updateTemplateLanguage(
-          template?.language ||
-            template?.templateDetails?.language ||
-            template?.templateBody?.language ||
-            ''
-        )
-      );
-      dispatch(
-        updateTemplateCategory(
-          template.category ||
-            template?.templateDetails?.category ||
-            template?.templateBody?.category ||
-            ''
-        )
-      );
-      dispatch(
-        updateTemplateComponents(
-          template?.templateDetails?.components ||
-            template?.templateBody?.components ||
-            []
-        )
-      );
-    }
-  }, [templateDetails]);
+    console.log('wabaTemplateDetails : ', {
+      templateDetails,
+      templateId,
+      getTemplateWithIdResponse,
+    });
+  }, [templateDetails, templateId, getTemplateWithIdResponse]);
 
   return (
     <div
@@ -212,6 +230,7 @@ export const WabaTemplateDetails: React.FC<WabaTemplateDetailsProps> = ({
                   setUploadedFile={setUploadedFile}
                   isFileLoading={isFileLoading}
                   setIsFileLoading={setIsFileLoading}
+                  templateDetails={templateDetails}
                 />
               ) : (
                 // </div>

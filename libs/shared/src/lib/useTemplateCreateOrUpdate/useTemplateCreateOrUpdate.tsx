@@ -2,10 +2,15 @@ import React, { useEffect, useMemo, useState } from 'react';
 // eslint-disable-next-line @nx/enforce-module-boundaries
 import { wabaTemplateConfig } from './wabaTemplateConfig';
 import {
+  dispatch,
   getLastUpdated,
   getPrincipalWorkspaceDetails,
   getWorkspaceId,
+  updateTemplateCategory,
+  updateTemplateLanguage,
+  updateTemplateName,
   useAppSelector,
+  useLazyGetTemplateWithIdQuery,
   useTemplateCustomMutation,
   useTemplatListMutation,
   WabaTemplateResponse,
@@ -128,6 +133,8 @@ export const useTemplateCreateOrUpdate = () => {
   const [getTemplateListData, getTemplateListDataResponse] =
     useTemplatListMutation();
   const [templateCustom, templateCustomResponse] = useTemplateCustomMutation();
+  const [getTemplateWithId, getTemplateWithIdResponse] =
+    useLazyGetTemplateWithIdQuery();
 
   // Helpers
   const getDaysSinceLastUpdate = (lastUpdatedTime: string): number => {
@@ -138,7 +145,7 @@ export const useTemplateCreateOrUpdate = () => {
   };
 
   //   Handlers
-  const handleGetTemplateById = async (id: string) => {
+  const handleGetTemplateById = async (templateId: string) => {
     await getTemplateListData({
       sellerWorkspaceId: workspaceId,
       payload: {
@@ -148,6 +155,10 @@ export const useTemplateCreateOrUpdate = () => {
         pageNo: Number(pageNo),
         pageSize: Number(pageSize),
       },
+    });
+    await getTemplateWithId({
+      sellerWorkspaceId: workspaceId,
+      templateId: templateId,
     });
   };
 
@@ -177,15 +188,39 @@ export const useTemplateCreateOrUpdate = () => {
       ) {
         const templateFound =
           getTemplateListDataResponse?.data?.wabaTemplates?.find(
-            (template) => template?.templateId === templateId
+            (template) => template?.id === templateId
           );
-        console.log('templateFound : ', templateFound);
-        setTemplateDetails(templateFound);
-        setUpdatedDate(templateFound?.updatedDate);
         setWabaTemplateDetails(getTemplateListDataResponse?.data);
       }
+
+      if (getTemplateWithIdResponse && getTemplateWithIdResponse?.isSuccess) {
+        console.log('templateFound : ', getTemplateWithIdResponse?.data);
+        setTemplateDetails(getTemplateWithIdResponse?.data);
+        setUpdatedDate(getTemplateWithIdResponse?.data?.updatedDate);
+        dispatch(
+          updateTemplateName(
+            getTemplateWithIdResponse?.data?.templateName ||
+              getTemplateWithIdResponse?.data?.templateDetails?.name ||
+              getTemplateWithIdResponse?.data?.templateBody?.name
+          )
+        );
+        dispatch(
+          updateTemplateLanguage(
+            getTemplateWithIdResponse?.data?.language ||
+              getTemplateWithIdResponse?.data?.templateDetails?.language ||
+              getTemplateWithIdResponse?.data?.templateBody?.language
+          )
+        );
+        dispatch(
+          updateTemplateCategory(
+            getTemplateWithIdResponse?.data?.category ||
+              getTemplateWithIdResponse?.data?.templateDetails?.category ||
+              getTemplateWithIdResponse?.data?.templateBody?.category
+          )
+        );
+      }
     }
-  }, [getTemplateListDataResponse]);
+  }, [getTemplateListDataResponse, getTemplateWithIdResponse]);
 
   return {
     initialJson: memoizedInitialJson,
@@ -200,6 +235,7 @@ export const useTemplateCreateOrUpdate = () => {
     wabaId,
     navigateBack,
     lastUpdated,
+    getTemplateWithIdResponse,
     templateCustom,
     updatedDate,
     templateCustomResponse,
