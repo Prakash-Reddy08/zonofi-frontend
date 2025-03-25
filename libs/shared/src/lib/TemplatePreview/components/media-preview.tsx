@@ -34,7 +34,9 @@ export const MediaPreview: React.FC<MediaPreviewProps> = ({
 
   const placeholder =
     'https://www.shorekids.co.nz/wp-content/uploads/2014/08/image-placeholder.jpg';
-  const mediaType = getMediaType(headerMedia?.url || placeholder);
+  const mediaType = headerMedia?.url.includes('https')
+    ? getMediaTypeFromUrl(headerMedia?.url || placeholder)
+    : getMediaType(headerMedia?.url || placeholder);
 
   const handleDownload = () => {
     const fileUrl = headerMedia?.url || url; // Replace with actual file URL
