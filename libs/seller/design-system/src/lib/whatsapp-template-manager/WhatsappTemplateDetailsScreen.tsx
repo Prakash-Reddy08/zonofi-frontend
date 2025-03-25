@@ -27,7 +27,6 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { TemplateSearchCard } from '../template-search-card/template-search-card';
 import { FetchBaseQueryError } from '@reduxjs/toolkit/dist/query';
-import { FileUploadOutput } from '@zonofi/common';
 
 export interface TostMsg {
   toast: boolean;
@@ -43,8 +42,6 @@ export const WhatsappTemplateDetailsScreen: React.FC = () => {
 
   const {
     columns,
-    whatsappTemplateDrawer,
-    setWhatsappTemplateDrawer,
     wabaTemplateList,
     initialJson,
     setInitialJson,
@@ -57,12 +54,8 @@ export const WhatsappTemplateDetailsScreen: React.FC = () => {
     searchTemplateApiResponse,
     selectedTab,
     setSelectedTab,
-    templateDetails,
-    setTemplateDetails,
     handleGetTemplateList,
-    templateCustom,
     templateCustomResponse,
-    templateItemData,
     getStatusLabel,
     getColor,
     workspaceId,
@@ -71,8 +64,6 @@ export const WhatsappTemplateDetailsScreen: React.FC = () => {
     updatedDate,
     navgiteToWhatsapp,
     tableData,
-    setTableData,
-    setWabaTemplateList,
   } = useWhatsappTemplate();
 
   const appliedFilters = useAppSelector(getAppliedFilters);
@@ -103,14 +94,8 @@ export const WhatsappTemplateDetailsScreen: React.FC = () => {
   });
 
   const [showSearchCard, setShowSearchCard] = useState<boolean>(false);
-  const [isSearchShow, setIsSearchShow] = useState(false);
   const [prevTab, setPrevTab] = useState(selectedTab);
   const [isTabSwitching, setIsTabSwitching] = useState(false);
-
-  const [uploadedFile, setUploadedFile] = useState<
-    FileUploadOutput | any | undefined
-  >();
-  // const [templateListData, setTemplateListData] = useState([]);
 
   const getTemplatesSearchList = async (eventType) => {
     if (eventType === 'searchTerm') {
@@ -125,76 +110,51 @@ export const WhatsappTemplateDetailsScreen: React.FC = () => {
           searchKey: searchText || '',
         },
       });
-    } else {
-      setIsSearchShow(false);
     }
   };
 
   const renderSearchCard = (item: any) => {
     return (
-      <TemplateSearchCard
-        selectedTab={selectedTab}
-        updatedDate={updatedDate}
-        item={item}
-        navigateToWhatsapp={navgiteToWhatsapp}
-        whatsappTemplateDrawer={whatsappTemplateDrawer}
-        setWhatsappTemplateDrawer={setWhatsappTemplateDrawer}
-        templateDetails={item?.templateDetails || item?.templateBody}
-        setInitialJson={setInitialJson}
-        templateName={
-          item?.templateName ||
-          item?.templateDetails?.name ||
-          item?.templateBody?.name
-        }
-        templateCategory={
-          item?.category ||
-          item?.tempmateDetails?.category ||
-          item?.templateBody?.category
-        }
-        templateStatus={
-          getStatusLabel(item?.status) ||
-          getStatusLabel(item?.templateDetails?.status)
-        }
-        bgColor={
-          getColor(
-            getStatusLabel(item?.templateDetails?.status || item?.status)
-          ).bgColor
-        }
-        fontColor={
-          getColor(
-            getStatusLabel(item?.templateDetails?.status || item?.status)
-          ).fontColor
-        }
-        enableDivider={true}
-      />
+      // <TemplateSearchCard
+      //   selectedTab={selectedTab}
+      //   updatedDate={updatedDate}
+      //   item={item}
+      //   navigateToWhatsapp={navgiteToWhatsapp}
+      //   templateDetails={item?.templateDetails || item?.templateBody}
+      //   setInitialJson={setInitialJson}
+      //   templateName={
+      //     item?.templateName ||
+      //     item?.templateDetails?.name ||
+      //     item?.templateBody?.name
+      //   }
+      //   templateCategory={
+      //     item?.category ||
+      //     item?.tempmateDetails?.category ||
+      //     item?.templateBody?.category
+      //   }
+      //   templateStatus={
+      //     getStatusLabel(item?.status) ||
+      //     getStatusLabel(item?.templateDetails?.status)
+      //   }
+      //   bgColor={
+      //     getColor(
+      //       getStatusLabel(item?.templateDetails?.status || item?.status)
+      //     ).bgColor
+      //   }
+      //   fontColor={
+      //     getColor(
+      //       getStatusLabel(item?.templateDetails?.status || item?.status)
+      //     ).fontColor
+      //   }
+      //   enableDivider={true}
+      // />
+      <></>
     );
   };
 
   const handleKeyEnter = () => {
     setShowSearchCard(false);
   };
-  // const CreateTemplate = () => {
-  //   return (
-  //     <div
-  //       className="whatsapp-add-template"
-  //       onClick={() => {
-  //         setInitialJson({});
-  //         setWhatsappTemplateDrawer({
-  //           open: true,
-  //           screen: 'add',
-  //         });
-  //       }}
-  //     >
-  //       <img
-  //         src={SHARED_SVGS.AddCircle}
-  //         alt="plus icon"
-  //         width={20}
-  //         height={20}
-  //       />
-  //       <span className="whatsapp-add-template-text">Add Template</span>
-  //     </div>
-  //   );
-  // };
 
   const handleError = (error: FetchBaseQueryError, title: string) => {
     if (error.status === 400) {
@@ -267,9 +227,6 @@ export const WhatsappTemplateDetailsScreen: React.FC = () => {
       setShowSearchCard(true);
       getTemplatesSearchList('searchTerm');
       // console.log('templateData = ', templateListData);
-    }
-    if (searchText?.length === 0) {
-      setIsSearchShow(false);
     }
   }, [searchText]);
 
@@ -407,7 +364,9 @@ export const WhatsappTemplateDetailsScreen: React.FC = () => {
                   ? [
                       <CreateTemplate
                         setInitialJson={setInitialJson}
-                        setWhatsappTemplateDrawer={setWhatsappTemplateDrawer}
+                        pageNo={pageNo.toString()}
+                        pageSize={pageSize.toString()}
+                        wabaId={id || ''}
                       />,
                     ]
                   : []
@@ -435,7 +394,7 @@ export const WhatsappTemplateDetailsScreen: React.FC = () => {
             )}
           </div>
         </LinearGradientCard>
-        <WabaTemplateDetails
+        {/* <WabaTemplateDetails
           whatsappTemplateDrawer={whatsappTemplateDrawer}
           setWhatsappTemplateDrawer={setWhatsappTemplateDrawer}
           initialJson={initialJson}
@@ -449,7 +408,7 @@ export const WhatsappTemplateDetailsScreen: React.FC = () => {
           wabaUser={wabaTemplateList?.displayName}
           uploadedFile={uploadedFile}
           setUploadedFile={setUploadedFile}
-        />
+        /> */}
       </div>
       <Toast
         open={toastMsg.toast}

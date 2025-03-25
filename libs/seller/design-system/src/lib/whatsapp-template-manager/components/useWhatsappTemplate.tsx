@@ -3,7 +3,7 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import { wabaTemplateConfig } from './wabaTemplateConfig';
 import { GetStatus, KebabMenu } from '@zonofi/zo-components';
-import { SHARED_SVGS } from '@zonofi/shared';
+import { ALL_ROUTES, SHARED_SVGS } from '@zonofi/shared';
 import {
   dispatch,
   getLastUpdated,
@@ -22,21 +22,11 @@ import {
   useTemplatListMutation,
   WabaTemplateResponse,
 } from '@zonofi/seller-rtk-store';
-import { useLocation } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { Tooltip } from '@mui/material';
-
-export type WhatsappTemplateDrawerState = {
-  open: boolean;
-  screen: 'view' | 'add' | 'edit' | '';
-};
 
 export const useWhatsappTemplate = () => {
   const [selectedTab, setSelectedTab] = useState(0);
-  const [whatsappTemplateDrawer, setWhatsappTemplateDrawer] =
-    useState<WhatsappTemplateDrawerState>({
-      open: false,
-      screen: 'add',
-    });
   const pagination = useAppSelector(getPaginationKey);
   const refreshTemplateList = useAppSelector(getRefreshTemplateList);
   const location = useLocation();
@@ -92,6 +82,8 @@ export const useWhatsappTemplate = () => {
   const [pageNo, setPageNo] = useState(1);
   const [updatedDate, setUpdatedDate] = useState<string>('');
   const [templateItemData, setTemplateItemData] = useState<string>('');
+
+  const navigate = useNavigate();
 
   console.log(pageNo, setPageNo, 'return the pageNo setPageNo');
   console.log('selected Tab : ', selectedTab);
@@ -244,10 +236,6 @@ export const useWhatsappTemplate = () => {
         updatedDate: updatedDateArg,
       })
     );
-    setWhatsappTemplateDrawer({
-      open: true,
-      screen: selectedTab === true ? 'edit' : 'view',
-    });
     console.log(
       'InitialJson : ',
       initialJson,
@@ -364,21 +352,28 @@ export const useWhatsappTemplate = () => {
               className="whatsapp-getRow-container"
               key={item?.id}
               onClick={() => {
-                selectedTab === 1
-                  ? navgiteToWhatsapp({
-                      templateDetails:
-                        item?.templateDetails || item?.templateBody,
-                      selectedTab: true,
-                      updatedDateArg: item?.updatedDate,
-                      template: item,
-                    })
-                  : navgiteToWhatsapp({
-                      templateDetails:
-                        item?.templateDetails || item?.templateBody,
-                      selectedTab: false,
-                      updatedDateArg: item?.updatedDate,
-                      template: item,
-                    });
+                // selectedTab === 1
+                // ? navgiteToWhatsapp({
+                //     templateDetails:
+                //       item?.templateDetails || item?.templateBody,
+                //     selectedTab: true,
+                //     updatedDateArg: item?.updatedDate,
+                //     template: item,
+                //   })
+                navigate(
+                  `template-manager?templateId=${item?.id}&wabaId=${
+                    id || ''
+                  }&pageNo=${pageNo}&pageSize=${pageSize}&screen=${
+                    selectedTab === 1 ? 'edit' : 'view'
+                  }&platformFlag=${selectedTab === 1 ? '1' : '0'}`
+                );
+                // : navgiteToWhatsapp({
+                //     templateDetails:
+                //       item?.templateDetails || item?.templateBody,
+                //     selectedTab: false,
+                //     updatedDateArg: item?.updatedDate,
+                //     template: item,
+                //   });
               }}
             >
               <span
@@ -487,8 +482,6 @@ export const useWhatsappTemplate = () => {
   return {
     getRowData,
     columns,
-    setWhatsappTemplateDrawer,
-    whatsappTemplateDrawer,
     wabaTemplateList,
     initialJson: memoizedInitialJson,
     setInitialJson: setinitialJson,
