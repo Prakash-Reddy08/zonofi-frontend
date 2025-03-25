@@ -572,7 +572,7 @@ export const useThreadsFilter = () => {
             listThreadFiltersResponse?.data?.status &&
             isPlainObject(listThreadFiltersResponse?.data?.status)
           ) {
-            let statusesObj = listThreadFiltersResponse?.data?.statusFilter;
+            let statusesObj = listThreadFiltersResponse?.data?.statusFilter || {};
             return (
               <div>
                 <div className="thread-filter-teamMember-dropdown">
