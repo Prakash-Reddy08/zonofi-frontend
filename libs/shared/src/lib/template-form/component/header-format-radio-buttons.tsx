@@ -3,10 +3,16 @@ import Radio from '@mui/material/Radio';
 import RadioGroup from '@mui/material/RadioGroup';
 import FormControlLabel from '@mui/material/FormControlLabel';
 import FormControl from '@mui/material/FormControl';
+import {
+  getTemplateCategory,
+  HeaderComponent,
+  useAppSelector,
+} from '@zonofi/seller-rtk-store';
 
 export const RowRadioButtonsGroup: React.FC<{
   onFormatChange: (value: string) => void;
-}> = ({ onFormatChange }) => {
+  selectedHeaderFormat: HeaderComponent['format'] | 'None';
+}> = ({ onFormatChange, selectedHeaderFormat }) => {
   const [selectedValue, setSelectedValue] = useState('none');
 
   const handleChange = (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -65,6 +71,7 @@ export const RowRadioButtonsGroup: React.FC<{
         onChange={handleChange}
         defaultValue={'None'}
         defaultChecked={true}
+        value={selectedHeaderFormat}
       >
         <FormControlLabel
           value="None"

@@ -99,6 +99,7 @@ export const SendPaymentRequest: React.FC<SendPaymentRequestProps> = ({
                   onFocus={() => {}}
                   onBlur={(val) => {}}
                   customZoInputContainerStyle={{ width: 220 }}
+                  focusInput={true}
                   startAdornment={
                     <div>
                       <InputAdornment position="start">

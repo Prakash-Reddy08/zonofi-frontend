@@ -56,6 +56,7 @@ export const Settings: React.FC = () => {
     setVoucherStartDate,
     setProductStartDate,
     setCustomerStartDate,
+    setVoucherCustomerStartDate,
   } = useSettings();
 
   console.log('config?.productAlterId: ', config?.productAlterId);
@@ -90,6 +91,7 @@ export const Settings: React.FC = () => {
                   customerStartDate={customerStartDate}
                   setProductStartDate={setProductStartDate}
                   setCustomerStartDate={setCustomerStartDate}
+                  setVoucherCustomerStartDate={setVoucherCustomerStartDate}
                   setVoucherStartDate={setVoucherStartDate}
                   setStartDate={setStartDate}
                   onChangeVal={onChangeVal}

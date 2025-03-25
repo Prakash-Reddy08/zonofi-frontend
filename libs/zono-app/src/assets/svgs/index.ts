@@ -239,8 +239,10 @@ import CheckinSuccessBlack from './checkin_success_black.svg';
 import CheckinFailed from './checkin_fail.svg';
 import TripStockIssue from './stock-entry.svg';
 import CustomerGroup from './customer_group.svg';
+import CFAsBlack from './cfas_black.svg';
 
 export const SVGS = {
+  CFAsBlack,
   AddBlackBackground,
   DoubleTickBlue,
   DoubleTick,

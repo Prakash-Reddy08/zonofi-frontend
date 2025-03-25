@@ -1,13 +1,13 @@
-import { ScrollView, View, StyleSheet } from 'react-native';
+import { ScrollView, View } from 'react-native';
 import React from 'react';
 import { DetailsSection } from '@zonofi/commerce-common';
-import { CfaUpdateRequest } from '@zonofi/seller-rtk-store';
-import { DetailsItem } from '@zonofi/shared';
+import { CFAPriceList, CfaUpdateRequest } from '@zonofi/seller-rtk-store';
+import { DetailsItem, PriceLists } from '@zonofi/shared';
 
 /* eslint-disable-next-line */
 export interface CfaDetailsProps {
   locationId: string;
-  details: CfaUpdateRequest;
+  details: CfaUpdateRequest & { priceLists: CFAPriceList[] };
 }
 
 export const CfaDetails: React.FC<CfaDetailsProps> = ({
@@ -47,6 +47,25 @@ export const CfaDetails: React.FC<CfaDetailsProps> = ({
             <DetailsItem heading={'Country'} value={details?.country} />
           </View>
         </View>
+      ),
+      divider: true,
+    },
+    {
+      heading: 'Price List',
+      value: (
+        <PriceLists
+          title="Price Lists"
+          items={
+            details?.priceLists?.map((item) => {
+              return {
+                subtitle: item?.criteria || '',
+                title: item?.name || item?.code || '',
+                date: item?.createdDate,
+                status: item?.isActive ? 'Active' : 'Expired',
+              };
+            }) || []
+          }
+        />
       ),
       divider: true,
     },

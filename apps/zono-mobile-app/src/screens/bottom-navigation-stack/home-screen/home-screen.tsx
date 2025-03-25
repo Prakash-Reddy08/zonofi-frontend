@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { Suspense } from 'react';
 import { View, StatusBar, ScrollView, RefreshControl } from 'react-native';
 import {
   getUserData,
@@ -22,14 +22,17 @@ import {
   DateRangeInString,
   useBackPressExitApp,
   CheckoutToast,
+  HomeScreenLoader,
+  InviteUserType,
   BottomNavigationStackNavProps,
 } from '@zonofi/zono-app';
 import moment from 'moment';
-import { SalesHome } from './sales-home';
-import { SellerHome } from './seller-home';
 import { DistributorHome } from './distributor-home';
 import { DrawerActions } from '@react-navigation/native';
 import { registerTranslation, en } from 'react-native-paper-dates';
+
+const SellerHome = React.lazy(() => import('./seller-home'));
+const SalesHome = React.lazy(() => import('./sales-home'));
 
 const INITIAL_DATERANGE: DateRangeInDate = {
   startDate: moment().subtract(7, 'days').toDate(),
@@ -48,7 +51,7 @@ export const HomeScreen: React.FC<
   const orderStatus = useAppSelector(getNotifyOrderStatus);
 
   const [fetchConfigDetails] = useLazyGetConfigDetailsQuery();
-  const isBuyer = loggedInUserType === 'distributor';
+  const isBuyer = loggedInUserType === InviteUserType.DISTRIBUTOR;
   const activeVisitId = useAppSelector(getActiveVisitId);
   const { headerText, subHeaderText } = useGetHeaderText();
   const [refreshing, setRefreshing] = React.useState(false);
@@ -177,7 +180,21 @@ interface HomeScreenContentsProps {
 const HomeScreenContents: React.FC<HomeScreenContentsProps> = (props) => {
   const loggedInUserType = useGetLoggedInUserType();
 
-  if (loggedInUserType === 'distributor') return <DistributorHome />;
-  if (loggedInUserType === 'sales') return <SalesHome {...props} />;
-  return <SellerHome {...props} />;
+  if (loggedInUserType === InviteUserType.DISTRIBUTOR) {
+    return <DistributorHome />;
+  }
+
+  if (loggedInUserType === InviteUserType.SALES_LOWER) {
+    return (
+      <Suspense fallback={<HomeScreenLoader />}>
+        <SalesHome {...props} />
+      </Suspense>
+    );
+  }
+
+  return (
+    <Suspense fallback={<HomeScreenLoader />}>
+      <SellerHome {...props} />
+    </Suspense>
+  );
 };

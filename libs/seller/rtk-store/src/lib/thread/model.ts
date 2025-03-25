@@ -257,6 +257,7 @@ export interface GetThreadFiltersResponse {
     employeeCode: string;
   }[];
   status: CustomerThreadStatusFilter;
+  statusFilter: CustomerThreadStatusFilter2;
   issueStatus?: string[];
   customers: {
     inviteId: string;
@@ -266,6 +267,15 @@ export interface GetThreadFiltersResponse {
   transactionType?: string[];
   customerSegment: CustomerThreadTreeTypeFilter;
   routes: CustomerThreadTreeTypeFilter;
+}
+
+export interface CustomerThreadStatusFilter2 {
+  invoice: Record<string, string[]>;
+  payment: Record<string, string[]>;
+  dispatch: Record<string, string[]>;
+  campaign: Record<string, string[]>;
+  priceList: Record<string, string[]>;
+  order: Record<string, string[]>;
 }
 
 export interface CustomerThreadStatusFilter {

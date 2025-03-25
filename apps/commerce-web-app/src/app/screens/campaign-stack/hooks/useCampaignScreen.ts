@@ -31,6 +31,9 @@ import {
   CampaignActionType,
   useGetRevenueReportMutation,
   useGetCampaignReportMutation,
+  useLazyGetWabaUsersListQuery,
+  getAllConnectedWabaAccounts,
+  useLazyGetConnectedUsersDataApiQuery,
 } from '@zonofi/seller-rtk-store';
 import { debounce, isEmpty } from 'lodash';
 import moment from 'moment';
@@ -45,7 +48,9 @@ export const useCampaingScreen = () => {
   const appliedSiftFilters = useAppSelector(
     getAppliedFiltersByScreen(SiftScreenEnum.CAMPAIGN_LIST_SCREEN)
   );
-  const [overAllCampaignReport, overAllCampaignReportResponse] =
+  const [getConnectedWabaWahaAccounts] = useLazyGetConnectedUsersDataApiQuery();
+  const connectedWabaAccounts = useAppSelector(getAllConnectedWabaAccounts);
+   const [overAllCampaignReport, overAllCampaignReportResponse] =
     useGetCampaignReportMutation();
   const [campaignReportDayWise, campaignReportDayWiseResponse] =
     useGetCampaignReportMutation();
@@ -111,8 +116,9 @@ export const useCampaingScreen = () => {
 
   const shareUrll = (campaignId: string, name: string) => {
     const baseUrl = getBaseUrl();
+    const wabaNumber = connectedWabaAccounts?.find((x) => x.isDefault)?.whatsappPhoneNo;
     const shareUrl = encodeURIComponent(
-      `${baseUrl}/campaign/lp/${campaignId}?auto-redirect=wa&name=${name}`
+      `${baseUrl}/campaign/lp/${campaignId}?auto-redirect=wa&name=${name}&wabaNumber=${wabaNumber}`
     );
     if (navigator.share) {
       navigator
@@ -153,6 +159,12 @@ export const useCampaingScreen = () => {
       },
     });
   };
+
+  useEffect(() => {
+    if (connectedWabaAccounts.length === 0) {
+      getConnectedWabaWahaAccounts({ sellerWorkspaceId: workspaceId });
+    }
+  }, []);
 
   const kebabMenuOptions = (customersCount: number): KebabMenuCampaignProps => {
     return {

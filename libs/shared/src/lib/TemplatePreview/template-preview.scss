@@ -81,6 +81,7 @@
       &-default-text {
         padding-inline: 12px;
         font-size: 14px;
+        justify-self: center;
         line-height: 20px;
       }
 
@@ -90,6 +91,18 @@
         box-sizing: border-box;
         font-size: 14px;
         line-height: 20px;
+
+        &-img {
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          object-fit: contain;
+        }
+
+        img {
+          width: 100%;
+          height: auto;
+        }
 
         .media-preview {
           display: flex;
@@ -118,26 +131,36 @@
             object-fit: contain;
           }
 
-          &-document {
+          &-document-preview {
             display: flex;
+            justify-content: space-between;
             width: 100%;
+            padding: 10px 12px;
+            box-sizing: border-box;
+            background-color: #f0f0f0;
             align-items: center;
             border-radius: 8px;
-            justify-content: center;
-            object-fit: contain;
+
+            &-start {
+              display: flex;
+              align-items: center;
+              justify-self: flex-start;
+              gap: 5px;
+            }
+
+            &-name {
+              color: #000000;
+              font-size: 14px;
+              line-height: 20px;
+            }
+
+            &-end {
+              display: flex;
+              align-items: center;
+              justify-self: flex-end;
+              gap: 5px;
+            }
           }
-        }
-
-        &-img {
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          object-fit: contain;
-        }
-
-        img {
-          width: 100%;
-          height: auto;
         }
       }
 
@@ -154,9 +177,43 @@
       }
 
       &-footer {
+        font-size: 14px;
+        line-height: 20px;
+        overflow: wrap;
+        white-space: pre-wrap;
+        overflow-wrap: break-word;
+        width: 100%;
+        padding-inline: 12px;
+        box-sizing: border-box;
       }
 
-      &-buttons {
+      &-buttons-wrapper {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        align-items: center;
+        justify-content: center;
+        width: 100%;
+        background-color: transparent;
+      }
+
+      &-buttons-button-divider {
+        display: flex;
+        width: 100%;
+        height: 1px;
+        background-color: #d9d9d9;
+      }
+
+      &-buttons-button-style {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        font-size: 14px;
+        line-height: 20px;
+        color: #1e855a;
+        cursor: pointer;
+        width: 100%;
       }
     }
   }

@@ -12,5 +12,14 @@
     flex-direction: column;
     gap: 16px;
     padding: 16px;
+
+    .fixActionColumn.customer-data-table .generic-table.table tr td tr:hover {
+      background-color: transparent !important;
+      border-bottom: 0px !important;
+
+      th {
+        border-top: 0px !important;
+      }
+    }
   }
 }

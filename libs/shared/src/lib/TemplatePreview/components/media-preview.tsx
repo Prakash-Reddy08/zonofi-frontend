@@ -1,42 +1,95 @@
-import React from 'react';
+import React, { useEffect } from 'react';
+import {
+  getFileInfo,
+  getMediaType,
+  getMediaTypeFromUrl,
+} from '../../helpers/getMediaType';
+import { CustomSvg } from '../../custom-svg/custom-svg';
+import { SHARED_SVGS } from '../../assets';
 
 interface MediaPreviewProps {
   headerMedia: {
     url: string;
-    type: 'image' | 'video' | 'document';
+    type: File['type'];
     file: File | null;
   } | null;
+  url: string;
+  type: File['type'];
 }
 
-export const MediaPreview: React.FC<MediaPreviewProps> = ({ headerMedia }) => {
-  if (!headerMedia) return null;
+export const MediaPreview: React.FC<MediaPreviewProps> = ({
+  headerMedia,
+  url,
+  type,
+}) => {
+  useEffect(() => {
+    console.log({
+      'headerMedia changed from Media preview': headerMedia,
+      'URL Received from foundComponent': url,
+      'Type Received from foundComponent': type,
+    });
+  }, [headerMedia, url, type]);
+
+  if (!headerMedia && !url) return null;
+
+  const placeholder =
+    'https://www.shorekids.co.nz/wp-content/uploads/2014/08/image-placeholder.jpg';
+  const mediaType = getMediaType(headerMedia?.url || placeholder);
+
+  const handleDownload = () => {
+    const fileUrl = headerMedia?.url || url; // Replace with actual file URL
+    const link = document.createElement('a');
+    if (fileUrl) link.href = fileUrl;
+    link.setAttribute('download', headerMedia?.file?.name || 'file'); // Suggests a filename
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  };
 
   return (
     <>
-      {headerMedia.type === 'image' && (
+      {mediaType === 'image' && (
         <img
-          src={headerMedia.url}
+          src={headerMedia?.url || url}
           alt="Header preview"
           className="media-preview-image"
         />
       )}
 
-      {headerMedia.type === 'video' && (
+      {mediaType === 'video' && (
         <video controls className="media-preview-video">
-          <source src={headerMedia.url} type={headerMedia.file?.type} />
+          <source
+            src={headerMedia?.url || url}
+            type={headerMedia?.url?.split(';')?.[0]?.split(':')?.[1] || type}
+          />
           Your browser does not support the video tag.
         </video>
       )}
 
-      {headerMedia.type === 'document' && (
-        <div className="document-preview">
-          <a
-            href={headerMedia.url}
-            download={headerMedia.file?.name}
-            className="document-download-link"
-          >
-            Download {headerMedia.file?.name}
-          </a>
+      {mediaType === 'document' && (
+        <div
+          className="media-preview-document-preview"
+          onClick={handleDownload}
+        >
+          <div className="primary-font-regular media-preview-document-preview-start">
+            <CustomSvg
+              svg={SHARED_SVGS.DocIconComp}
+              width={20}
+              height={20}
+              colors={{ fill: '#000000' }}
+            />
+            <span className="media-preview-document-preview-name">
+              {headerMedia?.file?.name || getFileInfo(url)?.filename}
+            </span>
+          </div>
+          <div className="media-preview-document-preview-end">
+            <CustomSvg
+              svg={SHARED_SVGS.DownloadComponent}
+              width={20}
+              height={20}
+              colors={{ fill: '#000000' }}
+            />
+          </div>
         </div>
       )}
     </>

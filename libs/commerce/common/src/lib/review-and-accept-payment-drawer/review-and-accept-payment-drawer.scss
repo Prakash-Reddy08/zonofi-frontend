@@ -51,6 +51,39 @@
         justify-content: space-between;
         padding: 15px 18px;
       }
+
+      &-body {
+        display: flex;
+        flex: 1;
+        justify-content: center;
+        align-items: center;
+
+        &-container {
+          display: flex;
+          flex-direction: column;
+          justify-content: center;
+          align-items: center;
+          gap: 16px;
+
+          &-text {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+
+            .main-text {
+              color: #000000;
+              font-size: 14px;
+            }
+
+            .sub-text {
+              color: #454545;
+              font-size: 12px;
+            }
+          }
+        }
+      }
     }
 
     .payment-details {
@@ -65,6 +98,14 @@
         flex-direction: column;
         padding: 15px 18px;
         padding-bottom: 0;
+
+        .heading {
+          color: #000000;
+        }
+
+        .sub-heading {
+          color: #454545;
+        }
       }
 
       &-body {
@@ -90,6 +131,14 @@
 
       &-payment-button {
         flex: 1;
+
+        &-reject {
+          background-color: #dd360c;
+        }
+
+        &-accept {
+          background-color: #2abb7f;
+        }
       }
     }
   }
@@ -104,10 +153,11 @@
 
     .left-section {
       display: flex;
-      align-items: start;
+      align-items: flex-start;
+      justify-content: center;
+      gap: 8px;
 
       .checkbox {
-        margin-right: 10px;
         width: 16px;
         height: 16px;
         color: inherit;
@@ -123,6 +173,12 @@
 
         .doc-number {
           line-height: 1;
+        }
+
+        .main-text {
+          display: flex;
+          gap: 8px;
+          align-items: center;
         }
       }
     }
@@ -166,6 +222,21 @@
     border-radius: 8px;
     padding: 10px;
     gap: 5px;
+
+    .outstanding-amount {
+      color: #dd360c;
+      font-size: 12px;
+    }
+
+    .adjusted-amount {
+      color: #000000;
+      font-size: 12px;
+    }
+
+    .remaining-amount {
+      color: #2abb7f;
+      font-size: 12px;
+    }
   }
 }
 
