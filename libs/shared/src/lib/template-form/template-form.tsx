@@ -982,6 +982,7 @@ export const TemplateForm: React.FC<TemplateFormProps> = ({
                       (option) => option?.value === templateCategory
                     )?.label || ''
                   }
+                  selectInputStyle={{}}
                   singleSelect={true}
                   required={isAddMode}
                   disabled={isMetadataDisabled}

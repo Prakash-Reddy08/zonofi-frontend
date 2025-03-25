@@ -1,16 +1,19 @@
 import React, { useEffect, useState } from 'react';
 import {
   ComponentTypeEnum,
+  dispatch,
   getWorkspaceId,
   HeaderComponent,
   PrincipalWorkspaceDetails,
+  updateToast,
   useAppSelector,
   useUploadWorkspaceDocumentsMutation,
 } from '@zonofi/seller-rtk-store';
 
 import { FileUploadOutput, UploadToS3 } from '@zonofi/common';
-import { getMediaType, resetTemplateStates } from '@zonofi/shared';
-import { useNavigate } from 'react-router-dom';
+import { getMediaType, resetTemplateStates, ToastType } from '@zonofi/shared';
+import { To, useNavigate } from 'react-router-dom';
+import { FetchBaseQueryError } from '@reduxjs/toolkit/dist/query';
 
 interface UseWabaTemplateDetails {
   initialJson: any;
@@ -23,6 +26,7 @@ interface UseWabaTemplateDetails {
   selectedPrincipal: PrincipalWorkspaceDetails;
   wabaId: string;
   headerMedia: any;
+  screen: 'add' | 'view' | 'edit';
 }
 
 export const useWabaTemplateDetails = ({
@@ -36,6 +40,7 @@ export const useWabaTemplateDetails = ({
   wabaId,
   selectedPrincipal,
   headerMedia,
+  screen,
 }: UseWabaTemplateDetails) => {
   const [updatedJson, setUpdatedJson] = useState(initialJson);
   const [selectedTemplateTab, setSelectedTemplateTab] = useState<number>(0);
@@ -94,7 +99,11 @@ export const useWabaTemplateDetails = ({
               if (text) {
                 cleanedComponent.text = text;
               }
-              if (example && example?.body_text) {
+              if (
+                example &&
+                example?.body_text &&
+                example?.body_text?.[0]?.[0]?.length > 0
+              ) {
                 cleanedComponent.example = example;
               }
             }
@@ -109,7 +118,59 @@ export const useWabaTemplateDetails = ({
                 ['IMAGE', 'VIDEO', 'DOCUMENT', 'LOCATION'].includes(format)
               ) {
                 cleanedComponent.format = format;
-                cleanedComponent.example = example;
+
+                if (headerMedia?.url.startsWith('https')) {
+                  cleanedComponent.example.header_handle = [headerMedia?.url];
+                } else {
+                  let errorOccured = false;
+                  let presignedUrl: string = '';
+                  const response = await getPresignedUrl({
+                    workspaceId: workspaceId,
+                    documentType: 'templates',
+                    entityId:
+                      templateId?.length > 0
+                        ? templateId
+                        : `${Date.now().toString()}`,
+                    mimeType: uploadedFile?.file?.type,
+                    subType: `template_${getMediaType(uploadedFile?.uri)}s`,
+                  })
+                    .unwrap()
+                    .catch(() => {
+                      errorOccured = true;
+                    });
+
+                  if (response && response?.presignedUrl) {
+                    console.log('Got Presigned URL : ', response.presignedUrl);
+                    presignedUrl = response.presignedUrl;
+
+                    try {
+                      console.log('Uploading ');
+                      await UploadToS3(presignedUrl, {
+                        uri: uploadedFile?.uri.toString() as string,
+                        type: uploadedFile?.file?.type,
+                      });
+                      console.log('Uploaded To S3');
+                    } catch (e) {
+                      console.error(e);
+                    }
+                  }
+
+                  const urlObject = new URL(presignedUrl);
+
+                  console.log('URL Object : ', urlObject);
+                  console.log(
+                    'URL Complete before publish :',
+                    `${urlObject.origin + urlObject?.pathname}`
+                  );
+
+                  cleanedComponent.example = {
+                    header_handle: [
+                      headerMedia?.url.startsWith('https')
+                        ? headerMedia?.url
+                        : `${urlObject.origin + urlObject?.pathname}`,
+                    ],
+                  };
+                }
               }
             }
 
@@ -122,86 +183,6 @@ export const useWabaTemplateDetails = ({
             }
             console.log('cleaned component : ', cleanedComponent);
             return cleanedComponent;
-            // if (text) cleanedComponent.text = text;
-            // if (
-            //   type === ComponentTypeEnum.BODY &&
-            //   example &&
-            //   example?.body_text &&
-            //   (example?.length > 0 || example?.[0]?.length > 0)
-            // ) {
-            //   cleanedComponent.example = example;
-            // }
-            // if (buttons) cleanedComponent.buttons = buttons;
-
-            // if (type === ComponentTypeEnum.HEADER && format) {
-            //   cleanedComponent.format = format;
-            // }
-
-            // if (
-            //   type === ComponentTypeEnum.HEADER &&
-            //   format !== ('TEXT' as HeaderComponent['format']) &&
-            //   !headerMedia?.url.startsWith('https')
-            // ) {
-            //   console.log('In this loop');
-            //   let errorOccured = false;
-            //   let presignedUrl: string = '';
-            //   const response = await getPresignedUrl({
-            //     workspaceId: workspaceId,
-            //     documentType: 'templates',
-            //     entityId:
-            //       templateId?.length > 0
-            //         ? templateId
-            //         : `${Date.now().toString()}`,
-            //     mimeType: uploadedFile?.file?.type,
-            //     subType: `template_${getMediaType(uploadedFile?.uri)}s`,
-            //   })
-            //     .unwrap()
-            //     .catch(() => {
-            //       errorOccured = true;
-            //     });
-
-            //   if (response && response?.presignedUrl) {
-            //     console.log('Got Presigned URL : ', response.presignedUrl);
-            //     presignedUrl = response.presignedUrl;
-
-            //     try {
-            //       console.log('Uploading ');
-            //       await UploadToS3(presignedUrl, {
-            //         uri: uploadedFile?.uri.toString() as string,
-            //         type: uploadedFile?.file?.type,
-            //       });
-            //       console.log('Uploaded To S3');
-            //     } catch (e) {
-            //       console.error(e);
-            //     }
-            //   }
-
-            //   const urlObject = new URL(presignedUrl);
-
-            //   console.log('URL Object : ', urlObject);
-            //   console.log(
-            //     'URL Complete before publish :',
-            //     `${urlObject.origin + urlObject?.pathname}`
-            //   );
-
-            //   cleanedComponent.example = {
-            //     header_handle: [
-            //       headerMedia?.url.startsWith('https')
-            //         ? headerMedia?.url
-            //         : `${urlObject.origin + urlObject?.pathname}`,
-            //     ],
-            //   };
-            // }
-            // if (
-            //   type === ComponentTypeEnum.HEADER &&
-            //   example &&
-            //   example?.header_handle &&
-            //   format === ('TEXT' as HeaderComponent['format'])
-            // ) {
-            //   cleanedComponent.example = { header_text: [text] };
-            // }
-            //
-            // return cleanedComponent;
           })
         )
       : [];
@@ -249,16 +230,57 @@ export const useWabaTemplateDetails = ({
     }
 
     // Make the API call
-    await templateCustom({
+    const templateCustomResponseData = await templateCustom({
       payload: {
         wabaId: wabaId,
         templateContent,
       },
       sellerWorkspaceId: selectedPrincipal?.sellerId,
-    });
-
-    resetTemplateStates();
-    navigate(-1);
+    })
+      .unwrap()
+      .then((data) => {
+        if (data) {
+          console.log('Immediate Data : ', templateCustomResponseData);
+          dispatch(
+            updateToast({
+              toast: true,
+              toastType: ToastType.SUCCESS,
+              msg: `Template ${
+                screen === 'add' ? 'created' : 'updated'
+              } successfully!`,
+              title:
+                screen === 'add'
+                  ? 'Template Creation Successful'
+                  : 'Template Update Successful',
+            })
+          );
+        }
+      })
+      .catch((e) => {
+        console.log('Error In templateCustom : ', e);
+        dispatch(
+          updateToast({
+            toast: true,
+            toastType:
+              e?.data === 'Created or Updated successfully'
+                ? ToastType.SUCCESS
+                : ToastType.ERROR,
+            msg: e?.status || e.data || 'Internal Server Error',
+            title:
+              e?.data === 'Created or Updated successfully'
+                ? `Successfully ${
+                    screen === 'add' ? 'created' : 'Updated'
+                  } the template`
+                : `Error ${
+                    screen === 'add' ? 'creating template' : 'updating template'
+                  }`,
+          })
+        );
+      })
+      .finally(() => {
+        navigate(-1);
+        resetTemplateStates();
+      });
   };
 
   const tabs = [

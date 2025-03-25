@@ -90,6 +90,7 @@ export const WabaTemplateDetails: React.FC<WabaTemplateDetailsProps> = ({
     selectedPrincipal,
     wabaId,
     headerMedia,
+    screen,
   });
 
   const lastUpdated = useAppSelector(getLastUpdated);
