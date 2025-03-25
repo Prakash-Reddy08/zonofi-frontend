@@ -790,7 +790,7 @@ export const DraggableButtonList: React.FC<DraggableButtonListProps> = ({
             <Popper
               open={isURLSubTypePopoverOpen}
               anchorEl={subTypeAnchorEl}
-              placement="right-start"
+              placement="right"
               modifiers={[
                 {
                   name: 'offset',
