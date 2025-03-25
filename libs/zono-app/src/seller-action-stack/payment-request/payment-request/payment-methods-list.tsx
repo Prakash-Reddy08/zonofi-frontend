@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useCallback } from 'react';
 import { View } from 'react-native';
 import { colors, globalStyles } from '../../../styles';
 import { EmptyStateView, Text } from '../../../common';
@@ -9,11 +9,22 @@ import { PaymentMethodCard } from './payment-method-card';
 
 interface PaymentMethodsListProps {
   paymentMethods: PaymentMethodType[];
+  onPaymentMethodPress: (item: PaymentMethodType) => void;
+  selectedMethods: Record<string, string | null>;
+  isLoading?: boolean;
 }
 
 export const PaymentMethodsList: React.FC<PaymentMethodsListProps> = ({
   paymentMethods,
+  onPaymentMethodPress,
+  selectedMethods,
+  isLoading = false,
 }) => {
+  const isItemSelected = useCallback(
+    (item: PaymentMethodType) => selectedMethods[item.type] === item.id,
+    [selectedMethods]
+  );
+
   if (paymentMethods?.length === 0) {
     return (
       <EmptyStateView
@@ -62,10 +73,11 @@ export const PaymentMethodsList: React.FC<PaymentMethodsListProps> = ({
       </View>
       {paymentMethods.map((item, index) => (
         <PaymentMethodCard
-          key={item.id.toString()}
+          key={`${item.type}-${item.id}`}
           item={item}
           isLast={index === paymentMethods.length - 1}
-          onPress={() => {}}
+          onPress={() => onPaymentMethodPress(item)}
+          isSelected={isItemSelected(item)}
         />
       ))}
     </View>

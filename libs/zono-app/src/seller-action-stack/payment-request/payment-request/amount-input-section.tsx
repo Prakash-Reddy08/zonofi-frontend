@@ -4,13 +4,21 @@ import { colors, globalStyles } from '../../../styles';
 import { AnimatedTextInput } from '../../../common';
 import { Strings } from '../../../constants';
 import { AnimatedTextInputRef, InputKeyboardType } from '../../../types';
-import { amountValidate, valueRequired } from '@zonofi/common';
+import { valueRequired } from '@zonofi/common';
+import { formatToIndianCurrency } from '../../../helpers';
 
-interface AmountInputSectionProps {}
+interface AmountInputSectionProps {
+  onChangeText: (key: 'amount' | 'notes', value: string) => void;
+  state: {
+    amount: string;
+    notes: string;
+  };
+}
 
 export const AmountInputSection: React.FC<AmountInputSectionProps> = (
   props
 ) => {
+  const { onChangeText, state } = props;
   const amountRef = React.useRef<AnimatedTextInputRef>(null);
   const noteRef = React.useRef<AnimatedTextInputRef>(null);
 
@@ -18,15 +26,15 @@ export const AmountInputSection: React.FC<AmountInputSectionProps> = (
     {
       key: 'amount',
       ref: amountRef,
-      value: '',
+      value: formatToIndianCurrency(state.amount),
       label: ` ${Strings.AMOUNT} `,
       prefix: Strings.RUPEE_SIGN,
       maxLength: 16,
       placeholder: Strings.ENTER_AMOUNT,
-      onChangeText: () => {},
+      onChangeText: (text: string) => onChangeText('amount', text),
       textInputheight: 50,
       keyboardType: InputKeyboardType.NUMBER,
-      validationRules: [valueRequired, amountValidate],
+      validationRules: [valueRequired],
       prefixTextStyle: [
         globalStyles.ttHovesMedium16,
         { color: colors['lightTheme'].textPrimary },
@@ -42,12 +50,12 @@ export const AmountInputSection: React.FC<AmountInputSectionProps> = (
       containerStyleAdditions: [globalStyles.mB30, globalStyles.height50],
     },
     {
-      key: 'note',
+      key: 'notes',
       ref: noteRef,
-      value: '',
+      value: state.notes,
       label: ` ${Strings.NOTE} `,
       placeholder: Strings.ENTER_MESSAGE,
-      onChangeText: () => {},
+      onChangeText: (text: string) => onChangeText('notes', text),
       textInputheight: 70,
       keyboardType: InputKeyboardType.EMAIL,
       multiline: true,

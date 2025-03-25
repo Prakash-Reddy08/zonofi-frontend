@@ -18,11 +18,18 @@ interface PaymentRequestViewProps {}
 
 export const PaymentRequestView: React.FC<PaymentRequestViewProps> = () => {
   const workspaceId = useAppSelector(getWorkspaceId);
-
   const [getAccountsReq, getAccountsRes] = useGetAccountsMutation();
+
+  const [state, setState] = useState({
+    amount: '',
+    notes: '',
+  });
   const [paymentMethodData, setPaymentMethodData] = useState<
     PaymentMethodType[]
   >([]);
+  const [selectedMethods, setSelectedMethods] = useState<
+    Record<string, string | null>
+  >({});
 
   useFocusEffect(
     useCallback(() => {
@@ -51,18 +58,39 @@ export const PaymentRequestView: React.FC<PaymentRequestViewProps> = () => {
     }
   }, [getAccountsRes]);
 
+  const onChangeText = (key: keyof typeof state, value: string) => {
+    setState((prevState) => ({
+      ...prevState,
+      [key]: value,
+    }));
+  };
+
+  const onPaymentMethodPress = (item: PaymentMethodType) => {
+    setSelectedMethods((prev) => {
+      const type = item.type;
+      const currentSelectedId = prev[type];
+
+      return {
+        ...prev,
+        [type]: currentSelectedId === item.id ? null : item.id,
+      };
+    });
+  };
+
+  const onSendPaymentRequest = () => {};
+
   return (
     <View style={[globalStyles.flex1, globalStyles.pV12, globalStyles.pH16]}>
       <ScrollView
-        style={[globalStyles.flex1, globalStyles.pB100]}
         showsVerticalScrollIndicator={false}
+        contentContainerStyle={[globalStyles.pB80]}
       >
         <SectionHeader
           title={Strings.AMOUNT_TO_BE_RECEIVED}
           subtitle={Strings.ENTER_AMOUNT_RECEIVED}
         />
 
-        <AmountInputSection />
+        <AmountInputSection onChangeText={onChangeText} state={state} />
 
         <View style={[globalStyles.mV12]}>
           <SectionHeader
@@ -71,7 +99,11 @@ export const PaymentRequestView: React.FC<PaymentRequestViewProps> = () => {
           />
         </View>
 
-        <PaymentMethodsList paymentMethods={paymentMethodData} />
+        <PaymentMethodsList
+          paymentMethods={paymentMethodData}
+          onPaymentMethodPress={onPaymentMethodPress}
+          selectedMethods={selectedMethods}
+        />
       </ScrollView>
       <View
         style={[
@@ -82,7 +114,7 @@ export const PaymentRequestView: React.FC<PaymentRequestViewProps> = () => {
         ]}
       >
         <GradientButton
-          onPress={() => {}}
+          onPress={onSendPaymentRequest}
           text={Strings.SEND_PAYMENT_REQUEST}
           gradientColor={Object.values(colors['lightTheme'].secondaryGradient)}
           disabled={false}

@@ -12,12 +12,13 @@ export interface PaymentMethodCardInterface {
   item: PaymentMethodType;
   isLast?: boolean;
   onPress: (item: PaymentMethodType) => void;
+  isSelected: boolean;
 }
 
 export const PaymentMethodCard: React.FC<PaymentMethodCardInterface> = (
   props
 ) => {
-  const { item, isLast = false, onPress } = props;
+  const { item, isLast = false, onPress, isSelected } = props;
   const isUPI = useMemo(() => item?.type === 'upi', [item?.type]);
 
   const paymentConfig = useMemo(
@@ -59,7 +60,7 @@ export const PaymentMethodCard: React.FC<PaymentMethodCardInterface> = (
         activeOpacity={0.7}
         onPress={() => onPress(item)}
       >
-        <SVGS.UnselectedCheck />
+        {isSelected ? <SVGS.SelectedCheck /> : <SVGS.UnselectedCheck />}
         <View
           style={[
             globalStyles.pV7,
@@ -102,11 +103,13 @@ export const PaymentMethodCard: React.FC<PaymentMethodCardInterface> = (
 
       {!isLast && (
         <Divider
-          style={{
-            width: ACTUAL_WIDTH * 0.8,
-            alignSelf: 'flex-end',
-            backgroundColor: colors['lightTheme'].mistGray,
-          }}
+          style={[
+            globalStyles.alignSelfFlexEnd,
+            {
+              width: ACTUAL_WIDTH * 0.8,
+              backgroundColor: colors['lightTheme'].mistGray,
+            },
+          ]}
         />
       )}
     </View>
