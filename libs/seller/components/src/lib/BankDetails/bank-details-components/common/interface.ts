@@ -13,7 +13,7 @@ export interface BankDetails {
   ifscCode?: string;
   bankName?: string;
   // isDefaultBankAccount: boolean;
-  notificationType?: PaymentNotificationtype | null;
+  paymentNotificationtype?: PaymentNotificationtype | null;
   cfa?: CFAOption;
 }
 
@@ -25,7 +25,7 @@ export interface UpiIds {
   phoneNumber?: string;
   isBeneficiaryVerified?: boolean;
   // isDefaultUpi: boolean;
-  notificationType?: PaymentNotificationtype | null;
+  paymentNotificationtype?: PaymentNotificationtype | null;
   cfa?: CFAOption;
   qrCodeUrl?: string;
 }
