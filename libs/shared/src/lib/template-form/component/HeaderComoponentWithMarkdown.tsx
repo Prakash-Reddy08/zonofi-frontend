@@ -162,21 +162,37 @@ export const HeaderComponentWithMarkdown: React.FC<{
       if (success && result?.output) {
         const files = await Promise.all(
           result?.output?.map(async (f) => {
+            if (!result?.output || result.output.length === 0) {
+              setToastMsg({
+                toast: true,
+                toastType: ToastType.ERROR,
+                title: 'Upload Error',
+                msg: 'No file selected. Please try again.',
+              });
+              setIsFileLoading(false);
+            }
             const { file } = f;
             if (file?.type?.startsWith('image')) {
               const resizedPics: any = await ResizeImages([f]);
+              console.log('ResizedImages : ', resizedPics);
               f.uri = resizedPics[0].path;
             }
             console.log(f);
             return f;
           })
         );
-        if (
-          files[0] &&
-          Number(filesize(files[0]?.file?.size).toString().split(' ')?.[0]) <= 5
-        ) {
+        console.log('*files[0] : ', files[0]);
+        if (files[0] && (files[0]?.file?.size as number) / (1024 * 1024) <= 5) {
+          console.log(
+            'Uploaded File Size : ',
+            (files[0]?.file?.size as number) / (1024 * 1024)
+          );
           onSuccess(files[0]);
         } else {
+          console.log(
+            'Uploaded File size : ',
+            Number(filesize(files[0]?.file?.size).toString().split(' ')?.[0])
+          );
           setToastMsg({
             toast: true,
             toastType: ToastType.ERROR,
