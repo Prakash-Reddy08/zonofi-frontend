@@ -2,7 +2,6 @@ import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import {
   BottomNavigationStackParamList,
   ErrorBoundary,
-  FallbackWithNavigation,
 } from '@zonofi/zono-app';
 import {
   DayBookScreen,
@@ -136,7 +135,7 @@ export const BottomNavigationStack: React.FC = () => {
       : sellerStackList;
 
   return (
-    <ErrorBoundary fallback={<FallbackWithNavigation />}>
+    <ErrorBoundary>
       <Tab.Navigator
         tabBar={(props) => <TabBar bottomTabBarProps={props} />}
         screenOptions={{

@@ -6,7 +6,6 @@ import {
   ACTUAL_WIDTH,
   AsyncStorageKeys,
   ErrorBoundary,
-  FallbackWithNavigation,
   LOTTIE,
   PoweredBy,
   ZONOAPPROUTES,
@@ -107,7 +106,7 @@ export const SplashScreen: React.FC<RootStackNavProps<'SplashScreen'>> = ({
   };
 
   return (
-    <ErrorBoundary fallback={<FallbackWithNavigation />}>
+    <ErrorBoundary>
       <View
         style={[
           globalStyles.flex1,
