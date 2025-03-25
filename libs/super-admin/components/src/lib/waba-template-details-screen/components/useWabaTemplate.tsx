@@ -3,7 +3,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import { wabaTemplateConfig } from './wabaTemplateConfig';
 import { GetStatus, KebabMenu } from '@zonofi/zo-components';
-import { SHARED_SVGS, USERS_LIST } from '@zonofi/shared';
+import { ALL_ROUTES, SHARED_SVGS, USERS_LIST } from '@zonofi/shared';
 import {
   dispatch,
   getLastUpdated,
@@ -25,18 +25,8 @@ import {
 import { useLocation, useNavigate } from 'react-router-dom';
 import { Tooltip } from '@mui/material';
 
-export type WhatsappTemplateDrawerState = {
-  open: boolean;
-  screen: 'view' | 'add' | 'edit' | '';
-};
-
 export const useWabaTemplate = () => {
   const [selectedTab, setSelectedTab] = useState(0);
-  const [whatsappTemplateDrawer, setWhatsappTemplateDrawer] =
-    useState<WhatsappTemplateDrawerState>({
-      open: false,
-      screen: 'add',
-    });
   const pagination = useAppSelector(getPaginationKey);
   const refreshTemplateList = useAppSelector(getRefreshTemplateList);
   const location = useLocation();
@@ -128,6 +118,8 @@ export const useWabaTemplate = () => {
       totalPages: 0,
     },
   };
+
+  const navigate = useNavigate();
 
   const [wabaTemplateList, setWabaTemplateList] = useState<any[]>([]);
 
@@ -230,10 +222,6 @@ export const useWabaTemplate = () => {
         updatedDate,
       })
     );
-    setWhatsappTemplateDrawer({
-      open: true,
-      screen: selectedTab === true ? 'edit' : 'view',
-    });
     console.log(
       'InitialJson : ',
       initialJson,
@@ -344,19 +332,13 @@ export const useWabaTemplate = () => {
               className="whatsapp-getRow-container"
               key={item?.id}
               onClick={() => {
-                selectedTab === 1
-                  ? navgiteToWhatsapp(
-                      item?.data || item?.templateBody,
-                      true,
-                      item?.updatedDate,
-                      item
-                    )
-                  : navgiteToWhatsapp(
-                      item?.data || item?.templateBody,
-                      false,
-                      item?.updatedDate,
-                      item
-                    );
+                navigate(
+                  `template-manager?templateId=${item?.id}&wabaId=${
+                    id || ''
+                  }&pageNo=${pageNo}&pageSize=${pageSize}&screen=${
+                    selectedTab === 1 ? 'edit' : 'view'
+                  }&platformFlag=${selectedTab === 1 ? '1' : '0'}`
+                );
               }}
             >
               <span className="whatsapp-getRow-container-text" key={item?.id}>
@@ -455,8 +437,6 @@ export const useWabaTemplate = () => {
   return {
     getRowData,
     columns,
-    setWhatsappTemplateDrawer,
-    whatsappTemplateDrawer,
     wabaTemplateList,
     initialJson: memoizedInitialJson,
     setInitialJson: setinitialJson,
