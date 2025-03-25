@@ -16,7 +16,13 @@ export const PaymentProof: React.FC<PaymentProofProps> = ({ formData }) => {
         </span>
       </div>
       <div className="payment-proof-body">
-        <span className="primary-font-regular">No image found</span>
+        {formData?.url?.length !== 0 ? (
+          <div className="payment-proof-body-image-container">
+            <img src={formData?.url} className="payment-proof-body-image" />
+          </div>
+        ) : (
+          <span className="primary-font-regular">No image found</span>
+        )}
         {/* <div className="payment-proof-body-container">
           <img src={SHARED_PNGS.FileUploadImage} alt="" width={80} />
           <div className="payment-proof-body-container-text">

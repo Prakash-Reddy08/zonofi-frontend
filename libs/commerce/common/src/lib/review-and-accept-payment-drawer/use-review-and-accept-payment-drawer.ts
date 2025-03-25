@@ -28,10 +28,11 @@ export const useReviewAndAcceptPaymentDrawer = ({
   const workspaceId = useAppSelector(getWorkspaceId);
   const { open, type, entityId } = useAppSelector(getChatActionDrawer);
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
-  const [viewMode, setViewMode] = useState(true);
+  const [viewMode, setViewMode] = useState(false);
   const [selectedInvoices, setSelectedInvoices] = useState<SelectedInvoices[]>(
     []
   );
+  const [isPaymentProofOpen, setIsPaymentProofOpen] = useState<boolean>(false);
   const [formData, setFormData] = useState<ReviewAcceptFormData>({
     id: '',
     createdDate: '',
@@ -74,6 +75,7 @@ export const useReviewAndAcceptPaymentDrawer = ({
     responseStatus: '',
     doctype: '',
     clearingDate: '',
+    url: '',
   });
 
   const [getPaymentDetailsAPI, getPaymentDetailsAPIResponse] =
@@ -137,6 +139,10 @@ export const useReviewAndAcceptPaymentDrawer = ({
     await publishBotMessage(workspaceId, botMsgData, onSuccess);
   };
 
+  const onPaymentProofClick = () => {
+    setIsPaymentProofOpen(!isPaymentProofOpen);
+  };
+
   useEffect(() => {
     if (open || isOpen) {
       getPaymentDetailsAPI({
@@ -169,13 +175,13 @@ export const useReviewAndAcceptPaymentDrawer = ({
         });
       console.log('temp: ', temp);
       setSelectedInvoices([...temp]);
-      if (
-        getPaymentDetailsAPIResponse?.data?.status?.includes(
-          PaymentStatusCode.SENT
-        )
-      ) {
-        setViewMode(false);
-      }
+      // if (
+      //   getPaymentDetailsAPIResponse?.data?.status?.includes(
+      //     PaymentStatusCode.SENT
+      //   )
+      // ) {
+      //   setViewMode(false);
+      // }
     }
   }, [getPaymentDetailsAPIResponse]);
 
@@ -190,6 +196,8 @@ export const useReviewAndAcceptPaymentDrawer = ({
     isLoading:
       getPaymentDetailsAPIResponse?.isLoading ||
       getPaymentDetailsAPIResponse?.isFetching,
+    isPaymentProofOpen,
+    onPaymentProofClick,
     onUpdateValue,
     selectedInvoices,
     setSelectedInvoices,

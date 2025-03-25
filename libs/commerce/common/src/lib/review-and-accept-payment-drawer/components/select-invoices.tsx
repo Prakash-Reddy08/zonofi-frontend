@@ -227,7 +227,7 @@ export const SelectInvoice: React.FC<SelectInvoiceProps> = ({
                     </div>
                   </div>
                 </div>
-                {!viewMode && (
+                {false && (
                   <div className="payment-details-invoice-section-summary  seller-font-size-small">
                     <span>
                       Outstanding Amount:{' '}

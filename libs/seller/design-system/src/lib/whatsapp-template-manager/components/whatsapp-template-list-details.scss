@@ -71,6 +71,8 @@
         flex-direction: row;
         gap: 12px;
         overflow: scroll;
+        scrollbar-width: none;
+        position: relative;
         align-items: flex-start;
         justify-content: center;
         flex: 1;
@@ -97,6 +99,8 @@
           display: flex;
           flex-direction: column;
           align-items: center;
+          position: sticky;
+          top: 0;
           max-height: 752px;
           max-width: 328px;
           height: 100%;
@@ -111,11 +115,8 @@
           }
 
           &-disclaimer {
-            display: flex;
-            text-wrap: wrap;
-            white-space: pre-wrap;
-            overflow-wrap: break-word;
             width: 100%;
+            align-self: flex-start;
             font-size: 14px;
             line-height: 20px;
             color: #454545;

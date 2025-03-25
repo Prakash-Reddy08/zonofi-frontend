@@ -9,8 +9,8 @@ import { CreateOrderRecommendedProducts } from './tabs/recommended-products';
 import { OrderSuccess } from './components/order-success';
 import { UploadedMediaDrawer } from './components/uploaded-media-drawer/uploaded-media-drawer';
 import { UploadedMediaDrawerToggle } from './components/uploaded-media-drawer-toggle/uploaded-media-drawer-toggle';
-import { DualDrawer } from './components/dual-drawer/dual-drawer';
 import { WarningModal } from '@zonofi/shared';
+import { DualDrawer } from '@zonofi/seller-design-system';
 
 const getCategoryStyles = (category: string) => {
   switch (category) {

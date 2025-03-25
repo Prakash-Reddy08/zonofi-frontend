@@ -7,11 +7,11 @@ export interface ValidationResult {
 }
 
 export interface BankDetails {
-  accountHolderName: string;
-  accountNumber: string;
-  confirmAccountNumber: string;
-  ifscCode: string;
-  bankName: string;
+  accountHolderName?: string;
+  accountNumber?: string;
+  confirmAccountNumber?: string;
+  ifscCode?: string;
+  bankName?: string;
   // isDefaultBankAccount: boolean;
   notificationType?: PaymentNotificationtype | null;
   cfa?: CFAOption;
@@ -20,8 +20,8 @@ export interface BankDetails {
 export interface UpiIds {
   qrCodeImage?: FileUploadOutput;
   beneficiary?: string;
-  upiId: string;
-  upiHolderName: string;
+  upiId?: string;
+  upiHolderName?: string;
   phoneNumber?: string;
   isBeneficiaryVerified?: boolean;
   // isDefaultUpi: boolean;
@@ -31,6 +31,7 @@ export interface UpiIds {
 }
 
 export interface BankDetailsState {
+  drawerOpen: boolean;
   isDropdownOpen: boolean;
   showToastMessage: boolean;
   toastMessage: string;

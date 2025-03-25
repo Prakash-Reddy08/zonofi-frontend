@@ -270,12 +270,12 @@ export interface GetThreadFiltersResponse {
 }
 
 export interface CustomerThreadStatusFilter2 {
-  invoice: Record<string, string[]>;
-  payment: Record<string, string[]>;
-  dispatch: Record<string, string[]>;
-  campaign: Record<string, string[]>;
-  priceList: Record<string, string[]>;
-  order: Record<string, string[]>;
+  invoice: Record<string, number>;
+  payment: Record<string, number>;
+  dispatch: Record<string, number>;
+  campaign: Record<string, number>;
+  priceList: Record<string, number>;
+  order: Record<string, number>;
 }
 
 export interface CustomerThreadStatusFilter {
