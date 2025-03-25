@@ -27,13 +27,13 @@ export const AddBankAccountDrawerBodyUseFor: React.FC<
         <img
           className="add-bank-account-drawer-body-usefor-item-checkbox"
           src={
-            addBankDetailsData.notificationType ===
+            addBankDetailsData.paymentNotificationtype ===
               PaymentNotificationtype.GeneratePaymentNotification ||
-            addBankDetailsData.notificationType ===
+            addBankDetailsData.paymentNotificationtype ===
               PaymentNotificationtype.All ||
-            addUpiIdsData.notificationType ===
+            addUpiIdsData.paymentNotificationtype ===
               PaymentNotificationtype.GeneratePaymentNotification ||
-            addUpiIdsData.notificationType === PaymentNotificationtype.All
+            addUpiIdsData.paymentNotificationtype === PaymentNotificationtype.All
               ? SHARED_SVGS.CheckedCheckboxNew
               : SHARED_SVGS.DefaultCheckboxNew
           }
@@ -55,13 +55,13 @@ export const AddBankAccountDrawerBodyUseFor: React.FC<
         <img
           className="add-bank-account-drawer-body-usefor-item-checkbox"
           src={
-            addBankDetailsData.notificationType ===
+            addBankDetailsData.paymentNotificationtype ===
               PaymentNotificationtype.PaymentReminders ||
-            addBankDetailsData.notificationType ===
+            addBankDetailsData.paymentNotificationtype ===
               PaymentNotificationtype.All ||
-            addUpiIdsData.notificationType ===
+            addUpiIdsData.paymentNotificationtype ===
               PaymentNotificationtype.PaymentReminders ||
-            addUpiIdsData.notificationType === PaymentNotificationtype.All
+            addUpiIdsData.paymentNotificationtype === PaymentNotificationtype.All
               ? SHARED_SVGS.CheckedCheckboxNew
               : SHARED_SVGS.DefaultCheckboxNew
           }
