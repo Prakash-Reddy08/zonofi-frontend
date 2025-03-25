@@ -158,7 +158,7 @@ export const useUploadFileSetup = (props: UploadFileSetupProps) => {
       invoiceParsedDataResponse.isSuccess
     ) {
       onChange('isFileUploading', false);
-      const parsedData = parse(invoiceParsedDataResponse.data.parsedText.extracted_data);
+      const parsedData = invoiceParsedDataResponse.data.parsedText.extracted_data;
       console.log('parsedData: ', parsedData);
       // Object.keys(parsedData).map((key)=>(onChange(key,parsedData[key])))
 
