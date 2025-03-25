@@ -1,7 +1,12 @@
 import React, { useState } from 'react';
 import { AllInclusiveTable, CustomSvg, SHARED_SVGS } from '@zonofi/shared';
 import { useReactTableCell } from '@zonofi/seller-utilities';
-import { PaymentList, ColumnKey, ColumnConfig } from '@zonofi/seller-rtk-store';
+import {
+  PaymentList,
+  ColumnKey,
+  ColumnConfig,
+  PaymentModeMappingEnum,
+} from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import { PaymentStatusTags } from '@zonofi/commerce-common';
 import { PaymentStatusCode } from '@zonofi/common';
@@ -26,15 +31,6 @@ export const PaymentsList: React.FC<PaymentsListProps> = ({
   onOpenDetails,
 }) => {
   const [toast, setToast] = useState(false);
-
-  const getOptionText = (status: string) => {
-    switch (status) {
-      case PaymentStatusCode.SENT:
-        return 'Confirm';
-      default:
-        return 'View';
-    }
-  };
 
   React.useEffect(() => {
     if (toast) {
@@ -68,7 +64,10 @@ export const PaymentsList: React.FC<PaymentsListProps> = ({
           textOverflowLimit: 25,
         },
         typeOfPayment: item?.paymentType ?? '-',
-        modeOfPayment: item?.paymentMode ?? '-',
+        modeOfPayment:
+          Object.fromEntries(Object.entries(PaymentModeMappingEnum))[
+            item?.paymentMode
+          ] ?? '-',
         amount: item?.amountPaid,
         status: <PaymentStatusTags paymentStatus={item?.status} />,
         action: (
@@ -84,7 +83,7 @@ export const PaymentsList: React.FC<PaymentsListProps> = ({
             onClick={() => onOpenDetails(item?.id)}
           >
             <span className="seller-font-size-medium primary-font-semibold">
-              {getOptionText(item?.status)}
+              View
             </span>
             <CustomSvg
               svg={SHARED_SVGS.Right}
