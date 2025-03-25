@@ -32,6 +32,7 @@ export const AddBankDetailsDrawer: React.FC<AddBankDetailsDrawerProps> = ({
   setSuccessToast,
 }) => {
   const {
+    drawerOpen,
     selectedItem,
     setSelectedItem,
     onAddBankDetails,
@@ -58,6 +59,7 @@ export const AddBankDetailsDrawer: React.FC<AddBankDetailsDrawerProps> = ({
     toastMsg,
     setToastMsg,
   } = useAddBankDetailsDrawer({
+    open,
     editDetails,
     setSuccessToast,
     onSubmit,
@@ -65,7 +67,7 @@ export const AddBankDetailsDrawer: React.FC<AddBankDetailsDrawerProps> = ({
   });
   return (
     <Drawer
-      open={open}
+      open={drawerOpen}
       onClose={() => {
         closeDrawer();
         onCloseAddBankDetailsDrawer();
