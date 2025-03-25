@@ -222,7 +222,7 @@ export const TemplateForm: React.FC<TemplateFormProps> = ({
       format: format,
       ...(format === 'TEXT'
         ? { text: value }
-        : { example: { header_handle: [`${value}`] } }),
+        : { example: { header_handle: [value] } }),
     } as HeaderComponent;
 
     const updatedComponents = [...components, newComponent] as ComponentType[];
@@ -323,7 +323,7 @@ export const TemplateForm: React.FC<TemplateFormProps> = ({
                       }
                     : {
                         ...component,
-                        example: { header_handle: [`${value}`] },
+                        example: { header_handle: [value] },
                       }),
                 } as HeaderComponent)
               : { ...component, [field]: value }),
@@ -714,18 +714,25 @@ export const TemplateForm: React.FC<TemplateFormProps> = ({
   }, [headerMedia]);
 
   useEffect(() => {
+    console.log('newTest', templateDetails);
     if (
       screen !== 'add' &&
       templateDetails &&
-      (templateDetails?.templateDetails || templateDetails?.templateBody)
+      (templateDetails?.templateData || templateDetails?.templateBody)
     ) {
       const existingComponents =
-        templateDetails?.templateDetails?.components ||
-        templateDetails?.templateBody?.comopnents;
+        templateDetails?.templateData?.components ||
+        templateDetails?.templateBody?.components;
+
+      console.log(
+        'newTest',
+        templateDetails?.templateData?.components ||
+          templateDetails?.templateBody?.components
+      );
       if (existingComponents)
         dispatch(updateTemplateComponents(existingComponents));
     }
-  }, [templateDetails]);
+  }, [screen, templateDetails]);
 
   useEffect(() => {
     const updatedJsonData = {
