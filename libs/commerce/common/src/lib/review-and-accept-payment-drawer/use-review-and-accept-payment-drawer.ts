@@ -75,6 +75,7 @@ export const useReviewAndAcceptPaymentDrawer = ({
     responseStatus: '',
     doctype: '',
     clearingDate: '',
+    url: '',
   });
 
   const [getPaymentDetailsAPI, getPaymentDetailsAPIResponse] =

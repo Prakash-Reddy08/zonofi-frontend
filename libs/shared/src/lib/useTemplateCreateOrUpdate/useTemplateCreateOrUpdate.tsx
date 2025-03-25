@@ -139,26 +139,18 @@ export const useTemplateCreateOrUpdate = () => {
 
   //   Handlers
   const handleGetTemplateById = async (id: string) => {
-    const templateDetails = await getTemplateListData({
+    await getTemplateListData({
       sellerWorkspaceId: workspaceId,
       payload: {
         wabaId: wabaId,
         platformFlag: platformFlag === '1' ? true : false,
         sellerWorkSpaceId: workspaceId,
-        pageNo: pageNo,
-        pageSize: pageSize,
+        pageNo: Number(pageNo),
+        pageSize: Number(pageSize),
       },
-    }).unwrap();
-
-    if (templateDetails?.data && templateDetails?.data?.wabaTemplates) {
-      const templateFound = templateDetails?.data?.wabaTemplates?.find(
-        (template) => template.id === templateId
-      );
-      setTemplateDetails(templateFound);
-      setUpdatedDate(templateFound?.updatedDate);
-      setWabaTemplateDetails(templateDetails?.data);
-    }
+    });
   };
+
   const navigateBack = () => {
     navigate(-1);
   };
@@ -175,7 +167,25 @@ export const useTemplateCreateOrUpdate = () => {
         await handleGetTemplateById(templateId);
       })();
     }
-  }, []);
+  }, [templateId]);
+
+  useEffect(() => {
+    if (getTemplateListDataResponse && getTemplateListDataResponse?.isSuccess) {
+      if (
+        getTemplateListDataResponse?.data &&
+        getTemplateListDataResponse?.data?.wabaTemplates
+      ) {
+        const templateFound =
+          getTemplateListDataResponse?.data?.wabaTemplates?.find(
+            (template) => template?.templateId === templateId
+          );
+        console.log('templateFound : ', templateFound);
+        setTemplateDetails(templateFound);
+        setUpdatedDate(templateFound?.updatedDate);
+        setWabaTemplateDetails(getTemplateListDataResponse?.data);
+      }
+    }
+  }, [getTemplateListDataResponse]);
 
   return {
     initialJson: memoizedInitialJson,
@@ -187,6 +197,7 @@ export const useTemplateCreateOrUpdate = () => {
     workspaceId,
     id: templateId,
     wabaTemplateConfig,
+    wabaId,
     navigateBack,
     lastUpdated,
     templateCustom,

@@ -158,18 +158,18 @@ export const useUploadFileSetup = (props: UploadFileSetupProps) => {
       invoiceParsedDataResponse.isSuccess
     ) {
       onChange('isFileUploading', false);
-      const parsedData = parse(invoiceParsedDataResponse.data.parsedText.extracted_data);
+      const parsedData = invoiceParsedDataResponse.data.parsedText.response.extracted_data;
       console.log('parsedData: ', parsedData);
       // Object.keys(parsedData).map((key)=>(onChange(key,parsedData[key])))
 
       onChange('awbLrDocketNumber', parsedData?.lrNo ?? parsedData?.dispatchDocNo ?? '');
-      onChange('dispatchDate', parsedData?.deliveryNoteDate ?? '');
+      onChange('dispatchDate', parsedData?.deliveryNoteDate ?? parsedData?.date ?? '');
       // onChange('totalBox','')
       // onChange('totalWeight','')
-      onChange('transporterName', parsedData?.dispatchedThrough ?? '');
-      onChange('vehicleNumber', parsedData?.motorVehicleNo ?? '');
+      onChange('transporterName', parsedData?.dispatchedThrough ?? parsedData?.transport_name ?? '');
+      onChange('vehicleNumber', parsedData?.motorVehicleNo ?? parsedData?.vehicle_number ?? '');
       // onChange('driverName',parsedData)
-      // onChange('driverPhoneNumber',parsedData)
+      onChange('driverPhoneNumber',parsedData?.driverPhoneNumber ?? parsedData?.phone ?? '');
       // onChange('city',parsedData)
       onChange('pincode',parsedData?.Pincode ?? '')
       onChange('fullAddress', parsedData?.destination ?? '');

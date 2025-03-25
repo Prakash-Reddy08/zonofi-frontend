@@ -236,7 +236,7 @@ export const TemplatePreview: React.FC<TemplatePreviewProps> = ({
             buttonsComponent?.buttons?.length > 0
           ) && (
             <span className="primary-font-regular template-preview-container-body-template-default-text">
-              No Content Present
+              No message yet
             </span>
           )}
         </div>
