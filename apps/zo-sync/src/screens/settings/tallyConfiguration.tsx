@@ -718,7 +718,7 @@ const TallyConfiguration: React.FC<Props> = ({
                       type="number"
                       id="batchSize"
                       placeholder="Enter batch size"
-                      value={config?.batchSize || '5000'}
+                      value={config?.batchSize || ''}
                       onChange={(e) => {
                         const numericValue = Math.min(
                           parseInt(e.target.value) || 0,
