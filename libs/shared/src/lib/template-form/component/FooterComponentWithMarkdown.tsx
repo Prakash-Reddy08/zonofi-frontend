@@ -107,7 +107,8 @@ export const FooterComponentWithMarkdown: React.FC<{
             disabled={isComponentDisabled || footerValue?.length > 60}
             inputFieldProps={{
               onChange: (e) => {
-                handleTextChange(ComponentTypeEnum.FOOTER, footerValue);
+                setFooterValue(e.target.value);
+                handleTextChange(ComponentTypeEnum.FOOTER, e.target.value);
               },
             }}
             customZoInputContainerStyle={{
@@ -120,7 +121,13 @@ export const FooterComponentWithMarkdown: React.FC<{
               fontSize: '14px',
               boxSizing: 'border-box',
             }}
-            placeholder="Ex: Custom Contact Name"
+            placeholder={`Enter text ${
+              templateLanguage === 'en'
+                ? 'in english'
+                : templateLanguage === 'hi'
+                ? 'in hindi'
+                : ''
+            }`}
             endAdornment={
               <span
                 className="primary-font-regular"

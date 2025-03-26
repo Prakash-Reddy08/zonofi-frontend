@@ -44,6 +44,9 @@ export const ReviewAcceptPaymentDrawer: React.FC<
     viewMode,
     isConfirming,
     getPaymentDetailsAPIResponse,
+    fieldPaymentModeMapping,
+    onUpload,
+    uploadError,
   } = useReviewAndAcceptPaymentDrawer({ onClose, paymentId, isOpen });
   console.log('formData: ', formData);
 
@@ -51,29 +54,33 @@ export const ReviewAcceptPaymentDrawer: React.FC<
     <DualDrawer
       isOpen={open || isOpen || false}
       onClose={onCloseDrawer || onClose}
-      width="88%"
-      primaryDrawerWidth="60%"
+      width="80%"
+      primaryDrawerWidth="50%"
       primaryDrawerComponent={
         <div className="review-and-accept-payment-drawer">
           <div className="review-and-accept-payment-drawer-header primary-font-semibold">
             <div className="header-left">
-              <span>
-                {viewMode ? 'Payment form' : 'Review and Accept Payment from'}
-              </span>
-              <Avatar
-                id=""
-                size="mini"
-                title={
-                  currentChannel?.channelName ||
-                  currentChannel?.description ||
-                  ''
-                }
-              />
-              <span>
-                {currentChannel?.channelName ||
-                  currentChannel?.description ||
-                  ''}
-              </span>
+              {paymentId ? (
+                <span>Review and Accept Payment</span>
+              ) : (
+                <>
+                  <span>Review and Accept Payment from</span>
+                  <Avatar
+                    id=""
+                    size="mini"
+                    title={
+                      currentChannel?.channelName ||
+                      currentChannel?.description ||
+                      ''
+                    }
+                  />
+                  <span>
+                    {currentChannel?.channelName ||
+                      currentChannel?.description ||
+                      ''}
+                  </span>
+                </>
+              )}
             </div>
 
             <SVGS.CloseIconBlack
@@ -97,6 +104,7 @@ export const ReviewAcceptPaymentDrawer: React.FC<
                   formData={formData}
                   onUpdateValue={onUpdateValue}
                   viewMode={viewMode}
+                  fieldPaymentModeMapping={fieldPaymentModeMapping}
                 />
                 <SelectInvoice
                   formData={formData}
@@ -117,7 +125,13 @@ export const ReviewAcceptPaymentDrawer: React.FC<
           </div>
         </div>
       }
-      secondaryDrawerComponent={<PaymentProof formData={formData} />}
+      secondaryDrawerComponent={
+        <PaymentProof
+          formData={formData}
+          onUpload={onUpload}
+          uploadError={uploadError}
+        />
+      }
       secondaryDrawerToggle={
         <PaymentProofToggle
           isOpen={isPaymentProofOpen}

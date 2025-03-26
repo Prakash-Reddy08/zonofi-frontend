@@ -22,7 +22,9 @@ import {
   getSelectedFilterIds,
   Languages,
   TemplateStatus,
+  getUpdatedToast,
   TemplateCategory,
+  updateToast,
 } from '@zonofi/seller-rtk-store';
 import { TemplateSearchCard } from '../template-search-card/template-search-card';
 import { FetchBaseQueryError } from '@reduxjs/toolkit/dist/query';
@@ -39,6 +41,8 @@ export interface TostMsg {
 export const WhatsappTemplateDetailsScreen: React.FC = () => {
   const tabs = ['Default Templates', 'Custom Templates'];
   const searchText = useAppSelector(getSearchKey);
+
+  const updatedToast = useAppSelector(getUpdatedToast);
 
   const {
     columns,
@@ -213,6 +217,47 @@ export const WhatsappTemplateDetailsScreen: React.FC = () => {
       });
     }, 6000);
   };
+
+  useEffect(() => {
+    if (
+      updatedToast?.toast &&
+      updatedToast?.toastType &&
+      updatedToast?.msg &&
+      updatedToast?.title
+    ) {
+      console.log(
+        'Toast Date from template creation route : ',
+        updatedToast?.toast,
+        updatedToast?.toastType,
+        updatedToast?.msg,
+        updatedToast?.title
+      );
+      setToastMsg({
+        toast: updatedToast?.toast,
+        toastType: updatedToast?.toastType,
+        msg: updatedToast?.msg,
+        title: updatedToast?.title,
+      });
+      setTimeout(() => {
+        dispatch(
+          updateToast({
+            toast: false,
+            toastType: ToastType.ERROR,
+            msg: '',
+            title: '',
+          })
+        );
+        setToastMsg({
+          toast: false,
+          toastType: ToastType.ERROR,
+          msg: '',
+          title: '',
+        });
+      }, 7000);
+      // Optional: Clear the state to prevent repeated toasts
+      window.history.replaceState({}, document.title);
+    }
+  }, [updatedToast]);
 
   useEffect(() => {
     if (getTemplateListDataResponse?.error as FetchBaseQueryError) {

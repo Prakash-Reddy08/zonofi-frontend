@@ -1,10 +1,8 @@
 import {
-  ACTUAL_HEIGHT,
-  ACTUAL_WIDTH,
-  DownloadItem,
   ImageZoomModal,
   InvoiceDownloadModal,
   InvoiceInfoCard,
+  InvoiceMedia,
   MoreOptionTootlip,
   OrderedProductsListItem,
   SVGS,
@@ -14,13 +12,7 @@ import {
   colors,
   globalStyles,
 } from '@zonofi/zono-app';
-import {
-  ActivityIndicator,
-  Image,
-  ScrollView,
-  TouchableOpacity,
-  View,
-} from 'react-native';
+import { ActivityIndicator, ScrollView, View } from 'react-native';
 import { QuickLinksStackNavProps } from '@zonofi/zono-app';
 import React from 'react';
 import {
@@ -33,8 +25,6 @@ import {
 import { Divider } from 'react-native-paper';
 import { padStart } from 'lodash';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
-import { titleTruncate } from '@zonofi/common';
-import { getDocTypeIcon } from '@zonofi/chats-native';
 
 export const InvoiceDetailsScreen: React.FC<
   QuickLinksStackNavProps<'InvoiceDetailsScreen'>
@@ -127,121 +117,10 @@ export const InvoiceDetailsScreen: React.FC<
           </View>
         )}
         {Boolean(getUploadedMediaResponse?.data?.length) && (
-          <View style={globalStyles.pH12}>
-            <Text
-              style={[
-                globalStyles.letterSpaceOneAndtwoTenth,
-                globalStyles.pV12,
-                globalStyles.ttHovesDemiBold10,
-                { color: colors['lightTheme'].primaryTextBlack },
-              ]}
-            >
-              {Strings.INVOICE_DOCUMENT.toUpperCase()}
-            </Text>
-            <View
-              style={[
-                globalStyles.flexRow,
-                globalStyles.flexWrap,
-                globalStyles.gap4,
-              ]}
-            >
-              {getUploadedMediaResponse?.data?.map((item) => {
-                let fileName = item.url.substring(
-                  item.url.lastIndexOf('/') + 1,
-                  item.url.indexOf('?')
-                );
-                const fileExtension = fileName.substring(
-                  fileName.lastIndexOf('.') + 1
-                );
-                fileName = fileName.slice(0, fileName.lastIndexOf('.'));
-                const isImage =
-                  fileExtension.includes('jpeg') ||
-                  fileExtension.includes('png');
-                return (
-                  <TouchableOpacity
-                    onPress={() => {
-                      if (isImage && item?.url) onZoomImage(item.url);
-                    }}
-                    disabled={!isImage}
-                    style={[
-                      globalStyles.borderWidth1,
-                      globalStyles.borderRd12,
-                      {
-                        borderColor: colors['lightTheme'].textSecondaryGRey,
-                      },
-                    ]}
-                  >
-                    {isImage ? (
-                      <Image
-                        source={{ uri: item.url }}
-                        style={[
-                          globalStyles.borderRdTop12,
-                          {
-                            width: ACTUAL_WIDTH * 0.34,
-                            height: ACTUAL_HEIGHT * 0.12,
-                          },
-                        ]}
-                        resizeMode="stretch"
-                      />
-                    ) : (
-                      <View
-                        style={[
-                          globalStyles.flex1,
-                          globalStyles.flexColAlCenterJcCenter,
-                          globalStyles.pH26,
-                          globalStyles.pV42,
-                        ]}
-                      >
-                        {getDocTypeIcon(fileExtension)}
-                      </View>
-                    )}
-                    <View
-                      style={[
-                        globalStyles.p8,
-                        globalStyles.borderRdBottom12,
-                        {
-                          backgroundColor:
-                            colors['lightTheme'].textSecondaryGRey,
-                        },
-                      ]}
-                    >
-                      <Text
-                        style={[
-                          globalStyles.ttHovesMedium8,
-                          { color: colors['lightTheme'].black },
-                        ]}
-                      >
-                        {`${titleTruncate(fileName, 20)}.${fileExtension}`}
-                      </Text>
-                      {isImage ? (
-                        <Text
-                          style={[
-                            globalStyles.ttHovesMedium8,
-                            { color: colors['lightTheme'].brandiesBlue },
-                          ]}
-                        >
-                          {Strings.VIEW}
-                        </Text>
-                      ) : (
-                        <View style={globalStyles.alignSelfFlexStart}>
-                          <DownloadItem
-                            fileName={fileName}
-                            format={fileExtension}
-                            onClose={() => {}}
-                            apiEndPoint={item.url}
-                            isUrl={true}
-                            isShowText={false}
-                            iconColor={colors['lightTheme'].grey}
-                            isSignedUrl={true}
-                          />
-                        </View>
-                      )}
-                    </View>
-                  </TouchableOpacity>
-                );
-              })}
-            </View>
-          </View>
+          <InvoiceMedia
+            docs={getUploadedMediaResponse?.data || []}
+            onZoomImage={onZoomImage}
+          />
         )}
         <View style={[globalStyles.pH12]}>
           {invoicedProducts.length > 0 && (

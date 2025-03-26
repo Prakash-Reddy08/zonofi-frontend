@@ -70,6 +70,11 @@ export const WabaTemplateDetails: React.FC<WabaTemplateDetailsProps> = ({
   screen,
   getTemplateWithIdResponse,
 }) => {
+  const [headerMedia, setHeaderMedia] = useState<{
+    url: string;
+    type: File['type'];
+    file: File | null;
+  } | null>(null);
   console.log('Received props from new waba template details screen Json : ', {
     templateDetails,
     wabaUser,
@@ -84,6 +89,8 @@ export const WabaTemplateDetails: React.FC<WabaTemplateDetailsProps> = ({
     templateId,
     selectedPrincipal,
     wabaId,
+    headerMedia,
+    screen,
   });
 
   const lastUpdated = useAppSelector(getLastUpdated);
@@ -93,12 +100,6 @@ export const WabaTemplateDetails: React.FC<WabaTemplateDetailsProps> = ({
 
   const [isFileLoading, setIsFileLoading] = useState<boolean>(false);
   const [isDevMode, setIsDevMode] = useState<boolean>(false);
-
-  const [headerMedia, setHeaderMedia] = useState<{
-    url: string;
-    type: File['type'];
-    file: File | null;
-  } | null>(null);
 
   // Function to save JSON Editor changes to Redux
   const handleSaveJson = () => {
