@@ -34,7 +34,6 @@ export const processText = (
 ) => {
   const messages = campaignData?.messages?.map((x) => x?.value) ?? [];
 
-  console.log('messages', campaignData?.messages?.map((x) => x?.id))
   const processedText = campaignData?.templateDescription
     ?.split('\n\n')
     .map((segment, index) => {
