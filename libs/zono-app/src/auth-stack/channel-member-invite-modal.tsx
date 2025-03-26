@@ -1,11 +1,6 @@
+import React, { Ref, forwardRef } from 'react';
 import { TouchableOpacity, View } from 'react-native';
-import {
-  BottomSheetModal,
-  BottomSheetView,
-  useBottomSheetDynamicSnapPoints,
-} from '@gorhom/bottom-sheet';
-import React, { Ref, forwardRef, useMemo } from 'react';
-import { BottomSheetModalMethods } from '@gorhom/bottom-sheet/lib/typescript/types';
+import { BottomSheetModal, BottomSheetView } from '@gorhom/bottom-sheet';
 import { Strings } from '../constants';
 import { colors, globalStyles } from '../styles';
 import { BottomSheetModalWrapper, GradientButton, Text } from '../common';
@@ -21,31 +16,17 @@ interface ChannelMemberInviteModalProps {
 export const ChannelMemberInviteModal = forwardRef(
   (props: ChannelMemberInviteModalProps, ref: Ref<BottomSheetModal>) => {
     const { onClose, channelName = '', handleInviteAccept, isLoading } = props;
-    const snapPoints = useMemo(() => ['CONTENT_HEIGHT'], []);
-    const {
-      animatedHandleHeight,
-      animatedSnapPoints,
-      animatedContentHeight,
-      handleContentLayout,
-    } = useBottomSheetDynamicSnapPoints(snapPoints);
 
     return (
       <BottomSheetModalWrapper
         ref={ref}
-        //@ts-ignore
-        snapPoints={animatedSnapPoints}
-        handleHeight={animatedHandleHeight}
-        contentHeight={animatedContentHeight}
         index={0}
         hasBlur={true}
         enablePanDownToClose={false}
         onBackAction={() => true}
         handleIndicatorStyle={{ width: 0 }}
       >
-        <BottomSheetView
-          style={[globalStyles.flex1, globalStyles.pH20]}
-          onLayout={handleContentLayout}
-        >
+        <BottomSheetView style={[globalStyles.pH20]}>
           <View
             style={[
               globalStyles.flex1,

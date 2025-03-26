@@ -1,9 +1,5 @@
-import {
-  BottomSheetView,
-  useBottomSheetDynamicSnapPoints,
-} from '@gorhom/bottom-sheet';
-import { forwardRef, RefObject, useMemo } from 'react';
-import { globalStyles } from '../styles';
+import { forwardRef, RefObject } from 'react';
+import { BottomSheetView } from '@gorhom/bottom-sheet';
 import { Strings } from '../constants';
 import { DownloadFileUrlData } from '../hooks';
 import {
@@ -30,13 +26,6 @@ export const InvoiceDownloadModal = forwardRef(
     ref: RefObject<BottomSheetModalMethods>
   ) => {
     const { invoices, onClose: onCloseModal } = props;
-    const snapPoints = useMemo(() => ['CONTENT_HEIGHT'], []);
-    const {
-      animatedHandleHeight,
-      animatedSnapPoints,
-      animatedContentHeight,
-      handleContentLayout,
-    } = useBottomSheetDynamicSnapPoints(snapPoints);
 
     const workspaceId = useAppSelector(getWorkspaceId);
     const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
@@ -73,17 +62,11 @@ export const InvoiceDownloadModal = forwardRef(
       <BottomSheetModalWrapper
         ref={ref}
         index={0}
-        snapPoints={animatedSnapPoints}
-        handleHeight={animatedHandleHeight}
-        contentHeight={animatedContentHeight}
         handleIndicatorStyle={{ height: 0 }}
         onBackdropPress={onClose}
         enablePanDownToClose={true}
       >
-        <BottomSheetView
-          onLayout={handleContentLayout}
-          style={[globalStyles.flex1]}
-        >
+        <BottomSheetView>
           <DownloadView
             title={Strings.SAVE_X.replace('X', Strings.INVOICES)}
             data={data}

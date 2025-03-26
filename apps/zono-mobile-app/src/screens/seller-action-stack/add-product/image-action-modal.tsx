@@ -1,8 +1,9 @@
+import React from 'react';
+import { Image,StyleSheet,View } from 'react-native';
 import {
   BottomSheetModal,
   BottomSheetView,
   TouchableOpacity,
-  useBottomSheetDynamicSnapPoints,
 } from '@gorhom/bottom-sheet';
 import {
   ACTUAL_WIDTH,
@@ -15,12 +16,8 @@ import {
   Text,
   useAddProductContext,
 } from '@zonofi/zono-app';
-import React from 'react';
 import { Image as CropRectImage } from 'react-native-image-crop-picker';
-import { Image } from 'react-native';
-import { StyleSheet } from 'react-native';
 import { Divider } from 'react-native-paper';
-import { View } from 'react-native';
 import { useGetMediaActions } from '@zonofi/chats-native';
 import { dispatch, ErrorVariants, showToast } from '@zonofi/seller-rtk-store';
 import { v4 as uuidv4 } from 'uuid';
@@ -33,13 +30,7 @@ interface Props {
 export const ImageActionModal = React.forwardRef<BottomSheetModal, Props>(
   (props, ref) => {
     const { imageId, resetImageId } = props;
-    const snapPoints = React.useMemo(() => ['CONTENT_HEIGHT'], []);
-    const {
-      animatedHandleHeight,
-      animatedSnapPoints,
-      animatedContentHeight,
-      handleContentLayout,
-    } = useBottomSheetDynamicSnapPoints(snapPoints);
+
     const { images, setImages } = useAddProductContext();
     const selectedImgIndex = images.findIndex((img) => img?.id === imageId);
     const selectedImageUrl = images?.[selectedImgIndex]?.path;
@@ -144,9 +135,6 @@ export const ImageActionModal = React.forwardRef<BottomSheetModal, Props>(
       <BottomSheetModalWrapper
         ref={ref}
         index={0}
-        snapPoints={animatedSnapPoints}
-        handleHeight={animatedHandleHeight}
-        contentHeight={animatedContentHeight}
         enableOverDrag={false}
         enableContentPanningGesture={false}
         handleIndicatorStyle={[
@@ -161,13 +149,7 @@ export const ImageActionModal = React.forwardRef<BottomSheetModal, Props>(
         }}
       >
         <BottomSheetView
-          onLayout={handleContentLayout}
-          style={[
-            globalStyles.flex1,
-            {
-              backgroundColor: colors['lightTheme'].cloudedPearl,
-            },
-          ]}
+          style={{ backgroundColor: colors['lightTheme'].cloudedPearl }}
         >
           <BottomSheetModalHeader
             onClose={onClose}

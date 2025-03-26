@@ -1,10 +1,6 @@
-import React, { Ref, forwardRef, useMemo } from 'react';
+import React, { Ref, forwardRef } from 'react';
 import { BottomSheetModalWrapper, DownloadView } from '../common';
-import {
-  BottomSheetModal,
-  BottomSheetView,
-  useBottomSheetDynamicSnapPoints,
-} from '@gorhom/bottom-sheet';
+import { BottomSheetModal, BottomSheetView } from '@gorhom/bottom-sheet';
 import { DEFAULT_DATE_RANGE_MAP, Strings } from '../constants';
 import { DownloadFileUrlData } from '../hooks';
 import moment from 'moment';
@@ -16,19 +12,10 @@ import {
   store,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
-import { globalStyles } from '../styles';
 
 interface DownloadLedgerModalProps {}
 export const DownloadLedgerModal = forwardRef(
   (props: DownloadLedgerModalProps, ref: Ref<BottomSheetModal>) => {
-    const snapPoints = useMemo(() => ['CONTENT_HEIGHT'], []);
-    const {
-      animatedHandleHeight,
-      animatedSnapPoints,
-      animatedContentHeight,
-      handleContentLayout,
-    } = useBottomSheetDynamicSnapPoints(snapPoints);
-
     const onClose = () => {
       ref?.current?.close();
     };
@@ -69,15 +56,9 @@ export const DownloadLedgerModal = forwardRef(
       <BottomSheetModalWrapper
         ref={ref}
         index={0}
-        snapPoints={animatedSnapPoints}
-        handleHeight={animatedHandleHeight}
-        contentHeight={animatedContentHeight}
         handleIndicatorStyle={{ height: 0 }}
       >
-        <BottomSheetView
-          onLayout={handleContentLayout}
-          style={[globalStyles.flex1]}
-        >
+        <BottomSheetView>
           <DownloadView
             title={Strings.DOWNLOAD_STATEMEMTS}
             data={[

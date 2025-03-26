@@ -158,7 +158,7 @@
     "@emotion/styled": "^11.11.5",
     "@firebase/app": "^0.10.7",
     "@firebase/messaging": "^0.12.10",
-    "@gorhom/bottom-sheet": "^4",
+    "@gorhom/bottom-sheet": "^5.1.2",
     "@microsoft/fetch-event-source": "^2.0.1",
     "@mui/base": "^5.0.0-beta.60",
     "@mui/icons-material": "^5.15.20",

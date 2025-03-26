@@ -9,9 +9,7 @@ import {
   BackHandler,
 } from 'react-native';
 import { colors, globalStyles } from '../../styles';
-import BottomSheet, {
-  useBottomSheetDynamicSnapPoints,
-} from '@gorhom/bottom-sheet';
+import BottomSheet from '@gorhom/bottom-sheet';
 import MapView, { Circle, Marker } from 'react-native-maps';
 import {
   dispatch,
@@ -65,20 +63,12 @@ export const CheckInView: React.FC<CheckInViewProps> = ({
   const watchId = React.useRef<number>(null);
   // bottom sheet
   const bottomSheetRef = React.useRef<BottomSheet>(null);
-  const snapPoints = React.useMemo(() => ['CONTENT_HEIGHT'], []);
-  const {
-    animatedHandleHeight,
-    animatedSnapPoints,
-    animatedContentHeight,
-    handleContentLayout,
-  } = useBottomSheetDynamicSnapPoints(snapPoints);
 
   const containerStyle: StyleProp<ViewStyle> = React.useMemo(() => {
     return {
-      bottom: animatedContentHeight.value,
       overflow: 'hidden',
     };
-  }, [animatedContentHeight.value]);
+  }, []);
 
   const userData = getUserData(store.getState());
   const workspaceId = useAppSelector(getWorkspaceId);
@@ -376,9 +366,6 @@ export const CheckInView: React.FC<CheckInViewProps> = ({
       <BottomSheet
         ref={bottomSheetRef}
         index={0}
-        handleHeight={animatedHandleHeight}
-        contentHeight={animatedContentHeight}
-        snapPoints={animatedSnapPoints}
         enablePanDownToClose={false}
         handleIndicatorStyle={[
           {
@@ -387,7 +374,7 @@ export const CheckInView: React.FC<CheckInViewProps> = ({
           },
         ]}
       >
-        <View onLayout={handleContentLayout}>
+        <View>
           <View
             style={[
               globalStyles.alignSelfFlexStart,

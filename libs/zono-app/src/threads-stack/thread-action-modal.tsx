@@ -1,10 +1,6 @@
 import React, { Ref } from 'react';
 import { ActivityIndicator, TouchableOpacity, View } from 'react-native';
-import {
-  BottomSheetModal,
-  BottomSheetView,
-  useBottomSheetDynamicSnapPoints,
-} from '@gorhom/bottom-sheet';
+import { BottomSheetModal, BottomSheetView } from '@gorhom/bottom-sheet';
 import { BottomSheetModalWrapper, TouchableEvent } from '../common';
 import { colors, globalStyles } from '../styles';
 import { Divider, Text } from '../common';
@@ -35,21 +31,9 @@ export const ThreadActionModal = React.forwardRef(
       threadActionData,
     } = props;
 
-    const snapPoints = React.useMemo(() => ['CONTENT_HEIGHT'], []);
-    const {
-      animatedHandleHeight,
-      animatedSnapPoints,
-      animatedContentHeight,
-      handleContentLayout,
-    } = useBottomSheetDynamicSnapPoints(snapPoints);
-
     return (
       <BottomSheetModalWrapper
         ref={ref}
-        //@ts-ignore
-        snapPoints={animatedSnapPoints}
-        handleHeight={animatedHandleHeight}
-        contentHeight={animatedContentHeight}
         backgroundStyle={{
           backgroundColor: colors['lightTheme'].background,
         }}
@@ -59,11 +43,7 @@ export const ThreadActionModal = React.forwardRef(
         onBackdropPress={onBackdropPress}
       >
         <BottomSheetView
-          onLayout={handleContentLayout}
-          style={[
-            globalStyles.flex1,
-            { backgroundColor: colors['lightTheme'].background },
-          ]}
+          style={[{ backgroundColor: colors['lightTheme'].background }]}
         >
           <View style={[globalStyles.pH12, globalStyles.mB16]}>
             <TouchableOpacity activeOpacity={0.7} onPress={onLeftTextPress}>

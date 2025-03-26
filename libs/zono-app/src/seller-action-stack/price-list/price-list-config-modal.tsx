@@ -1,10 +1,6 @@
-import { Ref, forwardRef, useMemo, useState } from 'react';
+import { Ref, forwardRef, useState } from 'react';
 import { FlatList, TouchableOpacity, View } from 'react-native';
-import {
-  BottomSheetModal,
-  BottomSheetView,
-  useBottomSheetDynamicSnapPoints,
-} from '@gorhom/bottom-sheet';
+import { BottomSheetModal, BottomSheetView } from '@gorhom/bottom-sheet';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { isEmpty } from 'lodash';
 import { BottomSheetModalWrapper, Divider, Text } from '../../common';
@@ -112,22 +108,10 @@ export const PriceListConfigModal = forwardRef(
     const activeOffsetY = [-300, 300];
 
     const [selectedItem, setSelectedItem] = useState<InstructionsOptions>();
-    const snapPoints = useMemo(() => ['CONTENT_HEIGHT'], []);
-    const {
-      animatedHandleHeight,
-      animatedSnapPoints,
-      animatedContentHeight,
-      handleContentLayout,
-    } = useBottomSheetDynamicSnapPoints(snapPoints);
-
     return (
       <BottomSheetModalWrapper
         ref={ref}
         index={0}
-        //@ts-ignore
-        snapPoints={animatedSnapPoints}
-        handleHeight={animatedHandleHeight}
-        contentHeight={animatedContentHeight}
         onBackdropPress={onBackdropPress}
         topInset={statusBarHeight}
         activeOffsetY={activeOffsetY}
@@ -139,11 +123,7 @@ export const PriceListConfigModal = forwardRef(
         onBackAction={() => {}}
       >
         <BottomSheetView
-          onLayout={handleContentLayout}
-          style={[
-            globalStyles.flex1,
-            { backgroundColor: colors['lightTheme'].background },
-          ]}
+          style={[{ backgroundColor: colors['lightTheme'].background }]}
         >
           <View
             style={[

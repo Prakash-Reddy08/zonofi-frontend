@@ -1,13 +1,9 @@
-import {
-  BottomSheetModal,
-  BottomSheetView,
-  useBottomSheetDynamicSnapPoints,
-} from '@gorhom/bottom-sheet';
+import React, { Ref } from 'react';
+import { View } from 'react-native';
+import { BottomSheetModal, BottomSheetView } from '@gorhom/bottom-sheet';
 import { ComOrderDataLine } from '@zonofi/seller-rtk-store';
 import { BottomSheetModalWrapper, Tag, Text } from '../../common';
-import React, { Ref } from 'react';
 import { colors, globalStyles } from '../../styles';
-import { View } from 'react-native';
 import {
   HeaderWithSub,
   ThreeVerticalSectionsCard,
@@ -27,13 +23,7 @@ export const OrderLineDetailModal = React.forwardRef(
   (props: Props, ref: Ref<BottomSheetModal>) => {
     const { orderLine } = props;
     const bottomInset = useSafeAreaInsets().bottom;
-    const snapPoints = React.useMemo(() => ['CONTENT_HEIGHT'], [bottomInset]);
-    const {
-      animatedHandleHeight,
-      animatedSnapPoints,
-      animatedContentHeight,
-      handleContentLayout,
-    } = useBottomSheetDynamicSnapPoints(snapPoints);
+
     const onClose = () => {
       ref?.current.close();
     };
@@ -53,18 +43,11 @@ export const OrderLineDetailModal = React.forwardRef(
     return (
       <BottomSheetModalWrapper
         ref={ref}
-        snapPoints={animatedSnapPoints}
-        handleHeight={animatedHandleHeight}
-        contentHeight={animatedContentHeight}
         bottomInset={bottomInset}
         onBackdropPress={onClose}
       >
         <BottomSheetView
-          onLayout={handleContentLayout}
-          style={[
-            globalStyles.flex1,
-            { backgroundColor: colors['lightTheme'].white },
-          ]}
+          style={{ backgroundColor: colors['lightTheme'].white }}
         >
           <ThreeVerticalSectionsCard
             containerStyles={[
