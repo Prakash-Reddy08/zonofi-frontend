@@ -141,8 +141,6 @@ export const HomeScreen: React.FC<
           { backgroundColor: colors['lightTheme'].homeScreen.backgroundColor },
         ]}
         contentContainerStyle={[globalStyles.gap16]}
-        keyboardDismissMode="on-drag"
-        keyboardShouldPersistTaps="handled"
         contentInsetAdjustmentBehavior="always"
         refreshControl={
           <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
