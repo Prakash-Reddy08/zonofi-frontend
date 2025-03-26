@@ -84,7 +84,7 @@ export const InvoiceView: React.FC<InvoiceViewProps> = ({
       const dispatchFilter = [inviteIdFilter, invoiceStatusFilterId].every(
         (x) => isUndefined(x) || isEmpty(x)
       );
-      console.log({ dispatchFilter, inviteIdFilter, invoiceStatusFilterId });
+
       fetchInvoice({
         workspaceId: selectedPrincipal?.principalWorkspaceId || workspaceId,
         invoiceStatus: invoiceStatusFilterId || '',
