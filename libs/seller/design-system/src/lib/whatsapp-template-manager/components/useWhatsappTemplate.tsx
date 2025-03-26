@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 // eslint-disable-next-line @nx/enforce-module-boundaries
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import { wabaTemplateConfig } from './wabaTemplateConfig';
-import { GetStatus, KebabMenu } from '@zonofi/zo-components';
+import { GetStatus, GetString, KebabMenu } from '@zonofi/zo-components';
 import { ALL_ROUTES, SHARED_SVGS } from '@zonofi/shared';
 import {
   dispatch,
@@ -30,6 +30,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { Tooltip } from '@mui/material';
+import { convertToCamelCase } from '@zonofi/common';
 
 export const useWhatsappTemplate = () => {
   const [selectedTab, setSelectedTab] = useState(0);
@@ -307,6 +308,13 @@ export const useWhatsappTemplate = () => {
     }
   };
 
+  const toTitleCase = (str: string): string => {
+    return str.replace(
+      /\w\S*/g,
+      (text) => text.charAt(0).toUpperCase() + text.substring(1).toLowerCase()
+    );
+  };
+
   const memoizedInitialJson = useMemo(() => {
     return initialJson;
   }, [initialJson]);
@@ -502,6 +510,36 @@ export const useWhatsappTemplate = () => {
             (template) => template?.updatedDate === item?.updatedDate
           )?.lastUpdated
         } days ago`,
+        statusInfo: item?.uploadStatusMessage &&
+          item?.uploadStatusMessage?.length > 0 &&
+          item?.uploadStatusMessage !== 'NONE' && (
+            <Tooltip title={item?.uploadStatusMessage ?? ''}>
+              <div
+                className="primary-font-semibold"
+                style={{
+                  width: '100px',
+                  height: '60px',
+                  display: 'flex',
+                  padding: '2px',
+                  overflowY: 'hidden',
+                  alignItems: 'flex-start',
+                  boxSizing: 'border-box',
+                  textWrap: 'wrap',
+                  overflowWrap: 'break-word',
+                }}
+              >
+                <GetString
+                  text={toTitleCase(item?.uploadStatusMessage ?? '')}
+                  fontColor="#631805"
+                  fontSize="14px"
+                  style={{
+                    width: '100%',
+                    lineHeight: '20px',
+                  }}
+                />
+              </div>
+            </Tooltip>
+          ),
         action: (
           <div className="whatsapp-manager-kebab-menu">
             <KebabMenu options={wabaTemplatesAction(item)} CamId={item?.id} />
