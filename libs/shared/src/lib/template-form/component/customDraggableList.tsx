@@ -51,11 +51,11 @@ enum ButtonTypeEnum {
 }
 
 enum ButtonURLSubTypeEnum {
-  VIEW_CATALOGUE = 'view_catalogue',
-  VIEW_PRODUCT = 'view_product',
-  VIEW_ORDER = 'view_order',
-  VIEW_CAMPAIGN = 'view_campaign',
-  REORDER = 'reorder',
+  VIEW_CATALOGUE = 'catalogue_url',
+  VIEW_PRODUCT = 'product_url',
+  VIEW_ORDER = 'order_url',
+  VIEW_CAMPAIGN = 'campaign_url',
+  REORDER = 'reorder_url',
   CUSTOM_URL = 'custom_url',
 }
 
@@ -95,7 +95,7 @@ const ButtonURLSubTypeURLTemplate: Record<ButtonURLSubTypeEnum, string> = {
   [ButtonURLSubTypeEnum.VIEW_ORDER]: 'https://app.zono.money/{{order_url}}',
   [ButtonURLSubTypeEnum.VIEW_CAMPAIGN]:
     'https://app.zono.money/{{campaign_url}}',
-  [ButtonURLSubTypeEnum.REORDER]: 'https://app.zono.money{{reorder_url}}',
+  [ButtonURLSubTypeEnum.REORDER]: 'https://app.zono.money/{{reorder_url}}',
   [ButtonURLSubTypeEnum.CUSTOM_URL]: '',
 };
 
@@ -697,7 +697,7 @@ export const DraggableButtonList: React.FC<DraggableButtonListProps> = ({
       text: ButtonURLSubTypeDisplayText[subType],
       url: ButtonURLSubTypeURLTemplate[subType],
       example:
-        subType !== ButtonURLSubTypeEnum.CUSTOM_URL ? [`{{${subType}}`] : [],
+        subType !== ButtonURLSubTypeEnum.CUSTOM_URL ? [`{{${subType}}}`] : [],
       _metadata: {
         urlSubType: subType,
         isExpanded: true,
