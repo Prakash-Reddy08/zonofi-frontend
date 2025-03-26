@@ -4,6 +4,7 @@ import {
   ProductsModalGroup,
   ProductsModalRef,
   QuickLinksStackNavProps,
+  ScreenWrapper,
   useGetCartData,
   useGetIsUserPermitted,
   ViewCart,
@@ -126,7 +127,7 @@ export const ProductsScreen: React.FC<
   };
 
   return (
-    <React.Fragment>
+    <ScreenWrapper>
       <TabView
         currScreenName={ZONOAPPROUTES.PRODUCTS_SCREEN}
         SceneList={sceneList}
@@ -184,6 +185,6 @@ export const ProductsScreen: React.FC<
         </>
       )}
       <ProductsModalGroup ref={ref} />
-    </React.Fragment>
+    </ScreenWrapper>
   );
 };

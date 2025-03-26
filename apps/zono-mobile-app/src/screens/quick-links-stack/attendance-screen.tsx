@@ -12,6 +12,7 @@ import {
   globalStyles,
   ListShimmerLoader,
   SalesClockInNOutModal,
+  ScreenWrapper,
   Strings,
   SVGS,
   Text,
@@ -35,7 +36,7 @@ export const AttendanceScreen: React.FC<
   const [openDateRange, setOpenDateRange] = React.useState(false);
   const [refreshing, setRefreshing] = React.useState(false);
   const clockinRef = React.useRef<BottomSheetModal>(null);
-  const isClockOut = !!useAppSelector(getCurrentTripId)
+  const isClockOut = !!useAppSelector(getCurrentTripId);
   const { data, isLoading, totalRecords } = useGetAttendanceHistory({
     dateRange,
     isRefetch: refreshing,
@@ -60,11 +61,8 @@ export const AttendanceScreen: React.FC<
   }, []);
 
   return (
-    <View
-      style={[
-        globalStyles.flex1,
-        { backgroundColor: colors['lightTheme'].cloudedPearl },
-      ]}
+    <ScreenWrapper
+      containerStyle={[{ backgroundColor: colors['lightTheme'].cloudedPearl }]}
     >
       <TopHeader
         headerText={Strings.ATTENDANCE}
@@ -156,6 +154,6 @@ export const AttendanceScreen: React.FC<
         isClockOutType={isClockOut}
         onSuccess={onRefresh}
       />
-    </View>
+    </ScreenWrapper>
   );
 };
