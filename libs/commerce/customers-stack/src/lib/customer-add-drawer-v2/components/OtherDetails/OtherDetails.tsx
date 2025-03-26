@@ -695,6 +695,11 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
                   },
                 });
               }}
+              value={{
+                id: formData?.priceList?.code || '',
+                title: formData?.priceList?.name || '',
+              }}
+              priceListDisable={formData?.priceListDisable ?? false}
             />
           </section>
           <section className="address">

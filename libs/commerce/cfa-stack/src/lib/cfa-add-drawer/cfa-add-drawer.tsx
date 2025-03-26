@@ -47,7 +47,7 @@ export const CfaAddDrawer: React.FC<CfaAddDrawerProps> = ({
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
-
+  const [disableCfa, setDisableCfa] = useState(false);
   const drawerConfig = useAppSelector(getConfigByDrawerKey('CFADrawer'));
   const [createCfaAPI, createCfaAPIResponse] = useCreateCfaMutation();
 
@@ -109,6 +109,7 @@ export const CfaAddDrawer: React.FC<CfaAddDrawerProps> = ({
       }
     }
   };
+  const cfaDetailsForm={...cfaDetails,physicalAddress:cfaDetails?.physicalAddress?.address1}
 
   const onChange = (
     e: React.ChangeEvent<HTMLTextAreaElement | HTMLInputElement>,
@@ -184,12 +185,17 @@ export const CfaAddDrawer: React.FC<CfaAddDrawerProps> = ({
               };
             });
           }}
+          value={{
+            id: cfaDetails?.priceList?.code || '',
+            title: cfaDetails?.priceList?.name || '',
+          }}
+          priceListDisable={disableCfa}
         />
       ),
     },
     drawerConfig,
     onChange,
-    formDetails: bulkCfaEdit ? bulkEditRow : cfaDetails,
+    formDetails: bulkCfaEdit ? bulkEditRow : cfaDetailsForm,
     dropdownOptions: {
       state: dropdownOptions?.state,
     },
@@ -314,7 +320,12 @@ export const CfaAddDrawer: React.FC<CfaAddDrawerProps> = ({
         physicalAddress: {
           address1: cfaResponse?.physicalAddress?.address1 ?? '',
         },
+        priceList: {
+          code: cfaResponse?.priceLists?.[0]?.id || '',
+          name: cfaResponse?.priceLists?.[0]?.name || '',
+        },
       });
+      setDisableCfa(cfaResponse?.priceLists?.[0]?.id ? true : false);
     }
   }, [cfaResponse, getCfaResponseIsLoading]);
 
