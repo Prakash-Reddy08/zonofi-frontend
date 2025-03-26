@@ -115,7 +115,6 @@ export const ChatActionAcceptPaymentDrawer: React.FC = () => {
                   onClick={() => {
                     if (!isUploadDisabled) {
                       savePaymentDetails({ isEdit: false });
-                      onClosePaymenteDrawer();
                     }
                   }}
                   className="action-button comms-font-size-regular"

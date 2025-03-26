@@ -14,6 +14,7 @@ import { useEffect, useState } from 'react';
 import { ReviewAcceptFormData, SelectedInvoices } from './interface';
 import { usePublishMessage } from '@zonofi/chats-common';
 import { PaymentStatusCode } from '@zonofi/common';
+import { Strings, getDocumentAsync, getFileSize } from '@zonofi/shared';
 
 export const useReviewAndAcceptPaymentDrawer = ({
   onClose,
@@ -143,6 +144,32 @@ export const useReviewAndAcceptPaymentDrawer = ({
     setIsPaymentProofOpen(!isPaymentProofOpen);
   };
 
+  const onUpload = async () => {
+    const result = await getDocumentAsync({
+      type: '*',
+      multiple: false,
+    });
+    if (result) {
+      if (result.type === 'success' && result?.output) {
+        // setUploadedFileDetails(result?.output[0]);
+        // setMediafile({
+        //   fileSource: result?.output[0].uri,
+        //   contentType: result?.output[0]?.file?.type ?? '',
+        // });
+
+        // let file = result?.output[0];
+        // const fileSize = getFileSize(file.size);
+        // if (fileSize.size > 5 && fileSize.unit === 'mb') {
+        //   setUploadError(Strings.FILE_SIZE_EXCEEDED_ERROR);
+        // } else if (!checkIfValidFile(file?.file)) {
+        //   setUploadError(Strings.INVALID_LIMITED_FORMATS_ERROR);
+        // } else {
+        //   setUploadError('');
+        // }
+      }
+    }
+  };
+
   useEffect(() => {
     if (open || isOpen) {
       getPaymentDetailsAPI({
@@ -207,5 +234,6 @@ export const useReviewAndAcceptPaymentDrawer = ({
     viewMode,
     isConfirming: confirmPaymentTransactionAPIResponse?.isLoading,
     getPaymentDetailsAPIResponse,
+    onUpload,
   };
 };
