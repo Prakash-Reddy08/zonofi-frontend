@@ -8,6 +8,7 @@ import {
   LinearGradientCard,
   TableSkeleton,
   CreateTemplate,
+  resetTemplateStates,
 } from '@zonofi/shared';
 import { AppliedSmartFilterView } from '../applied-smart-filter-view/applied-smart-filter-view';
 import { useWhatsappTemplate } from './components/useWhatsappTemplate';
@@ -351,6 +352,12 @@ export const WhatsappTemplateDetailsScreen: React.FC = () => {
 
     // if (appliedFilters?.)
   }, [appliedFilters]);
+
+  useEffect(() => {
+    return () => {
+      resetTemplateStates();
+    };
+  }, [selectedTab]);
 
   return (
     <>
