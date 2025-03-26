@@ -10,12 +10,15 @@ import {
   useAppSelector,
   useConfirmPaymentTransactionMutation,
   useLazyGetIndividualPaymentsQuery,
+  useLazyGetInvoiceParsedDataQuery,
 } from '@zonofi/seller-rtk-store';
 import { useEffect, useMemo, useState } from 'react';
 import { ReviewAcceptFormData, SelectedInvoices } from './interface';
 import { usePublishMessage } from '@zonofi/chats-common';
 import { FileUploadOutput } from '@zonofi/common';
 import { Strings, getDocumentAsync, getFileSize } from '@zonofi/shared';
+import { isEmpty } from 'lodash';
+import uuid from 'react-native-uuid';
 
 export const useReviewAndAcceptPaymentDrawer = ({
   onClose,
@@ -87,6 +90,8 @@ export const useReviewAndAcceptPaymentDrawer = ({
     useLazyGetIndividualPaymentsQuery();
   const [confirmPaymentTransactionAPI, confirmPaymentTransactionAPIResponse] =
     useConfirmPaymentTransactionMutation();
+  const [parseImageAPI, parseImageAPIResponse] =
+    useLazyGetInvoiceParsedDataQuery();
 
   const { publishMessage, publishBotMessage } = usePublishMessage();
 
@@ -300,8 +305,41 @@ export const useReviewAndAcceptPaymentDrawer = ({
           url: URL.createObjectURL(uploadedFileDetails?.file),
         };
       });
+
+      if (!isEmpty(uploadedFileDetails) && uploadedFileDetails) {
+        const formData = new FormData();
+        const activity = {
+          type: 'upload',
+          intent: 'payment',
+          conversation: { id: uuid.v4() },
+          channelId: currentChannel?.id,
+          inviteId: currentChannel?.customerId,
+          workspaceId: workspaceId,
+          sellerInviteId: currentChannel?.customerId,
+          text: 'Payment',
+          isParse: true,
+        };
+        formData.append('activity', JSON.stringify(activity));
+        formData.append('file', uploadedFileDetails?.file);
+        parseImageAPI({
+          sellerWorkspaceId: workspaceId,
+          body: formData,
+        });
+      }
     }
   }, [uploadedFileDetails]);
+
+  useEffect(() => {
+    if (parseImageAPIResponse?.isSuccess) {
+      setFormData((prevState) => {
+        return {
+          ...prevState,
+          ...parseImageAPIResponse?.data,
+          amountPaid: Number(parseImageAPIResponse?.data?.amountPaid),
+        };
+      });
+    }
+  }, [parseImageAPIResponse]);
 
   return {
     formData,
