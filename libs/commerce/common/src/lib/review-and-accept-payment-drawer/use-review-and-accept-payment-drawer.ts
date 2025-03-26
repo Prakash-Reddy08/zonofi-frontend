@@ -11,11 +11,12 @@ import {
   useConfirmPaymentTransactionMutation,
   useLazyGetIndividualPaymentsQuery,
   useLazyGetInvoiceParsedDataQuery,
+  useUploadWorkspaceDocumentsMutation,
 } from '@zonofi/seller-rtk-store';
 import { useEffect, useMemo, useState } from 'react';
 import { ReviewAcceptFormData, SelectedInvoices } from './interface';
 import { usePublishMessage } from '@zonofi/chats-common';
-import { FileUploadOutput } from '@zonofi/common';
+import { FileUploadOutput, UploadToS3 } from '@zonofi/common';
 import { Strings, getDocumentAsync, getFileSize } from '@zonofi/shared';
 import { isEmpty } from 'lodash';
 import uuid from 'react-native-uuid';
@@ -92,6 +93,7 @@ export const useReviewAndAcceptPaymentDrawer = ({
     useConfirmPaymentTransactionMutation();
   const [parseImageAPI, parseImageAPIResponse] =
     useLazyGetInvoiceParsedDataQuery();
+  const [uploadPaymentImageAPI] = useUploadWorkspaceDocumentsMutation();
 
   const { publishMessage, publishBotMessage } = usePublishMessage();
 
@@ -293,7 +295,32 @@ export const useReviewAndAcceptPaymentDrawer = ({
 
   useEffect(() => {
     if (confirmPaymentTransactionAPIResponse?.isSuccess) {
-      onCloseDrawer();
+      uploadPaymentImageAPI({
+        workspaceId: formData?.sellerWorkspaceId || workspaceId,
+        documentType: 'payment',
+        entityId: formData?.id,
+        mimeType: uploadedFileDetails?.file?.type,
+        subType: 'transactions',
+      })
+        .unwrap()
+        ?.then((response) => {
+          if (response?.presignedUrl) {
+            const presignedUrl = response.presignedUrl;
+            try {
+              UploadToS3(presignedUrl, {
+                uri: uploadedFileDetails?.uri?.toString() || '',
+                type: uploadedFileDetails?.file?.type || '',
+              })?.then(() => {
+                onCloseDrawer();
+              });
+            } catch (e) {
+              console.log('error', e);
+              onCloseDrawer();
+            } finally {
+              onCloseDrawer();
+            }
+          }
+        });
     }
   }, [confirmPaymentTransactionAPIResponse]);
 
