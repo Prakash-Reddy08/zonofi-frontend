@@ -14,28 +14,27 @@ export const customersList: Record<any, ColumnConfig> = {
     name: 'Customer Name',
     field: 'avatarNameStatus',
   },
+  sentDate: {
+    name: 'Sent Date',
+  },
   sent: {
     name: 'Sent',
-    icon: SHARED_SVGS.RightBlue
+    icon: SHARED_SVGS.RightBlue,
   },
   impressions: {
     name: 'Impressions',
-    icon: SHARED_SVGS.ViewIcon
+    icon: SHARED_SVGS.ViewIcon,
   },
   engaged: {
     name: 'Engaged',
-    icon: SHARED_SVGS.Click
+    icon: SHARED_SVGS.Click,
   },
   ordered: {
     name: 'Ordered',
-    icon:  SHARED_SVGS.OrderIcon_
-  },
-  roi: {
-    name: 'ROI',
-    icon:  SHARED_SVGS.Roi
+    icon: SHARED_SVGS.OrderIcon_,
   },
   actions: {
     name: 'Actions',
-    isComponent: true
-  }
+    isComponent: true,
+  },
 };
