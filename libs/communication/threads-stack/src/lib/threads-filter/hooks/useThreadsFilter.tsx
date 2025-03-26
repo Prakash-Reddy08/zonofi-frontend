@@ -230,13 +230,15 @@ export const useThreadsFilter = () => {
           (i) => i !== item
         );
       } else {
-        selectedTransactionStatuses?.push(item);
+       item && selectedTransactionStatuses?.push(item);
       }
       return {
         ...prevState,
         [text]: {
           ...prevState?.[text],
-          [key]: selectedTransactionStatuses,
+          [key]: selectedTransactionStatuses.filter(
+            (i) => i 
+          ),
         },
       };
     });
@@ -858,7 +860,11 @@ export const useThreadsFilter = () => {
     handleClose();
   };
 
+  console.log('localAppliedFilters 2', localAppliedFilters);
+
+
   const onApplyFilter = () => {
+    console.log('localAppliedFilters', localAppliedFilters);
     let channelType =
       threadTabNavigationValue === ChannelTypeEnum.CUSTOMERTHREAD
         ? 'C'
@@ -903,6 +909,10 @@ export const useThreadsFilter = () => {
         workspaceId,
         body: {
           channelType,
+          status: {
+            ...localAppliedFilters?.transactionStatus,
+            transactionType: localAppliedFilters?.issueThreadTransaction,
+          },
         },
         params: {
           sellerWorkspaceId: workspaceId,
@@ -933,7 +943,7 @@ export const useThreadsFilter = () => {
           updateAppliedThreadsFitler({
             threadsFilters: {
               ...appliedFilters,
-              filteredChannels: applyThreadFilterResponse?.data?.map(
+              filteredChannels: applyThreadFilterResponse?.data?.channels?.map(
                 (i) => i?.id
               ),
             },

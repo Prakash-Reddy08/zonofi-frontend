@@ -655,6 +655,15 @@ export const BodyComponentWithMarkdown: React.FC<{
     hightlighterDivRef?.current?.scrollHeight,
   ]);
 
+  useEffect(() => {
+    console.log('markdown Value : ', markdownValue);
+    setMarkdownValue(
+      foundComponentBody && 'text' in foundComponentBody
+        ? foundComponentBody.text
+        : ''
+    );
+  }, [foundComponentBody]);
+
   // render part :
   return (
     <div

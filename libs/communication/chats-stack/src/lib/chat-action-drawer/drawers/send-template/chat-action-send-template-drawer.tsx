@@ -1,8 +1,14 @@
 import React, { useContext, useState } from 'react';
-import { Button } from '@mui/material';
-import { LoadingSpinner, SHARED_SVGS, ThemeContext } from '@zonofi/shared';
+import { Button, Menu, MenuItem, TextField } from '@mui/material';
+import {
+  LoadingSpinner,
+  SHARED_SVGS,
+  ThemeContext,
+  globalStyles,
+} from '@zonofi/shared';
 import uuid from 'react-native-uuid';
 import {
+  CampaignMessage,
   TemplateFormat,
   WhatsappTemplateData,
   closeChatActionDrawer,
@@ -14,6 +20,7 @@ import {
   getWorkspaceId,
   useAppSelector,
   useGetWhatsappTemplatesMutation,
+  useGetCampaignCustomTemplatesMutation,
 } from '@zonofi/seller-rtk-store';
 import Accordion from '@mui/material/Accordion';
 import AccordionSummary from '@mui/material/AccordionSummary';
@@ -24,9 +31,15 @@ import { CustomEllipsis } from '@zonofi/seller-design-system';
 import moment from 'moment';
 import { usePubNub } from 'pubnub-react';
 import { usePublishMessage } from '@zonofi/chats-common';
-import { MessagePayload, MessageType } from '@zonofi/common';
+import {
+  MessagePayload,
+  MessageType,
+  convertCamelCaseToRegularCase,
+} from '@zonofi/common';
 import { DrawerHeader } from '../drawer-header';
 import './styles.scss';
+import _ from 'lodash';
+import { ZoSelect } from '@zonofi/zo-components';
 
 interface ChatDrawerForSendTemplateProps {
   publishMessage: (
@@ -85,8 +98,16 @@ const AccordionNonExpandDefault: React.FC<AccordionNonExpandDefaultProps> = ({
   return (
     <div className="accordion-container">
       <Accordion
-        expanded={item?.name === selectedTemplate}
-        onClick={() => setSelectedTemplate(item?.name)}
+        expanded={item?.id === selectedTemplate}
+        onClick={() => setSelectedTemplate(item?.id)}
+        sx={{
+          border: '1px solid #D9D9D9',
+          boxShadow: 'none',
+          borderRadius: '8px !important',
+          '&:before': {
+            display: 'none',
+          },
+        }}
       >
         <AccordionSummary
           expandIcon={
@@ -102,7 +123,7 @@ const AccordionNonExpandDefault: React.FC<AccordionNonExpandDefaultProps> = ({
           <div className="accordion-summary-content">
             <img
               className="checkbox-icon"
-              src={SHARED_SVGS.ChechBoxGreySVG}
+              src={SHARED_SVGS.CheckBoxDefault}
               alt=""
             />
             <div className="text-content">
@@ -135,7 +156,15 @@ interface AccordionExpandDefaultProps {
   selectedTemplate: string;
   createPayload: () => void;
   setInputValue: (value: string, name: string, number: string) => void;
+  setSelectValue: (val: any, name: any, number: any) => void;
   inputValues: Record<string, string>;
+  selectValues: Record<string, string>;
+}
+interface DropdownOptions {
+  [key: number]: {
+    id: string;
+    anchorElement: HTMLElement;
+  } | null;
 }
 
 const AccordionExpandDefault: React.FC<AccordionExpandDefaultProps> = ({
@@ -144,68 +173,275 @@ const AccordionExpandDefault: React.FC<AccordionExpandDefaultProps> = ({
   selectedTemplate,
   createPayload,
   setInputValue,
+  setSelectValue,
   inputValues,
+  selectValues,
 }) => {
   const { theme } = useContext(ThemeContext);
+  const [anchorEls, setAnchorEls] = useState<DropdownOptions>({});
+
+  const handleDropdownClick = (index: number, id: string, event: any) => {
+    setAnchorEls((prev) => ({
+      ...prev,
+      [index]: {
+        id: id,
+        anchorElement: event.currentTarget,
+      },
+    }));
+  };
+
+  const handleDropdownClose = (index: number) => {
+    setAnchorEls((prev) => ({ ...prev, [index]: null }));
+  };
 
   const str = item.components[0]?.text ?? '';
-
-  // Split the string into lines and handle components enclosed within double curly braces
-  const parts = str.split('\n').map((line, index) => {
-    const lines = line.split(/(\{\{\d+\}\})/).map((part, index) => {
-      // Check if the part matches the pattern {{number}}
-      if (part.match(/\{\{\d+\}\}/)) {
-        // If it matches, render it as a separate component
-        const number = part.match(/\d+/)?.[0];
-        return (
-          <input
-            key={index}
-            value={inputValues[`${item.name}_${number}`] ?? ''}
-            onChange={(e) =>
-              setInputValue(e.target.value, item.name, number ?? '')
-            }
-            className="custom-input primary-font-regular "
-          />
-        );
-      } else {
-        // If it doesn't match, return it as a text
-        return (
-          <span key={index} className="custom-text primary-font-regular ">
-            {part}
-          </span>
-        );
-      }
-    });
-    return (
-      // Render each line with a <br/> tag
-      <React.Fragment key={index}>
-        {lines}
-        <br />
-      </React.Fragment>
-    );
-  });
-  const previewArray: string[] = [];
   const placeHolderArray = item?.components?.[0]?.example?.body_text?.[0] || [];
 
-  str.split('\n').forEach((line) => {
-    line.split(/(\{\{\d+\}\})/).forEach((part) => {
-      if (part.match(/\{\{\d+\}\}/)) {
-        const number = part.match(/\d+/)?.[0];
-        if (number) {
-          const idx = parseInt(number, 10) - 1;
-          if (placeHolderArray[idx]) {
-            previewArray.push(placeHolderArray[idx]);
+  const processText = (templateDescription: string, messages: string[]) => {
+    // Split the text into segments by double newline
+    return templateDescription
+      .split('\n\n')
+      .map((segment: any, segmentIndex: number) => {
+        const parts = [];
+        let lastIndex = 0;
+        // Regex to find tokens like {{1}}, {{2}}, etc.
+        const regex = /\*?\{\{(\d)\}\}?\*?/g;
+        let match;
+
+        while ((match = regex.exec(segment)) !== null) {
+          // Add any plain text before the match.
+          if (match.index > lastIndex) {
+            parts.push(segment.slice(lastIndex, match.index));
           }
+
+          const num = match[1];
+          const msg = messages[parseInt(num, 10) - 1];
+
+          // Check if the message indicates a custom input.
+          console.log(
+            'defaultValue',
+            selectValues,
+            selectValues[`${item.name}_${num}`]
+          );
+          if (msg === '{{custom}}') {
+            parts.push(
+              selectValues[`${item.id}_${segmentIndex?.toString()}`] ===
+                CampaignMessage.CUSTOM_MESSAGE ||
+                _.isUndefined(
+                  selectValues[`${item.id}_${segmentIndex?.toString()}`]
+                ) ? (
+                <span style={{ width: '220px' }}>
+                  <TextField
+                    value={
+                      inputValues[`${item.id}_${segmentIndex?.toString()}`]
+                    }
+                    InputLabelProps={{
+                      style: { fontSize: 14, lineHeight: '17px' },
+                    }}
+                    onChange={(e) => {
+                      setInputValue(
+                        e.target.value,
+                        item.id,
+                        segmentIndex?.toString()
+                      );
+                    }}
+                    sx={{
+                      '& .MuiOutlinedInput-root': {
+                        '& fieldset': {
+                          borderWidth: '1px',
+                          borderColor: '#D9D9D9',
+                          borderRadius: '6px',
+                        },
+                        '&:hover fieldset': {
+                          borderWidth: '1px',
+                          borderColor: '#000000',
+                          borderRadius: '6px',
+                        },
+                        '&.Mui-focused fieldset': {
+                          borderWidth: '1px',
+                          borderColor: '#33A7E8',
+                          borderRadius: '6px',
+                        },
+                      },
+                    }}
+                    InputProps={{
+                      endAdornment: (
+                        <span
+                          style={{
+                            pointerEvents: 'auto',
+                            marginLeft: '8px',
+                            cursor: 'pointer',
+                          }}
+                          onClick={(event) => {
+                            event.preventDefault();
+                            event.stopPropagation();
+                            handleDropdownClick(segmentIndex, item?.id, event);
+                          }}
+                        >
+                          <img
+                            src={SHARED_SVGS.DownArrow}
+                            style={{ height: 16, ...globalStyles.mT4 }}
+                          />
+                        </span>
+                      ),
+                      sx: {
+                        fontSize: 14,
+                        color: '#1F1F1F',
+                        height: '32px',
+                        width: '220px',
+                      },
+                    }}
+                    placeholder={`Enter {{${segmentIndex + 1}}}`}
+                    variant="outlined"
+                    className="input_text__textfield"
+                  />
+
+                  <Menu
+                    anchorEl={anchorEls[segmentIndex]?.anchorElement}
+                    open={anchorEls[segmentIndex]?.id === item?.id}
+                    onClose={() => handleDropdownClose(segmentIndex)}
+                    transformOrigin={{
+                      vertical: 'top',
+                      horizontal: 'right',
+                    }}
+                    onBlur={() => {
+                      handleDropdownClose(segmentIndex);
+                    }}
+                    PaperProps={{
+                      style: {
+                        fontSize: 13,
+                        height: 'auto',
+                        maxHeight: '378px',
+                        overflowY: 'auto',
+                        width: '240px',
+                        marginTop: '6px',
+                        marginLeft: '30px',
+                      },
+                    }}
+                  >
+                    {Object.values(CampaignMessage)?.map(
+                      (option, optionIndex) => (
+                        <MenuItem
+                          key={optionIndex}
+                          onClick={() => {
+                            setSelectValue(
+                              option,
+                              item.id,
+                              segmentIndex?.toString()
+                            )
+                            const value = option === 'custom_message' ? '' : option;
+                            setInputValue(
+                              value,
+                              item.id,
+                              segmentIndex?.toString()
+                            )
+                          }
+                          
+                          }
+                          sx={{
+                            display: 'flex',
+                            boxSizing: 'border-box',
+                            fontSize: '14px',
+                          }}
+                        >
+                          {convertCamelCaseToRegularCase(option)}
+                        </MenuItem>
+                      )
+                    )}
+                  </Menu>
+                </span>
+              ) : (
+                <ZoSelect
+                  value={selectValues[`${item.id}_${segmentIndex?.toString()}`]}
+                  options={Object.values(CampaignMessage)?.map((option) => ({
+                    value: option,
+                    label: option,
+                  }))}
+                  placeholder="Select"
+                  onSelectValue={(value) => {
+                    setSelectValue(value, item.id, segmentIndex?.toString());
+                    const value_ = value === 'custom_message' ? '' : value;
+                    setInputValue(
+                      value_,
+                      item.id,
+                      segmentIndex?.toString()
+                    )
+                  }}
+                  singleSelect={true}
+                  required={true}
+                  focusInput={true}
+                  disabled={false}
+                  customInputStyle={{
+                    height: '32px',
+                    width: '220px',
+                  }}
+                  selectInputStyle={{
+                    fontSize: '14px',
+                  }}
+                  fontSize={14}
+                  onlySelect={true}
+                  menuInputStyle={{ width: '220px', fontSize: '14px' }}
+                  optionInputStyle={{ fontSize: '14px', gap: '4px' }}
+                />
+              )
+            );
+          } else if (msg) {
+            // Render the message inside a styled span.
+            parts.push(
+              <span
+                key={`span-${segmentIndex}-${num}`}
+                style={{ color: '#32A7E8' }}
+              >
+                {`{[${msg}]}`}
+              </span>
+            );
+          } else {
+            // Fallback for missing messages.
+            parts.push(
+              <span
+                key={`fallback-${segmentIndex}-${num}`}
+                style={{ color: '#32A7E8' }}
+              >
+                {`{[${num}]}`}
+              </span>
+            );
+          }
+          lastIndex = regex.lastIndex;
         }
-      } else {
-        previewArray.push(part);
-      }
-    });
-  });
+
+        // Add any remaining text after the last match.
+        if (lastIndex < segment.length) {
+          parts.push(segment.slice(lastIndex));
+        }
+
+        return (
+          <div
+            key={segmentIndex}
+            style={{
+              ...theme.fontConfig.regular,
+              ...globalStyles.font14,
+              lineHeight: '35px',
+            }}
+          >
+            {parts}
+          </div>
+        );
+      });
+  };
 
   return (
     <div className="accordion-wrapper">
-      <Accordion expanded={item.name === selectedTemplate}>
+      <Accordion
+        expanded={item.id === selectedTemplate}
+        sx={{
+          border: '1px solid #D9D9D9',
+          boxShadow: 'none',
+          borderRadius: '8px !important',
+          '&:before': {
+            display: 'none',
+          },
+        }}
+      >
         <AccordionSummary
           onClick={() => setSelectedTemplate('')}
           expandIcon={
@@ -221,7 +457,7 @@ const AccordionExpandDefault: React.FC<AccordionExpandDefaultProps> = ({
           <div className="accordion-content">
             <img
               className="checkbox-image"
-              src={SHARED_SVGS.CheckBoxGreenSVG}
+              src={SHARED_SVGS.CheckBoxZonoBlue}
               alt=""
             />
             <div className="accordion-info">
@@ -230,7 +466,7 @@ const AccordionExpandDefault: React.FC<AccordionExpandDefaultProps> = ({
               </div>
               <div className="accordion-preview primary-font-regular ">
                 <CustomEllipsis
-                  content={previewArray.join('')}
+                  content={str}
                   underline={false}
                   postScript={''}
                   disableHoverText={true}
@@ -241,7 +477,7 @@ const AccordionExpandDefault: React.FC<AccordionExpandDefaultProps> = ({
         </AccordionSummary>
 
         <AccordionDetails className="accordion-details-content">
-          <div className="accordion-details-wrapper">{parts}</div>
+          {processText(str, placeHolderArray)}
           <Button
             onClick={createPayload}
             variant="contained"
@@ -264,6 +500,9 @@ export const ChatDrawerForSendTemplate: React.FC<
   const { theme } = React.useContext(ThemeContext);
   const [selectedTemplate, setSelectedTemplate] = useState('');
   const [inputValues, setInputvalues] = useState({});
+  const [selectValues, setSelectvalues] = useState({});
+  const [pageNo, setPageNo] = useState(1);
+  const [pageSize, setPageSize] = useState(20);
 
   const actionDrawer = useAppSelector(getChatActionDrawer);
   const isOpen = actionDrawer?.open;
@@ -271,13 +510,15 @@ export const ChatDrawerForSendTemplate: React.FC<
   const onCloseDrawer = () => {
     dispatch(closeChatActionDrawer());
     setInputvalues({});
+    setSelectvalues({});
   };
   const pubnub = usePubNub();
 
   const { publishMessage } = usePublishMessage();
 
   const [getTemplatesAPI, getTemplatesResponse] =
-    useGetWhatsappTemplatesMutation();
+    useGetCampaignCustomTemplatesMutation();
+
   const workspaceId = useAppSelector(getWorkspaceId);
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
 
@@ -292,7 +533,7 @@ export const ChatDrawerForSendTemplate: React.FC<
   };
 
   React.useEffect(() => {
-    getTemplatesAPI({ sellerWorkspaceId, name: 'custom' });
+    getTemplatesAPI({ sellerWorkspaceId });
   }, []);
   const channel = useAppSelector(getCurrentChannel);
 
@@ -304,33 +545,34 @@ export const ChatDrawerForSendTemplate: React.FC<
 
   const createPayload = () => {
     const messageId = uuid.v4() as string;
-    const parameterData = [];
-    Object.keys(inputValues)
-      .sort()
-      .forEach((nameNumberKey) => {
-        if (nameNumberKey.includes(selectedTemplate))
-          parameterData.push({
-            type: 'text',
-            text: inputValues[nameNumberKey],
-          });
-      });
-    console.log(
-      selectedTemplate,
-      parameterData,
-      'selectedTemplate ========================>'
-    );
 
-    let templateData: TemplateFormat = {
-      name: selectedTemplate,
-      components: {
-        body: {
-          parameters: parameterData,
-        },
-        header: {
-          parameters: [],
-        },
-      },
-    };
+      const replaceCustomTokens = (bodyText: string[], inputValues: string[]) => {
+        let valueIndex = 0;
+        return bodyText?.map(item => {
+          if (item === "{{custom}}") {
+            return inputValues[valueIndex++];
+          }
+          return item;
+        });
+      }
+
+
+    let data_ = getTemplatesResponse?.data?.find((x) => x?.id === selectedTemplate) 
+    const filteredComponents = data_?.components?.map((x) => {
+       if (x?.type === 'BODY') {
+        const bodyText = x?.example?.body_text?.[0] ?? []
+        const values: string[] = Object.values(inputValues)
+        const value = replaceCustomTokens(bodyText, values);
+        
+        return {...x, example: {...x?.example,  body_text: [value]}}
+       } else {
+        return x
+       }
+    } )
+    let templateData = {
+      ...data_,
+      components: filteredComponents
+    }
 
     if (selectedTemplate === 'custom_kyc_test') {
       templateData = {
@@ -338,6 +580,7 @@ export const ChatDrawerForSendTemplate: React.FC<
         language: 'hi',
         components: {
           ...templateData.components,
+          //@ts-ignore
           button: {
             sub_type: 'url',
             index: '0',
@@ -351,20 +594,23 @@ export const ChatDrawerForSendTemplate: React.FC<
         },
       };
     }
-    const textData = getTemplatesResponse?.data
-      ?.find((item) => item?.name === selectedTemplate)
-      ?.components?.[0]?.text?.split(/(\{\{\d+\}\})/)
-      ?.map((part, index) => {
-        // Check if the part matches the pattern {{number}}
-        if (part.match(/\{\{\d+\}\}/)) {
-          // If it matches, render it as a separate component
-          const number = part.match(/\d+/)[0];
-          return inputValues[`${selectedTemplate}_${number}`];
-        } else {
-          // If it doesn't match, return it as a text
-          return part;
-        }
-      });
+    // const textData = getTemplatesResponse?.data
+    //   ?.find((item) => item?.id === selectedTemplate)
+    //   ?.components?.[0]?.text?.split(/(\{\{\d+\}\})/)
+    //   ?.map((part, index) => {
+    //     // Check if the part matches the pattern {{number}}
+    //     if (part.match(/\{\{\d+\}\}/)) {
+    //       // If it matches, render it as a separate component
+    //       const number = part.match(/\d+/)[0];
+    //       return inputValues[`${selectedTemplate}_${number}`];
+    //     } else {
+    //       // If it doesn't match, return it as a text
+    //       return part;
+    //     }
+    //   });
+
+      const textData = templateData?.components?.find(x => x?.type === 'BODY')?.text
+
 
     const message = {
       cId: channelId,
@@ -382,7 +628,7 @@ export const ChatDrawerForSendTemplate: React.FC<
       chnType: channel?.channelType,
       _v: 2,
       template: templateData,
-      text: textData?.join(''),
+      text: textData,
     } as unknown as MessagePayload;
 
     publishMessage(channelId, message).then(() => {
@@ -400,6 +646,10 @@ export const ChatDrawerForSendTemplate: React.FC<
     setInputvalues({ ...inputValues, [`${name}_${number}`]: val });
   };
 
+  const setSelectValue = (val, name, number) => {
+    setSelectvalues({ ...selectValues, [`${name}_${number}`]: val });
+  };
+
   return (
     <DrawerWrapper open={isOpen} onClose={onCloseDrawer} variant="default">
       <div className="chat-drawer-main">
@@ -413,9 +663,9 @@ export const ChatDrawerForSendTemplate: React.FC<
             {getTemplatesResponse?.isSuccess &&
             getTemplatesResponse?.data?.length !== 0 ? (
               getTemplatesResponse?.data
-                ?.filter((i) => i?.name?.includes('custom'))
+                ?.filter((i) => i?.name?.includes('custom') || i?.isCustomized)
                 ?.map((item) => {
-                  if (selectedTemplate === item?.name) {
+                  if (selectedTemplate === item?.id) {
                     return (
                       <AccordionExpandDefault
                         item={item}
@@ -424,6 +674,8 @@ export const ChatDrawerForSendTemplate: React.FC<
                         createPayload={createPayload}
                         setInputValue={setInputValue}
                         inputValues={inputValues}
+                        setSelectValue={setSelectValue}
+                        selectValues={selectValues}
                       />
                     );
                   } else {
