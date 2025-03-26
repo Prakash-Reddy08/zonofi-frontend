@@ -1,6 +1,5 @@
 import React, { forwardRef, Ref } from 'react';
 import {
-  DateRangeInString,
   DaybookRoutes,
   DaybookScreenModalRef,
   FilterSelectionItemOptions,
@@ -22,7 +21,6 @@ import { ActivityDownloadModal } from './activity-download-modal';
 
 interface DaybookModalGroupProps {
   daybookRoute: DaybookRoutes;
-  dateRange: DateRangeInString;
   filterScreen?: MobileSiftScreen;
 }
 
@@ -93,14 +91,10 @@ export const DaybookModalGroup = forwardRef(
 
 interface DaybookSearchModalProps {
   daybookRoute: DaybookRoutes;
-  dateRange: DateRangeInString;
 }
 
 export const DaybookSearchModal = forwardRef(
-  (
-    { daybookRoute, dateRange }: DaybookSearchModalProps,
-    ref: Ref<BottomSheetModal>
-  ) => {
+  ({ daybookRoute }: DaybookSearchModalProps, ref: Ref<BottomSheetModal>) => {
     const navigation = useNavigation();
 
     const navigateToOrderDetails = (orderId: string, customerId?: string) => {
@@ -126,9 +120,9 @@ export const DaybookSearchModal = forwardRef(
           />
         );
       case 'invoices':
-        return <InvoiceSearchModal ref={ref} dateRange={dateRange} />;
+        return <InvoiceSearchModal ref={ref} />;
       case 'payments':
-        return <PaymentSearchModal ref={ref} dateRange={dateRange} />;
+        return <PaymentSearchModal ref={ref} />;
       default:
         return null;
     }

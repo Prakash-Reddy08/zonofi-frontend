@@ -44,7 +44,10 @@ export const ReviewAcceptPaymentDrawer: React.FC<
     viewMode,
     isConfirming,
     getPaymentDetailsAPIResponse,
+    fieldPaymentModeMapping,
     onUpload,
+    uploadError,
+    isImageParsing,
   } = useReviewAndAcceptPaymentDrawer({ onClose, paymentId, isOpen });
   console.log('formData: ', formData);
 
@@ -52,8 +55,8 @@ export const ReviewAcceptPaymentDrawer: React.FC<
     <DualDrawer
       isOpen={open || isOpen || false}
       onClose={onCloseDrawer || onClose}
-      width="88%"
-      primaryDrawerWidth="60%"
+      width="80%"
+      primaryDrawerWidth="50%"
       primaryDrawerComponent={
         <div className="review-and-accept-payment-drawer">
           <div className="review-and-accept-payment-drawer-header primary-font-semibold">
@@ -102,6 +105,8 @@ export const ReviewAcceptPaymentDrawer: React.FC<
                   formData={formData}
                   onUpdateValue={onUpdateValue}
                   viewMode={viewMode}
+                  fieldPaymentModeMapping={fieldPaymentModeMapping}
+                  isImageParsing={isImageParsing}
                 />
                 <SelectInvoice
                   formData={formData}
@@ -123,7 +128,11 @@ export const ReviewAcceptPaymentDrawer: React.FC<
         </div>
       }
       secondaryDrawerComponent={
-        <PaymentProof formData={formData} onUpload={onUpload} />
+        <PaymentProof
+          formData={formData}
+          onUpload={onUpload}
+          uploadError={uploadError}
+        />
       }
       secondaryDrawerToggle={
         <PaymentProofToggle

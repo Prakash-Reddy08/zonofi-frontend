@@ -19,7 +19,6 @@ import moment from 'moment';
 import { isEmpty } from 'lodash';
 import { SVGS } from '../../../assets';
 import { usePagination } from '../../../helpers';
-import { DateRangeInString } from '../../../types';
 import { useGetIsUserPermitted } from '../../../hooks';
 import { colors, globalStyles } from '../../../styles';
 import { CampaignItemView } from './campaign-item-view';
@@ -33,21 +32,17 @@ interface SendCampaignListProps {
   onCampaignItemPress: (item: CampaignItem) => void;
   showCreateCampaign?: boolean;
   showTargetCount?: boolean;
-  dateRange?: DateRangeInString;
   datesChanged?: boolean;
   customerId?: string;
 }
 
-export const SendCampaignList: React.FC<SendCampaignListProps> = (props) => {
-  const {
-    onCreateCampaign = () => {},
-    onCampaignItemPress = () => {},
-    showCreateCampaign = false,
-    showTargetCount = true,
-    dateRange,
-    customerId = '',
-  } = props;
-
+export const SendCampaignList: React.FC<SendCampaignListProps> = ({
+  onCreateCampaign = () => {},
+  onCampaignItemPress = () => {},
+  showCreateCampaign = false,
+  showTargetCount = true,
+  customerId = '',
+}) => {
   const [refreshing, setRefreshing] = useState(false);
 
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount) ?? {};
@@ -100,6 +95,19 @@ export const SendCampaignList: React.FC<SendCampaignListProps> = (props) => {
     }
     return appliedFilters?.sortFilter;
   }, [appliedFilters?.sortFilter]);
+
+  const dateRange = useMemo(() => {
+    const range = appliedFilters?.dateRange;
+    if (!customerId && range)
+      return {
+        startDate: moment(range?.startDate).toString(),
+        endDate: moment(range?.endDate).toString(),
+      };
+    return {
+      startDate: moment().subtract(30, 'days').toString(),
+      endDate: moment().endOf('day').add(1, 'days').toString(),
+    };
+  }, [appliedFilters?.dateRange, customerId]);
 
   const fetchCampaignsApiCall = () => {
     fetchCampaigns({

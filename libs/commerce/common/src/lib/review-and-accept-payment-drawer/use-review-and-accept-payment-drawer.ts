@@ -1,5 +1,6 @@
 import {
   PaymentActionMessage,
+  PaymentModeEnum,
   closeChatActionDrawer,
   dispatch,
   getChatActionDrawer,
@@ -9,12 +10,16 @@ import {
   useAppSelector,
   useConfirmPaymentTransactionMutation,
   useLazyGetIndividualPaymentsQuery,
+  useLazyGetInvoiceParsedDataQuery,
+  useUploadWorkspaceDocumentsMutation,
 } from '@zonofi/seller-rtk-store';
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { ReviewAcceptFormData, SelectedInvoices } from './interface';
 import { usePublishMessage } from '@zonofi/chats-common';
-import { PaymentStatusCode } from '@zonofi/common';
+import { FileUploadOutput, UploadToS3 } from '@zonofi/common';
 import { Strings, getDocumentAsync, getFileSize } from '@zonofi/shared';
+import { isEmpty } from 'lodash';
+import uuid from 'react-native-uuid';
 
 export const useReviewAndAcceptPaymentDrawer = ({
   onClose,
@@ -33,6 +38,9 @@ export const useReviewAndAcceptPaymentDrawer = ({
   const [selectedInvoices, setSelectedInvoices] = useState<SelectedInvoices[]>(
     []
   );
+  const [uploadedFileDetails, setUploadedFileDetails] =
+    useState<FileUploadOutput>();
+  const [uploadError, setUploadError] = useState('');
   const [isPaymentProofOpen, setIsPaymentProofOpen] = useState<boolean>(false);
   const [formData, setFormData] = useState<ReviewAcceptFormData>({
     id: '',
@@ -83,6 +91,9 @@ export const useReviewAndAcceptPaymentDrawer = ({
     useLazyGetIndividualPaymentsQuery();
   const [confirmPaymentTransactionAPI, confirmPaymentTransactionAPIResponse] =
     useConfirmPaymentTransactionMutation();
+  const [parseImageAPI, parseImageAPIResponse] =
+    useLazyGetInvoiceParsedDataQuery();
+  const [uploadPaymentImageAPI] = useUploadWorkspaceDocumentsMutation();
 
   const { publishMessage, publishBotMessage } = usePublishMessage();
 
@@ -107,7 +118,7 @@ export const useReviewAndAcceptPaymentDrawer = ({
       inviteId: formData?.inviteId,
       createdBy: formData?.createdBy,
       paymentDate: formData?.paymentDate,
-      amountPaid: formData?.amountPaid,
+      amountPaid: Number(formData?.amountPaid),
       currencyCode: formData?.currencyCode,
       paymentMode: formData?.paymentMode,
       paymentType: formData?.paymentType,
@@ -117,7 +128,6 @@ export const useReviewAndAcceptPaymentDrawer = ({
       invoices: selectedInvoices?.map((i) => {
         return {
           docNumber: i?.docNumber,
-          amount: i?.adjustedAmount,
         };
       }),
     });
@@ -144,6 +154,81 @@ export const useReviewAndAcceptPaymentDrawer = ({
     setIsPaymentProofOpen(!isPaymentProofOpen);
   };
 
+  const fieldPaymentModeMapping = useMemo(
+    () => ({
+      [PaymentModeEnum.CASH]: [
+        { fieldName: 'Reference Number', fieldKey: 'bankReference' },
+        { fieldName: 'Narration', fieldKey: 'narration' },
+      ],
+      [PaymentModeEnum.UPI]: [
+        { fieldName: 'UPI ID', fieldKey: 'upiId' },
+        { fieldName: 'UTR No', fieldKey: 'bankReference' },
+        // { fieldName: 'Reference Number', fieldKey: 'referenceTransactionNumber' },
+        { fieldName: 'Narration', fieldKey: 'narration' },
+      ],
+      BNTR: [
+        { fieldName: 'Reference Number', fieldKey: 'paymentRefCode' },
+        { fieldName: 'Bank Name', fieldKey: 'bankName' },
+        { fieldName: 'Account Number', fieldKey: 'bankAccountNumber' },
+        { fieldName: 'Narration', fieldKey: 'narration' },
+      ],
+      [PaymentModeEnum.ONLINE]: [
+        { fieldName: 'Reference Number', fieldKey: 'paymentRefCode' },
+        { fieldName: 'Bank Name', fieldKey: 'bankName' },
+        { fieldName: 'Account Number', fieldKey: 'bankAccountNumber' },
+        { fieldName: 'Narration', fieldKey: 'narration' },
+      ],
+      [PaymentModeEnum.WALLET]: [
+        { fieldName: 'Reference Number', fieldKey: 'paymentRefCode' },
+        { fieldName: 'Bank Name', fieldKey: 'bankName' },
+        { fieldName: 'Account Number', fieldKey: 'bankAccountNumber' },
+        { fieldName: 'Narration', fieldKey: 'narration' },
+      ],
+      [PaymentModeEnum.NET_BANKING]: [
+        { fieldName: 'Reference Number', fieldKey: 'paymentRefCode' },
+        { fieldName: 'Bank Name', fieldKey: 'bankName' },
+        { fieldName: 'Account Number', fieldKey: 'bankAccountNumber' },
+        { fieldName: 'Narration', fieldKey: 'narration' },
+      ],
+      [PaymentModeEnum.CREDIT_CARD]: [
+        { fieldName: 'Reference Number', fieldKey: 'paymentRefCode' },
+        { fieldName: 'Bank Name', fieldKey: 'bankName' },
+        { fieldName: 'Account Number', fieldKey: 'bankAccountNumber' },
+        { fieldName: 'Narration', fieldKey: 'narration' },
+      ],
+      CHQ: [
+        { fieldName: 'Reference Number', fieldKey: 'paymentRefCode' },
+        { fieldName: 'Bank Name', fieldKey: 'bankName' },
+        { fieldName: 'Account Number', fieldKey: 'bankAccountNumber' },
+        { fieldName: 'Narration', fieldKey: 'narration' },
+      ],
+      DD: [
+        { fieldName: 'Reference Number', fieldKey: 'paymentRefCode' },
+        { fieldName: 'Bank Name', fieldKey: 'bankName' },
+        { fieldName: 'Account Number', fieldKey: 'bankAccountNumber' },
+        { fieldName: 'Narration', fieldKey: 'narration' },
+      ],
+      CREDIT_NOTE: [
+        { fieldName: 'Reference Number', fieldKey: 'paymentRefCode' },
+        { fieldName: 'Bank Name', fieldKey: 'bankName' },
+        { fieldName: 'Account Number', fieldKey: 'bankAccountNumber' },
+        { fieldName: 'Narration', fieldKey: 'narration' },
+      ],
+    }),
+    []
+  );
+
+  const checkIfValidFile = (file: File) => {
+    if (!['application/pdf', 'image/jpeg', 'image/png'].includes(file.type)) {
+      return false;
+    }
+    const fileNameParts = file.name.split('.');
+    if (fileNameParts.length >= 2) return true;
+    const regex = /^(?=.*[0-9\s/-])[a-zA-Z0-9\s/-]+$/;
+    const valid = regex.test(fileNameParts[fileNameParts.length - 2]);
+    return valid;
+  };
+
   const onUpload = async () => {
     const result = await getDocumentAsync({
       type: '*',
@@ -151,21 +236,17 @@ export const useReviewAndAcceptPaymentDrawer = ({
     });
     if (result) {
       if (result.type === 'success' && result?.output) {
-        // setUploadedFileDetails(result?.output[0]);
-        // setMediafile({
-        //   fileSource: result?.output[0].uri,
-        //   contentType: result?.output[0]?.file?.type ?? '',
-        // });
+        setUploadedFileDetails(result?.output[0]);
 
-        // let file = result?.output[0];
-        // const fileSize = getFileSize(file.size);
-        // if (fileSize.size > 5 && fileSize.unit === 'mb') {
-        //   setUploadError(Strings.FILE_SIZE_EXCEEDED_ERROR);
-        // } else if (!checkIfValidFile(file?.file)) {
-        //   setUploadError(Strings.INVALID_LIMITED_FORMATS_ERROR);
-        // } else {
-        //   setUploadError('');
-        // }
+        let file = result?.output[0];
+        const fileSize = getFileSize(file.size);
+        if (fileSize.size > 5 && fileSize.unit === 'mb') {
+          setUploadError(Strings.FILE_SIZE_EXCEEDED_ERROR);
+        } else if (!checkIfValidFile(file?.file)) {
+          setUploadError(Strings.INVALID_LIMITED_FORMATS_ERROR);
+        } else {
+          setUploadError('');
+        }
       }
     }
   };
@@ -214,9 +295,78 @@ export const useReviewAndAcceptPaymentDrawer = ({
 
   useEffect(() => {
     if (confirmPaymentTransactionAPIResponse?.isSuccess) {
-      onCloseDrawer();
+      uploadPaymentImageAPI({
+        workspaceId: formData?.sellerWorkspaceId || workspaceId,
+        documentType: 'payment',
+        entityId: formData?.id,
+        mimeType: uploadedFileDetails?.file?.type,
+        subType: 'transactions',
+      })
+        .unwrap()
+        ?.then((response) => {
+          if (response?.presignedUrl) {
+            const presignedUrl = response.presignedUrl;
+            try {
+              UploadToS3(presignedUrl, {
+                uri: uploadedFileDetails?.uri?.toString() || '',
+                type: uploadedFileDetails?.file?.type || '',
+              })?.then(() => {
+                onCloseDrawer();
+              });
+            } catch (e) {
+              console.log('error', e);
+              onCloseDrawer();
+            } finally {
+              onCloseDrawer();
+            }
+          }
+        });
     }
   }, [confirmPaymentTransactionAPIResponse]);
+
+  useEffect(() => {
+    if (uploadedFileDetails?.file) {
+      setFormData((prevState) => {
+        return {
+          ...prevState,
+          url: URL.createObjectURL(uploadedFileDetails?.file),
+        };
+      });
+
+      if (!isEmpty(uploadedFileDetails) && uploadedFileDetails) {
+        const formData = new FormData();
+        const activity = {
+          type: 'upload',
+          intent: 'payment',
+          conversation: { id: uuid.v4() },
+          channelId: currentChannel?.id,
+          inviteId: currentChannel?.customerId,
+          workspaceId: workspaceId,
+          sellerInviteId: currentChannel?.customerId,
+          text: 'Payment',
+          isParse: true,
+        };
+        formData.append('activity', JSON.stringify(activity));
+        formData.append('file', uploadedFileDetails?.file);
+        parseImageAPI({
+          sellerWorkspaceId: workspaceId,
+          body: formData,
+        });
+      }
+    }
+  }, [uploadedFileDetails]);
+
+  useEffect(() => {
+    if (parseImageAPIResponse?.isSuccess) {
+      setFormData((prevState) => {
+        return {
+          ...prevState,
+          ...parseImageAPIResponse?.data,
+          amountPaid: Number(parseImageAPIResponse?.data?.amountPaid),
+        };
+      });
+    }
+  }, [parseImageAPIResponse]);
 
   return {
     formData,
@@ -234,6 +384,9 @@ export const useReviewAndAcceptPaymentDrawer = ({
     viewMode,
     isConfirming: confirmPaymentTransactionAPIResponse?.isLoading,
     getPaymentDetailsAPIResponse,
+    fieldPaymentModeMapping,
     onUpload,
+    uploadError,
+    isImageParsing: parseImageAPIResponse?.isLoading,
   };
 };

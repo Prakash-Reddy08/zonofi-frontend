@@ -5,7 +5,6 @@ import {
   ProductVariantStateData,
   RecentSearchTypes,
   ValidateGstInResponse,
-  WhatsappTemplateData,
 } from '@zonofi/seller-rtk-store';
 import { AuthErrorState, DateRangeInString, RouteDataType } from '../types';
 import { MessageEnvelope } from '@zonofi/common';

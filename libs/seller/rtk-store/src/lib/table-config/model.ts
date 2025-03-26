@@ -610,6 +610,7 @@ export type BulkCfaCoulmnkey =
   | 'cfaCode'
   | 'mobileNumber'
   | 'email'
+  | 'priceListCode'
   | 'pinCode'
   | 'state'
   | 'city'

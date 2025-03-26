@@ -7,17 +7,23 @@ import {
   PaymentModeEnum,
   PaymentModeMappingEnum,
 } from '@zonofi/seller-rtk-store';
+import { Skeleton } from '@mui/material';
+import { SHARED_SVGS } from '@zonofi/shared';
 
 interface PaymentDetailsProps {
   formData: ReviewAcceptFormData;
   onUpdateValue: (key: string, value: any) => void;
   viewMode: boolean;
+  fieldPaymentModeMapping?: any;
+  isImageParsing?: boolean;
 }
 
 export const PaymentDetails: React.FC<PaymentDetailsProps> = ({
   formData,
   onUpdateValue,
   viewMode,
+  fieldPaymentModeMapping,
+  isImageParsing,
 }) => {
   return (
     <div className="payment-details">
@@ -55,6 +61,45 @@ export const PaymentDetails: React.FC<PaymentDetailsProps> = ({
               value={formData?.narration || '-'}
             />
           </>
+        ) : isImageParsing ? (
+          <div className="payment-details-body-loading">
+            <Skeleton
+              variant="rectangular"
+              sx={{ marginTop: '10px', borderRadius: '6px' }}
+              width="100%"
+              height={35}
+            />
+            <div className="payment-details-body-loading-skeleton-container">
+              <Skeleton
+                variant="rectangular"
+                sx={{ marginTop: '10px', flex: '1', borderRadius: '6px' }}
+                height={35}
+              />
+              <Skeleton
+                variant="rectangular"
+                sx={{ marginTop: '10px', flex: '1', borderRadius: '6px' }}
+                height={35}
+              />
+            </div>
+            <div className="payment-details-body-loading-skeleton-container">
+              <Skeleton
+                variant="rectangular"
+                sx={{ marginTop: '10px', flex: '1', borderRadius: '6px' }}
+                height={35}
+              />
+              <Skeleton
+                variant="rectangular"
+                sx={{ marginTop: '10px', flex: '1', borderRadius: '6px' }}
+                height={35}
+              />
+            </div>
+            <Skeleton
+              variant="rectangular"
+              sx={{ marginTop: '10px', borderRadius: '6px' }}
+              width="100%"
+              height={35}
+            />
+          </div>
         ) : (
           <>
             <ZoSelect
@@ -80,6 +125,7 @@ export const PaymentDetails: React.FC<PaymentDetailsProps> = ({
                 onChange={(e) => onUpdateValue('paymentDate', e)}
                 value={formData?.paymentDate}
                 placeholder=""
+                endAdornment={<img src={SHARED_SVGS.CalendarIcon} alt="" />}
               />
               <ZoInputText
                 name="Amount"
@@ -92,7 +138,58 @@ export const PaymentDetails: React.FC<PaymentDetailsProps> = ({
                 startAdornment={<span style={{ fontSize: '16px' }}>₹</span>}
               />
             </div>
-            <div className="payment-details-body-section">
+            {fieldPaymentModeMapping[
+              formData?.paymentMode as PaymentModeEnum
+            ]?.reduce((acc, item, index, array) => {
+              if (index % 2 === 0) {
+                acc.push(
+                  <div className="payment-details-body-section" key={index}>
+                    <ZoInputText
+                      name={item.fieldName}
+                      title={item.fieldName}
+                      value={formData?.paymentMode}
+                      inputFieldProps={{
+                        name: item.fieldName,
+                        //@ts-ignore
+                        value: formData?.[item.fieldKey],
+                        onChange: (e) =>
+                          onUpdateValue(item.fieldKey, e.target.value),
+                        type: 'text',
+                      }}
+                      placeholder="Enter"
+                      required={true}
+                      onFocus={() => {}}
+                      onBlur={() => {}}
+                    />
+                    {array[index + 1] && (
+                      <ZoInputText
+                        name={array[index + 1].fieldName}
+                        title={array[index + 1].fieldName}
+                        value={formData?.paymentMode}
+                        inputFieldProps={{
+                          name: array[index + 1].fieldName,
+                          //@ts-ignore
+                          value: formData?.[array[index + 1].fieldKey],
+                          onChange: (e) =>
+                            onUpdateValue(
+                              array[index + 1].fieldKey,
+                              e.target.value
+                            ),
+                          type: 'text',
+                        }}
+                        placeholder="Enter"
+                        required={true}
+                        onFocus={() => {}}
+                        onBlur={() => {}}
+                      />
+                    )}
+                  </div>
+                );
+              }
+              return acc;
+            }, [])}
+
+            {/* <div className="payment-details-body-section">
               <ZoInputText
                 name="upi"
                 title="UPI ID"
@@ -111,8 +208,8 @@ export const PaymentDetails: React.FC<PaymentDetailsProps> = ({
                 required={true}
                 placeholder="TS32734829423442332"
               />
-            </div>
-            <ZoInputText
+            </div> */}
+            {/* <ZoInputText
               name="narration"
               title="Narration"
               onBlur={(val) => onUpdateValue('narration', val)}
@@ -120,7 +217,7 @@ export const PaymentDetails: React.FC<PaymentDetailsProps> = ({
               value={formData?.narration}
               placeholder="Enter"
               required={false}
-            />
+            /> */}
           </>
         )}
       </div>

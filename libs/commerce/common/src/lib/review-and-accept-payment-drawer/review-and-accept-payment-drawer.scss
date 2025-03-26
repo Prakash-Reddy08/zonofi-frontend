@@ -74,6 +74,18 @@
           align-items: center;
           gap: 20px;
         }
+
+        &-loading {
+          display: flex;
+          flex-direction: column;
+          gap: 15px;
+          flex: 1;
+
+          &-skeleton-container {
+            display: flex;
+            gap: 16px;
+          }
+        }
       }
 
       &-payment-buttons {
@@ -81,6 +93,7 @@
         gap: 10px;
         position: sticky;
         bottom: 0;
+        z-index: 99;
       }
 
       &-payment-button {
