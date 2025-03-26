@@ -126,6 +126,14 @@ const ButtonTypeIcons: Record<ButtonTypeEnum, React.ReactElement> = {
   [ButtonTypeEnum.QUICK_REPLY]: <QuestionAnswerOutlinedIcon />,
 };
 
+// Add reverse mapping utility
+const DisplayTextToButtonURLSubTypeEnum = Object.entries(
+  ButtonURLSubTypeDisplayText
+).reduce((acc, [key, value]) => {
+  acc[value] = key as ButtonURLSubTypeEnum;
+  return acc;
+}, {} as Record<string, ButtonURLSubTypeEnum>);
+
 interface SortableItemProps {
   item: UIButtonType;
   onUpdate: (id: string, updatedItem: Partial<UIButtonType>) => void;
@@ -231,6 +239,8 @@ const SortableItem: React.FC<SortableItemProps> = ({
     { label: 'FLOW', value: ButtonTypeEnum.FLOW },
     { label: 'QUICk_REPLY', value: ButtonTypeEnum.QUICK_REPLY },
   ];
+
+  console.log('UIItem : ', item);
 
   return (
     <div
@@ -377,7 +387,7 @@ const SortableItem: React.FC<SortableItemProps> = ({
                 >
                   <Select
                     value={
-                      item._metadata?.urlSubType ||
+                      DisplayTextToButtonURLSubTypeEnum[item?.text] ||
                       ButtonURLSubTypeEnum.VIEW_CATALOGUE
                     }
                     onChange={handleSubTypeChange}
