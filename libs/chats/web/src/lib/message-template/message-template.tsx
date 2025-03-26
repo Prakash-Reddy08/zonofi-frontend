@@ -293,7 +293,7 @@ const MessageTemplateView = forwardRef(
       messageTag?.sub_tag as SupportSubTag
     );
 
-    console.log(waGroupMessages, 'waGroupMessagesData');
+    // console.log(waGroupMessages, 'waGroupMessagesData');
 
     const formatTagText = (text: string) => {
       return text
