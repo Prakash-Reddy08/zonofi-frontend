@@ -288,6 +288,7 @@ import superAdminUpdateIcon from './svgs/adminVector.svg';
 import superAdminRewindIcon from './svgs/Rewind.svg';
 import SampleProductIcon from './svgs/sample-product-icon.svg';
 import ResendIcon from './svgs/resend-black.svg';
+import ResendBlueIcon from './svgs/resend-blue.svg';
 import ResetIcon from './svgs/resend-black.svg';
 import PublishIcon from './svgs/Publish_Send.svg';
 import ZoCoinIcon from './svgs/zo-coin.svg';
@@ -464,6 +465,7 @@ export const SHARED_SVGS = {
   ListViewComp: ListViewComp,
   ZoCoinIcon: ZoCoinIcon,
   ResendIcon: ResendIcon,
+  ResendBlueIcon: ResendBlueIcon,
   ResetIcon: ResetIcon,
   Refresh: Refresh,
   ImgPlaceholder: ImgPlaceholder,

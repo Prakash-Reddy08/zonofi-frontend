@@ -251,6 +251,38 @@ export const useReviewAndAcceptPaymentDrawer = ({
     }
   };
 
+  const parseImage = () => {
+    if (uploadedFileDetails?.file) {
+      setFormData((prevState) => {
+        return {
+          ...prevState,
+          url: URL.createObjectURL(uploadedFileDetails?.file),
+        };
+      });
+
+      const formData = new FormData();
+      const activity = {
+        type: 'upload',
+        intent: 'payment',
+        conversation: { id: uuid.v4() },
+        channelId: currentChannel?.id,
+        inviteId: currentChannel?.customerId,
+        workspaceId: workspaceId,
+        sellerInviteId: currentChannel?.customerId,
+        text: 'Payment',
+        isParse: true,
+      };
+      formData.append('activity', JSON.stringify(activity));
+      if (!isEmpty(uploadedFileDetails) && uploadedFileDetails) {
+        formData.append('file', uploadedFileDetails?.file);
+      }
+      parseImageAPI({
+        sellerWorkspaceId: workspaceId,
+        body: formData,
+      });
+    }
+  };
+
   useEffect(() => {
     if (open || isOpen) {
       getPaymentDetailsAPI({
@@ -329,35 +361,7 @@ export const useReviewAndAcceptPaymentDrawer = ({
   }, [confirmPaymentTransactionAPIResponse]);
 
   useEffect(() => {
-    if (uploadedFileDetails?.file) {
-      setFormData((prevState) => {
-        return {
-          ...prevState,
-          url: URL.createObjectURL(uploadedFileDetails?.file),
-        };
-      });
-
-      if (!isEmpty(uploadedFileDetails) && uploadedFileDetails) {
-        const formData = new FormData();
-        const activity = {
-          type: 'upload',
-          intent: 'payment',
-          conversation: { id: uuid.v4() },
-          channelId: currentChannel?.id,
-          inviteId: currentChannel?.customerId,
-          workspaceId: workspaceId,
-          sellerInviteId: currentChannel?.customerId,
-          text: 'Payment',
-          isParse: true,
-        };
-        formData.append('activity', JSON.stringify(activity));
-        formData.append('file', uploadedFileDetails?.file);
-        parseImageAPI({
-          sellerWorkspaceId: workspaceId,
-          body: formData,
-        });
-      }
-    }
+    parseImage();
   }, [uploadedFileDetails]);
 
   useEffect(() => {
@@ -392,5 +396,6 @@ export const useReviewAndAcceptPaymentDrawer = ({
     onUpload,
     uploadError,
     isImageParsing: parseImageAPIResponse?.isLoading,
+    parseImage,
   };
 };
