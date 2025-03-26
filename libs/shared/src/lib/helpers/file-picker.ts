@@ -59,7 +59,15 @@ export const getJSONDocumentAsync = async ({
   });
 };
 
-export const getDocumentAsync = async ({ type = '*/*', multiple = false }) => {
+export const getDocumentAsync = async ({
+  type = '*/*',
+  multiple = false,
+  maxFileSize,
+}: {
+  type?: string;
+  multiple?: boolean;
+  maxFileSize?: number;
+}) => {
   const input = document.createElement('input');
   input.style.display = 'none';
   input.setAttribute('type', 'file');
@@ -81,13 +89,26 @@ export const getDocumentAsync = async ({ type = '*/*', multiple = false }) => {
   document.body.appendChild(input);
   return new Promise<{
     type: string;
+    error?: string;
     output?: FileUploadOutput[];
   }>((resolve, reject) => {
     input.addEventListener('change', () => {
       const finalData: FileUploadOutput[] = [];
       if (input.files) {
         const files = Array.from(input.files); // Convert FileList to array
-
+        if (maxFileSize !== undefined) {
+          const oversizedFiles = files.filter(
+            (file) => file.size > maxFileSize
+          );
+          if (oversizedFiles.length > 0) {
+            resolve({
+              type: 'error',
+              error: `Some files exceed the maximum size of ${maxFileSize} bytes`,
+            });
+            document.body.removeChild(input);
+            return;
+          }
+        }
         const processFile = (index: number) => {
           if (index < files.length) {
             const reader = new FileReader();

@@ -140,8 +140,6 @@ export const HomeScreen: React.FC<
           },
         ]}
         contentContainerStyle={[globalStyles.gap16]}
-        keyboardDismissMode="on-drag"
-        keyboardShouldPersistTaps="handled"
         contentInsetAdjustmentBehavior="always"
         refreshControl={
           <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
