@@ -312,7 +312,7 @@ export const PendingInvoiceList: React.FC<PendingInvoiceListProps> = ({
           columns={columns}
           data={getRowCellDataMap(response?.data?.invoices || []) || []}
           tableContainerStyles={{
-            height: selectedInvoices.length === 0 ? '100%' : '90%',
+            height: '100%',
           }}
         />
       </div>
