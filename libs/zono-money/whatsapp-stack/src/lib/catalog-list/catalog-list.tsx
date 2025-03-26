@@ -88,10 +88,10 @@ export const CatalogList: React.FC<CatalogListProps> = ({
       if (urlObj) {
         if (!listView) {
           urlObj.searchParams.set('width', '100');
-          urlObj.searchParams.set('height', '100');
+          urlObj.searchParams.delete('height');
         } else {
           urlObj.searchParams.set('width', '300');
-          urlObj.searchParams.set('height', '300');
+          urlObj.searchParams.delete('height');
         }
         updatedImageURL = urlObj.toString();
       }
