@@ -35,12 +35,13 @@ export const usePaymentRequest = (invoiceData: Invoice[] = []) => {
   const [selectedMethods, setSelectedMethods] = useState<
     Record<string, string | null>
   >({});
-  const [publishMessageLoading, setPublishMessageLoading] = useState<boolean>(false);
+  const [publishMessageLoading, setPublishMessageLoading] =
+    useState<boolean>(false);
 
   useEffect(() => {
     if (!isEmpty(invoiceData)) {
       const totalInvoiceAmount = invoiceData?.reduce((total, item) => {
-        return total + item?.invoiceAmount;
+        return total + (item?.invoiceAmount - item?.paidAmount);
       }, 0);
       setState((prev) => ({ ...prev, amount: String(totalInvoiceAmount) }));
     }
@@ -87,10 +88,19 @@ export const usePaymentRequest = (invoiceData: Invoice[] = []) => {
   const onSuccess = () => {
     setPublishMessageLoading(false);
     navigation.navigate(ZONOAPPROUTES.CONVERSATION_SCREEN as never);
+    setTimeout(() => {
+      dispatch(
+        showToast({
+          canDisplay: true,
+          message: Strings.PAYMENT_SENT_SUCCESSFULLY,
+          responseStatus: 'Success',
+          type: ErrorVariants.SUCCESS,
+        })
+      );
+    }, 100);
   };
 
   const onError = () => {
-    setPublishMessageLoading(false);
     dispatch(
       showToast({
         canDisplay: true,
@@ -99,6 +109,7 @@ export const usePaymentRequest = (invoiceData: Invoice[] = []) => {
         type: ErrorVariants.WARNING,
       })
     );
+    setPublishMessageLoading(false);
   };
 
   const getUpiDetails = (id: string) => {

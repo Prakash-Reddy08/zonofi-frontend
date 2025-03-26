@@ -53,7 +53,7 @@ export const PaymentRequestScreen: React.FC<
       setSelectedTabId(PaymentTabOptions.REQUEST);
       setTimeout(() => {
         setFromInvoiceLoading(false);
-      }, 1000);
+      }, 1500);
     },
     [setFromInvoiceLoading, setInvoiceData, setSelectedTabId]
   );
@@ -92,7 +92,7 @@ export const PaymentRequestScreen: React.FC<
       <SelectionTabs
         selectionTabs={tabs}
         onSelectedTabPress={(item) => setSelectedTabId(item.id)}
-        tabStyle={{ paddingHorizontal: 65 }}
+        tabStyle={{ paddingHorizontal: 60 }}
       />
       {tabViews[selectedTabId]}
     </View>

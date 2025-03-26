@@ -1281,5 +1281,6 @@
   "RECEIVE_FUNDS": "Receive funds via UPI, bank account, or both",
   "UPI_AND_BANK": "UPI &  BANK ACCOUNTS",
   "SELECT_ONLY_ONE_UPI_BANK": "You can select only one UPI and one bank account.",
-  "NO_UPI_OR_BANK": "NO UPI OR BANK FOUND"
+  "NO_UPI_OR_BANK": "NO UPI OR BANK FOUND",
+  "PAYMENT_SENT_SUCCESSFULLY": "Payment request sent successfully"
 }
