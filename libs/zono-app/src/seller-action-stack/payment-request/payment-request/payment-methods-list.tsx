@@ -68,7 +68,7 @@ export const PaymentMethodsList: React.FC<PaymentMethodsListProps> = ({
         <EmptyStateView
           headerText={Strings.NO_UPI_OR_BANK}
           icon={<SVGS.NoProduct />}
-          containerStyle={[globalStyles.mH16]}
+          containerStyle={[globalStyles.mH16, globalStyles.mB10]}
         />
       ) : (
         paymentMethods.map((item, index) => (
