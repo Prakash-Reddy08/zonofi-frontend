@@ -3,6 +3,7 @@ import {
   getTallyVoucherProductsWithAlterId,
   getTallyVoucherProductsWithDateRange,
 } from '../helpers/tally-voucher-product-payload';
+import moment from 'moment';
 
 interface TallyAPIVoucherProductsProps {
  VOUCHER_PRODUCTS_ALTERID: string;
@@ -17,36 +18,25 @@ export const TallyAPIVoucherProducts = async ({
   hostname,
   workspaceId,
   fromDate,
-  toDate,
 }: TallyAPIVoucherProductsProps) => {
-
   let voucherProductsResponse = null;
-  if (VOUCHER_PRODUCTS_ALTERID && VOUCHER_PRODUCTS_ALTERID !== undefined && VOUCHER_PRODUCTS_ALTERID > '0') {
-    console.log(
-      'Request Payload Products(Stock Items): ',
-      getTallyVoucherProductsWithAlterId(VOUCHER_PRODUCTS_ALTERID)
-    );
-    //@ts-ignore
-    voucherProductsResponse = await window.electron.getVoucherStockItems({
-      hostname,
-      xmlReqData: getTallyVoucherProductsWithAlterId(VOUCHER_PRODUCTS_ALTERID),
-      workspaceId,
-    });
-  } else {
-    console.log(
-      'Request Payload voucherProducts(Stock Items): ',
-      getTallyVoucherProductsWithDateRange(fromDate)
-    );
+  console.log("fromDate",fromDate);
+  const newFromDate = moment(fromDate).subtract(1, 'days').format('YYYYMMDD'); 
 
-    //@ts-ignore
-    voucherProductsResponse = await window.electron.getVoucherStockItems({
-      hostname,
-      xmlReqData: getTallyVoucherProductsWithDateRange(fromDate),
-      workspaceId,
-    });
-    console.log('voucherProductsResponse: ', voucherProductsResponse);
-  }
+  console.log(
+    'Request Payload voucherProducts(Stock Items): ',
+    getTallyVoucherProductsWithDateRange(newFromDate)
+  );
 
+  //@ts-ignore
+  voucherProductsResponse = await window.electron.getVoucherStockItems({
+    hostname,
+    xmlReqData: getTallyVoucherProductsWithDateRange(newFromDate),
+    workspaceId,
+  });
+
+  console.log('voucherProductsResponse: ', voucherProductsResponse);
 
   return { voucherProductsResponse };
 };
+

@@ -62,6 +62,7 @@ export const useCompanies = () => {
       console.log('electron called ', Math.random());
       // @ts-ignore
       window.electron.onSyncData(SyncData);
+      console.log('IST Time:', new Date().toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' }));
     } else {
       console.error('window.electron is not available!');
     }
@@ -84,6 +85,8 @@ export const useCompanies = () => {
       window.electron.removeSyncDataListenerTallySalesOrder();
       // @ts-ignore
       window.electron.onTallySalesOrderSync(SyncOrder);
+      console.log('IST Time:', new Date().toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' }));
+
     } else {
       console.error('window.electron is not available for tally sales order!');
     }
@@ -662,6 +665,8 @@ export const useCompanies = () => {
             }
             // @ts-ignore
             window.electron.setAlterId4({ workspaceId: workspaceId });
+             // @ts-ignore
+            window.electron.setDate();
           });
       }
 
@@ -693,6 +698,8 @@ export const useCompanies = () => {
             }
             // @ts-ignore
             window.electron.setAlterId5({ workspaceId: workspaceId });
+              // @ts-ignore
+              window.electron.setDateVoucherProduct();
           });
       }
 

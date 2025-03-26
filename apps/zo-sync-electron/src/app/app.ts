@@ -741,15 +741,15 @@ export default class App {
           const savedPreferences = loadPreferences();
 
           if (
-            !savedPreferences?.TEMP_VOUCHER_PRODUCTS_ALTERID ||
-            !savedPreferences?.TEMP_VOUCHER_PRODUCTS_ALTERID[workspaceId] ||
-            savedPreferences?.TEMP_VOUCHER_PRODUCTS_ALTERID[workspaceId] <
+            !savedPreferences?.TEMP_VOUCHERS_CUSTOMERS_ALTERID ||
+            !savedPreferences?.TEMP_VOUCHERS_CUSTOMERS_ALTERID[workspaceId] ||
+            savedPreferences?.TEMP_VOUCHERS_CUSTOMERS_ALTERID[workspaceId] <
               latestAlterId
           ) {
             savePreferences({
               ...savedPreferences,
-              TEMP_VOUCHER_PRODUCTS_ALTERID: {
-                ...savedPreferences.TEMP_VOUCHER_PRODUCTS_ALTERID,
+              TEMP_VOUCHERS_CUSTOMERS_ALTERID: {
+                ...savedPreferences.TEMP_VOUCHERS_CUSTOMERS_ALTERID,
                 [workspaceId]: latestAlterId,
               },
             });
@@ -1318,6 +1318,36 @@ export default class App {
           },
         });
       }
+    });
+
+    ipcMain.handle('setDate', () => {
+      console.log('called setDate');
+      const savedPreferences = loadPreferences();
+
+      console.log('savedPreferences: ', savedPreferences);
+
+      savePreferences({
+        ...savedPreferences,
+        settings: {
+          ...savedPreferences.settings,
+          voucherCustomerStartDate: new Date().toISOString().split('T')[0].replace(/-/g, ''),
+        },
+      });
+    });
+
+    ipcMain.handle('setDateVoucherProduct', () => {
+      console.log('called setDateVoucherProduct');
+      const savedPreferences = loadPreferences();
+
+      console.log('savedPreferences: ', savedPreferences);
+
+      savePreferences({
+        ...savedPreferences,
+        settings: {
+          ...savedPreferences.settings,
+          voucherProductStartDate: new Date().toISOString().split('T')[0].replace(/-/g, ''),
+        },
+      });
     });
 
     let currentCronJob: CronJob | null = null;
