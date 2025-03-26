@@ -121,9 +121,30 @@ interface UIButtonType extends ButtonType {
 
 // Icons for button types
 const ButtonTypeIcons: Record<ButtonTypeEnum, React.ReactElement> = {
-  [ButtonTypeEnum.URL]: <DescriptionOutlinedIcon />,
-  [ButtonTypeEnum.FLOW]: <FeaturedPlayListOutlinedIcon />,
-  [ButtonTypeEnum.QUICK_REPLY]: <QuestionAnswerOutlinedIcon />,
+  [ButtonTypeEnum.URL]: (
+    <CustomSvg
+      svg={SHARED_SVGS.External_Link}
+      colors={{ fill: '#000000' }}
+      width={20}
+      height={20}
+    />
+  ),
+  [ButtonTypeEnum.FLOW]: (
+    <CustomSvg
+      svg={SHARED_SVGS.ListViewComp}
+      colors={{ fill: '#000000' }}
+      width={20}
+      height={20}
+    />
+  ),
+  [ButtonTypeEnum.QUICK_REPLY]: (
+    <CustomSvg
+      svg={SHARED_SVGS.ReplyComp}
+      colors={{ fill: '#000000' }}
+      width={20}
+      height={20}
+    />
+  ),
 };
 
 // Add reverse mapping utility
@@ -412,7 +433,7 @@ const SortableItem: React.FC<SortableItemProps> = ({
                     }}
                   >
                     {Object.values(ButtonURLSubTypeEnum).map((subType) => (
-                      <MenuItem key={subType} value={subType}>
+                      <MenuItem key={subType} value={subType} sx={{}}>
                         {ButtonURLSubTypeDisplayText[subType]}
                       </MenuItem>
                     ))}

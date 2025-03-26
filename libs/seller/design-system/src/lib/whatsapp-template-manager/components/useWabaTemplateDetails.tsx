@@ -176,7 +176,6 @@ export const useWabaTemplateDetails = ({
 
             if (type === ComponentTypeEnum.FOOTER) {
               cleanedComponent.text = text;
-              f;
             }
 
             if (type === ComponentTypeEnum.BUTTONS) {
