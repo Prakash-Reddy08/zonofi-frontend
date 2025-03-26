@@ -21,6 +21,7 @@ import {
   EmptyStateView,
   QuickLinksStackNavProps,
   SVGS,
+  ScreenWrapper,
   SmartFilter,
   SmartFilterRef,
   Strings,
@@ -209,9 +210,8 @@ export const CustomerSelectionScreen: React.FC<
 
   const numbersArray = Array.from({ length: 7 }, (_, index) => index + 1);
   return (
-    <View
-      style={[
-        globalStyles.flex1,
+    <ScreenWrapper
+      containerStyle={[
         { backgroundColor: colors['lightTheme'].homeScreen.backgroundColor },
       ]}
     >
@@ -313,6 +313,6 @@ export const CustomerSelectionScreen: React.FC<
           ListFilterKeys.OnboardingStatus,
         ]}
       />
-    </View>
+    </ScreenWrapper>
   );
 };
