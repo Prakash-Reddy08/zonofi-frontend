@@ -191,14 +191,14 @@ const VisitedCard = (props: VisitedCarsProps) => {
                     style={{
                       ...theme.fontConfig.semiBold,
                       fontSize: '12px',
-                      color: '#32A7E8',
-                      textDecoration: 'underline',
-                      cursor: 'pointer',
+                      // color: '#32A7E8',
+                      // textDecoration: 'underline',
+                      // cursor: 'pointer',
                     }}
                   >
                     {order.refOrderNumber}
                   </span>{' '}
-                  <img alt="navigation" src={SHARED_SVGS.Navigation} />{' '}
+                  {/* <img alt="navigation" src={SHARED_SVGS.Navigation} />{' '} */}
                   <span
                     style={{
                       ...theme.fontConfig.regular,
@@ -253,11 +253,11 @@ const VisitedCard = (props: VisitedCarsProps) => {
                     <GetString
                       text={payment.paymentRefCode}
                       fontSize="12px"
-                      fontColor="#32A7E8"
-                      showTextUnderLine={true}
-                      style={{ cursor: 'pointer' }}
+                      // fontColor="#32A7E8"
+                      // showTextUnderLine={true}
+                      // style={{ cursor: 'pointer' }}
                     />
-                    <img alt="navigation" src={SHARED_SVGS.Navigation} />
+                    {/* <img alt="navigation" src={SHARED_SVGS.Navigation} /> */}
                   </span>
                 </span>
               </div>
