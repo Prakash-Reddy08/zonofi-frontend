@@ -1522,6 +1522,5 @@ export interface ConfirmPaymentTransactionRequest {
   narration: string;
   invoices: {
     docNumber: string;
-    amount: number;
   }[];
 }

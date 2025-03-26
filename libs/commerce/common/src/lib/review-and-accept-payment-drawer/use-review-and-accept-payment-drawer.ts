@@ -14,7 +14,7 @@ import {
 import { useEffect, useMemo, useState } from 'react';
 import { ReviewAcceptFormData, SelectedInvoices } from './interface';
 import { usePublishMessage } from '@zonofi/chats-common';
-import { PaymentStatusCode } from '@zonofi/common';
+import { FileUploadOutput } from '@zonofi/common';
 import { Strings, getDocumentAsync, getFileSize } from '@zonofi/shared';
 
 export const useReviewAndAcceptPaymentDrawer = ({
@@ -34,6 +34,9 @@ export const useReviewAndAcceptPaymentDrawer = ({
   const [selectedInvoices, setSelectedInvoices] = useState<SelectedInvoices[]>(
     []
   );
+  const [uploadedFileDetails, setUploadedFileDetails] =
+    useState<FileUploadOutput>();
+  const [uploadError, setUploadError] = useState('');
   const [isPaymentProofOpen, setIsPaymentProofOpen] = useState<boolean>(false);
   const [formData, setFormData] = useState<ReviewAcceptFormData>({
     id: '',
@@ -108,7 +111,7 @@ export const useReviewAndAcceptPaymentDrawer = ({
       inviteId: formData?.inviteId,
       createdBy: formData?.createdBy,
       paymentDate: formData?.paymentDate,
-      amountPaid: formData?.amountPaid,
+      amountPaid: Number(formData?.amountPaid),
       currencyCode: formData?.currencyCode,
       paymentMode: formData?.paymentMode,
       paymentType: formData?.paymentType,
@@ -118,7 +121,6 @@ export const useReviewAndAcceptPaymentDrawer = ({
       invoices: selectedInvoices?.map((i) => {
         return {
           docNumber: i?.docNumber,
-          amount: i?.adjustedAmount,
         };
       }),
     });
@@ -209,6 +211,17 @@ export const useReviewAndAcceptPaymentDrawer = ({
     []
   );
 
+  const checkIfValidFile = (file: File) => {
+    if (!['application/pdf', 'image/jpeg', 'image/png'].includes(file.type)) {
+      return false;
+    }
+    const fileNameParts = file.name.split('.');
+    if (fileNameParts.length >= 2) return true;
+    const regex = /^(?=.*[0-9\s/-])[a-zA-Z0-9\s/-]+$/;
+    const valid = regex.test(fileNameParts[fileNameParts.length - 2]);
+    return valid;
+  };
+
   const onUpload = async () => {
     const result = await getDocumentAsync({
       type: '*',
@@ -216,21 +229,17 @@ export const useReviewAndAcceptPaymentDrawer = ({
     });
     if (result) {
       if (result.type === 'success' && result?.output) {
-        // setUploadedFileDetails(result?.output[0]);
-        // setMediafile({
-        //   fileSource: result?.output[0].uri,
-        //   contentType: result?.output[0]?.file?.type ?? '',
-        // });
+        setUploadedFileDetails(result?.output[0]);
 
-        // let file = result?.output[0];
-        // const fileSize = getFileSize(file.size);
-        // if (fileSize.size > 5 && fileSize.unit === 'mb') {
-        //   setUploadError(Strings.FILE_SIZE_EXCEEDED_ERROR);
-        // } else if (!checkIfValidFile(file?.file)) {
-        //   setUploadError(Strings.INVALID_LIMITED_FORMATS_ERROR);
-        // } else {
-        //   setUploadError('');
-        // }
+        let file = result?.output[0];
+        const fileSize = getFileSize(file.size);
+        if (fileSize.size > 5 && fileSize.unit === 'mb') {
+          setUploadError(Strings.FILE_SIZE_EXCEEDED_ERROR);
+        } else if (!checkIfValidFile(file?.file)) {
+          setUploadError(Strings.INVALID_LIMITED_FORMATS_ERROR);
+        } else {
+          setUploadError('');
+        }
       }
     }
   };
@@ -283,6 +292,17 @@ export const useReviewAndAcceptPaymentDrawer = ({
     }
   }, [confirmPaymentTransactionAPIResponse]);
 
+  useEffect(() => {
+    if (uploadedFileDetails?.file) {
+      setFormData((prevState) => {
+        return {
+          ...prevState,
+          url: URL.createObjectURL(uploadedFileDetails?.file),
+        };
+      });
+    }
+  }, [uploadedFileDetails]);
+
   return {
     formData,
     isLoading:
@@ -301,5 +321,6 @@ export const useReviewAndAcceptPaymentDrawer = ({
     getPaymentDetailsAPIResponse,
     fieldPaymentModeMapping,
     onUpload,
+    uploadError,
   };
 };
