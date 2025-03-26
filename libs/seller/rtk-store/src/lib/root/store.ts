@@ -8,7 +8,6 @@ import appReducer from './appReducer';
 import { inviteSlice } from '../invite';
 import { getAppVersion, updateAppVersion } from '../user-preference';
 import { TypedUseSelectorHook, useSelector } from 'react-redux';
-import { userPreferenceSlice } from '../user-preference';
 import { resetTableConfig, tableConfigSlice } from '../table-config';
 import { miscellaneousSlice } from '../miscellaneous';
 import { customersSlice } from '../customers';
@@ -26,7 +25,6 @@ const persistConfig = {
     userSlice.name,
     workspaceSlice.name,
     inviteSlice.name,
-    userPreferenceSlice.name,
     tableConfigSlice.name,
     miscellaneousSlice.name,
     customersSlice.name,
