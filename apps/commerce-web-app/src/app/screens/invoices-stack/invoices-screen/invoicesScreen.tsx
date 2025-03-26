@@ -569,6 +569,9 @@ export const InvoicesScreen: React.FC = () => {
               backgroundColor: '#ffffff',
               borderRadius: 4,
               overflow: 'hidden',
+              flex: 1,
+              display: 'flex',
+              flexDirection: 'column',
             }}
           >
             {invoicesResponse?.isFetching || searchEnterResponse?.isFetching ? (
