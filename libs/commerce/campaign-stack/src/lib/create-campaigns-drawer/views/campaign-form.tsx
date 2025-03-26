@@ -228,7 +228,7 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
         </div>
         <div className="campaign-form-card">
           <GetString text="Template Details" fontStyle="semibold" />
-          {campaignData.productView === 'LIST' && (
+          {(campaignData.productView === 'LIST' || campaignData.productView === 'CUSTOM') && (
             <>
               <GetString
                 text="Upload relevant campaign image*"

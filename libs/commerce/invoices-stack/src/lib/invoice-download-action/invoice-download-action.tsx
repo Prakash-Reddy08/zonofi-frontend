@@ -5,6 +5,7 @@ import {
   CheckListItem,
   CustomPopUp,
   CustomSvg,
+  SHARED_SVGS,
   ThemeContext,
   colors,
 } from '@zonofi/shared';
@@ -19,12 +20,20 @@ import {
 
 import { SVGS } from '@zonofi/commerce-design-system';
 import {
+  dispatch,
   getPrincipalWorkspaceDetails,
+  updateChatActionDrawer,
+  updateCurrentChannel,
   useAppSelector,
   useDownloadOrderInvoiceMutation,
 } from '@zonofi/seller-rtk-store';
 import { CustomFooter } from '@zonofi/commerce-design-system';
 import Icon from 'react-native-easy-icon';
+import { KebabMenu } from '@zonofi/zo-components';
+import { ChannelCustomType, useGetPaginatedThreadsList } from '@zonofi/chats-common';
+import { ChatActionType } from '@zonofi/common';
+import { Menu } from '@mui/material';
+import { InvoicesKebabMenu } from './invoices-kebab-menu';
 
 export interface SelectedInvoiceIds {
   id: string;
@@ -44,6 +53,7 @@ interface Props {
   isFooter?: boolean;
   selectedInvoiceIds: SelectedInvoiceIds[];
   fromDetails?: boolean;
+  onOpenSendPRDrawer?: () => void
 }
 
 enum DownloadType {
@@ -62,6 +72,7 @@ export const InvoiceDownloadAction: React.FC<Props> = ({
   isFooter = false,
   selectedInvoiceIds,
   fromDetails = false,
+  onOpenSendPRDrawer
 }) => {
   const { theme } = useContext(ThemeContext);
   const [highlight, setHighlight] = useState(false);
@@ -183,6 +194,25 @@ export const InvoiceDownloadAction: React.FC<Props> = ({
       });
   };
 
+  const kebabMenuOptions = [
+    {
+      text: 'Invoice Download',
+      icon: SVGS.DownloadBlue,
+      onClick: () => fetchDownload(),
+    },
+    {
+      text: 'Send Payment Request',
+      icon: SHARED_SVGS.SendArrowBlack,
+      onClick: (inviteId: string) => {
+        onOpenSendPRDrawer()
+        dispatch(updateChatActionDrawer({
+        open: true,
+        type: ChatActionType.SEND_INVOICES,
+      }))},
+    },
+  ];
+
+
   return isFooter ? (
     <CustomFooter
       left={
@@ -282,144 +312,7 @@ export const InvoiceDownloadAction: React.FC<Props> = ({
       top={'60%'}
     />
   ) : (
-    <TouchableOpacity disabled={fromDetails ? false : isDisable}>
-      <CustomPopUp
-        icon={
-          <View
-            style={[
-              styles.icon,
-              highlight
-                ? theme.filterButton.selected
-                : theme.filterButton.unselected,
-            ]}
-          >
-            {fromDetails ? (
-              downloadInvoiceResponse?.isLoading ? (
-                <ActivityIndicator color={colors.steelBlue.color} size={20} />
-              ) : (
-                <CustomSvg
-                  svg={SVGS.Download}
-                  colors={{
-                    fill: highlight
-                      ? theme.filter.highlight
-                      : theme.filter.highlight,
-                  }}
-                />
-              )
-            ) : (
-              <Image
-                source={{
-                  uri: isDisable ? SVGS.DownloadGrey : SVGS.DownloadBlue,
-                }}
-                style={[
-                  {
-                    height: 17,
-                    width: 17,
-                  },
-                ]}
-              />
-            )}
-          </View>
-        }
-        event={fromDetails ? 'hover' : 'click'}
-        onOpen={() => setHighlight(true)}
-        onClose={() => setHighlight(false)}
-        content={
-          <View
-            style={{
-              backgroundColor: theme.primary,
-              padding: 10,
-              width: 215,
-              paddingRight: 15,
-            }}
-          >
-            {fromDetails ? (
-              <>
-                <Text
-                  style={{
-                    color: '#808285',
-                    marginBottom: 10,
-                    letterSpacing: 2,
-                    fontSize: 16,
-                    ...theme.fontConfig.regular,
-                  }}
-                >
-                  Download
-                </Text>
-                {renderOptions()}
-                <TouchableOpacity
-                  onPress={() => fetchDownload()}
-                  style={{
-                    flexDirection: 'row',
-                    marginVertical: 12,
-                    alignItems: 'center',
-                  }}
-                >
-                  <Image
-                    source={{ uri: SVGS.DownloadBlue }}
-                    style={{
-                      width: 16,
-                      height: 16,
-                      marginRight: 6,
-                    }}
-                  />
-                  <Text
-                    style={{
-                      color: colors.steelBlue.color,
-                      fontSize: 16,
-                      fontFamily: theme.fontConfig.semiBold.fontFamily,
-                    }}
-                  >
-                    Invoice Summary
-                  </Text>
-                </TouchableOpacity>
-              </>
-            ) : (
-              <>
-                <Text
-                  style={{
-                    fontFamily: theme.fontConfig.semiBold.fontFamily,
-                    fontSize: 16,
-                    textAlign: 'left',
-                    paddingBottom: 10,
-                  }}
-                >
-                  Invoice Download
-                </Text>
-                {renderOptions()}
-                <Button
-                  isLoading={downloadInvoiceResponse.isLoading}
-                  onPress={() => fetchDownload()}
-                  disabled={downloadInvoiceResponse.isLoading}
-                  variant={'gradient'}
-                  text={'Download'}
-                  gradientColors={Object.values(theme.gradientFilter)}
-                  plainColor={theme.disabledButton.background}
-                  outerStyle={{ marginTop: 8 }}
-                  style={{
-                    padding: 6,
-                    borderRadius: 4,
-                    width: 132,
-                    alignSelf: 'flex-start',
-                    marginLeft: 5,
-                  }}
-                  textStyle={[
-                    {
-                      fontSize: 12,
-                      textAlign: 'center',
-                    },
-                    {
-                      fontFamily: theme.fontConfig.semiBold.fontFamily,
-                      color: colors.white.color,
-                    },
-                  ]}
-                />
-              </>
-            )}
-          </View>
-        }
-      />
-    </TouchableOpacity>
+    <InvoicesKebabMenu options={kebabMenuOptions}/>
   );
 };
 

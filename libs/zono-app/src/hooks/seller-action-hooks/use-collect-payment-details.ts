@@ -144,27 +144,28 @@ export const useCollectPaymentDetails = (
   }, []);
 
   useEffect(() => {
-    if (
-      fetchPaymentDetailsResponse.isSuccess &&
-      fetchPaymentDetailsResponse.data
-    ) {
-      setParsedPaymentDetails(fetchPaymentDetailsResponse.data);
+    const { isSuccess, isError, data } = fetchPaymentDetailsResponse;
+
+    if (isSuccess && data) {
+      setParsedPaymentDetails(data);
       setIsParsedSuccess(true);
 
-      const { paymentMode = '', paymentType = '' } =
-        fetchPaymentDetailsResponse.data;
+      const { paymentMode = '', paymentType = '' } = data;
       setSelectedPaymentMode(paymentMode);
+
       dispatch(
         updateExtraData({
           originalMode: paymentMode,
           paymentType,
         })
       );
-      setIsLoading(false);
-    } else if (fetchPaymentDetailsResponse.isError) {
-      setIsLoading(false);
+    }
+
+    if (isError) {
       errorToastMessage(Strings.SOMETHING_WENT_WRONG);
     }
+
+    setIsLoading(false);
   }, [fetchPaymentDetailsResponse]);
 
   const errorToastMessage = (message: string) => {
@@ -201,22 +202,33 @@ export const useCollectPaymentDetails = (
   }, [mediafile]);
 
   useEffect(() => {
-    if (
-      createPaymentTransactionResponse.isSuccess &&
-      createPaymentTransactionResponse.data
-    ) {
-      //@ts-ignore
+    const { isSuccess, isError, data, error } =
+      createPaymentTransactionResponse;
+
+    if (isSuccess && data) {
+      if (data?.msg) {
+        dispatch(
+          showToast({
+            type: ErrorVariants.DANGER,
+            message: data.msg,
+            canDisplay: true,
+            responseStatus: 'error',
+          })
+        );
+        return;
+      }
+
+      // @ts-ignore
       navigation.navigate(ZONOAPPROUTES.PAYMENT_CONFIRMATION_SCREEN, {
-        amount: formatToIndianCurrency(
-          createPaymentTransactionResponse.data.amountPaid
-        ),
+        amount: formatToIndianCurrency(data?.amountPaid),
         type: selectedPaymentMode,
       });
-    } else if (createPaymentTransactionResponse.isError) {
+    }
+
+    if (isError) {
       errorToastMessage(
-        //@ts-ignore
-        createPaymentTransactionResponse.error?.data?.message ||
-          Strings.SOMETHING_WENT_WRONG
+        // @ts-ignore
+        error?.data?.message || Strings.SOMETHING_WENT_WRONG
       );
     }
   }, [createPaymentTransactionResponse]);
@@ -256,22 +268,24 @@ export const useCollectPaymentDetails = (
 
   const onSuccess = (res: any) => {
     setIsLoading(false);
-    const isInvalidResponse = !res || isEmpty(res) || isNull(res);
-    setParsedPaymentDetails(
-      isInvalidResponse ? defaultParsedPaymentDetails : res
-    );
 
-    if (!isInvalidResponse) {
-      setIsParsedSuccess(true);
-      const { paymentMode = '', paymentType = '' } = res;
-      setSelectedPaymentMode(paymentMode);
-      dispatch(
-        updateExtraData({
-          originalMode: paymentMode,
-          paymentType,
-        })
-      );
+    if (!res || isEmpty(res) || isNull(res)) {
+      setParsedPaymentDetails(defaultParsedPaymentDetails);
+      return;
     }
+
+    setParsedPaymentDetails(res);
+    setIsParsedSuccess(true);
+
+    const { paymentMode = '', paymentType = '' } = res;
+    setSelectedPaymentMode(paymentMode);
+
+    dispatch(
+      updateExtraData({
+        originalMode: paymentMode,
+        paymentType,
+      })
+    );
   };
 
   const onError = () => {

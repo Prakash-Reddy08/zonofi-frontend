@@ -26,6 +26,7 @@ export interface UserAuthState {
     voucherStartDate: string | undefined;
     salesOrderDate: string | undefined;
     folderPath: string | undefined;
+    salesFolderPath: string | undefined;
     syncType: string | undefined;
     frequency: number | undefined;
     selectedErpType: string | undefined;
@@ -38,6 +39,12 @@ export interface UserAuthState {
     isSyncMaster: boolean;
     isSyncVoucher: boolean;
     isSalesOrder: boolean;
+    isSyncCustomer: boolean;
+    isSyncProducts: boolean;
+    isSyncPriceList: boolean;
+    isSyncInvoices: boolean;
+    isSyncLedger: boolean;
+    isAll: boolean;
     latestAuditLogDate:string | undefined;
   };
 }
@@ -70,6 +77,7 @@ export const initialUserAuthState: UserAuthState = {
     voucherStartDate: undefined,
     salesOrderDate: undefined,
     folderPath: undefined,
+    salesFolderPath: undefined,
     syncType: 'Manual Sync',
     frequency: 1,
     selectedErpType: undefined,
@@ -81,6 +89,12 @@ export const initialUserAuthState: UserAuthState = {
     batchSize: 5000,
     isSyncMaster: true,
     isSyncVoucher: true,
+    isSyncCustomer: false,
+    isSyncProducts: false,
+    isSyncPriceList: false,
+    isSyncInvoices: false,
+    isSyncLedger: false,
+    isAll: false,
     isSalesOrder: false,
     latestAuditLogDate: undefined,
   },

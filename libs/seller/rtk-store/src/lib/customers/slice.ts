@@ -67,6 +67,7 @@ export interface CustomersState {
   fieldError: FieldErrorStates;
   selectedCfasDivision: CfaData[];
   showLoaderState: LoaderStates;
+  hasDefaultCfas: boolean;
 }
 
 export const initialCustomerState: CustomersState = {
@@ -113,6 +114,7 @@ export const initialCustomerState: CustomersState = {
     physicalLoader: false,
     shippingLoader: false,
   },
+  hasDefaultCfas: false,
 };
 
 export const customersSlice = createSlice({
@@ -411,6 +413,9 @@ export const customersSlice = createSlice({
         state.showLoaderState[action.payload.key] = action.payload.value;
       }
     },
+    updateHasDefaultCfas(state, action: PayloadAction<boolean>) {
+      state.hasDefaultCfas = action.payload;
+    },
   },
   extraReducers: (builder) => {
     builder.addMatcher(
@@ -457,6 +462,7 @@ export const {
   clearErrorMessage,
   updateSelectedCfaDivisionDetails,
   updateShowLoaderState,
+  updateHasDefaultCfas,
 } = customersSlice.actions;
 
 export const getCustomersSliceState = (rootState: RootState): CustomersState =>
@@ -515,4 +521,9 @@ export const getSelectedCfaDivision = createSelector(
 export const getCustomerLoaderState = createSelector(
   getCustomersSliceState,
   (state) => state.showLoaderState
+);
+
+export const getCustomerHasDefaultCfas = createSelector(
+  getCustomersSliceState,
+  (state) => state.hasDefaultCfas
 );

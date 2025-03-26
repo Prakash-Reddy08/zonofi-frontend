@@ -268,34 +268,44 @@ export const useCompanies = () => {
 
   const SyncOrder = async (): Promise<void> => {
     try {
+      if (!config.isSalesOrder) {
+        toast.warning(
+          'Please select a sales order to export data on the settings!',
+          { position: 'top-right' }
+        );
+        return;
+      }
       console.log('Starting order synchronization...');
-  
+
       if (!config?.port) return;
-  
+
       setLoading(true);
       const hostname = config?.ipAddress
         ? `http://${config.ipAddress}:${config.port}`
         : `http://localhost:${config?.port}`;
-  
+
+      const salesOrderDate = config.salesOrderDate;
+      const epochTime = new Date(salesOrderDate).getTime() / 1000;
+      console.log('epouchDate', epochTime);
       const response: any = await salesOrderApi({
         params: {
           sellerWorkspaceId: SellerworkspaceId,
-          timestamp: config.latestAuditLogDate ?? config.salesOrderDate,
+          timestamp: epochTime,
         },
       }).unwrap();
-  
+
       const auditTimestamps = response.map(
         (order: any) => Number(order?.auditLogData?.auditLogTimestamp) || 0
       );
-  
+
       const latestTimestamp = Math.max(...auditTimestamps);
       const latestDate =
-        latestTimestamp > 0
-          ? new Date(latestTimestamp).toISOString().split('T')[0]
-          : null;
-  
+      latestTimestamp > 0
+      ? new Date(latestTimestamp).toISOString().replace('T', ' ').split('.')[0]
+      : null;    
+
       console.log('Latest Audit Log Date:', latestDate);
-  
+
       // @ts-ignore
       window.electron?.getPreferences()?.then((pref) => {
         // @ts-ignore
@@ -307,60 +317,67 @@ export const useCompanies = () => {
           },
         });
       });
-  
+
       let updatedJson = [...response];
-  
+
       for (const order of response) {
         if (order.state === 'Cancelled') {
-  
-          console.log('Checking cancelled order fromDate:', order?.date, 'toDate:', order?.date);
-  
-          const xmlRequestData = getTallySalesOrderVoucher(order?.date, order?.date);
+          console.log(
+            'Checking cancelled order fromDate:',
+            order?.date,
+            'toDate:',
+            order?.date
+          );
+
+          const xmlRequestData = getTallySalesOrderVoucher(order?.date);
           // if (!xmlRequestData) continue;
-  
+
           console.log('Fetching Tally Sales Order Voucher...');
           // @ts-ignore
-          const tallyResponse = await window.electron.getTallySalesOrderVoucher({
-            hostname,
-            xmlReqData: xmlRequestData,
-          });
-  
+          const tallyResponse = await window.electron.getTallySalesOrderVoucher(
+            {
+              hostname,
+              xmlReqData: xmlRequestData,
+            }
+          );
+
           console.log('Tally Response:', tallyResponse);
-  
+
           const referenceValues: string[] =
-            tallyResponse?.match(/<REFERENCE>(.*?)<\/REFERENCE>/g)?.map(
-              (match) => match.replace(/<\/?REFERENCE>/g, '')
-            ) || [];
-  
+            tallyResponse
+              ?.match(/<REFERENCE>(.*?)<\/REFERENCE>/g)
+              ?.map((match) => match.replace(/<\/?REFERENCE>/g, '')) || [];
+
           console.log('Extracted References:', referenceValues);
-  
+
           if (!referenceValues.includes(order.refOrderNumber)) {
-            updatedJson = updatedJson.filter((o) => o.refOrderNumber !== order.refOrderNumber);
+            updatedJson = updatedJson.filter(
+              (o) => o.refOrderNumber !== order.refOrderNumber
+            );
           }
-        } 
+        }
       }
-  
+
       console.log('Final Updated JSON:', updatedJson);
-  
+
       const finalXmlRequest = getTallySalesOrderInsert(updatedJson);
       if (!finalXmlRequest) {
         console.error('Invalid XML request data');
         return;
       }
-  
-      console.log('Sending final XML request...',finalXmlRequest);
+
+      console.log('Sending final XML request...', finalXmlRequest);
       // @ts-ignore
       const orderResponse = await window.electron.gettallySalesOrderInsert({
         hostname,
         xmlReqData: finalXmlRequest,
       });
-  
+
       console.log('Tally Sales Order Insert Response:', orderResponse);
     } catch (error) {
       console.error('Error in SyncOrder:', error);
     }
   };
-  
 
   const SyncData = async () => {
     setIsSyncing(true);
@@ -436,9 +453,9 @@ export const useCompanies = () => {
       if (!isNull(combinedXmlDataVouchers)) {
         uploadVoucherDataCallback(combinedXmlDataVouchers);
       }
-      if (config?.isSalesOrder === true) {
-        await SyncOrder();
-      }
+      // if (config?.isSalesOrder === true) {
+      //   await SyncOrder();
+      // }
     } catch (error) {
       console.error('Error in API calls or combining XML data: ', error);
     } finally {

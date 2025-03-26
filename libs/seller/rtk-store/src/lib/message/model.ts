@@ -264,6 +264,8 @@ export interface ActionDrawer {
   msgEnvolope?: MessageEnvelope;
   campaignId?: string;
   orderStatus?: string;
+  timestamp?: string | number;
+  msgId?: string;
 }
 
 export interface BotMessage {

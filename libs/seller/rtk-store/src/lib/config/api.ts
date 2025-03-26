@@ -95,7 +95,26 @@ export const configApi = Api.injectEndpoints({
         };
       },
     }),
-
+    searchTemplate: builder.mutation<any, any>({
+      query(arg) {
+        const { sellerWorkspaceId, payload } = arg;
+        return {
+          url: `hub/orgs/api/whatsapp-config/templates/list/${sellerWorkspaceId}?sellerWorkspaceId=${sellerWorkspaceId}`,
+          body: payload,
+          method: 'POST',
+        };
+      },
+    }),
+    deleteTemplate: builder.mutation<any, any>({
+      query(arg) {
+        const { sellerWorkspaceId, payload } = arg;
+        return {
+          url: `hub/orgs/api/whatsapp-config/templates/delete/${sellerWorkspaceId}?sellerWorkspaceId=${sellerWorkspaceId}`,
+          body: payload,
+          method: 'POST',
+        };
+      },
+    }),
     templateCustom: builder.mutation<any, any>({
       query(arg) {
         const { sellerWorkspaceId, payload } = arg;
@@ -119,4 +138,6 @@ export const {
   useLazyGetConfigSchemaQuery,
   useTemplatListMutation,
   useTemplateCustomMutation,
+  useDeleteTemplateMutation,
+  useSearchTemplateMutation,
 } = configApi;

@@ -15,8 +15,11 @@ export const ReplyView: React.FC<MessageTemplateProps> = ({
   envelope,
   replyData,
   scrollToItem = () => {},
+  key,
+  msgId = "",
+  showGroupMessages = false
 }) => {
-  const { variant, userName, userNameColor, template, msgId } =
+  const { variant, userName, userNameColor, template} =
     useGetMessageData(envelope);
 
   const renderedComponents = useRenderComponent(
@@ -32,16 +35,32 @@ export const ReplyView: React.FC<MessageTemplateProps> = ({
     replyName = `+${firstTwo} ${remaining}`;
   }
 
-
   return (
     <div
       className="reply-view"
       style={{ borderLeftColor: userNameColor }}
-      onClick={() => scrollToItem(msgId)}
+      onClick={() => {
+        console.log(
+          'msgId : ',
+          msgId,
+          ' GroupMessageEnvelope: ',
+          envelope,
+          'replyData : ',
+          replyData
+        );
+        return scrollToItem(showGroupMessages ? replyData?.id : msgId);
+      }}
     >
       {replyData?.body ? (
         <>
-          <div style={{display: 'flex', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between'}}>
+          <div
+            style={{
+              display: 'flex',
+              flexDirection: 'row',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+            }}
+          >
             <div
               className="comms-font-size-small"
               style={{ ...chatStyles.fontSemiBold12, color: userNameColor }}

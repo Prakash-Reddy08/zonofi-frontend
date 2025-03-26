@@ -23,7 +23,7 @@ import React from 'react';
 import { RefreshControl, View } from 'react-native';
 import { Divider } from 'react-native-paper';
 import { QuickLinksStackNavProps } from '@zonofi/zono-app';
-import { getTodayClockInData, useAppSelector } from '@zonofi/seller-rtk-store';
+import { getCurrentTripId, useAppSelector } from '@zonofi/seller-rtk-store';
 
 export const AttendanceScreen: React.FC<
   QuickLinksStackNavProps<'AttendanceScreen'>
@@ -35,15 +35,7 @@ export const AttendanceScreen: React.FC<
   const [openDateRange, setOpenDateRange] = React.useState(false);
   const [refreshing, setRefreshing] = React.useState(false);
   const clockinRef = React.useRef<BottomSheetModal>(null);
-  const todayClockinData = useAppSelector(getTodayClockInData);
-  const isClockOut = React.useMemo(() => {
-    if (todayClockinData.clockIn) {
-      return !!todayClockinData.clockOut;
-    }
-
-    return true;
-  }, [todayClockinData]);
-
+  const isClockOut = !!useAppSelector(getCurrentTripId)
   const { data, isLoading, totalRecords } = useGetAttendanceHistory({
     dateRange,
     isRefetch: refreshing,
@@ -161,7 +153,7 @@ export const AttendanceScreen: React.FC<
       />
       <SalesClockInNOutModal
         ref={clockinRef}
-        isClockOutType={!isClockOut}
+        isClockOutType={isClockOut}
         onSuccess={onRefresh}
       />
     </View>

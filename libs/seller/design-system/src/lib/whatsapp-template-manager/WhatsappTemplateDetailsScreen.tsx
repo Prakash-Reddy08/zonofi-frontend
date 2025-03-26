@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import './whatsapp-templates-details.scss';
 import { WabaTemplatesDetailsHeader } from './components/WabaTemplateDetailsHeader';
 import { WabaTemplatesDetailsInformation } from './components/WabaTemplateDetailsInformation';
@@ -7,15 +7,33 @@ import {
   AllInclusiveTable,
   LinearGradientCard,
   SHARED_SVGS,
+  TableSkeleton,
 } from '@zonofi/shared';
 import { AppliedSmartFilterView } from '../applied-smart-filter-view/applied-smart-filter-view';
 import { useWhatsappTemplate } from './components/useWhatsappTemplate';
-import { color, fontSize } from '@mui/system';
 import { WabaTemplateDetails } from './components/WabaTemplateDetails';
+import { Toast, ToastType } from '../toast/toast';
+import {
+  dispatch,
+  getSearchKey,
+  updateSearchKey,
+  useAppSelector,
+  ListInputItemOptions,
+} from '@zonofi/seller-rtk-store';
+import { TemplateSearchCard } from '../template-search-card/template-search-card';
+import { FetchBaseQueryError } from '@reduxjs/toolkit/dist/query';
+
+export interface TostMsg {
+  toast: boolean;
+  toastType: ToastType;
+  msg: string;
+  title: string;
+  extraComponents?: JSX.Element | null;
+}
 
 export const WhatsappTemplateDetailsScreen: React.FC = () => {
-  const [selectedTab, setSelectedTab] = useState(0);
   const tabs = ['Default Templates', 'Custom Templates'];
+  const searchText = useAppSelector(getSearchKey);
 
   const {
     getRowData,
@@ -24,7 +42,33 @@ export const WhatsappTemplateDetailsScreen: React.FC = () => {
     setWhatsappTemplateDrawer,
     wabaTemplateList,
     initialJson,
+    setInitialJson,
+    pageNo,
+    setPageNo,
+    pageSize,
+    setPageSize,
+    getTemplateListDataResponse,
+    deleteTemplateApiResponse,
+    searchTemplateApiResponse,
+    selectedTab,
+    setSelectedTab,
+    templateDetails,
+    setTemplateDetails,
+    handleGetTemplateList,
+    templateCustom,
+    templateCustomResponse,
+    getStatusLabel,
+    getColor,
+    workspaceId,
+    searchTemplateApi,
+    id,
+    updatedDate,
+    navgiteToWhatsapp,
+    tableData,
+    setTableData,
   } = useWhatsappTemplate();
+
+  console.log('Initial Json : ', initialJson);
 
   // useEffect(() => {
   //   const timer = setTimeout(() => {
@@ -33,12 +77,86 @@ export const WhatsappTemplateDetailsScreen: React.FC = () => {
 
   //   return () => clearTimeout(timer); // Cleanup to prevent memory leaks
   // }, []);
+  const [toastMsg, setToastMsg] = useState<TostMsg>({
+    toast: false,
+    toastType: ToastType.WARNING,
+    title: '',
+    msg: '',
+    extraComponents: null,
+  });
 
+  const [showSearchCard, setShowSearchCard] = useState<boolean>(false);
+  const [isSearchShow, setIsSearchShow] = useState(false);
+  const [prevTab, setPrevTab] = useState(selectedTab);
+  const [isTabSwitching, setIsTabSwitching] = useState(false);
+  // const [templateListData, setTemplateListData] = useState([]);
+
+  const getTemplatesSearchList = async (eventType) => {
+    if (eventType === 'searchTerm') {
+      await searchTemplateApi({
+        sellerWorkspaceId: workspaceId,
+        payload: {
+          wabaId: id,
+          platformFlag: selectedTab === 0 ? true : false,
+          sellerWorkSpaceId: workspaceId,
+          pageNo: pageNo,
+          pageSize: 300,
+          searchKey: searchText || '',
+        },
+      });
+    } else {
+      setIsSearchShow(false);
+    }
+  };
+
+  const renderSearchCard = (item: any) => {
+    return (
+      <TemplateSearchCard
+        selectedTab={selectedTab}
+        updatedDate={updatedDate}
+        navigateToWhatsapp={navgiteToWhatsapp}
+        whatsappTemplateDrawer={whatsappTemplateDrawer}
+        setWhatsappTemplateDrawer={setWhatsappTemplateDrawer}
+        templateDetails={item?.templateDetails || item?.templateBody}
+        setInitialJson={setInitialJson}
+        templateName={
+          item?.templateName ||
+          item?.templateDetails?.name ||
+          item?.templateBody?.name
+        }
+        templateCategory={
+          item?.category ||
+          item?.tempmateDetails?.category ||
+          item?.templateBody?.category
+        }
+        templateStatus={
+          getStatusLabel(item?.status) ||
+          getStatusLabel(item?.templateDetails?.status)
+        }
+        bgColor={
+          getColor(
+            getStatusLabel(item?.templateDetails?.status || item?.status)
+          ).bgColor
+        }
+        fontColor={
+          getColor(
+            getStatusLabel(item?.templateDetails?.status || item?.status)
+          ).fontColor
+        }
+        enableDivider={true}
+      />
+    );
+  };
+
+  const handleKeyEnter = () => {
+    setShowSearchCard(false);
+  };
   const CreateTemplate = () => {
     return (
       <div
         className="whatsapp-add-template"
         onClick={() => {
+          setInitialJson({});
           setWhatsappTemplateDrawer({
             open: true,
             screen: 'add',
@@ -55,71 +173,222 @@ export const WhatsappTemplateDetailsScreen: React.FC = () => {
       </div>
     );
   };
-  return (
-    <div className="waba-templates-details">
-      <WabaTemplatesDetailsHeader wabaTemplateList={wabaTemplateList} />
-      <WabaTemplatesDetailsInformation wabaTemplateList={wabaTemplateList} />
 
-      <LinearGradientCard
-        cardStyle={{
-          marginTop: 12,
-          borderRadius: 4,
-          flex: 1,
-          zIndex: 1,
-        }}
-      >
-        <div style={{ paddingRight: 16, paddingLeft: 16 }}>
-          <CustomHeader
-            left={['tabs']}
-            right={[
-              'search',
-              'filter',
-              'columns',
-              'calendar',
-              'other',
-              'pagination',
-            ]}
-            tabs={{
-              setSelectedTab: setSelectedTab,
-              selectedTab: selectedTab,
-              tabContent: tabs,
-              // tabStyles: selectedTab
-              //   ? { backgroundColor: '#32A7E8', color: 'white' }
-              //   : { backgroundColor: 'transparent', color: 'black' },
-            }}
-            filter={{
-              stringInputItemOptions: [],
-            }}
-            pagination={{
-              startRecord: 0,
-              endRecord: 0,
-              totalRecords: 0,
-              pageNo: 1,
-              setPageNo: () => {},
-              lastPage: 1,
-            }}
-            extraJSXElements={[<CreateTemplate />]}
-          />
-          <AppliedSmartFilterView />
-          <div className="waba-templates-details-table-wrapper">
-            <AllInclusiveTable
-              columns={columns}
-              data={getRowData() || []}
-              overrideCellWidth={true}
-              customStyles={{
-                borderTop: '1px solid #EEEFF2',
-                borderBottom: '1px solid #EEEFF2',
+  const handleError = (error: FetchBaseQueryError, title: string) => {
+    if (error.status === 400) {
+      setToastMsg({
+        toast: true,
+        toastType: ToastType.ERROR,
+        msg:
+          (error.data as any)?.message?.message ||
+          (error.data as any)?.message ||
+          '',
+        title,
+      });
+    } else if (error.status === 500) {
+      setToastMsg({
+        toast: true,
+        toastType: ToastType.ERROR,
+        msg: (error.data as any)?.message?.message || 'Internal Server Error !',
+        title,
+      });
+    }
+    setTimeout(() => {
+      setToastMsg({
+        toast: false,
+        toastType: ToastType.ERROR,
+        title: '',
+        msg: '',
+      });
+    }, 6000);
+  };
+
+  useEffect(() => {
+    if (getTemplateListDataResponse?.error as FetchBaseQueryError) {
+      handleError(
+        getTemplateListDataResponse.error as FetchBaseQueryError,
+        'GET Request Error!'
+      );
+    }
+  }, [getTemplateListDataResponse]);
+
+  useEffect(() => {
+    if (templateCustomResponse?.error as FetchBaseQueryError) {
+      handleError(
+        templateCustomResponse.error as FetchBaseQueryError,
+        'Update Error!'
+      );
+    }
+  }, [templateCustomResponse]);
+
+  useEffect(() => {
+    if (searchTemplateApiResponse?.error as FetchBaseQueryError) {
+      handleError(
+        searchTemplateApiResponse.error as FetchBaseQueryError,
+        'Invalid SearchKey'
+      );
+    }
+  }, [searchTemplateApiResponse]);
+
+  useEffect(() => {
+    if (deleteTemplateApiResponse?.error as FetchBaseQueryError) {
+      handleError(
+        deleteTemplateApiResponse.error as FetchBaseQueryError,
+        'Failed To Delete'
+      );
+    }
+  }, [deleteTemplateApiResponse]);
+
+  useEffect(() => {
+    if (searchText && searchText?.length > 2) {
+      console.log('Search Text : ', searchText);
+      setShowSearchCard(true);
+      getTemplatesSearchList('searchTerm');
+      // console.log('templateData = ', templateListData);
+    }
+    if (searchText?.length === 0) {
+      setIsSearchShow(false);
+    }
+  }, [searchText]);
+
+  useEffect(() => {
+    // If tab changed, set flag to show skeleton
+    if (prevTab !== selectedTab) {
+      setIsTabSwitching(true);
+      setPrevTab(selectedTab);
+    }
+  }, [selectedTab]);
+
+  useEffect(() => {
+    // Updating table data once API response is received
+    if (!getTemplateListDataResponse.isLoading) {
+      setIsTabSwitching(false); // Stop showing skeleton after data loads
+    }
+  }, [wabaTemplateList, getTemplateListDataResponse.isLoading]);
+
+  return (
+    <>
+      <div className="waba-templates-details">
+        <WabaTemplatesDetailsHeader wabaTemplateList={wabaTemplateList} />
+        <WabaTemplatesDetailsInformation wabaTemplateList={wabaTemplateList} />
+
+        <LinearGradientCard
+          cardStyle={{
+            marginTop: 12,
+            borderRadius: 4,
+            flex: 1,
+            zIndex: 1,
+          }}
+        >
+          <div style={{ paddingRight: 16, paddingLeft: 16 }}>
+            <CustomHeader
+              left={['tabs']}
+              right={[
+                'search',
+                'filter',
+                'refresh',
+                'columns',
+                'calendar',
+                'other',
+                'pagination',
+              ]}
+              tabs={{
+                setSelectedTab: setSelectedTab,
+                selectedTab: selectedTab,
+                tabContent: tabs,
+                tabStyles: selectedTab
+                  ? {
+                      backgroundColor: '#32A7E8 !important',
+                      color: 'white !important',
+                    }
+                  : {
+                      backgroundColor: 'transparent !important',
+                      color: 'black !important',
+                    },
               }}
-              wrapperClassName={'fixActionColumn'}
+              filter={{
+                listInputItemOptions: [
+                  ListInputItemOptions.TemplateStatus,
+                  ListInputItemOptions.Language,
+                  ListInputItemOptions.TemplateCategory,
+                ],
+                stringInputItemOptions: [],
+              }}
+              pagination={{
+                startRecord:
+                  getTemplateListDataResponse?.data?.pagination?.startRecord ||
+                  0,
+                endRecord:
+                  getTemplateListDataResponse?.data?.pagination?.endRecord || 0,
+                totalRecords:
+                  getTemplateListDataResponse?.data?.pagination?.total || 0,
+                setPageNo: setPageNo,
+                pageNo: pageNo,
+                lastPage: Math.ceil(
+                  (getTemplateListDataResponse?.data?.pagination?.total || 0) /
+                    pageSize
+                ),
+                setPageSize: setPageSize,
+                pageSize: pageSize,
+              }}
+              search={{
+                renderSearchCard: renderSearchCard,
+                handleKeyEnter: handleKeyEnter,
+                showSearchCard: showSearchCard,
+                searchData: searchTemplateApiResponse?.data?.wabaTemplates
+                  ? searchTemplateApiResponse?.data?.wabaTemplates
+                  : [],
+                isLoading: searchTemplateApiResponse?.isLoading,
+                onCancelSearch: () => dispatch(updateSearchKey('')),
+                placeholderText:
+                  'Search by Template name, Template Category, Template Status',
+              }}
+              extraJSXElements={selectedTab ? [<CreateTemplate />] : []}
             />
           </div>
-        </div>
-      </LinearGradientCard>
-      <WabaTemplateDetails
-        whatsappTemplateDrawer={whatsappTemplateDrawer}
-        setWhatsappTemplateDrawer={setWhatsappTemplateDrawer}
-        initialJson={initialJson}
+          <AppliedSmartFilterView />
+          <div className="waba-templates-details-table-wrapper">
+            {getTemplateListDataResponse.isLoading &&
+            (tableData.length === 0 || isTabSwitching) ? (
+              <div style={{ flex: 1, display: 'flex' }}>
+                <TableSkeleton columnCount={5} />
+              </div>
+            ) : (
+              <AllInclusiveTable
+                columns={columns}
+                data={tableData || []}
+                overrideCellWidth={true}
+                customStyles={{
+                  borderTop: '1px solid #EEEFF2',
+                  borderBottom: '1px solid #EEEFF2',
+                }}
+                wrapperClassName={'fixTemplateActionColumn'}
+              />
+            )}
+          </div>
+        </LinearGradientCard>
+        <WabaTemplateDetails
+          whatsappTemplateDrawer={whatsappTemplateDrawer}
+          setWhatsappTemplateDrawer={setWhatsappTemplateDrawer}
+          initialJson={initialJson}
+          templateDetails={templateDetails}
+          setTemplateDetails={setTemplateDetails}
+          handleGetTemplateList={handleGetTemplateList}
+          templateCustom={templateCustom}
+          templateCustomResponse={templateCustomResponse}
+          updatedDate={updatedDate}
+        />
+      </div>
+      <Toast
+        open={toastMsg.toast}
+        setToast={() =>
+          setToastMsg({ ...toastMsg, title: '', msg: '', toast: false })
+        }
+        title={toastMsg.title}
+        description={toastMsg.msg}
+        toastType={toastMsg.toastType}
+        extraComponents={toastMsg.extraComponents}
       />
-    </div>
+    </>
   );
 };

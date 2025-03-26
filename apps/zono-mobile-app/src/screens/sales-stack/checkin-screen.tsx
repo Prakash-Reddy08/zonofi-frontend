@@ -4,6 +4,7 @@ import {
   dispatch,
   getCurrentChannel,
   getCurrentTrip,
+  getFieldAutomationConfig,
   updateCurrentChannel,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
@@ -17,7 +18,7 @@ import {
   Strings,
   TopHeader,
 } from '@zonofi/zono-app';
-import React, { useCallback, useRef } from 'react';
+import React, { useCallback, useMemo, useRef } from 'react';
 import { View } from 'react-native';
 
 export const CheckinScreen: React.FC<SalesStackNavProps<'CheckinScreen'>> = ({
@@ -25,8 +26,15 @@ export const CheckinScreen: React.FC<SalesStackNavProps<'CheckinScreen'>> = ({
 }) => {
   const trip = useAppSelector(getCurrentTrip);
   const currentChannel = useAppSelector(getCurrentChannel);
+  const { enableTripStockEntry } =
+    useAppSelector(getFieldAutomationConfig) || {};
 
   const restrictCheckinRef = useRef<BottomSheetModal>(null);
+
+  const restrictCheckin = useMemo(
+    () => !trip.tripId || (enableTripStockEntry && !trip.stock.length),
+    [enableTripStockEntry, trip.stock.length, trip.tripId]
+  );
 
   const handleGoBack = () => {
     navigation.canGoBack() && navigation.goBack();
@@ -35,15 +43,15 @@ export const CheckinScreen: React.FC<SalesStackNavProps<'CheckinScreen'>> = ({
 
   useFocusEffect(
     useCallback(() => {
-      if (!trip.tripId || !trip.stock.length) {
+      if (restrictCheckin) {
         restrictCheckinRef.current?.present();
       }
-    }, [trip])
+    }, [restrictCheckin])
   );
 
   return (
     <>
-      {trip.tripId && (
+      {!restrictCheckin && (
         <View
           style={[
             globalStyles.flex1,

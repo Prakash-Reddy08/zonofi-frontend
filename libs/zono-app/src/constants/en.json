@@ -1249,6 +1249,11 @@
   "CREATE": "create",
   "PARSING_FAILED": "Parsing Failed",
   "BUYER_LOCATION": "Buyer Location",
-  "CHECKOUT_AT_X": "Check Out at X"
-
+  "CHECKOUT_AT_X": "Check Out at X",
+  "INVOICE_SENT_REQUEST": "INVOICES SENT FOR PAYMENT REQUEST",
+  "REVIEW_INVOICE": "Review Invoice",
+  "REVIEW_PAYMENT": "Review Payment",
+  "REJECT": "Reject",
+  "ACTIVITY_DOWNLOAD": "Activity Download",
+  "SHARE_ACTIVITY_SUMMARY": "Share Activity Summary"
 }

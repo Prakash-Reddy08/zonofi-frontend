@@ -30,75 +30,76 @@ const messageDate = (timetoken: string) => {
 const getErrorMessage = (
   errorObj: Record<string, { uuid: string; actionTimetoken: string | number }[]>
 ) => {
+  if (!errorObj || Object.keys(errorObj)?.length === 0) return 'Error';
   const key = Object.keys(errorObj)[0];
-  const errorMessage = key.split('|')[1].trim();
-  return errorMessage.slice(0, -1);
+  const errorMessage = key?.split('|')[1]?.trim();
+  return errorMessage?.slice(0, -1) || 'Error';
 };
 
 export const MessageInfoScreen: React.FC<
   ThreadsStackNavProps<'MessageInfoScreen'>
 > = ({ navigation, route }) => {
   const { msgEnvolope } = route?.params ?? {};
-  const {
-    actions: { failure, status },
-    timetoken,
-  } = msgEnvolope;
+  const { actions = {}, timetoken = '' } = msgEnvolope;
+  const { failure = {}, status = {} } = actions;
+
   const msgTime = messageDate(String(timetoken));
 
-  const messageStatus = failure
-    ? [
-        {
-          id: 0,
-          title: getErrorMessage(failure),
-          icon: <SVGS.ThreadWarning />,
-          value: '',
-          first: true,
-          last: true,
-          textColor: colors['lightTheme'].red70Opacity,
-          iconBackgroundColor: 'transparent',
-        },
-      ]
-    : [
-        {
-          id: 0,
-          title: Strings.SEEN,
-          icon: <SVGS.DoubleTickBlue height={15} width={17} />,
-          value: getMetricValue(status?.MESSAGE_SEEN?.length),
-          first: true,
-          textColor: undefined,
-          iconBackgroundColor: undefined,
-        },
-        {
-          id: 1,
-          title: Strings.DELIVERED,
-          icon: <SVGS.DoubleTick height={15} width={17} />,
-          value:
-            !status?.MESSAGE_DELIVERED ||
-            status?.MESSAGE_DELIVERED?.length === 0
-              ? getMetricValue(status?.MESSAGE_SEEN?.length)
-              : getMetricValue(status?.MESSAGE_DELIVERED?.length),
-          textColor: undefined,
-          iconBackgroundColor: undefined,
-        },
-        {
-          id: 2,
-          title: Strings.SENT,
-          icon: <SVGS.TickBlack height={25} width={25} />,
-          value: getMetricValue(status?.MESSAGE_SENT?.length),
-          last: false,
-          textColor: undefined,
-          iconBackgroundColor: undefined,
-        },
-        {
-          id: 2,
-          title: Strings.ORDER_AND_SUBMITTED,
-          icon: <SVGS.TickBlack height={25} width={25} />,
-          value: getMetricValue(status?.SubmittedByCustomer?.length),
-          last: true,
-          textColor: undefined,
-          iconBackgroundColor: undefined,
-        },
-      ];
+  const messageStatus =
+    Object.keys(failure)?.length > 0
+      ? [
+          {
+            id: 0,
+            title: getErrorMessage(failure),
+            icon: <SVGS.ThreadWarning />,
+            value: '',
+            first: true,
+            last: true,
+            textColor: colors['lightTheme'].red70Opacity,
+            iconBackgroundColor: 'transparent',
+          },
+        ]
+      : [
+          {
+            id: 0,
+            title: Strings.SEEN,
+            icon: <SVGS.DoubleTickBlue height={15} width={17} />,
+            value: getMetricValue(status?.MESSAGE_SEEN?.length),
+            first: true,
+            textColor: undefined,
+            iconBackgroundColor: undefined,
+          },
+          {
+            id: 1,
+            title: Strings.DELIVERED,
+            icon: <SVGS.DoubleTick height={15} width={17} />,
+            value:
+              !status?.MESSAGE_DELIVERED ||
+              status?.MESSAGE_DELIVERED?.length === 0
+                ? getMetricValue(status?.MESSAGE_SEEN?.length)
+                : getMetricValue(status?.MESSAGE_DELIVERED?.length),
+            textColor: undefined,
+            iconBackgroundColor: undefined,
+          },
+          {
+            id: 2,
+            title: Strings.SENT,
+            icon: <SVGS.TickBlack height={25} width={25} />,
+            value: getMetricValue(status?.MESSAGE_SENT?.length),
+            last: false,
+            textColor: undefined,
+            iconBackgroundColor: undefined,
+          },
+          {
+            id: 3,
+            title: Strings.ORDER_AND_SUBMITTED,
+            icon: <SVGS.TickBlack height={25} width={25} />,
+            value: getMetricValue(status?.SubmittedByCustomer?.length),
+            last: true,
+            textColor: undefined,
+            iconBackgroundColor: undefined,
+          },
+        ];
 
   return (
     <View
@@ -173,6 +174,7 @@ export const MessageInfoScreen: React.FC<
                         color:
                           item?.textColor ||
                           colors['lightTheme'].secondaryBlack,
+                        maxWidth: ACTUAL_WIDTH * 0.7,
                       },
                     ]}
                   >

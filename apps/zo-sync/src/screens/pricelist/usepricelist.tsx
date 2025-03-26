@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import './priceList.scss';
+import './pricelist.scss';
 import {
   getSelectedErpType,
   getUserData,

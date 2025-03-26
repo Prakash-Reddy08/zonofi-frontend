@@ -32,12 +32,13 @@ import { ReplyView } from './reply-view';
 import { MessageBody } from './message-body';
 import { Banner } from './banner';
 import { CustomSvg, SHARED_SVGS, ThemeContext } from '@zonofi/shared';
-import { MessageTagPopover } from './message-tag-popover';
 import {
   dispatch,
+  getChatActionDrawer,
   getCurrentChannel,
+  getWaGroupMessagesInfo,
+  getWaGroupMessagesLoading,
   updateChatActionDrawer,
-  updateWaGroupMessageData,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import { ApplyTagPopover } from './apply-tag-popover';
@@ -47,10 +48,24 @@ import Popup from 'reactjs-popup';
 
 const MessageTemplateView = forwardRef(
   (props: MessageTemplateProps, ref: Ref<HTMLDivElement>) => {
-    const { envelope, scrollToItem = () => {}, customStyles } = props;
+    const {
+      envelope,
+      scrollToItem = () => {},
+      customStyles,
+      key = '',
+      showGroupMessages = false,
+      focusedMessage = null,
+      setFocusedMessage,
+      scrollToItemGroupMessage = () => {},
+      timetoken = '',
+      listRefGroupMessages,
+    } = props;
     const {
       chat: { message: msgTheme },
     } = theme;
+
+    showGroupMessages &&
+      console.log('Envelope inside group Messages : ', envelope);
 
     const {
       variant,
@@ -64,6 +79,7 @@ const MessageTemplateView = forwardRef(
       isForwarded,
       repliedForMessage,
       tag,
+      msgId,
       actionButton,
       connectedThread,
       failedToSend,
@@ -84,6 +100,16 @@ const MessageTemplateView = forwardRef(
     );
     const currentChannel = useAppSelector(getCurrentChannel);
     const { customerId = '' } = currentChannel || {};
+    const waGroupMessagesInfo = useAppSelector(getWaGroupMessagesInfo);
+    const chatActionDrawer = useAppSelector(getChatActionDrawer);
+    const isWaGroupMessagesLoading = useAppSelector(getWaGroupMessagesLoading);
+
+    const getMessageIdForTimestamp = (timestamp: string | number) => {
+      const msg = waGroupMessagesInfo?.messages?.find(
+        (msg) => msg.timestamp === timestamp
+      );
+      return msg ? msg.id?.split('_')[2] : '';
+    };
 
     const [selectedTag, setSelectedTag] = useState<MessageTagKeyProps | null>(
       () => {
@@ -437,6 +463,9 @@ const MessageTemplateView = forwardRef(
             envelope={repliedForMessage}
             replyData={repliedForMessageData}
             scrollToItem={scrollToItem}
+            key={key}
+            msgId={msgId}
+            showGroupMessages={showGroupMessages}
           />
         )}
         <MessageTag text={tag} />
@@ -449,7 +478,7 @@ const MessageTemplateView = forwardRef(
             lineHeight: '16px',
           }}
         >
-          {variant === 'sender' && (
+          {/* {variant === 'sender' && (
             <span style={{ gap: '2px' }}>
               <ChatSVGS.Eye
                 height={6}
@@ -464,7 +493,7 @@ const MessageTemplateView = forwardRef(
                 color={theme.text.secondary}
               />
             </span>
-          )}
+          )} */}
           {msgTime}
           {envelope?.message?.waConfig?.whatsappPhoneNo &&
             envelope?.message?.type === 'text' && (
@@ -609,23 +638,38 @@ const MessageTemplateView = forwardRef(
         {waGroup && (
           <span
             className="chat-flexRowAlCenter group-info-container"
-            onClick={() => {
-              (async () => {
-                await handleGetWaGroupMessages();
-              })();
-              dispatch(
-                updateChatActionDrawer({
-                  open: true,
-                  type: ChatActionType.VIEW_WHATSAPP_GROUP_MESSAGES,
-                })
-              );
-              // dispatch(
-              //   updateWaGroupMessageData({
-              //     sessionId: waConfig?.id || '',
-              //     messageId: waGroup?.id || '',
-              //     timestamp: waGroup?.timestamp || 0,
-              //   })
+            onClick={async () => {
+              const dataKey = `${msgId.split('_')[2]}` || '';
+
+              if (
+                !chatActionDrawer.open ||
+                (chatActionDrawer.open &&
+                  chatActionDrawer.type !==
+                    ChatActionType.VIEW_WHATSAPP_GROUP_MESSAGES)
+              ) {
+                dispatch(
+                  updateChatActionDrawer({
+                    open: true,
+                    type: ChatActionType.VIEW_WHATSAPP_GROUP_MESSAGES,
+                    msgId: dataKey,
+                  })
+                );
+              }
+
+              if (
+                !chatActionDrawer.msgId ||
+                (chatActionDrawer.msgId && chatActionDrawer.msgId !== dataKey)
+              ) {
+                const res = await handleGetWaGroupMessages();
+                console.log(res);
+              }
+              // if (listRefGroupMessages?.current) {
+              scrollToItemGroupMessage(dataKey);
+              // } else {
+              // console.log(
+              //   'listRefGroupMessages is still undefined after timeout'
               // );
+              // }
             }}
           >
             <span className="group-info-icon">

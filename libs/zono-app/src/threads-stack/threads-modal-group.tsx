@@ -5,11 +5,12 @@ import {
   EntityType,
   MobileSiftScreen,
   dispatch,
+  getCustomerHasDefaultCfas,
   getWorkspaceId,
   store,
   updateMobileFiltersByScreen,
+  useAppSelector,
   useGetThreadFiltersMutation,
-  useLazyGetAllLocationsQuery,
 } from '@zonofi/seller-rtk-store';
 import React, { Ref, forwardRef, useEffect, useState } from 'react';
 import { FeedsModal } from '../bottom-navigation-stack';
@@ -35,11 +36,9 @@ export const ThreadsModalGroup = forwardRef(
     const filterRef = React.useRef<SmartFilterRef>(null);
     const addCustomerModalRef = React.useRef<BottomSheetModal>(null);
     const activeCheckInModalRef = React.useRef<BottomSheetModal>(null);
-    const [hasDefaultCfas, setHasDefaultCfas] = useState(false);
+    const hasDefaultCfas = useAppSelector(getCustomerHasDefaultCfas);
 
     const [fetchThreadFilters] = useGetThreadFiltersMutation();
-    const [fetchCFAsLoaction, fetchCFAsLoactionResponse] =
-      useLazyGetAllLocationsQuery();
     const workspaceId = getWorkspaceId(store.getState());
 
     useEffect(() => {
@@ -65,26 +64,6 @@ export const ThreadsModalGroup = forwardRef(
         },
       });
     }, [filterScreen]);
-
-    useEffect(() => {
-      fetchCFAsLoaction({
-        workspaceId: workspaceId as string,
-        isNoCache: true,
-      });
-    }, [workspaceId]);
-
-    useEffect(() => {
-      if (
-        fetchCFAsLoactionResponse.isSuccess &&
-        fetchCFAsLoactionResponse.data?.cfas
-      ) {
-        const cfasDivisionData = fetchCFAsLoactionResponse.data?.cfas;
-        const hasDefaultCfas = cfasDivisionData.some(
-          (item) => item.isDefault === true
-        );
-        setHasDefaultCfas(hasDefaultCfas);
-      }
-    }, [fetchCFAsLoactionResponse]);
 
     React.useImperativeHandle(ref, () => ({
       onShowFeedsModal: () => feedsModalRef?.current?.present(),

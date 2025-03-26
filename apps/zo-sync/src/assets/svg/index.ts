@@ -40,6 +40,17 @@ import Calendar from './calendarIcon.svg';
 import CalendarFaded from './calender-faded.svg';
 import Pricelist from './Pricelist.svg';
 import PricelistDark from './PricelistDark.svg';
+import  Settings  from './Settings.svg';
+import custom_column from './custom_column.svg';
+import customerSettings from './customerSettings.svg';
+import productSettings from './productsSettings.svg';
+import invoiceSettings from './invoiceSettings.svg';
+import ledgerSettings from './ledgersSettings.svg';
+import priceList from './priceListSettings.svg';
+import Loading from './loading.gif';
+import info from './info.svg';
+import success_Tick from './Success_Tick.svg'
+import backArrow from './backArrow.svg'
 
 export const ZO_SVGS = {
   ArrowDown: ArrowDown,
@@ -84,4 +95,15 @@ export const ZO_SVGS = {
   CalendarFaded : CalendarFaded,
   Pricelist : Pricelist,
   PricelistDark : PricelistDark,
+  Settings : Settings,
+  Custom_column : custom_column,
+  CustomerSettings : customerSettings,
+  ProductSettings : productSettings,
+  InvoiceSettings : invoiceSettings,
+  LedgerSettings : ledgerSettings,
+  PriceList : priceList,
+  Loading : Loading,
+  info : info,
+  success_Tick : success_Tick,
+  backArrow : backArrow,
 };

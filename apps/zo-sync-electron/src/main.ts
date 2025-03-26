@@ -44,93 +44,93 @@ export default class Main {
     App.main(app, BrowserWindow);
     console.log('Application initialized');
 
-    App.application.on('ready', () => { 
-      // Setup tray after the app is ready
-      Main.setupTray();
+    // App.application.on('ready', () => { 
+    //   // Setup tray after the app is ready
+    //   Main.setupTray();
 
-      App.mainWindow.on('close', (event) => {
-        event.preventDefault();
-        App.mainWindow.hide(); // Hide the window instead of closing
-        console.log('App window hidden to tray.');
-      });
+    //   App.mainWindow.on('close', (event) => {
+    //     event.preventDefault();
+    //     App.mainWindow.hide(); // Hide the window instead of closing
+    //     console.log('App window hidden to tray.');
+    //   });
 
-      App.application.on('activate', () => {
-        if (App.mainWindow) {
-          App.mainWindow.show();
-          console.log('App window activated.');
-        } else {
-          App.main(app, BrowserWindow);
-        }
+    //   App.application.on('activate', () => {
+    //     if (App.mainWindow) {
+    //       App.mainWindow.show();
+    //       console.log('App window activated.');
+    //     } else {
+    //       App.main(app, BrowserWindow);
+    //     }
 
-        if (!Main.tray || Main.tray.isDestroyed()) {
-          Main.setupTray();
-        }
-      });
+    //     if (!Main.tray || Main.tray.isDestroyed()) {
+    //       Main.setupTray();
+    //     }
+    //   });
 
-      App.application.on('window-all-closed', () => {});
+    //   App.application.on('window-all-closed', () => {});
 
-      // Ensure app relaunches instead of quitting
-      // app.on('before-quit', (event) => {
-      //   event.preventDefault();
-      //   app.relaunch();
-      //   app.exit(0);
-      // });
-    });
+    //   // Ensure app relaunches instead of quitting
+    //   // app.on('before-quit', (event) => {
+    //   //   event.preventDefault();
+    //   //   app.relaunch();
+    //   //   app.exit(0);
+    //   // });
+    // });
   }
 
-  static setupTray() {
-    if (this.tray && !this.tray.isDestroyed()) return;
+  // static setupTray() {
+  //   if (this.tray && !this.tray.isDestroyed()) return;
 
-    const trayIconPath = path.join(__dirname, 'assets', 'favicon.png');
-    console.log('iconpath',trayIconPath);
-    console.log('Setting up tray');
+  //   const trayIconPath = path.join(__dirname, 'assets', 'favicon.png');
+  //   console.log('iconpath',trayIconPath);
+  //   console.log('Setting up tray');
 
-    this.tray = new Tray(trayIconPath);
+  //   this.tray = new Tray(trayIconPath);
 
-    const contextMenu = Menu.buildFromTemplate([
-      {
-        label: 'Show App',
-        click: () => {
-          if (App.mainWindow) {
-            App.mainWindow.show();
-          }
-        },
-      },
-      {
-        label: 'Quit',
-        click: () => {
-          Main.confirmQuit();
-        },
-      },
-    ]);
+  //   const contextMenu = Menu.buildFromTemplate([
+  //     {
+  //       label: 'Show App',
+  //       click: () => {
+  //         if (App.mainWindow) {
+  //           App.mainWindow.show();
+  //         }
+  //       },
+  //     },
+  //     {
+  //       label: 'Quit',
+  //       click: () => {
+  //         Main.confirmQuit();
+  //       },
+  //     },
+  //   ]);
 
-    this.tray.setToolTip('Zosync');
-    this.tray.setContextMenu(contextMenu);
+  //   this.tray.setToolTip('Zosync');
+  //   this.tray.setContextMenu(contextMenu);
 
-    this.tray.on('click', () => {
-      if (App.mainWindow) {
-        App.mainWindow.isVisible() ? App.mainWindow.hide() : App.mainWindow.show();
-      }
-    });
+  //   this.tray.on('click', () => {
+  //     if (App.mainWindow) {
+  //       App.mainWindow.isVisible() ? App.mainWindow.hide() : App.mainWindow.show();
+  //     }
+  //   });
 
-    console.log('Tray setup complete');
-  }
+  //   console.log('Tray setup complete');
+  // }
 
-  static confirmQuit() {
-    const options = {
-      type: 'question' as const,
-      buttons: ['Yes', 'No'],
-      title: 'Confirm Quit',
-      message: 'Are you sure you want to quit the app?',
-    };
+  // static confirmQuit() {
+  //   const options = {
+  //     type: 'question' as const,
+  //     buttons: ['Yes', 'No'],
+  //     title: 'Confirm Quit',
+  //     message: 'Are you sure you want to quit the app?',
+  //   };
 
-    dialog.showMessageBox(options).then((result) => {
-      console.log('result', result);
-      if (result.response === 0) {
-        app.exit();
-      }
-    });
-  }
+  //   dialog.showMessageBox(options).then((result) => {
+  //     console.log('result', result);
+  //     if (result.response === 0) {
+  //       app.exit();
+  //     }
+  //   });
+  // }
 
   static runBackgroundOperations() {
     console.log('Background operations have started.');
@@ -165,7 +165,7 @@ export default class Main {
 
 // Handle setup events as quickly as possible
 Main.initialize();
-Main.runBackgroundOperations();
+// Main.runBackgroundOperations();
 Main.setupAutoLaunch();
 Main.bootstrapApp();
 Main.bootstrapAppEvents();

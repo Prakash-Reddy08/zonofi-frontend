@@ -105,6 +105,7 @@ export const Conversation: React.FC<ConversationMobileProps> = ({
         <MessageInput
           hidden={isIssueThread ? !isThreadActive : hideInput}
           channelId={issueThreadId}
+          onCheckInOrOut={onCheckInOrOut}
         />
       </View>
     </View>

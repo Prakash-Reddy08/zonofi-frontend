@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { PublishStatus } from '@zonofi/seller-rtk-store';
 import { useSearchParams } from 'react-router-dom';
 import { useGetIsUserPermitted } from '@zonofi/seller-utilities';
+import { getConfigValue } from '@zonofi/common';
 
 interface HeaderProps {
   onPublish: () => void;
@@ -26,14 +27,23 @@ export const useHeader = (props: HeaderProps) => {
   };
   const campaignId = params?.get('id') || '';
 
+  const getBaseUrl = () => {
+    if (getConfigValue('APP_ENV') === 'PROD') {
+      return 'https://app.zono.money';
+    } else  {
+      return 'https://stage.app.zono.money';
+    } 
+  };
+
   const shareUrl = (campaignId: string) => {
+    const baseUrl = getBaseUrl();
     const shareUrl = encodeURIComponent(
-      `https://stage.app.zono.money/campaign/lp/${campaignId}?auto-redirect=wa`
+      `${baseUrl}/campaign/lp/${campaignId}?auto-redirect=wa`
     );
     if (navigator.share) {
       navigator
         .share({
-          url: `https://stage.app.zono.money/campaign/lp/${campaignId}?auto-redirect=wa`,
+          url: `${baseUrl}/campaign/lp/${campaignId}?auto-redirect=wa`,
           title: 'Sharing Cool things',
           text: 'Check out my really cool website.',
         })

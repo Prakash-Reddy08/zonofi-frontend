@@ -43,6 +43,7 @@ export const InviteLoadingScreen: React.FC = () => {
     details: null,
   });
 
+
   useEffect(() => {
     console.log('1st console log');
     if (token) {
@@ -147,6 +148,13 @@ export const InviteLoadingScreen: React.FC = () => {
       console.log('after fetching inviteId', inviteId);
     }
   }, [inviteId]);
+
+  React.useEffect(() => {
+    console.log('targettttttttttttt', target);
+    if(target === 'es'){
+      navigate(`${WEBROUTES.ES_SCREEN}`);
+    }
+  }, [target]);
 
   const getRedirectUrl = () => {
     const allParams = new URLSearchParams(window.location.search);

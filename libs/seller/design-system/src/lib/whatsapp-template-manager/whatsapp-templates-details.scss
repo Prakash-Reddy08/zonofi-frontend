@@ -5,12 +5,14 @@
   flex: 1;
 
   overflow: hidden;
+
   &--table-wrapper {
     flex: 1;
     display: flex;
     overflow: scroll;
   }
 }
+
 .waba-templates-details-header {
   display: flex;
   padding: 8px 12px 8px 0px;
@@ -26,10 +28,12 @@
     display: flex;
     gap: 8px;
     align-items: center;
+
     &-img {
       cursor: pointer;
       margin-left: 8px;
     }
+
     &-text {
       color: #000;
       font-variant-numeric: lining-nums proportional-nums;
@@ -38,8 +42,10 @@
       font-size: 16px;
       font-style: normal;
       font-weight: 600;
-      line-height: 22px; /* 137.5% */
+      line-height: 22px;
+      /* 137.5% */
     }
+
     &-status {
       background-color: #d9d9d9;
       color: #000000;
@@ -77,8 +83,9 @@
   display: flex;
   padding: 6px 12px;
   align-items: center;
-  
+
   gap: 8px;
+
   &-text {
     color: #32a7e8;
     font-variant-numeric: lining-nums proportional-nums;
@@ -88,13 +95,16 @@
     font-size: 16px;
     font-style: normal;
     font-weight: 600;
-    line-height: 22px; /* 137.5% */
+    line-height: 22px;
+    /* 137.5% */
   }
 }
 
 .whatsapp-getRow {
   display: flex;
   flex-direction: column;
+  cursor: pointer;
+
   &-text {
     color: #595959;
     font-variant-numeric: lining-nums proportional-nums;
@@ -102,13 +112,16 @@
     font-size: 12px;
     font-style: normal;
     font-weight: 400;
-    line-height: 16px; /* 133.333% */
+    line-height: 16px;
+    /* 133.333% */
   }
+
   &-language {
     display: flex;
     flex-direction: column;
     justify-content: center;
     align-items: flex-start;
+
     &-text {
       display: -webkit-box;
       -webkit-box-orient: vertical;
@@ -124,6 +137,7 @@
       font-weight: 400;
       line-height: 20px;
     }
+
     &-description {
       display: -webkit-box;
       -webkit-box-orient: vertical;
@@ -145,6 +159,7 @@
 .whatsapp-getRow-container {
   display: flex;
   gap: 4px;
+
   &-text {
     color: #262626;
     font-variant-numeric: lining-nums proportional-nums;
@@ -155,6 +170,7 @@
     font-weight: 400;
     line-height: 20px;
   }
+
   &-recent {
     display: flex;
     padding: 2px 4px;
@@ -163,6 +179,7 @@
     gap: 2px;
     border-radius: 4px;
     background: #e5f9b3;
+
     &-text {
       color: #000;
       font-variant-numeric: lining-nums proportional-nums;
@@ -170,7 +187,8 @@
       font-family: 'Segoe-UI';
       font-size: 10px;
       font-style: normal;
-      font-weight: 400; /* 140% */
+      font-weight: 400;
+      /* 140% */
       line-height: 14px;
     }
   }
@@ -179,6 +197,7 @@
 .template-container-details {
   display: flex;
   width: 100%;
+
   .template-left-container-details {
     display: flex;
     width: 62%;
@@ -188,35 +207,53 @@
     gap: 12px;
     align-self: stretch;
     border-radius: 0px;
-    border-bottom: 1px solid  #d9d9d9;
+    border-bottom: 1px solid #d9d9d9;
     background: #fcfcfc;
+
     label {
       font-size: 14px;
       color: #000;
+
       span {
-        color: #DD360C;
+        color: #dd360c;
       }
     }
+
     .templateJson_sec {
       padding: 20px 0;
       width: 100%;
+
       .head_sec {
         display: flex;
         justify-content: space-between;
         align-items: center;
+
         .last_info {
-          color: #8C8C8C;
+          color: #8c8c8c;
           font-size: 14px;
         }
       }
+
       .details_sec {
-        border: 1px solid #D9D9D9;
+        border: 1px solid #d9d9d9;
         border-radius: 6px;
         padding: 8px 0 0;
         margin: 8px 0 0;
+
+        .jer-editor-container {
+          font-size: 14px;
+          font-family: Segoe-UI !important;
+
+          textarea {
+            width: 500px;
+            max-width: 500px;
+            min-width: 500px;
+          }
+        }
+
         .ft_sec {
           padding: 4px 8px;
-          background-color: #F0F0F0;
+          background-color: #f0f0f0;
           text-align: right;
           color: #454545;
           font-size: 12px;
@@ -240,3 +277,11 @@
   background: #fcfcfc;
 }
 
+.waba-templates-details-table-wrapper {
+  display: flex;
+  padding-inline: 16px;
+  flex: 1;
+  overflow: auto;
+  position: relative;
+  z-index: -1;
+}

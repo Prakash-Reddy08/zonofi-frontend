@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo } from 'react';
+import React, { useEffect, useMemo, useRef } from 'react';
 import { ConversationView } from '../../conversation/conversation-view';
 import { ThreadsListLeftContainer } from '@zonofi/comms-threads-stack';
 import {
@@ -38,6 +38,8 @@ export const ThreadsListScreen: React.FC = () => {
   const [detailsDrawerState, setDetailsDrawerState] = React.useState(false);
   const channel = useAppSelector(getCurrentChannelId);
   const actionDrawer = useAppSelector(getChatActionDrawer);
+  const listRef = useRef<HTMLDivElement | null>(null);
+  const listRefGroupMessages = useRef<HTMLDivElement | null>(null);
 
   const [viewportWidth, setViewportWidth] = React.useState(window.innerWidth);
 
@@ -90,6 +92,8 @@ export const ThreadsListScreen: React.FC = () => {
           <ConversationView
             setDetailsDrawer={setDetailsDrawer}
             isBackShow={viewportWidth <= 766}
+            listRef={listRef}
+            listRefGroupMessages={listRefGroupMessages}
           />
         </div>
       )}
@@ -98,6 +102,8 @@ export const ThreadsListScreen: React.FC = () => {
         viewportWidth={viewportWidth}
         detailsDrawerState={detailsDrawerState}
         setDetailsDrawer={setDetailsDrawer}
+        listRef={listRef}
+        listRefGroupMessages={listRefGroupMessages}
       />
 
       {actionToastData.visibility && (
@@ -122,7 +128,15 @@ const ThreadsRight: React.FC<{
   viewportWidth: number;
   setDetailsDrawer: (val: boolean) => void;
   detailsDrawerState: boolean;
-}> = ({ viewportWidth, setDetailsDrawer, detailsDrawerState }) => {
+  listRef: React.MutableRefObject<HTMLDivElement | null>;
+  listRefGroupMessages: React.MutableRefObject<HTMLDivElement | null>;
+}> = ({
+  viewportWidth,
+  setDetailsDrawer,
+  detailsDrawerState,
+  listRef,
+  listRefGroupMessages,
+}) => {
   const [openModal, setOpenModal] = React.useState(false);
   const [tabSelection, setTabSelection] = React.useState('');
   const currentChannel = useAppSelector(getCurrentChannel);
@@ -198,7 +212,12 @@ const ThreadsRight: React.FC<{
         </div>
       )}
       {showIssueThread ? <ChatActionViewIssueThreadDrawer /> : null}
-      {showWaGroupMessagesDrawer ? <ViewWhatsappGroupMessagesDrawer /> : null}
+      {showWaGroupMessagesDrawer ? (
+        <ViewWhatsappGroupMessagesDrawer
+          listRef={listRef}
+          listRefGroupMessages={listRefGroupMessages}
+        />
+      ) : null}
 
       {actionDrawer?.type === ChatActionType.VIEW_INVOICE && (
         <div

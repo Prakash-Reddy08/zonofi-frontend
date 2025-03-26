@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   colors,
   CustomPopUp,
@@ -18,7 +18,6 @@ import {
   StyleSheet,
   TouchableOpacity,
   Image,
-  ViewStyle,
 } from 'react-native';
 import { heightPercentageToDP as hp } from 'react-native-responsive-screen';
 import CustomSearchBar from '../custom-search-bar/custom-search-bar';
@@ -34,6 +33,9 @@ import {
   ColumnKey,
   SiftScreenEnum,
   TreeInputItemOptions,
+  getToken,
+  store,
+  updateRefreshTemplateList,
 } from '@zonofi/seller-rtk-store';
 import SwitchTabs from '../switch-tabs/switch-tabs';
 import { SmartFilter } from '../smart-filter/smart-filter';
@@ -54,6 +56,7 @@ export type HeaderFeatures =
   | 'search'
   | 'searchNew'
   | 'filter'
+  | 'refresh'
   | 'columns'
   | 'calendar'
   | 'pagination'
@@ -100,7 +103,7 @@ export interface CustomHeaderProps {
   filter?: {
     listInputItemOptions?: ListInputItemOptions[];
     stringInputItemOptions?: StringInputItemOptions[];
-    treeInputItemOptions?:TreeInputItemOptions[]
+    treeInputItemOptions?: TreeInputItemOptions[];
     sales?: boolean;
   };
   columnsFilter?: {
@@ -196,7 +199,7 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
   SiftScreenType,
   customHeading,
   onAddAction,
-  actionJsxElement
+  actionJsxElement,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -208,6 +211,8 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
     active: false,
     id: '',
   });
+
+  const accessToken = getToken(store.getState());
 
   const getToolTip = (content: JSX.Element, title: string) => (
     <CustomPopUp
@@ -307,8 +312,7 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
     },
     {
       id: 'action',
-      content:  actionJsxElement,
-      
+      content: actionJsxElement,
     },
     {
       id: 'add',
@@ -421,6 +425,38 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
           )}
         </View>
       ) : null,
+    },
+    {
+      id: 'refresh',
+      content: (
+        <Hoverable>
+          {({ hovered }) => (
+            <TouchableOpacity
+              style={[
+                {
+                  paddingHorizontal: 5,
+                  backgroundColor: iconViewColor,
+                  borderColor: iconViewColor,
+                },
+              ]}
+              onPress={() => {
+                dispatch(updateRefreshTemplateList(true));
+              }}
+            >
+              {/* <Image
+            source={{ uri: Z_SVGS.Refresh }}
+            style={{ width: 20, height: 20 }}
+          /> */}
+              <CustomSvg
+                svg={Z_SVGS.Refresh}
+                colors={{ fill: hovered ? '#32A7E8' : '#707D92' }}
+                height={20}
+                width={20}
+              />
+            </TouchableOpacity>
+          )}
+        </Hoverable>
+      ),
     },
     {
       id: 'columns',
@@ -563,7 +599,10 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
         </View>
       ) : null,
     },
-    { id: 'other', content: extraJSXElements },
+    {
+      id: 'other',
+      content: extraJSXElements,
+    },
     { id: 'text', content: textJsxElement },
     {
       id: 'share',
@@ -644,6 +683,10 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
 
   const containerHeight =
     subHeading && !subHeaderRight ? customHeight ?? 100 : 50;
+
+  useEffect(() => {
+    pagination?.setPageNo(tabs?.selectedTab || 0 + 1);
+  }, [tabs?.selectedTab]);
 
   return (
     <View

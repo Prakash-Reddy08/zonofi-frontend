@@ -5,11 +5,13 @@ import './app.scss';
 import 'react-toastify/dist/ReactToastify.css';
 import { ToastContainer } from 'react-toastify';
 import { useApp } from './useApp';
+import CustomInstruction from '../screens/settings/customInstruction';
+
 
 const App: React.FC = () => {
   useApp();
 
-  return (
+  return (  
     <>
       <ToastContainer />
       <Router>
@@ -17,6 +19,7 @@ const App: React.FC = () => {
           <Route path="/syncfile" element={<Syncfiles />} />
           <Route path="/home" element={<Home />} />
           <Route path="/" element={<Login />} />
+          <Route path="/CustomInstruction" element={<CustomInstruction />} />
         </Routes>
       </Router>
     </>

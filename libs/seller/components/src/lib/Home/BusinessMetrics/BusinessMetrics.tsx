@@ -4,7 +4,6 @@ import {
   ThemeContext,
   SHARED_SVGS,
   CustomSvg,
-  DateFilter,
   SelectedDateRange,
 } from '@zonofi/shared';
 import { useBusinessMetrics } from './hooks/useBusinessMetrics';
@@ -32,26 +31,11 @@ export const BusinessMetrics: React.FC<BusinessMetricsProps> = ({
     setFiltersEdit,
     setAppliedFiltersData,
     onToggleFilter,
+    isFilterOptionsLoading,
   } = useBusinessMetrics({
     selectedDate,
     compare,
   });
-
-  const getSelection = () => {
-    switch (selectedDate.label) {
-      case DateFilter.Last_Month:
-      case DateFilter.This_Month:
-        return 'Month';
-      case DateFilter.Last_Qtr:
-      case DateFilter.This_Qtr:
-        return 'Qtr';
-      case DateFilter.Last_Week:
-      case DateFilter.This_Week:
-        return 'Week';
-      default:
-        return '';
-    }
-  };
 
   return (
     <div className="business-metrics-root">
@@ -122,6 +106,7 @@ export const BusinessMetrics: React.FC<BusinessMetricsProps> = ({
           updateDashboardFiltersApi={updateDashboardFiltersApi}
           filtersEdit={filtersEdit}
           setAppliedFiltersData={setAppliedFiltersData}
+          isFilterOptionsLoading={isFilterOptionsLoading}
         />
       )}
       <div className="business-metrics-content">

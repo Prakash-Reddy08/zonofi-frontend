@@ -657,6 +657,10 @@ export type SellerActionStackParamList = {
       name: string;
     };
   };
+  ReviewInvoice: {
+    customerId: string;
+    invoiceIds: string[];
+  };
 };
 
 /**

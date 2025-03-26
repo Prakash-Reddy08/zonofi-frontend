@@ -1,5 +1,5 @@
 import React from 'react';
-import './priceList.scss';
+import './pricelist.scss';
 import { ZO_SVGS } from '../../assets/svg';
 import { ZO_SYNC_PNGS } from '../../assets/png';
 import { usePricelist } from '../pricelist/usepricelist';

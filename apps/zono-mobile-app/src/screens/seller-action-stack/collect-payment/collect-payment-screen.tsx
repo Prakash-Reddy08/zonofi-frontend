@@ -111,7 +111,9 @@ export const CollectPaymentScreen: FC<
       ]}
     >
       <TopHeader
-        headerText={paymentId ? 'Review Payment' : Strings.COLLECT_PAYMENT}
+        headerText={
+          paymentId ? Strings.REVIEW_PAYMENT : Strings.COLLECT_PAYMENT
+        }
         onCrossPress={onBackPress}
         subHeaderText={`${Strings.THREADS} / ${channelName}`}
         subHeaderTextWidth={ACTUAL_WIDTH * 0.7}
@@ -155,10 +157,10 @@ export const CollectPaymentScreen: FC<
         >
           {paymentId ? (
             <DualButtonRow
-              leftButtonText="Reject"
+              leftButtonText={Strings.REJECT}
               leftOnPress={onRejectPress}
               leftButtonLoader={rejectLoader}
-              rightButtonText="Accept"
+              rightButtonText={Strings.ACCEPT_}
               rightOnPress={onAcceptPress}
               rightButtonLoader={acceptLoader}
             />

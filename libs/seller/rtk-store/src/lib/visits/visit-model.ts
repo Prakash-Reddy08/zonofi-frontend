@@ -1,15 +1,21 @@
 import { OrderImportSourceEnum } from '../helpers';
-
 export interface VisitResponse {
   id: string;
   createdDate: string;
   updatedDate: string;
-  teamMemberId: string;
-  customerId: string;
   lat: string;
   lng: string;
-  employeeName: string;
-  visitedDateTime?: string;
+  visitedDateTime: string;
+  workspaceId: string;
+  locationStatus: string;
+  checkoutTime: string;
+  clockInLocation: {
+    address: string;
+    pincode: string;
+  };
+  customerId?: string;
+  customerDetails?: CustomerDetails;
+
   workspaceInfo?: {
     spaceName: string | null;
     address?: {
@@ -20,10 +26,7 @@ export interface VisitResponse {
     };
   };
   activities?: Activities;
-  workspaceId?: string;
-  locationStatus?: string;
   teamMemberDetails?: TeamMemberDetails;
-  customerDetails?: CustomerDetails;
 }
 export interface RecordCheckInResponse {
   customerId: string;
@@ -48,10 +51,23 @@ export interface RecordCheckInRequest {
     sellerWorkspaceId: string;
   };
 }
-export interface VisitsRes {
+
+interface TripData {
+  date: string;
+  tripId: string;
+  clockintime: string;
+  clockouttime: string;
+  numberOfOrders: number;
+}
+export interface VisitsV2Res {
   visits: VisitResponse[];
+  tripData: TripData
 }
 
+export interface VisitsRes {
+  visits: VisitResponse[];
+  tripData: TripData
+}
 export interface VisitsRequest {
   customerId?: string;
   teamMemberId?: string;

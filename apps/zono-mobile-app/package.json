@@ -31,7 +31,6 @@
     "react-native-localization": "*",
     "axios": "*",
     "buffer": "*",
-    "@shopify/react-native-skia": "*",
     "react-native-shimmer-placeholder": "*",
     "localforage": "*",
     "@react-native-async-storage/async-storage": "*",
