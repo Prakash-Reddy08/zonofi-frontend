@@ -35,7 +35,7 @@ export const usePaymentRequest = (invoiceData: Invoice[] = []) => {
   const [selectedMethods, setSelectedMethods] = useState<
     Record<string, string | null>
   >({});
-  const [isLoading, setIsLoading] = useState<boolean>(false);
+  const [publishMessageLoading, setPublishMessageLoading] = useState<boolean>(false);
 
   useEffect(() => {
     if (!isEmpty(invoiceData)) {
@@ -85,12 +85,12 @@ export const usePaymentRequest = (invoiceData: Invoice[] = []) => {
   };
 
   const onSuccess = () => {
-    setIsLoading(false);
+    setPublishMessageLoading(false);
     navigation.navigate(ZONOAPPROUTES.CONVERSATION_SCREEN as never);
   };
 
   const onError = () => {
-    setIsLoading(false);
+    setPublishMessageLoading(false);
     dispatch(
       showToast({
         canDisplay: true,
@@ -123,22 +123,22 @@ export const usePaymentRequest = (invoiceData: Invoice[] = []) => {
   const preparePaymentRequestData = () => {
     const sentPaymentRequestPayload =
       invoiceData?.map((item) => ({
-        amount: item.invoiceAmount - item.paidAmount,
-        inviteId: item.inviteId,
-        invoiceId: item.id,
-        docNumber: item.docNumber,
-        invoiceDate: item.invoiceDate,
+        amount: item?.invoiceAmount - item?.paidAmount,
+        inviteId: item?.inviteId,
+        invoiceId: item?.id,
+        docNumber: item?.docNumber,
+        invoiceDate: item?.invoiceDate,
       })) ?? [];
 
     const sortedPaymentRequestPayload = sentPaymentRequestPayload
       .sort((a, b) => {
-        const dateA = moment(a.invoiceDate);
-        const dateB = moment(b.invoiceDate);
+        const dateA = moment(a?.invoiceDate);
+        const dateB = moment(b?.invoiceDate);
         return dateB.diff(dateA);
       })
       .map((item) => ({
         ...item,
-        invoiceDate: moment(item.invoiceDate).format('Do MMM YYYY'),
+        invoiceDate: moment(item?.invoiceDate).format('Do MMM YYYY'),
       }));
 
     return {
@@ -169,7 +169,7 @@ export const usePaymentRequest = (invoiceData: Invoice[] = []) => {
 
   const onSendPaymentRequest = () => {
     if (!currentChannel?.isLockedCustomer) {
-      setIsLoading(true);
+      setPublishMessageLoading(true);
       const data = preparePaymentRequestData();
       publishBotMessage(workspaceId, data, onSuccess, onError);
     } else {
@@ -188,7 +188,8 @@ export const usePaymentRequest = (invoiceData: Invoice[] = []) => {
     state,
     paymentMethodData,
     selectedMethods,
-    isLoading,
+    publishMessageLoading,
+    paymentMethodLoading: getAccountsRes?.isLoading,
     onChangeText,
     onPaymentMethodPress,
     onSendPaymentRequest,

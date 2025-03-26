@@ -11,20 +11,23 @@ import { usePaymentRequest } from '../../../hooks';
 
 interface PaymentRequestViewProps {
   invoiceData?: Invoice[];
+  fromInvoiceLoading?: boolean;
 }
 
 export const PaymentRequestView: React.FC<PaymentRequestViewProps> = ({
   invoiceData = [],
+  fromInvoiceLoading = false,
 }) => {
   const {
     state,
     paymentMethodData,
     selectedMethods,
-    isLoading,
+    publishMessageLoading,
     onChangeText,
     onPaymentMethodPress,
     onSendPaymentRequest,
     isDisabled,
+    paymentMethodLoading,
   } = usePaymentRequest(invoiceData);
 
   return (
@@ -39,7 +42,11 @@ export const PaymentRequestView: React.FC<PaymentRequestViewProps> = ({
           subtitle={Strings.ENTER_AMOUNT_RECEIVED}
         />
 
-        <AmountInputSection onChangeText={onChangeText} state={state} />
+        <AmountInputSection
+          onChangeText={onChangeText}
+          state={state}
+          isLoading={fromInvoiceLoading}
+        />
 
         <View style={[globalStyles.mV12]}>
           <SectionHeader
@@ -52,6 +59,7 @@ export const PaymentRequestView: React.FC<PaymentRequestViewProps> = ({
           paymentMethods={paymentMethodData}
           onPaymentMethodPress={onPaymentMethodPress}
           selectedMethods={selectedMethods}
+          isLoading={fromInvoiceLoading || paymentMethodLoading}
         />
       </ScrollView>
       <View
@@ -67,7 +75,7 @@ export const PaymentRequestView: React.FC<PaymentRequestViewProps> = ({
           text={Strings.SEND_PAYMENT_REQUEST}
           gradientColor={Object.values(colors['lightTheme'].secondaryGradient)}
           disabled={isDisabled}
-          isLoading={isLoading}
+          isLoading={publishMessageLoading}
         />
       </View>
     </View>

@@ -6,6 +6,8 @@ import { Strings } from '../../../constants';
 import { AnimatedTextInputRef, InputKeyboardType } from '../../../types';
 import { valueRequired } from '@zonofi/common';
 import { formatToIndianCurrency } from '../../../helpers';
+import ShimmerPlaceholder from 'react-native-shimmer-placeholder';
+import LinearGradient from 'react-native-linear-gradient';
 
 interface AmountInputSectionProps {
   onChangeText: (key: 'amount' | 'notes', value: string) => void;
@@ -13,12 +15,13 @@ interface AmountInputSectionProps {
     amount: string;
     notes: string;
   };
+  isLoading?: boolean;
 }
 
 export const AmountInputSection: React.FC<AmountInputSectionProps> = (
   props
 ) => {
-  const { onChangeText, state } = props;
+  const { onChangeText, state, isLoading = false } = props;
   const amountRef = React.useRef<AnimatedTextInputRef>(null);
   const noteRef = React.useRef<AnimatedTextInputRef>(null);
 
@@ -73,35 +76,54 @@ export const AmountInputSection: React.FC<AmountInputSectionProps> = (
       ]}
     >
       {inputFields.map((field) => (
-        <AnimatedTextInput
-          key={field.key}
-          ref={field.ref}
-          value={field.value}
-          label={field.label}
-          onChangeText={field.onChangeText}
-          prefix={field.prefix}
-          maxLength={field.maxLength}
-          containerStyle={[
-            globalStyles.width100,
-            globalStyles.alignSelfCenter,
-            ...(field.containerStyleAdditions || []),
-          ]}
-          validationRules={field.validationRules}
-          placeholder={field.placeholder}
-          placeholderTextColor={colors['lightTheme'].mistGray}
-          textInputheight={field.textInputheight}
-          prefixTextStyle={field.prefixTextStyle}
-          labelText={globalStyles.ttHovesMedium14.fontFamily}
-          bordercolor={colors['lightTheme'].dimGray}
-          labeltextColor={colors['lightTheme'].dimGray}
-          textFontStyle={globalStyles.ttHovesMedium16}
-          checkFocus={field.checkFocus}
-          keyboardType={field.keyboardType}
-          displayError={field.displayError}
-          displayErrorTop={field.displayErrorTop}
-          errorTextStyle={field.errorTextStyle}
-          multiline={field.multiline}
-        />
+        <React.Fragment key={field.key}>
+          {isLoading && field.key === 'amount' ? (
+            <ShimmerPlaceholder
+              style={[
+                globalStyles.width100,
+                globalStyles.height55,
+                globalStyles.mB30,
+                globalStyles.borderRd8,
+                { backgroundColor: colors['lightTheme'].lightGray },
+              ]}
+              shimmerColors={[
+                colors['lightTheme'].lightGray,
+                colors['lightTheme'].white,
+                colors['lightTheme'].lightGray,
+              ]}
+              LinearGradient={LinearGradient}
+            />
+          ) : (
+            <AnimatedTextInput
+              ref={field.ref}
+              value={field.value}
+              label={field.label}
+              onChangeText={field.onChangeText}
+              prefix={field.prefix}
+              maxLength={field.maxLength}
+              containerStyle={[
+                globalStyles.width100,
+                globalStyles.alignSelfCenter,
+                ...(field.containerStyleAdditions || []),
+              ]}
+              validationRules={field.validationRules}
+              placeholder={field.placeholder}
+              placeholderTextColor={colors['lightTheme'].mistGray}
+              textInputheight={field.textInputheight}
+              prefixTextStyle={field.prefixTextStyle}
+              labelText={globalStyles.ttHovesMedium14.fontFamily}
+              bordercolor={colors['lightTheme'].dimGray}
+              labeltextColor={colors['lightTheme'].dimGray}
+              textFontStyle={globalStyles.ttHovesMedium16}
+              checkFocus={field.checkFocus}
+              keyboardType={field.keyboardType}
+              displayError={field.displayError}
+              displayErrorTop={field.displayErrorTop}
+              errorTextStyle={field.errorTextStyle}
+              multiline={field.multiline}
+            />
+          )}
+        </React.Fragment>
       ))}
     </View>
   );

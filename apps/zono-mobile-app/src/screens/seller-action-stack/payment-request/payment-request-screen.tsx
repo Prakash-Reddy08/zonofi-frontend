@@ -37,23 +37,35 @@ export const PaymentRequestScreen: React.FC<
     PaymentTabOptions.REQUEST
   );
   const [invoiceData, setInvoiceData] = useState<Invoice[]>();
+  const [fromInvoiceLoading, setFromInvoiceLoading] = useState<boolean>(false);
 
   const tabs = TAB_CONFIG.map((option) => ({
     ...option,
     isSelected: option.id === selectedTabId,
   }));
 
-  const handleContinuePress = useCallback((items: Invoice[]) => {
-    if (!isEmpty(items)) {
-      setInvoiceData(items);
-    }
-    setSelectedTabId(PaymentTabOptions.REQUEST);
-  }, []);
+  const handleContinuePress = useCallback(
+    (items: Invoice[]) => {
+      setFromInvoiceLoading(true);
+      if (!isEmpty(items)) {
+        setInvoiceData(items);
+      }
+      setSelectedTabId(PaymentTabOptions.REQUEST);
+      setTimeout(() => {
+        setFromInvoiceLoading(false);
+      }, 1000);
+    },
+    [setFromInvoiceLoading, setInvoiceData, setSelectedTabId]
+  );
 
   const tabViews = useMemo(
     () => ({
       [PaymentTabOptions.REQUEST]: (
-        <PaymentRequestView key="payment" invoiceData={invoiceData} />
+        <PaymentRequestView
+          key="payment"
+          invoiceData={invoiceData}
+          fromInvoiceLoading={fromInvoiceLoading}
+        />
       ),
       [PaymentTabOptions.INVOICE]: (
         <FromInvoicesRequestView
@@ -62,7 +74,7 @@ export const PaymentRequestScreen: React.FC<
         />
       ),
     }),
-    [handleContinuePress, invoiceData]
+    [fromInvoiceLoading, handleContinuePress, invoiceData]
   );
 
   return (

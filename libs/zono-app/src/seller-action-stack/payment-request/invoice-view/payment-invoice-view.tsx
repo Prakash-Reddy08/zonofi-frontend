@@ -89,12 +89,20 @@ export const PaymentInvoiceView: React.FC<PaymentInvoiceViewProps> = ({
             ...globalStyles.pH12,
             ...globalStyles.pB80,
           }}
-          ListEmptyComponent={() => (
-            <EmptyStateView
-              icon={<SVGS.NoProduct />}
-              headerText={Strings.NO_INVOICES_FOUND}
-            />
-          )}
+          ListEmptyComponent={() =>
+            !loading && invoiceList?.length === 0 ? (
+              <EmptyStateView
+                icon={<SVGS.NoProduct />}
+                headerText={Strings.NO_INVOICES_FOUND}
+              />
+            ) : (
+              <ListShimmerLoader
+                paddingTop={paddingTop}
+                height={shimmerHeight}
+                width={shimmerWidth}
+              />
+            )
+          }
           refreshControl={
             <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
           }

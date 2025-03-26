@@ -20,7 +20,7 @@ export const usePaymentInvoiceView = (
   onTotalInvoicesUpdate: (total: number) => void = () => {}
 ) => {
   const [refreshing, setRefreshing] = useState(false);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
   const [lastPageNo, setLastPageNo] = useState<number | undefined>();
   const [invoiceList, setInvoiceList] = useState<Invoice[]>([]);
 
@@ -51,6 +51,7 @@ export const usePaymentInvoiceView = (
 
   const onRefresh = useCallback(() => {
     setRefreshing(true);
+    setLoading(true);
     fetchInvoiceList();
     setTimeout(() => {
       setRefreshing(false);
@@ -59,7 +60,6 @@ export const usePaymentInvoiceView = (
 
   useFocusEffect(
     useCallback(() => {
-      setLoading(true);
       if (searchKey && searchKey?.length > 2) {
         fetchInvoice({
           workspaceId: selectedPrincipal?.principalWorkspaceId || workspaceId,

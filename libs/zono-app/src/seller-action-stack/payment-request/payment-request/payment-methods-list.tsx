@@ -6,6 +6,7 @@ import { Strings } from '../../../constants';
 import { SVGS } from '../../../assets';
 import { PaymentMethodType } from '@zonofi/seller-rtk-store';
 import { PaymentMethodCard } from './payment-method-card';
+import { PaymentMethodsLoader } from './payment-methods-loader';
 
 interface PaymentMethodsListProps {
   paymentMethods: PaymentMethodType[];
@@ -24,16 +25,6 @@ export const PaymentMethodsList: React.FC<PaymentMethodsListProps> = ({
     (item: PaymentMethodType) => selectedMethods[item.type] === item.id,
     [selectedMethods]
   );
-
-  if (paymentMethods?.length === 0) {
-    return (
-      <EmptyStateView
-        headerText={Strings.NO_UPI_OR_BANK}
-        icon={<SVGS.NoProduct />}
-        containerStyle={[globalStyles.mH16]}
-      />
-    );
-  }
 
   return (
     <View
@@ -71,15 +62,25 @@ export const PaymentMethodsList: React.FC<PaymentMethodsListProps> = ({
           </Text>
         </View>
       </View>
-      {paymentMethods.map((item, index) => (
-        <PaymentMethodCard
-          key={`${item.type}-${item.id}`}
-          item={item}
-          isLast={index === paymentMethods.length - 1}
-          onPress={() => onPaymentMethodPress(item)}
-          isSelected={isItemSelected(item)}
+      {isLoading ? (
+        <PaymentMethodsLoader />
+      ) : paymentMethods?.length === 0 ? (
+        <EmptyStateView
+          headerText={Strings.NO_UPI_OR_BANK}
+          icon={<SVGS.NoProduct />}
+          containerStyle={[globalStyles.mH16]}
         />
-      ))}
+      ) : (
+        paymentMethods.map((item, index) => (
+          <PaymentMethodCard
+            key={`${item.type}-${item.id}`}
+            item={item}
+            isLast={index === paymentMethods.length - 1}
+            onPress={() => onPaymentMethodPress(item)}
+            isSelected={isItemSelected(item)}
+          />
+        ))
+      )}
     </View>
   );
 };
