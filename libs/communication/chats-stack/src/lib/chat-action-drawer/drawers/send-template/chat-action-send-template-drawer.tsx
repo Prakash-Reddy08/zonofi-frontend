@@ -78,7 +78,9 @@ const AccordionNonExpandDefault: React.FC<AccordionNonExpandDefaultProps> = ({
   const previewArray: string[] = [];
 
   const str = item?.components[0]?.text || '';
-  const placeHolderArray = item?.components?.[0]?.example?.body_text?.[0] || [];
+  const placeHolderArray =
+    item?.components?.find((x) => x?.type === 'BODY')?.example
+      ?.body_text?.[0] || [];
 
   str.split('\n').forEach((line) => {
     line.split(/(\{\{\d+\}\})/).forEach((part) => {
