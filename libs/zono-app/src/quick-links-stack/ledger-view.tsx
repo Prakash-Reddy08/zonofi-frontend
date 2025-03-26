@@ -24,8 +24,8 @@ import {
 import { ACTUAL_HEIGHT, ACTUAL_WIDTH, Strings } from '../constants';
 import { usePagination } from '../helpers';
 import { getSelectedFilterIds } from '../smart-filter';
-import { DateRangeInString } from '../types';
 import { LedgerInfoCard } from './ledger-info-card';
+
 interface LedgerViewProps {
   paddingTop?: number;
   shimmerWidth?: number;
@@ -34,11 +34,9 @@ interface LedgerViewProps {
   chipsRequired?: boolean;
   screen?: string;
   onLedgerListUpdate?: (ledgerList: PartyAccountBook[]) => void;
-  dateRange?: DateRangeInString;
 }
 
 export const LedgerView: React.FC<LedgerViewProps> = ({
-  dateRange,
   paddingTop,
   shimmerWidth = ACTUAL_WIDTH * 0.95,
   shimmerHeight = ACTUAL_HEIGHT * 0.1,
@@ -65,6 +63,7 @@ export const LedgerView: React.FC<LedgerViewProps> = ({
   const appliedFilters = useAppSelector(
     getMobileAppliedFilterByScreen(MobileSiftScreen.LEDGER)
   );
+  const dateRange = appliedFilters?.dateRange;
   const sortField = appliedFilters?.sortFilter;
 
   const [ledgerList, setLedgerList] = useState<PartyAccountBook[]>([]);
