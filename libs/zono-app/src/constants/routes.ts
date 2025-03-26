@@ -45,7 +45,7 @@ export const ZONOAPPROUTES = {
   THREAD_SEARCH_SCREEN: 'ThreadSearchScreen',
   PRINCIPLE_INVITE_SCREEN: 'PrincipleInviteScreen',
   MEDIA_SCREEN: 'MediaScreen',
-  MEMBER_INFO_SCREEN: 'MmemberViewInfoScreen',
+  MEMBER_INFO_SCREEN: 'MemberViewInfoScreen',
   SELLER_CUSTOMER_SCREEN: 'SellerCustomerDetailScreen',
   CUSTOMER_FIRM_DETAILS_SCREEN: 'CustomerFirmDetailsScreen',
   FEEDS_SCREEN: 'FeedsScreen',

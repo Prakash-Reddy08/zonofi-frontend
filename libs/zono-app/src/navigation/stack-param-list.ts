@@ -519,7 +519,7 @@ export type ThreadsStackParamList = {
   ThreadSearchScreen: {
     searchType: RecentSearchTypes;
   };
-  MmemberViewInfoScreen: {
+  MemberViewInfoScreen: {
     data: RouteDataType;
   };
   MessageInfoScreen: {
