@@ -13,6 +13,11 @@ export const wabaTemplateConfig: Record<any, ColumnConfig> = {
   status: {
     name: 'Status',
   },
+
+  statusInfo: {
+    name: 'Description',
+  },
+
   lastEdited: {
     name: 'Last Edited',
   },

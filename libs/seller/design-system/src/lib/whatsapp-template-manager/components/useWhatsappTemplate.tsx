@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 // eslint-disable-next-line @nx/enforce-module-boundaries
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import { wabaTemplateConfig } from './wabaTemplateConfig';
-import { GetStatus, KebabMenu } from '@zonofi/zo-components';
+import { GetStatus, GetString, KebabMenu } from '@zonofi/zo-components';
 import { ALL_ROUTES, SHARED_SVGS } from '@zonofi/shared';
 import {
   dispatch,
@@ -30,6 +30,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { Tooltip } from '@mui/material';
+import { convertToCamelCase } from '@zonofi/common';
 
 export const useWhatsappTemplate = () => {
   const [selectedTab, setSelectedTab] = useState(0);
@@ -502,6 +503,33 @@ export const useWhatsappTemplate = () => {
             (template) => template?.updatedDate === item?.updatedDate
           )?.lastUpdated
         } days ago`,
+        statusInfo: item?.uploadStatusMessage &&
+          item?.uploadStatusMessage?.length > 0 &&
+          item?.uploadStatusMessage !== 'NONE' && (
+            <Tooltip title={item?.uploadStatusMessage ?? ''}>
+              <div
+                className="primary-font-semibold"
+                style={{
+                  width: '100px',
+                  textWrap: 'wrap',
+                  display: 'flex',
+                  padding: '2px',
+                  alignItems: 'flex-start',
+                  boxSizing: 'border-box',
+                  overflowWrap: 'break-word',
+                }}
+              >
+                <GetString
+                  text={convertToCamelCase(item?.uploadStatusMessage ?? '')}
+                  fontColor="#631805"
+                  fontSize="12px"
+                  style={{
+                    lineHeight: '16px',
+                  }}
+                />
+              </div>
+            </Tooltip>
+          ),
         action: (
           <div className="whatsapp-manager-kebab-menu">
             <KebabMenu options={wabaTemplatesAction(item)} CamId={item?.id} />
