@@ -170,6 +170,8 @@ const SortableItem: React.FC<SortableItemProps> = ({
   const { attributes, listeners, setNodeRef, transform, transition } =
     useSortable({ id: item.id });
 
+  const [customUrl, setCustomUrl] = useState<string>('');
+
   const style = {
     transform: CSS.Transform.toString(transform),
     transition,
@@ -453,8 +455,11 @@ const SortableItem: React.FC<SortableItemProps> = ({
                 <TextField
                   fullWidth
                   size="small"
-                  value={item.url || ''}
-                  onChange={handleURLChange}
+                  value={item.url || customUrl}
+                  onChange={(e) => {
+                    setCustomUrl(e.target.value);
+                    handleURLChange(e as React.ChangeEvent<HTMLInputElement>);
+                  }}
                   disabled={!isCustomURL}
                   placeholder={
                     isCustomURL ? 'Please enter your custom url' : undefined
@@ -495,8 +500,7 @@ const SortableItem: React.FC<SortableItemProps> = ({
               </>
             )}
 
-            {(item.type === ButtonTypeEnum.QUICK_REPLY ||
-              item.type === ButtonTypeEnum.FLOW) && (
+            {item.type === ButtonTypeEnum.QUICK_REPLY && (
               <TextField
                 fullWidth
                 size="small"
@@ -530,30 +534,37 @@ const ButtonTypeOption = ({
   const constraints = ButtonTypeConstraints[buttonType];
 
   return (
-    <ListItem disablePadding sx={{ opacity: disableOption ? 0.5 : 1 }}>
+    <ListItem disablePadding>
       <ListItemButton
-        onClick={() => !disableOption && onSelect(buttonType)}
+        onClick={() => (!disableOption ? onSelect(buttonType) : {})}
         onMouseEnter={() => {
-          buttonType === ButtonTypeEnum.URL && onHover(buttonType);
-          setShowURLSubTypes(true);
+          onHover(buttonType);
+          if (buttonType === ButtonTypeEnum.URL) {
+            setShowURLSubTypes(true);
+          } else {
+            setShowURLSubTypes(false);
+          }
         }}
         onMouseLeave={() => {
+          console.log('Mouse Leaved from URL type');
           onHover(null);
+          if (!hoveredType || hoveredType !== ButtonTypeEnum.URL) {
+            setShowURLSubTypes(false);
+          }
           // Delay closing to allow for hover transitions
-          setTimeout(() => {
-            if (!hoveredType) setShowURLSubTypes(false);
-          }, 100);
+          // setTimeout(() => {
+          //   if (!hoveredType) setShowURLSubTypes(false);
+          // }, 100);
         }}
         disabled={disableOption}
         sx={{
-          py: 2,
+          opacity: disableOption ? 0.5 : 1,
+          padding: '8px 16px',
+          '&:hover': {
+            background: '#EBF6FD',
+          },
           borderBottom: '1px solid #f0f0f0',
           '&:last-child': { borderBottom: 'none' },
-          bgcolor: 'background.paper',
-          borderRadius: 1,
-          '&:hover': {
-            bgcolor: '#f5f5f5',
-          },
         }}
       >
         <ListItemIcon sx={{ minWidth: 36 }}>
@@ -665,7 +676,17 @@ export const DraggableButtonList: React.FC<DraggableButtonListProps> = ({
     const newUIItems = uiItems.map((item) =>
       item.id === id ? { ...item, ...updatedProperties } : item
     );
+
+    console.log(
+      'Changed URL with : ',
+      id,
+      updatedProperties,
+      ' Updated NewURlItem : ',
+      newUIItems
+    );
     const newApiItems = newUIItems.map(({ id, ...rest }) => rest);
+
+    console.log('new api items : ', newApiItems);
     setItems(newApiItems);
   };
 
@@ -700,8 +721,8 @@ export const DraggableButtonList: React.FC<DraggableButtonListProps> = ({
   const handleMainPopoverMouseLeave = () => {
     // Only hide if not hovering over subtype popper
     if (!showURLSubTypes) {
-      setHoveredType(null);
       setShowURLSubTypes(false);
+      setHoveredType(null);
     }
   };
 
@@ -788,20 +809,19 @@ export const DraggableButtonList: React.FC<DraggableButtonListProps> = ({
               onClose={handleClosePopovers}
               onMouseLeave={handleMainPopoverMouseLeave}
               anchorOrigin={{
-                vertical: 'bottom',
+                vertical: 'top',
                 horizontal: 'left',
               }}
               transformOrigin={{
-                vertical: 'top', // Changed from 'top' to align with secondary popper
+                vertical: 'bottom', // Changed from 'top' to align with secondary popper
                 horizontal: 'left',
               }}
               sx={{
                 '& .MuiPaper-root': {
-                  width: 250,
-                  mt: 1,
-                  boxShadow: '0px 5px 15px rgba(0, 0, 0, 0.1)',
-                  borderRadius: '8px',
-                  overflow: 'visible',
+                  width: '276px',
+                  paddingBlock: '8px',
+                  borderRadius: '6px',
+                  boxShadow: '0px 0px 12px 0px rgba(0, 0, 0, 0.25)',
                 },
               }}
             >
@@ -810,8 +830,17 @@ export const DraggableButtonList: React.FC<DraggableButtonListProps> = ({
                   key={type}
                   buttonType={type}
                   onSelect={handleAddButtonType}
-                  onHover={handleButtonTypeHover}
-                  disableOption={isButtonTypeLimitReached(type)}
+                  onHover={
+                    type === ButtonTypeEnum.URL
+                      ? (type) => {
+                          handleButtonTypeHover(type);
+                        }
+                      : (type) => {}
+                  }
+                  disableOption={
+                    isButtonTypeLimitReached(type) ||
+                    type === ButtonTypeEnum.FLOW
+                  }
                   setShowURLSubTypes={setShowURLSubTypes}
                   hoveredType={hoveredType}
                 />
@@ -822,12 +851,12 @@ export const DraggableButtonList: React.FC<DraggableButtonListProps> = ({
             <Popper
               open={isURLSubTypePopoverOpen}
               anchorEl={subTypeAnchorEl}
-              placement="right"
+              placement="right-start"
               modifiers={[
                 {
                   name: 'offset',
                   options: {
-                    offset: [0, 0],
+                    offset: [0, 32],
                   },
                 },
                 {
@@ -836,45 +865,60 @@ export const DraggableButtonList: React.FC<DraggableButtonListProps> = ({
                     padding: 8,
                   },
                 },
+                {
+                  name: 'flip',
+                  options: {
+                    flipVariations: false,
+                  },
+                },
               ]}
               sx={{
-                zIndex: 1301,
+                zIndex: 99999,
+                width: '228px',
+                paddingBlock: '8px',
+                borderRadius: '6px',
+                background: '#ffffff',
+                boxShadow: '0px 0px 12px 0px rgba(0, 0, 0, 0.25)',
+                marginLeft: '16px', // Adjust horizontal alignment
+                marginTop: '0px', // Adjust vertical alignment
                 '&:hover': {
                   visibility: 'visible !important', // Keep visible on hover
                 },
               }}
             >
-              <Paper
-                elevation={3}
-                sx={{
-                  width: 250,
-                  borderRadius: '8px',
-                  boxShadow: '0px 5px 15px rgba(0, 0, 0, 0.1)',
-                }}
-              >
-                <List>
-                  {Object.values(ButtonURLSubTypeEnum).map((subType) => (
-                    <ListItem key={subType} disablePadding>
-                      <ListItemButton
-                        onClick={() => handleAddURLSubType(subType)}
-                        sx={{
-                          py: 1.5,
-                          borderBottom: '1px solid #f0f0f0',
-                          '&:last-child': { borderBottom: 'none' },
-                        }}
-                      >
-                        <ListItemIcon sx={{ minWidth: 36 }}>
-                          <DescriptionOutlinedIcon />
-                        </ListItemIcon>
-                        <ListItemText
-                          primary={ButtonURLSubTypeDisplayText[subType]}
-                          primaryTypographyProps={{ fontWeight: 500 }}
-                        />
-                      </ListItemButton>
-                    </ListItem>
-                  ))}
-                </List>
-              </Paper>
+              {Object.values(ButtonURLSubTypeEnum).map((subType) => (
+                <ListItem key={subType} disablePadding>
+                  <ListItemButton
+                    onClick={() => handleAddURLSubType(subType)}
+                    sx={{
+                      padding: '8px 16px',
+                      background: '#ffffff',
+                      '&:hover': {
+                        background: '#EBF6FD',
+                      },
+                      borderBottom: '1px solid #f0f0f0',
+                      '&:last-child': { borderBottom: 'none' },
+                    }}
+                  >
+                    <ListItemIcon sx={{ minWidth: 36 }}>
+                      <CustomSvg
+                        svg={
+                          subType !== ButtonURLSubTypeEnum.CUSTOM_URL
+                            ? SHARED_SVGS.External_Link
+                            : SHARED_SVGS.link_url
+                        }
+                        colors={{ fill: '#000000' }}
+                        width={20}
+                        height={20}
+                      />
+                    </ListItemIcon>
+                    <ListItemText
+                      primary={ButtonURLSubTypeDisplayText[subType]}
+                      primaryTypographyProps={{ fontWeight: 500 }}
+                    />
+                  </ListItemButton>
+                </ListItem>
+              ))}
             </Popper>
           </>
         </ClickAwayListener>
