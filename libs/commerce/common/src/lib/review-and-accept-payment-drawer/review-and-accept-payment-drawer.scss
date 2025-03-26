@@ -166,6 +166,11 @@
   &-invoice {
     display: flex;
     gap: 10px;
+
+    &-details {
+      display: flex;
+      gap: 10px;
+    }
   }
 
   &-invoice-info {

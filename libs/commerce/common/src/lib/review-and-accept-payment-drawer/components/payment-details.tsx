@@ -117,6 +117,11 @@ export const PaymentDetails: React.FC<PaymentDetailsProps> = ({
               }
               onSelectValue={(e) => onUpdateValue('paymentMode', e)}
               placeholder={'Cash'}
+              customZoContainerStyle={{
+                display: 'flex',
+                flexDirection: 'column',
+                gap: '4px',
+              }}
             />
             <div className="payment-details-body-section">
               <ZoDateTimePicker
@@ -132,7 +137,7 @@ export const PaymentDetails: React.FC<PaymentDetailsProps> = ({
                 title="Amount"
                 onBlur={(val) => onUpdateValue('amountPaid', val)}
                 defaultValue="0"
-                value={formData?.amountPaid}
+                value={getFormattedAmount(formData?.amountPaid)}
                 required={true}
                 placeholder="4000"
                 startAdornment={<span style={{ fontSize: '16px' }}>₹</span>}
