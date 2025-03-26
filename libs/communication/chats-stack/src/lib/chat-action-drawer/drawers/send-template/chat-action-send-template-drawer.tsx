@@ -564,7 +564,7 @@ export const ChatDrawerForSendTemplate: React.FC<
         const values: string[] = Object.values(inputValues)
         const value = replaceCustomTokens(bodyText, values);
         
-        return {...x, example: {...x?.example, example: {...x?.example, body_text: [value]}}}
+        return {...x, example: {...x?.example,  body_text: [value]}}
        } else {
         return x
        }
@@ -663,7 +663,7 @@ export const ChatDrawerForSendTemplate: React.FC<
             {getTemplatesResponse?.isSuccess &&
             getTemplatesResponse?.data?.length !== 0 ? (
               getTemplatesResponse?.data
-                ?.filter((i) => i?.name?.includes('custom'))
+                ?.filter((i) => i?.name?.includes('custom') || i?.isCustomized)
                 ?.map((item) => {
                   if (selectedTemplate === item?.id) {
                     return (
