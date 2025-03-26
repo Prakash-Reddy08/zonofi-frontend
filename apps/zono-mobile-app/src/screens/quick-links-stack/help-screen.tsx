@@ -58,11 +58,6 @@ export const HelpScreen: React.FC<QuickLinksStackNavProps<'HelpScreen'>> = ({
       Icon: <SVGS.MAIL />,
       text: Strings.EMAIL_US,
     },
-    {
-      onPress: () => navigation.navigate(ZONOAPPROUTES.FAQ_SCREEN),
-      Icon: <SVGS.FAQ />,
-      text: Strings.FAQ,
-    },
   ];
   return (
     <SafeAreaView

@@ -37,7 +37,6 @@ export const ZONOAPPROUTES = {
   NOTIFICATION_SETTING_SCREEN: 'NotificationSettingScreen',
   ABOUT_SCREEN: 'AboutScreen',
   NOTIFICATION_ENABLE_SCREEN: 'NotificationEnableScreen',
-  FAQ_SCREEN: 'FAQScreen',
   THREAD_SCREEN: 'ThreadsScreen',
   OFFERS_SCREEN: 'OffersScreen',
   REORDER_SUCCESS_SCREEN: 'ReorderSuccessScreen',
