@@ -50,6 +50,8 @@ interface WabaTemplateDetailsProps {
   selectedPrincipal: PrincipalWorkspaceDetails;
   templateId: string;
   screen: 'edit' | 'view' | 'add';
+  wabaId: string;
+  getTemplateWithIdResponse: any;
 }
 
 export const WabaTemplateDetails: React.FC<WabaTemplateDetailsProps> = ({
@@ -64,9 +66,19 @@ export const WabaTemplateDetails: React.FC<WabaTemplateDetailsProps> = ({
   navigateBack,
   selectedPrincipal,
   templateId,
+  wabaId,
   screen,
+  getTemplateWithIdResponse,
 }) => {
-  console.log('Received Initial Json : ', initialJson);
+  const [headerMedia, setHeaderMedia] = useState<{
+    url: string;
+    type: File['type'];
+    file: File | null;
+  } | null>(null);
+  console.log('Received props from new waba template details screen Json : ', {
+    templateDetails,
+    wabaUser,
+  });
   const { updatedJson, setUpdatedJson, onPublish } = useWabaTemplateDetails({
     initialJson,
     templateDetails,
@@ -76,6 +88,9 @@ export const WabaTemplateDetails: React.FC<WabaTemplateDetailsProps> = ({
     navigateBack,
     templateId,
     selectedPrincipal,
+    wabaId,
+    headerMedia,
+    screen,
   });
 
   const lastUpdated = useAppSelector(getLastUpdated);
@@ -85,12 +100,6 @@ export const WabaTemplateDetails: React.FC<WabaTemplateDetailsProps> = ({
 
   const [isFileLoading, setIsFileLoading] = useState<boolean>(false);
   const [isDevMode, setIsDevMode] = useState<boolean>(false);
-
-  const [headerMedia, setHeaderMedia] = useState<{
-    url: string;
-    type: File['type'];
-    file: File | null;
-  } | null>(null);
 
   // Function to save JSON Editor changes to Redux
   const handleSaveJson = () => {
@@ -109,35 +118,51 @@ export const WabaTemplateDetails: React.FC<WabaTemplateDetailsProps> = ({
     }
   }, [lastUpdated, updatedDate]);
 
+  // useEffect(() => {
+  //   if (
+  //     (screen === 'edit' || screen === 'view') &&
+  //     !getTemplateWithIdResponse?.isLoading &&
+  //     templateDetails
+  //   ) {
+  //     const template = templateDetails;
+  //     dispatch(
+  //       updateTemplateName(
+  //         template?.templateName ||
+  //           template?.templateDetails?.name ||
+  //           template?.templateBody?.name
+  //       )
+  //     );
+  //     dispatch(
+  //       updateTemplateLanguage(
+  //         template?.language ||
+  //           template?.templateDetails?.language ||
+  //           template?.templateBody?.language
+  //       )
+  //     );
+  //     dispatch(
+  //       updateTemplateCategory(
+  //         template.category ||
+  //           template?.templateDetails?.category ||
+  //           template?.templateBody?.category
+  //       )
+  //     );
+  //     dispatch(
+  //       updateTemplateComponents(
+  //         template?.templateDetails?.components ||
+  //           template?.templateBody?.components ||
+  //           []
+  //       )
+  //     );
+  //   }
+  // }, [templateDetails, templateId, getTemplateWithIdResponse]);
+
   useEffect(() => {
-    if ((screen === 'edit' || screen === 'view') && templateDetails) {
-      const template = templateDetails;
-      dispatch(updateTemplateName(template?.name || ''));
-      dispatch(
-        updateTemplateLanguage(
-          template?.language ||
-            template?.templateDetails?.language ||
-            template?.templateBody?.language ||
-            ''
-        )
-      );
-      dispatch(
-        updateTemplateCategory(
-          template.category ||
-            template?.templateDetails?.category ||
-            template?.templateBody?.category ||
-            ''
-        )
-      );
-      dispatch(
-        updateTemplateComponents(
-          template?.templateDetails?.components ||
-            template?.templateBody?.components ||
-            []
-        )
-      );
-    }
-  }, [templateDetails]);
+    console.log('wabaTemplateDetails : ', {
+      templateDetails,
+      templateId,
+      getTemplateWithIdResponse,
+    });
+  }, [templateDetails, templateId, getTemplateWithIdResponse]);
 
   return (
     <div
@@ -206,6 +231,7 @@ export const WabaTemplateDetails: React.FC<WabaTemplateDetailsProps> = ({
                   setUploadedFile={setUploadedFile}
                   isFileLoading={isFileLoading}
                   setIsFileLoading={setIsFileLoading}
+                  templateDetails={templateDetails}
                 />
               ) : (
                 // </div>

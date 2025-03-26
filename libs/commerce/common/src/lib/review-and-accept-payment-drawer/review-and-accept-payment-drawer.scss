@@ -221,6 +221,11 @@
     justify-content: space-between;
     padding: 20px 18px;
     background-color: #ffffff;
+
+    &-upload {
+      color: #34a7e8;
+      cursor: pointer;
+    }
   }
 
   &-body {
@@ -229,7 +234,19 @@
     justify-content: center;
     align-items: center;
     background-color: #f1f2f4;
-    height: 100vh;
+    overflow: auto;
+
+    &-image-container {
+      width: 350px;
+      border: 1px solid #c2c2c2;
+      border-radius: 5px;
+    }
+
+    &-image {
+      width: 100%;
+      height: auto;
+      border-radius: 5px;
+    }
 
     &-container {
       display: flex;

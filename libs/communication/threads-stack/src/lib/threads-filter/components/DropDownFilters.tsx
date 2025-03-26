@@ -55,10 +55,11 @@ export const DropDownFilter: FC<Props> = ({
               }
             />
             <span
-              style={theme.fontConfig.regular}
+              style={{...theme.fontConfig.regular, display: 'flex', flexDirection: 'row'}}
+             
               className="comms-font-size-regular"
             >
-              {item}
+              {item} ({statusesObj[key][item]})
             </span>
           </div>
         );

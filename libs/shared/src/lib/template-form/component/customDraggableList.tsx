@@ -90,11 +90,12 @@ const ButtonURLSubTypeDisplayText: Record<ButtonURLSubTypeEnum, string> = {
 
 const ButtonURLSubTypeURLTemplate: Record<ButtonURLSubTypeEnum, string> = {
   [ButtonURLSubTypeEnum.VIEW_CATALOGUE]:
-    'app-qa.zono.digital/{{view_catalogue}}',
-  [ButtonURLSubTypeEnum.VIEW_PRODUCT]: 'app-qa.zono.digital/{{view_product}}',
-  [ButtonURLSubTypeEnum.VIEW_ORDER]: 'app-qa.zono.digital/{{view_order}}',
-  [ButtonURLSubTypeEnum.VIEW_CAMPAIGN]: 'app-qa.zono.digital/{{view_campaign}}',
-  [ButtonURLSubTypeEnum.REORDER]: 'app-qa.zono.digital/{{reorder}}',
+    'https://app.zono.money/{{catalogue_url}}',
+  [ButtonURLSubTypeEnum.VIEW_PRODUCT]: 'https://app.zono.money/{{product_url}}',
+  [ButtonURLSubTypeEnum.VIEW_ORDER]: 'https://app.zono.money/{{order_url}}',
+  [ButtonURLSubTypeEnum.VIEW_CAMPAIGN]:
+    'https://app.zono.money/{{campaign_url}}',
+  [ButtonURLSubTypeEnum.REORDER]: 'https://app.zono.money{{reorder_url}}',
   [ButtonURLSubTypeEnum.CUSTOM_URL]: '',
 };
 
@@ -315,7 +316,11 @@ const SortableItem: React.FC<SortableItemProps> = ({
                 }}
               >
                 {Object.values(ButtonTypeEnum).map((type) => (
-                  <MenuItem key={type} value={type}>
+                  <MenuItem
+                    key={type}
+                    disabled={type === ButtonTypeEnum.FLOW}
+                    value={type}
+                  >
                     <div
                       style={{
                         display: 'flex',
@@ -786,12 +791,12 @@ export const DraggableButtonList: React.FC<DraggableButtonListProps> = ({
             <Popper
               open={isURLSubTypePopoverOpen}
               anchorEl={subTypeAnchorEl}
-              placement="right-start"
+              placement="right"
               modifiers={[
                 {
                   name: 'offset',
                   options: {
-                    offset: [0, -32],
+                    offset: [0, 0],
                   },
                 },
                 {

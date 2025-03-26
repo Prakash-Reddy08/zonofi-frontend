@@ -1,5 +1,8 @@
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
-import { BottomNavigationStackParamList } from '@zonofi/zono-app';
+import {
+  BottomNavigationStackParamList,
+  ErrorBoundary,
+} from '@zonofi/zono-app';
 import {
   DayBookScreen,
   HomeScreen,
@@ -132,33 +135,35 @@ export const BottomNavigationStack: React.FC = () => {
       : sellerStackList;
 
   return (
-    <Tab.Navigator
-      tabBar={(props) => <TabBar bottomTabBarProps={props} />}
-      screenOptions={{
-        tabBarActiveTintColor: colors['lightTheme'].primary,
-        tabBarInactiveTintColor: colors['lightTheme'].davysGrey,
-        tabBarStyle: [
-          globalStyles.pT5,
-          styles.tabBarStyle,
-          {
-            backgroundColor: colors['lightTheme'].primary,
-          },
-        ],
-        tabBarLabelStyle: [globalStyles.ttHovesBold10, globalStyles.mB5],
-        headerShown: false,
-      }}
-    >
-      {BottomNavigationStackRouteList.map(
-        ({ name, component, tabBarLabel }) => (
-          <Tab.Screen
-            name={name}
-            component={component}
-            initialParams={{ bottomInsets: bottomInsets }}
-            options={{ tabBarLabel }}
-          />
-        )
-      )}
-    </Tab.Navigator>
+    <ErrorBoundary>
+      <Tab.Navigator
+        tabBar={(props) => <TabBar bottomTabBarProps={props} />}
+        screenOptions={{
+          tabBarActiveTintColor: colors['lightTheme'].primary,
+          tabBarInactiveTintColor: colors['lightTheme'].davysGrey,
+          tabBarStyle: [
+            globalStyles.pT5,
+            styles.tabBarStyle,
+            {
+              backgroundColor: colors['lightTheme'].primary,
+            },
+          ],
+          tabBarLabelStyle: [globalStyles.ttHovesBold10, globalStyles.mB5],
+          headerShown: false,
+        }}
+      >
+        {BottomNavigationStackRouteList.map(
+          ({ name, component, tabBarLabel }) => (
+            <Tab.Screen
+              name={name}
+              component={component}
+              initialParams={{ bottomInsets: bottomInsets }}
+              options={{ tabBarLabel }}
+            />
+          )
+        )}
+      </Tab.Navigator>
+    </ErrorBoundary>
   );
 };
 

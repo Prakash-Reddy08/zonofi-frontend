@@ -1,22 +1,31 @@
 import React from 'react';
 import { ReviewAcceptFormData } from '../interface';
-import { SHARED_PNGS } from '@zonofi/shared';
-import { ZoButton } from '@zonofi/zo-components';
 
 interface PaymentProofProps {
   formData: ReviewAcceptFormData;
+  onUpload: () => any;
 }
 
-export const PaymentProof: React.FC<PaymentProofProps> = ({ formData }) => {
+export const PaymentProof: React.FC<PaymentProofProps> = ({
+  formData,
+  onUpload,
+}) => {
   return (
     <div className="payment-proof">
-      <div className="payment-proof-header">
-        <span className="primary-font-semibold seller-font-size-medium">
-          Payment Proof
+      <div className="payment-proof-header primary-font-semibold seller-font-size-medium">
+        <span className="">Payment Proof</span>
+        <span className="payment-proof-header-upload" onClick={onUpload}>
+          Upload
         </span>
       </div>
       <div className="payment-proof-body">
-        <span className="primary-font-regular">No image found</span>
+        {formData?.url?.length !== 0 ? (
+          <div className="payment-proof-body-image-container">
+            <img src={formData?.url} className="payment-proof-body-image" />
+          </div>
+        ) : (
+          <span className="primary-font-regular">No image found</span>
+        )}
         {/* <div className="payment-proof-body-container">
           <img src={SHARED_PNGS.FileUploadImage} alt="" width={80} />
           <div className="payment-proof-body-container-text">

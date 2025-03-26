@@ -155,14 +155,14 @@ const VisitedCard = (props: VisitedCarsProps) => {
               text={`Address: ${
                 !isEmpty(visits?.customerDetails?.physicalAddress?.address1)
                   ? visits?.customerDetails?.physicalAddress?.address1
-                  : '-'
+                  : 'NA'
               }`}
             />
             <GetString
-              text={`Lat & Lon: ${
+              text={`Lat & Long: ${
                 !isEmpty(visits?.customerDetails?.location)
                   ? `${visits?.customerDetails?.location}`
-                  : '-'
+                  : 'NA'
               }`}
               fontSize="12px"
               fontColor="#758195"
@@ -292,7 +292,7 @@ const VisitedCard = (props: VisitedCarsProps) => {
               fontColor="#44546F"
             />
             <GetString
-              text={` Lat & Lon: ${visits?.lat}, ${visits?.lng}`}
+              text={` Lat & Long: ${visits?.lat}, ${visits?.lng}`}
               fontSize="12px"
               fontColor="#44546F"
             />
@@ -458,7 +458,7 @@ const VisitedCard = (props: VisitedCarsProps) => {
                   fontColor="#151515"
                   fontStyle="semibold"
                 />
-                <GetString
+                {/* <GetString
                   text={`Address: ${isEmpty(location) ? '-' : location}`}
                   fontSize="12px"
                   fontColor="#44546F"
@@ -467,7 +467,7 @@ const VisitedCard = (props: VisitedCarsProps) => {
                   text={` Lat & Lon: ${visits?.lat}, ${visits?.lng}`}
                   fontSize="12px"
                   fontColor="#44546F"
-                />
+                /> */}
               </div>
             </div>
           )}

@@ -1,7 +1,17 @@
-export const getMediaType = (uri: string) => {
-  const mimeType = uri?.match(/^data:(.+?);/)?.[1];
-  if (mimeType?.startsWith('image/')) return 'image';
-  if (mimeType?.startsWith('video/')) return 'video';
+export const getMediaType = (uri: string | null | undefined) => {
+  // Early return if uri is null or undefined
+  if (!uri) return 'document';
+
+  // Ensure uri is a string before calling match
+  const mimeType =
+    typeof uri === 'string' ? uri.match(/^data:(.+?);/)?.[1] : null;
+
+  // Check mime type safely
+  if (mimeType && typeof mimeType === 'string') {
+    if (mimeType.startsWith('image/')) return 'image';
+    if (mimeType.startsWith('video/')) return 'video';
+  }
+
   return 'document';
 };
 

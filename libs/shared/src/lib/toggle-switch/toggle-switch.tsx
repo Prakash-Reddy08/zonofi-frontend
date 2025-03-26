@@ -33,7 +33,7 @@ export const ToggleSwitch = ({
           boxSizing: 'border-box',
           padding: '2px',
           borderRadius: '50px',
-          background: isDevMode ? '#E8F6FD' : '#F0F0F0',
+          background: isDevMode ? '#2ABB7F' : '#F0F0F0',
           width: '36px',
           height: '20px',
           position: 'relative',
@@ -46,7 +46,7 @@ export const ToggleSwitch = ({
             height: '16px',
             borderRadius: '50%',
             position: 'absolute',
-            background: isDevMode ? '#32A7E8' : '#8C8C8C',
+            background: '#FFFFFF',
             boxShadow: '0px 0px 2px 0px rgba(0, 0, 0, 0.25)',
             cursor: 'pointer',
             alignItems: 'center',
@@ -60,9 +60,10 @@ export const ToggleSwitch = ({
         style={{
           fontSize: '16px',
           lineHeight: '22px',
+          color: isDevMode ? '#000000' : '#8c8c8c',
         }}
       >
-        {isDevMode ? 'Dev Mode' : 'Editor Mode'}
+        Dev Mode
       </span>
     </div>
   );

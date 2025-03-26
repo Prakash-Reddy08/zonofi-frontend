@@ -87,7 +87,7 @@ export const HeaderComponentWithMarkdown: React.FC<{
   //   for updating header format
   const [selectedHeaderFormat, setSelectedHeaderFormat] = useState<
     HeaderComponent['format'] | 'None'
-  >('None');
+  >(foundComponentHeader?.format || 'None');
 
   const [variableAnchorEl, setVariableAnchorEl] = useState<any>(null);
   const textAreaRef = useRef<HTMLTextAreaElement>(null);
@@ -228,6 +228,15 @@ export const HeaderComponentWithMarkdown: React.FC<{
         url: uploadedFile?.uri,
         type: uploadedFile?.file?.type,
         file: uploadedFile?.file,
+      });
+    } else {
+      const url =
+        foundComponentHeader?.example?.header_handle?.[0] ||
+        'https://www.shorekids.co.nz/wp-content/uploads/2014/08/image-placeholder.jpg';
+      setHeaderMedia({
+        url: url,
+        type: getFileType(url),
+        file: null,
       });
     }
   }, [uploadedFile]);
@@ -457,27 +466,28 @@ export const HeaderComponentWithMarkdown: React.FC<{
                               lineHeight: '16x',
                             }}
                           >
-                            {
-                              /*{getFileInfo(
+                            {getFileInfo(
                               foundComponentHeader?.example
                                 ?.header_handle?.[0] ||
                                 'https://www.shorekids.co.nz/wp-content/uploads/2014/08/image-placeholder.jpg'
-                            )?.filename ||}*/ uploadedFile?.name
-                            }
+                            )?.filename || uploadedFile?.name}
                           </div>
-                          <div
-                            style={{
-                              display: 'flex',
-                              lineHeight: '14px',
-                              color: '#8c8c8c',
-                              fontSize: '10px',
-                              alignItems: 'center',
-                            }}
-                          >
-                            {`${uploadedFile?.file?.type?.split('/')[1]} ${
-                              uploadedFile && filesize(uploadedFile?.file?.size)
-                            }`}
-                          </div>
+                          {uploadedFile && (
+                            <div
+                              style={{
+                                display: 'flex',
+                                lineHeight: '14px',
+                                color: '#8c8c8c',
+                                fontSize: '10px',
+                                alignItems: 'center',
+                              }}
+                            >
+                              {`${uploadedFile?.file?.type?.split('/')[1]} ${
+                                uploadedFile &&
+                                filesize(uploadedFile?.file?.size)
+                              }`}
+                            </div>
+                          )}
                         </div>
                       )}
                     </div>

@@ -21,12 +21,10 @@ import { getCalculatedAmount } from '@zonofi/common';
 
 interface CheckInsListProps {
   paddingTop?: number;
-  dateRange?: DateRangeInString;
 }
 
 export const CheckInsList: React.FC<CheckInsListProps> = ({
   paddingTop = 4,
-  dateRange,
 }) => {
   const teamMemberId = useAppSelector(getUserData).inviteId;
   const [refreshing, setRefreshing] = React.useState(false);
@@ -38,6 +36,10 @@ export const CheckInsList: React.FC<CheckInsListProps> = ({
   }, []);
 
   const isSales = useGetLoggedInUserType() === InviteUserType.SALES_LOWER;
+  const dateRange: DateRangeInString = {
+    startDate: moment().subtract(30, 'days').toString(),
+    endDate: moment().endOf('day').add(1, 'days').toString(),
+  };
   const { isLoading, sortedData } = useCustomerCheckinList({
     dateRange,
     isRefetch: refreshing,
