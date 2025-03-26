@@ -308,6 +308,13 @@ export const useWhatsappTemplate = () => {
     }
   };
 
+  const toTitleCase = (str: string): string => {
+    return str.replace(
+      /\w\S*/g,
+      (text) => text.charAt(0).toUpperCase() + text.substring(1).toLowerCase()
+    );
+  };
+
   const memoizedInitialJson = useMemo(() => {
     return initialJson;
   }, [initialJson]);
@@ -511,20 +518,23 @@ export const useWhatsappTemplate = () => {
                 className="primary-font-semibold"
                 style={{
                   width: '100px',
-                  textWrap: 'wrap',
+                  height: '60px',
                   display: 'flex',
                   padding: '2px',
+                  overflowY: 'hidden',
                   alignItems: 'flex-start',
                   boxSizing: 'border-box',
+                  textWrap: 'wrap',
                   overflowWrap: 'break-word',
                 }}
               >
                 <GetString
-                  text={convertToCamelCase(item?.uploadStatusMessage ?? '')}
+                  text={toTitleCase(item?.uploadStatusMessage ?? '')}
                   fontColor="#631805"
-                  fontSize="12px"
+                  fontSize="14px"
                   style={{
-                    lineHeight: '16px',
+                    width: '100%',
+                    lineHeight: '20px',
                   }}
                 />
               </div>
