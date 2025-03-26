@@ -227,7 +227,7 @@ export const threadApi = Api.injectEndpoints({
     }),
 
     applyThreadsFilter: builder.mutation<
-      ApplyThreadsFilterResponse[],
+      ApplyThreadsFilterResponse,
       ApplyThreadsFilterRequest
     >({
       query(arg) {
