@@ -234,6 +234,7 @@ export interface GetThreadFiltersRequest {
   workspaceId: string;
   body: {
     channelType: string;
+    status?: Record<string, string[]>;
   };
   params: {
     sellerWorkspaceId: string;
@@ -317,8 +318,12 @@ export interface ApplyThreadsFilterStatusRequest {
 }
 
 export interface ApplyThreadsFilterResponse {
-  id: string;
-  channelName: string;
+  
+  channels: {
+    channelName: string;
+    id: string;
+  }[];
+  statusFilter: CustomerThreadStatusFilter2;
 }
 
 export interface ThreadsFitlers {
