@@ -14,13 +14,13 @@ import {
 import moment from 'moment';
 import { isEmpty } from 'lodash';
 import { FlashList } from '@shopify/flash-list/src';
-import { DateRangeInString } from '../../types';
-import { usePagination } from '../../helpers';
-import { InvoiceInfoCard } from '../../quick-links-stack';
-import { globalStyles } from '../../styles';
-import { EmptyStateView, ListShimmerLoader } from '../../common';
-import { SVGS } from '../../assets';
-import { Strings } from '../../constants';
+import { DateRangeInString } from '../../../types';
+import { usePagination } from '../../../helpers';
+import { InvoiceInfoCard } from '../../../quick-links-stack';
+import { globalStyles } from '../../../styles';
+import { EmptyStateView, ListShimmerLoader } from '../../../common';
+import { SVGS } from '../../../assets';
+import { Strings } from '../../../constants';
 import { useFocusEffect } from '@react-navigation/native';
 
 interface PaymentInvoiceViewProps {

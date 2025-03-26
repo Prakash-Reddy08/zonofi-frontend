@@ -1,13 +1,13 @@
 import React, { useEffect } from 'react';
 import { View } from 'react-native';
 import moment from 'moment';
-import { PaymentInvoiceView } from '../payment-invoice-view';
+import { PaymentInvoiceView } from './payment-invoice-view';
 import {
   dispatch,
   getAllSelectedItems,
   updateAllSelectedItem,
   useAppSelector,
-  Location,
+  Invoice,
 } from '@zonofi/seller-rtk-store';
 import { isEmpty } from 'lodash';
 import { AnimatedSearchBar, GradientButton, Text } from '../../../common';
@@ -15,14 +15,13 @@ import { colors, globalStyles } from '../../../styles';
 import { Strings } from '../../../constants';
 
 interface FromInvoicesRequestViewProps {
-  handleContinuePress: (items: Location[]) => void;
+  handleContinuePress: (items: Invoice[]) => void;
 }
 
 export const FromInvoicesRequestView: React.FC<FromInvoicesRequestViewProps> = (
   props
 ) => {
   const { handleContinuePress } = props;
-
   useEffect(() => {
     return () => {
       dispatch(updateAllSelectedItem({}));

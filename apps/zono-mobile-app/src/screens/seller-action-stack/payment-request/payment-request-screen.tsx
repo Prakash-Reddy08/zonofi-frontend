@@ -11,11 +11,12 @@ import {
   globalStyles,
   SellerActionStackNavProps,
 } from '@zonofi/zono-app';
-import { getCurrentChannel, store, Location } from '@zonofi/seller-rtk-store';
+import { getCurrentChannel, store, Invoice } from '@zonofi/seller-rtk-store';
+import { isEmpty } from 'lodash';
 
 export const PaymentRequestScreen: React.FC<
   SellerActionStackNavProps<'PaymentRequestScreen'>
-> = ({ navigation, route }) => {
+> = ({ navigation }) => {
   const channel = getCurrentChannel(store.getState());
   const { channelName } = channel || {};
 
@@ -35,19 +36,25 @@ export const PaymentRequestScreen: React.FC<
   const [selectedTabId, setSelectedTabId] = useState<PaymentTabOptions>(
     PaymentTabOptions.REQUEST
   );
+  const [invoiceData, setInvoiceData] = useState<Invoice[]>();
 
   const tabs = TAB_CONFIG.map((option) => ({
     ...option,
     isSelected: option.id === selectedTabId,
   }));
 
-  const handleContinuePress = useCallback((items: Location[]) => {
+  const handleContinuePress = useCallback((items: Invoice[]) => {
+    if (!isEmpty(items)) {
+      setInvoiceData(items);
+    }
     setSelectedTabId(PaymentTabOptions.REQUEST);
   }, []);
-  
+
   const tabViews = useMemo(
     () => ({
-      [PaymentTabOptions.REQUEST]: <PaymentRequestView key="payment" />,
+      [PaymentTabOptions.REQUEST]: (
+        <PaymentRequestView key="payment" invoiceData={invoiceData} />
+      ),
       [PaymentTabOptions.INVOICE]: (
         <FromInvoicesRequestView
           key="invoices"
@@ -55,9 +62,9 @@ export const PaymentRequestScreen: React.FC<
         />
       ),
     }),
-    [handleContinuePress]
+    [handleContinuePress, invoiceData]
   );
-  
+
   return (
     <View
       style={[

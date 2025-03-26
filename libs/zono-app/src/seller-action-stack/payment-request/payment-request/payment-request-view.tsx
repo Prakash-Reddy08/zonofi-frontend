@@ -1,24 +1,41 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { ScrollView, View } from 'react-native';
 import { colors, globalStyles } from '../../../styles';
-import { Strings } from '../../../constants';
+import { Strings, ZONOAPPROUTES } from '../../../constants';
 import {
   getWorkspaceId,
   useAppSelector,
   PaymentMethodType,
   useGetAccountsMutation,
+  Invoice,
+  getCurrentChannel,
+  dispatch,
+  showToast,
+  ErrorVariants,
 } from '@zonofi/seller-rtk-store';
 import { SectionHeader } from './payment-section-header';
-import { useFocusEffect } from '@react-navigation/native';
+import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import { AmountInputSection } from './amount-input-section';
 import { PaymentMethodsList } from './payment-methods-list';
 import { GradientButton } from '../../../common';
+import { isEmpty } from 'lodash';
+import moment from 'moment';
+import { v4 as uuidv4 } from 'uuid';
+import { usePublishMessage } from '@zonofi/chats-common';
+import { cleanCurrencyString } from '../../../helpers';
 
-interface PaymentRequestViewProps {}
+interface PaymentRequestViewProps {
+  invoiceData?: Invoice[];
+}
 
-export const PaymentRequestView: React.FC<PaymentRequestViewProps> = () => {
+export const PaymentRequestView: React.FC<PaymentRequestViewProps> = ({
+  invoiceData = [],
+}) => {
   const workspaceId = useAppSelector(getWorkspaceId);
   const [getAccountsReq, getAccountsRes] = useGetAccountsMutation();
+  const currentChannel = useAppSelector(getCurrentChannel);
+  const { publishBotMessage } = usePublishMessage();
+  const navigation = useNavigation();
 
   const [state, setState] = useState({
     amount: '',
@@ -30,6 +47,19 @@ export const PaymentRequestView: React.FC<PaymentRequestViewProps> = () => {
   const [selectedMethods, setSelectedMethods] = useState<
     Record<string, string | null>
   >({});
+  const [isLoading, setIsLoading] = useState<boolean>(false);
+
+  useEffect(() => {
+    if (!isEmpty(invoiceData)) {
+      const totalInvoiceAmount = invoiceData?.reduce((total, item) => {
+        return total + item?.invoiceAmount;
+      }, 0);
+      setState(() => ({
+        ...state,
+        amount: String(totalInvoiceAmount),
+      }));
+    }
+  }, [invoiceData]);
 
   useFocusEffect(
     useCallback(() => {
@@ -77,7 +107,110 @@ export const PaymentRequestView: React.FC<PaymentRequestViewProps> = () => {
     });
   };
 
-  const onSendPaymentRequest = () => {};
+  const onSuccess = () => {
+    setIsLoading(false);
+    //@ts-ignore
+    navigation.navigate(ZONOAPPROUTES.CONVERSATION_SCREEN);
+  };
+
+  const onError = () => {
+    setIsLoading(false);
+    dispatch(
+      showToast({
+        canDisplay: true,
+        message: Strings.SOMETHING_WENT_WRONG,
+        responseStatus: 'Warning',
+        type: ErrorVariants.WARNING,
+      })
+    );
+  };
+
+  const onSendPaymentRequest = () => {
+    if (!currentChannel?.isLockedCustomer) {
+      setIsLoading(true);
+      const sentPaymentRequestPayload =
+        invoiceData?.map((item) => ({
+          amount: item.invoiceAmount - item.paidAmount,
+          inviteId: item.inviteId,
+          invoiceId: item.id,
+          docNumber: item.docNumber,
+          invoiceDate: item.invoiceDate,
+        })) ?? [];
+
+      const sortedPaymentRequestPayload = sentPaymentRequestPayload
+        .sort((a, b) => {
+          const dateA = moment(a.invoiceDate);
+          const dateB = moment(b.invoiceDate);
+          return dateB.diff(dateA);
+        })
+        .map((item) => ({
+          ...item,
+          invoiceDate: moment(item.invoiceDate).format('Do MMM YYYY'),
+        }));
+
+      const getUpiDetails = (id: string) => {
+        const item = getAccountsRes?.data?.upiAccounts?.find(
+          (x) => x?.id === id
+        );
+        const data = {
+          upiId: item?.upiId,
+          upiName: item?.upiAccountHolderName,
+          qrCodeUrl: item?.qrCodeUrl ?? '',
+        };
+        return data;
+      };
+
+      const getBankDetails = (id: string) => {
+        const item = getAccountsRes?.data?.bankAccounts?.find(
+          (x) => x?.id === id
+        );
+        const data = {
+          accountNumber: item?.accountNumber,
+          accountHolderName: item?.accountHolderName,
+          ifscCode: item?.ifscCode,
+          bankName: item?.bankName,
+        };
+
+        return data;
+      };
+
+      const data = {
+        type: 'PaymentRequest',
+        intent: 'PaymentRequest',
+        conversation: {
+          id: currentChannel?.customerId || uuidv4(),
+        },
+        ...(currentChannel?.id ? { channelId: currentChannel?.id } : {}),
+        ...(currentChannel?.customerId
+          ? { inviteId: currentChannel?.customerId }
+          : {}),
+        workspaceId: workspaceId,
+        text: 'Payment Request',
+        sendPaymentRequest: {
+          invoiceList: sortedPaymentRequestPayload,
+          ...(!isEmpty(selectedMethods?.upi)
+            ? { upiAccount: getUpiDetails(String(selectedMethods?.upi)) }
+            : {}),
+          ...(!isEmpty(selectedMethods?.bank)
+            ? { bankAccount: getBankDetails(String(selectedMethods?.bank)) }
+            : {}),
+          amount: cleanCurrencyString(state.amount),
+          note: state.notes,
+        },
+      };
+
+      publishBotMessage(workspaceId, data, onSuccess, onError);
+    } else {
+      dispatch(
+        showToast({
+          canDisplay: true,
+          message: `${currentChannel?.channelName ?? 'customer'} is Locked`,
+          responseStatus: 'Warning',
+          type: ErrorVariants.WARNING,
+        })
+      );
+    }
+  };
 
   return (
     <View style={[globalStyles.flex1, globalStyles.pV12, globalStyles.pH16]}>
@@ -120,11 +253,10 @@ export const PaymentRequestView: React.FC<PaymentRequestViewProps> = () => {
           gradientColor={Object.values(colors['lightTheme'].secondaryGradient)}
           disabled={
             state.amount.trim() === '' ||
-            state.notes.trim() === '' ||
             Object.keys(selectedMethods).length === 0 ||
             Object.values(selectedMethods).every((val) => val === null)
           }
-          isLoading={false}
+          isLoading={isLoading}
         />
       </View>
     </View>
