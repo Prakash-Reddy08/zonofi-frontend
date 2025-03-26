@@ -261,7 +261,7 @@ export const HeaderComponentWithMarkdown: React.FC<{
 
   useEffect(() => {
     setSelectedHeaderFormat(foundComponentHeader?.format || 'None');
-  }, []);
+  }, [foundComponentHeader]);
 
   // render part :
   useEffect(() => {
@@ -269,6 +269,12 @@ export const HeaderComponentWithMarkdown: React.FC<{
     console.log(
       'foundComponentHeader example value : ',
       foundComponentHeader?.example?.header_handle?.[0]
+    );
+    setHeaderValue(
+      (foundComponentHeader &&
+        'text' in foundComponentHeader &&
+        foundComponentHeader?.text) ||
+        ''
     );
   }, [selectedHeaderFormat, foundComponentHeader]);
 

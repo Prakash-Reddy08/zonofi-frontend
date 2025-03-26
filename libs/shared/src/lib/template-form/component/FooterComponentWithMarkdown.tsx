@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import './footer-component-with-markdown.scss';
 import {
   FooterComponent,
@@ -42,6 +42,15 @@ export const FooterComponentWithMarkdown: React.FC<{
       })
       .join(' ');
   };
+
+  useEffect(() => {
+    setFooterValue(
+      (foundComponentFooter &&
+        'text' in foundComponentFooter &&
+        foundComponentFooter?.text) ||
+        ''
+    );
+  }, [foundComponentFooter]);
 
   // render part :
   return (
@@ -107,7 +116,6 @@ export const FooterComponentWithMarkdown: React.FC<{
             disabled={isComponentDisabled || footerValue?.length > 60}
             inputFieldProps={{
               onChange: (e) => {
-                setFooterValue(e.target.value);
                 handleTextChange(ComponentTypeEnum.FOOTER, e.target.value);
               },
             }}

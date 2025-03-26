@@ -714,6 +714,15 @@ export const TemplateForm: React.FC<TemplateFormProps> = ({
   }, [headerMedia]);
 
   useEffect(() => {
+    setDraggableItems(
+      (foundComponentButtons &&
+        'buttons' in foundComponentButtons &&
+        foundComponentButtons?.buttons) ||
+        []
+    );
+  }, [foundComponentButtons]);
+
+  useEffect(() => {
     console.log('newTest', templateDetails);
     if (
       screen !== 'add' &&
