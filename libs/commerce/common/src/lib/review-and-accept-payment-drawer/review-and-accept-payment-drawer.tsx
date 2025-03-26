@@ -44,6 +44,7 @@ export const ReviewAcceptPaymentDrawer: React.FC<
     viewMode,
     isConfirming,
     getPaymentDetailsAPIResponse,
+    fieldPaymentModeMapping,
   } = useReviewAndAcceptPaymentDrawer({ onClose, paymentId, isOpen });
   console.log('formData: ', formData);
 
@@ -97,6 +98,7 @@ export const ReviewAcceptPaymentDrawer: React.FC<
                   formData={formData}
                   onUpdateValue={onUpdateValue}
                   viewMode={viewMode}
+                  fieldPaymentModeMapping={fieldPaymentModeMapping}
                 />
                 <SelectInvoice
                   formData={formData}

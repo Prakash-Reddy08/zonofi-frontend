@@ -1,5 +1,6 @@
 import {
   PaymentActionMessage,
+  PaymentModeEnum,
   closeChatActionDrawer,
   dispatch,
   getChatActionDrawer,
@@ -10,7 +11,7 @@ import {
   useConfirmPaymentTransactionMutation,
   useLazyGetIndividualPaymentsQuery,
 } from '@zonofi/seller-rtk-store';
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { ReviewAcceptFormData, SelectedInvoices } from './interface';
 import { usePublishMessage } from '@zonofi/chats-common';
 import { PaymentStatusCode } from '@zonofi/common';
@@ -142,6 +143,70 @@ export const useReviewAndAcceptPaymentDrawer = ({
     setIsPaymentProofOpen(!isPaymentProofOpen);
   };
 
+  const fieldPaymentModeMapping = useMemo(
+    () => ({
+      [PaymentModeEnum.CASH]: [
+        { fieldName: 'Reference Number', fieldKey: 'paymentRefCode' },
+        { fieldName: 'Narration', fieldKey: 'narration' },
+      ],
+      [PaymentModeEnum.UPI]: [
+        { fieldName: 'UPI ID', fieldKey: 'upiId' },
+        { fieldName: 'UTR No', fieldKey: 'paymentRefCode' },
+        // { fieldName: 'Reference Number', fieldKey: 'referenceTransactionNumber' },
+        { fieldName: 'Narration', fieldKey: 'narration' },
+      ],
+      BNTR: [
+        { fieldName: 'Reference Number', fieldKey: 'paymentRefCode' },
+        { fieldName: 'Bank Name', fieldKey: 'bankName' },
+        { fieldName: 'Account Number', fieldKey: 'bankAccountNumber' },
+        { fieldName: 'Narration', fieldKey: 'narration' },
+      ],
+      [PaymentModeEnum.ONLINE]: [
+        { fieldName: 'Reference Number', fieldKey: 'paymentRefCode' },
+        { fieldName: 'Bank Name', fieldKey: 'bankName' },
+        { fieldName: 'Account Number', fieldKey: 'bankAccountNumber' },
+        { fieldName: 'Narration', fieldKey: 'narration' },
+      ],
+      [PaymentModeEnum.WALLET]: [
+        { fieldName: 'Reference Number', fieldKey: 'paymentRefCode' },
+        { fieldName: 'Bank Name', fieldKey: 'bankName' },
+        { fieldName: 'Account Number', fieldKey: 'bankAccountNumber' },
+        { fieldName: 'Narration', fieldKey: 'narration' },
+      ],
+      [PaymentModeEnum.NET_BANKING]: [
+        { fieldName: 'Reference Number', fieldKey: 'paymentRefCode' },
+        { fieldName: 'Bank Name', fieldKey: 'bankName' },
+        { fieldName: 'Account Number', fieldKey: 'bankAccountNumber' },
+        { fieldName: 'Narration', fieldKey: 'narration' },
+      ],
+      [PaymentModeEnum.CREDIT_CARD]: [
+        { fieldName: 'Reference Number', fieldKey: 'paymentRefCode' },
+        { fieldName: 'Bank Name', fieldKey: 'bankName' },
+        { fieldName: 'Account Number', fieldKey: 'bankAccountNumber' },
+        { fieldName: 'Narration', fieldKey: 'narration' },
+      ],
+      CHQ: [
+        { fieldName: 'Reference Number', fieldKey: 'paymentRefCode' },
+        { fieldName: 'Bank Name', fieldKey: 'bankName' },
+        { fieldName: 'Account Number', fieldKey: 'bankAccountNumber' },
+        { fieldName: 'Narration', fieldKey: 'narration' },
+      ],
+      DD: [
+        { fieldName: 'Reference Number', fieldKey: 'paymentRefCode' },
+        { fieldName: 'Bank Name', fieldKey: 'bankName' },
+        { fieldName: 'Account Number', fieldKey: 'bankAccountNumber' },
+        { fieldName: 'Narration', fieldKey: 'narration' },
+      ],
+      CREDIT_NOTE: [
+        { fieldName: 'Reference Number', fieldKey: 'paymentRefCode' },
+        { fieldName: 'Bank Name', fieldKey: 'bankName' },
+        { fieldName: 'Account Number', fieldKey: 'bankAccountNumber' },
+        { fieldName: 'Narration', fieldKey: 'narration' },
+      ],
+    }),
+    []
+  );
+
   useEffect(() => {
     if (open || isOpen) {
       getPaymentDetailsAPI({
@@ -206,5 +271,6 @@ export const useReviewAndAcceptPaymentDrawer = ({
     viewMode,
     isConfirming: confirmPaymentTransactionAPIResponse?.isLoading,
     getPaymentDetailsAPIResponse,
+    fieldPaymentModeMapping,
   };
 };
