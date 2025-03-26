@@ -7,7 +7,6 @@ import {
   PaymentModeEnum,
   PaymentModeMappingEnum,
 } from '@zonofi/seller-rtk-store';
-import { globalStyles } from '@zonofi/shared';
 
 interface PaymentDetailsProps {
   formData: ReviewAcceptFormData;
