@@ -1,8 +1,4 @@
-import {
-  BottomSheetModal,
-  BottomSheetView,
-  useBottomSheetDynamicSnapPoints,
-} from '@gorhom/bottom-sheet';
+import { BottomSheetModal, BottomSheetView } from '@gorhom/bottom-sheet';
 import React from 'react';
 import { BottomSheetModalWrapper, Divider, Text } from '../../common';
 import { colors, globalStyles } from '../../styles';
@@ -31,14 +27,6 @@ export const ProductSearchWithImageModal = React.forwardRef<
 >((props, ref) => {
   // props
   const { onCloseHandler } = props;
-  // modal wrapper props,
-  const snapPoints = React.useMemo(() => ['CONTENT_HEIGHT'], []);
-  const {
-    animatedHandleHeight,
-    animatedSnapPoints,
-    animatedContentHeight,
-    handleContentLayout,
-  } = useBottomSheetDynamicSnapPoints(snapPoints);
 
   // handler
   const onClose = () => {
@@ -95,9 +83,6 @@ export const ProductSearchWithImageModal = React.forwardRef<
     <BottomSheetModalWrapper
       ref={ref}
       index={0}
-      snapPoints={animatedSnapPoints}
-      handleHeight={animatedHandleHeight}
-      contentHeight={animatedContentHeight}
       enableOverDrag={false}
       enableContentPanningGesture={false}
       handleIndicatorStyle={[
@@ -111,11 +96,7 @@ export const ProductSearchWithImageModal = React.forwardRef<
       }}
     >
       <BottomSheetView
-        onLayout={handleContentLayout}
-        style={[
-          globalStyles.flex1,
-          { backgroundColor: colors['lightTheme'].cloudedPearl },
-        ]}
+        style={{ backgroundColor: colors['lightTheme'].cloudedPearl }}
       >
         <BottomSheetModalHeader
           onClose={onClose}

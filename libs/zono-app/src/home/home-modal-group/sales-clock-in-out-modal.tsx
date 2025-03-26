@@ -1,10 +1,6 @@
 import React from 'react';
 import { StyleProp, StyleSheet, TextStyle, View } from 'react-native';
-import {
-  BottomSheetModal,
-  BottomSheetView,
-  useBottomSheetDynamicSnapPoints,
-} from '@gorhom/bottom-sheet';
+import { BottomSheetModal, BottomSheetView } from '@gorhom/bottom-sheet';
 import { getConfigValue } from '@zonofi/common';
 import { getCurrentLocation, useAppSelector } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
@@ -44,14 +40,6 @@ export const SalesClockInNOutModal = React.forwardRef<BottomSheetModal, Props>(
       onSuccess: onSuccessHandler,
       onError: onClose,
     });
-
-    const snapPoints = React.useMemo(() => ['CONTENT_HEIGHT'], [bottomInsets]);
-    const {
-      animatedHandleHeight,
-      animatedSnapPoints,
-      animatedContentHeight,
-      handleContentLayout,
-    } = useBottomSheetDynamicSnapPoints(snapPoints);
 
     // Redux State
     const currentLocation = useAppSelector(getCurrentLocation);
@@ -135,9 +123,7 @@ export const SalesClockInNOutModal = React.forwardRef<BottomSheetModal, Props>(
     return (
       <BottomSheetModalWrapper
         ref={ref}
-        snapPoints={animatedSnapPoints}
-        handleHeight={animatedHandleHeight}
-        contentHeight={animatedContentHeight}
+        bottomInset={bottomInsets}
         onBackdropPress={onClose}
         onDismiss={onClose}
         handleIndicatorStyle={[
@@ -147,10 +133,7 @@ export const SalesClockInNOutModal = React.forwardRef<BottomSheetModal, Props>(
           },
         ]}
       >
-        <BottomSheetView
-          style={[globalStyles.flex1, globalStyles.pH20]}
-          onLayout={handleContentLayout}
-        >
+        <BottomSheetView style={[globalStyles.pH20]}>
           <Text
             style={[
               globalStyles.alignSelfCenter,

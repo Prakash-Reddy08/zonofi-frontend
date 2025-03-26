@@ -1,8 +1,4 @@
-import {
-  BottomSheetModal,
-  BottomSheetView,
-  useBottomSheetDynamicSnapPoints,
-} from '@gorhom/bottom-sheet';
+import { BottomSheetModal, BottomSheetView } from '@gorhom/bottom-sheet';
 import React, { forwardRef, Ref } from 'react';
 import { View, Text, ImageSourcePropType, Image } from 'react-native';
 import { BottomSheetModalWrapper, GradientButton } from '../../common';
@@ -36,21 +32,10 @@ export const TripWarningModalWrapper = forwardRef(
     }: TripWarningModalWrapperProps,
     ref: Ref<BottomSheetModal>
   ) => {
-    const snapPoints = React.useMemo(() => ['CONTENT_HEIGHT'], []);
-    const {
-      animatedSnapPoints,
-      handleContentLayout,
-      animatedContentHeight,
-      animatedHandleHeight,
-    } = useBottomSheetDynamicSnapPoints(snapPoints);
-
     return (
       <BottomSheetModalWrapper
         ref={ref}
         index={0}
-        snapPoints={animatedSnapPoints}
-        handleHeight={animatedHandleHeight}
-        contentHeight={animatedContentHeight}
         handleIndicatorStyle={[
           globalStyles.mB12,
           {
@@ -63,15 +48,11 @@ export const TripWarningModalWrapper = forwardRef(
         enablePanDownToClose={enablePanDownToClose}
       >
         <BottomSheetView
-          onLayout={handleContentLayout}
           style={[
-            globalStyles.flex1,
             globalStyles.alignItemsCenter,
             globalStyles.pH16,
             globalStyles.gap24,
-            {
-              backgroundColor: colors['lightTheme'].white,
-            },
+            { backgroundColor: colors['lightTheme'].white },
           ]}
         >
           <View style={[globalStyles.alignItemsCenter, globalStyles.gap24]}>
