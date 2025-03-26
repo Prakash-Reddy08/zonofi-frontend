@@ -464,19 +464,7 @@ export const InvoicesScreen: React.FC = () => {
         </div>
       </div>
       {selectedTab === 0 ? (
-        <LinearGradient
-          colors={[
-            theme.linearGradient.primary,
-            theme.linearGradient.secondary,
-          ]}
-          start={{ y: 0.0, x: 0.0 }}
-          end={{ y: 1.0, x: 0.0 }}
-          style={{
-            width: '100%',
-            overflow: 'hidden',
-            height: '100%',
-          }}
-        >
+        <>
           <View
             style={[
               styles.summaryCard,
@@ -497,164 +485,151 @@ export const InvoicesScreen: React.FC = () => {
             </Text>
             <InvoiceSummaryCardGroup summaryData={summaryData} />
           </View>
-          <LinearGradient
-            colors={[
-              theme.table.linearGradient.primary,
-              theme.table.linearGradient.secondary,
-            ]}
-            start={{ y: 0.0, x: 0.0 }}
-            end={{ y: 1.0, x: 0.0 }}
+          <View
             style={{
-              height: '100%',
-              overflow: 'hidden',
-              marginHorizontal: 8,
+              paddingHorizontal: 20,
+              paddingVertical: 4,
+              marginLeft: 8,
+              marginRight: 8,
+              backgroundColor: '#ffffff',
               borderRadius: 4,
             }}
           >
-            <View style={{ paddingHorizontal: 20, paddingVertical: 4 }}>
-              <CustomHeader
-                left={[]}
-                right={[
-                  'search',
-                  'filter',
-                  'columns',
-                  'calendar',
-                  'other',
-                  'pagination',
-                ]}
-                filter={{
-                  listInputItemOptions:
-                    loggedInUserType === 'distributor'
-                      ? [ListInputItemOptions.invoiceStatus]
-                      : [
-                          ListInputItemOptions.invoiceStatus,
-                          ListInputItemOptions.cfaPrincipalCustomers,
-                        ],
-                  stringInputItemOptions: [],
-                }}
-                calendar={{
-                  dateSelectionRange: dateSelectionRange,
-                  setDateSelectionRange: setDateSelectionRange,
-                  open: openCalender,
-                  setOpen: setOpenCalender,
-                }}
-                pagination={{
-                  startRecord: startRecord,
-                  endRecord: endRecord,
-                  totalRecords: totalCount,
-                  setPageNo: setPageNo,
-                  pageNo: pageNo,
-                  lastPage: Math.ceil(totalCount / pageSize),
-                  pageSize: pageSize,
-                  setPageSize: onSelectPage,
-                }}
-                search={{
-                  renderSearchCard: renderSearchCard,
-                  handleKeyEnter: handleKeyEnter,
-                  showSearchCard: showSearchCard,
-                  searchData: searchResponse?.data?.invoices ?? [],
-                  isLoading: searchResponse?.isLoading,
-                  onCancelSearch: () => dispatch(updateSearchKey('')),
-                  placeholderText: 'Search by customer name, Invoice Number',
-                }}
-                columnsFilter={{
-                  columns: additionalColumns,
-                  setColumns: (val) => {
-                    dispatch(
-                      updateColumnToggleState({
-                        key: `${loginType}Invoice`,
-                        toggleColumn: val.key,
-                      })
-                    );
-                  },
-                }}
-                extraJSXElements={[
-                  <InvoiceBulkActionsDropdown
-                    setBulkInvoiceDownload={setBulkInvoiceDownload}
-                    setBulkPaymentRequest={setBulkPaymentRequest}
-                  />,
-                ]}
-              />
-              <AppliedSmartFilterView />
-            </View>
-
-            <View
-              style={{
-                borderRadius: 4,
-                zIndex: -2,
-                height: '79%',
+            <CustomHeader
+              left={[]}
+              right={[
+                'search',
+                'filter',
+                'columns',
+                'calendar',
+                'other',
+                'pagination',
+              ]}
+              filter={{
+                listInputItemOptions:
+                  loggedInUserType === 'distributor'
+                    ? [ListInputItemOptions.invoiceStatus]
+                    : [
+                        ListInputItemOptions.invoiceStatus,
+                        ListInputItemOptions.cfaPrincipalCustomers,
+                      ],
+                stringInputItemOptions: [],
               }}
-            >
-              {invoicesResponse?.isFetching ||
-              searchEnterResponse?.isFetching ? (
-                <View
-                  // @ts-ignore
-                  style={{ height: '72vh' }}
-                >
-                  <TableSkeleton
-                    // columnCount={Object?.keys(columnConfig)?.length}
-                    columnCount={5}
-                  />
-                </View>
-              ) : listData?.length > 0 ? (
-                <InvoicesList
-                  invoicesList={listData ?? []}
-                  columnConfig={columnConfig}
-                  sortDirection={sortDirection}
-                  setSortDirection={setSortDirection}
-                  setSelectedIds={setSelectedInvoiceIds}
-                  selectedIds={selectedInvoiceIds}
-                  setSortBy={setSortBy}
-                  handleNavigate={navigateDetailPage}
-                  selectedInvoiceIds={selectedInvoiceIds}
-                  setCustomerName={setCustomerName}
-                  setPaymentReqPayloadDetails={setPaymentReqPayloadDetails}
-                  bulkInvoiceDownload={bulkInvoiceDownload}
-                  bulkSendPaymentRequest={bulkSendPaymentRequest}
-                  setCustomerDetails={setCustomerDetails}
-                  setMultiSelection={setMultiSelection}
-                />
-              ) : (
-                <EmptyView
-                  image={SVGS.NoSchemeIcon}
-                  header={'No invoices available.'}
-                  subHeader={''}
-                  minHeight={'75vh'}
-                />
-              )}
-            </View>
-
-            <InvoiceDownloadAction
-              selectedInvoiceIds={selectedInvoiceIds}
-              setSelectedInvoiceIds={setSelectedInvoiceIds}
-              isFooter={true}
-              onPublishMessage={onPublishMessage}
-              bulkInvoiceDownload={bulkInvoiceDownload}
-              bulkSendPaymentRequest={bulkSendPaymentRequest}
-              bulkSendPayment={() => {
-                const invoices = selectedInvoiceIds?.map((x) => ({
-                  invoiceDate: x?.invoiceDate,
-                  amount: Number(x?.amount),
-                  inviteId: x?.inviteId,
-                  invoiceId: x?.id,
-                  docNumber: x?.docNumber,
-                }));
-                setCustomerDetails({
-                  invoices,
-                });
-                setMultiSelection(true);
-
-                dispatch(
-                  updateChatActionDrawer({
-                    open: true,
-                    type: ChatActionType.SEND_INVOICES,
-                  })
-                );
+              calendar={{
+                dateSelectionRange: dateSelectionRange,
+                setDateSelectionRange: setDateSelectionRange,
+                open: openCalender,
+                setOpen: setOpenCalender,
               }}
-              removeCheckboxes={removeCheckboxes}
+              pagination={{
+                startRecord: startRecord,
+                endRecord: endRecord,
+                totalRecords: totalCount,
+                setPageNo: setPageNo,
+                pageNo: pageNo,
+                lastPage: Math.ceil(totalCount / pageSize),
+                pageSize: pageSize,
+                setPageSize: onSelectPage,
+              }}
+              search={{
+                renderSearchCard: renderSearchCard,
+                handleKeyEnter: handleKeyEnter,
+                showSearchCard: showSearchCard,
+                searchData: searchResponse?.data?.invoices ?? [],
+                isLoading: searchResponse?.isLoading,
+                onCancelSearch: () => dispatch(updateSearchKey('')),
+                placeholderText: 'Search by customer name, Invoice Number',
+              }}
+              columnsFilter={{
+                columns: additionalColumns,
+                setColumns: (val) => {
+                  dispatch(
+                    updateColumnToggleState({
+                      key: `${loginType}Invoice`,
+                      toggleColumn: val.key,
+                    })
+                  );
+                },
+              }}
+              extraJSXElements={[
+                <InvoiceBulkActionsDropdown
+                  setBulkInvoiceDownload={setBulkInvoiceDownload}
+                  setBulkPaymentRequest={setBulkPaymentRequest}
+                />,
+              ]}
             />
-          </LinearGradient>
-        </LinearGradient>
+            <AppliedSmartFilterView />
+          </View>
+
+          <div
+            style={{
+              marginLeft: 8,
+              marginRight: 8,
+              marginBottom: 8,
+              backgroundColor: '#ffffff',
+              borderRadius: 4,
+              overflow: 'hidden',
+            }}
+          >
+            {invoicesResponse?.isFetching || searchEnterResponse?.isFetching ? (
+              <TableSkeleton columnCount={5} />
+            ) : listData?.length > 0 ? (
+              <InvoicesList
+                invoicesList={listData ?? []}
+                columnConfig={columnConfig}
+                sortDirection={sortDirection}
+                setSortDirection={setSortDirection}
+                setSelectedIds={setSelectedInvoiceIds}
+                selectedIds={selectedInvoiceIds}
+                setSortBy={setSortBy}
+                handleNavigate={navigateDetailPage}
+                selectedInvoiceIds={selectedInvoiceIds}
+                setCustomerName={setCustomerName}
+                setPaymentReqPayloadDetails={setPaymentReqPayloadDetails}
+                bulkInvoiceDownload={bulkInvoiceDownload}
+                bulkSendPaymentRequest={bulkSendPaymentRequest}
+                setCustomerDetails={setCustomerDetails}
+                setMultiSelection={setMultiSelection}
+              />
+            ) : (
+              <EmptyView
+                image={SVGS.NoSchemeIcon}
+                header={'No invoices available.'}
+                subHeader={''}
+                minHeight={'75vh'}
+              />
+            )}
+          </div>
+          <InvoiceDownloadAction
+            selectedInvoiceIds={selectedInvoiceIds}
+            setSelectedInvoiceIds={setSelectedInvoiceIds}
+            isFooter={true}
+            onPublishMessage={onPublishMessage}
+            bulkInvoiceDownload={bulkInvoiceDownload}
+            bulkSendPaymentRequest={bulkSendPaymentRequest}
+            bulkSendPayment={() => {
+              const invoices = selectedInvoiceIds?.map((x) => ({
+                invoiceDate: x?.invoiceDate,
+                amount: Number(x?.amount),
+                inviteId: x?.inviteId,
+                invoiceId: x?.id,
+                docNumber: x?.docNumber,
+              }));
+              setCustomerDetails({
+                invoices,
+              });
+              setMultiSelection(true);
+
+              dispatch(
+                updateChatActionDrawer({
+                  open: true,
+                  type: ChatActionType.SEND_INVOICES,
+                })
+              );
+            }}
+            removeCheckboxes={removeCheckboxes}
+          />
+        </>
       ) : (
         <DispatchNoteScreen />
       )}

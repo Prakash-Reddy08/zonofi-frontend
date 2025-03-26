@@ -128,6 +128,7 @@ export const useReviewAndAcceptPaymentDrawer = ({
       invoices: selectedInvoices?.map((i) => {
         return {
           docNumber: i?.docNumber,
+          referenceInvoiceNumber: i?.referenceInvoiceNumber,
         };
       }),
     });
