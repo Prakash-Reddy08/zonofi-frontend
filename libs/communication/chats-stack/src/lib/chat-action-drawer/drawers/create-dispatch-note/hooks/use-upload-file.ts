@@ -167,11 +167,11 @@ export const useUploadFileSetup = (props: UploadFileSetupProps) => {
       // onChange('totalBox','')
       // onChange('totalWeight','')
       onChange('transporterName', parsedData?.dispatchedThrough ?? parsedData?.transport_name ?? '');
-      onChange('vehicleNumber', parsedData?.motorVehicleNo ?? parsedData?.vehicle_number ?? '');
+      onChange('vehicleNumber', parsedData?.['vehicle_number'] ?? parsedData?.motorVehicleNo ?? '');
       // onChange('driverName',parsedData)
       onChange('driverPhoneNumber',parsedData?.driverPhoneNumber ?? parsedData?.phone ?? '');
-      // onChange('city',parsedData)
-      onChange('pincode',parsedData?.Pincode ?? '')
+      onChange('city',parsedData?.city ?? parsedData?.destination ?? '');
+      onChange('pincode',parsedData?.Pincode ?? parsedData?.pincode ?? '');
       onChange('fullAddress', parsedData?.destination ?? '');
       // onChange('customerMaster',parsedData)
       onChange('deliveryTerms', parsedData?.termsOfDelivery ?? '');
