@@ -1,27 +1,18 @@
-import React, { useEffect, useState, useCallback, useMemo } from 'react';
+import React, { useMemo } from 'react';
 import { ActivityIndicator, RefreshControl, ScrollView } from 'react-native';
 import {
   Invoice,
   dispatch,
-  getCurrentChannel,
-  getSearchKey,
-  getSelectedPrincipalAccount,
-  getWorkspaceId,
   updateAllSelectedItem,
-  useAppSelector,
-  useLazyGetInvoiceListQuery,
 } from '@zonofi/seller-rtk-store';
-import moment from 'moment';
-import { isEmpty } from 'lodash';
 import { FlashList } from '@shopify/flash-list/src';
-import { DateRangeInString } from '../../../types';
-import { usePagination } from '../../../helpers';
 import { InvoiceInfoCard } from '../../../quick-links-stack';
 import { globalStyles } from '../../../styles';
 import { EmptyStateView, ListShimmerLoader } from '../../../common';
 import { SVGS } from '../../../assets';
 import { Strings } from '../../../constants';
-import { useFocusEffect } from '@react-navigation/native';
+import { DateRangeInString } from '../../../types';
+import { usePaymentInvoiceView } from '../../../hooks';
 
 interface PaymentInvoiceViewProps {
   dateRange?: DateRangeInString;
@@ -42,109 +33,15 @@ export const PaymentInvoiceView: React.FC<PaymentInvoiceViewProps> = ({
   shimmerWidth,
   shimmerHeight,
 }) => {
-  const [refreshing, setRefreshing] = useState(false);
-  const channel = useAppSelector(getCurrentChannel);
-  const [loading, setLoading] = useState(false);
-  const [lastPageNo, setLastPageNo] = useState<number | undefined>();
-  const [invoiceList, setInvoiceList] = useState<Invoice[]>([]);
-
-  const { paginate, config, pageNo, nextPage, resetPageNo } = usePagination();
-  const [fetchInvoice, fetchInvoiceResponse] = useLazyGetInvoiceListQuery();
-  const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
-  const workspaceId = useAppSelector(getWorkspaceId);
-  const searchKey = useAppSelector(getSearchKey);
-
-  const onRefresh = useCallback(() => {
-    setRefreshing(true);
-    fetchInvoiceList();
-    setTimeout(() => {
-      setRefreshing(false);
-    }, 2000);
-  }, []);
-
-  const fetchInvoiceList = useCallback(() => {
-    fetchInvoice({
-      workspaceId: selectedPrincipal?.principalWorkspaceId || workspaceId,
-      pageNo: pageNo,
-      pageSize: 20,
-      sortBy: screen === 'payment' ? 'createdDate' : 'dueDate',
-      sortDirection: screen === 'payment' ? 'DESC' : 'ASC',
-      inviteId: channel?.customerId,
-      ...(screen === 'payment' && {
-        endDate: moment(dateRange?.endDate).format('YYYY-MM-DD'),
-        startDate: moment(dateRange?.startDate).format('YYYY-MM-DD'),
-      }),
-    }).finally(() => {
-      setLoading(false);
-    });
-  }, [screen, pageNo]);
-
-  useFocusEffect(
-    useCallback(() => {
-      setLoading(true);
-      if (searchKey && searchKey?.length > 2) {
-        fetchInvoice({
-          workspaceId: selectedPrincipal?.principalWorkspaceId || workspaceId,
-          inviteId: channel?.customerId,
-          searchKey: searchKey,
-        }).finally(() => {
-          setLoading(false);
-        });
-      } else {
-        fetchInvoiceList();
-      }
-    }, [dateRange, pageNo, searchKey])
-  );
-
-  useEffect(() => {
-    resetPageNo();
-  }, [dateRange, searchKey?.length === 0]);
-
-  useEffect(() => {
-    paginate(
-      fetchInvoiceResponse,
-      fetchInvoiceResponse?.data?.invoices,
-      () => {}
-    );
-  }, [fetchInvoiceResponse]);
-
-  useEffect(() => {
-    if (
-      fetchInvoiceResponse?.isSuccess &&
-      fetchInvoiceResponse?.data?.invoices
-    ) {
-      const newInvoices = fetchInvoiceResponse.data.invoices;
-
-      if (searchKey && searchKey?.length > 2) {
-        setInvoiceList(newInvoices);
-      } else if (
-        !config.loading &&
-        !config.paginatedLoading &&
-        !fetchInvoiceResponse.isFetching
-      ) {
-        const currentPageNo = fetchInvoiceResponse?.originalArgs?.pageNo;
-        setInvoiceList((prevData) => {
-          if (currentPageNo === 1) {
-            return newInvoices;
-          } else {
-            if (currentPageNo !== lastPageNo) {
-              return [...prevData, ...newInvoices];
-            } else {
-              return prevData;
-            }
-          }
-        });
-        setLastPageNo(currentPageNo);
-        onTotalInvoicesUpdate(fetchInvoiceResponse?.data?.totalInvoices);
-      }
-    }
-  }, [fetchInvoiceResponse, config, searchKey]);
-
-  const handleEndReached = useCallback(() => {
-    if (!isEmpty(fetchInvoiceResponse?.data?.invoices)) {
-      nextPage();
-    }
-  }, [fetchInvoiceResponse, nextPage]);
+  const {
+    invoiceList,
+    loading,
+    refreshing,
+    pageNo,
+    config,
+    onRefresh,
+    handleEndReached,
+  } = usePaymentInvoiceView(dateRange, screen, onTotalInvoicesUpdate);
 
   const renderItem = useMemo(
     () =>
@@ -153,14 +50,14 @@ export const PaymentInvoiceView: React.FC<PaymentInvoiceViewProps> = ({
           <InvoiceInfoCard
             key={item.id}
             item={item}
-            screen={'payment'}
+            screen={screen}
             onPaymentInvoicePress={(item: Invoice) => {
               dispatch(updateAllSelectedItem(item));
             }}
             requiredThirdSection={requiredThirdSection}
           />
         ),
-    [screen, requiredThirdSection]
+    [requiredThirdSection, screen]
   );
 
   return (
@@ -188,7 +85,7 @@ export const PaymentInvoiceView: React.FC<PaymentInvoiceViewProps> = ({
           }
           showsVerticalScrollIndicator={false}
           contentContainerStyle={{
-            paddingTop: paddingTop,
+            paddingTop,
             ...globalStyles.pH12,
             ...globalStyles.pB80,
           }}
