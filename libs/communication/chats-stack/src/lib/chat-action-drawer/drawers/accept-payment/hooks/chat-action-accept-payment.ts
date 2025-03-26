@@ -444,9 +444,10 @@ export const useAcceptPayment = () => {
     if (createPaymentTransactionResponse?.isSuccess) {
       uploadPaymentImageAPI({
         workspaceId: sellerWorkspaceId || workspaceId,
-        documentType: 'Payment',
+        documentType: 'payment',
         entityId: createPaymentTransactionResponse?.data?.id,
         mimeType: uploadedFileDetails?.file?.type,
+        subType: 'transactions',
       })
         .unwrap()
         ?.then((response) => {
