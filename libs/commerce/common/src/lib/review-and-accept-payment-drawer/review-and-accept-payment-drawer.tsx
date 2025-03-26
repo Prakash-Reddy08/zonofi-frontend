@@ -1,5 +1,4 @@
 import React from 'react';
-import DrawerWrapper from '../drawer-wrapper/drawer-wrapper';
 import './review-and-accept-payment-drawer.scss';
 import { Avatar } from '@zonofi/chats-web';
 import { SVGS } from '@zonofi/commerce-design-system';
@@ -9,6 +8,7 @@ import {
   PaymentProof,
   SelectInvoice,
   PaymentButtons,
+  PaymentProofToggle,
 } from './components';
 import { useReviewAndAcceptPaymentDrawer } from './use-review-and-accept-payment-drawer';
 import {
@@ -17,6 +17,7 @@ import {
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import { TailSpin } from 'react-loader-spinner';
+import { DualDrawer } from '@zonofi/seller-design-system';
 
 interface ReviewAcceptPaymentDrawerProps {
   isOpen?: boolean;
@@ -32,6 +33,8 @@ export const ReviewAcceptPaymentDrawer: React.FC<
   const {
     formData,
     isLoading,
+    isPaymentProofOpen,
+    onPaymentProofClick,
     onUpdateValue,
     selectedInvoices,
     setSelectedInvoices,
@@ -41,51 +44,59 @@ export const ReviewAcceptPaymentDrawer: React.FC<
     viewMode,
     isConfirming,
     getPaymentDetailsAPIResponse,
+    onUpload,
   } = useReviewAndAcceptPaymentDrawer({ onClose, paymentId, isOpen });
   console.log('formData: ', formData);
 
   return (
-    <DrawerWrapper
-      open={open || isOpen || false}
+    <DualDrawer
+      isOpen={open || isOpen || false}
       onClose={onCloseDrawer || onClose}
-      width="80%"
-    >
-      <div className="review-and-accept-payment-drawer">
-        <div className="review-and-accept-payment-drawer-header primary-font-semibold">
-          <div className="header-left">
-            <span>
-              {viewMode ? 'Payment from' : 'Review and Accept Payment from'}
-            </span>
-            <Avatar
-              id=""
-              size="mini"
-              title={
-                currentChannel?.channelName || currentChannel?.description || ''
-              }
-            />
-            <span>
-              {currentChannel?.channelName || currentChannel?.description || ''}
-            </span>
-          </div>
-
-          <SVGS.CloseIconBlack
-            color={colors.gray.primary}
-            onClick={onCloseDrawer}
-            style={{ cursor: 'pointer' }}
-          />
-        </div>
-        <div className="review-and-accept-payment-drawer-body">
-          {isLoading ? (
-            <div className="review-and-accept-payment-drawer-body-loader">
-              <TailSpin height={40} width={40} />
+      width="88%"
+      primaryDrawerWidth="60%"
+      primaryDrawerComponent={
+        <div className="review-and-accept-payment-drawer">
+          <div className="review-and-accept-payment-drawer-header primary-font-semibold">
+            <div className="header-left">
+              {paymentId ? (
+                <span>Review and Accept Payment</span>
+              ) : (
+                <>
+                  <span>Review and Accept Payment from</span>
+                  <Avatar
+                    id=""
+                    size="mini"
+                    title={
+                      currentChannel?.channelName ||
+                      currentChannel?.description ||
+                      ''
+                    }
+                  />
+                  <span>
+                    {currentChannel?.channelName ||
+                      currentChannel?.description ||
+                      ''}
+                  </span>
+                </>
+              )}
             </div>
-          ) : getPaymentDetailsAPIResponse?.isError ? (
-            <span className="seller-font-size-regular primary-font-regular">
-              Something went wrong!
-            </span>
-          ) : (
-            <>
-              <PaymentProof formData={formData} />
+
+            <SVGS.CloseIconBlack
+              color={colors.gray.primary}
+              onClick={onCloseDrawer}
+              style={{ cursor: 'pointer' }}
+            />
+          </div>
+          <div className="review-and-accept-payment-drawer-body">
+            {isLoading ? (
+              <div className="review-and-accept-payment-drawer-body-loader">
+                <TailSpin height={40} width={40} />
+              </div>
+            ) : getPaymentDetailsAPIResponse?.isError ? (
+              <span className="seller-font-size-regular primary-font-regular">
+                Something went wrong!
+              </span>
+            ) : (
               <div className="review-and-accept-payment-drawer-body-section">
                 <PaymentDetails
                   formData={formData}
@@ -107,10 +118,21 @@ export const ReviewAcceptPaymentDrawer: React.FC<
                   />
                 )}
               </div>
-            </>
-          )}
+            )}
+          </div>
         </div>
-      </div>
-    </DrawerWrapper>
+      }
+      secondaryDrawerComponent={
+        <PaymentProof formData={formData} onUpload={onUpload} />
+      }
+      secondaryDrawerToggle={
+        <PaymentProofToggle
+          isOpen={isPaymentProofOpen}
+          onClick={onPaymentProofClick}
+        />
+      }
+      haveSecondaryDrawer={true}
+      isSecondaryDrawerOpen={isPaymentProofOpen}
+    />
   );
 };

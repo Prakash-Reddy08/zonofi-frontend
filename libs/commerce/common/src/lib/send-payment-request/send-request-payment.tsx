@@ -90,7 +90,11 @@ export const SendPaymentRequest: React.FC<SendPaymentRequestProps> = ({
                   inputFieldProps={{
                     name: 'Amount',
                     value: amountValue,
-                    onChange: (e) => setAmountValue(e.target.value),
+                    onChange: (e) => {
+                      if (e.target.value === '' || !isNaN(Number(e.target.value))) {
+                        setAmountValue(e.target.value);
+                      }
+                    },
                     type: 'text',
                   }}
                   inputType={'number'}

@@ -47,6 +47,7 @@ interface TemplateFormProps {
       file: File | null;
     } | null>
   >;
+  templateDetails: any;
   uploadedFile: FileUploadOutput | any | undefined;
   setUploadedFile: (files: FileUploadOutput | any | undefined) => void;
   isFileLoading: boolean;
@@ -143,13 +144,13 @@ type ComponentType =
 const categoryOptions = [
   {
     label: 'Utility',
-    subValue: 'Send promotions or information about your product',
+    subValue: 'Send messages about an existing order or account',
     value: 'UTILITY',
     icon: SHARED_SVGS.NotificationFilled,
   },
   {
     label: 'Marketing',
-    subValue: 'Send messages about an existing order or account',
+    subValue: 'Send promotions or information about your product',
     icon: SHARED_SVGS.CampaignFilled,
     value: 'MARKETING',
   },
@@ -165,6 +166,7 @@ export const TemplateForm: React.FC<TemplateFormProps> = ({
   setUpdatedJson,
   headerMedia,
   setHeaderMedia,
+  templateDetails,
   uploadedFile,
   setUploadedFile,
   isFileLoading,
@@ -199,7 +201,8 @@ export const TemplateForm: React.FC<TemplateFormProps> = ({
   const isComponentDisabled = isViewMode;
 
   const handleTemplateNameChange = (value: string) => {
-    dispatch(updateTemplateName(value));
+    const updatedValue = value?.split(' ')?.join('')?.toLowerCase();
+    dispatch(updateTemplateName(updatedValue));
   };
 
   const handleTemplateLanguageChange = (value: Languages) => {
@@ -219,7 +222,7 @@ export const TemplateForm: React.FC<TemplateFormProps> = ({
       format: format,
       ...(format === 'TEXT'
         ? { text: value }
-        : { example: { header_handle: [`${value}`] } }),
+        : { example: { header_handle: [value] } }),
     } as HeaderComponent;
 
     const updatedComponents = [...components, newComponent] as ComponentType[];
@@ -320,7 +323,7 @@ export const TemplateForm: React.FC<TemplateFormProps> = ({
                       }
                     : {
                         ...component,
-                        example: { header_handle: [`${value}`] },
+                        example: { header_handle: [value] },
                       }),
                 } as HeaderComponent)
               : { ...component, [field]: value }),
@@ -630,7 +633,15 @@ export const TemplateForm: React.FC<TemplateFormProps> = ({
 
   useEffect(() => {
     console.log('addBodyExample called : New Component : ', components);
-  }, [addBodyExample]);
+  }, [components]);
+
+  useEffect(() => {
+    console.log('templateName, temlateLanguage and templateCategory : ', {
+      templateName,
+      templateLanguage,
+      templateCategory,
+    });
+  }, [templateName, templateLanguage, templateCategory]);
 
   const getExamples = (
     component: ComponentType,
@@ -703,6 +714,27 @@ export const TemplateForm: React.FC<TemplateFormProps> = ({
   }, [headerMedia]);
 
   useEffect(() => {
+    console.log('newTest', templateDetails);
+    if (
+      screen !== 'add' &&
+      templateDetails &&
+      (templateDetails?.templateData || templateDetails?.templateBody)
+    ) {
+      const existingComponents =
+        templateDetails?.templateData?.components ||
+        templateDetails?.templateBody?.components;
+
+      console.log(
+        'newTest',
+        templateDetails?.templateData?.components ||
+          templateDetails?.templateBody?.components
+      );
+      if (existingComponents)
+        dispatch(updateTemplateComponents(existingComponents));
+    }
+  }, [screen, templateDetails]);
+
+  useEffect(() => {
     const updatedJsonData = {
       name: templateName,
       language: templateLanguage,
@@ -770,8 +802,12 @@ export const TemplateForm: React.FC<TemplateFormProps> = ({
                 return {
                   type: button?.type,
                   text: button?.text,
-                  url: button?.url || '',
-                  example: button?.example || [],
+                  ...(button?.type === ButtonTypeEnum.URL && {
+                    url: 'https://app.zono.money/{{1}}',
+                  }),
+                  ...(button?.type !== ButtonTypeEnum.QUICK_REPLY && {
+                    example: [button?.example?.[0] || ''],
+                  }),
                 };
               })
               ?.filter(Boolean);
@@ -946,6 +982,7 @@ export const TemplateForm: React.FC<TemplateFormProps> = ({
                       (option) => option?.value === templateCategory
                     )?.label || ''
                   }
+                  selectInputStyle={{}}
                   singleSelect={true}
                   required={isAddMode}
                   disabled={isMetadataDisabled}

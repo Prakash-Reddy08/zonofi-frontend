@@ -2,10 +2,15 @@ import React, { useEffect, useMemo, useState } from 'react';
 // eslint-disable-next-line @nx/enforce-module-boundaries
 import { wabaTemplateConfig } from './wabaTemplateConfig';
 import {
+  dispatch,
   getLastUpdated,
   getPrincipalWorkspaceDetails,
   getWorkspaceId,
+  updateTemplateCategory,
+  updateTemplateLanguage,
+  updateTemplateName,
   useAppSelector,
+  useLazyGetTemplateWithIdQuery,
   useTemplateCustomMutation,
   useTemplatListMutation,
   WabaTemplateResponse,
@@ -128,6 +133,8 @@ export const useTemplateCreateOrUpdate = () => {
   const [getTemplateListData, getTemplateListDataResponse] =
     useTemplatListMutation();
   const [templateCustom, templateCustomResponse] = useTemplateCustomMutation();
+  const [getTemplateWithId, getTemplateWithIdResponse] =
+    useLazyGetTemplateWithIdQuery();
 
   // Helpers
   const getDaysSinceLastUpdate = (lastUpdatedTime: string): number => {
@@ -138,27 +145,23 @@ export const useTemplateCreateOrUpdate = () => {
   };
 
   //   Handlers
-  const handleGetTemplateById = async (id: string) => {
-    const templateDetails = await getTemplateListData({
+  const handleGetTemplateById = async (templateId: string) => {
+    await getTemplateListData({
       sellerWorkspaceId: workspaceId,
       payload: {
         wabaId: wabaId,
         platformFlag: platformFlag === '1' ? true : false,
         sellerWorkSpaceId: workspaceId,
-        pageNo: pageNo,
-        pageSize: pageSize,
+        pageNo: Number(pageNo),
+        pageSize: Number(pageSize),
       },
-    }).unwrap();
-
-    if (templateDetails?.data && templateDetails?.data?.wabaTemplates) {
-      const templateFound = templateDetails?.data?.wabaTemplates?.find(
-        (template) => template.id === templateId
-      );
-      setTemplateDetails(templateFound);
-      setUpdatedDate(templateFound?.updatedDate);
-      setWabaTemplateDetails(templateDetails?.data);
-    }
+    });
+    await getTemplateWithId({
+      sellerWorkspaceId: workspaceId,
+      templateId: templateId,
+    });
   };
+
   const navigateBack = () => {
     navigate(-1);
   };
@@ -175,7 +178,49 @@ export const useTemplateCreateOrUpdate = () => {
         await handleGetTemplateById(templateId);
       })();
     }
-  }, []);
+  }, [templateId]);
+
+  useEffect(() => {
+    if (getTemplateListDataResponse && getTemplateListDataResponse?.isSuccess) {
+      if (
+        getTemplateListDataResponse?.data &&
+        getTemplateListDataResponse?.data?.wabaTemplates
+      ) {
+        const templateFound =
+          getTemplateListDataResponse?.data?.wabaTemplates?.find(
+            (template) => template?.id === templateId
+          );
+        setWabaTemplateDetails(getTemplateListDataResponse?.data);
+      }
+
+      if (getTemplateWithIdResponse && getTemplateWithIdResponse?.isSuccess) {
+        console.log('templateFound : ', getTemplateWithIdResponse?.data);
+        setTemplateDetails(getTemplateWithIdResponse?.data);
+        setUpdatedDate(getTemplateWithIdResponse?.data?.updatedDate);
+        dispatch(
+          updateTemplateName(
+            getTemplateWithIdResponse?.data?.templateName ||
+              getTemplateWithIdResponse?.data?.templateDetails?.name ||
+              getTemplateWithIdResponse?.data?.templateBody?.name
+          )
+        );
+        dispatch(
+          updateTemplateLanguage(
+            getTemplateWithIdResponse?.data?.language ||
+              getTemplateWithIdResponse?.data?.templateDetails?.language ||
+              getTemplateWithIdResponse?.data?.templateBody?.language
+          )
+        );
+        dispatch(
+          updateTemplateCategory(
+            getTemplateWithIdResponse?.data?.category ||
+              getTemplateWithIdResponse?.data?.templateDetails?.category ||
+              getTemplateWithIdResponse?.data?.templateBody?.category
+          )
+        );
+      }
+    }
+  }, [getTemplateListDataResponse, getTemplateWithIdResponse]);
 
   return {
     initialJson: memoizedInitialJson,
@@ -187,8 +232,10 @@ export const useTemplateCreateOrUpdate = () => {
     workspaceId,
     id: templateId,
     wabaTemplateConfig,
+    wabaId,
     navigateBack,
     lastUpdated,
+    getTemplateWithIdResponse,
     templateCustom,
     updatedDate,
     templateCustomResponse,

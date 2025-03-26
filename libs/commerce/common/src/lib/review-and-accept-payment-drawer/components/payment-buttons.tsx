@@ -24,7 +24,7 @@ export const PaymentButtons: React.FC<PaymentButtonsProps> = ({
       />
       <ZoButton
         onClick={onConfirmPayment}
-        label={'Accept & Continue'}
+        label={'Accept & Confirm'}
         variant="primary"
         className="payment-details-payment-button payment-details-payment-button-accept"
         isLoading={isConfirming}
