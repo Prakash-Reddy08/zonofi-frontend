@@ -7,12 +7,15 @@ import {
   PaymentModeEnum,
   PaymentModeMappingEnum,
 } from '@zonofi/seller-rtk-store';
+import { Skeleton } from '@mui/material';
+import { SHARED_SVGS } from '@zonofi/shared';
 
 interface PaymentDetailsProps {
   formData: ReviewAcceptFormData;
   onUpdateValue: (key: string, value: any) => void;
   viewMode: boolean;
   fieldPaymentModeMapping?: any;
+  isImageParsing?: boolean;
 }
 
 export const PaymentDetails: React.FC<PaymentDetailsProps> = ({
@@ -20,6 +23,7 @@ export const PaymentDetails: React.FC<PaymentDetailsProps> = ({
   onUpdateValue,
   viewMode,
   fieldPaymentModeMapping,
+  isImageParsing,
 }) => {
   return (
     <div className="payment-details">
@@ -57,6 +61,45 @@ export const PaymentDetails: React.FC<PaymentDetailsProps> = ({
               value={formData?.narration || '-'}
             />
           </>
+        ) : isImageParsing ? (
+          <div className="payment-details-body-loading">
+            <Skeleton
+              variant="rectangular"
+              sx={{ marginTop: '10px', borderRadius: '6px' }}
+              width="100%"
+              height={35}
+            />
+            <div className="payment-details-body-loading-skeleton-container">
+              <Skeleton
+                variant="rectangular"
+                sx={{ marginTop: '10px', flex: '1', borderRadius: '6px' }}
+                height={35}
+              />
+              <Skeleton
+                variant="rectangular"
+                sx={{ marginTop: '10px', flex: '1', borderRadius: '6px' }}
+                height={35}
+              />
+            </div>
+            <div className="payment-details-body-loading-skeleton-container">
+              <Skeleton
+                variant="rectangular"
+                sx={{ marginTop: '10px', flex: '1', borderRadius: '6px' }}
+                height={35}
+              />
+              <Skeleton
+                variant="rectangular"
+                sx={{ marginTop: '10px', flex: '1', borderRadius: '6px' }}
+                height={35}
+              />
+            </div>
+            <Skeleton
+              variant="rectangular"
+              sx={{ marginTop: '10px', borderRadius: '6px' }}
+              width="100%"
+              height={35}
+            />
+          </div>
         ) : (
           <>
             <ZoSelect
@@ -82,6 +125,7 @@ export const PaymentDetails: React.FC<PaymentDetailsProps> = ({
                 onChange={(e) => onUpdateValue('paymentDate', e)}
                 value={formData?.paymentDate}
                 placeholder=""
+                endAdornment={<img src={SHARED_SVGS.CalendarIcon} alt="" />}
               />
               <ZoInputText
                 name="Amount"

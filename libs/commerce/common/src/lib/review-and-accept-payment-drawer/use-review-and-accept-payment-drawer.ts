@@ -155,12 +155,12 @@ export const useReviewAndAcceptPaymentDrawer = ({
   const fieldPaymentModeMapping = useMemo(
     () => ({
       [PaymentModeEnum.CASH]: [
-        { fieldName: 'Reference Number', fieldKey: 'paymentRefCode' },
+        { fieldName: 'Reference Number', fieldKey: 'bankReference' },
         { fieldName: 'Narration', fieldKey: 'narration' },
       ],
       [PaymentModeEnum.UPI]: [
         { fieldName: 'UPI ID', fieldKey: 'upiId' },
-        { fieldName: 'UTR No', fieldKey: 'paymentRefCode' },
+        { fieldName: 'UTR No', fieldKey: 'bankReference' },
         // { fieldName: 'Reference Number', fieldKey: 'referenceTransactionNumber' },
         { fieldName: 'Narration', fieldKey: 'narration' },
       ],
@@ -360,5 +360,6 @@ export const useReviewAndAcceptPaymentDrawer = ({
     fieldPaymentModeMapping,
     onUpload,
     uploadError,
+    isImageParsing: parseImageAPIResponse?.isLoading,
   };
 };

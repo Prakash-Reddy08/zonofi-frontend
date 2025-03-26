@@ -47,6 +47,7 @@ export const ReviewAcceptPaymentDrawer: React.FC<
     fieldPaymentModeMapping,
     onUpload,
     uploadError,
+    isImageParsing,
   } = useReviewAndAcceptPaymentDrawer({ onClose, paymentId, isOpen });
   console.log('formData: ', formData);
 
@@ -105,6 +106,7 @@ export const ReviewAcceptPaymentDrawer: React.FC<
                   onUpdateValue={onUpdateValue}
                   viewMode={viewMode}
                   fieldPaymentModeMapping={fieldPaymentModeMapping}
+                  isImageParsing={isImageParsing}
                 />
                 <SelectInvoice
                   formData={formData}
