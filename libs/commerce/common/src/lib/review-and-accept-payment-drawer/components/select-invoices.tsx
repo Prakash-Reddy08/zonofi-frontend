@@ -225,9 +225,14 @@ export const SelectInvoice: React.FC<SelectInvoiceProps> = ({
                 <div className="payment-details-invoice-section-invoice">
                   <img src={SVGS.Invoice} />
                   <div>
-                    <span className="font-primary-semibold seller-font-size-regular">
-                      {invoice?.docNumber}
-                    </span>
+                    <div className="payment-details-invoice-section-invoice-details">
+                      <span className="font-primary-semibold seller-font-size-regular">
+                        {invoice?.docNumber}
+                      </span>
+                      <InvoiceStatusTags
+                        invoiceStatus={invoice?.invoiceStatus}
+                      />
+                    </div>
                     <div className="payment-details-invoice-section-invoice-info seller-font-size-regular">
                       <span>
                         Due: {moment(invoice?.dueDate).format('DD MMM YYYY')}

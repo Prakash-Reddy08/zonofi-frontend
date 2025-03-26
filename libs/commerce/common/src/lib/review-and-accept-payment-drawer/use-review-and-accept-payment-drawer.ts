@@ -128,6 +128,7 @@ export const useReviewAndAcceptPaymentDrawer = ({
       invoices: selectedInvoices?.map((i) => {
         return {
           docNumber: i?.docNumber,
+          referenceInvoiceNumber: i?.referenceInvoiceNumber,
         };
       }),
     });
@@ -295,32 +296,36 @@ export const useReviewAndAcceptPaymentDrawer = ({
 
   useEffect(() => {
     if (confirmPaymentTransactionAPIResponse?.isSuccess) {
-      uploadPaymentImageAPI({
-        workspaceId: formData?.sellerWorkspaceId || workspaceId,
-        documentType: 'payment',
-        entityId: formData?.id,
-        mimeType: uploadedFileDetails?.file?.type,
-        subType: 'transactions',
-      })
-        .unwrap()
-        ?.then((response) => {
-          if (response?.presignedUrl) {
-            const presignedUrl = response.presignedUrl;
-            try {
-              UploadToS3(presignedUrl, {
-                uri: uploadedFileDetails?.uri?.toString() || '',
-                type: uploadedFileDetails?.file?.type || '',
-              })?.then(() => {
+      if (uploadedFileDetails) {
+        uploadPaymentImageAPI({
+          workspaceId: formData?.sellerWorkspaceId || workspaceId,
+          documentType: 'payment',
+          entityId: formData?.id,
+          mimeType: uploadedFileDetails?.file?.type,
+          subType: 'transactions',
+        })
+          .unwrap()
+          ?.then((response) => {
+            if (response?.presignedUrl) {
+              const presignedUrl = response.presignedUrl;
+              try {
+                UploadToS3(presignedUrl, {
+                  uri: uploadedFileDetails?.uri?.toString() || '',
+                  type: uploadedFileDetails?.file?.type || '',
+                })?.then(() => {
+                  onCloseDrawer();
+                });
+              } catch (e) {
+                console.log('error', e);
                 onCloseDrawer();
-              });
-            } catch (e) {
-              console.log('error', e);
-              onCloseDrawer();
-            } finally {
-              onCloseDrawer();
+              } finally {
+                onCloseDrawer();
+              }
             }
-          }
-        });
+          });
+      } else {
+        onCloseDrawer();
+      }
     }
   }, [confirmPaymentTransactionAPIResponse]);
 

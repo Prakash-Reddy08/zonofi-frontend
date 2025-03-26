@@ -417,6 +417,8 @@ import { ReactComponent as link_url } from './svgs/link_url.svg';
 import FileUploadImage from './pngs/file_upload.png';
 import TemplateMangerBackground from './pngs/TemplateManagerBackground.png';
 import CheckWhiteIcon from './svgs/check_white.svg';
+import { ReactComponent as ReplyComp } from './svgs/Reply.svg';
+import { ReactComponent as ListViewComp } from './svgs/list_view.svg';
 
 export const SHARED_PNGS = {
   DefaultSize: DefaultSize,
@@ -458,6 +460,8 @@ export const SHARED_SVGS = {
   PencilLarge: PencilLarge,
   GalleryView: GalleryView,
   SearchNew: SearchNew,
+  ReplyComp: ReplyComp,
+  ListViewComp: ListViewComp,
   ZoCoinIcon: ZoCoinIcon,
   ResendIcon: ResendIcon,
   ResetIcon: ResetIcon,
