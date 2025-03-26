@@ -155,6 +155,7 @@ export const HeaderComponentWithMarkdown: React.FC<{
     const result = await getDocumentAsync({
       type: allowedMimeTypes,
       multiple: false,
+      maxFileSize: 5 * 1024 * 1024, // 5MB
     });
     setIsFileLoading(true);
     if (result) {
@@ -203,6 +204,15 @@ export const HeaderComponentWithMarkdown: React.FC<{
           console.warn('No valid files found, retrying upload');
         }
         return;
+      } else if (result?.type === 'error') {
+        setToastMsg({
+          toast: true,
+          toastType: ToastType.ERROR,
+          title: 'Upload Error',
+          msg: result?.error || 'File Upload Failed',
+        });
+        setIsFileLoading(false);
+        console.error('File upload failed');
       }
     } else {
       setToastMsg({
