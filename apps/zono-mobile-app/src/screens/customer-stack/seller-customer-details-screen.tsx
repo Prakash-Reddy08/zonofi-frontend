@@ -13,6 +13,7 @@ import {
 import {
   ChannelMmeberInfo,
   ContactButton,
+  CustomerStackNavProps,
   InviteUserType,
   SVGS,
   Strings,
@@ -28,12 +29,8 @@ import Icon from 'react-native-easy-icon';
 import { isEmpty } from 'lodash';
 import { hash } from '@zonofi/common';
 
-interface SellerCustomerDetailScreenProps {
-  navigation: any;
-}
-
 export const SellerCustomerDetailScreen: React.FC<
-  SellerCustomerDetailScreenProps
+  CustomerStackNavProps<'SellerCustomerDetailScreen'>
 > = ({ navigation }) => {
   const backGrounds = colors.lightTheme.avatarRandomColors;
 
@@ -60,11 +57,8 @@ export const SellerCustomerDetailScreen: React.FC<
       leftIcon: <SVGS.FirmName />,
       descText: Strings.FIRM_DETAILS,
       onPress: () => {
-        navigation.navigate(ZONOAPPROUTES.CUSTOMER_STACK, {
-          screen: ZONOAPPROUTES.CUSTOMER_FIRM_DETAILS_SCREEN,
-          params: {
-            inviteId: getSellerCustomer?.inviteId,
-          },
+        navigation.navigate(ZONOAPPROUTES.CUSTOMER_FIRM_DETAILS_SCREEN, {
+          inviteId: getSellerCustomer?.inviteId,
         });
       },
       showRightIcon: true,
@@ -120,7 +114,7 @@ export const SellerCustomerDetailScreen: React.FC<
   const CfsDivisions =
     !isEmpty(getSellerCustomer?.cfa) && !isEmpty(getSellerCustomer?.cfa[0])
       ? getSellerCustomer?.cfa?.map((division) => ({
-          code: `#${division.cfaCode}` ?? 'N.A',
+          code: division?.cfaCode ? `#${division?.cfaCode}` : 'N.A',
           id: division.id,
           name: division.name,
         }))
@@ -198,7 +192,6 @@ export const SellerCustomerDetailScreen: React.FC<
         ) : (
           <>
             <ContactButton
-              //@ts-ignore
               options={options}
               onPressCall={openDailPaid}
               onPressMessage={onPressMessage}
