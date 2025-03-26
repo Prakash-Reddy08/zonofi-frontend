@@ -51,11 +51,11 @@ enum ButtonTypeEnum {
 }
 
 enum ButtonURLSubTypeEnum {
-  VIEW_CATALOGUE = 'view_catalogue',
-  VIEW_PRODUCT = 'view_product',
-  VIEW_ORDER = 'view_order',
-  VIEW_CAMPAIGN = 'view_campaign',
-  REORDER = 'reorder',
+  VIEW_CATALOGUE = 'catalogue_url',
+  VIEW_PRODUCT = 'product_url',
+  VIEW_ORDER = 'order_url',
+  VIEW_CAMPAIGN = 'campaign_url',
+  REORDER = 'reorder_url',
   CUSTOM_URL = 'custom_url',
 }
 
@@ -95,7 +95,7 @@ const ButtonURLSubTypeURLTemplate: Record<ButtonURLSubTypeEnum, string> = {
   [ButtonURLSubTypeEnum.VIEW_ORDER]: 'https://app.zono.money/{{order_url}}',
   [ButtonURLSubTypeEnum.VIEW_CAMPAIGN]:
     'https://app.zono.money/{{campaign_url}}',
-  [ButtonURLSubTypeEnum.REORDER]: 'https://app.zono.money{{reorder_url}}',
+  [ButtonURLSubTypeEnum.REORDER]: 'https://app.zono.money/{{reorder_url}}',
   [ButtonURLSubTypeEnum.CUSTOM_URL]: '',
 };
 
@@ -121,10 +121,39 @@ interface UIButtonType extends ButtonType {
 
 // Icons for button types
 const ButtonTypeIcons: Record<ButtonTypeEnum, React.ReactElement> = {
-  [ButtonTypeEnum.URL]: <DescriptionOutlinedIcon />,
-  [ButtonTypeEnum.FLOW]: <FeaturedPlayListOutlinedIcon />,
-  [ButtonTypeEnum.QUICK_REPLY]: <QuestionAnswerOutlinedIcon />,
+  [ButtonTypeEnum.URL]: (
+    <CustomSvg
+      svg={SHARED_SVGS.External_Link}
+      colors={{ fill: '#000000' }}
+      width={20}
+      height={20}
+    />
+  ),
+  [ButtonTypeEnum.FLOW]: (
+    <CustomSvg
+      svg={SHARED_SVGS.ListViewComp}
+      colors={{ fill: '#000000' }}
+      width={20}
+      height={20}
+    />
+  ),
+  [ButtonTypeEnum.QUICK_REPLY]: (
+    <CustomSvg
+      svg={SHARED_SVGS.ReplyComp}
+      colors={{ fill: '#000000' }}
+      width={20}
+      height={20}
+    />
+  ),
 };
+
+// Add reverse mapping utility
+const DisplayTextToButtonURLSubTypeEnum = Object.entries(
+  ButtonURLSubTypeDisplayText
+).reduce((acc, [key, value]) => {
+  acc[value] = key as ButtonURLSubTypeEnum;
+  return acc;
+}, {} as Record<string, ButtonURLSubTypeEnum>);
 
 interface SortableItemProps {
   item: UIButtonType;
@@ -231,6 +260,8 @@ const SortableItem: React.FC<SortableItemProps> = ({
     { label: 'FLOW', value: ButtonTypeEnum.FLOW },
     { label: 'QUICk_REPLY', value: ButtonTypeEnum.QUICK_REPLY },
   ];
+
+  console.log('UIItem : ', item);
 
   return (
     <div
@@ -377,7 +408,7 @@ const SortableItem: React.FC<SortableItemProps> = ({
                 >
                   <Select
                     value={
-                      item._metadata?.urlSubType ||
+                      DisplayTextToButtonURLSubTypeEnum[item?.text] ||
                       ButtonURLSubTypeEnum.VIEW_CATALOGUE
                     }
                     onChange={handleSubTypeChange}
@@ -402,7 +433,7 @@ const SortableItem: React.FC<SortableItemProps> = ({
                     }}
                   >
                     {Object.values(ButtonURLSubTypeEnum).map((subType) => (
-                      <MenuItem key={subType} value={subType}>
+                      <MenuItem key={subType} value={subType} sx={{}}>
                         {ButtonURLSubTypeDisplayText[subType]}
                       </MenuItem>
                     ))}
@@ -687,7 +718,7 @@ export const DraggableButtonList: React.FC<DraggableButtonListProps> = ({
       text: ButtonURLSubTypeDisplayText[subType],
       url: ButtonURLSubTypeURLTemplate[subType],
       example:
-        subType !== ButtonURLSubTypeEnum.CUSTOM_URL ? [`{{${subType}}`] : [],
+        subType !== ButtonURLSubTypeEnum.CUSTOM_URL ? [`{{${subType}}}`] : [],
       _metadata: {
         urlSubType: subType,
         isExpanded: true,

@@ -615,9 +615,9 @@ export const TemplateForm: React.FC<TemplateFormProps> = ({
 
     // Generate temporary IDs for existing buttons
     const itemsWithIds =
-      buttonsComponent?.buttons.map((b) => ({
+      buttonsComponent?.buttons.map((b, idx) => ({
         ...b,
-        id: crypto.randomUUID(),
+        id: `${b?.text}-${idx}`,
       })) || [];
 
     setDraggableItems(itemsWithIds);
@@ -712,6 +712,15 @@ export const TemplateForm: React.FC<TemplateFormProps> = ({
       }
     };
   }, [headerMedia]);
+
+  useEffect(() => {
+    setDraggableItems(
+      (foundComponentButtons &&
+        'buttons' in foundComponentButtons &&
+        foundComponentButtons?.buttons) ||
+        []
+    );
+  }, [foundComponentButtons]);
 
   useEffect(() => {
     console.log('newTest', templateDetails);

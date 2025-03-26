@@ -179,7 +179,19 @@ export const useWabaTemplateDetails = ({
             }
 
             if (type === ComponentTypeEnum.BUTTONS) {
-              cleanedComponent.buttons = buttons;
+              const cleanedButtons = buttons?.map((button) => {
+                return {
+                  type: button?.type,
+                  url: button?.url,
+                  text: button?.text,
+                  ...(button?.example &&
+                    button?.example?.length > 0 &&
+                    button?.example?.[0]?.length > 0 && {
+                      example: button?.example,
+                    }),
+                };
+              });
+              cleanedComponent.buttons = cleanedButtons;
             }
             console.log('cleaned component : ', cleanedComponent);
             return cleanedComponent;
