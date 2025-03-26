@@ -5,7 +5,7 @@ import {
   useLazyGetVisitsQuery,
   VisitResponse,
 } from '@zonofi/seller-rtk-store';
-import React from 'react';
+import React, { useCallback } from 'react';
 import { DateRangeInString } from '../../types';
 import moment from 'moment';
 interface Params {
@@ -14,6 +14,7 @@ interface Params {
   customerId?: string;
   teamMemberId?: string;
 }
+
 export const useCustomerCheckinList = ({
   dateRange,
   isRefetch,
@@ -24,7 +25,7 @@ export const useCustomerCheckinList = ({
   const isSeller = useGetLoggedInUserType() === 'principal';
   const [fetch, response] = useLazyGetVisitsQuery();
   const [data, setData] = React.useState<VisitResponse[]>([]);
-  const getData = () => {
+  const getData = useCallback(() => {
     fetch({
       ...(customerId ? { customerId } : {}),
       ...(teamMemberId ? { teamMemberId } : {}),
@@ -33,7 +34,7 @@ export const useCustomerCheckinList = ({
       startDate: moment(dateRange?.startDate).format('YYYY-MM-DD'),
       endDate: moment(dateRange?.endDate).format('YYYY-MM-DD'),
     });
-  };
+  }, [dateRange, customerId, teamMemberId]);
 
   React.useEffect(() => {
     if (response.isSuccess) {
@@ -41,7 +42,7 @@ export const useCustomerCheckinList = ({
       setData(temp);
     }
   }, [response]);
-  React.useEffect(() => getData(), [dateRange]);
+  React.useEffect(() => getData(), []);
   React.useEffect(() => {
     if (isRefetch) getData();
   }, [isRefetch]);
