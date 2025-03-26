@@ -122,7 +122,11 @@ export const FooterComponentWithMarkdown: React.FC<{
               boxSizing: 'border-box',
             }}
             placeholder={`Enter text ${
-              templateLanguage === 'en' ? 'in english' : 'in hindi'
+              templateLanguage === 'en'
+                ? 'in english'
+                : templateLanguage === 'hi'
+                ? 'in hindi'
+                : ''
             }`}
             endAdornment={
               <span
