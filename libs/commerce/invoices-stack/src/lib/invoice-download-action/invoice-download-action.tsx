@@ -87,6 +87,7 @@ interface Props {
     onSuccess?: () => void
   ) => void;
   bulkSendPayment?: () => void;
+  individualInvoiceStatus?: string;
 }
 
 enum DownloadType {
@@ -112,6 +113,7 @@ export const InvoiceDownloadAction: React.FC<Props> = ({
   removeCheckboxes,
   onPublishMessage,
   bulkSendPayment,
+  individualInvoiceStatus,
 }) => {
   const { theme } = useContext(ThemeContext);
   const workspaceId = useAppSelector(getWorkspaceId);
@@ -280,13 +282,15 @@ export const InvoiceDownloadAction: React.FC<Props> = ({
       text: 'Send Payment Request',
       icon: SHARED_SVGS.SendArrowBlack,
       onClick: (inviteId: string) => {
-        onOpenSendPRDrawer && onOpenSendPRDrawer();
-        dispatch(
-          updateChatActionDrawer({
-            open: true,
-            type: ChatActionType.SEND_INVOICES,
-          })
-        );
+        if (individualInvoiceStatus && individualInvoiceStatus !== 'PD') {
+          onOpenSendPRDrawer && onOpenSendPRDrawer();
+          dispatch(
+            updateChatActionDrawer({
+              open: true,
+              type: ChatActionType.SEND_INVOICES,
+            })
+          );
+        }
       },
     },
   ];
@@ -425,7 +429,10 @@ export const InvoiceDownloadAction: React.FC<Props> = ({
       )
     )
   ) : (
-    <InvoicesKebabMenu options={kebabMenuOptions} />
+    <InvoicesKebabMenu
+      individualInvoiceStatus={individualInvoiceStatus}
+      options={kebabMenuOptions}
+    />
   );
 };
 
