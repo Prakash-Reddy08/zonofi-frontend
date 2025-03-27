@@ -26,6 +26,7 @@ import { useNavigate } from 'react-router-dom';
 import { isNull } from 'lodash';
 import { toast } from 'react-toastify';
 import { updateActionToastData } from '@zonofi/seller-rtk-store';
+import moment from 'moment';
 
 export const useCompanies = () => {
   const [erpFileUploadAPI, reserpFileUploadAPI] = useErpFileUploadMutation();
@@ -514,7 +515,7 @@ export const useCompanies = () => {
   };
 
   const SyncData = async () => {
-    console.log('SyncData called');
+    console.log(`SyncData called at ${moment().tz('Asia/Kolkata').format('YYYY-MM-DD HH:mm:ss')} IST`);
     setIsSyncing(true);
 
     try {
