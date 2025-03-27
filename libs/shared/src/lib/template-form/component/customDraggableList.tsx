@@ -745,20 +745,22 @@ const SortableItem: React.FC<SortableItemProps> = ({
 };
 
 // Button Type Option Component for the primary popover
-const ButtonTypeOption = ({
-  buttonType,
-  onSelect,
-  onHover,
-  disableOption,
-  setShowURLSubTypes,
-  hoveredType,
-}: {
+const ButtonTypeOption: React.FC<{
   buttonType: ButtonTypeEnum;
   onSelect: (type: ButtonTypeEnum) => void;
   onHover: (type: ButtonTypeEnum | null) => void;
   disableOption: boolean;
   setShowURLSubTypes: (showUrlSubType: boolean) => void;
   hoveredType: ButtonTypeEnum | null;
+  setSubTypeAnchorEl: (element: HTMLElement | null) => void;
+}> = ({
+  buttonType,
+  onSelect,
+  onHover,
+  disableOption,
+  setShowURLSubTypes,
+  hoveredType,
+  setSubTypeAnchorEl,
 }) => {
   const constraints = ButtonTypeConstraints[buttonType];
 
@@ -766,9 +768,10 @@ const ButtonTypeOption = ({
     <ListItem disablePadding>
       <ListItemButton
         onClick={() => (!disableOption ? onSelect(buttonType) : {})}
-        onMouseEnter={() => {
+        onMouseEnter={(event) => {
           onHover(buttonType);
           if (buttonType === ButtonTypeEnum.URL) {
+            setSubTypeAnchorEl(event.currentTarget);
             setShowURLSubTypes(true);
           } else {
             setShowURLSubTypes(false);
@@ -941,7 +944,6 @@ export const DraggableButtonList: React.FC<DraggableButtonListProps> = ({
   const handleButtonTypeHover = (type: ButtonTypeEnum | null) => {
     setHoveredType(type);
     if (type === ButtonTypeEnum.URL && addButtonAnchorEl) {
-      setSubTypeAnchorEl(addButtonAnchorEl);
       setShowURLSubTypes(true);
     }
   };
@@ -1110,6 +1112,7 @@ export const DraggableButtonList: React.FC<DraggableButtonListProps> = ({
                 key={type}
                 buttonType={type}
                 onSelect={handleAddButtonType}
+                setSubTypeAnchorEl={setSubTypeAnchorEl}
                 onHover={
                   type === ButtonTypeEnum.URL
                     ? (type) => {
@@ -1135,7 +1138,7 @@ export const DraggableButtonList: React.FC<DraggableButtonListProps> = ({
               {
                 name: 'offset',
                 options: {
-                  offset: [0, 32],
+                  offset: [0, 0],
                 },
               },
               {
