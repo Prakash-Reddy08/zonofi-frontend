@@ -142,9 +142,7 @@ export const ChatActionViewCampaignDrawer: React.FC<{
 
   const mainComponent = (
     <main className="view-campaign-container">
-      <div
-        className="view-campaign-detail"
-      >
+      <div className="view-campaign-detail">
         <CampaignDetailHeader
           campaginDetails={campaginDetails}
           onPublish={() => {
@@ -252,18 +250,20 @@ export const ChatActionViewCampaignDrawer: React.FC<{
             }
             right={
               <div className="view-campaign-footer-container">
-                <button
-                  onClick={handleCustomersObj}
-                  className="view-campaign-custom-footer-assign-button"
-                >
-                  <img src={SHARED_SVGS?.AddCircleBlueIcon} alt="addCircle" />
-                  <span
-                    className="view-campaign-custom-footer-button-text"
-                    style={{ ...theme.fontConfig.regular, fontSize: 14 }}
+                {selectedTab === 'Customers' && (
+                  <button
+                    onClick={handleCustomersObj}
+                    className="view-campaign-custom-footer-assign-button"
                   >
-                    Assign Segments/Routes
-                  </span>
-                </button>
+                    <img src={SHARED_SVGS?.AddCircleBlueIcon} alt="addCircle" />
+                    <span
+                      className="view-campaign-custom-footer-button-text"
+                      style={{ ...theme.fontConfig.regular, fontSize: 14 }}
+                    >
+                      Assign Segments/Routes
+                    </span>
+                  </button>
+                )}
                 <DualButton
                   primary={{
                     text: `${
@@ -274,8 +274,8 @@ export const ChatActionViewCampaignDrawer: React.FC<{
                           : 'Remove'
                         : productsdata?.selectedIds?.length ===
                           productsdata?.productIds?.length
-                        ? ' Delete All'
-                        : ' Delete'
+                        ? ' Remove All'
+                        : ' Remove'
                     }`,
                     styles: { fontWeight: '600' },
                     onClick: () => {
