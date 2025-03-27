@@ -19,6 +19,7 @@ interface SegmentActionsFooterProps {
   primaryBtnStyles?: React.CSSProperties;
   bgColor?: string;
   PrimaryBtnSvgIcon?: React.FunctionComponent;
+  customBtn?: any;
 }
 
 export const SegmentActionsFooter: React.FC<SegmentActionsFooterProps> = ({
@@ -36,6 +37,7 @@ export const SegmentActionsFooter: React.FC<SegmentActionsFooterProps> = ({
   selectedSegments,
   isLoading = false,
   bgColor = '#102a43',
+  customBtn,
 }) => {
   return (
     <div
@@ -57,28 +59,32 @@ export const SegmentActionsFooter: React.FC<SegmentActionsFooterProps> = ({
             <Icon name="close" type="antdesign" size={20} color="#dd360c" />
           </button>
         )}
-        <button
-          className={`select-segments-btn btn ${
-            (selectedSegments === 0 || isLoading) && 'btn-disable'
-          }`}
-          onClick={primaryBtnAction}
-          disabled={selectedSegments === 0 || isLoading}
-          style={primaryBtnStyles}
-        >
-          {primaryBtnText}
-          {primaryBtnIcon ? (
-            <Icon
-              name={primaryBtnIcon}
-              type={primaryBtnIconType}
-              size={iconSize}
-              color={
-                selectedSegments === 0 || isLoading ? '#454545' : '#ffffff'
-              }
-            />
-          ) : PrimaryBtnSvgIcon ? (
-            <PrimaryBtnSvgIcon />
-          ) : null}
-        </button>
+        {customBtn ? (
+          customBtn
+        ) : (
+          <button
+            className={`select-segments-btn btn ${
+              (selectedSegments === 0 || isLoading) && 'btn-disable'
+            }`}
+            onClick={primaryBtnAction}
+            disabled={selectedSegments === 0 || isLoading}
+            style={primaryBtnStyles}
+          >
+            {primaryBtnText}
+            {primaryBtnIcon ? (
+              <Icon
+                name={primaryBtnIcon}
+                type={primaryBtnIconType}
+                size={iconSize}
+                color={
+                  selectedSegments === 0 || isLoading ? '#454545' : '#ffffff'
+                }
+              />
+            ) : PrimaryBtnSvgIcon ? (
+              <PrimaryBtnSvgIcon />
+            ) : null}
+          </button>
+        )}
       </div>
     </div>
   );

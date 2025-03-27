@@ -94,7 +94,7 @@ export const SalesClockInNOutModal = React.forwardRef<BottomSheetModal, Props>(
         icon: <SVGS.ZotokLocation style={globalStyles.mT8} />,
         title: 'Location',
         isLoading: isAddressLoading,
-        val: `${address ? `${address}\n` : ''}Lat & Lon: ${
+        val: `${address ? `${address}\n` : ''}Lat & Long: ${
           location.latitude
         }, ${location.longitude}`,
       },
