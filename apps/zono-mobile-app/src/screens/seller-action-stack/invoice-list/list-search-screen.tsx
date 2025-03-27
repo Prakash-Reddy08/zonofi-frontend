@@ -37,15 +37,14 @@ export const ListSearchScreen: React.FC<
 
   const renderSearchView = () => {
     if (type === Strings.INVOICE) {
-      return (
-        <InvoiceSearchView screen="payment" requiredThirdSection={<></>} />
-      );
+      return <InvoiceSearchView screen="payment" />;
     }
     return (
       <ProductsScreenSearchView
         navigation={navigation}
         route={route}
         screen="product"
+        onCloseRemapModal={() => {}}
       />
     );
   };

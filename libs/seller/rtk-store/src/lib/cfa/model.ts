@@ -280,7 +280,7 @@ export interface CfaFormDetails {
   customers: string;
   gstNumber: string;
   businessPan: string;
-  physicalAddress?: { address1: string };
+  physicalAddress?: string;
   priceList?: { code: string; name: string };
 }
 

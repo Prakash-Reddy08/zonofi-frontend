@@ -1092,7 +1092,7 @@ const Customers: React.FC = () => {
     getCustomerDetails({
       workspaceId: workspaceId,
       inviteId: selectedCustomerId?.toString(),
-      customerCode,
+      customerCode: customerCode,
       includeInactive: true,
       includeCFA: true,
     });
@@ -1638,6 +1638,7 @@ const Customers: React.FC = () => {
         selectedId={0}
         setIsOpenDeatilsDrawer={function (val: boolean): void {}}
         editOpenedFromList={false}
+        eachCustomerCode={selectedCustomerCode}
       />
 
       {actionToastData.visibility && (
