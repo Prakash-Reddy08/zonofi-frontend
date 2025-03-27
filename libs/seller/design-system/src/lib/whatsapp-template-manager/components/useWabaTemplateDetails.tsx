@@ -93,9 +93,10 @@ export const useWabaTemplateDetails = ({
             });
             console.log('processing component : ', component);
 
-            const cleanedComponent: any = { type };
+            let cleanedComponent: any = { type };
 
             if (type === ComponentTypeEnum.BODY) {
+              cleanedComponent.type = type;
               if (text) {
                 cleanedComponent.text = text;
               }
@@ -110,6 +111,7 @@ export const useWabaTemplateDetails = ({
 
             if (type === ComponentTypeEnum.HEADER) {
               if (format && format === ('TEXT' as HeaderComponent['format'])) {
+                cleanedComponent.type = type;
                 cleanedComponent.format = format;
                 cleanedComponent.text = text;
               }
@@ -117,6 +119,7 @@ export const useWabaTemplateDetails = ({
                 format &&
                 ['IMAGE', 'VIDEO', 'DOCUMENT', 'LOCATION'].includes(format)
               ) {
+                cleanedComponent.type = type;
                 cleanedComponent.format = format;
 
                 if (headerMedia?.url.startsWith('https')) {
@@ -175,10 +178,12 @@ export const useWabaTemplateDetails = ({
             }
 
             if (type === ComponentTypeEnum.FOOTER) {
+              cleanedComponent.type = type;
               cleanedComponent.text = text;
             }
 
             if (type === ComponentTypeEnum.BUTTONS) {
+              cleanedComponent.type = type;
               const cleanedButtons = buttons?.map((button) => {
                 return {
                   type: button?.type,
@@ -242,7 +247,7 @@ export const useWabaTemplateDetails = ({
     }
 
     // Make the API call
-    const templateCustomResponseData = await templateCustom({
+    templateCustom({
       payload: {
         wabaId: wabaId,
         templateContent,
@@ -251,41 +256,27 @@ export const useWabaTemplateDetails = ({
     })
       .unwrap()
       .then((data) => {
-        if (data) {
-          console.log('Immediate Data : ', templateCustomResponseData);
-          dispatch(
-            updateToast({
-              toast: true,
-              toastType: ToastType.SUCCESS,
-              msg: `Template ${
-                screen === 'add' ? 'created' : 'updated'
-              } successfully!`,
-              title:
-                screen === 'add'
-                  ? 'Template Creation Successful'
-                  : 'Template Update Successful',
-            })
-          );
-        }
+        console.log('Immediate Data : ', data);
+        dispatch(
+          updateToast({
+            toast: true,
+            toastType: ToastType.SUCCESS,
+            msg: data.message,
+            title: 'Success !',
+          })
+        );
       })
       .catch((e) => {
         console.log('Error In templateCustom : ', e);
         dispatch(
           updateToast({
             toast: true,
-            toastType:
-              e?.data === 'Created or Updated successfully'
-                ? ToastType.SUCCESS
-                : ToastType.ERROR,
-            msg: e?.status || e.data || 'Internal Server Error',
+            toastType: ToastType.ERROR,
+            msg: e.data.message.message || 'Internal Server Error',
             title:
-              e?.data === 'Created or Updated successfully'
-                ? `Successfully ${
-                    screen === 'add' ? 'created' : 'Updated'
-                  } the template`
-                : `Error ${
-                    screen === 'add' ? 'creating template' : 'updating template'
-                  }`,
+              e.data.message.error || screen === 'add'
+                ? `Creation Failed with status : ${e.status}`
+                : `Update Failed with status : ${e.status}`,
           })
         );
       })
@@ -312,14 +303,14 @@ export const useWabaTemplateDetails = ({
   //   setTemplateName(updatedJson?.name);
   // }, [updatedJson]);
 
-  useEffect(() => {
-    if (templateCustomResponse && templateCustomResponse.isSuccess) {
-      // (async () => {
-      //   await handleGetTemplateList();
-      // })();
-      navigateBack();
-    }
-  }, [templateCustomResponse]);
+  // useEffect(() => {
+  //   if (templateCustomResponse && templateCustomResponse.isSuccess) {
+  //     // (async () => {
+  //     //   await handleGetTemplateList();
+  //     // })();
+  //     navigateBack();
+  //   }
+  // }, [templateCustomResponse]);
 
   return {
     updatedJson,

@@ -128,7 +128,7 @@ export const ChatActionSendPaymentRequest: React.FC<
           className="accordion-list"
           style={
             tab === 1 && !fromInvoices
-              ? { flex: 'none', height: '76vh', backgroundColor: '#FFF' }
+              ? { flex: 'none', height: '69vh', backgroundColor: '#FFF' }
               : {}
           }
         >

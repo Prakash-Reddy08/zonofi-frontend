@@ -78,7 +78,9 @@ const AccordionNonExpandDefault: React.FC<AccordionNonExpandDefaultProps> = ({
   const previewArray: string[] = [];
 
   const str = item?.components[0]?.text || '';
-  const placeHolderArray = item?.components?.[0]?.example?.body_text?.[0] || [];
+  const placeHolderArray =
+    item?.components?.find((x) => x?.type === 'BODY')?.example
+      ?.body_text?.[0] || [];
 
   str.split('\n').forEach((line) => {
     line.split(/(\{\{\d+\}\})/).forEach((part) => {
@@ -328,16 +330,15 @@ const AccordionExpandDefault: React.FC<AccordionExpandDefaultProps> = ({
                               option,
                               item.id,
                               segmentIndex?.toString()
-                            )
-                            const value = option === 'custom_message' ? '' : option;
+                            );
+                            const value =
+                              option === 'custom_message' ? '' : option;
                             setInputValue(
                               value,
                               item.id,
                               segmentIndex?.toString()
-                            )
-                          }
-                          
-                          }
+                            );
+                          }}
                           sx={{
                             display: 'flex',
                             boxSizing: 'border-box',
@@ -361,11 +362,7 @@ const AccordionExpandDefault: React.FC<AccordionExpandDefaultProps> = ({
                   onSelectValue={(value) => {
                     setSelectValue(value, item.id, segmentIndex?.toString());
                     const value_ = value === 'custom_message' ? '' : value;
-                    setInputValue(
-                      value_,
-                      item.id,
-                      segmentIndex?.toString()
-                    )
+                    setInputValue(value_, item.id, segmentIndex?.toString());
                   }}
                   singleSelect={true}
                   required={true}
@@ -546,33 +543,38 @@ export const ChatDrawerForSendTemplate: React.FC<
   const createPayload = () => {
     const messageId = uuid.v4() as string;
 
-      const replaceCustomTokens = (bodyText: string[], inputValues: string[]) => {
-        let valueIndex = 0;
-        return bodyText?.map(item => {
-          if (item === "{{custom}}") {
-            return inputValues[valueIndex++];
-          }
-          return item;
-        });
-      }
+    const replaceCustomTokens = (bodyText: string[], inputValues: string[]) => {
+      let valueIndex = 0;
+      return bodyText?.map((item) => {
+        if (item === '{{custom}}') {
+          return inputValues[valueIndex++];
+        }
+        return item;
+      });
+    };
 
-
-    let data_ = getTemplatesResponse?.data?.find((x) => x?.id === selectedTemplate) 
+    let data_ = getTemplatesResponse?.data?.find(
+      (x) => x?.id === selectedTemplate
+    );
     const filteredComponents = data_?.components?.map((x) => {
-       if (x?.type === 'BODY') {
-        const bodyText = x?.example?.body_text?.[0] ?? []
-        const values: string[] = Object.values(inputValues)
-        const value = replaceCustomTokens(bodyText, values);
-        
-        return {...x, example: {...x?.example, example: {...x?.example, body_text: [value]}}}
-       } else {
-        return x
-       }
-    } )
+      if (x?.type === 'BODY') {
+        const bodyText = x?.example?.body_text?.[0] ?? [];
+        const values: string[] = Object.values(inputValues);
+        const value = replaceCustomTokens(bodyText, values)?.map((x) =>
+          Object.values(CampaignMessage)?.includes(x as CampaignMessage)
+            ? `{{${x}}}`
+            : x
+        );
+
+        return { ...x, example: { ...x?.example, body_text: [value] } };
+      } else {
+        return x;
+      }
+    });
     let templateData = {
       ...data_,
-      components: filteredComponents
-    }
+      components: filteredComponents,
+    };
 
     if (selectedTemplate === 'custom_kyc_test') {
       templateData = {
@@ -609,8 +611,9 @@ export const ChatDrawerForSendTemplate: React.FC<
     //     }
     //   });
 
-      const textData = templateData?.components?.find(x => x?.type === 'BODY')?.text
-
+    const textData = templateData?.components?.find(
+      (x) => x?.type === 'BODY'
+    )?.text;
 
     const message = {
       cId: channelId,
@@ -663,7 +666,7 @@ export const ChatDrawerForSendTemplate: React.FC<
             {getTemplatesResponse?.isSuccess &&
             getTemplatesResponse?.data?.length !== 0 ? (
               getTemplatesResponse?.data
-                ?.filter((i) => i?.name?.includes('custom'))
+                ?.filter((i) => i?.name?.includes('custom') || i?.isCustomized)
                 ?.map((item) => {
                   if (selectedTemplate === item?.id) {
                     return (

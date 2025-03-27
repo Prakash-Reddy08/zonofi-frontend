@@ -334,6 +334,7 @@ export const DEFAULT_DATE_RANGE_MAP: Partial<
     DATE_RANGE_FILTER_STATES[DateRangeKeys.ThisMonth],
   [MobileSiftScreen.SCHEMES]: DATE_RANGE_FILTER_STATES[DateRangeKeys.ThisMonth],
   [MobileSiftScreen.DAYBOOK]: DATE_RANGE_FILTER_STATES[DateRangeKeys.Today],
+  [MobileSiftScreen.LEDGER]: DATE_RANGE_FILTER_STATES[DateRangeKeys.ThisMonth],
   [MobileSiftScreen.CAMPAIGNS]:
     DATE_RANGE_FILTER_STATES[DateRangeKeys.ThisMonth],
 };

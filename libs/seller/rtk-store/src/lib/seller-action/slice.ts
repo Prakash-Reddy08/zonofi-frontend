@@ -1,10 +1,9 @@
 import { PayloadAction, createSelector, createSlice } from '@reduxjs/toolkit';
 import { isEmpty, isUndefined } from 'lodash';
 import { RootState } from '../root';
-import { Location } from '../cfa';
 
 export interface sellerActionState {
-  allSelectedItem: Location[];
+  allSelectedItem: any[];
   loader: boolean;
   extraData: {
     originalMode: string;
@@ -31,12 +30,12 @@ export const sellerActionSlice = createSlice({
       if (!isEmpty(action.payload)) {
         const item = action.payload;
         const itemExists = state.allSelectedItem.some(
-          (existingItem: { id: any }) => existingItem.id === item.id
+          (existingItem: { id: any }) => existingItem?.id === item?.id
         );
 
         if (itemExists) {
           state.allSelectedItem = state.allSelectedItem.filter(
-            (existingItem: { id: any }) => existingItem.id !== item.id
+            (existingItem: { id: any }) => existingItem?.id !== item?.id
           );
         } else {
           state.allSelectedItem.push(item);
