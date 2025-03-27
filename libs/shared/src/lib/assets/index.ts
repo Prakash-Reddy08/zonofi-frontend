@@ -349,6 +349,9 @@ import whiteCloseIcon from './svgs/close.svg';
 import ArrowDownDark from './svgs/arrowDownBlack.svg';
 import CampaignDefaultTemplate from './svgs/campaign-default-template.svg';
 import ProductDefaultTemplate from './svgs/product-default-template.svg';
+import CampaignDefaultTemplateVideo from './svgs/campaign-default-template-video.svg';
+import CampaignDefaultTemplateDoc from './svgs/campaign-default-template-doc.svg';
+import CampaignDefaultTemplateLocation from './svgs/campaign-default-template-location.svg';
 import EditPencilIconWhite from './svgs/edit-pencil-white.svg';
 import DocumentColor from './svgs/document-color.svg';
 import DefaultCheckboxNew from './svgs/default-checkbox-new.svg';
@@ -809,6 +812,9 @@ export const SHARED_SVGS = {
   CloseRed,
   ArrowDownDark,
   CampaignDefaultTemplate,
+  CampaignDefaultTemplateVideo,
+  CampaignDefaultTemplateDoc,
+  CampaignDefaultTemplateLocation,
   ProductDefaultTemplate,
   DefaultCheckboxNew,
   CheckedCheckboxNew,
