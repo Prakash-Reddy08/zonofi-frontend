@@ -3,6 +3,7 @@ import React, {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
 } from 'react';
 import {
@@ -38,8 +39,8 @@ export const useSegmentAnalysisCard = ({
 }: SegmentAnalysisCardHookProps) => {
   const { theme } = useContext(ThemeContext);
   const workspaceId = useAppSelector(getWorkspaceId);
-
   const [getSegmentAnalysis] = useGetSegmentAnalysisMutation();
+  const drilldownRef = useRef<boolean>(false); // Create a ref to track drilldown
   const [hoveredLabel, setHoveredLabel] = React.useState({
     show: false,
     name: '',
@@ -224,6 +225,7 @@ export const useSegmentAnalysisCard = ({
   const handlePieChartClick = useCallback(
     (event: any) => {
       if (!event.data) return;
+      if (drilldownRef.current) return;
       fetchSegmentAnalysis(getDrillDownProps()[0], {
         type: getDrillDownProps()[1],
         id: event?.data?.itemId,
@@ -272,6 +274,7 @@ export const useSegmentAnalysisCard = ({
               value: event?.data?.value,
             });
             setDrillDown(true);
+            drilldownRef.current = true;
           }
         })
         .catch((e) => {
@@ -325,6 +328,7 @@ export const useSegmentAnalysisCard = ({
   useEffect(() => {
     if (defaultDrillDown) {
       setDrillDown(true);
+      drilldownRef.current = true;
       setselectedDrilldownObj({
         id: 'Category',
         name: 'Category',
@@ -347,5 +351,6 @@ export const useSegmentAnalysisCard = ({
     chartOptions,
     handlePieChartClick,
     updateChartToDefaultData,
+    drilldownRef,
   };
 };
