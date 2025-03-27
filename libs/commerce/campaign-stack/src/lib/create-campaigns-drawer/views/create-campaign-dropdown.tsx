@@ -47,7 +47,7 @@ export const CreateCampaignDropdown: React.FC<CreateCampaignDropdownProps> = ({
                 fontWeight: theme.fontConfig.semiBold.fontWeight,
               }}
             >
-              Select&nbsp;&nbsp;
+              Menu&nbsp;&nbsp;
             </Text>
             {isOpen ? (
               <img src={SVGS.DropdownUpArrow} />
