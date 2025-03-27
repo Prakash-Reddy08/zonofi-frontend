@@ -1,7 +1,7 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { Pressable, View } from 'react-native';
 import {
-  VisitsRes,
+  VisitsV2Res,
   getFieldAutomationConfig,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
@@ -21,7 +21,7 @@ import { TripStockCard } from './trip-stock-card';
 interface SalesMetricsCardProps {
   dateRange: DateRangeInString;
   showClockinModal: () => void;
-  salesMetricsCard: VisitsRes;
+  salesMetricsCard: VisitsV2Res[];
 }
 
 export const SalesMetricsCard: React.FC<SalesMetricsCardProps> = ({
@@ -33,17 +33,22 @@ export const SalesMetricsCard: React.FC<SalesMetricsCardProps> = ({
   const { enableTripStockEntry } =
     useAppSelector(getFieldAutomationConfig) || {};
 
+  const visitsData = useMemo(
+    () => salesMetricsCard.flatMap(({ visits }) => visits),
+    []
+  );
+
   const salesMatrics = [
     {
       label: Strings.TOTAL_CHECKINS,
-      value: padStartZero(salesMetricsCard?.visits?.length || 0),
+      value: padStartZero(visitsData?.length || 0),
       textColor: colors['lightTheme'].orange,
       icon: <SVGS.LightGreySend />,
     },
     {
       label: Strings.ORDERS_PLACED,
       value: padStartZero(
-        salesMetricsCard?.visits?.reduce(
+        visitsData?.reduce(
           (totaOrdersCnt, visit) =>
             totaOrdersCnt + (visit.activities?.orders?.length || 0),
           0
@@ -55,7 +60,7 @@ export const SalesMetricsCard: React.FC<SalesMetricsCardProps> = ({
     {
       label: Strings.AMOUNT_COLLECTED,
       value: getCalculatedAmount(
-        salesMetricsCard?.visits
+        visitsData
           ?.reduce((totalCollectAmt, visit) => {
             let currTotalAmt = 0;
             if (visit?.activities?.payments?.length) {
