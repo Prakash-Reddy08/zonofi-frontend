@@ -9,10 +9,12 @@ interface InvoicesKebabMenuProps {
     icon?: string;
     onClick: any;
   }[];
+  individualInvoiceStatus?: string;
 }
 
 export const InvoicesKebabMenu: React.FC<InvoicesKebabMenuProps> = ({
   options,
+  individualInvoiceStatus,
 }) => {
   const [anchorEl, setAnchorEl] = React.useState<null | HTMLElement>(null);
   const kebabOpen = Boolean(anchorEl);
@@ -38,13 +40,21 @@ export const InvoicesKebabMenu: React.FC<InvoicesKebabMenuProps> = ({
           <MenuItem
             onClick={() => {
               item.onClick();
-              handleClose();
+              individualInvoiceStatus &&
+                item.text === 'Send Payment Request' &&
+                handleClose();
             }}
           >
-            <div style={{
-              display: 'flex',
-              gap: '8px',
-            }}>
+            <div
+              style={{
+                display: 'flex',
+                gap: '8px',
+                ...(individualInvoiceStatus &&
+                  item.text === 'Send Payment Request' && {
+                    cursor: 'not-allowed',
+                  }),
+              }}
+            >
               {item.icon && (
                 <img src={item.icon} alt="icon" width={20} height={20} />
               )}
