@@ -93,6 +93,7 @@ export const ButtonsComponentWithMarkdown: React.FC<{
           width: '100%',
           flexDirection: 'column',
           gap: '16px',
+          boxSizing: 'border-box',
           alignItems: 'flex-start',
           fontSize: '16px',
           lineHeight: '22px',
@@ -133,32 +134,6 @@ export const ButtonsComponentWithMarkdown: React.FC<{
             </i>
           </span>
         </div>
-        {/* <ZoButton
-          className="primary-font-semibold buttons-component-add-button"
-          onClick={() => {
-            // handleAddButtonComponent(ComponentTypeEnum.BUTTONS);
-          }}
-          size="small"
-          label={'Add Button'}
-          disabled={isComponentDisabled}
-          startIcon={
-            <SHARED_SVGS.AddCircleBlueIconComp width={20} height={20} />
-          }
-          type="button"
-          key={ComponentTypeEnum.BUTTONS}
-          style={{
-            padding: '12px 16px',
-            alignSelf: 'flex-start',
-            borderRadius: '4px',
-            border: '1px solid #32A7E8',
-            color: '#32A7E8',
-            background: 'transparent',
-            fontSize: '14px',
-            lineHeight: '20px',
-            height: 'auto',
-            width: 'auto',
-          }}
-        /> */}
         <DraggableButtonList items={items} setItems={setItems} />
       </div>
     </div>
