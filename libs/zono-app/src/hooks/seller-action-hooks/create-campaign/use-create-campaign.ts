@@ -18,11 +18,11 @@ import {
   useLazyGetCampaignDetailsV2Query,
 } from '@zonofi/seller-rtk-store';
 import { lowerCase } from 'lodash';
-import { MediaFile } from '../../types';
-import { Strings, ZONOAPPROUTES } from '../../constants';
+import { MediaFile } from '../../../types';
+import { Strings, ZONOAPPROUTES } from '../../../constants';
 import { useNavigation } from '@react-navigation/native';
 import ImagePicker, { Options } from 'react-native-image-crop-picker';
-import { transformProductVariants } from './transform-products-variants';
+import { transformProductVariants } from '../transform-products-variants';
 
 const imagePickerConfig = {
   cropping: true,

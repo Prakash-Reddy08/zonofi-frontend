@@ -11,8 +11,8 @@ import {
 import moment from 'moment';
 import { isEmpty } from 'lodash';
 import { useFocusEffect } from '@react-navigation/native';
-import { DateRangeInString } from '../../types';
-import { usePagination } from '../../helpers';
+import { DateRangeInString } from '../../../types';
+import { usePagination } from '../../../helpers';
 
 export const usePaymentInvoiceView = (
   dateRange?: DateRangeInString,

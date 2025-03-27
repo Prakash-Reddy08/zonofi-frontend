@@ -28,7 +28,7 @@ import {
   formatToIndianCurrency,
   getValueOrEmptyDate,
   getValueOrNA,
-} from '../../helpers';
+} from '../../../helpers';
 import { getPresignedUrl, usePublishMessage } from '@zonofi/chats-common';
 import { v4 as uuidv4 } from 'uuid';
 import moment from 'moment';
@@ -36,8 +36,8 @@ import { useNavigation } from '@react-navigation/native';
 import { isEmpty, isNull } from 'lodash';
 import { Media, MessagePayload, MessageType, UploadToS3 } from '@zonofi/common';
 import ReactNativeBlobUtil from 'react-native-blob-util';
-import { Strings, ZONOAPPROUTES } from '../../constants';
-import { Encoding, InputKeyboardType } from '../../types';
+import { Strings, ZONOAPPROUTES } from '../../../constants';
+import { Encoding, InputKeyboardType } from '../../../types';
 import { usePubNub } from 'pubnub-react';
 
 const paymentModeList = [

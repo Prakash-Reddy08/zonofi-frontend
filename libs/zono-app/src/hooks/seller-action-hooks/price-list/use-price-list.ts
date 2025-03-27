@@ -28,7 +28,7 @@ import { isEmpty } from 'lodash';
 import uuid from 'react-native-uuid';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { usePublishMessage } from '@zonofi/chats-common';
-import { Strings, ZONOAPPROUTES } from '../../constants';
+import { Strings, ZONOAPPROUTES } from '../../../constants';
 import { useNavigation } from '@react-navigation/native';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
 
