@@ -10,6 +10,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import React from 'react';
 import { convertKebabToRegular } from '@zonofi/common';
+import _ from 'lodash';
 export const useTemplates = () => {
   const [getTemplatesAPI, getTemplatesResponse] =
     useGetWhatsappTemplatesMutation();
@@ -67,11 +68,10 @@ export const useTemplates = () => {
         const carouselBody = campaign?.components?.find(
           (x) => x?.type === 'CAROUSEL'
         );
-
-
-        const footerText = campaign?.components?.find(
-          (x) => x?.type === 'FOOTER'
-        )?.text ?? '';
+       const footerText = campaign?.components?.find(
+        (x) => x?.type === 'FOOTER'
+      )?.text 
+        const isfooterIncludes = !_.isUndefined(footerText) && !_.isEmpty(footerText)
 
         const buttons =  campaign?.components?.find(
           (x) => x?.type === 'BUTTONS'
@@ -80,7 +80,7 @@ export const useTemplates = () => {
 
         const headerDetails = {
           campaignHeaderFormat : headerBody?.format ?? '', 
-          headerText: headerBody?.text ?? '',
+          headerText: '', 
           dataUrl: headerBody?.example?.header_handle?.[0] ?? '',
         }
         
@@ -161,7 +161,7 @@ export const useTemplates = () => {
           campaignName: '',
           campaignDescription,
           templateDescription: campaignBody?.text ?? '',
-          footerText,
+          isfooterIncludes,
           headerDetails, 
           buttons,
           productView,

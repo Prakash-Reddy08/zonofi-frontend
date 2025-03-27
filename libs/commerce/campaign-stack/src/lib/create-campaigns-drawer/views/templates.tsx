@@ -148,8 +148,9 @@ export const Templates: React.FC<TemplatesProps> = ({
 
                 {template?.headerDetails?.campaignHeaderFormat === 'TEXT' ? (
                   <GetString
-                    text={template?.headerDetails?.headerText}
+                    text={'{[header]}'}
                     style={{ ...globalStyles.p8, ...globalStyles.pB0 }}
+                    fontColor={'#32A7E8'}
                   />
                 ) : null}
                 {template?.headerDetails?.campaignHeaderFormat === 'VIDEO' ? (
@@ -187,10 +188,11 @@ export const Templates: React.FC<TemplatesProps> = ({
                     )}
                   </div>
                 </div>
-                {_.isEmpty(template?.footerText) ? (
+                {template?.isfooterIncludes ? (
                   <GetString
-                    text={template?.footerText}
+                    text={`{[footer]}`}
                     style={{ ...globalStyles.p8, ...globalStyles.pT0 }}
+                    fontColor={'#32A7E8'}
                   />
                 ) : null}
               </div>

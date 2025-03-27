@@ -77,6 +77,7 @@ export interface CampaignDataProps {
     dataUrl: any;
   };
   footerText?: string;
+  isfooterIncludes?: boolean;
   productList?: {
     imgUrl: string;
     messages: { id: string; value: string }[];

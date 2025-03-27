@@ -360,6 +360,9 @@ export const useChatActionCreateCampaign = () => {
       const footerText = campaign?.components?.find(
         (x) => x?.type === 'FOOTER'
       )?.text ?? '';
+ 
+      const isfooterIncludes = !_.isUndefined(footerText) && !_.isEmpty(footerText)
+
 
       const buttons =  campaign?.components?.find(
         (x) => x?.type === 'BUTTONS'
@@ -368,7 +371,7 @@ export const useChatActionCreateCampaign = () => {
 
       const headerDetails = {
         campaignHeaderFormat : headerBody?.format ?? '', 
-        headerText: headerBody?.text ?? '',
+        headerText: '',
         dataUrl: headerBody?.example?.header_handle?.[0] ?? '',
       }
       
@@ -425,7 +428,7 @@ export const useChatActionCreateCampaign = () => {
         productList,
         messages,
         template: campaign,
-        footerText,
+        isfooterIncludes,
         headerDetails,
         buttons
       };
