@@ -196,7 +196,7 @@ export const threadApi = Api.injectEndpoints({
         };
       },
       async onQueryStarted(request, { dispatch, queryFulfilled }) {
-        const channelType = request?.body?.channelType;
+        const channelType = request?.body?.filter?.channelType;
         const filterScreen =
           channelType === ChannelTypeEnum.ISSUETHREAD
             ? MobileSiftScreen.ISSUE_THREADS
