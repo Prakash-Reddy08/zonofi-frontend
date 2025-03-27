@@ -15,7 +15,7 @@ export const wabaTemplateConfig: Record<any, ColumnConfig> = {
   },
 
   statusInfo: {
-    name: 'Description',
+    name: 'Rejection Reason',
   },
 
   lastEdited: {

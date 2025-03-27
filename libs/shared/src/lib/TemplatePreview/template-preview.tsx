@@ -12,6 +12,7 @@ import {
 import {
   BodyComponent,
   ButtonsComponent,
+  ButtonTypeEnum,
   FooterComponent,
   HeaderComponent,
   useAppSelector,
@@ -210,12 +211,21 @@ export const TemplatePreview: React.FC<TemplatePreviewProps> = ({
                 >
                   <div className="template-preview-container-body-template-buttons-button-divider"></div>
                   <div className="primary-font-semibold template-preview-container-body-template-buttons-button-style">
-                    <CustomSvg
-                      svg={SHARED_SVGS.External_Link}
-                      width={20}
-                      height={20}
-                      colors={{ fill: '#1E855A' }}
-                    />
+                    {button?.type === ButtonTypeEnum.URL ? (
+                      <CustomSvg
+                        svg={SHARED_SVGS.External_Link}
+                        width={20}
+                        height={20}
+                        colors={{ fill: '#1E855A' }}
+                      />
+                    ) : (
+                      <CustomSvg
+                        svg={SHARED_SVGS.ReplyComp}
+                        width={20}
+                        height={20}
+                        colors={{ fill: '#1E855A' }}
+                      />
+                    )}
                     <span>{button?.text}</span>
                   </div>
                 </div>

@@ -529,7 +529,7 @@ export const useWhatsappTemplate = () => {
                 }}
               >
                 <GetString
-                  text={toTitleCase(item?.uploadStatusMessage ?? '')}
+                  text={toTitleCase(item?.uploadStatusMessage ?? 'None')}
                   fontColor="#631805"
                   fontSize="14px"
                   style={{

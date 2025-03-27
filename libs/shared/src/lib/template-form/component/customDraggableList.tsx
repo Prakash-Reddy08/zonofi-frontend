@@ -171,6 +171,7 @@ const SortableItem: React.FC<SortableItemProps> = ({
     useSortable({ id: item.id });
 
   const [customUrl, setCustomUrl] = useState<string>('');
+  const [customText, setCustomText] = useState<string>('');
 
   const style = {
     transform: CSS.Transform.toString(transform),
@@ -252,6 +253,7 @@ const SortableItem: React.FC<SortableItemProps> = ({
   };
 
   const handleTextChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    setCustomText(event.target.value);
     onUpdate(item.id, {
       text: event.target.value,
     });
@@ -446,8 +448,33 @@ const SortableItem: React.FC<SortableItemProps> = ({
                   <TextField
                     fullWidth
                     size="small"
-                    value={item?.text}
+                    value={customText || item?.text}
                     onChange={handleTextChange}
+                    InputProps={{
+                      startAdornment: (
+                        <div
+                          style={{
+                            display: 'flex',
+                            gap: '6px',
+                            alignItems: 'center',
+                          }}
+                        >
+                          <CustomSvg
+                            svg={SHARED_SVGS.link_url}
+                            width={16}
+                            height={16}
+                            colors={{ fill: '#000' }}
+                          />
+                          <div
+                            style={{
+                              height: '100%',
+                              width: '1px',
+                              backgroundColor: '#D9D9D9',
+                            }}
+                          />
+                        </div>
+                      ),
+                    }}
                     sx={{ width: '100%' }}
                   />
                 )}
@@ -455,7 +482,7 @@ const SortableItem: React.FC<SortableItemProps> = ({
                 <TextField
                   fullWidth
                   size="small"
-                  value={item.url || customUrl}
+                  value={customUrl || item.url}
                   onChange={(e) => {
                     setCustomUrl(e.target.value);
                     handleURLChange(e as React.ChangeEvent<HTMLInputElement>);
@@ -506,6 +533,31 @@ const SortableItem: React.FC<SortableItemProps> = ({
                 size="small"
                 value={item.text}
                 onChange={handleTextChange}
+                InputProps={{
+                  startAdornment: (
+                    <div
+                      style={{
+                        display: 'flex',
+                        gap: '6px',
+                        alignItems: 'center',
+                      }}
+                    >
+                      <CustomSvg
+                        svg={SHARED_SVGS.ReplyComp}
+                        width={16}
+                        height={16}
+                        colors={{ fill: '#000' }}
+                      />
+                      <div
+                        style={{
+                          height: '100%',
+                          width: '1px',
+                          backgroundColor: '#D9D9D9',
+                        }}
+                      />
+                    </div>
+                  ),
+                }}
               />
             )}
           </div>
