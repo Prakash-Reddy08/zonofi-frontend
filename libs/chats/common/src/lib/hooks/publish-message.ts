@@ -25,7 +25,7 @@ export const usePublishMessage = () => {
   const uuid = getUserId(store.getState());
   const allChannels = getAllChannelsAndThreads(store.getState());
   const workspaceId = getWorkspaceId(store.getState());
-  const waConfigId = useAppSelector(getWaConfigId)
+  const waConfigId = useAppSelector(getWaConfigId);
 
   const publishMessage = async (
     channel: string,
@@ -42,8 +42,8 @@ export const usePublishMessage = () => {
         };
         if (inviteIds?.length) payload.inviteIds = inviteIds;
         else payload.channelId = channel;
-        if(waConfigId) {
-          payload.message.waConfigId = waConfigId
+        if (waConfigId) {
+          payload.message.waConfigId = waConfigId;
         }
         await publish(payload)
           .unwrap()

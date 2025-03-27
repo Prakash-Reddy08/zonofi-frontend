@@ -7,21 +7,25 @@ import {
   getAllSelectedItems,
   updateAllSelectedItem,
   useAppSelector,
+  Invoice,
 } from '@zonofi/seller-rtk-store';
 import { isEmpty } from 'lodash';
-import { AnimatedSearchBar, GradientButton, Text } from '../../common';
-import { useNavigation } from '@react-navigation/native';
-import { colors, globalStyles } from '../../styles';
-import { Strings } from '../../constants';
+import { AnimatedSearchBar, GradientButton, Text } from '../../../common';
+import { colors, globalStyles } from '../../../styles';
+import { Strings } from '../../../constants';
 
-interface FromInvoicesRequestViewProps {}
+interface FromInvoicesRequestViewProps {
+  handleContinuePress: (items: Invoice[]) => void;
+}
 
-export const FromInvoicesRequestView: React.FC<
-  FromInvoicesRequestViewProps
-> = () => {
-  const navigation = useNavigation();
+export const FromInvoicesRequestView: React.FC<FromInvoicesRequestViewProps> = (
+  props
+) => {
+  const { handleContinuePress } = props;
   useEffect(() => {
-    dispatch(updateAllSelectedItem({}));
+    return () => {
+      dispatch(updateAllSelectedItem({}));
+    };
   }, []);
 
   const [dateRange, setDateRange] = React.useState<{
@@ -32,13 +36,6 @@ export const FromInvoicesRequestView: React.FC<
     endDate: moment().endOf('day').add(1, 'days').toString(),
   });
   const allSelectedItems = useAppSelector(getAllSelectedItems);
-
-  const handleContinuePress = () => {
-    //@ts-ignore
-    navigation.navigate(ZONOAPPROUTES.PAYMENT_FROM_INVOICES_SCREEN, {
-      data: allSelectedItems,
-    });
-  };
 
   return (
     <View style={[globalStyles.flex1]}>
@@ -78,7 +75,7 @@ export const FromInvoicesRequestView: React.FC<
         ]}
       >
         <GradientButton
-          onPress={handleContinuePress}
+          onPress={() => handleContinuePress(allSelectedItems)}
           text={Strings.CONTINUE}
           gradientColor={Object.values(colors['lightTheme'].secondaryGradient)}
           disabled={isEmpty(allSelectedItems)}
