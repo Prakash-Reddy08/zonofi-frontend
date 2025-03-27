@@ -45,6 +45,7 @@ export const PriceListDropdown: React.FC<PriceListDropdownProps> = ({
     if ((event.target as Element).closest('.price-list-dropdown')) return;
     setIsOpen(false);
   });
+
   const [options, setOptions] = useState<PriceListOption[]>([]);
   const selectedPrincipal = useAppSelector(getWorkspaceId);
   const [priceListReq, priceListResonse] = usePriceListMutation();
@@ -54,6 +55,13 @@ export const PriceListDropdown: React.FC<PriceListDropdownProps> = ({
     useState<selectedOptionProps | null>(
       value || options.find((option) => option.selected) || null
     );
+  useEffect(() => {
+    if (value?.title) {
+      setSearchTerm(value.title);
+    }else{
+      setSearchTerm('')
+    }
+  }, [value?.title]);
   const debouncedPriceListReq = useMemo(
     () =>
       debounce((searchValue: string) => {
@@ -75,27 +83,9 @@ export const PriceListDropdown: React.FC<PriceListDropdownProps> = ({
         });
       }, 500),
     [priceListReq, selectedPrincipal, screen]
-
   );
 
-  useEffect(()=>{
-     priceListReq({
-          priceListRequest: {
-            sellerWorkspaceId: selectedPrincipal,
-            workspaceId: selectedPrincipal,
-            pageNo: 1,
-            pageSize: 20,
-            searchKey: "",
-            criteria:
-              screen === 'CUSTOMERS'
-                ? ['customer-price', 'customer-segment']
-                : screen === 'CFA'
-                ? ['cfa-price']
-                : [],
-            status: 'Active',
-          },
-        });
-  },[])
+
   const filteredOptions = options.filter((option) =>
     option.title.toLowerCase().includes(searchTerm.toLowerCase())
   );
@@ -116,6 +106,7 @@ export const PriceListDropdown: React.FC<PriceListDropdownProps> = ({
   useEffect(() => {
     if (selectedOption) {
       setSearchTerm(selectedOption.title);
+      console.log('priceList value response1', searchTerm);
     }
   }, [selectedOption]);
   useEffect(() => {
