@@ -13,6 +13,7 @@ import {
 import './settings.scss';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { toast } from 'react-toastify';
+import moment from 'moment';
 
 export const useSettings = () => {
   const location = useLocation();
@@ -40,7 +41,7 @@ export const useSettings = () => {
     ipAddress: '',
     port: '9000',
     syncType: '',
-    frequency: 5,
+    frequency: '5',
     folderPath: '',
     salesFolderPath: '',
     startDate: '',
@@ -48,9 +49,9 @@ export const useSettings = () => {
     productStartDate: '',
     voucherProductStartDate: '',
     voucherStartDate: '',
-    voucherCustomerStartDate: '',
+    voucherCustomerStartDate:  '',
     salesOrderDate: '',
-    batchSize: '',
+    batchSize: '5000',
     isProductMaster: false,
     isVoucherProductMaster: false,
     isCustomerMaster: false,
@@ -136,8 +137,8 @@ export const useSettings = () => {
           salesOrderDate: pref?.settings?.salesOrderDate,
           folderPath: pref?.settings?.folderPath,
           syncType: pref?.settings?.syncType,
-          frequency: pref?.settings?.frequency || 5,
-          batchSize: pref?.settings?.batchSize,
+          frequency: pref?.settings?.frequency || '5',
+          batchSize: pref?.settings?.batchSize || '5000',
           isProductMaster: pref?.settings?.isProductMaster,
           isVoucherProductMaster: pref?.settings?.isVoucherProductMaster,
           isCustomerMaster: pref?.settings?.isCustomerMaster,
@@ -267,9 +268,8 @@ export const useSettings = () => {
       }
 
       getDataFromPrefAndUpdateStore();
-      setChanged(false);
       localStorage.setItem('settingsSaved', 'true');
-
+      setChanged(false);
       saveChangesNavigation();
       toast.success('Changes Saved Successfully.', {
         position: 'top-right',
@@ -418,9 +418,9 @@ export const useSettings = () => {
       voucherStartDate: getSettingsConfig?.voucherStartDate,
       salesOrderDate: getSettingsConfig?.salesOrderDate,
       syncType: getSettingsConfig?.syncType,
-      frequency: getSettingsConfig?.frequency,
+      frequency: getSettingsConfig?.frequency || '5',
       folderPath: getSettingsConfig?.folderPath,
-      batchSize: getSettingsConfig?.batchSize?.toString(),
+      batchSize: getSettingsConfig?.batchSize?.toString() || '5000',
       isProductMaster: getSettingsConfig?.isProductMaster,
       isVoucherProductMaster: getSettingsConfig?.isVoucherProductMaster,
       isCustomerMaster: getSettingsConfig?.isCustomerMaster,
@@ -435,7 +435,6 @@ export const useSettings = () => {
       isSyncInvoices: getSettingsConfig?.isSyncInvoices,
       isSyncLedger: getSettingsConfig?.isSyncLedger,
       isAll: getSettingsConfig?.isAll,
-
       customerAlterId: getSettingsConfig?.customerAlterId,
       productAlterId: getSettingsConfig?.productAlterId,
       voucherProductAlterID: getSettingsConfig?.voucherProductAlterID,
@@ -535,6 +534,12 @@ export const useSettings = () => {
     }
   }, [config.isProductMaster]);
 
+  useEffect(() => {
+    if (!config?.voucherCustomerStartDate) {
+      onChangeVal('voucherCustomerStartDate', moment().format('YYYYMMDD'));
+    }
+  }, [config]);
+
   return {
     getSettingsConfig,
     selectedErpType,
@@ -575,7 +580,6 @@ export const useSettings = () => {
     handleCheckConfiguration,
     handleGoToWebApp,
     setConfig,
-    setChanged,
     setMapped,
     setIsCustomerMapped,
     setIsProductMapped,

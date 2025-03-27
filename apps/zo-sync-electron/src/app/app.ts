@@ -11,6 +11,7 @@ import { rendererAppName, rendererAppPort } from './constants';
 import { environment } from '../environments/environment';
 import { join } from 'path';
 import { format } from 'url';
+import * as moment from 'moment-timezone';
 import axios from 'axios';
 import {
   existsSync,
@@ -741,15 +742,15 @@ export default class App {
           const savedPreferences = loadPreferences();
 
           if (
-            !savedPreferences?.TEMP_VOUCHER_PRODUCTS_ALTERID ||
-            !savedPreferences?.TEMP_VOUCHER_PRODUCTS_ALTERID[workspaceId] ||
-            savedPreferences?.TEMP_VOUCHER_PRODUCTS_ALTERID[workspaceId] <
+            !savedPreferences?.TEMP_VOUCHERS_CUSTOMERS_ALTERID ||
+            !savedPreferences?.TEMP_VOUCHERS_CUSTOMERS_ALTERID[workspaceId] ||
+            savedPreferences?.TEMP_VOUCHERS_CUSTOMERS_ALTERID[workspaceId] <
               latestAlterId
           ) {
             savePreferences({
               ...savedPreferences,
-              TEMP_VOUCHER_PRODUCTS_ALTERID: {
-                ...savedPreferences.TEMP_VOUCHER_PRODUCTS_ALTERID,
+              TEMP_VOUCHERS_CUSTOMERS_ALTERID: {
+                ...savedPreferences.TEMP_VOUCHERS_CUSTOMERS_ALTERID,
                 [workspaceId]: latestAlterId,
               },
             });
@@ -1320,83 +1321,136 @@ export default class App {
       }
     });
 
+    ipcMain.handle('setDate', () => {
+      console.log('called setDate');
+      const savedPreferences = loadPreferences();
+
+      console.log('savedPreferences: ', savedPreferences);
+
+      savePreferences({
+        ...savedPreferences,
+        settings: {
+          ...savedPreferences.settings,
+          voucherCustomerStartDate: new Date().toISOString().split('T')[0].replace(/-/g, ''),
+        },
+      });
+    });
+
+    ipcMain.handle('setDateVoucherProduct', () => {
+      console.log('called setDateVoucherProduct');
+      const savedPreferences = loadPreferences();
+
+      console.log('savedPreferences: ', savedPreferences);
+
+      savePreferences({
+        ...savedPreferences,
+        settings: {
+          ...savedPreferences.settings,
+          voucherProductStartDate: new Date().toISOString().split('T')[0].replace(/-/g, ''),
+        },
+      });
+    });
+
+    ipcMain.handle('logCompany', (event, checkCompanyName) => {
+      console.log('Changed company Name',checkCompanyName );
+    });
+
+    function getCurrentISTTime(): string {
+      return moment().tz('Asia/Kolkata').format('YYYY-MM-DD HH:mm:ss');
+    }
+
     let currentCronJob: CronJob | null = null;
     let currentCronJobSyncNow: CronJob | null = null;
     let currentCronJobTallySalesOrder: CronJob | null = null;
     let currentCronJobCustomSalesOrder: CronJob | null = null;
     let executionCount = 0;
+    let isCronRunning = false;
 
     function initializeSyncJob() {
       try {
-        const savedPreferencesconfig = loadPreferences();
-        console.log('Config loaded:', savedPreferencesconfig);
+        const savedPreferencesConfig = loadPreferences();
+        console.log('Config loaded:', savedPreferencesConfig);
         console.log('Sync job triggered');
         console.log('Current cron job:', currentCronJob);
-
+    
         if (
-          savedPreferencesconfig?.settings?.syncType === 'Automatic Sync' &&
-          savedPreferencesconfig?.userData?.selectedErpType === 'TALLY' &&
-          savedPreferencesconfig?.settings?.frequency > 0
+          savedPreferencesConfig?.settings?.syncType === 'Automatic Sync' &&
+          savedPreferencesConfig?.userData?.selectedErpType === 'TALLY' &&
+          savedPreferencesConfig?.settings?.frequency > 0
         ) {
-          initializeCronJobs(savedPreferencesconfig?.settings?.frequency);
+          initializeCronJobs(savedPreferencesConfig?.settings?.frequency);
         } else {
           if (currentCronJob) {
             console.log('Clearing existing cron job for Tally');
             currentCronJob.stop();
             currentCronJob = null;
+            isCronRunning = false;
           }
         }
-        console.log('Updated cron job:', currentCronJob);
+    
+        console.log('Updated cron job:', currentCronJob, '| Is Running:', isCronRunning);
       } catch (error) {
         console.error('Error in initializeSyncJob:', error);
       }
     }
-
-    function initializeCronJobs(frequencyInHours: number) {
+    
+    function initializeCronJobs(frequencyInMinutes: number) {
       try {
-        const cronExpression = `0 */${frequencyInHours} * * *`;
+        const cronExpression = `*/${frequencyInMinutes} * * * *`;
         console.log(
-          `Initializing cron job with frequency: ${frequencyInHours} hours for Tally`
+          `Initializing cron job with frequency: ${frequencyInMinutes} Minutes for Tally`
         );
-
+    
         // Stop existing cron job before scheduling a new one
         if (currentCronJob) {
           console.log('Stopping existing cron job before scheduling a new one');
           currentCronJob.stop();
           currentCronJob = null;
+          isCronRunning = false;
         }
-
+    
         currentCronJob = new CronJob(cronExpression, () => {
           try {
             executionCount++;
+            const nowIST = new Date().toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' });
+            
             console.log(
-              `Cron job executed at: ${new Date().toISOString()} | Execution count: ${executionCount}`
+              `Cron job executed at (IST): ${nowIST} | Execution count: ${executionCount}`
             );
             console.log(
-              `Cron job triggered every ${frequencyInHours} HOUR for Tally`
+              `Cron job triggered every ${frequencyInMinutes} Minutes for Tally`
             );
+    
+            isCronRunning = true;
             notifyRendererToSyncData();
           } catch (error) {
             console.error('Error in cron job execution:', error);
+            isCronRunning = false;
           }
         });
-
+    
         console.log(
-          `Scheduled new cron job with cron expression: ${cronExpression}`
+          `Scheduled new cron job with cron expression: ${cronExpression}  at ${getCurrentISTTime()}`
         );
         currentCronJob.start();
+        isCronRunning = true;
       } catch (error) {
         console.error('Error while initializing cron job:', error);
       }
     }
+    
+    // Function to check if the cron job is running
+    function isCronJobActive() {
+      return isCronRunning;
+    }
+    console.log('Cron job active status:', isCronJobActive());
 
+    
     function notifyRendererToSyncData() {
       try {
         const mainWindow = App.mainWindow;
         if (mainWindow && mainWindow.webContents) {
-          mainWindow.webContents.send('sync-data', {
-            message: 'Sync data event triggered!',
-          });
+          mainWindow.webContents.send('sync-data',false);
           console.log('sync-data event sent to renderer');
         } else {
           console.warn('Main window not found or not available!');
@@ -1407,62 +1461,78 @@ export default class App {
     }
 
     function initializeTallySalesOrderSync() {
-      const savedPreferencesConfig = loadPreferences();
-
-      if (
-        savedPreferencesConfig.settings.syncType === 'Automatic Sync' &&
-        savedPreferencesConfig.userData.selectedErpType === 'TALLY' &&
-        savedPreferencesConfig.settings.frequency > 0 &&
-        savedPreferencesConfig.settings.isSalesOrder === true
-      ) {
-        setupTallySalesOrderCronJob(savedPreferencesConfig.settings.frequency);
-      } else {
+      try {
+        const savedPreferencesConfig = loadPreferences();
+        console.log('Config loaded:', savedPreferencesConfig);
+        console.log('Sync job triggered at:', getCurrentISTTime());
+    
+        if (
+          savedPreferencesConfig.settings.syncType === 'Automatic Sync' &&
+          savedPreferencesConfig.userData.selectedErpType === 'TALLY' &&
+          savedPreferencesConfig.settings.frequency > 0 &&
+          savedPreferencesConfig.settings.isSalesOrder === true
+        ) {
+          setupTallySalesOrderCronJob(savedPreferencesConfig.settings.frequency);
+        } else {
+          if (currentCronJobTallySalesOrder) {
+            console.log('Clearing existing cron job for Tally Sales Order');
+            currentCronJobTallySalesOrder.stop();
+            currentCronJobTallySalesOrder = null;
+          }
+        }
+      } catch (error) {
+        console.error('Error in initializeTallySalesOrderSync:', error);
+      }
+    }
+    
+    function setupTallySalesOrderCronJob(frequencyInMinutes: number) {
+      try {
+        const cronExpression = `*/${frequencyInMinutes} * * * *`;
+    
         if (currentCronJobTallySalesOrder) {
-          console.log('Clearing existing cron job for Tally');
+          console.log(
+            'Stopping existing cron job before scheduling a new one for Tally Sales Order'
+          );
           currentCronJobTallySalesOrder.stop();
           currentCronJobTallySalesOrder = null;
         }
-      }
-    }
-
-    function setupTallySalesOrderCronJob(frequencyInHours: number) {
-      const cronExpression = `0 */${frequencyInHours} * * *`;
-
-      if (currentCronJobTallySalesOrder) {
-        console.log(
-          'Stopping existing cron job before scheduling a new one for Tally Sales Order'
+    
+        currentCronJobTallySalesOrder = new CronJob(
+          cronExpression,
+          () => {
+            console.log(
+              `Cron job executed at: ${getCurrentISTTime()} | Every ${frequencyInMinutes} Minutes for Tally Sales Order`
+            );
+            triggerTallySalesOrderSync();
+          },
+          null,
+          true
         );
-        currentCronJobTallySalesOrder.stop();
-        currentCronJobTallySalesOrder = null;
+    
+        console.log(
+          `Scheduled new cron job with cron expression: ${cronExpression} for Tally Sales Order`
+        );
+      } catch (error) {
+        console.error('Error while setting up cron job for Tally Sales Order:', error);
       }
-
-      currentCronJobTallySalesOrder = new CronJob(
-        cronExpression,
-        () => {
-          console.log(
-            `Cron job triggered every ${frequencyInHours} hour for Tally Sales Order`
-          );
-          triggerTallySalesOrderSync();
-        },
-        null,
-        true
-      );
-
-      console.log(
-        `Scheduled new cron job to run every ${frequencyInHours} hour for Tally Sales Order`
-      );
     }
-
+    
     function triggerTallySalesOrderSync() {
-      const mainWindow = App.mainWindow;
-      if (mainWindow && mainWindow.webContents) {
-        mainWindow.webContents.send('sync-tallySalesOrder', {
-          message: 'Sync sales order event triggered!',
-        });
-      } else {
-        console.error('Main window not found!');
+      try {
+        const mainWindow = App.mainWindow;
+        if (mainWindow && mainWindow.webContents) {
+          mainWindow.webContents.send('sync-tallySalesOrder', {
+            message: 'Sync sales order event triggered!',
+          });
+          console.log('Sync event sent to renderer at:', getCurrentISTTime());
+        } else {
+          console.warn('Main window not found or not available!');
+        }
+      } catch (error) {
+        console.error('Error while sending sync-tallySalesOrder event:', error);
       }
     }
+    
 
     function initializeCustomSalesOrderSync() {
       const savedPreferencesConfig = loadPreferences();
