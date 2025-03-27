@@ -12,6 +12,10 @@ interface PaymentDetailItemProps {
   fields: Array<{ key: PaymentFieldKeys; label: string }>;
   isLast?: boolean;
   type?: string;
+  onPaymentFieldPress: (
+    item: { key: PaymentFieldKeys; label: string } | undefined,
+    type: string
+  ) => void;
 }
 
 export const PaymentDetailItem: React.FC<PaymentDetailItemProps> = ({
@@ -19,6 +23,7 @@ export const PaymentDetailItem: React.FC<PaymentDetailItemProps> = ({
   fields,
   isLast = false,
   type = '',
+  onPaymentFieldPress,
 }) => {
   const [key, value] = item;
   const field = fields.find((f) => f.key === key);
@@ -55,6 +60,7 @@ export const PaymentDetailItem: React.FC<PaymentDetailItemProps> = ({
             style={[globalStyles.mL12]}
             activeOpacity={0.7}
             hitSlop={globalStyles.hitSlopStyle}
+            onPress={() => onPaymentFieldPress(field, type)}
           >
             {type === 'text' ? <SVGS.EditBlack /> : <SVGS.ArrowForwardBlack />}
           </TouchableOpacity>

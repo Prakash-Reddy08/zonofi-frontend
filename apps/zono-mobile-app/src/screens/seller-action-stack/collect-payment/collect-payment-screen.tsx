@@ -20,9 +20,12 @@ import {
 } from '@zonofi/zono-app';
 import {
   ChannelDetails,
+  ErrorVariants,
+  dispatch,
   getCurrentChannel,
   getUserData,
   getWorkspaceId,
+  showToast,
   store,
 } from '@zonofi/seller-rtk-store';
 import { camelCase, startCase } from 'lodash';
@@ -113,8 +116,15 @@ export const CollectPaymentScreen: FC<
     }
   };
 
-  const onError = (err: any) => {
-    console.log('err=-=-=-=-=-<>>>', err);
+  const onError = () => {
+    dispatch(
+      showToast({
+        message: Strings.NOT_ABLE_PARSE,
+        type: ErrorVariants.DANGER,
+        canDisplay: true,
+        responseStatus: 'Error',
+      })
+    );
   };
 
   const onBackPress = () => {
@@ -126,7 +136,6 @@ export const CollectPaymentScreen: FC<
     return <PaymentDetailsList data={data} fields={paymentFields} />;
   };
 
-  console.log('parsedPaymentDetails=-=-=-=-=-=<>>>', parsedPaymentDetails);
   return (
     <View
       style={[

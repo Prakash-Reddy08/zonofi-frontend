@@ -24,6 +24,11 @@ export const PaymentDetailsList: React.FC<PaymentDetailsListProps> = ({
     return 'text';
   };
 
+  const onPaymentFieldPress = (
+    item: { key: PaymentFieldKeys; label: string } | undefined,
+    type: string
+  ) => {};
+
   return (
     <FlatList
       data={data}
@@ -34,6 +39,7 @@ export const PaymentDetailsList: React.FC<PaymentDetailsListProps> = ({
           fields={fields}
           isLast={index === data?.length - 1}
           type={getItemType(item[0])}
+          onPaymentFieldPress={onPaymentFieldPress}
         />
       )}
       showsVerticalScrollIndicator={false}
