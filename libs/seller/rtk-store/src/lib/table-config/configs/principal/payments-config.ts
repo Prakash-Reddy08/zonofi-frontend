@@ -12,8 +12,8 @@ export const principalPaymentsConfig: Record<
     isHyperlink: true,
     headerExtra: {
       type: 'info',
-      details: "The voucher number from your erp like Tally and upi app's transaction id will be available here",
-      title: 'payment Id',
+      details: "The voucher number from your ERP (e.g., Tally) and the transaction ID from the UPI app will be available here",
+      title: 'Payment Id',
     },
   },
   docType: {
@@ -23,7 +23,7 @@ export const principalPaymentsConfig: Record<
     name: 'UTR',
     headerExtra: {
       type: 'info',
-      details: "The bank reference number or UPI transaction id will be available here",
+      details: "UPI or bank transaction ID will appear here",
       title: 'UTR',
     },
   },
@@ -49,12 +49,12 @@ export const principalPaymentsConfig: Record<
     sortField: 'amount',
   },
   InstrumentNo: {
-    name: 'Instrument No',
+    name: 'Instrument Number',
     isVisible: false,
     isAdditional: true,
   },
   referenceTransactionNumber: {
-    name: 'Reference TransactionNumber',
+    name: 'Reference Transaction Number',
     isVisible: false,
     isAdditional: true,
   },
