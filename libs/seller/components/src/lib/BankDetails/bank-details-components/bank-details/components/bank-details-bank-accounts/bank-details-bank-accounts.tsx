@@ -7,10 +7,11 @@ interface BankDetailsBankAccountsProps {
   columns: any;
   data: any;
   areAccountsBeingFetched: boolean;
+  onOpenDrawer: () => void;
 }
 export const BankDetailsBankAccounts: React.FC<
   BankDetailsBankAccountsProps
-> = ({ columns, data, areAccountsBeingFetched }) => {
+> = ({ columns, data, areAccountsBeingFetched, onOpenDrawer }) => {
   return (
     <div className="bank-details-bank-accounts">
       <span className="bank-details-bank-accounts-heading primary-font-semibold">
@@ -27,7 +28,7 @@ export const BankDetailsBankAccounts: React.FC<
             data={data}
             wrapperClassName="fixActionColumn customer-data-table"
           />
-          {data.length === 0 && <BankAccountsEmptyState />}
+          {data.length === 0 && <BankAccountsEmptyState onOpenDrawer={onOpenDrawer} />}
         </div>
       )}
     </div>

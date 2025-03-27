@@ -190,6 +190,7 @@ export const SendPaymentRequest: React.FC<SendPaymentRequestProps> = ({
             setSelectedBank={setSelectedBank}
             selectedUPI={selectedUPI}
             selectedBank={selectedBank}
+            onOpenDrawer={onOpenDrawer}
             upiActions={upiActions}
             bankActions={bankActions}
             getAccountsLoading={getAccountsLoading}
