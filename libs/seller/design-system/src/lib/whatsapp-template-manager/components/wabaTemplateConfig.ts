@@ -15,7 +15,7 @@ export const wabaTemplateConfig: Record<any, ColumnConfig> = {
   },
   statusInfo: {
     name: 'Rejection Reason',
-    alignment: 'flex-start',
+    alignment: 'center',
   },
   lastEdited: {
     name: 'Last Edited',

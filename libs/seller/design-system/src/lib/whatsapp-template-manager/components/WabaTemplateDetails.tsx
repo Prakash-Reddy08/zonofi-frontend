@@ -17,6 +17,10 @@ import {
   ComponentTypeEnum,
   dispatch,
   getLastUpdated,
+  getTemplateCategory,
+  getTemplateComponents,
+  getTemplateLanguage,
+  getTemplateName,
   PrincipalWorkspaceDetails,
   updateTemplateCategory,
   updateTemplateComponents,
@@ -117,6 +121,11 @@ export const WabaTemplateDetails: React.FC<WabaTemplateDetailsProps> = ({
     dispatch(updateTemplateCategory(updatedJson.category));
     dispatch(updateTemplateComponents(updatedJson.components));
   };
+
+  const templateName = useAppSelector(getTemplateName);
+  const templateLanguage = useAppSelector(getTemplateLanguage);
+  const templateCategory = useAppSelector(getTemplateCategory);
+  const templateComponenents = useAppSelector(getTemplateComponents);
 
   useEffect(() => {
     if (lastUpdated && updatedDate) {
@@ -312,7 +321,16 @@ export const WabaTemplateDetails: React.FC<WabaTemplateDetailsProps> = ({
                       backgroundColor: '#32a7e8',
                     }}
                     onClick={() => onPublish(screen === 'add' ? true : false)}
-                    disabled={templateCustomResponse?.isLoading}
+                    disabled={
+                      templateCustomResponse?.isLoading ||
+                      !templateName ||
+                      !templateCategory ||
+                      !templateLanguage ||
+                      !templateComponenents?.find(
+                        (component) =>
+                          component?.type === ComponentTypeEnum.BODY
+                      )?.text
+                    }
                   >
                     {templateCustomResponse?.isLoading ? (
                       <Spinner color="white" size="small" key={'spinner'} />
