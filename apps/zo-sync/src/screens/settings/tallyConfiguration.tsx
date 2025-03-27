@@ -161,10 +161,9 @@ const TallyConfiguration: React.FC<Props> = ({
               onChange={(e) => onChangeVal('frequency', e.target.value)}
               disabled={config?.syncType === 'Manual Sync'}
             >
-              <option value="5">Every 5 minutes</option>
-              <option value="15">Every 15 minutes</option>
-              {/* <option value="6">Every 6 Hours</option>
-              <option value="12">Every 12 Hours</option> */}
+              <option value="3">Every 3 Hours</option>
+              <option value="6">Every 6 Hours</option>
+              <option value="12">Every 12 Hours</option>
             </select>
           </div>
         </div>
