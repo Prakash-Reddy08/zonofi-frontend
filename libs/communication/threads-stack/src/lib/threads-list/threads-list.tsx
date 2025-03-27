@@ -73,7 +73,7 @@ export const ThreadsList: React.FC<ThreadsListProps> = ({
 
   const data = useMemo(() => {
     if (isArchived) return sortThreads(closedIssues);
-    if (filteredChannels?.length > 0) {
+    if (filteredChannels?.length > 0 || filteredChannels?.length === 0) {
       const filtered = threadsData?.filter(({ id }) =>
         filteredChannels.includes(id)
       );
