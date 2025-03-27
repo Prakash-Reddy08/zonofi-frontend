@@ -52,6 +52,18 @@ interface WabaTemplateDetailsProps {
   screen: 'edit' | 'view' | 'add';
   wabaId: string;
   getTemplateWithIdResponse: any;
+  headerMedia: {
+    url: string;
+    type: File['type'];
+    file: File | null;
+  } | null;
+  setHeaderMedia: (
+    media: {
+      url: string;
+      type: File['type'];
+      file: File | null;
+    } | null
+  ) => void;
 }
 
 export const WabaTemplateDetails: React.FC<WabaTemplateDetailsProps> = ({
@@ -69,12 +81,9 @@ export const WabaTemplateDetails: React.FC<WabaTemplateDetailsProps> = ({
   wabaId,
   screen,
   getTemplateWithIdResponse,
+  headerMedia,
+  setHeaderMedia,
 }) => {
-  const [headerMedia, setHeaderMedia] = useState<{
-    url: string;
-    type: File['type'];
-    file: File | null;
-  } | null>(null);
   console.log('Received props from new waba template details screen Json : ', {
     templateDetails,
     wabaUser,
@@ -117,6 +126,8 @@ export const WabaTemplateDetails: React.FC<WabaTemplateDetailsProps> = ({
       );
     }
   }, [lastUpdated, updatedDate]);
+
+  useEffect(() => {}, []);
 
   // useEffect(() => {
   //   if (

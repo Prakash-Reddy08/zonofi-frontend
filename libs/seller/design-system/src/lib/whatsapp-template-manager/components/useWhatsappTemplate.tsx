@@ -511,14 +511,12 @@ export const useWhatsappTemplate = () => {
           )?.lastUpdated
         } days ago`,
         statusInfo: item?.uploadStatusMessage &&
-          item?.uploadStatusMessage?.length > 0 &&
-          item?.uploadStatusMessage !== 'NONE' && (
+          item?.uploadStatusMessage?.length > 0 && (
             <Tooltip title={item?.uploadStatusMessage ?? ''}>
               <div
                 className="primary-font-semibold"
                 style={{
-                  width: '100px',
-                  height: '60px',
+                  width: 'auto',
                   display: 'flex',
                   padding: '2px',
                   overflowY: 'hidden',
@@ -530,11 +528,16 @@ export const useWhatsappTemplate = () => {
               >
                 <GetString
                   text={toTitleCase(item?.uploadStatusMessage ?? 'None')}
-                  fontColor="#631805"
-                  fontSize="14px"
+                  fontColor={
+                    item?.uploadStatusMessage?.length > 0 &&
+                    item?.uploadedStatusMessage !== 'NONE'
+                      ? '#DD360C'
+                      : '#595959'
+                  }
+                  fontSize="12px"
                   style={{
                     width: '100%',
-                    lineHeight: '20px',
+                    lineHeight: '16px',
                   }}
                 />
               </div>

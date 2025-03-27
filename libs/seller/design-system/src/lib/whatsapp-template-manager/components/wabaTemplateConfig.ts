@@ -13,17 +13,16 @@ export const wabaTemplateConfig: Record<any, ColumnConfig> = {
   status: {
     name: 'Status',
   },
-
   statusInfo: {
     name: 'Rejection Reason',
+    alignment: 'flex-start',
   },
-
   lastEdited: {
     name: 'Last Edited',
   },
-
   action: {
     name: 'Actions',
     isComponent: true,
+    alignment: 'center',
   },
 };

@@ -2,11 +2,13 @@ import React, { useEffect, useMemo, useState } from 'react';
 // eslint-disable-next-line @nx/enforce-module-boundaries
 import { wabaTemplateConfig } from './wabaTemplateConfig';
 import {
+  ComponentTypeEnum,
   dispatch,
   getLastUpdated,
   getPrincipalWorkspaceDetails,
   getWorkspaceId,
   updateTemplateCategory,
+  updateTemplateComponents,
   updateTemplateLanguage,
   updateTemplateName,
   useAppSelector,
@@ -17,11 +19,15 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { FileUploadOutput } from '@zonofi/common';
+import { getFileType } from '../helpers';
 
 export type WhatsappTemplateDrawerState = {
   open: boolean;
   screen: 'view' | 'add' | 'edit' | '';
 };
+
+const placeholder =
+  'https://www.shorekids.co.nz/wp-content/uploads/2014/08/image-placeholder.jpg';
 
 export const useTemplateCreateOrUpdate = () => {
   //  URL Params
@@ -126,6 +132,11 @@ export const useTemplateCreateOrUpdate = () => {
   >();
   const [wabaTemplateDetails, setWabaTemplateDetails] =
     useState<WabaTemplateResponse>(defaultWabaTemplateResponse);
+  const [headerMedia, setHeaderMedia] = useState<{
+    url: string;
+    type: File['type'];
+    file: File | null;
+  } | null>(null);
 
   console.log('InitialJson : ', initialJson);
 
@@ -218,9 +229,38 @@ export const useTemplateCreateOrUpdate = () => {
               getTemplateWithIdResponse?.data?.templateBody?.category
           )
         );
+        dispatch(
+          updateTemplateComponents(
+            getTemplateWithIdResponse?.data?.templateData?.components ||
+              getTemplateListDataResponse?.data?.templateBody?.components
+          )
+        );
       }
     }
   }, [getTemplateListDataResponse, getTemplateWithIdResponse]);
+
+  useEffect(() => {
+    if (
+      getTemplateWithIdResponse &&
+      getTemplateWithIdResponse?.data?.templateData
+    )
+      console.log(
+        'getTemplateWithIdResponse?.data?.templateData?.components',
+        getTemplateWithIdResponse?.data?.templateData?.components?.find(
+          (component) => component?.type === ComponentTypeEnum.HEADER
+        )?.example?.header_handle?.[0]
+      );
+    const url = getTemplateWithIdResponse?.data?.templateData?.components?.find(
+      (component) => component?.type === ComponentTypeEnum.HEADER
+    )?.example?.header_handle?.[0];
+    setHeaderMedia({
+      url: url,
+      type:
+        getFileType(url) ||
+        'https://www.shorekids.co.nz/wp-content/uploads/2014/08/image-placeholder.jpg',
+      file: null,
+    });
+  }, [getTemplateWithIdResponse]);
 
   return {
     initialJson: memoizedInitialJson,
@@ -244,5 +284,7 @@ export const useTemplateCreateOrUpdate = () => {
     wabaTemplateDetails,
     selectedPrincipal,
     screen,
+    headerMedia,
+    setHeaderMedia,
   };
 };
