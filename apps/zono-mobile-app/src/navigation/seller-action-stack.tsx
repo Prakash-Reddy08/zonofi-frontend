@@ -2,7 +2,6 @@ import React from 'react';
 import {
   AddProductScreen,
   CollectPaymentScreen,
-  CreateNewCampaignScreen,
   DispatchDetailsScreen,
   ListScreen,
   ListSearchScreen,
@@ -66,10 +65,6 @@ export const SellerActionStack: React.FC<SellerActionStackProps> = () => {
       <Stack.Screen
         name={ZONOAPPROUTES.SEND_CAMPAIGN_LIST_SCREEN}
         component={SendCampaignListScreen}
-      />
-      <Stack.Screen
-        name={ZONOAPPROUTES.CREATE_NEW_CAMPAIGN__SCREEN}
-        component={CreateNewCampaignScreen}
       />
       <Stack.Screen
         name={ZONOAPPROUTES.COLLECT_PAYMENT_SCREEN}

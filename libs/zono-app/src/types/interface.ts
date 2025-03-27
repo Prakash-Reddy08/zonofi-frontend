@@ -330,3 +330,10 @@ export interface UploadDispatchFrom {
 export interface ProductStockGroupModalRef {
   onOpenCofirm: () => void;
 }
+
+export interface UploadDispatchError {
+  dispatchDocNumber: string;
+  dispatchDate: string;
+  numOfBoxes: string;
+  totalWeightINKg: string;
+}
