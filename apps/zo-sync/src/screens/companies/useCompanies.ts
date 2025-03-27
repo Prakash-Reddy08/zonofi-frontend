@@ -559,6 +559,8 @@ export const useCompanies = () => {
           setActiveCompanyGUID(activeCompanyGUID);
           setShowSyncConfirmation({ open: true, type: 'importData' });
         } else if (config?.syncType === 'Automatic Sync') {
+          setActiveCompanyGUID(activeCompanyGUID);
+          setShowSyncConfirmation({ open: true, type: 'importData' });
           toast.error('Sync not possible. Different company.');
           setIsSyncing(false);
         }
