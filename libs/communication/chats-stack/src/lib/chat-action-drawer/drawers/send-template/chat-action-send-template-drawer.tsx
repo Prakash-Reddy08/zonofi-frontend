@@ -197,7 +197,9 @@ const AccordionExpandDefault: React.FC<AccordionExpandDefaultProps> = ({
   };
 
   const str = item.components[0]?.text ?? '';
-  const placeHolderArray = item?.components?.[0]?.example?.body_text?.[0] || [];
+  const placeHolderArray =
+  item?.components?.find((x) => x?.type === 'BODY')?.example
+    ?.body_text?.[0] || [];
 
   const processText = (templateDescription: string, messages: string[]) => {
     // Split the text into segments by double newline
@@ -522,7 +524,7 @@ export const ChatDrawerForSendTemplate: React.FC<
   const sellerWorkspaceId =
     selectedPrincipal.principalWorkspaceId || workspaceId;
 
-  const headerStyle: React.CSSProperties = {
+  const headerStyle: React.CSSPropetyperties = {
     fontSize: 16,
     ...theme.fontConfig.semiBold,
     margin: 16,
