@@ -77,7 +77,7 @@ const AccordionNonExpandDefault: React.FC<AccordionNonExpandDefaultProps> = ({
 
   const previewArray: string[] = [];
 
-  const str = item?.components[0]?.text || '';
+  const str = item?.components?.find((x) => x?.type === 'BODY')?.text || '';
   const placeHolderArray =
     item?.components?.find((x) => x?.type === 'BODY')?.example
       ?.body_text?.[0] || [];
@@ -196,8 +196,10 @@ const AccordionExpandDefault: React.FC<AccordionExpandDefaultProps> = ({
     setAnchorEls((prev) => ({ ...prev, [index]: null }));
   };
 
-  const str = item.components[0]?.text ?? '';
-  const placeHolderArray = item?.components?.[0]?.example?.body_text?.[0] || [];
+  const str = item?.components?.find((x) => x?.type === 'BODY')?.text ?? '';
+  const placeHolderArray =
+  item?.components?.find((x) => x?.type === 'BODY')?.example
+    ?.body_text?.[0] || [];
 
   const processText = (templateDescription: string, messages: string[]) => {
     // Split the text into segments by double newline

@@ -325,8 +325,7 @@ export const TallyAPIVouchersProducts = async ({
         toDate: voucherProductToDate,
       });
 
-      voucherProductsResponse =
-        typeof response === 'string' ? response : JSON.stringify(response);
+      voucherProductsResponse = response.voucherProductsResponse;
     }
 
     console.log('voucherProductsResponse:', voucherProductsResponse);
