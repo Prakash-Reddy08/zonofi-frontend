@@ -8,6 +8,7 @@ import {
   useLazyGetAllLocationsQuery,
   useLazyGetOneAccountQuery,
   useLazyGetUserV2Query,
+  useLazyHealthApiQuery,
   useUploadWorkspaceDocumentsMutation,
 } from '@zonofi/seller-rtk-store';
 import {
@@ -124,6 +125,7 @@ export const useAddBankDetailsDrawer = ({
   const [createUpiIdReq, createUpiIdRes] = useCreateUpiIdMutation();
   const [cfaRequest, cfaResponse] = useLazyGetAllLocationsQuery();
   const [getOneAccountReq, getOneAccountRes] = useLazyGetOneAccountQuery();
+  const [healthReq, healthRes] = useLazyHealthApiQuery();
   const [uploadDocument] = useUploadWorkspaceDocumentsMutation();
 
   const [bankDetailsState, setBankDetailsState] = useState<BankDetailsState>(
@@ -213,7 +215,9 @@ export const useAddBankDetailsDrawer = ({
     if (bankDetailsState.addUpiIdDrawerOpen) {
       handleUpiIdsChange(
         'paymentNotificationtype',
-        togglePaymentAdvise(bankDetailsState.addUpiIdsData.paymentNotificationtype)
+        togglePaymentAdvise(
+          bankDetailsState.addUpiIdsData.paymentNotificationtype
+        )
       );
     }
   };
@@ -231,7 +235,9 @@ export const useAddBankDetailsDrawer = ({
     if (bankDetailsState.addUpiIdDrawerOpen) {
       handleUpiIdsChange(
         'paymentNotificationtype',
-        togglePaymentReminder(bankDetailsState.addUpiIdsData.paymentNotificationtype)
+        togglePaymentReminder(
+          bankDetailsState.addUpiIdsData.paymentNotificationtype
+        )
       );
     }
   };
@@ -472,6 +478,9 @@ export const useAddBankDetailsDrawer = ({
               createdBy: userId,
             },
           }).unwrap();
+          healthReq({
+            params: { sellerWorkspaceId: workspaceId, mode: 'BANK' },
+          });
         }
 
         if (bankDetailsState.addUpiIdDrawerOpen) {
@@ -490,6 +499,9 @@ export const useAddBankDetailsDrawer = ({
             },
             params: { sellerWorkspaceId: workspaceId },
           }).unwrap();
+          healthReq({
+            params: { sellerWorkspaceId: workspaceId, mode: 'UPI' },
+          });
         }
       }
     }
@@ -601,7 +613,8 @@ export const useAddBankDetailsDrawer = ({
               getOneAccountRes?.data?.fulfillmentLocation?.supplierName ||
               'ALL',
           },
-          paymentNotificationtype: getOneAccountRes?.data?.paymentNotificationtype,
+          paymentNotificationtype:
+            getOneAccountRes?.data?.paymentNotificationtype,
         };
         onDetailsChange({
           addBankAccountDrawerOpen: editDetails.editType === 'bankAccount',
@@ -622,7 +635,8 @@ export const useAddBankDetailsDrawer = ({
               getOneAccountRes?.data?.fulfillmentLocation?.supplierName ||
               'ALL',
           },
-          paymentNotificationtype: getOneAccountRes?.data?.paymentNotificationtype,
+          paymentNotificationtype:
+            getOneAccountRes?.data?.paymentNotificationtype,
           qrCodeUrl: getOneAccountRes?.data?.docs,
         };
         onDetailsChange({
@@ -685,8 +699,8 @@ export const useAddBankDetailsDrawer = ({
       setToastMsg({
         toast: true,
         toastType: ToastType.ERROR,
-        msg: (createBankAccountRes?.error as any)?.data?.message,
-        title: 'Error',
+        msg: healthRes?.data?.msg,
+        title: healthRes?.data?.health,
       });
     }
   }, [createBankAccountRes, editDetails]);
@@ -707,11 +721,11 @@ export const useAddBankDetailsDrawer = ({
       setToastMsg({
         toast: true,
         toastType: ToastType.ERROR,
-        msg: (createUpiIdRes?.error as any)?.data?.message,
-        title: 'Error',
+        msg: healthRes?.data?.msg,
+        title: healthRes?.data?.health,
       });
     }
-  }, [createUpiIdRes, editDetails]);
+  }, [createUpiIdRes, healthRes, editDetails]);
 
   useEffect(() => {
     if (bankDetailsState.showToastMessage) {

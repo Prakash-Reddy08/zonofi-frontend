@@ -10,10 +10,13 @@ import {
   BankDetailsScreenHeader,
   BankDetailsUpiIds,
 } from '@zonofi/seller-components';
+import { PaymentNotificationtype } from '@zonofi/seller-rtk-store';
 
 export const BankDetailsScreen: React.FC = () => {
   const {
     areAccountsBeingFetched,
+    bankHealthMsg,
+    upiHealthMsg,
     onButtonClick,
     closeDrawer,
     isDrawerOpen,
@@ -30,8 +33,26 @@ export const BankDetailsScreen: React.FC = () => {
     onEditClick,
   } = useBankDetailsScreen();
 
+  const [bankSettings, setBankSettings] =
+    React.useState<PaymentNotificationtype>(null);
+  const [upiSettings, setUpiSettings] =
+    React.useState<PaymentNotificationtype>(null);
+
+  const onOpenDrawer = () => {
+    onButtonClick();
+  };
+
   const getBankAccountsData = (data: any) => {
-    return data?.map((item, index) => {
+    let newBankSetting: PaymentNotificationtype | null = null;
+
+    const accounts = data?.map((item, index) => {
+      if (item?.paymentNotificationtype) {
+        if (newBankSetting === null) {
+          newBankSetting = item.paymentNotificationtype;
+        } else if (newBankSetting !== item.paymentNotificationtype) {
+          newBankSetting = PaymentNotificationtype.All;
+        }
+      }
       const cfaLocation = cfaData?.find((cfa: any) => {
         return cfa?.fulfillmentLocationCode === item?.cfaCode;
       });
@@ -52,10 +73,21 @@ export const BankDetailsScreen: React.FC = () => {
         ),
       };
     });
+    setBankSettings(newBankSetting);
+    return accounts;
   };
 
   const getUpiIdsData = (data: any) => {
-    return data?.map((item, index) => {
+    let newUpiSetting: PaymentNotificationtype | null = null;
+
+    const accounts = data?.map((item, index) => {
+      if (item?.paymentNotificationtype) {
+        if (newUpiSetting === null) {
+          newUpiSetting = item.paymentNotificationtype;
+        } else if (newUpiSetting !== item.paymentNotificationtype) {
+          newUpiSetting = PaymentNotificationtype.All;
+        }
+      }
       const cfaLocation = cfaData?.find((cfa: any) => {
         return cfa?.fulfillmentLocationCode === item?.cfaCode;
       });
@@ -75,11 +107,18 @@ export const BankDetailsScreen: React.FC = () => {
         ),
       };
     });
+    setUpiSettings(newUpiSetting);
+    return accounts;
   };
 
-  const onOpenDrawer = () => {
-    onButtonClick();
-  };
+  const bankAccountsData = React.useMemo(
+    () => getBankAccountsData(data?.bankAccounts),
+    [data]
+  );
+  const upiIdsData = React.useMemo(
+    () => getUpiIdsData(data?.upiAccounts),
+    [data]
+  );
 
   return (
     <div className="bank-details-screen">
@@ -95,14 +134,18 @@ export const BankDetailsScreen: React.FC = () => {
       <div className="bank-details-screen-tables">
         <BankDetailsBankAccounts
           columns={bankAccountsTableColumns}
-          data={getBankAccountsData(data?.bankAccounts) || []}
+          data={bankAccountsData || []}
           areAccountsBeingFetched={areAccountsBeingFetched}
+          bankHealthMsg={bankHealthMsg}
+          bankSettings={bankSettings}
           onOpenDrawer={onOpenDrawer}
         />
         <BankDetailsUpiIds
           columns={upiIdsTableColumns}
-          data={getUpiIdsData(data?.upiAccounts) || []}
+          data={upiIdsData || []}
           areAccountsBeingFetched={areAccountsBeingFetched}
+          upiHealthMsg={upiHealthMsg}
+          upiSettings={upiSettings}
         />
       </div>
       {isDrawerOpen && (
