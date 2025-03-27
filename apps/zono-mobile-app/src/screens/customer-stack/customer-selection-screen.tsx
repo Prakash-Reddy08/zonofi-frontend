@@ -35,13 +35,7 @@ import {
 } from '@zonofi/zono-app';
 import { isEmpty } from 'lodash';
 import React, { useCallback, useEffect, useState } from 'react';
-import {
-  BackHandler,
-  RefreshControl,
-  ScrollView,
-  StatusBar,
-  View,
-} from 'react-native';
+import { BackHandler, RefreshControl, ScrollView, View } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import { Divider } from 'react-native-paper';
 import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder';
@@ -215,7 +209,6 @@ export const CustomerSelectionScreen: React.FC<
         { backgroundColor: colors['lightTheme'].homeScreen.backgroundColor },
       ]}
     >
-      <StatusBar backgroundColor={colors['lightTheme'].homeScreen.header} />
       <TopHeader
         headerText="Customers"
         onGoBack={goBackHandler}
