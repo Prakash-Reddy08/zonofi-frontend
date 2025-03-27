@@ -8,12 +8,14 @@ import {
   TemplateForm,
   ToggleSwitch,
   SHARED_PNGS,
+  WarningModal,
 } from '@zonofi/shared';
 import './whatsapp-template-list-details.scss';
 // import EditableJson from './editableJson';
 import JsonEditorComponent from './editableJson';
 import { useWabaTemplateDetails } from './useWabaTemplateDetails';
 import {
+  BodyComponent,
   ComponentTypeEnum,
   dispatch,
   getLastUpdated,
@@ -92,7 +94,15 @@ export const WabaTemplateDetails: React.FC<WabaTemplateDetailsProps> = ({
     templateDetails,
     wabaUser,
   });
-  const { updatedJson, setUpdatedJson, onPublish } = useWabaTemplateDetails({
+  const {
+    updatedJson,
+    setUpdatedJson,
+    onPublish,
+    handleCancelTemplateScreen,
+    handleCloseWarningModal,
+    openWarningModal,
+    handleOpenWarningModal,
+  } = useWabaTemplateDetails({
     initialJson,
     templateDetails,
     templateCustom,
@@ -185,131 +195,174 @@ export const WabaTemplateDetails: React.FC<WabaTemplateDetailsProps> = ({
   }, [templateDetails, templateId, getTemplateWithIdResponse]);
 
   return (
-    <div
-      className="template-management-screen"
-      style={{
-        backgroundImage: `url(${SHARED_PNGS.TemplateMangerBackground})`,
-        backgroundRepeat: 'round',
-      }}
-    >
+    <>
       <div
-        className="template-management-screen-container"
-        style={{ fontFamily: theme.fontConfig.regular.fontFamily }}
+        className="template-management-screen"
+        style={{
+          backgroundImage: `url(${SHARED_PNGS.TemplateMangerBackground})`,
+          backgroundRepeat: 'round',
+        }}
       >
-        <div className="template-management-container-head">
-          <div className="template-mangement-container-head-start">
-            <span className='primary-font-semibold template-management-container-header-left-text"'>
-              {screen === 'add'
-                ? 'New Message Template'
-                : screen === 'edit'
-                ? 'Edit Message Template'
-                : 'Message Template'}
-            </span>
-          </div>
-          <ToggleSwitch isDevMode={isDevMode} setIsDevMode={setIsDevMode} />
-        </div>
-        <div className="template-management-container-body-wrapper">
-          {!isDevMode ? (
-            <span className="primary-font-regular template-management-container-header">
-              Choose the primary objective for your campaign
-            </span>
-          ) : (
-            <div
-              style={{
-                display: 'flex',
-                justifyContent: 'space-between',
-                width: '100%',
-              }}
-            >
-              <span className="primary-font-regular template-management-container-header">
-                Template Json
-                <span
-                  className="primary-font-semibold"
-                  style={{ color: 'red' }}
-                >
-                  *
-                </span>
+        <div
+          className="template-management-screen-container"
+          style={{ fontFamily: theme.fontConfig.regular.fontFamily }}
+        >
+          <div className="template-management-container-head">
+            <div className="template-mangement-container-head-start">
+              <span className='primary-font-semibold template-management-container-header-left-text"'>
+                {screen === 'add'
+                  ? 'New Message Template'
+                  : screen === 'edit'
+                  ? 'Edit Message Template'
+                  : 'Message Template'}
               </span>
-              {screen === 'edit' && (
-                <span className="primary-font-regular template-management-container-header">
-                  {lastEdited ? `${lastEdited} days ago` : `Just Now`}
-                </span>
-              )}
             </div>
-          )}
-          <div className="template-management-container-body">
-            <div className="template-management-container-body-editor">
-              {!isDevMode ? (
-                // <div className="templateForm_sec">
-                <TemplateForm
-                  screen={screen}
-                  setUpdatedJson={setUpdatedJson}
-                  updatedJson={updatedJson}
-                  headerMedia={headerMedia}
-                  setHeaderMedia={setHeaderMedia}
-                  uploadedFile={uploadedFile}
-                  setUploadedFile={setUploadedFile}
-                  isFileLoading={isFileLoading}
-                  setIsFileLoading={setIsFileLoading}
-                  templateDetails={templateDetails}
-                />
-              ) : (
-                // </div>
-                <div
-                  className="details_sec"
-                  style={{
-                    maxWidth: '746px',
-                    width: '100%',
-                    height: '100%',
-                    display: 'flex',
-                    justifyContent: 'center',
-                    alignItems: 'center',
-                  }}
-                >
+            <ToggleSwitch isDevMode={isDevMode} setIsDevMode={setIsDevMode} />
+          </div>
+          <div className="template-management-container-body-wrapper">
+            {!isDevMode ? (
+              <span className="primary-font-regular template-management-container-header">
+                Choose the primary objective for your campaign
+              </span>
+            ) : (
+              <div
+                style={{
+                  display: 'flex',
+                  justifyContent: 'space-between',
+                  width: '100%',
+                }}
+              >
+                <span className="primary-font-regular template-management-container-header">
+                  Template Json
+                  <span
+                    className="primary-font-semibold"
+                    style={{ color: 'red' }}
+                  >
+                    *
+                  </span>
+                </span>
+                {screen === 'edit' && (
+                  <span className="primary-font-regular template-management-container-header">
+                    {lastEdited ? `${lastEdited} days ago` : `Just Now`}
+                  </span>
+                )}
+              </div>
+            )}
+            <div className="template-management-container-body">
+              <div className="template-management-container-body-editor">
+                {!isDevMode ? (
+                  // <div className="templateForm_sec">
+                  <TemplateForm
+                    screen={screen}
+                    setUpdatedJson={setUpdatedJson}
+                    updatedJson={updatedJson}
+                    headerMedia={headerMedia}
+                    setHeaderMedia={setHeaderMedia}
+                    uploadedFile={uploadedFile}
+                    setUploadedFile={setUploadedFile}
+                    isFileLoading={isFileLoading}
+                    setIsFileLoading={setIsFileLoading}
+                    templateDetails={templateDetails}
+                  />
+                ) : (
+                  // </div>
                   <div
-                    className="dataSec"
+                    className="details_sec"
                     style={{
-                      fontFamily: theme.fontConfig.regular.fontFamily,
-                      fontSize: '14px',
+                      maxWidth: '746px',
                       width: '100%',
                       height: '100%',
+                      display: 'flex',
+                      justifyContent: 'center',
+                      alignItems: 'center',
                     }}
                   >
-                    <JsonEditorComponent
-                      setUpdateJson={setUpdatedJson}
-                      updateJson={updatedJson}
-                      disableEdit={
-                        screen === 'view' || templateCustomResponse?.isLoading
-                      }
-                      onSave={handleSaveJson}
-                    />
+                    <div
+                      className="dataSec"
+                      style={{
+                        fontFamily: theme.fontConfig.regular.fontFamily,
+                        fontSize: '14px',
+                        width: '100%',
+                        height: '100%',
+                      }}
+                    >
+                      <JsonEditorComponent
+                        setUpdateJson={setUpdatedJson}
+                        updateJson={updatedJson}
+                        disableEdit={
+                          screen === 'view' || templateCustomResponse?.isLoading
+                        }
+                        onSave={handleSaveJson}
+                      />
+                    </div>
                   </div>
-                </div>
-              )}
-            </div>
-            <div className="template-management-container-body-preview">
-              <TemplatePreview
-                wabaUser={wabaUser}
-                headerMedia={headerMedia}
-                uploadedFile={uploadedFile}
-                isFileLoading={isFileLoading}
-              />
-              <div className="template-management-container-body-preview-bottom">
-                <span className="primary-font-regular template-management-container-body-preview-disclaimer">
-                  <span className="primary-font-semibold">Note:</span> Once you
-                  submit this template, it will be sent to Meta for
-                  verification. After approval, you can start using this
-                  template.
-                </span>
-                {screen !== 'view' && (
+                )}
+              </div>
+              <div className="template-management-container-body-preview">
+                <TemplatePreview
+                  wabaUser={wabaUser}
+                  headerMedia={headerMedia}
+                  uploadedFile={uploadedFile}
+                  isFileLoading={isFileLoading}
+                />
+                <div className="template-management-container-body-preview-bottom">
+                  <span className="primary-font-regular template-management-container-body-preview-disclaimer">
+                    <span className="primary-font-semibold">Note:</span> Once
+                    you submit this template, it will be sent to Meta for
+                    verification. After approval, you can start using this
+                    template.
+                  </span>
+                  {screen !== 'view' && (
+                    <Button
+                      variant="contained"
+                      className="primary-font-semibold template-right-container-details-preview-publish-btn"
+                      style={{
+                        fontFamily: theme.fontConfig.regular.fontFamily,
+                        boxShadow: 'none',
+                        width: '100%',
+                        padding: '12px 16px',
+                        boxSizing: 'border-box',
+                        borderRadius: '4px',
+                        fontSize: '14px',
+                        lineHeight: '20px',
+                        display: 'flex',
+                        justifyContent: 'center',
+                        alignItems: 'center',
+                        color: 'white',
+                        textTransform: 'none',
+                        backgroundColor: '#32a7e8',
+                      }}
+                      onClick={() => onPublish(screen === 'add' ? true : false)}
+                      disabled={
+                        templateCustomResponse?.isLoading ||
+                        !templateName ||
+                        !templateCategory ||
+                        !templateLanguage ||
+                        !(
+                          templateComponenents?.find(
+                            (component) =>
+                              component?.type === ComponentTypeEnum.BODY
+                          ) as BodyComponent
+                        )?.text
+                      }
+                    >
+                      {templateCustomResponse?.isLoading ? (
+                        <Spinner color="white" size="small" key={'spinner'} />
+                      ) : (
+                        'Submit for Approval'
+                      )}
+                    </Button>
+                  )}
                   <Button
                     variant="contained"
-                    className="primary-font-semibold template-right-container-details-preview-publish-btn"
+                    className="primary-font-semibold template-right-container-details-preview-cancel-btn"
+                    onClick={handleOpenWarningModal}
                     style={{
                       fontFamily: theme.fontConfig.regular.fontFamily,
                       boxShadow: 'none',
                       width: '100%',
                       padding: '12px 16px',
+                      border: '1px solid #32a7e8',
                       boxSizing: 'border-box',
                       borderRadius: '4px',
                       fontSize: '14px',
@@ -317,56 +370,30 @@ export const WabaTemplateDetails: React.FC<WabaTemplateDetailsProps> = ({
                       display: 'flex',
                       justifyContent: 'center',
                       alignItems: 'center',
-                      color: 'white',
-                      backgroundColor: '#32a7e8',
+                      color: '#32a7e8',
+                      textTransform: 'none',
+                      backgroundColor: 'transparent',
                     }}
-                    onClick={() => onPublish(screen === 'add' ? true : false)}
-                    disabled={
-                      templateCustomResponse?.isLoading ||
-                      !templateName ||
-                      !templateCategory ||
-                      !templateLanguage ||
-                      !templateComponenents?.find(
-                        (component) =>
-                          component?.type === ComponentTypeEnum.BODY
-                      )?.text
-                    }
                   >
-                    {templateCustomResponse?.isLoading ? (
-                      <Spinner color="white" size="small" key={'spinner'} />
-                    ) : (
-                      'Submit for Approval'
-                    )}
+                    Cancel
                   </Button>
-                )}
-                <Button
-                  variant="contained"
-                  className="primary-font-semibold template-right-container-details-preview-cancel-btn"
-                  onClick={() => navigateBack()}
-                  style={{
-                    fontFamily: theme.fontConfig.regular.fontFamily,
-                    boxShadow: 'none',
-                    width: '100%',
-                    padding: '12px 16px',
-                    border: '1px solid #32a7e8',
-                    boxSizing: 'border-box',
-                    borderRadius: '4px',
-                    fontSize: '14px',
-                    lineHeight: '20px',
-                    display: 'flex',
-                    justifyContent: 'center',
-                    alignItems: 'center',
-                    color: '#32a7e8',
-                    backgroundColor: 'transparent',
-                  }}
-                >
-                  Cancel
-                </Button>
+                </div>
               </div>
             </div>
           </div>
         </div>
       </div>
-    </div>
+      <WarningModal
+        open={openWarningModal}
+        onClose={handleCloseWarningModal}
+        cancelButton={{ text: 'No', onPress: handleCloseWarningModal }}
+        content={
+          "The data you have entered won't be saved! Are you sure you want to cancel?"
+        }
+        warningIcon={SHARED_SVGS.WarningIcon}
+        primaryButton={{ text: 'Yes', onPress: handleCancelTemplateScreen }}
+        key={wabaId}
+      />
+    </>
   );
 };

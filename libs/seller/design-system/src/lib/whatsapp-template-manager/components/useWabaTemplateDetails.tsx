@@ -49,6 +49,7 @@ export const useWabaTemplateDetails = ({
   const id = templateId;
   const workspaceId = useAppSelector(getWorkspaceId);
   const navigate = useNavigate();
+  const [openWarningModal, setOpenWarningModal] = useState<boolean>(false);
 
   //   Media Uplaod for header
   const [getPresignedUrl, getPresignedUrlRespnse] =
@@ -217,6 +218,18 @@ export const useWabaTemplateDetails = ({
     };
   };
 
+  const handleCloseWarningModal = () => {
+    setOpenWarningModal(false);
+  };
+
+  const handleOpenWarningModal = () => {
+    setOpenWarningModal(true);
+  };
+
+  const handleCancelTemplateScreen = () => {
+    navigateBack();
+  };
+
   const onPublish = async (createNew: boolean = false) => {
     let templateContent;
 
@@ -323,5 +336,9 @@ export const useWabaTemplateDetails = ({
     selectedTemplateTab,
     setSelectedTemplateTab,
     tabs,
+    handleCloseWarningModal,
+    handleCancelTemplateScreen,
+    openWarningModal,
+    handleOpenWarningModal,
   };
 };
