@@ -60,7 +60,7 @@ export const PaymentsList: React.FC<PaymentsListProps> = ({
         : '-',
         utr: item?.bankReference ?? '-',
         InstrumentNo:item?.instrumentNumber?? '-',
-        referenceTransactionNumber:item?.instrumentNumber??'-',
+        referenceTransactionNumber:item?.referenceTransactionNumber??'-',
         paymentDate: moment(item?.paymentDate).format('Do MMM, YYYY'),
         customerName: {
           companyName: item?.customerName ? item.customerName : '-',
