@@ -1,6 +1,6 @@
 export function formatTo12Hour(timeString: string) {
   if (!timeString || timeString === 'undefined') {
-    return 'N.A.';
+    return 'N/A';
   }
   if (timeString.includes('AM') || timeString.includes('PM')) {
     return timeString;

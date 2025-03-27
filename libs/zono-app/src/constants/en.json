@@ -987,6 +987,7 @@
   "AMOUNT_RECEIVED": "Amount Received",
   "BANK_TRANS_ID": "Bank Transaction ID",
   "UPI_ID": "UPI ID",
+  "UTR_NO": "UTR No",
   "UPI_TRANS_ID": "UPI Transaction ID",
   "BILL_NUMBER": "Bill Number",
   "CHEQUE_NUMBER": "Cheque Number",
@@ -1282,5 +1283,7 @@
   "UPI_AND_BANK": "UPI &  BANK ACCOUNTS",
   "SELECT_ONLY_ONE_UPI_BANK": "You can select only one UPI and one bank account.",
   "NO_UPI_OR_BANK": "NO UPI OR BANK FOUND",
-  "PAYMENT_SENT_SUCCESSFULLY": "Payment request sent successfully"
+  "PAYMENT_SENT_SUCCESSFULLY": "Payment request sent successfully",
+  "PAYMENT_PROOF":"PAYMENT PROOF",
+  "PRE_POPULATED_IMAGE_INFO":"The information below is pre-populated from the uploaded image"
 }

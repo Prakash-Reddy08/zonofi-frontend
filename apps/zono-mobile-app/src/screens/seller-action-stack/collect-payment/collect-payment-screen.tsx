@@ -1,202 +1,233 @@
-import React, { FC } from 'react';
-import { ScrollView, View } from 'react-native';
+import React, { FC, useEffect, useState } from 'react';
+import { Image, View } from 'react-native';
 import {
   ACTUAL_WIDTH,
   Strings,
   TopHeader,
   colors,
   globalStyles,
-  SVGS,
+  Text,
+  Divider,
+  ACTUAL_HEIGHT,
+  SellerActionStackNavProps,
+  UploadFileToBotApi,
+  formatTo12Hour,
+  PaymentFieldKeys,
+  PaymentModeType,
+  PaymentDetailsList,
   GradientButton,
-  PaymentDocumentView,
-  ParsedDataView,
-  EditPaymentDataModal,
-  useCollectPaymentDetails,
-  CollectPaymentModal,
-  DualButtonRow,
+  paymentTypeFields,
 } from '@zonofi/zono-app';
-import { isNull } from 'lodash';
-import { SellerActionStackNavProps } from '@zonofi/zono-app';
-import Icon from 'react-native-easy-icon';
+import {
+  ChannelDetails,
+  getCurrentChannel,
+  getUserData,
+  getWorkspaceId,
+  store,
+} from '@zonofi/seller-rtk-store';
+import { camelCase, startCase } from 'lodash';
+import { v4 as uuidv4 } from 'uuid';
+import moment from 'moment';
 
 export const CollectPaymentScreen: FC<
   SellerActionStackNavProps<'CollectPaymentScreen'>
 > = ({ navigation, route }) => {
-  const {
-    fileSource = '',
-    contentType = '',
-    paymentId = '',
-  } = route?.params ?? {};
+  const { fileSource = '', contentType = '' } = route?.params ?? {};
 
-  const {
-    editPaymentDataModalRef,
-    selectedPaymentMode,
-    uploadedFiles,
-    parsedData,
-    isLoading,
-    handleSave,
-    backdropPress,
-    onBackPress,
-    onSendConfirmation,
-    onSelectedPaymentMode,
-    parseImage,
-    paymentModeList,
-    setUploadedFiles,
-    channelName,
-    createPaymentTransactionLoading,
-    collectPaymentModalRef,
-    handleUploadPic,
-    parsedSuccess,
-    onAcceptPress,
-    acceptLoader,
-    onRejectPress,
-    rejectLoader,
-  } = useCollectPaymentDetails(fileSource, contentType, paymentId);
+  const channel = getCurrentChannel(store.getState()) as ChannelDetails;
+  const { id: channelId, customerId, channelName, sellerWorkspaceId } = channel;
 
-  const documentActions = paymentId
-    ? [
-        {
-          icon: <SVGS.FirmEdit />,
-          label: Strings.EDIT,
-          onPress: () => editPaymentDataModalRef.current?.present(),
-          style: [globalStyles.mT4],
-          textStyle: [globalStyles.mL2],
-          disable: isLoading,
-        },
-      ]
-    : [
-        ...(parsedSuccess
-          ? [
-              {
-                icon: <SVGS.FirmEdit />,
-                label: Strings.EDIT,
-                onPress: () => editPaymentDataModalRef.current?.present(),
-                style: [globalStyles.mT4, globalStyles.mB20],
-                textStyle: [globalStyles.mL2],
-                disable: isLoading,
-              },
-            ]
-          : []),
-        {
-          icon: (
-            <Icon
-              type={'ionicon'}
-              name={'reload'}
-              size={17}
-              color={colors['lightTheme'].brandiesBlue}
-            />
-          ),
-          label: Strings.REPHRASE_IMAGE,
-          onPress: parseImage,
-          style: [globalStyles.mL4, globalStyles.mB20],
-          textStyle: [globalStyles.mL6],
-          disable: isLoading,
-        },
-        {
-          icon: <SVGS.FirmEdit />,
-          label: Strings.UPLOAD_IMAGE,
-          onPress: () => collectPaymentModalRef?.current?.present(),
-          style: [],
-          textStyle: [globalStyles.mL2],
-          disable: isLoading,
-        },
-      ];
+  const user = getUserData(store.getState());
+  const { inviteId } = user || {};
+  const workspaceId = getWorkspaceId(store.getState());
+  const [parsedPaymentDetails, setParsedPaymentDetails] = useState<
+    Record<string, string>
+  >({});
+  const [paymentFields, setPaymentFields] = useState<
+    Array<{ key: PaymentFieldKeys; label: string }>
+  >([]);
 
+  useEffect(() => {
+    if (fileSource) {
+      parsePaymentFile();
+    }
+  }, [fileSource]);
+
+  const parsePaymentFile = async () => {
+    const file = {
+      fileSource: String(fileSource),
+      contentType: String(contentType),
+    };
+    const activity = {
+      type: 'upload',
+      intent: 'payment',
+      conversation: { id: uuidv4() },
+      channelId: channelId,
+      inviteId: customerId,
+      workspaceId: workspaceId,
+      sellerInviteId: inviteId,
+      text: 'Payment',
+      isParse: true,
+    };
+
+    await UploadFileToBotApi(
+      sellerWorkspaceId || workspaceId,
+      file,
+      activity,
+      onSuccess,
+      onError
+    );
+  };
+
+  const onSuccess = (res: any) => {
+    if (res?.paymentMode) {
+      const modeKey = Object.keys(PaymentModeType).find(
+        (key) => key === res.paymentMode.toUpperCase()
+      ) as keyof typeof PaymentModeType;
+      const mode = PaymentModeType[modeKey];
+
+      const fields = paymentTypeFields[mode] || [];
+      setPaymentFields(fields);
+
+      const extractedData: Record<string, string> = {};
+      fields.forEach((field) => {
+        if (field.key === PaymentFieldKeys.PAYMENT_MODE) {
+          extractedData[field.key] = mode;
+        } else if (field.key === PaymentFieldKeys.AMOUNT_PAID) {
+          extractedData[field.key] = `${Strings.RUPEE_SIGN} ${res[field.key]}`;
+        } else if (field.key === PaymentFieldKeys.PAYMENT_DATE) {
+          if (res[field.key] === 'Invalid Date') {
+            extractedData[field.key] = 'N/A';
+          } else {
+            extractedData[field.key] = moment(res[field.key]).format(
+              'DD/MM/YYYY'
+            );
+          }
+        } else if (field.key === PaymentFieldKeys.PAYMENT_TIME) {
+          extractedData[field.key] = formatTo12Hour(res[field.key]);
+        } else {
+          extractedData[field.key] = res[field.key] || 'N/A';
+        }
+      });
+      setParsedPaymentDetails(extractedData);
+    }
+  };
+
+  const onError = (err: any) => {
+    console.log('err=-=-=-=-=-<>>>', err);
+  };
+
+  const onBackPress = () => {
+    navigation.canGoBack() && navigation.goBack();
+  };
+
+  const renderPaymentDetails = () => {
+    const data = Object.entries(parsedPaymentDetails);
+    return <PaymentDetailsList data={data} fields={paymentFields} />;
+  };
+
+  console.log('parsedPaymentDetails=-=-=-=-=-=<>>>', parsedPaymentDetails);
   return (
     <View
       style={[
         globalStyles.flex1,
-        globalStyles.mB12,
-        { backgroundColor: colors['lightTheme'].cloudedPearl },
+        globalStyles.justifyContentSpcbtwn,
+        { backgroundColor: colors['lightTheme'].whisperBlue },
       ]}
     >
-      <TopHeader
-        headerText={
-          paymentId ? Strings.REVIEW_PAYMENT : Strings.COLLECT_PAYMENT
-        }
-        onCrossPress={onBackPress}
-        subHeaderText={`${Strings.THREADS} / ${channelName}`}
-        subHeaderTextWidth={ACTUAL_WIDTH * 0.7}
-        truncateText={false}
-      />
-
-      <View style={[globalStyles.flex1, globalStyles.m16]}>
-        <ScrollView
-          showsVerticalScrollIndicator={false}
-          keyboardShouldPersistTaps="handled"
-          contentContainerStyle={[globalStyles.pB80]}
-        >
-          {!paymentId && (
-            <PaymentDocumentView
-              uploadedFiles={uploadedFiles}
-              onRemoveFile={() => {
-                setUploadedFiles(null);
-                collectPaymentModalRef.current?.present();
-              }}
-            />
-          )}
-
-          <ParsedDataView
-            parsedData={parsedData}
-            docActions={documentActions}
-            loading={isLoading}
-            parsedSuccess={parsedSuccess}
-            needTopSpace={!paymentId}
-          />
-        </ScrollView>
-      </View>
-      {parsedSuccess && (
+      <View>
+        <TopHeader
+          headerText={startCase(camelCase(Strings.PAYMENT_DETAILS))}
+          onCrossPress={onBackPress}
+          subHeaderText={`${Strings.THREADS} / ${channelName}`}
+          subHeaderTextWidth={ACTUAL_WIDTH * 0.7}
+          truncateText={false}
+          onMenuOptionClick={() => {}}
+        />
+        <Divider style={{ backgroundColor: colors['lightTheme'].mistGray }} />
         <View
           style={[
+            globalStyles.pV8,
             globalStyles.pH16,
-            globalStyles.posBottom0,
-            !paymentId && globalStyles.posAbsolute,
-            !paymentId && globalStyles.posLeft16,
-            !paymentId && globalStyles.posRight16,
+            { backgroundColor: colors['lightTheme'].white },
           ]}
         >
-          {paymentId ? (
-            <DualButtonRow
-              leftButtonText={Strings.REJECT}
-              leftOnPress={onRejectPress}
-              leftButtonLoader={rejectLoader}
-              rightButtonText={Strings.ACCEPT_}
-              rightOnPress={onAcceptPress}
-              rightButtonLoader={acceptLoader}
-            />
-          ) : (
-            <GradientButton
-              onPress={onSendConfirmation}
-              text={Strings.SEND_FOR_CONFIRM}
-              gradientColor={Object.values(colors.lightTheme.secondaryGradient)}
-              disabled={isLoading || isNull(uploadedFiles)}
-              isLoading={createPaymentTransactionLoading}
-            />
-          )}
+          <Text
+            style={[
+              globalStyles.ttHovesDemiBold10,
+              { color: colors['lightTheme'].secondaryBlack },
+            ]}
+          >
+            {Strings.PAYMENT_PROOF}
+          </Text>
         </View>
-      )}
+        <View style={[globalStyles.alCentJcCenter, globalStyles.pV20]}>
+          <Image
+            source={{ uri: fileSource }}
+            style={{ width: ACTUAL_WIDTH * 0.85, height: ACTUAL_HEIGHT * 0.3 }}
+            resizeMode={'contain'}
+          />
+        </View>
+      </View>
 
-      <CollectPaymentModal
-        ref={collectPaymentModalRef}
-        onClose={() => {
-          if (isNull(uploadedFiles)) {
-            navigation.goBack();
-          }
-          collectPaymentModalRef.current?.close();
-        }}
-        onUploadPic={handleUploadPic}
-      />
-      <EditPaymentDataModal
-        ref={editPaymentDataModalRef}
-        onLeftTextPress={backdropPress}
-        onBackdropPress={backdropPress}
-        paymentEditableData={parsedData}
-        paymentModeList={paymentModeList}
-        onSave={handleSave}
-        selectedPaymentMode={selectedPaymentMode}
-        //@ts-ignore
-        onSelectedPaymentMode={onSelectedPaymentMode}
-      />
+      <View
+        style={[
+          globalStyles.pH16,
+          globalStyles.pV20,
+          globalStyles.borderRdTop16,
+          {
+            backgroundColor: colors['lightTheme'].whiteSmoke,
+            elevation: 10,
+          },
+        ]}
+      >
+        <View style={[globalStyles.pH4]}>
+          <Text
+            style={[
+              globalStyles.ttHovesDemiBold16,
+              { color: colors['lightTheme'].black },
+            ]}
+          >
+            {startCase(camelCase(Strings.PAYMENT_DETAILS))}
+          </Text>
+          <Text
+            style={[
+              globalStyles.ttHovesRegular12,
+              globalStyles.mT4,
+              { color: colors['lightTheme'].ironGray },
+            ]}
+          >
+            {Strings.PRE_POPULATED_IMAGE_INFO}
+          </Text>
+
+          <View
+            style={[
+              globalStyles.mV16,
+              globalStyles.pV4,
+              globalStyles.pH20,
+              globalStyles.borderRd12,
+              {
+                backgroundColor: colors['lightTheme'].white,
+                maxHeight: ACTUAL_HEIGHT * 0.32,
+              },
+            ]}
+          >
+            {renderPaymentDetails()}
+          </View>
+        </View>
+
+        <View>
+          <GradientButton
+            onPress={() => {}}
+            text={Strings.UPLOAD_PAYMENT}
+            gradientColor={Object.values(
+              colors['lightTheme'].secondaryGradient
+            )}
+            disabled={true}
+            isLoading={false}
+          />
+        </View>
+      </View>
     </View>
   );
 };

@@ -53,9 +53,6 @@ export const ThreadActionModal = React.forwardRef(
         backgroundStyle={{
           backgroundColor: colors['lightTheme'].background,
         }}
-        handleIndicatorStyle={{
-          display: 'none',
-        }}
         onBackdropPress={onBackdropPress}
       >
         <BottomSheetView
