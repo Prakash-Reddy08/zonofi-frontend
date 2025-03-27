@@ -2,11 +2,12 @@ import React, { useContext, useState, useEffect, useRef } from 'react';
 import Select from '@mui/material/Select';
 import MenuItem from '@mui/material/MenuItem';
 import Icon from 'react-native-easy-icon';
-import { InputAdornment, ListItemText } from '@mui/material';
+import { InputAdornment, ListItemText, SxProps } from '@mui/material';
 import './zo-select.scss';
 import { Avatar, SHARED_SVGS, ThemeContext } from '@zonofi/shared';
 import { convertCamelCaseToRegularCase } from '@zonofi/common';
 import _ from 'lodash';
+import { Theme } from '@mui/system';
 
 export interface option {
   label: string;
@@ -82,6 +83,8 @@ interface SingleSelectProps {
    * Provide the Limit tags. by defaut 4 is given
    */
   limitTag?: number;
+
+  customMenuItemStyles?: SxProps<Theme> | undefined;
 
   onFocus?: (
     e: React.FocusEvent<HTMLInputElement | HTMLTextAreaElement, Element>
@@ -180,6 +183,7 @@ export function ZoSelect(props: SingleSelectProps) {
     focusInput,
     startAdornment = null,
     customZoContainerStyle,
+    customMenuItemStyles,
   } = props;
   const { theme } = useContext(ThemeContext);
   const [borderColor, setBorderColor] = useState('#626F86');
@@ -305,6 +309,10 @@ export function ZoSelect(props: SingleSelectProps) {
                   gap: '12px',
                   boxSizing: 'border-box',
                 },
+                '&:hover': {
+                  background: '#EBF6FD',
+                },
+                ...customMenuItemStyles,
               }}
             >
               <div className="option-container">
