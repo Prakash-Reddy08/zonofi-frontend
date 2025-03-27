@@ -950,7 +950,7 @@ export const useThreadsFilter = () => {
               ...appliedFilters,
               filteredChannels: applyThreadFilterResponse?.data?.channels?.map(
                 (i) => i?.id
-              ),
+              ) || [],
             },
           })
         );

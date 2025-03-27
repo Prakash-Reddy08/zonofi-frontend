@@ -347,7 +347,7 @@ export interface ThreadsFitlers {
   cfaList: string[];
   divisionList: string[];
   issueThreadTransaction: string[];
-  filteredChannels: string[];
+  filteredChannels: string[] | null;
   routes: string[];
   customerSegment: string[];
   others: {
@@ -389,7 +389,7 @@ export const threadsFiltersInitialState = {
   customerSegment: [],
   routes: [],
   issueThreadTransaction: [],
-  filteredChannels: [],
+  filteredChannels: null,
   others: {
     Type: [],
     Status: [],
