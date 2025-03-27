@@ -2,6 +2,7 @@ import { useFocusEffect } from '@react-navigation/native';
 import {
   ACTUAL_WIDTH,
   LOTTIE,
+  ScreenWrapper,
   Strings,
   Text,
   ZONOAPPROUTES,
@@ -80,9 +81,8 @@ export const OrderProcessScreen: React.FC<
   );
 
   return (
-    <View
-      style={[
-        globalStyles.flex1,
+    <ScreenWrapper
+      containerStyle={[
         globalStyles.alCentJcCenter,
         {
           backgroundColor: colors['lightTheme'].background,
@@ -120,6 +120,6 @@ export const OrderProcessScreen: React.FC<
             : Strings.ORDER_PROCESSED_FAILED}
         </Text>
       </View>
-    </View>
+    </ScreenWrapper>
   );
 };
