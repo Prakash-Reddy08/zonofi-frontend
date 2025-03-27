@@ -77,7 +77,7 @@ const AccordionNonExpandDefault: React.FC<AccordionNonExpandDefaultProps> = ({
 
   const previewArray: string[] = [];
 
-  const str = item?.components[0]?.text || '';
+  const str = item?.components?.find((x) => x?.type === 'BODY')?.text || '';
   const placeHolderArray =
     item?.components?.find((x) => x?.type === 'BODY')?.example
       ?.body_text?.[0] || [];
@@ -196,7 +196,7 @@ const AccordionExpandDefault: React.FC<AccordionExpandDefaultProps> = ({
     setAnchorEls((prev) => ({ ...prev, [index]: null }));
   };
 
-  const str = item.components[0]?.text ?? '';
+  const str = item?.components?.find((x) => x?.type === 'BODY')?.text ?? '';
   const placeHolderArray =
   item?.components?.find((x) => x?.type === 'BODY')?.example
     ?.body_text?.[0] || [];
@@ -524,7 +524,7 @@ export const ChatDrawerForSendTemplate: React.FC<
   const sellerWorkspaceId =
     selectedPrincipal.principalWorkspaceId || workspaceId;
 
-  const headerStyle: React.CSSPropetyperties = {
+  const headerStyle: React.CSSProperties = {
     fontSize: 16,
     ...theme.fontConfig.semiBold,
     margin: 16,
