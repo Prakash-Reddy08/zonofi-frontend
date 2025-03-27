@@ -30,6 +30,7 @@ import {
   AddCampaignCustomerModal,
   useNewCreateCampaignApi,
   GradientButton,
+  ScreenWrapper,
 } from '@zonofi/zono-app';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 
@@ -176,11 +177,8 @@ export const CampaignCustomerScreen: React.FC<
   };
 
   return (
-    <View
-      style={[
-        globalStyles.flex1,
-        { backgroundColor: colors['lightTheme'].cloudedPearl },
-      ]}
+    <ScreenWrapper
+      containerStyle={[{ backgroundColor: colors['lightTheme'].cloudedPearl }]}
     >
       <HeaderWithSteps
         headerText={Strings.CREATE_CAMPAIGN}
@@ -305,6 +303,6 @@ export const CampaignCustomerScreen: React.FC<
         onCustomerPress={(id) => onCustomerPressFromModal(id)}
         onClearAllPress={() => setSelectedCustomerIds([])}
       />
-    </View>
+    </ScreenWrapper>
   );
 };
