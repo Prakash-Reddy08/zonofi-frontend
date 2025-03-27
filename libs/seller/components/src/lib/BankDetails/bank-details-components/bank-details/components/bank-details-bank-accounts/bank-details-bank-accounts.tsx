@@ -12,6 +12,7 @@ interface BankDetailsBankAccountsProps {
     health: any;
     msg: any;
   };
+  onOpenDrawer: () => void;
   bankSettings: PaymentNotificationtype;
 }
 export const BankDetailsBankAccounts: React.FC<
@@ -22,6 +23,7 @@ export const BankDetailsBankAccounts: React.FC<
   areAccountsBeingFetched,
   bankHealthMsg,
   bankSettings,
+  onOpenDrawer,
 }) => {
   return (
     <div className="bank-details-bank-accounts">
@@ -45,7 +47,9 @@ export const BankDetailsBankAccounts: React.FC<
             data={data}
             wrapperClassName="fixActionColumn customer-data-table"
           />
-          {data.length === 0 && <BankAccountsEmptyState />}
+          {data.length === 0 && (
+            <BankAccountsEmptyState onOpenDrawer={onOpenDrawer} />
+          )}
         </div>
       )}
     </div>

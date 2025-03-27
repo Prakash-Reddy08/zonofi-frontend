@@ -38,6 +38,10 @@ export const BankDetailsScreen: React.FC = () => {
   const [upiSettings, setUpiSettings] =
     React.useState<PaymentNotificationtype>(null);
 
+  const onOpenDrawer = () => {
+    onButtonClick();
+  };
+
   const getBankAccountsData = (data: any) => {
     let newBankSetting: PaymentNotificationtype | null = null;
 
@@ -134,6 +138,7 @@ export const BankDetailsScreen: React.FC = () => {
           areAccountsBeingFetched={areAccountsBeingFetched}
           bankHealthMsg={bankHealthMsg}
           bankSettings={bankSettings}
+          onOpenDrawer={onOpenDrawer}
         />
         <BankDetailsUpiIds
           columns={upiIdsTableColumns}
