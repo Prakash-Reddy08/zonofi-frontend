@@ -77,6 +77,10 @@ export const BankDetailsScreen: React.FC = () => {
     });
   };
 
+  const onOpenDrawer = () => {
+    onButtonClick();
+  };
+
   return (
     <div className="bank-details-screen">
       <BankDetailsScreenHeader
@@ -93,6 +97,7 @@ export const BankDetailsScreen: React.FC = () => {
           columns={bankAccountsTableColumns}
           data={getBankAccountsData(data?.bankAccounts) || []}
           areAccountsBeingFetched={areAccountsBeingFetched}
+          onOpenDrawer={onOpenDrawer}
         />
         <BankDetailsUpiIds
           columns={upiIdsTableColumns}
