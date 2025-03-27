@@ -17,7 +17,10 @@ import {
   CustomListInputItems,
 } from '@zonofi/seller-design-system';
 import { useGetIsUserPermitted } from '@zonofi/seller-utilities';
-import { ListInputItemOptions, StringInputItemOptions } from '@zonofi/seller-rtk-store';
+import {
+  ListInputItemOptions,
+  StringInputItemOptions,
+} from '@zonofi/seller-rtk-store';
 
 interface CampaignCustomersProps {
   setSelectedTab: React.Dispatch<React.SetStateAction<string>>;
@@ -42,6 +45,8 @@ interface CampaignCustomersProps {
   filterTab: number;
   setFilterTab: React.Dispatch<React.SetStateAction<number>>;
   isRefreshing: boolean;
+  rowIndexToRowSpanCount: Map<number, number>;
+  rowToColIndexToRender: Map<number, number[]>;
 }
 
 export const CampaignCustomers: React.FC<CampaignCustomersProps> = ({
@@ -67,12 +72,13 @@ export const CampaignCustomers: React.FC<CampaignCustomersProps> = ({
   filterTab,
   setFilterTab,
   isRefreshing,
+  rowIndexToRowSpanCount,
+  rowToColIndexToRender,
 }) => {
   const onSelectPage = (pageSize: number) => {
     setPageSize(pageSize);
     setPageNo(1);
   };
-
 
   const isUserPermittedToEditCampaign = useGetIsUserPermitted([
     'campaign_write',
@@ -90,7 +96,7 @@ export const CampaignCustomers: React.FC<CampaignCustomersProps> = ({
         heading={{
           text: 'Customers',
           fontSize: 14,
-          styles: {marginLeft: 16}
+          styles: { marginLeft: 16 },
         }}
         customHeight={60}
         pagination={{
@@ -166,6 +172,15 @@ export const CampaignCustomers: React.FC<CampaignCustomersProps> = ({
           columns={columns}
           data={columnData || []}
           overrideCellWidth={true}
+          columnIndicesAllowedToBeSpanned={[0, 1, 2, 8]}
+          rowIndexToRowSpanCount={rowIndexToRowSpanCount}
+          rowToColIndexToRender={rowToColIndexToRender}
+          cellStyles={{
+            verticalAlign: 'top',
+            paddingTop: '12px',
+            borderBottom: '1px solid #F0F0F0',
+            backgroundColor: '#FCFCFC',
+          }}
         />
       )}
     </div>

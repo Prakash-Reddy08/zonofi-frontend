@@ -110,7 +110,7 @@ export const ApplyTagPopover: React.FC<{
   const chatActionDrawer = useAppSelector(getChatActionDrawer);
 
   React.useEffect(() => {
-    console.log('i am noticing a change', chatActionDrawer);
+    // console.log('i am noticing a change', chatActionDrawer);
 
     if (
       chatActionDrawer?.open &&
@@ -194,7 +194,7 @@ export const ApplyTagPopover: React.FC<{
   // const latestActionToken = getLatestActionTimetoken(envelope);
 
   const handleTagUpdate = () => {
-    console.log(envelope);
+    // console.log(envelope);
     if (!selectedTag?.tag || !selectedTag?.sub_tag) {
       console.warn('Skipping API call: tag or sub_tag is missing.');
       return;
@@ -230,13 +230,13 @@ export const ApplyTagPopover: React.FC<{
     setLatestSelectedSubTag(tag); // Store only the latest sub_tag
   };
 
-  console.log(
-    TAG_MAP[selectedTab as keyof typeof TAG_MAP],
-    selectedTab,
-    selectedTag,
-    latestSelectedSubTag,
-    'this is the tag map data we needz'
-  );
+  // console.log(
+  //   TAG_MAP[selectedTab as keyof typeof TAG_MAP],
+  //   selectedTab,
+  //   selectedTag,
+  //   latestSelectedSubTag,
+  //   'this is the tag map data we needz'
+  // );
 
   return (
     // <div>

@@ -11,6 +11,7 @@ import { rendererAppName, rendererAppPort } from './constants';
 import { environment } from '../environments/environment';
 import { join } from 'path';
 import { format } from 'url';
+import * as moment from 'moment-timezone';
 import axios from 'axios';
 import {
   existsSync,
@@ -25,7 +26,7 @@ import * as path from 'path';
 import * as xml2js from 'xml2js';
 import * as XLSX from 'xlsx';
 import * as fs from 'fs';
-import cron, { ScheduledTask } from 'node-cron';
+import { CronJob } from 'cron';
 import { blobToBase64, convertToBlob } from './helpers';
 // import installExtension, { REDUX_DEVTOOLS } from 'electron-devtools-installer';
 
@@ -535,6 +536,54 @@ export default class App {
       });
     };
 
+    const getLatestAlterIdAndUpdateVoucherProduct = (
+      type: string,
+      data: any,
+      workspaceId: string
+    ) => {
+      parser.parseString(data, (err, result) => {
+        if (err) {
+          console.error('Error parsing XML:', err);
+          return;
+        }
+
+        // console.log('result: ', result);
+
+        const stockItems =
+          result?.ENVELOPE?.BODY?.[0]?.DATA?.[0]?.COLLECTION?.[0]?.[type];
+
+        if (stockItems) {
+          // Extract all ALTERID values and convert to numbers
+          const alterIds = stockItems?.map((item) => {
+            return parseInt(item?.ALTERID?.[0]?._, 10);
+          });
+
+          console.log('voucher - product ALTERID Values:', alterIds);
+
+          // Find the highest ALTERID
+          const latestAlterId = Math.max(...alterIds);
+          console.log('voucherProductAlterid', latestAlterId);
+
+          const savedPreferences = loadPreferences();
+
+          if (
+            !savedPreferences?.TEMP_VOUCHER_PRODUCTS_ALTERID ||
+            !savedPreferences?.TEMP_VOUCHER_PRODUCTS_ALTERID[workspaceId] ||
+            savedPreferences?.TEMP_VOUCHER_PRODUCTS_ALTERID[workspaceId] <
+              latestAlterId
+          ) {
+            savePreferences({
+              ...savedPreferences,
+              TEMP_VOUCHER_PRODUCTS_ALTERID: {
+                ...savedPreferences.TEMP_VOUCHER_PRODUCTS_ALTERID,
+                [workspaceId]: latestAlterId,
+              },
+            });
+          }
+        }
+      });
+    };
+
     ipcMain.handle(
       'getCustomers',
       async (event, { hostname, xmlReqData, workspaceId }) => {
@@ -598,6 +647,37 @@ export default class App {
     );
 
     ipcMain.handle(
+      'getVoucherStockItems',
+      async (event, { hostname, xmlReqData, workspaceId }) => {
+        if (!xmlReqData) {
+          return;
+        }
+        try {
+          console.log('calling getVoucherStockItems');
+          const response = await axios.post(hostname, xmlReqData, {
+            headers: {
+              'Content-Type': 'application/xml',
+            },
+          });
+
+          if (response?.data) {
+            getLatestAlterIdAndUpdateVoucherProduct(
+              'STOCKITEM',
+              response?.data,
+              workspaceId
+            );
+            return response?.data;
+          }
+
+          return null;
+        } catch (error) {
+          console.error('Error fetching stockitem data from Tally:', error);
+          return error;
+        }
+      }
+    );
+
+    ipcMain.handle(
       'getTallyVoucherCustomers',
       async (event, { hostname, xmlReqData, workspaceId }) => {
         if (!xmlReqData) {
@@ -622,7 +702,10 @@ export default class App {
 
           return null;
         } catch (error) {
-          console.error('Error fetching voucher customer data from Tally:', error);
+          console.error(
+            'Error fetching voucher customer data from Tally:',
+            error
+          );
           return error;
         }
       }
@@ -1213,82 +1296,161 @@ export default class App {
       }
     });
 
-    let currentCronJob: ScheduledTask | null = null;
-    let currentCronJobSyncNow: ScheduledTask | null = null;
-    let currentCronJobTallySalesOrder: ScheduledTask | null = null;
-    let currentCronJobCustomSalesOrder: ScheduledTask | null = null;
+    ipcMain.handle('setAlterId5', (event, { workspaceId }) => {
+      console.log('called setAlterId5');
+      const savedPreferences = loadPreferences();
+
+      console.log('savedPreferences: ', savedPreferences);
+
+      if (
+        savedPreferences?.TEMP_VOUCHER_PRODUCTS_ALTERID &&
+        savedPreferences?.TEMP_VOUCHER_PRODUCTS_ALTERID[workspaceId]
+      ) {
+        console.log(
+          'savedPreferences?.TEMP_VOUCHER_PRODUCTS_ALTERID: ',
+          savedPreferences?.TEMP_VOUCHER_PRODUCTS_ALTERID
+        );
+        savePreferences({
+          ...savedPreferences,
+          VOUCHER_PRODUCTS_ALTERID: {
+            ...savedPreferences.VOUCHER_PRODUCTS_ALTERID,
+            [workspaceId]:
+              savedPreferences?.TEMP_VOUCHER_PRODUCTS_ALTERID[workspaceId],
+          },
+        });
+      }
+    });
+
+    ipcMain.handle('setDate', () => {
+      console.log('called setDate');
+      const savedPreferences = loadPreferences();
+
+      console.log('savedPreferences: ', savedPreferences);
+
+      savePreferences({
+        ...savedPreferences,
+        settings: {
+          ...savedPreferences.settings,
+          voucherCustomerStartDate: new Date().toISOString().split('T')[0].replace(/-/g, ''),
+        },
+      });
+    });
+
+    ipcMain.handle('setDateVoucherProduct', () => {
+      console.log('called setDateVoucherProduct');
+      const savedPreferences = loadPreferences();
+
+      console.log('savedPreferences: ', savedPreferences);
+
+      savePreferences({
+        ...savedPreferences,
+        settings: {
+          ...savedPreferences.settings,
+          voucherProductStartDate: new Date().toISOString().split('T')[0].replace(/-/g, ''),
+        },
+      });
+    });
+
+    ipcMain.handle('logCompany', (event, checkCompanyName) => {
+      console.log('Changed company Name',checkCompanyName );
+    });
+
+    function getCurrentISTTime(): string {
+      return moment().tz('Asia/Kolkata').format('YYYY-MM-DD HH:mm:ss');
+    }
+
+    let currentCronJob: CronJob | null = null;
+    let currentCronJobSyncNow: CronJob | null = null;
+    let currentCronJobTallySalesOrder: CronJob | null = null;
+    let currentCronJobCustomSalesOrder: CronJob | null = null;
     let executionCount = 0;
+    let isCronRunning = false;
 
     function initializeSyncJob() {
       try {
-        const savedPreferencesconfig = loadPreferences();
-        console.log('Config loaded:', savedPreferencesconfig);
+        const savedPreferencesConfig = loadPreferences();
+        console.log('Config loaded:', savedPreferencesConfig);
         console.log('Sync job triggered');
         console.log('Current cron job:', currentCronJob);
-
+    
         if (
-          savedPreferencesconfig?.settings?.syncType === 'Automatic Sync' &&
-          savedPreferencesconfig?.userData?.selectedErpType === 'TALLY' &&
-          savedPreferencesconfig?.settings?.frequency > 0
+          savedPreferencesConfig?.settings?.syncType === 'Automatic Sync' &&
+          savedPreferencesConfig?.userData?.selectedErpType === 'TALLY' &&
+          savedPreferencesConfig?.settings?.frequency > 0
         ) {
-          initializeCronJobs(savedPreferencesconfig?.settings?.frequency);
+          initializeCronJobs(savedPreferencesConfig?.settings?.frequency);
         } else {
           if (currentCronJob) {
             console.log('Clearing existing cron job for Tally');
             currentCronJob.stop();
             currentCronJob = null;
+            isCronRunning = false;
           }
         }
-        console.log('Updated cron job:', currentCronJob);
+    
+        console.log('Updated cron job:', currentCronJob, '| Is Running:', isCronRunning);
       } catch (error) {
         console.error('Error in initializeSyncJob:', error);
       }
     }
-
-    function initializeCronJobs(frequencyInHours: number) {
+    
+    function initializeCronJobs(frequencyInMinutes: number) {
       try {
-        const cronExpression = `0 */${frequencyInHours} * * *`;
+        const cronExpression = `*/${frequencyInMinutes} * * * *`;
         console.log(
-          `Initializing cron job with frequency: ${frequencyInHours} hours for Tally`
+          `Initializing cron job with frequency: ${frequencyInMinutes} Minutes for Tally`
         );
-
+    
+        // Stop existing cron job before scheduling a new one
         if (currentCronJob) {
           console.log('Stopping existing cron job before scheduling a new one');
           currentCronJob.stop();
           currentCronJob = null;
+          isCronRunning = false;
         }
-
-        currentCronJob = cron.schedule(cronExpression, () => {
+    
+        currentCronJob = new CronJob(cronExpression, () => {
           try {
             executionCount++;
+            const nowIST = new Date().toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' });
+            
             console.log(
-              `Cron job executed at: ${new Date().toISOString()} | Execution count: ${executionCount}`
+              `Cron job executed at (IST): ${nowIST} | Execution count: ${executionCount}`
             );
             console.log(
-              `Cron job triggered every ${frequencyInHours} HOUR for Tally`
+              `Cron job triggered every ${frequencyInMinutes} Minutes for Tally`
             );
+    
+            isCronRunning = true;
             notifyRendererToSyncData();
           } catch (error) {
             console.error('Error in cron job execution:', error);
+            isCronRunning = false;
           }
         });
-
+    
         console.log(
-          `Scheduled new cron job with cron expression: ${cronExpression}`
+          `Scheduled new cron job with cron expression: ${cronExpression}  at ${getCurrentISTTime()}`
         );
         currentCronJob.start();
+        isCronRunning = true;
       } catch (error) {
         console.error('Error while initializing cron job:', error);
       }
     }
+    
+    // Function to check if the cron job is running
+    function isCronJobActive() {
+      return isCronRunning;
+    }
+    console.log('Cron job active status:', isCronJobActive());
 
+    
     function notifyRendererToSyncData() {
       try {
         const mainWindow = App.mainWindow;
         if (mainWindow && mainWindow.webContents) {
-          mainWindow.webContents.send('sync-data', {
-            message: 'Sync data event triggered!',
-          });
+          mainWindow.webContents.send('sync-data',false);
           console.log('sync-data event sent to renderer');
         } else {
           console.warn('Main window not found or not available!');
@@ -1297,62 +1459,82 @@ export default class App {
         console.error('Error while sending sync-data event:', error);
       }
     }
-    function initializeTallySalesOrderSync() {
-      // console.log('iam in');
-      const savedPreferencesConfig = loadPreferences();
 
-      if (
-        savedPreferencesConfig.settings.syncType === 'Automatic Sync' &&
-        savedPreferencesConfig.userData.selectedErpType === 'TALLY' &&
-        savedPreferencesConfig.settings.frequency > 0 &&
-        savedPreferencesConfig.settings.isSalesOrder === true
-      ) {
-        setupTallySalesOrderCronJob(savedPreferencesConfig.settings.frequency);
-      } else {
+    function initializeTallySalesOrderSync() {
+      try {
+        const savedPreferencesConfig = loadPreferences();
+        console.log('Config loaded:', savedPreferencesConfig);
+        console.log('Sync job triggered at:', getCurrentISTTime());
+    
+        if (
+          savedPreferencesConfig.settings.syncType === 'Automatic Sync' &&
+          savedPreferencesConfig.userData.selectedErpType === 'TALLY' &&
+          savedPreferencesConfig.settings.frequency > 0 &&
+          savedPreferencesConfig.settings.isSalesOrder === true
+        ) {
+          setupTallySalesOrderCronJob(savedPreferencesConfig.settings.frequency);
+        } else {
+          if (currentCronJobTallySalesOrder) {
+            console.log('Clearing existing cron job for Tally Sales Order');
+            currentCronJobTallySalesOrder.stop();
+            currentCronJobTallySalesOrder = null;
+          }
+        }
+      } catch (error) {
+        console.error('Error in initializeTallySalesOrderSync:', error);
+      }
+    }
+    
+    function setupTallySalesOrderCronJob(frequencyInMinutes: number) {
+      try {
+        const cronExpression = `*/${frequencyInMinutes} * * * *`;
+    
         if (currentCronJobTallySalesOrder) {
-          console.log('Clearing existing cron job for Tally');
+          console.log(
+            'Stopping existing cron job before scheduling a new one for Tally Sales Order'
+          );
           currentCronJobTallySalesOrder.stop();
           currentCronJobTallySalesOrder = null;
         }
+    
+        currentCronJobTallySalesOrder = new CronJob(
+          cronExpression,
+          () => {
+            console.log(
+              `Cron job executed at: ${getCurrentISTTime()} | Every ${frequencyInMinutes} Minutes for Tally Sales Order`
+            );
+            triggerTallySalesOrderSync();
+          },
+          null,
+          true
+        );
+    
+        console.log(
+          `Scheduled new cron job with cron expression: ${cronExpression} for Tally Sales Order`
+        );
+      } catch (error) {
+        console.error('Error while setting up cron job for Tally Sales Order:', error);
       }
     }
-
-    function setupTallySalesOrderCronJob(frequencyInHours: number) {
-      const cronExpression = `0 */${frequencyInHours} * * *`;
-
-      if (currentCronJobTallySalesOrder) {
-        console.log(
-          'Stopping existing cron job before scheduling a new one for Tally Sales Order'
-        );
-        currentCronJobTallySalesOrder.stop();
-        currentCronJobTallySalesOrder = null;
-      }
-
-      currentCronJobTallySalesOrder = cron.schedule(cronExpression, () => {
-        console.log(
-          `Cron job triggered every ${frequencyInHours} hour for Tally Sales Order`
-        );
-        triggerTallySalesOrderSync();
-      });
-
-      console.log(
-        `Scheduled new cron job to run every ${frequencyInHours} hour for Tally Sales Order`
-      );
-    }
-
+    
     function triggerTallySalesOrderSync() {
-      const mainWindow = App.mainWindow;
-      if (mainWindow && mainWindow.webContents) {
-        mainWindow.webContents.send('sync-tallySalesOrder', {
-          message: 'Sync sales order event triggered!',
-        });
-      } else {
-        console.error('Main window not found!');
+      try {
+        const mainWindow = App.mainWindow;
+        if (mainWindow && mainWindow.webContents) {
+          mainWindow.webContents.send('sync-tallySalesOrder', {
+            message: 'Sync sales order event triggered!',
+          });
+          console.log('Sync event sent to renderer at:', getCurrentISTTime());
+        } else {
+          console.warn('Main window not found or not available!');
+        }
+      } catch (error) {
+        console.error('Error while sending sync-tallySalesOrder event:', error);
       }
     }
+    
 
     function initializeCustomSalesOrderSync() {
-      // console.log('iam in custom');
       const savedPreferencesConfig = loadPreferences();
 
       if (
@@ -1364,7 +1546,7 @@ export default class App {
         setupCustomSalesOrderCronJob(savedPreferencesConfig.settings.frequency);
       } else {
         if (currentCronJobCustomSalesOrder) {
-          console.log('Clearing existing cron job for Tally');
+          console.log('Clearing existing cron job for Custom Sales Order');
           currentCronJobCustomSalesOrder.stop();
           currentCronJobCustomSalesOrder = null;
         }
@@ -1376,21 +1558,26 @@ export default class App {
 
       if (currentCronJobCustomSalesOrder) {
         console.log(
-          'Stopping existing cron job before scheduling a new one for custom Sales Order'
+          'Stopping existing cron job before scheduling a new one for Custom Sales Order'
         );
         currentCronJobCustomSalesOrder.stop();
         currentCronJobCustomSalesOrder = null;
       }
 
-      currentCronJobCustomSalesOrder = cron.schedule(cronExpression, () => {
-        console.log(
-          `Cron job triggered every ${frequencyInHours} Hour for custom Sales Order`
-        );
-        triggerCustomSalesOrderSync();
-      });
+      currentCronJobCustomSalesOrder = new CronJob(
+        cronExpression,
+        () => {
+          console.log(
+            `Cron job triggered every ${frequencyInHours} Hour for Custom Sales Order`
+          );
+          triggerCustomSalesOrderSync();
+        },
+        null,
+        true
+      );
 
       console.log(
-        `Scheduled new cron job to run every ${frequencyInHours} Hour for custom Sales Order`
+        `Scheduled new cron job to run every ${frequencyInHours} Hour for Custom Sales Order`
       );
     }
 
@@ -1430,18 +1617,23 @@ export default class App {
 
       if (currentCronJobSyncNow) {
         console.log(
-          'Stopping existing cron job before scheduling a new one for custom'
+          'Stopping existing cron job before scheduling a new one for Custom'
         );
         currentCronJobSyncNow.stop();
         currentCronJobSyncNow = null;
       }
 
-      currentCronJobSyncNow = cron.schedule(cronExpression, () => {
-        console.log(
-          `Cron job triggered every ${frequencyInHours} Hour for Custom`
-        );
-        notifyRendererToSyncNow();
-      });
+      currentCronJobSyncNow = new CronJob(
+        cronExpression,
+        () => {
+          console.log(
+            `Cron job triggered every ${frequencyInHours} Hour for Custom`
+          );
+          notifyRendererToSyncNow();
+        },
+        null,
+        true
+      );
 
       console.log(
         `Scheduled new cron job to run every ${frequencyInHours} Hour for Custom`
@@ -1502,71 +1694,95 @@ export default class App {
         return { success: false, error: error.message };
       }
     });
-    ipcMain.handle('saveSalesOrdersJson', async (_event, { syncType, orders }) => {
-      try {
-        console.log("inside");
-        console.log("syncType",syncType);
-        console.log("orders",orders);
-    
-        const savedPreferencesconfig = loadPreferences();
-        const latestDateTimeStamp = savedPreferencesconfig?.settings?.latestAuditLogDate
-          ? new Date(
-              savedPreferencesconfig?.settings?.latestAuditLogDate > 1e12
-                ? savedPreferencesconfig?.settings?.latestAuditLogDate
-                : savedPreferencesconfig?.settings?.latestAuditLogDate * 1000
-            )
-              .toISOString()
-              .replace('T', '_')
-              .replace(/:/g, '-')
-              .replace('Z', '')
-          : '';
-    
-        const userDataPath = app.getPath('userData');
-        const salesOrderFolderPath = path.join(userDataPath, `salesOrderHistory${syncType}`);
-    
-        if (!fs.existsSync(salesOrderFolderPath)) {
-          fs.mkdirSync(salesOrderFolderPath, { recursive: true });
+    ipcMain.handle(
+      'saveSalesOrdersJson',
+      async (_event, { syncType, orders }) => {
+        try {
+          console.log('inside');
+          console.log('syncType', syncType);
+          console.log('orders', orders);
+
+          const savedPreferencesconfig = loadPreferences();
+          const latestDateTimeStamp = savedPreferencesconfig?.settings
+            ?.latestAuditLogDate
+            ? new Date(
+                savedPreferencesconfig?.settings?.latestAuditLogDate > 1e12
+                  ? savedPreferencesconfig?.settings?.latestAuditLogDate
+                  : savedPreferencesconfig?.settings?.latestAuditLogDate * 1000
+              )
+                .toISOString()
+                .replace('T', '_')
+                .replace(/:/g, '-')
+                .replace('Z', '')
+            : '';
+
+          const userDataPath = app.getPath('userData');
+          const salesOrderFolderPath = path.join(
+            userDataPath,
+            `salesOrderHistory${syncType}`
+          );
+
+          if (!fs.existsSync(salesOrderFolderPath)) {
+            fs.mkdirSync(salesOrderFolderPath, { recursive: true });
+          }
+
+          const jsonFileName = `${latestDateTimeStamp}.json`;
+          const jsonFilePath = path.join(salesOrderFolderPath, jsonFileName);
+          fs.writeFileSync(
+            jsonFilePath,
+            JSON.stringify(orders, null, 2),
+            'utf8'
+          );
+
+          const metaDataFilePath = path.join(
+            salesOrderFolderPath,
+            'metaData.json'
+          );
+
+          let metaData: { timestamp: string }[] = [];
+          if (fs.existsSync(metaDataFilePath)) {
+            const existingData = fs.readFileSync(metaDataFilePath, 'utf8');
+            metaData = JSON.parse(existingData);
+          }
+
+          if (
+            !metaData.some((entry) => entry.timestamp === latestDateTimeStamp)
+          ) {
+            metaData.push({ timestamp: latestDateTimeStamp });
+          }
+
+          fs.writeFileSync(
+            metaDataFilePath,
+            JSON.stringify(metaData, null, 2),
+            'utf8'
+          );
+
+          console.log(`Sales order JSON file saved at: ${jsonFilePath}`);
+          console.log(`MetaData JSON file updated at: ${metaDataFilePath}`);
+
+          return { success: true, jsonFilePath, metaDataFilePath };
+        } catch (error) {
+          console.error('Error saving files:', error);
+          return { success: false, error: error.message };
         }
-    
-        const jsonFileName = `${latestDateTimeStamp}.json`;
-        const jsonFilePath = path.join(salesOrderFolderPath, jsonFileName);
-        fs.writeFileSync(jsonFilePath, JSON.stringify(orders, null, 2), 'utf8');
-    
-        const metaDataFilePath = path.join(salesOrderFolderPath, 'metaData.json');
-    
-        let metaData: { timestamp: string }[] = [];
-        if (fs.existsSync(metaDataFilePath)) {
-          const existingData = fs.readFileSync(metaDataFilePath, 'utf8');
-          metaData = JSON.parse(existingData);
-        }
-    
-        if (!metaData.some(entry => entry.timestamp === latestDateTimeStamp)) {
-          metaData.push({ timestamp: latestDateTimeStamp });
-        }
-    
-        fs.writeFileSync(metaDataFilePath, JSON.stringify(metaData, null, 2), 'utf8');
-    
-        console.log(`Sales order JSON file saved at: ${jsonFilePath}`);
-        console.log(`MetaData JSON file updated at: ${metaDataFilePath}`);
-    
-        return { success: true, jsonFilePath, metaDataFilePath };
-      } catch (error) {
-        console.error('Error saving files:', error);
-        return { success: false, error: error.message };
       }
-    });
-      
+    );
+
     ipcMain.handle('get-metadata', async (_, erpSystemCode) => {
       try {
-        console.log("Fetching metadata for:", erpSystemCode);
-    
+        console.log('Fetching metadata for:', erpSystemCode);
+
         if (!erpSystemCode) return [];
-    
+
         const userDataPath = app.getPath('userData');
-        const metaDataPath = path.join(userDataPath, `salesOrderHistory${erpSystemCode}`, 'metaData.json');
-    
+        const metaDataPath = path.join(
+          userDataPath,
+          `salesOrderHistory${erpSystemCode}`,
+          'metaData.json'
+        );
+
         if (!fs.existsSync(metaDataPath)) return [];
-    
+
         const metaData = JSON.parse(fs.readFileSync(metaDataPath, 'utf-8'));
         return metaData
           .map((entry) => entry.timestamp)
@@ -1576,30 +1792,38 @@ export default class App {
         return [];
       }
     });
-    
+
     ipcMain.handle('get-sales-data', async (_, timestamp, erpSystemCode) => {
       try {
-        console.log("Fetching sales data for:", erpSystemCode, "Timestamp:", timestamp);
-    
+        console.log(
+          'Fetching sales data for:',
+          erpSystemCode,
+          'Timestamp:',
+          timestamp
+        );
+
         if (!erpSystemCode || !timestamp) return [];
-    
+
         const userDataPath = app.getPath('userData');
-        const filePath = path.join(userDataPath, `salesOrderHistory${erpSystemCode}`, `${timestamp}.json`);
-    
-        console.log("filePath", filePath);
-    
+        const filePath = path.join(
+          userDataPath,
+          `salesOrderHistory${erpSystemCode}`,
+          `${timestamp}.json`
+        );
+
+        console.log('filePath', filePath);
+
         if (!fs.existsSync(filePath)) return [];
-    
+
         const fileData = JSON.parse(fs.readFileSync(filePath, 'utf-8'));
-        console.log("fileData", fileData);
-        console.log("fileData.orders", fileData.orders);
-    
+        console.log('fileData', fileData);
+        console.log('fileData.orders', fileData.orders);
+
         return fileData || [];
       } catch (error) {
         console.error('Error fetching sales order data:', error);
         return [];
       }
     });
-    
   }
 }

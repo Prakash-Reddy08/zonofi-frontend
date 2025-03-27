@@ -150,7 +150,7 @@ const TemplateButtonsMap = (
     permissions: [],
   },
   accept_payment: {
-    text: 'Review and Accept Payment',
+    text: 'Review & Confirm Payment',
     onPress: () => {
       if (isWeb()) {
         onButtonPress(ChatActionType.REVIEW_AND_ACCEPT_PAYMENT, props);

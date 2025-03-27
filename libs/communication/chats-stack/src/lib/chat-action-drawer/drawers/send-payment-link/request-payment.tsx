@@ -132,7 +132,7 @@ export const RequestPayment: React.FC<RequestPaymentProps> = ({
   const { customerId } = channel || {};
 
   const onBlur = (val: string) => {
-    if (!isNaN(Number(val))) {
+    if (!isNaN(Number(val)) && Number(val) >= 0) {
       setValue(val);
     } else {
       setValue('');
@@ -193,13 +193,17 @@ export const RequestPayment: React.FC<RequestPaymentProps> = ({
               inputFieldProps={{
                 name: 'Invoice Amount',
                 value: value,
-                onChange: (e) => setValue(e.target.value),
+                onChange: (e) => {
+                  if (e.target.value === '' || !isNaN(Number(e.target.value))) {
+                    setValue(e.target.value);
+                  }
+                },
                 type: 'text',
               }}
               placeholder="Enter"
               required={true}
               onFocus={() => {}}
-              onBlur={(e) => onBlur(e)}
+              onBlur={(e) => onBlur(e.target.value)}
               customZoInputContainerStyle={{ width: 220 }}
               startAdornment={
                 <div>
@@ -222,7 +226,7 @@ export const RequestPayment: React.FC<RequestPaymentProps> = ({
               placeholder="Enter message"
               required={true}
               onFocus={() => {}}
-              onBlur={(e) => onBlur(e)}
+              onBlur={(e) => onBlur(e.target.value)}
               customZoInputContainerStyle={{ width: '100%' }}
             />
 

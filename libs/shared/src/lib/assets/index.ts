@@ -184,7 +184,7 @@ import offer from './svgs/offer.svg';
 import Special from './svgs/Special.svg';
 import Folder from './svgs/folder.svg';
 import NoProducts from './svgs/NoProducts.svg';
-import CheckSvg from './svgs/Check.svg';
+import CheckSvg from './svgs/check-in.svg';
 import ZotokLogo from './svgs/ZoTok_Logo.svg';
 import ZotokCircle from './svgs/ZotokCircle.svg';
 import PlusIcon from './svgs/plusIcon.svg';
@@ -280,7 +280,7 @@ import KebabMenu from './svgs/kebab-menu.svg';
 import ShareIcon from './svgs/share.svg';
 import CloneIcon from './svgs/clone.svg';
 import Copy from './svgs/copy-icon.svg';
-import CheckIcon from './svgs/Check.svg';
+import CheckIcon from './svgs/checkIcon.svg';
 import EditPencilIcon from './svgs/edit.svg';
 import EnableIcon from './svgs/enableIcon.svg';
 import DisableIcon from './svgs/disableIcon.svg';
@@ -288,6 +288,7 @@ import superAdminUpdateIcon from './svgs/adminVector.svg';
 import superAdminRewindIcon from './svgs/Rewind.svg';
 import SampleProductIcon from './svgs/sample-product-icon.svg';
 import ResendIcon from './svgs/resend-black.svg';
+import ResendBlueIcon from './svgs/resend-blue.svg';
 import ResetIcon from './svgs/resend-black.svg';
 import PublishIcon from './svgs/Publish_Send.svg';
 import ZoCoinIcon from './svgs/zo-coin.svg';
@@ -415,7 +416,13 @@ import PriceList from './svgs/price-list.svg';
 import { ReactComponent as External_Link } from './svgs/External_Link.svg';
 import { ReactComponent as link_url } from './svgs/link_url.svg';
 import FileUploadImage from './pngs/file_upload.png';
+import TemplateMangerBackground from './pngs/TemplateManagerBackground.png';
 import CheckWhiteIcon from './svgs/check_white.svg';
+import MinusIconBlack from './svgs/minus-icon-black-new.svg';
+import UploadBlueIcon from './svgs/upload-file-blue.svg';
+import AddIcon from './svgs/add-icon.svg';
+import { ReactComponent as ReplyComp } from './svgs/Reply.svg';
+import { ReactComponent as ListViewComp } from './svgs/list_view.svg';
 
 export const SHARED_PNGS = {
   DefaultSize: DefaultSize,
@@ -433,6 +440,7 @@ export const SHARED_PNGS = {
   BankAvatar,
   QRAvatar,
   FileUploadImage,
+  TemplateMangerBackground,
 };
 
 export const SHARED_SVGS = {
@@ -456,8 +464,11 @@ export const SHARED_SVGS = {
   PencilLarge: PencilLarge,
   GalleryView: GalleryView,
   SearchNew: SearchNew,
+  ReplyComp: ReplyComp,
+  ListViewComp: ListViewComp,
   ZoCoinIcon: ZoCoinIcon,
   ResendIcon: ResendIcon,
+  ResendBlueIcon: ResendBlueIcon,
   ResetIcon: ResetIcon,
   Refresh: Refresh,
   ImgPlaceholder: ImgPlaceholder,
@@ -467,7 +478,6 @@ export const SHARED_SVGS = {
   CloneIcon: CloneIcon,
   ErrorIconRed: ErrorIconRed,
   Copy: Copy,
-  CheckIcon: CheckIcon,
   EditPencilIcon: EditPencilIcon,
   EditPencilIconWhite: EditPencilIconWhite,
   ArrowLeftFC: ArrowLeftFC,
@@ -594,7 +604,6 @@ export const SHARED_SVGS = {
   CheckBoxDefault,
   CheckBoxBlueSVG,
   CheckBoxBlack,
-  CheckSvg,
   EyeSvg,
   blackEyeSvg,
   ChechBoxGreySVG,
@@ -833,4 +842,7 @@ export const SHARED_SVGS = {
   ChatBackground,
   CheckWhiteIcon,
   PriceList,
+  MinusIconBlack,
+  UploadBlueIcon,
+  AddIcon,
 };

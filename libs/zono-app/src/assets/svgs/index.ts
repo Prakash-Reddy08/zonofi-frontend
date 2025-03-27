@@ -240,8 +240,10 @@ import CheckinFailed from './checkin_fail.svg';
 import TripStockIssue from './stock-entry.svg';
 import CustomerGroup from './customer_group.svg';
 import CFAsBlack from './cfas_black.svg';
+import BankIcon from './bank_icon.svg';
 
 export const SVGS = {
+  BankIcon,
   CFAsBlack,
   AddBlackBackground,
   DoubleTickBlue,

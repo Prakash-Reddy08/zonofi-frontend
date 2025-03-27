@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import './footer-component-with-markdown.scss';
 import {
   FooterComponent,
@@ -6,7 +6,7 @@ import {
   ComponentTypeEnum,
   Languages,
 } from '@zonofi/seller-rtk-store';
-import { ZoInputTextArea } from '@zonofi/zo-components';
+import { ZoInputText } from '@zonofi/zo-components';
 
 export const FooterComponentWithMarkdown: React.FC<{
   componentIndex: number;
@@ -42,6 +42,15 @@ export const FooterComponentWithMarkdown: React.FC<{
       })
       .join(' ');
   };
+
+  useEffect(() => {
+    setFooterValue(
+      (foundComponentFooter &&
+        'text' in foundComponentFooter &&
+        foundComponentFooter?.text) ||
+        ''
+    );
+  }, [foundComponentFooter]);
 
   // render part :
   return (
@@ -100,18 +109,17 @@ export const FooterComponentWithMarkdown: React.FC<{
             background: 'transparent',
           }}
         >
-          <ZoInputTextArea
-            // name={'footer-text'}
-            onChange={(e) => {}}
+          <ZoInputText
+            name={'footer-text'}
+            value={footerValue}
             onBlur={(value) => {}}
             disabled={isComponentDisabled || footerValue?.length > 60}
             inputFieldProps={{
               onChange: (e) => {
                 handleTextChange(ComponentTypeEnum.FOOTER, e.target.value);
               },
-              maxLength: 60,
             }}
-            inputTextAreaStyle={{
+            customZoInputContainerStyle={{
               display: 'flex',
               justifyContent: 'flex-start',
               alignSelf: 'stretch',
@@ -121,19 +129,25 @@ export const FooterComponentWithMarkdown: React.FC<{
               fontSize: '14px',
               boxSizing: 'border-box',
             }}
-            placeholder="Ex: Custom Contact Name"
-            // endAdornment={
-            //   <span
-            //     className="primary-font-regular"
-            //     style={{
-            //       display: 'flex',
-            //       alignSelf: 'center',
-            //       fontSize: '14px',
-            //       lineHeight: '20px',
-            //       color: '#8c8c8c',
-            //     }}
-            //   >{`${footerValue?.length || 0}/60`}</span>
-            // }
+            placeholder={`Enter text ${
+              templateLanguage === 'en'
+                ? 'in english'
+                : templateLanguage === 'hi'
+                ? 'in hindi'
+                : ''
+            }`}
+            endAdornment={
+              <span
+                className="primary-font-regular"
+                style={{
+                  display: 'flex',
+                  alignSelf: 'center',
+                  fontSize: '14px',
+                  lineHeight: '20px',
+                  color: '#8c8c8c',
+                }}
+              >{`${footerValue?.length || 0}/60`}</span>
+            }
           />
         </div>
       </div>

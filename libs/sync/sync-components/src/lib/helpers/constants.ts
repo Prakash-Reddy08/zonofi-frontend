@@ -286,6 +286,35 @@ export const tallyInvoicesGroupRequestPayload = `
     </BODY>
 </ENVELOPE>`;
 
+// export const tallyCustomersGroupRequestPayload = `
+// <ENVELOPE>
+//     <HEADER>
+//         <VERSION>1</VERSION>
+//         <TALLYREQUEST>EXPORT</TALLYREQUEST>
+//         <TYPE>COLLECTION</TYPE>
+//         <ID>CustomerGroupsCollection</ID>
+//     </HEADER>
+//     <BODY>
+//         <DESC>
+//             <STATICVARIABLES>
+//                 <SVEXPORTFORMAT>$$SysName:XML</SVEXPORTFORMAT>
+//             </STATICVARIABLES>
+//             <TDL>
+//                 <TDLMESSAGE>
+//                     <COLLECTION NAME="CustomerGroupsCollection" ISMODIFY="No" ISFIXED="No" ISINITIALIZE="No" ISOPTION="No">
+//                         <TYPE>Group</TYPE>
+//                         <FILTER>IsCustomerGroup</FILTER>
+//                         <FETCH>PARENT</FETCH>
+//                     </COLLECTION>
+//                     <SYSTEM TYPE="Formulae" NAME="IsCustomerGroup">
+//                             $PARENT = "Sundry Debtors"  | $NAME = "Sundry Debtors"
+//                     </SYSTEM>
+//                 </TDLMESSAGE>
+//             </TDL>
+//         </DESC>
+//     </BODY>
+// </ENVELOPE>`;
+
 export const tallyCustomersGroupRequestPayload = `
 <ENVELOPE>
     <HEADER>
@@ -303,12 +332,8 @@ export const tallyCustomersGroupRequestPayload = `
                 <TDLMESSAGE>
                     <COLLECTION NAME="CustomerGroupsCollection" ISMODIFY="No" ISFIXED="No" ISINITIALIZE="No" ISOPTION="No">
                         <TYPE>Group</TYPE>
-                        <FILTER>IsCustomerGroup</FILTER>
                         <FETCH>PARENT</FETCH>
                     </COLLECTION>
-                    <SYSTEM TYPE="Formulae" NAME="IsCustomerGroup">
-                            $PARENT = "Sundry Debtors"  | $NAME = "Sundry Debtors"
-                    </SYSTEM>
                 </TDLMESSAGE>
             </TDL>
         </DESC>
@@ -339,9 +364,7 @@ export const getTallySalesOrderInsert = (orders: GetSalesOrderResponse[]) => {
                                     : 'Create'
                                 }">
                                     <DATE>${order?.date}</DATE>   
-                                    <VCHDATE>${
-                                      order?.date
-                                    }</VCHDATE>
+                                    <VCHDATE>${order?.date}</VCHDATE>
                                     <PARTYNAME>${
                                       order?.customerFirmName
                                     }</PARTYNAME>

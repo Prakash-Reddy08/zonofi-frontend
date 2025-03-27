@@ -1,6 +1,7 @@
 import { Autocomplete, TextField } from '@mui/material';
 import {
   Invoice,
+  InvoiceStatusEnum,
   getCurrentChannel,
   getWorkspaceId,
   useAppSelector,
@@ -50,29 +51,36 @@ export const SelectInvoice: React.FC<SelectInvoiceProps> = ({
     listOfInvoices: Invoice[] | SelectedInvoices[]
   ) => {
     let tempPaymentAmount = formData?.amountPaid;
-    let temp = listOfInvoices?.map((invoice) => {
-      let outstandingAmount = invoice?.invoiceAmount - invoice?.paidAmount;
-      let remainingAmount = 0;
-      let adjustedAmount = 0;
-      if (tempPaymentAmount === 0) {
-        adjustedAmount = 0;
-        remainingAmount = outstandingAmount;
-      } else if (outstandingAmount <= tempPaymentAmount) {
-        remainingAmount = 0;
-        adjustedAmount = outstandingAmount - remainingAmount;
-        tempPaymentAmount = tempPaymentAmount - adjustedAmount;
-      } else if (outstandingAmount > tempPaymentAmount) {
-        remainingAmount = outstandingAmount - tempPaymentAmount;
-        adjustedAmount = outstandingAmount - remainingAmount;
-        tempPaymentAmount = tempPaymentAmount - adjustedAmount;
-      }
-      return {
-        ...invoice,
-        outstandingAmount,
-        remainingAmount,
-        adjustedAmount,
-      };
-    });
+    let temp = listOfInvoices
+      ?.filter(
+        (i) =>
+          ![InvoiceStatusEnum.PAID, InvoiceStatusEnum.CANCELLED].includes(
+            i?.invoiceStatus as InvoiceStatusEnum
+          )
+      )
+      ?.map((invoice) => {
+        let outstandingAmount = invoice?.invoiceAmount - invoice?.paidAmount;
+        let remainingAmount = 0;
+        let adjustedAmount = 0;
+        if (tempPaymentAmount === 0) {
+          adjustedAmount = 0;
+          remainingAmount = outstandingAmount;
+        } else if (outstandingAmount <= tempPaymentAmount) {
+          remainingAmount = 0;
+          adjustedAmount = outstandingAmount - remainingAmount;
+          tempPaymentAmount = tempPaymentAmount - adjustedAmount;
+        } else if (outstandingAmount > tempPaymentAmount) {
+          remainingAmount = outstandingAmount - tempPaymentAmount;
+          adjustedAmount = outstandingAmount - remainingAmount;
+          tempPaymentAmount = tempPaymentAmount - adjustedAmount;
+        }
+        return {
+          ...invoice,
+          outstandingAmount,
+          remainingAmount,
+          adjustedAmount,
+        };
+      });
     setSelectedInvoices([...temp]);
   };
 
@@ -124,7 +132,13 @@ export const SelectInvoice: React.FC<SelectInvoiceProps> = ({
             getOptionLabel={(option) => option?.docNumber}
             loading={listInvoicesAPIResponse?.isFetching}
             renderOption={(props, option, { selected }) => {
-              console.log('selected: ', selected);
+              let isDisabled = false;
+              if (
+                option?.invoiceStatus === InvoiceStatusEnum.PAID ||
+                option?.invoiceStatus === InvoiceStatusEnum.CANCELLED
+              ) {
+                isDisabled = true;
+              }
               return (
                 <li
                   {...props}
@@ -134,6 +148,7 @@ export const SelectInvoice: React.FC<SelectInvoiceProps> = ({
                     alignItems: 'flex-start',
                     padding: 15,
                     cursor: 'pointer',
+                    opacity: isDisabled ? 0.4 : 1,
                   }}
                 >
                   <div className="payment-details-body-content primary-font-regular">
@@ -210,9 +225,14 @@ export const SelectInvoice: React.FC<SelectInvoiceProps> = ({
                 <div className="payment-details-invoice-section-invoice">
                   <img src={SVGS.Invoice} />
                   <div>
-                    <span className="font-primary-semibold seller-font-size-regular">
-                      {invoice?.docNumber}
-                    </span>
+                    <div className="payment-details-invoice-section-invoice-details">
+                      <span className="font-primary-semibold seller-font-size-regular">
+                        {invoice?.docNumber}
+                      </span>
+                      <InvoiceStatusTags
+                        invoiceStatus={invoice?.invoiceStatus}
+                      />
+                    </div>
                     <div className="payment-details-invoice-section-invoice-info seller-font-size-regular">
                       <span>
                         Due: {moment(invoice?.dueDate).format('DD MMM YYYY')}
@@ -227,7 +247,7 @@ export const SelectInvoice: React.FC<SelectInvoiceProps> = ({
                     </div>
                   </div>
                 </div>
-                {!viewMode && (
+                {false && (
                   <div className="payment-details-invoice-section-summary  seller-font-size-small">
                     <span>
                       Outstanding Amount:{' '}

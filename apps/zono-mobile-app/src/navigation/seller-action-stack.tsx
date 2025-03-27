@@ -2,14 +2,11 @@ import React from 'react';
 import {
   AddProductScreen,
   CollectPaymentScreen,
-  CreateNewCampaignScreen,
   DispatchDetailsScreen,
   ListScreen,
   ListSearchScreen,
   OrderProcessScreen,
-  PaymentAddQRScreen,
   PaymentConfirmationScreen,
-  PaymentFromInvoicesScreen,
   PaymentRequestScreen,
   PreviewScreen,
   PriceListScreen,
@@ -37,14 +34,6 @@ export const SellerActionStack: React.FC<SellerActionStackProps> = () => {
         name={ZONOAPPROUTES.PAYMENT_REQUEST_SCREEN}
         component={PaymentRequestScreen}
       />
-      <Stack.Screen
-        name={ZONOAPPROUTES.PAYMENT_ADD_QR_SCREEN}
-        component={PaymentAddQRScreen}
-      />
-      <Stack.Screen
-        name={ZONOAPPROUTES.PAYMENT_FROM_INVOICES_SCREEN}
-        component={PaymentFromInvoicesScreen}
-      />
       <Stack.Screen name={ZONOAPPROUTES.LIST_SCREEN} component={ListScreen} />
       <Stack.Screen
         name={ZONOAPPROUTES.PREVIEW_SCREEN}
@@ -66,10 +55,6 @@ export const SellerActionStack: React.FC<SellerActionStackProps> = () => {
       <Stack.Screen
         name={ZONOAPPROUTES.SEND_CAMPAIGN_LIST_SCREEN}
         component={SendCampaignListScreen}
-      />
-      <Stack.Screen
-        name={ZONOAPPROUTES.CREATE_NEW_CAMPAIGN__SCREEN}
-        component={CreateNewCampaignScreen}
       />
       <Stack.Screen
         name={ZONOAPPROUTES.COLLECT_PAYMENT_SCREEN}

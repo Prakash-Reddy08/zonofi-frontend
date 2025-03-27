@@ -610,6 +610,7 @@ export type BulkCfaCoulmnkey =
   | 'cfaCode'
   | 'mobileNumber'
   | 'email'
+  | 'priceListCode'
   | 'pinCode'
   | 'state'
   | 'city'
@@ -796,7 +797,7 @@ export type UploadOrderDetailsColumnKey =
 export type CustomerPaymentsColumnKey =
   | 'paymentDate'
   | 'paymentId'
-  | 'typeOfPayment'
+  // | 'typeOfPayment'
   | 'amount'
   | 'status'
   | 'docType';

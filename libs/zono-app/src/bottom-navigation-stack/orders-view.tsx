@@ -37,12 +37,10 @@ import {
 } from '../constants';
 import { usePagination } from '../helpers';
 import { colors, globalStyles } from '../styles';
-import { DateRangeInString } from '../types';
 import { LatestOrderCard } from './latest-order-card';
 import { getSelectedFilterIds } from '../smart-filter';
 
 interface OrdersViewProps {
-  dateRange: DateRangeInString;
   paddingTop?: number;
   setDatesChanged?: (val: boolean) => void;
   datesChanged?: boolean;

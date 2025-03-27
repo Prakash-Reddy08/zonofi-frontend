@@ -89,7 +89,7 @@ interface CustomerListProps {
   isCfaReturnsToManualOrUploadReturnFlow?: boolean;
   setOpenSelectionModal?: (value: boolean) => void;
   setCreateReturnType?: (value: string) => void;
-  onClickEdit?: (id: number) => any;
+  onClickEdit?: (id: any, customerCode: string) => any;
   assignActionHandler?: (assignedTeamMember: AssignedTeamMember) => void;
   setBulkInvite?: React.Dispatch<React.SetStateAction<boolean>>;
   setAssignSegments?: React.Dispatch<React.SetStateAction<boolean>>;
@@ -361,11 +361,12 @@ export const CustomersData: React.FC<CustomerListProps> = ({
     );
   };
 
-  const renderAddFirmName = (id: any) => {
+  const renderAddFirmName = (id: any, customerCode: string) => {
     return (
       <TouchableOpacity
         onPress={() => {
-          onClickEdit && onClickEdit(id);
+          console.log(customerCode);
+          onClickEdit && onClickEdit(id, customerCode);
         }}
       >
         <View
@@ -534,7 +535,7 @@ export const CustomersData: React.FC<CustomerListProps> = ({
                   !_.isEmpty(item?.companyName) &&
                   !_.isNull(item?.companyName)
                     ? item?.companyName
-                    : renderAddFirmName(item?.id),
+                    : renderAddFirmName(item?.id, item?.distributorCode),
                 customerName: item?.name || 'N/A',
                 mobileNumber: item?.phone || '+91 XXXXX XXXXX',
                 address: item?.address || 'Address not available',
@@ -764,7 +765,9 @@ export const CustomersData: React.FC<CustomerListProps> = ({
             });
             setOpenShareLinkModal(true);
           },
-          onClickEdit: onClickEdit,
+          onClickEdit: () =>
+            onClickEdit &&
+            onClickEdit(item?.id ?? '', item?.distributorCode ?? ''),
         },
         cfaAction: [
           {
