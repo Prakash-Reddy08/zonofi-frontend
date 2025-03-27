@@ -35,7 +35,7 @@ export const TallyAPIVoucherProducts = async ({
     workspaceId,
   });
 
-  console.log('voucherProductsResponse: ', voucherProductsResponse);
+  // console.log('voucherProductsResponse: ', voucherProductsResponse);
 
   return { voucherProductsResponse };
 };
