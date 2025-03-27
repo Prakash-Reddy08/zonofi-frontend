@@ -106,3 +106,7 @@ export interface UpiIdEditingDetails {
   phoneNumber?: string;
   isBeneficiaryVerified?: boolean;
 }
+
+export type PaymentMethodType =
+  | ({ type: 'upi' } & GetAccountsReponse['upiAccounts'][number])
+  | ({ type: 'bank' } & GetAccountsReponse['bankAccounts'][number]);

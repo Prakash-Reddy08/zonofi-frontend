@@ -49,16 +49,38 @@
 
       &-header {
         display: flex;
-        flex-direction: column;
-        padding: 15px 18px;
         padding-bottom: 0;
+        padding: 16px 16px 0px 16px;
+        justify-content: space-between;
 
-        .heading {
-          color: #000000;
+        &-left {
+          display: flex;
+          flex-direction: column;
+
+          .heading {
+            color: #000000;
+          }
+
+          .sub-heading {
+            color: #454545;
+          }
         }
 
-        .sub-heading {
-          color: #454545;
+        &-right {
+          padding: 6px 12px;
+          gap: 8px;
+          display: flex;
+          background-color: #ebf6fd;
+          border-radius: 4px;
+          width: 111px;
+          color: #32a7e8;
+          align-items: center;
+          justify-content: center;
+          cursor: pointer;
+
+          &:hover {
+            background-color: #d2edfd;
+          }
         }
       }
 
@@ -166,6 +188,11 @@
   &-invoice {
     display: flex;
     gap: 10px;
+
+    &-details {
+      display: flex;
+      gap: 10px;
+    }
   }
 
   &-invoice-info {

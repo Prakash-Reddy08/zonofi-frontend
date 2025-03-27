@@ -104,8 +104,8 @@ export const useSendPaymentRequest = (props: SendPaymentRequestProps) => {
   const currentChannel = useAppSelector(getCurrentChannel);
   const [selectedQrDetails, setSelectedQrDetails] = useState({
     qrCodeUrl: '',
-    upiName: '' ,
-  })
+    upiName: '',
+  });
   const { open } = actionDrawer;
 
   const [toastMsg, setToastMsg] = useState<TostMsg>({
@@ -121,8 +121,8 @@ export const useSendPaymentRequest = (props: SendPaymentRequestProps) => {
   const [deleteBankAccountReq, deleteBankAccountRes] =
     useLazyDeleteBankAccountQuery();
   const [deleteUpiIdReq, deleteUpiIdRes] = useLazyDeleteUpiIdQuery();
-  
-  const [openQrCodeModal, setOpenQrCodeModal] = useState(false)
+
+  const [openQrCodeModal, setOpenQrCodeModal] = useState(false);
 
   const { type } = currentChannelRes || {};
   const isIssue = type === ChannelTypeEnum.ISSUETHREAD;
@@ -159,7 +159,7 @@ export const useSendPaymentRequest = (props: SendPaymentRequestProps) => {
       id: x?.id,
       name: x?.upiAccountHolderName,
       upiId: x?.upiId,
-      qrCodeUrl: x?.qrCodeUrl
+      qrCodeUrl: x?.qrCodeUrl,
     })) || [];
 
   // Extracting Bank Accounts
@@ -258,12 +258,21 @@ export const useSendPaymentRequest = (props: SendPaymentRequestProps) => {
       type: 'PaymentRequest',
       intent: 'PaymentRequest',
       conversation: {
-        id: currentChannel?.customerId || customerDetails?.customerId || uuidv4(),
+        id:
+          customerDetails?.customerId ||
+          currentChannel?.customerInfo?.id ||
+          currentChannel?.customerId ||
+          uuidv4(),
       },
       ...(currentChannel?.id ? { channelId: currentChannel?.id } : {}),
-      ...(currentChannel?.customerId || customerDetails?.customerId
+      ...(currentChannel?.customerId ||
+      customerDetails?.customerId ||
+      currentChannel?.customerInfo?.id
         ? {
-            inviteId: customerDetails?.customerId || currentChannel?.customerId,
+            inviteId:
+              customerDetails?.customerId ||
+              currentChannel?.customerInfo?.id ||
+              currentChannel?.customerId,
           }
         : {}),
       workspaceId: workspaceId,
@@ -281,7 +290,13 @@ export const useSendPaymentRequest = (props: SendPaymentRequestProps) => {
         note,
       },
     };
-    onPublishMessage(MessageType.PAYMENT, data, 'Payment Request', true, onCloseActionDrawer);
+    onPublishMessage(
+      MessageType.PAYMENT,
+      data,
+      'Payment Request',
+      true,
+      onCloseActionDrawer
+    );
   };
 
   const tabs = [
@@ -332,12 +347,12 @@ export const useSendPaymentRequest = (props: SendPaymentRequestProps) => {
       text: 'View',
       icon: SHARED_SVGS.blackEyeSvg,
       onClick: (id) => {
-        setOpenQrCodeModal(true)
-        const selectedUpi = upiAccounts?.find((x) => x?.id === id)
+        setOpenQrCodeModal(true);
+        const selectedUpi = upiAccounts?.find((x) => x?.id === id);
         setSelectedQrDetails({
           upiName: selectedUpi?.name ?? '',
-          qrCodeUrl: selectedUpi?.qrCodeUrl ?? ''
-        })
+          qrCodeUrl: selectedUpi?.qrCodeUrl ?? '',
+        });
       },
     },
     {
@@ -434,8 +449,8 @@ export const useSendPaymentRequest = (props: SendPaymentRequestProps) => {
     setFromInvoices,
     setEditDetails,
     editDetails,
-    openQrCodeModal, 
+    openQrCodeModal,
     setOpenQrCodeModal,
-    selectedQrDetails
+    selectedQrDetails,
   };
 };

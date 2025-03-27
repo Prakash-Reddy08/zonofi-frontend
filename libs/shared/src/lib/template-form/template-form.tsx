@@ -13,6 +13,10 @@ import {
   getTemplateComponents,
   TemplateCategory,
   Languages,
+  ButtonType,
+  ButtonTypeEnum,
+  ButtonURLSubTypeEnum,
+  ButtonURLSubTypeDisplayText,
 } from '@zonofi/seller-rtk-store';
 import { ZoInputText, ZoSelect } from '@zonofi/zo-components';
 import { SHARED_SVGS } from '../assets';
@@ -59,57 +63,6 @@ enum ComponentTypeEnum {
   HEADER = 'HEADER',
   FOOTER = 'FOOTER',
   BUTTONS = 'BUTTONS',
-}
-
-enum ButtonTypeEnum {
-  URL = 'URL',
-  FLOW = 'FLOW',
-  QUICK_REPLY = 'QUICK_REPLY',
-}
-
-// New enum for URL button subtypes
-enum ButtonURLSubTypeEnum {
-  VIEW_CATALOGUE = 'view_catalogue',
-  VIEW_PRODUCT = 'view_product',
-  VIEW_ORDER = 'view_order',
-  VIEW_CAMPAIGN = 'view_campaign',
-  REORDER = 'reorder',
-  CUSTOM_URL = 'custom_url',
-}
-
-// Mapping from subtype to display text
-const ButtonURLSubTypeDisplayText: Record<ButtonURLSubTypeEnum, string> = {
-  [ButtonURLSubTypeEnum.VIEW_CATALOGUE]: 'View Catalogue',
-  [ButtonURLSubTypeEnum.VIEW_PRODUCT]: 'View Product',
-  [ButtonURLSubTypeEnum.VIEW_ORDER]: 'View Order',
-  [ButtonURLSubTypeEnum.VIEW_CAMPAIGN]: 'View Campaign',
-  [ButtonURLSubTypeEnum.REORDER]: 'Reorder',
-  [ButtonURLSubTypeEnum.CUSTOM_URL]: 'Custom URL',
-};
-
-// Mapping from subtype to URL template
-// These URLs use variables in {{variable_name}} format
-const ButtonURLSubTypeURLTemplate: Record<ButtonURLSubTypeEnum, string> = {
-  [ButtonURLSubTypeEnum.VIEW_CATALOGUE]:
-    'app-qa.zono.digital/{{view_catalogue}}',
-  [ButtonURLSubTypeEnum.VIEW_PRODUCT]: 'app-qa.zono.digital/{{view_product}}',
-  [ButtonURLSubTypeEnum.VIEW_ORDER]: 'app-qa.zono.digital/{{view_order}}',
-  [ButtonURLSubTypeEnum.VIEW_CAMPAIGN]: 'app-qa.zono.digital/{{view_campaign}}',
-  [ButtonURLSubTypeEnum.REORDER]: 'app-qa.zono.digital/{{reorder}}',
-  [ButtonURLSubTypeEnum.CUSTOM_URL]: '', // Empty for custom URL as it will be provided by user
-};
-
-interface ButtonType {
-  type: ButtonTypeEnum;
-  text: string;
-  url?: string;
-  example?: string[];
-
-  // For internal use
-  _metadata?: {
-    urlSubType?: ButtonURLSubTypeEnum;
-    isExpanded?: boolean;
-  };
 }
 
 interface BodyComponent {
@@ -252,13 +205,13 @@ export const TemplateForm: React.FC<TemplateFormProps> = ({
     const newButton: ButtonType = {
       type: btnType,
       text: text,
-      ...(btnType === ButtonTypeEnum.URL && { url }),
+      url: url,
       example:
         urlSubType && urlSubType !== ButtonURLSubTypeEnum.CUSTOM_URL
           ? [`{{${urlSubType}}`]
           : [],
       _metadata: {
-        urlSubType,
+        ...(urlSubType && { urlSubType: urlSubType }),
         isExpanded: true,
       },
     };
@@ -611,13 +564,13 @@ export const TemplateForm: React.FC<TemplateFormProps> = ({
   useEffect(() => {
     const buttonsComponent = components.find(
       (c) => c.type === ComponentTypeEnum.BUTTONS
-    ) as ButtonsComponent | undefined;
+    ) as ButtonsComponent;
 
     // Generate temporary IDs for existing buttons
     const itemsWithIds =
-      buttonsComponent?.buttons.map((b) => ({
+      buttonsComponent?.buttons.map((b, idx) => ({
         ...b,
-        id: crypto.randomUUID(),
+        id: `${b?.text}-${idx}`,
       })) || [];
 
     setDraggableItems(itemsWithIds);
@@ -714,6 +667,15 @@ export const TemplateForm: React.FC<TemplateFormProps> = ({
   }, [headerMedia]);
 
   useEffect(() => {
+    setDraggableItems(
+      (foundComponentButtons &&
+        'buttons' in foundComponentButtons &&
+        foundComponentButtons?.buttons) ||
+        []
+    );
+  }, [foundComponentButtons]);
+
+  useEffect(() => {
     console.log('newTest', templateDetails);
     if (
       screen !== 'add' &&
@@ -803,7 +765,14 @@ export const TemplateForm: React.FC<TemplateFormProps> = ({
                   type: button?.type,
                   text: button?.text,
                   ...(button?.type === ButtonTypeEnum.URL && {
-                    url: 'https://app.zono.money/{{1}}',
+                    url: !Object.values(ButtonURLSubTypeDisplayText)
+                      ?.filter(
+                        (btnTextPredefined) =>
+                          btnTextPredefined !== 'Custom URL'
+                      )
+                      ?.includes(button?.text)
+                      ? button?.url
+                      : 'https://app.zono.money/{{1}}',
                   }),
                   ...(button?.type !== ButtonTypeEnum.QUICK_REPLY && {
                     example: [button?.example?.[0] || ''],

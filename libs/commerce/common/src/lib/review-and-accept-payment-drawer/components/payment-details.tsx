@@ -16,6 +16,7 @@ interface PaymentDetailsProps {
   viewMode: boolean;
   fieldPaymentModeMapping?: any;
   isImageParsing?: boolean;
+  parseImage?: () => void;
 }
 
 export const PaymentDetails: React.FC<PaymentDetailsProps> = ({
@@ -24,16 +25,23 @@ export const PaymentDetails: React.FC<PaymentDetailsProps> = ({
   viewMode,
   fieldPaymentModeMapping,
   isImageParsing,
+  parseImage,
 }) => {
   return (
     <div className="payment-details">
       <div className="payment-details-header">
-        <span className="primary-font-semibold seller-font-size-medium heading">
-          Payment Details
-        </span>
-        <span className="primary-font-regular seller-font-size-regular sub-heading">
-          The information below is pre-populated from the uploaded image
-        </span>
+        <div className="payment-details-header-left">
+          <span className="primary-font-semibold seller-font-size-medium heading">
+            Payment Details
+          </span>
+          <span className="primary-font-regular seller-font-size-regular sub-heading">
+            The information below is pre-populated from the uploaded image
+          </span>
+        </div>
+        <div className="payment-details-header-right" onClick={parseImage}>
+          <img src={SHARED_SVGS.ResendBlueIcon} alt="" />
+          <span className="primary-font-regular">Parse Again</span>
+        </div>
       </div>
       <div className="payment-details-body">
         {viewMode ? (
@@ -117,6 +125,11 @@ export const PaymentDetails: React.FC<PaymentDetailsProps> = ({
               }
               onSelectValue={(e) => onUpdateValue('paymentMode', e)}
               placeholder={'Cash'}
+              customZoContainerStyle={{
+                display: 'flex',
+                flexDirection: 'column',
+                gap: '4px',
+              }}
             />
             <div className="payment-details-body-section">
               <ZoDateTimePicker
@@ -132,10 +145,10 @@ export const PaymentDetails: React.FC<PaymentDetailsProps> = ({
                 title="Amount"
                 onBlur={(val) => onUpdateValue('amountPaid', val)}
                 defaultValue="0"
-                value={formData?.amountPaid}
+                value={getFormattedAmount(formData?.amountPaid)}
                 required={true}
                 placeholder="4000"
-                startAdornment={<span style={{ fontSize: '16px' }}>₹</span>}
+                // startAdornment={<span style={{ fontSize: '16px' }}>₹</span>}
               />
             </div>
             {fieldPaymentModeMapping[
@@ -157,7 +170,7 @@ export const PaymentDetails: React.FC<PaymentDetailsProps> = ({
                         type: 'text',
                       }}
                       placeholder="Enter"
-                      required={true}
+                      required={item?.fieldName !== 'Narration'}
                       onFocus={() => {}}
                       onBlur={() => {}}
                     />
@@ -178,7 +191,7 @@ export const PaymentDetails: React.FC<PaymentDetailsProps> = ({
                           type: 'text',
                         }}
                         placeholder="Enter"
-                        required={true}
+                        required={item?.fieldName !== 'Narration'}
                         onFocus={() => {}}
                         onBlur={() => {}}
                       />
@@ -188,36 +201,6 @@ export const PaymentDetails: React.FC<PaymentDetailsProps> = ({
               }
               return acc;
             }, [])}
-
-            {/* <div className="payment-details-body-section">
-              <ZoInputText
-                name="upi"
-                title="UPI ID"
-                onBlur={(val) => onUpdateValue('upiId', val)}
-                defaultValue="0"
-                value={formData?.upiId}
-                required={true}
-                placeholder="krishnamart@ybl"
-              />
-              <ZoInputText
-                name="utr"
-                title="UTR No."
-                onBlur={(val) => onUpdateValue('paymentRefCode', val)}
-                defaultValue="0"
-                value={formData?.bankReference}
-                required={true}
-                placeholder="TS32734829423442332"
-              />
-            </div> */}
-            {/* <ZoInputText
-              name="narration"
-              title="Narration"
-              onBlur={(val) => onUpdateValue('narration', val)}
-              defaultValue=""
-              value={formData?.narration}
-              placeholder="Enter"
-              required={false}
-            /> */}
           </>
         )}
       </div>

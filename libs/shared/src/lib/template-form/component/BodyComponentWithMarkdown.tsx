@@ -130,16 +130,16 @@ export const BodyComponentWithMarkdown: React.FC<{
 
     switch (format) {
       case 'bold':
-        formattedText = `**${selectedText}**`;
-        cursorOffset = 2;
-        break;
-      case 'italic':
         formattedText = `*${selectedText}*`;
         cursorOffset = 1;
         break;
+      case 'italic':
+        formattedText = `_${selectedText}_`;
+        cursorOffset = 1;
+        break;
       case 'strikethrough':
-        formattedText = `~~${selectedText}~~`;
-        cursorOffset = 2;
+        formattedText = `~${selectedText}~`;
+        cursorOffset = 1;
         break;
       default:
         return;
@@ -654,6 +654,15 @@ export const BodyComponentWithMarkdown: React.FC<{
     textAreaRef?.current?.scrollHeight,
     hightlighterDivRef?.current?.scrollHeight,
   ]);
+
+  useEffect(() => {
+    console.log('markdown Value : ', markdownValue);
+    setMarkdownValue(
+      foundComponentBody && 'text' in foundComponentBody
+        ? foundComponentBody.text
+        : ''
+    );
+  }, [foundComponentBody]);
 
   // render part :
   return (

@@ -288,6 +288,7 @@ import superAdminUpdateIcon from './svgs/adminVector.svg';
 import superAdminRewindIcon from './svgs/Rewind.svg';
 import SampleProductIcon from './svgs/sample-product-icon.svg';
 import ResendIcon from './svgs/resend-black.svg';
+import ResendBlueIcon from './svgs/resend-blue.svg';
 import ResetIcon from './svgs/resend-black.svg';
 import PublishIcon from './svgs/Publish_Send.svg';
 import ZoCoinIcon from './svgs/zo-coin.svg';
@@ -417,6 +418,8 @@ import { ReactComponent as link_url } from './svgs/link_url.svg';
 import FileUploadImage from './pngs/file_upload.png';
 import TemplateMangerBackground from './pngs/TemplateManagerBackground.png';
 import CheckWhiteIcon from './svgs/check_white.svg';
+import { ReactComponent as ReplyComp } from './svgs/Reply.svg';
+import { ReactComponent as ListViewComp } from './svgs/list_view.svg';
 
 export const SHARED_PNGS = {
   DefaultSize: DefaultSize,
@@ -458,8 +461,11 @@ export const SHARED_SVGS = {
   PencilLarge: PencilLarge,
   GalleryView: GalleryView,
   SearchNew: SearchNew,
+  ReplyComp: ReplyComp,
+  ListViewComp: ListViewComp,
   ZoCoinIcon: ZoCoinIcon,
   ResendIcon: ResendIcon,
+  ResendBlueIcon: ResendBlueIcon,
   ResetIcon: ResetIcon,
   Refresh: Refresh,
   ImgPlaceholder: ImgPlaceholder,
