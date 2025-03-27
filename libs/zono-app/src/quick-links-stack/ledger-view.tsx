@@ -5,6 +5,7 @@ import {
   PartyAccountBook,
   getMobileAppliedFilterByScreen,
   getSelectedPrincipalAccount,
+  getWorkspaceId,
   store,
   useAppSelector,
   useGetCustomerLedgerMutation,
@@ -25,6 +26,7 @@ import { ACTUAL_HEIGHT, ACTUAL_WIDTH, Strings } from '../constants';
 import { usePagination } from '../helpers';
 import { getSelectedFilterIds } from '../smart-filter';
 import { LedgerInfoCard } from './ledger-info-card';
+import { DateRangeInString } from '../types';
 
 interface LedgerViewProps {
   paddingTop?: number;
@@ -34,6 +36,7 @@ interface LedgerViewProps {
   chipsRequired?: boolean;
   screen?: string;
   onLedgerListUpdate?: (ledgerList: PartyAccountBook[]) => void;
+  dateRange?: DateRangeInString;
 }
 
 export const LedgerView: React.FC<LedgerViewProps> = ({
@@ -43,6 +46,7 @@ export const LedgerView: React.FC<LedgerViewProps> = ({
   containerStyle,
   screen = '',
   onLedgerListUpdate = () => {},
+  dateRange: externalDateRange,
 }) => {
   const [refreshing, setRefreshing] = React.useState(false);
 
@@ -55,6 +59,7 @@ export const LedgerView: React.FC<LedgerViewProps> = ({
 
   const { paginate, config, pageNo, nextPage, resetPageNo } = usePagination();
   const [lastPageNo, setLastPageNo] = useState(null);
+  const workspaceId = useAppSelector(getWorkspaceId);
   const [fetchLedgerApi, fetchLedgerResponse] = useGetCustomerLedgerMutation();
   const [fetchPaymentDetails, paymentDetailsResponse] =
     useLazyGetIndividualPaymentsQuery();
@@ -63,7 +68,10 @@ export const LedgerView: React.FC<LedgerViewProps> = ({
   const appliedFilters = useAppSelector(
     getMobileAppliedFilterByScreen(MobileSiftScreen.LEDGER)
   );
-  const dateRange = appliedFilters?.dateRange;
+  const dateRange = useMemo(
+    () => externalDateRange ?? appliedFilters?.dateRange,
+    [appliedFilters?.dateRange, externalDateRange]
+  );
   const sortField = appliedFilters?.sortFilter;
 
   const [ledgerList, setLedgerList] = useState<PartyAccountBook[]>([]);
@@ -77,21 +85,24 @@ export const LedgerView: React.FC<LedgerViewProps> = ({
     const transactionTypeIds =
       getSelectedFilterIds(appliedFilters, ListFilterKeys.LedgerTransaction) ||
       [];
-    fetchLedgerApi({
-      sellerWorkspaceId: selectedPrincipal?.principalWorkspaceId,
-      inviteId: selectedPrincipal?.inviteId,
-      startDate: moment(dateRange?.startDate).format('YYYY-MM-DD'),
-      endDate: moment(dateRange?.endDate).format('YYYY-MM-DD'),
-      filter: !isEmpty(transactionTypeIds)
-        ? JSON.stringify({
-            transactionType: transactionTypeIds,
-          })
-        : '',
-      pageNo: pageNo,
-      pageSize: 20,
-      sortBy: '',
-      sortDirection: 'DESC',
-    });
+    if (selectedPrincipal?.inviteId) {
+      fetchLedgerApi({
+        sellerWorkspaceId:
+          selectedPrincipal?.principalWorkspaceId || workspaceId,
+        inviteId: selectedPrincipal?.inviteId,
+        startDate: moment(dateRange?.startDate).format('YYYY-MM-DD'),
+        endDate: moment(dateRange?.endDate).format('YYYY-MM-DD'),
+        filter: !isEmpty(transactionTypeIds)
+          ? JSON.stringify({
+              transactionType: transactionTypeIds,
+            })
+          : '',
+        pageNo: pageNo,
+        pageSize: 20,
+        sortBy: '',
+        sortDirection: 'DESC',
+      });
+    }
   }, [dateRange, appliedFilters, pageNo]);
 
   useEffect(() => {

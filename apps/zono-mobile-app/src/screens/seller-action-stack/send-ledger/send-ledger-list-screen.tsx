@@ -129,7 +129,7 @@ export const SendLedgerScreen: React.FC<
       <TopHeader
         headerText={Strings.SEND_LEDGER}
         onGoBack={navigation.canGoBack() && navigation.goBack}
-        subHeaderText={`${Strings.THREADS} / ${channel.channelName}`}
+        subHeaderText={`${Strings.THREADS} / ${channel?.channelName}`}
         subHeaderTextWidth={ACTUAL_WIDTH * 0.7}
         truncateText={false}
       />
