@@ -1394,11 +1394,11 @@ export default class App {
       }
     }
     
-    function initializeCronJobs(frequencyInHours: number) {
+    function initializeCronJobs(frequencyInMinutes: number) {
       try {
-        const cronExpression = `0 */${frequencyInHours} * * *`;
+        const cronExpression = `*/${frequencyInMinutes} * * * *`;
         console.log(
-          `Initializing cron job with frequency: ${frequencyInHours} Hours for Tally`
+          `Initializing cron job with frequency: ${frequencyInMinutes} Minutes for Tally`
         );
     
         // Stop existing cron job before scheduling a new one
@@ -1418,7 +1418,7 @@ export default class App {
               `Cron job executed at (IST): ${nowIST} | Execution count: ${executionCount}`
             );
             console.log(
-              `Cron job triggered every ${frequencyInHours} Hours for Tally`
+              `Cron job triggered every ${frequencyInMinutes} Minutes for Tally`
             );
     
             isCronRunning = true;
@@ -1485,9 +1485,9 @@ export default class App {
       }
     }
     
-    function setupTallySalesOrderCronJob(frequencyInHours: number) {
+    function setupTallySalesOrderCronJob(frequencyInMinutes: number) {
       try {
-        const cronExpression = `0 */${frequencyInHours} * * *`;
+        const cronExpression = `*/${frequencyInMinutes} * * * *`;
     
         if (currentCronJobTallySalesOrder) {
           console.log(
@@ -1501,7 +1501,7 @@ export default class App {
           cronExpression,
           () => {
             console.log(
-              `Cron job executed at: ${getCurrentISTTime()} | Every ${frequencyInHours} Hours for Tally Sales Order`
+              `Cron job executed at: ${getCurrentISTTime()} | Every ${frequencyInMinutes} Minutes for Tally Sales Order`
             );
             triggerTallySalesOrderSync();
           },
