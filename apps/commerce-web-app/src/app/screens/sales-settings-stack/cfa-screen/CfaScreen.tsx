@@ -386,12 +386,12 @@ export const CfaScreen: React.FC = () => {
     );
   };
 
-  const onClickEdit = (selectedCFAId: string) => {
+  const onClickEdit = async (selectedCFAId: string) => {
     setIsOpenDrawer({
       open: true,
       type: 'edit',
     });
-    cfaDetailsAPI({ cfaId: selectedCFAId, workspaceId: workspaceId });
+    await cfaDetailsAPI({ cfaId: selectedCFAId, workspaceId: workspaceId });
   };
 
   const isUserPermittedToCreateCFAs = useGetIsUserPermitted(['cfa_write']);

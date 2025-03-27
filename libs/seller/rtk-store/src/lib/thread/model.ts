@@ -233,8 +233,11 @@ export enum IssueStatus {
 export interface GetThreadFiltersRequest {
   workspaceId: string;
   body: {
-    channelType: string;
-    status?: Record<string, string[]>;
+    
+    filter: {
+      channelType: string;
+      status?: Record<string, string[]>;
+    };
   };
   params: {
     sellerWorkspaceId: string;
@@ -297,14 +300,16 @@ export interface ApplyThreadsFilterRequest {
 }
 
 export interface ApplyThreadsFilterBodyRequest {
-  channelType: string;
-  teamMemberIds?: string[];
-  divisionIds?: string[];
-  cfaIds?: string[];
-  status?: ApplyThreadsFilterStatusRequest;
-  customers?: string[];
-  routes?: string[];
-  customerSegment?: string[];
+  filter: {
+    channelType: string;
+    teamMemberIds?: string[];
+    divisionIds?: string[];
+    cfaIds?: string[];
+    status?: ApplyThreadsFilterStatusRequest;
+    customers?: string[];
+    routes?: string[];
+    customerSegment?: string[];
+  };
 }
 
 export interface ApplyThreadsFilterStatusRequest {
@@ -327,21 +332,22 @@ export interface ApplyThreadsFilterResponse {
 }
 
 export interface ThreadsFitlers {
-  transactionStatus: {
-    campaign: string[];
-    dispatch: string[];
-    invoice: string[];
-    order: string[];
-    payment: string[];
-    priceList: string[];
-  };
+  transactionStatus: Record<string, string[]>;
+
+    // campaign: string[];
+    // dispatch: string[];
+    // invoice: string[];
+    // order: string[];
+    // payment: string[];
+    // priceList: string[];
+  // };
 
   teamMember: string[];
   customer: string[];
   cfaList: string[];
   divisionList: string[];
   issueThreadTransaction: string[];
-  filteredChannels: string[];
+  filteredChannels: string[] | null;
   routes: string[];
   customerSegment: string[];
   others: {
@@ -368,12 +374,12 @@ export interface FilterFolder {
 
 export const threadsFiltersInitialState = {
   transactionStatus: {
-    campaign: [],
-    dispatch: [],
-    invoice: [],
-    order: [],
-    payment: [],
-    priceList: [],
+    // campaign: [],
+    // dispatch: [],
+    // invoice: [],
+    // order: [],
+    // payment: [],
+    // priceList: [],
   },
 
   teamMember: [],
@@ -383,7 +389,7 @@ export const threadsFiltersInitialState = {
   customerSegment: [],
   routes: [],
   issueThreadTransaction: [],
-  filteredChannels: [],
+  filteredChannels: null,
   others: {
     Type: [],
     Status: [],

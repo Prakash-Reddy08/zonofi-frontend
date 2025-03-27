@@ -418,6 +418,9 @@ import { ReactComponent as link_url } from './svgs/link_url.svg';
 import FileUploadImage from './pngs/file_upload.png';
 import TemplateMangerBackground from './pngs/TemplateManagerBackground.png';
 import CheckWhiteIcon from './svgs/check_white.svg';
+import MinusIconBlack from './svgs/minus-icon-black-new.svg';
+import UploadBlueIcon from './svgs/upload-file-blue.svg';
+import AddIcon from './svgs/add-icon.svg';
 import { ReactComponent as ReplyComp } from './svgs/Reply.svg';
 import { ReactComponent as ListViewComp } from './svgs/list_view.svg';
 
@@ -839,4 +842,7 @@ export const SHARED_SVGS = {
   ChatBackground,
   CheckWhiteIcon,
   PriceList,
+  MinusIconBlack,
+  UploadBlueIcon,
+  AddIcon,
 };
