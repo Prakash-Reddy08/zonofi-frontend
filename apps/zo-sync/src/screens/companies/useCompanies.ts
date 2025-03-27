@@ -26,7 +26,7 @@ import { useNavigate } from 'react-router-dom';
 import { isNull } from 'lodash';
 import { toast } from 'react-toastify';
 import { updateActionToastData } from '@zonofi/seller-rtk-store';
-import moment from 'moment';
+import moment from 'moment-timezone';
 
 export const useCompanies = () => {
   const [erpFileUploadAPI, reserpFileUploadAPI] = useErpFileUploadMutation();
@@ -63,7 +63,10 @@ export const useCompanies = () => {
       console.log('electron called ', Math.random());
       // @ts-ignore
       window.electron.onSyncData(SyncData);
-      console.log('IST Time:', new Date().toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' }));
+      console.log(
+        'IST Time:',
+        new Date().toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' })
+      );
     } else {
       console.error('window.electron is not available!');
     }
@@ -86,8 +89,10 @@ export const useCompanies = () => {
       window.electron.removeSyncDataListenerTallySalesOrder();
       // @ts-ignore
       window.electron.onTallySalesOrderSync(SyncOrder);
-      console.log('IST Time:', new Date().toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' }));
-
+      console.log(
+        'IST Time:',
+        new Date().toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' })
+      );
     } else {
       console.error('window.electron is not available for tally sales order!');
     }
@@ -515,7 +520,11 @@ export const useCompanies = () => {
   };
 
   const SyncData = async () => {
-    console.log(`SyncData called at ${moment().tz('Asia/Kolkata').format('YYYY-MM-DD HH:mm:ss')} IST`);
+    console.log(
+      `SyncData called at ${moment
+        .tz('Asia/Kolkata')
+        .format('YYYY-MM-DD HH:mm:ss')} IST`
+    );
     setIsSyncing(true);
 
     try {
@@ -666,7 +675,7 @@ export const useCompanies = () => {
             }
             // @ts-ignore
             window.electron.setAlterId4({ workspaceId: workspaceId });
-             // @ts-ignore
+            // @ts-ignore
             window.electron.setDate();
           });
       }
@@ -699,8 +708,8 @@ export const useCompanies = () => {
             }
             // @ts-ignore
             window.electron.setAlterId5({ workspaceId: workspaceId });
-              // @ts-ignore
-              window.electron.setDateVoucherProduct();
+            // @ts-ignore
+            window.electron.setDateVoucherProduct();
           });
       }
 

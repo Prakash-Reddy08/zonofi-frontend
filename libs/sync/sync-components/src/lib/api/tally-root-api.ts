@@ -225,7 +225,7 @@ export const TallyVouchersCustomersAPI = async ({
 
     voucherCustomersResponse = voucherData?.VoucherCustomersResponse;
 
-    console.log('voucherCustomersResponse:', voucherCustomersResponse);
+    // console.log('voucherCustomersResponse:', voucherCustomersResponse);
 
     vouchersCustomersResponses.push(
       voucherCustomerGroupsResponse,
@@ -329,7 +329,7 @@ export const TallyAPIVouchersProducts = async ({
         typeof response === 'string' ? response : JSON.stringify(response);
     }
 
-    console.log('voucherProductsResponse:', voucherProductsResponse);
+    // console.log('voucherProductsResponse:', voucherProductsResponse);
 
     const validDataMapped: Record<string, boolean> = {};
 
