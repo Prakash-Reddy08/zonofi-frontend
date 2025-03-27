@@ -64,12 +64,29 @@ export const useTemplates = () => {
         const campaignBody = campaign?.components?.find(
           (x) => x?.type === 'BODY'
         );
-
         const carouselBody = campaign?.components?.find(
           (x) => x?.type === 'CAROUSEL'
         );
 
+
+        const footerText = campaign?.components?.find(
+          (x) => x?.type === 'FOOTER'
+        )?.text ?? '';
+
+        const buttons =  campaign?.components?.find(
+          (x) => x?.type === 'BUTTONS'
+        )?.buttons?.map((x) => x?.text) ?? []
+
+
+        const headerDetails = {
+          campaignHeaderFormat : headerBody?.format ?? '', 
+          headerText: headerBody?.text ?? '',
+          dataUrl: headerBody?.example?.header_handle?.[0] ?? '',
+        }
+        
+
         const bodyTextValues = campaignBody?.example?.body_text?.[0] ?? [];
+
         const campaignDescription =
           campaignBody?.text.replace(
             /\*?\{\{(\d)\}\}\*?/g,
@@ -82,7 +99,6 @@ export const useTemplates = () => {
             : campaign?.isCustomized
             ? 'CUSTOM'
             : 'LIST';
-        const imageUri = headerBody?.example?.header_handle?.[0] ?? '';
         const productList =
           carouselBody?.cards?.map((x) => {
             const imgUrl =
@@ -141,12 +157,14 @@ export const useTemplates = () => {
             : campaign?.name?.includes('qa')
             ? 'qa'
             : 'all',
-
+          
           campaignName: '',
           campaignDescription,
           templateDescription: campaignBody?.text ?? '',
+          footerText,
+          headerDetails, 
+          buttons,
           productView,
-          imageUri,
           productList,
           messages,
           template: campaign,

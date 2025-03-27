@@ -235,8 +235,11 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
             fontStyle="semibold"
             style={{ marginBottom: -4 }}
           />
+
           {(campaignData.productView === 'LIST' ||
-            campaignData.productView === 'CUSTOM') && (
+            (campaignData.productView === 'CUSTOM' &&
+              campaignData.headerDetails?.campaignHeaderFormat ===
+                'IMAGE')) && (
             <>
               <GetString
                 text="Upload relevant campaign image*"
@@ -251,11 +254,40 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
             </>
           )}
 
+          {campaignData.productView === 'CUSTOM' &&
+          campaignData.headerDetails?.campaignHeaderFormat === 'TEXT' ? (
+            <ZoInputText
+              name="header"
+              title="header"
+              value={campaignData.campaignName}
+              inputFieldProps={{
+                name: 'header',
+                value: campaignData.campaignName,
+                onChange: (e) =>
+                  onChange('headerDetail', {
+                    ...campaignData.headerDetails,
+                    headerText: e.target.value,
+                  }),
+                type: 'text',
+              }}
+              required={true}
+              onFocus={() => {}}
+              onBlur={() => {}}
+              customZoInputContinaerTitle={{
+                paddingBottom: 8,
+                fontWeight: 500,
+                lineHeight: '20px',
+                fontFamily: 'Segoe-UI-SemiBold',
+              }}
+            />
+          ) : null}
+
+
           <GetString
             text="Select the values required for the message"
             fontSize="12px"
           />
-          {campaignData?.messages?.map ((item, index) => {
+          {campaignData?.messages?.map((item, index) => {
             return (
               <CampaignTemplateDropDown
                 item={item}

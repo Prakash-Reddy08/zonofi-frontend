@@ -355,13 +355,33 @@ export const useChatActionCreateCampaign = () => {
         (x) => x?.type === 'CAROUSEL'
       );
 
+
+
+      const footerText = campaign?.components?.find(
+        (x) => x?.type === 'FOOTER'
+      )?.text ?? '';
+
+      const buttons =  campaign?.components?.find(
+        (x) => x?.type === 'BUTTONS'
+      )?.buttons?.map((x) => x?.text) ?? []
+
+
+      const headerDetails = {
+        campaignHeaderFormat : headerBody?.format ?? '', 
+        headerText: headerBody?.text ?? '',
+        dataUrl: headerBody?.example?.header_handle?.[0] ?? '',
+      }
+      
+
       const bodyTextValues = campaignBody?.example?.body_text?.[0] ?? [];
       const campaignDescription =
         campaignBody?.text.replace(
           /\*?\{\{(\d)\}\}\*?/g,
           (_, index) => bodyTextValues[index - 1]
         ) ?? '';
-      const imageUri = headerBody?.example?.header_handle?.[0] ?? '';
+      
+
+      
       const productList =
         carouselBody?.cards?.map((x) => {
           const imgUrl =
@@ -402,10 +422,12 @@ export const useChatActionCreateCampaign = () => {
         campaignDescription,
         templateDescription: campaignBody?.text ?? '',
         productView: data?.imagePreview,
-        imageUri,
         productList,
         messages,
         template: campaign,
+        footerText,
+        headerDetails,
+        buttons
       };
       setSelectedTemplate(template);
     }

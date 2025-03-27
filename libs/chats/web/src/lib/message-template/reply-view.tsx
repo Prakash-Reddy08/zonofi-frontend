@@ -48,7 +48,7 @@ export const ReplyView: React.FC<MessageTemplateProps> = ({
           'replyData : ',
           replyData
         );
-        return scrollToItem(showGroupMessages ? replyData?.id : msgId);
+        return scrollToItem(showGroupMessages ? replyData?.id : envelope?.message?._id);
       }}
     >
       {replyData?.body ? (
