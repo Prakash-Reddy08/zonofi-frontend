@@ -265,6 +265,7 @@ export const ChatActionViewCampaignDrawer: React.FC<{
                   </button>
                 )}
                 <DualButton
+                  buttonStyles={{ alignItems: 'center' }}
                   primary={{
                     text: `${
                       selectedTab === 'Customers'
