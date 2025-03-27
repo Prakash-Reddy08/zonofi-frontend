@@ -524,7 +524,7 @@ export const ChatDrawerForSendTemplate: React.FC<
   const sellerWorkspaceId =
     selectedPrincipal.principalWorkspaceId || workspaceId;
 
-  const headerStyle: React.CSSPropetyperties = {
+  const headerStyle: React.CSSProperties = {
     fontSize: 16,
     ...theme.fontConfig.semiBold,
     margin: 16,
