@@ -70,6 +70,13 @@ export interface CampaignDataProps {
   startTime?: any;
   endTime?: any;
   totalCustomers?: number;
+  buttons?: string[];
+  headerDetails?: {
+    campaignHeaderFormat: string;
+    headerText: string;
+    dataUrl: any;
+  };
+  footerText?: string;
   productList?: {
     imgUrl: string;
     messages: { id: string; value: string }[];

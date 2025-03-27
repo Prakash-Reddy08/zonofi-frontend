@@ -76,6 +76,13 @@ const campaignInitialState: CampaignDataProps = {
   totalCustomers: 0,
   productList: [],
   dateError: '',
+  buttons: [],
+  headerDetails: {
+    campaignHeaderFormat: '',
+    headerText: '',
+    dataUrl: '',
+  },
+  footerText: '',
 };
 
 export const useCreateCampaign = (props: CreateCampaignProps) => {
@@ -406,6 +413,9 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
         messages: selectedTemplate?.messages,
         productList: selectedTemplate?.productList,
         templateDescription: selectedTemplate?.templateDescription,
+        buttons: selectedTemplate?.buttons,
+        headerDetails: selectedTemplate?.headerDetails,
+        footerText: selectedTemplate?.footerText,
         postId: '',
         AddId: '',
         whatsAddEnabled: false,
