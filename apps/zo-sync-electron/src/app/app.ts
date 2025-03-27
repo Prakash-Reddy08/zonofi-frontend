@@ -1350,6 +1350,11 @@ export default class App {
         },
       });
     });
+
+    ipcMain.handle('logCompany', (event, checkCompanyName) => {
+      console.log('Changed company Name',checkCompanyName );
+    });
+
     function getCurrentISTTime(): string {
       return moment().tz('Asia/Kolkata').format('YYYY-MM-DD HH:mm:ss');
     }
@@ -1445,9 +1450,7 @@ export default class App {
       try {
         const mainWindow = App.mainWindow;
         if (mainWindow && mainWindow.webContents) {
-          mainWindow.webContents.send('sync-data', {
-            message: 'Sync data event triggered!',
-          });
+          mainWindow.webContents.send('sync-data',false);
           console.log('sync-data event sent to renderer');
         } else {
           console.warn('Main window not found or not available!');

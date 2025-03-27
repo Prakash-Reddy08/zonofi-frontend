@@ -41,6 +41,7 @@ contextBridge.exposeInMainWorld('electron', {
   setDate: async() => ipcRenderer.invoke('setDate'),
   setDateVoucherProduct: async() => ipcRenderer.invoke('setDateVoucherProduct'),
   setAlterId5: async (payload) => ipcRenderer.invoke('setAlterId5', payload),
+  logCompany: async(payload) => ipcRenderer.invoke('logCompany',payload),
   saveSalesOrdersCSV: async (payload) =>
     ipcRenderer.invoke('saveSalesOrdersCSV', payload),
   saveSalesOrdersJson: async (payload) =>

@@ -56,7 +56,7 @@ const TallyConfiguration: React.FC<Props> = ({
   latestAuditLogDate,
 }) => {
   const [batchSizeError, setBatchSizeError] = useState('');
-  console.log('isChanged',isChanged);
+  console.log('isChanged', isChanged);
 
   const CustomDateInput = React.forwardRef(
     ({ value, onClick, displayValue, configKey }: any, ref) => (
@@ -161,6 +161,7 @@ const TallyConfiguration: React.FC<Props> = ({
               onChange={(e) => onChangeVal('frequency', e.target.value)}
               disabled={config?.syncType === 'Manual Sync'}
             >
+              <option value="1">Every 1 Hour</option>
               <option value="3">Every 3 Hours</option>
               <option value="6">Every 6 Hours</option>
               <option value="12">Every 12 Hours</option>
@@ -460,7 +461,7 @@ const TallyConfiguration: React.FC<Props> = ({
                         onChangeVal(
                           'voucherCustomerStartDate',
                           moment(date).format('YYYYMMDD')
-                        ); 
+                        );
                       }
                     }}
                     dateFormat="yyyy-MM-dd"
