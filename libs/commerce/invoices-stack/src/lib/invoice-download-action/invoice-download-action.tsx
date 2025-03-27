@@ -328,7 +328,9 @@ export const InvoiceDownloadAction: React.FC<Props> = ({
       <>
         <div
           style={{
-            margin: 8,
+            margin: '0px 8px 8px 8px',
+            padding: '0px 12px 8px 12px',
+            backgroundColor: '#ffffff',
           }}
         >
           <SegmentActionsFooter
@@ -398,7 +400,9 @@ export const InvoiceDownloadAction: React.FC<Props> = ({
       bulkSendPaymentRequest && (
         <div
           style={{
-            margin: 8,
+            margin: '0px 8px 8px 8px',
+            padding: '0px 12px 8px 12px',
+            backgroundColor: '#ffffff',
           }}
         >
           <SegmentActionsFooter
