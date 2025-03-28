@@ -371,7 +371,7 @@ export const useChatActionCreateCampaign = () => {
 
       const headerDetails = {
         campaignHeaderFormat : headerBody?.format ?? '', 
-        headerText: '',
+        headerText:  headerBody?.text ?? '',
         dataUrl: headerBody?.example?.header_handle?.[0] ?? '',
       }
       

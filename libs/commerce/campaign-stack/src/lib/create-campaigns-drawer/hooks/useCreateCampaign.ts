@@ -509,7 +509,7 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
       formData.append(
         'imagePreview',
         campaignData?.productView === 'CUSTOM'
-          ? 'LIST'
+          ? 'CUSTOM'
           : campaignData?.productView
       );
       if (campaignData?.whatsAddEnabled) {
