@@ -34,8 +34,8 @@ export const SalesMetricsCard: React.FC<SalesMetricsCardProps> = ({
     useAppSelector(getFieldAutomationConfig) || {};
 
   const visitsData = useMemo(
-    () => salesMetricsCard.flatMap(({ visits }) => visits),
-    []
+    () => salesMetricsCard?.flatMap(({ visits }) => visits),
+    [salesMetricsCard]
   );
 
   const salesMatrics = [
