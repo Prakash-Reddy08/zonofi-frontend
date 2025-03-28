@@ -230,36 +230,6 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
           />
         </div>
 
-        {campaignData.productView === 'CUSTOM' &&
-          campaignData.headerDetails?.campaignHeaderFormat === 'TEXT' ? (
-          <div className="campaign-form-card">
-            <ZoInputText
-              name="Header"
-              title="Header"
-              value={campaignData.headerDetails.headerText}
-              inputFieldProps={{
-                name: 'Header',
-                value: campaignData.headerDetails.headerText,
-                onChange: (e) =>
-                  onChange('headerDetails', {
-                    ...campaignData.headerDetails,
-                    headerText: e.target.value,
-                  }),
-                type: 'text',
-              }}
-              required={true}
-              onFocus={() => { }}
-              onBlur={() => { }}
-              customZoInputContinaerTitle={{
-                paddingBottom: 8,
-                fontWeight: 500,
-                lineHeight: '20px',
-                fontFamily: 'Segoe-UI-SemiBold',
-              }}
-            />
-          </div>
-        ) : null}
-
         {(campaignData.productView === 'LIST' ||
           (campaignData.productView === 'CUSTOM' &&
             campaignData.headerDetails?.campaignHeaderFormat ===

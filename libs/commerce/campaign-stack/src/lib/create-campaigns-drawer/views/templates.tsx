@@ -35,6 +35,10 @@ export const Templates: React.FC<TemplatesProps> = ({
     setSelectedTemplate,
     templates,
     isTemplatesLoading,
+    languagePopup, 
+    setLanguagePopup,
+    selectedLanguage, 
+    setSelectedLanguage
   } = useTemplates();
   const workspace = useAppSelector(getWorkspace);
 
@@ -148,9 +152,8 @@ export const Templates: React.FC<TemplatesProps> = ({
 
                 {template?.headerDetails?.campaignHeaderFormat === 'TEXT' ? (
                   <GetString
-                    text={'{[header]}'}
+                    text={template?.headerDetails?.headerText}
                     style={{ ...globalStyles.p8, ...globalStyles.pB0 }}
-                    fontColor={'#32A7E8'}
                   />
                 ) : null}
                 {template?.headerDetails?.campaignHeaderFormat === 'VIDEO' ? (
@@ -192,7 +195,6 @@ export const Templates: React.FC<TemplatesProps> = ({
                   <GetString
                     text={template?.footerText}
                     style={{ ...globalStyles.p8, ...globalStyles.pT0 }}
-            
                   />
                 ) : null}
               </div>
@@ -291,6 +293,10 @@ export const Templates: React.FC<TemplatesProps> = ({
         selectedTemplate={selectedTemplate}
         templates={templates}
         isTemplatesLoading={isTemplatesLoading}
+        languagePopup={languagePopup}
+        setLanguagePopup={setLanguagePopup}
+        selectedLanguage={selectedLanguage}
+        setSelectedLanguage={setSelectedLanguage}
       />
       {isTemplatesLoading ? (
         <div style={{ flex: 1, display: 'flex', backgroundColor: '#fff' }}>
