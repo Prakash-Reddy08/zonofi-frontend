@@ -275,18 +275,20 @@
     flex: 1;
     display: flex;
     background-color: #f1f2f4;
+    min-height: 0;
     &-image-container {
       margin: 16px;
       border-radius: 12px;
       display: flex;
       flex-direction: column;
       flex: 1;
+      min-height: 0;
       background-color: #ecf0f5;
       &-image {
-        flex: 1;
         width: 100%;
-        height: auto;
-        border-radius: 5px;
+        height: 100%;
+        object-fit: contain;
+        flex-shrink: 0;
       }
       &-zoom-options {
         display: flex;
