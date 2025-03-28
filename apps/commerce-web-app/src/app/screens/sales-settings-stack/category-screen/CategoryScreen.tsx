@@ -134,7 +134,7 @@ export const CategoryScreen: React.FC<CategoryProps> = ({
         setToastMsg({ ...toastMsg, title: '', msg: '', toast: false });
       }, 5000);
     }
-  }, [categoriesResponse,toastMsg]);
+  }, [categoriesResponse]);
 
   const categoryColumnConfig = useAppSelector(getConfigByTableKey('category'));
 
