@@ -684,6 +684,7 @@ export interface CampaignTemplate {
   template: WhatsappTemplateData;
   templateDescription: string;
   campaignTitle: string;
+  laguage?: string;
 }
 
 const njn = {
