@@ -41,6 +41,7 @@ export const BodyComponentWithMarkdown: React.FC<{
     buttonIndex?: number
   ) => string[];
   components: ComponentType[];
+  screen: 'edit' | 'view' | 'add';
 }> = ({
   componentIndex,
   isComponentDisabled,
@@ -53,6 +54,7 @@ export const BodyComponentWithMarkdown: React.FC<{
   removeBodyExample,
   getExamples,
   components,
+  screen,
 }) => {
   const [markdownValue, setMarkdownValue] = useState(
     foundComponentBody && 'text' in foundComponentBody
@@ -102,6 +104,19 @@ export const BodyComponentWithMarkdown: React.FC<{
     }
 
     return matches;
+  };
+
+  const replaceNumberedVariables = (
+    text: string,
+    variables: string[]
+  ): string => {
+    return text.replace(/\{\{(\d+)\}\}/g, (match, numStr) => {
+      const num = parseInt(numStr, 10);
+      if (num >= 1 && num <= variables.length) {
+        return `{{${variables[num - 1]}}}`;
+      }
+      return match;
+    });
   };
 
   // Handle markdown changes
@@ -656,13 +671,41 @@ export const BodyComponentWithMarkdown: React.FC<{
   ]);
 
   useEffect(() => {
-    console.log('markdown Value : ', markdownValue);
+    console.log('markdown Value changed : ', markdownValue);
+    console.log('foundComponentBodyChanged changed : ', foundComponentBody);
+
     setMarkdownValue(
       foundComponentBody && 'text' in foundComponentBody
         ? foundComponentBody.text
         : ''
     );
   }, [foundComponentBody]);
+
+  useEffect(() => {
+    console.log(
+      'changed markdown value and extracted variables and examples : ',
+      markdownValue,
+      extractVariables(markdownValue),
+      examples
+    );
+    const variables = examples.map((ex) => {
+      const match = ex.match(/\{\{([^}]+)\}\}/);
+      return match ? match[1] : '';
+    });
+    console.log(
+      'reverse extracted variables : ',
+      variables,
+      replaceNumberedVariables(markdownValue, variables)
+    );
+
+    if (replaceNumberedVariables(markdownValue, variables) !== markdownValue) {
+      setMarkdownValue(replaceNumberedVariables(markdownValue, variables));
+      handleTextChange(
+        ComponentTypeEnum.BODY,
+        replaceNumberedVariables(markdownValue, variables)
+      );
+    }
+  }, [markdownValue]);
 
   // render part :
   return (
@@ -965,7 +1008,7 @@ export const BodyComponentWithMarkdown: React.FC<{
                     />
                     <ZoInputText
                       name={`exampleValue-` + exampleIndex}
-                      value={matchingExampleData}
+                      value={''}
                       onBlur={(value) =>
                         handleBodyExampleChange(
                           exampleIndex,

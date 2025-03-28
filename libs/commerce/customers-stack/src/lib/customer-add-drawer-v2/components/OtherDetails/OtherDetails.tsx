@@ -692,6 +692,7 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
                   priceList: {
                     code: e?.id,
                     name: e?.title,
+                    criteria: e?.subtitle
                   },
                 });
               }}

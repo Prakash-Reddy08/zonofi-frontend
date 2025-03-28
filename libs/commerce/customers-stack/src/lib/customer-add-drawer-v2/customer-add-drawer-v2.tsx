@@ -107,7 +107,7 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
     cfaMap: {},
     allCfa: [],
     language: '',
-    priceListDisable:false
+    priceListDisable: false,
   });
 
   React.useEffect(() => {
@@ -301,6 +301,7 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
           : undefined,
       },
       priceListCode: formData?.priceList?.code || undefined,
+      priceListCriteria: formData?.priceList?.criteria || undefined,
       ...(filterCFAData && filterCFAData.length > 0 && { cfa: filterCFAData }),
     };
 
@@ -569,7 +570,7 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
         shippingCountry: customerDetails.shippingCountry || 'IN',
         shippingStateCode: customerDetails.shippingAddress1 || '',
         shippingStateName: customerDetails.shippingState || '',
-       
+
         // Credit settings
         creditLimit: customerDetails.creditLimit || '',
         creditLimitPeriod: customerDetails.creditLimitPeriod || '',
@@ -645,11 +646,12 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
         firmName: details?.companyName || '',
         address1: details?.physicalAddress?.address1 || '',
         address2: details?.physicalAddress?.address2 || '',
-        priceList:{
-          code:details?.priceLists?.[0]?.id ??'',
-          name:details?.priceLists?.[0]?.name ??''
+        priceList: {
+          code: details?.priceLists?.[0]?.id ?? '',
+          name: details?.priceLists?.[0]?.name ?? '',
+          criteria: details?.priceLists?.[0]?.criteria ?? '',
         },
-        priceListDisable:details?.priceLists?.[0]?.id ? true :false,
+        priceListDisable: details?.priceLists?.[0]?.id ? true : false,
         country: 'IN',
         state: details?.stateDetails?.name || '',
         shippingAddress1: details?.shippingAddress?.shippingAddress1 || '',

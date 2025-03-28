@@ -2,11 +2,12 @@ import React, { useContext, useState, useEffect, useRef } from 'react';
 import Select from '@mui/material/Select';
 import MenuItem from '@mui/material/MenuItem';
 import Icon from 'react-native-easy-icon';
-import { InputAdornment, ListItemText } from '@mui/material';
+import { InputAdornment, ListItemText, SxProps } from '@mui/material';
 import './zo-select.scss';
 import { Avatar, SHARED_SVGS, ThemeContext } from '@zonofi/shared';
 import { convertCamelCaseToRegularCase } from '@zonofi/common';
 import _ from 'lodash';
+import { Theme } from '@mui/system';
 
 export interface option {
   label: string;
@@ -82,6 +83,8 @@ interface SingleSelectProps {
    * Provide the Limit tags. by defaut 4 is given
    */
   limitTag?: number;
+
+  customMenuItemStyles?: SxProps<Theme> | undefined;
 
   onFocus?: (
     e: React.FocusEvent<HTMLInputElement | HTMLTextAreaElement, Element>
@@ -184,10 +187,6 @@ export function ZoSelect(props: SingleSelectProps) {
     focusInput,
     startAdornment = null,
     customZoContainerStyle,
-    onlySelect = false,
-    optionInputStyle,
-    menuInputStyle,
-    fontSize = 16
   } = props;
   const { theme } = useContext(ThemeContext);
   const [borderColor, setBorderColor] = useState('#626F86');
@@ -227,206 +226,7 @@ export function ZoSelect(props: SingleSelectProps) {
     }
   }, [focusInput]);
 
-  const renderSelect = () => (
-    <Select
-      labelId="select-label"
-      name={'State'}
-      id={'hello'}
-      required={required}
-      value={val?.includes('_') ? convertCamelCaseToRegularCase(val) : val}
-      inputRef={ref}
-      disabled={disabled}
-      onChange={handleChange}
-      placeholder={placeholder}
-      onFocus={(e) => {
-        onFocus && onFocus(e);
-      }}
-      startAdornment={
-        startAdornment ? (
-          <InputAdornment position="start">{startAdornment}</InputAdornment>
-        ) : null
-      }
-      onBlur={(e) => {
-        onBlur && onBlur(e?.target?.value);
-      }}
-      // renderValue={(selected) => {
-      //     return selected || placeholder;
-      // }}
-      renderValue={(selected) => {
-        if (!selected) {
-          return (
-            <span style={{ color: '#bfbfbf', fontSize }}>
-              {placeholder}
-            </span>
-          );
-        }
-        return (
-          <span style={{ color: '#8C8C8C', fontSize }}>{selected}</span>
-        );
-      }}
-      displayEmpty
-      onOpen={handleOpen} // Trigger open state
-      onClose={handleClose} // Trigger close state
-      IconComponent={() =>
-        endAdornment ? endAdornment : <ArrowIcon isOpen={open} />
-      }
-      className="custom-select font-regular"
-      sx={{
-        '& .MuiSelect-select': {
-          // Additional specific styles for the select text
-          color: val ? '#8C8C8C' : '#bfbfbf', // Black if value is selected, gray for placeholder
-          fontSize: '16px',
-          padding: '10px',
-          paddingRight: '0px',
-          zIndex: 99,
-          ...menuInputStyle,
-        },
-        borderRadius: '6px',
-        // Apply customInputStyle if provided, otherwise use default styles
-        ...customInputStyle,
-      }}
-      MenuProps={{
-        PaperProps: {
-          style: {
-           ...optionInputStyle
-          },
-        },
-      }}
-   
-    >
-      {options.map((option) => {
-        return (
-          <MenuItem
-            key={option.value}
-            value={option.value}
-            sx={{
-              '& .option-container': {
-                display: 'flex',
-                justifyContent: 'space-between',
-                gap: '12px',
-                boxSizing: 'border-box',
-                ...optionInputStyle
-              },
-            }}
-          >
-            <div className="option-container">
-              <span
-                style={
-                  option?.icon
-                    ? {
-                        display: 'flex',
-                        justifyContent: 'center',
-                        width: '28px',
-                        alignItems: 'flex-start',
-                      }
-                    : {}
-                }
-              >
-                {showAvatar &&
-                  (setAvatar || (
-                    <Avatar cfa={true} title={option.label} size={24} />
-                  ))}
-                {option?.icon && (
-                  // <div
-                  //   style={{
-                  //     display: 'flex',
-                  //     alignItems: 'flex-start',
-                  //     height: '100%',
-                  //     justifyContent: 'center',
-                  //   }}
-                  // >
-                  //   <img
-                  //     src={option?.icon}
-                  //     alt="list-item"
-                  //     width={20}
-                  //     height={20}
-                  //   />
-                  // </div>
-                  <div
-                    style={{
-                      display: 'flex',
-                      alignItems: 'flex-start',
-                      height: '100%',
-                      width: '52px',
-                      justifyContent: 'flex-start',
-                    }}
-                  >
-                    <option.icon width={20} height={20} />
-                  </div>
-                )}
-              </span>
-              {option?.subValue ? (
-                <div
-                  style={{
-                    display: 'flex',
-                    flexDirection: 'column',
-                    flex: 1,
-                    gap: '2px',
-                    alignItems: 'flex-start',
-                  }}
-                >
-                  <span
-                    className="font-regular"
-                    style={{ fontSize: '14px', lineHeight: '20px' }}
-                  >
-                    {option?.value}
-                  </span>
-                  <span
-                    className="font-regular"
-                    style={{
-                      fontSize: '12px',
-                      lineHeight: '16px',
-                      color: '#595959',
-                    }}
-                  >
-                    {option?.subValue}
-                  </span>
-                  {/* <ListItemText
-                  disableTypography
-                  primary={
-                    option.label?.includes('_')
-                      ? convertCamelCaseToRegularCase(option.label)
-                      : option.label
-                  }
-                  secondary={option?.subValue}
-                  className="list-item-text"
-                /> */}
-                  {/* <ListItemText
-                  disableTypography
-                  primary={
-                    option.label?.includes('_')
-                      ? convertCamelCaseToRegularCase(option.label)
-                      : option.label
-                  }
-                  className="list-item-text"
-                /> */}
-                </div>
-              ) : (
-                <ListItemText
-                  disableTypography
-                  primary={
-                    option.label?.includes('_')
-                      ? convertCamelCaseToRegularCase(option.label)
-                      : option.label
-                  }
-                  className="list-item-text"
-                />
-              )}
-            </div>
-          </MenuItem>
-        );
-      })}
-    </Select>
-  );
-
-  return onlySelect ? (
-    <span
-      className="zo-select-container font-regular"
-      style={{ display: 'inline' }}
-    >
-      {renderSelect()}
-    </span>
-  ) : (
+  return (
     <div
       className="zo-select-container font-regular"
       style={{ ...customZoContainerStyle }}
@@ -440,7 +240,188 @@ export function ZoSelect(props: SingleSelectProps) {
           {required && <span className="select_asterisk">*</span>}
         </span>
       )}
-      {renderSelect()}
+      <Select
+        labelId="select-label"
+        name={'State'}
+        id={'hello'}
+        required={required}
+        value={val?.includes('_') ? convertCamelCaseToRegularCase(val) : val}
+        inputRef={ref}
+        disabled={disabled}
+        onChange={handleChange}
+        placeholder={placeholder}
+        onFocus={(e) => {
+          onFocus && onFocus(e);
+        }}
+        startAdornment={
+          startAdornment ? (
+            <InputAdornment position="start">{startAdornment}</InputAdornment>
+          ) : null
+        }
+        onBlur={(e) => {
+          onBlur && onBlur(e?.target?.value);
+        }}
+        // renderValue={(selected) => {
+        //     return selected || placeholder;
+        // }}
+        renderValue={(selected) => {
+          if (!selected) {
+            return (
+              <span style={{ color: '#bfbfbf', fontSize: '16px' }}>
+                {placeholder}
+              </span>
+            );
+          }
+          return (
+            <span style={{ color: '#8C8C8C', fontSize: '16px' }}>
+              {selected}
+            </span>
+          );
+        }}
+        displayEmpty
+        onOpen={handleOpen} // Trigger open state
+        onClose={handleClose} // Trigger close state
+        IconComponent={() =>
+          endAdornment ? endAdornment : <ArrowIcon isOpen={open} />
+        }
+        className="custom-select font-regular"
+        sx={{
+          '& .MuiSelect-select': {
+            // Additional specific styles for the select text
+            color: val ? '#8C8C8C' : '#bfbfbf', // Black if value is selected, gray for placeholder
+            fontSize: '16px',
+            padding: '10px',
+            paddingRight: '0px',
+            zIndex: 99,
+            ...selectInputStyle,
+          },
+          borderRadius: '6px',
+          // Apply customInputStyle if provided, otherwise use default styles
+          ...customInputStyle,
+        }}
+      >
+        {options.map((option) => {
+          return (
+            <MenuItem
+              key={option.value}
+              value={option.value}
+              sx={{
+                '& .option-container': {
+                  display: 'flex',
+                  justifyContent: 'space-between',
+                  gap: '12px',
+                  boxSizing: 'border-box',
+                },
+              }}
+            >
+              <div className="option-container">
+                <span
+                  style={
+                    option?.icon
+                      ? {
+                          display: 'flex',
+                          justifyContent: 'center',
+                          width: '28px',
+                          alignItems: 'flex-start',
+                        }
+                      : {}
+                  }
+                >
+                  {showAvatar &&
+                    (setAvatar || (
+                      <Avatar cfa={true} title={option.label} size={24} />
+                    ))}
+                  {option?.icon && (
+                    // <div
+                    //   style={{
+                    //     display: 'flex',
+                    //     alignItems: 'flex-start',
+                    //     height: '100%',
+                    //     justifyContent: 'center',
+                    //   }}
+                    // >
+                    //   <img
+                    //     src={option?.icon}
+                    //     alt="list-item"
+                    //     width={20}
+                    //     height={20}
+                    //   />
+                    // </div>
+                    <div
+                      style={{
+                        display: 'flex',
+                        alignItems: 'flex-start',
+                        height: '100%',
+                        width: '52px',
+                        justifyContent: 'flex-start',
+                      }}
+                    >
+                      <option.icon width={20} height={20} />
+                    </div>
+                  )}
+                </span>
+                {option?.subValue ? (
+                  <div
+                    style={{
+                      display: 'flex',
+                      flexDirection: 'column',
+                      flex: 1,
+                      gap: '2px',
+                      alignItems: 'flex-start',
+                    }}
+                  >
+                    <span
+                      className="font-regular"
+                      style={{ fontSize: '14px', lineHeight: '20px' }}
+                    >
+                      {option?.value}
+                    </span>
+                    <span
+                      className="font-regular"
+                      style={{
+                        fontSize: '12px',
+                        lineHeight: '16px',
+                        color: '#595959',
+                      }}
+                    >
+                      {option?.subValue}
+                    </span>
+                    {/* <ListItemText
+                      disableTypography
+                      primary={
+                        option.label?.includes('_')
+                          ? convertCamelCaseToRegularCase(option.label)
+                          : option.label
+                      }
+                      secondary={option?.subValue}
+                      className="list-item-text"
+                    /> */}
+                    {/* <ListItemText
+                      disableTypography
+                      primary={
+                        option.label?.includes('_')
+                          ? convertCamelCaseToRegularCase(option.label)
+                          : option.label
+                      }
+                      className="list-item-text"
+                    /> */}
+                  </div>
+                ) : (
+                  <ListItemText
+                    disableTypography
+                    primary={
+                      option.label?.includes('_')
+                        ? convertCamelCaseToRegularCase(option.label)
+                        : option.label
+                    }
+                    className="list-item-text"
+                  />
+                )}
+              </div>
+            </MenuItem>
+          );
+        })}
+      </Select>
     </div>
   );
 }
