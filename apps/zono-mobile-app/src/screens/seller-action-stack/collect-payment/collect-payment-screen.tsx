@@ -1,4 +1,11 @@
-import React, { FC, useEffect, useState } from 'react';
+import React, {
+  FC,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import { Image, View } from 'react-native';
 import {
   ACTUAL_WIDTH,
@@ -17,6 +24,13 @@ import {
   PaymentDetailsList,
   GradientButton,
   paymentTypeFields,
+  MoreOptionTootlip,
+  MoreOptionToolTipItem,
+  SVGS,
+  CollectPaymentModalGroup,
+  CollectPaymentModalRef,
+  MediaFile,
+  formatToIndianCurrency,
 } from '@zonofi/zono-app';
 import {
   ChannelDetails,
@@ -43,23 +57,38 @@ export const CollectPaymentScreen: FC<
   const user = getUserData(store.getState());
   const { inviteId } = user || {};
   const workspaceId = getWorkspaceId(store.getState());
+
+  const [mediafile, setMediafile] = useState<MediaFile | null>(null);
   const [parsedPaymentDetails, setParsedPaymentDetails] = useState<
     Record<string, string>
   >({});
   const [paymentFields, setPaymentFields] = useState<
     Array<{ key: PaymentFieldKeys; label: string }>
   >([]);
+  const [moreOptionsOpen, setMoreOptionsOpen] = useState<boolean>(false);
+
+  const collectPaymentGroupRef = useRef<CollectPaymentModalRef>(null);
 
   useEffect(() => {
     if (fileSource) {
+      setMediafile({
+        path: fileSource,
+        type: contentType,
+      });
+    }
+  }, [contentType, fileSource]);
+
+  useEffect(() => {
+    if (mediafile?.path) {
       parsePaymentFile();
     }
-  }, [fileSource]);
+  }, [mediafile?.path]);
 
   const parsePaymentFile = async () => {
+    setMoreOptionsOpen(false);
     const file = {
-      fileSource: String(fileSource),
-      contentType: String(contentType),
+      fileSource: String(mediafile?.path),
+      contentType: String(mediafile?.type) || 'image/jpeg',
     };
     const activity = {
       type: 'upload',
@@ -84,6 +113,7 @@ export const CollectPaymentScreen: FC<
 
   const onSuccess = (res: any) => {
     if (res?.paymentMode) {
+      console.log('res=-=-=-=-=-=-=-<>>>', res);
       const modeKey = Object.keys(PaymentModeType).find(
         (key) => key === res.paymentMode.toUpperCase()
       ) as keyof typeof PaymentModeType;
@@ -96,8 +126,13 @@ export const CollectPaymentScreen: FC<
       fields.forEach((field) => {
         if (field.key === PaymentFieldKeys.PAYMENT_MODE) {
           extractedData[field.key] = mode;
-        } else if (field.key === PaymentFieldKeys.AMOUNT_PAID) {
-          extractedData[field.key] = `${Strings.RUPEE_SIGN} ${res[field.key]}`;
+        } else if (
+          field.key === PaymentFieldKeys.AMOUNT_PAID &&
+          res[field.key]
+        ) {
+          extractedData[field.key] = `${
+            Strings.RUPEE_SIGN
+          } ${formatToIndianCurrency(res[field.key])}`;
         } else if (field.key === PaymentFieldKeys.PAYMENT_DATE) {
           if (res[field.key] === 'Invalid Date') {
             extractedData[field.key] = 'N/A';
@@ -136,6 +171,41 @@ export const CollectPaymentScreen: FC<
     return <PaymentDetailsList data={data} fields={paymentFields} />;
   };
 
+  const moreOptionActionItems: MoreOptionToolTipItem[] = useMemo(
+    () => [
+      {
+        text: 'Re-upload',
+        onPress: () => {
+          collectPaymentGroupRef?.current?.onReUploadModal();
+          setMoreOptionsOpen(false);
+        },
+        icon: <SVGS.ReUpload />,
+      },
+      {
+        text: 'Parse Again',
+        onPress: () => {
+          setParsedPaymentDetails({});
+          parsePaymentFile();
+        },
+        icon: <SVGS.ParseAgain />,
+      },
+    ],
+    [mediafile]
+  );
+
+  const onMenuOptionClick = useCallback(() => {
+    setMoreOptionsOpen((prev) => !prev);
+  }, []);
+
+  const handleUploadPic = (media: { path: string; mime: string }) => {
+    setParsedPaymentDetails({});
+    setMediafile({
+      path: media?.path,
+      type: media?.mime,
+    });
+    collectPaymentGroupRef.current?.closeReUploadModal();
+  };
+
   return (
     <View
       style={[
@@ -151,7 +221,7 @@ export const CollectPaymentScreen: FC<
           subHeaderText={`${Strings.THREADS} / ${channelName}`}
           subHeaderTextWidth={ACTUAL_WIDTH * 0.7}
           truncateText={false}
-          onMenuOptionClick={() => {}}
+          onMenuOptionClick={onMenuOptionClick}
         />
         <Divider style={{ backgroundColor: colors['lightTheme'].mistGray }} />
         <View
@@ -170,13 +240,18 @@ export const CollectPaymentScreen: FC<
             {Strings.PAYMENT_PROOF}
           </Text>
         </View>
-        <View style={[globalStyles.alCentJcCenter, globalStyles.pV20]}>
-          <Image
-            source={{ uri: fileSource }}
-            style={{ width: ACTUAL_WIDTH * 0.85, height: ACTUAL_HEIGHT * 0.3 }}
-            resizeMode={'contain'}
-          />
-        </View>
+        {mediafile?.path && (
+          <View style={[globalStyles.alCentJcCenter, globalStyles.pV20]}>
+            <Image
+              source={{ uri: mediafile?.path }}
+              style={{
+                width: ACTUAL_WIDTH * 0.85,
+                height: ACTUAL_HEIGHT * 0.3,
+              }}
+              resizeMode={'contain'}
+            />
+          </View>
+        )}
       </View>
 
       <View
@@ -237,6 +312,17 @@ export const CollectPaymentScreen: FC<
           />
         </View>
       </View>
+      <MoreOptionTootlip
+        showToolTip={moreOptionsOpen}
+        onClose={() => {
+          setMoreOptionsOpen(false);
+        }}
+        tooltipItems={moreOptionActionItems}
+      />
+      <CollectPaymentModalGroup
+        ref={collectPaymentGroupRef}
+        handleUploadPic={handleUploadPic}
+      />
     </View>
   );
 };

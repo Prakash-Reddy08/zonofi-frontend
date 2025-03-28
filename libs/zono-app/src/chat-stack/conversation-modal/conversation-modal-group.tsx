@@ -34,15 +34,13 @@ import { Toast, UploadMediaModal, WarningModal } from '../../common';
 import { ForwardMessageBottomModal } from '../forward-message';
 import { CreateIssueModal } from './create-issue-modal';
 import { ImageZoomModal } from './image-zoom-modal';
-import {
-  CollectPaymentModal,
-  CreateOrderModal,
-} from '../../seller-action-stack';
+import { CreateOrderModal } from '../../seller-action-stack';
 import { InvoiceDownloadModal } from '../../quick-links-stack';
 import { useCheckLocation } from '../../hooks';
 import { TripCheckoutModal } from '../../sales-stack';
 import { useNavigation } from '@react-navigation/native';
 import { isUndefined } from 'lodash';
+import { CollectPaymentModal } from './collect-payment-modal';
 
 interface ConversationModalGroupProps {
   envelope: MessageEnvelope;

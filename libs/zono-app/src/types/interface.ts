@@ -143,7 +143,6 @@ export interface ConversationModalRef {
 export interface ThreadScreenModalRef {
   onShowFeedsModal: () => void;
   onShowFilterModal: () => void;
-  onOpenAddCustomerModal: () => void;
   onOpenActiveCheckInModal: () => void;
 }
 export interface ThreadDetailsModalRef {
@@ -336,4 +335,10 @@ export interface UploadDispatchError {
   dispatchDate: string;
   numOfBoxes: string;
   totalWeightINKg: string;
+}
+
+export interface CollectPaymentModalRef {
+  onReUploadModal: () => void;
+  closeReUploadModal: () => void;
+  // onPaymentModeModal: () => void;
 }

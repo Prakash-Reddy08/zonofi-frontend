@@ -241,8 +241,12 @@ import TripStockIssue from './stock-entry.svg';
 import CustomerGroup from './customer_group.svg';
 import CFAsBlack from './cfas_black.svg';
 import BankIcon from './bank_icon.svg';
+import ReUpload from './re_upload_file.svg';
+import ParseAgain from './parse_again.svg';
 
 export const SVGS = {
+  ReUpload,
+  ParseAgain,
   BankIcon,
   CFAsBlack,
   AddBlackBackground,
