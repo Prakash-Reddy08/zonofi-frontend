@@ -44,7 +44,6 @@ import {
 import { ApplyTagPopover } from './apply-tag-popover';
 import { ChevronRight } from 'lucide-react';
 import { MessageTag } from './message-tag';
-import Popup from 'reactjs-popup';
 
 const MessageTemplateView = forwardRef(
   (props: MessageTemplateProps, ref: Ref<HTMLDivElement>) => {
@@ -64,8 +63,8 @@ const MessageTemplateView = forwardRef(
       chat: { message: msgTheme },
     } = theme;
 
-    showGroupMessages &&
-      console.log('Envelope inside group Messages : ', envelope);
+    // showGroupMessages &&
+    //   console.log('Envelope inside group Messages : ', envelope);
 
     const {
       variant,
@@ -657,9 +656,8 @@ const MessageTemplateView = forwardRef(
               }
 
               if (
-                !chatActionDrawer.msgId || 
-                (chatActionDrawer.msgId &&
-                chatActionDrawer.msgId !== dataKey)
+                !chatActionDrawer.msgId ||
+                (chatActionDrawer.msgId && chatActionDrawer.msgId !== dataKey)
               ) {
                 const res = await handleGetWaGroupMessages();
                 console.log(res);
@@ -738,6 +736,7 @@ const TemplateComponents = (
     </div>
   ),
   body: (_: string, text: string) => <MessageBody text={text} />,
+  footer: (_: string, text: string) => <MessageBody text={text} />,
   document: (templateName: string, text: string, file?: FileParams[]) => (
     <div
       onClick={() => {
