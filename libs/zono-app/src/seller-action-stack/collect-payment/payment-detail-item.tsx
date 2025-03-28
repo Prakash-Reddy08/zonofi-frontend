@@ -44,10 +44,17 @@ export const PaymentDetailItem: React.FC<PaymentDetailItemProps> = ({
         >
           {field?.label || startCase(camelCase(key))}
         </Text>
-        <View style={[globalStyles.flexRowAlCenter]}>
+
+        <TouchableOpacity
+          style={[globalStyles.flexRowAlCenter]}
+          activeOpacity={0.7}
+          hitSlop={globalStyles.hitSlopStyle}
+          onPress={() => onPaymentFieldPress(field, type)}
+        >
           <Text
             style={[
               globalStyles.ttHovesMedium16,
+              globalStyles.mR12,
               {
                 color: colors['lightTheme'].dimGray,
                 maxWidth: ACTUAL_WIDTH * 0.4,
@@ -56,15 +63,8 @@ export const PaymentDetailItem: React.FC<PaymentDetailItemProps> = ({
           >
             {value}
           </Text>
-          <TouchableOpacity
-            style={[globalStyles.mL12]}
-            activeOpacity={0.7}
-            hitSlop={globalStyles.hitSlopStyle}
-            onPress={() => onPaymentFieldPress(field, type)}
-          >
-            {type === 'text' ? <SVGS.EditBlack /> : <SVGS.ArrowForwardBlack />}
-          </TouchableOpacity>
-        </View>
+          {type === 'text' ? <SVGS.EditBlack /> : <SVGS.ArrowForwardBlack />}
+        </TouchableOpacity>
       </View>
       {!isLast && (
         <Divider

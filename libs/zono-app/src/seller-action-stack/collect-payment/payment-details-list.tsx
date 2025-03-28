@@ -42,7 +42,6 @@ export const PaymentDetailsList: React.FC<PaymentDetailsListProps> = ({
           onPaymentFieldPress={onPaymentFieldPress}
         />
       )}
-      showsVerticalScrollIndicator={false}
     />
   );
 };
