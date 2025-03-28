@@ -427,6 +427,7 @@ export const useChatActionCreateCampaign = () => {
         productView: data?.imagePreview,
         productList,
         messages,
+        footerText,
         template: campaign,
         isfooterIncludes,
         headerDetails,

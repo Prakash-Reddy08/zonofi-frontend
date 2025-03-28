@@ -12,8 +12,6 @@ import React from 'react';
 import { convertKebabToRegular } from '@zonofi/common';
 import _ from 'lodash';
 export const useTemplates = () => {
-  const [getTemplatesAPI, getTemplatesResponse] =
-    useGetWhatsappTemplatesMutation();
   const [getCustomTemplatesAPI, getCustomTemplatesResponse] =
     useGetCampaignCustomTemplatesMutation();
 
@@ -27,7 +25,6 @@ export const useTemplates = () => {
   const sellerWorkspaceId =
     selectedPrincipal.principalWorkspaceId || workspaceId;
   React.useEffect(() => {
-    getTemplatesAPI({ sellerWorkspaceId, name: 'campaign' });
     getCustomTemplatesAPI({ sellerWorkspaceId, searchName: 'campaign' });
   }, []);
   const templates = [
@@ -37,26 +34,12 @@ export const useTemplates = () => {
     SelectedTemplate.CUSTOM,
   ];
   const getCampaignTemplateResponse = (templateType: SelectedTemplate) => {
-    const getAllTemplates = () => {
-      if (getTemplatesResponse?.data && getCustomTemplatesResponse?.data) {
-        return [
-          ...getTemplatesResponse?.data,
-          ...getCustomTemplatesResponse?.data,
-        ];
-      } else if (getTemplatesResponse?.data) {
-        return getTemplatesResponse?.data;
-      } else if (getCustomTemplatesResponse?.data) {
-        return getCustomTemplatesResponse?.data;
-      } else {
-        return [];
-      }
-    };
     const dataToUse =
       templateType === SelectedTemplate.CUSTOM
-        ? getCustomTemplatesResponse?.data
+        ? getCustomTemplatesResponse?.data?.filter(x => x?.isCustomized)
         : templateType === SelectedTemplate.ALL
-        ? getAllTemplates()
-        : getTemplatesResponse?.data;
+        ? getCustomTemplatesResponse?.data
+        : getCustomTemplatesResponse?.data?.filter(x => !x?.isCustomized);
     const data =
       dataToUse?.map((campaign) => {
         const headerBody = campaign?.components?.find(
@@ -68,22 +51,22 @@ export const useTemplates = () => {
         const carouselBody = campaign?.components?.find(
           (x) => x?.type === 'CAROUSEL'
         );
-       const footerText = campaign?.components?.find(
-        (x) => x?.type === 'FOOTER'
-      )?.text 
-        const isfooterIncludes = !_.isUndefined(footerText) && !_.isEmpty(footerText)
+        const footerText = campaign?.components?.find(
+          (x) => x?.type === 'FOOTER'
+        )?.text;
+        const isfooterIncludes =
+          !_.isUndefined(footerText) && !_.isEmpty(footerText);
 
-        const buttons =  campaign?.components?.find(
-          (x) => x?.type === 'BUTTONS'
-        )?.buttons?.map((x) => x?.text) ?? []
-
+        const buttons =
+          campaign?.components
+            ?.find((x) => x?.type === 'BUTTONS')
+            ?.buttons?.map((x) => x?.text) ?? [];
 
         const headerDetails = {
-          campaignHeaderFormat : headerBody?.format ?? '', 
-          headerText: '', 
+          campaignHeaderFormat: headerBody?.format ?? '',
+          headerText: '',
           dataUrl: headerBody?.example?.header_handle?.[0] ?? '',
-        }
-        
+        };
 
         const bodyTextValues = campaignBody?.example?.body_text?.[0] ?? [];
 
@@ -92,13 +75,12 @@ export const useTemplates = () => {
             /\*?\{\{(\d)\}\}\*?/g,
             (_, index) => bodyTextValues[index - 1]
           ) ?? '';
-        const productView =
-          campaign?.components?.some((x) => x?.type === 'CAROUSEL') ||
-          campaign?.name?.includes('carousel')
-            ? 'GALLERY'
-            : campaign?.isCustomized
-            ? 'CUSTOM'
-            : 'LIST';
+        const productView = campaign?.isCustomized
+          ? 'CUSTOM'
+          : campaign?.components?.some((x) => x?.type === 'CAROUSEL') ||
+            campaign?.name?.includes('carousel')
+          ? 'GALLERY'
+          : 'LIST';
         const productList =
           carouselBody?.cards?.map((x) => {
             const imgUrl =
@@ -157,12 +139,13 @@ export const useTemplates = () => {
             : campaign?.name?.includes('qa')
             ? 'qa'
             : 'all',
-          
+
           campaignName: '',
           campaignDescription,
           templateDescription: campaignBody?.text ?? '',
           isfooterIncludes,
-          headerDetails, 
+          footerText,
+          headerDetails,
           buttons,
           productView,
           productList,
@@ -190,7 +173,7 @@ export const useTemplates = () => {
     templateData: getCampaignTemplateResponse(selectedTemplate),
     selectedTemplate,
     setSelectedTemplate,
-    isTemplatesLoading: getTemplatesResponse?.isLoading,
+    isTemplatesLoading: getCustomTemplatesResponse?.isLoading,
     templates,
   };
 };

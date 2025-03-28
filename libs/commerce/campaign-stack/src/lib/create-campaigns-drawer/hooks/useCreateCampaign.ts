@@ -416,7 +416,7 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
         buttons: selectedTemplate?.buttons,
         headerDetails: selectedTemplate?.headerDetails,
         isfooterIncludes: selectedTemplate?.isfooterIncludes,
-        footerText: '',
+        footerText: selectedTemplate?.footerText,
         postId: '',
         AddId: '',
         whatsAddEnabled: false,
@@ -487,8 +487,6 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
     const modifiedComponent = campaignData?.template?.components?.map((x) => {
       if (x?.type === 'HEADER') {
         return {...x, text: campaignData?.headerDetails?.headerText}
-      } else if (x?.type === 'FOOTER') {
-        return {...x, text: campaignData?.footerText}
       } else {
         return x
       }
