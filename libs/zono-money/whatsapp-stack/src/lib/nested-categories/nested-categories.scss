@@ -1,0 +1,105 @@
+.category-container {
+  display: flex;
+  overflow-x: auto;
+  z-index: 10;
+  gap: 8px;
+  align-items: center;
+  box-sizing: border-box;
+  padding: 10px 12px 10px 12px;
+  box-shadow: 0 16px 19px 0px rgba(0, 0, 0, 0.24);
+  background-color: #ffffff;
+  position: sticky;
+  left: 0;
+  right: 0;
+  height: 48px;
+  &::-webkit-scrollbar {
+    display: none;
+    height: 0px;
+  }
+}
+
+.selected-categories {
+  display: flex;
+  overflow-x: auto;
+  z-index: 10;
+  gap: 8px;
+  align-items: center;
+  box-sizing: border-box;
+  padding: 5px 10px;
+  background-color: #ffffff;
+  .selected-category {
+    background: #333;
+    color: white;
+    padding: 6px 12px;
+    border-radius: 20px;
+    border: none;
+    cursor: pointer;
+    font-size: 14px;
+  }
+}
+
+.category-list {
+  display: flex;
+  gap: 8px;
+
+  .category-button {
+    // padding: 8px 16px;
+    // border-radius: 20px;
+    // border: 1px solid #ddd;
+    // cursor: pointer;
+    // font-size: 14px;
+    // background: #f5f5f5;
+    padding: 2px 8px;
+    border-radius: 50px;
+    height: fit-content;
+    border: 1px solid rgb(217, 217, 217);
+    background-color: #fff;
+    font-size: 14px;
+    font-weight: 400;
+    line-height: 20px;
+    white-space: nowrap;
+    box-sizing: border-box;
+    align-items: center;
+    display: flex;
+    gap: 6px;
+    justify-content: space-between;
+    &.selected {
+      background-color: #ceeaf9;
+      border-color: #32a7e8;
+    }
+  }
+
+  .active-category {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+
+    .parent-category {
+      padding: 2px 8px;
+      border-radius: 50px;
+      height: fit-content;
+      border: 1px solid rgb(217, 217, 217);
+      background-color: #fff;
+      font-size: 14px;
+      font-weight: 400;
+      line-height: 20px;
+      white-space: nowrap;
+      box-sizing: border-box;
+      align-items: center;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      background-color: #ceeaf9;
+      border-color: #32a7e8;
+      img {
+        transform: rotate(180deg);
+      }
+    }
+
+    .child-categories {
+      display: flex;
+      gap: 8px;
+    }
+  }
+}
