@@ -212,7 +212,7 @@ export const PrincipalOrderScreen: React.FC = () => {
         fetchSearch(commonOptions);
       }
     } else {
-      fetch(commonOptions);poOrderList
+      fetch(commonOptions);
     }
   };
 
