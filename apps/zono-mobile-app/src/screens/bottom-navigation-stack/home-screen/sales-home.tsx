@@ -14,7 +14,7 @@ import {
   SalesLeaderBoardRes,
   SalesOrdersReportRes,
   SalesPaymentsReportRes,
-  VisitsRes,
+  VisitsV2Res,
   getActiveVisitId,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
@@ -57,7 +57,7 @@ const SalesHome: React.FC<SalesHomeProps> = ({
       <SalesMetricsCard
         showClockinModal={showClockinModal}
         dateRange={dateRange}
-        salesMetricsCard={visitsResponseData as VisitsRes}
+        salesMetricsCard={visitsResponseData as VisitsV2Res[]}
       />
       <SalesLeaderBoard
         salesLeaderBoard={salesLeaderBoardData as SalesLeaderBoardRes}

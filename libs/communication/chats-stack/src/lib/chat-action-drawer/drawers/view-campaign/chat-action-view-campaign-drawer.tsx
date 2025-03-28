@@ -86,6 +86,7 @@ export const ChatActionViewCampaignDrawer: React.FC<{
   const { customersData } = useCustomersList({
     setWarningModal,
     setRemovalSuccess,
+    campaginDetails: campaginDetails?.data,
     campaignId: entityId || '',
   });
   const { productsdata } = useProductsList({
@@ -265,6 +266,7 @@ export const ChatActionViewCampaignDrawer: React.FC<{
                   </button>
                 )}
                 <DualButton
+                  buttonStyles={{ alignItems: 'center' }}
                   primary={{
                     text: `${
                       selectedTab === 'Customers'
@@ -326,9 +328,7 @@ export const ChatActionViewCampaignDrawer: React.FC<{
                     backgroundColor: '#DD360C',
                     width: '122px',
                     fontColor: 'white',
-                    border: '1px solid #DD360C',
                     borderRadius: '4px',
-                    height: '44px',
                     icon: (
                       <CustomSvg
                         svg={SHARED_SVGS?.minusComponent}
@@ -345,14 +345,14 @@ export const ChatActionViewCampaignDrawer: React.FC<{
                     campaginDetails?.data?.status !==
                       PublishStatus.NOT_PUBLISHED
                       ? {
-                          text: 'Publish',
+                          text: 'Resend Campaign',
                           onClick: () => {
                             onClickPublish(false, customersData?.selectedIds);
                             customersData?.setSelectedIds([]);
                           },
                           disabled: false,
                           backgroundColor: '#32A7E8',
-                          width: '122px',
+                          width: '170px',
                           height: '44px',
                           borderRadius: '4px',
                           icon: (

@@ -565,7 +565,6 @@ export const InvoicesScreen: React.FC = () => {
             style={{
               marginLeft: 8,
               marginRight: 8,
-              marginBottom: 8,
               backgroundColor: '#ffffff',
               borderRadius: 4,
               overflow: 'hidden',

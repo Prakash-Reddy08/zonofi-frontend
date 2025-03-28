@@ -426,6 +426,7 @@ import UploadBlueIcon from './svgs/upload-file-blue.svg';
 import AddIcon from './svgs/add-icon.svg';
 import { ReactComponent as ReplyComp } from './svgs/Reply.svg';
 import { ReactComponent as ListViewComp } from './svgs/list_view.svg';
+import { ReactComponent as DragHandleComp } from './svgs/drag-handle.svg';
 
 export const SHARED_PNGS = {
   DefaultSize: DefaultSize,
@@ -451,6 +452,7 @@ export const SHARED_SVGS = {
   ColumnIcon: ColumnIcon,
   DownloadFile: DownloadFile,
   PencilLargeWabaMaster: PencilLargeWabaMaster,
+  DragHandle: DragHandleComp,
   BulbIcon,
   CampaignFilled: CampaignFilled,
   BulletDefault,

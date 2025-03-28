@@ -113,26 +113,36 @@ export const useReviewAndAcceptPaymentDrawer = ({
   };
 
   const onConfirmPayment = () => {
-    confirmPaymentTransactionAPI({
-      sellerWorkspaceId: formData?.sellerWorkspaceId,
-      buyerWorkspaceId: formData?.buyerWorkspaceId,
-      inviteId: formData?.inviteId,
-      createdBy: formData?.createdBy,
-      paymentDate: formData?.paymentDate,
-      amountPaid: Number(formData?.amountPaid),
-      currencyCode: formData?.currencyCode,
-      paymentMode: formData?.paymentMode,
-      paymentType: formData?.paymentType,
-      doctype: formData?.doctype,
-      paymentRefCode: formData?.paymentRefCode,
-      narration: formData?.narration,
-      invoices: selectedInvoices?.map((i) => {
-        return {
-          docNumber: i?.docNumber,
-          referenceInvoiceNumber: i?.referenceInvoiceNumber,
-        };
-      }),
-    });
+    let isConfirmAllowed = true;
+    fieldPaymentModeMapping[formData?.paymentMode as PaymentModeEnum]?.map(
+      (item, index) => {
+        if (formData?.[item?.fieldKey] === null) {
+          isConfirmAllowed = false;
+        }
+      }
+    );
+    if (isConfirmAllowed) {
+      confirmPaymentTransactionAPI({
+        sellerWorkspaceId: formData?.sellerWorkspaceId,
+        buyerWorkspaceId: formData?.buyerWorkspaceId,
+        inviteId: formData?.inviteId,
+        createdBy: formData?.createdBy,
+        paymentDate: formData?.paymentDate,
+        amountPaid: Number(formData?.amountPaid),
+        currencyCode: formData?.currencyCode,
+        paymentMode: formData?.paymentMode,
+        paymentType: formData?.paymentType,
+        doctype: formData?.doctype,
+        paymentRefCode: formData?.paymentRefCode,
+        narration: formData?.narration,
+        invoices: selectedInvoices?.map((i) => {
+          return {
+            docNumber: i?.docNumber,
+            referenceInvoiceNumber: i?.referenceInvoiceNumber,
+          };
+        }),
+      });
+    }
   };
 
   const onRejectPayment = async () => {

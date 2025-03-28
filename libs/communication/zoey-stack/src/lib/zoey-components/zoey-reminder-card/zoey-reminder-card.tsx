@@ -6,10 +6,11 @@ import './zoey-reminder-card.scss';
 import {
   dispatch,
   updateActiveZoAIMessageData,
+  updateChatActionDrawer,
   updateZoeyOrderStatus,
   updateZoeyScreen,
 } from '@zonofi/seller-rtk-store';
-import { MessageType } from '@zonofi/common';
+import { ChatActionType, MessageType } from '@zonofi/common';
 
 interface ZoeyReminderCardProps {
   type: MessageType;
@@ -37,6 +38,12 @@ export const ZoeyReminderCard: React.FC<ZoeyReminderCardProps> = ({
               onClick={() => {
                 dispatch(updateActiveZoAIMessageData(data));
                 dispatch(updateZoeyScreen('pendingInvoices'));
+                dispatch(
+                  updateChatActionDrawer({
+                    open: false,
+                    type: ChatActionType.SEND_PAYMENT_REQUEST,
+                  })
+                );
               }}
             />
           </div>

@@ -66,6 +66,13 @@ export interface DeleteUpiIdRequest {
   id: string;
 }
 
+export interface HealtApiRequest {
+  params: {
+    sellerWorkspaceId: string;
+    mode: 'UPI' | 'BANK';
+  };
+}
+
 export enum PaymentNotificationtype {
   GeneratePaymentNotification = 'GeneratePaymentNotification',
   PaymentReminders = 'PaymentReminders',

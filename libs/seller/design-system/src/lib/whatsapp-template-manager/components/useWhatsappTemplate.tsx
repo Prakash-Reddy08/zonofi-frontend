@@ -510,36 +510,49 @@ export const useWhatsappTemplate = () => {
             (template) => template?.updatedDate === item?.updatedDate
           )?.lastUpdated
         } days ago`,
-        statusInfo: item?.uploadStatusMessage &&
-          item?.uploadStatusMessage?.length > 0 &&
-          item?.uploadStatusMessage !== 'NONE' && (
-            <Tooltip title={item?.uploadStatusMessage ?? ''}>
-              <div
+        statusInfo: (
+          <Tooltip
+            title={
+              item?.uploadStatusMessage && item?.uploadStatusMessage !== 'NONE'
+                ? item?.uploadStatusMessage
+                : item?.uploadStatusMessage !== 'NONE'
+                ? 'Rejection reason does not exist'
+                : 'None'
+            }
+          >
+            <div
+              className="primary-font-semibold"
+              style={{
+                width: 'auto',
+                display: 'flex',
+                justifyContent: 'center',
+                textAlign: 'center',
+                padding: '2px',
+                overflowY: 'hidden',
+                alignItems: 'center',
+                boxSizing: 'border-box',
+                textWrap: 'wrap',
+                overflowWrap: 'break-word',
+              }}
+            >
+              <GetString
+                text={toTitleCase(item?.uploadStatusMessage ?? 'None')}
+                fontColor={
+                  item?.uploadStatusMessage?.length > 0 &&
+                  item?.uploadStatusMessage !== 'NONE'
+                    ? '#DD360C'
+                    : '#595959'
+                }
                 className="primary-font-semibold"
+                fontSize="16px"
                 style={{
-                  width: '100px',
-                  height: '60px',
-                  display: 'flex',
-                  padding: '2px',
-                  overflowY: 'hidden',
-                  alignItems: 'flex-start',
-                  boxSizing: 'border-box',
-                  textWrap: 'wrap',
-                  overflowWrap: 'break-word',
+                  width: '100%',
+                  lineHeight: '22px',
                 }}
-              >
-                <GetString
-                  text={toTitleCase(item?.uploadStatusMessage ?? '')}
-                  fontColor="#631805"
-                  fontSize="14px"
-                  style={{
-                    width: '100%',
-                    lineHeight: '20px',
-                  }}
-                />
-              </div>
-            </Tooltip>
-          ),
+              />
+            </div>
+          </Tooltip>
+        ),
         action: (
           <div className="whatsapp-manager-kebab-menu">
             <KebabMenu options={wabaTemplatesAction(item)} CamId={item?.id} />
