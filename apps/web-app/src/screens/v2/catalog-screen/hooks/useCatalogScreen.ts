@@ -312,6 +312,7 @@ export const useCatalogScreen = () => {
       body: {
         ...(searchKey?.length !== 0 ? { searchKey: searchKey } : {}),
         sortDirection: 'ASC',
+        customerId,
         includeCategoryCodesList: false,
         includeCategoryTreeList: true,
         ...(searchKey?.length === 0
