@@ -143,10 +143,10 @@ export const MessageActions: React.FC<MessageActionsWebProps> = ({
     (emojiContainerRect?.bottom || 0) + 250 > (footerRect?.top || 0);
 
   // const pickerContainerWidth = pickerContainerRef?.current?.clientWidth || ;
-  console.log('footerRect', footerRect?.top);
-  console.log('pickerRect', emojiContainerRect?.bottom);
+  // console.log('footerRect', footerRect?.top);
+  // console.log('pickerRect', emojiContainerRect?.bottom);
 
-  console.log(emojiPickerShown);
+  // console.log(emojiPickerShown);
 
   return (
     actions.length > 0 && (

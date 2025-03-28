@@ -47,7 +47,6 @@ export const Settings: React.FC = () => {
     handleCheckConfiguration,
     handleGoToWebApp,
     setConfig,
-    setChanged,
     setMapped,
     setIsCustomerMapped,
     setIsProductMapped,

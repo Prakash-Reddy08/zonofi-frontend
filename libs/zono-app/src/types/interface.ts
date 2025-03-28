@@ -281,6 +281,7 @@ export interface DaybookScreenModalRef {
   onShowSearchModal: () => void;
   onShowFilterModal: () => void;
   openAppliedFilter: (filter: FilterSelectionItemOptions) => void;
+  onActivityDownload: () => void;
 }
 
 export type DaybookRoutes = 'orders' | 'invoices' | 'payments' | 'checkins';
@@ -328,4 +329,11 @@ export interface UploadDispatchFrom {
 
 export interface ProductStockGroupModalRef {
   onOpenCofirm: () => void;
+}
+
+export interface UploadDispatchError {
+  dispatchDocNumber: string;
+  dispatchDate: string;
+  numOfBoxes: string;
+  totalWeightINKg: string;
 }

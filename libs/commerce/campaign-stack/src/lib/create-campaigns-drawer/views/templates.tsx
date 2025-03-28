@@ -37,6 +37,7 @@ export const Templates: React.FC<TemplatesProps> = ({
     isTemplatesLoading,
   } = useTemplates();
   const workspace = useAppSelector(getWorkspace);
+
   const renderTemplate = (template: CampaignTemplate) => {
     return template?.productView === 'LIST' ? (
       <div
@@ -138,10 +139,43 @@ export const Templates: React.FC<TemplatesProps> = ({
           <div className="campaign-template-list-item-normal">
             <div>
               <div className="campaign-template-list-item-normal-content">
-                <img
-                  src={SHARED_SVGS.CampaignDefaultTemplate}
-                  className="campaign-template-list-item-header"
-                />
+                {template?.headerDetails?.campaignHeaderFormat === 'IMAGE' ? (
+                  <img
+                    src={SHARED_SVGS.CampaignDefaultTemplate}
+                    className="campaign-template-list-item-header"
+                  />
+                ) : null}
+
+                {template?.headerDetails?.campaignHeaderFormat === 'TEXT' ? (
+                  <GetString
+                    text={'{[header]}'}
+                    style={{ ...globalStyles.p8, ...globalStyles.pB0 }}
+                    fontColor={'#32A7E8'}
+                  />
+                ) : null}
+                {template?.headerDetails?.campaignHeaderFormat === 'VIDEO' ? (
+                  <img
+                    src={SHARED_SVGS.CampaignDefaultTemplateVideo}
+                    className="campaign-template-list-item-header"
+                  />
+                ) : null}
+
+                {template?.headerDetails?.campaignHeaderFormat ===
+                'DOCUMENT' ? (
+                  <img
+                    src={SHARED_SVGS.CampaignDefaultTemplateDoc}
+                    className="campaign-template-list-item-header"
+                  />
+                ) : null}
+
+                {template?.headerDetails?.campaignHeaderFormat ===
+                'LOCATION' ? (
+                  <img
+                    src={SHARED_SVGS.CampaignDefaultTemplateLocation}
+                    className="campaign-template-list-item-header"
+                  />
+                ) : null}
+
                 <div className="campaign-template-list-item-content">
                   <div>
                     {processText(
@@ -154,6 +188,13 @@ export const Templates: React.FC<TemplatesProps> = ({
                     )}
                   </div>
                 </div>
+                {template?.isfooterIncludes ? (
+                  <GetString
+                    text={template?.footerText}
+                    style={{ ...globalStyles.p8, ...globalStyles.pT0 }}
+            
+                  />
+                ) : null}
               </div>
             </div>
           </div>

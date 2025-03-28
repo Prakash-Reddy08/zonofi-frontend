@@ -5,7 +5,6 @@ import {
   ProductVariantStateData,
   RecentSearchTypes,
   ValidateGstInResponse,
-  WhatsappTemplateData,
 } from '@zonofi/seller-rtk-store';
 import { AuthErrorState, DateRangeInString, RouteDataType } from '../types';
 import { MessageEnvelope } from '@zonofi/common';
@@ -611,9 +610,7 @@ export type SellerActionStackParamList = {
       name: string;
     };
   };
-  PaymentRequestScreen: { initialPage?: number };
-  PaymentAddQRScreen: { data?: any };
-  PaymentFromInvoicesScreen: { data?: any[] };
+  PaymentRequestScreen: undefined;
   ListScreen: {
     screenName: string;
     type: string;

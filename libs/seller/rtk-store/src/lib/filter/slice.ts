@@ -43,7 +43,7 @@ export interface FiltersState {
   filters: FilterInputs;
   epoch: Epoch;
   sift: Sift;
-  appliedFilters: FilterInputs;
+  appliedFilters: FilterInputs ;
   threadsFilters: ThreadsFitlers;
   error: string | null;
   searchKey?: string;

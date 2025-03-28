@@ -55,6 +55,7 @@ export interface AddBankDetailsErrors {
   ifscCode?: ValidationResult;
   bankName?: ValidationResult;
   // isDefaultBankAccount?: ValidationResult;
+  paymentNotificationtype?: ValidationResult;
 }
 
 export interface AddUpiIdsErrors {
@@ -65,6 +66,7 @@ export interface AddUpiIdsErrors {
   phoneNumber?: ValidationResult;
   isBeneficiaryVerified?: ValidationResult;
   // isDefaultUpi: ValidationResult;
+  paymentNotificationtype?: ValidationResult;
 }
 
 export interface CFAOption {

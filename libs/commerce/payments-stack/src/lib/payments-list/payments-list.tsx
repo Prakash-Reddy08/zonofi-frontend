@@ -5,11 +5,10 @@ import {
   PaymentList,
   ColumnKey,
   ColumnConfig,
-  PaymentModeMappingEnum,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import { PaymentStatusTags } from '@zonofi/commerce-common';
-import { PaymentStatusCode } from '@zonofi/common';
+import { getFormattedAmount, PaymentStatusCode } from '@zonofi/common';
 
 interface PaymentsListProps {
   paymentsList: PaymentList[];
@@ -53,7 +52,15 @@ export const PaymentsList: React.FC<PaymentsListProps> = ({
             // ),
             onOpenDetails(item?.id),
         },
-        docType: item?.doctype ?? '-',
+        docType:
+          item?.doctype === 'PYMNT'
+            ? 'Payment'
+            : item?.doctype === 'CN'
+            ? 'Credit Note'
+            : '-',
+        utr: item?.bankReference ?? '-',
+        InstrumentNo: item?.instrumentNumber ?? '-',
+        referenceTransactionNumber: item?.referenceTransactionNumber ?? '-',
         paymentDate: moment(item?.paymentDate).format('Do MMM, YYYY'),
         customerName: {
           companyName: item?.customerName ? item.customerName : '-',
@@ -64,11 +71,8 @@ export const PaymentsList: React.FC<PaymentsListProps> = ({
           textOverflowLimit: 25,
         },
         typeOfPayment: item?.paymentType ?? '-',
-        modeOfPayment:
-          Object.fromEntries(Object.entries(PaymentModeMappingEnum))[
-            item?.paymentMode
-          ] ?? '-',
-        amount: item?.amountPaid,
+        modeOfPayment: item?.paymentMode ?? '-',
+        amount: getFormattedAmount(Number(item?.amountPaid)),
         status: <PaymentStatusTags paymentStatus={item?.status} />,
         action: (
           <div

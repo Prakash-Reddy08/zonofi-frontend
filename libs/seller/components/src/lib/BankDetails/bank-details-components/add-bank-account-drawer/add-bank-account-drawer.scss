@@ -129,6 +129,13 @@
           }
         }
       }
+
+      &-error {
+        display: flex;
+        gap: 4px;
+        color: red;
+        align-items: center;
+      }
     }
 
     &-cfa {

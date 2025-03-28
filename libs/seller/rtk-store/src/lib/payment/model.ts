@@ -241,6 +241,8 @@ export interface PaymentList {
   source: string;
   invoices: PaymentInvoices[];
   doctype: string;
+  bankReference?: string;
+  referenceTransactionNumber?: string;
 }
 
 export interface OfflinePaymentDetails {
@@ -1522,6 +1524,5 @@ export interface ConfirmPaymentTransactionRequest {
   narration: string;
   invoices: {
     docNumber: string;
-    amount: number;
   }[];
 }

@@ -76,6 +76,13 @@ const campaignInitialState: CampaignDataProps = {
   totalCustomers: 0,
   productList: [],
   dateError: '',
+  buttons: [],
+  headerDetails: {
+    campaignHeaderFormat: '',
+    headerText: '',
+    dataUrl: '',
+  },
+  footerText: '',
 };
 
 export const useCreateCampaign = (props: CreateCampaignProps) => {
@@ -406,6 +413,10 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
         messages: selectedTemplate?.messages,
         productList: selectedTemplate?.productList,
         templateDescription: selectedTemplate?.templateDescription,
+        buttons: selectedTemplate?.buttons,
+        headerDetails: selectedTemplate?.headerDetails,
+        isfooterIncludes: selectedTemplate?.isfooterIncludes,
+        footerText: selectedTemplate?.footerText,
         postId: '',
         AddId: '',
         whatsAddEnabled: false,
@@ -472,12 +483,20 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
     const campaignBody = campaignData?.template?.components?.find(
       (x) => x?.type === 'BODY'
     );
-    const bodyTextValues = campaignBody?.example?.body_text?.[0] ?? [];
-    const campaignDescription =
-      bodyTextValues?.find(
-        (x) => !Object.values(CampaignMessage)?.includes(x as CampaignMessage)
-      ) ?? '--';
 
+    const modifiedComponent = campaignData?.template?.components?.map((x) => {
+      if (x?.type === 'HEADER' && x?.format === 'TEXT') {
+        return {...x, text: campaignData?.headerDetails?.headerText}
+      } else {
+        return x
+      }
+    }) ?? []
+ 
+    const template = {
+      ...campaignData?.template,
+      components: modifiedComponent,
+    }
+    
     if (
       actionType === CampaignActionType.CAMPAIGN_EDIT ||
       currentStep === 'Details'
@@ -486,7 +505,7 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
 
       formData.append('name', campaignData?.campaignName);
       formData.append('type', campaignData?.campaignType);
-      formData.append('template', JSON.stringify(campaignData?.template));
+      formData.append('template', JSON.stringify(template));
       formData.append(
         'imagePreview',
         campaignData?.productView === 'CUSTOM'

@@ -90,7 +90,7 @@ export const CheckinInfo: React.FC<CheckinInfoProps> = ({
               },
             ]}
           >
-            {`Lat & Lon: ${Number(location?.lat)?.toFixed?.(4)}, ${Number(
+            {`Lat & Long: ${Number(location?.lat)?.toFixed?.(4)}, ${Number(
               location?.lng
             )?.toFixed?.(4)}`}
           </Text>
