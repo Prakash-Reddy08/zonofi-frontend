@@ -100,8 +100,9 @@ export const BankSelection: React.FC<BankSelectionProps> = ({
             height: '86%',
             overflow: 'scroll',
             ...globalStyles.displayFlex,
-            ...globalStyles.flexRowAlCenterJcSpaceBetn,
+            ...globalStyles.flexRowAlCenterJcFlexStart,
             flexWrap: 'wrap',
+            gap: 8,
           }}
         >
           {getAccountsLoading ? (
