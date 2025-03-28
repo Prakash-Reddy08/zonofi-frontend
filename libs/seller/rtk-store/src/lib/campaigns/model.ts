@@ -679,7 +679,7 @@ export interface CampaignTemplate {
     headerText: string;
     dataUrl: any;
   };
-  footerText: string;
+  isfooterIncludes: boolean;
   template: WhatsappTemplateData;
   templateDescription: string;
   campaignTitle: string;

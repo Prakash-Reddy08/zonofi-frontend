@@ -219,8 +219,8 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
               type: 'text',
             }}
             required={true}
-            onFocus={() => {}}
-            onBlur={() => {}}
+            onFocus={() => { }}
+            onBlur={() => { }}
             customZoInputContinaerTitle={{
               paddingBottom: 8,
               fontWeight: 500,
@@ -229,18 +229,43 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
             }}
           />
         </div>
-        <div className="campaign-form-card">
-          <GetString
-            text="Template Details"
-            fontStyle="semibold"
-            style={{ marginBottom: -4 }}
-          />
 
-          {(campaignData.productView === 'LIST' ||
-            (campaignData.productView === 'CUSTOM' &&
-              campaignData.headerDetails?.campaignHeaderFormat ===
-                'IMAGE')) && (
-            <>
+        {campaignData.productView === 'CUSTOM' &&
+          campaignData.headerDetails?.campaignHeaderFormat === 'TEXT' ? (
+          <div className="campaign-form-card">
+            <ZoInputText
+              name="header"
+              title="header"
+              value={campaignData.headerDetails.headerText}
+              inputFieldProps={{
+                name: 'header',
+                value: campaignData.headerDetails.headerText,
+                onChange: (e) =>
+                  onChange('headerDetails', {
+                    ...campaignData.headerDetails,
+                    headerText: e.target.value,
+                  }),
+                type: 'text',
+              }}
+              required={true}
+              onFocus={() => { }}
+              onBlur={() => { }}
+              customZoInputContinaerTitle={{
+                paddingBottom: 8,
+                fontWeight: 500,
+                lineHeight: '20px',
+                fontFamily: 'Segoe-UI-SemiBold',
+              }}
+            />
+          </div>
+        ) : null}
+
+        {(campaignData.productView === 'LIST' ||
+          (campaignData.productView === 'CUSTOM' &&
+            campaignData.headerDetails?.campaignHeaderFormat ===
+            'IMAGE')) && (
+            <div className="campaign-form-card">
+              <GetString text="header" fontStyle="semibold" />
               <GetString
                 text="Upload relevant campaign image*"
                 fontStyle="regular"
@@ -251,28 +276,50 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
                 fontSize="12px"
                 fontColor="#8C8C8C"
               />
-            </>
+            </div>
           )}
 
-          {campaignData.productView === 'CUSTOM' &&
-          campaignData.headerDetails?.campaignHeaderFormat === 'TEXT' ? (
+
+        {campaignData?.messages?.some(x => x?.msgId?.includes('customTemplate')) ? (
+          <div className="campaign-form-card">
+            <GetString
+              text="Template Body"
+              fontStyle="semibold"
+              style={{ marginBottom: -4 }}
+            />
+            <GetString
+              text="Select the values required for the message"
+              fontSize="12px"
+            />
+            {campaignData?.messages?.map((item, index) => {
+              return (
+                <CampaignTemplateDropDown
+                  item={item}
+                  index={index}
+                  campaignData={campaignData}
+                  onChange={onChange}
+                  setData={setData}
+                />
+              );
+            })}
+          </div>
+        ) : null}
+
+        {campaignData?.isfooterIncludes ? (
+          <div className="campaign-form-card">
             <ZoInputText
-              name="header"
-              title="header"
-              value={campaignData.campaignName}
+              name="footer"
+              title="footer"
+              value={campaignData.footerText}
               inputFieldProps={{
-                name: 'header',
-                value: campaignData.campaignName,
-                onChange: (e) =>
-                  onChange('headerDetail', {
-                    ...campaignData.headerDetails,
-                    headerText: e.target.value,
-                  }),
+                name: 'footer',
+                value: campaignData.footerText,
+                onChange: (e) => onChange('footerText', e.target.value),
                 type: 'text',
               }}
               required={true}
-              onFocus={() => {}}
-              onBlur={() => {}}
+              onFocus={() => { }}
+              onBlur={() => { }}
               customZoInputContinaerTitle={{
                 paddingBottom: 8,
                 fontWeight: 500,
@@ -280,25 +327,8 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
                 fontFamily: 'Segoe-UI-SemiBold',
               }}
             />
-          ) : null}
-
-
-          <GetString
-            text="Select the values required for the message"
-            fontSize="12px"
-          />
-          {campaignData?.messages?.map((item, index) => {
-            return (
-              <CampaignTemplateDropDown
-                item={item}
-                index={index}
-                campaignData={campaignData}
-                onChange={onChange}
-                setData={setData}
-              />
-            );
-          })}
-        </div>
+          </div>
+        ) : null}
 
         <div className="campaign-form-card">
           <GetString text="Campaign Type" fontStyle="semibold" />
@@ -317,9 +347,8 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
               onChange={() => onChange('campaignType', 'ORDER')}
               style={{
                 padding: '0px',
-                color: `${
-                  campaignData.campaignType !== 'ORDER' ? '#758195' : '#32A7E8'
-                }`,
+                color: `${campaignData.campaignType !== 'ORDER' ? '#758195' : '#32A7E8'
+                  }`,
               }}
             />
             <div className="campaign-form-radio-text">
@@ -349,11 +378,10 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
                 }}
                 style={{
                   padding: '0px',
-                  color: `${
-                    campaignData.campaignType !== 'ENQUIRY'
+                  color: `${campaignData.campaignType !== 'ENQUIRY'
                       ? '#758195'
                       : '#32A7E8'
-                  }`,
+                    }`,
                 }}
               />
               <div className="campaign-form-radio-text">
@@ -517,8 +545,8 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
                   }}
                   placeholder="Enter"
                   required={true}
-                  onFocus={() => {}}
-                  onBlur={() => {}}
+                  onFocus={() => { }}
+                  onBlur={() => { }}
                   extraTitle={
                     <div>
                       <Tooltip title="Add ID">
@@ -541,8 +569,8 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
                   }}
                   placeholder="Enter"
                   required={true}
-                  onFocus={() => {}}
-                  onBlur={() => {}}
+                  onFocus={() => { }}
+                  onBlur={() => { }}
                   extraTitle={
                     <div>
                       <Tooltip title="Post ID">
