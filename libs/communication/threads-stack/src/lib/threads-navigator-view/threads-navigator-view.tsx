@@ -17,6 +17,7 @@ import './threads-navigator-view.scss';
 import { ThreadsList } from '../threads-list';
 import { ThreadSidePanelClearFilter } from '../threads-side-panel-header';
 
+
 export const ThreadsNavigatorView: React.FC = () => {
   const [value, setValue] = React.useState<ChannelTypeEnum>(
     ChannelTypeEnum.CUSTOMERTHREAD
@@ -32,7 +33,7 @@ export const ThreadsNavigatorView: React.FC = () => {
   };
 
   const appliedFiltersCount = useMemo(() => {
-    return appliedFilters?.filteredChannels?.length;
+    return appliedFilters?.filteredChannels?.length || 0;
   }, [appliedFilters]);
 
   return (
@@ -44,7 +45,10 @@ export const ThreadsNavigatorView: React.FC = () => {
           clearFilters={() => {
             dispatch(
               updateAppliedThreadsFitler({
-                threadsFilters: threadsFiltersInitialState,
+                threadsFilters: {
+                  ...threadsFiltersInitialState,
+                  filteredChannels: null,
+                },
               })
             );
           }}

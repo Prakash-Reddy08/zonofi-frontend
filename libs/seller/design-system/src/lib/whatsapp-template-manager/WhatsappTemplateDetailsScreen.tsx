@@ -473,7 +473,9 @@ export const WhatsappTemplateDetailsScreen: React.FC = () => {
                   borderTop: '1px solid #EEEFF2',
                   borderBottom: '1px solid #EEEFF2',
                 }}
-                wrapperClassName={'fixActionColumn  custom-table'}
+                wrapperClassName={
+                  'fixActionColumn  custom-table custom-whatsapp-template-table'
+                }
               />
             )}
           </div>

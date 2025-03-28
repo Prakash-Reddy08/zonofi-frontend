@@ -1,0 +1,21 @@
+  <svg
+    width="236"
+    height="89"
+    viewBox="0 0 236 89"
+    fill="none"
+    xmlns="http://www.w3.org/2000/svg"
+  >
+    <rect width="236" height="89" rx="8" fill="#F0F0F0" />
+    <polygon points="93,14 133,14 143,24 143,75 93,75" fill="#D8D8D8" />
+    <polygon points="133,14 143,24 133,24" fill="#AAAAAA" />
+    <text 
+      x="102" 
+      y="50" 
+      fill="#333" 
+      fontSize="16" 
+      fontFamily="Segoe-UI-SemiBold"
+      textAnchor="middle" 
+      dominantBaseline="middle">
+      DOC
+    </text>
+  </svg>

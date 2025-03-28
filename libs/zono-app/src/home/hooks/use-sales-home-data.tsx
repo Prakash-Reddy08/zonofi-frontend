@@ -8,7 +8,7 @@ import {
   SalesOrdersReportRes,
   SalesPaymentsReportRes,
   SortDirection,
-  VisitsRes,
+  VisitsV2Res,
   getCurrentTripId,
   getUserData,
   getWorkspaceId,
@@ -19,7 +19,7 @@ import {
   useGetSalesOrdersReportMutation,
   useGetSalesPaymentsReportMutation,
   useLazyGetConfigDetailsQuery,
-  useLazyGetVisitsQuery,
+  useLazyGetWebVisitsQuery,
   useLazyTripCheckInHistoryQuery,
   useLazyTripClockInHistoryQuery,
   useLazyTripStockListQuery,
@@ -29,7 +29,7 @@ import { isEmpty } from 'lodash';
 import { DateRangeInString } from '../../types';
 
 interface SalesHomeData {
-  visitsResponseData: VisitsRes | null;
+  visitsResponseData: VisitsV2Res[] | null;
   salesLeaderBoardData: SalesLeaderBoardRes | null;
   salesOrderReportData: SalesOrdersReportRes | null;
   salesInvoicesReportData: SalesInvoicesReportRes | null;
@@ -50,7 +50,7 @@ export const useSalesHomeData = (
   const [fetchConfigDetails] = useLazyGetConfigDetailsQuery();
   const [fetchTodayClockInHistory] = useLazyTripClockInHistoryQuery();
   const [fetchTodayCheckInHistory] = useLazyTripCheckInHistoryQuery();
-  const [fetchVisits] = useLazyGetVisitsQuery();
+  const [fetchVisits] = useLazyGetWebVisitsQuery();
   const [tripStockList] = useLazyTripStockListQuery();
   const [fetchSalesLeaderBoard] = useGetSalesLeaderBoardMutation();
   const [fetchSalesOrderReport] = useGetSalesOrdersReportMutation();

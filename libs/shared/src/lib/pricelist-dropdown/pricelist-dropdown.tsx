@@ -19,12 +19,18 @@ interface PriceListOption {
   selected?: boolean;
 }
 
+interface selectedOptionProps {
+  id: string;
+  title: string;
+}
+
 interface PriceListDropdownProps {
   onChange: (selectedOption: PriceListOption) => void;
   placeholder?: string;
   className?: string;
-  value?: PriceListOption | null;
+  value?: selectedOptionProps | null;
   screen: 'CUSTOMERS' | 'CFA';
+  priceListDisable?: boolean;
 }
 
 export const PriceListDropdown: React.FC<PriceListDropdownProps> = ({
@@ -33,19 +39,29 @@ export const PriceListDropdown: React.FC<PriceListDropdownProps> = ({
   className = '',
   value = null,
   screen,
+  priceListDisable = false,
 }) => {
   const dropdownRef = useOuterClick((event) => {
     if ((event.target as Element).closest('.price-list-dropdown')) return;
     setIsOpen(false);
   });
+
   const [options, setOptions] = useState<PriceListOption[]>([]);
   const selectedPrincipal = useAppSelector(getWorkspaceId);
   const [priceListReq, priceListResonse] = usePriceListMutation();
   const [isOpen, setIsOpen] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
-  const [selectedOption, setSelectedOption] = useState<PriceListOption | null>(
-    value || options.find((option) => option.selected) || null
-  );
+  const [selectedOption, setSelectedOption] =
+    useState<selectedOptionProps | null>(
+      value || options.find((option) => option.selected) || null
+    );
+  useEffect(() => {
+    if (value?.title) {
+      setSearchTerm(value.title);
+    }else{
+      setSearchTerm('')
+    }
+  }, [value?.title]);
   const debouncedPriceListReq = useMemo(
     () =>
       debounce((searchValue: string) => {
@@ -68,11 +84,16 @@ export const PriceListDropdown: React.FC<PriceListDropdownProps> = ({
       }, 500),
     [priceListReq, selectedPrincipal, screen]
   );
+
+
   const filteredOptions = options.filter((option) =>
     option.title.toLowerCase().includes(searchTerm.toLowerCase())
   );
   const handleSelect = (option: PriceListOption) => {
-    setSelectedOption(option);
+    setSelectedOption({
+      title: option.title,
+      id: option?.id,
+    });
     onChange(option);
     setIsOpen(false);
     setSearchTerm(option.title);
@@ -85,6 +106,7 @@ export const PriceListDropdown: React.FC<PriceListDropdownProps> = ({
   useEffect(() => {
     if (selectedOption) {
       setSearchTerm(selectedOption.title);
+      console.log('priceList value response1', searchTerm);
     }
   }, [selectedOption]);
   useEffect(() => {
@@ -135,11 +157,13 @@ export const PriceListDropdown: React.FC<PriceListDropdownProps> = ({
             debouncedPriceListReq(e.target.value);
           }}
           onClick={() => setIsOpen(true)}
+          disabled={priceListDisable}
         />
         <button
           type="button"
           className="price-list-dropdown__toggle-button"
           onClick={() => setIsOpen(!isOpen)}
+          disabled={priceListDisable}
         >
           <img
             className={`price-list-dropdown__toggle-icon ${

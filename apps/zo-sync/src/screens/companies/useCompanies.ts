@@ -25,7 +25,7 @@ import {
 import { useNavigate } from 'react-router-dom';
 import { isNull } from 'lodash';
 import { toast } from 'react-toastify';
-import { updateActionToastData } from '@zonofi/seller-rtk-store';
+import moment from 'moment-timezone';
 
 export const useCompanies = () => {
   const [erpFileUploadAPI, reserpFileUploadAPI] = useErpFileUploadMutation();
@@ -53,6 +53,9 @@ export const useCompanies = () => {
   const [checkCompanyGUID, setActiveCompanyGUID] = useState<string | null>(
     null
   );
+  const [checkCompanyName, setActiveCompanyName] = useState<string | null>(
+    null
+  );
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -62,6 +65,10 @@ export const useCompanies = () => {
       console.log('electron called ', Math.random());
       // @ts-ignore
       window.electron.onSyncData(SyncData);
+      console.log(
+        'IST Time:',
+        new Date().toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' })
+      );
     } else {
       console.error('window.electron is not available!');
     }
@@ -84,6 +91,10 @@ export const useCompanies = () => {
       window.electron.removeSyncDataListenerTallySalesOrder();
       // @ts-ignore
       window.electron.onTallySalesOrderSync(SyncOrder);
+      console.log(
+        'IST Time:',
+        new Date().toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' })
+      );
     } else {
       console.error('window.electron is not available for tally sales order!');
     }
@@ -348,6 +359,11 @@ export const useCompanies = () => {
       const firstGuidElement = activeCompaniesXml.querySelector(
         'COLLECTION > COMPANY > GUID'
       );
+
+      const companyName = activeCompaniesXml.querySelector(
+        'COLLECTION > COMPANY > NAME'
+      );
+      const activeCompanyName = companyName?.textContent || '';
       const activeCompanyGUID = firstGuidElement?.textContent || '';
 
       console.log('Active Company GUID syncData:', activeCompanyGUID);
@@ -360,6 +376,7 @@ export const useCompanies = () => {
       if (isDifferentCompany) {
         if (config?.syncType === 'Manual Sync') {
           setActiveCompanyGUID(activeCompanyGUID);
+          setActiveCompanyName(activeCompanyName);
           setShowSyncConfirmation({ open: true, type: 'order' });
         } else if (config?.syncType === 'Automatic Sync') {
           toast.error('Sync not possible. Different company.');
@@ -510,8 +527,12 @@ export const useCompanies = () => {
     }
   };
 
-  const SyncData = async () => {
-    console.log('SyncData called');
+  const SyncData = async (isManual?: boolean) => {
+    console.log(
+      `SyncData called at ${moment
+        .tz('Asia/Kolkata')
+        .format('YYYY-MM-DD HH:mm:ss')} IST`
+    );
     setIsSyncing(true);
 
     try {
@@ -532,6 +553,12 @@ export const useCompanies = () => {
       const firstGuidElement = activeCompaniesXml.querySelector(
         'COLLECTION > COMPANY > GUID'
       );
+
+      const companyName = activeCompaniesXml.querySelector(
+        'COLLECTION > COMPANY > NAME'
+      );
+      const activeCompanyName = companyName?.textContent || '';
+
       const activeCompanyGUID = firstGuidElement?.textContent || '';
 
       console.log('Active Company GUID syncData:', activeCompanyGUID);
@@ -542,11 +569,16 @@ export const useCompanies = () => {
         pref?.settings?.companyGuid !== activeCompanyGUID;
 
       if (isDifferentCompany) {
-        if (config?.syncType === 'Manual Sync') {
+        console.log('isManual',isManual);
+        if (isManual || config?.syncType === 'Manual Sync') {
           setActiveCompanyGUID(activeCompanyGUID);
+          setActiveCompanyName(activeCompanyName);
           setShowSyncConfirmation({ open: true, type: 'importData' });
         } else if (config?.syncType === 'Automatic Sync') {
-          toast.error('Sync not possible. Different company.');
+          console.log('activeCompanyName',activeCompanyName);
+          // @ts-ignore
+          await window.electron?.logCompany(activeCompanyName);
+          // toast.error('Sync not possible. Different company.');
           setIsSyncing(false);
         }
         return;
@@ -662,6 +694,8 @@ export const useCompanies = () => {
             }
             // @ts-ignore
             window.electron.setAlterId4({ workspaceId: workspaceId });
+            // @ts-ignore
+            window.electron.setDate();
           });
       }
 
@@ -693,6 +727,8 @@ export const useCompanies = () => {
             }
             // @ts-ignore
             window.electron.setAlterId5({ workspaceId: workspaceId });
+            // @ts-ignore
+            window.electron.setDateVoucherProduct();
           });
       }
 
@@ -719,14 +755,18 @@ export const useCompanies = () => {
     });
   };
 
-  const confirmCompany = async (activeCompanyGUID) => {
+  const confirmCompany = async (activeCompanyGUID, checkCompanyName) => {
     if (!activeCompanyGUID) {
       console.error('Active Company GUID is missing!');
       return;
     }
+    console.log('check company', checkCompanyName);
 
     // @ts-ignore
     const pref = await window.electron?.getPreferences();
+
+    // @ts-ignore
+    await window.electron?.logCompany(checkCompanyName);
 
     // @ts-ignore
     await window?.electron?.setPreferences({
@@ -783,5 +823,6 @@ export const useCompanies = () => {
     showSyncConfirmation,
     setShowSyncConfirmation,
     checkCompanyGUID,
+    checkCompanyName,
   };
 };

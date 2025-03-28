@@ -20,6 +20,7 @@ import { FileUploadOutput, UploadToS3 } from '@zonofi/common';
 import { Strings, getDocumentAsync, getFileSize } from '@zonofi/shared';
 import { isEmpty } from 'lodash';
 import uuid from 'react-native-uuid';
+import axios from 'axios';
 
 export const useReviewAndAcceptPaymentDrawer = ({
   onClose,
@@ -112,26 +113,36 @@ export const useReviewAndAcceptPaymentDrawer = ({
   };
 
   const onConfirmPayment = () => {
-    confirmPaymentTransactionAPI({
-      sellerWorkspaceId: formData?.sellerWorkspaceId,
-      buyerWorkspaceId: formData?.buyerWorkspaceId,
-      inviteId: formData?.inviteId,
-      createdBy: formData?.createdBy,
-      paymentDate: formData?.paymentDate,
-      amountPaid: Number(formData?.amountPaid),
-      currencyCode: formData?.currencyCode,
-      paymentMode: formData?.paymentMode,
-      paymentType: formData?.paymentType,
-      doctype: formData?.doctype,
-      paymentRefCode: formData?.paymentRefCode,
-      narration: formData?.narration,
-      invoices: selectedInvoices?.map((i) => {
-        return {
-          docNumber: i?.docNumber,
-          referenceInvoiceNumber: i?.referenceInvoiceNumber,
-        };
-      }),
-    });
+    let isConfirmAllowed = true;
+    fieldPaymentModeMapping[formData?.paymentMode as PaymentModeEnum]?.map(
+      (item, index) => {
+        if (formData?.[item?.fieldKey] === null) {
+          isConfirmAllowed = false;
+        }
+      }
+    );
+    if (isConfirmAllowed) {
+      confirmPaymentTransactionAPI({
+        sellerWorkspaceId: formData?.sellerWorkspaceId,
+        buyerWorkspaceId: formData?.buyerWorkspaceId,
+        inviteId: formData?.inviteId,
+        createdBy: formData?.createdBy,
+        paymentDate: formData?.paymentDate,
+        amountPaid: Number(formData?.amountPaid),
+        currencyCode: formData?.currencyCode,
+        paymentMode: formData?.paymentMode,
+        paymentType: formData?.paymentType,
+        doctype: formData?.doctype,
+        paymentRefCode: formData?.paymentRefCode,
+        narration: formData?.narration,
+        invoices: selectedInvoices?.map((i) => {
+          return {
+            docNumber: i?.docNumber,
+            referenceInvoiceNumber: i?.referenceInvoiceNumber,
+          };
+        }),
+      });
+    }
   };
 
   const onRejectPayment = async () => {
@@ -230,6 +241,14 @@ export const useReviewAndAcceptPaymentDrawer = ({
     return valid;
   };
 
+  async function urlToFile(url) {
+    const response = await axios.get(url, {
+      method: 'get',
+      responseType: 'blob',
+    });
+    return response.data;
+  }
+
   const onUpload = async () => {
     const result = await getDocumentAsync({
       type: '*',
@@ -252,8 +271,30 @@ export const useReviewAndAcceptPaymentDrawer = ({
     }
   };
 
-  const parseImage = () => {
-    if (uploadedFileDetails?.file) {
+  const parseImage = async () => {
+    if (!uploadedFileDetails?.file && formData.url) {
+      const file = await urlToFile(formData.url).then((file) => {
+        return file; // File object
+      });
+      const formData1 = new FormData();
+      const activity = {
+        type: 'upload',
+        intent: 'payment',
+        conversation: { id: uuid.v4() },
+        channelId: currentChannel?.id,
+        inviteId: currentChannel?.customerId,
+        workspaceId: workspaceId,
+        sellerInviteId: currentChannel?.customerId,
+        text: 'Payment',
+        isParse: true,
+      };
+      formData1.append('activity', JSON.stringify(activity));
+      formData1.append('file', file);
+      parseImageAPI({
+        sellerWorkspaceId: workspaceId,
+        body: formData1,
+      });
+    } else if (uploadedFileDetails?.file) {
       setFormData((prevState) => {
         return {
           ...prevState,
@@ -274,9 +315,7 @@ export const useReviewAndAcceptPaymentDrawer = ({
         isParse: true,
       };
       formData.append('activity', JSON.stringify(activity));
-      if (!isEmpty(uploadedFileDetails) && uploadedFileDetails) {
-        formData.append('file', uploadedFileDetails?.file);
-      }
+      formData.append('file', uploadedFileDetails?.file);
       parseImageAPI({
         sellerWorkspaceId: workspaceId,
         body: formData,

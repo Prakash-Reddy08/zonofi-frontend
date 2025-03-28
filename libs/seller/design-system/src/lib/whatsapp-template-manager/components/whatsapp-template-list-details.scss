@@ -101,6 +101,8 @@
           align-items: center;
           position: sticky;
           top: 0;
+          overflow: auto;
+          scrollbar-width: none;
           max-height: 752px;
           max-width: 328px;
           height: 100%;

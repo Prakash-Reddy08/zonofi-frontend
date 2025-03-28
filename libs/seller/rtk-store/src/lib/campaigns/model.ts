@@ -662,7 +662,6 @@ export interface CampaignTemplate {
   campaignName: string;
   campaignDescription: string;
   productView: string;
-  imageUri: string;
   productList: {
     imgUrl: string;
     productDescription: string;
@@ -674,6 +673,13 @@ export interface CampaignTemplate {
     msgId: string;
     isActive: boolean;
   }[];
+  buttons: string[];
+  headerDetails: {
+    campaignHeaderFormat: string;
+    headerText: string;
+    dataUrl: any;
+  };
+  isfooterIncludes: boolean;
   template: WhatsappTemplateData;
   templateDescription: string;
   campaignTitle: string;
@@ -723,13 +729,13 @@ export interface CampaignCustomerUploadRequest {
 
 export interface CampaignCustomerReportDownloadRequest {
   sellerWorkspaceId: string;
-    pageNo: number;
-    pageSize: number;
-    campaignId: string;
-    filters: {
-        campaignStatus?: string[];
-        segments?: string[];
-      };
+  pageNo: number;
+  pageSize: number;
+  campaignId: string;
+  filters: {
+    campaignStatus?: string[];
+    segments?: string[];
+  };
 }
 
 export interface CampaignRevenueResponse {

@@ -19,6 +19,7 @@ export const Companies: React.FC = () => {
     setShowSyncConfirmation,
     confirmCompany,
     checkCompanyGUID,
+    checkCompanyName,
   } = useCompanies();
 
   return (
@@ -26,7 +27,7 @@ export const Companies: React.FC = () => {
       {showSyncConfirmation.open && (
         <WarningModal
           message={'This is a different company. Would you like to proceed with the sync?'}
-          onConfirm={() => confirmCompany(checkCompanyGUID)} 
+          onConfirm={() => confirmCompany(checkCompanyGUID,checkCompanyName)} 
           onCancel={() => setShowSyncConfirmation({ open: false, type: 'order' })}
         />
       )}
@@ -76,7 +77,7 @@ export const Companies: React.FC = () => {
             <ul>
               <li className="syncnow">
                 <button
-                  onClick={SyncData}
+                  onClick={() => SyncData(true)}
                   disabled={Syncing}
                   title={
                     Syncing

@@ -54,7 +54,7 @@ export const ThreadsModalGroup = forwardRef(
       fetchThreadFilters({
         workspaceId,
         body: {
-          channelType,
+          filter: { channelType, status: {} },
         },
         params: {
           sellerWorkspaceId: workspaceId,

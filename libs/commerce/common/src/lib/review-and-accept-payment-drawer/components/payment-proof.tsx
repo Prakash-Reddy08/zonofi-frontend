@@ -1,7 +1,8 @@
 import React from 'react';
 import { ReviewAcceptFormData } from '../interface';
 import { GetString } from '@zonofi/zo-components';
-import { colors } from '@zonofi/shared';
+import { colors, SHARED_SVGS } from '@zonofi/shared';
+import { TransformWrapper, TransformComponent } from 'react-zoom-pan-pinch';
 
 interface PaymentProofProps {
   formData: ReviewAcceptFormData;
@@ -19,13 +20,45 @@ export const PaymentProof: React.FC<PaymentProofProps> = ({
       <div className="payment-proof-header primary-font-semibold seller-font-size-medium">
         <span className="">Payment Proof</span>
         <span className="payment-proof-header-upload" onClick={onUpload}>
-          Upload
+          <img src={SHARED_SVGS.UploadBlueIcon} alt="" /> Upload
         </span>
       </div>
       <div className="payment-proof-body">
         {formData?.url?.length !== 0 ? (
           <div className="payment-proof-body-image-container">
-            <img src={formData?.url} className="payment-proof-body-image" />
+            <TransformWrapper
+              initialScale={1}
+              initialPositionX={200}
+              initialPositionY={100}
+            >
+              {({ zoomIn, zoomOut, resetTransform, ...rest }) => (
+                <React.Fragment>
+                  <TransformComponent
+                    contentStyle={{ display: 'flex', justifyContent: 'center' }}
+                  >
+                    <img src={formData?.url} alt="" />
+                  </TransformComponent>
+                  <div className="payment-proof-body-image-container-zoom-options">
+                    {/* <span className="payment-proof-body-image-container-zoom-options-fileName primary-font-regular">
+                      {formData?.fileName || ''}
+                    </span>
+                    <span className="vertical-divider"></span> */}
+                    <img
+                      src={SHARED_SVGS.MinusIconBlack}
+                      className="payment-proof-body-image-container-zoom-options-zoomout"
+                      onClick={() => zoomOut()}
+                      alt="zoomout"
+                    ></img>
+                    <img
+                      src={SHARED_SVGS.AddIcon}
+                      onClick={() => zoomIn()}
+                      className="payment-proof-body-image-container-zoom-options-zoomin"
+                      alt="zoomin"
+                    ></img>
+                  </div>
+                </React.Fragment>
+              )}
+            </TransformWrapper>
           </div>
         ) : uploadError?.length !== 0 ? (
           <GetString

@@ -32,7 +32,7 @@ export interface UserAuthState {
     folderPath: string | undefined;
     salesFolderPath: string | undefined;
     syncType: string | undefined;
-    frequency: number | undefined;
+    frequency: string | undefined;
     selectedErpType: string | undefined;
     mappingCompleted: boolean;
     batchSize: number | undefined;

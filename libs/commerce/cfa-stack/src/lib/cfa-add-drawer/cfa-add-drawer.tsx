@@ -47,7 +47,7 @@ export const CfaAddDrawer: React.FC<CfaAddDrawerProps> = ({
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
-
+  const [disableCfa, setDisableCfa] = useState(false);
   const drawerConfig = useAppSelector(getConfigByDrawerKey('CFADrawer'));
   const [createCfaAPI, createCfaAPIResponse] = useCreateCfaMutation();
 
@@ -64,11 +64,16 @@ export const CfaAddDrawer: React.FC<CfaAddDrawerProps> = ({
         label: '',
         value: '',
       },
+      physicalAddress: '',
       country: 'IN',
       divisions: '',
       customers: '',
       businessPan: '',
       gstNumber: '',
+      priceList: {
+        code: '',
+        name: '',
+      },
     };
   }, []);
 
@@ -184,6 +189,11 @@ export const CfaAddDrawer: React.FC<CfaAddDrawerProps> = ({
               };
             });
           }}
+          value={{
+            id: cfaDetails?.priceList?.code || '',
+            title: cfaDetails?.priceList?.name || '',
+          }}
+          priceListDisable={disableCfa}
         />
       ),
     },
@@ -236,7 +246,7 @@ export const CfaAddDrawer: React.FC<CfaAddDrawerProps> = ({
         address1:
           typeof cfaDetails?.physicalAddress === 'string'
             ? cfaDetails?.physicalAddress
-            : cfaDetails?.physicalAddress?.address1 ?? '',
+            : '',
       },
       priceListCode: cfaDetails?.priceList?.code ?? '',
     };
@@ -293,7 +303,8 @@ export const CfaAddDrawer: React.FC<CfaAddDrawerProps> = ({
           label: cfaResponse?.state?.name ?? '',
         },
       ]);
-      setCfaDetails({
+      setCfaDetails((prevState) => ({
+        ...prevState,
         name: cfaResponse?.supplierName,
         code: cfaResponse?.fulfillmentLocationCode,
         phone: cfaResponse?.phone,
@@ -311,10 +322,14 @@ export const CfaAddDrawer: React.FC<CfaAddDrawerProps> = ({
         businessPan: cfaResponse?.businessPan,
         gstNumber: cfaResponse?.GSTNumber,
         id: cfaResponse?.id,
-        physicalAddress: {
-          address1: cfaResponse?.physicalAddress?.address1 ?? '',
+        physicalAddress: cfaResponse?.physicalAddress?.address1 ?? '',
+        priceList: {
+          ...prevState?.priceList,
+          code: cfaResponse?.priceLists?.[0]?.id || '',
+          name: cfaResponse?.priceLists?.[0]?.name || '',
         },
-      });
+      }));
+      setDisableCfa(cfaResponse?.priceLists?.[0]?.id ? true : false);
     }
   }, [cfaResponse, getCfaResponseIsLoading]);
 

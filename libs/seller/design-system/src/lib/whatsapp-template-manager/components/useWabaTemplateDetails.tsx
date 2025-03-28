@@ -2,6 +2,8 @@ import React, { useEffect, useState } from 'react';
 import {
   ComponentTypeEnum,
   dispatch,
+  getTemplateLanguage,
+  getTemplateName,
   getWorkspaceId,
   HeaderComponent,
   PrincipalWorkspaceDetails,
@@ -47,10 +49,15 @@ export const useWabaTemplateDetails = ({
   const id = templateId;
   const workspaceId = useAppSelector(getWorkspaceId);
   const navigate = useNavigate();
+  const [openWarningModal, setOpenWarningModal] = useState<boolean>(false);
 
   //   Media Uplaod for header
   const [getPresignedUrl, getPresignedUrlRespnse] =
     useUploadWorkspaceDocumentsMutation();
+
+  // redux states :
+  const templateName = useAppSelector(getTemplateName);
+  const templateLanguage = useAppSelector(getTemplateLanguage);
 
   // Clean up the updatedJson to include only required fields
   const cleanUpdatedJson = async (json: any) => {
@@ -130,15 +137,13 @@ export const useWabaTemplateDetails = ({
                   const response = await getPresignedUrl({
                     workspaceId: workspaceId,
                     documentType: 'templates',
-                    entityId:
-                      templateId?.length > 0
-                        ? templateId
-                        : `${Date.now().toString()}`,
+                    entityId: `${templateName}_${templateLanguage}`,
                     mimeType: uploadedFile?.file?.type,
-                    subType: `template_${getMediaType(uploadedFile?.uri)}s`,
+                    subType: 'templates',
                   })
                     .unwrap()
-                    .catch(() => {
+                    .catch((e) => {
+                      console.log('Error getting presigned URL : ', e);
                       errorOccured = true;
                     });
 
@@ -211,6 +216,18 @@ export const useWabaTemplateDetails = ({
       category,
       components: cleanedComponents,
     };
+  };
+
+  const handleCloseWarningModal = () => {
+    setOpenWarningModal(false);
+  };
+
+  const handleOpenWarningModal = () => {
+    setOpenWarningModal(true);
+  };
+
+  const handleCancelTemplateScreen = () => {
+    navigateBack();
   };
 
   const onPublish = async (createNew: boolean = false) => {
@@ -319,5 +336,9 @@ export const useWabaTemplateDetails = ({
     selectedTemplateTab,
     setSelectedTemplateTab,
     tabs,
+    handleCloseWarningModal,
+    handleCancelTemplateScreen,
+    openWarningModal,
+    handleOpenWarningModal,
   };
 };
