@@ -26,6 +26,7 @@ import { FileUploadOutput } from '@zonofi/common';
 import { ButtonsComponentWithMarkdown } from './component/ButtonsComponentWithMarkdown';
 import { Toast } from '../toast';
 import { ToastType } from '../types';
+import { onChange } from 'react-toastify/dist/core/store';
 
 export interface ToastMsgTemplateForm {
   toast: boolean;
@@ -888,7 +889,21 @@ export const TemplateForm: React.FC<TemplateFormProps> = ({
                 name="templateName"
                 value={templateName}
                 required={isAddMode}
-                onBlur={(name) => handleTemplateNameChange(name)}
+                inputFieldProps={{
+                  onChange: (e) =>
+                    setTimeout(
+                      () =>
+                        handleTemplateNameChange(
+                          e.target.value.split(' ')?.join('_')?.toLowerCase()
+                        ),
+                      0
+                    ),
+                }}
+                onBlur={(name) =>
+                  handleTemplateNameChange(
+                    name.split(' ')?.join('_')?.toLowerCase()
+                  )
+                }
                 disabled={isMetadataDisabled}
                 varient="outlined"
                 placeholder="Enter Template Name"
@@ -956,6 +971,14 @@ export const TemplateForm: React.FC<TemplateFormProps> = ({
                   required={isAddMode}
                   disabled={isMetadataDisabled}
                   customZoContainerStyle={{ alignSelf: 'stretch' }}
+                  customMenuItemStyles={{
+                    '& .MuiMenuItem-root': {
+                      '&:hover': { background: '#EBF6FD' },
+                    },
+                    '&:hover': {
+                      backgroundColor: '#EBF6FD',
+                    },
+                  }}
                 />
               </div>
               <div
@@ -997,7 +1020,10 @@ export const TemplateForm: React.FC<TemplateFormProps> = ({
                 <ZoSelect
                   options={languageOptions}
                   onSelectValue={(val) =>
-                    handleTemplateLanguageChange(val as Languages)
+                    handleTemplateLanguageChange(
+                      languageOptions?.find((lmap) => lmap.value === val)
+                        ?.value as Languages
+                    )
                   }
                   placeholder="Select"
                   value={
@@ -1009,6 +1035,14 @@ export const TemplateForm: React.FC<TemplateFormProps> = ({
                   required={isAddMode}
                   disabled={isMetadataDisabled}
                   customZoContainerStyle={{ alignSelf: 'stretch' }}
+                  customMenuItemStyles={{
+                    '& .MuiMenuItem-root': {
+                      '&:hover': { background: '#EBF6FD' },
+                    },
+                    '&:hover': {
+                      backgroundColor: '#EBF6FD',
+                    },
+                  }}
                 />
               </div>
             </div>
@@ -1056,6 +1090,7 @@ export const TemplateForm: React.FC<TemplateFormProps> = ({
             removeBodyExample={removeBodyExample}
             getExamples={getExamples}
             components={components}
+            screen={screen}
           />
 
           {/* Footer Component */}

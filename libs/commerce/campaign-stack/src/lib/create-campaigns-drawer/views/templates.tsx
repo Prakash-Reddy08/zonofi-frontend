@@ -190,9 +190,9 @@ export const Templates: React.FC<TemplatesProps> = ({
                 </div>
                 {template?.isfooterIncludes ? (
                   <GetString
-                    text={`{[footer]}`}
+                    text={template?.footerText}
                     style={{ ...globalStyles.p8, ...globalStyles.pT0 }}
-                    fontColor={'#32A7E8'}
+            
                   />
                 ) : null}
               </div>

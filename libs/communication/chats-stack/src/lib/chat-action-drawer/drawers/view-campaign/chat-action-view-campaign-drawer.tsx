@@ -345,14 +345,14 @@ export const ChatActionViewCampaignDrawer: React.FC<{
                     campaginDetails?.data?.status !==
                       PublishStatus.NOT_PUBLISHED
                       ? {
-                          text: 'Publish',
+                          text: 'Resend Campaign',
                           onClick: () => {
                             onClickPublish(false, customersData?.selectedIds);
                             customersData?.setSelectedIds([]);
                           },
                           disabled: false,
                           backgroundColor: '#32A7E8',
-                          width: '122px',
+                          width: '170px',
                           height: '44px',
                           borderRadius: '4px',
                           icon: (
