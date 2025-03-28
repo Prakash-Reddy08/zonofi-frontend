@@ -5,18 +5,13 @@ import { AddBankDetailsDrawerBody } from './add-bank-details-drawer-body';
 import { AddBankDetailsDrawerFooter } from './add-bank-details-drawer-footer';
 import { Drawer } from '@mui/material';
 import { useAddBankDetailsDrawer } from '../hooks/use-add-bank-details-drawer';
+import { Toast, ToastType } from '@zonofi/seller-design-system';
 
 interface AddBankDetailsDrawerProps {
   open: boolean;
   closeDrawer: () => void;
-  companyName: string;
+  companyName?: string;
   onSubmit: () => void;
-  isEditingDetails: boolean;
-  isBankAccountEdit?: boolean;
-  isUpiIdEdit?: boolean;
-  bankAccountsEditDetails?: any;
-  upiIdEditingDetails?: any;
-  editId: string;
   setSuccessToast?: React.Dispatch<
     React.SetStateAction<{
       toastMessage: string;
@@ -32,18 +27,12 @@ interface AddBankDetailsDrawerProps {
 export const AddBankDetailsDrawer: React.FC<AddBankDetailsDrawerProps> = ({
   open,
   closeDrawer,
-  companyName,
   onSubmit,
-  isEditingDetails,
-  isBankAccountEdit,
-  isUpiIdEdit,
-  bankAccountsEditDetails,
-  upiIdEditingDetails,
-  editId,
   editDetails,
   setSuccessToast,
 }) => {
   const {
+    drawerOpen,
     selectedItem,
     setSelectedItem,
     onAddBankDetails,
@@ -58,36 +47,36 @@ export const AddBankDetailsDrawer: React.FC<AddBankDetailsDrawerProps> = ({
     addUpiIdDrawerOpen,
     dropdownItems,
     isDropdownOpen,
+    closeDropdown,
     onDropdownClick,
-    resetState,
-    isPaymentAdviseChecked,
     paymentAdviseClick,
-    isPaymentRemindersChecked,
     paymentReminderClick,
     cfaOptions,
     selectedCfaOption,
     setSelectedCfaOption,
+    onCloseAddBankDetailsDrawer,
+    companyName,
+    toastMsg,
+    setToastMsg,
   } = useAddBankDetailsDrawer({
-    isEditingDetails,
-    isBankAccountEdit,
-    isUpiIdEdit,
-    bankAccountsEditDetails,
-    upiIdEditingDetails,
-    editId,
+    open,
     editDetails,
     setSuccessToast,
+    onSubmit,
+    closeDrawer,
   });
   return (
     <Drawer
-      open={open}
+      open={drawerOpen}
       onClose={() => {
         closeDrawer();
-        resetState();
+        onCloseAddBankDetailsDrawer();
       }}
       anchor="right"
       PaperProps={{
         sx: {
-          width: '25%',
+          maxWidth: '430px',
+          minWidth: '380px',
           overflowX: 'hidden',
           zIndex: 999999,
         },
@@ -96,9 +85,11 @@ export const AddBankDetailsDrawer: React.FC<AddBankDetailsDrawerProps> = ({
       disableEscapeKeyDown
     >
       <AddBankDetailsDrawerHeader
+        editDetails={editDetails}
         onClose={() => {
+          onCloseAddBankDetailsDrawer();
           closeDrawer();
-          resetState();
+          onCloseAddBankDetailsDrawer();
         }}
       />
       <AddBankDetailsDrawerBody
@@ -117,34 +108,38 @@ export const AddBankDetailsDrawer: React.FC<AddBankDetailsDrawerProps> = ({
         dropdownItems={dropdownItems}
         isDropdownOpen={isDropdownOpen}
         onDropdownClick={onDropdownClick}
-        isPaymentAdviseChecked={isPaymentAdviseChecked}
+        editDetails={editDetails}
         paymentAdviseClick={paymentAdviseClick}
-        isPaymentRemindersChecked={isPaymentRemindersChecked}
         paymentReminderClick={paymentReminderClick}
         cfaOptions={cfaOptions}
         selectedCfaOption={selectedCfaOption}
         setSelectedCfaOption={setSelectedCfaOption}
+        closeDropdown={closeDropdown}
       />
       <AddBankDetailsDrawerFooter
-        onClick={async () => {
-          try {
-            console.log('upi id click');
-            const response = await onAddBankDetails();
-            if (response) {
-              onSubmit();
-              closeDrawer();
-            }
-          } catch (error) {
-            console.error('Error adding bank details:', error);
-          }
-        }}
+        onClick={onAddBankDetails}
         btnText={`${
-          isEditingDetails
+          editDetails?.id
             ? 'Save Changes'
             : addBankAccountDrawerOpen
             ? 'Add Account'
             : 'Add UPI'
         }`}
+      />
+      <Toast
+        open={toastMsg.toast}
+        setToast={() =>
+          setToastMsg({
+            toast: false,
+            toastType: ToastType.ERROR,
+            title: '',
+            msg: '',
+            extraComponents: null,
+          })
+        }
+        title={toastMsg.title}
+        description={toastMsg.msg}
+        toastType={toastMsg.toastType}
       />
     </Drawer>
   );

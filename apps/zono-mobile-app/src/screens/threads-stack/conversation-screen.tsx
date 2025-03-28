@@ -18,7 +18,6 @@ import {
   useGetLoggedInUserType,
   updateShowLoader,
   getWorkspaceId,
-  useLazyGetVisitsQuery,
   getUserData,
   updateIsDistributorFlow,
   useLazyGetCartQuery,
@@ -63,7 +62,6 @@ export const ConversationScreen: React.FC<
 
   // Apis
   const [fetchCart] = useLazyGetCartQuery();
-  const [fetchVisits] = useLazyGetVisitsQuery();
 
   // Selectors
   const chatActions = useAppSelector(getChatActionDrawer);
@@ -316,7 +314,18 @@ export const ConversationScreen: React.FC<
       default:
         break;
     }
-    setTimeout(() => dispatch(closeChatActionDrawer()), 400);
+    setTimeout(() => {
+      if (
+        isCheckedIn ||
+        !(
+          disableRetailingWithoutCheckIn &&
+          [ChatActionType.SEND_ORDERS, ChatActionType.COLLECT_PAYMENT].includes(
+            actionType as ChatActionType
+          )
+        )
+      )
+        dispatch(closeChatActionDrawer());
+    }, 400);
   }, [
     actionType,
     onUpdateSelectedPrincipal,
@@ -379,18 +388,6 @@ export const ConversationScreen: React.FC<
     }
   }, [customerId, fetchCart, isCustomerThread, sellerWorkspaceId]);
 
-  const getVisits = useCallback(() => {
-    if (isCustomerThread && isSales) {
-      fetchVisits({
-        sellerWorkspaceId,
-        isSeller: false,
-        startDate: moment().format('YYYY-MM-DD').toString(),
-        endDate: moment().format('YYYY-MM-DD').toString(),
-        teamMemberId: teamMemberId,
-      });
-    }
-  }, [fetchVisits, isCustomerThread, isSales, sellerWorkspaceId, teamMemberId]);
-
   useFocusEffect(
     useCallback(() => {
       const backHandler = BackHandler.addEventListener(
@@ -405,10 +402,6 @@ export const ConversationScreen: React.FC<
   useEffect(() => {
     getCart();
   }, [getCart]);
-
-  useEffect(() => {
-    getVisits();
-  }, [getVisits]);
 
   return (
     <>

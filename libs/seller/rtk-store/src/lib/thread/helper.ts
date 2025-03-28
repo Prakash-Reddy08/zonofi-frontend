@@ -16,6 +16,8 @@ import {
   GetThreadFiltersResponse,
   CustomerThreadTreeTypeFilter,
   FilterFolder,
+  CustomerThreadStatusFilter2,
+  ApplyThreadsFilterStatusRequest,
 } from './model';
 import { Channel } from '../channel';
 
@@ -130,6 +132,29 @@ const convertToTreeInput = (
   return [...folderData, ...channelData];
 };
 
+export const handleStatusFilter = (
+  status: CustomerThreadStatusFilter2,
+  appliedStatus?: ApplyThreadsFilterStatusRequest
+): SectionInputItem[] => {
+  const applied: string[] = appliedStatus
+    ? Object.entries(appliedStatus)
+        .map(([key, value]) => (value as string[]).map((x) => `${key}-${x}`))
+        .flatMap((el) => el)
+    : [];
+
+  const statusfilter: SectionInputItem[] = Object.entries(status)
+    .map(([key, value]) => ({
+      title: key,
+      data: Object.entries(value).map(([status, count]) => ({
+        id: `${key}-${status}`,
+        value: `${startCase(camelCase(status))} (${count})`,
+        selected: applied.includes(`${key}-${status}`),
+      })),
+    }))
+    .filter(({ data }) => !isEmpty(data));
+  return statusfilter;
+};
+
 interface ThreadsMapping extends Mappings<GetThreadFiltersResponse> {
   filterScreen: MobileSiftScreen[];
 }
@@ -203,17 +228,8 @@ export const getThreadFilterItems = (
   const treeFilter: Partial<TreeFilterInput> = {};
 
   if (screen === MobileSiftScreen.CUSTOMER_THREADS) {
-    const customerStatus = data?.status;
-    const statusfilter: SectionInputItem[] = Object.entries(customerStatus)
-      .map(([key, value]) => ({
-        title: key,
-        data: (value as string[]).map((x) => ({
-          id: `${key}-${x}`,
-          value: startCase(camelCase(x)),
-          selected: false,
-        })),
-      }))
-      .filter(({ data }) => !isEmpty(data));
+    const customerStatus = data?.statusFilter;
+    const statusfilter = handleStatusFilter(customerStatus);
 
     sectionFilter[SectionFilterKeys.Status] = {
       multiSelect: true,

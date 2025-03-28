@@ -116,6 +116,7 @@
     display: flex;
     align-items: flex-start;
     gap: 8px;
+    margin-top: 10px;
     padding: 12px;
     border-radius: 4px;
     border: 1px solid #32a7e8;
@@ -222,20 +223,36 @@
       align-items: center;
       justify-content: center;
     }
+    
     .campaign-template-button-default {
       border: 1px solid #d9d9d9;
       background-color: #fff;
       font-size: 12px;
-      padding: 4px;
+      padding: 8px;
       box-sizing: border-box;
     }
     .campaign-template-button-selected {
       border: 1px solid #32a7e8;
       background-color: #ceeaf9;
       font-size: 12px;
-      padding: 4px;
+      padding: 8px;
       box-sizing: border-box;
     }
+    .campaign-template-laguage-dropdown {
+      width: 100px;
+      height: 36px;
+      padding-left: 8px;
+      padding-right: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background-color: #fff;
+      border: 1px solid #D9D9D9;
+      border-radius: 6px;
+    };
+    .campaign-template-laguage-dropdown-selected {
+      border: 1px solid #32A7E8;
+    };
   }
   .campaign-template-list-container {
     overflow-y: scroll;
@@ -485,3 +502,26 @@
     font-family: 'Segoe-UI';
   }
 }
+
+.campaign-template-dropdown-list {
+  background-color: #fff;
+  border: solid 1px #D9D9D9;
+  border-radius: 6px;
+  box-shadow: 0px 0px 12px 0px rgba(0, 0, 0, 0.25);
+  padding-top: 8px;
+  padding-bottom: 8px;
+  flex-direction: column;
+  display: flex;
+}
+
+.campaign-template-laguage-dropdown {
+  width: 110px;
+  height: 36px;
+  padding-left: 8px;
+  padding-right: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background-color: #fff;
+  cursor: pointer
+};

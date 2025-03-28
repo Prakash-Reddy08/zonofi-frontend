@@ -32,29 +32,56 @@ export const AddUpiIdDrawerBody: React.FC<AddUpiIdDrawerBodyProps> = ({
             payments with ${companyName}`}
           </span>
         </div>
-        {!addUpiIdsData.qrCodeImage ? (
-          <div className="add-upi-id-drawer-body-content-upload">
-            <div className="upload-section" onClick={onQRCodeImageUpload}>
-              <SHARED_SVGS.CloudUpload />
-              <span className="upload-section-main-text primary-font-semibold">
-                Upload QR Code
-              </span>
-              <span className="upload-section-sub-text priamry-font-regular">
-                JPG,PNG,PDF Upto 5 MB
-              </span>
+        {!addUpiIdsData.qrCodeImage && !addUpiIdsData.qrCodeUrl ? (
+          <div className="add-upi-id-drawer-body-content-upl">
+            <div
+              className="add-upi-id-drawer-body-content-upload"
+              onClick={onQRCodeImageUpload}
+            >
+              <div className="upload-section">
+                <SHARED_SVGS.CloudUpload />
+                <span className="upload-section-main-text primary-font-semibold">
+                  Upload QR Code
+                </span>
+                <span className="upload-section-sub-text priamry-font-regular">
+                  JPG,PNG Upto 5 MB
+                </span>
+              </div>
             </div>
+            {!addUpiIdsErrors?.qrCodeImage?.success && (
+              <div className="add-upi-id-drawer-body-content-upl-error primary-font-regular">
+                <img src={SHARED_SVGS.InputInfoError} alt="" width={18} />
+                <span className="add-upi-id-drawer-body-content-upl-error-text primary-font-regular">
+                  {addUpiIdsErrors?.qrCodeImage?.error}
+                </span>
+              </div>
+            )}
           </div>
         ) : (
           <div className="add-upi-id-drawer-body-content-image">
             <img
-              src={URL.createObjectURL(addUpiIdsData.qrCodeImage)}
+              className="add-upi-id-drawer-body-content-image-cancel"
+              src={SHARED_SVGS.closeBlackIcon}
+              alt=""
+              onClick={() => {
+                handleUpiIdsChange('qrCodeImage', null);
+                handleUpiIdsChange('qrCodeUrl', '');
+              }}
+            />
+            <img
+              src={
+                addUpiIdsData.qrCodeUrl
+                  ? addUpiIdsData.qrCodeUrl
+                  : URL.createObjectURL(addUpiIdsData.qrCodeImage.file)
+              }
               alt="QR Code"
+              className="add-upi-id-drawer-body-content-image-fit"
             />
           </div>
         )}
         <div className="add-upi-id-drawer-body-content-input">
           <span className="add-upi-id-drawer-body-content-input-label primary-font-regular">
-            UPI Id<span>*</span>
+            UPI ID<span>*</span>
           </span>
           <ZoInputText
             name="upiId"
@@ -75,12 +102,12 @@ export const AddUpiIdDrawerBody: React.FC<AddUpiIdDrawerBodyProps> = ({
         </div>
         <div className="add-upi-id-drawer-body-content-input">
           <span className="add-upi-id-drawer-body-content-input-label primary-font-regular">
-            Upi Account Holder Name<span>*</span>
+            UPI Account Holder Name<span>*</span>
           </span>
           <ZoInputText
             name="upiHolderName"
             onBlur={(val) => handleUpiIdsChange('upiHolderName', val)}
-            placeholder="Enter Upi Holder Name"
+            placeholder="Enter UPI Holder Name"
             value={addUpiIdsData?.upiHolderName}
             error={!addUpiIdsErrors.upiHolderName?.success}
             showIcon={!addUpiIdsErrors.upiHolderName?.success}
@@ -125,7 +152,7 @@ export const AddUpiIdDrawerBody: React.FC<AddUpiIdDrawerBodyProps> = ({
                 const value = e.target.value
                   .replace(/[^0-9\s]/g, '')
                   .toUpperCase();
-                handleUpiIdsChange('phoneNumber', value);
+                value.length <= 10 && handleUpiIdsChange('phoneNumber', value);
               },
               maxLength: 10,
             }}

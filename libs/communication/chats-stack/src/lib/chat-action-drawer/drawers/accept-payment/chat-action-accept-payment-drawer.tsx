@@ -34,7 +34,7 @@ export const ChatActionAcceptPaymentDrawer: React.FC = () => {
     onPaymentAction,
     savePaymentDetails,
     isUploadDisabled,
-    fieldPaymentModeMapping
+    fieldPaymentModeMapping,
   } = useAcceptPayment();
 
   return (
@@ -64,7 +64,7 @@ export const ChatActionAcceptPaymentDrawer: React.FC = () => {
                   className="comms-font-size-medium"
                   style={{ ...theme.fontConfig.semiBold }}
                 >
-                  Upload Payment
+                  Create Payment
                 </div>
               ) : (
                 <div
@@ -110,17 +110,16 @@ export const ChatActionAcceptPaymentDrawer: React.FC = () => {
                     ...globalStyles.displayFlex,
                     ...globalStyles.flexRowAlCenterJcCenter,
                     backgroundColor: isUploadDisabled ? '#999' : '#32A7E8',
-                    cursor:  isUploadDisabled ? 'default' : 'pointer'
+                    cursor: isUploadDisabled ? 'default' : 'pointer',
                   }}
                   onClick={() => {
-                    if (!isUploadDisabled ) {
-                      savePaymentDetails({ isEdit: false});
-                      onClosePaymenteDrawer();
+                    if (!isUploadDisabled) {
+                      savePaymentDetails({ isEdit: false });
                     }
                   }}
                   className="action-button comms-font-size-regular"
                 >
-                  <span>Upload Payment</span>
+                  <span>Create Payment</span>
                   <Icon
                     type={'font-awesome'}
                     name={'arrow-circle-right'}

@@ -35,3 +35,4 @@ export * from './Misc/mobile-warning';
 export * from './sales-member-details-from-report-screen/sales-member-details-from-report-screen';
 export * from './ERPColumnMapping/erp-column-mapping';
 export * from './BankDetails';
+export * from './TemplateEditOrCreate/template-create-or-update';

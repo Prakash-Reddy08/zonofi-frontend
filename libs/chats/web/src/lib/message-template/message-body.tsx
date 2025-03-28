@@ -8,9 +8,9 @@ import { theme } from '@zonofi/common';
 import DOMPurify from 'dompurify';
 import Parser from 'html-react-parser';
 
-export const  MessageBody: React.FC<MessageBodyProps> = ({ text }) => {
+export const MessageBody: React.FC<MessageBodyProps> = ({ text }) => {
   if (text.length === 0) return null;
-  const parts = (text || '')?.split(/(\*.*?\*)/g) || [];
+  const parts = (text || '')?.split(/(\*.*?\*|_.*?_)/g) || [];
 
   return (
     <div
@@ -21,6 +21,12 @@ export const  MessageBody: React.FC<MessageBodyProps> = ({ text }) => {
         if (part.startsWith('*') && part.endsWith('*')) {
           return (
             <span key={index} style={theme.fontConfig.semiBold}>
+              {renderTextWithLinks(part.slice(1, -1))}
+            </span>
+          );
+        } else if (part.startsWith('_') && part.endsWith('_')) {
+          return (
+            <span key={index} style={{ fontStyle: 'italic', ...theme.fontConfig.regular }}>
               {renderTextWithLinks(part.slice(1, -1))}
             </span>
           );

@@ -25,6 +25,7 @@ import {
   useGetTrackPODetailsMutation,
   getCatalogPreference,
   updateCatalogPreference,
+  CategoryTreeItem,
 } from '@zonofi/zono-money-store';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
@@ -67,7 +68,12 @@ export const useCatalogScreen = () => {
   const [selectedCategories, setSelectedCategories] = useState<
     CategoryFilterItem[]
   >([]);
+
+  const [selectedCatalogueCategories, setSelectedCatalogueCategories] =
+    useState<CategoryTreeItem[]>([]);
   const [categories, setCategories] = useState<CategoryFilterItem[]>([]);
+  const [catalogueCategories, setCatalogueCategories] =
+    useState<CategoryTreeItem>();
   const [error, setError] = useState({
     show: false,
     code: null,
@@ -306,9 +312,15 @@ export const useCatalogScreen = () => {
       body: {
         ...(searchKey?.length !== 0 ? { searchKey: searchKey } : {}),
         sortDirection: 'ASC',
-        includeCategoryCodesList: true,
+        customerId,
+        includeCategoryCodesList: false,
+        includeCategoryTreeList: true,
         ...(searchKey?.length === 0
-          ? { categoryCodes: selectedCategories?.map((i) => i?.categoryCode) }
+          ? {
+              categoryCodes: selectedCatalogueCategories?.map(
+                (i) => i?.categoryCode
+              ),
+            }
           : {}),
       },
     });
@@ -521,12 +533,13 @@ export const useCatalogScreen = () => {
         }
       }
       if (
-        listProductsAPIResponse?.data?.categoryCodes?.length >
-        categories?.length
+        listProductsAPIResponse?.data?.categoryTree?.length > categories?.length
       ) {
-        setCategories(listProductsAPIResponse?.data?.categoryCodes);
+        setCatalogueCategories(
+          listProductsAPIResponse?.data?.categoryTree?.[0]
+        );
       }
-      if (selectedCategories?.length === 0) {
+      if (selectedCatalogueCategories?.length === 0) {
         setProductsList((prevState) => {
           return [...prevState, ...productsToAdd];
         });
@@ -570,7 +583,7 @@ export const useCatalogScreen = () => {
     } else if (isCampaign) {
       getCampaignProducts();
     }
-  }, [selectedCategories]);
+  }, [selectedCategories, selectedCatalogueCategories]);
 
   useEffect(() => {
     if (searchKey?.length !== 0) {
@@ -1141,5 +1154,7 @@ export const useCatalogScreen = () => {
     toggleCatalogView,
     isProductOrCampaignLoading,
     catalogueView,
+    catalogueCategories,
+    setSelectedCatalogueCategories,
   };
 };

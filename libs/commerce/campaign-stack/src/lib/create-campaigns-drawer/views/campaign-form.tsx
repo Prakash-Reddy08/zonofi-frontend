@@ -141,7 +141,7 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
             />
             <div className="close-icon">
               <img
-                src={SHARED_SVGS.whiteCloseIcon}
+                src={SHARED_SVGS.CloseCrossIcon}
                 onClick={cancelUpload}
                 style={{ cursor: 'pointer', height: 12, width: 12 }}
               />
@@ -219,8 +219,8 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
               type: 'text',
             }}
             required={true}
-            onFocus={() => {}}
-            onBlur={() => {}}
+            onFocus={() => { }}
+            onBlur={() => { }}
             customZoInputContinaerTitle={{
               paddingBottom: 8,
               fontWeight: 500,
@@ -229,15 +229,13 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
             }}
           />
         </div>
-        <div className="campaign-form-card">
-          <GetString
-            text="Template Details"
-            fontStyle="semibold"
-            style={{ marginBottom: -4 }}
-          />
-          {(campaignData.productView === 'LIST' ||
-            campaignData.productView === 'CUSTOM') && (
-            <>
+
+        {(campaignData.productView === 'LIST' ||
+          (campaignData.productView === 'CUSTOM' &&
+            campaignData.headerDetails?.campaignHeaderFormat ===
+            'IMAGE')) && (
+            <div className="campaign-form-card">
+              <GetString text="header" fontStyle="semibold" />
               <GetString
                 text="Upload relevant campaign image*"
                 fontStyle="regular"
@@ -248,25 +246,34 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
                 fontSize="12px"
                 fontColor="#8C8C8C"
               />
-            </>
+            </div>
           )}
 
-          <GetString
-            text="Select the values required for the message"
-            fontSize="12px"
-          />
-          {campaignData?.messages?.map((item, index) => {
-            return (
-              <CampaignTemplateDropDown
-                item={item}
-                index={index}
-                campaignData={campaignData}
-                onChange={onChange}
-                setData={setData}
-              />
-            );
-          })}
-        </div>
+
+        {campaignData?.messages?.some(x => x?.msgId?.includes('customTemplate')) ? (
+          <div className="campaign-form-card">
+            <GetString
+              text="Template Body"
+              fontStyle="semibold"
+              style={{ marginBottom: -4 }}
+            />
+            <GetString
+              text="Select the values required for the message"
+              fontSize="12px"
+            />
+            {campaignData?.messages?.map((item, index) => {
+              return (
+                <CampaignTemplateDropDown
+                  item={item}
+                  index={index}
+                  campaignData={campaignData}
+                  onChange={onChange}
+                  setData={setData}
+                />
+              );
+            })}
+          </div>
+        ) : null}
 
         <div className="campaign-form-card">
           <GetString text="Campaign Type" fontStyle="semibold" />
@@ -285,9 +292,8 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
               onChange={() => onChange('campaignType', 'ORDER')}
               style={{
                 padding: '0px',
-                color: `${
-                  campaignData.campaignType !== 'ORDER' ? '#758195' : '#32A7E8'
-                }`,
+                color: `${campaignData.campaignType !== 'ORDER' ? '#758195' : '#32A7E8'
+                  }`,
               }}
             />
             <div className="campaign-form-radio-text">
@@ -317,11 +323,10 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
                 }}
                 style={{
                   padding: '0px',
-                  color: `${
-                    campaignData.campaignType !== 'ENQUIRY'
+                  color: `${campaignData.campaignType !== 'ENQUIRY'
                       ? '#758195'
                       : '#32A7E8'
-                  }`,
+                    }`,
                 }}
               />
               <div className="campaign-form-radio-text">
@@ -485,8 +490,8 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
                   }}
                   placeholder="Enter"
                   required={true}
-                  onFocus={() => {}}
-                  onBlur={() => {}}
+                  onFocus={() => { }}
+                  onBlur={() => { }}
                   extraTitle={
                     <div>
                       <Tooltip title="Add ID">
@@ -509,8 +514,8 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
                   }}
                   placeholder="Enter"
                   required={true}
-                  onFocus={() => {}}
-                  onBlur={() => {}}
+                  onFocus={() => { }}
+                  onBlur={() => { }}
                   extraTitle={
                     <div>
                       <Tooltip title="Post ID">

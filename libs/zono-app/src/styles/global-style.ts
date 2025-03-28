@@ -622,6 +622,9 @@ export const globalStyles = StyleSheet.create({
   pT7: {
     paddingTop: 7,
   },
+  pT32: {
+    paddingTop: 32,
+  },
   pV0: {
     paddingVertical: 0,
   },
@@ -1410,6 +1413,9 @@ export const globalStyles = StyleSheet.create({
   width90: {
     width: '90%',
   },
+  width92per: {
+    width: '92%',
+  },
   height100: {
     height: '100%',
   },
@@ -1468,6 +1474,10 @@ export const globalStyles = StyleSheet.create({
     width: 36,
     height: 36,
   },
+  WH55: {
+    width: 55,
+    height: 55,
+  },
   height25: {
     height: 25,
   },
@@ -1488,6 +1498,12 @@ export const globalStyles = StyleSheet.create({
   },
   height50: {
     height: 50,
+  },
+  height55: {
+    height: 55,
+  },
+  height72: {
+    height: 72,
   },
   height47: {
     height: 47,

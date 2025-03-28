@@ -34,14 +34,17 @@ interface AddBankDetailsDrawerBodyProps {
     onClick: () => void;
   }[];
   isDropdownOpen: boolean;
+  closeDropdown: () => void;
   onDropdownClick: () => void;
-  isPaymentAdviseChecked: boolean;
   paymentAdviseClick: () => void;
-  isPaymentRemindersChecked: boolean;
   paymentReminderClick: () => void;
   cfaOptions: CFAOption[];
   selectedCfaOption: CFAOption;
   setSelectedCfaOption: React.Dispatch<React.SetStateAction<CFAOption>>;
+  editDetails: {
+    id: string;
+    editType: 'bankAccount' | 'upiId';
+  };
 }
 
 export const AddBankDetailsDrawerBody: React.FC<
@@ -61,10 +64,10 @@ export const AddBankDetailsDrawerBody: React.FC<
   addUpiIdDrawerOpen,
   dropdownItems,
   isDropdownOpen,
+  closeDropdown,
+  editDetails,
   onDropdownClick,
-  isPaymentAdviseChecked,
   paymentAdviseClick,
-  isPaymentRemindersChecked,
   paymentReminderClick,
   cfaOptions,
   selectedCfaOption,
@@ -72,13 +75,16 @@ export const AddBankDetailsDrawerBody: React.FC<
 }) => {
   return (
     <div className="add-bank-details-drawer-body">
-      <AddBankDetailsDrawerBodyDropdown
-        isDropdownOpen={isDropdownOpen}
-        onDropdownClick={onDropdownClick}
-        selectedItem={selectedItem}
-        setSelectedItem={setSelectedItem}
-        dropdownItems={dropdownItems}
-      />
+      {!editDetails?.id && (
+        <AddBankDetailsDrawerBodyDropdown
+          isDropdownOpen={isDropdownOpen}
+          closeDropdown={closeDropdown}
+          onDropdownClick={onDropdownClick}
+          selectedItem={selectedItem}
+          setSelectedItem={setSelectedItem}
+          dropdownItems={dropdownItems}
+        />
+      )}
       {addBankAccountDrawerOpen && (
         <AddBankAccountDrawerBody
           companyName={companyName}
@@ -97,11 +103,12 @@ export const AddBankDetailsDrawerBody: React.FC<
         />
       )}
       <AddBankAccountDrawerBodyUseFor
-        isPaymentAdviseChecked={isPaymentAdviseChecked}
         paymentAdviseClick={paymentAdviseClick}
-        isPaymentRemindersChecked={isPaymentRemindersChecked}
         paymentReminderClick={paymentReminderClick}
-        handleBankDetailsChange={handleBankDetailsChange}
+        addBankDetailsData={addBankDetailsData}
+        addUpiIdsData={addUpiIdsData}
+        addBankDetailsErrors={addBankDetailsErrors}
+        addUpiIdsErrors={addUpiIdsErrors}
       />
       <AddBankAccountDrawerBodyCfa
         cfaOptions={cfaOptions}

@@ -28,15 +28,23 @@ export const parseBodyText = (
   const elements: React.ReactNode[] = [];
   let currentPosition = 0;
 
-  // Main regex pattern (order is important)
   const regex =
-    /(\*\*\{\{.*?\}\}\*\*|\*\*\*.*?\*\*\*|\*\*.*?\*\*|\*.*?\*|~~.*?~~|\n)/g;
+    /(\*\{\{.*?\}\}\*|_\{\{.*?\}\}_|~\{\{.*?\}\}~|\{\{.*?\}\}|\*.*?\*|_.*?_|~.*?~|\n)/g;
+
+  const variableStyle = {
+    display: 'inline',
+    backgroundColor: '#EAF8F2',
+    paddingInline: '4px',
+    fontSize: '14px',
+    fontWeight: 500,
+    color: '#1E855A',
+    borderRadius: '4px',
+  };
 
   let match;
   let lastIndex = 0;
 
   while ((match = regex.exec(text)) !== null) {
-    // Add preceding text if any
     if (match.index > lastIndex) {
       elements.push(text.slice(lastIndex, match.index));
     }
@@ -50,54 +58,61 @@ export const parseBodyText = (
       continue;
     }
 
-    // Handle variables in bold (**{{var}}**)
-    if (fullMatch.startsWith('**{{') && fullMatch.endsWith('}}**')) {
-      const variableContent = fullMatch.slice(4, -4).trim();
+    // Handle styled variables
+    if (
+      (fullMatch.startsWith('*{{') && fullMatch.endsWith('}}*')) ||
+      (fullMatch.startsWith('_{{') && fullMatch.endsWith('}}_')) ||
+      (fullMatch.startsWith('~{{') && fullMatch.endsWith('}}~'))
+    ) {
+      const styleType = fullMatch[0];
+      const inner = fullMatch.slice(1, -1); // Remove wrapping symbols
+      const variableContent = inner.slice(2, -2).trim();
+      const exampleValue =
+        options?.examples?.[0]?.[variableIndex] || variableContent;
+
+      const styledVariable = (
+        <span key={`var-${variableIndex}`} style={variableStyle}>
+          {exampleValue}
+        </span>
+      );
+
+      // Wrap with appropriate style
+      if (styleType === '*') {
+        elements.push(
+          <strong key={`strong-${variableIndex}`}>{styledVariable}</strong>
+        );
+      } else if (styleType === '_') {
+        elements.push(<em key={`em-${variableIndex}`}>{styledVariable}</em>);
+      } else if (styleType === '~') {
+        elements.push(<s key={`s-${variableIndex}`}>{styledVariable}</s>);
+      }
+
+      variableIndex++;
+      lastIndex = regex.lastIndex;
+      continue;
+    }
+
+    // Handle regular variables
+    if (fullMatch.startsWith('{{') && fullMatch.endsWith('}}')) {
+      const variableContent = fullMatch.slice(2, -2).trim();
       const exampleValue =
         options?.examples?.[0]?.[variableIndex] || variableContent;
 
       elements.push(
-        <GetString
-          key={`var-${variableIndex}`}
-          text={exampleValue}
-          fontStyle="semibold"
-          className="primary-font-semibold"
-          style={{
-            display: 'inline-block',
-            backgroundColor: '#EAF8F2',
-            paddingInline: '4px',
-            fontSize: '14px',
-            fontWeight: 500,
-            width: 'fit-content',
-            boxSizing: 'border-box',
-            lineHeight: '20px',
-            color: '#1E855A',
-            borderRadius: '4px',
-          }} // Prevent line breaks
-        />
+        <span key={`var-${variableIndex}`} style={variableStyle}>
+          {exampleValue}
+        </span>
       );
       variableIndex++;
       lastIndex = regex.lastIndex;
       continue;
     }
 
-    // Handle bold+italic (***text***)
-    if (fullMatch.startsWith('***')) {
-      const content = fullMatch.slice(3, -3);
+    // Handle bold text (*text*)
+    if (fullMatch.startsWith('*') && fullMatch.endsWith('*')) {
+      const content = fullMatch.slice(1, -1);
       elements.push(
-        <strong key={`bi-${match.index}`}>
-          <em>{parseBodyText(content, options)}</em>
-        </strong>
-      );
-      lastIndex = regex.lastIndex;
-      continue;
-    }
-
-    // Handle bold (**text**)
-    if (fullMatch.startsWith('**')) {
-      const content = fullMatch.slice(2, -2);
-      elements.push(
-        <strong key={`b-${match.index}`}>
+        <strong key={`bold-${match.index}`}>
           {parseBodyText(content, options)}
         </strong>
       );
@@ -105,21 +120,21 @@ export const parseBodyText = (
       continue;
     }
 
-    // Handle italic (*text*)
-    if (fullMatch.startsWith('*')) {
+    // Handle italic text (_text_)
+    if (fullMatch.startsWith('_') && fullMatch.endsWith('_')) {
       const content = fullMatch.slice(1, -1);
       elements.push(
-        <em key={`i-${match.index}`}>{parseBodyText(content, options)}</em>
+        <em key={`italic-${match.index}`}>{parseBodyText(content, options)}</em>
       );
       lastIndex = regex.lastIndex;
       continue;
     }
 
-    // Handle strikethrough (~~text~~)
-    if (fullMatch.startsWith('~~')) {
-      const content = fullMatch.slice(2, -2);
+    // Handle strikethrough text (~text~)
+    if (fullMatch.startsWith('~') && fullMatch.endsWith('~')) {
+      const content = fullMatch.slice(1, -1);
       elements.push(
-        <s key={`s-${match.index}`}>{parseBodyText(content, options)}</s>
+        <s key={`strike-${match.index}`}>{parseBodyText(content, options)}</s>
       );
       lastIndex = regex.lastIndex;
       continue;
@@ -128,7 +143,7 @@ export const parseBodyText = (
     lastIndex = regex.lastIndex;
   }
 
-  // Add remaining text after last match
+  // Add remaining text
   if (lastIndex < text.length) {
     elements.push(text.slice(lastIndex));
   }

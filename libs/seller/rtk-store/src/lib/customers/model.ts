@@ -7,14 +7,13 @@ interface DropdownInputProps {
 
 export enum LanguageCode {
   ENGLISH = 'en',
-  HINDI = 'hi'
+  HINDI = 'hi',
 }
 
 export enum LanguageLabel {
   ENGLISH = 'English',
-  HINDI = 'Hindi'
+  HINDI = 'Hindi',
 }
-
 
 export interface CustomerFormDetails {
   name: string;
@@ -839,6 +838,22 @@ export interface CustomerSearchResponse {
   grossCreditLimit: number;
   creditLimitPeriod: number;
   languageCode: string;
+  priceLists?: CustomerPriceList[];
+}
+
+export interface CustomerPriceList {
+  id: string;
+  createdDate: string;
+  updatedDate: string;
+  name: string;
+  code: string;
+  type: any;
+  criteria: string;
+  isActive: boolean;
+  isArchived: boolean;
+  startDate: string;
+  endDate: string;
+  channelId: number;
 }
 
 export interface CustomerSearchCFA {
@@ -920,6 +935,7 @@ export interface CustomerDetailsData {
   telephone: string;
   creditLimitPeriod: number;
   language: string;
+  priceLists?: CustomerPriceList[];
 }
 
 export interface CreateCustomerRequest {
@@ -932,6 +948,7 @@ export interface CreateCustomerRequest {
   customerDetails: CreateCustomerDetails;
   cfa?: CreateCustomerCfa[];
   location?: number[];
+  priceListCode?: string;
 }
 
 export interface CreateCusomerBlukRequest {
@@ -1131,4 +1148,11 @@ export interface CfaData {
 interface PhysicalAddress {
   address1: string;
   address2: string;
+}
+
+export interface NewCustomerData {
+  firmName: string | null;
+  contactName: string | null;
+  mobile: string | null;
+  customerCode: string | null;
 }

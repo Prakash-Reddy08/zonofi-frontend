@@ -32,7 +32,11 @@ export const productsApi = Api.injectEndpoints({
         return {
           url: `hub/commerce-v2/products/search/${workspaceId}`,
           method: 'POST',
-          body: body,
+          body: {
+            ...body,
+            sortDirection: body.sortDirection || 'ASC',
+            sortBy: body.sortBy || 'sortOrder',
+          },
           params: {
             ...params,
             sellerWorkspaceId: sellerWorkspaceId || workspaceId,
@@ -75,7 +79,11 @@ export const productsApi = Api.injectEndpoints({
         return {
           url: `hub/commerce-v2/products/search/customer/${workspaceId}`,
           method: 'POST',
-          body: body,
+          body:  {
+            ...body,
+            sortDirection: body.sortDirection || 'ASC',
+            sortBy: body.sortBy || 'sortOrder',
+          },
           params: {
             ...params,
             sellerWorkspaceId: sellerWorkspaceId || workspaceId,

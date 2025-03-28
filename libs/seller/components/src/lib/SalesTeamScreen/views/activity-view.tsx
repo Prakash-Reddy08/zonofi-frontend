@@ -12,10 +12,11 @@ import { List, ListSubheader } from '@mui/material';
 interface ActivityViewProps {
   activityData: UseActivityTabState;
   mapData: UseGoogleMapState;
+  visitId?: string;
 }
 export const ActivityView = (props: ActivityViewProps) => {
   const { theme } = useContext(ThemeContext);
-  const { activityData, mapData } = props;
+  const { activityData, mapData, visitId } = props;
   const {
     startDate,
     endDate,
@@ -146,6 +147,7 @@ export const ActivityView = (props: ActivityViewProps) => {
                           ).format('hh:mm A')
                     }
                     visits={data?.visits}
+                    visitId={visitId}
                   />
                 </div>
               </ul>

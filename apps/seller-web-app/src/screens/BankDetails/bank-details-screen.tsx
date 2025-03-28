@@ -10,41 +10,59 @@ import {
   BankDetailsScreenHeader,
   BankDetailsUpiIds,
 } from '@zonofi/seller-components';
+import { PaymentNotificationtype } from '@zonofi/seller-rtk-store';
 
 export const BankDetailsScreen: React.FC = () => {
   const {
     areAccountsBeingFetched,
+    bankHealthMsg,
+    upiHealthMsg,
     onButtonClick,
     closeDrawer,
     isDrawerOpen,
-    isEditingDetails,
-    editId,
     getAccountsDetails,
     onDeleteBankAccountClick,
     onDeleteUpiIdClick,
     data,
+    cfaData,
     bankAccountsTableColumns,
     upiIdsTableColumns,
-    companyName,
     successToast,
     setSuccessToast,
     editDetails,
     onEditClick,
   } = useBankDetailsScreen();
 
-  const getBankAccountsData = (data: any) => {
-    return data?.map((item, index) => {
-      const maskAccountNumber = (accountNumber: string): string => {
-        if (!accountNumber || accountNumber.length < 4) return accountNumber; // Handle edge cases
-        return '*'.repeat(accountNumber.length - 4) + accountNumber.slice(-4);
-      };
+  const [bankSettings, setBankSettings] =
+    React.useState<PaymentNotificationtype>(null);
+  const [upiSettings, setUpiSettings] =
+    React.useState<PaymentNotificationtype>(null);
 
+  const onOpenDrawer = () => {
+    onButtonClick();
+  };
+
+  const getBankAccountsData = (data: any) => {
+    let newBankSetting: PaymentNotificationtype | null = null;
+
+    const accounts = data?.map((item, index) => {
+      if (item?.paymentNotificationtype) {
+        if (newBankSetting === null) {
+          newBankSetting = item.paymentNotificationtype;
+        } else if (newBankSetting !== item.paymentNotificationtype) {
+          newBankSetting = PaymentNotificationtype.All;
+        }
+      }
+      const cfaLocation = cfaData?.find((cfa: any) => {
+        return cfa?.fulfillmentLocationCode === item?.cfaCode;
+      });
       return {
         sNo: index + 1,
         bankName: item?.bankName,
-        accountNumber: maskAccountNumber(item?.accountNumber),
+        accountNumber: item?.accountNumber,
         accountHolderName: item?.accountHolderName,
         ifscCode: item?.ifscCode,
+        cfa: cfaLocation?.supplierName ?? 'All',
         actions: (
           <ActionsMenu
             onEditClick={() => onEditClick(item?.id, 'bankAccount')}
@@ -55,15 +73,30 @@ export const BankDetailsScreen: React.FC = () => {
         ),
       };
     });
+    setBankSettings(newBankSetting);
+    return accounts;
   };
 
   const getUpiIdsData = (data: any) => {
-    return data?.map((item, index) => {
+    let newUpiSetting: PaymentNotificationtype | null = null;
+
+    const accounts = data?.map((item, index) => {
+      if (item?.paymentNotificationtype) {
+        if (newUpiSetting === null) {
+          newUpiSetting = item.paymentNotificationtype;
+        } else if (newUpiSetting !== item.paymentNotificationtype) {
+          newUpiSetting = PaymentNotificationtype.All;
+        }
+      }
+      const cfaLocation = cfaData?.find((cfa: any) => {
+        return cfa?.fulfillmentLocationCode === item?.cfaCode;
+      });
       return {
         sNo: index + 1,
         upiId: item?.upiId,
-        phoneNumber: item?.mobileNo,
+        phoneNumber: `+91 ${item?.mobileNo}`,
         upiHolderName: item?.upiAccountHolderName,
+        cfa: cfaLocation?.supplierName ?? 'All',
         actions: (
           <ActionsMenu
             onEditClick={() => onEditClick(item?.id, 'upiId')}
@@ -74,7 +107,18 @@ export const BankDetailsScreen: React.FC = () => {
         ),
       };
     });
+    setUpiSettings(newUpiSetting);
+    return accounts;
   };
+
+  const bankAccountsData = React.useMemo(
+    () => getBankAccountsData(data?.bankAccounts),
+    [data]
+  );
+  const upiIdsData = React.useMemo(
+    () => getUpiIdsData(data?.upiAccounts),
+    [data]
+  );
 
   return (
     <div className="bank-details-screen">
@@ -90,23 +134,25 @@ export const BankDetailsScreen: React.FC = () => {
       <div className="bank-details-screen-tables">
         <BankDetailsBankAccounts
           columns={bankAccountsTableColumns}
-          data={getBankAccountsData(data?.bankAccounts) || []}
+          data={bankAccountsData || []}
           areAccountsBeingFetched={areAccountsBeingFetched}
+          bankHealthMsg={bankHealthMsg}
+          bankSettings={bankSettings}
+          onOpenDrawer={onOpenDrawer}
         />
         <BankDetailsUpiIds
           columns={upiIdsTableColumns}
-          data={getUpiIdsData(data?.upiAccounts) || []}
+          data={upiIdsData || []}
           areAccountsBeingFetched={areAccountsBeingFetched}
+          upiHealthMsg={upiHealthMsg}
+          upiSettings={upiSettings}
         />
       </div>
       {isDrawerOpen && (
         <AddBankDetailsDrawer
           open={isDrawerOpen}
           closeDrawer={closeDrawer}
-          companyName={companyName}
           onSubmit={getAccountsDetails}
-          isEditingDetails={isEditingDetails}
-          editId={editId}
           editDetails={editDetails}
           setSuccessToast={setSuccessToast}
         />

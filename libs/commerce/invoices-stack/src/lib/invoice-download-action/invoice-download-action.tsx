@@ -39,6 +39,7 @@ import { InvoicesKebabMenu } from './invoices-kebab-menu';
 import moment from 'moment';
 import { InvoiceDownloadOptions } from './invoice-download-options/invoice-download-options';
 import { Tooltip } from '@mui/material';
+import { SegmentActionsFooter } from '@zonofi/seller-design-system';
 
 type ImageSelection = SignedUrlResponse & { id: string };
 
@@ -85,6 +86,8 @@ interface Props {
     isBot?: boolean,
     onSuccess?: () => void
   ) => void;
+  bulkSendPayment?: () => void;
+  individualInvoiceStatus?: string;
 }
 
 enum DownloadType {
@@ -109,6 +112,8 @@ export const InvoiceDownloadAction: React.FC<Props> = ({
   bulkSendPaymentRequest,
   removeCheckboxes,
   onPublishMessage,
+  bulkSendPayment,
+  individualInvoiceStatus,
 }) => {
   const { theme } = useContext(ThemeContext);
   const workspaceId = useAppSelector(getWorkspaceId);
@@ -127,6 +132,7 @@ export const InvoiceDownloadAction: React.FC<Props> = ({
   const isDisable = selectedInvoiceIds?.some(
     (x) => x?.id === downLoadOptions?.invoiceIds[0]
   );
+  const [closeHovered, setCloseHovered] = useState<boolean>(false);
 
   useEffect(() => {
     if (
@@ -276,13 +282,15 @@ export const InvoiceDownloadAction: React.FC<Props> = ({
       text: 'Send Payment Request',
       icon: SHARED_SVGS.SendArrowBlack,
       onClick: (inviteId: string) => {
-        onOpenSendPRDrawer && onOpenSendPRDrawer();
-        dispatch(
-          updateChatActionDrawer({
-            open: true,
-            type: ChatActionType.SEND_INVOICES,
-          })
-        );
+        if (individualInvoiceStatus && individualInvoiceStatus !== 'PD') {
+          onOpenSendPRDrawer && onOpenSendPRDrawer();
+          dispatch(
+            updateChatActionDrawer({
+              open: true,
+              type: ChatActionType.SEND_INVOICES,
+            })
+          );
+        }
       },
     },
   ];
@@ -317,45 +325,34 @@ export const InvoiceDownloadAction: React.FC<Props> = ({
 
   return isFooter ? (
     bulkInvoiceDownload ? (
-      <CustomFooter
-        footerWidth="100%"
-        customInnerStyles={{
-          height: '70px',
-          paddingLeft: 16,
-          paddingRight: 16,
-          borderRadius: '8px',
+      <div
+        style={{
+          margin: '0px 8px 8px 8px',
+          padding: '0px 12px 8px 12px',
+          backgroundColor: '#ffffff',
         }}
-        left={
-          <div
-            style={{
-              color: '#ffffff',
-              display: 'flex',
-              gap: '12px',
-            }}
-          >
-            <span className="primary-font-regular" style={{ color: '#ffffff' }}>
-              {`${selectedInvoiceIds.length} Selected`}{' '}
+      >
+        <div
+          className="customer-selection-bar primary-font-regular"
+          style={{ backgroundColor: '#132C45' }}
+        >
+          <div className="left">
+            <span className="customer-info">
+              {selectedInvoiceIds?.length} Invoices Selected
             </span>
-            {selectedInvoiceIds.length > 0 && (
+            {selectedInvoiceIds?.length !== 0 && (
               <span
                 className="primary-font-regular"
-                onClick={() => setSelectedInvoiceIds?.([])}
-                style={{ color: '#DD360C', cursor: 'pointer' }}
+                onClick={() =>
+                  setSelectedInvoiceIds && setSelectedInvoiceIds([])
+                }
+                style={{ color: 'red', cursor: 'pointer' }}
               >
                 Clear Selection
               </span>
             )}
           </div>
-        }
-        right={
-          <View
-            style={{
-              flexDirection: 'row',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              minWidth: 250,
-            }}
-          >
+          <div className="right">
             <CustomPopUp
               open={popupOpen}
               onOpen={() => setPopupOpen(true)}
@@ -399,113 +396,130 @@ export const InvoiceDownloadAction: React.FC<Props> = ({
                 />
               }
             />
-            <Tooltip title="Esc to Close">
-              <ZoButton
-                onClick={() => removeCheckboxes && removeCheckboxes()}
-                label={'Cancel'}
-                endIcon={<img src={SHARED_SVGS.CloseRed} alt="" />}
-                size="medium"
+            <Tooltip
+              style={{
+                padding: '8px 12px',
+                fontSize: '14px',
+              }}
+              title="Esc to Close"
+              arrow
+            >
+              <div
                 style={{
-                  backgroundColor: 'transparent',
-                  border: '1px solid #DD360C',
-                  borderRadius: '4px',
-                  color: '#DD360C',
-                  padding: '12px 16px',
-                  width: '120px',
+                  ...styles.cancel,
+                  ...(closeHovered ? styles.hovered : {}),
                 }}
-              />
+                onMouseEnter={() => setCloseHovered(true)}
+                onMouseLeave={() => setCloseHovered(false)}
+                onClick={() => removeCheckboxes?.()}
+              >
+                {!closeHovered ? (
+                  <img src={SHARED_SVGS.CloseWhiteIcon} alt="" />
+                ) : (
+                  <img src={SHARED_SVGS.CloseBlueIcon} alt="" />
+                )}
+              </div>
             </Tooltip>
-          </View>
-        }
-        top={'60%'}
-      />
+          </div>
+        </div>
+      </div>
     ) : (
       bulkSendPaymentRequest && (
-        <CustomFooter
-          footerWidth="100%"
-          customInnerStyles={{
-            height: '70px',
-            paddingLeft: 16,
-            paddingRight: 16,
-            borderRadius: '8px',
+        <div
+          style={{
+            margin: '0px 8px 8px 8px',
+            padding: '0px 12px 8px 12px',
+            backgroundColor: '#ffffff',
           }}
-          left={
-            <div
-              style={{
-                display: 'flex',
-                gap: '12px',
-              }}
-            >
-              <span
-                className="primary-font-regular"
-                style={{ color: '#ffffff' }}
-              >
-                {`${selectedInvoiceIds.length} selected`}{' '}
+        >
+          <div
+            className="customer-selection-bar primary-font-regular"
+            style={{ backgroundColor: '#132C45' }}
+          >
+            <div className="left">
+              <span className="customer-info">
+                {selectedInvoiceIds?.length} Invoices Selected
               </span>
-              {selectedInvoiceIds.length > 0 && (
+              {selectedInvoiceIds?.length !== 0 && (
                 <span
                   className="primary-font-regular"
-                  onClick={() => setSelectedInvoiceIds?.([])}
-                  style={{ color: '#DD360C', cursor: 'pointer' }}
+                  onClick={() =>
+                    setSelectedInvoiceIds && setSelectedInvoiceIds([])
+                  }
+                  style={{ color: 'red', cursor: 'pointer' }}
                 >
                   Clear Selection
                 </span>
               )}
             </div>
-          }
-          right={
-            <View
-              style={{
-                flexDirection: 'row',
-                alignItems: 'center',
-                justifyContent: 'space-between',
-                minWidth: 250,
-              }}
-            >
-              <ZoButton
+            <div className="right">
+              <button
+                className={`select-segments-btn btn ${
+                  selectedInvoiceIds?.length === 0 && 'btn-disable'
+                }`}
                 onClick={() => {
                   removeCheckboxes?.();
-                  publishMessage(qrImage?.file, '');
+                  bulkSendPayment && bulkSendPayment();
                 }}
-                label={'Send'}
-                endIcon={
-                  selectedInvoiceIds?.length === 0 ? (
-                    <img src={SHARED_SVGS.SendArrowBlack} alt="" />
-                  ) : (
-                    <img src={SHARED_SVGS.PublishIcon} alt="" />
-                  )
-                }
-                size="medium"
                 disabled={selectedInvoiceIds?.length === 0}
+              >
+                <span>Select Payment Method</span>{' '}
+                {selectedInvoiceIds?.length === 0 ? (
+                  <img src={SHARED_SVGS.SendArrowBlack} alt="" />
+                ) : (
+                  <img src={SHARED_SVGS.PublishIcon} alt="" />
+                )}
+              </button>
+              <Tooltip
                 style={{
-                  padding: '12px 16px',
-                  borderRadius: '4px',
-                  width: '120px',
+                  padding: '8px 12px',
+                  fontSize: '14px',
                 }}
-              />
-              <ZoButton
-                onClick={() => removeCheckboxes && removeCheckboxes()}
-                label={'Cancel'}
-                endIcon={<img src={SHARED_SVGS.CloseRed} alt="" />}
-                size="medium"
-                style={{
-                  backgroundColor: 'transparent',
-                  border: '1px solid #DD360C',
-                  borderRadius: '4px',
-                  color: '#DD360C',
-                  padding: '12px 16px',
-                  width: '120px',
-                }}
-              />
-            </View>
-          }
-          top={'60%'}
-        />
+                title="Esc to Close"
+                arrow
+              >
+                <div
+                  style={{
+                    ...styles.cancel,
+                    ...(closeHovered ? styles.hovered : {}),
+                  }}
+                  onMouseEnter={() => setCloseHovered(true)}
+                  onMouseLeave={() => setCloseHovered(false)}
+                  onClick={() => removeCheckboxes?.()}
+                >
+                  {!closeHovered ? (
+                    <img src={SHARED_SVGS.CloseWhiteIcon} alt="" />
+                  ) : (
+                    <img src={SHARED_SVGS.CloseBlueIcon} alt="" />
+                  )}
+                </div>
+              </Tooltip>
+            </div>
+          </div>
+        </div>
       )
     )
   ) : (
-    <InvoicesKebabMenu options={kebabMenuOptions} />
+    <InvoicesKebabMenu
+      individualInvoiceStatus={individualInvoiceStatus}
+      options={kebabMenuOptions}
+    />
   );
 };
 
 export default InvoiceDownloadAction;
+
+const styles = {
+  cancel: {
+    width: '44px',
+    height: '44px',
+    borderRadius: '2px',
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    cursor: 'pointer',
+  },
+  hovered: {
+    backgroundColor: '#EBF6FD',
+  },
+};

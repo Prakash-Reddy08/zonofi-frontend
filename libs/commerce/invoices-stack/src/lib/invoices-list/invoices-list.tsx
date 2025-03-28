@@ -15,7 +15,13 @@ import {
 } from '@zonofi/shared';
 import { SVGS, ToastType } from '@zonofi/commerce-design-system';
 import { useReactTableCell } from '@zonofi/seller-utilities';
-import { Invoice, ColumnKey, ColumnConfig, dispatch, updateChatActionDrawer } from '@zonofi/seller-rtk-store';
+import {
+  Invoice,
+  ColumnKey,
+  ColumnConfig,
+  dispatch,
+  updateChatActionDrawer,
+} from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import { CheckboxNavigate } from '@zonofi/shared';
 import _ from 'lodash';
@@ -31,6 +37,19 @@ interface Loaders {
   pdf: boolean;
   message: boolean;
   id: string;
+}
+
+export interface CustomerDetails_ {
+  customerId?: string;
+  customerName?: string;
+  pendingAmount?: string;
+  invoices: {
+    invoiceDate: string;
+    amount: number;
+    inviteId: string;
+    invoiceId: string;
+    docNumber: string;
+  }[];
 }
 
 interface InvoicesListProps {
@@ -61,6 +80,8 @@ interface InvoicesListProps {
   >;
   bulkInvoiceDownload: boolean;
   bulkSendPaymentRequest: boolean;
+  setCustomerDetails: React.Dispatch<React.SetStateAction<CustomerDetails_>>;
+  setMultiSelection: React.Dispatch<React.SetStateAction<boolean>>;
 }
 
 export interface ToastObj {
@@ -82,6 +103,8 @@ export const InvoicesList: React.FC<InvoicesListProps> = ({
   setPaymentReqPayloadDetails,
   bulkInvoiceDownload,
   bulkSendPaymentRequest,
+  setCustomerDetails,
+  setMultiSelection,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -97,19 +120,28 @@ export const InvoicesList: React.FC<InvoicesListProps> = ({
           : SVGS.Neutral
         : SVGS.DefaultCheck,
     handleCheckboxClick: () => {
-      if (selectedIds?.length === invoicesList?.length) {
+      if (
+        selectedIds?.length ===
+        invoicesList?.filter(
+          (invoice) => invoice.invoiceAmount - invoice.paidAmount > 0
+        ).length
+      ) {
         setSelectedIds([]);
       } else {
         setSelectedIds(
-          invoicesList?.map((invoice) => {
-            return {
-              id: invoice.id,
-              docNumber: invoice.docNumber,
-              inviteId: invoice.inviteId,
-              amount: invoice.invoiceAmount,
-              invoiceDate: invoice.invoiceDate,
-            };
-          })
+          invoicesList
+            ?.filter(
+              (invoice) => invoice.invoiceAmount - invoice.paidAmount > 0
+            )
+            ?.map((invoice) => {
+              return {
+                id: invoice.id,
+                docNumber: invoice.docNumber,
+                inviteId: invoice.inviteId,
+                amount: invoice.invoiceAmount - invoice.paidAmount,
+                invoiceDate: invoice.invoiceDate,
+              };
+            })
         );
       }
     },
@@ -207,6 +239,7 @@ export const InvoicesList: React.FC<InvoicesListProps> = ({
 
   const getRowCellDataMap = (InvoicesList: Invoice[]) => {
     return InvoicesList.map((item: Invoice) => {
+      const disabled = item?.invoiceAmount === item?.paidAmount;
       return {
         invoiceNumber: (
           <CheckboxNavigate
@@ -214,6 +247,7 @@ export const InvoicesList: React.FC<InvoicesListProps> = ({
             textOverflowLimit={25}
             image={
               <TouchableOpacity
+                disabled={bulkSendPaymentRequest && disabled}
                 onPress={() => {
                   selectedIds?.some((obj) => obj.id === item?.id)
                     ? setSelectedIds(
@@ -242,9 +276,12 @@ export const InvoicesList: React.FC<InvoicesListProps> = ({
                 {(bulkInvoiceDownload || bulkSendPaymentRequest) && (
                   <Image
                     source={{
-                      uri: selectedIds.some((obj) => obj.id === item.id)
-                        ? SVGS.Checked
-                        : SVGS.DefaultCheck,
+                      uri:
+                        bulkSendPaymentRequest && disabled
+                          ? SVGS.CheckBoxGrey
+                          : selectedIds.some((obj) => obj.id === item.id)
+                          ? SVGS.Checked
+                          : SVGS.DefaultCheck,
                     }}
                     style={{
                       height: 15,
@@ -262,7 +299,7 @@ export const InvoicesList: React.FC<InvoicesListProps> = ({
                   type: ChatActionType.VIEW_INVOICE,
                   entityId: item?.id,
                   customerId: item?.inviteId,
-                  onClickNavigation: () => { },
+                  onClickNavigation: () => {},
                 })
               );
               // handleNavigate(item?.id);
@@ -295,17 +332,27 @@ export const InvoicesList: React.FC<InvoicesListProps> = ({
         orderNumber: renderListItems(item?.refOrderNumber) ?? '-',
         action: (
           <InvoiceDownloadAction
-            docNumber={item.docNumber}
+            docNumber={item?.docNumber}
             selectedInvoiceIds={selectedInvoiceIds}
+            individualInvoiceStatus={item?.invoiceStatus}
             onOpenSendPRDrawer={() => {
-              setCustomerName(item.customerName);
-              setPaymentReqPayloadDetails({
-                amount: item.invoiceAmount,
-                inviteId: item.inviteId,
-                invoiceId: item.id,
-                docNumber: item.docNumber,
-                invoiceDate: item.createdDate,
+              console.log('item.invoicestatus', item?.invoiceStatus);
+              const amount = item?.invoiceAmount - item?.paidAmount;
+              setCustomerDetails({
+                customerId: item?.inviteId,
+                customerName: item?.customerName,
+                pendingAmount: amount?.toString(),
+                invoices: [
+                  {
+                    invoiceDate: item?.invoiceDate,
+                    amount: amount,
+                    inviteId: item?.inviteId,
+                    invoiceId: item?.id ?? '',
+                    docNumber: item?.docNumber,
+                  },
+                ],
               });
+              setMultiSelection(false);
             }}
             downLoadOptions={{
               invoiceIds: [item.id],

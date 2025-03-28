@@ -13,7 +13,7 @@ export interface CreateBankAccountRequest {
     isUsedForCashBack?: boolean;
     isUsedForSettlement?: boolean;
     isDefault?: boolean;
-    paymentNotificationType?: PaymentNotificationtype;
+    paymentNotificationtype?: PaymentNotificationtype;
     createdBy?: string;
     cfaCode?: string;
   };
@@ -32,7 +32,7 @@ export interface CreateUpiIdRequest {
     isDefault?: boolean;
     isVerified?: boolean;
     docs?: string;
-    paymentNotificationType?: PaymentNotificationtype;
+    paymentNotificationtype?: PaymentNotificationtype;
     createdBy?: string;
     cfaCode?: string;
   };
@@ -41,6 +41,7 @@ export interface CreateUpiIdRequest {
 export interface GetAccountsRequest {
   params: {
     sellerWorkspaceId: string;
+    workspaceId: string;
   };
 }
 
@@ -65,10 +66,17 @@ export interface DeleteUpiIdRequest {
   id: string;
 }
 
+export interface HealtApiRequest {
+  params: {
+    sellerWorkspaceId: string;
+    mode: 'UPI' | 'BANK';
+  };
+}
+
 export enum PaymentNotificationtype {
   GeneratePaymentNotification = 'GeneratePaymentNotification',
   PaymentReminders = 'PaymentReminders',
-  All = 'All',
+  All = 'ALL',
 }
 
 export interface GetAccountsReponse {
@@ -105,3 +113,7 @@ export interface UpiIdEditingDetails {
   phoneNumber?: string;
   isBeneficiaryVerified?: boolean;
 }
+
+export type PaymentMethodType =
+  | ({ type: 'upi' } & GetAccountsReponse['upiAccounts'][number])
+  | ({ type: 'bank' } & GetAccountsReponse['bankAccounts'][number]);

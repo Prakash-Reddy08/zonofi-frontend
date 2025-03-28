@@ -101,7 +101,6 @@ export const ConversationModalGroup = forwardRef(
           setDirectCheckIn(direct || false);
         } else {
           checkoutModalRef.current?.present();
-          console.log({ onBackPress });
           setCheckoutOnBack(onBackPress || false);
         }
       },
@@ -281,7 +280,6 @@ export const ConversationModalGroup = forwardRef(
 
     const onTripCheckoutSuccess = () => {
       checkoutModalRef.current?.dismiss();
-      console.log({ fromBack: checkoutOnBack });
       if (checkoutOnBack)
         // @ts-ignore
         navigation.navigate(ZONOAPPROUTES.BOTTOM_NAVIGATION_STACK, {

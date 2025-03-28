@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import './whatsapp-templates-details.scss';
 import { WabaTemplatesDetailsHeader } from './components/WabaTemplateDetailsHeader';
 import { WabaTemplatesDetailsInformation } from './components/WabaTemplateDetailsInformation';
@@ -8,10 +8,10 @@ import {
   LinearGradientCard,
   TableSkeleton,
   CreateTemplate,
+  resetTemplateStates,
 } from '@zonofi/shared';
 import { AppliedSmartFilterView } from '../applied-smart-filter-view/applied-smart-filter-view';
 import { useWhatsappTemplate } from './components/useWhatsappTemplate';
-import { WabaTemplateDetails } from './components/WabaTemplateDetails';
 import { Toast, ToastType } from '../toast/toast';
 import {
   dispatch,
@@ -23,10 +23,13 @@ import {
   getSelectedFilterIds,
   Languages,
   TemplateStatus,
+  getUpdatedToast,
   TemplateCategory,
+  updateToast,
 } from '@zonofi/seller-rtk-store';
 import { TemplateSearchCard } from '../template-search-card/template-search-card';
 import { FetchBaseQueryError } from '@reduxjs/toolkit/dist/query';
+import { FileUploadOutput } from '@zonofi/common';
 
 export interface TostMsg {
   toast: boolean;
@@ -40,10 +43,10 @@ export const WhatsappTemplateDetailsScreen: React.FC = () => {
   const tabs = ['Default Templates', 'Custom Templates'];
   const searchText = useAppSelector(getSearchKey);
 
+  const updatedToast = useAppSelector(getUpdatedToast);
+
   const {
     columns,
-    whatsappTemplateDrawer,
-    setWhatsappTemplateDrawer,
     wabaTemplateList,
     initialJson,
     setInitialJson,
@@ -56,12 +59,8 @@ export const WhatsappTemplateDetailsScreen: React.FC = () => {
     searchTemplateApiResponse,
     selectedTab,
     setSelectedTab,
-    templateDetails,
-    setTemplateDetails,
     handleGetTemplateList,
-    templateCustom,
     templateCustomResponse,
-    templateItemData,
     getStatusLabel,
     getColor,
     workspaceId,
@@ -70,8 +69,6 @@ export const WhatsappTemplateDetailsScreen: React.FC = () => {
     updatedDate,
     navgiteToWhatsapp,
     tableData,
-    setTableData,
-    setWabaTemplateList,
   } = useWhatsappTemplate();
 
   const appliedFilters = useAppSelector(getAppliedFilters);
@@ -105,6 +102,10 @@ export const WhatsappTemplateDetailsScreen: React.FC = () => {
   const [isSearchShow, setIsSearchShow] = useState(false);
   const [prevTab, setPrevTab] = useState(selectedTab);
   const [isTabSwitching, setIsTabSwitching] = useState(false);
+
+  const [uploadedFile, setUploadedFile] = useState<
+    FileUploadOutput | any | undefined
+  >();
   // const [templateListData, setTemplateListData] = useState([]);
 
   const getTemplatesSearchList = async (eventType) => {
@@ -132,8 +133,6 @@ export const WhatsappTemplateDetailsScreen: React.FC = () => {
         updatedDate={updatedDate}
         item={item}
         navigateToWhatsapp={navgiteToWhatsapp}
-        whatsappTemplateDrawer={whatsappTemplateDrawer}
-        setWhatsappTemplateDrawer={setWhatsappTemplateDrawer}
         templateDetails={item?.templateDetails || item?.templateBody}
         setInitialJson={setInitialJson}
         templateName={
@@ -219,6 +218,47 @@ export const WhatsappTemplateDetailsScreen: React.FC = () => {
       });
     }, 6000);
   };
+
+  useEffect(() => {
+    if (
+      updatedToast?.toast &&
+      updatedToast?.toastType &&
+      updatedToast?.msg &&
+      updatedToast?.title
+    ) {
+      console.log(
+        'Toast Date from template creation route : ',
+        updatedToast?.toast,
+        updatedToast?.toastType,
+        updatedToast?.msg,
+        updatedToast?.title
+      );
+      setToastMsg({
+        toast: updatedToast?.toast,
+        toastType: updatedToast?.toastType,
+        msg: updatedToast?.msg,
+        title: updatedToast?.title,
+      });
+      setTimeout(() => {
+        dispatch(
+          updateToast({
+            toast: false,
+            toastType: ToastType.ERROR,
+            msg: '',
+            title: '',
+          })
+        );
+        setToastMsg({
+          toast: false,
+          toastType: ToastType.ERROR,
+          msg: '',
+          title: '',
+        });
+      }, 7000);
+      // Optional: Clear the state to prevent repeated toasts
+      window.history.replaceState({}, document.title);
+    }
+  }, [updatedToast]);
 
   useEffect(() => {
     if (getTemplateListDataResponse?.error as FetchBaseQueryError) {
@@ -313,9 +353,15 @@ export const WhatsappTemplateDetailsScreen: React.FC = () => {
     // if (appliedFilters?.)
   }, [appliedFilters]);
 
+  useEffect(() => {
+    return () => {
+      resetTemplateStates();
+    };
+  }, [selectedTab]);
+
   return (
     <>
-      <div className="waba-super-admin-details">
+      <div className="waba-templates-details">
         <div className="waba-templates-details-top-container">
           <WabaTemplatesDetailsHeader wabaTemplateList={wabaTemplateList} />
           <WabaTemplatesDetailsInformation
@@ -402,7 +448,9 @@ export const WhatsappTemplateDetailsScreen: React.FC = () => {
                   ? [
                       <CreateTemplate
                         setInitialJson={setInitialJson}
-                        setWhatsappTemplateDrawer={setWhatsappTemplateDrawer}
+                        pageNo={pageNo.toString()}
+                        pageSize={pageSize.toString()}
+                        wabaId={id || ''}
                       />,
                     ]
                   : []
@@ -425,12 +473,14 @@ export const WhatsappTemplateDetailsScreen: React.FC = () => {
                   borderTop: '1px solid #EEEFF2',
                   borderBottom: '1px solid #EEEFF2',
                 }}
-                wrapperClassName={'fixTemplateActionColumn'}
+                wrapperClassName={
+                  'fixActionColumn  custom-table custom-whatsapp-template-table'
+                }
               />
             )}
           </div>
         </LinearGradientCard>
-        <WabaTemplateDetails
+        {/* <WabaTemplateDetails
           whatsappTemplateDrawer={whatsappTemplateDrawer}
           setWhatsappTemplateDrawer={setWhatsappTemplateDrawer}
           initialJson={initialJson}
@@ -442,7 +492,9 @@ export const WhatsappTemplateDetailsScreen: React.FC = () => {
           updatedDate={updatedDate}
           templateItemData={templateItemData}
           wabaUser={wabaTemplateList?.displayName}
-        />
+          uploadedFile={uploadedFile}
+          setUploadedFile={setUploadedFile}
+        /> */}
       </div>
       <Toast
         open={toastMsg.toast}

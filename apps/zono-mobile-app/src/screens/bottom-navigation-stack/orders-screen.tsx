@@ -6,7 +6,7 @@ import {
   QuickLinksStackNavProps,
   SmartFilter,
   SmartFilterRef,
-  DatePickerModal,
+  DEFAULT_DATE_RANGE_MAP,
 } from '@zonofi/zono-app';
 import {
   OrdersScreenSearchModal,
@@ -57,15 +57,6 @@ export const OrdersScreen: React.FC<
     filterRef?.current?.setFilterPage(filter);
   };
 
-  const [dateRange, setDateRange] = useState<{
-    startDate: string;
-    endDate: string;
-  }>({
-    startDate: moment().subtract(30, 'days').toString(),
-    endDate: moment().endOf('day').add(1, 'days').toString(),
-  });
-
-  const [openDateRange, setOpenDateRange] = useState(false);
   const [datesChanged, setDatesChanged] = useState(false);
   const [moreOptionsOpen, setMoreOptionsOpen] = useState(false);
   const selectedPrincipalAccount = useAppSelector(getSelectedPrincipalAccount);
@@ -75,6 +66,9 @@ export const OrdersScreen: React.FC<
   const appliedFilters = useAppSelector(
     getMobileAppliedFilterByScreen(MobileSiftScreen.ORDERS)
   );
+  const dateRange =
+    appliedFilters?.dateRange ||
+    DEFAULT_DATE_RANGE_MAP[MobileSiftScreen.ORDERS];
   const orderCfaIds =
     getSelectedFilterIds(appliedFilters, ListFilterKeys.Cfa) || [];
   const orderStatus =
@@ -94,9 +88,9 @@ export const OrdersScreen: React.FC<
     () => [
       {
         text: Strings.SHARE_ORDER_SUMMARY,
-        extraText: `Date: ${moment(dateRange.startDate).format(
+        extraText: `Date: ${moment(dateRange?.startDate).format(
           'Do MMM'
-        )} - ${moment(dateRange.endDate).format('Do MMM')}`,
+        )} - ${moment(dateRange?.endDate).format('Do MMM')}`,
         extraTextStyle: [globalStyles.mL38],
         onPress: () => {
           const fileName = `order-summary-${moment().toISOString()}`;
@@ -112,7 +106,7 @@ export const OrdersScreen: React.FC<
               startDate: `${moment(dateRange?.startDate).format(
                 'YYYY-MM-DD'
               )}T00:00:00.000Z`,
-              endDate: moment(dateRange.endDate).format().toString(),
+              endDate: moment(dateRange?.endDate).format().toString(),
               cfaIds: orderCfaIds,
               status: orderStatus,
             },
@@ -154,21 +148,6 @@ export const OrdersScreen: React.FC<
       orderStatus,
       orderCfaIds,
     ]
-  );
-  const onDismiss = React.useCallback(() => {
-    setOpenDateRange(false);
-  }, [setOpenDateRange]);
-
-  const onConfirm = React.useCallback(
-    ({ startDate, endDate }) => {
-      setOpenDateRange(false);
-      setDatesChanged(true);
-      setDateRange({
-        startDate: startDate,
-        endDate: endDate,
-      });
-    },
-    [setOpenDateRange, setDateRange]
   );
 
   useFocusEffect(
@@ -214,9 +193,6 @@ export const OrdersScreen: React.FC<
           }}
           onSearchClick={handlePresentSearchModalPress}
           onFilterClick={handlePresentModalPress}
-          onCalendarClick={() => {
-            setOpenDateRange(true);
-          }}
           onMenuOptionClick={
             loggedInUserType !== 'distributor' && onMenuOptionClick
           }
@@ -227,7 +203,6 @@ export const OrdersScreen: React.FC<
           openFilters={handleAppliedFilterPress}
         />
         <OrdersView
-          dateRange={dateRange}
           datesChanged={datesChanged}
           setDatesChanged={setDatesChanged}
         />
@@ -241,21 +216,6 @@ export const OrdersScreen: React.FC<
         ref={filterRef}
         screen={MobileSiftScreen.ORDERS}
         listFilterFields={[ListFilterKeys.ImportSource]}
-      />
-      <DatePickerModal
-        locale="en"
-        mode="range"
-        visible={openDateRange}
-        onDismiss={onDismiss}
-        startDate={moment(dateRange.startDate).toDate()}
-        endDate={
-          dateRange.endDate
-            ? moment(dateRange.endDate).toDate()
-            : moment(dateRange.startDate).toDate()
-        }
-        onConfirm={onConfirm}
-        saveLabel="apply"
-        label="Select Range"
       />
       <MoreOptionTootlip
         top={50}

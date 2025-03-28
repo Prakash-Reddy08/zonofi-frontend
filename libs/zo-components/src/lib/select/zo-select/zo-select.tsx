@@ -2,11 +2,12 @@ import React, { useContext, useState, useEffect, useRef } from 'react';
 import Select from '@mui/material/Select';
 import MenuItem from '@mui/material/MenuItem';
 import Icon from 'react-native-easy-icon';
-import { InputAdornment, ListItemText } from '@mui/material';
+import { InputAdornment, ListItemText, SxProps } from '@mui/material';
 import './zo-select.scss';
 import { Avatar, SHARED_SVGS, ThemeContext } from '@zonofi/shared';
 import { convertCamelCaseToRegularCase } from '@zonofi/common';
 import _ from 'lodash';
+import { Theme } from '@mui/system';
 
 export interface option {
   label: string;
@@ -83,6 +84,8 @@ interface SingleSelectProps {
    */
   limitTag?: number;
 
+  customMenuItemStyles?: SxProps<Theme> | undefined;
+
   onFocus?: (
     e: React.FocusEvent<HTMLInputElement | HTMLTextAreaElement, Element>
   ) => any;
@@ -90,6 +93,10 @@ interface SingleSelectProps {
   focusInput?: boolean;
   startAdornment?: React.JSX.Element;
   selectInputStyle?: React.CSSProperties;
+  optionInputStyle?: React.CSSProperties;
+  menuInputStyle?: React.CSSProperties;
+  onlySelect?: boolean;
+  fontSize?: number;
 }
 
 const uncheckedIcon = (
@@ -274,7 +281,9 @@ export function ZoSelect(props: SingleSelectProps) {
         displayEmpty
         onOpen={handleOpen} // Trigger open state
         onClose={handleClose} // Trigger close state
-        IconComponent={() => <ArrowIcon isOpen={open} />}
+        IconComponent={() =>
+          endAdornment ? endAdornment : <ArrowIcon isOpen={open} />
+        }
         className="custom-select font-regular"
         sx={{
           '& .MuiSelect-select': {

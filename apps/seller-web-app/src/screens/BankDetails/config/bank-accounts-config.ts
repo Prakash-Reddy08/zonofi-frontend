@@ -4,14 +4,14 @@ export const bankAccountsConfig: Record<any, ColumnConfig> = {
   sNo: {
     name: 'S.no',
   },
-  bankName: {
-    name: 'Bank Name',
-  },
   accountNumber: {
     name: 'Account Number',
   },
   accountHolderName: {
     name: 'Account Holder Name',
+  },
+  bankName: {
+    name: 'Bank Name',
   },
   ifscCode: {
     name: 'IFSC Code',

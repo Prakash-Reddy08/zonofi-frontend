@@ -226,7 +226,7 @@ export const Header: React.FC<HeaderProps> = ({
             });
           }}
         >
-          <SHARED_SVGS.Download className="custom-download-icon"/>
+          <SHARED_SVGS.DownloadComponent className="custom-download-icon"/>
           <span
             style={{
               ...theme.fontConfig.semiBold,

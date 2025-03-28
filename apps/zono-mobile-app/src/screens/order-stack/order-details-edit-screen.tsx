@@ -20,6 +20,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import {
   AddProductToOrderModalType,
+  ErrorBoundary,
   ListShimmerLoader,
   MoreOptionTootlip,
   OrderDetailSummaryCard,
@@ -355,80 +356,83 @@ export const OrderDetailsEditScreen: React.FC<
   };
 
   return (
-    <View
-      style={[
-        globalStyles.flex1,
-        { backgroundColor: colors['lightTheme'].background },
-      ]}
-    >
-      <TopHeader
-        headerText={Strings.ORDER_DETAILS}
-        subHeaderText={subHeaderText}
-        showActions={poFileResponse.isSuccess || orderResponse.isSuccess}
-        onGoBack={onGoBack}
-        onAddIconClick={allowEdit && onOpenAddProductModal}
-        onReorderClick={
-          !isUndefined(orderDetailsSummary?.status) &&
-          getOrderStatus(orderDetailsSummary?.status) !== Strings.DRAFT &&
-          !isDaybook &&
-          handleReorderClick
-        }
-        onMenuOptionClick={onMenuOptionClick}
-      />
-      <FlashList
-        data={isLoading ? [] : editLines}
-        ListHeaderComponent={renderHeader}
-        contentContainerStyle={{
-          paddingTop: 16,
-        }}
-        renderItem={({ item }) => {
-          return (
-            <ProductEditCard
-              data={item}
-              onSave={onSaveChanges}
-              onDelete={onDelete}
-              isEditable={allowEdit}
-              isRemapable={
-                allowEdit && data?.importSource !== OrderImportSourceEnum.MANUAL
-              }
-              onRemap={onOpenRemapProductModal}
-              onOpenDiscountModal={onOpenDiscountModal}
-              onOpenOrderLineDetailModal={onOpenOrderLineDetailModal}
-            />
-          );
-        }}
-        estimatedItemSize={40}
-        keyboardShouldPersistTaps={'never'}
-        ListEmptyComponent={
-          isLoading ? (
-            <ActivityIndicator size={'large'} style={globalStyles.mT16} />
-          ) : null
-        }
-      />
-      {isRenderFooter && renderFooter()}
-      <OrderDetailsEditModalGroup
-        ref={orderDetailsEditModalGroupRef}
-        status={data?.status}
-        modalType={modalType}
-        orderLines={editLines}
-        onAddNewProduct={onAddNewProduct}
-        onDelete={onDelete}
-        onSave={onSaveChanges}
-        onRemapProduct={onRemapProduct}
-        onApplyDiscount={onApplyDiscount}
-        orderDiscountType={orderDiscountType}
-        selectedLine={selectedLine}
-        orderSummary={orderDetailsSummary}
-        orderId={currentOrderId}
-        getOrder={getOrder}
-      />
-      <MoreOptionTootlip
-        showToolTip={moreOptionsOpen}
-        onClose={() => {
-          setMoreOptionsOpen(false);
-        }}
-        tooltipItems={moreOptionActionItems}
-      />
-    </View>
+    <ErrorBoundary>
+      <View
+        style={[
+          globalStyles.flex1,
+          { backgroundColor: colors['lightTheme'].background },
+        ]}
+      >
+        <TopHeader
+          headerText={Strings.ORDER_DETAILS}
+          subHeaderText={subHeaderText}
+          showActions={poFileResponse.isSuccess || orderResponse.isSuccess}
+          onGoBack={onGoBack}
+          onAddIconClick={allowEdit && onOpenAddProductModal}
+          onReorderClick={
+            !isUndefined(orderDetailsSummary?.status) &&
+            getOrderStatus(orderDetailsSummary?.status) !== Strings.DRAFT &&
+            !isDaybook &&
+            handleReorderClick
+          }
+          onMenuOptionClick={onMenuOptionClick}
+        />
+        <FlashList
+          data={isLoading ? [] : editLines}
+          ListHeaderComponent={renderHeader}
+          contentContainerStyle={{
+            paddingTop: 16,
+          }}
+          renderItem={({ item }) => {
+            return (
+              <ProductEditCard
+                data={item}
+                onSave={onSaveChanges}
+                onDelete={onDelete}
+                isEditable={allowEdit}
+                isRemapable={
+                  allowEdit &&
+                  data?.importSource !== OrderImportSourceEnum.MANUAL
+                }
+                onRemap={onOpenRemapProductModal}
+                onOpenDiscountModal={onOpenDiscountModal}
+                onOpenOrderLineDetailModal={onOpenOrderLineDetailModal}
+              />
+            );
+          }}
+          estimatedItemSize={40}
+          keyboardShouldPersistTaps={'never'}
+          ListEmptyComponent={
+            isLoading ? (
+              <ActivityIndicator size={'large'} style={globalStyles.mT16} />
+            ) : null
+          }
+        />
+        {isRenderFooter && renderFooter()}
+        <OrderDetailsEditModalGroup
+          ref={orderDetailsEditModalGroupRef}
+          status={data?.status}
+          modalType={modalType}
+          orderLines={editLines}
+          onAddNewProduct={onAddNewProduct}
+          onDelete={onDelete}
+          onSave={onSaveChanges}
+          onRemapProduct={onRemapProduct}
+          onApplyDiscount={onApplyDiscount}
+          orderDiscountType={orderDiscountType}
+          selectedLine={selectedLine}
+          orderSummary={orderDetailsSummary}
+          orderId={currentOrderId}
+          getOrder={getOrder}
+        />
+        <MoreOptionTootlip
+          showToolTip={moreOptionsOpen}
+          onClose={() => {
+            setMoreOptionsOpen(false);
+          }}
+          tooltipItems={moreOptionActionItems}
+        />
+      </View>
+    </ErrorBoundary>
   );
 };

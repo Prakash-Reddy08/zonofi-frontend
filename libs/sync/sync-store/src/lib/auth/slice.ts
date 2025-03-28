@@ -25,18 +25,22 @@ export interface UserAuthState {
     startDate: string | undefined;
     customerStartDate: string | undefined;
     productStartDate: string | undefined;
+    voucherProductStartDate: string | undefined;
     voucherStartDate: string | undefined;
+    voucherCustomerStartDate: string | undefined;
     salesOrderDate: string | undefined;
     folderPath: string | undefined;
     salesFolderPath: string | undefined;
     syncType: string | undefined;
-    frequency: number | undefined;
+    frequency: string | undefined;
     selectedErpType: string | undefined;
     mappingCompleted: boolean;
     batchSize: number | undefined;
     isSyncMaster: boolean;
     isProductMaster: boolean;
+    isVoucherProductMaster: boolean;
     isCustomerMaster: boolean;
+    isVoucherCustomerMaster: boolean;
     isSyncVoucher: boolean;
     isSalesOrder: boolean;
     isSyncCustomer: boolean;
@@ -49,7 +53,9 @@ export interface UserAuthState {
 
     customerAlterId: string;
     productAlterId: string;
+    voucherProductAlterID: string;
     voucherAlterId: string;
+    voucherCustomerAlterId: string;
   };
 }
 
@@ -79,8 +85,10 @@ export const initialUserAuthState: UserAuthState = {
     port: undefined,
     startDate: undefined,
     productStartDate: undefined,
+    voucherProductStartDate: undefined,
     customerStartDate: undefined,
     voucherStartDate: undefined,
+    voucherCustomerStartDate: undefined,
     salesOrderDate: undefined,
     folderPath: undefined,
     salesFolderPath: undefined,
@@ -91,7 +99,9 @@ export const initialUserAuthState: UserAuthState = {
     batchSize: 5000,
     isSyncMaster: true,
     isProductMaster: false,
+    isVoucherProductMaster: false,
     isCustomerMaster: false,
+    isVoucherCustomerMaster: false,
     isSyncVoucher: false,
     isSyncCustomer: false,
     isSyncProducts: false,
@@ -104,7 +114,9 @@ export const initialUserAuthState: UserAuthState = {
 
     customerAlterId: '0',
     productAlterId: '0',
+    voucherProductAlterID: '0',
     voucherAlterId: '0',
+    voucherCustomerAlterId: '0',
   },
 };
 
