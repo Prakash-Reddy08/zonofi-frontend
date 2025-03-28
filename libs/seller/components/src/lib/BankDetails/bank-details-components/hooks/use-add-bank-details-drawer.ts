@@ -446,7 +446,10 @@ export const useAddBankDetailsDrawer = ({
               workspaceId: workspaceId,
               ...changedBankDetails,
             },
-          }).unwrap(); // Ensure we get a resolved promise
+          }).unwrap();
+          healthReq({
+            params: { sellerWorkspaceId: workspaceId, mode: 'BANK' },
+          });
         }
 
         if (bankDetailsState.addUpiIdDrawerOpen) {
@@ -458,6 +461,9 @@ export const useAddBankDetailsDrawer = ({
             },
             params: { sellerWorkspaceId: workspaceId },
           }).unwrap();
+          healthReq({
+            params: { sellerWorkspaceId: workspaceId, mode: 'UPI' },
+          });
         }
       } else {
         if (bankDetailsState.addBankAccountDrawerOpen) {
