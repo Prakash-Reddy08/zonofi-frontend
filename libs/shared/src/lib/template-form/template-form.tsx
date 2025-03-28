@@ -886,7 +886,7 @@ export const TemplateForm: React.FC<TemplateFormProps> = ({
               </div>
               <ZoInputText
                 name="templateName"
-                value={templateName}
+                value={templateName?.split(' ')?.join('')?.toLowerCase()}
                 required={isAddMode}
                 onBlur={(name) => handleTemplateNameChange(name)}
                 disabled={isMetadataDisabled}
@@ -956,6 +956,14 @@ export const TemplateForm: React.FC<TemplateFormProps> = ({
                   required={isAddMode}
                   disabled={isMetadataDisabled}
                   customZoContainerStyle={{ alignSelf: 'stretch' }}
+                  customMenuItemStyles={{
+                    '& .MuiMenuItem-root': {
+                      '&:hover': { background: '#EBF6FD' },
+                    },
+                    '&:hover': {
+                      backgroundColor: '#EBF6FD',
+                    },
+                  }}
                 />
               </div>
               <div
@@ -997,7 +1005,10 @@ export const TemplateForm: React.FC<TemplateFormProps> = ({
                 <ZoSelect
                   options={languageOptions}
                   onSelectValue={(val) =>
-                    handleTemplateLanguageChange(val as Languages)
+                    handleTemplateLanguageChange(
+                      languageOptions?.find((lmap) => lmap.value === val)
+                        ?.value as Languages
+                    )
                   }
                   placeholder="Select"
                   value={
@@ -1009,6 +1020,14 @@ export const TemplateForm: React.FC<TemplateFormProps> = ({
                   required={isAddMode}
                   disabled={isMetadataDisabled}
                   customZoContainerStyle={{ alignSelf: 'stretch' }}
+                  customMenuItemStyles={{
+                    '& .MuiMenuItem-root': {
+                      '&:hover': { background: '#EBF6FD' },
+                    },
+                    '&:hover': {
+                      backgroundColor: '#EBF6FD',
+                    },
+                  }}
                 />
               </div>
             </div>
@@ -1056,6 +1075,7 @@ export const TemplateForm: React.FC<TemplateFormProps> = ({
             removeBodyExample={removeBodyExample}
             getExamples={getExamples}
             components={components}
+            screen={screen}
           />
 
           {/* Footer Component */}
