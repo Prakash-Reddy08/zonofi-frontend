@@ -27,7 +27,6 @@ const variableOptions = [
 
 export const BodyComponentWithMarkdown: React.FC<{
   componentIndex: number;
-  screen: 'edit' | 'view' | 'add';
   isComponentDisabled: boolean;
   isViewMode: boolean;
   templateLanguage: Languages | '';
@@ -42,6 +41,7 @@ export const BodyComponentWithMarkdown: React.FC<{
     buttonIndex?: number
   ) => string[];
   components: ComponentType[];
+  screen: 'edit' | 'view' | 'add';
 }> = ({
   componentIndex,
   isComponentDisabled,
@@ -56,7 +56,6 @@ export const BodyComponentWithMarkdown: React.FC<{
   components,
   screen,
 }) => {
-  // local states
   const [markdownValue, setMarkdownValue] = useState(
     foundComponentBody && 'text' in foundComponentBody
       ? foundComponentBody.text
@@ -67,14 +66,9 @@ export const BodyComponentWithMarkdown: React.FC<{
   const [emojiAnchorEl, setEmojiAnchorEl] = useState<any>(null);
   const [cursorPosition, setCursorPosition] = useState<any>(null);
   const [isEmojiPickerOpen, setIsEmojiPickerOpen] = useState<boolean>(false);
-  const [hasMigratedExamples, setHasMigratedExamples] =
-    useState<boolean>(false);
-
-  // refs
   const editorRef = useRef<any>(null);
   const hightlighterDivRef = useRef<HTMLDivElement>(null);
   const textAreaRef = useRef<HTMLTextAreaElement>(null);
-
   const pickerRef = useOuterClick((event) => {
     if ((event.target as Element).closest('.formatting-buttons-Emoji')) return;
     setIsEmojiPickerOpen(false);
@@ -133,17 +127,8 @@ export const BodyComponentWithMarkdown: React.FC<{
         ? foundComponentBody?.text
         : '')
     ) {
-      console.log(
-        'Changing body Text : ',
-        markdownValue,
-        foundComponentBody?.text
-      );
       handleTextChange(ComponentTypeEnum.BODY, markdownValue);
     }
-  }, [markdownValue, foundComponentBody]);
-
-  useEffect(() => {
-    console.log('MarkdownValue Changed : ', markdownValue);
   }, [markdownValue]);
 
   // Handle formatting buttons
@@ -696,6 +681,32 @@ export const BodyComponentWithMarkdown: React.FC<{
     );
   }, [foundComponentBody]);
 
+  useEffect(() => {
+    console.log(
+      'changed markdown value and extracted variables and examples : ',
+      markdownValue,
+      extractVariables(markdownValue),
+      examples
+    );
+    const variables = examples.map((ex) => {
+      const match = ex.match(/\{\{([^}]+)\}\}/);
+      return match ? match[1] : '';
+    });
+    console.log(
+      'reverse extracted variables : ',
+      variables,
+      replaceNumberedVariables(markdownValue, variables)
+    );
+
+    if (replaceNumberedVariables(markdownValue, variables) !== markdownValue) {
+      setMarkdownValue(replaceNumberedVariables(markdownValue, variables));
+      handleTextChange(
+        ComponentTypeEnum.BODY,
+        replaceNumberedVariables(markdownValue, variables)
+      );
+    }
+  }, [markdownValue]);
+
   // render part :
   return (
     <div
@@ -997,7 +1008,7 @@ export const BodyComponentWithMarkdown: React.FC<{
                     />
                     <ZoInputText
                       name={`exampleValue-` + exampleIndex}
-                      value={matchingExampleData}
+                      value={''}
                       onBlur={(value) =>
                         handleBodyExampleChange(
                           exampleIndex,
