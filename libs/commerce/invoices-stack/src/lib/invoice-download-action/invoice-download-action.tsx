@@ -325,77 +325,104 @@ export const InvoiceDownloadAction: React.FC<Props> = ({
 
   return isFooter ? (
     bulkInvoiceDownload ? (
-      <>
+      <div
+        style={{
+          margin: '0px 8px 8px 8px',
+          padding: '0px 12px 8px 12px',
+          backgroundColor: '#ffffff',
+        }}
+      >
         <div
-          style={{
-            margin: '0px 8px 8px 8px',
-            padding: '0px 12px 8px 12px',
-            backgroundColor: '#ffffff',
-          }}
+          className="customer-selection-bar primary-font-regular"
+          style={{ backgroundColor: '#132C45' }}
         >
-          <SegmentActionsFooter
-            selectedCountText={`${selectedInvoiceIds.length} Selected`}
-            onClearSelection={() =>
-              setSelectedInvoiceIds && setSelectedInvoiceIds([])
-            }
-            onClose={() => {
-              setSelectedInvoiceIds && setSelectedInvoiceIds([]);
-              removeCheckboxes?.();
-            }}
-            bgColor="#132C45"
-            selectedSegments={selectedInvoiceIds?.length}
-            customBtn={
-              <CustomPopUp
-                open={popupOpen}
-                onOpen={() => setPopupOpen(true)}
-                onClose={() => setPopupOpen(false)}
-                icon={
-                  <ZoButton
-                    onClick={() => {}}
-                    label={'Download'}
-                    endIcon={<SHARED_SVGS.DownloadWhite />}
-                    style={{ width: '120px' }}
-                  />
+          <div className="left">
+            <span className="customer-info">
+              {selectedInvoiceIds?.length} Invoices Selected
+            </span>
+            {selectedInvoiceIds?.length !== 0 && (
+              <span
+                className="primary-font-regular"
+                onClick={() =>
+                  setSelectedInvoiceIds && setSelectedInvoiceIds([])
                 }
-                event={'click'}
-                position={'top right'}
-                content={
-                  <InvoiceDownloadOptions
-                    withHeaderClick={() => {
-                      setIncludeHeaders(false);
-                      selectedInvoiceIds?.map(
-                        async (invoice) =>
-                          await handleDownload(
-                            invoice.id,
-                            invoice.docNumber,
-                            invoice.inviteId,
-                            invoice.amount
-                          )
-                      );
-                    }}
-                    withoutHeaderClick={() => {
-                      setIncludeHeaders(true);
-                      selectedInvoiceIds?.map(
-                        async (invoice) =>
-                          await handleDownload(
-                            invoice.id,
-                            invoice.docNumber,
-                            invoice.inviteId,
-                            invoice.amount
-                          )
-                      );
-                    }}
-                  />
-                }
-              />
-            }
-            primaryBtnAction={function (): void {
-              throw new Error('Function not implemented.');
-            }}
-            primaryBtnText={''}
-          />
+                style={{ color: 'red' }}
+              >
+                Clear Selection
+              </span>
+            )}
+          </div>
+          <div className="right">
+            <CustomPopUp
+              open={popupOpen}
+              onOpen={() => setPopupOpen(true)}
+              onClose={() => setPopupOpen(false)}
+              icon={
+                <ZoButton
+                  onClick={() => {}}
+                  label={'Download'}
+                  endIcon={<SHARED_SVGS.DownloadWhite />}
+                  style={{ width: '120px' }}
+                />
+              }
+              event={'click'}
+              position={'top right'}
+              content={
+                <InvoiceDownloadOptions
+                  withHeaderClick={() => {
+                    setIncludeHeaders(false);
+                    selectedInvoiceIds?.map(
+                      async (invoice) =>
+                        await handleDownload(
+                          invoice.id,
+                          invoice.docNumber,
+                          invoice.inviteId,
+                          invoice.amount
+                        )
+                    );
+                  }}
+                  withoutHeaderClick={() => {
+                    setIncludeHeaders(true);
+                    selectedInvoiceIds?.map(
+                      async (invoice) =>
+                        await handleDownload(
+                          invoice.id,
+                          invoice.docNumber,
+                          invoice.inviteId,
+                          invoice.amount
+                        )
+                    );
+                  }}
+                />
+              }
+            />
+            <Tooltip
+              style={{
+                padding: '8px 12px',
+                fontSize: '14px',
+              }}
+              title="Esc to Close"
+              arrow
+            >
+              <div
+                style={{
+                  ...styles.cancel,
+                  ...(closeHovered ? styles.hovered : {}),
+                }}
+                onMouseEnter={() => setCloseHovered(true)}
+                onMouseLeave={() => setCloseHovered(false)}
+                onClick={() => removeCheckboxes?.()}
+              >
+                {!closeHovered ? (
+                  <img src={SHARED_SVGS.CloseWhiteIcon} alt="" />
+                ) : (
+                  <img src={SHARED_SVGS.CloseBlueIcon} alt="" />
+                )}
+              </div>
+            </Tooltip>
+          </div>
         </div>
-      </>
+      </div>
     ) : (
       bulkSendPaymentRequest && (
         <div
@@ -405,30 +432,70 @@ export const InvoiceDownloadAction: React.FC<Props> = ({
             backgroundColor: '#ffffff',
           }}
         >
-          <SegmentActionsFooter
-            selectedCountText={`${selectedInvoiceIds.length} Invoices Selected`}
-            onClearSelection={() =>
-              setSelectedInvoiceIds && setSelectedInvoiceIds([])
-            }
-            onClose={() => {
-              setSelectedInvoiceIds && setSelectedInvoiceIds([]);
-              removeCheckboxes?.();
-            }}
-            primaryBtnAction={() => {
-              removeCheckboxes?.();
-              bulkSendPayment && bulkSendPayment();
-            }}
-            primaryBtnText={'Select Payment Method'}
-            PrimaryBtnSvgIcon={() => {
-              return selectedInvoiceIds?.length === 0 ? (
-                <img src={SHARED_SVGS.SendArrowBlack} alt="" />
-              ) : (
-                <img src={SHARED_SVGS.PublishIcon} alt="" />
-              );
-            }}
-            bgColor="#132C45"
-            selectedSegments={selectedInvoiceIds?.length}
-          />
+          <div
+            className="customer-selection-bar primary-font-regular"
+            style={{ backgroundColor: '#132C45' }}
+          >
+            <div className="left">
+              <span className="customer-info">
+                {selectedInvoiceIds?.length} Invoices Selected
+              </span>
+              {selectedInvoiceIds?.length !== 0 && (
+                <span
+                  className="primary-font-regular"
+                  onClick={() =>
+                    setSelectedInvoiceIds && setSelectedInvoiceIds([])
+                  }
+                  style={{ color: 'red' }}
+                >
+                  Clear Selection
+                </span>
+              )}
+            </div>
+            <div className="right">
+              <button
+                className={`select-segments-btn btn ${
+                  selectedInvoiceIds?.length === 0 && 'btn-disable'
+                }`}
+                onClick={() => {
+                  removeCheckboxes?.();
+                  bulkSendPayment && bulkSendPayment();
+                }}
+                disabled={selectedInvoiceIds?.length === 0}
+              >
+                <span>Select Payment Method</span>{' '}
+                {selectedInvoiceIds?.length === 0 ? (
+                  <img src={SHARED_SVGS.SendArrowBlack} alt="" />
+                ) : (
+                  <img src={SHARED_SVGS.PublishIcon} alt="" />
+                )}
+              </button>
+              <Tooltip
+                style={{
+                  padding: '8px 12px',
+                  fontSize: '14px',
+                }}
+                title="Esc to Close"
+                arrow
+              >
+                <div
+                  style={{
+                    ...styles.cancel,
+                    ...(closeHovered ? styles.hovered : {}),
+                  }}
+                  onMouseEnter={() => setCloseHovered(true)}
+                  onMouseLeave={() => setCloseHovered(false)}
+                  onClick={() => removeCheckboxes?.()}
+                >
+                  {!closeHovered ? (
+                    <img src={SHARED_SVGS.CloseWhiteIcon} alt="" />
+                  ) : (
+                    <img src={SHARED_SVGS.CloseBlueIcon} alt="" />
+                  )}
+                </div>
+              </Tooltip>
+            </div>
+          </div>
         </div>
       )
     )
