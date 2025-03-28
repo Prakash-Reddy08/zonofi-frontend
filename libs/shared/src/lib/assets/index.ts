@@ -30,6 +30,7 @@ import { ReactComponent as sidebarAppsAndConcentIcon } from './svgs/sidebar-apps
 import { ReactComponent as sidebarReturnsIcon } from './svgs/sidebar-returns-icon.svg';
 import { ReactComponent as sidebarConfigSettingsIcon } from './svgs/sidebar-config-settings.svg';
 import { ReactComponent as sidebarHomeActiveIcon } from './svgs/sidebar-home-active-icon.svg';
+import languageIcon from './svgs/language-icon.svg';
 import Sms from './svgs/sms.svg';
 import TickIcon from './svgs/tick-icon.svg';
 import CrossIcon from './svgs/cross-icon.svg';
@@ -853,4 +854,5 @@ export const SHARED_SVGS = {
   MinusIconBlack,
   UploadBlueIcon,
   AddIcon,
+  languageIcon
 };

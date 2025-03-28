@@ -943,6 +943,7 @@ export interface CreateCustomerRequest {
   phone: string;
   phone2?: string;
   companyCode?: string;
+  priceListCriteria?: string;
   isActive?: string;
   customerDetails: CreateCustomerDetails;
   cfa?: CreateCustomerCfa[];
@@ -969,7 +970,7 @@ export interface CreateCustomerDetails {
   shippingAddress?: CreateCustomerShippingAddress;
   name: string;
   companyName: string;
-  physicalAddress: CreateCustomerPhysicalAddress;
+  physicalAddress?: CreateCustomerPhysicalAddress;
   postalCode: string;
   stateCode: string;
   countryCode: string;
@@ -977,6 +978,7 @@ export interface CreateCustomerDetails {
   customerCode?: string;
   distributorCode?: string;
   id?: string;
+  priceListCriteria?: string;
   languageCode?: string;
 }
 
