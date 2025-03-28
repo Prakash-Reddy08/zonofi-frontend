@@ -490,7 +490,7 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
       } else if (x?.type === 'FOOTER') {
         return {...x, text: campaignData?.footerText}
       } else {
-        x
+        return x
       }
     }) ?? []
  
