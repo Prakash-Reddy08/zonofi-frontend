@@ -673,6 +673,7 @@ export interface CampaignTemplate {
     msgId: string;
     isActive: boolean;
   }[];
+  footerText: string;
   buttons: string[];
   headerDetails: {
     campaignHeaderFormat: string;
