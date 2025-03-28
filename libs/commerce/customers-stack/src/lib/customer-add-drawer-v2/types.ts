@@ -102,4 +102,5 @@ export interface CompleteCustomerFormData {
     criteria: string;
   };
   priceListDisable?: boolean;
+  priceListCriteria?: string;
 }
