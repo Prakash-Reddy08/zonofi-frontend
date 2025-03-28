@@ -249,7 +249,7 @@ export const HeaderComponentWithMarkdown: React.FC<{
         file: null,
       });
     }
-  }, [uploadedFile]);
+  }, [uploadedFile, foundComponentHeader]);
 
   // Handle markdown changes
   useEffect(() => {

@@ -168,7 +168,7 @@ export const CampaignFooter: React.FC<CampaignFooterProps> = ({
               font: 'semibold',
               borderRadius: '4px',
               disabled: !getPrimaryButtonStatus(),
-              backgroundColor: !getPrimaryButtonStatus() ? '#7EC8F1' : '',
+              backgroundColor: !getPrimaryButtonStatus() ? '#7EC8F1' : '#32A7E8',
             }}
             showArrow={currentStep === 'Preview' ? false : true}
             secondary={undefined}
