@@ -6,11 +6,13 @@ import { PaymentDetailItem } from './payment-detail-item';
 interface PaymentDetailsListProps {
   data: [string, string][];
   fields: Array<{ key: PaymentFieldKeys; label: string }>;
+  onPaymentModeModal?: () => void;
 }
 
 export const PaymentDetailsList: React.FC<PaymentDetailsListProps> = ({
   data,
   fields,
+  onPaymentModeModal,
 }) => {
   const getItemType = (key: string) => {
     const lowerKey = key.toLowerCase();
@@ -27,7 +29,11 @@ export const PaymentDetailsList: React.FC<PaymentDetailsListProps> = ({
   const onPaymentFieldPress = (
     item: { key: PaymentFieldKeys; label: string } | undefined,
     type: string
-  ) => {};
+  ) => {
+    if (item?.key.toLowerCase().includes('mode') && type === 'no-text') {
+      onPaymentModeModal?.();
+    }
+  };
 
   return (
     <FlatList

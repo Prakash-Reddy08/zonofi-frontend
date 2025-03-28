@@ -168,7 +168,15 @@ export const CollectPaymentScreen: FC<
 
   const renderPaymentDetails = () => {
     const data = Object.entries(parsedPaymentDetails);
-    return <PaymentDetailsList data={data} fields={paymentFields} />;
+    return (
+      <PaymentDetailsList
+        data={data}
+        fields={paymentFields}
+        onPaymentModeModal={() =>
+          collectPaymentGroupRef.current?.onPaymentModeModal()
+        }
+      />
+    );
   };
 
   const moreOptionActionItems: MoreOptionToolTipItem[] = useMemo(

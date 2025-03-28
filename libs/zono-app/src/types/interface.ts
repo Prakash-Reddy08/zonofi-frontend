@@ -340,5 +340,5 @@ export interface UploadDispatchError {
 export interface CollectPaymentModalRef {
   onReUploadModal: () => void;
   closeReUploadModal: () => void;
-  // onPaymentModeModal: () => void;
+  onPaymentModeModal: () => void;
 }
