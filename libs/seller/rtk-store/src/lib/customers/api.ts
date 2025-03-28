@@ -40,6 +40,9 @@ import {
   DownloadGeneratedCustomerListResponse,
   DownloadGeneratedCustomerListRequest,
   CreateCusomerBlukRequest,
+  NewCustomerRequest,
+  NewCreateCustomerResponse,
+  NewCreateCustomerRequest,
 } from './model';
 import { Api } from '../api/root-api';
 import _ from 'lodash';
@@ -634,6 +637,16 @@ export const customersApi = Api.injectEndpoints({
         method: 'GET',
       }),
     }),
+    createNewCustomer: builder.mutation<
+      NewCreateCustomerResponse,
+      NewCreateCustomerRequest
+    >({
+      query: (body) => ({
+        url: `hub/orgs/api/customers/create?sellerWorkspaceId=${body.senderWorkspaceId}`,
+        method: 'POST',
+        body,
+      }),
+    }),
   }),
 });
 
@@ -678,4 +691,5 @@ export const {
   useLazyDownloadGeneratedCustomerListQuery,
   useAddCustomersMutation,
   useLazyGetCustomerFilterQuery,
+  useCreateNewCustomerMutation,
 } = customersApi;

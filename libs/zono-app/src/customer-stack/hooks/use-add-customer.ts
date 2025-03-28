@@ -4,7 +4,6 @@ import {
   getCustomerHasDefaultDivision,
   getWorkspaceId,
   useAppSelector,
-  useAddCustomersMutation,
   updateNewCustomerData,
   dispatch,
   useGetLoggedInUserType,
@@ -12,6 +11,7 @@ import {
   updateHasDefaultCfas,
   updateHasDefaultdivision,
   useLazyGetDivisionsQuery,
+  useCreateNewCustomerMutation,
 } from '@zonofi/seller-rtk-store';
 import { handleCustomerCreation } from '../helper';
 import { ZONOAPPROUTES } from '../../constants';
@@ -43,7 +43,7 @@ export const useAddCustomer = () => {
 
   // API Hooks
   const [createCustomersAPI, createCustomersAPIResponse] =
-    useAddCustomersMutation();
+    useCreateNewCustomerMutation();
   const [fetchCFAsLoaction, fetchCFAsLoactionResponse] =
     useLazyGetAllLocationsQuery();
   const [divisionsAPI, divisionsAPIResponse] = useLazyGetDivisionsQuery();
@@ -110,10 +110,7 @@ export const useAddCustomer = () => {
         },
       };
 
-      createCustomersAPI({
-        sellerWorkspaceId: workspaceId,
-        customers: [newCustomer],
-      });
+      createCustomersAPI(newCustomer);
     } else {
       //@ts-ignore
       navigation.navigate(ZONOAPPROUTES.ASSIGN_CFA_SCREEN);
