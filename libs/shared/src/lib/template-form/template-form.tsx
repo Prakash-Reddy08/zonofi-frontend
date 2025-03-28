@@ -44,13 +44,13 @@ interface TemplateFormProps {
     type: File['type'];
     file: File | null;
   } | null;
-  setHeaderMedia: React.Dispatch<
-    React.SetStateAction<{
+  setHeaderMedia: (
+    media: {
       url: string;
       type: File['type'];
       file: File | null;
-    } | null>
-  >;
+    } | null
+  ) => void;
   templateDetails: any;
   uploadedFile: FileUploadOutput | any | undefined;
   setUploadedFile: (files: FileUploadOutput | any | undefined) => void;

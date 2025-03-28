@@ -10,6 +10,7 @@ import {
   useGetAccountsMutation,
   getUserId,
   useLazyGetAllLocationsQuery,
+  useLazyHealthApiQuery,
 } from '@zonofi/seller-rtk-store';
 
 export const useBankDetailsScreen = () => {
@@ -23,6 +24,8 @@ export const useBankDetailsScreen = () => {
     useLazyDeleteBankAccountQuery();
   const [deleteUpiIdReq, deleteUpiIdRes] = useLazyDeleteUpiIdQuery();
   const [cfaRequest, cfaResponse] = useLazyGetAllLocationsQuery();
+  const [bankHealthReq, bankHealthRes] = useLazyHealthApiQuery();
+  const [upiHealthReq, upiHealthRes] = useLazyHealthApiQuery();
   const [isDrawerOpen, setIsDrawerOpen] = useState<boolean>(false);
   const [successToast, setSuccessToast] = useState<{
     toastMessage: string;
@@ -53,6 +56,8 @@ export const useBankDetailsScreen = () => {
 
   const getAccountsDetails = useCallback(() => {
     getAccountsReq({ params: { sellerWorkspaceId: workspaceId, workspaceId } });
+    bankHealthReq({ params: { sellerWorkspaceId: workspaceId, mode: 'BANK' } });
+    upiHealthReq({ params: { sellerWorkspaceId: workspaceId, mode: 'UPI' } });
     cfaRequest({ workspaceId: workspaceId });
   }, [getAccountsReq, cfaRequest, workspaceId]);
 
@@ -154,6 +159,14 @@ export const useBankDetailsScreen = () => {
 
   return {
     areAccountsBeingFetched: getAccountsRes?.isLoading,
+    bankHealthMsg: {
+      health: bankHealthRes?.data?.health,
+      msg: bankHealthRes?.data?.msg,
+    },
+    upiHealthMsg: {
+      health: upiHealthRes?.data?.health,
+      msg: upiHealthRes?.data?.msg,
+    },
     onButtonClick,
     isDrawerOpen,
     closeDrawer,

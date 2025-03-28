@@ -3,6 +3,7 @@ import {
   getTallyVoucherCustomersWithAlterId,
 } from '../helpers/tally-voucher-customer-payload';
 import { tallyCustomersGroupRequestPayload } from '../helpers/constants';
+import moment from 'moment';
 interface TallyVoucherCustomersAPIProps {
   VOUCHERS_CUSTOMERS_ALTERID: string;
   hostname: string;
@@ -22,69 +23,30 @@ export const TallyVoucherCustomersAPI = async ({
   let voucherCustomerGroupsResponse = null;
   let groupNames = null;
 
-  if (
-    VOUCHERS_CUSTOMERS_ALTERID &&
-    VOUCHERS_CUSTOMERS_ALTERID !== undefined &&
-    VOUCHERS_CUSTOMERS_ALTERID > '0'
-  ) {
-    console.log(
-      'Request Payload Customers Group: ',
-      tallyCustomersGroupRequestPayload
-    );
-    //@ts-ignore
-    voucherCustomerGroupsResponse = await window.electron.getCustomerGroups({
-      hostname,
-      xmlReqData: tallyCustomersGroupRequestPayload,
-    });
-    console.log(
-      'vouchersCustomerGroupsResponse',
-      voucherCustomerGroupsResponse
-    );
+  const newFromDate = moment(fromDate).subtract(1, 'days').format('YYYYMMDD'); 
+  console.log('newFromDate',newFromDate);
+  //@ts-ignore
+  voucherCustomerGroupsResponse = await window.electron.getCustomerGroups({
+    hostname,
+    xmlReqData: tallyCustomersGroupRequestPayload,
+  });
 
-    groupNames = await extractGroupNames(voucherCustomerGroupsResponse);
-    console.log('Vouchers Customers groupNames', groupNames);
+  console.log('voucherCustomerGroupsResponse: ', voucherCustomerGroupsResponse);
 
-    console.log(
-      'Request Payload Customers(Ledger): ',
-      getTallyVoucherCustomersWithAlterId(fromDate, VOUCHERS_CUSTOMERS_ALTERID)
-    );
+  groupNames = await extractGroupNames(voucherCustomerGroupsResponse);
+  console.log(
+    'Request Payload VoucherCustomers(Ledger): ',
+    getTallyVoucherCustomerWithDateRange(newFromDate, toDate)
+  );
 
-    //@ts-ignore
-    VoucherCustomersResponse = await window.electron.getTallyVoucherCustomers({
-      hostname,
-      xmlReqData: getTallyVoucherCustomersWithAlterId(
-        fromDate,
-        VOUCHERS_CUSTOMERS_ALTERID
-      ),
-      workspaceId,
-    });
-  } else {
-    voucherCustomerGroupsResponse =
-      //@ts-ignore
-      await window.electron.getCustomerGroups({
-        hostname,
-        xmlReqData: tallyCustomersGroupRequestPayload,
-      });
+  //@ts-ignore
+  VoucherCustomersResponse = await window.electron.getTallyVoucherCustomers({
+    hostname,
+    xmlReqData: getTallyVoucherCustomerWithDateRange(newFromDate, toDate),
+    workspaceId,
+  });
 
-    console.log(
-      'voucherCustomerGroupsResponse: ',
-      voucherCustomerGroupsResponse
-    );
-
-    groupNames = await extractGroupNames(voucherCustomerGroupsResponse);
-    console.log(
-      'Request Payload VoucherCustomers(Ledger): ',
-      getTallyVoucherCustomerWithDateRange(fromDate, toDate)
-    );
-
-    //@ts-ignore
-    VoucherCustomersResponse = await window.electron.getTallyVoucherCustomers({
-      hostname,
-      xmlReqData: getTallyVoucherCustomerWithDateRange(fromDate, toDate),
-      workspaceId,
-    });
-    console.log('VoucherCustomersResponse: ', VoucherCustomersResponse);
-  }
+  // console.log('VoucherCustomersResponse: ', VoucherCustomersResponse);
 
   return {
     voucherCustomerGroupsResponse,

@@ -73,9 +73,17 @@ export const useFooter = (props: FooterProps) => {
         (campaignData?.whatsAddEnabled
           ? _.isEmpty(campaignData?.postId) || _.isEmpty(campaignData?.AddId)
           : false) ||
-        (_.isEmpty(fileData?.uri) &&
+        ((_.isEmpty(fileData?.uri) &&
           _.isEmpty(campaignData.imageUri) &&
-          campaignData.productView === 'LIST')
+          campaignData.productView === 'LIST') &&  
+          (
+            _.isEmpty(fileData?.uri) &&
+          _.isEmpty(campaignData.imageUri) &&
+            campaignData.productView === 'CUSTOM' &&
+          campaignData.headerDetails?.campaignHeaderFormat ===
+            'IMAGE'
+          )
+        )
       : false;
 
   return {
