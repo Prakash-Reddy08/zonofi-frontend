@@ -99,7 +99,7 @@ export const BankSelection: React.FC<BankSelectionProps> = ({
         </div>}
         <div
           style={{
-            height: '86%',
+            height: 'auto',
             overflow: 'scroll',
             ...globalStyles.displayFlex,
             ...globalStyles.flexRowAlCenterJcFlexStart,
