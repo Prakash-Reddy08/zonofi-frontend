@@ -20,9 +20,9 @@ const RenderCategories: React.FC<RenderCategoriesProps> = ({
   handleCategoryClick,
   selectedCategories,
 }) => {
-  return categories?.map((category) => (
+  return categories?.map((category, id) => (
     <button
-      key={category.id}
+      key={id}
       className={`category-button ${
         selectedCategories.some((c) => c?.id === category?.id) ? 'selected' : ''
       }`}
