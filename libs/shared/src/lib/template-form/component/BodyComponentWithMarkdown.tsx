@@ -27,6 +27,7 @@ const variableOptions = [
 
 export const BodyComponentWithMarkdown: React.FC<{
   componentIndex: number;
+  screen: 'edit' | 'view' | 'add';
   isComponentDisabled: boolean;
   isViewMode: boolean;
   templateLanguage: Languages | '';
@@ -53,7 +54,9 @@ export const BodyComponentWithMarkdown: React.FC<{
   removeBodyExample,
   getExamples,
   components,
+  screen,
 }) => {
+  // local states
   const [markdownValue, setMarkdownValue] = useState(
     foundComponentBody && 'text' in foundComponentBody
       ? foundComponentBody.text
@@ -64,9 +67,14 @@ export const BodyComponentWithMarkdown: React.FC<{
   const [emojiAnchorEl, setEmojiAnchorEl] = useState<any>(null);
   const [cursorPosition, setCursorPosition] = useState<any>(null);
   const [isEmojiPickerOpen, setIsEmojiPickerOpen] = useState<boolean>(false);
+  const [hasMigratedExamples, setHasMigratedExamples] =
+    useState<boolean>(false);
+
+  // refs
   const editorRef = useRef<any>(null);
   const hightlighterDivRef = useRef<HTMLDivElement>(null);
   const textAreaRef = useRef<HTMLTextAreaElement>(null);
+
   const pickerRef = useOuterClick((event) => {
     if ((event.target as Element).closest('.formatting-buttons-Emoji')) return;
     setIsEmojiPickerOpen(false);
@@ -104,6 +112,19 @@ export const BodyComponentWithMarkdown: React.FC<{
     return matches;
   };
 
+  const replaceNumberedVariables = (
+    text: string,
+    variables: string[]
+  ): string => {
+    return text.replace(/\{\{(\d+)\}\}/g, (match, numStr) => {
+      const num = parseInt(numStr, 10);
+      if (num >= 1 && num <= variables.length) {
+        return `{{${variables[num - 1]}}}`;
+      }
+      return match;
+    });
+  };
+
   // Handle markdown changes
   useEffect(() => {
     if (
@@ -112,8 +133,17 @@ export const BodyComponentWithMarkdown: React.FC<{
         ? foundComponentBody?.text
         : '')
     ) {
+      console.log(
+        'Changing body Text : ',
+        markdownValue,
+        foundComponentBody?.text
+      );
       handleTextChange(ComponentTypeEnum.BODY, markdownValue);
     }
+  }, [markdownValue, foundComponentBody]);
+
+  useEffect(() => {
+    console.log('MarkdownValue Changed : ', markdownValue);
   }, [markdownValue]);
 
   // Handle formatting buttons
@@ -656,7 +686,9 @@ export const BodyComponentWithMarkdown: React.FC<{
   ]);
 
   useEffect(() => {
-    console.log('markdown Value : ', markdownValue);
+    console.log('markdown Value changed : ', markdownValue);
+    console.log('foundComponentBodyChanged changed : ', foundComponentBody);
+
     setMarkdownValue(
       foundComponentBody && 'text' in foundComponentBody
         ? foundComponentBody.text

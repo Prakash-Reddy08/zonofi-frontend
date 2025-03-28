@@ -1075,6 +1075,7 @@ export const TemplateForm: React.FC<TemplateFormProps> = ({
             removeBodyExample={removeBodyExample}
             getExamples={getExamples}
             components={components}
+            screen={screen}
           />
 
           {/* Footer Component */}
