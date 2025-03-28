@@ -346,7 +346,7 @@ export const InvoiceDownloadAction: React.FC<Props> = ({
                 onClick={() =>
                   setSelectedInvoiceIds && setSelectedInvoiceIds([])
                 }
-                style={{ color: 'red' }}
+                style={{ color: 'red', cursor: 'pointer' }}
               >
                 Clear Selection
               </span>
@@ -446,7 +446,7 @@ export const InvoiceDownloadAction: React.FC<Props> = ({
                   onClick={() =>
                     setSelectedInvoiceIds && setSelectedInvoiceIds([])
                   }
-                  style={{ color: 'red' }}
+                  style={{ color: 'red', cursor: 'pointer' }}
                 >
                   Clear Selection
                 </span>
