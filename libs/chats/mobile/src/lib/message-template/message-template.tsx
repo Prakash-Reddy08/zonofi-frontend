@@ -302,6 +302,7 @@ const TemplateComponents = (
     </View>
   ),
   body: (_: string, text: string) => <MessageBody text={text} />,
+  footer: (_: string, text: string) => <MessageBody text={text} />,
   document: (templateName: string, text: string, file?: FileParams[]) => (
     <View>
       {text.length > 0 && (

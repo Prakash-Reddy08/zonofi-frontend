@@ -66,6 +66,7 @@ const addBankDetailsErrorsInitialState: AddBankDetailsErrors = {
   ifscCode: validationResultInitialState,
   bankName: validationResultInitialState,
   // isDefaultBankAccount: validationResultInitialState,
+  paymentNotificationtype: validationResultInitialState,
 };
 
 const addUpiIdsErrorsInitialState: AddUpiIdsErrors = {
@@ -74,6 +75,7 @@ const addUpiIdsErrorsInitialState: AddUpiIdsErrors = {
   upiHolderName: validationResultInitialState,
   phoneNumber: validationResultInitialState,
   // isDefaultUpi: validationResultInitialState,
+  paymentNotificationtype: validationResultInitialState,
 };
 
 const bankDetailsInitialState: BankDetailsState = {
@@ -549,6 +551,33 @@ export const useAddBankDetailsDrawer = ({
   useEffect(() => {
     console.log('bankDetailsState: ', bankDetailsState);
   }, [bankDetailsState]);
+
+  useEffect(() => {
+    if (createBankAccountRes?.isError) {
+      setBankDetailsState((prev) => ({
+        ...prev,
+        addBankDetailsErrors: {
+          ...prev.addBankDetailsErrors,
+          paymentNotificationtype: {
+            error: 'Settings already applied',
+            success: false,
+          },
+        },
+      }));
+    }
+    if (createUpiIdRes?.isError) {
+      setBankDetailsState((prev) => ({
+        ...prev,
+        addUpiIdsErrors: {
+          ...prev.addUpiIdsErrors,
+          paymentNotificationtype: {
+            error: 'Settings already applied',
+            success: false,
+          },
+        },
+      }));
+    }
+  }, [createBankAccountRes, createUpiIdRes]);
 
   useEffect(() => {
     getCFAList();
