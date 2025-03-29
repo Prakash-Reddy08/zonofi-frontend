@@ -1159,9 +1159,16 @@ export interface NewCustomerData {
 }
 
 export interface NewCreateCustomerRequest {
-  senderWorkspaceId: string;
+  senderWorkspaceId?: string;
   phone: string;
-  customerDetails: NewCustomerDetails;
+  phone2?: string;
+  companyCode?: string;
+  priceListCriteria?: string;
+  isActive?: string;
+  customerDetails: CreateCustomerDetails;
+  cfa?: CreateCustomerCfa[];
+  location?: number[];
+  priceListCode?: string;
 }
 
 export interface NewCustomerDetails {
