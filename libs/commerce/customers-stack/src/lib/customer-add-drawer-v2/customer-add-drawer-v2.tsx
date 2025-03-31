@@ -14,6 +14,8 @@ import {
   CreateCustomerRequest,
   useLazySearchCustomerQuery,
   useAddCustomersMutation,
+  useCreateNewCustomerMutation,
+  NewCreateCustomerRequest,
 } from '@zonofi/seller-rtk-store';
 import { Drawer } from '@mui/material';
 import { CustomerForm } from './components/CustomerForm/CustomerForm';
@@ -54,6 +56,8 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
   // RTK Queries
   const [createCustomersAPI, createCustomersAPIResponse] =
     useAddCustomersMutation();
+  const [createNewCustomerAPI, createNewCustomerAPIResponse] =
+    useCreateNewCustomerMutation();
   const [assignCategoriesToProduct] = useAssignCategoryToProductMutation();
   const [listCategoriesAPI] = useGetCategoriesMutation();
 
@@ -221,6 +225,7 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
     });
     return true;
   };
+  console.log(isOpenDrawer, 'isOpenDraweer');
 
   const handleCreateCustomer = async (formData: CompleteCustomerFormData) => {
     if (!validateFormData()) {
@@ -249,7 +254,7 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
         )
       : [];
     let newCustomer: CreateCustomerRequest = {
-      senderWorkspaceId: workspaceId,
+      senderWorkspaceId: workspaceId || '',
       phone: '091' + formData?.mobile,
       phone2: formData?.mobile2 ? '091' + formData?.mobile2 : undefined,
       customerDetails: {
@@ -322,12 +327,17 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
     //   body: newCustomer,
     // });
 
-    const payload = {
-      sellerWorkspaceId: workspaceId,
-      customers: [newCustomer],
-    };
+    if (isOpenDrawer?.type === 'edit') {
+      const payload = {
+        sellerWorkspaceId: workspaceId,
+        customers: [newCustomer],
+      };
 
-    createCustomersAPI(payload);
+      await createCustomersAPI(payload);
+    } else {
+      await createNewCustomerAPI(newCustomer);
+    }
+
     // const isCFAError = formData.division && formData.cfas?.length === 0;
     // // Return early if there's a CFA error
     // if (isCFAError) {
@@ -496,6 +506,32 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
       });
     }
   }, [createCustomersAPIResponse]);
+
+  useEffect(() => {
+    if (createNewCustomerAPIResponse?.isSuccess) {
+      if (isOpenDrawer?.type === 'edit') {
+        dispatch(
+          showToast({
+            message: 'Customer details updated!',
+            type: ErrorVariants.SUCCESS,
+            canDisplay: true,
+            responseStatus: 'Success',
+          })
+        );
+      }
+      onCloseAddCustomerDrawer(true);
+      setFormEdited(false);
+    }
+    if (
+      createNewCustomerAPIResponse?.isError &&
+      createNewCustomerAPIResponse?.error
+    ) {
+      setErrorModal({
+        show: true,
+        message: (createNewCustomerAPIResponse?.error as any)?.data?.message,
+      });
+    }
+  }, [createNewCustomerAPIResponse]);
 
   // React.useEffect(() => {
   //   if (createCustomersAPIResponse?.isSuccess) {

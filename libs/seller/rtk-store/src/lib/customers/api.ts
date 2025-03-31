@@ -40,7 +40,7 @@ import {
   DownloadGeneratedCustomerListResponse,
   DownloadGeneratedCustomerListRequest,
   CreateCusomerBlukRequest,
-  NewCustomerRequest,
+  // NewCustomerRequest,
   NewCreateCustomerResponse,
   NewCreateCustomerRequest,
 } from './model';
