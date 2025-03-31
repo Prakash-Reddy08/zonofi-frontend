@@ -957,11 +957,11 @@ export interface CreateCusomerBlukRequest {
 }
 
 export interface CreateCustomerDetails {
-  telephone: string;
-  email: string;
+  telephone?: string;
+  email?: string;
   inviteId?: string;
-  CSTNumber: string;
-  gstin: string;
+  CSTNumber?: string;
+  gstin?: string;
   dlNumber?: string;
   dlExpiry?: string;
   distributorChannel?: string;
@@ -971,10 +971,10 @@ export interface CreateCustomerDetails {
   name: string;
   companyName: string;
   physicalAddress?: CreateCustomerPhysicalAddress;
-  postalCode: string;
-  stateCode: string;
-  countryCode: string;
-  cityName: string;
+  postalCode?: string;
+  stateCode?: string;
+  countryCode?: string;
+  cityName?: string;
   customerCode?: string;
   distributorCode?: string;
   id?: string;
