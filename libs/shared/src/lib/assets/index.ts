@@ -429,7 +429,7 @@ import AddIcon from './svgs/add-icon.svg';
 import { ReactComponent as ReplyComp } from './svgs/Reply.svg';
 import { ReactComponent as ListViewComp } from './svgs/list_view.svg';
 import { ReactComponent as DragHandleComp } from './svgs/drag-handle.svg';
-
+import SignUpBg from './pngs/sign-up-bg.png';
 
 export const SHARED_PNGS = {
   DefaultSize: DefaultSize,
@@ -449,7 +449,8 @@ export const SHARED_PNGS = {
   FileUploadImage,
   TemplateMangerBackground,
   CampaignDefaultTemplateVideo,
-  CampaignDefaultTemplateVideoDefault
+  CampaignDefaultTemplateVideoDefault,
+  SignUpBg,
 };
 
 export const SHARED_SVGS = {
@@ -857,5 +858,5 @@ export const SHARED_SVGS = {
   MinusIconBlack,
   UploadBlueIcon,
   AddIcon,
-  languageIcon
+  languageIcon,
 };

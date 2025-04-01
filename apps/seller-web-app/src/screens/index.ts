@@ -36,3 +36,4 @@ export * from './sales-member-details-from-report-screen/sales-member-details-fr
 export * from './ERPColumnMapping/erp-column-mapping';
 export * from './BankDetails';
 export * from './TemplateEditOrCreate/template-create-or-update';
+export * from './SignUp/SignUp';
