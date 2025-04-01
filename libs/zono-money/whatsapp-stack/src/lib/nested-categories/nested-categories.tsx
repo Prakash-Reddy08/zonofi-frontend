@@ -80,7 +80,28 @@ export const NestedCategories: React.FC<NestedCategoriesProps> = ({
     }
     return null;
   };
-
+  const onClickBack = () => {
+    if (activeParent?.parentId) {
+      const parentCategory = findParentCategory(
+        categories,
+        activeParent.parentId
+      );
+      if (
+        parentCategory &&
+        parentCategory.categoryCode !== '__root_category__'
+      ) {
+        setActiveParent(parentCategory);
+        setSelectedCategories([]);
+        updateSelectedCategories([parentCategory]);
+      } else {
+        setSelectedCategories([]);
+        updateSelectedCategories([]);
+        setActiveParent(null);
+      }
+    } else {
+      setActiveParent(null);
+    }
+  };
   useEffect(() => {
     if (selectedCategories.length === 0) {
       return;
@@ -111,26 +132,7 @@ export const NestedCategories: React.FC<NestedCategoriesProps> = ({
             <button
               className="parent-category primary-font-regular"
               onClick={() => {
-                if (activeParent?.parentId) {
-                  const parentCategory = findParentCategory(
-                    categories,
-                    activeParent.parentId
-                  );
-                  if (
-                    parentCategory &&
-                    parentCategory.categoryCode !== '__root_category__'
-                  ) {
-                    setActiveParent(parentCategory);
-                    setSelectedCategories([]);
-                    updateSelectedCategories([parentCategory]);
-                  } else {
-                    setSelectedCategories([]);
-                    updateSelectedCategories([]);
-                    setActiveParent(null);
-                  }
-                } else {
-                  setActiveParent(null);
-                }
+                onClickBack();
               }}
             >
               <img src={SVGS.RightArrow} alt="" /> {activeParent?.name}
