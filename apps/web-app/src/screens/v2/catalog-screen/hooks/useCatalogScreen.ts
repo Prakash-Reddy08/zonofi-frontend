@@ -321,7 +321,7 @@ export const useCatalogScreen = () => {
               ),
             }
           : {}),
-        ...(inviteData?.buyer?.inviteType === 'principal'
+        ...(inviteData?.buyer?.inviteType !== 'principal'
           ? { customerId: customerId }
           : {}),
       },
