@@ -62,7 +62,10 @@ export const SegmentActionsFooter: React.FC<SegmentActionsFooterProps> = ({
               }`}
             onClick={primaryBtnAction}
             disabled={selectedSegments === 0 || isLoading}
-            style={primaryBtnStyles}
+            style={{
+              ...primaryBtnStyles,
+              cursor: selectedSegments === 0 || isLoading ? 'default' : 'pointer',
+            }}
           >
             {primaryBtnText}
             {primaryBtnIcon ? (
@@ -71,13 +74,16 @@ export const SegmentActionsFooter: React.FC<SegmentActionsFooterProps> = ({
                 type={primaryBtnIconType}
                 size={iconSize}
                 color={
-                  selectedSegments === 0 || isLoading ? '#454545' : '#ffffff'
+                  selectedSegments === 0 || isLoading ? '#fff' : '#ffffff'
                 }
               />
             ) : PrimaryBtnSvgIcon ? (
               <PrimaryBtnSvgIcon />
             ) : null}
-            {!hideCloseButton && (
+            
+          </button>
+        )}
+        {!hideCloseButton && (
               <button className="close-btn btn" onClick={() => onClose?.()}
                 onMouseEnter={() => setIsHovered(true)}
                 onMouseLeave={() => setIsHovered(false)}
@@ -92,8 +98,6 @@ export const SegmentActionsFooter: React.FC<SegmentActionsFooterProps> = ({
                 />
               </button>
             )}
-          </button>
-        )}
       </div>
     </div>)
 };

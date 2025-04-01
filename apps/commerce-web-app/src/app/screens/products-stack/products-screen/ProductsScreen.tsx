@@ -161,8 +161,8 @@ export const ProductsScreen: React.FC = () => {
           <View
             style={{
               paddingVertical: 8,
-              paddingRight: 12,
-              paddingLeft: userType === 'distributor' ? 12 : 0,
+              paddingHorizontal:12,
+              // paddingLeft: userType === 'distributor' ? 12 : 0,
             }}
           >
             <CustomHeader
