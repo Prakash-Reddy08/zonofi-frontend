@@ -53,8 +53,6 @@ export const ZONOAPPROUTES = {
   SALES_LEADERBOARD_SCREEN: 'SalesLeaderboardScreen',
   UPLOAD_INVOICE_SCREEN: 'UploadInvoiceScreen',
   PAYMENT_REQUEST_SCREEN: 'PaymentRequestScreen',
-  PAYMENT_ADD_QR_SCREEN: 'PaymentAddQRScreen',
-  PAYMENT_FROM_INVOICES_SCREEN: 'PaymentFromInvoicesScreen',
   LIST_SCREEN: 'ListScreen',
   PREVIEW_SCREEN: 'PreviewScreen',
   LIST_SEARCH_SCREEN: 'ListSearchScreen',
@@ -101,4 +99,8 @@ export const ZONOAPPROUTES = {
   CHECKIN_SCREEN: 'CheckinScreen',
   ROUTE_CUSTOMERS_SCREEN: 'RouteCustomersScreen',
   REVIEW_INVOICE: 'ReviewInvoice',
+  ADD_CUSTOMER_SCREEN: 'AddCustomerScreen',
+  ASSIGN_CFA_SCREEN: 'AssignCfaScreen',
+  ASSIGN_DIVISION_SCREEN: 'AssignDivisionScreen',
+  ASSIGN_TEAM_MEMBER_SCREEN: 'AssignTeamMemberScreen',
 } as const;

@@ -1,4 +1,5 @@
 import { Menu, MenuItem } from '@mui/material';
+import { borderRadius } from '@mui/system';
 import { SHARED_SVGS } from '@zonofi/shared';
 import React from 'react';
 
@@ -22,7 +23,19 @@ export const ActionsMenu: React.FC<ActionsMenuProps> = ({
   };
   return (
     <div>
-      <img src={SHARED_SVGS.KebabMenu} alt="" onClick={handleClick} />
+      <div
+        style={{
+          ...styles.kebab,
+          ...(open ? styles.hovered : {}),
+          cursor: 'pointer',
+        }}
+      >
+        <img
+          src={open ? SHARED_SVGS.kebabMenuBlueIcon : SHARED_SVGS.KebabMenu}
+          alt=""
+          onClick={handleClick}
+        />
+      </div>
       <Menu
         anchorEl={anchorEl}
         open={open}
@@ -42,7 +55,7 @@ export const ActionsMenu: React.FC<ActionsMenuProps> = ({
             handleClose();
           }}
         >
-          <span>Edit</span>
+          <span>Edit Details</span>
         </MenuItem>
         <MenuItem
           onClick={() => {
@@ -50,9 +63,23 @@ export const ActionsMenu: React.FC<ActionsMenuProps> = ({
             handleClose();
           }}
         >
-          <span>Delete</span>
+          <span style={{ color: '#DD360C' }}>Delete</span>
         </MenuItem>
       </Menu>
     </div>
   );
+};
+
+const styles = {
+  kebab: {
+    width: '28px',
+    height: '28px',
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: '2px',
+  },
+  hovered: {
+    backgroundColor: '#EBF6FD',
+  },
 };

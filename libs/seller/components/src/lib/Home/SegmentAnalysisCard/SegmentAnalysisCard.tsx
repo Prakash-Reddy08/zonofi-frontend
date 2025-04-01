@@ -58,6 +58,7 @@ export const SegmentAnalysisCard: React.FC<SegmentAnalysisCardProps> = ({
     chartOptions,
     handlePieChartClick,
     updateChartToDefaultData,
+    drilldownRef,
   } = useSegmentAnalysisCard({
     segmentData: data,
     segmentDimention,
@@ -87,6 +88,7 @@ export const SegmentAnalysisCard: React.FC<SegmentAnalysisCardProps> = ({
   useEffect(() => {
     setDrillDown(false);
     setDefaultDrillDown?.(false);
+    drilldownRef.current = false;
   }, [selectedDate, metric, appliedFiltersData]);
 
   if (isLoading) {
@@ -110,6 +112,7 @@ export const SegmentAnalysisCard: React.FC<SegmentAnalysisCardProps> = ({
           className="segment-analysis-card-sub-header seller-font-size-medium"
           style={theme.fontConfig.semiBold}
           onClick={() => {
+            drilldownRef.current = false;
             setDrillDown(false);
             updateChartToDefaultData();
           }}

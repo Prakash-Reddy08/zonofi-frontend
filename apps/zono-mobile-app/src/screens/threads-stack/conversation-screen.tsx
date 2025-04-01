@@ -18,8 +18,6 @@ import {
   useGetLoggedInUserType,
   updateShowLoader,
   getWorkspaceId,
-  useLazyGetVisitsQuery,
-  getUserData,
   updateIsDistributorFlow,
   useLazyGetCartQuery,
   getActiveVisitCustomer,
@@ -34,7 +32,6 @@ import {
   UploadActionType,
   ZONOAPPROUTES,
 } from '@zonofi/zono-app';
-import moment from 'moment';
 import { ChatActionType, MessageEnvelope } from '@zonofi/common';
 import { ThreadsStackNavProps } from '@zonofi/zono-app';
 import { usePubNub } from 'pubnub-react';
@@ -63,7 +60,6 @@ export const ConversationScreen: React.FC<
 
   // Apis
   const [fetchCart] = useLazyGetCartQuery();
-  const [fetchVisits] = useLazyGetVisitsQuery();
 
   // Selectors
   const chatActions = useAppSelector(getChatActionDrawer);
@@ -77,7 +73,6 @@ export const ConversationScreen: React.FC<
   const { action, envelope } = useAppSelector(getSelectedMessage) || {};
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const workspaceId = useAppSelector(getWorkspaceId);
-  const teamMemberId = useAppSelector(getUserData)?.inviteId;
   const { disableRetailingWithoutCheckIn } =
     useAppSelector(getFieldAutomationConfig) || {};
   const activeVisitCustomer = useAppSelector(getActiveVisitCustomer);
@@ -316,7 +311,18 @@ export const ConversationScreen: React.FC<
       default:
         break;
     }
-    setTimeout(() => dispatch(closeChatActionDrawer()), 400);
+    setTimeout(() => {
+      if (
+        isCheckedIn ||
+        !(
+          disableRetailingWithoutCheckIn &&
+          [ChatActionType.SEND_ORDERS, ChatActionType.COLLECT_PAYMENT].includes(
+            actionType as ChatActionType
+          )
+        )
+      )
+        dispatch(closeChatActionDrawer());
+    }, 400);
   }, [
     actionType,
     onUpdateSelectedPrincipal,
@@ -379,18 +385,6 @@ export const ConversationScreen: React.FC<
     }
   }, [customerId, fetchCart, isCustomerThread, sellerWorkspaceId]);
 
-  const getVisits = useCallback(() => {
-    if (isCustomerThread && isSales) {
-      fetchVisits({
-        sellerWorkspaceId,
-        isSeller: false,
-        startDate: moment().format('YYYY-MM-DD').toString(),
-        endDate: moment().format('YYYY-MM-DD').toString(),
-        teamMemberId: teamMemberId,
-      });
-    }
-  }, [fetchVisits, isCustomerThread, isSales, sellerWorkspaceId, teamMemberId]);
-
   useFocusEffect(
     useCallback(() => {
       const backHandler = BackHandler.addEventListener(
@@ -405,10 +399,6 @@ export const ConversationScreen: React.FC<
   useEffect(() => {
     getCart();
   }, [getCart]);
-
-  useEffect(() => {
-    getVisits();
-  }, [getVisits]);
 
   return (
     <>

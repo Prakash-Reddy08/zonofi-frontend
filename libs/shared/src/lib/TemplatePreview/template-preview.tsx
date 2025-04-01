@@ -1,6 +1,7 @@
 import { Card, Paper } from '@mui/material';
+import './template-preview.scss';
 import { Box } from '@mui/system';
-import React from 'react';
+import React, { useEffect } from 'react';
 import './components/components.scss';
 import {
   BodyPreview,
@@ -11,6 +12,7 @@ import {
 import {
   BodyComponent,
   ButtonsComponent,
+  ButtonTypeEnum,
   FooterComponent,
   HeaderComponent,
   useAppSelector,
@@ -21,83 +23,291 @@ import {
   getTemplateCategory,
   getTemplateComponents,
 } from '@zonofi/seller-rtk-store';
-import { Languages, TemplateCategory } from '@zonofi/seller-rtk-store';
+import { parseBodyText } from './components/body-parser';
+import { SHARED_SVGS } from '../assets';
+import { CustomSvg } from '../custom-svg/custom-svg';
+import { MediaPreview } from './components/media-preview';
+import { FileUploadOutput } from '@zonofi/common';
+import { getFileType } from '../helpers';
 
-export const TemplatePreview: React.FC = () => {
+interface TemplatePreviewProps {
+  wabaUser?: string;
+  headerMedia: {
+    url: string;
+    type: File['type'];
+    file: File | null;
+  } | null;
+  uploadedFile: FileUploadOutput | any | undefined;
+  isFileLoading: boolean;
+}
+
+export const TemplatePreview: React.FC<TemplatePreviewProps> = ({
+  wabaUser,
+  headerMedia,
+  uploadedFile,
+  isFileLoading,
+}) => {
   // Redux states
   const templateName = useAppSelector(getTemplateName);
-  const templateLanguage = useAppSelector(getTemplateLanguage);
-  const templateCategory = useAppSelector(getTemplateCategory);
+  // const templateLanguage = useAppSelector(getTemplateLanguage);
+  // const templateCategory = useAppSelector(getTemplateCategory);
   const components = useAppSelector(getTemplateComponents) || [];
 
   // Extract header, body, footer, and buttons from components
-  const headerComponent = components.filter(
+  const headerComponent = components.find(
     (component) => component.type === 'HEADER'
-  ) as HeaderComponent[] | undefined;
+  ) as HeaderComponent;
 
   const bodyComponent = components.find(
     (component) => component.type === 'BODY'
-  ) as BodyComponent | undefined;
+  ) as BodyComponent;
 
   const footerComponent = components.find(
     (component) => component.type === 'FOOTER'
-  ) as FooterComponent | undefined;
+  ) as FooterComponent;
 
   const buttonsComponent = components.find(
     (component) => component.type === 'BUTTONS'
-  ) as ButtonsComponent | undefined;
+  ) as ButtonsComponent;
+
+  const shouldHaveMinPadding = () => {
+    const hasNonEmptyNonTextHeader =
+      headerComponent?.format &&
+      headerComponent.format !== 'TEXT' &&
+      headerComponent?.example?.header_handle?.length &&
+      headerComponent?.example?.header_handle?.length > 0 &&
+      headerMedia &&
+      headerMedia?.url;
+    const hasNoBody = !bodyComponent?.text?.length;
+    const hasNoFooter = !footerComponent?.text?.length;
+    const hasNoButtons =
+      !buttonsComponent ||
+      !buttonsComponent?.buttons ||
+      !buttonsComponent?.buttons?.length;
+    const noContent = !(
+      headerComponent ||
+      bodyComponent ||
+      footerComponent ||
+      buttonsComponent
+    );
+
+    return (
+      (hasNonEmptyNonTextHeader && hasNoBody && hasNoFooter && hasNoButtons) ||
+      noContent
+    );
+  };
+
+  useEffect(() => {
+    console.log('Updated BodyComponent : ', bodyComponent);
+  }, [bodyComponent]);
+
+  useEffect(() => {
+    console.log('Updated HeaderComponent : ', headerComponent);
+    console.log('Updated Header Component Format : ', headerComponent?.format);
+  }, [headerComponent]);
+
+  useEffect(() => {
+    console.log('Uploaded File : ', { uploadedFile });
+  }, [uploadedFile]);
 
   return (
-    <Paper
-      variant="outlined"
-      sx={{
-        display: 'flex',
-        flexDirection: 'column',
-        padding: '5px',
-        width: '325px',
-        background: '#FFFFFF',
-        borderRadius: '8px',
-        boxSizing: 'border-box',
-        border: '1px solid #0000001f',
-      }}
-    >
-      {/* Header Preview */}
-      {headerComponent && headerComponent.length > 0 ? (
-        <>
-          <HeaderPreview
-            header={headerComponent.map((header) => {
-              return {
-                format: header.format as string,
-                str:
-                  header.format === 'TEXT'
-                    ? (header.text as string)
-                    : (header.url as string),
-              };
-            })}
+    // <>
+    <div className="primary-font-semibold template-preview-container">
+      <div className="template-preview-container-header">
+        <div className="template-preview-container-header-arrow">
+          <CustomSvg
+            svg={SHARED_SVGS.ArrowLeftFC}
+            colors={{ fill: '#ffffff' }}
+            width={20}
+            height={20}
+            className="left-back-arrow"
           />
-          <DashedLine />
-        </>
-      ) : null}
+        </div>
+        <div className="template-preview-container-header-title">
+          {wabaUser && wabaUser}
+        </div>
+        <div className="template-preview-container-header-end">
+          <CustomSvg
+            colors={{ fill: '#ffffff' }}
+            svg={SHARED_SVGS.KebabMenuIconFC}
+            width={20}
+            height={20}
+            className="kebab-menu-icon"
+          />
+        </div>
+      </div>
+      <div className="primary-font-regular template-preview-container-body">
+        <div
+          className="template-preview-container-body-template"
+          style={{ paddingTop: shouldHaveMinPadding() ? '4px' : '12px' }}
+        >
+          {/* Header Component */}
+          {headerComponent &&
+            // Only render header container if there's valid content
+            ((headerComponent.format === 'TEXT' &&
+              headerComponent.text &&
+              headerComponent.text?.length > 0) ||
+              (headerComponent.format !== 'TEXT' &&
+                headerComponent?.example?.header_handle?.[0])) && (
+              <div
+                className="template-preview-container-body-template-header"
+                style={
+                  headerComponent?.format !== 'TEXT'
+                    ? { paddingInline: '4px' }
+                    : { paddingInline: '12px' }
+                }
+              >
+                {headerComponent?.format === 'TEXT' ? (
+                  headerComponent?.text && parseBodyText(headerComponent?.text)
+                ) : (
+                  // <img
+                  //   className="template-preview-container-template-header-img"
+                  //   src={
+                  //     headerComponent?.example?.header_handle?.[0] ||
+                  //     'https://www.shorekids.co.nz/wp-content/uploads/2014/08/image-placeholder.jpg'
+                  //   }
+                  //   alt="header-img"
+                  // />
+                  <MediaPreview
+                    headerMedia={headerMedia}
+                    url={
+                      headerComponent?.example?.header_handle?.[0] ||
+                      'https://www.shorekids.co.nz/wp-content/uploads/2014/08/image-placeholder.jpg'
+                    }
+                    type={
+                      getFileType(
+                        headerComponent?.example?.header_handle?.[0] ||
+                          'https://www.shorekids.co.nz/wp-content/uploads/2014/08/image-placeholder.jpg'
+                      ) as File['type']
+                    }
+                  />
+                )}
+              </div>
+            )}
 
-      {/* Body Preview */}
-      {bodyComponent && bodyComponent.text !== '' ? (
-        <BodyPreview title="Body" text={bodyComponent.text} />
-      ) : null}
+          {/* Body Component */}
+          {bodyComponent?.text?.length > 0 && (
+            <div className="template-preview-container-body-template-body">
+              {parseBodyText(bodyComponent.text, {
+                examples: bodyComponent?.example?.body_text,
+              })}
+            </div>
+          )}
 
-      {/* Footer Preview */}
-      {footerComponent && footerComponent.text !== '' ? (
-        <>
-          <DashedLine />
-          <BodyPreview title="Footer" text={footerComponent.text} />
-        </>
-      ) : null}
+          {/* Footer Component - Add content check if needed */}
+          {footerComponent?.text?.length > 0 && (
+            <div className="template-preview-container-body-template-footer">
+              {parseBodyText(footerComponent.text)}
+            </div>
+          )}
 
-      {/* Buttons Preview */}
-      {buttonsComponent && buttonsComponent.buttons?.length > 0 ? (
-        <ButtonPreview
-          buttons={buttonsComponent.buttons.map((button) => button.text)}
-        />
-      ) : null}
-    </Paper>
+          {/* Buttons Component - Add content check */}
+          {buttonsComponent?.buttons?.length > 0 && (
+            <>
+              {buttonsComponent.buttons.map((button, index) => (
+                <div
+                  key={`button-${index}`} // Key should be on the parent container
+                  className="template-preview-container-body-template-buttons-wrapper"
+                >
+                  <div className="template-preview-container-body-template-buttons-button-divider"></div>
+                  <div className="primary-font-semibold template-preview-container-body-template-buttons-button-style">
+                    {button?.type === ButtonTypeEnum.URL ? (
+                      <CustomSvg
+                        svg={SHARED_SVGS.External_Link}
+                        width={20}
+                        height={20}
+                        colors={{ fill: '#1E855A' }}
+                      />
+                    ) : (
+                      <CustomSvg
+                        svg={SHARED_SVGS.ReplyComp}
+                        width={20}
+                        height={20}
+                        colors={{ fill: '#1E855A' }}
+                      />
+                    )}
+                    <span>{button?.text}</span>
+                  </div>
+                </div>
+              ))}
+            </>
+          )}
+
+          {/* Fallback Message */}
+          {!(
+            (headerComponent &&
+              ((headerComponent.format === 'TEXT' &&
+                headerComponent.text &&
+                headerComponent.text.length > 0) ||
+                (headerComponent.format !== 'TEXT' &&
+                  headerComponent.example?.header_handle?.[0]))) ||
+            bodyComponent?.text?.length > 0 ||
+            footerComponent?.text?.length > 0 ||
+            buttonsComponent?.buttons?.length > 0
+          ) && (
+            <span className="primary-font-regular template-preview-container-body-template-default-text">
+              No message yet
+            </span>
+          )}
+        </div>
+      </div>
+      <div className="template-preview-container-footer">
+        <SHARED_SVGS.TemplatePreviewBottom />
+      </div>
+    </div>
   );
 };
+// <Paper
+//   variant="outlined"
+//   sx={{
+//     display: 'flex',
+//     flexDirection: 'column',
+//     padding: '5px',
+//     width: '325px',
+//     background: '#FFFFFF',
+//     borderRadius: '8px',
+//     boxSizing: 'border-box',
+//     border: '1px solid #0000001f',
+//   }}
+// >
+//   {/* Header Preview */}
+//   {headerComponent && headerComponent.length > 0 ? (
+//     <>
+//       <HeaderPreview
+//         header={headerComponent.map((header) => {
+//           return {
+//             format: header.format as string,
+//             str:
+//               header.format === 'TEXT'
+//                 ? (header.text as string)
+//                 : (header.url as string),
+//           };
+//         })}
+//       />
+//       <DashedLine />
+//     </>
+//   ) : null}
+
+//   {/* Body Preview */}
+//   {bodyComponent && bodyComponent.text !== '' ? (
+//     <BodyPreview title="Body" text={bodyComponent.text} />
+//   ) : null}
+
+//   {/* Footer Preview */}
+//   {footerComponent && footerComponent.text !== '' ? (
+//     <>
+//       <DashedLine />
+//       <BodyPreview title="Footer" text={footerComponent.text} />
+//     </>
+//   ) : null}
+
+//   {/* Buttons Preview */}
+//   {buttonsComponent && buttonsComponent.buttons?.length > 0 ? (
+//     <ButtonPreview
+//       buttons={buttonsComponent.buttons.map((button) => button.text)}
+//     />
+//   ) : null}
+// </Paper>
+{
+  /* </> */
+}

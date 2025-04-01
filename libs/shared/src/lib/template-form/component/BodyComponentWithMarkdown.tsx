@@ -12,15 +12,18 @@ import {
 import { SHARED_SVGS } from '../../assets';
 import { ZoInputText } from '@zonofi/zo-components';
 import Highlighter from 'react-highlight-words';
-import { useOuterClick } from '../../helpers';
+import { highlight, useOuterClick } from '../../helpers';
 
 // Sample variable options - you can replace this with your actual data
 const variableOptions = [
-  { name: 'Custom Contact Name', value: 'custom_contact_name' },
-  { name: 'Custom Firm Name', value: 'custom_firm_name' },
+  { name: 'Customer Contact Name', value: 'customer_contact_name' },
+  { name: 'Customer Firm Name', value: 'customer_firm_name' },
   { name: 'Seller Firm Name', value: 'seller_firm_name' },
-  { name: 'Seller Waba Name', value: 'seller_waba_name' },
-  { name: 'Seller WABA link', value: 'seller_waba_link' },
+  { name: 'Seller Waba Number', value: 'seller_waba_number' },
+  {
+    name: 'Seller WABA Number Wa Me link',
+    value: 'seller_waba_number_wa_me_link',
+  },
   { name: 'Campaign Name', value: 'campaign_name' },
   { name: 'Custom', value: 'custom' },
 ];
@@ -31,20 +34,17 @@ export const BodyComponentWithMarkdown: React.FC<{
   isViewMode: boolean;
   templateLanguage: Languages | '';
   foundComponentBody: BodyComponent;
-  handleTextChange: (componentIndex: number, value: string) => void;
-  handleBodyExampleChange: (
-    componentIndex: number,
-    exampleIndex: number,
-    value: string
-  ) => void;
-  addBodyExample: (componentIndex: number) => void;
-  removeBodyExample: (componentIndex: number, exampleIndex: number) => void;
+  handleTextChange: (componentType: ComponentTypeEnum, value: string) => void;
+  handleBodyExampleChange: (exampleIndex: number, value: string) => void;
+  addBodyExample: (value: string) => void;
+  removeBodyExample: (exampleIndex: number) => void;
   getExamples: (
     component: ComponentType,
     type: 'body' | 'header' | 'buttons',
     buttonIndex?: number
   ) => string[];
   components: ComponentType[];
+  screen: 'edit' | 'view' | 'add';
 }> = ({
   componentIndex,
   isComponentDisabled,
@@ -57,6 +57,7 @@ export const BodyComponentWithMarkdown: React.FC<{
   removeBodyExample,
   getExamples,
   components,
+  screen,
 }) => {
   const [markdownValue, setMarkdownValue] = useState(
     foundComponentBody && 'text' in foundComponentBody
@@ -69,6 +70,7 @@ export const BodyComponentWithMarkdown: React.FC<{
   const [cursorPosition, setCursorPosition] = useState<any>(null);
   const [isEmojiPickerOpen, setIsEmojiPickerOpen] = useState<boolean>(false);
   const editorRef = useRef<any>(null);
+  const hightlighterDivRef = useRef<HTMLDivElement>(null);
   const textAreaRef = useRef<HTMLTextAreaElement>(null);
   const pickerRef = useOuterClick((event) => {
     if ((event.target as Element).closest('.formatting-buttons-Emoji')) return;
@@ -107,17 +109,18 @@ export const BodyComponentWithMarkdown: React.FC<{
     return matches;
   };
 
-  // Handle markdown changes
-  useEffect(() => {
-    if (
-      markdownValue !==
-      (foundComponentBody && 'text' in foundComponentBody
-        ? foundComponentBody?.text
-        : '')
-    ) {
-      handleTextChange(componentIndex, markdownValue);
-    }
-  }, [markdownValue]);
+  const replaceNumberedVariables = (
+    text: string,
+    variables: string[]
+  ): string => {
+    return text.replace(/\{\{(\d+)\}\}/g, (match, numStr) => {
+      const num = parseInt(numStr, 10);
+      if (num >= 1 && num <= variables.length) {
+        return `{{${variables[num - 1]}}}`;
+      }
+      return match;
+    });
+  };
 
   // Handle formatting buttons
   const applyFormatting = (format) => {
@@ -133,16 +136,16 @@ export const BodyComponentWithMarkdown: React.FC<{
 
     switch (format) {
       case 'bold':
-        formattedText = `**${selectedText}**`;
-        cursorOffset = 2;
-        break;
-      case 'italic':
         formattedText = `*${selectedText}*`;
         cursorOffset = 1;
         break;
+      case 'italic':
+        formattedText = `_${selectedText}_`;
+        cursorOffset = 1;
+        break;
       case 'strikethrough':
-        formattedText = `~~${selectedText}~~`;
-        cursorOffset = 2;
+        formattedText = `~${selectedText}~`;
+        cursorOffset = 1;
         break;
       default:
         return;
@@ -205,11 +208,6 @@ export const BodyComponentWithMarkdown: React.FC<{
     }
   };
 
-  const applyBoldToVariables = (text: string): string => {
-    const regex = /(?<!\*\*)\{\{([^}]+)\}\}(?!\*\*)/g;
-    return text?.replace(regex, '**{{$1}}**');
-  };
-
   const handleVariableSelection = (
     variableName: string,
     variableValue: string
@@ -219,35 +217,46 @@ export const BodyComponentWithMarkdown: React.FC<{
         ?.split(' ')
         .join('_')
         .toLowerCase()}}}`;
+
+      // Insert variable into markdown
       const newValue =
-        markdownValue?.substring(0, cursorPosition?.start) +
-        applyBoldToVariables(variableText) +
-        markdownValue?.substring(cursorPosition?.start);
+        markdownValue?.slice(0, cursorPosition?.start + 1) +
+        variableText +
+        markdownValue?.substring(cursorPosition?.start + 1);
       setMarkdownValue(newValue);
 
-      const existingVariableIndex = examples?.findIndex(
-        (example) => example && example?.includes(variableValue)
-      );
-
-      if (existingVariableIndex === -1) {
-        addBodyExample(componentIndex);
-        const newExampleIndex = examples?.length;
-        handleBodyExampleChange(componentIndex, newExampleIndex, variableValue);
-      }
+      // Add example with the variable value directly
+      addBodyExample(variableValue); // This should be the only call needed
 
       setVariableAnchorEl(null);
     }
   };
 
-  const isCursorInVariable = (position: number) => {
-    const variables = extractVariables(markdownValue);
-    const regex = /\{\{([^}]+)\}\}/g;
+  // const isCursorInVariable = (position: number) => {
+  //   const variables = extractVariables(markdownValue);
+  //   const regex = /\{\{([^}]+)\}\}/g;
+  //   let match;
+
+  //   while ((match = regex.exec(markdownValue)) !== null) {
+  //     const start = match.index;
+  //     const end = start + match[0].length;
+  //     if (position >= start && position <= end) {
+  //       return true;
+  //     }
+  //   }
+  //   return false;
+  // };
+
+  // Updated cursor position check
+  const isCursorInVariable = (position: number): boolean => {
+    const regex = /(\*\*)?\{\{([^}]+)\}\}(\*\*)?/g;
     let match;
 
     while ((match = regex.exec(markdownValue)) !== null) {
       const start = match.index;
-      const end = start + match[0].length;
-      if (position >= start && position <= end) {
+      const end = start + match[0].length - 1;
+      // Check if position is strictly inside the variable (not at edges)
+      if (position > start && position < end) {
         return true;
       }
     }
@@ -255,14 +264,66 @@ export const BodyComponentWithMarkdown: React.FC<{
   };
 
   const handleTextAreaKeyDown = (e: React.KeyboardEvent) => {
-    const textarea = textAreaRef?.current;
+    const textarea = textAreaRef.current;
     if (!textarea) return;
 
     const cursorPos = textarea.selectionStart;
-    const isInVariable = isCursorInVariable(cursorPos);
+    const currentValue = markdownValue;
 
-    if (['{', '/'].includes(e?.key)) {
+    if (e.key === 'Backspace') {
+      // Match variables with optional formatting
+      const regex = /(\*\*)?\{\{([^}]+)\}\}(\*\*)?/g;
+      const variables: Array<{
+        start: number;
+        end: number;
+        name: string;
+      }> = [];
+
+      let match;
+      while ((match = regex.exec(currentValue)) !== null) {
+        variables.push({
+          start: match.index,
+          end: match.index + match[0].length,
+          name: match[2],
+        });
+      }
+
+      // Check if previous character is part of a variable
+      const prevCharPos = cursorPos - 1;
+      const deletedVariable = variables.find(
+        (v) => prevCharPos >= v.start && prevCharPos < v.end
+      );
+
+      if (deletedVariable) {
+        e.preventDefault();
+
+        // Remove entire variable
+        const newText =
+          currentValue.slice(0, deletedVariable.start) +
+          currentValue.slice(deletedVariable.end);
+
+        setMarkdownValue(newText);
+
+        // Find and remove example
+        const variableIndex = variables.findIndex(
+          (v) => v.start === deletedVariable.start
+        );
+        if (variableIndex !== -1) {
+          removeBodyExample(variableIndex);
+        }
+
+        // Move cursor to variable start
+        requestAnimationFrame(() => {
+          textarea.selectionStart = deletedVariable.start;
+          textarea.selectionEnd = deletedVariable.start;
+        });
+      }
+    }
+
+    // Modified variable insertion triggers
+    if (['{', '/'].includes(e.key)) {
       e.preventDefault();
+      const isInVariable = isCursorInVariable(cursorPos);
       if (!isInVariable) {
         setCursorPosition({
           start: cursorPos,
@@ -272,25 +333,43 @@ export const BodyComponentWithMarkdown: React.FC<{
       }
     }
 
-    if (
-      isInVariable &&
-      !['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(e.key)
-    ) {
-      e.preventDefault();
+    // Modified input prevention logic
+    const isInVariable = isCursorInVariable(cursorPos);
+    if (isInVariable) {
+      // Allow navigation keys and deletion
+      const allowedKeys = [
+        'ArrowLeft',
+        'ArrowRight',
+        'ArrowUp',
+        'ArrowDown',
+        'Backspace',
+        'Delete',
+      ];
+
+      if (!allowedKeys.includes(e.key)) {
+        e.preventDefault();
+      }
     }
   };
 
   const handleTextAreaChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
-    const newValue = e.target.value;
     const textarea = textAreaRef.current;
     if (!textarea) return;
 
+    const newValue = e.target.value;
     const cursorPos = textarea.selectionStart;
-    const isInVariable = isCursorInVariable(cursorPos - 1);
 
-    if (!isInVariable) {
-      setMarkdownValue(newValue);
+    // Always update the value but protect variable content
+    let finalValue = newValue;
+
+    // If the change happened inside a variable, revert it
+    if (isCursorInVariable(cursorPos - 1)) {
+      finalValue = markdownValue; // Revert to previous value
+      textarea.selectionStart = cursorPos;
+      textarea.selectionEnd = cursorPos;
     }
+
+    setMarkdownValue(finalValue);
   };
 
   // Custom toolbar for the editor
@@ -310,7 +389,11 @@ export const BodyComponentWithMarkdown: React.FC<{
           >
             <div
               className="formatting-buttons"
-              onClick={() => applyFormatting('bold')}
+              onClick={(e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                applyFormatting('bold');
+              }}
               style={{
                 ...(isComponentDisabled ? { cursor: 'not-allowed' } : {}),
               }}
@@ -431,19 +514,19 @@ export const BodyComponentWithMarkdown: React.FC<{
       while ((match = regex.exec(text)) !== null) {
         variablePositions.push({
           start: match.index,
-          end: match.index + match[0].length,
+          end: match.index + match[0]?.length,
           original: match[1],
-          formatted: match[1].toLowerCase().split(' ').join('_'),
+          formatted: match[1]?.toLowerCase()?.split(' ')?.join('_'),
         });
       }
 
       // Check if cursor is within a variable
-      const activeVariable = variablePositions.find(
-        (v) => cursorPos > v.start + 2 && cursorPos < v.end
+      const activeVariable = variablePositions?.find(
+        (v) => cursorPos > v?.start + 2 && cursorPos < v?.end
       );
 
       // If not inside variable or no variables, return unchanged
-      if (!activeVariable && variablePositions.length === 0) {
+      if (!activeVariable && variablePositions?.length === 0) {
         return { text, cursorPos };
       }
 
@@ -454,36 +537,37 @@ export const BodyComponentWithMarkdown: React.FC<{
 
       for (const v of variablePositions) {
         // Add text before this variable
-        newText += text.substring(lastIndex, v.start);
+        newText += text.substring(lastIndex, v?.start);
 
         // Check if this is our active variable (cursor is inside)
-        if (activeVariable && v.start === activeVariable.start) {
+        if (activeVariable && v?.start === activeVariable?.start) {
           // Calculate position within variable content (excluding '{{' and '}}')
-          const relativeCursorPos = cursorPos - v.start - 2;
+          const relativeCursorPos = cursorPos - v?.start - 2;
 
           // Handle different cases for cursor positioning
           if (relativeCursorPos > 0) {
             // We need to account for all transformations before the cursor
             const beforeCursor = v.original.substring(0, relativeCursorPos);
             const beforeCursorFormatted = beforeCursor
-              .toLowerCase()
-              .split(' ')
-              .join('_');
+              ?.toLowerCase()
+              ?.split(' ')
+              ?.join('_');
 
             // Calculate the difference in length caused by formatting before cursor
-            const lenDiff = beforeCursorFormatted.length - beforeCursor.length;
+            const lenDiff =
+              beforeCursorFormatted?.length - beforeCursor?.length;
 
             // If cursor was just after a space we added (which becomes _)
-            const isAfterSpace = beforeCursor.endsWith(' ');
+            const isAfterSpace = beforeCursor?.endsWith(' ');
 
             // If we just added a capital letter (now lowercase) at end of variable
             const justAddedCapital =
-              relativeCursorPos === v.original.length &&
-              beforeCursor.length > 0 &&
-              beforeCursor[beforeCursor.length - 1].toLowerCase() !==
-                beforeCursor[beforeCursor.length - 1];
+              relativeCursorPos === v?.original?.length &&
+              beforeCursor?.length > 0 &&
+              beforeCursor[beforeCursor?.length - 1]?.toLowerCase() !==
+                beforeCursor?.[beforeCursor?.length - 1];
 
-            newCursorPos = v.start + 2 + beforeCursorFormatted.length;
+            newCursorPos = v?.start + 2 + beforeCursorFormatted?.length;
 
             // Adjust for special cases
             if (isAfterSpace) {
@@ -532,6 +616,94 @@ export const BodyComponentWithMarkdown: React.FC<{
       }
     }
   }, [markdownValue]);
+
+  // Handle markdown changes
+  useEffect(() => {
+    if (
+      markdownValue !==
+      (foundComponentBody && 'text' in foundComponentBody
+        ? foundComponentBody?.text
+        : '')
+    ) {
+      handleTextChange(ComponentTypeEnum.BODY, markdownValue);
+    }
+  }, [markdownValue]);
+
+  // Create a separate function to update heights
+  const updateHeights = () => {
+    if (textAreaRef?.current && hightlighterDivRef?.current) {
+      // First reset textarea height to auto to properly calculate scrollHeight
+      textAreaRef.current.style.height = 'auto';
+
+      // Set textarea height to match content (with minimum height)
+      const newHeight = Math.max(textAreaRef.current.scrollHeight, 150);
+      textAreaRef.current.style.height = `${newHeight}px`;
+
+      // Then update highlighter div to match the new textarea height
+      // Subtract 2px to account for border if needed
+      hightlighterDivRef.current.style.height = `${newHeight - 2}px`;
+
+      // Also update the parent container height if needed
+      if (textAreaRef.current.parentElement) {
+        textAreaRef.current.parentElement.style.height = `${newHeight}px`;
+      }
+    }
+  };
+
+  useEffect(() => {
+    console.log('markdown Value changed : ', markdownValue);
+    console.log('foundComponentBodyChanged changed : ', foundComponentBody);
+
+    setMarkdownValue(
+      foundComponentBody && 'text' in foundComponentBody
+        ? foundComponentBody.text
+        : ''
+    );
+  }, [foundComponentBody]);
+
+  useEffect(() => {
+    console.log(
+      'changed markdown value and extracted variables and examples : ',
+      markdownValue,
+      extractVariables(markdownValue),
+      examples
+    );
+    const variables = examples.map((ex) => {
+      const match = ex.match(/\{\{([^}]+)\}\}/);
+      return match ? match[1] : '';
+    });
+    console.log(
+      'reverse extracted variables : ',
+      variables,
+      replaceNumberedVariables(markdownValue, variables)
+    );
+
+    if (replaceNumberedVariables(markdownValue, variables) !== markdownValue) {
+      setMarkdownValue(replaceNumberedVariables(markdownValue, variables));
+      handleTextChange(
+        ComponentTypeEnum.BODY,
+        replaceNumberedVariables(markdownValue, variables)
+      );
+    }
+  }, [markdownValue]);
+
+  // useEffect(() => {
+  //   console.log(
+  //     'textAreaRef?.current?.clientHeight: ',
+  //     textAreaRef?.current?.clientHeight,
+  //     ' hightlighterDivRef?.current?.clientHeight: ',
+  //     hightlighterDivRef?.current?.clientHeight
+  //   );
+  //   console.log(
+  //     'textAreaRef?.current?.scrollHeight: ',
+  //     textAreaRef?.current?.scrollHeight,
+  //     ' hightlighterDivRef?.current?.scrollHeight: ',
+  //     hightlighterDivRef?.current?.scrollHeight
+  //   );
+  // }, [
+  //   textAreaRef?.current?.scrollHeight,
+  //   hightlighterDivRef?.current?.scrollHeight,
+  // ]);
 
   // render part :
   return (
@@ -603,36 +775,59 @@ export const BodyComponentWithMarkdown: React.FC<{
             {/* Highlighter (renders the highlighted text) */}
             <div
               style={{
+                display: 'flex',
                 position: 'relative',
                 width: '100%',
-                display: 'flex',
+                borderRadius: '8px',
+                maxHeight: '200px',
+                maxWidth: '748px',
+                overflow: 'auto',
+                height: 'auto',
                 justifyContent: 'center',
-                alignItems: 'center',
-                minHeight: '150px',
+                alignItems: 'flex-start',
+                ...(isFocused
+                  ? {
+                      border: '1px solid #32A7E8',
+                    }
+                  : { border: '1px solid #8c8c8c' }),
               }}
             >
               <div
+                ref={hightlighterDivRef}
                 style={{
                   position: 'absolute',
                   top: 0,
                   left: 0,
                   width: '100%',
-                  minHeight: '150px',
+                  height: textAreaRef?.current?.clientHeight
+                    ? textAreaRef?.current?.clientHeight - 2
+                    : 150,
                   padding: '10px 12px',
                   boxSizing: 'border-box',
                   borderRadius: '6px',
+                  border: 'none',
+                  minHeight: '150px',
+                  overflow: 'hidden',
+                  overflowWrap: 'break-word',
                   fontFamily: 'inherit',
                   fontSize: 'inherit',
+                  scrollbarWidth: 'none',
                   lineHeight: 'inherit',
                   whiteSpace: 'pre-wrap', // Preserve line breaks and spaces
                   pointerEvents: 'none', // Ensure clicks pass through to the textarea
                 }}
               >
                 <Highlighter
+                  key={markdownValue}
                   highlightClassName="highlighted-variable"
                   highlightStyle={{
-                    color: '#1e655a',
-                    fontWeight: 'bold',
+                    color: '#1e855a',
+                    fontWeight: 'semibold',
+                    width: '100%',
+                    height: '100%',
+                    border: 'none',
+                    lineHeight: 'inherit',
+                    whiteSpace: 'pre-wrap',
                     background: 'transparent',
                   }}
                   activeClassName="active-variable"
@@ -649,33 +844,46 @@ export const BodyComponentWithMarkdown: React.FC<{
                 ref={textAreaRef}
                 style={{
                   width: '100%',
+                  height: 'auto',
+                  overflow: 'hidden',
                   minHeight: '150px',
+                  maxWidth: '748px',
                   boxSizing: 'border-box',
                   padding: '10px 12px',
                   borderRadius: '6px',
-                  resize: 'vertical',
+                  resize: 'none',
                   fontFamily: 'inherit',
+                  border: 'none',
                   fontSize: 'inherit',
                   lineHeight: 'inherit',
+                  whiteSpace: 'pre-wrap',
+                  scrollbarWidth: 'none',
                   background: 'transparent', // Make the textarea transparent
                   color: 'transparent', // Hide the text in the textarea
                   caretColor: '#000', // Show the cursor
                   position: 'relative',
-                  zIndex: 1, // Ensure the textarea is on top
-                  ...(isFocused
-                    ? {
-                        border: '1px solid #32A7E8',
-                      }
-                    : { border: '1px solid #d9d9d9' }),
+                  zIndex: 1, // textarea to be on top
                 }}
+                onChange={(e) => {
+                  handleTextAreaChange(e);
+                  updateHeights();
+                }}
+                onKeyDown={(e) => {
+                  handleTextAreaKeyDown(e);
+                  // capture height after the keydown is processed
+                  setTimeout(updateHeights, 0);
+                }}
+                onKeyUp={updateHeights}
                 value={markdownValue}
-                onChange={handleTextAreaChange}
-                onKeyDown={handleTextAreaKeyDown}
                 onFocus={() => setIsFocused(true)}
-                onBlur={() => setIsFocused(false)}
+                // onBlur={() => setIsFocused(false)}
                 disabled={isComponentDisabled || markdownValue?.length > 1024}
-                placeholder={`Enter text in ${
-                  templateLanguage === 'en' ? 'english' : 'hindi'
+                placeholder={`Enter text ${
+                  templateLanguage === 'en'
+                    ? 'in english'
+                    : templateLanguage === 'hi'
+                    ? 'in hindi'
+                    : ''
                 }`}
               />
             </div>
@@ -725,6 +933,7 @@ export const BodyComponentWithMarkdown: React.FC<{
           {extractVariables(markdownValue)?.length > 0 &&
             extractVariables(markdownValue)?.map(
               (variableName, exampleIndex) => {
+                const exampleValue = examples[exampleIndex] || '';
                 // Get the original variable format from the text (with underscores)
                 const originalVariableFormat = variableName
                   .split(' ')
@@ -734,6 +943,7 @@ export const BodyComponentWithMarkdown: React.FC<{
 
                 return (
                   <div
+                    key={`${variableName}-${exampleIndex}`}
                     style={{
                       display: 'flex',
                       width: '100%',
@@ -796,10 +1006,9 @@ export const BodyComponentWithMarkdown: React.FC<{
                     />
                     <ZoInputText
                       name={`exampleValue-` + exampleIndex}
-                      value={matchingExampleData}
+                      value={''}
                       onBlur={(value) =>
                         handleBodyExampleChange(
-                          componentIndex,
                           exampleIndex,
                           value // Pass the value, not the name
                         )
@@ -815,7 +1024,7 @@ export const BodyComponentWithMarkdown: React.FC<{
                         fontSize: '14px',
                         boxSizing: 'border-box',
                       }}
-                      placeholder="Ex: Custom Contact Name"
+                      placeholder={`Ex: ${matchingExampleData}`}
                     />
                   </div>
                 );
@@ -846,6 +1055,17 @@ export const BodyComponentWithMarkdown: React.FC<{
         }}
       >
         <List sx={{ width: 300, maxHeight: 300, overflow: 'auto' }}>
+          <ListItem
+            style={{
+              fontSize: '12px',
+              lineHeight: '16px',
+              color: '#8c8c8c',
+              letterSpacing: '4%',
+            }}
+            className="primary-font-regular"
+          >
+            {(variableOptions || [])?.length} Variables
+          </ListItem>
           {variableOptions?.map((option) => (
             <ListItem
               component="button"
@@ -854,7 +1074,10 @@ export const BodyComponentWithMarkdown: React.FC<{
                 handleVariableSelection(option?.name, option?.value)
               }
             >
-              <ListItemText primary={option?.name} secondary={option?.value} />
+              <ListItemText
+                primary={option?.name}
+                secondary={`{{${option?.value}}}`}
+              />
             </ListItem>
           ))}
         </List>

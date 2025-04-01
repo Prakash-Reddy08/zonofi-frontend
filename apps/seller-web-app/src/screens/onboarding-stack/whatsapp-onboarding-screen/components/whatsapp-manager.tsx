@@ -492,6 +492,7 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
                   borderTop: '1px solid #EEEFF2',
                   borderBottom: '1px solid #EEEFF2',
                 }}
+                wrapperClassName={'fixActionColumn custom-table'}
               />
               {(!connectedUserData ||
                 connectedUserData?.filter((x) => x?.provider === 'redington')

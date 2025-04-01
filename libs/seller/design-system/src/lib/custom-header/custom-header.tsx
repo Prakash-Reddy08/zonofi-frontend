@@ -148,6 +148,7 @@ export interface CustomHeaderProps {
     searchActiveScreen?: string;
     width?: any;
     borderColor?: string;
+    setIsSearchFocused?: (val: boolean) => void;
   };
   middleText?: string;
   share?: JSX.Element;
@@ -768,6 +769,7 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
               iconSize={iconSize}
               containerWidth={search?.width}
               borderColor={search?.borderColor}
+              setIsSearchFocused={search?.setIsSearchFocused}
             />
           </>
         ) : customHeading ? (

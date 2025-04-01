@@ -12,10 +12,11 @@ import { List, ListSubheader } from '@mui/material';
 interface ActivityViewProps {
   activityData: UseActivityTabState;
   mapData: UseGoogleMapState;
+  visitId?: string;
 }
 export const ActivityView = (props: ActivityViewProps) => {
   const { theme } = useContext(ThemeContext);
-  const { activityData, mapData } = props;
+  const { activityData, mapData, visitId } = props;
   const {
     startDate,
     endDate,
@@ -26,6 +27,16 @@ export const ActivityView = (props: ActivityViewProps) => {
     VisitsRes,
     downloadSalesmenDetailsApi,
   } = activityData;
+
+  const convertTo12Hour = (timeString) => {
+    const date = new Date(timeString);
+    let hours = date.getHours();
+    const minutes = date.getMinutes().toString().padStart(2, '0');
+    const ampm = hours >= 12 ? 'PM' : 'AM';
+    hours = hours % 12 || 12; // Convert to 12-hour format and handle midnight (0 -> 12)
+
+    return `${hours}:${minutes} ${ampm}`;
+};
 
   return (
     <div className="sales-detail-screen-activity-view">
@@ -132,20 +143,17 @@ export const ActivityView = (props: ActivityViewProps) => {
                     clockinTime={
                       isEmpty(data.tripData?.clockintime)
                         ? '-'
-                        : moment(
-                           data.tripData?.clockintime,
-                            'HH:mm:ss'
-                          ).format('hh:mm A')
+                        : convertTo12Hour(
+                          data.tripData?.clockintime)
                     }
                     clockOutTime={
                       isEmpty(data.tripData.clockouttime)
                         ? '-'
-                        : moment(
-                            data.tripData.clockouttime,
-                            'HH:mm:ss'
-                          ).format('hh:mm A')
+                        : convertTo12Hour(
+                          data.tripData?.clockintime)
                     }
                     visits={data?.visits}
+                    visitId={visitId}
                   />
                 </div>
               </ul>

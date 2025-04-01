@@ -10,42 +10,62 @@ import {
   BankDetailsScreenHeader,
   BankDetailsUpiIds,
 } from '@zonofi/seller-components';
+import { PaymentNotificationtype } from '@zonofi/seller-rtk-store';
 
 export const BankDetailsScreen: React.FC = () => {
   const {
     areAccountsBeingFetched,
+    bankHealthMsg,
+    upiHealthMsg,
     onButtonClick,
     closeDrawer,
     isDrawerOpen,
-    isEditingDetails,
-    isBankAccountEdit,
-    isUpiIdEdit,
-    editId,
     getAccountsDetails,
-    onBankAccountEditClick,
-    onUpiIdEditClick,
-    bankAccountsEditDetails,
-    upiIdEditingDetails,
     onDeleteBankAccountClick,
     onDeleteUpiIdClick,
     data,
+    cfaData,
     bankAccountsTableColumns,
     upiIdsTableColumns,
+    successToast,
+    setSuccessToast,
+    editDetails,
+    onEditClick,
   } = useBankDetailsScreen();
 
+  const [bankSettings, setBankSettings] =
+    React.useState<PaymentNotificationtype>(null);
+  const [upiSettings, setUpiSettings] =
+    React.useState<PaymentNotificationtype>(null);
+
+  const onOpenDrawer = () => {
+    onButtonClick();
+  };
+
   const getBankAccountsData = (data: any) => {
-    return data?.map((item, index) => {
+    let newBankSetting: PaymentNotificationtype | null = null;
+
+    const accounts = data?.map((item, index) => {
+      if (item?.paymentNotificationtype) {
+        if (newBankSetting === null) {
+          newBankSetting = item.paymentNotificationtype;
+        } else if (newBankSetting !== item.paymentNotificationtype) {
+          newBankSetting = PaymentNotificationtype.All;
+        }
+      }
+      const cfaLocation = cfaData?.find((cfa: any) => {
+        return cfa?.fulfillmentLocationCode === item?.cfaCode;
+      });
       return {
         sNo: index + 1,
         bankName: item?.bankName,
         accountNumber: item?.accountNumber,
         accountHolderName: item?.accountHolderName,
         ifscCode: item?.ifscCode,
+        cfa: cfaLocation?.supplierName ?? 'All',
         actions: (
           <ActionsMenu
-            onEditClick={() => {
-              onBankAccountEditClick(item?.id);
-            }}
+            onEditClick={() => onEditClick(item?.id, 'bankAccount')}
             onDeleteClick={() => {
               onDeleteBankAccountClick(item?.id);
             }}
@@ -53,20 +73,33 @@ export const BankDetailsScreen: React.FC = () => {
         ),
       };
     });
+    setBankSettings(newBankSetting);
+    return accounts;
   };
 
   const getUpiIdsData = (data: any) => {
-    return data?.map((item, index) => {
+    let newUpiSetting: PaymentNotificationtype | null = null;
+
+    const accounts = data?.map((item, index) => {
+      if (item?.paymentNotificationtype) {
+        if (newUpiSetting === null) {
+          newUpiSetting = item.paymentNotificationtype;
+        } else if (newUpiSetting !== item.paymentNotificationtype) {
+          newUpiSetting = PaymentNotificationtype.All;
+        }
+      }
+      const cfaLocation = cfaData?.find((cfa: any) => {
+        return cfa?.fulfillmentLocationCode === item?.cfaCode;
+      });
       return {
         sNo: index + 1,
         upiId: item?.upiId,
-        phoneNumber: item?.mobileNo,
+        phoneNumber: `+91 ${item?.mobileNo}`,
         upiHolderName: item?.upiAccountHolderName,
+        cfa: cfaLocation?.supplierName ?? 'All',
         actions: (
           <ActionsMenu
-            onEditClick={() => {
-              onUpiIdEditClick(item?.id);
-            }}
+            onEditClick={() => onEditClick(item?.id, 'upiId')}
             onDeleteClick={() => {
               onDeleteUpiIdClick(item?.id);
             }}
@@ -74,50 +107,61 @@ export const BankDetailsScreen: React.FC = () => {
         ),
       };
     });
+    setUpiSettings(newUpiSetting);
+    return accounts;
   };
-  React.useEffect(() => {
-    console.log('areAccountsBeingFetched: ', areAccountsBeingFetched);
-  }, [areAccountsBeingFetched]);
+
+  const bankAccountsData = React.useMemo(
+    () => getBankAccountsData(data?.bankAccounts),
+    [data]
+  );
+  const upiIdsData = React.useMemo(
+    () => getUpiIdsData(data?.upiAccounts),
+    [data]
+  );
+
   return (
     <div className="bank-details-screen">
-      <BankDetailsScreenHeader onButtonClick={onButtonClick} />
+      <BankDetailsScreenHeader
+        onButtonClick={() => {
+          onButtonClick();
+          setSuccessToast({
+            toastMessage: '',
+            isSuccess: false,
+          });
+        }}
+      />
       <div className="bank-details-screen-tables">
         <BankDetailsBankAccounts
           columns={bankAccountsTableColumns}
-          data={getBankAccountsData(data?.bankAccounts) || []}
+          data={bankAccountsData || []}
           areAccountsBeingFetched={areAccountsBeingFetched}
+          bankHealthMsg={bankHealthMsg}
+          bankSettings={bankSettings}
+          onOpenDrawer={onOpenDrawer}
         />
         <BankDetailsUpiIds
           columns={upiIdsTableColumns}
-          data={getUpiIdsData(data?.upiAccounts) || []}
+          data={upiIdsData || []}
           areAccountsBeingFetched={areAccountsBeingFetched}
+          upiHealthMsg={upiHealthMsg}
+          upiSettings={upiSettings}
         />
       </div>
       {isDrawerOpen && (
         <AddBankDetailsDrawer
           open={isDrawerOpen}
           closeDrawer={closeDrawer}
-          companyName={'Sridhar Enterprises'}
           onSubmit={getAccountsDetails}
-          isEditingDetails={isEditingDetails}
-          isBankAccountEdit={isBankAccountEdit}
-          isUpiIdEdit={isUpiIdEdit}
-          bankAccountsEditDetails={bankAccountsEditDetails}
-          upiIdEditingDetails={upiIdEditingDetails}
-          editId={editId}
+          editDetails={editDetails}
+          setSuccessToast={setSuccessToast}
         />
       )}
-      {/* <ZoToast
-        displayToast={showToastMessage}
-        toastMessage={toastMessage}
-        startAdornment={
-          isAdditionScuccess ? (
-            <SHARED_SVGS.VerificationSuccess />
-          ) : (
-            <SHARED_SVGS.RejectCross />
-          )
-        }
-      /> */}
+      <ZoToast
+        displayToast={successToast.isSuccess}
+        toastMessage={successToast.toastMessage}
+        startAdornment={<SHARED_SVGS.VerificationSuccess />}
+      />
     </div>
   );
 };

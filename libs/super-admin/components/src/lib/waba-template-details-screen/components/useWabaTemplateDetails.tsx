@@ -6,14 +6,14 @@ import {
 } from '@zonofi/seller-rtk-store';
 
 import { useLocation } from 'react-router-dom';
-import { WhatsappTemplateDrawerState } from './useWabaTemplate';
+import { WhatsappTemplateDrawerStateSuper } from './useWabaTemplate';
 
 interface UseWabaTemplateDetails {
   initialJson: any;
   setWhatsappTemplateDrawer: ({
     open,
     screen,
-  }: WhatsappTemplateDrawerState) => void;
+  }: WhatsappTemplateDrawerStateSuper) => void;
   templateDetails: any;
   setTemplateDetails: (templateDetails: any) => void;
   handleGetTemplateList: () => void;

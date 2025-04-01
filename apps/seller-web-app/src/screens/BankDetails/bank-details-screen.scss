@@ -12,5 +12,26 @@
     flex-direction: column;
     gap: 16px;
     padding: 16px;
+
+    &-health {
+      padding: 12px;
+      background-color: #fcebe7;
+      border-radius: 6px;
+      display: flex;
+      gap: 8px;
+
+      span {
+        font-size: 16px;
+      }
+    }
+
+    .fixActionColumn.customer-data-table .generic-table.table tr td tr:hover {
+      background-color: transparent !important;
+      border-bottom: 0px !important;
+
+      th {
+        border-top: 0px !important;
+      }
+    }
   }
 }

@@ -303,11 +303,7 @@ const Customers: React.FC = () => {
 
   React.useEffect(() => {
     buildData();
-  }, [
-    pageNo,
-    pageSize,
-    Object.keys(appliedFilters)?.length && appliedFilters,
-  ]);
+  }, [pageNo, pageSize, Object.keys(appliedFilters)?.length && appliedFilters]);
 
   React.useEffect(() => {
     setPageNo(1);
@@ -586,7 +582,9 @@ const Customers: React.FC = () => {
   } else if (response.isSuccess) {
     listData = trimMobileNum(response?.data?.customers);
   }
-
+  const selectedCustomerCode = useMemo(() => {
+    return listData?.find((x) => x?.id === selectedId)?.distributorCode;
+  }, [listData, selectedId]);
   const customersColumnConfig = useMemo(() => {
     if (isZonoDigital) {
       const { customerName, ...rest } = columnConfig;
@@ -1086,7 +1084,7 @@ const Customers: React.FC = () => {
     );
   };
 
-  const onClickEdit = (selectedCustomerId: number) => {
+  const onClickEdit = (selectedCustomerId: number, customerCode: string) => {
     setIsOpenDrawer({
       open: true,
       type: 'edit',
@@ -1094,6 +1092,7 @@ const Customers: React.FC = () => {
     getCustomerDetails({
       workspaceId: workspaceId,
       inviteId: selectedCustomerId?.toString(),
+      customerCode: customerCode,
       includeInactive: true,
       includeCFA: true,
     });
@@ -1595,6 +1594,7 @@ const Customers: React.FC = () => {
         open={isCustomerDetailsDrawerOpen}
         closeDrawer={() => setIsCustomerDetailsDrawerOpen(false)}
         selectedId={selectedId}
+        customerCode={selectedCustomerCode}
       />
       <DownloadCustomersDrawer
         isOpen={isOpenDownloads}
@@ -1638,6 +1638,7 @@ const Customers: React.FC = () => {
         selectedId={0}
         setIsOpenDeatilsDrawer={function (val: boolean): void {}}
         editOpenedFromList={false}
+        eachCustomerCode={selectedCustomerCode}
       />
 
       {actionToastData.visibility && (

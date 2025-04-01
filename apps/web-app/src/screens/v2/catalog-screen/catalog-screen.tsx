@@ -7,6 +7,7 @@ import {
   CatalogRecentPurchase,
   CatalogRecentSearch,
   Categories,
+  NestedCategories,
 } from '@zonofi/zono-money-whatsapp-stack';
 import { useCatalogScreen } from './hooks/useCatalogScreen';
 import { LoadingSpinner, SVGS } from '@zonofi/zono-money-design-system';
@@ -67,6 +68,8 @@ export const CatalogScreen: React.FC = () => {
     isCatalogueViewToggleDisabled,
     isProductOrCampaignLoading,
     catalogueView,
+    catalogueCategories,
+    setSelectedCatalogueCategories,
   } = useCatalogScreen();
 
   return (
@@ -93,7 +96,7 @@ export const CatalogScreen: React.FC = () => {
           // headerRef={headerRef}
           showCategory={true}
         />
-        {searchKey?.length <= 0 && categories.length > 0 && (
+        {isCampaign && searchKey?.length <= 0 && categories.length > 0 && (
           <div>
             <Categories
               categories={categories}
@@ -105,6 +108,12 @@ export const CatalogScreen: React.FC = () => {
               showSearch={showSearch}
             />
           </div>
+        )}
+        {!isCampaign && catalogueCategories && searchKey?.length <= 0 && (
+          <NestedCategories
+            categories={catalogueCategories}
+            updateSelectedCategories={setSelectedCatalogueCategories}
+          />
         )}
       </div>
       {error?.show && (

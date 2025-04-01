@@ -60,6 +60,11 @@ export const KebabMenu: React.FC<KebabMenuProps | KebabMenuCampaignProps> = ({
   const handleClose = () => {
     setAnchorEl(null);
   };
+  React.useEffect(() => {
+    if (!open) {
+      setSrc(SHARED_SVGS.KebabMenu);
+    }
+  }, [open]);
 
   return (
     <div

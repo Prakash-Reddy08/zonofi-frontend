@@ -35,7 +35,8 @@ export type toastDataType = {
     | 'products'
     | 'segments'
     | 'whatsApp user'
-    | 'segments/routes';
+    | 'segments/routes'
+    | 'payment request';
   status?: MultiToastType;
 };
 

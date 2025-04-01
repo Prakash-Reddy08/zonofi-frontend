@@ -70,6 +70,14 @@ export interface CampaignDataProps {
   startTime?: any;
   endTime?: any;
   totalCustomers?: number;
+  buttons?: string[];
+  headerDetails?: {
+    campaignHeaderFormat: string;
+    headerText: string;
+    dataUrl: any;
+  };
+  footerText?: string;
+  isfooterIncludes?: boolean;
   productList?: {
     imgUrl: string;
     messages: { id: string; value: string }[];
@@ -168,6 +176,11 @@ export const CreateCampaignDrawer: React.FC<CreateCampaignDrawerProps> = ({
               goBack={() => {
                 setActionType &&
                   setActionType(CampaignActionType.CREATE_CAMPAIGN);
+                setFileData({
+                  uri: '',
+                  type: '',
+                  data: '',
+                });
               }}
             />
           ) : (

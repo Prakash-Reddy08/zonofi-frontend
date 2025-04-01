@@ -7,6 +7,7 @@ import {
   GetAccountsRequest,
   GetAccountsReponse,
   GetOneAccountRequest,
+  HealtApiRequest,
 } from './model';
 
 export const bankDetailsApi = Api.injectEndpoints({
@@ -31,12 +32,14 @@ export const bankDetailsApi = Api.injectEndpoints({
         };
       },
     }),
-    getAccounts: builder.query<GetAccountsReponse, GetAccountsRequest>({
+    getAccounts: builder.mutation<GetAccountsReponse, GetAccountsRequest>({
       query(args) {
+        const { sellerWorkspaceId, workspaceId } = args?.params;
         return {
-          url: `hub/orgs/api/accounts/${args.params.sellerWorkspaceId}`,
-          method: 'GET',
-          params: args.params,
+          url: `hub/orgs/api/accounts/${sellerWorkspaceId}`,
+          method: 'POST',
+          params: { sellerWorkspaceId },
+          body: { workspaceId },
         };
       },
     }),
@@ -67,14 +70,24 @@ export const bankDetailsApi = Api.injectEndpoints({
         };
       },
     }),
+    healthApi: builder.query<any, HealtApiRequest>({
+      query(args) {
+        return {
+          url: `hub/orgs/api/account/health/${args.params.sellerWorkspaceId}`,
+          method: 'GET',
+          params: args.params,
+        };
+      },
+    }),
   }),
 });
 
 export const {
   useCreateBankAccountMutation,
   useCreateUpiIdMutation,
-  useLazyGetAccountsQuery,
+  useGetAccountsMutation,
   useLazyGetOneAccountQuery,
   useLazyDeleteBankAccountQuery,
   useLazyDeleteUpiIdQuery,
+  useLazyHealthApiQuery,
 } = bankDetailsApi;

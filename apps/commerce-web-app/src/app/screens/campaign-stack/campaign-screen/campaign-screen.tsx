@@ -163,7 +163,7 @@ export const CampaignScreen: React.FC<{}> = () => {
       view: item?.imagePreview
         ? item?.imagePreview === 'LIST'
           ? 'One Frame'
-          : 'Carousel'
+          : item?.imagePreview === 'CUSTOM' ? 'Custom' : 'Carousel'
         : '-',
       target: item?.customersCount || '-',
       sent: item?.metric.sent || '-',
@@ -235,7 +235,7 @@ export const CampaignScreen: React.FC<{}> = () => {
               <GetString
                 text={'Revenue Trends'}
                 fontStyle="semibold"
-                fontSize="12px"
+                fontSize="14px"
               />
               <CustomDateDropdown
                 epochScreenType={EpochScreenType.CAMPAIGN_DAY_WISE}
@@ -253,7 +253,7 @@ export const CampaignScreen: React.FC<{}> = () => {
               <GetString
                 text={'Overall Revenue'}
                 fontStyle="semibold"
-                fontSize="12px"
+                fontSize="14px"
               />
               <CustomDateDropdown
                 epochScreenType={EpochScreenType.REVENUE_BREAKDOWN}

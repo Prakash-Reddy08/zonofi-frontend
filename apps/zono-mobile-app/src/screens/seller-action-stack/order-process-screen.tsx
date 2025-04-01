@@ -2,6 +2,7 @@ import { useFocusEffect } from '@react-navigation/native';
 import {
   ACTUAL_WIDTH,
   LOTTIE,
+  Strings,
   Text,
   ZONOAPPROUTES,
   colors,
@@ -100,6 +101,8 @@ export const OrderProcessScreen: React.FC<
           autoPlay
           loop
           style={{ height: LOTIE_HEIGHT, width: ACTUAL_WIDTH }}
+          useNativeLooping
+          renderMode="HARDWARE"
         />
 
         <Text
@@ -111,10 +114,10 @@ export const OrderProcessScreen: React.FC<
           ]}
         >
           {orderProcessState.isLoading
-            ? 'Order is currently getting processed'
+            ? Strings.ORDER_PROCESSING
             : orderProcessState.isSuccess
-            ? 'Order Processed Successfully'
-            : 'Order Failed to Processed'}
+            ? Strings.ORDER_PROCESSED_SUCCESS
+            : Strings.ORDER_PROCESSED_FAILED}
         </Text>
       </View>
     </View>

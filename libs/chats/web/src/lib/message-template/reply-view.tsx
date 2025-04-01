@@ -10,16 +10,17 @@ import {
   useRenderComponent,
 } from '@zonofi/chats-common';
 import { isNaN } from 'lodash';
+import { MessageBody } from './message-body';
 
 export const ReplyView: React.FC<MessageTemplateProps> = ({
   envelope,
   replyData,
   scrollToItem = () => {},
   key,
-  msgId = "",
-  showGroupMessages = false
+  msgId = '',
+  showGroupMessages = false,
 }) => {
-  const { variant, userName, userNameColor, template} =
+  const { variant, userName, userNameColor, template } =
     useGetMessageData(envelope);
 
   const renderedComponents = useRenderComponent(
@@ -48,7 +49,9 @@ export const ReplyView: React.FC<MessageTemplateProps> = ({
           'replyData : ',
           replyData
         );
-        return scrollToItem(showGroupMessages ? replyData?.id : msgId);
+        return scrollToItem(
+          showGroupMessages ? replyData?.id : envelope?.message?._id
+        );
       }}
     >
       {replyData?.body ? (
@@ -107,36 +110,8 @@ const TemplateComponents: TemplateComponentsProps = {
       </div>
     </div>
   ),
-  body: (_: string, text: string) => {
-    if (text.length === 0) return null;
-    const parseText = (): React.ReactNode[] => {
-      const parts = (text || '').split(/(\*.*?\*)/g);
-      return parts.map((part, index) => {
-        if (part.startsWith('*') && part.endsWith('*')) {
-          return (
-            <span key={index} style={theme.fontConfig.semiBold}>
-              {part.slice(1, -1)}
-            </span>
-          );
-        } else {
-          return (
-            <span key={index} style={theme.fontConfig.regular}>
-              {part}
-            </span>
-          );
-        }
-      });
-    };
-
-    return (
-      <div
-        className="comms-font-size-regular"
-        style={chatStyles.fontRegular14Primary}
-      >
-        {parseText()}
-      </div>
-    );
-  },
+  body: (_: string, text: string) => <MessageBody text={text} />,
+  footer: (_: string, text: string) => <MessageBody text={text} />,
   document: (_: string, text: string, file: FileParams[] = []) => (
     <div className={`comms-font-size-regular`}>
       {text.length > 0 && <div style={theme.fontConfig.semiBold}>{text}</div>}

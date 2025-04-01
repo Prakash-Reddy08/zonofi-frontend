@@ -11,6 +11,7 @@ import { GetString } from '@zonofi/zo-components';
 import {
   globalStyles,
   SHARED_SVGS,
+  SHARED_PNGS,
   TableSkeleton,
   TexWithTruncate,
   ThemeContext,
@@ -35,8 +36,13 @@ export const Templates: React.FC<TemplatesProps> = ({
     setSelectedTemplate,
     templates,
     isTemplatesLoading,
+    languagePopup,
+    setLanguagePopup,
+    selectedLanguage,
+    setSelectedLanguage,
   } = useTemplates();
   const workspace = useAppSelector(getWorkspace);
+
   const renderTemplate = (template: CampaignTemplate) => {
     return template?.productView === 'LIST' ? (
       <div
@@ -138,10 +144,53 @@ export const Templates: React.FC<TemplatesProps> = ({
           <div className="campaign-template-list-item-normal">
             <div>
               <div className="campaign-template-list-item-normal-content">
-                <img
-                  src={SHARED_SVGS.CampaignDefaultTemplate}
-                  className="campaign-template-list-item-header"
-                />
+                {template?.headerDetails?.campaignHeaderFormat === 'IMAGE' ? (
+                  <img
+                    src={SHARED_SVGS.CampaignDefaultTemplate}
+                    className="campaign-template-list-item-header"
+                  />
+                ) : null}
+
+                {template?.headerDetails?.campaignHeaderFormat === 'TEXT' ? (
+                  <GetString
+                    text={template?.headerDetails?.headerText}
+                    style={{ ...globalStyles.p8, ...globalStyles.pB0 }}
+                  />
+                ) : null}
+                {template?.headerDetails?.campaignHeaderFormat === 'VIDEO' ? (
+                  <div
+                    style={{
+                      width: '100%',
+                      height: 89,
+                      ...globalStyles.displayFlex,
+                      ...globalStyles.flexRowAlCenterJcCenter,
+                      backgroundColor: '#F0F0F0',
+                    }}
+                  >
+                    <img
+                      src={SHARED_PNGS.CampaignDefaultTemplateVideo}
+                      className="campaign-template-list-item-header"
+                      style={{ width: 50, height: 50 }}
+                    />
+                  </div>
+                ) : null}
+
+                {template?.headerDetails?.campaignHeaderFormat ===
+                'DOCUMENT' ? (
+                  <img
+                    src={SHARED_SVGS.CampaignDefaultTemplateDoc}
+                    className="campaign-template-list-item-header"
+                  />
+                ) : null}
+
+                {template?.headerDetails?.campaignHeaderFormat ===
+                'LOCATION' ? (
+                  <img
+                    src={SHARED_SVGS.CampaignDefaultTemplateLocation}
+                    className="campaign-template-list-item-header"
+                  />
+                ) : null}
+
                 <div className="campaign-template-list-item-content">
                   <div>
                     {processText(
@@ -154,6 +203,12 @@ export const Templates: React.FC<TemplatesProps> = ({
                     )}
                   </div>
                 </div>
+                {template?.isfooterIncludes ? (
+                  <GetString
+                    text={template?.footerText}
+                    style={{ ...globalStyles.p8, ...globalStyles.pT0 }}
+                  />
+                ) : null}
               </div>
             </div>
           </div>
@@ -250,6 +305,10 @@ export const Templates: React.FC<TemplatesProps> = ({
         selectedTemplate={selectedTemplate}
         templates={templates}
         isTemplatesLoading={isTemplatesLoading}
+        languagePopup={languagePopup}
+        setLanguagePopup={setLanguagePopup}
+        selectedLanguage={selectedLanguage}
+        setSelectedLanguage={setSelectedLanguage}
       />
       {isTemplatesLoading ? (
         <div style={{ flex: 1, display: 'flex', backgroundColor: '#fff' }}>

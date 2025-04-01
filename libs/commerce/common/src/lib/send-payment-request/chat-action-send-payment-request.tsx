@@ -9,11 +9,17 @@ import { PendingInvoiceList } from './pending-invoice-list';
 import { Toast } from '@zonofi/seller-design-system';
 
 import { MessageType } from '@zonofi/common';
-import { useSendPaymentRequest } from './hooks/use-send-payment-request';
+import {
+  customerDetails,
+  useSendPaymentRequest,
+} from './hooks/use-send-payment-request';
 
 import { AddBankDetailsDrawer } from '@zonofi/seller-components';
 import { Footer } from './footer';
 import _ from 'lodash';
+import { CustomHeader } from './custom-header';
+import { Modal, colors, globalStyles } from '@zonofi/shared';
+import { GetString } from '@zonofi/zo-components';
 
 interface ChatActionSendPaymentRequestProps {
   onPublishMessage: (
@@ -23,13 +29,23 @@ interface ChatActionSendPaymentRequestProps {
     isBot?: boolean,
     onSuccess?: () => void
   ) => void;
+  fromInvoices_: boolean;
+  multiSelection?: boolean;
+  customerDetails?: customerDetails;
+  isWindowComponent?: boolean;
+  publishToBotRes?: { isLoading: boolean };
 }
-
-type ImageSelection = SignedUrlResponse & { id: string };
 
 export const ChatActionSendPaymentRequest: React.FC<
   ChatActionSendPaymentRequestProps
-> = ({ onPublishMessage }) => {
+> = ({
+  onPublishMessage,
+  fromInvoices_,
+  customerDetails,
+  multiSelection,
+  isWindowComponent = false,
+  publishToBotRes,
+}) => {
   const {
     upiAccounts,
     bankAccounts,
@@ -43,32 +59,18 @@ export const ChatActionSendPaymentRequest: React.FC<
     tab,
     setTab,
     tabs,
-    openCard,
-    setOpenCard,
-    currentChannel,
-    isIssue,
     theme,
     searchKey,
-    setSearchKey,
     onContinue,
-    publishMessage,
     onCloseActionDrawer,
     actionDrawer,
-    mode,
-    onBack,
     selectedBank,
     setSelectedBank,
     selectedUPI,
     setSelectedUPI,
     isDrawerOpen,
     closeDrawer,
-    isBankAccountEdit,
-    isUpiIdEdit,
     getAccountsDetails,
-    isEditingDetails,
-    bankAccountsEditDetails,
-    upiIdEditingDetails,
-    editId,
     upiActions,
     bankActions,
     onOpenDrawer,
@@ -78,26 +80,61 @@ export const ChatActionSendPaymentRequest: React.FC<
     setSelectedInvoices,
     fromInvoices,
     setFromInvoices,
-  } = useSendPaymentRequest({ onPublishMessage });
+    editDetails,
+    getAccountsLoading,
+    openQrCodeModal,
+    setOpenQrCodeModal,
+    selectedQrDetails,
+  } = useSendPaymentRequest({
+    onPublishMessage,
+    fromInvoices_,
+    customerDetails,
+    multiSelection,
+  });
 
-  return (
-    <DrawerWrapper open={open} onClose={onCloseActionDrawer}>
+  const mainComponent = (
+    <>
       <main className="send-payment chat-drawer-main">
-        <DrawerHeader
-          onCloseActionDrawer={onCloseActionDrawer}
-          action={actionDrawer?.type || ''}
-          tab={tab}
-          setTab={setTab}
-          tabs={tabs}
-          showTabs={!fromInvoices}
-          showBackIcon={fromInvoices}
-          onGoback={() => {
-            setFromInvoices(false)
-          }}
-        />
+        {multiSelection ? (
+          <CustomHeader
+            onCloseActionDrawer={() => {
+              onCloseActionDrawer();
+              setAmountValue('');
+              setNote('');
+            }}
+            onOpenDrawer={onOpenDrawer}
+          />
+        ) : (
+          <DrawerHeader
+            onCloseActionDrawer={() => {
+              onCloseActionDrawer();
+              setAmountValue('');
+              setNote('');
+            }}
+            action={'Send Payment request'}
+            tab={tab}
+            setTab={setTab}
+            tabs={tabs}
+            showTabs={fromInvoices_ ? false : !fromInvoices}
+            showBackIcon={fromInvoices_ ? false : fromInvoices}
+            customerName={customerDetails?.customerName}
+            onGoback={() => {
+              setFromInvoices(false);
+              setAmountValue('');
+              setNote('');
+            }}
+          />
+        )}
 
-        <div className="accordion-list">
-          {(tab === 0 || fromInvoices) ? (
+        <div
+          className="accordion-list"
+          style={
+            tab === 1 && !fromInvoices
+              ? { flex: 'none', height: '69vh', backgroundColor: '#FFF' }
+              : {}
+          }
+        >
+          {tab === 0 || fromInvoices ? (
             <SendPaymentRequest
               amountValue={amountValue}
               setAmountValue={setAmountValue}
@@ -115,6 +152,8 @@ export const ChatActionSendPaymentRequest: React.FC<
               upiActions={upiActions}
               bankActions={bankActions}
               onOpenDrawer={onOpenDrawer}
+              getAccountsLoading={getAccountsLoading}
+              multiSelection={multiSelection}
             />
           ) : null}
           {tab === 1 && !fromInvoices && (
@@ -143,12 +182,7 @@ export const ChatActionSendPaymentRequest: React.FC<
           closeDrawer={closeDrawer}
           companyName={''}
           onSubmit={getAccountsDetails}
-          isEditingDetails={isEditingDetails}
-          isBankAccountEdit={isBankAccountEdit}
-          isUpiIdEdit={isUpiIdEdit}
-          bankAccountsEditDetails={bankAccountsEditDetails}
-          upiIdEditingDetails={upiIdEditingDetails}
-          editId={editId}
+          editDetails={editDetails}
         />
       )}
       <Footer
@@ -157,13 +191,153 @@ export const ChatActionSendPaymentRequest: React.FC<
           setSelectedInvoices([]);
         }}
         tab={tab}
-        fromInvoices={fromInvoices}
+        showBackIcon={!fromInvoices_}
+        fromInvoices={fromInvoices || fromInvoices_}
         onSendPaymentRequest={onSendPaymentRequest}
         buttonDisabled={buttonDisabled}
         upiCount={!_.isEmpty(selectedUPI) ? 1 : 0}
+        isLoading={publishToBotRes?.isLoading}
         bankAccountCount={!_.isEmpty(selectedBank) ? 1 : 0}
-        setFromInvoices={setFromInvoices}
+        setFromInvoices={(val) => {
+          setFromInvoices(val);
+          console.log('val: ', val);
+          if (val) {
+            const values = selectedInvoices?.map(
+              (x) => x?.invoiceAmount - x?.paidAmount
+            );
+            const amount = values?.reduce((acc, curr) => acc + curr, 0);
+            setAmountValue(amount?.toString());
+          } else {
+            setAmountValue('');
+            setNote('');
+          }
+        }}
       />
-    </DrawerWrapper>
+      <Modal
+        open={openQrCodeModal}
+        onClickClose={() => {
+          setOpenQrCodeModal(false);
+        }}
+        modalContent={
+          <div>
+            <div
+              style={{
+                ...globalStyles.displayFlex,
+                ...globalStyles.flexColumn,
+                width: '100%',
+              }}
+            >
+              <div
+                style={{
+                  ...theme.fontConfig.semiBold,
+                  color: 'rgb(71, 85, 105)',
+                  ...globalStyles.font18,
+                  alignSelf: 'center',
+                  zIndex: 10,
+                  cursor: 'default',
+                }}
+              >
+                {selectedQrDetails?.upiName}
+              </div>
+            </div>
+
+            <img
+              src={selectedQrDetails?.qrCodeUrl}
+              style={{
+                position: 'relative',
+                marginTop: 30,
+                overflow: 'hidden',
+                height: '40vh',
+                borderRadius: 12,
+              }}
+            />
+
+            <div
+              style={{
+                ...globalStyles.displayFlex,
+                ...globalStyles.flexRowAlCenterJcCenter,
+                ...globalStyles.mT20,
+              }}
+            >
+              <div
+                style={{
+                  width: '48%',
+                  border: `1px dashed ${colors.steelBlue.color}`,
+                  ...globalStyles.pT12,
+                  ...globalStyles.pB12,
+                  ...globalStyles.borderRd6,
+                  ...globalStyles.mR10,
+                  ...globalStyles.displayFlex,
+                  ...globalStyles.flexRowJcCenter,
+                  cursor: 'pointer',
+                }}
+                onClick={() => {
+                  setOpenQrCodeModal(false);
+                }}
+              >
+                <GetString
+                  text="Cancel"
+                  fontStyle="bold"
+                  fontSize="16px"
+                  fontColor={colors.steelBlue.color}
+                />
+              </div>
+              <div
+                style={{
+                  width: '48%',
+                  ...globalStyles.pT12,
+                  ...globalStyles.pB12,
+                  ...globalStyles.borderRd6,
+                  ...globalStyles.displayFlex,
+                  ...globalStyles.flexRowJcCenter,
+                  cursor: 'pointer',
+                  background: `linear-gradient(90deg, ${Object.values(
+                    theme.gradientButton
+                  )})`,
+                }}
+                onClick={() => {}}
+              >
+                <GetString
+                  text="Download"
+                  fontStyle="bold"
+                  fontSize="16px"
+                  fontColor="#fff"
+                />
+              </div>
+            </div>
+          </div>
+        }
+        customModalStyle={{
+          width: '48%',
+          height: '65%',
+          borderRadius: 16,
+          minWidth: 480,
+          minHeight: 440,
+          padding: 50,
+          paddingRight: 70,
+          paddingLeft: 70,
+        }}
+        customModalCloseButtonStyle={{
+          color: '#9295A5',
+        }}
+      />
+    </>
   );
+
+  const windowComponent = (mainComponent: any) => {
+    return mainComponent;
+  };
+
+  const drawerComponent = (mainComponent: any) => {
+    return (
+      <DrawerWrapper open={open} onClose={onCloseActionDrawer}>
+        {mainComponent}
+      </DrawerWrapper>
+    );
+  };
+
+  if (isWindowComponent) {
+    return windowComponent(mainComponent);
+  }
+  return drawerComponent(mainComponent);
 };

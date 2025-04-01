@@ -7,14 +7,13 @@ interface DropdownInputProps {
 
 export enum LanguageCode {
   ENGLISH = 'en',
-  HINDI = 'hi'
+  HINDI = 'hi',
 }
 
 export enum LanguageLabel {
   ENGLISH = 'English',
-  HINDI = 'Hindi'
+  HINDI = 'Hindi',
 }
-
 
 export interface CustomerFormDetails {
   name: string;
@@ -839,6 +838,22 @@ export interface CustomerSearchResponse {
   grossCreditLimit: number;
   creditLimitPeriod: number;
   languageCode: string;
+  priceLists?: CustomerPriceList[];
+}
+
+export interface CustomerPriceList {
+  id: string;
+  createdDate: string;
+  updatedDate: string;
+  name: string;
+  code: string;
+  type: any;
+  criteria: string;
+  isActive: boolean;
+  isArchived: boolean;
+  startDate: string;
+  endDate: string;
+  channelId: number;
 }
 
 export interface CustomerSearchCFA {
@@ -920,18 +935,20 @@ export interface CustomerDetailsData {
   telephone: string;
   creditLimitPeriod: number;
   language: string;
+  priceLists?: CustomerPriceList[];
 }
 
 export interface CreateCustomerRequest {
-  senderWorkspaceId?: string;
   phone: string;
+  customerDetails: CreateCustomerDetails;
+  senderWorkspaceId?: string;
   phone2?: string;
   companyCode?: string;
-
+  priceListCriteria?: string;
   isActive?: string;
-  customerDetails: CreateCustomerDetails;
   cfa?: CreateCustomerCfa[];
   location?: number[];
+  priceListCode?: string;
 }
 
 export interface CreateCusomerBlukRequest {
@@ -940,27 +957,28 @@ export interface CreateCusomerBlukRequest {
 }
 
 export interface CreateCustomerDetails {
-  telephone: string;
-  email: string;
+  name: string;
+  companyName: string;
+  telephone?: string;
+  email?: string;
   inviteId?: string;
-  CSTNumber: string;
-  gstin: string;
+  CSTNumber?: string;
+  gstin?: string;
   dlNumber?: string;
   dlExpiry?: string;
   distributorChannel?: string;
   grossCreditLimit?: number;
   creditLimitPeriod?: number;
   shippingAddress?: CreateCustomerShippingAddress;
-  name: string;
-  companyName: string;
-  physicalAddress: CreateCustomerPhysicalAddress;
-  postalCode: string;
-  stateCode: string;
-  countryCode: string;
-  cityName: string;
+  physicalAddress?: CreateCustomerPhysicalAddress;
+  postalCode?: string;
+  stateCode?: string;
+  countryCode?: string;
+  cityName?: string;
   customerCode?: string;
   distributorCode?: string;
   id?: string;
+  priceListCriteria?: string;
   languageCode?: string;
 }
 
@@ -1131,4 +1149,52 @@ export interface CfaData {
 interface PhysicalAddress {
   address1: string;
   address2: string;
+}
+
+export interface NewCustomerData {
+  firmName: string | null;
+  contactName: string | null;
+  mobile: string | null;
+  customerCode: string | null;
+}
+
+export interface NewCustomerDetails {
+  name: string;
+  companyName: string;
+  telephone: string;
+  customerCode: string;
+
+  email?: string;
+  CSTNumber?: string;
+  gstin?: string;
+  physicalAddress?: {
+    address1: string;
+  };
+  postalCode?: string;
+  languageCode?: string;
+  countryCode?: string;
+  cityName?: string;
+  grossCreditLimit?: number;
+  creditLimitPeriod?: number;
+}
+
+interface CFARecord {
+  divisionId: string;
+  fulfillmentLocationId: string;
+  isActive: boolean;
+}
+
+export interface NewCreateCustomerResponse {
+  statusCode: number;
+  message: string;
+  data: {
+    senderWorkspaceId: string;
+    phone: string;
+    customerDetails: NewCustomerDetails;
+    senderUserId: string;
+    cfaWithId: CFARecord[];
+    distributorCode: string;
+    email: string;
+    inviteId: string;
+  };
 }

@@ -64,7 +64,6 @@ export const CustomerUploadFooter: React.FC<CustomerUploadFooterProps> = ({
             required={true}
             disabled={false}
             customInputStyle={{
-            
               backgroundColor: '#fff',
               minWidth: '232px',
               maxWidth: '232px',

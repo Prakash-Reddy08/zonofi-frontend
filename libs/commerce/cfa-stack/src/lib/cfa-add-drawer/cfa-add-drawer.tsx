@@ -16,7 +16,12 @@ import {
   ErrorVariants,
 } from '@zonofi/seller-rtk-store';
 import { useDrawer } from '@zonofi/seller-utilities';
-import { AllInclusiveDrawer, ThemeContext, WarningModal } from '@zonofi/shared';
+import {
+  AllInclusiveDrawer,
+  PriceListDropdown,
+  ThemeContext,
+  WarningModal,
+} from '@zonofi/shared';
 import { isEmpty } from 'lodash';
 
 interface CfaAddDrawerProps {
@@ -42,7 +47,7 @@ export const CfaAddDrawer: React.FC<CfaAddDrawerProps> = ({
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
-
+  const [disableCfa, setDisableCfa] = useState(false);
   const drawerConfig = useAppSelector(getConfigByDrawerKey('CFADrawer'));
   const [createCfaAPI, createCfaAPIResponse] = useCreateCfaMutation();
 
@@ -59,11 +64,16 @@ export const CfaAddDrawer: React.FC<CfaAddDrawerProps> = ({
         label: '',
         value: '',
       },
+      physicalAddress: '',
       country: 'IN',
       divisions: '',
       customers: '',
       businessPan: '',
       gstNumber: '',
+      priceList: {
+        code: '',
+        name: '',
+      },
     };
   }, []);
 
@@ -163,6 +173,30 @@ export const CfaAddDrawer: React.FC<CfaAddDrawerProps> = ({
   };
 
   const { tabs, inputValidator } = useDrawer({
+    customSectionComponent: {
+      priceList: (
+        <PriceListDropdown
+          screen="CFA"
+          onChange={(e) => {
+            setFormEdited(true);
+            setCfaDetails((prevState) => {
+              return {
+                ...prevState,
+                priceList: {
+                  code: e?.id,
+                  name: e?.title,
+                },
+              };
+            });
+          }}
+          value={{
+            id: cfaDetails?.priceList?.code || '',
+            title: cfaDetails?.priceList?.name || '',
+          }}
+          priceListDisable={disableCfa}
+        />
+      ),
+    },
     drawerConfig,
     onChange,
     formDetails: bulkCfaEdit ? bulkEditRow : cfaDetails,
@@ -208,6 +242,13 @@ export const CfaAddDrawer: React.FC<CfaAddDrawerProps> = ({
       cityName: cfaDetails?.city ?? '',
       phone: cfaDetails?.phone ?? '',
       email: cfaDetails?.email ?? '',
+      physicalAddress: {
+        address1:
+          typeof cfaDetails?.physicalAddress === 'string'
+            ? cfaDetails?.physicalAddress
+            : '',
+      },
+      priceListCode: cfaDetails?.priceList?.code ?? '',
     };
 
     if (cfaDetails?.id !== '') {
@@ -219,7 +260,9 @@ export const CfaAddDrawer: React.FC<CfaAddDrawerProps> = ({
 
     createCfaAPI({
       workspaceId: workspaceId,
-      body: Object.fromEntries(Object.entries(newCfa).filter(([, v])=>!isEmpty(v))) as CfaUpdateRequest,
+      body: Object.fromEntries(
+        Object.entries(newCfa).filter(([, v]) => !isEmpty(v))
+      ) as CfaUpdateRequest,
     });
   };
 
@@ -260,7 +303,8 @@ export const CfaAddDrawer: React.FC<CfaAddDrawerProps> = ({
           label: cfaResponse?.state?.name ?? '',
         },
       ]);
-      setCfaDetails({
+      setCfaDetails((prevState) => ({
+        ...prevState,
         name: cfaResponse?.supplierName,
         code: cfaResponse?.fulfillmentLocationCode,
         phone: cfaResponse?.phone,
@@ -278,7 +322,14 @@ export const CfaAddDrawer: React.FC<CfaAddDrawerProps> = ({
         businessPan: cfaResponse?.businessPan,
         gstNumber: cfaResponse?.GSTNumber,
         id: cfaResponse?.id,
-      });
+        physicalAddress: cfaResponse?.physicalAddress?.address1 ?? '',
+        priceList: {
+          ...prevState?.priceList,
+          code: cfaResponse?.priceLists?.[0]?.id || '',
+          name: cfaResponse?.priceLists?.[0]?.name || '',
+        },
+      }));
+      setDisableCfa(cfaResponse?.priceLists?.[0]?.id ? true : false);
     }
   }, [cfaResponse, getCfaResponseIsLoading]);
 
@@ -300,6 +351,7 @@ export const CfaAddDrawer: React.FC<CfaAddDrawerProps> = ({
         customers: currentBulkEdit?.customers ?? '',
         businessPan: currentBulkEdit?.businessPan ?? '',
         gstNumber: currentBulkEdit?.gstNumber ?? '',
+        physicalAddress: currentBulkEdit?.physicalAddress ?? '',
       });
     }
   }, [bulkCfaEdit, currentBulkEdit]);

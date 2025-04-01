@@ -1,6 +1,5 @@
 import React, { forwardRef, Ref } from 'react';
 import {
-  DateRangeInString,
   DaybookRoutes,
   DaybookScreenModalRef,
   FilterSelectionItemOptions,
@@ -18,10 +17,10 @@ import {
   getMobileAppliedFilterByScreen,
 } from '@zonofi/seller-rtk-store';
 import { InvoiceSearchModal, PaymentSearchModal } from '../quick-links-stack';
+import { ActivityDownloadModal } from './activity-download-modal';
 
 interface DaybookModalGroupProps {
   daybookRoute: DaybookRoutes;
-  dateRange: DateRangeInString;
   filterScreen?: MobileSiftScreen;
 }
 
@@ -41,6 +40,7 @@ export const DaybookModalGroup = forwardRef(
     const appliedFilters = useAppSelector(
       getMobileAppliedFilterByScreen(filterScreen as MobileSiftScreen)
     );
+    const activityDownloadRef = React.useRef<BottomSheetModal>(null);
 
     React.useImperativeHandle(ref, () => ({
       onShowSearchModal: () => searchModalRef?.current?.present(),
@@ -48,6 +48,7 @@ export const DaybookModalGroup = forwardRef(
       openAppliedFilter: (filter: FilterSelectionItemOptions) => {
         filterRef?.current?.setFilterPage(filter);
       },
+      onActivityDownload: () => activityDownloadRef?.current?.present(),
     }));
 
     const isFilterApplied = hasAppliedFilters(
@@ -79,6 +80,10 @@ export const DaybookModalGroup = forwardRef(
             }
           />
         )}
+        <ActivityDownloadModal
+          ref={activityDownloadRef}
+          onBackdropPress={() => activityDownloadRef?.current?.close()}
+        />
       </>
     );
   }
@@ -86,14 +91,10 @@ export const DaybookModalGroup = forwardRef(
 
 interface DaybookSearchModalProps {
   daybookRoute: DaybookRoutes;
-  dateRange: DateRangeInString;
 }
 
 export const DaybookSearchModal = forwardRef(
-  (
-    { daybookRoute, dateRange }: DaybookSearchModalProps,
-    ref: Ref<BottomSheetModal>
-  ) => {
+  ({ daybookRoute }: DaybookSearchModalProps, ref: Ref<BottomSheetModal>) => {
     const navigation = useNavigation();
 
     const navigateToOrderDetails = (orderId: string, customerId?: string) => {
@@ -119,9 +120,9 @@ export const DaybookSearchModal = forwardRef(
           />
         );
       case 'invoices':
-        return <InvoiceSearchModal ref={ref} dateRange={dateRange} />;
+        return <InvoiceSearchModal ref={ref} />;
       case 'payments':
-        return <PaymentSearchModal ref={ref} dateRange={dateRange} />;
+        return <PaymentSearchModal ref={ref} />;
       default:
         return null;
     }

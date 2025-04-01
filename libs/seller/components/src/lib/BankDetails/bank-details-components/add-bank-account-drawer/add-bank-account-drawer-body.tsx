@@ -1,4 +1,4 @@
-import { ZoInputText, ZoSwitch } from '@zonofi/zo-components';
+import { ZoInputText } from '@zonofi/zo-components';
 import React from 'react';
 import { AddBankDetailsErrors, BankDetails } from '../common/interface';
 import { SHARED_SVGS } from '@zonofi/shared';
@@ -81,7 +81,6 @@ export const AddBankAccountDrawerBody: React.FC<
               !addBankDetailsErrors.accountNumber?.success &&
               addBankDetailsErrors.accountNumber?.error
             }
-            inputType="number"
             showIcon={!addBankDetailsErrors.accountNumber?.success}
             helperTextProps={{
               style: {
@@ -108,12 +107,12 @@ export const AddBankAccountDrawerBody: React.FC<
             onBlur={(val: string) => {
               handleBankDetailsChange('confirmAccountNumber', val);
             }}
+            value={addBankDetailsData.confirmAccountNumber}
             placeholder="Enter Account Number"
             helperText={
               !addBankDetailsErrors.confirmAccountNumber?.success &&
               addBankDetailsErrors.confirmAccountNumber.error
             }
-            inputType="number"
             showIcon={!addBankDetailsErrors.confirmAccountNumber?.success}
             helperTextProps={{
               style: {
@@ -141,7 +140,7 @@ export const AddBankAccountDrawerBody: React.FC<
               handleBankDetailsChange('ifscCode', val);
             }}
             value={addBankDetailsData.ifscCode}
-            placeholder="IFSC Code"
+            placeholder="Enter IFSC Code"
             helperText={
               !addBankDetailsErrors.ifscCode?.success &&
               addBankDetailsErrors.ifscCode?.error
