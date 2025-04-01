@@ -97,6 +97,7 @@ interface SingleSelectProps {
   menuInputStyle?: React.CSSProperties;
   onlySelect?: boolean;
   fontSize?: number;
+  renderValue?: (selected: string) => React.JSX.Element;
 }
 
 const uncheckedIcon = (
@@ -187,6 +188,8 @@ export function ZoSelect(props: SingleSelectProps) {
     focusInput,
     startAdornment = null,
     customZoContainerStyle,
+    customMenuItemStyles,
+    renderValue,
   } = props;
   const { theme } = useContext(ThemeContext);
   const [borderColor, setBorderColor] = useState('#626F86');
@@ -264,20 +267,24 @@ export function ZoSelect(props: SingleSelectProps) {
         // renderValue={(selected) => {
         //     return selected || placeholder;
         // }}
-        renderValue={(selected) => {
-          if (!selected) {
-            return (
-              <span style={{ color: '#bfbfbf', fontSize: '16px' }}>
-                {placeholder}
-              </span>
-            );
-          }
-          return (
-            <span style={{ color: '#8C8C8C', fontSize: '16px' }}>
-              {selected}
-            </span>
-          );
-        }}
+        renderValue={
+          renderValue
+            ? renderValue
+            : (selected) => {
+                if (!selected) {
+                  return (
+                    <span style={{ color: '#bfbfbf', fontSize: '16px' }}>
+                      {placeholder}
+                    </span>
+                  );
+                }
+                return (
+                  <span style={{ color: '#8C8C8C', fontSize: '16px' }}>
+                    {selected}
+                  </span>
+                );
+              }
+        }
         displayEmpty
         onOpen={handleOpen} // Trigger open state
         onClose={handleClose} // Trigger close state
@@ -312,6 +319,8 @@ export function ZoSelect(props: SingleSelectProps) {
                   gap: '12px',
                   boxSizing: 'border-box',
                 },
+                ...customMenuItemStyles,
+                // '&.Mui-selected': { backgroundColor: '#EBF6FD' },
               }}
             >
               <div className="option-container">
