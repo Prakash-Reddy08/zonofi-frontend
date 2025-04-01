@@ -49,10 +49,12 @@ export const InvoicesKebabMenu: React.FC<InvoicesKebabMenuProps> = ({
               style={{
                 display: 'flex',
                 gap: '8px',
-                ...(individualInvoiceStatus &&
-                  item.text === 'Send Payment Request' && {
-                    cursor: 'not-allowed',
-                  }),
+                ...(individualInvoiceStatus !== 'P' &&
+                item.text === 'Send Payment Request'
+                  ? {
+                      cursor: 'not-allowed',
+                    }
+                  : {}),
               }}
             >
               {item.icon && (
