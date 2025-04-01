@@ -176,6 +176,11 @@ export const CreateCampaignDrawer: React.FC<CreateCampaignDrawerProps> = ({
               goBack={() => {
                 setActionType &&
                   setActionType(CampaignActionType.CREATE_CAMPAIGN);
+                setFileData({
+                  uri: '',
+                  type: '',
+                  data: '',
+                });
               }}
             />
           ) : (
