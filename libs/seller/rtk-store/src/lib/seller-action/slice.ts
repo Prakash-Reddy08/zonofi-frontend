@@ -9,6 +9,7 @@ export interface sellerActionState {
     originalMode: string;
     paymentType: string;
   };
+  paymentModeData: string;
 }
 
 export const initialSellerActionState: sellerActionState = {
@@ -18,6 +19,7 @@ export const initialSellerActionState: sellerActionState = {
     originalMode: '',
     paymentType: '',
   },
+  paymentModeData: '',
 };
 
 const SELLER_ACTION_FEATURE_KEY = 'sellerAction';
@@ -61,13 +63,20 @@ export const sellerActionSlice = createSlice({
         state.extraData.paymentType = '';
       }
     },
+    updatePaymentModeData(state, action: PayloadAction<string>) {
+      state.paymentModeData = action.payload;
+    },
   },
 });
 
 export const sellerActionReducer = sellerActionSlice.reducer;
 
-export const { updateAllSelectedItem, updateLoaderState, updateExtraData } =
-  sellerActionSlice.actions;
+export const {
+  updateAllSelectedItem,
+  updateLoaderState,
+  updateExtraData,
+  updatePaymentModeData,
+} = sellerActionSlice.actions;
 
 const getsellerActionState = (rootState: RootState): sellerActionState =>
   rootState[SELLER_ACTION_FEATURE_KEY];
@@ -90,4 +99,9 @@ export const getOriginalMode = createSelector(
 export const getPaymentType = createSelector(
   getsellerActionState,
   (state) => state.extraData.paymentType
+);
+
+export const getPaymentModeData = createSelector(
+  getsellerActionState,
+  (state) => state.paymentModeData
 );

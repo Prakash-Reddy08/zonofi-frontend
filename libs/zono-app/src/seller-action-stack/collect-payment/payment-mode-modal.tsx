@@ -1,4 +1,4 @@
-import React, { Ref, forwardRef, useMemo } from 'react';
+import React, { Ref, forwardRef, useMemo, useState, useEffect } from 'react';
 import { TouchableOpacity, View } from 'react-native';
 import { BottomSheetModal, BottomSheetView } from '@gorhom/bottom-sheet';
 import {
@@ -13,6 +13,7 @@ import { ACTUAL_WIDTH } from '../../constants';
 import { PaymentModeType } from '../../types';
 import { FlatList } from 'react-native';
 import { PaymentModeItemCard } from './payment-mode-item-card';
+import { getSearchKey, useAppSelector } from '@zonofi/seller-rtk-store';
 
 interface PaymentModeModalProps {
   onClose: () => void;
@@ -24,23 +25,38 @@ interface PaymentModeItem {
   value: PaymentModeType;
 }
 
+const initialPaymentModeData: PaymentModeItem[] = [
+  { key: 0, label: 'Cash', value: PaymentModeType.CASH },
+  { key: 1, label: 'Cheque', value: PaymentModeType.CHQ },
+  { key: 2, label: 'UPI', value: PaymentModeType.UPI },
+  { key: 3, label: 'Demand Draft', value: PaymentModeType.DD },
+  { key: 4, label: 'Bank Transfer', value: PaymentModeType.BNTR },
+  { key: 5, label: 'Net Banking', value: PaymentModeType.NET_BANKING },
+  { key: 6, label: 'Credit Card', value: PaymentModeType.CREDIT_CARD },
+  { key: 7, label: 'Credit Note', value: PaymentModeType.CREDIT_NOTE },
+  { key: 8, label: 'Wallet', value: PaymentModeType.WALLET },
+  { key: 9, label: 'Online', value: PaymentModeType.ONLINE },
+];
+
 export const PaymentModeModal = forwardRef(
   (props: PaymentModeModalProps, ref: Ref<BottomSheetModal>) => {
     const { onClose } = props;
     const snapPoints = useMemo(() => ['100%'], []);
+    const searchKey = useAppSelector(getSearchKey);
+    const [filteredPaymentModes, setFilteredPaymentModes] = useState<
+      PaymentModeItem[]
+    >(initialPaymentModeData);
 
-    const paymentModeData: PaymentModeItem[] = [
-      { key: 0, label: 'Cash', value: PaymentModeType.CASH },
-      { key: 1, label: 'Cheque', value: PaymentModeType.CHQ },
-      { key: 2, label: 'UPI', value: PaymentModeType.UPI },
-      { key: 3, label: 'Demand Draft', value: PaymentModeType.DD },
-      { key: 4, label: 'Bank Transfer', value: PaymentModeType.BNTR },
-      { key: 5, label: 'Net Banking', value: PaymentModeType.NET_BANKING },
-      { key: 6, label: 'Credit Card', value: PaymentModeType.CREDIT_CARD },
-      { key: 7, label: 'Credit Note', value: PaymentModeType.CREDIT_NOTE },
-      { key: 8, label: 'Wallet', value: PaymentModeType.WALLET },
-      { key: 9, label: 'Online', value: PaymentModeType.ONLINE },
-    ];
+    useEffect(() => {
+      if (searchKey && searchKey?.length > 3) {
+        const filtered = initialPaymentModeData.filter((item) =>
+          item.label.toLowerCase().includes(searchKey?.toLowerCase())
+        );
+        setFilteredPaymentModes(filtered);
+      } else {
+        setFilteredPaymentModes(initialPaymentModeData);
+      }
+    }, [searchKey]);
 
     return (
       <BottomSheetModalWrapper
@@ -123,14 +139,25 @@ export const PaymentModeModal = forwardRef(
                 ]}
               >
                 <FlatList
-                  data={paymentModeData}
+                  data={filteredPaymentModes}
                   keyExtractor={(item) => `list_${item?.key}`}
                   renderItem={({ item, index }) => (
                     <PaymentModeItemCard
                       item={item}
-                      isLast={index === paymentModeData?.length - 1}
+                      isLast={index === filteredPaymentModes?.length - 1}
                     />
                   )}
+                  ListEmptyComponent={
+                    <Text
+                      style={[
+                        globalStyles.ttHovesMedium14,
+                        globalStyles.pV16,
+                        { color: colors['lightTheme'].secondaryBlack },
+                      ]}
+                    >
+                      {'No Payment Modes Found'}
+                    </Text>
+                  }
                 />
               </View>
             </View>

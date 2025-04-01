@@ -42,6 +42,7 @@ import {
   getWorkspaceId,
   showToast,
   store,
+  updatePaymentModeData,
 } from '@zonofi/seller-rtk-store';
 import { camelCase, startCase } from 'lodash';
 import { v4 as uuidv4 } from 'uuid';
@@ -120,6 +121,7 @@ export const CollectPaymentScreen: FC<
       ) as keyof typeof PaymentModeType;
       const mode = PaymentModeType[modeKey];
 
+      dispatch(updatePaymentModeData(mode));
       const fields = paymentTypeFields[mode] || [];
       setPaymentFields(fields);
 
