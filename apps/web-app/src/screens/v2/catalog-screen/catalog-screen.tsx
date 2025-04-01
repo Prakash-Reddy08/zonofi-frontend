@@ -7,6 +7,7 @@ import {
   CatalogRecentPurchase,
   CatalogRecentSearch,
   Categories,
+  NestedCategories,
 } from '@zonofi/zono-money-whatsapp-stack';
 import { useCatalogScreen } from './hooks/useCatalogScreen';
 import { LoadingSpinner, SVGS } from '@zonofi/zono-money-design-system';
@@ -67,9 +68,9 @@ export const CatalogScreen: React.FC = () => {
     isCatalogueViewToggleDisabled,
     isProductOrCampaignLoading,
     catalogueView,
+    catalogueCategories,
+    setSelectedCatalogueCategories,
   } = useCatalogScreen();
-
-  const { showCategory } = useScroll();
 
   return (
     <div className="catalog-screen-v2">
@@ -93,26 +94,26 @@ export const CatalogScreen: React.FC = () => {
           listView={listView}
           isCatalogueViewToggleDisabled={isCatalogueViewToggleDisabled}
           // headerRef={headerRef}
-          showCategory={showCategory}
+          showCategory={true}
         />
-        {searchKey?.length <= 0 && categories.length > 0 && (
-          <div
-            className={
-              showCategory
-                ? `category-container`
-                : `category-container-not-visible`
-            }
-          >
+        {isCampaign && searchKey?.length <= 0 && categories.length > 0 && (
+          <div>
             <Categories
               categories={categories}
               selectedCategories={selectedCategories}
               setCategories={setCategories}
               setSelectedCategories={setSelectedCategories}
               onClickCategory={onClickCategory}
-              showCategory={showCategory}
+              showCategory={true}
               showSearch={showSearch}
             />
           </div>
+        )}
+        {!isCampaign && catalogueCategories && searchKey?.length <= 0 && (
+          <NestedCategories
+            categories={catalogueCategories}
+            updateSelectedCategories={setSelectedCatalogueCategories}
+          />
         )}
       </div>
       {error?.show && (

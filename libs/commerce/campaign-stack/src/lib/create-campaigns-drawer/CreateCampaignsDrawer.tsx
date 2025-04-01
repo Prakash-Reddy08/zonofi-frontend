@@ -44,7 +44,7 @@ export interface CampaignDataProps {
   campaignName: string;
   campaignDescription: string;
   campaignType: string;
-  productView: string;
+  productView: any;
   productsIds?: string[];
   assignedProductIds?: string[];
   assignedCustomerIds?: string[];
@@ -70,6 +70,14 @@ export interface CampaignDataProps {
   startTime?: any;
   endTime?: any;
   totalCustomers?: number;
+  buttons?: string[];
+  headerDetails?: {
+    campaignHeaderFormat: string;
+    headerText: string;
+    dataUrl: any;
+  };
+  footerText?: string;
+  isfooterIncludes?: boolean;
   productList?: {
     imgUrl: string;
     messages: { id: string; value: string }[];
@@ -168,6 +176,11 @@ export const CreateCampaignDrawer: React.FC<CreateCampaignDrawerProps> = ({
               goBack={() => {
                 setActionType &&
                   setActionType(CampaignActionType.CREATE_CAMPAIGN);
+                setFileData({
+                  uri: '',
+                  type: '',
+                  data: '',
+                });
               }}
             />
           ) : (
@@ -232,6 +245,7 @@ export const CreateCampaignDrawer: React.FC<CreateCampaignDrawerProps> = ({
                   }
                 }}
                 onChange={onChange}
+                setCampaignData={setCampaignData}
               />
             </>
           )}

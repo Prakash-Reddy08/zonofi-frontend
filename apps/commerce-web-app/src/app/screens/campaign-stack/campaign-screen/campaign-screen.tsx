@@ -1,9 +1,9 @@
-import React, { useContext } from 'react';
+import React, {  } from 'react';
 import './campaign-screen.scss';
 import {
   AppliedSiftFilterView,
-  AppliedSmartFilterView,
   CustomHeader,
+  CustomDateDropdown,
 } from '@zonofi/seller-design-system';
 import {
   AllInclusiveTable,
@@ -19,19 +19,15 @@ import {
 
 import { useCampaingScreen } from '../hooks/useCampaignScreen';
 import { CreateCampaignDrawer } from '@zonofi/commerce-campaign-stack';
-import { CustomEllipsis, CustomDateDropdown } from '@zonofi/seller-design-system';
 import moment from 'moment';
 import { GetStatus, GetString, KebabMenu } from '@zonofi/zo-components';
 import { EmptyView } from '@zonofi/commerce-design-system';
 import { useNavigate } from 'react-router-dom';
 import {
-  CampaignRevenue,
   DayWiseReport,
   RevenueBreakdown,
 } from '@zonofi/commerce-campaign-stack';
 import {
-  ListInputItemOptions,
-  CampaignActionType,
   PublishStatus,
   SiftScreenEnum,
   updateEpochTimeWithScreen,
@@ -62,7 +58,6 @@ export const CampaignScreen: React.FC<{}> = () => {
     campaignId,
     actionType,
     setActionType,
-    revenueReportData,
     revenueBreakdownData,
     campaignDayWiseReport,
   } = useCampaingScreen();
@@ -87,12 +82,14 @@ export const CampaignScreen: React.FC<{}> = () => {
             }
             width={'78px'}
             height={'52px'}
+            className="campaign-screen-img-desc-imgTag"
           />
           <div className="campaign-screen-product-desc">
             <TexWithTruncate
               title={item.name}
               truncateValue={28}
-              color={'#32A7E8'}
+              // color={'#32A7E8'}
+              color={'#000'}
               textWithHover={true}
               fontSize={14}
               fontStyle="semibold"
@@ -235,7 +232,11 @@ export const CampaignScreen: React.FC<{}> = () => {
         <div style={globalStyles.displayFlex}>
           <div className="campaign-screen-graph">
             <div className="campaign-screen-graph-header">
-              <GetString text={'Revenue Trends'} fontStyle="semibold" />
+              <GetString
+                text={'Revenue Trends'}
+                fontStyle="semibold"
+                fontSize="14px"
+              />
               <CustomDateDropdown
                 epochScreenType={EpochScreenType.CAMPAIGN_DAY_WISE}
                 background={'shaded'}
@@ -249,7 +250,11 @@ export const CampaignScreen: React.FC<{}> = () => {
           </div>
           <div className="campaign-screen-graph" style={globalStyles.mR0}>
             <div className="campaign-screen-graph-header">
-              <GetString text={'Overall Revenue'} fontStyle="semibold" />
+              <GetString
+                text={'Overall Revenue'}
+                fontStyle="semibold"
+                fontSize="14px"
+              />
               <CustomDateDropdown
                 epochScreenType={EpochScreenType.REVENUE_BREAKDOWN}
                 background={'shaded'}
@@ -262,6 +267,7 @@ export const CampaignScreen: React.FC<{}> = () => {
             />
           </div>
         </div>
+
         <div className="campaign-screen-view">
           <CustomHeader
             left={['heading']}
@@ -270,11 +276,13 @@ export const CampaignScreen: React.FC<{}> = () => {
               'calendar',
               'columns',
               'filter',
+              'break',
               'other',
               'break',
               'pagination',
             ]}
-            heading={{ text: '' }}
+            headingStyle={{ fontFamily: 'Segoe-UI-SemiBold', marginLeft: 12 }}
+            heading={{ text: 'Campaigns', fontSize: 16 }}
             pagination={{
               startRecord: campaignListResponse?.data?.startRecord || 0,
               endRecord: campaignListResponse?.data?.endRecord || 0,
@@ -348,12 +356,13 @@ export const CampaignScreen: React.FC<{}> = () => {
                   borderTop: '1px solid #EEEFF2',
                   borderBottom: '1px solid #EEEFF2',
                 }}
-                wrapperClassName={'fixActionColumn'}
+                wrapperClassName={'fixActionColumn product-data-table'}
               />
             )}
           </div>
         </div>
       </div>
+
       <CreateCampaignDrawer
         open={openDrawer}
         onClose={() => {

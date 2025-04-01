@@ -3,7 +3,7 @@ import {
   CustomerSearchCard,
   CustomersData,
   CustomerDetailsDrawer,
-  CustomerAddDrawer,
+  CustomerAddDrawerV2,
   DownloadCustomersDrawer,
 } from '@zonofi/commerce-customers-stack';
 import { Pressable, StyleSheet, View, Text } from 'react-native';
@@ -87,6 +87,7 @@ import _ from 'lodash';
 import { fetchEventSource } from '@microsoft/fetch-event-source';
 import { Button } from '@mui/material';
 import AddCircleOutlineIcon from '@mui/icons-material/AddCircleOutline';
+
 interface SortBy {
   sortBy: string;
   sortDirection: string;
@@ -128,6 +129,7 @@ const Customers: React.FC = () => {
   const appliedFilters = useAppSelector(getAppliedFilters);
   const getSelectedIds = (key) => getSelectedFilterIds(appliedFilters, key);
   const [getCustomerList, response] = useLazyGetCustomerListQuery();
+  const [formEdited, setFormEdited] = useState(false);
   const [getCustomerDetails, getCustomerDetailsResponse] =
     useLazySearchCustomerQuery();
   const workspaceId = useAppSelector(getWorkspaceId);
@@ -582,7 +584,9 @@ const Customers: React.FC = () => {
   } else if (response.isSuccess) {
     listData = trimMobileNum(response?.data?.customers);
   }
-
+  const selectedCustomerCode = useMemo(() => {
+    return listData?.find((x) => x?.id === selectedId)?.distributorCode;
+  }, [listData, selectedId]);
   const customersColumnConfig = useMemo(() => {
     if (isZonoDigital) {
       const { customerName, ...rest } = columnConfig;
@@ -628,7 +632,7 @@ const Customers: React.FC = () => {
         ...selectedConfig,
         checkBox: {
           ...selectedConfig?.checkBox,
-          isCheckboxField: bulkInvite || assignSegments || removeSegments
+          isCheckboxField: bulkInvite || assignSegments || removeSegments,
         },
       };
       setUpdatedColumnConfig(updatedConfig);
@@ -661,65 +665,13 @@ const Customers: React.FC = () => {
             disabled={assignSegments || removeSegments}
             onOpen={() => {
               setPopup(true);
+              setFormEdited(false);
             }}
-            onClose={() => setPopup(false)}
-            // icon={
-            //   <View
-            //     style={[
-            //       styles.buttonStyle,
-            //       {
-            //         width: 140,
-            //         backgroundColor:
-            //           assignSegments || removeSegments
-            //             ? 'transparent'
-            //             : hovered || popup
-            //             ? '#e8f4fb'
-            //             : 'transparent',
-            //         borderColor:
-            //           assignSegments || removeSegments
-            //             ? '#D9D9D9'
-            //             : hovered || popup
-            //             ? '#78c4ef'
-            //             : 'transparent',
-            //       },
-            //     ]}
-            //   >
-            //     <View
-            //       style={{
-            //         backgroundColor:
-            //           assignSegments || removeSegments ? '#D9D9D9' : '#33A7E8',
-            //         borderRadius: 15,
-            //         flexDirection: 'row',
-            //         justifyContent: 'center',
-            //         alignItems: 'flex-end',
-            //         marginRight: 4,
-            //         paddingBottom: 0.3,
-            //         height: 18,
-            //         width: 18,
-            //       }}
-            //     >
-            //       <span
-            //         style={{
-            //           color:
-            //             assignSegments || removeSegments ? '#454545' : '#fff',
-            //         }}
-            //       >
-            //         +
-            //       </span>
-            //     </View>
-            //     <Text
-            //       style={{
-            //         color:
-            //           assignSegments || removeSegments ? '#454545' : '#33A7E8',
-            //         fontFamily: theme.fontConfig.medium.fontFamily,
-            //         fontSize: 16,
-            //         marginBottom: 3,
-            //       }}
-            //     >
-            //       Add Customer
-            //     </Text>
-            //   </View>
-            // }
+            onClose={() => {
+              setFormEdited(true);
+
+              setPopup(false);
+            }}
             icon={
               <Button
                 variant="outlined"
@@ -1106,7 +1058,7 @@ const Customers: React.FC = () => {
     );
   };
 
-  const onClickEdit = (selectedCustomerId: number) => {
+  const onClickEdit = (selectedCustomerId: number, customerCode: string) => {
     setIsOpenDrawer({
       open: true,
       type: 'edit',
@@ -1114,6 +1066,7 @@ const Customers: React.FC = () => {
     getCustomerDetails({
       workspaceId: workspaceId,
       inviteId: selectedCustomerId?.toString(),
+      customerCode: customerCode,
       includeInactive: true,
       includeCFA: true,
     });
@@ -1258,7 +1211,6 @@ const Customers: React.FC = () => {
     );
   };
   useEffect(() => {
-    console.log('useEffect running');
     let ctrl = new AbortController();
     const fetchData = async () => {
       try {
@@ -1625,6 +1577,7 @@ const Customers: React.FC = () => {
         open={isCustomerDetailsDrawerOpen}
         closeDrawer={() => setIsCustomerDetailsDrawerOpen(false)}
         selectedId={selectedId}
+        customerCode={selectedCustomerCode}
       />
       <DownloadCustomersDrawer
         isOpen={isOpenDownloads}
@@ -1656,14 +1609,21 @@ const Customers: React.FC = () => {
           setOpenSelectionModal(false);
         }}
       />
-      <CustomerAddDrawer
+
+      <CustomerAddDrawerV2
+        getCustomers={buildData}
         isOpenDrawer={isOpenDrawer}
         setIsOpenDrawer={setIsOpenDrawer}
-        getCustomers={buildData}
+        setFormEdited={setFormEdited}
         customerDetailsResponse={getCustomerDetailsResponse?.data}
         getCustomerDetailsIsLoading={getCustomerDetailsResponse?.isFetching}
-        getCustomerDetailsIsError={getCustomerDetailsResponse?.isError}
+        customerDetailsDivisionSummary={undefined}
+        selectedId={0}
+        setIsOpenDeatilsDrawer={function (val: boolean): void {}}
+        editOpenedFromList={false}
+        eachCustomerCode={selectedCustomerCode}
       />
+
       {actionToastData.visibility && (
         <MultiToast
           toastsInfoList={[

@@ -31,10 +31,14 @@ import {
   CampaignActionType,
   useGetRevenueReportMutation,
   useGetCampaignReportMutation,
+  useLazyGetWabaUsersListQuery,
+  getAllConnectedWabaAccounts,
+  useLazyGetConnectedUsersDataApiQuery,
 } from '@zonofi/seller-rtk-store';
 import { debounce, isEmpty } from 'lodash';
 import moment from 'moment';
 import _ from 'lodash';
+import { getConfigValue } from '@zonofi/common';
 
 export const useCampaingScreen = () => {
   const workspaceId = useAppSelector(getWorkspaceId);
@@ -44,7 +48,9 @@ export const useCampaingScreen = () => {
   const appliedSiftFilters = useAppSelector(
     getAppliedFiltersByScreen(SiftScreenEnum.CAMPAIGN_LIST_SCREEN)
   );
-  const [overAllCampaignReport, overAllCampaignReportResponse] =
+  const [getConnectedWabaWahaAccounts] = useLazyGetConnectedUsersDataApiQuery();
+  const connectedWabaAccounts = useAppSelector(getAllConnectedWabaAccounts);
+   const [overAllCampaignReport, overAllCampaignReportResponse] =
     useGetCampaignReportMutation();
   const [campaignReportDayWise, campaignReportDayWiseResponse] =
     useGetCampaignReportMutation();
@@ -101,14 +107,23 @@ export const useCampaingScreen = () => {
   // });
   const getSelectedIds = (key) => getSelectedFilterIds(appliedFilters, key);
   const navigate = useNavigate();
+
+  const getBaseUrl = () => {
+    return getConfigValue('APP_ENV') === 'PROD'
+      ? 'https://app.zono.money'
+      : 'https://stage.app.zono.money';
+  };
+
   const shareUrll = (campaignId: string, name: string) => {
+    const baseUrl = getBaseUrl();
+    const wabaNumber = connectedWabaAccounts?.find((x) => x.isDefault)?.whatsappPhoneNo;
     const shareUrl = encodeURIComponent(
-      `https://stage.app.zono.money/campaign/lp/${campaignId}?auto-redirect=wa&name=${name}`
+      `${baseUrl}/campaign/lp/${campaignId}?auto-redirect=wa&name=${name}&wabaNumber=${wabaNumber}`
     );
     if (navigator.share) {
       navigator
         .share({
-          url: `https://stage.app.zono.money/campaign/lp/${campaignId}?auto-redirect=wa&name=${name}`,
+          url: `${baseUrl}/campaign/lp/${campaignId}?auto-redirect=wa&name=${name}`,
           title: 'Sharing Cool things',
           text: 'Check out my really cool website.',
         })
@@ -144,6 +159,12 @@ export const useCampaingScreen = () => {
       },
     });
   };
+
+  useEffect(() => {
+    if (connectedWabaAccounts.length === 0) {
+      getConnectedWabaWahaAccounts({ sellerWorkspaceId: workspaceId });
+    }
+  }, []);
 
   const kebabMenuOptions = (customersCount: number): KebabMenuCampaignProps => {
     return {

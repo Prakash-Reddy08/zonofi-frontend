@@ -21,11 +21,11 @@ import { updateChannelMetaData } from '../functions';
 export const usePublishMessage = () => {
   const pubnub = usePubNub();
   const [publish] = usePublishMessageMutation();
-  const [publishToBot] = usePublishToBotMutation();
+  const [publishToBot, publishToBotRes] = usePublishToBotMutation();
   const uuid = getUserId(store.getState());
   const allChannels = getAllChannelsAndThreads(store.getState());
   const workspaceId = getWorkspaceId(store.getState());
-  const waConfigId = useAppSelector(getWaConfigId)
+  const waConfigId = useAppSelector(getWaConfigId);
 
   const publishMessage = async (
     channel: string,
@@ -42,8 +42,8 @@ export const usePublishMessage = () => {
         };
         if (inviteIds?.length) payload.inviteIds = inviteIds;
         else payload.channelId = channel;
-        if(waConfigId) {
-          payload.message.waConfigId = waConfigId
+        if (waConfigId) {
+          payload.message.waConfigId = waConfigId;
         }
         await publish(payload)
           .unwrap()
@@ -98,5 +98,5 @@ export const usePublishMessage = () => {
       });
   };
 
-  return { publishMessage, publishBotMessage };
+  return { publishMessage, publishBotMessage, publishToBotRes };
 };

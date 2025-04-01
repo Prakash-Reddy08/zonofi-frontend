@@ -111,7 +111,7 @@ export const useReactTableCell = (
                       ...theme.fontConfig.bold,
                       color: theme.filter.text,
                     },
-                    { letterSpacing: 1, fontSize: 10 },
+                    { letterSpacing: 1, fontSize: 12 },
                   ]}
                 >
                   {title}
@@ -121,7 +121,7 @@ export const useReactTableCell = (
                     ...theme.fontConfig.regular,
                     color: theme.text.primary,
                     fontSize: 16,
-                    paddingTop: 12,
+                   
                   }}
                 >
                   {details}

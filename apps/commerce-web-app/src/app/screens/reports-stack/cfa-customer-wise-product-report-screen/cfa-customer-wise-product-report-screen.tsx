@@ -4,7 +4,11 @@ import {
   CustomHeader,
   Toast,
 } from '@zonofi/seller-design-system';
-import { dispatch, SiftScreenEnum, updateSearchKey } from '@zonofi/seller-rtk-store';
+import {
+  dispatch,
+  SiftScreenEnum,
+  updateSearchKey,
+} from '@zonofi/seller-rtk-store';
 import { TableSkeleton, globalStyles } from '@zonofi/shared';
 import {
   ReportHeader,
@@ -15,6 +19,7 @@ import {
   SchedulerDrawer,
   ViewScheduler,
   ReportType,
+  EmptyReportScreen,
 } from '@zonofi/commerce-reports-stack';
 import { useCFACustomerWiseProductReport } from './hooks/useCFACustomerWiseProductReport';
 
@@ -145,6 +150,8 @@ export const CFACustomerWiseProductReportScreen: React.FC<
             <div className="cfa-customer-wise-product-report-table-loading-view">
               <TableSkeleton columnCount={5} />
             </div>
+          ) : tableData?.length === 0 ? (
+            <EmptyReportScreen />
           ) : (
             <ReportList
               reportsData={tableData ?? []}

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import DatePicker from 'react-datepicker';
 import 'react-datepicker/dist/react-datepicker.css';
 import moment from 'moment';
@@ -6,47 +6,57 @@ import { ZO_SVGS } from '../../assets/svg';
 
 interface Props {
   config: any;
-  masterStartDate: Date | null;
   voucherStartDate: Date | null;
   salesOrderDate: Date | null;
   startDate: Date | null;
-  setMasterStartDate: (date: Date) => void;
   setVoucherStartDate: (date: Date) => void;
+  setCustomerStartDate: (date: Date) => void;
+  setVoucherCustomerStartDate: (date: Date) => void;
+  setProductStartDate: (date: Date) => void;
+  setVoucherProductStartDate: (date: Date) => void;
+  customerStartDate: Date | null;
+  voucherCustomerStartDate: Date | null;
+  productStartDate: Date | null;
+  voucherProductStartDate: Date | null;
   setSalesOrderDate: (date: Date) => void;
   setStartDate: (date: Date) => void;
   onChangeVal: (key: string, value: any) => void;
-  handleMasterAlterIdChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
-  handleVoucherAlterIdChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
-  masterAlterId: string;
-  voucherAlterId: string;
-  productCustomerAlterId: boolean;
   vouchersAlterId: boolean;
+  productHideAlterId: boolean;
+  voucherProductHideAlterId: boolean;
+  customerHideAlterId: boolean;
+  voucherCustomerHideAlterId: boolean;
   isChanged: boolean;
   latestAuditLogDate: Date | null;
 }
 
 const TallyConfiguration: React.FC<Props> = ({
   config,
-  masterStartDate,
   voucherStartDate,
   salesOrderDate,
   startDate,
-  setMasterStartDate,
+  setProductStartDate,
   setVoucherStartDate,
+  setCustomerStartDate,
+  setVoucherProductStartDate,
+  setVoucherCustomerStartDate,
+  customerStartDate,
+  voucherCustomerStartDate,
+  productStartDate,
+  voucherProductStartDate,
   setSalesOrderDate,
   setStartDate,
   onChangeVal,
-  handleMasterAlterIdChange,
-  handleVoucherAlterIdChange,
-  productCustomerAlterId,
   vouchersAlterId,
+  productHideAlterId,
+  voucherProductHideAlterId,
+  customerHideAlterId,
+  voucherCustomerHideAlterId,
   isChanged,
   latestAuditLogDate,
-  masterAlterId,
-  voucherAlterId,
 }) => {
   const [batchSizeError, setBatchSizeError] = useState('');
-  
+  console.log('isChanged', isChanged);
 
   const CustomDateInput = React.forwardRef(
     ({ value, onClick, displayValue, configKey }: any, ref) => (
@@ -56,10 +66,16 @@ const TallyConfiguration: React.FC<Props> = ({
             ? moment(displayValue).format('YYYY-MM-DD HH:mm:ss')
             : value
             ? moment(value).format('YYYY-MM-DD')
-            : configKey === 'startDate'
-            ? moment(config.startDate).format('YYYY-MM-DD')
+            : configKey === 'customerStartDate'
+            ? moment(config.customerStartDate).format('YYYY-MM-DD')
+            : configKey === 'productStartDate'
+            ? moment(config.productStartDate).format('YYYY-MM-DD')
             : configKey === 'voucherStartDate'
             ? moment(config.voucherStartDate).format('YYYY-MM-DD')
+            : configKey === 'voucherCustomerStartDate'
+            ? moment(config.voucherCustomerStartDate).format('YYYY-MM-DD')
+            : configKey === 'voucherProductStartDate'
+            ? moment(config.voucherProductStartDate).format('YYYY-MM-DD')
             : 'YYYY-MM-DD'}
         </span>
         <img
@@ -76,7 +92,7 @@ const TallyConfiguration: React.FC<Props> = ({
       <div className="tallySettingTopSectioon">
         <h3 className="head">Automation</h3>
         <div className="tallyDetails">
-          <div className="form-group">
+          <div className="form-group automation">
             <label htmlFor="ipAddress">IP Address:</label>
             {/* <span className="semiCol">:</span> */}
             <input
@@ -87,7 +103,7 @@ const TallyConfiguration: React.FC<Props> = ({
               onChange={(e) => onChangeVal('ipAddress', e.target.value)}
             />
           </div>
-          <div className="form-group">
+          <div className="form-group automation">
             <label htmlFor="port">Port:</label>
             {/* <span className="semiCol">:</span> */}
             <input
@@ -99,13 +115,14 @@ const TallyConfiguration: React.FC<Props> = ({
             />
           </div>
 
-          <div className="form-group">
+          <div className="form-group automation">
             <label>Sync Type:</label>
             <div className="radio-group">
               <label
+                style={{ width: '206px' }}
                 className={`custom-radio ${
                   config?.syncType === 'Automatic Sync' ? 'select' : ''
-                } disabled-radio`}
+                }`}
               >
                 <input
                   type="radio"
@@ -113,12 +130,12 @@ const TallyConfiguration: React.FC<Props> = ({
                   value="Automatic Sync"
                   checked={config?.syncType === 'Automatic Sync'}
                   onChange={(e) => onChangeVal('syncType', e.target.value)}
-                  disabled
                 />
                 <span className="radio-icon"></span>
                 Automatic Sync
               </label>
               <label
+                style={{ width: '206px' }}
                 className={`custom-radio ${
                   config?.syncType === 'Manual Sync' ? 'select' : ''
                 }`}
@@ -136,7 +153,7 @@ const TallyConfiguration: React.FC<Props> = ({
             </div>
           </div>
 
-          <div className="form-group arrow" style={{ width: '418px' }}>
+          <div className="form-group arrow" style={{ width: '360px' }}>
             <label htmlFor="syncFrequency">Sync Frequency:</label>
             <select
               id="syncFrequency"
@@ -144,11 +161,11 @@ const TallyConfiguration: React.FC<Props> = ({
               onChange={(e) => onChangeVal('frequency', e.target.value)}
               disabled={config?.syncType === 'Manual Sync'}
             >
-              <option value="1">Every 1 Minute</option>
-              <option value="5">Every 5 Minutes</option>
-              <option value="30">Every 30 Minutes</option>
-              <option value="45">Every 45 Minutes</option>
-              <option value="60">Every 60 Minutes</option>
+              <option value="1">Every 1 Hour</option>
+              <option value="3">Every 3 Hours</option>
+              <option value="6">Every 6 Hours</option>
+              <option value="12">Every 12 Hours</option>
+              {/* <option value="12">Every 12 Hours</option> */}
             </select>
           </div>
         </div>
@@ -156,60 +173,456 @@ const TallyConfiguration: React.FC<Props> = ({
       <div className="tallySettingTopSectioon">
         <h3 className="head">Import</h3>
         <div className="tallyDetails">
-          <div className="masterDatesection" style={{borderBottom:0}}>
-            {!productCustomerAlterId && (
-              <div className="form-group">
-                <label htmlFor="startDate">Master Start Date:</label>
-                {/* <span className="semiCol">:</span> */}
-                <DatePicker
-                  selected={masterStartDate}
-                  onChange={(date: Date | null) => {
-                    if (date) {
-                      setMasterStartDate(date);
-                      onChangeVal('startDate', moment(date).format('YYYYMMDD'));
+          <div className="masterDatesection" style={{ borderBottom: 0 }}>
+            <div className="form-group">
+              <div className="checkbox-container">
+                <label className="checkBoxSettings">
+                  <input
+                    className="checkBoxInput"
+                    type="checkbox"
+                    checked={config.isProductMaster}
+                    onChange={(e) =>
+                      onChangeVal('isProductMaster', e.target.checked)
                     }
-                  }}
-                  dateFormat="yyyy-MM-dd"
-                  placeholderText="YYYY-MM-DD"
-                  customInput={<CustomDateInput configKey="startDate" />}
+                  />
+                  Product Data
+                </label>
+              </div>
+              <div className="startDateGap">
+                <label
+                  htmlFor="startDate"
+                  className={`labelStartDate ${
+                    !config.isProductMaster || productHideAlterId
+                      ? 'disabled-field'
+                      : ''
+                  }`}
+                >
+                  Start Date:
+                </label>
+                <div
+                  className={
+                    !config.isProductMaster || productHideAlterId
+                      ? 'disabled-field'
+                      : ''
+                  }
+                >
+                  <DatePicker
+                    selected={productStartDate}
+                    onChange={(date: Date | null) => {
+                      if (date) {
+                        setProductStartDate(date);
+                        onChangeVal(
+                          'productStartDate',
+                          moment(date).format('YYYYMMDD')
+                        );
+                      }
+                    }}
+                    dateFormat="yyyy-MM-dd"
+                    placeholderText="YYYY-MM-DD"
+                    customInput={
+                      <CustomDateInput
+                        configKey="productStartDate"
+                        disabled={!config.isProductMaster || productHideAlterId}
+                      />
+                    }
+                    disabled={!config.isProductMaster || productHideAlterId}
+                  />
+                </div>
+              </div>
+
+              <div className="masterAlter">
+                <label
+                  className={`alterIds ${
+                    !config.isProductMaster ? 'disabled-field' : ''
+                  }`}
+                  htmlFor="productAlterId"
+                >
+                  Alter ID:
+                </label>
+                <input
+                  type="text"
+                  id="productAlterId"
+                  placeholder="Enter"
+                  value={config?.productAlterId}
+                  onChange={(e) =>
+                    onChangeVal('productAlterId', e?.target?.value)
+                  }
+                  disabled={!config.isProductMaster}
+                  className={!config.isProductMaster ? 'disabled-field' : ''}
                 />
               </div>
-            )}
-            {/* {!vouchersAlterId && ( */}
-            {!vouchersAlterId && (
-              <div className="form-group">
-                <label htmlFor="voucherStartDate">Voucher Start Date:</label>
-                <DatePicker
-                  selected={voucherStartDate}
-                  onChange={(date: Date | null) => {
-                    if (date) {
-                      setVoucherStartDate(date);
-                      onChangeVal(
-                        'voucherStartDate',
-                        moment(date).format('YYYYMMDD')
-                      );
+            </div>
+
+            <div className="form-group" style={{ marginLeft: '50px' }}>
+              <div className="checkbox-container">
+                <label
+                  className={`checkBoxSettings ${
+                    !config.isProductMaster ? 'disabled-field' : ''
+                  }`}
+                >
+                  <input
+                    className="checkBoxInput"
+                    type="checkbox"
+                    checked={config.isVoucherProductMaster}
+                    onChange={(e) =>
+                      onChangeVal('isVoucherProductMaster', e.target.checked)
                     }
-                  }}
-                  dateFormat="yyyy-MM-dd"
-                  placeholderText="YYYY-MM-DD"
-                  customInput={<CustomDateInput configKey="voucherStartDate" />}
+                    disabled={!config.isProductMaster}
+                  />
+                  <span>Voucher Products Data</span>{' '}
+                </label>
+              </div>
+
+              <div className="startDateGap">
+                <label
+                  htmlFor="startDate"
+                  className={`labelStartDate ${
+                    !config.isVoucherProductMaster ? 'disabled-field' : ''
+                  }`}
+                >
+                  Start Date:
+                </label>
+                <div
+                  className={
+                    !config.isVoucherProductMaster ? 'disabled-field' : ''
+                  }
+                >
+                  <DatePicker
+                    selected={voucherProductStartDate}
+                    onChange={(date: Date | null) => {
+                      if (date) {
+                        setVoucherProductStartDate(date);
+                        onChangeVal(
+                          'voucherProductStartDate',
+                          moment(date).format('YYYYMMDD')
+                        );
+                      }
+                    }}
+                    dateFormat="yyyy-MM-dd"
+                    placeholderText="YYYY-MM-DD"
+                    customInput={
+                      <CustomDateInput configKey="voucherProductStartDate" />
+                    }
+                    disabled={!config.isVoucherProductMaster}
+                  />
+                </div>
+              </div>
+
+              {/* <div className="masterAlter">
+                <label
+                  className={`alterIds ${
+                    !config.isVoucherProductMaster ? 'disabled-field' : ''
+                  }`}
+                  htmlFor="voucherProductAlterID"
+                >
+                  Alter ID:
+                </label>
+                <input
+                  type="text"
+                  id="voucherProductAlterID"
+                  placeholder="Enter"
+                  value={config?.voucherProductAlterID}
+                  onChange={(e) =>
+                    onChangeVal('voucherProductAlterID', e?.target?.value)
+                  }
+                  disabled={!config.isVoucherProductMaster}
+                  className={
+                    !config.isVoucherProductMaster ? 'disabled-field' : ''
+                  }
+                />
+              </div> */}
+            </div>
+            <div
+              className="line"
+              style={{ marginTop: '30px', marginBottom: '30px' }}
+            ></div>
+
+            <div className="form-group">
+              <div className="checkbox-container">
+                <label className="checkBoxSettings">
+                  <input
+                    className="checkBoxInput"
+                    type="checkbox"
+                    checked={config.isCustomerMaster}
+                    onChange={(e) => {
+                      const isChecked = e.target.checked;
+                      onChangeVal('isCustomerMaster', isChecked);
+                    }}
+                  />
+                  Customer Data
+                </label>
+              </div>
+
+              <div className="startDateGap">
+                <label
+                  className={`labelStartDate ${
+                    !config.isCustomerMaster || customerHideAlterId
+                      ? 'disabled-field'
+                      : ''
+                  }`}
+                  htmlFor="startDate"
+                >
+                  Start Date:
+                </label>
+                <div
+                  className={
+                    !config.isCustomerMaster || customerHideAlterId
+                      ? 'disabled-field'
+                      : ''
+                  }
+                >
+                  <DatePicker
+                    selected={customerStartDate}
+                    onChange={(date: Date | null) => {
+                      if (date) {
+                        setCustomerStartDate(date);
+                        onChangeVal(
+                          'customerStartDate',
+                          moment(date).format('YYYYMMDD')
+                        );
+                      }
+                    }}
+                    dateFormat="yyyy-MM-dd"
+                    placeholderText="YYYY-MM-DD"
+                    customInput={
+                      <CustomDateInput
+                        configKey="customerStartDate"
+                        disabled={
+                          !config.isCustomerMaster || customerHideAlterId
+                        }
+                      />
+                    }
+                    disabled={!config.isCustomerMaster || customerHideAlterId}
+                  />
+                </div>
+              </div>
+
+              <div className="masterAlter">
+                <label
+                  className={`alterIds ${
+                    !config.isCustomerMaster ? 'disabled-field' : ''
+                  }`}
+                  htmlFor="customerAlterId"
+                >
+                  Alter ID:
+                </label>
+                <input
+                  type="text"
+                  id="customerAlterId"
+                  placeholder="Enter"
+                  value={config?.customerAlterId}
+                  onChange={(e) =>
+                    onChangeVal('customerAlterId', e?.target?.value)
+                  }
+                  disabled={!config.isCustomerMaster}
+                  className={!config.isCustomerMaster ? 'disabled-field' : ''}
                 />
               </div>
-            )}
-            <div className="custom-checkbox-group">
+            </div>
+
+            <div className="form-group" style={{ marginLeft: '50px' }}>
+              <div className="checkbox-container">
+                <label
+                  className={`checkBoxSettings ${
+                    !config.isCustomerMaster ? 'disabled-field' : ''
+                  }`}
+                >
+                  <input
+                    className="checkBoxInput"
+                    type="checkbox"
+                    checked={config.isVoucherCustomerMaster}
+                    onChange={(e) =>
+                      onChangeVal('isVoucherCustomerMaster', e.target.checked)
+                    }
+                    disabled={!config.isCustomerMaster}
+                  />
+                  <span>Voucher Customers Data</span>{' '}
+                </label>
+              </div>
+
+              <div className="startDateGap">
+                <label
+                  className={`labelStartDate ${
+                    !config.isVoucherCustomerMaster ? 'disabled-field' : ''
+                  }`}
+                  htmlFor="startDate"
+                >
+                  Start Date:
+                </label>
+                <div
+                  className={
+                    !config.isVoucherCustomerMaster ? 'disabled-field' : ''
+                  }
+                >
+                  <DatePicker
+                    selected={voucherCustomerStartDate}
+                    onChange={(date: Date | null) => {
+                      if (date) {
+                        setVoucherCustomerStartDate(date);
+                        onChangeVal(
+                          'voucherCustomerStartDate',
+                          moment(date).format('YYYYMMDD')
+                        );
+                      }
+                    }}
+                    dateFormat="yyyy-MM-dd"
+                    placeholderText="YYYY-MM-DD"
+                    customInput={
+                      <CustomDateInput
+                        configKey="voucherCustomerStartDate"
+                        disabled={!config.isVoucherCustomerMaster}
+                      />
+                    }
+                  />
+                </div>
+              </div>
+
+              {/* <div className="masterAlter">
+                <label
+                  className={`alterIds ${
+                    !config.isVoucherCustomerMaster ? 'disabled-field' : ''
+                  }`}
+                  htmlFor="voucherCustomerAlterId"
+                >
+                  Alter ID:
+                </label>
+                <input
+                  type="text"
+                  id="voucherCustomerAlterId"
+                  placeholder="Enter"
+                  value={config?.voucherCustomerAlterId}
+                  onChange={(e) =>
+                    onChangeVal('voucherCustomerAlterId', e?.target?.value)
+                  }
+                  disabled={!config.isVoucherCustomerMaster}
+                  className={
+                    !config.isVoucherCustomerMaster ? 'disabled-field' : ''
+                  }
+                />
+              </div> */}
+            </div>
+            <div
+              className="line"
+              style={{ marginTop: '30px', marginBottom: '30px' }}
+            ></div>
+            <div className="form-group">
+              <div
+                className="checkbox-container"
+                style={{ alignItems: 'center', marginLeft: 0 }}
+              >
+                <label className="checkBoxSettings">
+                  <input
+                    className="checkBoxInput"
+                    type="checkbox"
+                    checked={config.isSyncVoucher}
+                    onChange={(e) =>
+                      onChangeVal('isSyncVoucher', e.target.checked)
+                    }
+                  />
+                  Voucher Data
+                </label>
+              </div>
+
+              <div className="startDateGap">
+                <label
+                  className={`labelStartDate ${
+                    !config.isSyncVoucher || vouchersAlterId
+                      ? 'disabled-field'
+                      : ''
+                  }`}
+                  htmlFor="voucherStartDate"
+                >
+                  Start Date:
+                </label>
+                <div
+                  className={
+                    !config.isSyncVoucher || vouchersAlterId
+                      ? 'disabled-field'
+                      : ''
+                  }
+                >
+                  <DatePicker
+                    selected={voucherStartDate}
+                    onChange={(date: Date | null) => {
+                      if (date) {
+                        setVoucherStartDate(date);
+                        onChangeVal(
+                          'voucherStartDate',
+                          moment(date).format('YYYYMMDD')
+                        );
+                      }
+                    }}
+                    dateFormat="yyyy-MM-dd"
+                    placeholderText="YYYY-MM-DD"
+                    customInput={
+                      <CustomDateInput
+                        configKey="voucherStartDate"
+                        disabled={!config.isSyncVoucher || vouchersAlterId}
+                      />
+                    }
+                    disabled={!config.isSyncVoucher || vouchersAlterId}
+                  />
+                </div>
+              </div>
+
+              <div className="masterAlter">
+                <label
+                  className={`alterIds ${
+                    !config.isSyncVoucher ? 'disabled-field' : ''
+                  }`}
+                  htmlFor="voucherAlterId"
+                >
+                  Alter ID:
+                </label>
+                <input
+                  type="text"
+                  id="voucherAlterId"
+                  placeholder="Enter"
+                  value={config?.voucherAlterId}
+                  onChange={(e) =>
+                    onChangeVal('voucherAlterId', e?.target?.value)
+                  }
+                  disabled={!config.isSyncVoucher}
+                  className={!config.isSyncVoucher ? 'disabled-field' : ''}
+                />
+              </div>
+            </div>
+
+            {/* <div className="custom-checkbox-group">
               <label>Data:</label>
-              {/* <span className="semiCol">:</span> */}
+              <span className="semiCol">:</span>
               <div className="checkbox-container">
                 <label>
                   <input
                     type="checkbox"
-                    checked={config.isSyncMaster}
+                    checked={config.isProductMaster}
                     onChange={(e) =>
-                      onChangeVal('isSyncMaster', e.target.checked)
+                      onChangeVal('isProductMaster', e.target.checked)
                     }
                   />
-                  Master Data
+                  Product Data
                 </label>
+                <label>
+                  <input
+                    type="checkbox"
+                    checked={config.isCustomerMaster}
+                    onChange={(e) => {
+                      onChangeVal('isCustomerMaster', e.target.checked);
+                    }}
+                  />
+                  Customer Data
+                </label>
+                <label>
+                  <input
+                    type="checkbox"
+                    checked={config.isVoucherCustomerMaster}
+                    onChange={(e) => {
+                      onChangeVal('isVoucherCustomerMaster', e.target.checked);
+                    }}
+                  />
+                  Voucher Customers Data
+                </label>
+
                 <label>
                   <input
                     type="checkbox"
@@ -221,32 +634,68 @@ const TallyConfiguration: React.FC<Props> = ({
                   Voucher Data
                 </label>
               </div>
-            </div>
-            {/* )} */}
+            </div> */}
             <div>
-              <div className="form-group">
-                <label htmlFor="masterAlterId">Master Alter ID:</label>
+              {/* <div className="form-group">
+                <label htmlFor="masterAlterId">Product Alter ID:</label>
                 <input
                   type="text"
-                  id="masterAlterId"
+                  id="productAlterId"
                   placeholder="Enter"
-                  value={masterAlterId}
-                  onChange={handleMasterAlterIdChange}
+                  value={config?.productAlterId}
+                  onChange={(e) => {
+                    onChangeVal('productAlterId', e?.target?.value);
+                  }}
                 />
-              </div>
+              </div> */}
+              {/* <div className="form-group">
+                <label htmlFor="masterAlterId">Customer Alter ID:</label>
+                <input
+                  type="text"
+                  id="customerAlterId"
+                  placeholder="Enter"
+                  value={config?.customerAlterId}
+                  onChange={(e) => {
+                    onChangeVal('customerAlterId', e?.target?.value);
+                  }}
+                />
+              </div> */}
 
-              <div className="form-group">
+              {/* <div className="form-group">
                 <label htmlFor="voucherAlterId">Voucher Alter ID:</label>
                 <input
                   type="text"
                   id="voucherAlterId"
                   placeholder="Enter"
-                  value={voucherAlterId}
-                  onChange={handleVoucherAlterIdChange}
+                  value={config?.voucherAlterId}
+                  onChange={(e) => {
+                    onChangeVal('voucherAlterId', e?.target?.value);
+                  }}
                 />
-              </div>
+              </div> */}
 
-              <div className="form-group">
+              {/* <div className="form-group">
+                <label htmlFor="voucherCustomerAlterId">
+                  Vouchers Customers Alter ID:
+                </label>
+                <input
+                  type="text"
+                  id="voucherCustomerAlterId"
+                  placeholder="Enter"
+                  value={config?.voucherCustomerAlterId}
+                  onChange={(e) => {
+                    onChangeVal('voucherCustomerAlterId', e?.target?.value);
+                  }}
+                />
+              </div> */}
+              <div
+                className="line"
+                style={{ marginTop: '30px', marginBottom: '30px' }}
+              ></div>
+              <div
+                className="form-group batchSize"
+                style={{ marginTop: '30px' }}
+              >
                 <label htmlFor="batchSize">Batch Size:</label>
                 {/* <span className="semiCol">:</span> */}
                 <div>
@@ -293,40 +742,60 @@ const TallyConfiguration: React.FC<Props> = ({
       <div className="tallySettingTopSectioon">
         <h3 className="head">Export</h3>
         <div className="tallyDetails">
-          <div className="form-group">
-            <label htmlFor="salesOrderDate">Sales Order Date:</label>
-            {/* <span className="semiCol">:</span> */}
-            <DatePicker
-              selected={salesOrderDate}
-              onChange={(date: Date | null) => {
-                if (date) {
-                  const selectedDate = moment(date);
-                  setSalesOrderDate(date);
-                  onChangeVal(
-                    'salesOrderDate',
-                    selectedDate.format('YYYY-MM-DD HH:mm:ss.SSS')
-                  );
-                }
-              }}
-              showTimeSelect
-              timeFormat="HH:mm:ss"
-              timeIntervals={1}
-              dateFormat="yyyy-MM-dd HH:mm:ss.SSS"
-              placeholderText="YYYY-MM-DD HH:mm:ss.SSS"
-              customInput={
-                <CustomDateInput
-                  displayValue={
-                    salesOrderDate
-                      ? moment(salesOrderDate).format('YYYY-MM-DD HH:mm:ss.SSS')
-                      : latestAuditLogDate
+          <div className="form-group Export">
+            <div className="salesOrder">
+              {/* <label htmlFor="isSalesOrder">Data:</label> */}
+              {/* <span className="semiCol">:</span> */}
+              <input
+                style={{ width: '14px' }}
+                type="checkbox"
+                id="isSalesOrder"
+                checked={config?.isSalesOrder}
+                onChange={(e) => onChangeVal('isSalesOrder', e.target.checked)}
+              />
+              <span style={{ fontSize: '14px' }}>Sales Order</span>
+            </div>
+            <div className="datePicker">
+              <label htmlFor="salesOrderDate">Order Date:</label>
+              {/* <span className="semiCol">:</span> */}
+              <DatePicker
+                selected={salesOrderDate}
+                onChange={(date: Date | null) => {
+                  if (date) {
+                    const selectedDate = moment(date);
+                    setSalesOrderDate(date);
+                    onChangeVal(
+                      'salesOrderDate',
+                      selectedDate.format('YYYY-MM-DD HH:mm:ss.SSS')
+                    );
                   }
-                />
-              }
-            />
+                }}
+                showTimeSelect
+                timeFormat="HH:mm:ss"
+                timeIntervals={1}
+                dateFormat="yyyy-MM-dd HH:mm:ss.SSS"
+                placeholderText="YYYY-MM-DD HH:mm:ss.SSS"
+                customInput={
+                  <CustomDateInput
+                    displayValue={
+                      salesOrderDate
+                        ? moment(salesOrderDate).format(
+                            'YYYY-MM-DD HH:mm:ss.SSS'
+                          )
+                        : latestAuditLogDate
+                        ? moment(latestAuditLogDate).format(
+                            'YYYY-MM-DD HH:mm:ss.SSS'
+                          )
+                        : ''
+                    }
+                  />
+                }
+              />
+            </div>
           </div>
-          <div className="form-group">
+          {/* <div className="form-group">
             <label htmlFor="isSalesOrder">Data:</label>
-            {/* <span className="semiCol">:</span> */}
+            <span className="semiCol">:</span>
             <input
               style={{ width: '14px' }}
               type="checkbox"
@@ -335,7 +804,7 @@ const TallyConfiguration: React.FC<Props> = ({
               onChange={(e) => onChangeVal('isSalesOrder', e.target.checked)}
             />
             <span style={{ fontSize: '14px' }}>Sales Order</span>
-          </div>
+          </div> */}
         </div>
       </div>
       <div className="savebutton">

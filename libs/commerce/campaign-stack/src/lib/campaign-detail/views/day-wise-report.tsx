@@ -33,9 +33,8 @@ interface DayWiseReportProps {
 export const DayWiseReport: React.FC<DayWiseReportProps> = ({
   data,
   isDataLoading,
-  isDataEmpty
+  isDataEmpty,
 }) => {
-
   const renderYAxisTick = (value: number) => {
     return getCalculatedAmount(value?.toString());
   };
@@ -106,14 +105,14 @@ export const DayWiseReport: React.FC<DayWiseReportProps> = ({
         ...globalStyles.flexColAlCenterJcCenter,
       }}
     >
-          <img
+      <img
         src={SHARED_PNGS.NoDataGraph}
-        style={{ height: 100, ...globalStyles.mB10 }}
+        style={{ height: 88, ...globalStyles.mB10 }}
       />
-      <GetString text="No data to show" />
+      <GetString text="No data to show" style={{ ...globalStyles.mL16 }} />
     </div>
   ) : (
-    <ResponsiveContainer width="100%" height="90%" maxHeight={280}>
+    <ResponsiveContainer width="100%" height="90%" maxHeight={280}  >
       <ComposedChart
         data={data}
         barSize={20}

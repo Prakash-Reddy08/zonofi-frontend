@@ -23,6 +23,7 @@ export interface Buyer {
   phone: string;
   customerCode?: string;
   userId?: string;
+  inviteType?: string;
 }
 
 export interface WAConfig {

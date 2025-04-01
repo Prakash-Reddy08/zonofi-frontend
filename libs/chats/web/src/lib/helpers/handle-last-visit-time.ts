@@ -17,14 +17,17 @@ export const useHandleLastVisitTime = () => {
   );
 
   const updateLastVisitForChannels = useCallback(() => {
-    if (isPathChanged && previousChannel.current !== currentChannel) {
+    if (
+      previousPath.current !== location.pathname &&
+      previousChannel.current !== currentChannel
+    ) {
       updateLastVisitTimetoken(pubnub, previousChannel.current);
       updateLastVisitTimetoken(pubnub, currentChannel);
     }
 
     previousPath.current = location.pathname;
     previousChannel.current = currentChannel;
-  }, [currentChannel, isPathChanged, location.pathname, pubnub]);
+  }, [currentChannel, location.pathname, pubnub]);
 
   useEffect(() => {
     updateLastVisitForChannels();

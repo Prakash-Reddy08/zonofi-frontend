@@ -34,6 +34,7 @@ export const usePriceListSearch = () => {
   );
   const savedProductIds = useAppSelector(getSavedProductIds);
   const workspaceId = useAppSelector(getWorkspaceId);
+  const categoryList = [];
   const loggedInUser = useGetLoggedInUserType();
   const isProductEditable =
     useGetIsUserPermitted(['product_write']) && loggedInUser !== 'distributor';

@@ -41,9 +41,7 @@ export const MmemberViewInfoScreen: React.FC<
     customerSelected,
     memberSelected,
     channelRole,
-  } =
-    //@ts-ignore
-    route.params?.data;
+  } = route.params?.data ?? {};
 
   const [showAll, setShowAll] = useState(false);
   const [loadingUserId, setLoadingUserId] = useState<string | null>(null);

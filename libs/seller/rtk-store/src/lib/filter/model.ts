@@ -299,6 +299,7 @@ export enum MobileSiftScreen {
   CAMPAIGN_CUSTOMERS = 'Campaign Customers',
   CAMPAIGN_PRODUCTS = 'Campaign Products',
   CUSTOMERS = 'Customers',
+  DAYBOOK = 'Daybook',
 }
 
 export enum BooleanFilterKeys {

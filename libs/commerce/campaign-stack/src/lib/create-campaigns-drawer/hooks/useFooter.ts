@@ -35,15 +35,30 @@ export const useFooter = (props: FooterProps) => {
       case 'Details':
         return (
           _.isEmpty(error) &&
-          ((!_.isEmpty(fileData?.uri) &&
-            campaignData?.productView === 'LIST') ||
-            campaignData?.productView === 'GALLERY') &&
+          (
+            ((!_.isEmpty(fileData?.uri) && campaignData?.productView === 'LIST')) ||
+          campaignData?.productView === 'GALLERY' ||
+          (!_.isEmpty(fileData?.uri) &&
+          campaignData.productView === 'CUSTOM' &&
+          (campaignData.headerDetails?.campaignHeaderFormat === 'IMAGE' ||
+          campaignData.headerDetails?.campaignHeaderFormat === 'VIDEO' ||
+          campaignData.headerDetails?.campaignHeaderFormat === 'DOCUMENT' 
+          )
+          ) ||
+          (
+            campaignData.productView === 'CUSTOM' &&
+            campaignData.headerDetails?.campaignHeaderFormat === 'TEXT' &&
+            !_.isEmpty(campaignData.headerDetails?.headerText)
+          ) ||
+           _.isEmpty(campaignData.headerDetails?.campaignHeaderFormat)
+        ) &&
           ((campaignData?.whatsAddEnabled &&
             !_.isEmpty(campaignData?.postId) &&
             !_.isEmpty(campaignData?.AddId)) ||
             campaignData?.whatsAddEnabled === false) &&
           !_.isEmpty(campaignData?.campaignName) &&
-          campaignData?.messages?.every((x) => !_.isEmpty(x?.value))
+          (campaignData?.productView === 'CUSTOM' ||
+            campaignData?.messages?.every((x) => !_.isEmpty(x?.value)))
         );
       case 'Products':
         return !isEmpty(productsIds);
@@ -64,17 +79,29 @@ export const useFooter = (props: FooterProps) => {
   const isSaveDisabled =
     actionType === CampaignActionType.CAMPAIGN_EDIT
       ? _.isEmpty(campaignData?.campaignName) ||
-        _.isEmpty(campaignData?.campaignDescription) ||
         (campaignData?.scheduleEnable &&
           (_.isEmpty(campaignData?.startDate) ||
-            _.isEmpty(campaignData?.startTime)))  ||
+            _.isEmpty(campaignData?.startTime))) ||
         campaignData?.messages?.some((x) => _.isEmpty(x?.value)) ||
         (campaignData?.whatsAddEnabled
           ? _.isEmpty(campaignData?.postId) || _.isEmpty(campaignData?.AddId)
           : false) ||
         (_.isEmpty(fileData?.uri) &&
           _.isEmpty(campaignData.imageUri) &&
-          campaignData.productView === 'LIST')
+          campaignData.productView === 'LIST') ||
+        (_.isEmpty(fileData?.uri) &&
+          _.isEmpty(campaignData.imageUri) &&
+          campaignData.productView === 'CUSTOM' &&
+          (campaignData.headerDetails?.campaignHeaderFormat === 'IMAGE' ||
+          campaignData.headerDetails?.campaignHeaderFormat === 'VIDEO' ||
+          campaignData.headerDetails?.campaignHeaderFormat === 'DOCUMENT' 
+          )
+        ) ||
+        (
+          campaignData.productView === 'CUSTOM' &&
+          campaignData.headerDetails?.campaignHeaderFormat === 'TEXT' &&
+          _.isEmpty(campaignData.headerDetails?.headerText)
+        )  
       : false;
 
   return {

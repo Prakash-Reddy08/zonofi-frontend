@@ -15,9 +15,9 @@ export const customerPaymentsConfig: Record<
   paymentDate: {
     name: 'Payment Date',
   },
-  typeOfPayment: {
-    name: 'Type Of Payment',
-  },
+  // typeOfPayment: {
+  //   name: 'Type Of Payment',
+  // },
   amount: {
     name: 'Amount',
     sortField: 'amount',

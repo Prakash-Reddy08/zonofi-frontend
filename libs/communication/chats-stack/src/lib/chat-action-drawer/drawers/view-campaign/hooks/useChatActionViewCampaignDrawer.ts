@@ -39,7 +39,7 @@ export const useChatActionViewCampaignDrawer = ({
     CampaignActionType.CREATE_CAMPAIGN
   );
   const [isDetailsUpdated, setIsDetailsUpdated] = useState(false);
-  const [selectedTab, setSelectedTab] = useState('Customers');
+  const [selectedTab, setSelectedTab] = useState('Analytics');
   const [recentAddedCustomerIds, setRecentAddedCustomerIds] = useState<
     string[]
   >([]);
@@ -57,17 +57,6 @@ export const useChatActionViewCampaignDrawer = ({
   const [publishCampaign, publishCampaignResponse] =
     usePublishCampaignMutation();
 
-  const tabs = [
-    {
-      tabName: 'Customers',
-      tabIcon: SHARED_SVGS.CustomersIcon,
-    },
-    {
-      tabName: 'Products',
-      tabIcon: SHARED_SVGS.ProductIcon,
-    },
-  ];
-  
 
   const setDateSelectionRange = (val: { startDate: Date; endDate: Date }) => {
     dispatch(
@@ -148,7 +137,6 @@ export const useChatActionViewCampaignDrawer = ({
     setActionType,
     selectedTab,
     setSelectedTab,
-    tabs,
     recentAddedCustomerIds,
     setRecentAddedCustomerIds,
     recentAddedProductIds,

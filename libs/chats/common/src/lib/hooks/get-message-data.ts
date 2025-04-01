@@ -36,7 +36,7 @@ import { useGetMessageActionsMap } from './get-message-actions';
 import { MessageVariant, useMessageListCore } from '../components';
 import { useGetCurrentChannelData } from './get-current-channel-data';
 import { useEffect, useRef } from 'react';
-import { useSetMessageStatus } from './set-message-status';
+// import { useSetMessageStatus } from './set-message-status';
 import { TemplateKeys, ThreadInfo } from '../types';
 
 const getMessageVariant = (
@@ -165,11 +165,11 @@ export const useGetMessageData = (
   const repliedForMessageData = message?.replyData;
   const { msgActions, actionsLoading, messageTag } =
     useGetMessageActionsMap(envelope);
-  const { setMessageSeen } = useSetMessageStatus();
+  // const { setMessageSeen } = useSetMessageStatus();
 
-  useEffect(() => {
-    setMessageSeen(envelope, channelId);
-  }, []);
+  // useEffect(() => {
+  //   setMessageSeen(envelope, channelId);
+  // }, []);
 
   const {
     id: userId = '',

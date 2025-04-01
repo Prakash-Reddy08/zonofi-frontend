@@ -2,14 +2,17 @@ import React, { useContext, useState, useEffect, useRef } from 'react';
 import Select from '@mui/material/Select';
 import MenuItem from '@mui/material/MenuItem';
 import Icon from 'react-native-easy-icon';
-import { InputAdornment, ListItemText } from '@mui/material';
+import { InputAdornment, ListItemText, SxProps } from '@mui/material';
 import './zo-select.scss';
 import { Avatar, SHARED_SVGS, ThemeContext } from '@zonofi/shared';
 import { convertCamelCaseToRegularCase } from '@zonofi/common';
 import _ from 'lodash';
+import { Theme } from '@mui/system';
 
 export interface option {
   label: string;
+  icon?: any;
+  subValue?: string;
   value: string;
 }
 interface SingleSelectProps {
@@ -81,6 +84,8 @@ interface SingleSelectProps {
    */
   limitTag?: number;
 
+  customMenuItemStyles?: SxProps<Theme> | undefined;
+
   onFocus?: (
     e: React.FocusEvent<HTMLInputElement | HTMLTextAreaElement, Element>
   ) => any;
@@ -88,6 +93,11 @@ interface SingleSelectProps {
   focusInput?: boolean;
   startAdornment?: React.JSX.Element;
   selectInputStyle?: React.CSSProperties;
+  optionInputStyle?: React.CSSProperties;
+  menuInputStyle?: React.CSSProperties;
+  onlySelect?: boolean;
+  fontSize?: number;
+  renderValue?: (selected: string) => React.JSX.Element;
 }
 
 const uncheckedIcon = (
@@ -178,6 +188,8 @@ export function ZoSelect(props: SingleSelectProps) {
     focusInput,
     startAdornment = null,
     customZoContainerStyle,
+    customMenuItemStyles,
+    renderValue,
   } = props;
   const { theme } = useContext(ThemeContext);
   const [borderColor, setBorderColor] = useState('#626F86');
@@ -255,24 +267,30 @@ export function ZoSelect(props: SingleSelectProps) {
         // renderValue={(selected) => {
         //     return selected || placeholder;
         // }}
-        renderValue={(selected) => {
-          if (!selected) {
-            return (
-              <span style={{ color: '#bfbfbf', fontSize: '16px' }}>
-                {placeholder}
-              </span>
-            );
-          }
-          return (
-            <span style={{ color: '#8C8C8C', fontSize: '16px' }}>
-              {selected}
-            </span>
-          );
-        }}
+        renderValue={
+          renderValue
+            ? renderValue
+            : (selected) => {
+                if (!selected) {
+                  return (
+                    <span style={{ color: '#bfbfbf', fontSize: '16px' }}>
+                      {placeholder}
+                    </span>
+                  );
+                }
+                return (
+                  <span style={{ color: '#8C8C8C', fontSize: '16px' }}>
+                    {selected}
+                  </span>
+                );
+              }
+        }
         displayEmpty
         onOpen={handleOpen} // Trigger open state
         onClose={handleClose} // Trigger close state
-        IconComponent={() => <ArrowIcon isOpen={open} />}
+        IconComponent={() =>
+          endAdornment ? endAdornment : <ArrowIcon isOpen={open} />
+        }
         className="custom-select font-regular"
         sx={{
           '& .MuiSelect-select': {
@@ -291,23 +309,123 @@ export function ZoSelect(props: SingleSelectProps) {
       >
         {options.map((option) => {
           return (
-            <MenuItem key={option.value} value={option.value}>
+            <MenuItem
+              key={option.value}
+              value={option.value}
+              sx={{
+                '& .option-container': {
+                  display: 'flex',
+                  justifyContent: 'space-between',
+                  gap: '12px',
+                  boxSizing: 'border-box',
+                },
+                ...customMenuItemStyles,
+                // '&.Mui-selected': { backgroundColor: '#EBF6FD' },
+              }}
+            >
               <div className="option-container">
-                <span>
+                <span
+                  style={
+                    option?.icon
+                      ? {
+                          display: 'flex',
+                          justifyContent: 'center',
+                          width: '28px',
+                          alignItems: 'flex-start',
+                        }
+                      : {}
+                  }
+                >
                   {showAvatar &&
                     (setAvatar || (
                       <Avatar cfa={true} title={option.label} size={24} />
                     ))}
+                  {option?.icon && (
+                    // <div
+                    //   style={{
+                    //     display: 'flex',
+                    //     alignItems: 'flex-start',
+                    //     height: '100%',
+                    //     justifyContent: 'center',
+                    //   }}
+                    // >
+                    //   <img
+                    //     src={option?.icon}
+                    //     alt="list-item"
+                    //     width={20}
+                    //     height={20}
+                    //   />
+                    // </div>
+                    <div
+                      style={{
+                        display: 'flex',
+                        alignItems: 'flex-start',
+                        height: '100%',
+                        width: '52px',
+                        justifyContent: 'flex-start',
+                      }}
+                    >
+                      <option.icon width={20} height={20} />
+                    </div>
+                  )}
                 </span>
-                <ListItemText
-                  disableTypography
-                  primary={
-                    option.label?.includes('_')
-                      ? convertCamelCaseToRegularCase(option.label)
-                      : option.label
-                  }
-                  className="list-item-text"
-                />
+                {option?.subValue ? (
+                  <div
+                    style={{
+                      display: 'flex',
+                      flexDirection: 'column',
+                      flex: 1,
+                      gap: '2px',
+                      alignItems: 'flex-start',
+                    }}
+                  >
+                    <span
+                      className="font-regular"
+                      style={{ fontSize: '14px', lineHeight: '20px' }}
+                    >
+                      {option?.value}
+                    </span>
+                    <span
+                      className="font-regular"
+                      style={{
+                        fontSize: '12px',
+                        lineHeight: '16px',
+                        color: '#595959',
+                      }}
+                    >
+                      {option?.subValue}
+                    </span>
+                    {/* <ListItemText
+                      disableTypography
+                      primary={
+                        option.label?.includes('_')
+                          ? convertCamelCaseToRegularCase(option.label)
+                          : option.label
+                      }
+                      secondary={option?.subValue}
+                      className="list-item-text"
+                    /> */}
+                    {/* <ListItemText
+                      disableTypography
+                      primary={
+                        option.label?.includes('_')
+                          ? convertCamelCaseToRegularCase(option.label)
+                          : option.label
+                      }
+                      className="list-item-text"
+                    /> */}
+                  </div>
+                ) : (
+                  <ListItemText
+                    disableTypography
+                    primary={
+                      option.label?.includes('_')
+                        ? convertCamelCaseToRegularCase(option.label)
+                        : option.label
+                    }
+                    className="list-item-text"
+                  />
+                )}
               </div>
             </MenuItem>
           );

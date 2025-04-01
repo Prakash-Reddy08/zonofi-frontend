@@ -39,8 +39,8 @@ export const CustomerUploadFooter: React.FC<CustomerUploadFooterProps> = ({
             'Select a column from file and select a column of ZoTok to map the customer data'
           }
           fontColor="#fff"
-          fontSize="12px"
-          style={{ ...globalStyles.mT10 }}
+          fontSize="14px"
+        
         />
         <div
           style={{
@@ -64,7 +64,6 @@ export const CustomerUploadFooter: React.FC<CustomerUploadFooterProps> = ({
             required={true}
             disabled={false}
             customInputStyle={{
-              marginBottom: '16px',
               backgroundColor: '#fff',
               minWidth: '232px',
               maxWidth: '232px',
@@ -125,7 +124,7 @@ export const CustomerUploadFooter: React.FC<CustomerUploadFooterProps> = ({
             required={true}
             disabled={false}
             customInputStyle={{
-              marginBottom: '16px',
+             
               backgroundColor: '#fff',
               minWidth: '232px',
               maxWidth: '232px',
@@ -172,7 +171,7 @@ export const CustomerUploadFooter: React.FC<CustomerUploadFooterProps> = ({
           loadingText: 'Mapping Customers...'
         }}
         buttonStyles={{
-          ...globalStyles.mT20
+          ...globalStyles.mT30
         }}
         showArrow={true}
       />
