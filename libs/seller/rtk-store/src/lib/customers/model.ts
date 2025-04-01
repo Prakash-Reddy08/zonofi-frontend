@@ -939,13 +939,13 @@ export interface CustomerDetailsData {
 }
 
 export interface CreateCustomerRequest {
-  senderWorkspaceId?: string;
   phone: string;
+  customerDetails: CreateCustomerDetails;
+  senderWorkspaceId?: string;
   phone2?: string;
   companyCode?: string;
   priceListCriteria?: string;
   isActive?: string;
-  customerDetails: CreateCustomerDetails;
   cfa?: CreateCustomerCfa[];
   location?: number[];
   priceListCode?: string;
@@ -957,6 +957,8 @@ export interface CreateCusomerBlukRequest {
 }
 
 export interface CreateCustomerDetails {
+  name: string;
+  companyName: string;
   telephone?: string;
   email?: string;
   inviteId?: string;
@@ -968,8 +970,6 @@ export interface CreateCustomerDetails {
   grossCreditLimit?: number;
   creditLimitPeriod?: number;
   shippingAddress?: CreateCustomerShippingAddress;
-  name: string;
-  companyName: string;
   physicalAddress?: CreateCustomerPhysicalAddress;
   postalCode?: string;
   stateCode?: string;
@@ -1156,12 +1156,6 @@ export interface NewCustomerData {
   contactName: string | null;
   mobile: string | null;
   customerCode: string | null;
-}
-
-export interface NewCreateCustomerRequest {
-  senderWorkspaceId: string;
-  phone: string;
-  customerDetails: NewCustomerDetails;
 }
 
 export interface NewCustomerDetails {

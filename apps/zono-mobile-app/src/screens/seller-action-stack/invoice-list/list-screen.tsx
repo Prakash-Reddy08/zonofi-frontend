@@ -60,7 +60,7 @@ export const ListScreen: FC<SellerActionStackNavProps<'ListScreen'>> = ({
     if (type === Strings.INVOICE) {
       return (
         <PaymentInvoiceView
-          screen="invoice"
+          screen={'payment'}
           onTotalInvoicesUpdate={setTotalItems}
           shimmerHeight={ACTUAL_HEIGHT * 0.2}
         />
@@ -99,9 +99,7 @@ export const ListScreen: FC<SellerActionStackNavProps<'ListScreen'>> = ({
       <View
         style={[
           globalStyles.pV13,
-          {
-            backgroundColor: colors['lightTheme'].white,
-          },
+          { backgroundColor: colors['lightTheme'].white },
           globalStyles.mB10,
         ]}
       >
