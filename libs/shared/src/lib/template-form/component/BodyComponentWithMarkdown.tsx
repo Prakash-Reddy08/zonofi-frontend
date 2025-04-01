@@ -20,7 +20,10 @@ const variableOptions = [
   { name: 'Customer Firm Name', value: 'customer_firm_name' },
   { name: 'Seller Firm Name', value: 'seller_firm_name' },
   { name: 'Seller Waba Number', value: 'seller_waba_number' },
-  { name: 'Seller WABA No Wa Me link', value: 'seller_waba_number_wa_me_link' },
+  {
+    name: 'Seller WABA Number Wa Me link',
+    value: 'seller_waba_number_wa_me_link',
+  },
   { name: 'Campaign Name', value: 'campaign_name' },
   { name: 'Custom', value: 'custom' },
 ];
