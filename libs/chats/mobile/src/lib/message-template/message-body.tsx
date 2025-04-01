@@ -9,7 +9,7 @@ import { Text } from '../text';
 
 export const MessageBody: React.FC<MessageBodyProps> = ({ text }) => {
   if (text.length === 0) return null;
-  const parts = (text || '')?.split(/(\*.*?\*)/g) || [];
+  const parts = (text || '')?.split(/(\*.*?\*|_.*?_)/g) || [];
 
   return (
     <Text style={[styles.body]}>
@@ -17,6 +17,15 @@ export const MessageBody: React.FC<MessageBodyProps> = ({ text }) => {
         if (part.startsWith('*') && part.endsWith('*')) {
           return (
             <Text key={index} style={chatStyles.fontSemiBold14Primary}>
+              {renderTextWithLinks(part.slice(1, -1))}
+            </Text>
+          );
+        } else if (part.startsWith('_') && part.endsWith('_')) {
+          return (
+            <Text
+              key={index}
+              style={[chatStyles.fontRegular14Primary, { fontStyle: 'italic' }]}
+            >
               {renderTextWithLinks(part.slice(1, -1))}
             </Text>
           );

@@ -230,36 +230,6 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
           />
         </div>
 
-        {campaignData.productView === 'CUSTOM' &&
-          campaignData.headerDetails?.campaignHeaderFormat === 'TEXT' ? (
-          <div className="campaign-form-card">
-            <ZoInputText
-              name="header"
-              title="header"
-              value={campaignData.headerDetails.headerText}
-              inputFieldProps={{
-                name: 'header',
-                value: campaignData.headerDetails.headerText,
-                onChange: (e) =>
-                  onChange('headerDetails', {
-                    ...campaignData.headerDetails,
-                    headerText: e.target.value,
-                  }),
-                type: 'text',
-              }}
-              required={true}
-              onFocus={() => { }}
-              onBlur={() => { }}
-              customZoInputContinaerTitle={{
-                paddingBottom: 8,
-                fontWeight: 500,
-                lineHeight: '20px',
-                fontFamily: 'Segoe-UI-SemiBold',
-              }}
-            />
-          </div>
-        ) : null}
-
         {(campaignData.productView === 'LIST' ||
           (campaignData.productView === 'CUSTOM' &&
             campaignData.headerDetails?.campaignHeaderFormat ===
@@ -302,31 +272,6 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
                 />
               );
             })}
-          </div>
-        ) : null}
-
-        {campaignData?.isfooterIncludes ? (
-          <div className="campaign-form-card">
-            <ZoInputText
-              name="footer"
-              title="footer"
-              value={campaignData.footerText}
-              inputFieldProps={{
-                name: 'footer',
-                value: campaignData.footerText,
-                onChange: (e) => onChange('footerText', e.target.value),
-                type: 'text',
-              }}
-              required={true}
-              onFocus={() => { }}
-              onBlur={() => { }}
-              customZoInputContinaerTitle={{
-                paddingBottom: 8,
-                fontWeight: 500,
-                lineHeight: '20px',
-                fontFamily: 'Segoe-UI-SemiBold',
-              }}
-            />
           </div>
         ) : null}
 

@@ -50,7 +50,7 @@ export const AddUpiIdDrawerBody: React.FC<AddUpiIdDrawerBodyProps> = ({
             </div>
             {!addUpiIdsErrors?.qrCodeImage?.success && (
               <div className="add-upi-id-drawer-body-content-upl-error primary-font-regular">
-                <img src={SHARED_SVGS.InputInfoError} alt="" width={18}/>
+                <img src={SHARED_SVGS.InputInfoError} alt="" width={18} />
                 <span className="add-upi-id-drawer-body-content-upl-error-text primary-font-regular">
                   {addUpiIdsErrors?.qrCodeImage?.error}
                 </span>

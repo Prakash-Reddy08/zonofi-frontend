@@ -107,6 +107,8 @@ export const AddBankDetailsDrawerBody: React.FC<
         paymentReminderClick={paymentReminderClick}
         addBankDetailsData={addBankDetailsData}
         addUpiIdsData={addUpiIdsData}
+        addBankDetailsErrors={addBankDetailsErrors}
+        addUpiIdsErrors={addUpiIdsErrors}
       />
       <AddBankAccountDrawerBodyCfa
         cfaOptions={cfaOptions}

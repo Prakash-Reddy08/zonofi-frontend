@@ -28,15 +28,25 @@ export const PaymentProof: React.FC<PaymentProofProps> = ({
           <div className="payment-proof-body-image-container">
             <TransformWrapper
               initialScale={1}
-              initialPositionX={200}
-              initialPositionY={100}
+              initialPositionX={0}
+              initialPositionY={0}
             >
               {({ zoomIn, zoomOut, resetTransform, ...rest }) => (
                 <React.Fragment>
                   <TransformComponent
-                    contentStyle={{ display: 'flex', justifyContent: 'center' }}
+                    contentStyle={{
+                      display: 'flex',
+                      justifyContent: 'center',
+                      alignItems: 'center',
+                      width: '100%',
+                      height: '100%',
+                    }}
                   >
-                    <img src={formData?.url} alt="" />
+                    <img
+                      src={formData?.url}
+                      alt=""
+                      className="payment-proof-body-image-container-image"
+                    />
                   </TransformComponent>
                   <div className="payment-proof-body-image-container-zoom-options">
                     {/* <span className="payment-proof-body-image-container-zoom-options-fileName primary-font-regular">
