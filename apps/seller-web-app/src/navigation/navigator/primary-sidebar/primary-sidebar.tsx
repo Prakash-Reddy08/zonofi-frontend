@@ -10,6 +10,7 @@ import { Environment } from '@zonofi/shared';
 import './primary-sidebar.css';
 import { useGetLoggedInUserType } from '@zonofi/seller-rtk-store';
 import { getConfigValue } from '@zonofi/common';
+import { ChecklistDrawer } from '../checklist-drawer-sidebar/checklist-drawer';
 
 interface PrimarySideBarProps {
   leftSidebarTourRefs: DtTourSidebarLeftRefs;
@@ -35,11 +36,23 @@ export const PrimarySideBar: React.FC<PrimarySideBarProps> = ({
   // );
   return (
     <Suspense fallback={<div>Loading...</div>}>
-      <div style={styles.root}>
-        <SideBarLeft tourRefs={leftSidebarTourRefs} />
-        {!['support', 'super-admin'].includes(loggedInUserType) && (
-          <SidebarRight tourRefs={rightSidebarTourRefs} />
-        )}
+      <div
+        style={{
+          ...styles.root,
+          // marginTop: loggedInUserType === 'new-member' ? 0 : 7,
+          // marginBottom: loggedInUserType === 'new-member' ? 0 : 7,
+          marginTop: 0,
+          marginBottom: 0,
+          marginLeft: 0,
+          borderTop: 'none',
+          borderLeft: 'none',
+        }}
+      >
+        {/* <SideBarLeft tourRefs={leftSidebarTourRefs} /> */}
+        <ChecklistDrawer />
+        {!['support', 'super-admin', 'new-member'].includes(
+          loggedInUserType
+        ) && <SidebarRight tourRefs={rightSidebarTourRefs} />}
       </div>
     </Suspense>
   );
@@ -47,8 +60,10 @@ export const PrimarySideBar: React.FC<PrimarySideBarProps> = ({
 
 const styles = StyleSheet.create({
   root: {
-    marginTop: 7,
-    marginBottom: 7,
+    // marginTop: loggedInUserType === 'new-member' ? 0 : 7,
+    // marginBottom: loggedInUserType === 'new-member' ? 0 : 7,
+    marginTop: 0,
+    marginBottom: 0,
     marginLeft: 10,
     // boxShadow: 'rgba(0 0 0 / 0.1) -20px 0px 20px 20px',
     border: '1px solid #dfe0e0',

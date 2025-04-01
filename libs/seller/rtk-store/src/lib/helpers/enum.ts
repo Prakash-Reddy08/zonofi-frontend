@@ -82,7 +82,7 @@ export enum OrderStatusEnum {
   MAPPING_FAILED = 'MAPPING_FAILED',
   DRAFT = 'DRAFT',
   DELIVERED = 'Delivered',
-  DELIVERED_ = 'DELIVERED'
+  DELIVERED_ = 'DELIVERED',
 }
 
 export enum InvoiceStatusEnum {
@@ -95,14 +95,14 @@ export enum InvoiceStatusEnum {
   UNPAID = 'UD',
 }
 
-export const InvoiceStatusNames =  {
-  [InvoiceStatusEnum.PAYMENT_PENDING] : 'Payment Pending',
+export const InvoiceStatusNames = {
+  [InvoiceStatusEnum.PAYMENT_PENDING]: 'Payment Pending',
   [InvoiceStatusEnum.CANCELLED]: 'Cancelled',
-  [InvoiceStatusEnum.PAID] :'Paid',
-  [InvoiceStatusEnum.PARTIALLY_PAID] : 'Partially Paid',
-  [InvoiceStatusEnum.OVER_DUE] : 'Over Due',
-  [InvoiceStatusEnum.UNPAID] : 'Unpaid'
-}
+  [InvoiceStatusEnum.PAID]: 'Paid',
+  [InvoiceStatusEnum.PARTIALLY_PAID]: 'Partially Paid',
+  [InvoiceStatusEnum.OVER_DUE]: 'Over Due',
+  [InvoiceStatusEnum.UNPAID]: 'Unpaid',
+};
 
 export const BeforeConfirmedOrderStatuses = [
   OrderStatusEnum.CREATED,
@@ -166,7 +166,8 @@ export type LoggedInUserType =
   | 'cfa'
   | 'support'
   | 'super-admin'
-  | 'sales';
+  | 'sales'
+  | 'new-member';
 
 export enum WhatsAppSyncCustomerStatus {
   NEW_USER = 'NOT_AVAILABLE',

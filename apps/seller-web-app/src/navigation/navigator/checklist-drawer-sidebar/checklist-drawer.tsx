@@ -1,0 +1,888 @@
+import React, { useState } from 'react';
+import './checklist-drawer-sidebar.scss';
+import {
+  LinearProgress,
+  Accordion,
+  AccordionSummary,
+  AccordionDetails,
+  Button,
+} from '@mui/material';
+import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
+import { Z_SVGS } from '@zonofi/seller-design-system';
+import { CustomSvg } from '@zonofi/shared';
+import { ZoButton } from '@zonofi/zo-components';
+// import { styled } from '@mui/material/styles';
+
+export const ChecklistDrawer = () => {
+  const [expanded, setExpanded] = useState('panel2');
+
+  const handleChange = (panel) => (event, isExpanded) => {
+    setExpanded(isExpanded ? panel : false);
+  };
+
+  return (
+    <div
+      style={{
+        display: 'flex',
+        flexDirection: 'column',
+        width: '246px',
+        height: '100vh',
+        position: 'relative',
+        zIndex: 0,
+        background: '#E6F0FF',
+        border: '1px solid #D9D9D9',
+        borderTop: 'none',
+        borderLeft: 'none',
+      }}
+    >
+      <div
+        style={{
+          width: '100%',
+          top: 0,
+          position: 'absolute',
+          height: '8px',
+          zIndex: 5,
+          background:
+            'linear-gradient(90deg, #8C3CFF -0.88%, #32A7E8 24.28%, #2ABB7F 49.35%, #0067FF 74.08%, #262626 99.16%)',
+        }}
+      />
+      {/* Header */}
+      <div
+        style={{
+          display: 'flex',
+          flexDirection: 'column',
+          gap: '16px',
+          padding: '16px',
+          boxSizing: 'border-box',
+          width: '100%',
+          borderBottom: '1px solid #D9D9D933',
+          background: '#132C45',
+          position: 'relative',
+        }}
+      >
+        <div
+          style={{
+            display: 'flex',
+            justifyContent: 'center',
+            alignItems: 'center',
+            position: 'absolute',
+            top: 0,
+            right: 0,
+            padding: '8px',
+            boxSizing: 'border-box',
+          }}
+        >
+          <Z_SVGS.CloseComp width={20} height={20} />
+        </div>
+        <div
+          className="primary-font-regular"
+          style={{
+            display: 'flex',
+            flexDirection: 'column',
+            gap: '4px',
+            width: '100%',
+            alignItems: 'flex-start',
+          }}
+        >
+          <span
+            style={{
+              background: '#595959',
+              padding: '2px 4px',
+              borderRadius: '4px',
+              color: 'white',
+              fontSize: '10px',
+              lineHeight: '14px',
+            }}
+          >
+            Objective
+          </span>
+          <span
+            className="primary-font-semibold"
+            style={{
+              fontSize: '16px',
+              lineHeight: '20px',
+              color: 'white',
+              fontWeight: 700,
+            }}
+          >
+            Grow revenue by WhatsApp Campaigns!{' '}
+            <span role="img" aria-label="rocket-emoji">
+              🚀
+            </span>
+          </span>
+        </div>
+        <div
+          style={{
+            display: 'flex',
+            gap: '4px',
+            width: '100%',
+            flexDirection: 'column',
+            alignItems: 'flex-start',
+          }}
+        >
+          <LinearProgress
+            variant="determinate"
+            value={42}
+            sx={{
+              width: '100%',
+              height: '10px',
+              zIndex: 5,
+              borderRadius: '50px',
+              backgroundColor: '#CCEFE0',
+              '& .MuiLinearProgress-bar': {
+                backgroundColor: '#2ABB7F',
+                borderRadius: '50px',
+              },
+            }}
+          />
+          <div
+            style={{
+              display: 'flex',
+              gap: '2px',
+              zIndex: 6,
+              justifyContent: 'flex-start',
+            }}
+          >
+            <Z_SVGS.Check width={16} height={16} />
+            <span
+              className="primary-font-semibold"
+              style={{ fontSize: '12px', lineHeight: '16px', color: 'white' }}
+            >
+              42% complete
+            </span>
+          </div>
+        </div>
+        <Z_SVGS.ChecklistDrawerBackground1
+          style={{
+            position: 'absolute',
+            bottom: 0,
+            width: '100%',
+            zIndex: 1,
+            padding: 0,
+          }}
+        />
+      </div>
+
+      {/* Steps Content */}
+      <div
+        style={{
+          display: 'flex',
+          flexDirection: 'column',
+          justifyContent: 'space-between',
+          flex: 1,
+          overflow: 'auto',
+          padding: '12px',
+          boxSizing: 'border-box',
+          width: '100%',
+          background:
+            'linear-gradient(180deg, #132C45 25.96%, #002E73 120.01%)',
+        }}
+      >
+        <div
+          className="primary-font-semibold"
+          style={{
+            display: 'flex',
+            flexDirection: 'column',
+            gap: '8px',
+            width: '100%',
+          }}
+        >
+          {/* Step 1 */}
+          <div
+            style={{
+              position: 'relative',
+              borderRadius: '6px',
+              padding: '2px',
+              background:
+                'linear-gradient(140.86deg, #8C3CFF -1.16%, #32A7E8 27.59%, #2ABB7F 50.59%, #0067FF 76.72%, #000000 103.37%)',
+              width: 'auto', // Adjust based on your needs
+            }}
+          >
+            <Accordion
+              expanded={expanded === 'panel1'}
+              onChange={handleChange('panel1')}
+              sx={{
+                display: 'flex',
+                flexDirection: 'column',
+                padding: '12px 10px',
+                width: '100%',
+                boxSizing: 'border-box',
+                borderRadius: '6px',
+                margin: 0,
+                '&:before': { display: 'none' },
+                background:
+                  'radial-gradient(98.63% 73.25% at 111.08% -21.04%, #E6F0FF 0%, #FFFFFF 100%)',
+              }}
+            >
+              <AccordionSummary
+                expandIcon={<ExpandMoreIcon sx={{ color: '#595959' }} />}
+                sx={{
+                  width: '100%',
+                  padding: '0px !important',
+                  margin: '0px !important',
+                  '&.MuiAccordionSummary-root .MuiAccordionSummary-content': {
+                    padding: '0px !important',
+                    margin: '0px !important',
+                  },
+                }}
+              >
+                <div
+                  style={{
+                    display: 'flex',
+                    flexDirection: 'column',
+                    gap: '8px',
+                    alignItems: 'flex-start',
+                    width: '100%',
+                  }}
+                >
+                  <span
+                    className="primary-font-semibold"
+                    style={{
+                      display: 'flex',
+                      padding: '2px 8px',
+                      borderRadius: '50px',
+                      background:
+                        'linear-gradient(278.38deg, rgba(243, 243, 243, 0.7) 29.39%, #D6D6D6 98.57%)',
+                      fontSize: '10px',
+                      lineHeight: '14px',
+                    }}
+                  >
+                    STEP 1
+                  </span>
+                  <div style={{ display: 'flex', gap: '4px' }}>
+                    <Z_SVGS.Image width={22} height={22} />
+                    <span
+                      className="primary-font-semibold"
+                      style={{
+                        fontSize: '14px',
+                        lineHeight: '20px',
+                        color: 'black',
+                      }}
+                    >
+                      Build Customer List
+                    </span>
+                  </div>
+                  <div
+                    style={{
+                      background:
+                        'linear-gradient(90deg, #D9D9D9 0%, #FFFFFF 100%)',
+                      height: '1px',
+                      width: '100%',
+                    }}
+                  />
+                </div>
+              </AccordionSummary>
+              <AccordionDetails sx={{ padding: 0, margin: 0 }}>
+                <div
+                  className="primary-font-semibold"
+                  style={{
+                    display: 'flex',
+                    flexDirection: 'column',
+                    width: '100%',
+                    gap: '2px',
+                    fontSize: '14px',
+                    lineHeight: '20px',
+                  }}
+                >
+                  <div
+                    style={{
+                      display: 'flex',
+                      gap: '6px',
+                      padding: '2px 0px 2px 0px',
+                      boxSizing: 'border-box',
+                      justifyContent: 'flex-start',
+                    }}
+                  >
+                    <div
+                      style={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        width: '20px',
+                        height: '20px',
+                      }}
+                    >
+                      <CustomSvg
+                        colors={{ fill: '#32A7E8' }}
+                        svg={Z_SVGS.PlaceholderComp}
+                        width={16}
+                        height={16}
+                      />
+                    </div>
+                    <span className="primary-font-semibold">
+                      Review Customer List
+                    </span>
+                    <div
+                      style={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        padding: '2px 0px 2px 0px',
+                        boxSizing: 'border-box',
+                      }}
+                    >
+                      <CustomSvg
+                        colors={{ fill: '#32A7E8' }}
+                        svg={Z_SVGS.RightArrowComp}
+                        width={16}
+                        height={16}
+                      />
+                    </div>
+                  </div>
+                  <div
+                    style={{
+                      display: 'flex',
+                      gap: '6px',
+                      padding: '2px 0px 2px 0px',
+                      boxSizing: 'border-box',
+                      justifyContent: 'flex-start',
+                      color: '#595959',
+                    }}
+                  >
+                    <div
+                      style={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        width: '20px',
+                        height: '20px',
+                      }}
+                    >
+                      <CustomSvg
+                        colors={{ fill: '#595959' }}
+                        svg={Z_SVGS.PlaceholderComp}
+                        width={16}
+                        height={16}
+                      />
+                    </div>
+                    <span className="primary-font-regular">
+                      View & Edit Customer
+                    </span>
+                  </div>
+                  <div
+                    style={{
+                      display: 'flex',
+                      gap: '6px',
+                      padding: '2px 0px 2px 0px',
+                      boxSizing: 'border-box',
+                      justifyContent: 'flex-start',
+                    }}
+                  >
+                    <div
+                      style={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        width: '20px',
+                        height: '20px',
+                      }}
+                    >
+                      <CustomSvg
+                        colors={{ fill: '#595959' }}
+                        svg={Z_SVGS.PlaceholderComp}
+                        width={16}
+                        height={16}
+                      />
+                    </div>
+                    <span className="primary-font-regular">Add Customer</span>
+                  </div>
+                </div>
+              </AccordionDetails>
+            </Accordion>
+          </div>
+
+          {/* Step 2 */}
+          <div
+            style={{
+              position: 'relative',
+              borderRadius: '6px',
+              padding: '2px',
+              background:
+                'linear-gradient(140.86deg, #8C3CFF -1.16%, #32A7E8 27.59%, #2ABB7F 50.59%, #0067FF 76.72%, #000000 103.37%)',
+              width: 'auto', // Adjust based on your needs
+            }}
+          >
+            <Accordion
+              expanded={expanded === 'panel1'}
+              onChange={handleChange('panel1')}
+              sx={{
+                display: 'flex',
+                flexDirection: 'column',
+                padding: '12px 10px',
+                width: '100%',
+                boxSizing: 'border-box',
+                borderRadius: '6px',
+                margin: 0,
+                '&:before': { display: 'none' },
+                background:
+                  'radial-gradient(98.63% 73.25% at 111.08% -21.04%, #E6F0FF 0%, #FFFFFF 100%)',
+              }}
+            >
+              <AccordionSummary
+                expandIcon={<ExpandMoreIcon sx={{ color: '#595959' }} />}
+                sx={{
+                  width: '100%',
+                  padding: '0px !important',
+                  margin: '0px !important',
+                  '&.MuiAccordionSummary-root .MuiAccordionSummary-content': {
+                    padding: '0px !important',
+                    margin: '0px !important',
+                  },
+                }}
+              >
+                <div
+                  style={{
+                    display: 'flex',
+                    flexDirection: 'column',
+                    gap: '8px',
+                    alignItems: 'flex-start',
+                    width: '100%',
+                  }}
+                >
+                  <span
+                    className="primary-font-semibold"
+                    style={{
+                      display: 'flex',
+                      padding: '2px 8px',
+                      borderRadius: '50px',
+                      background:
+                        'linear-gradient(278.38deg, rgba(243, 243, 243, 0.7) 29.39%, #D6D6D6 98.57%)',
+                      fontSize: '10px',
+                      lineHeight: '14px',
+                    }}
+                  >
+                    STEP 2
+                  </span>
+                  <div style={{ display: 'flex', gap: '4px' }}>
+                    <Z_SVGS.ManageCatalogueSVG width={22} height={22} />
+                    <span
+                      className="primary-font-semibold"
+                      style={{
+                        fontSize: '14px',
+                        lineHeight: '20px',
+                        color: 'black',
+                      }}
+                    >
+                      Manage Catalogue
+                    </span>
+                  </div>
+                  <div
+                    style={{
+                      background:
+                        'linear-gradient(90deg, #D9D9D9 0%, #FFFFFF 100%)',
+                      height: '1px',
+                      width: '100%',
+                    }}
+                  />
+                </div>
+              </AccordionSummary>
+              <AccordionDetails sx={{ padding: 0, margin: 0 }}>
+                <div
+                  className="primary-font-semibold"
+                  style={{
+                    display: 'flex',
+                    flexDirection: 'column',
+                    width: '100%',
+                    gap: '2px',
+                    fontSize: '14px',
+                    lineHeight: '20px',
+                  }}
+                >
+                  <div
+                    style={{
+                      display: 'flex',
+                      gap: '6px',
+                      padding: '2px 0px 2px 0px',
+                      boxSizing: 'border-box',
+                      justifyContent: 'flex-start',
+                    }}
+                  >
+                    <div
+                      style={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        width: '20px',
+                        height: '20px',
+                      }}
+                    >
+                      <CustomSvg
+                        colors={{ fill: '#32A7E8' }}
+                        svg={Z_SVGS.PlaceholderComp}
+                        width={16}
+                        height={16}
+                      />
+                    </div>
+                    <span className="primary-font-semibold">
+                      Review Product List
+                    </span>
+                    <div
+                      style={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        padding: '2px 0px 2px 0px',
+                        boxSizing: 'border-box',
+                      }}
+                    >
+                      <CustomSvg
+                        colors={{ fill: '#32A7E8' }}
+                        svg={Z_SVGS.RightArrowComp}
+                        width={16}
+                        height={16}
+                      />
+                    </div>
+                  </div>
+                  <div
+                    style={{
+                      display: 'flex',
+                      gap: '6px',
+                      padding: '2px 0px 2px 0px',
+                      boxSizing: 'border-box',
+                      justifyContent: 'flex-start',
+                      color: '#595959',
+                    }}
+                  >
+                    <div
+                      style={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        width: '20px',
+                        height: '20px',
+                      }}
+                    >
+                      <CustomSvg
+                        colors={{ fill: '#595959' }}
+                        svg={Z_SVGS.PlaceholderComp}
+                        width={16}
+                        height={16}
+                      />
+                    </div>
+                    <span className="primary-font-regular">
+                      View & Edit Products
+                    </span>
+                  </div>
+                  <div
+                    style={{
+                      display: 'flex',
+                      gap: '6px',
+                      padding: '2px 0px 2px 0px',
+                      boxSizing: 'border-box',
+                      justifyContent: 'flex-start',
+                    }}
+                  >
+                    <div
+                      style={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        width: '20px',
+                        height: '20px',
+                      }}
+                    >
+                      <CustomSvg
+                        colors={{ fill: '#595959' }}
+                        svg={Z_SVGS.PlaceholderComp}
+                        width={16}
+                        height={16}
+                      />
+                    </div>
+                    <span className="primary-font-regular">Add Product</span>
+                  </div>
+                  <div
+                    style={{
+                      display: 'flex',
+                      gap: '6px',
+                      padding: '2px 0px 2px 0px',
+                      boxSizing: 'border-box',
+                      justifyContent: 'flex-start',
+                    }}
+                  >
+                    <div
+                      style={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        width: '20px',
+                        height: '20px',
+                      }}
+                    >
+                      <CustomSvg
+                        colors={{ fill: '#595959' }}
+                        svg={Z_SVGS.PlaceholderComp}
+                        width={16}
+                        height={16}
+                      />
+                    </div>
+                    <span className="primary-font-regular">Add Scheme</span>
+                  </div>
+                </div>
+              </AccordionDetails>
+            </Accordion>
+          </div>
+
+          {/* Step 3 */}
+          <div
+            style={{
+              position: 'relative',
+              borderRadius: '6px',
+              padding: '2px',
+              background:
+                'linear-gradient(140.86deg, #8C3CFF -1.16%, #32A7E8 27.59%, #2ABB7F 50.59%, #0067FF 76.72%, #000000 103.37%)',
+              width: 'auto', // Adjust based on your needs
+            }}
+          >
+            <Accordion
+              expanded={expanded === 'panel1'}
+              onChange={handleChange('panel1')}
+              sx={{
+                display: 'flex',
+                flexDirection: 'column',
+                padding: '12px 10px',
+                width: '100%',
+                boxSizing: 'border-box',
+                borderRadius: '6px',
+                margin: 0,
+                '&:before': { display: 'none' },
+                background:
+                  'radial-gradient(98.63% 73.25% at 111.08% -21.04%, #E6F0FF 0%, #FFFFFF 100%)',
+              }}
+            >
+              <AccordionSummary
+                expandIcon={<ExpandMoreIcon sx={{ color: '#595959' }} />}
+                sx={{
+                  width: '100%',
+                  padding: '0px !important',
+                  margin: '0px !important',
+                  '&.MuiAccordionSummary-root .MuiAccordionSummary-content': {
+                    padding: '0px !important',
+                    margin: '0px !important',
+                  },
+                }}
+              >
+                <div
+                  style={{
+                    display: 'flex',
+                    flexDirection: 'column',
+                    gap: '8px',
+                    alignItems: 'flex-start',
+                    width: '100%',
+                  }}
+                >
+                  <span
+                    className="primary-font-semibold"
+                    style={{
+                      display: 'flex',
+                      padding: '2px 8px',
+                      borderRadius: '50px',
+                      background:
+                        'linear-gradient(278.38deg, rgba(243, 243, 243, 0.7) 29.39%, #D6D6D6 98.57%)',
+                      fontSize: '10px',
+                      lineHeight: '14px',
+                    }}
+                  >
+                    STEP 2
+                  </span>
+                  <div style={{ display: 'flex', gap: '4px' }}>
+                    <Z_SVGS.PublishCampaignSVG width={22} height={22} />
+                    <span
+                      className="primary-font-semibold"
+                      style={{
+                        fontSize: '14px',
+                        lineHeight: '20px',
+                        color: 'black',
+                      }}
+                    >
+                      Publish Campaign
+                    </span>
+                  </div>
+                  <div
+                    style={{
+                      background:
+                        'linear-gradient(90deg, #D9D9D9 0%, #FFFFFF 100%)',
+                      height: '1px',
+                      width: '100%',
+                    }}
+                  />
+                </div>
+              </AccordionSummary>
+              <AccordionDetails sx={{ padding: 0, margin: 0 }}>
+                <div
+                  className="primary-font-semibold"
+                  style={{
+                    display: 'flex',
+                    flexDirection: 'column',
+                    width: '100%',
+                    gap: '2px',
+                    fontSize: '14px',
+                    lineHeight: '20px',
+                  }}
+                >
+                  <div
+                    style={{
+                      display: 'flex',
+                      gap: '6px',
+                      padding: '2px 0px 2px 0px',
+                      boxSizing: 'border-box',
+                      justifyContent: 'flex-start',
+                    }}
+                  >
+                    <div
+                      style={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        width: '20px',
+                        height: '20px',
+                      }}
+                    >
+                      <CustomSvg
+                        colors={{ fill: '#32A7E8' }}
+                        svg={Z_SVGS.PlaceholderComp}
+                        width={16}
+                        height={16}
+                      />
+                    </div>
+                    <span className="primary-font-semibold">
+                      Review Campaign List
+                    </span>
+                    <div
+                      style={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        padding: '2px 0px 2px 0px',
+                        boxSizing: 'border-box',
+                      }}
+                    >
+                      <CustomSvg
+                        colors={{ fill: '#32A7E8' }}
+                        svg={Z_SVGS.RightArrowComp}
+                        width={16}
+                        height={16}
+                      />
+                    </div>
+                  </div>
+                  <div
+                    style={{
+                      display: 'flex',
+                      gap: '6px',
+                      padding: '2px 0px 2px 0px',
+                      boxSizing: 'border-box',
+                      justifyContent: 'flex-start',
+                      color: '#595959',
+                    }}
+                  >
+                    <div
+                      style={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        width: '20px',
+                        height: '20px',
+                      }}
+                    >
+                      <CustomSvg
+                        colors={{ fill: '#595959' }}
+                        svg={Z_SVGS.PlaceholderComp}
+                        width={16}
+                        height={16}
+                      />
+                    </div>
+                    <span className="primary-font-regular">
+                      View and Edit Campaign
+                    </span>
+                  </div>
+                  <div
+                    style={{
+                      display: 'flex',
+                      gap: '6px',
+                      padding: '2px 0px 2px 0px',
+                      boxSizing: 'border-box',
+                      justifyContent: 'flex-start',
+                    }}
+                  >
+                    <div
+                      style={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        width: '20px',
+                        height: '20px',
+                      }}
+                    >
+                      <CustomSvg
+                        colors={{ fill: '#595959' }}
+                        svg={Z_SVGS.PlaceholderComp}
+                        width={16}
+                        height={16}
+                      />
+                    </div>
+                    <span className="primary-font-regular">
+                      Create Campaign
+                    </span>
+                  </div>
+                </div>
+              </AccordionDetails>
+            </Accordion>
+          </div>
+        </div>
+        {/* Footer */}
+        <ZoButton
+          className="primary-font-semibold go-to-home-button"
+          onClick={() => {}}
+          isLoading={false}
+          disabled={false}
+          type="submit"
+          startIcon={<Z_SVGS.Home width={20} height={20} />}
+          label={'Go to Home'}
+          size="small"
+        />
+        {/* <GradientButton
+          variant="contained"
+          disableElevation
+          className="primary-font-semibold"
+          startIcon={<Z_SVGS.Home width={20} height={20} />}
+          sx={{ position: 'relative', zIndex: 3 }}
+        >
+          Go to Home sx
+        </GradientButton> */}
+      </div>
+    </div>
+  );
+};
+
+// const GradientButton = styled(Button)(({ theme }) => ({
+//   display: 'flex',
+//   gap: '8px',
+//   color: '#ffffff !important', // Force white text
+//   borderRadius: '4px',
+//   fontSize: '14px',
+//   lineHeight: '20px',
+//   padding: '12px 16px',
+//   position: 'relative',
+//   overflow: 'hidden',
+//   textTransform: 'none',
+//   background: '#32a7e8', // Fallback color
+//   '&::before': {
+//     content: '""',
+//     position: 'absolute',
+//     top: 0,
+//     left: 0,
+//     right: 0,
+//     bottom: 0,
+//     background: 'linear-gradient(93.07deg, #32a7e8 6.97%, #8c3cff 113.11%)',
+//     opacity: 1,
+//     transition: 'opacity 0.5s ease-in-out',
+//     zIndex: 0, // Behind content
+//   },
+//   '&:hover::before': {
+//     opacity: 0,
+//   },
+//   // Target content wrapper
+//   '& .MuiButton-startIcon': {
+//     position: 'relative',
+//     zIndex: 1,
+//   },
+// }));

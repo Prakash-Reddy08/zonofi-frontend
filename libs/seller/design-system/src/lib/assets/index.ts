@@ -20,6 +20,7 @@ import RupeeGreen from './svgs/rupeeGreen.svg';
 import Logout from './svgs/log-out.svg';
 import User from './svgs/user.svg';
 import Phone from './svgs/phone.svg';
+import { ReactComponent as ChecklistDrawerBackground1 } from './svgs/ChecklistDrawerBackground1.svg';
 import StatusSuccess from './svgs/statusSuccess.svg';
 import StatusFailed from './svgs/statusFailed.svg';
 import StatusCancelled from './svgs/statusCancelled.svg';
@@ -168,6 +169,7 @@ import Reconciles from './svgs/reconcile1.svg';
 import CopyLinkBlue from './svgs/copyBlue.svg';
 import CopyLinkGray from './svgs/copyGray.svg';
 import PeopleGreen from './svgs/people.svg';
+import { ReactComponent as CheckComp } from './svgs/Check.svg';
 import People from './svgs/People';
 import Accessibility from './svgs/accessibility.svg';
 import CircleIcon from './svgs/CircleIcon';
@@ -188,10 +190,15 @@ import UploadBlue from './svgs/upload-blue.svg';
 import SettingsBlue from './svgs/settings-blue.svg';
 import { ReactComponent as CheckboxUncheckedSVG } from './svgs/checkbox-unchecked.svg';
 import { ReactComponent as CheckboxCheckedSVG } from './svgs/checkbox-checked-pharma-blue.svg';
-import { ReactComponent as CheckboxNeutralSVG} from './svgs/checkbox-neutral.svg';
+import { ReactComponent as CheckboxNeutralSVG } from './svgs/checkbox-neutral.svg';
 import { ReactComponent as CheckboxChecked } from './svgs/checkbox-checked.svg';
 import { ReactComponent as CheckboxUnchecked } from './svgs/checkbox-unchecked.svg';
 import { ReactComponent as DownloadIconBlue } from './svgs/download-blue.svg';
+import { ReactComponent as CloseComp } from './svgs/Close.svg';
+import { ReactComponent as PlaceholderComp } from './svgs/placeholder.svg';
+import { ReactComponent as ManageCatalogueSVG } from './svgs/ManageCatalogueSVG.svg';
+import { ReactComponent as PublishCampaignSVG } from './svgs/PublishCampaignSVG.svg';
+import { ReactComponent as Home } from './svgs/Home.svg';
 
 import ERP1 from './pngs/erp-1.png';
 import ERP2 from './pngs/erp-2.png';
@@ -206,6 +213,7 @@ import ERP5Blur from './pngs/erp-5-blur.png';
 import ERP6Blur from './pngs/erp-6-blur.png';
 
 import RightArrow from './svgs/arrow-right.svg';
+import { ReactComponent as RightArrowComp } from './svgs/arrow-right.svg';
 import WarningRoundYellowSmall from './svgs/warning-yellow-small.svg';
 import WarningRoundRedSmall from './svgs/warning-red-small.svg';
 import TickGreenRound from './svgs/tick-green-small.svg';
@@ -224,7 +232,8 @@ import QR_Holder from './svgs/frame.svg';
 import Add from './svgs/Add.svg';
 import SuccessConnect from './svgs/SuccessConnect.svg';
 import ConnectError from './svgs/ConnectError.svg';
-import {ReactComponent as Refresh} from './svgs/Refresh.svg';
+import { ReactComponent as Refresh } from './svgs/Refresh.svg';
+import { ReactComponent as Image } from './svgs/image.svg';
 
 export const Z_SVGS = {
   DownloadApp: DownloadApp,
@@ -246,14 +255,19 @@ export const Z_SVGS = {
   Refresh: Refresh,
   Hide: Hide,
   SuccessConnect: SuccessConnect,
+  PlaceholderComp: PlaceholderComp,
   ConnectError: ConnectError,
   PhonePeLogo: PhonePeLogo,
+  Image: Image,
   Copy: Copy,
   Delivery: Delivery,
   DrawerClose: DrawerClose,
   Money: Money,
   Paper: Paper,
   BarChart: BarChart,
+  ManageCatalogueSVG: ManageCatalogueSVG,
+  PublishCampaignSVG: PublishCampaignSVG,
+  Home: Home,
   Search: Search,
   Filter: Filter,
   RupeeGreen: RupeeGreen,
@@ -285,12 +299,15 @@ export const Z_SVGS = {
   SettlementFeed: SettlementFeed,
   SettlementFeedGrey: SettlementFeedGrey,
   Upi: Upi,
+  ChecklistDrawerBackground1: ChecklistDrawerBackground1,
+  CloseComp: CloseComp,
   ShareGrey: ShareGrey,
   DownloadGrey: DownloadGrey,
   SearchGrey: SearchGrey,
   FilterGrey: FilterGrey,
   PaymentMethods: PaymentMethods,
   Reconcile: Reconcile,
+  Check: CheckComp,
   Reward: Reward,
   SendPayment: SendPayment,
   Location: Location,
@@ -427,6 +444,7 @@ export const Z_SVGS = {
   UploadBlue,
   SettingsBlue,
   RightArrow,
+  RightArrowComp: RightArrowComp,
   WarningRoundYellowSmall,
   WarningRoundRedSmall,
   TickGreenRound,

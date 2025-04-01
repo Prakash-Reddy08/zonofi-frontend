@@ -4,6 +4,7 @@ import { principalSideBarList } from './principalSideBarList';
 import { supportSidebarList } from './supportSideBarList';
 import { superAdminSideBarList } from './superAdminSideBarList';
 import { LoggedInUserType } from '@zonofi/seller-rtk-store';
+import { newMemberChecklist } from './newMemberSidebarList';
 
 export const sideBar = (
   loggedInUser: LoggedInUserType,
@@ -16,6 +17,7 @@ export const sideBar = (
     principal: principalSideBarList,
     support: supportSidebarList,
     'super-admin': superAdminSideBarList,
+    'new-member': newMemberChecklist,
   };
   return sidebarMap[loggedInUser];
 };
