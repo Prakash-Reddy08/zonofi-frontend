@@ -7,7 +7,9 @@ import {
   BodyComponent,
   ComponentType,
   ComponentTypeEnum,
+  dispatch,
   Languages,
+  updateTemplateComponents,
 } from '@zonofi/seller-rtk-store';
 import { SHARED_SVGS } from '../../assets';
 import { ZoInputText } from '@zonofi/zo-components';
@@ -69,6 +71,10 @@ export const BodyComponentWithMarkdown: React.FC<{
   const [emojiAnchorEl, setEmojiAnchorEl] = useState<any>(null);
   const [cursorPosition, setCursorPosition] = useState<any>(null);
   const [isEmojiPickerOpen, setIsEmojiPickerOpen] = useState<boolean>(false);
+  const [defaultExamples, setDefaultExamples] = useState<
+    Record<number, string>
+  >({});
+  const [variableNames, setVariableNames] = useState<string[]>([]);
   const editorRef = useRef<any>(null);
   const hightlighterDivRef = useRef<HTMLDivElement>(null);
   const textAreaRef = useRef<HTMLTextAreaElement>(null);
@@ -98,28 +104,14 @@ export const BodyComponentWithMarkdown: React.FC<{
 
   // Extract variables from text content
   const extractVariables = (text) => {
-    const regex = /\{\{([^}]+)\}\}/g;
-    let matches = [];
+    const regex = /\{\{(\d+)\}\}/g; // Match {{number}}
+    const matches = [];
     let match;
 
     while ((match = regex.exec(text)) !== null) {
-      matches?.push(toCamelCase(match[1]?.split('_')?.join(' ')) ?? '');
+      matches.push(match[1]); // Extract the number as a string
     }
-
     return matches;
-  };
-
-  const replaceNumberedVariables = (
-    text: string,
-    variables: string[]
-  ): string => {
-    return text.replace(/\{\{(\d+)\}\}/g, (match, numStr) => {
-      const num = parseInt(numStr, 10);
-      if (num >= 1 && num <= variables.length) {
-        return `{{${variables[num - 1]}}}`;
-      }
-      return match;
-    });
   };
 
   // Handle formatting buttons
@@ -208,28 +200,72 @@ export const BodyComponentWithMarkdown: React.FC<{
     }
   };
 
+  // Update handleVariableSelection to track default values
   const handleVariableSelection = (
     variableName: string,
     variableValue: string
   ) => {
     if (cursorPosition) {
-      const variableText = `{{${variableName
-        ?.split(' ')
-        .join('_')
-        .toLowerCase()}}}`;
+      const textarea = textAreaRef.current;
+      const currentVariables = extractVariables(markdownValue);
+      const nextIndex = currentVariables.length + 1;
 
-      // Insert variable into markdown
       const newValue =
-        markdownValue?.slice(0, cursorPosition?.start + 1) +
-        variableText +
-        markdownValue?.substring(cursorPosition?.start + 1);
-      setMarkdownValue(newValue);
+        markdownValue.slice(0, cursorPosition.start) +
+        `{{${nextIndex}}}` +
+        markdownValue.slice(cursorPosition.start);
 
-      // Add example with the variable value directly
-      addBodyExample(variableValue); // This should be the only call needed
+      // Update state first
+      setMarkdownValue(newValue);
+      setVariableNames((prev) => [...prev, variableName]);
+      addBodyExample(variableValue);
+
+      // Then set cursor position
+      setTimeout(() => {
+        if (textarea) {
+          const newPos = cursorPosition.start + `{{${nextIndex}}}`.length;
+          textarea.selectionStart = newPos;
+          textarea.selectionEnd = newPos;
+          textarea.focus();
+        }
+      }, 0);
 
       setVariableAnchorEl(null);
     }
+  };
+
+  const handleVariableRemoval = (removedIndex: number) => {
+    // Create new text and examples array
+    // Update variable indices in text
+    const newText = markdownValue
+      .replace(new RegExp(`\\{\\{${removedIndex + 1}\\}\\}`, 'g'), '')
+      .replace(/({{)(\d+)(}})/g, (_, open, num, close) => {
+        const n = parseInt(num);
+        return n > removedIndex + 1
+          ? `${open}${n - 1}${close}`
+          : `${open}${num}${close}`;
+      });
+
+    // Update names array before state update
+    setVariableNames((prev) => prev.filter((_, i) => i !== removedIndex));
+
+    // Update examples and component state
+    const newExamples = examples.filter((_, i) => i !== removedIndex);
+    removeBodyExample(removedIndex);
+
+    setMarkdownValue(newText);
+    dispatch(
+      updateTemplateComponents(
+        components.map((c) =>
+          c.type === ComponentTypeEnum.BODY
+            ? {
+                ...c,
+                example: { body_text: [newExamples] },
+              }
+            : c
+        )
+      )
+    );
   };
 
   // const isCursorInVariable = (position: number) => {
@@ -249,13 +285,12 @@ export const BodyComponentWithMarkdown: React.FC<{
 
   // Updated cursor position check
   const isCursorInVariable = (position: number): boolean => {
-    const regex = /(\*\*)?\{\{([^}]+)\}\}(\*\*)?/g;
+    const regex = /(\*\*)?\{\{(\d+)\}\}(\*\*)?/g;
     let match;
 
     while ((match = regex.exec(markdownValue)) !== null) {
       const start = match.index;
       const end = start + match[0].length - 1;
-      // Check if position is strictly inside the variable (not at edges)
       if (position > start && position < end) {
         return true;
       }
@@ -297,20 +332,23 @@ export const BodyComponentWithMarkdown: React.FC<{
       if (deletedVariable) {
         e.preventDefault();
 
-        // Remove entire variable
-        const newText =
-          currentValue.slice(0, deletedVariable.start) +
-          currentValue.slice(deletedVariable.end);
+        const variableNumber = parseInt(deletedVariable.name, 10);
+        handleVariableRemoval(variableNumber - 1); // Use new removal handler
 
-        setMarkdownValue(newText);
+        // // Remove entire variable
+        // const newText =
+        //   currentValue.slice(0, deletedVariable.start) +
+        //   currentValue.slice(deletedVariable.end);
 
-        // Find and remove example
-        const variableIndex = variables.findIndex(
-          (v) => v.start === deletedVariable.start
-        );
-        if (variableIndex !== -1) {
-          removeBodyExample(variableIndex);
-        }
+        // setMarkdownValue(newText);
+
+        // // Find and remove example
+        // const variableIndex = variables.findIndex(
+        //   (v) => v.start === deletedVariable.start
+        // );
+        // if (variableIndex !== -1) {
+        //   removeBodyExample(variableIndex);
+        // }
 
         // Move cursor to variable start
         requestAnimationFrame(() => {
@@ -662,29 +700,50 @@ export const BodyComponentWithMarkdown: React.FC<{
   }, [foundComponentBody]);
 
   useEffect(() => {
-    console.log(
-      'changed markdown value and extracted variables and examples : ',
-      markdownValue,
-      extractVariables(markdownValue),
-      examples
-    );
-    const variables = examples.map((ex) => {
-      const match = ex.match(/\{\{([^}]+)\}\}/);
-      return match ? match[1] : '';
-    });
-    console.log(
-      'reverse extracted variables : ',
-      variables,
-      replaceNumberedVariables(markdownValue, variables)
-    );
+    // Convert existing named variables to numbered format
+    if (foundComponentBody?.text && examples.length > 0) {
+      let newText = foundComponentBody.text;
+      const varMap = new Map();
+      let varCounter = 1;
 
-    if (replaceNumberedVariables(markdownValue, variables) !== markdownValue) {
-      setMarkdownValue(replaceNumberedVariables(markdownValue, variables));
-      handleTextChange(
-        ComponentTypeEnum.BODY,
-        replaceNumberedVariables(markdownValue, variables)
+      // Replace named variables with numbered ones
+      newText = newText.replace(/\{\{([^}]+)\}\}/g, (match, content) => {
+        if (!varMap.has(content)) {
+          varMap.set(content, varCounter++);
+        }
+        return `{{${varMap.get(content)}}}`;
+      });
+
+      // Update examples array to match new numbering
+      const orderedExamples = Array.from(varMap.keys()).map(
+        (k) => examples[varMap.get(k) - 1]
+      );
+
+      setMarkdownValue(newText);
+      dispatch(
+        updateTemplateComponents(
+          components.map((c) =>
+            c.type === ComponentTypeEnum.BODY
+              ? {
+                  ...c,
+                  example: { body_text: [orderedExamples] },
+                }
+              : c
+          )
+        )
       );
     }
+  }, [foundComponentBody?.text]);
+
+  useEffect(() => {
+    // Initialize variable names when component loads
+    const vars = extractVariables(markdownValue);
+    setVariableNames((prev) => {
+      if (prev.length === vars.length) return prev;
+      return vars.map(
+        (_, i) => variableOptions[i]?.name || `Variable ${i + 1}`
+      );
+    });
   }, [markdownValue]);
 
   // useEffect(() => {
@@ -831,13 +890,12 @@ export const BodyComponentWithMarkdown: React.FC<{
                     background: 'transparent',
                   }}
                   activeClassName="active-variable"
-                  searchWords={
-                    extractVariables(markdownValue)?.map(
-                      (v) => `{{${v.split(' ').join('_')?.toLowerCase()}}}`
-                    ) || []
-                  }
                   autoEscape={true}
-                  textToHighlight={markdownValue}
+                  textToHighlight={markdownValue} // Instead of getDisplayText()
+                  searchWords={
+                    extractVariables(markdownValue)?.map((n) => `{{${n}}}`) ||
+                    []
+                  }
                 />
               </div>
               <textarea
@@ -930,106 +988,61 @@ export const BodyComponentWithMarkdown: React.FC<{
             </span>
           )}
           {/* Show variables found in the text */}
-          {extractVariables(markdownValue)?.length > 0 &&
-            extractVariables(markdownValue)?.map(
-              (variableName, exampleIndex) => {
-                const exampleValue = examples[exampleIndex] || '';
-                // Get the original variable format from the text (with underscores)
-                const originalVariableFormat = variableName
-                  .split(' ')
-                  .join('_')
-                  .toLowerCase();
-                const matchingExampleData = examples[exampleIndex] || '';
+          {extractVariables(markdownValue)?.map((varNumberStr, index) => {
+            const varNumber = parseInt(varNumberStr, 10);
+            const exampleValue =
+              examples[varNumber - 1]?.replace(/[{}]/g, '') || '';
 
-                return (
-                  <div
-                    key={`${variableName}-${exampleIndex}`}
-                    style={{
-                      display: 'flex',
-                      width: '100%',
-                      gap: '8px',
-                      alignItems: 'center',
-                      justifyContent: 'space-between',
-                    }}
-                  >
-                    <ZoInputText
-                      name={`${variableName}` + exampleIndex}
-                      value={variableName}
-                      onFocus={(e) => {
-                        // Create new formatted variable name for the text
-                        const newFormattedVarName = e?.target?.value
-                          .split(' ')
-                          .join('_')
-                          .toLowerCase();
-
-                        // Update variable name in text - use the original format in the regex
-                        const regex = new RegExp(
-                          `\\{\\{${originalVariableFormat}\\}\\}`,
-                          'g'
-                        );
-                        const newText = markdownValue?.replace(
-                          regex,
-                          `{{${newFormattedVarName}}}`
-                        );
-                        setMarkdownValue(newText);
-                      }}
-                      onBlur={(name) => {
-                        // Create new formatted variable name for the text
-                        const newFormattedVarName = name
-                          .split(' ')
-                          .join('_')
-                          .toLowerCase();
-
-                        // Update variable name in text - use the original format in the regex
-                        const regex = new RegExp(
-                          `\\{\\{${originalVariableFormat}\\}\\}`,
-                          'g'
-                        );
-                        const newText = markdownValue?.replace(
-                          regex,
-                          `{{${newFormattedVarName}}}`
-                        );
-                        setMarkdownValue(newText);
-                      }}
-                      disabled={true}
-                      varient="outlined"
-                      customZoInputContainerStyle={{
-                        display: 'flex',
-                        justifyContent: 'flex-start',
-                        alignSelf: 'stretch',
-                        border: '1px solid #d9d9d9',
-                        borderRadius: '6px',
-                        backgroundColor: '#ffffff',
-                        fontSize: '14px',
-                        boxSizing: 'border-box',
-                      }}
-                    />
-                    <ZoInputText
-                      name={`exampleValue-` + exampleIndex}
-                      value={''}
-                      onBlur={(value) =>
-                        handleBodyExampleChange(
-                          exampleIndex,
-                          value // Pass the value, not the name
-                        )
-                      }
-                      disabled={isComponentDisabled}
-                      customZoInputContainerStyle={{
-                        display: 'flex',
-                        justifyContent: 'flex-start',
-                        alignSelf: 'stretch',
-                        border: '1px solid #d9d9d9',
-                        borderRadius: '6px',
-                        backgroundColor: '#ffffff',
-                        fontSize: '14px',
-                        boxSizing: 'border-box',
-                      }}
-                      placeholder={`Ex: ${matchingExampleData}`}
-                    />
-                  </div>
-                );
-              }
-            )}
+            return (
+              <div
+                key={`var-${varNumber}-${index}`}
+                style={{
+                  display: 'flex',
+                  width: '100%',
+                  gap: '8px',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                }}
+              >
+                <ZoInputText
+                  name={`${varNumber}` + index}
+                  value={variableNames[varNumber - 1] || ''}
+                  disabled={true}
+                  varient="outlined"
+                  onBlur={() => {}}
+                  customZoInputContainerStyle={{
+                    display: 'flex',
+                    justifyContent: 'flex-start',
+                    alignSelf: 'stretch',
+                    border: '1px solid #d9d9d9',
+                    borderRadius: '6px',
+                    backgroundColor: '#ffffff',
+                    fontSize: '14px',
+                    boxSizing: 'border-box',
+                  }}
+                />
+                <ZoInputText
+                  name={`${varNumber}` + index}
+                  value={exampleValue} // Was incorrectly using variableNames
+                  onBlur={(value) =>
+                    handleBodyExampleChange(varNumber - 1, value)
+                  }
+                  placeholder="Enter variable value"
+                  disabled={isComponentDisabled}
+                  customZoInputContainerStyle={{
+                    display: 'flex',
+                    justifyContent: 'flex-start',
+                    alignSelf: 'stretch',
+                    border: '1px solid #d9d9d9',
+                    borderRadius: '6px',
+                    backgroundColor: '#ffffff',
+                    fontSize: '14px',
+                    boxSizing: 'border-box',
+                  }}
+                />
+              </div>
+            );
+          })}
           {extractVariables(markdownValue)?.length > 0 && (
             <span
               className="primary-font-regular"

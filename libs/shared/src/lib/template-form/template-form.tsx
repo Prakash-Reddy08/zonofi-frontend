@@ -344,17 +344,15 @@ export const TemplateForm: React.FC<TemplateFormProps> = ({
   };
 
   const handleBodyExampleChange = (exampleIndex: number, value: string) => {
-    const updatedComponents = components?.map((component) => {
+    const updatedComponents = components.map((component) => {
       if (component?.type === ComponentTypeEnum.BODY) {
-        const currentExamples = component.example?.body_text?.[0] || [];
+        const newExamples = [...component.example.body_text[0]];
+        newExamples[exampleIndex] = value;
+
         return {
           ...component,
           example: {
-            body_text: [
-              currentExamples.map((text, j) =>
-                j === exampleIndex ? value : text
-              ),
-            ],
+            body_text: [newExamples],
           },
         };
       }
