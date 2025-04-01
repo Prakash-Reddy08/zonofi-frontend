@@ -31,6 +31,7 @@ import {
   CollectPaymentModalRef,
   MediaFile,
   formatToIndianCurrency,
+  PaymentInfoLoader,
 } from '@zonofi/zono-app';
 import {
   ChannelDetails,
@@ -66,11 +67,12 @@ export const CollectPaymentScreen: FC<
     Array<{ key: PaymentFieldKeys; label: string }>
   >([]);
   const [moreOptionsOpen, setMoreOptionsOpen] = useState<boolean>(false);
-
+  const [isParsingLoader, setIsParsingLoader] = useState<boolean>(false);
   const collectPaymentGroupRef = useRef<CollectPaymentModalRef>(null);
 
   useEffect(() => {
     if (fileSource) {
+      setIsParsingLoader(true);
       setMediafile({
         path: fileSource,
         type: contentType,
@@ -113,7 +115,6 @@ export const CollectPaymentScreen: FC<
 
   const onSuccess = (res: any) => {
     if (res?.paymentMode) {
-      console.log('res=-=-=-=-=-=-=-<>>>', res);
       const modeKey = Object.keys(PaymentModeType).find(
         (key) => key === res.paymentMode.toUpperCase()
       ) as keyof typeof PaymentModeType;
@@ -148,6 +149,7 @@ export const CollectPaymentScreen: FC<
         }
       });
       setParsedPaymentDetails(extractedData);
+      setIsParsingLoader(false);
     }
   };
 
@@ -160,6 +162,7 @@ export const CollectPaymentScreen: FC<
         responseStatus: 'Error',
       })
     );
+    setIsParsingLoader(false);
   };
 
   const onBackPress = () => {
@@ -192,6 +195,7 @@ export const CollectPaymentScreen: FC<
       {
         text: 'Parse Again',
         onPress: () => {
+          setIsParsingLoader(true);
           setParsedPaymentDetails({});
           parsePaymentFile();
         },
@@ -206,6 +210,7 @@ export const CollectPaymentScreen: FC<
   }, []);
 
   const handleUploadPic = (media: { path: string; mime: string }) => {
+    setIsParsingLoader(true);
     setParsedPaymentDetails({});
     setMediafile({
       path: media?.path,
@@ -304,7 +309,7 @@ export const CollectPaymentScreen: FC<
               },
             ]}
           >
-            {renderPaymentDetails()}
+            {isParsingLoader ? <PaymentInfoLoader /> : renderPaymentDetails()}
           </View>
         </View>
 

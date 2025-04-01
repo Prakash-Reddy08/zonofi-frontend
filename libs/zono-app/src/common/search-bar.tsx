@@ -128,7 +128,8 @@ export const SearchBar: React.FC<SearchBarProps> = ({
           globalStyles.borderRd8,
           {
             backgroundColor: colors['lightTheme'].secondary,
-            maxWidth: hideCancel ? '100%' : maxWidth || SCREEN_WIDTH * 0.75,
+            maxWidth:
+              maxWidth || (hideCancel ? SCREEN_WIDTH : SCREEN_WIDTH * 0.75),
           },
           ...containerStyle,
         ]}
