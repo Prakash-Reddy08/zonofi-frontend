@@ -21,6 +21,7 @@ import { CompleteProductFormData } from '../../types';
 import { useGetCategoriesMutation } from '@zonofi/seller-rtk-store';
 import { SHARED_SVGS } from '@zonofi/shared';
 import CircularProgress from '@mui/material/CircularProgress';
+import { ProductCategoryMap } from '../../../product-category-map/product-category-map';
 
 interface ProductFormProps {
   formData: CompleteProductFormData;
@@ -48,7 +49,7 @@ export const ProductForm: React.FC<ProductFormProps> = ({
   const [listCategoriesAPI, listCategoriesAPIResponse] =
     useGetCategoriesMutation();
   const [categories, setCategories] = useState<
-    Array<{ id: number; name: string }>
+    Array<{ id: number; name: string, parentId: number, chidrens: boolean }>
   >([]);
   const [listDivisionAPI, listDivisionAPIResponse] = useLazyGetDivisionsQuery();
   const [listHeadDivisionAPI, listHeadDivisionAPIResponse] =
@@ -81,6 +82,8 @@ export const ProductForm: React.FC<ProductFormProps> = ({
         listCategoriesAPIResponse.data.individualCategories.map((cat) => ({
           id: cat.id,
           name: cat.name,
+          parentId: cat.parentId,    
+          chidrens: cat.children?.length > 0    
         }));
       setCategories(formattedCategories);
     }
@@ -113,6 +116,8 @@ export const ProductForm: React.FC<ProductFormProps> = ({
   if (isLoadingProduct) {
     return <div>Loading...</div>;
   }
+
+
 
   return !isOtherDetailsOpen ? (
     <div
@@ -151,7 +156,7 @@ export const ProductForm: React.FC<ProductFormProps> = ({
           backgroundColor: 'rgb(236,242,247)',
           flex: 1,
           overflow: 'auto',
-          paddingBottom: '100px',
+          paddingBottom: '180px',
         }}
       >
         <div style={{ backgroundColor: 'rgb(236,242,247)' }}>
@@ -300,6 +305,20 @@ export const ProductForm: React.FC<ProductFormProps> = ({
               />
             </div>
             <div style={{ marginBottom: 20 }}>
+{/* 
+            <ProductCategoryMap
+              selectedIds={selectedIds}
+              setSelectedIds={setSelectedIds}
+              fetchProducts={getProducts}
+              setCategoryEdit={setCategoryEdit}
+              setToastMsg={setToastMsg}
+              categoryActionType={categoryActionType}
+              selectedCategories={productsData
+                ?.filter((x) => selectedIds?.includes(x?.productVariantId))
+                ?.map((y) => y?.categories)
+                ?.flat()}
+            />
+             */}
               <CategorySelector
                 selectedCategories={formData.categories}
                 onChange={handleCategoryChange}
@@ -311,7 +330,7 @@ export const ProductForm: React.FC<ProductFormProps> = ({
                 options={categories.map((category) => ({
                   name: category.name,
                   id: category.id,
-                }))}
+                })) ?? []}
                 value={formData.categories}
                 onSelectValue={(selectedCategories) =>
                   handleCategoryChange(selectedCategories)
