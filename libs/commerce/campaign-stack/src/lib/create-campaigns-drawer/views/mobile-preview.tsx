@@ -52,15 +52,15 @@ export const processText = (
             ? Object.values(CampaignMessage)?.includes(
                 messages[parseInt(number) - 1] as CampaignMessage
               )
-              ? `<span style="color: #32A7E8;">${`{[${
+              ? `<span style="color: #1E855A; font-size: 12px; font-family: Segoe-UI-SemiBold; background-color: #EAF8F2; padding: 2px 6px; border-radius: 4px;">${`${
                   messages[parseInt(number) - 1]
-                }]}`}</span>`
+                }`}</span>`
               : heighlightText
               ? `<span style="color: #32A7E8; text-decoration:underline;">${
                   messages[parseInt(number) - 1]
                 }</span>`
               : messages[parseInt(number) - 1]
-            : `<span style="color: #32A7E8;">${`{[${number}]}`}</span>`;
+            : `<span style="color: #0049B5; font-size: 12px; font-family: Segoe-UI-SemiBold; background-color: #E6F0FF; padding: 2px 6px; border-radius: 4px;">${`{{${number}}}_custom_message`}</span> `;
           return message.replace(/\n/g, '<br>');
         })
         .replace(/\*/g, '')
@@ -71,7 +71,11 @@ export const processText = (
         <div
           key={index}
           dangerouslySetInnerHTML={{ __html: replacedSegment }}
-          style={{ ...theme.fontConfig.regular, ...globalStyles.font14 }}
+          style={{
+            ...theme.fontConfig.regular,
+            ...globalStyles.font14,
+            lineHeight: '24px',
+          }}
         />
       );
     });
@@ -413,7 +417,10 @@ export const CampaignMobilePreview: React.FC<MobilePreviewProps> = ({
               ) : (
                 <div
                   className="campaign-mobile-preview-img"
-                  style={{ padding: campaignData.uploadFile ? '0px' : '', height: 110}}
+                  style={{
+                    padding: campaignData.uploadFile ? '0px' : '',
+                    height: 110,
+                  }}
                 >
                   <img
                     src={SHARED_SVGS.FileUpload}

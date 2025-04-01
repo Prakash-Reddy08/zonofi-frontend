@@ -163,7 +163,7 @@ export const CampaignScreen: React.FC<{}> = () => {
       view: item?.imagePreview
         ? item?.imagePreview === 'LIST'
           ? 'One Frame'
-          : 'Carousel'
+          : item?.imagePreview === 'CUSTOM' ? 'Custom' : 'Carousel'
         : '-',
       target: item?.customersCount || '-',
       sent: item?.metric.sent || '-',
