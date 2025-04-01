@@ -1,4 +1,4 @@
-import React, {  } from 'react';
+import React from 'react';
 import './campaign-screen.scss';
 import {
   AppliedSiftFilterView,
@@ -76,11 +76,14 @@ export const CampaignScreen: React.FC<{}> = () => {
           <img
             alt="img"
             src={
-              item?.assets[0]?.source && item?.imagePreview === 'LIST'
+              item?.assets[0]?.source &&
+              (item?.imagePreview === 'LIST' ||
+                item?.template?.components?.find((x) => x?.type === 'HEADER')
+                  ?.format === 'IMAGE')
                 ? item?.assets[0]?.source
                 : SHARED_SVGS.CampaignDefaultImg
             }
-            width={'78px'}
+            width={'52px'}
             height={'52px'}
             className="campaign-screen-img-desc-imgTag"
           />
@@ -163,7 +166,9 @@ export const CampaignScreen: React.FC<{}> = () => {
       view: item?.imagePreview
         ? item?.imagePreview === 'LIST'
           ? 'One Frame'
-          : item?.imagePreview === 'CUSTOM' ? 'Custom' : 'Carousel'
+          : item?.imagePreview === 'CUSTOM'
+          ? 'Custom'
+          : 'Carousel'
         : '-',
       target: item?.customersCount || '-',
       sent: item?.metric.sent || '-',

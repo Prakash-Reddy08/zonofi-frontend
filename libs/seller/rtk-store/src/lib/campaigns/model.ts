@@ -119,6 +119,7 @@ export interface CampaignItem {
   description: string;
   imagePreview: string;
   channelId?: number;
+  template: WhatsappTemplateData;
   productVariants?: getProductsDetailsResponse[];
   productVariantAttribute?: ProductVariantAttribute;
   assets: campaginAsset[];
