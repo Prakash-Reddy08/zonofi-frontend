@@ -33,6 +33,7 @@ interface ChatActionSendPaymentRequestProps {
   multiSelection?: boolean;
   customerDetails?: customerDetails;
   isWindowComponent?: boolean;
+  publishToBotRes?: { isLoading: boolean };
 }
 
 export const ChatActionSendPaymentRequest: React.FC<
@@ -43,6 +44,7 @@ export const ChatActionSendPaymentRequest: React.FC<
   customerDetails,
   multiSelection,
   isWindowComponent = false,
+  publishToBotRes,
 }) => {
   const {
     upiAccounts,
@@ -194,6 +196,7 @@ export const ChatActionSendPaymentRequest: React.FC<
         onSendPaymentRequest={onSendPaymentRequest}
         buttonDisabled={buttonDisabled}
         upiCount={!_.isEmpty(selectedUPI) ? 1 : 0}
+        isLoading={publishToBotRes?.isLoading}
         bankAccountCount={!_.isEmpty(selectedBank) ? 1 : 0}
         setFromInvoices={(val) => {
           setFromInvoices(val);
