@@ -76,8 +76,6 @@ export const CategoryScreen: React.FC<CategoryProps> = ({
     []
   );
 
-
-
   const [createCategory, createCategoryResponse] =
     useCreateCategoriesMutation();
   const [categoryName, setCategoryName] = useState({
@@ -127,14 +125,6 @@ export const CategoryScreen: React.FC<CategoryProps> = ({
 
   const [extendCategoryList, setExtendCategoryList] =
     useState<ExtendedCategory>({});
-
-  useEffect(() => {
-    if (toastMsg) {
-      setTimeout(() => {
-        setToastMsg({ ...toastMsg, title: '', msg: '', toast: false });
-      }, 5000);
-    }
-  }, [categoriesResponse]);
 
   const categoryColumnConfig = useAppSelector(getConfigByTableKey('category'));
 
