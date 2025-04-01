@@ -263,7 +263,9 @@ export const InvoicesList: React.FC<InvoicesListProps> = ({
                               ? item?.referenceInvoiceNumber
                               : item?.docNumber,
                           inviteId: item?.inviteId,
-                          amount: item.invoiceAmount - item.paidAmount,
+                          amount:
+                            (item?.invoiceAmount || 0) -
+                            (item?.paidAmount || 0),
                           invoiceDate: item?.invoiceDate,
                         },
                       ]);
