@@ -40,7 +40,10 @@ export const useFooter = (props: FooterProps) => {
           campaignData?.productView === 'GALLERY' ||
           (!_.isEmpty(fileData?.uri) &&
           campaignData.productView === 'CUSTOM' &&
-          campaignData.headerDetails?.campaignHeaderFormat === 'IMAGE'
+          (campaignData.headerDetails?.campaignHeaderFormat === 'IMAGE' ||
+          campaignData.headerDetails?.campaignHeaderFormat === 'VIDEO' ||
+          campaignData.headerDetails?.campaignHeaderFormat === 'DOCUMENT' 
+          )
           ) ||
           (
             campaignData.productView === 'CUSTOM' &&
@@ -89,7 +92,11 @@ export const useFooter = (props: FooterProps) => {
         (_.isEmpty(fileData?.uri) &&
           _.isEmpty(campaignData.imageUri) &&
           campaignData.productView === 'CUSTOM' &&
-          campaignData.headerDetails?.campaignHeaderFormat === 'IMAGE') ||
+          (campaignData.headerDetails?.campaignHeaderFormat === 'IMAGE' ||
+          campaignData.headerDetails?.campaignHeaderFormat === 'VIDEO' ||
+          campaignData.headerDetails?.campaignHeaderFormat === 'DOCUMENT' 
+          )
+        ) ||
         (
           campaignData.productView === 'CUSTOM' &&
           campaignData.headerDetails?.campaignHeaderFormat === 'TEXT' &&
