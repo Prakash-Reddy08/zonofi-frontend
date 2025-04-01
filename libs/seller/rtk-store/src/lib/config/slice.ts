@@ -18,6 +18,10 @@ export interface LastUpdated {
   updatedDate: string;
 }
 
+export type TemplateVariableMap = {
+  [key: string]: string;
+};
+
 interface ConfigState {
   catologueView: CatalogueView;
   fieldAutomationConfig: FieldAutomationConfig;
@@ -29,6 +33,7 @@ interface ConfigState {
   templateLanguage: Languages | '';
   templateComponents: ComponentType[];
   selectedWabaUser: any;
+  templateVariableMap: TemplateVariableMap;
 }
 
 const initialState: ConfigState = {
@@ -53,6 +58,7 @@ const initialState: ConfigState = {
   },
   isTemplateListLoading: false,
   selectedWabaUser: {},
+  templateVariableMap: {},
 };
 
 export const configSlice = createSlice({
@@ -120,6 +126,13 @@ export const configSlice = createSlice({
         state.lastUpdated?.push({ lastUpdated, updatedDate });
       }
     },
+    updateTemplateVariableMap(
+      state,
+      action: PayloadAction<{ variableName: string; value: string }>
+    ) {
+      const { variableName, value } = action.payload;
+      state.templateVariableMap[variableName] = value;
+    },
   },
   extraReducers: (builder) => {
     builder.addMatcher(
@@ -166,6 +179,7 @@ export const {
   updateTemplateLanguage,
   updateSelectedWabaUser,
   updateTemplateComponents,
+  updateTemplateVariableMap,
 } = configSlice.actions;
 
 export const getConfigState = (rootState: RootState): ConfigState =>
@@ -214,4 +228,8 @@ export const getTemplateComponents = createSelector(
 export const getSelectedWabaUser = createSelector(
   getConfigState,
   (state) => state.selectedWabaUser
+);
+export const getTemplateVariableMap = createSelector(
+  getConfigState,
+  (state) => state.templateVariableMap
 );
