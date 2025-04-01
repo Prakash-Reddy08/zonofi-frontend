@@ -447,6 +447,7 @@ export const useAddBankDetailsDrawer = ({
               id: editDetails?.id,
               workspaceId: workspaceId,
               ...changedBankDetails,
+              cfaCode: changedBankDetails?.cfa?.name,
             },
           }).unwrap();
           healthReq({
@@ -460,6 +461,7 @@ export const useAddBankDetailsDrawer = ({
               id: editDetails?.id,
               workspaceId: workspaceId,
               ...changedUpiIdDetails,
+              cfaCode: changedUpiIdDetails?.cfa?.name,
             },
             params: { sellerWorkspaceId: workspaceId },
           }).unwrap();
