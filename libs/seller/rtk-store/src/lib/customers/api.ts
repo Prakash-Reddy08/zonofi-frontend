@@ -42,7 +42,6 @@ import {
   CreateCusomerBlukRequest,
   // NewCustomerRequest,
   NewCreateCustomerResponse,
-  NewCreateCustomerRequest,
 } from './model';
 import { Api } from '../api/root-api';
 import _ from 'lodash';
@@ -639,7 +638,7 @@ export const customersApi = Api.injectEndpoints({
     }),
     createNewCustomer: builder.mutation<
       NewCreateCustomerResponse,
-      NewCreateCustomerRequest
+      CreateCustomerRequest
     >({
       query: (body) => ({
         url: `hub/orgs/api/customers/create?sellerWorkspaceId=${body.senderWorkspaceId}`,

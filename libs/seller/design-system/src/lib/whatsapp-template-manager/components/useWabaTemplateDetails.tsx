@@ -130,7 +130,9 @@ export const useWabaTemplateDetails = ({
                 cleanedComponent.format = format;
 
                 if (headerMedia?.url.startsWith('https')) {
+                  cleanedComponent.example = {};
                   cleanedComponent.example.header_handle = [headerMedia?.url];
+                  console.log('Error setting header_handle...');
                 } else {
                   let errorOccured = false;
                   let presignedUrl: string = '';
