@@ -97,11 +97,16 @@ export const useDivisionData = (data: any) => {
   };
 
   useEffect(() => {
-    handleCustomerCreation(
-      createCustomersAPIResponse,
-      navigation,
-      loggedInUserType
-    );
+    if (
+      createCustomersAPIResponse.isSuccess ||
+      createCustomersAPIResponse.isError
+    ) {
+      handleCustomerCreation(
+        createCustomersAPIResponse,
+        navigation,
+        loggedInUserType
+      );
+    }
   }, [createCustomersAPIResponse]);
 
   return {
