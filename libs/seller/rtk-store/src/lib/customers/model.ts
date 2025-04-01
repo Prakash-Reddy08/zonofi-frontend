@@ -943,7 +943,7 @@ export interface CreateCustomerRequest {
   phone: string;
   phone2?: string;
   companyCode?: string;
-
+  priceListCriteria?: string;
   isActive?: string;
   customerDetails: CreateCustomerDetails;
   cfa?: CreateCustomerCfa[];
@@ -957,11 +957,11 @@ export interface CreateCusomerBlukRequest {
 }
 
 export interface CreateCustomerDetails {
-  telephone: string;
-  email: string;
+  telephone?: string;
+  email?: string;
   inviteId?: string;
-  CSTNumber: string;
-  gstin: string;
+  CSTNumber?: string;
+  gstin?: string;
   dlNumber?: string;
   dlExpiry?: string;
   distributorChannel?: string;
@@ -970,14 +970,15 @@ export interface CreateCustomerDetails {
   shippingAddress?: CreateCustomerShippingAddress;
   name: string;
   companyName: string;
-  physicalAddress: CreateCustomerPhysicalAddress;
-  postalCode: string;
-  stateCode: string;
-  countryCode: string;
-  cityName: string;
+  physicalAddress?: CreateCustomerPhysicalAddress;
+  postalCode?: string;
+  stateCode?: string;
+  countryCode?: string;
+  cityName?: string;
   customerCode?: string;
   distributorCode?: string;
   id?: string;
+  priceListCriteria?: string;
   languageCode?: string;
 }
 
@@ -1155,4 +1156,51 @@ export interface NewCustomerData {
   contactName: string | null;
   mobile: string | null;
   customerCode: string | null;
+}
+
+export interface NewCreateCustomerRequest {
+  senderWorkspaceId: string;
+  phone: string;
+  customerDetails: NewCustomerDetails;
+}
+
+export interface NewCustomerDetails {
+  name: string;
+  companyName: string;
+  telephone: string;
+  customerCode: string;
+
+  email?: string;
+  CSTNumber?: string;
+  gstin?: string;
+  physicalAddress?: {
+    address1: string;
+  };
+  postalCode?: string;
+  languageCode?: string;
+  countryCode?: string;
+  cityName?: string;
+  grossCreditLimit?: number;
+  creditLimitPeriod?: number;
+}
+
+interface CFARecord {
+  divisionId: string;
+  fulfillmentLocationId: string;
+  isActive: boolean;
+}
+
+export interface NewCreateCustomerResponse {
+  statusCode: number;
+  message: string;
+  data: {
+    senderWorkspaceId: string;
+    phone: string;
+    customerDetails: NewCustomerDetails;
+    senderUserId: string;
+    cfaWithId: CFARecord[];
+    distributorCode: string;
+    email: string;
+    inviteId: string;
+  };
 }

@@ -143,12 +143,19 @@ export const PaymentDetails: React.FC<PaymentDetailsProps> = ({
               <ZoInputText
                 name="Amount"
                 title="Amount"
-                onBlur={(val) => onUpdateValue('amountPaid', val)}
+                onBlur={() => {}}
                 defaultValue="0"
-                value={getFormattedAmount(formData?.amountPaid)}
+                inputFieldProps={{
+                  type: 'number',
+                  onChange: (e) => {
+                    onUpdateValue('amountPaid', e.target.value);
+                  },
+                  value: formData?.amountPaid,
+                }}
+                value={formData?.amountPaid}
                 required={true}
                 placeholder="4000"
-                // startAdornment={<span style={{ fontSize: '16px' }}>₹</span>}
+                startAdornment={<span style={{ fontSize: '16px' }}>₹</span>}
               />
             </div>
             {fieldPaymentModeMapping[

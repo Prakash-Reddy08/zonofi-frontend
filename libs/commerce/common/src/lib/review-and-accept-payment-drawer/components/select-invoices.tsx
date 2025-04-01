@@ -39,8 +39,9 @@ export const SelectInvoice: React.FC<SelectInvoiceProps> = ({
     listInvoicesAPI({
       workspaceId: workspaceId,
       pageNo: 1,
-      pageSize: 10,
-      sortDirection: 'ASC',
+      pageSize: 20,
+      sortBy: 'invoiceDate',
+      sortDirection: 'DESC',
       inviteId: currentChannel?.customerId || formData?.inviteId,
       dispatchFilter: false,
       ...(searchKey?.length !== 0 ? { searchKey: searchKey } : {}),
