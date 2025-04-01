@@ -66,6 +66,7 @@ export enum MasterEnum {
   'RETURN_ORDER_INBOUND' = 'RETURN_ORDER_INBOUND',
   'INVOICE_INBOUND' = 'INVOICE_INBOUND',
   'PRICE_LIST' = 'PRICE_LIST',
+  'CART_INBOUND' = 'CART_INBOUND'
 }
 export enum MasterToStepperEnum {
   'BATCH_MASTER' = 'Batchs',
@@ -76,6 +77,7 @@ export enum MasterToStepperEnum {
   'PRODUCT_MASTER' = 'Products',
   'LEDGER_DETAILS' = 'Ledgers',
   'ORDER_INBOUND' = 'Orders',
+  'CART_INBOUND' = 'Orders',
   'RETURN_ORDER_INBOUND' = 'Returns',
   'INVOICE_INBOUND' = 'Invoices',
   'PRICE_LIST' = 'Price List',
