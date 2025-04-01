@@ -312,7 +312,16 @@ export const ConversationScreen: React.FC<
         break;
     }
     setTimeout(() => {
-      dispatch(closeChatActionDrawer());
+      if (
+        isCheckedIn ||
+        !(
+          disableRetailingWithoutCheckIn &&
+          [ChatActionType.SEND_ORDERS, ChatActionType.COLLECT_PAYMENT].includes(
+            actionType as ChatActionType
+          )
+        )
+      )
+        dispatch(closeChatActionDrawer());
     }, 400);
   }, [
     actionType,
