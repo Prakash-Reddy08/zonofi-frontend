@@ -964,7 +964,7 @@ export const TemplateForm: React.FC<TemplateFormProps> = ({
                   value={
                     categoryOptions.find(
                       (option) => option?.value === templateCategory
-                    )?.label || ''
+                    )?.value || ''
                   }
                   selectInputStyle={{}}
                   singleSelect={true}
@@ -978,6 +978,22 @@ export const TemplateForm: React.FC<TemplateFormProps> = ({
                     '&:hover': {
                       backgroundColor: '#EBF6FD',
                     },
+                  }}
+                  renderValue={(selected) => {
+                    if (!selected) {
+                      return (
+                        <span style={{ color: '#bfbfbf', fontSize: '16px' }}>
+                          Select
+                        </span>
+                      );
+                    }
+                    return (
+                      <span style={{ color: '#8C8C8C', fontSize: '16px' }}>
+                        {categoryOptions.find(
+                          (option) => option?.value === selected
+                        )?.label || ''}
+                      </span>
+                    );
                   }}
                 />
               </div>
@@ -1029,19 +1045,35 @@ export const TemplateForm: React.FC<TemplateFormProps> = ({
                   value={
                     languageOptions.find(
                       (option) => option?.value === templateLanguage
-                    )?.label || templateLanguage
+                    )?.value || templateLanguage
                   }
                   singleSelect={true}
                   required={isAddMode}
                   disabled={isMetadataDisabled}
                   customZoContainerStyle={{ alignSelf: 'stretch' }}
                   customMenuItemStyles={{
-                    '& .MuiMenuItem-root': {
-                      '&:hover': { background: '#EBF6FD' },
-                    },
                     '&:hover': {
                       backgroundColor: '#EBF6FD',
                     },
+                    '& .MuiList-root .MuiMenuItem-root .Mui-selected': {
+                      backgroundColor: '#EBF6FD',
+                    },
+                  }}
+                  renderValue={(selected) => {
+                    if (!selected) {
+                      return (
+                        <span style={{ color: '#bfbfbf', fontSize: '16px' }}>
+                          Select
+                        </span>
+                      );
+                    }
+                    return (
+                      <span style={{ color: '#8C8C8C', fontSize: '16px' }}>
+                        {languageOptions.find(
+                          (option) => option?.value === selected
+                        )?.label || ''}
+                      </span>
+                    );
                   }}
                 />
               </div>

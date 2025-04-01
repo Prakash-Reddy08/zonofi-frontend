@@ -160,23 +160,43 @@ export const useUploadFileSetup = (props: UploadFileSetupProps) => {
       onChange('isFileUploading', false);
       const parsedData = invoiceParsedDataResponse.data.parsedText.response.extracted_data;
       console.log('parsedData: ', parsedData);
-      // Object.keys(parsedData).map((key)=>(onChange(key,parsedData[key])))
-
-      onChange('awbLrDocketNumber', parsedData?.lrNo ?? parsedData?.dispatchDocNo ?? '');
-      onChange('dispatchDate', parsedData?.deliveryNoteDate ?? parsedData?.date ?? '');
-      // onChange('totalBox','')
-      // onChange('totalWeight','')
-      onChange('transporterName', parsedData?.dispatchedThrough ?? parsedData?.transport_name ?? '');
-      onChange('vehicleNumber', parsedData?.motorVehicleNo ?? parsedData?.vehicle_number ?? '');
-      // onChange('driverName',parsedData)
-      onChange('driverPhoneNumber',parsedData?.driverPhoneNumber ?? parsedData?.phone ?? '');
-      // onChange('city',parsedData)
-      onChange('pincode',parsedData?.Pincode ?? '')
-      onChange('fullAddress', parsedData?.destination ?? '');
-      // onChange('customerMaster',parsedData)
-      onChange('deliveryTerms', parsedData?.termsOfDelivery ?? '');
-      // onChange('selectedOrder',parsedData)
-      // onChange('selectedInvoice',parsedData)
+      
+      // Only call onChange when the data exists
+      if (parsedData?.lrNo || parsedData?.dispatchDocNo) {
+        onChange('awbLrDocketNumber', parsedData?.lrNo ?? parsedData?.dispatchDocNo ?? '');
+      }
+      
+      if (parsedData?.deliveryNoteDate || parsedData?.date) {
+        onChange('dispatchDate', parsedData?.deliveryNoteDate ?? parsedData?.date ?? '');
+      }
+      
+      if (parsedData?.dispatchedThrough || parsedData?.transport_name) {
+        onChange('transporterName', parsedData?.dispatchedThrough ?? parsedData?.transport_name ?? '');
+      }
+      
+      if (parsedData?.motorVehicleNo || parsedData?.vehicle_number) {
+        console.log('parsedData?.motorVehicleNo: ', parsedData?.motorVehicleNo, parsedData?.vehicle_number);
+        onChange('vehicleNumber', parsedData?.motorVehicleNo ?? parsedData?.vehicle_number ?? '');
+      }
+      
+      if (parsedData?.driverPhoneNumber || parsedData?.phone) {
+        onChange('driverPhoneNumber', parsedData?.driverPhoneNumber ?? parsedData?.phone ?? '');
+      }
+      
+      if (parsedData?.Pincode) {
+        onChange('pincode', parsedData?.Pincode);
+      }
+      
+      if (parsedData?.destination) {
+        onChange('fullAddress', parsedData?.destination);
+      }
+      
+      if (parsedData?.termsOfDelivery) {
+        onChange('deliveryTerms', parsedData?.termsOfDelivery);
+      }
+      if (parsedData?.city) {
+        onChange('city', parsedData?.city);
+      }
     }
   }, [invoiceParsedDataResponse]);
 

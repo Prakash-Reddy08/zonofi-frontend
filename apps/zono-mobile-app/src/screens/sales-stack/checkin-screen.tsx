@@ -1,6 +1,7 @@
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { useFocusEffect } from '@react-navigation/native';
 import {
+  closeChatActionDrawer,
   dispatch,
   getChatActionDrawer,
   getCurrentChannel,
@@ -41,6 +42,7 @@ export const CheckinScreen: React.FC<SalesStackNavProps<'CheckinScreen'>> = ({
 
   const handleGoBack = () => {
     navigation.canGoBack() && navigation.goBack();
+    dispatch(closeChatActionDrawer());
   };
 
   const handleCheckinSuccess = () => {

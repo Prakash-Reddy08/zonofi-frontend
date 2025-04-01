@@ -69,7 +69,7 @@ export const TemplateHeader: React.FC<TemplateHeaderProps> = ({
                   <GetString
                     text={
                       languageList?.find((x) => x?.id === selectedLanguage)
-                        ?.text ?? 'Select'
+                        ?.text ?? 'Language'
                     }
                     fontSize="12px"
                   />
@@ -121,6 +121,7 @@ export const TemplateHeader: React.FC<TemplateHeaderProps> = ({
                 </div>
               }
               padding={'0px'}
+              borderRadius={6}
               border={{
                 borderRadius: 6,
               }}
