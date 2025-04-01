@@ -1,5 +1,12 @@
 import React, { useContext, useEffect, useMemo, useState } from 'react';
-import { Customers, Invoices, Products, Ledger, PriceList } from '../views';
+import {
+  Customers,
+  Invoices,
+  Products,
+  Ledger,
+  PriceList,
+  Orders,
+} from '../views';
 import { MasterEnum, MasterToStepperEnum } from '../model';
 import {
   ErpUploadBatchDetailsResponse,
@@ -93,6 +100,18 @@ export const useERPDataSyncPreview = () => {
             uploadBatchId={
               erpBatchDetailsAPIResponse?.data?.records?.filter(
                 (item) => item?.entity === MasterEnum.PRICE_LIST
+              )?.[0]?.id
+            }
+          />
+        );
+      case 'Orders':
+        return (
+          <Orders
+            onContinue={onContinue}
+            isLastPage={steps?.indexOf(activeStep) === steps?.length - 1}
+            uploadBatchId={
+              erpBatchDetailsAPIResponse?.data?.records?.filter(
+                (item) => item?.entity === MasterEnum.CART_INBOUND
               )?.[0]?.id
             }
           />
