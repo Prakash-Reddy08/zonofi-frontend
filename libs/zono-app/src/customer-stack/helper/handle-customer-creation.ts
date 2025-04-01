@@ -31,8 +31,7 @@ export const handleCustomerCreation = (
     } else {
       dispatch(updateAllSelectedItem({}));
       navigation.navigate(ZONOAPPROUTES.ASSIGN_TEAM_MEMBER_SCREEN, {
-        inviteId:
-          createCustomersAPIResponse?.data?.createdCustomers?.[0]?.inviteId,
+        inviteId: createCustomersAPIResponse?.data?.data?.inviteId,
       });
     }
   } else if (
