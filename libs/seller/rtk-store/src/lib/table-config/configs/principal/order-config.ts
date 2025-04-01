@@ -6,7 +6,7 @@ export const principalOrderConfig: Record<
 > = {
   orderNo: {
     name: 'Order No.',
-    isCheckboxField: true,
+    isCheckboxField: false,
     field: 'checkboxNavigate',
     
   },

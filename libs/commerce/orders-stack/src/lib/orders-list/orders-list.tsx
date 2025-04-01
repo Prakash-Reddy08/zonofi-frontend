@@ -6,6 +6,7 @@ import {
   ColumnConfig,
   ColumnKey,
   useGetLoggedInUserType,
+  OrderStatusEnum,
 } from '@zonofi/seller-rtk-store';
 import { OrderDownloadButton } from './order-download-button';
 import { OrderTag } from '../order-tag/order-tag';
@@ -16,11 +17,11 @@ import { useReactTableCell } from '@zonofi/seller-utilities';
 import { SVGS } from '@zonofi/commerce-design-system';
 import moment from 'moment';
 import _ from 'lodash';
-import { TouchableOpacity } from 'react-native';
+import { TouchableOpacity, View } from 'react-native';
 import { downloadOrder } from './download-order';
 import { OrderStatusTags } from '@zonofi/commerce-common';
 import { getFormattedAmount } from '@zonofi/common';
-
+import './order-list.scss';
 export interface OrdersListProps {
   data: OrderData[];
   setSortBy: (value: string) => void;
@@ -36,6 +37,8 @@ export interface OrdersListProps {
     importSource?: string,
     poFileId?: string
   ) => void;
+  handleCheckBox?: boolean;
+  // showCheckboxes: boolean;
 }
 
 export const OrdersList: React.FC<OrdersListProps> = ({
@@ -48,12 +51,19 @@ export const OrdersList: React.FC<OrdersListProps> = ({
   columnConfig,
   handleNavigate,
   fetchOrderRes,
+  handleCheckBox,
+  // showCheckboxes,
 }) => {
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const selectedCustomer = useAppSelector(getSelectedCustomerDetails);
   const [activeOrder, setActiveorder] = useState(null);
   const loggedInUserType = useGetLoggedInUserType();
   const checkbox = loggedInUserType === 'principal';
+ 
+  // const checkbox = loggedInUserType === 'principal' && showCheckboxes;
+
+  
+
   console.log('OrderListDetails');
   const checkboxData = {
     checkboxIcon:
@@ -118,26 +128,103 @@ export const OrdersList: React.FC<OrdersListProps> = ({
   const handleActiveOrder = (orderId) => {
     setActiveorder(orderId);
   };
-
+  
   const getRowCellDataMap = (orders: OrderData[]) => {
+
+    const getOrderStatusBackgroundColor = (orderStatus: OrderStatusEnum) => {
+      switch (orderStatus) {
+        case OrderStatusEnum.DRAFT:
+          return '#F0F0F0';
+        case OrderStatusEnum.SUBMITTED:
+          return '#CCEFE0';
+        case OrderStatusEnum.SUBMITTED_BY_CUSTOMER:
+          return '#CCEFE0';
+        case OrderStatusEnum.SUBMITTED_BY_SALES:
+          return '#CCEFE0';
+        case OrderStatusEnum.SUBMITTED_BY_CFA:
+          return '#CCEFE0';
+        case OrderStatusEnum.APPROVED:
+          return '#EBF6FD';
+        case OrderStatusEnum.APPROVED_BY_CFA:
+          return '#EBF6FD';
+        case OrderStatusEnum.CONFIRMED:
+          return '#FFEFD5';
+        case OrderStatusEnum.REJECTED_BY_CFA:
+          return '#FFE6E6';
+        case OrderStatusEnum.BILLED:
+          return '#DFF0D8';
+        case OrderStatusEnum.DISPATCHED:
+          return '#FFF3CD';
+        case OrderStatusEnum.PARSING_FAILED:
+          return '#FCEBE7';
+        case OrderStatusEnum.REJECTED_BY_CFA:
+          return '#FCEBE7';
+        case OrderStatusEnum.PRODUCT_NOT_FOUND:
+          return '#FCEBE7';
+        case OrderStatusEnum.CANCELLED:
+          return '#FCEBE7';
+        default:
+          return '#E0E0E0'; // Default Grey
+      }
+    };
+
+    const getOrderStatusTextColor = (orderStatus: OrderStatusEnum) => {
+      switch (orderStatus) {
+        case OrderStatusEnum.DRAFT:
+          return '#1F1F1F';
+        case OrderStatusEnum.ADDING_ITEMS:
+          return '#1F1F1F';
+        case OrderStatusEnum.SUBMITTED:
+          return '#135439';
+        case OrderStatusEnum.SUBMITTED_BY_CUSTOMER:
+          return '#135439';
+        case OrderStatusEnum.SUBMITTED_BY_SALES:
+          return '#135439';
+        case OrderStatusEnum.SUBMITTED_BY_CFA:
+          return '#135439';
+        case OrderStatusEnum.APPROVED:
+          return '#32A7E8';
+        case OrderStatusEnum.APPROVED_BY_CFA:
+          return '#32A7E8';
+        case OrderStatusEnum.CONFIRMED:
+          return '#D2691E';
+        case OrderStatusEnum.REJECTED_BY_CFA:
+          return '#D32F2F';
+        case OrderStatusEnum.BILLED:
+          return '#3C763D';
+        case OrderStatusEnum.DISPATCHED:
+          return '#856404';
+        case OrderStatusEnum.PARSING_FAILED:
+          return '#631805';
+        case OrderStatusEnum.REJECTED_BY_CFA:
+          return '#631805';
+        case OrderStatusEnum.PRODUCT_NOT_FOUND:
+          return '#631805';
+        case OrderStatusEnum.CANCELLED:
+          return '#631805';
+        default:
+          return '#333333'; // Default Dark Grey
+      }
+    };
+
     return orders.map((item) => {
       return {
         orderNo: {
           title: item?.orderMetaData?.refOrderNumber || '<N/A>',
-          image: checkbox ? (
+          image: handleCheckBox &&  checkbox ? (
             <TouchableOpacity
               onPress={() => {
                 selectedIds?.some((obj) => obj.id === item?.id)
                   ? setSelectedIds?.(
-                      selectedIds.filter((x) => x.id !== item?.id)
-                    )
+                    selectedIds.filter((x) => x.id !== item?.id)
+                  )
                   : setSelectedIds?.([
-                      ...selectedIds,
-                      {
-                        id: item?.id,
-                        docNumber: item?.orderMetaData?.refOrderNumber,
-                      },
-                    ]);
+                    ...selectedIds,
+                    {
+                      id: item?.id,
+                      docNumber: item?.orderMetaData?.refOrderNumber,
+                    },
+                  ]);
               }}
               style={{
                 paddingRight: 20,
@@ -182,7 +269,20 @@ export const OrdersList: React.FC<OrdersListProps> = ({
         poNo: !_.isEmpty(item?.poFile) ? item?.poFile.poNumber : '-',
         orderDate: moment(item.documentDate).format('DD/MM/YYYY HH:mm:ss'),
         status: (
-          <OrderStatusTags orderStatus={getStatus(item.status)} inList={true} />
+          // <OrderStatusTags orderStatus={getStatus(item.status)} inList={true} />
+          <OrderStatusTags
+            orderStatus={getStatus(item.status)}
+            inList={true}
+            fontSize={12}
+            // isBold
+            outerStyle={{
+              backgroundColor: getOrderStatusBackgroundColor(item.status as OrderStatusEnum),
+              paddingHorizontal: 0,
+              paddingVertical: 4,
+              borderRadius: 4,
+            }}
+            textColor={getOrderStatusTextColor(item.status as OrderStatusEnum)}
+          />
         ),
         coNo: item?.erpOrderNumber ?? '-',
         skuCount: item.skucount,
@@ -232,13 +332,16 @@ export const OrdersList: React.FC<OrdersListProps> = ({
           />
         ),
         invoiceNo: item?.invoice?.invoiceLines?.[0]?.invoiceNumber ?? '-',
-        customerName: {
+        customerName:
+        {
           companyName: item?.customerFirmName || item?.customerName || '-',
           profilePic: '',
           name: item?.customerName || '-',
           status: '',
-          onClick: () => {},
+          onClick: () => { },
           textOverflowLimit: 100,
+          className: 'customer_Name',
+          textStyle: { color: 'black', textDecoration: 'none', cursor:'inherit' },
         },
         customerId: item?.customerId,
       };
@@ -282,7 +385,7 @@ export const OrdersList: React.FC<OrdersListProps> = ({
 
   return (
     <AllInclusiveTable
-      wrapperClassName="fixActionColumn"
+      wrapperClassName="fixActionColumn order-data-table"
       columns={columns}
       data={getRowCellDataMap(data ?? [])}
       minHeight={'76vh'}

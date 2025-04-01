@@ -14,7 +14,7 @@ import {
   CUSTOMER_COMMERCE_APP_ROUTES,
 } from '@zonofi/shared';
 
-import React, { useContext, useState, useEffect } from 'react';
+import React, { useContext, useState, useEffect, useMemo } from 'react';
 import { View } from 'react-native';
 import { EmptyView, SVGS } from '@zonofi/commerce-design-system';
 import {
@@ -109,6 +109,9 @@ export const PrincipalOrderScreen: React.FC = () => {
   const getSelectedIds = (key: ListInputItemOptions) =>
     getSelectedFilterIds(appliedFilters, key);
 
+  const [handleCheckBox, setHandleCheckBox] = useState(false)
+
+
   const selectedDateFilters = appliedFilters?.calendarInputItem
     ? Object.entries(appliedFilters.calendarInputItem).flat(1)[0]
     : [];
@@ -132,6 +135,28 @@ export const PrincipalOrderScreen: React.FC = () => {
       }
     );
   };
+
+  const modifiedOrderColumnConfig: any = useMemo(() => {
+    let updatedOrderColumnConfig
+    if (handleCheckBox) {
+      updatedOrderColumnConfig = {
+        ...columnConfig,
+        orderNo: {
+          ...columnConfig.orderNo,
+          isCheckboxField: true,
+        }
+      }
+    } else {
+      updatedOrderColumnConfig = {
+        ...columnConfig,
+        orderNo: {
+          ...columnConfig.orderNo,
+          isCheckboxField: false,
+        }
+      }
+    }
+    return updatedOrderColumnConfig;
+  }, [handleCheckBox, columnConfig])
 
   const handleNavigatePo = (poFileId: string, customerId: string) => {
     navigate(CFA_COMMERCE_ROUTES_VARIABLES.TRACK_PO_VIEW_DETAILS(poFileId), {
@@ -353,7 +378,13 @@ export const PrincipalOrderScreen: React.FC = () => {
     setPoPageSize(20);
   }, [selectedTab]);
 
-  const tabs = ['All', `Waiting For Approval (${wfcCount})`, 'Drafts'];
+  // const tabs = ['All', `Waiting For Approval (${wfcCount})`, 'Drafts'];
+
+  const tabs = [
+    { tabName: 'All', tabIcon: '' },
+    { tabName: `Waiting For Approval (${wfcCount})`, tabIcon: '' },
+    { tabName: 'Drafts', tabIcon: '' },
+  ];
 
   const additionalColumns = Object.keys(columnConfig)
     .filter((key) => columnConfig[key].isAdditional)
@@ -525,12 +556,13 @@ export const PrincipalOrderScreen: React.FC = () => {
         <View style={{ paddingHorizontal: 20 }}>
           <CustomHeader
             heading={{ text: 'Orders' }}
-            left={['tabs']}
+            left={['newTabs']}
             right={[
               'search',
               'filter',
               'columns',
               'calendar',
+              'break',
               'other',
               'break',
               'pagination',
@@ -576,9 +608,9 @@ export const PrincipalOrderScreen: React.FC = () => {
                   ? selectedTab === 0
                     ? fetchCfaOrdersList('enter')
                     : selectedTab === 1
-                    ? getWFCOrders('enter')
-                    : getDraftOrders('enter')
-                  : () => {},
+                      ? getWFCOrders('enter')
+                      : getDraftOrders('enter')
+                  : () => { },
               isLoading: responseSearch?.isLoading,
               onCancelSearch: () => {
                 dispatch(updateSearchKey(''));
@@ -607,7 +639,7 @@ export const PrincipalOrderScreen: React.FC = () => {
               },
             }}
             extraJSXElements={
-              isUserPermittedToCreateOrder ? [<CreateOrderDropdown />] : null
+              isUserPermittedToCreateOrder ? [<CreateOrderDropdown setHandleCheckBox={setHandleCheckBox} showCheckbox={handleCheckBox} />] : null
             }
           />
           <AppliedSmartFilterView />
@@ -624,10 +656,11 @@ export const PrincipalOrderScreen: React.FC = () => {
               selectedIds={selectedOrderIds}
               sortDirection={sortDirection}
               setSortDirection={setSortDirection}
-              columnConfig={columnConfig}
+              columnConfig={modifiedOrderColumnConfig}
               handleNavigate={(id, customerId, importSource, poFileId) => {
                 onNavigate(poFileId, customerId, id, importSource);
               }}
+              handleCheckBox={handleCheckBox}
             />
           ) : (
             <EmptyView
@@ -642,12 +675,15 @@ export const PrincipalOrderScreen: React.FC = () => {
             />
           )}
         </View>
-        {selectedOrderIds?.length > 0 && (
+        {handleCheckBox && (
           <OrderTag
             orderRes={[]}
             itemProp={selectedOrderIds}
             fetchOrderRes={fetchCfaOrdersList}
-            isFooter={true}
+            isFooter={handleCheckBox}
+            setSelectedIds={setSelectedOrderIds}
+            selectedIds={selectedOrderIds}
+            setHandleCheckBox={setHandleCheckBox}
           />
         )}
       </LinearGradientCard>
