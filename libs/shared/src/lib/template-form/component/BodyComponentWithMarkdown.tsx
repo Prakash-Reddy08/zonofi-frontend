@@ -119,18 +119,6 @@ export const BodyComponentWithMarkdown: React.FC<{
     });
   };
 
-  // Handle markdown changes
-  useEffect(() => {
-    if (
-      markdownValue !==
-      (foundComponentBody && 'text' in foundComponentBody
-        ? foundComponentBody?.text
-        : '')
-    ) {
-      handleTextChange(ComponentTypeEnum.BODY, markdownValue);
-    }
-  }, [markdownValue]);
-
   // Handle formatting buttons
   const applyFormatting = (format) => {
     const textarea = textAreaRef?.current;
@@ -215,11 +203,6 @@ export const BodyComponentWithMarkdown: React.FC<{
     } catch (e) {
       console.error('error while adding emoji : ', e);
     }
-  };
-
-  const applyBoldToVariables = (text: string): string => {
-    const regex = /(?<!\*\*)\{\{([^}]+)\}\}(?!\*\*)/g;
-    return text?.replace(regex, '**{{$1}}**');
   };
 
   const handleVariableSelection = (
@@ -631,6 +614,18 @@ export const BodyComponentWithMarkdown: React.FC<{
     }
   }, [markdownValue]);
 
+  // Handle markdown changes
+  useEffect(() => {
+    if (
+      markdownValue !==
+      (foundComponentBody && 'text' in foundComponentBody
+        ? foundComponentBody?.text
+        : '')
+    ) {
+      handleTextChange(ComponentTypeEnum.BODY, markdownValue);
+    }
+  }, [markdownValue]);
+
   // Create a separate function to update heights
   const updateHeights = () => {
     if (textAreaRef?.current && hightlighterDivRef?.current) {
@@ -651,24 +646,6 @@ export const BodyComponentWithMarkdown: React.FC<{
       }
     }
   };
-
-  useEffect(() => {
-    console.log(
-      'textAreaRef?.current?.clientHeight: ',
-      textAreaRef?.current?.clientHeight,
-      ' hightlighterDivRef?.current?.clientHeight: ',
-      hightlighterDivRef?.current?.clientHeight
-    );
-    console.log(
-      'textAreaRef?.current?.scrollHeight: ',
-      textAreaRef?.current?.scrollHeight,
-      ' hightlighterDivRef?.current?.scrollHeight: ',
-      hightlighterDivRef?.current?.scrollHeight
-    );
-  }, [
-    textAreaRef?.current?.scrollHeight,
-    hightlighterDivRef?.current?.scrollHeight,
-  ]);
 
   useEffect(() => {
     console.log('markdown Value changed : ', markdownValue);
@@ -706,6 +683,24 @@ export const BodyComponentWithMarkdown: React.FC<{
       );
     }
   }, [markdownValue]);
+
+  // useEffect(() => {
+  //   console.log(
+  //     'textAreaRef?.current?.clientHeight: ',
+  //     textAreaRef?.current?.clientHeight,
+  //     ' hightlighterDivRef?.current?.clientHeight: ',
+  //     hightlighterDivRef?.current?.clientHeight
+  //   );
+  //   console.log(
+  //     'textAreaRef?.current?.scrollHeight: ',
+  //     textAreaRef?.current?.scrollHeight,
+  //     ' hightlighterDivRef?.current?.scrollHeight: ',
+  //     hightlighterDivRef?.current?.scrollHeight
+  //   );
+  // }, [
+  //   textAreaRef?.current?.scrollHeight,
+  //   hightlighterDivRef?.current?.scrollHeight,
+  // ]);
 
   // render part :
   return (
