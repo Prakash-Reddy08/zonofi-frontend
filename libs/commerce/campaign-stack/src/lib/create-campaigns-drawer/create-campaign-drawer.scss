@@ -285,11 +285,11 @@
           height: 34px;
           padding-left: 12px;
           padding-right: 12px;
-          background-color: #132c45;
+          background-color: #008069;
           border-top-left-radius: 8px;
           border-top-right-radius: 8px;
           .campaign-template-list-item-header-content-button-oneframe {
-            background-color: #8c3cff;
+            background-color: #8C3CFF;
             width: 57px;
             height: 18px;
             display: flex;
@@ -313,7 +313,7 @@
             align-items: center;
             justify-content: center;
             border-radius: 4px;
-            background-color: #2abb7f;
+            background-color: #D99100;
           }
         }
         .campaign-template-list-item-card {
@@ -525,3 +525,13 @@
   background-color: #fff;
   cursor: pointer
 };
+
+.campaign-document-mobile-preview-box {
+  background: #F5F5F5 0% 0% no-repeat padding-box;
+  display: flex;
+  min-height: 59px;
+  justify-content: space-between;
+  align-items: center;
+  padding-left: 10px;
+  padding-right: 10px;
+}

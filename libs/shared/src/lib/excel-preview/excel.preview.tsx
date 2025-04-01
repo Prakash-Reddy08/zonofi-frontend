@@ -1,18 +1,9 @@
-import React, { useContext, useRef, useState } from 'react';
+import React, { useContext, useEffect, useState } from 'react';
 import * as XLSX from 'xlsx';
-import {
-  StyleProp,
-  StyleSheet,
-  ViewStyle,
-  View,
-  ScrollView,
-  TouchableOpacity,
-  useWindowDimensions,
-  Animated,
-} from 'react-native';
 import { TexWithTruncate } from '../text-with-truncate/text-with-truncate';
 import { ThemeContext } from '../contexts/ThemeContext';
 import { SHARED_SVGS } from '../assets';
+import './excel-preview.scss';
 
 enum DocumentMimeTypes {
   PDF = 'application/pdf',
@@ -23,42 +14,48 @@ enum DocumentMimeTypes {
   CSV = 'text/csv',
   TXT = 'text/plain',
 }
+
 interface FileData {
   uri: string;
   type: string;
   data?: any;
 }
+
 export interface ExcelPreviewProps {
   fileData: FileData;
-  containerStyle?: StyleProp<ViewStyle>;
+  containerStyle?: React.CSSProperties;
 }
 
-export const ExcelPreview: React.FC<ExcelPreviewProps> = ({
-  fileData,
-  containerStyle,
-}) => {
+// A simple hook to get window dimensions in a web-friendly way
+const useWindowDimensions = () => {
+  const [windowDimensions, setWindowDimensions] = useState({
+    width: window.innerWidth,
+    height: window.innerHeight
+  });
+  
+  useEffect(() => {
+    const handleResize = () => {
+      setWindowDimensions({
+        width: window.innerWidth,
+        height: window.innerHeight
+      });
+    };
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
+  }, []);
+  
+  return windowDimensions;
+};
+
+export const ExcelPreview: React.FC<ExcelPreviewProps> = ({ fileData, containerStyle }) => {
   const [excelData, setExcelData] = useState<any[]>([]);
+  const [extended, setExtended] = useState(false);
+  const { width: windowWidth, height: windowHeight } = useWindowDimensions();
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
-  const [extended, setExtended] = useState(false);
-  const windowWidth = useWindowDimensions().width;
-  const windowHeight = useWindowDimensions().height;
 
-  const animatedWidth = new Animated.Value(0);
-
-  const animations = () => {
-    Animated.timing(animatedWidth, {
-      toValue: extended ? 1 : 0,
-      duration: 120,
-      useNativeDriver: false,
-    }).start();
-  };
-
-  React.useEffect(() => {
-    animations();
-  }, [extended]);
-
-  React.useEffect(() => {
+  // Process the file if it is one of the supported Excel types
+  useEffect(() => {
     if (
       fileData?.type === DocumentMimeTypes.XLSX ||
       fileData?.type === DocumentMimeTypes.CSV ||
@@ -78,18 +75,18 @@ export const ExcelPreview: React.FC<ExcelPreviewProps> = ({
     let filteredExcelData: string[][] = [];
     excelData.forEach((data) => {
       let count = 0;
-      let excelData: string[] = [];
+      let rowData: string[] = [];
       data?.forEach?.((x: string, index: number) => {
         if (index === count) {
-          excelData = [...excelData, x];
+          rowData = [...rowData, x];
           count += 1;
         } else {
           const acc = Array(index - count).fill(' ');
-          excelData = [...excelData, ...acc, x];
+          rowData = [...rowData, ...acc, x];
           count = index;
         }
       });
-      filteredExcelData = [...filteredExcelData, excelData];
+      filteredExcelData = [...filteredExcelData, rowData];
     });
     const maxCells = Math.max(...filteredExcelData.map((row) => row.length));
     const padRow = (row: string[], maxCells: number) => {
@@ -103,32 +100,13 @@ export const ExcelPreview: React.FC<ExcelPreviewProps> = ({
     const paddedHeader = padRow(filteredExcelData[0], maxCells);
 
     return (
-      <ScrollView
-        style={[styles.container, { marginLeft: extended ? 48 : 0 }]}
-        showsVerticalScrollIndicator={true}
-        showsHorizontalScrollIndicator={true}
-      >
-        <View style={{ paddingHorizontal: 10, overflow: 'scroll' }}>
-          <table
-            style={{
-              width: '100%',
-              borderCollapse: 'collapse',
-            }}
-          >
+      <div className="excel-preview-container" style={{ marginLeft: extended ? 48 : 0 }}>
+        <div className="excel-preview-table-wrapper">
+          <table className="excel-preview-table">
             <thead>
               <tr>
                 {paddedHeader.map((header, index) => (
-                  <th
-                    key={index}
-                    style={{
-                      padding: 10,
-                      backgroundColor: '#f0f0f0',
-                      border: '1px solid #ccc',
-                      minWidth: 100,
-                      fontSize: 16,
-                      whiteSpace: 'nowrap',
-                    }}
-                  >
+                  <th key={index} className="excel-preview-table-header">
                     <TexWithTruncate
                       title={header}
                       truncateValue={extended ? 40 : 30}
@@ -140,85 +118,74 @@ export const ExcelPreview: React.FC<ExcelPreviewProps> = ({
             </thead>
             <tbody>
               {filteredExcelData.slice(1).map((row, rowIndex) => (
-                <tr key={rowIndex} style={{ width: 'auto' }}>
-                  {padRow(row, maxCells).map((cell, cellIndex) => {
-                    return (
-                      <td
-                        key={cellIndex}
-                        style={{
-                          padding: 10,
-                          minWidth: 100,
-                          border: '1px solid #ccc',
-                          fontFamily:
-                            headerIndex === rowIndex + 1
-                              ? theme.fontConfig.semiBold.fontFamily
-                              : theme.fontConfig.regular.fontFamily,
-                        }}
-                      >
-                        <TexWithTruncate
-                          title={cell ? cell : ' '}
-                          fontFamily={
-                            headerIndex === rowIndex + 1
-                              ? theme.fontConfig.semiBold.fontFamily
-                              : theme.fontConfig.regular.fontFamily
-                          }
-                          truncateValue={extended ? 40 : 25}
-                        />
-                      </td>
-                    );
-                  })}
+                <tr key={rowIndex}>
+                  {padRow(row, maxCells).map((cell, cellIndex) => (
+                    <td
+                      key={cellIndex}
+                      className={`excel-preview-table-cell ${
+                        headerIndex === rowIndex + 1
+                          ? 'excel-preview-table-cell--header'
+                          : ''
+                      }`}
+                      style={{
+                        fontFamily:
+                          headerIndex === rowIndex + 1
+                            ? theme.fontConfig.semiBold.fontFamily
+                            : theme.fontConfig.regular.fontFamily,
+                      }}
+                    >
+                      <TexWithTruncate
+                        title={cell ? cell : ' '}
+                        fontFamily={
+                          headerIndex === rowIndex + 1
+                            ? theme.fontConfig.semiBold.fontFamily
+                            : theme.fontConfig.regular.fontFamily
+                        }
+                        truncateValue={extended ? 40 : 25}
+                      />
+                    </td>
+                  ))}
                 </tr>
               ))}
             </tbody>
           </table>
-        </View>
-      </ScrollView>
+        </div>
+      </div>
     );
   };
 
   const renderPdfPreview = () => {
     return (
-      <View
-        style={[
-          { width: '97.5%', height: '100%' },
-          { marginLeft: extended ? 48 : 0 },
-        ]}
-      >
+      <div className="excel-preview-pdf" style={{ marginLeft: extended ? 48 : 0 }}>
         <iframe
           src={fileData?.uri}
           width="100%"
           height="100%"
-          title="Example Iframe"
-          className=""
-          style={{ margin: 0, borderWidth: 0 }}
+          title="PDF Preview"
+          style={{ border: 0 }}
         ></iframe>
-      </View>
+      </div>
     );
   };
 
   return (
-    <Animated.View
-      style={[
-        styles.container1,
-        {
-          backgroundColor: theme.drawer.background,
-          paddingLeft: 3,
-          paddingTop: 10,
-          width: animatedWidth.interpolate({
-            inputRange: [0, 1],
-            outputRange: ['35%', '100%'],
-          }),
-        },
-      ]}
+    <div
+      className="excel-preview-container1"
+      style={{
+        backgroundColor: theme.drawer.background,
+        paddingLeft: 3,
+        paddingTop: 10,
+        width: extended ? '100%' : '35%',
+        transition: 'width 120ms ease',
+        ...containerStyle,
+      }}
     >
       <div
+        className="excel-preview-toggle"
         style={{
-          cursor: 'pointer',
-          position: 'absolute',
           left: extended ? 0 : -40,
-          top: windowHeight / 2 - 358 / 2,
+          top: windowHeight / 2 - 179, // 358/2 = 179
           transform: extended ? 'scaleX(-1)' : 'none',
-          transition: 'transform 0.3s ease',
         }}
         onClick={() => setExtended(!extended)}
       >
@@ -228,61 +195,19 @@ export const ExcelPreview: React.FC<ExcelPreviewProps> = ({
         />
       </div>
       {extended && (
-        <TouchableOpacity onPress={() => setExtended(!extended)}>
-          <p
-            style={{
-              whiteSpace: 'nowrap',
-              top: windowHeight / 2 - 214 / 2,
-              transform: 'rotate(270deg)',
-              ...styles.shotendText,
-            }}
-          >
-            SHORTEND PREV
-          </p>
-        </TouchableOpacity>
+        <div
+          className="excel-preview-shortend-text"
+          onClick={() => setExtended(!extended)}
+          style={{ top: windowHeight / 2 - 107 }} // 214/2 = 107
+        >
+          SHORTEND PREV
+        </div>
       )}
-      {fileData?.type === DocumentMimeTypes?.PDF
+      {fileData?.type === DocumentMimeTypes.PDF
         ? renderPdfPreview()
         : renderPreview()}
-    </Animated.View>
+    </div>
   );
 };
 
 export default ExcelPreview;
-
-const styles = StyleSheet.create({
-  container: {
-    width: '99.5%',
-  },
-  container1: {
-    zIndex: 9999999,
-    display: 'flex',
-    position: 'absolute',
-    top: 0,
-    bottom: 0,
-    left: 'auto',
-    right: 0,
-    flexDirection: 'row',
-    borderLeftWidth: 0.5,
-    borderLeftColor: '#DFE0E0',
-    borderStyle: 'solid',
-    elevation: 3, // Android elevation
-    shadowColor: '#00000029',
-    shadowOffset: {
-      width: 0,
-      height: 3,
-    },
-    shadowOpacity: 0.6,
-    shadowRadius: 6,
-  },
-  shotendText: {
-    position: 'absolute',
-    left: -40,
-    zIndex: 900000000,
-    fontSize: 12,
-    fontFamily: 'SegoeUI-Bold, Segoe UI',
-    fontWeight: '700',
-    color: '#fff',
-    letterSpacing: '0.12em',
-  },
-});

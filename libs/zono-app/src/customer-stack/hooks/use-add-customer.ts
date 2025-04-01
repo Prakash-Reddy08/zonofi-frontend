@@ -7,10 +7,6 @@ import {
   updateNewCustomerData,
   dispatch,
   useGetLoggedInUserType,
-  useLazyGetAllLocationsQuery,
-  updateHasDefaultCfas,
-  updateHasDefaultdivision,
-  useLazyGetDivisionsQuery,
   useCreateNewCustomerMutation,
 } from '@zonofi/seller-rtk-store';
 import { handleCustomerCreation } from '../helper';
@@ -44,43 +40,6 @@ export const useAddCustomer = () => {
   // API Hooks
   const [createCustomersAPI, createCustomersAPIResponse] =
     useCreateNewCustomerMutation();
-  const [fetchCFAsLoaction, fetchCFAsLoactionResponse] =
-    useLazyGetAllLocationsQuery();
-  const [divisionsAPI, divisionsAPIResponse] = useLazyGetDivisionsQuery();
-
-  // Effects for API calls
-  useEffect(() => {
-    fetchCFAsLoaction({ workspaceId: workspaceId as string, isNoCache: true });
-  }, [workspaceId]);
-
-  useEffect(() => {
-    divisionsAPI({ workspaceId, isNoCache: true });
-  }, [workspaceId]);
-
-  // Handle CFA and Division Data
-  useEffect(() => {
-    if (
-      fetchCFAsLoactionResponse.isSuccess &&
-      fetchCFAsLoactionResponse.data?.cfas
-    ) {
-      const hasDefaultCfas = fetchCFAsLoactionResponse.data?.cfas.some(
-        (item) => item.isDefault === true
-      );
-      dispatch(updateHasDefaultCfas(hasDefaultCfas));
-    }
-  }, [fetchCFAsLoactionResponse]);
-
-  useEffect(() => {
-    if (
-      divisionsAPIResponse.isSuccess &&
-      divisionsAPIResponse.data?.divisions
-    ) {
-      const hasDefaultDivision = divisionsAPIResponse.data?.divisions.some(
-        (item) => item.isDefault === true
-      );
-      dispatch(updateHasDefaultdivision(hasDefaultDivision));
-    }
-  }, [divisionsAPIResponse]);
 
   // Derived Data
   const hasBothDefaultCfasAndDivision = useMemo(
@@ -119,11 +78,16 @@ export const useAddCustomer = () => {
   };
 
   useEffect(() => {
-    handleCustomerCreation(
-      createCustomersAPIResponse,
-      navigation,
-      loggedInUserType
-    );
+    if (
+      createCustomersAPIResponse.isSuccess ||
+      createCustomersAPIResponse.isError
+    ) {
+      handleCustomerCreation(
+        createCustomersAPIResponse,
+        navigation,
+        loggedInUserType
+      );
+    }
   }, [createCustomersAPIResponse]);
 
   // Return Values

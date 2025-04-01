@@ -1,5 +1,5 @@
 import { SelectedTemplate } from '@zonofi/seller-rtk-store';
-import { CustomPopUp, SHARED_SVGS } from '@zonofi/shared';
+import { CustomPopUp, SHARED_SVGS, globalStyles } from '@zonofi/shared';
 import { GetString } from '@zonofi/zo-components';
 import { ArrowDown } from 'lucide-react';
 import React from 'react';
@@ -69,9 +69,10 @@ export const TemplateHeader: React.FC<TemplateHeaderProps> = ({
                   <GetString
                     text={
                       languageList?.find((x) => x?.id === selectedLanguage)
-                        ?.text ?? 'Select'
+                        ?.text ?? 'Language'
                     }
                     fontSize="12px"
+                    style={{...globalStyles.mB3}}
                   />
                   <img
                     src={
@@ -79,7 +80,7 @@ export const TemplateHeader: React.FC<TemplateHeaderProps> = ({
                         ? SHARED_SVGS.ArrowDown
                         : SHARED_SVGS.ArrowUp
                     }
-                    style={{height: 18}}
+                    style={{height: 14}}
                   />
                 </div>
               }
@@ -121,6 +122,7 @@ export const TemplateHeader: React.FC<TemplateHeaderProps> = ({
                 </div>
               }
               padding={'0px'}
+              borderRadius={6}
               border={{
                 borderRadius: 6,
               }}

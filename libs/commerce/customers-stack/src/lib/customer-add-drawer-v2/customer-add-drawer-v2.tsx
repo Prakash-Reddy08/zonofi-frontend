@@ -15,7 +15,6 @@ import {
   useLazySearchCustomerQuery,
   useAddCustomersMutation,
   useCreateNewCustomerMutation,
-  NewCreateCustomerRequest,
 } from '@zonofi/seller-rtk-store';
 import { Drawer } from '@mui/material';
 import { CustomerForm } from './components/CustomerForm/CustomerForm';

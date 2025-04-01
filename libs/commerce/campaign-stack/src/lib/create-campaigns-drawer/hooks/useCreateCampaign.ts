@@ -190,7 +190,40 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
     });
   };
 
-  const ALLOWED_MIME_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
+  const getAllowedMemeTypes = () => {
+    if (campaignData?.productView === 'CUSTOM') {
+      switch (campaignData?.headerDetails?.campaignHeaderFormat) {
+        case 'IMAGE':
+          return ['image/jpeg', 'image/png', 'image/webp'];
+        case 'VIDEO':
+          return ['video/mp4', 'video/quicktime', 'video/webm'];
+        case 'DOCUMENT':
+          return [
+            'application/vnd.ms-excel',
+            'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+            'text/csv',
+            'application/pdf',
+            'text/plain',
+          ];
+        default:
+          return [];
+      }
+    } else {
+      return ['image/jpeg', 'image/png', 'image/webp'];
+    }
+  };
+
+  const getFileUploadOptions = () => {
+    if (
+      (campaignData?.productView === 'CUSTOM' &&
+        campaignData?.headerDetails?.campaignHeaderFormat === 'IMAGE') ||
+      campaignData?.productView === 'LIST'
+    ) {
+      setOpenUploadModal(true);
+    } else {
+      setFileUploaded(true);
+    }
+  };
 
   React.useEffect(() => {
     if (uploadedFileDetails) {
@@ -198,12 +231,14 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
       if (fileSize.size > 5 && fileSize.unit === 'mb') {
         setFileUploaded(true);
         setError(Strings.FILE_SIZE_EXCEEDED_ERROR);
-      } else if (!checkIsValidFile(uploadedFileDetails, ALLOWED_MIME_TYPES)) {
+      } else if (
+        !checkIsValidFile(uploadedFileDetails, getAllowedMemeTypes())
+      ) {
         setFileUploaded(true);
         setError(Strings.INVALID_FILE_FORMAT_ERROR);
       } else {
         setFileSize(fileSize);
-        setOpenUploadModal(true);
+        getFileUploadOptions();
         setError('');
       }
     }
@@ -484,19 +519,20 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
       (x) => x?.type === 'BODY'
     );
 
-    const modifiedComponent = campaignData?.template?.components?.map((x) => {
-      if (x?.type === 'HEADER' && x?.format === 'TEXT') {
-        return {...x, text: campaignData?.headerDetails?.headerText}
-      } else {
-        return x
-      }
-    }) ?? []
- 
+    const modifiedComponent =
+      campaignData?.template?.components?.map((x) => {
+        if (x?.type === 'HEADER' && x?.format === 'TEXT') {
+          return { ...x, text: campaignData?.headerDetails?.headerText };
+        } else {
+          return x;
+        }
+      }) ?? [];
+
     const template = {
       ...campaignData?.template,
       components: modifiedComponent,
-    }
-    
+    };
+
     if (
       actionType === CampaignActionType.CAMPAIGN_EDIT ||
       currentStep === 'Details'

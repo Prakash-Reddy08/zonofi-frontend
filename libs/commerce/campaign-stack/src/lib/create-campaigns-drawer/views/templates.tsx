@@ -11,6 +11,7 @@ import { GetString } from '@zonofi/zo-components';
 import {
   globalStyles,
   SHARED_SVGS,
+  SHARED_PNGS,
   TableSkeleton,
   TexWithTruncate,
   ThemeContext,
@@ -35,10 +36,10 @@ export const Templates: React.FC<TemplatesProps> = ({
     setSelectedTemplate,
     templates,
     isTemplatesLoading,
-    languagePopup, 
+    languagePopup,
     setLanguagePopup,
-    selectedLanguage, 
-    setSelectedLanguage
+    selectedLanguage,
+    setSelectedLanguage,
   } = useTemplates();
   const workspace = useAppSelector(getWorkspace);
 
@@ -157,10 +158,21 @@ export const Templates: React.FC<TemplatesProps> = ({
                   />
                 ) : null}
                 {template?.headerDetails?.campaignHeaderFormat === 'VIDEO' ? (
-                  <img
-                    src={SHARED_SVGS.CampaignDefaultTemplateVideo}
-                    className="campaign-template-list-item-header"
-                  />
+                  <div
+                    style={{
+                      width: '100%',
+                      height: 89,
+                      ...globalStyles.displayFlex,
+                      ...globalStyles.flexRowAlCenterJcCenter,
+                      backgroundColor: '#F0F0F0',
+                    }}
+                  >
+                    <img
+                      src={SHARED_PNGS.CampaignDefaultTemplateVideo}
+                      className="campaign-template-list-item-header"
+                      style={{ width: 50, height: 50 }}
+                    />
+                  </div>
                 ) : null}
 
                 {template?.headerDetails?.campaignHeaderFormat ===

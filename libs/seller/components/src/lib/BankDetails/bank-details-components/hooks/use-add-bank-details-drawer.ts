@@ -447,6 +447,7 @@ export const useAddBankDetailsDrawer = ({
               id: editDetails?.id,
               workspaceId: workspaceId,
               ...changedBankDetails,
+              cfaCode: changedBankDetails?.cfa?.name,
             },
           }).unwrap();
           healthReq({
@@ -460,6 +461,7 @@ export const useAddBankDetailsDrawer = ({
               id: editDetails?.id,
               workspaceId: workspaceId,
               ...changedUpiIdDetails,
+              cfaCode: changedUpiIdDetails?.cfa?.name,
             },
             params: { sellerWorkspaceId: workspaceId },
           }).unwrap();
@@ -734,8 +736,8 @@ export const useAddBankDetailsDrawer = ({
       setToastMsg({
         toast: true,
         toastType: ToastType.ERROR,
-        msg: healthRes?.data?.msg,
-        title: healthRes?.data?.health,
+        msg: (createBankAccountRes?.error as any)?.data?.message,
+        title: 'WARNING',
       });
     }
   }, [createBankAccountRes, editDetails]);
@@ -756,8 +758,8 @@ export const useAddBankDetailsDrawer = ({
       setToastMsg({
         toast: true,
         toastType: ToastType.ERROR,
-        msg: healthRes?.data?.msg,
-        title: healthRes?.data?.health,
+        msg: (createUpiIdRes?.error as any)?.data?.message,
+        title: 'WARNING',
       });
     }
   }, [createUpiIdRes, healthRes, editDetails]);
