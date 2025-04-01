@@ -8,13 +8,13 @@ import {
   getNewCustomerData,
   getWorkspaceId,
   getSelectedCfaWithDivisions,
-  useAddCustomersMutation,
   showToast,
   ErrorVariants,
   useGetLoggedInUserType,
   updateAllSelectedItem,
   Location,
   DivisionDaum,
+  useCreateNewCustomerMutation,
 } from '@zonofi/seller-rtk-store';
 import { useNavigation } from '@react-navigation/native';
 import { Strings } from '../../constants';
@@ -28,7 +28,7 @@ export const useDivisionData = (data: any) => {
   const loggedInUserType = useGetLoggedInUserType();
 
   const [createCustomersAPI, createCustomersAPIResponse] =
-    useAddCustomersMutation();
+    useCreateNewCustomerMutation();
 
   const [cfaDivisionData, setCfaDivisionData] = useState<Location[]>([]);
 
@@ -71,10 +71,10 @@ export const useDivisionData = (data: any) => {
       senderWorkspaceId: workspaceId,
       phone: '091' + (newCustomerInfo?.mobile || ''),
       customerDetails: {
-        name: newCustomerInfo?.contactName,
-        companyName: newCustomerInfo?.firmName,
+        name: String(newCustomerInfo?.contactName),
+        companyName: String(newCustomerInfo?.firmName),
         telephone: '091' + newCustomerInfo?.mobile,
-        customerCode: newCustomerInfo?.customerCode,
+        customerCode: String(newCustomerInfo?.customerCode),
       },
       cfa: newCfaData,
     };
@@ -83,10 +83,7 @@ export const useDivisionData = (data: any) => {
       newCfaData.length > 0 &&
       newCfaData.every((cfa) => cfa.divisionCodes.length > 0)
     ) {
-      createCustomersAPI({
-        sellerWorkspaceId: workspaceId,
-        customers: [newCustomer],
-      });
+      createCustomersAPI(newCustomer);
     } else {
       dispatch(
         showToast({
