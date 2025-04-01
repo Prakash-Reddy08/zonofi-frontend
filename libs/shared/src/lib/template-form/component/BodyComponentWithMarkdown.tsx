@@ -253,7 +253,7 @@ export const BodyComponentWithMarkdown: React.FC<{
     let match;
 
     while ((match = regex.exec(markdownValue)) !== null) {
-      const start = match.index - 1;
+      const start = match.index;
       const end = start + match[0].length - 1;
       // Check if position is strictly inside the variable (not at edges)
       if (position > start && position < end) {
