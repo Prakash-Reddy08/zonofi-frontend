@@ -21,7 +21,7 @@ import { updateChannelMetaData } from '../functions';
 export const usePublishMessage = () => {
   const pubnub = usePubNub();
   const [publish] = usePublishMessageMutation();
-  const [publishToBot] = usePublishToBotMutation();
+  const [publishToBot, publishToBotRes] = usePublishToBotMutation();
   const uuid = getUserId(store.getState());
   const allChannels = getAllChannelsAndThreads(store.getState());
   const workspaceId = getWorkspaceId(store.getState());
@@ -98,5 +98,5 @@ export const usePublishMessage = () => {
       });
   };
 
-  return { publishMessage, publishBotMessage };
+  return { publishMessage, publishBotMessage, publishToBotRes };
 };
