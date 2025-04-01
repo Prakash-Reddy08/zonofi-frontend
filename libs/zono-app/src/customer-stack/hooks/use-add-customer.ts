@@ -4,14 +4,10 @@ import {
   getCustomerHasDefaultDivision,
   getWorkspaceId,
   useAppSelector,
-  useAddCustomersMutation,
   updateNewCustomerData,
   dispatch,
   useGetLoggedInUserType,
-  useLazyGetAllLocationsQuery,
-  updateHasDefaultCfas,
-  updateHasDefaultdivision,
-  useLazyGetDivisionsQuery,
+  useCreateNewCustomerMutation,
 } from '@zonofi/seller-rtk-store';
 import { handleCustomerCreation } from '../helper';
 import { ZONOAPPROUTES } from '../../constants';
@@ -43,44 +39,7 @@ export const useAddCustomer = () => {
 
   // API Hooks
   const [createCustomersAPI, createCustomersAPIResponse] =
-    useAddCustomersMutation();
-  const [fetchCFAsLoaction, fetchCFAsLoactionResponse] =
-    useLazyGetAllLocationsQuery();
-  const [divisionsAPI, divisionsAPIResponse] = useLazyGetDivisionsQuery();
-
-  // Effects for API calls
-  useEffect(() => {
-    fetchCFAsLoaction({ workspaceId: workspaceId as string, isNoCache: true });
-  }, [workspaceId]);
-
-  useEffect(() => {
-    divisionsAPI({ workspaceId, isNoCache: true });
-  }, [workspaceId]);
-
-  // Handle CFA and Division Data
-  useEffect(() => {
-    if (
-      fetchCFAsLoactionResponse.isSuccess &&
-      fetchCFAsLoactionResponse.data?.cfas
-    ) {
-      const hasDefaultCfas = fetchCFAsLoactionResponse.data?.cfas.some(
-        (item) => item.isDefault === true
-      );
-      dispatch(updateHasDefaultCfas(hasDefaultCfas));
-    }
-  }, [fetchCFAsLoactionResponse]);
-
-  useEffect(() => {
-    if (
-      divisionsAPIResponse.isSuccess &&
-      divisionsAPIResponse.data?.divisions
-    ) {
-      const hasDefaultDivision = divisionsAPIResponse.data?.divisions.some(
-        (item) => item.isDefault === true
-      );
-      dispatch(updateHasDefaultdivision(hasDefaultDivision));
-    }
-  }, [divisionsAPIResponse]);
+    useCreateNewCustomerMutation();
 
   // Derived Data
   const hasBothDefaultCfasAndDivision = useMemo(
@@ -110,10 +69,7 @@ export const useAddCustomer = () => {
         },
       };
 
-      createCustomersAPI({
-        sellerWorkspaceId: workspaceId,
-        customers: [newCustomer],
-      });
+      createCustomersAPI(newCustomer);
     } else {
       //@ts-ignore
       navigation.navigate(ZONOAPPROUTES.ASSIGN_CFA_SCREEN);
@@ -122,11 +78,16 @@ export const useAddCustomer = () => {
   };
 
   useEffect(() => {
-    handleCustomerCreation(
-      createCustomersAPIResponse,
-      navigation,
-      loggedInUserType
-    );
+    if (
+      createCustomersAPIResponse.isSuccess ||
+      createCustomersAPIResponse.isError
+    ) {
+      handleCustomerCreation(
+        createCustomersAPIResponse,
+        navigation,
+        loggedInUserType
+      );
+    }
   }, [createCustomersAPIResponse]);
 
   // Return Values

@@ -45,6 +45,8 @@ interface CampaignCustomersProps {
   filterTab: number;
   setFilterTab: React.Dispatch<React.SetStateAction<number>>;
   isRefreshing: boolean;
+  isDownloadLoading: boolean;
+  downloadCampaignCustomer: () => void;
   rowIndexToRowSpanCount: Map<number, number>;
   rowToColIndexToRender: Map<number, number[]>;
 }
@@ -72,6 +74,8 @@ export const CampaignCustomers: React.FC<CampaignCustomersProps> = ({
   filterTab,
   setFilterTab,
   isRefreshing,
+  isDownloadLoading,
+  downloadCampaignCustomer,
   rowIndexToRowSpanCount,
   rowToColIndexToRender,
 }) => {
@@ -83,6 +87,37 @@ export const CampaignCustomers: React.FC<CampaignCustomersProps> = ({
   const isUserPermittedToEditCampaign = useGetIsUserPermitted([
     'campaign_write',
   ]);
+
+  const renderDownlodAction = () => {
+    return (
+      <button
+        className="download-button"
+        onClick={() => {
+          downloadCampaignCustomer();
+        }}
+        style={{
+          ...globalStyles.mR10,
+          ...globalStyles.mL2,
+        }}
+      >
+        <CustomSvg
+          svg={SHARED_SVGS.DownloadComponent}
+          height={16}
+          width={16}
+          colors={{
+            fill: '#fff',
+          }}
+        />
+        <GetString
+          text={isDownloadLoading ? 'Please Wait...' : 'Download'}
+          fontStyle={'semibold'}
+          fontColor={'#FFFFFF'}
+          fontSize="14px"
+        />
+      </button>
+    );
+  };
+
   return (
     <div className="view-customer-products-list">
       <CustomHeader
@@ -92,6 +127,8 @@ export const CampaignCustomers: React.FC<CampaignCustomersProps> = ({
           'other',
           //@ts-ignore
           ...(isUserPermittedToEditCampaign ? ['add'] : []),
+          //@ts-ignore
+          'action',
         ]}
         heading={{
           text: 'Customers',
@@ -119,6 +156,7 @@ export const CampaignCustomers: React.FC<CampaignCustomersProps> = ({
           borderColor: '#32A7E8',
           placeholderText: 'Search by firm, contact name',
         }}
+        actionJsxElement={renderDownlodAction()}
         extraJSXElements={[
           <CustomFilters
             listInputItems={listInputItems}

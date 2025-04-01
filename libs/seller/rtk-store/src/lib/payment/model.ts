@@ -242,6 +242,7 @@ export interface PaymentList {
   invoices: PaymentInvoices[];
   doctype: string;
   bankReference?: string;
+  referenceTransactionNumber?: string;
 }
 
 export interface OfflinePaymentDetails {

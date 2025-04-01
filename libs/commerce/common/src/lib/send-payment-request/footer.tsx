@@ -15,6 +15,7 @@ interface FooterProps {
   bankAccountCount: number;
   setFromInvoices: React.Dispatch<React.SetStateAction<boolean>>;
   showBackIcon: boolean;
+  isLoading: boolean;
 }
 
 export const Footer: React.FC<FooterProps> = ({
@@ -27,7 +28,8 @@ export const Footer: React.FC<FooterProps> = ({
   upiCount,
   bankAccountCount,
   setFromInvoices,
-  showBackIcon
+  showBackIcon,
+  isLoading,
 }) => {
   return (
     <div className="send-payment-request-footer-container">
@@ -91,7 +93,7 @@ export const Footer: React.FC<FooterProps> = ({
         ) : (
           <DualButton
             primary={{
-              text: 'Send Payment Request',
+              text: isLoading ? 'Sending...' : 'Send Payment Request',
               onClick: () => {
                 onSendPaymentRequest();
               },

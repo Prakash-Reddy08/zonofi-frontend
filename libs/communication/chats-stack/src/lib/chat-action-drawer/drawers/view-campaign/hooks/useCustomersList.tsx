@@ -25,6 +25,8 @@ import {
   ColumnKey,
   ColumnConfig,
   MetricData,
+  useCampaignCustomerReportDownloadMutation,
+  CampaignDetails,
 } from '@zonofi/seller-rtk-store';
 import { useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
@@ -44,6 +46,7 @@ interface CustomersListProps {
       onClick: () => void;
     }>
   >;
+  campaginDetails: CampaignDetails;
   setRemovalSuccess: React.Dispatch<React.SetStateAction<boolean>>;
   campaignId: string;
 }
@@ -51,7 +54,8 @@ interface ModifiedCustomers extends Omit<CampaignCustomer, 'metric'> {
   metrics: MetricData[];
 }
 export const useCustomersList = (props: CustomersListProps) => {
-  const { setWarningModal, setRemovalSuccess, campaignId } = props;
+  const { setWarningModal, setRemovalSuccess, campaignId, campaginDetails } =
+    props;
   const workspace = useAppSelector(getWorkspace);
   const pagination = useAppSelector(getPaginationKey);
   const searchKey = useAppSelector(getSearchKey);
@@ -62,6 +66,8 @@ export const useCustomersList = (props: CustomersListProps) => {
     useLazyGetCampaignCustomersQuery();
   const [removeCustomerFromCampaign, removeCustomerFromCampaignResponse] =
     useRemoveCustomerFromCampaignMutation();
+  const [downloadCampaignCustomerApi, downloadCampaignCustomeResponse] =
+    useCampaignCustomerReportDownloadMutation();
   const [params] = useSearchParams();
   const activeSearchScreen = useAppSelector(getSearchActiveScreen);
   const [filterTab, setFilterTab] = useState(0);
@@ -201,6 +207,35 @@ export const useCustomersList = (props: CustomersListProps) => {
     // },
   ];
 
+  const downloadXLSX = (data: any, name: string) => {
+    const url = window.URL.createObjectURL(new Blob([data]));
+    const link = document.createElement('a');
+    link.href = url;
+    link.setAttribute('download', `${name}.xlsx`);
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  };
+
+  const downloadCampaignCustomer = () => {
+    const channelId =
+      getSelectedIds(ListInputItemOptions.customerSegments)?.[0] ?? '';
+    const stats = getSelectedIds(ListInputItemOptions.messageStatus);
+    downloadCampaignCustomerApi({
+      sellerWorkspaceId: workspace.id,
+      pageNo: pageNo,
+      pageSize,
+      campaignId,
+      ...(searchKey ? { searchKey } : {}),
+      filters: {
+        ...(stats && !_.isEmpty(stats) ? { campaignStatus: stats } : {}),
+        ...(channelId && !_.isEmpty(channelId)
+          ? { segments: [channelId] }
+          : {}),
+      },
+    });
+  };
+
   useEffect(() => {
     getCustomerList();
   }, [pageNo, pageSize, appliedFilters, campaignId]);
@@ -221,6 +256,18 @@ export const useCustomersList = (props: CustomersListProps) => {
       getCustomerList();
     }
   }, [searchKey]);
+
+  useEffect(() => {
+    if (
+      downloadCampaignCustomeResponse?.isSuccess &&
+      downloadCampaignCustomeResponse?.data
+    ) {
+      downloadXLSX(
+        downloadCampaignCustomeResponse?.data,
+        `${campaginDetails?.campaignName ?? ''}`
+      );
+    }
+  }, [downloadCampaignCustomeResponse]);
 
   useEffect(() => {
     if (removeCustomerFromCampaignResponse?.isSuccess) {
@@ -557,6 +604,8 @@ export const useCustomersList = (props: CustomersListProps) => {
     segmentType,
     setSegmentType,
     activeItem,
+    downloadCampaignCustomer,
+    isDownloadLoading: downloadCampaignCustomeResponse?.isLoading,
   };
 
   return {

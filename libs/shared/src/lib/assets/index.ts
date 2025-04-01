@@ -30,6 +30,7 @@ import { ReactComponent as sidebarAppsAndConcentIcon } from './svgs/sidebar-apps
 import { ReactComponent as sidebarReturnsIcon } from './svgs/sidebar-returns-icon.svg';
 import { ReactComponent as sidebarConfigSettingsIcon } from './svgs/sidebar-config-settings.svg';
 import { ReactComponent as sidebarHomeActiveIcon } from './svgs/sidebar-home-active-icon.svg';
+import languageIcon from './svgs/language-icon.svg';
 import Sms from './svgs/sms.svg';
 import TickIcon from './svgs/tick-icon.svg';
 import CrossIcon from './svgs/cross-icon.svg';
@@ -349,6 +350,10 @@ import whiteCloseIcon from './svgs/close.svg';
 import ArrowDownDark from './svgs/arrowDownBlack.svg';
 import CampaignDefaultTemplate from './svgs/campaign-default-template.svg';
 import ProductDefaultTemplate from './svgs/product-default-template.svg';
+import CampaignDefaultTemplateVideo from './pngs/campaign-default-template-video.png';
+import CampaignDefaultTemplateVideoDefault from './pngs/campaign-default-template-video-default.png';
+import CampaignDefaultTemplateDoc from './svgs/campaign-default-template-doc.svg';
+import CampaignDefaultTemplateLocation from './svgs/campaign-default-template-location.svg';
 import EditPencilIconWhite from './svgs/edit-pencil-white.svg';
 import DocumentColor from './svgs/document-color.svg';
 import DefaultCheckboxNew from './svgs/default-checkbox-new.svg';
@@ -423,6 +428,8 @@ import UploadBlueIcon from './svgs/upload-file-blue.svg';
 import AddIcon from './svgs/add-icon.svg';
 import { ReactComponent as ReplyComp } from './svgs/Reply.svg';
 import { ReactComponent as ListViewComp } from './svgs/list_view.svg';
+import { ReactComponent as DragHandleComp } from './svgs/drag-handle.svg';
+
 
 export const SHARED_PNGS = {
   DefaultSize: DefaultSize,
@@ -441,6 +448,8 @@ export const SHARED_PNGS = {
   QRAvatar,
   FileUploadImage,
   TemplateMangerBackground,
+  CampaignDefaultTemplateVideo,
+  CampaignDefaultTemplateVideoDefault
 };
 
 export const SHARED_SVGS = {
@@ -448,6 +457,7 @@ export const SHARED_SVGS = {
   ColumnIcon: ColumnIcon,
   DownloadFile: DownloadFile,
   PencilLargeWabaMaster: PencilLargeWabaMaster,
+  DragHandle: DragHandleComp,
   BulbIcon,
   CampaignFilled: CampaignFilled,
   BulletDefault,
@@ -809,6 +819,8 @@ export const SHARED_SVGS = {
   CloseRed,
   ArrowDownDark,
   CampaignDefaultTemplate,
+  CampaignDefaultTemplateDoc,
+  CampaignDefaultTemplateLocation,
   ProductDefaultTemplate,
   DefaultCheckboxNew,
   CheckedCheckboxNew,
@@ -845,4 +857,5 @@ export const SHARED_SVGS = {
   MinusIconBlack,
   UploadBlueIcon,
   AddIcon,
+  languageIcon
 };

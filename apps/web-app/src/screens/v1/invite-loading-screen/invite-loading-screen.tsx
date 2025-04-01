@@ -43,7 +43,6 @@ export const InviteLoadingScreen: React.FC = () => {
     details: null,
   });
 
-
   useEffect(() => {
     console.log('1st console log');
     if (token) {
@@ -94,6 +93,7 @@ export const InviteLoadingScreen: React.FC = () => {
               name: responseData?.companyName,
               phone: responseData?.telephone,
               workspaceId: '',
+              inviteType: responseData?.invite?.inviteType,
             },
           };
           if (responseData?.waConfig) {
@@ -151,7 +151,7 @@ export const InviteLoadingScreen: React.FC = () => {
 
   React.useEffect(() => {
     console.log('targettttttttttttt', target);
-    if(target === 'es'){
+    if (target === 'es') {
       navigate(`${WEBROUTES.ES_SCREEN}`);
     }
   }, [target]);

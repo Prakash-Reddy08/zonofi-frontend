@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   getFileInfo,
   getMediaType,
@@ -22,12 +22,15 @@ export const MediaPreview: React.FC<MediaPreviewProps> = ({
   url,
   type,
 }) => {
+  const [presentMedia, setPresentMedia] = useState<any>(url);
+
   useEffect(() => {
     console.log({
       'headerMedia changed from Media preview': headerMedia,
       'URL Received from foundComponent': url,
       'Type Received from foundComponent': type,
     });
+    setPresentMedia(headerMedia?.url);
   }, [headerMedia, url, type]);
 
   if (!headerMedia && !url) return null;
@@ -36,7 +39,7 @@ export const MediaPreview: React.FC<MediaPreviewProps> = ({
     'https://www.shorekids.co.nz/wp-content/uploads/2014/08/image-placeholder.jpg';
 
   // Safely get the URL, with a guaranteed string value
-  const mediaUrl = (headerMedia?.url || url || placeholder) ?? placeholder;
+  const mediaUrl = presentMedia ?? placeholder;
 
   // Safely check if URL includes 'https'
   const isHttps =
@@ -61,7 +64,7 @@ export const MediaPreview: React.FC<MediaPreviewProps> = ({
     <>
       {mediaType === 'image' && (
         <img
-          src={headerMedia?.url || url}
+          src={presentMedia}
           alt="Header preview"
           className="media-preview-image"
         />
@@ -70,7 +73,7 @@ export const MediaPreview: React.FC<MediaPreviewProps> = ({
       {mediaType === 'video' && (
         <video controls className="media-preview-video">
           <source
-            src={headerMedia?.url || url}
+            src={presentMedia}
             type={headerMedia?.url?.split(';')?.[0]?.split(':')?.[1] || type}
           />
           Your browser does not support the video tag.
@@ -90,7 +93,7 @@ export const MediaPreview: React.FC<MediaPreviewProps> = ({
               colors={{ fill: '#000000' }}
             />
             <span className="media-preview-document-preview-name">
-              {headerMedia?.file?.name || getFileInfo(url)?.filename}
+              {headerMedia?.file?.name || getFileInfo(presentMedia)?.filename}
             </span>
           </div>
           <div className="media-preview-document-preview-end">

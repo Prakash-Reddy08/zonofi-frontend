@@ -116,7 +116,10 @@ export const useReviewAndAcceptPaymentDrawer = ({
     let isConfirmAllowed = true;
     fieldPaymentModeMapping[formData?.paymentMode as PaymentModeEnum]?.map(
       (item, index) => {
-        if (formData?.[item?.fieldKey] === null) {
+        if (
+          item?.fieldKey !== 'narration' &&
+          formData?.[item?.fieldKey] === null
+        ) {
           isConfirmAllowed = false;
         }
       }

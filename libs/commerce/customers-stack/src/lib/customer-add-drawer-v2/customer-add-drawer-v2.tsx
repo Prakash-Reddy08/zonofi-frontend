@@ -14,6 +14,7 @@ import {
   CreateCustomerRequest,
   useLazySearchCustomerQuery,
   useAddCustomersMutation,
+  useCreateNewCustomerMutation,
 } from '@zonofi/seller-rtk-store';
 import { Drawer } from '@mui/material';
 import { CustomerForm } from './components/CustomerForm/CustomerForm';
@@ -54,6 +55,8 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
   // RTK Queries
   const [createCustomersAPI, createCustomersAPIResponse] =
     useAddCustomersMutation();
+  const [createNewCustomerAPI, createNewCustomerAPIResponse] =
+    useCreateNewCustomerMutation();
   const [assignCategoriesToProduct] = useAssignCategoryToProductMutation();
   const [listCategoriesAPI] = useGetCategoriesMutation();
 
@@ -107,7 +110,7 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
     cfaMap: {},
     allCfa: [],
     language: '',
-    priceListDisable:false
+    priceListDisable: false,
   });
 
   React.useEffect(() => {
@@ -221,6 +224,7 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
     });
     return true;
   };
+  console.log(isOpenDrawer, 'isOpenDraweer');
 
   const handleCreateCustomer = async (formData: CompleteCustomerFormData) => {
     if (!validateFormData()) {
@@ -249,7 +253,7 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
         )
       : [];
     let newCustomer: CreateCustomerRequest = {
-      senderWorkspaceId: workspaceId,
+      senderWorkspaceId: workspaceId || '',
       phone: '091' + formData?.mobile,
       phone2: formData?.mobile2 ? '091' + formData?.mobile2 : undefined,
       customerDetails: {
@@ -301,6 +305,7 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
           : undefined,
       },
       priceListCode: formData?.priceList?.code || undefined,
+      priceListCriteria: formData?.priceList?.criteria || undefined,
       ...(filterCFAData && filterCFAData.length > 0 && { cfa: filterCFAData }),
     };
 
@@ -321,12 +326,17 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
     //   body: newCustomer,
     // });
 
-    const payload = {
-      sellerWorkspaceId: workspaceId,
-      customers: [newCustomer],
-    };
+    if (isOpenDrawer?.type === 'edit') {
+      const payload = {
+        sellerWorkspaceId: workspaceId,
+        customers: [newCustomer],
+      };
 
-    createCustomersAPI(payload);
+      await createCustomersAPI(payload);
+    } else {
+      await createNewCustomerAPI(newCustomer);
+    }
+
     // const isCFAError = formData.division && formData.cfas?.length === 0;
     // // Return early if there's a CFA error
     // if (isCFAError) {
@@ -496,6 +506,32 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
     }
   }, [createCustomersAPIResponse]);
 
+  useEffect(() => {
+    if (createNewCustomerAPIResponse?.isSuccess) {
+      if (isOpenDrawer?.type === 'edit') {
+        dispatch(
+          showToast({
+            message: 'Customer details updated!',
+            type: ErrorVariants.SUCCESS,
+            canDisplay: true,
+            responseStatus: 'Success',
+          })
+        );
+      }
+      onCloseAddCustomerDrawer(true);
+      setFormEdited(false);
+    }
+    if (
+      createNewCustomerAPIResponse?.isError &&
+      createNewCustomerAPIResponse?.error
+    ) {
+      setErrorModal({
+        show: true,
+        message: (createNewCustomerAPIResponse?.error as any)?.data?.message,
+      });
+    }
+  }, [createNewCustomerAPIResponse]);
+
   // React.useEffect(() => {
   //   if (createCustomersAPIResponse?.isSuccess) {
   //     if (isOpenDrawer?.type === 'edit') {
@@ -569,7 +605,7 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
         shippingCountry: customerDetails.shippingCountry || 'IN',
         shippingStateCode: customerDetails.shippingAddress1 || '',
         shippingStateName: customerDetails.shippingState || '',
-       
+
         // Credit settings
         creditLimit: customerDetails.creditLimit || '',
         creditLimitPeriod: customerDetails.creditLimitPeriod || '',
@@ -645,11 +681,12 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
         firmName: details?.companyName || '',
         address1: details?.physicalAddress?.address1 || '',
         address2: details?.physicalAddress?.address2 || '',
-        priceList:{
-          code:details?.priceLists?.[0]?.id ??'',
-          name:details?.priceLists?.[0]?.name ??''
+        priceList: {
+          code: details?.priceLists?.[0]?.id ?? '',
+          name: details?.priceLists?.[0]?.name ?? '',
+          criteria: details?.priceLists?.[0]?.criteria ?? '',
         },
-        priceListDisable:details?.priceLists?.[0]?.id ? true :false,
+        priceListDisable: details?.priceLists?.[0]?.id ? true : false,
         country: 'IN',
         state: details?.stateDetails?.name || '',
         shippingAddress1: details?.shippingAddress?.shippingAddress1 || '',

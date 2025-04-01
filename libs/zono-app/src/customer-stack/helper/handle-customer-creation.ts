@@ -13,17 +13,11 @@ export const handleCustomerCreation = (
   navigation: any,
   loggedInUserType: string
 ) => {
-  if (
-    (createCustomersAPIResponse.data &&
-      createCustomersAPIResponse?.data?.createdCustomers?.length) ||
-    createCustomersAPIResponse?.data?.updatedCustomers?.length
-  ) {
-    const isNewUser =
-      createCustomersAPIResponse?.data?.createdCustomers?.length;
+  if (createCustomersAPIResponse.isSuccess && createCustomersAPIResponse.data) {
     dispatch(
       showToast({
         canDisplay: true,
-        message: isNewUser ? Strings.USER_CREATED : Strings.USER_UPDATED,
+        message: Strings.USER_CREATED,
         responseStatus: 'Success',
         type: ErrorVariants.SUCCESS,
       })
@@ -37,21 +31,18 @@ export const handleCustomerCreation = (
     } else {
       dispatch(updateAllSelectedItem({}));
       navigation.navigate(ZONOAPPROUTES.ASSIGN_TEAM_MEMBER_SCREEN, {
-        inviteId: isNewUser
-          ? createCustomersAPIResponse?.data?.createdCustomers?.[0]?.inviteId
-          : createCustomersAPIResponse?.data?.updatedCustomers?.[0]?.inviteId,
+        inviteId: createCustomersAPIResponse?.data?.data?.inviteId,
       });
     }
   } else if (
-    createCustomersAPIResponse?.data?.errors ||
-    createCustomersAPIResponse.isError
+    createCustomersAPIResponse.isError ||
+    createCustomersAPIResponse?.error
   ) {
     dispatch(
       showToast({
         canDisplay: true,
         message:
-          createCustomersAPIResponse.data?.errors?.[0]?.message ??
-          createCustomersAPIResponse.data?.message ??
+          createCustomersAPIResponse?.error?.data?.message ??
           Strings.SOMETHING_WENT_WRONG,
         responseStatus: 'ERROR',
         type: ErrorVariants.DANGER,
