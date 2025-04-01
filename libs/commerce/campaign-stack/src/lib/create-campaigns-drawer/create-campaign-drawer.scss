@@ -525,3 +525,13 @@
   background-color: #fff;
   cursor: pointer
 };
+
+.campaign-document-mobile-preview-box {
+  background: #F5F5F5 0% 0% no-repeat padding-box;
+  display: flex;
+  min-height: 59px;
+  justify-content: space-between;
+  align-items: center;
+  padding-left: 10px;
+  padding-right: 10px;
+}
