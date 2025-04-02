@@ -26,7 +26,7 @@ import {
   updateCatalogPreference,
   CategoryTreeItem,
 } from '@zonofi/zono-money-store';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   useLocation,
   useNavigate,
@@ -295,7 +295,7 @@ export const useCatalogScreen = () => {
       }
     }
   };
-  const getProductsList = () => {
+  const getProductsList = useCallback(() => {
     setError({
       show: false,
       code: null,
@@ -323,9 +323,16 @@ export const useCatalogScreen = () => {
         ...(inviteData?.isMember ? { customerId: customerId } : {}),
       },
     });
-  };
+  }, [
+    customerId,
+    inviteData?.isMember,
+    pageNo,
+    searchKey,
+    selectedCatalogueCategories,
+    workspaceId,
+  ]);
 
-  const getCampaignProducts = () => {
+  const getCampaignProducts = useCallback(() => {
     setError({
       show: false,
       code: null,
@@ -349,7 +356,7 @@ export const useCatalogScreen = () => {
         //   : {}),
       });
     }
-  };
+  }, [campaignId, customerId, pageNo, searchKey, workspaceId]);
 
   const onSuccess = () => {
     let from = 'catalog';
@@ -438,7 +445,7 @@ export const useCatalogScreen = () => {
         },
       });
     }
-  }, [campaignId]);
+  }, [campaignId, customerId, getCampaignDetails, workspaceId]);
 
   useEffect(() => {
     if (isCatalogue) {
@@ -451,7 +458,7 @@ export const useCatalogScreen = () => {
       }
       getProductsList();
     }
-  }, [isCatalogue, pageNo]);
+  }, [getProductsList, isCatalogue, pageNo]);
 
   useEffect(() => {
     if (listProductsAPIResponse?.isSuccess) {
