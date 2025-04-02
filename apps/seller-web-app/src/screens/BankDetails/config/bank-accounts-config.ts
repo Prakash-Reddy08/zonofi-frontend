@@ -6,6 +6,7 @@ export const bankAccountsConfig: Record<any, ColumnConfig> = {
   },
   accountNumber: {
     name: 'Account Number',
+    isComponent: true,
   },
   accountHolderName: {
     name: 'Account Holder Name',
