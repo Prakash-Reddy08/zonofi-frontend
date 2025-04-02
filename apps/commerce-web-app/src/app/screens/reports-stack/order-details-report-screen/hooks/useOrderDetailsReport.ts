@@ -48,7 +48,7 @@ export const useOrderDetailsReport = () => {
     const customer = appliedSiftFilters?.customer;
     const cfa = appliedSiftFilters?.cfa;
     const tags = appliedSiftFilters?.tags;
-    const salesmen = appliedSiftFilters?.salesmenIds;
+    const salesmen = appliedSiftFilters?.salesmen;
     const checkinIds = appliedSiftFilters?.checkinIds;
     const productVariantIds = appliedSiftFilters?.productVariantIds;
 

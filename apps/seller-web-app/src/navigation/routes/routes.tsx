@@ -6,6 +6,7 @@ import {
   getIsAuthenticated,
   getIsSessionStarted,
   getLogInTracked,
+  getUser,
   getUserId,
   getWorkspaceId,
   getWorkspaceTimezone,
@@ -18,11 +19,13 @@ import PubNub from 'pubnub';
 import { PubNubProvider } from 'pubnub-react';
 import { getConfigValue } from '@zonofi/common';
 import Navigator from '../navigator/app-navigator';
+import chameleon from '@chamaeleonidae/chmln';
 
 function Routes() {
   const workspaceId = useAppSelector(getWorkspaceId);
   const workspaceTimezone = useAppSelector(getWorkspaceTimezone);
   const userId = useAppSelector(getUserId);
+  const user = useAppSelector(getUser);
 
   useEffect(() => {
     if (workspaceTimezone) {
@@ -69,12 +72,26 @@ function Routes() {
       getUserChannelGroups({ sellerWorkspaceId: workspaceId });
   }, [workspaceId, isAuthenticated]);
 
+  useEffect(() => {
+    // Initialize Chameleon
+    chameleon.init('SsgAKbeHJt2dy93hKUjO74rOamkHpAhsWy0KoWrXX4n5wi-1TVwwZ-FNU73WoBeUFPllb3', { fastUrl: 'https://fast.chameleon.io/' });
+
+    if (isAuthenticated && userId) {
+      // Chameleon user identification
+      chameleon.identify(userId, {
+        email: user?.email,
+        name: user?.fullName,
+      });
+    }
+  }, [isAuthenticated, userId, user]);
+
   const pubnub = new PubNub({
     publishKey: getConfigValue('PUBNUB_PUBLISH_KEY'),
     subscribeKey: getConfigValue('PUBNUB_SUBSCRIBE_KEY'),
     secretKey: getConfigValue('PUBNUB_SECRET_KEY'),
     userId: userId || 'unknown-web-user',
     suppressLeaveEvents: true,
+    logVerbosity: true,
   });
 
   return (

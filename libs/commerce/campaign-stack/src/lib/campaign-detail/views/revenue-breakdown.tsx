@@ -36,7 +36,7 @@ export const RevenueBreakdown: React.FC<RevenueBreakdownProps> = ({
         x={cx}
         y={cy - 10}
         textAnchor="middle"
-        fontSize={16}
+        fontSize={12}
         fill="#8C8C8C"
         fontFamily="Segoe-UI"
       >
@@ -46,7 +46,7 @@ export const RevenueBreakdown: React.FC<RevenueBreakdownProps> = ({
         x={cx}
         y={cy + 15}
         textAnchor="middle"
-        fontSize={18}
+        fontSize={16}
         fill="#333"
         fontFamily="Segoe-UI-SemiBold"
       >
@@ -194,9 +194,9 @@ export const RevenueBreakdown: React.FC<RevenueBreakdownProps> = ({
     >
       <img
         src={SHARED_PNGS.NoDataGraph}
-        style={{ height: 100, ...globalStyles.mB10 }}
+        style={{ height: 88, ...globalStyles.mB10 }}
       />
-      <GetString text="No data to show" />
+      <GetString text="No data to show" style={{...globalStyles.mL16}} />
     </div>
   ) : (
     <div style={{ width: '100%', height: 280, marginTop: 10 }}>

@@ -11,6 +11,7 @@ import {
 } from '@zonofi/chats-common';
 import { View, StyleSheet, TouchableOpacity } from 'react-native';
 import { Text } from '../text';
+import { MessageBody } from './message-body';
 
 export const ReplyView: React.FC<MessageTemplateProps> = ({
   envelope,
@@ -53,31 +54,8 @@ const TemplateComponents: TemplateComponentsProps = {
       </Text>
     </View>
   ),
-  body: (_: string, text: string) => {
-    if (text.length === 0) return null;
-    const parseText = (): React.ReactNode[] => {
-      const parts = (text || '').split(/(\*.*?\*)/g);
-      return parts.map((part, index) => {
-        if (part.startsWith('*') && part.endsWith('*')) {
-          return (
-            <Text key={index} style={theme.fontConfig.semiBold}>
-              {part.slice(1, -1)} Hi
-            </Text>
-          );
-        } else {
-          return (
-            <Text key={index} style={theme.fontConfig.regular}>
-              {part} Hello
-            </Text>
-          );
-        }
-      });
-    };
-
-    return (
-      <Text style={[chatStyles.fontRegular14Primary]}>{parseText()}HOo</Text>
-    );
-  },
+  body: (_: string, text: string) => <MessageBody text={text} />,
+  footer: (_: string, text: string) => <MessageBody text={text} />,
   document: (_: string, text: string, file: FileParams[] = []) => (
     <View>
       {text.length > 0 && (

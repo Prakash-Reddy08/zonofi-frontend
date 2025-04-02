@@ -256,6 +256,7 @@ export interface BulkImportDataRecord {
     customerId: string;
     customerName: string;
   }[];
+  priceListCode: string;
 }
 
 export interface ERPMappingSuggested {
@@ -898,7 +899,8 @@ export interface UpdateErpSyncSettingsRequest {
       port: number;
       filesPath: string;
     };
-    priceLevel: string;
+    priceLevel?: string;
+    includeProductCategories?: boolean;
   };
 }
 
@@ -918,4 +920,5 @@ export interface GetErpSyncSettingResponse {
   };
   priceLevel: string;
   erpSystemCode: string;
+  includeProductCategories: boolean;
 }

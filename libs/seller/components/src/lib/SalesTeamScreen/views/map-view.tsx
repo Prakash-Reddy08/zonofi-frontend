@@ -12,6 +12,7 @@ const containerStyle = {
 interface MapViewProps {
   activityData: UseActivityTabState;
   mapData: UseGoogleMapState;
+  setVisitId?: React.Dispatch<React.SetStateAction<string>>;
 }
 
 export const MapView = ({
@@ -25,6 +26,7 @@ export const MapView = ({
     onDragEnd,
     onUnmount,
   },
+  setVisitId,
 }: MapViewProps) => {
   const [activeMarker, setActiveMarker] = useState<number | null>(null);
 
@@ -36,13 +38,20 @@ export const MapView = ({
     setActiveMarker(null);
   }, []);
 
+  const handleMarkerClick = useCallback(
+    (index: number) => {
+      setVisitId?.(latLngData[index]?.id);
+    },
+    [latLngData]
+  );
+
   return (
     <div className="sales-detail-screen-map-view">
       {isLoaded ? (
         <GoogleMap
           mapContainerStyle={containerStyle}
           zoom={5}
-          center={ZotokLocation}
+          center={latLngData[0]?.latAndLng ?? ZotokLocation}
           onLoad={onLoad as (mapInstance: google.maps.Map) => void}
           onUnmount={onUnmount}
           options={mapOptions}
@@ -57,6 +66,7 @@ export const MapView = ({
                     icon={location.pinIcon}
                     onMouseOver={() => handleMarkerMouseOver(index)}
                     onMouseOut={handleMarkerMouseOut}
+                    onClick={() => handleMarkerClick(index)}
                   />
                   {activeMarker === index && (
                     <InfoWindowF

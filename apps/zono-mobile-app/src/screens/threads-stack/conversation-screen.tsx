@@ -18,11 +18,10 @@ import {
   useGetLoggedInUserType,
   updateShowLoader,
   getWorkspaceId,
-  useLazyGetVisitsQuery,
-  getUserData,
   updateIsDistributorFlow,
   useLazyGetCartQuery,
   getActiveVisitCustomer,
+  getFieldAutomationConfig,
 } from '@zonofi/seller-rtk-store';
 import {
   CartCountButton,
@@ -33,7 +32,6 @@ import {
   UploadActionType,
   ZONOAPPROUTES,
 } from '@zonofi/zono-app';
-import moment from 'moment';
 import { ChatActionType, MessageEnvelope } from '@zonofi/common';
 import { ThreadsStackNavProps } from '@zonofi/zono-app';
 import { usePubNub } from 'pubnub-react';
@@ -62,7 +60,6 @@ export const ConversationScreen: React.FC<
 
   // Apis
   const [fetchCart] = useLazyGetCartQuery();
-  const [fetchVisits] = useLazyGetVisitsQuery();
 
   // Selectors
   const chatActions = useAppSelector(getChatActionDrawer);
@@ -76,9 +73,10 @@ export const ConversationScreen: React.FC<
   const { action, envelope } = useAppSelector(getSelectedMessage) || {};
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const workspaceId = useAppSelector(getWorkspaceId);
-  const teamMemberId = useAppSelector(getUserData)?.inviteId;
+  const { disableRetailingWithoutCheckIn } =
+    useAppSelector(getFieldAutomationConfig) || {};
   const activeVisitCustomer = useAppSelector(getActiveVisitCustomer);
-  const isCustomerCheckedIn =
+  const isCheckedIn =
     !isUndefined(activeVisitCustomer) && activeVisitCustomer?.id === customerId;
 
   // Derived State
@@ -99,13 +97,16 @@ export const ConversationScreen: React.FC<
     onIssueThreadCreateSuccess
   );
 
-  const onCheckInOrOut = () => {
-    ref.current?.onCheckInOrOut();
-  };
+  const onCheckInOrOut = React.useCallback(
+    (fromBack?: boolean, isDirect?: boolean) => {
+      ref.current?.onCheckInOrOut(fromBack, isDirect);
+    },
+    []
+  );
 
   const onGoBack = React.useCallback(() => {
-    if (isSales && isCustomerThread && isCustomerCheckedIn) {
-      onCheckInOrOut();
+    if (isSales && isCustomerThread && isCheckedIn) {
+      onCheckInOrOut(true);
       return true;
     } else {
       if (prevChannelIdRef.current) {
@@ -135,7 +136,7 @@ export const ConversationScreen: React.FC<
     }
   }, [
     channelId,
-    isCustomerCheckedIn,
+    isCheckedIn,
     isCustomerThread,
     isDistributor,
     isSales,
@@ -170,6 +171,22 @@ export const ConversationScreen: React.FC<
     workspaceId,
     customerDetails?.spaceName,
   ]);
+
+  const checkCheckinForAction = useCallback(
+    (action: () => void) => {
+      if (isSales && disableRetailingWithoutCheckIn && !isCheckedIn) {
+        onCheckInOrOut();
+        const checkInTimeout = setTimeout(() => {
+          if (isCheckedIn) action();
+        }, 400);
+
+        return () => clearTimeout(checkInTimeout);
+      }
+
+      action();
+    },
+    [disableRetailingWithoutCheckIn, isCheckedIn, isSales, onCheckInOrOut]
+  );
 
   const handleChatAction = useCallback(() => {
     switch (actionType) {
@@ -218,7 +235,7 @@ export const ConversationScreen: React.FC<
         });
         break;
       case ChatActionType.SEND_ORDERS:
-        ref?.current?.onCreateOrder();
+        checkCheckinForAction(() => ref?.current?.onCreateOrder());
         break;
       case ChatActionType.SEND_LEDGER:
         //@ts-ignore
@@ -233,7 +250,7 @@ export const ConversationScreen: React.FC<
         });
         break;
       case ChatActionType.COLLECT_PAYMENT:
-        ref?.current?.onCollectPayment();
+        checkCheckinForAction(() => ref?.current?.onCollectPayment());
         break;
       case ChatActionType.VIEW_CAMPAIGN:
         //@ts-ignore
@@ -294,13 +311,25 @@ export const ConversationScreen: React.FC<
       default:
         break;
     }
-    dispatch(closeChatActionDrawer());
+    setTimeout(() => {
+      if (
+        isCheckedIn ||
+        !(
+          disableRetailingWithoutCheckIn &&
+          [ChatActionType.SEND_ORDERS, ChatActionType.COLLECT_PAYMENT].includes(
+            actionType as ChatActionType
+          )
+        )
+      )
+        dispatch(closeChatActionDrawer());
+    }, 400);
   }, [
     actionType,
-    customerId,
-    entityId,
-    navigation,
     onUpdateSelectedPrincipal,
+    entityId,
+    customerId,
+    disableRetailingWithoutCheckIn,
+    isCheckedIn,
     msgEnvolope,
     suggestions,
   ]);
@@ -333,12 +362,14 @@ export const ConversationScreen: React.FC<
     }
   }, [action, distributorIssueAction, loggedInUser]);
 
-  useEffect(() => {
-    if (open) {
-      handleChatAction();
-    }
-    handleMessageAction();
-  }, [open, handleChatAction, handleMessageAction]);
+  useFocusEffect(
+    useCallback(() => {
+      if (open) {
+        handleChatAction();
+      }
+      handleMessageAction();
+    }, [open, handleChatAction, handleMessageAction])
+  );
 
   const getCart = useCallback(() => {
     if (isCustomerThread) {
@@ -354,18 +385,6 @@ export const ConversationScreen: React.FC<
     }
   }, [customerId, fetchCart, isCustomerThread, sellerWorkspaceId]);
 
-  const getVisits = useCallback(() => {
-    if (isCustomerThread && isSales) {
-      fetchVisits({
-        sellerWorkspaceId,
-        isSeller: false,
-        startDate: moment().format('YYYY-MM-DD').toString(),
-        endDate: moment().format('YYYY-MM-DD').toString(),
-        teamMemberId: teamMemberId,
-      });
-    }
-  }, [fetchVisits, isCustomerThread, isSales, sellerWorkspaceId, teamMemberId]);
-
   useFocusEffect(
     useCallback(() => {
       const backHandler = BackHandler.addEventListener(
@@ -380,10 +399,6 @@ export const ConversationScreen: React.FC<
   useEffect(() => {
     getCart();
   }, [getCart]);
-
-  useEffect(() => {
-    getVisits();
-  }, [getVisits]);
 
   return (
     <>

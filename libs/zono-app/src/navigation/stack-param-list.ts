@@ -5,7 +5,6 @@ import {
   ProductVariantStateData,
   RecentSearchTypes,
   ValidateGstInResponse,
-  WhatsappTemplateData,
 } from '@zonofi/seller-rtk-store';
 import { AuthErrorState, DateRangeInString, RouteDataType } from '../types';
 import { MessageEnvelope } from '@zonofi/common';
@@ -569,6 +568,10 @@ export type CustomerStackParamList = {
     navigationScreen: string;
   };
   CustomerCFAsPreviewScreen: { data: any };
+  AddCustomerScreen: undefined;
+  AssignCfaScreen: undefined;
+  AssignDivisionScreen: { data: any };
+  AssignTeamMemberScreen: { inviteId: string };
 };
 
 /**
@@ -607,9 +610,7 @@ export type SellerActionStackParamList = {
       name: string;
     };
   };
-  PaymentRequestScreen: { initialPage?: number };
-  PaymentAddQRScreen: { data?: any };
-  PaymentFromInvoicesScreen: { data?: any[] };
+  PaymentRequestScreen: undefined;
   ListScreen: {
     screenName: string;
     type: string;
@@ -768,7 +769,7 @@ export type CampaignStackNavProps<T extends keyof CampaignStackParamList> = {
  */
 export type SalesStackParamList = {
   ProductStockScreen: undefined;
-  CheckinScreen: undefined;
+  CheckinScreen: { isOpenChatAction?: boolean };
   ProductStockListScreen: undefined;
 };
 /**

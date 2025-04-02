@@ -776,6 +776,7 @@ export const useUploadedBulkFileView = () => {
         invoiceStatus: (
           <InvoiceStatusTags invoiceStatus={item?.invoiceStatus} />
         ),
+        priceListCode: item?.priceListCode,
         reason: item?.mdmerror?.message ? (
           <View style={{ minWidth: 230 }}>
             <Text>{item?.mdmerror?.message}</Text>

@@ -50,6 +50,10 @@
     display: flex;
     align-items: center;
     border-radius: 6px;
+
+    &:hover {
+      border: 1px solid #32a7e8;
+    }
     .campare-check-box-icon {
       cursor: pointer;
     }

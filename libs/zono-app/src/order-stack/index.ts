@@ -8,7 +8,6 @@ export * from './status-history-modal';
 export * from './product-promotion-applied';
 export * from './reorder-selection-details';
 export * from './reorder-quantity-button';
-export * from './reordered-success-page';
 export * from './reorder-modal';
 export * from './order-details';
 export * from './tagged-order-view';

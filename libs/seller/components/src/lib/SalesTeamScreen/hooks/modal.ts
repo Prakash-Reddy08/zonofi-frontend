@@ -1,4 +1,4 @@
-import { ClockInRecord, VisitResponse, VisitsV2Res } from '@zonofi/seller-rtk-store';
+import { ClockInRecord, VisitResponse, VisitsRes, VisitsV2Res } from '@zonofi/seller-rtk-store';
 
 interface LatLngData {
   id: string;

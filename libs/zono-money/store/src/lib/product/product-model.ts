@@ -12,6 +12,7 @@ export interface ProductsRequestBody {
   includeCfas?: boolean;
   includeCollections?: boolean;
   includeCategoryCodesList?: boolean;
+  includeCategoryTreeList?: boolean;
   categoryCodes?: string[];
   divisionIdFilter?: string[];
   divisionOperator?: boolean;
@@ -33,6 +34,14 @@ export interface CategoryFilterItem {
   categoryName: string;
   selected?: boolean;
 }
+export interface CategoryTreeItem {
+  id: string;
+  name: string;
+  categoryCode: string;
+  description?: string;
+  parentId: string | null;
+  children: CategoryTreeItem[];
+}
 
 export interface ProductListResponse {
   total: number;
@@ -41,6 +50,7 @@ export interface ProductListResponse {
   products: Product[];
   divisionSummary: ProductDivision[];
   categoryCodes: CategoryFilterItem[];
+  categoryTree?: CategoryTreeItem[];
   facets: any[];
   cfaSummary: ProductCfa[];
   status: string;
@@ -291,5 +301,4 @@ export interface getProductDetailsRequest {
 
 export interface getProductDetailsResponse {
   products: Product[];
-  
 }

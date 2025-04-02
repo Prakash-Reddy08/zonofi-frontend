@@ -8,6 +8,7 @@ import {
   ConnectedUsersStatusEnum,
   GetConnectedUsersApiResponse,
 } from '@zonofi/seller-rtk-store';
+
 import {
   ALL_ROUTES,
   AllInclusiveTable,
@@ -93,10 +94,10 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
       case ConnectedUsersStatusEnum.STARTING:
         return 'Starting';
       case ConnectedUsersStatusEnum.STOPPED:
-        return 'Disconnected';
+        return 'Failed';
       case ConnectedUsersStatusEnum.active:
       case ConnectedUsersStatusEnum.WORKING:
-        return 'Connected';
+        return 'Active Now';
       default:
         return status;
     }
@@ -355,6 +356,11 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
         displayName: item?.displayName ?? '-',
         whatsAppNumber: item?.whatsappPhoneNo ?? '-',
         messageLimit: item?.messageLimit ?? '-',
+        qualityRating: item?.qualityRating
+          ? item.qualityRating.charAt(0).toUpperCase() +
+            item.qualityRating.slice(1).toLowerCase()
+          : '-',
+
         serviceProvider: 'Redington Group',
         status: getStatusTag(item?.status),
         action: (
@@ -392,13 +398,20 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
     <div className="whatsapp-manager">
       <Typography
         variant="h5"
-        className="whatsapp-manager__title font-primary-semibold"
+        className="whatsapp-manager__title primary-font-semibold"
+        sx={{
+          fontFamily: 'Segoe-UI',
+          fontWeight: 600,
+          marginLeft: '8px',
+          fontSize: '20px',
+          lineHeight: '28px',
+        }}
       >
         WhatsApp Account Manager
       </Typography>
 
       {/* <section className="whatsapp-manager__usage font-primary">
-        <span className="font-primary-semibold">Usage</span>
+        <span className="primary-font-semibold">Usage</span>
         <div className="whatsapp-manager__usage-grid">
           <UsageCard
             title="Marketing Central Balance"
@@ -435,19 +448,19 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
         </div>
       </section> */}
 
-      <section className="whatsapp-manager__accounts font-primary-regular">
+      <section className="whatsapp-manager__accounts primary-font-regular">
         <div className="whatsapp-manager__accounts-header">
-          <span className="font-primary-semibold">WABA Accounts</span>
+          <span className="primary-font-semibold">WABA Accounts</span>
           <div
-            className="whatsapp-manager__accounts-connect-waba-button font-primary-regular"
+            className="whatsapp-manager__accounts-connect-waba-button primary-font-regular"
             onClick={() => {
               setIsWabaOpen(true);
             }}
           >
-            <img src={Z_SVGS.Add} alt="add" />
+            <img src={Z_SVGS.Add} alt="add" height={20} width={20} />
             <GetString
-              text={'Connect/Add WABA'}
-              fontSize="14px"
+              text={'Connect/Create WABA'}
+              fontSize="16px"
               fontColor="#32A7E8"
               fontStyle="semibold"
             />
@@ -479,14 +492,22 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
                   borderTop: '1px solid #EEEFF2',
                   borderBottom: '1px solid #EEEFF2',
                 }}
+                wrapperClassName={'fixActionColumn custom-table'}
               />
-              {connectedUserData?.filter((x) => x?.provider === 'redington')
-                ?.length === 0 && (
+              {(!connectedUserData ||
+                connectedUserData?.filter((x) => x?.provider === 'redington')
+                  ?.length === 0) && (
                 <EmptyView
                   image={null}
                   header={'No WABA is linked yet'}
                   subHeader={''}
-                  minHeight="0"
+                  minHeight="150px"
+                  EmptyViewHeaderStyle={{
+                    fontSize: 14,
+                    fontWeight: '400',
+                    lineHeight: 20,
+                    color: '#595959',
+                  }}
                 />
               )}
             </>
@@ -494,9 +515,9 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
         </div>
       </section>
 
-      <section className="whatsapp-manager__personal font-primary-regular">
+      <section className="whatsapp-manager__personal primary-font-regular">
         <div className="whatsapp-manager__personal-header">
-          <span className="font-primary-semibold">
+          <span className="primary-font-semibold">
             Personal WhatsApp Accounts
           </span>
           <div
@@ -543,13 +564,20 @@ const WhatsAppManager: React.FC<WhatsAppAccountManagerProps> = ({
                 }}
               />
 
-              {connectedUserData?.filter((x) => x?.provider === 'WAHA')
-                ?.length === 0 && (
+              {(!connectedUserData ||
+                connectedUserData?.filter((x) => x?.provider === 'WAHA')
+                  ?.length === 0) && (
                 <EmptyView
                   image={null}
                   header={'No personal WhatsApp account is linked yet'}
                   subHeader={''}
-                  minHeight="0"
+                  minHeight="150px"
+                  EmptyViewHeaderStyle={{
+                    fontSize: 14,
+                    fontWeight: '400',
+                    lineHeight: 20,
+                    color: '#595959',
+                  }}
                 />
               )}
             </>

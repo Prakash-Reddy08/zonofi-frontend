@@ -250,6 +250,8 @@ export const useCustomersList = (props: CustomersListHookProps) => {
         draftCustomerIds ?? [],
         campaignData?.selectedCampaignId || campaignId
       );
+      onChange('draftCustomerIds', []);
+
       dispatch(updateSearchKey(''));
       dispatch(updateSearchActive(false));
     }
@@ -266,11 +268,6 @@ export const useCustomersList = (props: CustomersListHookProps) => {
         'customersIds',
         customersData?.map((x) => x?.inviteId)
       );
-      const assignedCustomerIds =
-        campaignCustomersResponse?.data?.data?.customers?.map(
-          (x) => x?.inviteId
-        );
-      onChange('assignedCustomerIds', assignedCustomerIds);
       onChange(
         'totalCustomers',
         campaignCustomersResponse?.data?.data?.totalItems

@@ -2,10 +2,12 @@ import React from 'react';
 import './companies.scss';
 import { ZO_SVGS } from '../../assets/svg';
 import { useCompanies } from './useCompanies';
+import { WarningModal } from '@zonofi/sync-components';
 
 export const Companies: React.FC = () => {
   const {
     loading,
+    orderLoading,
     isOnline,
     SyncData,
     Syncing,
@@ -13,14 +15,31 @@ export const Companies: React.FC = () => {
     fetchCompaniesData,
     Refreshing,
     companiesList,
+    showSyncConfirmation,
+    setShowSyncConfirmation,
+    confirmCompany,
+    checkCompanyGUID,
+    checkCompanyName,
   } = useCompanies();
 
   return (
     <div className="companies">
-      {loading && (
+      {showSyncConfirmation.open && (
+        <WarningModal
+          message={'This is a different company. Would you like to proceed with the sync?'}
+          onConfirm={() => confirmCompany(checkCompanyGUID,checkCompanyName)} 
+          onCancel={() => setShowSyncConfirmation({ open: false, type: 'order' })}
+        />
+      )}
+
+      {(loading || orderLoading) && (
         <div className="sync-overlay">
           <div className="sync-spinner"></div>
-          <p className="sync-message">Fetching Tally companies...</p>
+          <p className="sync-message">
+            {orderLoading
+              ? 'Exporting the orders...'
+              : 'Fetching Tally companies...'}
+          </p>
         </div>
       )}
 
@@ -58,7 +77,7 @@ export const Companies: React.FC = () => {
             <ul>
               <li className="syncnow">
                 <button
-                  onClick={SyncData}
+                  onClick={() => SyncData(true)}
                   disabled={Syncing}
                   title={
                     Syncing
@@ -69,17 +88,17 @@ export const Companies: React.FC = () => {
                   {Syncing ? 'Syncing...' : 'Import Data'}
                 </button>
               </li>
-              <li className="syncnow">
+              <li className="syncOrders">
                 <button
-                  onClick={SyncOrder}
-                  disabled={Syncing}
+                  onClick={() => SyncOrder(true)}
+                  disabled={orderLoading}
                   title={
-                    Syncing
+                    orderLoading
                       ? 'Exporting in progress, please wait...'
                       : 'Click to Export Sales Orders'
                   }
                 >
-                  {Syncing ? 'Exporting...' : 'Export Orders'}
+                  {orderLoading ? 'Exporting...' : 'Export Orders'}
                 </button>
               </li>
               {/* <li className="syncnow">
@@ -156,7 +175,7 @@ export const Companies: React.FC = () => {
               <tr>
                 <td className="nocompany_found" colSpan={5}>
                   <span className="icon">
-                    <img src={ZO_SVGS.CompanyDark} alt="No Company" />
+                    <img src={ZO_SVGS.noCompaniesFound} alt="No Company" />
                   </span>
                   No Companies Found
                 </td>

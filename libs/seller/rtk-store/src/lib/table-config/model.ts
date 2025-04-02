@@ -30,6 +30,7 @@ export type ColumnKey =
   | ZoeyPendingInvoiceColumnKey
   | PriceListColumnKey
   | PriceProductListColumnKey
+  | WabaUserReportColumnKey
   | ChatActionViewCampaignColumnKey
   | PrincipalReportsColumnKey
   | CustomerReportsColumnKey
@@ -358,9 +359,8 @@ export type WabaUserReportColumnKey =
   | 'principal'
   | 'wabaphonenumber'
   | 'wabaId'
-  | 'projectName'
+  | 'projectId'
   | 'currentVersion'
-  | 'newVersion'
   | 'action';
 
 export type AssignedCustomersColumnKey = 'customers' | 'roleAndExpiryDate';
@@ -515,7 +515,8 @@ export type CustomersColumnKey =
   // | 'dlNumber'
   // | 'groups'
   | 'teamMember'
-  | 'action';
+  | 'action'
+  | 'priceList';
 // | 'gstNumber'
 
 export type CfaCustomersColumnKey =
@@ -584,6 +585,7 @@ export type BulkCustomersColumnKey =
   | 'email'
   | 'cfa'
   | 'division'
+  | 'priceListCode'
   | 'gstNumber'
   | 'cstNumber'
   | 'licenseNumber'
@@ -608,6 +610,7 @@ export type BulkCfaCoulmnkey =
   | 'cfaCode'
   | 'mobileNumber'
   | 'email'
+  | 'priceListCode'
   | 'pinCode'
   | 'state'
   | 'city'
@@ -649,8 +652,7 @@ export type BulkPriceListUploadColumnKey =
   | 'sku'
   | 'productName'
   | 'price'
-  | 'priceWithMargin'
-  | 'customers';
+  | 'priceWithMargin';
 
 export type CfaSelectCustomerColumnKey =
   | 'customerName'
@@ -795,7 +797,7 @@ export type UploadOrderDetailsColumnKey =
 export type CustomerPaymentsColumnKey =
   | 'paymentDate'
   | 'paymentId'
-  | 'typeOfPayment'
+  // | 'typeOfPayment'
   | 'amount'
   | 'status'
   | 'docType';

@@ -154,6 +154,11 @@
         background-repeat: no-repeat;
         background-position: 16px;
       }
+      li.salesOrders a {
+        background-image: url(../../assets/svg/salesOrder.svg);
+        background-repeat: no-repeat;
+        background-position: 16px;
+      }
       li:hover {
         opacity: 100%;
       }

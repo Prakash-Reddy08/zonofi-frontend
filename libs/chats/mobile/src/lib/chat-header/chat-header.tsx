@@ -24,7 +24,7 @@ import { TouchableEvent } from '../touchable-event';
 
 interface ChatHeaderMobileProps extends ChatHeaderProps {
   // actions
-  onCheckInOrOut?: (() => void) | false;
+  onCheckInOrOut?: ((onBackPress?: boolean, direct?: boolean) => void) | false;
 
   rightSection?: JSX.Element[];
   isIssueThread?: boolean;
@@ -119,7 +119,7 @@ export const ChatHeader: React.FC<ChatHeaderMobileProps> = ({
           {!isIssueThread &&
             type === ChannelTypeEnum.CUSTOMERTHREAD &&
             onCheckInOrOut && (
-              <TouchableOpacity onPress={onCheckInOrOut}>
+              <TouchableOpacity onPress={() => onCheckInOrOut(false, true)}>
                 {isAreadyCheckedIn && <ChatSVGS.GreenTickCheckIn />}
                 {!isAreadyCheckedIn && (
                   <View ref={checkinRef} onLayout={onCheckInLayout}>

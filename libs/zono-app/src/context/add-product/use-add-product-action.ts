@@ -302,7 +302,10 @@ export const useAddProductAction = () => {
               },
             });
           } else {
-            navigation.navigate(ZONOAPPROUTES.PRICE_LIST_SCREEN);
+            // @ts-ignore
+            navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
+              screen: ZONOAPPROUTES.PRODUCTS_SCREEN,
+            });
           }
         }
       }, 2000);
@@ -323,7 +326,10 @@ export const useAddProductAction = () => {
               },
             });
           } else {
-            navigation.navigate(ZONOAPPROUTES.PRICE_LIST_SCREEN);
+            // @ts-ignore
+            navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
+              screen: ZONOAPPROUTES.PRODUCTS_SCREEN,
+            });
           }
         }
       }, 2000);
