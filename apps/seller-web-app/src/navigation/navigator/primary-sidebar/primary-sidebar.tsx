@@ -1,4 +1,4 @@
-import React, { Suspense } from 'react';
+import React, { Suspense, useState } from 'react';
 import {
   DtTourSidebarLeftRefs,
   DtTourSidebarRightRefs,
@@ -23,6 +23,8 @@ export const PrimarySideBar: React.FC<PrimarySideBarProps> = ({
 }) => {
   const loggedInUserType = useGetLoggedInUserType();
   const isPharmConnect = getConfigValue('ENV') === Environment.PHARM_CONNECT;
+  const [showChecklistSidebar, setShowChecklistSidebar] =
+    useState<boolean>(true);
   // const LazySideBarLeft = lazy(() =>
   //   import('../sidebar-left/sidebar-left').then(({ SideBarLeft }) => ({
   //     default: SideBarLeft,
@@ -41,15 +43,20 @@ export const PrimarySideBar: React.FC<PrimarySideBarProps> = ({
           ...styles.root,
           // marginTop: loggedInUserType === 'new-member' ? 0 : 7,
           // marginBottom: loggedInUserType === 'new-member' ? 0 : 7,
-          marginTop: 0,
-          marginBottom: 0,
-          marginLeft: 0,
-          borderTop: 'none',
-          borderLeft: 'none',
+          marginTop: showChecklistSidebar ? 0 : 7,
+          marginBottom: showChecklistSidebar ? 0 : 7,
+          marginLeft: showChecklistSidebar ? 0 : 10,
+          ...(showChecklistSidebar && {
+            borderTop: 'none',
+            borderLeft: 'none',
+          }),
         }}
       >
-        {/* <SideBarLeft tourRefs={leftSidebarTourRefs} /> */}
-        <ChecklistDrawer />
+        {showChecklistSidebar ? (
+          <ChecklistDrawer onClose={setShowChecklistSidebar} />
+        ) : (
+          <SideBarLeft tourRefs={leftSidebarTourRefs} />
+        )}
         {!['support', 'super-admin', 'new-member'].includes(
           loggedInUserType
         ) && <SidebarRight tourRefs={rightSidebarTourRefs} />}
