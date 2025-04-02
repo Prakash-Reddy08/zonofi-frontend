@@ -1,4 +1,3 @@
-import { elementInViewport } from '@zonofi/common';
 import {
   WEBROUTES,
   dispatch,
@@ -27,7 +26,7 @@ import {
   updateCatalogPreference,
   CategoryTreeItem,
 } from '@zonofi/zono-money-store';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   useLocation,
   useNavigate,
@@ -321,9 +320,7 @@ export const useCatalogScreen = () => {
               ),
             }
           : {}),
-        ...(inviteData?.buyer?.inviteType !== 'principal'
-          ? { customerId: customerId }
-          : {}),
+        ...(inviteData?.isSeller ? { customerId: customerId } : {}),
       },
     });
   };
