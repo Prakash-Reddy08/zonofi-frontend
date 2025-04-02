@@ -8,7 +8,6 @@ import {
   useLazyGetAllLocationsQuery,
   useLazyGetOneAccountQuery,
   useLazyGetUserV2Query,
-  useLazyHealthApiQuery,
   useUploadWorkspaceDocumentsMutation,
 } from '@zonofi/seller-rtk-store';
 import {
@@ -127,7 +126,6 @@ export const useAddBankDetailsDrawer = ({
   const [createUpiIdReq, createUpiIdRes] = useCreateUpiIdMutation();
   const [cfaRequest, cfaResponse] = useLazyGetAllLocationsQuery();
   const [getOneAccountReq, getOneAccountRes] = useLazyGetOneAccountQuery();
-  const [healthReq, healthRes] = useLazyHealthApiQuery();
   const [uploadDocument] = useUploadWorkspaceDocumentsMutation();
 
   const [bankDetailsState, setBankDetailsState] = useState<BankDetailsState>(
@@ -450,9 +448,6 @@ export const useAddBankDetailsDrawer = ({
               cfaCode: changedBankDetails?.cfa?.name,
             },
           }).unwrap();
-          healthReq({
-            params: { sellerWorkspaceId: workspaceId, mode: 'BANK' },
-          });
         }
 
         if (bankDetailsState.addUpiIdDrawerOpen) {
@@ -465,9 +460,6 @@ export const useAddBankDetailsDrawer = ({
             },
             params: { sellerWorkspaceId: workspaceId },
           }).unwrap();
-          healthReq({
-            params: { sellerWorkspaceId: workspaceId, mode: 'UPI' },
-          });
         }
       } else {
         if (bankDetailsState.addBankAccountDrawerOpen) {
@@ -488,9 +480,6 @@ export const useAddBankDetailsDrawer = ({
               createdBy: userId,
             },
           }).unwrap();
-          healthReq({
-            params: { sellerWorkspaceId: workspaceId, mode: 'BANK' },
-          });
         }
 
         if (bankDetailsState.addUpiIdDrawerOpen) {
@@ -509,9 +498,6 @@ export const useAddBankDetailsDrawer = ({
             },
             params: { sellerWorkspaceId: workspaceId },
           }).unwrap();
-          healthReq({
-            params: { sellerWorkspaceId: workspaceId, mode: 'UPI' },
-          });
         }
       }
     }
@@ -763,7 +749,7 @@ export const useAddBankDetailsDrawer = ({
         title: 'WARNING',
       });
     }
-  }, [createUpiIdRes, healthRes, editDetails]);
+  }, [createUpiIdRes, editDetails]);
 
   useEffect(() => {
     if (bankDetailsState.showToastMessage) {
