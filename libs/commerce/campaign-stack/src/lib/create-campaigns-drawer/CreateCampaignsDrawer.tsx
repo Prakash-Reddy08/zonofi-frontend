@@ -181,6 +181,7 @@ export const CreateCampaignDrawer: React.FC<CreateCampaignDrawerProps> = ({
                   type: '',
                   data: '',
                 });
+                setFileUploaded(false)
               }}
             />
           ) : (

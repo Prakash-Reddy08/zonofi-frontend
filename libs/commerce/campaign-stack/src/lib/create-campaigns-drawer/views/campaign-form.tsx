@@ -23,6 +23,7 @@ import './image-upload-modal-content.scss';
 import Switch from 'react-js-switch';
 import { CampaignActionType, CampaignMessage } from '@zonofi/seller-rtk-store';
 import { CampaignTemplateDropDown } from './campaign-template-dropdown';
+import { getFileNameFromUrl } from '@zonofi/common';
 
 interface CampaignFormProps {
   campaignData: CampaignDataProps;
@@ -71,14 +72,11 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
   };
 
   const renderPreview = () => {
-    if (!fileData?.uri) return <p>No document loaded.</p>;
-
-    switch (fileData.type) {
-      case 'text/plain':
-      case 'application/pdf':
-      case 'text/csv':
-      case 'application/vnd.ms-excel':
-      case 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet':
+    switch (
+      campaignData?.headerDetails?.campaignHeaderFormat ||
+      campaignData?.productView
+    ) {
+      case 'DOCUMENT':
         return (
           <div className="campaign-document-preview-box">
             <div
@@ -88,7 +86,7 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
               }}
             >
               <img
-                src={SHARED_SVGS?.DocIcon}
+                src={SHARED_SVGS?.DocumentIcon}
                 alt=""
                 className="campaign-document-preview-box-icon"
               />
@@ -101,7 +99,10 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
                 }}
               >
                 <TexWithTruncate
-                  title={uploadedFileDetails?.name ?? ''}
+                  title={
+                    uploadedFileDetails?.name ??
+                    getFileNameFromUrl(campaignData?.imageUri ?? '')
+                  }
                   truncateValue={36}
                   fontStyle="semibold"
                 />
@@ -114,9 +115,8 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
             />
           </div>
         );
-      case 'image/jpeg':
-      case 'image/png':
-      case 'image/webp':
+      case 'IMAGE':
+      case 'LIST':
         return (
           <div className="image-modal-uploaded-container">
             <img
@@ -133,9 +133,7 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
             </div>
           </div>
         );
-      case 'video/mp4':
-      case 'video/quicktime':
-      case 'video/webm':
+      case 'VIDEO':
         return (
           <div className="image-modal-uploaded-container">
             <video
@@ -178,7 +176,7 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
       campaignData?.productView === 'LIST' ? (
         <img src={SHARED_SVGS.PhotoIcon} />
       ) : campaignData?.headerDetails?.campaignHeaderFormat === 'DOCUMENT' ? (
-        <img src={SHARED_SVGS.FileUpload} style={{height: 20, width: 20}} />
+        <img src={SHARED_SVGS.FileUpload} style={{ height: 20, width: 20 }} />
       ) : (
         <img
           src={SHARED_PNGS.CampaignDefaultTemplateVideoDefault}

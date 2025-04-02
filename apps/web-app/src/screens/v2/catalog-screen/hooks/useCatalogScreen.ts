@@ -312,7 +312,6 @@ export const useCatalogScreen = () => {
       body: {
         ...(searchKey?.length !== 0 ? { searchKey: searchKey } : {}),
         sortDirection: 'ASC',
-        customerId,
         includeCategoryCodesList: false,
         includeCategoryTreeList: true,
         ...(searchKey?.length === 0
@@ -321,6 +320,9 @@ export const useCatalogScreen = () => {
                 (i) => i?.categoryCode
               ),
             }
+          : {}),
+        ...(inviteData?.buyer?.inviteType !== 'principal'
+          ? { customerId: customerId }
           : {}),
       },
     });
