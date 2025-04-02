@@ -21,8 +21,8 @@ export interface UpiIds {
   qrCodeImage?: FileUploadOutput;
   beneficiary?: string;
   upiId?: string;
-  upiHolderName?: string;
-  phoneNumber?: string;
+  upiAccountHolderName?: string;
+  mobileNo?: string;
   isBeneficiaryVerified?: boolean;
   // isDefaultUpi: boolean;
   paymentNotificationtype?: PaymentNotificationtype | null;
@@ -62,8 +62,8 @@ export interface AddUpiIdsErrors {
   qrCodeImage?: ValidationResult;
   beneficiary?: ValidationResult;
   upiId?: ValidationResult;
-  upiHolderName?: ValidationResult;
-  phoneNumber?: ValidationResult;
+  upiAccountHolderName?: ValidationResult;
+  mobileNo?: ValidationResult;
   isBeneficiaryVerified?: ValidationResult;
   // isDefaultUpi: ValidationResult;
   paymentNotificationtype?: ValidationResult;
