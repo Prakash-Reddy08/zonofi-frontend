@@ -2,6 +2,8 @@ import React, { useEffect, useState } from 'react';
 import {
   ComponentTypeEnum,
   dispatch,
+  getTemplateLanguage,
+  getTemplateName,
   getWorkspaceId,
   HeaderComponent,
   PrincipalWorkspaceDetails,
@@ -47,10 +49,15 @@ export const useWabaTemplateDetails = ({
   const id = templateId;
   const workspaceId = useAppSelector(getWorkspaceId);
   const navigate = useNavigate();
+  const [openWarningModal, setOpenWarningModal] = useState<boolean>(false);
 
   //   Media Uplaod for header
   const [getPresignedUrl, getPresignedUrlRespnse] =
     useUploadWorkspaceDocumentsMutation();
+
+  // redux states :
+  const templateName = useAppSelector(getTemplateName);
+  const templateLanguage = useAppSelector(getTemplateLanguage);
 
   // Clean up the updatedJson to include only required fields
   const cleanUpdatedJson = async (json: any) => {
@@ -93,9 +100,10 @@ export const useWabaTemplateDetails = ({
             });
             console.log('processing component : ', component);
 
-            const cleanedComponent: any = { type };
+            let cleanedComponent: any = { type };
 
             if (type === ComponentTypeEnum.BODY) {
+              cleanedComponent.type = type;
               if (text) {
                 cleanedComponent.text = text;
               }
@@ -110,6 +118,7 @@ export const useWabaTemplateDetails = ({
 
             if (type === ComponentTypeEnum.HEADER) {
               if (format && format === ('TEXT' as HeaderComponent['format'])) {
+                cleanedComponent.type = type;
                 cleanedComponent.format = format;
                 cleanedComponent.text = text;
               }
@@ -117,25 +126,26 @@ export const useWabaTemplateDetails = ({
                 format &&
                 ['IMAGE', 'VIDEO', 'DOCUMENT', 'LOCATION'].includes(format)
               ) {
+                cleanedComponent.type = type;
                 cleanedComponent.format = format;
 
                 if (headerMedia?.url.startsWith('https')) {
+                  cleanedComponent.example = {};
                   cleanedComponent.example.header_handle = [headerMedia?.url];
+                  console.log('Error setting header_handle...');
                 } else {
                   let errorOccured = false;
                   let presignedUrl: string = '';
                   const response = await getPresignedUrl({
                     workspaceId: workspaceId,
                     documentType: 'templates',
-                    entityId:
-                      templateId?.length > 0
-                        ? templateId
-                        : `${Date.now().toString()}`,
+                    entityId: `${templateName}_${templateLanguage}`,
                     mimeType: uploadedFile?.file?.type,
-                    subType: `template_${getMediaType(uploadedFile?.uri)}s`,
+                    subType: 'templates',
                   })
                     .unwrap()
-                    .catch(() => {
+                    .catch((e) => {
+                      console.log('Error getting presigned URL : ', e);
                       errorOccured = true;
                     });
 
@@ -175,10 +185,12 @@ export const useWabaTemplateDetails = ({
             }
 
             if (type === ComponentTypeEnum.FOOTER) {
+              cleanedComponent.type = type;
               cleanedComponent.text = text;
             }
 
             if (type === ComponentTypeEnum.BUTTONS) {
+              cleanedComponent.type = type;
               const cleanedButtons = buttons?.map((button) => {
                 return {
                   type: button?.type,
@@ -206,6 +218,18 @@ export const useWabaTemplateDetails = ({
       category,
       components: cleanedComponents,
     };
+  };
+
+  const handleCloseWarningModal = () => {
+    setOpenWarningModal(false);
+  };
+
+  const handleOpenWarningModal = () => {
+    setOpenWarningModal(true);
+  };
+
+  const handleCancelTemplateScreen = () => {
+    navigateBack();
   };
 
   const onPublish = async (createNew: boolean = false) => {
@@ -242,7 +266,7 @@ export const useWabaTemplateDetails = ({
     }
 
     // Make the API call
-    const templateCustomResponseData = await templateCustom({
+    templateCustom({
       payload: {
         wabaId: wabaId,
         templateContent,
@@ -251,41 +275,27 @@ export const useWabaTemplateDetails = ({
     })
       .unwrap()
       .then((data) => {
-        if (data) {
-          console.log('Immediate Data : ', templateCustomResponseData);
-          dispatch(
-            updateToast({
-              toast: true,
-              toastType: ToastType.SUCCESS,
-              msg: `Template ${
-                screen === 'add' ? 'created' : 'updated'
-              } successfully!`,
-              title:
-                screen === 'add'
-                  ? 'Template Creation Successful'
-                  : 'Template Update Successful',
-            })
-          );
-        }
+        console.log('Immediate Data : ', data);
+        dispatch(
+          updateToast({
+            toast: true,
+            toastType: ToastType.SUCCESS,
+            msg: data.message,
+            title: 'Success !',
+          })
+        );
       })
       .catch((e) => {
         console.log('Error In templateCustom : ', e);
         dispatch(
           updateToast({
             toast: true,
-            toastType:
-              e?.data === 'Created or Updated successfully'
-                ? ToastType.SUCCESS
-                : ToastType.ERROR,
-            msg: e?.status || e.data || 'Internal Server Error',
+            toastType: ToastType.ERROR,
+            msg: e.data.message.message || 'Internal Server Error',
             title:
-              e?.data === 'Created or Updated successfully'
-                ? `Successfully ${
-                    screen === 'add' ? 'created' : 'Updated'
-                  } the template`
-                : `Error ${
-                    screen === 'add' ? 'creating template' : 'updating template'
-                  }`,
+              e.data.message.error || screen === 'add'
+                ? `Creation Failed with status : ${e.status}`
+                : `Update Failed with status : ${e.status}`,
           })
         );
       })
@@ -312,14 +322,14 @@ export const useWabaTemplateDetails = ({
   //   setTemplateName(updatedJson?.name);
   // }, [updatedJson]);
 
-  useEffect(() => {
-    if (templateCustomResponse && templateCustomResponse.isSuccess) {
-      // (async () => {
-      //   await handleGetTemplateList();
-      // })();
-      navigateBack();
-    }
-  }, [templateCustomResponse]);
+  // useEffect(() => {
+  //   if (templateCustomResponse && templateCustomResponse.isSuccess) {
+  //     // (async () => {
+  //     //   await handleGetTemplateList();
+  //     // })();
+  //     navigateBack();
+  //   }
+  // }, [templateCustomResponse]);
 
   return {
     updatedJson,
@@ -328,5 +338,9 @@ export const useWabaTemplateDetails = ({
     selectedTemplateTab,
     setSelectedTemplateTab,
     tabs,
+    handleCloseWarningModal,
+    handleCancelTemplateScreen,
+    openWarningModal,
+    handleOpenWarningModal,
   };
 };

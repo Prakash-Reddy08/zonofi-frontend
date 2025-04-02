@@ -13,6 +13,10 @@ import {
   getTemplateComponents,
   TemplateCategory,
   Languages,
+  ButtonType,
+  ButtonTypeEnum,
+  ButtonURLSubTypeEnum,
+  ButtonURLSubTypeDisplayText,
 } from '@zonofi/seller-rtk-store';
 import { ZoInputText, ZoSelect } from '@zonofi/zo-components';
 import { SHARED_SVGS } from '../assets';
@@ -22,6 +26,7 @@ import { FileUploadOutput } from '@zonofi/common';
 import { ButtonsComponentWithMarkdown } from './component/ButtonsComponentWithMarkdown';
 import { Toast } from '../toast';
 import { ToastType } from '../types';
+import { onChange } from 'react-toastify/dist/core/store';
 
 export interface ToastMsgTemplateForm {
   toast: boolean;
@@ -40,13 +45,13 @@ interface TemplateFormProps {
     type: File['type'];
     file: File | null;
   } | null;
-  setHeaderMedia: React.Dispatch<
-    React.SetStateAction<{
+  setHeaderMedia: (
+    media: {
       url: string;
       type: File['type'];
       file: File | null;
-    } | null>
-  >;
+    } | null
+  ) => void;
   templateDetails: any;
   uploadedFile: FileUploadOutput | any | undefined;
   setUploadedFile: (files: FileUploadOutput | any | undefined) => void;
@@ -59,57 +64,6 @@ enum ComponentTypeEnum {
   HEADER = 'HEADER',
   FOOTER = 'FOOTER',
   BUTTONS = 'BUTTONS',
-}
-
-enum ButtonTypeEnum {
-  URL = 'URL',
-  FLOW = 'FLOW',
-  QUICK_REPLY = 'QUICK_REPLY',
-}
-
-// New enum for URL button subtypes
-enum ButtonURLSubTypeEnum {
-  VIEW_CATALOGUE = 'view_catalogue',
-  VIEW_PRODUCT = 'view_product',
-  VIEW_ORDER = 'view_order',
-  VIEW_CAMPAIGN = 'view_campaign',
-  REORDER = 'reorder',
-  CUSTOM_URL = 'custom_url',
-}
-
-// Mapping from subtype to display text
-const ButtonURLSubTypeDisplayText: Record<ButtonURLSubTypeEnum, string> = {
-  [ButtonURLSubTypeEnum.VIEW_CATALOGUE]: 'View Catalogue',
-  [ButtonURLSubTypeEnum.VIEW_PRODUCT]: 'View Product',
-  [ButtonURLSubTypeEnum.VIEW_ORDER]: 'View Order',
-  [ButtonURLSubTypeEnum.VIEW_CAMPAIGN]: 'View Campaign',
-  [ButtonURLSubTypeEnum.REORDER]: 'Reorder',
-  [ButtonURLSubTypeEnum.CUSTOM_URL]: 'Custom URL',
-};
-
-// Mapping from subtype to URL template
-// These URLs use variables in {{variable_name}} format
-const ButtonURLSubTypeURLTemplate: Record<ButtonURLSubTypeEnum, string> = {
-  [ButtonURLSubTypeEnum.VIEW_CATALOGUE]:
-    'app-qa.zono.digital/{{view_catalogue}}',
-  [ButtonURLSubTypeEnum.VIEW_PRODUCT]: 'app-qa.zono.digital/{{view_product}}',
-  [ButtonURLSubTypeEnum.VIEW_ORDER]: 'app-qa.zono.digital/{{view_order}}',
-  [ButtonURLSubTypeEnum.VIEW_CAMPAIGN]: 'app-qa.zono.digital/{{view_campaign}}',
-  [ButtonURLSubTypeEnum.REORDER]: 'app-qa.zono.digital/{{reorder}}',
-  [ButtonURLSubTypeEnum.CUSTOM_URL]: '', // Empty for custom URL as it will be provided by user
-};
-
-interface ButtonType {
-  type: ButtonTypeEnum;
-  text: string;
-  url?: string;
-  example?: string[];
-
-  // For internal use
-  _metadata?: {
-    urlSubType?: ButtonURLSubTypeEnum;
-    isExpanded?: boolean;
-  };
 }
 
 interface BodyComponent {
@@ -252,13 +206,13 @@ export const TemplateForm: React.FC<TemplateFormProps> = ({
     const newButton: ButtonType = {
       type: btnType,
       text: text,
-      ...(btnType === ButtonTypeEnum.URL && { url }),
+      url: url,
       example:
         urlSubType && urlSubType !== ButtonURLSubTypeEnum.CUSTOM_URL
           ? [`{{${urlSubType}}`]
           : [],
       _metadata: {
-        urlSubType,
+        ...(urlSubType && { urlSubType: urlSubType }),
         isExpanded: true,
       },
     };
@@ -611,7 +565,7 @@ export const TemplateForm: React.FC<TemplateFormProps> = ({
   useEffect(() => {
     const buttonsComponent = components.find(
       (c) => c.type === ComponentTypeEnum.BUTTONS
-    ) as ButtonsComponent | undefined;
+    ) as ButtonsComponent;
 
     // Generate temporary IDs for existing buttons
     const itemsWithIds =
@@ -812,7 +766,14 @@ export const TemplateForm: React.FC<TemplateFormProps> = ({
                   type: button?.type,
                   text: button?.text,
                   ...(button?.type === ButtonTypeEnum.URL && {
-                    url: 'https://app.zono.money/{{1}}',
+                    url: !Object.values(ButtonURLSubTypeDisplayText)
+                      ?.filter(
+                        (btnTextPredefined) =>
+                          btnTextPredefined !== 'Custom URL'
+                      )
+                      ?.includes(button?.text)
+                      ? button?.url
+                      : 'https://app.zono.money/{{1}}',
                   }),
                   ...(button?.type !== ButtonTypeEnum.QUICK_REPLY && {
                     example: [button?.example?.[0] || ''],
@@ -928,7 +889,21 @@ export const TemplateForm: React.FC<TemplateFormProps> = ({
                 name="templateName"
                 value={templateName}
                 required={isAddMode}
-                onBlur={(name) => handleTemplateNameChange(name)}
+                inputFieldProps={{
+                  onChange: (e) =>
+                    setTimeout(
+                      () =>
+                        handleTemplateNameChange(
+                          e.target.value.split(' ')?.join('_')?.toLowerCase()
+                        ),
+                      0
+                    ),
+                }}
+                onBlur={(name) =>
+                  handleTemplateNameChange(
+                    name.split(' ')?.join('_')?.toLowerCase()
+                  )
+                }
                 disabled={isMetadataDisabled}
                 varient="outlined"
                 placeholder="Enter Template Name"
@@ -989,13 +964,37 @@ export const TemplateForm: React.FC<TemplateFormProps> = ({
                   value={
                     categoryOptions.find(
                       (option) => option?.value === templateCategory
-                    )?.label || ''
+                    )?.value || ''
                   }
                   selectInputStyle={{}}
                   singleSelect={true}
                   required={isAddMode}
                   disabled={isMetadataDisabled}
                   customZoContainerStyle={{ alignSelf: 'stretch' }}
+                  customMenuItemStyles={{
+                    '& .MuiMenuItem-root': {
+                      '&:hover': { background: '#EBF6FD' },
+                    },
+                    '&:hover': {
+                      backgroundColor: '#EBF6FD',
+                    },
+                  }}
+                  renderValue={(selected) => {
+                    if (!selected) {
+                      return (
+                        <span style={{ color: '#bfbfbf', fontSize: '16px' }}>
+                          Select
+                        </span>
+                      );
+                    }
+                    return (
+                      <span style={{ color: '#8C8C8C', fontSize: '16px' }}>
+                        {categoryOptions.find(
+                          (option) => option?.value === selected
+                        )?.label || ''}
+                      </span>
+                    );
+                  }}
                 />
               </div>
               <div
@@ -1037,18 +1036,45 @@ export const TemplateForm: React.FC<TemplateFormProps> = ({
                 <ZoSelect
                   options={languageOptions}
                   onSelectValue={(val) =>
-                    handleTemplateLanguageChange(val as Languages)
+                    handleTemplateLanguageChange(
+                      languageOptions?.find((lmap) => lmap.value === val)
+                        ?.value as Languages
+                    )
                   }
                   placeholder="Select"
                   value={
                     languageOptions.find(
                       (option) => option?.value === templateLanguage
-                    )?.label || templateLanguage
+                    )?.value || templateLanguage
                   }
                   singleSelect={true}
                   required={isAddMode}
                   disabled={isMetadataDisabled}
                   customZoContainerStyle={{ alignSelf: 'stretch' }}
+                  customMenuItemStyles={{
+                    '&:hover': {
+                      backgroundColor: '#EBF6FD',
+                    },
+                    '& .MuiList-root .MuiMenuItem-root .Mui-selected': {
+                      backgroundColor: '#EBF6FD',
+                    },
+                  }}
+                  renderValue={(selected) => {
+                    if (!selected) {
+                      return (
+                        <span style={{ color: '#bfbfbf', fontSize: '16px' }}>
+                          Select
+                        </span>
+                      );
+                    }
+                    return (
+                      <span style={{ color: '#8C8C8C', fontSize: '16px' }}>
+                        {languageOptions.find(
+                          (option) => option?.value === selected
+                        )?.label || ''}
+                      </span>
+                    );
+                  }}
                 />
               </div>
             </div>
@@ -1096,6 +1122,7 @@ export const TemplateForm: React.FC<TemplateFormProps> = ({
             removeBodyExample={removeBodyExample}
             getExamples={getExamples}
             components={components}
+            screen={screen}
           />
 
           {/* Footer Component */}

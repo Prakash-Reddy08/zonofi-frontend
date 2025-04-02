@@ -36,13 +36,12 @@ export const InviteLoadingScreen: React.FC = () => {
     ...searchParams.getAll('docNumbers'),
     ...searchParams.getAll('docNumber'),
   ];
-
+  const isMember = searchParams.get('isMember') === 'true';
   const [error, setError] = useState({
     show: false,
     code: null,
     details: null,
   });
-
 
   useEffect(() => {
     console.log('1st console log');
@@ -94,7 +93,9 @@ export const InviteLoadingScreen: React.FC = () => {
               name: responseData?.companyName,
               phone: responseData?.telephone,
               workspaceId: '',
+              inviteType: responseData?.invite?.inviteType,
             },
+            isMember,
           };
           if (responseData?.waConfig) {
             storeData.waConfig = {
@@ -151,7 +152,7 @@ export const InviteLoadingScreen: React.FC = () => {
 
   React.useEffect(() => {
     console.log('targettttttttttttt', target);
-    if(target === 'es'){
+    if (target === 'es') {
       navigate(`${WEBROUTES.ES_SCREEN}`);
     }
   }, [target]);

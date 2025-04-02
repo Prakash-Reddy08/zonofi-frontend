@@ -1,5 +1,5 @@
 import React, { FC, useEffect, useState } from 'react';
-import { View, Animated as RNAnimated } from 'react-native';
+import { View } from 'react-native';
 import {
   ACTUAL_HEIGHT,
   ACTUAL_WIDTH,
@@ -28,7 +28,6 @@ export const ListScreen: FC<SellerActionStackNavProps<'ListScreen'>> = ({
   navigation,
   route,
 }) => {
-  const forceRender = new RNAnimated.Value(0);
   const [totalItems, setTotalItems] = useState<number>(0);
   const channel = useAppSelector(getCurrentChannel);
   const { channelName } = channel || {};
@@ -63,7 +62,6 @@ export const ListScreen: FC<SellerActionStackNavProps<'ListScreen'>> = ({
         <PaymentInvoiceView
           screen="invoice"
           onTotalInvoicesUpdate={setTotalItems}
-          requiredThirdSection={<></>}
           shimmerHeight={ACTUAL_HEIGHT * 0.2}
         />
       );
@@ -71,9 +69,6 @@ export const ListScreen: FC<SellerActionStackNavProps<'ListScreen'>> = ({
     return (
       <ProductsView
         screen="product"
-        navigation={navigation}
-        route={route}
-        headerTransparentOnScroll={forceRender}
         paddingbottom={globalStyles.pB80.paddingBottom}
         shimmerHeight={ACTUAL_HEIGHT * 0.2}
         onTotalProductUpdate={setTotalItems}
@@ -104,9 +99,7 @@ export const ListScreen: FC<SellerActionStackNavProps<'ListScreen'>> = ({
       <View
         style={[
           globalStyles.pV13,
-          {
-            backgroundColor: colors['lightTheme'].white,
-          },
+          { backgroundColor: colors['lightTheme'].white },
           globalStyles.mB10,
         ]}
       >

@@ -276,11 +276,75 @@ export enum ButtonTypeEnum {
   QUICK_REPLY = 'QUICK_REPLY',
 }
 
+export enum ButtonURLSubTypeEnum {
+  VIEW_CATALOGUE = 'catalogue_url',
+  VIEW_PRODUCT = 'product_url',
+  VIEW_ORDER = 'order_url',
+  VIEW_CAMPAIGN = 'campaign_url',
+  REORDER = 'reorder_url',
+  CUSTOM_URL = 'custom_url',
+}
+
+// Display texts for button types
+export const ButtonTypeDisplayText: Record<ButtonTypeEnum, string> = {
+  [ButtonTypeEnum.URL]: 'URL',
+  [ButtonTypeEnum.FLOW]: 'Flow',
+  [ButtonTypeEnum.QUICK_REPLY]: 'Quick Reply',
+};
+
+// Button type constraints
+export const ButtonTypeConstraints: Record<
+  ButtonTypeEnum,
+  { maxCount: number; description: string }
+> = {
+  [ButtonTypeEnum.URL]: { maxCount: 2, description: '2 buttons maximum' },
+  [ButtonTypeEnum.FLOW]: { maxCount: 1, description: '1 button maximum' },
+  [ButtonTypeEnum.QUICK_REPLY]: {
+    maxCount: 2,
+    description: '2 replies maximum',
+  },
+};
+
+export const ButtonURLSubTypeDisplayText: Record<ButtonURLSubTypeEnum, string> =
+  {
+    [ButtonURLSubTypeEnum.VIEW_CATALOGUE]: 'View Catalogue',
+    [ButtonURLSubTypeEnum.VIEW_PRODUCT]: 'View Product',
+    [ButtonURLSubTypeEnum.VIEW_ORDER]: 'View Order',
+    [ButtonURLSubTypeEnum.VIEW_CAMPAIGN]: 'View Campaign',
+    [ButtonURLSubTypeEnum.REORDER]: 'Reorder',
+    [ButtonURLSubTypeEnum.CUSTOM_URL]: 'Custom URL',
+  };
+
+export const ButtonURLSubTypeURLTemplate: Record<ButtonURLSubTypeEnum, string> =
+  {
+    [ButtonURLSubTypeEnum.VIEW_CATALOGUE]:
+      'https://app.zono.money/{{catalogue_url}}',
+    [ButtonURLSubTypeEnum.VIEW_PRODUCT]:
+      'https://app.zono.money/{{product_url}}',
+    [ButtonURLSubTypeEnum.VIEW_ORDER]: 'https://app.zono.money/{{order_url}}',
+    [ButtonURLSubTypeEnum.VIEW_CAMPAIGN]:
+      'https://app.zono.money/{{campaign_url}}',
+    [ButtonURLSubTypeEnum.REORDER]: 'https://app.zono.money/{{reorder_url}}',
+    [ButtonURLSubTypeEnum.CUSTOM_URL]: '',
+  };
+
 export interface ButtonType {
   type: ButtonTypeEnum;
   text: string;
-  url?: string; // Optional for QUICK_REPLY, required for URL
+  url?: string;
   example?: string[];
+  _metadata?: {
+    urlSubType?: ButtonURLSubTypeEnum;
+    isExpanded?: boolean;
+  };
+}
+
+export interface UIButtonType extends ButtonType {
+  id: string; // Temporary ID for drag and drop
+  _metadata?: {
+    urlSubType?: ButtonURLSubTypeEnum;
+    isExpanded?: boolean;
+  };
 }
 
 export interface BodyComponent {

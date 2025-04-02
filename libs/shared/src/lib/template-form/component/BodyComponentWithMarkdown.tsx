@@ -19,8 +19,11 @@ const variableOptions = [
   { name: 'Customer Contact Name', value: 'customer_contact_name' },
   { name: 'Customer Firm Name', value: 'customer_firm_name' },
   { name: 'Seller Firm Name', value: 'seller_firm_name' },
-  { name: 'Seller Waba Name', value: 'seller_waba_name' },
-  { name: 'Seller WABA link', value: 'seller_waba_link' },
+  { name: 'Seller Waba Number', value: 'seller_waba_number' },
+  {
+    name: 'Seller WABA Number Wa Me link',
+    value: 'seller_waba_number_wa_me_link',
+  },
   { name: 'Campaign Name', value: 'campaign_name' },
   { name: 'Custom', value: 'custom' },
 ];
@@ -41,6 +44,7 @@ export const BodyComponentWithMarkdown: React.FC<{
     buttonIndex?: number
   ) => string[];
   components: ComponentType[];
+  screen: 'edit' | 'view' | 'add';
 }> = ({
   componentIndex,
   isComponentDisabled,
@@ -53,6 +57,7 @@ export const BodyComponentWithMarkdown: React.FC<{
   removeBodyExample,
   getExamples,
   components,
+  screen,
 }) => {
   const [markdownValue, setMarkdownValue] = useState(
     foundComponentBody && 'text' in foundComponentBody
@@ -104,17 +109,18 @@ export const BodyComponentWithMarkdown: React.FC<{
     return matches;
   };
 
-  // Handle markdown changes
-  useEffect(() => {
-    if (
-      markdownValue !==
-      (foundComponentBody && 'text' in foundComponentBody
-        ? foundComponentBody?.text
-        : '')
-    ) {
-      handleTextChange(ComponentTypeEnum.BODY, markdownValue);
-    }
-  }, [markdownValue]);
+  const replaceNumberedVariables = (
+    text: string,
+    variables: string[]
+  ): string => {
+    return text.replace(/\{\{(\d+)\}\}/g, (match, numStr) => {
+      const num = parseInt(numStr, 10);
+      if (num >= 1 && num <= variables.length) {
+        return `{{${variables[num - 1]}}}`;
+      }
+      return match;
+    });
+  };
 
   // Handle formatting buttons
   const applyFormatting = (format) => {
@@ -130,16 +136,16 @@ export const BodyComponentWithMarkdown: React.FC<{
 
     switch (format) {
       case 'bold':
-        formattedText = `**${selectedText}**`;
-        cursorOffset = 2;
-        break;
-      case 'italic':
         formattedText = `*${selectedText}*`;
         cursorOffset = 1;
         break;
+      case 'italic':
+        formattedText = `_${selectedText}_`;
+        cursorOffset = 1;
+        break;
       case 'strikethrough':
-        formattedText = `~~${selectedText}~~`;
-        cursorOffset = 2;
+        formattedText = `~${selectedText}~`;
+        cursorOffset = 1;
         break;
       default:
         return;
@@ -202,11 +208,6 @@ export const BodyComponentWithMarkdown: React.FC<{
     }
   };
 
-  const applyBoldToVariables = (text: string): string => {
-    const regex = /(?<!\*\*)\{\{([^}]+)\}\}(?!\*\*)/g;
-    return text?.replace(regex, '**{{$1}}**');
-  };
-
   const handleVariableSelection = (
     variableName: string,
     variableValue: string
@@ -252,7 +253,7 @@ export const BodyComponentWithMarkdown: React.FC<{
     let match;
 
     while ((match = regex.exec(markdownValue)) !== null) {
-      const start = match.index - 1;
+      const start = match.index;
       const end = start + match[0].length - 1;
       // Check if position is strictly inside the variable (not at edges)
       if (position > start && position < end) {
@@ -616,6 +617,18 @@ export const BodyComponentWithMarkdown: React.FC<{
     }
   }, [markdownValue]);
 
+  // Handle markdown changes
+  useEffect(() => {
+    if (
+      markdownValue !==
+      (foundComponentBody && 'text' in foundComponentBody
+        ? foundComponentBody?.text
+        : '')
+    ) {
+      handleTextChange(ComponentTypeEnum.BODY, markdownValue);
+    }
+  }, [markdownValue]);
+
   // Create a separate function to update heights
   const updateHeights = () => {
     if (textAreaRef?.current && hightlighterDivRef?.current) {
@@ -638,31 +651,59 @@ export const BodyComponentWithMarkdown: React.FC<{
   };
 
   useEffect(() => {
-    console.log(
-      'textAreaRef?.current?.clientHeight: ',
-      textAreaRef?.current?.clientHeight,
-      ' hightlighterDivRef?.current?.clientHeight: ',
-      hightlighterDivRef?.current?.clientHeight
-    );
-    console.log(
-      'textAreaRef?.current?.scrollHeight: ',
-      textAreaRef?.current?.scrollHeight,
-      ' hightlighterDivRef?.current?.scrollHeight: ',
-      hightlighterDivRef?.current?.scrollHeight
-    );
-  }, [
-    textAreaRef?.current?.scrollHeight,
-    hightlighterDivRef?.current?.scrollHeight,
-  ]);
+    console.log('markdown Value changed : ', markdownValue);
+    console.log('foundComponentBodyChanged changed : ', foundComponentBody);
 
-  useEffect(() => {
-    console.log('markdown Value : ', markdownValue);
     setMarkdownValue(
       foundComponentBody && 'text' in foundComponentBody
         ? foundComponentBody.text
         : ''
     );
   }, [foundComponentBody]);
+
+  useEffect(() => {
+    console.log(
+      'changed markdown value and extracted variables and examples : ',
+      markdownValue,
+      extractVariables(markdownValue),
+      examples
+    );
+    const variables = examples.map((ex) => {
+      const match = ex.match(/\{\{([^}]+)\}\}/);
+      return match ? match[1] : '';
+    });
+    console.log(
+      'reverse extracted variables : ',
+      variables,
+      replaceNumberedVariables(markdownValue, variables)
+    );
+
+    if (replaceNumberedVariables(markdownValue, variables) !== markdownValue) {
+      setMarkdownValue(replaceNumberedVariables(markdownValue, variables));
+      handleTextChange(
+        ComponentTypeEnum.BODY,
+        replaceNumberedVariables(markdownValue, variables)
+      );
+    }
+  }, [markdownValue]);
+
+  // useEffect(() => {
+  //   console.log(
+  //     'textAreaRef?.current?.clientHeight: ',
+  //     textAreaRef?.current?.clientHeight,
+  //     ' hightlighterDivRef?.current?.clientHeight: ',
+  //     hightlighterDivRef?.current?.clientHeight
+  //   );
+  //   console.log(
+  //     'textAreaRef?.current?.scrollHeight: ',
+  //     textAreaRef?.current?.scrollHeight,
+  //     ' hightlighterDivRef?.current?.scrollHeight: ',
+  //     hightlighterDivRef?.current?.scrollHeight
+  //   );
+  // }, [
+  //   textAreaRef?.current?.scrollHeight,
+  //   hightlighterDivRef?.current?.scrollHeight,
+  // ]);
 
   // render part :
   return (
@@ -965,7 +1006,7 @@ export const BodyComponentWithMarkdown: React.FC<{
                     />
                     <ZoInputText
                       name={`exampleValue-` + exampleIndex}
-                      value={matchingExampleData}
+                      value={''}
                       onBlur={(value) =>
                         handleBodyExampleChange(
                           exampleIndex,

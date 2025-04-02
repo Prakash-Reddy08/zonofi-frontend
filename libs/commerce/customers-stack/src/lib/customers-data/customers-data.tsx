@@ -89,7 +89,7 @@ interface CustomerListProps {
   isCfaReturnsToManualOrUploadReturnFlow?: boolean;
   setOpenSelectionModal?: (value: boolean) => void;
   setCreateReturnType?: (value: string) => void;
-  onClickEdit?: (id: number, customerCode: string) => any;
+  onClickEdit?: (id: any, customerCode: string) => any;
   assignActionHandler?: (assignedTeamMember: AssignedTeamMember) => void;
   setBulkInvite?: React.Dispatch<React.SetStateAction<boolean>>;
   setAssignSegments?: React.Dispatch<React.SetStateAction<boolean>>;
@@ -765,7 +765,9 @@ export const CustomersData: React.FC<CustomerListProps> = ({
             });
             setOpenShareLinkModal(true);
           },
-          onClickEdit: onClickEdit,
+          onClickEdit: () =>
+            onClickEdit &&
+            onClickEdit(item?.id ?? '', item?.distributorCode ?? ''),
         },
         cfaAction: [
           {

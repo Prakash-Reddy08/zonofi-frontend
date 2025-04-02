@@ -1,4 +1,3 @@
-import { elementInViewport } from '@zonofi/common';
 import {
   WEBROUTES,
   dispatch,
@@ -25,6 +24,7 @@ import {
   useGetTrackPODetailsMutation,
   getCatalogPreference,
   updateCatalogPreference,
+  CategoryTreeItem,
 } from '@zonofi/zono-money-store';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
@@ -67,7 +67,12 @@ export const useCatalogScreen = () => {
   const [selectedCategories, setSelectedCategories] = useState<
     CategoryFilterItem[]
   >([]);
+
+  const [selectedCatalogueCategories, setSelectedCatalogueCategories] =
+    useState<CategoryTreeItem[]>([]);
   const [categories, setCategories] = useState<CategoryFilterItem[]>([]);
+  const [catalogueCategories, setCatalogueCategories] =
+    useState<CategoryTreeItem>();
   const [error, setError] = useState({
     show: false,
     code: null,
@@ -290,7 +295,7 @@ export const useCatalogScreen = () => {
       }
     }
   };
-  const getProductsList = () => {
+  const getProductsList = useCallback(() => {
     setError({
       show: false,
       code: null,
@@ -306,15 +311,28 @@ export const useCatalogScreen = () => {
       body: {
         ...(searchKey?.length !== 0 ? { searchKey: searchKey } : {}),
         sortDirection: 'ASC',
-        includeCategoryCodesList: true,
+        includeCategoryCodesList: false,
+        includeCategoryTreeList: true,
         ...(searchKey?.length === 0
-          ? { categoryCodes: selectedCategories?.map((i) => i?.categoryCode) }
+          ? {
+              categoryCodes: selectedCatalogueCategories?.map(
+                (i) => i?.categoryCode
+              ),
+            }
           : {}),
+        ...(inviteData?.isMember ? { customerId: customerId } : {}),
       },
     });
-  };
+  }, [
+    customerId,
+    inviteData?.isMember,
+    pageNo,
+    searchKey,
+    selectedCatalogueCategories,
+    workspaceId,
+  ]);
 
-  const getCampaignProducts = () => {
+  const getCampaignProducts = useCallback(() => {
     setError({
       show: false,
       code: null,
@@ -338,7 +356,15 @@ export const useCatalogScreen = () => {
         //   : {}),
       });
     }
-  };
+  }, [
+    campaignId,
+    customerId,
+    getCampaignDetailsResponse?.data?.data?.type,
+    getCampaignDetailsResponse?.isSuccess,
+    pageNo,
+    searchKey,
+    workspaceId,
+  ]);
 
   const onSuccess = () => {
     let from = 'catalog';
@@ -427,7 +453,7 @@ export const useCatalogScreen = () => {
         },
       });
     }
-  }, [campaignId]);
+  }, [campaignId, customerId, getCampaignDetails, workspaceId]);
 
   useEffect(() => {
     if (isCatalogue) {
@@ -440,7 +466,14 @@ export const useCatalogScreen = () => {
       }
       getProductsList();
     }
-  }, [isCatalogue, pageNo]);
+  }, [
+    getProductsList,
+    isCatalogue,
+    listProductsAPIResponse?.data?.endRecord,
+    listProductsAPIResponse?.data?.total,
+    listProductsAPIResponse?.isSuccess,
+    pageNo,
+  ]);
 
   useEffect(() => {
     if (listProductsAPIResponse?.isSuccess) {
@@ -521,12 +554,13 @@ export const useCatalogScreen = () => {
         }
       }
       if (
-        listProductsAPIResponse?.data?.categoryCodes?.length >
-        categories?.length
+        listProductsAPIResponse?.data?.categoryTree?.length > categories?.length
       ) {
-        setCategories(listProductsAPIResponse?.data?.categoryCodes);
+        setCatalogueCategories(
+          listProductsAPIResponse?.data?.categoryTree?.[0]
+        );
       }
-      if (selectedCategories?.length === 0) {
+      if (selectedCatalogueCategories?.length === 0) {
         setProductsList((prevState) => {
           return [...prevState, ...productsToAdd];
         });
@@ -570,7 +604,7 @@ export const useCatalogScreen = () => {
     } else if (isCampaign) {
       getCampaignProducts();
     }
-  }, [selectedCategories]);
+  }, [selectedCategories, selectedCatalogueCategories]);
 
   useEffect(() => {
     if (searchKey?.length !== 0) {
@@ -1141,5 +1175,7 @@ export const useCatalogScreen = () => {
     toggleCatalogView,
     isProductOrCampaignLoading,
     catalogueView,
+    catalogueCategories,
+    setSelectedCatalogueCategories,
   };
 };

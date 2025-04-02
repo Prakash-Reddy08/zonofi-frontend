@@ -263,7 +263,9 @@ export const InvoicesList: React.FC<InvoicesListProps> = ({
                               ? item?.referenceInvoiceNumber
                               : item?.docNumber,
                           inviteId: item?.inviteId,
-                          amount: item?.invoiceAmount,
+                          amount:
+                            (item?.invoiceAmount || 0) -
+                            (item?.paidAmount || 0),
                           invoiceDate: item?.invoiceDate,
                         },
                       ]);
@@ -332,9 +334,11 @@ export const InvoicesList: React.FC<InvoicesListProps> = ({
         orderNumber: renderListItems(item?.refOrderNumber) ?? '-',
         action: (
           <InvoiceDownloadAction
-            docNumber={item.docNumber}
+            docNumber={item?.docNumber}
             selectedInvoiceIds={selectedInvoiceIds}
+            individualInvoiceStatus={item?.invoiceStatus}
             onOpenSendPRDrawer={() => {
+              console.log('item.invoicestatus', item?.invoiceStatus);
               const amount = item?.invoiceAmount - item?.paidAmount;
               setCustomerDetails({
                 customerId: item?.inviteId,

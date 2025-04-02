@@ -99,5 +99,7 @@ export interface CompleteCustomerFormData {
   priceList?: {
     name: string;
     code: string;
+    criteria: string;
   };
+  priceListDisable?: boolean;
 }

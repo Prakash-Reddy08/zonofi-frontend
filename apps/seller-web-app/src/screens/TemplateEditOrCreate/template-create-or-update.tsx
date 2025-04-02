@@ -18,6 +18,8 @@ export const WhatsappTemplateManagerScreen: React.FC = () => {
     screen,
     wabaId,
     getTemplateWithIdResponse,
+    headerMedia,
+    setHeaderMedia,
   } = useTemplateCreateOrUpdate();
 
   console.log('Received wabaTemplateDetails : ', wabaTemplateDetails);
@@ -38,6 +40,8 @@ export const WhatsappTemplateManagerScreen: React.FC = () => {
       screen={screen}
       wabaId={wabaId}
       getTemplateWithIdResponse={getTemplateWithIdResponse}
+      headerMedia={headerMedia}
+      setHeaderMedia={setHeaderMedia}
     />
   );
 };

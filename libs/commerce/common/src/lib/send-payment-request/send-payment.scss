@@ -155,11 +155,12 @@ main.send-payment {
           display: flex;
           align-items: center;
           padding: 10px;
-          width: 30%;
+          width: 32.6%;
           border: 1px solid #ddd;
           border-radius: 8px;
           margin-bottom: 10px;
           transition: background 0.3s ease;
+          box-sizing: border-box;
         }
         
         .upiItem:hover, .bankItem:hover {
@@ -326,7 +327,7 @@ main.send-payment {
     height: 60px;
     background-color: #132C45;
     padding: 4px 16px;
-    z-index: 200
+    z-index: 9999999999999
 }
 
 

@@ -15,7 +15,6 @@ export const getTallyVoucherCustomerWithDateRange = (
             <STATICVARIABLES>
                 <SVEXPORTFORMAT>$$SysName:XML</SVEXPORTFORMAT>
                  <SVFROMDATE Type="DATE">${fromDate}</SVFROMDATE>
-                <SVTODATE Type="DATE">${toDate}</SVTODATE>
             </STATICVARIABLES>
             <TDL>
                 <TDLMESSAGE>
@@ -36,7 +35,10 @@ export const getTallyVoucherCustomerWithDateRange = (
 </ENVELOPE>`;
 };
 
-export const getTallyVoucherCustomersWithAlterId = (fromDate: string,alterId: string) => {
+export const getTallyVoucherCustomersWithAlterId = (
+  fromDate: string,
+  alterId: string
+) => {
   return `
          <ENVELOPE>
     <HEADER>

@@ -1,5 +1,5 @@
 import React from 'react';
-import { BankDetails, CFAOption } from '../common/interface';
+import { BankDetails, CFAOption, UpiIds } from '../common/interface';
 import { ZoSelect } from '@zonofi/zo-components';
 
 interface AddBankAccountDrawerBodyCfaProps {
@@ -7,6 +7,9 @@ interface AddBankAccountDrawerBodyCfaProps {
   selectedCfaOption: CFAOption;
   handleBankDetailsChange: (field: keyof BankDetails, value: any) => void;
   addBankDetailsData: BankDetails;
+  handleUpiIdsChange: (field: keyof UpiIds, any) => void;
+  addBankAccountDrawerOpen: boolean;
+  addUpiIdDrawerOpen: boolean;
 }
 
 export const AddBankAccountDrawerBodyCfa: React.FC<
@@ -16,6 +19,9 @@ export const AddBankAccountDrawerBodyCfa: React.FC<
   selectedCfaOption,
   handleBankDetailsChange,
   addBankDetailsData,
+  handleUpiIdsChange,
+  addBankAccountDrawerOpen,
+  addUpiIdDrawerOpen,
 }) => {
   return (
     <div className="add-bank-account-drawer-body-cfa">
@@ -40,7 +46,9 @@ export const AddBankAccountDrawerBodyCfa: React.FC<
             (item) => item.name === selectedValue
           );
           if (selectedObject) {
-            handleBankDetailsChange('cfa', selectedObject); // Pass the full object
+            if (addBankAccountDrawerOpen)
+              handleBankDetailsChange('cfa', selectedObject);
+            if (addUpiIdDrawerOpen) handleUpiIdsChange('cfa', selectedObject);
           }
         }}
         placeholder={'ALL'}

@@ -875,11 +875,12 @@ export const useThreadsFilter = () => {
     applyThreadFilter({
       workspaceId,
       body: {
-        channelType,
-        teamMemberIds: localAppliedFilters?.teamMember,
-        divisionIds: [],
-        cfaIds: localAppliedFilters?.cfaList,
-        status: {
+        filter: {
+          channelType,
+          teamMemberIds: localAppliedFilters?.teamMember,
+          divisionIds: [],
+          cfaIds: localAppliedFilters?.cfaList,
+          status: {
           ...localAppliedFilters?.transactionStatus,
           transactionType: localAppliedFilters?.issueThreadTransaction,
         },
@@ -887,6 +888,7 @@ export const useThreadsFilter = () => {
         routes: localAppliedFilters?.routes,
         customerSegment: localAppliedFilters?.customerSegment,
         customers: localAppliedFilters?.customer,
+      }
       },
       params: {
         sellerWorkspaceId: workspaceId,
@@ -908,10 +910,13 @@ export const useThreadsFilter = () => {
       listThreadFilters({
         workspaceId,
         body: {
-          channelType,
-          status: {
-            ...localAppliedFilters?.transactionStatus,
-            transactionType: localAppliedFilters?.issueThreadTransaction,
+         
+          filter : {
+            channelType,
+            status: {
+              ...localAppliedFilters?.transactionStatus,
+              transactionType: localAppliedFilters?.issueThreadTransaction,
+            },
           },
         },
         params: {
@@ -945,7 +950,7 @@ export const useThreadsFilter = () => {
               ...appliedFilters,
               filteredChannels: applyThreadFilterResponse?.data?.channels?.map(
                 (i) => i?.id
-              ),
+              ) || [],
             },
           })
         );

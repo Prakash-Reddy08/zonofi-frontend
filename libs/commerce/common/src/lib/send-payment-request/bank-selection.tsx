@@ -46,6 +46,7 @@ interface BankSelectionProps {
     onClick: (id: any) => void;
   }[];
   getAccountsLoading: boolean;
+  onOpenDrawer: () => void;
 }
 
 export const BankSelection: React.FC<BankSelectionProps> = ({
@@ -58,6 +59,7 @@ export const BankSelection: React.FC<BankSelectionProps> = ({
   upiActions,
   bankActions,
   getAccountsLoading,
+  onOpenDrawer,
 }) => {
   const setBank = (id: string) => {
     if (selectedBank === id) {
@@ -79,13 +81,13 @@ export const BankSelection: React.FC<BankSelectionProps> = ({
     <div className="container">
       {/* UPI Section */}
       <div className="section">
-        <GetString
+       {(upiAccounts?.length > 0 || bankAccounts?.length > 0) && <GetString
           text="Upi & BANK ACCOUNTS"
           fontSize="12px"
           fontStyle="regular"
           className="title"
-        />
-        <div className="note-strip">
+        />}
+      {(upiAccounts?.length > 0 || bankAccounts?.length > 0) && <div className="note-strip">
           <img
             src={SHARED_SVGS.InfoIcon}
             style={{ width: 12, height: 12, ...globalStyles.mR12 }}
@@ -94,14 +96,15 @@ export const BankSelection: React.FC<BankSelectionProps> = ({
             text={`Note: You can select only one UPI and one bank account.`}
             fontSize="12px"
           />
-        </div>
+        </div>}
         <div
           style={{
-            height: '86%',
+            height: 'auto',
             overflow: 'scroll',
             ...globalStyles.displayFlex,
-            ...globalStyles.flexRowAlCenterJcSpaceBetn,
+            ...globalStyles.flexRowAlCenterJcFlexStart,
             flexWrap: 'wrap',
+            gap: 8,
           }}
         >
           {getAccountsLoading ? (
@@ -219,7 +222,7 @@ export const BankSelection: React.FC<BankSelectionProps> = ({
               ))}
             </>
           ) : (
-            <BankAccountsEmptyState />
+            <BankAccountsEmptyState onOpenDrawer={onOpenDrawer} />
           )}
         </div>
       </div>

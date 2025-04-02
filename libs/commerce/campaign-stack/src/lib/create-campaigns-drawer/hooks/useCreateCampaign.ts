@@ -76,6 +76,13 @@ const campaignInitialState: CampaignDataProps = {
   totalCustomers: 0,
   productList: [],
   dateError: '',
+  buttons: [],
+  headerDetails: {
+    campaignHeaderFormat: '',
+    headerText: '',
+    dataUrl: '',
+  },
+  footerText: '',
 };
 
 export const useCreateCampaign = (props: CreateCampaignProps) => {
@@ -183,7 +190,40 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
     });
   };
 
-  const ALLOWED_MIME_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
+  const getAllowedMemeTypes = () => {
+    if (campaignData?.productView === 'CUSTOM') {
+      switch (campaignData?.headerDetails?.campaignHeaderFormat) {
+        case 'IMAGE':
+          return ['image/jpeg', 'image/png', 'image/webp'];
+        case 'VIDEO':
+          return ['video/mp4', 'video/quicktime', 'video/webm'];
+        case 'DOCUMENT':
+          return [
+            'application/vnd.ms-excel',
+            'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+            'text/csv',
+            'application/pdf',
+            'text/plain',
+          ];
+        default:
+          return [];
+      }
+    } else {
+      return ['image/jpeg', 'image/png', 'image/webp'];
+    }
+  };
+
+  const getFileUploadOptions = () => {
+    if (
+      (campaignData?.productView === 'CUSTOM' &&
+        campaignData?.headerDetails?.campaignHeaderFormat === 'IMAGE') ||
+      campaignData?.productView === 'LIST'
+    ) {
+      setOpenUploadModal(true);
+    } else {
+      setFileUploaded(true);
+    }
+  };
 
   React.useEffect(() => {
     if (uploadedFileDetails) {
@@ -191,12 +231,14 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
       if (fileSize.size > 5 && fileSize.unit === 'mb') {
         setFileUploaded(true);
         setError(Strings.FILE_SIZE_EXCEEDED_ERROR);
-      } else if (!checkIsValidFile(uploadedFileDetails, ALLOWED_MIME_TYPES)) {
+      } else if (
+        !checkIsValidFile(uploadedFileDetails, getAllowedMemeTypes())
+      ) {
         setFileUploaded(true);
         setError(Strings.INVALID_FILE_FORMAT_ERROR);
       } else {
         setFileSize(fileSize);
-        setOpenUploadModal(true);
+        getFileUploadOptions();
         setError('');
       }
     }
@@ -245,6 +287,30 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
       const campaignBody = campaign?.components?.find(
         (x) => x?.type === 'BODY'
       );
+
+
+
+      const headerBody = campaign?.components?.find(
+        (x) => x?.type === 'HEADER'
+      );
+
+      const footerText = campaign?.components?.find(
+        (x) => x?.type === 'FOOTER'
+      )?.text ?? '';
+      const isfooterIncludes =
+        !_.isUndefined(footerText) && !_.isEmpty(footerText);
+
+      const buttons =
+        campaign?.components
+          ?.find((x) => x?.type === 'BUTTONS')
+          ?.buttons?.map((x) => x?.text) ?? [];
+     
+     const headerDetails = {
+            campaignHeaderFormat: headerBody?.format ?? '',
+            headerText: headerBody?.text ?? '',
+            dataUrl: headerBody?.example?.header_handle?.[0] ?? '',
+      };          
+      
 
       const carouselBody = campaign?.components?.find(
         (x) => x?.type === 'CAROUSEL'
@@ -325,6 +391,10 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
         status: data_?.status,
         fileError: false,
         publishNow: false,
+        headerDetails,
+        buttons,
+        footerText,
+        isfooterIncludes,
         AddId: data_?.adId,
         postId: data_?.postId,
         whatsAddEnabled: !_.isEmpty(data_?.adId) && !_.isEmpty(data_?.postId),
@@ -406,6 +476,10 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
         messages: selectedTemplate?.messages,
         productList: selectedTemplate?.productList,
         templateDescription: selectedTemplate?.templateDescription,
+        buttons: selectedTemplate?.buttons,
+        headerDetails: selectedTemplate?.headerDetails,
+        isfooterIncludes: selectedTemplate?.isfooterIncludes,
+        footerText: selectedTemplate?.footerText,
         postId: '',
         AddId: '',
         whatsAddEnabled: false,
@@ -472,11 +546,20 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
     const campaignBody = campaignData?.template?.components?.find(
       (x) => x?.type === 'BODY'
     );
-    const bodyTextValues = campaignBody?.example?.body_text?.[0] ?? [];
-    const campaignDescription =
-      bodyTextValues?.find(
-        (x) => !Object.values(CampaignMessage)?.includes(x as CampaignMessage)
-      ) ?? '--';
+
+    const modifiedComponent =
+      campaignData?.template?.components?.map((x) => {
+        if (x?.type === 'HEADER' && x?.format === 'TEXT') {
+          return { ...x, text: campaignData?.headerDetails?.headerText };
+        } else {
+          return x;
+        }
+      }) ?? [];
+
+    const template = {
+      ...campaignData?.template,
+      components: modifiedComponent,
+    };
 
     if (
       actionType === CampaignActionType.CAMPAIGN_EDIT ||
@@ -486,11 +569,11 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
 
       formData.append('name', campaignData?.campaignName);
       formData.append('type', campaignData?.campaignType);
-      formData.append('template', JSON.stringify(campaignData?.template));
+      formData.append('template', JSON.stringify(template));
       formData.append(
         'imagePreview',
         campaignData?.productView === 'CUSTOM'
-          ? 'LIST'
+          ? 'CUSTOM'
           : campaignData?.productView
       );
       if (campaignData?.whatsAddEnabled) {

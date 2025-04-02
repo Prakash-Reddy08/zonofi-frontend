@@ -170,6 +170,10 @@ const SortableItem: React.FC<SortableItemProps> = ({
   const { attributes, listeners, setNodeRef, transform, transition } =
     useSortable({ id: item.id });
 
+  const [customUrl, setCustomUrl] = useState<string>('');
+  const [customText, setCustomText] = useState<string>('');
+  const [quickReplyText, setQuickReplyText] = useState<string>('');
+
   const style = {
     transform: CSS.Transform.toString(transform),
     transition,
@@ -250,6 +254,8 @@ const SortableItem: React.FC<SortableItemProps> = ({
   };
 
   const handleTextChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    setCustomText(event.target.value);
+    setQuickReplyText(event.target.value);
     onUpdate(item.id, {
       text: event.target.value,
     });
@@ -268,10 +274,22 @@ const SortableItem: React.FC<SortableItemProps> = ({
       ref={setNodeRef}
       style={{
         ...(style || {}),
+        display: 'flex',
+        width: '100%',
+        padding: 0,
+        border: 'none',
+        boxSizing: 'border-box',
+        alignItems: 'center',
+        justifyContent: 'center',
       }}
     >
       <div
         style={{
+          display: 'flex',
+          flexDirection: 'column',
+          gap: '8px',
+          width: '100%',
+          boxSizing: 'border-box',
           paddingBlock: '10px',
           backgroundColor: 'white',
         }}
@@ -296,9 +314,19 @@ const SortableItem: React.FC<SortableItemProps> = ({
             <div
               {...attributes}
               {...listeners}
-              style={{ cursor: 'grab', marginRight: '8px' }}
+              style={{
+                cursor: 'grab',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'flex-start',
+              }}
             >
-              <DragIndicatorIcon style={{ color: '#666' }} />
+              <CustomSvg
+                svg={SHARED_SVGS.DragHandle}
+                width={16}
+                height={16}
+                colors={{ fill: '#8C8C8C' }}
+              />
             </div>
             {/* Button type selector */}
             <FormControl size="small" className="primary-font-regular">
@@ -327,12 +355,18 @@ const SortableItem: React.FC<SortableItemProps> = ({
                     justifyContent: 'center',
                     alignItems: 'center',
                     padding: '4px',
+                    boxSizing: 'border-box',
+                  },
+                  '& .MuiPaper-root .MuiList-root': {
+                    paddingBlock: '8px',
+                    borderRadius: '6px',
                   },
                 }}
                 style={{
                   display: 'flex',
                   alignItems: 'center',
                   borderRadius: '4px',
+                  boxSizing: 'border-box',
                   padding: '4px 8px',
                   border: 'none',
                   backgroundColor: '#F5F5F5',
@@ -351,6 +385,16 @@ const SortableItem: React.FC<SortableItemProps> = ({
                     key={type}
                     disabled={type === ButtonTypeEnum.FLOW}
                     value={type}
+                    sx={{
+                      display: 'flex',
+                      gap: '12px',
+                      alignItems: 'center',
+                      padding: '8px 16px',
+                      boxSizing: 'border-box',
+                      '&:hover': {
+                        background: '#EBF6FD',
+                      },
+                    }}
                   >
                     <div
                       style={{
@@ -398,18 +442,39 @@ const SortableItem: React.FC<SortableItemProps> = ({
         </div>
 
         {isExpanded && (
-          <div style={{ marginTop: '16px', marginLeft: '32px' }}>
+          <div
+            style={{
+              display: 'flex',
+              paddingLeft: '20px',
+              flexDirection: 'column',
+              gap: '8px',
+              boxSizing: 'border-box',
+              width: '100%',
+            }}
+          >
             {isURLType && (
-              <>
+              <div
+                style={{
+                  display: 'flex',
+                  flexDirection: 'column',
+                  gap: '8px',
+                  width: '100%',
+                }}
+              >
                 <FormControl
                   fullWidth
                   size="small"
-                  style={{ marginBottom: '16px' }}
+                  sx={{
+                    '& .MuiInputBase-root': {
+                      paddingRight: '12px',
+                      boxSizing: 'border-box',
+                    },
+                  }}
                 >
                   <Select
                     value={
                       DisplayTextToButtonURLSubTypeEnum[item?.text] ||
-                      ButtonURLSubTypeEnum.VIEW_CATALOGUE
+                      ButtonURLSubTypeEnum.CUSTOM_URL
                     }
                     onChange={handleSubTypeChange}
                     IconComponent={() => {
@@ -427,13 +492,65 @@ const SortableItem: React.FC<SortableItemProps> = ({
                       );
                     }}
                     sx={{
-                      width: '100%',
-                      paddingRight: '12px',
-                      border: '1px solid #d9d9d9',
+                      '& .MuiSelect-select': {
+                        display: 'flex',
+                        gap: '6px',
+                        width: '100%',
+                        padding: '10px 12px',
+                        boxSizing: 'border-box',
+                        borderRadius: '6px',
+                        alignItems: 'center',
+                      },
+                      '& .MuiListItemIcon-root': {
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        alignSelf: 'center',
+                      },
+                      '& .MuiPaper-root .MuiList-root': {
+                        paddingBlock: '8px',
+                        borderRadius: '6px',
+                      },
                     }}
                   >
                     {Object.values(ButtonURLSubTypeEnum).map((subType) => (
-                      <MenuItem key={subType} value={subType} sx={{}}>
+                      <MenuItem
+                        key={subType}
+                        value={subType}
+                        sx={{
+                          display: 'flex',
+                          gap: '12px',
+                          alignItems: 'center',
+                          padding: '8px 16px',
+                          boxSizing: 'border-box',
+                          '&:hover': {
+                            background: '#EBF6FD',
+                          },
+                        }}
+                      >
+                        <ListItemIcon
+                          sx={{
+                            minWidth: 36,
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                          }}
+                        >
+                          {subType !== ButtonURLSubTypeEnum.CUSTOM_URL ? (
+                            <CustomSvg
+                              svg={SHARED_SVGS.External_Link}
+                              width={20}
+                              height={20}
+                              colors={{ fill: '#000000' }}
+                            />
+                          ) : (
+                            <CustomSvg
+                              svg={SHARED_SVGS.link_url}
+                              width={20}
+                              height={20}
+                              colors={{ fill: '#000000' }}
+                            />
+                          )}
+                        </ListItemIcon>
                         {ButtonURLSubTypeDisplayText[subType]}
                       </MenuItem>
                     ))}
@@ -444,17 +561,68 @@ const SortableItem: React.FC<SortableItemProps> = ({
                   <TextField
                     fullWidth
                     size="small"
-                    value={item?.text}
+                    value={customText || item?.text}
                     onChange={handleTextChange}
-                    sx={{ width: '100%' }}
+                    InputProps={{
+                      startAdornment: (
+                        <div
+                          style={{
+                            display: 'flex',
+                            gap: '8px',
+                            background: '#ffffff',
+                            justifyContent: 'center',
+                            alignItems: 'center',
+                          }}
+                        >
+                          <CustomSvg
+                            svg={SHARED_SVGS.link_url}
+                            width={16}
+                            height={16}
+                            colors={{ fill: '#000' }}
+                          />
+                          <div
+                            style={{
+                              height: '20px',
+                              borderRadius: '4px',
+                              border: '1px solid #D9D9D9',
+                              boxSizing: 'border-box',
+                              width: '1px',
+                              backgroundColor: '#D9D9D9',
+                            }}
+                          />
+                        </div>
+                      ),
+                    }}
+                    sx={{
+                      '& .MuiInputBase-root': {
+                        display: 'flex',
+                        gap: '6px',
+                        alignItems: 'center',
+                        border: '1px solid #D9D9D9',
+                        padding: '10px 12px',
+                        borderRadius: '6px',
+                        boxSizing: 'border-box',
+                      },
+                      '& .MuiInputBase-input': {
+                        display: 'flex',
+                        alignItems: 'center',
+                        padding: '10px 12px',
+                        boxSizing: 'border-box',
+                        width: '100%',
+                        gap: '6px',
+                      },
+                    }}
                   />
                 )}
 
                 <TextField
                   fullWidth
                   size="small"
-                  value={item.url || ''}
-                  onChange={handleURLChange}
+                  value={customUrl || item.url}
+                  onChange={(e) => {
+                    setCustomUrl(e.target.value);
+                    handleURLChange(e as React.ChangeEvent<HTMLInputElement>);
+                  }}
                   disabled={!isCustomURL}
                   placeholder={
                     isCustomURL ? 'Please enter your custom url' : undefined
@@ -464,7 +632,9 @@ const SortableItem: React.FC<SortableItemProps> = ({
                       <div
                         style={{
                           display: 'flex',
-                          gap: '6px',
+                          gap: '8px',
+                          background: '#ffffff',
+                          justifyContent: 'center',
                           alignItems: 'center',
                         }}
                       >
@@ -476,7 +646,10 @@ const SortableItem: React.FC<SortableItemProps> = ({
                         />
                         <div
                           style={{
-                            height: '100%',
+                            height: '20px',
+                            borderRadius: '4px',
+                            border: '1px solid #D9D9D9',
+                            boxSizing: 'border-box',
                             width: '1px',
                             backgroundColor: '#D9D9D9',
                           }}
@@ -485,23 +658,83 @@ const SortableItem: React.FC<SortableItemProps> = ({
                     ),
                   }}
                   sx={{
-                    display: 'flex',
-                    gap: '6px',
-                    alignItems: 'center',
-                    width: '100%',
-                    paddingRight: '12px',
+                    '& .MuiInputBase-root': {
+                      display: 'flex',
+                      gap: '6px',
+                      alignItems: 'center',
+                      border: '1px solid #D9D9D9',
+                      padding: '10px 12px',
+                      borderRadius: '6px',
+                      boxSizing: 'border-box',
+                    },
+                    '& .MuiInputBase-input': {
+                      display: 'flex',
+                      alignItems: 'center',
+                      padding: '10px 12px',
+                      boxSizing: 'border-box',
+                      width: '100%',
+                      gap: '6px',
+                    },
                   }}
                 />
-              </>
+              </div>
             )}
 
-            {(item.type === ButtonTypeEnum.QUICK_REPLY ||
-              item.type === ButtonTypeEnum.FLOW) && (
+            {item.type === ButtonTypeEnum.QUICK_REPLY && (
               <TextField
                 fullWidth
                 size="small"
-                value={item.text}
+                value={quickReplyText || item.text}
                 onChange={handleTextChange}
+                InputProps={{
+                  startAdornment: (
+                    <div
+                      style={{
+                        display: 'flex',
+                        gap: '8px',
+                        background: '#ffffff',
+                        justifyContent: 'center',
+                        alignItems: 'center',
+                      }}
+                    >
+                      <CustomSvg
+                        svg={SHARED_SVGS.ReplyComp}
+                        width={16}
+                        height={16}
+                        colors={{ fill: '#000' }}
+                      />
+                      <div
+                        style={{
+                          height: '20px',
+                          borderRadius: '4px',
+                          border: '1px solid #D9D9D9',
+                          boxSizing: 'border-box',
+                          width: '1px',
+                          backgroundColor: '#D9D9D9',
+                        }}
+                      />
+                    </div>
+                  ),
+                }}
+                sx={{
+                  '& .MuiInputBase-root': {
+                    display: 'flex',
+                    gap: '6px',
+                    alignItems: 'center',
+                    padding: '10px 12px',
+                    borderRadius: '6px',
+                    border: '1px solid #D9D9D9',
+                    boxSizing: 'border-box',
+                  },
+                  '& .MuiInputBase-input': {
+                    display: 'flex',
+                    alignItems: 'center',
+                    padding: '10px 12px',
+                    boxSizing: 'border-box',
+                    width: '100%',
+                    gap: '6px',
+                  },
+                }}
               />
             )}
           </div>
@@ -512,48 +745,58 @@ const SortableItem: React.FC<SortableItemProps> = ({
 };
 
 // Button Type Option Component for the primary popover
-const ButtonTypeOption = ({
-  buttonType,
-  onSelect,
-  onHover,
-  disableOption,
-  setShowURLSubTypes,
-  hoveredType,
-}: {
+const ButtonTypeOption: React.FC<{
   buttonType: ButtonTypeEnum;
   onSelect: (type: ButtonTypeEnum) => void;
   onHover: (type: ButtonTypeEnum | null) => void;
   disableOption: boolean;
   setShowURLSubTypes: (showUrlSubType: boolean) => void;
   hoveredType: ButtonTypeEnum | null;
+  setSubTypeAnchorEl: (element: HTMLElement | null) => void;
+}> = ({
+  buttonType,
+  onSelect,
+  onHover,
+  disableOption,
+  setShowURLSubTypes,
+  hoveredType,
+  setSubTypeAnchorEl,
 }) => {
   const constraints = ButtonTypeConstraints[buttonType];
 
   return (
-    <ListItem disablePadding sx={{ opacity: disableOption ? 0.5 : 1 }}>
+    <ListItem disablePadding>
       <ListItemButton
-        onClick={() => !disableOption && onSelect(buttonType)}
-        onMouseEnter={() => {
-          buttonType === ButtonTypeEnum.URL && onHover(buttonType);
-          setShowURLSubTypes(true);
+        onClick={() => (!disableOption ? onSelect(buttonType) : {})}
+        onMouseEnter={(event) => {
+          onHover(buttonType);
+          if (buttonType === ButtonTypeEnum.URL) {
+            setSubTypeAnchorEl(event.currentTarget);
+            setShowURLSubTypes(true);
+          } else {
+            setShowURLSubTypes(false);
+          }
         }}
         onMouseLeave={() => {
+          console.log('Mouse Leaved from URL type');
           onHover(null);
+          if (!hoveredType || hoveredType !== ButtonTypeEnum.URL) {
+            setShowURLSubTypes(false);
+          }
           // Delay closing to allow for hover transitions
-          setTimeout(() => {
-            if (!hoveredType) setShowURLSubTypes(false);
-          }, 100);
+          // setTimeout(() => {
+          //   if (!hoveredType) setShowURLSubTypes(false);
+          // }, 100);
         }}
         disabled={disableOption}
         sx={{
-          py: 2,
+          opacity: disableOption ? 0.5 : 1,
+          padding: '8px 16px',
+          '&:hover': {
+            background: '#EBF6FD',
+          },
           borderBottom: '1px solid #f0f0f0',
           '&:last-child': { borderBottom: 'none' },
-          bgcolor: 'background.paper',
-          borderRadius: 1,
-          '&:hover': {
-            bgcolor: '#f5f5f5',
-          },
         }}
       >
         <ListItemIcon sx={{ minWidth: 36 }}>
@@ -665,7 +908,17 @@ export const DraggableButtonList: React.FC<DraggableButtonListProps> = ({
     const newUIItems = uiItems.map((item) =>
       item.id === id ? { ...item, ...updatedProperties } : item
     );
+
+    console.log(
+      'Changed URL with : ',
+      id,
+      updatedProperties,
+      ' Updated NewURlItem : ',
+      newUIItems
+    );
     const newApiItems = newUIItems.map(({ id, ...rest }) => rest);
+
+    console.log('new api items : ', newApiItems);
     setItems(newApiItems);
   };
 
@@ -691,7 +944,6 @@ export const DraggableButtonList: React.FC<DraggableButtonListProps> = ({
   const handleButtonTypeHover = (type: ButtonTypeEnum | null) => {
     setHoveredType(type);
     if (type === ButtonTypeEnum.URL && addButtonAnchorEl) {
-      setSubTypeAnchorEl(addButtonAnchorEl);
       setShowURLSubTypes(true);
     }
   };
@@ -700,8 +952,8 @@ export const DraggableButtonList: React.FC<DraggableButtonListProps> = ({
   const handleMainPopoverMouseLeave = () => {
     // Only hide if not hovering over subtype popper
     if (!showURLSubTypes) {
-      setHoveredType(null);
       setShowURLSubTypes(false);
+      setHoveredType(null);
     }
   };
 
@@ -762,9 +1014,18 @@ export const DraggableButtonList: React.FC<DraggableButtonListProps> = ({
   const isURLSubTypePopoverOpen = Boolean(subTypeAnchorEl) && showURLSubTypes;
 
   return (
-    <Box sx={{ width: '100%' }}>
-      {/* Add Button */}
-      <Box sx={{ mb: 2 }}>
+    <>
+      <div
+        style={{
+          display: 'flex',
+          flexDirection: 'column',
+          background: '#ffffff',
+          width: '100%',
+          gap: '8px',
+          alignItems: 'flex-start',
+        }}
+      >
+        {/* Add Button */}
         <Button
           variant="outlined"
           startIcon={<AddCircleOutlineIcon />}
@@ -779,147 +1040,170 @@ export const DraggableButtonList: React.FC<DraggableButtonListProps> = ({
         >
           Add Button
         </Button>
-        <ClickAwayListener onClickAway={handleClosePopovers}>
-          {/* Main Button Type Popover */}
-          <>
-            <Popover
-              open={isAddButtonPopoverOpen}
-              anchorEl={addButtonAnchorEl}
-              onClose={handleClosePopovers}
-              onMouseLeave={handleMainPopoverMouseLeave}
-              anchorOrigin={{
-                vertical: 'bottom',
-                horizontal: 'left',
-              }}
-              transformOrigin={{
-                vertical: 'top', // Changed from 'top' to align with secondary popper
-                horizontal: 'left',
-              }}
-              sx={{
-                '& .MuiPaper-root': {
-                  width: 250,
-                  mt: 1,
-                  boxShadow: '0px 5px 15px rgba(0, 0, 0, 0.1)',
-                  borderRadius: '8px',
-                  overflow: 'visible',
-                },
-              }}
-            >
-              {Object.values(ButtonTypeEnum).map((type) => (
-                <ButtonTypeOption
-                  key={type}
-                  buttonType={type}
-                  onSelect={handleAddButtonType}
-                  onHover={handleButtonTypeHover}
-                  disableOption={isButtonTypeLimitReached(type)}
-                  setShowURLSubTypes={setShowURLSubTypes}
-                  hoveredType={hoveredType}
-                />
-              ))}
-            </Popover>
 
-            {/* URL Subtype Popover */}
-            <Popper
-              open={isURLSubTypePopoverOpen}
-              anchorEl={subTypeAnchorEl}
-              placement="right"
-              modifiers={[
-                {
-                  name: 'offset',
-                  options: {
-                    offset: [0, 0],
-                  },
-                },
-                {
-                  name: 'preventOverflow',
-                  options: {
-                    padding: 8,
-                  },
-                },
-              ]}
-              sx={{
-                zIndex: 1301,
-                '&:hover': {
-                  visibility: 'visible !important', // Keep visible on hover
-                },
-              }}
-            >
-              <Paper
-                elevation={3}
-                sx={{
-                  width: 250,
-                  borderRadius: '8px',
-                  boxShadow: '0px 5px 15px rgba(0, 0, 0, 0.1)',
-                }}
-              >
-                <List>
-                  {Object.values(ButtonURLSubTypeEnum).map((subType) => (
-                    <ListItem key={subType} disablePadding>
-                      <ListItemButton
-                        onClick={() => handleAddURLSubType(subType)}
-                        sx={{
-                          py: 1.5,
-                          borderBottom: '1px solid #f0f0f0',
-                          '&:last-child': { borderBottom: 'none' },
-                        }}
-                      >
-                        <ListItemIcon sx={{ minWidth: 36 }}>
-                          <DescriptionOutlinedIcon />
-                        </ListItemIcon>
-                        <ListItemText
-                          primary={ButtonURLSubTypeDisplayText[subType]}
-                          primaryTypographyProps={{ fontWeight: 500 }}
-                        />
-                      </ListItemButton>
-                    </ListItem>
-                  ))}
-                </List>
-              </Paper>
-            </Popper>
-          </>
-        </ClickAwayListener>
-      </Box>
-
-      {/* Draggable List */}
-      <DndContext
-        sensors={sensors}
-        collisionDetection={closestCenter}
-        onDragEnd={handleDragEnd}
-      >
-        <SortableContext
-          items={uiItems.map((item) => item.id)}
-          strategy={verticalListSortingStrategy}
+        {/* Draggable List */}
+        <DndContext
+          sensors={sensors}
+          collisionDetection={closestCenter}
+          onDragEnd={handleDragEnd}
         >
-          <div
-            style={{
-              display: 'flex',
-              flexDirection: 'column',
-              gap: '8px',
-              width: '100%',
+          <SortableContext
+            items={uiItems.map((item) => item.id)}
+            strategy={verticalListSortingStrategy}
+          >
+            <div
+              style={{
+                display: 'flex',
+                flexDirection: 'column',
+                gap: '8px',
+                width: '100%',
+              }}
+            >
+              {uiItems?.map((item, idx) => (
+                <>
+                  <SortableItem
+                    key={item.id}
+                    item={item}
+                    onUpdate={handleUpdateItem}
+                    onDelete={handleDeleteItem}
+                  />
+                  {idx < uiItems?.length - 1 && (
+                    <div
+                      style={{
+                        width: '100%',
+                        height: '1px',
+                        backgroundColor: '#F0F0F0',
+                      }}
+                    />
+                  )}
+                </>
+              ))}
+            </div>
+          </SortableContext>
+        </DndContext>
+      </div>
+      <ClickAwayListener onClickAway={handleClosePopovers}>
+        {/* Main Button Type Popover */}
+        <>
+          <Popover
+            open={isAddButtonPopoverOpen}
+            anchorEl={addButtonAnchorEl}
+            onClose={handleClosePopovers}
+            onMouseLeave={handleMainPopoverMouseLeave}
+            anchorOrigin={{
+              vertical: 'top',
+              horizontal: 'left',
+            }}
+            transformOrigin={{
+              vertical: 'bottom', // Changed from 'top' to align with secondary popper
+              horizontal: 'left',
+            }}
+            sx={{
+              '& .MuiPaper-root': {
+                width: '276px',
+                paddingBlock: '8px',
+                borderRadius: '6px',
+                boxShadow: '0px 0px 12px 0px rgba(0, 0, 0, 0.25)',
+              },
             }}
           >
-            {uiItems?.map((item, idx) => (
-              <>
-                <SortableItem
-                  key={item.id}
-                  item={item}
-                  onUpdate={handleUpdateItem}
-                  onDelete={handleDeleteItem}
-                />
-                {idx < uiItems?.length - 1 && (
-                  <div
-                    style={{
-                      width: '100%',
-                      height: '1px',
-                      backgroundColor: '#F0F0F0',
-                    }}
-                  />
-                )}
-              </>
+            {Object.values(ButtonTypeEnum).map((type) => (
+              <ButtonTypeOption
+                key={type}
+                buttonType={type}
+                onSelect={handleAddButtonType}
+                setSubTypeAnchorEl={setSubTypeAnchorEl}
+                onHover={
+                  type === ButtonTypeEnum.URL
+                    ? (type) => {
+                        handleButtonTypeHover(type);
+                      }
+                    : (type) => {}
+                }
+                disableOption={
+                  isButtonTypeLimitReached(type) || type === ButtonTypeEnum.FLOW
+                }
+                setShowURLSubTypes={setShowURLSubTypes}
+                hoveredType={hoveredType}
+              />
             ))}
-          </div>
-        </SortableContext>
-      </DndContext>
-    </Box>
+          </Popover>
+
+          {/* URL Subtype Popover */}
+          <Popper
+            open={isURLSubTypePopoverOpen}
+            anchorEl={subTypeAnchorEl}
+            placement="right-start"
+            modifiers={[
+              {
+                name: 'offset',
+                options: {
+                  offset: [0, 0],
+                },
+              },
+              {
+                name: 'preventOverflow',
+                options: {
+                  padding: 8,
+                },
+              },
+              {
+                name: 'flip',
+                options: {
+                  flipVariations: false,
+                },
+              },
+            ]}
+            sx={{
+              zIndex: 99999,
+              width: '228px',
+              paddingBlock: '8px',
+              borderRadius: '6px',
+              background: '#ffffff',
+              boxShadow: '0px 0px 12px 0px rgba(0, 0, 0, 0.25)',
+              marginLeft: '16px', // Adjust horizontal alignment
+              marginTop: '0px', // Adjust vertical alignment
+              '&:hover': {
+                visibility: 'visible !important', // Keep visible on hover
+              },
+            }}
+          >
+            {Object.values(ButtonURLSubTypeEnum).map((subType) => (
+              <ListItem key={subType} disablePadding>
+                <ListItemButton
+                  onClick={() => handleAddURLSubType(subType)}
+                  sx={{
+                    padding: '8px 16px',
+                    background: '#ffffff',
+                    '&:hover': {
+                      background: '#EBF6FD',
+                    },
+                    borderBottom: '1px solid #f0f0f0',
+                    '&:last-child': { borderBottom: 'none' },
+                  }}
+                >
+                  <ListItemIcon sx={{ minWidth: 36 }}>
+                    <CustomSvg
+                      svg={
+                        subType !== ButtonURLSubTypeEnum.CUSTOM_URL
+                          ? SHARED_SVGS.External_Link
+                          : SHARED_SVGS.link_url
+                      }
+                      colors={{ fill: '#000000' }}
+                      width={20}
+                      height={20}
+                    />
+                  </ListItemIcon>
+                  <ListItemText
+                    primary={ButtonURLSubTypeDisplayText[subType]}
+                    primaryTypographyProps={{ fontWeight: 500 }}
+                  />
+                </ListItemButton>
+              </ListItem>
+            ))}
+          </Popper>
+        </>
+      </ClickAwayListener>
+    </>
   );
 };

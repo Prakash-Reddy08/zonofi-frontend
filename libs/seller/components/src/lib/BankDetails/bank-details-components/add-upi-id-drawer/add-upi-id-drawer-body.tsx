@@ -50,7 +50,7 @@ export const AddUpiIdDrawerBody: React.FC<AddUpiIdDrawerBodyProps> = ({
             </div>
             {!addUpiIdsErrors?.qrCodeImage?.success && (
               <div className="add-upi-id-drawer-body-content-upl-error primary-font-regular">
-                <img src={SHARED_SVGS.InputInfoError} alt="" width={18}/>
+                <img src={SHARED_SVGS.InputInfoError} alt="" width={18} />
                 <span className="add-upi-id-drawer-body-content-upl-error-text primary-font-regular">
                   {addUpiIdsErrors?.qrCodeImage?.error}
                 </span>
@@ -106,14 +106,14 @@ export const AddUpiIdDrawerBody: React.FC<AddUpiIdDrawerBodyProps> = ({
           </span>
           <ZoInputText
             name="upiHolderName"
-            onBlur={(val) => handleUpiIdsChange('upiHolderName', val)}
+            onBlur={(val) => handleUpiIdsChange('upiAccountHolderName', val)}
             placeholder="Enter UPI Holder Name"
-            value={addUpiIdsData?.upiHolderName}
-            error={!addUpiIdsErrors.upiHolderName?.success}
-            showIcon={!addUpiIdsErrors.upiHolderName?.success}
+            value={addUpiIdsData?.upiAccountHolderName}
+            error={!addUpiIdsErrors.upiAccountHolderName?.success}
+            showIcon={!addUpiIdsErrors.upiAccountHolderName?.success}
             helperText={
-              !addUpiIdsErrors.upiHolderName?.success &&
-              addUpiIdsErrors.upiHolderName?.error
+              !addUpiIdsErrors.upiAccountHolderName?.success &&
+              addUpiIdsErrors.upiAccountHolderName?.error
             }
             helperTextProps={{
               style: {
@@ -128,16 +128,16 @@ export const AddUpiIdDrawerBody: React.FC<AddUpiIdDrawerBodyProps> = ({
           </span>
           <ZoInputText
             name="phoneNumber"
-            onBlur={(val) => handleUpiIdsChange('phoneNumber', val)}
+            onBlur={(val) => handleUpiIdsChange('mobileNo', val)}
             startAdornment={
               <span style={{ fontSize: '14px', color: '#000' }}>+91</span>
             }
             placeholder="Enter Phone Number"
-            error={!addUpiIdsErrors.phoneNumber?.success}
-            showIcon={!addUpiIdsErrors.phoneNumber?.success}
+            error={!addUpiIdsErrors.mobileNo?.success}
+            showIcon={!addUpiIdsErrors.mobileNo?.success}
             helperText={
-              !addUpiIdsErrors.phoneNumber?.success &&
-              addUpiIdsErrors.phoneNumber?.error
+              !addUpiIdsErrors.mobileNo?.success &&
+              addUpiIdsErrors.mobileNo?.error
             }
             inputType="number"
             helperTextProps={{
@@ -146,13 +146,13 @@ export const AddUpiIdDrawerBody: React.FC<AddUpiIdDrawerBodyProps> = ({
               },
             }}
             inputFieldProps={{
-              name: 'phoneNumber',
-              value: addUpiIdsData.phoneNumber,
+              name: 'mobileNo',
+              value: addUpiIdsData.mobileNo,
               onChange: (e: { target: { value: string } }) => {
                 const value = e.target.value
                   .replace(/[^0-9\s]/g, '')
                   .toUpperCase();
-                value.length <= 10 && handleUpiIdsChange('phoneNumber', value);
+                value.length <= 10 && handleUpiIdsChange('mobileNo', value);
               },
               maxLength: 10,
             }}

@@ -2,7 +2,9 @@ import React, { useState, useRef, useEffect } from 'react';
 import './buttons-component-with-markdown.scss';
 import {
   ButtonsComponent,
+  ButtonType,
   ButtonTypeEnum,
+  ButtonURLSubTypeEnum,
   ComponentType,
   ComponentTypeEnum,
   Languages,
@@ -10,76 +12,6 @@ import {
 import { SHARED_SVGS } from '../../assets';
 import { ZoButton, ZoInputText } from '@zonofi/zo-components';
 import { DraggableButtonList } from './customDraggableList';
-import DescriptionOutlinedIcon from '@mui/icons-material/DescriptionOutlined';
-import QuestionAnswerOutlinedIcon from '@mui/icons-material/QuestionAnswerOutlined';
-import FeaturedPlayListOutlinedIcon from '@mui/icons-material/FeaturedPlayListOutlined';
-
-enum ButtonURLSubTypeEnum {
-  VIEW_CATALOGUE = 'view_catalogue',
-  VIEW_PRODUCT = 'view_product',
-  VIEW_ORDER = 'view_order',
-  VIEW_CAMPAIGN = 'view_campaign',
-  REORDER = 'reorder',
-  CUSTOM_URL = 'custom_url',
-}
-
-// Display texts for button types
-const ButtonTypeDisplayText: Record<ButtonTypeEnum, string> = {
-  [ButtonTypeEnum.URL]: 'URL',
-  [ButtonTypeEnum.FLOW]: 'Flow',
-  [ButtonTypeEnum.QUICK_REPLY]: 'Quick Reply',
-};
-
-// Button type constraints
-const ButtonTypeConstraints: Record<
-  ButtonTypeEnum,
-  { maxCount: number; description: string }
-> = {
-  [ButtonTypeEnum.URL]: { maxCount: 2, description: '2 buttons maximum' },
-  [ButtonTypeEnum.FLOW]: { maxCount: 1, description: '1 button maximum' },
-  [ButtonTypeEnum.QUICK_REPLY]: {
-    maxCount: 2,
-    description: '2 replies maximum',
-  },
-};
-
-const ButtonURLSubTypeDisplayText: Record<ButtonURLSubTypeEnum, string> = {
-  [ButtonURLSubTypeEnum.VIEW_CATALOGUE]: 'View Catalogue',
-  [ButtonURLSubTypeEnum.VIEW_PRODUCT]: 'View Product',
-  [ButtonURLSubTypeEnum.VIEW_ORDER]: 'View Order',
-  [ButtonURLSubTypeEnum.VIEW_CAMPAIGN]: 'View Campaign',
-  [ButtonURLSubTypeEnum.REORDER]: 'Reorder',
-  [ButtonURLSubTypeEnum.CUSTOM_URL]: 'Custom URL',
-};
-
-const ButtonURLSubTypeURLTemplate: Record<ButtonURLSubTypeEnum, string> = {
-  [ButtonURLSubTypeEnum.VIEW_CATALOGUE]:
-    'app-qa.zono.digital/{{view_catalogue}}',
-  [ButtonURLSubTypeEnum.VIEW_PRODUCT]: 'app-qa.zono.digital/{{view_product}}',
-  [ButtonURLSubTypeEnum.VIEW_ORDER]: 'app-qa.zono.digital/{{view_order}}',
-  [ButtonURLSubTypeEnum.VIEW_CAMPAIGN]: 'app-qa.zono.digital/{{view_campaign}}',
-  [ButtonURLSubTypeEnum.REORDER]: 'app-qa.zono.digital/{{reorder}}',
-  [ButtonURLSubTypeEnum.CUSTOM_URL]: '',
-};
-
-// Button interface
-interface ButtonType {
-  type: ButtonTypeEnum;
-  text: string;
-  url?: string;
-  example?: string[];
-  _metadata?: {
-    urlSubType?: ButtonURLSubTypeEnum;
-    isExpanded?: boolean;
-  };
-}
-
-// Icons for button types
-const ButtonTypeIcons: Record<ButtonTypeEnum, React.ReactElement> = {
-  [ButtonTypeEnum.URL]: <DescriptionOutlinedIcon />,
-  [ButtonTypeEnum.FLOW]: <FeaturedPlayListOutlinedIcon />,
-  [ButtonTypeEnum.QUICK_REPLY]: <QuestionAnswerOutlinedIcon />,
-};
 
 export const ButtonsComponentWithMarkdown: React.FC<{
   componentIndex: number;
@@ -161,6 +93,7 @@ export const ButtonsComponentWithMarkdown: React.FC<{
           width: '100%',
           flexDirection: 'column',
           gap: '16px',
+          boxSizing: 'border-box',
           alignItems: 'flex-start',
           fontSize: '16px',
           lineHeight: '22px',
@@ -182,7 +115,7 @@ export const ButtonsComponentWithMarkdown: React.FC<{
               Buttons
             </span>
             <span className="primary-font-regular buttons-title-default">
-              Default
+              Optional
             </span>
           </div>
           <span
@@ -201,32 +134,6 @@ export const ButtonsComponentWithMarkdown: React.FC<{
             </i>
           </span>
         </div>
-        {/* <ZoButton
-          className="primary-font-semibold buttons-component-add-button"
-          onClick={() => {
-            // handleAddButtonComponent(ComponentTypeEnum.BUTTONS);
-          }}
-          size="small"
-          label={'Add Button'}
-          disabled={isComponentDisabled}
-          startIcon={
-            <SHARED_SVGS.AddCircleBlueIconComp width={20} height={20} />
-          }
-          type="button"
-          key={ComponentTypeEnum.BUTTONS}
-          style={{
-            padding: '12px 16px',
-            alignSelf: 'flex-start',
-            borderRadius: '4px',
-            border: '1px solid #32A7E8',
-            color: '#32A7E8',
-            background: 'transparent',
-            fontSize: '14px',
-            lineHeight: '20px',
-            height: 'auto',
-            width: 'auto',
-          }}
-        /> */}
         <DraggableButtonList items={items} setItems={setItems} />
       </div>
     </div>

@@ -44,12 +44,18 @@ import {
   getSelectedPrincipalAccount,
   ColumnConfig,
   updateChatActionDrawer,
+  actionToastContent,
+  MultiToastType,
+  updateActionToastData,
+  updateActionToastDataVisibility,
+  getActionToastData,
 } from '@zonofi/seller-rtk-store';
 import { ThemeContext } from '@zonofi/shared';
 import {
   CustomHeader,
   AppliedSmartFilterView,
   SendPaymentRequest,
+  MultiToast,
 } from '@zonofi/seller-design-system';
 import { EmptyView, SVGS } from '@zonofi/commerce-design-system';
 import './invoice.scss';
@@ -71,7 +77,8 @@ interface searchInvoice {
 
 export const InvoicesScreen: React.FC = () => {
   const pubnub = usePubNub();
-  const { publishMessage, publishBotMessage } = usePublishMessage();
+  const { publishMessage, publishBotMessage, publishToBotRes } =
+    usePublishMessage();
   const [getPaymentInvoiceRecords, invoicesResponse] =
     useLazyGetInvoiceListQuery();
   const [getPaymentInvoicesSearchList, searchResponse] =
@@ -105,6 +112,24 @@ export const InvoicesScreen: React.FC = () => {
       : 'customer';
 
   useEffect(() => {
+    if (publishToBotRes?.isSuccess) {
+     
+      const numberOfInvoices = customerDetails?.invoices?.length ?? 0;
+      const numberOfCustomers = new Set(customerDetails?.invoices?.map((x) => x.inviteId)).size;
+      console.log('numberOfInvoices: ', numberOfInvoices);
+      console.log('numberOfCustomers: ', numberOfCustomers, customerDetails);
+      dispatch(
+        updateActionToastData({
+          visibility: true,
+          title: 'Payment Request Sent',
+          description: `${numberOfInvoices} Invoices sent to ${numberOfCustomers} customers`,
+          type: MultiToastType.SUCCESS,
+        })
+      );
+    }
+  }, [publishToBotRes]);
+
+  useEffect(() => {
     if (invoicesResponse?.isSuccess && invoicesResponse?.data) {
       setStartRecord(invoicesResponse?.data?.startRecord);
       setEndRecord(invoicesResponse?.data?.endRecord);
@@ -113,6 +138,7 @@ export const InvoicesScreen: React.FC = () => {
   }, [invoicesResponse]);
   const [pageNo, setPageNo] = useState(1);
   const [sortBy, setSortBy] = useState('invoiceDate');
+  const actionToastData = useAppSelector(getActionToastData);
   const searchText = useAppSelector(getSearchKey);
   const [startRecord, setStartRecord] = useState(0);
   const [endRecord, setEndRecord] = useState(20);
@@ -565,7 +591,6 @@ export const InvoicesScreen: React.FC = () => {
             style={{
               marginLeft: 8,
               marginRight: 8,
-              marginBottom: 8,
               backgroundColor: '#ffffff',
               borderRadius: 4,
               overflow: 'hidden',
@@ -602,6 +627,15 @@ export const InvoicesScreen: React.FC = () => {
                 minHeight={'75vh'}
               />
             )}
+            {actionDrawer?.type === ChatActionType.SEND_INVOICES && (
+              <ChatActionSendPaymentRequest
+                onPublishMessage={onPublishMessage}
+                fromInvoices_={true}
+                customerDetails={customerDetails}
+                multiSelection={multiSelection}
+                publishToBotRes={publishToBotRes}
+              />
+            )}
           </div>
           <InvoiceDownloadAction
             selectedInvoiceIds={selectedInvoiceIds}
@@ -636,12 +670,19 @@ export const InvoicesScreen: React.FC = () => {
       ) : (
         <DispatchNoteScreen />
       )}
-      {actionDrawer?.type === ChatActionType.SEND_INVOICES && (
-        <ChatActionSendPaymentRequest
-          onPublishMessage={onPublishMessage}
-          fromInvoices_={true}
-          customerDetails={customerDetails}
-          multiSelection={multiSelection}
+
+      {actionToastData.visibility && (
+        <MultiToast
+          toastsInfoList={[
+            {
+              open: actionToastData.visibility,
+              onClose: () => dispatch(updateActionToastDataVisibility(false)),
+              toastType: actionToastData.type,
+              title: actionToastData.title,
+              description: actionToastData.description,
+              showButton: false,
+            },
+          ]}
         />
       )}
 

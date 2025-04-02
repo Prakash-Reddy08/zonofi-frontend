@@ -1,20 +1,27 @@
-import { TouchableOpacity, View } from 'react-native';
-import { colors, globalStyles } from '../styles';
-import { SVGS } from '../assets';
+import { StackActions } from '@react-navigation/native';
 import {
   ACTUAL_HEIGHT,
   ACTUAL_WIDTH,
+  colors,
+  globalStyles,
+  OrderStackNavProps,
   Strings,
+  SVGS,
   ZONOAPPROUTES,
-} from '../constants';
-import { StackActions } from '@react-navigation/native';
-import { Text } from '../common';
+  Text,
+} from '@zonofi/zono-app';
+import { TouchableOpacity, View } from 'react-native';
 
-export const ReorderSuccessView = ({ route, navigation }) => {
+export const ReorderSuccessScreen: React.FC<
+  OrderStackNavProps<'ReorderSuccessScreen'>
+> = ({ route, navigation }) => {
   const skuCount = route?.params?.skuCount;
 
   const navigateToHomeScreen = () => {
-    navigation.navigate(ZONOAPPROUTES.HOME_SCREEN);
+    // @ts-ignore
+    navigation.navigate(ZONOAPPROUTES.BOTTOM_NAVIGATION_STACK, {
+      screen: ZONOAPPROUTES.HOME_SCREEN,
+    });
   };
 
   const navigateToCart = () => {

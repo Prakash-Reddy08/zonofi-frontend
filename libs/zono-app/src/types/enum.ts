@@ -340,3 +340,8 @@ export enum FirmDetailsErrorKeys {
   SHIPPING_POST = 'shippingPostcode',
   SHIPPING_CITY = 'shippingCity',
 }
+
+export enum PaymentTabOptions {
+  REQUEST = 0,
+  INVOICE = 1,
+}

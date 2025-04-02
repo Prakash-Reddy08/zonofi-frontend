@@ -25,8 +25,12 @@ import {
   ChannelTypeEnum,
 } from '../channel';
 import { isWeb } from '@zonofi/common';
-import { MobileSiftScreen, updateMobileFiltersByScreen } from '../filter';
-import { getThreadFilterItems } from './helper';
+import {
+  MobileSiftScreen,
+  SectionFilterKeys,
+  updateMobileFiltersByScreen,
+} from '../filter';
+import { getThreadFilterItems, handleStatusFilter } from './helper';
 
 export const threadApi = Api.injectEndpoints({
   endpoints: (builder) => ({
@@ -196,7 +200,7 @@ export const threadApi = Api.injectEndpoints({
         };
       },
       async onQueryStarted(request, { dispatch, queryFulfilled }) {
-        const channelType = request?.body?.channelType;
+        const channelType = request?.body?.filter?.channelType;
         const filterScreen =
           channelType === ChannelTypeEnum.ISSUETHREAD
             ? MobileSiftScreen.ISSUE_THREADS
@@ -237,6 +241,41 @@ export const threadApi = Api.injectEndpoints({
           body: arg?.body,
           params: arg?.params,
         };
+      },
+      async onQueryStarted(request, { dispatch, queryFulfilled }) {
+        const channelType = request?.body?.filter?.channelType;
+        const appliedStatus = request?.body?.filter?.status;
+        const filterScreen =
+          channelType === ChannelTypeEnum.ISSUETHREAD
+            ? MobileSiftScreen.ISSUE_THREADS
+            : MobileSiftScreen.CUSTOMER_THREADS;
+        if (!isWeb())
+          queryFulfilled
+            .then((response) => {
+              const data = response.data;
+              if (data.statusFilter) {
+                const statusFilter = handleStatusFilter(
+                  data.statusFilter,
+                  appliedStatus
+                );
+                dispatch(
+                  updateMobileFiltersByScreen({
+                    filter: {
+                      sectionFilter: {
+                        [SectionFilterKeys.Status]: {
+                          multiSelect: true,
+                          value: statusFilter,
+                        },
+                      },
+                    },
+                    screen: filterScreen,
+                  })
+                );
+              }
+            })
+            .catch((error) => {
+              console.log('thread filter error', error);
+            });
       },
     }),
     addMessageReaction: builder.mutation<
