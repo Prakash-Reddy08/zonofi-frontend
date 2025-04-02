@@ -63,34 +63,6 @@ const distributorStackList: TabBarItemProps[] = [
   },
 ];
 
-const salesStackList: TabBarItemProps[] = [
-  {
-    name: ZONOAPPROUTES.HOME_SCREEN,
-    component: HomeScreen,
-    tabBarLabel: Strings.HOME,
-  },
-  {
-    name: ZONOAPPROUTES.THREAD_SCREEN,
-    component: ThreadsScreen,
-    tabBarLabel: Strings.THREADS,
-  },
-  {
-    name: ZONOAPPROUTES.MORE_OPTIONS_SCREEN,
-    component: MoreOptionsScreen,
-    tabBarLabel: Strings.ACTIONS,
-  },
-  {
-    name: ZONOAPPROUTES.DAYBOOK_SCREEN,
-    component: DayBookScreen,
-    tabBarLabel: Strings.DAYBOOK,
-  },
-  {
-    name: ZONOAPPROUTES.PROMOTION_LIST_SCREEN,
-    component: PromotionsListScreen,
-    tabBarLabel: Strings.PROMOTIONS,
-  },
-];
-
 const sellerStackList: TabBarItemProps[] = [
   {
     name: ZONOAPPROUTES.HOME_SCREEN,
@@ -128,11 +100,7 @@ export const BottomNavigationStack: React.FC = () => {
   const loggedInUserType = useGetLoggedInUserType();
 
   const BottomNavigationStackRouteList: TabBarItemProps[] =
-    loggedInUserType === 'distributor'
-      ? distributorStackList
-      : loggedInUserType === 'sales'
-      ? salesStackList
-      : sellerStackList;
+    loggedInUserType === 'distributor' ? distributorStackList : sellerStackList;
 
   return (
     <ErrorBoundary>
@@ -153,8 +121,9 @@ export const BottomNavigationStack: React.FC = () => {
         }}
       >
         {BottomNavigationStackRouteList.map(
-          ({ name, component, tabBarLabel }) => (
+          ({ name, component, tabBarLabel }, index) => (
             <Tab.Screen
+              key={index}
               name={name}
               component={component}
               initialParams={{ bottomInsets: bottomInsets }}

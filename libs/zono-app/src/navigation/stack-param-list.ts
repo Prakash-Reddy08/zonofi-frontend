@@ -281,7 +281,6 @@ export type QuickLinksStackParamList = {
   InvoiceScreen: { isPending?: boolean };
   InvoiceDetailsScreen: { id: string };
   HelpScreen: undefined;
-  FAQScreen: undefined;
   CustomerSelectionScreen: {
     headerText: string;
     navigationScreen: string;
@@ -520,7 +519,7 @@ export type ThreadsStackParamList = {
   ThreadSearchScreen: {
     searchType: RecentSearchTypes;
   };
-  MmemberViewInfoScreen: {
+  MemberViewInfoScreen: {
     data: RouteDataType;
   };
   MessageInfoScreen: {

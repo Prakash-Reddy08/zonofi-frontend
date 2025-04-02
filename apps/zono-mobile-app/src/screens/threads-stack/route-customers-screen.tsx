@@ -18,6 +18,7 @@ import {
   ThreadsStackNavProps,
   TopHeader,
   Text,
+  ScreenWrapper,
 } from '@zonofi/zono-app';
 import React, { useEffect, useState } from 'react';
 import { View } from 'react-native';
@@ -70,7 +71,7 @@ export const RouteCustomersScreen: React.FC<
   }, [customerIds, customerThreads]);
 
   return (
-    <View style={[globalStyles.flex1]}>
+    <ScreenWrapper containerStyle={[globalStyles.flex1]}>
       <TopHeader
         headerText={
           isLoading ? '...' : `${channelDetails?.channelName} ${Strings.ROUTE}`
@@ -106,7 +107,9 @@ export const RouteCustomersScreen: React.FC<
         type={ThreadsScreenTabs.Customers}
         isLoading={isLoading}
         filtersApplied={true}
+        onActiveCheckIn={() => {}}
+        currentTab={ThreadsScreenTabs.Routes}
       />
-    </View>
+    </ScreenWrapper>
   );
 };

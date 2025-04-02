@@ -2,6 +2,7 @@ import { createDrawerNavigator } from '@react-navigation/drawer';
 import { getUserChannelGroups, useAppSelector } from '@zonofi/seller-rtk-store';
 import {
   ACTUAL_WIDTH,
+  ErrorBoundary,
   SideDrawer,
   ZONOAPPROUTES,
   colors,
@@ -25,7 +26,6 @@ export const SideDrawerStack: React.FC = () => {
       try {
         if (channelGroups.length !== 0) {
           pubnub.subscribe({
-            channels: [],
             channelGroups: channelGroups,
           });
         }
@@ -36,24 +36,26 @@ export const SideDrawerStack: React.FC = () => {
   }, [channelGroups]);
 
   return (
-    <Drawer.Navigator
-      screenOptions={{
-        headerShown: false,
-        drawerStyle: {
-          width: ACTUAL_WIDTH * 0.85,
-          backgroundColor: colors['lightTheme'].white,
-          borderBottomRightRadius: 16,
-          borderTopRightRadius: 16,
-          borderRightWidth: 6,
-          borderRightColor: colors['lightTheme'].teal,
-        },
-      }}
-      drawerContent={(props) => <SideDrawer {...props} />}
-    >
-      <Drawer.Screen
-        name={ZONOAPPROUTES.BOTTOM_NAVIGATION_STACK}
-        component={BottomNavigationStack}
-      />
-    </Drawer.Navigator>
+    <ErrorBoundary>
+      <Drawer.Navigator
+        screenOptions={{
+          headerShown: false,
+          drawerStyle: {
+            width: ACTUAL_WIDTH * 0.85,
+            backgroundColor: colors['lightTheme'].white,
+            borderBottomRightRadius: 16,
+            borderTopRightRadius: 16,
+            borderRightWidth: 6,
+            borderRightColor: colors['lightTheme'].teal,
+          },
+        }}
+        drawerContent={(props) => <SideDrawer {...props} />}
+      >
+        <Drawer.Screen
+          name={ZONOAPPROUTES.BOTTOM_NAVIGATION_STACK}
+          component={BottomNavigationStack}
+        />
+      </Drawer.Navigator>
+    </ErrorBoundary>
   );
 };

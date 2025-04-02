@@ -1,12 +1,13 @@
 import {
   PoweredBy,
   SVGS,
+  ScreenWrapper,
   Strings,
   Text,
   colors,
   globalStyles,
 } from '@zonofi/zono-app';
-import { Linking, SafeAreaView, TouchableOpacity, View } from 'react-native';
+import { Linking, TouchableOpacity, View } from 'react-native';
 import { AccountStackNavProps } from '@zonofi/zono-app';
 
 export const AboutScreen: React.FC<
@@ -41,9 +42,8 @@ export const AboutScreen: React.FC<
   );
 
   return (
-    <SafeAreaView
-      style={[
-        globalStyles.flex1,
+    <ScreenWrapper
+      containerStyle={[
         globalStyles.flexColJcSpaceBetn,
         { backgroundColor: colors['lightTheme'].grey97Opacity },
       ]}
@@ -126,6 +126,6 @@ export const AboutScreen: React.FC<
         </View>
         <PoweredBy containerStyle={[globalStyles.flexColumnAlCenter]} />
       </View>
-    </SafeAreaView>
+    </ScreenWrapper>
   );
 };

@@ -1,7 +1,7 @@
 import React, { useMemo } from 'react';
-import { View } from 'react-native';
 import {
   BottomNavigationStackNavProps,
+  ScreenWrapper,
   ThreadsScreenTabs,
   useGetIsUserPermitted,
 } from '@zonofi/zono-app';
@@ -14,7 +14,6 @@ import {
   TopHeader,
   ZONOAPPROUTES,
   colors,
-  globalStyles,
   useGetHeaderText,
 } from '@zonofi/zono-app';
 import { DrawerActions } from '@react-navigation/native';
@@ -77,37 +76,34 @@ export const ThreadsScreen: React.FC<
   };
 
   return (
-    <>
-      <View
-        style={[
-          globalStyles.flex1,
-          { backgroundColor: colors['lightTheme'].homeScreen.backgroundColor },
-          {
-            marginBottom: route?.params?.bottomInsets,
-          },
-        ]}
-      >
-        <TopHeader
-          onOpenMenuDrawer={() => {
-            navigation?.dispatch(DrawerActions?.toggleDrawer());
-          }}
-          headerText={Strings.THREADS}
-          subHeaderText={subHeaderText}
-          onSearchClick={handleSearchModalPress}
-          onFilterClick={!isDistributor && filterScreen && showFilter}
-          filterScreen={filterScreen}
-          onPlusIconPress={
-            isUserAllowedToAddCustomer && handleOpenAddCustomerModal
-          }
-        />
-        <ThreadsView
-          filterScreen={filterScreen}
-          selectedTab={selectedTab}
-          setSelectedTab={setSelectedTab}
-          onActiveCheckIn={handleActiveCheckinModal}
-        />
-      </View>
+    <ScreenWrapper
+      containerStyle={[
+        { backgroundColor: colors['lightTheme'].background },
+        {
+          marginBottom: route?.params?.bottomInsets,
+        },
+      ]}
+    >
+      <TopHeader
+        onOpenMenuDrawer={() => {
+          navigation?.dispatch(DrawerActions?.toggleDrawer());
+        }}
+        headerText={Strings.THREADS}
+        subHeaderText={subHeaderText}
+        onSearchClick={handleSearchModalPress}
+        onFilterClick={!isDistributor && filterScreen && showFilter}
+        filterScreen={filterScreen}
+        onPlusIconPress={
+          isUserAllowedToAddCustomer && handleOpenAddCustomerModal
+        }
+      />
+      <ThreadsView
+        filterScreen={filterScreen}
+        selectedTab={selectedTab}
+        setSelectedTab={setSelectedTab}
+        onActiveCheckIn={handleActiveCheckinModal}
+      />
       <ThreadsModalGroup ref={ref} filterScreen={filterScreen} />
-    </>
+    </ScreenWrapper>
   );
 };
