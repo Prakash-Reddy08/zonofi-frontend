@@ -288,6 +288,30 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
         (x) => x?.type === 'BODY'
       );
 
+
+
+      const headerBody = campaign?.components?.find(
+        (x) => x?.type === 'HEADER'
+      );
+
+      const footerText = campaign?.components?.find(
+        (x) => x?.type === 'FOOTER'
+      )?.text ?? '';
+      const isfooterIncludes =
+        !_.isUndefined(footerText) && !_.isEmpty(footerText);
+
+      const buttons =
+        campaign?.components
+          ?.find((x) => x?.type === 'BUTTONS')
+          ?.buttons?.map((x) => x?.text) ?? [];
+     
+     const headerDetails = {
+            campaignHeaderFormat: headerBody?.format ?? '',
+            headerText: headerBody?.text ?? '',
+            dataUrl: headerBody?.example?.header_handle?.[0] ?? '',
+      };          
+      
+
       const carouselBody = campaign?.components?.find(
         (x) => x?.type === 'CAROUSEL'
       );
@@ -367,6 +391,10 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
         status: data_?.status,
         fileError: false,
         publishNow: false,
+        headerDetails,
+        buttons,
+        footerText,
+        isfooterIncludes,
         AddId: data_?.adId,
         postId: data_?.postId,
         whatsAddEnabled: !_.isEmpty(data_?.adId) && !_.isEmpty(data_?.postId),
