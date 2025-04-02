@@ -1,4 +1,3 @@
-import { elementInViewport } from '@zonofi/common';
 import {
   WEBROUTES,
   dispatch,
@@ -296,7 +295,7 @@ export const useCatalogScreen = () => {
       }
     }
   };
-  const getProductsList = () => {
+  const getProductsList = useCallback(() => {
     setError({
       show: false,
       code: null,
@@ -321,14 +320,19 @@ export const useCatalogScreen = () => {
               ),
             }
           : {}),
-        ...(inviteData?.buyer?.inviteType !== 'principal'
-          ? { customerId: customerId }
-          : {}),
+        ...(inviteData?.isMember ? { customerId: customerId } : {}),
       },
     });
-  };
+  }, [
+    customerId,
+    inviteData?.isMember,
+    pageNo,
+    searchKey,
+    selectedCatalogueCategories,
+    workspaceId,
+  ]);
 
-  const getCampaignProducts = () => {
+  const getCampaignProducts = useCallback(() => {
     setError({
       show: false,
       code: null,
@@ -352,7 +356,7 @@ export const useCatalogScreen = () => {
         //   : {}),
       });
     }
-  };
+  }, [campaignId, customerId, pageNo, searchKey, workspaceId]);
 
   const onSuccess = () => {
     let from = 'catalog';
@@ -441,7 +445,7 @@ export const useCatalogScreen = () => {
         },
       });
     }
-  }, [campaignId]);
+  }, [campaignId, customerId, getCampaignDetails, workspaceId]);
 
   useEffect(() => {
     if (isCatalogue) {
@@ -454,7 +458,7 @@ export const useCatalogScreen = () => {
       }
       getProductsList();
     }
-  }, [isCatalogue, pageNo]);
+  }, [getProductsList, isCatalogue, pageNo]);
 
   useEffect(() => {
     if (listProductsAPIResponse?.isSuccess) {
