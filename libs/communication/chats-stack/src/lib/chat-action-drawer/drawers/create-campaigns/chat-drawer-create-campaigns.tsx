@@ -604,8 +604,8 @@ export const ChatDrawerForCreateCampaign: React.FC<
                         ))}
 
                     <GetString
-                      text="Select the values required for the message"
-                      fontSize="14px"
+                      text="Select the values required for the message*"
+                      fontSize="12px"
                       style={{ ...globalStyles.mT12 }}
                     />
 
