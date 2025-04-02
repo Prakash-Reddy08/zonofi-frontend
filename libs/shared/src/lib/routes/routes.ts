@@ -356,7 +356,10 @@ export const ALL_ROUTES: any = {
       `/admin/principal/${principalName.split(' ').join('-')}/order`,
     permissions: ['order_read'],
   },
-
+  ORDER_UPLOAD: {
+    path: '/order/upload',
+    permissions: ['order_write'],
+  },
   CLAIM_DETAILS_SCREEN: { path: '/claim/details', permissions: ['claim_read'] },
   ORDER_DETAILS_SCREEN: { path: '/order/details', permissions: ['order_read'] },
 

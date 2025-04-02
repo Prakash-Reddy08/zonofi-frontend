@@ -33,6 +33,7 @@ export const SidebarLeftPrincipalList: SidebarItem[] = [
       ...Object.values(CFA_COMMERCE_APP_ROUTES),
       ...ALL_ROUTES.COMMUNICATION_BASE_ROUTE.path,
       ...ALL_ROUTES.THREAD_BASE_ROUTE.path,
+      ...ALL_ROUTES.ORDER_UPLOAD.path,
     ],
     key: 'sales',
     path: CFA_COMMERCE_APP_ROUTES.PRODUCTS_LIST,
