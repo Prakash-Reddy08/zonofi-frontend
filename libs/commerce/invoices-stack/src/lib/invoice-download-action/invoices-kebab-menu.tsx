@@ -36,32 +36,34 @@ export const InvoicesKebabMenu: React.FC<InvoicesKebabMenuProps> = ({
         height={20}
       />
       <Menu anchorEl={anchorEl} open={kebabOpen} onClose={handleClose}>
-        {options.map((item) => (
-          <MenuItem
-            onClick={() => {
-              item.onClick();
-              individualInvoiceStatus &&
-                item.text === 'Send Payment Request' &&
-                handleClose();
-            }}
-          >
-            <div
-              style={{
-                display: 'flex',
-                gap: '8px',
-                ...(individualInvoiceStatus &&
-                  item.text === 'Send Payment Request' && {
-                    cursor: 'not-allowed',
-                  }),
+        {options
+          .filter((item) =>
+            item.text === 'Send Payment Request'
+              ? individualInvoiceStatus !== 'PD'
+              : true
+          )
+          .map((item) => (
+            <MenuItem
+              onClick={() => {
+                item.onClick();
+                individualInvoiceStatus &&
+                  item.text === 'Send Payment Request' &&
+                  handleClose();
               }}
             >
-              {item.icon && (
-                <img src={item.icon} alt="icon" width={20} height={20} />
-              )}
-              <span>{item.text}</span>
-            </div>
-          </MenuItem>
-        ))}
+              <div
+                style={{
+                  display: 'flex',
+                  gap: '8px',
+                }}
+              >
+                {item.icon && (
+                  <img src={item.icon} alt="icon" width={20} height={20} />
+                )}
+                <span>{item.text}</span>
+              </div>
+            </MenuItem>
+          ))}
       </Menu>
     </div>
   );

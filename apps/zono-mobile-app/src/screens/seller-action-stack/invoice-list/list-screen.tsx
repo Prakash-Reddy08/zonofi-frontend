@@ -60,7 +60,7 @@ export const ListScreen: FC<SellerActionStackNavProps<'ListScreen'>> = ({
     if (type === Strings.INVOICE) {
       return (
         <PaymentInvoiceView
-          screen={'payment'}
+          screen="invoice"
           onTotalInvoicesUpdate={setTotalItems}
           shimmerHeight={ACTUAL_HEIGHT * 0.2}
         />
