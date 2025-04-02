@@ -95,10 +95,11 @@ export const tripApi = Api.injectEndpoints({
       TripClockInHistoryRequest
     >({
       query(arg) {
+        const { isToday, ...params } = arg;
         return {
           url: 'hub/orgs/api/trip',
           method: 'GET',
-          params: arg,
+          params: params,
           headers: {
             'Cache-control': 'no-cache',
           },

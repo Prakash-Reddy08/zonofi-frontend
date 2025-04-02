@@ -11,16 +11,18 @@ export const WabaTemplatesDetailsHeader: React.FC<any> = ({
   return (
     <div className="waba-templates-details-header">
       <div className="waba-templates-details-header-back-button">
-        <img
-          src={SHARED_SVGS.LeftArrow}
-          width={20}
-          height={20}
-          alt="back-button"
-          className="waba-templates-details-header-back-button-img"
-          onClick={() => {
-            navigate(`${ALL_ROUTES.WHATSAPP_ONBOARDING_SCREEN.path}`);
-          }}
-        />
+        <div className="waba-templates-details-header-back-button-container">
+          <img
+            src={SHARED_SVGS.LeftArrow}
+            width={20}
+            height={20}
+            alt="back-button"
+            className="waba-templates-details-header-back-button-img"
+            onClick={() => {
+              navigate(`${ALL_ROUTES.WHATSAPP_ONBOARDING_SCREEN.path}`);
+            }}
+          />
+        </div>
         <span className="waba-templates-details-header-back-button-text">
           {wabaTemplateList?.displayName}
         </span>

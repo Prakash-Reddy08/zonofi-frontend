@@ -1,3 +1,4 @@
+import React, { useMemo } from 'react';
 import {
   ActionIntention,
   DiscountType,
@@ -15,8 +16,6 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { isEmpty } from 'lodash';
 import { Strings } from '../../constants';
-import React, { useMemo } from 'react';
-import { ImportSourceEnum } from '../../types';
 
 interface callCartAPIProps {
   workspaceId: string;
@@ -76,7 +75,6 @@ export const useCart = ({ onCloseRemapModal }: Params) => {
     includeSummary = false,
     importSource,
   }: callCartAPIProps) => {
-
     if (workspaceId && customerId && sellerWorkspaceId) {
       getCartAPI({
         workspaceId,
@@ -153,7 +151,6 @@ export const useCart = ({ onCloseRemapModal }: Params) => {
             productVariantId: selectedLine?.productVariantId,
             quantity: selectedLine?.moq,
             operator: 'add',
-            poFileLineId: selectedLine?.id,
           },
         ],
       },
@@ -336,12 +333,12 @@ export const useCart = ({ onCloseRemapModal }: Params) => {
 
     if (isFetchCart) {
       callCartAPI({
-        workspaceId: selectedPrincipal?.principalWorkspaceId,
-        customerId: selectedPrincipal?.inviteId,
-        sellerWorkspaceId: selectedPrincipal?.principalWorkspaceId,
+        workspaceId: String(selectedPrincipal?.principalWorkspaceId),
+        customerId: String(selectedPrincipal?.inviteId),
+        sellerWorkspaceId: String(selectedPrincipal?.principalWorkspaceId),
         includeActiveOrders: true,
-        includeSummary: true,
-        importSource: ImportSourceEnum.WHATSAPP,
+        includeSummary: false,
+        // importSource: ImportSourceEnum.WHATSAPP,
       });
     }
   }, [
@@ -356,12 +353,12 @@ export const useCart = ({ onCloseRemapModal }: Params) => {
   React.useEffect(() => {
     if (addToCartAPIResponse?.isSuccess && !addToCartAPIResponse?.isLoading) {
       callCartAPI({
-        workspaceId: selectedPrincipal?.principalWorkspaceId,
-        customerId: selectedPrincipal?.inviteId,
-        sellerWorkspaceId: selectedPrincipal?.principalWorkspaceId,
+        workspaceId: String(selectedPrincipal?.principalWorkspaceId),
+        customerId: String(selectedPrincipal?.inviteId),
+        sellerWorkspaceId: String(selectedPrincipal?.principalWorkspaceId),
         includeActiveOrders: true,
-        includeSummary: true,
-        importSource: ImportSourceEnum.WHATSAPP,
+        includeSummary: false,
+        // importSource: ImportSourceEnum.WHATSAPP,
       });
     }
   }, [addToCartAPIResponse?.isSuccess]);

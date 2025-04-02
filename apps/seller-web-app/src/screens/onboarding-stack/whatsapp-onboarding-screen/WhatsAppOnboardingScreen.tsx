@@ -9,7 +9,11 @@ import {
 import { WhatsAppAccountManager } from './whatsapp-account-manager-screen';
 import { useWhatsappManager } from './hooks/use-whatsapp-manager';
 import { MultiToast } from '@zonofi/seller-design-system';
-import { MultiToastType, dispatch, updateActionToastDataVisibility } from '@zonofi/seller-rtk-store';
+import {
+  MultiToastType,
+  dispatch,
+  updateActionToastDataVisibility,
+} from '@zonofi/seller-rtk-store';
 
 interface Props {}
 
@@ -69,7 +73,10 @@ export const WhatsAppOnboardingScreen: React.FC<Props> = () => {
     seIsQrConnectfetched,
     warningModal,
     setWarningModal,
-    actionToastData
+    actionToastData,
+    errorHandler,
+
+    setErrorHandler,
   } = useWhatsappManager();
 
   const { theme } = useContext(ThemeContext);
@@ -77,7 +84,6 @@ export const WhatsAppOnboardingScreen: React.FC<Props> = () => {
   const [isOnboarded, setIsOnboarded] = useState(false);
 
   const [isToastOpen, setIsToastOpen] = useState(false);
-  const [showError, setShowError] = React.useState<boolean>(false);
 
   // Whatsapp-WABA-Drawer States
   const [isShowBackgroundBlur, setIsShowBackGroundBlur] = useState(false);
@@ -85,7 +91,8 @@ export const WhatsAppOnboardingScreen: React.FC<Props> = () => {
   const [value, setValue] = useState<any>('Redington');
   const [disabled, setDisabled] = useState<boolean>(true);
   const [isLoading, setIsLoading] = useState<boolean>(false);
-  const [isAddNewWabaDrawerOpen, setIsAddNewWabaDrawerOpen] = useState<boolean>(false);
+  const [isAddNewWabaDrawerOpen, setIsAddNewWabaDrawerOpen] =
+    useState<boolean>(false);
 
   // const handleError = () => {
   //   setIsShowBackGroundBlur(false);
@@ -123,14 +130,17 @@ export const WhatsAppOnboardingScreen: React.FC<Props> = () => {
     },
   ];
 
-  const handleShowError = () => {
-    setShowError((prev) => !prev);
-  };
-
   const handleCreateProject = () => {
     setIsAddNewWabaDrawerOpen(true);
     setIsWabaDrawerOpen(false);
   };
+
+  useEffect(() => {
+    setErrorHandler({
+      text: '',
+      message: '',
+    });
+  }, [isWabaDrawerOpen]);
 
   useEffect(() => {
     const baseLayoutComponent = document.getElementById('base-layout');
@@ -165,8 +175,6 @@ export const WhatsAppOnboardingScreen: React.FC<Props> = () => {
         disabled={disabled}
         handleConnect={handleConnectWabaAccount}
         handleCreate={handleCreateProject}
-        showError={showError}
-        handleShowError={handleShowError}
         isLoading={isLoading}
         isOpen={isWabaDrawerOpen}
         onClose={() => {
@@ -179,6 +187,7 @@ export const WhatsAppOnboardingScreen: React.FC<Props> = () => {
         value={value}
         width="56%"
         wabaResponse={wabaResponse}
+        errorHandler={errorHandler}
       />
       <WabaAddNewAccountDrawer
         isOpen={isAddNewWabaDrawerOpen}

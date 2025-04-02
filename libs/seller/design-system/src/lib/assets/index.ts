@@ -26,7 +26,6 @@ import StatusCancelled from './svgs/statusCancelled.svg';
 import StatusPending from './svgs/statusPending.svg';
 import Boxes from './svgs/boxes.svg';
 import Download from './svgs/download.svg';
-import Share from './svgs/share.svg';
 import Cancel from './svgs/cancel.svg';
 import Bell from './svgs/bell.svg';
 import ClaimFeed from './svgs/claimFeed.svg';
@@ -75,7 +74,6 @@ import OmniCollect from './svgs/omnicollect.svg';
 import Collaborate from './svgs/collaborate.svg';
 import WorkspaceSuccess from './svgs/workspaceSuccess.svg';
 import QR from './svgs/Qr.svg';
-import ShareIcon from './svgs/share.svg';
 import RupeeDownload from './svgs/Rupee_Download.svg';
 import Link from './svgs/link.svg';
 import WhiteTick from './svgs/whiteTick.svg';
@@ -272,7 +270,6 @@ export const Z_SVGS = {
   StatusPending: StatusPending,
   Boxes: Boxes,
   Download: Download,
-  Share: Share,
   Cancel: Cancel,
   Bell: Bell,
   ClaimFeed: ClaimFeed,
@@ -320,7 +317,6 @@ export const Z_SVGS = {
   Collaborate: Collaborate,
   WorkspaceSuccess: WorkspaceSuccess,
   QR: QR,
-  ShareIcon: ShareIcon,
   RupeeDownload: RupeeDownload,
   Link: Link,
   WhiteTick: WhiteTick,

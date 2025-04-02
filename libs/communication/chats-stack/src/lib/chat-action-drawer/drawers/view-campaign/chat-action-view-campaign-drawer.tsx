@@ -15,7 +15,8 @@ import {
   updateActionToastDataVisibility,
   MultiToastType,
 } from '@zonofi/seller-rtk-store';
-import { CampaignAnalytics } from './section/campaign-analytics';
+import { Analytics } from './views/analytics';
+import { CampaignTabs } from './section/campaign-tabs';
 import { CampaignCustomers } from './section/campaign-customers';
 import { CampaignProducts } from './section/campaign-products';
 import { useCustomersList } from './hooks/useCustomersList';
@@ -55,7 +56,6 @@ export const ChatActionViewCampaignDrawer: React.FC<{
     setActionType,
     selectedTab,
     setSelectedTab,
-    tabs,
     recentAddedCustomerIds,
     recentAddedProductIds,
     setRecentAddedCustomerIds,
@@ -86,6 +86,7 @@ export const ChatActionViewCampaignDrawer: React.FC<{
   const { customersData } = useCustomersList({
     setWarningModal,
     setRemovalSuccess,
+    campaginDetails: campaginDetails?.data,
     campaignId: entityId || '',
   });
   const { productsdata } = useProductsList({
@@ -142,10 +143,7 @@ export const ChatActionViewCampaignDrawer: React.FC<{
 
   const mainComponent = (
     <main className="view-campaign-container">
-      <div
-        className="view-campaign-detail"
-        style={{ margin: openCampaignDrawer ? 0 : 8 }}
-      >
+      <div className="view-campaign-detail">
         <CampaignDetailHeader
           campaginDetails={campaginDetails}
           onPublish={() => {
@@ -180,12 +178,16 @@ export const ChatActionViewCampaignDrawer: React.FC<{
         )}
 
         <div className="view-campaign-detail-content">
-          <CampaignAnalytics campaginDetails={campaginDetails} />
+          <CampaignTabs
+            selectedTab={selectedTab}
+            setSelectedTab={setSelectedTab}
+          />
+          {selectedTab === 'Analytics' && <Analytics data={campaginDetails} />}
+
           {selectedTab === 'Customers' && (
             <CampaignCustomers
               selectedTab={selectedTab}
               setSelectedTab={setSelectedTab}
-              tabs={tabs}
               {...customersData}
               onAddCustomers={() => {
                 setActionType(CampaignActionType.CUSTOMER_EDIT);
@@ -200,7 +202,6 @@ export const ChatActionViewCampaignDrawer: React.FC<{
               selectedTab={selectedTab}
               isRefreshing={isRefreshing}
               setSelectedTab={setSelectedTab}
-              tabs={tabs}
               onAddProducts={() => {
                 setActionType(CampaignActionType.PRODUCT_EDIT);
                 setOpenCampaignDrawer(true);
@@ -250,19 +251,22 @@ export const ChatActionViewCampaignDrawer: React.FC<{
             }
             right={
               <div className="view-campaign-footer-container">
-                <button
-                  onClick={handleCustomersObj}
-                  className="view-campaign-custom-footer-assign-button"
-                >
-                  <img src={SHARED_SVGS?.AddCircleBlueIcon} alt="addCircle" />
-                  <span
-                    className="view-campaign-custom-footer-button-text"
-                    style={{ ...theme.fontConfig.regular, fontSize: 14 }}
+                {selectedTab === 'Customers' && (
+                  <button
+                    onClick={handleCustomersObj}
+                    className="view-campaign-custom-footer-assign-button"
                   >
-                    Assign Segments/Routes
-                  </span>
-                </button>
+                    <img src={SHARED_SVGS?.AddCircleBlueIcon} alt="addCircle" />
+                    <span
+                      className="view-campaign-custom-footer-button-text"
+                      style={{ ...theme.fontConfig.regular, fontSize: 14 }}
+                    >
+                      Assign Segments/Routes
+                    </span>
+                  </button>
+                )}
                 <DualButton
+                  buttonStyles={{ alignItems: 'center' }}
                   primary={{
                     text: `${
                       selectedTab === 'Customers'
@@ -272,8 +276,8 @@ export const ChatActionViewCampaignDrawer: React.FC<{
                           : 'Remove'
                         : productsdata?.selectedIds?.length ===
                           productsdata?.productIds?.length
-                        ? ' Delete All'
-                        : ' Delete'
+                        ? ' Remove All'
+                        : ' Remove'
                     }`,
                     styles: { fontWeight: '600' },
                     onClick: () => {
@@ -324,9 +328,7 @@ export const ChatActionViewCampaignDrawer: React.FC<{
                     backgroundColor: '#DD360C',
                     width: '122px',
                     fontColor: 'white',
-                    border: '1px solid #DD360C',
                     borderRadius: '4px',
-                    height: '44px',
                     icon: (
                       <CustomSvg
                         svg={SHARED_SVGS?.minusComponent}
@@ -343,14 +345,14 @@ export const ChatActionViewCampaignDrawer: React.FC<{
                     campaginDetails?.data?.status !==
                       PublishStatus.NOT_PUBLISHED
                       ? {
-                          text: 'Publish',
+                          text: 'Resend Campaign',
                           onClick: () => {
                             onClickPublish(false, customersData?.selectedIds);
                             customersData?.setSelectedIds([]);
                           },
                           disabled: false,
                           backgroundColor: '#32A7E8',
-                          width: '122px',
+                          width: '170px',
                           height: '44px',
                           borderRadius: '4px',
                           icon: (

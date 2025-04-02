@@ -10,6 +10,7 @@ interface TextInputWithIconProps extends TextInputProps {
   labelColor?: ColorValue;
   borderColor?: ColorValue;
   error?: string;
+  isShowErrorIcon?: boolean;
 }
 
 export const TextInputWithIcon: React.FC<TextInputWithIconProps> = ({
@@ -21,6 +22,7 @@ export const TextInputWithIcon: React.FC<TextInputWithIconProps> = ({
   borderColor = colors['lightTheme'].dimGray,
   error,
   style,
+  isShowErrorIcon = true,
   ...restInputProps
 }) => {
   const [labelHeight, setLabelHeight] = React.useState(0);
@@ -67,7 +69,7 @@ export const TextInputWithIcon: React.FC<TextInputWithIconProps> = ({
         </View>
         {isError && (
           <View style={[globalStyles.flexRowAlCenter, globalStyles.gap4]}>
-            <SVGS.InfoRedIcon />
+            {isShowErrorIcon && <SVGS.InfoRedIcon />}
             <Text style={[styles.error]}>{error}</Text>
           </View>
         )}

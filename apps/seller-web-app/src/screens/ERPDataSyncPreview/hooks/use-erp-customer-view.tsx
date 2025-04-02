@@ -422,6 +422,7 @@ export const useErpCustomerView = (
             secondText={isMapped ? mappedTo?.gstin : 'N/A'}
           />
         ),
+        priceList: item?.priceListCode || '-',
         mappingStatus: (
           <MappingStatusTag
             status={

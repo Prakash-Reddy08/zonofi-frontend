@@ -46,9 +46,9 @@ export const CampaignRevenue: React.FC<CampaignRevenueProps> = ({
     >
       <img
         src={SHARED_PNGS.NoDataGraph}
-        style={{ height: 100, ...globalStyles.mB10 }}
+        style={{ height: 88, ...globalStyles.mB10 }}
       />
-      <GetString text="No data to show" />
+      <GetString text="No data to show" style={{...globalStyles.mL16}} />
     </div>
   ) : (
     <ResponsiveContainer

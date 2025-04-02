@@ -37,6 +37,7 @@ export const PaymentView: React.FC<Props> = () => {
       data={data}
       renderItem={renderItem}
       onEndReached={handleEndReached}
+      estimatedItemSize={170}
       onEndReachedThreshold={0.2}
       contentContainerStyle={{
         paddingTop: 4,

@@ -204,6 +204,25 @@ export const CategorySelectionModal = React.forwardRef<BottomSheetModal, Props>(
     };
 
     const renderItem = ({ item }: { item: SelectCategoryItem }) => {
+      if (!item.children.length)
+        return (
+          <View
+            style={[
+              globalStyles.flex1,
+              globalStyles.borderRd12,
+              globalStyles.borderWidth1,
+              globalStyles.p12,
+              globalStyles.mH16,
+              globalStyles.mV5,
+              {
+                backgroundColor: colors['lightTheme'].white,
+                borderColor: colors['lightTheme'].cloudedPearl,
+              },
+            ]}
+          >
+            <RecurseRender categoryItem={item} />
+          </View>
+        );
       return (
         <View
           style={[
@@ -267,13 +286,9 @@ export const CategorySelectionModal = React.forwardRef<BottomSheetModal, Props>(
     }, [category]);
 
     React.useEffect(() => {
-      if (categoriesResponse) {
+      if (categoriesResponse.isSuccess && categoriesResponse.data) {
         const modifiedCategoryData = modifyCategory(
-          // @ts-ignore
-          categoriesResponse?.data?.categories.filter(
-            // @ts-ignore
-            (item) => !!item?.children?.length
-          ) || []
+          categoriesResponse?.data?.categories
         );
         setCategoryData(modifiedCategoryData);
       }
@@ -351,7 +366,6 @@ export const CategorySelectionModal = React.forwardRef<BottomSheetModal, Props>(
             renderItem={renderItem}
             estimatedItemSize={20}
             extraData={selectedCategories}
-            contentContainerStyle={{ flexGrow: 1 }}
             keyboardShouldPersistTaps={'handled'}
             ListEmptyComponent={() => {
               return categoriesResponse.isLoading ||

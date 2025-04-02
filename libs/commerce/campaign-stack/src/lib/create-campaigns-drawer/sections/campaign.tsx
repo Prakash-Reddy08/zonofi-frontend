@@ -82,6 +82,7 @@ export const Campaign: React.FC<CampaignProps> = ({
             error={error}
             fileUploaded={fileUploaded}
             openUploadModal={openUploadModal}
+            uploadedFileDetails={uploadedFileDetails}
           />
         </div>
       )}

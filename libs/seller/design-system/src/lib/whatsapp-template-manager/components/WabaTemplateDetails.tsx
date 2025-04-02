@@ -1,118 +1,141 @@
 import { Drawer, Button, TextField } from '@mui/material';
 import React, { useContext, useEffect, useState } from 'react';
-import { LoadingSpinner, SHARED_SVGS } from '@zonofi/shared';
+import {
+  ThemeContext,
+  SHARED_SVGS,
+  TemplatePreview,
+  NewSwitchTabs,
+  TemplateForm,
+  ToggleSwitch,
+  SHARED_PNGS,
+  WarningModal,
+} from '@zonofi/shared';
 import './whatsapp-template-list-details.scss';
-import { ThemeContext, colors } from '@zonofi/shared';
 // import EditableJson from './editableJson';
 import JsonEditorComponent from './editableJson';
 import { useWabaTemplateDetails } from './useWabaTemplateDetails';
-import { WhatsappTemplateDrawerState } from './useWhatsappTemplate';
-import { getLastUpdated, useAppSelector } from '@zonofi/seller-rtk-store';
+import {
+  BodyComponent,
+  ComponentTypeEnum,
+  dispatch,
+  getLastUpdated,
+  getTemplateCategory,
+  getTemplateComponents,
+  getTemplateLanguage,
+  getTemplateName,
+  PrincipalWorkspaceDetails,
+  updateTemplateCategory,
+  updateTemplateComponents,
+  updateTemplateLanguage,
+  updateTemplateName,
+  useAppSelector,
+} from '@zonofi/seller-rtk-store';
 import { Spinner } from '../../loading-spinner/loading-spinner';
+import { FileUploadOutput } from '@zonofi/common';
 
 interface WabaTemplateDetailsProps {
-  whatsappTemplateDrawer: {
-    open: boolean;
-    screen: string;
-  };
-  setWhatsappTemplateDrawer: ({
-    open,
-    screen,
-  }: WhatsappTemplateDrawerState) => void;
+  // whatsappTemplateDrawer?: {
+  //   open: boolean;
+  //   screen: string;
+  // };
+  // setWhatsappTemplateDrawer?: ({
+  //   open,
+  //   screen,
+  // }: WhatsappTemplateDrawerState) => void;
   initialJson: any;
   templateDetails: any;
-  setTemplateDetails: (templateDetails: any) => void;
-  handleGetTemplateList: () => void;
+  handleGetTemplateList?: () => void;
   templateCustom: any;
   templateCustomResponse: any;
   updatedDate: string;
+  // templateItemData?: any;
+  wabaUser: string;
+  uploadedFile: FileUploadOutput | any | undefined;
+  setUploadedFile: (file: FileUploadOutput | any | undefined) => void;
+  navigateBack: () => void;
+  selectedPrincipal: PrincipalWorkspaceDetails;
+  templateId: string;
+  screen: 'edit' | 'view' | 'add';
+  wabaId: string;
+  getTemplateWithIdResponse: any;
+  headerMedia: {
+    url: string;
+    type: File['type'];
+    file: File | null;
+  } | null;
+  setHeaderMedia: (
+    media: {
+      url: string;
+      type: File['type'];
+      file: File | null;
+    } | null
+  ) => void;
 }
 
 export const WabaTemplateDetails: React.FC<WabaTemplateDetailsProps> = ({
-  whatsappTemplateDrawer,
-  setWhatsappTemplateDrawer,
   initialJson,
   templateDetails,
-  setTemplateDetails,
-  handleGetTemplateList,
   templateCustom,
   templateCustomResponse,
   updatedDate,
+  wabaUser,
+  uploadedFile,
+  setUploadedFile,
+  navigateBack,
+  selectedPrincipal,
+  templateId,
+  wabaId,
+  screen,
+  getTemplateWithIdResponse,
+  headerMedia,
+  setHeaderMedia,
 }) => {
-  console.log('Received Initial Json : ', initialJson);
+  console.log('Received props from new waba template details screen Json : ', {
+    templateDetails,
+    wabaUser,
+  });
   const {
     updatedJson,
     setUpdatedJson,
-    templateName,
-    setTemplateName,
     onPublish,
+    handleCancelTemplateScreen,
+    handleCloseWarningModal,
+    openWarningModal,
+    handleOpenWarningModal,
   } = useWabaTemplateDetails({
     initialJson,
-    setWhatsappTemplateDrawer,
     templateDetails,
-    setTemplateDetails,
-    handleGetTemplateList,
     templateCustom,
+    uploadedFile,
     templateCustomResponse,
+    navigateBack,
+    templateId,
+    selectedPrincipal,
+    wabaId,
+    headerMedia,
+    screen,
   });
 
-  // const initialDefaultTemplate = {
-  //   name: 'my_first_template',
-  //   category: 'MARKETING',
-  //   language: 'en',
-  //   components: [
-  //     {
-  //       type: 'HEADER',
-  //       format: 'IMAGE',
-  //       example: {
-  //         header_handle: [
-  //           'https://sample-videos.com/img/Sample-png-image-500kb.png',
-  //         ],
-  //       },
-  //     },
-  //     {
-  //       type: 'BODY',
-  //       text: 'Hello {{1}}, this is your template tutorial. This part right here is the body of the message that will be sent to the user.',
-  //       example: {
-  //         body_text: [['Romit']],
-  //       },
-  //     },
-  //     {
-  //       type: 'BUTTONS',
-  //       buttons: [
-  //         {
-  //           type: 'PHONE_NUMBER',
-  //           text: 'Call Us',
-  //           phone_number: '917089379345',
-  //         },
-  //         {
-  //           type: 'URL',
-  //           text: 'Visit',
-  //           url: 'https://redington.com/{{1}}',
-  //           example: ['https://redington.com/events'],
-  //         },
-  //       ],
-  //     },
-  //     {
-  //       type: 'FOOTER',
-  //       text: 'This portion is the header. Use it as required',
-  //     },
-  //   ],
-  // };
   const lastUpdated = useAppSelector(getLastUpdated);
   const [lastEdited, setLastEdited] = useState<string>('');
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
 
-  const handleChange = (event: React.ChangeEvent<HTMLInputElement>) => {
-    setTemplateName(event.target.value);
+  const [isFileLoading, setIsFileLoading] = useState<boolean>(false);
+  const [isDevMode, setIsDevMode] = useState<boolean>(false);
+
+  // Function to save JSON Editor changes to Redux
+  const handleSaveJson = () => {
+    dispatch(updateTemplateName(updatedJson.name));
+    dispatch(updateTemplateLanguage(updatedJson.language));
+    dispatch(updateTemplateCategory(updatedJson.category));
+    dispatch(updateTemplateComponents(updatedJson.components));
   };
 
-  useEffect(() => {
-    if (whatsappTemplateDrawer?.screen === 'add') {
-      setTemplateName('');
-    }
-  }, [whatsappTemplateDrawer]);
+  const templateName = useAppSelector(getTemplateName);
+  const templateLanguage = useAppSelector(getTemplateLanguage);
+  const templateCategory = useAppSelector(getTemplateCategory);
+  const templateComponenents = useAppSelector(getTemplateComponents);
 
   useEffect(() => {
     if (lastUpdated && updatedDate) {
@@ -123,202 +146,254 @@ export const WabaTemplateDetails: React.FC<WabaTemplateDetailsProps> = ({
     }
   }, [lastUpdated, updatedDate]);
 
+  useEffect(() => {}, []);
+
+  // useEffect(() => {
+  //   if (
+  //     (screen === 'edit' || screen === 'view') &&
+  //     !getTemplateWithIdResponse?.isLoading &&
+  //     templateDetails
+  //   ) {
+  //     const template = templateDetails;
+  //     dispatch(
+  //       updateTemplateName(
+  //         template?.templateName ||
+  //           template?.templateDetails?.name ||
+  //           template?.templateBody?.name
+  //       )
+  //     );
+  //     dispatch(
+  //       updateTemplateLanguage(
+  //         template?.language ||
+  //           template?.templateDetails?.language ||
+  //           template?.templateBody?.language
+  //       )
+  //     );
+  //     dispatch(
+  //       updateTemplateCategory(
+  //         template.category ||
+  //           template?.templateDetails?.category ||
+  //           template?.templateBody?.category
+  //       )
+  //     );
+  //     dispatch(
+  //       updateTemplateComponents(
+  //         template?.templateDetails?.components ||
+  //           template?.templateBody?.components ||
+  //           []
+  //       )
+  //     );
+  //   }
+  // }, [templateDetails, templateId, getTemplateWithIdResponse]);
+
+  useEffect(() => {
+    console.log('wabaTemplateDetails : ', {
+      templateDetails,
+      templateId,
+      getTemplateWithIdResponse,
+    });
+  }, [templateDetails, templateId, getTemplateWithIdResponse]);
+
   return (
-    <Drawer
-      open={whatsappTemplateDrawer?.open}
-      onClose={() =>
-        setWhatsappTemplateDrawer({
-          open: false,
-          screen: '',
-        })
-      }
-      anchor="right"
-      PaperProps={{
-        sx: {
-          width: '85%',
-          height: '100vh',
-          overflowX: 'hidden',
-          zIndex: 999999,
-          backgroundColor: '#ECF0F5',
-        },
-      }}
-    >
+    <>
       <div
-        className="templateDetails_drawer"
-        style={{ fontFamily: theme.fontConfig.regular.fontFamily }}
+        className="template-management-screen"
+        style={{
+          backgroundImage: `url(${SHARED_PNGS.TemplateMangerBackground})`,
+          backgroundRepeat: 'round',
+        }}
       >
-        <div className="templatedetailsTopSec">
-          <div className="template-details-container-head">
-            <div className="template-container-headerleft">
-              {whatsappTemplateDrawer?.screen === 'edit' && (
-                <img
-                  src={SHARED_SVGS?.EditPencilIcon}
-                  alt="editPencil"
-                  width={20}
-                  height={20}
-                />
-              )}
-              <span className='template-container-headerleft-text"'>
-                {whatsappTemplateDrawer?.screen === 'add'
-                  ? 'Add'
-                  : whatsappTemplateDrawer?.screen === 'edit'
-                  ? 'Modify'
-                  : ''}{' '}
-                Template{' '}
-                {`${
-                  whatsappTemplateDrawer?.screen === 'view' ? 'Details' : ''
-                }`}
+        <div
+          className="template-management-screen-container"
+          style={{ fontFamily: theme.fontConfig.regular.fontFamily }}
+        >
+          <div className="template-management-container-head">
+            <div className="template-mangement-container-head-start">
+              <span className='primary-font-semibold template-management-container-header-left-text"'>
+                {screen === 'add'
+                  ? 'New Message Template'
+                  : screen === 'edit'
+                  ? 'Edit Message Template'
+                  : 'Message Template'}
               </span>
             </div>
-            <Button
-              variant="text"
-              startIcon={
-                <img
-                  src={SHARED_SVGS?.CloseCrossIcon}
-                  alt="closeCross"
-                  width={20}
-                  height={20}
-                  onClick={() =>
-                    setWhatsappTemplateDrawer({
-                      open: false,
-                      screen: '',
-                    })
-                  }
-                />
-              }
-              sx={{
-                '& .MuiButton-startIcon': {
-                  marginLeft: '0px !important',
-                  marginRight: '0px !important',
-                },
-              }}
-              className="closeIcon"
-              style={{
-                fontFamily: theme.fontConfig.regular.fontFamily,
-                width: '40px',
-                height: '40px',
-                borderRadius: '50px',
-                minWidth: 'inherit',
-              }}
-            />
+            <ToggleSwitch isDevMode={isDevMode} setIsDevMode={setIsDevMode} />
           </div>
-          <div className="template-container-details">
-            <div className="template-left-container-details">
-              <label>
-                Template Name<span>*</span>
-              </label>
-              <TextField
-                variant="outlined"
-                placeholder="Template Name"
-                sx={{
-                  backgroundColor: 'white',
-                  borderRadius: 1,
-                  width: '354px',
-                  height: '42px',
-                  fontSize: '16px',
-                  color: '#000',
-                  '& .MuiOutlinedInput-input': {
-                    height: '42px',
-                    lineHeight: '42px',
-                    padding: '0px 12px',
-                    fontSize: '14px',
-                    fontFamily: 'Segoe-UI',
-                  },
+          <div className="template-management-container-body-wrapper">
+            {!isDevMode ? (
+              <span className="primary-font-regular template-management-container-header">
+                Choose the primary objective for your campaign
+              </span>
+            ) : (
+              <div
+                style={{
+                  display: 'flex',
+                  justifyContent: 'space-between',
+                  width: '100%',
                 }}
-                style={{ fontFamily: theme.fontConfig.regular.fontFamily }}
-                value={templateName}
-                onChange={handleChange}
-                disabled={
-                  whatsappTemplateDrawer?.screen !== 'add' ||
-                  templateCustomResponse?.isLoading
-                }
-              />
-              <div className="templateJson_sec">
-                <div className="head_sec">
-                  <label>
-                    Template Json<span>*</span>
-                  </label>
-                  {whatsappTemplateDrawer?.screen === 'edit' && (
-                    <span className="last_info">
-                      {lastEdited ? `${lastEdited} days ago` : `Just Now`}
-                    </span>
-                  )}
-                </div>
-                <div className="details_sec">
+              >
+                <span className="primary-font-regular template-management-container-header">
+                  Template Json
+                  <span
+                    className="primary-font-semibold"
+                    style={{ color: 'red' }}
+                  >
+                    *
+                  </span>
+                </span>
+                {screen === 'edit' && (
+                  <span className="primary-font-regular template-management-container-header">
+                    {lastEdited ? `${lastEdited} days ago` : `Just Now`}
+                  </span>
+                )}
+              </div>
+            )}
+            <div className="template-management-container-body">
+              <div className="template-management-container-body-editor">
+                {!isDevMode ? (
+                  // <div className="templateForm_sec">
+                  <TemplateForm
+                    screen={screen}
+                    setUpdatedJson={setUpdatedJson}
+                    updatedJson={updatedJson}
+                    headerMedia={headerMedia}
+                    setHeaderMedia={setHeaderMedia}
+                    uploadedFile={uploadedFile}
+                    setUploadedFile={setUploadedFile}
+                    isFileLoading={isFileLoading}
+                    setIsFileLoading={setIsFileLoading}
+                    templateDetails={templateDetails}
+                  />
+                ) : (
+                  // </div>
                   <div
-                    className="dataSec"
+                    className="details_sec"
                     style={{
-                      fontFamily: theme.fontConfig.regular.fontFamily,
-                      fontSize: '14px',
+                      maxWidth: '746px',
+                      width: '100%',
+                      height: '100%',
+                      display: 'flex',
+                      justifyContent: 'center',
+                      alignItems: 'center',
                     }}
                   >
-                    <JsonEditorComponent
-                      setUpdateJson={setUpdatedJson}
-                      updateJson={updatedJson}
-                      disableEdit={
-                        whatsappTemplateDrawer?.screen === 'view' ||
-                        templateCustomResponse?.isLoading
-                      }
-                    />
+                    <div
+                      className="dataSec"
+                      style={{
+                        fontFamily: theme.fontConfig.regular.fontFamily,
+                        fontSize: '14px',
+                        width: '100%',
+                        height: '100%',
+                      }}
+                    >
+                      <JsonEditorComponent
+                        setUpdateJson={setUpdatedJson}
+                        updateJson={updatedJson}
+                        disableEdit={
+                          screen === 'view' || templateCustomResponse?.isLoading
+                        }
+                        onSave={handleSaveJson}
+                      />
+                    </div>
                   </div>
-                  {/* <div className="ft_sec">
-                    50 Lines • 2 Lines modified • 1 Errors found: Line no. 48
-                  </div> */}
+                )}
+              </div>
+              <div className="template-management-container-body-preview">
+                <TemplatePreview
+                  wabaUser={wabaUser}
+                  headerMedia={headerMedia}
+                  uploadedFile={uploadedFile}
+                  isFileLoading={isFileLoading}
+                />
+                <div className="template-management-container-body-preview-bottom">
+                  <span className="primary-font-regular template-management-container-body-preview-disclaimer">
+                    <span className="primary-font-semibold">Note:</span> Once
+                    you submit this template, it will be sent to Meta for
+                    verification. After approval, you can start using this
+                    template.
+                  </span>
+                  {screen !== 'view' && (
+                    <Button
+                      variant="contained"
+                      className="primary-font-semibold template-right-container-details-preview-publish-btn"
+                      style={{
+                        fontFamily: theme.fontConfig.regular.fontFamily,
+                        boxShadow: 'none',
+                        width: '100%',
+                        padding: '12px 16px',
+                        boxSizing: 'border-box',
+                        borderRadius: '4px',
+                        fontSize: '14px',
+                        lineHeight: '20px',
+                        display: 'flex',
+                        justifyContent: 'center',
+                        alignItems: 'center',
+                        color: 'white',
+                        textTransform: 'none',
+                        backgroundColor: '#32a7e8',
+                      }}
+                      onClick={() => onPublish(screen === 'add' ? true : false)}
+                      disabled={
+                        templateCustomResponse?.isLoading ||
+                        !templateName ||
+                        !templateCategory ||
+                        !templateLanguage ||
+                        !(
+                          templateComponenents?.find(
+                            (component) =>
+                              component?.type === ComponentTypeEnum.BODY
+                          ) as BodyComponent
+                        )?.text
+                      }
+                    >
+                      {templateCustomResponse?.isLoading ? (
+                        <Spinner color="white" size="small" key={'spinner'} />
+                      ) : (
+                        'Submit for Approval'
+                      )}
+                    </Button>
+                  )}
+                  <Button
+                    variant="contained"
+                    className="primary-font-semibold template-right-container-details-preview-cancel-btn"
+                    onClick={handleOpenWarningModal}
+                    style={{
+                      fontFamily: theme.fontConfig.regular.fontFamily,
+                      boxShadow: 'none',
+                      width: '100%',
+                      padding: '12px 16px',
+                      border: '1px solid #32a7e8',
+                      boxSizing: 'border-box',
+                      borderRadius: '4px',
+                      fontSize: '14px',
+                      lineHeight: '20px',
+                      display: 'flex',
+                      justifyContent: 'center',
+                      alignItems: 'center',
+                      color: '#32a7e8',
+                      textTransform: 'none',
+                      backgroundColor: 'transparent',
+                    }}
+                  >
+                    Cancel
+                  </Button>
                 </div>
               </div>
             </div>
           </div>
         </div>
-        {whatsappTemplateDrawer?.screen !== 'view' && (
-          <div className="template-container-footer">
-            <Button
-              variant="text"
-              startIcon={
-                <img
-                  src={SHARED_SVGS?.ResetIcon}
-                  alt="ResetIcon"
-                  width={20}
-                  height={20}
-                  style={{ marginRight: 0 }}
-                />
-              }
-              className="resetIcon"
-              style={{ fontFamily: theme.fontConfig.regular.fontFamily }}
-              onClick={() => setUpdatedJson(initialJson)}
-            >
-              Reset Changes
-            </Button>
-            <Button
-              variant="contained"
-              startIcon={
-                !templateCustomResponse?.isLoading && (
-                  <img
-                    src={SHARED_SVGS?.PublishIcon}
-                    alt="PublishIcon"
-                    width={20}
-                    height={20}
-                    style={{ marginRight: 0 }}
-                  />
-                )
-              }
-              className="publishicon"
-              style={{ fontFamily: theme.fontConfig.regular.fontFamily }}
-              onClick={() =>
-                onPublish(
-                  whatsappTemplateDrawer?.screen === 'add' ? true : false
-                )
-              }
-              disabled={templateCustomResponse?.isLoading}
-            >
-              {templateCustomResponse?.isLoading ? (
-                <Spinner color="white" size="small" key={'spinner'} />
-              ) : (
-                'Publish Template'
-              )}
-            </Button>
-          </div>
-        )}
       </div>
-    </Drawer>
+      <WarningModal
+        open={openWarningModal}
+        onClose={handleCloseWarningModal}
+        cancelButton={{ text: 'No', onPress: handleCloseWarningModal }}
+        content={
+          "The data you have entered won't be saved! Are you sure you want to cancel?"
+        }
+        warningIcon={SHARED_SVGS.WarningIcon}
+        primaryButton={{ text: 'Yes', onPress: handleCancelTemplateScreen }}
+        key={wabaId}
+      />
+    </>
   );
 };

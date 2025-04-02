@@ -7,7 +7,7 @@
 .product-title-with-image-not-clickable {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 16px;
   padding: 10px 15px;
 }
 .product-title-text {
@@ -55,4 +55,11 @@
 .product-title-with-image-additional-offer {
   font-size: 12px;
   color: #595959;
+}
+.proImage{
+  border: 1px solid #f0f0f0;
+  border-radius: 6px;
+  padding: 5px;
+  display: flex;
+  align-items: center;
 }
