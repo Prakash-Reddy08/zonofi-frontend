@@ -356,7 +356,15 @@ export const useCatalogScreen = () => {
         //   : {}),
       });
     }
-  }, [campaignId, customerId, pageNo, searchKey, workspaceId]);
+  }, [
+    campaignId,
+    customerId,
+    getCampaignDetailsResponse?.data?.data?.type,
+    getCampaignDetailsResponse?.isSuccess,
+    pageNo,
+    searchKey,
+    workspaceId,
+  ]);
 
   const onSuccess = () => {
     let from = 'catalog';
@@ -458,7 +466,14 @@ export const useCatalogScreen = () => {
       }
       getProductsList();
     }
-  }, [getProductsList, isCatalogue, pageNo]);
+  }, [
+    getProductsList,
+    isCatalogue,
+    listProductsAPIResponse?.data?.endRecord,
+    listProductsAPIResponse?.data?.total,
+    listProductsAPIResponse?.isSuccess,
+    pageNo,
+  ]);
 
   useEffect(() => {
     if (listProductsAPIResponse?.isSuccess) {
