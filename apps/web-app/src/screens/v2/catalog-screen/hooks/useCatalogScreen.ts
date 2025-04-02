@@ -65,14 +65,10 @@ export const useCatalogScreen = () => {
   const [searchKey, setSearchKey] = useState('');
   const [productsList, setProductsList] = useState<CatalogListData[]>([]);
   const [selectedCategories, setSelectedCategories] = useState<
-    CategoryFilterItem[]
+    CategoryTreeItem[]
   >([]);
 
-  const [selectedCatalogueCategories, setSelectedCatalogueCategories] =
-    useState<CategoryTreeItem[]>([]);
-  const [categories, setCategories] = useState<CategoryFilterItem[]>([]);
-  const [catalogueCategories, setCatalogueCategories] =
-    useState<CategoryTreeItem>();
+  const [categories, setCategories] = useState<CategoryTreeItem>();
   const [error, setError] = useState({
     show: false,
     code: null,
@@ -256,22 +252,6 @@ export const useCatalogScreen = () => {
     }
   };
 
-  const onClickCategory = (item: CategoryFilterItem) => {
-    setSelectedCategories((prevState) => {
-      let temp = [...prevState];
-
-      const index = temp.findIndex(
-        (obj) => obj?.categoryId === item?.categoryId
-      );
-      if (index === -1) {
-        temp.push(item);
-      } else {
-        temp.splice(index, 1);
-      }
-      return temp;
-    });
-  };
-
   const getName = (name: string) => {
     let words = name.split(' ');
     return words.map((word) => word.charAt(0).toUpperCase()).join('');
@@ -315,9 +295,7 @@ export const useCatalogScreen = () => {
         includeCategoryTreeList: true,
         ...(searchKey?.length === 0
           ? {
-              categoryCodes: selectedCatalogueCategories?.map(
-                (i) => i?.categoryCode
-              ),
+              categoryCodes: selectedCategories?.map((i) => i?.categoryCode),
             }
           : {}),
         ...(inviteData?.isMember ? { customerId: customerId } : {}),
@@ -328,7 +306,7 @@ export const useCatalogScreen = () => {
     inviteData?.isMember,
     pageNo,
     searchKey,
-    selectedCatalogueCategories,
+    selectedCategories,
     workspaceId,
   ]);
 
@@ -351,9 +329,10 @@ export const useCatalogScreen = () => {
         campaignType: getCampaignDetailsResponse?.data?.data?.type,
         pageNo,
         pageSize: 20,
-        // ...(searchKey?.length === 0
-        //   ? { categoryCodes: selectedCategories?.map((i) => i?.categoryCode) }
-        //   : {}),
+        includeCategoryTreeList: true,
+        ...(searchKey?.length === 0
+          ? { categoryCodes: selectedCategories?.map((i) => i?.categoryCode) }
+          : {}),
       });
     }
   }, [
@@ -364,6 +343,7 @@ export const useCatalogScreen = () => {
     pageNo,
     searchKey,
     workspaceId,
+    selectedCategories,
   ]);
 
   const onSuccess = () => {
@@ -467,7 +447,6 @@ export const useCatalogScreen = () => {
       getProductsList();
     }
   }, [
-    getProductsList,
     isCatalogue,
     listProductsAPIResponse?.data?.endRecord,
     listProductsAPIResponse?.data?.total,
@@ -554,13 +533,12 @@ export const useCatalogScreen = () => {
         }
       }
       if (
-        listProductsAPIResponse?.data?.categoryTree?.length > categories?.length
+        listProductsAPIResponse?.data?.categoryTree?.[0]?.children?.length >
+        (categories?.children?.length || 0)
       ) {
-        setCatalogueCategories(
-          listProductsAPIResponse?.data?.categoryTree?.[0]
-        );
+        setCategories(listProductsAPIResponse?.data?.categoryTree?.[0]);
       }
-      if (selectedCatalogueCategories?.length === 0) {
+      if (selectedCategories?.length === 0) {
         setProductsList((prevState) => {
           return [...prevState, ...productsToAdd];
         });
@@ -604,7 +582,7 @@ export const useCatalogScreen = () => {
     } else if (isCampaign) {
       getCampaignProducts();
     }
-  }, [selectedCategories, selectedCatalogueCategories]);
+  }, [selectedCategories, selectedCategories]);
 
   useEffect(() => {
     if (searchKey?.length !== 0) {
@@ -856,11 +834,11 @@ export const useCatalogScreen = () => {
         }
       }
       if (
-        getCampaignProductsAPIResponse?.data?.data?.categoryCodes?.length >
-        categories?.length
+        getCampaignProductsAPIResponse?.data?.data?.categoryTree?.[0]?.children
+          ?.length > (categories?.children?.length || 0)
       ) {
         setCategories(
-          getCampaignProductsAPIResponse?.data?.data?.categoryCodes
+          getCampaignProductsAPIResponse?.data?.data?.categoryTree?.[0]
         );
       }
       if (selectedCategories?.length === 0) {
@@ -1138,7 +1116,6 @@ export const useCatalogScreen = () => {
     setCategories,
     selectedCategories,
     setSelectedCategories,
-    onClickCategory,
     productsList,
     setProductsList,
     onScroll,
@@ -1175,7 +1152,5 @@ export const useCatalogScreen = () => {
     toggleCatalogView,
     isProductOrCampaignLoading,
     catalogueView,
-    catalogueCategories,
-    setSelectedCatalogueCategories,
   };
 };
