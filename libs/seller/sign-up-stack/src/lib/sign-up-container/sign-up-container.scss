@@ -1,0 +1,17 @@
+.sign-up-container {
+  background-color: #fff;
+  border-radius: 12px;
+  padding: 4em;
+  display: flex;
+  gap: 4em;
+  flex-direction: column;
+
+  &-img {
+    width: 100px;
+  }
+
+  &-terms {
+    color: #555555;
+    text-align: center;
+  }
+}

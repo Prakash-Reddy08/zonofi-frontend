@@ -1,6 +1,8 @@
 import React from 'react';
 import './SignUp.scss';
-import { SHARED_PNGS, SHARED_SVGS } from '@zonofi/shared';
+import { SHARED_PNGS } from '@zonofi/shared';
+import { SignUpNow } from '@zonofi/seller-sign-up-stack';
+import './SignUp.scss';
 
 export const SignUp: React.FC = () => {
   return (
@@ -13,7 +15,7 @@ export const SignUp: React.FC = () => {
         flex: 1,
       }}
     >
-      <div></div>
+      <SignUpNow />
     </div>
   );
 };
