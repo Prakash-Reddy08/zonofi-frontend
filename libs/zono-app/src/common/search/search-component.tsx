@@ -47,9 +47,11 @@ const SearchComponent: React.FC<SearchComponentProps> = ({ screen }) => {
   );
 
   const onCancel = React.useCallback(() => {
+    setQuery('');
     dispatch(
       updateMobileSearchByScreen({
         screen,
+        searchKey: '',
         active: false,
       })
     );
@@ -64,6 +66,7 @@ const SearchComponent: React.FC<SearchComponentProps> = ({ screen }) => {
       })
     );
   }, [screen]);
+
   return (
     <View style={styles.container}>
       <View style={styles.searchBar}>
@@ -73,6 +76,7 @@ const SearchComponent: React.FC<SearchComponentProps> = ({ screen }) => {
           value={query}
           onChangeText={handleInputChange}
           placeholder={Strings.SEARCH_PLACEHOLDER}
+          placeholderTextColor={colors['lightTheme'].black}
         />
         {!!query && (
           <TouchableOpacity activeOpacity={0.8} onPress={onClearSearch}>
@@ -108,6 +112,7 @@ const styles = StyleSheet.create({
     height: INPUT_HEIGHT,
     backgroundColor: colors['lightTheme'].snowColor,
     ...globalStyles.ttHovesRegular16,
+    ...globalStyles.pV0,
     marginTop: 2,
     color: colors['lightTheme'].black,
   },
