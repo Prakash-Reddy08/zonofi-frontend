@@ -9,6 +9,7 @@ import {
   BankDetailsBankAccounts,
   BankDetailsScreenHeader,
   BankDetailsUpiIds,
+  SettingsTag,
 } from '@zonofi/seller-components';
 import { PaymentNotificationtype } from '@zonofi/seller-rtk-store';
 
@@ -59,7 +60,12 @@ export const BankDetailsScreen: React.FC = () => {
       return {
         sNo: index + 1,
         bankName: item?.bankName,
-        accountNumber: item?.accountNumber,
+        accountNumber: (
+          <SettingsTag
+            paymentNotificationtype={item?.paymentNotificationtype}
+            text={item?.accountNumber}
+          />
+        ),
         accountHolderName: item?.accountHolderName,
         ifscCode: item?.ifscCode,
         cfa: cfaLocation?.supplierName ?? 'All',
@@ -94,7 +100,12 @@ export const BankDetailsScreen: React.FC = () => {
       return {
         sNo: index + 1,
         upiId: item?.upiId,
-        phoneNumber: `+91 ${item?.mobileNo}`,
+        phoneNumber: (
+          <SettingsTag
+            paymentNotificationtype={item?.paymentNotificationtype}
+            text={`+91 ${item?.mobileNo}`}
+          />
+        ),
         upiHolderName: item?.upiAccountHolderName,
         cfa: cfaLocation?.supplierName ?? 'All',
         actions: (

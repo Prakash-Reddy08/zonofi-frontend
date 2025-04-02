@@ -212,7 +212,7 @@ export function MultiSelect(props: MultiSelectProps) {
         clearIcon={null}
         onOpen={() => {
           setIsOpen(true);
-          onOpenDropdown();
+          onOpenDropdown && onOpenDropdown();
         }}
         onClose={() => setIsOpen(false)}
         onChange={(event, newValue) => {
@@ -241,7 +241,7 @@ export function MultiSelect(props: MultiSelectProps) {
         }}
         renderOption={(props, option, { selected }) => {
           return (
-            <li {...props}>
+            <li {...props} key={props?.id}>
               <div
                 style={{
                   display: 'flex',
@@ -347,6 +347,7 @@ export function MultiSelect(props: MultiSelectProps) {
                   {option.name}
                 </span>
               }
+            
               deleteIcon={closeIcon}
               {...getTagProps({ index })}
               style={{

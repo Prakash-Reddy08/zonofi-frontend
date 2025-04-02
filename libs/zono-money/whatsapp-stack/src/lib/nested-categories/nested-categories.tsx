@@ -44,18 +44,30 @@ export const NestedCategories: React.FC<NestedCategoriesProps> = ({
     null
   );
 
-  const handleCategoryClick = useCallback((category: CategoryTreeItem) => {
-    if (category.children.length > 0) {
-      setActiveParent(category);
-      setSelectedCategories(category.children);
-    } else {
-      setSelectedCategories((prev) =>
-        prev?.some((c) => c?.id === category?.id)
-          ? prev?.filter((c) => c?.id !== category?.id)
-          : [...prev, category]
-      );
-    }
-  }, []);
+  const handleCategoryClick = useCallback(
+    (category: CategoryTreeItem) => {
+      if (category.children.length > 0) {
+        setSelectedCategories([]);
+        setActiveParent(category);
+        updateSelectedCategories([category]);
+      } else {
+        setSelectedCategories((prev) => {
+          const newCategories = prev?.some((c) => c?.id === category?.id)
+            ? prev?.filter((c) => c?.id !== category?.id)
+            : [...prev, category];
+          if (newCategories?.length === 0) {
+            if (activeParent) {
+              updateSelectedCategories([activeParent]);
+            } else {
+              updateSelectedCategories([]);
+            }
+          }
+          return newCategories;
+        });
+      }
+    },
+    [activeParent]
+  );
 
   const findParentCategory = (
     category: CategoryTreeItem,
@@ -68,8 +80,32 @@ export const NestedCategories: React.FC<NestedCategoriesProps> = ({
     }
     return null;
   };
-
+  const onClickBack = () => {
+    if (activeParent?.parentId) {
+      const parentCategory = findParentCategory(
+        categories,
+        activeParent.parentId
+      );
+      if (
+        parentCategory &&
+        parentCategory.categoryCode !== '__root_category__'
+      ) {
+        setActiveParent(parentCategory);
+        setSelectedCategories([]);
+        updateSelectedCategories([parentCategory]);
+      } else {
+        setSelectedCategories([]);
+        updateSelectedCategories([]);
+        setActiveParent(null);
+      }
+    } else {
+      setActiveParent(null);
+    }
+  };
   useEffect(() => {
+    if (selectedCategories.length === 0) {
+      return;
+    }
     updateSelectedCategories(selectedCategories);
   }, [selectedCategories]);
   return (
@@ -81,7 +117,7 @@ export const NestedCategories: React.FC<NestedCategoriesProps> = ({
               className={`category-button primary-font-regular ${
                 selectedCategories?.length === 0 ? 'selected' : ''
               }`}
-              onClick={() => setSelectedCategories([])}
+              onClick={() => updateSelectedCategories([])}
             >
               All
             </button>
@@ -96,45 +132,23 @@ export const NestedCategories: React.FC<NestedCategoriesProps> = ({
             <button
               className="parent-category primary-font-regular"
               onClick={() => {
-                if (activeParent?.parentId) {
-                  const parentCategory = findParentCategory(
-                    categories,
-                    activeParent.parentId
-                  );
-                  if (
-                    parentCategory &&
-                    parentCategory.categoryCode !== '__root_category__'
-                  ) {
-                    setActiveParent(parentCategory);
-                    setSelectedCategories(parentCategory.children);
-                  } else {
-                    setSelectedCategories([]);
-                    setActiveParent(null);
-                  }
-                } else {
-                  setActiveParent(null);
-                }
+                onClickBack();
               }}
             >
               <img src={SVGS.RightArrow} alt="" /> {activeParent?.name}
             </button>
             <div className="child-categories">
-              {activeParent?.children?.length > 1 && (
-                <button
-                  className={`category-button primary-font-regular ${
-                    activeParent.children.every((c) =>
-                      selectedCategories.some((sc) => sc?.id === c?.id)
-                    )
-                      ? 'selected'
-                      : ''
-                  }`}
-                  onClick={() =>
-                    setSelectedCategories([...activeParent.children])
-                  }
-                >
-                  All
-                </button>
-              )}
+              <button
+                className={`category-button primary-font-regular ${
+                  selectedCategories.length === 0 ? 'selected' : ''
+                }`}
+                onClick={() => {
+                  setSelectedCategories([]);
+                  updateSelectedCategories([activeParent]);
+                }}
+              >
+                All
+              </button>
               <RenderCategories
                 categories={activeParent?.children}
                 handleCategoryClick={handleCategoryClick}
