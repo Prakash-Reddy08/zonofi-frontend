@@ -5,7 +5,7 @@ export interface CustomerInviteResponse {
   seller: Seller;
   buyer: Buyer;
   waConfig?: WAConfig;
-  isSeller?: boolean;
+  isMember?: boolean;
 }
 
 export interface Seller {

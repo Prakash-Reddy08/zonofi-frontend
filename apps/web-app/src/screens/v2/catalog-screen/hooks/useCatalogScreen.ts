@@ -320,7 +320,7 @@ export const useCatalogScreen = () => {
               ),
             }
           : {}),
-        ...(inviteData?.isSeller ? { customerId: customerId } : {}),
+        ...(inviteData?.isMember ? { customerId: customerId } : {}),
       },
     });
   };

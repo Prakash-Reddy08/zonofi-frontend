@@ -36,7 +36,7 @@ export const InviteLoadingScreen: React.FC = () => {
     ...searchParams.getAll('docNumbers'),
     ...searchParams.getAll('docNumber'),
   ];
-  const isSeller = searchParams.get('isSeller') === 'true';
+  const isMember = searchParams.get('isMember') === 'true';
   const [error, setError] = useState({
     show: false,
     code: null,
@@ -95,7 +95,7 @@ export const InviteLoadingScreen: React.FC = () => {
               workspaceId: '',
               inviteType: responseData?.invite?.inviteType,
             },
-            isSeller,
+            isMember,
           };
           if (responseData?.waConfig) {
             storeData.waConfig = {
