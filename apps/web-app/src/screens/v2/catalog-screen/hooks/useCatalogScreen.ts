@@ -275,12 +275,19 @@ export const useCatalogScreen = () => {
       }
     }
   };
-  const getProductsList = useCallback(() => {
+  const getProductsList = () => {
     setError({
       show: false,
       code: null,
       message: '',
     });
+    if (
+      listProductsAPIResponse?.isSuccess &&
+      listProductsAPIResponse?.data?.endRecord >=
+        listProductsAPIResponse?.data?.total
+    ) {
+      return;
+    }
     listProductsAPI({
       workspaceId,
       params: {
@@ -301,16 +308,9 @@ export const useCatalogScreen = () => {
         ...(inviteData?.isMember ? { customerId: customerId } : {}),
       },
     });
-  }, [
-    customerId,
-    inviteData?.isMember,
-    pageNo,
-    searchKey,
-    selectedCategories,
-    workspaceId,
-  ]);
+  };
 
-  const getCampaignProducts = useCallback(() => {
+  const getCampaignProducts = () => {
     setError({
       show: false,
       code: null,
@@ -335,16 +335,7 @@ export const useCatalogScreen = () => {
           : {}),
       });
     }
-  }, [
-    campaignId,
-    customerId,
-    getCampaignDetailsResponse?.data?.data?.type,
-    getCampaignDetailsResponse?.isSuccess,
-    pageNo,
-    searchKey,
-    workspaceId,
-    selectedCategories,
-  ]);
+  };
 
   const onSuccess = () => {
     let from = 'catalog';
@@ -437,22 +428,9 @@ export const useCatalogScreen = () => {
 
   useEffect(() => {
     if (isCatalogue) {
-      if (
-        listProductsAPIResponse?.isSuccess &&
-        listProductsAPIResponse?.data?.endRecord >=
-          listProductsAPIResponse?.data?.total
-      ) {
-        return;
-      }
       getProductsList();
     }
-  }, [
-    isCatalogue,
-    listProductsAPIResponse?.data?.endRecord,
-    listProductsAPIResponse?.data?.total,
-    listProductsAPIResponse?.isSuccess,
-    pageNo,
-  ]);
+  }, [isCatalogue, pageNo]);
 
   useEffect(() => {
     if (listProductsAPIResponse?.isSuccess) {
