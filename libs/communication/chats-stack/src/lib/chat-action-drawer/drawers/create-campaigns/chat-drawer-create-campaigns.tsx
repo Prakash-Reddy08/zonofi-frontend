@@ -604,10 +604,9 @@ export const ChatDrawerForCreateCampaign: React.FC<
                         ))}
 
                     <GetString
-                      text="Select the values required for the message"
+                      text="Select the values required for the message*"
                       fontSize="12px"
-                      fontColor="#8C8C8C"
-                      style={{ ...globalStyles.mT2_5 }}
+                      style={{ ...globalStyles.mT12 }}
                     />
 
                     {selectedTemplate?.messages?.map((item, index) => {
