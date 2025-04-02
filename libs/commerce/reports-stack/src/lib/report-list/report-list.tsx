@@ -219,7 +219,11 @@ export const ReportList: React.FC<ReportListProps> = ({
         ) : (
           item?.salesteammembername
         ),
-      totalSku: item?.skucount ? Math.trunc(item?.skucount) : '-',
+      totalSku: item?.isFooter
+        ? item?.skucount
+        : item?.skucount
+        ? Math.trunc(item?.skucount)
+        : '-',
       totalOrderValue:
         typeof item?.netordervalue === 'string'
           ? getFormattedAmount(Number(item?.netordervalue) / 100)
@@ -290,18 +294,19 @@ export const ReportList: React.FC<ReportListProps> = ({
         ),
       numberOfOrders: item?.noOfOrders ?? '-',
       totalSKU: item?.totalSku ?? '-',
-      orderValue:
-        typeof item?.totalValue === 'string' ||
-        item?.orderValue === 'string' ||
-        item?.totalvalue === 'string'
-          ? getFormattedAmount(
-              Number(item?.orderValue || item?.totalValue || item?.totalvalue) /
-                100
-            )
-          : getFormattedAmount(
-              Number(item?.orderValue || item?.totalValue || item?.totalvalue) /
-                100
-            ) ?? '-',
+      orderValue: item?.isFooter
+        ? item?.totalValue
+        : typeof item?.totalValue === 'string' ||
+          item?.orderValue === 'string' ||
+          item?.totalvalue === 'string'
+        ? getFormattedAmount(
+            Number(item?.orderValue || item?.totalValue || item?.totalvalue) /
+              100
+          )
+        : getFormattedAmount(
+            Number(item?.orderValue || item?.totalValue || item?.totalvalue) /
+              100
+          ) ?? '-',
       invoiceOrderValue:
         typeof item?.orderValue === 'string'
           ? getFormattedAmount(Number(item?.orderValue) / 100)

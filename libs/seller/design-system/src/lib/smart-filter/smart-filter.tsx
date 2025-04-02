@@ -742,9 +742,16 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
               addListInputItems({
                 key: ListInputItemOptions.TemplateStatus,
                 inputItems: [
-                  { id: 'Approved', value: 'Approved', selected: false },
-                  { id: 'Rejected', value: 'Rejected', selected: false },
-                  { id: 'PendingDelete', value: 'Pending', selected: false },
+                  { id: 'APPROVED', value: 'Approved', selected: false },
+                  { id: 'REJECTED', value: 'Rejected', selected: false },
+                  {
+                    id: 'PENDING_DELETION',
+                    value: 'Pending Deletion',
+                    selected: false,
+                  },
+                  { id: 'PENDING', value: 'Pending', selected: false },
+                  // { id: 'SUCCESS', value: 'Success', selected: false },
+                  // { id: 'FAIL', value: 'Rejected', selected: false },
                 ],
               })
             );
@@ -754,9 +761,9 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
               addListInputItems({
                 key: ListInputItemOptions.TemplateCategory,
                 inputItems: [
-                  { id: 'utility', value: 'Utility', selected: false },
-                  { id: 'marketing', value: 'Marketing', selected: false },
-                  { id: 'authentication', value: 'Authentication', selected: false },
+                  { id: 'UTILITY', value: 'Utility', selected: false },
+                  { id: 'MARKETING', value: 'Marketing', selected: false },
+                  // { id: 'authentication', value: 'Authentication', selected: false },
                 ],
               })
             );
@@ -766,8 +773,8 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
               addListInputItems({
                 key: ListInputItemOptions.Language,
                 inputItems: [
-                  { id: 'hindi', value: 'Hindi', selected: false },
-                  { id: 'english', value: 'English', selected: false },
+                  { id: 'hi', value: 'Hindi', selected: false },
+                  { id: 'en', value: 'English', selected: false },
                 ],
               })
             );

@@ -36,6 +36,37 @@ interface CustomerFormProps {
   isEdit: boolean;
 }
 
+interface DivisionPropsDetails {
+  code: string;
+  name: string;
+}
+
+interface ValidationResult {
+  error: boolean;
+  message: string;
+}
+
+const validationResultInitialState: ValidationResult = {
+  error: false,
+  message: '',
+};
+
+interface CustomerDetailsValidation {
+  name: ValidationResult;
+  firmName: ValidationResult;
+  mobile: ValidationResult;
+  email: ValidationResult;
+  code: ValidationResult;
+}
+
+const customerDetailsValidationInitialState: CustomerDetailsValidation = {
+  name: validationResultInitialState,
+  firmName: validationResultInitialState,
+  mobile: validationResultInitialState,
+  email: validationResultInitialState,
+  code: validationResultInitialState,
+};
+
 export const CustomerForm: React.FC<CustomerFormProps> = ({
   formData,
   setFormData,
@@ -47,6 +78,11 @@ export const CustomerForm: React.FC<CustomerFormProps> = ({
   isEdit,
 }) => {
   const [isOtherDetailsOpen, setIsOtherDetailsOpen] = useState(false);
+  const [selectedDivisions, setSelectedDivisions] = useState<{
+    [key: number]: DivisionPropsDetails[];
+  }>({});
+  const [customerDetailsValidation, setCustomerDetailsValidation] =
+    useState<CustomerDetailsValidation>(customerDetailsValidationInitialState);
   const [isFocused, setIsFocused] = useState(false);
   const [listCategoriesAPI, listCategoriesAPIResponse] =
     useGetCategoriesMutation();
@@ -89,7 +125,73 @@ export const CustomerForm: React.FC<CustomerFormProps> = ({
     }
   }, [listCategoriesAPIResponse]);
 
+  const validationRules: Record<
+    string,
+    (value: any, state: typeof customerDetailsValidation) => ValidationResult
+  > = {
+    name: (val) => ({
+      error: val.length === 0,
+      message: 'Customer Name Required',
+    }),
+    firmName: (val) => ({
+      error: val.length === 0,
+      message: 'Company Name Required',
+    }),
+    mobile: (val) => ({
+      error: val.length < 10,
+      message: 'Invalid Phone Number',
+    }),
+    email: (val) => {
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      return {
+        error: val.length > 0 && !emailRegex.test(val),
+        message: 'Invalid Email',
+      };
+    },
+    code: (val) => ({
+      error: val.length === 0,
+      message: 'Customer Code Required',
+    }),
+  };
+
+  const submitForm = (formData: CompleteCustomerFormData) => {
+    let hasErrors = false;
+    const newValidationState: CustomerDetailsValidation = {
+      ...customerDetailsValidation,
+    };
+
+    Object.keys(formData).forEach((key) => {
+      if (validationRules[key]) {
+        const value = formData[key as keyof CompleteCustomerFormData];
+        const validationResult = validationRules[key](
+          value,
+          customerDetailsValidation
+        );
+        newValidationState[key as keyof CustomerDetailsValidation] =
+          validationResult;
+        if (validationResult.error) {
+          hasErrors = true;
+        }
+      }
+    });
+
+    setCustomerDetailsValidation(newValidationState);
+    console.log('hasErrors: ', hasErrors);
+
+    if (!hasErrors) {
+      onSubmit(formData);
+    }
+  };
+
   const handleInputChange = (name: string, value: string) => {
+    const validationResult = validationRules[name]?.(
+      value,
+      customerDetailsValidation
+    ) || { error: false, message: '' };
+    setCustomerDetailsValidation((prev) => ({
+      ...prev,
+      [name]: validationResult,
+    }));
     setFormData({
       ...formData,
       [name]: value,
@@ -146,7 +248,7 @@ export const CustomerForm: React.FC<CustomerFormProps> = ({
       <form
         onSubmit={(e) => {
           e.preventDefault();
-          onSubmit(formData);
+          submitForm(formData);
         }}
         className="customer-form"
         style={{
@@ -182,6 +284,18 @@ export const CustomerForm: React.FC<CustomerFormProps> = ({
                 placeholder="Company Name"
                 onFocus={() => setIsFocused(true)}
                 onBlur={() => setIsFocused(false)}
+                showIcon={customerDetailsValidation['firmName'].error}
+                error={customerDetailsValidation['firmName'].error}
+                helperText={
+                  customerDetailsValidation['firmName']?.error
+                    ? customerDetailsValidation['firmName']?.message
+                    : ''
+                }
+                helperTextProps={{
+                  style: {
+                    color: 'red',
+                  },
+                }}
                 inputFieldProps={{
                   name: 'firmName',
                   value: formData.firmName,
@@ -205,6 +319,18 @@ export const CustomerForm: React.FC<CustomerFormProps> = ({
                 placeholder="Customer Name"
                 onFocus={() => setIsFocused(true)}
                 onBlur={() => setIsFocused(false)}
+                showIcon={customerDetailsValidation['name'].error}
+                error={customerDetailsValidation['name'].error}
+                helperText={
+                  customerDetailsValidation['name']?.error
+                    ? customerDetailsValidation['name']?.message
+                    : ''
+                }
+                helperTextProps={{
+                  style: {
+                    color: 'red',
+                  },
+                }}
                 inputFieldProps={{
                   name: 'name',
                   value: formData.name,
@@ -225,6 +351,18 @@ export const CustomerForm: React.FC<CustomerFormProps> = ({
                 }
                 placeholder="Mobile Number"
                 disabled={isEdit}
+                showIcon={customerDetailsValidation['mobile'].error}
+                error={customerDetailsValidation['mobile'].error}
+                helperText={
+                  customerDetailsValidation['mobile']?.error
+                    ? customerDetailsValidation['mobile']?.message
+                    : ''
+                }
+                helperTextProps={{
+                  style: {
+                    color: 'red',
+                  },
+                }}
                 inputFieldProps={{
                   name: 'mobile',
                   value: formData.mobile,
@@ -288,6 +426,18 @@ export const CustomerForm: React.FC<CustomerFormProps> = ({
                 placeholder="Email"
                 onFocus={() => setIsFocused(true)}
                 onBlur={() => setIsFocused(false)}
+                showIcon={customerDetailsValidation['email'].error}
+                error={customerDetailsValidation['email'].error}
+                helperText={
+                  customerDetailsValidation['email']?.error
+                    ? customerDetailsValidation['email']?.message
+                    : ''
+                }
+                helperTextProps={{
+                  style: {
+                    color: 'red',
+                  },
+                }}
                 inputFieldProps={{
                   name: 'email',
                   value: formData.email,
@@ -302,6 +452,18 @@ export const CustomerForm: React.FC<CustomerFormProps> = ({
                 title="Customer Code"
                 placeholder="Customer Code"
                 disabled={isEdit}
+                showIcon={customerDetailsValidation['code'].error}
+                error={customerDetailsValidation['code'].error}
+                helperText={
+                  customerDetailsValidation['code']?.error
+                    ? customerDetailsValidation['code']?.message
+                    : ''
+                }
+                helperTextProps={{
+                  style: {
+                    color: 'red',
+                  },
+                }}
                 inputFieldProps={{
                   name: 'code',
                   value: formData.code,
@@ -412,8 +574,7 @@ export const CustomerForm: React.FC<CustomerFormProps> = ({
             isLoading={isLoading}
             // disabled={isLoading || isLoadingProduct}
             onClick={() => {
-             
-              onSubmit(formData);
+              submitForm(formData);
             }}
           />
         </div>
@@ -430,6 +591,8 @@ export const CustomerForm: React.FC<CustomerFormProps> = ({
       onContinue={() => {
         setIsOtherDetailsOpen(false);
       }}
+      setSelectedDivisions={setSelectedDivisions}
+      selectedDivisions={selectedDivisions}
     />
   );
 };

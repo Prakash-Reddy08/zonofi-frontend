@@ -29,3 +29,4 @@ export * from './lib/moq-error-snackbar/moq-error-snackbar';
 export * from './lib/fallback-screen/fallback-screen';
 export * from './lib/product-details-gallery-view/product-details-gallery-view';
 export * from './lib/utilities';
+export * from './lib/nested-categories/nested-categories';

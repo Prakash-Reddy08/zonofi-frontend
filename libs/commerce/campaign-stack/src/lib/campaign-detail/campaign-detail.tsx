@@ -78,8 +78,8 @@ export const CampaignDetail = () => {
     isDetailsUpdated,
     isScheduled,
     setIsScheduled,
-    selectedStatusFilter, 
-    setSelectedStatusFilter
+    selectedStatusFilter,
+    setSelectedStatusFilter,
   } = useCampaignDetail({
     removalSuccess,
   });
@@ -88,7 +88,7 @@ export const CampaignDetail = () => {
     campaginDetails: campaginDetails?.data,
     openCampaignDrawer,
     selectedStatusFilter,
-    setSelectedStatusFilter
+    setSelectedStatusFilter,
   });
   const { productsdata } = useProductsList({
     setWarningModal,
@@ -168,6 +168,7 @@ export const CampaignDetail = () => {
           }}
         />
       )}
+
       {isDetailsUpdated && (
         <CampaignLatestInfoToast
           message={`You've updated the campaign details!${
@@ -261,12 +262,13 @@ export const CampaignDetail = () => {
         (selectedTab === 'Products' &&
           productsdata?.selectedIds?.length > 0)) && (
         <CustomFooter
+          // position=''
           left={
             <div style={{ display: 'flex', alignItems: 'center' }}>
               <GetString
                 text={
                   selectedTab === 'Customers'
-                    ? `${customersData?.selectedIds?.length} Customers  Selected`
+                    ? `${customersData?.selectedIds?.length} Customers Selected`
                     : `${productsdata?.selectedIds?.length} Products Selected`
                 }
                 fontColor="#FFFFFF"
@@ -296,18 +298,21 @@ export const CampaignDetail = () => {
           }
           right={
             <div className="custom-footer-container">
-              <button
-                onClick={handleCustomersObj}
-                className="custom-footer-assign-button"
-              >
-                <img src={SHARED_SVGS?.AddCircleBlueIcon} alt="addCircle" />
-                <span
-                  className="custom-footer-button-text"
-                  style={{ fontFamily: ' Segoe-UI' }}
+              {selectedTab === 'Customers' && (
+                <button
+                  onClick={handleCustomersObj}
+                  className="custom-footer-assign-button"
                 >
-                  Assign Segments/Routes
-                </span>
-              </button>
+                  <img src={SHARED_SVGS?.AddCircleBlueIcon} alt="addCircle" />
+                  <span
+                    className="custom-footer-button-text"
+                    style={{ fontFamily: ' Segoe-UI' }}
+                  >
+                    Assign Segments/Routes
+                  </span>
+                </button>
+              )}
+
               <DualButton
                 primary={{
                   text: `${
@@ -488,7 +493,7 @@ export const CampaignDetail = () => {
         headingStyle={{ fontSize: 14, color: '#000000', fontWeight: 600 }}
         contentStyle={{ fontSize: 16, fontWeight: 400, color: '#595959' }}
         imageContent={
-          <img src={SHARED_SVGS?.CampaginSuccessSvg} alt="campaginSuccess" />
+          <img src={SHARED_SVGS?.CampaginSuccessSvg} alt="campaginSuccess"  />
         }
       />
       {(customersData?.segmentType || segmentDrawerType) && (

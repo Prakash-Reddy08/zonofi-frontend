@@ -135,6 +135,8 @@ interface PriceProductListProps {
     value: string,
     productItem: ColumnData
   ) => void;
+  setIsSearchFocused?: (val: boolean) => void;
+  isSearchFocused?: boolean;
 }
 
 export const PriceProductList: React.FC<PriceProductListProps> = ({
@@ -187,6 +189,8 @@ export const PriceProductList: React.FC<PriceProductListProps> = ({
   columns,
   modifiedRows,
   isOpenDetailsDrawer,
+  setIsSearchFocused,
+  isSearchFocused,
 }) => {
   // const [temp, setTemp] = useState<ColumnData[]>([]);
   // const [columnData, setColumnData] = useState<ColumnData[]>([]);
@@ -844,9 +848,14 @@ export const PriceProductList: React.FC<PriceProductListProps> = ({
             onKeyDown={(e, value) =>
               keyboardHandler(index, e, 'price', value, item)
             }
-            focusInput={activeRow === index && activeInputType === 'price'}
+            focusInput={
+              !isSearchFocused &&
+              activeRow === index &&
+              activeInputType === 'price'
+            }
             onFocus={() => {
               setActiveRow(index);
+              setIsSearchFocused?.(false);
               setActiveInputType('price');
             }}
             inputFieldProps={{
@@ -882,9 +891,14 @@ export const PriceProductList: React.FC<PriceProductListProps> = ({
             onKeyDown={(e, value) =>
               keyboardHandler(index, e, 'ptr', value, item)
             }
-            focusInput={activeRow === index && activeInputType === 'margin'}
+            focusInput={
+              !isSearchFocused &&
+              activeRow === index &&
+              activeInputType === 'margin'
+            }
             onFocus={() => {
               setActiveRow(index);
+              setIsSearchFocused?.(false);
               setActiveInputType('margin');
             }}
             inputFieldProps={{
@@ -940,6 +954,7 @@ export const PriceProductList: React.FC<PriceProductListProps> = ({
         }}
         search={{
           placeholderText: 'Search by SKU Code and Product Title ',
+          setIsSearchFocused,
         }}
         pagination={{
           startRecord: startRecord ?? 0,

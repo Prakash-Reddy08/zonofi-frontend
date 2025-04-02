@@ -93,7 +93,7 @@ export const ProductEditForm: React.FC<ProductEditFormProps> = ({
         keyVal: 'category',
         label: ' Category* ',
         validationRules: [
-          ...(params.isForCurrentCustomer ? [valueRequired] : []),
+          ...(params?.isForCurrentCustomer ? [valueRequired] : []),
         ],
       },
     ],

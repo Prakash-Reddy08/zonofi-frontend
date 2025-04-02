@@ -1,11 +1,13 @@
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { useFocusEffect } from '@react-navigation/native';
 import {
+  closeChatActionDrawer,
   dispatch,
+  getChatActionDrawer,
   getCurrentChannel,
   getCurrentTrip,
   getFieldAutomationConfig,
-  updateCurrentChannel,
+  updateChatActionDrawer,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import {
@@ -23,9 +25,11 @@ import { View } from 'react-native';
 
 export const CheckinScreen: React.FC<SalesStackNavProps<'CheckinScreen'>> = ({
   navigation,
+  route,
 }) => {
   const trip = useAppSelector(getCurrentTrip);
   const currentChannel = useAppSelector(getCurrentChannel);
+  const chatActionDrawer = useAppSelector(getChatActionDrawer);
   const { enableTripStockEntry } =
     useAppSelector(getFieldAutomationConfig) || {};
 
@@ -38,7 +42,15 @@ export const CheckinScreen: React.FC<SalesStackNavProps<'CheckinScreen'>> = ({
 
   const handleGoBack = () => {
     navigation.canGoBack() && navigation.goBack();
-    dispatch(updateCurrentChannel(''));
+    dispatch(closeChatActionDrawer());
+  };
+
+  const handleCheckinSuccess = () => {
+    navigation.canGoBack() && navigation.goBack();
+    if (route.params?.isOpenChatAction)
+      dispatch(
+        updateChatActionDrawer({ open: true, type: chatActionDrawer?.type })
+      );
   };
 
   useFocusEffect(
@@ -64,7 +76,10 @@ export const CheckinScreen: React.FC<SalesStackNavProps<'CheckinScreen'>> = ({
             subHeaderText={currentChannel?.channelName || 'N/A'}
             subHeaderTextWidth={ACTUAL_WIDTH * 0.8}
           />
-          <CheckInView onGoBack={handleGoBack} />
+          <CheckInView
+            onGoBack={handleGoBack}
+            handleCheckinSuccess={handleCheckinSuccess}
+          />
         </View>
       )}
       <CheckinRestrictedModal

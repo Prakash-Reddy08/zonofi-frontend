@@ -74,6 +74,14 @@ interface MultiSelectProps {
    * Provide the Limit tags. by defaut 4 is given
    */
   limitTag?: number;
+  /**
+   * Options are loading
+   */
+  loading?: boolean;
+  /**
+   * On open the dropdown
+   */
+  onOpenDropdown?: any;
 }
 
 const uncheckedIcon = (
@@ -86,7 +94,13 @@ const uncheckedIcon = (
   />
 );
 const checkedIcon = (
-  <Icon type={'antdesign'} name={'checksquare'} size={16} color="#2C9AD9" style={{ borderRadius: 6, }} />
+  <Icon
+    type={'antdesign'}
+    name={'checksquare'}
+    size={16}
+    color="#2C9AD9"
+    style={{ borderRadius: 6 }}
+  />
 );
 const closeIcon = (
   <Icon
@@ -110,7 +124,7 @@ const ArrowIcon = ({ isOpen }: { isOpen: boolean }) => (
       transition: 'transform 0.3s ease',
       filter: isOpen
         ? 'invert(29%) sepia(10%) saturate(178%) hue-rotate(199deg) brightness(87%) contrast(88%)' // Example dark color
-        : 'invert(29%) sepia(10%) saturate(178%) hue-rotate(199deg) brightness(87%) contrast(88%)' // Example gray color
+        : 'invert(29%) sepia(10%) saturate(178%) hue-rotate(199deg) brightness(87%) contrast(88%)', // Example gray color
     }}
   />
 );
@@ -132,6 +146,8 @@ export function MultiSelect(props: MultiSelectProps) {
     disabled = false,
     limitTag = 4,
     onclick,
+    loading,
+    onOpenDropdown,
   } = props;
   const { theme } = useContext(ThemeContext);
   const [borderColor, setBorderColor] = useState('#D9D9D9');
@@ -165,9 +181,9 @@ export function MultiSelect(props: MultiSelectProps) {
         limitTags={limitTag}
         options={options}
         readOnly={disabled}
+        loading={loading}
         className="autocomplete-search-location"
         sx={{
-
           '& fieldset': {
             border: 'none',
           },
@@ -188,9 +204,16 @@ export function MultiSelect(props: MultiSelectProps) {
             },
           },
         }}
-        style={{ width: '100%', backgroundColor: 'white', ...customMultiSelectStyle }}
+        style={{
+          width: '100%',
+          backgroundColor: 'white',
+          ...customMultiSelectStyle,
+        }}
         clearIcon={null}
-        onOpen={() => setIsOpen(true)}
+        onOpen={() => {
+          setIsOpen(true);
+          onOpenDropdown && onOpenDropdown();
+        }}
         onClose={() => setIsOpen(false)}
         onChange={(event, newValue) => {
           if (!singleSelect) {
@@ -218,7 +241,7 @@ export function MultiSelect(props: MultiSelectProps) {
         }}
         renderOption={(props, option, { selected }) => {
           return (
-            <li {...props}>
+            <li {...props} key={props?.id}>
               <div
                 style={{
                   display: 'flex',
@@ -324,6 +347,7 @@ export function MultiSelect(props: MultiSelectProps) {
                   {option.name}
                 </span>
               }
+            
               deleteIcon={closeIcon}
               {...getTagProps({ index })}
               style={{

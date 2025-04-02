@@ -50,10 +50,6 @@ jobs:
         with:
           node-version: '20.17.0'
 
-      - name: Get yarn cache directory path
-        id: yarn-cache-dir-path
-        run: echo "::set-output name=dir::$(yarn cache dir)"
-
       - name: Cache dependencies
         uses: actions/cache@v4
         with:
@@ -96,6 +92,14 @@ jobs:
       - name: Rename Executable
         run: mv "dist/executables/Zo Sync Setup 0.0.86.exe" "dist/executables/ZoSync-${{ github.event.inputs.env}}.exe"
 
+      - name: Empty S3 Directory Before Upload in QA or Exit in Prod
+        run: |
+          if [ "${{ github.event.inputs.env }}" == "qa" ]; then
+            aws s3 rm s3://zono-digital-zosync/${{ github.event.inputs.env }}/ --recursive
+          else
+            exit 1
+          fi
+
       - name: Upload to S3
         run: |
-          aws s3 cp dist/executables/ZoSync-${{ github.event.inputs.env}}.exe s3://zono-digital-zosync-exe/${{ github.event.inputs.env}}/
+          aws s3 cp dist/executables/ZoSync-${{ github.event.inputs.env}}.exe s3://zono-digital-zosync/${{ github.event.inputs.env}}/

@@ -46,6 +46,7 @@ import _ from 'lodash';
 import { Hoverable } from 'react-native-web-hover';
 import { TouchableOpacity } from 'react-native';
 import Icon from 'react-native-easy-icon';
+import { ReviewAcceptPaymentDrawer } from '@zonofi/commerce-common';
 
 export const PaymentsScreen: React.FC = () => {
   const appliedFilters = useAppSelector(getAppliedFilters);
@@ -64,6 +65,8 @@ export const PaymentsScreen: React.FC = () => {
   const [fetchPaymentsSummaryData, paymentsSummaryDataResponse] =
     useLazyGetPaymentDetailsQuery();
 
+  const [selectedPaymentId, setSelectedPaymentId] = useState<string>('');
+  const [openDetailsDrawer, setOpenDetailsDrawer] = useState(false);
   const [isSearchShow, setIsSearchShow] = useState(false);
   const [openCalender, setOpenCalender] = useState(false);
   const workspaceId = useAppSelector(getWorkspaceId);
@@ -403,6 +406,11 @@ export const PaymentsScreen: React.FC = () => {
     );
   };
 
+  const onOpenDetails = (id: string) => {
+    setOpenDetailsDrawer(true);
+    setSelectedPaymentId(id);
+  };
+
   const summaryData = [
     {
       id: PaymentPaymentSummaryStatus.Total_Succesfull_Payments,
@@ -509,13 +517,14 @@ export const PaymentsScreen: React.FC = () => {
               setPageSize: onSelectPage,
             }}
             search={{
-              renderSearchCard: renderSearchCard,
+              renderSearchCard: () => null,
               handleKeyEnter: handleKeyEnter,
-              showSearchCard: showSearchCard,
+              showSearchCard: false,
               searchData: searchPaymentsResponse?.data?.payments ?? [],
               isLoading: searchPaymentsResponse?.isLoading,
               onCancelSearch: () => dispatch(updateSearchKey('')),
-              placeholderText: 'Search by customer name, Invoice Number',
+              showEnterIcon: true,
+              placeholderText: 'Search by Customer Name, Payment ID, UTR , Instrument Number, Reference Transaction Number',
             }}
             extraJSXElements={[<DownloadPaymentsDropdown />]}
             columnsFilter={{
@@ -558,6 +567,7 @@ export const PaymentsScreen: React.FC = () => {
               sortDirection={sortDirection}
               setSortDirection={setSortDirection}
               handleNavigate={navigateDetailPage}
+              onOpenDetails={onOpenDetails}
             />
           ) : (
             <EmptyView
@@ -568,6 +578,13 @@ export const PaymentsScreen: React.FC = () => {
             />
           )}
         </View>
+        {openDetailsDrawer && (
+          <ReviewAcceptPaymentDrawer
+            isOpen={openDetailsDrawer}
+            paymentId={selectedPaymentId}
+            onClose={() => setOpenDetailsDrawer(false)}
+          />
+        )}
       </LinearGradient>
     </LinearGradient>
   );

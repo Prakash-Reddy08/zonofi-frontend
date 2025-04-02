@@ -66,7 +66,7 @@ interface CustomersListProps {
   campaginDetails?: CampaignDetails;
   openCampaignDrawer?: boolean;
   selectedStatusFilter?: string;
-  setSelectedStatusFilter: React.Dispatch<React.SetStateAction<string>>
+  setSelectedStatusFilter: React.Dispatch<React.SetStateAction<string>>;
 }
 
 interface ModifiedCustomers extends Omit<CampaignCustomer, 'metric'> {
@@ -78,7 +78,7 @@ export const useCustomersList = (props: CustomersListProps) => {
     campaginDetails,
     openCampaignDrawer,
     selectedStatusFilter,
-    setSelectedStatusFilter
+    setSelectedStatusFilter,
   } = props;
   const navigate = useNavigate();
   const [currentChannel, setCurrentChannel] = useState<string>('');
@@ -170,7 +170,7 @@ export const useCustomersList = (props: CustomersListProps) => {
       ...(searchKey ? { searchKey } : {}),
       workspaceId: workspace.id,
       isActive: 1,
-      pageNo: pageNo,
+      ...(searchKey ? { pageNo: 1 } : { pageNo: pageNo }),
       pageSize,
       ...(stats ? { stats } : {}),
       ...(!_.isEmpty(channelId) ? { 'channelIds[]': channelId } : {}),
@@ -433,64 +433,62 @@ export const useCustomersList = (props: CustomersListProps) => {
   };
 
   useEffect(() => {
-      if (!_.isEmpty(selectedStatusFilter) && apiCalled) {
-        setTimeout(() => {
-          const values = {
-            Sent: CampaignMessageEnum.MESSAGE_SENT,
-            Impressions: CampaignMessageEnum.MESSAGE_SEEN,
-            Engaged: CampaignMessageEnum.ENGAGED,
-            Ordered: CampaignMessageEnum.ORDERED,
-            Error: CampaignMessageEnum.ERROR,
-          };
-          let listInputItemsData = listInputItems
-            ?.map((x) => ({
-              key: x?.key,
-              value: x?.secondaryOptions
-                ? [...x?.options, ...x?.secondaryOptions]?.map((y) => ({
-                    id: y?.id,
-                    value: y?.text,
-                    selected: false,
-                  }))
-                : x?.options?.map((z) => ({
-                    id: z?.id,
-                    value: z?.text,
-                    selected: false,
-                  })),
-            }))
-            ?.find((x) => x?.key === ListInputItemOptions.messageStatus);
-    
-          const appliedData = listInputItemsData?.value?.map((x) => {
-            //@ts-ignore
-            if (x?.id === values[selectedStatusFilter]) {
-              return {
-                ...x,
-                selected: true,
-              };
-            } else {
-              return x;
-            }
-          });
-          appliedData &&
-            dispatch(
-              updateListInputItem({
-                value: appliedData,
-                key: ListInputItemOptions.messageStatus,
-              })
-            );
-          dispatch(updateAppliedFilters());
-          setApiCalled(false)
-          setSelectedStatusFilter('')
-        }, 300);
-      }
+    if (!_.isEmpty(selectedStatusFilter) && apiCalled) {
+      setTimeout(() => {
+        const values = {
+          Sent: CampaignMessageEnum.MESSAGE_SENT,
+          Impressions: CampaignMessageEnum.MESSAGE_SEEN,
+          Engaged: CampaignMessageEnum.ENGAGED,
+          Ordered: CampaignMessageEnum.ORDERED,
+          Error: CampaignMessageEnum.ERROR,
+        };
+        let listInputItemsData = listInputItems
+          ?.map((x) => ({
+            key: x?.key,
+            value: x?.secondaryOptions
+              ? [...x?.options, ...x?.secondaryOptions]?.map((y) => ({
+                  id: y?.id,
+                  value: y?.text,
+                  selected: false,
+                }))
+              : x?.options?.map((z) => ({
+                  id: z?.id,
+                  value: z?.text,
+                  selected: false,
+                })),
+          }))
+          ?.find((x) => x?.key === ListInputItemOptions.messageStatus);
 
+        const appliedData = listInputItemsData?.value?.map((x) => {
+          //@ts-ignore
+          if (x?.id === values[selectedStatusFilter]) {
+            return {
+              ...x,
+              selected: true,
+            };
+          } else {
+            return x;
+          }
+        });
+        appliedData &&
+          dispatch(
+            updateListInputItem({
+              value: appliedData,
+              key: ListInputItemOptions.messageStatus,
+            })
+          );
+        dispatch(updateAppliedFilters());
+        setApiCalled(false);
+        setSelectedStatusFilter('');
+      }, 300);
+    }
   }, [selectedStatusFilter, apiCalled]);
 
-
   useEffect(() => {
-      if(campaignCustomersResponse?.isSuccess) {
-        setApiCalled(true)
-      }
-  },[campaignCustomersResponse])
+    if (campaignCustomersResponse?.isSuccess) {
+      setApiCalled(true);
+    }
+  }, [campaignCustomersResponse]);
 
   const getTableData = (data: CampaignCustomer[]) => {
     const rowIndexToRowSpanCount = new Map<number, number>();
@@ -600,7 +598,9 @@ export const useCustomersList = (props: CustomersListProps) => {
                 fontSize={10}
               />
             </div>
-          ) : '-',
+          ) : (
+            '-'
+          ),
         impressions: item?.metrics?.[0]?.MESSAGE_SEEN ? renderTickIcon() : '-',
         engaged: item?.metrics?.[0]?.engaged ? renderTickIcon() : '-',
         ordered: item?.metrics?.[0]?.ordered ? renderTickIcon() : '-',

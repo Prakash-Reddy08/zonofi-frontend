@@ -6,6 +6,7 @@ import { PersistGate } from 'redux-persist/integration/react';
 import App from './app/app';
 import { persistor, store } from '@zonofi/sync-store';
 import { Bounce, ToastContainer } from 'react-toastify';
+import { HashRouter as Router } from 'react-router-dom';
 
 const root = ReactDOM.createRoot(
   document.getElementById('root') as HTMLElement
@@ -13,17 +14,19 @@ const root = ReactDOM.createRoot(
 root.render(
   <ReduxProvider store={store}>
     <PersistGate loading={null} persistor={persistor}>
-      <App />
-      <ToastContainer
-        position="top-right"
-        autoClose={8000}
-        newestOnTop={false}
-        closeOnClick={false}
-        rtl={false}
-        pauseOnFocusLoss
-        theme="colored"
-        transition={Bounce}
-      />
+      <Router>
+        <App />
+        <ToastContainer
+          position="top-right"
+          autoClose={8000}
+          newestOnTop={false}
+          closeOnClick={false}
+          rtl={false}
+          pauseOnFocusLoss
+          theme="colored"
+          transition={Bounce}
+        />
+      </Router>
     </PersistGate>
   </ReduxProvider>
 );

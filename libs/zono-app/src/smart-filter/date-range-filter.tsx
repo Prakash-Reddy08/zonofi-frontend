@@ -11,13 +11,16 @@ import { DatePickerModal } from '../common';
 interface DateRangeFilterProps {
   data: DateRangeFilterItem;
   onItemPress: (key: 'Date Range', value: DateRangeFilterItem) => void;
+  needFilterHeading?: boolean;
 }
 
 export const DateRangeFilter: React.FC<DateRangeFilterProps> = ({
   data,
   onItemPress,
+  needFilterHeading = true,
 }) => {
   const [isModalVisible, setIsModalVisible] = React.useState<boolean>(false);
+
   const displayItems: InputItem[] = useMemo(() => {
     const items: InputItem[] = Object.entries(DATE_RANGE_FILTER_STATES).map(
       ([key, { startDate, endDate }]) => ({
@@ -56,7 +59,7 @@ export const DateRangeFilter: React.FC<DateRangeFilterProps> = ({
 
   return (
     <View style={[globalStyles.mV8]}>
-      <FilterViewTitle title={'By Date'} />
+      {needFilterHeading && <FilterViewTitle title={'By Date'} />}
       {displayItems.map((item, index) => (
         <FilterRadioButtonItem key={index} item={item} onPress={onPress} />
       ))}

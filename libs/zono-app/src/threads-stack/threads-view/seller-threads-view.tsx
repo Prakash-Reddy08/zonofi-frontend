@@ -1,15 +1,18 @@
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { ActivityIndicator, ScrollView, View } from 'react-native';
 import { sortThreads } from '@zonofi/chats-common';
 import {
   ChannelByFolder,
   ChannelDetails,
+  dispatch,
+  getShowRoutesState,
   getWorkspace,
   MobileSiftScreen,
+  updateShowRoutes,
   useAppSelector,
   useGetLoggedInUserType,
   useLazyGetChannelByFolderQuery,
 } from '@zonofi/seller-rtk-store';
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { ActivityIndicator, ScrollView, View } from 'react-native';
 import { ACTUAL_WIDTH, Strings } from '../../constants';
 import { ThreadsTabNavigator } from './thread-tab-navigator';
 import PagerView from 'react-native-pager-view';
@@ -44,6 +47,7 @@ export const SellerThreadsView: React.FC<SellerThreadsViewProps> = ({
     [loggedInUser, selectedTab]
   );
 
+  const showRoutes = useAppSelector(getShowRoutesState);
   const workspace = useAppSelector(getWorkspace);
   const workspaceId = workspace?.id;
   const isBuyerAndSeller = workspace?.isBuyer && workspace?.isSeller;
@@ -75,10 +79,14 @@ export const SellerThreadsView: React.FC<SellerThreadsViewProps> = ({
     type: currentTab,
   });
 
-  const showRoutes = useMemo(
-    () => loggedInUser === 'sales' && routes.length !== 0,
-    [loggedInUser, routes.length]
-  );
+  useEffect(() => {
+    const needToShowRoutes =
+      loggedInUser === 'sales' &&
+      (routesResponse?.isFetching ||
+        routesResponse?.isLoading ||
+        routes.length !== 0);
+    dispatch(updateShowRoutes(needToShowRoutes));
+  }, [loggedInUser, routes, routesResponse]);
 
   const threadsData: Partial<
     Record<
@@ -209,6 +217,7 @@ export const SellerThreadsView: React.FC<SellerThreadsViewProps> = ({
             isLoading={isLoading}
             filtersApplied={areFiltersApplied}
             onActiveCheckIn={onActiveCheckIn}
+            currentTab={currentTab}
           />
         ))}
       </PagerView>

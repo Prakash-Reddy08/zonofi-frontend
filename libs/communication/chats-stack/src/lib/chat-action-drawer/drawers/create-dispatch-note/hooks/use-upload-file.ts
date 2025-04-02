@@ -3,7 +3,7 @@ import {
   getSelectedPrincipalAccount,
   getWorkspaceId,
   useAppSelector,
-  useLazyGetInvoiceParsedDataQuery,
+  useLazyGetDispatchNoteParsedDataQuery
 } from '@zonofi/seller-rtk-store';
 import uuid from 'react-native-uuid';
 import { getDocumentAsync, getFileSize } from '@zonofi/shared';
@@ -15,6 +15,38 @@ interface UploadFileSetupProps {
   onChange: (key: string, val: any) => void;
 }
 
+interface ParsedDispatchData {
+  dispatch_number?: string;
+  date?: string;
+  name?: string;
+  phone?: string | null;
+  vehicle_number?: string | null;
+  [key: string]: any;
+}
+
+const parse = (text: string): ParsedDispatchData => {
+  try {
+    // Clean the string by removing markdown formatting
+    const cleanedText = text
+      .replace(/```json\n/g, '') // Remove opening ```json
+      .replace(/```/g, '')       // Remove closing ```
+      .trim();                   // Remove any extra whitespace
+
+    const parsedData = JSON.parse(cleanedText);
+    return {
+      dispatchDocNo: parsedData.dispatch_number || '',
+      deliveryNoteDate: parsedData.date || '',
+      customerName: parsedData.name || '',
+      phoneNumber: parsedData.phone || '',
+      motorVehicleNo: parsedData.vehicle_number || '',
+      ...parsedData
+    };
+  } catch (error) {
+    console.error('Error parsing dispatch note data:', error, text);
+    return {};
+  }
+};
+
 export const useUploadFileSetup = (props: UploadFileSetupProps) => {
   const { onChange } = props;
   const [selectedType, setSelectedType] = useState<string>('');
@@ -23,7 +55,8 @@ export const useUploadFileSetup = (props: UploadFileSetupProps) => {
   const [fileSize, setFileSize] = useState({ size: 0, unit: 'bytes' });
   const [fileError, setFileError] = useState('');
   const [fetchInvoiceParsedData, invoiceParsedDataResponse] =
-    useLazyGetInvoiceParsedDataQuery();
+  useLazyGetDispatchNoteParsedDataQuery();
+  
   const workspaceId = useAppSelector(getWorkspaceId);
   const currentChannel = useAppSelector(getCurrentChannel);
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
@@ -67,7 +100,7 @@ export const useUploadFileSetup = (props: UploadFileSetupProps) => {
       formData.append('activity', JSON.stringify(activity));
       formData.append('file', uploadedFile);
       fetchInvoiceParsedData({
-        sellerWorkspaceId:
+        workspaceId:
           selectedPrincipal?.principalWorkspaceId || workspaceId,
         body: formData,
       });
@@ -125,25 +158,45 @@ export const useUploadFileSetup = (props: UploadFileSetupProps) => {
       invoiceParsedDataResponse.isSuccess
     ) {
       onChange('isFileUploading', false);
-      const parsedData = invoiceParsedDataResponse.data;
-
-      // Object.keys(parsedData).map((key)=>(onChange(key,parsedData[key])))
-
-      onChange('awbLrDocketNumber', parsedData?.lrNo ?? parsedData?.dispatchDocNo ?? '');
-      onChange('dispatchDate', parsedData?.deliveryNoteDate ?? '');
-      // onChange('totalBox','')
-      // onChange('totalWeight','')
-      onChange('transporterName', parsedData?.dispatchedThrough ?? '');
-      onChange('vehicleNumber', parsedData?.motorVehicleNo ?? '');
-      // onChange('driverName',parsedData)
-      // onChange('driverPhoneNumber',parsedData)
-      // onChange('city',parsedData)
-      onChange('pincode',parsedData?.Pincode ?? '')
-      onChange('fullAddress', parsedData?.destination ?? '');
-      // onChange('customerMaster',parsedData)
-      onChange('deliveryTerms', parsedData?.termsOfDelivery ?? '');
-      // onChange('selectedOrder',parsedData)
-      // onChange('selectedInvoice',parsedData)
+      const parsedData = invoiceParsedDataResponse.data.parsedText.response.extracted_data;
+      console.log('parsedData: ', parsedData);
+      
+      // Only call onChange when the data exists
+      if (parsedData?.lrNo || parsedData?.dispatchDocNo) {
+        onChange('awbLrDocketNumber', parsedData?.lrNo ?? parsedData?.dispatchDocNo ?? '');
+      }
+      
+      if (parsedData?.deliveryNoteDate || parsedData?.date) {
+        onChange('dispatchDate', parsedData?.deliveryNoteDate ?? parsedData?.date ?? '');
+      }
+      
+      if (parsedData?.dispatchedThrough || parsedData?.transport_name) {
+        onChange('transporterName', parsedData?.dispatchedThrough ?? parsedData?.transport_name ?? '');
+      }
+      
+      if (parsedData?.motorVehicleNo || parsedData?.vehicle_number) {
+        console.log('parsedData?.motorVehicleNo: ', parsedData?.motorVehicleNo, parsedData?.vehicle_number);
+        onChange('vehicleNumber', parsedData?.motorVehicleNo ?? parsedData?.vehicle_number ?? '');
+      }
+      
+      if (parsedData?.driverPhoneNumber || parsedData?.phone) {
+        onChange('driverPhoneNumber', parsedData?.driverPhoneNumber ?? parsedData?.phone ?? '');
+      }
+      
+      if (parsedData?.Pincode) {
+        onChange('pincode', parsedData?.Pincode);
+      }
+      
+      if (parsedData?.destination) {
+        onChange('fullAddress', parsedData?.destination);
+      }
+      
+      if (parsedData?.termsOfDelivery) {
+        onChange('deliveryTerms', parsedData?.termsOfDelivery);
+      }
+      if (parsedData?.city) {
+        onChange('city', parsedData?.city);
+      }
     }
   }, [invoiceParsedDataResponse]);
 

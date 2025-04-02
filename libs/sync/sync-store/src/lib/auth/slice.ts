@@ -23,20 +23,24 @@ export interface UserAuthState {
     ipAddress: string | undefined;
     port: string | undefined;
     startDate: string | undefined;
+    customerStartDate: string | undefined;
+    productStartDate: string | undefined;
+    voucherProductStartDate: string | undefined;
     voucherStartDate: string | undefined;
+    voucherCustomerStartDate: string | undefined;
     salesOrderDate: string | undefined;
     folderPath: string | undefined;
     salesFolderPath: string | undefined;
     syncType: string | undefined;
-    frequency: number | undefined;
+    frequency: string | undefined;
     selectedErpType: string | undefined;
     mappingCompleted: boolean;
-    scheduler: {
-      type: string | undefined;
-      frequenncy: string | undefined;
-    };
     batchSize: number | undefined;
     isSyncMaster: boolean;
+    isProductMaster: boolean;
+    isVoucherProductMaster: boolean;
+    isCustomerMaster: boolean;
+    isVoucherCustomerMaster: boolean;
     isSyncVoucher: boolean;
     isSalesOrder: boolean;
     isSyncCustomer: boolean;
@@ -45,7 +49,13 @@ export interface UserAuthState {
     isSyncInvoices: boolean;
     isSyncLedger: boolean;
     isAll: boolean;
-    latestAuditLogDate:string | undefined;
+    latestAuditLogDate: string | undefined;
+
+    customerAlterId: string;
+    productAlterId: string;
+    voucherProductAlterID: string;
+    voucherAlterId: string;
+    voucherCustomerAlterId: string;
   };
 }
 
@@ -74,21 +84,25 @@ export const initialUserAuthState: UserAuthState = {
     ipAddress: undefined,
     port: undefined,
     startDate: undefined,
+    productStartDate: undefined,
+    voucherProductStartDate: undefined,
+    customerStartDate: undefined,
     voucherStartDate: undefined,
+    voucherCustomerStartDate: undefined,
     salesOrderDate: undefined,
     folderPath: undefined,
     salesFolderPath: undefined,
     syncType: 'Manual Sync',
-    frequency: 1,
+    frequency: undefined,
     selectedErpType: undefined,
     mappingCompleted: false,
-    scheduler: {
-      type: undefined,
-      frequenncy: undefined,
-    },
     batchSize: 5000,
     isSyncMaster: true,
-    isSyncVoucher: true,
+    isProductMaster: false,
+    isVoucherProductMaster: false,
+    isCustomerMaster: false,
+    isVoucherCustomerMaster: false,
+    isSyncVoucher: false,
     isSyncCustomer: false,
     isSyncProducts: false,
     isSyncPriceList: false,
@@ -97,6 +111,12 @@ export const initialUserAuthState: UserAuthState = {
     isAll: false,
     isSalesOrder: false,
     latestAuditLogDate: undefined,
+
+    customerAlterId: '0',
+    productAlterId: '0',
+    voucherProductAlterID: '0',
+    voucherAlterId: '0',
+    voucherCustomerAlterId: '0',
   },
 };
 

@@ -1,4 +1,4 @@
-import { CategoryChildren } from '@zonofi/seller-rtk-store';
+import { CategoryTreeItem } from '@zonofi/seller-rtk-store';
 import { AddProductCategory, IAddProduct } from './add-product-context';
 
 /*
@@ -6,11 +6,9 @@ import { AddProductCategory, IAddProduct } from './add-product-context';
   */
 const getFilePathWithExt = (filePath: string, mimeType: string) => {
   const fileName = filePath.split('/')?.at(-1);
-  let ext = fileName?.split('.')?.[1];
-  if (ext) return fileName;
-
-  ext = mimeType.split('/').at(-1);
-  return `${fileName}.${ext}`;
+  const name = fileName?.split('.')?.[0];
+  const ext = mimeType.split('/').at(-1);
+  return `${name}.${ext}`;
 };
 
 /*
@@ -43,7 +41,7 @@ const getValidateProductPayload = (
  * @returns {AddProductCategory[]} -  selected categories,
  */
 export const modifiedCategoryPayload = (
-  categoryInput: CategoryChildren | undefined
+  categoryInput: CategoryTreeItem | undefined
 ): AddProductCategory[] => {
   const categoryOutput: AddProductCategory[] = [];
   if (categoryInput) {
@@ -53,7 +51,7 @@ export const modifiedCategoryPayload = (
 };
 
 const recurseCategory = (
-  categoryInput: CategoryChildren,
+  categoryInput: CategoryTreeItem,
   categoryOutput: AddProductCategory[]
 ) => {
   if (categoryInput.children.length) {

@@ -122,50 +122,53 @@ export const tripSlice = createSlice({
           }
           return;
         }
-        const foundTodayHistory = action.payload.records.find(
-          (history) => history?.date === moment().format('YYYY-MM-DD')
-        );
 
-        if (foundTodayHistory) {
-          const clonedTodayHistory = cloneDeep(foundTodayHistory);
-          // sort so that latest clockin time will come first
-          const clockInSorted = clonedTodayHistory?.dayActivity?.sort((a, b) =>
-            moment(b.clockIn).diff(moment(a.clockIn))
+        if (action.meta.arg.originalArgs.isToday) {
+          const foundTodayHistory = action.payload.records.find(
+            (history) => history?.date === moment().format('YYYY-MM-DD')
           );
-          // agar h to take first one;
-          const latestTripData = clockInSorted?.[0];
-          const clockIn = latestTripData?.clockIn;
-          const lastClockIn = clockInSorted?.at(-1)?.clockIn;
-          const clockOut = latestTripData?.clockOut;
-          const tripId = latestTripData?.tripId;
 
-          tripSlice.caseReducers.updateOngoingTrip(state, {
-            ...action,
-            payload: { tripId: isNull(clockOut) ? tripId : null },
-          });
+          if (foundTodayHistory) {
+            const clonedTodayHistory = cloneDeep(foundTodayHistory);
+            // sort so that latest clockin time will come first
+            const clockInSorted = clonedTodayHistory?.dayActivity?.sort(
+              (a, b) => moment(b.clockIn).diff(moment(a.clockIn))
+            );
+            // agar h to take first one;
+            const latestTripData = clockInSorted?.[0];
+            const clockIn = latestTripData?.clockIn;
+            const lastClockIn = clockInSorted?.at(-1)?.clockIn;
+            const clockOut = latestTripData?.clockOut;
+            const tripId = latestTripData?.tripId;
 
-          const totalWorkingHours = clonedTodayHistory?.totalWorkingHours || {
-            hours: 0,
-            minutes: 0,
-          };
+            tripSlice.caseReducers.updateOngoingTrip(state, {
+              ...action,
+              payload: { tripId: isNull(clockOut) ? tripId : null },
+            });
 
-          const payload: ClockInData = {
-            lastClockIn,
-            clockIn,
-            clockOut,
-            totalWorkingHours,
-          };
+            const totalWorkingHours = clonedTodayHistory?.totalWorkingHours || {
+              hours: 0,
+              minutes: 0,
+            };
 
-          const updatedAction = {
-            ...action,
-            payload,
-          };
-          tripSlice.caseReducers.updateTodayClockInData(state, updatedAction);
-        } else {
-          tripSlice.caseReducers.updateOngoingTrip(state, {
-            ...action,
-            payload: { tripId: null, visitId: null, stock: [] },
-          });
+            const payload: ClockInData = {
+              lastClockIn,
+              clockIn,
+              clockOut,
+              totalWorkingHours,
+            };
+
+            const updatedAction = {
+              ...action,
+              payload,
+            };
+            tripSlice.caseReducers.updateTodayClockInData(state, updatedAction);
+          } else {
+            tripSlice.caseReducers.updateOngoingTrip(state, {
+              ...action,
+              payload: { tripId: null, visitId: null, stock: [] },
+            });
+          }
         }
       }
     );
@@ -182,30 +185,33 @@ export const tripSlice = createSlice({
     builder.addMatcher(
       tripApi.endpoints.tripCheckInHistory.matchFulfilled,
       (state, action) => {
-        const startDate = action.meta.arg.originalArgs.startDate;
-        const endDate = action.meta.arg.originalArgs.endDate;
         const isActive = action.meta.arg.originalArgs.isActive;
         const visits = action.payload.visits;
 
-        if (
-          isActive &&
-          startDate === endDate &&
-          startDate === moment().format('YYYY-MM-DD') &&
-          visits.length
-        ) {
-          const activeVisit = visits[0];
-          const customerDetails = activeVisit?.customerDetails;
-          tripSlice.caseReducers.updateOngoingTrip(state, {
-            ...action,
-            payload: {
-              visitId: activeVisit?.id || null,
-              tripId: activeVisit?.tripId || null,
-              activeCustomer: {
-                id: customerDetails.id,
-                name: customerDetails?.companyName,
+        if (isActive) {
+          if (visits?.length) {
+            const activeVisit = visits[0];
+            const customerDetails = activeVisit?.customerDetails;
+            tripSlice.caseReducers.updateOngoingTrip(state, {
+              ...action,
+              payload: {
+                visitId: activeVisit?.id || null,
+                tripId: activeVisit?.tripId || null,
+                activeCustomer: {
+                  id: customerDetails.id,
+                  name: customerDetails?.companyName,
+                },
               },
-            },
-          });
+            });
+          } else {
+            tripSlice.caseReducers.updateOngoingTrip(state, {
+              ...action,
+              payload: {
+                visitId: null,
+                activeCustomer: undefined,
+              },
+            });
+          }
         }
       }
     );

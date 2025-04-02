@@ -39,7 +39,7 @@ export const Synchistory: React.FC = () => {
     config,
     isSyncing,
     syncNow,
-    SyncOrder
+    SyncOrderCustom
   } = useSyncHistory();
 
   return (
@@ -88,7 +88,7 @@ export const Synchistory: React.FC = () => {
                 <span className="pipeline">|</span>
               </li>
               <li>
-                <a href="/">
+                <a>
                   <span className={isOnline ? 'onlineicon' : 'offlineicon'}>
                     <img
                       src={isOnline ? ZO_SVGS.Vector : ZO_SVGS.Disconnected}
@@ -170,7 +170,7 @@ export const Synchistory: React.FC = () => {
             {selectedErpType === 'CUSTOM' && (
               <button
                 className="sync-now-btn"
-                onClick={SyncOrder}
+                onClick={() => SyncOrderCustom(true)}
                 type="button"
                 title={
                   isSyncing

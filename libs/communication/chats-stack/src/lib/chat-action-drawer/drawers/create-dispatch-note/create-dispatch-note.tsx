@@ -79,6 +79,7 @@ const CreateDispatchNote = () => {
   };
 
   const onChange = (key: string, val: any) => {
+    console.log('key: this is test ', key, val);
     setDispatchNoteData((prevState) => {
       return {
         ...prevState,

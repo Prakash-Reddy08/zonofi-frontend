@@ -7,6 +7,7 @@ import {
   CatalogRecentPurchase,
   CatalogRecentSearch,
   Categories,
+  NestedCategories,
 } from '@zonofi/zono-money-whatsapp-stack';
 import { useCatalogScreen } from './hooks/useCatalogScreen';
 import { LoadingSpinner, SVGS } from '@zonofi/zono-money-design-system';
@@ -28,25 +29,15 @@ export const CatalogScreen: React.FC = () => {
     setSearchKey,
     getName,
     categories,
-    setCategories,
-    selectedCategories,
     setSelectedCategories,
-    onClickCategory,
     productsList,
-    setProductsList,
     onScroll,
     pageNo,
     error,
     lastItemRef,
-    campaignId,
     getCampaignDetailsResponse,
-    addToCartAPIResponse,
-    editOrderResponse,
     listProductsAPIResponse,
     isCatalogueLoading,
-    pricelistDetailsAPIResponse,
-    showToastError,
-    setShowToastError,
     orderSummary,
     onSuccess,
     onIncrement,
@@ -54,7 +45,6 @@ export const CatalogScreen: React.FC = () => {
     onAddToCart,
     onDelete,
     onOpenMediaSearch,
-    noProductsFound,
     fromSource,
     backToCart,
     onChangeQuantity,
@@ -65,7 +55,6 @@ export const CatalogScreen: React.FC = () => {
     isEmpty,
     toggleCatalogView,
     isCatalogueViewToggleDisabled,
-    isProductOrCampaignLoading,
     catalogueView,
   } = useCatalogScreen();
 
@@ -93,18 +82,11 @@ export const CatalogScreen: React.FC = () => {
           // headerRef={headerRef}
           showCategory={true}
         />
-        {searchKey?.length <= 0 && categories.length > 0 && (
-          <div>
-            <Categories
-              categories={categories}
-              selectedCategories={selectedCategories}
-              setCategories={setCategories}
-              setSelectedCategories={setSelectedCategories}
-              onClickCategory={onClickCategory}
-              showCategory={true}
-              showSearch={showSearch}
-            />
-          </div>
+        {categories && searchKey?.length <= 0 && (
+          <NestedCategories
+            categories={categories}
+            updateSelectedCategories={setSelectedCategories}
+          />
         )}
       </div>
       {error?.show && (

@@ -1,76 +1,177 @@
 import React from 'react';
 import './bank-details-screen.scss';
-import { BankDetailsHeader } from './components/bank-details/bank-details-header';
-import { BankDetailsBankAccounts } from './components/bank-details/bank-details-bank-accounts';
-import { BankDetailsUpiIds } from './components/bank-details/bank-details-upi-ids';
 import { useBankDetailsScreen } from './hooks/use-bank-details-screen';
-import { AddBankAccountDrawer } from './components/add-bank-account-drawer/add-bank-account-drawer';
-import { AddUpiIdDrawer } from './components/add-upi-id-drawer/add-upi-id-drawer';
 import { ZoToast } from '@zonofi/zo-components';
 import { SHARED_SVGS } from '@zonofi/shared';
+import {
+  ActionsMenu,
+  AddBankDetailsDrawer,
+  BankDetailsBankAccounts,
+  BankDetailsScreenHeader,
+  BankDetailsUpiIds,
+  SettingsTag,
+} from '@zonofi/seller-components';
+import { PaymentNotificationtype } from '@zonofi/seller-rtk-store';
 
 export const BankDetailsScreen: React.FC = () => {
   const {
-    dropdownItems,
+    areAccountsBeingFetched,
+    bankHealthMsg,
+    upiHealthMsg,
     onButtonClick,
-    isDropdownOpen,
-    showToastMessage,
-    toastMessage,
-    isAdditionScuccess,
-    addBankAccountDrawerOpen,
-    handleBankDetailsChange,
-    onCloseAddbankAccount,
-    isAddBankAccountAllowed,
-    onAddBankAccountDetails,
-    addBankDetailsData,
-    addBankDetailsErrors,
-    onCloseAddUpiId,
-    onAddUpiIdDetails,
-    handleUpiIdsChange,
-    addUpiIdDrawerOpen,
-    isAddUpiIdAllowed,
-    addUpiIdsData,
-    addUpiIdsErrors,
-    onQRCodeImageUpload,
+    closeDrawer,
+    isDrawerOpen,
+    getAccountsDetails,
+    onDeleteBankAccountClick,
+    onDeleteUpiIdClick,
+    data,
+    cfaData,
     bankAccountsTableColumns,
     upiIdsTableColumns,
+    successToast,
+    setSuccessToast,
+    editDetails,
+    onEditClick,
   } = useBankDetailsScreen();
+
+  const [bankSettings, setBankSettings] =
+    React.useState<PaymentNotificationtype>(null);
+  const [upiSettings, setUpiSettings] =
+    React.useState<PaymentNotificationtype>(null);
+
+  const onOpenDrawer = () => {
+    onButtonClick();
+  };
+
+  const getBankAccountsData = (data: any) => {
+    let newBankSetting: PaymentNotificationtype | null = null;
+
+    const accounts = data?.map((item, index) => {
+      if (item?.paymentNotificationtype) {
+        if (newBankSetting === null) {
+          newBankSetting = item.paymentNotificationtype;
+        } else if (newBankSetting !== item.paymentNotificationtype) {
+          newBankSetting = PaymentNotificationtype.All;
+        }
+      }
+      const cfaLocation = cfaData?.find((cfa: any) => {
+        return cfa?.fulfillmentLocationCode === item?.cfaCode;
+      });
+      return {
+        sNo: index + 1,
+        bankName: item?.bankName,
+        accountNumber: (
+          <SettingsTag
+            paymentNotificationtype={item?.paymentNotificationtype}
+            text={item?.accountNumber}
+          />
+        ),
+        accountHolderName: item?.accountHolderName,
+        ifscCode: item?.ifscCode,
+        cfa: cfaLocation?.supplierName ?? 'All',
+        actions: (
+          <ActionsMenu
+            onEditClick={() => onEditClick(item?.id, 'bankAccount')}
+            onDeleteClick={() => {
+              onDeleteBankAccountClick(item?.id);
+            }}
+          />
+        ),
+      };
+    });
+    setBankSettings(newBankSetting);
+    return accounts;
+  };
+
+  const getUpiIdsData = (data: any) => {
+    let newUpiSetting: PaymentNotificationtype | null = null;
+
+    const accounts = data?.map((item, index) => {
+      if (item?.paymentNotificationtype) {
+        if (newUpiSetting === null) {
+          newUpiSetting = item.paymentNotificationtype;
+        } else if (newUpiSetting !== item.paymentNotificationtype) {
+          newUpiSetting = PaymentNotificationtype.All;
+        }
+      }
+      const cfaLocation = cfaData?.find((cfa: any) => {
+        return cfa?.fulfillmentLocationCode === item?.cfaCode;
+      });
+      return {
+        sNo: index + 1,
+        upiId: item?.upiId,
+        phoneNumber: (
+          <SettingsTag
+            paymentNotificationtype={item?.paymentNotificationtype}
+            text={`+91 ${item?.mobileNo}`}
+          />
+        ),
+        upiHolderName: item?.upiAccountHolderName,
+        cfa: cfaLocation?.supplierName ?? 'All',
+        actions: (
+          <ActionsMenu
+            onEditClick={() => onEditClick(item?.id, 'upiId')}
+            onDeleteClick={() => {
+              onDeleteUpiIdClick(item?.id);
+            }}
+          />
+        ),
+      };
+    });
+    setUpiSettings(newUpiSetting);
+    return accounts;
+  };
+
+  const bankAccountsData = React.useMemo(
+    () => getBankAccountsData(data?.bankAccounts),
+    [data]
+  );
+  const upiIdsData = React.useMemo(
+    () => getUpiIdsData(data?.upiAccounts),
+    [data]
+  );
+
   return (
     <div className="bank-details-screen">
-      <BankDetailsHeader
-        isDropdownOpen={isDropdownOpen}
-        dropdownItems={dropdownItems}
-        onButtonClick={onButtonClick}
+      <BankDetailsScreenHeader
+        onButtonClick={() => {
+          onButtonClick();
+          setSuccessToast({
+            toastMessage: '',
+            isSuccess: false,
+          });
+        }}
       />
       <div className="bank-details-screen-tables">
-        <BankDetailsBankAccounts columns={bankAccountsTableColumns} data={[]} />
-        <BankDetailsUpiIds columns={upiIdsTableColumns} />
+        <BankDetailsBankAccounts
+          columns={bankAccountsTableColumns}
+          data={bankAccountsData || []}
+          areAccountsBeingFetched={areAccountsBeingFetched}
+          bankHealthMsg={bankHealthMsg}
+          bankSettings={bankSettings}
+          onOpenDrawer={onOpenDrawer}
+        />
+        <BankDetailsUpiIds
+          columns={upiIdsTableColumns}
+          data={upiIdsData || []}
+          areAccountsBeingFetched={areAccountsBeingFetched}
+          upiHealthMsg={upiHealthMsg}
+          upiSettings={upiSettings}
+        />
       </div>
-      <AddBankAccountDrawer
-        open={addBankAccountDrawerOpen}
-        closeDrawer={onCloseAddbankAccount}
-        companyName={'Sridhar Enterprises'}
-        onSubmit={onAddBankAccountDetails}
-        isDisabled={!isAddBankAccountAllowed}
-        addBankDetailsData={addBankDetailsData}
-        addBankDetailsErrors={addBankDetailsErrors}
-        handleBankDetailsChange={handleBankDetailsChange}
-      />
-      <AddUpiIdDrawer
-        open={addUpiIdDrawerOpen}
-        closeDrawer={onCloseAddUpiId}
-        companyName={'Sridhar Enterprises'}
-        onSubmit={onAddUpiIdDetails}
-        isDisabled={!isAddUpiIdAllowed}
-        addUpiIdsData={addUpiIdsData}
-        addUpiIdsErrors={addUpiIdsErrors}
-        onQRCodeImageUpload={onQRCodeImageUpload}
-        handleUpiIdsChange={handleUpiIdsChange}
-      />
+      {isDrawerOpen && (
+        <AddBankDetailsDrawer
+          open={isDrawerOpen}
+          closeDrawer={closeDrawer}
+          onSubmit={getAccountsDetails}
+          editDetails={editDetails}
+          setSuccessToast={setSuccessToast}
+        />
+      )}
       <ZoToast
-        displayToast={showToastMessage}
-        toastMessage={toastMessage}
-        startAdornment={isAdditionScuccess ? <SHARED_SVGS.VerificationSuccess /> : <SHARED_SVGS.RejectCross />}
+        displayToast={successToast.isSuccess}
+        toastMessage={successToast.toastMessage}
+        startAdornment={<SHARED_SVGS.VerificationSuccess />}
       />
     </div>
   );

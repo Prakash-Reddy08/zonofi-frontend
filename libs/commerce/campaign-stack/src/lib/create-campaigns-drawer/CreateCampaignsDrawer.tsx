@@ -37,7 +37,7 @@ interface CreateCampaignDrawerProps {
   setIsDetailsUpdated?: React.Dispatch<React.SetStateAction<boolean>>;
   setActionType?: React.Dispatch<React.SetStateAction<CampaignActionType>>;
   setIsScheduled?: React.Dispatch<React.SetStateAction<boolean>>;
-  customerRefresh?:  () => void;
+  customerRefresh?: () => void;
   productRefresh?: () => void;
 }
 export interface CampaignDataProps {
@@ -70,6 +70,14 @@ export interface CampaignDataProps {
   startTime?: any;
   endTime?: any;
   totalCustomers?: number;
+  buttons?: string[];
+  headerDetails?: {
+    campaignHeaderFormat: string;
+    headerText: string;
+    dataUrl: any;
+  };
+  footerText?: string;
+  isfooterIncludes?: boolean;
   productList?: {
     imgUrl: string;
     messages: { id: string; value: string }[];
@@ -168,6 +176,12 @@ export const CreateCampaignDrawer: React.FC<CreateCampaignDrawerProps> = ({
               goBack={() => {
                 setActionType &&
                   setActionType(CampaignActionType.CREATE_CAMPAIGN);
+                setFileData({
+                  uri: '',
+                  type: '',
+                  data: '',
+                });
+                setFileUploaded(false)
               }}
             />
           ) : (
@@ -232,6 +246,7 @@ export const CreateCampaignDrawer: React.FC<CreateCampaignDrawerProps> = ({
                   }
                 }}
                 onChange={onChange}
+                setCampaignData={setCampaignData}
               />
             </>
           )}
@@ -273,7 +288,8 @@ export const CreateCampaignDrawer: React.FC<CreateCampaignDrawerProps> = ({
         open={warningModal}
         onClose={() => setWarningModal(false)}
         heading={
-          actionType === CampaignActionType.CREATE_CAMPAIGN
+          actionType === CampaignActionType.CREATE_CAMPAIGN ||
+          actionType === CampaignActionType.TEMPLATE_VIEW
             ? 'Discard Creating Campaign'
             : actionType === CampaignActionType.CAMPAIGN_EDIT
             ? 'Discard Campaign Edit'

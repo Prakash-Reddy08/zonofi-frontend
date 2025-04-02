@@ -3,13 +3,11 @@ import {
   ListFilterKeys,
   MobileSiftScreen,
   dispatch,
-  getMobileAppliedFilterByScreen,
   getSelectedPrincipalAccount,
   updateSelectedTransactionType,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import {
-  DEFAULT_DATE_RANGE_MAP,
   FilterSelectionItemOptions,
   LedgerScreenModalGroup,
   LedgerSummary,
@@ -25,7 +23,7 @@ import {
   colors,
   globalStyles,
 } from '@zonofi/zono-app';
-import React, { useCallback, useMemo, useState } from 'react';
+import React, { useCallback, useState } from 'react';
 import { SafeAreaView, View } from 'react-native';
 
 export const LedgerScreen: React.FC<
@@ -40,15 +38,7 @@ export const LedgerScreen: React.FC<
 
   const [menuOptions, setMenuOptions] = useState(false);
   const selectedPrincipalAccount = useAppSelector(getSelectedPrincipalAccount);
-  const appliedFilters = useAppSelector(
-    getMobileAppliedFilterByScreen(MobileSiftScreen.LEDGER)
-  );
-  const dateRange = useMemo(
-    () =>
-      appliedFilters?.dateRange ||
-      DEFAULT_DATE_RANGE_MAP[MobileSiftScreen.LEDGER],
-    [appliedFilters?.dateRange]
-  );
+
   const moreOptionActionItems = [
     {
       text: Strings.DOWNLOAD,
@@ -104,9 +94,8 @@ export const LedgerScreen: React.FC<
         screen={MobileSiftScreen.LEDGER}
         chipfilterKey={ListFilterKeys.LedgerTransaction}
       />
-      <LedgerView containerStyle={globalStyles.pH12} dateRange={dateRange} />
+      <LedgerView containerStyle={globalStyles.pH12} />
       <LedgerScreenModalGroup ref={ref} />
-
       <MoreOptionTootlip
         showToolTip={menuOptions}
         onClose={() => {

@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { Suspense, useEffect } from 'react';
 import { View, StatusBar, ScrollView, RefreshControl } from 'react-native';
 import {
   getUserData,
@@ -9,9 +9,11 @@ import {
   useLazyGetConfigDetailsQuery,
   getNotifyOrderStatus,
   getActiveVisitId,
+  useLazyGetDivisionsQuery,
   useLazyGetAllLocationsQuery,
   dispatch,
   updateHasDefaultCfas,
+  updateHasDefaultdivision,
 } from '@zonofi/seller-rtk-store';
 import {
   colors,
@@ -25,14 +27,17 @@ import {
   DateRangeInString,
   useBackPressExitApp,
   CheckoutToast,
+  HomeScreenLoader,
+  InviteUserType,
+  BottomNavigationStackNavProps,
 } from '@zonofi/zono-app';
 import moment from 'moment';
-import { SalesHome } from './sales-home';
-import { SellerHome } from './seller-home';
 import { DistributorHome } from './distributor-home';
 import { DrawerActions } from '@react-navigation/native';
 import { registerTranslation, en } from 'react-native-paper-dates';
-import { BottomNavigationStackNavProps } from '../../../navigation';
+
+const SellerHome = React.lazy(() => import('./seller-home'));
+const SalesHome = React.lazy(() => import('./sales-home'));
 
 const INITIAL_DATERANGE: DateRangeInDate = {
   startDate: moment().subtract(7, 'days').toDate(),
@@ -52,8 +57,47 @@ export const HomeScreen: React.FC<
 
   const [fetchCFAsLoaction, fetchCFAsLoactionResponse] =
     useLazyGetAllLocationsQuery();
+  const [divisionsAPI, divisionsAPIResponse] = useLazyGetDivisionsQuery();
+
+  useEffect(() => {
+    if (workspaceId) {
+      fetchCFAsLoaction({
+        workspaceId: workspaceId as string,
+        isNoCache: true,
+      });
+      divisionsAPI({ workspaceId: workspaceId as string, isNoCache: true });
+    }
+  }, []);
+
+  // Handle CFA and Division Data
+  useEffect(() => {
+    if (
+      fetchCFAsLoactionResponse.isSuccess &&
+      !fetchCFAsLoactionResponse.isFetching &&
+      fetchCFAsLoactionResponse.data?.cfas
+    ) {
+      const hasDefaultCfas =
+        fetchCFAsLoactionResponse.data?.cfas.some(
+          (item) => item.isDefault === true
+        ) ?? false;
+      dispatch(updateHasDefaultCfas(hasDefaultCfas));
+    }
+    
+    if (
+      divisionsAPIResponse.isSuccess &&
+      !divisionsAPIResponse.isFetching &&
+      divisionsAPIResponse.data?.divisions
+    ) {
+      const hasDefaultDivision =
+        divisionsAPIResponse.data?.divisions.some(
+          (item) => item.isDefault === true
+        ) ?? false;
+      dispatch(updateHasDefaultdivision(hasDefaultDivision));
+    }
+  }, [fetchCFAsLoactionResponse, divisionsAPIResponse]);
+
   const [fetchConfigDetails] = useLazyGetConfigDetailsQuery();
-  const isBuyer = loggedInUserType === 'distributor';
+  const isBuyer = loggedInUserType === InviteUserType.DISTRIBUTOR;
   const activeVisitId = useAppSelector(getActiveVisitId);
   const { headerText, subHeaderText } = useGetHeaderText();
   const [refreshing, setRefreshing] = React.useState(false);
@@ -115,26 +159,6 @@ export const HomeScreen: React.FC<
     }
   }, [userData]);
 
-  React.useEffect(() => {
-    fetchCFAsLoaction({
-      workspaceId: workspaceId as string,
-      isNoCache: true,
-    });
-  }, [workspaceId]);
-
-  React.useEffect(() => {
-    if (
-      fetchCFAsLoactionResponse.isSuccess &&
-      fetchCFAsLoactionResponse.data?.cfas
-    ) {
-      const cfasDivisionData = fetchCFAsLoactionResponse.data?.cfas;
-      const hasDefaultCfas = cfasDivisionData.some(
-        (item) => item.isDefault === true
-      );
-      dispatch(updateHasDefaultCfas(hasDefaultCfas));
-    }
-  }, [fetchCFAsLoactionResponse]);
-
   return (
     <View
       style={[
@@ -163,8 +187,6 @@ export const HomeScreen: React.FC<
           { backgroundColor: colors['lightTheme'].homeScreen.backgroundColor },
         ]}
         contentContainerStyle={[globalStyles.gap16]}
-        keyboardDismissMode="on-drag"
-        keyboardShouldPersistTaps="handled"
         contentInsetAdjustmentBehavior="always"
         refreshControl={
           <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
@@ -202,7 +224,21 @@ interface HomeScreenContentsProps {
 const HomeScreenContents: React.FC<HomeScreenContentsProps> = (props) => {
   const loggedInUserType = useGetLoggedInUserType();
 
-  if (loggedInUserType === 'distributor') return <DistributorHome />;
-  if (loggedInUserType === 'sales') return <SalesHome {...props} />;
-  return <SellerHome {...props} />;
+  if (loggedInUserType === InviteUserType.DISTRIBUTOR) {
+    return <DistributorHome />;
+  }
+
+  if (loggedInUserType === InviteUserType.SALES_LOWER) {
+    return (
+      <Suspense fallback={<HomeScreenLoader />}>
+        <SalesHome {...props} />
+      </Suspense>
+    );
+  }
+
+  return (
+    <Suspense fallback={<HomeScreenLoader />}>
+      <SellerHome {...props} />
+    </Suspense>
+  );
 };
