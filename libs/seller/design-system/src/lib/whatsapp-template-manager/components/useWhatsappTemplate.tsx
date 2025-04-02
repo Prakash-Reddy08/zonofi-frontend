@@ -192,7 +192,10 @@ export const useWhatsappTemplate = () => {
         sellerWorkSpaceId: workspaceId,
         pageNo: pageNo,
         pageSize: pageSize,
-        ...(filters && { filters: filters }),
+        ...(filters &&
+          (filters?.category.length > 0 ||
+            filters?.language?.length > 0 ||
+            filters?.status?.length > 0) && { filters: filters, pageNo: 1 }),
       },
     });
     // setTableData(getRowData());
@@ -523,16 +526,14 @@ export const useWhatsappTemplate = () => {
             <div
               className="primary-font-semibold"
               style={{
-                width: 'auto',
+                width: '200px',
                 display: 'flex',
-                justifyContent: 'center',
+                maxHeight: '80.63px',
                 textAlign: 'center',
                 padding: '2px',
-                overflowY: 'hidden',
                 alignItems: 'center',
                 boxSizing: 'border-box',
-                textWrap: 'wrap',
-                overflowWrap: 'break-word',
+                overflow: 'hidden',
               }}
             >
               <GetString
@@ -546,8 +547,12 @@ export const useWhatsappTemplate = () => {
                 className="primary-font-semibold"
                 fontSize="16px"
                 style={{
-                  width: '100%',
+                  width: '200px',
                   lineHeight: '22px',
+                  overflowWrap: 'normal',
+                  overflow: 'hidden',
+                  whiteSpace: 'no-wrap',
+                  textOverflow: 'ellipsis',
                 }}
               />
             </div>
