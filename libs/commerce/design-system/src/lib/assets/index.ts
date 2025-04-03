@@ -164,6 +164,7 @@ import { ReactComponent as BlockSvg } from './svgs/block.svg';
 import { ReactComponent as CheckTick } from './svgs/check-tick.svg';
 import { ReactComponent as BlockWhiteSvg } from './svgs/block-white.svg';
 import CheckboxDisabled from './svgs/checkbox-disabled.svg';
+import CheckboxDisabledNew from './svgs/checkbox-disabledNew.svg';
 import { ReactComponent as TickDoneCheck } from './svgs/tick-done-check.svg';
 import { ReactComponent as CloseIconBlack } from './svgs/close.svg';
 import Invoice from './svgs/invoice.svg';
@@ -326,6 +327,7 @@ export const SVGS = {
   DropdownUpArrowNew,
   CheckTick,
   CheckboxDisabled,
+  CheckboxDisabledNew,
   BlockWhiteSvg,
   TickDoneCheck,
   CloseIconBlack,

@@ -521,10 +521,9 @@ export const ProductsList: React.FC<ProductsListProps> = ({
                   source={{
                     uri:
                       enableProducts && product.enabled
-                        ? SVGS.CheckBoxGrey
+                        ? SVGS.CheckboxDisabledNew
                         : disableProducts && !product.enabled
-                        // ? SVGS.CheckboxDisabled
-                        ? SVGS.CheckBoxGrey
+                        ? SVGS.CheckboxDisabledNew
                         : categoryActionType === 'remove' &&
                           product?.categories?.length === 0
                         ? SVGS.CheckBoxGrey
