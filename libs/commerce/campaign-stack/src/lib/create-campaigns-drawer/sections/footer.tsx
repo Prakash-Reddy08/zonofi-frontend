@@ -8,6 +8,7 @@ import { CustomerAddDrawer } from '@zonofi/commerce-customers-stack';
 import { CampaignActionType, EditLineData } from '@zonofi/seller-rtk-store';
 import { fileData } from '../hooks/useCreateCampaign';
 import _ from 'lodash';
+import { globalStyles } from '@zonofi/shared';
 
 interface CampaignFooterProps {
   campaignData: CampaignDataProps;
@@ -139,40 +140,67 @@ export const CampaignFooter: React.FC<CampaignFooterProps> = ({
       <div className="create-campaign-drawer-footer">
         {getLeftContent()}
         {actionType === CampaignActionType.CREATE_CAMPAIGN ? (
-          <DualButton
-            primary={{
-              text:
-                currentStep === 'Details'
-                  ? 'Select Products'
-                  : currentStep === 'Products'
-                  ? 'Continue to select Customers'
-                  : currentStep === 'Customers'
-                  ? 'Go to Preview'
-                  : currentStep === 'Preview'
-                  ? _.isEmpty(campaignData.startDate)
-                    ? 'Publish Now'
-                    : 'Save & Schedule'
-                  : 'Publish Now',
-              onClick: () => {
-                if (currentStep === 'Details' || currentStep === 'Products') {
-                  onClickPublish(false);
-                  onClick();
-                } else if (currentStep === 'Preview') {
-                  onClickPublish(
-                    _.isEmpty(campaignData.startDate) ? true : false
-                  );
-                } else {
-                  onClick();
-                }
-              },
-              font: 'semibold',
-              borderRadius: '4px',
-              disabled: !getPrimaryButtonStatus(),
-              backgroundColor: !getPrimaryButtonStatus() ? '#7EC8F1' : '#32A7E8',
+          <div
+            style={{
+              ...globalStyles.displayFlex,
+              ...globalStyles.flexRowAlCenter,
             }}
-            showArrow={currentStep === 'Preview' ? false : true}
-            secondary={undefined}
-          />
+          >
+            <DualButton
+              primary={{
+                text:
+                  currentStep === 'Details'
+                    ? 'Select Products'
+                    : currentStep === 'Products'
+                    ? 'Continue to select Customers'
+                    : currentStep === 'Customers'
+                    ? 'Go to Preview'
+                    : currentStep === 'Preview'
+                    ? _.isEmpty(campaignData.startDate)
+                      ? 'Publish Now'
+                      : 'Save & Schedule'
+                    : 'Publish Now',
+                onClick: () => {
+                  if (currentStep === 'Details' || currentStep === 'Products') {
+                    onClickPublish(false);
+                    onClick();
+                  } else if (currentStep === 'Preview') {
+                    onClickPublish(
+                      _.isEmpty(campaignData.startDate) ? true : false
+                    );
+                  } else {
+                    onClick();
+                  }
+                },
+                font: 'semibold',
+                borderRadius: '4px',
+                disabled: !getPrimaryButtonStatus(),
+                backgroundColor: !getPrimaryButtonStatus()
+                  ? '#7EC8F1'
+                  : '#32A7E8',
+              }}
+              showArrow={currentStep === 'Preview' ? false : true}
+              secondary={undefined}
+            />
+            {currentStep === 'Products' && (
+              <DualButton
+                primary={{
+                  text: 'Skip',
+                  onClick: () => {
+                    onClick();
+                  },
+                  disabled: false,
+                  backgroundColor: '#32A7E8',
+                  borderRadius: '4px',
+                  font: 'semibold',
+                }}
+                buttonStyles={{
+                  height: 55,
+                  ...globalStyles.mL16
+                }}
+              />
+            )}
+          </div>
         ) : actionType === CampaignActionType.CUSTOMER_EDIT ? (
           <DualButton
             primary={{
