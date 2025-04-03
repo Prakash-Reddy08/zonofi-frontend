@@ -6,20 +6,31 @@ import {
   ColumnConfig,
   ColumnKey,
   useGetLoggedInUserType,
+  ListErpUploadsResponseRecord,
+  ListErpUploadsResponse,
+  ListErpUploadsStatus,
 } from '@zonofi/seller-rtk-store';
 import { OrderDownloadButton } from './order-download-button';
 import { OrderTag } from '../order-tag/order-tag';
-import { AllInclusiveTable, SHARED_SVGS, CustomSvg } from '@zonofi/shared';
-import React, { Dispatch, SetStateAction, useState } from 'react';
+import {
+  AllInclusiveTable,
+  SHARED_SVGS,
+  CustomSvg,
+  ThemeContext,
+  ALL_ROUTES,
+} from '@zonofi/shared';
+import React, { Dispatch, SetStateAction, useContext, useState } from 'react';
 import './styles.css';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import { SVGS } from '@zonofi/commerce-design-system';
 import moment from 'moment';
-import _ from 'lodash';
+import _, { isNull } from 'lodash';
 import { TouchableOpacity } from 'react-native';
 import { downloadOrder } from './download-order';
 import { OrderStatusTags } from '@zonofi/commerce-common';
 import { getFormattedAmount } from '@zonofi/common';
+import { importedOrderConfig } from './importedTabColumnConfig';
+import { useNavigate } from 'react-router-dom';
 
 export interface OrdersListProps {
   data: OrderData[];
@@ -36,6 +47,8 @@ export interface OrdersListProps {
     importSource?: string,
     poFileId?: string
   ) => void;
+  selectedTab?: number;
+  listErpOrdersData?: ListErpUploadsResponse;
 }
 
 export const OrdersList: React.FC<OrdersListProps> = ({
@@ -48,9 +61,13 @@ export const OrdersList: React.FC<OrdersListProps> = ({
   columnConfig,
   handleNavigate,
   fetchOrderRes,
+  selectedTab,
+  listErpOrdersData,
 }) => {
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const selectedCustomer = useAppSelector(getSelectedCustomerDetails);
+  const navigate = useNavigate();
+  const { theme } = useContext(ThemeContext);
   const [activeOrder, setActiveorder] = useState(null);
   const loggedInUserType = useGetLoggedInUserType();
   const checkbox = loggedInUserType === 'principal';
@@ -245,6 +262,169 @@ export const OrdersList: React.FC<OrdersListProps> = ({
     });
   };
 
+  const getStatusTag = (status: ListErpUploadsStatus) => {
+    switch (status) {
+      case ListErpUploadsStatus.COLUMN_MAPPING_NOT_FOUND:
+        return (
+          <span
+            style={{
+              padding: '4px 7px',
+              backgroundColor: '#5100C61A',
+              borderRadius: 4,
+              color: '#5100C6',
+              fontSize: 10,
+              ...theme.fontConfig.medium,
+            }}
+          >
+            COLUMN MAPPING NOT FOUND
+          </span>
+        );
+      case ListErpUploadsStatus.COLUMN_MAPPING_FOUND:
+        return (
+          <span
+            style={{
+              padding: '4px 7px',
+              backgroundColor: '#4F9E521A',
+              borderRadius: 4,
+              color: '#4F9E52',
+              fontSize: 10,
+              ...theme.fontConfig.medium,
+            }}
+          >
+            COLUMN MAPPING FOUND
+          </span>
+        );
+      case ListErpUploadsStatus.PREPARING:
+        return (
+          <span
+            style={{
+              padding: '4px 7px',
+              backgroundColor: '#5100C61A',
+              borderRadius: 4,
+              color: '#5100C6',
+              fontSize: 10,
+              ...theme.fontConfig.medium,
+            }}
+          >
+            PREPARING
+          </span>
+        );
+      case ListErpUploadsStatus.CONFIRMED:
+        return (
+          <span
+            style={{
+              padding: '4px 7px',
+              backgroundColor: '#5100C61A',
+              borderRadius: 4,
+              color: '#5100C6',
+              fontSize: 10,
+              ...theme.fontConfig.medium,
+            }}
+          >
+            CONFIRMED
+          </span>
+        );
+      case ListErpUploadsStatus.PROCESSING:
+        return (
+          <span
+            style={{
+              padding: '4px 7px',
+              backgroundColor: '#5100C61A',
+              borderRadius: 4,
+              color: '#5100C6',
+              fontSize: 10,
+              ...theme.fontConfig.medium,
+            }}
+          >
+            PROCESSING
+          </span>
+        );
+      case ListErpUploadsStatus.READY_TO_PROCESS:
+        return (
+          <span
+            style={{
+              padding: '4px 7px',
+              backgroundColor: '#4F9E521A',
+              borderRadius: 4,
+              color: '#4F9E52',
+              fontSize: 10,
+              ...theme.fontConfig.medium,
+            }}
+          >
+            READY TO PROCESS
+          </span>
+        );
+      case ListErpUploadsStatus.COMPLETED:
+        return (
+          <span
+            style={{
+              padding: '4px 7px',
+              backgroundColor: '#4F9E521A',
+              borderRadius: 4,
+              color: '#4F9E52',
+              fontSize: 10,
+              ...theme.fontConfig.medium,
+            }}
+          >
+            COMPLETED
+          </span>
+        );
+      case ListErpUploadsStatus.FAILED:
+        return (
+          <span
+            style={{
+              padding: '4px 7px',
+              backgroundColor: '#c936311a',
+              borderRadius: 4,
+              color: '#c93631',
+              fontSize: 10,
+              ...theme.fontConfig.medium,
+            }}
+          >
+            FAILED
+          </span>
+        );
+      default:
+        return <>-</>;
+    }
+  };
+  const getImportedOrderCellDataMap = (
+    data: ListErpUploadsResponseRecord[]
+  ) => {
+    return data.map((item, index) => {
+      let isActive = true;
+      if (
+        (!isNull(item?.status) &&
+          item?.status === ListErpUploadsStatus.PREPARING) ||
+        item?.status === ListErpUploadsStatus.COLUMN_MAPPING_FOUND ||
+        item?.status === ListErpUploadsStatus.EMPTY
+      ) {
+        isActive = false;
+      }
+      const columnMappingFailed =
+        item?.status === ListErpUploadsStatus.COLUMN_MAPPING_NOT_FOUND &&
+        !isNull(item?.status);
+      return {
+        sNo: (listErpOrdersData?.startRecord || 0) + index,
+        fileName: {
+          title: item?.fileName ? item?.fileName : '<Not Available>',
+          isHyperLink: isActive || columnMappingFailed ? true : false,
+          navigate: () => {
+            navigate(
+              `${ALL_ROUTES.ERP_ORDER_UPLOAD_BATCH_DETAILS.path}?batchId=${item?.id}`
+            );
+          },
+        },
+        uploadedDate: moment(item?.createdAt).format('DD/MM/YYYY,  hh:mm a'),
+        noOfCustomers: '-',
+        noOfRecords: item?.totalRecords || '-',
+        process: item?.processedRecords || '-',
+        notProcessed: item?.notProcessedRecords || '-',
+        failed: item?.failedRecords || '-',
+        status: item?.status ? getStatusTag(item?.status) : '-',
+      };
+    });
+  };
   const getStatus = (status: string) => {
     switch (status?.toUpperCase()) {
       case 'SUBMITTEDBYCUSTOMER':
@@ -259,7 +439,7 @@ export const OrdersList: React.FC<OrdersListProps> = ({
   };
 
   const columnsPrincipal = useReactTableCell(
-    columnConfig,
+    selectedTab === 3 ? importedOrderConfig : columnConfig,
     setSortBy,
     sortDirection,
     setSortDirection,
@@ -269,7 +449,7 @@ export const OrdersList: React.FC<OrdersListProps> = ({
   );
 
   const columnDistributor = useReactTableCell(
-    columnConfig,
+    selectedTab === 3 ? importedOrderConfig : columnConfig,
     setSortBy,
     sortDirection,
     setSortDirection,
@@ -284,7 +464,11 @@ export const OrdersList: React.FC<OrdersListProps> = ({
     <AllInclusiveTable
       wrapperClassName="fixActionColumn"
       columns={columns}
-      data={getRowCellDataMap(data ?? [])}
+      data={
+        selectedTab === 3
+          ? getImportedOrderCellDataMap(listErpOrdersData?.records ?? [])
+          : getRowCellDataMap(data ?? [])
+      }
       minHeight={'76vh'}
       maxHeight={'76vh'}
     />

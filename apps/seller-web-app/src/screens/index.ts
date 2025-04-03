@@ -37,3 +37,4 @@ export * from './ERPColumnMapping/erp-column-mapping';
 export * from './BankDetails';
 export * from './TemplateEditOrCreate/template-create-or-update';
 export * from './upload-order-flow/upload-order-flow';
+export * from './erp-order-upload-batch-details/erp-order-upload-batch-details';
