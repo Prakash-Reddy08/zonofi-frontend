@@ -18,7 +18,7 @@ import { getConfigValue } from '@zonofi/common';
 import { EmptyView } from '@zonofi/commerce-design-system';
 import { CustomerUploadFooter } from '../sections/upload-footer';
 import './campaign-customers-upload-drawer.scss';
-import { CampaignDataProps } from '../CreateCampaignsDrawer';
+import { CampaignDataProps } from '../CreateCampaigns';
 
 interface CampaignCustomerUploadProps {
   open: boolean;

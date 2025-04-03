@@ -6,7 +6,7 @@ import {
   globalStyles,
   ThemeContext,
 } from '@zonofi/shared';
-import { CampaignDataProps } from '../CreateCampaignsDrawer';
+import { CampaignDataProps } from '../CreateCampaigns';
 import _ from 'lodash';
 import './image-upload-modal-content.scss';
 import Switch from 'react-js-switch';

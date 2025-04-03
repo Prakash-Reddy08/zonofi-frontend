@@ -19,7 +19,7 @@ import {
   CampaignCustomer,
 } from '@zonofi/seller-rtk-store';
 import React, { useEffect, useState } from 'react';
-import { CampaignDataProps } from '../CreateCampaignsDrawer';
+import { CampaignDataProps } from '../CreateCampaigns';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import _ from 'lodash';
 import { Strings, getDocumentAsync, getFileSize } from '@zonofi/shared';
@@ -31,7 +31,6 @@ const steps = ['Details', 'Products', 'Customers', 'Preview'];
 interface CreateCampaignProps {
   actionType: CampaignActionType;
   onClose: () => void;
-  open: boolean;
   setRecentAddedCustomerIds?: (ids: string[]) => void;
   setRecentAddedProductIds?: (ids: string[]) => void;
   setIsDetailsUpdated?: React.Dispatch<React.SetStateAction<boolean>>;
@@ -89,7 +88,6 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
   const {
     onClose,
     actionType,
-    open,
     setRecentAddedCustomerIds,
     setRecentAddedProductIds,
     setIsDetailsUpdated,
@@ -257,7 +255,7 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
       setCurrentStep(steps[1]);
       getProductList();
     }
-  }, [actionType, open]);
+  }, [actionType]);
 
   useEffect(() => {
     if (

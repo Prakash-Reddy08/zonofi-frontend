@@ -6,7 +6,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { GetString } from '@zonofi/zo-components';
 import React, { useContext } from 'react';
-import { CampaignDataProps } from '../CreateCampaignsDrawer';
+import { CampaignDataProps } from '../CreateCampaigns';
 import _ from 'lodash';
 import { fileData } from '../hooks/useCreateCampaign';
 import {

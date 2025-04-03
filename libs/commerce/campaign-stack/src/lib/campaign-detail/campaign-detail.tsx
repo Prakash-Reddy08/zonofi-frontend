@@ -4,7 +4,7 @@ import { CampaignDetailHeader } from './section/header';
 import { CampaignInformation } from './views/campaign-details-info';
 
 import { useCampaignDetail } from './hooks/useCampaignDetail';
-import { CreateCampaignDrawer } from '../create-campaigns-drawer/CreateCampaignsDrawer';
+import { CreateCampaign } from '../create-campaigns/CreateCampaigns';
 import {
   CampaignActionType,
   PublishStatus,
@@ -417,23 +417,24 @@ export const CampaignDetail = () => {
           }
         />
       )}
+      {openCampaignDrawer && (
+        <CreateCampaign
+          onClose={() => {
+            productsdata?.getProductList();
+            customersData?.getCustomerList();
+            setOpenCampaignDrawer(false);
+            getCampaignDetails();
+          }}
+          customerRefresh={() => customersData?.getCustomerList()}
+          productRefresh={() => productsdata?.getProductList()}
+          actionType={actionType}
+          setRecentAddedCustomerIds={setRecentAddedCustomerIds}
+          setRecentAddedProductIds={setRecentAddedProductIds}
+          setIsDetailsUpdated={setIsDetailsUpdated}
+          setIsScheduled={setIsScheduled}
+        />
+      )}
 
-      <CreateCampaignDrawer
-        open={openCampaignDrawer}
-        onClose={() => {
-          productsdata?.getProductList();
-          customersData?.getCustomerList();
-          setOpenCampaignDrawer(false);
-          getCampaignDetails();
-        }}
-        customerRefresh={() => customersData?.getCustomerList()}
-        productRefresh={() => productsdata?.getProductList()}
-        actionType={actionType}
-        setRecentAddedCustomerIds={setRecentAddedCustomerIds}
-        setRecentAddedProductIds={setRecentAddedProductIds}
-        setIsDetailsUpdated={setIsDetailsUpdated}
-        setIsScheduled={setIsScheduled}
-      />
       <WarningModal
         open={warningModal?.open}
         onClose={() => setWarningModal({ ...warningModal, open: false })}
@@ -493,7 +494,7 @@ export const CampaignDetail = () => {
         headingStyle={{ fontSize: 14, color: '#000000', fontWeight: 600 }}
         contentStyle={{ fontSize: 16, fontWeight: 400, color: '#595959' }}
         imageContent={
-          <img src={SHARED_SVGS?.CampaginSuccessSvg} alt="campaginSuccess"  />
+          <img src={SHARED_SVGS?.CampaginSuccessSvg} alt="campaginSuccess" />
         }
       />
       {(customersData?.segmentType || segmentDrawerType) && (

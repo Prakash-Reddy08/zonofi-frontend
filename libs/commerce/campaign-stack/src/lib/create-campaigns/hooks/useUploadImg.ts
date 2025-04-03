@@ -1,6 +1,6 @@
 import { getDocumentAsync, getFileSize } from '@zonofi/shared';
 import { useEffect, useState } from 'react';
-import { CampaignDataProps } from '../CreateCampaignsDrawer';
+import { CampaignDataProps } from '../CreateCampaigns';
 
 interface UploadImageProps {
   campaignData: CampaignDataProps;

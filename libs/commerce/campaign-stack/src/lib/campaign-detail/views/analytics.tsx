@@ -8,9 +8,9 @@ import React, { useContext, useEffect, useState } from 'react';
 import {
   CampaignMobilePreview,
   processText,
-} from '../../create-campaigns-drawer/views';
+} from '../../create-campaigns/views';
 import dayjs from 'dayjs';
-import { CampaignDataProps } from '../../create-campaigns-drawer/CreateCampaignsDrawer';
+import { CampaignDataProps } from '../../create-campaigns/CreateCampaigns';
 import _ from 'lodash';
 import {
   globalStyles,

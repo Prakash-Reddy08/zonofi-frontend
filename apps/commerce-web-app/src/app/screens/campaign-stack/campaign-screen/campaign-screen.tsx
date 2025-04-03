@@ -18,7 +18,7 @@ import {
 } from '@zonofi/shared';
 
 import { useCampaingScreen } from '../hooks/useCampaignScreen';
-import { CreateCampaignDrawer } from '@zonofi/commerce-campaign-stack';
+// import { CreateCampaign } from '@zonofi/commerce-campaign-stack';
 import moment from 'moment';
 import { GetStatus, GetString, KebabMenu } from '@zonofi/zo-components';
 import { EmptyView } from '@zonofi/commerce-design-system';
@@ -208,7 +208,7 @@ export const CampaignScreen: React.FC<{}> = () => {
     }));
   };
 
-  const CreateCampaign = () => {
+  const CreateCampaignModule = () => {
     return (
       <div
         className="campaign-screen-create"
@@ -322,7 +322,7 @@ export const CampaignScreen: React.FC<{}> = () => {
             filter={{}}
             SiftScreenType={SiftScreenEnum.CAMPAIGN_LIST_SCREEN}
             extraJSXElements={
-              isUserPermittedToCreateCampaign ? [<CreateCampaign />] : []
+              isUserPermittedToCreateCampaign ? [<CreateCampaignModule />] : []
             }
           />
           <AppliedSiftFilterView
@@ -367,16 +367,17 @@ export const CampaignScreen: React.FC<{}> = () => {
           </div>
         </div>
       </div>
+      {/* {openDrawer && (
+        <CreateCampaign
+          onClose={() => {
+            setOpenDrawer(false);
+            getAllCampaignList();
+          }}
+          actionType={actionType}
+          setActionType={setActionType}
+        />
+      )} */}
 
-      <CreateCampaignDrawer
-        open={openDrawer}
-        onClose={() => {
-          setOpenDrawer(false);
-          getAllCampaignList();
-        }}
-        actionType={actionType}
-        setActionType={setActionType}
-      />
       <SuccessModal
         open={successModal}
         onClose={() => {
