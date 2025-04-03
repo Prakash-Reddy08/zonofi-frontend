@@ -28,6 +28,8 @@ interface AnimatedTimePickerProps {
   labeltextColor?: ColorValue;
   labelTextStyle?: string;
   containerStyle?: StyleProp<ViewStyle>;
+  disabled?: boolean;
+  borderColor?: ColorValue;
 }
 
 export const AnimatedTimePicker: React.FC<AnimatedTimePickerProps> = ({
@@ -40,6 +42,8 @@ export const AnimatedTimePicker: React.FC<AnimatedTimePickerProps> = ({
   labeltextColor = colors['lightTheme'].textPrimary,
   labelTextStyle = globalStyles.ttHovesBold10.fontFamily,
   containerStyle,
+  disabled = false,
+  borderColor = colors['lightTheme'].textPrimary,
 }) => {
   const animatedShared = useSharedValue(0);
   const [heights, setHeights] = React.useState({
@@ -63,7 +67,6 @@ export const AnimatedTimePicker: React.FC<AnimatedTimePickerProps> = ({
     return {
       top,
       fontSize,
-      color: labeltextColor,
       position: 'absolute',
       left: 14,
       backgroundColor: colors['lightTheme'].white,
@@ -98,15 +101,16 @@ export const AnimatedTimePicker: React.FC<AnimatedTimePickerProps> = ({
         activeOpacity={0.7}
         style={[
           globalStyles.flexRowAlCenterJcSpaceBetn,
-          globalStyles.pV16,
+          globalStyles.pV14,
           globalStyles.pH12,
           globalStyles.borderRd8,
           globalStyles.borderWidth1,
           {
-            borderColor: colors['lightTheme'].textSecondary,
+            borderColor: borderColor,
           },
         ]}
         onPress={onPress}
+        disabled={disabled}
       >
         <Text
           style={[
@@ -126,7 +130,12 @@ export const AnimatedTimePicker: React.FC<AnimatedTimePickerProps> = ({
       </TouchableOpacity>
 
       <Animated.Text
-        style={[animatedStyle]}
+        style={[
+          animatedStyle,
+          {
+            color: labeltextColor,
+          },
+        ]}
         onLayout={(event) => {
           setHeights({
             labelHeight: event.nativeEvent.layout.height,

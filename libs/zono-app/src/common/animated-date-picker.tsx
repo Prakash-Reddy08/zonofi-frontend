@@ -98,13 +98,12 @@ export const AnimatedDatePicker: React.FC<AnimatedDatePickerProps> = ({
           activeOpacity={0.7}
           style={[
             globalStyles.flexRowAlCenterJcSpaceBetn,
-            globalStyles.pV16,
+            globalStyles.pV14,
             globalStyles.pH12,
             globalStyles.borderRd8,
             globalStyles.borderWidth1,
             {
               borderColor: borderColor,
-              opacity: disabled ? 0.4 : 1,
             },
           ]}
           onPress={onDatePress}

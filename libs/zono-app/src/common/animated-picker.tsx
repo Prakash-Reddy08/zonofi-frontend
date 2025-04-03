@@ -27,10 +27,10 @@ interface AnimatedPickerProps {
 }
 
 export const AnimatedPicker: React.FC<AnimatedPickerProps> = ({
-  dataList,
+  dataList = [],
   selectedValue,
   onValueChange,
-  editable = false,
+  editable = true,
   label = Strings.STATE,
   containerStyle,
   labeltextColor = colors['lightTheme'].textPrimary,
@@ -62,9 +62,9 @@ export const AnimatedPicker: React.FC<AnimatedPickerProps> = ({
 
   // Animated label style
   const animatedLabelStyle = useAnimatedStyle(() => {
-    const topValue = heights.containerHeight / 2 - heights.labelHeight / 2 + 8;
+    const topValue = heights.containerHeight / 2 - heights.labelHeight / 2 + 16;
     return {
-      top: interpolate(animatedShared.value, [0, 1], [topValue, -7]),
+      top: interpolate(animatedShared.value, [0, 1], [topValue, -6]),
       fontSize: interpolate(animatedShared.value, [0, 1], [16, 10]),
       fontFamily:
         animatedShared.value === 0
@@ -94,7 +94,7 @@ export const AnimatedPicker: React.FC<AnimatedPickerProps> = ({
         ]}
       >
         <Picker
-          enabled={!editable}
+          enabled={editable}
           selectedValue={selectedValue}
           onValueChange={(itemValue) => {
             onValueChange(itemValue);
@@ -104,7 +104,6 @@ export const AnimatedPicker: React.FC<AnimatedPickerProps> = ({
             globalStyles.ttHovesMedium16,
             globalStyles.height50,
             {
-              opacity: editable ? 0.5 : 1,
               color: colors['lightTheme'].secondaryTextBlack,
             },
           ]}
@@ -116,7 +115,7 @@ export const AnimatedPicker: React.FC<AnimatedPickerProps> = ({
             },
           ]}
         >
-          {dataList.map((stateItem) => (
+          {dataList?.map((stateItem) => (
             <Picker.Item
               key={stateItem.id}
               label={stateItem[labelType]}

@@ -137,7 +137,6 @@ export interface ConversationModalRef {
   onUploadAction: (type: UploadActionType) => void;
   onDownloadInvoice: () => void;
   onCheckInOrOut: (onBackPress?: boolean, isDirect?: boolean) => void;
-  onCollectPayment: () => void;
 }
 
 export interface ThreadScreenModalRef {

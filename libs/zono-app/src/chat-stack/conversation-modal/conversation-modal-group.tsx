@@ -40,7 +40,6 @@ import { useCheckLocation } from '../../hooks';
 import { TripCheckoutModal } from '../../sales-stack';
 import { useNavigation } from '@react-navigation/native';
 import { isUndefined } from 'lodash';
-import { CollectPaymentModal } from './collect-payment-modal';
 
 interface ConversationModalGroupProps {
   envelope: MessageEnvelope;
@@ -62,14 +61,15 @@ export const ConversationModalGroup = forwardRef(
     const createIssueModalRef = React.useRef<BottomSheetModal>(null);
     const uploadActionModalRef = React.useRef<BottomSheetModal>(null);
     const invoiceDownloadModalRef = React.useRef<BottomSheetModal>(null);
-    const collectPaymentModalRef = React.useRef<BottomSheetModal>(null);
     const checkoutModalRef = React.useRef<BottomSheetModal>(null);
+
     const [checkoutOnBack, setCheckoutOnBack] = React.useState(false);
     const [isOpenImageModal, setIsOpenImageModal] = React.useState(false);
     const [selectedImage, setSelectedImage] = React.useState('');
     const [uploadActionType, setUploadActionType] =
       React.useState<UploadActionType>(UploadActionType.INVOICE);
     const [directCheckIn, setDirectCheckIn] = React.useState(false);
+
     const onCloseModal = () => {
       dispatch(updateSelectedMessage({ action: null, envelope: undefined }));
     };
@@ -226,7 +226,6 @@ export const ConversationModalGroup = forwardRef(
         setIsOpenImageModal(true);
       },
       onCheckInOrOut: onCheckInOrOut,
-      onCollectPayment: () => collectPaymentModalRef.current?.present(),
     }));
 
     const MODAL_CONTENT: Partial<
@@ -262,18 +261,6 @@ export const ConversationModalGroup = forwardRef(
         buttonText: 'Reject Payment',
         onPress: () => onPaymentAction('reject', 'Reject Payment'),
       },
-    };
-
-    const handleUploadPic = (media: { path: string; mime: string }) => {
-      //  @ts-ignore
-      navigation.navigate(ZONOAPPROUTES.SELLER_ACTION_STACK, {
-        screen: ZONOAPPROUTES.COLLECT_PAYMENT_SCREEN,
-        params: {
-          fileSource: media?.path,
-          contentType: media?.mime,
-        },
-      });
-      collectPaymentModalRef.current?.close();
     };
 
     const onTripCheckoutSuccess = () => {
@@ -348,11 +335,6 @@ export const ConversationModalGroup = forwardRef(
               docNumber: (data as InvoiceMessage)?.invoiceNumber,
             },
           ]}
-        />
-        <CollectPaymentModal
-          ref={collectPaymentModalRef}
-          onClose={() => collectPaymentModalRef.current?.close()}
-          onUploadPic={handleUploadPic}
         />
         <TripCheckoutModal
           ref={checkoutModalRef}

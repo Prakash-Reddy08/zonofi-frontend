@@ -243,8 +243,10 @@ import CFAsBlack from './cfas_black.svg';
 import BankIcon from './bank_icon.svg';
 import ReUpload from './re_upload_file.svg';
 import ParseAgain from './parse_again.svg';
+import UploadFile from './upload_file.svg';
 
 export const SVGS = {
+  UploadFile,
   ReUpload,
   ParseAgain,
   BankIcon,
