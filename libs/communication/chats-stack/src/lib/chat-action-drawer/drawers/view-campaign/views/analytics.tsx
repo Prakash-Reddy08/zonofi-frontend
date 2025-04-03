@@ -147,7 +147,7 @@ export const Analytics: React.FC<AnalyticsProps> = ({ data }) => {
                 value?.replace('{{', '')?.replace('}}', '') as CampaignMessage
               )
                 ? value?.replace('{{', '')?.replace('}}', '')
-                : '',
+                : value?.replace('{{', '')?.replace('}}', ''),
               msgId: Object.values(CampaignMessage)?.includes(
                 value?.replace('{{', '')?.replace('}}', '') as CampaignMessage
               )
