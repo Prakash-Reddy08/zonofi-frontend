@@ -39,6 +39,7 @@ import {
   useGetLoggedInUserType,
   getSelectedFilterIds,
   ListInputItemOptions,
+  useListErpUploadsMutation,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import {
@@ -81,7 +82,8 @@ export const PrincipalOrderScreen: React.FC = () => {
 
   const [fetch, response] = useListOrdersMutation();
   const [fetchSearch, responseSearch] = useListOrdersMutation();
-
+  const [listErpUploadsAPI, listErpUploadsAPIResponse] =
+    useListErpUploadsMutation();
   const [filteredData, setFilteredData] = useState<PoFile[] | OrderData[]>([]);
   const [fetchOrderFilters] = useOrdersFiltersMutation();
 
@@ -314,6 +316,15 @@ export const PrincipalOrderScreen: React.FC = () => {
     }
   };
 
+  const getErpUploads = () => {
+    listErpUploadsAPI({
+      workspaceId: selectedPrincipal.sellerId,
+      params: {
+        pageNo: pageNo,
+        pageSize: pageSize,
+      },
+    });
+  };
   const renderSearchCard = (item: any, searchKey: string) => {
     return (
       <OrderSearchCard
@@ -353,7 +364,12 @@ export const PrincipalOrderScreen: React.FC = () => {
     setPoPageSize(20);
   }, [selectedTab]);
 
-  const tabs = ['All', `Waiting For Approval (${wfcCount})`, 'Drafts'];
+  const tabs = [
+    'All',
+    `Waiting For Approval (${wfcCount})`,
+    'Drafts',
+    'Imported',
+  ];
 
   const additionalColumns = Object.keys(columnConfig)
     .filter((key) => columnConfig[key].isAdditional)
@@ -399,6 +415,8 @@ export const PrincipalOrderScreen: React.FC = () => {
     } else if (selectedTab === 2) {
       getDraftOrders();
       // fetchPoList();
+    } else if (selectedTab === 3) {
+      getErpUploads();
     }
   }, [
     selectedTab,
@@ -526,15 +544,19 @@ export const PrincipalOrderScreen: React.FC = () => {
           <CustomHeader
             heading={{ text: 'Orders' }}
             left={['tabs']}
-            right={[
-              'search',
-              'filter',
-              'columns',
-              'calendar',
-              'other',
-              'break',
-              'pagination',
-            ]}
+            right={
+              selectedTab === 3
+                ? ['pagination']
+                : [
+                    'search',
+                    'filter',
+                    'columns',
+                    'calendar',
+                    'other',
+                    'break',
+                    'pagination',
+                  ]
+            }
             filter={{
               listInputItemOptions: [
                 ListInputItemOptions.cfa,
@@ -610,7 +632,7 @@ export const PrincipalOrderScreen: React.FC = () => {
               isUserPermittedToCreateOrder ? [<CreateOrderDropdown />] : null
             }
           />
-          <AppliedSmartFilterView />
+          {selectedTab !== 3 && <AppliedSmartFilterView />}
         </View>
         <View style={{ zIndex: -1, flex: 1 }}>
           {response?.isLoading ? (
@@ -628,6 +650,8 @@ export const PrincipalOrderScreen: React.FC = () => {
               handleNavigate={(id, customerId, importSource, poFileId) => {
                 onNavigate(poFileId, customerId, id, importSource);
               }}
+              selectedTab={selectedTab}
+              listErpOrdersData={listErpUploadsAPIResponse?.data}
             />
           ) : (
             <EmptyView

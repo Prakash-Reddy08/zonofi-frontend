@@ -192,6 +192,10 @@ export const ALL_ROUTES: any = {
     path: '/admin/erp-upload/column-map',
     permissions: ['settings_read'],
   },
+  ERP_ORDER_UPLOAD_BATCH_DETAILS: {
+    path: '/admin/erp-order-upload/details',
+    permissions: ['order_read'],
+  },
   FIRM_DETAILS: {
     path: '/admin/myAccount/firmDetails',
     permissions: ['workspace_read'],

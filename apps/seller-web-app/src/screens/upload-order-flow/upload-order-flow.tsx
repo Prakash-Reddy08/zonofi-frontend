@@ -1,7 +1,7 @@
 import React from 'react';
 import { useUploadOrderFlow } from './hooks/upload-order-flow';
 import { ScreenStepper, SHARED_SVGS } from '@zonofi/shared';
-import { UploadOrder } from './upload-order';
+import { UploadOrder } from '@zonofi/shared';
 import './upload-order-flow.scss';
 export const UploadOrderFlow = () => {
   const {
