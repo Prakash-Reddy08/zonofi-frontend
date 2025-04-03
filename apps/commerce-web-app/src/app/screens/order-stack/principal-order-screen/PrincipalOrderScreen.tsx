@@ -553,7 +553,7 @@ export const PrincipalOrderScreen: React.FC = () => {
           flex: 1,
         }}
       >
-        <View style={{ paddingHorizontal: 20 }}>
+        <View style={{ paddingHorizontal: 20, paddingVertical: 8, }}>
           <CustomHeader
             heading={{ text: 'Orders' }}
             left={['newTabs']}

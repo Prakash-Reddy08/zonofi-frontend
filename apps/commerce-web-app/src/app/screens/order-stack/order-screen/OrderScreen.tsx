@@ -705,7 +705,7 @@ export const OrderScreen: React.FC = () => {
           height: '100%',
         }}
       >
-        <View style={{ paddingHorizontal: 20 }}>
+        <View style={{ paddingHorizontal: 20, }}>
           <CustomHeader
             left={loggedInUserType === 'distributor' ? ['tabs'] : []}
             right={[

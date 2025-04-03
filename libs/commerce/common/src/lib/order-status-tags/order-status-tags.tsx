@@ -116,13 +116,19 @@ export const OrderStatusTags: React.FC<OrderStatusTagsProps> = ({
   return (
     <View style={{ marginHorizontal: -4, ...outerStyle }}>
       <Tag
-        style={getOrderStatusTagStyle(orderStatus as OrderStatusEnum, theme)}
+        // style={getOrderStatusTagStyle(orderStatus as OrderStatusEnum, theme)}
+        style={{
+          ...getOrderStatusTagStyle(orderStatus as OrderStatusEnum, theme),
+          paddingVertical: 4, paddingHorizontal: 8,
+        }}
         label={getOrderStatusText(orderStatus as OrderStatusEnum, theme, textColor)}
         borderless={true}
-        letterSpacing={true}
+        letterSpacing={false}
         truncate={inList ? 25 : undefined}
         fontSize={fontSize}
-        isBold={isBold ?? false}
+        // isBold={isBold ?? false}
+        isBold={false}
+        variant="small"
       />
     </View>
   );
