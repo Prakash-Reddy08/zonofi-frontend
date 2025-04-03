@@ -111,11 +111,10 @@ export const Analytics: React.FC<AnalyticsProps> = ({
         dataUrl: headerBody?.example?.header_handle?.[0] ?? '',
       };
 
-
       const buttons =
-      campaign?.components
-        ?.find((x) => x?.type === 'BUTTONS')
-        ?.buttons?.map((x) => x?.text) ?? [];
+        campaign?.components
+          ?.find((x) => x?.type === 'BUTTONS')
+          ?.buttons?.map((x) => x?.text) ?? [];
 
       const bodyTextValues = campaignBody?.example?.body_text?.[0] ?? [];
       const campaignDescription =
@@ -130,7 +129,7 @@ export const Analytics: React.FC<AnalyticsProps> = ({
             x?.components?.find((y) => y?.type === 'HEADER')?.example
               ?.header_handle?.[0] ?? '';
           const carouselBody_ = x?.components?.find((y) => y?.type === 'BODY');
-          
+
           const bodyTextValues = carouselBody_?.example?.body_text?.[0] ?? [];
           const productDescription =
             x?.components?.find((y) => y?.type === 'BODY')?.text ?? '';
@@ -144,10 +143,13 @@ export const Analytics: React.FC<AnalyticsProps> = ({
             })),
           };
         }) ?? [];
+
+      const footerText =
+        campaign?.components?.find((x) => x?.type === 'FOOTER')?.text ?? '';
       
-        const footerText = campaign?.components?.find(
-          (x) => x?.type === 'FOOTER'
-        )?.text ?? '';  
+      const isfooterIncludes =
+        !_.isUndefined(footerText) && !_.isEmpty(footerText);
+  
 
       const messages = campaignBody?.example?.body_text?.[0]
         ? campaignBody?.example?.body_text?.[0]?.map((value, index) => ({
@@ -201,6 +203,7 @@ export const Analytics: React.FC<AnalyticsProps> = ({
         AddId: data_?.adId,
         postId: data_?.postId,
         footerText,
+        isfooterIncludes,
         whatsAddEnabled: !_.isEmpty(data_?.adId) && !_.isEmpty(data_?.postId),
         buttons,
         scheduleEnable:
@@ -252,7 +255,10 @@ export const Analytics: React.FC<AnalyticsProps> = ({
           isDataLoading={data?.isLoading}
         />
       </div>
-      <div className="analytics-mobile-preview">
+      <div
+        className="analytics-mobile-preview"
+        style={{ backgroundImage: `url(${SHARED_PNGS.WhatsAppGrid})` }}
+      >
         <div className="analytics-mobile-preview-header">
           <div className="analytics-mobile-preview-header-title primary-font-semibold">
             Template Preview

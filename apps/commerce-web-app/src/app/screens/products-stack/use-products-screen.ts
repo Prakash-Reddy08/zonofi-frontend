@@ -101,6 +101,7 @@ export const useProductScreen = ({ extraComponents }) => {
     type: 'new',
   });
   const [selectedId, setSelectedId] = useState(0);
+  const [selectedProductId, setSelectedProductId] = useState<number>(0);
   const [selectedIds, setSelectedIds] = useState([]);
   const [selectedRows, setSelectedRows] = useState([]);
   const [productsData, setProductsData] = useState<ProductVariants[]>([]);
@@ -348,7 +349,7 @@ export const useProductScreen = ({ extraComponents }) => {
       let selectedSchemes: any[] = [];
 
       const findDiv = selectedFilters.find((x) => x[0] === 'Divisions');
-      const findCFA = selectedFilters.find((x) => x[0] === "CFAs");
+      const findCFA = selectedFilters.find((x) => x[0] === 'CFAs');
       const findStatus = selectedFilters.find((x) => x[0] === 'Status ');
       const findCollections = selectedFilters.find(
         (x) => x[0] === 'Collections'
@@ -549,12 +550,13 @@ export const useProductScreen = ({ extraComponents }) => {
     });
   };
 
-  const onClickEdit = (selectedProductId: number) => {
+  const onClickEdit = (selectedProductId: number, productId?: number) => {
     setIsOpenDrawer({
       open: true,
       type: 'edit',
     });
     setSelectedId(selectedProductId);
+    setSelectedProductId(productId);
     setEditOpenedFromList(true);
     productDetailsAPI({
       workspaceId: selectedPrincipal.sellerId || workspaceId,
@@ -628,9 +630,10 @@ export const useProductScreen = ({ extraComponents }) => {
       },
     });
   };
-  const onOpenDrawer = (id: number) => {
+  const onOpenDrawer = (id: number, productId?: number) => {
     setIsOpenDeatilsDrawer(true);
     setSelectedId(id);
+    setSelectedProductId(productId);
   };
 
   const onCloseDrawer = () => {
@@ -960,6 +963,7 @@ export const useProductScreen = ({ extraComponents }) => {
     isOpenDeatilsDrawer,
     onCloseDrawer,
     selectedId,
+    selectedProductId,
     isOpenDrawer,
     setIsOpenDrawer,
     productDetailsAPIResponse,
