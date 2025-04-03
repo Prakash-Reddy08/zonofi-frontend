@@ -18,28 +18,6 @@ interface PrimarySideBarProps {
   rightSidebarTourRefs: DtTourSidebarRightRefs;
 }
 
-// Add transition styles
-const transitionStyles = `
-.fade-enter {
-  opacity: 0;
-  transform: translateX(-20px);
-}
-.fade-enter-active {
-  opacity: 1;
-  transform: translateX(0);
-  transition: opacity 300ms, transform 300ms;
-}
-.fade-exit {
-  opacity: 1;
-  transform: translateX(0);
-}
-.fade-exit-active {
-  opacity: 0;
-  transform: translateX(-20px);
-  transition: opacity 300ms, transform 300ms;
-}
-`;
-
 export const PrimarySideBar: React.FC<PrimarySideBarProps> = ({
   leftSidebarTourRefs,
   rightSidebarTourRefs,
@@ -51,18 +29,61 @@ export const PrimarySideBar: React.FC<PrimarySideBarProps> = ({
 
   console.log('Logged in user type : ', loggedInUserType);
 
+  // Updated transition styles to handle padding changes
+  const transitionStyles = `
+.fade-enter {
+  opacity: 0;
+  transform: translateX(-20px);
+  margin: 0;
+}
+.fade-enter-active {
+  opacity: 1;
+  transform: translateX(0);
+  transition: opacity 300ms, transform 300ms, margin 300ms;
+}
+.fade-exit {
+  opacity: 1;
+  transform: translateX(0);
+}
+.fade-exit-active {
+  opacity: 0;
+  transform: translateX(-20px);
+  margin: 0;
+  transition: opacity 300ms, transform 300ms, margin 300ms;
+}
+
+/* Specific styles for the sidebars view */
+.sidebars-container {
+  display: flex;
+  width: 100%;
+  height: 100%;
+}
+
+/* Specific styles for the checklist view */
+.checklist-container {
+  margin: 0;
+  width: 100%;
+  height: 100%;
+}
+`;
+
   return (
     <Suspense fallback={<div>Loading...</div>}>
       <style>{transitionStyles}</style>
       <div
         style={{
           ...styles.root,
-          marginTop: showChecklistSidebar ? 0 : 7,
-          marginBottom: showChecklistSidebar ? 0 : 7,
-          marginLeft: showChecklistSidebar ? 0 : 10,
+          position: 'relative',
+          overflow: 'hidden',
+          marginTop: 7,
+          marginLeft: 10,
+          marginBottom: 7,
           ...(showChecklistSidebar && {
-            borderTop: 'none',
-            borderLeft: 'none',
+            border: 'none',
+            borderRadius: 0,
+            marginTop: 0,
+            marginLeft: 0,
+            marginBottom: 0,
           }),
         }}
       >
@@ -73,11 +94,9 @@ export const PrimarySideBar: React.FC<PrimarySideBarProps> = ({
             classNames="fade"
           >
             {showChecklistSidebar ? (
-              <div style={{ width: '100%', height: '100%' }}>
-                <ChecklistDrawer onClose={setShowChecklistSidebar} />
-              </div>
+              <ChecklistDrawer onClose={setShowChecklistSidebar} />
             ) : (
-              <div style={{ width: '100%', height: '100%', display: 'flex' }}>
+              <div className="sidebars-container">
                 <SideBarLeft tourRefs={leftSidebarTourRefs} />
                 <SidebarRight tourRefs={rightSidebarTourRefs} />
               </div>
@@ -91,14 +110,9 @@ export const PrimarySideBar: React.FC<PrimarySideBarProps> = ({
 
 const styles = StyleSheet.create({
   root: {
-    marginTop: 0,
-    marginBottom: 0,
-    marginLeft: 10,
     border: '1px solid #dfe0e0',
     borderRadius: 6,
     display: 'flex',
     flexDirection: 'row',
-    position: 'relative', // Added for proper transitions
-    overflow: 'hidden', // Added to prevent content overflow during transition
   },
 });
