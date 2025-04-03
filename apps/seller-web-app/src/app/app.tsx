@@ -23,6 +23,8 @@ import './app.scss';
 //   signed_up_at: 'Apr 3, 2025, 10:39:05 AM',
 // });
 
+const steps = [{}, {}, {}];
+
 const rem = 1;
 EStyleSheet.build({
   $rem: rem,

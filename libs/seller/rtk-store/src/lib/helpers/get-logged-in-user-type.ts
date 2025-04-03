@@ -21,7 +21,7 @@ export const useGetLoggedInUserType = (): LoggedInUserType => {
   if (userData.inviteUserType === 'Sales') {
     return 'sales';
   }
-  if (userData.inviteUserType === 'NewMemebr') {
+  if (userData.inviteUserType === 'NewMember') {
     return 'new-member';
   }
   if (_.isEmpty(workspaceData)) return 'principal';
