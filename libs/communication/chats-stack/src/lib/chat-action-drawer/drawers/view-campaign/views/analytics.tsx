@@ -103,18 +103,26 @@ export const Analytics: React.FC<AnalyticsProps> = ({ data }) => {
           };
         }) ?? [];
 
-      const messages = campaignBody?.example?.body_text?.[0]
-        ? campaignBody?.example?.body_text?.[0]?.map((value, index) => ({
-            id: Object.values(CampaignMessage)?.includes(
-              value?.replace('{{', '')?.replace('}}', '') as CampaignMessage
-            )
-              ? value
-              : CampaignMessage.CUSTOM_MESSAGE,
-            value: value?.replace('{{', '')?.replace('}}', ''),
-            msgId: `message${index + 1}`,
-            isActive: false,
-          }))
-        : [];
+        const messages = campaignBody?.example?.body_text?.[0]
+          ? campaignBody?.example?.body_text?.[0]?.map((value, index) => ({
+              id: Object.values(CampaignMessage)?.includes(
+                value?.replace('{{', '')?.replace('}}', '') as CampaignMessage
+              )
+                ? value?.replace('{{', '')?.replace('}}', '')
+                : CampaignMessage.CUSTOM_MESSAGE,
+              value: Object.values(CampaignMessage)?.includes(
+                value?.replace('{{', '')?.replace('}}', '') as CampaignMessage
+              )
+                ? value?.replace('{{', '')?.replace('}}', '')
+                : '',
+              msgId: Object.values(CampaignMessage)?.includes(
+                value?.replace('{{', '')?.replace('}}', '') as CampaignMessage
+              )
+                ? value?.replace('{{', '')?.replace('}}', '')
+                :`customTemplate${index}`,
+              isActive: false,
+            }))
+          : [];
 
       let dateError = '';
       const start = !_.isEmpty(data_?.startDate)

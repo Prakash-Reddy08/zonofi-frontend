@@ -487,7 +487,10 @@ export const ChatDrawerForCreateCampaign: React.FC<
   const renderCreateCampaignView = () => (
     <main className="chat-drawer-main create-campaign-container">
       {_.isUndefined(selectedCampaignId) ? (
-        <ChatDetailsHeader onClose={onCloseActionDrawer} onGoBack={onGoBack} />
+        <ChatDetailsHeader onClose={onCloseActionDrawer} onGoBack={ () => {
+          onGoBack()
+          cancelUpload()
+        }} />
       ) : activeScreen === ActiveCampaignView.PRODUCT_SELECT_VIEW ? (
         <ChatDetailsHeader
           onClose={onCloseActionDrawer}
@@ -505,7 +508,6 @@ export const ChatDrawerForCreateCampaign: React.FC<
           onGoBack={() => {
             resetValues();
             setCampaignEdit(false);
-            cancelUpload()
           }}
         />
       ) : (
@@ -603,11 +605,14 @@ export const ChatDrawerForCreateCampaign: React.FC<
                           </>
                         ))}
 
-                    <GetString
-                      text="Select the values required for the message*"
-                      fontSize="12px"
-                      style={{ ...globalStyles.mT12 }}
-                    />
+                    {selectedTemplate?.messages &&
+                      selectedTemplate?.messages?.length > 0 && (
+                        <GetString
+                          text="Select the values required for the message*"
+                          fontSize="12px"
+                          style={{ ...globalStyles.mT12 }}
+                        />
+                      )}
 
                     {selectedTemplate?.messages?.map((item, index) => {
                       const selectedItem = item;
@@ -1408,23 +1413,21 @@ export const ChatDrawerForCreateCampaign: React.FC<
                 )}
               </div>
 
-              {
-                activeScreen === ActiveCampaignView.PRODUCT_SELECT_VIEW && (
-                  <div
-                    className="save-campaign-button"
-                    onClick={() => {
-                      setCampaignEdit(false);
-                      setActiveScreen(ActiveCampaignView.PREVIEW_VIEW);
-                    }}
-                    style={{
-                      ...theme.fontConfig.semiBold,
-                      width: 'auto'
-                    }}
-                  >
-                    Skip
-                  </div>
-                )
-              }
+              {activeScreen === ActiveCampaignView.PRODUCT_SELECT_VIEW && (
+                <div
+                  className="save-campaign-button"
+                  onClick={() => {
+                    setCampaignEdit(false);
+                    setActiveScreen(ActiveCampaignView.PREVIEW_VIEW);
+                  }}
+                  style={{
+                    ...theme.fontConfig.semiBold,
+                    width: 'auto',
+                  }}
+                >
+                  Skip
+                </div>
+              )}
             </div>
           </>
         )}
@@ -1500,15 +1503,15 @@ export const ChatDrawerForCreateCampaign: React.FC<
             </div>
             {(!fileData?.uri?.startsWith('https') ||
               (selectedCampaignId && campaignEdit)) && (
-                <div className="close-icon">
-                  <COMMS_SVGS.CloseCross
-                    height={12}
-                    color={colors.gray.primary}
-                    onClick={cancelUpload}
-                    style={{ cursor: 'pointer', zIndex: 999999999 }}
-                  />
-                </div>
-              )}
+              <div className="close-icon">
+                <COMMS_SVGS.CloseCross
+                  height={12}
+                  color={colors.gray.primary}
+                  onClick={cancelUpload}
+                  style={{ cursor: 'pointer', zIndex: 999999999 }}
+                />
+              </div>
+            )}
           </div>
         );
       case 'IMAGE':
@@ -1522,15 +1525,15 @@ export const ChatDrawerForCreateCampaign: React.FC<
             />
             {(!fileData?.uri?.startsWith('https') ||
               (selectedCampaignId && campaignEdit)) && (
-                <div className="close-icon">
-                  <COMMS_SVGS.CloseCross
-                    height={12}
-                    color={colors.gray.primary}
-                    onClick={cancelUpload}
-                    style={{ cursor: 'pointer',  zIndex: 999999999  }}
-                  />
-                </div>
-              )}
+              <div className="close-icon">
+                <COMMS_SVGS.CloseCross
+                  height={12}
+                  color={colors.gray.primary}
+                  onClick={cancelUpload}
+                  style={{ cursor: 'pointer', zIndex: 999999999 }}
+                />
+              </div>
+            )}
           </div>
         );
       case 'VIDEO':
@@ -1545,15 +1548,15 @@ export const ChatDrawerForCreateCampaign: React.FC<
             </video>
             {(!fileData?.uri?.startsWith('https') ||
               (selectedCampaignId && campaignEdit)) && (
-                <div className="close-icon">
-                  <COMMS_SVGS.CloseCross
-                    height={12}
-                    color={colors.gray.primary}
-                    onClick={cancelUpload}
-                    style={{ cursor: 'pointer',  zIndex: 999999999  }}
-                  />
-                </div>
-              )}
+              <div className="close-icon">
+                <COMMS_SVGS.CloseCross
+                  height={12}
+                  color={colors.gray.primary}
+                  onClick={cancelUpload}
+                  style={{ cursor: 'pointer', zIndex: 999999999 }}
+                />
+              </div>
+            )}
           </div>
         );
 

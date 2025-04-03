@@ -130,7 +130,7 @@ export const ChatDrawerForViewCampaign: React.FC<
         ...(status ? { status } : {}),
         ...(imagePreview
           ? { imagePreview }
-          : { imagePreview: ['LIST', 'GALLERY'] }),
+          : { }),
         ...(type ? { type } : {}),
       },
     });
@@ -300,7 +300,7 @@ export const ChatDrawerForViewCampaign: React.FC<
     return campaigns.map((item: CampaignItem) => ({
       campaignName: renderCampaignTitle(item),
       type: item?.type === 'ORDER' ? 'order' : 'Enquiry',
-      view: item?.imagePreview === 'LIST' ? 'One Frame' : 'Carousel',
+      view: item?.imagePreview === 'LIST' ? 'One Frame' : item?.imagePreview === 'CUSTOM' ? 'Custom' :  'Carousel',
       createdDate: (
         <span className="comms-font-size-regular">
           {' '}
