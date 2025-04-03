@@ -1435,34 +1435,6 @@ export const ChatDrawerForCreateCampaign: React.FC<
     </main>
   );
 
-  const renderEmptyView = () => {
-    return (
-      <main className="empty-container">
-        <ChatDetailsHeader onClose={onCloseActionDrawer} />
-        <div className="empty-campaigns-container">
-          <div className="heading" style={theme.fontConfig.semiBold}>
-            No campaign yet!
-          </div>
-          <div className="description" style={theme.fontConfig.regular}>
-            No campaign has been created yet. Please create a campaign and send
-            it to the customer.
-          </div>
-          <div
-            className="create-button comms-font-size-regular"
-            style={theme.fontConfig.semiBold}
-            onClick={() => {
-              setSelectedIds([]);
-              setActiveScreen(ActiveCampaignView.TEMPLATE_VIEW);
-            }}
-          >
-            {fileData?.uri?.startsWith('https') || selectedCampaignId
-              ? 'Modify Campaign'
-              : ' Create Campaign'}
-          </div>
-        </div>
-      </main>
-    );
-  };
 
   const renderPreview = () => {
     switch (
@@ -1713,7 +1685,17 @@ export const ChatDrawerForCreateCampaign: React.FC<
       case ActiveCampaignView.PREVIEW_VIEW:
         return renderCreateCampaignView();
       case ActiveCampaignView.EMPTY_VIEW:
-        return renderEmptyView();
+        return (
+          <ChatDrawerForViewCampaign
+            onCloseActionDrawer={onCloseActionDrawer}
+            setActiveScreen={setActiveScreen}
+            fetchCampaignDetails={fetchCampaignDetails}
+            clearData={(text) => clearData(text)}
+            setSelectedIds={setSelectedIds}
+            fileData={fileData}
+            selectedCampaignId={selectedCampaignId}
+          />
+        )
       case ActiveCampaignView.Campaign_List_View:
         return (
           <ChatDrawerForViewCampaign
@@ -1721,6 +1703,9 @@ export const ChatDrawerForCreateCampaign: React.FC<
             setActiveScreen={setActiveScreen}
             fetchCampaignDetails={fetchCampaignDetails}
             clearData={(text) => clearData(text)}
+            setSelectedIds={setSelectedIds}
+            fileData={fileData}
+            selectedCampaignId={selectedCampaignId}
           />
         );
       default:
