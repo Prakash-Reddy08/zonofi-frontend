@@ -744,7 +744,12 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
                 inputItems: [
                   { id: 'APPROVED', value: 'Approved', selected: false },
                   { id: 'REJECTED', value: 'Rejected', selected: false },
-                  { id: 'PENDING_DELETION', value: 'Pending', selected: false },
+                  {
+                    id: 'PENDING_DELETION',
+                    value: 'Pending Deletion',
+                    selected: false,
+                  },
+                  { id: 'PENDING', value: 'Pending', selected: false },
                   // { id: 'SUCCESS', value: 'Success', selected: false },
                   // { id: 'FAIL', value: 'Rejected', selected: false },
                 ],
