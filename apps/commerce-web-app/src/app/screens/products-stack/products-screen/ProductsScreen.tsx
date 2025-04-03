@@ -84,6 +84,7 @@ export const ProductsScreen: React.FC = () => {
     isOpenDeatilsDrawer,
     onCloseDrawer,
     selectedId,
+    selectedProductId,
     isOpenDrawer,
     setIsOpenDrawer,
     productDetailsAPIResponse,
@@ -446,6 +447,7 @@ export const ProductsScreen: React.FC = () => {
         selectedId={selectedId}
         productDetailsResponseIsLoading={productDetailsAPIResponse?.isLoading}
         editOpenedFromList={editOpenedFromList}
+        productId={selectedProductId}
       />
       <DownloadProductsDrawer
         isOpen={isOpenDownloads}
