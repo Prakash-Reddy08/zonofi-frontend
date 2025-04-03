@@ -158,32 +158,72 @@ export const InviteLoadingScreen: React.FC = () => {
   }, [target]);
 
   const getRedirectUrl = () => {
-    const allParams = new URLSearchParams(window.location.search);
-    console.log('allParams: ', allParams);
+    const temp = new URLSearchParams(window.location.search);
 
     // Get and remove redirectUrl from parameters
-    const redirectUrl = allParams.get('redirectUrl');
+    const redirectUrl = temp.get('redirectUrl');
+
     if (!redirectUrl) {
       console.error('No redirectUrl found in query parameters');
       return;
     }
-    allParams.delete('redirectUrl');
-    // Extract the domain from redirectUrl
+
     let redirectBaseUrl;
+    let allParams;
+
     try {
-      const parsedUrl = new URL(redirectUrl);
+      const parsedUrl = new URL(redirectUrl, window.location.origin); // Ensure it works with relative URLs
       redirectBaseUrl = `${parsedUrl.origin}${parsedUrl.pathname}`; // Keep domain + path only
+      allParams = new URLSearchParams(parsedUrl.search); // Extract only query parameters from redirectUrl
     } catch (error) {
       console.error('Invalid redirectUrl:', redirectUrl);
       return;
     }
+    console.log('allParams:', allParams);
+    // Remove redirectUrl from the original URL params
+    temp.delete('redirectUrl');
 
-    // Construct the final URL without redirectUrl but keeping other params
-    const newUrl = `${redirectBaseUrl}?${allParams.toString()}`;
+    // Merge remaining parameters from the original URL
+    for (const [key, value] of temp.entries()) {
+      allParams.append(key, value);
+    }
+
+    // Construct the final URL
+    const newUrl = `${redirectBaseUrl}${
+      allParams.toString() ? `?${allParams.toString()}` : ''
+    }`;
 
     console.log('Redirecting to:', newUrl);
     window.location.assign(newUrl);
   };
+
+  //   const getRedirectUrl = () => {
+  //     const allParams = new URLSearchParams(window.location.search);
+  //     console.log('allParams: ', allParams);
+
+  //     // Get and remove redirectUrl from parameters
+  //     const redirectUrl = allParams.get('redirectUrl');
+  //     if (!redirectUrl) {
+  //       console.error('No redirectUrl found in query parameters');
+  //       return;
+  //     }
+  //     allParams.delete('redirectUrl');
+  //     // Extract the domain from redirectUrl
+  //     let redirectBaseUrl;
+  //     try {
+  //       const parsedUrl = new URL(redirectUrl);
+  //       redirectBaseUrl = `${parsedUrl.origin}${parsedUrl.pathname}`; // Keep domain + path only
+  //     } catch (error) {
+  //       console.error('Invalid redirectUrl:', redirectUrl);
+  //       return;
+  //     }
+
+  //     // Construct the final URL without redirectUrl but keeping other params
+  //     const newUrl = `${redirectBaseUrl}?${allParams.toString()}`;
+
+  //     console.log('Redirecting to:', newUrl);
+  //     window.location.assign(newUrl);
+  //   };
 
   // const getRedirectUrl = () => {
   //   const allParams = decodeURIComponent(location.search);

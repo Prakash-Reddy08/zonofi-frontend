@@ -10,7 +10,7 @@ export interface BankDetails {
   accountHolderName?: string;
   accountNumber?: string;
   confirmAccountNumber?: string;
-  ifscCode?: string;
+  IFSCCode?: string;
   bankName?: string;
   // isDefaultBankAccount: boolean;
   paymentNotificationtype?: PaymentNotificationtype | null;
@@ -52,7 +52,7 @@ export interface AddBankDetailsErrors {
   accountHolderName?: ValidationResult;
   accountNumber?: ValidationResult;
   confirmAccountNumber?: ValidationResult;
-  ifscCode?: ValidationResult;
+  IFSCCode?: ValidationResult;
   bankName?: ValidationResult;
   // isDefaultBankAccount?: ValidationResult;
   paymentNotificationtype?: ValidationResult;
