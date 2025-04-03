@@ -5,15 +5,12 @@ import { Strings } from '../../constants';
 import { SVGS } from '../../assets';
 import ImagePicker, { Options, Image } from 'react-native-image-crop-picker';
 import { ErrorVariants, dispatch, showToast } from '@zonofi/seller-rtk-store';
-
-interface MediaItem {
-  path: string;
-  mime: string;
-}
+import moment from 'moment';
+import { CollectMediaItem } from '../../types';
 
 interface CollectPaymentModalProps {
   onClose: () => void;
-  onUploadPic: (media: MediaItem[]) => void;
+  onUploadPic: (media: CollectMediaItem[]) => void;
 }
 
 const imagePickerConfig: Options & { multiple: true } = {
@@ -39,24 +36,29 @@ export const CollectPaymentModal = React.forwardRef(
       );
     };
 
-    const processImageResponse = (response: Image | Image[]): MediaItem[] => {
+    const processImageResponse = (
+      response: Image | Image[]
+    ): CollectMediaItem[] => {
+      const processSingleImage = (item: Image): CollectMediaItem => {
+        const date = new Date(Number(item.modificationDate));
+
+        return {
+          id: Math.random(),
+          path: item.path,
+          mime: item.mime,
+          date: moment(date).format('DD/MM/YYYY'),
+          time: moment(date).format('hh:mm A'),
+        };
+      };
+
       return Array.isArray(response)
-        ? response.map((item) => ({
-            path: item.path,
-            mime: item.mime,
-          }))
-        : [
-            {
-              path: response.path,
-              mime: response.mime,
-            },
-          ];
+        ? response.map(processSingleImage)
+        : [processSingleImage(response)];
     };
 
     const onChooseFromPhotos = async () => {
       try {
         const response = await ImagePicker.openPicker(imagePickerConfig);
-        console.log('response=-==-=-=-<>>>', response);
         onUploadPic(processImageResponse(response));
       } catch (error) {
         dispatchError();

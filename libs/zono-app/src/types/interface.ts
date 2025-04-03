@@ -341,3 +341,11 @@ export interface CollectPaymentModalRef {
   closeReUploadModal: () => void;
   onPaymentModeModal: () => void;
 }
+
+export interface CollectMediaItem {
+  id: number;
+  path: string;
+  mime: string;
+  date: string;
+  time: string;
+}
