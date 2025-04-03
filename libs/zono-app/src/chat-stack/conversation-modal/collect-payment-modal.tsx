@@ -3,18 +3,25 @@ import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { ThreadActionModal } from '../../threads-stack';
 import { Strings } from '../../constants';
 import { SVGS } from '../../assets';
-import ImagePicker, { Options } from 'react-native-image-crop-picker';
+import ImagePicker, { Options, Image } from 'react-native-image-crop-picker';
 import { ErrorVariants, dispatch, showToast } from '@zonofi/seller-rtk-store';
+
+interface MediaItem {
+  path: string;
+  mime: string;
+}
 
 interface CollectPaymentModalProps {
   onClose: () => void;
-  onUploadPic: (media: { path: string; mime: string }) => void;
+  onUploadPic: (media: MediaItem[]) => void;
 }
 
-const imagePickerConfig = {
+const imagePickerConfig: Options & { multiple: true } = {
   cropping: true,
   freeStyleCropEnabled: true,
   mediaType: 'photo',
+  multiple: true,
+  maxFiles: 7,
 };
 
 export const CollectPaymentModal = React.forwardRef(
@@ -30,20 +37,39 @@ export const CollectPaymentModal = React.forwardRef(
           responseStatus: 'error',
         })
       );
-      return;
     };
 
-    const onChooseFromPhotos = () => {
+    const processImageResponse = (response: Image | Image[]): MediaItem[] => {
+      return Array.isArray(response)
+        ? response.map((item) => ({
+            path: item.path,
+            mime: item.mime,
+          }))
+        : [
+            {
+              path: response.path,
+              mime: response.mime,
+            },
+          ];
+    };
+
+    const onChooseFromPhotos = async () => {
       try {
-        ImagePicker.openPicker(imagePickerConfig as Options).then(onUploadPic);
+        const response = await ImagePicker.openPicker(imagePickerConfig);
+        console.log('response=-==-=-=-<>>>', response);
+        onUploadPic(processImageResponse(response));
       } catch (error) {
         dispatchError();
       }
     };
 
-    const onTakePhoto = () => {
+    const onTakePhoto = async () => {
       try {
-        ImagePicker.openCamera(imagePickerConfig as Options).then(onUploadPic);
+        const response = await ImagePicker.openCamera({
+          ...imagePickerConfig,
+          multiple: false,
+        });
+        onUploadPic(processImageResponse(response));
       } catch (error) {
         dispatchError();
       }
@@ -67,9 +93,7 @@ export const CollectPaymentModal = React.forwardRef(
     return (
       <ThreadActionModal
         ref={ref}
-        onBackdropPress={() => {
-          onClose?.();
-        }}
+        onBackdropPress={onClose}
         onLeftTextPress={onClose}
         tittleText={Strings.UPLOAD_PAYMENT}
         threadActionData={collectPaymentActions}
