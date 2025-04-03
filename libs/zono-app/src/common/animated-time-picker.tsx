@@ -59,7 +59,7 @@ export const AnimatedTimePicker: React.FC<AnimatedTimePickerProps> = ({
   }, [visible, timeValue]);
 
   const animatedStyle = useAnimatedStyle(() => {
-    let topVal = heights.containerHeight / 2 - heights.labelHeight / 2 + 16;
+    const topVal = heights.containerHeight / 2 - heights.labelHeight / 2 + 16;
 
     const top = interpolate(animatedShared.value, [0, 1], [topVal, -6]);
     const fontSize = interpolate(animatedShared.value, [0, 1], [16, 10]);
@@ -68,7 +68,6 @@ export const AnimatedTimePicker: React.FC<AnimatedTimePickerProps> = ({
       top,
       fontSize,
       position: 'absolute',
-      left: 14,
       backgroundColor: colors['lightTheme'].white,
       fontFamily:
         animatedShared.value === 0
@@ -78,6 +77,16 @@ export const AnimatedTimePicker: React.FC<AnimatedTimePickerProps> = ({
   });
 
   const getTimeValues = (time: string) => {
+    // If time is empty, return current time
+    if (!time) {
+      const now = new Date();
+      return {
+        hours: now.getHours(),
+        minutes: now.getMinutes(),
+      };
+    }
+
+    // Otherwise parse the existing time value
     const [timePart, period] = time.split(' ');
     let [hours, minutes] = timePart.split(':').map(Number);
     if (period === 'PM' && hours !== 12) hours += 12;
@@ -118,7 +127,7 @@ export const AnimatedTimePicker: React.FC<AnimatedTimePickerProps> = ({
             { color: colors['lightTheme'].secondaryBlack },
           ]}
         >
-          {timeValue}
+          {timeValue || 'Select Time'}
         </Text>
 
         <Icon
@@ -133,6 +142,7 @@ export const AnimatedTimePicker: React.FC<AnimatedTimePickerProps> = ({
         style={[
           animatedStyle,
           {
+            left: 12,
             color: labeltextColor,
           },
         ]}

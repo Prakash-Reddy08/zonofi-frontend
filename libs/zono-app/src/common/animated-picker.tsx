@@ -64,7 +64,7 @@ export const AnimatedPicker: React.FC<AnimatedPickerProps> = ({
   const animatedLabelStyle = useAnimatedStyle(() => {
     const topValue = heights.containerHeight / 2 - heights.labelHeight / 2 + 16;
     return {
-      top: interpolate(animatedShared.value, [0, 1], [topValue, -6]),
+      top: interpolate(animatedShared.value, [0, 1], [topValue, -7]),
       fontSize: interpolate(animatedShared.value, [0, 1], [16, 10]),
       fontFamily:
         animatedShared.value === 0
@@ -105,6 +105,7 @@ export const AnimatedPicker: React.FC<AnimatedPickerProps> = ({
             globalStyles.height50,
             {
               color: colors['lightTheme'].secondaryTextBlack,
+              top: -2,
             },
           ]}
           itemStyle={[
@@ -137,7 +138,7 @@ export const AnimatedPicker: React.FC<AnimatedPickerProps> = ({
           globalStyles.posAbsolute,
           animatedLabelStyle,
           {
-            left: 14,
+            left: 12,
             backgroundColor: colors['lightTheme'].white,
             color: labeltextColor,
           },

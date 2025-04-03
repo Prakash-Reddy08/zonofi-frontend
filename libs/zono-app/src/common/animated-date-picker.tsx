@@ -130,7 +130,7 @@ export const AnimatedDatePicker: React.FC<AnimatedDatePickerProps> = ({
             globalStyles.posAbsolute,
             animatedStyle,
             {
-              left: 14,
+              left: 12,
               backgroundColor: colors['lightTheme'].white,
               color: labeltextColor,
             },
