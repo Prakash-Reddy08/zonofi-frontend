@@ -190,6 +190,7 @@ export const ChecklistDrawer: React.FC<ChecklistSidebarProps> = ({
           flex: 1,
           overflow: 'auto',
           padding: '12px',
+          paddingTop: '16px',
           boxSizing: 'border-box',
           width: '100%',
           background:

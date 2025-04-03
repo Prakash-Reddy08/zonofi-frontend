@@ -14,6 +14,14 @@ import { getMessaging } from '@firebase/messaging';
 import './animations/animations.css';
 import './fonts.css';
 import './app.scss';
+// import usertour from 'usertour.js';
+
+// usertour.init('cm90wbq09049tvqhtn0ryei3y');
+// usertour.identify('832701940913', {
+//   name: 'user_1',
+//   email: 'user1@abc.in',
+//   signed_up_at: 'Apr 3, 2025, 10:39:05 AM',
+// });
 
 const rem = 1;
 EStyleSheet.build({

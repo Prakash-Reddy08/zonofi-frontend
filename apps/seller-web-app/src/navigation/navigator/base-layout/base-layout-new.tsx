@@ -356,9 +356,9 @@ const BaseLayout: React.FC<BaseLayoutProps> = ({
       </View>
       {/* )} */}
 
-      {loggedInUserType === 'distributor' ? (
+      {loggedInUserType === 'principal' ? (
         <Joyride
-          run={runTour && location.pathname === ALL_ROUTES.HOME_PAGE.path}
+          run={true && location.pathname === ALL_ROUTES.HOME_PAGE.path}
           steps={tourSteps}
           continuous
           disableScrolling
