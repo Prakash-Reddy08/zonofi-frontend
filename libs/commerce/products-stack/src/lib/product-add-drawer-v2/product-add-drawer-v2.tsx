@@ -31,6 +31,7 @@ interface ProductAddDrawerV2Props {
   selectedId: number;
   setIsOpenDeatilsDrawer: (val: boolean) => void;
   editOpenedFromList: boolean;
+  productId?: number;
 }
 
 // Add interface for complete form data
@@ -44,6 +45,7 @@ export const ProductAddDrawerV2: React.FC<ProductAddDrawerV2Props> = ({
   selectedId,
   setIsOpenDeatilsDrawer,
   editOpenedFromList,
+  productId,
 }) => {
   // RTK Queries
   const [createProduct, createProductResponse] =
@@ -185,7 +187,7 @@ export const ProductAddDrawerV2: React.FC<ProductAddDrawerV2Props> = ({
         condition: formData?.conditions,
         facets: [],
         MRP: Number(formData?.mrp) * 100,
-      
+
         price: Number(formData?.price) * 100,
         PTR: Number(formData?.ptr) * 100,
         upcCode: formData?.upc,
@@ -230,15 +232,27 @@ export const ProductAddDrawerV2: React.FC<ProductAddDrawerV2Props> = ({
       };
 
       // Create product
-      await createProduct({
-        workspaceId: selectedPrincipal?.sellerId,
-        //@ts-ignore
-        body: createBody,
-      })
-        .unwrap()
-        .then((res) => {
-          console.log(res, 'res');
-        });
+      if (isOpenDrawer?.type === 'edit') {
+        await createProduct({
+          workspaceId: selectedPrincipal?.sellerId,
+          //@ts-ignore
+          body: { ...createBody, id: productId },
+        })
+          .unwrap()
+          .then((res) => {
+            console.log(res, 'res');
+          });
+      } else {
+        await createProduct({
+          workspaceId: selectedPrincipal?.sellerId,
+          //@ts-ignore
+          body: createBody,
+        })
+          .unwrap()
+          .then((res) => {
+            console.log(res, 'res');
+          });
+      }
 
       dispatch(
         showToast({
@@ -326,9 +340,7 @@ export const ProductAddDrawerV2: React.FC<ProductAddDrawerV2Props> = ({
           ? (productDetails.price / 100).toString()
           : '',
         sku: productDetails.sku || '',
-        ptr: productDetails.PTR
-          ? (productDetails.PTR / 100).toString()
-          : '', 
+        ptr: productDetails.PTR ? (productDetails.PTR / 100).toString() : '',
 
         categories:
           productDetails.categories?.map((cat) => cat.categoryId.toString()) ||
