@@ -35,6 +35,7 @@ import {
   EpochScreenType,
 } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
+import { CampaignDescription } from '../campaign-description/CampaignDescription';
 export const CampaignScreen: React.FC<{}> = () => {
   const navigate = useNavigate();
   const {
@@ -97,6 +98,8 @@ export const CampaignScreen: React.FC<{}> = () => {
               fontSize={14}
               fontStyle="semibold"
             />
+            <CampaignDescription templateDetails={item?.template}/>
+             
             <div className="campaign-screen-date-desc">
               <CustomSvg
                 svg={SHARED_SVGS.SchedulerIcon}
@@ -324,6 +327,10 @@ export const CampaignScreen: React.FC<{}> = () => {
             extraJSXElements={
               isUserPermittedToCreateCampaign ? [<CreateCampaign />] : []
             }
+            customHeaderStyles={{
+              paddingVertical: 12,
+              paddingHorizontal: 16,
+            }}
           />
           <AppliedSiftFilterView
             epochScreenType={EpochScreenType.CAMPAIGN_LIST}
@@ -338,6 +345,7 @@ export const CampaignScreen: React.FC<{}> = () => {
                 header={'No campaign yet!'}
                 subHeader={'No problem — let’s start one!'}
                 headerStyle={{ marginTop: -4 }}
+                justifyContent={'flex-start'}
                 action={{
                   text: 'Create Campaign',
                   function: () => {

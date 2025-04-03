@@ -12,7 +12,7 @@ import {
   Tooltip,
 } from '@zonofi/shared';
 import { useContext } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, Image } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity, Image, StyleProp, ViewStyle } from 'react-native';
 import { heightPercentageToDP as hp } from 'react-native-responsive-screen';
 import CustomSearchBar from '../custom-search-bar/custom-search-bar';
 import {
@@ -170,6 +170,7 @@ export interface CustomHeaderProps {
   SiftScreenType?: SiftScreenEnum;
   onAddAction?: () => void;
   actionJsxElement?: JSX.Element;
+  customHeaderStyles?: StyleProp<ViewStyle>;
 }
 
 export const CustomHeader: React.FC<CustomHeaderProps> = ({
@@ -204,6 +205,7 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
   customHeading,
   onAddAction,
   actionJsxElement,
+  customHeaderStyles,
 }) => {
   const isTemplateListLoading = useAppSelector(getIsTemplateListLoading);
   const currentTheme = useContext(ThemeContext);
@@ -712,7 +714,7 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
   ];
 
   const containerHeight =
-    subHeading && !subHeaderRight ? customHeight ?? 100 : 50;
+    subHeading && !subHeaderRight ? customHeight ?? 100 : 60;
 
   useEffect(() => {
     pagination?.setPageNo(tabs?.selectedTab || 0 + 1);
@@ -724,7 +726,9 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
         ...styles.container,
         ...{
           height: containerHeight,
+
         },
+        ...StyleSheet.flatten(customHeaderStyles),
       }}
     >
       <View
