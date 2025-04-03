@@ -101,6 +101,7 @@ export const useProductScreen = ({ extraComponents }) => {
     type: 'new',
   });
   const [selectedId, setSelectedId] = useState(0);
+  const [selectedProductId, setSelectedProductId] = useState<number>(0);
   const [selectedIds, setSelectedIds] = useState([]);
   const [selectedRows, setSelectedRows] = useState([]);
   const [productsData, setProductsData] = useState<ProductVariants[]>([]);
@@ -538,12 +539,13 @@ export const useProductScreen = ({ extraComponents }) => {
     });
   };
 
-  const onClickEdit = (selectedProductId: number) => {
+  const onClickEdit = (selectedProductId: number, productId?: number) => {
     setIsOpenDrawer({
       open: true,
       type: 'edit',
     });
     setSelectedId(selectedProductId);
+    setSelectedProductId(productId);
     setEditOpenedFromList(true);
     productDetailsAPI({
       workspaceId: selectedPrincipal.sellerId || workspaceId,
@@ -949,6 +951,7 @@ export const useProductScreen = ({ extraComponents }) => {
     isOpenDeatilsDrawer,
     onCloseDrawer,
     selectedId,
+    selectedProductId,
     isOpenDrawer,
     setIsOpenDrawer,
     productDetailsAPIResponse,
