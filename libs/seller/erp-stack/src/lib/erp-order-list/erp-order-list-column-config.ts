@@ -1,6 +1,6 @@
 import { ColumnConfig } from '@zonofi/seller-rtk-store';
 
-export const bulkPriceListUploadConfig: Record<any, ColumnConfig> = {
+export const bulkOrderUploadConfig: Record<any, ColumnConfig> = {
   customerName: { name: 'Customer List Name' },
   sku: { name: 'SKU' },
   code: { name: 'Code' },

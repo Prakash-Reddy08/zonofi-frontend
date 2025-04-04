@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import {
+  BulkImportDataMdmerror,
   getWorkspace,
   getWorkspaceId,
   ListData,
@@ -14,6 +15,9 @@ import { MasterEnum } from '../../ERPDataSyncPreview/model';
 import { camelCase, isNull, isUndefined, startCase } from 'lodash';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import { ERPDataSyncColumnMappingConfig } from '../../ERPColumnMapping/hooks/column-mapping';
+import { bulkOrderUploadConfig } from '@zonofi/seller-erp-stack';
+import { getFormattedAmount } from '@zonofi/common';
+import { getTaskTag } from '../../ERPDataSyncPreview/hooks/getTaskStatus';
 
 export const useUploadOrderFlow = () => {
   const workspaceId = useAppSelector(getWorkspaceId);
@@ -45,6 +49,7 @@ export const useUploadOrderFlow = () => {
     () => {},
     ''
   );
+  const ordersColumn = useReactTableCell(bulkOrderUploadConfig);
   const onFileUpload = (uploadedFile: File) => {
     const formData = new FormData();
     formData.append('files', uploadedFile, `order-${uploadedFile?.name}`);
@@ -136,6 +141,89 @@ export const useUploadOrderFlow = () => {
       });
     });
   };
+
+  const getPriceListData = () => {
+    interface orderListTableListType {
+      rowNo?: number;
+      id?: string;
+      rowType?: string;
+      code: string;
+      name: string;
+      productSku: string;
+      productPts: string;
+      priceListItems: string;
+      productPtr: string;
+      productName: string;
+      customers?: {
+        customerId: string;
+        customerName: string;
+      }[];
+      mdmerror?: BulkImportDataMdmerror;
+      upload_status?: string;
+    }
+
+    let orderListTableList: orderListTableListType[] = [];
+
+    fetchRecordsAPIResponse?.data?.records?.forEach((item, index) => {
+      orderListTableList?.push({
+        rowNo: index + 1,
+        rowType: 'parent',
+        code: item?.code,
+        name: item?.name,
+        productSku: '-',
+        productName: '-',
+        productPts: '-',
+        productPtr: '-',
+        priceListItems: item?.priceListItems,
+        customers: item?.customers,
+        mdmerror: item?.mdmerror,
+        upload_status: item?.upload_status,
+      });
+
+      item?.priceListItems &&
+        JSON.parse(item?.priceListItems)?.forEach((product) => {
+          orderListTableList?.push({
+            code: '',
+            name: '',
+            productSku: product?.skuCode || '-',
+            productPts: getFormattedAmount(Number(product?.pts) || 0) || '-',
+            priceListItems: '',
+            productPtr: getFormattedAmount(Number(product?.ptr) || 0) || '-',
+            productName: product?.productName || '-',
+            customers: item?.customers,
+          });
+        });
+    });
+
+    return orderListTableList?.map((item, index) => {
+      return {
+        sku: item?.productSku,
+        priceListName: item?.name,
+        code: item?.code,
+        price: item?.productPts,
+        priceWithMargin: item?.productPtr,
+        productName: item?.productName,
+        customerName:
+          item?.rowType === 'parent' ? (
+            <span>{item?.customers?.[0]?.customerName || ''}</span>
+          ) : (
+            <></>
+          ),
+        reason:
+          item?.rowType === 'parent'
+            ? item?.mdmerror?.message
+              ? item?.mdmerror?.message
+              : '-'
+            : '',
+        taskStatus:
+          item?.rowType === 'parent'
+            ? item?.upload_status
+              ? getTaskTag(item?.upload_status)
+              : ''
+            : '',
+      };
+    });
+  };
   const onSubmit = () => {
     // Check all required fields mapped
     let requiredFieldsMapped = true;
@@ -185,7 +273,7 @@ export const useUploadOrderFlow = () => {
     if (uploadFileResponse?.isSuccess) {
       params.set('erpSyncBatchId', uploadFileResponse?.data?.id);
       if (
-        uploadFileResponse?.data?.mastersWithNoColumnMapping.includes(
+        uploadFileResponse?.data?.columnMappingDetails?.mastersWithNoColumnMapping?.includes(
           MasterEnum.CART_INBOUND
         )
       ) {
@@ -308,5 +396,6 @@ export const useUploadOrderFlow = () => {
     setPageNo,
     setPageSize,
     fetchRecordsAPIResponse,
+    ordersColumn,
   };
 };
