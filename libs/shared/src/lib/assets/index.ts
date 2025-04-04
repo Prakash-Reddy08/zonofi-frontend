@@ -431,6 +431,7 @@ import { ReactComponent as ReplyComp } from './svgs/Reply.svg';
 import { ReactComponent as ListViewComp } from './svgs/list_view.svg';
 import { ReactComponent as DragHandleComp } from './svgs/drag-handle.svg';
 import PaperPinBlack from './svgs/paper-pin-black.svg';
+import { ReactComponent as FilterIcon } from './svgs/filter.svg';
 
 export const SHARED_PNGS = {
   DefaultSize: DefaultSize,
@@ -861,4 +862,5 @@ export const SHARED_SVGS = {
   AddIcon,
   languageIcon,
   PaperPinBlack,
+  FilterIcon,
 };
