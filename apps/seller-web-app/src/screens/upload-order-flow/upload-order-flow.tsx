@@ -1,8 +1,9 @@
 import React from 'react';
-import { useUploadOrderFlow } from './hooks/upload-order-flow';
-import { ScreenStepper, SHARED_SVGS } from '@zonofi/shared';
+import { useUploadOrderFlow } from './hooks/use-upload-order-flow';
+import { ScreenStepper, SHARED_SVGS, TableSkeleton } from '@zonofi/shared';
 import { UploadOrder } from '@zonofi/shared';
 import './upload-order-flow.scss';
+import { ColumnMapping, ErpOrderCustomersList } from '@zonofi/seller-erp-stack';
 export const UploadOrderFlow = () => {
   const {
     activeStep,
@@ -12,6 +13,26 @@ export const UploadOrderFlow = () => {
     onFileUpload,
     onClickBack,
     uploadFileResponse,
+    columns,
+    listData,
+    setListData,
+    onSelectValue,
+    isScreenLoading,
+    options,
+    setOptions,
+    headerColumnData,
+    columnData,
+    rowData,
+    onSubmit,
+    updateColumnMappingAPIResponse,
+    mappedValue,
+    totalValue,
+    percentage,
+    pageNo,
+    pageSize,
+    setPageNo,
+    setPageSize,
+    fetchRecordsAPIResponse,
   } = useUploadOrderFlow();
   return (
     <div className="upload-order-flow">
@@ -34,6 +55,38 @@ export const UploadOrderFlow = () => {
               isUploading={uploadFileResponse?.isLoading}
             />
           </div>
+        ) : activeStep === 'Column Mapping' ? (
+          isScreenLoading ? (
+            <TableSkeleton columnCount={5} />
+          ) : (
+            <ColumnMapping
+              onSubmit={onSubmit}
+              columns={columns}
+              listData={listData}
+              onSelectValue={onSelectValue}
+              activeMaster={activeStep}
+              options={options}
+              headerColumnData={headerColumnData}
+              columnData={columnData}
+              rowData={rowData}
+              updatingMap={updateColumnMappingAPIResponse?.isLoading}
+              mappedValue={mappedValue}
+              totalValue={totalValue}
+              percentage={percentage}
+            />
+          )
+        ) : activeStep === 'Customer Product Mapping' ? (
+          <ErpOrderCustomersList
+            pageNo={pageNo}
+            setPageNo={setPageNo}
+            pageSize={pageSize}
+            onSelectPage={setPageSize}
+            columns={columns}
+            fetchRecordsAPIResponse={fetchRecordsAPIResponse}
+            getCustomersListData={() => {
+              return [];
+            }}
+          />
         ) : null}
       </div>
     </div>
