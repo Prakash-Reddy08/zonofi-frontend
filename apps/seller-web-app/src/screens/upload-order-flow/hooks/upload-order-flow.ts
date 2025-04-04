@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   getWorkspace,
   getWorkspaceId,
@@ -6,6 +6,7 @@ import {
   useErpFileUploadMutation,
 } from '@zonofi/seller-rtk-store';
 import { useNavigate } from 'react-router-dom';
+import { MasterEnum } from '../../ERPDataSyncPreview/model';
 
 export const useUploadOrderFlow = () => {
   const workspaceId = useAppSelector(getWorkspaceId);
@@ -32,6 +33,19 @@ export const useUploadOrderFlow = () => {
   const onClickBack = () => {
     navigate(-1);
   };
+
+  useEffect(() => {
+    if (uploadFileResponse?.isSuccess) {
+      if (
+        uploadFileResponse?.data?.mastersWithNoColumnMapping.includes(
+          MasterEnum.CART_INBOUND
+        )
+      ) {
+        setSteps((prev) => [...prev, 'Column Mapping']);
+        setActiveStep('Column Mapping');
+      }
+    }
+  }, [uploadFileResponse]);
   return {
     steps,
     setSteps,
