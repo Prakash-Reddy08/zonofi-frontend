@@ -45,7 +45,7 @@ import './product-list.scss';
 
 export interface ProductsListProps {
   data: ProductVariants[];
-  onOpenDrawer: (id: number) => void;
+  onOpenDrawer: (id: number, productId?: number) => void;
   selectedIds: number[];
   setSelectedIds: (ids: number[]) => void;
   selectedRows: any[];
@@ -64,7 +64,7 @@ export interface ProductsListProps {
     fromAddProduct?: boolean
   ) => void;
   editOrder?: boolean;
-  onClickEdit?: (id: number) => any;
+  onClickEdit?: (id: number, productId?: number) => any;
   onClickDisableEnable?: (selectedProductId: number) => any;
   addingProductToOrder?: boolean;
   categoryEdit?: boolean;
@@ -521,31 +521,45 @@ export const ProductsList: React.FC<ProductsListProps> = ({
                   source={{
                     uri:
                       enableProducts && product.enabled
-                        ? SVGS.CheckboxDisabled
+                        ? SVGS.CheckboxDisabledNew
                         : disableProducts && !product.enabled
-                        ? SVGS.CheckboxDisabled
+                        ? SVGS.CheckboxDisabledNew
                         : categoryActionType === 'remove' &&
                           product?.categories?.length === 0
                         ? SVGS.CheckBoxGrey
                         : selectedIds?.includes(product?.productVariantId)
                         ? SVGS.Checked
                         : SVGS.DefaultCheck,
+
+                        /**
+                         *   ? SVGS.CheckBoxGrey
+                          : categoryActionType === 'remove' &&
+                            product?.categories?.length === 0
+                            ? SVGS.CheckBoxGrey
+                            : selectedIds?.includes(product?.productVariantId)
+                              ? SVGS.Checked
+                              : SVGS.DefaultCheck,
+                         */
                   }}
                   style={{
-                    height: 15,
-                    width: 15,
+                    height: 16,
+                    width: 16,
                   }}
                 />
               </TouchableOpacity>
               <ProductTitleWithImage
                 product={product}
-                onClick={() => onOpenDrawer(Number(product?.id))}
+                onClick={() =>
+                  onOpenDrawer(Number(product?.id), Number(product?.productId))
+                }
               />
             </View>
           ) : (
             <ProductTitleWithImage
               product={product}
-              onClick={() => onOpenDrawer(Number(product?.id))}
+              onClick={() =>
+                onOpenDrawer(Number(product?.id), Number(product?.productId))
+              }
             />
           ),
         skuCode: categoryEdit
@@ -601,7 +615,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
               ),
               isHyperLink: true,
               navigate: () => {
-                onOpenDrawer(Number(product?.id));
+                onOpenDrawer(Number(product?.id), Number(product?.productId));
               },
               textOverflowLimit: 50,
             }
@@ -668,7 +682,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
           ),
           isHyperLink: true,
           navigate: () => {
-            onOpenDrawer(Number(product?.id));
+            onOpenDrawer(Number(product?.id), Number(product?.productId));
           },
           textOverflowLimit: 50,
         },
@@ -1010,20 +1024,20 @@ export const ProductsList: React.FC<ProductsListProps> = ({
                         ? '#EBF6FD'
                         : 'transparent',
                   }}
-                  onMouseEnter={() => {
-                    setProductHover({
-                      ...productHover,
-                      isHovered: true,
-                      id: product?.productVariantId ?? 0,
-                    });
-                  }} // Set hover to true
-                  onMouseLeave={() => {
-                    setProductHover({
-                      isPopupOpen: false,
-                      isHovered: false,
-                      id: 0,
-                    });
-                  }} // Set hover to false
+                  // onMouseEnter={() => {
+                  //   setProductHover({
+                  //     ...productHover,
+                  //     isHovered: true,
+                  //     id: product?.productVariantId ?? 0,
+                  //   });
+                  // }} // Set hover to true
+                  // onMouseLeave={() => {
+                  //   setProductHover({
+                  //     isPopupOpen: false,
+                  //     isHovered: false,
+                  //     id: 0,
+                  //   });
+                  // }} // Set hover to false
                 >
                   &#8942;
                 </span>
@@ -1061,7 +1075,8 @@ export const ProductsList: React.FC<ProductsListProps> = ({
                       ]}
                       // onPress={() => onClickEdit && onClickEdit(product?.id)}
                       onPress={() => {
-                        onClickEdit && onClickEdit(product?.id);
+                        onClickEdit &&
+                          onClickEdit(product?.id, product?.productId);
                         // setIsPopupOpen(false); // Close popup after clicking
                       }}
                     >
@@ -1071,7 +1086,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
                         style={{
                           height: 20,
                           width: 20,
-                          marginRight: 16,
+                          marginRight: 12,
                         }}
                       />
                       <Text
@@ -1120,7 +1135,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
                         style={{
                           height: 20,
                           width: 20,
-                          marginRight: 16,
+                          marginRight: 12,
                         }}
                       />
                       <Text

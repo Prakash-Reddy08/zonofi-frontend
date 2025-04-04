@@ -9,6 +9,7 @@ import {
   ListErpUploadsResponseRecord,
   ListErpUploadsResponse,
   ListErpUploadsStatus,
+  OrderStatusEnum,
 } from '@zonofi/seller-rtk-store';
 import { OrderDownloadButton } from './order-download-button';
 import { OrderTag } from '../order-tag/order-tag';
@@ -31,7 +32,9 @@ import { OrderStatusTags } from '@zonofi/commerce-common';
 import { getFormattedAmount } from '@zonofi/common';
 import { importedOrderConfig } from './importedTabColumnConfig';
 import { useNavigate } from 'react-router-dom';
-
+import './order-list.scss';
+import { Avatar } from 'react-native-paper';
+import { ZoAvatar, ZoCustomerDetails } from '@zonofi/zo-components';
 export interface OrdersListProps {
   data: OrderData[];
   setSortBy: (value: string) => void;
@@ -49,6 +52,8 @@ export interface OrdersListProps {
   ) => void;
   selectedTab?: number;
   listErpOrdersData?: ListErpUploadsResponse;
+  handleCheckBox?: boolean;
+  // showCheckboxes: boolean;
 }
 
 export const OrdersList: React.FC<OrdersListProps> = ({
@@ -63,6 +68,8 @@ export const OrdersList: React.FC<OrdersListProps> = ({
   fetchOrderRes,
   selectedTab,
   listErpOrdersData,
+  handleCheckBox,
+  // showCheckboxes,
 }) => {
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const selectedCustomer = useAppSelector(getSelectedCustomerDetails);
@@ -71,6 +78,9 @@ export const OrdersList: React.FC<OrdersListProps> = ({
   const [activeOrder, setActiveorder] = useState(null);
   const loggedInUserType = useGetLoggedInUserType();
   const checkbox = loggedInUserType === 'principal';
+
+  // const checkbox = loggedInUserType === 'principal' && showCheckboxes;
+
   console.log('OrderListDetails');
   const checkboxData = {
     checkboxIcon:
@@ -141,37 +151,38 @@ export const OrdersList: React.FC<OrdersListProps> = ({
       return {
         orderNo: {
           title: item?.orderMetaData?.refOrderNumber || '<N/A>',
-          image: checkbox ? (
-            <TouchableOpacity
-              onPress={() => {
-                selectedIds?.some((obj) => obj.id === item?.id)
-                  ? setSelectedIds?.(
-                      selectedIds.filter((x) => x.id !== item?.id)
-                    )
-                  : setSelectedIds?.([
-                      ...selectedIds,
-                      {
-                        id: item?.id,
-                        docNumber: item?.orderMetaData?.refOrderNumber,
-                      },
-                    ]);
-              }}
-              style={{
-                paddingRight: 20,
-                paddingLeft: 5,
-              }}
-            >
-              <CustomSvg
-                svg={
-                  selectedIds && selectedIds.some((obj) => obj.id === item.id)
-                    ? SVGS.CheckedComponent
-                    : SVGS.DefaultCheckComponent
-                }
-                colors={{}}
-                height={15}
-                width={15}
-              />
-              {/* <Image
+          image:
+            handleCheckBox && checkbox ? (
+              <TouchableOpacity
+                onPress={() => {
+                  selectedIds?.some((obj) => obj.id === item?.id)
+                    ? setSelectedIds?.(
+                        selectedIds.filter((x) => x.id !== item?.id)
+                      )
+                    : setSelectedIds?.([
+                        ...selectedIds,
+                        {
+                          id: item?.id,
+                          docNumber: item?.orderMetaData?.refOrderNumber,
+                        },
+                      ]);
+                }}
+                style={{
+                  paddingRight: 20,
+                  paddingLeft: 5,
+                }}
+              >
+                <CustomSvg
+                  svg={
+                    selectedIds && selectedIds.some((obj) => obj.id === item.id)
+                      ? SVGS.CheckedComponent
+                      : SVGS.DefaultCheckComponent
+                  }
+                  colors={{}}
+                  height={15}
+                  width={15}
+                />
+                {/* <Image
                 source={{
                   uri: selectedIds.some((obj) => obj.id === item.id)
                     ? SVGS.Checked
@@ -182,10 +193,10 @@ export const OrdersList: React.FC<OrdersListProps> = ({
                   width: 15,
                 }}
               ></Image> */}
-            </TouchableOpacity>
-          ) : item.isSpecial ? (
-            <img alt="special" src={SVGS.Special} />
-          ) : null,
+              </TouchableOpacity>
+            ) : item.isSpecial ? (
+              <img alt="special" src={SVGS.Special} />
+            ) : null,
 
           isHyperLink: true,
           navigate: () =>
@@ -249,14 +260,49 @@ export const OrdersList: React.FC<OrdersListProps> = ({
           />
         ),
         invoiceNo: item?.invoice?.invoiceLines?.[0]?.invoiceNumber ?? '-',
-        customerName: {
-          companyName: item?.customerFirmName || item?.customerName || '-',
-          profilePic: '',
-          name: item?.customerName || '-',
-          status: '',
-          onClick: () => {},
-          textOverflowLimit: 100,
-        },
+        customerName: (
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: '8px',
+              minWidth: '170px',
+            }}
+          >
+            <ZoAvatar
+              title={item?.customerFirmName || item?.customerName || '-'}
+              shape="round"
+            />
+            <div
+              style={{
+                display: 'flex',
+                flexDirection: 'column',
+                gap: '0px',
+                fontFamily: 'Segoe-UI',
+              }}
+            >
+              <div className="companyname" style={{ fontSize: '14px' }}>
+                {item?.customerFirmName || item?.customerName || '-'}
+              </div>
+              <div
+                className="customerName"
+                style={{ fontSize: '12px', color: '#8c8c8c' }}
+              >
+                {item?.customerName || '-'}
+              </div>
+            </div>
+          </div>
+        ),
+        // {
+        //   companyName: item?.customerFirmName || item?.customerName || '-',
+        //   profilePic: '',
+        //   name: item?.customerName || '-',
+        //   status: '',
+        //   onClick: () => { },
+        //   textOverflowLimit: 100,
+        //   className: 'customer_Name',
+        //   textStyle: { color: 'black', textDecoration: 'none', cursor: 'inherit' },
+        // },
         customerId: item?.customerId,
       };
     });
@@ -462,7 +508,7 @@ export const OrdersList: React.FC<OrdersListProps> = ({
 
   return (
     <AllInclusiveTable
-      wrapperClassName="fixActionColumn"
+      wrapperClassName="fixActionColumn order-data-table"
       columns={columns}
       data={
         selectedTab === 3

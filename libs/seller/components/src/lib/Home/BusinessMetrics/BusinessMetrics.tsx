@@ -84,7 +84,7 @@ export const BusinessMetrics: React.FC<BusinessMetricsProps> = ({
             onClick={onToggleFilter}
           >
             <CustomSvg
-              svg={SHARED_SVGS.FilterNew}
+              svg={SHARED_SVGS.FilterIcon}
               colors={{
                 fill: '#6A6A6A',
               }}

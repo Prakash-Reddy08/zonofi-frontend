@@ -58,7 +58,10 @@ export const DateDropdown: React.FC<DateDropdownProps> = ({
       style={{ position: 'relative' }}
       ref={popupRef}
     >
-      <div className={`date-dropdown-trigger ${isDropdownOpen && 'dropdownOpen'}`} onClick={() => onDropdownClick()}>
+      <div
+        className={`date-dropdown-trigger ${isDropdownOpen && 'dropdownOpen'}`}
+        onClick={() => onDropdownClick()}
+      >
         <div className="date-dropdown-trigger-container">
           <CustomSvg
             svg={SHARED_SVGS.CalendarRoundCorners}
@@ -77,9 +80,13 @@ export const DateDropdown: React.FC<DateDropdownProps> = ({
         </div>
         <img
           alt=""
-          src={isDropdownOpen ? SHARED_SVGS.UpIcon : SHARED_SVGS.DownIcon}
-          height="16px"
-          width="12px"
+          src={
+            isDropdownOpen
+              ? SHARED_SVGS.DropdownClose
+              : SHARED_SVGS.DropdownOpen
+          }
+          height="20px"
+          width="20px"
         />
       </div>
       {isDropdownOpen && (

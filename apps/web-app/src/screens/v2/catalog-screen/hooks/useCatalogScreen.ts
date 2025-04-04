@@ -275,13 +275,14 @@ export const useCatalogScreen = () => {
       }
     }
   };
-  const getProductsList = () => {
+  const getProductsList = (isPageChange?: boolean) => {
     setError({
       show: false,
       code: null,
       message: '',
     });
     if (
+      isPageChange &&
       listProductsAPIResponse?.isSuccess &&
       listProductsAPIResponse?.data?.endRecord >=
         listProductsAPIResponse?.data?.total
@@ -428,7 +429,7 @@ export const useCatalogScreen = () => {
 
   useEffect(() => {
     if (isCatalogue) {
-      getProductsList();
+      getProductsList(true);
     }
   }, [isCatalogue, pageNo]);
 
@@ -560,7 +561,7 @@ export const useCatalogScreen = () => {
     } else if (isCampaign) {
       getCampaignProducts();
     }
-  }, [selectedCategories, selectedCategories]);
+  }, [selectedCategories]);
 
   useEffect(() => {
     if (searchKey?.length !== 0) {
