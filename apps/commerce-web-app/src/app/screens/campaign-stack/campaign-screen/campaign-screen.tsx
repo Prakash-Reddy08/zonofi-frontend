@@ -74,20 +74,23 @@ export const CampaignScreen: React.FC<{}> = () => {
             )
           }
         >
-          <img
-            alt="img"
-            src={
-              item?.assets[0]?.source &&
-              (item?.imagePreview === 'LIST' ||
-                item?.template?.components?.find((x) => x?.type === 'HEADER')
-                  ?.format === 'IMAGE')
-                ? item?.assets[0]?.source
-                : SHARED_SVGS.CampaignDefaultImg
-            }
-            width={'52px'}
-            height={'52px'}
-            className="campaign-screen-img-desc-imgTag"
-          />
+          <div className="campaign-proImage">
+            <img
+              alt="img"
+              src={
+                item?.assets[0]?.source &&
+                (item?.imagePreview === 'LIST' ||
+                  item?.template?.components?.find((x) => x?.type === 'HEADER')
+                    ?.format === 'IMAGE')
+                  ? item?.assets[0]?.source
+                  : SHARED_SVGS.CampaignDefaultImg
+              }
+              width={'52px'}
+              height={'52px'}
+              className="campaign-screen-img-desc-imgTag"
+            />
+          </div>
+
           <div className="campaign-screen-product-desc">
             <TexWithTruncate
               title={item.name}
@@ -98,8 +101,8 @@ export const CampaignScreen: React.FC<{}> = () => {
               fontSize={14}
               fontStyle="semibold"
             />
-            <CampaignDescription templateDetails={item?.template}/>
-             
+            <CampaignDescription templateDetails={item?.template} />
+
             <div className="campaign-screen-date-desc">
               <CustomSvg
                 svg={SHARED_SVGS.SchedulerIcon}
@@ -289,7 +292,7 @@ export const CampaignScreen: React.FC<{}> = () => {
               'break',
               'pagination',
             ]}
-            headingStyle={{ fontFamily: 'Segoe-UI-SemiBold', marginLeft: 12 }}
+            headingStyle={{ fontFamily: 'Segoe-UI-SemiBold',}}
             heading={{ text: 'Campaigns', fontSize: 16 }}
             pagination={{
               startRecord: campaignListResponse?.data?.startRecord || 0,
