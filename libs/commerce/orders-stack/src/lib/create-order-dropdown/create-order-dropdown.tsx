@@ -170,7 +170,7 @@ export const CreateOrderDropdown: React.FC<CreateOrderDropdownProps> = ({
                   },
                 ]}
               >
-                Upload File
+                Bulk Upload
               </Text>
             </View>
           </Pressable>

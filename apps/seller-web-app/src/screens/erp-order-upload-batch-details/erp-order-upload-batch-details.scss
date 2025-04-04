@@ -21,9 +21,22 @@
       }
       img {
         cursor: pointer;
-        width: 24px;
-        height: 24px;
+        width: 18px;
+        height: 18px;
       }
     }
+    &-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: #32a7e8;
+      font-size: 14px;
+    }
+  }
+  .erp-order-upload-details {
+    flex: 1;
+    background-color: #ffffff;
+    border-radius: 8px;
+    overflow-y: scroll;
   }
 }

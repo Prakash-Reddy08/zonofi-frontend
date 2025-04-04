@@ -546,7 +546,7 @@ export const PrincipalOrderScreen: React.FC = () => {
             left={['tabs']}
             right={
               selectedTab === 3
-                ? ['pagination']
+                ? ['other', 'break', 'pagination']
                 : [
                     'search',
                     'filter',
@@ -635,7 +635,7 @@ export const PrincipalOrderScreen: React.FC = () => {
           {selectedTab !== 3 && <AppliedSmartFilterView />}
         </View>
         <View style={{ zIndex: -1, flex: 1 }}>
-          {response?.isLoading ? (
+          {response?.isLoading || listErpUploadsAPIResponse?.isLoading ? (
             <TableSkeleton columnCount={5} />
           ) : !_.isEmpty(response?.data?.order) ? (
             <OrdersList
