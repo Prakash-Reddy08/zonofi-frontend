@@ -388,7 +388,7 @@
   position: relative;
   z-index: -1;
 
-  .custom-whatsapp-template-table thead tr th div {
+  .custom-whatsapp-template-table thead tr:nth-child(2n + 3) th div {
     justify-content: center !important;
   }
 }
