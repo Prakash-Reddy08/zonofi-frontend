@@ -729,16 +729,16 @@ export const CategoryScreen: React.FC<CategoryProps> = ({
             categoryFilters={categoryFilters}
           />
         )}
-        <Toast
-          open={toastMsg.toast}
-          setToast={() =>
-            setToastMsg({ ...toastMsg, title: '', msg: '', toast: false })
-          }
-          title={toastMsg.title}
-          description={toastMsg.msg}
-          toastType={toastMsg.toastType}
-        />
       </LinearGradientCard>
+      <Toast
+        open={toastMsg.toast}
+        setToast={() =>
+          setToastMsg({ ...toastMsg, title: '', msg: '', toast: false })
+        }
+        title={toastMsg.title}
+        description={toastMsg.msg}
+        toastType={toastMsg.toastType}
+      />
     </LinearGradientCard>
   );
 };

@@ -36,13 +36,14 @@ export const Tag: React.FC<TagProps> = ({
   return (
     <View
       style={[
-        tagStyles,
+
         styles.container,
         {
           paddingVertical: variant === 'small' ? (borderless ? 0 : 1) : 2,
           paddingHorizontal: variant === 'small' ? 4 : 8,
           borderWidth: borderless ? 0 : variant === 'small' ? 0.5 : 1,
-        },
+        }, tagStyles,
+
       ]}
     >
       {iconLeft}
@@ -56,10 +57,10 @@ export const Tag: React.FC<TagProps> = ({
           iconLeft && iconRight
             ? { marginHorizontal: 4 }
             : iconLeft
-            ? { marginLeft: 4 }
-            : iconRight
-            ? { marginRight: 4 }
-            : { marginHorizontal: 0 },
+              ? { marginLeft: 4 }
+              : iconRight
+                ? { marginRight: 4 }
+                : { marginHorizontal: 0 },
         ]}
       >
         {truncate ? titleTruncate(label, truncate) : label}

@@ -115,6 +115,9 @@ export const AddBankDetailsDrawerBody: React.FC<
         selectedCfaOption={selectedCfaOption}
         handleBankDetailsChange={handleBankDetailsChange}
         addBankDetailsData={addBankDetailsData}
+        handleUpiIdsChange={handleUpiIdsChange}
+        addBankAccountDrawerOpen={addBankAccountDrawerOpen}
+        addUpiIdDrawerOpen={addUpiIdDrawerOpen}
       />
     </div>
   );

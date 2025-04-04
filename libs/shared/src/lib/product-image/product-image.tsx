@@ -47,8 +47,8 @@ export const ProductImage: React.FC<ProductImageProps> = ({ productImage }) => {
 
     try {
       const urlObj = new URL(url);
-      urlObj.searchParams.set('width', '60');
-      urlObj.searchParams.set('height', '60');
+      urlObj.searchParams.set('width', '40');
+      urlObj.searchParams.delete('height');
       const modifiedUrl = urlObj.toString();
 
       const imageExists = await checkImageExists(modifiedUrl);

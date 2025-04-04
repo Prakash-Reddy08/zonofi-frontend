@@ -20,7 +20,10 @@ const variableOptions = [
   { name: 'Customer Firm Name', value: 'customer_firm_name' },
   { name: 'Seller Firm Name', value: 'seller_firm_name' },
   { name: 'Seller Waba Number', value: 'seller_waba_number' },
-  { name: 'Seller WABA No Wa Me link', value: 'seller_waba_number_wa_me_link' },
+  {
+    name: 'Seller WABA Number Wa Me link',
+    value: 'seller_waba_number_wa_me_link',
+  },
   { name: 'Campaign Name', value: 'campaign_name' },
   { name: 'Custom', value: 'custom' },
 ];
@@ -119,18 +122,6 @@ export const BodyComponentWithMarkdown: React.FC<{
     });
   };
 
-  // Handle markdown changes
-  useEffect(() => {
-    if (
-      markdownValue !==
-      (foundComponentBody && 'text' in foundComponentBody
-        ? foundComponentBody?.text
-        : '')
-    ) {
-      handleTextChange(ComponentTypeEnum.BODY, markdownValue);
-    }
-  }, [markdownValue]);
-
   // Handle formatting buttons
   const applyFormatting = (format) => {
     const textarea = textAreaRef?.current;
@@ -217,11 +208,6 @@ export const BodyComponentWithMarkdown: React.FC<{
     }
   };
 
-  const applyBoldToVariables = (text: string): string => {
-    const regex = /(?<!\*\*)\{\{([^}]+)\}\}(?!\*\*)/g;
-    return text?.replace(regex, '**{{$1}}**');
-  };
-
   const handleVariableSelection = (
     variableName: string,
     variableValue: string
@@ -267,7 +253,7 @@ export const BodyComponentWithMarkdown: React.FC<{
     let match;
 
     while ((match = regex.exec(markdownValue)) !== null) {
-      const start = match.index - 1;
+      const start = match.index;
       const end = start + match[0].length - 1;
       // Check if position is strictly inside the variable (not at edges)
       if (position > start && position < end) {
@@ -631,6 +617,18 @@ export const BodyComponentWithMarkdown: React.FC<{
     }
   }, [markdownValue]);
 
+  // Handle markdown changes
+  useEffect(() => {
+    if (
+      markdownValue !==
+      (foundComponentBody && 'text' in foundComponentBody
+        ? foundComponentBody?.text
+        : '')
+    ) {
+      handleTextChange(ComponentTypeEnum.BODY, markdownValue);
+    }
+  }, [markdownValue]);
+
   // Create a separate function to update heights
   const updateHeights = () => {
     if (textAreaRef?.current && hightlighterDivRef?.current) {
@@ -651,24 +649,6 @@ export const BodyComponentWithMarkdown: React.FC<{
       }
     }
   };
-
-  useEffect(() => {
-    console.log(
-      'textAreaRef?.current?.clientHeight: ',
-      textAreaRef?.current?.clientHeight,
-      ' hightlighterDivRef?.current?.clientHeight: ',
-      hightlighterDivRef?.current?.clientHeight
-    );
-    console.log(
-      'textAreaRef?.current?.scrollHeight: ',
-      textAreaRef?.current?.scrollHeight,
-      ' hightlighterDivRef?.current?.scrollHeight: ',
-      hightlighterDivRef?.current?.scrollHeight
-    );
-  }, [
-    textAreaRef?.current?.scrollHeight,
-    hightlighterDivRef?.current?.scrollHeight,
-  ]);
 
   useEffect(() => {
     console.log('markdown Value changed : ', markdownValue);
@@ -706,6 +686,24 @@ export const BodyComponentWithMarkdown: React.FC<{
       );
     }
   }, [markdownValue]);
+
+  // useEffect(() => {
+  //   console.log(
+  //     'textAreaRef?.current?.clientHeight: ',
+  //     textAreaRef?.current?.clientHeight,
+  //     ' hightlighterDivRef?.current?.clientHeight: ',
+  //     hightlighterDivRef?.current?.clientHeight
+  //   );
+  //   console.log(
+  //     'textAreaRef?.current?.scrollHeight: ',
+  //     textAreaRef?.current?.scrollHeight,
+  //     ' hightlighterDivRef?.current?.scrollHeight: ',
+  //     hightlighterDivRef?.current?.scrollHeight
+  //   );
+  // }, [
+  //   textAreaRef?.current?.scrollHeight,
+  //   hightlighterDivRef?.current?.scrollHeight,
+  // ]);
 
   // render part :
   return (

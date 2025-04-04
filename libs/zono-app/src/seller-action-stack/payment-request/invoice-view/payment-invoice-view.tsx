@@ -50,7 +50,7 @@ export const PaymentInvoiceView: React.FC<PaymentInvoiceViewProps> = ({
           <InvoiceInfoCard
             key={item.id}
             item={item}
-            screen={screen}
+            screen={'payment'}
             onPaymentInvoicePress={(item: Invoice) => {
               dispatch(updateAllSelectedItem(item));
             }}

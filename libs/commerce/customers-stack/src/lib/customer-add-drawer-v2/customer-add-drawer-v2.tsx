@@ -15,7 +15,6 @@ import {
   useLazySearchCustomerQuery,
   useAddCustomersMutation,
   useCreateNewCustomerMutation,
-  NewCreateCustomerRequest,
 } from '@zonofi/seller-rtk-store';
 import { Drawer } from '@mui/material';
 import { CustomerForm } from './components/CustomerForm/CustomerForm';
@@ -509,16 +508,14 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
 
   useEffect(() => {
     if (createNewCustomerAPIResponse?.isSuccess) {
-      if (isOpenDrawer?.type === 'edit') {
-        dispatch(
-          showToast({
-            message: 'Customer details updated!',
-            type: ErrorVariants.SUCCESS,
-            canDisplay: true,
-            responseStatus: 'Success',
-          })
-        );
-      }
+      dispatch(
+        showToast({
+          message: 'Customer created successfully!',
+          type: ErrorVariants.SUCCESS,
+          canDisplay: true,
+          responseStatus: 'Success',
+        })
+      );
       onCloseAddCustomerDrawer(true);
       setFormEdited(false);
     }

@@ -10,59 +10,62 @@ export interface OrderStatusTagsProps {
   outerStyle?: ViewStyle;
   fontSize?: number;
   isBold?: boolean;
+  textColor?: string;
 }
 
 export const getOrderStatusText = (
   orderStatus: OrderStatusEnum,
-  theme: Theme
+  theme: Theme,
+  textColor: string | undefined,
 ) => {
   switch (orderStatus) {
     case OrderStatusEnum.SUBMITTED_BY_CUSTOMER:
     case OrderStatusEnum.SUBMITTED:
     case OrderStatusEnum.SUBMITTED_BY_SALES:
-      return 'SUBMITTED';
+      return 'Submitted';
     case OrderStatusEnum.SUBMITTED_BY_CFA:
-      return 'SUBMITTED BY CFA';
+      return 'Submitted by CFA';
     case OrderStatusEnum.APPROVED:
-      return 'ACCEPTED';
+      return 'Accepted';
     case OrderStatusEnum.APPROVED_BY_CFA:
-      return 'ACCEPTED';
+      return 'Accepted';
     case OrderStatusEnum.CONFIRMED:
-      return 'CONFIRMED';
+      return 'Confirmed';
     case OrderStatusEnum.ORDER_SUBMITTED:
-      return 'ORDER SUBMITTED';
+      return 'Order Submitted';
     case OrderStatusEnum.ORDER_CREATED:
-      return 'ORDER CREATED';
+      return 'Order Created';
     case OrderStatusEnum.REJECTED_BY_CFA:
-      return 'REJECTED BY CFA';
+      return 'Rejected By CFA';
     case OrderStatusEnum.PRODUCT_NOT_FOUND:
       return 'Product Not Found';
     case OrderStatusEnum.TEMPLATE_NOT_FOUND:
     case OrderStatusEnum.TEMPLATE_NOT_AVAILABLE:
     case OrderStatusEnum.PARSING_FAILED:
-      return 'TEMPLATE NOT FOUND';
+      return 'Template Not Found';
+    case OrderStatusEnum.CANCELLED:
+      return 'Cancelled';
     case OrderStatusEnum.WAITING_FOR_CONFIRMATION_:
-      return 'WAITING FOR CONFIRMATION';
+      return 'Waiting For Confirmation';
     case OrderStatusEnum.WAITING_FOR_CONFIRMATION:
-      return 'WAITING FOR CNF';
+      return 'Waiting For CNF';
     case OrderStatusEnum.TICKET_CREATED:
-      return 'TICKET CREATED';
+      return 'Ticket Created';
     case OrderStatusEnum.BILLED:
-      return 'BILLED';
+      return 'Billed';
     case OrderStatusEnum.DISPATCHED:
-      return 'DISPATCHED';
+      return 'Dispatched';
     case OrderStatusEnum.ADDING_ITEMS:
-      return 'DRAFT';
+      return 'Draft';
     case OrderStatusEnum.DRAFT:
-      return 'DRAFT';
+      return 'Draft';
     default:
       return orderStatus?.toUpperCase();
   }
 };
 
 export const getOrderStatusTagStyle = (
-  orderStatus: OrderStatusEnum,
-  theme: Theme
+  orderStatus: OrderStatusEnum, theme: Theme, 
 ) => {
   switch (orderStatus as string) {
     case OrderStatusEnum.SUBMITTED_BY_CUSTOMER:
@@ -85,6 +88,8 @@ export const getOrderStatusTagStyle = (
     case OrderStatusEnum.PRODUCT_NOT_FOUND:
     case OrderStatusEnum.PARSING_FAILED:
       return theme.orderStatusTags.cancelled;
+    case OrderStatusEnum.CANCELLED:
+      return theme.orderStatusTags.cancelled;
     case OrderStatusEnum.BILLED:
     case OrderStatusEnum.DISPATCHED:
       return theme.orderStatusTags.billed;
@@ -102,7 +107,8 @@ export const OrderStatusTags: React.FC<OrderStatusTagsProps> = ({
   inList,
   outerStyle,
   fontSize = 12,
-  isBold
+  isBold,
+  textColor
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -110,13 +116,19 @@ export const OrderStatusTags: React.FC<OrderStatusTagsProps> = ({
   return (
     <View style={{ marginHorizontal: -4, ...outerStyle }}>
       <Tag
-        style={getOrderStatusTagStyle(orderStatus as OrderStatusEnum, theme)}
-        label={getOrderStatusText(orderStatus as OrderStatusEnum, theme)}
+        // style={getOrderStatusTagStyle(orderStatus as OrderStatusEnum, theme)}
+        style={{
+          ...getOrderStatusTagStyle(orderStatus as OrderStatusEnum, theme),
+          paddingVertical: 4, paddingHorizontal: 8,
+        }}
+        label={getOrderStatusText(orderStatus as OrderStatusEnum, theme, textColor)}
         borderless={true}
-        letterSpacing={true}
+        letterSpacing={false}
         truncate={inList ? 25 : undefined}
         fontSize={fontSize}
-        isBold={isBold ?? false}
+        // isBold={isBold ?? false}
+        isBold={false}
+        variant="small"
       />
     </View>
   );
