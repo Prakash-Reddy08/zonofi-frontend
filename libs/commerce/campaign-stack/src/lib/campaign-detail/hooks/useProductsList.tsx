@@ -405,8 +405,8 @@ export const useProductsList = (props: ProductsListProps) => {
                     : SHARED_SVGS.CheckBoxDefault
                 }
                 style={{
-                  height: 15,
-                  width: 15,
+                  height: 16,
+                  width: 16,
                 }}
                 alt=""
               />

@@ -67,6 +67,7 @@ import SmallDeleteIcon from './svgs/small-delete-icon.svg';
 import CreateIcon from './svgs/createIcon.svg';
 import WarningIcon from './svgs/warning.svg';
 import { ReactComponent as CloseIcon } from './svgs/closeIcon.svg';
+import { ReactComponent as CloseRedIcon } from './svgs/closeRed.svg';
 import CloseIconOutline from './svgs/cross-icon.svg';
 import CopyIcon from './svgs/copy.svg';
 import Verified from './svgs/verified.svg';
@@ -630,6 +631,7 @@ export const SHARED_SVGS = {
   CreateIcon: CreateIcon,
   WarningIcon,
   CloseIcon,
+  CloseRedIcon,
   CloseBlueIcon,
   CloseWhiteIcon,
   CopyIcon,
