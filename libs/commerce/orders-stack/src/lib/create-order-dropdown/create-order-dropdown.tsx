@@ -22,19 +22,19 @@ import { useNavigate } from 'react-router-dom';
 import { Button } from '@mui/material';
 import AddCircleOutlineIcon from '@mui/icons-material/AddCircleOutline';
 import { Hoverable } from 'react-native-web-hover';
-import { IoSearchOutline } from "react-icons/io5";
-import { BsUpload } from "react-icons/bs";
+import { IoSearchOutline } from 'react-icons/io5';
+import { BsUpload } from 'react-icons/bs';
 
 export interface CreateOrderDropdownProps {
   isCfa?: boolean;
-  showCheckbox?:boolean;
-  setHandleCheckBox?: (value: boolean) => void
+  showCheckbox?: boolean;
+  setHandleCheckBox?: (value: boolean) => void;
 }
 
 export const CreateOrderDropdown: React.FC<CreateOrderDropdownProps> = ({
   isCfa = false,
   setHandleCheckBox,
-  showCheckbox
+  showCheckbox,
 }) => {
   const themeContext = useContext(ThemeContext);
   const { theme } = themeContext;
@@ -132,14 +132,13 @@ export const CreateOrderDropdown: React.FC<CreateOrderDropdownProps> = ({
                 borderColor: '#33A7E8',
               },
               fontSize: {
-                xs: 14,  // Default for extra small screens
-                sm: 14,  // Small screens
-                md: 14,  // Medium screens
-                lg: 14,  // Large screens (up to 1440px)
-                xl: 16,  // Extra large screens (1441px and above)
+                xs: 14, // Default for extra small screens
+                sm: 14, // Small screens
+                md: 14, // Medium screens
+                lg: 14, // Large screens (up to 1440px)
+                xl: 16, // Extra large screens (1441px and above)
               },
             }}
-
           >
             Create Order
           </Button>
@@ -156,8 +155,8 @@ export const CreateOrderDropdown: React.FC<CreateOrderDropdownProps> = ({
         backgroundColor: isCfa
           ? colors.steelBlue.color
           : headerOpened
-            ? theme.dropDown.primary
-            : 'inherit',
+          ? theme.dropDown.primary
+          : 'inherit',
         borderRadius: 4,
       }}
       event="click"
@@ -179,16 +178,11 @@ export const CreateOrderDropdown: React.FC<CreateOrderDropdownProps> = ({
         >
           <Hoverable>
             {({ hovered }) => (
-              <Pressable onPress={goToProductsPage}
+              <Pressable
+                onPress={goToProductsPage}
                 style={{
-                  backgroundColor:
-                    hovered
-                      ? '#e8f4fb'
-                      : 'transparent',
-                  borderColor:
-                    hovered
-                      ? '#78c4ef'
-                      : 'transparent',
+                  backgroundColor: hovered ? '#e8f4fb' : 'transparent',
+                  borderColor: hovered ? '#78c4ef' : 'transparent',
                 }}
               >
                 <View style={[styles.listItem]}>
@@ -214,10 +208,7 @@ export const CreateOrderDropdown: React.FC<CreateOrderDropdownProps> = ({
                     style={[
                       styles.listText,
                       {
-                        color:
-                          hovered
-                            ? '#33A7E8'
-                            : theme.text.primary,
+                        color: hovered ? '#33A7E8' : theme.text.primary,
                         fontFamily: theme.fontConfig.regular.fontFamily,
                       },
                     ]}
@@ -229,49 +220,27 @@ export const CreateOrderDropdown: React.FC<CreateOrderDropdownProps> = ({
             )}
           </Hoverable>
           {/* {isPharmConnect && ( */}
-          <Hoverable>
-            {({ hovered }) => (
-              <Pressable onPress={goToUploadOrder}
-                style={{
-                  backgroundColor:
-                    hovered
-                      ? '#e8f4fb'
-                      : 'transparent',
-                  borderColor:
-                    hovered
-                      ? '#78c4ef'
-                      : 'transparent',
-                }}>
-                <View style={[styles.listItem]}>
-                  {/* <CustomSvg
-                    svg={SVGS.UploadIcon}
-                    height={16}
-                    width={16}
-                    colors={{ fill: theme.text.primary }}
-                  /> */}
-                  <BsUpload
-                    name="magnify"
-                    size={20}
-                    color={hovered ? '#33A7E8' : theme.text.primary}
-                  />
-                  <Text
-                    style={[
-                      styles.listText,
-                      {
-                        color:
-                          hovered
-                            ? '#33A7E8'
-                            : theme.text.primary,
-                        fontFamily: theme.fontConfig.regular.fontFamily,
-                      },
-                    ]}
-                  >
-                    Upload File
-                  </Text>
-                </View>
-              </Pressable>
-            )}
-          </Hoverable>
+          <Pressable onPress={goToUploadOrder} style={[]}>
+            <View style={[styles.listItem]}>
+              <CustomSvg
+                svg={SVGS.UploadIcon}
+                height={16}
+                width={16}
+                colors={{ fill: theme.text.primary }}
+              />
+              <Text
+                style={[
+                  styles.listText,
+                  {
+                    color: theme.text.primary,
+                    fontFamily: theme.fontConfig.regular.fontFamily,
+                  },
+                ]}
+              >
+                Bulk Upload
+              </Text>
+            </View>
+          </Pressable>
           {/* )} */}
           <Hoverable>
             {({ hovered }) => (
@@ -282,15 +251,10 @@ export const CreateOrderDropdown: React.FC<CreateOrderDropdownProps> = ({
                   popupRef.current?.close(); // Close the popup on click
                 }}
                 style={{
-                  backgroundColor:
-                    hovered
-                      ? '#e8f4fb'
-                      : 'transparent',
-                  borderColor:
-                    hovered
-                      ? '#78c4ef'
-                      : 'transparent',
-                }}>
+                  backgroundColor: hovered ? '#e8f4fb' : 'transparent',
+                  borderColor: hovered ? '#78c4ef' : 'transparent',
+                }}
+              >
                 <View style={[styles.listItem]}>
                   {/* <CustomSvg
                     svg={SVGS.UploadIcon}
@@ -310,10 +274,7 @@ export const CreateOrderDropdown: React.FC<CreateOrderDropdownProps> = ({
                     style={[
                       styles.listText,
                       {
-                        color:
-                          hovered
-                            ? '#33A7E8'
-                            : theme.text.primary,
+                        color: hovered ? '#33A7E8' : theme.text.primary,
                         fontFamily: theme.fontConfig.regular.fontFamily,
                       },
                     ]}

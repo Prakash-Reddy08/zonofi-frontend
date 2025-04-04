@@ -355,6 +355,7 @@ export interface ErpFileUploadResponse {
   createdAt: string;
   updatedAt: string;
   mastersWithNoColumnMapping: string[];
+  columnMappingDetails: ColumnMappingDetails;
 }
 
 export interface ErpFileUploadRequest {
