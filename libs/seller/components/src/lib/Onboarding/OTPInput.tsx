@@ -1,6 +1,6 @@
 import React from 'react';
 import { View } from 'react-native';
-import OtpInput, { AllowedInputTypes } from 'react-otp-input';
+import OtpInput from 'react-otp-input';
 
 const OTPInput = (props) => {
   const { value, setValue } = props;
@@ -23,32 +23,7 @@ const OTPInput = (props) => {
           fontSize: '28px',
           color: '#fff',
         }}
-        renderInput={function (
-          inputProps: Required<
-            Pick<
-              React.InputHTMLAttributes<HTMLInputElement>,
-              | 'style'
-              | 'value'
-              | 'onChange'
-              | 'aria-label'
-              | 'onFocus'
-              | 'onBlur'
-              | 'onKeyDown'
-              | 'onPaste'
-              | 'autoComplete'
-              | 'inputMode'
-              | 'onInput'
-            > & {
-              ref: (instance: HTMLInputElement) => void;
-              placeholder: string;
-              className: string;
-              type: AllowedInputTypes;
-            }
-          >,
-          index: number
-        ): React.ReactNode {
-          throw new Error('Function not implemented.');
-        }} // focusStyle={{ borderColor: '#eb7554' }}
+        focusStyle={{ borderColor: '#eb7554' }}
       />
     </View>
   );

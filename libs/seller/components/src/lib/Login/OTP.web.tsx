@@ -23,32 +23,7 @@ const OTP = (props) => {
           fontSize: '28px',
           color: '#fff',
         }}
-        renderInput={function (
-          inputProps: Required<
-            Pick<
-              React.InputHTMLAttributes<HTMLInputElement>,
-              | 'style'
-              | 'value'
-              | 'onChange'
-              | 'aria-label'
-              | 'onFocus'
-              | 'onBlur'
-              | 'onKeyDown'
-              | 'onPaste'
-              | 'autoComplete'
-              | 'inputMode'
-              | 'onInput'
-            > & {
-              ref: (instance: HTMLInputElement) => void;
-              placeholder: string;
-              className: string;
-              type: any;
-            }
-          >,
-          index: number
-        ): React.ReactNode {
-          throw new Error('Function not implemented.');
-        }} // focusStyle={{ borderColor: '#eb7554' }}
+        focusStyle={{ borderColor: '#eb7554' }}
       />
     </View>
   );
