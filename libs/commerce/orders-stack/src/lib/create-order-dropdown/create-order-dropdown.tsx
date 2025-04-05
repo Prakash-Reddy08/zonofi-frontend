@@ -220,27 +220,39 @@ export const CreateOrderDropdown: React.FC<CreateOrderDropdownProps> = ({
             )}
           </Hoverable>
           {/* {isPharmConnect && ( */}
-          <Pressable onPress={goToUploadOrder} style={[]}>
-            <View style={[styles.listItem]}>
-              <CustomSvg
-                svg={SVGS.UploadIcon}
-                height={16}
-                width={16}
-                colors={{ fill: theme.text.primary }}
-              />
-              <Text
-                style={[
-                  styles.listText,
-                  {
-                    color: theme.text.primary,
-                    fontFamily: theme.fontConfig.regular.fontFamily,
-                  },
-                ]}
+          <Hoverable>
+            {({ hovered }) => (
+              <Pressable
+                onPress={goToUploadOrder}
+                style={{
+                  backgroundColor: hovered ? '#e8f4fb' : 'transparent',
+                  borderColor: hovered ? '#78c4ef' : 'transparent',
+                }}
               >
-                Bulk Upload
-              </Text>
-            </View>
-          </Pressable>
+                <View style={[styles.listItem]}>
+                  <CustomSvg
+                    svg={SVGS.UploadIcon}
+                    colors={{
+                      fill: hovered ? '#33A7E8' : theme.text.primary,
+                    }}
+                    height={20}
+                    width={20}
+                  />
+                  <Text
+                    style={[
+                      styles.listText,
+                      {
+                        color: hovered ? '#33A7E8' : theme.text.primary,
+                        fontFamily: theme.fontConfig.regular.fontFamily,
+                      },
+                    ]}
+                  >
+                    Bulk Upload
+                  </Text>
+                </View>
+              </Pressable>
+            )}
+          </Hoverable>
           {/* )} */}
           <Hoverable>
             {({ hovered }) => (
