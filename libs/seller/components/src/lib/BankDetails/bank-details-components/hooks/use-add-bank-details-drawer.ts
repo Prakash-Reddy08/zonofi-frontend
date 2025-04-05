@@ -8,7 +8,6 @@ import {
   useLazyGetAllLocationsQuery,
   useLazyGetOneAccountQuery,
   useLazyGetUserV2Query,
-  useLazyHealthApiQuery,
   useUploadWorkspaceDocumentsMutation,
 } from '@zonofi/seller-rtk-store';
 import {
@@ -30,7 +29,7 @@ const addBankDetailsDataInitialState: BankDetails = {
   accountHolderName: '',
   accountNumber: '',
   confirmAccountNumber: '',
-  ifscCode: '',
+  IFSCCode: '',
   bankName: '',
   // isDefaultBankAccount: false,
   paymentNotificationtype: null,
@@ -63,7 +62,7 @@ const addBankDetailsErrorsInitialState: AddBankDetailsErrors = {
   accountHolderName: validationResultInitialState,
   accountNumber: validationResultInitialState,
   confirmAccountNumber: validationResultInitialState,
-  ifscCode: validationResultInitialState,
+  IFSCCode: validationResultInitialState,
   bankName: validationResultInitialState,
   // isDefaultBankAccount: validationResultInitialState,
   paymentNotificationtype: validationResultInitialState,
@@ -127,7 +126,6 @@ export const useAddBankDetailsDrawer = ({
   const [createUpiIdReq, createUpiIdRes] = useCreateUpiIdMutation();
   const [cfaRequest, cfaResponse] = useLazyGetAllLocationsQuery();
   const [getOneAccountReq, getOneAccountRes] = useLazyGetOneAccountQuery();
-  const [healthReq, healthRes] = useLazyHealthApiQuery();
   const [uploadDocument] = useUploadWorkspaceDocumentsMutation();
 
   const [bankDetailsState, setBankDetailsState] = useState<BankDetailsState>(
@@ -318,7 +316,7 @@ export const useAddBankDetailsDrawer = ({
       error: 'Account Number is not matching',
       success: val.length > 0 && val === state.addBankDetailsData.accountNumber,
     }),
-    ifscCode: (val) => ({
+    IFSCCode: (val) => ({
       error: 'IFSC Code required',
       success: val.length > 0,
     }),
@@ -450,9 +448,6 @@ export const useAddBankDetailsDrawer = ({
               cfaCode: changedBankDetails?.cfa?.name,
             },
           }).unwrap();
-          healthReq({
-            params: { sellerWorkspaceId: workspaceId, mode: 'BANK' },
-          });
         }
 
         if (bankDetailsState.addUpiIdDrawerOpen) {
@@ -465,9 +460,6 @@ export const useAddBankDetailsDrawer = ({
             },
             params: { sellerWorkspaceId: workspaceId },
           }).unwrap();
-          healthReq({
-            params: { sellerWorkspaceId: workspaceId, mode: 'UPI' },
-          });
         }
       } else {
         if (bankDetailsState.addBankAccountDrawerOpen) {
@@ -477,7 +469,7 @@ export const useAddBankDetailsDrawer = ({
               accountHolderName:
                 bankDetailsState.addBankDetailsData.accountHolderName,
               accountNumber: bankDetailsState.addBankDetailsData.accountNumber,
-              IFSCCode: bankDetailsState.addBankDetailsData.ifscCode,
+              IFSCCode: bankDetailsState.addBankDetailsData.IFSCCode,
               // isDefault:
               //   bankDetailsState.addBankDetailsData.isDefaultBankAccount,
               bankName: bankDetailsState.addBankDetailsData.bankName,
@@ -488,9 +480,6 @@ export const useAddBankDetailsDrawer = ({
               createdBy: userId,
             },
           }).unwrap();
-          healthReq({
-            params: { sellerWorkspaceId: workspaceId, mode: 'BANK' },
-          });
         }
 
         if (bankDetailsState.addUpiIdDrawerOpen) {
@@ -509,9 +498,6 @@ export const useAddBankDetailsDrawer = ({
             },
             params: { sellerWorkspaceId: workspaceId },
           }).unwrap();
-          healthReq({
-            params: { sellerWorkspaceId: workspaceId, mode: 'UPI' },
-          });
         }
       }
     }
@@ -641,7 +627,7 @@ export const useAddBankDetailsDrawer = ({
           accountHolderName: getOneAccountRes?.data?.accountHolderName || '',
           accountNumber: getOneAccountRes?.data?.accountNumber || '',
           confirmAccountNumber: getOneAccountRes?.data?.accountNumber || '',
-          ifscCode: getOneAccountRes?.data?.IFSCCode || '',
+          IFSCCode: getOneAccountRes?.data?.IFSCCode || '',
           bankName: getOneAccountRes?.data?.bankName || '',
           // isDefaultBankAccount: getOneAccountRes?.data?.isDefault || false,
           cfa: {
@@ -664,7 +650,8 @@ export const useAddBankDetailsDrawer = ({
         const editData = {
           upiId: getOneAccountRes?.data?.upiId || '',
           mobileNo: getOneAccountRes?.data?.mobileNo || '',
-          upiAccountHolderName: getOneAccountRes?.data?.upiAccountHolderName || '',
+          upiAccountHolderName:
+            getOneAccountRes?.data?.upiAccountHolderName || '',
           // isDefaultUpi: getOneAccountRes?.data?.isDefault || false,
           cfa: {
             name: getOneAccountRes?.data?.cfaCode || 'ALL',
@@ -697,7 +684,7 @@ export const useAddBankDetailsDrawer = ({
           Boolean(addBankDetailsData.accountNumber?.trim()) &&
           addBankDetailsData.accountNumber ===
             addBankDetailsData.confirmAccountNumber &&
-          Boolean(addBankDetailsData.ifscCode?.trim()) &&
+          Boolean(addBankDetailsData.IFSCCode?.trim()) &&
           Boolean(addBankDetailsData.bankName?.trim()),
 
         isAddUpiIdAllowed:
@@ -709,7 +696,7 @@ export const useAddBankDetailsDrawer = ({
   }, [
     bankDetailsState.addBankDetailsData.accountHolderName,
     bankDetailsState.addBankDetailsData.accountNumber,
-    bankDetailsState.addBankDetailsData.ifscCode,
+    bankDetailsState.addBankDetailsData.IFSCCode,
     bankDetailsState.addBankDetailsData.bankName,
     bankDetailsState.addUpiIdsData.qrCodeImage,
     bankDetailsState.addUpiIdsData.upiId,
@@ -762,7 +749,7 @@ export const useAddBankDetailsDrawer = ({
         title: 'WARNING',
       });
     }
-  }, [createUpiIdRes, healthRes, editDetails]);
+  }, [createUpiIdRes, editDetails]);
 
   useEffect(() => {
     if (bankDetailsState.showToastMessage) {

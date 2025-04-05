@@ -134,9 +134,12 @@ export const SegmentAnalysisCard: React.FC<SegmentAnalysisCardProps> = ({
           style={{
             textAlign: 'center',
             marginTop: -64,
+            display: 'flex',
+            flexDirection: 'column',
+            gap: '12px',
           }}
         >
-          <p
+          <span
             style={{
               ...theme.fontConfig.regular,
               fontSize: 16,
@@ -144,8 +147,8 @@ export const SegmentAnalysisCard: React.FC<SegmentAnalysisCardProps> = ({
             }}
           >
             No Data Found
-          </p>
-          <p
+          </span>
+          <span
             style={{
               ...theme.fontConfig.regular,
               fontSize: 16,
@@ -153,7 +156,7 @@ export const SegmentAnalysisCard: React.FC<SegmentAnalysisCardProps> = ({
             }}
           >
             You don't have any data at the moment
-          </p>
+          </span>
         </div>
       )}
       {hoveredLabel.show &&

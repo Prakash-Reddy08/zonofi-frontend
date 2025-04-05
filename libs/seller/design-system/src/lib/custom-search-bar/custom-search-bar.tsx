@@ -77,7 +77,7 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
   borderless = false,
   searchKeyboardHandler = false,
   iconSize = 32,
-  borderColor = '#5281B080',
+  borderColor = '#32A7E8',
   containerWidth,
   showEnterIcon,
   setIsSearchFocused,

@@ -67,6 +67,7 @@ import SmallDeleteIcon from './svgs/small-delete-icon.svg';
 import CreateIcon from './svgs/createIcon.svg';
 import WarningIcon from './svgs/warning.svg';
 import { ReactComponent as CloseIcon } from './svgs/closeIcon.svg';
+import { ReactComponent as CloseRedIcon } from './svgs/closeRed.svg';
 import CloseIconOutline from './svgs/cross-icon.svg';
 import CopyIcon from './svgs/copy.svg';
 import Verified from './svgs/verified.svg';
@@ -429,7 +430,11 @@ import AddIcon from './svgs/add-icon.svg';
 import { ReactComponent as ReplyComp } from './svgs/Reply.svg';
 import { ReactComponent as ListViewComp } from './svgs/list_view.svg';
 import { ReactComponent as DragHandleComp } from './svgs/drag-handle.svg';
-
+import UploadOrder from './pngs/upload-order.png';
+import UploadFileBlack from './svgs/upload-file-black.svg';
+import RefreshIcon from './svgs/Refresh.svg';
+import PaperPinBlack from './svgs/paper-pin-black.svg';
+import { ReactComponent as FilterIcon } from './svgs/filter.svg';
 
 export const SHARED_PNGS = {
   DefaultSize: DefaultSize,
@@ -449,7 +454,8 @@ export const SHARED_PNGS = {
   FileUploadImage,
   TemplateMangerBackground,
   CampaignDefaultTemplateVideo,
-  CampaignDefaultTemplateVideoDefault
+  CampaignDefaultTemplateVideoDefault,
+  UploadOrder,
 };
 
 export const SHARED_SVGS = {
@@ -630,6 +636,7 @@ export const SHARED_SVGS = {
   CreateIcon: CreateIcon,
   WarningIcon,
   CloseIcon,
+  CloseRedIcon,
   CloseBlueIcon,
   CloseWhiteIcon,
   CopyIcon,
@@ -857,5 +864,9 @@ export const SHARED_SVGS = {
   MinusIconBlack,
   UploadBlueIcon,
   AddIcon,
-  languageIcon
+  languageIcon,
+  UploadFileBlack,
+  RefreshIcon,
+  PaperPinBlack,
+  FilterIcon,
 };

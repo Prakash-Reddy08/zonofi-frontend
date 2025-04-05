@@ -9,8 +9,16 @@ import { GetString } from '@zonofi/zo-components';
 import React, { useContext } from 'react';
 import _ from 'lodash';
 import { fileData } from './hooks/chat-action-create-campaign';
-import { SHARED_SVGS, Theme, ThemeContext, globalStyles } from '@zonofi/shared';
+import {
+  SHARED_PNGS,
+  SHARED_SVGS,
+  TexWithTruncate,
+  Theme,
+  ThemeContext,
+  globalStyles,
+} from '@zonofi/shared';
 import './mobile-preview.scss';
+import { getFileNameFromUrl } from '@zonofi/common';
 
 interface MobilePreviewProps {
   campaignName: string;
@@ -20,6 +28,7 @@ interface MobilePreviewProps {
   error: string;
   fileUploaded: boolean;
   openUploadModal: boolean;
+  uploadedFileDetails?: File;
 }
 
 export const processText = (
@@ -32,10 +41,10 @@ export const processText = (
     templateDescription: string;
   },
   theme: Theme,
-  fontSize?: string,
-  heighlightText?: boolean,
+  heighlightText?: boolean
 ) => {
   const messages = campaignData?.messages?.map((x) => x?.value) ?? [];
+
   const processedText = campaignData?.templateDescription
     ?.split('\n\n')
     .map((segment, index) => {
@@ -46,18 +55,19 @@ export const processText = (
             ? Object.values(CampaignMessage)?.includes(
                 messages[parseInt(number) - 1] as CampaignMessage
               )
-              ? `<span style="color: #32A7E8;">${`{[${
+              ? `<span style="color: #1E855A; font-size: 12px; font-family: Segoe-UI-SemiBold; background-color: #EAF8F2; padding: 2px 6px; border-radius: 4px;">${`${
                   messages[parseInt(number) - 1]
-                }]}`}</span>`
+                }`}</span>`
               : heighlightText
               ? `<span style="color: #32A7E8; text-decoration:underline;">${
                   messages[parseInt(number) - 1]
                 }</span>`
               : messages[parseInt(number) - 1]
-            : `<span style="color: #32A7E8;">${`{[${number}]}`}</span>`;
-          return message;
+            : `<span style="color: #0049B5; font-size: 12px; font-family: Segoe-UI-SemiBold; background-color: #E6F0FF; padding: 2px 6px; border-radius: 4px;">${`{{${number}}}_custom_message`}</span> `;
+          return message.replace(/\n/g, '<br>');
         })
-        .replace(/\*/g, ''); // Remove any remaining asterisks
+        .replace(/\*/g, '')
+        ?.replace(/\n/g, '<br>'); // Remove any remaining asterisks
 
       // Use dangerouslySetInnerHTML to inject HTML (with proper color) into the div
       return (
@@ -66,7 +76,9 @@ export const processText = (
           dangerouslySetInnerHTML={{ __html: replacedSegment }}
           style={{
             ...theme.fontConfig.regular,
-            ...(fontSize ? { fontSize } : globalStyles.font14),
+            ...globalStyles.font14,
+            lineHeight: '24px',
+            wordBreak: 'break-word',
           }}
         />
       );
@@ -95,7 +107,8 @@ export const processProductText = (
             `<span style="color: #32A7E8;">${`{[${number}]}`}</span>`;
           return message;
         })
-        .replace(/\*/g, '')?.replace(/\n/g, '<br>');
+        .replace(/\*/g, '')
+        ?.replace(/\n/g, '<br>');
 
       return (
         <div
@@ -116,6 +129,7 @@ export const CampaignMobilePreview: React.FC<MobilePreviewProps> = ({
   fileUploaded,
   fileData,
   openUploadModal,
+  uploadedFileDetails,
 }) => {
   const workspace = useAppSelector(getWorkspace);
   const { theme } = useContext(ThemeContext);
@@ -218,6 +232,7 @@ export const CampaignMobilePreview: React.FC<MobilePreviewProps> = ({
     );
   };
 
+
   return (
     <div className="campaign-mobile-preview">
       <ChatMobileLayout
@@ -226,11 +241,11 @@ export const CampaignMobilePreview: React.FC<MobilePreviewProps> = ({
           flexDirection: 'column-reverse',
         }}
       >
-        {selectedProductView === 'LIST' ? (
+        {selectedTemplate?.productView === 'LIST' ? (
           <div className="campaign-mobile-preview-msg-template">
             <div
               className="campaign-mobile-preview-img"
-              style={{ padding: fileData?.uri ? '0px' : '' }}
+              style={{ padding: fileData?.uri ? '0px' : '', minHeight: 130 }}
             >
               {fileData?.uri &&
               fileUploaded &&
@@ -247,12 +262,11 @@ export const CampaignMobilePreview: React.FC<MobilePreviewProps> = ({
                 />
               ) : (
                 <img
-                  src={SHARED_SVGS.Image}
+                  src={SHARED_SVGS.PhotoIcon}
                   alt="Uploaded"
                   style={{
-                    width: '100%',
-                    height: '100%',
-                    borderRadius: 16,
+                    width: 50,
+                    height: 50,
                   }}
                 />
               )}
@@ -296,6 +310,210 @@ export const CampaignMobilePreview: React.FC<MobilePreviewProps> = ({
               <img src={SHARED_SVGS.ArrowLeftIcon} />
               <span style={{ ...globalStyles.mL3 }}>May Be Later</span>
             </div>
+          </div>
+        ) : selectedTemplate?.productView === 'CUSTOM' ? (
+          <div className="campaign-mobile-preview-msg-template">
+            {selectedTemplate?.headerDetails?.campaignHeaderFormat ===
+            'IMAGE' ? (
+              fileData?.uri &&
+              fileUploaded &&
+              !openUploadModal &&
+              _.isEmpty(error) ? (
+                <div
+                  className="campaign-mobile-preview-img"
+                  style={{ padding: fileUploaded ? '0px' : '',  minHeight: 130 }}
+                >
+                  <img
+                    src={fileData?.uri}
+                    alt="Uploaded"
+                    style={{
+                      width: '100%',
+                      height: '100%',
+                      borderRadius: 16,
+                    }}
+                  />
+                </div>
+              ) : (
+                <div
+                  className="campaign-mobile-preview-img"
+                  style={{
+                    padding: fileUploaded ? '0px' : '',
+                    height: 130,
+                  }}
+                >
+                  <img
+                    src={SHARED_SVGS.PhotoIcon}
+                    alt="Uploaded"
+                    style={{
+                      width: 50,
+                      height: 50,
+                    }}
+                  />
+                </div>
+              )
+            ) : null}
+
+            {selectedTemplate?.headerDetails?.campaignHeaderFormat ===
+            'VIDEO' ? (
+              ( fileUploaded &&
+                _.isEmpty(error)) ? (
+                <div
+                  className="campaign-mobile-preview-img"
+                  style={{
+                    padding: fileUploaded ? '0px' : '',
+                    height: 130,
+                  }}
+                >
+                  <video
+                    controls
+                    src={fileData?.uri}
+                    style={{ width: '100%', height: '100%', borderRadius: 12 }}
+                  >
+                    Your browser does not support the video tag.
+                  </video>
+                </div>
+              ) : (
+                <div
+                  className="campaign-mobile-preview-img"
+                  style={{
+                    padding: fileUploaded ? '0px' : '',
+                    height: 130,
+                  }}
+                >
+                  <img
+                    src={SHARED_PNGS.CampaignDefaultTemplateVideoDefault}
+                    alt="Uploaded"
+                    style={{
+                      width: 55,
+                      height: 55,
+                    }}
+                  />
+                </div>
+              )
+            ) : null}
+
+            {selectedTemplate?.headerDetails?.campaignHeaderFormat ===
+            'DOCUMENT' ? (
+              ( fileUploaded &&
+                _.isEmpty(error)) ? (
+                <div className="campaign-document-mobile-preview-box">
+                  <div
+                    style={{
+                      ...globalStyles.displayFlex,
+                      ...globalStyles.flexRowAlCenter,
+                    }}
+                  >
+                    <img
+                      src={SHARED_SVGS?.DocumentIcon}
+                      alt=""
+                      className="campaign-document-preview-box-icon"
+                    />
+
+                    <div
+                      style={{
+                        ...globalStyles.displayFlex,
+                        ...globalStyles.flexColumn,
+                        marginLeft: 10,
+                      }}
+                    >
+                      <TexWithTruncate
+                        title={
+                          uploadedFileDetails?.name ??
+                          getFileNameFromUrl(fileData?.uri ?? '')
+                        }
+                        truncateValue={26}
+                        fontStyle="semibold"
+                      />
+                    </div>
+                  </div>
+                </div>
+              ) : (
+                <div
+                  className="campaign-mobile-preview-img"
+                  style={{
+                    padding: fileUploaded ? '0px' : '',
+                    height: 110,
+                  }}
+                >
+                  <img
+                    src={SHARED_SVGS.FileUpload}
+                    alt="Uploaded"
+                    className="campaign-document-preview-box-icon"
+                  />
+                </div>
+              )
+            ) : null}
+
+            {selectedTemplate?.headerDetails?.campaignHeaderFormat ===
+            'TEXT' ? (
+              <GetString
+                text={
+                  !_.isEmpty(selectedTemplate?.headerDetails?.headerText)
+                    ? selectedTemplate?.headerDetails?.headerText
+                    : '{[header]}'
+                }
+                fontSize="14px"
+                style={{ ...globalStyles.p12, ...globalStyles.pB0 }}
+                fontColor={
+                  !_.isEmpty(selectedTemplate?.headerDetails?.headerText)
+                    ? '#000'
+                    : '#32A7E8'
+                }
+              />
+            ) : null}
+
+            <div style={{ ...globalStyles.mL16, ...globalStyles.mR16 }}>
+              <div>
+                {processText(
+                  {
+                    messages: selectedTemplate?.messages,
+                    templateDescription:
+                      selectedTemplate?.templateDescription ?? '',
+                  },
+                  theme
+                )}
+              </div>
+            </div>
+            {selectedTemplate?.isfooterIncludes ? (
+              <GetString
+                text={
+                  !_.isUndefined(selectedTemplate?.footerText) &&
+                  !_.isEmpty(selectedTemplate?.footerText)
+                    ? selectedTemplate?.footerText
+                    : '{[footer}'
+                }
+                fontSize="14px"
+                fontColor={
+                  !_.isUndefined(selectedTemplate?.footerText) &&
+                  !_.isEmpty(selectedTemplate?.footerText)
+                    ? '#000'
+                    : '#32A7E8'
+                }
+                style={{ ...globalStyles.p12, ...globalStyles.pT0 }}
+              />
+            ) : null}
+
+            {selectedTemplate?.buttons?.map((buttonText, index) => (
+              <>
+                <div
+                  className="campaign-mobile-preview-hr-line"
+                  style={globalStyles.mT6}
+                />
+                <div
+                  className="campaign-mobile-preview-bottom-button"
+                  style={{
+                    ...theme.fontConfig.semiBold,
+                    ...globalStyles.font14,
+                    ...(selectedTemplate?.buttons?.length === index + 1
+                      ? globalStyles.mB12
+                      : {}),
+                  }}
+                >
+                  <img src={SHARED_SVGS.ArrowLeftIcon} />
+                  <span style={{ ...globalStyles.mL3 }}>{buttonText}</span>
+                </div>
+              </>
+            ))}
           </div>
         ) : (
           <div>
