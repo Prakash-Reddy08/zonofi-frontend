@@ -430,7 +430,7 @@ import AddIcon from './svgs/add-icon.svg';
 import { ReactComponent as ReplyComp } from './svgs/Reply.svg';
 import { ReactComponent as ListViewComp } from './svgs/list_view.svg';
 import { ReactComponent as DragHandleComp } from './svgs/drag-handle.svg';
-import SignUpBg from './pngs/sign-up-bg.png';import UploadOrder from './pngs/upload-order.png';
+import UploadOrder from './pngs/upload-order.png';
 import UploadFileBlack from './svgs/upload-file-black.svg';
 import RefreshIcon from './svgs/Refresh.svg';
 import PaperPinBlack from './svgs/paper-pin-black.svg';
@@ -455,7 +455,6 @@ export const SHARED_PNGS = {
   TemplateMangerBackground,
   CampaignDefaultTemplateVideo,
   CampaignDefaultTemplateVideoDefault,
-  SignUpBg,,
   UploadOrder,
 };
 
@@ -865,7 +864,7 @@ export const SHARED_SVGS = {
   MinusIconBlack,
   UploadBlueIcon,
   AddIcon,
-  languageIcon,,
+  languageIcon,
   UploadFileBlack,
   RefreshIcon,
   PaperPinBlack,

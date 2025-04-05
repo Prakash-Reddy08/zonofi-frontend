@@ -42,7 +42,7 @@ const OTP = (props) => {
               ref: (instance: HTMLInputElement) => void;
               placeholder: string;
               className: string;
-              type: any;
+              type: AllowedInputTypes;
             }
           >,
           index: number

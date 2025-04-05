@@ -113,8 +113,7 @@
       "@zonofi/zono-money-store": ["libs/zono-money/store/src/index.ts"],
       "@zonofi/zono-money-whatsapp-stack": [
         "libs/zono-money/whatsapp-stack/src/index.ts"
-      ],
-      "@zonofi/seller-sign-up-stack": ["libs/seller/sign-up-stack/src/index.ts"]
+      ]
     }
   },
   "exclude": ["node_modules", "tmp"]
