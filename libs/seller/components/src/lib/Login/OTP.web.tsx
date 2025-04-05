@@ -1,6 +1,6 @@
 import React from 'react';
 import { View } from 'react-native';
-import OtpInput, { AllowedInputTypes } from 'react-otp-input';
+import OtpInput from 'react-otp-input';
 
 const OTP = (props) => {
   const { value, setValue } = props;
@@ -42,7 +42,7 @@ const OTP = (props) => {
               ref: (instance: HTMLInputElement) => void;
               placeholder: string;
               className: string;
-              type: AllowedInputTypes;
+              type: any;
             }
           >,
           index: number
