@@ -234,19 +234,20 @@ export const useERPDataSyncSetup = (goToList) => {
       console.log('uploadFileResponse: ', uploadFileResponse?.data);
 
       if (
-        uploadFileResponse?.data?.mastersWithNoColumnMapping &&
-        uploadFileResponse?.data?.mastersWithNoColumnMapping?.length !== 0
+        true ||
+        (uploadFileResponse?.data?.mastersWithNoColumnMapping &&
+          uploadFileResponse?.data?.mastersWithNoColumnMapping?.length !== 0)
       ) {
         console.log(
           'uploadFileResponse: ',
           uploadFileResponse?.data?.mastersWithNoColumnMapping
         );
         const params = new URLSearchParams();
-        let masters = uploadFileResponse?.data?.mastersWithNoColumnMapping?.map(
-          (i) => {
+        let masters =
+          ['CUSTOMER_MASTER'] ||
+          uploadFileResponse?.data?.mastersWithNoColumnMapping?.map((i) => {
             return mastersToCode?.[i];
-          }
-        );
+          });
         params?.append('masters', masters?.join(','));
         params?.append('erpSyncBatchId', uploadFileResponse?.data?.id);
 
