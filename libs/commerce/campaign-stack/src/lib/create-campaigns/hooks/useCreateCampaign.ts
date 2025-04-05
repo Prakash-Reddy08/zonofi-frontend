@@ -27,7 +27,7 @@ import { checkIsValidFile } from '@zonofi/common';
 import dayjs from 'dayjs';
 import moment from 'moment';
 
-const steps = ['Details', 'Products', 'Customers', 'Preview'];
+const steps = ['Template', 'Details', 'Products', 'Customers', 'Preview'];
 interface CreateCampaignProps {
   actionType: CampaignActionType;
   onClose: () => void;
@@ -43,6 +43,7 @@ export interface fileData {
   uri: string;
   type: string;
   data: any;
+  fileName?: string;
 }
 
 const campaignInitialState: CampaignDataProps = {
@@ -243,16 +244,18 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
   }, [uploadedFileDetails]);
 
   useEffect(() => {
-    if (actionType === CampaignActionType.CREATE_CAMPAIGN) {
+    if (actionType === CampaignActionType.TEMPLATE_VIEW) {
       setCurrentStep(steps[0]);
+    } else if (actionType === CampaignActionType.CREATE_CAMPAIGN) {
+      setCurrentStep(steps[1]);
     } else if (actionType === CampaignActionType.CAMPAIGN_EDIT) {
       getCampaignDetails();
-      setCurrentStep(steps[0]);
+      setCurrentStep(steps[1]);
     } else if (actionType === CampaignActionType.CUSTOMER_EDIT) {
-      setCurrentStep(steps[2]);
+      setCurrentStep(steps[3]);
       getCustomerList();
     } else if (actionType === CampaignActionType.PRODUCT_EDIT) {
-      setCurrentStep(steps[1]);
+      setCurrentStep(steps[2]);
       getProductList();
     }
   }, [actionType]);

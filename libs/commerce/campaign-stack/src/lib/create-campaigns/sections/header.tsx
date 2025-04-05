@@ -6,26 +6,38 @@ import {
   SHARED_SVGS,
   TexWithTruncate,
 } from '@zonofi/shared';
-import { GetStatus, GetString } from '@zonofi/zo-components';
+import { DualButton, GetStatus, GetString } from '@zonofi/zo-components';
 import { CampaignActionType, PublishStatus } from '@zonofi/seller-rtk-store';
-import { fileData } from '../hooks/useCustomerUpload';
+
 import _ from 'lodash';
+import { CampaignDataProps } from '../CreateCampaigns';
+import { useFooter } from '../hooks/useFooter';
+import { ProductAddDrawer } from '@zonofi/commerce-products-stack';
+import { CustomerAddDrawer } from '@zonofi/commerce-customers-stack';
+import { fileData } from '../hooks/useCustomerUpload';
+
 
 interface CampaignHeaderProps {
   steps?: string[];
-  currentStep?: string;
+  currentStep: string;
   onClick?: () => void;
   onClose: () => void;
   actionType: CampaignActionType;
   status?: PublishStatus;
   setActionType?: React.Dispatch<React.SetStateAction<CampaignActionType>>;
-  fileData?: fileData;
+  fileData: fileData;
   fileSize?: {
     size: number;
     unit: string;
   };
   setWarningModal?: React.Dispatch<React.SetStateAction<boolean>>;
   isFileParsed?: boolean;
+  campaignData: CampaignDataProps;
+  onButtonClick: () => void;
+  onClickPublish: (publishedNow: boolean) => Promise<void>;
+  onChange: (key: string, val: any) => void;
+  error: string;
+  onCloseDrawer?: () => void;
 }
 export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
   steps,
@@ -39,7 +51,22 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
   fileSize,
   setWarningModal,
   isFileParsed,
+  onButtonClick,
+  campaignData,
+  onClickPublish,
+  onChange,
+  error,
+  onCloseDrawer,
 }) => {
+  const {
+    openAddProductDrawer,
+    openAddCustomerDrawer,
+    setOpenCustomerDrawer,
+    setOpenAddProductDrawer,
+    getPrimaryButtonStatus,
+    isSaveDisabled,
+  } = useFooter({ currentStep, campaignData, fileData, error, actionType });
+
   const getColor = (status: PublishStatus) => {
     if (status === PublishStatus.NOT_PUBLISHED) {
       return {
@@ -52,7 +79,7 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
   };
 
   const renderColseIcon = () => (
-    <div className="create-campaign-drawer-header-coin-close-btn">
+    <div className="create-campaign-header-coin-close-btn">
       <SHARED_SVGS.CloseCross
         onClick={() => onClose()}
         style={{
@@ -62,27 +89,32 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
     </div>
   );
   return (
-    <div className="create-campaign-drawer-header">
-      {actionType === CampaignActionType.CREATE_CAMPAIGN ? (
+    <div className="create-campaign-header">
+      {actionType === CampaignActionType.CREATE_CAMPAIGN ||
+      actionType === CampaignActionType.TEMPLATE_VIEW ? (
         <>
-          <div className="create-campaign-drawer-header-back-icon-header">
-            <img
-              alt="right"
-              src={SHARED_SVGS.LeftArrowIcon}
-              style={{
-                cursor: 'pointer',
-              }}
-              width={'24px'}
-              height={'24px'}
-              onClick={() => {
-                if (currentStep !== 'Details') {
-                  onClick && onClick();
-                } else {
-                  setActionType &&
-                    setActionType(CampaignActionType.TEMPLATE_VIEW);
-                }
-              }}
-            />
+          <div className="create-campaign-header-back-icon-header">
+            {currentStep !== 'Template' ? (
+              <img
+                alt="right"
+                src={SHARED_SVGS.LeftArrowIcon}
+                style={{
+                  cursor: 'pointer',
+                }}
+                width={'24px'}
+                height={'24px'}
+                onClick={() => {
+                  if (currentStep !== 'Details') {
+                    onClick && onClick();
+                  } else {
+                    setActionType &&
+                      setActionType(CampaignActionType.TEMPLATE_VIEW);
+                  }
+                }}
+              />
+            ) : (
+              renderColseIcon()
+            )}
 
             <GetString
               text="Create Campaign"
@@ -101,8 +133,6 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
             text={
               actionType === CampaignActionType.UPLOAD_CUSTOMER
                 ? 'Upload from File'
-                : actionType === CampaignActionType.TEMPLATE_VIEW
-                ? 'Create Campaign'
                 : actionType === CampaignActionType.CAMPAIGN_EDIT
                 ? 'Edit Campaign'
                 : actionType === CampaignActionType.CUSTOMER_EDIT
@@ -113,7 +143,7 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
             fontStyle="semibold"
             style={{ marginRight: 4 }}
           />
-          {status && !(actionType === CampaignActionType.TEMPLATE_VIEW) && (
+          {status && (
             <GetStatus
               text={status}
               bgColor={getColor(status).bgColor}
@@ -125,7 +155,7 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
       )}
 
       {actionType === CampaignActionType.UPLOAD_CUSTOMER && isFileParsed ? (
-        <div className="create-campaign-drawer-header-upload-preview">
+        <div className="create-campaign-header-upload-preview">
           <div
             style={{
               ...globalStyles.displayFlex,
@@ -171,8 +201,118 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
           </div>
         </div>
       ) : (
-        actionType !== CampaignActionType.UPLOAD_CUSTOMER && renderColseIcon()
+        <>
+          {actionType === CampaignActionType.CREATE_CAMPAIGN ? (
+            <div
+              style={{
+                ...globalStyles.displayFlex,
+                ...globalStyles.flexRowAlCenter,
+              }}
+            >
+              <DualButton
+                primary={{
+                  text:
+                    currentStep === 'Details'
+                      ? 'Select Products'
+                      : currentStep === 'Products'
+                      ? 'Continue to select Customers'
+                      : currentStep === 'Customers'
+                      ? 'Go to Preview'
+                      : currentStep === 'Preview'
+                      ? _.isEmpty(campaignData.startDate)
+                        ? 'Publish Now'
+                        : 'Save & Schedule'
+                      : 'Publish Now',
+                  onClick: () => {
+                    if (
+                      currentStep === 'Details' ||
+                      currentStep === 'Products'
+                    ) {
+                      onClickPublish(false);
+                      onButtonClick();
+                    } else if (currentStep === 'Preview') {
+                      onClickPublish(
+                        _.isEmpty(campaignData.startDate) ? true : false
+                      );
+                    } else {
+                      onButtonClick();
+                    }
+                  },
+                  font: 'semibold',
+                  borderRadius: '4px',
+                  disabled: !getPrimaryButtonStatus(),
+                  backgroundColor: !getPrimaryButtonStatus()
+                    ? '#7EC8F1'
+                    : '#32A7E8',
+                }}
+                showArrow={currentStep === 'Preview' ? false : true}
+                secondary={undefined}
+              />
+              {currentStep === 'Products' && (
+                <DualButton
+                  primary={{
+                    text: 'Skip',
+                    onClick: () => {
+                      onButtonClick();
+                    },
+                    disabled: false,
+                    backgroundColor: '#32A7E8',
+                    borderRadius: '4px',
+                    font: 'semibold',
+                  }}
+                  buttonStyles={{
+                    height: 55,
+                    ...globalStyles.mL16,
+                  }}
+                />
+              )}
+            </div>
+          ) : actionType === CampaignActionType.CUSTOMER_EDIT ? (
+            <DualButton
+              primary={{
+                text: 'Done',
+                onClick: () => {
+                  onCloseDrawer &&  onCloseDrawer();
+                },
+                disabled: isSaveDisabled,
+                backgroundColor: isSaveDisabled ? '#999' : '#32A7E8',
+                borderRadius: '4px',
+              }}
+            />
+          ) : (
+            <DualButton
+              primary={{
+                text: `${'Save'}`,
+                onClick: () => {
+                  onChange('publishNow', false);
+                  onClickPublish(false);
+                  onCloseDrawer && onCloseDrawer();
+                },
+                disabled: isSaveDisabled,
+                backgroundColor: isSaveDisabled ? '#999' : '#32A7E8',
+                borderRadius: '4px',
+              }}
+            />
+          )}
+        </>
       )}
+
+      <CustomerAddDrawer
+        isOpenDrawer={openAddCustomerDrawer}
+        setIsOpenDrawer={setOpenCustomerDrawer}
+        getCustomers={() => null}
+        customerDetailsResponse={undefined}
+        getCustomerDetailsIsLoading={false}
+        getCustomerDetailsIsError={false}
+      />
+      <ProductAddDrawer
+        isOpenDrawer={openAddProductDrawer}
+        setIsOpenDrawer={setOpenAddProductDrawer}
+        getProducts={() => null}
+        productDetailsResponse={[]}
+        productDetailsResponseIsLoading={false}
+        productDetailsDivisionSummary={undefined}
+      />
     </div>
   );
 };

@@ -30,7 +30,7 @@ export interface fileData {
   uri: string;
   type: string;
   data: any;
-  fileName: string;
+  fileName?: string;
 }
 
 export const useCustomersUpload = (props: CustomersUploadHookProps) => {

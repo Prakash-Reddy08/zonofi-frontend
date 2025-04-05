@@ -160,6 +160,26 @@ export const CreateCampaign: React.FC<CreateCampaignProps> = ({
           }}
           setActionType={setActionType}
           status={campaignData.status}
+          campaignData={campaignData}
+          error={error}
+          fileData={fileData}
+          onButtonClick={() => {
+            dispatch(updateSearchKey(''));
+            dispatch(updateSearchActive(false));
+            setCurrentStep(steps[steps.indexOf(currentStep) + 1]);
+          }}
+          onCloseDrawer={onCloseActionDrawer}
+          onClickPublish={async (publishedNow: boolean) => {
+            await onClickPublish(publishedNow);
+            if (currentStep === 'Preview') {
+              onCloseActionDrawer();
+              setActionType &&
+                setActionType(CampaignActionType?.TEMPLATE_VIEW);
+              dispatch(updateSearchActive(false));
+              dispatch(updateSearchKey(''));
+            }
+          }}
+          onChange={onChange}
         />
         {actionType === CampaignActionType.TEMPLATE_VIEW ? (
           <Templates

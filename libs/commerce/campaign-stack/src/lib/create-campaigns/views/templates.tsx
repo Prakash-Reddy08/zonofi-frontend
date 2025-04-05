@@ -133,10 +133,10 @@ export const Templates: React.FC<TemplatesProps> = ({
             fontStyle={'semibold'}
             color="#fff"
             fontSize={12}
-            truncateValue={36}
+            truncateValue={32}
           />
           <div className="campaign-template-list-item-header-content-button-custom">
-            <GetString text={'Custom'} fontSize="10px" fontColor="#fff" />
+            <GetString text={'Custom'} fontSize="10px" fontColor="#000" />
           </div>
         </div>
 
@@ -218,6 +218,7 @@ export const Templates: React.FC<TemplatesProps> = ({
       <div
         className="campaign-template-list-item"
         style={{ backgroundImage: `url(${SHARED_SVGS.ChatBackground})` }}
+        // style={{ backgroundImage: `url(${SHARED_PNGS.WhatsAppGrid})` }}
         onClick={() => {
           setSelectedTemplate_ && setSelectedTemplate_(template);
           goBack && goBack();
@@ -297,7 +298,7 @@ export const Templates: React.FC<TemplatesProps> = ({
       </div>
     );
   };
-  const columnLength = templateData?.length / 3;
+  const columnLength = templateData?.length / 4;
   return (
     <div className="campaign-template">
       <TemplateHeader
@@ -311,10 +312,11 @@ export const Templates: React.FC<TemplatesProps> = ({
         setSelectedLanguage={setSelectedLanguage}
       />
       {isTemplatesLoading ? (
-        <div style={{ flex: 1, display: 'flex', backgroundColor: '#fff' }}>
-          <TableSkeleton columnCount={3} />
-        </div>
+       <div style={{ flex: 1, display: 'flex', backgroundColor: '#fff', width: '90%', minHeight: '77vh' }}>
+       <TableSkeleton columnCount={3} />
+     </div>
       ) : (
+       
         <div className="campaign-template-list-container">
           <div className="campaign-template-list">
             {templateData
@@ -328,7 +330,12 @@ export const Templates: React.FC<TemplatesProps> = ({
           </div>
           <div className="campaign-template-list">
             {templateData
-              ?.slice(columnLength + columnLength, templateData?.length)
+              ?.slice(columnLength + columnLength, columnLength + columnLength + columnLength)
+              ?.map((template) => renderTemplate(template))}
+          </div>
+          <div className="campaign-template-list">
+            {templateData
+              ?.slice( columnLength + columnLength + columnLength, templateData?.length)
               ?.map((template) => renderTemplate(template))}
           </div>
         </div>

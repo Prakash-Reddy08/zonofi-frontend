@@ -30,13 +30,7 @@ interface CampaignCustomerUploadProps {
 
 export const CampaignCustomerUploadDrawer: React.FC<
   CampaignCustomerUploadProps
-> = ({
-  open,
-  onClose,
-  setActionType,
-  campaignData,
-  parsedCustomerData,
-}) => {
+> = ({ open, onClose, setActionType, campaignData, parsedCustomerData }) => {
   const {
     parsedColumns,
     openFileSelector,
@@ -85,6 +79,12 @@ export const CampaignCustomerUploadDrawer: React.FC<
             setActionType={setActionType}
             isFileParsed={isFileParsed}
             setWarningModal={setWarningModal}
+            currentStep={''}
+            campaignData={campaignData}
+            error={''}
+            onButtonClick={() => {}}
+            onClickPublish={async () => {}}
+            onChange={() => {}}
           />
           {isFileParsed || isParseLoading ? (
             isParseLoading ? (

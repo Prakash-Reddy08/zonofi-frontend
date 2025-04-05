@@ -80,7 +80,7 @@ export const useCampaingScreen = () => {
   const [publishCampaign, publishCampaignResponse] =
     usePublishCampaignMutation();
   const [openCalender, setOpenCalender] = useState(false);
-  const [openDrawer, setOpenDrawer] = useState(false);
+  const [openCreateCampaign, setOpenCreateCampaign] = useState(false);
   const [pageSize, setPageSize] = useState(pagination);
   const [pageNo, setPageNo] = useState(1);
   const [getCampaignList, campaignListResponse] = useGetAllCampaignsMutation();
@@ -435,7 +435,6 @@ export const useCampaingScreen = () => {
 
   return {
     columns,
-    openDrawer,
     kebabMenuOptions,
     campaignListResponse,
     pageSize,
@@ -446,7 +445,8 @@ export const useCampaingScreen = () => {
     getAllCampaignList,
     setPageNo,
     setPageSize,
-    setOpenDrawer,
+    openCreateCampaign, 
+    setOpenCreateCampaign,
     getColor,
     isUserPermittedToCreateCampaign,
     successModal,
