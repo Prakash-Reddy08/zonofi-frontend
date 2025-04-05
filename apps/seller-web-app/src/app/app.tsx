@@ -37,28 +37,39 @@ window.onerror = (msg, url, lineNo, columnNo, error) => {
 globalThis.sellerFirebaseApp = initializeApp(firebaseConfig);
 globalThis.sellerFirebaseMessaging = getMessaging(globalThis.sellerFirebaseApp);
 
+const InnerApp: React.FC = () => {
+  const USER_ID = useAppSelector(getUserId);
+
+  useEffect(() => {
+    if (process.env.NX_APP_ENV === 'QA') {
+      usertour.init(process.env.USERTOUR_ENV_TOKEN_QA);
+      usertour.identify(USER_ID);
+    }
+  }, [USER_ID]);
+
+  return (
+    <>
+      <ThemeContextProvider>
+        <Router>
+          <Routes />
+        </Router>
+      </ThemeContextProvider>
+      <ToastComponent />
+    </>
+  );
+};
+
 const App: React.FC = () => {
   useEffect(() => {
     loadFacebookSDK();
   }, []);
-
-  const USER_ID = useAppSelector(getUserId);
-
-  if (process.env.NX_APP_ENV === 'QA') {
-    usertour.init(process.env.USERTOUR_ENV_TOKEN_QA);
-    usertour.identify(USER_ID);
-  }
 
   return (
     <Suspense fallback={<div>Loading...</div>}>
       <div className="app">
         <ReduxProvider store={store}>
           <PersistGate loading={null} persistor={persistor}>
-            <ThemeContextProvider>
-              <Router>
-                <Routes />
-              </Router>
-            </ThemeContextProvider>
+            <InnerApp />
             <ToastComponent />
           </PersistGate>
         </ReduxProvider>
