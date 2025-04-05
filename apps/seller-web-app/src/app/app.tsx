@@ -14,10 +14,6 @@ import { getMessaging } from '@firebase/messaging';
 import './animations/animations.css';
 import './fonts.css';
 import './app.scss';
-import usertour from 'usertour.js';
-
-usertour.init(process.env.USERTOUR_ENV_TOKEN_QA);
-usertour.identify('9834298342');
 
 const rem = 1;
 EStyleSheet.build({
