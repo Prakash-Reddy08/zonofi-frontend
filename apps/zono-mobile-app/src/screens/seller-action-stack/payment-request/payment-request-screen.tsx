@@ -1,5 +1,4 @@
 import React, { useCallback, useMemo, useState } from 'react';
-import { View } from 'react-native';
 import {
   FromInvoicesRequestView,
   PaymentRequestView,
@@ -8,8 +7,8 @@ import {
   Strings,
   TopHeader,
   colors,
-  globalStyles,
   SellerActionStackNavProps,
+  ScreenWrapper,
 } from '@zonofi/zono-app';
 import { getCurrentChannel, store, Invoice } from '@zonofi/seller-rtk-store';
 import { isEmpty } from 'lodash';
@@ -78,11 +77,8 @@ export const PaymentRequestScreen: React.FC<
   );
 
   return (
-    <View
-      style={[
-        globalStyles.flex1,
-        { backgroundColor: colors['lightTheme'].cloudedPearl },
-      ]}
+    <ScreenWrapper
+      containerStyle={[{ backgroundColor: colors['lightTheme'].cloudedPearl }]}
     >
       <TopHeader
         headerText={Strings.PAYMENT_REQUEST}
@@ -95,6 +91,6 @@ export const PaymentRequestScreen: React.FC<
         tabStyle={{ paddingHorizontal: 60 }}
       />
       {tabViews[selectedTabId]}
-    </View>
+    </ScreenWrapper>
   );
 };

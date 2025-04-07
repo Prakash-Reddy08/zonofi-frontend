@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react';
-import { QuickLinksStackNavProps } from '@zonofi/zono-app';
+import { QuickLinksStackNavProps, ScreenWrapper } from '@zonofi/zono-app';
 import { View, Animated as RNAnimated } from 'react-native';
 import {
   colors,
@@ -62,7 +62,7 @@ export const ProductDetailsScreen: React.FC<
     (loggedInUserType === 'cfa' ? product?.cfas?.[0]?.cfaId : '') || undefined;
   product = {
     ...product,
-    isLocked: cfaId ? !product?.isActiveForOrderCfaIds.includes(cfaId) : false,
+    isLocked: cfaId ? !product?.isActiveForOrderCfaIds?.includes(cfaId) : false,
   };
 
   const isShowAddToCart =
@@ -95,7 +95,7 @@ export const ProductDetailsScreen: React.FC<
   });
 
   return (
-    <React.Fragment>
+    <ScreenWrapper>
       <TabView
         currScreenName={ZONOAPPROUTES.PRODUCT_DETAILS_SCREEN}
         SceneList={sceneList}
@@ -140,6 +140,6 @@ export const ProductDetailsScreen: React.FC<
           />
         )}
       </View>
-    </React.Fragment>
+    </ScreenWrapper>
   );
 };

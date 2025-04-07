@@ -40,7 +40,7 @@ export const CampaignFunnel: React.FC<CampaignFunnelProps> = ({
         style={{
           display: 'flex',
           justifyContent: 'center',
-          gap: '15px',
+          gap: '20px',
           flexWrap: 'wrap',
         }}
       >

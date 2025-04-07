@@ -28,6 +28,7 @@ export const NewSwitchTabs: React.FC<NewSwitchTabsProps> = ({
 }) => {
   const theme = useContext(ThemeContext).theme;
   const [viewportWidth, setViewportWidth] = React.useState(window.innerWidth);
+  console.log(tabs, "retrutn the tabs")
 
   useEffect(() => {
     const handleResize = () => {
@@ -52,9 +53,8 @@ export const NewSwitchTabs: React.FC<NewSwitchTabsProps> = ({
       {tabs.map((tab, index) => (
         <div
           key={index}
-          className={`swicth-tab-button ${
-            selectedTab === index ? 'swicth-active-tab-button' : ''
-          }`}
+          className={`swicth-tab-button ${selectedTab === index ? 'swicth-active-tab-button' : ''
+            }`}
           style={{
             ...tabButtonStyle,
             marginRight: viewportWidth > 600 ? tabButtonStyle?.marginRight : 0,

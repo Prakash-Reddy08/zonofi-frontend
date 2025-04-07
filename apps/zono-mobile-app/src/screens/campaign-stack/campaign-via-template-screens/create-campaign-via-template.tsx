@@ -33,6 +33,7 @@ import {
   useFetchCampaignDetails,
   highlightedMessageOptions,
   CampaignHighlightOptionModal,
+  ScreenWrapper,
 } from '@zonofi/zono-app';
 import { upperCase } from 'lodash';
 import { useFocusEffect } from '@react-navigation/native';
@@ -198,11 +199,8 @@ export const CreateCampaignViaTemplate: React.FC<
   }, []);
 
   return (
-    <View
-      style={[
-        globalStyles.flex1,
-        { backgroundColor: colors['lightTheme'].cloudedPearl },
-      ]}
+    <ScreenWrapper
+      containerStyle={[{ backgroundColor: colors['lightTheme'].cloudedPearl }]}
     >
       <HeaderWithSteps
         headerText={Strings.CREATE_CAMPAIGN}
@@ -321,6 +319,6 @@ export const CreateCampaignViaTemplate: React.FC<
         modalVisible={states.highlightedOptionsModal}
         onRequestClose={closeModal}
       />
-    </View>
+    </ScreenWrapper>
   );
 };

@@ -146,10 +146,9 @@ export const Analytics: React.FC<AnalyticsProps> = ({
 
       const footerText =
         campaign?.components?.find((x) => x?.type === 'FOOTER')?.text ?? '';
-      
+
       const isfooterIncludes =
         !_.isUndefined(footerText) && !_.isEmpty(footerText);
-  
 
       const messages = campaignBody?.example?.body_text?.[0]
         ? campaignBody?.example?.body_text?.[0]?.map((value, index) => ({
@@ -232,7 +231,13 @@ export const Analytics: React.FC<AnalyticsProps> = ({
       <div className="campaign-analytics-card">
         <div className="campaign-analytics-card-header">
           <GetString text={'Campaign Funnel'} fontStyle="semibold" />
-          <GetString text={`${data?.data?.customerCount} Total Customers`} />
+          <div className="campaign-analytics-card-header-customers-count">
+            <GetString
+              text={`${data?.data?.customerCount ?? '0'}`}
+              fontStyle="bold"
+            />
+            <GetString text="Total Customers" />
+          </div>
         </div>
         <CampaignFunnel
           data={[

@@ -31,6 +31,7 @@ import {
   AddCampaignProductsModal,
   useNewCreateCampaignApi,
   GradientButton,
+  ScreenWrapper,
 } from '@zonofi/zono-app';
 import LinearGradient from 'react-native-linear-gradient';
 import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder';
@@ -188,11 +189,8 @@ export const CampaignProductScreen: React.FC<
   };
 
   return (
-    <View
-      style={[
-        globalStyles.flex1,
-        { backgroundColor: colors['lightTheme'].cloudedPearl },
-      ]}
+    <ScreenWrapper
+      containerStyle={[{ backgroundColor: colors['lightTheme'].cloudedPearl }]}
     >
       <HeaderWithSteps
         headerText={Strings.CREATE_CAMPAIGN}
@@ -327,6 +325,6 @@ export const CampaignProductScreen: React.FC<
         onProductPress={(id) => onProductPressFromModal(id)}
         onClearAllPress={() => setLocalSelectedProductIds([])}
       />
-    </View>
+    </ScreenWrapper>
   );
 };

@@ -47,7 +47,7 @@
 }
 .customFooter-left-tag{
   margin-left: 16px;
-  font-family: 'Segoe U';
+  font-family: 'Segoe-UI';
   font-weight: bold;
   font-size: 14px;
 }
@@ -55,6 +55,12 @@
   display: flex;
   justify-content: center;
   align-items: center;
+}
+.close_icon_customFot:hover {
+	background-color: #EBF6FD;
+}
+.close_icon_customFot:hover .icon {
+	color: #32A7E8 !important;
 }
 .order-tag-button{
   display: flex;
