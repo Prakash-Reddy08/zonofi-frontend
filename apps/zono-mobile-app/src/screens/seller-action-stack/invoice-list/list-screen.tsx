@@ -99,9 +99,7 @@ export const ListScreen: FC<SellerActionStackNavProps<'ListScreen'>> = ({
       <View
         style={[
           globalStyles.pV13,
-          {
-            backgroundColor: colors['lightTheme'].white,
-          },
+          { backgroundColor: colors['lightTheme'].white },
           globalStyles.mB10,
         ]}
       >

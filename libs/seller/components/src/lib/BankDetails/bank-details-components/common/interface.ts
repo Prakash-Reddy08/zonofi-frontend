@@ -10,7 +10,7 @@ export interface BankDetails {
   accountHolderName?: string;
   accountNumber?: string;
   confirmAccountNumber?: string;
-  ifscCode?: string;
+  IFSCCode?: string;
   bankName?: string;
   // isDefaultBankAccount: boolean;
   paymentNotificationtype?: PaymentNotificationtype | null;
@@ -21,8 +21,8 @@ export interface UpiIds {
   qrCodeImage?: FileUploadOutput;
   beneficiary?: string;
   upiId?: string;
-  upiHolderName?: string;
-  phoneNumber?: string;
+  upiAccountHolderName?: string;
+  mobileNo?: string;
   isBeneficiaryVerified?: boolean;
   // isDefaultUpi: boolean;
   paymentNotificationtype?: PaymentNotificationtype | null;
@@ -52,19 +52,21 @@ export interface AddBankDetailsErrors {
   accountHolderName?: ValidationResult;
   accountNumber?: ValidationResult;
   confirmAccountNumber?: ValidationResult;
-  ifscCode?: ValidationResult;
+  IFSCCode?: ValidationResult;
   bankName?: ValidationResult;
   // isDefaultBankAccount?: ValidationResult;
+  paymentNotificationtype?: ValidationResult;
 }
 
 export interface AddUpiIdsErrors {
   qrCodeImage?: ValidationResult;
   beneficiary?: ValidationResult;
   upiId?: ValidationResult;
-  upiHolderName?: ValidationResult;
-  phoneNumber?: ValidationResult;
+  upiAccountHolderName?: ValidationResult;
+  mobileNo?: ValidationResult;
   isBeneficiaryVerified?: ValidationResult;
   // isDefaultUpi: ValidationResult;
+  paymentNotificationtype?: ValidationResult;
 }
 
 export interface CFAOption {

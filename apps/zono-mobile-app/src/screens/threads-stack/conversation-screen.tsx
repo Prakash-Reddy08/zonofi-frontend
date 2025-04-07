@@ -18,7 +18,6 @@ import {
   useGetLoggedInUserType,
   updateShowLoader,
   getWorkspaceId,
-  getUserData,
   updateIsDistributorFlow,
   useLazyGetCartQuery,
   getActiveVisitCustomer,
@@ -34,7 +33,6 @@ import {
   UploadActionType,
   ZONOAPPROUTES,
 } from '@zonofi/zono-app';
-import moment from 'moment';
 import { ChatActionType, MessageEnvelope } from '@zonofi/common';
 import { ThreadsStackNavProps } from '@zonofi/zono-app';
 import { usePubNub } from 'pubnub-react';
@@ -76,7 +74,6 @@ export const ConversationScreen: React.FC<
   const { action, envelope } = useAppSelector(getSelectedMessage) || {};
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const workspaceId = useAppSelector(getWorkspaceId);
-  const teamMemberId = useAppSelector(getUserData)?.inviteId;
   const { disableRetailingWithoutCheckIn } =
     useAppSelector(getFieldAutomationConfig) || {};
   const activeVisitCustomer = useAppSelector(getActiveVisitCustomer);

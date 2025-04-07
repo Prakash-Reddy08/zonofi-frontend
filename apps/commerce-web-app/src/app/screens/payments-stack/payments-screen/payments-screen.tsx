@@ -517,13 +517,14 @@ export const PaymentsScreen: React.FC = () => {
               setPageSize: onSelectPage,
             }}
             search={{
-              renderSearchCard: renderSearchCard,
+              renderSearchCard: () => null,
               handleKeyEnter: handleKeyEnter,
-              showSearchCard: showSearchCard,
+              showSearchCard: false,
               searchData: searchPaymentsResponse?.data?.payments ?? [],
               isLoading: searchPaymentsResponse?.isLoading,
               onCancelSearch: () => dispatch(updateSearchKey('')),
-              placeholderText: 'Search by customer name, Invoice Number',
+              showEnterIcon: true,
+              placeholderText: 'Search by Customer Name, Payment ID, UTR , Instrument Number, Reference Transaction Number',
             }}
             extraJSXElements={[<DownloadPaymentsDropdown />]}
             columnsFilter={{

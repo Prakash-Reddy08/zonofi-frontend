@@ -9,8 +9,16 @@ import React, { useContext } from 'react';
 import { CampaignDataProps } from '../CreateCampaignsDrawer';
 import _ from 'lodash';
 import { fileData } from '../hooks/useCreateCampaign';
-import { SHARED_SVGS, Theme, ThemeContext, globalStyles } from '@zonofi/shared';
+import {
+  SHARED_PNGS,
+  SHARED_SVGS,
+  TexWithTruncate,
+  Theme,
+  ThemeContext,
+  globalStyles,
+} from '@zonofi/shared';
 import './image-upload-modal-content.scss';
+import { getFileNameFromUrl } from '@zonofi/common';
 
 interface MobilePreviewProps {
   campaignData: CampaignDataProps;
@@ -18,6 +26,7 @@ interface MobilePreviewProps {
   error: string;
   fileUploaded: boolean;
   openUploadModal: boolean;
+  uploadedFileDetails?: File;
 }
 
 export const processText = (
@@ -44,15 +53,15 @@ export const processText = (
             ? Object.values(CampaignMessage)?.includes(
                 messages[parseInt(number) - 1] as CampaignMessage
               )
-              ? `<span style="color: #32A7E8;">${`{[${
+              ? `<span style="color: #1E855A; font-size: 12px; font-family: Segoe-UI-SemiBold; background-color: #EAF8F2; padding: 2px 6px; border-radius: 4px;">${`${
                   messages[parseInt(number) - 1]
-                }]}`}</span>`
+                }`}</span>`
               : heighlightText
               ? `<span style="color: #32A7E8; text-decoration:underline;">${
                   messages[parseInt(number) - 1]
                 }</span>`
               : messages[parseInt(number) - 1]
-            : `<span style="color: #32A7E8;">${`{[${number}]}`}</span>`;
+            : `<span style="color: #0049B5; font-size: 12px; font-family: Segoe-UI-SemiBold; background-color: #E6F0FF; padding: 2px 6px; border-radius: 4px;">${`{{${number}}}_custom_message`}</span> `;
           return message.replace(/\n/g, '<br>');
         })
         .replace(/\*/g, '')
@@ -63,7 +72,12 @@ export const processText = (
         <div
           key={index}
           dangerouslySetInnerHTML={{ __html: replacedSegment }}
-          style={{ ...theme.fontConfig.regular, ...globalStyles.font14 }}
+          style={{
+            ...theme.fontConfig.regular,
+            ...globalStyles.font14,
+            lineHeight: '24px',
+            wordBreak: 'break-word',
+          }}
         />
       );
     });
@@ -110,6 +124,7 @@ export const CampaignMobilePreview: React.FC<MobilePreviewProps> = ({
   error,
   fileUploaded,
   openUploadModal,
+  uploadedFileDetails,
 }) => {
   const workspace = useAppSelector(getWorkspace);
   const { theme } = useContext(ThemeContext);
@@ -212,11 +227,6 @@ export const CampaignMobilePreview: React.FC<MobilePreviewProps> = ({
     );
   };
 
-  console.log(
-    'campaignHeaderFormat',
-    campaignData.headerDetails?.campaignHeaderFormat === 'IMAGE'
-  );
-
   return (
     <div className="campaign-mobile-preview">
       <ChatMobileLayout
@@ -229,7 +239,10 @@ export const CampaignMobilePreview: React.FC<MobilePreviewProps> = ({
           <div className="campaign-mobile-preview-msg-template">
             <div
               className="campaign-mobile-preview-img"
-              style={{ padding: campaignData.uploadFile ? '0px' : '' }}
+              style={{
+                padding: campaignData.uploadFile ? '0px' : '',
+                minHeight: 130,
+              }}
             >
               {(fileData?.uri &&
                 fileUploaded &&
@@ -247,12 +260,11 @@ export const CampaignMobilePreview: React.FC<MobilePreviewProps> = ({
                 />
               ) : (
                 <img
-                  src={SHARED_SVGS.Image}
+                  src={SHARED_SVGS.PhotoIcon}
                   alt="Uploaded"
                   style={{
-                    width: '100%',
-                    height: '100%',
-                    borderRadius: 16,
+                    width: 50,
+                    height: 50,
                   }}
                 />
               )}
@@ -322,16 +334,113 @@ export const CampaignMobilePreview: React.FC<MobilePreviewProps> = ({
               ) : (
                 <div
                   className="campaign-mobile-preview-img"
-                  style={{ padding: campaignData.uploadFile ? '0px' : '' }}
+                  style={{
+                    padding: campaignData.uploadFile ? '0px' : '',
+                    height: 130,
+                  }}
                 >
                   <img
-                    src={SHARED_SVGS.Image}
+                    src={SHARED_SVGS.PhotoIcon}
                     alt="Uploaded"
                     style={{
-                      width: '100%',
-                      height: '100%',
-                      borderRadius: 16,
+                      width: 50,
+                      height: 50,
                     }}
+                  />
+                </div>
+              )
+            ) : null}
+
+            {campaignData.headerDetails?.campaignHeaderFormat === 'VIDEO' ? (
+              (fileData?.uri &&
+                fileUploaded &&
+                !openUploadModal &&
+                _.isEmpty(error)) ||
+              (campaignData.imageUri && !_.isEmpty(campaignData.imageUri)) ? (
+                <div
+                  className="campaign-mobile-preview-img"
+                  style={{
+                    padding: campaignData.uploadFile ? '0px' : '',
+                    height: 130,
+                  }}
+                >
+                  <video
+                    controls
+                    src={fileData?.uri ? fileData?.uri : campaignData.imageUri}
+                    style={{ width: '100%', height: '100%', borderRadius: 12 }}
+                  >
+                    Your browser does not support the video tag.
+                  </video>
+                </div>
+              ) : (
+                <div
+                  className="campaign-mobile-preview-img"
+                  style={{
+                    padding: campaignData.uploadFile ? '0px' : '',
+                    height: 130,
+                  }}
+                >
+                  <img
+                    src={SHARED_PNGS.CampaignDefaultTemplateVideoDefault}
+                    alt="Uploaded"
+                    style={{
+                      width: 55,
+                      height: 55,
+                    }}
+                  />
+                </div>
+              )
+            ) : null}
+
+            {campaignData.headerDetails?.campaignHeaderFormat === 'DOCUMENT' ? (
+              (fileData?.uri &&
+                fileUploaded &&
+                !openUploadModal &&
+                _.isEmpty(error)) ||
+              (campaignData.imageUri && !_.isEmpty(campaignData.imageUri)) ? (
+                <div className="campaign-document-mobile-preview-box">
+                  <div
+                    style={{
+                      ...globalStyles.displayFlex,
+                      ...globalStyles.flexRowAlCenter,
+                    }}
+                  >
+                    <img
+                      src={SHARED_SVGS?.DocumentIcon}
+                      alt=""
+                      className="campaign-document-preview-box-icon"
+                    />
+
+                    <div
+                      style={{
+                        ...globalStyles.displayFlex,
+                        ...globalStyles.flexColumn,
+                        marginLeft: 10,
+                      }}
+                    >
+                      <TexWithTruncate
+                        title={
+                          uploadedFileDetails?.name ??
+                          getFileNameFromUrl(campaignData?.imageUri ?? '')
+                        }
+                        truncateValue={26}
+                        fontStyle="semibold"
+                      />
+                    </div>
+                  </div>
+                </div>
+              ) : (
+                <div
+                  className="campaign-mobile-preview-img"
+                  style={{
+                    padding: campaignData.uploadFile ? '0px' : '',
+                    height: 110,
+                  }}
+                >
+                  <img
+                    src={SHARED_SVGS.FileUpload}
+                    alt="Uploaded"
+                    className="campaign-document-preview-box-icon"
                   />
                 </div>
               )

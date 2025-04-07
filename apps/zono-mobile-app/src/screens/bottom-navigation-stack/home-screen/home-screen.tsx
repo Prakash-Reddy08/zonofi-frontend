@@ -1,4 +1,4 @@
-import React, { Suspense } from 'react';
+import React, { Suspense, useEffect } from 'react';
 import { View, ScrollView, RefreshControl } from 'react-native';
 import {
   getUserData,
@@ -9,6 +9,11 @@ import {
   useLazyGetConfigDetailsQuery,
   getNotifyOrderStatus,
   getActiveVisitId,
+  useLazyGetDivisionsQuery,
+  useLazyGetAllLocationsQuery,
+  dispatch,
+  updateHasDefaultCfas,
+  updateHasDefaultdivision,
 } from '@zonofi/seller-rtk-store';
 import {
   colors,
@@ -50,6 +55,47 @@ export const HomeScreen: React.FC<
   const workspaceId = useAppSelector(getWorkspaceId);
   const userData = useAppSelector(getUserData);
   const orderStatus = useAppSelector(getNotifyOrderStatus);
+
+  const [fetchCFAsLoaction, fetchCFAsLoactionResponse] =
+    useLazyGetAllLocationsQuery();
+  const [divisionsAPI, divisionsAPIResponse] = useLazyGetDivisionsQuery();
+
+  useEffect(() => {
+    if (workspaceId) {
+      fetchCFAsLoaction({
+        workspaceId: workspaceId as string,
+        isNoCache: true,
+      });
+      divisionsAPI({ workspaceId: workspaceId as string, isNoCache: true });
+    }
+  }, []);
+
+  // Handle CFA and Division Data
+  useEffect(() => {
+    if (
+      fetchCFAsLoactionResponse.isSuccess &&
+      !fetchCFAsLoactionResponse.isFetching &&
+      fetchCFAsLoactionResponse.data?.cfas
+    ) {
+      const hasDefaultCfas =
+        fetchCFAsLoactionResponse.data?.cfas.some(
+          (item) => item.isDefault === true
+        ) ?? false;
+      dispatch(updateHasDefaultCfas(hasDefaultCfas));
+    }
+
+    if (
+      divisionsAPIResponse.isSuccess &&
+      !divisionsAPIResponse.isFetching &&
+      divisionsAPIResponse.data?.divisions
+    ) {
+      const hasDefaultDivision =
+        divisionsAPIResponse.data?.divisions.some(
+          (item) => item.isDefault === true
+        ) ?? false;
+      dispatch(updateHasDefaultdivision(hasDefaultDivision));
+    }
+  }, [fetchCFAsLoactionResponse, divisionsAPIResponse]);
 
   const [fetchConfigDetails] = useLazyGetConfigDetailsQuery();
   const isBuyer = loggedInUserType === InviteUserType.DISTRIBUTOR;

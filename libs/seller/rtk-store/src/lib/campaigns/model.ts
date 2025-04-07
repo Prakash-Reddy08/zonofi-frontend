@@ -119,6 +119,7 @@ export interface CampaignItem {
   description: string;
   imagePreview: string;
   channelId?: number;
+  template: WhatsappTemplateData;
   productVariants?: getProductsDetailsResponse[];
   productVariantAttribute?: ProductVariantAttribute;
   assets: campaginAsset[];
@@ -673,6 +674,7 @@ export interface CampaignTemplate {
     msgId: string;
     isActive: boolean;
   }[];
+  footerText: string;
   buttons: string[];
   headerDetails: {
     campaignHeaderFormat: string;
@@ -683,6 +685,7 @@ export interface CampaignTemplate {
   template: WhatsappTemplateData;
   templateDescription: string;
   campaignTitle: string;
+  laguage?: string;
 }
 
 const njn = {

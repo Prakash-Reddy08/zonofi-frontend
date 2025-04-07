@@ -349,6 +349,7 @@
     "tailwindcss": "^3.4.14",
     "tslib": "^2.6.0",
     "use-image": "^1.1.1",
+    "usertour.js": "^0.0.10",
     "uuid": "^9.0.0",
     "victory": "^36.6.8",
     "victory-native": "^36.6.8",

@@ -39,8 +39,9 @@ export const SelectInvoice: React.FC<SelectInvoiceProps> = ({
     listInvoicesAPI({
       workspaceId: workspaceId,
       pageNo: 1,
-      pageSize: 10,
-      sortDirection: 'ASC',
+      pageSize: 20,
+      sortBy: 'invoiceDate',
+      sortDirection: 'DESC',
       inviteId: currentChannel?.customerId || formData?.inviteId,
       dispatchFilter: false,
       ...(searchKey?.length !== 0 ? { searchKey: searchKey } : {}),
@@ -51,36 +52,29 @@ export const SelectInvoice: React.FC<SelectInvoiceProps> = ({
     listOfInvoices: Invoice[] | SelectedInvoices[]
   ) => {
     let tempPaymentAmount = formData?.amountPaid;
-    let temp = listOfInvoices
-      ?.filter(
-        (i) =>
-          ![InvoiceStatusEnum.PAID, InvoiceStatusEnum.CANCELLED].includes(
-            i?.invoiceStatus as InvoiceStatusEnum
-          )
-      )
-      ?.map((invoice) => {
-        let outstandingAmount = invoice?.invoiceAmount - invoice?.paidAmount;
-        let remainingAmount = 0;
-        let adjustedAmount = 0;
-        if (tempPaymentAmount === 0) {
-          adjustedAmount = 0;
-          remainingAmount = outstandingAmount;
-        } else if (outstandingAmount <= tempPaymentAmount) {
-          remainingAmount = 0;
-          adjustedAmount = outstandingAmount - remainingAmount;
-          tempPaymentAmount = tempPaymentAmount - adjustedAmount;
-        } else if (outstandingAmount > tempPaymentAmount) {
-          remainingAmount = outstandingAmount - tempPaymentAmount;
-          adjustedAmount = outstandingAmount - remainingAmount;
-          tempPaymentAmount = tempPaymentAmount - adjustedAmount;
-        }
-        return {
-          ...invoice,
-          outstandingAmount,
-          remainingAmount,
-          adjustedAmount,
-        };
-      });
+    let temp = listOfInvoices?.map((invoice) => {
+      let outstandingAmount = invoice?.invoiceAmount - invoice?.paidAmount;
+      let remainingAmount = 0;
+      let adjustedAmount = 0;
+      if (tempPaymentAmount === 0) {
+        adjustedAmount = 0;
+        remainingAmount = outstandingAmount;
+      } else if (outstandingAmount <= tempPaymentAmount) {
+        remainingAmount = 0;
+        adjustedAmount = outstandingAmount - remainingAmount;
+        tempPaymentAmount = tempPaymentAmount - adjustedAmount;
+      } else if (outstandingAmount > tempPaymentAmount) {
+        remainingAmount = outstandingAmount - tempPaymentAmount;
+        adjustedAmount = outstandingAmount - remainingAmount;
+        tempPaymentAmount = tempPaymentAmount - adjustedAmount;
+      }
+      return {
+        ...invoice,
+        outstandingAmount,
+        remainingAmount,
+        adjustedAmount,
+      };
+    });
     setSelectedInvoices([...temp]);
   };
 
@@ -124,7 +118,9 @@ export const SelectInvoice: React.FC<SelectInvoiceProps> = ({
                 (option) =>
                   !selectedInvoices?.some(
                     (selected) => selected?.id === option?.id
-                  )
+                  ) &&
+                  option?.invoiceStatus !== InvoiceStatusEnum.PAID &&
+                  option?.invoiceStatus !== InvoiceStatusEnum.CANCELLED
               ) || []
             }
             onOpen={() => onOpenInvoiceDropdown('')}

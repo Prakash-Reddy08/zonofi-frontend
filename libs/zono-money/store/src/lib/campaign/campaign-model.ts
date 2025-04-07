@@ -1,4 +1,4 @@
-import { Product, ProductPromotion } from '../product';
+import { CategoryTreeItem, Product, ProductPromotion } from '../product';
 
 export interface CampaignsRequest {
   workspaceId: string;
@@ -284,6 +284,7 @@ export interface CampaignProductsRequest {
   pageNo?: number;
   pageSize?: number;
   campaignType?: string;
+  includeCategoryTreeList?: boolean;
 }
 
 export interface CampaignProductsResponse {
@@ -302,6 +303,7 @@ export interface CampaignProduct {
     categoryCode: string;
     categoryId: string;
   }[];
+  categoryTree?: CategoryTreeItem[];
   divisionSummary: {
     divisionCode: string;
     divisionId: string;

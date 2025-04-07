@@ -30,6 +30,7 @@ import { ReactComponent as sidebarAppsAndConcentIcon } from './svgs/sidebar-apps
 import { ReactComponent as sidebarReturnsIcon } from './svgs/sidebar-returns-icon.svg';
 import { ReactComponent as sidebarConfigSettingsIcon } from './svgs/sidebar-config-settings.svg';
 import { ReactComponent as sidebarHomeActiveIcon } from './svgs/sidebar-home-active-icon.svg';
+import languageIcon from './svgs/language-icon.svg';
 import Sms from './svgs/sms.svg';
 import TickIcon from './svgs/tick-icon.svg';
 import CrossIcon from './svgs/cross-icon.svg';
@@ -66,6 +67,7 @@ import SmallDeleteIcon from './svgs/small-delete-icon.svg';
 import CreateIcon from './svgs/createIcon.svg';
 import WarningIcon from './svgs/warning.svg';
 import { ReactComponent as CloseIcon } from './svgs/closeIcon.svg';
+import { ReactComponent as CloseRedIcon } from './svgs/closeRed.svg';
 import CloseIconOutline from './svgs/cross-icon.svg';
 import CopyIcon from './svgs/copy.svg';
 import Verified from './svgs/verified.svg';
@@ -349,7 +351,8 @@ import whiteCloseIcon from './svgs/close.svg';
 import ArrowDownDark from './svgs/arrowDownBlack.svg';
 import CampaignDefaultTemplate from './svgs/campaign-default-template.svg';
 import ProductDefaultTemplate from './svgs/product-default-template.svg';
-import CampaignDefaultTemplateVideo from './svgs/campaign-default-template-video.svg';
+import CampaignDefaultTemplateVideo from './pngs/campaign-default-template-video.png';
+import CampaignDefaultTemplateVideoDefault from './pngs/campaign-default-template-video-default.png';
 import CampaignDefaultTemplateDoc from './svgs/campaign-default-template-doc.svg';
 import CampaignDefaultTemplateLocation from './svgs/campaign-default-template-location.svg';
 import EditPencilIconWhite from './svgs/edit-pencil-white.svg';
@@ -427,6 +430,11 @@ import AddIcon from './svgs/add-icon.svg';
 import { ReactComponent as ReplyComp } from './svgs/Reply.svg';
 import { ReactComponent as ListViewComp } from './svgs/list_view.svg';
 import { ReactComponent as DragHandleComp } from './svgs/drag-handle.svg';
+import UploadOrder from './pngs/upload-order.png';
+import UploadFileBlack from './svgs/upload-file-black.svg';
+import RefreshIcon from './svgs/Refresh.svg';
+import PaperPinBlack from './svgs/paper-pin-black.svg';
+import { ReactComponent as FilterIcon } from './svgs/filter.svg';
 
 export const SHARED_PNGS = {
   DefaultSize: DefaultSize,
@@ -445,6 +453,9 @@ export const SHARED_PNGS = {
   QRAvatar,
   FileUploadImage,
   TemplateMangerBackground,
+  CampaignDefaultTemplateVideo,
+  CampaignDefaultTemplateVideoDefault,
+  UploadOrder,
 };
 
 export const SHARED_SVGS = {
@@ -625,6 +636,7 @@ export const SHARED_SVGS = {
   CreateIcon: CreateIcon,
   WarningIcon,
   CloseIcon,
+  CloseRedIcon,
   CloseBlueIcon,
   CloseWhiteIcon,
   CopyIcon,
@@ -814,7 +826,6 @@ export const SHARED_SVGS = {
   CloseRed,
   ArrowDownDark,
   CampaignDefaultTemplate,
-  CampaignDefaultTemplateVideo,
   CampaignDefaultTemplateDoc,
   CampaignDefaultTemplateLocation,
   ProductDefaultTemplate,
@@ -853,4 +864,9 @@ export const SHARED_SVGS = {
   MinusIconBlack,
   UploadBlueIcon,
   AddIcon,
+  languageIcon,
+  UploadFileBlack,
+  RefreshIcon,
+  PaperPinBlack,
+  FilterIcon,
 };

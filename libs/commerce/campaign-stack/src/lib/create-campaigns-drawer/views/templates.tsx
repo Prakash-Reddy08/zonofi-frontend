@@ -11,6 +11,7 @@ import { GetString } from '@zonofi/zo-components';
 import {
   globalStyles,
   SHARED_SVGS,
+  SHARED_PNGS,
   TableSkeleton,
   TexWithTruncate,
   ThemeContext,
@@ -35,6 +36,10 @@ export const Templates: React.FC<TemplatesProps> = ({
     setSelectedTemplate,
     templates,
     isTemplatesLoading,
+    languagePopup,
+    setLanguagePopup,
+    selectedLanguage,
+    setSelectedLanguage,
   } = useTemplates();
   const workspace = useAppSelector(getWorkspace);
 
@@ -148,16 +153,26 @@ export const Templates: React.FC<TemplatesProps> = ({
 
                 {template?.headerDetails?.campaignHeaderFormat === 'TEXT' ? (
                   <GetString
-                    text={'{[header]}'}
+                    text={template?.headerDetails?.headerText}
                     style={{ ...globalStyles.p8, ...globalStyles.pB0 }}
-                    fontColor={'#32A7E8'}
                   />
                 ) : null}
                 {template?.headerDetails?.campaignHeaderFormat === 'VIDEO' ? (
-                  <img
-                    src={SHARED_SVGS.CampaignDefaultTemplateVideo}
-                    className="campaign-template-list-item-header"
-                  />
+                  <div
+                    style={{
+                      width: '100%',
+                      height: 89,
+                      ...globalStyles.displayFlex,
+                      ...globalStyles.flexRowAlCenterJcCenter,
+                      backgroundColor: '#F0F0F0',
+                    }}
+                  >
+                    <img
+                      src={SHARED_PNGS.CampaignDefaultTemplateVideo}
+                      className="campaign-template-list-item-header"
+                      style={{ width: 50, height: 50 }}
+                    />
+                  </div>
                 ) : null}
 
                 {template?.headerDetails?.campaignHeaderFormat ===
@@ -190,9 +205,8 @@ export const Templates: React.FC<TemplatesProps> = ({
                 </div>
                 {template?.isfooterIncludes ? (
                   <GetString
-                    text={`{[footer]}`}
+                    text={template?.footerText}
                     style={{ ...globalStyles.p8, ...globalStyles.pT0 }}
-                    fontColor={'#32A7E8'}
                   />
                 ) : null}
               </div>
@@ -291,6 +305,10 @@ export const Templates: React.FC<TemplatesProps> = ({
         selectedTemplate={selectedTemplate}
         templates={templates}
         isTemplatesLoading={isTemplatesLoading}
+        languagePopup={languagePopup}
+        setLanguagePopup={setLanguagePopup}
+        selectedLanguage={selectedLanguage}
+        setSelectedLanguage={setSelectedLanguage}
       />
       {isTemplatesLoading ? (
         <div style={{ flex: 1, display: 'flex', backgroundColor: '#fff' }}>

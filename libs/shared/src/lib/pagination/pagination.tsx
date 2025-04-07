@@ -164,7 +164,7 @@ const styles = StyleSheet.create({
   container: {
     flexDirection: 'row',
     alignItems: 'center',
-    minWidth: 270,
+    minWidth: 250,
   },
   enable: {
     justifyContent: 'space-around',

@@ -355,6 +355,7 @@ export interface ErpFileUploadResponse {
   createdAt: string;
   updatedAt: string;
   mastersWithNoColumnMapping: string[];
+  columnMappingDetails: ColumnMappingDetails;
 }
 
 export interface ErpFileUploadRequest {
@@ -848,6 +849,7 @@ export const codeToMaster = {
   Invoice: 'INVOICE_INBOUND',
   Ledger: 'LEDGER_DETAILS',
   PriceList: 'PRICE_LIST',
+  Order: 'CART_INBOUND',
 };
 
 export const mastersToCode = {

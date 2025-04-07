@@ -13,6 +13,7 @@ export interface EmptyViewProps {
   icon?: ReactNode;
   headerStyle?: any;
   minHeight?: string;
+  justifyContent?: string;
 }
 
 export const EmptyView: React.FC<EmptyViewProps> = ({
@@ -23,6 +24,7 @@ export const EmptyView: React.FC<EmptyViewProps> = ({
   icon,
   headerStyle = {},
   minHeight = '83vh',
+  justifyContent,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -32,9 +34,10 @@ export const EmptyView: React.FC<EmptyViewProps> = ({
       // @ts-ignore
       style={{
         flex: 1,
-        justifyContent: 'center',
+        justifyContent: justifyContent ? 'flex-start' : 'center',
         alignItems: 'center',
         minHeight,
+        ...(justifyContent ? {marginTop: 40} : {})
       }}
     >
       <View
@@ -94,7 +97,7 @@ export const EmptyView: React.FC<EmptyViewProps> = ({
               ...theme.fontConfig.bold,
               color: theme.filter.highlight,
               fontSize: 12,
-              marginTop: 6
+              marginTop: 6,
             }}
             onPress={action.function}
           >
