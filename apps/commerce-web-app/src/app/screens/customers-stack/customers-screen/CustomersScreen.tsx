@@ -87,6 +87,7 @@ import _ from 'lodash';
 import { fetchEventSource } from '@microsoft/fetch-event-source';
 import { Button } from '@mui/material';
 import AddCircleOutlineIcon from '@mui/icons-material/AddCircleOutline';
+import usertour from 'usertour.js';
 
 interface SortBy {
   sortBy: string;
@@ -124,6 +125,13 @@ const Customers: React.FC = () => {
   const [isCustomerDetailsDrawerOpen, setIsCustomerDetailsDrawerOpen] =
     useState(false);
   const [selectedId, setSelectedId] = useState('');
+
+
+  useEffect(() => {
+      console.log('triggered')
+      usertour.init(process.env.USERTOUR_ENV_TOKEN_QA);
+      usertour.identify(userId);
+  }, []);
 
   const [endRecord, setEndRecord] = useState(0);
   const appliedFilters = useAppSelector(getAppliedFilters);
