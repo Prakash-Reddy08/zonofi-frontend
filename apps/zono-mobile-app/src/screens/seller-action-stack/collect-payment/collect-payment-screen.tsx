@@ -33,6 +33,7 @@ import {
   CollectPaymentModalGroup,
   CollectPaymentModalRef,
   UploadFileToBotApi,
+  formatToIndianCurrency,
 } from '@zonofi/zono-app';
 import {
   store,
@@ -156,26 +157,26 @@ export const CollectPaymentScreen: FC<
     files: [],
     error: '',
   });
-  const [selectedMediaFile, setSelectedMediaFile] =
-    useState<CollectMediaItem | null>(null);
-  const [isParse, setIsParse] = useState<boolean>(false);
-  const [isParsingLoader, setIsParsingLoader] = useState<boolean>(false);
-
+  const [mediaFileState, setMediaFileState] = useState({
+    selectedFile: null as CollectMediaItem | null,
+    isParse: false,
+    isParsingLoader: false,
+  });
   const [paymentDetails, setPaymentDetails] = useState<PaymentDetailsState>({});
   const [selectedPaymentMode, setSelectedPaymentMode] =
     useState<PaymentModeType | null>(null);
 
   useEffect(() => {
-    if (isParse && selectedMediaFile) {
-      setIsParsingLoader(true);
+    if (mediaFileState.isParse && mediaFileState.selectedFile) {
+      setMediaFileState((prev) => ({ ...prev, isParsingLoader: true }));
       parsePaymentFile();
     }
-  }, [isParse, selectedMediaFile]);
+  }, [mediaFileState.isParse, mediaFileState.selectedFile]);
 
   const parsePaymentFile = async () => {
     const file = {
-      fileSource: String(selectedMediaFile?.path),
-      contentType: String(selectedMediaFile?.mime) || 'image/jpeg',
+      fileSource: String(mediaFileState.selectedFile?.path),
+      contentType: String(mediaFileState.selectedFile?.mime) || 'image/jpeg',
     };
     const activity = {
       type: 'upload',
@@ -199,8 +200,53 @@ export const CollectPaymentScreen: FC<
   };
 
   const onSuccess = (res: any) => {
-    console.log('res-====-=-=<>>>', res);
+    if (res?.paymentMode) {
+      console.log('res==-=-=--<>>>', res);
+
+      const modeKey = Object.keys(PaymentModeType).find(
+        (key) => key === res.paymentMode.toUpperCase()
+      ) as keyof typeof PaymentModeType;
+      const mode = PaymentModeType[modeKey];
+      console.log('mode==-=-=--<>>>', mode);
+
+      const allFields = [
+        ...defaultPaymentDetails,
+        ...(paymentTypeFields[mode] || []),
+      ];
+
+      const extractedData: Record<string, string> = {};
+      allFields.forEach((field) => {
+        if (field.key === PaymentFieldKeys.PAYMENT_MODE) {
+          extractedData[field.key] = mode;
+        } else if (
+          field.key === PaymentFieldKeys.AMOUNT_PAID &&
+          res[field.key]
+        ) {
+          extractedData[field.key] = `${
+            Strings.RUPEE_SIGN
+          } ${formatToIndianCurrency(res[field.key])}`;
+        } else if (field.key === PaymentFieldKeys.PAYMENT_DATE) {
+          if (res[field.key] === 'Invalid Date') {
+            extractedData[field.key] = 'N/A';
+          } else {
+            extractedData[field.key] = moment(res[field.key]).format(
+              'DD/MM/YYYY'
+            );
+          }
+        } else if (field.key === PaymentFieldKeys.PAYMENT_TIME) {
+          extractedData[field.key] = formatTo12Hour(res[field.key]);
+        } else {
+          extractedData[field.key] = res[field.key] || 'N/A';
+        }
+      });
+      console.log('extractedData==-=-=--<>>>', extractedData);
+
+      setPaymentDetails(extractedData);
+      setMediaFileState((prev) => ({ ...prev, isParsingLoader: false }));
+    }
   };
+
+  console.log('paymenttdetails==-=-=--<>>>', paymentDetails);
 
   const onError = () => {
     dispatch(
@@ -211,7 +257,7 @@ export const CollectPaymentScreen: FC<
         responseStatus: 'Error',
       })
     );
-    setIsParsingLoader(false);
+    setMediaFileState((prev) => ({ ...prev, isParsingLoader: false }));
   };
 
   // Memoized values
@@ -439,24 +485,28 @@ export const CollectPaymentScreen: FC<
   }, [selectedPaymentMode, renderInputField]);
 
   const onViewImagePress = useCallback(() => {
-    if (selectedMediaFile) {
+    if (mediaFileState.selectedFile) {
       collectPaymentModalRef.current?.closeThreeDotModal();
-      collectPaymentModalRef.current?.viewImageModal(selectedMediaFile);
+      collectPaymentModalRef.current?.viewImageModal(
+        mediaFileState.selectedFile
+      );
     }
-  }, [selectedMediaFile]);
+  }, [mediaFileState.selectedFile]);
 
-  const onParseImagePress = () => {};
+  const onParseImagePress = () => {
+    setMediaFileState((prev) => ({ ...prev, isParse: true }));
+  };
 
   const onConfirmDeletionPress = useCallback(() => {
-    if (selectedMediaFile) {
+    if (mediaFileState.selectedFile) {
       setMediaState((prevState) => ({
         ...prevState,
         files: prevState.files.filter(
-          (file) => file.id !== selectedMediaFile.id
+          (file) => file.id !== mediaFileState.selectedFile?.id
         ),
         error: '',
       }));
-      setSelectedMediaFile(null);
+      setMediaFileState((prev) => ({ ...prev, selectedFile: null }));
       collectPaymentModalRef.current?.closeDeleteActionModal();
       setTimeout(() => {
         dispatch(
@@ -469,7 +519,7 @@ export const CollectPaymentScreen: FC<
         );
       }, 100);
     }
-  }, [selectedMediaFile]);
+  }, [mediaFileState.selectedFile]);
 
   return (
     <ScreenWrapper
@@ -569,7 +619,7 @@ export const CollectPaymentScreen: FC<
                 <TouchableOpacity
                   activeOpacity={0.7}
                   style={[
-                    selectedMediaFile?.id === item?.id
+                    mediaFileState.selectedFile?.id === item?.id
                       ? globalStyles.borderWidth2
                       : globalStyles.borderWidth1,
                     globalStyles.borderRd4,
@@ -580,14 +630,17 @@ export const CollectPaymentScreen: FC<
                     globalStyles.mT12,
                     {
                       borderColor:
-                        selectedMediaFile?.id === item?.id
+                        mediaFileState.selectedFile?.id === item?.id
                           ? colors['lightTheme'].brandiesBlue
                           : colors['lightTheme'].mistGray,
                     },
                   ]}
                   onPress={() => {
-                    setIsParse(true);
-                    setSelectedMediaFile(item);
+                    setMediaFileState((prev) => ({
+                      ...prev,
+                      selectedFile: item,
+                      isParse: true,
+                    }));
                   }}
                 >
                   <View style={[globalStyles.flexRowAlCenter]}>
@@ -609,7 +662,10 @@ export const CollectPaymentScreen: FC<
                     activeOpacity={0.7}
                     hitSlop={globalStyles.hitSlopStyle}
                     onPress={() => {
-                      setSelectedMediaFile(item);
+                      setMediaFileState((prev) => ({
+                        ...prev,
+                        selectedFile: item,
+                      }));
                       collectPaymentModalRef.current?.filesThreeDotModal();
                     }}
                   >
