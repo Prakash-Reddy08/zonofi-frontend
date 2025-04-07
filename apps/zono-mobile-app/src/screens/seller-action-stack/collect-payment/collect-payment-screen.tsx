@@ -22,6 +22,7 @@ import {
   CollectPaymentModal,
   MoreOptionToolTipItem,
   SellerActionStackNavProps,
+  PaymentFieldKeys,
 } from '@zonofi/zono-app';
 import {
   store,
@@ -54,31 +55,66 @@ const initialPaymentModeData = [
 
 const defaultPaymentDetails = [
   {
+    key: PaymentFieldKeys.PAYMENT_MODE,
     label: Strings.PAYMENT_MODE,
-    value: '',
     type: 'dropdown',
   },
   {
+    key: PaymentFieldKeys.AMOUNT_PAID,
     label: Strings.AMOUNT_PAID,
-    value: '',
     prefix: Strings.RUPEE_SIGN,
     keyboardType: InputKeyboardType.NUMBER,
   },
   {
+    key: PaymentFieldKeys.PAYMENT_DATE,
     label: Strings.PAYMENT_DATE,
-    value: '',
     type: 'date',
   },
   {
+    key: PaymentFieldKeys.PAYMENT_TIME,
     label: Strings.PAYMENT_TIME,
-    value: '',
     type: 'time',
   },
   {
+    key: PaymentFieldKeys.NARRATION,
     label: Strings.NARRATION,
-    value: '',
   },
 ];
+
+const commonFields = [
+  {
+    key: PaymentFieldKeys.PAYMENT_REFERENCE_CODE,
+    label: Strings.PAYMENT_REFERENCE_CODE,
+  },
+  { key: PaymentFieldKeys.BANK_NAME, label: Strings.BANK_NAME },
+  {
+    key: PaymentFieldKeys.BANK_ACCOUNT_NUMBER,
+    label: Strings.BANK_ACCOUNT_NUMBER,
+  },
+];
+
+const paymentTypeFields: Record<PaymentModeType, typeof commonFields> = {
+  [PaymentModeType.CASH]: commonFields.filter(
+    (field) =>
+      field.key !== PaymentFieldKeys.BANK_NAME &&
+      field.key !== PaymentFieldKeys.BANK_ACCOUNT_NUMBER
+  ),
+  [PaymentModeType.UPI]: [
+    ...commonFields.filter(
+      (field) => field.key !== PaymentFieldKeys.PAYMENT_REFERENCE_CODE
+    ),
+    { key: PaymentFieldKeys.UPI_ID, label: Strings.UPI_ID },
+    { key: PaymentFieldKeys.PAYMENT_REFERENCE_CODE, label: Strings.UTR_NO },
+  ],
+  [PaymentModeType.ONLINE]: commonFields,
+  [PaymentModeType.WALLET]: commonFields,
+  [PaymentModeType.NET_BANKING]: commonFields,
+  [PaymentModeType.CREDIT_CARD]: commonFields,
+  [PaymentModeType.CREDIT_NOTE]: commonFields,
+  [PaymentModeType.BNTR]: commonFields,
+  [PaymentModeType.CHQ]: commonFields,
+  [PaymentModeType.DD]: commonFields,
+};
 
 export const CollectPaymentScreen: FC<
   SellerActionStackNavProps<'CollectPaymentScreen'>
@@ -102,7 +138,8 @@ export const CollectPaymentScreen: FC<
   const [selectedMediaFile, setSelectedMediaFile] =
     useState<CollectMediaItem | null>(null);
   const [paymentDetails, setPaymentDetails] = useState<PaymentDetailsState>({});
-
+  const [selectedPaymentMode, setSelectedPaymentMode] = useState<PaymentModeType | null>(null);
+  
   // Memoized values
   const moreOptionActionItems: MoreOptionToolTipItem[] = useMemo(
     () => [
@@ -167,18 +204,18 @@ export const CollectPaymentScreen: FC<
       let value = '';
 
       if (type === 'date') {
-        key = Strings.PAYMENT_DATE;
+        key = PaymentFieldKeys.PAYMENT_DATE;
         const formattedDate = new Date(params.date).toISOString();
         value = moment(formattedDate).format('DD/MM/YYYY');
       } else {
-        key = Strings.PAYMENT_TIME;
+        key = PaymentFieldKeys.PAYMENT_TIME;
         const { hours, minutes } = params;
         const timeIn24Hour = `${hours}:${
           minutes < 10 ? `0${minutes}` : minutes
         }`;
         value = formatTo12Hour(timeIn24Hour);
       }
-      
+
       handleValueChange(key, value);
     },
     [onDismissDateTime, handleValueChange]
@@ -195,7 +232,7 @@ export const CollectPaymentScreen: FC<
             dataList={initialPaymentModeData}
             selectedValue={String(currentValue)}
             onValueChange={(value) => {
-              handleValueChange(item.label, value);
+              handleValueChange(item.key, value);
             }}
             label={` ${item.label} `}
             containerStyle={[globalStyles.width100, globalStyles.mB24]}
@@ -256,7 +293,7 @@ export const CollectPaymentScreen: FC<
             value={String(currentValue)}
             label={` ${item?.label} `}
             prefix={item?.prefix || undefined}
-            onChangeText={(text) => handleValueChange(item.label, text)}
+            onChangeText={(text) => handleValueChange(item.key, text)}
             textInputheight={50}
             containerStyle={[
               globalStyles.width100,
