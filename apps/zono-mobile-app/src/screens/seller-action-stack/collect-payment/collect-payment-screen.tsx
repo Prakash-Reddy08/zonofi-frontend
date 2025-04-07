@@ -1,35 +1,40 @@
 import React, { FC, useCallback, useMemo, useRef, useState } from 'react';
 import { ScrollView, TouchableOpacity, View } from 'react-native';
 import {
-  ACTUAL_WIDTH,
-  Strings,
-  TopHeader,
-  colors,
-  globalStyles,
-  Divider,
-  SellerActionStackNavProps,
-  MoreOptionTootlip,
-  MoreOptionToolTipItem,
   SVGS,
   Text,
+  colors,
+  Divider,
+  Strings,
+  TopHeader,
+  ACTUAL_WIDTH,
+  globalStyles,
   AnimatedPicker,
-  AnimatedDatePicker,
-  AnimatedTextInput,
-  AnimatedTimePicker,
   GradientButton,
-  InputKeyboardType,
-  PaymentModeType,
   formatTo12Hour,
-  CollectPaymentModal,
+  PaymentModeType,
   CollectMediaItem,
+  MoreOptionTootlip,
+  AnimatedTextInput,
+  InputKeyboardType,
+  AnimatedDatePicker,
+  AnimatedTimePicker,
+  CollectPaymentModal,
+  MoreOptionToolTipItem,
+  SellerActionStackNavProps,
 } from '@zonofi/zono-app';
 import {
+  store,
   ChannelDetails,
   getCurrentChannel,
-  store,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
+
+interface MediaState {
+  files: CollectMediaItem[];
+  error: string;
+}
 
 const initialPaymentModeData = [
   { key: 0, label: 'Cash', value: PaymentModeType.CASH },
@@ -89,8 +94,10 @@ export const CollectPaymentScreen: FC<
     timeValue: '',
   });
   const [paymentModeType, setPaymentModeType] = useState<string>('');
-  const [mediaFiles, setMediaFiles] = useState<CollectMediaItem[]>([]);
-  const [mediaError, setMediaError] = useState<string>('');
+  const [mediaState, setMediaState] = useState<MediaState>({
+    files: [],
+    error: '',
+  });
   const [selectedMediaFile, setSelectedMediaFile] =
     useState<CollectMediaItem | null>(null);
 
@@ -144,19 +151,26 @@ export const CollectPaymentScreen: FC<
     [onDismissDateTime, setPickerValue]
   );
 
-  const handleUploadPic = useCallback((files: CollectMediaItem[]) => {
-    if (files.length > 0) {
-      setMediaFiles((prevFiles) => {
-        if (prevFiles.length + files.length > 7) {
-          setMediaError('Only max 7 files allowed');
-          return prevFiles;
-        }
-        setMediaError('');
-        return [...prevFiles, ...files];
-      });
-    }
-    collectPaymentModalRef.current?.close();
-  }, []);
+  const handleUploadPic = useCallback(
+    (files: CollectMediaItem[]) => {
+      if (files.length > 0) {
+        setMediaState((prevState) => {
+          if (prevState.files.length + files.length > 7) {
+            return {
+              ...prevState,
+              error: 'Only max 7 files allowed',
+            };
+          }
+          return {
+            files: [...prevState.files, ...files],
+            error: '',
+          };
+        });
+      }
+      collectPaymentModalRef.current?.close();
+    },
+    [setMediaState]
+  );
 
   const renderInputField = (item: any, index: number) => {
     switch (item.type) {
@@ -337,7 +351,7 @@ export const CollectPaymentScreen: FC<
               </Text>
             </TouchableOpacity>
 
-            {mediaError && (
+            {mediaState.error && (
               <Text
                 style={[
                   globalStyles.ttHovesMedium12,
@@ -345,10 +359,10 @@ export const CollectPaymentScreen: FC<
                   { color: colors['lightTheme'].red70Opacity },
                 ]}
               >
-                {mediaError}
+                {mediaState.error}
               </Text>
             )}
-            {mediaFiles?.map((item, index) => (
+            {mediaState.files?.map((item, index) => (
               <View key={index}>
                 <TouchableOpacity
                   activeOpacity={0.7}
