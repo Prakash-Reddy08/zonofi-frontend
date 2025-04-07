@@ -14,6 +14,7 @@ export const ErpOrderUploadBatchDetails: React.FC = () => {
     pageSize,
     columns,
     getColumnData,
+    fetchRecordsAPIResponse,
   } = useErpOrderUploadBatchDetails();
   return (
     <div className="erp-order-upload-batch-details">
@@ -34,7 +35,7 @@ export const ErpOrderUploadBatchDetails: React.FC = () => {
       </div>
       <div className="erp-order-upload-details">
         <ErpOrderUploadBatchTable
-          response={{ data: { startRecord: 0, endRecord: 0, totalRecords: 0 } }}
+          response={fetchRecordsAPIResponse}
           onSetPageNo={onSetPageNo}
           onSetPageSize={onSetPageSize}
           pageSize={pageSize}
