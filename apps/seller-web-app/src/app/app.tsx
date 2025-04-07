@@ -5,7 +5,12 @@ import { PersistGate } from 'redux-persist/integration/react';
 import { ToastComponent } from '@zonofi/seller-design-system';
 import { BrowserRouter as Router } from 'react-router-dom';
 import { ThemeContextProvider, loadFacebookSDK } from '@zonofi/shared';
-import { persistor, store } from '@zonofi/seller-rtk-store';
+import {
+  getUserId,
+  persistor,
+  store,
+  useAppSelector,
+} from '@zonofi/seller-rtk-store';
 import { bugsnagService } from '@zonofi/seller-utilities';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { initializeApp } from '@firebase/app';
@@ -14,6 +19,7 @@ import { getMessaging } from '@firebase/messaging';
 import './animations/animations.css';
 import './fonts.css';
 import './app.scss';
+import usertour from 'usertour.js';
 
 const rem = 1;
 EStyleSheet.build({
@@ -35,6 +41,13 @@ const App: React.FC = () => {
   useEffect(() => {
     loadFacebookSDK();
   }, []);
+
+  const USER_ID = useAppSelector(getUserId);
+
+  if (process.env.NX_APP_ENV === 'QA') {
+    usertour.init(process.env.USERTOUR_ENV_TOKEN_QA);
+    usertour.identify(USER_ID);
+  }
 
   return (
     <Suspense fallback={<div>Loading...</div>}>
