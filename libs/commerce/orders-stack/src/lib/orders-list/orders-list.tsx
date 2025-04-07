@@ -462,7 +462,7 @@ export const OrdersList: React.FC<OrdersListProps> = ({
           },
         },
         uploadedDate: moment(item?.createdAt).format('DD/MM/YYYY,  hh:mm a'),
-        noOfCustomers: '-',
+        noOfCustomers: item?.customerCount,
         noOfRecords: item?.totalRecords || '-',
         process: item?.processedRecords || '-',
         notProcessed: item?.notProcessedRecords || '-',
