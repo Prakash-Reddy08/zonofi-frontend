@@ -90,6 +90,7 @@ export const CollectPaymentScreen: FC<
   });
   const [paymentModeType, setPaymentModeType] = useState<string>('');
   const [mediaFiles, setMediaFiles] = useState<CollectMediaItem[]>([]);
+  const [mediaError, setMediaError] = useState<string>('');
   const [selectedMediaFile, setSelectedMediaFile] =
     useState<CollectMediaItem | null>(null);
 
@@ -145,7 +146,14 @@ export const CollectPaymentScreen: FC<
 
   const handleUploadPic = useCallback((files: CollectMediaItem[]) => {
     if (files.length > 0) {
-      setMediaFiles((prevFiles) => [...prevFiles, ...files]);
+      setMediaFiles((prevFiles) => {
+        if (prevFiles.length + files.length > 7) {
+          setMediaError('Only max 7 files allowed');
+          return prevFiles;
+        }
+        setMediaError('');
+        return [...prevFiles, ...files];
+      });
     }
     collectPaymentModalRef.current?.close();
   }, []);
@@ -329,6 +337,17 @@ export const CollectPaymentScreen: FC<
               </Text>
             </TouchableOpacity>
 
+            {mediaError && (
+              <Text
+                style={[
+                  globalStyles.ttHovesMedium12,
+                  globalStyles.mT6,
+                  { color: colors['lightTheme'].red70Opacity },
+                ]}
+              >
+                {mediaError}
+              </Text>
+            )}
             {mediaFiles?.map((item, index) => (
               <View key={index}>
                 <TouchableOpacity
