@@ -1,4 +1,11 @@
-import React, { FC, useCallback, useMemo, useRef, useState } from 'react';
+import React, {
+  FC,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import { ScrollView, TouchableOpacity, View } from 'react-native';
 import {
   SVGS,
@@ -25,6 +32,7 @@ import {
   SellerActionStackNavProps,
   CollectPaymentModalGroup,
   CollectPaymentModalRef,
+  UploadFileToBotApi,
 } from '@zonofi/zono-app';
 import {
   store,
@@ -33,8 +41,11 @@ import {
   ErrorVariants,
   ChannelDetails,
   getCurrentChannel,
+  getUserData,
+  getWorkspaceId,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
+import { v4 as uuidv4 } from 'uuid';
 
 // Types
 type PaymentDetailValue = string | number | undefined;
@@ -127,7 +138,10 @@ export const CollectPaymentScreen: FC<
   SellerActionStackNavProps<'CollectPaymentScreen'>
 > = ({ navigation, route }) => {
   const channel = getCurrentChannel(store.getState()) as ChannelDetails;
-  const { channelName } = channel;
+  const { id: channelId, customerId, channelName, sellerWorkspaceId } = channel;
+  const user = getUserData(store.getState());
+  const { inviteId } = user || {};
+  const workspaceId = getWorkspaceId(store.getState());
 
   // Refs
   const collectPaymentModalRef = useRef<CollectPaymentModalRef>(null);
@@ -144,9 +158,61 @@ export const CollectPaymentScreen: FC<
   });
   const [selectedMediaFile, setSelectedMediaFile] =
     useState<CollectMediaItem | null>(null);
+  const [isParse, setIsParse] = useState<boolean>(false);
+  const [isParsingLoader, setIsParsingLoader] = useState<boolean>(false);
+
   const [paymentDetails, setPaymentDetails] = useState<PaymentDetailsState>({});
   const [selectedPaymentMode, setSelectedPaymentMode] =
     useState<PaymentModeType | null>(null);
+
+  useEffect(() => {
+    if (isParse && selectedMediaFile) {
+      setIsParsingLoader(true);
+      parsePaymentFile();
+    }
+  }, [isParse, selectedMediaFile]);
+
+  const parsePaymentFile = async () => {
+    const file = {
+      fileSource: String(selectedMediaFile?.path),
+      contentType: String(selectedMediaFile?.mime) || 'image/jpeg',
+    };
+    const activity = {
+      type: 'upload',
+      intent: 'payment',
+      conversation: { id: uuidv4() },
+      channelId: channelId,
+      inviteId: customerId,
+      workspaceId: workspaceId,
+      sellerInviteId: inviteId,
+      text: 'Payment',
+      isParse: true,
+    };
+
+    await UploadFileToBotApi(
+      sellerWorkspaceId || workspaceId,
+      file,
+      activity,
+      onSuccess,
+      onError
+    );
+  };
+
+  const onSuccess = (res: any) => {
+    console.log('res-====-=-=<>>>', res);
+  };
+
+  const onError = () => {
+    dispatch(
+      showToast({
+        message: Strings.NOT_ABLE_PARSE,
+        type: ErrorVariants.DANGER,
+        canDisplay: true,
+        responseStatus: 'Error',
+      })
+    );
+    setIsParsingLoader(false);
+  };
 
   // Memoized values
   const moreOptionActionItems: MoreOptionToolTipItem[] = useMemo(
@@ -519,7 +585,10 @@ export const CollectPaymentScreen: FC<
                           : colors['lightTheme'].mistGray,
                     },
                   ]}
-                  onPress={() => setSelectedMediaFile(item)}
+                  onPress={() => {
+                    setIsParse(true);
+                    setSelectedMediaFile(item);
+                  }}
                 >
                   <View style={[globalStyles.flexRowAlCenter]}>
                     <SVGS.ImageFrame />
