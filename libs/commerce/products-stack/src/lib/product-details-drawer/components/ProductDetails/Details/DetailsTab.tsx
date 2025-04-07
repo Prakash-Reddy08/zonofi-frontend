@@ -44,14 +44,6 @@ const DetailsTab: React.FC<DetailsTabProps> = ({
     <div className="details-tab">
       <div className="handle-scroll">
         <ProductHeader product={product} />
-
-        <section className="description ">
-          <h3>Description</h3>
-          <p style={{ marginTop: '12px' }}>{product.description}</p>
-
-          <h3>HSN Code</h3>
-          <p>{product.hsnCode}</p>
-        </section>
         <hr className="product-hr" />
         <section className="pricing">
           <h3 className="section-heading">Pricing & Tax</h3>

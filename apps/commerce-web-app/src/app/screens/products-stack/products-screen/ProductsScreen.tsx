@@ -160,11 +160,6 @@ export const ProductsScreen: React.FC = () => {
       >
         {selectedTab === 0 && (
           <View
-            style={{
-              paddingVertical: 8,
-              paddingHorizontal:12,
-              // paddingLeft: userType === 'distributor' ? 12 : 0,
-            }}
           >
             <CustomHeader
               left={
@@ -236,6 +231,8 @@ export const ProductsScreen: React.FC = () => {
               download={{
                 onClick: () => setIsOpenDownloads(true),
               }}
+              subHeading={{text: ''}}
+              customHeight={50}
               extraJSXElements={
                 isZonoDigital &&
                   userType !== 'distributor' &&

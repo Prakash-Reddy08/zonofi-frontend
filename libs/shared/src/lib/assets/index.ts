@@ -349,6 +349,7 @@ import View from './svgs/view-icon.svg';
 import CloseRed from './svgs/closeRed.svg';
 import whiteCloseIcon from './svgs/close.svg';
 import ArrowDownDark from './svgs/arrowDownBlack.svg';
+import ArrowDownBlue from './svgs/arrowDownBlue.svg';
 import CampaignDefaultTemplate from './svgs/campaign-default-template.svg';
 import ProductDefaultTemplate from './svgs/product-default-template.svg';
 import CampaignDefaultTemplateVideo from './pngs/campaign-default-template-video.png';
@@ -825,6 +826,7 @@ export const SHARED_SVGS = {
   CaretDownIcon,
   CloseRed,
   ArrowDownDark,
+  ArrowDownBlue,
   CampaignDefaultTemplate,
   CampaignDefaultTemplateDoc,
   CampaignDefaultTemplateLocation,
