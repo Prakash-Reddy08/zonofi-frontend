@@ -323,6 +323,10 @@ export const PrincipalOrderScreen: React.FC = () => {
         pageNo: pageNo,
         pageSize: pageSize,
       },
+      body: {
+        entity: 'CART_INBOUND',
+        includeCustomerCount: true,
+      },
     });
   };
   const renderSearchCard = (item: any, searchKey: string) => {
