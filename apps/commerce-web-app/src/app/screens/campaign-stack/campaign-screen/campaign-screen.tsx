@@ -74,22 +74,20 @@ export const CampaignScreen: React.FC<{}> = () => {
             )
           }
         >
-          <div className="campaign-proImage">
-            <img
-              alt="img"
-              src={
-                item?.assets[0]?.source &&
-                (item?.imagePreview === 'LIST' ||
-                  item?.template?.components?.find((x) => x?.type === 'HEADER')
-                    ?.format === 'IMAGE')
-                  ? item?.assets[0]?.source
-                  : SHARED_SVGS.CampaignDefaultImg
-              }
-              width={'52px'}
-              height={'52px'}
-              className="campaign-screen-img-desc-imgTag"
-            />
-          </div>
+          <img
+            alt="img"
+            src={
+              item?.assets[0]?.source &&
+              (item?.imagePreview === 'LIST' ||
+                item?.template?.components?.find((x) => x?.type === 'HEADER')
+                  ?.format === 'IMAGE')
+                ? item?.assets[0]?.source
+                : SHARED_SVGS.CampaignDefaultImg
+            }
+            width={'52px'}
+            height={'52px'}
+            className="campaign-screen-img-desc-imgTag"
+          />
 
           <div className="campaign-screen-product-desc">
             <TexWithTruncate
@@ -292,7 +290,7 @@ export const CampaignScreen: React.FC<{}> = () => {
               'break',
               'pagination',
             ]}
-            headingStyle={{ fontFamily: 'Segoe-UI-SemiBold',}}
+            headingStyle={{ fontFamily: 'Segoe-UI-SemiBold' }}
             heading={{ text: 'Campaigns', fontSize: 16 }}
             pagination={{
               startRecord: campaignListResponse?.data?.startRecord || 0,
