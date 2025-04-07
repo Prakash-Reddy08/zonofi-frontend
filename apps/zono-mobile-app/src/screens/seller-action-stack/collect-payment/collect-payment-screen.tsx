@@ -324,13 +324,26 @@ export const CollectPaymentScreen: FC<
   };
 
   const renderPaymentFields = () => {
-    const fieldsToRender = [...defaultPaymentDetails];
-    if (selectedPaymentMode && paymentTypeFields[selectedPaymentMode]) {
-      fieldsToRender.push(...paymentTypeFields[selectedPaymentMode]);
-    }
+    const nonNarrationFields = defaultPaymentDetails.filter(
+      (field) => field.key !== PaymentFieldKeys.NARRATION
+    );
 
-    return fieldsToRender.map((item, index) => (
-      <View key={`${item.key}-${index}`}>{renderInputField(item, index)}</View>
+    const paymentModeFields = selectedPaymentMode
+      ? paymentTypeFields[selectedPaymentMode] || []
+      : [];
+
+    const orderedFields = [
+      ...nonNarrationFields,
+      ...paymentModeFields,
+      ...defaultPaymentDetails.filter(
+        (field) => field.key === PaymentFieldKeys.NARRATION
+      ),
+    ];
+
+    return orderedFields.map((field, index) => (
+      <View key={`${field.key}-${index}`}>
+        {renderInputField(field, index)}
+      </View>
     ));
   };
 
