@@ -348,6 +348,8 @@ export interface CollectPaymentModalRef {
   uploadFilesModal: () => void;
   closeUploadModal: () => void;
   filesThreeDotModal: () => void;
+  closeThreeDotModal: () => void;
   deleteActionModal: () => void;
   closeDeleteActionModal: () => void;
+  viewImageModal: (item: CollectMediaItem) => void;
 }

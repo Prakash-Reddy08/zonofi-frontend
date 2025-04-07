@@ -372,7 +372,12 @@ export const CollectPaymentScreen: FC<
     ));
   }, [selectedPaymentMode, renderInputField]);
 
-  const onViewImagePress = () => {};
+  const onViewImagePress = useCallback(() => {
+    if (selectedMediaFile) {
+      collectPaymentModalRef.current?.closeThreeDotModal();
+      collectPaymentModalRef.current?.viewImageModal(selectedMediaFile);
+    }
+  }, [selectedMediaFile]);
 
   const onParseImagePress = () => {};
 

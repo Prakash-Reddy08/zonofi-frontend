@@ -1296,5 +1296,6 @@
   "EXIT": "Exit",
   "GO_BACK": "Go Back",
   "SURE_DELETE_ATTACHMENT": "Are you sure you want delete the\nAttachment?",
-  "CONFIRM": "Confirm"
+  "CONFIRM": "Confirm",
+  "VIEW_IMAGE": "View Image"
 }
