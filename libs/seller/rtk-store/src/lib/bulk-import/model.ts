@@ -374,6 +374,10 @@ export interface ListErpUploadsRequest {
     pageSize: number;
     pageNo: number;
   };
+  body?: {
+    entity?: string;
+    includeCustomerCount?: true;
+  };
 }
 
 export interface ListErpUploadsResponse {
@@ -396,6 +400,7 @@ export interface ListErpUploadsResponseRecord {
   status: ListErpUploadsStatus;
   columnMappingDetails: ColumnMappingDetails;
   erpSystemCode: string;
+  customerCount?: number;
 }
 
 export interface ColumnMappingDetails {
