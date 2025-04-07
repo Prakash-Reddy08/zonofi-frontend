@@ -9,9 +9,9 @@ export const importedOrderConfig: Record<any, ColumnConfig> = {
     field: 'NavigateLink',
   },
   uploadedDate: { name: 'Uploaded Date' },
-  noOfCustomers: {
-    name: 'No of Customers',
-  },
+  //   noOfCustomers: {
+  //     name: 'No of Customers',
+  //   },
   noOfRecords: {
     name: 'No of Records',
   },
