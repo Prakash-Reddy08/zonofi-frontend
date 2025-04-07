@@ -14,6 +14,7 @@ import {
   formatTo12Hour,
   PaymentModeType,
   CollectMediaItem,
+  PaymentFieldKeys,
   MoreOptionTootlip,
   AnimatedTextInput,
   InputKeyboardType,
@@ -22,7 +23,6 @@ import {
   CollectPaymentModal,
   MoreOptionToolTipItem,
   SellerActionStackNavProps,
-  PaymentFieldKeys,
 } from '@zonofi/zono-app';
 import {
   store,
@@ -41,16 +41,16 @@ interface MediaState {
 }
 
 const initialPaymentModeData = [
-  { key: 0, label: 'Cash', value: PaymentModeType.CASH },
-  { key: 1, label: 'Cheque', value: PaymentModeType.CHQ },
-  { key: 2, label: 'UPI', value: PaymentModeType.UPI },
-  { key: 3, label: 'Demand Draft', value: PaymentModeType.DD },
-  { key: 4, label: 'Bank Transfer', value: PaymentModeType.BNTR },
-  { key: 5, label: 'Net Banking', value: PaymentModeType.NET_BANKING },
-  { key: 6, label: 'Credit Card', value: PaymentModeType.CREDIT_CARD },
-  { key: 7, label: 'Credit Note', value: PaymentModeType.CREDIT_NOTE },
-  { key: 8, label: 'Wallet', value: PaymentModeType.WALLET },
-  { key: 9, label: 'Online', value: PaymentModeType.ONLINE },
+  { label: PaymentModeType.CASH, value: PaymentModeType.CASH },
+  { label: PaymentModeType.CHQ, value: PaymentModeType.CHQ },
+  { label: PaymentModeType.UPI, value: PaymentModeType.UPI },
+  { label: PaymentModeType.DD, value: PaymentModeType.DD },
+  { label: PaymentModeType.BNTR, value: PaymentModeType.BNTR },
+  { label: PaymentModeType.NET_BANKING, value: PaymentModeType.NET_BANKING },
+  { label: PaymentModeType.CREDIT_CARD, value: PaymentModeType.CREDIT_CARD },
+  { label: PaymentModeType.CREDIT_NOTE, value: PaymentModeType.CREDIT_NOTE },
+  { label: PaymentModeType.WALLET, value: PaymentModeType.WALLET },
+  { label: PaymentModeType.ONLINE, value: PaymentModeType.ONLINE },
 ];
 
 const defaultPaymentDetails = [
@@ -101,7 +101,10 @@ const paymentTypeFields: Record<PaymentModeType, typeof commonFields> = {
   ),
   [PaymentModeType.UPI]: [
     ...commonFields.filter(
-      (field) => field.key !== PaymentFieldKeys.PAYMENT_REFERENCE_CODE
+      (field) =>
+        field.key !== PaymentFieldKeys.PAYMENT_REFERENCE_CODE &&
+        field.key !== PaymentFieldKeys.BANK_NAME &&
+        field.key !== PaymentFieldKeys.BANK_ACCOUNT_NUMBER
     ),
     { key: PaymentFieldKeys.UPI_ID, label: Strings.UPI_ID },
     { key: PaymentFieldKeys.PAYMENT_REFERENCE_CODE, label: Strings.UTR_NO },
@@ -138,8 +141,9 @@ export const CollectPaymentScreen: FC<
   const [selectedMediaFile, setSelectedMediaFile] =
     useState<CollectMediaItem | null>(null);
   const [paymentDetails, setPaymentDetails] = useState<PaymentDetailsState>({});
-  const [selectedPaymentMode, setSelectedPaymentMode] = useState<PaymentModeType | null>(null);
-  
+  const [selectedPaymentMode, setSelectedPaymentMode] =
+    useState<PaymentModeType | null>(null);
+
   // Memoized values
   const moreOptionActionItems: MoreOptionToolTipItem[] = useMemo(
     () => [
@@ -175,6 +179,10 @@ export const CollectPaymentScreen: FC<
         ...prev,
         [fieldName]: value,
       }));
+
+      if (fieldName === PaymentFieldKeys.PAYMENT_MODE) {
+        setSelectedPaymentMode(value as PaymentModeType);
+      }
     },
     []
   );
@@ -185,7 +193,7 @@ export const CollectPaymentScreen: FC<
         if (prevState.files.length + files.length > 7) {
           return {
             ...prevState,
-            error: 'Only max 7 files allowed',
+            error: Strings.MAX_FILES_ALLOWED,
           };
         }
         return {
@@ -222,7 +230,7 @@ export const CollectPaymentScreen: FC<
   );
 
   const renderInputField = (item: any, index: number) => {
-    const currentValue = paymentDetails[item.label] ?? '';
+    const currentValue = paymentDetails[item.key] ?? '';
 
     switch (item.type) {
       case 'dropdown':
@@ -315,6 +323,17 @@ export const CollectPaymentScreen: FC<
     }
   };
 
+  const renderPaymentFields = () => {
+    const fieldsToRender = [...defaultPaymentDetails];
+    if (selectedPaymentMode && paymentTypeFields[selectedPaymentMode]) {
+      fieldsToRender.push(...paymentTypeFields[selectedPaymentMode]);
+    }
+
+    return fieldsToRender.map((item, index) => (
+      <View key={`${item.key}-${index}`}>{renderInputField(item, index)}</View>
+    ));
+  };
+
   return (
     <View
       style={[
@@ -352,7 +371,7 @@ export const CollectPaymentScreen: FC<
               { color: colors['lightTheme'].secondaryBlack },
             ]}
           >
-            {'UPLOAD PAYMENT RECEIPT'}
+            {Strings.UPLOAD_PAYMENT_RECEIPT}
           </Text>
           <Text
             style={[
@@ -361,7 +380,7 @@ export const CollectPaymentScreen: FC<
               { color: colors['lightTheme'].textSecondary },
             ]}
           >
-            {'Upload your payment receipts. We accept JPG, PDF, PNG upto 5MB'}
+            {Strings.UPLOAD_PAYMENT_REQUEST}
           </Text>
 
           <View
@@ -394,7 +413,7 @@ export const CollectPaymentScreen: FC<
                   { color: colors['lightTheme'].textSecondary },
                 ]}
               >
-                {'Upload'}
+                {Strings.UPLOAD}
               </Text>
             </TouchableOpacity>
 
@@ -462,7 +481,7 @@ export const CollectPaymentScreen: FC<
               { color: colors['lightTheme'].secondaryBlack },
             ]}
           >
-            {'PAYMENT DETAILS'}
+            {Strings.PAYMENT_DETAILS}
           </Text>
           <Text
             style={[
@@ -471,7 +490,7 @@ export const CollectPaymentScreen: FC<
               { color: colors['lightTheme'].textSecondary },
             ]}
           >
-            {'The information below is pre-populated from the uploaded image'}
+            {Strings.PRE_POPULATED_IMAGE_INFO}
           </Text>
 
           <View
@@ -483,9 +502,7 @@ export const CollectPaymentScreen: FC<
               { backgroundColor: colors['lightTheme'].white },
             ]}
           >
-            {defaultPaymentDetails.map((item, index) => (
-              <View key={index}>{renderInputField(item, index)}</View>
-            ))}
+            {renderPaymentFields()}
           </View>
         </View>
       </ScrollView>

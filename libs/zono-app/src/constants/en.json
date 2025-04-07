@@ -1287,6 +1287,9 @@
   "SELECT_ONLY_ONE_UPI_BANK": "You can select only one UPI and one bank account.",
   "NO_UPI_OR_BANK": "NO UPI OR BANK FOUND",
   "PAYMENT_SENT_SUCCESSFULLY": "Payment request sent successfully",
-  "PAYMENT_PROOF":"PAYMENT PROOF",
-  "PRE_POPULATED_IMAGE_INFO":"The information below is pre-populated from the uploaded image"
+  "PAYMENT_PROOF": "PAYMENT PROOF",
+  "PRE_POPULATED_IMAGE_INFO": "The information below is pre-populated from the uploaded image",
+  "MAX_FILES_ALLOWED": "Only max 7 files allowed",
+  "UPLOAD_PAYMENT_RECEIPT": "UPLOAD PAYMENT RECEIPT",
+  "UPLOAD_PAYMENT_REQUEST": "Upload your payment receipts. We accept JPG, PDF, PNG upto 5MB"
 }
