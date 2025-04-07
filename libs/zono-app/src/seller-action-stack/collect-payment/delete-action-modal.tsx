@@ -65,7 +65,7 @@ export const DeleteFileAction = React.forwardRef(
                 { color: colors['lightTheme'].black },
               ]}
             >
-              {'Are you sure you want delete the\nAttachment?'}
+              {Strings.SURE_DELETE_ATTACHMENT}
             </Text>
 
             <View
@@ -74,7 +74,7 @@ export const DeleteFileAction = React.forwardRef(
               <DualButtonRow
                 leftButtonText={Strings.CANCEL}
                 leftOnPress={onCancel}
-                rightButtonText={'Confirm'}
+                rightButtonText={Strings.CONFIRM}
                 rightOnPress={onConfirm}
               />
             </View>

@@ -1294,5 +1294,7 @@
   "UPLOAD_PAYMENT_REQUEST": "Upload your payment receipts. We accept JPG, PDF, PNG upto 5MB",
   "CRASH_ERROR_MESSAGE": "An unexpected error occurred. Please go back or restart the app and try again.",
   "EXIT": "Exit",
-  "GO_BACK": "Go Back"
+  "GO_BACK": "Go Back",
+  "SURE_DELETE_ATTACHMENT": "Are you sure you want delete the\nAttachment?",
+  "CONFIRM": "Confirm"
 }
