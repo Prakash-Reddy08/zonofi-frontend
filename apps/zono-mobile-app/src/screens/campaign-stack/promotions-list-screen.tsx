@@ -18,6 +18,7 @@ import {
   SmartFilter,
   AppliedFilters,
   FilterSelectionItemOptions,
+  ScreenWrapper,
 } from '@zonofi/zono-app';
 import {
   dispatch,
@@ -140,11 +141,11 @@ export const PromotionsListScreen: React.FC<
   };
 
   return (
-    <View
-      style={[
+    <ScreenWrapper
+      containerStyle={[
         globalStyles.flex1,
         {
-          backgroundColor: colors['lightTheme'].homeScreen.backgroundColor,
+          backgroundColor: colors['lightTheme'].background,
           marginBottom: route?.params?.bottomInsets,
         },
       ]}
@@ -205,6 +206,6 @@ export const PromotionsListScreen: React.FC<
       )}
       {loggedInUserType === 'sales' && FirstRoute()}
       <SmartFilter ref={filterModalRef} screen={MobileSiftScreen.CAMPAIGNS} />
-    </View>
+    </ScreenWrapper>
   );
 };

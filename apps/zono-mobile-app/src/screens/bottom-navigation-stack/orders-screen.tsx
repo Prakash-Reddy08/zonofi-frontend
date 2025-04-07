@@ -7,6 +7,7 @@ import {
   SmartFilter,
   SmartFilterRef,
   DEFAULT_DATE_RANGE_MAP,
+  ScreenWrapper,
 } from '@zonofi/zono-app';
 import {
   OrdersScreenSearchModal,
@@ -174,7 +175,7 @@ export const OrdersScreen: React.FC<
   };
 
   return (
-    <React.Fragment>
+    <ScreenWrapper>
       <View
         style={[
           globalStyles.flex1,
@@ -225,6 +226,6 @@ export const OrdersScreen: React.FC<
         }}
         tooltipItems={moreOptionActionItems}
       />
-    </React.Fragment>
+    </ScreenWrapper>
   );
 };

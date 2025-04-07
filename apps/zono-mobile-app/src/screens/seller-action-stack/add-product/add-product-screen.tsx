@@ -9,6 +9,7 @@ import {
   checkPhotoPermission,
   colors,
   globalStyles,
+  ScreenWrapper,
   Strings,
   Text,
   TopHeader,
@@ -220,11 +221,8 @@ export const AddProductScreen: React.FC<
   }, [onPopScreen]);
 
   return (
-    <View
-      style={[
-        globalStyles.flex1,
-        { backgroundColor: colors['lightTheme'].cloudedPearl },
-      ]}
+    <ScreenWrapper
+      containerStyle={[{ backgroundColor: colors['lightTheme'].cloudedPearl }]}
     >
       <TopHeader
         headerText={headerText}
@@ -300,6 +298,6 @@ export const AddProductScreen: React.FC<
         resetActionImgId={resetSelectedImageId}
         onMediaUpload={onCropImageModalOpen}
       />
-    </View>
+    </ScreenWrapper>
   );
 };

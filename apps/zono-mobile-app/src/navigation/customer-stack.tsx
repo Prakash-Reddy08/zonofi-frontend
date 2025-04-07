@@ -7,7 +7,6 @@ import {
   AssignTeamMemberScreen,
   CustomerCFAsPreviewScreen,
   CustomerFirmDetailsScreen,
-  CustomerSelectionScreen,
   SellerCustomerDetailScreen,
 } from '../screens';
 import { CustomerStackParamList } from '@zonofi/zono-app';

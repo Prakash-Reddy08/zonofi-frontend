@@ -11,6 +11,7 @@ import {
   ProductCardType,
   ProductsInfoCard,
   SalesStackNavProps,
+  ScreenWrapper,
   TopHeader,
   useGetHeaderText,
 } from '@zonofi/zono-app';
@@ -28,7 +29,7 @@ export const ProductStockListScreen: React.FC<
   const onGoBack = () => {
     navigation.goBack();
   };
-  
+
   React.useEffect(() => {
     if (tripStockList.length) {
       const tempProductList: ProductVariants[] = tripStockList.map(
@@ -45,17 +46,13 @@ export const ProductStockListScreen: React.FC<
         item={item}
         type={ProductCardType.STOCK}
         quantityValue={item.quantity}
-        requiredSecondSection={<></>}
         productImageStyle={IMAGE_SIZE}
       />
     );
   };
   return (
-    <View
-      style={[
-        globalStyles.flex1,
-        { backgroundColor: colors['lightTheme'].cloudedPearl },
-      ]}
+    <ScreenWrapper
+      containerStyle={[{ backgroundColor: colors['lightTheme'].cloudedPearl }]}
     >
       <TopHeader
         headerText={headerText}
@@ -65,6 +62,6 @@ export const ProductStockListScreen: React.FC<
       <View style={[globalStyles.pH16, globalStyles.pT10, globalStyles.flex1]}>
         <FlashList data={productList} renderItem={renderItem} />
       </View>
-    </View>
+    </ScreenWrapper>
   );
 };

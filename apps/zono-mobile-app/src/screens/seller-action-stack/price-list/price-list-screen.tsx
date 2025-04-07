@@ -15,6 +15,7 @@ import {
   NextActionButton,
   ListShimmerLoader,
   ACTUAL_HEIGHT,
+  ScreenWrapper,
 } from '@zonofi/zono-app';
 import {
   PriceListMobileState,
@@ -87,9 +88,8 @@ export const PriceListScreen: React.FC<
   const onDatePress = () => updatePriceListState({ open: true });
 
   return (
-    <View
-      style={[
-        globalStyles.flex1,
+    <ScreenWrapper
+      containerStyle={[
         globalStyles.mB12,
         { backgroundColor: colors['lightTheme'].cloudedPearl },
       ]}
@@ -240,6 +240,6 @@ export const PriceListScreen: React.FC<
         onConfirmSingle={onConfirmSingle}
         visible={priceListStates.open}
       />
-    </View>
+    </ScreenWrapper>
   );
 };

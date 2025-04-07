@@ -245,12 +245,14 @@ import ReUpload from './re_upload_file.svg';
 import ParseAgain from './parse_again.svg';
 import UploadFile from './upload_file.svg';
 import ImageFrame from './image_frame.svg';
+import CrashError from './crash_error.svg';
 
 export const SVGS = {
   ImageFrame,
   UploadFile,
   ReUpload,
   ParseAgain,
+  CrashError,
   BankIcon,
   CFAsBlack,
   AddBlackBackground,

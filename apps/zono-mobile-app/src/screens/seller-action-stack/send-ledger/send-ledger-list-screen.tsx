@@ -13,6 +13,7 @@ import {
   GradientButton,
   ZONOAPPROUTES,
   DatePickerModal,
+  ScreenWrapper,
 } from '@zonofi/zono-app';
 import moment from 'moment';
 import {
@@ -119,9 +120,8 @@ export const SendLedgerScreen: React.FC<
   };
 
   return (
-    <View
-      style={[
-        globalStyles.flex1,
+    <ScreenWrapper
+      containerStyle={[
         globalStyles.mB12,
         { backgroundColor: colors['lightTheme'].cloudedPearl },
       ]}
@@ -234,6 +234,6 @@ export const SendLedgerScreen: React.FC<
         onConfirm={onConfirm}
         saveLabel="apply"
       />
-    </View>
+    </ScreenWrapper>
   );
 };
