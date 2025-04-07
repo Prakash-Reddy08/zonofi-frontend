@@ -5,6 +5,7 @@ import {
   colors,
   globalStyles,
   GradientButton,
+  ScreenWrapper,
   Strings,
   SVGS,
   Text,
@@ -35,9 +36,8 @@ export const PaymentConfirmationScreen: FC<
   };
 
   return (
-    <View
-      style={[
-        globalStyles.flex1,
+    <ScreenWrapper
+      containerStyle={[
         globalStyles.mB12,
         globalStyles.alCentJcCenter,
         {
@@ -111,6 +111,6 @@ export const PaymentConfirmationScreen: FC<
           {Strings.HOME}
         </Text>
       </TouchableOpacity>
-    </View>
+    </ScreenWrapper>
   );
 };
