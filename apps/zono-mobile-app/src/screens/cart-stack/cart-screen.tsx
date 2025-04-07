@@ -21,6 +21,7 @@ import {
   ProductCardType,
   ProductsInfoCard,
   RemapProductType,
+  ScreenWrapper,
   Strings,
   Text,
   TopHeader,
@@ -29,7 +30,6 @@ import {
 } from '@zonofi/zono-app';
 import { camelCase, startCase } from 'lodash';
 import React from 'react';
-import { View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 export const CartScreen: React.FC<CartStackNavProps<'CartScreen'>> = ({
@@ -132,11 +132,8 @@ export const CartScreen: React.FC<CartStackNavProps<'CartScreen'>> = ({
   }, [totalSkuCounts]);
 
   return (
-    <View
-      style={[
-        globalStyles.flex1,
-        { backgroundColor: colors['lightTheme'].cloudedPearl },
-      ]}
+    <ScreenWrapper
+      containerStyle={[{ backgroundColor: colors['lightTheme'].cloudedPearl }]}
     >
       <TopHeader
         headerText={startCase(camelCase(Strings.CART))}
@@ -214,6 +211,6 @@ export const CartScreen: React.FC<CartStackNavProps<'CartScreen'>> = ({
         ref={cartScreenModalGroupRef}
         checkoutSkuCount={checkoutSkuCount}
       />
-    </View>
+    </ScreenWrapper>
   );
 };

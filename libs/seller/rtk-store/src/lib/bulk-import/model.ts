@@ -849,6 +849,7 @@ export const codeToMaster = {
   Invoice: 'INVOICE_INBOUND',
   Ledger: 'LEDGER_DETAILS',
   PriceList: 'PRICE_LIST',
+  Order: 'CART_INBOUND',
 };
 
 export const mastersToCode = {

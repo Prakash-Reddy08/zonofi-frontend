@@ -1,5 +1,5 @@
-import { SafeAreaView, View } from 'react-native';
-import { QuickLinksStackNavProps } from '@zonofi/zono-app';
+import { View } from 'react-native';
+import { QuickLinksStackNavProps, ScreenWrapper } from '@zonofi/zono-app';
 import {
   ACTUAL_HEIGHT,
   ACTUAL_WIDTH,
@@ -27,11 +27,8 @@ export const PaymentDetailsScreen: React.FC<
     paymentId: route.params?.id,
   });
   return (
-    <SafeAreaView
-      style={[
-        globalStyles.flex1,
-        { backgroundColor: colors['lightTheme'].background },
-      ]}
+    <ScreenWrapper
+      containerStyle={[{ backgroundColor: colors['lightTheme'].background }]}
     >
       <TopHeader
         headerText={startCase(camelCase(Strings.PAYMENT_DETAILS))}
@@ -59,6 +56,6 @@ export const PaymentDetailsScreen: React.FC<
           />
         )}
       </View>
-    </SafeAreaView>
+    </ScreenWrapper>
   );
 };

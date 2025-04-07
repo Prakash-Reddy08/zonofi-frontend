@@ -1,5 +1,5 @@
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
-import { OrderStackParamList } from '@zonofi/zono-app';
+import { ErrorBoundary, OrderStackParamList } from '@zonofi/zono-app';
 import React from 'react';
 import {
   OrderDetailsEditScreen,
@@ -12,22 +12,24 @@ const Stack = createNativeStackNavigator<OrderStackParamList>();
 
 export const OrderStack: React.FC = () => {
   return (
-    <Stack.Navigator>
-      <Stack.Screen
-        name={ZONOAPPROUTES.ORDER_DETAILS_SCREEN}
-        component={OrderDetailsEditScreen}
-        options={{ headerShown: false }}
-      />
-      <Stack.Screen
-        name={ZONOAPPROUTES.REORDER_SUCCESS_SCREEN}
-        component={ReorderSuccessScreen}
-        options={{ headerShown: false }}
-      />
-      <Stack.Screen
-        name={ZONOAPPROUTES.ORDER_TAG_ASSIGN_SCREEN}
-        component={OrderTagAssignScreen}
-        options={{ headerShown: false }}
-      />
-    </Stack.Navigator>
+    <ErrorBoundary>
+      <Stack.Navigator>
+        <Stack.Screen
+          name={ZONOAPPROUTES.ORDER_DETAILS_SCREEN}
+          component={OrderDetailsEditScreen}
+          options={{ headerShown: false }}
+        />
+        <Stack.Screen
+          name={ZONOAPPROUTES.REORDER_SUCCESS_SCREEN}
+          component={ReorderSuccessScreen}
+          options={{ headerShown: false }}
+        />
+        <Stack.Screen
+          name={ZONOAPPROUTES.ORDER_TAG_ASSIGN_SCREEN}
+          component={OrderTagAssignScreen}
+          options={{ headerShown: false }}
+        />
+      </Stack.Navigator>
+    </ErrorBoundary>
   );
 };

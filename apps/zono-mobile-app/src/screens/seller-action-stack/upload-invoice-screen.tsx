@@ -24,6 +24,7 @@ import {
   Encoding,
   InvoiceInputs,
   OrderNumbers,
+  ScreenWrapper,
   Strings,
   Text,
   TopHeader,
@@ -578,9 +579,8 @@ export const UploadInvoiceScreen: React.FC<
   };
 
   return (
-    <View
-      style={[
-        globalStyles.flex1,
+    <ScreenWrapper
+      containerStyle={[
         {
           backgroundColor: colors['lightTheme'].background,
         },
@@ -624,6 +624,6 @@ export const UploadInvoiceScreen: React.FC<
         onCameraOpen={onCameraOpen}
         onGalleryOpen={onGalleryOpen}
       />
-    </View>
+    </ScreenWrapper>
   );
 };

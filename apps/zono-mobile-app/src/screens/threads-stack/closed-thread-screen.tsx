@@ -1,6 +1,9 @@
 import React from 'react';
-import { ThreadsStackNavProps } from '@zonofi/zono-app';
-import { View } from 'react-native';
+import {
+  ScreenWrapper,
+  ThreadsScreenTabs,
+  ThreadsStackNavProps,
+} from '@zonofi/zono-app';
 import {
   Strings,
   ThreadsList,
@@ -26,11 +29,8 @@ export const ClosedThreadScreen: React.FC<
   };
 
   return (
-    <View
-      style={[
-        globalStyles.flex1,
-        { backgroundColor: colors['lightTheme'].homeScreen.backgroundColor },
-      ]}
+    <ScreenWrapper
+      containerStyle={[{ backgroundColor: colors['lightTheme'].background }]}
     >
       <TopHeader
         headerText={Strings.X_THREADS.replace('X', 'Closed')}
@@ -42,9 +42,12 @@ export const ClosedThreadScreen: React.FC<
       <Divider style={globalStyles.divider} />
       <ThreadsList
         data={closedIssueThreads}
-        type={'issuethread'}
+        type={ThreadsScreenTabs.Issues}
         isLoading={false}
+        filtersApplied={false}
+        onActiveCheckIn={() => {}}
+        currentTab={ThreadsScreenTabs.Issues}
       />
-    </View>
+    </ScreenWrapper>
   );
 };
