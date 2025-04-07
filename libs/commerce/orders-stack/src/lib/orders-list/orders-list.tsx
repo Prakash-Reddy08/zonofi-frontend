@@ -457,7 +457,7 @@ export const OrdersList: React.FC<OrdersListProps> = ({
           isHyperLink: isActive || columnMappingFailed ? true : false,
           navigate: () => {
             navigate(
-              `${ALL_ROUTES.ERP_ORDER_UPLOAD_BATCH_DETAILS.path}?batchId=${item?.id}`
+              `${ALL_ROUTES.ERP_ORDER_UPLOAD_BATCH_DETAILS.path}?batchId=${item?.id}&fileName=${item?.fileName}&status=${item?.status}`
             );
           },
         },

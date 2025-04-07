@@ -14,6 +14,9 @@ export const ErpOrderUploadBatchDetails: React.FC = () => {
     pageSize,
     columns,
     getColumnData,
+    fetchRecordsAPIResponse,
+    status,
+    fileName,
   } = useErpOrderUploadBatchDetails();
   return (
     <div className="erp-order-upload-batch-details">
@@ -24,9 +27,9 @@ export const ErpOrderUploadBatchDetails: React.FC = () => {
         >
           <img src={SHARED_SVGS.LeftArrow} alt="" />
           <div className="order-details">
-            <div>Orderdata.csv</div>
+            <div>{fileName}</div>
           </div>
-          {getStatusTag(ListErpUploadsStatus.COMPLETED)}
+          {getStatusTag(status as ListErpUploadsStatus)}
         </div>
         <div className="erp-order-upload-navigation-header-right primary-font-semibold">
           <img src={SHARED_SVGS.DownloadBlue} alt="" /> Download
@@ -34,7 +37,7 @@ export const ErpOrderUploadBatchDetails: React.FC = () => {
       </div>
       <div className="erp-order-upload-details">
         <ErpOrderUploadBatchTable
-          response={{ data: { startRecord: 0, endRecord: 0, totalRecords: 0 } }}
+          response={fetchRecordsAPIResponse}
           onSetPageNo={onSetPageNo}
           onSetPageSize={onSetPageSize}
           pageSize={pageSize}
