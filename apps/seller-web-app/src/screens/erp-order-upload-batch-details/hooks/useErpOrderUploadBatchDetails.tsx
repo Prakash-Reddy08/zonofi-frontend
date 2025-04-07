@@ -1,7 +1,10 @@
 import React, { useEffect } from 'react';
 import {
+  getWorkspace,
   ListErpUploadsStatus,
+  useAppSelector,
   useLazyGetBulkImportDataQuery,
+  useLazyGetuploadedFileDataQuery,
 } from '@zonofi/seller-rtk-store';
 import { ThemeContext } from '@zonofi/shared';
 import { useContext, useState } from 'react';
@@ -13,9 +16,14 @@ import { MasterEnum } from '../../ERPDataSyncPreview/model';
 export const useErpOrderUploadBatchDetails = () => {
   const navigate = useNavigate();
   const { theme } = useContext(ThemeContext);
-  //get batchId from query params
+  const workspaceDetails = useAppSelector(getWorkspace);
+  const companyCode = workspaceDetails?.code;
+  const [getUploadedFileData, fileDataResponse] =
+    useLazyGetuploadedFileDataQuery();
   const [params] = useSearchParams();
   const batchId = params.get('batchId');
+  const status = params.get('status');
+  const fileName = params.get('fileName');
   const [pageNo, setPageNo] = useState(1);
   const [pageSize, setPageSize] = useState(20);
   const [fetchRecordsAPI, fetchRecordsAPIResponse] =
@@ -157,7 +165,12 @@ export const useErpOrderUploadBatchDetails = () => {
   const onClickBack = () => {
     navigate(-1);
   };
-
+  const onDownload = () => {
+    getUploadedFileData({
+      uploadBatchId: batchId,
+      companyCode,
+    });
+  };
   useEffect(() => {
     fetchRecordsAPI({
       uploadBatchId: batchId,
@@ -168,9 +181,16 @@ export const useErpOrderUploadBatchDetails = () => {
       },
     });
   }, [pageNo, pageSize]);
+
   const getColumnData = () => {
     return fetchRecordsAPIResponse?.data?.records?.map((item, index) => {
       const sNo = fetchRecordsAPIResponse?.data?.startRecord + index;
+      let skuCount = 0;
+      try {
+        skuCount = JSON.parse(item?.itemList)?.length;
+      } catch (error) {
+        console.log(error);
+      }
       return {
         sNo: sNo,
         orderedDate: item?.orderDate || '-',
@@ -188,7 +208,7 @@ export const useErpOrderUploadBatchDetails = () => {
           textOverflowLimit: 25,
         },
         status: getStatusTag(ListErpUploadsStatus.COMPLETED),
-        skuCount: '-',
+        skuCount: skuCount,
         netOrderValue: '-',
         tags: '-',
       };
@@ -204,5 +224,8 @@ export const useErpOrderUploadBatchDetails = () => {
     columns,
     getColumnData,
     fetchRecordsAPIResponse,
+    status,
+    fileName,
+    onDownload,
   };
 };
