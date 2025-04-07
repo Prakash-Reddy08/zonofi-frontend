@@ -435,15 +435,23 @@ export const useChatActionCreateCampaign = () => {
           };
         }) ?? [];
 
-      const messages = campaignBody?.example?.body_text?.[0]
+        const messages = campaignBody?.example?.body_text?.[0]
         ? campaignBody?.example?.body_text?.[0]?.map((value, index) => ({
             id: Object.values(CampaignMessage)?.includes(
               value?.replace('{{', '')?.replace('}}', '') as CampaignMessage
             )
-              ? value
+              ? value?.replace('{{', '')?.replace('}}', '')
               : CampaignMessage.CUSTOM_MESSAGE,
-            value: value?.replace('{{', '')?.replace('}}', ''),
-            msgId: `message${index + 1}`,
+            value: Object.values(CampaignMessage)?.includes(
+              value?.replace('{{', '')?.replace('}}', '') as CampaignMessage
+            )
+              ? value?.replace('{{', '')?.replace('}}', '')
+              : '',
+            msgId: Object.values(CampaignMessage)?.includes(
+              value?.replace('{{', '')?.replace('}}', '') as CampaignMessage
+            )
+              ? value?.replace('{{', '')?.replace('}}', '')
+              :`customTemplate${index}`,
             isActive: false,
           }))
         : [];
@@ -463,6 +471,7 @@ export const useChatActionCreateCampaign = () => {
         headerDetails,
         buttons,
       };
+
       setSelectedTemplate(template);
     }
     if (
@@ -1019,10 +1028,12 @@ export const useChatActionCreateCampaign = () => {
           (fileData?.uri &&
             !_.isEmpty(fileData?.uri) &&
           selectedTemplate?.headerDetails?.campaignHeaderFormat === 'DOCUMENT') ||
+          (fileData?.uri &&
+            !_.isEmpty(fileData?.uri) &&
+            selectedTemplate?.headerDetails?.campaignHeaderFormat === 'IMAGE') ||
           selectedTemplate?.headerDetails?.campaignHeaderFormat === 'TEXT' ||
           selectedTemplate?.headerDetails?.campaignHeaderFormat === 'LOCATION'  
       ) &&
-
         !_.isEmpty(campaignName) &&
         selectedTemplate?.messages?.every((x) => !_.isEmpty(x?.value)) &&
         ((whatsAddEnabled && !_.isEmpty(addId) && !_.isEmpty(postId)) ||
@@ -1057,6 +1068,9 @@ export const useChatActionCreateCampaign = () => {
       selectedProductView === 'GALLERY' ||
       (fileData?.uri &&
         !_.isEmpty(fileData?.uri) &&
+        selectedTemplate?.headerDetails?.campaignHeaderFormat === 'IMAGE') ||
+      (fileData?.uri &&
+        !_.isEmpty(fileData?.uri) &&
         selectedTemplate?.headerDetails?.campaignHeaderFormat === 'VIDEO')  ||
         (fileData?.uri &&
           !_.isEmpty(fileData?.uri) &&
@@ -1064,7 +1078,7 @@ export const useChatActionCreateCampaign = () => {
         selectedTemplate?.headerDetails?.campaignHeaderFormat === 'TEXT' ||
         selectedTemplate?.headerDetails?.campaignHeaderFormat === 'LOCATION'  
     ) &&
-    selectedTemplate?.messages?.every((x) => !_.isEmpty(x?.value)) &&
+    // selectedTemplate?.messages?.some((x) => !_.isEmpty(x?.value)) &&
     _.isEmpty(dateError) &&
     ((whatsAddEnabled && !_.isEmpty(addId) && !_.isEmpty(postId)) ||
       whatsAddEnabled == false) &&

@@ -422,7 +422,7 @@ export const ProductForm: React.FC<ProductFormProps> = ({
             variant="secondaryDanger"
             size='medium'
             shape='squared'
-            startIcon={<SHARED_SVGS.CloseCross width={12} height={12} />}
+            startIcon={<SHARED_SVGS.CloseRedIcon width={16} height={16} />}
             // endIcon={<ArrowForwardIcon />}
             onClick={onCancel}
           />

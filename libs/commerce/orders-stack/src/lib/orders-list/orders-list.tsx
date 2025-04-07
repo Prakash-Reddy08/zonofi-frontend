@@ -6,21 +6,35 @@ import {
   ColumnConfig,
   ColumnKey,
   useGetLoggedInUserType,
+  ListErpUploadsResponseRecord,
+  ListErpUploadsResponse,
+  ListErpUploadsStatus,
+  OrderStatusEnum,
 } from '@zonofi/seller-rtk-store';
 import { OrderDownloadButton } from './order-download-button';
 import { OrderTag } from '../order-tag/order-tag';
-import { AllInclusiveTable, SHARED_SVGS, CustomSvg } from '@zonofi/shared';
-import React, { Dispatch, SetStateAction, useState } from 'react';
+import {
+  AllInclusiveTable,
+  SHARED_SVGS,
+  CustomSvg,
+  ThemeContext,
+  ALL_ROUTES,
+} from '@zonofi/shared';
+import React, { Dispatch, SetStateAction, useContext, useState } from 'react';
 import './styles.css';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import { SVGS } from '@zonofi/commerce-design-system';
 import moment from 'moment';
-import _ from 'lodash';
+import _, { isNull } from 'lodash';
 import { TouchableOpacity } from 'react-native';
 import { downloadOrder } from './download-order';
 import { OrderStatusTags } from '@zonofi/commerce-common';
 import { getFormattedAmount } from '@zonofi/common';
-
+import { importedOrderConfig } from './importedTabColumnConfig';
+import { useNavigate } from 'react-router-dom';
+import './order-list.scss';
+import { Avatar } from 'react-native-paper';
+import { ZoAvatar, ZoCustomerDetails } from '@zonofi/zo-components';
 export interface OrdersListProps {
   data: OrderData[];
   setSortBy: (value: string) => void;
@@ -36,6 +50,10 @@ export interface OrdersListProps {
     importSource?: string,
     poFileId?: string
   ) => void;
+  selectedTab?: number;
+  listErpOrdersData?: ListErpUploadsResponse;
+  handleCheckBox?: boolean;
+  // showCheckboxes: boolean;
 }
 
 export const OrdersList: React.FC<OrdersListProps> = ({
@@ -48,12 +66,21 @@ export const OrdersList: React.FC<OrdersListProps> = ({
   columnConfig,
   handleNavigate,
   fetchOrderRes,
+  selectedTab,
+  listErpOrdersData,
+  handleCheckBox,
+  // showCheckboxes,
 }) => {
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const selectedCustomer = useAppSelector(getSelectedCustomerDetails);
+  const navigate = useNavigate();
+  const { theme } = useContext(ThemeContext);
   const [activeOrder, setActiveorder] = useState(null);
   const loggedInUserType = useGetLoggedInUserType();
   const checkbox = loggedInUserType === 'principal';
+
+  // const checkbox = loggedInUserType === 'principal' && showCheckboxes;
+
   console.log('OrderListDetails');
   const checkboxData = {
     checkboxIcon:
@@ -124,37 +151,38 @@ export const OrdersList: React.FC<OrdersListProps> = ({
       return {
         orderNo: {
           title: item?.orderMetaData?.refOrderNumber || '<N/A>',
-          image: checkbox ? (
-            <TouchableOpacity
-              onPress={() => {
-                selectedIds?.some((obj) => obj.id === item?.id)
-                  ? setSelectedIds?.(
-                      selectedIds.filter((x) => x.id !== item?.id)
-                    )
-                  : setSelectedIds?.([
-                      ...selectedIds,
-                      {
-                        id: item?.id,
-                        docNumber: item?.orderMetaData?.refOrderNumber,
-                      },
-                    ]);
-              }}
-              style={{
-                paddingRight: 20,
-                paddingLeft: 5,
-              }}
-            >
-              <CustomSvg
-                svg={
-                  selectedIds && selectedIds.some((obj) => obj.id === item.id)
-                    ? SVGS.CheckedComponent
-                    : SVGS.DefaultCheckComponent
-                }
-                colors={{}}
-                height={15}
-                width={15}
-              />
-              {/* <Image
+          image:
+            handleCheckBox && checkbox ? (
+              <TouchableOpacity
+                onPress={() => {
+                  selectedIds?.some((obj) => obj.id === item?.id)
+                    ? setSelectedIds?.(
+                        selectedIds.filter((x) => x.id !== item?.id)
+                      )
+                    : setSelectedIds?.([
+                        ...selectedIds,
+                        {
+                          id: item?.id,
+                          docNumber: item?.orderMetaData?.refOrderNumber,
+                        },
+                      ]);
+                }}
+                style={{
+                  paddingRight: 20,
+                  paddingLeft: 5,
+                }}
+              >
+                <CustomSvg
+                  svg={
+                    selectedIds && selectedIds.some((obj) => obj.id === item.id)
+                      ? SVGS.CheckedComponent
+                      : SVGS.DefaultCheckComponent
+                  }
+                  colors={{}}
+                  height={15}
+                  width={15}
+                />
+                {/* <Image
                 source={{
                   uri: selectedIds.some((obj) => obj.id === item.id)
                     ? SVGS.Checked
@@ -165,10 +193,10 @@ export const OrdersList: React.FC<OrdersListProps> = ({
                   width: 15,
                 }}
               ></Image> */}
-            </TouchableOpacity>
-          ) : item.isSpecial ? (
-            <img alt="special" src={SVGS.Special} />
-          ) : null,
+              </TouchableOpacity>
+            ) : item.isSpecial ? (
+              <img alt="special" src={SVGS.Special} />
+            ) : null,
 
           isHyperLink: true,
           navigate: () =>
@@ -232,19 +260,217 @@ export const OrdersList: React.FC<OrdersListProps> = ({
           />
         ),
         invoiceNo: item?.invoice?.invoiceLines?.[0]?.invoiceNumber ?? '-',
-        customerName: {
-          companyName: item?.customerFirmName || item?.customerName || '-',
-          profilePic: '',
-          name: item?.customerName || '-',
-          status: '',
-          onClick: () => {},
-          textOverflowLimit: 100,
-        },
+        customerName: (
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: '8px',
+              minWidth: '170px',
+            }}
+          >
+            <ZoAvatar
+              title={item?.customerFirmName || item?.customerName || '-'}
+              shape="round"
+            />
+            <div
+              style={{
+                display: 'flex',
+                flexDirection: 'column',
+                gap: '0px',
+                fontFamily: 'Segoe-UI',
+              }}
+            >
+              <div className="companyname" style={{ fontSize: '14px' }}>
+                {item?.customerFirmName || item?.customerName || '-'}
+              </div>
+              <div
+                className="customerName"
+                style={{ fontSize: '12px', color: '#8c8c8c' }}
+              >
+                {item?.customerName || '-'}
+              </div>
+            </div>
+          </div>
+        ),
+        // {
+        //   companyName: item?.customerFirmName || item?.customerName || '-',
+        //   profilePic: '',
+        //   name: item?.customerName || '-',
+        //   status: '',
+        //   onClick: () => { },
+        //   textOverflowLimit: 100,
+        //   className: 'customer_Name',
+        //   textStyle: { color: 'black', textDecoration: 'none', cursor: 'inherit' },
+        // },
         customerId: item?.customerId,
       };
     });
   };
 
+  const getStatusTag = (status: ListErpUploadsStatus) => {
+    switch (status) {
+      case ListErpUploadsStatus.COLUMN_MAPPING_NOT_FOUND:
+        return (
+          <span
+            style={{
+              padding: '4px 7px',
+              backgroundColor: '#5100C61A',
+              borderRadius: 4,
+              color: '#5100C6',
+              fontSize: 10,
+              ...theme.fontConfig.medium,
+            }}
+          >
+            COLUMN MAPPING NOT FOUND
+          </span>
+        );
+      case ListErpUploadsStatus.COLUMN_MAPPING_FOUND:
+        return (
+          <span
+            style={{
+              padding: '4px 7px',
+              backgroundColor: '#4F9E521A',
+              borderRadius: 4,
+              color: '#4F9E52',
+              fontSize: 10,
+              ...theme.fontConfig.medium,
+            }}
+          >
+            COLUMN MAPPING FOUND
+          </span>
+        );
+      case ListErpUploadsStatus.PREPARING:
+        return (
+          <span
+            style={{
+              padding: '4px 7px',
+              backgroundColor: '#5100C61A',
+              borderRadius: 4,
+              color: '#5100C6',
+              fontSize: 10,
+              ...theme.fontConfig.medium,
+            }}
+          >
+            PREPARING
+          </span>
+        );
+      case ListErpUploadsStatus.CONFIRMED:
+        return (
+          <span
+            style={{
+              padding: '4px 7px',
+              backgroundColor: '#5100C61A',
+              borderRadius: 4,
+              color: '#5100C6',
+              fontSize: 10,
+              ...theme.fontConfig.medium,
+            }}
+          >
+            CONFIRMED
+          </span>
+        );
+      case ListErpUploadsStatus.PROCESSING:
+        return (
+          <span
+            style={{
+              padding: '4px 7px',
+              backgroundColor: '#5100C61A',
+              borderRadius: 4,
+              color: '#5100C6',
+              fontSize: 10,
+              ...theme.fontConfig.medium,
+            }}
+          >
+            PROCESSING
+          </span>
+        );
+      case ListErpUploadsStatus.READY_TO_PROCESS:
+        return (
+          <span
+            style={{
+              padding: '4px 7px',
+              backgroundColor: '#4F9E521A',
+              borderRadius: 4,
+              color: '#4F9E52',
+              fontSize: 10,
+              ...theme.fontConfig.medium,
+            }}
+          >
+            READY TO PROCESS
+          </span>
+        );
+      case ListErpUploadsStatus.COMPLETED:
+        return (
+          <span
+            style={{
+              padding: '4px 7px',
+              backgroundColor: '#4F9E521A',
+              borderRadius: 4,
+              color: '#4F9E52',
+              fontSize: 10,
+              ...theme.fontConfig.medium,
+            }}
+          >
+            COMPLETED
+          </span>
+        );
+      case ListErpUploadsStatus.FAILED:
+        return (
+          <span
+            style={{
+              padding: '4px 7px',
+              backgroundColor: '#c936311a',
+              borderRadius: 4,
+              color: '#c93631',
+              fontSize: 10,
+              ...theme.fontConfig.medium,
+            }}
+          >
+            FAILED
+          </span>
+        );
+      default:
+        return <>-</>;
+    }
+  };
+  const getImportedOrderCellDataMap = (
+    data: ListErpUploadsResponseRecord[]
+  ) => {
+    return data.map((item, index) => {
+      let isActive = true;
+      if (
+        (!isNull(item?.status) &&
+          item?.status === ListErpUploadsStatus.PREPARING) ||
+        item?.status === ListErpUploadsStatus.COLUMN_MAPPING_FOUND ||
+        item?.status === ListErpUploadsStatus.EMPTY
+      ) {
+        isActive = false;
+      }
+      const columnMappingFailed =
+        item?.status === ListErpUploadsStatus.COLUMN_MAPPING_NOT_FOUND &&
+        !isNull(item?.status);
+      return {
+        sNo: (listErpOrdersData?.startRecord || 0) + index,
+        fileName: {
+          title: item?.fileName ? item?.fileName : '<Not Available>',
+          isHyperLink: isActive || columnMappingFailed ? true : false,
+          navigate: () => {
+            navigate(
+              `${ALL_ROUTES.ERP_ORDER_UPLOAD_BATCH_DETAILS.path}?batchId=${item?.id}`
+            );
+          },
+        },
+        uploadedDate: moment(item?.createdAt).format('DD/MM/YYYY,  hh:mm a'),
+        noOfCustomers: '-',
+        noOfRecords: item?.totalRecords || '-',
+        process: item?.processedRecords || '-',
+        notProcessed: item?.notProcessedRecords || '-',
+        failed: item?.failedRecords || '-',
+        status: item?.status ? getStatusTag(item?.status) : '-',
+      };
+    });
+  };
   const getStatus = (status: string) => {
     switch (status?.toUpperCase()) {
       case 'SUBMITTEDBYCUSTOMER':
@@ -259,7 +485,7 @@ export const OrdersList: React.FC<OrdersListProps> = ({
   };
 
   const columnsPrincipal = useReactTableCell(
-    columnConfig,
+    selectedTab === 3 ? importedOrderConfig : columnConfig,
     setSortBy,
     sortDirection,
     setSortDirection,
@@ -269,7 +495,7 @@ export const OrdersList: React.FC<OrdersListProps> = ({
   );
 
   const columnDistributor = useReactTableCell(
-    columnConfig,
+    selectedTab === 3 ? importedOrderConfig : columnConfig,
     setSortBy,
     sortDirection,
     setSortDirection,
@@ -282,9 +508,13 @@ export const OrdersList: React.FC<OrdersListProps> = ({
 
   return (
     <AllInclusiveTable
-      wrapperClassName="fixActionColumn"
+      wrapperClassName="fixActionColumn order-data-table"
       columns={columns}
-      data={getRowCellDataMap(data ?? [])}
+      data={
+        selectedTab === 3
+          ? getImportedOrderCellDataMap(listErpOrdersData?.records ?? [])
+          : getRowCellDataMap(data ?? [])
+      }
       minHeight={'76vh'}
       maxHeight={'76vh'}
     />
