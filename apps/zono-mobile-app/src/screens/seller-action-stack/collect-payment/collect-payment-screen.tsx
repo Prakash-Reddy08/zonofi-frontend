@@ -9,6 +9,7 @@ import {
   TopHeader,
   ACTUAL_WIDTH,
   globalStyles,
+  ScreenWrapper,
   AnimatedPicker,
   GradientButton,
   formatTo12Hour,
@@ -22,12 +23,14 @@ import {
   AnimatedTimePicker,
   MoreOptionToolTipItem,
   SellerActionStackNavProps,
-  ScreenWrapper,
   CollectPaymentModalGroup,
   CollectPaymentModalRef,
 } from '@zonofi/zono-app';
 import {
   store,
+  dispatch,
+  showToast,
+  ErrorVariants,
   ChannelDetails,
   getCurrentChannel,
 } from '@zonofi/seller-rtk-store';
@@ -231,110 +234,121 @@ export const CollectPaymentScreen: FC<
     [onDismissDateTime, handleValueChange]
   );
 
-  const renderInputField = (
-    item: {
-      key: string;
-      label: string;
-      type?: string;
-      prefix?: string;
-      keyboardType?: InputKeyboardType;
+  // Memoized renderInputField
+  const renderInputField = useCallback(
+    (
+      item: {
+        key: string;
+        label: string;
+        type?: string;
+        prefix?: string;
+        keyboardType?: InputKeyboardType;
+      },
+      index: number
+    ) => {
+      const currentValue = paymentDetails[item.key] ?? '';
+
+      switch (item.type) {
+        case 'dropdown':
+          return (
+            <AnimatedPicker
+              key={index}
+              dataList={initialPaymentModeData}
+              selectedValue={String(currentValue)}
+              onValueChange={(value) => {
+                handleValueChange(item.key, value);
+              }}
+              label={` ${item.label} `}
+              containerStyle={[globalStyles.width100, globalStyles.mB24]}
+              labeltextColor={colors['lightTheme'].dimGray}
+              borderColor={colors['lightTheme'].dimGray}
+              labelTextStyle={globalStyles.ttHovesMedium16.fontFamily}
+              labelType="label"
+              valueType="value"
+            />
+          );
+        case 'date':
+          return (
+            <AnimatedDatePicker
+              key={index}
+              title={` ${item.label} `}
+              dateValue={String(currentValue)}
+              date={currentValue ? new Date(currentValue) : new Date()}
+              onDatePress={() => {
+                setPickerState((prev) => ({
+                  ...prev,
+                  datePicker: true,
+                }));
+              }}
+              containerStyle={[globalStyles.width100, globalStyles.mB24]}
+              labeltextColor={colors['lightTheme'].dimGray}
+              borderColor={colors['lightTheme'].dimGray}
+              labelTextStyle={globalStyles.ttHovesMedium16.fontFamily}
+              visible={pickerState.datePicker}
+              onDismissSingle={onDismissDateTime}
+              onConfirmSingle={(params) => onConfirmDateTime(params, 'date')}
+            />
+          );
+        case 'time':
+          return (
+            <AnimatedTimePicker
+              key={index}
+              timeValue={String(currentValue)}
+              onPress={() => {
+                setPickerState((prev) => ({
+                  ...prev,
+                  timePicker: true,
+                }));
+              }}
+              title={` ${item.label} `}
+              containerStyle={[globalStyles.width100, globalStyles.mB24]}
+              labeltextColor={colors['lightTheme'].dimGray}
+              borderColor={colors['lightTheme'].dimGray}
+              labelTextStyle={globalStyles.ttHovesMedium16.fontFamily}
+              visible={pickerState.timePicker}
+              onDismissTime={onDismissDateTime}
+              onConfirmTime={(params) => onConfirmDateTime(params, 'time')}
+            />
+          );
+        default:
+          return (
+            <AnimatedTextInput
+              key={index}
+              value={String(currentValue)}
+              label={` ${item?.label} `}
+              prefix={item?.prefix || undefined}
+              onChangeText={(text) => handleValueChange(item.key, text)}
+              textInputheight={50}
+              containerStyle={[
+                globalStyles.width100,
+                globalStyles.height50,
+                globalStyles.mB24,
+              ]}
+              bordercolor={colors['lightTheme'].dimGray}
+              labeltextColor={colors['lightTheme'].dimGray}
+              labelText={globalStyles.ttHovesMedium15.fontFamily}
+              prefixTextStyle={[
+                globalStyles.ttHovesMedium16,
+                { color: colors['lightTheme'].textPrimary },
+              ]}
+              textFontStyle={globalStyles.ttHovesMedium16}
+              keyboardType={item?.keyboardType || InputKeyboardType.EMAIL}
+              autofocus={false}
+            />
+          );
+      }
     },
-    index: number
-  ) => {
-    const currentValue = paymentDetails[item.key] ?? '';
+    [
+      paymentDetails,
+      pickerState,
+      handleValueChange,
+      onDismissDateTime,
+      onConfirmDateTime,
+    ]
+  );
 
-    switch (item.type) {
-      case 'dropdown':
-        return (
-          <AnimatedPicker
-            key={index}
-            dataList={initialPaymentModeData}
-            selectedValue={String(currentValue)}
-            onValueChange={(value) => {
-              handleValueChange(item.key, value);
-            }}
-            label={` ${item.label} `}
-            containerStyle={[globalStyles.width100, globalStyles.mB24]}
-            labeltextColor={colors['lightTheme'].dimGray}
-            borderColor={colors['lightTheme'].dimGray}
-            labelTextStyle={globalStyles.ttHovesMedium16.fontFamily}
-            labelType="label"
-            valueType="value"
-          />
-        );
-      case 'date':
-        return (
-          <AnimatedDatePicker
-            key={index}
-            title={` ${item.label} `}
-            dateValue={String(currentValue)}
-            date={currentValue ? new Date(currentValue) : new Date()}
-            onDatePress={() => {
-              setPickerState((prev) => ({
-                ...prev,
-                datePicker: true,
-              }));
-            }}
-            containerStyle={[globalStyles.width100, globalStyles.mB24]}
-            labeltextColor={colors['lightTheme'].dimGray}
-            borderColor={colors['lightTheme'].dimGray}
-            labelTextStyle={globalStyles.ttHovesMedium16.fontFamily}
-            visible={pickerState.datePicker}
-            onDismissSingle={onDismissDateTime}
-            onConfirmSingle={(params) => onConfirmDateTime(params, 'date')}
-          />
-        );
-      case 'time':
-        return (
-          <AnimatedTimePicker
-            key={index}
-            timeValue={String(currentValue)}
-            onPress={() => {
-              setPickerState((prev) => ({
-                ...prev,
-                timePicker: true,
-              }));
-            }}
-            title={` ${item.label} `}
-            containerStyle={[globalStyles.width100, globalStyles.mB24]}
-            labeltextColor={colors['lightTheme'].dimGray}
-            borderColor={colors['lightTheme'].dimGray}
-            labelTextStyle={globalStyles.ttHovesMedium16.fontFamily}
-            visible={pickerState.timePicker}
-            onDismissTime={onDismissDateTime}
-            onConfirmTime={(params) => onConfirmDateTime(params, 'time')}
-          />
-        );
-      default:
-        return (
-          <AnimatedTextInput
-            key={index}
-            value={String(currentValue)}
-            label={` ${item?.label} `}
-            prefix={item?.prefix || undefined}
-            onChangeText={(text) => handleValueChange(item.key, text)}
-            textInputheight={50}
-            containerStyle={[
-              globalStyles.width100,
-              globalStyles.height50,
-              globalStyles.mB24,
-            ]}
-            bordercolor={colors['lightTheme'].dimGray}
-            labeltextColor={colors['lightTheme'].dimGray}
-            labelText={globalStyles.ttHovesMedium15.fontFamily}
-            prefixTextStyle={[
-              globalStyles.ttHovesMedium16,
-              { color: colors['lightTheme'].textPrimary },
-            ]}
-            textFontStyle={globalStyles.ttHovesMedium16}
-            keyboardType={item?.keyboardType || InputKeyboardType.EMAIL}
-            autofocus={false}
-          />
-        );
-    }
-  };
-
-  const renderPaymentFields = () => {
+  // Memoized renderPaymentFields
+  const renderPaymentFields = useMemo(() => {
     const nonNarrationFields = defaultPaymentDetails.filter(
       (field) => field.key !== PaymentFieldKeys.NARRATION
     );
@@ -356,7 +370,35 @@ export const CollectPaymentScreen: FC<
         {renderInputField(field, index)}
       </View>
     ));
-  };
+  }, [selectedPaymentMode, renderInputField]);
+
+  const onViewImagePress = () => {};
+
+  const onParseImagePress = () => {};
+
+  const onConfirmDeletionPress = useCallback(() => {
+    if (selectedMediaFile) {
+      setMediaState((prevState) => ({
+        ...prevState,
+        files: prevState.files.filter(
+          (file) => file.id !== selectedMediaFile.id
+        ),
+        error: '',
+      }));
+      setSelectedMediaFile(null);
+      collectPaymentModalRef.current?.closeDeleteActionModal();
+      setTimeout(() => {
+        dispatch(
+          showToast({
+            canDisplay: true,
+            message: 'Attachment Deleted Successfully',
+            responseStatus: 'Success',
+            type: ErrorVariants.SUCCESS,
+          })
+        );
+      }, 100);
+    }
+  }, [selectedMediaFile]);
 
   return (
     <ScreenWrapper
@@ -492,9 +534,10 @@ export const CollectPaymentScreen: FC<
                   <TouchableOpacity
                     activeOpacity={0.7}
                     hitSlop={globalStyles.hitSlopStyle}
-                    onPress={() =>
-                      collectPaymentModalRef.current?.filesThreeDotModal()
-                    }
+                    onPress={() => {
+                      setSelectedMediaFile(item);
+                      collectPaymentModalRef.current?.filesThreeDotModal();
+                    }}
                   >
                     <SVGS.MenuList />
                   </TouchableOpacity>
@@ -533,7 +576,7 @@ export const CollectPaymentScreen: FC<
               { backgroundColor: colors['lightTheme'].white },
             ]}
           >
-            {renderPaymentFields()}
+            {renderPaymentFields}
           </View>
         </View>
       </ScrollView>
@@ -568,6 +611,9 @@ export const CollectPaymentScreen: FC<
       <CollectPaymentModalGroup
         ref={collectPaymentModalRef}
         handleUploadPic={handleUploadPic}
+        onViewImagePress={onViewImagePress}
+        onParseImagePress={onParseImagePress}
+        onConfirmDeletion={onConfirmDeletionPress}
       />
     </ScreenWrapper>
   );

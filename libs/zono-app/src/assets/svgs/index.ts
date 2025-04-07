@@ -241,17 +241,19 @@ import TripStockIssue from './stock-entry.svg';
 import CustomerGroup from './customer_group.svg';
 import CFAsBlack from './cfas_black.svg';
 import BankIcon from './bank_icon.svg';
-import ReUpload from './re_upload_file.svg';
-import ParseAgain from './parse_again.svg';
 import UploadFile from './upload_file.svg';
 import ImageFrame from './image_frame.svg';
 import CrashError from './crash_error.svg';
+import ViewImage from './view_image.svg';
+import ParseImage from './parse_image.svg';
+import SureDeletion from './sure_deletion.svg';
 
 export const SVGS = {
+  SureDeletion,
+  ViewImage,
+  ParseImage,
   ImageFrame,
   UploadFile,
-  ReUpload,
-  ParseAgain,
   CrashError,
   BankIcon,
   CFAsBlack,

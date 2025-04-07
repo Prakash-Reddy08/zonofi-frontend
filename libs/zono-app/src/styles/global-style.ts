@@ -1170,6 +1170,10 @@ export const globalStyles = StyleSheet.create({
     fontSize: 16,
     ...fonts.ttHovesRegular,
   },
+  ttHovesRegular17: {
+    fontSize: 17,
+    ...fonts.ttHovesRegular,
+  },
   ttHovesRegular18: {
     fontSize: 18,
     ...fonts.ttHovesRegular,
