@@ -31,6 +31,9 @@ import {
 import moment from 'moment';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 
+// Types
+type PaymentDetailValue = string | number | undefined;
+type PaymentDetailsState = Record<string, PaymentDetailValue>;
 interface MediaState {
   files: CollectMediaItem[];
   error: string;
@@ -83,24 +86,24 @@ export const CollectPaymentScreen: FC<
   const channel = getCurrentChannel(store.getState()) as ChannelDetails;
   const { channelName } = channel;
 
+  // Refs
   const collectPaymentModalRef = useRef<BottomSheetModal>(null);
+
+  // State
   const [moreOptionsOpen, setMoreOptionsOpen] = useState<boolean>(false);
   const [pickerState, setPickerState] = useState({
     datePicker: false,
     timePicker: false,
   });
-  const [pickerValue, setPickerValue] = useState({
-    dateValue: undefined as string | undefined,
-    timeValue: '',
-  });
-  const [paymentModeType, setPaymentModeType] = useState<string>('');
   const [mediaState, setMediaState] = useState<MediaState>({
     files: [],
     error: '',
   });
   const [selectedMediaFile, setSelectedMediaFile] =
     useState<CollectMediaItem | null>(null);
+  const [paymentDetails, setPaymentDetails] = useState<PaymentDetailsState>({});
 
+  // Memoized values
   const moreOptionActionItems: MoreOptionToolTipItem[] = useMemo(
     () => [
       {
@@ -112,6 +115,7 @@ export const CollectPaymentScreen: FC<
     []
   );
 
+  // Handlers
   const onBackPress = () => {
     navigation.canGoBack() && navigation.goBack();
   };
@@ -126,61 +130,73 @@ export const CollectPaymentScreen: FC<
       datePicker: false,
       timePicker: false,
     }));
-  }, [setPickerState]);
+  }, []);
+
+  const handleValueChange = useCallback(
+    (fieldName: string, value: PaymentDetailValue) => {
+      setPaymentDetails((prev) => ({
+        ...prev,
+        [fieldName]: value,
+      }));
+    },
+    []
+  );
+
+  const handleUploadPic = useCallback((files: CollectMediaItem[]) => {
+    if (files.length > 0) {
+      setMediaState((prevState) => {
+        if (prevState.files.length + files.length > 7) {
+          return {
+            ...prevState,
+            error: 'Only max 7 files allowed',
+          };
+        }
+        return {
+          files: [...prevState.files, ...files],
+          error: '',
+        };
+      });
+    }
+    collectPaymentModalRef.current?.close();
+  }, []);
 
   const onConfirmDateTime = useCallback(
     (params: any, type: string) => {
       onDismissDateTime();
+      let key = '';
+      let value = '';
+
       if (type === 'date') {
-        setPickerValue((prev) => ({
-          ...prev,
-          dateValue: new Date(params.date).toISOString(),
-        }));
+        key = Strings.PAYMENT_DATE;
+        const formattedDate = new Date(params.date).toISOString();
+        value = moment(formattedDate).format('DD/MM/YYYY');
       } else {
+        key = Strings.PAYMENT_TIME;
         const { hours, minutes } = params;
         const timeIn24Hour = `${hours}:${
           minutes < 10 ? `0${minutes}` : minutes
         }`;
-        const paymentTimeFormatted = formatTo12Hour(timeIn24Hour);
-        setPickerValue((prev) => ({
-          ...prev,
-          timeValue: paymentTimeFormatted,
-        }));
+        value = formatTo12Hour(timeIn24Hour);
       }
+      
+      handleValueChange(key, value);
     },
-    [onDismissDateTime, setPickerValue]
-  );
-
-  const handleUploadPic = useCallback(
-    (files: CollectMediaItem[]) => {
-      if (files.length > 0) {
-        setMediaState((prevState) => {
-          if (prevState.files.length + files.length > 7) {
-            return {
-              ...prevState,
-              error: 'Only max 7 files allowed',
-            };
-          }
-          return {
-            files: [...prevState.files, ...files],
-            error: '',
-          };
-        });
-      }
-      collectPaymentModalRef.current?.close();
-    },
-    [setMediaState]
+    [onDismissDateTime, handleValueChange]
   );
 
   const renderInputField = (item: any, index: number) => {
+    const currentValue = paymentDetails[item.label] ?? '';
+
     switch (item.type) {
       case 'dropdown':
         return (
           <AnimatedPicker
             key={index}
             dataList={initialPaymentModeData}
-            selectedValue={paymentModeType}
-            onValueChange={setPaymentModeType}
+            selectedValue={String(currentValue)}
+            onValueChange={(value) => {
+              handleValueChange(item.label, value);
+            }}
             label={` ${item.label} `}
             containerStyle={[globalStyles.width100, globalStyles.mB24]}
             labeltextColor={colors['lightTheme'].dimGray}
@@ -195,16 +211,8 @@ export const CollectPaymentScreen: FC<
           <AnimatedDatePicker
             key={index}
             title={` ${item.label} `}
-            dateValue={
-              pickerValue.dateValue
-                ? moment(pickerValue.dateValue).format('DD/MM/YYYY')
-                : ''
-            }
-            date={
-              pickerValue.dateValue
-                ? new Date(pickerValue.dateValue)
-                : new Date()
-            }
+            dateValue={String(currentValue)}
+            date={currentValue ? new Date(currentValue) : new Date()}
             onDatePress={() => {
               setPickerState((prev) => ({
                 ...prev,
@@ -224,7 +232,7 @@ export const CollectPaymentScreen: FC<
         return (
           <AnimatedTimePicker
             key={index}
-            timeValue={pickerValue.timeValue}
+            timeValue={String(currentValue)}
             onPress={() => {
               setPickerState((prev) => ({
                 ...prev,
@@ -245,10 +253,10 @@ export const CollectPaymentScreen: FC<
         return (
           <AnimatedTextInput
             key={index}
-            value={''}
+            value={String(currentValue)}
             label={` ${item?.label} `}
             prefix={item?.prefix || undefined}
-            onChangeText={(text) => {}}
+            onChangeText={(text) => handleValueChange(item.label, text)}
             textInputheight={50}
             containerStyle={[
               globalStyles.width100,
@@ -278,6 +286,7 @@ export const CollectPaymentScreen: FC<
         { backgroundColor: colors['lightTheme'].cloudedPearl },
       ]}
     >
+      {/* Header Section */}
       <TopHeader
         headerText={Strings.COLLECT_PAYMENT}
         onCrossPress={onBackPress}
@@ -288,6 +297,7 @@ export const CollectPaymentScreen: FC<
       />
       <Divider style={{ backgroundColor: colors['lightTheme'].mistGray }} />
 
+      {/* Main Content */}
       <ScrollView
         contentContainerStyle={[
           globalStyles.pT16,
@@ -297,7 +307,7 @@ export const CollectPaymentScreen: FC<
         showsVerticalScrollIndicator={false}
         style={[globalStyles.flex1]}
       >
-        {/* upload receipt */}
+        {/* Upload Receipt Section */}
         <View>
           <Text
             style={[
@@ -407,7 +417,7 @@ export const CollectPaymentScreen: FC<
           </View>
         </View>
 
-        {/* Parsed data */}
+        {/* Payment Details Section */}
         <View style={[globalStyles.mT24]}>
           <Text
             style={[
@@ -443,6 +453,7 @@ export const CollectPaymentScreen: FC<
         </View>
       </ScrollView>
 
+      {/* Footer Button */}
       <View
         style={[
           globalStyles.posAbsolute,
@@ -459,6 +470,8 @@ export const CollectPaymentScreen: FC<
           isLoading={false}
         />
       </View>
+
+      {/* Modals */}
       <CollectPaymentModal
         ref={collectPaymentModalRef}
         onClose={() => collectPaymentModalRef.current?.close()}
