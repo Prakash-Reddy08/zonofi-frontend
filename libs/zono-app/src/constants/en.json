@@ -1285,5 +1285,8 @@
   "UPI_AND_BANK": "UPI &  BANK ACCOUNTS",
   "SELECT_ONLY_ONE_UPI_BANK": "You can select only one UPI and one bank account.",
   "NO_UPI_OR_BANK": "NO UPI OR BANK FOUND",
-  "PAYMENT_SENT_SUCCESSFULLY": "Payment request sent successfully"
+  "PAYMENT_SENT_SUCCESSFULLY": "Payment request sent successfully",
+  "CRASH_ERROR_MESSAGE": "An unexpected error occurred. Please go back or restart the app and try again.",
+  "EXIT": "Exit",
+  "GO_BACK": "Go Back"
 }

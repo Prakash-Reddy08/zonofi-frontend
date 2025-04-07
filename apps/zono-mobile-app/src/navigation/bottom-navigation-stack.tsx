@@ -112,9 +112,7 @@ export const BottomNavigationStack: React.FC = () => {
           tabBarStyle: [
             globalStyles.pT5,
             styles.tabBarStyle,
-            {
-              backgroundColor: colors['lightTheme'].primary,
-            },
+            { backgroundColor: colors['lightTheme'].primary },
           ],
           tabBarLabelStyle: [globalStyles.ttHovesBold10, globalStyles.mB5],
           headerShown: false,
