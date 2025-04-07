@@ -34,6 +34,7 @@ export const UploadOrderFlow = () => {
     setPageSize,
     fetchRecordsAPIResponse,
     ordersColumn,
+    getOrderListData,
   } = useUploadOrderFlow();
   return (
     <div className="upload-order-flow">
@@ -84,9 +85,7 @@ export const UploadOrderFlow = () => {
             onSelectPage={setPageSize}
             columns={ordersColumn}
             fetchRecordsAPIResponse={fetchRecordsAPIResponse}
-            getCustomersListData={() => {
-              return [];
-            }}
+            getCustomersListData={getOrderListData}
           />
         ) : null}
       </div>
