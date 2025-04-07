@@ -20,9 +20,11 @@ import {
   InputKeyboardType,
   AnimatedDatePicker,
   AnimatedTimePicker,
-  CollectPaymentModal,
   MoreOptionToolTipItem,
   SellerActionStackNavProps,
+  ScreenWrapper,
+  CollectPaymentModalGroup,
+  CollectPaymentModalRef,
 } from '@zonofi/zono-app';
 import {
   store,
@@ -30,7 +32,6 @@ import {
   getCurrentChannel,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
-import { BottomSheetModal } from '@gorhom/bottom-sheet';
 
 // Types
 type PaymentDetailValue = string | number | undefined;
@@ -126,7 +127,7 @@ export const CollectPaymentScreen: FC<
   const { channelName } = channel;
 
   // Refs
-  const collectPaymentModalRef = useRef<BottomSheetModal>(null);
+  const collectPaymentModalRef = useRef<CollectPaymentModalRef>(null);
 
   // State
   const [moreOptionsOpen, setMoreOptionsOpen] = useState<boolean>(false);
@@ -202,7 +203,8 @@ export const CollectPaymentScreen: FC<
         };
       });
     }
-    collectPaymentModalRef.current?.close();
+
+    collectPaymentModalRef.current?.closeUploadModal();
   }, []);
 
   const onConfirmDateTime = useCallback(
@@ -229,7 +231,16 @@ export const CollectPaymentScreen: FC<
     [onDismissDateTime, handleValueChange]
   );
 
-  const renderInputField = (item: any, index: number) => {
+  const renderInputField = (
+    item: {
+      key: string;
+      label: string;
+      type?: string;
+      prefix?: string;
+      keyboardType?: InputKeyboardType;
+    },
+    index: number
+  ) => {
     const currentValue = paymentDetails[item.key] ?? '';
 
     switch (item.type) {
@@ -348,9 +359,8 @@ export const CollectPaymentScreen: FC<
   };
 
   return (
-    <View
-      style={[
-        globalStyles.flex1,
+    <ScreenWrapper
+      containerStyle={[
         globalStyles.justifyContentSpcbtwn,
         { backgroundColor: colors['lightTheme'].cloudedPearl },
       ]}
@@ -416,7 +426,7 @@ export const CollectPaymentScreen: FC<
                   borderStyle: 'dashed',
                 },
               ]}
-              onPress={() => collectPaymentModalRef.current?.present()}
+              onPress={() => collectPaymentModalRef.current?.uploadFilesModal()}
             >
               <SVGS.UploadFile />
               <Text
@@ -479,7 +489,15 @@ export const CollectPaymentScreen: FC<
                       {item?.path?.split('/').pop() || ''}
                     </Text>
                   </View>
-                  <SVGS.MenuList />
+                  <TouchableOpacity
+                    activeOpacity={0.7}
+                    hitSlop={globalStyles.hitSlopStyle}
+                    onPress={() =>
+                      collectPaymentModalRef.current?.filesThreeDotModal()
+                    }
+                  >
+                    <SVGS.MenuList />
+                  </TouchableOpacity>
                 </TouchableOpacity>
               </View>
             ))}
@@ -539,11 +557,6 @@ export const CollectPaymentScreen: FC<
       </View>
 
       {/* Modals */}
-      <CollectPaymentModal
-        ref={collectPaymentModalRef}
-        onClose={() => collectPaymentModalRef.current?.close()}
-        onUploadPic={handleUploadPic}
-      />
       <MoreOptionTootlip
         showToolTip={moreOptionsOpen}
         onClose={() => {
@@ -552,6 +565,10 @@ export const CollectPaymentScreen: FC<
         tooltipItems={moreOptionActionItems}
         top={50}
       />
-    </View>
+      <CollectPaymentModalGroup
+        ref={collectPaymentModalRef}
+        handleUploadPic={handleUploadPic}
+      />
+    </ScreenWrapper>
   );
 };

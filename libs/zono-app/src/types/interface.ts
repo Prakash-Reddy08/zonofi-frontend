@@ -336,16 +336,16 @@ export interface UploadDispatchError {
   totalWeightINKg: string;
 }
 
-export interface CollectPaymentModalRef {
-  onReUploadModal: () => void;
-  closeReUploadModal: () => void;
-  onPaymentModeModal: () => void;
-}
-
 export interface CollectMediaItem {
   id: number;
   path: string;
   mime: string;
   date: string;
   time: string;
+}
+
+export interface CollectPaymentModalRef {
+  uploadFilesModal: () => void;
+  closeUploadModal: () => void;
+  filesThreeDotModal: () => void;
 }

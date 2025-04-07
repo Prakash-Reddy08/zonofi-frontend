@@ -1,35 +1,35 @@
 import { Ref, forwardRef, useImperativeHandle, useRef } from 'react';
-import { CollectPaymentModalRef } from '../../types';
+import { CollectMediaItem, CollectPaymentModalRef } from '../../types';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
-import { CollectPaymentModal } from '../../chat-stack';
-import { PaymentModeModal } from './payment-mode-modal';
+import { CollectPaymentModal } from './collect-payment-modal';
+import { PaymentFileAction } from './payment-file-action-modal';
 
 interface CollectPaymentModalGroupProps {
-  handleUploadPic: (media: { path: string; mime: string }) => void;
+  handleUploadPic: (media: CollectMediaItem[]) => void;
 }
 
 export const CollectPaymentModalGroup = forwardRef(
   (props: CollectPaymentModalGroupProps, ref: Ref<CollectPaymentModalRef>) => {
     const { handleUploadPic } = props;
-    const reuploadRef = useRef<BottomSheetModal>(null);
-    const paymentModalRef = useRef<BottomSheetModal>(null);
+    const uploadRef = useRef<BottomSheetModal>(null);
+    const filesRef = useRef<BottomSheetModal>(null);
 
     useImperativeHandle(ref, () => ({
-      onReUploadModal: () => reuploadRef.current?.present(),
-      closeReUploadModal: () => reuploadRef.current?.close(),
-      onPaymentModeModal: () => paymentModalRef.current?.present(),
+      uploadFilesModal: () => uploadRef.current?.present(),
+      closeUploadModal: () => uploadRef.current?.close(),
+      filesThreeDotModal: () => filesRef.current?.present(),
     }));
 
     return (
       <>
         <CollectPaymentModal
-          ref={reuploadRef}
-          onClose={() => reuploadRef.current?.close()}
+          ref={uploadRef}
+          onClose={() => uploadRef.current?.close()}
           onUploadPic={handleUploadPic}
         />
-        <PaymentModeModal
-          ref={paymentModalRef}
-          onClose={() => paymentModalRef.current?.close}
+        <PaymentFileAction 
+        ref={filesRef}
+        onClose={()=>filesRef.current?.close()}        
         />
       </>
     );
