@@ -463,10 +463,10 @@ export const OrdersList: React.FC<OrdersListProps> = ({
         },
         uploadedDate: moment(item?.createdAt).format('DD/MM/YYYY,  hh:mm a'),
         // noOfCustomers: item?.customerCount,
-        noOfRecords: item?.totalRecords || '-',
-        process: item?.processedRecords || '-',
-        notProcessed: item?.notProcessedRecords || '-',
-        failed: item?.failedRecords || '-',
+        noOfRecords: item?.totalRecords ?? '-',
+        processed: item?.processedRecords ?? '-',
+        notProcessed: item?.notProcessedRecords ?? '-',
+        failed: item?.failedRecords ?? '-',
         status: item?.status ? getStatusTag(item?.status) : '-',
       };
     });
