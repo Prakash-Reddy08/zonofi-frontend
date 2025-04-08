@@ -20,6 +20,7 @@ import { PubNubProvider } from 'pubnub-react';
 import { getConfigValue } from '@zonofi/common';
 import Navigator from '../navigator/app-navigator';
 import chameleon from '@chamaeleonidae/chmln';
+import usertour from 'usertour.js';
 
 function Routes() {
   const workspaceId = useAppSelector(getWorkspaceId);
@@ -76,6 +77,9 @@ function Routes() {
     // Initialize Chameleon
     chameleon.init('SsgAKbeHJt2dy93hKUjO74rOamkHpAhsWy0KoWrXX4n5wi-1TVwwZ-FNU73WoBeUFPllb3', { fastUrl: 'https://fast.chameleon.io/' });
 
+    usertour.init('cm93rer4908wdvqhtn1j2tcja');
+    usertour.identifyAnonymous();
+    
     if (isAuthenticated && userId) {
       // Chameleon user identification
       chameleon.identify(userId, {

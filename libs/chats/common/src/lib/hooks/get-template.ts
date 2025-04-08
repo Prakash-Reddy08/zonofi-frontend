@@ -925,7 +925,6 @@ export const useGetTemplateFromData = (
     }
   } else if (originalTemplate && !isEmpty(originalTemplate)) {
     if (noIntentTemplateSchema.safeParse(originalTemplate).success) {
-      console.log('noIntentTemplateSchema', envelope?.timetoken);
       const currentTemplate = Object.entries(
         originalTemplate as NoIntentTemplate
       )?.[0];

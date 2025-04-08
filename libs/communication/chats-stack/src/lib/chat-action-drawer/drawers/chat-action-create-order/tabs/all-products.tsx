@@ -72,7 +72,7 @@ export const ChatActionCreateOrderAllProducts: React.FC<
             setPageNo: setPageNo,
             pageNo: pageNo,
             lastPage: Math.ceil(
-              fetchProductsResponse?.data?.total || 0 / pageSize
+              (fetchProductsResponse?.data?.total || 0) / pageSize
             ),
             pageSize: pageSize,
             setPageSize: (pageSize) => {
