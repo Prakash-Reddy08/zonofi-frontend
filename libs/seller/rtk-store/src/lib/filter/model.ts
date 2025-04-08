@@ -113,6 +113,16 @@ export enum ArithmeticOperatorInputOptions {
   paidAmount = 'paidAmount',
   receivedAmount = 'receivedAmount',
 }
+export enum PaymentStatus {
+  PAID = 'P',
+  FAILED = 'F',
+  CREATED = 'C',
+  CONFIRMED = 'CNF',
+  CANCELLED = 'N',
+  SETTLED = 'SS',
+  SETTLEMENT_INITIATED = 'SSI'
+}
+
 
 export enum Operator {
   less_than = 'lt',
@@ -230,6 +240,7 @@ export enum EpochScreenType {
   CAMPAIGN_DAY_WISE = 'CAMPAIGN_DAY_WISE',
   CUSTOMERS_ERP_SYNC_DETAILS = 'CUSTOMERS_ERP_SYNC_DETAILS',
   HOME = 'HOME',
+  PAYMENTS_SCREEN = 'PAYMENTS_SCREEN',
 }
 
 export interface Epoch {
@@ -255,6 +266,7 @@ export enum SiftScreenEnum {
   CUSTOMER_SCREEN = 'CUSTOMER_SCREEN',
   ORDER_LINE_SCREEN = 'ORDER_LINE_SCREEN',
   CUSTOMERS_ERP_SYNC_DETAILS = 'CUSTOMERS_ERP_SYNC_DETAILS',
+  PAYMENTS_SCREEN = 'PAYMENTS_SCREEN',
 }
 
 type SiftScreenValueType = {
