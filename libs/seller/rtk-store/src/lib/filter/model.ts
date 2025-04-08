@@ -86,6 +86,7 @@ export enum ListInputItemOptions {
   TemplateStatus = 'Template Status',
   Language = 'Language',
   TemplateCategory = 'Template Category',
+  sourceFilter ="Sourcer Filter"
 }
 
 export enum TreeInputItemOptions {
