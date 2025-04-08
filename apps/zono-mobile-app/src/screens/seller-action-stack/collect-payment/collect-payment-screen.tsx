@@ -38,6 +38,14 @@ import {
   convertToUTC,
   ZONOAPPROUTES,
   sanitizeValue,
+  MediaState,
+  MediaFileState,
+  PaymentDetailsState,
+  PaymentDetailValue,
+  PaymentFieldState,
+  defaultPaymentDetails,
+  paymentTypeFields,
+  initialPaymentModeData,
 } from '@zonofi/zono-app';
 import {
   store,
@@ -57,100 +65,6 @@ import Icon from 'react-native-easy-icon';
 import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder';
 import LinearGradient from 'react-native-linear-gradient';
 import { UploadToS3 } from '@zonofi/common';
-
-// Types
-type PaymentDetailValue = string | number | undefined;
-type PaymentDetailsState = Record<string, PaymentDetailValue>;
-interface MediaState {
-  files: CollectMediaItem[];
-  error: string;
-}
-
-interface MediaFileState {
-  selectedFile: CollectMediaItem | null;
-  isParse: boolean;
-  isParsingLoader: boolean;
-  isMenuSelection: boolean;
-}
-
-const initialPaymentModeData = [
-  { label: PaymentModeType.CASH, value: PaymentModeType.CASH },
-  { label: PaymentModeType.CHQ, value: PaymentModeType.CHQ },
-  { label: PaymentModeType.UPI, value: PaymentModeType.UPI },
-  { label: PaymentModeType.DD, value: PaymentModeType.DD },
-  { label: PaymentModeType.BNTR, value: PaymentModeType.BNTR },
-  { label: PaymentModeType.NET_BANKING, value: PaymentModeType.NET_BANKING },
-  { label: PaymentModeType.CREDIT_CARD, value: PaymentModeType.CREDIT_CARD },
-  { label: PaymentModeType.CREDIT_NOTE, value: PaymentModeType.CREDIT_NOTE },
-  { label: PaymentModeType.WALLET, value: PaymentModeType.WALLET },
-  { label: PaymentModeType.ONLINE, value: PaymentModeType.ONLINE },
-];
-
-const defaultPaymentDetails = [
-  {
-    key: PaymentFieldKeys.PAYMENT_MODE,
-    label: Strings.PAYMENT_MODE,
-    type: 'dropdown',
-  },
-  {
-    key: PaymentFieldKeys.AMOUNT_PAID,
-    label: Strings.AMOUNT_PAID,
-    prefix: Strings.RUPEE_SIGN,
-    keyboardType: InputKeyboardType.NUMBER,
-  },
-  {
-    key: PaymentFieldKeys.PAYMENT_DATE,
-    label: Strings.PAYMENT_DATE,
-    type: 'date',
-  },
-  {
-    key: PaymentFieldKeys.PAYMENT_TIME,
-    label: Strings.PAYMENT_TIME,
-    type: 'time',
-  },
-  {
-    key: PaymentFieldKeys.NARRATION,
-    label: Strings.NARRATION,
-  },
-];
-
-const commonFields = [
-  {
-    key: PaymentFieldKeys.PAYMENT_REFERENCE_CODE,
-    label: Strings.PAYMENT_REFERENCE_CODE,
-  },
-  { key: PaymentFieldKeys.BANK_NAME, label: Strings.BANK_NAME },
-  {
-    key: PaymentFieldKeys.BANK_ACCOUNT_NUMBER,
-    label: Strings.BANK_ACCOUNT_NUMBER,
-  },
-];
-
-const paymentTypeFields: Record<PaymentModeType, typeof commonFields> = {
-  [PaymentModeType.CASH]: commonFields.filter(
-    (field) =>
-      field.key !== PaymentFieldKeys.BANK_NAME &&
-      field.key !== PaymentFieldKeys.BANK_ACCOUNT_NUMBER
-  ),
-  [PaymentModeType.UPI]: [
-    ...commonFields.filter(
-      (field) =>
-        field.key !== PaymentFieldKeys.PAYMENT_REFERENCE_CODE &&
-        field.key !== PaymentFieldKeys.BANK_NAME &&
-        field.key !== PaymentFieldKeys.BANK_ACCOUNT_NUMBER
-    ),
-    { key: PaymentFieldKeys.UPI_ID, label: Strings.UPI_ID },
-    { key: PaymentFieldKeys.PAYMENT_REFERENCE_CODE, label: Strings.UTR_NO },
-  ],
-  [PaymentModeType.ONLINE]: commonFields,
-  [PaymentModeType.WALLET]: commonFields,
-  [PaymentModeType.NET_BANKING]: commonFields,
-  [PaymentModeType.CREDIT_CARD]: commonFields,
-  [PaymentModeType.CREDIT_NOTE]: commonFields,
-  [PaymentModeType.BNTR]: commonFields,
-  [PaymentModeType.CHQ]: commonFields,
-  [PaymentModeType.DD]: commonFields,
-};
 
 export const CollectPaymentScreen: FC<
   SellerActionStackNavProps<'CollectPaymentScreen'>
@@ -194,6 +108,7 @@ export const CollectPaymentScreen: FC<
   const [paymentType, setPaymentType] = useState<string>('');
   const [uploadPaymentLoader, setUploadPaymentLoader] =
     useState<boolean>(false);
+
   const [createPaymentTransaction, createPaymentTransactionResponse] =
     useCreatePaymentTransactionMutation();
   const [uploadDocument] = useUploadWorkspaceDocumentsMutation();
@@ -431,148 +346,6 @@ export const CollectPaymentScreen: FC<
     [onDismissDateTime, handleValueChange]
   );
 
-  // Memoized renderInputField
-  const renderInputField = useCallback(
-    (
-      item: {
-        key: string;
-        label: string;
-        type?: string;
-        prefix?: string;
-        keyboardType?: InputKeyboardType;
-      },
-      index: number
-    ) => {
-      const currentValue = paymentDetails[item.key] ?? '';
-
-      switch (item.type) {
-        case 'dropdown':
-          return (
-            <AnimatedPicker
-              key={index}
-              dataList={initialPaymentModeData}
-              selectedValue={String(currentValue)}
-              onValueChange={(value) => {
-                handleValueChange(item.key, value);
-              }}
-              label={` ${item.label} `}
-              containerStyle={[globalStyles.width100, globalStyles.mB24]}
-              labeltextColor={colors['lightTheme'].dimGray}
-              borderColor={colors['lightTheme'].dimGray}
-              labelTextStyle={globalStyles.ttHovesMedium16.fontFamily}
-              labelType="label"
-              valueType="value"
-            />
-          );
-        case 'date':
-          return (
-            <AnimatedDatePicker
-              key={index}
-              title={` ${item.label} `}
-              dateValue={String(currentValue)}
-              date={
-                currentValue && currentValue !== 'N/A'
-                  ? new Date(currentValue)
-                  : new Date()
-              }
-              onDatePress={() => {
-                setPickerState((prev) => ({
-                  ...prev,
-                  datePicker: true,
-                }));
-              }}
-              containerStyle={[globalStyles.width100, globalStyles.mB24]}
-              labeltextColor={colors['lightTheme'].dimGray}
-              borderColor={colors['lightTheme'].dimGray}
-              labelTextStyle={globalStyles.ttHovesMedium16.fontFamily}
-              visible={pickerState.datePicker}
-              onDismissSingle={onDismissDateTime}
-              onConfirmSingle={(params) => onConfirmDateTime(params, 'date')}
-            />
-          );
-        case 'time':
-          return (
-            <AnimatedTimePicker
-              key={index}
-              timeValue={String(currentValue)}
-              onPress={() => {
-                setPickerState((prev) => ({
-                  ...prev,
-                  timePicker: true,
-                }));
-              }}
-              title={` ${item.label} `}
-              containerStyle={[globalStyles.width100, globalStyles.mB24]}
-              labeltextColor={colors['lightTheme'].dimGray}
-              borderColor={colors['lightTheme'].dimGray}
-              labelTextStyle={globalStyles.ttHovesMedium16.fontFamily}
-              visible={pickerState.timePicker}
-              onDismissTime={onDismissDateTime}
-              onConfirmTime={(params) => onConfirmDateTime(params, 'time')}
-            />
-          );
-        default:
-          return (
-            <AnimatedTextInput
-              key={index}
-              value={String(currentValue)}
-              label={` ${item?.label} `}
-              prefix={item?.prefix || undefined}
-              onChangeText={(text) => handleValueChange(item.key, text)}
-              textInputheight={50}
-              containerStyle={[
-                globalStyles.width100,
-                globalStyles.height50,
-                globalStyles.mB24,
-              ]}
-              bordercolor={colors['lightTheme'].dimGray}
-              labeltextColor={colors['lightTheme'].dimGray}
-              labelText={globalStyles.ttHovesMedium15.fontFamily}
-              prefixTextStyle={[
-                globalStyles.ttHovesMedium16,
-                { color: colors['lightTheme'].textPrimary },
-              ]}
-              textFontStyle={globalStyles.ttHovesMedium16}
-              keyboardType={item?.keyboardType || InputKeyboardType.EMAIL}
-              autofocus={false}
-            />
-          );
-      }
-    },
-    [
-      paymentDetails,
-      pickerState,
-      handleValueChange,
-      onDismissDateTime,
-      onConfirmDateTime,
-    ]
-  );
-
-  // Memoized renderPaymentFields
-  const renderPaymentFields = useMemo(() => {
-    const nonNarrationFields = defaultPaymentDetails.filter(
-      (field) => field.key !== PaymentFieldKeys.NARRATION
-    );
-
-    const paymentModeFields = selectedPaymentMode
-      ? paymentTypeFields[selectedPaymentMode] || []
-      : [];
-
-    const orderedFields = [
-      ...nonNarrationFields,
-      ...paymentModeFields,
-      ...defaultPaymentDetails.filter(
-        (field) => field.key === PaymentFieldKeys.NARRATION
-      ),
-    ];
-
-    return orderedFields.map((field, index) => (
-      <View key={`${field.key}-${index}`}>
-        {renderInputField(field, index)}
-      </View>
-    ));
-  }, [selectedPaymentMode, renderInputField]);
-
   const onViewImagePress = useCallback(() => {
     if (mediaFileState.selectedFile) {
       collectPaymentModalRef.current?.closeThreeDotModal();
@@ -716,6 +489,139 @@ export const CollectPaymentScreen: FC<
       await createPaymentTransaction(payload);
     }
   };
+
+  // Memoized renderInputField
+  const renderInputField = useCallback(
+    (item: PaymentFieldState, index: number) => {
+      const currentValue = paymentDetails[item.key] ?? '';
+
+      switch (item.type) {
+        case 'dropdown':
+          return (
+            <AnimatedPicker
+              key={index}
+              dataList={initialPaymentModeData}
+              selectedValue={String(currentValue)}
+              onValueChange={(value) => {
+                handleValueChange(item.key, value);
+              }}
+              label={` ${item.label} `}
+              containerStyle={[globalStyles.width100, globalStyles.mB24]}
+              labeltextColor={colors['lightTheme'].dimGray}
+              borderColor={colors['lightTheme'].dimGray}
+              labelTextStyle={globalStyles.ttHovesMedium16.fontFamily}
+              labelType="label"
+              valueType="value"
+            />
+          );
+        case 'date':
+          return (
+            <AnimatedDatePicker
+              key={index}
+              title={` ${item.label} `}
+              dateValue={String(currentValue)}
+              date={
+                currentValue && currentValue !== 'N/A'
+                  ? new Date(currentValue)
+                  : new Date()
+              }
+              onDatePress={() => {
+                setPickerState((prev) => ({
+                  ...prev,
+                  datePicker: true,
+                }));
+              }}
+              containerStyle={[globalStyles.width100, globalStyles.mB24]}
+              labeltextColor={colors['lightTheme'].dimGray}
+              borderColor={colors['lightTheme'].dimGray}
+              labelTextStyle={globalStyles.ttHovesMedium16.fontFamily}
+              visible={pickerState.datePicker}
+              onDismissSingle={onDismissDateTime}
+              onConfirmSingle={(params) => onConfirmDateTime(params, 'date')}
+            />
+          );
+        case 'time':
+          return (
+            <AnimatedTimePicker
+              key={index}
+              timeValue={String(currentValue)}
+              onPress={() => {
+                setPickerState((prev) => ({
+                  ...prev,
+                  timePicker: true,
+                }));
+              }}
+              title={` ${item.label} `}
+              containerStyle={[globalStyles.width100, globalStyles.mB24]}
+              labeltextColor={colors['lightTheme'].dimGray}
+              borderColor={colors['lightTheme'].dimGray}
+              labelTextStyle={globalStyles.ttHovesMedium16.fontFamily}
+              visible={pickerState.timePicker}
+              onDismissTime={onDismissDateTime}
+              onConfirmTime={(params) => onConfirmDateTime(params, 'time')}
+            />
+          );
+        default:
+          return (
+            <AnimatedTextInput
+              key={index}
+              value={String(currentValue)}
+              label={` ${item?.label} `}
+              prefix={item?.prefix || undefined}
+              onChangeText={(text) => handleValueChange(item.key, text)}
+              textInputheight={50}
+              containerStyle={[
+                globalStyles.width100,
+                globalStyles.height50,
+                globalStyles.mB24,
+              ]}
+              bordercolor={colors['lightTheme'].dimGray}
+              labeltextColor={colors['lightTheme'].dimGray}
+              labelText={globalStyles.ttHovesMedium15.fontFamily}
+              prefixTextStyle={[
+                globalStyles.ttHovesMedium16,
+                { color: colors['lightTheme'].textPrimary },
+              ]}
+              textFontStyle={globalStyles.ttHovesMedium16}
+              keyboardType={item?.keyboardType || InputKeyboardType.EMAIL}
+              autofocus={false}
+            />
+          );
+      }
+    },
+    [
+      paymentDetails,
+      pickerState,
+      handleValueChange,
+      onDismissDateTime,
+      onConfirmDateTime,
+    ]
+  );
+
+  // Memoized renderPaymentFields
+  const renderPaymentFields = useMemo(() => {
+    const nonNarrationFields = defaultPaymentDetails.filter(
+      (field) => field.key !== PaymentFieldKeys.NARRATION
+    );
+
+    const paymentModeFields = selectedPaymentMode
+      ? paymentTypeFields[selectedPaymentMode] || []
+      : [];
+
+    const orderedFields = [
+      ...nonNarrationFields,
+      ...paymentModeFields,
+      ...defaultPaymentDetails.filter(
+        (field) => field.key === PaymentFieldKeys.NARRATION
+      ),
+    ];
+
+    return orderedFields.map((field, index) => (
+      <View key={`${field.key}-${index}`}>
+        {renderInputField(field, index)}
+      </View>
+    ));
+  }, [selectedPaymentMode, renderInputField]);
 
   return (
     <ScreenWrapper

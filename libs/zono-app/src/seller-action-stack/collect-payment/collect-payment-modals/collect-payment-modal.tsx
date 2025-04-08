@@ -1,12 +1,12 @@
 import React, { Ref } from 'react';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
-import { ThreadActionModal } from '../../threads-stack';
-import { Strings } from '../../constants';
-import { SVGS } from '../../assets';
+import { ThreadActionModal } from '../../../threads-stack';
+import { Strings } from '../../../constants';
+import { SVGS } from '../../../assets';
 import ImagePicker, { Options, Image } from 'react-native-image-crop-picker';
 import { ErrorVariants, dispatch, showToast } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
-import { CollectMediaItem } from '../../types';
+import { CollectMediaItem } from '../../../types';
 
 interface CollectPaymentModalProps {
   onClose: () => void;

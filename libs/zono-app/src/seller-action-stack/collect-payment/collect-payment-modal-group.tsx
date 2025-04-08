@@ -1,10 +1,10 @@
 import { Ref, forwardRef, useImperativeHandle, useRef, useState } from 'react';
 import { CollectMediaItem, CollectPaymentModalRef } from '../../types';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
-import { CollectPaymentModal } from './collect-payment-modal';
-import { PaymentFileAction } from './payment-file-action-modal';
-import { DeleteFileAction } from './delete-action-modal';
-import { ViewImageModal } from './view-image-modal';
+import { CollectPaymentModal } from './collect-payment-modals/collect-payment-modal';
+import { PaymentFileAction } from './collect-payment-modals/payment-file-action-modal';
+import { DeleteFileAction } from './collect-payment-modals/delete-action-modal';
+import { ViewImageModal } from './collect-payment-modals/view-image-modal';
 
 interface CollectPaymentModalGroupProps {
   handleUploadPic: (media: CollectMediaItem[]) => void;

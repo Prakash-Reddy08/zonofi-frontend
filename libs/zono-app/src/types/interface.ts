@@ -11,7 +11,7 @@ import {
   TreeFilterKeys,
   TrackEventType,
 } from '@zonofi/seller-rtk-store';
-import { UploadActionType } from './enum';
+import { InputKeyboardType, UploadActionType } from './enum';
 
 export interface AnimatedTextInputRef {
   getTextValue: () => string;
@@ -352,4 +352,27 @@ export interface CollectPaymentModalRef {
   deleteActionModal: () => void;
   closeDeleteActionModal: () => void;
   viewImageModal: (item: CollectMediaItem) => void;
+}
+
+export type PaymentDetailValue = string | number | undefined;
+export type PaymentDetailsState = Record<string, PaymentDetailValue>;
+
+export interface MediaState {
+  files: CollectMediaItem[];
+  error: string;
+}
+
+export interface MediaFileState {
+  selectedFile: CollectMediaItem | null;
+  isParse: boolean;
+  isParsingLoader: boolean;
+  isMenuSelection: boolean;
+}
+
+export interface PaymentFieldState {
+  key: string;
+  label: string;
+  type?: string;
+  prefix?: string;
+  keyboardType?: InputKeyboardType;
 }

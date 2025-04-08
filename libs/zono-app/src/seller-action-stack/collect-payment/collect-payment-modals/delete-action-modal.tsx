@@ -5,10 +5,10 @@ import {
   BottomSheetView,
   useBottomSheetDynamicSnapPoints,
 } from '@gorhom/bottom-sheet';
-import { BottomSheetModalWrapper, DualButtonRow, Text } from '../../common';
-import { colors, globalStyles } from '../../styles';
-import { ACTUAL_WIDTH, Strings } from '../../constants';
-import { SVGS } from '../../assets';
+import { BottomSheetModalWrapper, DualButtonRow, Text } from '../../../common';
+import { colors, globalStyles } from '../../../styles';
+import { ACTUAL_WIDTH, Strings } from '../../../constants';
+import { SVGS } from '../../../assets';
 
 interface DeleteFileActionProps {
   onCancel: () => void;

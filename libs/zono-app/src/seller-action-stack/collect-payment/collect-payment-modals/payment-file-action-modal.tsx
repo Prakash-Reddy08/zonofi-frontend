@@ -1,9 +1,9 @@
 import React, { Ref } from 'react';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
-import { ThreadActionModal } from '../../threads-stack';
-import { Strings } from '../../constants';
-import { SVGS } from '../../assets';
-import { colors } from '../../styles';
+import { ThreadActionModal } from '../../../threads-stack';
+import { Strings } from '../../../constants';
+import { SVGS } from '../../../assets';
+import { colors } from '../../../styles';
 
 interface PaymentFileActionProps {
   onClose: () => void;
