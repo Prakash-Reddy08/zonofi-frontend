@@ -46,7 +46,7 @@ export const defaultPaymentDetails = [
   },
 ];
 
-const commonFields = [
+export const commonFields = [
   {
     key: PaymentFieldKeys.PAYMENT_REFERENCE_CODE,
     label: Strings.PAYMENT_REFERENCE_CODE,
