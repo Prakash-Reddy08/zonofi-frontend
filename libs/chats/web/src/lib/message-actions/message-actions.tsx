@@ -1,6 +1,7 @@
 import React from 'react';
 import {
   EMOJI_LIST,
+  getValidUnifiedId,
   MessageActionProps,
   useManageReaction,
 } from '@zonofi/chats-common';
@@ -10,7 +11,6 @@ import { colors } from '@zonofi/common';
 import { ChatSVGS } from '@zonofi/chats-common';
 import EmojiPicker, { Emoji } from 'emoji-picker-react';
 import { useOuterClick } from '../helpers';
-import { useMessageReactions } from '../messages-reactions/message-reactions';
 
 interface MessageActionsWebProps extends MessageActionProps {
   actionsLoading: boolean;
@@ -47,7 +47,6 @@ export const MessageActions: React.FC<MessageActionsWebProps> = ({
     console.log(pickerContainerWidth);
   };
 
-  const { getValidUnifiedId } = useMessageReactions();
   const { handleReaction } = useManageReaction(envelope);
 
   const handleEmojiSelect = async (emojiObjectOrId: any) => {

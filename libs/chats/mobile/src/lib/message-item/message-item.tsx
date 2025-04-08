@@ -12,6 +12,7 @@ import { MessageTemplate } from '../message-template';
 import { conversationStyles } from '../styles';
 import { ChannelUpdateMessage } from './channel-update-message';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
+import { MessageReactions } from '../message-reactions';
 
 export const MessageItemView: React.FC<MessageItemProps> = ({
   envelope,
@@ -45,6 +46,7 @@ export const MessageItemView: React.FC<MessageItemProps> = ({
     msgType,
     text = '',
     msgTime,
+    reactions,
   } = useGetMessageData(envelope);
 
   if (deleted) return null;
@@ -54,34 +56,39 @@ export const MessageItemView: React.FC<MessageItemProps> = ({
   }
 
   return (
-    <Pressable
-      style={[
-        variant === 'sender'
-          ? conversationStyles.flexColumnAlEnd
-          : conversationStyles.flexColumnAlStart,
-        styles.root,
-      ]}
-      onLongPress={onLongPress}
-    >
-      <View style={[conversationStyles.flexRowAlEnd, styles[`${variant}Root`]]}>
-        {isIssue && <View style={[styles.issueMarker]} />}
-        {!isIssue && variant === 'receiver' && (
-          <Avatar
-            id={userId}
-            title={userName}
-            variant={avatarVariant as AvatarVariant}
-            size="mini"
+    <>
+      <Pressable
+        style={[
+          variant === 'sender'
+            ? conversationStyles.flexColumnAlEnd
+            : conversationStyles.flexColumnAlStart,
+          styles.root,
+        ]}
+        onLongPress={onLongPress}
+      >
+        <View
+          style={[conversationStyles.flexRowAlEnd, styles[`${variant}Root`]]}
+        >
+          {isIssue && <View style={[styles.issueMarker]} />}
+          {!isIssue && variant === 'receiver' && (
+            <Avatar
+              id={userId}
+              title={userName}
+              variant={avatarVariant as AvatarVariant}
+              size="mini"
+            />
+          )}
+          <MessageTemplate
+            envelope={envelope}
+            onLongPress={onLongPress}
+            scrollToItem={scrollToItem}
+            navigateToIssueThread={(id) =>
+              navigateToIssueThread(connectedThread?.threadId || '')
+            }
           />
-        )}
-        <MessageTemplate
-          envelope={envelope}
-          onLongPress={onLongPress}
-          scrollToItem={scrollToItem}
-          navigateToIssueThread={(id) =>
-            navigateToIssueThread(connectedThread?.threadId || '')
-          }
-        />
-      </View>
+        </View>
+        {reactions.length > 0 && <MessageReactions reactions={reactions} />}
+      </Pressable>
       {!isAppChannel && !isIssue && (
         <MessageActions
           ref={actionsModalRef}
@@ -91,7 +98,7 @@ export const MessageItemView: React.FC<MessageItemProps> = ({
           variant={variant}
         />
       )}
-    </Pressable>
+    </>
   );
 };
 

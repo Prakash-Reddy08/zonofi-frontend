@@ -161,3 +161,7 @@ export interface ChannelUpdateMessageProps {
   text: string;
   updateTime: string;
 }
+
+export interface MessageReactionProps {
+  reactions: ReactionList[];
+}

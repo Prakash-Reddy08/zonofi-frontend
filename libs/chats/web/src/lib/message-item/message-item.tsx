@@ -7,7 +7,6 @@ import {
   useGetMessageData,
   useGetTotalMessageCount,
   ChatSVGS,
-  ReactionList,
 } from '@zonofi/chats-common';
 import { MessageTemplate } from '../message-template';
 import { Avatar } from '../avatar';
@@ -61,12 +60,10 @@ export const MessageItemView: React.FC<MessageItemProps> = ({
     msgTime,
     timetoken,
     waGroup,
+    reactions,
   } = useGetMessageData(envelope);
 
-  showGroupMessages && console.log(envelope);
-
   const [emojiPickerShown, setEmojiPickerShown] = useState<boolean>(false);
-  const [reactionList, setReactionList] = useState<ReactionList[]>([]);
   const [loadMoreActionsClicked, setLoadMoreActionsClicked] =
     useState<boolean>(false);
   const [reactionSelected, setReactionSelected] = useState<
@@ -130,14 +127,7 @@ export const MessageItemView: React.FC<MessageItemProps> = ({
             className="group-thread-message-avatar"
           />
         )}
-        <div
-          className={
-            'chat-flexColumnAl-end'
-            // ACTIONS_VIEW_HEIGHT < (ref.current?.clientHeight || 0)
-            //   ? 'chat-flexRowAlStart'
-            //   : 'chat-flexRowAlEnd'
-          }
-        >
+        <div className={'chat-flexColumnAl-end'}>
           {!isAppChannel && !isIssue && (
             <MessageActions
               msgCardWidth={ref.current?.clientWidth || 0}
@@ -210,24 +200,22 @@ export const MessageItemView: React.FC<MessageItemProps> = ({
             )}
           </div>
         </div>
-        {/* {messageReactionsShown && ( */}
-        <div
-          className="message-item-reactions-container"
-          style={
-            variant === 'receiver'
-              ? { left: '33px', paddingLeft: '12px' }
-              : { right: 0, paddingRight: '12px' }
-          }
-        >
-          <MessagesReactions
-            envelope={envelope}
-            reactionList={reactionList}
-            setReactionList={setReactionList}
-            onReactionSelectCallback={handleReactionInfo}
-            reactionSelected={reactionSelected}
-          />
-        </div>
-        {/* )} */}
+        {reactions.length > 0 && (
+          <div
+            className="message-item-reactions-container"
+            style={
+              variant === 'receiver'
+                ? { left: '33px', paddingLeft: '12px' }
+                : { right: 0, paddingRight: '12px' }
+            }
+          >
+            <MessagesReactions
+              reactions={reactions}
+              onReactionSelectCallback={handleReactionInfo}
+              reactionSelected={reactionSelected}
+            />
+          </div>
+        )}
       </div>
     </div>
   );
