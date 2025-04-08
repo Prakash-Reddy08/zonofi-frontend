@@ -3,6 +3,7 @@ import {
   getWorkspace,
   ListErpUploadsStatus,
   useAppSelector,
+  useErpUploadBatchDetailsMutation,
   useLazyGetBulkImportDataQuery,
   useLazyGetuploadedFileDataQuery,
 } from '@zonofi/seller-rtk-store';
@@ -28,6 +29,8 @@ export const useErpOrderUploadBatchDetails = () => {
   const [pageSize, setPageSize] = useState(20);
   const [fetchRecordsAPI, fetchRecordsAPIResponse] =
     useLazyGetBulkImportDataQuery();
+  const [erpBatchDetailsAPI, erpBatchDetailsAPIResponse] =
+    useErpUploadBatchDetailsMutation();
   const columns = useReactTableCell(orderUploadBatchDetailsConfig);
   const onSetPageNo = (pageNumber: number) => {
     setPageNo(pageNumber);
@@ -172,15 +175,35 @@ export const useErpOrderUploadBatchDetails = () => {
     });
   };
   useEffect(() => {
-    fetchRecordsAPI({
-      uploadBatchId: batchId,
+    if (
+      erpBatchDetailsAPIResponse?.isSuccess &&
+      erpBatchDetailsAPIResponse?.data
+    ) {
+      const uploadBatchId = erpBatchDetailsAPIResponse?.data?.records?.find(
+        (i) => {
+          return i.entity === MasterEnum.CART_INBOUND;
+        }
+      )?.id;
+      fetchRecordsAPI({
+        uploadBatchId,
+        params: {
+          entity: MasterEnum.CART_INBOUND,
+          pageNo,
+          pageSize: pageSize,
+        },
+      });
+    }
+  }, [pageNo, erpBatchDetailsAPIResponse, pageSize]);
+
+  useEffect(() => {
+    erpBatchDetailsAPI({
+      erpBatchId: batchId,
       params: {
-        entity: MasterEnum.CART_INBOUND,
-        pageNo,
-        pageSize: pageSize,
+        pageNo: 1,
+        pageSize: 20,
       },
     });
-  }, [pageNo, pageSize]);
+  }, [batchId]);
 
   const getColumnData = () => {
     return fetchRecordsAPIResponse?.data?.records?.map((item, index) => {
@@ -227,5 +250,6 @@ export const useErpOrderUploadBatchDetails = () => {
     status,
     fileName,
     onDownload,
+    erpBatchDetailsAPIResponse,
   };
 };
