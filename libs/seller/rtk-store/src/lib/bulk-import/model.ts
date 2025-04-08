@@ -67,6 +67,7 @@ export interface BulkImportDataResponse {
   customerFirmName?: string[];
   transactionType?: string[];
   dateFilter?: string[];
+  tag?: string;
 }
 
 export interface BulkImportDataRecord {

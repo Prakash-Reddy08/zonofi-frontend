@@ -1,6 +1,7 @@
 import { AllInclusiveTable, CustomHeader, ThemeContext } from '@zonofi/shared';
+import { ZoButton } from '@zonofi/zo-components';
 import React, { useContext } from 'react';
-
+import './erp-order-list.scss';
 interface ErpOrderCustomersListProps {
   columns: any;
   fetchRecordsAPIResponse: any;
@@ -9,6 +10,8 @@ interface ErpOrderCustomersListProps {
   setPageNo: (val: number) => void;
   pageSize: number;
   onSelectPage: (val: number) => void;
+  onClick: () => void;
+  updateRecordAPIResponse: any;
 }
 export const ErpOrderCustomersList: React.FC<ErpOrderCustomersListProps> = ({
   columns,
@@ -18,10 +21,12 @@ export const ErpOrderCustomersList: React.FC<ErpOrderCustomersListProps> = ({
   setPageNo,
   pageSize,
   onSelectPage,
+  onClick,
+  updateRecordAPIResponse,
 }) => {
   const { theme } = useContext(ThemeContext);
   return (
-    <>
+    <div className="erp-order-list-container">
       <CustomHeader
         left={['heading']}
         right={['filter', 'break', 'pagination']}
@@ -49,7 +54,17 @@ export const ErpOrderCustomersList: React.FC<ErpOrderCustomersListProps> = ({
         columns={columns}
         data={getCustomersListData() || []}
         wrapperClassName="fixActionColumn"
+        tableContainerStyles={{ flex: 1 }}
       />
-    </>
+      <div className="erp-order-list-container-footer">
+        <ZoButton
+          label={'Create Bulk Order'}
+          variant={'primary'}
+          onClick={onClick}
+          disabled={updateRecordAPIResponse?.isLoading}
+          isLoading={updateRecordAPIResponse?.isLoading}
+        />
+      </div>
+    </div>
   );
 };

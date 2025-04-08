@@ -35,6 +35,8 @@ export const UploadOrderFlow = () => {
     fetchRecordsAPIResponse,
     ordersColumn,
     getOrderListData,
+    createBulkOrder,
+    updateRecordAPIResponse,
   } = useUploadOrderFlow();
   return (
     <div className="upload-order-flow">
@@ -86,6 +88,8 @@ export const UploadOrderFlow = () => {
             columns={ordersColumn}
             fetchRecordsAPIResponse={fetchRecordsAPIResponse}
             getCustomersListData={getOrderListData}
+            onClick={createBulkOrder}
+            updateRecordAPIResponse={updateRecordAPIResponse}
           />
         ) : null}
       </div>
