@@ -67,7 +67,6 @@ export interface BulkImportDataResponse {
   customerFirmName?: string[];
   transactionType?: string[];
   dateFilter?: string[];
-  tag?: string;
 }
 
 export interface BulkImportDataRecord {
@@ -258,6 +257,7 @@ export interface BulkImportDataRecord {
     customerName: string;
   }[];
   priceListCode: string;
+  tag?: string;
 }
 
 export interface ERPMappingSuggested {
