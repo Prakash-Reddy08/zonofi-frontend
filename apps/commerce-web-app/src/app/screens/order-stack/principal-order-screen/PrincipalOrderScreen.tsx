@@ -40,6 +40,8 @@ import {
   getSelectedFilterIds,
   ListInputItemOptions,
   useListErpUploadsMutation,
+  useLazyGetBulkImportsListQuery,
+  getWorkspace,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import {
@@ -79,11 +81,14 @@ export const PrincipalOrderScreen: React.FC = () => {
   const location = useLocation();
   const searchTerm = useAppSelector(getSearchKey);
   const searchActive = useAppSelector(getSearchActive);
-
+  const workspaceDetails = useAppSelector(getWorkspace);
+  const companyCode = workspaceDetails?.code;
   const [fetch, response] = useListOrdersMutation();
   const [fetchSearch, responseSearch] = useListOrdersMutation();
-  const [listErpUploadsAPI, listErpUploadsAPIResponse] =
-    useListErpUploadsMutation();
+  //   const [listErpUploadsAPI, listErpUploadsAPIResponse] =
+  //       useListErpUploadsMutation();
+  const [getBulkImports, importsResponse] = useLazyGetBulkImportsListQuery();
+
   const [filteredData, setFilteredData] = useState<PoFile[] | OrderData[]>([]);
   const [fetchOrderFilters] = useOrdersFiltersMutation();
 
@@ -317,12 +322,10 @@ export const PrincipalOrderScreen: React.FC = () => {
   };
 
   const getErpUploads = () => {
-    listErpUploadsAPI({
-      workspaceId: selectedPrincipal.sellerId,
-      params: {
-        pageNo: pageNo,
-        pageSize: pageSize,
-      },
+    getBulkImports({
+      companyCode: companyCode,
+      pageNo: pageNo,
+      pageSize: pageSize,
       body: {
         entity: 'CART_INBOUND',
         includeCustomerCount: true,
@@ -639,7 +642,7 @@ export const PrincipalOrderScreen: React.FC = () => {
           {selectedTab !== 3 && <AppliedSmartFilterView />}
         </View>
         <View style={{ zIndex: -1, flex: 1 }}>
-          {response?.isLoading || listErpUploadsAPIResponse?.isLoading ? (
+          {response?.isLoading || importsResponse?.isLoading ? (
             <TableSkeleton columnCount={5} />
           ) : !_.isEmpty(response?.data?.order) ? (
             <OrdersList
@@ -655,7 +658,7 @@ export const PrincipalOrderScreen: React.FC = () => {
                 onNavigate(poFileId, customerId, id, importSource);
               }}
               selectedTab={selectedTab}
-              listErpOrdersData={listErpUploadsAPIResponse?.data}
+              bulkImportsResponse={importsResponse?.data}
             />
           ) : (
             <EmptyView
