@@ -66,6 +66,7 @@ import Icon from 'react-native-easy-icon';
 import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder';
 import LinearGradient from 'react-native-linear-gradient';
 import { UploadToS3 } from '@zonofi/common';
+import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
 
 export const CollectPaymentScreen: FC<
   SellerActionStackNavProps<'CollectPaymentScreen'>
@@ -86,6 +87,7 @@ export const CollectPaymentScreen: FC<
 
   // Refs
   const collectPaymentModalRef = useRef<CollectPaymentModalRef>(null);
+  const scrollViewRef = useRef<KeyboardAwareScrollView>(null);
 
   // State
   const [moreOptionsOpen, setMoreOptionsOpen] = useState<boolean>(false);
@@ -657,6 +659,7 @@ export const CollectPaymentScreen: FC<
         ]}
         showsVerticalScrollIndicator={false}
         style={[globalStyles.flex1]}
+        keyboardShouldPersistTaps={'handled'}
       >
         {/* Upload Receipt Section */}
         <View>
@@ -861,7 +864,12 @@ export const CollectPaymentScreen: FC<
           onPress={onUploadPaymentPress}
           text={Strings.UPLOAD_PAYMENT}
           gradientColor={Object.values(colors['lightTheme'].secondaryGradient)}
-          disabled={false}
+          disabled={
+            !paymentDetails?.amountPaid ||
+            !paymentDetails?.paymentDate ||
+            !paymentDetails?.paymentMode ||
+            !paymentDetails?.paymentRefCode
+          }
           isLoading={paymentState.uploadPaymentLoader}
         />
       </View>
