@@ -66,6 +66,12 @@ import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder';
 import LinearGradient from 'react-native-linear-gradient';
 import { UploadToS3 } from '@zonofi/common';
 
+interface PaymentState {
+  selectedPaymentMode: PaymentModeType | null;
+  paymentType: string;
+  uploadPaymentLoader: boolean;
+}
+
 export const CollectPaymentScreen: FC<
   SellerActionStackNavProps<'CollectPaymentScreen'>
 > = ({ navigation, route }) => {
@@ -103,11 +109,11 @@ export const CollectPaymentScreen: FC<
     isMenuSelection: false,
   });
   const [paymentDetails, setPaymentDetails] = useState<PaymentDetailsState>({});
-  const [selectedPaymentMode, setSelectedPaymentMode] =
-    useState<PaymentModeType | null>(null);
-  const [paymentType, setPaymentType] = useState<string>('');
-  const [uploadPaymentLoader, setUploadPaymentLoader] =
-    useState<boolean>(false);
+  const [paymentState, setPaymentState] = useState<PaymentState>({
+    selectedPaymentMode: null,
+    paymentType: '',
+    uploadPaymentLoader: false,
+  });
 
   const [createPaymentTransaction, createPaymentTransactionResponse] =
     useCreatePaymentTransactionMutation();
@@ -127,7 +133,7 @@ export const CollectPaymentScreen: FC<
     ) {
       uploadPaymentDocuments(createPaymentTransactionResponse.data?.inviteId);
     } else if (createPaymentTransactionResponse.isError) {
-      setUploadPaymentLoader(false);
+      setPaymentState((prev) => ({ ...prev, uploadPaymentLoader: false }));
 
       dispatch(
         showToast({
@@ -161,10 +167,10 @@ export const CollectPaymentScreen: FC<
         .then((res) => {
           //@ts-ignore
           navigation.navigate(ZONOAPPROUTES.CONVERSATION_SCREEN);
-          setUploadPaymentLoader(false);
+          setPaymentState((prev) => ({ ...prev, uploadPaymentLoader: false }));
         })
         .finally(() => {
-          setUploadPaymentLoader(false);
+          setPaymentState((prev) => ({ ...prev, uploadPaymentLoader: false }));
         });
     }
   };
@@ -201,8 +207,11 @@ export const CollectPaymentScreen: FC<
         (key) => key === res.paymentMode.toUpperCase()
       ) as keyof typeof PaymentModeType;
       const mode = PaymentModeType[modeKey];
-      setSelectedPaymentMode(mode as PaymentModeType);
-      setPaymentType(res.paymentType);
+      setPaymentState((prev) => ({
+        ...prev,
+        selectedPaymentMode: mode as PaymentModeType,
+        paymentType: res.paymentType,
+      }));
 
       const allFields = [
         ...defaultPaymentDetails,
@@ -297,7 +306,10 @@ export const CollectPaymentScreen: FC<
       }));
 
       if (fieldName === PaymentFieldKeys.PAYMENT_MODE) {
-        setSelectedPaymentMode(value as PaymentModeType);
+        setPaymentState((prev) => ({
+          ...prev,
+          selectedPaymentMode: value as PaymentModeType,
+        }));
       }
     },
     []
@@ -436,7 +448,7 @@ export const CollectPaymentScreen: FC<
       bankName: sanitizeValue(paymentDetails?.bankName),
       bankAccountNumber: sanitizeValue(paymentDetails?.bankAccountNumber),
       upiId: sanitizeValue(paymentDetails?.upiId),
-      paymentType: paymentType === 'ONLINE' ? 'ONLN' : 'OFLN',
+      paymentType: paymentState.paymentType === 'ONLINE' ? 'ONLN' : 'OFLN',
       doctype: 'PYMNT',
     };
 
@@ -457,7 +469,7 @@ export const CollectPaymentScreen: FC<
     ) {
       errors.push(
         `${
-          selectedPaymentMode === Strings.UPI
+          paymentState.selectedPaymentMode === Strings.UPI
             ? Strings.UTR_NO
             : Strings.PAYMENT_REFERENCE_CODE
         } is required`
@@ -484,7 +496,7 @@ export const CollectPaymentScreen: FC<
       validationToast(validationErrors);
       return;
     } else {
-      setUploadPaymentLoader(true);
+      setPaymentState((prev) => ({ ...prev, uploadPaymentLoader: true }));
       const payload = createPaymentPayload();
       await createPaymentTransaction(payload);
     }
@@ -604,8 +616,8 @@ export const CollectPaymentScreen: FC<
       (field) => field.key !== PaymentFieldKeys.NARRATION
     );
 
-    const paymentModeFields = selectedPaymentMode
-      ? paymentTypeFields[selectedPaymentMode] || []
+    const paymentModeFields = paymentState.selectedPaymentMode
+      ? paymentTypeFields[paymentState.selectedPaymentMode] || []
       : [];
 
     const orderedFields = [
@@ -621,7 +633,7 @@ export const CollectPaymentScreen: FC<
         {renderInputField(field, index)}
       </View>
     ));
-  }, [selectedPaymentMode, renderInputField]);
+  }, [paymentState.selectedPaymentMode, renderInputField]);
 
   return (
     <ScreenWrapper
@@ -855,7 +867,7 @@ export const CollectPaymentScreen: FC<
           text={Strings.UPLOAD_PAYMENT}
           gradientColor={Object.values(colors['lightTheme'].secondaryGradient)}
           disabled={false}
-          isLoading={uploadPaymentLoader}
+          isLoading={paymentState.uploadPaymentLoader}
         />
       </View>
 
