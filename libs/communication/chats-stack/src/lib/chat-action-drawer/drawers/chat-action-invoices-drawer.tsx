@@ -279,7 +279,7 @@ export const ChatActionInvoicesDrawer: React.FC<ChatActionDrawerProps> = ({
                   setPageSize: onSelectPage,
                   pageSize: pageSize,
                 }}
-                extraJSXElements={[renderUploadInvoice()]}
+                // extraJSXElements={[renderUploadInvoice()]}
               />
             </div>
             {invoiceListAPIResponse?.isFetching ? (
