@@ -97,7 +97,7 @@ export const CreateProductDropdown: React.FC<CreateProductDropdownProps> = ({
             <Button
               variant="outlined"
               startIcon={<AddCircleOutlineIcon />} // MUI Icon
-              className='product-button'
+              className="product-button"
               sx={{
                 // borderColor: '#78c4ef',
                 color: '#33A7E8',
@@ -389,7 +389,7 @@ export const CreateProductDropdown: React.FC<CreateProductDropdownProps> = ({
                       <View style={{ marginLeft: -3 }}>
                         <CustomSvg
                           //@ts-ignore
-                          svg={SVGS.DeleteNewIcon}
+                          svg={SVGS.DeleteNewIconComponent}
                           colors={{
                             fill: '#DD360C',
                           }}
