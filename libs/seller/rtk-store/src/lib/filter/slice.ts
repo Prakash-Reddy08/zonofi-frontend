@@ -157,7 +157,7 @@ const initialState: FiltersState = {
     cfaList: [],
     divisionList: [],
     issueThreadTransaction: [],
-    filteredChannels: [],
+    filteredChannels: null,
   },
   recentSearches: {
     products: [],
