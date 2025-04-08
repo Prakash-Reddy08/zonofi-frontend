@@ -14,8 +14,10 @@ import {
   updateWaGroupMessageData,
 } from '@zonofi/seller-rtk-store';
 import {
+  ActionData,
   ChatActionType,
   MessageActionType,
+  MessageActionValue,
   MessageEnvelope,
   MessageType,
   OrderMessage,
@@ -25,18 +27,24 @@ import {
   theme,
   titleTruncate,
 } from '@zonofi/common';
-import { camelCase, isPlainObject, isUndefined, startCase } from 'lodash';
+import {
+  camelCase,
+  isEmpty,
+  isPlainObject,
+  isUndefined,
+  startCase,
+} from 'lodash';
 import { useGetTemplateFromData } from './get-template';
 import {
   getCampaignStatus,
   getMessageActionsData,
+  getValidUnifiedId,
   isOwnMessage,
 } from '../functions';
 import { useGetMessageActionsMap } from './get-message-actions';
-import { MessageActionKeys, MessageVariant } from '../components';
+import { MessageActionKeys, MessageVariant, ReactionList } from '../components';
 import { useGetCurrentChannelData } from './get-current-channel-data';
 import { useEffect, useRef } from 'react';
-// import { useSetMessageStatus } from './set-message-status';
 import { TemplateKeys, ThreadInfo } from '../types';
 
 const getMessageVariant = (
@@ -59,15 +67,7 @@ const getUserNameColor = (title: string) => {
   return color;
 };
 
-const getThreadInfo = (
-  threadsActions: Record<
-    string,
-    {
-      uuid?: string;
-      actionTimetoken?: string | number;
-    }[]
-  >
-): ThreadInfo => {
+const getThreadInfo = (threadsActions: MessageActionValue): ThreadInfo => {
   const allIssues = getAllIssueThreads(store.getState());
   const threadDetails = Object.entries(threadsActions || {})?.[0];
   const threadId = threadDetails?.[0];
@@ -78,6 +78,52 @@ const getThreadInfo = (
     return { threadId, timetoken, latestMessageTimeToken };
   }
   return undefined;
+};
+
+const processReactions = (reaction: MessageActionValue): ReactionList[] => {
+  if (isEmpty(reaction)) {
+    return [];
+  }
+
+  // Create maps for tracking user reactions and counts
+  const reactionMap = new Map<string, number>();
+  const userReactionMap = new Map<string, string>();
+
+  // Process all reactions to get latest reaction per user
+  Object.entries(reaction).forEach(([emoji, reactions]) => {
+    const unifiedEmoji = getValidUnifiedId(emoji);
+
+    // Get all reactions for this emoji, sorted by timestamp
+    const sortedReactions = reactions
+      .slice()
+      .sort(
+        (a: ActionData, b: ActionData) =>
+          Number(b.actionTimetoken) - Number(a.actionTimetoken)
+      );
+
+    // Store only the latest reaction per user
+    sortedReactions.forEach(({ uuid, actionTimetoken }) => {
+      const existingReaction = userReactionMap.get(uuid);
+
+      // Only update if this is a new reaction or a more recent one
+      if (
+        (!existingReaction ||
+          Number(actionTimetoken) > Number(existingReaction.split('|')[1])) &&
+        unifiedEmoji?.length !== 0
+      ) {
+        userReactionMap.set(uuid, `${unifiedEmoji}|${actionTimetoken}`);
+      }
+    });
+  });
+
+  // Count reactions from the user reaction map
+  userReactionMap.forEach((value) => {
+    const emoji = value.split('|')[0];
+    reactionMap.set(emoji, (reactionMap.get(emoji) || 0) + 1);
+  });
+
+  // Convert map to array format and return
+  return Array.from(reactionMap, ([emoji, count]) => ({ emoji, count }));
 };
 
 interface TextActionButtons {
@@ -153,7 +199,7 @@ export const useGetMessageData = (envelope: MessageEnvelope) => {
   const type =
     (msgType === MessageType.TYPEBOT ? intent : msgType) || MessageType.TEXT;
 
-  const { customerId, channelId } = useGetCurrentChannelData();
+  const { customerId } = useGetCurrentChannelData();
   const channelMessagesSelector = getChannelMessages(channel);
   const messages = channelMessagesSelector(store.getState());
   const repliedForMessage = messages?.find(
@@ -190,6 +236,8 @@ export const useGetMessageData = (envelope: MessageEnvelope) => {
   const { template, buttons } = useGetTemplateFromData(envelope);
   // console.log(timetoken, template, buttons);
   const deleted = !!Object.keys(actions?.['deleted'] || {}).length;
+  const reactions = actions?.['reaction'] || {};
+  const reactionList = processReactions(reactions);
 
   const statusActions = actions?.['status'] || {};
   const delivered =
@@ -396,5 +444,6 @@ export const useGetMessageData = (envelope: MessageEnvelope) => {
     getLastActionTimetokenForSubTag,
     getLatestActionTimetokenForTag,
     updateLastActionTimetoken,
+    reactions: reactionList,
   };
 };

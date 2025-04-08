@@ -14,5 +14,18 @@ export const getEmojiFromUnicode = (emojiId: string) => {
 export const getUnicodeFromEmoji = (emoji: string) => {
   return Array.from(emoji)
     .map((char) => char.codePointAt(0)?.toString(16))
+    .filter(Boolean)
     .join('-');
+};
+
+const isUnifiedId = (id: string) => /^[a-f0-9-]+$/.test(id); // Allow '-' for multi-codepoint emojis
+
+const isValidUnifiedId = (unifiedId: string) => isNaN(Number(unifiedId));
+
+export const getValidUnifiedId = (emojiId: string) => {
+  return isUnifiedId(emojiId) && isValidUnifiedId(emojiId)
+    ? emojiId
+    : isValidUnifiedId(getUnicodeFromEmoji(emojiId))
+    ? getUnicodeFromEmoji(emojiId)
+    : '';
 };
