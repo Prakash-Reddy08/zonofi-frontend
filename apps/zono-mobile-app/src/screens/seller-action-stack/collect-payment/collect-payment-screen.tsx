@@ -6,7 +6,7 @@ import React, {
   useRef,
   useState,
 } from 'react';
-import { ScrollView, TouchableOpacity, View } from 'react-native';
+import { TouchableOpacity, View } from 'react-native';
 import {
   SVGS,
   Text,
@@ -266,7 +266,6 @@ export const CollectPaymentScreen: FC<
     }));
   };
 
-  // Memoized values
   const moreOptionActionItems: MoreOptionToolTipItem[] = useMemo(
     () => [
       {
@@ -278,7 +277,6 @@ export const CollectPaymentScreen: FC<
     []
   );
 
-  // Handlers
   const onBackPress = () => {
     navigation.canGoBack() && navigation.goBack();
   };
@@ -327,7 +325,6 @@ export const CollectPaymentScreen: FC<
         };
       });
     }
-
     collectPaymentModalRef.current?.closeUploadModal();
   }, []);
 
@@ -607,7 +604,6 @@ export const CollectPaymentScreen: FC<
     ]
   );
 
-  // Memoized renderPaymentFields
   const renderPaymentFields = useMemo(() => {
     const nonNarrationFields = defaultPaymentDetails.filter(
       (field) => field.key !== PaymentFieldKeys.NARRATION
@@ -650,16 +646,15 @@ export const CollectPaymentScreen: FC<
       />
       <Divider style={{ backgroundColor: colors['lightTheme'].mistGray }} />
 
-      {/* Main Content */}
-      <ScrollView
-        contentContainerStyle={[
-          globalStyles.pT16,
-          globalStyles.pH16,
-          globalStyles.pB80,
-        ]}
+      {/* Main Content  */}
+      <KeyboardAwareScrollView
+        ref={scrollViewRef}
+        contentContainerStyle={[globalStyles.pT16, globalStyles.pH16]}
         showsVerticalScrollIndicator={false}
-        style={[globalStyles.flex1]}
         keyboardShouldPersistTaps={'handled'}
+        enableOnAndroid={true}
+        extraScrollHeight={200}
+        enableAutomaticScroll={true}
       >
         {/* Upload Receipt Section */}
         <View>
@@ -804,7 +799,7 @@ export const CollectPaymentScreen: FC<
         </View>
 
         {/* Payment Details Section */}
-        <View style={[globalStyles.mT24]}>
+        <View style={[globalStyles.mT24, globalStyles.pB100]}>
           <Text
             style={[
               globalStyles.ttHovesDemiBold10,
@@ -834,22 +829,24 @@ export const CollectPaymentScreen: FC<
               { backgroundColor: colors['lightTheme'].white },
             ]}
           >
-            {mediaFileState.isParsingLoader
-              ? Array(5)
-                  .fill(0)
-                  .map((_, index) => (
-                    <ShimmerView
-                      key={index}
-                      height={ACTUAL_HEIGHT * 0.07}
-                      width={ACTUAL_WIDTH * 0.84}
-                      visible={false}
-                      shimmerStyle={[globalStyles.borderRd8, globalStyles.mB14]}
-                    />
-                  ))
-              : renderPaymentFields}
+            {mediaFileState.isParsingLoader ? (
+              Array(5)
+                .fill(0)
+                .map((_, index) => (
+                  <ShimmerView
+                    key={index}
+                    height={ACTUAL_HEIGHT * 0.07}
+                    width={ACTUAL_WIDTH * 0.84}
+                    visible={false}
+                    shimmerStyle={[globalStyles.borderRd8, globalStyles.mB14]}
+                  />
+                ))
+            ) : (
+              <View>{renderPaymentFields}</View>
+            )}
           </View>
         </View>
-      </ScrollView>
+      </KeyboardAwareScrollView>
 
       {/* Footer Button */}
       <View
