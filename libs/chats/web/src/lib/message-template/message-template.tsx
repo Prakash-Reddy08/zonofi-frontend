@@ -43,7 +43,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { ApplyTagPopover } from './apply-tag-popover';
 import { ChevronRight } from 'lucide-react';
-import { MessageTag } from './message-tag';
+import { MessageLabel } from './message-label';
 
 const MessageTemplateView = forwardRef(
   (props: MessageTemplateProps, ref: Ref<HTMLDivElement>) => {
@@ -77,7 +77,7 @@ const MessageTemplateView = forwardRef(
       template,
       isForwarded,
       repliedForMessage,
-      tag,
+      label,
       msgId,
       actionButton,
       connectedThread,
@@ -467,7 +467,7 @@ const MessageTemplateView = forwardRef(
             showGroupMessages={showGroupMessages}
           />
         )}
-        <MessageTag text={tag} />
+        <MessageLabel text={label} />
         {renderedComponents}
         <span
           className="chat-flexRowAlCenter message-footer comms-font-size-mini"

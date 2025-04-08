@@ -19,7 +19,7 @@ import { conversationStyles } from '../styles';
 import { ImageView } from './image-view';
 import { DocumentView } from './document-view';
 import { ReplyView } from './reply-view';
-import { MessageTag } from './message-tag';
+import { MessageLabel } from './message-label';
 import { MessageBody } from './message-body';
 import { isUndefined } from 'lodash';
 import { Divider } from 'react-native-paper';
@@ -54,7 +54,7 @@ const MessageTemplateView: React.FC<MessageTemplateNativeProps> = ({
     isForwarded,
     connectedThread,
     repliedForMessage,
-    tag,
+    label,
     actionButton,
     bannerData,
     failedToSend,
@@ -109,7 +109,7 @@ const MessageTemplateView: React.FC<MessageTemplateNativeProps> = ({
         {repliedForMessage && (
           <ReplyView envelope={repliedForMessage} scrollToItem={scrollToItem} />
         )}
-        <MessageTag text={tag} />
+        <MessageLabel text={label} />
         <View style={{ paddingVertical: 4 }}>{renderedComponents}</View>
         {actionButton && (
           <TouchableOpacity
@@ -161,25 +161,6 @@ const MessageTemplateView: React.FC<MessageTemplateNativeProps> = ({
           </View>
         )}
         <View style={[conversationStyles.flexRowAlCenter]}>
-          {/* {variant === 'sender' && (
-            <>
-              <ChatSVGS.Eye
-                // @ts-ignore
-                height={6}
-                width={12}
-                color={theme.text.secondary}
-              />
-              <Text style={[chatStyles.fontRegular10Secondary]}>
-                {`${seen}/${delivered}`}
-              </Text>
-              <Icon
-                name="dot-single"
-                type="entypo"
-                size={12}
-                color={theme.text.secondary}
-              />
-            </>
-          )} */}
           <Text style={[chatStyles.fontRegular10Secondary]}>{msgTime}</Text>
           {variant === 'receiver' && (
             <Text style={[chatStyles.fontRegular10Secondary]}>

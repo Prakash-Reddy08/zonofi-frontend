@@ -267,18 +267,18 @@ export const useGetMessageData = (envelope: MessageEnvelope) => {
     ? 'receiver'
     : getMessageVariant(sId || uuid || publisher, channel);
 
-  let tag = '';
+  let label = '';
 
   if (
     type === MessageType.ORDER &&
     (data as OrderMessage)?.userType === 'Sales'
   ) {
-    tag = `Order Created By ${userName} - Sales Rep`;
+    label = `Order Created By ${userName} - Sales Rep`;
   } else if (
     type === MessageType.PAYMENT &&
     (data as PaymentMessage)?.userType === 'Sales'
   ) {
-    tag = `Payment Collected By ${userName} - Sales Rep`;
+    label = `Payment Collected By ${userName} - Sales Rep`;
   }
 
   const onButtonPress = (type: string) => {
@@ -426,7 +426,7 @@ export const useGetMessageData = (envelope: MessageEnvelope) => {
     msgId,
     repliedForMessage,
     repliedForMessageData,
-    tag,
+    label,
     actionButton: isWhatsapp
       ? TextActions?.[acceptCustomer ? 'acceptCustomer' : type]
       : undefined,
