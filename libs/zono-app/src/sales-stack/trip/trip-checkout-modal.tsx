@@ -3,17 +3,14 @@ import { CheckoutModalType } from '../../types';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { Strings } from '../../constants';
 import {
-  CustomerVisitStatus,
   dispatch,
   ErrorVariants,
-  getCheckinCustomer,
   getCurrentTrip,
   getSelectedPrincipalAccount,
   getUserData,
   getWorkspaceId,
   showToast,
-  updateCurrentTrip,
-  updateTodayVisitedCustomers,
+  updateOngoingTrip,
   useAppSelector,
   useTripCheckoutMutation,
 } from '@zonofi/seller-rtk-store';
@@ -32,31 +29,29 @@ export const TripCheckoutModal = React.forwardRef<BottomSheetModal, Props>(
     const workspaceId = useAppSelector(getWorkspaceId);
     const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
     const teamMemberId = useAppSelector(getUserData)?.inviteId;
-    const checkinCustomer = useAppSelector(getCheckinCustomer);
-    const currentTrip = useAppSelector(getCurrentTrip);
+    const tripDetails = useAppSelector(getCurrentTrip);
+    const visitId = tripDetails?.visitId;
+    const customerId = tripDetails?.activeCustomer?.id;
 
     const onCheckout = () => {
-      checkout({
-        params: {
-          sellerWorkspaceId: workspaceId,
-        },
-        body: {
-          teamMemberId: teamMemberId || '',
-          customer_Id: checkinCustomer?.id || '',
-          visitId: currentTrip.visitId!,
-        },
-      });
+      if (visitId) {
+        checkout({
+          params: {
+            sellerWorkspaceId: workspaceId,
+          },
+          body: {
+            teamMemberId: teamMemberId || '',
+            customer_Id: customerId || '',
+            visitId: visitId,
+          },
+        });
+      }
     };
 
     React.useEffect(() => {
       if (checkoutResponse.isSuccess) {
-        onSuccess();
-        dispatch(updateCurrentTrip({ visitId: '' }));
         dispatch(
-          updateTodayVisitedCustomers({
-            customerId: selectedPrincipal?.inviteId || '',
-            visitStatus: CustomerVisitStatus.CHECKED_OUT,
-          })
+          updateOngoingTrip({ visitId: null, activeCustomer: undefined })
         );
         dispatch(
           showToast({
@@ -66,6 +61,7 @@ export const TripCheckoutModal = React.forwardRef<BottomSheetModal, Props>(
             type: ErrorVariants.SUCCESS,
           })
         );
+        setTimeout(onSuccess, 1000);
       }
       if (checkoutResponse.isError) {
         dispatch(

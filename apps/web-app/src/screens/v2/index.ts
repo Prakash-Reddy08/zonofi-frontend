@@ -6,3 +6,4 @@ export * from './error-screen/error-screen';
 export * from './reorder-screen/reorder-screen';
 export * from './unauthorized-screen/unauthorized-screee';
 export * from './order-successfull/order-successfull';
+export * from './embedded-signup-screen/embedded-signup-screen';

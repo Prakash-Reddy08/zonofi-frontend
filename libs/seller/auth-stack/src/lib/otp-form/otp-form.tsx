@@ -217,27 +217,27 @@ export const OtpForm: React.FC<OtpFormProps> = ({
             }
           });
 
-        getCatalogueConfigDetails({
-          workspaceId: verifyUserResponse?.data?.workspaceId ?? '',
-          module: ConfigModule.CATALOGUE,
-          rollback: false,
-        })
-          ?.unwrap()
-          ?.then((res) => {
-            const isCatelogueViewIncludes = Object.keys(
-              res?.config ?? {}
-            )?.includes('catalogueView');
-            if (!isCatelogueViewIncludes) {
-              createConfigSettings({
-                config: {
-                  catalogueView: CatalogueView.ListView,
-                },
-                module: ConfigModule.CATALOGUE,
-                hierarchy: Hierarchy.WORKSPACE,
-                workspaceId: verifyUserResponse?.data?.workspaceId ?? '',
-              });
-            }
-          });
+        // getCatalogueConfigDetails({
+        //   workspaceId: verifyUserResponse?.data?.workspaceId ?? '',
+        //   module: ConfigModule.CATALOGUE,
+        //   rollback: false,
+        // })
+        //   ?.unwrap()
+        //   ?.then((res) => {
+        //     const isCatelogueViewIncludes = Object.keys(
+        //       res?.config ?? {}
+        //     )?.includes('catalogueView');
+        //     if (!isCatelogueViewIncludes) {
+        //       createConfigSettings({
+        //         config: {
+        //           catalogueView: CatalogueView.ListView,
+        //         },
+        //         module: ConfigModule.CATALOGUE,
+        //         hierarchy: Hierarchy.WORKSPACE,
+        //         workspaceId: verifyUserResponse?.data?.workspaceId ?? '',
+        //       });
+        //     }
+        //   });
 
         if (mfaStatus) {
           // MFA is enabled, second channel not added, go to add channel

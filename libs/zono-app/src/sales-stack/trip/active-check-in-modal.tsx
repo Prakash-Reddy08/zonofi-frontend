@@ -4,19 +4,31 @@ import { TripConfirmModalWrapper } from './trip-confirm-modal-wrapper';
 import { useNavigation } from '@react-navigation/native';
 import { useGetChannelDetails } from '@zonofi/chats-common';
 import { Strings, ZONOAPPROUTES } from '../../constants';
-import { useAppSelector, getCheckinCustomer } from '@zonofi/seller-rtk-store';
+import {
+  useAppSelector,
+  getCurrentChannel,
+  getActiveVisitCustomer,
+  updateIsFirstTimeHome,
+  dispatch,
+  getIsFirstTimeHome,
+} from '@zonofi/seller-rtk-store';
 
-interface ActiveCheckInModalProps {}
+interface ActiveCheckInModalProps {
+  variant: 'home' | 'threads';
+}
 
 export const ActiveCheckInModal = forwardRef(
-  (props: ActiveCheckInModalProps, ref: Ref<BottomSheetModal>) => {
+  ({ variant }: ActiveCheckInModalProps, ref: Ref<BottomSheetModal>) => {
     const navigation = useNavigation();
-    const checkinCustomer = useAppSelector(getCheckinCustomer);
+    const checkinCustomer = useAppSelector(getActiveVisitCustomer);
+    const currentChannel = useAppSelector(getCurrentChannel);
+    const isFirstTimeHome = useAppSelector(getIsFirstTimeHome);
 
     const { getChannelDetailsByCustomer, channelDetailsIsLoading } =
       useGetChannelDetails({
-        onSuccess: (data) => {
+        onSuccess: () => {
           ref?.current?.dismiss();
+          dispatch(updateIsFirstTimeHome(false));
           // @ts-ignore
           navigation.navigate(ZONOAPPROUTES.THREADS_STACK, {
             screen: ZONOAPPROUTES.CONVERSATION_SCREEN,
@@ -29,15 +41,32 @@ export const ActiveCheckInModal = forwardRef(
         getChannelDetailsByCustomer(checkinCustomer?.id, 'C');
     };
 
+    const onPanClose = () => {
+      dispatch(updateIsFirstTimeHome(false));
+    };
+
     return (
       <TripConfirmModalWrapper
         ref={ref}
         onButtonPress={onButtonPress}
-        buttonText={'Continue'}
-        confirmationText={Strings.ACTIVE_CHECKIN_PROMPT_X.replace(
-          'X',
-          checkinCustomer?.name || 'current customer'
-        )}
+        buttonText={Strings.CONTINUE}
+        confirmationText={
+          variant === 'home'
+            ? isFirstTimeHome
+              ? Strings.COMPLETE_TRIP_CHECKOUT_AT_X.replace(
+                  'X',
+                  checkinCustomer?.name || 'current customer'
+                )
+              : Strings.CHECKOUT_BEFORE_CLOCKOUT_PROMPT_X.replace(
+                  'X',
+                  checkinCustomer?.name || 'current customer'
+                )
+            : Strings.CHECKOUT_BEFORE_CHECKIN_PROMPT_X_Y.replace(
+                'Y',
+                `${currentChannel?.channelName || 'this customer'}`
+              ).replace('X', `${checkinCustomer?.name || 'previous customer'}`)
+        }
+        onPanClose={onPanClose}
         isLoading={channelDetailsIsLoading}
       />
     );

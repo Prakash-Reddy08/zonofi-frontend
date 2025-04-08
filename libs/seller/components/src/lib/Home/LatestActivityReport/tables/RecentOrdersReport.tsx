@@ -1,7 +1,7 @@
 import {
   AllInclusiveTable,
   ChartSkeleton,
-  SelectedReportDate,
+  SelectedDateRange,
   ThemeContext,
 } from '@zonofi/shared';
 import { useNavigate } from 'react-router-dom';
@@ -25,7 +25,7 @@ import { OrderStatusTags, getOrderStatusText } from '@zonofi/commerce-common';
 import { getFormattedAmount } from '@zonofi/common';
 import moment from 'moment';
 interface recentOrdersReport {
-  selectedDate: SelectedReportDate;
+  selectedDate: SelectedDateRange;
 }
 
 export const RecentOrdersReport: React.FC<recentOrdersReport> = ({
@@ -141,20 +141,20 @@ export const RecentOrdersReport: React.FC<recentOrdersReport> = ({
       fetchRecentOrders({
         sellerWorkspaceId: workspaceId,
         cfaId: cfaId,
-        startDate: moment(selectedDate?.dateTime?.startDate)
+        startDate: moment(selectedDate?.range().startDate)
           .format('YYYY-MM-DD')
           .toString(),
-        endDate: moment(selectedDate?.dateTime?.endDate)
+        endDate: moment(selectedDate?.range().endDate)
           .format('YYYY-MM-DD')
           .toString(),
       });
     } else {
       fetchRecentOrders({
         sellerWorkspaceId: workspaceId,
-        startDate: moment(selectedDate?.dateTime?.startDate)
+        startDate: moment(selectedDate?.range().startDate)
           .format('YYYY-MM-DD')
           .toString(),
-        endDate: moment(selectedDate?.dateTime?.endDate)
+        endDate: moment(selectedDate?.range().endDate)
           .format('YYYY-MM-DD')
           .toString(),
       });

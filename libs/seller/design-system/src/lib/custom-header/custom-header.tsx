@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   colors,
   CustomPopUp,
@@ -12,14 +12,7 @@ import {
   Tooltip,
 } from '@zonofi/shared';
 import { useContext } from 'react';
-import {
-  View,
-  Text,
-  StyleSheet,
-  TouchableOpacity,
-  Image,
-  ViewStyle,
-} from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity, Image, StyleProp, ViewStyle } from 'react-native';
 import { heightPercentageToDP as hp } from 'react-native-responsive-screen';
 import CustomSearchBar from '../custom-search-bar/custom-search-bar';
 import {
@@ -34,6 +27,11 @@ import {
   ColumnKey,
   SiftScreenEnum,
   TreeInputItemOptions,
+  getToken,
+  store,
+  updateRefreshTemplateList,
+  clearAppliedFilter,
+  getIsTemplateListLoading,
 } from '@zonofi/seller-rtk-store';
 import SwitchTabs from '../switch-tabs/switch-tabs';
 import { SmartFilter } from '../smart-filter/smart-filter';
@@ -45,6 +43,8 @@ import './custom-header.css';
 import { ColumnFilter } from '../column-filter/column-filter';
 import { Hoverable } from 'react-native-web-hover';
 import { DummySmartFilter } from '../smart-filter/dummy-smart-filter';
+import { Spinner } from '../loading-spinner/loading-spinner';
+import { ZoAvatar } from '@zonofi/zo-components';
 
 export type HeaderFeatures =
   | 'action'
@@ -54,6 +54,7 @@ export type HeaderFeatures =
   | 'search'
   | 'searchNew'
   | 'filter'
+  | 'refresh'
   | 'columns'
   | 'calendar'
   | 'pagination'
@@ -84,7 +85,12 @@ export interface CustomHeaderProps {
   left: HeaderFeatures[];
   right: HeaderFeatures[];
   customHeading?: React.JSX.Element;
-  heading?: { text: string; fontSize?: number };
+  heading?: {
+    text: string;
+    fontSize?: number;
+    styles?: any;
+    profilePic?: string;
+  };
   subHeading?: { text: string; fontSize?: number; textColor?: string };
   subHeaderRight?: boolean;
   customHeight?: number;
@@ -100,7 +106,7 @@ export interface CustomHeaderProps {
   filter?: {
     listInputItemOptions?: ListInputItemOptions[];
     stringInputItemOptions?: StringInputItemOptions[];
-    treeInputItemOptions?:TreeInputItemOptions[]
+    treeInputItemOptions?: TreeInputItemOptions[];
     sales?: boolean;
   };
   columnsFilter?: {
@@ -142,6 +148,7 @@ export interface CustomHeaderProps {
     searchActiveScreen?: string;
     width?: any;
     borderColor?: string;
+    setIsSearchFocused?: (val: boolean) => void;
   };
   middleText?: string;
   share?: JSX.Element;
@@ -163,6 +170,7 @@ export interface CustomHeaderProps {
   SiftScreenType?: SiftScreenEnum;
   onAddAction?: () => void;
   actionJsxElement?: JSX.Element;
+  customHeaderStyles?: StyleProp<ViewStyle>;
 }
 
 export const CustomHeader: React.FC<CustomHeaderProps> = ({
@@ -196,8 +204,10 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
   SiftScreenType,
   customHeading,
   onAddAction,
-  actionJsxElement
+  actionJsxElement,
+  customHeaderStyles,
 }) => {
+  const isTemplateListLoading = useAppSelector(getIsTemplateListLoading);
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   const [highlight, setHighlight] = useState(false);
@@ -208,6 +218,8 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
     active: false,
     id: '',
   });
+
+  const accessToken = getToken(store.getState());
 
   const getToolTip = (content: JSX.Element, title: string) => (
     <CustomPopUp
@@ -259,7 +271,8 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
       id: 'heading',
       content: heading ? (
         <View
-          style={
+          style={[
+            heading?.styles ? heading?.styles : {},
             subHeaderRight
               ? {
                   gap: 8,
@@ -268,25 +281,28 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
                   alignItems: 'center',
                   justifyContent: 'center',
                 }
-              : {}
-          }
+              : {},
+          ]}
         >
-          <Text
-            style={[
-              styles.heading,
-              {
-                fontFamily: theme.fontConfig.semiBold.fontFamily,
-                color: theme.text.primary,
-              },
-              heading?.fontSize && {
+          <div
+            className={`heading ${
+              heading?.fontSize ? '' : 'custom-header-heading'
+            }`}
+            id={heading?.fontSize ? undefined : 'custom-header-heading'}
+            style={{
+              fontFamily: theme.fontConfig.semiBold.fontFamily,
+              color: theme.text.primary,
+              display: 'flex',
+              gap: '8px',
+              ...(heading?.fontSize && {
                 fontSize: heading?.fontSize,
-              },
+              }),
               ...headingStyle,
-            ]}
-            nativeID={heading?.fontSize ? '' : 'custom-header-heading'}
+            }}
           >
+            {heading?.profilePic && <ZoAvatar title={heading?.profilePic} />}
             {heading?.text}
-          </Text>
+          </div>
           {subHeading?.text && (
             <Text
               style={[
@@ -307,8 +323,7 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
     },
     {
       id: 'action',
-      content:  actionJsxElement,
-      
+      content: actionJsxElement,
     },
     {
       id: 'add',
@@ -421,6 +436,59 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
           )}
         </View>
       ) : null,
+    },
+    {
+      id: 'refresh',
+      content: (
+        <Tooltip title="Refresh">
+          <Hoverable>
+            {({ hovered }) => (
+              <TouchableOpacity
+                style={[
+                  // {
+                  //   ...styles.refresh,
+                  // },
+                  {
+                    paddingHorizontal: 5,
+                    backgroundColor: iconViewColor,
+                    borderColor: iconViewColor,
+                  },
+                ]}
+                onPress={() => {
+                  dispatch(clearAppliedFilter());
+                  dispatch(updateRefreshTemplateList(true));
+                }}
+              >
+                {/* <Image
+            source={{ uri: Z_SVGS.Refresh }}
+            style={{ width: 20, height: 20 }}
+          /> */}
+                {isTemplateListLoading ? (
+                  <Spinner
+                    color="#32A7E8"
+                    size="small"
+                    key={'refreshSpinner'}
+                  />
+                ) : (
+                  <CustomSvg
+                    svg={Z_SVGS.Refresh}
+                    colors={{ fill: hovered ? '#32A7E8' : '#707D92' }}
+                    height={20}
+                    width={20}
+                  />
+                )}
+                {/* <GetString
+                  text="Refresh"
+                  className="primary-font-regular"
+                  fontColor={hovered ? '#32A7E8' : '#000000'}
+                  fontSize="16px"
+                  style={{ lineHeight: '22px' }}
+                /> */}
+              </TouchableOpacity>
+            )}
+          </Hoverable>
+        </Tooltip>
+      ),
     },
     {
       id: 'columns',
@@ -563,7 +631,10 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
         </View>
       ) : null,
     },
-    { id: 'other', content: extraJSXElements },
+    {
+      id: 'other',
+      content: extraJSXElements,
+    },
     { id: 'text', content: textJsxElement },
     {
       id: 'share',
@@ -620,7 +691,7 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
             width: 2,
             height: hp(2.8),
             backgroundColor: theme.filter.divider,
-            marginLeft: 7,
+            marginLeft: 14,
             marginRight: 14,
           }}
         />
@@ -643,7 +714,11 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
   ];
 
   const containerHeight =
-    subHeading && !subHeaderRight ? customHeight ?? 100 : 50;
+    subHeading && !subHeaderRight ? customHeight ?? 100 : 60;
+
+  useEffect(() => {
+    pagination?.setPageNo(tabs?.selectedTab || 0 + 1);
+  }, [tabs?.selectedTab]);
 
   return (
     <View
@@ -651,7 +726,9 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
         ...styles.container,
         ...{
           height: containerHeight,
+
         },
+        ...StyleSheet.flatten(customHeaderStyles),
       }}
     >
       <View
@@ -696,6 +773,7 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
               iconSize={iconSize}
               containerWidth={search?.width}
               borderColor={search?.borderColor}
+              setIsSearchFocused={search?.setIsSearchFocused}
             />
           </>
         ) : customHeading ? (
@@ -742,6 +820,7 @@ const styles = StyleSheet.create({
   },
   heading: {
     marginRight: 10,
+    marginLeft:12,
   },
   subHeading: {
     fontSize: 16,
@@ -759,6 +838,7 @@ const styles = StyleSheet.create({
     justifyContent: 'flex-start',
     flexDirection: 'row',
     flex: 1,
+    alignItems: 'center',
   },
   right: {
     flexDirection: 'row',

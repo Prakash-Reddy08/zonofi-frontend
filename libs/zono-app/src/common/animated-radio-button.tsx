@@ -1,16 +1,11 @@
 import { memo } from 'react';
 import Animated, {
   Easing,
-  createAnimatedPropAdapter,
   interpolateColor,
-  processColor,
-  useAnimatedProps,
   useAnimatedStyle,
   useDerivedValue,
   withTiming,
 } from 'react-native-reanimated';
-import { Path } from 'react-native-svg';
-import { globalStyles } from '../styles';
 
 interface AnimatedRadioButtonProps {
   checked: boolean;
@@ -58,13 +53,12 @@ export const AnimatedRadioButton: React.FC<AnimatedRadioButtonProps> = memo(
       <Animated.View
         style={[
           {
-            height: 22,
-            width: 22,
-            borderRadius: 11,
+            height: 18,
+            width: 18,
+            borderRadius: 10,
             alignItems: 'center',
             justifyContent: 'center',
-            borderStyle: 'solid',
-            borderWidth: 3,
+            borderWidth: 1,
           },
           animatedStyles.outer,
         ]}
@@ -72,8 +66,8 @@ export const AnimatedRadioButton: React.FC<AnimatedRadioButtonProps> = memo(
         <Animated.View
           style={[
             {
-              height: 12,
-              width: 12,
+              height: 11,
+              width: 11,
               borderRadius: 6,
             },
             animatedStyles.inner,

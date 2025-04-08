@@ -12,6 +12,17 @@ export default class Main {
     if (SquirrelEvents.handleEvents()) {
       app.quit();
     }
+
+    const gotTheLock = app.requestSingleInstanceLock();
+    if (!gotTheLock) {
+      app.quit();
+    } else {
+      app.on('second-instance', () => {
+        if (App.mainWindow) {
+          App.mainWindow.show();
+        }
+      });
+    }
   }
 
   static setupAutoLaunch() {
@@ -50,20 +61,30 @@ export default class Main {
         } else {
           App.main(app, BrowserWindow);
         }
+
+        if (!Main.tray || Main.tray.isDestroyed()) {
+          Main.setupTray();
+        }
       });
 
-      App.application.on('window-all-closed', () => {
-        // Prevent the app from quitting
-      });
+      App.application.on('window-all-closed', () => {});
+
+      // Ensure app relaunches instead of quitting
+      // app.on('before-quit', (event) => {
+      //   event.preventDefault();
+      //   app.relaunch();
+      //   app.exit(0);
+      // });
     });
   }
 
   static setupTray() {
-    if (this.tray) return;
+    if (this.tray && !this.tray.isDestroyed()) return;
 
     const trayIconPath = path.join(__dirname, 'assets', 'favicon.png');
     console.log('iconpath',trayIconPath);
     console.log('Setting up tray');
+
     this.tray = new Tray(trayIconPath);
 
     const contextMenu = Menu.buildFromTemplate([
@@ -104,7 +125,7 @@ export default class Main {
     };
 
     dialog.showMessageBox(options).then((result) => {
-      console.log('result',result);
+      console.log('result', result);
       if (result.response === 0) {
         app.exit();
       }

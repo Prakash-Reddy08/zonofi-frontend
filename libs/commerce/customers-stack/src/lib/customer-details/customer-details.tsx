@@ -2,7 +2,7 @@
 import { View, ScrollView } from 'react-native';
 import React from 'react';
 import { useState, useEffect } from "react";
-import { colors, DetailsItem } from '@zonofi/shared';
+import { colors, DetailsItem, PriceLists } from '@zonofi/shared';
 import { CustomerDetailsData } from '@zonofi/seller-rtk-store';
 import { DetailsSection } from '@zonofi/commerce-common';
 import EStyleSheet from 'react-native-extended-stylesheet';
@@ -306,6 +306,25 @@ export const CustomerDetails: React.FC<CustomerDetailsProps> = ({
           </div>
 
         </div>
+      ),
+      divider: true,
+    },
+    {
+      heading: 'Price List',
+      value: (
+        <PriceLists
+          title="Price Lists"
+          items={
+            customerDetails?.priceLists?.map((item) => {
+              return {
+                subtitle: item?.criteria || '',
+                title: item?.name || item?.code || '',
+                date: item?.createdDate,
+                status: item?.isActive ? 'Active' : 'Expired',
+              };
+            }) || []
+          }
+        />
       ),
       divider: true,
     },

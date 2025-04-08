@@ -4,11 +4,9 @@ import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { usePubNub } from 'pubnub-react';
 import {
   closeChatActionDrawer,
-  CustomerVisitStatus,
   dispatch,
   ErrorVariants,
-  getCustomerVisitStatus,
-  getFieldAutomationConfig,
+  getActiveVisitCustomer,
   PaymentActionMessage,
   showToast,
   updateSelectedMessage,
@@ -44,6 +42,8 @@ import { InvoiceDownloadModal } from '../../quick-links-stack';
 import { useCheckLocation } from '../../hooks';
 import { TripCheckoutModal } from '../../sales-stack';
 import { useNavigation } from '@react-navigation/native';
+import { isUndefined } from 'lodash';
+
 interface ConversationModalGroupProps {
   envelope: MessageEnvelope;
   action: MessageActionType | null | undefined;
@@ -66,37 +66,46 @@ export const ConversationModalGroup = forwardRef(
     const invoiceDownloadModalRef = React.useRef<BottomSheetModal>(null);
     const collectPaymentModalRef = React.useRef<BottomSheetModal>(null);
     const checkoutModalRef = React.useRef<BottomSheetModal>(null);
+    const [checkoutOnBack, setCheckoutOnBack] = React.useState(false);
     const [isOpenImageModal, setIsOpenImageModal] = React.useState(false);
     const [selectedImage, setSelectedImage] = React.useState('');
     const [uploadActionType, setUploadActionType] =
       React.useState<UploadActionType>(UploadActionType.INVOICE);
+    const [directCheckIn, setDirectCheckIn] = React.useState(false);
     const onCloseModal = () => {
       dispatch(updateSelectedMessage({ action: null, envelope: undefined }));
     };
     const { channelId, sellerWorkspaceId, customerId } =
       useGetCurrentChannelData();
 
-    const { disableRetailingWithoutCheckIn } =
-      useAppSelector(getFieldAutomationConfig) || {};
-    const customerVisitStatus = useAppSelector(
-      getCustomerVisitStatus(customerId || '')
-    );
+    const activeVisitCustomer = useAppSelector(getActiveVisitCustomer);
+    const isCustomerCheckedIn =
+      !isUndefined(activeVisitCustomer) &&
+      activeVisitCustomer?.id === customerId;
 
     const { checkLocationPermission } = useCheckLocation({
       onSuccess: () => {
         // @ts-ignore
         navigation.navigate(ZONOAPPROUTES.SALES_STACK, {
           screen: ZONOAPPROUTES.CHECKIN_SCREEN,
+          params: {
+            isOpenChatAction: !directCheckIn,
+          },
         });
       },
     });
-    const onCheckInOrOut = React.useCallback(() => {
-      if (customerVisitStatus !== CustomerVisitStatus.CHECKED_IN) {
-        checkLocationPermission();
-      } else {
-        checkoutModalRef.current?.present();
-      }
-    }, [customerVisitStatus]);
+    const onCheckInOrOut = React.useCallback(
+      (onBackPress?: boolean, direct?: boolean) => {
+        if (!isCustomerCheckedIn) {
+          checkLocationPermission();
+          setDirectCheckIn(direct || false);
+        } else {
+          checkoutModalRef.current?.present();
+          setCheckoutOnBack(onBackPress || false);
+        }
+      },
+      [checkLocationPermission, isCustomerCheckedIn]
+    );
 
     const onUploadNavigate = (file: {
       uri: string;
@@ -271,10 +280,11 @@ export const ConversationModalGroup = forwardRef(
 
     const onTripCheckoutSuccess = () => {
       checkoutModalRef.current?.dismiss();
-      // @ts-ignore
-      navigation.navigate(ZONOAPPROUTES.BOTTOM_NAVIGATION_STACK, {
-        screen: ZONOAPPROUTES.THREAD_SCREEN,
-      });
+      if (checkoutOnBack)
+        // @ts-ignore
+        navigation.navigate(ZONOAPPROUTES.BOTTOM_NAVIGATION_STACK, {
+          screen: ZONOAPPROUTES.THREAD_SCREEN,
+        });
     };
 
     return (

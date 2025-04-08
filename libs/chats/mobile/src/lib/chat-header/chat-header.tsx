@@ -7,14 +7,13 @@ import {
 import { colors, theme, titleTruncate } from '@zonofi/common';
 import {
   ChannelTypeEnum,
-  CustomerVisitStatus,
-  getTodayVisitedCustomers,
+  getActiveVisitCustomer,
   IssueStatus as IssueStatusEnum,
   TrackEventType,
   useAppSelector,
   useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
-import { camelCase, startCase } from 'lodash';
+import { camelCase, isUndefined, startCase } from 'lodash';
 import React from 'react';
 import { StatusBar, StyleSheet, TouchableOpacity, View } from 'react-native';
 import { ACTUAL_WIDTH, conversationStyles } from '../styles';
@@ -25,7 +24,7 @@ import { TouchableEvent } from '../touchable-event';
 
 interface ChatHeaderMobileProps extends ChatHeaderProps {
   // actions
-  onCheckInOrOut?: (() => void) | false;
+  onCheckInOrOut?: ((onBackPress?: boolean, direct?: boolean) => void) | false;
 
   rightSection?: JSX.Element[];
   isIssueThread?: boolean;
@@ -66,9 +65,9 @@ export const ChatHeader: React.FC<ChatHeaderMobileProps> = ({
   } = useTooltip(isShowCheckinToolTip);
   const title = isIssueThread ? issueThreadData?.channelName : channelName;
 
-  const visitedCustomers = useAppSelector(getTodayVisitedCustomers);
+  const activeVisitCustomer = useAppSelector(getActiveVisitCustomer);
   const isAreadyCheckedIn =
-    visitedCustomers[customerId || ''] === CustomerVisitStatus.CHECKED_IN;
+    !isUndefined(activeVisitCustomer) && activeVisitCustomer?.id === customerId;
 
   return (
     <>
@@ -120,7 +119,7 @@ export const ChatHeader: React.FC<ChatHeaderMobileProps> = ({
           {!isIssueThread &&
             type === ChannelTypeEnum.CUSTOMERTHREAD &&
             onCheckInOrOut && (
-              <TouchableOpacity onPress={onCheckInOrOut}>
+              <TouchableOpacity onPress={() => onCheckInOrOut(false, true)}>
                 {isAreadyCheckedIn && <ChatSVGS.GreenTickCheckIn />}
                 {!isAreadyCheckedIn && (
                   <View ref={checkinRef} onLayout={onCheckInLayout}>

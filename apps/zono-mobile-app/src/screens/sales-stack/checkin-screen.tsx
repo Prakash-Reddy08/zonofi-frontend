@@ -1,7 +1,13 @@
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
+import { useFocusEffect } from '@react-navigation/native';
 import {
-  getCheckinCustomer,
+  closeChatActionDrawer,
+  dispatch,
+  getChatActionDrawer,
+  getCurrentChannel,
   getCurrentTrip,
+  getFieldAutomationConfig,
+  updateChatActionDrawer,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import {
@@ -11,33 +17,54 @@ import {
   colors,
   globalStyles,
   SalesStackNavProps,
+  ScreenWrapper,
   Strings,
   TopHeader,
 } from '@zonofi/zono-app';
-import React, { useEffect, useRef } from 'react';
+import React, { useCallback, useMemo, useRef } from 'react';
 import { View } from 'react-native';
 
 export const CheckinScreen: React.FC<SalesStackNavProps<'CheckinScreen'>> = ({
   navigation,
+  route,
 }) => {
   const trip = useAppSelector(getCurrentTrip);
-  const checkinCustomer = useAppSelector(getCheckinCustomer);
+  const currentChannel = useAppSelector(getCurrentChannel);
+  const chatActionDrawer = useAppSelector(getChatActionDrawer);
+  const { enableTripStockEntry } =
+    useAppSelector(getFieldAutomationConfig) || {};
 
   const restrictCheckinRef = useRef<BottomSheetModal>(null);
 
+  const restrictCheckin = useMemo(
+    () => !trip.tripId || (enableTripStockEntry && !trip.stock.length),
+    [enableTripStockEntry, trip.stock.length, trip.tripId]
+  );
+
   const handleGoBack = () => {
     navigation.canGoBack() && navigation.goBack();
+    dispatch(closeChatActionDrawer());
   };
 
-  useEffect(() => {
-    if (!trip.tripId) {
-      restrictCheckinRef.current?.present();
-    }
-  }, [trip]);
+  const handleCheckinSuccess = () => {
+    navigation.canGoBack() && navigation.goBack();
+    if (route.params?.isOpenChatAction)
+      dispatch(
+        updateChatActionDrawer({ open: true, type: chatActionDrawer?.type })
+      );
+  };
+
+  useFocusEffect(
+    useCallback(() => {
+      if (restrictCheckin) {
+        restrictCheckinRef.current?.present();
+      }
+    }, [restrictCheckin])
+  );
 
   return (
-    <>
-      {trip.tripId && (
+    <ScreenWrapper>
+      {!restrictCheckin && (
         <View
           style={[
             globalStyles.flex1,
@@ -47,13 +74,19 @@ export const CheckinScreen: React.FC<SalesStackNavProps<'CheckinScreen'>> = ({
           <TopHeader
             headerText={Strings.CHECKIN}
             onCrossPress={handleGoBack}
-            subHeaderText={checkinCustomer?.name || 'N/A'}
+            subHeaderText={currentChannel?.channelName || 'N/A'}
             subHeaderTextWidth={ACTUAL_WIDTH * 0.8}
           />
-          <CheckInView />
+          <CheckInView
+            onGoBack={handleGoBack}
+            handleCheckinSuccess={handleCheckinSuccess}
+          />
         </View>
       )}
-      <CheckinRestrictedModal ref={restrictCheckinRef} />
-    </>
+      <CheckinRestrictedModal
+        ref={restrictCheckinRef}
+        variant={!trip.tripId ? 'missing-clock-in' : 'missing-stock'}
+      />
+    </ScreenWrapper>
   );
 };

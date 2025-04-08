@@ -28,6 +28,7 @@ import {
   hideToast,
   clearSelectedCfaWithDivisions,
   getUserData,
+  useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
 import { Strings } from '../../constants';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
@@ -92,6 +93,7 @@ export const useCreateCustomerModal = ({
   const allSelectedItems = useAppSelector(getAllSelectedItems);
   const divisionData = useAppSelector(getDivisionListData);
   const selectedCfaDivisions = useAppSelector(getSelectedCfaWithDivisions);
+  const loggedInUserType = useGetLoggedInUserType();
 
   const inputs = useMemo(
     () => [
@@ -258,8 +260,16 @@ export const useCreateCustomerModal = ({
           mobile: '',
           customerCode: '',
         });
-        dispatch(updateAllSelectedItem({}));
-        setModalType(MODAL_TYPES.TEAM_MEMBER);
+
+        if (loggedInUserType === 'sales') {
+          //@ts-ignore
+          ref.current?.dismiss();
+          setModalType(MODAL_TYPES.ADD_CUSTOMER);
+        } else {
+          dispatch(updateAllSelectedItem({}));
+          setModalType(MODAL_TYPES.TEAM_MEMBER);
+        }
+
         dispatch(hideToast());
       }, 1000);
     } else if (
@@ -461,6 +471,7 @@ export const useCreateCustomerModal = ({
   };
 
   const onAssignMemberLeftPress = () => {
+    //@ts-ignore
     ref?.current?.close();
     setTimeout(() => {
       SetSelectedTeamMemberData([]);

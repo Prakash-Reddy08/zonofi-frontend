@@ -87,7 +87,9 @@ export const ThreadSummary: React.FC = () => {
   );
   function refreshCustomerScreen(): void {
     setSegmentDrawerType(null);
-    getChannelDetails(channel?.id);
+    if (channel?.id) {
+      getChannelDetails(channel?.id);
+    }
   }
 
   useEffect(() => {

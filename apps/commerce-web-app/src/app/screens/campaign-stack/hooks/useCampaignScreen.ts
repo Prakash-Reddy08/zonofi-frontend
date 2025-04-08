@@ -29,9 +29,16 @@ import {
   updateEpochTimeWithScreen,
   updateCalendarInputItem,
   CampaignActionType,
+  useGetRevenueReportMutation,
+  useGetCampaignReportMutation,
+  useLazyGetWabaUsersListQuery,
+  getAllConnectedWabaAccounts,
+  useLazyGetConnectedUsersDataApiQuery,
 } from '@zonofi/seller-rtk-store';
 import { debounce, isEmpty } from 'lodash';
 import moment from 'moment';
+import _ from 'lodash';
+import { getConfigValue } from '@zonofi/common';
 
 export const useCampaingScreen = () => {
   const workspaceId = useAppSelector(getWorkspaceId);
@@ -41,6 +48,12 @@ export const useCampaingScreen = () => {
   const appliedSiftFilters = useAppSelector(
     getAppliedFiltersByScreen(SiftScreenEnum.CAMPAIGN_LIST_SCREEN)
   );
+  const [getConnectedWabaWahaAccounts] = useLazyGetConnectedUsersDataApiQuery();
+  const connectedWabaAccounts = useAppSelector(getAllConnectedWabaAccounts);
+  const [overAllCampaignReport, overAllCampaignReportResponse] =
+    useGetCampaignReportMutation();
+  const [campaignReportDayWise, campaignReportDayWiseResponse] =
+    useGetCampaignReportMutation();
   const { calendarInputItem } = appliedFilters;
   const selectedDateFilters = calendarInputItem
     ? Object.values(calendarInputItem).reduce(
@@ -50,6 +63,18 @@ export const useCampaingScreen = () => {
     : [];
   const dateSelectionRange = useAppSelector(
     getEpochRangeWithScreen(EpochScreenType.CAMPAIGN_LIST)
+  );
+
+  const campaignRevenuDateSelectionRange = useAppSelector(
+    getEpochRangeWithScreen(EpochScreenType.CAMPAIGN_REVENUE)
+  );
+
+  const revenuBreakdownDateSelectionRange = useAppSelector(
+    getEpochRangeWithScreen(EpochScreenType.REVENUE_BREAKDOWN)
+  );
+
+  const campaignDayWiseReportSelectionRange = useAppSelector(
+    getEpochRangeWithScreen(EpochScreenType.CAMPAIGN_DAY_WISE)
   );
 
   const [publishCampaign, publishCampaignResponse] =
@@ -62,9 +87,12 @@ export const useCampaingScreen = () => {
   const [getCampaignFilters] = useLazyGetCampaignFiltersQuery();
   const activeSearchScreen = useAppSelector(getSearchActiveScreen);
   const [successModal, setSuccessModal] = useState(false);
+  const [getRevenueReport, revenueReportResponse] =
+    useGetRevenueReportMutation();
   const [actionType, setActionType] = useState<CampaignActionType>(
     CampaignActionType.TEMPLATE_VIEW
   );
+
   const columns = useReactTableCell(
     campaignConfig,
     () => {},
@@ -79,14 +107,25 @@ export const useCampaingScreen = () => {
   // });
   const getSelectedIds = (key) => getSelectedFilterIds(appliedFilters, key);
   const navigate = useNavigate();
+
+  const getBaseUrl = () => {
+    return getConfigValue('APP_ENV') === 'PROD'
+      ? 'https://app.zono.money'
+      : 'https://stage.app.zono.money';
+  };
+
   const shareUrll = (campaignId: string, name: string) => {
+    const baseUrl = getBaseUrl();
+    const wabaNumber = connectedWabaAccounts?.find(
+      (x) => x.isDefault
+    )?.whatsappPhoneNo;
     const shareUrl = encodeURIComponent(
-      `https://stage.app.zono.money/campaign/lp/${campaignId}?auto-redirect=wa&name=${name}`
+      `${baseUrl}/campaign/lp/${campaignId}?auto-redirect=wa&name=${name}&wabaNumber=${wabaNumber}`
     );
     if (navigator.share) {
       navigator
         .share({
-          url: `https://stage.app.zono.money/campaign/lp/${campaignId}?auto-redirect=wa&name=${name}`,
+          url: `${baseUrl}/campaign/lp/${campaignId}?auto-redirect=wa&name=${name}&wabaNumber=${wabaNumber}`,
           title: 'Sharing Cool things',
           text: 'Check out my really cool website.',
         })
@@ -122,6 +161,12 @@ export const useCampaingScreen = () => {
       },
     });
   };
+
+  useEffect(() => {
+    if (connectedWabaAccounts.length === 0) {
+      getConnectedWabaWahaAccounts({ sellerWorkspaceId: workspaceId });
+    }
+  }, []);
 
   const kebabMenuOptions = (customersCount: number): KebabMenuCampaignProps => {
     return {
@@ -197,7 +242,7 @@ export const useCampaingScreen = () => {
         ...(status ? { status } : {}),
         ...(imagePreview
           ? { imagePreview }
-          : { imagePreview: ['LIST', 'GALLERY'] }),
+          : { imagePreview: ['LIST', 'GALLERY', 'CUSTOM'] }),
         ...(type ? { type } : {}),
       },
       params: {
@@ -244,6 +289,44 @@ export const useCampaingScreen = () => {
   }, []);
 
   useEffect(() => {
+    getRevenueReport({
+      sellerWorkspaceId: workspaceId,
+      startDate: `${moment(campaignRevenuDateSelectionRange?.startDate).format(
+        'YYYY-MM-DD'
+      )} 00:00:00`,
+      endDate: `${moment(campaignRevenuDateSelectionRange?.endDate).format(
+        'YYYY-MM-DD'
+      )} 23:59:59`,
+    });
+  }, [campaignRevenuDateSelectionRange]);
+
+  useEffect(() => {
+    overAllCampaignReport({
+      sellerWorkspaceId: workspaceId,
+      startDate: `${moment(revenuBreakdownDateSelectionRange?.startDate).format(
+        'YYYY-MM-DD'
+      )} 00:00:00`,
+      endDate: `${moment(revenuBreakdownDateSelectionRange?.endDate).format(
+        'YYYY-MM-DD'
+      )} 23:59:59`,
+      groupBy: 'overall',
+    });
+  }, [revenuBreakdownDateSelectionRange]);
+
+  useEffect(() => {
+    campaignReportDayWise({
+      sellerWorkspaceId: workspaceId,
+      startDate: `${moment(
+        campaignDayWiseReportSelectionRange?.startDate
+      ).format('YYYY-MM-DD')} 00:00:00`,
+      endDate: `${moment(campaignDayWiseReportSelectionRange?.endDate).format(
+        'YYYY-MM-DD'
+      )} 23:59:59`,
+      groupBy: 'dateRange',
+    });
+  }, [campaignDayWiseReportSelectionRange]);
+
+  useEffect(() => {
     getAllCampaignList();
   }, [
     pageNo,
@@ -278,6 +361,86 @@ export const useCampaingScreen = () => {
     'campaign_write',
   ]);
 
+  const formatDateRange = (dateRange: string) => {
+    const [start, end] = dateRange.split(' - ');
+    return `${moment(start).format('D MMM')}`;
+  };
+
+  const revenueReportData = {
+    isLoading: revenueReportResponse?.isLoading,
+    data: revenueReportResponse?.data?.data?.map((x) => ({
+      name: x?.dateRange ? formatDateRange(x?.dateRange) : '-',
+      revenue: x?.orderValue ?? 0,
+    })),
+  };
+
+  const revenueBreakdownData = {
+    isLoading: overAllCampaignReportResponse?.isLoading,
+    totalOrderValue:
+      overAllCampaignReportResponse?.data?.data?.[0]?.totalOrderValue / 100 ??
+      0,
+    data: [
+      {
+        name: 'Self Service',
+        value:
+          overAllCampaignReportResponse?.data?.data?.[0]?.orderSources
+            ?.customer ||
+          overAllCampaignReportResponse?.data?.data?.[0]?.orderSources?.agent
+            ? (overAllCampaignReportResponse?.data?.data?.[0]?.orderSources
+                ?.customer?.value +
+                overAllCampaignReportResponse?.data?.data?.[0]?.orderSources
+                  ?.agent?.value) /
+              100
+            : 0,
+      },
+      {
+        name: 'Field Force',
+        value: overAllCampaignReportResponse?.data?.data?.[0]?.orderSources
+          ?.sales?.value
+          ? overAllCampaignReportResponse?.data?.data?.[0]?.orderSources?.sales
+              ?.value / 100
+          : 0,
+      },
+      {
+        name: 'Campaign',
+        value: overAllCampaignReportResponse?.data?.data?.[0]?.orderSources
+          ?.campaign?.value
+          ? overAllCampaignReportResponse?.data?.data?.[0]?.orderSources
+              ?.campaign?.value / 100
+          : 0,
+      },
+    ],
+  };
+
+  const campaignDayWiseReport = {
+    isLoading: campaignReportDayWiseResponse?.isLoading,
+    isDataEmpty: _.isUndefined(campaignReportDayWiseResponse?.data?.data),
+    data: campaignReportDayWiseResponse?.data?.data?.map((x) => {
+      const totalRevenue =
+        ((x?.orderSources?.agent?.value ?? 0) +
+          (x?.orderSources?.customer?.value ?? 0) +
+          (x?.orderSources?.sales?.value ?? 0) +
+          (x?.orderSources?.campaign?.value ?? 0)) /
+        100;
+      return {
+        date: x?.dateRange ? formatDateRange(x?.dateRange) : '-',
+        fieldTeam: x?.orderSources?.sales?.value
+          ? x?.orderSources?.sales?.value / 100
+          : 0,
+        selfService:
+          x?.orderSources?.agent?.value || x?.orderSources?.customer?.value
+            ? ((x?.orderSources?.agent?.value ?? 0) +
+                (x?.orderSources?.customer?.value ?? 0)) /
+              100
+            : 0,
+        campaign: x?.orderSources?.campaign?.value
+          ? x?.orderSources?.campaign?.value / 100
+          : 0,
+        totalRevenue: totalRevenue,
+      };
+    }),
+  };
+
   return {
     columns,
     openDrawer,
@@ -299,5 +462,8 @@ export const useCampaingScreen = () => {
     campaignId,
     actionType,
     setActionType,
+    revenueReportData,
+    revenueBreakdownData,
+    campaignDayWiseReport,
   };
 };

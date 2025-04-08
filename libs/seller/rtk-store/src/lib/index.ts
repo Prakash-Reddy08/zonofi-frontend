@@ -5,6 +5,7 @@ export * from './auth';
 export * from './payment';
 export * from './daybook';
 export * from './bank-account';
+export * from './bank-details';
 export * from './invoice';
 export * from './home';
 export * from './workspace';
@@ -50,6 +51,6 @@ export * from './price-list';
 export * from './campaigns';
 export * from './seller-action';
 export * from './schedulers';
-export * from './buyer-to-seller'
+export * from './buyer-to-seller';
 export * from './waha';
 export * from './trip';

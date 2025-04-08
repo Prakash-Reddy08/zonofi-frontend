@@ -72,3 +72,15 @@ export interface SelectedReportDate {
     endDate: Date;
   };
 }
+
+interface DateRange {
+  startDate: Date;
+  endDate: Date;
+  key: string;
+  label: DateFilter;
+}
+
+export interface SelectedDateRange {
+  label: string;
+  range: () => DateRange;
+}

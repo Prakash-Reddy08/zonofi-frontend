@@ -94,7 +94,7 @@ export const SalesClockInNOutModal = React.forwardRef<BottomSheetModal, Props>(
         icon: <SVGS.ZotokLocation style={globalStyles.mT8} />,
         title: 'Location',
         isLoading: isAddressLoading,
-        val: `${address ? `${address}\n` : ''}Lat & Lon: ${
+        val: `${address ? `${address}\n` : ''}Lat & Long: ${
           location.latitude
         }, ${location.longitude}`,
       },
@@ -112,7 +112,7 @@ export const SalesClockInNOutModal = React.forwardRef<BottomSheetModal, Props>(
     React.useEffect(() => {
       setIsAddressLoading(true);
       // Reverse geocode to get the address
-      Geocoder.from(location.latitude, location.longitude)
+      Geocoder.from(location.latitude!, location.longitude!)
         .then((json) => {
           const address = json.results[0].formatted_address;
           setAddress(address);

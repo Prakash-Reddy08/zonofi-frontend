@@ -1,3 +1,4 @@
+import { Asset, CategoryFilterItem, Promotion } from '../products';
 import { PhysicalAddress } from '../workspace';
 
 export interface TripCheckinRequest {
@@ -74,9 +75,8 @@ export interface TripClockoutRequest {
     sellerWorkspaceId: string;
   };
   body: {
-    clockOutTime: string;
-    teamMemberId: string;
     clockOutLocation: TripLocation;
+    tripId: string;
   };
 }
 export interface TripClockoutResponse {
@@ -111,11 +111,11 @@ export interface StockProductItem {
   // fetch
   id?: string;
   tripId?: string;
-}
 
-export interface Trip {
-  tripId?: string;
-  visitId?: string;
+  //extra
+  assets?: Asset[];
+  categories?: CategoryFilterItem[];
+  promotions?: Promotion[];
 }
 
 export interface CheckinCustomer {
@@ -148,8 +148,10 @@ export interface DayActivity {
 export interface TripClockInHistoryRequest {
   sellerWorkspaceId: string;
   teamMemberId: string;
-  startDate: string; // format (YYYY-MM-DD)
-  endDate: string;
+  startDate?: string; // format (YYYY-MM-DD)
+  endDate?: string;
+  isActive?: boolean;
+  isToday?: boolean;
 }
 
 export interface ClockInData {
@@ -198,8 +200,19 @@ export interface TripCustomerDetails {
 }
 
 export interface TripCheckInHistoryRequest {
-  startDate: string; //2025-02-24
-  endDate: string; // 2025-02-24
+  startDate?: string; //2025-02-24
+  endDate?: string; // 2025-02-24
   sellerWorkspaceId: string;
   isActive?: boolean;
+}
+
+interface ActiveCheckinCustomer {
+  id: string;
+  name: string;
+}
+export interface CurrentTrip {
+  tripId: string | null;
+  stock: StockProductItem[];
+  visitId: string | null;
+  activeCustomer?: ActiveCheckinCustomer;
 }

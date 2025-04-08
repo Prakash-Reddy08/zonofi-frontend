@@ -5,8 +5,9 @@ import { SalesClockInNOutModal } from './sales-clock-in-out-modal';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import {
   dispatch,
-  getCurrentTrip,
-  getTodayClockInData,
+  getActiveVisitId,
+  getCurrentTripId,
+  getIsFirstTimeHome,
   getUserData,
   getWorkspace,
   store,
@@ -19,6 +20,7 @@ import { useCheckLocation } from '../../hooks';
 import { ActiveCheckInModal } from '../../sales-stack';
 import { useFocusEffect } from '@react-navigation/native';
 import { Strings } from '../../constants';
+import { isNull } from 'lodash';
 
 interface HomeModalGroupProps {
   dateRange: DateRangeInDate;
@@ -35,21 +37,16 @@ export const HomeModalGroup = forwardRef(
     const workspaceName = getFormattedName(workspace?.spaceName || '');
     const userData = getUserData(store.getState());
     const userName = getFormattedName(userData?.firstName || '');
-    const trip = useAppSelector(getCurrentTrip);
-    const todayClockinData = useAppSelector(getTodayClockInData);
+    const tripId = useAppSelector(getCurrentTripId);
+    const visitId = useAppSelector(getActiveVisitId);
     const [clockInHeadingTxt, setClockInHeadingTxt] = React.useState(
       Strings.CONFIRM_CLOCK_IN
     );
+    const isFirstTimeHome = useAppSelector(getIsFirstTimeHome);
 
     const [openDateRange, setOpenDateRange] = React.useState(false);
 
-    const isClockout = React.useMemo(() => {
-      if (todayClockinData?.clockIn) {
-        return !!todayClockinData.clockOut;
-      }
-
-      return true;
-    }, [todayClockinData]);
+    const isClockout = React.useMemo(() => !isNull(tripId), [tripId]);
 
     const { checkLocationPermission } = useCheckLocation({
       onSuccess: () => {
@@ -95,10 +92,10 @@ export const HomeModalGroup = forwardRef(
 
     useFocusEffect(
       useCallback(() => {
-        if (trip?.visitId) {
+        if (visitId && isFirstTimeHome) {
           activeCheckinRef.current?.present();
         }
-      }, [trip])
+      }, [visitId, isFirstTimeHome])
     );
 
     return (
@@ -112,9 +109,9 @@ export const HomeModalGroup = forwardRef(
         <SalesClockInNOutModal
           ref={salesClockinRef}
           clockInHeadingTxt={clockInHeadingTxt}
-          isClockOutType={!isClockout}
+          isClockOutType={isClockout}
         />
-        <ActiveCheckInModal ref={activeCheckinRef} />
+        <ActiveCheckInModal ref={activeCheckinRef} variant="home" />
         <DatePickerModal
           locale="en"
           mode="range"

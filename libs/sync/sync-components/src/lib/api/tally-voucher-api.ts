@@ -32,8 +32,8 @@ export const TallyVoucherAPI = async ({
   let voucherTypeNames = null;
   let voucherGroupsResponseafter = null;
 
-  if (VOUCHERS_ALTERID && VOUCHERS_ALTERID !== undefined) {
-    toast.info('Initiated fetching Invoices from Tally');
+  if (VOUCHERS_ALTERID && VOUCHERS_ALTERID !== undefined && VOUCHERS_ALTERID > '0') {
+    // toast.info('Initiated fetching Invoices from Tally');
     console.log(
       'Request Payload Invoices Group: ',
       tallyInvoicesGroupRequestPayload
@@ -49,102 +49,90 @@ export const TallyVoucherAPI = async ({
       hostname,
       xmlReqData: getTallyVoucherAlterIdsWithinDateRangeAfter(VOUCHERS_ALTERID),
     });
-    console.log('voucherGroupsResponseafter',getTallyVoucherAlterIdsWithinDateRangeAfter(VOUCHERS_ALTERID));
-    console.log('voucherGroupsResponseafter1',voucherGroupsResponseafter);
+    console.log(
+      'voucherGroupsResponseafter',
+      getTallyVoucherAlterIdsWithinDateRangeAfter(VOUCHERS_ALTERID)
+    );
+    console.log('voucherGroupsResponseafter1', voucherGroupsResponseafter);
     voucherTypeNames = extractVoucherTypesForParents(voucherGroupsResponse);
     console.log('voucherTypeNames1', voucherTypeNames);
 
     console.log('voucherGroupsResponse: ', voucherGroupsResponse);
 
-      let minId = voucherGroupsResponseafter?.minAlterId;
-      let maxId = voucherGroupsResponseafter?.maxAlterId;
+    let minId = voucherGroupsResponseafter?.minAlterId;
+    let maxId = voucherGroupsResponseafter?.maxAlterId;
 
-      let numberOfAlterIds = maxId - minId;
+    let numberOfAlterIds = maxId - minId + 1;
 
-      if (numberOfAlterIds > 0) {
-        let interval = voucherInterval || 5000;
+    if (numberOfAlterIds > 0) {
+      let interval = voucherInterval || 5000;
+      let chunks = Math.ceil(numberOfAlterIds / interval);
 
-        let chunks = Math.ceil(numberOfAlterIds / interval);
+      if (chunks > 0) {
+        let ranges = generateRanges(minId, maxId, interval);
+        console.log('Alter Id Ranges to be fetched: ', ranges);
+        // toast.info(`Total ${ranges.length} batches generated for processing.`);
 
-        if (chunks > 0) {
-          let ranges = generateRanges(minId, maxId, interval);
-          console.log('Alter Id Ranges to be fetched: ', ranges);
+        for (let i = 0; i < ranges?.length; i++) {
+          console.log(
+            'Request Payload Vouchers: ',
+            getTallyVouchersWithinAlterIds(
+              ranges[i]?.start?.toString(),
+              ranges[i]?.end?.toString(),
+              voucherTypeNames
+            )
+          );
 
-          for (let i = 0; i < ranges?.length; i++) {
-            console.log(
-              'Request Payload Vouchers: ',
-              getTallyVouchersWithinAlterIds(
-                ranges[i]?.start?.toString(),
-                ranges[i]?.end?.toString(),
-                voucherTypeNames
-              )
-            );
+          console.log('Calling Tally API - Get voucher data within alterIds');
+          console.log(
+            `Fetching data with alterId range: ${ranges[i]?.start} to ${ranges[i]?.end}`
+          );
+          console.log('Waiting for response...');
 
-            console.log('Calling Tally API - Get voucher data within alterIds');
+          //@ts-ignore
+          vouchersResponse = await window.electron.getVouchers({
+            hostname,
+            xmlReqData: getTallyVouchersWithinAlterIds(
+              ranges[i]?.start?.toString(),
+              ranges[i]?.end?.toString(),
+              voucherTypeNames
+            ),
+            workspaceId,
+          });
+          console.log('vouchersResponse: ', vouchersResponse);
 
-            console.log(
-              `Fetching data with alterId range: ${ranges[i]?.start} to ${ranges[i]?.end}`
-            );
+          let groupAndVoucherResponses = [
+            voucherGroupsResponse,
+            vouchersResponse,
+          ];
 
-            console.log('Waiting for response...');
-
-            //@ts-ignore
-            vouchersResponse = await window.electron.getVouchers({
-              hostname,
-              xmlReqData: getTallyVouchersWithinAlterIds(
-                ranges[i]?.start?.toString(),
-                ranges[i]?.end?.toString(),
-                voucherTypeNames
-              ),
-              workspaceId,
-            });
-            console.log('vouchersResponse: ', vouchersResponse);
-
-            let groupAndVoucherResponses = [
-              voucherGroupsResponse,
-              vouchersResponse,
-            ];
-
+          if (
+            vouchersResponse?.length !== 0 &&
+            /<COLLECTION[^>]*>([\s\S]*?)<\/COLLECTION>/s.test(vouchersResponse) &&
+            vouchersResponse.match(/<COLLECTION[^>]*>([\s\S]*?)<\/COLLECTION>/s)?.[1]?.trim().length > 0
+          ) {
             let combinedXmlData = `<ENVELOPE><BODY>`;
-
+          
             groupAndVoucherResponses.forEach((res: any, index: number) => {
               if (res) {
-                const dataContent = res
-                  .match(/<DATA[^>]*>(.*?)<\/DATA>/s)?.[1]
-                  .trim();
+                const dataContent = res.match(/<DATA[^>]*>(.*?)<\/DATA>/s)?.[1]?.trim();
                 if (dataContent && dataContent.length > 0) {
-                  combinedXmlData += `<DATA_${index + 1}>${dataContent}</DATA_${
-                    index + 1
-                  }>`;
+                  combinedXmlData += `<DATA_${index + 1}>${dataContent}</DATA_${index + 1}>`;
                 }
               }
             });
+          
 
             combinedXmlData += `</BODY></ENVELOPE>`;
-
-            toast.success('Successfully fetched Invoices from Tally');
 
             console.log('Uploading chunk...');
             console.log('combinedXmlData: ', combinedXmlData);
             await uploadVoucherDataCallback(combinedXmlData);
+            // toast.success(`Successfully uploaded batch ${i + 1} of ${ranges.length}.`);
           }
         }
+      }
     }
-    // console.log(
-    //   'Request Payload Vouchers: ',
-    //   getTallyVouchersWithAlterId(VOUCHERS_ALTERID, voucherTypeNames)
-    // );
-    // //@ts-ignore
-    // vouchersResponse = await window.electron.getVouchers({
-    //   hostname,
-    //   xmlReqData: getTallyVouchersWithAlterId(
-    //     VOUCHERS_ALTERID, 
-    //     voucherTypeNames
-    //   ),
-    //   workspaceId,
-    // });
-
-    // console.log('vouchersResponse: ', vouchersResponse);
   } else {
     console.log(
       'Request Payload Invoices Group: ',
@@ -162,7 +150,7 @@ export const TallyVoucherAPI = async ({
 
     console.log('voucherGroupsResponse: ', voucherGroupsResponse);
 
-    toast.info('Initiated fetching Invoices from Tally');
+    // toast.info('Initiated fetching Invoices from Tally');
 
     console.log(
       'Request Payload VouchersAlterIds: ',
@@ -170,14 +158,10 @@ export const TallyVoucherAPI = async ({
     );
 
     console.log('Calling Tally API - Get all voucher alterIds');
-
     console.log('Waiting for response...');
 
-    const vouchersAlterIdsResponse: {
-      minAlterId: number;
-      maxAlterId: number;
-      //@ts-ignore
-    } = await window.electron.getVoucherAlterIds({
+    //@ts-ignore
+    const vouchersAlterIdsResponse = await window.electron.getVoucherAlterIds({
       hostname,
       xmlReqData: getTallyVoucherAlterIdsWithinDateRange(fromDate, toDate),
     });
@@ -191,12 +175,12 @@ export const TallyVoucherAPI = async ({
 
       if (numberOfAlterIds > 0) {
         let interval = voucherInterval || 5000;
-
         let chunks = Math.ceil(numberOfAlterIds / interval);
 
         if (chunks > 0) {
           let ranges = generateRanges(minId, maxId, interval);
           console.log('Alter Id Ranges to be fetched: ', ranges);
+          // toast.info(`Total ${ranges.length} batches generated for processing.`);
 
           for (let i = 0; i < ranges?.length; i++) {
             console.log(
@@ -209,11 +193,9 @@ export const TallyVoucherAPI = async ({
             );
 
             console.log('Calling Tally API - Get voucher data within alterIds');
-
             console.log(
               `Fetching data with alterId range: ${ranges[i]?.start} to ${ranges[i]?.end}`
             );
-
             console.log('Waiting for response...');
 
             //@ts-ignore
@@ -250,22 +232,16 @@ export const TallyVoucherAPI = async ({
 
             combinedXmlData += `</BODY></ENVELOPE>`;
 
-            toast.success('Successfully fetched Invoices from Tally');
-
             console.log('Uploading chunk...');
             console.log('combinedXmlData: ', combinedXmlData);
             await uploadVoucherDataCallback(combinedXmlData);
+            // toast.success(`Successfully uploaded batch ${i + 1} of ${ranges.length}.`);
           }
         }
       }
     }
-    return { voucherGroupsResponse: null, vouchersResponse: null };
   }
-
-  return {
-    voucherGroupsResponse,
-    vouchersResponse,
-  };
+  return { voucherGroupsResponse, vouchersResponse };
 };
 
 const generateRanges = (start: number, end: number, interval: number) => {
@@ -362,7 +338,7 @@ export const extractVoucherTypesForParents = (xmlData: string): string[] => {
       'Sales',
       'Credit Note',
       'Debit Note',
-      'Receipt'
+      'Receipt',
     ]);
 
     const voucherTypeNames: string[] = [];
@@ -387,7 +363,7 @@ export const extractVoucherTypesForParents = (xmlData: string): string[] => {
     const visitedParents = new Set<string>();
 
     const collectVoucherTypes = (parent: string) => {
-      console.log('parent',parent)
+      console.log('parent', parent);
       if (visitedParents.has(parent)) {
         return;
       }

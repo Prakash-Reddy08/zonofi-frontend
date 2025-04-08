@@ -138,6 +138,7 @@ import { ReactComponent as PlusIconBlue } from './add-icon-blue.svg';
 import { ReactComponent as DeleteIconRed } from './delete-icon-red.svg';
 import { ReactComponent as DiscountTag } from './discount-tag.svg';
 import GroupIconFallback from './GroupIconFallback.svg';
+import { ReactComponent as EscapeKey } from './escape-key.svg';
 const isPharmConnect = getConfigValue('ENV') === Environment.PHARM_CONNECT;
 
 export const COMMS_SVGS = {
@@ -281,4 +282,5 @@ export const COMMS_SVGS = {
   DeleteIconRed,
   RightArrowBlack,
   DiscountTag,
+  EscapeKey,
 };

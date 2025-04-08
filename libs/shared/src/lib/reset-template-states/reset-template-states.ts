@@ -1,0 +1,20 @@
+import {
+  ComponentType,
+  ComponentTypeEnum,
+  dispatch,
+  updateTemplateCategory,
+  updateTemplateComponents,
+  updateTemplateLanguage,
+  updateTemplateName,
+} from '@zonofi/seller-rtk-store';
+
+export const resetTemplateStates = () => {
+  dispatch(updateTemplateName(''));
+  dispatch(updateTemplateLanguage(''));
+  dispatch(updateTemplateCategory(''));
+  dispatch(
+    updateTemplateComponents([
+      { type: ComponentTypeEnum.BODY, text: '' },
+    ] as ComponentType[])
+  );
+};

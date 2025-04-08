@@ -17,6 +17,7 @@ interface TripWarningModalWrapperProps {
   isLoading?: boolean;
   onButtonPress: () => void;
   onCloseModal?: () => void;
+  enablePanDownToClose?: boolean;
 }
 
 const IMAGE_HEIGHT = 228;
@@ -31,13 +32,10 @@ export const TripWarningModalWrapper = forwardRef(
       onButtonPress,
       isLoading = false,
       onCloseModal = () => {},
+      enablePanDownToClose = true,
     }: TripWarningModalWrapperProps,
     ref: Ref<BottomSheetModal>
   ) => {
-    const onClose = () => {
-      onCloseModal();
-      ref?.current?.dismiss();
-    };
     const snapPoints = React.useMemo(() => ['CONTENT_HEIGHT'], []);
     const {
       animatedSnapPoints,
@@ -60,8 +58,9 @@ export const TripWarningModalWrapper = forwardRef(
             width: ACTUAL_WIDTH * 0.28,
           },
         ]}
-        onBackdropPress={onClose}
-        onBackAction={onClose}
+        onBackdropPress={onCloseModal}
+        onBackAction={onCloseModal}
+        enablePanDownToClose={enablePanDownToClose}
       >
         <BottomSheetView
           onLayout={handleContentLayout}

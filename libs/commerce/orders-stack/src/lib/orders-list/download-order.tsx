@@ -11,7 +11,7 @@ export const downloadOrder = async ({
   poFileId,
 }: {
   workspaceId: string;
-  orderId: string;
+  orderId?: string;
   fileName?: string;
   customerId: string;
   poFileId?: string;

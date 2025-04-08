@@ -33,7 +33,7 @@ interface MessageActionsWebProps extends MessageActionProps {
   setLoadMoreActionsClicked: React.Dispatch<React.SetStateAction<boolean>>;
   pickerContainerRef: React.MutableRefObject<HTMLDivElement | null>;
   pickerContainerWidth: number;
-  showGroupMessages: boolean;
+  showGroupMessages?: boolean;
 }
 
 export const MessageActions: React.FC<MessageActionsWebProps> = ({
@@ -54,7 +54,7 @@ export const MessageActions: React.FC<MessageActionsWebProps> = ({
   setLoadMoreActionsClicked,
   pickerContainerRef,
   pickerContainerWidth,
-  showGroupMessages,
+  showGroupMessages = false,
 }) => {
   const [addMessageReactionApi, addMessageReactionApiResponse] =
     useAddMessageReactionMutation();
@@ -143,10 +143,10 @@ export const MessageActions: React.FC<MessageActionsWebProps> = ({
     (emojiContainerRect?.bottom || 0) + 250 > (footerRect?.top || 0);
 
   // const pickerContainerWidth = pickerContainerRef?.current?.clientWidth || ;
-  console.log('footerRect', footerRect?.top);
-  console.log('pickerRect', emojiContainerRect?.bottom);
+  // console.log('footerRect', footerRect?.top);
+  // console.log('pickerRect', emojiContainerRect?.bottom);
 
-  console.log(emojiPickerShown);
+  // console.log(emojiPickerShown);
 
   return (
     actions.length > 0 && (

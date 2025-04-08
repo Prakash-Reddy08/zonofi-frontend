@@ -1,14 +1,14 @@
 .zo-ai-cockpit-root {
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: 15px;
   background-color: #fff;
   border: 1px solid #c9ccd680;
   border-radius: 8px;
   backdrop-filter: blur(50px);
   -webkit-backdrop-filter: blur(50px);
   padding: 30px 24px 24px;
-  margin-top: 17px;
+  margin-top: 16px;
   .zo-ai-cockpit-header {
     display: flex;
     align-items: center;
@@ -59,14 +59,15 @@
     display: flex;
     flex-wrap: wrap;
     width: 100%;
-    gap: 14px;
+    gap: 12px;
     .align-center {
       align-items: center;
       justify-content: center;
     }
     .kpi-summary-card {
-      height: 100px;
-      width: 200px;
+      min-height: 70px;
+      width: 160px;
+      gap: 6px;
       display: flex;
       flex-direction: column;
       padding: 16px;
@@ -76,6 +77,7 @@
 
       &-add {
         justify-content: center;
+        cursor: pointer;
       }
 
       .kpi-summary-card-header {
@@ -83,9 +85,10 @@
         line-height: 20px;
       }
       .kpi-summary-card-content {
-        margin-top: 8px;
         display: flex;
-        align-items: center;
+        align-items: end;
+        line-height: 1;
+        gap: 2px;
       }
       .add-kpi-button {
         width: 24px;

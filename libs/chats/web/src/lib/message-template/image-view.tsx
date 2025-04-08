@@ -51,7 +51,7 @@ export const ImageView: React.FC<ImageViewProps> = ({
             //   }}
             // >
             // {/* <img src={SHARED_SVGS.Download} width={20} alt="download" /> */}
-            <SHARED_SVGS.Download className="custom-download-icon" />
+            <SHARED_SVGS.DownloadComponent className="custom-download-icon" />
             // </div>
           )}
         </button>

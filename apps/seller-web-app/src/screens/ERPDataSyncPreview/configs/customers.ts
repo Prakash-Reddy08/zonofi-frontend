@@ -32,6 +32,9 @@ export const ERPDataSyncCustomersConfig: Record<any, ColumnConfig> = {
     name: 'GST Number',
     field: 'component',
   },
+  priceList: {
+    name: 'Price List',
+  },
   mappingStatus: {
     name: 'Mapping Status',
   },

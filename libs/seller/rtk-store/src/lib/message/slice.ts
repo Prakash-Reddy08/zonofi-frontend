@@ -1,7 +1,10 @@
 import { PayloadAction, createSelector, createSlice } from '@reduxjs/toolkit';
 import { RootState } from '../root';
 import { ActionDrawer, GroupMessageTimestampsProps } from './model';
-import { UnreadMessageCount, getGroupMessageBoundryTimestamps } from '../helpers';
+import {
+  UnreadMessageCount,
+  getGroupMessageBoundryTimestamps,
+} from '../helpers';
 import { v4 as uuidv4 } from 'uuid';
 import {
   ChatActionType,
@@ -18,7 +21,8 @@ interface SelectedMessageAction {
   isLoading?: boolean;
 }
 
-export interface GetWaGroupMessagesResponseWithNewMessageStatus extends GetWaGroupMessagesResponse {
+export interface GetWaGroupMessagesResponseWithNewMessageStatus
+  extends GetWaGroupMessagesResponse {
   isNewMessage?: boolean;
 }
 
@@ -36,6 +40,7 @@ export interface MsgState {
   sessionId?: string;
   messageId?: string;
   timestamp?: number;
+  msgId?: string;
   selectedMessage?: SelectedMessageAction;
   showLoader: boolean;
   isWaGroupMessagesLoading: boolean;
@@ -190,8 +195,7 @@ export const msgSlice = createSlice({
       state.chatActionDrawer = { ...action?.payload };
     },
     closeChatActionDrawer(state) {
-      state.chatActionDrawer.open = false;
-      state.chatActionDrawer.entityId = undefined;
+      state.chatActionDrawer = initialMsgState.chatActionDrawer;
     },
     updateScrollToBottom(state, action: PayloadAction<boolean>) {
       state.scrollToBottom = action.payload;
@@ -209,22 +213,31 @@ export const msgSlice = createSlice({
       state,
       action: PayloadAction<GetWaGroupMessagesResponseWithNewMessageStatus>
     ) {
-      console.log("updateMessageTriggered")
+      console.log('updateMessageTriggered');
       const isNewMessage = action.payload.isNewMessage;
       const groupInfo = action.payload.groupInfo;
       const newMessages = action.payload.messages;
       const existingMessages = state.waGroupMessagesInfo.messages || [];
 
-      console.log("Existing Messages : ", existingMessages, " New Messages : ", newMessages);
+      console.log(
+        'Existing Messages : ',
+        existingMessages,
+        ' New Messages : ',
+        newMessages
+      );
 
       // Append new messages while ensuring uniqueness
-      const mergedMessages = (isNewMessage ? [...newMessages, ...existingMessages] : [...existingMessages, ...newMessages]).filter(
+      const mergedMessages = (
+        isNewMessage
+          ? [...newMessages, ...existingMessages]
+          : [...existingMessages, ...newMessages]
+      ).filter(
         (msg, index, self) => index === self.findIndex((m) => m.id === msg.id) // Avoid duplicates
       );
 
-      console.log("Merged Messages : ", mergedMessages);
+      console.log('Merged Messages : ', mergedMessages);
       const timestamps = getGroupMessageBoundryTimestamps(mergedMessages);
-      console.log("Timestamps : ", timestamps);
+      console.log('Timestamps : ', timestamps);
       state.waGroupMessagesInfo.groupInfo = groupInfo;
       state.waGroupMessagesInfo.messages = mergedMessages;
       state.topMessageTimestamp = timestamps.topMessageTimestamp;

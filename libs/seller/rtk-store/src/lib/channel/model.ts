@@ -216,6 +216,7 @@ export interface ChannelDetails {
   marketingMessageLimitExhausted?: boolean;
   optedOut?: boolean;
   customerCode?: string;
+  lastVisitedTimeToken: string;
 }
 
 export interface ThreadTagListItem {
@@ -350,6 +351,12 @@ export interface WhatsappTemplateData {
   status: string;
   category: string;
   id: string;
+  isCustomized?: boolean;
+}
+
+export interface GetCampaignCustomTemplatesRequest {
+  sellerWorkspaceId: string;
+  searchName?: string;
 }
 
 export interface LogZoAIActionsRequest {

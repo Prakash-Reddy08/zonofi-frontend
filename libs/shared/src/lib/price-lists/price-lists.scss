@@ -1,0 +1,83 @@
+// PriceList.scss
+.price-list-container {
+  max-width: 700px;
+  padding: 16px;
+}
+
+.price-list-title {
+  font-size: 20px;
+  font-weight: 600;
+  margin: 0 0 16px 0;
+  padding: 0 8px;
+}
+
+.price-list-items {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.price-list-header {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.price-list-item {
+  display: flex;
+  align-items: center;
+  padding: 12px 8px;
+  border-bottom: 1px solid #f0f0f0;
+
+  &:last-child {
+    border-bottom: none;
+  }
+}
+
+.price-list-icon {
+  width: 40px;
+  height: 40px;
+  color: #666;
+  background-color: #f5f5f5;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-right: 16px;
+
+  svg {
+    width: 24px;
+    height: 24px;
+  }
+}
+
+.price-list-content {
+  flex: 1;
+}
+
+.price-list-item-title {
+  font-size: 16px;
+  font-weight: 500;
+  margin: 0 0 4px 0;
+}
+
+.price-list-item-subtitle {
+  font-size: 14px;
+  color: #666;
+  margin: 0;
+}
+
+.price-list-status {
+  padding: 4px 10px;
+  border-radius: 4px;
+  font-size: 12px;
+  font-weight: 500;
+
+  &.active {
+    background-color: #e8f5e9;
+    color: #2e7d32;
+  }
+
+  &.expired {
+    background-color: #ffebee;
+    color: #c62828;
+  }
+}

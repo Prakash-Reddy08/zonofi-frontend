@@ -15,6 +15,7 @@ import {
   PaymentSummary,
   PaymentView,
   QuickLinksStackNavProps,
+  ScreenWrapper,
   SearchFilterHeader,
   SmartFilter,
   SmartFilterRef,
@@ -23,7 +24,7 @@ import {
   TopHeader,
 } from '@zonofi/zono-app';
 import React from 'react';
-import { SafeAreaView, View } from 'react-native';
+import { View } from 'react-native';
 
 export const PaymentScreen: React.FC<
   QuickLinksStackNavProps<'PaymentScreen'>
@@ -49,11 +50,8 @@ export const PaymentScreen: React.FC<
 
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   return (
-    <SafeAreaView
-      style={[
-        globalStyles.flex1,
-        { backgroundColor: colors['lightTheme'].background },
-      ]}
+    <ScreenWrapper
+      containerStyle={[{ backgroundColor: colors['lightTheme'].background }]}
     >
       <TopHeader
         headerText={Strings.PAYMENTS}
@@ -91,6 +89,6 @@ export const PaymentScreen: React.FC<
         hideFilters={isFilterApplied ? [] : [ListFilterKeys.PaymentStatus]}
         screen={MobileSiftScreen.PAYMENTS}
       />
-    </SafeAreaView>
+    </ScreenWrapper>
   );
 };

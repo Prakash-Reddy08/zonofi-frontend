@@ -370,7 +370,7 @@ interface EmptyTagViewProps {
 
 const EmptyTagView: React.FC<EmptyTagViewProps> = ({
   canTagsEdit,
-  value,
+  value = '',
   onPress,
 }) => {
   return (
@@ -423,7 +423,9 @@ const EmptyTagView: React.FC<EmptyTagViewProps> = ({
                 color: colors['lightTheme'].black,
               },
             ]}
-          >{`Create "${value}"`}</Text>
+          >
+            {Strings.CREATE_X.replace('X', value)}
+          </Text>
         </TouchableOpacity>
       )}
     </View>

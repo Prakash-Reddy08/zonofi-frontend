@@ -11,14 +11,15 @@
   .bussiness-metric-card-content {
     display: flex;
     flex-direction: row;
-    align-items: center;
+    align-items: end;
+    line-height: 1.1;
   }
 }
 
 .bussiness-metric-card-info {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 8px;
 }
 
 .border-width-zero {
@@ -58,6 +59,35 @@
   display: flex;
   flex: 1;
   min-height: 280px;
+  max-height: 280px;
   justify-content: center;
   align-items: center;
+}
+.tooltip-container {
+  position: relative;
+}
+.tooltip-container:hover .business-metric-card-tooltip {
+  display: flex;
+}
+.business-metric-card-tooltip {
+  display: none;
+  position: absolute;
+  top: 100%;
+  left: 100%;
+  margin-left: 10px;
+  transform: translateX(-50%);
+  background-color: #fff;
+  color: #333;
+  padding: 8px;
+  border-radius: 4px;
+  box-shadow: 0px 0px 10px rgba(0, 0, 0, 0.1);
+  z-index: 1;
+  flex-direction: column;
+  gap: 4px;
+  &-title {
+    width: max-content;
+  }
+  &-value {
+    color: #808285;
+  }
 }

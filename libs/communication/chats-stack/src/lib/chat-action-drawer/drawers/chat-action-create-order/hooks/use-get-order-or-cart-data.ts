@@ -103,7 +103,7 @@ export const useGetOrderOrCartData = ({ customerId }: UseOrderORCartData) => {
             linePrice: line?.linePrice ?? '',
             discountedLinePriceWithTax: line?.discountedLinePriceWithTax ?? '',
             linePriceWithTax: line?.linePriceWithTax ?? '',
-            discountedUnitPrice: Number(line?.discountedUnitPrice ?? 0),
+            discountedUnitPrice: Number(line?.proratedUnitPrice ?? 0),
             unitPrice: Number(line?.unitPrice ?? 0),
             divisionId: line?.divisionId ?? '',
             divisionName: line?.divisionName ?? '',
@@ -160,8 +160,7 @@ export const useGetOrderOrCartData = ({ customerId }: UseOrderORCartData) => {
         totalDiscount: Number(fetchPoFileResponse?.data?.discount) || 0,
         totalTax: Number(fetchPoFileResponse?.data?.tax) || 0,
         totalItemsCount: Number(fetchPoFileResponse?.data?.totalQuantity) || 0,
-        totalOrderValue:
-          parseFloat(fetchPoFileResponse?.data?.subTotal || '0') || 0,
+        totalOrderValue: Number(fetchPoFileResponse?.data?.subTotal) || 0,
         grossOrderNumber: 0,
       });
       setRefOrderNumber(fetchPoFileResponse?.data?.refOrderNumber || '');
@@ -182,7 +181,7 @@ export const useGetOrderOrCartData = ({ customerId }: UseOrderORCartData) => {
             linePrice: line?.linePrice ?? '',
             discountedLinePriceWithTax: line?.discountedLinePriceWithTax ?? '',
             linePriceWithTax: line?.linePriceWithTax ?? '',
-            discountedUnitPrice: Number(line?.discountedUnitPrice ?? 0),
+            discountedUnitPrice: Number(line?.proratedUnitPrice ?? 0),
             unitPrice: Number(line?.unitPrice ?? 0),
             divisionId: line?.divisionId ?? '',
             divisionName: line?.divisionName ?? '',

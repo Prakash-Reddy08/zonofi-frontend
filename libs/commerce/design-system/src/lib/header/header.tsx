@@ -11,9 +11,8 @@ import { SVGS } from '../assets';
 import SearchBar from '../search-bar/search-bar';
 import StatusFilter, { StatusFilters } from '../status-filter/status-filter';
 import moment from 'moment';
-import Calendar from '../calendar/calendar';
+// import Calendar from '../calendar/calendar';
 import Icon from 'react-native-easy-icon';
-import DateRangeCalendar from '../dateRangeCalendar/DateRangeCalendar';
 
 /* eslint-disable-next-line */
 export interface HeaderProps {
@@ -232,7 +231,7 @@ export const Header: React.FC<HeaderProps> = ({
                 paddingRight: '80%',
               }}
             >
-              {setDateSelectionRange && setIsDateRange && (
+              {/* {setDateSelectionRange && setIsDateRange && (
                 <Calendar
                   startDate={
                     dateSelectionRange
@@ -245,7 +244,7 @@ export const Header: React.FC<HeaderProps> = ({
                   setDateSelectionRange={setDateSelectionRange}
                   setDateRange={setIsDateRange}
                 />
-              )}
+              )} */}
             </View>
           ) : (
             <View />

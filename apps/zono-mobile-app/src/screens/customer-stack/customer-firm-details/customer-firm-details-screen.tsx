@@ -7,6 +7,7 @@ import {
   CustomerFirmCFAsDivisionView,
   CustomerFirmDetailsView,
   FloatingButton,
+  ScreenWrapper,
   Strings,
   TabView,
   ZONOAPPROUTES,
@@ -111,11 +112,8 @@ export const CustomerFirmDetailsScreen: React.FC<
   };
 
   return (
-    <SafeAreaView
-      style={[
-        globalStyles.flex1,
-        { backgroundColor: colors['lightTheme'].grey97Opacity },
-      ]}
+    <ScreenWrapper
+      containerStyle={[{ backgroundColor: colors['lightTheme'].grey97Opacity }]}
     >
       <TabView
         currScreenName={ZONOAPPROUTES.CUSTOMER_FIRM_DETAILS_SCREEN}
@@ -148,6 +146,6 @@ export const CustomerFirmDetailsScreen: React.FC<
         headerTransparentOnScroll={headerTransparentOnScroll}
         initialPagePosition={initialPage}
       />
-    </SafeAreaView>
+    </ScreenWrapper>
   );
 };

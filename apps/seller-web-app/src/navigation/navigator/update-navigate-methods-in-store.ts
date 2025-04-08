@@ -10,6 +10,7 @@ import {
   CFA_COMMERCE_APP_ROUTES,
   PRINCIPAL_COMMERCE_APP_ROUTES,
   CUSTOMER_COMMERCE_APP_ROUTES,
+  ALL_ROUTES,
 } from '@zonofi/shared';
 import { useLocation, useNavigate } from 'react-router-dom';
 
@@ -45,17 +46,18 @@ export const useUpdateNavigateMethodsInStore = () => {
       }
     },
     navigateToUploadOrderFromCreateOrderDropdown: () => {
-      if (userType === 'distributor') {
-        return navigate(
-          CUSTOMER_COMMERCE_APP_ROUTES.UPLOAD_ORDER.method(
-            selectedPrincipalName
-          )
-        );
-      } else {
-        return navigate(CFA_COMMERCE_APP_ROUTES.UPLOAD_ORDER_SELECT_CUSTOMER, {
-          state: { parentPath: location.pathname },
-        });
-      }
+      //   if (userType === 'distributor') {
+      //     return navigate(
+      //       CUSTOMER_COMMERCE_APP_ROUTES.UPLOAD_ORDER.method(
+      //         selectedPrincipalName
+      //       )
+      //     );
+      //   } else {
+      //     return navigate(CFA_COMMERCE_APP_ROUTES.UPLOAD_ORDER_SELECT_CUSTOMER, {
+      //       state: { parentPath: location.pathname },
+      //     });
+      //   }
+      return navigate(ALL_ROUTES.ORDER_UPLOAD.path);
     },
     navigateToManualOrderFromCreateOrderDropdown: () => {
       if (userType === 'distributor') {

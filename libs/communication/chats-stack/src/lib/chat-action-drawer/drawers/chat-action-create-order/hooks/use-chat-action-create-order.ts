@@ -40,6 +40,7 @@ import { v4 as uuidv4 } from 'uuid';
 import _ from 'lodash';
 import { useGetOrderOrCartData } from './use-get-order-or-cart-data';
 import { useGetIsUserPermitted } from '@zonofi/seller-utilities';
+import { downloadOrder } from '@zonofi/commerce-orders-stack';
 
 export const useChatActionCreateOrder = () => {
   const workspaceId = useAppSelector(getWorkspaceId);
@@ -80,6 +81,7 @@ export const useChatActionCreateOrder = () => {
       filename: string;
       uploadeddate: string;
       uploadedby: string;
+      parsedOutput: string;
     }[]
   >([]);
   const [isMicrophonePopupVisible, setIsMicrophonePopupVisible] =
@@ -183,6 +185,7 @@ export const useChatActionCreateOrder = () => {
     return [
       { tabName: 'Images', tabIcon: '' },
       { tabName: 'Files', tabIcon: '' },
+      { tabName: 'Text', tabIcon: '' },
     ];
   }, []);
 
@@ -376,7 +379,16 @@ export const useChatActionCreateOrder = () => {
       customerId || ''
     );
   };
-
+  const handleDownloadXLSX = () => {
+    downloadOrder({
+      customerId: customerId || '',
+      downloadtype: 'XLSX',
+      orderId: productsInCart?.[0]?.orderId?.toString() || '',
+      workspaceId,
+      poFileId: productsInCart?.[0]?.poFileId?.toString() || '',
+      type: 'sheet',
+    });
+  };
   const onUploadSelectedFile = () => {
     console.log('==========> uploadedFile: ', uploadedFile);
     if (uploadedFile) {
@@ -618,10 +630,11 @@ export const useChatActionCreateOrder = () => {
           filename: string;
           uploadeddate: string;
           uploadedby: string;
+          parsedOutput: string;
         }[] = [];
         orderOrCartAPIResponse?.data?.files?.forEach((i) => {
           if (i?.orderSourceFiles) {
-            imgs = imgs.concat(i?.orderSourceFiles || []);
+            imgs = imgs.concat((i?.orderSourceFiles as any) || []);
           }
         });
         console.log('imgs: ', imgs);
@@ -637,6 +650,7 @@ export const useChatActionCreateOrder = () => {
           filename: string;
           uploadeddate: string;
           uploadedby: string;
+          parsedOutput: string;
         }[] = [];
         orderOrCartAPIResponse?.data?.orderSourceFiles?.forEach((i) => {
           imgs.push(i);
@@ -721,5 +735,6 @@ export const useChatActionCreateOrder = () => {
     showCancelPopup,
     setShowCancelPopup,
     onChangePrice,
+    handleDownloadXLSX,
   };
 };

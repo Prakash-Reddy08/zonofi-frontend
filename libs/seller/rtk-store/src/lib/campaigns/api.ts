@@ -41,6 +41,12 @@ import {
   CampaignCustomerUploadResponse,
   CampaignCustomerUploadRequest,
   CampaignCustomerReportDownloadRequest,
+  CampaignRevenueResponse,
+  CampaignRevenueRequest,
+  RevenueBreakdownResponse,
+  RevenueBreakdownRequest,
+  CampaignReportResponse,
+  CampaignReportRequest,
 } from './model';
 import { isWeb } from '@zonofi/common';
 
@@ -242,16 +248,22 @@ export const campaginsApi = Api.injectEndpoints({
         queryFulfilled.then((response) => {
           const { data } = response;
           if (isWeb()) {
-            const statusArray = data?.status?.map((status) => ({
-              id: status,
-              name: status,
-              eitherOr: true,
-              selected: false,
-            }));
+            const statusArray =
+              data?.status?.map((status) => ({
+                id: status,
+                name: status,
+                eitherOr: true,
+                selected: false,
+              })) ?? [];
             const imagePreviewArray = data?.imagePreview?.map(
               (imagePreview) => ({
                 id: imagePreview,
-                name: imagePreview === 'LIST' ? 'One Frame' : 'Carousel',
+                name:
+                  imagePreview === 'LIST'
+                    ? 'One Frame'
+                    : imagePreview === 'CUSTOM'
+                    ? 'Custom'
+                    : 'Carousel',
                 eitherOr: true,
                 selected: false,
               })
@@ -268,21 +280,21 @@ export const campaginsApi = Api.injectEndpoints({
               'id',
               'name',
               'false'
-            ).filter((x: any) => x.value);
+            )?.filter((x: any) => x.value);
 
             const imagePreviewList = mapDataToInputItems(
               imagePreviewArray,
               'id',
               'name',
               'false'
-            ).filter((x: any) => x.value);
+            )?.filter((x: any) => x?.value);
 
             const typeList = mapDataToInputItems(
               typeArray,
               'id',
               'name',
               'false'
-            ).filter((x: any) => x.value);
+            )?.filter((x: any) => x?.value);
 
             dispatch(
               updateSiftByScreen({
@@ -353,7 +365,7 @@ export const campaginsApi = Api.injectEndpoints({
     }),
 
     CampaignCustomerReportDownload: builder.mutation<
-     string,
+      string,
       CampaignCustomerReportDownloadRequest
     >({
       query(params) {
@@ -362,6 +374,32 @@ export const campaginsApi = Api.injectEndpoints({
           method: 'POST',
           body: params,
           responseHandler: (response) => response.blob(),
+        };
+      },
+    }),
+
+    getRevenueReport: builder.mutation<
+      CampaignRevenueResponse,
+      CampaignRevenueRequest
+    >({
+      query: (args) => {
+        return {
+          url: `/hub/reports/api/v2/campaign/revenue-report`,
+          method: 'POST',
+          body: args,
+        };
+      },
+    }),
+
+    getCampaignReport: builder.mutation<
+      CampaignReportResponse,
+      CampaignReportRequest
+    >({
+      query: (args) => {
+        return {
+          url: `/hub/reports/api/v2/revenue-by-source`,
+          method: 'POST',
+          body: args,
         };
       },
     }),
@@ -383,5 +421,7 @@ export const {
   useLazyGetCampaignFiltersQuery,
   usePublishCampaignMutation,
   useCampaignCustomerUploadMutation,
-  useCampaignCustomerReportDownloadMutation
+  useCampaignCustomerReportDownloadMutation,
+  useGetRevenueReportMutation,
+  useGetCampaignReportMutation,
 } = campaginsApi;

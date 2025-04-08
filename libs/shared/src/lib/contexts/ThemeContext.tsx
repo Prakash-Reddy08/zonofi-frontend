@@ -1125,6 +1125,128 @@ const appTheme: AppTheme = {
         colorVarient7: '#5DB884',
         colorVarient8: '#6acf9a',
       },
+      pieChartDrillDownColorVariants2: {
+        '#41825c': [
+          '#356d4d',
+          '#3b7755',
+          '#468a63',
+          '#4d956e',
+          '#579e78',
+          '#5fa882',
+          '#69b28c',
+          '#72bc95',
+          '#7cc69f',
+          '#85d0a9',
+        ],
+        '#5b0ce8': [
+          '#500bd0',
+          '#460aba',
+          '#3d09a3',
+          '#34088d',
+          '#2b0777',
+          '#650ff0',
+          '#7013f8',
+          '#7a26fa',
+          '#8540fc',
+          '#9060ff',
+        ],
+        '#0167ff': [
+          '#005de6',
+          '#0055cc',
+          '#004db3',
+          '#004699',
+          '#003f80',
+          '#1a74ff',
+          '#3381ff',
+          '#4d8eff',
+          '#669bff',
+          '#80a8ff',
+        ],
+        '#6da8ff': [
+          '#5d98f0',
+          '#4d88e0',
+          '#3d78d0',
+          '#2d68c0',
+          '#1d58b0',
+          '#80b2ff',
+          '#94bcff',
+          '#a8c6ff',
+          '#bcd0ff',
+          '#d0daff',
+        ],
+        '#265277': [
+          '#1e4669',
+          '#183d5e',
+          '#123554',
+          '#0d2d49',
+          '#08263f',
+          '#2d5e88',
+          '#356a99',
+          '#3c76aa',
+          '#4482bb',
+          '#4c8ecc',
+        ],
+        '#F3AF3D': [
+          '#e0a136',
+          '#cd932f',
+          '#ba8528',
+          '#a77821',
+          '#946a1a',
+          '#f5b84f',
+          '#f7c161',
+          '#f9ca73',
+          '#fbd385',
+          '#fddc97',
+        ],
+        '#F7D17C': [
+          '#eac370',
+          '#dcba66',
+          '#cfb15c',
+          '#c2a852',
+          '#b59e48',
+          '#fad988',
+          '#fce096',
+          '#fee7a4',
+          '#ffedb2',
+          '#fff4c0',
+        ],
+        '#855F1C': [
+          '#785518',
+          '#6b4c14',
+          '#5e420f',
+          '#51380b',
+          '#442e07',
+          '#94712e',
+          '#a38340',
+          '#b29552',
+          '#c1a864',
+          '#d0ba76',
+        ],
+        '#5DB884': [
+          '#54a876',
+          '#4b9868',
+          '#42885a',
+          '#39784c',
+          '#30683e',
+          '#6dc092',
+          '#7ec8a0',
+          '#8fd0ae',
+          '#a0d8bc',
+          '#b1e0ca',
+        ],
+        '#6acf9a': [
+          '#5fbb8a',
+          '#54a77a',
+          '#49936a',
+          '#3e7f5a',
+          '#336b4a',
+          '#7ad5a6',
+          '#8bdbb2',
+          '#9ce1be',
+          '#ade7ca',
+          '#beedd6',
+        ],
+      },
       pieChartDrillDownColorVarients: {
         colorVarient1: '#8c5e00',
         colorVarient2: '#b17900',
@@ -1212,39 +1334,50 @@ const appTheme: AppTheme = {
       },
       orderStatusTags: {
         submitted: {
-          backgroundColor: colors.mediumAquamarine.opacity10,
+          // backgroundColor: colors.mediumAquamarine.opacity10,
+          backgroundColor: '#CCEFE0',
           borderColor: colors.mediumAquamarine.opacity10,
-          text: colors.munsellGreen.color,
+          // text: colors.munsellGreen.color,
+          text: '#135439',
           borderRadius: 4,
         },
         waiting: {
-          backgroundColor: colors.royalOrange.opacity10,
+          // backgroundColor: colors.royalOrange.opacity10,
+          backgroundColor: '#FFEBC2',
           borderColor: colors.royalOrange.opacity10,
-          text: colors.royalOrange.color,
+          // text: colors.royalOrange.color,
+          text: '#262626',
           borderRadius: 4,
         },
         billed: {
-          backgroundColor: colors.steelBlue.opacity10,
+          // backgroundColor: colors.steelBlue.opacity10,
+          backgroundColor: '#C2DBFF',
           borderColor: colors.steelBlue.opacity10,
-          text: colors.steelBlue.color,
+          // text: colors.steelBlue.color,
+          text: '#262626',
           borderRadius: 4,
         },
         cancelled: {
-          backgroundColor: colors.persianRed.opacity10,
+          // backgroundColor: colors.persianRed.opacity10,
+          backgroundColor: '#FCEBE7',
           borderColor: colors.persianRed.opacity10,
-          text: colors.persianRed.color,
+          // text: colors.persianRed.color,
+          text: '#631805',
           borderRadius: 4,
         },
         inCart: {
           backgroundColor: colors.chineseWhite.primary,
           borderColor: colors.chineseWhite.primary,
-          text: colors.gray.primary,
+          // text: colors.gray.primary,
+          text: '#1f1f1f',
           borderRadius: 4,
         },
         draft: {
-          backgroundColor: colors.gray.opacity10,
+          // backgroundColor: colors.gray.opacity10,
+          backgroundColor: '#F0F0F0',
           borderColor: colors.gray.opacity10,
-          text: colors.gray.primary,
+          // text: colors.gray.primary,
+          text: '#1F1F1F',
           borderRadius: 4,
         },
       },
@@ -1411,7 +1544,7 @@ export interface ThemeContextInterface {
 
 export const ThemeContext = createContext<ThemeContextInterface>({
   theme: appTheme.light,
-  toggleTheme: () => {},
+  toggleTheme: () => { },
 });
 
 interface ProviderProps {
@@ -1436,8 +1569,8 @@ export const ThemeContextProvider = (props: ProviderProps): JSX.Element => {
         currentThemeString === CurrentTheme.dark
           ? appTheme.dark
           : currentThemeString === CurrentTheme.zonoDigital
-          ? appTheme.zonoDigital.light
-          : appTheme.light
+            ? appTheme.zonoDigital.light
+            : appTheme.light
       );
     }
   }, []);
@@ -1447,16 +1580,16 @@ export const ThemeContextProvider = (props: ProviderProps): JSX.Element => {
       env === Environment.ZONO_DIGITAL
         ? appTheme.zonoDigital.light
         : currentTheme === appTheme.dark
-        ? appTheme.light
-        : appTheme.dark;
+          ? appTheme.light
+          : appTheme.dark;
     setCurrentTheme(newTheme);
     localStorage.setItem(
       'currentTheme',
       env === Environment.ZONO_DIGITAL
         ? CurrentTheme.zonoDigital
         : currentTheme === appTheme.dark
-        ? CurrentTheme.light
-        : CurrentTheme.dark
+          ? CurrentTheme.light
+          : CurrentTheme.dark
     );
   };
 

@@ -11,6 +11,8 @@ export const mapStockProductToProductVariant = (
     price: 0,
     sku: '',
     minOrderQty: item?.quantity,
-    assets: [],
+    assets: item.assets || [],
+    promotions: item.promotions || [],
+    categories: item.categories || [],
   };
 };

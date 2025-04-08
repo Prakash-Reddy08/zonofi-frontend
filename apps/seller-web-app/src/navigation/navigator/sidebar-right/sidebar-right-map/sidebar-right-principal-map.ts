@@ -39,7 +39,7 @@ const mapValueForPrinipalsAndHome: SidebarRightItem[] = [
     path: CFA_COMMERCE_APP_ROUTES.CAMPAIGN_LIST,
     permissions: PERMISSIONS_LIST.CAMPAIGNS.permissions,
     displayText: 'Campaign',
-    icon: SHARED_SVGS.CampaignIcon,
+    icon: SHARED_SVGS.CampaignNewIcon,
   },
   {
     path: CFA_COMMERCE_APP_ROUTES.ORDERS_LIST,
@@ -169,7 +169,6 @@ export const sidebarRightPrincipalMap: SidebarRightMap = {
       icon: SVGS.SupplyTrackerTabIcon,
       path: PRINCIPAL_COMMERCE_APP_ROUTES.CFA_REPORTS,
     },
-    
   ],
   settings: [
     {
@@ -189,6 +188,12 @@ export const sidebarRightPrincipalMap: SidebarRightMap = {
       permissions: [],
       icon: SHARED_SVGS.sidebarGstPortalIcon,
       path: ALL_ROUTES.CREDENTIALS.path,
+    },
+    {
+      displayText: 'Bank Details',
+      permissions: [],
+      icon: SHARED_SVGS.bankSideBarIcon,
+      path: ALL_ROUTES.BANK_DETAILS.path,
     },
     {
       displayText: 'Notification',

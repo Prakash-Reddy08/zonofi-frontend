@@ -3,50 +3,48 @@ import {
   NewSwitchTabs,
   SHARED_SVGS,
   DateFilter,
-  SelectedReportDate,
-  CustomPopUp,
-  CustomSvg,
+  SelectedDateRange,
+  getDateFilter,
 } from '@zonofi/shared';
 import React, { useContext, useRef, useState } from 'react';
 import { Animated } from 'react-native';
-import LinearGradient from 'react-native-linear-gradient';
 import { TopHeader } from '../DistributorHome/TopHeader';
 import { LatestActivityReport } from '../LatestActivityReport/LatestActivityReport';
-import moment from 'moment';
 import './CompanyHome.scss';
-import DateList from '../DateList/DateList';
-import { DateRangeCalendar } from '@zonofi/seller-design-system';
 import { BusinessMetrics } from '../BusinessMetrics/BusinessMetrics';
 import { ZoAICockpit } from '../ZoAiCockpit/ZoAiCockpit';
 import { SegmentAnalysis } from '../SegmentAnalysis/SegmentAnalysis';
+import { DateDropdown } from '../DateDropdown/date-dropdown';
+import {
+  EpochScreenType,
+  getEpochRangeWithScreen,
+  useAppSelector,
+} from '@zonofi/seller-rtk-store';
 
 export const CompanyHome: React.FC = () => {
   const { theme } = useContext(ThemeContext);
+  const selectedDateRange = useAppSelector(
+    getEpochRangeWithScreen(EpochScreenType.HOME)
+  );
   const scrollPosition = useRef(new Animated.Value(0)).current;
 
   const dateRef = useRef(null);
-  const popupRef = useRef(null);
 
-  const [openDateList, setOpenDateList] = useState(false);
+  const [isDateDropdownOpen, setIsDateDropdownOpen] = useState<boolean>(false);
 
-  const [selectedDate, setSelectedDate] = useState<SelectedReportDate>({
-    label: DateFilter.This_Week,
-    dateTime: {
-      startDate: new Date(moment().startOf('week').toDate()),
-      endDate: new Date(moment().format('YYYY-MM-DD')),
-    },
+  const [selectedDate, setSelectedDate] = useState<SelectedDateRange>({
+    label: getDateFilter(
+      selectedDateRange.startDate,
+      selectedDateRange.endDate
+    ),
+    range: () => ({
+      startDate: selectedDateRange.startDate,
+      endDate: selectedDateRange.endDate,
+      key: 'selection',
+      label: DateFilter.This_Week,
+    }),
   });
   const [compare, setCompare] = useState<boolean>(true);
-
-  const setDateSelectionRange = (val: { startDate: Date; endDate: Date }) => {
-    setSelectedDate({
-      label: DateFilter.CUSTOM_DATE,
-      dateTime: {
-        startDate: val.startDate,
-        endDate: val.endDate,
-      },
-    });
-  };
 
   const [tab, setTab] = React.useState(0);
   const tabs = [
@@ -54,15 +52,40 @@ export const CompanyHome: React.FC = () => {
     { tabName: 'Day Book', tabIcon: null },
     // { tabName: 'ZoAnalyser', tabIcon: null },
   ];
+  console.log(
+    'dateFilter',
+    getDateFilter(selectedDateRange.startDate, selectedDateRange.endDate)
+  );
   React.useEffect(() => {
     setSelectedDate({
-      label: DateFilter.This_Week,
-      dateTime: {
-        startDate: new Date(moment().startOf('week').toDate()),
-        endDate: new Date(moment().format('YYYY-MM-DD')),
-      },
+      label: getDateFilter(
+        selectedDateRange.startDate,
+        selectedDateRange.endDate
+      ),
+      range: () => ({
+        startDate: selectedDateRange.startDate,
+        endDate: selectedDateRange.endDate,
+        key: 'selection',
+        label: DateFilter.This_Week,
+      }),
     });
   }, [tab]);
+
+  React.useEffect(() => {
+    const handleMouseClickOutside = (event: MouseEvent) => {
+      if (dateRef.current && !dateRef.current.contains(event.target as Node)) {
+        setIsDateDropdownOpen(false);
+      }
+    };
+
+    if (isDateDropdownOpen) {
+      document.addEventListener('mousedown', handleMouseClickOutside);
+    }
+
+    return () => {
+      document.removeEventListener('mousedown', handleMouseClickOutside);
+    };
+  }, [isDateDropdownOpen]);
 
   return (
     <div
@@ -73,8 +96,8 @@ export const CompanyHome: React.FC = () => {
         flexDirection: 'column',
         paddingInline: 15,
         paddingBlock: 8,
-        backgroundImage: `radial-gradient(circle 250px at  left 200px top 200px, rgba(52, 73, 232, 0.12), rgba(119, 137, 240, 0.12), transparent 70%),
-         radial-gradient(circle 250px at bottom 200px right 200px, rgba(52, 167, 232, 0.12), rgba(119, 196, 240, 0.12), transparent 70%)`,
+        backgroundImage: `radial-gradient(circle 315px at  left 280px top 300px, rgba(52, 73, 232, 0.46), rgba(119, 137, 240, 0.33), transparent 70%),
+         radial-gradient(circle 250px at bottom 350px right 200px, rgba(52, 167, 232, 0.55), rgba(119, 196, 240, 0.40), transparent 70%)`,
       }}
     >
       <TopHeader scrollPosition={scrollPosition} />
@@ -131,127 +154,28 @@ export const CompanyHome: React.FC = () => {
             tabButtonStyle={{
               height: 45,
             }}
+            tabButtonContainerStyles={{
+              paddingLeft: '0px !important',
+              paddingRight: '0px !important',
+              borderBottom: '1px solid #bfbfbf',
+            }}
           />
 
           <div className="company-home-report-header-right-container">
-            <CustomPopUp
+            <DateDropdown
               popupRef={dateRef}
-              icon={
-                selectedDate?.label === DateFilter.CUSTOM_DATE ? (
-                  <div
-                    className="report-drop-down"
-                    style={{ width: 226 }}
-                    onClick={() => {
-                      setSelectedDate({
-                        label: DateFilter.This_Week,
-                        dateTime: {
-                          startDate: new Date(
-                            moment().startOf('week').toDate()
-                          ),
-                          endDate: new Date(moment().format('YYYY-MM-DD')),
-                        },
-                      });
-                    }}
-                  >
-                    <CustomSvg
-                      svg={SHARED_SVGS.CalendarRoundCorners}
-                      colors={{
-                        fill: '#8C8C8C',
-                        stroke: '#8C8C8C',
-                      }}
-                      width={16}
-                      height={16}
-                    />
-                    <span
-                      className="company-home-selected-date-label"
-                      style={theme.fontConfig.bold}
-                    >
-                      {`${moment(selectedDate?.dateTime.startDate).format(
-                        'DD-MM-YY'
-                      )} to ${moment(selectedDate?.dateTime.endDate).format(
-                        'DD-MM-YY'
-                      )}`}
-                    </span>
-                    <img
-                      alt=""
-                      width="12px"
-                      height="6px"
-                      // style={{ position: 'absolute', right: '12px' }}
-                      src={
-                        openDateList ? SHARED_SVGS.UpIcon : SHARED_SVGS.DownIcon
-                      }
-                    />
-                  </div>
-                ) : (
-                  <div className="report-drop-down">
-                    <CustomSvg
-                      svg={SHARED_SVGS.CalendarRoundCorners}
-                      colors={{
-                        fill: '#8C8C8C',
-                        stroke: '#8C8C8C',
-                      }}
-                      width={16}
-                      height={16}
-                    />
-                    <span
-                      className="company-home-selected-date-label"
-                      style={theme.fontConfig.bold}
-                    >
-                      {`${moment(selectedDate?.dateTime.startDate).format(
-                        'DD-MM-YY'
-                      )} to ${moment(selectedDate?.dateTime.endDate).format(
-                        'DD-MM-YY'
-                      )}`}
-                    </span>
-                    <img
-                      alt=""
-                      width="12px"
-                      height="6px"
-                      // style={{ position: 'absolute', right: '12px' }}
-                      src={
-                        openDateList ? SHARED_SVGS.UpIcon : SHARED_SVGS.DownIcon
-                      }
-                    />
-                  </div>
-                )
-              }
-              open={openDateList}
-              event="click"
-              onOpen={() => setOpenDateList(true)}
-              onClose={() => {
-                setOpenDateList(false);
-              }}
-              arrow={false}
-              color={theme.primary}
-              position={['bottom center']}
-              containerStyles={{ borderRadius: 10 }}
-              content={
-                selectedDate?.label === DateFilter.CUSTOM_DATE ? (
-                  <DateRangeCalendar
-                    closeDialog={() => {
-                      popupRef.current?.close();
-                      setOpenDateList(false);
-                    }}
-                    startDate={selectedDate.dateTime?.startDate}
-                    endDate={selectedDate.dateTime?.endDate}
-                    setDateSelectionRange={setDateSelectionRange}
-                  />
-                ) : (
-                  <DateList
-                    setSelectedDate={setSelectedDate}
-                    setOpenDateList={setOpenDateList}
-                    selectedDate={selectedDate}
-                    tabIndex={tab}
-                  />
-                )
-              }
+              isDropdownOpen={isDateDropdownOpen}
+              setIsDropdownOpen={setIsDateDropdownOpen}
+              selectedDate={selectedDate}
+              setSelectedDate={setSelectedDate}
             />
+
             {tab === 0 && (
               <div className="campare-check-box-container ">
                 <img
                   src={
                     compare
-                      ? SHARED_SVGS.CheckBoxBlueSVG
+                      ? SHARED_SVGS.CheckedCheckboxNew
                       : SHARED_SVGS.CheckBoxDefault
                   }
                   onClick={() => {

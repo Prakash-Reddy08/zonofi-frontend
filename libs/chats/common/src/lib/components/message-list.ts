@@ -22,7 +22,6 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { getPresignedUrl, groupMessagesByDay } from '../functions';
 import { usePrevious, useSetMessageStatus } from '../hooks';
 import { isEmpty } from 'lodash';
-import { getGroupMessageBoundryTimestamps } from '@zonofi/seller-rtk-store';
 
 interface ProperFetchMessagesResponse extends FetchMessagesResponse {
   error: boolean;
@@ -38,14 +37,16 @@ interface ProperFetchMessagesResponse extends FetchMessagesResponse {
 interface MessageListCoreProps {
   channelId: string;
   isZoey?: boolean;
+  listRefGroupMessages?: React.MutableRefObject<HTMLDivElement | null>;
 }
 
 export const useMessageListCore = ({
   channelId,
   isZoey = false,
+  listRefGroupMessages,
 }: MessageListCoreProps) => {
   const pubnub = usePubNub();
-  const { setMessageDelivered } = useSetMessageStatus();
+  // const { setMessageDelivered } = useSetMessageStatus();
 
   const [getWaGroupMessages, getWaGroupMessagesResponse] =
     useLazyGetWaGroupMessagesQuery();
@@ -170,7 +171,7 @@ export const useMessageListCore = ({
       )) as ProperFetchMessagesResponse;
       const newMessages = await Promise.all(
         (response?.channels[channelId] || []).map((m) => {
-          setMessageDelivered(m);
+          // setMessageDelivered(m);
           return updateMediaUrl(m);
         }) as unknown as MessageEnvelope[]
       );
@@ -305,5 +306,6 @@ export const useMessageListCore = ({
     goToBottom,
     toBottom,
     toTop,
+    timestamp,
   };
 };

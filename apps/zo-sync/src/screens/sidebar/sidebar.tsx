@@ -41,25 +41,37 @@ export const Sidebar: React.FC<SidebarProps> = ({ setCurrScreen }) => {
   };
 
   const onLogout = () => {
-    dispatch(logOut());
-    // @ts-ignore
-    window.electron?.getPreferences()?.then((pref) => {
-      console.log('Preferences Response:', pref);
-      // @ts-ignore
-      window.electron
-        .setPreferences({
+     // @ts-ignore
+    if (!window.electron) {
+      console.warn('Electron not available, skipping preference update.');
+      dispatch(logOut());
+      navigate('/');
+      return;
+    }
+   // @ts-ignore
+    window.electron
+      .getPreferences()
+      .then((pref) => {
+        console.log('Preferences Response:', pref);
+         // @ts-ignore
+        return window.electron.setPreferences({
           ...pref,
           userData: undefined,
-        })
-        .then((res) => {
-          console.log('Preferences updated on logout:', res);
-          navigate('/');
-        })
-        .catch((err) => {
-          console.error('Error updating preferences on logout:', err);
         });
-    });
+      })
+      .then((res) => {
+        console.log('Preferences updated on logout:', res);
+        dispatch(logOut());
+        navigate('/');
+      })
+      .catch((err) => {
+        console.error('Error updating preferences on logout:', err);
+        dispatch(logOut());
+        navigate('/');
+      });
   };
+  
+  
 
   useEffect(() => {}, []);
 
@@ -155,7 +167,19 @@ export const Sidebar: React.FC<SidebarProps> = ({ setCurrScreen }) => {
                 Products
               </a>
             </li>
-
+            <li
+                className={`pricelist ${
+                  isActive('/home?screen=pricelist') ? 'active' : ''
+                }`}
+              >
+                <a
+                  onClick={() =>
+                    handleNavigation('pricelist', '/home?screen=pricelist')
+                  }
+                >
+                  Price List
+                </a>
+              </li>
             <li
               className={`invoices ${
                 isActive('/home?screen=invoices') ? 'active' : ''
@@ -183,21 +207,20 @@ export const Sidebar: React.FC<SidebarProps> = ({ setCurrScreen }) => {
                 Ledgers
               </a>
             </li>
-            {/* {erpSystemCode === 'CUSTOM' && ( */}
-              <li
-                className={`pricelist ${
-                  isActive('/home?screen=pricelist') ? 'active' : ''
-                }`}
+
+            <li
+              className={`salesOrders ${
+                isActive('/home?screen=salesOrders') ? 'active' : ''
+              }`}
+            >
+              <a
+                onClick={() =>
+                  handleNavigation('salesOrders', '/home?screen=salesOrders')
+                }
               >
-                <a
-                  onClick={() =>
-                    handleNavigation('pricelist', '/home?screen=pricelist')
-                  }
-                >
-                  Price List
-                </a>
-              </li>
-            {/* )} */}
+                Sales Orders
+              </a>
+            </li>
           </ul>
         </div>
         <div className="sidebar_last_sec">

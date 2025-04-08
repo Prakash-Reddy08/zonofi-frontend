@@ -1,7 +1,7 @@
 import {
   AllInclusiveTable,
   ChartSkeleton,
-  SelectedReportDate,
+  SelectedDateRange,
   ThemeContext,
 } from '@zonofi/shared';
 import { useNavigate } from 'react-router-dom';
@@ -23,7 +23,7 @@ import { PaymentStatusCode, getFormattedAmount } from '@zonofi/common';
 import moment from 'moment';
 
 interface RecentPaymentsReport {
-  selectedDate: SelectedReportDate;
+  selectedDate: SelectedDateRange;
 }
 
 export const RecentPaymentsReport: React.FC<RecentPaymentsReport> = ({
@@ -156,10 +156,10 @@ export const RecentPaymentsReport: React.FC<RecentPaymentsReport> = ({
         cfaId: cfaId,
         pageNo: 1,
         pageSize: 10,
-        startDate: moment(selectedDate?.dateTime?.startDate)
+        startDate: moment(selectedDate?.range().startDate)
           .format('YYYY-MM-DD')
           .toString(),
-        endDate: moment(selectedDate?.dateTime?.endDate)
+        endDate: moment(selectedDate?.range().endDate)
           .format('YYYY-MM-DD')
           .toString(),
         orderBy: [
@@ -178,10 +178,10 @@ export const RecentPaymentsReport: React.FC<RecentPaymentsReport> = ({
         sellerWorkspaceId: workspaceId,
         pageNo: 1,
         pageSize: 10,
-        startDate: moment(selectedDate?.dateTime?.startDate)
+        startDate: moment(selectedDate?.range().startDate)
           .format('YYYY-MM-DD')
           .toString(),
-        endDate: moment(selectedDate?.dateTime?.endDate)
+        endDate: moment(selectedDate?.range().endDate)
           .format('YYYY-MM-DD')
           .toString(),
         orderBy: [

@@ -297,7 +297,14 @@ export const ApproveFooter: React.FC<ApproveFooterProps> = ({
           className="comms-font-size-small"
           onClick={handleOpen}
         >
-          <span style={{ marginLeft: 0, color: '#0067FF', display: 'flex', marginRight: '5px' }}>
+          <span
+            style={{
+              marginLeft: 0,
+              color: '#0067FF',
+              display: 'flex',
+              marginRight: '5px',
+            }}
+          >
             <img
               src={SHARED_SVGS.DiscountIcon}
               style={{ marginRight: '2px' }}
@@ -309,7 +316,7 @@ export const ApproveFooter: React.FC<ApproveFooterProps> = ({
             <CustomSvg
               svg={SHARED_SVGS.EditIconComponent}
               colors={{
-                fill: '#0067FF'
+                fill: '#0067FF',
               }}
               height={20}
               width={20}
@@ -319,7 +326,7 @@ export const ApproveFooter: React.FC<ApproveFooterProps> = ({
         <CustomSvg
           svg={SHARED_SVGS.DeleteIconComponent}
           colors={{
-            fill: '#DD360C'
+            fill: '#DD360C',
           }}
           height={20}
           width={20}
@@ -351,8 +358,7 @@ export const ApproveFooter: React.FC<ApproveFooterProps> = ({
   const handleApplyDiscount = (payload: HandleDiscountPayload) => {
     setDiscountPopupOpen(false);
     editOrderInParentDrawer({
-      workspaceId:
-        selectedPrincipal?.principalWorkspaceId || workspaceId,
+      workspaceId: selectedPrincipal?.principalWorkspaceId || workspaceId,
       body: {
         customerId: customerId,
         lines: [
@@ -366,8 +372,7 @@ export const ApproveFooter: React.FC<ApproveFooterProps> = ({
         orderId: lineData.lines[0]?.orderId?.toString(),
       },
     });
-  }
-
+  };
 
   return (
     <footer>
@@ -447,13 +452,15 @@ export const ApproveFooter: React.FC<ApproveFooterProps> = ({
                     marginRight: '8px',
                   }}
                 >
-                  {` Scheme Savings ₹${orderSummaryDetails?.schemeSavings?.toLocaleString() || 0} `}
+                  {` Scheme Savings ₹${
+                    orderSummaryDetails?.schemeSavings?.toLocaleString() || 0
+                  } `}
                 </span>
                 <span>|&nbsp;&nbsp;</span>
               </div>
             )}
 
-            {isUserAllowedToEditDiscount && discountRender()}
+            {/* {isUserAllowedToEditDiscount && discountRender()} */}
             {/*(
               <button
                 style={{

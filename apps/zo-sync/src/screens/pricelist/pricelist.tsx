@@ -1,12 +1,11 @@
 import React from 'react';
-import './priceList.scss';
+import './pricelist.scss';
 import { ZO_SVGS } from '../../assets/svg';
 import { ZO_SYNC_PNGS } from '../../assets/png';
 import { usePricelist } from '../pricelist/usepricelist';
 import Pagination from '../pagination/pagination';
 import { ListErpUploadsStatus } from '@zonofi/sync-store';
 // import { PriceListAssignedCustomerList } from '@zonofi/sync-components';
-
 
 interface Customer {
   customerId: string;
@@ -27,7 +26,7 @@ interface PriceList {
 
 export const PriceList: React.FC = () => {
   const {
-    erpSystemCode, 
+    erpSystemCode,
     isOnline,
     filteredLedgerRecords,
     selectedId,
@@ -157,52 +156,52 @@ export const PriceList: React.FC = () => {
                   </td>
                 </tr>
               ) : filteredLedgerRecords.length > 0 ? (
-                filteredLedgerRecords.map((pricelist, index, array) => {
-                  const isFirstOccurrence =
-                    index === 0 ||
-                    pricelist.priceListName !==
-                      array[index - 1].priceListName ||
-                    pricelist.code !== array[index - 1].code;
+                (() => {
+                  let serialNumber = 0;
+                  return filteredLedgerRecords.map(
+                    (pricelist, index, array) => {
+                      const isFirstOccurrence =
+                        index === 0 ||
+                        pricelist.priceListName !==
+                          array[index - 1].priceListName ||
+                        pricelist.code !== array[index - 1].code ||
+                        pricelist.mappingStatus !==
+                          array[index - 1].mappingStatus ||
+                        pricelist.status !== array[index - 1].status;
 
-                  return (
-                    <tr key={`${pricelist.priceListName}-${index}`}>
-                      <td style={{ paddingLeft: '20px' }}>{index + 1}</td>
-                      <td>
-                        {isFirstOccurrence ? pricelist.priceListName : ''}
-                      </td>
-                      <td style={{ fontWeight: 600 }}>
-                        {isFirstOccurrence ? pricelist.code : ''}
-                      </td>
-                      <td>{pricelist.sku}</td>
-                      <td>{pricelist.productTitle}</td>
-                      <td>{pricelist.price}</td>
-                      <td>{pricelist.priceWithMargin}</td>
-                      {/* <td>
-                        <span
-                          className="erp-sync-pricelist-link" style={{
-                            color: '#34a7e8',
-                            textDecoration: 'underline'}}
-                            onClick={() =>{console.log("hi")
-                            setCustomersListDrawer({
-                              open: true,
-                              customerList: pricelist.customers.map(
-                                (customer) => ({
-                                  customerId: '',
-                                  customerName: customer,
-                                })
-                              ),
-                            })}
-                          }
-                        >
-                          View Customers
-                        </span>
-                      </td> */}
-
-                      <td>{getStatusTag(pricelist.mappingStatus)}</td>
-                      <td>{getStatusTag(pricelist.status)}</td>
-                    </tr>
+                      if (isFirstOccurrence) {
+                        serialNumber++;
+                      }
+                      return (
+                        <tr key={`${pricelist.priceListName}-${index}`}>
+                          <td style={{ paddingLeft: '20px' }}>
+                            {isFirstOccurrence ? serialNumber : ''}
+                          </td>
+                          <td>
+                            {isFirstOccurrence ? pricelist.priceListName : ''}
+                          </td>
+                          <td style={{ fontWeight: 600 }}>
+                            {isFirstOccurrence ? pricelist.code : ''}
+                          </td>
+                          <td>{pricelist.sku}</td>
+                          <td>{pricelist.productTitle}</td>
+                          <td>{pricelist.price}</td>
+                          <td>{pricelist.priceWithMargin}</td>
+                          <td>
+                            {isFirstOccurrence
+                              ? getStatusTag(pricelist.mappingStatus)
+                              : ''}
+                          </td>
+                          <td>
+                            {isFirstOccurrence
+                              ? getStatusTag(pricelist.status)
+                              : ''}
+                          </td>
+                        </tr>
+                      );
+                    }
                   );
-                })
+                })()
               ) : (
                 <tr>
                   <td className="noledger_found" colSpan={8}>

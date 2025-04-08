@@ -45,6 +45,7 @@ import { CustomerDrawerCfaAccordionSection } from '../../customer-drawer-cfa-acc
 import CfaDivision from './CfaDivision';
 import { textTransform } from '@mui/system';
 import { FirmDetails } from '@zonofi/seller-components';
+import { PriceListDropdown } from '@zonofi/shared';
 
 // Sample segments data
 const segments = [
@@ -160,6 +161,13 @@ const IOSSwitch = styled(Switch)(({ theme }) => ({
   },
 }));
 
+interface DivisionProps {
+  code: string;
+  name: string;
+}
+type SelectedDivisions = {
+  [key: number]: DivisionProps[]; // Key is a number, value is an array of Division objects
+};
 interface OtherDetailsProps {
   formData: CompleteCustomerFormData;
   setFormData: (data: CompleteCustomerFormData) => void;
@@ -168,6 +176,8 @@ interface OtherDetailsProps {
   listDivisionAPIResponse: any;
   onBack: () => void;
   onContinue: () => void;
+  selectedDivisions: SelectedDivisions;
+  setSelectedDivisions: (value: any) => void;
 }
 
 interface DivisionOption {
@@ -202,6 +212,8 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
   listDivisionAPIResponse,
   onBack,
   onContinue,
+  selectedDivisions,
+  setSelectedDivisions,
 }) => {
   // RTK Queries
 
@@ -215,6 +227,7 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
       label: string;
     }[]
   >([]);
+
   const [shippingStateOptions, setShippingStateOptions] = useState<
     {
       value: string;
@@ -256,7 +269,7 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
   const [cfaSearchTerm, setCfaSearchTerm] = useState('');
   const [cfaOptions, setCfaOptions] = useState<Option[]>([]);
   const [cfaDivisionData, setCfaDivisionData] = useState<Location[]>([]);
-  
+  console.log(cfaDivisionData, 'rerererer');
 
   const [isFocused, setIsFocused] = useState(false);
 
@@ -316,7 +329,7 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
     return result;
   };
 
-  
+  console.log(formData, 'formData');
 
   // Effects
   useEffect(() => {
@@ -404,6 +417,13 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
     onOpenCFADropdown();
   }, []);
 
+  useEffect(() => {
+    if (formData.allCfa && !Array.isArray(formData?.allCfa)) {
+      console.log(formData?.allCfa, 'calling useEffect');
+      setSelectedDivisions(formData?.allCfa);
+    }
+  }, []);
+
   // Add debounced search effect
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -440,7 +460,7 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
             <h2>Other details (Optional)</h2>
             <div className="breadcrumb">
               <button className="back-button-addNewProduct" onClick={onBack}>
-                {isEdit ? 'Edit Customer' : 'Add new customer'}
+                Add new customer
               </button>{' '}
               / Customer list
             </div>
@@ -472,7 +492,7 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
       </Tabs>
       {selectedTab === 0 && (
         <div className="form-content scrollable">
-          {/* <section className="segments-routes" style={{ marginTop: '16px' }}>
+          {/* <section className="segments-routes">
             <h3>Segments/Routes</h3>
             <p className="section-description">
               Assign segments/routes to this Customer
@@ -602,7 +622,7 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
             </div>
           </section> */}
 
-          {/* <section className="team-member" style={{ marginTop: '16px' }}>
+          {/* <section className="team-member">
             <h3>Team Member</h3>
             <p className="section-description">
               Add Team Members to this customer
@@ -659,8 +679,31 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
               </div>
             </FormControl>
           </section> */}
-
-          <section className="address" style={{ marginTop: '16px' }}>
+          <section className="price-list">
+            <h3>Price List</h3>
+            <p className="section-description">
+              Add specific price list to this customer
+            </p>
+            <PriceListDropdown
+              screen="CUSTOMERS"
+              onChange={(e) => {
+                setFormData({
+                  ...formData,
+                  priceList: {
+                    code: e?.id,
+                    name: e?.title,
+                    criteria: e?.subtitle
+                  },
+                });
+              }}
+              value={{
+                id: formData?.priceList?.code || '',
+                title: formData?.priceList?.name || '',
+              }}
+              priceListDisable={formData?.priceListDisable ?? false}
+            />
+          </section>
+          <section className="address">
             <h3>Address</h3>
             <p className="section-description">
               Enter the customer's location details.
@@ -860,7 +903,7 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
             )}
           </section>
 
-          <section className="credit-settings" style={{ marginTop: '16px' }}>
+          <section className="credit-settings">
             <h3>Credit Settings</h3>
             <p className="section-description">
               Define the credit limit and payment timeline.
@@ -902,7 +945,7 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
               </div>
             </div>
           </section>
-          <section className="credit-settings" style={{ marginTop: '16px' }}>
+          <section className="credit-settings">
             <h3>Language Setting</h3>
             <div
               style={{
@@ -1001,7 +1044,12 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
               onDeleteCfa={onDeleteCfa} // Handler for deleting CFA
               formData={formData} // Pass current form data
             /> */}
-            <CfaDivision formData={formData} setFormData={setFormData} />
+            <CfaDivision
+              formData={formData}
+              setFormData={setFormData}
+              setSelectedDivisions={setSelectedDivisions}
+              selectedDivisions={selectedDivisions}
+            />
           </section>
         </div>
       )}
@@ -1040,7 +1088,7 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
         <ZoButton
           className="font-semiBold"
           style={{ width: '48%' }}
-          label={isEdit ? 'Update Customer' : 'Add Customer'}
+          label="Add Customer"
           variant="primary"
           size="medium"
           shape="squared"

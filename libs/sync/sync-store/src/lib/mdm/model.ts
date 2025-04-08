@@ -749,7 +749,7 @@ export interface GetErpColumnMappingRequest {
 export interface GetSalesOrderRequest {
   params: {
     sellerWorkspaceId: string;
-    timestamp: string;
+    timestamp: string | number;
   };
 }
 
@@ -788,6 +788,8 @@ export interface Line {
   proratedLinePriceWithTax: string
   proratedUnitPriceWithTax: string
   proratedLineTax: string
+  linePrice: string
+  uom: string
 }
 
 

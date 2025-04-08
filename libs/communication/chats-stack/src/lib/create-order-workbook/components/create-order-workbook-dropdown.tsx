@@ -24,6 +24,7 @@ interface CreateOrderWorkbookDropdownProps {
   dropdownListItemsRef: any;
   activeRow: number;
   className?: string;
+  dropDownMaxHeight?: number;
 }
 
 export const CreateOrderWorkbookDropdown: React.FC<
@@ -43,6 +44,7 @@ export const CreateOrderWorkbookDropdown: React.FC<
   dropdownListItemsRef,
   activeRow,
   className,
+  dropDownMaxHeight,
 }) => {
   const isProductAlreadyAdded = (productVariantId: number) => {
     return dataRows?.find((i) => i?.productVariantId === productVariantId);
@@ -58,6 +60,9 @@ export const CreateOrderWorkbookDropdown: React.FC<
   return (
     <div
       className={`create-order-workbook-table-dropdown ${className}`}
+      style={{
+        maxHeight: dropDownMaxHeight ? `${dropDownMaxHeight}px` : '260px',
+      }}
       ref={dropdownRef}
     >
       {isLoading ? (

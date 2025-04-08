@@ -1,0 +1,43 @@
+.erp-order-upload-batch-details {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  height: 100vh;
+  margin: 12px;
+  .erp-order-upload-navigation-header {
+    background-color: #ffffff;
+    border-radius: 8px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    // min-height: 56px;
+    padding: 16px;
+    &-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      .order-details {
+        font-size: 16px;
+      }
+      img {
+        cursor: pointer;
+        width: 18px;
+        height: 18px;
+      }
+    }
+    &-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: #32a7e8;
+      font-size: 14px;
+      cursor: pointer;
+    }
+  }
+  .erp-order-upload-details {
+    flex: 1;
+    background-color: #ffffff;
+    border-radius: 8px;
+    overflow-y: scroll;
+  }
+}

@@ -20,6 +20,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import {
   AddProductToOrderModalType,
+  ErrorBoundary,
   ListShimmerLoader,
   MoreOptionTootlip,
   OrderDetailSummaryCard,
@@ -30,6 +31,7 @@ import {
   OrderStackNavProps,
   ProductEditCard,
   SVGS,
+  ScreenWrapper,
   Strings,
   Text,
   TopHeader,
@@ -355,11 +357,8 @@ export const OrderDetailsEditScreen: React.FC<
   };
 
   return (
-    <View
-      style={[
-        globalStyles.flex1,
-        { backgroundColor: colors['lightTheme'].background },
-      ]}
+    <ScreenWrapper
+      containerStyle={[{ backgroundColor: colors['lightTheme'].background }]}
     >
       <TopHeader
         headerText={Strings.ORDER_DETAILS}
@@ -429,6 +428,6 @@ export const OrderDetailsEditScreen: React.FC<
         }}
         tooltipItems={moreOptionActionItems}
       />
-    </View>
+    </ScreenWrapper>
   );
 };

@@ -104,7 +104,6 @@ export const OrderTagModal = React.forwardRef<BottomSheetModal, Props>(
       });
     };
 
-
     const onUnSelectTag = (tag: Tags) => {
       applyTag({
         workspaceId: sellerWorkspaceId,
@@ -422,7 +421,9 @@ const EmptyTagView: React.FC<EmptyTagViewProps> = ({
                 color: colors['lightTheme'].black,
               },
             ]}
-          >{`Create "${value}"`}</Text>
+          >
+            {Strings.CREATE_X.replace('X', value)}
+          </Text>
         </TouchableOpacity>
       )}
     </View>

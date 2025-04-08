@@ -133,7 +133,6 @@ const ProductsInfoCardView: React.FC<ProductsInfoCardProps> = ({
     [item?.assets]
   );
   const [removeProductId, setRemoveProductsId] = useState<number>();
-
   const isSelected = selectedIds?.some(
     (selectedItem) => selectedItem === item.productVariantId
   );
@@ -145,7 +144,7 @@ const ProductsInfoCardView: React.FC<ProductsInfoCardProps> = ({
     () =>
       !isHideAddToCartOrOrder &&
       !item?.isLocked &&
-      type !== ProductCardType.ORDER,
+      (type === ProductCardType.CART || type === ProductCardType.CATALOGUE),
     [isHideAddToCartOrOrder, item?.isLocked, type]
   );
 
@@ -508,7 +507,7 @@ const ProductsInfoCardView: React.FC<ProductsInfoCardProps> = ({
                 }
               }}
               value={quantityValue}
-              placeholder="QTY"
+              placeholder={Strings.QTY}
               placeholderTextColor={colors['lightTheme'].mistGray}
               keyboardType={InputKeyboardType.PHONE}
             />

@@ -78,6 +78,8 @@ export const CampaignDetail = () => {
     isDetailsUpdated,
     isScheduled,
     setIsScheduled,
+    selectedStatusFilter,
+    setSelectedStatusFilter,
   } = useCampaignDetail({
     removalSuccess,
   });
@@ -85,6 +87,8 @@ export const CampaignDetail = () => {
     setWarningModal,
     campaginDetails: campaginDetails?.data,
     openCampaignDrawer,
+    selectedStatusFilter,
+    setSelectedStatusFilter,
   });
   const { productsdata } = useProductsList({
     setWarningModal,
@@ -164,6 +168,7 @@ export const CampaignDetail = () => {
           }}
         />
       )}
+
       {isDetailsUpdated && (
         <CampaignLatestInfoToast
           message={`You've updated the campaign details!${
@@ -215,7 +220,11 @@ export const CampaignDetail = () => {
             </div>
 
             {selectedTab === 'Analytics' && (
-              <Analytics data={campaginDetails} />
+              <Analytics
+                data={campaginDetails}
+                setSelectedTab={setSelectedTab}
+                setSelectedStatusFilter={setSelectedStatusFilter}
+              />
             )}
             {selectedTab === 'Customers' && (
               <CampaignCustomers
@@ -253,12 +262,19 @@ export const CampaignDetail = () => {
         (selectedTab === 'Products' &&
           productsdata?.selectedIds?.length > 0)) && (
         <CustomFooter
+          customInnerStyles={{
+            paddingLeft: 16,
+            paddingRight: 16,
+            paddingTop: 8,
+            paddingBottom: 8,
+          }}
+          // position=''
           left={
-            <div style={{ display: 'flex', alignItems: 'center' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
               <GetString
                 text={
                   selectedTab === 'Customers'
-                    ? `${customersData?.selectedIds?.length} Customers  Selected`
+                    ? `${customersData?.selectedIds?.length} Customers Selected`
                     : `${productsdata?.selectedIds?.length} Products Selected`
                 }
                 fontColor="#FFFFFF"
@@ -288,18 +304,21 @@ export const CampaignDetail = () => {
           }
           right={
             <div className="custom-footer-container">
-              <button
-                onClick={handleCustomersObj}
-                className="custom-footer-assign-button"
-              >
-                <img src={SHARED_SVGS?.AddCircleBlueIcon} alt="addCircle" />
-                <span
-                  className="custom-footer-button-text"
-                  style={{ fontFamily: ' Segoe-UI' }}
+              {selectedTab === 'Customers' && (
+                <button
+                  onClick={handleCustomersObj}
+                  className="custom-footer-assign-button"
                 >
-                  Assign Segments/Routes
-                </span>
-              </button>
+                  <img src={SHARED_SVGS?.AddCircleBlueIcon} alt="addCircle" />
+                  <span
+                    className="custom-footer-button-text"
+                    style={{ fontFamily: ' Segoe-UI' }}
+                  >
+                    Assign Segments/Routes
+                  </span>
+                </button>
+              )}
+
               <DualButton
                 primary={{
                   text: `${

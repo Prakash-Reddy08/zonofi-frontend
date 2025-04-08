@@ -13,6 +13,8 @@ import {
   EditPaymentDataModal,
   useCollectPaymentDetails,
   CollectPaymentModal,
+  DualButtonRow,
+  ScreenWrapper,
 } from '@zonofi/zono-app';
 import { isNull } from 'lodash';
 import { SellerActionStackNavProps } from '@zonofi/zono-app';
@@ -21,7 +23,11 @@ import Icon from 'react-native-easy-icon';
 export const CollectPaymentScreen: FC<
   SellerActionStackNavProps<'CollectPaymentScreen'>
 > = ({ navigation, route }) => {
-  const { fileSource, contentType } = route?.params ?? {};
+  const {
+    fileSource = '',
+    contentType = '',
+    paymentId = '',
+  } = route?.params ?? {};
 
   const {
     editPaymentDataModalRef,
@@ -42,56 +48,72 @@ export const CollectPaymentScreen: FC<
     collectPaymentModalRef,
     handleUploadPic,
     parsedSuccess,
-  } = useCollectPaymentDetails(fileSource, contentType);
+    onAcceptPress,
+    acceptLoader,
+    onRejectPress,
+    rejectLoader,
+  } = useCollectPaymentDetails(fileSource, contentType, paymentId);
 
-  const documentActions = [
-    ...(parsedSuccess
-      ? [
-          {
-            icon: <SVGS.FirmEdit />,
-            label: Strings.EDIT,
-            onPress: () => editPaymentDataModalRef.current?.present(),
-            style: [globalStyles.mT4, globalStyles.mB20],
-            textStyle: [globalStyles.mL2],
-            disable: isLoading,
-          },
-        ]
-      : []),
-    {
-      icon: (
-        <Icon
-          type={'ionicon'}
-          name={'reload'}
-          size={17}
-          color={colors['lightTheme'].brandiesBlue}
-        />
-      ),
-      label: Strings.REPHRASE_IMAGE,
-      onPress: parseImage,
-      style: [globalStyles.mL4, globalStyles.mB20],
-      textStyle: [globalStyles.mL6],
-      disable: isLoading,
-    },
-    {
-      icon: <SVGS.FirmEdit />,
-      label: Strings.UPLOAD_IMAGE,
-      onPress: () => collectPaymentModalRef?.current?.present(),
-      style: [],
-      textStyle: [globalStyles.mL2],
-      disable: isLoading,
-    },
-  ];
+  const documentActions = paymentId
+    ? [
+        {
+          icon: <SVGS.FirmEdit />,
+          label: Strings.EDIT,
+          onPress: () => editPaymentDataModalRef.current?.present(),
+          style: [globalStyles.mT4],
+          textStyle: [globalStyles.mL2],
+          disable: isLoading,
+        },
+      ]
+    : [
+        ...(parsedSuccess
+          ? [
+              {
+                icon: <SVGS.FirmEdit />,
+                label: Strings.EDIT,
+                onPress: () => editPaymentDataModalRef.current?.present(),
+                style: [globalStyles.mT4, globalStyles.mB20],
+                textStyle: [globalStyles.mL2],
+                disable: isLoading,
+              },
+            ]
+          : []),
+        {
+          icon: (
+            <Icon
+              type={'ionicon'}
+              name={'reload'}
+              size={17}
+              color={colors['lightTheme'].brandiesBlue}
+            />
+          ),
+          label: Strings.REPHRASE_IMAGE,
+          onPress: parseImage,
+          style: [globalStyles.mL4, globalStyles.mB20],
+          textStyle: [globalStyles.mL6],
+          disable: isLoading,
+        },
+        {
+          icon: <SVGS.FirmEdit />,
+          label: Strings.UPLOAD_IMAGE,
+          onPress: () => collectPaymentModalRef?.current?.present(),
+          style: [],
+          textStyle: [globalStyles.mL2],
+          disable: isLoading,
+        },
+      ];
 
   return (
-    <View
-      style={[
-        globalStyles.flex1,
+    <ScreenWrapper
+      containerStyle={[
         globalStyles.mB12,
         { backgroundColor: colors['lightTheme'].cloudedPearl },
       ]}
     >
       <TopHeader
-        headerText={Strings.COLLECT_PAYMENT}
+        headerText={
+          paymentId ? Strings.REVIEW_PAYMENT : Strings.COLLECT_PAYMENT
+        }
         onCrossPress={onBackPress}
         subHeaderText={`${Strings.THREADS} / ${channelName}`}
         subHeaderTextWidth={ACTUAL_WIDTH * 0.7}
@@ -104,38 +126,56 @@ export const CollectPaymentScreen: FC<
           keyboardShouldPersistTaps="handled"
           contentContainerStyle={[globalStyles.pB80]}
         >
-          <PaymentDocumentView
-            uploadedFiles={uploadedFiles}
-            onRemoveFile={() => {
-              setUploadedFiles(null);
-              collectPaymentModalRef.current?.present();
-            }}
-          />
+          {!paymentId && (
+            <PaymentDocumentView
+              uploadedFiles={uploadedFiles}
+              onRemoveFile={() => {
+                setUploadedFiles(null);
+                collectPaymentModalRef.current?.present();
+              }}
+            />
+          )}
 
           <ParsedDataView
             parsedData={parsedData}
             docActions={documentActions}
             loading={isLoading}
             parsedSuccess={parsedSuccess}
+            needTopSpace={!paymentId}
           />
         </ScrollView>
       </View>
-      <View
-        style={[
-          globalStyles.posAbsolute,
-          globalStyles.posBottom0,
-          globalStyles.posLeft16,
-          globalStyles.posRight16,
-        ]}
-      >
-        <GradientButton
-          onPress={onSendConfirmation}
-          text={Strings.SEND_FOR_CONFIRM}
-          gradientColor={Object.values(colors['lightTheme'].secondaryGradient)}
-          disabled={isLoading || isNull(uploadedFiles)}
-          isLoading={createPaymentTransactionLoading}
-        />
-      </View>
+      {parsedSuccess && (
+        <View
+          style={[
+            globalStyles.pH16,
+            globalStyles.posBottom0,
+            !paymentId && globalStyles.posAbsolute,
+            !paymentId && globalStyles.posLeft16,
+            !paymentId && globalStyles.posRight16,
+          ]}
+        >
+          {paymentId ? (
+            <DualButtonRow
+              leftButtonText={Strings.REJECT}
+              leftOnPress={onRejectPress}
+              leftButtonLoader={rejectLoader}
+              rightButtonText={Strings.ACCEPT_}
+              rightOnPress={onAcceptPress}
+              rightButtonLoader={acceptLoader}
+            />
+          ) : (
+            <GradientButton
+              onPress={onSendConfirmation}
+              text={Strings.SEND_FOR_CONFIRM}
+              gradientColor={Object.values(colors.lightTheme.secondaryGradient)}
+              disabled={isLoading || isNull(uploadedFiles)}
+              isLoading={createPaymentTransactionLoading}
+            />
+          )}
+        </View>
+      )}
+
       <CollectPaymentModal
         ref={collectPaymentModalRef}
         onClose={() => {
@@ -157,6 +197,6 @@ export const CollectPaymentScreen: FC<
         //@ts-ignore
         onSelectedPaymentMode={onSelectedPaymentMode}
       />
-    </View>
+    </ScreenWrapper>
   );
 };

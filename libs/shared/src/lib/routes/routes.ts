@@ -14,6 +14,9 @@ export const USERS_LIST: any = {
   PRINCIPAL_USERS: '/principal/users',
   MAPPING_REPORT: '/mapping/reports',
   WABA_USERS: '/waba/users',
+  WABA_USERS_TEMPLATES: '/waba/users/templates',
+  WABA_USERS_MASTER_TEMPLATES: '/waba/users/master-templates',
+  WABA_USER_TEMPLATE_MANAGER: '/waba/users/template-manager',
 };
 
 export type allRoutesType = {
@@ -189,6 +192,10 @@ export const ALL_ROUTES: any = {
     path: '/admin/erp-upload/column-map',
     permissions: ['settings_read'],
   },
+  ERP_ORDER_UPLOAD_BATCH_DETAILS: {
+    path: '/admin/erp-order-upload/details',
+    permissions: ['order_read'],
+  },
   FIRM_DETAILS: {
     path: '/admin/myAccount/firmDetails',
     permissions: ['workspace_read'],
@@ -209,6 +216,11 @@ export const ALL_ROUTES: any = {
   NOTIFICATIONS: {
     path: '/admin/myAccount/notifications',
     permissions: ['workspace_read'],
+  },
+  BANK_DETAILS: {
+    path: '/admin/myaccount/bankDetails',
+    permissions: [],
+    isSellerPath: true,
   },
 
   ZONO_MONEY_BASE_ROUTE: {
@@ -348,7 +360,10 @@ export const ALL_ROUTES: any = {
       `/admin/principal/${principalName.split(' ').join('-')}/order`,
     permissions: ['order_read'],
   },
-
+  ORDER_UPLOAD: {
+    path: '/order/upload',
+    permissions: ['order_write'],
+  },
   CLAIM_DETAILS_SCREEN: { path: '/claim/details', permissions: ['claim_read'] },
   ORDER_DETAILS_SCREEN: { path: '/order/details', permissions: ['order_read'] },
 
@@ -383,6 +398,14 @@ export const ALL_ROUTES: any = {
   },
   WHATSAPP_ONBOARDING_SCREEN: {
     path: '/admin/whatsapp/onboarding',
+    permissions: [],
+  },
+  WHATSAPP_TEMPLATE_DETAILS: {
+    path: '/admin/whatsapp/template',
+    permissions: [],
+  },
+  WHATSAPP_TEMPLATE_MANAGER: {
+    path: '/admin/whatsapp/template/template-manager', // Relative to parent route
     permissions: [],
   },
 };

@@ -282,25 +282,11 @@ export const useOrderDetailsScreen = () => {
         }`
       );
     } else if (orderId) {
-      let hideAddToCart = true;
-      if (
-        [
-          OrderStatusEnum.ADDING_ITEMS,
-          OrderStatusEnum.ORDER_CREATED,
-          OrderStatusEnum.DRAFT,
-          OrderStatusEnum.SUBMITTED_BY_CUSTOMER,
-          OrderStatusEnum.SUBMITTED_BY_CFA,
-          OrderStatusEnum.SUBMITTED_BY_SALES,
-          OrderStatusEnum.SUBMITTED,
-          OrderStatusEnum.SUBMITTED_2,
-        ].includes((orderDetails?.status || '') as any)
-      ) {
-        hideAddToCart = false;
-      }
+
       navigate(
         `${WEBROUTES.CATALOGUE}?source=order&orderId=${orderId}${
           showPrice ? '' : '&hp=true'
-        }${hideAddToCart ? '&hideAddToCart=true' : ''}`
+        }`
       );
     } else {
       navigate(

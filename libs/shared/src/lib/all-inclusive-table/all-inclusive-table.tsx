@@ -315,7 +315,7 @@ export const AllInclusiveTable: React.FC<AllInclusiveTableProps> = ({
       setShowLastColumnShadow(false);
     }
   }, [data]);
-  let newIndex = 0;
+  let newRowIndex = 0;
   return (
     <div
       style={{
@@ -384,9 +384,9 @@ export const AllInclusiveTable: React.FC<AllInclusiveTableProps> = ({
         <tbody>
           {tableInstance.getRowModel().rows.map((row, index) => {
             if (!rowToColIndexToRender?.get(index)) {
-              newIndex = index;
+              newRowIndex++;
             }
-            const evenRow = newIndex % 2 === 0;
+            const evenRow = newRowIndex % 2 === 0;
             const isSelected = currentActiveIndex === index;
             const fixedRowStyles = index === 0 &&
               isFixed && { position: 'sticky', zIndex: 9999, top: 35 };
@@ -397,7 +397,7 @@ export const AllInclusiveTable: React.FC<AllInclusiveTableProps> = ({
                 zIndex: 9999,
                 top: 35,
               };
-
+            const { backgroundColor, ...restCellStyles } = cellStyles || {};
             return row.getCanExpand() ? (
               <tr key={row.id}>
                 <td colSpan={colSpan && colSpan}>
@@ -409,7 +409,7 @@ export const AllInclusiveTable: React.FC<AllInclusiveTableProps> = ({
                 <tr
                   key={row.id}
                   style={{
-                    ...getRowStyle(evenRow, row, isSelected, newIndex),
+                    ...getRowStyle(evenRow, row, isSelected, newRowIndex),
                     ...fixedRowStyles,
                     ...fixedLastRowStyles,
                   }}
@@ -432,12 +432,15 @@ export const AllInclusiveTable: React.FC<AllInclusiveTableProps> = ({
                             evenRow,
                             isSelected,
                             row,
-                            newIndex,
+                            newRowIndex,
                             cellIndex,
                             modifiedRowIndices,
                             row.getVisibleCells().length
                           ),
-                          ...(cellStyles || {}),
+                          ...(restCellStyles || {}),
+                          ...(backgroundColor && !evenRow
+                            ? { backgroundColor }
+                            : {}),
                         }}
                         rowSpan={
                           columnIndicesAllowedToBeSpanned?.includes(cellIndex)

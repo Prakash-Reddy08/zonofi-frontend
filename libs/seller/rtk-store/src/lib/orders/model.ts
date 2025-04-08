@@ -1119,11 +1119,12 @@ export interface PoFile {
   freshdeskTicketId?: number | string | null;
   mappedLineCount?: number | string;
   orderSourceFiles?: {
-    url: string;
+    url?: string;
     filename: string;
     uploadeddate: string;
     uploadedby: string;
     'content-disposition': string;
+    parsedOutput?: string;
   }[];
   // orderLines?: POLineData[];
 }
@@ -1418,6 +1419,7 @@ export interface PoOrderDetailsResponse {
     uploadeddate: string;
     uploadedby: string;
     'content-disposition': string;
+    parsedOutput: string;
   }[];
   subTotal?: string;
 }
@@ -1734,6 +1736,7 @@ export interface UpdateOrderRequest {
 
 export enum ActionIntention {
   DELETE = 'DELETE',
+  CREATE = 'CREATE',
 }
 export interface UpdatedLine {
   productVariantId?: number;

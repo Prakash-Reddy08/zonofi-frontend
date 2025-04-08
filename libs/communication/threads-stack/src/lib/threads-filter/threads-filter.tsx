@@ -198,7 +198,7 @@ export const ThreadsFilter: React.FC = () => {
                 onClearFilter();
               }}
             >
-              clear Filter
+              Clear Filter
             </span>
             {tabs?.length !== 0 && !isNull(renderFilters()) && (
               <div

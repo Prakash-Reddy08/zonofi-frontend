@@ -57,7 +57,7 @@ export const OrderDownloadButton: React.FC<orderDownloadButton> = ({
               style={{
                 width: 18,
                 height: 18,
-                marginRight: 4,
+                // marginRight: 4,
               }}
             />
           ) : (
@@ -84,15 +84,14 @@ export const OrderDownloadButton: React.FC<orderDownloadButton> = ({
       border={{
         borderRadius: 4,
       }}
-      padding={'15px'}
+      padding={'16px'}
       content={
         <View>
           <Text
             style={{
               color: '#808285',
-              height: 16,
-              letterSpacing: 2,
-              fontSize: 16,
+              letterSpacing: 0.5,
+              fontSize: 12,
               ...theme.fontConfig.regular,
             }}
           >
@@ -115,14 +114,14 @@ export const OrderDownloadButton: React.FC<orderDownloadButton> = ({
               style={{
                 width: 16,
                 height: 16,
-                marginRight: 6,
+                marginRight: 12,
               }}
             />
             <Text
               style={{
                 color: theme.text.primary,
                 fontSize: 16,
-                fontFamily: theme.fontConfig.semiBold.fontFamily,
+                ...theme.fontConfig.regular,
               }}
             >
               Order Receipt
@@ -144,14 +143,14 @@ export const OrderDownloadButton: React.FC<orderDownloadButton> = ({
               style={{
                 width: 16,
                 height: 16,
-                marginRight: 6,
+                marginRight: 12,
               }}
             />
             <Text
               style={{
                 color: theme.text.primary,
                 fontSize: 16,
-                fontFamily: theme.fontConfig.semiBold.fontFamily,
+                ...theme.fontConfig.regular,
               }}
             >
               Order Details
@@ -174,20 +173,20 @@ export const OrderDownloadButton: React.FC<orderDownloadButton> = ({
               style={{
                 width: 16,
                 height: 16,
-                marginRight: 6,
+                marginRight: 12,
               }}
             />
             <Text
               style={{
                 color: theme.text.primary,
                 fontSize: 16,
-                fontFamily: theme.fontConfig.semiBold.fontFamily,
+                ...theme.fontConfig.regular,
               }}
             >
               Order CSV
             </Text>
           </TouchableOpacity>
-          {/* <TouchableOpacity
+          <TouchableOpacity
             onPress={() => {
               onSubmit && onSubmit('sheet', 'XLSX');
               // popupRef?.current?.close();
@@ -204,19 +203,19 @@ export const OrderDownloadButton: React.FC<orderDownloadButton> = ({
               style={{
                 width: 16,
                 height: 16,
-                marginRight: 6,
+                marginRight: 12,
               }}
             />
             <Text
               style={{
                 color: theme.text.primary,
                 fontSize: 16,
-                fontFamily: theme.fontConfig.semiBold.fontFamily,
+                ...theme.fontConfig.regular,
               }}
             >
               Order XLSX
             </Text>
-          </TouchableOpacity> */}
+          </TouchableOpacity>
           {!isEmpty(invoices) && (
             <>
               <Divider

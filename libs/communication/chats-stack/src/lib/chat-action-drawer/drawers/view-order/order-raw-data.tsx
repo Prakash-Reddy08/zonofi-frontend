@@ -183,7 +183,7 @@ export const OrderRawData: React.FC<OrderRawDataProps> = ({
           columns={columns}
           data={getRowCellDataMap(lines) || []}
           customStyles={{ borderTop: 'none' }}
-          tableContainerStyles={{ overflow: 'hidden' }}
+          tableContainerStyles={{ overflow: 'auto' }}
         />
       )}{' '}
     </div>

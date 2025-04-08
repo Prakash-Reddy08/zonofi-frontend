@@ -25,7 +25,7 @@ if (appName !== 'seller') {
 if (appName === 'web' && env === 'qa') {
   s3Bucket = `s3://stage.app.zono.money`;
   appName = '';
-  invalidationId = 'E2HRK4Y67G3L1O';
+  invalidationId = 'E17GARU5VVYD71';
 } else if (appName === 'web' && env === 'prod') {
   s3Bucket = `s3://app.zono.money`;
   appName = '';

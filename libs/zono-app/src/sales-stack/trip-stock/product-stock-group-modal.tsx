@@ -1,22 +1,24 @@
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { useNavigation } from '@react-navigation/native';
-import { StockProductItem } from '@zonofi/seller-rtk-store';
+import {
+  getStockListWithQuantity,
+  useAppSelector,
+} from '@zonofi/seller-rtk-store';
 import React, { useImperativeHandle } from 'react';
 import { Strings, ZONOAPPROUTES } from '../../constants';
 import { SuccessModal } from '../../modals';
 import { ProductStockGroupModalRef } from '../../types';
 import { StockConfirmModal } from './stock-confirm-modal';
 
-interface ProductStockGroupModalProps {
-  stockProductList: StockProductItem[];
-}
+interface ProductStockGroupModalProps {}
 export const ProductStockGroupModal = React.forwardRef<
   ProductStockGroupModalRef,
   ProductStockGroupModalProps
->(({ stockProductList }, ref) => {
+>((_, ref) => {
   const stockConfirmModalRef = React.useRef<BottomSheetModal>(null);
   const stockSuccessModalRef = React.useRef<BottomSheetModal>(null);
   const navigation = useNavigation();
+  const stockProductList = useAppSelector(getStockListWithQuantity);
 
   useImperativeHandle(ref, () => ({
     onOpenCofirm: () => stockConfirmModalRef?.current?.present(),

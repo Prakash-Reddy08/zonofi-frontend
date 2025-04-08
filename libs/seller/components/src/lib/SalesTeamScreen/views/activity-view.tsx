@@ -12,10 +12,11 @@ import { List, ListSubheader } from '@mui/material';
 interface ActivityViewProps {
   activityData: UseActivityTabState;
   mapData: UseGoogleMapState;
+  visitId?: string;
 }
 export const ActivityView = (props: ActivityViewProps) => {
   const { theme } = useContext(ThemeContext);
-  const { activityData, mapData } = props;
+  const { activityData, mapData, visitId } = props;
   const {
     startDate,
     endDate,
@@ -23,7 +24,19 @@ export const ActivityView = (props: ActivityViewProps) => {
     incrementDate,
     getVisitData,
     decrementDate,
+    VisitsRes,
+    downloadSalesmenDetailsApi,
   } = activityData;
+
+  const convertTo12Hour = (timeString) => {
+    const date = new Date(timeString);
+    let hours = date.getHours();
+    const minutes = date.getMinutes().toString().padStart(2, '0');
+    const ampm = hours >= 12 ? 'PM' : 'AM';
+    hours = hours % 12 || 12; // Convert to 12-hour format and handle midnight (0 -> 12)
+
+    return `${hours}:${minutes} ${ampm}`;
+};
 
   return (
     <div className="sales-detail-screen-activity-view">
@@ -68,7 +81,12 @@ export const ActivityView = (props: ActivityViewProps) => {
             </>
           }
         </div>
-        {/* <div className="sales-detail-screen-download-activity">
+        <div
+          className="sales-detail-screen-download-activity"
+          onClick={() => {
+            downloadSalesmenDetailsApi();
+          }}
+        >
           <img alt="download" src={SHARED_SVGS.DownloadBlue} />
           <span
             style={{
@@ -79,7 +97,7 @@ export const ActivityView = (props: ActivityViewProps) => {
           >
             Download
           </span>
-        </div> */}
+        </div>
       </div>
       <List
         className="sales-detail-screen-timeline-wrapper"
@@ -90,15 +108,15 @@ export const ActivityView = (props: ActivityViewProps) => {
           '& ul': { padding: 0 },
         }}
       >
-        {!isEmpty(userClockInData) ? (
-          userClockInData?.map((data, index) => (
+        {!isEmpty(VisitsRes) ? (
+          VisitsRes?.map((data, index) => (
             <li>
               <ul>
                 <ListSubheader className="user-activity-list-sub-header">
                   <div className="visited-card-date">
                     <div
                       style={{ width: '100%', border: '1px solid #DFE0E0' }}
-                      data-date={moment(data?.date).format('DD MMM YYYY')}
+                      data-date={moment(data?.tripData?. date).format('DD MMM YYYY')}
                     />
                     <span
                       style={{
@@ -111,7 +129,7 @@ export const ActivityView = (props: ActivityViewProps) => {
                         borderRadius: '24px',
                       }}
                     >
-                      {moment(data.date).format('DD MMM YYYY')}
+                      {moment(data?.tripData?.date).format('DD MMM YYYY')}
                     </span>
                     <div
                       style={{ width: '100%', border: '1px solid #DFE0E0' }}
@@ -123,22 +141,19 @@ export const ActivityView = (props: ActivityViewProps) => {
                     mapData={mapData}
                     activityData={activityData}
                     clockinTime={
-                      isEmpty(data.dayActivity[0]?.clockIn)
+                      isEmpty(data.tripData?.clockintime)
                         ? '-'
-                        : moment(
-                            data.dayActivity[0]?.clockIn,
-                            'HH:mm:ss'
-                          ).format('hh:mm A')
+                        : convertTo12Hour(
+                          data.tripData?.clockintime)
                     }
                     clockOutTime={
-                      isEmpty(data.dayActivity.at(-1)?.clockOut)
+                      isEmpty(data.tripData.clockouttime)
                         ? '-'
-                        : moment(
-                            data.dayActivity.at(-1)?.clockOut,
-                            'HH:mm:ss'
-                          ).format('hh:mm A')
+                        : convertTo12Hour(
+                          data.tripData?.clockintime)
                     }
-                    visits={getVisitData(data.date)}
+                    visits={data?.visits}
+                    visitId={visitId}
                   />
                 </div>
               </ul>

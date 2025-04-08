@@ -5,7 +5,6 @@ import {
   ProductVariantStateData,
   RecentSearchTypes,
   ValidateGstInResponse,
-  WhatsappTemplateData,
 } from '@zonofi/seller-rtk-store';
 import { AuthErrorState, DateRangeInString, RouteDataType } from '../types';
 import { MessageEnvelope } from '@zonofi/common';
@@ -282,7 +281,6 @@ export type QuickLinksStackParamList = {
   InvoiceScreen: { isPending?: boolean };
   InvoiceDetailsScreen: { id: string };
   HelpScreen: undefined;
-  FAQScreen: undefined;
   CustomerSelectionScreen: {
     headerText: string;
     navigationScreen: string;
@@ -521,7 +519,7 @@ export type ThreadsStackParamList = {
   ThreadSearchScreen: {
     searchType: RecentSearchTypes;
   };
-  MmemberViewInfoScreen: {
+  MemberViewInfoScreen: {
     data: RouteDataType;
   };
   MessageInfoScreen: {
@@ -569,6 +567,10 @@ export type CustomerStackParamList = {
     navigationScreen: string;
   };
   CustomerCFAsPreviewScreen: { data: any };
+  AddCustomerScreen: undefined;
+  AssignCfaScreen: undefined;
+  AssignDivisionScreen: { data: any };
+  AssignTeamMemberScreen: { inviteId: string };
 };
 
 /**
@@ -607,9 +609,7 @@ export type SellerActionStackParamList = {
       name: string;
     };
   };
-  PaymentRequestScreen: { initialPage?: number };
-  PaymentAddQRScreen: { data?: any };
-  PaymentFromInvoicesScreen: { data?: any[] };
+  PaymentRequestScreen: undefined;
   ListScreen: {
     screenName: string;
     type: string;
@@ -632,8 +632,9 @@ export type SellerActionStackParamList = {
   SendCampaignListScreen: undefined;
   CreateNewCampaignScreen: { id?: string };
   CollectPaymentScreen: {
-    fileSource: string;
-    contentType: string;
+    fileSource?: string;
+    contentType?: string;
+    paymentId?: string;
   };
   PaymentConfirmationScreen: {
     amount: string;
@@ -655,6 +656,10 @@ export type SellerActionStackParamList = {
       size: number;
       name: string;
     };
+  };
+  ReviewInvoice: {
+    customerId: string;
+    invoiceIds: string[];
   };
 };
 
@@ -763,7 +768,7 @@ export type CampaignStackNavProps<T extends keyof CampaignStackParamList> = {
  */
 export type SalesStackParamList = {
   ProductStockScreen: undefined;
-  CheckinScreen: undefined;
+  CheckinScreen: { isOpenChatAction?: boolean };
   ProductStockListScreen: undefined;
 };
 /**

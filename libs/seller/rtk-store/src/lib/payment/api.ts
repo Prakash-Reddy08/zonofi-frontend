@@ -31,12 +31,20 @@ import {
   AmountCollectedBySalesManReq,
   CreatePaymentTransactionResponse,
   CreatePaymentTransactionRequest,
+  ConfirmPaymentTransactionRequest,
+  PaymentFilterRequest,
+  PaymentFilterResponse,
 } from './model';
 import { Api } from '../api/root-api';
 import _ from 'lodash';
 import { getQueryParams } from '../helpers';
 import { updateReceivedPaymentsData } from './slice';
-import { getConfigValue } from '@zonofi/common';
+import { getConfigValue, isWeb } from '@zonofi/common';
+import {
+  mapDataToInputItems,
+  SiftScreenEnum,
+  updateSiftByScreen,
+} from '../filter';
 
 export const paymentApi = Api.injectEndpoints({
   endpoints: (builder) => ({
@@ -335,6 +343,94 @@ export const paymentApi = Api.injectEndpoints({
         };
       },
     }),
+    getPaymentFilter: builder.mutation<
+      PaymentFilterResponse,
+      PaymentFilterRequest
+    >({
+      query(args) {
+        return {
+          url: `invoiceservice/payments/filters`,
+          method: 'POST',
+          body: args,
+        };
+      },
+      async onQueryStarted(request, { dispatch, queryFulfilled }) {
+        queryFulfilled.then((response) => {
+          const { data } = response;
+          if (isWeb()) {
+            const statusArray =
+              data?.status?.map((status) => ({
+                id: status,
+                name: status
+                  .toLowerCase()
+                  .replace(/[-_]/g, ' ')
+                  .replace(/\b\w/g, (c) => c.toUpperCase()),
+                eitherOr: true,
+                selected: false,
+              })) ?? [];
+            const typeArray = data?.docType?.map((type) => ({
+              id: type,
+              name: type
+                .toLowerCase()
+                .replace(/[-_]/g, ' ')
+                .replace(/\b\w/g, (c) => c.toUpperCase()),
+
+              eitherOr: true,
+              selected: false,
+            }));
+            const paymentModeArray = data?.paymentMode?.map((paymentMode) => ({
+              id: paymentMode,
+              name: paymentMode
+                .toLowerCase()
+                .replace(/[-_]/g, ' ')
+                .replace(/\b\w/g, (c) => c.toUpperCase()),
+              eitherOr: true,
+              selected: false,
+            }));
+            const statusList = mapDataToInputItems(
+              statusArray,
+              'id',
+              'name',
+              'false'
+            )?.filter((x: any) => x.value);
+            const typeList = mapDataToInputItems(
+              typeArray,
+              'id',
+              'name',
+              'false'
+            )?.filter((x: any) => x?.value);
+            const paymentModeList = mapDataToInputItems(
+              paymentModeArray,
+              'id',
+              'name',
+              'false'
+            )?.filter((x: any) => x?.value);
+            dispatch(
+              updateSiftByScreen({
+                screen: SiftScreenEnum.PAYMENTS_SCREEN,
+                filters: {
+                  paymentStatus: statusList,
+                  paymentMode: paymentModeList,
+                  paymentType: typeList,
+                },
+              })
+            );
+          }
+        });
+      },
+    }),
+    confirmPaymentTransaction: builder.mutation<
+      any,
+      ConfirmPaymentTransactionRequest
+    >({
+      query(arg) {
+        return {
+          url: 'invoiceservice/payments/confirm',
+          method: 'POST',
+          body: arg,
+        };
+      },
+    }),
   }),
 });
 
@@ -367,4 +463,6 @@ export const {
   useUpdatePaymentPreferencesMutation,
   useLazyGetAmountCollectedBySalesManQuery,
   useCreatePaymentTransactionMutation,
+  useConfirmPaymentTransactionMutation,
+  useGetPaymentFilterMutation,
 } = paymentApi;

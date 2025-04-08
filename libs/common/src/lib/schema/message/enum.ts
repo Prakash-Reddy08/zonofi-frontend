@@ -91,6 +91,11 @@ export enum ChatActionType {
   NONE = 'None',
   VIEW_WHATSAPP_GROUP_MESSAGES = 'View Whatsapp Group Messages',
   TAG_MANAGEMENT = 'Modify Tags',
+  REVIEW_AND_ACCEPT_PAYMENT = 'Review and Accept Payment',
+}
+
+export enum CommerceActionType {
+  SEND_PAYMENT_REQUEST = 'Send Payment Request',
 }
 
 export type MessageActionType =

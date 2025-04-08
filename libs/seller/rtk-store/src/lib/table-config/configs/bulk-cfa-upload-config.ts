@@ -15,6 +15,9 @@ export const bulkCfaUploadConfig: Record<BulkCfaCoulmnkey, ColumnConfig> = {
   email: {
     name: 'Email ID',
   },
+  priceListCode: {
+    name: 'Price List Code',
+  },
   pinCode: {
     name: 'Pin Code',
   },

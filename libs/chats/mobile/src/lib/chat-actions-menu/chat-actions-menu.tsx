@@ -1,7 +1,8 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { View, StyleSheet } from 'react-native';
 import { Text } from '../text';
 import {
+  ChatActionItems,
   ChatActions,
   ChatSVGS,
   chatStyles,
@@ -15,25 +16,39 @@ import { Image } from 'react-native-image-crop-picker';
 import ReactNativeBlobUtil from 'react-native-blob-util';
 import { v4 as uuidv4 } from 'uuid';
 import {
-  getCurrentChannelId,
-  TrackEventType,
+  getActiveVisitCustomer,
+  getCurrentChannel,
   useAppSelector,
+  useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
 import { TouchableEvent } from '../touchable-event';
+import { isUndefined } from 'lodash';
 
 interface ChatActionMenuProps {
   onClose: () => void;
   handleFileChange: (file: FileUploadOutput[]) => void;
+  onCheckInOrOut?: ((onBackPress?: boolean, direct?: boolean) => void) | false;
 }
 
 const ITEM_WIDTH = 75;
+const ITEM_PER_LINE = Math.ceil(ACTUAL_WIDTH / ITEM_WIDTH);
+const quickActionKeys: ChatActions[] = [
+  'checkout',
+  'createOrder',
+  'collectPayment',
+];
 
 export const ChatActionsMenu: React.FC<ChatActionMenuProps> = ({
   onClose,
   handleFileChange,
+  onCheckInOrOut,
 }) => {
-  const channelId = useAppSelector(getCurrentChannelId);
-  const ITEM_PER_LINE = Math.ceil(ACTUAL_WIDTH / ITEM_WIDTH);
+  const loggedInUser = useGetLoggedInUserType();
+  const channel = useAppSelector(getCurrentChannel);
+  const { id: channelId = '', customerId } = channel || {};
+  const activeVisitCustomer = useAppSelector(getActiveVisitCustomer);
+  const isCustomerCheckedIn =
+    !isUndefined(activeVisitCustomer) && activeVisitCustomer?.id === customerId;
 
   const onUploadDoc = async (res: DocumentPickerResponse[]) => {
     const file = res?.[0];
@@ -90,76 +105,98 @@ export const ChatActionsMenu: React.FC<ChatActionMenuProps> = ({
     image: onGalleryOpen,
     camera: onCameraOpen,
     file: onDocumentOpen,
+    checkout: onCheckInOrOut ? () => onCheckInOrOut(false, true) : () => {},
   };
+
   const chatActions = useGetChatActions({ channelId, actionEvents }).filter(
     ({ hideInMobile: hide = false }) => !hide
   );
 
-  const sendActions = chatActions
-    .filter(({ title }) => title.includes('Send'))
-    .map((x) => ({ ...x, title: x.title.slice(5) }));
+  const segregatedChatActions = useMemo(() => {
+    if (loggedInUser === 'sales') {
+      const quickActions = chatActions
+        .filter(({ id }) => quickActionKeys.includes(id))
+        .map((x) =>
+          !isCustomerCheckedIn && x.id === 'checkout'
+            ? { ...x, title: 'Check In' }
+            : x
+        );
+      const rest = chatActions.filter(
+        ({ id }) => !quickActionKeys.includes(id)
+      );
+      const sendActions = rest
+        .filter(({ title }) => title.includes('Send'))
+        .map((x) => ({ ...x, title: x.title.slice(5) }));
+      const otherActions = rest.filter(({ title }) => !title.includes('Send'));
+      return { quickActions, sendActions, otherActions };
+    }
+    const sendActions = chatActions
+      .filter(({ title }) => title.includes('Send'))
+      .map((x) => ({ ...x, title: x.title.slice(5) }));
 
-  const otherActions = chatActions.filter(
-    ({ title }) => !title.includes('Send')
-  );
+    const otherActions = chatActions.filter(
+      ({ title }) => !title.includes('Send')
+    );
+    return { sendActions, otherActions };
+  }, [chatActions, isCustomerCheckedIn, loggedInUser]);
+
+  const {
+    otherActions,
+    sendActions,
+    quickActions = [],
+  } = segregatedChatActions;
 
   return (
     <View style={styles.container}>
-      <View style={styles.optionContainer}>
-        {otherActions.map((item) => (
-          <OptionButton
-            key={item.title}
-            {...item}
-            onPress={() => {
-              item.onPress();
-              onClose();
-            }}
-          />
-        ))}
-        {Array.from({
-          length: ITEM_PER_LINE - (otherActions.length % ITEM_PER_LINE),
-        }).map((_) => (
-          <View />
-        ))}
-      </View>
+      {quickActions.length > 0 && (
+        <OptionsList options={quickActions} onClose={onClose} />
+      )}
+      {quickActions.length > 0 && otherActions.length > 0 && (
+        <Text style={[chatStyles.fontSemiBold12Secondary, styles.sendText]}>
+          OTHER
+        </Text>
+      )}
+      <OptionsList options={otherActions} onClose={onClose} />
       {sendActions?.length > 0 && (
         <>
           <Text style={[chatStyles.fontSemiBold12Secondary, styles.sendText]}>
             SEND
           </Text>
-          <View style={styles.optionContainer}>
-            {sendActions.map((item) => (
-              <OptionButton
-                key={item.title}
-                {...item}
-                onPress={() => {
-                  item.onPress();
-                  onClose();
-                }}
-              />
-            ))}
-            {Array.from({
-              length: ITEM_PER_LINE - (sendActions.length % ITEM_PER_LINE),
-            }).map((_) => (
-              <View />
-            ))}
-          </View>
+          <OptionsList options={sendActions} onClose={onClose} />
         </>
       )}
     </View>
   );
 };
 
-interface OptionButtonProps {
-  icon: string;
-  title: string;
-  onPress: () => void;
-  color: string;
-  disabled?: boolean;
-  eventType?: TrackEventType;
+interface OptionsListProps {
+  options: ChatActionItems[];
+  onClose: () => void;
 }
 
-const OptionButton: React.FC<OptionButtonProps> = ({
+const OptionsList: React.FC<OptionsListProps> = ({ options, onClose }) => {
+  return (
+    <View style={styles.optionContainer}>
+      {options.map((item) => (
+        <OptionButton
+          key={item.id}
+          {...item}
+          onPress={() => {
+            item.onPress();
+            onClose();
+          }}
+        />
+      ))}
+      {Array.from({
+        length: ITEM_PER_LINE - (options.length % ITEM_PER_LINE),
+      }).map((_) => (
+        <View />
+      ))}
+    </View>
+  );
+};
+
+const OptionButton: React.FC<ChatActionItems> = ({
   icon,
   title,
   onPress,

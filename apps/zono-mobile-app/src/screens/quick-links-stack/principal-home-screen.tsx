@@ -1,12 +1,5 @@
 import React from 'react';
-import {
-  StatusBar,
-  View,
-  ScrollView,
-  Image,
-  Pressable,
-  Linking,
-} from 'react-native';
+import { View, ScrollView, Image, Pressable, Linking } from 'react-native';
 import {
   FeedsModal,
   OrdersAndDashboardInfo,
@@ -21,18 +14,15 @@ import {
   LedgerInfoScroll,
   ACTUAL_WIDTH,
   EmptyCard,
-  CheckInModal,
   InviteUserType,
-  MissedCheckinButton,
   Text,
-  useCheckLocation,
   QuickLinksStackNavProps,
+  ScreenWrapper,
 } from '@zonofi/zono-app';
 import {
   EntityType,
   dispatch,
   getCampaigns,
-  getCheckinCustomer,
   getSelectedPrincipalAccount,
   store,
   updateIsDistributorFlow,
@@ -41,10 +31,8 @@ import {
   useAppSelector,
   useGetLoggedInUserType,
   useLazySearchCustomerQuery,
-  getTodayVisitCustomerIds,
 } from '@zonofi/seller-rtk-store';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
-import { useFocusEffect } from '@react-navigation/native';
 import { getConfigValue } from '@zonofi/common';
 
 const IMAGE_DIMENTION = ACTUAL_WIDTH * 0.84;
@@ -54,22 +42,9 @@ export const PrincipalHomeScreen: React.FC<
 > = ({ navigation }) => {
   const selectedPrincipalAccount = useAppSelector(getSelectedPrincipalAccount);
   const loggedInUserType = useGetLoggedInUserType();
-  const isSales = loggedInUserType === InviteUserType.SALES_LOWER;
   const isDistributor = loggedInUserType === InviteUserType.DISTRIBUTOR;
 
   const bottomSheetModalRef = React.useRef<BottomSheetModal>(null);
-  const checkinBottomSheetModalRef = React.useRef<BottomSheetModal>(null);
-  const handlePressCheckinModal = React.useCallback(() => {
-    checkinBottomSheetModalRef.current?.present();
-  }, []);
-  const { checkLocationPermission } = useCheckLocation({
-    onSuccess: handlePressCheckinModal,
-  });
-
-  const checkinCustomer = useAppSelector(getCheckinCustomer);
-  const visitedCustomersListObj = useAppSelector(getTodayVisitCustomerIds);
-  const foundCurrentCustomerInVisitedList =
-    visitedCustomersListObj[checkinCustomer?.id || ''];
 
   const allCampaigns = getCampaigns(store.getState());
 
@@ -167,9 +142,7 @@ export const PrincipalHomeScreen: React.FC<
   const [selectedTab, setSelecteTab] = React.useState(0);
 
   const subHeaderText = () => {
-    if (isSales) {
-      return checkinCustomer?.physicalAddress?.address1;
-    } else if (isDistributor) {
+    if (isDistributor) {
       return SubHeader;
     } else {
       return selectedPrincipalAccount.address;
@@ -213,13 +186,9 @@ export const PrincipalHomeScreen: React.FC<
   };
 
   return (
-    <View
-      style={[
-        globalStyles.flex1,
-        { backgroundColor: colors['lightTheme'].background },
-      ]}
+    <ScreenWrapper
+      containerStyle={[{ backgroundColor: colors['lightTheme'].background }]}
     >
-      <StatusBar translucent backgroundColor={'transparent'} />
       <TopHeader
         headerText={selectedPrincipalAccount?.spaceName}
         subHeaderText={subHeaderText()}
@@ -231,9 +200,6 @@ export const PrincipalHomeScreen: React.FC<
       />
       <ScrollView>
         <View style={[{ backgroundColor: colors['lightTheme'].blueGray }]}>
-          {isSales && !foundCurrentCustomerInVisitedList && (
-            <MissedCheckinButton onPress={checkLocationPermission} />
-          )}
           <PlaceOrderBanner navigateToProducts={navigateToProducts} />
 
           <View style={[globalStyles.mT8]}>
@@ -373,9 +339,8 @@ export const PrincipalHomeScreen: React.FC<
             entityTypes={[EntityType.Order, EntityType.Claim]}
             navigation={navigation}
           />
-          <CheckInModal ref={checkinBottomSheetModalRef} />
         </View>
       </ScrollView>
-    </View>
+    </ScreenWrapper>
   );
 };

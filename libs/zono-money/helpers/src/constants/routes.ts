@@ -59,6 +59,7 @@ export const FIELD_COLLECTION_ROUTES = {
 };
 
 export const WEBROUTES = {
+  ES_SCREEN: '/es',
   LOGIN_SCREEN: '/login',
   OTP_SCREEN: '/otp-verify',
   VENDOR_SCREEN: '/vendor',

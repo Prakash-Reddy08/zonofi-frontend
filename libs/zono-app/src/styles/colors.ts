@@ -246,6 +246,7 @@ const common = {
   paleRose: '#FCEBE7',
   mistGray: '#D9D9D9',
   phantomBlack: '#1F1F1F',
+  whisperBlue: '#ECF0F5',
 };
 
 const zonoDigitalColors = {

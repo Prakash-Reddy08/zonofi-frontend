@@ -7,7 +7,7 @@
   border-radius: 8px;
   width: 32.3%;
   overflow: hidden;
-  padding-top: 24px;
+  padding: 24px 0px;
   .segment-analysis-card-header {
     color: #151515;
     line-height: 20px;
@@ -55,4 +55,11 @@
   flex: 1;
   min-height: 400px;
   max-width: 430px;
+}
+.segment-analysis-card-pie-chart {
+  height: 100%;
+  width: 100%;
+  min-width: 450px;
+  min-height: 450px;
+  flex: 0.6;
 }

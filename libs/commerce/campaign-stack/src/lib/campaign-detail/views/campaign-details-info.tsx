@@ -82,6 +82,8 @@ export const CampaignInformation: React.FC<CampaignInformationProps> = ({
               campaginDetails?.data?.productView
                 ? campaginDetails?.data?.productView === 'LIST'
                   ? 'One Frame'
+                  : campaginDetails?.data?.productView === 'CUSTOM'
+                  ? 'Custom'
                   : 'Carousel'
                 : '-'
             }

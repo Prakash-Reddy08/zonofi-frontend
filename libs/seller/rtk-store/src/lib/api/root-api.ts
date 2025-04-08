@@ -107,5 +107,6 @@ export const Api = createApi({
     'teamMemberList',
     'sellerAction',
     'trip-stock',
+    'trip-clockout'
   ],
 });

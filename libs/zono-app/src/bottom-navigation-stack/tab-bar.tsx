@@ -23,6 +23,7 @@ interface TabBarProps {
 export const TabBar: React.FC<TabBarProps> = ({ bottomTabBarProps }) => {
   const { descriptors, navigation, state } = bottomTabBarProps;
   const bottomSheetModalRef = React.useRef<BottomSheet>(null);
+
   const [bottomSheetIndex, setBottomSheetIndex] = React.useState(-1);
   const [backdrop, setBackdrop] = React.useState(false);
   const getPrincipalModalOpen = useAppSelector(getIsPrincipalModalState);
@@ -63,6 +64,7 @@ export const TabBar: React.FC<TabBarProps> = ({ bottomTabBarProps }) => {
   React.useEffect(() => {
     setIsPrincipalModalOpen(getPrincipalModalOpen);
   }, [getPrincipalModalOpen]);
+
   return (
     <React.Fragment>
       <MoreOptionBottomSheetModal
@@ -74,6 +76,12 @@ export const TabBar: React.FC<TabBarProps> = ({ bottomTabBarProps }) => {
         navigation={navigation}
         backdrop={backdrop}
         onBackDropClick={hideBottomSheetModal}
+        onAddCustomerModal={() => {
+          //@ts-ignore
+          navigation.navigate(ZONOAPPROUTES.CUSTOMER_STACK, {
+            screen: ZONOAPPROUTES.ADD_CUSTOMER_SCREEN,
+          });
+        }}
       />
       <View
         onLayout={(event) => {
