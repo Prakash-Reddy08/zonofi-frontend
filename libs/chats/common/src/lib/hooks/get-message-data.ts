@@ -33,7 +33,7 @@ import {
   isOwnMessage,
 } from '../functions';
 import { useGetMessageActionsMap } from './get-message-actions';
-import { MessageVariant, useMessageListCore } from '../components';
+import { MessageActionKeys, MessageVariant } from '../components';
 import { useGetCurrentChannelData } from './get-current-channel-data';
 import { useEffect, useRef } from 'react';
 // import { useSetMessageStatus } from './set-message-status';
@@ -124,12 +124,9 @@ export interface MessageTagKeyProps {
     | '';
 }
 
-export const useGetMessageData = (
-  envelope: MessageEnvelope
-  // getWaGroupMessages?: any,
-  // getWaGroupMessagesResponse?: any,
-) => {
-  // console.log('getWaGroupMessage',getWaGroupMessages);
+const MSG_ACTIONS_QUICK: MessageActionKeys[] = ['reply', 'forward'];
+
+export const useGetMessageData = (envelope: MessageEnvelope) => {
   const {
     channel,
     message,
@@ -165,11 +162,19 @@ export const useGetMessageData = (
   const repliedForMessageData = message?.replyData;
   const { msgActions, actionsLoading, messageTag } =
     useGetMessageActionsMap(envelope);
-  // const { setMessageSeen } = useSetMessageStatus();
 
-  // useEffect(() => {
-  //   setMessageSeen(envelope, channelId);
-  // }, []);
+  const actionsSection1 = Object.entries(msgActions)
+    .filter(
+      ([key, value]) =>
+        MSG_ACTIONS_QUICK.includes(key as MessageActionKeys) && value.condition
+    )
+    .map(([_, v]) => v);
+  const actionsSection2 = Object.entries(msgActions)
+    .filter(
+      ([key, value]) =>
+        !MSG_ACTIONS_QUICK.includes(key as MessageActionKeys) && value.condition
+    )
+    .map(([_, v]) => v);
 
   const {
     id: userId = '',
@@ -367,7 +372,7 @@ export const useGetMessageData = (
     template,
     isForwarded,
     isIssue,
-    msgActions: Object.values(msgActions).filter((x) => x.condition),
+    msgActions: { actionsSection1, actionsSection2 },
     actionsLoading,
     connectedThread,
     msgId,

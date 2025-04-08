@@ -23,8 +23,6 @@ import { dispatch, updateChatActionDrawer } from '@zonofi/seller-rtk-store';
 import { ChannelUpdateMessage } from '../channel-update-message/channel-update-message';
 import { MessagesReactions } from '../messages-reactions/messages-reactions';
 
-const ACTION_ITEM_HEIGHT = 36;
-
 export const MessageItemView: React.FC<MessageItemProps> = ({
   envelope,
   isAppChannel,
@@ -37,9 +35,9 @@ export const MessageItemView: React.FC<MessageItemProps> = ({
   listRefGroupMessages,
   showGroupMessages,
   key = '',
-  scrollToItemGroupMessage= () => {},
+  scrollToItemGroupMessage = () => {},
   focusedMessage = null,
-  setFocusedMessage
+  setFocusedMessage,
 }) => {
   const {
     chat: { reply: msgTheme },
@@ -62,12 +60,10 @@ export const MessageItemView: React.FC<MessageItemProps> = ({
     text = '',
     msgTime,
     timetoken,
-    waGroup
+    waGroup,
   } = useGetMessageData(envelope);
 
-  showGroupMessages && console.log(envelope)
-
-  const ACTIONS_VIEW_HEIGHT = ACTION_ITEM_HEIGHT * msgActions.length;
+  showGroupMessages && console.log(envelope);
 
   const [emojiPickerShown, setEmojiPickerShown] = useState<boolean>(false);
   const [reactionList, setReactionList] = useState<ReactionList[]>([]);
@@ -76,8 +72,6 @@ export const MessageItemView: React.FC<MessageItemProps> = ({
   const [reactionSelected, setReactionSelected] = useState<
     number | undefined
   >();
-
-  // console.log(msgActions);
 
   const pickerContainerRef = useRef<HTMLDivElement | null>(null);
 
@@ -146,20 +140,12 @@ export const MessageItemView: React.FC<MessageItemProps> = ({
         >
           {!isAppChannel && !isIssue && (
             <MessageActions
-              posX={
-                (ref.current?.clientHeight || 250) +
-                (variant === 'receiver' ? 30 : 0)
-              }
               msgCardWidth={ref.current?.clientWidth || 0}
               actions={msgActions}
               variant={variant}
               actionsLoading={actionsLoading}
               emojiPickerShown={emojiPickerShown}
               setEmojiPickerShown={setEmojiPickerShown}
-              channelId={channelId}
-              msgId={msgId}
-              messageTimetoken={timetoken as string}
-              // setMessageReactions={setMessageReactionsShown}
               footerRef={footerRef}
               envelope={envelope}
               loadMoreActionsClicked={loadMoreActionsClicked}
