@@ -77,8 +77,7 @@ export const AnimatedTimePicker: React.FC<AnimatedTimePickerProps> = ({
   });
 
   const getTimeValues = (time: string) => {
-    // If time is empty, return current time
-    if (!time) {
+    if (!time || time === 'N/A') {
       const now = new Date();
       return {
         hours: now.getHours(),

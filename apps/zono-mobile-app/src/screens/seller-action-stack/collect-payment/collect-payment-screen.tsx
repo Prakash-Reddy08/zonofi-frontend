@@ -28,12 +28,13 @@ import {
   InputKeyboardType,
   AnimatedDatePicker,
   AnimatedTimePicker,
-  MoreOptionToolTipItem,
-  SellerActionStackNavProps,
-  CollectPaymentModalGroup,
-  CollectPaymentModalRef,
   UploadFileToBotApi,
+  MoreOptionToolTipItem,
+  CollectPaymentModalRef,
   formatToIndianCurrency,
+  CollectPaymentModalGroup,
+  SellerActionStackNavProps,
+  ACTUAL_HEIGHT,
 } from '@zonofi/zono-app';
 import {
   store,
@@ -47,6 +48,9 @@ import {
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import { v4 as uuidv4 } from 'uuid';
+import Icon from 'react-native-easy-icon';
+import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder';
+import LinearGradient from 'react-native-linear-gradient';
 
 // Types
 type PaymentDetailValue = string | number | undefined;
@@ -138,6 +142,8 @@ const paymentTypeFields: Record<PaymentModeType, typeof commonFields> = {
 export const CollectPaymentScreen: FC<
   SellerActionStackNavProps<'CollectPaymentScreen'>
 > = ({ navigation, route }) => {
+  const ShimmerView = createShimmerPlaceholder(LinearGradient);
+
   const channel = getCurrentChannel(store.getState()) as ChannelDetails;
   const { id: channelId, customerId, channelName, sellerWorkspaceId } = channel;
   const user = getUserData(store.getState());
@@ -167,11 +173,11 @@ export const CollectPaymentScreen: FC<
     useState<PaymentModeType | null>(null);
 
   useEffect(() => {
-    if (mediaFileState.isParse && mediaFileState.selectedFile) {
+    if (mediaFileState.selectedFile) {
       setMediaFileState((prev) => ({ ...prev, isParsingLoader: true }));
       parsePaymentFile();
     }
-  }, [mediaFileState.isParse, mediaFileState.selectedFile]);
+  }, [mediaFileState.selectedFile]);
 
   const parsePaymentFile = async () => {
     const file = {
@@ -201,13 +207,11 @@ export const CollectPaymentScreen: FC<
 
   const onSuccess = (res: any) => {
     if (res?.paymentMode) {
-      console.log('res==-=-=--<>>>', res);
-
       const modeKey = Object.keys(PaymentModeType).find(
         (key) => key === res.paymentMode.toUpperCase()
       ) as keyof typeof PaymentModeType;
       const mode = PaymentModeType[modeKey];
-      console.log('mode==-=-=--<>>>', mode);
+      setSelectedPaymentMode(mode as PaymentModeType);
 
       const allFields = [
         ...defaultPaymentDetails,
@@ -239,14 +243,15 @@ export const CollectPaymentScreen: FC<
           extractedData[field.key] = res[field.key] || 'N/A';
         }
       });
-      console.log('extractedData==-=-=--<>>>', extractedData);
 
       setPaymentDetails(extractedData);
-      setMediaFileState((prev) => ({ ...prev, isParsingLoader: false }));
+      setMediaFileState((prev) => ({
+        ...prev,
+        isParsingLoader: false,
+        isParse: true,
+      }));
     }
   };
-
-  console.log('paymenttdetails==-=-=--<>>>', paymentDetails);
 
   const onError = () => {
     dispatch(
@@ -257,7 +262,11 @@ export const CollectPaymentScreen: FC<
         responseStatus: 'Error',
       })
     );
-    setMediaFileState((prev) => ({ ...prev, isParsingLoader: false }));
+    setMediaFileState((prev) => ({
+      ...prev,
+      isParsingLoader: false,
+      isParse: false,
+    }));
   };
 
   // Memoized values
@@ -385,7 +394,11 @@ export const CollectPaymentScreen: FC<
               key={index}
               title={` ${item.label} `}
               dateValue={String(currentValue)}
-              date={currentValue ? new Date(currentValue) : new Date()}
+              date={
+                currentValue && currentValue !== 'N/A'
+                  ? new Date(currentValue)
+                  : new Date()
+              }
               onDatePress={() => {
                 setPickerState((prev) => ({
                   ...prev,
@@ -494,7 +507,13 @@ export const CollectPaymentScreen: FC<
   }, [mediaFileState.selectedFile]);
 
   const onParseImagePress = () => {
-    setMediaFileState((prev) => ({ ...prev, isParse: true }));
+    setMediaFileState((prev) => ({
+      ...prev,
+      isParsingLoader: true,
+      isParse: false,
+    }));
+    parsePaymentFile();
+    collectPaymentModalRef.current?.closeThreeDotModal();
   };
 
   const onConfirmDeletionPress = useCallback(() => {
@@ -639,12 +658,22 @@ export const CollectPaymentScreen: FC<
                     setMediaFileState((prev) => ({
                       ...prev,
                       selectedFile: item,
-                      isParse: true,
                     }));
                   }}
                 >
                   <View style={[globalStyles.flexRowAlCenter]}>
-                    <SVGS.ImageFrame />
+                    {mediaFileState.selectedFile?.id === item?.id &&
+                    mediaFileState.isParse ? (
+                      <Icon
+                        type={'ionicon'}
+                        name={'checkmark-circle'}
+                        size={16}
+                        color={colors['lightTheme'].checkGreen}
+                      />
+                    ) : (
+                      <SVGS.ImageFrame />
+                    )}
+
                     <Text
                       style={[
                         globalStyles.ttHovesRegular12,
@@ -665,6 +694,7 @@ export const CollectPaymentScreen: FC<
                       setMediaFileState((prev) => ({
                         ...prev,
                         selectedFile: item,
+                        isParse: false,
                       }));
                       collectPaymentModalRef.current?.filesThreeDotModal();
                     }}
@@ -701,12 +731,26 @@ export const CollectPaymentScreen: FC<
             style={[
               globalStyles.mT16,
               globalStyles.pH16,
-              globalStyles.pT10,
+              mediaFileState.isParsingLoader
+                ? globalStyles.pT14
+                : globalStyles.pT10,
               globalStyles.borderRd12,
               { backgroundColor: colors['lightTheme'].white },
             ]}
           >
-            {renderPaymentFields}
+            {mediaFileState.isParsingLoader
+              ? Array(5)
+                  .fill(0)
+                  .map((_, index) => (
+                    <ShimmerView
+                      key={index}
+                      height={ACTUAL_HEIGHT * 0.07}
+                      width={ACTUAL_WIDTH * 0.84}
+                      visible={false}
+                      shimmerStyle={[globalStyles.borderRd8, globalStyles.mB14]}
+                    />
+                  ))
+              : renderPaymentFields}
           </View>
         </View>
       </ScrollView>
