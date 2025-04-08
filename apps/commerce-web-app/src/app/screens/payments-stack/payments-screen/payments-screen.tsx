@@ -39,12 +39,13 @@ import {
   SiftScreenEnum,
   EpochScreenType,
   getAppliedFiltersByScreen,
-  PaymentStatus,
+  PaymentTransactionStatusEnum,
+  PaymentScreenModeEnum,
+  PaymentTransactionDoctype,
 } from '@zonofi/seller-rtk-store';
 import { ThemeContext } from '@zonofi/shared';
 import {
   CustomHeader,
-  AppliedSmartFilterView,
   AppliedSiftFilterView,
 } from '@zonofi/seller-design-system';
 import { EmptyView, SVGS } from '@zonofi/commerce-design-system';
@@ -202,16 +203,28 @@ export const PaymentsScreen: React.FC = () => {
   }, [downloadPaymentsResponse]);
 
   const getPaymentsData = async (action: string) => {
-    const status: PaymentStatus[] = (
-      appliedSiftFilters?.paymentStatus || []
-    ).map((mode: string) => PaymentStatus[mode as keyof typeof PaymentStatus]);
+    const statusResponse = appliedSiftFilters?.paymentStatus;
 
-    const paymentMode = appliedSiftFilters?.paymentMode;
-
-    const selectedModes: HomePaymentMode[] = (paymentMode || []).map(
-      (mode: string) => HomePaymentMode[mode as keyof typeof HomePaymentMode]
+    const status: PaymentTransactionStatusEnum[] = (statusResponse || []).map(
+      (mode: string) =>
+        PaymentTransactionStatusEnum[
+          mode as keyof typeof PaymentTransactionStatusEnum
+        ]
     );
-    const docType = appliedSiftFilters?.paymentType;
+    const selectedModes = appliedSiftFilters?.paymentMode;
+    const paymentMode: PaymentScreenModeEnum[] = (selectedModes || []).map(
+      (mode: string) =>
+        PaymentScreenModeEnum[mode as keyof typeof PaymentScreenModeEnum]
+    );
+
+    const SelecteddocType = appliedSiftFilters?.paymentType;
+    const docType = (SelecteddocType || []).map(
+      (mode: string) =>
+        PaymentTransactionDoctype[
+          mode as keyof typeof PaymentTransactionDoctype
+        ]
+    );
+
     const requestObject = {
       endDate: !_.isEmpty(selectedDateFilters)
         ? `${moment(dateSelectionRange?.endDate, 'DD/MM/YYYY').format(
@@ -226,8 +239,8 @@ export const PaymentsScreen: React.FC = () => {
       pageNo: pageNo,
       pageSize: pageSize,
       sellerWorkspaceId: selectedPrincipal.sellerId,
-      ...(status?.length ? { status: status.join(',') } : {}),
-      ...(paymentMode ? { selectedModes } : []),
+      ...(status ? { status } : []),
+      ...(paymentMode ? { paymentMode } : []),
       ...(docType ? { docType } : []),
       includeSettlement: true,
     };
