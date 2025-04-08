@@ -218,7 +218,7 @@ export const useErpOrderUploadBatchDetails = () => {
         sNo: sNo,
         orderedDate: item?.orderDate || '-',
         orderNo: {
-          title: '<Not Available>',
+          title: item?.refOrderNumber || '<Not Available>',
           isHyperLink: false,
           navigate: () => {},
         },
@@ -233,7 +233,7 @@ export const useErpOrderUploadBatchDetails = () => {
         status: getStatusTag(ListErpUploadsStatus.COMPLETED),
         skuCount: skuCount,
         netOrderValue: '-',
-        tags: '-',
+        tags: item?.tag ? (item?.tag === 'AM' ? 'Morning' : 'Evening') : '-',
       };
     });
   };
