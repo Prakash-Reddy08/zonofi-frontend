@@ -370,4 +370,5 @@ export enum PaymentFieldKeys {
   NARRATION = 'narration',
   UPI_ID = 'upiId',
   INSTRUMENT_NUMBER = 'instrumentNumber',
+  PAYMENT_TYPE = 'paymentType',
 }

@@ -35,6 +35,9 @@ import {
   formatToIndianCurrency,
   CollectPaymentModalGroup,
   SellerActionStackNavProps,
+  convertToUTC,
+  ZONOAPPROUTES,
+  sanitizeValue,
 } from '@zonofi/zono-app';
 import {
   store,
@@ -45,12 +48,15 @@ import {
   getCurrentChannel,
   getUserData,
   getWorkspaceId,
+  useCreatePaymentTransactionMutation,
+  useUploadWorkspaceDocumentsMutation,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import { v4 as uuidv4 } from 'uuid';
 import Icon from 'react-native-easy-icon';
 import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder';
 import LinearGradient from 'react-native-linear-gradient';
+import { UploadToS3 } from '@zonofi/common';
 
 // Types
 type PaymentDetailValue = string | number | undefined;
@@ -152,9 +158,15 @@ export const CollectPaymentScreen: FC<
   const ShimmerView = createShimmerPlaceholder(LinearGradient);
 
   const channel = getCurrentChannel(store.getState()) as ChannelDetails;
-  const { id: channelId, customerId, channelName, sellerWorkspaceId } = channel;
+  const {
+    id: channelId,
+    customerId,
+    channelName,
+    sellerWorkspaceId,
+    customerInfo,
+  } = channel;
   const user = getUserData(store.getState());
-  const { inviteId } = user || {};
+  const { id: userId, inviteId } = user || {};
   const workspaceId = getWorkspaceId(store.getState());
 
   // Refs
@@ -179,6 +191,12 @@ export const CollectPaymentScreen: FC<
   const [paymentDetails, setPaymentDetails] = useState<PaymentDetailsState>({});
   const [selectedPaymentMode, setSelectedPaymentMode] =
     useState<PaymentModeType | null>(null);
+  const [paymentType, setPaymentType] = useState<string>('');
+  const [uploadPaymentLoader, setUploadPaymentLoader] =
+    useState<boolean>(false);
+  const [createPaymentTransaction, createPaymentTransactionResponse] =
+    useCreatePaymentTransactionMutation();
+  const [uploadDocument] = useUploadWorkspaceDocumentsMutation();
 
   useEffect(() => {
     if (mediaFileState.selectedFile && !mediaFileState.isMenuSelection) {
@@ -186,6 +204,55 @@ export const CollectPaymentScreen: FC<
       parsePaymentFile();
     }
   }, [mediaFileState.selectedFile, mediaFileState.isMenuSelection]);
+
+  useEffect(() => {
+    if (
+      createPaymentTransactionResponse.isSuccess &&
+      createPaymentTransactionResponse.data
+    ) {
+      uploadPaymentDocuments(createPaymentTransactionResponse.data?.inviteId);
+    } else if (createPaymentTransactionResponse.isError) {
+      setUploadPaymentLoader(false);
+
+      dispatch(
+        showToast({
+          type: ErrorVariants.DANGER,
+          message:
+            createPaymentTransactionResponse?.error?.data?.message ||
+            Strings.SOMETHING_WENT_WRONG,
+          canDisplay: true,
+          responseStatus: 'error',
+        })
+      );
+    }
+  }, [createPaymentTransactionResponse]);
+
+  const uploadPaymentDocuments = async (inviteId: string) => {
+    const payload = {
+      workspaceId: workspaceId,
+      documentType: 'payment',
+      entityId: inviteId,
+      mimeType: 'image/jpeg',
+      subType: 'transactions',
+    };
+    const response = await uploadDocument(payload).unwrap();
+    if (response?.presignedUrl) {
+      const presignedUrl = response.presignedUrl;
+
+      await UploadToS3(presignedUrl, {
+        uri: String(mediaFileState?.selectedFile?.path),
+        type: mediaFileState?.selectedFile?.mime || 'image/jpeg',
+      })
+        .then((res) => {
+          //@ts-ignore
+          navigation.navigate(ZONOAPPROUTES.CONVERSATION_SCREEN);
+          setUploadPaymentLoader(false);
+        })
+        .finally(() => {
+          setUploadPaymentLoader(false);
+        });
+    }
+  };
 
   const parsePaymentFile = async () => {
     const file = {
@@ -220,6 +287,7 @@ export const CollectPaymentScreen: FC<
       ) as keyof typeof PaymentModeType;
       const mode = PaymentModeType[modeKey];
       setSelectedPaymentMode(mode as PaymentModeType);
+      setPaymentType(res.paymentType);
 
       const allFields = [
         ...defaultPaymentDetails,
@@ -549,6 +617,106 @@ export const CollectPaymentScreen: FC<
     }
   }, [mediaFileState.selectedFile]);
 
+  const createPaymentPayload = () => {
+    const amountPaid = Number(
+      String(paymentDetails?.amountPaid).replace(/[^0-9.]/g, '')
+    );
+
+    let paymentDate = '';
+    if (paymentDetails?.paymentDate) {
+      if (paymentDetails?.paymentTime && paymentDetails.paymentTime !== 'N/A') {
+        paymentDate = convertToUTC(
+          String(paymentDetails.paymentDate),
+          String(paymentDetails.paymentTime)
+        );
+      } else {
+        const [day, month, year] = String(paymentDetails.paymentDate).split(
+          '/'
+        );
+        paymentDate = `${year}-${month}-${day}T00:00:00Z`;
+      }
+    }
+
+    const getPaymentModeKey = (value: string) => {
+      const entry = Object.entries(PaymentModeType).find(
+        ([key, val]) => val === value
+      );
+      return entry ? entry[0] : value;
+    };
+
+    const paymentModeKey = getPaymentModeKey(
+      String(paymentDetails?.paymentMode)
+    );
+
+    const payload = {
+      sellerWorkspaceId: sellerWorkspaceId || workspaceId,
+      buyerWorkspaceId: customerInfo?.invitedWorkspaceId || '',
+      inviteId: String(customerId),
+      createdBy: userId,
+      paymentDate: paymentDate,
+      amountPaid: amountPaid,
+      allocatedAmount: amountPaid,
+      currencyCode: 'INR',
+      paymentMode: paymentModeKey,
+      bankReference: sanitizeValue(paymentDetails?.bankReference),
+      paymentRefCode: sanitizeValue(paymentDetails?.paymentRefCode),
+      bankName: sanitizeValue(paymentDetails?.bankName),
+      bankAccountNumber: sanitizeValue(paymentDetails?.bankAccountNumber),
+      upiId: sanitizeValue(paymentDetails?.upiId),
+      paymentType: paymentType === 'ONLINE' ? 'ONLN' : 'OFLN',
+      doctype: 'PYMNT',
+    };
+
+    return payload;
+  };
+
+  const validatePaymentPayload = (paymentDetails: PaymentDetailsState) => {
+    const errors = [];
+    if (!paymentDetails.paymentDate || paymentDetails.paymentDate === 'N/A') {
+      errors.push(`${Strings.PAYMENT_DATE} is required`);
+    }
+    if (!paymentDetails.amountPaid || paymentDetails.amountPaid === 'N/A') {
+      errors.push(`${Strings.AMOUNT_PAID} is required`);
+    }
+    if (
+      !paymentDetails.paymentRefCode ||
+      paymentDetails.paymentRefCode === 'N/A'
+    ) {
+      errors.push(
+        `${
+          selectedPaymentMode === Strings.UPI
+            ? Strings.UTR_NO
+            : Strings.PAYMENT_REFERENCE_CODE
+        } is required`
+      );
+    }
+    return errors;
+  };
+
+  const validationToast = (errors: any[]) => {
+    const message = errors.join('\n');
+    dispatch(
+      showToast({
+        type: ErrorVariants.DANGER,
+        message: message,
+        canDisplay: true,
+        responseStatus: 'error',
+      })
+    );
+  };
+
+  const onUploadPaymentPress = async () => {
+    const validationErrors = validatePaymentPayload(paymentDetails);
+    if (validationErrors.length) {
+      validationToast(validationErrors);
+      return;
+    } else {
+      setUploadPaymentLoader(true);
+      const payload = createPaymentPayload();
+      await createPaymentTransaction(payload);
+    }
+  };
+
   return (
     <ScreenWrapper
       containerStyle={[
@@ -667,6 +835,7 @@ export const CollectPaymentScreen: FC<
                     setMediaFileState((prev) => ({
                       ...prev,
                       selectedFile: item,
+                      isParse: false,
                       isMenuSelection: false,
                     }));
                   }}
@@ -776,11 +945,11 @@ export const CollectPaymentScreen: FC<
         ]}
       >
         <GradientButton
-          onPress={() => {}}
+          onPress={onUploadPaymentPress}
           text={Strings.UPLOAD_PAYMENT}
           gradientColor={Object.values(colors['lightTheme'].secondaryGradient)}
-          disabled={true}
-          isLoading={false}
+          disabled={false}
+          isLoading={uploadPaymentLoader}
         />
       </View>
 
