@@ -42,8 +42,9 @@ export const ProductDetailsDrawer = ({
         onClose={closeDrawer}
         direction="right"
         style={{
-          width: '35%',
+          width: '500px',
           zIndex: 999999,
+          display: 'flex',
         }}
       >
         <ProductDetails

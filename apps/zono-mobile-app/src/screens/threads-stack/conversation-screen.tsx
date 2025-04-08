@@ -25,6 +25,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import {
   CartCountButton,
+  colors,
   ConversationModalGroup,
   ConversationModalRef,
   InviteUserType,
@@ -400,7 +401,9 @@ export const ConversationScreen: React.FC<
   }, [getCart]);
 
   return (
-    <ScreenWrapper>
+    <ScreenWrapper
+      containerStyle={{ backgroundColor: colors['lightTheme'].background }}
+    >
       <Conversation
         onGoBack={onGoBack}
         onOpenDetails={() => {

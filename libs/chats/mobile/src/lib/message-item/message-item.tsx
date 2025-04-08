@@ -1,5 +1,5 @@
 import { MessageType, theme } from '@zonofi/common';
-import React, { useRef, useState } from 'react';
+import React, { useRef } from 'react';
 import { Pressable, StyleSheet, Vibration, View } from 'react-native';
 import {
   AvatarVariant,
@@ -11,11 +11,8 @@ import { MessageActions } from '../message-actions';
 import { MessageTemplate } from '../message-template';
 import { conversationStyles } from '../styles';
 import { ChannelUpdateMessage } from './channel-update-message';
-
-interface Position {
-  x: number;
-  y: number;
-}
+import { BottomSheetModal } from '@gorhom/bottom-sheet';
+import { MessageReactions } from '../message-reactions';
 
 export const MessageItemView: React.FC<MessageItemProps> = ({
   envelope,
@@ -23,32 +20,15 @@ export const MessageItemView: React.FC<MessageItemProps> = ({
   navigateToIssueThread,
   scrollToItem,
 }) => {
-  const ref = useRef<View>(null);
-  const [itemWidth, setItemWidth] = useState(0);
-  const [position, setPosition] = useState<Position>({
-    y: 0,
-    x: 0,
-  });
+  const actionsModalRef = useRef<BottomSheetModal>(null);
 
-  const [showActions, setShowActions] = useState(false);
-
-  const onShowActions = () => setShowActions(true);
-  const onHideActions = () => setShowActions(false);
-
-  const updatePosition = () => {
-    if (ref.current) {
-      ref.current.measure((_x, _y, _width, _height, pageX, pageY) => {
-        setPosition({
-          x: pageX + itemWidth,
-          y: pageY,
-        });
-      });
-    }
+  const onShowActions = () => {
+    actionsModalRef.current?.present();
   };
+  const onHideActions = () => actionsModalRef.current?.dismiss();
 
   const onLongPress = () => {
-    if (!isAppChannel && !isIssue && msgActions.length > 0) {
-      updatePosition();
+    if (!isAppChannel && !isIssue) {
       Vibration.vibrate(200);
       setTimeout(() => onShowActions(), 10);
     }
@@ -62,11 +42,11 @@ export const MessageItemView: React.FC<MessageItemProps> = ({
     userId,
     userName,
     avatarVariant,
-    actionsLoading,
     connectedThread,
     msgType,
     text = '',
     msgTime,
+    reactions,
   } = useGetMessageData(envelope);
 
   if (deleted) return null;
@@ -76,55 +56,49 @@ export const MessageItemView: React.FC<MessageItemProps> = ({
   }
 
   return (
-    <Pressable
-      ref={ref}
-      style={[
-        variant === 'sender'
-          ? conversationStyles.flexColumnAlEnd
-          : conversationStyles.flexColumnAlStart,
-        styles.root,
-      ]}
-      onLongPress={onLongPress}
-    >
-      <View
+    <>
+      <Pressable
         style={[
-          conversationStyles.flexRowAlEnd,
-          styles[`${variant}Root`],
-          showActions && styles.shadow,
+          variant === 'sender'
+            ? conversationStyles.flexColumnAlEnd
+            : conversationStyles.flexColumnAlStart,
+          styles.root,
         ]}
-        onLayout={(e) => {
-          setItemWidth(e.nativeEvent.layout.width);
-        }}
+        onLongPress={onLongPress}
       >
-        {isIssue && <View style={[styles.issueMarker]} />}
-        {!isIssue && variant === 'receiver' && (
-          <Avatar
-            id={userId}
-            title={userName}
-            variant={avatarVariant as AvatarVariant}
-            size="mini"
+        <View
+          style={[conversationStyles.flexRowAlEnd, styles[`${variant}Root`]]}
+        >
+          {isIssue && <View style={[styles.issueMarker]} />}
+          {!isIssue && variant === 'receiver' && (
+            <Avatar
+              id={userId}
+              title={userName}
+              variant={avatarVariant as AvatarVariant}
+              size="mini"
+            />
+          )}
+          <MessageTemplate
+            envelope={envelope}
+            onLongPress={onLongPress}
+            scrollToItem={scrollToItem}
+            navigateToIssueThread={(id) =>
+              navigateToIssueThread(connectedThread?.threadId || '')
+            }
           />
-        )}
-        <MessageTemplate
-          envelope={envelope}
-          onLongPress={onLongPress}
-          scrollToItem={scrollToItem}
-          navigateToIssueThread={(id) =>
-            navigateToIssueThread(connectedThread?.threadId || '')
-          }
-        />
-      </View>
+        </View>
+        {reactions.length > 0 && <MessageReactions reactions={reactions} />}
+      </Pressable>
       {!isAppChannel && !isIssue && (
         <MessageActions
-          show={showActions || actionsLoading}
+          ref={actionsModalRef}
+          envelope={envelope}
           onClose={onHideActions}
-          posX={position.x}
-          posY={position.y}
           actions={msgActions}
           variant={variant}
         />
       )}
-    </Pressable>
+    </>
   );
 };
 

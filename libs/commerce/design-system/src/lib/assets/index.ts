@@ -33,6 +33,7 @@ import percentageIcon from './svgs/percentage.svg';
 import CircleIcon from './svgs/circleIcon.svg';
 import CheckCircleIcon from './svgs/checkCircleIcon.svg';
 import Delete from './svgs/Delete.svg';
+import DeleteNewIcon from './svgs/deleteIcon.svg';
 import Customer from './svgs/customer.svg';
 import CloseDrawer from './svgs/closeDrawer.svg';
 import AtSign from './svgs/AtSign.svg';
@@ -93,7 +94,7 @@ import { ReactComponent as SearchPropertyLarge } from './svgs/search_property_la
 import { ReactComponent as UploadFileLarge } from './svgs/upload_file_large.svg';
 import { ReactComponent as DeleteIcon } from './svgs/deleteicon.svg';
 import { ReactComponent as ArrowUpIcon } from './svgs/arrow_up_Icon.svg';
-import { ReactComponent as DeleteNewIcon } from './svgs/deleteNew.svg';
+import { ReactComponent as DeleteNewIconComponent } from './svgs/deleteNew.svg';
 import DeleteWhite from './svgs/deleteWhite.svg';
 import EmptyCart from './svgs/empty_cart.svg';
 import DoubleTick from './svgs/double_tick.svg';
@@ -200,6 +201,7 @@ export const SVGS = {
   CircleIcon: CircleIcon,
   CheckCircleIcon: CheckCircleIcon,
   Delete: Delete,
+  DeleteNewIcon: DeleteNewIcon,
   Customer: Customer,
   CloseDrawer: CloseDrawer,
   AtSign: AtSign,
@@ -259,7 +261,7 @@ export const SVGS = {
   UploadFileLarge: UploadFileLarge,
   DeleteIcon: DeleteIcon,
   ArrowUpIcon: ArrowUpIcon,
-  DeleteNewIcon: DeleteNewIcon,
+  DeleteNewIconComponent,
   DeleteWhite: DeleteWhite,
   EmptyCart: EmptyCart,
   Danger: Danger,

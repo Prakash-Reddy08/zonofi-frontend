@@ -93,6 +93,7 @@
     "react-native-contacts": "*",
     "react-native-color-matrix-image-filters": "*",
     "@react-native-camera-roll/camera-roll": "*",
-    "@bugsnag/react-native": "*"
+    "@bugsnag/react-native": "*",
+    "rn-emoji-keyboard": "*"
   }
 }
