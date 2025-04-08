@@ -46,6 +46,7 @@ import {
   defaultPaymentDetails,
   paymentTypeFields,
   initialPaymentModeData,
+  PaymentDataState,
 } from '@zonofi/zono-app';
 import {
   store,
@@ -65,12 +66,6 @@ import Icon from 'react-native-easy-icon';
 import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder';
 import LinearGradient from 'react-native-linear-gradient';
 import { UploadToS3 } from '@zonofi/common';
-
-interface PaymentState {
-  selectedPaymentMode: PaymentModeType | null;
-  paymentType: string;
-  uploadPaymentLoader: boolean;
-}
 
 export const CollectPaymentScreen: FC<
   SellerActionStackNavProps<'CollectPaymentScreen'>
@@ -109,7 +104,7 @@ export const CollectPaymentScreen: FC<
     isMenuSelection: false,
   });
   const [paymentDetails, setPaymentDetails] = useState<PaymentDetailsState>({});
-  const [paymentState, setPaymentState] = useState<PaymentState>({
+  const [paymentState, setPaymentState] = useState<PaymentDataState>({
     selectedPaymentMode: null,
     paymentType: '',
     uploadPaymentLoader: false,

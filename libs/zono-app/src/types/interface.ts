@@ -11,7 +11,7 @@ import {
   TreeFilterKeys,
   TrackEventType,
 } from '@zonofi/seller-rtk-store';
-import { InputKeyboardType, UploadActionType } from './enum';
+import { InputKeyboardType, PaymentModeType, UploadActionType } from './enum';
 
 export interface AnimatedTextInputRef {
   getTextValue: () => string;
@@ -375,4 +375,10 @@ export interface PaymentFieldState {
   type?: string;
   prefix?: string;
   keyboardType?: InputKeyboardType;
+}
+
+export interface PaymentDataState {
+  selectedPaymentMode: PaymentModeType | null;
+  paymentType: string;
+  uploadPaymentLoader: boolean;
 }
