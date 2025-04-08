@@ -148,6 +148,7 @@ import UnLockNewIcon from './svgs/UnlockIcon_new.svg';
 import WhatsAppDisableIcon from './svgs/WhatsApp_disabled.svg';
 import InviteIcon from './svgs/Invite.svg';
 import ReInviteIcon from './svgs/Re_Invite.svg';
+import InviteSentIcon from './svgs/Clock.svg';
 
 import ArrowRight from './svgs/arrow-right.svg';
 import ArrowLeft from './svgs/arrow-left.svg';
@@ -732,6 +733,7 @@ export const SHARED_SVGS = {
   UnLockNewIcon,
   InviteIcon,
   ReInviteIcon,
+  InviteSentIcon,
   WhatsAppDisableIcon,
   ArrowRight,
   ArrowLeft,

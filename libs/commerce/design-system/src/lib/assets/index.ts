@@ -33,6 +33,7 @@ import percentageIcon from './svgs/percentage.svg';
 import CircleIcon from './svgs/circleIcon.svg';
 import CheckCircleIcon from './svgs/checkCircleIcon.svg';
 import Delete from './svgs/Delete.svg';
+import DeleteNewIcon from './svgs/deleteIcon.svg';
 import Customer from './svgs/customer.svg';
 import CloseDrawer from './svgs/closeDrawer.svg';
 import AtSign from './svgs/AtSign.svg';
@@ -200,6 +201,7 @@ export const SVGS = {
   CircleIcon: CircleIcon,
   CheckCircleIcon: CheckCircleIcon,
   Delete: Delete,
+  DeleteNewIcon: DeleteNewIcon,
   Customer: Customer,
   CloseDrawer: CloseDrawer,
   AtSign: AtSign,
