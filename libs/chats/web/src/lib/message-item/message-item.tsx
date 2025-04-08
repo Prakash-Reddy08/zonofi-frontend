@@ -37,9 +37,9 @@ export const MessageItemView: React.FC<MessageItemProps> = ({
   listRefGroupMessages,
   showGroupMessages,
   key = '',
-  scrollToItemGroupMessage= () => {},
+  scrollToItemGroupMessage = () => {},
   focusedMessage = null,
-  setFocusedMessage
+  setFocusedMessage,
 }) => {
   const {
     chat: { reply: msgTheme },
@@ -62,10 +62,10 @@ export const MessageItemView: React.FC<MessageItemProps> = ({
     text = '',
     msgTime,
     timetoken,
-    waGroup
+    waGroup,
   } = useGetMessageData(envelope);
 
-  showGroupMessages && console.log(envelope)
+  showGroupMessages && console.log(envelope);
 
   const ACTIONS_VIEW_HEIGHT = ACTION_ITEM_HEIGHT * msgActions.length;
 
@@ -156,10 +156,6 @@ export const MessageItemView: React.FC<MessageItemProps> = ({
               actionsLoading={actionsLoading}
               emojiPickerShown={emojiPickerShown}
               setEmojiPickerShown={setEmojiPickerShown}
-              channelId={channelId}
-              msgId={msgId}
-              messageTimetoken={timetoken as string}
-              // setMessageReactions={setMessageReactionsShown}
               footerRef={footerRef}
               envelope={envelope}
               loadMoreActionsClicked={loadMoreActionsClicked}

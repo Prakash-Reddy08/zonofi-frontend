@@ -1,34 +1,23 @@
-import React, { useMemo, useRef, useState } from 'react';
+import React from 'react';
 import {
+  EMOJI_LIST,
   MessageActionProps,
-  useReactionManagement,
+  useManageReaction,
 } from '@zonofi/chats-common';
 import { ActionItem } from './action-item';
 import './message-actions.scss';
-import { colors, MessageEnvelope } from '@zonofi/common';
+import { colors } from '@zonofi/common';
 import { ChatSVGS } from '@zonofi/chats-common';
 import EmojiPicker, { Emoji } from 'emoji-picker-react';
 import { useOuterClick } from '../helpers';
-import {
-  getCurrentChannelId,
-  getWaConfigId,
-  getWorkspaceId,
-  useAddMessageReactionMutation,
-  useAppSelector,
-} from '@zonofi/seller-rtk-store';
 import { useMessageReactions } from '../messages-reactions/message-reactions';
 
 interface MessageActionsWebProps extends MessageActionProps {
   actionsLoading: boolean;
   emojiPickerShown: boolean;
   setEmojiPickerShown: React.Dispatch<React.SetStateAction<boolean>>;
-  channelId: string;
-  msgId: string;
-  messageTimetoken: string;
   msgCardWidth: number;
-  // setMessageReactions: React.Dispatch<React.SetStateAction<boolean>>;
   footerRef?: React.RefObject<HTMLDivElement | null>;
-  envelope: MessageEnvelope;
   loadMoreActionsClicked: boolean;
   setLoadMoreActionsClicked: React.Dispatch<React.SetStateAction<boolean>>;
   pickerContainerRef: React.MutableRefObject<HTMLDivElement | null>;
@@ -38,16 +27,11 @@ interface MessageActionsWebProps extends MessageActionProps {
 
 export const MessageActions: React.FC<MessageActionsWebProps> = ({
   actions,
-  posX,
   msgCardWidth,
   variant,
   actionsLoading,
   emojiPickerShown,
   setEmojiPickerShown,
-  channelId,
-  msgId,
-  messageTimetoken,
-  // setMessageReactions,
   footerRef,
   envelope,
   loadMoreActionsClicked,
@@ -56,14 +40,6 @@ export const MessageActions: React.FC<MessageActionsWebProps> = ({
   pickerContainerWidth,
   showGroupMessages = false,
 }) => {
-  const [addMessageReactionApi, addMessageReactionApiResponse] =
-    useAddMessageReactionMutation();
-  const channel = useAppSelector(getCurrentChannelId);
-  const workspaceId = useAppSelector(getWorkspaceId);
-  const waConfigId = useAppSelector(getWaConfigId);
-  // const [loadMoreActionsClicked, setLoadMoreActionsClicked] =
-  //   useState<boolean>(false);
-  // const [emojiPickerShown, setEmojiPickerShown] = useState<boolean>(false);
   const handleLoadMoreMenuClicked = () => {
     setEmojiPickerShown(false);
     setLoadMoreActionsClicked((prev) => !prev);
@@ -71,19 +47,9 @@ export const MessageActions: React.FC<MessageActionsWebProps> = ({
   };
 
   const { getValidUnifiedId } = useMessageReactions();
-  const { processReactionUpdate, updateReactionToken } =
-    useReactionManagement(envelope);
+  const { handleReaction } = useManageReaction(envelope);
 
-  // const getEmojiCount = useMemo(() => {
-  //   if (msgCardWidth < 150 && variant === 'receiver') return 1;
-  //   if (msgCardWidth >= 150 && msgCardWidth <= 200 && variant === 'receiver')
-  //     return 2;
-  //   if (msgCardWidth >= 200 && msgCardWidth <= 275 && variant === 'receiver')
-  //     return 3;
-  //   return 4;
-  // }, [msgCardWidth]);
-
-  const handleReactionSelect = async (emojiObjectOrId: any) => {
+  const handleEmojiSelect = async (emojiObjectOrId: any) => {
     try {
       let reaction: string;
 
@@ -100,53 +66,22 @@ export const MessageActions: React.FC<MessageActionsWebProps> = ({
       setEmojiPickerShown(false);
       // setMessageReactions(true);
 
-      // for sending the same reaction's last updated actionToken
-      const lastActionToken = processReactionUpdate(reaction);
-
-      console.log('waConfigId : ', waConfigId);
-      await addMessageReactionApi({
-        body: {
-          channel: channelId,
-          messageTimetoken: messageTimetoken,
-          type: 'reaction',
-          value: reaction,
-          messageId: msgId,
-          waConfigId: waConfigId,
-          actionTimeTokenForLastAction: lastActionToken,
-        },
-        params: {
-          sellerWorkspaceId: workspaceId,
-        },
-      });
-      // Only update token history if the API call was successful
-      if (addMessageReactionApiResponse.isSuccess && lastActionToken) {
-        updateReactionToken(reaction, lastActionToken);
-      }
+      handleReaction(reaction);
     } catch (e) {
       console.error('Error selecting emoji:', e);
     }
   };
-
-  const selectedEmojis = ['1f44d', '2764-fe0f', '1f602', '1f632'];
 
   const pickerRef = useOuterClick((event) => {
     if ((event.target as Element).closest('.message-actions-reaction')) return;
     setEmojiPickerShown(false);
   });
 
-  // const pickerContainerRef = useRef<HTMLDivElement | null>(null);
-
   const emojiContainerRect =
     pickerContainerRef?.current?.getBoundingClientRect();
   const footerRect = footerRef?.current?.getBoundingClientRect();
   const toDisplayEmojiPickerAtTop =
     (emojiContainerRect?.bottom || 0) + 250 > (footerRect?.top || 0);
-
-  // const pickerContainerWidth = pickerContainerRef?.current?.clientWidth || ;
-  // console.log('footerRect', footerRect?.top);
-  // console.log('pickerRect', emojiContainerRect?.bottom);
-
-  // console.log(emojiPickerShown);
 
   return (
     actions.length > 0 && (
@@ -161,18 +96,18 @@ export const MessageActions: React.FC<MessageActionsWebProps> = ({
               ? { right: 0 }
               : msgCardWidth < pickerContainerWidth
               ? { left: '33px' }
-              : { right: 0 })
+              : { right: 0 }),
           }}
           ref={pickerContainerRef}
         >
           {!showGroupMessages &&
-            selectedEmojis.map((emojiId) => (
+            EMOJI_LIST.map((emojiId) => (
               <div
                 key={emojiId}
                 className="message-actions-container-reaction"
                 onClick={() => {
                   console.log(getValidUnifiedId(emojiId));
-                  handleReactionSelect(emojiId);
+                  handleEmojiSelect(emojiId);
                 }}
               >
                 <Emoji unified={emojiId} size={20} />
@@ -265,7 +200,7 @@ export const MessageActions: React.FC<MessageActionsWebProps> = ({
             previewConfig={{
               showPreview: false,
             }}
-            onEmojiClick={handleReactionSelect}
+            onEmojiClick={handleEmojiSelect}
             lazyLoadEmojis={true}
             className="font-primary-semibold"
           />

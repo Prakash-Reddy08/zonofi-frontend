@@ -11,6 +11,7 @@ import { MessageActions } from '../message-actions';
 import { MessageTemplate } from '../message-template';
 import { conversationStyles } from '../styles';
 import { ChannelUpdateMessage } from './channel-update-message';
+import { BottomSheetModal } from '@gorhom/bottom-sheet';
 
 interface Position {
   x: number;
@@ -23,6 +24,7 @@ export const MessageItemView: React.FC<MessageItemProps> = ({
   navigateToIssueThread,
   scrollToItem,
 }) => {
+  const actionsModalRef = useRef<BottomSheetModal>(null);
   const ref = useRef<View>(null);
   const [itemWidth, setItemWidth] = useState(0);
   const [position, setPosition] = useState<Position>({
@@ -32,8 +34,10 @@ export const MessageItemView: React.FC<MessageItemProps> = ({
 
   const [showActions, setShowActions] = useState(false);
 
-  const onShowActions = () => setShowActions(true);
-  const onHideActions = () => setShowActions(false);
+  const onShowActions = () => {
+    actionsModalRef.current?.present();
+  };
+  const onHideActions = () => actionsModalRef.current?.dismiss();
 
   const updatePosition = () => {
     if (ref.current) {
@@ -116,6 +120,8 @@ export const MessageItemView: React.FC<MessageItemProps> = ({
       </View>
       {!isAppChannel && !isIssue && (
         <MessageActions
+          ref={actionsModalRef}
+          envelope={envelope}
           show={showActions || actionsLoading}
           onClose={onHideActions}
           posX={position.x}

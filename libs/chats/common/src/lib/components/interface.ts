@@ -120,15 +120,13 @@ export type MessageActionKeys =
   | 'delete'
   | 'parse'
   | 'info'
-  | 'updateTag';
-//   | 'edit'
-//   | 'star'
-//   | 'pin'
+  | 'modifyTag';
 
 export interface MessageActionProps {
   actions: MessageActionInterface[];
   posX: number;
   variant: MessageVariant;
+  envelope: MessageEnvelope;
 }
 
 export type MessageActionsData = Record<

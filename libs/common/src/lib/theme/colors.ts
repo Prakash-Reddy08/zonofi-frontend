@@ -43,6 +43,7 @@ const colorsCommon = {
   veryPaleOrange: '#FEE2BE',
   paleSpringBud: '#E5F9B3',
   msgFailure: '#FDE0D9',
+  antiFlashWhite: '#F0F0F0',
 };
 
 export const colors = {

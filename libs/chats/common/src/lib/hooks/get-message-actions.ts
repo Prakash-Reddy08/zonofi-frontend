@@ -61,6 +61,10 @@ const showToastMessage = (toast: MsgActionToast) => {
   }
 };
 
+export const EMOJI_LIST = isWeb()
+  ? ['1f44d', '2764-fe0f', '1f602', '1f632']
+  : ['1f44d', '2764-fe0f', '1f606', '1f62e', '1f632', '1f62f'];
+
 export const useGetMessageActionsMap = (envelope: MessageEnvelope) => {
   const {
     message,
@@ -225,7 +229,7 @@ export const useGetMessageActionsMap = (envelope: MessageEnvelope) => {
           })
         ),
     },
-    updateTag: {
+    modifyTag: {
       title: 'Modify Tags',
       icon: 'Tag',
       condition: hasTags,
@@ -239,16 +243,6 @@ export const useGetMessageActionsMap = (envelope: MessageEnvelope) => {
         );
       },
     },
-    // star: {
-    //   title: '',
-    //   icon: '',
-    //   condition: false,
-    // },
-    // pin: {
-    //   title: '',
-    //   icon: '',
-    //   condition: false,
-    // },
   };
 
   return { msgActions, actionsLoading: fileParseLoading, messageTag };
