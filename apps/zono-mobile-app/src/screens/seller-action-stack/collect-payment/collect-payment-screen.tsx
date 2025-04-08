@@ -128,7 +128,13 @@ export const CollectPaymentScreen: FC<
       createPaymentTransactionResponse.isSuccess &&
       createPaymentTransactionResponse.data
     ) {
-      uploadPaymentDocuments(createPaymentTransactionResponse.data?.inviteId);
+      if (mediaFileState?.selectedFile) {
+        uploadPaymentDocuments(createPaymentTransactionResponse.data?.inviteId);
+      } else {
+        //@ts-ignore
+        navigation.navigate(ZONOAPPROUTES.CONVERSATION_SCREEN);
+        setPaymentState((prev) => ({ ...prev, uploadPaymentLoader: false }));
+      }
     } else if (createPaymentTransactionResponse.isError) {
       setPaymentState((prev) => ({ ...prev, uploadPaymentLoader: false }));
 
@@ -653,7 +659,7 @@ export const CollectPaymentScreen: FC<
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps={'handled'}
         enableOnAndroid={true}
-        extraScrollHeight={200}
+        extraScrollHeight={250}
         enableAutomaticScroll={true}
       >
         {/* Upload Receipt Section */}
