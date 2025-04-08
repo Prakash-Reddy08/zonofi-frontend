@@ -42,7 +42,7 @@ const InnerApp: React.FC = () => {
 
   useEffect(() => {
     if (process.env.NX_APP_ENV === 'QA') {
-      usertour.init(process.env.USERTOUR_ENV_TOKEN_QA);
+      usertour.init(process.env.NX_USERTOUR_ENV_TOKEN_QA);
       usertour.identify(USER_ID);
     }
   }, [USER_ID]);

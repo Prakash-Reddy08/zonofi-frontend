@@ -272,25 +272,27 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
                 </View>
                 <Text>{renderStatus(customerDetails.status)}</Text>
               </View>
-              {isHovered ? (
-                <img
-                  src={SVGS.HoverActive}
-                  onMouseLeave={handlePressOut}
-                  onClick={() => closeDrawer()}
-                  style={{
-                    cursor: 'pointer',
-                  }}
-                />
-              ) : (
-                <img
-                  src={SVGS.Default}
-                  onMouseEnter={handlePressIn}
-                  onClick={() => closeDrawer()}
-                  style={{
-                    cursor: 'pointer',
-                  }}
-                />
-              )}
+              <div className="customer-details-drawer-close-icon">
+                {isHovered ? (
+                  <img
+                    src={SVGS.HoverActive}
+                    onMouseLeave={handlePressOut}
+                    onClick={() => closeDrawer()}
+                    style={{
+                      cursor: 'pointer',
+                    }}
+                  />
+                ) : (
+                  <img
+                    src={SVGS.Default}
+                    onMouseEnter={handlePressIn}
+                    onClick={() => closeDrawer()}
+                    style={{
+                      cursor: 'pointer',
+                    }}
+                  />
+                )}
+              </div>
             </View>
             <TabNavigator
               TabList={salesView ? tabs : tabs.slice(0, 2)}
