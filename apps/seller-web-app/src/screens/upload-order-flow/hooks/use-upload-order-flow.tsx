@@ -28,7 +28,7 @@ export const useUploadOrderFlow = () => {
   const navigate = useNavigate();
   const [params, setParams] = useSearchParams();
   const [steps, setSteps] = useState(['Upload File']);
-  const [activeStep, setActiveStep] = useState('Customer Product Mapping');
+  const [activeStep, setActiveStep] = useState('Upload File');
   const [uploadFile, uploadFileResponse] = useErpFileUploadMutation();
   const [getErpColumnMappingRequest, getErpColumnMappingResponse] =
     useGetErpColumnMappingMutation();
@@ -446,5 +446,6 @@ export const useUploadOrderFlow = () => {
     getOrderListData,
     createBulkOrder,
     updateRecordAPIResponse,
+    erpBatchDetailsAPIResponse,
   };
 };
