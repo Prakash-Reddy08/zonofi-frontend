@@ -123,6 +123,32 @@ export enum PaymentStatus {
   SETTLED = 'SS',
   SETTLEMENT_INITIATED = 'SSI'
 }
+export enum PaymentTransactionStatusEnum {
+  SENT = 'SNT',
+  CONFIRMED = 'CNF',
+  PAID = 'P',
+  FAILED = 'F',
+  CANCELLED = 'N',
+}
+ 
+export enum PaymentTransactionDoctype {
+  PAYMENT = 'PYMNT',
+  CREDIT_NOTE = 'CN',
+}
+ 
+export enum PaymentScreenModeEnum {
+  CHEQUE = 'CHQ',
+  DEMAND_DRAFT = 'DD',
+  BANK_TRANSFER = 'BNTR',
+  ONLINE = 'ONLINE',
+  CASH = 'CASH',
+  UPI = 'UPI',
+  WALLET = 'WALLET',
+  NET_BANKING = 'NET_BANKING',
+  CREDIT_CARD = 'CREDIT_CARD',
+  TRANSFER = 'TF',
+  CREDIT_NOTE = 'CN',
+}
 
 
 export enum Operator {
