@@ -117,12 +117,12 @@ export const useGetMessageActionsMap = (envelope: MessageEnvelope) => {
   };
 
   let messageTag: MessageTagKeyProps | undefined;
-  if (envelope?.actions?.tags) {
+  if (actions?.['tags']) {
     // Get all tags with their timetokens
-    const tagEntries = Object.entries(envelope.actions.tags).map(
-      ([key, actions]) => ({
+    const tagEntries = Object.entries(actions?.['tags']).map(
+      ([key, action]) => ({
         key,
-        timetoken: actions[0]?.actionTimetoken || 0,
+        timetoken: action[0]?.actionTimetoken || 0,
       })
     );
     // Sort by timetoken in descending order and get the latest tag
@@ -139,21 +139,6 @@ export const useGetMessageActionsMap = (envelope: MessageEnvelope) => {
     messageTag?.tag !== 'personal' || messageTag?.sub_tag !== 'null';
 
   const msgActions: MessageActionsData = {
-    copy: {
-      title: 'Copy',
-      icon: 'Copy',
-      condition:
-        [MessageType.TEXT, MessageType.MEDIA].includes(messageType) &&
-        (editedText || text)?.length !== 0,
-      onPress: () =>
-        handleCopy(editedText || text || '').then(() => {
-          showToastMessage({
-            title: 'Message copied',
-            message: 'Message has been successfully copied to clipboard',
-            status: 'success',
-          });
-        }),
-    },
     reply: {
       title: 'Reply',
       icon: 'Reply',
@@ -177,6 +162,20 @@ export const useGetMessageActionsMap = (envelope: MessageEnvelope) => {
       onPress: () =>
         dispatch(updateSelectedMessage({ action: 'forward', envelope })),
     },
+    modifyTag: {
+      title: 'Modify Tags',
+      icon: 'Tag',
+      condition: hasTags && !isOwn,
+      onPress: () => {
+        dispatch(
+          updateChatActionDrawer({
+            open: true,
+            type: ChatActionType.TAG_MANAGEMENT,
+            msgEnvolope: envelope,
+          })
+        );
+      },
+    },
     issue: {
       title: 'Issue',
       icon: 'Issue',
@@ -188,20 +187,18 @@ export const useGetMessageActionsMap = (envelope: MessageEnvelope) => {
       onPress: () =>
         dispatch(updateSelectedMessage({ action: 'issue', envelope })),
     },
-    delete: {
-      title: 'Delete',
-      icon: 'Delete',
-      condition:
-        isOwn &&
-        msgThreads.length === 0 &&
-        !(
-          [
-            ChannelTypeEnum.CUSTOMERTHREAD,
-            ChannelTypeEnum.PRINCIPAL,
-          ] as string[]
-        ).includes(channelType),
+    copy: {
+      title: 'Copy',
+      icon: 'Copy',
+      condition: (editedText || text)?.length !== 0,
       onPress: () =>
-        dispatch(updateSelectedMessage({ action: 'delete', envelope })),
+        handleCopy(editedText || text || '').then(() => {
+          showToastMessage({
+            title: 'Message copied',
+            message: 'Message has been successfully copied to clipboard',
+            status: 'success',
+          });
+        }),
     },
     parse: {
       title: 'Parse',
@@ -229,19 +226,20 @@ export const useGetMessageActionsMap = (envelope: MessageEnvelope) => {
           })
         ),
     },
-    modifyTag: {
-      title: 'Modify Tags',
-      icon: 'Tag',
-      condition: hasTags,
-      onPress: () => {
-        dispatch(
-          updateChatActionDrawer({
-            open: true,
-            type: ChatActionType.TAG_MANAGEMENT,
-            msgEnvolope: envelope,
-          })
-        );
-      },
+    delete: {
+      title: 'Delete',
+      icon: 'Delete',
+      condition:
+        isOwn &&
+        msgThreads.length === 0 &&
+        !(
+          [
+            ChannelTypeEnum.CUSTOMERTHREAD,
+            ChannelTypeEnum.PRINCIPAL,
+          ] as string[]
+        ).includes(channelType),
+      onPress: () =>
+        dispatch(updateSelectedMessage({ action: 'delete', envelope })),
     },
   };
 

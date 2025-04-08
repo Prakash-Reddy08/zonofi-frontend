@@ -8,82 +8,28 @@ import {
   MessageActionProps,
   useManageReaction,
 } from '@zonofi/chats-common';
-import { ACTUAL_HEIGHT, ACTUAL_WIDTH, conversationStyles } from '../styles';
+import { ACTUAL_WIDTH, conversationStyles } from '../styles';
 import { colors } from '@zonofi/common';
 import { Pressable, StyleSheet, TouchableOpacity, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { Text } from '../text';
 import EmojiPicker, { type EmojiType } from 'rn-emoji-keyboard';
+import { ActionItem } from './action-item';
 
 interface MessageActionsNativeProps extends MessageActionProps {
-  show: boolean;
   onClose: () => void;
-  posY: number;
 }
-
-const ACTION_ITEM_HEIGHT = 32;
-const MESSAGE_INPUT_HEIGHT = 80;
-const YOffSetTop = 100;
-const YOffSetBottom = 60;
 
 export const MessageActions = forwardRef<
   BottomSheetModal,
   MessageActionsNativeProps
->(({ actions, posX, posY, variant, show, onClose, envelope }, ref) => {
-  const snapPoints = React.useMemo(() => ['40%'], []);
-  const [isOpen, setIsOpen] = React.useState<boolean>(false);
+>(({ actions, onClose, envelope }, ref) => {
+  const snapPoints = React.useMemo(() => ['40%', '50%', '60%'], []);
 
-  const insets = useSafeAreaInsets();
-  const VIEW_HEIGHT = ACTUAL_HEIGHT - insets.bottom - insets.top;
-  const MENU_HEIGHT = ACTION_ITEM_HEIGHT * actions.length;
+  const [isOpen, setIsOpen] = React.useState<boolean>(false);
+  const { actionsSection1, actionsSection2 } = actions;
 
   const { handleReaction } = useManageReaction(envelope);
-
-  const calculateTopPosition = () => {
-    let positionY = posY;
-    if (posY < YOffSetTop) {
-      positionY = YOffSetTop;
-    }
-
-    if (
-      posY + MENU_HEIGHT + YOffSetBottom >
-      VIEW_HEIGHT - MESSAGE_INPUT_HEIGHT
-    ) {
-      positionY =
-        VIEW_HEIGHT - (MENU_HEIGHT + MESSAGE_INPUT_HEIGHT + YOffSetBottom);
-    }
-    return positionY;
-  };
-
-  // return (
-  //   <Modal
-  //     transparent={true}
-  //     visible={actions.length > 0 && show}
-  //     onRequestClose={onClose}
-  //   >
-  //     <Pressable style={[{ height: ACTUAL_HEIGHT }]} onPressOut={onClose}>
-  //       <View
-  //         style={[
-  //           styles.container,
-  //           { top: calculateTopPosition() },
-  //           variant === 'sender' ? { right: posX } : { left: posX },
-  //         ]}
-  //       >
-  //         {actions.map((action, index) => (
-  //           <ActionItem
-  //             key={index}
-  //             {...action}
-  //             onPress={() => {
-  //               action.onPress();
-  //               onClose();
-  //             }}
-  //           />
-  //         ))}
-  //       </View>
-  //     </Pressable>
-  //   </Modal>
-  // );
 
   const blurBackdrop = React.useCallback(
     () => (
@@ -143,6 +89,30 @@ export const MessageActions = forwardRef<
               />
             </Pressable>
           </View>
+          <View style={styles.sectionContainer}>
+            {actionsSection1.map((action, index) => (
+              <ActionItem
+                key={index}
+                {...action}
+                onPress={() => {
+                  action.onPress();
+                  onClose();
+                }}
+              />
+            ))}
+          </View>
+          <View style={styles.sectionContainer}>
+            {actionsSection2.map((action, index) => (
+              <ActionItem
+                key={index}
+                {...action}
+                onPress={() => {
+                  action.onPress();
+                  onClose();
+                }}
+              />
+            ))}
+          </View>
         </View>
       </BottomSheetModal>
       <EmojiPicker
@@ -176,7 +146,7 @@ const styles = StyleSheet.create({
     paddingVertical: 8,
     paddingHorizontal: 16,
     backgroundColor: colors.white,
-    gap: 2,
+    gap: 12,
   },
   handle: {
     backgroundColor: '#BABCC8',
@@ -199,5 +169,10 @@ const styles = StyleSheet.create({
     borderRadius: 4,
     paddingHorizontal: 8,
     paddingVertical: 2,
+  },
+  sectionContainer: {
+    borderWidth: 1,
+    borderColor: colors.mistGray,
+    borderRadius: 8,
   },
 });

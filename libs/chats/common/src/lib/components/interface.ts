@@ -123,8 +123,10 @@ export type MessageActionKeys =
   | 'modifyTag';
 
 export interface MessageActionProps {
-  actions: MessageActionInterface[];
-  posX: number;
+  actions: {
+    actionsSection1: MessageActionInterface[];
+    actionsSection2: MessageActionInterface[];
+  };
   variant: MessageVariant;
   envelope: MessageEnvelope;
 }

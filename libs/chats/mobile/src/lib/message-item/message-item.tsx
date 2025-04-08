@@ -1,5 +1,5 @@
 import { MessageType, theme } from '@zonofi/common';
-import React, { useRef, useState } from 'react';
+import React, { useRef } from 'react';
 import { Pressable, StyleSheet, Vibration, View } from 'react-native';
 import {
   AvatarVariant,
@@ -13,11 +13,6 @@ import { conversationStyles } from '../styles';
 import { ChannelUpdateMessage } from './channel-update-message';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 
-interface Position {
-  x: number;
-  y: number;
-}
-
 export const MessageItemView: React.FC<MessageItemProps> = ({
   envelope,
   isAppChannel,
@@ -25,34 +20,14 @@ export const MessageItemView: React.FC<MessageItemProps> = ({
   scrollToItem,
 }) => {
   const actionsModalRef = useRef<BottomSheetModal>(null);
-  const ref = useRef<View>(null);
-  const [itemWidth, setItemWidth] = useState(0);
-  const [position, setPosition] = useState<Position>({
-    y: 0,
-    x: 0,
-  });
-
-  const [showActions, setShowActions] = useState(false);
 
   const onShowActions = () => {
     actionsModalRef.current?.present();
   };
   const onHideActions = () => actionsModalRef.current?.dismiss();
 
-  const updatePosition = () => {
-    if (ref.current) {
-      ref.current.measure((_x, _y, _width, _height, pageX, pageY) => {
-        setPosition({
-          x: pageX + itemWidth,
-          y: pageY,
-        });
-      });
-    }
-  };
-
   const onLongPress = () => {
-    if (!isAppChannel && !isIssue && msgActions.length > 0) {
-      updatePosition();
+    if (!isAppChannel && !isIssue) {
       Vibration.vibrate(200);
       setTimeout(() => onShowActions(), 10);
     }
@@ -66,7 +41,6 @@ export const MessageItemView: React.FC<MessageItemProps> = ({
     userId,
     userName,
     avatarVariant,
-    actionsLoading,
     connectedThread,
     msgType,
     text = '',
@@ -81,7 +55,6 @@ export const MessageItemView: React.FC<MessageItemProps> = ({
 
   return (
     <Pressable
-      ref={ref}
       style={[
         variant === 'sender'
           ? conversationStyles.flexColumnAlEnd
@@ -90,16 +63,7 @@ export const MessageItemView: React.FC<MessageItemProps> = ({
       ]}
       onLongPress={onLongPress}
     >
-      <View
-        style={[
-          conversationStyles.flexRowAlEnd,
-          styles[`${variant}Root`],
-          showActions && styles.shadow,
-        ]}
-        onLayout={(e) => {
-          setItemWidth(e.nativeEvent.layout.width);
-        }}
-      >
+      <View style={[conversationStyles.flexRowAlEnd, styles[`${variant}Root`]]}>
         {isIssue && <View style={[styles.issueMarker]} />}
         {!isIssue && variant === 'receiver' && (
           <Avatar
@@ -122,10 +86,7 @@ export const MessageItemView: React.FC<MessageItemProps> = ({
         <MessageActions
           ref={actionsModalRef}
           envelope={envelope}
-          show={showActions || actionsLoading}
           onClose={onHideActions}
-          posX={position.x}
-          posY={position.y}
           actions={msgActions}
           variant={variant}
         />

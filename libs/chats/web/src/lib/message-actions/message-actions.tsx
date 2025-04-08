@@ -40,6 +40,7 @@ export const MessageActions: React.FC<MessageActionsWebProps> = ({
   pickerContainerWidth,
   showGroupMessages = false,
 }) => {
+  const { actionsSection1, actionsSection2 } = actions;
   const handleLoadMoreMenuClicked = () => {
     setEmojiPickerShown(false);
     setLoadMoreActionsClicked((prev) => !prev);
@@ -84,7 +85,7 @@ export const MessageActions: React.FC<MessageActionsWebProps> = ({
     (emojiContainerRect?.bottom || 0) + 250 > (footerRect?.top || 0);
 
   return (
-    actions.length > 0 && (
+    [...actionsSection1, ...actionsSection2].length > 0 && (
       <>
         <div
           className="message-actions-container"
@@ -138,12 +139,8 @@ export const MessageActions: React.FC<MessageActionsWebProps> = ({
               <div className="message-actions-separator" />
             </>
           )}
-          {actions.map(({ icon, onPress, title }) => {
-            let Icon = null;
-            if (['reply', 'forward'].includes(title?.toLocaleLowerCase())) {
-              Icon = ChatSVGS[icon];
-            }
-
+          {actionsSection1.map(({ icon, onPress }) => {
+            const Icon = ChatSVGS[icon];
             return Icon ? (
               <div
                 key={icon}
@@ -234,12 +231,9 @@ export const MessageActions: React.FC<MessageActionsWebProps> = ({
                   }),
             }}
           >
-            {actions?.map(
-              (action, index) =>
-                ['Copy', 'Message Info', 'Modify Tags'].includes(
-                  action?.title
-                ) && <ActionItem key={index} {...action} />
-            )}
+            {actionsSection2?.map((action, index) => (
+              <ActionItem key={index} {...action} />
+            ))}
           </div>
         )}
       </>
