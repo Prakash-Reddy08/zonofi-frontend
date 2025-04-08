@@ -6,6 +6,8 @@ import {
   ListData,
   useAppSelector,
   useErpFileUploadMutation,
+  useErpUploadBatchDetailsMutation,
+  useErpUploadBatchUpdateMutation,
   useGetErpColumnMappingMutation,
   useLazyGetBulkImportDataQuery,
   useUpdateColumnMappingMutation,
@@ -18,122 +20,7 @@ import { ERPDataSyncColumnMappingConfig } from '../../ERPColumnMapping/hooks/col
 import { bulkOrderUploadConfig } from '@zonofi/seller-erp-stack';
 import { getFormattedAmount } from '@zonofi/common';
 import { getTaskTag } from '../../ERPDataSyncPreview/hooks/getTaskStatus';
-
-const customData = [
-  {
-    id: 'f7c5b973-434d-4454-9eae-ebe89fa420ea',
-    name: 'PL-5',
-    code: 'PL-5',
-    isArchived: false,
-    doMerge: null,
-    entityObj: null,
-    companyCode: 'VSRINC',
-    priceListItems:
-      '[{"skuCode": "7789", "pts": 45.0, "ptr": null, "productName": null, "sortOrder": null}]',
-    priceConditions: '[{"criteria": "customer-price", "customerCode": null}]',
-    customerFirmName: null,
-    isActive: true,
-    criteria: 'customer-price',
-    type: '',
-    uploadBatchAttemptsId: null,
-    uploadBatchId: 'e73f06a5-6bfd-4066-8e4a-428ca5c80d60',
-    startDate: '2015-09-19T00:00:00.000Z',
-    endDate: null,
-    updatedAt: '2025-04-02T07:23:35.000Z',
-    createdAt: '2025-04-02T07:23:11.000Z',
-    messageId: 'a46bb18b-d481-4252-a27b-26d62f4392ee',
-    isMsgConsumed: true,
-    upload_status: 'SUCCESSFUL',
-    mapping_status: 'MAPPING_NOT_FOUND',
-    mapping_criteria: null,
-    customers: [
-      {
-        customerId: null,
-        customerName: null,
-      },
-    ],
-    mapping_suggested: null,
-    mapping_selected: null,
-    toBeProcessed: true,
-    mdmerror: null,
-  },
-  {
-    id: 'c1d5a8b6-8f2a-4e59-904c-58b21b7e60a5',
-    name: 'PL-6',
-    code: 'PL-6',
-    isArchived: false,
-    doMerge: null,
-    entityObj: null,
-    companyCode: 'XYZCORP',
-    priceListItems:
-      '[{"skuCode": "1234", "pts": 55.0, "ptr": null, "productName": "Product A", "sortOrder": 1}]',
-    priceConditions:
-      '[{"criteria": "region-based", "customerCode": "REG-001"}]',
-    customerFirmName: 'ABC Traders',
-    isActive: true,
-    criteria: 'region-based',
-    type: 'wholesale',
-    uploadBatchAttemptsId: null,
-    uploadBatchId: 'd26e75b4-b3cd-4a45-a999-30561c0db217',
-    startDate: '2024-06-01T00:00:00.000Z',
-    endDate: '2025-12-31T00:00:00.000Z',
-    updatedAt: '2025-04-02T10:15:22.000Z',
-    createdAt: '2025-04-02T10:10:45.000Z',
-    messageId: 'e97c4f7b-12a1-4963-9876-53b4572a79a4',
-    isMsgConsumed: false,
-    upload_status: 'PENDING',
-    mapping_status: 'MAPPING_IN_PROGRESS',
-    mapping_criteria: 'customer-region',
-    customers: [
-      {
-        customerId: 'CUST-789',
-        customerName: 'John Doe Enterprises',
-      },
-    ],
-    mapping_suggested: 'AUTO',
-    mapping_selected: null,
-    toBeProcessed: false,
-    mdmerror: 'Missing region mapping',
-  },
-  {
-    id: 'd89f6b12-3a4f-42b6-917c-92e57e95c531',
-    name: 'PL-7',
-    code: 'PL-7',
-    isArchived: true,
-    doMerge: true,
-    entityObj: null,
-    companyCode: 'TECHCO',
-    priceListItems:
-      '[{"skuCode": "5678", "pts": 30.5, "ptr": 35.0, "productName": "Product B", "sortOrder": 2}]',
-    priceConditions:
-      '[{"criteria": "bulk-discount", "customerCode": "BULK-002"}]',
-    customerFirmName: 'XYZ Supplies',
-    isActive: false,
-    criteria: 'bulk-discount',
-    type: 'retail',
-    uploadBatchAttemptsId: 'a2f5d7c1-8e29-43d8-b87b-92c41687cbde',
-    uploadBatchId: 'f56a3f92-0d8e-4b67-ae35-ff43bcad5a9f',
-    startDate: '2023-12-15T00:00:00.000Z',
-    endDate: '2024-12-15T00:00:00.000Z',
-    updatedAt: '2025-03-30T14:45:10.000Z',
-    createdAt: '2025-03-30T14:30:00.000Z',
-    messageId: 'b28e1f95-ef1b-4a5c-b5f4-8d56f41bc8ad',
-    isMsgConsumed: true,
-    upload_status: 'FAILED',
-    mapping_status: 'MAPPING_FOUND',
-    mapping_criteria: 'customer-bulk',
-    customers: [
-      {
-        customerId: 'CUST-456',
-        customerName: 'Global Distributors',
-      },
-    ],
-    mapping_suggested: 'MANUAL',
-    mapping_selected: 'MANUAL',
-    toBeProcessed: true,
-    mdmerror: 'Invalid discount structure',
-  },
-];
+import { ALL_ROUTES } from '@zonofi/shared';
 
 export const useUploadOrderFlow = () => {
   const workspaceId = useAppSelector(getWorkspaceId);
@@ -145,6 +32,10 @@ export const useUploadOrderFlow = () => {
   const [uploadFile, uploadFileResponse] = useErpFileUploadMutation();
   const [getErpColumnMappingRequest, getErpColumnMappingResponse] =
     useGetErpColumnMappingMutation();
+  const [erpBatchDetailsAPI, erpBatchDetailsAPIResponse] =
+    useErpUploadBatchDetailsMutation();
+  const [updateRecordAPI, updateRecordAPIResponse] =
+    useErpUploadBatchUpdateMutation();
   const [fetchRecordsAPI, fetchRecordsAPIResponse] =
     useLazyGetBulkImportDataQuery();
   const [listData, setListData] = useState<ListData[]>([]);
@@ -270,64 +161,57 @@ export const useUploadOrderFlow = () => {
       id?: string;
       rowType?: string;
       code: string;
-      name: string;
-      productSku: string;
-      productPts: string;
-      priceListItems: string;
-      productPtr: string;
-      productName: string;
-      customers?: {
-        customerId: string;
-        customerName: string;
-      }[];
+      customerName?: string;
+      sku: string;
+      productTitle: string;
+      quantity: string;
+      tags: string;
       //   mdmerror?: BulkImportDataMdmerror;
-      upload_status?: string;
+      //   upload_status?: string;
+      reason: string;
     }
 
     const orderListTableList: orderListTableListType[] = [];
 
-    customData.forEach((item, index) => {
+    fetchRecordsAPIResponse?.data?.records?.forEach((item, index) => {
       orderListTableList?.push({
         rowNo: index + 1,
         rowType: 'parent',
         code: item?.code,
-        name: item?.name,
-        productSku: '-',
-        productName: '-',
-        productPts: '-',
-        productPtr: '-',
-        priceListItems: item?.priceListItems,
-        customers: item?.customers,
+        customerName: item?.customerName,
+        sku: '-',
+        productTitle: '-',
+        tags: item?.tag,
+        reason: '-',
+        quantity: '-',
         // mdmerror: item?.mdmerror,
-        upload_status: item?.upload_status,
+        // upload_status: item?.upload_status,
       });
 
-      item?.priceListItems &&
-        JSON.parse(item?.priceListItems)?.forEach((product) => {
+      item?.itemList &&
+        JSON.parse(item?.itemList)?.forEach((product) => {
           orderListTableList?.push({
-            code: '',
-            name: '',
-            productSku: product?.skuCode || '-',
-            productPts: getFormattedAmount(Number(product?.pts) || 0) || '-',
-            priceListItems: '',
-            productPtr: getFormattedAmount(Number(product?.ptr) || 0) || '-',
-            productName: product?.productName || '-',
-            customers: item?.customers,
+            code: '-',
+            // customerName: ,
+            sku: product?.productSku,
+            productTitle: product?.productName,
+            tags: '-',
+            reason: '-',
+            quantity: product?.quantity || '-',
           });
         });
     });
 
     return orderListTableList?.map((item, index) => {
       return {
-        sku: item?.productSku,
-        priceListName: item?.name,
+        sNo: fetchRecordsAPIResponse?.data?.startRecord + index,
+        sku: item?.sku,
         code: item?.code,
-        price: item?.productPts,
-        priceWithMargin: item?.productPtr,
-        productName: item?.productName,
+        productTitle: item?.productTitle,
+        quantity: item?.quantity,
         customerName:
           item?.rowType === 'parent' ? (
-            <span>{item?.customers?.[0]?.customerName || ''}</span>
+            <span>{item?.customerName || ''}</span>
           ) : (
             <></>
           ),
@@ -338,13 +222,23 @@ export const useUploadOrderFlow = () => {
           //       : '-'
           //           :
           '',
-        taskStatus:
-          item?.rowType === 'parent'
-            ? item?.upload_status
-              ? getTaskTag(item?.upload_status)
-              : ''
-            : '',
+        tags: item?.rowType === 'parent' ? item?.tags : '',
       };
+    });
+  };
+
+  const createBulkOrder = () => {
+    const uploadBatchId = erpBatchDetailsAPIResponse?.data?.records?.find(
+      (i) => {
+        return i.entity === MasterEnum.CART_INBOUND;
+      }
+    )?.id;
+    updateRecordAPI({
+      uploadBatchId,
+      body: [],
+      params: {
+        isConfirmed: true,
+      },
     });
   };
   const onSubmit = () => {
@@ -393,6 +287,11 @@ export const useUploadOrderFlow = () => {
     }
   }, [updateColumnMappingAPIResponse]);
   useEffect(() => {
+    if (updateRecordAPIResponse.isSuccess) {
+      navigate('/admin/orders');
+    }
+  }, [updateRecordAPIResponse]);
+  useEffect(() => {
     if (uploadFileResponse?.isSuccess) {
       if (!params.get('erpSyncBatchId')) {
         setParams((prev) => {
@@ -428,8 +327,27 @@ export const useUploadOrderFlow = () => {
         },
       });
     } else if (activeStep === 'Customer Product Mapping') {
+      erpBatchDetailsAPI({
+        erpBatchId: params.get('erpSyncBatchId') || '',
+        params: {
+          pageNo: 1,
+          pageSize: 20,
+        },
+      });
+    }
+  }, [activeStep, workspaceId]);
+  useEffect(() => {
+    if (
+      erpBatchDetailsAPIResponse?.isSuccess &&
+      erpBatchDetailsAPIResponse?.data
+    ) {
+      const uploadBatchId = erpBatchDetailsAPIResponse?.data?.records?.find(
+        (i) => {
+          return i.entity === MasterEnum.CART_INBOUND;
+        }
+      )?.id;
       fetchRecordsAPI({
-        uploadBatchId: params.get('erpSyncBatchId') || '',
+        uploadBatchId: uploadBatchId || '',
         params: {
           entity: MasterEnum.CART_INBOUND,
           pageNo: 1,
@@ -437,7 +355,7 @@ export const useUploadOrderFlow = () => {
         },
       });
     }
-  }, [activeStep, workspaceId]);
+  }, [erpBatchDetailsAPIResponse]);
   useEffect(() => {
     if (getErpColumnMappingResponse?.isSuccess) {
       if (
@@ -526,5 +444,8 @@ export const useUploadOrderFlow = () => {
     fetchRecordsAPIResponse,
     ordersColumn,
     getOrderListData,
+    createBulkOrder,
+    updateRecordAPIResponse,
+    erpBatchDetailsAPIResponse,
   };
 };

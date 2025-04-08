@@ -193,7 +193,7 @@ export interface PaymentLinkResponse {
 }
 
 export interface PaymentsRequest {
-  status?: string;
+ 
   endDate?: string;
   startDate?: string;
   pageNo?: number;

@@ -164,6 +164,26 @@ export const ordersApi = Api.injectEndpoints({
                 })
               );
 
+              const mapObjectToInputItems = (obj: Record<string, string>) => {
+                return Object.entries(obj).map(([key, value]) => ({
+                  id: value,
+                  value:
+                    key.charAt(0).toUpperCase() + key.slice(1).toLowerCase(),
+                  selected: false,
+                  eitherOr: true,
+                }));
+              };
+              const sourceFilterArray = mapObjectToInputItems(
+                response?.data?.sourceFilter
+              );
+              dispatch(
+                addListInputItems({
+                  key: ListInputItemOptions.sourceFilter,
+                  inputItems: sourceFilterArray,
+                })
+              );
+            
+
               const divisionInputItems = mapDataToInputItemsFromAppliedFilter(
                 response?.data?.divisions,
                 'divisionId',
