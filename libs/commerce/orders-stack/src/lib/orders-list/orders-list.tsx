@@ -457,16 +457,16 @@ export const OrdersList: React.FC<OrdersListProps> = ({
           isHyperLink: isActive || columnMappingFailed ? true : false,
           navigate: () => {
             navigate(
-              `${ALL_ROUTES.ERP_ORDER_UPLOAD_BATCH_DETAILS.path}?batchId=${item?.id}`
+              `${ALL_ROUTES.ERP_ORDER_UPLOAD_BATCH_DETAILS.path}?batchId=${item?.id}&fileName=${item?.fileName}&status=${item?.status}`
             );
           },
         },
         uploadedDate: moment(item?.createdAt).format('DD/MM/YYYY,  hh:mm a'),
-        noOfCustomers: '-',
-        noOfRecords: item?.totalRecords || '-',
-        process: item?.processedRecords || '-',
-        notProcessed: item?.notProcessedRecords || '-',
-        failed: item?.failedRecords || '-',
+        // noOfCustomers: item?.customerCount,
+        noOfRecords: item?.totalRecords ?? '-',
+        processed: item?.processedRecords ?? '-',
+        notProcessed: item?.notProcessedRecords ?? '-',
+        failed: item?.failedRecords ?? '-',
         status: item?.status ? getStatusTag(item?.status) : '-',
       };
     });
