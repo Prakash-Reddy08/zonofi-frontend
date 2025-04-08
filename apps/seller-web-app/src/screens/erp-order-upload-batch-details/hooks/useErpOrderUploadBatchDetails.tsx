@@ -29,8 +29,6 @@ export const useErpOrderUploadBatchDetails = () => {
   const [pageSize, setPageSize] = useState(20);
   const [fetchRecordsAPI, fetchRecordsAPIResponse] =
     useLazyGetBulkImportDataQuery();
-  const [erpBatchDetailsAPI, erpBatchDetailsAPIResponse] =
-    useErpUploadBatchDetailsMutation();
   const columns = useReactTableCell(orderUploadBatchDetailsConfig);
   const onSetPageNo = (pageNumber: number) => {
     setPageNo(pageNumber);
@@ -175,17 +173,9 @@ export const useErpOrderUploadBatchDetails = () => {
     });
   };
   useEffect(() => {
-    if (
-      erpBatchDetailsAPIResponse?.isSuccess &&
-      erpBatchDetailsAPIResponse?.data
-    ) {
-      const uploadBatchId = erpBatchDetailsAPIResponse?.data?.records?.find(
-        (i) => {
-          return i.entity === MasterEnum.CART_INBOUND;
-        }
-      )?.id;
+    if (batchId) {
       fetchRecordsAPI({
-        uploadBatchId,
+        uploadBatchId: batchId,
         params: {
           entity: MasterEnum.CART_INBOUND,
           pageNo,
@@ -193,17 +183,17 @@ export const useErpOrderUploadBatchDetails = () => {
         },
       });
     }
-  }, [pageNo, erpBatchDetailsAPIResponse, pageSize]);
+  }, [pageNo, batchId, pageSize]);
 
-  useEffect(() => {
-    erpBatchDetailsAPI({
-      erpBatchId: batchId,
-      params: {
-        pageNo: 1,
-        pageSize: 20,
-      },
-    });
-  }, [batchId]);
+  //   useEffect(() => {
+  //     erpBatchDetailsAPI({
+  //       erpBatchId: batchId,
+  //       params: {
+  //         pageNo: 1,
+  //         pageSize: 20,
+  //       },
+  //     });
+  //   }, [batchId]);
 
   const getColumnData = () => {
     return fetchRecordsAPIResponse?.data?.records?.map((item, index) => {
@@ -250,6 +240,5 @@ export const useErpOrderUploadBatchDetails = () => {
     status,
     fileName,
     onDownload,
-    erpBatchDetailsAPIResponse,
   };
 };

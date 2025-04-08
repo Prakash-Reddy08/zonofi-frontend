@@ -10,6 +10,9 @@ import {
   ListErpUploadsResponse,
   ListErpUploadsStatus,
   OrderStatusEnum,
+  BulkImportListResponse,
+  BulkImport,
+  BulkImportStatus,
 } from '@zonofi/seller-rtk-store';
 import { OrderDownloadButton } from './order-download-button';
 import { OrderTag } from '../order-tag/order-tag';
@@ -26,14 +29,14 @@ import { useReactTableCell } from '@zonofi/seller-utilities';
 import { SVGS } from '@zonofi/commerce-design-system';
 import moment from 'moment';
 import _, { isNull } from 'lodash';
-import { TouchableOpacity } from 'react-native';
+import { TouchableOpacity, View } from 'react-native';
 import { downloadOrder } from './download-order';
 import { OrderStatusTags } from '@zonofi/commerce-common';
 import { getFormattedAmount } from '@zonofi/common';
 import { importedOrderConfig } from './importedTabColumnConfig';
 import { useNavigate } from 'react-router-dom';
 import './order-list.scss';
-import { Avatar } from 'react-native-paper';
+import { Avatar, Text } from 'react-native-paper';
 import { ZoAvatar, ZoCustomerDetails } from '@zonofi/zo-components';
 export interface OrdersListProps {
   data: OrderData[];
@@ -51,7 +54,7 @@ export interface OrdersListProps {
     poFileId?: string
   ) => void;
   selectedTab?: number;
-  listErpOrdersData?: ListErpUploadsResponse;
+  bulkImportsResponse?: BulkImportListResponse;
   handleCheckBox?: boolean;
   // showCheckboxes: boolean;
 }
@@ -67,7 +70,7 @@ export const OrdersList: React.FC<OrdersListProps> = ({
   handleNavigate,
   fetchOrderRes,
   selectedTab,
-  listErpOrdersData,
+  bulkImportsResponse,
   handleCheckBox,
   // showCheckboxes,
 }) => {
@@ -308,153 +311,100 @@ export const OrdersList: React.FC<OrdersListProps> = ({
     });
   };
 
-  const getStatusTag = (status: ListErpUploadsStatus) => {
+  const getTaskTag = (status: BulkImportStatus) => {
     switch (status) {
-      case ListErpUploadsStatus.COLUMN_MAPPING_NOT_FOUND:
+      case BulkImportStatus.ANALYSED:
+      case BulkImportStatus.CONFIRMED:
+      case BulkImportStatus.PROCESSING:
+      case BulkImportStatus.SENT_TO_QUEUE:
+      case BulkImportStatus.EXTRACTED:
+      case BulkImportStatus.TRANSFORMED:
         return (
-          <span
+          <View
             style={{
-              padding: '4px 7px',
               backgroundColor: '#5100C61A',
               borderRadius: 4,
-              color: '#5100C6',
-              fontSize: 10,
-              ...theme.fontConfig.medium,
+              padding: 4,
             }}
           >
-            COLUMN MAPPING NOT FOUND
-          </span>
+            <Text
+              style={{ color: '#5100C6', fontSize: 10, fontWeight: 'bold' }}
+            >
+              PROCESSING
+            </Text>
+          </View>
         );
-      case ListErpUploadsStatus.COLUMN_MAPPING_FOUND:
+      case BulkImportStatus.FAILED:
         return (
-          <span
+          <View
             style={{
-              padding: '4px 7px',
+              backgroundColor: '#C936311A',
+              borderRadius: 4,
+              padding: 4,
+            }}
+          >
+            <Text
+              style={{ color: '#C93631', fontSize: 10, fontWeight: 'bold' }}
+            >
+              FAILED
+            </Text>
+          </View>
+        );
+      case BulkImportStatus.SUCCESSFUL:
+        return (
+          <View
+            style={{
               backgroundColor: '#4F9E521A',
               borderRadius: 4,
-              color: '#4F9E52',
-              fontSize: 10,
-              ...theme.fontConfig.medium,
+              padding: 4,
             }}
           >
-            COLUMN MAPPING FOUND
-          </span>
+            <Text
+              style={{ color: '#4F9E52', fontSize: 10, fontWeight: 'bold' }}
+            >
+              SUCCESSFUL
+            </Text>
+          </View>
         );
-      case ListErpUploadsStatus.PREPARING:
+      case BulkImportStatus.SKIPPED:
         return (
-          <span
+          <View
             style={{
-              padding: '4px 7px',
-              backgroundColor: '#5100C61A',
+              backgroundColor: '#FFF3DC',
               borderRadius: 4,
-              color: '#5100C6',
-              fontSize: 10,
-              ...theme.fontConfig.medium,
+              padding: 4,
             }}
           >
-            PREPARING
-          </span>
-        );
-      case ListErpUploadsStatus.CONFIRMED:
-        return (
-          <span
-            style={{
-              padding: '4px 7px',
-              backgroundColor: '#5100C61A',
-              borderRadius: 4,
-              color: '#5100C6',
-              fontSize: 10,
-              ...theme.fontConfig.medium,
-            }}
-          >
-            CONFIRMED
-          </span>
-        );
-      case ListErpUploadsStatus.PROCESSING:
-        return (
-          <span
-            style={{
-              padding: '4px 7px',
-              backgroundColor: '#5100C61A',
-              borderRadius: 4,
-              color: '#5100C6',
-              fontSize: 10,
-              ...theme.fontConfig.medium,
-            }}
-          >
-            PROCESSING
-          </span>
-        );
-      case ListErpUploadsStatus.READY_TO_PROCESS:
-        return (
-          <span
-            style={{
-              padding: '4px 7px',
-              backgroundColor: '#4F9E521A',
-              borderRadius: 4,
-              color: '#4F9E52',
-              fontSize: 10,
-              ...theme.fontConfig.medium,
-            }}
-          >
-            READY TO PROCESS
-          </span>
-        );
-      case ListErpUploadsStatus.COMPLETED:
-        return (
-          <span
-            style={{
-              padding: '4px 7px',
-              backgroundColor: '#4F9E521A',
-              borderRadius: 4,
-              color: '#4F9E52',
-              fontSize: 10,
-              ...theme.fontConfig.medium,
-            }}
-          >
-            COMPLETED
-          </span>
-        );
-      case ListErpUploadsStatus.FAILED:
-        return (
-          <span
-            style={{
-              padding: '4px 7px',
-              backgroundColor: '#c936311a',
-              borderRadius: 4,
-              color: '#c93631',
-              fontSize: 10,
-              ...theme.fontConfig.medium,
-            }}
-          >
-            FAILED
-          </span>
+            <Text
+              style={{ color: '#B27800', fontSize: 10, fontWeight: 'bold' }}
+            >
+              SKIPPED
+            </Text>
+          </View>
         );
       default:
-        return <>-</>;
+        return (
+          <View style={{}}>
+            <span>{status}</span>
+          </View>
+        );
     }
   };
-  const getImportedOrderCellDataMap = (
-    data: ListErpUploadsResponseRecord[]
-  ) => {
+  const getImportedOrderCellDataMap = (data: BulkImport[]) => {
     return data.map((item, index) => {
       let isActive = true;
       if (
         (!isNull(item?.status) &&
-          item?.status === ListErpUploadsStatus.PREPARING) ||
-        item?.status === ListErpUploadsStatus.COLUMN_MAPPING_FOUND ||
-        item?.status === ListErpUploadsStatus.EMPTY
+          item?.status === BulkImportStatus.TRANSFORMED) ||
+        item?.status === BulkImportStatus.EXTRACTED
       ) {
         isActive = false;
       }
-      const columnMappingFailed =
-        item?.status === ListErpUploadsStatus.COLUMN_MAPPING_NOT_FOUND &&
-        !isNull(item?.status);
       return {
-        sNo: (listErpOrdersData?.startRecord || 0) + index,
+        sNo: (bulkImportsResponse?.startRecord || 0) + index,
         fileName: {
           title: item?.fileName ? item?.fileName : '<Not Available>',
-          isHyperLink: isActive || columnMappingFailed ? true : false,
+          isHyperLink: isActive,
           navigate: () => {
             navigate(
               `${ALL_ROUTES.ERP_ORDER_UPLOAD_BATCH_DETAILS.path}?batchId=${item?.id}&fileName=${item?.fileName}&status=${item?.status}`
@@ -467,7 +417,7 @@ export const OrdersList: React.FC<OrdersListProps> = ({
         processed: item?.processedRecords ?? '-',
         notProcessed: item?.notProcessedRecords ?? '-',
         failed: item?.failedRecords ?? '-',
-        status: item?.status ? getStatusTag(item?.status) : '-',
+        status: item?.status ? getTaskTag(item?.status) : '-',
       };
     });
   };
@@ -512,7 +462,7 @@ export const OrdersList: React.FC<OrdersListProps> = ({
       columns={columns}
       data={
         selectedTab === 3
-          ? getImportedOrderCellDataMap(listErpOrdersData?.records ?? [])
+          ? getImportedOrderCellDataMap(bulkImportsResponse?.records ?? [])
           : getRowCellDataMap(data ?? [])
       }
       minHeight={'76vh'}

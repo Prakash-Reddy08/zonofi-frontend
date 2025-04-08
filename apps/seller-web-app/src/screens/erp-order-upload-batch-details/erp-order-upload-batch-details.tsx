@@ -17,7 +17,6 @@ export const ErpOrderUploadBatchDetails: React.FC = () => {
     fetchRecordsAPIResponse,
     status,
     fileName,
-    erpBatchDetailsAPIResponse,
   } = useErpOrderUploadBatchDetails();
   return (
     <div className="erp-order-upload-batch-details">
@@ -37,8 +36,7 @@ export const ErpOrderUploadBatchDetails: React.FC = () => {
         </div>
       </div>
       <div className="erp-order-upload-details">
-        {erpBatchDetailsAPIResponse.isLoading ||
-        fetchRecordsAPIResponse.isLoading ? (
+        {fetchRecordsAPIResponse.isLoading ? (
           <div style={{ flex: 1, display: 'flex' }}>
             <TableSkeleton columnCount={5} />
           </div>
