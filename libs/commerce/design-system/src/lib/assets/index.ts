@@ -94,7 +94,7 @@ import { ReactComponent as SearchPropertyLarge } from './svgs/search_property_la
 import { ReactComponent as UploadFileLarge } from './svgs/upload_file_large.svg';
 import { ReactComponent as DeleteIcon } from './svgs/deleteicon.svg';
 import { ReactComponent as ArrowUpIcon } from './svgs/arrow_up_Icon.svg';
-import { ReactComponent as DeleteNewIcon } from './svgs/deleteNew.svg';
+import { ReactComponent as DeleteNewIconComponent } from './svgs/deleteNew.svg';
 import DeleteWhite from './svgs/deleteWhite.svg';
 import EmptyCart from './svgs/empty_cart.svg';
 import DoubleTick from './svgs/double_tick.svg';
@@ -261,7 +261,7 @@ export const SVGS = {
   UploadFileLarge: UploadFileLarge,
   DeleteIcon: DeleteIcon,
   ArrowUpIcon: ArrowUpIcon,
-  DeleteNewIcon: DeleteNewIcon,
+  DeleteNewIconComponent,
   DeleteWhite: DeleteWhite,
   EmptyCart: EmptyCart,
   Danger: Danger,
