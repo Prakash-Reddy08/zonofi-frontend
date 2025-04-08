@@ -16,6 +16,7 @@ import {
   TopHeader,
   ACTUAL_WIDTH,
   globalStyles,
+  ACTUAL_HEIGHT,
   ScreenWrapper,
   AnimatedPicker,
   GradientButton,
@@ -34,7 +35,6 @@ import {
   formatToIndianCurrency,
   CollectPaymentModalGroup,
   SellerActionStackNavProps,
-  ACTUAL_HEIGHT,
 } from '@zonofi/zono-app';
 import {
   store,
@@ -58,6 +58,13 @@ type PaymentDetailsState = Record<string, PaymentDetailValue>;
 interface MediaState {
   files: CollectMediaItem[];
   error: string;
+}
+
+interface MediaFileState {
+  selectedFile: CollectMediaItem | null;
+  isParse: boolean;
+  isParsingLoader: boolean;
+  isMenuSelection: boolean;
 }
 
 const initialPaymentModeData = [
@@ -163,21 +170,22 @@ export const CollectPaymentScreen: FC<
     files: [],
     error: '',
   });
-  const [mediaFileState, setMediaFileState] = useState({
-    selectedFile: null as CollectMediaItem | null,
+  const [mediaFileState, setMediaFileState] = useState<MediaFileState>({
+    selectedFile: null,
     isParse: false,
     isParsingLoader: false,
+    isMenuSelection: false,
   });
   const [paymentDetails, setPaymentDetails] = useState<PaymentDetailsState>({});
   const [selectedPaymentMode, setSelectedPaymentMode] =
     useState<PaymentModeType | null>(null);
 
   useEffect(() => {
-    if (mediaFileState.selectedFile) {
+    if (mediaFileState.selectedFile && !mediaFileState.isMenuSelection) {
       setMediaFileState((prev) => ({ ...prev, isParsingLoader: true }));
       parsePaymentFile();
     }
-  }, [mediaFileState.selectedFile]);
+  }, [mediaFileState.selectedFile, mediaFileState.isMenuSelection]);
 
   const parsePaymentFile = async () => {
     const file = {
@@ -511,6 +519,7 @@ export const CollectPaymentScreen: FC<
       ...prev,
       isParsingLoader: true,
       isParse: false,
+      isMenuSelection: false,
     }));
     parsePaymentFile();
     collectPaymentModalRef.current?.closeThreeDotModal();
@@ -531,7 +540,7 @@ export const CollectPaymentScreen: FC<
         dispatch(
           showToast({
             canDisplay: true,
-            message: 'Attachment Deleted Successfully',
+            message: Strings.ATTACHMENT_DELETED,
             responseStatus: 'Success',
             type: ErrorVariants.SUCCESS,
           })
@@ -658,6 +667,7 @@ export const CollectPaymentScreen: FC<
                     setMediaFileState((prev) => ({
                       ...prev,
                       selectedFile: item,
+                      isMenuSelection: false,
                     }));
                   }}
                 >
@@ -695,6 +705,7 @@ export const CollectPaymentScreen: FC<
                         ...prev,
                         selectedFile: item,
                         isParse: false,
+                        isMenuSelection: true,
                       }));
                       collectPaymentModalRef.current?.filesThreeDotModal();
                     }}
