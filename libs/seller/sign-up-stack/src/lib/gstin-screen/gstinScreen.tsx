@@ -2,7 +2,9 @@ import React, { useState } from 'react';
 import { ZoButton, ZoInputText } from '@zonofi/zo-components';
 import { SVGS } from '../assets';
 import { CompanyDetailsScreen } from '../company-details-screen/companyDetailsScreen';
-
+import Button from '@mui/material/Button';
+import './gstin-screen.scss';
+import { WithoutGstin } from '../without-gstin/without-gstin';
 
 interface GstinScreenProps {
     gstin: string;
@@ -11,24 +13,29 @@ interface GstinScreenProps {
 
 export const GstinScreen: React.FC<GstinScreenProps> = ({ gstin, setGstin }) => {
     const [showCompanyDetails, setShowCompanyDetails] = useState(false);
+    const [showWithoutGstin, setShowWithoutGstin] = useState(false);
 
     if (showCompanyDetails) {
         return <CompanyDetailsScreen goBack={() => setShowCompanyDetails(false)} />;
-      }
+    }
 
-      
+    if (showWithoutGstin) {
+        return <WithoutGstin goBack={() => setShowWithoutGstin(false)} />;
+    }
+
+
     return (
         <div className="gstin_screen">
-            <div className="sign-up-now-heading">
-                <span className="primary-font-semibold seller-font-size-heading">
+            <div className='gstintop_sec'>
+                <h2 className="primary-font-semibold">
                     Let's get you registered!
-                </span>
-                <span className="primary-font-regular">
+                </h2>
+                <p className="primary-font-regular">
                     We noticed you aren't registered as a seller yet. Please enter
                     your GSTIN so we can verify your details.
-                </span>
+                </p>
             </div>
-            <div className="sign-up-now-inputs">
+            <div className="gstin_screen_sec">
                 <ZoInputText
                     title={'GSTIN'}
                     name={'gstin'}
@@ -70,15 +77,16 @@ export const GstinScreen: React.FC<GstinScreenProps> = ({ gstin, setGstin }) => 
                 />
                 <span className="dontGstin primary-font-semibold">
                     I don't have GSTIN{' '}
-                    <a className="fillform">
-                        Fill Form{' '}
+                    <Button className='fillform' variant="text"
+                        onClick={() => setShowWithoutGstin(true)} >
+                        Fill Form
                         <img
                             src={SVGS.RightArrow}
                             width={16}
                             height={16}
                             className="rightarrow"
                         />
-                    </a>
+                    </Button>
                 </span>
             </div>
         </div>

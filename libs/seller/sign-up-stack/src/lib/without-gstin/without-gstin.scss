@@ -1,0 +1,182 @@
+.without_gstin {
+    padding: 0;
+    margin: 0;
+
+    h2 {
+        padding: 0;
+        margin: 0;
+    }
+
+    p {
+        padding: 0;
+        margin: 0;
+        color: #595959;
+        font-size: 16px;
+        line-height: 22px;
+    }
+
+    .detailsSection {
+        margin: 32px 0;
+        border: 1px solid #d9d9d9;
+        border-radius: 12px;
+        padding: 20px;
+        display: flex;
+        flex-direction: column;
+        gap: 24px;
+    }
+
+    h3 {
+        padding: 0;
+        margin: 0;
+        font-size: 16px;
+        font-weight: 600;
+        color: #262626;
+    }
+
+    .detailstop_sec {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+
+        .company-details-grid {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+
+            .company-detail-item {
+                width: 33%;
+                display: flex;
+                gap: 8px;
+
+                .content {
+                    display: flex;
+                    flex-direction: column;
+
+                    label {
+                        font-size: 14px;
+                        line-height: 20px;
+                        color: #8C8C8C;
+
+                    }
+                }
+
+                p {
+                    font-size: 16px;
+                    color: #000;
+                    line-height: 22px;
+                    display: flex;
+                    gap: 8px;
+                    align-items: center;
+                }
+            }
+        }
+    }
+
+    .detailsTrade_sec {
+        padding: 0;
+        margin: 0;
+
+        .tradeContent {
+            font-size: 12px;
+            line-height: 16px;
+            color: #8C8C8C;
+            display: flex;
+            gap: 4px;
+            margin-top: 2px;
+            border-bottom: 1px solid #d9d9d9;
+            padding-bottom: 20px;
+        }
+    }
+
+    .detailAddress_sec {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+
+        .headingSec {
+            display: flex;
+            align-items: center;
+
+            .editbutton {
+                padding: 0;
+                margin: 0;
+                text-transform: capitalize;
+                font-size: 16px;
+                font-weight: 600;
+                color: #32A7E8;
+                font-family: "Segoe-UI-semiBold";
+                min-width: 50px;
+            }
+        }
+
+        .addressSection {
+            display: flex;
+            gap: 4px;
+            flex-direction: row;
+
+            .content {
+                display: flex;
+                flex-direction: column;
+
+                label {
+                    font-size: 14px;
+                    line-height: 20px;
+                    color: #8C8C8C;
+                }
+            }
+
+            p {
+                font-size: 16px;
+                line-height: 22px;
+                color: #000;
+            }
+        }
+
+        .editableAddressSection {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            min-width: 600px;
+
+            .editaddress_bottom {
+                display: flex;
+                gap: 12px;
+                justify-content: space-between;
+                align-items: center;
+
+                .zo-select-container {
+                    width: 100%;
+                }
+            }
+        }
+    }
+
+    .details_bottomSec {
+        padding: 0;
+        margin: 0;
+        display: flex;
+        justify-content: space-between;
+
+        .backbutton {
+            text-transform: capitalize;
+            font-size: 14px;
+            font-weight: 600;
+            color: #32A7E8;
+            font-family: "Segoe-UI-semiBold";
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            width: 90px;
+
+            span {
+                display: flex;
+            }
+        }
+
+        .sign-up-now-btn {
+            max-width: 200px;
+            font-weight: 600;
+            font-size: 14px;
+        }
+    }
+}

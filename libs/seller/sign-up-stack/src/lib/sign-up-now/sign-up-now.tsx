@@ -32,7 +32,7 @@ export const SignUpNow: React.FC = () => {
   };
 
   return (
-    <SignUpContainer>
+    <SignUpContainer customClass={isOtpVerified? "custom":""}>
       <div className="sign-up-now">
         {!isOtpVerified ? (
           <>
@@ -118,7 +118,6 @@ export const SignUpNow: React.FC = () => {
           <GstinScreen gstin={gstin} setGstin={setGstin} />
         )}
       </div>
-      <div className=""></div>
     </SignUpContainer>
   );
 };

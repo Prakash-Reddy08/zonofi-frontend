@@ -6,6 +6,10 @@
   gap: 4em;
   flex-direction: column;
 
+  &.custom{
+    gap:2rem
+  }
+
   &-img {
     width: 100px;
   }

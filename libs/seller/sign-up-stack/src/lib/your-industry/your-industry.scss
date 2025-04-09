@@ -35,7 +35,7 @@
                 display: flex;
                 flex-direction: column;
                 padding: 10px 12px;
-                border: 2px solid #d9d9d9;
+                border: 1px solid #d9d9d9;
                 border-radius: 6px;
                 gap: 12px;
                 width: 32.2%;
@@ -67,8 +67,19 @@
             }
 
             .ind_list.active {
-                border: 2px solid #32A7E8;
+                border: 1px solid #32A7E8;
                 background-color: #EBF6FD;
+            }
+            .specifyInd {
+                width: 32%;
+                box-sizing: border-box;
+            }
+            .specifyInd input {
+                height: 50px;
+                font-family: "Segoe-UI";
+            }
+            .css-md26zr-MuiInputBase-root-MuiOutlinedInput-root.Mui-focused .MuiOutlinedInput-notchedOutline {
+                border-color: #32A7E8;
             }
         }
     }

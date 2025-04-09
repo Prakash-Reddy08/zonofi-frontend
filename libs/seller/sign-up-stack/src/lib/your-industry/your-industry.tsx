@@ -3,6 +3,8 @@ import { ZoButton, ZoInputText } from '@zonofi/zo-components';
 import Button from '@mui/material/Button';
 import { SVGS } from '../assets';
 import './your-industry.scss'
+import { RegistredScreen } from '../registred-screen/registred-screen';
+import TextField from '@mui/material/TextField';
 
 interface YourIndustryProps {
     goBack: () => void;
@@ -53,12 +55,18 @@ const industry = [
 
 export const YourIndustry: React.FC<YourIndustryProps> = ({ goBack }) => {
 
-    const [selectedIndustry, setselectedIndustry] = useState('brand'); 
+    const [selectedIndustry, setselectedIndustry] = useState('brand');
 
     const handleContinue = () => {
-        console.log('Selected industry:', selectedIndustry);
-        // Proceed with next screen
+        console.log('Selected industry:', setRegistred);
+        setRegistred(true);
     };
+
+    const [registred, setRegistred] = useState(false);
+
+    if (registred) {
+        return <RegistredScreen goBack={() => setRegistred(false)} />;
+    }
 
     return (
         <div className="industryDetails">
@@ -86,6 +94,16 @@ export const YourIndustry: React.FC<YourIndustryProps> = ({ goBack }) => {
                             </div>
                         </div>
                     ))}
+                    {selectedIndustry === 'Other' && (
+                        <div className='specifyInd'>
+                            <TextField
+                                fullWidth
+                                variant="outlined"
+                                placeholder="Specify your industry"
+                                size="small"
+                            />
+                        </div>
+                    )}
                 </div>
             </div>
 
