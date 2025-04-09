@@ -75,6 +75,20 @@ export interface SearchThreadsResponse {
   groupsAndIssueThreads: ThreadItem[];
 }
 
+interface Customer {
+  id: string;
+  phone: string;
+  phone2: string;
+  isActive: number;
+  isArchive: number;
+  email: string;
+  customerCode: string;
+  gstin: string;
+  name: string;
+  companyName: string;
+  distributorCode: string;
+  languageCode: string;
+}
 export interface SearchCustomerItem {
   channel_channelSubType: null;
   inviteId: string;
@@ -87,6 +101,18 @@ export interface SearchCustomerItem {
   distributorCode: string;
   companyName: string;
   spaceName: string;
+}
+
+export interface CustomerThreadItem {
+  channel_channelSubType: null;
+  inviteId: string;
+  phone: string;
+  channelId: string | null;
+  channelName: string | null;
+  createdAt: string;
+  name: string;
+  distributorCode: string;
+  companyName: string;
 }
 
 interface ThreadItem {
@@ -233,7 +259,6 @@ export enum IssueStatus {
 export interface GetThreadFiltersRequest {
   workspaceId: string;
   body: {
-    
     filter: {
       channelType: string;
       status?: Record<string, string[]>;
@@ -323,7 +348,6 @@ export interface ApplyThreadsFilterStatusRequest {
 }
 
 export interface ApplyThreadsFilterResponse {
-  
   channels: {
     channelName: string;
     id: string;
@@ -334,12 +358,12 @@ export interface ApplyThreadsFilterResponse {
 export interface ThreadsFitlers {
   transactionStatus: Record<string, string[]>;
 
-    // campaign: string[];
-    // dispatch: string[];
-    // invoice: string[];
-    // order: string[];
-    // payment: string[];
-    // priceList: string[];
+  // campaign: string[];
+  // dispatch: string[];
+  // invoice: string[];
+  // order: string[];
+  // payment: string[];
+  // priceList: string[];
   // };
 
   teamMember: string[];
