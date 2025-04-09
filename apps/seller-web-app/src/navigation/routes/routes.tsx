@@ -19,8 +19,7 @@ import PubNub from 'pubnub';
 import { PubNubProvider } from 'pubnub-react';
 import { getConfigValue } from '@zonofi/common';
 import Navigator from '../navigator/app-navigator';
-import chameleon from '@chamaeleonidae/chmln';
-import usertour from 'usertour.js';
+
 
 function Routes() {
   const workspaceId = useAppSelector(getWorkspaceId);
@@ -73,17 +72,7 @@ function Routes() {
       getUserChannelGroups({ sellerWorkspaceId: workspaceId });
   }, [workspaceId, isAuthenticated]);
 
-  useEffect(() => {
-    // Initialize Chameleon
-    
-    if (isAuthenticated && userId) {
-      // Chameleon user identification
-      chameleon.identify(userId, {
-        email: user?.email,
-        name: user?.fullName,
-      });
-    }
-  }, [isAuthenticated, userId, user]);
+ 
 
   const pubnub = new PubNub({
     publishKey: getConfigValue('PUBNUB_PUBLISH_KEY'),
