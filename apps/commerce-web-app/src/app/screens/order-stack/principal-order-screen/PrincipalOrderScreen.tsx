@@ -652,10 +652,7 @@ export const PrincipalOrderScreen: React.FC = () => {
               isUserPermittedToCreateOrder
                 ? [
                     ...(selectedTab === 3 ? [<ReloadBtn />] : []),
-                    <CreateOrderDropdown
-                      setHandleCheckBox={setHandleCheckBox}
-                      showCheckbox={handleCheckBox}
-                    />,
+                    <CreateOrderDropdown />,
                   ]
                 : null
             }
