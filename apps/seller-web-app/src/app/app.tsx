@@ -55,9 +55,7 @@ const InnerApp: React.FC = () => {
       );
       // usertour.init(process.env.NX_USERTOUR_ENV_TOKEN_QA);
       if (isAuthenticated) {
-        usertour.identify(USER_ID, {
-          name: 'QA',
-        });
+        usertour.identify(USER_ID);
       }
     }
   }, [USER_ID]);
