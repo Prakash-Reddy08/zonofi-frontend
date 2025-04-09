@@ -1,9 +1,10 @@
 .cfas-tab {
   font-family: 'Segoe-UI', sans-serif;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
 
   .cfas-header {
-    margin-bottom: 16px;
-
     h3 {
       font-size: 14px;
       font-weight: 600;
@@ -13,9 +14,16 @@
 
     p {
       font-size: 12px;
-      color: #6b7280;
+      color: #1f1f1f;
       margin: 0;
     }
+  }
+
+  .cfa-body {
+    padding: 16px 12px;
+    border-radius: 12px;
+    background-color: #ffffff;
+    border: 1px solid #d9d9d9;
   }
 
   .cfa-list {
@@ -31,7 +39,8 @@
       color: #6b7280;
       font-weight: 500;
 
-      .moq-col, .stock-col {
+      .moq-col,
+      .stock-col {
         text-align: right;
       }
     }
@@ -64,9 +73,15 @@
           font-size: 12px;
           font-weight: 500;
 
-          &.blue { background: #2563eb; }
-          &.green { background: #059669; }
-          &.orange { background: #d97706; }
+          &.blue {
+            background: #2563eb;
+          }
+          &.green {
+            background: #059669;
+          }
+          &.orange {
+            background: #d97706;
+          }
         }
 
         .details {
@@ -84,7 +99,8 @@
         }
       }
 
-      .moq, .stock {
+      .moq,
+      .stock {
         text-align: right;
 
         .value {

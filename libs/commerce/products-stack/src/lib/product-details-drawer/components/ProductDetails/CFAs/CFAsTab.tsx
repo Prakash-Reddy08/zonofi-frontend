@@ -241,69 +241,68 @@ const CFAsTab: React.FC<{
       <div className="cfas-header">
         {selectedCFAs.length > 0 && (
           <>
-            <h3>CFAs</h3>
             <p>Below are CFAs assigned to this product.</p>
           </>
         )}
       </div>
-
-      {isEditing && (
-        <Autocomplete
-          disablePortal
-          id="cfa-select"
-          options={
-            cfaSearchAPIResponse?.isFetching
-              ? [{ label: '', value: '' }]
-              : cfaSearchAPIResponse?.data?.cfas?.map((cfa) => ({
-                  label: cfa.supplierName,
-                  value: cfa.fulfillmentLocationCode,
-                })) || []
-          }
-          onOpen={() => handleCfaSearch('')}
-          renderInput={(params) => (
-            <TextField
-              {...params}
-              label="Select CFA"
-              inputProps={{
-                ...params.inputProps,
-                style: { fontSize: 13 },
-              }}
-              InputLabelProps={{
-                ...params.InputLabelProps,
-                style: { fontSize: 13 },
-              }}
-              InputProps={{
-                ...params.InputProps,
-                sx: { borderRadius: '10px' },
-              }}
-              onChange={(event) => handleCfaSearch(event.target.value)}
-            />
-          )}
-          renderOption={(props, option) => (
-            <div
-              key={props.id}
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'space-between',
-                padding: '5px 10px',
-              }}
-            >
-              <AvatarNameStatus
-                companyName={option.label}
-                profilePic=""
-                textOverflowLimit={40}
-                status=""
-                onClick={() => {}}
-                isHyperLink={false}
-                textStyle={{ fontSize: 13 }}
+      <div className="cfa-body">
+        {isEditing && (
+          <Autocomplete
+            disablePortal
+            id="cfa-select"
+            options={
+              cfaSearchAPIResponse?.isFetching
+                ? [{ label: '', value: '' }]
+                : cfaSearchAPIResponse?.data?.cfas?.map((cfa) => ({
+                    label: cfa.supplierName,
+                    value: cfa.fulfillmentLocationCode,
+                  })) || []
+            }
+            onOpen={() => handleCfaSearch('')}
+            renderInput={(params) => (
+              <TextField
+                {...params}
+                label="Select CFA"
+                inputProps={{
+                  ...params.inputProps,
+                  style: { fontSize: 13 },
+                }}
+                InputLabelProps={{
+                  ...params.InputLabelProps,
+                  style: { fontSize: 13 },
+                }}
+                InputProps={{
+                  ...params.InputProps,
+                  sx: { borderRadius: '10px' },
+                }}
+                onChange={(event) => handleCfaSearch(event.target.value)}
               />
-              <div>
-                {selectedCFAs.some((cfa) => cfa.cfaCode === option.value) ? (
-                  <span className="cfa-added-status">
-                    <img src={SVGS.Approval} style={{ marginRight: 6 }} />
-                    Added
-                    {/* <Icon
+            )}
+            renderOption={(props, option) => (
+              <div
+                key={props.id}
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  padding: '5px 10px',
+                }}
+              >
+                <AvatarNameStatus
+                  companyName={option.label}
+                  profilePic=""
+                  textOverflowLimit={40}
+                  status=""
+                  onClick={() => {}}
+                  isHyperLink={false}
+                  textStyle={{ fontSize: 13 }}
+                />
+                <div>
+                  {selectedCFAs.some((cfa) => cfa.cfaCode === option.value) ? (
+                    <span className="cfa-added-status">
+                      <img src={SVGS.Approval} style={{ marginRight: 6 }} />
+                      Added
+                      {/* <Icon
                       name="delete"
                       type="antdesign"
                       size={14}
@@ -311,94 +310,967 @@ const CFAsTab: React.FC<{
                       color="#FF4D4F"
                       onPress={() => handleDeleteCfa(option.value)}
                     /> */}
-                  </span>
-                ) : (
-                  <span
-                    onClick={() => handleCfaSelect(option.value)}
-                    className="cfa-add-button"
-                    style={{ cursor: 'pointer' }}
-                  >
-                    + Add
-                  </span>
-                )}
+                    </span>
+                  ) : (
+                    <span
+                      onClick={() => handleCfaSelect(option.value)}
+                      className="cfa-add-button"
+                      style={{ cursor: 'pointer' }}
+                    >
+                      + Add
+                    </span>
+                  )}
+                </div>
               </div>
-            </div>
-          )}
-        />
-      )}
+            )}
+          />
+        )}
 
-      <div className="cfa-list">
-        {selectedCFAs.length > 0 ? (
-          selectedCFAs.map((cfa) => (
-            <div key={cfa.cfaCode} className="cfa-item">
-              <AvatarNameStatus
-                companyName={cfa.supplierName}
-                profilePic=""
-                textOverflowLimit={40}
-                status=""
-                isHyperLink={false}
-                onClick={() => {}}
-                rootStyle={{
-                  margin: '10px 0',
-                  display: 'flex',
-                }}
-              />
-              {isEditing ? (
-                <div
-                  className="cfa-actions"
-                  style={{
+        <div className="cfa-list">
+          {selectedCFAs.length > 0 ? (
+            selectedCFAs.map((cfa) => (
+              <div key={cfa.cfaCode} className="cfa-item">
+                <AvatarNameStatus
+                  companyName={cfa.supplierName}
+                  profilePic=""
+                  textOverflowLimit={40}
+                  status=""
+                  isHyperLink={false}
+                  onClick={() => {}}
+                  rootStyle={{
+                    margin: '10px 0',
                     display: 'flex',
-                    flexDirection: 'row',
-                    alignItems: 'center',
                   }}
-                >
-                  <TextField
-                    label="MOQ"
-                    size="small"
-                    value={cfa.minOrderQty || 0}
-                    onChange={(e) =>
-                      handleMoqUpdate(Number(e.target.value), cfa.cfaCode)
-                    }
-                    type="number"
-                    sx={{ marginRight: '8px', maxWidth: 120 }}
-                  />
-                  {/* <Icon
+                />
+                {isEditing ? (
+                  <div
+                    className="cfa-actions"
+                    style={{
+                      display: 'flex',
+                      flexDirection: 'row',
+                      alignItems: 'center',
+                    }}
+                  >
+                    <TextField
+                      label="MOQ"
+                      size="small"
+                      value={cfa.minOrderQty || 0}
+                      onChange={(e) =>
+                        handleMoqUpdate(Number(e.target.value), cfa.cfaCode)
+                      }
+                      type="number"
+                      sx={{ marginRight: '8px', maxWidth: 120 }}
+                    />
+                    {/* <Icon
                     name="delete"
                     type="antdesign"
                     size={14}
                     color="#FF4D4F"
                     onPress={() => handleDeleteCfa(cfa.cfaCode)}
                   /> */}
-                </div>
-              ) : (
-                <div className="moq">
-                  <div className="value">{cfa.minOrderQty}</div>
-                  <div className="label">MOQ</div>
-                </div>
+                  </div>
+                ) : (
+                  <div className="moq">
+                    <div className="value">{cfa.minOrderQty}</div>
+                    <div className="label">MOQ</div>
+                  </div>
+                )}
+              </div>
+            ))
+          ) : (
+            <div
+              className="empty-state"
+              style={{
+                textAlign: 'center',
+                padding: '32px 16px',
+                color: '#6B7280',
+              }}
+            >
+              No CFAs have been assigned to this product yet.
+              {!isEditing && (
+                <div>Please select divisions before adding CFAs</div>
               )}
             </div>
-          ))
-        ) : (
-          <div
-            className="empty-state"
-            style={{
-              textAlign: 'center',
-              padding: '32px 16px',
-              color: '#6B7280',
-            }}
-          >
-            No CFAs have been assigned to this product yet.
-            {!isEditing && (
-              <div>Please select divisions before adding CFAs</div>
-            )}
-          </div>
+          )}
+        </div>
+        <div className="cfa-list">
+          {selectedCFAs.length > 0 ? (
+            selectedCFAs.map((cfa) => (
+              <div key={cfa.cfaCode} className="cfa-item">
+                <AvatarNameStatus
+                  companyName={cfa.supplierName}
+                  profilePic=""
+                  textOverflowLimit={40}
+                  status=""
+                  isHyperLink={false}
+                  onClick={() => {}}
+                  rootStyle={{
+                    margin: '10px 0',
+                    display: 'flex',
+                  }}
+                />
+                {isEditing ? (
+                  <div
+                    className="cfa-actions"
+                    style={{
+                      display: 'flex',
+                      flexDirection: 'row',
+                      alignItems: 'center',
+                    }}
+                  >
+                    <TextField
+                      label="MOQ"
+                      size="small"
+                      value={cfa.minOrderQty || 0}
+                      onChange={(e) =>
+                        handleMoqUpdate(Number(e.target.value), cfa.cfaCode)
+                      }
+                      type="number"
+                      sx={{ marginRight: '8px', maxWidth: 120 }}
+                    />
+                    {/* <Icon
+                    name="delete"
+                    type="antdesign"
+                    size={14}
+                    color="#FF4D4F"
+                    onPress={() => handleDeleteCfa(cfa.cfaCode)}
+                  /> */}
+                  </div>
+                ) : (
+                  <div className="moq">
+                    <div className="value">{cfa.minOrderQty}</div>
+                    <div className="label">MOQ</div>
+                  </div>
+                )}
+              </div>
+            ))
+          ) : (
+            <div
+              className="empty-state"
+              style={{
+                textAlign: 'center',
+                padding: '32px 16px',
+                color: '#6B7280',
+              }}
+            >
+              No CFAs have been assigned to this product yet.
+              {!isEditing && (
+                <div>Please select divisions before adding CFAs</div>
+              )}
+            </div>
+          )}
+        </div>
+        <div className="cfa-list">
+          {selectedCFAs.length > 0 ? (
+            selectedCFAs.map((cfa) => (
+              <div key={cfa.cfaCode} className="cfa-item">
+                <AvatarNameStatus
+                  companyName={cfa.supplierName}
+                  profilePic=""
+                  textOverflowLimit={40}
+                  status=""
+                  isHyperLink={false}
+                  onClick={() => {}}
+                  rootStyle={{
+                    margin: '10px 0',
+                    display: 'flex',
+                  }}
+                />
+                {isEditing ? (
+                  <div
+                    className="cfa-actions"
+                    style={{
+                      display: 'flex',
+                      flexDirection: 'row',
+                      alignItems: 'center',
+                    }}
+                  >
+                    <TextField
+                      label="MOQ"
+                      size="small"
+                      value={cfa.minOrderQty || 0}
+                      onChange={(e) =>
+                        handleMoqUpdate(Number(e.target.value), cfa.cfaCode)
+                      }
+                      type="number"
+                      sx={{ marginRight: '8px', maxWidth: 120 }}
+                    />
+                    {/* <Icon
+                    name="delete"
+                    type="antdesign"
+                    size={14}
+                    color="#FF4D4F"
+                    onPress={() => handleDeleteCfa(cfa.cfaCode)}
+                  /> */}
+                  </div>
+                ) : (
+                  <div className="moq">
+                    <div className="value">{cfa.minOrderQty}</div>
+                    <div className="label">MOQ</div>
+                  </div>
+                )}
+              </div>
+            ))
+          ) : (
+            <div
+              className="empty-state"
+              style={{
+                textAlign: 'center',
+                padding: '32px 16px',
+                color: '#6B7280',
+              }}
+            >
+              No CFAs have been assigned to this product yet.
+              {!isEditing && (
+                <div>Please select divisions before adding CFAs</div>
+              )}
+            </div>
+          )}
+        </div>
+        <div className="cfa-list">
+          {selectedCFAs.length > 0 ? (
+            selectedCFAs.map((cfa) => (
+              <div key={cfa.cfaCode} className="cfa-item">
+                <AvatarNameStatus
+                  companyName={cfa.supplierName}
+                  profilePic=""
+                  textOverflowLimit={40}
+                  status=""
+                  isHyperLink={false}
+                  onClick={() => {}}
+                  rootStyle={{
+                    margin: '10px 0',
+                    display: 'flex',
+                  }}
+                />
+                {isEditing ? (
+                  <div
+                    className="cfa-actions"
+                    style={{
+                      display: 'flex',
+                      flexDirection: 'row',
+                      alignItems: 'center',
+                    }}
+                  >
+                    <TextField
+                      label="MOQ"
+                      size="small"
+                      value={cfa.minOrderQty || 0}
+                      onChange={(e) =>
+                        handleMoqUpdate(Number(e.target.value), cfa.cfaCode)
+                      }
+                      type="number"
+                      sx={{ marginRight: '8px', maxWidth: 120 }}
+                    />
+                    {/* <Icon
+                    name="delete"
+                    type="antdesign"
+                    size={14}
+                    color="#FF4D4F"
+                    onPress={() => handleDeleteCfa(cfa.cfaCode)}
+                  /> */}
+                  </div>
+                ) : (
+                  <div className="moq">
+                    <div className="value">{cfa.minOrderQty}</div>
+                    <div className="label">MOQ</div>
+                  </div>
+                )}
+              </div>
+            ))
+          ) : (
+            <div
+              className="empty-state"
+              style={{
+                textAlign: 'center',
+                padding: '32px 16px',
+                color: '#6B7280',
+              }}
+            >
+              No CFAs have been assigned to this product yet.
+              {!isEditing && (
+                <div>Please select divisions before adding CFAs</div>
+              )}
+            </div>
+          )}
+        </div>
+        <div className="cfa-list">
+          {selectedCFAs.length > 0 ? (
+            selectedCFAs.map((cfa) => (
+              <div key={cfa.cfaCode} className="cfa-item">
+                <AvatarNameStatus
+                  companyName={cfa.supplierName}
+                  profilePic=""
+                  textOverflowLimit={40}
+                  status=""
+                  isHyperLink={false}
+                  onClick={() => {}}
+                  rootStyle={{
+                    margin: '10px 0',
+                    display: 'flex',
+                  }}
+                />
+                {isEditing ? (
+                  <div
+                    className="cfa-actions"
+                    style={{
+                      display: 'flex',
+                      flexDirection: 'row',
+                      alignItems: 'center',
+                    }}
+                  >
+                    <TextField
+                      label="MOQ"
+                      size="small"
+                      value={cfa.minOrderQty || 0}
+                      onChange={(e) =>
+                        handleMoqUpdate(Number(e.target.value), cfa.cfaCode)
+                      }
+                      type="number"
+                      sx={{ marginRight: '8px', maxWidth: 120 }}
+                    />
+                    {/* <Icon
+                    name="delete"
+                    type="antdesign"
+                    size={14}
+                    color="#FF4D4F"
+                    onPress={() => handleDeleteCfa(cfa.cfaCode)}
+                  /> */}
+                  </div>
+                ) : (
+                  <div className="moq">
+                    <div className="value">{cfa.minOrderQty}</div>
+                    <div className="label">MOQ</div>
+                  </div>
+                )}
+              </div>
+            ))
+          ) : (
+            <div
+              className="empty-state"
+              style={{
+                textAlign: 'center',
+                padding: '32px 16px',
+                color: '#6B7280',
+              }}
+            >
+              No CFAs have been assigned to this product yet.
+              {!isEditing && (
+                <div>Please select divisions before adding CFAs</div>
+              )}
+            </div>
+          )}
+        </div>
+        <div className="cfa-list">
+          {selectedCFAs.length > 0 ? (
+            selectedCFAs.map((cfa) => (
+              <div key={cfa.cfaCode} className="cfa-item">
+                <AvatarNameStatus
+                  companyName={cfa.supplierName}
+                  profilePic=""
+                  textOverflowLimit={40}
+                  status=""
+                  isHyperLink={false}
+                  onClick={() => {}}
+                  rootStyle={{
+                    margin: '10px 0',
+                    display: 'flex',
+                  }}
+                />
+                {isEditing ? (
+                  <div
+                    className="cfa-actions"
+                    style={{
+                      display: 'flex',
+                      flexDirection: 'row',
+                      alignItems: 'center',
+                    }}
+                  >
+                    <TextField
+                      label="MOQ"
+                      size="small"
+                      value={cfa.minOrderQty || 0}
+                      onChange={(e) =>
+                        handleMoqUpdate(Number(e.target.value), cfa.cfaCode)
+                      }
+                      type="number"
+                      sx={{ marginRight: '8px', maxWidth: 120 }}
+                    />
+                    {/* <Icon
+                    name="delete"
+                    type="antdesign"
+                    size={14}
+                    color="#FF4D4F"
+                    onPress={() => handleDeleteCfa(cfa.cfaCode)}
+                  /> */}
+                  </div>
+                ) : (
+                  <div className="moq">
+                    <div className="value">{cfa.minOrderQty}</div>
+                    <div className="label">MOQ</div>
+                  </div>
+                )}
+              </div>
+            ))
+          ) : (
+            <div
+              className="empty-state"
+              style={{
+                textAlign: 'center',
+                padding: '32px 16px',
+                color: '#6B7280',
+              }}
+            >
+              No CFAs have been assigned to this product yet.
+              {!isEditing && (
+                <div>Please select divisions before adding CFAs</div>
+              )}
+            </div>
+          )}
+        </div>
+        <div className="cfa-list">
+          {selectedCFAs.length > 0 ? (
+            selectedCFAs.map((cfa) => (
+              <div key={cfa.cfaCode} className="cfa-item">
+                <AvatarNameStatus
+                  companyName={cfa.supplierName}
+                  profilePic=""
+                  textOverflowLimit={40}
+                  status=""
+                  isHyperLink={false}
+                  onClick={() => {}}
+                  rootStyle={{
+                    margin: '10px 0',
+                    display: 'flex',
+                  }}
+                />
+                {isEditing ? (
+                  <div
+                    className="cfa-actions"
+                    style={{
+                      display: 'flex',
+                      flexDirection: 'row',
+                      alignItems: 'center',
+                    }}
+                  >
+                    <TextField
+                      label="MOQ"
+                      size="small"
+                      value={cfa.minOrderQty || 0}
+                      onChange={(e) =>
+                        handleMoqUpdate(Number(e.target.value), cfa.cfaCode)
+                      }
+                      type="number"
+                      sx={{ marginRight: '8px', maxWidth: 120 }}
+                    />
+                    {/* <Icon
+                    name="delete"
+                    type="antdesign"
+                    size={14}
+                    color="#FF4D4F"
+                    onPress={() => handleDeleteCfa(cfa.cfaCode)}
+                  /> */}
+                  </div>
+                ) : (
+                  <div className="moq">
+                    <div className="value">{cfa.minOrderQty}</div>
+                    <div className="label">MOQ</div>
+                  </div>
+                )}
+              </div>
+            ))
+          ) : (
+            <div
+              className="empty-state"
+              style={{
+                textAlign: 'center',
+                padding: '32px 16px',
+                color: '#6B7280',
+              }}
+            >
+              No CFAs have been assigned to this product yet.
+              {!isEditing && (
+                <div>Please select divisions before adding CFAs</div>
+              )}
+            </div>
+          )}
+        </div>
+        <div className="cfa-list">
+          {selectedCFAs.length > 0 ? (
+            selectedCFAs.map((cfa) => (
+              <div key={cfa.cfaCode} className="cfa-item">
+                <AvatarNameStatus
+                  companyName={cfa.supplierName}
+                  profilePic=""
+                  textOverflowLimit={40}
+                  status=""
+                  isHyperLink={false}
+                  onClick={() => {}}
+                  rootStyle={{
+                    margin: '10px 0',
+                    display: 'flex',
+                  }}
+                />
+                {isEditing ? (
+                  <div
+                    className="cfa-actions"
+                    style={{
+                      display: 'flex',
+                      flexDirection: 'row',
+                      alignItems: 'center',
+                    }}
+                  >
+                    <TextField
+                      label="MOQ"
+                      size="small"
+                      value={cfa.minOrderQty || 0}
+                      onChange={(e) =>
+                        handleMoqUpdate(Number(e.target.value), cfa.cfaCode)
+                      }
+                      type="number"
+                      sx={{ marginRight: '8px', maxWidth: 120 }}
+                    />
+                    {/* <Icon
+                    name="delete"
+                    type="antdesign"
+                    size={14}
+                    color="#FF4D4F"
+                    onPress={() => handleDeleteCfa(cfa.cfaCode)}
+                  /> */}
+                  </div>
+                ) : (
+                  <div className="moq">
+                    <div className="value">{cfa.minOrderQty}</div>
+                    <div className="label">MOQ</div>
+                  </div>
+                )}
+              </div>
+            ))
+          ) : (
+            <div
+              className="empty-state"
+              style={{
+                textAlign: 'center',
+                padding: '32px 16px',
+                color: '#6B7280',
+              }}
+            >
+              No CFAs have been assigned to this product yet.
+              {!isEditing && (
+                <div>Please select divisions before adding CFAs</div>
+              )}
+            </div>
+          )}
+        </div>
+        <div className="cfa-list">
+          {selectedCFAs.length > 0 ? (
+            selectedCFAs.map((cfa) => (
+              <div key={cfa.cfaCode} className="cfa-item">
+                <AvatarNameStatus
+                  companyName={cfa.supplierName}
+                  profilePic=""
+                  textOverflowLimit={40}
+                  status=""
+                  isHyperLink={false}
+                  onClick={() => {}}
+                  rootStyle={{
+                    margin: '10px 0',
+                    display: 'flex',
+                  }}
+                />
+                {isEditing ? (
+                  <div
+                    className="cfa-actions"
+                    style={{
+                      display: 'flex',
+                      flexDirection: 'row',
+                      alignItems: 'center',
+                    }}
+                  >
+                    <TextField
+                      label="MOQ"
+                      size="small"
+                      value={cfa.minOrderQty || 0}
+                      onChange={(e) =>
+                        handleMoqUpdate(Number(e.target.value), cfa.cfaCode)
+                      }
+                      type="number"
+                      sx={{ marginRight: '8px', maxWidth: 120 }}
+                    />
+                    {/* <Icon
+                    name="delete"
+                    type="antdesign"
+                    size={14}
+                    color="#FF4D4F"
+                    onPress={() => handleDeleteCfa(cfa.cfaCode)}
+                  /> */}
+                  </div>
+                ) : (
+                  <div className="moq">
+                    <div className="value">{cfa.minOrderQty}</div>
+                    <div className="label">MOQ</div>
+                  </div>
+                )}
+              </div>
+            ))
+          ) : (
+            <div
+              className="empty-state"
+              style={{
+                textAlign: 'center',
+                padding: '32px 16px',
+                color: '#6B7280',
+              }}
+            >
+              No CFAs have been assigned to this product yet.
+              {!isEditing && (
+                <div>Please select divisions before adding CFAs</div>
+              )}
+            </div>
+          )}
+        </div>
+        <div className="cfa-list">
+          {selectedCFAs.length > 0 ? (
+            selectedCFAs.map((cfa) => (
+              <div key={cfa.cfaCode} className="cfa-item">
+                <AvatarNameStatus
+                  companyName={cfa.supplierName}
+                  profilePic=""
+                  textOverflowLimit={40}
+                  status=""
+                  isHyperLink={false}
+                  onClick={() => {}}
+                  rootStyle={{
+                    margin: '10px 0',
+                    display: 'flex',
+                  }}
+                />
+                {isEditing ? (
+                  <div
+                    className="cfa-actions"
+                    style={{
+                      display: 'flex',
+                      flexDirection: 'row',
+                      alignItems: 'center',
+                    }}
+                  >
+                    <TextField
+                      label="MOQ"
+                      size="small"
+                      value={cfa.minOrderQty || 0}
+                      onChange={(e) =>
+                        handleMoqUpdate(Number(e.target.value), cfa.cfaCode)
+                      }
+                      type="number"
+                      sx={{ marginRight: '8px', maxWidth: 120 }}
+                    />
+                    {/* <Icon
+                    name="delete"
+                    type="antdesign"
+                    size={14}
+                    color="#FF4D4F"
+                    onPress={() => handleDeleteCfa(cfa.cfaCode)}
+                  /> */}
+                  </div>
+                ) : (
+                  <div className="moq">
+                    <div className="value">{cfa.minOrderQty}</div>
+                    <div className="label">MOQ</div>
+                  </div>
+                )}
+              </div>
+            ))
+          ) : (
+            <div
+              className="empty-state"
+              style={{
+                textAlign: 'center',
+                padding: '32px 16px',
+                color: '#6B7280',
+              }}
+            >
+              No CFAs have been assigned to this product yet.
+              {!isEditing && (
+                <div>Please select divisions before adding CFAs</div>
+              )}
+            </div>
+          )}
+        </div>
+        <div className="cfa-list">
+          {selectedCFAs.length > 0 ? (
+            selectedCFAs.map((cfa) => (
+              <div key={cfa.cfaCode} className="cfa-item">
+                <AvatarNameStatus
+                  companyName={cfa.supplierName}
+                  profilePic=""
+                  textOverflowLimit={40}
+                  status=""
+                  isHyperLink={false}
+                  onClick={() => {}}
+                  rootStyle={{
+                    margin: '10px 0',
+                    display: 'flex',
+                  }}
+                />
+                {isEditing ? (
+                  <div
+                    className="cfa-actions"
+                    style={{
+                      display: 'flex',
+                      flexDirection: 'row',
+                      alignItems: 'center',
+                    }}
+                  >
+                    <TextField
+                      label="MOQ"
+                      size="small"
+                      value={cfa.minOrderQty || 0}
+                      onChange={(e) =>
+                        handleMoqUpdate(Number(e.target.value), cfa.cfaCode)
+                      }
+                      type="number"
+                      sx={{ marginRight: '8px', maxWidth: 120 }}
+                    />
+                    {/* <Icon
+                    name="delete"
+                    type="antdesign"
+                    size={14}
+                    color="#FF4D4F"
+                    onPress={() => handleDeleteCfa(cfa.cfaCode)}
+                  /> */}
+                  </div>
+                ) : (
+                  <div className="moq">
+                    <div className="value">{cfa.minOrderQty}</div>
+                    <div className="label">MOQ</div>
+                  </div>
+                )}
+              </div>
+            ))
+          ) : (
+            <div
+              className="empty-state"
+              style={{
+                textAlign: 'center',
+                padding: '32px 16px',
+                color: '#6B7280',
+              }}
+            >
+              No CFAs have been assigned to this product yet.
+              {!isEditing && (
+                <div>Please select divisions before adding CFAs</div>
+              )}
+            </div>
+          )}
+        </div>
+        <div className="cfa-list">
+          {selectedCFAs.length > 0 ? (
+            selectedCFAs.map((cfa) => (
+              <div key={cfa.cfaCode} className="cfa-item">
+                <AvatarNameStatus
+                  companyName={cfa.supplierName}
+                  profilePic=""
+                  textOverflowLimit={40}
+                  status=""
+                  isHyperLink={false}
+                  onClick={() => {}}
+                  rootStyle={{
+                    margin: '10px 0',
+                    display: 'flex',
+                  }}
+                />
+                {isEditing ? (
+                  <div
+                    className="cfa-actions"
+                    style={{
+                      display: 'flex',
+                      flexDirection: 'row',
+                      alignItems: 'center',
+                    }}
+                  >
+                    <TextField
+                      label="MOQ"
+                      size="small"
+                      value={cfa.minOrderQty || 0}
+                      onChange={(e) =>
+                        handleMoqUpdate(Number(e.target.value), cfa.cfaCode)
+                      }
+                      type="number"
+                      sx={{ marginRight: '8px', maxWidth: 120 }}
+                    />
+                    {/* <Icon
+                    name="delete"
+                    type="antdesign"
+                    size={14}
+                    color="#FF4D4F"
+                    onPress={() => handleDeleteCfa(cfa.cfaCode)}
+                  /> */}
+                  </div>
+                ) : (
+                  <div className="moq">
+                    <div className="value">{cfa.minOrderQty}</div>
+                    <div className="label">MOQ</div>
+                  </div>
+                )}
+              </div>
+            ))
+          ) : (
+            <div
+              className="empty-state"
+              style={{
+                textAlign: 'center',
+                padding: '32px 16px',
+                color: '#6B7280',
+              }}
+            >
+              No CFAs have been assigned to this product yet.
+              {!isEditing && (
+                <div>Please select divisions before adding CFAs</div>
+              )}
+            </div>
+          )}
+        </div>
+        <div className="cfa-list">
+          {selectedCFAs.length > 0 ? (
+            selectedCFAs.map((cfa) => (
+              <div key={cfa.cfaCode} className="cfa-item">
+                <AvatarNameStatus
+                  companyName={cfa.supplierName}
+                  profilePic=""
+                  textOverflowLimit={40}
+                  status=""
+                  isHyperLink={false}
+                  onClick={() => {}}
+                  rootStyle={{
+                    margin: '10px 0',
+                    display: 'flex',
+                  }}
+                />
+                {isEditing ? (
+                  <div
+                    className="cfa-actions"
+                    style={{
+                      display: 'flex',
+                      flexDirection: 'row',
+                      alignItems: 'center',
+                    }}
+                  >
+                    <TextField
+                      label="MOQ"
+                      size="small"
+                      value={cfa.minOrderQty || 0}
+                      onChange={(e) =>
+                        handleMoqUpdate(Number(e.target.value), cfa.cfaCode)
+                      }
+                      type="number"
+                      sx={{ marginRight: '8px', maxWidth: 120 }}
+                    />
+                    {/* <Icon
+                    name="delete"
+                    type="antdesign"
+                    size={14}
+                    color="#FF4D4F"
+                    onPress={() => handleDeleteCfa(cfa.cfaCode)}
+                  /> */}
+                  </div>
+                ) : (
+                  <div className="moq">
+                    <div className="value">{cfa.minOrderQty}</div>
+                    <div className="label">MOQ</div>
+                  </div>
+                )}
+              </div>
+            ))
+          ) : (
+            <div
+              className="empty-state"
+              style={{
+                textAlign: 'center',
+                padding: '32px 16px',
+                color: '#6B7280',
+              }}
+            >
+              No CFAs have been assigned to this product yet.
+              {!isEditing && (
+                <div>Please select divisions before adding CFAs</div>
+              )}
+            </div>
+          )}
+        </div>
+        <div className="cfa-list">
+          {selectedCFAs.length > 0 ? (
+            selectedCFAs.map((cfa) => (
+              <div key={cfa.cfaCode} className="cfa-item">
+                <AvatarNameStatus
+                  companyName={cfa.supplierName}
+                  profilePic=""
+                  textOverflowLimit={40}
+                  status=""
+                  isHyperLink={false}
+                  onClick={() => {}}
+                  rootStyle={{
+                    margin: '10px 0',
+                    display: 'flex',
+                  }}
+                />
+                {isEditing ? (
+                  <div
+                    className="cfa-actions"
+                    style={{
+                      display: 'flex',
+                      flexDirection: 'row',
+                      alignItems: 'center',
+                    }}
+                  >
+                    <TextField
+                      label="MOQ"
+                      size="small"
+                      value={cfa.minOrderQty || 0}
+                      onChange={(e) =>
+                        handleMoqUpdate(Number(e.target.value), cfa.cfaCode)
+                      }
+                      type="number"
+                      sx={{ marginRight: '8px', maxWidth: 120 }}
+                    />
+                    {/* <Icon
+                    name="delete"
+                    type="antdesign"
+                    size={14}
+                    color="#FF4D4F"
+                    onPress={() => handleDeleteCfa(cfa.cfaCode)}
+                  /> */}
+                  </div>
+                ) : (
+                  <div className="moq">
+                    <div className="value">{cfa.minOrderQty}</div>
+                    <div className="label">MOQ</div>
+                  </div>
+                )}
+              </div>
+            ))
+          ) : (
+            <div
+              className="empty-state"
+              style={{
+                textAlign: 'center',
+                padding: '32px 16px',
+                color: '#6B7280',
+              }}
+            >
+              No CFAs have been assigned to this product yet.
+              {!isEditing && (
+                <div>Please select divisions before adding CFAs</div>
+              )}
+            </div>
+          )}
+        </div>
+        {data?.divisionSummary?.length > 0 && (
+          <button className="edit-button" onClick={handleButtonClick}>
+            <span className="edit-icon">✎</span>
+            {isEditing ? 'Save' : 'Add/ Update CFAs'}
+          </button>
         )}
       </div>
-
-    { data?.divisionSummary?.length > 0 && <button className="edit-button" onClick={handleButtonClick}>
-        <span className="edit-icon">✎</span>
-        {isEditing ? 'Save' : 'Add/ Update CFAs'}
-      </button>}
     </div>
   );
 };
