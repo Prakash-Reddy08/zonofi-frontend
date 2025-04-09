@@ -22,7 +22,7 @@ import { OtherDetails } from '../OtherDetails/OtherDetails';
 import './CustomerForm.scss';
 import { CompleteCustomerFormData } from '../../types';
 import { useGetCategoriesMutation } from '@zonofi/seller-rtk-store';
-import { SHARED_SVGS } from '@zonofi/shared';
+import { SHARED_SVGS, globalStyles } from '@zonofi/shared';
 import CircularProgress from '@mui/material/CircularProgress';
 
 interface CustomerFormProps {
@@ -229,20 +229,38 @@ export const CustomerForm: React.FC<CustomerFormProps> = ({
     >
       <div className="customer-form-header">
         <h2>{isEdit ? 'Edit customer' : 'Add new customer'}</h2>
-        <button
-          className="close-button"
-          onClick={onCancel}
+        <div
           style={{
-            backgroundColor: '#d9d9d9',
-            borderRadius: '50%',
-            padding: '4px',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
+            ...globalStyles.displayFlex,
+            ...globalStyles.flexRowAlCenter,
           }}
         >
-          <X size={18} />
-        </button>
+          {!isEdit ? (
+            <div
+              className="create-customers-auto-fill-data semi-bold-14"
+              style={{
+                cursor: 'pointer',
+                color: '#32A7E8',
+              }}
+            >
+              Auto Fill Data
+            </div>
+          ) : null}
+          <button
+            className="close-button"
+            onClick={onCancel}
+            style={{
+              backgroundColor: '#d9d9d9',
+              borderRadius: '50%',
+              ...globalStyles.p4,
+              ...globalStyles.displayFlex,
+              ...globalStyles.flexRowAlCenterJcCenter,
+              ...globalStyles.mL14,
+            }}
+          >
+            <X size={18} />
+          </button>
+        </div>
       </div>
 
       <form
@@ -344,47 +362,50 @@ export const CustomerForm: React.FC<CustomerFormProps> = ({
               />
             </div>
             <div className="form-row" style={{ marginBottom: 20 }}>
-              <ZoInputText
-                title="Mobile Number 1"
-                startAdornment={
-                  <span style={{ fontSize: '14px', color: '#000' }}>+91</span>
-                }
-                placeholder="Mobile Number"
-                disabled={isEdit}
-                showIcon={customerDetailsValidation['mobile'].error}
-                error={customerDetailsValidation['mobile'].error}
-                helperText={
-                  customerDetailsValidation['mobile']?.error
-                    ? customerDetailsValidation['mobile']?.message
-                    : ''
-                }
-                helperTextProps={{
-                  style: {
-                    color: 'red',
-                  },
-                }}
-                inputFieldProps={{
-                  name: 'mobile',
-                  value: formData.mobile,
-                  onChange: (e: { target: { value: string } }) => {
-                    const value = e.target.value.replace(/\D/g, ''); // Remove non-numeric characters
-                    if (value.length <= 10) {
-                      // Allow only up to 10 digits
-                      handleInputChange('mobile', value);
-                    }
-                  },
-                  maxLength: 10, // Ensure no more than 10 digits
-                }}
-                required={true}
-                endAdornment={
-                  <span style={{ fontSize: '12px', color: '#8C8C8C' }}>
-                    {formData.mobile?.length || 0}/10
-                  </span>
-                }
-                onFocus={() => setIsFocused(true)}
-                onBlur={() => setIsFocused(false)}
-                name="mobile"
-              />
+              <div className="create-customer-mobile-number">
+                <ZoInputText
+                  title="Mobile Number 1"
+                  startAdornment={
+                    <span style={{ fontSize: '14px', color: '#000' }}>+91</span>
+                  }
+                  placeholder="Mobile Number"
+                  disabled={isEdit}
+                  showIcon={customerDetailsValidation['mobile'].error}
+                  error={customerDetailsValidation['mobile'].error}
+                  helperText={
+                    customerDetailsValidation['mobile']?.error
+                      ? customerDetailsValidation['mobile']?.message
+                      : ''
+                  }
+                  helperTextProps={{
+                    style: {
+                      color: 'red',
+                    },
+                  }}
+                  inputFieldProps={{
+                    name: 'mobile',
+                    value: formData.mobile,
+                    onChange: (e: { target: { value: string } }) => {
+                      const value = e.target.value.replace(/\D/g, ''); // Remove non-numeric characters
+                      if (value.length <= 10) {
+                        // Allow only up to 10 digits
+                        handleInputChange('mobile', value);
+                      }
+                    },
+                    maxLength: 10, // Ensure no more than 10 digits
+                  }}
+                  required={true}
+                  endAdornment={
+                    <span style={{ fontSize: '12px', color: '#8C8C8C' }}>
+                      {formData.mobile?.length || 0}/10
+                    </span>
+                  }
+                  onFocus={() => setIsFocused(true)}
+                  onBlur={() => setIsFocused(false)}
+                  name="mobile"
+                />
+              </div>
+
               <ZoInputText
                 title="Mobile Number 2"
                 startAdornment={
@@ -535,7 +556,6 @@ export const CustomerForm: React.FC<CustomerFormProps> = ({
             left: 0,
             right: 0,
             padding: '1rem',
-            backgroundColor: 'white',
             borderTop: '1px solid #e5e7eb',
             display: 'flex',
             justifyContent: 'space-around',
@@ -556,9 +576,8 @@ export const CustomerForm: React.FC<CustomerFormProps> = ({
             // endIcon={<ArrowForwardIcon />}
             onClick={onCancel}
           />
-
-          <ZoButton
-            className="font-semiBold"
+         <ZoButton
+            className="customer-details-add-customer-button font-semiBold"
             style={{ width: '48%' }}
             label={
               isLoading
@@ -577,6 +596,7 @@ export const CustomerForm: React.FC<CustomerFormProps> = ({
               submitForm(formData);
             }}
           />
+
         </div>
       </form>
     </div>

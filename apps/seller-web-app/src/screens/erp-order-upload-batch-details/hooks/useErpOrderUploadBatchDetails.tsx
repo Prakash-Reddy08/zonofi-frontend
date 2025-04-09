@@ -17,10 +17,11 @@ import { orderUploadBatchDetailsConfig } from '../order-upload-batch-details-tab
 import { MasterEnum } from '../../ERPDataSyncPreview/model';
 import { View } from 'react-native';
 import { Text } from 'react-native-paper';
+import { getFormattedAmount } from '@zonofi/common';
+import moment from 'moment';
 
 export const useErpOrderUploadBatchDetails = () => {
   const navigate = useNavigate();
-  const { theme } = useContext(ThemeContext);
   const workspaceDetails = useAppSelector(getWorkspace);
   const companyCode = workspaceDetails?.code;
   const [getUploadedFileData] = useLazyGetuploadedFileDataQuery();
@@ -61,7 +62,7 @@ export const useErpOrderUploadBatchDetails = () => {
             <Text
               style={{ color: '#5100C6', fontSize: 10, fontWeight: 'bold' }}
             >
-              PROCESSING
+              {status}
             </Text>
           </View>
         );
@@ -153,15 +154,15 @@ export const useErpOrderUploadBatchDetails = () => {
     }
   }, [pageNo, batchId, pageSize]);
 
-  //   useEffect(() => {
-  //     erpBatchDetailsAPI({
-  //       erpBatchId: batchId,
-  //       params: {
-  //         pageNo: 1,
-  //         pageSize: 20,
-  //       },
-  //     });
-  //   }, [batchId]);
+  useEffect(() => {
+    if (updateRecordAPIResponse?.isSuccess) {
+      navigate('/admin/orders', {
+        state: {
+          selectedTab: 3,
+        },
+      });
+    }
+  }, [updateRecordAPIResponse]);
 
   const getColumnData = () => {
     return fetchRecordsAPIResponse?.data?.records?.map((item, index) => {
@@ -174,7 +175,9 @@ export const useErpOrderUploadBatchDetails = () => {
       }
       return {
         sNo: sNo,
-        orderedDate: item?.orderDate || '-',
+        orderedDate: item?.order_date
+          ? moment(item?.order_date).format('DD-MM-YYYY')
+          : '-',
         orderNo: {
           title: item?.refOrderNumber || '<Not Available>',
           isHyperLink: false,
@@ -189,7 +192,9 @@ export const useErpOrderUploadBatchDetails = () => {
           textOverflowLimit: 25,
         },
         skuCount: skuCount,
-        netOrderValue: '-',
+        netOrderValue: item?.totalOrderValue
+          ? getFormattedAmount(item?.totalOrderValue / 100)
+          : '-',
         tags: item?.tag ? (item?.tag === 'AM' ? 'Morning' : 'Evening') : '-',
       };
     });

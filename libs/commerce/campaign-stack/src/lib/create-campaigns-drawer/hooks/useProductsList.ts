@@ -277,7 +277,8 @@ export const useProductsList = (props: ProductListHookProps) => {
 
   const debounceSearch = useCallback(
     debounce((searchKey) => {
-      if (activeSearchScreen === 'campaignAddProducts') {
+      
+      if (activeSearchScreen === 'addCampaignProducts') {
         fetchProducts({
           workspaceId: workspace.id,
           params: {},
