@@ -197,6 +197,16 @@ export const ordersApi = Api.injectEndpoints({
                 })
               );
 
+              const userTypeFilterArray = mapObjectToInputItems(
+                response?.data?.userType
+              );
+              dispatch(
+                addListInputItems({
+                  key: ListInputItemOptions.userType,
+                  inputItems: userTypeFilterArray,
+                })
+              );
+
               const divisionInputItems = mapDataToInputItemsFromAppliedFilter(
                 response?.data?.divisions,
                 'divisionId',
