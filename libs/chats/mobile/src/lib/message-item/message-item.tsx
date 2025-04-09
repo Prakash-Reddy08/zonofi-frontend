@@ -1,12 +1,7 @@
 import { MessageType, theme } from '@zonofi/common';
 import React, { useRef } from 'react';
 import { Pressable, StyleSheet, Vibration, View } from 'react-native';
-import {
-  AvatarVariant,
-  MessageItemProps,
-  useGetMessageData,
-} from '@zonofi/chats-common';
-import { Avatar } from '../avatar';
+import { MessageItemProps, useGetMessageData } from '@zonofi/chats-common';
 import { MessageActions } from '../message-actions';
 import { MessageTemplate } from '../message-template';
 import { conversationStyles } from '../styles';
@@ -39,9 +34,6 @@ export const MessageItemView: React.FC<MessageItemProps> = ({
     variant,
     isIssue,
     msgActions,
-    userId,
-    userName,
-    avatarVariant,
     connectedThread,
     msgType,
     text = '',
@@ -70,14 +62,6 @@ export const MessageItemView: React.FC<MessageItemProps> = ({
           style={[conversationStyles.flexRowAlEnd, styles[`${variant}Root`]]}
         >
           {isIssue && <View style={[styles.issueMarker]} />}
-          {!isIssue && variant === 'receiver' && (
-            <Avatar
-              id={userId}
-              title={userName}
-              variant={avatarVariant as AvatarVariant}
-              size="mini"
-            />
-          )}
           <MessageTemplate
             envelope={envelope}
             onLongPress={onLongPress}
@@ -106,6 +90,7 @@ export const styles = StyleSheet.create({
   root: {
     marginVertical: 4,
     gap: 2,
+    paddingHorizontal: 12,
   },
   senderRoot: { justifyContent: 'flex-end' },
   receiverRoot: { justifyContent: 'flex-start' },
