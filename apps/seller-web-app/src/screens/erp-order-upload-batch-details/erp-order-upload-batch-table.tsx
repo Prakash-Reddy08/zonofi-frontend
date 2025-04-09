@@ -1,4 +1,6 @@
+import { BulkImportStatus } from '@zonofi/seller-rtk-store';
 import { AllInclusiveTable, CustomHeader } from '@zonofi/shared';
+import { ZoButton } from '@zonofi/zo-components';
 import React from 'react';
 
 interface ErpOrderUploadBatchTableProps {
@@ -9,6 +11,9 @@ interface ErpOrderUploadBatchTableProps {
   onSetPageSize: (pageSize: number) => void;
   columns: any;
   getColumnData: () => any[];
+  createBulkOrder: () => void;
+  updateRecordAPIResponse: any;
+  status: BulkImportStatus;
 }
 export const ErpOrderUploadBatchTable: React.FC<
   ErpOrderUploadBatchTableProps
@@ -20,6 +25,9 @@ export const ErpOrderUploadBatchTable: React.FC<
   onSetPageSize,
   columns,
   getColumnData,
+  createBulkOrder,
+  updateRecordAPIResponse,
+  status,
 }) => {
   return (
     <>
@@ -46,9 +54,20 @@ export const ErpOrderUploadBatchTable: React.FC<
         columns={columns}
         data={getColumnData() || []}
         tableContainerStyles={{
-          height: '86vh',
+          flex: 1,
         }}
       />
+      {status === BulkImportStatus.ANALYSED && (
+        <div className="erp-order-list-container-footer">
+          <ZoButton
+            label={'Create Bulk Order'}
+            variant={'primary'}
+            onClick={createBulkOrder}
+            disabled={updateRecordAPIResponse?.isLoading}
+            isLoading={updateRecordAPIResponse?.isLoading}
+          />
+        </div>
+      )}
     </>
   );
 };
