@@ -111,20 +111,24 @@ export const useUploadPayment = ({
       errorOccured = true;
     } finally {
       setPaymentState((prev) => ({ ...prev, uploadPaymentLoader: false }));
-
-      if (!errorOccured) {
+      const navigateToConversation = () => {
         //@ts-ignore
         navigation.navigate(ZONOAPPROUTES.CONVERSATION_SCREEN);
-      } else {
-        dispatch(
-          showToast({
-            canDisplay: true,
-            message: Strings.FAILED_TO_UPLOAD,
-            responseStatus: 'Warning',
-            type: ErrorVariants.WARNING,
-          })
-        );
+      };
+
+      if (errorOccured) {
+        setTimeout(() => {
+          dispatch(
+            showToast({
+              canDisplay: true,
+              message: Strings.FAILED_TO_UPLOAD,
+              responseStatus: 'Warning',
+              type: ErrorVariants.WARNING,
+            })
+          );
+        }, 100);
       }
+      navigateToConversation();
     }
   };
 
