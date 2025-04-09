@@ -75,10 +75,6 @@ function Routes() {
 
   useEffect(() => {
     // Initialize Chameleon
-    chameleon.init('SsgAKbeHJt2dy93hKUjO74rOamkHpAhsWy0KoWrXX4n5wi-1TVwwZ-FNU73WoBeUFPllb3', { fastUrl: 'https://fast.chameleon.io/' });
-
-    usertour.init('cm93rer4908wdvqhtn1j2tcja');
-    usertour.identifyAnonymous();
     
     if (isAuthenticated && userId) {
       // Chameleon user identification
