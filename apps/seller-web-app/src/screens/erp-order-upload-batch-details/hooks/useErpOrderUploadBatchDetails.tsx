@@ -20,7 +20,6 @@ import { Text } from 'react-native-paper';
 
 export const useErpOrderUploadBatchDetails = () => {
   const navigate = useNavigate();
-  const { theme } = useContext(ThemeContext);
   const workspaceDetails = useAppSelector(getWorkspace);
   const companyCode = workspaceDetails?.code;
   const [getUploadedFileData] = useLazyGetuploadedFileDataQuery();
@@ -61,7 +60,7 @@ export const useErpOrderUploadBatchDetails = () => {
             <Text
               style={{ color: '#5100C6', fontSize: 10, fontWeight: 'bold' }}
             >
-              PROCESSING
+              {status}
             </Text>
           </View>
         );
@@ -153,15 +152,15 @@ export const useErpOrderUploadBatchDetails = () => {
     }
   }, [pageNo, batchId, pageSize]);
 
-  //   useEffect(() => {
-  //     erpBatchDetailsAPI({
-  //       erpBatchId: batchId,
-  //       params: {
-  //         pageNo: 1,
-  //         pageSize: 20,
-  //       },
-  //     });
-  //   }, [batchId]);
+  useEffect(() => {
+    if (updateRecordAPIResponse?.isSuccess) {
+      navigate('/admin/orders', {
+        state: {
+          selectedTab: 3,
+        },
+      });
+    }
+  }, [updateRecordAPIResponse]);
 
   const getColumnData = () => {
     return fetchRecordsAPIResponse?.data?.records?.map((item, index) => {
@@ -189,7 +188,7 @@ export const useErpOrderUploadBatchDetails = () => {
           textOverflowLimit: 25,
         },
         skuCount: skuCount,
-        netOrderValue: '-',
+        netOrderValue: item?.totalOrderValue || '-',
         tags: item?.tag ? (item?.tag === 'AM' ? 'Morning' : 'Evening') : '-',
       };
     });

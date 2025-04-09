@@ -127,20 +127,6 @@ const Customers: React.FC = () => {
   const [selectedId, setSelectedId] = useState('');
   const userId = useAppSelector(getUserId);
 
-  useEffect(() => {
-    if (process.env.NX_APP_ENV === 'QA') {
-      console.log('triggered');
-      console.log(
-        'USER_ID, NX_ENV, token : ',
-        userId,
-        process.env.NX_APP_ENV,
-        process.env.NX_USERTOUR_ENV_TOKEN_QA
-      );
-      // usertour.init(process.env.NX_USERTOUR_ENV_TOKEN_QA);
-      usertour.identify(userId, { name: 'QA' });
-    }
-  }, []);
-
   const [endRecord, setEndRecord] = useState(0);
   const appliedFilters = useAppSelector(getAppliedFilters);
   const getSelectedIds = (key) => getSelectedFilterIds(appliedFilters, key);
@@ -719,7 +705,7 @@ const Customers: React.FC = () => {
                     xl: 16, // Extra large screens (1441px and above)
                   },
                 }}
-                className="usertour-qa-test-selector customer-list-add-customer-button"
+                className="usertour-qa-test-selector"
               >
                 Add Customer
               </Button>
@@ -1134,15 +1120,6 @@ const Customers: React.FC = () => {
     'break',
     'pagination',
   ];
-
-  const USER_ID = useAppSelector(getUserId);
-
-  useEffect(() => {
-    if (process.env.NX_APP_ENV === 'QA') {
-      usertour.init(process.env.NX_USERTOUR_ENV_TOKEN_QA);
-      usertour.identify(USER_ID);
-    }
-  }, []);
 
   customHeaderRightOptions =
     loggedInUser === 'principal' && isCustomersPage
