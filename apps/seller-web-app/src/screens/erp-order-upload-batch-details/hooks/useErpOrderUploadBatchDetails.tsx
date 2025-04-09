@@ -188,7 +188,7 @@ export const useErpOrderUploadBatchDetails = () => {
           textOverflowLimit: 25,
         },
         skuCount: skuCount,
-        netOrderValue: '-',
+        netOrderValue: item?.totalOrderValue || '-',
         tags: item?.tag ? (item?.tag === 'AM' ? 'Morning' : 'Evening') : '-',
       };
     });

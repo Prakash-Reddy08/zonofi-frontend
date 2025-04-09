@@ -406,6 +406,7 @@ export const OrdersList: React.FC<OrdersListProps> = ({
           title: item?.fileName ? item?.fileName : '<Not Available>',
           isHyperLink: isActive,
           navigate: () => {
+            if (!isActive) return;
             navigate(
               `${ALL_ROUTES.ERP_ORDER_UPLOAD_BATCH_DETAILS.path}?batchId=${item?.id}&fileName=${item?.fileName}&status=${item?.status}`
             );
