@@ -234,7 +234,6 @@ export const PrincipalOrderScreen: React.FC = () => {
           ),
           sourceFilter:
             getSelectedIds(ListInputItemOptions.sourceFilter)?.[0] ?? '',
-          usertype: getSelectedIds(ListInputItemOptions.userType)?.[0] ?? '',
         },
         skip: pageNo,
       },
@@ -286,7 +285,6 @@ export const PrincipalOrderScreen: React.FC = () => {
           ),
           sourceFilter:
             getSelectedIds(ListInputItemOptions.sourceFilter)?.[0] ?? '',
-          usertype: getSelectedIds(ListInputItemOptions.userType)?.[0] ?? '',
         },
         skip: pageNo,
       },
@@ -338,7 +336,6 @@ export const PrincipalOrderScreen: React.FC = () => {
           ),
           sourceFilter:
             getSelectedIds(ListInputItemOptions.sourceFilter)?.[0] ?? '',
-          usertype: getSelectedIds(ListInputItemOptions.userType)?.[0] ?? '',
         },
         skip: pageNo,
       },
@@ -619,7 +616,6 @@ export const PrincipalOrderScreen: React.FC = () => {
                 ListInputItemOptions.importSource,
                 ListInputItemOptions.Ztag,
                 ListInputItemOptions.sourceFilter,
-                ListInputItemOptions.userType,
               ],
               stringInputItemOptions: [],
             }}
