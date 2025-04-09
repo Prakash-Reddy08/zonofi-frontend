@@ -93,8 +93,8 @@ export interface SearchCustomerItem {
   channelSubType: null;
   id: string;
   phone: string;
-  customerId: string | null;
-  channelName: string | null;
+  customerId: string;
+  channelName: string;
   createdAt: string;
   name: string;
   distributorCode: string;
