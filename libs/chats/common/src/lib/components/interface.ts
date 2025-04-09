@@ -149,7 +149,7 @@ export interface MessageInputProps {
   channelId?: string;
 }
 
-export interface MessageTagProps {
+export interface MessageLabelProps {
   text: string;
 }
 

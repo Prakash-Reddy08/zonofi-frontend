@@ -107,7 +107,8 @@ export type MessageActionType =
   | 'download_invoice'
   | 'accept_payment'
   | 'reject_payment'
-  | 'create_customer';
+  | 'create_customer'
+  | 'modify_tags';
 
 export enum MediaType {
   AUDIO = 'audio',

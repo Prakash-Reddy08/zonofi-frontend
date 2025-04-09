@@ -43,6 +43,7 @@ import { useCheckLocation } from '../../hooks';
 import { TripCheckoutModal } from '../../sales-stack';
 import { useNavigation } from '@react-navigation/native';
 import { isUndefined } from 'lodash';
+import { ModifyTagModal } from './modify-tag-modal';
 
 interface ConversationModalGroupProps {
   envelope: MessageEnvelope;
@@ -58,6 +59,7 @@ export const ConversationModalGroup = forwardRef(
     const { _id: messageId, data } = message || {};
     const pubnub = usePubNub();
     const { publishBotMessage } = usePublishMessage();
+
     const warningRef = React.useRef<BottomSheetModal>();
     const bottomSheetModalRef = React.useRef<BottomSheetModal>(null);
     const createOrderModalRef = React.useRef<BottomSheetModal>(null);
@@ -66,6 +68,8 @@ export const ConversationModalGroup = forwardRef(
     const invoiceDownloadModalRef = React.useRef<BottomSheetModal>(null);
     const collectPaymentModalRef = React.useRef<BottomSheetModal>(null);
     const checkoutModalRef = React.useRef<BottomSheetModal>(null);
+    const modifyTagsModalRef = React.useRef<BottomSheetModal>(null);
+
     const [checkoutOnBack, setCheckoutOnBack] = React.useState(false);
     const [isOpenImageModal, setIsOpenImageModal] = React.useState(false);
     const [selectedImage, setSelectedImage] = React.useState('');
@@ -229,6 +233,7 @@ export const ConversationModalGroup = forwardRef(
       },
       onCheckInOrOut: onCheckInOrOut,
       onCollectPayment: () => collectPaymentModalRef.current?.present(),
+      onModifyTags: () => modifyTagsModalRef.current?.present(),
     }));
 
     const MODAL_CONTENT: Partial<
@@ -360,6 +365,14 @@ export const ConversationModalGroup = forwardRef(
           ref={checkoutModalRef}
           onSuccess={onTripCheckoutSuccess}
           type={CheckoutModalType.NORMAL}
+        />
+        <ModifyTagModal
+          ref={modifyTagsModalRef}
+          onClose={() => {
+            modifyTagsModalRef?.current?.dismiss();
+            onCloseModal();
+          }}
+          envelope={envelope}
         />
         <Toast />
       </React.Fragment>
