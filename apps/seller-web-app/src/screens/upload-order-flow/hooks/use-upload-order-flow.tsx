@@ -283,7 +283,12 @@ export const useUploadOrderFlow = () => {
   };
   useEffect(() => {
     if (updateColumnMappingAPIResponse.isSuccess) {
-      setActiveStep('Customer Product Mapping');
+      //   setActiveStep('Customer Product Mapping');
+      navigate('/admin/orders', {
+        state: {
+          selectedTab: 3,
+        },
+      });
     }
   }, [updateColumnMappingAPIResponse]);
   useEffect(() => {
