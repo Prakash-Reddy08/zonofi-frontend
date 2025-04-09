@@ -3,6 +3,7 @@ import { ZoButton, ZoInputText, ZoSelect } from '@zonofi/zo-components';
 import './companyDetailsScreen.scss';
 import { SVGS } from '../assets';
 import Button from '@mui/material/Button';
+import {ContactDetailsScreen} from '../contact-details-screen/contactDetailsScreen'
 
 interface CompanyDetailsScreenProps {
     goBack: () => void;
@@ -16,8 +17,12 @@ export const CompanyDetailsScreen: React.FC<CompanyDetailsScreenProps> = ({ goBa
     const [city, setCity] = useState('Hyderabad');
     const [state, setState] = useState('Telangana');
     const [pinCode, setPinCode] = useState('');
-    
 
+    const [showContactDetails, setShowContactDetails] = useState(false);
+
+    if (showContactDetails) {
+        return <ContactDetailsScreen goBack={() => setShowContactDetails(false)} />;
+    }
 
     return (
         <div className="company-details-screen">
@@ -86,14 +91,16 @@ export const CompanyDetailsScreen: React.FC<CompanyDetailsScreenProps> = ({ goBa
                         placeholder="Enter Trade name"
                         value={tradeName}
                         onBlur={() => { }}
-                        startAdornment={<span>
+                        startAdornment={
+                        <span>
                             <img
                                 src={SVGS.TradeIcon}
                                 width={20}
                                 height={20}
                                 className="TradeIcon"
                             />
-                        </span>}
+                        </span>
+                        }
                         inputFieldProps={{
                             value: tradeName,
                             onChange: (e: { target: { value: string; }; }) => setTradeName(e.target.value),
@@ -188,13 +195,21 @@ export const CompanyDetailsScreen: React.FC<CompanyDetailsScreenProps> = ({ goBa
                                 />
                                 <ZoInputText
                                     title="Pin Code"
-                                    placeholder="500 081"
+                                    placeholder="500081"
                                     value={pinCode}
                                     onBlur={() => { }}
                                     inputFieldProps={{
                                         value: pinCode,
-                                        onChange: (e: { target: { value: string } }) => setPinCode(e.target.value),
+                                        onChange: (e: { target: { value: string } }) => {
+                                            const newValue = e.target.value;
+                                            if (/^\d{0,6}$/.test(newValue)) {
+                                                setPinCode(newValue);
+                                            }
+                                        },
                                     }}
+                                    endAdornment={
+                                        <span className="text-gray-500"> {pinCode.length}/6 </span>
+                                    }
                                     name=""
                                 />
                             </div>
@@ -223,7 +238,8 @@ export const CompanyDetailsScreen: React.FC<CompanyDetailsScreenProps> = ({ goBa
                             className="ArrowRight"
                         />
                     </span>}
-                    onClick={() => console.log('Continue with company details')}
+                    // onClick={() => console.log('Continue with company details')}
+                    onClick={() => setShowContactDetails(true)}
                     className="sign-up-now-btn"
                 />
             </div>
