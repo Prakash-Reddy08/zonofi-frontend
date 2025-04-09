@@ -60,6 +60,16 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
 
 
   useEffect(() => {
+    (window as any).closeCustomerDetailsDrawer = () => {
+      setOpenDrawer(false);
+    };
+    return () => {
+      delete (window as any).closeCustomerDetailsDrawer;
+    };
+  }, []);
+
+
+  useEffect(() => {
     if (open) {
       setOpenDrawer(open)
     }
