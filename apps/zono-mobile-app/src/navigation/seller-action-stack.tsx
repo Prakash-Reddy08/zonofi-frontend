@@ -7,6 +7,7 @@ import {
   ListSearchScreen,
   OrderProcessScreen,
   PaymentRequestScreen,
+  PendingInvoicesScreen,
   PreviewScreen,
   PriceListScreen,
   PriceListSearchScreen,
@@ -86,6 +87,10 @@ export const SellerActionStack: React.FC<SellerActionStackProps> = () => {
         <Stack.Screen
           name={ZONOAPPROUTES.REVIEW_INVOICE}
           component={ReviewInvoice}
+        />
+        <Stack.Screen
+          name={ZONOAPPROUTES.PENDING_INVOICES_SCREEN}
+          component={PendingInvoicesScreen}
         />
       </Stack.Navigator>
     </ErrorBoundary>

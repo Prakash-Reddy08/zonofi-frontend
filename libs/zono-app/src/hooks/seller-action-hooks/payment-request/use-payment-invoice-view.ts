@@ -17,7 +17,8 @@ import { usePagination } from '../../../helpers';
 export const usePaymentInvoiceView = (
   dateRange?: DateRangeInString,
   screen: string = '',
-  onTotalInvoicesUpdate: (total: number) => void = () => {}
+  onTotalInvoicesUpdate: (total: number) => void = () => {},
+  filterPending?: boolean
 ) => {
   const [refreshing, setRefreshing] = useState(false);
   const [loading, setLoading] = useState(true);
@@ -75,6 +76,7 @@ export const usePaymentInvoiceView = (
   );
 
   useEffect(() => {
+    setLoading(true);
     resetPageNo();
   }, [dateRange, searchKey]);
 
@@ -91,7 +93,14 @@ export const usePaymentInvoiceView = (
       fetchInvoiceResponse?.isSuccess &&
       fetchInvoiceResponse?.data?.invoices
     ) {
-      const newInvoices = fetchInvoiceResponse.data.invoices;
+      let newInvoices = fetchInvoiceResponse.data.invoices;
+
+      if (filterPending) {
+        newInvoices = newInvoices.filter(
+          (invoice) =>
+            invoice.invoiceStatus === 'P' || invoice.invoiceStatus === 'PP'
+        );
+      }
 
       if (searchKey && searchKey?.length > 2) {
         setInvoiceList(newInvoices);
@@ -115,7 +124,7 @@ export const usePaymentInvoiceView = (
         onTotalInvoicesUpdate(fetchInvoiceResponse?.data?.totalInvoices);
       }
     }
-  }, [fetchInvoiceResponse, config, searchKey]);
+  }, [fetchInvoiceResponse, config, searchKey, filterPending]);
 
   const handleEndReached = useCallback(() => {
     if (!isEmpty(fetchInvoiceResponse?.data?.invoices)) {

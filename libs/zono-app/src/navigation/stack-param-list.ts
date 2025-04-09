@@ -2,6 +2,7 @@ import { RouteProp } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import {
   CheckoutOrder,
+  Invoice,
   ProductVariantStateData,
   RecentSearchTypes,
   ValidateGstInResponse,
@@ -653,6 +654,7 @@ export type SellerActionStackParamList = {
     customerId: string;
     invoiceIds: string[];
   };
+  PendingInvoicesScreen: undefined;
 };
 
 /**

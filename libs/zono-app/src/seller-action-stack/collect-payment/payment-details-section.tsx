@@ -175,7 +175,7 @@ export const PaymentDetailsSection: React.FC<PaymentDetailsSectionProps> = ({
   }, [paymentState.selectedPaymentMode, renderInputField]);
 
   return (
-    <View style={[globalStyles.mT24, globalStyles.pB100]}>
+    <View style={[globalStyles.mT24]}>
       <Text
         style={[
           globalStyles.ttHovesDemiBold10,

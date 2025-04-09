@@ -247,8 +247,10 @@ import CrashError from './crash_error.svg';
 import ViewImage from './view_image.svg';
 import ParseImage from './parse_image.svg';
 import SureDeletion from './sure_deletion.svg';
+import InvoicesBlack from './invoices_black.svg';
 
 export const SVGS = {
+  InvoicesBlack,
   SureDeletion,
   ViewImage,
   ParseImage,

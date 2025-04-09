@@ -1299,5 +1299,9 @@
   "CONFIRM": "Confirm",
   "VIEW_IMAGE": "View Image",
   "ATTACHMENT_DELETED": "Attachment Deleted Successfully",
-  "FAILED_TO_UPLOAD": "Failed to upload file(s)"
+  "FAILED_TO_UPLOAD": "Failed to upload file(s)",
+  "SELECT_INVOICES": "Select Invoices",
+  "SEARCH_INVOICES": "Search Invoices",
+  "SELECT_BELOW_INVOICES": "Select the below pending invoices to sent the collect payment",
+  "LINK_TO_INVOICES": "Link payment to outstanding invoices"
 }

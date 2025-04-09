@@ -1,5 +1,5 @@
 import React, { FC, useCallback, useEffect, useRef, useState } from 'react';
-import { View } from 'react-native';
+import {  View } from 'react-native';
 import {
   colors,
   Divider,
@@ -25,6 +25,8 @@ import {
   CollectPaymentModalRef,
   CollectPaymentModalGroup,
   SellerActionStackNavProps,
+  ZONOAPPROUTES,
+  InvoiceSelectionSection,
 } from '@zonofi/zono-app';
 import {
   store,
@@ -210,6 +212,10 @@ export const CollectPaymentScreen: FC<
     }
   }, [mediaFileState.selectedFile]);
 
+  const onSelectInvoicesPress = () => {
+    navigation.navigate(ZONOAPPROUTES.PENDING_INVOICES_SCREEN);
+  };
+
   return (
     <ScreenWrapper
       containerStyle={[
@@ -220,7 +226,7 @@ export const CollectPaymentScreen: FC<
       <TopHeader
         headerText={Strings.COLLECT_PAYMENT}
         onCrossPress={onBackPress}
-        subHeaderText={`${Strings.THREADS} / ${channelName}`}
+        subHeaderText={channelName}
         subHeaderTextWidth={ACTUAL_WIDTH * 0.7}
         truncateText={false}
       />
@@ -259,30 +265,35 @@ export const CollectPaymentScreen: FC<
             collectPaymentModalRef.current?.filesThreeDotModal();
           }}
         />
+        <View style={[globalStyles.pB100]}>
+          {/* Payment Details Section */}
+          <PaymentDetailsSection
+            isParsingLoader={mediaFileState.isParsingLoader}
+            paymentDetails={paymentDetails}
+            paymentState={paymentState}
+            showDatePicker={pickerState.datePicker}
+            showTimePicker={pickerState.timePicker}
+            onDatePress={() => {
+              setPickerState((prev) => ({
+                ...prev,
+                datePicker: true,
+              }));
+            }}
+            onTimePress={() => {
+              setPickerState((prev) => ({
+                ...prev,
+                timePicker: true,
+              }));
+            }}
+            handleValueChange={handleValueChange}
+            onDismissDateTime={onDismissDateTime}
+            onConfirmDateTime={onConfirmDateTime}
+          />
 
-        {/* Payment Details Section */}
-        <PaymentDetailsSection
-          isParsingLoader={mediaFileState.isParsingLoader}
-          paymentDetails={paymentDetails}
-          paymentState={paymentState}
-          showDatePicker={pickerState.datePicker}
-          showTimePicker={pickerState.timePicker}
-          onDatePress={() => {
-            setPickerState((prev) => ({
-              ...prev,
-              datePicker: true,
-            }));
-          }}
-          onTimePress={() => {
-            setPickerState((prev) => ({
-              ...prev,
-              timePicker: true,
-            }));
-          }}
-          handleValueChange={handleValueChange}
-          onDismissDateTime={onDismissDateTime}
-          onConfirmDateTime={onConfirmDateTime}
-        />
+          <InvoiceSelectionSection
+            onPress={onSelectInvoicesPress}
+          />
+        </View>
       </KeyboardAwareScrollView>
 
       {/* Footer Button */}
