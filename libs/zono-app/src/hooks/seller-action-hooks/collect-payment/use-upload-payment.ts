@@ -1,13 +1,17 @@
 import { useEffect } from 'react';
 import {
   ChannelDetails,
+  CreatePaymentTransactionRequest,
   ErrorVariants,
+  Invoice,
   dispatch,
+  getAllSelectedItems,
   getCurrentChannel,
   getUserData,
   getWorkspaceId,
   showToast,
   store,
+  useAppSelector,
   useCreatePaymentTransactionMutation,
   useUploadWorkspaceDocumentsMutation,
 } from '@zonofi/seller-rtk-store';
@@ -44,6 +48,7 @@ export const useUploadPayment = ({
   const { id: userId } = user || {};
   const workspaceId = getWorkspaceId(store.getState());
   const navigation = useNavigation();
+  const invoicesSelected: Invoice[] = useAppSelector(getAllSelectedItems);
 
   const [createPaymentTransaction, createPaymentTransactionResponse] =
     useCreatePaymentTransactionMutation();
@@ -189,7 +194,7 @@ export const useUploadPayment = ({
       String(paymentDetails?.paymentMode)
     );
 
-    const payload = {
+    const payload: CreatePaymentTransactionRequest = {
       sellerWorkspaceId: sellerWorkspaceId || workspaceId,
       buyerWorkspaceId: customerInfo?.invitedWorkspaceId || '',
       inviteId: String(customerId),
@@ -207,6 +212,13 @@ export const useUploadPayment = ({
       paymentType: paymentState.paymentType === 'ONLINE' ? 'ONLN' : 'OFLN',
       doctype: 'PYMNT',
     };
+
+    // Add invoices if there are any selected
+    if (invoicesSelected && invoicesSelected.length > 0) {
+      payload.invoices = invoicesSelected.map((invoice) => ({
+        docNumber: invoice?.docNumber,
+      }));
+    }
 
     return payload;
   };

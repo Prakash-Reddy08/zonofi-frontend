@@ -193,7 +193,6 @@ export interface PaymentLinkResponse {
 }
 
 export interface PaymentsRequest {
- 
   endDate?: string;
   startDate?: string;
   pageNo?: number;
@@ -202,7 +201,7 @@ export interface PaymentsRequest {
   includeSettlement?: boolean;
   inviteIds?: string;
   searchKey?: string;
-  docType?:string
+  docType?: string;
   isCsv?: boolean;
 }
 export interface PaymentsResponse {
@@ -1464,6 +1463,9 @@ export interface CreatePaymentTransactionRequest {
   isConfirmed?: boolean;
   instrumentNumber?: string;
   doctype: string;
+  invoices?: {
+    docNumber: string;
+  }[];
 }
 
 export interface CreatePaymentTransactionResponse {
@@ -1516,13 +1518,12 @@ export interface PaymentFilterRequest {
 }
 
 export interface PaymentFilterResponse {
-  status: string[]
-  docType: string[]
-  paymentMode: string[]
-  statusCode: number
-  responseStatus: string
+  status: string[];
+  docType: string[];
+  paymentMode: string[];
+  statusCode: number;
+  responseStatus: string;
 }
-
 
 export interface ConfirmPaymentTransactionRequest {
   sellerWorkspaceId: string;
