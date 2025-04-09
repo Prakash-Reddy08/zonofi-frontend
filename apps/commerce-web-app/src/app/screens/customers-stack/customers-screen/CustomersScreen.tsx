@@ -125,11 +125,20 @@ const Customers: React.FC = () => {
   const [isCustomerDetailsDrawerOpen, setIsCustomerDetailsDrawerOpen] =
     useState(false);
   const [selectedId, setSelectedId] = useState('');
+  const userId = useAppSelector(getUserId);
 
   useEffect(() => {
-    usertour.identify(userId, {
-      name: 'qa',
-    });
+    if (process.env.NX_APP_ENV === 'QA') {
+      console.log('triggered');
+      console.log(
+        'USER_ID, NX_ENV, token : ',
+        userId,
+        process.env.NX_APP_ENV,
+        process.env.NX_USERTOUR_ENV_TOKEN_QA
+      );
+      // usertour.init(process.env.NX_USERTOUR_ENV_TOKEN_QA);
+      usertour.identify(userId, { name: 'QA' });
+    }
   }, []);
 
   const [endRecord, setEndRecord] = useState(0);
@@ -177,7 +186,6 @@ const Customers: React.FC = () => {
   const isZonoDigital = getConfigValue('ENV') === Environment.ZONO_DIGITAL;
 
   const accessToken = useAppSelector(getToken);
-  const userId = useAppSelector(getUserId);
   const isCfaOrdersToManualOrderFlow =
     parentPath && parentPath === '/admin/orders';
 
@@ -680,33 +688,32 @@ const Customers: React.FC = () => {
               setPopup(false);
             }}
             icon={
-              <div className="customer-list-add-customer-button">
-                <Button
-                  variant="outlined"
-                  startIcon={<AddCircleOutlineIcon />} // MUI Icon
-                  sx={{
-                    // borderColor: '#78c4ef',
-                    color: '#33A7E8',
-                    textTransform: 'none',
-                    fontFamily: theme.fontConfig.semiBold.fontFamily,
-                    backgroundColor: hovered || popup ? '#e8f4fb' : '#e8f4fb',
-                    borderColor: hovered || popup ? '#78c4ef' : 'transparent',
-                    '&:hover': {
-                      backgroundColor: '#e0f2fe',
-                      borderColor: '#33A7E8',
-                    },
-                    fontSize: {
-                      xs: 14, // Default for extra small screens
-                      sm: 14, // Small screens
-                      md: 14, // Medium screens
-                      lg: 14, // Large screens (up to 1440px)
-                      xl: 16, // Extra large screens (1441px and above)
-                    },
-                  }}
-                >
-                  Add Customer
-                </Button>
-              </div>
+              <Button
+                variant="outlined"
+                startIcon={<AddCircleOutlineIcon />} // MUI Icon
+                sx={{
+                  // borderColor: '#78c4ef',
+                  color: '#33A7E8',
+                  textTransform: 'none',
+                  fontFamily: theme.fontConfig.semiBold.fontFamily,
+                  backgroundColor: hovered || popup ? '#e8f4fb' : '#e8f4fb',
+                  borderColor: hovered || popup ? '#78c4ef' : 'transparent',
+                  '&:hover': {
+                    backgroundColor: '#e0f2fe',
+                    borderColor: '#33A7E8',
+                  },
+                  fontSize: {
+                    xs: 14, // Default for extra small screens
+                    sm: 14, // Small screens
+                    md: 14, // Medium screens
+                    lg: 14, // Large screens (up to 1440px)
+                    xl: 16, // Extra large screens (1441px and above)
+                  },
+                }}
+                className="usertour-qa-test-selector customer-list-add-customer-button"
+              >
+                Add Customer
+              </Button>
             }
             iconStyles={{
               padding: 4,

@@ -288,7 +288,11 @@ export const useUploadOrderFlow = () => {
   }, [updateColumnMappingAPIResponse]);
   useEffect(() => {
     if (updateRecordAPIResponse.isSuccess) {
-      navigate('/admin/orders');
+      navigate('/admin/orders', {
+        state: {
+          selectedTab: 3,
+        },
+      });
     }
   }, [updateRecordAPIResponse]);
   useEffect(() => {
@@ -307,12 +311,17 @@ export const useUploadOrderFlow = () => {
         setSteps((prev) => [
           ...prev,
           'Column Mapping',
-          'Customer Product Mapping',
+          //   'Customer Product Mapping',
         ]);
         setActiveStep('Column Mapping');
       } else {
-        setSteps((prev) => [...prev, 'Customer Product Mapping']);
-        setActiveStep('Customer Product Mapping');
+        // setSteps((prev) => [...prev, 'Customer Product Mapping']);
+        // setActiveStep('Customer Product Mapping');
+        navigate('/admin/orders', {
+          state: {
+            selectedTab: 3,
+          },
+        });
       }
     }
   }, [uploadFileResponse]);
