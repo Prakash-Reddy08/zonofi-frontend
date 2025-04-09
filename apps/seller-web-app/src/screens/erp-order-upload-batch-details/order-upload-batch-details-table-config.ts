@@ -13,19 +13,19 @@ export const orderUploadBatchDetailsConfig: Record<any, ColumnConfig> = {
     name: 'Customer Name',
     field: 'avatarNameStatus',
   },
-  status: {
-    name: 'Status',
-    field: 'Component',
-  },
+  //   status: {
+  //     name: 'Status',
+  //     field: 'Component',
+  //   },
   skuCount: {
     name: 'SKU Count',
   },
   netOrderValue: {
     name: 'Net Order Value',
   },
-  orderSavings: {
-    name: 'Order Savings',
-  },
+  //   orderSavings: {
+  //     name: 'Order Savings',
+  //   },
   tags: {
     name: 'Tags',
   },

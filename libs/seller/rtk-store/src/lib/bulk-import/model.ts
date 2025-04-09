@@ -257,6 +257,7 @@ export interface BulkImportDataRecord {
     customerName: string;
   }[];
   priceListCode: string;
+  tag?: string;
 }
 
 export interface ERPMappingSuggested {
@@ -299,6 +300,10 @@ export interface BulkImportListRequest {
   companyCode: string;
   pageNo: number;
   pageSize: number;
+  body?: {
+    entity?: string;
+    includeCustomerCount?: boolean;
+  };
 }
 
 export interface BulkImportListResponse {
@@ -374,6 +379,10 @@ export interface ListErpUploadsRequest {
     pageSize: number;
     pageNo: number;
   };
+  body?: {
+    entity?: string;
+    includeCustomerCount?: true;
+  };
 }
 
 export interface ListErpUploadsResponse {
@@ -396,6 +405,7 @@ export interface ListErpUploadsResponseRecord {
   status: ListErpUploadsStatus;
   columnMappingDetails: ColumnMappingDetails;
   erpSystemCode: string;
+  customerCount?: number;
 }
 
 export interface ColumnMappingDetails {
@@ -849,6 +859,7 @@ export const codeToMaster = {
   Invoice: 'INVOICE_INBOUND',
   Ledger: 'LEDGER_DETAILS',
   PriceList: 'PRICE_LIST',
+  Order: 'CART_INBOUND',
 };
 
 export const mastersToCode = {

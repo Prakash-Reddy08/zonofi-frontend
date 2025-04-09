@@ -6,6 +6,8 @@ import {
   ListData,
   useAppSelector,
   useErpFileUploadMutation,
+  useErpUploadBatchDetailsMutation,
+  useErpUploadBatchUpdateMutation,
   useGetErpColumnMappingMutation,
   useLazyGetBulkImportDataQuery,
   useUpdateColumnMappingMutation,
@@ -18,17 +20,22 @@ import { ERPDataSyncColumnMappingConfig } from '../../ERPColumnMapping/hooks/col
 import { bulkOrderUploadConfig } from '@zonofi/seller-erp-stack';
 import { getFormattedAmount } from '@zonofi/common';
 import { getTaskTag } from '../../ERPDataSyncPreview/hooks/getTaskStatus';
+import { ALL_ROUTES } from '@zonofi/shared';
 
 export const useUploadOrderFlow = () => {
   const workspaceId = useAppSelector(getWorkspaceId);
   const workspaceCode = useAppSelector(getWorkspace)?.code;
   const navigate = useNavigate();
-  const [params] = useSearchParams();
+  const [params, setParams] = useSearchParams();
   const [steps, setSteps] = useState(['Upload File']);
   const [activeStep, setActiveStep] = useState('Upload File');
   const [uploadFile, uploadFileResponse] = useErpFileUploadMutation();
   const [getErpColumnMappingRequest, getErpColumnMappingResponse] =
     useGetErpColumnMappingMutation();
+  const [erpBatchDetailsAPI, erpBatchDetailsAPIResponse] =
+    useErpUploadBatchDetailsMutation();
+  const [updateRecordAPI, updateRecordAPIResponse] =
+    useErpUploadBatchUpdateMutation();
   const [fetchRecordsAPI, fetchRecordsAPIResponse] =
     useLazyGetBulkImportDataQuery();
   const [listData, setListData] = useState<ListData[]>([]);
@@ -49,7 +56,13 @@ export const useUploadOrderFlow = () => {
     () => {},
     ''
   );
-  const ordersColumn = useReactTableCell(bulkOrderUploadConfig);
+  const ordersColumn = useReactTableCell(
+    bulkOrderUploadConfig,
+    () => {},
+    '',
+    () => {},
+    ''
+  );
   const onFileUpload = (uploadedFile: File) => {
     const formData = new FormData();
     formData.append('files', uploadedFile, `order-${uploadedFile?.name}`);
@@ -142,86 +155,90 @@ export const useUploadOrderFlow = () => {
     });
   };
 
-  const getPriceListData = () => {
+  const getOrderListData = () => {
     interface orderListTableListType {
       rowNo?: number;
       id?: string;
       rowType?: string;
       code: string;
-      name: string;
-      productSku: string;
-      productPts: string;
-      priceListItems: string;
-      productPtr: string;
-      productName: string;
-      customers?: {
-        customerId: string;
-        customerName: string;
-      }[];
-      mdmerror?: BulkImportDataMdmerror;
-      upload_status?: string;
+      customerName?: string;
+      sku: string;
+      productTitle: string;
+      quantity: string;
+      tags: string;
+      //   mdmerror?: BulkImportDataMdmerror;
+      //   upload_status?: string;
+      reason: string;
     }
 
-    let orderListTableList: orderListTableListType[] = [];
+    const orderListTableList: orderListTableListType[] = [];
 
     fetchRecordsAPIResponse?.data?.records?.forEach((item, index) => {
       orderListTableList?.push({
         rowNo: index + 1,
         rowType: 'parent',
         code: item?.code,
-        name: item?.name,
-        productSku: '-',
-        productName: '-',
-        productPts: '-',
-        productPtr: '-',
-        priceListItems: item?.priceListItems,
-        customers: item?.customers,
-        mdmerror: item?.mdmerror,
-        upload_status: item?.upload_status,
+        customerName: item?.customerName,
+        sku: '-',
+        productTitle: '-',
+        tags: item?.tag,
+        reason: '-',
+        quantity: '-',
+        // mdmerror: item?.mdmerror,
+        // upload_status: item?.upload_status,
       });
 
-      item?.priceListItems &&
-        JSON.parse(item?.priceListItems)?.forEach((product) => {
+      item?.itemList &&
+        JSON.parse(item?.itemList)?.forEach((product) => {
           orderListTableList?.push({
-            code: '',
-            name: '',
-            productSku: product?.skuCode || '-',
-            productPts: getFormattedAmount(Number(product?.pts) || 0) || '-',
-            priceListItems: '',
-            productPtr: getFormattedAmount(Number(product?.ptr) || 0) || '-',
-            productName: product?.productName || '-',
-            customers: item?.customers,
+            code: '-',
+            // customerName: ,
+            sku: product?.productSku,
+            productTitle: product?.productName,
+            tags: '-',
+            reason: '-',
+            quantity: product?.quantity || '-',
           });
         });
     });
 
     return orderListTableList?.map((item, index) => {
       return {
-        sku: item?.productSku,
-        priceListName: item?.name,
+        sNo: fetchRecordsAPIResponse?.data?.startRecord + index,
+        sku: item?.sku,
         code: item?.code,
-        price: item?.productPts,
-        priceWithMargin: item?.productPtr,
-        productName: item?.productName,
+        productTitle: item?.productTitle,
+        quantity: item?.quantity,
         customerName:
           item?.rowType === 'parent' ? (
-            <span>{item?.customers?.[0]?.customerName || ''}</span>
+            <span>{item?.customerName || ''}</span>
           ) : (
             <></>
           ),
         reason:
-          item?.rowType === 'parent'
-            ? item?.mdmerror?.message
-              ? item?.mdmerror?.message
-              : '-'
-            : '',
-        taskStatus:
-          item?.rowType === 'parent'
-            ? item?.upload_status
-              ? getTaskTag(item?.upload_status)
-              : ''
-            : '',
+          //   item?.rowType === 'parent'
+          //     ? item?.mdmerror?.message
+          //       ? item?.mdmerror?.message
+          //       : '-'
+          //           :
+          '',
+        tags: item?.rowType === 'parent' ? item?.tags : '',
       };
+    });
+  };
+
+  const createBulkOrder = () => {
+    const uploadBatchId = erpBatchDetailsAPIResponse?.data?.records?.find(
+      (i) => {
+        return i.entity === MasterEnum.CART_INBOUND;
+      }
+    )?.id;
+    updateRecordAPI({
+      uploadBatchId,
+      body: [],
+      params: {
+        isConfirmed: true,
+      },
     });
   };
   const onSubmit = () => {
@@ -270,8 +287,22 @@ export const useUploadOrderFlow = () => {
     }
   }, [updateColumnMappingAPIResponse]);
   useEffect(() => {
+    if (updateRecordAPIResponse.isSuccess) {
+      navigate('/admin/orders', {
+        state: {
+          selectedTab: 3,
+        },
+      });
+    }
+  }, [updateRecordAPIResponse]);
+  useEffect(() => {
     if (uploadFileResponse?.isSuccess) {
-      params.set('erpSyncBatchId', uploadFileResponse?.data?.id);
+      if (!params.get('erpSyncBatchId')) {
+        setParams((prev) => {
+          prev.append('erpSyncBatchId', uploadFileResponse?.data?.id);
+          return prev;
+        });
+      }
       if (
         uploadFileResponse?.data?.columnMappingDetails?.mastersWithNoColumnMapping?.includes(
           MasterEnum.CART_INBOUND
@@ -280,12 +311,17 @@ export const useUploadOrderFlow = () => {
         setSteps((prev) => [
           ...prev,
           'Column Mapping',
-          'Customer Product Mapping',
+          //   'Customer Product Mapping',
         ]);
         setActiveStep('Column Mapping');
       } else {
-        setSteps((prev) => [...prev, 'Customer Product Mapping']);
-        setActiveStep('Customer Product Mapping');
+        // setSteps((prev) => [...prev, 'Customer Product Mapping']);
+        // setActiveStep('Customer Product Mapping');
+        navigate('/admin/orders', {
+          state: {
+            selectedTab: 3,
+          },
+        });
       }
     }
   }, [uploadFileResponse]);
@@ -300,8 +336,27 @@ export const useUploadOrderFlow = () => {
         },
       });
     } else if (activeStep === 'Customer Product Mapping') {
+      erpBatchDetailsAPI({
+        erpBatchId: params.get('erpSyncBatchId') || '',
+        params: {
+          pageNo: 1,
+          pageSize: 20,
+        },
+      });
+    }
+  }, [activeStep, workspaceId]);
+  useEffect(() => {
+    if (
+      erpBatchDetailsAPIResponse?.isSuccess &&
+      erpBatchDetailsAPIResponse?.data
+    ) {
+      const uploadBatchId = erpBatchDetailsAPIResponse?.data?.records?.find(
+        (i) => {
+          return i.entity === MasterEnum.CART_INBOUND;
+        }
+      )?.id;
       fetchRecordsAPI({
-        uploadBatchId: params.get('erpSyncBatchId') || '',
+        uploadBatchId: uploadBatchId || '',
         params: {
           entity: MasterEnum.CART_INBOUND,
           pageNo: 1,
@@ -309,7 +364,7 @@ export const useUploadOrderFlow = () => {
         },
       });
     }
-  }, [activeStep, workspaceId]);
+  }, [erpBatchDetailsAPIResponse]);
   useEffect(() => {
     if (getErpColumnMappingResponse?.isSuccess) {
       if (
@@ -397,5 +452,9 @@ export const useUploadOrderFlow = () => {
     setPageSize,
     fetchRecordsAPIResponse,
     ordersColumn,
+    getOrderListData,
+    createBulkOrder,
+    updateRecordAPIResponse,
+    erpBatchDetailsAPIResponse,
   };
 };

@@ -6,6 +6,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import {
   AnimatedSearchBar,
+  ScreenWrapper,
   Strings,
   ThreadSearchView,
   colors,
@@ -26,28 +27,31 @@ export const ThreadSearchScreen: React.FC<
   };
 
   return (
-    <Animated.View
-      entering={SlideInRight.duration(300)}
-      exiting={SlideOutLeft.duration(300)}
-      style={[
-        globalStyles.flex1,
-        {
-          backgroundColor: colors['lightTheme'].background,
-          marginTop: insets.top,
-        },
-        globalStyles.bottomBorderR12,
-        globalStyles.pT10,
-        globalStyles.pB20,
-      ]}
+    <ScreenWrapper
+      containerStyle={{
+        backgroundColor: colors['lightTheme'].background,
+        marginTop: insets.top,
+      }}
     >
-      <AnimatedSearchBar
-        onPress={onClose}
-        recentSearchType={RecentSearchTypes.THREADS}
-        placeholder={Strings.SEARCH_BY_THREAD_NAME}
-        searchBarBackGroundColor={colors['lightTheme'].white}
-      />
+      <Animated.View
+        entering={SlideInRight.duration(300)}
+        exiting={SlideOutLeft.duration(300)}
+        style={[
+          globalStyles.flex1,
+          globalStyles.bottomBorderR12,
+          globalStyles.pT10,
+          globalStyles.pB20,
+        ]}
+      >
+        <AnimatedSearchBar
+          onPress={onClose}
+          recentSearchType={RecentSearchTypes.THREADS}
+          placeholder={Strings.SEARCH_BY_THREAD_NAME}
+          searchBarBackGroundColor={colors['lightTheme'].white}
+        />
 
-      <ThreadSearchView />
-    </Animated.View>
+        <ThreadSearchView />
+      </Animated.View>
+    </ScreenWrapper>
   );
 };

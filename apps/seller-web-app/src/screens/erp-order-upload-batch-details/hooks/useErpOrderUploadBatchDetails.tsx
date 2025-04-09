@@ -1,250 +1,38 @@
-import React from 'react';
-import { ListErpUploadsStatus } from '@zonofi/seller-rtk-store';
+import React, { useEffect } from 'react';
+import {
+  BulkImportStatus,
+  getWorkspace,
+  ListErpUploadsStatus,
+  useAppSelector,
+  useErpUploadBatchDetailsMutation,
+  useErpUploadBatchUpdateMutation,
+  useLazyGetBulkImportDataQuery,
+  useLazyGetuploadedFileDataQuery,
+} from '@zonofi/seller-rtk-store';
 import { ThemeContext } from '@zonofi/shared';
 import { useContext, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import { orderUploadBatchDetailsConfig } from '../order-upload-batch-details-table-config';
+import { MasterEnum } from '../../ERPDataSyncPreview/model';
+import { View } from 'react-native';
+import { Text } from 'react-native-paper';
 
-const ordersData = [
-  {
-    SNo: 1,
-    OrderNo: 'VSRINC-2228',
-    OrderedDate: '10/12/2024 18:27:08',
-    CustomerName: 'Hero Motors Ltd',
-    ContactPerson: 'Arshpreet Chatta',
-    Status: 'Waiting for Approval',
-    SKUCount: 1,
-    NetOrderValue: '₹202',
-    OrderSavings: '₹0',
-    Tags: '-',
-  },
-  {
-    SNo: 2,
-    OrderNo: 'VSRINC-2228',
-    OrderedDate: '10/12/2024 18:27:08',
-    CustomerName: 'Jubilant Life Sciences Ltd',
-    ContactPerson: 'Ajeet Khosla',
-    Status: 'Waiting for Approval',
-    SKUCount: 4,
-    NetOrderValue: '₹76,018.72',
-    OrderSavings: '₹76',
-    Tags: '-',
-  },
-  {
-    SNo: 3,
-    OrderNo: 'VSRINC-2228',
-    OrderedDate: '10/12/2024 18:27:08',
-    CustomerName: 'Nestlé India Limited',
-    ContactPerson: 'Sumit Swaroop',
-    Status: 'Waiting for Approval',
-    SKUCount: 10,
-    NetOrderValue: '₹202',
-    OrderSavings: '₹202',
-    Tags: '-',
-  },
-  {
-    SNo: 4,
-    OrderNo: 'VSRINC-2228',
-    OrderedDate: '10/12/2024 18:27:08',
-    CustomerName: 'Tata Consumer Products Ltd',
-    ContactPerson: 'Charun Hunasyal',
-    Status: 'Waiting for Approval',
-    SKUCount: 12,
-    NetOrderValue: '₹202',
-    OrderSavings: '₹202',
-    Tags: '-',
-  },
-  {
-    SNo: 5,
-    OrderNo: 'VSRINC-2228',
-    OrderedDate: '10/12/2024 18:27:08',
-    CustomerName: 'Escorts Limited',
-    ContactPerson: 'Inika Yadav',
-    Status: 'Waiting for Approval',
-    SKUCount: 14,
-    NetOrderValue: '₹76,018.72',
-    OrderSavings: '₹76',
-    Tags: '-',
-  },
-  {
-    SNo: 6,
-    OrderNo: 'VSRINC-2228',
-    OrderedDate: '10/12/2024 18:27:08',
-    CustomerName: 'Jindal Stainless Ltd',
-    ContactPerson: 'Ekaraj Verma',
-    Status: 'Waiting for Approval',
-    SKUCount: 15,
-    NetOrderValue: '₹76,018.72',
-    OrderSavings: '₹7',
-    Tags: '-',
-  },
-  {
-    SNo: 7,
-    OrderNo: 'VSRINC-2228',
-    OrderedDate: '10/12/2024 18:27:08',
-    CustomerName: 'Durables India Pvt Ltd',
-    ContactPerson: 'Samesh Dronamraju',
-    Status: 'Waiting for Approval',
-    SKUCount: 16,
-    NetOrderValue: '₹76,018.72',
-    OrderSavings: '₹7',
-    Tags: '-',
-  },
-  {
-    SNo: 8,
-    OrderNo: 'VSRINC-2228',
-    OrderedDate: '10/12/2024 18:27:08',
-    CustomerName: 'Heinz India Pvt Ltd',
-    ContactPerson: 'Harnoor Mukkamala',
-    Status: 'Waiting for Approval',
-    SKUCount: 17,
-    NetOrderValue: '₹76,018.72',
-    OrderSavings: '₹8.72',
-    Tags: '-',
-  },
-  {
-    SNo: 9,
-    OrderNo: 'VSRINC-2228',
-    OrderedDate: '10/12/2024 18:27:08',
-    CustomerName: 'Tata Steel Limited',
-    ContactPerson: 'Abhir Kashyap',
-    Status: 'Waiting for Approval',
-    SKUCount: 9,
-    NetOrderValue: '₹76,018.72',
-    OrderSavings: '₹18.72',
-    Tags: '-',
-  },
-  {
-    SNo: 10,
-    OrderNo: 'VSRINC-2228',
-    OrderedDate: '10/12/2024 18:27:08',
-    CustomerName: 'Vikas Ecotech Ltd',
-    ContactPerson: 'Shreya Mane',
-    Status: 'Waiting for Approval',
-    SKUCount: 1,
-    NetOrderValue: '₹76,018.72',
-    OrderSavings: '₹76',
-    Tags: '-',
-  },
-  {
-    SNo: 10,
-    OrderNo: 'VSRINC-2228',
-    OrderedDate: '10/12/2024 18:27:08',
-    CustomerName: 'Vikas Ecotech Ltd',
-    ContactPerson: 'Shreya Mane',
-    Status: 'Waiting for Approval',
-    SKUCount: 1,
-    NetOrderValue: '₹76,018.72',
-    OrderSavings: '₹76',
-    Tags: '-',
-  },
-  {
-    SNo: 10,
-    OrderNo: 'VSRINC-2228',
-    OrderedDate: '10/12/2024 18:27:08',
-    CustomerName: 'Vikas Ecotech Ltd',
-    ContactPerson: 'Shreya Mane',
-    Status: 'Waiting for Approval',
-    SKUCount: 1,
-    NetOrderValue: '₹76,018.72',
-    OrderSavings: '₹76',
-    Tags: '-',
-  },
-  {
-    SNo: 10,
-    OrderNo: 'VSRINC-2228',
-    OrderedDate: '10/12/2024 18:27:08',
-    CustomerName: 'Vikas Ecotech Ltd',
-    ContactPerson: 'Shreya Mane',
-    Status: 'Waiting for Approval',
-    SKUCount: 1,
-    NetOrderValue: '₹76,018.72',
-    OrderSavings: '₹76',
-    Tags: '-',
-  },
-  {
-    SNo: 10,
-    OrderNo: 'VSRINC-2228',
-    OrderedDate: '10/12/2024 18:27:08',
-    CustomerName: 'Vikas Ecotech Ltd',
-    ContactPerson: 'Shreya Mane',
-    Status: 'Waiting for Approval',
-    SKUCount: 1,
-    NetOrderValue: '₹76,018.72',
-    OrderSavings: '₹76',
-    Tags: '-',
-  },
-  {
-    SNo: 10,
-    OrderNo: 'VSRINC-2228',
-    OrderedDate: '10/12/2024 18:27:08',
-    CustomerName: 'Vikas Ecotech Ltd',
-    ContactPerson: 'Shreya Mane',
-    Status: 'Waiting for Approval',
-    SKUCount: 1,
-    NetOrderValue: '₹76,018.72',
-    OrderSavings: '₹76',
-    Tags: '-',
-  },
-  {
-    SNo: 10,
-    OrderNo: 'VSRINC-2228',
-    OrderedDate: '10/12/2024 18:27:08',
-    CustomerName: 'Vikas Ecotech Ltd',
-    ContactPerson: 'Shreya Mane',
-    Status: 'Waiting for Approval',
-    SKUCount: 1,
-    NetOrderValue: '₹76,018.72',
-    OrderSavings: '₹76',
-    Tags: '-',
-  },
-  {
-    SNo: 10,
-    OrderNo: 'VSRINC-2228',
-    OrderedDate: '10/12/2024 18:27:08',
-    CustomerName: 'Vikas Ecotech Ltd',
-    ContactPerson: 'Shreya Mane',
-    Status: 'Waiting for Approval',
-    SKUCount: 1,
-    NetOrderValue: '₹76,018.72',
-    OrderSavings: '₹76',
-    Tags: '-',
-  },
-  {
-    SNo: 10,
-    OrderNo: 'VSRINC-2228',
-    OrderedDate: '10/12/2024 18:27:08',
-    CustomerName: 'Vikas Ecotech Ltd',
-    ContactPerson: 'Shreya Mane',
-    Status: 'Waiting for Approval',
-    SKUCount: 1,
-    NetOrderValue: '₹76,018.72',
-    OrderSavings: '₹76',
-    Tags: '-',
-  },
-  {
-    SNo: 10,
-    OrderNo: 'VSRINC-2228',
-    OrderedDate: '10/12/2024 18:27:08',
-    CustomerName: 'Vikas Ecotech Ltd',
-    ContactPerson: 'Shreya Mane',
-    Status: 'Waiting for Approval',
-    SKUCount: 1,
-    NetOrderValue: '₹76,018.72',
-    OrderSavings: '₹76',
-    Tags: '-',
-  },
-];
 export const useErpOrderUploadBatchDetails = () => {
   const navigate = useNavigate();
-  const { theme } = useContext(ThemeContext);
-  //get batchId from query params
+  const workspaceDetails = useAppSelector(getWorkspace);
+  const companyCode = workspaceDetails?.code;
+  const [getUploadedFileData] = useLazyGetuploadedFileDataQuery();
+  const [updateRecordAPI, updateRecordAPIResponse] =
+    useErpUploadBatchUpdateMutation();
   const [params] = useSearchParams();
   const batchId = params.get('batchId');
+  const status = params.get('status') as BulkImportStatus;
+  const fileName = params.get('fileName');
   const [pageNo, setPageNo] = useState(1);
   const [pageSize, setPageSize] = useState(20);
-
+  const [fetchRecordsAPI, fetchRecordsAPIResponse] =
+    useLazyGetBulkImportDataQuery();
   const columns = useReactTableCell(orderUploadBatchDetailsConfig);
   const onSetPageNo = (pageNumber: number) => {
     setPageNo(pageNumber);
@@ -253,170 +41,172 @@ export const useErpOrderUploadBatchDetails = () => {
     setPageSize(pageSize);
     setPageNo(1);
   };
-  const getStatusTag = (status: ListErpUploadsStatus) => {
+  const getTaskTag = (status: BulkImportStatus) => {
     switch (status) {
-      case ListErpUploadsStatus.COLUMN_MAPPING_NOT_FOUND:
+      case BulkImportStatus.ANALYSED:
+      case BulkImportStatus.CONFIRMED:
+      case BulkImportStatus.PROCESSING:
+      case BulkImportStatus.SENT_TO_QUEUE:
+      case BulkImportStatus.EXTRACTED:
+      case BulkImportStatus.TRANSFORMED:
         return (
-          <span
+          <View
             style={{
-              padding: '4px 7px',
               backgroundColor: '#5100C61A',
               borderRadius: 4,
-              color: '#5100C6',
-              fontSize: 10,
-              ...theme.fontConfig.medium,
+              padding: 4,
             }}
           >
-            COLUMN MAPPING NOT FOUND
-          </span>
+            <Text
+              style={{ color: '#5100C6', fontSize: 10, fontWeight: 'bold' }}
+            >
+              {status}
+            </Text>
+          </View>
         );
-      case ListErpUploadsStatus.COLUMN_MAPPING_FOUND:
+      case BulkImportStatus.FAILED:
         return (
-          <span
+          <View
             style={{
-              padding: '4px 7px',
+              backgroundColor: '#C936311A',
+              borderRadius: 4,
+              padding: 4,
+            }}
+          >
+            <Text
+              style={{ color: '#C93631', fontSize: 10, fontWeight: 'bold' }}
+            >
+              FAILED
+            </Text>
+          </View>
+        );
+      case BulkImportStatus.SUCCESSFUL:
+        return (
+          <View
+            style={{
               backgroundColor: '#4F9E521A',
               borderRadius: 4,
-              color: '#4F9E52',
-              fontSize: 10,
-              ...theme.fontConfig.medium,
+              padding: 4,
             }}
           >
-            COLUMN MAPPING FOUND
-          </span>
+            <Text
+              style={{ color: '#4F9E52', fontSize: 10, fontWeight: 'bold' }}
+            >
+              SUCCESSFUL
+            </Text>
+          </View>
         );
-      case ListErpUploadsStatus.PREPARING:
+      case BulkImportStatus.SKIPPED:
         return (
-          <span
+          <View
             style={{
-              padding: '4px 7px',
-              backgroundColor: '#5100C61A',
+              backgroundColor: '#FFF3DC',
               borderRadius: 4,
-              color: '#5100C6',
-              fontSize: 10,
-              ...theme.fontConfig.medium,
+              padding: 4,
             }}
           >
-            PREPARING
-          </span>
-        );
-      case ListErpUploadsStatus.CONFIRMED:
-        return (
-          <span
-            style={{
-              padding: '4px 7px',
-              backgroundColor: '#5100C61A',
-              borderRadius: 4,
-              color: '#5100C6',
-              fontSize: 10,
-              ...theme.fontConfig.medium,
-            }}
-          >
-            CONFIRMED
-          </span>
-        );
-      case ListErpUploadsStatus.PROCESSING:
-        return (
-          <span
-            style={{
-              padding: '4px 7px',
-              backgroundColor: '#5100C61A',
-              borderRadius: 4,
-              color: '#5100C6',
-              fontSize: 10,
-              ...theme.fontConfig.medium,
-            }}
-          >
-            PROCESSING
-          </span>
-        );
-      case ListErpUploadsStatus.READY_TO_PROCESS:
-        return (
-          <span
-            style={{
-              padding: '4px 7px',
-              backgroundColor: '#4F9E521A',
-              borderRadius: 4,
-              color: '#4F9E52',
-              fontSize: 10,
-              ...theme.fontConfig.medium,
-            }}
-          >
-            READY TO PROCESS
-          </span>
-        );
-      case ListErpUploadsStatus.COMPLETED:
-        return (
-          <span
-            style={{
-              padding: '4px 7px',
-              backgroundColor: '#4F9E521A',
-              borderRadius: 4,
-              color: '#4F9E52',
-              fontSize: 10,
-              ...theme.fontConfig.medium,
-            }}
-          >
-            COMPLETED
-          </span>
-        );
-      case ListErpUploadsStatus.FAILED:
-        return (
-          <span
-            style={{
-              padding: '4px 7px',
-              backgroundColor: '#c936311a',
-              borderRadius: 4,
-              color: '#c93631',
-              fontSize: 10,
-              ...theme.fontConfig.medium,
-            }}
-          >
-            FAILED
-          </span>
+            <Text
+              style={{ color: '#B27800', fontSize: 10, fontWeight: 'bold' }}
+            >
+              SKIPPED
+            </Text>
+          </View>
         );
       default:
-        return <>-</>;
+        return (
+          <View style={{}}>
+            <span>{status}</span>
+          </View>
+        );
     }
   };
   const onClickBack = () => {
     navigate(-1);
   };
+  const onDownload = () => {
+    getUploadedFileData({
+      uploadBatchId: batchId,
+      companyCode,
+    });
+  };
+
+  const createBulkOrder = () => {
+    updateRecordAPI({
+      uploadBatchId: batchId,
+      body: [],
+      params: {
+        isConfirmed: true,
+      },
+    });
+  };
+  useEffect(() => {
+    if (batchId) {
+      fetchRecordsAPI({
+        uploadBatchId: batchId,
+        params: {
+          entity: MasterEnum.CART_INBOUND,
+          pageNo,
+          pageSize: pageSize,
+        },
+      });
+    }
+  }, [pageNo, batchId, pageSize]);
+
+  useEffect(() => {
+    if (updateRecordAPIResponse?.isSuccess) {
+      navigate('/admin/orders', {
+        state: {
+          selectedTab: 3,
+        },
+      });
+    }
+  }, [updateRecordAPIResponse]);
 
   const getColumnData = () => {
-    return ordersData.map((item) => {
+    return fetchRecordsAPIResponse?.data?.records?.map((item, index) => {
+      const sNo = fetchRecordsAPIResponse?.data?.startRecord + index;
+      let skuCount = 0;
+      try {
+        skuCount = JSON.parse(item?.itemList)?.length;
+      } catch (error) {
+        console.log(error);
+      }
       return {
-        sNo: item.SNo,
-        orderedDate: item.OrderedDate,
+        sNo: sNo,
+        orderedDate: item?.orderDate || '-',
         orderNo: {
-          title: item?.OrderNo ?? '<Not Available>',
+          title: item?.refOrderNumber || '<Not Available>',
           isHyperLink: false,
           navigate: () => {},
         },
         customerName: {
-          companyName: item?.ContactPerson || item?.CustomerName || '-',
+          companyName: item?.CompanyName || item?.customerName || '-',
           profilePic: '',
-          name: item?.CustomerName || '-',
+          name: item?.customerName || '-',
           status: '',
           onClick: () => {},
           textOverflowLimit: 25,
         },
-        status: getStatusTag(ListErpUploadsStatus.COMPLETED),
-        skuCount: item.SKUCount,
-        netOrderValue: item.NetOrderValue,
-        orderSavings: item.OrderSavings,
-        tags: item.Tags,
+        skuCount: skuCount,
+        netOrderValue: '-',
+        tags: item?.tag ? (item?.tag === 'AM' ? 'Morning' : 'Evening') : '-',
       };
     });
   };
   return {
     onClickBack,
-    getStatusTag,
+    getTaskTag,
     pageNo,
     pageSize,
     onSetPageNo,
     onSetPageSize,
     columns,
     getColumnData,
+    fetchRecordsAPIResponse,
+    status,
+    fileName,
+    onDownload,
+    createBulkOrder,
+    updateRecordAPIResponse,
   };
 };

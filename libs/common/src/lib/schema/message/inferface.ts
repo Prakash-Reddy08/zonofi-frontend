@@ -1,5 +1,7 @@
 import { z } from 'zod';
 import {
+  actionSchema,
+  actionValueSchema,
   invoiceMessageSchema,
   mediaSchema,
   messageActionSchema,
@@ -29,6 +31,10 @@ export type MessageEnvelope = z.infer<typeof messageEnvelopeSchema>;
 export type MessagePayload = z.infer<typeof messagePayload>;
 
 export type MessageAction = z.infer<typeof messageActionSchema>;
+
+export type MessageActionValue = z.infer<typeof actionValueSchema>;
+
+export type ActionData = z.infer<typeof actionSchema>;
 
 export type MsgUsrData = z.infer<typeof userSchema>;
 

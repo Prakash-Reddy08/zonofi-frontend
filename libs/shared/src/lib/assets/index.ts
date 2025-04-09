@@ -148,6 +148,7 @@ import UnLockNewIcon from './svgs/UnlockIcon_new.svg';
 import WhatsAppDisableIcon from './svgs/WhatsApp_disabled.svg';
 import InviteIcon from './svgs/Invite.svg';
 import ReInviteIcon from './svgs/Re_Invite.svg';
+import InviteSentIcon from './svgs/Clock.svg';
 
 import ArrowRight from './svgs/arrow-right.svg';
 import ArrowLeft from './svgs/arrow-left.svg';
@@ -435,6 +436,16 @@ import UploadFileBlack from './svgs/upload-file-black.svg';
 import RefreshIcon from './svgs/Refresh.svg';
 import PaperPinBlack from './svgs/paper-pin-black.svg';
 import { ReactComponent as FilterIcon } from './svgs/filter.svg';
+import CloseIconNew from './svgs/closeIconNew.svg';
+import DiscountIconNew from './pngs/discount-icon.png';
+import FreeImage from './pngs/free_image.png';
+import FreeBadgeLottie from './lotties/free_badge_lottie.json';
+import OfferDiscountLottie from './lotties/offer_discount_lottie.json';
+
+export const SHARED_LOTTIES = {
+  FreeBadgeLottie,
+  OfferDiscountLottie,
+};
 
 export const SHARED_PNGS = {
   DefaultSize: DefaultSize,
@@ -456,6 +467,8 @@ export const SHARED_PNGS = {
   CampaignDefaultTemplateVideo,
   CampaignDefaultTemplateVideoDefault,
   UploadOrder,
+  DiscountIconNew,
+  FreeImage,
 };
 
 export const SHARED_SVGS = {
@@ -732,6 +745,7 @@ export const SHARED_SVGS = {
   UnLockNewIcon,
   InviteIcon,
   ReInviteIcon,
+  InviteSentIcon,
   WhatsAppDisableIcon,
   ArrowRight,
   ArrowLeft,
@@ -869,4 +883,5 @@ export const SHARED_SVGS = {
   RefreshIcon,
   PaperPinBlack,
   FilterIcon,
+  CloseIconNew,
 };

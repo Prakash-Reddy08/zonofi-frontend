@@ -1,12 +1,15 @@
 import React, { forwardRef, useMemo } from 'react';
 import '../threads-spotlight-search-style.scss';
 import { Avatar } from '../../avatar/avatar';
-import { SearchCustomerItem } from '@zonofi/seller-rtk-store';
+import {
+  CustomerThreadItem,
+  SearchCustomerItem,
+} from '@zonofi/seller-rtk-store';
 
 interface ThreadsSpotlightSearchDropdownItemProps {
   index: number;
   isFocusedItem: boolean;
-  item: SearchCustomerItem;
+  item: CustomerThreadItem;
   handleMouseEnter: (index: number) => void;
   handleMouseHoverBtn: (index: number) => void;
   focusedBtnIndex: number;
@@ -99,10 +102,7 @@ export const ThreadsSpotlightSearchDropdownItem = forwardRef<
                 style={{ color: '#8C8C8C' }}
               >
                 {phoneNumber(item.phone)}
-                {item.firstName && `・${item.firstName} ${item.lastName}`}
-                {item.spaceName &&
-                  `・
-                {item.spaceName}`}
+                {item.name && `・${item.name}`}
               </span>
             </div>
           </div>

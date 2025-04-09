@@ -25,9 +25,11 @@ import {
 } from '@zonofi/seller-rtk-store';
 import {
   CartCountButton,
+  colors,
   ConversationModalGroup,
   ConversationModalRef,
   InviteUserType,
+  ScreenWrapper,
   Strings,
   UploadActionType,
   ZONOAPPROUTES,
@@ -401,7 +403,9 @@ export const ConversationScreen: React.FC<
   }, [getCart]);
 
   return (
-    <>
+    <ScreenWrapper
+      containerStyle={{ backgroundColor: colors['lightTheme'].background }}
+    >
       <Conversation
         onGoBack={onGoBack}
         onOpenDetails={() => {
@@ -423,6 +427,6 @@ export const ConversationScreen: React.FC<
         envelope={envelope as MessageEnvelope}
         onIssueThreadCreateSuccess={onIssueThreadCreateSuccess}
       />
-    </>
+    </ScreenWrapper>
   );
 };

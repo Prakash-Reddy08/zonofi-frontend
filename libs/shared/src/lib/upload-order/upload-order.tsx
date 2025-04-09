@@ -1,57 +1,81 @@
 import React, { useState } from 'react';
 import './upload-order.scss';
-import { getDocumentAsync, SHARED_PNGS, SHARED_SVGS } from '@zonofi/shared';
+import { SHARED_PNGS, SHARED_SVGS } from '../assets';
 import { ZoButton } from '@zonofi/zo-components';
 import { dispatch, ErrorVariants, showToast } from '@zonofi/seller-rtk-store';
+import { getDocumentAsync } from '../helpers';
 
 interface CloudUploadProps {
   onUpload: (file: File) => void;
   isUploading: boolean;
 }
-
+const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5MB
+const allowedExtensions = [
+  'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+  'application/vnd.ms-excel',
+  'text/csv',
+];
 export const UploadOrder: React.FC<CloudUploadProps> = ({
   onUpload,
   isUploading,
 }) => {
   const [uploadedFile, setUploadedFile] = useState<File>();
+  const [isDragOver, setIsDragOver] = useState(false);
 
   const handleUpload = () => {
     if (uploadedFile && onUpload) {
       onUpload(uploadedFile);
     }
   };
-  const openFileSelector = () => {
-    const allowedExtensions = [
-      'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-      'application/vnd.ms-excel',
-      'text/csv',
-    ];
-    const fileTypesAllowed = {
-      // type: '.xlsx, .csv',
-      type: allowedExtensions?.join(','),
-      multiple: false,
-    };
 
-    getDocumentAsync(fileTypesAllowed)
-      .then((result) => {
-        if (
-          allowedExtensions?.includes(result?.output?.[0]?.file?.type || '')
-        ) {
-          setUploadedFile(result?.output[0]?.file);
-        } else {
-          dispatch(
-            showToast({
-              canDisplay: true,
-              message: 'Invalid file uploaded',
-              responseStatus: 'Upload failed!',
-              type: ErrorVariants.DANGER,
-            })
-          );
-        }
+  const openFileSelector = () => {
+    getDocumentAsync({
+      type: allowedExtensions.join(','),
+      multiple: false,
+      maxFileSize: MAX_FILE_SIZE,
+    })
+      .then(handleFileResult)
+      .catch(console.log);
+  };
+
+  const handleFileResult = (result: any) => {
+    const file = result?.output?.[0]?.file;
+
+    if (!file) return;
+
+    if (file.size > MAX_FILE_SIZE) {
+      showErrorToast(`File exceeds the maximum size of 5MB`);
+      return;
+    }
+
+    if (!allowedExtensions.includes(file.type)) {
+      showErrorToast(`Invalid file type uploaded`);
+      return;
+    }
+
+    setUploadedFile(file);
+  };
+
+  const showErrorToast = (msg: string) => {
+    dispatch(
+      showToast({
+        canDisplay: true,
+        message: msg,
+        responseStatus: 'Upload failed!',
+        type: ErrorVariants.DANGER,
       })
-      .catch((err) => {
-        console.log('err: ', err);
-      });
+    );
+  };
+
+  const handleDrop = (e: React.DragEvent<HTMLDivElement>) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setIsDragOver(false);
+
+    const file = e.dataTransfer.files?.[0];
+    if (!file) return;
+
+    handleFileResult({ output: [{ file }] });
   };
 
   return (
@@ -61,7 +85,15 @@ export const UploadOrder: React.FC<CloudUploadProps> = ({
           <img src={SHARED_PNGS.UploadOrder} alt="" />
         </div>
       </div>
-      <div className="drop-area">
+      <div
+        className={`drop-area ${isDragOver ? 'drag-over' : ''}`}
+        onDragOver={(e) => {
+          e.preventDefault();
+          setIsDragOver(true);
+        }}
+        onDragLeave={() => setIsDragOver(false)}
+        onDrop={handleDrop}
+      >
         {!uploadedFile && (
           <div className="drop-content">
             <img src={SHARED_SVGS.UploadFileBlack} alt="" />
@@ -73,7 +105,7 @@ export const UploadOrder: React.FC<CloudUploadProps> = ({
                 </span>
               </p>
               <p className="file-info primary-font-regular">
-                file of maximum 5MB Size
+                CSV or XLSX file of maximum 5MB Size
               </p>
             </div>
           </div>

@@ -34,6 +34,10 @@ export const UploadOrderFlow = () => {
     setPageSize,
     fetchRecordsAPIResponse,
     ordersColumn,
+    getOrderListData,
+    createBulkOrder,
+    updateRecordAPIResponse,
+    erpBatchDetailsAPIResponse,
   } = useUploadOrderFlow();
   return (
     <div className="upload-order-flow">
@@ -77,17 +81,22 @@ export const UploadOrderFlow = () => {
             />
           )
         ) : activeStep === 'Customer Product Mapping' ? (
-          <ErpOrderCustomersList
-            pageNo={pageNo}
-            setPageNo={setPageNo}
-            pageSize={pageSize}
-            onSelectPage={setPageSize}
-            columns={ordersColumn}
-            fetchRecordsAPIResponse={fetchRecordsAPIResponse}
-            getCustomersListData={() => {
-              return [];
-            }}
-          />
+          fetchRecordsAPIResponse?.isLoading ||
+          erpBatchDetailsAPIResponse?.isLoading ? (
+            <TableSkeleton columnCount={5} />
+          ) : (
+            <ErpOrderCustomersList
+              pageNo={pageNo}
+              setPageNo={setPageNo}
+              pageSize={pageSize}
+              onSelectPage={setPageSize}
+              columns={ordersColumn}
+              fetchRecordsAPIResponse={fetchRecordsAPIResponse}
+              getCustomersListData={getOrderListData}
+              onClick={createBulkOrder}
+              updateRecordAPIResponse={updateRecordAPIResponse}
+            />
+          )
         ) : null}
       </div>
     </div>

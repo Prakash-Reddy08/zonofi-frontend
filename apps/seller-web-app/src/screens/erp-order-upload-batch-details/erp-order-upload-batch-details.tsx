@@ -1,19 +1,24 @@
 import React from 'react';
 import { useErpOrderUploadBatchDetails } from './hooks/useErpOrderUploadBatchDetails';
-import { SHARED_SVGS } from '@zonofi/shared';
+import { SHARED_SVGS, TableSkeleton } from '@zonofi/shared';
 import './erp-order-upload-batch-details.scss';
-import { ListErpUploadsStatus } from '@zonofi/seller-rtk-store';
+import { BulkImportStatus } from '@zonofi/seller-rtk-store';
 import { ErpOrderUploadBatchTable } from './erp-order-upload-batch-table';
 export const ErpOrderUploadBatchDetails: React.FC = () => {
   const {
     onClickBack,
-    getStatusTag,
+    getTaskTag,
     onSetPageSize,
     onSetPageNo,
     pageNo,
     pageSize,
     columns,
     getColumnData,
+    fetchRecordsAPIResponse,
+    status,
+    fileName,
+    createBulkOrder,
+    updateRecordAPIResponse,
   } = useErpOrderUploadBatchDetails();
   return (
     <div className="erp-order-upload-batch-details">
@@ -24,24 +29,33 @@ export const ErpOrderUploadBatchDetails: React.FC = () => {
         >
           <img src={SHARED_SVGS.LeftArrow} alt="" />
           <div className="order-details">
-            <div>Orderdata.csv</div>
+            <div>{fileName}</div>
           </div>
-          {getStatusTag(ListErpUploadsStatus.COMPLETED)}
+          {getTaskTag(status as BulkImportStatus)}
         </div>
         <div className="erp-order-upload-navigation-header-right primary-font-semibold">
           <img src={SHARED_SVGS.DownloadBlue} alt="" /> Download
         </div>
       </div>
       <div className="erp-order-upload-details">
-        <ErpOrderUploadBatchTable
-          response={{ data: { startRecord: 0, endRecord: 0, totalRecords: 0 } }}
-          onSetPageNo={onSetPageNo}
-          onSetPageSize={onSetPageSize}
-          pageSize={pageSize}
-          columns={columns}
-          pageNo={pageNo}
-          getColumnData={getColumnData}
-        />
+        {fetchRecordsAPIResponse.isLoading ? (
+          <div style={{ flex: 1, display: 'flex' }}>
+            <TableSkeleton columnCount={5} />
+          </div>
+        ) : (
+          <ErpOrderUploadBatchTable
+            response={fetchRecordsAPIResponse}
+            onSetPageNo={onSetPageNo}
+            onSetPageSize={onSetPageSize}
+            pageSize={pageSize}
+            columns={columns}
+            pageNo={pageNo}
+            getColumnData={getColumnData}
+            createBulkOrder={createBulkOrder}
+            updateRecordAPIResponse={updateRecordAPIResponse}
+            status={status}
+          />
+        )}
       </div>
     </div>
   );
