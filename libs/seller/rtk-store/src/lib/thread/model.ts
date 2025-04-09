@@ -90,16 +90,16 @@ interface Customer {
   languageCode: string;
 }
 export interface SearchCustomerItem {
-  channel_channelSubType: null;
-  inviteId: string;
+  channelSubType: null;
+  id: string;
   phone: string;
-  channelId: string | null;
+  customerId: string | null;
   channelName: string | null;
   createdAt: string;
-  firstName: null;
-  lastName: null;
+  name: string;
   distributorCode: string;
   companyName: string;
+  customer: Customer;
   spaceName: string;
 }
 
