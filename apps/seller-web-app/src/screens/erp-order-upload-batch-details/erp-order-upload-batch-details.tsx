@@ -2,12 +2,12 @@ import React from 'react';
 import { useErpOrderUploadBatchDetails } from './hooks/useErpOrderUploadBatchDetails';
 import { SHARED_SVGS, TableSkeleton } from '@zonofi/shared';
 import './erp-order-upload-batch-details.scss';
-import { ListErpUploadsStatus } from '@zonofi/seller-rtk-store';
+import { BulkImportStatus } from '@zonofi/seller-rtk-store';
 import { ErpOrderUploadBatchTable } from './erp-order-upload-batch-table';
 export const ErpOrderUploadBatchDetails: React.FC = () => {
   const {
     onClickBack,
-    getStatusTag,
+    getTaskTag,
     onSetPageSize,
     onSetPageNo,
     pageNo,
@@ -17,6 +17,8 @@ export const ErpOrderUploadBatchDetails: React.FC = () => {
     fetchRecordsAPIResponse,
     status,
     fileName,
+    createBulkOrder,
+    updateRecordAPIResponse,
   } = useErpOrderUploadBatchDetails();
   return (
     <div className="erp-order-upload-batch-details">
@@ -29,7 +31,7 @@ export const ErpOrderUploadBatchDetails: React.FC = () => {
           <div className="order-details">
             <div>{fileName}</div>
           </div>
-          {getStatusTag(status as ListErpUploadsStatus)}
+          {getTaskTag(status as BulkImportStatus)}
         </div>
         <div className="erp-order-upload-navigation-header-right primary-font-semibold">
           <img src={SHARED_SVGS.DownloadBlue} alt="" /> Download
@@ -49,6 +51,9 @@ export const ErpOrderUploadBatchDetails: React.FC = () => {
             columns={columns}
             pageNo={pageNo}
             getColumnData={getColumnData}
+            createBulkOrder={createBulkOrder}
+            updateRecordAPIResponse={updateRecordAPIResponse}
+            status={status}
           />
         )}
       </div>
