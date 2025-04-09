@@ -1,30 +1,24 @@
-import { useCallback, useRef, useEffect } from 'react';
 import { MessageActionValue, MessageEnvelope } from '@zonofi/common';
+import { useCallback, useEffect, useRef } from 'react';
 import { MessageTagData } from '../types';
+import {
+  getWorkspaceId,
+  store,
+  useAddMessageReactionMutation,
+} from '@zonofi/seller-rtk-store';
 
-interface TagAction {
-  uuid: string;
-  actionTimetoken: string;
-}
-
-interface UseTagManagementReturn {
-  getLastActionToken: (subTag: string) => string | undefined;
-  updateActionToken: (subTag: string, token: string) => void;
-  getLatestTokenFromTags: (
-    tags: Record<string, TagAction[]>,
-    subTag: string
-  ) => string | undefined;
-  findMatchingTagKey: (
-    tags: Record<string, TagAction[]>,
-    subTag: string
-  ) => string | undefined;
-}
-
-export const useTagManagement = (
-  envelope: MessageEnvelope
-): UseTagManagementReturn => {
+export const useManageTags = ({
+  envelope,
+  onSuccess,
+}: {
+  envelope: MessageEnvelope;
+  onSuccess: () => void;
+}) => {
+  const workspaceId = getWorkspaceId(store.getState());
+  const { channel, actions, timetoken, message } = envelope || {};
   const tokenHistory = useRef<Map<string, string>>(new Map());
   const lastProcessedEnvelope = useRef<string>(''); // Track last processed envelope
+  const [updateTag, updateTagResponse] = useAddMessageReactionMutation();
 
   const findMatchingTagKey = useCallback(
     (tags: MessageActionValue, subTag: string): string | undefined => {
@@ -59,10 +53,10 @@ export const useTagManagement = (
 
   // Update token history when envelope changes
   useEffect(() => {
-    if (!envelope?.actions?.tags) return;
+    if (!actions?.tags) return;
 
     // Create a unique identifier for this envelope state
-    const envelopeSignature = JSON.stringify(envelope.actions.tags);
+    const envelopeSignature = JSON.stringify(actions.tags);
 
     // Skip if we've already processed this exact envelope state
     if (envelopeSignature === lastProcessedEnvelope.current) return;
@@ -70,11 +64,11 @@ export const useTagManagement = (
     lastProcessedEnvelope.current = envelopeSignature;
 
     // Update tokens for all sub_tags in the envelope
-    Object.keys(envelope.actions.tags).forEach((tagKey) => {
+    Object.keys(actions.tags).forEach((tagKey) => {
       try {
         const parsed = JSON.parse(tagKey) as MessageTagData;
         const latestToken = getLatestTokenFromTags(
-          envelope.actions.tags,
+          actions.tags,
           parsed.sub_tag
         );
         if (latestToken) {
@@ -84,36 +78,61 @@ export const useTagManagement = (
         console.warn('Failed to parse tag key:', tagKey);
       }
     });
-  }, [envelope?.actions?.tags, getLatestTokenFromTags]);
+  }, [actions?.tags, getLatestTokenFromTags]);
 
   const getLastActionToken = useCallback(
     (subTag: string): string | undefined => {
       return (
         tokenHistory.current.get(subTag) ||
-        (envelope?.actions?.tags
-          ? getLatestTokenFromTags(envelope?.actions?.tags, subTag)
+        (actions?.tags
+          ? getLatestTokenFromTags(actions?.tags, subTag)
           : undefined)
       );
     },
-    [envelope?.actions?.tags, getLatestTokenFromTags]
+    [actions?.tags, getLatestTokenFromTags]
   );
 
   const updateActionToken = useCallback((subTag: string, token: string) => {
     tokenHistory.current.set(subTag, token);
   }, []);
 
-  // DEBUG: Log token history changes
-  useEffect(() => {
-    console.debug(
-      'Current token history:',
-      Object.fromEntries(tokenHistory.current)
-    );
-  }, [envelope]);
+  const handleTagUpdate = (selectedTag: MessageTagData | null) => {
+    if (!selectedTag?.tag || !selectedTag?.sub_tag) {
+      console.warn('Skipping API call: tag or sub_tag is missing.');
+      return;
+    }
 
-  return {
-    getLastActionToken,
-    updateActionToken,
-    getLatestTokenFromTags,
-    findMatchingTagKey,
+    // Get the last known token for this sub_tag
+    const lastToken = getLastActionToken(selectedTag.sub_tag);
+
+    updateTag({
+      body: {
+        channel,
+        messageTimetoken: timetoken,
+        type: 'tags',
+        value: `{"tag":"business","sub_tag":"${selectedTag.sub_tag}"}`,
+        messageId: message?._id,
+        waConfigId: message?.waConfigId || '',
+        actionTimeTokenForLastAction: lastToken,
+      },
+      params: {
+        sellerWorkspaceId: workspaceId,
+      },
+    }).then(() => {
+      // Only update our token history if the API call succeeds
+      if (lastToken) {
+        updateActionToken(selectedTag.sub_tag, lastToken);
+      }
+    });
+
+    onSuccess();
   };
+
+  useEffect(() => {
+    if (updateTagResponse?.isSuccess) {
+      onSuccess();
+    }
+  }, [updateTagResponse?.isSuccess]);
+
+  return { handleTagUpdate, isTagLoading: updateTagResponse?.isLoading };
 };

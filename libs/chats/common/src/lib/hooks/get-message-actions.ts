@@ -169,13 +169,17 @@ export const useGetMessageActionsMap = (envelope: MessageEnvelope) => {
       icon: 'Tag',
       condition: hasTags && !isOwn,
       onPress: () => {
-        dispatch(
-          updateChatActionDrawer({
-            open: true,
-            type: ChatActionType.TAG_MANAGEMENT,
-            msgEnvolope: envelope,
-          })
-        );
+        if (isWeb()) {
+          dispatch(
+            updateChatActionDrawer({
+              open: true,
+              type: ChatActionType.TAG_MANAGEMENT,
+              msgEnvolope: envelope,
+            })
+          );
+        } else {
+          dispatch(updateSelectedMessage({ action: 'modify_tags', envelope }));
+        }
       },
     },
     issue: {

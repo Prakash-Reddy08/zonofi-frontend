@@ -359,6 +359,9 @@ export const ConversationScreen: React.FC<
       case 'download_invoice':
         ref?.current?.onDownloadInvoice();
         break;
+      case 'modify_tags':
+        ref?.current?.onModifyTags();
+        break;
       default:
         break;
     }

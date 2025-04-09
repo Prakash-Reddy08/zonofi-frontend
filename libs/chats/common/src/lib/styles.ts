@@ -52,6 +52,11 @@ export const chatStyles = StyleSheet.create({
     fontSize: 16,
     color: theme.text.primary,
   },
+  fontRegular18Primary: {
+    ...theme.fontConfig.regular,
+    fontSize: 18,
+    color: theme.text.primary,
+  },
   fontRegular16Secondary: {
     ...theme.fontConfig.regular,
     fontSize: 16,
