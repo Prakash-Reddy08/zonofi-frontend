@@ -317,7 +317,11 @@ export const useUploadOrderFlow = () => {
       } else {
         // setSteps((prev) => [...prev, 'Customer Product Mapping']);
         // setActiveStep('Customer Product Mapping');
-        navigate('/admin/orders');
+        navigate('/admin/orders', {
+          state: {
+            selectedTab: 3,
+          },
+        });
       }
     }
   }, [uploadFileResponse]);
