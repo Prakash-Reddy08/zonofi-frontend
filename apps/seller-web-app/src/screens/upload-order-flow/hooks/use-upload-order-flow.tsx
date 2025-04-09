@@ -288,7 +288,11 @@ export const useUploadOrderFlow = () => {
   }, [updateColumnMappingAPIResponse]);
   useEffect(() => {
     if (updateRecordAPIResponse.isSuccess) {
-      navigate('/admin/orders');
+      navigate('/admin/orders', {
+        state: {
+          selectedTab: 3,
+        },
+      });
     }
   }, [updateRecordAPIResponse]);
   useEffect(() => {
