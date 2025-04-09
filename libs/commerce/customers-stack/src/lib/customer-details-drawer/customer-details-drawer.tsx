@@ -47,6 +47,7 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
   const [customerDetails, setCustomerDetails] = useState<any>({});
   const workspaceId = useAppSelector(getWorkspaceId);
   const [selectedTab, setSelectedTab] = useState(0);
+  const [openDrawer, setOpenDrawer] = useState(false)
 
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const salesView = selectedPrincipal?.type === 'S';
@@ -56,6 +57,24 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
   const [isHovered, setIsHovered] = useState(false);
 
   const [getCustomerDetails] = useLazySearchCustomerQuery();
+
+
+  useEffect(() => {
+    (window as any).closeCustomerDetailsDrawer = () => {
+      setOpenDrawer(false);
+    };
+    return () => {
+      delete (window as any).closeCustomerDetailsDrawer;
+    };
+  }, []);
+
+
+  useEffect(() => {
+    if (open) {
+      setOpenDrawer(open)
+    }
+
+  },[open])
 
   const tabs = [
     {
@@ -220,11 +239,11 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
   };
 
   return (
-    <Modal visible={open} transparent animationType="fade">
+    <Modal visible={openDrawer} transparent animationType="fade">
       <Drawer
-        open={open}
+        open={openDrawer}
         onClose={() => {
-          closeDrawer();
+          setOpenDrawer(false);
           setCustomerDetails({});
         }}
         direction="right"
@@ -327,25 +346,27 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
                 </View>
                 {/* <Text>{renderStatus(customerDetails.status)}</Text> */}
               </View>
-              {isHovered ? (
-                <img
-                  src={SVGS.HoverActive}
-                  onMouseLeave={handlePressOut}
-                  onClick={() => closeDrawer()}
-                  style={{
-                    cursor: 'pointer',
-                  }}
-                />
-              ) : (
-                <img
-                  src={SVGS.Default}
-                  onMouseEnter={handlePressIn}
-                  onClick={() => closeDrawer()}
-                  style={{
-                    cursor: 'pointer',
-                  }}
-                />
-              )}
+              <div className="customer-details-drawer-close-icon">
+                {isHovered ? (
+                  <img
+                    src={SVGS.HoverActive}
+                    onMouseLeave={handlePressOut}
+                    onClick={() => setOpenDrawer(false)}
+                    style={{
+                      cursor: 'pointer',
+                    }}
+                  />
+                ) : (
+                  <img
+                    src={SVGS.Default}
+                    onMouseEnter={handlePressIn}
+                    onClick={() => setOpenDrawer(false)}
+                    style={{
+                      cursor: 'pointer',
+                    }}
+                  />
+                )}
+              </div>
             </View>
             <TabNavigator
               TabList={salesView ? tabs : tabs.slice(0, 2)}

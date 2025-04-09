@@ -802,6 +802,7 @@ export interface ListOrderRequest {
       importSource?: string;
       tagIds?: any[];
       sourceFilter?: string;
+      usertype?: string;
     };
     searchKeyword?: string;
     includeProductInfo?: boolean;
@@ -2137,6 +2138,9 @@ export interface OrderFilterResponse {
     campaign: string;
     sales: string;
     [key: string]: string; // allows extra properties of string type
+  };
+  userType: {
+    [key: string]: string;
   };
 }
 

@@ -124,7 +124,7 @@ export const PrincipalOrderScreen: React.FC = () => {
 
   const startDate = moment(defaultInitialDates.startDate).format().toString();
   const endDate = moment(defaultInitialDates.endDate).format().toString();
-
+  console.log('pageState', location?.state);
   const handleNavigateOrder = (
     orderId: number,
     customerId?: string,
@@ -232,8 +232,8 @@ export const PrincipalOrderScreen: React.FC = () => {
           tagIds: getSelectedIds(ListInputItemOptions.Ztag)?.map((tagId) =>
             Number(tagId)
           ),
-          sourceFilter: getSelectedIds(ListInputItemOptions.sourceFilter)?.[0] ?? '',
-
+          sourceFilter:
+            getSelectedIds(ListInputItemOptions.sourceFilter)?.[0] ?? '',
         },
         skip: pageNo,
       },
@@ -283,6 +283,8 @@ export const PrincipalOrderScreen: React.FC = () => {
           tagIds: getSelectedIds(ListInputItemOptions.Ztag)?.map((tagId) =>
             Number(tagId)
           ),
+          sourceFilter:
+            getSelectedIds(ListInputItemOptions.sourceFilter)?.[0] ?? '',
         },
         skip: pageNo,
       },
@@ -332,8 +334,8 @@ export const PrincipalOrderScreen: React.FC = () => {
           tagIds: getSelectedIds(ListInputItemOptions.Ztag)?.map((tagId) =>
             Number(tagId)
           ),
-          sourceFilter: getSelectedIds(ListInputItemOptions.sourceFilter)?.[0] ?? '',
-
+          sourceFilter:
+            getSelectedIds(ListInputItemOptions.sourceFilter)?.[0] ?? '',
         },
         skip: pageNo,
       },
@@ -349,7 +351,7 @@ export const PrincipalOrderScreen: React.FC = () => {
     }
   };
 
-  const getErpUploads = () => {
+  const getBulkUploads = () => {
     getBulkImports({
       companyCode: companyCode,
       pageNo: pageNo,
@@ -451,7 +453,7 @@ export const PrincipalOrderScreen: React.FC = () => {
       getDraftOrders();
       // fetchPoList();
     } else if (selectedTab === 3) {
-      getErpUploads();
+      getBulkUploads();
     }
   }, [
     selectedTab,
@@ -564,6 +566,19 @@ export const PrincipalOrderScreen: React.FC = () => {
   const isUserPermittedToCreateOrder = useGetIsUserPermitted(
     CUSTOMER_COMMERCE_APP_ROUTES.MANUAL_ORDER.permissions
   );
+  const ReloadBtn = () => {
+    return (
+      <div className="erp-refresh-btn">
+        <span
+          style={theme.fontConfig.semiBold}
+          className="erp-refresh-text"
+          onClick={getBulkUploads}
+        >
+          Refresh
+        </span>
+      </div>
+    );
+  };
 
   return (
     <View style={{ padding: 8, paddingTop: 0, height: '100%' }}>
@@ -667,6 +682,7 @@ export const PrincipalOrderScreen: React.FC = () => {
             extraJSXElements={
               isUserPermittedToCreateOrder
                 ? [
+                    ...(selectedTab === 3 ? [<ReloadBtn />] : []),
                     <CreateOrderDropdown
                       setHandleCheckBox={setHandleCheckBox}
                       showCheckbox={handleCheckBox}
@@ -678,7 +694,7 @@ export const PrincipalOrderScreen: React.FC = () => {
           {selectedTab !== 3 && <AppliedSmartFilterView />}
         </View>
         <View style={{ zIndex: -1, flex: 1 }}>
-          {response?.isLoading || importsResponse?.isLoading ? (
+          {response?.isLoading || importsResponse?.isFetching ? (
             <TableSkeleton columnCount={5} />
           ) : !_.isEmpty(response?.data?.order) ? (
             <OrdersList

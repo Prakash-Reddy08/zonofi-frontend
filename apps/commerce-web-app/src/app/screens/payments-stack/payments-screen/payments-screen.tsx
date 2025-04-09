@@ -218,7 +218,7 @@ export const PaymentsScreen: React.FC = () => {
     );
 
     const SelecteddocType = appliedSiftFilters?.paymentType;
-    const docType = (SelecteddocType || []).map(
+    const doctype = (SelecteddocType || []).map(
       (mode: string) =>
         PaymentTransactionDoctype[
           mode as keyof typeof PaymentTransactionDoctype
@@ -241,7 +241,7 @@ export const PaymentsScreen: React.FC = () => {
       sellerWorkspaceId: selectedPrincipal.sellerId,
       ...(status ? { status } : []),
       ...(paymentMode ? { paymentMode } : []),
-      ...(docType ? { docType } : []),
+      ...(doctype ? { doctype } : []),
       includeSettlement: true,
     };
     if (action === 'fetch') {

@@ -283,12 +283,21 @@ export const useUploadOrderFlow = () => {
   };
   useEffect(() => {
     if (updateColumnMappingAPIResponse.isSuccess) {
-      setActiveStep('Customer Product Mapping');
+      //   setActiveStep('Customer Product Mapping');
+      navigate('/admin/orders', {
+        state: {
+          selectedTab: 3,
+        },
+      });
     }
   }, [updateColumnMappingAPIResponse]);
   useEffect(() => {
     if (updateRecordAPIResponse.isSuccess) {
-      navigate('/admin/orders');
+      navigate('/admin/orders', {
+        state: {
+          selectedTab: 3,
+        },
+      });
     }
   }, [updateRecordAPIResponse]);
   useEffect(() => {
@@ -313,7 +322,11 @@ export const useUploadOrderFlow = () => {
       } else {
         // setSteps((prev) => [...prev, 'Customer Product Mapping']);
         // setActiveStep('Customer Product Mapping');
-        navigate('/admin/orders');
+        navigate('/admin/orders', {
+          state: {
+            selectedTab: 3,
+          },
+        });
       }
     }
   }, [uploadFileResponse]);
