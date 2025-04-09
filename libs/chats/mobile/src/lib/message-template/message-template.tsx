@@ -19,13 +19,14 @@ import { conversationStyles } from '../styles';
 import { ImageView } from './image-view';
 import { DocumentView } from './document-view';
 import { ReplyView } from './reply-view';
-import { MessageTag } from './message-tag';
+import { MessageLabel } from './message-label';
 import { MessageBody } from './message-body';
 import { isUndefined } from 'lodash';
 import { Divider } from 'react-native-paper';
 import { Banner } from './banner';
 import { TrackEventType } from '@zonofi/seller-rtk-store';
 import { TouchableEvent } from '../touchable-event';
+import { MessageTag } from '../message-tags';
 
 interface MessageTemplateNativeProps extends MessageTemplateProps {
   onLongPress: () => void;
@@ -46,19 +47,19 @@ const MessageTemplateView: React.FC<MessageTemplateNativeProps> = ({
     variant,
     userName,
     userNameColor,
-    seen,
-    delivered,
     msgTime,
     buttons,
     template,
     isForwarded,
     connectedThread,
     repliedForMessage,
-    tag,
+    label,
     actionButton,
     bannerData,
     failedToSend,
     waConfigName,
+    tagValue,
+    subTagValue,
   } = useGetMessageData(envelope);
 
   const { messageCount, getMessageCount } = useGetTotalMessageCount();
@@ -85,13 +86,25 @@ const MessageTemplateView: React.FC<MessageTemplateNativeProps> = ({
             ? msgTheme.background.failure
             : msgTheme.background[variant],
         },
+        variant === 'receiver'
+          ? { borderBottomLeftRadius: 0 }
+          : { borderBottomRightRadius: 0 },
       ]}
     >
       <View style={styles.subContainer}>
         {variant === 'receiver' && (
-          <Text style={[chatStyles.fontSemiBold12, { color: userNameColor }]}>
-            {userName}
-          </Text>
+          <View style={[conversationStyles.flexRowAlCenter]}>
+            <Text style={[chatStyles.fontSemiBold12, { color: userNameColor }]}>
+              {userName}
+            </Text>
+            {tagValue && (
+              <>
+                <Text style={[chatStyles.fontRegular12Secondary]}>{' | '}</Text>
+                <MessageTag displayName={tagValue} />
+                {subTagValue && <MessageTag displayName={subTagValue} />}
+              </>
+            )}
+          </View>
         )}
         {isForwarded && (
           <View style={[conversationStyles.flexRowAlCenter]}>
@@ -109,7 +122,7 @@ const MessageTemplateView: React.FC<MessageTemplateNativeProps> = ({
         {repliedForMessage && (
           <ReplyView envelope={repliedForMessage} scrollToItem={scrollToItem} />
         )}
-        <MessageTag text={tag} />
+        <MessageLabel text={label} />
         <View style={{ paddingVertical: 4 }}>{renderedComponents}</View>
         {actionButton && (
           <TouchableOpacity
@@ -160,39 +173,28 @@ const MessageTemplateView: React.FC<MessageTemplateNativeProps> = ({
             </Text>
           </View>
         )}
-        <View style={[conversationStyles.flexRowAlCenter]}>
-          {/* {variant === 'sender' && (
-            <>
-              <ChatSVGS.Eye
-                // @ts-ignore
-                height={6}
-                width={12}
-                color={theme.text.secondary}
-              />
-              <Text style={[chatStyles.fontRegular10Secondary]}>
-                {`${seen}/${delivered}`}
-              </Text>
-              <Icon
-                name="dot-single"
-                type="entypo"
-                size={12}
-                color={theme.text.secondary}
-              />
-            </>
-          )} */}
-          <Text style={[chatStyles.fontRegular10Secondary]}>{msgTime}</Text>
-          {variant === 'receiver' && (
-            <Text style={[chatStyles.fontRegular10Secondary]}>
-              {' | '}
-              <Icon
-                type="feather"
-                name="arrow-down-right"
-                color={theme.text.secondary}
-                size={14}
-              />
-              {waConfigName}
-            </Text>
-          )}
+        <View style={[conversationStyles.flexRowAlCenterJcEnd]}>
+          <Text
+            style={[chatStyles.fontRegular10Secondary, styles.waConfigName]}
+            numberOfLines={1}
+            ellipsizeMode="tail"
+          >
+            {variant === 'receiver' && waConfigName && (
+              <>
+                <Icon
+                  type="feather"
+                  name="arrow-down-right"
+                  color={theme.text.secondary}
+                  size={12}
+                />
+                {waConfigName}
+              </>
+            )}
+          </Text>
+          <Text style={[chatStyles.fontRegular10Secondary]}>
+            {variant === 'receiver' && waConfigName && ' | '}
+            {msgTime}
+          </Text>
         </View>
         {buttons.map(
           ({
@@ -337,6 +339,11 @@ export const styles = StyleSheet.create({
     borderRadius: 12,
     maxWidth: 250,
     gap: 4,
+    shadowColor: colors.black,
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.12,
+    shadowRadius: 1,
+    elevation: 1, // For Android
   },
   subContainer: {
     padding: 8,
@@ -389,6 +396,7 @@ export const styles = StyleSheet.create({
     paddingVertical: 4,
     gap: 4,
   },
+  waConfigName: { flexWrap: 'wrap', flexShrink: 1 },
 });
 
 export const MessageTemplate = React.memo(MessageTemplateView);

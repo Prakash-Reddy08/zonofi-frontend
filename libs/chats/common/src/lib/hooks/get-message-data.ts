@@ -44,8 +44,14 @@ import {
 import { useGetMessageActionsMap } from './get-message-actions';
 import { MessageActionKeys, MessageVariant, ReactionList } from '../components';
 import { useGetCurrentChannelData } from './get-current-channel-data';
-import { useEffect, useRef } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import { TemplateKeys, ThreadInfo } from '../types';
+
+interface TextActionButtons {
+  text: string;
+  onPress: () => void;
+  color: 'default' | 'green';
+}
 
 const getMessageVariant = (
   uuid: string,
@@ -126,50 +132,6 @@ const processReactions = (reaction: MessageActionValue): ReactionList[] => {
   return Array.from(reactionMap, ([emoji, count]) => ({ emoji, count }));
 };
 
-interface TextActionButtons {
-  text: string;
-  onPress: () => void;
-  color: 'default' | 'green';
-}
-
-export enum OrderSubTag {
-  CREATE_ORDER = 'create_order',
-  MODIFY_ORDER = 'modify_order',
-  CANCEL_ORDER = 'cancel_order',
-  ORDER_ENQUIRY = 'order_enquiry',
-  PRODUCT_ENQUIRY = 'product_enquiry',
-  DELIVERY_ENQUIRY = 'delivery_enquiry',
-  RETURN = 'return',
-  STOCK_UPDATE = 'stock_update',
-  NEGOTIATION = 'negotiation',
-  DISCOUNT = 'discount',
-}
-
-export enum SupportSubTag {
-  ISSUE = 'issue',
-  SUPPORT_REQUEST = 'support_request',
-  QUERY = 'query',
-}
-
-export enum PaymentSubTag {
-  PAYMENT = 'payment',
-  INVOICE = 'invoice',
-  LEDGER = 'ledger',
-  CREDIT_NOTE = 'credit_note',
-  REFUND = 'refund',
-}
-
-export interface MessageTagKeyProps {
-  tag: 'business' | 'personal' | 'urgent' | null | '';
-  sub_tag:
-    | OrderSubTag
-    | PaymentSubTag
-    | SupportSubTag
-    | 'unknown'
-    | 'null'
-    | '';
-}
-
 const MSG_ACTIONS_QUICK: MessageActionKeys[] = ['reply', 'forward'];
 
 export const useGetMessageData = (envelope: MessageEnvelope) => {
@@ -222,6 +184,24 @@ export const useGetMessageData = (envelope: MessageEnvelope) => {
     )
     .map(([_, v]) => v);
 
+  const tagValue = useMemo(
+    () =>
+      messageTag?.tag && messageTag?.tag !== 'personal'
+        ? messageTag?.tag
+        : undefined,
+    [messageTag?.tag]
+  );
+
+  const subTagValue = useMemo(
+    () =>
+      messageTag?.sub_tag &&
+      messageTag?.sub_tag !== 'unknown' &&
+      messageTag?.sub_tag !== 'null'
+        ? messageTag?.sub_tag
+        : undefined,
+    [messageTag?.sub_tag]
+  );
+
   const {
     id: userId = '',
     fName,
@@ -267,18 +247,18 @@ export const useGetMessageData = (envelope: MessageEnvelope) => {
     ? 'receiver'
     : getMessageVariant(sId || uuid || publisher, channel);
 
-  let tag = '';
+  let label = '';
 
   if (
     type === MessageType.ORDER &&
     (data as OrderMessage)?.userType === 'Sales'
   ) {
-    tag = `Order Created By ${userName} - Sales Rep`;
+    label = `Order Created By ${userName} - Sales Rep`;
   } else if (
     type === MessageType.PAYMENT &&
     (data as PaymentMessage)?.userType === 'Sales'
   ) {
-    tag = `Payment Collected By ${userName} - Sales Rep`;
+    label = `Payment Collected By ${userName} - Sales Rep`;
   }
 
   const onButtonPress = (type: string) => {
@@ -426,7 +406,7 @@ export const useGetMessageData = (envelope: MessageEnvelope) => {
     msgId,
     repliedForMessage,
     repliedForMessageData,
-    tag,
+    label,
     actionButton: isWhatsapp
       ? TextActions?.[acceptCustomer ? 'acceptCustomer' : type]
       : undefined,
@@ -436,6 +416,8 @@ export const useGetMessageData = (envelope: MessageEnvelope) => {
     timetoken: String(timetoken),
     bannerData,
     messageTag,
+    tagValue,
+    subTagValue,
     waConfigName,
     waGroup,
     waConfig,
