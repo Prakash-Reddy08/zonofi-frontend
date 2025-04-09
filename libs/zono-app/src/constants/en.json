@@ -1298,5 +1298,6 @@
   "SURE_DELETE_ATTACHMENT": "Are you sure you want delete the\nAttachment?",
   "CONFIRM": "Confirm",
   "VIEW_IMAGE": "View Image",
-  "ATTACHMENT_DELETED": "Attachment Deleted Successfully"
+  "ATTACHMENT_DELETED": "Attachment Deleted Successfully",
+  "FAILED_TO_UPLOAD": "Failed to upload file(s)"
 }

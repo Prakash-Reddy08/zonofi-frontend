@@ -15,6 +15,7 @@ import { Strings, ZONOAPPROUTES } from '../../../constants';
 import { convertToUTC, sanitizeValue } from '../../../helpers';
 import {
   MediaFileState,
+  MediaState,
   PaymentDataState,
   PaymentDetailsState,
   PaymentModeType,
@@ -23,6 +24,7 @@ import { UploadToS3 } from '@zonofi/common';
 import { useNavigation } from '@react-navigation/native';
 
 interface UseUploadPaymentProps {
+  mediaState: MediaState;
   paymentDetails: PaymentDetailsState;
   paymentState: PaymentDataState;
   mediaFileState: MediaFileState;
@@ -30,6 +32,7 @@ interface UseUploadPaymentProps {
 }
 
 export const useUploadPayment = ({
+  mediaState,
   paymentDetails,
   paymentState,
   mediaFileState,
@@ -51,7 +54,7 @@ export const useUploadPayment = ({
       createPaymentTransactionResponse.isSuccess &&
       createPaymentTransactionResponse.data
     ) {
-      if (mediaFileState?.selectedFile) {
+      if (mediaFileState?.selectedFile && mediaState.files.length > 0) {
         uploadPaymentDocuments(createPaymentTransactionResponse.data?.inviteId);
       } else {
         //@ts-ignore
@@ -72,31 +75,51 @@ export const useUploadPayment = ({
         })
       );
     }
-  }, [createPaymentTransactionResponse, mediaFileState?.selectedFile]);
+  }, [
+    createPaymentTransactionResponse,
+    mediaFileState?.selectedFile,
+    mediaState.files,
+  ]);
 
   const uploadPaymentDocuments = async (inviteId: string) => {
-    const payload = {
-      workspaceId: workspaceId,
-      documentType: 'payment',
-      entityId: inviteId,
-      mimeType: 'image/jpeg',
-      subType: 'transactions',
-    };
-    const response = await uploadDocument(payload).unwrap();
-    if (response?.presignedUrl) {
-      const presignedUrl = response.presignedUrl;
+    let errorOccured = false;
 
-      await UploadToS3(presignedUrl, {
-        uri: String(mediaFileState?.selectedFile?.path),
-        type: mediaFileState?.selectedFile?.mime || 'image/jpeg',
-      })
-        .then(() => {
-          //@ts-ignore
-          navigation.navigate(ZONOAPPROUTES.CONVERSATION_SCREEN);
-        })
-        .finally(() => {
-          setPaymentState((prev) => ({ ...prev, uploadPaymentLoader: false }));
+    try {
+      const uploadPromises = mediaState.files.map(async (item, index) => {
+        const response = await uploadDocument({
+          workspaceId: workspaceId,
+          documentType: 'payment',
+          entityId: inviteId,
+          mimeType: item?.mime || 'image/jpeg',
+          subType: 'transactions',
+          sequenceNo: (index + 1).toString(),
+        }).unwrap();
+
+        await UploadToS3(response.presignedUrl, {
+          uri: String(item.path),
+          type: item?.mime || 'image/jpeg',
         });
+      });
+
+      await Promise.allSettled(uploadPromises);
+    } catch (error) {
+      errorOccured = true;
+    } finally {
+      setPaymentState((prev) => ({ ...prev, uploadPaymentLoader: false }));
+
+      if (!errorOccured) {
+        //@ts-ignore
+        navigation.navigate(ZONOAPPROUTES.CONVERSATION_SCREEN);
+      } else {
+        dispatch(
+          showToast({
+            canDisplay: true,
+            message: Strings.FAILED_TO_UPLOAD,
+            responseStatus: 'Warning',
+            type: ErrorVariants.WARNING,
+          })
+        );
+      }
     }
   };
 

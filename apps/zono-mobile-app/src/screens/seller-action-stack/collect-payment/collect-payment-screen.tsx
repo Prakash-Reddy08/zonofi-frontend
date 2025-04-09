@@ -77,6 +77,7 @@ export const CollectPaymentScreen: FC<
   });
 
   const { onUploadPaymentPress } = useUploadPayment({
+    mediaState,
     paymentDetails,
     paymentState,
     mediaFileState,
