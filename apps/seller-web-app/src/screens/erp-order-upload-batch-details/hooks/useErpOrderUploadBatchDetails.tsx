@@ -17,6 +17,8 @@ import { orderUploadBatchDetailsConfig } from '../order-upload-batch-details-tab
 import { MasterEnum } from '../../ERPDataSyncPreview/model';
 import { View } from 'react-native';
 import { Text } from 'react-native-paper';
+import { getFormattedAmount } from '@zonofi/common';
+import moment from 'moment';
 
 export const useErpOrderUploadBatchDetails = () => {
   const navigate = useNavigate();
@@ -173,7 +175,9 @@ export const useErpOrderUploadBatchDetails = () => {
       }
       return {
         sNo: sNo,
-        orderedDate: item?.orderDate || '-',
+        orderedDate: item?.order_date
+          ? moment(item?.order_date).format('DD-MM-YYYY')
+          : '-',
         orderNo: {
           title: item?.refOrderNumber || '<Not Available>',
           isHyperLink: false,
@@ -188,7 +192,9 @@ export const useErpOrderUploadBatchDetails = () => {
           textOverflowLimit: 25,
         },
         skuCount: skuCount,
-        netOrderValue: item?.totalOrderValue || '-',
+        netOrderValue: item?.totalOrderValue
+          ? getFormattedAmount(item?.totalOrderValue)
+          : '-',
         tags: item?.tag ? (item?.tag === 'AM' ? 'Morning' : 'Evening') : '-',
       };
     });
