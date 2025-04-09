@@ -190,7 +190,8 @@ export const useGetMessageActionsMap = (envelope: MessageEnvelope) => {
     copy: {
       title: 'Copy',
       icon: 'Copy',
-      condition: (editedText || text)?.length !== 0,
+      condition:
+        Boolean(editedText || text) && (editedText || text)?.length !== 0,
       onPress: () =>
         handleCopy(editedText || text || '').then(() => {
           showToastMessage({
