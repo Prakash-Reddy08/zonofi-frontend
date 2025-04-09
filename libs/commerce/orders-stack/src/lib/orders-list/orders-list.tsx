@@ -36,7 +36,6 @@ import { getFormattedAmount } from '@zonofi/common';
 import { importedOrderConfig } from './importedTabColumnConfig';
 import { useNavigate } from 'react-router-dom';
 
-import './order-list.scss';
 import { Avatar, Text } from 'react-native-paper';
 import { ZoAvatar, ZoCustomerDetails } from '@zonofi/zo-components';
 export interface OrdersListProps {

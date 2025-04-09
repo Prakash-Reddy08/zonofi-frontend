@@ -216,6 +216,7 @@ export const CreateOrderDropdown: React.FC<CreateOrderDropdownProps> = ({
 
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { getConfigValue } from '@zonofi/common';
+import { Hoverable } from 'react-native-web-hover';
 
 const styles = EStyleSheet.create({
   listItem: {
