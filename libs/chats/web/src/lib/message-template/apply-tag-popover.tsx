@@ -1,12 +1,8 @@
 import React, { useContext, useState } from 'react';
-import Popover from '@mui/material/Popover';
-import IconButton from '@mui/material/IconButton';
 import Tabs from '@mui/material/Tabs';
 import './apply-tag-popover.scss';
-import { CustomSvg, SHARED_SVGS, ThemeContext } from '@zonofi/shared';
-import { Box, Divider, Skeleton, Tab, Radio } from '@mui/material';
-import { isNull } from 'lodash';
-import { truncate } from 'fs';
+import { SHARED_SVGS, ThemeContext } from '@zonofi/shared';
+import { Tab, Radio } from '@mui/material';
 import {
   dispatch,
   getChatActionDrawer,
@@ -18,9 +14,12 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { ChatActionType, MessageEnvelope } from '@zonofi/common';
 import { Popup } from 'reactjs-popup';
-import { MessageTagKeyProps, useGetMessageData } from '@zonofi/chats-common';
+import {
+  MessageSubTagType,
+  MessageTagData,
+  MessageTagType,
+} from '@zonofi/chats-common';
 import { useTagManagement } from '@zonofi/chats-common';
-import { useOuterClick } from '../helpers';
 const TAG_MAP = {
   order: [
     'create_order',
@@ -38,26 +37,12 @@ const TAG_MAP = {
   support: ['issue', 'support_request', 'query'],
 };
 
-interface Action {
-  uuid: string;
-  actionTimetoken: string;
-}
-
-// type Tags = Record<string, Action[]>;
-
 export const ApplyTagPopover: React.FC<{
-  selectedTag: MessageTagKeyProps | null;
-  setSelectedTag: React.Dispatch<
-    React.SetStateAction<MessageTagKeyProps | null>
-  >;
+  selectedTag: MessageTagData | null;
+  setSelectedTag: React.Dispatch<React.SetStateAction<MessageTagData | null>>;
   envelope: MessageEnvelope;
   trigger: any;
 }> = ({ selectedTag, setSelectedTag, envelope, trigger }) => {
-  // const {
-  //   getLastActionTimetokenForSubTag,
-  //   updateLastActionTimetoken,
-  //   getLatestActionTimetokenForTag,
-  // } = useGetMessageData(envelope);
   const { getLastActionToken, updateActionToken } = useTagManagement(envelope);
 
   const { theme } = useContext(ThemeContext);
@@ -92,11 +77,10 @@ export const ApplyTagPopover: React.FC<{
   };
   const [selectedTab, setSelectedTab] = useState<string>('');
 
-  const [latestSelectedSubTag, setLatestSelectedSubTag] = useState<
-    MessageTagKeyProps['sub_tag']
-  >(selectedTag?.sub_tag);
+  const [latestSelectedSubTag, setLatestSelectedSubTag] =
+    useState<MessageSubTagType>(selectedTag?.sub_tag || '');
 
-  const getParentTab = (tag: MessageTagKeyProps['sub_tag']) => {
+  const getParentTab = (tag: MessageSubTagType) => {
     for (const [category, tags] of Object.entries(TAG_MAP)) {
       if (tags.includes(tag)) {
         return category;
@@ -226,7 +210,7 @@ export const ApplyTagPopover: React.FC<{
     handleClose();
   };
 
-  const handleSubTagChange = (tag: MessageTagKeyProps['sub_tag']) => {
+  const handleSubTagChange = (tag: MessageTagData['sub_tag']) => {
     setLatestSelectedSubTag(tag); // Store only the latest sub_tag
   };
 
@@ -310,9 +294,7 @@ export const ApplyTagPopover: React.FC<{
                   onChange={() => {
                     handleSubTagChange(tag);
                     setSelectedTag({
-                      tag:
-                        (getParentTab(tag) as MessageTagKeyProps['tag']) ||
-                        'business', // Ensure `tag` is always defined
+                      tag: (getParentTab(tag) as MessageTagType) || 'business', // Ensure `tag` is always defined
                       sub_tag: tag, // Update `sub_tag`
                     });
                   }}
