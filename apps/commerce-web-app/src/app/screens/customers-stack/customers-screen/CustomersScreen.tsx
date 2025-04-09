@@ -127,9 +127,9 @@ const Customers: React.FC = () => {
   const [selectedId, setSelectedId] = useState('');
 
   useEffect(() => {
-    console.log('triggered');
-    usertour.init(process.env.USERTOUR_ENV_TOKEN_QA);
-    usertour.identify(userId);
+    usertour.identify(userId, {
+      name: 'qa',
+    });
   }, []);
 
   const [endRecord, setEndRecord] = useState(0);
