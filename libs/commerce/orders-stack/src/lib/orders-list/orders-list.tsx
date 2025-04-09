@@ -293,7 +293,7 @@ export const OrdersList: React.FC<OrdersListProps> = ({
             <Text
               style={{ color: '#5100C6', fontSize: 10, fontWeight: 'bold' }}
             >
-              PROCESSING
+              {status}
             </Text>
           </View>
         );
