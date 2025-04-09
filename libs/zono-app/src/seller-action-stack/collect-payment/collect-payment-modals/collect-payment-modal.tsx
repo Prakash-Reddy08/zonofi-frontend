@@ -43,7 +43,7 @@ export const CollectPaymentModal = React.forwardRef(
         const date = new Date(Number(item.modificationDate));
 
         return {
-          id: Math.random(),
+          id: Math.ceil(Math.random() * 1000),
           path: item.path,
           mime: item.mime,
           date: moment(date).format('DD/MM/YYYY'),
