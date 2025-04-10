@@ -14,6 +14,7 @@ import {
   useCollectPaymentDetails,
   CollectPaymentModal,
   DualButtonRow,
+  ScreenWrapper,
 } from '@zonofi/zono-app';
 import { isNull } from 'lodash';
 import { SellerActionStackNavProps } from '@zonofi/zono-app';
@@ -103,9 +104,8 @@ export const CollectPaymentScreen: FC<
       ];
 
   return (
-    <View
-      style={[
-        globalStyles.flex1,
+    <ScreenWrapper
+      containerStyle={[
         globalStyles.mB12,
         { backgroundColor: colors['lightTheme'].cloudedPearl },
       ]}
@@ -197,6 +197,6 @@ export const CollectPaymentScreen: FC<
         //@ts-ignore
         onSelectedPaymentMode={onSelectedPaymentMode}
       />
-    </View>
+    </ScreenWrapper>
   );
 };

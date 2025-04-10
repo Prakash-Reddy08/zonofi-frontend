@@ -389,7 +389,7 @@
   }
 
   .custom-date-input {
-    margin-left: 14px;
+    margin-left: 8px;
   }
 }
 
@@ -515,7 +515,7 @@ input[type='number'] {
   padding: 8px;
   border-radius: 4px;
   cursor: pointer;
-  width: 192px;
+  width: 185px;
   color: #999;
 }
 
@@ -719,4 +719,33 @@ input[type='number'] {
   cursor: not-allowed;
   opacity: 0.4;
   pointer-events: none;
+}
+
+.general-configuration.custom {
+  padding: 0;
+  margin: 0;
+  .form-groupTop .form-group {
+    gap: 45px;
+  }
+  .custom-checkbox-group label {
+    min-width: 185px;
+  }
+  .custom-checkbox-group .checkbox-container label {
+    min-width: 120px;
+  }
+  .form-group.custom {
+    gap: 10px;
+  }
+  .form-group.custom label {
+    width: 184px;
+  }
+  label.custom-radio {
+    min-width: 204px;
+  }
+  .form-group.folderPath {
+    gap: 0;
+  }
+  .form-group.folderPath label {
+    min-width: 187px;
+  }
 }

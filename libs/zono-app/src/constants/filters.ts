@@ -26,27 +26,6 @@ export const LIST_FILTERS_MAP: Partial<ListFilterInput> = {
       },
     ],
   },
-  [ListFilterKeys.PaymentStatus]: {
-    multiSelect: false,
-    value: [
-      {
-        id: '',
-        value: Strings.ALL,
-        selected: true,
-        isDefault: true,
-      },
-      {
-        id: 'SNT',
-        value: Strings.SENT,
-        selected: false,
-      },
-      {
-        id: 'CNF',
-        value: Strings.CONFIRMED,
-        selected: false,
-      },
-    ],
-  },
   [ListFilterKeys.LedgerTransaction]: {
     multiSelect: false,
     value: [

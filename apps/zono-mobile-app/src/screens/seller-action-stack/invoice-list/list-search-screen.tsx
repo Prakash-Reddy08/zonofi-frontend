@@ -3,6 +3,7 @@ import {
   AnimatedSearchBar,
   InvoiceSearchView,
   ProductsScreenSearchView,
+  ScreenWrapper,
   Strings,
   colors,
   globalStyles,
@@ -50,30 +51,32 @@ export const ListSearchScreen: React.FC<
   };
 
   return (
-    <Animated.View
-      entering={SlideInRight.duration(300)}
-      exiting={SlideOutLeft.duration(300)}
-      style={[
-        globalStyles.flex1,
-        {
-          backgroundColor: colors['lightTheme'].background,
-          marginTop: insets.top,
-        },
-        globalStyles.bottomBorderR12,
-        globalStyles.pT10,
-        globalStyles.pB20,
-      ]}
-    >
-      <AnimatedSearchBar
-        onPress={() => {
-          dispatch(updateSearchKey(''));
-          onCancel();
-        }}
-        recentSearchType={recentSearchType}
-        placeholder={placeholder}
-        searchBarBackGroundColor={colors['lightTheme'].white}
-      />
-      {renderSearchView()}
-    </Animated.View>
+    <ScreenWrapper>
+      <Animated.View
+        entering={SlideInRight.duration(300)}
+        exiting={SlideOutLeft.duration(300)}
+        style={[
+          globalStyles.flex1,
+          {
+            backgroundColor: colors['lightTheme'].background,
+            marginTop: insets.top,
+          },
+          globalStyles.bottomBorderR12,
+          globalStyles.pT10,
+          globalStyles.pB20,
+        ]}
+      >
+        <AnimatedSearchBar
+          onPress={() => {
+            dispatch(updateSearchKey(''));
+            onCancel();
+          }}
+          recentSearchType={recentSearchType}
+          placeholder={placeholder}
+          searchBarBackGroundColor={colors['lightTheme'].white}
+        />
+        {renderSearchView()}
+      </Animated.View>
+    </ScreenWrapper>
   );
 };

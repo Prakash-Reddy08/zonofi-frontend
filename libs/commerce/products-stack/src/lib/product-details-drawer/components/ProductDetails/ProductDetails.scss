@@ -12,21 +12,27 @@
   // max-width: 480px;
   // margin: 0 auto;
 
-  header {
+  &-header {
     display: flex;
     justify-content: space-between;
     align-items: center;
     padding: 16px 20px;
-    
 
-    h1 {
-      font-size: 16px;
-      font-weight: 600;
-      color: #111827;
-      margin: 0;
-      font-size: 14px;
-      font-weight: 600;
-      
+    &-right {
+      display: flex;
+      gap: 4px;
+
+      img {
+        width: 20px;
+        height: 20px;
+        padding: 8px;
+        cursor: pointer;
+        border-radius: 4px;
+
+        &:hover {
+          background-color: azure;
+        }
+      }
     }
 
     .close-button {
@@ -35,7 +41,7 @@
       padding: 4px;
       cursor: pointer;
       color: #6b7280;
-      
+
       &:hover {
         color: #374151;
       }
@@ -43,8 +49,18 @@
   }
 
   .tabs {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    overflow-y: scroll;
+
     .tab-content {
-      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      overflow-y: scroll;
+      padding: 16px 16px 24px 16px;
+      background-color: #ecf0f4;
     }
   }
 }

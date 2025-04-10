@@ -1249,6 +1249,7 @@ export type TableKey =
   | 'bulkPriceListUpload'
   | 'paymentTransaction'
   | 'bulkProductUpload'
+  | 'bulkOrderUpload'
   | 'principalUser'
   | 'chatActionCreateInvoice'
   | 'chatActionSendPrices'

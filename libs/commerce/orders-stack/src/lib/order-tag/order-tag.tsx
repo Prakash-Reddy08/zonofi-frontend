@@ -1,4 +1,4 @@
-import React, { useState, useContext, useEffect, useRef } from 'react';
+import React, { useState, useContext, useEffect, useRef, Dispatch, SetStateAction } from 'react';
 import './orderTag.css';
 import { triggerToast } from '@zonofi/seller-design-system';
 import { View, Text, StyleSheet, TouchableOpacity, Image } from 'react-native';
@@ -6,10 +6,12 @@ import {
   CustomPopUp,
   ThemeContext,
   colors,
+  CustomSvg,
   CustomFooter,
   SHARED_SVGS,
   WarningModal,
 } from '@zonofi/shared';
+import { SVGS } from '@zonofi/commerce-design-system';
 import {
   useLazyTagListQuery,
   getPrincipalWorkspaceDetails,
@@ -20,6 +22,7 @@ import {
   NotificationTypeEnum,
 } from '@zonofi/seller-rtk-store';
 import { titleTruncate } from '@zonofi/common';
+import { GrClose } from "react-icons/gr";
 
 interface OrderTagProps {
   orderRes: any;
@@ -28,6 +31,10 @@ interface OrderTagProps {
   fetchOrderRes?: any;
   activateOrder?: any;
   handleActiveorder?: any;
+  handleCheckBox?: any;
+  setSelectedIds?: Dispatch<SetStateAction<{}[]>>;
+  selectedIds?: { id: any; refOrderNumber: any }[];
+  setHandleCheckBox?: (value: boolean) => void;
 }
 
 interface warningModal {
@@ -49,6 +56,9 @@ const OrderTagComponent: React.FC<OrderTagProps> = ({
   fetchOrderRes,
   activateOrder,
   handleActiveorder,
+  handleCheckBox,
+  setSelectedIds, selectedIds,
+  setHandleCheckBox
 }) => {
   const orderTagIdsRes = orderRes.map((eachId) => eachId?.id);
   const [editIndex, setEditIndex] = useState<number | null>(null);
@@ -57,7 +67,7 @@ const OrderTagComponent: React.FC<OrderTagProps> = ({
   const [openWarningModal, setOpenWarningModal] = useState(false);
   const [warningModal, setWarningModal] = useState<warningModal>({
     warningMsg: '',
-    action: () => {},
+    action: () => { },
   });
 
   const inputRefs = useRef([]);
@@ -258,6 +268,28 @@ const OrderTagComponent: React.FC<OrderTagProps> = ({
     return () => clearTimeout(timer);
   };
 
+  // const [selectedIds, setSelectedIds] = useState<any[]>(itemProp || []);
+
+  useEffect(() => {
+    setSelectedIds ?? (itemProp || []);
+  }, [itemProp]); // Update selectedItems when itemProp changes
+
+  // const handleClearSelection = () => {
+  //   setSelectedIds??([]); // Reset selection
+  //   if (typeof handleActiveorder === 'function') {
+  //     handleActiveorder([]); // Notify parent component
+  //   }
+  // };
+
+  const handleClearSelection = () => {
+    if (setSelectedIds) {
+      setSelectedIds([]); // Reset selection properly
+    }
+    if (typeof handleActiveorder === 'function') {
+      handleActiveorder([]); // Notify parent component
+    }
+  };
+
   useEffect(() => {
     if (popup.open && principalWorkspaceDetails?.sellerId) {
       fetchTag({
@@ -307,9 +339,24 @@ const OrderTagComponent: React.FC<OrderTagProps> = ({
   };
 
   const FooterIcon: React.FC<any> = () => {
+    const isDisabled = selectedIds.length === 0;
     return (
-      <button className="order-tag-footer-button-container">
-        <Image
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+        <button className="order-tag-footer-button-container" 
+        style={{
+          backgroundColor: isDisabled ? '#999' : '#32A7E8',
+          border: isDisabled ? '#999' : '#32A7E8',
+          width: '132px',
+          height: '44px',
+          marginRight: 0,
+          padding:'0 14px',
+          cursor: isDisabled ? 'default' : 'pointer',
+          // opacity: isDisabled ? 0.6 : 1,
+          opacity: selectedIds.length === 0 ? 1 : 1,
+        }}
+        disabled={isDisabled}
+        >
+          {/* <Image
           source={{ uri: SHARED_SVGS.orderTagIcon }}
           style={{
             height: 12,
@@ -318,18 +365,18 @@ const OrderTagComponent: React.FC<OrderTagProps> = ({
             marginRight: 7,
             tintColor: '#414854',
           }}
-        />
-        <Text
-          style={{
-            color: '#8590A2',
-            fontFamily: currentTheme.theme.fontConfig.semiBold.fontFamily,
-            fontSize: 12,
-            marginRight: 9,
-          }}
-        >
-          Assign Tags
-        </Text>
-        <Image
+        /> */}
+          <Text
+            style={{
+              color: '#FFF',
+              fontFamily: currentTheme.theme.fontConfig.semiBold.fontFamily,
+              fontSize: 14,
+              marginRight: 8,
+            }}
+          >
+            Assign Tags
+          </Text>
+          {/* <Image
           source={{ uri: SHARED_SVGS.UpIcon }}
           style={{
             height: 6,
@@ -338,8 +385,19 @@ const OrderTagComponent: React.FC<OrderTagProps> = ({
             marginRight: 7,
             tintColor: '#414854',
           }}
-        />
-      </button>
+        /> */}
+
+          <CustomSvg
+            svg={SVGS.DropdownUpArrowNew}
+            colors={{
+              fill: '#FFFFFF',
+            }}
+            height={18}
+            width={18}
+          />
+        </button>
+
+      </div>
     );
   };
 
@@ -455,16 +513,44 @@ const OrderTagComponent: React.FC<OrderTagProps> = ({
 
   return isFooter ? (
     <CustomFooter
+      footerWidth='100%'
+      customInnerStyles={{
+        height: '70px',
+        paddingLeft: 16,
+        paddingRight: 16,
+        borderRadius: '8px',
+        position: 'relative',
+        top: '0px'
+      }}
       left={
-        <div className="customFooter-left-tag">
-          {itemProp?.length} Orders Selected
+        // <div className="customFooter-left-tag" style={{ color:'#fff'}}>
+        //   {itemProp?.length} Orders Selected
+        // </div>
+        <div className="customFooter-left-tag" style={{ color: '#fff', display: 'flex', alignItems: 'center', marginLeft: 0 }}>
+          <span style={{ fontSize: '16px' }}>{selectedIds?.length} Orders Selected</span>
+          {selectedIds?.length > 0 && (
+            <button
+              style={{
+                marginLeft: 16,
+                background: 'transparent',
+                border: 'none',
+                color: '#DD360C', // Red color to indicate clear action
+                fontSize: '16px',
+                cursor: 'pointer',
+                fontWeight: '600',
+              }}
+              onClick={handleClearSelection}
+            >
+              Clear Selection
+            </button>
+          )}
         </div>
       }
       right={
-        <div className="order-tag-customFooter-right">
-          <View style={{ marginRight: 100 }}>
+        <div className="order-tag-customFooter-right" style={{ display: 'flex', alignItems: 'center', gap: '20px' }}>
+          <View>
             <CustomPopUp
-              width={202}
+              width={212}
               height={112}
               open={popup?.id === itemProp?.id?.toString()}
               onOpen={() => {
@@ -475,7 +561,8 @@ const OrderTagComponent: React.FC<OrderTagProps> = ({
               }}
               icon={<FooterIcon />}
               event="click"
-              position={['bottom left', 'bottom right']}
+              // position={['bottom right', 'bottom right']}
+              position={['top right']} // keep this if your lib reads it
               content={
                 <View
                   style={[
@@ -727,6 +814,42 @@ const OrderTagComponent: React.FC<OrderTagProps> = ({
             />
             {warningMsg}
           </View>
+          <div className='close_icon_customFot'
+            style={{
+              // backgroundColor: '#EBF6FD', // Apply hover background color
+              width: 44,
+              height: 44,
+              minHeight: 44,
+              display: 'flex',
+              justifyContent: 'center',
+              alignItems: 'center', // Center the icon properly
+              gap: 8,
+              paddingLeft: 0,
+              borderRadius: 4, // Optional for rounded edges
+              cursor: 'pointer'
+            }}
+            // onPress={() => {
+            //   setSelectedIds([]);
+            //   setCategoryEdit(false);
+            // }}
+            // onClick={() => {
+            //   // Add logic to close footer
+            //   setSelectedIds ?? ([]);
+            //   setHandleCheckBox??(false)
+            // }}
+            onClick={() => {
+              if (setSelectedIds) setSelectedIds([]);
+              if (setHandleCheckBox) setHandleCheckBox(false);
+            }}
+          >
+            <GrClose
+              name="close"
+              className='icon'
+              type="antdesign"
+              size={24}
+              color={'#fff'} // Change icon color on hover
+            />
+          </div>
         </div>
       }
     />
@@ -742,7 +865,8 @@ const OrderTagComponent: React.FC<OrderTagProps> = ({
         }}
         icon={<IconText />}
         event="click"
-        position={['bottom left', 'bottom right']}
+        // position={['bottom right', 'bottom right']}
+        position={['top right']} // keep this if your lib reads it
         content={
           <View
             style={[
@@ -1054,7 +1178,7 @@ const styles = StyleSheet.create({
     paddingRight: 8,
   },
   modelContainer: {
-    marginTop: -10,
+    marginTop: -60,
     backgroundColor: '#fff',
     shadowColor: '#000',
     shadowOffset: {
@@ -1069,7 +1193,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderRadius: 6,
     borderStyle: 'solid',
-    width: 202,
+    width: 212,
     height: 'auto',
     borderColor: '#DFE0E0',
     paddingTop: 8,

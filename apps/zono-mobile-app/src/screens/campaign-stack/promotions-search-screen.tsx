@@ -7,6 +7,7 @@ import {
   AnimatedSearchBar,
   CampaignStackNavProps,
   PromotionsSearchView,
+  ScreenWrapper,
   colors,
   globalStyles,
 } from '@zonofi/zono-app';
@@ -22,30 +23,32 @@ export const PromotionsSearchScreen: React.FC<
   };
 
   return (
-    <Animated.View
-      entering={SlideInRight.duration(300)}
-      exiting={SlideOutLeft.duration(300)}
-      style={[
-        globalStyles.flex1,
-        {
-          backgroundColor: colors['lightTheme'].background,
-          marginTop: insets.top,
-        },
-        globalStyles.bottomBorderR12,
-        globalStyles.pT10,
-        globalStyles.pB20,
-      ]}
-    >
-      <AnimatedSearchBar
-        onPress={() => {
-          dispatch(updateSearchKey(''));
-          onCancel();
-        }}
-        recentSearchType={RecentSearchTypes.CAMPAIGNS}
-        placeholder={'Search By Campaign Name'}
-        searchBarBackGroundColor={colors['lightTheme'].white}
-      />
-      <PromotionsSearchView />
-    </Animated.View>
+    <ScreenWrapper>
+      <Animated.View
+        entering={SlideInRight.duration(300)}
+        exiting={SlideOutLeft.duration(300)}
+        style={[
+          globalStyles.flex1,
+          {
+            backgroundColor: colors['lightTheme'].background,
+            marginTop: insets.top,
+          },
+          globalStyles.bottomBorderR12,
+          globalStyles.pT10,
+          globalStyles.pB20,
+        ]}
+      >
+        <AnimatedSearchBar
+          onPress={() => {
+            dispatch(updateSearchKey(''));
+            onCancel();
+          }}
+          recentSearchType={RecentSearchTypes.CAMPAIGNS}
+          placeholder={'Search By Campaign Name'}
+          searchBarBackGroundColor={colors['lightTheme'].white}
+        />
+        <PromotionsSearchView />
+      </Animated.View>
+    </ScreenWrapper>
   );
 };

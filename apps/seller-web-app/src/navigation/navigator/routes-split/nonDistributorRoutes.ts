@@ -9,6 +9,8 @@ import {
   UploadedBulkFileView,
   ERPDataSyncPreview,
   ERPColumnMapping,
+  UploadOrderFlow,
+  ErpOrderUploadBatchDetails,
 } from '../../../screens';
 
 const nonDistrubutorRoutes = [
@@ -56,6 +58,16 @@ const nonDistrubutorRoutes = [
     value: ALL_ROUTES.ERP_UPLOAD_BATCH_COLUMN_MAPPING.path,
     element: ERPColumnMapping,
     permissions: ALL_ROUTES.ERP_UPLOAD_BATCH_COLUMN_MAPPING.permissions,
+  },
+  {
+    value: ALL_ROUTES.ORDER_UPLOAD.path,
+    element: UploadOrderFlow,
+    permissions: ALL_ROUTES.ORDER_UPLOAD.permissions,
+  },
+  {
+    value: ALL_ROUTES.ERP_ORDER_UPLOAD_BATCH_DETAILS.path,
+    element: ErpOrderUploadBatchDetails,
+    permissions: ALL_ROUTES.ERP_ORDER_UPLOAD_BATCH_DETAILS.permissions,
   },
 ];
 
