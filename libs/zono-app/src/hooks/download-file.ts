@@ -117,7 +117,7 @@ export const useDownloadFile = (props: DownloadFileProps) => {
         ? url
         : `${getConfigValue('API_ENDPOINT')}${url}`;
 
-      const headers = isUrl
+      const headers: Record<string, string> = isUrl
         ? {
             'Content-Type': 'application/json',
           }

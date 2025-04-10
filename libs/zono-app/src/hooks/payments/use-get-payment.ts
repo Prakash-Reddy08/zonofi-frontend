@@ -10,6 +10,7 @@ import {
   useAppSelector,
   useGetCustomerPaymentsMutation,
   useGetLoggedInUserType,
+  useGetPaymentFilterMutation,
 } from '@zonofi/seller-rtk-store';
 import { usePagination } from '../../helpers';
 import React from 'react';
@@ -46,12 +47,15 @@ export const useGetPayment = (isSearchModal?: boolean) => {
 
   /* api */
   const [fetchPayments, paymentsResponse] = useGetCustomerPaymentsMutation();
+  const [fetchPaymentFilters] = useGetPaymentFilterMutation();
 
   //   handlers
   const getPaymentsData = () => {
     const getSelectedIds = (key: FilterSelectionItemOptions) =>
       getSelectedFilterIds(appliedFilters, key);
-    const status = getSelectedIds(ListFilterKeys.PaymentStatus)[0];
+    const status = getSelectedIds(ListFilterKeys.PaymentStatus);
+    const paymentMode = getSelectedIds(ListFilterKeys.PaymentMode);
+    const doctype = getSelectedIds(ListFilterKeys.PaymentType);
     const requestObj = {
       endDate: `${moment(dateRange?.endDate).format('YYYY-MM-DD')} 23:59:59`,
       startDate: `${moment(dateRange?.startDate).format(
@@ -60,9 +64,11 @@ export const useGetPayment = (isSearchModal?: boolean) => {
       pageNo: pageNo,
       pageSize: 20,
       sellerWorkspaceId: isDistributor
-        ? selectedPrincipal?.principalWorkspaceId
+        ? selectedPrincipal?.principalWorkspaceId || ''
         : workspaceId,
-      ...(status ? { status } : {}),
+      ...(status ? { status } : []),
+      ...(paymentMode ? { paymentMode } : []),
+      ...(doctype ? { doctype } : []),
       ...(selectedPrincipal?.inviteId
         ? { inviteId: selectedPrincipal.inviteId }
         : {}),
@@ -134,6 +140,14 @@ export const useGetPayment = (isSearchModal?: boolean) => {
   React.useEffect(() => {
     getPaymentsData();
   }, [appliedFilters, pageNo]);
+
+  React.useEffect(() => {
+    fetchPaymentFilters({
+      sellerWorkspaceId: isDistributor
+        ? selectedPrincipal?.principalWorkspaceId || ''
+        : workspaceId,
+    });
+  }, []);
 
   React.useEffect(() => {
     if (!config.loading && !config.paginatedLoading && paymentsResponse?.data) {
