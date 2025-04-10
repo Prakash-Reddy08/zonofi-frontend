@@ -433,6 +433,7 @@ export const ProductsScreen: React.FC = () => {
           setIsOpenDeatilsDrawer(false);
           setIsOpenDrawer({ open: true, type: 'edit' });
         }}
+        productId={selectedProductId}
       />
       <ProductAddDrawerV2
         setIsOpenDeatilsDrawer={setIsOpenDeatilsDrawer}
