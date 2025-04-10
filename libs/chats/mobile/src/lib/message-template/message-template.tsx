@@ -18,7 +18,7 @@ import {
 } from '@zonofi/chats-common';
 import { View, StyleSheet, TouchableOpacity } from 'react-native';
 import { Text } from '../text';
-import { conversationStyles } from '../styles';
+import { ACTUAL_WIDTH, conversationStyles } from '../styles';
 import { ImageView } from './image-view';
 import { DocumentView } from './document-view';
 import { ReplyView } from './reply-view';
@@ -206,22 +206,24 @@ const MessageTemplateView: React.FC<MessageTemplateNativeProps> = ({
             {msgTime}
           </Text>
         </View>
-        <View style={conversationStyles.gap8}>
-          <View
-            style={[
-              conversationStyles.flexRowAlCenter,
-              conversationStyles.gap8,
-              conversationStyles.flex1,
-            ]}
-          >
-            {quick.map((item) => (
-              <ActionButton key={item.id} {...item} />
-            ))}
+        {quick.length > 0 && (
+          <View style={[conversationStyles.gap8, { marginTop: 12 }]}>
+            <View
+              style={[
+                conversationStyles.flexRowAlCenter,
+                conversationStyles.gap8,
+                { width: ACTUAL_WIDTH * 0.6 },
+              ]}
+            >
+              {quick.map((item) => (
+                <ActionButton key={item.id} {...item} />
+              ))}
+            </View>
+            {more.length > 0 && (
+              <ActionButton title="More Actions" onPress={onMoreActionsPress} />
+            )}
           </View>
-          {more.length > 0 && (
-            <ActionButton title="More Actions" onPress={onMoreActionsPress} />
-          )}
-        </View>
+        )}
         {buttons.map(
           ({
             text,
@@ -363,7 +365,7 @@ const TemplateComponents = (
 export const styles = StyleSheet.create({
   container: {
     borderRadius: 12,
-    maxWidth: 250,
+    maxWidth: ACTUAL_WIDTH * 0.7,
     gap: 4,
     shadowColor: colors.black,
     shadowOffset: { width: 0, height: 1 },
