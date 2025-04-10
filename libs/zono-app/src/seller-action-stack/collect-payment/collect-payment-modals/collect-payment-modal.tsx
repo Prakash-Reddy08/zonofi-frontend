@@ -39,32 +39,46 @@ export const CollectPaymentModal = React.forwardRef(
     const processImageResponse = (
       response: Image | Image[]
     ): CollectMediaItem[] => {
-      const processSingleImage = (item: Image): CollectMediaItem => {
+      const processSingleImage = (
+        item: Image,
+        index: number
+      ): CollectMediaItem => {
         const date = new Date(Number(item.modificationDate));
+        const extension = item.mime.split('/')[1] || 'file';
+
+        // Generate unique filename using timestamp, index, and random number
+        const filename = item.filename
+          ? String(item.filename)
+          : `${Date.now()}_${index}_${Math.floor(
+              Math.random() * 1000
+            )}.${extension}`;
 
         return {
           id: Math.ceil(Math.random() * 1000),
           path: item.path,
           mime: item.mime,
-          name: item.filename
-            ? String(item.filename)
-            : `${Date.now()}.${item.mime.split('/')[1] || 'file'}`,
+          name: filename,
           date: moment(date).format('DD/MM/YYYY'),
           time: moment(date).format('hh:mm A'),
         };
       };
 
       return Array.isArray(response)
-        ? response.map(processSingleImage)
-        : [processSingleImage(response)];
+        ? response.map((item, index) => processSingleImage(item, index))
+        : [processSingleImage(response, 0)];
     };
 
     const onChooseFromPhotos = async () => {
       try {
         const response = await ImagePicker.openPicker(imagePickerConfig);
         onUploadPic(processImageResponse(response));
-      } catch (error) {
-        dispatchError();
+      } catch (error: unknown) {
+        if (
+          error instanceof Error &&
+          !error.message.includes('User cancelled image selection')
+        ) {
+          dispatchError();
+        }
       }
     };
 
@@ -75,8 +89,13 @@ export const CollectPaymentModal = React.forwardRef(
           multiple: false,
         });
         onUploadPic(processImageResponse(response));
-      } catch (error) {
-        dispatchError();
+      } catch (error: unknown) {
+        if (
+          error instanceof Error &&
+          !error.message.includes('User cancelled image selection')
+        ) {
+          dispatchError();
+        }
       }
     };
 
