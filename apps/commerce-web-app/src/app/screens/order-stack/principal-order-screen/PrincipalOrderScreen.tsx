@@ -208,6 +208,8 @@ export const PrincipalOrderScreen: React.FC = () => {
           tagIds: getSelectedIds(ListInputItemOptions.Ztag)?.map((tagId) =>
             Number(tagId)
           ),
+          sourceFilter: getSelectedIds(ListInputItemOptions.sourceFilter)?.[0] ?? '',
+
         },
         skip: pageNo,
       },
@@ -306,6 +308,8 @@ export const PrincipalOrderScreen: React.FC = () => {
           tagIds: getSelectedIds(ListInputItemOptions.Ztag)?.map((tagId) =>
             Number(tagId)
           ),
+          sourceFilter: getSelectedIds(ListInputItemOptions.sourceFilter)?.[0] ?? '',
+
         },
         skip: pageNo,
       },
@@ -585,6 +589,7 @@ export const PrincipalOrderScreen: React.FC = () => {
                 ListInputItemOptions.customers,
                 ListInputItemOptions.importSource,
                 ListInputItemOptions.Ztag,
+                ListInputItemOptions.sourceFilter,
               ],
               stringInputItemOptions: [],
             }}

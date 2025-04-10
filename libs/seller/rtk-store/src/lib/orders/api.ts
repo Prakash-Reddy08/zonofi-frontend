@@ -164,6 +164,39 @@ export const ordersApi = Api.injectEndpoints({
                 })
               );
 
+              const mapObjectToInputItems = (obj: Record<string, string>) => {
+                const handleText = (value: string) => {
+                  switch (value) {
+                    case 'selfService':
+                      return 'Self Service';
+                    case 'sales':
+                      return 'Salesrep';
+                    case 'erpOrUploadFile':
+                      return 'ERP or Upload';
+                    default:
+                      return (
+                        value.charAt(0).toUpperCase() +
+                        value.slice(1).toLowerCase()
+                      );
+                  }
+                };
+                return Object.entries(obj).map(([key, value]) => ({
+                  id: value,
+                  value: handleText(key),
+                  selected: false,
+                  eitherOr: true,
+                }));
+              };
+              const sourceFilterArray = mapObjectToInputItems(
+                response?.data?.sourceFilter
+              );
+              dispatch(
+                addListInputItems({
+                  key: ListInputItemOptions.sourceFilter,
+                  inputItems: sourceFilterArray,
+                })
+              );
+
               const divisionInputItems = mapDataToInputItemsFromAppliedFilter(
                 response?.data?.divisions,
                 'divisionId',
