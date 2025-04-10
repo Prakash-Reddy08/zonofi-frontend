@@ -138,7 +138,8 @@ export const useGetMessageActionsMap = (envelope: MessageEnvelope) => {
 
   const messageTag = getLatestTagForMessage(tags);
   const hasTags =
-    messageTag?.tag !== 'personal' || messageTag?.sub_tag !== 'null';
+    messageTag &&
+    (messageTag?.tag !== 'personal' || messageTag?.sub_tag !== 'null');
 
   const msgActions: MessageActionsData = {
     reply: {
@@ -163,6 +164,24 @@ export const useGetMessageActionsMap = (envelope: MessageEnvelope) => {
           : ([ChannelTypeEnum.PRINCIPAL] as string[]).includes(channelType),
       onPress: () =>
         dispatch(updateSelectedMessage({ action: 'forward', envelope })),
+    },
+    addTag: {
+      title: 'Add Tag',
+      icon: 'Tag',
+      condition: !messageTag && !isOwn && !isWeb(),
+      onPress: () => {
+        if (isWeb()) {
+          dispatch(
+            updateChatActionDrawer({
+              open: true,
+              type: ChatActionType.TAG_MANAGEMENT,
+              msgEnvolope: envelope,
+            })
+          );
+        } else {
+          dispatch(updateSelectedMessage({ action: 'modify_tags', envelope }));
+        }
+      },
     },
     modifyTag: {
       title: 'Modify Tags',

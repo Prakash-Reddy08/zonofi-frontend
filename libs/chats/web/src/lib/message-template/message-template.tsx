@@ -16,27 +16,19 @@ import {
   isPaymentSubTag,
   isSupportSubTag,
   getMessageTagColor,
+  useGetTagActions,
 } from '@zonofi/chats-common';
 import { DocumentView } from './document-view';
-import {
-  Button,
-  MenuItem,
-  Popper,
-  MenuList,
-  ClickAwayListener,
-  Paper,
-  Grow,
-} from '@mui/material';
+import { Button } from '@mui/material';
 import { ImageView } from './image-view';
 import './message-template.scss';
 import { ReplyView } from './reply-view';
 import { MessageBody } from './message-body';
 import { Banner } from './banner';
-import { CustomSvg, SHARED_SVGS, ThemeContext } from '@zonofi/shared';
+import { SHARED_SVGS, ThemeContext } from '@zonofi/shared';
 import {
   dispatch,
   getChatActionDrawer,
-  getCurrentChannel,
   updateChatActionDrawer,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
@@ -45,6 +37,7 @@ import { ChevronRight } from 'lucide-react';
 import { MessageLabel } from './message-label';
 import { MessageTag } from './message-tag';
 import { camelCase, startCase } from 'lodash';
+import { ActionsOptionsPopover } from './actions-options-popover';
 
 const MessageTemplateView = forwardRef(
   (props: MessageTemplateProps, ref: Ref<HTMLDivElement>) => {
@@ -82,6 +75,7 @@ const MessageTemplateView = forwardRef(
       repliedForMessageData,
       tagValue,
       subTagValue,
+      channelId,
     } = useGetMessageData(envelope);
 
     const renderedComponents = useRenderComponent(
@@ -89,8 +83,6 @@ const MessageTemplateView = forwardRef(
       bannerData,
       TemplateComponents(variant)
     );
-    const currentChannel = useAppSelector(getCurrentChannel);
-    const { customerId = '' } = currentChannel || {};
     const chatActionDrawer = useAppSelector(getChatActionDrawer);
 
     const [selectedTag, setSelectedTag] = useState<MessageTagData | null>(
@@ -122,152 +114,15 @@ const MessageTemplateView = forwardRef(
       }
     ); // Default fallback;
 
-    const actionPress = (type: ChatActionType) => {
-      dispatch(
-        updateChatActionDrawer({
-          open: true,
-          type,
-          customerId,
-        })
-      );
-    };
-
-    const paymentActions = [
-      {
-        text: 'Upload Payment',
-        icon: (
-          <img
-            src={SHARED_SVGS.FileUpload}
-            style={{ width: 10, height: 10, marginRight: 4 }}
-          />
-        ),
-        onPress: () => {
-          actionPress(ChatActionType?.UPLOAD_PAYMENT);
-        },
-      },
-      {
-        text: 'Send Payment Request',
-        icon: (
-          <img
-            src={SHARED_SVGS.SendArrowBlack}
-            style={{ width: 10, height: 10, marginRight: 4 }}
-          />
-        ),
-        onPress: () => {
-          actionPress(ChatActionType?.SEND_PAYMENT_REQUEST);
-        },
-      },
-    ];
-
-    const orderActions = [
-      {
-        text: 'Create Order',
-        icon: (
-          <img
-            src={SHARED_SVGS.EditPencilIcon}
-            style={{ width: 10, height: 10, marginRight: 4 }}
-          />
-        ),
-        onPress: () => {
-          actionPress(ChatActionType?.CREATE_ORDER);
-        },
-      },
-      {
-        text: 'Send Order',
-        icon: (
-          <img
-            src={SHARED_SVGS.SendArrowBlack}
-            style={{ width: 10, height: 10, marginRight: 4 }}
-          />
-        ),
-        onPress: () => {
-          actionPress(ChatActionType?.SEND_ORDER_RECEIPT);
-        },
-      },
-    ];
-
-    const orderExtraActions = [
-      {
-        text: 'Send Campaign',
-        onPress: () => {
-          actionPress(ChatActionType?.SEND_CAMPAIGNS);
-        },
-      },
-      {
-        text: 'Send Template',
-        onPress: () => {
-          actionPress(ChatActionType?.SEND_TEMPLATE);
-        },
-      },
-      {
-        text: 'Send Invoice',
-        onPress: () => {
-          actionPress(ChatActionType?.SEND_INVOICES);
-        },
-      },
-      {
-        text: 'Upload Dispatch',
-        onPress: () => {
-          actionPress(ChatActionType?.CREATE_DISPATCH_NOTES);
-        },
-      },
-      {
-        text: 'Send Dispatch',
-        onPress: () => {
-          actionPress(ChatActionType?.SEND_DISPATCH_NOTES);
-        },
-      },
-      {
-        text: 'Send Payment Receipt',
-        onPress: () => {
-          actionPress(ChatActionType?.SEND_PAYMENT_RECEIPT);
-        },
-      },
-    ];
-
-    const paymentExtraActions = [
-      {
-        text: 'Send Invoice',
-        onPress: () => {
-          actionPress(ChatActionType?.SEND_INVOICES);
-        },
-      },
-      {
-        text: 'Upload Invoice',
-        onPress: () => {
-          actionPress(ChatActionType?.CREATE_INVOICE);
-        },
-      },
-      {
-        text: 'Send Ledger',
-        onPress: () => {
-          actionPress(ChatActionType?.SEND_LEDGER);
-        },
-      },
-      {
-        text: 'Send Dispatch',
-        onPress: () => {
-          actionPress(ChatActionType?.SEND_DISPATCH_NOTES);
-        },
-      },
-      {
-        text: 'Upload Dispatch',
-        onPress: () => {
-          actionPress(ChatActionType?.CREATE_DISPATCH_NOTES);
-        },
-      },
-      {
-        text: 'Send Payment Receipt',
-        onPress: () => {
-          actionPress(ChatActionType?.SEND_PAYMENT_RECEIPT);
-        },
-      },
-    ];
-
     const isOrderTag = isOrderSubTag(subTagValue || '');
     const isPaymentTag = isPaymentSubTag(subTagValue || '');
     const isSupportTag = isSupportSubTag(subTagValue || '');
     const displayText = startCase(camelCase(tagValue || ''));
+
+    const tagActions = useGetTagActions({
+      channelId: channelId || '',
+      tagType: isOrderTag ? 'order' : isPaymentTag ? 'payment' : '',
+    });
 
     return (
       <div
@@ -417,22 +272,6 @@ const MessageTemplateView = forwardRef(
             lineHeight: '16px',
           }}
         >
-          {/* {variant === 'sender' && (
-            <span style={{ gap: '2px' }}>
-              <ChatSVGS.Eye
-                height={6}
-                width={12}
-                color={theme.text.secondary}
-              />
-              {`${seen}/${delivered}`}
-              <Icon
-                name="dot-single"
-                type="entypo"
-                size={12}
-                color={theme.text.secondary}
-              />
-            </span>
-          )} */}
           {msgTime}
           {envelope?.message?.waConfig?.whatsappPhoneNo &&
             envelope?.message?.type === 'text' && (
@@ -487,28 +326,20 @@ const MessageTemplateView = forwardRef(
           messageTag?.sub_tag &&
           !isSupportTag && (
             <span style={{ display: 'flex', padding: 6, alignItems: 'center' }}>
-              {isOrderTag &&
-                orderActions.map((action) => (
-                  <ActionButtonOnMessage
-                    icon={action.icon}
-                    text={action.text}
-                    onPress={action.onPress}
-                  />
-                ))}
-              {isPaymentTag &&
-                paymentActions.map((action) => (
-                  <ActionButtonOnMessage
-                    icon={action.icon}
-                    text={action.text}
-                    onPress={action.onPress}
-                  />
-                ))}
-              <ActionsOptionsPopover
-                paymentExtraActions={paymentExtraActions}
-                orderExtraActions={orderExtraActions}
-                isPaymentTag={isPaymentTag}
-                isOrderTag={isOrderTag}
-              />
+              {tagActions.quick.map(({ icon, title, onPress }) => (
+                <ActionButtonOnMessage
+                  icon={
+                    <img
+                      src={ChatSVGS?.[icon] || ''}
+                      style={{ width: 10, height: 10, marginRight: 4 }}
+                      alt=""
+                    />
+                  }
+                  text={title}
+                  onPress={onPress}
+                />
+              ))}
+              <ActionsOptionsPopover actions={tagActions.more} />
             </span>
           )}
         {actionButton && (
@@ -759,153 +590,5 @@ const ActionButtonOnMessage: React.FC<{
     >
       {icon} {text}
     </span>
-  );
-};
-
-const ActionsOptionsPopover: React.FC<{
-  paymentExtraActions: {
-    text: string;
-    onPress: () => void;
-  }[];
-  orderExtraActions: {
-    text: string;
-    onPress: () => void;
-  }[];
-  isPaymentTag: boolean;
-  isOrderTag: boolean;
-}> = ({ paymentExtraActions, orderExtraActions, isPaymentTag, isOrderTag }) => {
-  const [open, setOpen] = React.useState(false);
-  const anchorRef = React.useRef<HTMLButtonElement>(null);
-
-  const handleToggle = () => {
-    setOpen((prevOpen) => !prevOpen);
-  };
-
-  const handleClose = (event: Event | React.SyntheticEvent) => {
-    if (
-      anchorRef.current &&
-      anchorRef.current.contains(event.target as HTMLElement)
-    ) {
-      return;
-    }
-    setOpen(false);
-  };
-
-  const handleListKeyDown = (event: React.KeyboardEvent) => {
-    if (event.key === 'Tab') {
-      event.preventDefault();
-      setOpen(false);
-    } else if (event.key === 'Escape') {
-      setOpen(false);
-    }
-  };
-
-  return (
-    <div>
-      <Button
-        ref={anchorRef}
-        onClick={handleToggle}
-        sx={
-          open
-            ? {
-                '&.MuiButton-root:hover': {
-                  background: '#DCF0FB 0% 0% no-repeat padding-box',
-                },
-                background: '#DCF0FB 0% 0% no-repeat padding-box',
-                padding: '0px 0px',
-
-                minWidth: '32px',
-              }
-            : {
-                '&.MuiButton-root:hover': {
-                  background: '#DCF0FB 0% 0% no-repeat padding-box',
-                },
-                padding: '0px 0px',
-                minWidth: '32px',
-              }
-        }
-        style={{
-          minWidth: 'unset',
-          padding: '4px 8px',
-          border: '0px solid #D9D9D9',
-          borderRadius: 4,
-          color: '#000000',
-          textTransform: 'none',
-          fontSize: 10,
-        }}
-      >
-        <CustomSvg
-          svg={SHARED_SVGS.KebabMenuIcon2}
-          height={20}
-          width={20}
-          colors={{
-            fill: open ? '#1976d2' : '#454545',
-          }}
-        />
-      </Button>
-      <Popper
-        open={open}
-        anchorEl={anchorRef.current}
-        role={undefined}
-        placement="bottom-start"
-        transition
-        disablePortal
-        sx={{ zIndex: 9999999 }}
-      >
-        {({ TransitionProps, placement }) => (
-          <Grow
-            {...TransitionProps}
-            style={{
-              transformOrigin:
-                placement === 'bottom-start' ? 'left top' : 'left bottom',
-            }}
-          >
-            <Paper>
-              <ClickAwayListener onClickAway={handleClose}>
-                <MenuList
-                  autoFocusItem={open}
-                  id="composition-menu"
-                  aria-labelledby="composition-button"
-                  onKeyDown={handleListKeyDown}
-                >
-                  {isPaymentTag &&
-                    paymentExtraActions.length > 0 &&
-                    paymentExtraActions.map((action) => (
-                      <MenuItem
-                        onClick={action.onPress}
-                        className="comms-font-size-regular"
-                        sx={{
-                          '&.MuiMenuItem-root:hover': {
-                            background: '#DCF0FB 0% 0% no-repeat padding-box',
-                          },
-                          ...theme.fontConfig.regular,
-                        }}
-                      >
-                        {action.text}
-                      </MenuItem>
-                    ))}
-                  {isOrderTag &&
-                    orderExtraActions.length > 0 &&
-                    orderExtraActions.map((action) => (
-                      <MenuItem
-                        onClick={action.onPress}
-                        className="comms-font-size-regular"
-                        sx={{
-                          '&.MuiMenuItem-root:hover': {
-                            background: '#DCF0FB 0% 0% no-repeat padding-box',
-                          },
-                          ...theme.fontConfig.regular,
-                        }}
-                      >
-                        {action.text}
-                      </MenuItem>
-                    ))}
-                </MenuList>
-              </ClickAwayListener>
-            </Paper>
-          </Grow>
-        )}
-      </Popper>
-    </div>
   );
 };

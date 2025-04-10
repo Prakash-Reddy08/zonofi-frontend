@@ -1,13 +1,20 @@
 import { MessageType, theme } from '@zonofi/common';
 import React, { useRef } from 'react';
 import { Pressable, StyleSheet, Vibration, View } from 'react-native';
-import { MessageItemProps, useGetMessageData } from '@zonofi/chats-common';
+import {
+  isOrderSubTag,
+  isPaymentSubTag,
+  MessageItemProps,
+  useGetMessageData,
+  useGetTagActions,
+} from '@zonofi/chats-common';
 import { MessageActions } from '../message-actions';
 import { MessageTemplate } from '../message-template';
 import { conversationStyles } from '../styles';
 import { ChannelUpdateMessage } from './channel-update-message';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { MessageReactions } from '../message-reactions';
+import { MoreActions } from '../message-tags';
 
 export const MessageItemView: React.FC<MessageItemProps> = ({
   envelope,
@@ -16,6 +23,7 @@ export const MessageItemView: React.FC<MessageItemProps> = ({
   scrollToItem,
 }) => {
   const actionsModalRef = useRef<BottomSheetModal>(null);
+  const tagActionsModalRef = useRef<BottomSheetModal>(null);
 
   const onShowActions = () => {
     actionsModalRef.current?.present();
@@ -39,7 +47,15 @@ export const MessageItemView: React.FC<MessageItemProps> = ({
     text = '',
     msgTime,
     reactions,
+    channelId,
+    subTagValue,
   } = useGetMessageData(envelope);
+
+  const isOrderTag = isOrderSubTag(subTagValue || '');
+  const isPaymentTag = isPaymentSubTag(subTagValue || '');
+  const tagType = isOrderTag ? 'order' : isPaymentTag ? 'payment' : '';
+
+  const { more } = useGetTagActions({ channelId, tagType });
 
   if (deleted) return null;
 
@@ -69,6 +85,7 @@ export const MessageItemView: React.FC<MessageItemProps> = ({
             navigateToIssueThread={(id) =>
               navigateToIssueThread(connectedThread?.threadId || '')
             }
+            onMoreActionsPress={() => tagActionsModalRef?.current?.present()}
           />
         </View>
         {reactions.length > 0 && <MessageReactions reactions={reactions} />}
@@ -82,6 +99,11 @@ export const MessageItemView: React.FC<MessageItemProps> = ({
           variant={variant}
         />
       )}
+      <MoreActions
+        ref={tagActionsModalRef}
+        actions={more}
+        onClose={() => tagActionsModalRef?.current?.close()}
+      />
     </>
   );
 };
