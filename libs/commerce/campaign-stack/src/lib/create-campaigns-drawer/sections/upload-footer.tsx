@@ -40,7 +40,6 @@ export const CustomerUploadFooter: React.FC<CustomerUploadFooterProps> = ({
           }
           fontColor="#fff"
           fontSize="14px"
-        
         />
         <div
           style={{
@@ -111,20 +110,23 @@ export const CustomerUploadFooter: React.FC<CustomerUploadFooterProps> = ({
 
           <ZoSelect
             title=""
-            value={selectedColumn?.dbColumn}
+            value={
+              dbColumn?.find((x) => x?.field === selectedColumn?.dbColumn)
+                ?.label
+            }
             options={dbColumn?.map((x) => ({
               label: x?.label,
               value: x?.field,
             }))}
             placeholder="Zotok Column"
             onSelectValue={(value) => {
+              dbColumn;
               onChange('dbColumn', value);
             }}
             singleSelect={true}
             required={true}
             disabled={false}
             customInputStyle={{
-             
               backgroundColor: '#fff',
               minWidth: '232px',
               maxWidth: '232px',
@@ -168,10 +170,10 @@ export const CustomerUploadFooter: React.FC<CustomerUploadFooterProps> = ({
           borderRadius: '4px',
           height: '43px',
           isLoading: isMappingLoading,
-          loadingText: 'Mapping Customers...'
+          loadingText: 'Mapping Customers...',
         }}
         buttonStyles={{
-          ...globalStyles.mT30
+          ...globalStyles.mT30,
         }}
         showArrow={true}
       />
