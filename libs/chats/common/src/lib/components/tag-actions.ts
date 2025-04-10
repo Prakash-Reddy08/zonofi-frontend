@@ -31,7 +31,7 @@ const PaymentTagActions: TagsActionsProps[] = [
   {
     title: 'Upload Payment',
     icon: 'FileUpload',
-    chatActionId: isWeb() ? 'uploadPayment' : 'collectPayment',
+    chatActionId: 'uploadPayment',
   },
   {
     icon: 'Send',

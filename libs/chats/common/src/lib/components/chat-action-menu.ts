@@ -27,7 +27,6 @@ export type ChatActions =
   | 'campaign'
   | 'priceList'
   | 'dispatch'
-  | 'collectPayment'
   | 'sendDispatch'
   | 'sendOrderReceipt'
   | 'sendPaymentReceipt'
@@ -242,23 +241,12 @@ export const useGetChatActions = (
       eventType: TrackEventType.CLICKS_CAMPAIGN,
     },
     uploadPayment: {
-      title: 'Upload Payment',
-      icon: 'Payment',
+      title: isWeb() ? 'Upload Payment' : 'Collect Payment',
+      icon: isWeb() ? 'Payment' : 'CollectPayment',
       onPress: () => actionPress(ChatActionType.UPLOAD_PAYMENT),
-      color: colors.lemonChiffon,
-      disabled: isMember,
-      eventType: TrackEventType.UPLOAD_PAYMENT,
-      hideInMobile: true,
-    },
-    collectPayment: {
-      title: 'Collect Payment',
-      icon: 'CollectPayment',
-      onPress: () => actionPress(ChatActionType.COLLECT_PAYMENT),
       color: colors.sereneBlue,
       disabled: isMember,
       eventType: TrackEventType.UPLOAD_PAYMENT,
-      hideInMobile: loggedInUser !== 'sales',
-      hideInWeb: true,
     },
   };
 
