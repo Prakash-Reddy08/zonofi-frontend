@@ -61,6 +61,7 @@ const defaultProductVariant = {
   bestAfter: '',
   quantity: 0,
   assets: [],
+  id: 0,
 };
 
 const defaultProductBody = {
@@ -76,11 +77,7 @@ const defaultProductBody = {
   ],
   categories: [],
   divisionCFACodes: [],
-  // divisionCFACodes: [
-  //   {
-  //     divisionCode: 'Division 69',
-  //   },
-  // ],
+  id: 0,
 };
 
 export const useAddProductAction = () => {
@@ -387,7 +384,8 @@ export const useAddProductAction = () => {
     setIsLoading(true);
 
     if (isProductDetail) {
-      defaultProductVariant.id = Number(product?.id);
+      defaultProductVariant.id = Number(product?.pvId);
+      defaultProductBody.id = Number(product?.id);
     }
 
     defaultProductVariant.sku = product.sku;
