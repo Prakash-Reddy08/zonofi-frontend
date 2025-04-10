@@ -9,13 +9,16 @@ import {
   MessageVariant,
   TemplateComponentsProps,
   chatStyles,
+  isOrderSubTag,
+  isPaymentSubTag,
   useGetMessageData,
+  useGetTagActions,
   useGetTotalMessageCount,
   useRenderComponent,
 } from '@zonofi/chats-common';
 import { View, StyleSheet, TouchableOpacity } from 'react-native';
 import { Text } from '../text';
-import { conversationStyles } from '../styles';
+import { ACTUAL_WIDTH, conversationStyles } from '../styles';
 import { ImageView } from './image-view';
 import { DocumentView } from './document-view';
 import { ReplyView } from './reply-view';
@@ -26,11 +29,12 @@ import { Divider } from 'react-native-paper';
 import { Banner } from './banner';
 import { TrackEventType } from '@zonofi/seller-rtk-store';
 import { TouchableEvent } from '../touchable-event';
-import { MessageTag } from '../message-tags';
+import { ActionButton, MessageTag } from '../message-tags';
 
 interface MessageTemplateNativeProps extends MessageTemplateProps {
   onLongPress: () => void;
   navigateToIssueThread?: (id: string) => void;
+  onMoreActionsPress: () => void;
 }
 
 const MessageTemplateView: React.FC<MessageTemplateNativeProps> = ({
@@ -38,6 +42,7 @@ const MessageTemplateView: React.FC<MessageTemplateNativeProps> = ({
   onLongPress,
   scrollToItem = () => {},
   navigateToIssueThread,
+  onMoreActionsPress,
 }) => {
   const {
     chat: { message: msgTheme },
@@ -60,9 +65,14 @@ const MessageTemplateView: React.FC<MessageTemplateNativeProps> = ({
     waConfigName,
     tagValue,
     subTagValue,
+    channelId,
   } = useGetMessageData(envelope);
 
   const { messageCount, getMessageCount } = useGetTotalMessageCount();
+  const isOrderTag = isOrderSubTag(subTagValue || '');
+  const isPaymentTag = isPaymentSubTag(subTagValue || '');
+  const tagType = isOrderTag ? 'order' : isPaymentTag ? 'payment' : '';
+  const { quick, more } = useGetTagActions({ channelId, tagType });
 
   React.useEffect(() => {
     if (connectedThread) {
@@ -196,6 +206,24 @@ const MessageTemplateView: React.FC<MessageTemplateNativeProps> = ({
             {msgTime}
           </Text>
         </View>
+        {quick.length > 0 && (
+          <View style={[conversationStyles.gap8, { marginTop: 12 }]}>
+            <View
+              style={[
+                conversationStyles.flexRowAlCenter,
+                conversationStyles.gap8,
+                { width: ACTUAL_WIDTH * 0.6 },
+              ]}
+            >
+              {quick.map((item) => (
+                <ActionButton key={item.id} {...item} />
+              ))}
+            </View>
+            {more.length > 0 && (
+              <ActionButton title="More Actions" onPress={onMoreActionsPress} />
+            )}
+          </View>
+        )}
         {buttons.map(
           ({
             text,
@@ -337,7 +365,7 @@ const TemplateComponents = (
 export const styles = StyleSheet.create({
   container: {
     borderRadius: 12,
-    maxWidth: 250,
+    maxWidth: ACTUAL_WIDTH * 0.7,
     gap: 4,
     shadowColor: colors.black,
     shadowOffset: { width: 0, height: 1 },

@@ -15,6 +15,7 @@ import {
   useListErpUploadsMutation,
 } from '@zonofi/sync-store';
 import Popup from 'reactjs-popup';
+import { getStatusTag } from '../status-tag/status-tag';
 
 interface Product {
   sku: string;
@@ -25,9 +26,8 @@ interface Product {
 }
 
 export const Products = () => {
-  const [listErpHistoryAPI, listErpHistoryAPIResponse] =
-    useListErpUploadsMutation();
-  const [getUploadBatchDetails, ResUploadBatchDetails] =
+  const [listErpHistoryAPI] = useListErpUploadsMutation();
+  const [getUploadBatchDetails, getUploadBatchDetailsResponse] =
     useLazyGetUploadBatchUploadQuery();
   const [loading, setLoading] = useState<boolean>(false);
   const [dropdownOptions, setDropdownOptions] = useState([]);
@@ -45,6 +45,7 @@ export const Products = () => {
   });
   const popupRef = useRef<any>(null);
   const navigate = useNavigate();
+  const statusTag = getStatusTag(status);
 
   const [statusFilter, setStatusFilter] = useState<
     'all' | 'failed' | 'successful'
@@ -140,195 +141,6 @@ export const Products = () => {
       window.removeEventListener('offline', updateOnlineStatus);
     };
   }, []);
-
-  const getStatusTag = (status: ListErpUploadsStatus) => {
-    switch (status) {
-      case ListErpUploadsStatus.COLUMN_MAPPING_NOT_FOUND:
-        return (
-          <span
-            style={{
-              padding: '4px 7px',
-              backgroundColor: '#5100C61A',
-              borderRadius: 4,
-              color: '#5100C6',
-              fontSize: 10,
-            }}
-          >
-            COLUMN MAPPING NOT FOUND
-          </span>
-        );
-      case ListErpUploadsStatus.COLUMN_MAPPING_FOUND:
-        return (
-          <span
-            style={{
-              padding: '4px 7px',
-              backgroundColor: '#4F9E521A',
-              borderRadius: 4,
-              color: '#4F9E52',
-              fontSize: 10,
-            }}
-          >
-            COLUMN MAPPING FOUND
-          </span>
-        );
-      case ListErpUploadsStatus.ANALYSED:
-        return (
-          <span
-            style={{
-              padding: '4px 7px',
-              backgroundColor: '#4F9E521A',
-              borderRadius: 4,
-              color: '#4F9E52',
-              fontSize: 10,
-            }}
-          >
-            ANALYSED
-          </span>
-        );
-      case ListErpUploadsStatus.PREPARING:
-        return (
-          <span
-            style={{
-              padding: '4px 7px',
-              backgroundColor: '#5100C61A',
-              borderRadius: 4,
-              color: '#5100C6',
-              fontSize: 10,
-            }}
-          >
-            PREPARING
-          </span>
-        );
-      case ListErpUploadsStatus.PROCESSING:
-        return (
-          <span
-            style={{
-              padding: '4px 7px',
-              backgroundColor: '#5100C61A',
-              borderRadius: 4,
-              color: '#5100C6',
-              fontSize: 10,
-            }}
-          >
-            PROCESSING
-          </span>
-        );
-      case ListErpUploadsStatus.READY_TO_PROCESS:
-        return (
-          <span
-            style={{
-              padding: '4px 7px',
-              backgroundColor: '#4F9E521A',
-              borderRadius: 4,
-              color: '#4F9E52',
-              fontSize: 10,
-            }}
-          >
-            READY TO PROCESS
-          </span>
-        );
-      case ListErpUploadsStatus.TRANSFORMED:
-        return (
-          <span
-            style={{
-              padding: '4px 7px',
-              backgroundColor: '#5100C61A',
-              borderRadius: 4,
-              color: '#5100C6',
-              fontSize: 10,
-            }}
-          >
-            TRANSFORMED
-          </span>
-        );
-      case ListErpUploadsStatus.COMPLETED:
-        return (
-          <span
-            style={{
-              padding: '4px 7px',
-              backgroundColor: '#4F9E521A',
-              borderRadius: 4,
-              color: '#4F9E52',
-              fontSize: 10,
-            }}
-          >
-            COMPLETED
-          </span>
-        );
-      case ListErpUploadsStatus.CONFIRMED:
-        return (
-          <span
-            style={{
-              padding: '4px 7px',
-              backgroundColor: '#5100C61A',
-              borderRadius: 4,
-              color: '#5100C6',
-              fontSize: 10,
-            }}
-          >
-            CONFIRMED
-          </span>
-        );
-      case ListErpUploadsStatus.SENTTOQUEUE:
-        return (
-          <span
-            style={{
-              padding: '4px 7px',
-              backgroundColor: '#5100C61A',
-              borderRadius: 4,
-              color: '#5100C6',
-              fontSize: 10,
-            }}
-          >
-            PROCESSING
-          </span>
-        );
-      case ListErpUploadsStatus.SKIPPED:
-        return (
-          <span
-            style={{
-              padding: '4px 7px',
-              backgroundColor: '#8A2BE21A',
-              borderRadius: 4,
-              color: '#8A2BE2',
-              fontSize: 10,
-            }}
-          >
-            SKIPPED
-          </span>
-        );
-      case ListErpUploadsStatus.FAILED:
-        return (
-          <span
-            style={{
-              padding: '4px 7px',
-              backgroundColor: '#c936311a',
-              borderRadius: 4,
-              color: '#c93631',
-              fontSize: 10,
-            }}
-          >
-            FAILED
-          </span>
-        );
-      case ListErpUploadsStatus.SUCCESSFUL:
-        return (
-          <span
-            style={{
-              padding: '4px 7px',
-              backgroundColor: '#4F9E521A',
-              borderRadius: 4,
-              color: '#4F9E52',
-              fontSize: 10,
-            }}
-          >
-            SUCCESSFUL
-          </span>
-        );
-      default:
-        return <>-</>;
-    }
-  };
 
   useEffect(() => {
     const fetchBatchDetails = () => {
@@ -674,15 +486,19 @@ export const Products = () => {
 
             {!loading && filteredProductRecords.length > 0 && (
               <tbody>
-                {filteredProductRecords.map((product, index) => (
-                  <tr key={product.sku}>
-                    <td style={{ paddingLeft: '20px' }}>{index + 1}</td>
-                    <td style={{ fontWeight: 600 }}>{product.name}</td>
-                    <td>{product.sku}</td>
-                    <td>{product.sellerprice}</td>
-                    <td>{getStatusTag(product.status)}</td>
-                  </tr>
-                ))}
+                {filteredProductRecords.map((product, index) => {
+                  let sNo =
+                    getUploadBatchDetailsResponse?.data?.startRecord + index;
+                  return (
+                    <tr key={product.sku}>
+                      <td style={{ paddingLeft: '20px' }}>{sNo}</td>
+                      <td style={{ fontWeight: 600 }}>{product.name}</td>
+                      <td>{product.sku}</td>
+                      <td>{product.sellerprice}</td>
+                      <td>{getStatusTag(product.status)}</td>
+                    </tr>
+                  );
+                })}
               </tbody>
             )}
 

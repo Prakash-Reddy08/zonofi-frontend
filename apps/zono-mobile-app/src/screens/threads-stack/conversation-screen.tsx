@@ -251,7 +251,8 @@ export const ConversationScreen: React.FC<
           screen: ZONOAPPROUTES.SEND_CAMPAIGN_LIST_SCREEN,
         });
         break;
-      case ChatActionType.COLLECT_PAYMENT:
+
+      case ChatActionType.UPLOAD_PAYMENT:
         checkCheckinForAction(() => {
           //@ts-ignore
           navigation.navigate(ZONOAPPROUTES.SELLER_ACTION_STACK, {
@@ -323,7 +324,7 @@ export const ConversationScreen: React.FC<
         isCheckedIn ||
         !(
           disableRetailingWithoutCheckIn &&
-          [ChatActionType.SEND_ORDERS, ChatActionType.COLLECT_PAYMENT].includes(
+          [ChatActionType.SEND_ORDERS, ChatActionType.UPLOAD_PAYMENT].includes(
             actionType as ChatActionType
           )
         )

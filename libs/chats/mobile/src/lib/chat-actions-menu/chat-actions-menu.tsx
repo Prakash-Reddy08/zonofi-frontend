@@ -35,7 +35,7 @@ const ITEM_PER_LINE = Math.ceil(ACTUAL_WIDTH / ITEM_WIDTH);
 const quickActionKeys: ChatActions[] = [
   'checkout',
   'createOrder',
-  'collectPayment',
+  'uploadPayment',
 ];
 
 export const ChatActionsMenu: React.FC<ChatActionMenuProps> = ({

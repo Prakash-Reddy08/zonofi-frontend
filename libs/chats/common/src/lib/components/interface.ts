@@ -120,7 +120,8 @@ export type MessageActionKeys =
   | 'delete'
   | 'parse'
   | 'info'
-  | 'modifyTag';
+  | 'modifyTag'
+  | 'addTag';
 
 export interface MessageActionProps {
   actions: {
