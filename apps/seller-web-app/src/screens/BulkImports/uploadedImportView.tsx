@@ -13,6 +13,7 @@ import { BulkUploadHeader } from '@zonofi/commerce-bulk-upload-stack';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useUploadedBulkFileView } from './hooks/useUploadedBulkFileView';
 import { PriceListAssignedCustomerList } from '@zonofi/commerce-price-list-stack';
+import { MasterEnum } from '../ERPDataSyncPreview/model';
 
 export const UploadedBulkFileView: React.FC = () => {
   const { theme } = useContext(ThemeContext);
@@ -44,6 +45,7 @@ export const UploadedBulkFileView: React.FC = () => {
     getPriceListData,
     customersListDrawer,
     setCustomersListDrawer,
+    getOrderListData,
   } = useUploadedBulkFileView();
 
   const [searchParams] = useSearchParams();
@@ -150,6 +152,8 @@ export const UploadedBulkFileView: React.FC = () => {
               data={
                 entity === 'PRICE_LIST'
                   ? getPriceListData()
+                  : entity === MasterEnum.CART_INBOUND
+                  ? getOrderListData()
                   : getRowCellDataMap(editableData ?? []) ?? []
               }
               wrapperClassName="fixActionColumn"

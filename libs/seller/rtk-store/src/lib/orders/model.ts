@@ -801,6 +801,7 @@ export interface ListOrderRequest {
       customerIds?: string[];
       importSource?: string;
       tagIds?: any[];
+      sourceFilter?: string;
     };
     searchKeyword?: string;
     includeProductInfo?: boolean;
@@ -2130,6 +2131,13 @@ export interface OrderFilterResponse {
     customerId: string;
     customerName: string;
   }[];
+  sourceFilter: {
+    selfService: string;
+    erpOrUploadFile: string;
+    campaign: string;
+    sales: string;
+    [key: string]: string; // allows extra properties of string type
+  };
 }
 
 // common order res from order and po

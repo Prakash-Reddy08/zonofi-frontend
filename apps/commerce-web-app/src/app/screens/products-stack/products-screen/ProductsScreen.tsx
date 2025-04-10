@@ -84,6 +84,7 @@ export const ProductsScreen: React.FC = () => {
     isOpenDeatilsDrawer,
     onCloseDrawer,
     selectedId,
+    selectedProductId,
     isOpenDrawer,
     setIsOpenDrawer,
     productDetailsAPIResponse,
@@ -433,6 +434,7 @@ export const ProductsScreen: React.FC = () => {
           setIsOpenDeatilsDrawer(false);
           setIsOpenDrawer({ open: true, type: 'edit' });
         }}
+        productId={selectedProductId}
       />
       <ProductAddDrawerV2
         setIsOpenDeatilsDrawer={setIsOpenDeatilsDrawer}
@@ -446,6 +448,7 @@ export const ProductsScreen: React.FC = () => {
         selectedId={selectedId}
         productDetailsResponseIsLoading={productDetailsAPIResponse?.isLoading}
         editOpenedFromList={editOpenedFromList}
+        productId={selectedProductId}
       />
       <DownloadProductsDrawer
         isOpen={isOpenDownloads}
