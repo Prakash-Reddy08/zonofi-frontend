@@ -180,7 +180,11 @@ const ProductDetails: React.FC<ProductDetailsProps> = ({
             />
           )}
           {activeTab === 'cfas' && data && (
-            <CFAsTab fetchProductDetails={fetchProductDetails} data={data} />
+            <CFAsTab
+              fetchProductDetails={fetchProductDetails}
+              data={data}
+              productId={productId}
+            />
           )}
         </div>
       </div>
