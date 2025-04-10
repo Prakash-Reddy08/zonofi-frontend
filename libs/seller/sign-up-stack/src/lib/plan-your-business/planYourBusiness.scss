@@ -1,0 +1,55 @@
+.planYourBusiness {
+    margin: 0 auto;
+    width: 88%;
+    max-width: 1280px;
+
+    .business_sec {
+        text-align: center;
+        padding: 0 0 24px;
+
+        h2 {
+            padding: 0 0 12px;
+            margin: 0;
+            color: #FFFFFF;
+        }
+
+        p {
+            padding: 0;
+            margin: 0;
+            color: #BFBFBF;
+        }
+    }
+
+    .plan-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 24px;
+
+        .plan_card {
+            border: 1px solid #e0e0e0;
+            border-radius: 12px;
+            padding: 16px;
+            background-color: #fff;
+            cursor: pointer;
+            transition: all 0.3s ease;
+
+            .price {
+                font-weight: bold;
+                margin: 8px 0;
+            }
+
+            .desc {
+                font-size: 14px;
+                line-height: 1.5;
+            }
+        }
+
+        // .plan_card.active {
+        //     border: 2px solid #8C3CFF;
+        //     background: linear-gradient(93.07deg, #32A7E8 6.97%, #8C3CFF 113.11%);
+        //     color: #fff;
+        // }
+    }
+
+
+}
