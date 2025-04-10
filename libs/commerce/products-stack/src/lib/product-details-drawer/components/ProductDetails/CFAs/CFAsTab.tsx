@@ -59,7 +59,8 @@ const commonSelectStyles = {
 const CFAsTab: React.FC<{
   data: Products;
   fetchProductDetails: () => void;
-}> = ({ data, fetchProductDetails }) => {
+  productId?: number;
+}> = ({ data, fetchProductDetails, productId }) => {
   const [cfaSearchAPI, cfaSearchAPIResponse] = useLazyGetAllLocationsQuery();
   const [cfaSearchTerm, setCfaSearchTerm] = useState('');
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
@@ -162,6 +163,7 @@ const CFAsTab: React.FC<{
         const updateBody = {
           parentSku: productVariant.sku,
           name: productVariant.name,
+          id: productId,
           productVariants: [updatedVariant],
           productAttributes: [
             {
