@@ -279,8 +279,8 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
           <div className="header-content">
             <h2>Other details</h2>
             <div className="breadcrumb">
-              <button className="back-button-addNewProduct" onClick={onClose}>
-                Add new product
+              <button className="back-button-addNewProduct" onClick={onBack}>
+                {isEdit ? 'Edit Customer' : ' Add new product'}
               </button>{' '}
               / Product list
             </div>
