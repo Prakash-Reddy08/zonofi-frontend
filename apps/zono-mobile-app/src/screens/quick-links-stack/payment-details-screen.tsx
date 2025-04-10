@@ -186,14 +186,16 @@ export const PaymentDetailsScreen: React.FC<
             paymentDetails={mappedPaymentDetails}
           />
         </View>
-        <PaymentFooterDualButton
-          leftTitle={Strings.REJECT}
-          rightTitle={Strings.ACCEPT_}
-          onLeftPress={onRejectPress}
-          onRightPress={onAcceptPress}
-          rightLoader={acceptLoader}
-          leftLoader={rejectLoader}
-        />
+        {!isEmpty(mappedPaymentDetails) && (
+          <PaymentFooterDualButton
+            leftTitle={Strings.REJECT}
+            rightTitle={Strings.ACCEPT_}
+            onLeftPress={onRejectPress}
+            onRightPress={onAcceptPress}
+            rightLoader={acceptLoader}
+            leftLoader={rejectLoader}
+          />
+        )}
       </ScrollView>
       <MoreOptionTootlip
         showToolTip={moreOptionsOpen}

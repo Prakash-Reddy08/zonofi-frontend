@@ -2,10 +2,10 @@ import React from 'react';
 import { View } from 'react-native';
 import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder';
 import LinearGradient from 'react-native-linear-gradient';
-import { colors, globalStyles } from '../styles';
-import { Text } from '../common';
-import { PaymentFieldState } from '../types';
-import { ACTUAL_HEIGHT, ACTUAL_WIDTH, Strings } from '../constants';
+import { colors, globalStyles } from '../../styles';
+import { Text } from '../../common';
+import { PaymentFieldState } from '../../types';
+import { ACTUAL_HEIGHT, ACTUAL_WIDTH, Strings } from '../../constants';
 const ShimmerView = createShimmerPlaceholder(LinearGradient);
 
 interface ParsedPaymentDetailsProps {

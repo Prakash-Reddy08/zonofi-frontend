@@ -81,7 +81,6 @@ export const CollectPaymentModalGroup = forwardRef(
           onClose={() => viewImageRef.current?.close()}
           item={selectedMediaFile}
         />
-
         <SuccessModal
           ref={successModalRef}
           primaryText={Strings.PAYMENT_ACCEPTED}
@@ -89,7 +88,8 @@ export const CollectPaymentModalGroup = forwardRef(
           primaryBtn={{
             text: Strings.GO_TO_THREAD,
             onPress: () => {
-              // @ts-ignore
+              successModalRef.current?.dismiss();
+              //@ts-ignore
               navigation.navigate(ZONOAPPROUTES.THREADS_STACK, {
                 screen: ZONOAPPROUTES.CONVERSATION_SCREEN,
               });
@@ -98,6 +98,7 @@ export const CollectPaymentModalGroup = forwardRef(
           secondaryBtn={{
             text: Strings.VIEW_PAYMENTS,
             onPress: () => {
+              successModalRef.current?.dismiss();
               // @ts-ignore
               navigation.navigate(ZONOAPPROUTES.BOTTOM_NAVIGATION_STACK, {
                 screen: ZONOAPPROUTES.DAYBOOK_SCREEN,

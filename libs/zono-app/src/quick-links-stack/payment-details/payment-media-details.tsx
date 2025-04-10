@@ -2,11 +2,11 @@ import React from 'react';
 import { View } from 'react-native';
 import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder';
 import LinearGradient from 'react-native-linear-gradient';
-import { CollectMediaItem } from '../types';
-import { colors, globalStyles } from '../styles';
-import { Text } from '../common';
-import { ACTUAL_HEIGHT, ACTUAL_WIDTH, Strings } from '../constants';
-import { MediaFileItem } from '../seller-action-stack';
+import { CollectMediaItem } from '../../types';
+import { colors, globalStyles } from '../../styles';
+import { Text } from '../../common';
+import { ACTUAL_HEIGHT, ACTUAL_WIDTH, Strings } from '../../constants';
+import { MediaFileItem } from '../../seller-action-stack';
 
 const ShimmerView = createShimmerPlaceholder(LinearGradient);
 
