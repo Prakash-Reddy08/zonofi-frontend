@@ -40,6 +40,6 @@ export const bulkProductUploadConfig: Record<
   volume: { name: 'Volume' },
 
   cfa: { name: 'CFA Codes' },
-
+  categoryCode: { name: 'Category Code' },
   action: { name: '', field: 'component' },
 };
