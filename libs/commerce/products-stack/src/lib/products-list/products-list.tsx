@@ -45,7 +45,7 @@ import './product-list.scss';
 
 export interface ProductsListProps {
   data: ProductVariants[];
-  onOpenDrawer: (id: number) => void;
+  onOpenDrawer: (id: number, productId?: number) => void;
   selectedIds: number[];
   setSelectedIds: (ids: number[]) => void;
   selectedRows: any[];
@@ -64,8 +64,8 @@ export interface ProductsListProps {
     fromAddProduct?: boolean
   ) => void;
   editOrder?: boolean;
-  onClickEdit?: (id: number) => any;
-  onClickDisableEnable?: (selectedProductId: number) => any;
+  onClickEdit?: (id: number, productId?: number) => any;
+  onClickDisableEnable?: (selectedProductId: number, productId: number) => any;
   addingProductToOrder?: boolean;
   categoryEdit?: boolean;
   categoryActionType?: string;
@@ -539,13 +539,17 @@ export const ProductsList: React.FC<ProductsListProps> = ({
               </TouchableOpacity>
               <ProductTitleWithImage
                 product={product}
-                onClick={() => onOpenDrawer(Number(product?.id))}
+                onClick={() =>
+                  onOpenDrawer(Number(product?.id), Number(product?.productId))
+                }
               />
             </View>
           ) : (
             <ProductTitleWithImage
               product={product}
-              onClick={() => onOpenDrawer(Number(product?.id))}
+              onClick={() =>
+                onOpenDrawer(Number(product?.id), Number(product?.productId))
+              }
             />
           ),
         skuCode: categoryEdit
@@ -601,7 +605,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
               ),
               isHyperLink: true,
               navigate: () => {
-                onOpenDrawer(Number(product?.id));
+                onOpenDrawer(Number(product?.id), Number(product?.productId));
               },
               textOverflowLimit: 50,
             }
@@ -668,7 +672,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
           ),
           isHyperLink: true,
           navigate: () => {
-            onOpenDrawer(Number(product?.id));
+            onOpenDrawer(Number(product?.id), Number(product?.productId));
           },
           textOverflowLimit: 50,
         },
@@ -1061,7 +1065,8 @@ export const ProductsList: React.FC<ProductsListProps> = ({
                       ]}
                       // onPress={() => onClickEdit && onClickEdit(product?.id)}
                       onPress={() => {
-                        onClickEdit && onClickEdit(product?.id);
+                        onClickEdit &&
+                          onClickEdit(product?.id, product?.productId);
                         // setIsPopupOpen(false); // Close popup after clicking
                       }}
                     >
@@ -1105,7 +1110,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
                       // }
                       onPress={() => {
                         onClickDisableEnable &&
-                          onClickDisableEnable(product?.id);
+                          onClickDisableEnable(product?.id, product?.productId);
 
                         // setIsPopupOpen(false); // Close popup after clicking
                       }}
