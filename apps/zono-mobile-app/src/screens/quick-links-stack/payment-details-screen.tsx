@@ -25,6 +25,7 @@ import {
   PaymentFooterDualButton,
   usePaymentDetailsButton,
   PaymentInvoiceDetails,
+  ZONOAPPROUTES,
 } from '@zonofi/zono-app';
 import { camelCase, isEmpty, startCase } from 'lodash';
 import {
@@ -148,11 +149,43 @@ export const PaymentDetailsScreen: React.FC<
     () => [
       {
         text: 'Edit',
-        onPress: () => {},
+        onPress: () => {
+          const paymentEditDetails =
+            paymentDetails.mappedPaymentDetails?.reduce(
+              (acc: Record<string, string | number>, item) => {
+                if (item.key === PaymentFieldKeys.AMOUNT_PAID) {
+                  const amountValue = item?.value
+                    .replace(Strings.RUPEE_SIGN, '')
+                    .replace(/,/g, '')
+                    .trim();
+
+                  acc[item.key] = parseFloat(amountValue) || 0;
+                } else {
+                  acc[item.key] = item.value ?? '';
+                }
+                return acc;
+              },
+              {} as Record<string, string | number>
+            );
+
+          const paramsData = {
+            paymentData: paymentEditDetails,
+            mediaData: paymentDetails.paymentMediaFiles,
+            invoiceData: paymentDetails.mappedPaymentInvoice,
+            isEditMode: true,
+            paymentId: route.params?.id,
+          };
+
+          //@ts-ignore
+          navigation.navigate(ZONOAPPROUTES.SELLER_ACTION_STACK, {
+            screen: ZONOAPPROUTES.COLLECT_PAYMENT_SCREEN,
+            params: paramsData,
+          });
+        },
         icon: <SVGS.EditBlack />,
       },
     ],
-    []
+    [paymentDetails, route.params?.id]
   );
 
   const onViewImagePress = useCallback(() => {

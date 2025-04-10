@@ -20,7 +20,8 @@ interface InvoiceSelectionSectionProps {
 export const InvoiceSelectionSection: React.FC<
   InvoiceSelectionSectionProps
 > = ({ onPress }) => {
-  const allSelectedInvoiceItems = useAppSelector(getAllSelectedItems);
+  const allSelectedInvoiceItems: Invoice[] =
+    useAppSelector(getAllSelectedItems);
 
   return (
     <View style={[globalStyles.mT24]}>

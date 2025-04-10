@@ -43,7 +43,14 @@ import { useFocusEffect } from '@react-navigation/native';
 
 export const CollectPaymentScreen: FC<
   SellerActionStackNavProps<'CollectPaymentScreen'>
-> = ({ navigation }) => {
+> = ({ navigation, route }) => {
+  const {
+    paymentData = {},
+    mediaData = [],
+    invocieData = [],
+    isEditMode = false,
+  } = route?.params || {};
+
   const channel = getCurrentChannel(store.getState()) as ChannelDetails;
   const { channelName } = channel;
 
@@ -89,6 +96,36 @@ export const CollectPaymentScreen: FC<
   });
 
   useEffect(() => {
+    if (isEditMode) {
+      if (Object.keys(paymentData || {}).length > 0) {
+        const formattedPaymentData = {
+          ...paymentData,
+          paymentDate: paymentData.paymentDate || moment().format('DD/MM/YYYY'),
+          paymentTime:
+            paymentData.paymentTime || formatTo12Hour(moment().format('HH:mm')),
+        };
+
+        setPaymentState((prev) => ({
+          ...prev,
+          selectedPaymentMode: paymentData?.paymentMode as PaymentModeType,
+        }));
+        setPaymentDetails(formattedPaymentData as PaymentDetailsState);
+      }
+
+      if (mediaData && mediaData.length > 0) {
+        setMediaState({
+          files: mediaData,
+          error: '',
+        });
+      }
+
+      if (invocieData && invocieData.length > 0) {
+        dispatch(updateAllSelectedItem(invocieData));
+      }
+    }
+  }, [isEditMode, paymentData, mediaData, invocieData]);
+
+  useEffect(() => {
     const parseFile = async () => {
       if (mediaFileState.selectedFile && !mediaFileState.isMenuSelection) {
         setMediaFileState((prev) => ({ ...prev, isParsingLoader: true }));
@@ -108,6 +145,12 @@ export const CollectPaymentScreen: FC<
   );
 
   const onBackPress = () => {
+    if (isEditMode) {
+      // @ts-ignore
+      navigation.navigate(ZONOAPPROUTES.THREADS_STACK, {
+        screen: ZONOAPPROUTES.CONVERSATION_SCREEN,
+      });
+    }
     navigation.canGoBack() && navigation.goBack();
   };
 
@@ -246,6 +289,8 @@ export const CollectPaymentScreen: FC<
     collectPaymentModalRef.current?.filesThreeDotModal();
   }, []);
 
+  const onSavePress = () => {};
+
   return (
     <ScreenWrapper
       containerStyle={[
@@ -254,7 +299,7 @@ export const CollectPaymentScreen: FC<
       ]}
     >
       <TopHeader
-        headerText={Strings.COLLECT_PAYMENT}
+        headerText={isEditMode ? 'Edit Payment' : Strings.COLLECT_PAYMENT}
         onCrossPress={onBackPress}
         subHeaderText={channelName}
         subHeaderTextWidth={ACTUAL_WIDTH * 0.7}
@@ -319,8 +364,8 @@ export const CollectPaymentScreen: FC<
         ]}
       >
         <GradientButton
-          onPress={onUploadPaymentPress}
-          text={Strings.UPLOAD_PAYMENT}
+          onPress={isEditMode ? onSavePress : onUploadPaymentPress}
+          text={isEditMode ? Strings.SAVE : Strings.UPLOAD_PAYMENT}
           gradientColor={Object.values(colors['lightTheme'].secondaryGradient)}
           disabled={
             !paymentDetails?.amountPaid ||

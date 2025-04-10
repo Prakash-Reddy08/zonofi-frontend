@@ -7,7 +7,13 @@ import {
   RecentSearchTypes,
   ValidateGstInResponse,
 } from '@zonofi/seller-rtk-store';
-import { AuthErrorState, DateRangeInString, RouteDataType } from '../types';
+import {
+  AuthErrorState,
+  CollectMediaItem,
+  DateRangeInString,
+  PaymentDetailsState,
+  RouteDataType,
+} from '../types';
 import { MessageEnvelope } from '@zonofi/common';
 
 /**
@@ -632,7 +638,13 @@ export type SellerActionStackParamList = {
   SendLedgerScreen: undefined;
   SendCampaignListScreen: undefined;
   CreateNewCampaignScreen: { id?: string };
-  CollectPaymentScreen: undefined;
+  CollectPaymentScreen: {
+    paymentData?: PaymentDetailsState;
+    mediaData?: CollectMediaItem[];
+    invocieData?: Invoice[];
+    isEditMode?: boolean;
+    paymentId?: string;
+  };
   AddProductScreen: {
     id?: number;
     isForCurrentCustomer?: boolean;
