@@ -23,24 +23,14 @@ import {
   SVGS,
   MoreOptionToolTipItem,
   PaymentFooterDualButton,
-  sanitizeValue,
-  ZONOAPPROUTES,
+  usePaymentDetailsButton,
 } from '@zonofi/zono-app';
 import { camelCase, isEmpty, startCase } from 'lodash';
 import {
-  ChannelDetails,
-  PaymentActionMessage,
-  getCurrentChannel,
-  getSelectedMessage,
   getSelectedPrincipalAccount,
   getUserData,
-  getWorkspaceId,
-  store,
   useAppSelector,
-  useConfirmPaymentTransactionMutation,
 } from '@zonofi/seller-rtk-store';
-import { usePubNub } from 'pubnub-react';
-import { usePublishMessage } from '@zonofi/chats-common';
 
 export const PaymentDetailsScreen: React.FC<
   QuickLinksStackNavProps<'PaymentDetailsScreen'>
@@ -52,23 +42,6 @@ export const PaymentDetailsScreen: React.FC<
   const { response: paymentDetailsResponse } = useGetPaymentDetails({
     paymentId: route.params?.id,
   });
-  const channel = getCurrentChannel(store.getState()) as ChannelDetails;
-  const {
-    id: channelId,
-    customerId,
-    sellerWorkspaceId,
-    customerInfo,
-  } = channel;
-  const { id: userId } = userData || {};
-  const workspaceId = getWorkspaceId(store.getState());
-
-  const [confirmPaymentTransactionAPI, confirmPaymentTransactionAPIResponse] =
-    useConfirmPaymentTransactionMutation();
-  const { publishBotMessage } = usePublishMessage();
-  const { envelope } = useAppSelector(getSelectedMessage) || {};
-  const { timetoken, message } = envelope || {};
-  const { _id: messageId } = message || {};
-  const pubnub = usePubNub();
 
   const [mappedPaymentDetails, setMappedPaymentDetails] = useState<
     PaymentFieldState[]
@@ -79,13 +52,14 @@ export const PaymentDetailsScreen: React.FC<
   const [selectedFile, setSelectedFile] = useState<CollectMediaItem>();
   const [moreOptionsOpen, setMoreOptionsOpen] = useState<boolean>(false);
   const [paymentType, setPaymentType] = useState<string>('');
-  const [rejectLoader, setRejectLoader] = useState(false);
 
-  useEffect(() => {
-    if (confirmPaymentTransactionAPIResponse.isSuccess) {
-      collectPaymentModalRef?.current?.viewSuccessModal();
-    }
-  }, [confirmPaymentTransactionAPIResponse]);
+  const { onAcceptPress, onRejectPress, rejectLoader, acceptLoader } =
+    usePaymentDetailsButton({
+      paymentDetails: mappedPaymentDetails,
+      paymentType,
+      paymentId: route.params?.id,
+      collectPaymentModalRef,
+    });
 
   const getPaymentDetailsData = () => {
     if (!paymentDetailsResponse.data) return [];
@@ -104,7 +78,6 @@ export const PaymentDetailsScreen: React.FC<
       (key) => key === paymentDetailsResponse.data?.paymentMode.toUpperCase()
     ) as keyof typeof PaymentModeType;
     const mode = PaymentModeType[modeKey];
-
     const allFields = [
       ...defaultPaymentDetails,
       ...(paymentTypeFields[mode] || []),
@@ -116,7 +89,6 @@ export const PaymentDetailsScreen: React.FC<
             (key) => key.toLowerCase() === field.key.toLowerCase()
           )
         : undefined;
-
       let value = responseKey
         ? paymentDetailsResponse.data?.[
             responseKey as keyof typeof paymentDetailsResponse.data
@@ -142,7 +114,6 @@ export const PaymentDetailsScreen: React.FC<
         value: value != null ? String(value) : 'N/A',
       };
     });
-
     setMappedPaymentDetails(mappedPaymentDetails);
   };
 
@@ -169,96 +140,6 @@ export const PaymentDetailsScreen: React.FC<
       collectPaymentModalRef.current?.viewImageModal(selectedFile);
     }
   }, [selectedFile]);
-
-  const createPaymentPayload = (paymentDetails: Record<string, string>) => {
-    const amountPaid = Number(
-      String(paymentDetails?.amountPaid).replace(/[^0-9.]/g, '')
-    );
-
-    const getPaymentModeKey = (value: string) => {
-      const entry = Object.entries(PaymentModeType).find(
-        ([key, val]) => val === value
-      );
-      return entry ? entry[0] : value;
-    };
-
-    const paymentModeKey = getPaymentModeKey(
-      String(paymentDetails?.paymentMode)
-    );
-
-    const payload = {
-      sellerWorkspaceId: sellerWorkspaceId || workspaceId,
-      buyerWorkspaceId: customerInfo?.invitedWorkspaceId || '',
-      inviteId: String(customerId),
-      createdBy: userId,
-      paymentDate: paymentDetails?.paymentDate,
-      amountPaid: amountPaid,
-      allocatedAmount: amountPaid,
-      currencyCode: 'INR',
-      paymentMode: paymentModeKey,
-      bankReference: sanitizeValue(paymentDetails?.bankReference),
-      paymentRefCode: sanitizeValue(paymentDetails?.paymentRefCode),
-      bankName: sanitizeValue(paymentDetails?.bankName),
-      bankAccountNumber: sanitizeValue(paymentDetails?.bankAccountNumber),
-      upiId: sanitizeValue(paymentDetails?.upiId),
-      paymentType: paymentType,
-      narration: sanitizeValue(paymentDetails?.narration),
-      doctype: 'PYMNT',
-      invoices: [],
-    };
-
-    return payload;
-  };
-
-  const onAcceptPress = () => {
-    const paymentDetailsObject = mappedPaymentDetails.reduce((acc, current) => {
-      acc[current.key] = current.value ?? '';
-      return acc;
-    }, {} as Record<string, string>);
-
-    const payload = createPaymentPayload(paymentDetailsObject);
-    confirmPaymentTransactionAPI(payload);
-  };
-
-  const onRejectPress = async () => {
-    setRejectLoader(true);
-    const botMsgData: PaymentActionMessage = {
-      type: 'reject',
-      intent: 'payment',
-      conversation: { id: customerId || '' },
-      channelId: channelId || '',
-      inviteId: customerId || '',
-      workspaceId,
-      text: 'Reject Payment',
-      paymentId: String(route.params?.id),
-    };
-    const onSuccess = () => {
-      pubnub.addMessageAction({
-        channel: channelId,
-        messageTimetoken: timetoken as string,
-        action: {
-          type: 'rejectPayment',
-          value: messageId || '',
-        },
-      });
-      setRejectLoader(false);
-      //@ts-ignore
-      navigation.navigate(ZONOAPPROUTES.THREADS_STACK, {
-        screen: ZONOAPPROUTES.CONVERSATION_SCREEN,
-      });
-    };
-
-    const onError = () => {
-      setRejectLoader(false);
-    };
-
-    await publishBotMessage(
-      sellerWorkspaceId || workspaceId,
-      botMsgData,
-      onSuccess,
-      onError
-    );
-  };
 
   return (
     <ScreenWrapper
@@ -310,7 +191,7 @@ export const PaymentDetailsScreen: React.FC<
           rightTitle={Strings.ACCEPT_}
           onLeftPress={onRejectPress}
           onRightPress={onAcceptPress}
-          rightLoader={confirmPaymentTransactionAPIResponse.isLoading}
+          rightLoader={acceptLoader}
           leftLoader={rejectLoader}
         />
       </ScrollView>
