@@ -206,7 +206,10 @@ export const CategoryList: React.FC<CategoryListProps> = ({
         ),
         code: item?.categoryCode,
         parentCategory: item?.parentData?.categoryName ?? 'root',
-        products: item?.productCount,
+        products:
+          item?.childrenData && item?.childrenData?.length > 0
+            ? '-'
+            : item?.productCount,
 
         style: {
           ...((editPopup?.id === item?.id?.toString() && editPopup.open) ||
