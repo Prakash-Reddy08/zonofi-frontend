@@ -291,12 +291,12 @@ export const ConversationScreen: React.FC<
           },
         });
         break;
-      case ChatActionType.ACCEPT_PAYMENT:
+      case ChatActionType.REVIEW_AND_ACCEPT_PAYMENT:
         //@ts-ignore
-        navigation.navigate(ZONOAPPROUTES.SELLER_ACTION_STACK, {
-          screen: ZONOAPPROUTES.COLLECT_PAYMENT_SCREEN,
+        navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
+          screen: ZONOAPPROUTES.PAYMENT_DETAILS_SCREEN,
           params: {
-            paymentId: entityId,
+            id: entityId,
           },
         });
         break;
@@ -359,6 +359,9 @@ export const ConversationScreen: React.FC<
       case 'download_invoice':
         ref?.current?.onDownloadInvoice();
         break;
+      case 'modify_tags':
+        ref?.current?.onModifyTags();
+        break;
       default:
         break;
     }
@@ -404,7 +407,7 @@ export const ConversationScreen: React.FC<
 
   return (
     <ScreenWrapper
-      containerStyle={{ backgroundColor: colors['lightTheme'].background }}
+      containerStyle={{ backgroundColor: colors['lightTheme'].cloudedPearl }}
     >
       <Conversation
         onGoBack={onGoBack}

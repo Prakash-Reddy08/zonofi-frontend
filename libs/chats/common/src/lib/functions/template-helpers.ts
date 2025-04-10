@@ -7,7 +7,13 @@ import {
   transformSchemaV2toV1,
   transformSchemaV3toV1,
 } from '@zonofi/common';
-import { BannerTypeKeys, TemplateKeys } from '../types';
+import {
+  BannerTypeKeys,
+  OrderSubTag,
+  PaymentSubTag,
+  SupportSubTag,
+  TemplateKeys,
+} from '../types';
 
 export const getValidTemplate = (
   template: MsgTemplate,
@@ -39,7 +45,7 @@ const replaceLinkInTemplate = (
   const newTemplate = Object.fromEntries(
     Object.entries(template).map(([key, templateItem]) => {
       const newParams = templateItem.params.map((param) => {
-        const newParameters = param.parameters.map((parameter) => {
+        const newParameters = param.parameters?.map((parameter) => {
           if (parameter.type === 'image' && parameter.image) {
             const currentLink = parameter.image.link;
             return {
@@ -126,4 +132,25 @@ export const getCampaignStatus = (
     }
   }
   return null;
+};
+
+export function isOrderSubTag(item: string): item is OrderSubTag {
+  return Object.values(OrderSubTag).includes(item as OrderSubTag);
+}
+
+export function isPaymentSubTag(item: string): item is PaymentSubTag {
+  return Object.values(PaymentSubTag).includes(item as PaymentSubTag);
+}
+
+export function isSupportSubTag(item: string): item is SupportSubTag {
+  return Object.values(SupportSubTag).includes(item as SupportSubTag);
+}
+
+export const getMessageTagColor = (tag: string): string => {
+  const isOrderTag = isOrderSubTag(tag);
+  const isPaymentTag = isPaymentSubTag(tag);
+  if (tag === '' || tag === null) return 'transparent';
+  if (isOrderTag) return '#DD360C';
+  if (isPaymentTag) return '#2ABB7F';
+  return '#8C8C8C';
 };

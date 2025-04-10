@@ -45,6 +45,7 @@ const colorsCommon = {
   msgFailure: '#FDE0D9',
   antiFlashWhite: '#F0F0F0',
   mistGray: '#D9D9D9',
+  lavenderWeb: '#E6F0FF',
 };
 
 export const colors = {

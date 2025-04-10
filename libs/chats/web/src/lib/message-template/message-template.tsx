@@ -7,14 +7,15 @@ import {
   FileParams,
   MessageTemplateProps,
   MessageVariant,
-  OrderSubTag,
-  PaymentSubTag,
-  SupportSubTag,
   TemplateComponentsProps,
   chatStyles,
   useGetMessageData,
   useRenderComponent,
-  MessageTagKeyProps,
+  MessageTagData,
+  isOrderSubTag,
+  isPaymentSubTag,
+  isSupportSubTag,
+  getMessageTagColor,
 } from '@zonofi/chats-common';
 import { DocumentView } from './document-view';
 import {
@@ -36,14 +37,14 @@ import {
   dispatch,
   getChatActionDrawer,
   getCurrentChannel,
-  getWaGroupMessagesInfo,
-  getWaGroupMessagesLoading,
   updateChatActionDrawer,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import { ApplyTagPopover } from './apply-tag-popover';
 import { ChevronRight } from 'lucide-react';
+import { MessageLabel } from './message-label';
 import { MessageTag } from './message-tag';
+import { camelCase, startCase } from 'lodash';
 
 const MessageTemplateView = forwardRef(
   (props: MessageTemplateProps, ref: Ref<HTMLDivElement>) => {
@@ -53,31 +54,22 @@ const MessageTemplateView = forwardRef(
       customStyles,
       key = '',
       showGroupMessages = false,
-      focusedMessage = null,
-      setFocusedMessage,
       scrollToItemGroupMessage = () => {},
-      timetoken = '',
-      listRefGroupMessages,
     } = props;
     const {
       chat: { message: msgTheme },
     } = theme;
 
-    // showGroupMessages &&
-    //   console.log('Envelope inside group Messages : ', envelope);
-
     const {
       variant,
       userName,
       userNameColor,
-      seen,
-      delivered,
       msgTime,
       buttons,
       template,
       isForwarded,
       repliedForMessage,
-      tag,
+      label,
       msgId,
       actionButton,
       connectedThread,
@@ -87,9 +79,9 @@ const MessageTemplateView = forwardRef(
       waConfigName,
       waGroup,
       handleGetWaGroupMessages,
-      waGroupMessages,
       repliedForMessageData,
-      waConfig,
+      tagValue,
+      subTagValue,
     } = useGetMessageData(envelope);
 
     const renderedComponents = useRenderComponent(
@@ -99,18 +91,9 @@ const MessageTemplateView = forwardRef(
     );
     const currentChannel = useAppSelector(getCurrentChannel);
     const { customerId = '' } = currentChannel || {};
-    const waGroupMessagesInfo = useAppSelector(getWaGroupMessagesInfo);
     const chatActionDrawer = useAppSelector(getChatActionDrawer);
-    const isWaGroupMessagesLoading = useAppSelector(getWaGroupMessagesLoading);
 
-    const getMessageIdForTimestamp = (timestamp: string | number) => {
-      const msg = waGroupMessagesInfo?.messages?.find(
-        (msg) => msg.timestamp === timestamp
-      );
-      return msg ? msg.id?.split('_')[2] : '';
-    };
-
-    const [selectedTag, setSelectedTag] = useState<MessageTagKeyProps | null>(
+    const [selectedTag, setSelectedTag] = useState<MessageTagData | null>(
       () => {
         if (!envelope?.actions?.tags) {
           return { tag: 'business', sub_tag: 'unknown' }; // Default fallback
@@ -131,7 +114,7 @@ const MessageTemplateView = forwardRef(
         }
 
         try {
-          return JSON.parse(latestTagEntry.key) as MessageTagKeyProps;
+          return JSON.parse(latestTagEntry.key) as MessageTagData;
         } catch (error) {
           console.warn('Error parsing tag key:', latestTagEntry.key, error);
           return { tag: 'business', sub_tag: 'unknown' }; // Fallback on parse error
@@ -281,39 +264,10 @@ const MessageTemplateView = forwardRef(
       },
     ];
 
-    const isOrderTag = Object.values(OrderSubTag).includes(
-      messageTag?.sub_tag as OrderSubTag
-    );
-    const isPaymentTag = Object.values(PaymentSubTag).includes(
-      messageTag?.sub_tag as PaymentSubTag
-    );
-
-    const isSupportTag = Object.values(SupportSubTag).includes(
-      messageTag?.sub_tag as SupportSubTag
-    );
-
-    // console.log(waGroupMessages, 'waGroupMessagesData');
-
-    const formatTagText = (text: string) => {
-      return text
-        .split('_')
-        .map(
-          (word) =>
-            word?.charAt(0)?.toUpperCase() + word?.slice(1)?.toLowerCase()
-        )
-        .join(' ');
-    };
-
-    //@ts-ignore
-    const tagData = tagDataMap[messageTag?.tag];
-    const displayText = isOrderTag
-      ? formatTagText(messageTag?.tag || '')
-      : isPaymentTag
-      ? formatTagText(messageTag?.tag || '')
-      : isSupportTag
-      ? formatTagText(messageTag?.tag || '')
-      : tagData?.displayText || 'Unknown';
-    const backgroundColor = '#8C8C8C';
+    const isOrderTag = isOrderSubTag(subTagValue || '');
+    const isPaymentTag = isPaymentSubTag(subTagValue || '');
+    const isSupportTag = isSupportSubTag(subTagValue || '');
+    const displayText = startCase(camelCase(tagValue || ''));
 
     return (
       <div
@@ -397,10 +351,7 @@ const MessageTemplateView = forwardRef(
               )}
             {messageTag?.tag && (
               <div className="message-tags primary-font-semibold">
-                {messageTag?.tag !== 'personal' && (
-                  // <Popup trigger={<div>Hello</div>} position={['bottom right']} on={['click']} closeOnDocumentClick>
-                  //   <div>Bye </div>
-                  // </Popup>
+                {tagValue && (
                   <ApplyTagPopover
                     envelope={envelope}
                     selectedTag={selectedTag}
@@ -408,7 +359,7 @@ const MessageTemplateView = forwardRef(
                     trigger={
                       <div
                         style={{
-                          backgroundColor: backgroundColor,
+                          backgroundColor: getMessageTagColor(tagValue),
                           color: 'white',
                           padding: '2px 4px',
                           gap: 2,
@@ -421,25 +372,14 @@ const MessageTemplateView = forwardRef(
                         <img
                           src={SHARED_SVGS.TagWhiteIcon}
                           style={{ width: 10, height: 10 }}
+                          alt=""
                         />
                         <span>{displayText}</span>
                       </div>
                     }
                   />
                 )}
-                {messageTag?.sub_tag &&
-                  messageTag?.sub_tag !== 'unknown' &&
-                  messageTag?.sub_tag !== 'null' && (
-                    <MessageTagNew tagKey={messageTag?.sub_tag} />
-                  )}
-                {/* {(messageTag?.tag !== 'personal' ||
-                  messageTag?.sub_tag !== 'null') && (
-                  <ApplyTagPopover
-                    envelope={envelope}
-                    selectedTag={selectedTag}
-                    setSelectedTag={setSelectedTag}
-                  />
-                )} */}
+                {subTagValue && <MessageTag tagKey={subTagValue} />}
               </div>
             )}
           </div>
@@ -467,7 +407,7 @@ const MessageTemplateView = forwardRef(
             showGroupMessages={showGroupMessages}
           />
         )}
-        <MessageTag text={tag} />
+        <MessageLabel text={label} />
         {renderedComponents}
         <span
           className="chat-flexRowAlCenter message-footer comms-font-size-mini"
@@ -546,44 +486,30 @@ const MessageTemplateView = forwardRef(
           messageTag?.sub_tag !== 'null' &&
           messageTag?.sub_tag &&
           !isSupportTag && (
-            <>
-              {/* {' '}
-              <div
-                className="message-footer-divider"
-                style={{
-                  width: '100%',
-                  height: 1,
-                  backgroundColor: '#E5E5E5',
-                  // margin: '8px 0',
-                }}
-              /> */}
-              <span
-                style={{ display: 'flex', padding: 6, alignItems: 'center' }}
-              >
-                {isOrderTag &&
-                  orderActions.map((action) => (
-                    <ActionButtonOnMessage
-                      icon={action.icon}
-                      text={action.text}
-                      onPress={action.onPress}
-                    />
-                  ))}
-                {isPaymentTag &&
-                  paymentActions.map((action) => (
-                    <ActionButtonOnMessage
-                      icon={action.icon}
-                      text={action.text}
-                      onPress={action.onPress}
-                    />
-                  ))}
-                <ActionsOptionsPopover
-                  paymentExtraActions={paymentExtraActions}
-                  orderExtraActions={orderExtraActions}
-                  isPaymentTag={isPaymentTag}
-                  isOrderTag={isOrderTag}
-                />
-              </span>
-            </>
+            <span style={{ display: 'flex', padding: 6, alignItems: 'center' }}>
+              {isOrderTag &&
+                orderActions.map((action) => (
+                  <ActionButtonOnMessage
+                    icon={action.icon}
+                    text={action.text}
+                    onPress={action.onPress}
+                  />
+                ))}
+              {isPaymentTag &&
+                paymentActions.map((action) => (
+                  <ActionButtonOnMessage
+                    icon={action.icon}
+                    text={action.text}
+                    onPress={action.onPress}
+                  />
+                ))}
+              <ActionsOptionsPopover
+                paymentExtraActions={paymentExtraActions}
+                orderExtraActions={orderExtraActions}
+                isPaymentTag={isPaymentTag}
+                isOrderTag={isOrderTag}
+              />
+            </span>
           )}
         {actionButton && (
           <div
@@ -772,88 +698,9 @@ const TemplateComponents = (
 
 export const MessageTemplate = React.memo(MessageTemplateView);
 
-const tagDataMap = {
-  business: {
-    backgroundColor: '#8C8C8C',
-    displayText: 'Business',
-  },
-  personal: {
-    backgroundColor: '#8C8C8C',
-    displayText: 'Personal',
-  },
-  urgent: {
-    backgroundColor: '#8C8C8C',
-    displayText: 'Urgent',
-  },
-  order: {
-    backgroundColor: '#DD360C',
-    displayText: 'Order',
-  },
-  payment: {
-    backgroundColor: '#2ABB7F',
-    displayText: 'Payment',
-  },
-};
-
-const MessageTagNew: React.FC<any> = ({ tagKey }) => {
-  const { theme } = React.useContext(ThemeContext);
-
-  if (!tagKey) return null;
-
-  const isOrderTag = Object.values(OrderSubTag).includes(tagKey as OrderSubTag);
-  const isPaymentTag = Object.values(PaymentSubTag).includes(
-    tagKey as PaymentSubTag
-  );
-  const isSupportTag = Object.values(SupportSubTag).includes(
-    tagKey as SupportSubTag
-  );
-
-  const formatTagText = (text: string) => {
-    return text
-      .split('_')
-      .map(
-        (word) => word?.charAt(0)?.toUpperCase() + word?.slice(1)?.toLowerCase()
-      )
-      .join(' ');
-  };
-
-  //@ts-ignore
-  const tagData = tagDataMap[tagKey];
-  const displayText = isOrderTag
-    ? formatTagText(tagKey)
-    : isPaymentTag
-    ? formatTagText(tagKey)
-    : isSupportTag
-    ? formatTagText(tagKey)
-    : tagData?.displayText || 'Unknown';
-  const backgroundColor = isOrderTag
-    ? '#DD360C'
-    : isPaymentTag
-    ? '#2ABB7F'
-    : tagData?.backgroundColor || '#8C8C8C';
-
-  return (
-    <div
-      style={{
-        backgroundColor: backgroundColor,
-        color: 'white',
-        ...theme.fontConfig.semiBold,
-        // padding: '2px 4px',
-        gap: 2,
-        borderRadius: 4,
-        display: 'flex',
-        alignItems: 'center',
-        // marginLeft: 4,
-      }}
-      className="comms-font-size-mini thread-tag"
-    >
-      <img src={SHARED_SVGS.TagWhiteIcon} style={{ width: 10, height: 10 }} />
-      <span>{displayText}</span>
-    </div>
-  );
-};
-
-const WhatssappAccountTag: React.FC<any> = ({ displayName }) => {
+const WhatssappAccountTag: React.FC<{ displayName: string }> = ({
+  displayName,
+}) => {
   const { theme } = React.useContext(ThemeContext);
 
   return (
@@ -887,7 +734,11 @@ const WhatssappAccountTag: React.FC<any> = ({ displayName }) => {
   );
 };
 
-const ActionButtonOnMessage: React.FC<any> = ({ text, onPress, icon }) => {
+const ActionButtonOnMessage: React.FC<{
+  text: string;
+  onPress: () => void;
+  icon: JSX.Element;
+}> = ({ text, onPress, icon }) => {
   const { theme } = React.useContext(ThemeContext);
   return (
     <span
@@ -911,12 +762,18 @@ const ActionButtonOnMessage: React.FC<any> = ({ text, onPress, icon }) => {
   );
 };
 
-const ActionsOptionsPopover: React.FC<any> = ({
-  paymentExtraActions,
-  orderExtraActions,
-  isPaymentTag,
-  isOrderTag,
-}) => {
+const ActionsOptionsPopover: React.FC<{
+  paymentExtraActions: {
+    text: string;
+    onPress: () => void;
+  }[];
+  orderExtraActions: {
+    text: string;
+    onPress: () => void;
+  }[];
+  isPaymentTag: boolean;
+  isOrderTag: boolean;
+}> = ({ paymentExtraActions, orderExtraActions, isPaymentTag, isOrderTag }) => {
   const [open, setOpen] = React.useState(false);
   const anchorRef = React.useRef<HTMLButtonElement>(null);
 

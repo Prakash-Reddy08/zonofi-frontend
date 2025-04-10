@@ -1288,5 +1288,9 @@
   "PAYMENT_SENT_SUCCESSFULLY": "Payment request sent successfully",
   "CRASH_ERROR_MESSAGE": "An unexpected error occurred. Please go back or restart the app and try again.",
   "EXIT": "Exit",
-  "GO_BACK": "Go Back"
+  "GO_BACK": "Go Back",
+  "MODIFY_TAGS": "Modify Tags",
+  "FINANCIAL": "Financial",
+  "SUPPORT": "Support",
+  "TAGS_CAN_USED": "Tags can be used to quickly find relevant messages"
 }

@@ -197,15 +197,21 @@ export const ordersApi = Api.injectEndpoints({
                 })
               );
 
-              const userTypeFilterArray = mapObjectToInputItems(
-                response?.data?.userType
-              );
-              dispatch(
-                addListInputItems({
-                  key: ListInputItemOptions.userType,
-                  inputItems: userTypeFilterArray,
-                })
-              );
+            
+              // dispatch(
+              //   addListInputItems({
+              //     key: ListInputItemOptions.userType,
+              //     inputItems: [
+              //       {
+              //         id: 'Agent',
+              //         value: 'Agent',
+              //         selected: false,
+              //         eitherOr: true,
+              //       },
+                   
+              //     ],
+              //   })
+              // );
 
               const divisionInputItems = mapDataToInputItemsFromAppliedFilter(
                 response?.data?.divisions,

@@ -952,7 +952,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
               // paddingHorizontal:8,
             }}
             isBold={false}
-            label={product.enabled ? 'Active' : 'Inactive'}
+            label={product.enabled ? 'Enabled' : 'Disabled'}
             borderless={true}
             letterSpacing={false}
             variant="small"
