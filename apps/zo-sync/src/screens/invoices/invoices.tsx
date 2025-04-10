@@ -16,6 +16,7 @@ import {
 } from '@zonofi/sync-store';
 import moment from 'moment';
 import { useNavigate } from 'react-router-dom';
+import { getStatusTag } from '../status-tag/status-tag';
 
 interface Invoice {
   invoiceNumber: string;
@@ -37,14 +38,15 @@ export const Invoices: React.FC = () => {
   const workspace = useAppSelector(getUserData);
   const sellerWorkspaceId = workspace.workspaceId;
   const [selectedId, setSelectedId] = useState<string>('');
-  const [getUploadBatchDetails] = useLazyGetUploadBatchUploadQuery();
+  const [getUploadBatchDetails, getUploadBatchDetailsResponse] =
+    useLazyGetUploadBatchUploadQuery();
   const [listErpHistoryAPI] = useListErpUploadsMutation();
   const [dropdownOptions, setDropdownOptions] = useState([]);
   const workspaceId = useAppSelector(getWorkspaceId);
   const [isOnline, setIsOnline] = useState(navigator.onLine);
   const erpSystemCode = useAppSelector(getSelectedErpType);
-    const [erpColumnMapping] = useGetErpColumnMappingMutation();
-  
+  const [erpColumnMapping] = useGetErpColumnMappingMutation();
+
   const [isInvoiceMapped, setIsInvoiceMapped] = useState(false);
   const [isPriceListMapped, setIsPriceListMapped] = useState(false);
   const [isAllMapped, setIsAllMapped] = useState(false);
@@ -55,7 +57,7 @@ export const Invoices: React.FC = () => {
 
   const [loading, setLoading] = useState<boolean>(false);
   const popupRef = useRef<any>(null);
-   const navigate = useNavigate();
+  const navigate = useNavigate();
 
   const [statusFilter, setStatusFilter] = useState<
     'all' | 'failed' | 'successful'
@@ -105,195 +107,6 @@ export const Invoices: React.FC = () => {
       window.removeEventListener('offline', updateOnlineStatus);
     };
   }, []);
-
-  const getStatusTag = (status: ListErpUploadsStatus) => {
-    switch (status) {
-      case ListErpUploadsStatus.COLUMN_MAPPING_NOT_FOUND:
-        return (
-          <span
-            style={{
-              padding: '4px 7px',
-              backgroundColor: '#5100C61A',
-              borderRadius: 4,
-              color: '#5100C6',
-              fontSize: 10,
-            }}
-          >
-            COLUMN MAPPING NOT FOUND
-          </span>
-        );
-      case ListErpUploadsStatus.COLUMN_MAPPING_FOUND:
-        return (
-          <span
-            style={{
-              padding: '4px 7px',
-              backgroundColor: '#4F9E521A',
-              borderRadius: 4,
-              color: '#4F9E52',
-              fontSize: 10,
-            }}
-          >
-            COLUMN MAPPING FOUND
-          </span>
-        );
-      case ListErpUploadsStatus.ANALYSED:
-        return (
-          <span
-            style={{
-              padding: '4px 7px',
-              backgroundColor: '#4F9E521A',
-              borderRadius: 4,
-              color: '#4F9E52',
-              fontSize: 10,
-            }}
-          >
-            ANALYSED
-          </span>
-        );
-      case ListErpUploadsStatus.PREPARING:
-        return (
-          <span
-            style={{
-              padding: '4px 7px',
-              backgroundColor: '#5100C61A',
-              borderRadius: 4,
-              color: '#5100C6',
-              fontSize: 10,
-            }}
-          >
-            PREPARING
-          </span>
-        );
-      case ListErpUploadsStatus.PROCESSING:
-        return (
-          <span
-            style={{
-              padding: '4px 7px',
-              backgroundColor: '#5100C61A',
-              borderRadius: 4,
-              color: '#5100C6',
-              fontSize: 10,
-            }}
-          >
-            PROCESSING
-          </span>
-        );
-      case ListErpUploadsStatus.READY_TO_PROCESS:
-        return (
-          <span
-            style={{
-              padding: '4px 7px',
-              backgroundColor: '#4F9E521A',
-              borderRadius: 4,
-              color: '#4F9E52',
-              fontSize: 10,
-            }}
-          >
-            READY TO PROCESS
-          </span>
-        );
-      case ListErpUploadsStatus.TRANSFORMED:
-        return (
-          <span
-            style={{
-              padding: '4px 7px',
-              backgroundColor: '#5100C61A',
-              borderRadius: 4,
-              color: '#5100C6',
-              fontSize: 10,
-            }}
-          >
-            TRANSFORMED
-          </span>
-        );
-      case ListErpUploadsStatus.COMPLETED:
-        return (
-          <span
-            style={{
-              padding: '4px 7px',
-              backgroundColor: '#4F9E521A',
-              borderRadius: 4,
-              color: '#4F9E52',
-              fontSize: 10,
-            }}
-          >
-            COMPLETED
-          </span>
-        );
-      case ListErpUploadsStatus.CONFIRMED:
-        return (
-          <span
-            style={{
-              padding: '4px 7px',
-              backgroundColor: '#5100C61A',
-              borderRadius: 4,
-              color: '#5100C6',
-              fontSize: 10,
-            }}
-          >
-            CONFIRMED
-          </span>
-        );
-      case ListErpUploadsStatus.SENTTOQUEUE:
-        return (
-          <span
-            style={{
-              padding: '4px 7px',
-              backgroundColor: '#5100C61A',
-              borderRadius: 4,
-              color: '#5100C6',
-              fontSize: 10,
-            }}
-          >
-            PROCESSING
-          </span>
-        );
-      case ListErpUploadsStatus.SKIPPED:
-        return (
-          <span
-            style={{
-              padding: '4px 7px',
-              backgroundColor: '#8A2BE21A',
-              borderRadius: 4,
-              color: '#8A2BE2',
-              fontSize: 10,
-            }}
-          >
-            SKIPPED
-          </span>
-        );
-      case ListErpUploadsStatus.FAILED:
-        return (
-          <span
-            style={{
-              padding: '4px 7px',
-              backgroundColor: '#c936311a',
-              borderRadius: 4,
-              color: '#c93631',
-              fontSize: 10,
-            }}
-          >
-            FAILED
-          </span>
-        );
-      case ListErpUploadsStatus.SUCCESSFUL:
-        return (
-          <span
-            style={{
-              padding: '4px 7px',
-              backgroundColor: '#4F9E521A',
-              borderRadius: 4,
-              color: '#4F9E52',
-              fontSize: 10,
-            }}
-          >
-            SUCCESSFUL
-          </span>
-        );
-      default:
-        return <>-</>;
-    }
-  };
 
   const renderStatus = (invoiceStatus: InviteStatus) => {
     switch (invoiceStatus) {
@@ -721,33 +534,46 @@ export const Invoices: React.FC = () => {
                     </div>
                   </td>
                 </tr>
-              ) : filteredInvoiceRecords.length > 0 ? (
-                filteredInvoiceRecords.map((invoice, index) => (
-                  <tr key={invoice.invoiceNumber}>
-                    <td style={{ paddingLeft: '20px' }}>{index + 1}</td>
-                    <td>{invoice.invoiceNumber}</td>
-                    <td>{invoice.invoiceDate}</td>
-                    <td style={{ fontWeight: 600 }}>{invoice.customerName}</td>
-                    <td>{invoice.invoiceAmount}</td>
-                    <td>
-                      {renderStatus(invoice.invoiceStatus as InviteStatus)}
-                    </td>
-                    <td>{getStatusTag(invoice.status)}</td>
-                  </tr>
-                ))
               ) : (
-                <tr>
-                  <td className="noinvoice_found" colSpan={7}>
-                    <span className="icon">
-                      <img
-                        width={30}
-                        src={ZO_SVGS.InvoiceSidebarDark}
-                        alt="No Invoices"
-                      />
-                    </span>
-                    No invoices found
-                  </td>
-                </tr>
+                <>
+                  {filteredInvoiceRecords.length > 0 ? (
+                    filteredInvoiceRecords.map((invoice, index) => {
+                      let sNo =
+                        getUploadBatchDetailsResponse?.data?.startRecord +
+                        index;
+                      return (
+                        <tr key={invoice.invoiceNumber}>
+                          <td style={{ paddingLeft: '20px' }}>{sNo}</td>
+                          <td>{invoice.invoiceNumber}</td>
+                          <td>{invoice.invoiceDate}</td>
+                          <td style={{ fontWeight: 600 }}>
+                            {invoice.customerName}
+                          </td>
+                          <td>{invoice.invoiceAmount}</td>
+                          <td>
+                            {renderStatus(
+                              invoice.invoiceStatus as InviteStatus
+                            )}
+                          </td>
+                          <td>{getStatusTag(invoice.status)}</td>
+                        </tr>
+                      );
+                    })
+                  ) : (
+                    <tr>
+                      <td className="noinvoice_found" colSpan={7}>
+                        <span className="icon">
+                          <img
+                            width={30}
+                            src={ZO_SVGS.InvoiceSidebarDark}
+                            alt="No Invoices"
+                          />
+                        </span>
+                        No invoices found
+                      </td>
+                    </tr>
+                  )}
+                </>
               )}
             </tbody>
           </table>
