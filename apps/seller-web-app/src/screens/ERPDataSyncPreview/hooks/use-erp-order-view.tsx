@@ -5,6 +5,7 @@ import {
   ErrorVariants,
   dispatch,
   getAppliedFilters,
+  getConfigByTableKey,
   getSearchKey,
   showToast,
   useAppSelector,
@@ -22,6 +23,7 @@ import { SHARED_SVGS, ThemeContext } from '@zonofi/shared';
 import { getFormattedAmount } from '@zonofi/common';
 import { useSearchParams } from 'react-router-dom';
 import { getTaskTag } from './getTaskStatus';
+import moment from 'moment';
 
 export const useErpOrderView = (onContinue, uploadBatchId, isLastPage) => {
   const { theme } = useContext(ThemeContext);
@@ -45,6 +47,7 @@ export const useErpOrderView = (onContinue, uploadBatchId, isLastPage) => {
     setPageSize(pageSize);
     setPageNo(1);
   };
+  const columnConfig = useAppSelector(getConfigByTableKey('bulkOrderUpload'));
 
   const tempConfig = useMemo(() => {
     if (
@@ -53,10 +56,10 @@ export const useErpOrderView = (onContinue, uploadBatchId, isLastPage) => {
       erpBatchStatus !== BulkImportStatus.CONFIRMED &&
       erpBatchStatus !== BulkImportStatus.PROCESSING
     ) {
-      const { taskStatus, reason, ...rest } = ERPDataSyncOrderConfig;
+      const { taskStatus, reason, ...rest } = columnConfig;
       return rest;
     }
-    return ERPDataSyncOrderConfig;
+    return columnConfig;
   }, [erpBatchStatus]);
 
   const columns = useReactTableCell(
@@ -139,27 +142,36 @@ export const useErpOrderView = (onContinue, uploadBatchId, isLastPage) => {
 
   const getColumnData = () => {
     return getOrdersPreviewAPIResponse?.data?.records?.map((item, index) => {
-      let isEdited = editedRecords?.[item?.id];
-
-      if (isEdited) {
-        item = editedRecords[item?.id];
+      const sNo = getOrdersPreviewAPIResponse?.data?.startRecord + index;
+      let skuCount = 0;
+      try {
+        skuCount = JSON.parse(item?.itemList)?.length;
+      } catch (error) {
+        console.log(error);
       }
-
       return {
-        sNo: getOrdersPreviewAPIResponse?.data?.startRecord + index,
-        updateData: renderCheckbox(item, false),
-        customerName: item?.customerName || '-',
-        mappingStatus: (
-          <MappingStatusTag status={item?.mapping_status} entity="INVOICE" />
-        ),
-        reason: (
-          <div
-            style={{ maxWidth: 200, fontSize: 12, ...theme.fontConfig.regular }}
-          >
-            {item?.mdmerror?.message ?? '-'}
-          </div>
-        ),
-        taskStatus: item?.upload_status ? getTaskTag(item?.upload_status) : '',
+        sNo: sNo,
+        orderedDate: item?.order_date
+          ? moment(item?.order_date).format('DD-MM-YYYY')
+          : '-',
+        orderNo: {
+          title: item?.refOrderNumber || '<Not Available>',
+          isHyperLink: false,
+          navigate: () => {},
+        },
+        customerName: {
+          companyName: item?.CompanyName || item?.customerName || '-',
+          profilePic: '',
+          name: item?.customerName || '-',
+          status: '',
+          onClick: () => {},
+          textOverflowLimit: 25,
+        },
+        skuCount: skuCount,
+        netOrderValue: item?.totalOrderValue
+          ? getFormattedAmount(item?.totalOrderValue / 100)
+          : '-',
+        tags: item?.tag ? (item?.tag === 'AM' ? 'Morning' : 'Evening') : '-',
       };
     });
   };
