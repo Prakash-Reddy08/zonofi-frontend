@@ -120,6 +120,7 @@ export interface ProductUpload {
   netWeight: string;
   volume: string;
   cfa: string;
+  categoryCode: string;
 }
 
 interface divisionCodes {
