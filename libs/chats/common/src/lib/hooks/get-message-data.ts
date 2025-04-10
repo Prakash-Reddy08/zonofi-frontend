@@ -427,5 +427,6 @@ export const useGetMessageData = (envelope: MessageEnvelope) => {
     getLatestActionTimetokenForTag,
     updateLastActionTimetoken,
     reactions: reactionList,
+    channelId: channel,
   };
 };

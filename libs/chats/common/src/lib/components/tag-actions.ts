@@ -1,0 +1,78 @@
+import { isWeb } from '@zonofi/common';
+import {
+  ChatActionItems,
+  ChatActions,
+  useGetChatActions,
+} from './chat-action-menu';
+
+interface TagsActionsProps {
+  title?: string;
+  chatActionId: ChatActions;
+  icon?: string;
+}
+
+const OrderTagActions: TagsActionsProps[] = [
+  { icon: 'EditOutline', chatActionId: 'createOrder' },
+  {
+    title: 'Send Order',
+    icon: 'Send',
+    chatActionId: 'sendOrderReceipt',
+  },
+  { chatActionId: 'campaign' },
+  { chatActionId: 'template' },
+  { chatActionId: 'invoice' },
+  { chatActionId: 'uploadInvoice' },
+  { chatActionId: 'dispatch' },
+  { chatActionId: 'sendDispatch' },
+  { chatActionId: 'sendPaymentReceipt' },
+];
+
+const PaymentTagActions: TagsActionsProps[] = [
+  {
+    title: 'Upload Payment',
+    icon: 'FileUpload',
+    chatActionId: isWeb() ? 'uploadPayment' : 'collectPayment',
+  },
+  {
+    icon: 'Send',
+    chatActionId: 'paymentRequest',
+  },
+  { chatActionId: 'invoice' },
+  { chatActionId: 'uploadInvoice' },
+  { chatActionId: 'ledger' },
+  { chatActionId: 'dispatch' },
+  { chatActionId: 'sendDispatch' },
+  { chatActionId: 'sendPaymentReceipt' },
+];
+
+export const useGetTagActions = ({
+  channelId,
+  tagType,
+}: {
+  channelId: string;
+  tagType: 'order' | 'payment' | '';
+}): { quick: ChatActionItems[]; more: ChatActionItems[] } => {
+  const chatActions = useGetChatActions({ channelId, actionEvents: {} });
+  const chatActionsMap = Object.fromEntries(
+    chatActions.map((action) => [action.id, action])
+  );
+  const actions =
+    tagType === 'order'
+      ? OrderTagActions
+      : tagType === 'payment'
+      ? PaymentTagActions
+      : [];
+  const allActions = actions
+    .map((item) => ({
+      ...chatActionsMap[item.chatActionId],
+      ...item,
+    }))
+    .filter(({ hideInWeb = false, hideInMobile = false }) =>
+      isWeb() ? !hideInWeb : !hideInMobile
+    );
+
+  const quick = allActions.length > 0 ? allActions.slice(0, 2) : [];
+  const more = allActions.length > 2 ? allActions.slice(2) : [];
+
+  return { quick, more };
+};

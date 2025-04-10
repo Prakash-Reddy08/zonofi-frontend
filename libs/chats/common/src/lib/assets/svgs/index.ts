@@ -108,6 +108,8 @@ import ExpandEmojiesSelected from './ExpandEmojiesSelected.svg';
 import HamburgerMenu from './HamburgerMenu.svg';
 import { ReactComponent as TagBlackOutline } from './tag-black-outline.svg';
 import Tag from './tag-black-outline.svg';
+import Send from './send-outline.svg';
+import FileUpload from './file-upload.svg';
 
 export const ChatSVGS = {
   MarketInfoIcon,
@@ -122,6 +124,7 @@ export const ChatSVGS = {
   Eye: isWeb() ? EyeWeb : EyeNative,
   Copy: isWeb() ? CopyWeb : CopyNative,
   Edit: isWeb() ? EditWeb : EditNative,
+  EditOutline: EditNative,
   Reply: isWeb() ? ReplyWeb : ReplyNative,
   Delete: isWeb() ? DeleteWeb : DeleteNative,
   Spinner: isWeb() ? SpinnerWeb : SpinnerNative,
@@ -181,4 +184,6 @@ export const ChatSVGS = {
   ExpandEmojies: ExpandEmojies,
   HamburgerMenu: HamburgerMenu,
   Tag: isWeb() ? TagBlackOutline : Tag,
+  Send,
+  FileUpload,
 };
