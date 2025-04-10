@@ -75,7 +75,6 @@ export const PaymentDetailsScreen: React.FC<
     if (!paymentDetailsResponse.data) return;
 
     const updates: Partial<PaymentDetailsState> = {};
-
     if (paymentDetailsResponse.data?.files?.length) {
       updates.paymentMediaFiles = paymentDetailsResponse.data.files.map(
         (file) => ({
@@ -148,18 +147,23 @@ export const PaymentDetailsScreen: React.FC<
   const moreOptionActionItems: MoreOptionToolTipItem[] = useMemo(
     () => [
       {
-        text: 'Edit',
+        text: Strings.EDIT,
         onPress: () => {
           const paymentEditDetails =
             paymentDetails.mappedPaymentDetails?.reduce(
               (acc: Record<string, string | number>, item) => {
-                if (item.key === PaymentFieldKeys.AMOUNT_PAID) {
-                  const amountValue = item?.value
+                if (item.key === PaymentFieldKeys.AMOUNT_PAID && item.value) {
+                  const amountValue = item.value
                     .replace(Strings.RUPEE_SIGN, '')
                     .replace(/,/g, '')
                     .trim();
-
                   acc[item.key] = parseFloat(amountValue) || 0;
+                } else if (
+                  item.key === PaymentFieldKeys.PAYMENT_DATE &&
+                  item.value
+                ) {
+                  const [year, month, day] = item.value.split('-');
+                  acc[item.key] = `${day}/${month}/${year}`;
                 } else {
                   acc[item.key] = item.value ?? '';
                 }
