@@ -29,6 +29,7 @@ import {
 import { camelCase, isEmpty, startCase } from 'lodash';
 import {
   Invoice,
+  OfflinePaymentDetails,
   getSelectedPrincipalAccount,
   getUserData,
   useAppSelector,
@@ -109,7 +110,7 @@ export const PaymentDetailsScreen: React.FC<
         : undefined;
       let value = responseKey
         ? paymentDetailsResponse.data?.[
-            responseKey as keyof typeof paymentDetailsResponse.data
+            responseKey as keyof OfflinePaymentDetails
           ]
         : 'N/A';
 
