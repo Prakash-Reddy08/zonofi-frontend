@@ -34,6 +34,12 @@ import {
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 
+interface PaymentDetailsState {
+  mappedPaymentDetails: PaymentFieldState[];
+  paymentMediaFiles: CollectMediaItem[];
+  mappedPaymentInvoice: Invoice[];
+}
+
 export const PaymentDetailsScreen: React.FC<
   QuickLinksStackNavProps<'PaymentDetailsScreen'>
 > = ({ navigation, route }) => {
@@ -45,15 +51,11 @@ export const PaymentDetailsScreen: React.FC<
     paymentId: route.params?.id,
   });
 
-  const [mappedPaymentDetails, setMappedPaymentDetails] = useState<
-    PaymentFieldState[]
-  >([]);
-  const [paymentMediaFiles, setPaymentMediaFiles] = useState<
-    CollectMediaItem[]
-  >([]);
-  const [mappedPaymentInvoice, setMappedPaymentInvoice] = useState<Invoice[]>(
-    []
-  );
+  const [paymentDetails, setPaymentDetails] = useState<PaymentDetailsState>({
+    mappedPaymentDetails: [],
+    paymentMediaFiles: [],
+    mappedPaymentInvoice: [],
+  });
 
   const [selectedFile, setSelectedFile] = useState<CollectMediaItem>();
   const [moreOptionsOpen, setMoreOptionsOpen] = useState<boolean>(false);
@@ -61,30 +63,33 @@ export const PaymentDetailsScreen: React.FC<
 
   const { onAcceptPress, onRejectPress, rejectLoader, acceptLoader } =
     usePaymentDetailsButton({
-      paymentDetails: mappedPaymentDetails,
+      paymentDetails: paymentDetails.mappedPaymentDetails,
       paymentType,
       paymentId: route.params?.id,
       collectPaymentModalRef,
     });
 
-  const getPaymentDetailsData = () => {
-    if (!paymentDetailsResponse.data) return [];
+  const getPaymentDetailsData = useCallback(() => {
+    if (!paymentDetailsResponse.data) return;
+
+    const updates: Partial<PaymentDetailsState> = {};
+
     if (paymentDetailsResponse.data?.files?.length) {
-      setPaymentMediaFiles(
-        paymentDetailsResponse.data.files.map((file) => ({
+      updates.paymentMediaFiles = paymentDetailsResponse.data.files.map(
+        (file) => ({
           id: Math.ceil(Math.random() * 1000),
           path: file.url,
           name: file.fileName,
           mime: 'image/jpeg',
-        }))
+        })
       );
     }
 
     if (paymentDetailsResponse.data.paymentInvoiceMap?.length) {
-      const invoices = paymentDetailsResponse.data.paymentInvoiceMap.map(
-        (item) => item.invoice
-      );
-      setMappedPaymentInvoice(invoices as Invoice[]);
+      updates.mappedPaymentInvoice =
+        paymentDetailsResponse.data.paymentInvoiceMap.map(
+          (item) => item.invoice
+        ) as Invoice[];
     }
 
     const modeKey = Object.keys(PaymentModeType).find(
@@ -127,14 +132,16 @@ export const PaymentDetailsScreen: React.FC<
         value: value != null ? String(value) : 'N/A',
       };
     });
-    setMappedPaymentDetails(mappedPaymentDetails);
-  };
+
+    updates.mappedPaymentDetails = mappedPaymentDetails;
+    setPaymentDetails((prev) => ({ ...prev, ...updates }));
+  }, [paymentDetailsResponse.data]);
 
   useEffect(() => {
     if (paymentDetailsResponse.isSuccess && paymentDetailsResponse.data) {
       getPaymentDetailsData();
     }
-  }, [paymentDetailsResponse]);
+  }, [paymentDetailsResponse, getPaymentDetailsData]);
 
   const moreOptionActionItems: MoreOptionToolTipItem[] = useMemo(
     () => [
@@ -176,13 +183,13 @@ export const PaymentDetailsScreen: React.FC<
       >
         <View style={[globalStyles.p16]}>
           {/* PAYMENT MEDIA DETAILS */}
-          {!isEmpty(paymentMediaFiles) && (
+          {!isEmpty(paymentDetails.paymentMediaFiles) && (
             <PaymentMediaDetails
               isLoading={
                 paymentDetailsResponse.isFetching ||
                 paymentDetailsResponse.isLoading
               }
-              paymentMediaFiles={paymentMediaFiles}
+              paymentMediaFiles={paymentDetails.paymentMediaFiles}
               onMediaThreeDotPress={(item) => {
                 setSelectedFile(item);
                 collectPaymentModalRef.current?.filesThreeDotModal();
@@ -196,21 +203,21 @@ export const PaymentDetailsScreen: React.FC<
               paymentDetailsResponse.isFetching ||
               paymentDetailsResponse.isLoading
             }
-            paymentDetails={mappedPaymentDetails}
+            paymentDetails={paymentDetails.mappedPaymentDetails}
           />
 
-          {!isEmpty(mappedPaymentInvoice) && (
+          {!isEmpty(paymentDetails.mappedPaymentInvoice) && (
             <PaymentInvoiceDetails
               isLoading={
                 paymentDetailsResponse.isFetching ||
                 paymentDetailsResponse.isLoading
               }
-              invoiceDetails={mappedPaymentInvoice}
+              invoiceDetails={paymentDetails.mappedPaymentInvoice}
             />
           )}
         </View>
       </ScrollView>
-      {!isEmpty(mappedPaymentDetails) && (
+      {!isEmpty(paymentDetails.mappedPaymentDetails) && (
         <PaymentFooterDualButton
           leftTitle={Strings.REJECT}
           rightTitle={Strings.ACCEPT_}
