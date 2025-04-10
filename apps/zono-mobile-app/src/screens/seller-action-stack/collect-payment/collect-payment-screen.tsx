@@ -198,7 +198,7 @@ export const CollectPaymentScreen: FC<
     collectPaymentModalRef.current?.closeThreeDotModal();
   };
 
-  const onConfirmDeletionPress = useCallback(() => {
+  const onConfirmImageDeletion = useCallback(() => {
     if (mediaFileState.selectedFile) {
       setMediaState((prevState) => ({
         ...prevState,
@@ -225,6 +225,26 @@ export const CollectPaymentScreen: FC<
   const onSelectInvoicesPress = () => {
     navigation.navigate(ZONOAPPROUTES.PENDING_INVOICES_SCREEN);
   };
+
+  const onSelectMediaPress = useCallback((item: CollectMediaItem) => {
+    const newFile = { ...item, id: Date.now() };
+    setMediaFileState((prev) => ({
+      ...prev,
+      selectedFile: newFile,
+      isParse: false,
+      isMenuSelection: false,
+    }));
+  }, []);
+
+  const onMediaThreeDotPress = useCallback((item: CollectMediaItem) => {
+    setMediaFileState((prev) => ({
+      ...prev,
+      selectedFile: item,
+      isParse: false,
+      isMenuSelection: true,
+    }));
+    collectPaymentModalRef.current?.filesThreeDotModal();
+  }, []);
 
   return (
     <ScreenWrapper
@@ -257,23 +277,8 @@ export const CollectPaymentScreen: FC<
           mediaState={mediaState}
           mediaFileState={mediaFileState}
           collectPaymentModalRef={collectPaymentModalRef}
-          onSelectMediaPress={(item) => {
-            setMediaFileState((prev) => ({
-              ...prev,
-              selectedFile: item,
-              isParse: false,
-              isMenuSelection: false,
-            }));
-          }}
-          onMediaThreeDotPress={(item) => {
-            setMediaFileState((prev) => ({
-              ...prev,
-              selectedFile: item,
-              isParse: false,
-              isMenuSelection: true,
-            }));
-            collectPaymentModalRef.current?.filesThreeDotModal();
-          }}
+          onSelectMediaPress={onSelectMediaPress}
+          onMediaThreeDotPress={onMediaThreeDotPress}
         />
         <View style={[globalStyles.pB100]}>
           {/* Payment Details Section */}
@@ -333,7 +338,7 @@ export const CollectPaymentScreen: FC<
         handleUploadPic={handleUploadPic}
         onViewImagePress={onViewImagePress}
         onParseImagePress={onParseImagePress}
-        onConfirmDeletion={onConfirmDeletionPress}
+        onConfirmDeletion={onConfirmImageDeletion}
       />
     </ScreenWrapper>
   );
