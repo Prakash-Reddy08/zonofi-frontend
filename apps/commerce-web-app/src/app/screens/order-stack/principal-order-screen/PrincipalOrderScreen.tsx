@@ -39,6 +39,9 @@ import {
   useGetLoggedInUserType,
   getSelectedFilterIds,
   ListInputItemOptions,
+  useListErpUploadsMutation,
+  useLazyGetBulkImportsListQuery,
+  getWorkspace,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import {
@@ -78,9 +81,13 @@ export const PrincipalOrderScreen: React.FC = () => {
   const location = useLocation();
   const searchTerm = useAppSelector(getSearchKey);
   const searchActive = useAppSelector(getSearchActive);
-
+  const workspaceDetails = useAppSelector(getWorkspace);
+  const companyCode = workspaceDetails?.code;
   const [fetch, response] = useListOrdersMutation();
   const [fetchSearch, responseSearch] = useListOrdersMutation();
+  //   const [listErpUploadsAPI, listErpUploadsAPIResponse] =
+  //       useListErpUploadsMutation();
+  const [getBulkImports, importsResponse] = useLazyGetBulkImportsListQuery();
 
   const [filteredData, setFilteredData] = useState<PoFile[] | OrderData[]>([]);
   const [fetchOrderFilters] = useOrdersFiltersMutation();
@@ -115,7 +122,7 @@ export const PrincipalOrderScreen: React.FC = () => {
 
   const startDate = moment(defaultInitialDates.startDate).format().toString();
   const endDate = moment(defaultInitialDates.endDate).format().toString();
-
+  console.log('pageState', location?.state);
   const handleNavigateOrder = (
     orderId: number,
     customerId?: string,
@@ -314,6 +321,17 @@ export const PrincipalOrderScreen: React.FC = () => {
     }
   };
 
+  const getBulkUploads = () => {
+    getBulkImports({
+      companyCode: companyCode,
+      pageNo: pageNo,
+      pageSize: pageSize,
+      body: {
+        entity: 'CART_INBOUND',
+        includeCustomerCount: true,
+      },
+    });
+  };
   const renderSearchCard = (item: any, searchKey: string) => {
     return (
       <OrderSearchCard
@@ -353,7 +371,12 @@ export const PrincipalOrderScreen: React.FC = () => {
     setPoPageSize(20);
   }, [selectedTab]);
 
-  const tabs = ['All', `Waiting For Approval (${wfcCount})`, 'Drafts'];
+  const tabs = [
+    'All',
+    `Waiting For Approval (${wfcCount})`,
+    'Drafts',
+    'Imported',
+  ];
 
   const additionalColumns = Object.keys(columnConfig)
     .filter((key) => columnConfig[key].isAdditional)
@@ -399,6 +422,8 @@ export const PrincipalOrderScreen: React.FC = () => {
     } else if (selectedTab === 2) {
       getDraftOrders();
       // fetchPoList();
+    } else if (selectedTab === 3) {
+      getBulkUploads();
     }
   }, [
     selectedTab,
@@ -511,6 +536,19 @@ export const PrincipalOrderScreen: React.FC = () => {
   const isUserPermittedToCreateOrder = useGetIsUserPermitted(
     CUSTOMER_COMMERCE_APP_ROUTES.MANUAL_ORDER.permissions
   );
+  const ReloadBtn = () => {
+    return (
+      <div className="erp-refresh-btn">
+        <span
+          style={theme.fontConfig.semiBold}
+          className="erp-refresh-text"
+          onClick={getBulkUploads}
+        >
+          Refresh
+        </span>
+      </div>
+    );
+  };
 
   return (
     <View style={{ padding: 8, paddingTop: 0, height: '100%' }}>
@@ -526,15 +564,19 @@ export const PrincipalOrderScreen: React.FC = () => {
           <CustomHeader
             heading={{ text: 'Orders' }}
             left={['tabs']}
-            right={[
-              'search',
-              'filter',
-              'columns',
-              'calendar',
-              'other',
-              'break',
-              'pagination',
-            ]}
+            right={
+              selectedTab === 3
+                ? ['other', 'break', 'pagination']
+                : [
+                    'search',
+                    'filter',
+                    'columns',
+                    'calendar',
+                    'other',
+                    'break',
+                    'pagination',
+                  ]
+            }
             filter={{
               listInputItemOptions: [
                 ListInputItemOptions.cfa,
@@ -607,15 +649,24 @@ export const PrincipalOrderScreen: React.FC = () => {
               },
             }}
             extraJSXElements={
-              isUserPermittedToCreateOrder ? [<CreateOrderDropdown />] : null
+              isUserPermittedToCreateOrder
+                ? [
+                    ...(selectedTab === 3 ? [<ReloadBtn />] : []),
+                    <CreateOrderDropdown />,
+                  ]
+                : null
             }
           />
-          <AppliedSmartFilterView />
+          {selectedTab !== 3 && <AppliedSmartFilterView />}
         </View>
         <View style={{ zIndex: -1, flex: 1 }}>
-          {response?.isLoading ? (
+          {response?.isLoading || importsResponse?.isFetching ? (
             <TableSkeleton columnCount={5} />
-          ) : !_.isEmpty(response?.data?.order) ? (
+          ) : (
+              selectedTab === 3
+                ? !_.isEmpty(importsResponse?.data?.records)
+                : !_.isEmpty(response?.data?.order)
+            ) ? (
             <OrdersList
               data={response?.data?.order}
               setSortBy={setSortBy}
@@ -628,6 +679,8 @@ export const PrincipalOrderScreen: React.FC = () => {
               handleNavigate={(id, customerId, importSource, poFileId) => {
                 onNavigate(poFileId, customerId, id, importSource);
               }}
+              selectedTab={selectedTab}
+              bulkImportsResponse={importsResponse?.data}
             />
           ) : (
             <EmptyView

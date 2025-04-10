@@ -376,6 +376,13 @@ export const Mapping: React.FC<MappingProps> = ({ onMappingComplete }) => {
                 sx={{ margin: 0 }}
               />
             </MenuItem>
+            <MenuItem key={'order'} value={'Order Master'}>
+              <ListItemText
+                disableTypography
+                primary={'Order Master'}
+                sx={{ margin: 0 }}
+              />
+            </MenuItem>
           </Select>
         </div>
       </div>
