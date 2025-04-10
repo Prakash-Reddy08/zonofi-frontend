@@ -228,12 +228,10 @@ const Customers: React.FC = () => {
     useInitiateCustomerListDownloadMutation();
     
     useEffect(() => {
-      (window as any).openCustomerDetailsDrawer = () => {
-        setIsCustomerDetailsDrawerOpen(true);
-      };
-      return () => {
-        delete (window as any).openCustomerDetailsDrawer;
-      };
+      (window as any).setIsCustomerDetailsDrawerOpen;
+      // return () => {
+      //   delete (window as any).openCustomerDetailsDrawer;
+      // };
     }, []);
     
   useEffect(() => {

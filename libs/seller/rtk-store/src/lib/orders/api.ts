@@ -60,6 +60,7 @@ import {
   createListFiltersData,
   getMobileAppliedFilterByScreen,
   getStatusFilters,
+  InputItem,
   ListFilterKeys,
   ListInputItemOptions,
   mapDataToInputItems,
@@ -70,7 +71,7 @@ import {
 } from '../filter';
 import { updateCurrentPoFile, updatePOFile, updatePOFileLine } from './slice';
 import moment from 'moment';
-import _ from 'lodash';
+import _, { camelCase, startCase } from 'lodash';
 import { store } from '../root/store';
 import { Platform } from 'react-native';
 import { isWeb } from '@zonofi/common';
@@ -197,7 +198,6 @@ export const ordersApi = Api.injectEndpoints({
                 })
               );
 
-            
               // dispatch(
               //   addListInputItems({
               //     key: ListInputItemOptions.userType,
@@ -208,7 +208,7 @@ export const ordersApi = Api.injectEndpoints({
               //         selected: false,
               //         eitherOr: true,
               //       },
-                   
+
               //     ],
               //   })
               // );
@@ -326,6 +326,13 @@ export const ordersApi = Api.injectEndpoints({
                 .filter(({ status }) => status)
                 .map(({ status }) => status);
               const orderStatus = getStatusFilters(orderStatuses);
+              const orderSource: InputItem[] = Object.entries(
+                data.sourceFilter
+              ).map(([key, value]) => ({
+                id: value,
+                value: startCase(camelCase(key)),
+                selected: false,
+              }));
 
               const notifyOrderStatus =
                 store.getState()?.Orders.notifyOrderStatus;
@@ -337,6 +344,10 @@ export const ordersApi = Api.injectEndpoints({
               listFilter[ListFilterKeys.OrderStatus] = {
                 multiSelect: false,
                 value: updatedStatus,
+              };
+              listFilter[ListFilterKeys.OrderSource] = {
+                multiSelect: false,
+                value: orderSource,
               };
 
               Object.entries(appliedList || {}).forEach(([key, value]) => {
