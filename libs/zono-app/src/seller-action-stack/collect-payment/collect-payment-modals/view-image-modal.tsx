@@ -45,7 +45,7 @@ export const ViewImageModal = React.forwardRef(
               headerText={Strings.VIEW_IMAGE}
               subHeaderText={currentChannel?.channelName}
               onGoBack={onClose}
-              containerStyles={{ marginTop: 0 }}
+              containerStyles={{ marginTop: 5 }}
             />
             {item?.path && (
               <View style={[globalStyles.flex1, globalStyles.alCentJcCenter]}>

@@ -1,5 +1,5 @@
 import React, { FC, useCallback, useEffect, useRef, useState } from 'react';
-import {  View } from 'react-native';
+import { View } from 'react-native';
 import {
   colors,
   Divider,
@@ -35,9 +35,11 @@ import {
   ErrorVariants,
   ChannelDetails,
   getCurrentChannel,
+  updateAllSelectedItem,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
+import { useFocusEffect } from '@react-navigation/native';
 
 export const CollectPaymentScreen: FC<
   SellerActionStackNavProps<'CollectPaymentScreen'>
@@ -96,6 +98,14 @@ export const CollectPaymentScreen: FC<
 
     parseFile();
   }, [mediaFileState.selectedFile, mediaFileState.isMenuSelection]);
+
+  useFocusEffect(
+    useCallback(() => {
+      return () => {
+        dispatch(updateAllSelectedItem({}));
+      };
+    }, [])
+  );
 
   const onBackPress = () => {
     navigation.canGoBack() && navigation.goBack();
@@ -290,9 +300,7 @@ export const CollectPaymentScreen: FC<
             onConfirmDateTime={onConfirmDateTime}
           />
 
-          <InvoiceSelectionSection
-            onPress={onSelectInvoicesPress}
-          />
+          <InvoiceSelectionSection onPress={onSelectInvoicesPress} />
         </View>
       </KeyboardAwareScrollView>
 

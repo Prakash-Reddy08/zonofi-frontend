@@ -8,33 +8,61 @@ import { colors } from '../../../styles';
 interface PaymentFileActionProps {
   onClose: () => void;
   onViewImagePress: () => void;
-  onParseImagePress: () => void;
-  onDeleteImagePress: () => void;
+  onParseImagePress?: () => void;
+  onDeleteImagePress?: () => void;
+  showParseAction?: boolean;
+  showDeleteAction?: boolean;
 }
+
 export const PaymentFileAction = React.forwardRef(
   (props: PaymentFileActionProps, ref: Ref<BottomSheetModal>) => {
-    const { onClose, onViewImagePress, onParseImagePress, onDeleteImagePress } =
-      props;
-    const paymentFileActions = [
+    const {
+      onClose,
+      onViewImagePress,
+      onParseImagePress,
+      onDeleteImagePress,
+      showParseAction = true,
+      showDeleteAction = true,
+    } = props;
+
+    const baseActions = [
       {
         icon: <SVGS.ViewImage />,
         text: 'View Image',
         onPress: onViewImagePress,
         showLoader: false,
       },
-      {
-        icon: <SVGS.ParseImage />,
-        text: 'Parse',
-        onPress: onParseImagePress,
-        showLoader: false,
-      },
-      {
-        icon: <SVGS.Delete />,
-        text: Strings.DELETE,
-        onPress: onDeleteImagePress,
-        showLoader: false,
-        titleColor: colors['lightTheme'].red70Opacity,
-      },
+    ];
+
+    const parseAction =
+      showParseAction && onParseImagePress
+        ? [
+            {
+              icon: <SVGS.ParseImage />,
+              text: 'Parse',
+              onPress: onParseImagePress,
+              showLoader: false,
+            },
+          ]
+        : [];
+
+    const deleteAction =
+      showDeleteAction && onDeleteImagePress
+        ? [
+            {
+              icon: <SVGS.Delete />,
+              text: Strings.DELETE,
+              onPress: onDeleteImagePress,
+              showLoader: false,
+              titleColor: colors['lightTheme'].red70Opacity,
+            },
+          ]
+        : [];
+
+    const paymentFileActions = [
+      ...baseActions,
+      ...parseAction,
+      ...deleteAction,
     ];
 
     return (

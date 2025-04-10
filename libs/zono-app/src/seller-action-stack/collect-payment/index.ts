@@ -4,3 +4,4 @@ export * from './constants';
 export * from './payment-details-section';
 export * from './upload-receipt-section';
 export * from './invoice-selection-section';
+export * from './media-file-item';

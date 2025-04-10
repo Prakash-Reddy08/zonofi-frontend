@@ -5,12 +5,17 @@ import { CollectPaymentModal } from './collect-payment-modals/collect-payment-mo
 import { PaymentFileAction } from './collect-payment-modals/payment-file-action-modal';
 import { DeleteFileAction } from './collect-payment-modals/delete-action-modal';
 import { ViewImageModal } from './collect-payment-modals/view-image-modal';
+import { SuccessModal } from '../../modals';
+import { Strings, ZONOAPPROUTES } from '../../constants';
+import { useNavigation } from '@react-navigation/native';
 
 interface CollectPaymentModalGroupProps {
-  handleUploadPic: (media: CollectMediaItem[]) => void;
-  onViewImagePress: () => void;
-  onParseImagePress: () => void;
-  onConfirmDeletion: () => void;
+  handleUploadPic?: (media: CollectMediaItem[]) => void;
+  onViewImagePress?: () => void;
+  onParseImagePress?: () => void;
+  onConfirmDeletion?: () => void;
+  showParseAction?: boolean;
+  showDeleteAction?: boolean;
 }
 
 export const CollectPaymentModalGroup = forwardRef(
@@ -20,14 +25,18 @@ export const CollectPaymentModalGroup = forwardRef(
       onViewImagePress,
       onParseImagePress,
       onConfirmDeletion,
+      showParseAction = true,
+      showDeleteAction = true,
     } = props;
     const [selectedMediaFile, setSelectedMediaFile] =
       useState<CollectMediaItem | null>(null);
 
+    const navigation = useNavigation();
     const uploadRef = useRef<BottomSheetModal>(null);
     const filesRef = useRef<BottomSheetModal>(null);
     const deleteFileRef = useRef<BottomSheetModal>(null);
     const viewImageRef = useRef<BottomSheetModal>(null);
+    const successModalRef = useRef<BottomSheetModal>(null);
 
     useImperativeHandle(ref, () => ({
       uploadFilesModal: () => uploadRef.current?.present(),
@@ -40,6 +49,7 @@ export const CollectPaymentModalGroup = forwardRef(
         setSelectedMediaFile(item);
         viewImageRef.current?.present();
       },
+      viewSuccessModal: () => successModalRef.current?.present(),
     }));
 
     return (
@@ -47,27 +57,56 @@ export const CollectPaymentModalGroup = forwardRef(
         <CollectPaymentModal
           ref={uploadRef}
           onClose={() => uploadRef.current?.close()}
-          onUploadPic={handleUploadPic}
+          onUploadPic={(media) => handleUploadPic?.(media)}
         />
         <PaymentFileAction
           ref={filesRef}
           onClose={() => filesRef.current?.close()}
-          onViewImagePress={onViewImagePress}
-          onParseImagePress={onParseImagePress}
+          onViewImagePress={() => onViewImagePress?.()}
+          onParseImagePress={() => onParseImagePress?.()}
           onDeleteImagePress={() => {
             filesRef.current?.dismiss();
             deleteFileRef.current?.present();
           }}
+          showParseAction={showParseAction}
+          showDeleteAction={showDeleteAction}
         />
         <DeleteFileAction
           ref={deleteFileRef}
           onCancel={() => deleteFileRef.current?.close()}
-          onConfirm={onConfirmDeletion}
+          onConfirm={() => onConfirmDeletion?.()}
         />
         <ViewImageModal
           ref={viewImageRef}
           onClose={() => viewImageRef.current?.close()}
           item={selectedMediaFile}
+        />
+
+        <SuccessModal
+          ref={successModalRef}
+          primaryText={Strings.PAYMENT_ACCEPTED}
+          secondaryText={Strings.SUCCESSFULLY_ACCEPTED_PAYMENT}
+          primaryBtn={{
+            text: Strings.GO_TO_THREAD,
+            onPress: () => {
+              // @ts-ignore
+              navigation.navigate(ZONOAPPROUTES.THREADS_STACK, {
+                screen: ZONOAPPROUTES.CONVERSATION_SCREEN,
+              });
+            },
+          }}
+          secondaryBtn={{
+            text: Strings.VIEW_PAYMENTS,
+            onPress: () => {
+              // @ts-ignore
+              navigation.navigate(ZONOAPPROUTES.BOTTOM_NAVIGATION_STACK, {
+                screen: ZONOAPPROUTES.DAYBOOK_SCREEN,
+                params: {
+                  id: 2,
+                },
+              });
+            },
+          }}
         />
       </>
     );

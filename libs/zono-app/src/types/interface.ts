@@ -340,9 +340,10 @@ export interface UploadDispatchError {
 export interface CollectMediaItem {
   id: number;
   path: string;
+  name: string;
   mime: string;
-  date: string;
-  time: string;
+  date?: string;
+  time?: string;
 }
 
 export interface CollectPaymentModalRef {
@@ -353,6 +354,7 @@ export interface CollectPaymentModalRef {
   deleteActionModal: () => void;
   closeDeleteActionModal: () => void;
   viewImageModal: (item: CollectMediaItem) => void;
+  viewSuccessModal: () => void;
 }
 
 export type PaymentDetailValue = string | number | undefined;
@@ -376,6 +378,7 @@ export interface PaymentFieldState {
   type?: string;
   prefix?: string;
   keyboardType?: InputKeyboardType;
+  value?: string;
 }
 
 export interface PaymentDataState {

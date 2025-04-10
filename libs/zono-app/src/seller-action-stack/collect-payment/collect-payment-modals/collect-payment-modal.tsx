@@ -46,6 +46,9 @@ export const CollectPaymentModal = React.forwardRef(
           id: Math.ceil(Math.random() * 1000),
           path: item.path,
           mime: item.mime,
+          name: item.filename
+            ? String(item.filename)
+            : `${Date.now()}.${item.mime.split('/')[1] || 'file'}`,
           date: moment(date).format('DD/MM/YYYY'),
           time: moment(date).format('hh:mm A'),
         };

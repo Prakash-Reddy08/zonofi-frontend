@@ -18,6 +18,7 @@ import {
 import { Strings, ZONOAPPROUTES } from '../../../constants';
 import { convertToUTC, sanitizeValue } from '../../../helpers';
 import {
+  Encoding,
   MediaFileState,
   MediaState,
   PaymentDataState,
@@ -26,6 +27,7 @@ import {
 } from '../../../types';
 import { UploadToS3 } from '@zonofi/common';
 import { useNavigation } from '@react-navigation/native';
+import ReactNativeBlobUtil from 'react-native-blob-util';
 
 interface UseUploadPaymentProps {
   mediaState: MediaState;
@@ -60,7 +62,7 @@ export const useUploadPayment = ({
       createPaymentTransactionResponse.data
     ) {
       if (mediaFileState?.selectedFile && mediaState.files.length > 0) {
-        uploadPaymentDocuments(createPaymentTransactionResponse.data?.inviteId);
+        uploadPaymentDocuments(createPaymentTransactionResponse.data?.id);
       } else {
         //@ts-ignore
         navigation.navigate(ZONOAPPROUTES.CONVERSATION_SCREEN);
@@ -86,7 +88,7 @@ export const useUploadPayment = ({
     mediaState.files,
   ]);
 
-  const uploadPaymentDocuments = async (inviteId: string) => {
+  const uploadPaymentDocuments = async (id: string) => {
     let errorOccured = false;
 
     try {
@@ -94,14 +96,19 @@ export const useUploadPayment = ({
         const response = await uploadDocument({
           workspaceId: workspaceId,
           documentType: 'payment',
-          entityId: inviteId,
+          entityId: id,
           mimeType: item?.mime || 'image/jpeg',
           subType: 'transactions',
           sequenceNo: (index + 1).toString(),
         }).unwrap();
 
+        const fileData = await ReactNativeBlobUtil.fs.readFile(
+          item?.path,
+          Encoding.BASE_64
+        );
+        
         await UploadToS3(response.presignedUrl, {
-          uri: String(item.path),
+          uri: fileData,
           type: item?.mime || 'image/jpeg',
         });
       });

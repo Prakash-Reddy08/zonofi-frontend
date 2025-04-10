@@ -1307,5 +1307,9 @@
   "MODIFY_TAGS": "Modify Tags",
   "FINANCIAL": "Financial",
   "SUPPORT": "Support",
-  "TAGS_CAN_USED": "Tags can be used to quickly find relevant messages"
+  "TAGS_CAN_USED": "Tags can be used to quickly find relevant messages",
+  "PAYMENT_ACCEPTED": "Payment Accepted!",
+  "SUCCESSFULLY_ACCEPTED_PAYMENT": "You have successfully accepted the payment.",
+  "VIEW_PAYMENTS": "View Payments",
+  "PARSED_PAYMENT_DETAILS": "PARSED PAYMENT DETAILS"
 }

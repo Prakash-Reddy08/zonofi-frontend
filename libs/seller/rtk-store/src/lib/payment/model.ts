@@ -288,6 +288,12 @@ export interface OfflinePaymentDetails {
   clearingDate: string;
   doctype: string;
   url: string;
+  files?: PaymentFile[];
+}
+
+interface PaymentFile {
+  fileName: string;
+  url: string;
 }
 
 export interface PaymentInvoiceMap {
