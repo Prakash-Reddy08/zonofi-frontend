@@ -9,7 +9,10 @@ import {
   MessageVariant,
   TemplateComponentsProps,
   chatStyles,
+  isOrderSubTag,
+  isPaymentSubTag,
   useGetMessageData,
+  useGetTagActions,
   useGetTotalMessageCount,
   useRenderComponent,
 } from '@zonofi/chats-common';
@@ -26,11 +29,12 @@ import { Divider } from 'react-native-paper';
 import { Banner } from './banner';
 import { TrackEventType } from '@zonofi/seller-rtk-store';
 import { TouchableEvent } from '../touchable-event';
-import { MessageTag } from '../message-tags';
+import { ActionButton, MessageTag } from '../message-tags';
 
 interface MessageTemplateNativeProps extends MessageTemplateProps {
   onLongPress: () => void;
   navigateToIssueThread?: (id: string) => void;
+  onMoreActionsPress: () => void;
 }
 
 const MessageTemplateView: React.FC<MessageTemplateNativeProps> = ({
@@ -38,6 +42,7 @@ const MessageTemplateView: React.FC<MessageTemplateNativeProps> = ({
   onLongPress,
   scrollToItem = () => {},
   navigateToIssueThread,
+  onMoreActionsPress,
 }) => {
   const {
     chat: { message: msgTheme },
@@ -60,9 +65,14 @@ const MessageTemplateView: React.FC<MessageTemplateNativeProps> = ({
     waConfigName,
     tagValue,
     subTagValue,
+    channelId,
   } = useGetMessageData(envelope);
 
   const { messageCount, getMessageCount } = useGetTotalMessageCount();
+  const isOrderTag = isOrderSubTag(subTagValue || '');
+  const isPaymentTag = isPaymentSubTag(subTagValue || '');
+  const tagType = isOrderTag ? 'order' : isPaymentTag ? 'payment' : '';
+  const { quick, more } = useGetTagActions({ channelId, tagType });
 
   React.useEffect(() => {
     if (connectedThread) {
@@ -195,6 +205,22 @@ const MessageTemplateView: React.FC<MessageTemplateNativeProps> = ({
             {variant === 'receiver' && waConfigName && ' | '}
             {msgTime}
           </Text>
+        </View>
+        <View style={conversationStyles.gap8}>
+          <View
+            style={[
+              conversationStyles.flexRowAlCenter,
+              conversationStyles.gap8,
+              conversationStyles.flex1,
+            ]}
+          >
+            {quick.map((item) => (
+              <ActionButton key={item.id} {...item} />
+            ))}
+          </View>
+          {more.length > 0 && (
+            <ActionButton title="More Actions" onPress={onMoreActionsPress} />
+          )}
         </View>
         {buttons.map(
           ({

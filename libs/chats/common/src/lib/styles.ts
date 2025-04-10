@@ -12,6 +12,11 @@ export const chatStyles = StyleSheet.create({
     fontSize: 16,
     color: theme.text.primary,
   },
+  fontSemiBold18Primary: {
+    ...theme.fontConfig.semiBold,
+    fontSize: 18,
+    color: theme.text.primary,
+  },
   fontSemiBold14Primary: {
     ...theme.fontConfig.semiBold,
     fontSize: 14,
@@ -31,6 +36,11 @@ export const chatStyles = StyleSheet.create({
     ...theme.fontConfig.semiBold,
     fontSize: 16,
     color: theme.text.secondary,
+  },
+  fontSemiBold16Highlight: {
+    ...theme.fontConfig.semiBold,
+    fontSize: 16,
+    color: theme.text.highlight,
   },
   fontSemiBold12Secondary: {
     ...theme.fontConfig.semiBold,
@@ -97,6 +107,16 @@ export const chatStyles = StyleSheet.create({
     ...theme.fontConfig.medium,
     fontSize: 16,
     color: theme.text.secondary,
+  },
+  fontMedium16Primary: {
+    ...theme.fontConfig.medium,
+    fontSize: 16,
+    color: theme.text.primary,
+  },
+  fontMedium14Highlight: {
+    ...theme.fontConfig.medium,
+    fontSize: 14,
+    color: theme.text.highlight,
   },
   fontMedium14Primary: {
     ...theme.fontConfig.medium,

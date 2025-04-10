@@ -256,6 +256,7 @@ export const useGetChatActions = (
       onPress: () => actionPress(ChatActionType.COLLECT_PAYMENT),
       color: colors.sereneBlue,
       disabled: isMember,
+      eventType: TrackEventType.UPLOAD_PAYMENT,
       hideInMobile: loggedInUser !== 'sales',
       hideInWeb: true,
     },
