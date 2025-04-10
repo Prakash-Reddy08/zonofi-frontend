@@ -453,7 +453,7 @@ export const ProductsScreen: React.FC = () => {
         isOpen={isOpenDownloads}
         onClose={() => setIsOpenDownloads(false)}
       />
-      <Toast
+      {/* <Toast
         open={toastMsg.toast}
         setToast={() =>
           setToastMsg({
@@ -467,7 +467,7 @@ export const ProductsScreen: React.FC = () => {
         description={toastMsg.msg}
         toastType={toastMsg.toastType}
         extraComponents={toastMsg.extraComponents}
-      />
+      /> */}
       <ZoToast
         displayToast={showToastMessage !== null}
         toastMessage={showToastMessage}
