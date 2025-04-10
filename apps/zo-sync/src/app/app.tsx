@@ -6,12 +6,11 @@ import 'react-toastify/dist/ReactToastify.css';
 import { ToastContainer } from 'react-toastify';
 import CustomInstruction from '../screens/settings/customInstruction';
 import { useSyncData } from '../screens/companies/sync-data-tally';
-import { useSyncOrderData } from '../screens/companies/sync-data-tally';
 import { useSyncNowCustom } from '../screens/sync-history/sync-data-custom';
 import { useSyncOrderCustom } from '../screens/sync-history/sync-data-custom';
 
 const App: React.FC = () => {
-  const { SyncData } = useSyncData();
+  const { SyncData , SyncOrder} = useSyncData();
 
   useEffect(() => {
     // @ts-ignore
@@ -36,8 +35,6 @@ const App: React.FC = () => {
       }
     };
   }, []);
-
-  const { SyncOrder } = useSyncOrderData();
 
   useEffect(() => {
     // @ts-ignore

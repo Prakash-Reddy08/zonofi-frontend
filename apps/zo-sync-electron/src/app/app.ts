@@ -798,7 +798,6 @@ export default class App {
           });
 
           if (response?.data) {
-            tallyConnected(response?.data);
             return response?.data;
           }
 
@@ -812,46 +811,6 @@ export default class App {
         }
       }
     );
-
-    // const tallyConnected = (data: any) => {
-    //   let hasGUID = false;
-
-    //   if (data) {
-    //     parser.parseString(data, (err, result) => {
-    //       if (err) {
-    //         console.error('Error parsing XML:', err);
-    //       } else {
-    //         const guid =
-    //           result?.ENVELOPE?.BODY?.[0]?.DATA?.[0]?.COLLECTION?.[0]
-    //             ?.COMPANY?.[0]?.GUID?.[0];
-
-    //         hasGUID = Boolean(guid);
-    //       }
-
-    //       const savedPreferences = loadPreferences();
-
-    //       savePreferences({
-    //         ...savedPreferences,
-    //         settings: {
-    //           ...savedPreferences?.settings,
-    //           IS_TALLY_CONNECTED: hasGUID,
-    //         },
-    //       });
-
-    //       console.log('IS_TALLY_CONNECTED:', hasGUID);
-    //     });
-    //   } else {
-    //     const savedPreferences = loadPreferences();
-
-    //     savePreferences({
-    //       ...savedPreferences,
-    //       settings: {
-    //         ...savedPreferences?.settings,
-    //         IS_TALLY_CONNECTED: false,
-    //       },
-    //     });
-    //   }
-    // };
 
     ipcMain.handle('getInvoices', async (event, { hostname, xmlReqData }) => {
       if (!xmlReqData) {

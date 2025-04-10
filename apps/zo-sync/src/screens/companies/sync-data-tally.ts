@@ -21,9 +21,9 @@ import {
 } from '@zonofi/sync-store';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import moment from 'moment';
+import moment from 'moment-timezone';
 
-export const useSyncData = (isManual?: boolean) => {
+export const useSyncData = () => {
   const [checkCompanyGUID, setActiveCompanyGUID] = useState<string | null>(
     null
   );
@@ -35,16 +35,18 @@ export const useSyncData = (isManual?: boolean) => {
     type: 'order',
   });
   const erpSystemCode = useAppSelector(getSelectedErpType);
+  const [orderLoading, setOrderLoading] = useState(false);
   const [erpFileUploadAPI] = useErpFileUploadMutation();
+  const [salesOrderApi] = useGetSalesOrdersMutation();
   const companyCode = useAppSelector(getWorkspace)?.code;
   const userData = useAppSelector(getUserData);
-  const SellerworkspaceId = userData.workspaceId;
+  const sellerWorkspaceId = userData.workspaceId;
   const [Syncing, setIsSyncing] = useState(false);
   const workspaceId = useAppSelector(getWorkspaceId);
   const config = useAppSelector(getSettingsPreference);
   const navigate = useNavigate();
 
-  const SyncData = async () => {
+  const SyncData = async (isManual?: boolean) => {
     console.log(
       `SyncData called at ${moment
         .tz('Asia/Kolkata')
@@ -95,7 +97,6 @@ export const useSyncData = (isManual?: boolean) => {
           console.log('activeCompanyName', activeCompanyName);
           // @ts-ignore
           await window.electron?.logCompany(activeCompanyName);
-          // toast.error('Sync not possible. Different company.');
           setIsSyncing(false);
         }
         return;
@@ -123,7 +124,7 @@ export const useSyncData = (isManual?: boolean) => {
             erpSystemCode: erpSystemCode || pref?.userData?.selectedErpType,
             companyCode: companyCode || pref?.userData?.code,
           },
-          workspaceId: SellerworkspaceId || pref?.userData?.workspaceId,
+          workspaceId: sellerWorkspaceId || pref?.userData?.workspaceId,
           body: formData1,
         })
           ?.unwrap()
@@ -138,11 +139,17 @@ export const useSyncData = (isManual?: boolean) => {
             }
 
             // @ts-ignore
-            window.electron.setAlterId1({ workspaceId: pref?.userData?.workspaceId });
+            window.electron.setAlterId1({
+              workspaceId: pref?.userData?.workspaceId,
+            });
             // @ts-ignore
-            window.electron.setAlterId2({ workspaceId: pref?.userData?.workspaceId });
+            window.electron.setAlterId2({
+              workspaceId: pref?.userData?.workspaceId,
+            });
             // @ts-ignore
-            window.electron.setAlterId3({ workspaceId: pref?.userData?.workspaceId });
+            window.electron.setAlterId3({
+              workspaceId: pref?.userData?.workspaceId,
+            });
           });
       }
 
@@ -159,7 +166,7 @@ export const useSyncData = (isManual?: boolean) => {
             erpSystemCode: erpSystemCode || pref?.userData?.selectedErpType,
             companyCode: companyCode || pref?.userData?.code,
           },
-          workspaceId: SellerworkspaceId || pref?.userData?.workspaceId,
+          workspaceId: sellerWorkspaceId || pref?.userData?.workspaceId,
           body: formData2,
         })
           ?.unwrap()
@@ -168,11 +175,17 @@ export const useSyncData = (isManual?: boolean) => {
             // toast.success('Successfully synced Invoices');
 
             // @ts-ignore
-            window.electron.setAlterId1({ workspaceId: pref?.userData?.workspaceId });
+            window.electron.setAlterId1({
+              workspaceId: pref?.userData?.workspaceId,
+            });
             // @ts-ignore
-            window.electron.setAlterId2({ workspaceId: pref?.userData?.workspaceId });
+            window.electron.setAlterId2({
+              workspaceId: pref?.userData?.workspaceId,
+            });
             // @ts-ignore
-            window.electron.setAlterId3({ workspaceId: pref?.userData?.workspaceId });
+            window.electron.setAlterId3({
+              workspaceId: pref?.userData?.workspaceId,
+            });
           });
       };
 
@@ -201,7 +214,7 @@ export const useSyncData = (isManual?: boolean) => {
             erpSystemCode: erpSystemCode || pref?.userData?.selectedErpType,
             companyCode: companyCode || pref?.userData?.code,
           },
-          workspaceId: SellerworkspaceId || pref?.userData?.workspaceId,
+          workspaceId: sellerWorkspaceId || pref?.userData?.workspaceId,
           body: formData3,
         })
           ?.unwrap()
@@ -211,7 +224,9 @@ export const useSyncData = (isManual?: boolean) => {
               toast.success('Successfully synced Vouchers Customers');
             }
             // @ts-ignore
-            window.electron.setAlterId4({ workspaceId: pref?.userData?.workspaceId });
+            window.electron.setAlterId4({
+              workspaceId: pref?.userData?.workspaceId,
+            });
             // @ts-ignore
             window.electron.setDate();
           });
@@ -222,7 +237,10 @@ export const useSyncData = (isManual?: boolean) => {
           workspaceId,
           config,
         });
-      if (!isNull(voucherProductsData) && pref?.settings?.isVoucherProductMaster) {
+      if (
+        !isNull(voucherProductsData) &&
+        pref?.settings?.isVoucherProductMaster
+      ) {
         const blob1 = new Blob([voucherProductsData], {
           type: 'application/xml',
         });
@@ -234,7 +252,7 @@ export const useSyncData = (isManual?: boolean) => {
             erpSystemCode: erpSystemCode || pref?.userData?.selectedErpType,
             companyCode: companyCode || pref?.userData?.code,
           },
-          workspaceId: SellerworkspaceId || pref?.userData?.workspaceId,
+          workspaceId: sellerWorkspaceId || pref?.userData?.workspaceId,
           body: formData4,
         })
           ?.unwrap()
@@ -246,7 +264,9 @@ export const useSyncData = (isManual?: boolean) => {
 
             console.log('workspaceId pref',pref?.userData?.workspaceId );
             // @ts-ignore
-            window.electron.setAlterId5({ workspaceId: pref?.userData?.workspaceId });
+            window.electron.setAlterId5({
+              workspaceId: pref?.userData?.workspaceId,
+            });
             // @ts-ignore
             window.electron.setDateVoucherProduct();
           });
@@ -261,30 +281,10 @@ export const useSyncData = (isManual?: boolean) => {
       setIsSyncing(false);
     }
   };
-  return { SyncData, checkCompanyGUID, checkCompanyName, showSyncConfirmation };
-};
 
-export const useSyncOrderData = (isManual?: boolean) => {
-  const [checkCompanyGUID, setActiveCompanyGUID] = useState<string | null>(
-    null
-  );
-  const [checkCompanyName, setActiveCompanyName] = useState<string | null>(
-    null
-  );
-  const [showSyncConfirmation, setShowSyncConfirmation] = useState({
-    open: false,
-    type: 'order',
-  });
-  const [orderLoading, setOrderLoading] = useState(false);
-  const [salesOrderApi] = useGetSalesOrdersMutation();
-  const userData = useAppSelector(getUserData);
-  const SellerworkspaceId = userData.workspaceId;
-  const [Syncing, setIsSyncing] = useState(false);
-  const workspaceId = useAppSelector(getWorkspaceId);
-  const config = useAppSelector(getSettingsPreference);
-  const navigate = useNavigate();
+  //SyncOrder functional logic
 
-  const SyncOrder = async () => {
+  const SyncOrder = async (isManual?: boolean) => {
     console.log(
       `SyncOrder called at ${moment
         .tz('Asia/Kolkata')
@@ -293,6 +293,14 @@ export const useSyncOrderData = (isManual?: boolean) => {
     try {
       // @ts-ignore
       const configOrder = await window.electron?.getPreferences();
+
+      if (!configOrder?.settings?.isSalesOrder) {
+        toast.warning(
+          'Please select a sales order to export data on the settings!',
+          { position: 'top-right' }
+        );
+        return;
+      }
 
       // Fetch active company GUID
       // @ts-ignore
@@ -329,26 +337,15 @@ export const useSyncOrderData = (isManual?: boolean) => {
       console.log('isDifferentCompany2', isDifferentCompany);
 
       if (isDifferentCompany) {
-        console.log('isManual', isManual);
         if (isManual || pref?.settings?.syncType === 'Manual Sync') {
           setActiveCompanyGUID(activeCompanyGUID);
           setActiveCompanyName(activeCompanyName);
           setShowSyncConfirmation({ open: true, type: 'importData' });
         } else if (pref?.settings?.syncType === 'Automatic Sync') {
-          console.log('activeCompanyName', activeCompanyName);
           // @ts-ignore
           await window.electron?.logCompany(activeCompanyName);
-          // toast.error('Sync not possible. Different company.');
           setIsSyncing(false);
         }
-        return;
-      }
-
-      if (!configOrder?.settings?.isSalesOrder) {
-        toast.warning(
-          'Please select a sales order to export data on the settings!',
-          { position: 'top-right' }
-        );
         return;
       }
 
@@ -366,7 +363,8 @@ export const useSyncOrderData = (isManual?: boolean) => {
 
       const response: any = await salesOrderApi({
         params: {
-          sellerWorkspaceId: SellerworkspaceId || configOrder?.userData?.workspaceId ,
+          sellerWorkspaceId:
+            sellerWorkspaceId || configOrder?.userData?.workspaceId,
           timestamp: epochTime,
         },
       }).unwrap();
@@ -486,5 +484,68 @@ export const useSyncOrderData = (isManual?: boolean) => {
     }
   };
 
-  return { SyncOrder };
+  const confirmCompany = async (activeCompanyGUID, checkCompanyName) => {
+    if (!activeCompanyGUID) {
+      console.error('Active Company GUID is missing!');
+      return;
+    }
+    console.log('check company', checkCompanyName);
+
+    // @ts-ignore
+    const pref = await window.electron?.getPreferences();
+
+    // @ts-ignore
+    await window.electron?.logCompany(checkCompanyName);
+
+    // @ts-ignore
+    await window?.electron?.setPreferences({
+      ...pref,
+      settings: {
+        ...pref?.settings,
+        companyGuid: activeCompanyGUID,
+      },
+      TEMP_PRODUCT_ALTERID: {
+        ...pref?.TEMP_PRODUCT_ALTERID,
+        [workspaceId]: undefined,
+      },
+      PRODUCT_ALTERID: {
+        ...pref?.PRODUCT_ALTERID,
+        [workspaceId]: undefined,
+      },
+      TEMP_CUSTOMER_ALTERID: {
+        ...pref?.TEMP_CUSTOMER_ALTERID,
+        [workspaceId]: undefined,
+      },
+      CUSTOMER_ALTERID: {
+        ...pref?.CUSTOMER_ALTERID,
+        [workspaceId]: undefined,
+      },
+      TEMP_VOUCHERS_ALTERID: {
+        ...pref?.TEMP_VOUCHERS_ALTERID,
+        [workspaceId]: undefined,
+      },
+      VOUCHERS_ALTERID: {
+        ...pref?.VOUCHERS_ALTERID,
+        [workspaceId]: undefined,
+      },
+    });
+
+    setShowSyncConfirmation({ open: false, type: 'order' });
+    if (showSyncConfirmation.type === 'order') {
+      SyncOrder();
+    } else {
+      SyncData();
+    }
+  };
+  return {
+    SyncData,
+    SyncOrder,
+    Syncing,
+    checkCompanyGUID,
+    checkCompanyName,
+    orderLoading,
+    showSyncConfirmation,
+    confirmCompany,
+    setShowSyncConfirmation,
+  };
 };
