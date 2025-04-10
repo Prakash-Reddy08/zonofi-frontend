@@ -23,6 +23,7 @@ interface ProductDetailsProps {
   onOpenEditDrawer?: () => void;
   open?: boolean;
   getForSpecificCustomer?: boolean;
+  productId?: number;
 }
 
 const ProductDetails: React.FC<ProductDetailsProps> = ({
@@ -31,6 +32,7 @@ const ProductDetails: React.FC<ProductDetailsProps> = ({
   onOpenEditDrawer,
   open,
   getForSpecificCustomer,
+  productId,
 }) => {
   const [activeTab, setActiveTab] = useState<'details' | 'images' | 'cfas'>(
     'details'
@@ -187,6 +189,7 @@ const ProductDetails: React.FC<ProductDetailsProps> = ({
               fetchProductDetails={fetchProductDetails}
               data={data}
               images={[]}
+              productId={productId}
             />
           )}
           {activeTab === 'cfas' && data && (
