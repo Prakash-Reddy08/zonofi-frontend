@@ -5,7 +5,7 @@ import {
   useLazyGetCartQuery,
 } from '@zonofi/seller-rtk-store';
 import { isEmpty } from 'lodash';
-import { useMemo } from 'react';
+import { useCallback, useMemo } from 'react';
 
 export const useGetCartData = ({
   sellerWorkspaceId,
@@ -17,7 +17,7 @@ export const useGetCartData = ({
   const [fetchCart] = useLazyGetCartQuery();
   const cartData = useAppSelector(getActivePoOrderFiles);
 
-  const getCart = () => {
+  const getCart = useCallback(() => {
     if (!isEmpty(customerId) && !isEmpty(sellerWorkspaceId))
       fetchCart({
         workspaceId: sellerWorkspaceId,
@@ -28,7 +28,7 @@ export const useGetCartData = ({
           includeSummary: true,
         },
       });
-  };
+  }, [customerId, sellerWorkspaceId, fetchCart]);
 
   const totalSkuCounts = useMemo(
     () =>

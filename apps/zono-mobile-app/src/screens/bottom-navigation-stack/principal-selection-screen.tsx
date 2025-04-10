@@ -27,6 +27,7 @@ import {
   Strings,
   PrincipalInviteCard,
   Text,
+  ScreenWrapper,
 } from '@zonofi/zono-app';
 import React, { useCallback, useEffect } from 'react';
 import { BackHandler, ScrollView } from 'react-native';
@@ -95,6 +96,7 @@ export const PrincipalSelectionScreen: React.FC<
           rollback: false,
         });
       }
+      // @ts-ignore
       navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
         screen: ZONOAPPROUTES.PRINCIPAL_HOME_SCREEN,
       });
@@ -221,7 +223,7 @@ export const PrincipalSelectionScreen: React.FC<
   }, [fetchPrincipalInviteResponse, linkedWorkSpaces]);
 
   return (
-    <>
+    <ScreenWrapper>
       <TopHeader
         headerText="Buy"
         subHeaderText={`${
@@ -315,6 +317,6 @@ export const PrincipalSelectionScreen: React.FC<
         onChangeText={(text) => setInputText(text)}
         onConnectNow={onConnectNow}
       />
-    </>
+    </ScreenWrapper>
   );
 };

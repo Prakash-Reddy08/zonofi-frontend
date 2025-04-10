@@ -1,9 +1,20 @@
 import React from 'react';
 import { Spinner } from '@zonofi/commerce-common';
-import { Z_SVGS } from '@zonofi/seller-design-system';
-import { DrawerWrapperNew, ZoButton, ZoInputText } from '@zonofi/zo-components';
+import { MultiToast, Z_SVGS } from '@zonofi/seller-design-system';
+import {
+  DrawerWrapperNew,
+  GetString,
+  ZoButton,
+  ZoInputText,
+} from '@zonofi/zo-components';
 import './link-whatsapp-to-zotok.scss';
 import { LinkWhatsappSuccessfulContent } from './components/link-whatsapp-successful-drawer';
+import { globalStyles } from '@zonofi/shared';
+import {
+  ActionToastDataType,
+  dispatch,
+  updateActionToastDataVisibility,
+} from '@zonofi/seller-rtk-store';
 export interface qrConnectedData {
   fetched: boolean;
   success: boolean;
@@ -26,7 +37,8 @@ interface LinkToWhatsAppAccountDrawerProps {
   setWahaLinkQRCode: React.Dispatch<React.SetStateAction<string>>;
   updateWahaQrCodeApi: (id?: string) => void;
   isQrConnectfetched: qrConnectedData;
-  seIsQrConnectfetched: React.Dispatch<React.SetStateAction<qrConnectedData>>
+  seIsQrConnectfetched: React.Dispatch<React.SetStateAction<qrConnectedData>>;
+  actionToastData: ActionToastDataType;
 }
 
 export interface ConnectStatus {
@@ -51,35 +63,9 @@ export const LinkToWhatsAppAccountDrawer: React.FC<
   setWahaLinkQRCode,
   updateWahaQrCodeApi,
   isQrConnectfetched,
-  seIsQrConnectfetched
+  seIsQrConnectfetched,
+  actionToastData,
 }) => {
-  const [countryCode, setCountryCode] = React.useState<string>('91');
-  // const [isLoading, setIsLoading] = React.useState<boolean>(false);
-  // const [isEdit, setIsEdit] = React.useState<boolean>(false);
-  // const [inputDisabled, setInputDisabled] = React.useState<boolean>(false);
-  // const [error, setError] = React.useState<Error>({
-  //   state: false,
-  //   message: '',
-  // });
-
-  // const handleFetch = () => {
-  //   // if (mobileNumber?.length < 10 || mobileNumber?.length > 10) {
-  //   // setError({ state: true, message: 'Invalid Mobile Number' });
-
-  //   //   setTimeout(() => {
-  //   //     // setError({ state: false, message: '' });
-  //   //   }, 2000);
-  //   //   return;
-  //   // }
-  //   // setError({ state: false, message: '' });
-  //   // setIsLoading(true);
-  //   // setTimeout(() => {
-  //   setInputDisabled(true);
-  //   setIsEdit(true);
-  //   // setIsLoading(false);
-  //   // }, 1500);
-  // };
-
   const handleEdit = () => {
     setInputDisabled(false);
     setIsEdit(false);
@@ -118,7 +104,7 @@ export const LinkToWhatsAppAccountDrawer: React.FC<
     <DrawerWrapperNew open={isOpen} onClose={onClose} width={'56%'}>
       <div className="link-whatsapp-account-drawer">
         <div className="link-whatsapp-account-drawer-header">
-          <span className="link-whatsapp-account-drawer-header-name font-primary-semibold">
+          <span className="link-whatsapp-account-drawer-header-name primary-font-semibold">
             Link Your WhatsApp to Zotok
           </span>
           <img
@@ -139,26 +125,32 @@ export const LinkToWhatsAppAccountDrawer: React.FC<
                   )}
 
                   <div className="whatsapp-connect__content">
-                    <div className="whatsapp-connect__number">
-                      <span>{step.number}</span>
-                    </div>
+                    <div className="whatsapp-connect__number"></div>
                     <div className="whatsapp-connect__details">
-                      <h3 className="whatsapp-connect__title">{step.title}</h3>
+                      <GetString
+                        text={step.title}
+                        fontStyle={'semibold'}
+                        fontSize="14px"
+                      />
+
                       {step.input && (
                         <>
-                          <div className="whatsapp-connect__input-mobile">
+                          <div
+                            className="whatsapp-connect__input-mobile"
+                            style={{ ...globalStyles.mT10 }}
+                          >
                             <ZoInputText
                               placeholder="Enter Number"
                               name="whatsapp-mobile-number"
                               onBlur={() => {}}
                               startAdornment={
-                                <span className="font-primary">
-                                  +{countryCode}
+                                <span className="primary-font-regular">
+                                  {'+91 '}
                                 </span>
                               }
                               endAdornment={
                                 <span
-                                  className="whatsapp-connect__input-mobile-field font-primary"
+                                  className="whatsapp-connect__input-mobile-field primary-font-regular"
                                   style={{
                                     fontWeight: '400',
                                     fontSize: '12px',
@@ -193,11 +185,11 @@ export const LinkToWhatsAppAccountDrawer: React.FC<
                                 disabled={mobileNumber.length !== 10}
                                 isLoading={isLoading}
                                 label={'Fetch QR'}
-                                className="whatsapp-connect__input-mobile-button font-primary-semibold"
+                                className="whatsapp-connect__input-mobile-button primary-font-semibold"
                               />
                             ) : (
                               <button
-                                className="whatsapp-connect__input-mobile-edit-button font-primary-semibold"
+                                className="whatsapp-connect__input-mobile-edit-button primary-font-semibold"
                                 onClick={handleEdit}
                               >
                                 {!isLoading ? (
@@ -259,7 +251,7 @@ export const LinkToWhatsAppAccountDrawer: React.FC<
                   }}
                   size="medium"
                   label="Click To Refresh QR"
-                  className="whatsapp-connect__QR-container-button font-primary-semibold"
+                  className="whatsapp-connect__QR-container-button primary-font-semibold"
                 />
               </div>
             )}
@@ -277,11 +269,25 @@ export const LinkToWhatsAppAccountDrawer: React.FC<
                 name: '',
                 profilePic: '',
                 phone: '',
-              })
+              });
             }}
           />
         )}
       </div>
+      {actionToastData.visibility && (
+        <MultiToast
+          toastsInfoList={[
+            {
+              open: actionToastData.visibility,
+              onClose: () => dispatch(updateActionToastDataVisibility(false)),
+              toastType: actionToastData.type,
+              title: actionToastData.title,
+              description: actionToastData.description,
+              showButton: false,
+            },
+          ]}
+        />
+      )}
     </DrawerWrapperNew>
   );
 };

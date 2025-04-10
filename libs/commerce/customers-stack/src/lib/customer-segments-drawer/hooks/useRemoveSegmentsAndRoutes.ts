@@ -93,11 +93,11 @@ export const useRemoveSegmentsAndRoutes = ({
         selectedCustomerSegmentChannels.length > 0 &&
         selectedRouteChannels.length > 0
       ) {
-        description = `Successfully assigned ${selectedCustomerSegmentChannels.length} segments and ${selectedRouteChannels.length} routes to ${selectedCustomers.length} customers.`;
+        description = `Successfully removed ${selectedCustomerSegmentChannels.length} segments and ${selectedRouteChannels.length} routes to ${selectedCustomers.length} customers.`;
       } else if (selectedCustomerSegmentChannels.length > 0) {
-        description = `Successfully assigned ${selectedCustomerSegmentChannels.length} segments to ${selectedCustomers.length} customers.`;
+        description = `Successfully removed ${selectedCustomerSegmentChannels.length} segments to ${selectedCustomers.length} customers.`;
       } else if (selectedRouteChannels.length > 0) {
-        description = `Successfully assigned ${selectedRouteChannels.length} routes to ${selectedCustomers.length} customers.`;
+        description = `Successfully removed ${selectedRouteChannels.length} routes to ${selectedCustomers.length} customers.`;
       }
       setIsRemovingCustomers(true);
       const selectedCustomerIds = selectedCustomers.map((c) => c.id);

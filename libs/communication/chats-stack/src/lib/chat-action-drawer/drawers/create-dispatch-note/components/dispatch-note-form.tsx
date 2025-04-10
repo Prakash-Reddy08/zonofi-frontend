@@ -34,34 +34,44 @@ const DispatchNoteForm = (props: DispatchNoteFormProps) => {
   const getSkeleton = () => {
     return <Skeleton animation="wave" height={'44px'} />;
   };
+  const totalBoxWeightButton =
+    dispatchNoteData?.totalBox === '' && dispatchNoteData?.totalWeight === '';
 
   useEffect(() => {
     setButtonDisabled(
-      dispatchNoteData?.awbLrDocketNumber?.trim() === '' ||
-        dispatchNoteData.dispatchDate === '' || dispatchNoteData.isFileUploaded == false
+      !dispatchNoteData?.awbLrDocketNumber?.trim() ||
+        !dispatchNoteData?.dispatchDate ||
+        dispatchNoteData?.isFileUploaded === false ||
+        totalBoxWeightButton
     );
-  }, [dispatchNoteData?.awbLrDocketNumber, dispatchNoteData?.dispatchDate, dispatchNoteData?.isFileUploaded]);
+
+  }, [
+    dispatchNoteData?.awbLrDocketNumber,
+    dispatchNoteData?.dispatchDate,
+    dispatchNoteData?.isFileUploaded,
+    dispatchNoteData?.totalBox,
+    dispatchNoteData?.totalWeight,
+  ]);
 
   const [createDispatchNote, createDispatchNoteRes] =
     useCreateDispatchNoteMutation();
 
-    const getDispatchNoteEnum = () => {
-      switch (dispatchNoteData?.selectedDocType) {
-        case 'CourierReceipt':
-          return DispatchNoteEnum.COURIER_RECEIPT;
-        case 'LorryReceipt':
-          return DispatchNoteEnum.LORRY_RECEIPT;
-        case 'Invoice':
-          return DispatchNoteEnum.INVOICE;
-        case 'DeliveryChallan':
-          return DispatchNoteEnum.DELIVERY_CHALLAN;
-        case 'eWayBill':
-          return DispatchNoteEnum.E_WAY_BILL;
-      }
-  
-      return '';
-    };
-  
+  const getDispatchNoteEnum = () => {
+    switch (dispatchNoteData?.selectedDocType) {
+      case 'CourierReceipt':
+        return DispatchNoteEnum.COURIER_RECEIPT;
+      case 'LorryReceipt':
+        return DispatchNoteEnum.LORRY_RECEIPT;
+      case 'Invoice':
+        return DispatchNoteEnum.INVOICE;
+      case 'DeliveryChallan':
+        return DispatchNoteEnum.DELIVERY_CHALLAN;
+      case 'eWayBill':
+        return DispatchNoteEnum.E_WAY_BILL;
+    }
+
+    return '';
+  };
 
   const onCreateDispatchNoteClick = () => {
     createDispatchNote({
@@ -74,7 +84,7 @@ const DispatchNoteForm = (props: DispatchNoteFormProps) => {
       transporterName: dispatchNoteData.transporterName,
       vehicleNumber: dispatchNoteData.vehicleNumber,
       driverName: dispatchNoteData.driverName,
-      type:  getDispatchNoteEnum(),  
+      type: getDispatchNoteEnum(),
       driverPhone:
         dispatchNoteData.driverPhoneNumber.length === 10
           ? dispatchNoteData.driverPhoneNumber
@@ -87,7 +97,6 @@ const DispatchNoteForm = (props: DispatchNoteFormProps) => {
       invoiceIds: dispatchNoteData.selectedInvoice || [],
     });
   };
-
 
   useEffect(() => {
     if (createDispatchNoteRes.isSuccess) {
@@ -138,7 +147,7 @@ const DispatchNoteForm = (props: DispatchNoteFormProps) => {
               toastType: ToastType.ERROR,
               msg: 'Something went wrong. Please try again.',
               title: 'Error',
-            }); 
+            });
             console.log(error);
           });
       } else {

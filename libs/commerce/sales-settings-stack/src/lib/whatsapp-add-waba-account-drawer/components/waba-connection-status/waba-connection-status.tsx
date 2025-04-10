@@ -19,13 +19,13 @@ export const WabaConnectionStatus: React.FC<WabaConnectionStatusProps> = ({
         <span className="waba-connection-status-header font-primary-semibold">
           WABA account is connected!
         </span>
-        <span className="waba-connection-status-txt font-primary">
+        <span className="waba-connection-status-txt font-primary-regular">
           Your WABA account <b>{companyName}</b> has been connected
           successfully with Redington service.
         </span>
       </div>
-      <span className="waba-connection-status-txt-note font-primary">
-        We have fetched 1 projects.
+      <span className="waba-connection-status-txt-note font-primary-regular">
+        We have fetched 1 project.
       </span>
       <ZoButton
         size="medium"

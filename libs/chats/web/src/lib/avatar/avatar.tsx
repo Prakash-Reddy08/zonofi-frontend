@@ -1,11 +1,11 @@
 import React from 'react';
 import './avatar.scss';
-import { getNameInitials, theme } from '@zonofi/common';
+import { getNameInitials } from '@zonofi/common';
 import {
   AvatarProps,
   ChatSVGS,
   getBackgroundColor,
-  getEmojiFromId,
+  getEmojiFromUnicode,
 } from '@zonofi/chats-common';
 
 export const Avatar: React.FC<AvatarProps> = ({
@@ -15,12 +15,13 @@ export const Avatar: React.FC<AvatarProps> = ({
   variant = 'user',
   emojiId = '',
   imgUrl,
+  className = '',
 }) => {
   const bgColor = getBackgroundColor(id);
-  const display = getEmojiFromId(emojiId) || getNameInitials(title || id);
+  const display = getEmojiFromUnicode(emojiId) || getNameInitials(title || id);
   return (
     <div
-      className={`pn-avatar pn-avatar__${size} ${variant}-avatar`}
+      className={`pn-avatar pn-avatar__${size} ${variant}-avatar ${className} primary-font-regular`}
       style={
         ['user', 'locked'].includes(variant) ? { backgroundColor: bgColor } : {}
       }
@@ -52,7 +53,7 @@ export const Avatar: React.FC<AvatarProps> = ({
       ) : (
         <span
           className={`avatar-text comms-avatar-font-size-${size}`}
-          style={theme.fontConfig.regular}
+          // style={theme.fontConfig.regular}
         >
           {display}
         </span>

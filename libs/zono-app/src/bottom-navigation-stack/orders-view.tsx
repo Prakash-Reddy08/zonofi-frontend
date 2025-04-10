@@ -37,12 +37,10 @@ import {
 } from '../constants';
 import { usePagination } from '../helpers';
 import { colors, globalStyles } from '../styles';
-import { DateRangeInString } from '../types';
 import { LatestOrderCard } from './latest-order-card';
 import { getSelectedFilterIds } from '../smart-filter';
 
 interface OrdersViewProps {
-  dateRange: DateRangeInString;
   paddingTop?: number;
   setDatesChanged?: (val: boolean) => void;
   datesChanged?: boolean;
@@ -113,7 +111,6 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
   const cfaIds = getSelectedFilterIds(appliedFilters, ListFilterKeys.Cfa) || [];
   const status =
     getSelectedFilterIds(appliedFilters, ListFilterKeys.OrderStatus) || [];
-
   const customerIds =
     getSelectedFilterIds(appliedFilters, ListFilterKeys.Customers) || [];
   const importSource = getSelectedFilterIds(
@@ -124,6 +121,10 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
     getSelectedFilterIds(appliedFilters, ListFilterKeys.OrderTags).map(
       Number
     ) || [];
+  const sourceFilter = getSelectedFilterIds(
+    appliedFilters,
+    ListFilterKeys.OrderSource
+  )[0];
 
   const getOrders = React.useCallback(
     (searchKeyword?: string) => {
@@ -164,6 +165,7 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
             customerIds,
             importSource,
             tagIds,
+            sourceFilter,
           },
           ...(searchKeyword ? { searchKeyword } : {}),
         },
@@ -227,7 +229,7 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
           })
         );
       });
-  }, [notifyOrderStatus]);
+  }, [notifyOrderStatus, JSON.stringify(dateRange)]);
 
   React.useEffect(() => {
     if (mobileSearch?.active && mobileSearch?.searchKey?.length > 2)

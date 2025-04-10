@@ -8,6 +8,10 @@ import './zo-input-textarea.scss';
 interface InputTextAreaProps {
 
   title?: string;
+  
+  required?: boolean;
+
+  disabled?: boolean;
 
   placeholder?: string;
 
@@ -77,6 +81,8 @@ export const ZoInputTextArea = ({
   ref,
   onBlur,
   focusInput = false,
+  required = false,
+  disabled = false,
   onFocus,
   inputTextAreaStyle,
   containerStyles,
@@ -111,6 +117,7 @@ export const ZoInputTextArea = ({
       {title && (
         <span className={`input_text_area__title ${isFocused ? 'input_text_area__focused' : ''}`}>
           {title}
+          {required && <span className="input_text__asterisk">*</span>}
         </span>
       )}
       <Textarea className='font-regular'
@@ -119,6 +126,8 @@ export const ZoInputTextArea = ({
           ...inputTextAreaStyle,
         }}
         value={val}
+        required={required}
+        disabled={disabled}
         maxRows={maxRows}
         onFocus={(e) => {
           setIsFocused(true);

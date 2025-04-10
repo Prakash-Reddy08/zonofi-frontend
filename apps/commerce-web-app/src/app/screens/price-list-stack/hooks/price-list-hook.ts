@@ -27,6 +27,7 @@ import {
   StringInputItemOptions,
   getConfigByTableKey,
   ModifiedList,
+  getSearchActive,
 } from '@zonofi/seller-rtk-store';
 import { ConfirmationModal, SuccessModal } from '@zonofi/commerce-common';
 import {
@@ -176,7 +177,7 @@ export const usePriceListHook = (priceListIdFromProps?: string) => {
   const [productPriceListReq, productPriceListRes] =
     useProductPriceListMutation();
   const [createPriceListReq, createPriceListres] = useCreatePriceListMutation();
-
+  const [isSearchFocused, setIsSearchFocused] = useState(false);
   const { cfaIds, customerIds, pincode, segmentIds } = priceListData;
   const columns = useReactTableCell(
     columnConfig,
@@ -193,6 +194,7 @@ export const usePriceListHook = (priceListIdFromProps?: string) => {
       value: string,
       productItem: ColumnData
     ) => {
+      if (!value || productItem?.[field] === value) return;
       const newData = allInputData.map((item) =>
         item?.id === id ? { ...item, [field]: value } : item
       );
@@ -215,8 +217,7 @@ export const usePriceListHook = (priceListIdFromProps?: string) => {
           .map((item) => ({
             ...item,
             ...productItem,
-            price: item?.price,
-            ptr: item?.ptr,
+            [field]: item?.[field],
           }))[0] || null;
 
       let modifiedArr = [...modifiedData];
@@ -250,7 +251,7 @@ export const usePriceListHook = (priceListIdFromProps?: string) => {
         );
 
         if (existingIndex !== -1) {
-          if (modifiedProducts[existingIndex].sellingPrice !== value) {
+          if (modifiedProducts[existingIndex].price !== value) {
             modifiedProducts[existingIndex] = {
               ...modifiedProducts[existingIndex],
               ...tempArr,
@@ -369,21 +370,36 @@ export const usePriceListHook = (priceListIdFromProps?: string) => {
             ptr: Number(modData?.ptr ? modData?.ptr : item.ptr),
           };
         }),
-        priceConditions: {
+        priceConditions: [
           ...(!_.isEmpty(priceListData?.cfaIds)
-            ? { cfaIds: priceListData?.cfaIds }
-            : {}),
+            ? priceListData?.cfaIds.map((id) => ({
+                criteria: CriteriaEnum.CFA,
+                id: id,
+              }))
+            : []),
           ...(!_.isEmpty(priceListData?.customerIds)
-            ? { customerIds: priceListData?.customerIds }
-            : {}),
+            ? priceListData?.customerIds.map((id) => ({
+                criteria: CriteriaEnum.CUSTOMER,
+                id: id,
+              }))
+            : []),
           ...(!_.isEmpty(priceListData?.segmentIds)
-            ? { channelIds: priceListData?.segmentIds }
-            : {}),
-        },
+            ? priceListData?.segmentIds.map((id) => ({
+                criteria: CriteriaEnum.SEGMENT,
+                id: id,
+              }))
+            : []),
+        ],
       },
     });
   };
 
+  useEffect(() => {
+    console.log('isSearchFocused', isSearchFocused);
+    if (isSearchFocused) {
+      setActiveInputType(undefined);
+    }
+  }, [isSearchFocused]);
   useEffect(() => {
     if (createPriceListres.isSuccess) {
       setOpenSuccessModal(true);
@@ -548,6 +564,8 @@ export const usePriceListHook = (priceListIdFromProps?: string) => {
               id: pvItems?.productVariantId,
               sellingPrice: ((pvItems?.price || 0) / 100).toString() || '',
               marginPrice: ((pvItems?.PTR || 0) / 100)?.toString() || '',
+              price: ((pvItems?.mPrice || 0) / 100)?.toString() || '',
+              ptr: ((pvItems?.mPTR || 0) / 100)?.toString() || '',
               isModified: false,
             };
           }),
@@ -621,6 +639,8 @@ export const usePriceListHook = (priceListIdFromProps?: string) => {
             id: pvItems.productVariantId,
             sellingPrice: ((pvItems.price || 0) / 100).toString() || '',
             marginPrice: ((pvItems.PTR || 0) / 100)?.toString() || '',
+            price: ((pvItems.mPrice || 0) / 100)?.toString() || '',
+            ptr: ((pvItems.mPTR || 0) / 100)?.toString() || '',
           };
         });
       setColumnData(data);
@@ -642,6 +662,8 @@ export const usePriceListHook = (priceListIdFromProps?: string) => {
                 productVariantId: any;
                 price: any;
                 PTR: any;
+                mPrice: any;
+                mPTR: any;
               },
               index: number
             ) => ({
@@ -656,6 +678,8 @@ export const usePriceListHook = (priceListIdFromProps?: string) => {
               id: items.productVariantId,
               sellingPrice: ((items.price || 0) / 100).toString() || '',
               marginPrice: ((items.PTR || 0) / 100)?.toString() || '',
+              price: ((items.mPrice || 0) / 100)?.toString() || '',
+              ptr: ((items.mPTR || 0) / 100)?.toString() || '',
               isPreviouslyModified: true,
             })
           );
@@ -699,6 +723,8 @@ export const usePriceListHook = (priceListIdFromProps?: string) => {
           id: pvItems.productVariantId,
           sellingPrice: ((pvItems.price || 0) / 100).toString() || '',
           marginPrice: ((pvItems.PTR || 0) / 100)?.toString() || '',
+          price: ((pvItems.mPrice || 0) / 100)?.toString() || '',
+          ptr: ((pvItems.mPTR || 0) / 100)?.toString() || '',
         };
       });
     setColumnData(data);
@@ -719,6 +745,8 @@ export const usePriceListHook = (priceListIdFromProps?: string) => {
           id: items.productVariantId,
           sellingPrice: ((items.price || 0) / 100).toString() || '',
           marginPrice: ((items.PTR || 0) / 100)?.toString() || '',
+          price: ((items.mPrice || 0) / 100)?.toString() || '',
+          ptr: ((items.mPTR || 0) / 100)?.toString() || '',
           isPreviouslyModified: true,
         }));
 
@@ -1004,5 +1032,7 @@ export const usePriceListHook = (priceListIdFromProps?: string) => {
     modifiedRows,
     selectedId,
     isOpenDetailsDrawer,
+    setIsSearchFocused,
+    isSearchFocused,
   };
 };

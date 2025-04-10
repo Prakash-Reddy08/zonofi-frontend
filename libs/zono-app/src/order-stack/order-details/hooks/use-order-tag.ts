@@ -56,16 +56,17 @@ export const useOrderTag = ({ orderTags = [], orderIds }) => {
 
   const onCreateNewTag = (tagName: string) => {
     createTag({
-      workspaceId: sellerWorkspaceId,
-      sellerWorkspaceId: sellerWorkspaceId,
+      workspaceId: sellerWorkspaceId || workspaceId,
+      sellerWorkspaceId: sellerWorkspaceId || workspaceId,
       name: tagName,
+      isStatic: true,
     });
   };
 
   const onDeleteTag = (tagId: number) => {
     createTag({
-      workspaceId: sellerWorkspaceId,
-      sellerWorkspaceId: sellerWorkspaceId,
+      workspaceId: sellerWorkspaceId || workspaceId,
+      sellerWorkspaceId: sellerWorkspaceId || workspaceId,
       id: tagId,
       isArchived: true,
     });

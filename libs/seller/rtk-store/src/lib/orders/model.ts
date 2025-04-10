@@ -801,6 +801,8 @@ export interface ListOrderRequest {
       customerIds?: string[];
       importSource?: string;
       tagIds?: any[];
+      sourceFilter?: string;
+      usertype?: string;
     };
     searchKeyword?: string;
     includeProductInfo?: boolean;
@@ -1118,7 +1120,14 @@ export interface PoFile {
   isMapped?: boolean;
   freshdeskTicketId?: number | string | null;
   mappedLineCount?: number | string;
-  presignedUrls?: string[];
+  orderSourceFiles?: {
+    url?: string;
+    filename: string;
+    uploadeddate: string;
+    uploadedby: string;
+    'content-disposition': string;
+    parsedOutput?: string;
+  }[];
   // orderLines?: POLineData[];
 }
 
@@ -1167,6 +1176,7 @@ export interface POLineData {
   poFileId?: string;
   assetUrl?: string;
   assetUrls?: { redirectUrl: string; filename: string }[];
+  sequence?: number;
 }
 
 export interface PoProduct {
@@ -1391,6 +1401,7 @@ export interface PoOrderDetailsResponse {
   totalWithTax: string;
   tax: string;
   discount: string;
+  orderDiscount?: OrderDiscount;
   discountedPrice: string;
   discountedPriceWithTax: string;
   userType: string;
@@ -1403,6 +1414,16 @@ export interface PoOrderDetailsResponse {
   notifyToBuyer?: boolean;
   promotionNames?: Array<string>;
   tags?: { id: number; name: string }[];
+  totalQuantity?: string;
+  orderSourceFiles?: {
+    url: string;
+    filename: string;
+    uploadeddate: string;
+    uploadedby: string;
+    'content-disposition': string;
+    parsedOutput: string;
+  }[];
+  subTotal?: string;
 }
 
 export interface PoDetailsSummaryData {
@@ -1421,6 +1442,8 @@ export interface PoDetailsSummaryData {
   };
   uploadedDate: string;
   orderStatus: string;
+  poNumber?: string;
+  poFileId?: string;
 }
 
 export interface PODivision {
@@ -1563,6 +1586,7 @@ export interface TrackPODetailsRequest {
     sortDirection?: string;
   };
   dispatchFilters?: boolean;
+  isFirstCall?: boolean;
 }
 
 export interface DownloadOrderRequest {
@@ -1709,8 +1733,13 @@ export interface UpdateOrderRequest {
     discountType?: DiscountType;
   };
   isDispatchPOFile?: boolean;
+  actionIntention?: ActionIntention;
 }
 
+export enum ActionIntention {
+  DELETE = 'DELETE',
+  CREATE = 'CREATE',
+}
 export interface UpdatedLine {
   productVariantId?: number;
   poFileLineId?: string;
@@ -2103,6 +2132,16 @@ export interface OrderFilterResponse {
     customerId: string;
     customerName: string;
   }[];
+  sourceFilter: {
+    selfService: string;
+    erpOrUploadFile: string;
+    campaign: string;
+    sales: string;
+    [key: string]: string; // allows extra properties of string type
+  };
+  userType: {
+    [key: string]: string;
+  };
 }
 
 // common order res from order and po
@@ -2169,6 +2208,7 @@ export interface LineInOrder {
   orderId: number;
   poFileId?: string;
   orderLineId?: number;
+  discount?: number;
 }
 
 export interface POLineData {
@@ -2326,6 +2366,28 @@ export interface GetCartRequest {
     includeSummary?: boolean;
     importSource?: 'manual' | 'upload' | 'whatsapp';
   };
+  isFirstCall?: boolean;
 }
 
 export interface SelectedLine extends OrderDataLine, LineInOrder {}
+
+export interface CreateTagRequest {
+  name?: string;
+  workspaceId: string;
+  isStatic?: boolean;
+  sellerWorkspaceId: string;
+  id?: number;
+  isArchived?: boolean;
+}
+
+export interface CreateTagResponse {
+  name: string;
+  isStatic: boolean;
+  channelId: number;
+  criteria: null;
+  condition: null;
+  createdAt: string;
+  updatedAt: string;
+  isArchived: boolean;
+  id: number;
+}

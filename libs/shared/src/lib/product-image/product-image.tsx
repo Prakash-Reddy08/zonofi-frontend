@@ -48,7 +48,7 @@ export const ProductImage: React.FC<ProductImageProps> = ({ productImage }) => {
     try {
       const urlObj = new URL(url);
       urlObj.searchParams.set('width', '40');
-      urlObj.searchParams.set('height', '40');
+      urlObj.searchParams.delete('height');
       const modifiedUrl = urlObj.toString();
 
       const imageExists = await checkImageExists(modifiedUrl);
@@ -68,6 +68,8 @@ export const ProductImage: React.FC<ProductImageProps> = ({ productImage }) => {
       src={imageSrc}
       className="product_item_default_img"
       alt="Product"
+      width={60}
+      height={60}
       onError={(e) => {
         console.warn(`Image failed to load: ${imageSrc}`);
         e.currentTarget.onerror = null;

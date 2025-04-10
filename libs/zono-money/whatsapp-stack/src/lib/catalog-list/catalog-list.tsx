@@ -82,7 +82,20 @@ export const CatalogList: React.FC<CatalogListProps> = ({
       discType !== 'buy_x_get_y_free' &&
       item?.isAddedToCart &&
       item?.addedQty >= item?.minOrderQty;
-
+    let updatedImageURL = item?.productImage;
+    if (updatedImageURL && updatedImageURL.startsWith('http')) {
+      const urlObj = new URL(item?.productImage ?? '');
+      if (urlObj) {
+        if (!listView) {
+          urlObj.searchParams.set('width', '100');
+          urlObj.searchParams.delete('height');
+        } else {
+          urlObj.searchParams.set('width', '300');
+          urlObj.searchParams.delete('height');
+        }
+        updatedImageURL = urlObj.toString();
+      }
+    }
     return (
       <>
         <div
@@ -100,11 +113,7 @@ export const CatalogList: React.FC<CatalogListProps> = ({
                 }img-container`}
               >
                 <img
-                  src={
-                    item?.productImage
-                      ? item?.productImage
-                      : SVGS.DefaultProduct
-                  }
+                  src={updatedImageURL ? updatedImageURL : SVGS.DefaultProduct}
                   alt=""
                   className={`catalog-list-item${listView ? '-grid-' : '-'}img`}
                 />
@@ -154,11 +163,13 @@ export const CatalogList: React.FC<CatalogListProps> = ({
                         {getFormattedAmount((item?.pts ?? 0) / 100) ?? 0}
                       </span>
                     )}
-                    {isNumber(item?.ptr) && item?.ptr > 1 && <span> • </span>}
-                    {isNumber(item?.ptr) && item?.ptr > 1 && (
-                      <span className="catalog-list-item-info-price-container-margin font-primary">
-                        {`Margin: ₹${margin.toFixed(2)}`}
-                      </span>
+                    {isNumber(item?.ptr) && item?.ptr > 1 && margin > 0 && (
+                      <>
+                        <span> • </span>
+                        <span className="catalog-list-item-info-price-container-margin font-primary">
+                          {`Margin: ₹${margin.toFixed(2)}`}
+                        </span>
+                      </>
                     )}
                   </span>
                 )}

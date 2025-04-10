@@ -15,11 +15,11 @@ export const GstScreen = () => {
     error,
     gstFormData,
     handleInputFiled,
-    noGst,
     setGst,
     setPageNumber,
     verifyValidGst,
     kycError,
+    noGst
   } = useGst();
 
   function renderPage() {
@@ -48,6 +48,7 @@ export const GstScreen = () => {
             noGst={noGst}
             verifyValidGst={verifyValidGst}
             kycError={kycError}
+            
           />
         );
 

@@ -10,7 +10,6 @@ import {
 } from 'react-router-dom';
 import {
   InviteLoadingScreen,
-  OrderDetailsScreen,
   ViewInvoiceScreen,
   ReviewInvoicesScreen,
   CatalogueScreen,
@@ -20,19 +19,22 @@ import {
   CatalogScreen,
   CatalogImageSearchScreen,
   OrderDetailsScreenV2,
+  UnauthorizedScreen,
+  ProductDetailsScreen,
+  ReorderScreen,
+  ErrorScreenV2,
+  GstScreen,
+  EmbeddedSignupScreen,
 } from '../../screens';
 import { isGuestAuthenticated } from '@zonofi/zono-money-store';
-import { GstScreen } from '../../screens/v1/whatsapp-flow-stack/gst-kyc-screen/gst-screen';
-import { UnauthorizedScreen } from '../../screens/v2/unauthorized-screen/unauthorized-screee';
-import { ErrorScreenV2 } from '../../screens/v2/error-screen/error-screen';
-import { ProductDetailsScreen } from '../../screens/v2/product-details-screen/product-details-screen';
-import { ReorderScreen } from '../../screens/v2/reorder-screen/reorder-screen';
 
 export const AppNavigator = () => {
   return (
     <BrowserRouter>
       <Routes>
         <Route path="*" element={<UnauthorizedScreen />} />
+        <Route path={'/test'} element={<Opps />} />
+        <Route path={WEBROUTES.ES_SCREEN} element={<EmbeddedSignupScreen />} />
         <Route
           path={WEBROUTES.CUSTOMER_INVITE_LOADING_SCREEN}
           element={<InviteLoadingScreen />}
@@ -40,6 +42,8 @@ export const AppNavigator = () => {
           <Route path=":inviteId" element={<InviteLoadingScreen />} />
         </Route>
         <Route path={WEBROUTES.GST_SCREEN} element={<GstScreen />} />
+        <Route path={WEBROUTES.KYC_SCREEN} element={<GstScreen />} />
+
         <Route path={WEBROUTES.OPPS} element={<Opps />} />
         <Route path={WEBROUTES.FACEBOOK} element={<FacebookScreen />}>
           <Route path=":id" element={<FacebookScreen />} />

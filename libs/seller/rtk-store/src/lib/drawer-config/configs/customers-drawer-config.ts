@@ -68,8 +68,16 @@ export const CustomersDrawerConfig: Record<CustomerDrawerKey, DrawerConfigValues
                 placeholder: 'Enter Email Id',
                 inputValueType: 'email',
               },
+              {
+                inputType: 'dropdownInput',
+                name: 'languageCode',
+                label: 'Language',
+                required: false,
+                placeholder: 'Select',
+              },
             ],
           },
+         
         ],
       },
       {

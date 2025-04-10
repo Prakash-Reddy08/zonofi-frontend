@@ -18,17 +18,17 @@
   }
 
   &.sender {
-    border-radius: 12px 12px 0px 12px;
+    border-radius: 8px 8px 0px 8px;
     &.have-reply {
-      border-radius: 12px 12px 0px 0px;
+      border-radius: 8px 8px 0px 0px;
     }
   }
 
   &.receiver {
-    border-radius: 12px 12px 12px 0px;
+    border-radius: 8px 8px 8px 0px;
     // max-width: 400px;
     &.have-reply {
-      border-radius: 12px 12px 0px 0px;
+      border-radius: 8px 8px 0px 0px;
     }
     &.text {
       max-width: 400px;
@@ -36,12 +36,19 @@
   }
 
   .user-name {
-    padding: 4px 12px;
+    // padding-inline: 6px;
+    // padding-top: 4px;
+  }
+
+  .message-tags {
+    display: flex;
+    gap: 4px;
   }
 
   .message-tag {
     position: absolute;
-    z-index: 10;
+    z-index: 999;
+    // z-index: 10;
 
     .tag-text {
       border-radius: 4px;
@@ -54,6 +61,7 @@
   .image-wrapper {
     position: relative;
     object-fit: contain;
+    margin-top: 6px;
 
     img.template-image {
       width: 100%;
@@ -64,10 +72,33 @@
       position: absolute;
       top: 5px;
       right: 5px;
+      width: 24px;
+      height: 24px;
       background: white;
-      border-radius: 5px;
-      padding: 1px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      box-shadow: 0px 2px 6px rgb(0 0 0 / 15%);
+      border: 1px solid #d9d9d9;
+      border-radius: 4px;
       cursor: pointer;
+
+      &:hover {
+        background-color: #ebf6fd;
+      }
+
+      .custom-download-icon {
+        width: 20px;
+        height: 20px;
+        position: absolute;
+        fill: #454545;
+        color: #454545;
+
+        &:hover {
+          fill: #32a7e8;
+          color: #32a7e8;
+        }
+      }
     }
   }
 
@@ -92,8 +123,9 @@
     border-radius: 4px;
     background: #0000001a;
     border-left: 3px solid;
-    padding: 4px 8px;
+    padding: 8px;
     max-height: 75px;
+    margin: 6px 6px 0;
     overflow: hidden;
     cursor: pointer;
 
@@ -101,6 +133,16 @@
       display: flex;
       align-items: center;
     }
+
+    // .custom-download-icon-container {
+      // box-shadow: 0px 2px 6px rgb(0 0 0 / 15%);
+      // border: 1px solid #d9d9d9;
+      // background-color: white;
+      // border-radius: 4px;
+    // }
+    // .custom-download-icon-container:hover {
+    //   background-color: #ebf6fd;
+    // }
   }
 
   .message-header {
@@ -118,14 +160,15 @@
   }
 
   .message-body {
-    padding: 8px 12px;
+    padding: 6px;
     white-space: pre-line;
     line-height: 18px;
     word-wrap: break-word;
   }
 
   .message-footer {
-    padding: 0px 12px;
+    padding-inline: 6px;
+    padding-bottom: 4px;
   }
 
   .wa-action {
@@ -148,7 +191,7 @@
 
     button {
       border: none;
-      border-top: 1px solid #00000029;
+      // border-top: 1px solid #00000029;
       text-transform: none;
       line-height: 1;
       cursor: pointer;
@@ -164,6 +207,63 @@
       button {
         padding: 16px;
       }
+    }
+  }
+
+  .group-info-container {
+    display: flex;
+    flex-direction: row;
+    gap: 4px;
+    align-items: center;
+    padding: 6px;
+    padding-block: 8px;
+    // gap: 8px;
+    cursor: pointer;
+    .group-info-name {
+      display: flex;
+      flex-direction: column;
+      color: #000;
+      font-family: var(--Typeface-Family-Body-1, 'Segoe-UI');
+      font-size: 14px;
+      line-height: 20px;
+      text-overflow: ellipsis;
+      white-space: no-wrap;
+      overflow: hidden;
+
+      &-header {
+        font-size: 10px;
+        line-height: 14px;
+        color: #8c8c8c;
+        font-family: var(--Typeface-Family-Body-1, 'Segoe-UI');
+      }
+    }
+
+    .group-info-arrow {
+      display: flex;
+      justify-content: center;
+      align-items: flex-end;
+    }
+
+    .group-info-icon {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      width: 24px;
+      height: 24px;
+      text-transform: uppercase;
+      flex-shrink: 0;
+      background: #e5efff;
+      color: #000;
+      padding: 4px;
+      border-radius: 50%;
+      font-size: 10px;
+      transition: all 0.3s ease-in;
+    }
+
+    &:hover {
+      background-color: var(--primary-cyan-prim-c1);
+      border-radius: 4px;
+      cursor: pointer;
     }
   }
 
@@ -196,9 +296,9 @@
 
 .action-button-message {
   transition: all 0.2s ease;
-  
+
   &:hover {
-    background-color: #F5F5F5;
-    border-color: #BFBFBF;
+    background-color: #f5f5f5;
+    border-color: #bfbfbf;
   }
 }

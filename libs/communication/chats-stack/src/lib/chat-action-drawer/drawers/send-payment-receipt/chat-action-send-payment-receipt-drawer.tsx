@@ -19,9 +19,11 @@ import { usePaymentReceiptDrawer } from './components/usePaymentReceiptDrawer';
 import { PaymentActionList } from './components/PaymentActionList';
 // eslint-disable-next-line @nx/enforce-module-boundaries
 import { UseTableConfigSelector } from '@zonofi/seller-utilities';
-import { ThemeContext } from '@zonofi/shared';
+import { SHARED_SVGS, ThemeContext } from '@zonofi/shared';
 import { COMMS_SVGS } from '../../../assets';
 import { MessageType } from '@zonofi/common';
+import { GetString } from '@zonofi/zo-components';
+import './chat-action-send-payment-receipt-drawer.scss'
 
 interface ChatDrawerForPaymentReceiptProps {
   publishMessage: (type: MessageType, data: any, text?: string) => void;
@@ -78,7 +80,7 @@ export const ChatActionSendPaymentReceipt: React.FC<
       <div className="action-footer">
         <div className="action-bar">
           <span className="selected-text" style={theme.fontConfig.semiBold}>
-            {`${selectedOptions.length} PaymentReceipt Selected`}
+            {`${selectedOptions.length} Payment Receipt Selected`}
           </span>
           <button
             style={theme.fontConfig.semiBold}
@@ -99,6 +101,19 @@ export const ChatActionSendPaymentReceipt: React.FC<
   // isSearchShow && enterPaymentsResponse?.isSuccess
   //   ? enterPaymentsResponse?.data?.payments
   //   : paymentsResponse?.data?.payments;
+
+  const renderUploadPayment = () => {
+    return (
+      <div
+        className="chat-action-upload-payment-button"
+        style={theme.fontConfig.semiBold}
+        onClick={() => {}}
+      >
+        <img src={SHARED_SVGS.FileUploadBlue} />
+        <GetString text="Upload" fontColor="#33a7e8" fontSize="14px" fontStyle='semibold' />
+      </div>
+    );
+  };
 
   const columnConfig = UseTableConfigSelector('SellerPayments');
   return (
@@ -125,6 +140,9 @@ export const ChatActionSendPaymentReceipt: React.FC<
               right={[
                 'search',
                 'filter',
+                'break',
+                'action',
+                'break',
                 'columns',
                 'calendar',
                 'other',
@@ -150,14 +168,17 @@ export const ChatActionSendPaymentReceipt: React.FC<
                 pageSize: pageSize,
                 setPageSize: onSelectPage,
               }}
-              search={{
-                handleKeyEnter: handleKeyEnter,
-                showSearchCard: showSearchCard,
-                searchData: paymentsResponse?.data?.payments ?? [],
-                isLoading: paymentsResponse?.isLoading,
-                onCancelSearch: () => dispatch(updateSearchKey('')),
-                placeholderText: 'Search by customer name, Invoice Number',
-              }}
+              actionJsxElement={renderUploadPayment()}
+
+              // search={{
+              //   renderSearchCard: renderSearchCard,
+              //   handleKeyEnter: handleKeyEnter,
+              //   showSearchCard: showSearchCard,
+              //   searchData: searchPaymentsResponse?.data?.payments ?? [],
+              //   isLoading: searchPaymentsResponse?.isLoading,
+              //   onCancelSearch: () => dispatch(updateSearchKey('')),
+              //   placeholderText: 'Search by customer name, Invoice Number',
+              // }}
             />
             <AppliedSmartFilterView />
           </div>

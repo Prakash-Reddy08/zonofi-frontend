@@ -67,10 +67,10 @@ export const AddProductToOrderSearchView: React.FC<
 }) => {
   const searchKey = useAppSelector(getSearchKey);
   const catalogueConfg = useAppSelector(getCatalogConfig);
-  
+
   const { productsResponse } = useGetProductsList({
     pageNo: 1,
-    orderCfaId: [cfaId],
+    orderCfaId: cfaId ? [cfaId] : undefined,
     searchKey,
     customerId,
   });

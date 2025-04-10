@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, RefreshControl } from 'react-native';
 import { EmptyStateView, ListShimmerLoader } from '../common';
 import { ProductsInfoCard } from '../quick-links-stack';
-import { ZONOAPPROUTES } from '../constants';
+import { Strings, ZONOAPPROUTES } from '../constants';
 import { SVGS } from '../assets';
 import {
   CatalogueView,
@@ -158,7 +158,7 @@ export const ProductsView: React.FC<ProductsViewProps> = ({
         ListEmptyComponent={() => (
           <EmptyStateView
             icon={<SVGS.NoProduct />}
-            headerText={"Sorry! We coundn't find any product"}
+            headerText={Strings.NO_PRODUCT_FOUND}
           />
         )}
         refreshControl={

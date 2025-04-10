@@ -68,7 +68,7 @@ import { useDummySmartFilter } from './use-dummy-smart-filter';
 import { DummySmartFilterAccordian } from '../smart-filter-accordian/dummy-smart-filter-accordian';
 import { DummySmartFilterCheckListItem } from '../smart-filter-check-list-item/dummy-smart-filter-check-list';
 import { DummyRecursiveTreeList } from './DummyRecursiveTreeList';
-import { COMMS_SVGS } from '@zonofi/communication-chats-stack';
+
 
 interface SmartFilterProps {
   listInputItemOptions?: ListInputItemOptions[];
@@ -122,8 +122,6 @@ export const DummySmartFilter: React.FC<SmartFilterProps> = ({
   if (SiftScreenType) {
     filtersToRenderFromSift = useAppSelector(getSiftByScreen(SiftScreenType));
   }
-
-  
 
   const { tabs, selectedFilterTab, handleTabChange } = useDummySmartFilter({
     stringInputItemOptions,
@@ -340,13 +338,13 @@ export const DummySmartFilter: React.FC<SmartFilterProps> = ({
                   inputItems: [
                     {
                       id: 'ACTIVE',
-                      value: 'Active',
+                      value: 'Enabled',
                       selected: false,
                       eitherOr: true,
                     },
                     {
                       id: 'INACTIVE',
-                      value: 'Inactive',
+                      value: 'Disabled',
                       selected: false,
                       eitherOr: true,
                     },
@@ -1002,7 +1000,7 @@ export const DummySmartFilter: React.FC<SmartFilterProps> = ({
                 {
                   borderColor: theme.enableEdit ? '#D9D9D9' : '#D9D9D9',
                   width: '100%',
-                  padding:0,
+                  padding: 0,
                 },
               ]}
             >
@@ -1020,7 +1018,15 @@ export const DummySmartFilter: React.FC<SmartFilterProps> = ({
                 }}
                 style={[
                   styles.lightText,
-                  { color: theme.text.primary, width: '100%', margin:0, paddingHorizontal:8, paddingVertical:4, height:36, fontSize:14, },
+                  {
+                    color: theme.text.primary,
+                    width: '100%',
+                    margin: 0,
+                    paddingHorizontal: 8,
+                    paddingVertical: 4,
+                    height: 36,
+                    fontSize: 14,
+                  },
                 ]}
               />
             </View>
@@ -1137,7 +1143,8 @@ export const DummySmartFilter: React.FC<SmartFilterProps> = ({
                         cursor: 'pointer',
                       }}
                     >
-                      <COMMS_SVGS.Search color="#808285" />
+                      <img src={SHARED_SVGS?.searchIcon} alt="searchIcon" />
+                      
                     </InputAdornment>
                   }
                   endAdornment={
@@ -1153,11 +1160,14 @@ export const DummySmartFilter: React.FC<SmartFilterProps> = ({
                       }}
                     >
                       {localSearchKey?.length !== 0 ? (
-                        <COMMS_SVGS.CloseCross
-                          color="#808285"
-                          width={13}
-                          height={13}
-                        />
+                        <CustomSvg
+                        svg={SHARED_SVGS?.CloseCross}
+                        height={13}
+                        width={13}
+                        colors={{
+                          fill: '#808285',
+                        }}
+                      />
                       ) : null}
                     </InputAdornment>
                   }
@@ -1281,7 +1291,13 @@ export const DummySmartFilter: React.FC<SmartFilterProps> = ({
             </span>
           </div>
           <div className="tabs-and-filters">
-            <div style={{ minWidth: 172, paddingTop:'16px', paddingBottom:'16px' }}>
+            <div
+              style={{
+                minWidth: 172,
+                paddingTop: '16px',
+                paddingBottom: '16px',
+              }}
+            >
               <Tabs
                 value={selectedFilterTab}
                 onChange={handleTabChange}

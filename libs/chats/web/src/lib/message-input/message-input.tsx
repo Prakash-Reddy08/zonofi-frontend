@@ -59,8 +59,22 @@ export const MessageInput: React.FC<MessageInputWebProps> = ({
     if (!input) return;
 
     setTimeout(() => {
-      input.style.cssText = `height: auto;`;
-      input.style.cssText = `height: ${input.scrollHeight}px;`;
+      const toKebabCase = (str) => str.replace(/([A-Z])/g, '-$1').toLowerCase();
+
+      const fontStyles = Object.entries(chatStyles.fontRegular14Primary)
+        .map(([key, value]) => `${toKebabCase(key)}: ${value};`)
+        .join(' ');
+      input.style.cssText = `
+        height: auto;
+        background: ${theme.chat.input.background};
+        padding-right: ${text ? '85px' : '40px'};
+        ${fontStyles}`;
+
+      input.style.cssText = `height: ${input.scrollHeight}px; background: ${
+        theme.chat.input.background
+      }; background-color: ${theme.chat.input.background}; padding-right: ${
+        text ? '85px' : '40px'
+      }; ${fontStyles}`;
     }, 0);
   };
 
@@ -140,56 +154,84 @@ export const MessageInput: React.FC<MessageInputWebProps> = ({
         }}
       >
         {showChatActionMenu && (
-          <ChatActionsMenu
-            onUploadMedia={onUploadMedia}
-            onCustomerLocked={onCustomerLocked}
-          />
+          <div className="message-chat-action-menu-container">
+            <ChatActionsMenu
+              onUploadMedia={onUploadMedia}
+              onCustomerLocked={onCustomerLocked}
+            />
+          </div>
         )}
         <div className={`wrapper ${disabled ? 'wrapper__disabled' : ''}`}>
           <div
             className="input comms-font-size-regular"
             style={{
               alignItems: !isMultiline ? 'center' : 'flex-start',
+              border: `1px solid #d9d9d9`,
             }}
           >
-            <textarea
-              placeholder={
-                disabled
-                  ? 'You can send only template messages'
-                  : 'Type message...'
-              }
-              className="msg-input__textarea comms-font-size-regular"
-              data-testid="message-input"
-              onChange={handleInputChange}
-              onKeyDown={handleKeyPress}
-              ref={inputRef}
-              rows={1}
-              value={text}
+            <div
               style={{
-                ...chatStyles.fontRegular14Primary,
                 background: theme.chat.input.background,
-                paddingRight: text ? '85px' : '40px',
-              }}
-              disabled={disabled}
-            />
-
-            {/* {getConnectedWabaAccountsResponse?.data?.length &&
-              getConnectedWabaAccountsResponse?.data?.length > 1 && ( */}
-            <span
-              style={{
                 display: 'flex',
-                // position: 'absolute',
-                // right: '55px',
-                // top: '50%',
-                // transform: 'translateY(-50%)',
-                color: theme.text.secondary,
-                cursor: 'pointer',
+                flexDirection: 'column',
+                gap: '15px',
+                width: '100%',
+                borderRadius: '8px',
+                boxSizing: 'border-box',
               }}
             >
-              <ConnectedAccountsDisplay variant="input" onBack={() => {}} />
-            </span>
+              <div
+                className="msg-input__textarea-container"
+                style={{ backgroundColor: theme.chat.input.background }}
+              >
+                <textarea
+                  placeholder={
+                    disabled
+                      ? 'You can send only template messages'
+                      : 'Type message...'
+                  }
+                  className="msg-input__textarea comms-font-size-regular"
+                  data-testid="message-input"
+                  onChange={handleInputChange}
+                  onKeyDown={handleKeyPress}
+                  ref={inputRef}
+                  rows={1}
+                  value={text}
+                  style={{
+                    ...chatStyles.fontRegular14Primary,
+                    background: theme.chat.input.background,
+                    backgroundColor: theme.chat.input.background,
+                    paddingRight: text ? '85px' : '40px',
+                  }}
+                  disabled={disabled}
+                >
+                  {/* {getConnectedWabaAccountsResponse?.data?.length &&
+              getConnectedWabaAccountsResponse?.data?.length > 1 && ( */}
+                </textarea>
+                <span
+                  style={{
+                    display: 'flex',
+                    position: 'absolute',
+                    top: '7px',
+                    right: '8px',
+                    // position: 'absolute',
+                    // right: '55px',
+                    // top: '50%',
+                    // transform: 'translateY(-50%)',
+                    color: theme.text.secondary,
+                    background: theme.chat.input.background,
+                    cursor: 'pointer',
+                    flex: 1,
+                  }}
+                >
+                  <ConnectedAccountsDisplay variant="input" onBack={() => {}} />
+                </span>
+              </div>
+              <MediaPreview files={file} handleRemoveFile={onRemoveFile} />
+            </div>
             {/* )} */}
-
+          </div>
+          <div className="input__emoji-msgSend-container">
             <div className="input__emoji-toggle">
               <button
                 aria-label={'Add an emoji'}
@@ -233,8 +275,7 @@ export const MessageInput: React.FC<MessageInputWebProps> = ({
               {loader ? <CircularProgress size={20} /> : <ChatSVGS.Airplane />}
             </button>
           </div>
-
-          <MediaPreview files={file} handleRemoveFile={onRemoveFile} />
+          {/* <MediaPreview files={file} handleRemoveFile={onRemoveFile} /> */}
         </div>
       </div>
     </div>

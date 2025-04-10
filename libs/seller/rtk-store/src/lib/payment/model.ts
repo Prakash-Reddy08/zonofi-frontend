@@ -1,9 +1,9 @@
 import { Invoice, InvoicesEntity } from '../invoice';
 
 export enum PaymentModeEnum {
-  CHEQUE = 'CHQ',
-  DEMAND_DRAFT = 'DD',
-  BANK_TRANSFER = 'BNTR',
+  CHQ = 'CHQ',
+  DD = 'DD',
+  BNTR = 'BNTR',
   ONLINE = 'ONLINE',
   CASH = 'CASH',
   UPI = 'UPI',
@@ -13,6 +13,20 @@ export enum PaymentModeEnum {
   // TRANSFER = 'TF',
   CREDIT_NOTE = 'CN',
 }
+
+export enum PaymentModeMappingEnum {
+  CHQ = 'Cheque',
+  DD = 'Demand Draft',
+  BNTR = 'Bank Transfer',
+  ONLINE = 'Online Payment',
+  CASH = 'Cash',
+  UPI = 'Unified Payments Interface (UPI)',
+  WALLET = 'Digital Wallet',
+  NET_BANKING = 'Internet Banking',
+  CREDIT_CARD = 'Credit Card',
+  CN = 'Credit Note',
+}
+
 export interface CreatePaymentResponse {
   paymentLink: string;
   orderToken: string;
@@ -179,7 +193,6 @@ export interface PaymentLinkResponse {
 }
 
 export interface PaymentsRequest {
-  status?: string;
   endDate?: string;
   startDate?: string;
   pageNo?: number;
@@ -188,6 +201,7 @@ export interface PaymentsRequest {
   includeSettlement?: boolean;
   inviteIds?: string;
   searchKey?: string;
+  docType?: string;
   isCsv?: boolean;
 }
 export interface PaymentsResponse {
@@ -227,6 +241,8 @@ export interface PaymentList {
   source: string;
   invoices: PaymentInvoices[];
   doctype: string;
+  bankReference?: string;
+  referenceTransactionNumber?: string;
 }
 
 export interface OfflinePaymentDetails {
@@ -270,6 +286,8 @@ export interface OfflinePaymentDetails {
   statusCode: number;
   responseStatus: string;
   clearingDate: string;
+  doctype: string;
+  url: string;
 }
 
 export interface PaymentInvoiceMap {
@@ -1489,4 +1507,71 @@ export interface CreatePaymentTransactionResponse {
   clearingDate: string | null;
   statusCode: number;
   responseStatus: string;
+}
+export interface PaymentFilterRequest {
+  sellerWorkspaceId: string;
+  startDate?: string;
+  endDate?: string;
+}
+
+export interface PaymentFilterResponse {
+  status: string[];
+  docType: string[];
+  paymentMode: string[];
+  statusCode: number;
+  responseStatus: string;
+}
+
+export interface ConfirmPaymentTransactionRequest {
+  sellerWorkspaceId: string;
+  buyerWorkspaceId: string;
+  inviteId: string;
+  createdBy: string;
+  paymentDate: string;
+  amountPaid: number;
+  currencyCode: string;
+  paymentMode: string;
+  paymentType: string;
+  doctype: string;
+  paymentRefCode: string;
+  narration: string;
+  invoices: {
+    docNumber: string;
+  }[];
+}
+
+export enum PaymentStatus {
+  PAID = 'P',
+  FAILED = 'F',
+  CREATED = 'C',
+  CONFIRMED = 'CNF',
+  CANCELLED = 'N',
+  SETTLED = 'SS',
+  SETTLEMENT_INITIATED = 'SSI',
+}
+export enum PaymentTransactionStatusEnum {
+  SENT = 'SNT',
+  CONFIRMED = 'CNF',
+  PAID = 'P',
+  FAILED = 'F',
+  CANCELLED = 'N',
+}
+
+export enum PaymentTransactionDoctype {
+  PAYMENT = 'PYMNT',
+  CREDIT_NOTE = 'CN',
+}
+
+export enum PaymentScreenModeEnum {
+  CHEQUE = 'CHQ',
+  DEMAND_DRAFT = 'DD',
+  BANK_TRANSFER = 'BNTR',
+  ONLINE = 'ONLINE',
+  CASH = 'CASH',
+  UPI = 'UPI',
+  WALLET = 'WALLET',
+  NET_BANKING = 'NET_BANKING',
+  CREDIT_CARD = 'CREDIT_CARD',
+  TRANSFER = 'TF',
+  CREDIT_NOTE = 'CN',
 }

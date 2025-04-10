@@ -5,6 +5,7 @@ import {
   colors,
   globalStyles,
   GradientButton,
+  ScreenWrapper,
   Strings,
   SVGS,
   Text,
@@ -17,7 +18,7 @@ import { getCurrentChannel, store } from '@zonofi/seller-rtk-store';
 export const PaymentConfirmationScreen: FC<
   SellerActionStackNavProps<'PaymentConfirmationScreen'>
 > = ({ navigation, route }) => {
-  const { amount, type } = route.params;
+  const { amount = '', type = '' } = route.params ?? {};
   const channel = getCurrentChannel(store.getState());
   const insets = useSafeAreaInsets();
   const statusBarHeight = insets.top;
@@ -35,9 +36,8 @@ export const PaymentConfirmationScreen: FC<
   };
 
   return (
-    <View
-      style={[
-        globalStyles.flex1,
+    <ScreenWrapper
+      containerStyle={[
         globalStyles.mB12,
         globalStyles.alCentJcCenter,
         {
@@ -100,6 +100,7 @@ export const PaymentConfirmationScreen: FC<
         activeOpacity={0.7}
         style={[globalStyles.mT26]}
         onPress={onHomeButton}
+        hitSlop={globalStyles.hitSlopStyle}
       >
         <Text
           style={[
@@ -110,6 +111,6 @@ export const PaymentConfirmationScreen: FC<
           {Strings.HOME}
         </Text>
       </TouchableOpacity>
-    </View>
+    </ScreenWrapper>
   );
 };

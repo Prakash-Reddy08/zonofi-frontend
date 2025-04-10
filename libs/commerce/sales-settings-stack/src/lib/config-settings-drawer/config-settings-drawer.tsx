@@ -40,6 +40,7 @@ import {
   CreateConfigSettingsRequest,
   dispatch,
   showToast,
+  CatalogueView,
 } from '@zonofi/seller-rtk-store';
 import { useGetIsUserPermitted } from '@zonofi/seller-utilities';
 
@@ -200,11 +201,22 @@ export const ConfigSettingsDrawer: React.FC<ConfigSettingsDrawerProps> = ({
       default: obj?.default ?? '',
       hierarchy: obj?.hierarchy?.length > 0 ? obj?.hierarchy[0] : '',
     };
+
     if (configDetailsRes?.data) {
       settingsObj.createDate = getSelectedDay(
         configDetailsRes?.data?.updatedDate
       );
-      Object.keys(configDetailsRes?.data?.config)?.forEach((x: string) => {
+      const isCatelogueViewIncludes = Object.keys(
+        configDetailsRes?.data?.config ?? {}
+      )?.includes('catalogueView');
+      let configData = configDetailsRes?.data?.config;
+      if (
+        configDetailsRes?.data?.module === ConfigModule.CATALOGUE &&
+        !isCatelogueViewIncludes
+      ) {
+        configData = { ...configData, catalogueView: CatalogueView.ListView };
+      }
+      Object.keys(configData)?.forEach((x: string) => {
         if (name === x) {
           const id = settingsValues?.find(
             (z) =>
@@ -272,6 +284,7 @@ export const ConfigSettingsDrawer: React.FC<ConfigSettingsDrawerProps> = ({
       const hierarchySettingsList = settingsList.filter(
         (x) => x.hierarchy === hierarchy || hierarchy === Hierarchy.WORKSPACE
       );
+
       if (module === ConfigModule.CREDIT_LIMIT && !showCreditLimit) {
         const filteredList = hierarchySettingsList?.filter(
           (x) =>
@@ -513,7 +526,7 @@ export const ConfigSettingsDrawer: React.FC<ConfigSettingsDrawerProps> = ({
                       {x.buttonVarient}
                     </p>
                     <div style={styles['container2']}>
-                      {isSearchInput ? (
+                      {isSearchInput || x.inputType === 'number' ? (
                         <TextField
                           variant="outlined"
                           inputProps={{
@@ -532,7 +545,8 @@ export const ConfigSettingsDrawer: React.FC<ConfigSettingsDrawerProps> = ({
                           onChange={(e) => {
                             const isNumberInput =
                               x.name === 'Rejected By Policy' ||
-                              x.name === 'Near Expiry Days';
+                              x.name === 'Near Expiry Days' ||
+                              x.inputType === 'number';
 
                             const val = e?.target?.value?.match(/\d+/g) || [];
                             let number = val[0] || '';

@@ -1,7 +1,7 @@
 import {
   ColorValue,
   Image,
-  TextInput,
+  TextInput as RNTextInput,
   TouchableOpacity,
   View,
   ViewStyle,
@@ -21,6 +21,7 @@ import { SCREEN_WIDTH } from '@gorhom/bottom-sheet';
 import { Tag } from './tag';
 import { Text } from './text';
 import { SVGS } from '../assets';
+import { TextInput } from './text-input';
 
 const IMAGE_SIZE = 22;
 interface SearchBarProps {
@@ -70,7 +71,7 @@ export const SearchBar: React.FC<SearchBarProps> = ({
   showBackIcon = false,
   showImageSearch = false,
 }) => {
-  const textInputRef = React.useRef<TextInput>(null);
+  const textInputRef = React.useRef<RNTextInput>(null);
   React.useEffect(() => {
     if (autoFocus) {
       textInputRef?.current?.focus();

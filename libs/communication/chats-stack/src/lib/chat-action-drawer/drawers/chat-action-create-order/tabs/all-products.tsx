@@ -1,12 +1,17 @@
-import { CustomHeader } from '@zonofi/seller-design-system';
+import {
+  AppliedSmartFilterView,
+  CustomHeader,
+} from '@zonofi/seller-design-system';
 import React from 'react';
 import { useAllProducts } from '../hooks/use-all-products';
 import { getFormattedAmount } from '@zonofi/common';
 import { ProductImage, TableSkeleton } from '@zonofi/shared';
 import { SelectedProduct } from '../hooks/interface';
 import {
+  ListInputItemOptions,
   POLineData,
   SchemeTypes,
+  StringInputItemOptions,
   useEditOrderMutation,
 } from '@zonofi/seller-rtk-store';
 import { AddToCartBtn } from '../components/add-to-cart-btn';
@@ -46,8 +51,14 @@ export const ChatActionCreateOrderAllProducts: React.FC<
       <div className="create-order-product-list-header">
         <CustomHeader
           left={[]}
-          right={['search', 'pagination']}
-          filter={{}}
+          right={['search', 'filter', 'pagination']}
+          filter={{
+            stringInputItemOptions: [StringInputItemOptions.skuCode],
+            listInputItemOptions: [
+              ListInputItemOptions.divisions,
+              ListInputItemOptions.categories,
+            ],
+          }}
           search={{
             handleKeyEnter: () => {},
             showSearchCard: false,
@@ -61,7 +72,7 @@ export const ChatActionCreateOrderAllProducts: React.FC<
             setPageNo: setPageNo,
             pageNo: pageNo,
             lastPage: Math.ceil(
-              fetchProductsResponse?.data?.total || 0 / pageSize
+              (fetchProductsResponse?.data?.total || 0) / pageSize
             ),
             pageSize: pageSize,
             setPageSize: (pageSize) => {
@@ -71,7 +82,7 @@ export const ChatActionCreateOrderAllProducts: React.FC<
           }}
         />
       </div>
-
+      <AppliedSmartFilterView />
       {fetchProductsResponse?.isLoading ? (
         <div className="create-order-loading">
           <TableSkeleton columnCount={3} />

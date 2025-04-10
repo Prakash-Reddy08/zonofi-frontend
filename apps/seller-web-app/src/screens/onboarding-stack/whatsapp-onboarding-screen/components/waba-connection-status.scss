@@ -22,6 +22,8 @@
     font-size: 14px;
     font-weight: 400;
     line-height: 20px;
+    width: 50%;
+    text-align: center;
   }
 
   &-txt-note {
@@ -36,4 +38,19 @@
     font-size: 14px;
     line-height: 20px;
   }
+}
+.whataspp-manager-waba-id {
+  color: black;
+  &:hover{
+    cursor: pointer;
+    color: #32a7e8;
+    text-decoration: underline;
+  }
+}
+
+
+.whatsappManager_statusSec {
+  display: flex;
+  align-items: center;
+  gap: 4px;
 }

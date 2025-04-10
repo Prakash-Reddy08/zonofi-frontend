@@ -27,13 +27,21 @@ import {
 import { isEqual } from 'lodash';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { getSelectedFilterIds, hasAppliedFilters } from '../../smart-filter';
+import { ThreadsScreenTabs } from '../../types';
+
+const THREADS_SCREEN_TABS_MAP = {
+  [ThreadsScreenTabs.Routes]: ChannelCustomType.CustomerThread,
+  [ThreadsScreenTabs.Customers]: ChannelCustomType.CustomerThread,
+  [ThreadsScreenTabs.Issues]: ChannelCustomType.IssueThread,
+  [ThreadsScreenTabs.Groups]: ChannelCustomType.GroupThread,
+};
 
 export const useApplyThreadsFilter = ({
   screen,
   type,
 }: {
   screen: MobileSiftScreen;
-  type: ChannelCustomType;
+  type: ThreadsScreenTabs;
 }) => {
   const sellerWorkspaceId = useAppSelector(getWorkspaceId);
   const appliedFilters = useAppSelector(getMobileAppliedFilterByScreen(screen));
@@ -43,7 +51,9 @@ export const useApplyThreadsFilter = ({
   const unReadMessagesCount = useAppSelector(getUnreadMesssageCount);
   const closedIssueThreadsCount = useAppSelector(getClosedIssueThreads).length;
   const [post, response] = useApplyThreadsFilterMutation();
-  const { fetchChannelMetadataByIds } = useGetPaginatedThreadsList(type);
+  const { fetchChannelMetadataByIds } = useGetPaginatedThreadsList(
+    THREADS_SCREEN_TABS_MAP[type]
+  );
   const [filteredCustomerThreads, setFilteredCustomerThreads] =
     useState<ChannelDetails[]>(customerThreads);
   const [filteredIssueThreads, setFilteredIssueThreads] =
@@ -132,8 +142,9 @@ export const useApplyThreadsFilter = ({
     let filteredCustomerThreads = customerThreads;
     let filteredIssueThreads = issueThreads;
     if (filtersApplied.onlyOthers && response.isSuccess) {
-      const filteredChannelIds = response.data?.map?.((item) => item.id) || [];
-      if (response.originalArgs?.body?.channelType === 'C') {
+      const filteredChannelIds =
+        response.data?.channels?.map?.((item) => item.id) || [];
+      if (response.originalArgs?.body?.filter?.channelType === 'C') {
         const filteredChannels = getFilteredData(
           filteredChannelIds,
           customerThreads
@@ -141,7 +152,8 @@ export const useApplyThreadsFilter = ({
         filteredCustomerThreads = filteredChannels;
       }
       if (
-        response.originalArgs?.body?.channelType === ChannelTypeEnum.ISSUETHREAD
+        response.originalArgs?.body?.filter?.channelType ===
+        ChannelTypeEnum.ISSUETHREAD
       ) {
         const filteredChannels = getFilteredData(
           filteredChannelIds,
@@ -211,30 +223,28 @@ const buildPayloadForCustomerThread = (
     appliedFilters?.sectionFilter?.[SectionFilterKeys.Status] || [];
 
   return {
-    channelType: 'C',
-    teamMemberIds: teamMember,
-    divisionIds: divisions,
-    cfaIds: cfas,
-    routes: routesIds,
-    customerSegment: segmentsIds,
-    customers: [],
-    status: getCustomerStatusFilters(statusFilters),
+    filter: {
+      channelType: 'C',
+      teamMemberIds: teamMember,
+      divisionIds: divisions,
+      cfaIds: cfas,
+      routes: routesIds,
+      customerSegment: segmentsIds,
+      customers: [],
+      status: getCustomerStatusFilters(statusFilters),
+    },
   };
 };
 
 const getCustomerStatusFilters = (
   statusFilters: SectionAppliedItem[]
 ): ApplyThreadsFilterStatusRequest => {
-  const filter: ApplyThreadsFilterStatusRequest = {
-    invoice: [],
-    payment: [],
-    campaign: [],
-    dispatch: [],
-    order: [],
-  };
+  const filter: Record<string, string[]> = {};
 
-  statusFilters.forEach(({ section, value }) => {
-    filter[section as keyof ApplyThreadsFilterStatusRequest]?.push(value);
+  statusFilters.forEach(({ section, id }) => {
+    if (!filter[section]) filter[section] = [];
+    const value = id.split('-').slice(-1)[0];
+    filter[section].push(value);
   });
 
   return filter;
@@ -257,13 +267,15 @@ const buildPayloadForIssueThread = (
   ) as string[];
 
   return {
-    channelType: 'THT',
-    teamMemberIds: teamMember,
-    divisionIds: [],
-    cfaIds: [],
-    status: {
-      transactionType,
+    filter: {
+      channelType: 'THT',
+      teamMemberIds: teamMember,
+      divisionIds: [],
+      cfaIds: [],
+      status: {
+        transactionType,
+      },
+      customers,
     },
-    customers,
   };
 };

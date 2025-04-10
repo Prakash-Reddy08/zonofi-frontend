@@ -8,11 +8,13 @@ import {
   updateZoeyScreen,
   useAppSelector,
   getConfigByTableKey,
-  useListPoOrdersMutation,
+  useListOrdersMutation,
   PoFile,
   updateChatActionDrawer,
   closeZoeyDrawer,
   OrderStatusEnum,
+  OrderData,
+  ListOrderRequest,
 } from '@zonofi/seller-rtk-store';
 import { COMMS_SVGS } from '@zonofi/communication-chats-stack';
 import {
@@ -38,9 +40,10 @@ export const PendingDraftOrders: React.FC<any> = () => {
   console.log(columnConfig, 'DRAFT ORDER COLUMN CONFIG');
 
   const [pageNo, setPageNo] = useState(1);
-  const [poOrderList, setPoOrderList] = useState<PoFile[]>([]);
+  const [pageSize, setPageSize] = useState(20);
+  const [poOrderList, setPoOrderList] = useState<OrderData[]>([]);
 
-  const [fetch, response] = useListPoOrdersMutation();
+  const [fetch, response] = useListOrdersMutation();
 
   const { invoiceNo, invoiceValue, ...rest } = columnConfig || {};
   const [openOrderDetails, setOpenOrderDetails] = useState(false);
@@ -60,21 +63,58 @@ export const PendingDraftOrders: React.FC<any> = () => {
     }
   };
 
-  const getRowCellDataMap = (data: PoFile[]) => {
+  const getDraftOrders = () => {
+    const commonOptions: ListOrderRequest = {
+      params: {
+        customerWorkspaceId: '',
+        workspaceId: workspaceId,
+      },
+      body: {
+        workspaceId: workspaceId,
+        customerId: '',
+        pageNo,
+        pageSize,
+        sortBy: 'orderPlacedAt',
+        sortDirection: 'DESC',
+        includeSummary: true,
+        includeInvoice: true,
+        includeCustomer: true,
+        includeStatus: true,
+        includeCFA: true,
+        includeDivision: true,
+        searchKeyword: '',
+        startDate: moment()
+          .subtract(7, 'days')
+          .startOf('day')
+          .format()
+          .toString(),
+        endDate: moment().format().toString(),
+        filterModel: {
+          status: [OrderStatusEnum.ADDING_ITEMS],
+        },
+        skip: pageNo,
+      },
+      dispatchFilters: false,
+    };
+
+    return fetch(commonOptions);
+  };
+
+  const getRowCellDataMap = (data: OrderData[]) => {
     return data?.map((item) => {
       return {
-        poNo: item?.number || '-',
-        orderDate: moment(item?.uploadedDate).format('DD/MM/YYYY'),
-        skuCount: item?.skuCount,
+        poNo: item?.poFile?.poNumber || '-',
+        orderDate: moment(item?.documentDate || item?.createdAt).format('DD/MM/YYYY'),
+        skuCount: item?.skucount || 0,
         customerName: {
-          companyName: item?.customerName,
+          companyName: item?.customer?.customerName || '',
           profilePic: '',
           status: '',
           isHyperLink: false,
           onClick: () => {},
           textOverflowLimit: 25,
         },
-        orderedValue: getFormattedAmount(Number(item.totalWithTax)),
+        orderedValue: getFormattedAmount(Number(item.subTotalWithTaxAmount || 0)),
         action: (
           <span
             style={{
@@ -96,7 +136,7 @@ export const PendingDraftOrders: React.FC<any> = () => {
                   updateChatActionDrawer({
                     open: true,
                     type: null,
-                    entityId: item?.id,
+                    entityId: item?.id?.toString(),
                     customerId: item?.customerId,
                   })
                 );
@@ -104,7 +144,7 @@ export const PendingDraftOrders: React.FC<any> = () => {
               }}
             >
               View
-              {acceptedOrderIds.includes(item.id) && (
+              {acceptedOrderIds.includes(item?.id?.toString() || '') && (
                 <div
                   style={{
                     ...theme.fontConfig.semiBold,
@@ -142,7 +182,7 @@ export const PendingDraftOrders: React.FC<any> = () => {
                       type: ChatActionType.CREATE_INVOICE,
                       isRedirectFromZoAI: true,
                       customerId: item?.customerId,
-                      entityId: item?.id,
+                      entityId: item?.id?.toString(),
                     })
                   );
                 }}
@@ -150,7 +190,6 @@ export const PendingDraftOrders: React.FC<any> = () => {
                 Upload Invoice
               </span>
             )}
-            {/* <ChatActionCreateInvoiceDrawer /> */}
           </span>
         ),
       };
@@ -159,32 +198,15 @@ export const PendingDraftOrders: React.FC<any> = () => {
 
   useEffect(() => {
     if (status) {
-      fetch({
-        workspaceId,
-        body: {
-          pageNo: pageNo,
-          pageSize: 20,
-          sortBy: 'orderDate',
-          sortDirection: 'DESC',
-          includeSummary: true,
-          searchKey: '',
-          startDate: moment()
-            .subtract(7, 'days')
-            .startOf('day')
-            .format()
-            .toString(),
-          endDate: moment().format().toString(),
-          orderState: ['AddingItems'],
-          filterParams: {},
-        },
-      });
+      getDraftOrders();
     }
-  }, [status, pageNo]);
+  }, [status, pageNo, pageSize]);
 
   useEffect(() => {
     if (response?.isSuccess && response?.data) {
       setPoOrderList((prevState) => {
-        return [...prevState, ...response?.data?.files];
+        const orderData = response.data?.order || [];
+        return [...prevState, ...orderData];
       });
     }
   }, [response]);
@@ -241,20 +263,6 @@ export const PendingDraftOrders: React.FC<any> = () => {
               <AllInclusiveTable
                 columns={columns}
                 data={getRowCellDataMap(poOrderList || [])}
-                // onScrollList={(event: any) => {
-                //   const { scrollTop, clientHeight, scrollHeight } =
-                //     event.currentTarget;
-                //   console.log(scrollHeight - scrollTop === clientHeight);
-                //   if (
-                //     scrollHeight - scrollTop === clientHeight &&
-                //     response?.data?.totalRecords &&
-                //     poOrderList?.length < response?.data?.totalRecords &&
-                //     !response?.isLoading
-                //   ) {
-                //     console.log('Reached bottom');
-                //     setPageNo((prevState) => prevState + 1);
-                //   }
-                // }}
               />
             )}
             {response?.isLoading && pageNo !== 1 ? (

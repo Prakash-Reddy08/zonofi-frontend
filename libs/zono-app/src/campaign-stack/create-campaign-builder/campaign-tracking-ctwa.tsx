@@ -2,9 +2,11 @@ import React, { useRef } from 'react';
 import { TouchableOpacity, View } from 'react-native';
 import { ValidationRule } from '@zonofi/common';
 import { colors, globalStyles } from '../../styles';
-import { ACTUAL_WIDTH, Strings } from '../../constants';
+import { ACTUAL_HEIGHT, ACTUAL_WIDTH, Strings } from '../../constants';
 import { AnimatedTextInput, Switch, Text } from '../../common';
 import { AnimatedTextInputRef, InputKeyboardType } from '../../types';
+import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder';
+import LinearGradient from 'react-native-linear-gradient';
 
 export interface CampaignTrackingCTWAProps {
   onCTWASwitch: () => void;
@@ -20,6 +22,7 @@ export interface CampaignTrackingCTWAProps {
   };
   onCtwaInfoChangeText: (key: string, value: string) => void;
   onValidate: (key: string, isValid: boolean) => void;
+  showLoader?: boolean;
 }
 
 export const CampaignTrackingCTWA: React.FC<CampaignTrackingCTWAProps> = ({
@@ -29,7 +32,9 @@ export const CampaignTrackingCTWA: React.FC<CampaignTrackingCTWAProps> = ({
   ctwaInfo,
   onCtwaInfoChangeText,
   onValidate,
+  showLoader = false,
 }) => {
+  const ShimmerView = createShimmerPlaceholder(LinearGradient);
   const inputRef = useRef<AnimatedTextInputRef | null>(null);
 
   return (
@@ -92,36 +97,49 @@ export const CampaignTrackingCTWA: React.FC<CampaignTrackingCTWAProps> = ({
           </Text>
         </TouchableOpacity>
         {isEnabled &&
-          ctwaInputs.map((item, index) => (
-            <AnimatedTextInput
-              key={item.key}
-              ref={inputRef}
-              value={ctwaInfo[item.key]}
-              label={` ${item.label} `}
-              onChangeText={(text) => onCtwaInfoChangeText(item.key, text)}
-              onValidate={(isValid) => onValidate(item.key, isValid)}
-              textInputheight={47}
-              containerStyle={[
-                globalStyles.width100,
-                globalStyles.alignSelfCenter,
-                globalStyles.height47,
-                index !== ctwaInputs.length - 1 && globalStyles.mB20,
-              ]}
-              keyboardType={item.keyboardType}
-              displayError={true}
-              validationRules={item.validationRules}
-              labelText={globalStyles.ttHovesMedium14.fontFamily}
-              bordercolor={colors['lightTheme'].textSecondary}
-              labeltextColor={colors['lightTheme'].textSecondary}
-              textFontStyle={globalStyles.ttHovesMedium16}
-              displayErrorTop={globalStyles.mT0}
-              errorTextStyle={[
-                globalStyles.ttHovesMedium12,
-                globalStyles.textAlignLeft,
-                { color: colors['lightTheme'].danger },
-              ]}
-            />
-          ))}
+          (showLoader
+            ? Array.from({ length: 2 }).map((_, index) => (
+                <ShimmerView
+                  key={index}
+                  height={ACTUAL_HEIGHT * 0.06}
+                  width={ACTUAL_WIDTH * 0.84}
+                  visible={false}
+                  shimmerStyle={[
+                    globalStyles.borderRd6,
+                    index !== 0 && globalStyles.mT20,
+                  ]}
+                />
+              ))
+            : ctwaInputs.map((item, index) => (
+                <AnimatedTextInput
+                  key={item.key}
+                  ref={inputRef}
+                  value={ctwaInfo[item.key]}
+                  label={` ${item.label} `}
+                  onChangeText={(text) => onCtwaInfoChangeText(item.key, text)}
+                  onValidate={(isValid) => onValidate(item.key, isValid)}
+                  textInputheight={47}
+                  containerStyle={[
+                    globalStyles.width100,
+                    globalStyles.alignSelfCenter,
+                    globalStyles.height47,
+                    index !== ctwaInputs.length - 1 && globalStyles.mB20,
+                  ]}
+                  keyboardType={item.keyboardType}
+                  displayError={true}
+                  validationRules={item.validationRules}
+                  labelText={globalStyles.ttHovesMedium14.fontFamily}
+                  bordercolor={colors['lightTheme'].textSecondary}
+                  labeltextColor={colors['lightTheme'].textSecondary}
+                  textFontStyle={globalStyles.ttHovesMedium16}
+                  displayErrorTop={globalStyles.mT0}
+                  errorTextStyle={[
+                    globalStyles.ttHovesMedium12,
+                    globalStyles.textAlignLeft,
+                    { color: colors['lightTheme'].danger },
+                  ]}
+                />
+              )))}
       </View>
     </View>
   );

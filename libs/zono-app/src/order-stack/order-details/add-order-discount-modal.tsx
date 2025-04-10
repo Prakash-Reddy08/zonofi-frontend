@@ -6,12 +6,11 @@ import {
   Keyboard,
   KeyboardEventListener,
   StyleSheet,
-  TextInput,
   TouchableOpacity,
   View,
 } from 'react-native';
 import { Divider } from 'react-native-paper';
-import { BottomSheetModalWrapper, Text } from '../../common';
+import { BottomSheetModalWrapper, Text, TextInput } from '../../common';
 import { Strings } from '../../constants';
 import { OrderLedgerDetails } from '../../order-stack';
 import { colors, globalStyles } from '../../styles';
@@ -440,7 +439,7 @@ export const AddOrderDiscountModal = React.forwardRef(
                       placeholderTextColor={
                         colors['lightTheme'].primaryTextBlack
                       }
-                      placeholder="Enter value"
+                      placeholder={Strings.ENTER_VALUE}
                       keyboardType="numeric"
                       value={discountValue}
                       onChangeText={(text) => {

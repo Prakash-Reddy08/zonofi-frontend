@@ -7,13 +7,12 @@ import {
   useLazyGetCartQuery,
 } from '@zonofi/seller-rtk-store';
 import { COMMS_SVGS } from '../../../../assets';
-import { OrderLevelDiscount } from '@zonofi/seller-design-system';
 import Popup from 'reactjs-popup';
-import { MenuItem, Select } from '@mui/material';
-import { TailSpin } from 'react-loader-spinner';
+import { CircularProgress, MenuItem, Select } from '@mui/material';
 import { SHARED_SVGS } from '@zonofi/shared';
 import { useChatActionCreateOrderFooter } from '../hooks/use-chat-action-create-order-footer';
 import { SVGS } from '@zonofi/commerce-design-system';
+import { FooterFocusedAction } from '../hooks/interface';
 
 interface ChatActionCreateOrderFooterProps {
   orderSummary: cartSummary;
@@ -24,6 +23,12 @@ interface ChatActionCreateOrderFooterProps {
   applyingDiscount: boolean;
   cartAPIResponse: ReturnType<typeof useLazyGetCartQuery>[1];
   callCartAPI: (val: any) => void;
+  triggerFooterKeyboardEvent: boolean;
+  footerFocusedAction: FooterFocusedAction | null;
+  setTriggerFooterKeyboardEvents: (val: boolean) => void;
+  setFooterFocusedAction: (val: FooterFocusedAction | null) => void;
+  onCancel: () => void;
+  isCancellingOrder: boolean;
 }
 
 export const ChatActionCreateOrderFooter: React.FC<
@@ -37,6 +42,12 @@ export const ChatActionCreateOrderFooter: React.FC<
   applyingDiscount,
   cartAPIResponse,
   callCartAPI,
+  triggerFooterKeyboardEvent,
+  footerFocusedAction,
+  setTriggerFooterKeyboardEvents,
+  setFooterFocusedAction,
+  onCancel,
+  isCancellingOrder,
 }) => {
   const {
     discountInputValue,
@@ -55,6 +66,7 @@ export const ChatActionCreateOrderFooter: React.FC<
     poFileId,
     onPopupClose,
     popupRef,
+    orderStatus,
   } = useChatActionCreateOrderFooter({ cartAPIResponse, callCartAPI });
 
   return (
@@ -63,31 +75,92 @@ export const ChatActionCreateOrderFooter: React.FC<
         (currentPoNumber ? (
           <div className="po-number-wrapper primary-font-regular">
             PO Number:<span>{currentPoNumber}</span>
-            <span
+            <button
               onClick={() => {
                 if (!poFileId) return;
                 setAddPoNumber(true);
                 setNewPoNumber(currentPoNumber);
               }}
+              onKeyDown={(e) => {
+                if ((e.shiftKey && e.key === 'Tab') || e.key === 'Tab') {
+                  e.preventDefault();
+                  e.currentTarget.blur();
+                  if (!e.shiftKey && e.key === 'Tab') {
+                    setFooterFocusedAction(FooterFocusedAction.DISCOUNT);
+                  }
+                }
+                if (e.key === 'Enter') {
+                  if (!poFileId) return;
+                  setAddPoNumber(true);
+                  setNewPoNumber(currentPoNumber);
+                  e.currentTarget.blur();
+                }
+              }}
+              ref={(node) => {
+                if (
+                  node &&
+                  triggerFooterKeyboardEvent &&
+                  footerFocusedAction === FooterFocusedAction.MODIFY_PO_NUMBER
+                ) {
+                  node?.focus();
+                }
+              }}
+              autoFocus={
+                triggerFooterKeyboardEvent &&
+                footerFocusedAction === FooterFocusedAction.MODIFY_PO_NUMBER
+              }
               className="po-number-wrapper-modify-btn primary-font-semibold"
             >
               Modify
-            </span>
+            </button>
           </div>
         ) : (
           <div className="add-po-number-button-wrapper">
-            <div
+            <button
               className={`add-po-number-button-wrapper-btn primary-font-semibold ${
                 !poFileId ? 'disabled' : ''
               }`}
-              onClick={() => setAddPoNumber(true)}
+              disabled={!poFileId}
+              onClick={() => {
+                if (!poFileId) return;
+                setAddPoNumber(true);
+              }}
+              ref={(node) => {
+                if (
+                  node &&
+                  triggerFooterKeyboardEvent &&
+                  footerFocusedAction === FooterFocusedAction.ADD_PO_NUMBER
+                ) {
+                  node?.focus();
+                }
+              }}
+              onKeyDown={(e) => {
+                if ((e.shiftKey && e.key === 'Tab') || e.key === 'Tab') {
+                  e.preventDefault();
+                  e.currentTarget.blur();
+                  if (!e.shiftKey && e.key === 'Tab') {
+                    e.stopPropagation();
+                    setFooterFocusedAction(FooterFocusedAction.DISCOUNT);
+                  }
+                }
+                if (e.key === 'Enter') {
+                  if (!poFileId) return;
+                  setAddPoNumber(true);
+                  setFooterFocusedAction(null);
+                  e.currentTarget.blur();
+                }
+              }}
+              autoFocus={
+                triggerFooterKeyboardEvent &&
+                footerFocusedAction === FooterFocusedAction.ADD_PO_NUMBER
+              }
             >
               <img
                 src={!poFileId ? SVGS.UpArrowGrey : SVGS.UpArrowWhite}
                 alt=""
               />
               Add PO Number
-            </div>
+            </button>
           </div>
         ))}
       <div className="footer-container-order-details-actions">
@@ -112,113 +185,172 @@ export const ChatActionCreateOrderFooter: React.FC<
             <span className="title">Savings</span>
             <span className="value">
               {getFormattedAmount(orderSummary?.totalDiscount)}
-              <Popup
-                open={isPopupOpen}
-                closeOnDocumentClick={true}
-                trigger={
-                  <span
-                    className={`discount ${
-                      orderSummary?.totalSKUCount === 0
-                        ? 'discount-disabled'
-                        : ''
-                    } primary-font-semibold`}
-                    onClick={(e) => {
-                      setIsPopupOpen(true); // Open the popup manually
-                    }}
-                  >
-                    <COMMS_SVGS.AddIcon />
-                    Discount
-                  </span>
-                }
-                position="top center"
-                on="click"
-                arrow={false}
-                contentStyle={{
-                  borderRadius: '10px',
-                  // boxShadow: '0px 4px 8px rgba(0, 0, 0, 0.2)',
-                  boxShadow: '-1px 2px 8px 5px #00000066',
-                }}
-                onClose={() => setIsPopupOpen(false)}
-                ref={popupRef}
-              >
-                <div
-                  className="chat-action-create-order-discount-popup primary-font-regular"
-                  onClick={(e) => e.stopPropagation()}
+              <div className="discount-wrapper">
+                <button
+                  ref={(button) => {
+                    if (
+                      button &&
+                      footerFocusedAction === FooterFocusedAction.DISCOUNT &&
+                      triggerFooterKeyboardEvent
+                    ) {
+                      button?.focus();
+                    }
+                  }}
+                  className={`discount ${
+                    orderSummary?.totalSKUCount === 0 ? 'discount-disabled' : ''
+                  } primary-font-semibold`}
+                  onClick={() => setIsPopupOpen(true)}
+                  onKeyDown={(e) => {
+                    if (e.key !== 'Escape') {
+                      e.stopPropagation();
+                    }
+                    if (e.key === 'Enter') {
+                      setIsPopupOpen(true);
+                      setTriggerFooterKeyboardEvents(false);
+                      setFooterFocusedAction(null);
+                      e.currentTarget.blur();
+                    }
+                    if (e.key === 'Tab') {
+                      e.currentTarget.blur();
+                      setFooterFocusedAction(FooterFocusedAction.CHECKOUT);
+                    }
+                    if (e.shiftKey && e.key === 'Tab') {
+                      e.preventDefault();
+                      e.currentTarget.blur();
+                      if (currentPoNumber) {
+                        setFooterFocusedAction(
+                          FooterFocusedAction.MODIFY_PO_NUMBER
+                        );
+                      } else {
+                        setFooterFocusedAction(
+                          FooterFocusedAction.ADD_PO_NUMBER
+                        );
+                      }
+                    }
+                  }}
+                  autoFocus={
+                    triggerFooterKeyboardEvent &&
+                    footerFocusedAction === FooterFocusedAction.DISCOUNT
+                  }
                 >
-                  <div className="chat-action-create-order-discount-popup-header">
-                    <span className="chat-action-create-order-discount-popup-title">
-                      Order Level Discount: Please enter and apply the discount
-                      percentage below
-                    </span>
-                    <div onClick={onPopupClose}>
-                      <img src={SHARED_SVGS.CrossIcon} />
+                  <COMMS_SVGS.AddIcon /> Discount
+                </button>
+                {isPopupOpen && (
+                  <div className="chat-action-create-order-discount-popup primary-font-regular">
+                    <div className="chat-action-create-order-discount-popup-header">
+                      <span className="chat-action-create-order-discount-popup-title">
+                        Order Level Discount: Please enter and apply the
+                        discount percentage below
+                      </span>
+                      <div onClick={() => setIsPopupOpen(false)}>
+                        <img src={SHARED_SVGS.CrossIcon} alt="Close" />
+                      </div>
+                    </div>
+                    <div className="chat-action-create-order-discount-popup-input-container">
+                      <select
+                        value={discountType}
+                        onChange={(e) => {
+                          e.stopPropagation();
+                          setDiscountType(e.target.value as any);
+                        }}
+                        className="chat-action-create-order-discount-popup-input-container-select"
+                        onKeyDown={(e) => {
+                          e.stopPropagation();
+                          if (e.key === 'Escape') {
+                            setIsPopupOpen(false);
+                            setTriggerFooterKeyboardEvents(true);
+                            setFooterFocusedAction(
+                              FooterFocusedAction.DISCOUNT
+                            );
+                            e.currentTarget.blur();
+                          }
+                        }}
+                        autoFocus={true}
+                      >
+                        <option
+                          className="select-option primary-font-regular"
+                          value="percent"
+                        >
+                          %
+                        </option>
+                        <option
+                          className="select-option primary-font-regular"
+                          value="direct"
+                        >
+                          ₹
+                        </option>
+                      </select>
+                      <input
+                        type="number"
+                        className="chat-action-create-order-discount-popup-input"
+                        value={discountInputValue?.toString()}
+                        onChange={(e) => {
+                          if (
+                            (Number(e.target.value) > -1 &&
+                              Number(e.target.value) < 101) ||
+                            discountType === 'direct'
+                          ) {
+                            setDiscountInputVaue(Number(e.target.value));
+                          }
+                        }}
+                        onKeyDown={(e) => {
+                          e.stopPropagation();
+                          if (
+                            !discountInputValue &&
+                            e.key === 'Tab' &&
+                            !e.shiftKey
+                          )
+                            e.preventDefault();
+                          if (e.key === 'Escape') {
+                            setIsPopupOpen(false);
+                            setFooterFocusedAction(
+                              FooterFocusedAction.DISCOUNT
+                            );
+                            e.currentTarget.blur();
+                          }
+                        }}
+                      />
+
+                      <ZoButton
+                        onClick={() => {
+                          if (discountInputValue) {
+                            applyDiscount(discountInputValue, discountType);
+                            setIsPopupOpen(false);
+                          }
+                        }}
+                        onKeyDown={(e) => {
+                          e.stopPropagation();
+                          if (e.key === 'Tab' && !e.shiftKey) {
+                            e.preventDefault();
+                          }
+                          if (e.key === 'Escape') {
+                            setIsPopupOpen(false);
+                            setFooterFocusedAction(
+                              FooterFocusedAction.DISCOUNT
+                            );
+                          }
+                          if (e.key === 'Enter') {
+                            if (discountInputValue) {
+                              applyDiscount(discountInputValue, discountType);
+                              setIsPopupOpen(false);
+                              setFooterFocusedAction(
+                                FooterFocusedAction.DISCOUNT
+                              );
+                            }
+                          }
+                        }}
+                        type="button"
+                        variant="primary"
+                        size="small"
+                        label="Apply"
+                        disabled={!discountInputValue || applyingDiscount}
+                        isLoading={applyingDiscount}
+                        className="primary-font-semibold chat-action-create-order-discount-popup-btn"
+                      />
                     </div>
                   </div>
-                  <div className="chat-action-create-order-discount-popup-input-container">
-                    <Select
-                      value={discountType}
-                      label="Discount Type"
-                      onChange={(e) => {
-                        e.stopPropagation();
-                        //@ts-ignore
-                        setDiscountType(e.target.value);
-                      }}
-                      sx={{
-                        backgroundColor: 'white',
-                        height: 36,
-                        paddingTop: '8px',
-                        paddingBottom: '8px',
-                        border: 'none',
-                        borderRadius: 0,
-                        borderTopLeftRadius: 4,
-                        borderBottomLeftRadius: 4,
-                        '& .MuiOutlinedInput-notchedOutline': {
-                          border: 'none',
-                        },
-                        '&.Mui-focused .MuiOutlinedInput-notchedOutline': {
-                          border: 'none',
-                        },
-                        '&:hover .MuiOutlinedInput-notchedOutline': {
-                          border: 'none',
-                        },
-                      }}
-                    >
-                      <MenuItem value="percent">%</MenuItem>
-                      <MenuItem value="direct">₹</MenuItem>
-                    </Select>
-                    <input
-                      type="number"
-                      className="chat-action-create-order-discount-popup-input"
-                      value={Number(discountInputValue).toString()}
-                      onChange={(e) => {
-                        if (
-                          (Number(e.target.value) > -1 &&
-                            Number(e.target.value) < 101) ||
-                          discountType === 'direct'
-                        ) {
-                          setDiscountInputVaue(Number(e.target.value));
-                        }
-                      }}
-                    />
-
-                    <ZoButton
-                      onClick={() => {
-                        if (discountInputValue) {
-                          applyDiscount(discountInputValue, discountType);
-                          onPopupClose();
-                        }
-                      }}
-                      type="button"
-                      variant="primary"
-                      size="small"
-                      label="Apply"
-                      disabled={!discountInputValue || applyingDiscount}
-                      isLoading={applyingDiscount}
-                      className="primary-font-semibold chat-action-create-order-discount-popup-btn"
-                    />
-                  </div>
-                </div>
-              </Popup>
+                )}
+              </div>
             </span>
           </div>
           <div className="plus">+</div>
@@ -238,6 +370,29 @@ export const ChatActionCreateOrderFooter: React.FC<
           </div>
           <div className="hline">|</div>
         </div>
+        {orderStatus === 'SubmittedByCustomer' && (
+          <ZoButton
+            onClick={onCancel}
+            type="submit"
+            variant="primaryDanger"
+            label={'Cancel'}
+            disabled={orderSummary?.totalSKUCount === 0}
+            isLoading={isCancellingOrder}
+            size={'small'}
+            onKeyDown={(e) => {
+              e.stopPropagation();
+              if (e.key === 'Enter') {
+                onCancel();
+                setFooterFocusedAction(null);
+                setTriggerFooterKeyboardEvents(false);
+              }
+              if (e.shiftKey && e.key === 'Tab') {
+                e.preventDefault();
+                setFooterFocusedAction(FooterFocusedAction.DISCOUNT);
+              }
+            }}
+          />
+        )}
         <ZoButton
           onClick={onCheckout}
           endIcon={
@@ -247,45 +402,143 @@ export const ChatActionCreateOrderFooter: React.FC<
               <COMMS_SVGS.Rightarrow />
             )
           }
+          onKeyDown={(e) => {
+            e.stopPropagation();
+            if (e.key === 'Enter') {
+              onCheckout();
+              setFooterFocusedAction(null);
+              setTriggerFooterKeyboardEvents(false);
+            }
+            if (
+              e.shiftKey &&
+              e.key === 'Tab' &&
+              orderStatus !== 'SubmittedByCustomer'
+            ) {
+              e.preventDefault();
+              setFooterFocusedAction(FooterFocusedAction.DISCOUNT);
+            }
+            if (!e.shiftKey && e.key === 'Tab') {
+              e.preventDefault();
+            }
+          }}
           type="submit"
           variant="primary"
-          label="Checkout"
+          label={orderStatus === 'SubmittedByCustomer' ? 'Accept' : 'Checkout'}
           disabled={orderSummary?.totalSKUCount === 0}
           isLoading={isCheckingOut}
+          size={orderStatus === 'SubmittedByCustomer' ? 'small' : 'medium'}
         />
       </div>
       {addPoNumber && (
         <div className="add-po-number-wrapper">
-          <div className="add-po-number-wrapper-left">PO Number</div>
-          <div className="add-po-number-wrapper-right">
-            <ZoInputText
+          <div className="add-po-number-wrapper-left">
+            PO Number
+            <input
               onBlur={() => {}}
               name="poNumber"
-              inputFieldProps={{
-                type: 'number',
-                onChange: (e) => setNewPoNumber(e.target.value),
-                value: newPoNumber,
-                onBlur: () => {},
-                placeholder: 'Enter PO Number',
-                className: 'add-po-number-wrapper-right-input',
+              onChange={(e) => setNewPoNumber(e.target.value)}
+              value={newPoNumber}
+              placeholder={'Enter PO Number'}
+              className={'add-po-number-wrapper-left-input'}
+              autoFocus={true}
+              onKeyDown={(e) => {
+                e.stopPropagation();
+                if (e.shiftKey && e.key === 'Tab') {
+                  e.preventDefault();
+                }
+                if (e.key === 'Escape') {
+                  setAddPoNumber(false);
+                  if (currentPoNumber) {
+                    setFooterFocusedAction(
+                      FooterFocusedAction.MODIFY_PO_NUMBER
+                    );
+                  } else {
+                    setFooterFocusedAction(FooterFocusedAction.ADD_PO_NUMBER);
+                  }
+                }
               }}
             />
-            <ZoButton
-              label={'Save'}
-              isLoading={updatePOFileAPIResponse?.isLoading}
+          </div>
+          <div className="add-po-number-wrapper-right">
+            <button
               className="add-po-number-wrapper-right-save"
               onClick={() => {
                 handleUpdatePONumber(newPoNumber);
               }}
-            />
-            <ZoButton
-              label={'Cancel'}
-              variant="secondary"
+              onKeyDown={(e) => {
+                e.stopPropagation();
+                if (e.key === 'Enter') {
+                  handleUpdatePONumber(newPoNumber);
+                  if (currentPoNumber) {
+                    setFooterFocusedAction(
+                      FooterFocusedAction.MODIFY_PO_NUMBER
+                    );
+                  } else {
+                    setFooterFocusedAction(FooterFocusedAction.ADD_PO_NUMBER);
+                  }
+                }
+                if (e.key === 'Escape') {
+                  setAddPoNumber(false);
+                  if (currentPoNumber) {
+                    setFooterFocusedAction(
+                      FooterFocusedAction.MODIFY_PO_NUMBER
+                    );
+                  } else {
+                    setFooterFocusedAction(FooterFocusedAction.ADD_PO_NUMBER);
+                  }
+                }
+              }}
+            >
+              {updatePOFileAPIResponse.isLoading ? (
+                <CircularProgress size={20} />
+              ) : (
+                'Save'
+              )}
+            </button>
+            <button
               className="add-po-number-wrapper-right-cancel"
               onClick={() => {
                 setAddPoNumber(false);
               }}
-            />
+              onKeyDown={(e) => {
+                e.stopPropagation();
+                if (e.key === 'Escape' || e.key === 'Enter') {
+                  e.preventDefault();
+                  setAddPoNumber(false);
+                  if (currentPoNumber) {
+                    setFooterFocusedAction(
+                      FooterFocusedAction.MODIFY_PO_NUMBER
+                    );
+                  } else {
+                    setFooterFocusedAction(FooterFocusedAction.ADD_PO_NUMBER);
+                  }
+                }
+              }}
+            >
+              Cancel
+            </button>
+            {currentPoNumber !== undefined &&
+              currentPoNumber?.toString().length > 0 && (
+                <button
+                  className="add-po-number-wrapper-right-remove"
+                  onClick={() => {
+                    handleUpdatePONumber('');
+                  }}
+                  onKeyDown={(e) => {
+                    e.stopPropagation();
+                    if (!e.shiftKey && e.key === 'Tab') {
+                      e.preventDefault();
+                    }
+                    if (e.key === 'Escape' || e.key === 'Enter') {
+                      e.preventDefault();
+                      handleUpdatePONumber('');
+                      setFooterFocusedAction(FooterFocusedAction.ADD_PO_NUMBER);
+                    }
+                  }}
+                >
+                  Remove
+                </button>
+              )}
           </div>
         </div>
       )}

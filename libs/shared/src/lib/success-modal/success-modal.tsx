@@ -20,6 +20,7 @@ interface SuccessModalProps {
   cancelButton?: {
     text: string;
     onPress: () => void;
+    backgroundColor?: string;
   };
   primaryButtonColors?: string[];
   imageContent?: React.JSX.Element;
@@ -112,8 +113,10 @@ export const SuccessModal: React.FC<SuccessModalProps> = ({
                   ...globalStyles.pT12,
                   ...globalStyles.pB12,
                   ...globalStyles.borderRd6,
-                  ...(primaryButton ? {marginRight: 20} : {})
-                  
+                  ...(primaryButton ? { marginRight: 20 } : {}),
+                  ...(cancelButton?.backgroundColor && {
+                    backgroundColor: cancelButton.backgroundColor,
+                  }),
                 }}
                 onClick={cancelButton.onPress}
               >
@@ -121,7 +124,9 @@ export const SuccessModal: React.FC<SuccessModalProps> = ({
                   style={{
                     ...theme.fontConfig.bold,
                     fontSize: 16,
-                    color: theme.secondary,
+                    color: cancelButton?.backgroundColor
+                      ? 'white'
+                      : theme.secondary,
                   }}
                 >
                   {cancelButton.text}

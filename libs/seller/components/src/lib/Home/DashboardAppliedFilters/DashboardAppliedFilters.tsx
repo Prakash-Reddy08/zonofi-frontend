@@ -1,11 +1,8 @@
-import React, { useContext, useMemo, useState } from 'react';
-
+import React, { useContext, useMemo } from 'react';
 import { useDashboardAppliedFilters } from './hooks/useDashboardAppliedFilters';
-
-import './DashboardAppliedFilters.scss';
 import { CustomPopUp, ThemeContext } from '@zonofi/shared';
-import { Z_SVGS } from '@zonofi/seller-design-system';
 import { SHARED_SVGS } from '@zonofi/shared';
+import './DashboardAppliedFilters.scss';
 
 import {
   DashboardAppliedFilter,
@@ -14,6 +11,8 @@ import {
   DashboardAppliedFiltersEnum,
 } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
+import { toTitleCase } from '../helpers';
+import { TailSpin } from 'react-loader-spinner';
 
 interface DashboardAppliedFiltersFiltersProps {
   appliedFiltersData: DashboardAppliedFilter[];
@@ -22,6 +21,7 @@ interface DashboardAppliedFiltersFiltersProps {
   updateDashboardFiltersApi: any;
   filtersEdit: boolean;
   setAppliedFiltersData?: any;
+  isFilterOptionsLoading?: boolean;
 }
 
 export const DashboardAppliedFilters: React.FC<
@@ -33,6 +33,7 @@ export const DashboardAppliedFilters: React.FC<
   updateDashboardFiltersApi,
   filtersEdit,
   setAppliedFiltersData,
+  isFilterOptionsLoading,
 }) => {
   const { theme } = useContext(ThemeContext);
   const {
@@ -110,54 +111,64 @@ export const DashboardAppliedFilters: React.FC<
     ];
   }, [appliedFiltersData]);
 
-  React.useEffect(() => {
-    if (filtersEdit) {
-      inputRef.current?.focus();
-      setOpenFilters(true);
-    }
-  }, [filtersEdit]);
+  // React.useEffect(() => {
+  //   if (filtersEdit) {
+  //     inputRef.current?.focus();
+  //     setOpenFilters(true);
+  //   }
+  // }, [filtersEdit]);
 
   const getDashBoardFilterBy = (
     segmentAnalysis: DashboardAppliedFiltersEnum
   ) => {
     const options = getAppliedSegmentData(segmentAnalysis)?.options;
 
+    console.log('options: ', options);
+
     return (
       <div className="dashboard-filters-by">
         <div className="top-container">
-          <div className="top-container-list">
-            {options?.map((option) => (
-              <div className="top-container-item">
-                <div
-                  className="top-container-item-text"
-                  style={theme.fontConfig.regular}
-                >
-                  {option?.name?.length > 14
-                    ? `${option?.name?.slice(0, 14)}...`
-                    : option?.name}
-                </div>
-                <div
-                  className="top-container-item-cross"
-                  style={{...theme.fontConfig.regular}}
-                  onClick={() => {
-                    const newOptions = options?.filter(
-                      (y) => y?.id !== option?.id
-                    );
+          {options && options?.length !== 0 && (
+            <div className="top-container-list">
+              {options?.map((option) => (
+                <div className="top-container-item">
+                  <div
+                    className="top-container-item-text"
+                    style={theme.fontConfig.regular}
+                  >
+                    {option?.name?.length > 14
+                      ? `${option?.name?.slice(0, 14)}...`
+                      : option?.name}
+                  </div>
+                  <div
+                    className="top-container-item-cross"
+                    style={{ ...theme.fontConfig.regular }}
+                    onClick={() => {
+                      const newOptions = options?.filter(
+                        (y) => y?.id !== option?.id
+                      );
 
-                    updateDashboardFiltersApi({
-                      data: {
-                        name: segmentAnalysis,
-                        options: newOptions,
-                      },
-                      clearFilter: false,
-                    });
-                  }}
-                >
-                   <img src={SHARED_SVGS?.Default} alt="close Icon" width={22} height={22} style={{marginTop:5}}/>
+                      updateDashboardFiltersApi({
+                        data: {
+                          name: segmentAnalysis,
+                          options: newOptions,
+                        },
+                        clearFilter: false,
+                      });
+                    }}
+                  >
+                    <img
+                      src={SHARED_SVGS?.Default}
+                      alt="close Icon"
+                      width={22}
+                      height={22}
+                      style={{ marginTop: 5 }}
+                    />
+                  </div>
                 </div>
-              </div>
-            ))}
-          </div>
+              ))}
+            </div>
+          )}
 
           <input
             ref={inputRef}
@@ -166,7 +177,7 @@ export const DashboardAppliedFilters: React.FC<
               setSegmentInput(e.target.value);
             }}
             style={theme.fontConfig.regular}
-            placeholder={`Search Filter...`}
+            placeholder={`Add Filter...`}
             className="top-container-input"
           />
         </div>
@@ -178,6 +189,22 @@ export const DashboardAppliedFilters: React.FC<
             {getFilterHeaderText(segmentAnalysis)}
           </div>
           <div className="content-container-list">
+            {isFilterOptionsLoading && (
+              <span>
+                <TailSpin
+                  height={18}
+                  width={18}
+                  wrapperStyle={{
+                    padding: '10px',
+                  }}
+                />
+              </span>
+            )}
+            {selectedSegmentList?.length === 0 && (
+              <span className="primary-font-regular seller-font-size-small">
+                Not data found
+              </span>
+            )}
             {selectedSegmentList
               ?.filter((y) => !options?.map((x) => x?.id)?.includes(y?.id))
               ?.map((x) => (
@@ -217,10 +244,7 @@ export const DashboardAppliedFilters: React.FC<
     } else {
       return (
         <div className="dashboard-filters-list">
-          <div
-            className="dashboard-filters-list-header"
-            style={theme.fontConfig.semiBold}
-          >
+          <div className="dashboard-filters-list-header seller-font-size-regular primary-font-semibold">
             Filter by
           </div>
           <div className="dashboard-filters-list-container">
@@ -262,11 +286,11 @@ export const DashboardAppliedFilters: React.FC<
             className="dashboard-applied-filter-item-header"
             style={theme.fontConfig.regular}
           >
-            {item?.name}
+            {toTitleCase(item?.name)}
           </div>
-          {item?.options?.slice(0, 2)?.map((x) => (
+          <div className="dashboard-applied-filter-vr-line" />
+          {item?.options?.map((x) => (
             <>
-              <div className="dashboard-applied-filter-vr-line" />
               <div
                 className="dashboard-applied-filter-content-item"
                 style={{ gap: 3 }}
@@ -279,7 +303,7 @@ export const DashboardAppliedFilters: React.FC<
                 </div>
                 <div
                   className="filter-close-item"
-                  style={{...theme.fontConfig.regular,marginLeft:0}}
+                  style={{ ...theme.fontConfig.regular, marginLeft: 0 }}
                   onClick={() => {
                     const newOptions = item?.options?.filter(
                       (y) => y?.id !== x?.id
@@ -294,7 +318,13 @@ export const DashboardAppliedFilters: React.FC<
                     });
                   }}
                 >
-                  <img src={SHARED_SVGS?.Default} alt="close Icon" width={20} height={20} style={{marginTop:5}}/>
+                  <img
+                    src={SHARED_SVGS?.Default}
+                    alt="close Icon"
+                    width={20}
+                    height={20}
+                    style={{ marginTop: 5 }}
+                  />
                 </div>
               </div>
             </>
@@ -318,7 +348,7 @@ export const DashboardAppliedFilters: React.FC<
                 onChange={(e) => {
                   setTextInput(e.target.value);
                 }}
-                style={{ ...theme.fontConfig.regular, width: '80%' }}
+                style={{ ...theme.fontConfig.regular }}
                 placeholder={isAppliedFilters ? '' : 'No Filters'}
                 className="dashboard-applied-filter-input"
               />
@@ -326,13 +356,12 @@ export const DashboardAppliedFilters: React.FC<
               {appliedFiltersData.length > 0 && (
                 <button
                   style={{
-                    color: 'rgb(107, 190, 77)',
+                    color: '#DD360C',
                     fontSize: '12px',
                     fontFamily: 'Segoe-UI-SemiBold',
                   }}
                   onClick={async () => {
-                    await updateDashboardFiltersApi({ clearFilter: true });
-                    setAppliedFiltersData([]);
+                    updateDashboardFiltersApi({ clearFilter: true });
                   }}
                 >
                   Clear Filter

@@ -551,9 +551,14 @@ export const getActiveOrderLines = createSelector(
 export const getActivePOOrderLines = createSelector(
   getOrdersSliceState,
   (state) =>
-    _.flatMap(state?.activePOOrder?.files, 'lines').sort(
-      (line: POLineData) => line?.orderLineId - line?.orderLineId
-    )
+    _.flatMap(state?.activePOOrder?.files, (file) => {
+      return (
+        (file?.lines?.map((line) => ({
+          poFileId: file.id,
+          ...(line || {}),
+        })) as POLineData[]) || []
+      );
+    }).sort((line1: POLineData, line2: POLineData) => line1?.orderLineId - line2?.orderLineId)
 );
 
 export const getActiveManualPOOrderLines = createSelector(

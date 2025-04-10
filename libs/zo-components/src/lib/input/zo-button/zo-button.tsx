@@ -33,6 +33,7 @@ export interface ZoButtonProps {
   endIcon?: React.ReactNode;
 
   type?: 'button' | 'submit' | 'reset';
+  onKeyDown?: (e: React.KeyboardEvent<HTMLButtonElement>) => void;
 }
 
 export const ZoButton: React.FC<ZoButtonProps> = ({
@@ -48,6 +49,7 @@ export const ZoButton: React.FC<ZoButtonProps> = ({
   startIcon,
   endIcon,
   type = 'button',
+  onKeyDown,
 }) => {
   const { theme } = useContext(ThemeContext);
 
@@ -78,6 +80,7 @@ export const ZoButton: React.FC<ZoButtonProps> = ({
       onClick={!disabled && !isLoading ? onClick : undefined}
       disabled={disabled}
       aria-disabled={disabled}
+      onKeyDown={onKeyDown}
     >
       {isLoading ? (
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>

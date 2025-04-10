@@ -14,7 +14,7 @@
   }
 
   &-profile-divider {
-    background-color: #DFE0E0;
+    background-color: #dfe0e0;
     height: 1px;
   }
 
@@ -26,7 +26,7 @@
     justify-content: space-between;
 
     &:hover {
-      background-color: #E8F4FA;
+      background-color: #e8f4fa;
     }
   }
 
@@ -41,4 +41,25 @@
     flex-direction: column;
     gap: 4px;
   }
+}
+.sidebar-left-container {
+  background: linear-gradient(
+    26deg,
+    rgb(232, 53, 53) 0%,
+    rgb(129, 53, 232) 52%,
+    rgb(53, 167, 232) 100%
+  );
+  width: 40px;
+
+  box-shadow: rgba(0, 0, 0, 0.16) 0px 3px 6px;
+  border-radius: 40px;
+  padding-block: 20px;
+}
+.transparent-background {
+  background: transparent;
+  width: 40px;
+
+  box-shadow: rgba(0, 0, 0, 0.16) 0px 3px 6px;
+  border-radius: 40px;
+  padding-block: 20px;
 }

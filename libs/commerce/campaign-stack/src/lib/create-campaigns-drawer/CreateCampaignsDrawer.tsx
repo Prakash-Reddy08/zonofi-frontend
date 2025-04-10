@@ -20,6 +20,9 @@ import {
   updateSearchKey,
   updateSearchActive,
   WhatsappTemplateData,
+  actionToastContent,
+  updateActionToastData,
+  MultiToastType,
 } from '@zonofi/seller-rtk-store';
 import { ImageUploadModalContent } from './views';
 import { Templates } from './views/templates';
@@ -34,12 +37,14 @@ interface CreateCampaignDrawerProps {
   setIsDetailsUpdated?: React.Dispatch<React.SetStateAction<boolean>>;
   setActionType?: React.Dispatch<React.SetStateAction<CampaignActionType>>;
   setIsScheduled?: React.Dispatch<React.SetStateAction<boolean>>;
+  customerRefresh?: () => void;
+  productRefresh?: () => void;
 }
 export interface CampaignDataProps {
   campaignName: string;
   campaignDescription: string;
   campaignType: string;
-  productView: string;
+  productView: any;
   productsIds?: string[];
   assignedProductIds?: string[];
   assignedCustomerIds?: string[];
@@ -65,6 +70,14 @@ export interface CampaignDataProps {
   startTime?: any;
   endTime?: any;
   totalCustomers?: number;
+  buttons?: string[];
+  headerDetails?: {
+    campaignHeaderFormat: string;
+    headerText: string;
+    dataUrl: any;
+  };
+  footerText?: string;
+  isfooterIncludes?: boolean;
   productList?: {
     imgUrl: string;
     messages: { id: string; value: string }[];
@@ -82,6 +95,8 @@ export const CreateCampaignDrawer: React.FC<CreateCampaignDrawerProps> = ({
   setIsDetailsUpdated,
   setActionType,
   setIsScheduled,
+  customerRefresh,
+  productRefresh,
 }) => {
   const {
     currentStep,
@@ -127,6 +142,8 @@ export const CreateCampaignDrawer: React.FC<CreateCampaignDrawerProps> = ({
     setRecentAddedProductIds,
     setIsDetailsUpdated,
     setIsScheduled,
+    customerRefresh,
+    productRefresh,
   });
 
   return (
@@ -140,10 +157,7 @@ export const CreateCampaignDrawer: React.FC<CreateCampaignDrawerProps> = ({
         <div className="create-campaign-drawer">
           <CampaignHeader
             onClose={() => {
-              dispatch(updateSearchKey(''));
-              dispatch(updateSearchActive(false));
               setWarningModal(true);
-              setActionType && setActionType(CampaignActionType?.TEMPLATE_VIEW);
             }}
             currentStep={currentStep}
             steps={steps}
@@ -162,6 +176,12 @@ export const CreateCampaignDrawer: React.FC<CreateCampaignDrawerProps> = ({
               goBack={() => {
                 setActionType &&
                   setActionType(CampaignActionType.CREATE_CAMPAIGN);
+                setFileData({
+                  uri: '',
+                  type: '',
+                  data: '',
+                });
+                setFileUploaded(false);
               }}
             />
           ) : (
@@ -189,32 +209,47 @@ export const CreateCampaignDrawer: React.FC<CreateCampaignDrawerProps> = ({
                     setRecentAddedCustomerIds(campaignData?.customersIds ?? []);
                   setRecentAddedProductIds && setRecentAddedProductIds([]);
                   setIsDetailsUpdated && setIsDetailsUpdated(false);
+                  const actionToastContentData = actionToastContent({
+                    actionPerformed: 'updated',
+                    entity: 'customers',
+                  });
+                  dispatch(
+                    updateActionToastData({
+                      visibility: true,
+                      title: actionToastContentData.title,
+                      description: actionToastContentData.description,
+                      type: MultiToastType.SUCCESS,
+                    })
+                  );
                 }}
               />
-              <CampaignFooter
-                campaignData={campaignData}
-                actionType={actionType}
-                currentStep={currentStep}
-                error={error}
-                fileData={fileData}
-                onClick={() => {
-                  dispatch(updateSearchKey(''));
-                  dispatch(updateSearchActive(false));
-                  setCurrentStep(steps[steps.indexOf(currentStep) + 1]);
-                }}
-                onCloseDrawer={onCloseActionDrawer}
-                onClickPublish={async (publishedNow: boolean) => {
-                  await onClickPublish(publishedNow);
-                  if (currentStep === 'Preview') {
-                    onCloseActionDrawer();
-                    setActionType &&
-                      setActionType(CampaignActionType?.TEMPLATE_VIEW);
-                    dispatch(updateSearchActive(false));
+              {actionType !== CampaignActionType?.CUSTOMER_EDIT ? (
+                <CampaignFooter
+                  campaignData={campaignData}
+                  actionType={actionType}
+                  currentStep={currentStep}
+                  error={error}
+                  fileData={fileData}
+                  onClick={() => {
                     dispatch(updateSearchKey(''));
-                  }
-                }}
-                onChange={onChange}
-              />
+                    dispatch(updateSearchActive(false));
+                    setCurrentStep(steps[steps.indexOf(currentStep) + 1]);
+                  }}
+                  onCloseDrawer={onCloseActionDrawer}
+                  onClickPublish={async (publishedNow: boolean) => {
+                    await onClickPublish(publishedNow);
+                    if (currentStep === 'Preview') {
+                      onCloseActionDrawer();
+                      setActionType &&
+                        setActionType(CampaignActionType?.TEMPLATE_VIEW);
+                      dispatch(updateSearchActive(false));
+                      dispatch(updateSearchKey(''));
+                    }
+                  }}
+                  onChange={onChange}
+                  setCampaignData={setCampaignData}
+                />
+              ) : null}
             </>
           )}
         </div>
@@ -255,7 +290,8 @@ export const CreateCampaignDrawer: React.FC<CreateCampaignDrawerProps> = ({
         open={warningModal}
         onClose={() => setWarningModal(false)}
         heading={
-          actionType === CampaignActionType.CREATE_CAMPAIGN
+          actionType === CampaignActionType.CREATE_CAMPAIGN ||
+          actionType === CampaignActionType.TEMPLATE_VIEW
             ? 'Discard Creating Campaign'
             : actionType === CampaignActionType.CAMPAIGN_EDIT
             ? 'Discard Campaign Edit'
@@ -273,6 +309,8 @@ export const CreateCampaignDrawer: React.FC<CreateCampaignDrawerProps> = ({
           onPress: () => {
             setWarningModal(false);
             onCloseActionDrawer();
+            dispatch(updateSearchKey(''));
+            dispatch(updateSearchActive(false));
             setActionType && setActionType(CampaignActionType?.TEMPLATE_VIEW);
           },
         }}

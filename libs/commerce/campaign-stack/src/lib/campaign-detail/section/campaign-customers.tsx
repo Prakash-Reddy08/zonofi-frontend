@@ -51,6 +51,10 @@ interface CampaignCustomersProps {
   isRefreshing: boolean;
   isDownloadLoading: boolean;
   downloadCampaignCustomer: () => void;
+  openCampaignDrawer: boolean;
+  rowIndexToRowSpanCount: Map<number, number>;
+  rowToColIndexToRender: Map<number, number[]>;
+  selectedIds: string[];
 }
 
 export const CampaignCustomers: React.FC<CampaignCustomersProps> = ({
@@ -64,6 +68,8 @@ export const CampaignCustomers: React.FC<CampaignCustomersProps> = ({
   setPageNo,
   setPageSize,
   columnData,
+  rowIndexToRowSpanCount,
+  rowToColIndexToRender,
   startRecord,
   endRecord,
   totalRecords,
@@ -78,7 +84,9 @@ export const CampaignCustomers: React.FC<CampaignCustomersProps> = ({
   setFilterTab,
   isRefreshing,
   isDownloadLoading,
-  downloadCampaignCustomer
+  downloadCampaignCustomer,
+  openCampaignDrawer,
+  selectedIds
 }) => {
   const onSelectPage = (pageSize: number) => {
     setPageSize(pageSize);
@@ -131,11 +139,11 @@ export const CampaignCustomers: React.FC<CampaignCustomersProps> = ({
       <button
         className="download-button"
         onClick={() => {
-          downloadCampaignCustomer()
+          downloadCampaignCustomer();
         }}
         style={{
           ...globalStyles.mR10,
-          ...globalStyles.mL2
+          ...globalStyles.mL2,
         }}
       >
         <CustomSvg
@@ -160,10 +168,10 @@ export const CampaignCustomers: React.FC<CampaignCustomersProps> = ({
     <div className="customer-products-list">
       <CustomHeader
         left={['heading']}
-        right={ [
+        right={[
           'search',
           'other',
-           //@ts-ignore
+          //@ts-ignore
           ...(isUserPermittedToEditCampaign ? ['add'] : []),
           //@ts-ignore
           'action',
@@ -172,7 +180,6 @@ export const CampaignCustomers: React.FC<CampaignCustomersProps> = ({
           //@ts-ignore
           'pagination',
         ]}
-        customHeading={customHeading()}
         customHeight={60}
         pagination={{
           startRecord: startRecord,
@@ -218,7 +225,7 @@ export const CampaignCustomers: React.FC<CampaignCustomersProps> = ({
           />,
         ]}
       />
-      <AppliedSmartFilterView />
+      {!openCampaignDrawer && <AppliedSmartFilterView />}
       {isLoading || isRefreshing ? (
         <div style={{ width: '100%', display: 'flex' }}>
           <TableSkeleton columnCount={7} />
@@ -244,11 +251,29 @@ export const CampaignCustomers: React.FC<CampaignCustomersProps> = ({
           />
         </div>
       ) : (
-        <AllInclusiveTable
-          columns={columns}
-          data={columnData || []}
-          overrideCellWidth={true}
-        />
+        <div
+        style={{
+          ...(customerIds && customerIds?.length > 0
+            ? { ...globalStyles.mB40 }
+            : {})
+        }}  
+        >
+
+          <AllInclusiveTable
+            columns={columns}
+            data={columnData || []}
+            overrideCellWidth={true}
+            columnIndicesAllowedToBeSpanned={[0, 1, 2, 8]}
+            rowIndexToRowSpanCount={rowIndexToRowSpanCount}
+            rowToColIndexToRender={rowToColIndexToRender}
+            cellStyles={{
+              verticalAlign: 'top',
+              paddingTop: '12px',
+              borderBottom: '1px solid #F0F0F0',
+              backgroundColor: '#FCFCFC',
+            }}
+          />
+        </div>
       )}
     </div>
   );

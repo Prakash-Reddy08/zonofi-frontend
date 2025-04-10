@@ -7,7 +7,13 @@ interface UploadedMediaDrawerProps {
   tabs: any[];
   tab: number;
   setTab: (val: number) => any;
-  referenceFiles: string[];
+  referenceFiles: {
+    url: string;
+    filename: string;
+    uploadeddate: string;
+    uploadedby: string;
+    parsedOutput: string;
+  }[];
 }
 
 export const UploadedMediaDrawer: React.FC<UploadedMediaDrawerProps> = ({

@@ -10,7 +10,6 @@ import Animated, {
   withTiming,
   useAnimatedStyle,
 } from 'react-native-reanimated';
-import { mix } from '@shopify/react-native-skia';
 import { AccordionTouchable } from './accordion-touchable';
 import Icon from 'react-native-easy-icon';
 import { AccordionT } from './accordion-t';
@@ -34,8 +33,9 @@ export const ExpandableText: React.FC<ExpandableTextProps> = ({ text }) => {
   const animatedStyle = {
     //@ts-ignore
     icon: useAnimatedStyle(() => {
+      const rotation = progress.value * Math.PI;
       return {
-        transform: [{ rotateZ: `${mix(progress.value, 0, Math.PI)}rad` }],
+        transform: [{ rotateZ: `${rotation}rad` }],
       };
     }),
   };

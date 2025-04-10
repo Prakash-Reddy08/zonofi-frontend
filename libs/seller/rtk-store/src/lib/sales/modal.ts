@@ -1,4 +1,5 @@
 import { SortDirection } from '../filter';
+import { ClockInRecord, TotalWorkingHours } from '../trip';
 
 export interface CustomerByOrderValue {
   customerId: string;
@@ -10,13 +11,13 @@ export interface CustomerByOrderValue {
 export type CustomerByOrderValueRes = CustomerByOrderValue[];
 
 export interface CustomerByOrderValueReq {
-  inviteIds: string[];
   sellerWorkspaceId: string;
   startDate: string;
   endDate: string;
   sortBy: string;
   sortDirection: SortDirection;
   limit: number;
+  teamMemberId: string;
 }
 
 export interface SalesLeaderBoardReq {
@@ -182,9 +183,9 @@ export interface AttendanceRecord {
   date: string;
   clockIn: string | null;
   clockOut: string | null;
-  totalWorkingHours: TotalWorkingHours,
+  totalWorkingHours: TotalWorkingHours;
 }
-export interface CheckinLocation {
+export interface CurrentLocation {
   lat: number;
   lng: number;
 }
@@ -194,21 +195,6 @@ export interface ClockInHistoryRes {
   records: ClockInRecord[];
 }
 
-export interface ClockInRecord {
-  date: string;
-  totalWorkingHours: TotalWorkingHours;
-  dayActivity: DayActivity[];
-}
-
-export interface TotalWorkingHours {
-  hours: number;
-  minutes: number;
-}
-
-export interface DayActivity {
-  clockIn: string;
-  clockOut: string;
-}
 export interface ClockInHistoryReq {
   sellerWorkspaceId: string;
   teamMemberId: string;

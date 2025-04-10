@@ -10,7 +10,7 @@ interface SegmentActionsFooterProps {
   onClose?: () => void;
   primaryBtnAction: () => void;
   primaryBtnText: string;
-  primaryBtnIcon: string;
+  primaryBtnIcon?: string;
   hideCloseButton?: boolean;
   primaryBtnIconType?: IconType;
   iconSize?: number;
@@ -18,6 +18,8 @@ interface SegmentActionsFooterProps {
   isLoading?: boolean;
   primaryBtnStyles?: React.CSSProperties;
   bgColor?: string;
+  PrimaryBtnSvgIcon?: React.FunctionComponent;
+  customBtn?: any;
 }
 
 export const SegmentActionsFooter: React.FC<SegmentActionsFooterProps> = ({
@@ -27,6 +29,7 @@ export const SegmentActionsFooter: React.FC<SegmentActionsFooterProps> = ({
   primaryBtnAction,
   primaryBtnText,
   primaryBtnIcon,
+  PrimaryBtnSvgIcon,
   hideCloseButton = false,
   primaryBtnIconType = 'antdesign',
   primaryBtnStyles,
@@ -34,7 +37,9 @@ export const SegmentActionsFooter: React.FC<SegmentActionsFooterProps> = ({
   selectedSegments,
   isLoading = false,
   bgColor = '#102a43',
+  customBtn,
 }) => {
+  const [isHovered, setIsHovered] = React.useState(false);
   return (
     <div
       className="customer-selection-bar font-primary-regular"
@@ -49,29 +54,50 @@ export const SegmentActionsFooter: React.FC<SegmentActionsFooterProps> = ({
         )}
       </div>
       <div className="right">
-        {!hideCloseButton && (
-          <button className="close-btn btn" onClick={() => onClose?.()}>
-            Close{' '}
-            <Icon name="close" type="antdesign" size={20} color="#dd360c" />
+        {customBtn ? (
+          customBtn
+        ) : (
+          <button
+            className={`select-segments-btn btn ${(selectedSegments === 0 || isLoading) && 'btn-disable'
+              }`}
+            onClick={primaryBtnAction}
+            disabled={selectedSegments === 0 || isLoading}
+            style={{
+              ...primaryBtnStyles,
+              cursor: selectedSegments === 0 || isLoading ? 'default' : 'pointer',
+            }}
+          >
+            {primaryBtnText}
+            {primaryBtnIcon ? (
+              <Icon
+                name={primaryBtnIcon}
+                type={primaryBtnIconType}
+                size={iconSize}
+                color={
+                  selectedSegments === 0 || isLoading ? '#fff' : '#ffffff'
+                }
+              />
+            ) : PrimaryBtnSvgIcon ? (
+              <PrimaryBtnSvgIcon />
+            ) : null}
+            
           </button>
         )}
-        <button
-          className={`select-segments-btn btn ${
-            (selectedSegments === 0 || isLoading) && 'btn-disable'
-          }`}
-          onClick={primaryBtnAction}
-          disabled={selectedSegments === 0 || isLoading}
-          style={primaryBtnStyles}
-        >
-          {primaryBtnText}
-          <Icon
-            name={primaryBtnIcon}
-            type={primaryBtnIconType}
-            size={iconSize}
-            color={selectedSegments === 0 || isLoading ? '#454545' : '#ffffff'}
-          />
-        </button>
+        {!hideCloseButton && (
+              <button className="close-btn btn" onClick={() => onClose?.()}
+                onMouseEnter={() => setIsHovered(true)}
+                onMouseLeave={() => setIsHovered(false)}
+              >
+                {/* Close{' '} */}
+                {/* <Icon name="close" type="antdesign" size={30} color="#fff" /> */}
+                <Icon
+                  name="close"
+                  type="antdesign"
+                  size={30}
+                  color={isHovered ? "#32A7E8" : "#fff"}
+                />
+              </button>
+            )}
       </div>
-    </div>
-  );
+    </div>)
 };

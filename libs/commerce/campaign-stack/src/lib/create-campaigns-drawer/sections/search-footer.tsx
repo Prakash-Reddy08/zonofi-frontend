@@ -6,22 +6,27 @@ import _ from 'lodash';
 interface CustomerSearchFooterProps {
   selectedIds: string[];
   searchAddCustomers: () => void;
+  assignedCustomerIds: string[];
   isMappingLoading: boolean;
 }
 
 export const CustomerSearchFooter: React.FC<CustomerSearchFooterProps> = ({
   selectedIds,
   searchAddCustomers,
-  isMappingLoading
+  isMappingLoading,
+  assignedCustomerIds
 }) => {
   const isContinueDisabled =
     _.isEmpty(selectedIds);
+    const newCustomerIds = selectedIds?.filter(
+      (id) => !assignedCustomerIds?.includes(id)
+    );  
   return (
     <div className="search-select-customer-drawer-footer">
       <div style={{ ...globalStyles.displayFlex, ...globalStyles.flexColumn }}>
         <GetString
           text={
-            `${selectedIds?.length} Customers Selected`
+            `${newCustomerIds?.length} Customers Selected`
           }
           fontColor="#fff"
           fontSize="12px"

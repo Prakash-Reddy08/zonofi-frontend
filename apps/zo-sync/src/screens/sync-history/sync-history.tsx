@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React from 'react';
 import './sync-history.scss';
 import { ZO_SVGS } from '../../assets/svg';
 import { ZO_SYNC_PNGS } from '../../assets/png';
@@ -7,15 +7,6 @@ import { AllInclusiveTable } from '@zonofi/sync-components';
 import { DateRange } from 'react-date-range';
 import 'react-date-range/dist/styles.css';
 import 'react-date-range/dist/theme/default.css';
-import {
-  getSelectedErpType,
-  getSettingsPreference,
-  getWorkspace,
-  getWorkspaceId,
-  useAppSelector,
-  useErpFileUploadMutation,
-  useListErpUploadsMutation,
-} from '@zonofi/sync-store';
 import { width } from '@mui/system';
 
 interface History {
@@ -28,183 +19,28 @@ interface History {
 }
 
 export const Synchistory: React.FC = () => {
-  const [syncFrequency, setSyncFrequency] = useState<string>('Todays Sync');
-  const ErpSystemCode = useAppSelector(getSelectedErpType);
-  const [state, setState] = useState([
-    {
-      startDate: new Date(),
-      endDate: new Date(),
-      key: 'selection',
-    },
-  ]);
   const {
     isPageLoading,
-    listErpHistoryAPIResponse,
     columns,
     tableData,
     fetchData,
     refreshing,
     isCalendarOpen,
     handleClear,
-    handleDone,
+    appliedFilter,
     handleIconClick,
     appliedFilters,
-  } = useSyncHistory({ state, setState });
-  const workspaceId = useAppSelector(getWorkspaceId);
-  const config = useAppSelector(getSettingsPreference);
-  const [status, setStatus] = useState('');
-  const [isOnline, setIsOnline] = useState(navigator.onLine);
-  const [isSyncing, setIsSyncing] = useState(false);
-  const selectedErpType = useAppSelector(getSelectedErpType);
-  const companyCode = useAppSelector(getWorkspace)?.code;
-  const calendarRef = useRef<HTMLDivElement>(null);
-  const [erpFileUploadAPI, erpFileUploadAPIResponse] =
-    useErpFileUploadMutation();
-
-  const handleSelect = (ranges) => {
-    setState([ranges.selection]);
-    console.log('Start Date:', ranges.selection.startDate);
-    console.log('End Date:', ranges.selection.endDate);
-  };
-
-  useEffect(() => {
-    // @ts-ignore
-    if (window.electron) {
-      console.log('window.electron is available');
-      console.log('electron called ', Math.random());
-      // @ts-ignore
-      window.electron.onSyncNow(syncNow);
-    } else {
-      console.error('window.electron is not available!');
-    }
-    return () => {
-      // @ts-ignore
-      if (window.electron) {
-        // @ts-ignore
-        window.electron.removeSyncDataListenerSyncNow(syncNow);
-      }
-    };
-  }, []);
-
-  useEffect(() => {
-    const handleClickOutside = (event: MouseEvent) => {
-      if (
-        calendarRef.current &&
-        !calendarRef.current.contains(event.target as Node)
-      ) {
-        handleIconClick();
-      }
-    };
-
-    document.addEventListener('mousedown', handleClickOutside);
-
-    return () => {
-      document.removeEventListener('mousedown', handleClickOutside);
-    };
-  }, []);
-
-  useEffect(() => {
-    const updateOnlineStatus = () => {
-      setIsOnline(navigator.onLine);
-    };
-
-    window.addEventListener('online', updateOnlineStatus);
-    window.addEventListener('offline', updateOnlineStatus);
-
-    return () => {
-      window.removeEventListener('online', updateOnlineStatus);
-      window.removeEventListener('offline', updateOnlineStatus);
-    };
-  }, []);
-
-  function base64ToBlob(base64, mimeType = 'application/octet-stream') {
-    const binaryString = atob(base64); // Decode Base64 string
-    const byteArray = new Uint8Array(binaryString.length);
-
-    for (let i = 0; i < binaryString.length; i++) {
-      byteArray[i] = binaryString.charCodeAt(i);
-    }
-
-    return new Blob([byteArray], { type: mimeType });
-  }
-
-  const syncNow = () => {
-    setIsSyncing(true);
-    // @ts-ignore
-    window.electron
-      .getLocalFiles({
-        folderPath: config?.folderPath,
-      })
-      .then(
-        (response: {
-          success: boolean;
-          message: string;
-          files: {
-            base64Content: string;
-            fileName: string;
-            fileType: string;
-          }[];
-        }) => {
-          console.log('Raw API Response:', response);
-          setStatus(response?.message);
-
-          if (response?.files?.length !== 0) {
-            const formData = new FormData();
-
-            response?.files?.forEach((file) => {
-              const blobFile = base64ToBlob(
-                file?.base64Content,
-                file?.fileType
-              );
-              console.log('blobFile: ', blobFile);
-              formData.append('files', blobFile, `${file?.fileName}`);
-            });
-
-            console.log('formData: ', formData?.getAll('files'));
-
-            erpFileUploadAPI({
-              params: {
-                syncType: 'Automatic',
-                erpSystemCode: selectedErpType,
-                companyCode,
-              },
-              workspaceId,
-              body: formData,
-            });
-          } else {
-            setIsSyncing(false);
-          }
-        }
-      )
-      .catch((error) => {
-        console.error('Error fetching companies:', error);
-        setIsSyncing(false);
-      });
-  };
-
-  useEffect(() => {
-    if (!erpFileUploadAPIResponse?.isLoading) {
-      setIsSyncing(false);
-    }
-  }, [erpFileUploadAPIResponse?.isLoading]);
-
-  useEffect(() => {
-    if (erpFileUploadAPIResponse?.isSuccess) {
-      console.log('erpFileUploadAPIResponse: ', erpFileUploadAPIResponse?.data);
-      //@ts-ignore
-      window.electron
-        .moveLocalFiles({
-          folderPath: config?.folderPath,
-        })
-        .then((response: { success: boolean; message: string }) => {
-          setIsSyncing(false);
-        })
-        .catch((err) => {
-          setIsSyncing(false);
-        });
-    }
-    console.log('folderpathss');
-  }, [erpFileUploadAPIResponse]);
+    state,
+    ErpSystemCode,
+    isOnline,
+    selectedErpType,
+    calendarRef,
+    handleSelect,
+    config,
+    isSyncing,
+    syncNow,
+    SyncOrderCustom
+  } = useSyncHistory();
 
   return (
     <div className="masters">
@@ -252,7 +88,7 @@ export const Synchistory: React.FC = () => {
                 <span className="pipeline">|</span>
               </li>
               <li>
-                <a href="/">
+                <a>
                   <span className={isOnline ? 'onlineicon' : 'offlineicon'}>
                     <img
                       src={isOnline ? ZO_SVGS.Vector : ZO_SVGS.Disconnected}
@@ -310,27 +146,53 @@ export const Synchistory: React.FC = () => {
                       Clear
                     </button>
 
-                    <button onClick={handleDone} className="done-button">
+                    <button onClick={appliedFilter} className="done-button">
                       Done
                     </button>
                   </div>
                 </div>
               )}
             </div>
-            {selectedErpType === 'CUSTOM' &&
-              config?.syncType === 'Manual Sync' && (
-                <button
+            {selectedErpType === 'CUSTOM' && (
+              <button
+                className="sync-now-btn"
+                onClick={syncNow}
+                type="button"
+                title={
+                  isSyncing
+                    ? 'Syncing in progress, please wait...'
+                    : 'Click to import Ledgers,StockItems,PriceLists,Vouchers'
+                }
+              >
+                {isSyncing ? 'Syncing...' : 'Import Data'}
+              </button>
+            )}
+            {selectedErpType === 'CUSTOM' && (
+              <button
+                className="sync-now-btn"
+                onClick={() => SyncOrderCustom(true)}
+                type="button"
+                title={
+                  isSyncing
+                    ? 'Exporting in progress, please wait...'
+                    : 'Click to Export Sales Orders'
+                }
+              >
+                {isSyncing ? 'Exporting Order...' : 'Export Order'}
+              </button>
+            )}
+            {/* <button
                   className="sync-now-btn"
-                  onClick={syncNow}
+                  onClick={SyncOrder}
                   type="button"
                 >
-                  {isSyncing ? 'Syncing...' : 'Sync Now'}
-                </button>
-              )}
+                  {isSyncing ? 'Syncing...' : 'Sync Order'}
+                </button> */}
+
             <div className="refresh">
               <button
                 onClick={fetchData}
-                title="Click to get latest Sync history"
+                title="Click to get latest status of sync history"
               >
                 {refreshing ? 'Refreshing...' : 'Refresh'}
               </button>

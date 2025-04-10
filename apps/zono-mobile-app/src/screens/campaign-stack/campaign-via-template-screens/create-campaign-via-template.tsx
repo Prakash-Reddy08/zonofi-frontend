@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useRef } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { BackHandler, TextInput, View } from 'react-native';
 import {
   dispatch,
@@ -33,6 +33,7 @@ import {
   useFetchCampaignDetails,
   highlightedMessageOptions,
   CampaignHighlightOptionModal,
+  ScreenWrapper,
 } from '@zonofi/zono-app';
 import { upperCase } from 'lodash';
 import { useFocusEffect } from '@react-navigation/native';
@@ -48,6 +49,8 @@ export const CreateCampaignViaTemplate: React.FC<
   const customInputRef = useRef<AnimatedTextInputRef>(null);
   const textInputRef = useRef<TextInput>(null);
   const subHeaderText = useGetHeaderText().subHeaderText;
+
+  const [showLoader, setShowLoader] = useState(true);
 
   const onGoBack = useCallback(() => {
     dispatch(updateTemplateCampaignData({}));
@@ -187,12 +190,17 @@ export const CreateCampaignViaTemplate: React.FC<
     });
   };
 
+  useEffect(() => {
+    const timeout = setTimeout(() => {
+      setShowLoader(false);
+    }, 2000);
+
+    return () => clearTimeout(timeout);
+  }, []);
+
   return (
-    <View
-      style={[
-        globalStyles.flex1,
-        { backgroundColor: colors['lightTheme'].cloudedPearl },
-      ]}
+    <ScreenWrapper
+      containerStyle={[{ backgroundColor: colors['lightTheme'].cloudedPearl }]}
     >
       <HeaderWithSteps
         headerText={Strings.CREATE_CAMPAIGN}
@@ -226,6 +234,7 @@ export const CreateCampaignViaTemplate: React.FC<
             onChangeText={(text) => setCampaignName(text)}
             showError={campaignName.length >= 1 && campaignName.length < 3}
             errorMessage={Strings.CAMPAIGN_NAME_ERROR}
+            showLoader={showLoader}
           />
 
           {/* Campaign details */}
@@ -235,6 +244,7 @@ export const CreateCampaignViaTemplate: React.FC<
             onUploadImagePress={onUploadImagePress}
             bodyPart={templateBodyPart}
             onMessagePartPress={onHighlightedMessagePress}
+            showLoader={showLoader}
           />
 
           {/* Campaign ctwa */}
@@ -257,6 +267,7 @@ export const CreateCampaignViaTemplate: React.FC<
                 }));
               }
             }}
+            showLoader={showLoader}
           />
 
           {/* Campaign Type */}
@@ -296,7 +307,7 @@ export const CreateCampaignViaTemplate: React.FC<
             onPress={onContinuePress}
             text={Strings.CONTINUE}
             gradientColor={Object.values(colors.lightTheme.secondaryGradient)}
-            disabled={isContinueButtonDisabled}
+            disabled={isContinueButtonDisabled || showLoader}
             isLoading={false}
           />
         </View>
@@ -308,6 +319,6 @@ export const CreateCampaignViaTemplate: React.FC<
         modalVisible={states.highlightedOptionsModal}
         onRequestClose={closeModal}
       />
-    </View>
+    </ScreenWrapper>
   );
 };

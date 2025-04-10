@@ -1,4 +1,3 @@
-import { NavigationProp, RouteProp } from '@react-navigation/native';
 import { useGetChannelDetails } from '@zonofi/chats-common';
 import {
   getCommonThreads,
@@ -6,10 +5,8 @@ import {
   useRemoveChannelMemberMutation,
 } from '@zonofi/seller-rtk-store';
 import {
-  AdminType,
   Avatar,
   ChannelMmeberInfo,
-  RouteDataType,
   SVGS,
   Strings,
   ThreadDetailSection,
@@ -19,6 +16,8 @@ import {
   globalStyles,
   hasValue,
   Text,
+  ThreadsStackNavProps,
+  ScreenWrapper,
 } from '@zonofi/zono-app';
 import { useEffect, useState } from 'react';
 import {
@@ -29,15 +28,9 @@ import {
   ActivityIndicator,
 } from 'react-native';
 
-interface MmemberViewInfoScreenProps {
-  navigation: NavigationProp<any>;
-  route: RouteProp<{ data: RouteDataType }, 'data'>;
-}
-
-export const MmemberViewInfoScreen: React.FC<MmemberViewInfoScreenProps> = ({
-  navigation,
-  route,
-}) => {
+export const MemberViewInfoScreen: React.FC<
+  ThreadsStackNavProps<'MemberViewInfoScreen'>
+> = ({ navigation, route }) => {
   const {
     channelId,
     sellerWorkspaceId,
@@ -46,9 +39,7 @@ export const MmemberViewInfoScreen: React.FC<MmemberViewInfoScreenProps> = ({
     customerSelected,
     memberSelected,
     channelRole,
-  } =
-    //@ts-ignore
-    route.params?.data;
+  } = route.params?.data ?? {};
 
   const [showAll, setShowAll] = useState(false);
   const [loadingUserId, setLoadingUserId] = useState<string | null>(null);
@@ -155,11 +146,10 @@ export const MmemberViewInfoScreen: React.FC<MmemberViewInfoScreenProps> = ({
   //       ![AdminType.ADMIN, AdminType.CUSTOMERADMIN].includes(role)));
 
   const shouldShowRemoveButton = false;
-  
+
   return (
-    <View
-      style={[
-        globalStyles.flex1,
+    <ScreenWrapper
+      containerStyle={[
         globalStyles.mB12,
         { backgroundColor: colors['lightTheme'].cloudedPearl },
       ]}
@@ -299,6 +289,6 @@ export const MmemberViewInfoScreen: React.FC<MmemberViewInfoScreenProps> = ({
           </TouchableOpacity>
         )}
       </ScrollView>
-    </View>
+    </ScreenWrapper>
   );
 };

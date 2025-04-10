@@ -1,33 +1,39 @@
 .bussiness-metric-card-root {
   display: flex;
   flex-direction: column;
-  border-style: solid;
-  border-width: 0px;
-  border-right-width: 1px;
-  border-right-color: #dcdfe4;
-  min-width: 226px;
-  width: 24.5%;
-  gap: 10px;
-  padding: 0px 10px;
+  gap: 35px;
+  flex: 1;
 
   .bussiness-metric-card-header {
     color: #6a6a6a;
-    font-size: 14px;
     line-height: 20px;
   }
   .bussiness-metric-card-content {
     display: flex;
     flex-direction: row;
-    align-items: center;
+    align-items: end;
+    line-height: 1.1;
   }
+}
+
+.bussiness-metric-card-info {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
 }
 
 .border-width-zero {
   border-right-width: 0px;
 }
 
-.recharts-wrapper {
-  width: 100% !important;
+// .recharts-wrapper {
+//   width: 100% !important;
+// }
+
+.bussiness-metric-card-divider {
+  height: 100%;
+  width: 1px;
+  border-right: 1px solid #dcdfe4;
 }
 
 .business-metric-skeleton-loader {
@@ -37,4 +43,51 @@
   min-height: 180px;
   margin-left: auto;
   margin-right: auto;
+}
+
+.custom-tooltip {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  background-color: #ffffff;
+  padding: 10px;
+  border-radius: 5px;
+  box-shadow: '0px 4px 8px rgba(0, 0, 0, 0.1)';
+}
+
+.bussiness-metric-card-chart-container {
+  display: flex;
+  flex: 1;
+  min-height: 280px;
+  max-height: 280px;
+  justify-content: center;
+  align-items: center;
+}
+.tooltip-container {
+  position: relative;
+}
+.tooltip-container:hover .business-metric-card-tooltip {
+  display: flex;
+}
+.business-metric-card-tooltip {
+  display: none;
+  position: absolute;
+  top: 100%;
+  left: 100%;
+  margin-left: 10px;
+  transform: translateX(-50%);
+  background-color: #fff;
+  color: #333;
+  padding: 8px;
+  border-radius: 4px;
+  box-shadow: 0px 0px 10px rgba(0, 0, 0, 0.1);
+  z-index: 1;
+  flex-direction: column;
+  gap: 4px;
+  &-title {
+    width: max-content;
+  }
+  &-value {
+    color: #808285;
+  }
 }

@@ -18,7 +18,7 @@ interface SidebarProps {
 export const Sidebar: React.FC<SidebarProps> = ({ setCurrScreen }) => {
   const navigate = useNavigate();
   const userData = useAppSelector(getUserData);
-   const spaceName = useAppSelector(getWorkspace)?.spaceName;
+  const spaceName = useAppSelector(getWorkspace)?.spaceName;
   const location = useLocation();
   const erpSystemCode = useAppSelector(getSelectedErpType);
 
@@ -41,25 +41,37 @@ export const Sidebar: React.FC<SidebarProps> = ({ setCurrScreen }) => {
   };
 
   const onLogout = () => {
-    dispatch(logOut());
-    // @ts-ignore
-    window.electron?.getPreferences()?.then((pref) => {
-      console.log('Preferences Response:', pref);
-      // @ts-ignore
-      window.electron
-        .setPreferences({
+     // @ts-ignore
+    if (!window.electron) {
+      console.warn('Electron not available, skipping preference update.');
+      dispatch(logOut());
+      navigate('/');
+      return;
+    }
+   // @ts-ignore
+    window.electron
+      .getPreferences()
+      .then((pref) => {
+        console.log('Preferences Response:', pref);
+         // @ts-ignore
+        return window.electron.setPreferences({
           ...pref,
           userData: undefined,
-        })
-        .then((res) => {
-          console.log('Preferences updated on logout:', res);
-          navigate('/');
-        })
-        .catch((err) => {
-          console.error('Error updating preferences on logout:', err);
         });
-    });
+      })
+      .then((res) => {
+        console.log('Preferences updated on logout:', res);
+        dispatch(logOut());
+        navigate('/');
+      })
+      .catch((err) => {
+        console.error('Error updating preferences on logout:', err);
+        dispatch(logOut());
+        navigate('/');
+      });
   };
+  
+  
 
   useEffect(() => {}, []);
 
@@ -69,7 +81,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ setCurrScreen }) => {
         <div className="sidebat_top_sec">
           <ul>
             <li>
-              <span className="icon">
+              <span className="iconBackArrow">
                 <img
                   src={ZO_SVGS.BackArrow}
                   alt="Back to Syncfile"
@@ -77,6 +89,8 @@ export const Sidebar: React.FC<SidebarProps> = ({ setCurrScreen }) => {
                   style={{ cursor: 'pointer' }}
                 />
               </span>
+            </li>
+            <li>
               {erpSystemCode === 'TALLY' ? 'Tally Sync Setup' : 'Custom Setup'}
             </li>
           </ul>
@@ -110,7 +124,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ setCurrScreen }) => {
                 </a>
               </li>
             )}
-  
+
             <li
               className={`sync ${
                 isActive('/home?screen=syncHistory') ? 'active' : ''
@@ -124,7 +138,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ setCurrScreen }) => {
                 Sync History
               </a>
             </li>
-  
+
             {/* Reordered list items */}
             <li
               className={`customers ${
@@ -139,7 +153,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ setCurrScreen }) => {
                 Customers
               </a>
             </li>
-  
+
             <li
               className={`products ${
                 isActive('/home?screen=products') ? 'active' : ''
@@ -153,7 +167,19 @@ export const Sidebar: React.FC<SidebarProps> = ({ setCurrScreen }) => {
                 Products
               </a>
             </li>
-  
+            <li
+                className={`pricelist ${
+                  isActive('/home?screen=pricelist') ? 'active' : ''
+                }`}
+              >
+                <a
+                  onClick={() =>
+                    handleNavigation('pricelist', '/home?screen=pricelist')
+                  }
+                >
+                  Price List
+                </a>
+              </li>
             <li
               className={`invoices ${
                 isActive('/home?screen=invoices') ? 'active' : ''
@@ -167,7 +193,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ setCurrScreen }) => {
                 Invoices
               </a>
             </li>
-  
+
             <li
               className={`ledgers ${
                 isActive('/home?screen=ledgers') ? 'active' : ''
@@ -179,6 +205,20 @@ export const Sidebar: React.FC<SidebarProps> = ({ setCurrScreen }) => {
                 }
               >
                 Ledgers
+              </a>
+            </li>
+
+            <li
+              className={`salesOrders ${
+                isActive('/home?screen=salesOrders') ? 'active' : ''
+              }`}
+            >
+              <a
+                onClick={() =>
+                  handleNavigation('salesOrders', '/home?screen=salesOrders')
+                }
+              >
+                Sales Orders
               </a>
             </li>
           </ul>
@@ -205,10 +245,8 @@ export const Sidebar: React.FC<SidebarProps> = ({ setCurrScreen }) => {
         </div>
       </div>
       <div className="sidebar_bottomsection">
-        <p>© 2024 Zono Tradetech</p>
-        <p>v1.2</p>
+        <p>© 2025 Zono Tradetech</p>
       </div>
     </div>
   );
-  
 };

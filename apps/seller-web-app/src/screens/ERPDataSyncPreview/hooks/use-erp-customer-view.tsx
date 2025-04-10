@@ -422,6 +422,7 @@ export const useErpCustomerView = (
             secondText={isMapped ? mappedTo?.gstin : 'N/A'}
           />
         ),
+        priceList: item?.priceListCode || '-',
         mappingStatus: (
           <MappingStatusTag
             status={
@@ -632,7 +633,9 @@ export const useErpCustomerView = (
     };
     if (
       erpBatchStatus !== BulkImportStatus.COMPLETED &&
-      erpBatchStatus !== BulkImportStatus.FAILED
+      erpBatchStatus !== BulkImportStatus.FAILED &&
+      erpBatchStatus !== BulkImportStatus.CONFIRMED &&
+      erpBatchStatus !== BulkImportStatus.PROCESSING
     ) {
       const { taskStatus, reason, ...rest } = temp;
       return rest;

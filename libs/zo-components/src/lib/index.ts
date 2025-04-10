@@ -13,3 +13,4 @@ export * from './switch/zo-switch';
 export * from './avatar/zo-avatar';
 export * from './customer-details/zo-customer-details';
 export * from './date-time-picker/date-time-picker';
+export * from './toast/zo-toast';

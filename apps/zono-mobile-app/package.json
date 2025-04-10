@@ -31,7 +31,6 @@
     "react-native-localization": "*",
     "axios": "*",
     "buffer": "*",
-    "@shopify/react-native-skia": "*",
     "react-native-shimmer-placeholder": "*",
     "localforage": "*",
     "@react-native-async-storage/async-storage": "*",
@@ -92,8 +91,9 @@
     "redux": "*",
     "freerasp-react-native": "*",
     "react-native-contacts": "*",
-    "prop-types": "*",
     "react-native-color-matrix-image-filters": "*",
-    "@react-native-camera-roll/camera-roll": "*"
+    "@react-native-camera-roll/camera-roll": "*",
+    "@bugsnag/react-native": "*",
+    "rn-emoji-keyboard": "*"
   }
 }

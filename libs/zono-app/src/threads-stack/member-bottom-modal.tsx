@@ -5,16 +5,11 @@ import {
   BottomSheetView,
   useBottomSheetDynamicSnapPoints,
 } from '@gorhom/bottom-sheet';
-import {
-  BottomSheetModalWrapper,
-  colors,
-  globalStyles,
-} from '@zonofi/zono-app';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { BottomSheetModalMethods } from '@gorhom/bottom-sheet/lib/typescript/types';
+import { BottomSheetModalWrapper } from '../common';
+import { colors, globalStyles } from '../styles';
 
 interface MemberBottomSheetModalProps {
-  ref: React.ForwardedRef<BottomSheetModalMethods>;
   onBackdropPress: () => void;
   content: ReactNode;
 }

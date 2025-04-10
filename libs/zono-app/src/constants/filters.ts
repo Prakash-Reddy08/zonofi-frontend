@@ -16,33 +16,12 @@ export const LIST_FILTERS_MAP: Partial<ListFilterInput> = {
     value: [
       {
         id: 'manual',
-        value: 'Manual Order',
+        value: Strings.MANUAL_ORDER,
         selected: false,
       },
       {
         id: 'whatsapp',
-        value: 'WhatsApp Order',
-        selected: false,
-      },
-    ],
-  },
-  [ListFilterKeys.PaymentStatus]: {
-    multiSelect: false,
-    value: [
-      {
-        id: '',
-        value: 'All',
-        selected: true,
-        isDefault: true,
-      },
-      {
-        id: 'SNT',
-        value: 'Sent',
-        selected: false,
-      },
-      {
-        id: 'CNF',
-        value: 'Confirmed',
+        value: Strings.WHATSAPP_ORDER,
         selected: false,
       },
     ],
@@ -50,18 +29,18 @@ export const LIST_FILTERS_MAP: Partial<ListFilterInput> = {
   [ListFilterKeys.LedgerTransaction]: {
     multiSelect: false,
     value: [
-      { id: '', value: 'All', selected: true, isDefault: true },
-      { id: 'INV', value: 'Purchase Invoice', selected: false },
-      { id: 'DN', value: 'Debit Note', selected: false },
-      { id: 'CN', value: 'Credit Note', selected: false },
-      { id: 'PYMNT', value: 'Payment Transaction', selected: false },
+      { id: '', value: Strings.ALL, selected: true, isDefault: true },
+      { id: 'INV', value: Strings.PURCHASE_INVOICE, selected: false },
+      { id: 'DN', value: Strings.DEBIT_NOTE, selected: false },
+      { id: 'CN', value: Strings.CREDIT_NOTE, selected: false },
+      { id: 'PYMNT', value: Strings.PAYMENT_TRANSACTION, selected: false },
     ],
   },
   [ListFilterKeys.SchemeType]: {
     multiSelect: true,
     value: [
-      { id: 'buy_x_get_y_free', value: 'Free Product', selected: false },
-      { id: 'product_discount', value: 'Offer', selected: false },
+      { id: 'buy_x_get_y_free', value: Strings.FREE_PRODUCT, selected: false },
+      { id: 'product_discount', value: Strings.OFFER, selected: false },
     ],
   },
   [ListFilterKeys.TemplateType]: {
@@ -69,18 +48,18 @@ export const LIST_FILTERS_MAP: Partial<ListFilterInput> = {
     value: [
       {
         id: TemplateTypeEnum.ALL,
-        value: TemplateTypeEnum.ALL,
+        value: Strings.ALL,
         selected: true,
         isDefault: true,
       },
       {
         id: TemplateTypeEnum.ONE_FORM,
-        value: TemplateTypeEnum.ONE_FORM,
+        value: Strings.ONE_FORM,
         selected: false,
       },
       {
         id: TemplateTypeEnum.CAROUSAL,
-        value: TemplateTypeEnum.CAROUSAL,
+        value: Strings.CAROUSAL,
         selected: false,
       },
     ],
@@ -88,18 +67,18 @@ export const LIST_FILTERS_MAP: Partial<ListFilterInput> = {
   [ListFilterKeys.CustomerStatus]: {
     multiSelect: false,
     value: [
-      { id: '', value: 'All', selected: true, isDefault: true },
-      { id: '1', value: 'Unlocked', selected: false },
-      { id: '0', value: 'Locked', selected: false },
+      { id: '', value: Strings.ALL, selected: true, isDefault: true },
+      { id: '1', value: Strings.UNLOCKED, selected: false },
+      { id: '0', value: Strings.LOCKED, selected: false },
     ],
   },
   [ListFilterKeys.OnboardingStatus]: {
     multiSelect: false,
     value: [
-      { id: 'N', value: 'Not Invited', selected: false },
-      { id: 'P', value: 'Invited', selected: false },
-      { id: 'A', value: 'Accepted', selected: false },
-      { id: 'M', value: 'New Entry', selected: false },
+      { id: 'N', value: Strings.NOT_INVITED, selected: false },
+      { id: 'P', value: Strings.INVITED, selected: false },
+      { id: 'A', value: Strings.ACCEPTED, selected: false },
+      { id: 'M', value: Strings.NEW_ENTRY, selected: false },
     ],
   },
   [ListFilterKeys.SchemeStatus]: {
@@ -107,19 +86,19 @@ export const LIST_FILTERS_MAP: Partial<ListFilterInput> = {
     value: [
       {
         id: '',
-        value: 'All',
+        value: Strings.ALL,
         selected: true,
         isDefault: true,
       },
-      { id: 'ACTIVE', value: 'Active', selected: false },
+      { id: 'ACTIVE', value: Strings.ACTIVE, selected: false },
       {
         id: 'COMING_SOON',
-        value: 'Coming Soon',
+        value: Strings.COMING_SOON,
         selected: false,
       },
       {
         id: 'EXPIRED',
-        value: 'Expired',
+        value: Strings.EXPIRED,
         selected: false,
       },
     ],
@@ -129,10 +108,10 @@ export const LIST_FILTERS_MAP: Partial<ListFilterInput> = {
     value: [
       {
         id: 'ACTIVE',
-        value: 'Active',
+        value: Strings.ACTIVE,
         selected: false,
       },
-      { id: 'INACTIVE', value: 'Inactive', selected: false },
+      { id: 'INACTIVE', value: Strings.INACTIVE, selected: false },
     ],
   },
 };
@@ -154,13 +133,13 @@ enum SortFilterKeys {
 }
 
 const DisplaySortDate: Record<SortDirection, string> = {
-  ASC: 'Oldest to Newest',
-  DESC: 'Newest to Oldest',
+  ASC: Strings.OLDEST_TO_NEWEST,
+  DESC: Strings.NEWEST_TO_OLDEST,
 };
 
 const DisplaySortValue: Record<SortDirection, string> = {
-  ASC: 'Low to High',
-  DESC: 'High to Low',
+  ASC: Strings.LOW_TO_HIGH,
+  DESC: Strings.HIGH_TO_LOW,
 };
 
 export const SORT_FILTERS: Partial<Record<MobileSiftScreen, SortFilterInput>> =
@@ -272,20 +251,20 @@ const getDate = (diff: number = 0) => {
 };
 
 const formatDate = (date: Date) =>
-  new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()));
+  new Date(date.getFullYear(), date.getMonth(), date.getDate());
 
 export const DATE_RANGE_FILTER_STATES: Record<DateRangeKeys, DateRangeItem> = {
   [DateRangeKeys.Today]: {
     startDate: formatDate(getDate()),
-    endDate: formatDate(getDate()),
+    endDate: formatDate(getDate(-1)),
   },
   [DateRangeKeys.Yesterday]: {
     startDate: formatDate(getDate(1)),
-    endDate: formatDate(getDate(1)),
+    endDate: formatDate(getDate()),
   },
   [DateRangeKeys.ThisWeek]: {
     startDate: formatDate(getDate(new Date().getDay())),
-    endDate: formatDate(getDate()),
+    endDate: formatDate(getDate(-1)),
   },
   [DateRangeKeys.LastWeek]: {
     startDate: formatDate(getDate(new Date().getDay() + 8)),
@@ -295,13 +274,13 @@ export const DATE_RANGE_FILTER_STATES: Record<DateRangeKeys, DateRangeItem> = {
     startDate: formatDate(
       new Date(new Date().getFullYear(), new Date().getMonth(), 1)
     ),
-    endDate: formatDate(getDate()),
+    endDate: formatDate(getDate(-1)),
   },
   [DateRangeKeys.Last3Months]: {
     startDate: formatDate(
       new Date(new Date().getFullYear(), new Date().getMonth() - 3, 1)
     ),
-    endDate: formatDate(getDate()),
+    endDate: formatDate(getDate(-1)),
   },
 };
 
@@ -333,6 +312,10 @@ export const DEFAULT_DATE_RANGE_MAP: Partial<
   [MobileSiftScreen.PAYMENTS]:
     DATE_RANGE_FILTER_STATES[DateRangeKeys.ThisMonth],
   [MobileSiftScreen.SCHEMES]: DATE_RANGE_FILTER_STATES[DateRangeKeys.ThisMonth],
+  [MobileSiftScreen.DAYBOOK]: DATE_RANGE_FILTER_STATES[DateRangeKeys.Today],
+  [MobileSiftScreen.LEDGER]: DATE_RANGE_FILTER_STATES[DateRangeKeys.ThisMonth],
+  [MobileSiftScreen.CAMPAIGNS]:
+    DATE_RANGE_FILTER_STATES[DateRangeKeys.ThisMonth],
 };
 
 export const CHIP_FILTER_ICON_MAP: Record<string, Record<string, string>> = {

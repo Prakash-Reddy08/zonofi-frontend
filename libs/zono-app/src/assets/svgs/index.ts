@@ -234,8 +234,19 @@ import CityLocation from './city_location.svg';
 import LocationBlack from './location_black.svg';
 import Pincode from './pincode.svg';
 import InfoRedIcon from './info_red.svg';
+import CurrentLocationIcon from './current_location.svg';
+import CheckinSuccessBlack from './checkin_success_black.svg';
+import CheckinFailed from './checkin_fail.svg';
+import TripStockIssue from './stock-entry.svg';
+import CustomerGroup from './customer_group.svg';
+import CFAsBlack from './cfas_black.svg';
+import BankIcon from './bank_icon.svg';
+import CrashError from './crash_error.svg';
 
 export const SVGS = {
+  CrashError,
+  BankIcon,
+  CFAsBlack,
   AddBlackBackground,
   DoubleTickBlue,
   DoubleTick,
@@ -474,4 +485,9 @@ export const SVGS = {
   LocationBlack,
   CityLocation,
   InfoRedIcon,
+  CurrentLocationIcon,
+  CheckinSuccessBlack,
+  CheckinFailed,
+  TripStockIssue,
+  CustomerGroup,
 };

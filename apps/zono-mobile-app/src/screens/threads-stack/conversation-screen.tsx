@@ -16,30 +16,30 @@ import {
   useAppSelector,
   getSelectedMessage,
   useGetLoggedInUserType,
-  updateSelectedMessage,
   updateShowLoader,
   getWorkspaceId,
-  updateCheckinCustomer,
-  useLazyGetVisitsQuery,
-  getUserData,
   updateIsDistributorFlow,
   useLazyGetCartQuery,
+  getActiveVisitCustomer,
+  getFieldAutomationConfig,
 } from '@zonofi/seller-rtk-store';
 import {
   CartCountButton,
+  colors,
   ConversationModalGroup,
   ConversationModalRef,
   InviteUserType,
+  ScreenWrapper,
   Strings,
   UploadActionType,
   ZONOAPPROUTES,
 } from '@zonofi/zono-app';
-import moment from 'moment';
 import { ChatActionType, MessageEnvelope } from '@zonofi/common';
 import { ThreadsStackNavProps } from '@zonofi/zono-app';
 import { usePubNub } from 'pubnub-react';
 import { BackHandler } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
+import { isUndefined } from 'lodash';
 
 export const ConversationScreen: React.FC<
   ThreadsStackNavProps<'ConversationScreen' | 'IssueThreadScreen'>
@@ -62,23 +62,29 @@ export const ConversationScreen: React.FC<
 
   // Apis
   const [fetchCart] = useLazyGetCartQuery();
-  const [fetchVisits] = useLazyGetVisitsQuery();
 
   // Selectors
   const chatActions = useAppSelector(getChatActionDrawer);
-  const { open, type: actionType, entityId, msgEnvolope } = chatActions;
+  const {
+    open,
+    type: actionType,
+    entityId,
+    msgEnvolope,
+    suggestions,
+  } = chatActions;
   const { action, envelope } = useAppSelector(getSelectedMessage) || {};
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const workspaceId = useAppSelector(getWorkspaceId);
-  const teamMemberId = useAppSelector(getUserData)?.inviteId;
+  const { disableRetailingWithoutCheckIn } =
+    useAppSelector(getFieldAutomationConfig) || {};
+  const activeVisitCustomer = useAppSelector(getActiveVisitCustomer);
+  const isCheckedIn =
+    !isUndefined(activeVisitCustomer) && activeVisitCustomer?.id === customerId;
+
   // Derived State
   const isDistributor = loggedInUser === InviteUserType.DISTRIBUTOR;
   const isSales = loggedInUser === 'sales';
   const isCustomerThread = type === ChannelTypeEnum.CUSTOMERTHREAD;
-  const onCloseModal = () => {
-    dispatch(updateSelectedMessage({ action: null, envelope: undefined }));
-    dispatch(updateShowLoader(false));
-  };
 
   const onIssueThreadCreateSuccess = React.useCallback(
     (id: string = '') => {
@@ -93,51 +99,52 @@ export const ConversationScreen: React.FC<
     onIssueThreadCreateSuccess
   );
 
+  const onCheckInOrOut = React.useCallback(
+    (fromBack?: boolean, isDirect?: boolean) => {
+      ref.current?.onCheckInOrOut(fromBack, isDirect);
+    },
+    []
+  );
+
   const onGoBack = React.useCallback(() => {
-    if (prevChannelIdRef.current) {
-      dispatch(updateCurrentChannel(prevChannelIdRef.current));
-      prevChannelIdRef.current = null;
+    if (isSales && isCustomerThread && isCheckedIn) {
+      onCheckInOrOut(true);
+      return true;
+    } else {
+      if (prevChannelIdRef.current) {
+        dispatch(updateCurrentChannel(prevChannelIdRef.current));
+        prevChannelIdRef.current = null;
+        return true;
+      }
 
-      return;
+      dispatch(updateIsDistributorFlow(false));
+      if (isDistributor || isCustomerThread) {
+        dispatch(
+          updateSelectedPrincipal({
+            ...selectedPrincipal,
+            inviteId: '',
+            principalWorkspaceId: '',
+            spaceName: '',
+          })
+        );
+      }
+      dispatch(closeChatActionDrawer());
+      updateLastVisitTimetoken(pubnub, channelId);
+      if (route.name === ZONOAPPROUTES.CONVERSATION_SCREEN) {
+        dispatch(updateCurrentChannel(''));
+      }
+      navigation.canGoBack() && navigation.goBack();
+      return true;
     }
-
-    dispatch(updateIsDistributorFlow(false));
-    if (isDistributor || isCustomerThread) {
-      dispatch(
-        updateSelectedPrincipal({
-          ...selectedPrincipal,
-          inviteId: '',
-          principalWorkspaceId: '',
-          spaceName: '',
-        })
-      );
-    }
-    dispatch(closeChatActionDrawer());
-    updateLastVisitTimetoken(pubnub, channelId);
-    if (route.name === ZONOAPPROUTES.CONVERSATION_SCREEN) {
-      dispatch(updateCurrentChannel(''));
-    }
-    navigation.canGoBack() && navigation.goBack();
-    return true;
   }, [
-    isDistributor,
-    isCustomerThread,
-    selectedPrincipal,
-    pubnub,
     channelId,
+    isCheckedIn,
+    isCustomerThread,
+    isDistributor,
+    isSales,
     route.name,
+    selectedPrincipal,
   ]);
-
-  const onCheckin = () => {
-    ref.current?.onCheckin();
-    dispatch(
-      updateCheckinCustomer({
-        id: customerId || '',
-        name: String(channelName),
-        physicalAddress: JSON.parse(customerDetails?.physicalAddress || '{}'),
-      })
-    );
-  };
 
   const onCartPress = () => {
     onUpdateSelectedPrincipal();
@@ -160,11 +167,28 @@ export const ConversationScreen: React.FC<
     );
   }, [
     customerId,
+    channelName,
     customerName,
     sellerWorkspaceId,
     workspaceId,
     customerDetails?.spaceName,
   ]);
+
+  const checkCheckinForAction = useCallback(
+    (action: () => void) => {
+      if (isSales && disableRetailingWithoutCheckIn && !isCheckedIn) {
+        onCheckInOrOut();
+        const checkInTimeout = setTimeout(() => {
+          if (isCheckedIn) action();
+        }, 400);
+
+        return () => clearTimeout(checkInTimeout);
+      }
+
+      action();
+    },
+    [disableRetailingWithoutCheckIn, isCheckedIn, isSales, onCheckInOrOut]
+  );
 
   const handleChatAction = useCallback(() => {
     switch (actionType) {
@@ -213,7 +237,7 @@ export const ConversationScreen: React.FC<
         });
         break;
       case ChatActionType.SEND_ORDERS:
-        ref?.current?.onCreateOrder();
+        checkCheckinForAction(() => ref?.current?.onCreateOrder());
         break;
       case ChatActionType.SEND_LEDGER:
         //@ts-ignore
@@ -227,8 +251,8 @@ export const ConversationScreen: React.FC<
           screen: ZONOAPPROUTES.SEND_CAMPAIGN_LIST_SCREEN,
         });
         break;
-      case ChatActionType.COLLECT_PAYMENT:
-        ref?.current?.onCollectPayment();
+      case ChatActionType.UPLOAD_PAYMENT:
+        checkCheckinForAction(() => ref?.current?.onCollectPayment());
         break;
       case ChatActionType.VIEW_CAMPAIGN:
         //@ts-ignore
@@ -267,17 +291,49 @@ export const ConversationScreen: React.FC<
           },
         });
         break;
+      case ChatActionType.REVIEW_AND_ACCEPT_PAYMENT:
+        //@ts-ignore
+        navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
+          screen: ZONOAPPROUTES.PAYMENT_DETAILS_SCREEN,
+          params: {
+            id: entityId,
+          },
+        });
+        break;
+      case ChatActionType.REVIEW_PAYMENT_INVOICE:
+        //@ts-ignore
+        navigation.navigate(ZONOAPPROUTES.SELLER_ACTION_STACK, {
+          screen: ZONOAPPROUTES.REVIEW_INVOICE,
+          params: {
+            customerId: customerId,
+            invoiceIds: suggestions,
+          },
+        });
+        break;
       default:
         break;
     }
-    dispatch(closeChatActionDrawer());
+    setTimeout(() => {
+      if (
+        isCheckedIn ||
+        !(
+          disableRetailingWithoutCheckIn &&
+          [ChatActionType.SEND_ORDERS, ChatActionType.UPLOAD_PAYMENT].includes(
+            actionType as ChatActionType
+          )
+        )
+      )
+        dispatch(closeChatActionDrawer());
+    }, 400);
   }, [
     actionType,
-    customerId,
-    entityId,
-    navigation,
     onUpdateSelectedPrincipal,
+    entityId,
+    customerId,
+    disableRetailingWithoutCheckIn,
+    isCheckedIn,
     msgEnvolope,
+    suggestions,
   ]);
 
   const distributorIssueAction = useCallback(() => {
@@ -303,17 +359,22 @@ export const ConversationScreen: React.FC<
       case 'download_invoice':
         ref?.current?.onDownloadInvoice();
         break;
+      case 'modify_tags':
+        ref?.current?.onModifyTags();
+        break;
       default:
         break;
     }
   }, [action, distributorIssueAction, loggedInUser]);
 
-  useEffect(() => {
-    if (open) {
-      handleChatAction();
-    }
-    handleMessageAction();
-  }, [open, handleChatAction, handleMessageAction]);
+  useFocusEffect(
+    useCallback(() => {
+      if (open) {
+        handleChatAction();
+      }
+      handleMessageAction();
+    }, [open, handleChatAction, handleMessageAction])
+  );
 
   const getCart = useCallback(() => {
     if (isCustomerThread) {
@@ -328,18 +389,6 @@ export const ConversationScreen: React.FC<
       });
     }
   }, [customerId, fetchCart, isCustomerThread, sellerWorkspaceId]);
-
-  const getVisits = useCallback(() => {
-    if (isCustomerThread && isSales) {
-      fetchVisits({
-        sellerWorkspaceId,
-        isSeller: false,
-        startDate: moment().format('YYYY-MM-DD').toString(),
-        endDate: moment().format('YYYY-MM-DD').toString(),
-        teamMemberId: teamMemberId,
-      });
-    }
-  }, [fetchVisits, isCustomerThread, isSales, sellerWorkspaceId, teamMemberId]);
 
   useFocusEffect(
     useCallback(() => {
@@ -356,19 +405,17 @@ export const ConversationScreen: React.FC<
     getCart();
   }, [getCart]);
 
-  useEffect(() => {
-    getVisits();
-  }, [getVisits]);
-
   return (
-    <>
+    <ScreenWrapper
+      containerStyle={{ backgroundColor: colors['lightTheme'].cloudedPearl }}
+    >
       <Conversation
         onGoBack={onGoBack}
         onOpenDetails={() => {
           dispatch(closeChatActionDrawer());
           navigation.navigate(ZONOAPPROUTES.THREAD_DETAILS);
         }}
-        onCheckin={isSales && onCheckin}
+        onCheckInOrOut={isSales && onCheckInOrOut}
         navigateToIssueThread={onIssueThreadCreateSuccess}
         issueThreadId={route.params?.id}
         headerRightSection={[
@@ -381,9 +428,8 @@ export const ConversationScreen: React.FC<
         ref={ref}
         action={action}
         envelope={envelope as MessageEnvelope}
-        navigation={navigation}
         onIssueThreadCreateSuccess={onIssueThreadCreateSuccess}
       />
-    </>
+    </ScreenWrapper>
   );
 };

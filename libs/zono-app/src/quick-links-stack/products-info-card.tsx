@@ -1,4 +1,15 @@
-import React, { useMemo, useState } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
+import {
+  ActivityIndicator,
+  Image,
+  ImageSourcePropType,
+  ImageStyle,
+  StyleSheet,
+  TextInput as RNTextInput,
+  TouchableOpacity,
+  View,
+  ViewStyle,
+} from 'react-native';
 import { getFormattedAmount } from '@zonofi/common';
 import {
   ComOrderDataLine,
@@ -8,27 +19,21 @@ import {
   useAppSelector,
   useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
-import { camelCase, cloneDeep, startCase } from 'lodash';
-import {
-  ActivityIndicator,
-  Image,
-  ImageSourcePropType,
-  StyleSheet,
-  TouchableOpacity,
-  View,
-} from 'react-native';
+import { camelCase, cloneDeep, isUndefined, startCase } from 'lodash';
 import Icon from 'react-native-easy-icon';
 import { PNGS, SVGS } from '../assets';
 import { ThreeVerticalSectionsCard } from '../bottom-navigation-stack';
 import { PromotionTag } from '../cart-stack';
-import { AddToCart, NewTag, Text } from '../common';
+import { AddToCart, NewTag, Text, TextInput } from '../common';
 import { ACTUAL_WIDTH, Strings } from '../constants';
 import { AddToOrder, LineDiscountDetails } from '../order-stack';
 import { colors, globalStyles } from '../styles';
 import {
   AddToCartVariant,
+  InputKeyboardType,
   OrderEditActionType,
   ProductCardType,
+  RemapProductType,
 } from '../types';
 import { CategoryTagList } from './category-tag-list';
 import { useGetIsUserPermitted } from '../hooks';
@@ -67,6 +72,15 @@ interface ProductsInfoCardProps {
   onRemovePress?: (id: number) => void;
   removeLoader?: boolean;
   checkMode?: string;
+  productImageStyle?: ImageStyle;
+  mainCardStyle?: ViewStyle;
+  needEditCount?: boolean;
+  onChangeText?: (item: ProductVariants, text: string) => void;
+  quantityValue?: string;
+  onCloseRemapModal?: () => void;
+  onOpenRemapModal?: (line: POLineData) => void;
+  remapType?: RemapProductType;
+  remapLine?: POLineData;
 }
 const ProductsInfoCardView: React.FC<ProductsInfoCardProps> = ({
   item,
@@ -96,7 +110,18 @@ const ProductsInfoCardView: React.FC<ProductsInfoCardProps> = ({
   onRemovePress,
   removeLoader = false,
   checkMode = '',
+  productImageStyle,
+  mainCardStyle,
+  needEditCount = false,
+  quantityValue = '',
+  onChangeText,
+  onOpenRemapModal,
+  onCloseRemapModal,
+  remapType,
+  remapLine,
 }) => {
+  const textInputRef = useRef<RNTextInput>(null);
+
   const selectedIds = useAppSelector(getSelectedIds);
   const isUserPermittedToEditPrice = useGetIsUserPermitted([
     'sales_order_price_edit',
@@ -108,15 +133,6 @@ const ProductsInfoCardView: React.FC<ProductsInfoCardProps> = ({
     [item?.assets]
   );
   const [removeProductId, setRemoveProductsId] = useState<number>();
-
-  const [imgUrl, setImgUrl] = React.useState<ImageSourcePropType>(
-    sortedAssets?.[0]?.redirectUrl
-      ? {
-          uri: sortedAssets?.[0]?.redirectUrl,
-        }
-      : (PNGS.DefaultProductImg as ImageSourcePropType)
-  );
-
   const isSelected = selectedIds?.some(
     (selectedItem) => selectedItem === item.productVariantId
   );
@@ -124,16 +140,11 @@ const ProductsInfoCardView: React.FC<ProductsInfoCardProps> = ({
     (selectedItem) => selectedItem === item.productVariantId
   );
 
-  const onImgError = () => {
-    // set Default product img
-    setImgUrl(PNGS.DefaultProductImg as ImageSourcePropType);
-  };
-
   const isAddToCart = useMemo(
     () =>
       !isHideAddToCartOrOrder &&
       !item?.isLocked &&
-      type !== ProductCardType.ORDER,
+      (type === ProductCardType.CART || type === ProductCardType.CATALOGUE),
     [isHideAddToCartOrOrder, item?.isLocked, type]
   );
 
@@ -154,6 +165,11 @@ const ProductsInfoCardView: React.FC<ProductsInfoCardProps> = ({
     [isDistributor, isUserPermittedToEditPrice, item?.productVariantId, type]
   );
 
+  const isUnMappedProduct = React.useMemo(
+    () => !item?.productVariantId,
+    [item?.productVariantId]
+  );
+
   const ProductsInfoCardData = () => {
     return (
       <ThreeVerticalSectionsCard
@@ -164,6 +180,7 @@ const ProductsInfoCardView: React.FC<ProductsInfoCardProps> = ({
           globalStyles.mV6,
           index === 0 && globalStyles.mT14,
           globalStyles.flex1,
+          mainCardStyle,
         ]}
         needBackgroundConatiner={false}
         disabled={screen === 'product' || screen === 'preview'}
@@ -173,25 +190,57 @@ const ProductsInfoCardView: React.FC<ProductsInfoCardProps> = ({
               {item?.collections?.includes(Strings.NEW.toLowerCase()) && (
                 <NewTag containerStyle={styles.newTag} />
               )}
-              <Text
+              <View
                 style={[
-                  globalStyles.ttHovesMedium16,
-                  globalStyles.mB4,
-                  {
-                    color: colors['lightTheme'].primaryTextBlack,
-                    maxWidth: ACTUAL_WIDTH * 0.6,
-                  },
+                  globalStyles.flexRowAlCenter,
+                  globalStyles.flexWrap,
+                  globalStyles.gap4,
                 ]}
-                numberOfLines={2}
               >
-                {startCase(camelCase(item.name))}
-              </Text>
+                <Text
+                  style={[
+                    globalStyles.ttHovesMedium16,
+                    globalStyles.mB4,
+                    {
+                      color: colors['lightTheme'].primaryTextBlack,
+                      maxWidth: ACTUAL_WIDTH * 0.6,
+                    },
+                  ]}
+                  numberOfLines={1}
+                >
+                  {startCase(camelCase(item?.name))}
+                </Text>
+
+                {lineData?.productVariantId && (
+                  <TouchableOpacity
+                    style={globalStyles.mT4}
+                    onPress={() => {
+                      onOpenRemapModal?.(lineData);
+                    }}
+                  >
+                    <SVGS.Replace />
+                  </TouchableOpacity>
+                )}
+              </View>
               {item?.isLocked && (
                 <View style={[globalStyles.mL5]}>
                   <SVGS.LockIcon />
                 </View>
               )}
             </View>
+
+            {isUnMappedProduct && (
+              <Text
+                style={[
+                  globalStyles.ttHovesMedium14,
+                  {
+                    color: colors['lightTheme'].danger,
+                  },
+                ]}
+              >
+                {Strings.UNMAPPED}
+              </Text>
+            )}
             {!!item?.categories?.length && (
               <CategoryTagList items={item.categories} isExpandable />
             )}
@@ -300,10 +349,14 @@ const ProductsInfoCardView: React.FC<ProductsInfoCardProps> = ({
                 >
                   <AddToCart
                     selectedOrder={lineData || item}
+                    onOpenRemapModal={onOpenRemapModal}
+                    onCloseRemapModal={onCloseRemapModal}
                     variant={
                       lineData ? AddToCartVariant.CART : AddToCartVariant.LIST
                     }
                     productCardType={type}
+                    remapLine={remapLine}
+                    remapType={remapType}
                   />
                 </View>
               )}
@@ -356,7 +409,9 @@ const ProductsInfoCardView: React.FC<ProductsInfoCardProps> = ({
         globalStyles.flex1,
         globalStyles.borderRd8,
         globalStyles.mV4,
-        globalStyles.flexRow,
+        needEditCount
+          ? globalStyles.flexRowAlCenterJcSpaceBetn
+          : globalStyles.flexRow,
         needBorder && globalStyles.borderWidth2,
         {
           backgroundColor:
@@ -409,15 +464,65 @@ const ProductsInfoCardView: React.FC<ProductsInfoCardProps> = ({
           <Image
             style={[
               styles.img,
+              productImageStyle,
               globalStyles.borderRd6,
               globalStyles.alignSelfCenter,
             ]}
-            source={imgUrl}
-            onError={onImgError}
+            source={
+              sortedAssets?.[0]?.redirectUrl
+                ? {
+                    uri: `${sortedAssets[0].redirectUrl}`,
+                  }
+                : (PNGS.DefaultProductImg as ImageSourcePropType)
+            }
+            resizeMode="cover"
           />
         )}
       </View>
       <ProductsInfoCardData />
+
+      {type === ProductCardType.STOCK && (
+        <View style={[globalStyles.pR12, globalStyles.justifyContentCenter]}>
+          {needEditCount ? (
+            <TextInput
+              ref={textInputRef}
+              style={[
+                globalStyles.borderWidth1,
+                globalStyles.borderRd6,
+                globalStyles.pV0,
+                globalStyles.pH10,
+                globalStyles.ttHovesMedium16,
+                {
+                  height: 42,
+                  width: 90,
+                  borderColor: colors['lightTheme'].dimGray,
+                  color: colors['lightTheme'].black,
+                  // textAlign: 'center',
+                  // textAlignVertical:'center'
+                },
+              ]}
+              onChangeText={(text) => {
+                if (!isUndefined(onChangeText)) {
+                  onChangeText(item, text);
+                }
+              }}
+              value={quantityValue}
+              placeholder={Strings.QTY}
+              placeholderTextColor={colors['lightTheme'].mistGray}
+              keyboardType={InputKeyboardType.PHONE}
+            />
+          ) : (
+            <Text
+              style={[
+                globalStyles.ttHovesMedium16,
+                {
+                  color: colors['lightTheme'].black,
+                },
+              ]}
+            >{`Qty: ${quantityValue}`}</Text>
+          )}
+        </View>
+      )}
     </TouchableOpacity>
   );
 };

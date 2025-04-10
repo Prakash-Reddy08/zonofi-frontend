@@ -2,6 +2,7 @@ import {
   GradientButton,
   OrderAssignTagModal,
   SVGS,
+  ScreenWrapper,
   Strings,
   TaggedOrderView,
   Text,
@@ -11,7 +12,7 @@ import {
 } from '@zonofi/zono-app';
 import React from 'react';
 import { OrderStackNavProps } from '@zonofi/zono-app';
-import { SafeAreaView, ScrollView, View } from 'react-native';
+import { ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { TouchableOpacity } from 'react-native';
 import Icon from 'react-native-easy-icon';
@@ -79,14 +80,11 @@ export const OrderTagAssignScreen: React.FC<
   );
 
   return (
-    <SafeAreaView
-      style={[
-        globalStyles.flex1,
+    <ScreenWrapper
+      containerStyle={[
         {
           marginTop: topInsets,
           paddingBottom: selectedOrderIds.length && 16,
-        },
-        {
           backgroundColor: colors['lightTheme'].white,
         },
       ]}
@@ -118,12 +116,11 @@ export const OrderTagAssignScreen: React.FC<
           >
             {`${selectedOrderIds.length
               .toString()
-              .padStart(selectedOrderIds?.length == 0 ? 1 : 2, '0')} Selected`}
+              .padStart(selectedOrderIds?.length === 0 ? 1 : 2, '0')} Selected`}
           </Text>
         </View>
       </View>
       <TaggedOrderView
-        dateRange={route.params?.dateRange}
         navigate={onSelectOrder}
         selectedIds={selectedOrderIds}
       />
@@ -250,9 +247,7 @@ export const OrderTagAssignScreen: React.FC<
                 onUnSelectAllTags()
                   .then(() => {
                     Promise.all(
-                      selectedTags.map((tag) => {
-                        onSelectTagWithApi(tag);
-                      })
+                      selectedTags.map((tag) => onSelectTagWithApi(tag))
                     )
                       .then((res) => {
                         setIsLoading(false);
@@ -309,6 +304,6 @@ export const OrderTagAssignScreen: React.FC<
           />
         </View>
       )}
-    </SafeAreaView>
+    </ScreenWrapper>
   );
 };

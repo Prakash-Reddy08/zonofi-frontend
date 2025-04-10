@@ -18,6 +18,7 @@ export const GstRegistration = ({
   errorMsg,
   handleNoGst,
 }: gstRegistration) => {
+  
   return (
     <div className="top-container" style={{ ...theme.fontConfig.regular }}>
       <div className="kyc-form">
@@ -65,7 +66,9 @@ export const GstRegistration = ({
               }
             }}
             onChange={(e) => {
-              const inputValue = e.target.value;
+              let inputValue = e.target.value.toUpperCase();
+
+              inputValue = inputValue.replace(/[^A-Z0-9]/g, '');
               if (inputValue.length <= 15) {
                 setGstNumber(inputValue);
               } else {
@@ -105,7 +108,6 @@ export const GstRegistration = ({
               your business profile.
             </div>
           </div>
-  
         </div>
       </div>
       <div className="gst-form-footer">

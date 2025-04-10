@@ -21,6 +21,17 @@ export const Syncfiles: React.FC = () => {
         option: newVal,
       })
     );
+    // @ts-ignore
+    window.electron?.getPreferences()?.then((pref) => {
+      // @ts-ignore
+      window.electron.setPreferences({
+        ...pref,
+        userData: {
+          ...pref?.userData,
+          selectedErpType: newVal,
+        },
+      });
+    });
   };
 
   useEffect(() => {
@@ -36,37 +47,37 @@ export const Syncfiles: React.FC = () => {
   };
 
   const onLogout = () => {
-      dispatch(logOut());
+    dispatch(logOut());
+    // @ts-ignore
+    window.electron?.getPreferences()?.then((pref) => {
+      console.log('Preferences Response:', pref);
       // @ts-ignore
-      window.electron?.getPreferences()?.then((pref) => {
-        console.log('Preferences Response:', pref);
-        // @ts-ignore
-        window.electron
-          .setPreferences({
-            ...pref,
-            userData: undefined,
-          })
-          .then((res) => {
-            console.log('Preferences updated on logout:', res);
-            navigate('/');
-          })
-          .catch((err) => {
-            console.error('Error updating preferences on logout:', err);
-          });
-      });
-    };
+      window.electron
+        .setPreferences({
+          ...pref,
+          userData: undefined,
+        })
+        .then((res) => {
+          console.log('Preferences updated on logout:', res);
+          navigate('/');
+        })
+        .catch((err) => {
+          console.error('Error updating preferences on logout:', err);
+        });
+    });
+  };
 
   return (
     <div className="syncfiles">
       <div className="sync_heading_sec">
-        <span className="icon">
+        {/* <span className="icon">
           <img
             src={ZO_SVGS.BackBlackArrow}
             alt="Back"
             onClick={onLogout}
             style={{ cursor: 'pointer' }}
           />
-        </span>
+        </span> */}
         <h2>How do you want to Sync files?</h2>
         <p>
           Choose your preferred method to set up file synchronization for

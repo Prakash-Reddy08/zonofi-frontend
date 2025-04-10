@@ -16,7 +16,10 @@ import {
   globalStyles,
 } from '@zonofi/shared';
 import { useGetIsUserPermitted } from '@zonofi/seller-utilities';
-import { ListInputItemOptions, StringInputItemOptions } from '@zonofi/seller-rtk-store';
+import {
+  ListInputItemOptions,
+  StringInputItemOptions,
+} from '@zonofi/seller-rtk-store';
 
 interface CampaignProductsProps {
   setSelectedTab: React.Dispatch<React.SetStateAction<string>>;
@@ -116,7 +119,7 @@ export const CampaignProducts: React.FC<CampaignProductsProps> = ({
   return (
     <div className="customer-products-list">
       <CustomHeader
-        left={['heading']}
+        left={[]}
         right={[
           'search',
           'other',
@@ -127,7 +130,6 @@ export const CampaignProducts: React.FC<CampaignProductsProps> = ({
           //@ts-ignore
           'pagination',
         ]}
-        customHeading={customHeading()}
         customHeight={60}
         pagination={{
           startRecord: startRecord,
@@ -174,7 +176,7 @@ export const CampaignProducts: React.FC<CampaignProductsProps> = ({
       />
       <AppliedSmartFilterView />
       {isLoading || isRefreshing ? (
-        <div style={{ width: '100%', display: 'flex' }}>
+        <div style={{ width: '100%', display: 'flex', flex: 1 }}>
           <TableSkeleton columnCount={7} />
         </div>
       ) : productIds?.length === 0 || isError ? (
@@ -198,7 +200,15 @@ export const CampaignProducts: React.FC<CampaignProductsProps> = ({
           />
         </div>
       ) : (
-        <CampaignProductList columns={columns} columnData={columnData} />
+        <div
+          style={{
+            ...(productIds && productIds?.length > 0
+              ? { ...globalStyles.mB40 }
+              : {}),
+          }}
+        >
+          <CampaignProductList columns={columns} columnData={columnData} />
+        </div>
       )}
     </div>
   );

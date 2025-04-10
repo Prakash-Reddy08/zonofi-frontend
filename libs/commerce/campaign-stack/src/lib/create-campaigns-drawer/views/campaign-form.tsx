@@ -7,14 +7,15 @@ import {
   ZoTimePicker,
 } from '@zonofi/zo-components';
 import {
+  SHARED_PNGS,
   SHARED_SVGS,
+  Strings,
+  TexWithTruncate,
   ThemeContext,
   colors,
   globalStyles,
 } from '@zonofi/shared';
-import {
-  Radio,
-} from '@mui/material';
+import { Radio, Tooltip } from '@mui/material';
 import { CampaignDataProps } from '../CreateCampaignsDrawer';
 import { fileData } from '../hooks/useCreateCampaign';
 import _ from 'lodash';
@@ -22,6 +23,7 @@ import './image-upload-modal-content.scss';
 import Switch from 'react-js-switch';
 import { CampaignActionType, CampaignMessage } from '@zonofi/seller-rtk-store';
 import { CampaignTemplateDropDown } from './campaign-template-dropdown';
+import { getFileNameFromUrl } from '@zonofi/common';
 
 interface CampaignFormProps {
   campaignData: CampaignDataProps;
@@ -69,11 +71,123 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
     );
   };
 
+  const renderPreview = () => {
+    switch (
+      campaignData?.headerDetails?.campaignHeaderFormat ||
+      campaignData?.productView
+    ) {
+      case 'DOCUMENT':
+        return (
+          <div className="campaign-document-preview-box">
+            <div
+              style={{
+                ...globalStyles.displayFlex,
+                ...globalStyles.flexRowAlCenter,
+              }}
+            >
+              <img
+                src={SHARED_SVGS?.DocumentIcon}
+                alt=""
+                className="campaign-document-preview-box-icon"
+              />
+
+              <div
+                style={{
+                  ...globalStyles.displayFlex,
+                  ...globalStyles.flexColumn,
+                  marginLeft: 10,
+                }}
+              >
+                <TexWithTruncate
+                  title={
+                    uploadedFileDetails?.name ??
+                    getFileNameFromUrl(campaignData?.imageUri ?? '')
+                  }
+                  truncateValue={36}
+                  fontStyle="semibold"
+                />
+              </div>
+            </div>
+            <img
+              src={SHARED_SVGS.CloseCrossIcon}
+              onClick={cancelUpload}
+              style={{ cursor: 'pointer', height: 12, width: 12 }}
+            />
+          </div>
+        );
+      case 'IMAGE':
+      case 'LIST':
+        return (
+          <div className="image-modal-uploaded-container">
+            <img
+              src={fileData?.uri ? fileData?.uri : campaignData.imageUri}
+              alt=""
+              style={{ width: '100%', height: '100%', borderRadius: 12 }}
+            />
+            <div className="close-icon">
+              <img
+                src={SHARED_SVGS.CloseCrossIcon}
+                onClick={cancelUpload}
+                style={{ cursor: 'pointer', height: 12, width: 12 }}
+              />
+            </div>
+          </div>
+        );
+      case 'VIDEO':
+        return (
+          <div className="image-modal-uploaded-container">
+            <video
+              controls
+              src={fileData?.uri ? fileData?.uri : campaignData.imageUri}
+              style={{ width: '100%', height: '100%', borderRadius: 12 }}
+            >
+              Your browser does not support the video tag.
+            </video>
+            <div className="close-icon">
+              <img
+                src={SHARED_SVGS.CloseCrossIcon}
+                onClick={cancelUpload}
+                style={{
+                  cursor: 'pointer',
+                  height: 12,
+                  width: 12,
+                  zIndex: 9999999,
+                }}
+              />
+            </div>
+          </div>
+        );
+
+      default:
+        return <div>No preview available for this document type.</div>;
+    }
+  };
+
   const renderUploadButton = () => {
+    const message =
+      campaignData?.headerDetails?.campaignHeaderFormat === 'IMAGE' ||
+      campaignData?.productView === 'LIST'
+        ? 'Click here to upload image'
+        : campaignData?.headerDetails?.campaignHeaderFormat === 'DOCUMENT'
+        ? 'Click here to upload file'
+        : 'Click here to upload video';
+    const icon =
+      campaignData?.headerDetails?.campaignHeaderFormat === 'IMAGE' ||
+      campaignData?.productView === 'LIST' ? (
+        <img src={SHARED_SVGS.PhotoIcon} />
+      ) : campaignData?.headerDetails?.campaignHeaderFormat === 'DOCUMENT' ? (
+        <img src={SHARED_SVGS.FileUpload} style={{ height: 20, width: 20 }} />
+      ) : (
+        <img
+          src={SHARED_PNGS.CampaignDefaultTemplateVideoDefault}
+          style={{ height: 40 }}
+        />
+      );
+
     return fileUploaded && !openUploadModal ? (
-      <div className="image-modal-uploaded-container">
+      <>
         {!_.isEmpty(error) ? (
-          <>
+          <div className="image-modal-uploaded-container">
             <div
               style={{
                 ...theme.fontConfig.semiBold,
@@ -133,24 +247,11 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
             >
               Reupload File
             </div>
-          </>
+          </div>
         ) : (
-          <>
-            <img
-              src={fileData?.uri ? fileData?.uri : campaignData.imageUri}
-              alt=""
-              style={{ width: '100%', height: '100%', borderRadius: 12 }}
-            />
-            <div className="close-icon">
-              <img
-                src={SHARED_SVGS.CrossIcon}
-                onClick={cancelUpload}
-                style={{ cursor: 'pointer', height: 12, width: 12 }}
-              />
-            </div>
-          </>
+          <>{renderPreview()}</>
         )}
-      </div>
+      </>
     ) : (
       <div
         className="image-modal-upload-container"
@@ -158,18 +259,16 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
           openFileSelector();
         }}
       >
-        <img
-          src={SHARED_SVGS.UploadFileIcon}
-          alt=""
-          style={{ ...globalStyles.mR8 }}
-        />
         <div
           style={{
-            ...theme.fontConfig.regular,
-            ...globalStyles.font14,
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: 'center',
+            marginBottom: '10px',
           }}
         >
-          Upload image
+          {icon}
+          <GetString text={message} style={globalStyles.mT10} />
         </div>
       </div>
     );
@@ -208,7 +307,6 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
 
   return (
     <div className="campaign-form-wrapper">
-
       <div className="campaign-form">
         <div className="campaign-form-card">
           <ZoInputText
@@ -224,41 +322,95 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
             required={true}
             onFocus={() => {}}
             onBlur={() => {}}
+            customZoInputContinaerTitle={{
+              paddingBottom: 8,
+              fontWeight: 500,
+              lineHeight: '20px',
+              fontFamily: 'Segoe-UI-SemiBold',
+            }}
           />
         </div>
-        <div className="campaign-form-card">
-          <GetString text="Template Details" fontStyle="semibold" />
-          {campaignData.productView === 'LIST' && (
-            <>
+
+        {(campaignData.productView === 'LIST' ||
+          (campaignData.productView === 'CUSTOM' &&
+            campaignData.headerDetails?.campaignHeaderFormat === 'IMAGE')) && (
+          <div className="campaign-form-card">
+            <GetString text="header" fontStyle="semibold" />
+            <GetString
+              text="Upload relevant campaign image*"
+              fontStyle="regular"
+            />
+            {renderUploadButton()}
+            <GetString
+              text="Accepted file formats: PNG and JPEG. Maximum file size: 5MB. Minimum image dimensions: 1280px * 720px"
+              fontSize="12px"
+              fontColor="#8C8C8C"
+            />
+          </div>
+        )}
+
+        {campaignData.productView === 'CUSTOM' &&
+          campaignData.headerDetails?.campaignHeaderFormat === 'DOCUMENT' && (
+            <div className="campaign-form-card">
+              <GetString text="header" fontStyle="semibold" />
               <GetString
-                text="Upload relevant campaign image*"
+                text="Upload relevant campaign document*"
                 fontStyle="regular"
               />
               {renderUploadButton()}
               <GetString
-                text="Accepted file formats: PNG and JPEG. Maximum file size: 5MB. Minimum image dimensions: 1280px * 720px"
+                text={Strings.UPLOAD_ORDER_FILE_TYPES}
                 fontSize="12px"
                 fontColor="#8C8C8C"
               />
-            </>
+            </div>
           )}
 
-          <GetString
-            text="Select the values required for the message"
-            fontSize="12px"
-          />
-          {campaignData?.messages?.map((item, index) => {
-            return (
-              <CampaignTemplateDropDown
-                item={item}
-                index={index}
-                campaignData={campaignData}
-                onChange={onChange}
-                setData={setData}
+        {campaignData.productView === 'CUSTOM' &&
+          campaignData.headerDetails?.campaignHeaderFormat === 'VIDEO' && (
+            <div className="campaign-form-card">
+              <GetString text="header" fontStyle="semibold" />
+              <GetString
+                text="Upload relevant campaign video*"
+                fontStyle="regular"
               />
-            );
-          })}
-        </div>
+              {renderUploadButton()}
+              <GetString
+                text={
+                  'Accepted file formats: MP4 and MOV, WebM. Maximum video size: 5MB. Minimum video dimensions: 1280px * 720px'
+                }
+                fontSize="12px"
+                fontColor="#8C8C8C"
+              />
+            </div>
+          )}
+
+        {campaignData?.messages?.some((x) =>
+          x?.msgId?.includes('customTemplate')
+        ) ? (
+          <div className="campaign-form-card">
+            <GetString
+              text="Template Body"
+              fontStyle="semibold"
+              style={{ marginBottom: -4 }}
+            />
+            <GetString
+              text="Select the values required for the message"
+              fontSize="12px"
+            />
+            {campaignData?.messages?.map((item, index) => {
+              return (
+                <CampaignTemplateDropDown
+                  item={item}
+                  index={index}
+                  campaignData={campaignData}
+                  onChange={onChange}
+                  setData={setData}
+                />
+              );
+            })}
+          </div>
+        ) : null}
 
         <div className="campaign-form-card">
           <GetString text="Campaign Type" fontStyle="semibold" />
@@ -286,7 +438,7 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
               <GetString text="Book Order" fontStyle="semibold" />
               <GetString
                 text="Display products with prices for buyer to place Order"
-                fontSize="14px"
+                fontSize="12px"
               />
             </div>
           </div>
@@ -320,7 +472,7 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
                 <GetString text="Book Enquiries" fontStyle="semibold" />
                 <GetString
                   text="Display products without prices for your buyers to enquire about prices"
-                  fontSize="14px"
+                  fontSize="12px"
                 />
               </div>
             </div>
@@ -479,15 +631,22 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
                   required={true}
                   onFocus={() => {}}
                   onBlur={() => {}}
+                  extraTitle={
+                    <div>
+                      <Tooltip title="Add ID">
+                        <img src={SHARED_SVGS?.InfoIconBlack} />
+                      </Tooltip>
+                    </div>
+                  }
                 />
               </div>
               <div style={{ ...globalStyles.mT10, width: '48%' }}>
                 <ZoInputText
-                  name="PostID"
-                  title="PostID"
+                  name="Post ID"
+                  title="Post ID"
                   value={campaignData.campaignName}
                   inputFieldProps={{
-                    name: 'PostID',
+                    name: 'Post ID',
                     value: campaignData.postId,
                     onChange: (e) => onChange('postId', e.target.value),
                     type: 'text',
@@ -496,6 +655,13 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
                   required={true}
                   onFocus={() => {}}
                   onBlur={() => {}}
+                  extraTitle={
+                    <div>
+                      <Tooltip title="Post ID">
+                        <img src={SHARED_SVGS?.InfoIconBlack} />
+                      </Tooltip>
+                    </div>
+                  }
                 />
               </div>
             </div>

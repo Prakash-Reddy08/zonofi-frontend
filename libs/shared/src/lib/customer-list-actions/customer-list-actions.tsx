@@ -309,7 +309,7 @@ export const CustomerListActions: React.FC<CustomerListActionsProps> = ({
                     style={{
                       height: 20,
                       width: 20,
-                      marginRight: 16,
+                      marginRight: 12,
                     }}
                   />
                   <Text
@@ -360,7 +360,7 @@ export const CustomerListActions: React.FC<CustomerListActionsProps> = ({
                   style={{
                     height: 20,
                     width: 20,
-                    marginRight: 16,
+                    marginRight: 12,
                   }}
                 />
                 <Text
@@ -429,7 +429,7 @@ export const CustomerListActions: React.FC<CustomerListActionsProps> = ({
               )
             }
           </Hoverable>
-          <Hoverable>
+          {/* <Hoverable>
             {({ hovered }) =>
               item?.isActive && item?.status !== 'N' ? (
                 <TouchableOpacity
@@ -467,7 +467,7 @@ export const CustomerListActions: React.FC<CustomerListActionsProps> = ({
                 </TouchableOpacity>
               ) : null
             }
-          </Hoverable>
+          </Hoverable> */}
         </View>
       </Popup>
     );
@@ -506,5 +506,6 @@ const styles = StyleSheet.create({
     paddingTop: 8,
     paddingBottom: 8,
     marginTop:'-4px',
+    minWidth:'110px',
   },
 });

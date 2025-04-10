@@ -1,7 +1,10 @@
 import { PayloadAction, createSelector, createSlice } from '@reduxjs/toolkit';
 import { RootState } from '../root';
-import { ActionDrawer } from './model';
-import { UnreadMessageCount } from '../helpers';
+import { ActionDrawer, GroupMessageTimestampsProps } from './model';
+import {
+  UnreadMessageCount,
+  getGroupMessageBoundryTimestamps,
+} from '../helpers';
 import { v4 as uuidv4 } from 'uuid';
 import {
   ChatActionType,
@@ -9,7 +12,7 @@ import {
   MessageActionType,
   MessageEnvelope,
 } from '@zonofi/common';
-
+import { GetWaGroupMessagesResponse } from '../waha/model';
 export const MESSAGE_FEATURE_KEY = 'msgData';
 
 interface SelectedMessageAction {
@@ -18,15 +21,30 @@ interface SelectedMessageAction {
   isLoading?: boolean;
 }
 
+export interface GetWaGroupMessagesResponseWithNewMessageStatus
+  extends GetWaGroupMessagesResponse {
+  isNewMessage?: boolean;
+}
+
 export interface MsgState {
   messages: { [channel: string]: MessageEnvelope[] };
+  waGroupMessagesInfo: GetWaGroupMessagesResponse;
   msgPagination: { [channel: string]: boolean };
   unreadMessageCount: Record<string, UnreadMessageCount>;
   hasUnreadMessage: { channel: boolean; thread: boolean };
   chatActionDrawer: ActionDrawer;
   scrollToBottom: boolean;
+  scrollToTop: boolean;
+  topMessageTimestamp?: string;
+  bottomMessageTimestamp?: string;
+  sessionId?: string;
+  messageId?: string;
+  timestamp?: number;
+  msgId?: string;
   selectedMessage?: SelectedMessageAction;
   showLoader: boolean;
+  isWaGroupMessagesLoading: boolean;
+  isNewMessage?: boolean;
 }
 
 export const initialMsgState: MsgState = {
@@ -43,7 +61,19 @@ export const initialMsgState: MsgState = {
     isRedirectFromZoAI: false,
   },
   scrollToBottom: false,
+  scrollToTop: false,
   showLoader: false,
+  waGroupMessagesInfo: {
+    groupInfo: {
+      id: '',
+      name: '',
+      icon: '',
+      size: 0,
+      participants: [],
+    },
+    messages: [],
+  },
+  isWaGroupMessagesLoading: false,
 };
 
 export const msgSlice = createSlice({
@@ -165,17 +195,79 @@ export const msgSlice = createSlice({
       state.chatActionDrawer = { ...action?.payload };
     },
     closeChatActionDrawer(state) {
-      state.chatActionDrawer.open = false;
-      state.chatActionDrawer.entityId = undefined;
+      state.chatActionDrawer = initialMsgState.chatActionDrawer;
     },
     updateScrollToBottom(state, action: PayloadAction<boolean>) {
       state.scrollToBottom = action.payload;
+    },
+    updateScrollToTop(state, action: PayloadAction<boolean>) {
+      state.scrollToTop = action.payload;
     },
     updateSelectedMessage(state, action: PayloadAction<SelectedMessageAction>) {
       state.selectedMessage = action.payload;
     },
     updateShowLoader(state, action: PayloadAction<boolean>) {
       state.showLoader = action.payload;
+    },
+    updateWaGroupMessagesInfo(
+      state,
+      action: PayloadAction<GetWaGroupMessagesResponseWithNewMessageStatus>
+    ) {
+      console.log('updateMessageTriggered');
+      const isNewMessage = action.payload.isNewMessage;
+      const groupInfo = action.payload.groupInfo;
+      const newMessages = action.payload.messages;
+      const existingMessages = state.waGroupMessagesInfo.messages || [];
+
+      console.log(
+        'Existing Messages : ',
+        existingMessages,
+        ' New Messages : ',
+        newMessages
+      );
+
+      // Append new messages while ensuring uniqueness
+      const mergedMessages = (
+        isNewMessage
+          ? [...newMessages, ...existingMessages]
+          : [...existingMessages, ...newMessages]
+      ).filter(
+        (msg, index, self) => index === self.findIndex((m) => m.id === msg.id) // Avoid duplicates
+      );
+
+      console.log('Merged Messages : ', mergedMessages);
+      const timestamps = getGroupMessageBoundryTimestamps(mergedMessages);
+      console.log('Timestamps : ', timestamps);
+      state.waGroupMessagesInfo.groupInfo = groupInfo;
+      state.waGroupMessagesInfo.messages = mergedMessages;
+      state.topMessageTimestamp = timestamps.topMessageTimestamp;
+      state.bottomMessageTimestamp = timestamps.bottomMessageTimestamp;
+    },
+    updateWaGroupMessagesLoading(state, action: PayloadAction<boolean>) {
+      state.isWaGroupMessagesLoading = action.payload;
+    },
+    updateWaGroupMessageBoundries(
+      state,
+      action: PayloadAction<GroupMessageTimestampsProps>
+    ) {
+      ({
+        topMessageTimestamp: state.topMessageTimestamp,
+        bottomMessageTimestamp: state.bottomMessageTimestamp,
+      } = action.payload);
+    },
+    updateWaGroupMessageData(
+      state,
+      action: PayloadAction<{
+        sessionId: string;
+        messageId: string;
+        timestamp: number;
+      }>
+    ) {
+      ({
+        sessionId: state.sessionId,
+        messageId: state.messageId,
+        timestamp: state.timestamp,
+      } = action.payload);
     },
   },
 });
@@ -189,9 +281,14 @@ export const {
   clearUnreadData,
   updateChatActionDrawer,
   updateScrollToBottom,
+  updateScrollToTop,
   closeChatActionDrawer,
   updateSelectedMessage,
   updateShowLoader,
+  updateWaGroupMessageBoundries,
+  updateWaGroupMessageData,
+  updateWaGroupMessagesInfo,
+  updateWaGroupMessagesLoading,
 } = msgSlice.actions;
 
 export const getMsgSliceState = (rootState: RootState): MsgState =>
@@ -235,6 +332,11 @@ export const getIsScrollToBottom = createSelector(
   (state) => state.scrollToBottom
 );
 
+export const getIsScrollToTop = createSelector(
+  getMsgSliceState,
+  (state) => state.scrollToTop
+);
+
 export const getSelectedMessage = createSelector(
   getMsgSliceState,
   (state) => state.selectedMessage
@@ -244,6 +346,36 @@ export const getShowLoader = createSelector(
   getMsgSliceState,
   (state) => state.showLoader
 );
+
+export const getWaGroupMessagesInfo = createSelector(
+  getMsgSliceState,
+  (state) => state.waGroupMessagesInfo
+);
+
+export const getWaGroupMessagesLoading = createSelector(
+  getMsgSliceState,
+  (state) => state.isWaGroupMessagesLoading
+);
+
+export const getWaGroupMessageBoundries = createSelector(
+  getMsgSliceState,
+  (state) => {
+    const { topMessageTimestamp, bottomMessageTimestamp } = state;
+    return {
+      topMessageTimestamp,
+      bottomMessageTimestamp,
+    };
+  }
+);
+
+export const getWaGroupDetails = createSelector(getMsgSliceState, (state) => {
+  const { sessionId, messageId, timestamp } = state;
+  return {
+    sessionId,
+    messageId,
+    timestamp,
+  };
+});
 
 export const getTotalUnreadCountByType = createSelector(
   getMsgSliceState,

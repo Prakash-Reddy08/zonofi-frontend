@@ -1,9 +1,11 @@
 .thread-summary-customer-details-container {
   background-color: #fff;
-  padding: 18px;
-  padding-top: 0px;
+  padding: 12px;      
   display: flex;
   flex-direction: column;
+}
+.thread-summary-name-mobile {
+  display: flex;
 }
 
 .thread-summary-container {
@@ -34,12 +36,11 @@
 }
 
 .summary-route-header {
-  color: #454545;
-  font-variant-numeric: lining-nums proportional-nums;
+  color: #8c8c8c;
   font-family: 'Segoe UI';
   font-size: 12px;
   font-style: normal;
-  font-weight: 600;
+  font-weight: 400;
   line-height: 16px;
   text-transform: capitalize;
 }
@@ -68,20 +69,35 @@
   padding: 2px 8px;
   justify-content: center;
   align-items: center;
-  gap: 2px;
+  gap: 4px;
   border-radius: 4px;
   background: #ebf6fd;
-  height: 20px;
- 
+  height: 18px;
+  width: 41px;
 }
 .summary-route-add {
-  color: var(--Web-Colours-Text-p-Black, #000);
+  color: #000;
   font-variant-numeric: lining-nums proportional-nums;
 
   /* Captions/Regular/Caption 2 */
-  font-family: var(--Typeface-Family-Caption-2, 'Segoe UI');
-  font-size: var(--Typeface-Size-Caption-2, 10px);
+  font-family: 'Segoe UI';
+  font-size: 10px;
   font-style: normal;
   font-weight: 400;
-  line-height: var(--Typeface-Line-Height-10-PX, 14px); /* 140% */
+  line-height: 14px; /* 140% */
+}
+.pn-header__left.thread-summary {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  margin-bottom: 0px;
+  width: 100%;
+  padding: 8px;
+  border-bottom: 1px solid #f0f0f0;
+  .thread-summary-text {
+    display: flex;
+    justify-content: center;
+    gap: 2px;
+  }
 }

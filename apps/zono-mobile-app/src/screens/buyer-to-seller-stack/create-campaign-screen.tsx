@@ -6,7 +6,6 @@ import {
   Strings,
   MediaFile,
   globalStyles,
-  ErrorVariants,
   ZONOAPPROUTES,
   GradientButton,
   HeaderWithSteps,
@@ -24,6 +23,7 @@ import {
   getProductsForCampaign,
   updateCreateCampaignData,
   useLazyGetCustomerListQuery,
+  ErrorVariants,
 } from '@zonofi/seller-rtk-store';
 import { isEmpty, upperCase } from 'lodash';
 import ImagePicker, { Options } from 'react-native-image-crop-picker';
@@ -154,7 +154,6 @@ export const CreateCampaignScreen: React.FC<
     // const customerIds = fetchCustomersResponse?.data?.customers?.map(
     //   (customer) => customer.id
     // );
-
     // createCampaignViaTemplate(
     //   {
     //     mediafile: mediafile,

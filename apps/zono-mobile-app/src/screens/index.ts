@@ -11,3 +11,4 @@ export * from './seller-action-stack';
 export * from './buyer-to-seller-stack';
 export * from './splash-screen';
 export * from './campaign-stack';
+export * from './sales-stack';

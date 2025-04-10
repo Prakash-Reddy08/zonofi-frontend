@@ -16,13 +16,23 @@ export interface DiscountDetailsBelowSKUProps {
   handleRemoveDiscount?: any; // Added handleRemoveDiscount prop
   discountDetails: DiscountDetails;
   customButton?: (handleOpen: any) => any;
+  showPopOver?: boolean;
+  discountRef?: any;
+  setOpenDiscountForRowIndex?: (val: any) => void;
 }
 
 export function DiscountDetailsBelowSKU(props: DiscountDetailsBelowSKUProps) {
   const { theme } = React.useContext(ThemeContext);
-  const { discountDetails, handleApplyDiscount, handleRemoveDiscount } = props; // Destructured handleRemoveDiscount
+  const {
+    discountDetails,
+    handleApplyDiscount,
+    handleRemoveDiscount,
+    showPopOver,
+  } = props; // Destructured handleRemoveDiscount
 
-  const [discountPopupOpen, setDiscountPopupOpen] = React.useState(false);
+  const [discountPopupOpen, setDiscountPopupOpen] = React.useState(
+    showPopOver ?? false
+  );
   const [anchorEl, setAnchorEl] = React.useState<HTMLButtonElement | null>(
     null
   );
@@ -36,6 +46,7 @@ export function DiscountDetailsBelowSKU(props: DiscountDetailsBelowSKUProps) {
   const handleClose = () => {
     setAnchorEl(null);
     setDiscountPopupOpen(false);
+    props?.setOpenDiscountForRowIndex?.(null);
   };
   const open = Boolean(anchorEl);
   const id = open ? 'simple-popover' : undefined;
@@ -51,7 +62,19 @@ export function DiscountDetailsBelowSKU(props: DiscountDetailsBelowSKUProps) {
       return `₹${Number(discountDetails?.lineDiscount?.discount) / 100}`;
     }
   }, [discountDetails]);
-
+  console.log('discountRef: ', props?.discountRef);
+  React.useEffect(() => {
+    if (typeof showPopOver === 'boolean') {
+      if (showPopOver) {
+        setDiscountPopupOpen(true);
+        if (props?.discountRef) {
+          setAnchorEl(props?.discountRef?.current);
+        }
+      } else {
+        handleClose();
+      }
+    }
+  }, [props?.discountRef, showPopOver]);
   const discountRender = () => {
     let isDiscountApplied = false;
     if (Number(discountDetails?.lineDiscount?.discount) > 0) {
@@ -116,15 +139,17 @@ export function DiscountDetailsBelowSKU(props: DiscountDetailsBelowSKUProps) {
           >
             {discountValue}
           </span>
-          <CustomSvg
-            svg={SHARED_SVGS.EditIconComponent}
-            colors={{
-              fill: '#0067FF',
-            }}
-            height={20}
-            width={20}
-            onClick={handleOpen}
-          />
+          <div ref={props?.discountRef}>
+            <CustomSvg
+              svg={SHARED_SVGS.EditIconComponent}
+              colors={{
+                fill: '#0067FF',
+              }}
+              height={20}
+              width={20}
+              onClick={handleOpen}
+            />
+          </div>
         </div>
         <CustomSvg
           svg={SHARED_SVGS.DeleteIconComponent}

@@ -49,6 +49,7 @@ import {
   getWorkspaceId,
   getSelectedPrincipalAccount,
   useCancelOrderMutation,
+  useUpdatePoFileMutation,
 } from '@zonofi/seller-rtk-store';
 import { useNavigate, useLocation } from 'react-router-dom';
 import LinearGradient from 'react-native-linear-gradient';
@@ -139,6 +140,7 @@ export const PoOrderDetailsScreen: React.FC = () => {
   const [submitOrder, submitResponse] = useUpdateOrderMutation();
   const [notifyToBuyer, notifyToBuyerResponse] = useNotifyToBuyerMutation();
   const [updateCoNumber, updateCoNumberResponse] = useUpdateOrderMutation();
+  const [updatePOFileAPI, updatePOFileAPIResponse] = useUpdatePoFileMutation();
 
   const selectedPrincipalAccount = useAppSelector(getSelectedPrincipalAccount);
 
@@ -642,6 +644,8 @@ export const PoOrderDetailsScreen: React.FC = () => {
         },
         uploadedDate: response?.data?.uploadedDate,
         orderStatus: response?.data?.orderState,
+        poFileId: response?.data?.pofileId,
+        poNumber: response?.data?.poNumber,
       });
     }
   }, [response, appliedFilters]);
@@ -916,6 +920,8 @@ export const PoOrderDetailsScreen: React.FC = () => {
         },
         uploadedDate: response?.data?.uploadedDate,
         orderStatus: response?.data?.orderState,
+        poFileId: response?.data?.pofileId,
+        poNumber: response?.data?.poNumber,
       });
     }
     if (editDiscountResponse?.isError) {
@@ -1062,6 +1068,8 @@ export const PoOrderDetailsScreen: React.FC = () => {
         },
         uploadedDate: response?.data?.uploadedDate,
         orderStatus: response?.data?.orderState,
+        poFileId: response?.data?.pofileId,
+        poNumber: response?.data?.poNumber,
       });
     }
     if (editOrderResponse?.isError) {
@@ -1196,6 +1204,7 @@ export const PoOrderDetailsScreen: React.FC = () => {
 
       type: type,
       downloadtype: downloadtype,
+      poFileId: response?.data?.pofileId
     });
   };
 
@@ -1332,10 +1341,13 @@ export const PoOrderDetailsScreen: React.FC = () => {
   }, [response]);
 
   useEffect(() => {
-    if (cancelOrderResponse?.isSuccess && cancelOrderResponse?.data) {
+    if (
+      (cancelOrderResponse?.isSuccess && cancelOrderResponse?.data) ||
+      updatePOFileAPIResponse?.isSuccess
+    ) {
       fetch(getPayload());
     }
-  }, [cancelOrderResponse]);
+  }, [cancelOrderResponse, updatePOFileAPIResponse]);
 
   return (
     <LinearGradient
@@ -1419,6 +1431,8 @@ export const PoOrderDetailsScreen: React.FC = () => {
             },
           });
         }}
+        updatePOFileAPI={updatePOFileAPI}
+        updatePOFileAPIResponse={updatePOFileAPIResponse}
       />
       <LinearGradientCard
         cardStyle={{

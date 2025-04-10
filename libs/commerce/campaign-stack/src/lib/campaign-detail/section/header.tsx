@@ -23,6 +23,7 @@ export const CampaignDetailHeader: React.FC<CampaignDetailsHeaderProps> = ({
   const navigate = useNavigate();
   const { actionButtonOptions, openAction, getColor, setOpenAction } =
     useHeader({
+      customerCount: campaginDetails?.data?.customerCount,
       onPublish,
       isPublished: campaginDetails?.data?.status
         ? campaginDetails?.data?.status === PublishStatus?.PUBLISHED
@@ -38,9 +39,9 @@ export const CampaignDetailHeader: React.FC<CampaignDetailsHeaderProps> = ({
       >
         <img
           alt="back-btn"
-          src={SHARED_SVGS.BackArrowLT}
-          height={'16px'}
-          width={'16px'}
+          src={SHARED_SVGS.LeftArrowIcon}
+          height={'20px'}
+          width={'20px'}
           onClick={() => navigate(CFA_COMMERCE_APP_ROUTES.CAMPAIGN_LIST)}
           className='campaign-detail-header-back-btn-img'
         />

@@ -1,14 +1,19 @@
-import React from 'react';
-import { View, StatusBar, ScrollView, RefreshControl } from 'react-native';
+import React, { Suspense, useEffect } from 'react';
+import { View, ScrollView, RefreshControl } from 'react-native';
 import {
   getUserData,
   ConfigModule,
   getWorkspaceId,
   useAppSelector,
   useGetLoggedInUserType,
-  useLazyClockInHistoryQuery,
   useLazyGetConfigDetailsQuery,
   getNotifyOrderStatus,
+  getActiveVisitId,
+  useLazyGetDivisionsQuery,
+  useLazyGetAllLocationsQuery,
+  dispatch,
+  updateHasDefaultCfas,
+  updateHasDefaultdivision,
 } from '@zonofi/seller-rtk-store';
 import {
   colors,
@@ -21,14 +26,19 @@ import {
   HomeModalGroupRef,
   DateRangeInString,
   useBackPressExitApp,
+  CheckoutToast,
+  HomeScreenLoader,
+  InviteUserType,
+  BottomNavigationStackNavProps,
+  ScreenWrapper,
 } from '@zonofi/zono-app';
 import moment from 'moment';
-import { SalesHome } from './sales-home';
-import { SellerHome } from './seller-home';
 import { DistributorHome } from './distributor-home';
 import { DrawerActions } from '@react-navigation/native';
 import { registerTranslation, en } from 'react-native-paper-dates';
-import { BottomNavigationStackNavProps } from '../../../navigation';
+
+const SellerHome = React.lazy(() => import('./seller-home'));
+const SalesHome = React.lazy(() => import('./sales-home'));
 
 const INITIAL_DATERANGE: DateRangeInDate = {
   startDate: moment().subtract(7, 'days').toDate(),
@@ -46,13 +56,50 @@ export const HomeScreen: React.FC<
   const userData = useAppSelector(getUserData);
   const orderStatus = useAppSelector(getNotifyOrderStatus);
 
-  const { workspaceRoles } = userData || {};
-  const isAdmin = workspaceRoles?.[0] === 'adm';
+  const [fetchCFAsLoaction, fetchCFAsLoactionResponse] =
+    useLazyGetAllLocationsQuery();
+  const [divisionsAPI, divisionsAPIResponse] = useLazyGetDivisionsQuery();
+
+  useEffect(() => {
+    if (workspaceId) {
+      fetchCFAsLoaction({
+        workspaceId: workspaceId as string,
+        isNoCache: true,
+      });
+      divisionsAPI({ workspaceId: workspaceId as string, isNoCache: true });
+    }
+  }, []);
+
+  // Handle CFA and Division Data
+  useEffect(() => {
+    if (
+      fetchCFAsLoactionResponse.isSuccess &&
+      !fetchCFAsLoactionResponse.isFetching &&
+      fetchCFAsLoactionResponse.data?.cfas
+    ) {
+      const hasDefaultCfas =
+        fetchCFAsLoactionResponse.data?.cfas.some(
+          (item) => item.isDefault === true
+        ) ?? false;
+      dispatch(updateHasDefaultCfas(hasDefaultCfas));
+    }
+
+    if (
+      divisionsAPIResponse.isSuccess &&
+      !divisionsAPIResponse.isFetching &&
+      divisionsAPIResponse.data?.divisions
+    ) {
+      const hasDefaultDivision =
+        divisionsAPIResponse.data?.divisions.some(
+          (item) => item.isDefault === true
+        ) ?? false;
+      dispatch(updateHasDefaultdivision(hasDefaultDivision));
+    }
+  }, [fetchCFAsLoactionResponse, divisionsAPIResponse]);
 
   const [fetchConfigDetails] = useLazyGetConfigDetailsQuery();
-  const [fetchHistory] = useLazyClockInHistoryQuery();
-  const isBuyer = loggedInUserType === 'distributor';
-  const isSales = loggedInUserType === 'sales';
+  const isBuyer = loggedInUserType === InviteUserType.DISTRIBUTOR;
+  const activeVisitId = useAppSelector(getActiveVisitId);
   const { headerText, subHeaderText } = useGetHeaderText();
   const [refreshing, setRefreshing] = React.useState(false);
   const [dateRange, setDateRange] =
@@ -80,7 +127,8 @@ export const HomeScreen: React.FC<
     ref.current?.showDatePickerModal(true);
   }, []);
 
-  const openClockInModal = () => ref.current?.showClockinModal();
+  const openClockInModal = (txt?: string) => ref.current?.showClockinModal(txt);
+  const showActiveCheckinModal = () => ref.current?.showActiveCheckinModal();
 
   React.useEffect(() => {
     if (orderStatus) {
@@ -97,18 +145,7 @@ export const HomeScreen: React.FC<
       module: ConfigModule.CATALOGUE,
       rollback: false,
     });
-  }, []);
-
-  React.useEffect(() => {
-    if (isSales) {
-      fetchHistory({
-        sellerWorkspaceId: workspaceId,
-        teamMemberId: userData?.inviteId || '',
-        startDate: moment(dateRange.startDate).format('YYYY-MM-DD'),
-        endDate: moment(dateRange.endDate).format('YYYY-MM-DD'),
-      });
-    }
-  }, [isSales]);
+  }, [fetchConfigDetails, workspaceId]);
 
   const onBeSellerPress = () => {
     //@ts-ignore
@@ -124,13 +161,9 @@ export const HomeScreen: React.FC<
   }, [userData]);
 
   return (
-    <View
-      style={[
-        globalStyles.flex1,
-        { backgroundColor: colors['lightTheme'].homeScreen.backgroundColor },
-      ]}
+    <ScreenWrapper
+      containerStyle={[{ backgroundColor: colors['lightTheme'].background }]}
     >
-      <StatusBar backgroundColor={colors['lightTheme'].homeScreen.header} />
       <TopHeader
         headerText={headerText}
         subHeaderText={subHeaderText}
@@ -141,17 +174,18 @@ export const HomeScreen: React.FC<
         //   isBuyer && isAdmin && <DistributorAction onPress={onBeSellerPress} />
         // }
       />
+      {loggedInUserType === 'sales' && !!activeVisitId && <CheckoutToast />}
       <ScrollView
         showsVerticalScrollIndicator={false}
         style={[
           globalStyles.flex1,
           globalStyles.pV16,
           globalStyles.gap16,
-          { backgroundColor: colors['lightTheme'].homeScreen.backgroundColor },
+          {
+            backgroundColor: colors['lightTheme'].homeScreen.backgroundColor,
+          },
         ]}
         contentContainerStyle={[globalStyles.gap16]}
-        keyboardDismissMode="on-drag"
-        keyboardShouldPersistTaps="handled"
         contentInsetAdjustmentBehavior="always"
         refreshControl={
           <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
@@ -164,6 +198,7 @@ export const HomeScreen: React.FC<
           }}
           isRefetch={refreshing}
           openClockInModal={openClockInModal}
+          showActiveCheckinModal={showActiveCheckinModal}
         />
         <View
           style={{ marginBottom: bottomInsets === 0 ? 80 : bottomInsets }}
@@ -174,7 +209,7 @@ export const HomeScreen: React.FC<
           setDateRange={setDateRange}
         />
       </ScrollView>
-    </View>
+    </ScreenWrapper>
   );
 };
 
@@ -182,12 +217,27 @@ interface HomeScreenContentsProps {
   dateRange: DateRangeInString;
   isRefetch: boolean;
   openClockInModal: () => void;
+  showActiveCheckinModal: () => void;
 }
 
 const HomeScreenContents: React.FC<HomeScreenContentsProps> = (props) => {
   const loggedInUserType = useGetLoggedInUserType();
 
-  if (loggedInUserType === 'distributor') return <DistributorHome />;
-  if (loggedInUserType === 'sales') return <SalesHome {...props} />;
-  return <SellerHome {...props} />;
+  if (loggedInUserType === InviteUserType.DISTRIBUTOR) {
+    return <DistributorHome />;
+  }
+
+  if (loggedInUserType === InviteUserType.SALES_LOWER) {
+    return (
+      <Suspense fallback={<HomeScreenLoader />}>
+        <SalesHome {...props} />
+      </Suspense>
+    );
+  }
+
+  return (
+    <Suspense fallback={<HomeScreenLoader />}>
+      <SellerHome {...props} />
+    </Suspense>
+  );
 };

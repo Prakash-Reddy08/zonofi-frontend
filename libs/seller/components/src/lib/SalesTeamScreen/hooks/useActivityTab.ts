@@ -8,8 +8,10 @@ import {
   useAppSelector,
   useCustomerLocationUpdateMutation,
   useLazyClockInHistoryQuery,
-  useLazyGetVisitsQuery,
+  useDownloadSalesmenReportMutation,
+  useLazyGetWebVisitsQuery,
   VisitResponse,
+  DocumentMimeTypes,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import { useEffect, useState } from 'react';
@@ -29,6 +31,8 @@ export const useActivityTab = (): UseActivityTabState => {
   const [selectedId, setSelectedId] = useState('');
   const [modifyLocation, setModifyLocation] = useState('');
   const [location, setLocation] = useState<string | null>(null);
+  const [downloadSalesmenDetails, downloadSalesmenDetailsResponse] =
+    useDownloadSalesmenReportMutation();
   const [updateCustomerLatLng, setUpdateCustomerLatLng] = useState<{
     lat: number;
     lng: number;
@@ -66,7 +70,7 @@ export const useActivityTab = (): UseActivityTabState => {
   );
   const workSpace = useAppSelector(getWorkspace);
   const [getUserColckIn, userColckInRes] = useLazyClockInHistoryQuery();
-  const [getUserActivityReq, useActivityRes] = useLazyGetVisitsQuery();
+  const [getUserActivityReq, useActivityRes] = useLazyGetWebVisitsQuery();
   const [updateLatLng] = useCustomerLocationUpdateMutation();
   const setDateSelectionRange = (val: { startDate: Date; endDate: Date }) => {
     dispatch(
@@ -179,34 +183,73 @@ export const useActivityTab = (): UseActivityTabState => {
 
   useEffect(() => {
     if (!useActivityRes.isFetching && useActivityRes.isSuccess) {
-      const data = useActivityRes?.data?.visits?.reduce((acc, data) => {
-        const date = moment(data?.visitedDateTime).format('YYYY-MM-DD');
-        if (acc[date]) {
-          acc[date].push(data);
-        } else {
-          acc[date] = [data];
-        }
+      const data = useActivityRes?.data
+        ?.map((x) => x?.visits)
+        .flat()
+        ?.reduce((acc, data) => {
+          const date = moment(data?.visitedDateTime).format('YYYY-MM-DD');
+          if (acc[date]) {
+            acc[date].push(data);
+          } else {
+            acc[date] = [data];
+          }
 
-        return acc;
-      }, {});
+          return acc;
+        }, {});
       setUserVisitActivity(data);
 
-      const latlong = useActivityRes?.data?.visits?.map((visit) => ({
-        id: visit.id,
-        pinIcon: getLocationStatus(visit.locationStatus),
-        name: visit.customerDetails.name,
-        date: moment(visit.visitedDateTime).format('DD MMM YYYY'),
-        time: moment(visit.visitedDateTime).format('h:mm A'),
-        latAndLng: { lat: Number(visit.lat), lng: Number(visit.lng) },
-      }));
+      const latlong = useActivityRes?.data
+        ?.map((x) => x?.visits)
+        .flat()
+        ?.map((visit) => ({
+          id: visit.id,
+          pinIcon: getLocationStatus(visit.locationStatus),
+          name: visit.customerDetails.name,
+          date: moment(visit.visitedDateTime).format('DD MMM YYYY'),
+          time: moment(visit.visitedDateTime).format('h:mm A'),
+          latAndLng: { lat: Number(visit.lat), lng: Number(visit.lng) },
+        }));
       setLatLngData(latlong);
     }
   }, [useActivityRes]);
 
-  // console.log('scrollViewDate',scrollViewDate)
+  const downloadSalesmenDetailsApi = () => {
+    downloadSalesmenDetails({
+      teamMemberId: params?.get('id'),
+      startDate: moment(startDate).format('YYYY-MM-DD').toString(),
+      endDate: moment(endDate).format('YYYY-MM-DD').toString(),
+      sellerWorkspaceId: workSpace.id,
+    });
+  };
+
+  const downloadXLSX = (data: any, name: string) => {
+    const url = window.URL.createObjectURL(new Blob([data]));
+    const link = document.createElement('a');
+    link.href = url;
+    link.setAttribute(
+      'download',
+      `${name}_from_${moment(startDate).format('DD-MM-YYYY')}_to_${moment(
+        endDate
+      ).format('DD-MM-YYYY')}.xlsx`
+    );
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  };
 
   useEffect(() => {
-    const data = useActivityRes?.data?.visits
+    if (downloadSalesmenDetailsResponse?.isSuccess) {
+      downloadXLSX(
+        downloadSalesmenDetailsResponse.data,
+        `salesmen+_details_report`
+      );
+    }
+  }, [downloadSalesmenDetailsResponse]);
+
+  useEffect(() => {
+    const data = useActivityRes?.data
+      ?.map((x) => x?.visits)
+      .flat()
       ?.filter((visit) => visit.id === updateCustomer)
       .map((item) => ({ lat: Number(item?.lat), lng: Number(item?.lng) }))[0];
     setUpdateCustomerLatLng(data);
@@ -219,7 +262,7 @@ export const useActivityTab = (): UseActivityTabState => {
 
     fetchLocation();
   }, [updateCustomer]);
-
+  const VisitsRes = useActivityRes?.data;
   return {
     latLngData,
     modifyLocation,
@@ -236,11 +279,13 @@ export const useActivityTab = (): UseActivityTabState => {
     setSelectedId,
     setIsCustomerDetailsDrawerOpen,
     getVisitData,
+    VisitsRes,
     setModifyLocation,
     setPopup,
     incrementDate,
     decrementDate,
     setDateSelectionRange,
     updateLoaction,
+    downloadSalesmenDetailsApi,
   };
 };

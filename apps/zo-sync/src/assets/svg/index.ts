@@ -38,6 +38,25 @@ import FilterNew from './FilterNew.svg';
 import ToolTip from './ToolTip.svg';
 import Calendar from './calendarIcon.svg';
 import CalendarFaded from './calender-faded.svg';
+import Pricelist from './Pricelist.svg';
+import PricelistDark from './PricelistDark.svg';
+import  Settings  from './Settings.svg';
+import custom_column from './custom_column.svg';
+import customerSettings from './customerSettings.svg';
+import productSettings from './productsSettings.svg';
+import invoiceSettings from './invoiceSettings.svg';
+import ledgerSettings from './ledgersSettings.svg';
+import priceList from './priceListSettings.svg';
+import Loading from './loading.gif';
+import info from './info.svg';
+import success_Tick from './Success_Tick.svg'
+import backArrow from './backArrow.svg'
+import customers_notMapped from './customers_notMapped.svg';
+import product_notMapped  from './product_notMapped.svg';
+import ledger_notMapped from './ledger_notMapped.svg';
+import invoices_notMapped from './invoices_notMapped.svg';
+import noCompaniesFound from './noCompaniesFound.svg';
+import salesOrder from './salesOrder.svg';
 
 export const ZO_SVGS = {
   ArrowDown: ArrowDown,
@@ -80,4 +99,23 @@ export const ZO_SVGS = {
   ToolTip : ToolTip,
   Calendar : Calendar,
   CalendarFaded : CalendarFaded,
+  Pricelist : Pricelist,
+  PricelistDark : PricelistDark,
+  Settings : Settings,
+  Custom_column : custom_column,
+  CustomerSettings : customerSettings,
+  ProductSettings : productSettings,
+  InvoiceSettings : invoiceSettings,
+  LedgerSettings : ledgerSettings,
+  PriceList : priceList,
+  Loading : Loading,
+  info : info,
+  success_Tick : success_Tick,
+  backArrow : backArrow,
+  customers_notMapped : customers_notMapped,
+  product_notMapped : product_notMapped,
+  ledger_notMapped : ledger_notMapped,
+  invoices_notMapped : invoices_notMapped,
+  noCompaniesFound : noCompaniesFound,
+  salesOrder : salesOrder,
 };

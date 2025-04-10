@@ -91,7 +91,7 @@ export const useProductsList = (props: ProductsListProps) => {
       campaignId,
       ...(searchKey ? { searchKey } : {}),
       workspaceId: workspace.id,
-      pageNo: pageNo,
+      ...(searchKey ? { pageNo: 1 } : { pageNo: pageNo }),
       pageSize,
       ...(categoryCodes?.length > 0 ? { categoryCodes } : {}),
       ...(divisionIds?.length > 0 ? { divisionIds } : {}),
@@ -118,6 +118,10 @@ export const useProductsList = (props: ProductsListProps) => {
       sellerWorkspaceId: workspace.id,
     });
   }, []);
+
+   useEffect(() => {
+   setPageNo(1);
+  }, [appliedFilters]);
 
   useEffect(() => {
     if (skuCode && skuCode?.length > 1) {
@@ -401,8 +405,8 @@ export const useProductsList = (props: ProductsListProps) => {
                     : SHARED_SVGS.CheckBoxDefault
                 }
                 style={{
-                  height: 15,
-                  width: 15,
+                  height: 16,
+                  width: 16,
                 }}
                 alt=""
               />

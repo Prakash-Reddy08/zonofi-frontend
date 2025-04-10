@@ -3,6 +3,7 @@ import './add-to-cart-btn.scss';
 import { ZoButton } from '@zonofi/zo-components';
 import { COMMS_SVGS } from '../../../../assets';
 import { CircularProgress } from '@mui/material';
+import { getChatActionDrawer, useAppSelector } from '@zonofi/seller-rtk-store';
 interface AddToCartBtnProps {
   isLoading: boolean;
   isAddedToCart: boolean;
@@ -22,6 +23,8 @@ export const AddToCartBtn: React.FC<AddToCartBtnProps> = ({
   isAddingToCart,
 }) => {
   const [currentQuantity, setCurrentQuantity] = useState(Number(quantity || 0));
+  const actionDrawer = useAppSelector(getChatActionDrawer);
+  const { orderStatus } = actionDrawer;
   useEffect(() => {
     setCurrentQuantity(quantity || 0);
   }, [quantity]);
@@ -29,7 +32,9 @@ export const AddToCartBtn: React.FC<AddToCartBtnProps> = ({
     <ZoButton
       onClick={handleAddToCart}
       className="create-order-add-to-cart-btn primary-font-semibold"
-      label={'Add to Cart'}
+      label={
+        orderStatus === 'SubmittedByCustomer' ? 'Add To Order' : 'Add to Cart'
+      }
       isLoading={isAddingToCart}
       variant={'secondary'}
       endIcon={<COMMS_SVGS.RightArrowCart />}

@@ -2,6 +2,7 @@
   height: 100vh;
   display: flex;
   flex-direction: column;
+  overflow: hidden;
 }
 
 .primary-font-regular {
@@ -18,4 +19,92 @@
 
 .primary-font-italic {
   font-family: 'Segoe-UI-Italic';
+}
+
+.secondary-font-regular {
+  font-family: 'IBMPlexSans';
+}
+
+.secondary-font-semibold {
+  font-family: 'IBMPlexSans-SemiBold';
+}
+
+.secondary-font-bold {
+  font-family: 'IBMPlexSans-Bold';
+}
+
+.secondary-font-italic {
+  font-family: 'IBMPlexSans-Italic';
+}
+
+@media screen and (max-width: 1366px) {
+  .seller-font-size-mini {
+    font-size: 7px !important;
+  }
+  .seller-font-size-small {
+    font-size: 9px !important;
+  }
+  .seller-font-size-regular {
+    font-size: 11px !important;
+  }
+  .seller-font-size-medium {
+    font-size: 13px !important;
+  }
+  .seller-font-size-sub-heading {
+    font-size: 15px !important;
+  }
+  .seller-font-size-heading {
+    font-size: 17px !important;
+  }
+  .seller-font-size-heading-large {
+    font-size: 18px !important;
+  }
+}
+
+@media screen and (min-width: 1367px) and (max-width: 1440px) {
+  .seller-font-size-mini {
+    font-size: 8px !important;
+  }
+  .seller-font-size-small {
+    font-size: 10px !important;
+  }
+  .seller-font-size-regular {
+    font-size: 12px !important;
+  }
+  .seller-font-size-medium {
+    font-size: 14px !important;
+  }
+  .seller-font-size-sub-heading {
+    font-size: 16px !important;
+  }
+  .seller-font-size-heading {
+    font-size: 18px !important;
+  }
+  .seller-font-size-heading-large {
+    font-size: 20px !important;
+  }
+}
+
+@media screen and (min-width: 1441px) {
+  .seller-font-size-mini {
+    font-size: 10px !important;
+  }
+  .seller-font-size-small {
+    font-size: 12px !important;
+  }
+  .seller-font-size-regular {
+    font-size: 14px !important;
+  }
+  .seller-font-size-medium {
+    font-size: 16px !important;
+  }
+  .seller-font-size-sub-heading {
+    font-size: 18px !important;
+  }
+  .seller-font-size-heading {
+    font-size: 20px !important;
+  }
+  .seller-font-size-heading-large {
+    font-size: 24px !important;
+  }
 }

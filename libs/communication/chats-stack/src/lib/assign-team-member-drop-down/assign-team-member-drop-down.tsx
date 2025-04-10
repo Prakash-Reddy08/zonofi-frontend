@@ -1,4 +1,5 @@
-import React, { useContext, useEffect, useState } from 'react';
+import React, { useContext, useEffect, useRef, useState } from 'react';
+// eslint-disable-next-line @nx/enforce-module-boundaries
 import { CustomEllipsis } from '@zonofi/seller-design-system';
 import { InputText, SHARED_SVGS, ThemeContext, Tooltip } from '@zonofi/shared';
 import {
@@ -35,6 +36,8 @@ const searchIcon = () => {
 };
 
 export const AssignTeamMemberDropDown: React.FC = () => {
+  const dropdownRef = useRef<HTMLDivElement | null>(null);
+
   const { theme } = useContext(ThemeContext);
   const [showDropDown, setShowDropDown] = useState(false);
   const [channelData, setChannelData] = useState<DropDownOptionProps[]>([]);
@@ -67,6 +70,22 @@ export const AssignTeamMemberDropDown: React.FC = () => {
     }
     return 'Assign';
   };
+  useEffect(() => {
+    function handleClickOutside(event) {
+      if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
+        setShowDropDown(false);
+      }
+    }
+
+    if (showDropDown) {
+      document.addEventListener('mousedown', handleClickOutside);
+    }
+
+    // Cleanup event listener
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+    };
+  }, [showDropDown]);
   const onAssignClick = () => {
     setShowDropDown(false);
     const newAssignedTeam = channelData
@@ -296,7 +315,7 @@ export const AssignTeamMemberDropDown: React.FC = () => {
       )}
 
       {showDropDown && (
-        <div className="header-drop-down-drop-down-con">
+        <div ref={dropdownRef} className="header-drop-down-drop-down-con">
           <span
             style={{
               ...theme.fontConfig.semiBold,

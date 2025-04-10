@@ -7,7 +7,7 @@ import {
   ProductVariantCategory,
 } from '@zonofi/zono-money-store';
 import { useSearchParams } from 'react-router-dom';
-import { getConfigValue } from '@zonofi/common';
+import { onClickRaiseRequest } from '../utilities';
 
 interface ProductFooterProps {
   onDecrement: (
@@ -65,6 +65,7 @@ export const ProductFooter: React.FC<ProductFooterProps> = ({
 }) => {
   const [searchParams] = useSearchParams();
   const hideAddToCart = searchParams?.get('hideAddToCart') === 'true';
+  const orderId = searchParams?.get('orderId');
   const inviteData = useAppSelector(getCustomerInvite);
   const workspaceId = inviteData?.seller?.workspaceId;
   const customerId = inviteData?.inviteId;
@@ -85,23 +86,18 @@ export const ProductFooter: React.FC<ProductFooterProps> = ({
     }
   }, [isMoqError, productDetails]);
 
-  const onClickRaiseRequest = () => {
-    const encodedMessage = encodeURIComponent(
-      `I have a query related to ${productDetails?.title}`
-    );
-    if (waConfig?.whatsappPhoneNo && waConfig?.whatsappPhoneNo?.trim()) {
-      window.location.href = `https://wa.me/${waConfig.whatsappPhoneNo}?text=${encodedMessage}`;
-    } else if (workspaceId === 'c9bedd72-85d7-41c4-8c62-e33ffc926966') {
-      window.location.href =
-        getConfigValue('WAPP_REDIRECT_BJ_GROUP') + '?text=' + encodedMessage;
-    } else {
-      window.location.href =
-        getConfigValue('WAPP_REDIRECT') + '?text=' + encodedMessage;
-    }
-  };
   return (
     <footer className="product-footer">
-      <button className="secondary-button" onClick={onClickRaiseRequest}>
+      <button
+        className="secondary-button"
+        onClick={() => {
+          onClickRaiseRequest({
+            title: productDetails?.title,
+            whatsappPhoneNo: waConfig?.whatsappPhoneNo,
+            workspaceId: workspaceId,
+          });
+        }}
+      >
         <img src={SVGS.ChantIconBlack} alt="" />
         <div className="btn-text">
           <div className="btn-text-small">Any query?</div>
@@ -178,6 +174,8 @@ export const ProductFooter: React.FC<ProductFooterProps> = ({
               <div className="quantity-input-loader">
                 <LoadingSpinner size={15} />
               </div>
+            ) : orderId ? (
+              'Add To Order'
             ) : (
               'Add To Cart'
             )}

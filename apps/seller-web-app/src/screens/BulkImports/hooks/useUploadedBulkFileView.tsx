@@ -16,6 +16,7 @@ import {
   getAppliedFilters,
   getSearchKey,
   clearAppliedFilter,
+  BulkImportDataMdmerror,
 } from '@zonofi/seller-rtk-store';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import { useJsonToCsv } from 'react-json-csv';
@@ -26,6 +27,7 @@ import { getFormattedAmount } from '@zonofi/common';
 import { InvoiceStatusTags } from '@zonofi/commerce-common';
 import { HeaderFeatures } from '@zonofi/seller-design-system';
 import { ALL_ROUTES } from '@zonofi/shared';
+import { MasterEnum } from '../../ERPDataSyncPreview/model';
 
 export const useUploadedBulkFileView = () => {
   const workspaceId = useAppSelector(getWorkspaceId);
@@ -88,6 +90,10 @@ export const useUploadedBulkFileView = () => {
         return 'bulkLedgerUpload';
       case 'INVOICE_INBOUND':
         return 'bulkInvoiceUpload';
+      case 'PRICE_LIST':
+        return 'bulkPriceListUpload';
+      case 'CART_INBOUND':
+        return 'bulkOrderUpload';
       default:
         return 'bulkCfaUpload';
     }
@@ -280,15 +286,28 @@ export const useUploadedBulkFileView = () => {
   const columnConfig = useAppSelector(getConfigByTableKey(screenColumnConfig));
   const filteredColumns = { ...columnConfig };
   delete filteredColumns.actions;
-  const selectedConfig: any = {
-    rowNo: { name: 'Row No' },
-    ...filteredColumns,
-    reason: { name: 'Reason', field: 'component' },
-    taskStatus: { name: 'Task Status' },
-  };
+  const selectedConfig: any =
+    entity === MasterEnum.CART_INBOUND
+      ? filteredColumns
+      : {
+          rowNo: { name: 'Row No' },
+          ...filteredColumns,
+          reason: { name: 'Reason', field: 'component' },
+          taskStatus: { name: 'Task Status' },
+        };
 
   const [sortBy, setSortBy] = useState('');
   const [sortDirection, setSortDirection] = useState('ASC');
+  const [customersListDrawer, setCustomersListDrawer] = useState<{
+    open: boolean;
+    customerList: {
+      customerId: string;
+      customerName: string;
+    }[];
+  }>({
+    open: false,
+    customerList: [],
+  });
 
   const navigate = useNavigate();
 
@@ -584,6 +603,10 @@ export const useUploadedBulkFileView = () => {
       } else {
         cfaCodes = '-';
       }
+      console.log('cfaCodes: ', cfaCodes);
+      console.log('divisionCode: ', divisionCode);
+      console.log('item?.divisionCFACodes: ', item?.divisionCFACodes);
+      console.log('item?.cfa: ', item?.cfa);
       return {
         rowNo: fetchRecordsAPIResponse?.data?.startRecord + index,
         cfaName: {
@@ -686,12 +709,24 @@ export const useUploadedBulkFileView = () => {
         cstNumber: item?.CSTNumber,
         licenseNumber: item?.dlNumber,
         licenseExpiryDate: item?.dlExpiry,
-        division: item?.cfa?.[0]?.divisionCodes?.map((i) => i?.code)?.join(','),
+        division: item?.cfa
+          ? isString(item?.cfa)
+            ? JSON.parse(item?.cfa)?.[0]
+                ?.divisionCodes?.map((i) => i?.code)
+                ?.join(',')
+            : item?.cfa?.[0]?.divisionCodes?.map((i) => i?.code)?.join(',')
+          : '',
         grossCreditLimit: item?.grossCreditLimit,
         creditLimitPeriod: item?.creditLimitPeriod,
         cfa: isArray(cfaCodes)
           ? cfaCodes?.join(',')
-          : item?.cfa?.map((i) => i?.cfaCode)?.join(','),
+          : item?.cfa
+          ? isString(item?.cfa)
+            ? JSON.parse(item?.cfa)
+                ?.map((i) => i?.cfaCode)
+                ?.join(',')
+            : item?.cfa?.map((i) => i?.cfaCode)?.join(',')
+          : '',
         addressLine1: item?.physicalAddress?.address1,
         addressLine2: item?.physicalAddress?.address2,
         shippingAddressIsSameAsPhysicalAddress:
@@ -747,6 +782,7 @@ export const useUploadedBulkFileView = () => {
         invoiceStatus: (
           <InvoiceStatusTags invoiceStatus={item?.invoiceStatus} />
         ),
+        priceListCode: item?.priceListCode,
         reason: item?.mdmerror?.message ? (
           <View style={{ minWidth: 230 }}>
             <Text>{item?.mdmerror?.message}</Text>
@@ -758,6 +794,140 @@ export const useUploadedBulkFileView = () => {
     });
   };
 
+  const getPriceListData = () => {
+    interface priceListTableListType {
+      rowNo?: number;
+      id?: string;
+      rowType?: string;
+      code: string;
+      name: string;
+      productSku: string;
+      productPts: string;
+      priceListItems: string;
+      productPtr: string;
+      productName: string;
+      customers?: {
+        customerId: string;
+        customerName: string;
+      }[];
+      mdmerror?: BulkImportDataMdmerror;
+      upload_status?: string;
+    }
+
+    let priceListTableList: priceListTableListType[] = [];
+
+    fetchRecordsAPIResponse?.data?.records?.forEach((item, index) => {
+      priceListTableList?.push({
+        rowNo: index + 1,
+        rowType: 'parent',
+        code: item?.code,
+        name: item?.name,
+        productSku: '-',
+        productName: '-',
+        productPts: '-',
+        productPtr: '-',
+        priceListItems: item?.priceListItems,
+        customers: item?.customers,
+        mdmerror: item?.mdmerror,
+        upload_status: item?.upload_status,
+      });
+
+      item?.priceListItems &&
+        JSON.parse(item?.priceListItems)?.forEach((product) => {
+          priceListTableList?.push({
+            code: '',
+            name: '',
+            productSku: product?.skuCode || '-',
+            productPts: getFormattedAmount(Number(product?.pts) || 0) || '-',
+            priceListItems: '',
+            productPtr: getFormattedAmount(Number(product?.ptr) || 0) || '-',
+            productName: product?.productName || '-',
+            customers: item?.customers,
+          });
+        });
+    });
+
+    return priceListTableList?.map((item, index) => {
+      return {
+        rowNo: item?.rowNo,
+        priceListName: item?.name,
+        code: item?.code,
+        sku: item?.productSku,
+        price: item?.productPts,
+        priceWithMargin: item?.productPtr,
+        productName: item?.productName,
+        customers:
+          item?.rowType === 'parent' ? (
+            <span
+              className="erp-sync-pricelist-link"
+              onClick={() =>
+                setCustomersListDrawer({
+                  open: true,
+                  customerList: item?.customers,
+                })
+              }
+            >
+              View Customers
+            </span>
+          ) : (
+            <></>
+          ),
+        reason:
+          item?.rowType === 'parent' ? (
+            item?.mdmerror?.message ? (
+              <View style={{ minWidth: 230 }}>
+                <Text>{item?.mdmerror?.message}</Text>
+              </View>
+            ) : (
+              '-'
+            )
+          ) : (
+            ''
+          ),
+        taskStatus:
+          item?.rowType === 'parent'
+            ? item?.upload_status
+              ? getTaskTag(item?.upload_status)
+              : ''
+            : '',
+      };
+    });
+  };
+  const getOrderListData = () => {
+    return fetchRecordsAPIResponse?.data?.records?.map((item, index) => {
+      const sNo = fetchRecordsAPIResponse?.data?.startRecord + index;
+      let skuCount = 0;
+      try {
+        skuCount = JSON.parse(item?.itemList)?.length;
+      } catch (error) {
+        console.log(error);
+      }
+      return {
+        sNo: sNo,
+        orderedDate: item?.order_date
+          ? moment(item?.order_date).format('DD-MM-YYYY')
+          : '-',
+        orderNo: {
+          title: item?.refOrderNumber || '<Not Available>',
+          isHyperLink: false,
+          navigate: () => {},
+        },
+        customerName: {
+          companyName: item?.CompanyName || item?.customerName || '-',
+          profilePic: '',
+          name: item?.customerName || '-',
+          status: '',
+          onClick: () => {},
+          textOverflowLimit: 25,
+        },
+        skuCount: skuCount,
+        netOrderValue: item?.totalOrderValue
+          ? getFormattedAmount(item?.totalOrderValue / 100)
+          : '-',
+        tags: item?.tag ? (item?.tag === 'AM' ? 'Morning' : 'Evening') : '-',
+      };
+    });
+  };
   useEffect(() => {
     if (fetchRecordsAPIResponse?.isSuccess) {
       const newParsedArray = fetchRecordsAPIResponse?.data?.records?.map(
@@ -830,5 +1000,9 @@ export const useUploadedBulkFileView = () => {
     setOpenCalender,
     dateSelectionRange,
     setDateSelectionRange,
+    getPriceListData,
+    customersListDrawer,
+    setCustomersListDrawer,
+    getOrderListData,
   };
 };

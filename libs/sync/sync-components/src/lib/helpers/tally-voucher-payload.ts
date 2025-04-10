@@ -1,9 +1,9 @@
 // Gives all the alterIds within the given date range
 export const getTallyVoucherAlterIdsWithinDateRange = (
-    fromDate: string,
-    toDate: string
-  ) => {
-    return `
+  fromDate: string,
+  toDate: string
+) => {
+  return `
         <ENVELOPE>
           <HEADER>
               <VERSION>1</VERSION>
@@ -29,13 +29,44 @@ export const getTallyVoucherAlterIdsWithinDateRange = (
               </DESC>
           </BODY>
       </ENVELOPE>`;
-  };
-  
-  export const getTallyVouchersWithinAlterIds = (
-    alterId1: string,
-    alterId2: string
-  ) => {
-    return `
+};
+
+export const getTallyVoucherAlterIdsWithinDateRangeAfter = (maxId: string) => {
+  return `
+        <ENVELOPE>
+          <HEADER>
+              <VERSION>1</VERSION>
+              <TALLYREQUEST>EXPORT</TALLYREQUEST>
+              <TYPE>COLLECTION</TYPE>
+              <ID>CUSTOMVOUCHERDATA</ID>
+          </HEADER>
+          <BODY>
+              <DESC>
+                  <TDL>
+                      <TDLMESSAGE>
+                          <COLLECTION ISMODIFY="No" ISFIXED="No" ISINITIALIZE="No" ISOPTION="No" ISINTERNAL="No" NAME="CUSTOMVOUCHERDATA">
+                              <TYPE>VOUCHER</TYPE>
+                              <FETCH>ALTERID</FETCH>
+                              <FILTER>Masterfilter</FILTER>
+                          </COLLECTION>
+                           <SYSTEM TYPE="Formulae" NAME="Masterfilter">$ALTERID > ${maxId} </SYSTEM>
+                      </TDLMESSAGE>
+                  </TDL>
+              </DESC>
+          </BODY>
+      </ENVELOPE>`;
+};
+
+export const getTallyVouchersWithinAlterIds = (
+  alterId1: string,
+  alterId2: string,
+  voucherTypeNames: string[]
+) => {
+  const groupCondition = voucherTypeNames
+    .map((voucherTypeName) => `$VOUCHERTYPENAME = "${voucherTypeName}"`)
+    .join(' | ');
+
+  return `
         <ENVELOPE>
           <HEADER>
               <VERSION>1</VERSION>
@@ -52,25 +83,25 @@ export const getTallyVoucherAlterIdsWithinDateRange = (
                               <FETCH>ACTION,VOUCHERNUMBER,DATE,ISCANCELLED,PARTYNAME,PARTYLEDGERNAME,PARTYGSTIN,CONSIGNEEGSTIN,LEDGERENTRIES.LIST,ALLLEDGERENTRIES,AMOUNT,VCHSTATUSDATE,EFFECTIVEDATE,ALTERID,MASTERID,VOUCHERKEY,VOUCHERRETAINKEY,GUID,BASICSHIPDOCUMENTNO,BASICFINALDESTINATION,BASICSHIPVESSELNO,EICHECKPOST,BILLOFLADINGNO,BILLOFLADINGDATE,BASICSHIPPEDBY,IRN,IRNACKDATE,ALLINVENTORYENTRIES.LIST,STOCKITEMNAME,BILLEDQTY,ACTUALQTY,RATE,BATCHALLOCATIONS.LIST/BATCHNAME,BATCHALLOCATIONS.LIST/ORDERNO,RATEDETAILS.LIST,GSTRATEDUTYHEAD,GSTREGISTRATION,VOUCHERTYPENAME,CMPGSTREGISTRATIONTYPE,CMPGSTSTATE,NUMBERINGSTYLE,VCHSTATUSTAXUNIT,GSTNATUREOFRETURN</FETCH>
                               <FILTER>Masterfilter</FILTER>
                           </COLLECTION>
-                          <SYSTEM TYPE="Formulae" NAME="Masterfilter">$ALTERID &gt;= ${alterId1} &amp; $ALTERID &lt; ${alterId2}
+                          <SYSTEM TYPE="Formulae" NAME="Masterfilter">$ALTERID &gt;= ${alterId1} &amp; $ALTERID &lt;= ${alterId2} and (${groupCondition})
                           </SYSTEM>
                       </TDLMESSAGE>
                   </TDL>
               </DESC>
           </BODY>
       </ENVELOPE>`;
-  };
-  
-  // Gives data > given alterId
-  export const getTallyVouchersWithAlterId = (
-    alterId: string,
-    voucherTypeNames: string[],
-  ) => {
-    const groupCondition = voucherTypeNames
-      .map((voucherTypeName) => `$VOUCHERTYPENAME = "${voucherTypeName}"`)
-      .join(' | ');
-  
-    return `
+};
+
+// Gives data > given alterId
+export const getTallyVouchersWithAlterId = (
+  alterId: string,
+  voucherTypeNames: string[]
+) => {
+  const groupCondition = voucherTypeNames
+    .map((voucherTypeName) => `$VOUCHERTYPENAME = "${voucherTypeName}"`)
+    .join(' | ');
+
+  return `
       <ENVELOPE>
           <HEADER>
               <VERSION>1</VERSION>
@@ -94,19 +125,19 @@ export const getTallyVoucherAlterIdsWithinDateRange = (
           </BODY>
       </ENVELOPE>
     `;
-  };
-  
-  // Gives data for given date range
-  export const getTallyVouchersWithDateRange = (
-    fromDate: string,
-    toDate: string,
-    voucherTypeNames: string[],
-  ) => {
-    const groupCondition = voucherTypeNames
-      .map((voucherTypeName) => `$VOUCHERTYPENAME = "${voucherTypeName}"`)
-      .join(' | ');
-  
-    return `
+};
+
+// Gives data for given date range
+export const getTallyVouchersWithDateRange = (
+  fromDate: string,
+  toDate: string,
+  voucherTypeNames: string[]
+) => {
+  const groupCondition = voucherTypeNames
+    .map((voucherTypeName) => `$VOUCHERTYPENAME = "${voucherTypeName}"`)
+    .join(' | ');
+
+  return `
       <ENVELOPE>
           <HEADER>
               <VERSION>1</VERSION>
@@ -135,5 +166,5 @@ export const getTallyVoucherAlterIdsWithinDateRange = (
           </BODY>
       </ENVELOPE>
     `;
-  };
-  
+};
+

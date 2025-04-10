@@ -2,6 +2,7 @@ import {
   ChatActionType,
   ImageFileExtentions,
   isWeb,
+  MessageActionValue,
   MessageEnvelope,
   MessageType,
 } from '@zonofi/common';
@@ -22,6 +23,8 @@ import { isOwnMessage } from '../functions';
 import { MessageActionsData } from '../components';
 import Clipboard from '@react-native-clipboard/clipboard';
 import { useParseFile } from './parse-file';
+import { MessageTagData } from '../types';
+import { isArray } from 'lodash';
 
 const handleCopy = async (text: string) => {
   Clipboard.setString(text);
@@ -59,6 +62,28 @@ const showToastMessage = (toast: MsgActionToast) => {
   }
 };
 
+export const EMOJI_LIST = isWeb()
+  ? ['1f44d', '2764-fe0f', '1f602', '1f632']
+  : ['1f44d', '2764-fe0f', '1f606', '1f62e', '1f632', '1f62f'];
+
+const getLatestTagForMessage = (
+  tags: MessageActionValue
+): MessageTagData | undefined => {
+  const latestTag = Object.entries(tags)
+    .map(([key, action]) => ({
+      key,
+      timetoken: action[0]?.actionTimetoken || 0,
+    }))
+    .sort((a, b) => Number(b.timetoken) - Number(a.timetoken))[0]?.key;
+  if (!latestTag) return undefined;
+  try {
+    return JSON.parse(latestTag) as MessageTagData;
+  } catch (error) {
+    console.log('Error parsing tag: ', error);
+    return { tag: 'business', sub_tag: 'unknown' };
+  }
+};
+
 export const useGetMessageActionsMap = (envelope: MessageEnvelope) => {
   const {
     message,
@@ -87,6 +112,7 @@ export const useGetMessageActionsMap = (envelope: MessageEnvelope) => {
   ).shift() as string;
   const msgThreads = Object.values(actions?.['thread'] || {});
   const hasThread = msgThreads.length > 0;
+  const tags = actions?.['tags'] || {};
 
   const { onParseFile, fileParseLoading } = useParseFile(
     sellerWorkspaceId || workspaceId
@@ -110,22 +136,12 @@ export const useGetMessageActionsMap = (envelope: MessageEnvelope) => {
     });
   };
 
+  const messageTag = getLatestTagForMessage(tags);
+  const hasTags =
+    messageTag &&
+    (messageTag?.tag !== 'personal' || messageTag?.sub_tag !== 'null');
+
   const msgActions: MessageActionsData = {
-    copy: {
-      title: 'Copy',
-      icon: 'Copy',
-      condition:
-        [MessageType.TEXT, MessageType.MEDIA].includes(messageType) &&
-        (editedText || text)?.length !== 0,
-      onPress: () =>
-        handleCopy(editedText || text || '').then(() => {
-          showToastMessage({
-            title: 'Message copied',
-            message: 'Message has been successfully copied to clipboard',
-            status: 'success',
-          });
-        }),
-    },
     reply: {
       title: 'Reply',
       icon: 'Reply',
@@ -149,6 +165,42 @@ export const useGetMessageActionsMap = (envelope: MessageEnvelope) => {
       onPress: () =>
         dispatch(updateSelectedMessage({ action: 'forward', envelope })),
     },
+    addTag: {
+      title: 'Add Tag',
+      icon: 'Tag',
+      condition: !messageTag && !isOwn && !isWeb(),
+      onPress: () => {
+        if (isWeb()) {
+          dispatch(
+            updateChatActionDrawer({
+              open: true,
+              type: ChatActionType.TAG_MANAGEMENT,
+              msgEnvolope: envelope,
+            })
+          );
+        } else {
+          dispatch(updateSelectedMessage({ action: 'modify_tags', envelope }));
+        }
+      },
+    },
+    modifyTag: {
+      title: 'Modify Tags',
+      icon: 'Tag',
+      condition: hasTags && !isOwn,
+      onPress: () => {
+        if (isWeb()) {
+          dispatch(
+            updateChatActionDrawer({
+              open: true,
+              type: ChatActionType.TAG_MANAGEMENT,
+              msgEnvolope: envelope,
+            })
+          );
+        } else {
+          dispatch(updateSelectedMessage({ action: 'modify_tags', envelope }));
+        }
+      },
+    },
     issue: {
       title: 'Issue',
       icon: 'Issue',
@@ -159,6 +211,46 @@ export const useGetMessageActionsMap = (envelope: MessageEnvelope) => {
         !hasThread,
       onPress: () =>
         dispatch(updateSelectedMessage({ action: 'issue', envelope })),
+    },
+    copy: {
+      title: 'Copy',
+      icon: 'Copy',
+      condition:
+        Boolean(editedText || text) && (editedText || text)?.length !== 0,
+      onPress: () =>
+        handleCopy(editedText || text || '').then(() => {
+          showToastMessage({
+            title: 'Message copied',
+            message: 'Message has been successfully copied to clipboard',
+            status: 'success',
+          });
+        }),
+    },
+    parse: {
+      title: 'Parse',
+      icon: fileParseLoading ? 'Spinner' : 'Copy',
+      condition:
+        isArray(media) &&
+        media.some(
+          (x) =>
+            x.cntType.includes('image') ||
+            x.cntType.includes('pdf') ||
+            ImageFileExtentions.includes(x.cntType)
+        ),
+      onPress: () => onParseFile(fileSource, contentType, onParseFileSuccess),
+    },
+    info: {
+      title: 'Message Info',
+      icon: 'InfoIcon',
+      condition: isOwn,
+      onPress: () =>
+        dispatch(
+          updateChatActionDrawer({
+            open: true,
+            type: ChatActionType.MESSAGE_INFO,
+            msgEnvolope: envelope,
+          })
+        ),
     },
     delete: {
       title: 'Delete',
@@ -175,46 +267,7 @@ export const useGetMessageActionsMap = (envelope: MessageEnvelope) => {
       onPress: () =>
         dispatch(updateSelectedMessage({ action: 'delete', envelope })),
     },
-    parse: {
-      title: 'Parse',
-      icon: fileParseLoading ? 'Spinner' : 'Copy',
-      condition: media.some(
-        (x) =>
-          x.cntType.includes('image') ||
-          x.cntType.includes('pdf') ||
-          ImageFileExtentions.includes(x.cntType)
-      ),
-      onPress: () => onParseFile(fileSource, contentType, onParseFileSuccess),
-    },
-    info: {
-      title: 'Message Info',
-      icon: 'InfoIcon',
-      condition: isOwn,
-      onPress: () =>
-        dispatch(
-          updateChatActionDrawer({
-            open: true,
-            type: ChatActionType.MESSAGE_INFO,
-            msgEnvolope: envelope,
-          })
-        ),
-    },
-    // edit: {
-    //   title: 'Edit',
-    //   icon: 'Edit',
-    //   condition: false,
-    // },
-    // star: {
-    //   title: '',
-    //   icon: '',
-    //   condition: false,
-    // },
-    // pin: {
-    //   title: '',
-    //   icon: '',
-    //   condition: false,
-    // },
   };
 
-  return { msgActions, actionsLoading: fileParseLoading };
+  return { msgActions, actionsLoading: fileParseLoading, messageTag };
 };

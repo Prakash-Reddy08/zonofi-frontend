@@ -222,6 +222,12 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
                     selected: false,
                     eitherOr: true,
                   },
+                  {
+                    id: 'Skipped',
+                    value: 'Skipped',
+                    selected: false,
+                    eitherOr: true,
+                  },
                 ],
               })
             );
@@ -731,7 +737,48 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
               })
             );
             break;
-
+          case ListInputItemOptions.TemplateStatus:
+            dispatch(
+              addListInputItems({
+                key: ListInputItemOptions.TemplateStatus,
+                inputItems: [
+                  { id: 'APPROVED', value: 'Approved', selected: false },
+                  { id: 'REJECTED', value: 'Rejected', selected: false },
+                  {
+                    id: 'PENDING_DELETION',
+                    value: 'Pending Deletion',
+                    selected: false,
+                  },
+                  { id: 'PENDING', value: 'Pending', selected: false },
+                  // { id: 'SUCCESS', value: 'Success', selected: false },
+                  // { id: 'FAIL', value: 'Rejected', selected: false },
+                ],
+              })
+            );
+            break;
+          case ListInputItemOptions.TemplateCategory:
+            dispatch(
+              addListInputItems({
+                key: ListInputItemOptions.TemplateCategory,
+                inputItems: [
+                  { id: 'UTILITY', value: 'Utility', selected: false },
+                  { id: 'MARKETING', value: 'Marketing', selected: false },
+                  // { id: 'authentication', value: 'Authentication', selected: false },
+                ],
+              })
+            );
+            break;
+          case ListInputItemOptions.Language:
+            dispatch(
+              addListInputItems({
+                key: ListInputItemOptions.Language,
+                inputItems: [
+                  { id: 'hi', value: 'Hindi', selected: false },
+                  { id: 'en', value: 'English', selected: false },
+                ],
+              })
+            );
+            break;
           default:
             break;
         }

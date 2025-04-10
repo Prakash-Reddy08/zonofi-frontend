@@ -6,7 +6,7 @@
     font-family: 'Segoe-UI';
     font-size: 14px;
     color: var(--text-black-p-black);
-    padding-bottom: 2px;
+
     // &.active {
     //   color: var(--primary-cyan-prim-p-c6); /* Color when active */
     // }
@@ -25,71 +25,72 @@
     margin: 0;
     font-family: 'Segoe-UI';
   }
+
+  .css-11u53oe-MuiSelect-select-MuiInputBase-input-MuiOutlinedInput-input.MuiSelect-select {
+    font-family: 'Segoe-UI';
+    font-size: 14px;
+    color: var(--text-black-black10);
+  }
+  .MuiInputBase-root.MuiOutlinedInput-root.MuiInputBase-colorPrimary.css-1yk1gt9-MuiInputBase-root-MuiOutlinedInput-root-MuiSelect-root {
+    height: 42px;
+    border-radius: 6px;
+  }
+  .css-nhrf2b-MuiInputBase-root-MuiOutlinedInput-root-MuiSelect-root {
+    border-radius: 6px !important;
+  }
+  .css-17tale5-MuiInputBase-root-MuiOutlinedInput-root-MuiSelect-root.Mui-focused
+    .MuiOutlinedInput-notchedOutline {
+    border-color: var(--primary-cyan-prim-p-c6);
+    border-width: 1px;
+  }
+  .css-122v8y1-MuiInputBase-root-MuiOutlinedInput-root-MuiSelect-root.Mui-focused
+    .MuiOutlinedInput-notchedOutline {
+    border-color: var(--primary-cyan-prim-p-c6);
+    border-width: 1px;
+  }
+  .css-504ftu-MuiInputBase-root-MuiOutlinedInput-root-MuiSelect-root.Mui-focused {
+    border-color: var(--primary-cyan-prim-p-c6);
+    border-width: 1px;
+  }
+  .css-1yk1gt9-MuiInputBase-root-MuiOutlinedInput-root-MuiSelect-root.Mui-focused
+    .MuiOutlinedInput-notchedOutline {
+    border-color: var(--primary-cyan-prim-p-c6) !important;
+    border-width: 1px !important;
+  }
+  .css-kk1bwy-MuiButtonBase-root-MuiMenuItem-root {
+    padding-top: 12px !important;
+    padding-bottom: 12px !important;
+  }
+  .css-kk1bwy-MuiButtonBase-root-MuiMenuItem-root:hover {
+    background-color: var(--primary-cyan-prim-c1) !important;
+  }
+  .MuiListItemText-root.list-item-text.css-tlelie-MuiListItemText-root {
+    font-size: 14px;
+    font-family: 'Segoe-UI';
+  }
+  .MuiInputBase-root.MuiOutlinedInput-root.MuiInputBase-colorPrimary.Mui-disabled.css-1yk1gt9-MuiInputBase-root-MuiOutlinedInput-root-MuiSelect-root {
+    background: var(--text-black-grey3);
+  }
+  .css-1yk1gt9-MuiInputBase-root-MuiOutlinedInput-root-MuiSelect-root {
+    font-family: 'Segoe-UI';
+    font-size: 14px;
+  }
+  .css-kk1bwy-MuiButtonBase-root-MuiMenuItem-root.Mui-selected {
+    background-color: var(--primary-cyan-prim-c1) !important;
+  }
+  .css-kk1bwy-MuiButtonBase-root-MuiMenuItem-root.Mui-selected:hover {
+    background-color: var(--primary-cyan-prim-c1) !important;
+  }
+  .css-19yotvl-MuiInputBase-root-MuiOutlinedInput-root-MuiSelect-root {
+    font-weight: 400 !important;
+    font-size: 16px !important;
+    border-radius: 6px !important;
+    font-family: 'Segoe-UI' !important;
+  }
 }
 // .css-6hp17o-MuiList-root-MuiMenu-list {
 //   height: 360px;
 // }
-.css-11u53oe-MuiSelect-select-MuiInputBase-input-MuiOutlinedInput-input.MuiSelect-select {
-  font-family: 'Segoe-UI';
-  font-size: 14px;
-  color: var(--text-black-black10);
-}
-.MuiInputBase-root.MuiOutlinedInput-root.MuiInputBase-colorPrimary.css-1yk1gt9-MuiInputBase-root-MuiOutlinedInput-root-MuiSelect-root {
-  height: 42px;
-  border-radius: 6px;
-}
-.css-nhrf2b-MuiInputBase-root-MuiOutlinedInput-root-MuiSelect-root {
-  border-radius: 6px!important;
-}
-.css-17tale5-MuiInputBase-root-MuiOutlinedInput-root-MuiSelect-root.Mui-focused
-  .MuiOutlinedInput-notchedOutline {
-  border-color: var(--primary-cyan-prim-p-c6);
-  border-width: 1px;
-}
-.css-122v8y1-MuiInputBase-root-MuiOutlinedInput-root-MuiSelect-root.Mui-focused
-  .MuiOutlinedInput-notchedOutline {
-  border-color: var(--primary-cyan-prim-p-c6);
-  border-width: 1px;
-}
-.css-504ftu-MuiInputBase-root-MuiOutlinedInput-root-MuiSelect-root.Mui-focused {
-  border-color: var(--primary-cyan-prim-p-c6);
-  border-width: 1px;
-}
-.css-1yk1gt9-MuiInputBase-root-MuiOutlinedInput-root-MuiSelect-root.Mui-focused
-  .MuiOutlinedInput-notchedOutline {
-  border-color: var(--primary-cyan-prim-p-c6) !important;
-  border-width: 1px !important;
-}
-.css-kk1bwy-MuiButtonBase-root-MuiMenuItem-root {
-  padding-top: 12px !important;
-  padding-bottom: 12px !important;
-}
-.css-kk1bwy-MuiButtonBase-root-MuiMenuItem-root:hover {
-  background-color: var(--primary-cyan-prim-c1) !important;
-}
-.MuiListItemText-root.list-item-text.css-tlelie-MuiListItemText-root {
-  font-size: 14px;
-  font-family: 'Segoe-UI';
-}
-.MuiInputBase-root.MuiOutlinedInput-root.MuiInputBase-colorPrimary.Mui-disabled.css-1yk1gt9-MuiInputBase-root-MuiOutlinedInput-root-MuiSelect-root {
-  background: var(--text-black-grey3);
-}
-.css-1yk1gt9-MuiInputBase-root-MuiOutlinedInput-root-MuiSelect-root {
-  font-family: 'Segoe-UI';
-  font-size: 14px;
-}
-.css-kk1bwy-MuiButtonBase-root-MuiMenuItem-root.Mui-selected {
-  background-color: var(--primary-cyan-prim-c1) !important;
-}
-.css-kk1bwy-MuiButtonBase-root-MuiMenuItem-root.Mui-selected:hover {
-  background-color: var(--primary-cyan-prim-c1) !important;
-}
-.css-19yotvl-MuiInputBase-root-MuiOutlinedInput-root-MuiSelect-root {
-  font-weight: 400 !important;
-  font-size: 16px !important;
-  border-radius: 6px !important;
-  font-family: 'Segoe-UI' !important;
-}
 // .custom-select {
 //   position: relative;
 

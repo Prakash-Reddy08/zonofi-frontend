@@ -7,11 +7,13 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { debounce } from 'lodash';
 import React from 'react';
-import { StyleSheet, TextInput, TouchableOpacity, View } from 'react-native';
+import { StyleSheet, TouchableOpacity, View } from 'react-native';
 import { SVGS } from '../../assets';
 import { Strings } from '../../constants';
 import { colors, globalStyles } from '../../styles';
 import { Text } from '../text';
+import { TextInput } from '../text-input';
+
 const INPUT_HEIGHT = 36;
 interface SearchComponentProps {
   screen: MobileSiftScreen;
@@ -70,7 +72,7 @@ const SearchComponent: React.FC<SearchComponentProps> = ({ screen }) => {
           style={styles.input}
           value={query}
           onChangeText={handleInputChange}
-          placeholder="Search..."
+          placeholder={Strings.SEARCH_PLACEHOLDER}
         />
         {!!query && (
           <TouchableOpacity activeOpacity={0.8} onPress={onClearSearch}>

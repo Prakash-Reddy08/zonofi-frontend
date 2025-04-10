@@ -60,6 +60,7 @@ export interface CustomSearchBarProps {
   iconSize?: number;
   containerWidth?: any;
   borderColor?: string;
+  setIsSearchFocused?: (val: boolean) => void;
 }
 
 export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
@@ -76,9 +77,10 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
   borderless = false,
   searchKeyboardHandler = false,
   iconSize = 32,
-  borderColor = '#5281B080',
+  borderColor = '#32A7E8',
   containerWidth,
   showEnterIcon,
+  setIsSearchFocused,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -344,6 +346,10 @@ export const CustomSearchBar: React.FC<CustomSearchBarProps> = ({
             ref={inputRef}
             placeholder={placeholderText}
             placeholderTextColor={'rgba(0,0,0,0.5)'}
+            onFocus={(e) => {
+              e.stopPropagation();
+              setIsSearchFocused?.(true);
+            }}
           />
         </View>
         {multipleKeys ? (

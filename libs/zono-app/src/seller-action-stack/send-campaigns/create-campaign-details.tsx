@@ -1,7 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import {
   View,
-  TextInput,
   NativeSyntheticEvent,
   TextInputContentSizeChangeEventData,
 } from 'react-native';
@@ -10,7 +9,7 @@ import { isEmpty, isNull } from 'lodash';
 import { Divider } from 'react-native-paper';
 import { DocumentView } from '../upload-invoice';
 import { colors, globalStyles } from '../../styles';
-import { Text, UploadFileView } from '../../common';
+import { Text, TextInput, UploadFileView } from '../../common';
 import LinearGradient from 'react-native-linear-gradient';
 import { ACTUAL_HEIGHT, ACTUAL_WIDTH, Strings } from '../../constants';
 import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder';

@@ -1,29 +1,17 @@
+import { StyleProp, TextStyle } from 'react-native';
 import { SharedValue } from 'react-native-reanimated';
-import { PagerViewProps } from 'react-native-pager-view';
 import {
   BooleanFilterKeys,
   ChannelCustomer,
   ChannelTeamMember,
-  CumulativeProduct,
-  InviteDetails,
   ListFilterKeys,
   POLineData,
   POLines,
-  Principal,
   SectionFilterKeys,
   TreeFilterKeys,
   TrackEventType,
 } from '@zonofi/seller-rtk-store';
-import { StyleProp, TextStyle } from 'react-native';
-import { RangeChange } from 'react-native-paper-dates/lib/typescript/Date/Calendar';
-import { ValidationResult } from '@zonofi/common';
 import { UploadActionType } from './enum';
-
-export interface InputValueResult {
-  isValid: boolean;
-  result: ValidationResult[];
-  value: string;
-}
 
 export interface AnimatedTextInputRef {
   getTextValue: () => string;
@@ -37,7 +25,7 @@ export interface ScrollCarouselRef {
   getCurrentScrollIndex: () => number;
 }
 
-export type Layout = {
+type Layout = {
   width: number;
   height: number;
 };
@@ -58,37 +46,13 @@ export type Route = {
   eventType?: TrackEventType;
 };
 
-export type Listener = (value: number) => void;
-
-export type EventEmitterProps = {
-  addEnterListener: (listener: Listener) => () => void;
-};
-
 export type NavigationState<T extends Route> = {
   index: number;
   routes: T[];
 };
 
-export type PagerProps = Omit<
-  PagerViewProps,
-  | 'initialPage'
-  | 'scrollEnabled'
-  | 'onPageScroll'
-  | 'onPageSelected'
-  | 'onPageScrollStateChanged'
-  | 'keyboardDismissMode'
-  | 'children'
-> & {
-  keyboardDismissMode?: 'none' | 'on-drag' | 'auto';
-  swipeEnabled?: boolean;
-  animationEnabled?: boolean;
-  onSwipeStart?: () => void;
-  onSwipeEnd?: () => void;
-};
-
 export interface TabBarRefObject {
-  getXCoordinates: () => number[];
-  onTabTriggerAction: (index: number) => void;
+  onTabScroll: (index: number) => void;
 }
 
 export interface CartScreenModalGroupRefObject {
@@ -99,6 +63,7 @@ export interface CartScreenModalGroupRefObject {
   showCheckOutModal: () => void;
   showOrderLineDetailModal: (data: POLines) => void;
   showAddDiscountModal: (data: POLineData) => void;
+  showRemapModal: (data: POLineData) => void;
 }
 
 export interface ScreenHeaderModalGroupRefObject {
@@ -127,33 +92,6 @@ export interface AuthState {
   channelNotAvailable: 'mobile' | 'email' | 'none';
 }
 
-export interface InviteModalDetails {
-  id: string;
-  profilePic: string;
-  spaceName: string;
-  customerCode: string;
-  gstNumber: string;
-  firmName: string;
-  mobileNumber: string;
-  emailId: string;
-  numberVerified: boolean;
-}
-
-export interface PrincipalsModalListDetails {
-  id: string;
-  profilePic: string;
-  spaceName: string;
-  principalWorkspaceId?: string;
-  inviteId: string;
-  workspaceId?: string;
-  customerDetails?: InviteDetails;
-  mobileNumber?: string;
-  emailId?: string;
-  customerCode?: string;
-  numberVerified?: boolean;
-  type: string;
-}
-
 export interface MoreOptionToolTipItem {
   icon: JSX.Element;
   text: string;
@@ -163,10 +101,6 @@ export interface MoreOptionToolTipItem {
   onPress: () => void;
 }
 
-export interface ForwardedModalMethods {
-  open: () => void;
-  close: () => void;
-}
 export interface DateRangeInString {
   startDate: string;
   endDate: string;
@@ -182,13 +116,6 @@ export interface AuthErrorStateRefObject {
   onDismissError: () => void;
 }
 
-export interface OrderDetailsModalGroupRefObject {
-  showSearchModal: () => void;
-  showFilterModal: () => void;
-  showDownloadModal: () => void;
-  showStatusHistory: () => void;
-  showReorderHistory: () => void;
-}
 export interface OrderDetailsEditModalGroupRefObject {
   showDownloadModal: () => void;
   showStatusHistory: () => void;
@@ -201,17 +128,6 @@ export interface OrderDetailsEditModalGroupRefObject {
   showCancelOrderModal: () => void;
 }
 
-export type CumulativeProductDetails = CumulativeProduct & Principal;
-
-export interface DatePickerState {
-  openDateRange: boolean;
-  onDismiss: () => void;
-  onConfirm: RangeChange;
-  startDate: string;
-  endDate: string;
-  onOpenDatePicker: () => void;
-}
-
 export interface ConversationModalRef {
   openWarningModal: () => void;
   onForwardMessage: () => void;
@@ -220,14 +136,16 @@ export interface ConversationModalRef {
   onCreateIssue: () => void;
   onUploadAction: (type: UploadActionType) => void;
   onDownloadInvoice: () => void;
-  onCheckin: () => void;
+  onCheckInOrOut: (onBackPress?: boolean, isDirect?: boolean) => void;
   onCollectPayment: () => void;
+  onModifyTags: () => void;
 }
 
 export interface ThreadScreenModalRef {
   onShowFeedsModal: () => void;
   onShowFilterModal: () => void;
   onOpenAddCustomerModal: () => void;
+  onOpenActiveCheckInModal: () => void;
 }
 export interface ThreadDetailsModalRef {
   customerMemberModal: () => void;
@@ -238,8 +156,9 @@ export interface ThreadDetailsModalRef {
 
 export interface HomeModalGroupRef {
   showTeamInviteModal: () => void;
-  showClockinModal: () => void;
+  showClockinModal: (txt?: string) => void;
   showDatePickerModal: (val: boolean) => void;
+  showActiveCheckinModal: () => void;
 }
 
 export interface RouteDataType {
@@ -252,8 +171,6 @@ export interface RouteDataType {
   memberSelected?: ChannelTeamMember;
 }
 export interface OrderChartData {
-  isLoading: boolean;
-  isError: boolean;
   data: {
     order_date_range: string;
     cfaOrderCount: number;
@@ -263,8 +180,6 @@ export interface OrderChartData {
 }
 
 export interface InvoiceChartData {
-  isLoading: boolean;
-  isError: boolean;
   invoicesRaised: number;
   data: {
     invoice_date_range: string;
@@ -272,8 +187,6 @@ export interface InvoiceChartData {
   }[];
 }
 export interface PaymentsChartData {
-  isLoading: boolean;
-  isError: boolean;
   paymentsMade: number;
   data: {
     payments_date_range: string;
@@ -296,26 +209,15 @@ export interface Tags {
   name: string;
 }
 
-export type PaymentMode = 'Cash' | 'Cheque' | 'UPI';
-
 export interface MediaFile {
   path: string;
   type: string;
   name?: string;
 }
 
-export interface IDivisionCFA {
-  cfaCode?: string;
-  divisionCode?: string;
-  isActive?: boolean;
-  packSize?: number;
-  minOrderQty?: number;
-}
-
 export interface FunnelMetrics {
   name: string;
   number: number;
-  // icon: JSX.Element;
   islast?: boolean;
 }
 
@@ -380,6 +282,7 @@ export interface DaybookScreenModalRef {
   onShowSearchModal: () => void;
   onShowFilterModal: () => void;
   openAppliedFilter: (filter: FilterSelectionItemOptions) => void;
+  onActivityDownload: () => void;
 }
 
 export type DaybookRoutes = 'orders' | 'invoices' | 'payments' | 'checkins';
@@ -423,4 +326,15 @@ export interface UploadDispatchFrom {
   orderIds: string[];
   invoiceIds: string[];
   updateCustomerMaster: boolean;
+}
+
+export interface ProductStockGroupModalRef {
+  onOpenCofirm: () => void;
+}
+
+export interface UploadDispatchError {
+  dispatchDocNumber: string;
+  dispatchDate: string;
+  numOfBoxes: string;
+  totalWeightINKg: string;
 }

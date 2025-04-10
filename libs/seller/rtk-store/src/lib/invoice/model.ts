@@ -701,6 +701,12 @@ export interface InvoiceParsedDataRequest {
   body: any;
 }
 
+export interface DispatchNoteParsedDataRequest {
+  workspaceId?: string;
+  body: any;
+}
+
+
 export interface InvoiceParsedDataResponse {
   invoiceNumber?: string;
   invoiceDate?: string;
@@ -734,6 +740,49 @@ export interface InvoiceParsedDataResponse {
   bankReference: string;
   amountPaid: string;
   paymentDate: string;
+}
+
+export interface DispatchNoteParsedDataResponse {
+  // invoiceNumber?: string;
+  // invoiceDate?: string;
+  // invoiceAmount?: string;
+  // dueDate?: string;
+  // note?: string;
+  // totalAmount: string;
+  // deliveryNote: string;
+  // motorVehicleNo: string;
+  // otherReferences: string;
+  // buyersOrderNo: string;
+  // dispatchDocNo: string;
+  // deliveryNoteDate: string;
+  // dispatchedThrough: string;
+  // destination: string;
+  // lrNo: string;
+  // Pincode?: string;
+  // termsOfDelivery: string;
+  // paymentStatus: string;
+  // transactionDate: string;
+  // transactionTime: string;
+  // upiTransactionId: string;
+  // bankTransactionId: string;
+  // SenderPhoneNumber: string;
+  // ShipToPhoneNumber: string;
+  // SenderGstin: string;
+  // irn: string;
+  // eWayBillNumber: string;
+  // paymentMode: string;
+  // upiId: string;
+  // bankReference: string;
+  // amountPaid: string;
+  // paymentDate: string;
+
+  parsedText: {
+    response: {
+      extracted_data: Record<string, string>;
+    };
+  };
+  statusCode: number;
+  responseStatus: string;
 }
 
 export interface createDispatchNoteReq {

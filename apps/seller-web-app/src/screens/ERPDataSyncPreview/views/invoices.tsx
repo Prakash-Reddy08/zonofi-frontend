@@ -15,7 +15,10 @@ import {
 import './views.scss';
 import Footer from './footer';
 import { useErpInvoiceView } from '../hooks/use-erp-invoice-view';
-import { ListInputItemOptions } from '@zonofi/seller-rtk-store';
+import {
+  BulkImportStatus,
+  ListInputItemOptions,
+} from '@zonofi/seller-rtk-store';
 import { useSearchParams } from 'react-router-dom';
 
 interface InvoicesProps {
@@ -55,7 +58,12 @@ export const Invoices: React.FC<InvoicesProps> = ({
   } = useErpInvoiceView(onContinue, uploadBatchId, isLastPage);
   const tableHeaderRightItems = useMemo(() => {
     const items: HeaderFeatures[] = ['search', 'break', 'pagination'];
-    if (erpBatchStatus === 'COMPLETED') {
+    if (
+      erpBatchStatus === BulkImportStatus.COMPLETED ||
+      erpBatchStatus === BulkImportStatus.FAILED ||
+      erpBatchStatus === BulkImportStatus.CONFIRMED ||
+      erpBatchStatus === BulkImportStatus.PROCESSING
+    ) {
       items.splice(2, 0, 'filter');
     }
     return items;

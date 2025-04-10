@@ -14,7 +14,7 @@ import { Orders } from './OrdersClaims/Orders';
 import { Claims } from './OrdersClaims/Claims';
 import moment from 'moment-timezone';
 import useHomePage from './DateFilter/custom-hooks/getHomeScreen';
-import DateRangePickerModal from './DateFilter/DateRangePickerModal';
+// import DateRangePickerModal from './DateFilter/DateRangePickerModal';
 import _ from 'lodash';
 import Header from './HomeHeader';
 import {
@@ -619,7 +619,7 @@ const Home = () => {
           </View>
         </View>
         {/* </div> */}
-        {openDatePickerModal && (
+        {/* {openDatePickerModal && (
           <DateRangePickerModal
             openDialog={openDatePickerModal}
             closeDialog={() => setOpenDatePickerModal(false)}
@@ -627,7 +627,7 @@ const Home = () => {
               updateHomeFilterInfo(fromDate, toDate, 'Date Range');
             }}
           />
-        )}
+        )} */}
       </View>
       {modalVisible && (
         <InviteModal

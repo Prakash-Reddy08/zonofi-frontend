@@ -256,7 +256,8 @@ export const useErpDataSyncList = () => {
       if (
         (!isNull(item?.status) &&
           item?.status === ListErpUploadsStatus.PREPARING) ||
-        item?.status === ListErpUploadsStatus.COLUMN_MAPPING_FOUND
+        item?.status === ListErpUploadsStatus.COLUMN_MAPPING_FOUND ||
+        item?.status === ListErpUploadsStatus.EMPTY
       ) {
         isActive = false;
       }
@@ -358,11 +359,12 @@ export const useErpDataSyncList = () => {
     if (downloadFileAPIResponse?.isSuccess) {
       const filesData = downloadFileAPIResponse?.data;
       console.log('filesData: ', filesData);
-      filesData?.forEach(fileData => {
+      filesData?.forEach((fileData) => {
         if (fileData?.url) {
           const link = document.createElement('a');
           link.href = fileData.url;
-          link.download = fileData.fileName || `${downloadFileAPIResponse?.originalArgs?.id}`;
+          link.download =
+            fileData.fileName || `${downloadFileAPIResponse?.originalArgs?.id}`;
           document.body.appendChild(link);
           link.click();
           document.body.removeChild(link);

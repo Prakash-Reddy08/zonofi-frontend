@@ -1,6 +1,7 @@
 import { createSelector, createSlice, PayloadAction } from '@reduxjs/toolkit';
 import { RootState } from '../root';
 import { mappingReportConfig } from './configs/mapping-report-config';
+import { wabaUserReportConfig } from './configs/waba-user-config';
 
 import {
   cfaTrackPOConfig,
@@ -69,6 +70,7 @@ import {
   bulkImportsConfig,
   bulkDivisionUploadConfig,
   bulkHeadDivisionUploadConfig,
+  bulkPriceListUploadConfig,
   paymentTransactionConfig,
   bulkProductUploadConfig,
   cfaTrackPODetailsViewConfig,
@@ -118,6 +120,7 @@ import {
 } from './configs';
 import { ColumnConfig, ColumnKey, TableKey } from './model';
 import { zoeyDraftListConfig } from './configs/zoey-ai/draft-list-config';
+import { bulkOrderListUploadConfig } from './configs/bulk-order-list-upload-config';
 export const TABLE_CONFIG_FEATURE_KEY = 'tableConfig';
 
 interface TableConfig {
@@ -209,11 +212,14 @@ export const initialTableConfigState: TableConfig = {
     bulkUploadImportsConfig: bulkImportsConfig,
     bulkDivisionUpload: bulkDivisionUploadConfig,
     bulkHeadDivisionUpload: bulkHeadDivisionUploadConfig,
+    bulkPriceListUpload: bulkPriceListUploadConfig,
+    bulkOrderUpload: bulkOrderListUploadConfig,
     paymentTransaction: paymentTransactionConfig,
     bulkProductUpload: bulkProductUploadConfig,
     bulkInvoiceUpload: bulkInvoiceUploadConfig,
     principalUser: principalUserConfig,
     mappingReport: mappingReportConfig,
+    wabaUser: wabaUserReportConfig,
     chatActionCreateInvoice: chatActionCreateInvoiceConfig,
     chatActionSendPrices: chatActionSendPricesConfig,
     chatActionSendPricesEdit: chatActionSendPricesEditConfig,

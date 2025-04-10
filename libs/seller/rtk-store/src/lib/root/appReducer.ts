@@ -8,7 +8,6 @@ import { paymentSlice } from '../payment';
 import { toastSlice } from '../toast';
 import { userPreferenceSlice } from '../user-preference';
 import { workspaceSlice } from '../workspace';
-import { localAppStorage } from './local-storage';
 import { inviteSlice } from '../invite';
 import { onboardingSlice } from '../onboarding';
 import { linkedWorkspacesSlice } from '../linked-workspaces';
@@ -33,7 +32,6 @@ import { msgSlice } from '../message';
 import { drawerConfigSlice } from '../drawer-config';
 import { zoeySlice } from '../zoey';
 import { homeSlice } from '../home/slice';
-import { visitSlice } from '../visits';
 import { sellerActionSlice } from '../seller-action';
 import { divisionSlice } from '../division/slice';
 import { priceListSlice } from '../price-list/slice';
@@ -42,12 +40,8 @@ import { salesSlice } from '../sales';
 import { campaignSlice } from '../campaigns';
 import { buyerToSellerSlice } from '../buyer-to-seller';
 import { configSlice } from '../config';
-
-const messagesPersistConfig = {
-  key: 'messages',
-  storage: localAppStorage,
-  blacklist: ['messages'],
-};
+import { tripSlice } from '../trip';
+import { wahaSlice } from '../waha';
 
 const appReducer = combineReducers({
   [Api.reducerPath]: Api.reducer,
@@ -83,7 +77,6 @@ const appReducer = combineReducers({
   [drawerConfigSlice.name]: drawerConfigSlice.reducer,
   [zoeySlice.name]: zoeySlice.reducer,
   [homeSlice.name]: homeSlice.reducer,
-  [visitSlice.name]: visitSlice.reducer,
   [sellerActionSlice.name]: sellerActionSlice.reducer,
   [divisionSlice.name]: divisionSlice.reducer,
   [priceListSlice.name]: priceListSlice.reducer,
@@ -92,6 +85,8 @@ const appReducer = combineReducers({
   [campaignSlice.name]: campaignSlice.reducer,
   [buyerToSellerSlice.name]: buyerToSellerSlice.reducer,
   [configSlice.name]: configSlice.reducer,
+  [tripSlice.name]: tripSlice.reducer,
+  [wahaSlice.name]: wahaSlice.reducer,
 });
 
 export default appReducer;

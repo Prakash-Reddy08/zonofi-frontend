@@ -16,6 +16,11 @@ export const conversationStyles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
   },
+  flexRowAlCenterJcEnd: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'flex-end',
+  },
   flexRowAlEnd: { flexDirection: 'row', alignItems: 'flex-end' },
   flexRowAlCenterJcCenter: {
     flexDirection: 'row',
@@ -44,4 +49,5 @@ export const conversationStyles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'flex-start',
   },
+  gap8: { gap: 8 },
 });

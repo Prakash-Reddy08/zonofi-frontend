@@ -216,6 +216,7 @@ export interface ChannelDetails {
   marketingMessageLimitExhausted?: boolean;
   optedOut?: boolean;
   customerCode?: string;
+  lastVisitedTimeToken: string;
 }
 
 export interface ThreadTagListItem {
@@ -350,6 +351,12 @@ export interface WhatsappTemplateData {
   status: string;
   category: string;
   id: string;
+  isCustomized?: boolean;
+}
+
+export interface GetCampaignCustomTemplatesRequest {
+  sellerWorkspaceId: string;
+  searchName?: string;
 }
 
 export interface LogZoAIActionsRequest {
@@ -368,7 +375,6 @@ export interface PublishMessagePayload {
   channelId?: string;
   inviteIds?: string[];
   message: MessagePayload;
- 
 }
 
 export interface PreviewWhatsAppSyncRequest {
@@ -515,4 +521,15 @@ export interface OrderIntentResponse {
   totalWithTax: any;
   total: any;
   notifyToBuyer: boolean;
+}
+
+export interface ChannelByFolderRequest {
+  sellerWorkspaceId: string;
+  folderType: string;
+}
+
+export interface ChannelByFolder {
+  channelId: string;
+  channelName: string;
+  customers: number;
 }

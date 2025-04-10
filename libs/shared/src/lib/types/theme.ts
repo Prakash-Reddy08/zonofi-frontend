@@ -195,7 +195,8 @@ export interface Theme {
     colorVarient8: string;
     colorVarient9: string;
     colorVarient10: string;
-  }
+  };
+  pieChartDrillDownColorVariants2?: Record<string, string[]>;
   pieChartDrillDownColorVarients?: {
     colorVarient1: string;
     colorVarient2: string;
@@ -207,7 +208,7 @@ export interface Theme {
     colorVarient8: string;
     colorVarient9: string;
     colorVarient10: string;
-  }
+  };
   addToCart: {
     input: string;
     backGround: string;
@@ -354,6 +355,8 @@ export interface TagStyle {
   borderColor: string;
   text: string;
   borderRadius: number;
+  paddingVertical?: number;
+  paddingHorizontal?: number;
 }
 
 export interface TooltipStyle {

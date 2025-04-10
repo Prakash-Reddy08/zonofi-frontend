@@ -32,6 +32,8 @@ import { DrawerWrapper } from '../drawer-wrapper';
 import { getFormattedAmount, MessageType } from '@zonofi/common';
 import { DrawerHeader } from './drawer-header';
 import { COMMS_SVGS } from '../../assets';
+import './chat-action-invoices-drawer.scss';
+import { GetString } from '@zonofi/zo-components';
 
 interface ChatActionDrawerProps {
   publishMessage: (type: MessageType, data: any, text?: string) => void;
@@ -236,6 +238,19 @@ export const ChatActionInvoicesDrawer: React.FC<ChatActionDrawerProps> = ({
     }
   };
 
+  const renderUploadInvoice = () => {
+    return (
+      <div
+        className="chat-action-upload-invoice-button"
+        style={theme.fontConfig.semiBold}
+        onClick={() => {}}
+      >
+        <img src={SHARED_SVGS.FileUploadBlue} />
+        <GetString text="Upload" fontColor="#33a7e8" fontStyle='semibold' fontSize="14px" />
+      </div>
+    );
+  };
+
   const renderTable = () => {
     switch (view) {
       case 'search':
@@ -249,7 +264,7 @@ export const ChatActionInvoicesDrawer: React.FC<ChatActionDrawerProps> = ({
             <div style={{ paddingRight: 10 }}>
               <CustomHeader
                 left={[]}
-                right={['pagination']}
+                right={['other', 'pagination']}
                 pagination={{
                   startRecord: invoiceListAPIResponse?.data?.startRecord ?? 0,
                   endRecord: invoiceListAPIResponse?.data?.endRecord ?? 0,
@@ -264,6 +279,7 @@ export const ChatActionInvoicesDrawer: React.FC<ChatActionDrawerProps> = ({
                   setPageSize: onSelectPage,
                   pageSize: pageSize,
                 }}
+                // extraJSXElements={[renderUploadInvoice()]}
               />
             </div>
             {invoiceListAPIResponse?.isFetching ? (

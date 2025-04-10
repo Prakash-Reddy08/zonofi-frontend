@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { SectionList, View } from 'react-native';
 import {
   AllContactsData,
+  ErrorVariants,
   OrganizedContactsData,
   dispatch,
   getBuyerSelectedIds,
@@ -11,7 +12,6 @@ import {
   useAppSelector,
   useBulkCustomersUploadMutation,
 } from '@zonofi/seller-rtk-store';
-import { ErrorVariants } from '../../types';
 import { colors, globalStyles } from '../../styles';
 import { NextActionButton, Text } from '../../common';
 import { CustomerItemView } from './customer-item-view';

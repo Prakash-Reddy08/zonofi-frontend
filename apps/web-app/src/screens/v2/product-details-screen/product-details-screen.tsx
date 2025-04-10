@@ -76,11 +76,18 @@ export const ProductDetailsScreen = () => {
         <ProductDetailsGalleryView
           open={showImageGallery}
           onClose={() => setShowImageGallery(false)}
-          images={productDetails.images.map((image) => ({
-            src: image,
-            alt: productDetails.title,
-            type: 'image',
-          }))}
+          images={productDetails.images.map((image) => {
+            let newImage = image;
+            if (image && image.startsWith('http')) {
+              const urlObj = new URL(image ?? '');
+              if (urlObj) {
+                urlObj.searchParams.set('width', '500');
+                urlObj.searchParams.set('height', '500');
+                newImage = urlObj.toString();
+              }
+            }
+            return { src: newImage, alt: productDetails.title, type: 'image' };
+          })}
         />
       )}
     </>

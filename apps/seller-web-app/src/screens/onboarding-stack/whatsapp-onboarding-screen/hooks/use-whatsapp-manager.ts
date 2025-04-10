@@ -6,9 +6,14 @@ import {
   CreateLinkApiResponse,
   useDeleteUserEntryMutation,
   useMakeWabaAsDefaultMutation,
+  updateActionToastData,
   useDisconnectWahaMutation,
   useLazyUpdateWahaQRCodeQuery,
   ConnectedUsersStatusEnum,
+  getActionToastData,
+  actionToastContent,
+  dispatch,
+  MultiToastType,
 } from '@zonofi/seller-rtk-store';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import { useEffect, useMemo, useState } from 'react';
@@ -34,7 +39,10 @@ export const useWhatsappManager = () => {
     useLazyGetConnectedUsersDataApiQuery();
   const [createLinkUserApi, createLinkUserApiResponse] =
     useCreateLinkUserApiMutation();
-
+  const [errorHandler, setErrorHandler] = useState({
+    text: '',
+    message: '',
+  });
   const [createWabaAccountApi, createWabaAccountApiResponse] =
     useCreateLinkUserApiMutation();
 
@@ -43,7 +51,6 @@ export const useWhatsappManager = () => {
 
   const [deleteUserEntry, deleteUserEntryResonse] =
     useDeleteUserEntryMutation();
-
   const [makeWabaAsDefault, makeWabaAsDefaultResponse] =
     useMakeWabaAsDefaultMutation();
 
@@ -79,6 +86,15 @@ export const useWhatsappManager = () => {
     phone: '',
   });
 
+  const [warningModal, setWarningModal] = useState({
+    open: false,
+    heading: '',
+    description: '',
+    onClick: () => {},
+    varient: '',
+  });
+  const actionToastData = useAppSelector(getActionToastData);
+
   const isConnectedUsersListLoading = useMemo(() => {
     return getConnectedUsersDataResponse.isLoading;
   }, []);
@@ -88,10 +104,19 @@ export const useWhatsappManager = () => {
   }, [createLinkUserApiResponse]);
 
   const onFetchQR = () => {
-    const alreadyExists = userList.some(
-      (user) => user?.mobileNumber === phoneNumber
+    const alreadyExists = getConnectedUsersDataResponse?.data?.some((user) =>
+      user?.whatsappPhoneNo?.includes(phoneNumber)
     );
-    !alreadyExists &&
+    if (alreadyExists) {
+      dispatch(
+        updateActionToastData({
+          visibility: true,
+          title: 'Error',
+          description: 'Account already exists',
+          type: MultiToastType.ERROR,
+        })
+      );
+    } else {
       createLinkUserApi({
         body: {
           workspaceId: workspaceId,
@@ -102,9 +127,9 @@ export const useWhatsappManager = () => {
           sellerWorkspaceId: workspaceId,
         },
       });
-
-    setInputDisabled(true);
-    setIsEdit(true);
+      setInputDisabled(true);
+      setIsEdit(true);
+    }
   };
 
   const onChange = (key: string, val: any) => {
@@ -143,7 +168,9 @@ export const useWhatsappManager = () => {
   }, []);
 
   useEffect(() => {
-    getConnectedUsersDataResponse?.isSuccess && fetchConnectedUsersData();
+    if (createLinkUserApiResponse?.isSuccess) {
+      fetchConnectedUsersData();
+    }
   }, [createLinkUserApiResponse]);
 
   const fetchUpdateWahaQrCodeApi = (id?: string) => {
@@ -156,7 +183,9 @@ export const useWhatsappManager = () => {
   const updateWahaQrCodeApi = (id?: string, phoneNumber?: string) => {
     if (id) {
       setSelectedWahaId(id);
-      setPhoneNumber(phoneNumber);
+      setPhoneNumber(phoneNumber?.slice(2));
+      setInputDisabled(true);
+      setIsEdit(false);
       const interval = setInterval(() => {
         fetchUpdateWahaQrCodeApi(id);
       }, 20000);
@@ -175,12 +204,6 @@ export const useWhatsappManager = () => {
   };
 
   useEffect(() => {
-    if (!isLinkWhatsappOpen) {
-      clearInterval(timeIntervalId);
-      clearInterval(getCalltimeIntervalId);
-      setSelectedWahaId('');
-    }
-
     if (
       (isLinkWhatsappOpen &&
         createLinkUserApiResponse?.data?.waConfigSaved?.id) ||
@@ -199,12 +222,23 @@ export const useWhatsappManager = () => {
         clearInterval(getCalltimeIntervalId);
       }, 200000);
     }
-  }, [isLinkWhatsappOpen, createLinkUserApiResponse, updateWahaQrCodeResponse]);
+  }, [createLinkUserApiResponse, updateWahaQrCodeResponse]);
 
   useEffect(() => {
     if (!isLinkWhatsappOpen) {
       clearInterval(timeIntervalId);
       clearInterval(getCalltimeIntervalId);
+      setSelectedWahaId('');
+      setPhoneNumber('');
+      seIsQrConnectfetched({
+        fetched: false,
+        success: false,
+        name: '',
+        phone: '',
+        profilePic: '',
+      });
+      setWahaLinkQRCode(null);
+      setInputDisabled(false);
     }
   }, [isLinkWhatsappOpen]);
 
@@ -238,6 +272,27 @@ export const useWhatsappManager = () => {
   useEffect(() => {
     if (makeWabaAsDefaultResponse?.isSuccess) {
       fetchConnectedUsersData();
+      const actionToastContentData = actionToastContent({
+        actionPerformed: 'updated',
+        entity: 'whatsApp user',
+      });
+      dispatch(
+        updateActionToastData({
+          visibility: true,
+          title: actionToastContentData.title,
+          description: actionToastContentData.description,
+          type: MultiToastType.SUCCESS,
+        })
+      );
+    } else if (makeWabaAsDefaultResponse?.isError) {
+      dispatch(
+        updateActionToastData({
+          visibility: true,
+          title: 'Error',
+          description: 'Something Went Wrong',
+          type: MultiToastType.ERROR,
+        })
+      );
     }
   }, [makeWabaAsDefaultResponse]);
 
@@ -252,7 +307,28 @@ export const useWhatsappManager = () => {
 
   useEffect(() => {
     if (DisconnectWahaResponse?.isSuccess) {
+      const actionToastContentData = actionToastContent({
+        actionPerformed: 'disconnected',
+        entity: 'whatsApp user',
+      });
+      dispatch(
+        updateActionToastData({
+          visibility: true,
+          title: actionToastContentData.title,
+          description: actionToastContentData.description,
+          type: MultiToastType.SUCCESS,
+        })
+      );
       fetchConnectedUsersData();
+    } else if (DisconnectWahaResponse?.isError) {
+      dispatch(
+        updateActionToastData({
+          visibility: true,
+          title: 'Error',
+          description: 'Something Went Wrong',
+          type: MultiToastType.ERROR,
+        })
+      );
     }
   }, [DisconnectWahaResponse]);
 
@@ -266,6 +342,27 @@ export const useWhatsappManager = () => {
   useEffect(() => {
     if (deleteUserEntryResonse?.isSuccess && deleteUserEntryResonse?.data) {
       fetchConnectedUsersData();
+      const actionToastContentData = actionToastContent({
+        actionPerformed: 'deleted',
+        entity: 'whatsApp user',
+      });
+      dispatch(
+        updateActionToastData({
+          visibility: true,
+          title: actionToastContentData.title,
+          description: actionToastContentData.description,
+          type: MultiToastType.SUCCESS,
+        })
+      );
+    } else if (deleteUserEntryResonse?.isError) {
+      dispatch(
+        updateActionToastData({
+          visibility: true,
+          title: 'Error',
+          description: 'Something Went Wrong',
+          type: MultiToastType.ERROR,
+        })
+      );
     }
   }, [deleteUserEntryResonse]);
 
@@ -287,7 +384,31 @@ export const useWhatsappManager = () => {
     () => {}
   );
 
+  const handleValidationError = (text, message) => {
+    setErrorHandler({ text, message });
+  };
+
   const handleConnectWabaAccount = () => {
+    switch (true) {
+      case !wabaAccountDetails?.projectId:
+        handleValidationError('projectId', 'Project ID is required.');
+        return;
+
+      case !wabaAccountDetails?.email:
+        handleValidationError('WABAID', 'WABAID is required.');
+        return;
+
+      case !wabaAccountDetails?.password:
+        handleValidationError('password', 'Password is required.');
+        return;
+
+      default:
+        setErrorHandler({
+          text: 'apiFailure',
+          message: 'Provided user name or password is incorrect.',
+        });
+    }
+
     createWabaAccountApi({
       body: {
         workspaceId: workspaceId,
@@ -402,5 +523,10 @@ export const useWhatsappManager = () => {
     isQrConnectfetched,
     seIsQrConnectfetched,
     wabaResponse,
+    warningModal,
+    setWarningModal,
+    actionToastData,
+    errorHandler,
+    setErrorHandler,
   };
 };

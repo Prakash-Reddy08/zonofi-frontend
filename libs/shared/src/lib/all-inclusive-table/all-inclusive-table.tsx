@@ -88,6 +88,10 @@ interface AllInclusiveTableProps {
   isLastColumnFixed?: boolean;
   modifiedRowIndices?: any[];
   showFixedColumnShadow?: boolean;
+  columnIndicesAllowedToBeSpanned?: number[];
+  rowIndexToRowSpanCount?: Map<number, number>;
+  rowToColIndexToRender?: Map<number, number[]>;
+  cellStyles?: React.CSSProperties;
 }
 
 export const AllInclusiveTable: React.FC<AllInclusiveTableProps> = ({
@@ -113,6 +117,10 @@ export const AllInclusiveTable: React.FC<AllInclusiveTableProps> = ({
   modifiedRowIndices = [],
   showFixedColumnShadow,
   colSpan,
+  columnIndicesAllowedToBeSpanned,
+  rowIndexToRowSpanCount,
+  rowToColIndexToRender,
+  cellStyles,
 }) => {
   if (!containerRef) {
     containerRef = useRef<HTMLTableElement>(null);
@@ -133,13 +141,18 @@ export const AllInclusiveTable: React.FC<AllInclusiveTableProps> = ({
     autoResetExpanded: false,
   });
 
-  const getRowStyle = (evenRow: boolean, row: any, isSelected: boolean) => {
+  const getRowStyle = (
+    evenRow: boolean,
+    row: any,
+    isSelected: boolean,
+    index: number
+  ) => {
     const styleObj = {
       // backgroundColor: evenRow ? 'transparent' : theme.table.secondRow,
       ...getStylesForExpdableRow({
         isExpandable,
         rowDepth: row.depth,
-        currentRowIndex: row.index,
+        currentRowIndex: index,
         totalSubRowCounts: row.getParentRow()?.subRows.length || 0,
       }),
       ...(row?.original?.style ? row?.original.style : {}),
@@ -228,7 +241,7 @@ export const AllInclusiveTable: React.FC<AllInclusiveTableProps> = ({
       return (
         <tr
           key={`${row.id}_extra`}
-          style={getRowStyle(evenRow, row, isSelected)}
+          style={getRowStyle(evenRow, row, isSelected, row.index)}
           ref={(ref) =>
             listItemRefs ? (listItemRefs.current[index] = ref) : ref
           }
@@ -302,7 +315,7 @@ export const AllInclusiveTable: React.FC<AllInclusiveTableProps> = ({
       setShowLastColumnShadow(false);
     }
   }, [data]);
-
+  let newRowIndex = 0;
   return (
     <div
       style={{
@@ -370,7 +383,10 @@ export const AllInclusiveTable: React.FC<AllInclusiveTableProps> = ({
         </thead>
         <tbody>
           {tableInstance.getRowModel().rows.map((row, index) => {
-            const evenRow = index % 2 === 0;
+            if (!rowToColIndexToRender?.get(index)) {
+              newRowIndex++;
+            }
+            const evenRow = newRowIndex % 2 === 0;
             const isSelected = currentActiveIndex === index;
             const fixedRowStyles = index === 0 &&
               isFixed && { position: 'sticky', zIndex: 9999, top: 35 };
@@ -381,7 +397,7 @@ export const AllInclusiveTable: React.FC<AllInclusiveTableProps> = ({
                 zIndex: 9999,
                 top: 35,
               };
-
+            const { backgroundColor, ...restCellStyles } = cellStyles || {};
             return row.getCanExpand() ? (
               <tr key={row.id}>
                 <td colSpan={colSpan && colSpan}>
@@ -393,7 +409,7 @@ export const AllInclusiveTable: React.FC<AllInclusiveTableProps> = ({
                 <tr
                   key={row.id}
                   style={{
-                    ...getRowStyle(evenRow, row, isSelected),
+                    ...getRowStyle(evenRow, row, isSelected, newRowIndex),
                     ...fixedRowStyles,
                     ...fixedLastRowStyles,
                   }}
@@ -401,25 +417,44 @@ export const AllInclusiveTable: React.FC<AllInclusiveTableProps> = ({
                     listItemRefs ? (listItemRefs.current[index] = ref) : ref
                   }
                 >
-                  {row.getVisibleCells().map((cell, cellIndex) => (
-                    <td
-                      key={cell.id}
-                      style={getCellStyle(
-                        evenRow,
-                        isSelected,
-                        row,
-                        index,
-                        cellIndex,
-                        modifiedRowIndices,
-                        row.getVisibleCells().length
-                      )}
-                    >
-                      {flexRender(
-                        cell.column.columnDef.cell,
-                        cell.getContext()
-                      )}
-                    </td>
-                  ))}
+                  {row.getVisibleCells().map((cell, cellIndex) => {
+                    if (
+                      rowToColIndexToRender?.get(index) &&
+                      !rowToColIndexToRender?.get(index)?.includes(cellIndex)
+                    ) {
+                      return null;
+                    }
+                    return (
+                      <td
+                        key={cell.id}
+                        style={{
+                          ...getCellStyle(
+                            evenRow,
+                            isSelected,
+                            row,
+                            newRowIndex,
+                            cellIndex,
+                            modifiedRowIndices,
+                            row.getVisibleCells().length
+                          ),
+                          ...(restCellStyles || {}),
+                          ...(backgroundColor && !evenRow
+                            ? { backgroundColor }
+                            : {}),
+                        }}
+                        rowSpan={
+                          columnIndicesAllowedToBeSpanned?.includes(cellIndex)
+                            ? rowIndexToRowSpanCount?.get(index) || 1
+                            : 1
+                        }
+                      >
+                        {flexRender(
+                          cell.column.columnDef.cell,
+                          cell.getContext()
+                        )}
+                      </td>
+                    );
+                  })}
                 </tr>
                 {getRowFooter(evenRow, isSelected, index, row)}
               </>

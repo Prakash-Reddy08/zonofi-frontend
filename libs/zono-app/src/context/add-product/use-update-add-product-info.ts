@@ -150,14 +150,14 @@ export const useUpdateAddProductInfo = () => {
         const division = productsRes?.data?.divisionSummary?.[0];
         const selectedCfa =
           productsRes?.data?.cfaSummary?.map((cfa) => ({
-            name: cfa.supplierName,
-            cfaId: cfa.cfaId,
-            divisionId: division.divisionId,
-            divisionName: division.name,
-            divisionCode: division.divisionCode,
-            cfaCode: cfa.cfaCode,
+            name: cfa?.supplierName,
+            cfaId: cfa?.cfaId,
+            divisionId: division?.divisionId,
+            divisionName: division?.name,
+            divisionCode: division?.divisionCode,
+            cfaCode: cfa?.cfaCode,
             divionsCount: 1,
-            moq: String(cfa.minOrderQty || '1'),
+            moq: String(cfa?.minOrderQty || '1'),
           })) || [];
 
         setProduct({

@@ -25,14 +25,17 @@ import {
   CampaignStackNavProps,
   useGetIsUserPermitted,
   useCreateCampaign,
+  ScreenWrapper,
 } from '@zonofi/zono-app';
 import {
   clearMobileAppliedFiltersByScreen,
   dispatch,
   getUserData,
+  ListFilterKeys,
   MobileSiftScreen,
   TrackEventType,
   updateHeaderSteps,
+  updateMobileFiltersByScreen,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
@@ -167,8 +170,35 @@ export const CampaignDetailsScreen: React.FC<
     useCallback(() => {
       return () => {
         dispatch(
+          updateMobileFiltersByScreen({
+            screen: MobileSiftScreen.CAMPAIGN_CUSTOMERS,
+            filter: {
+              listFilter: {
+                [ListFilterKeys.CampaignMetrics]: {
+                  multiSelect: false,
+                  value: [],
+                },
+              },
+            },
+          })
+        );
+        dispatch(
           clearMobileAppliedFiltersByScreen({
             screen: MobileSiftScreen.CAMPAIGN_CUSTOMERS,
+          })
+        );
+
+        dispatch(
+          updateMobileFiltersByScreen({
+            screen: MobileSiftScreen.CAMPAIGN_PRODUCTS,
+            filter: {
+              listFilter: {
+                [ListFilterKeys.CampaignProductCategories]: {
+                  multiSelect: false,
+                  value: [],
+                },
+              },
+            },
           })
         );
         dispatch(
@@ -240,11 +270,8 @@ export const CampaignDetailsScreen: React.FC<
   };
 
   return (
-    <View
-      style={[
-        globalStyles.flex1,
-        { backgroundColor: colors['lightTheme'].cloudedPearl },
-      ]}
+    <ScreenWrapper
+      containerStyle={[{ backgroundColor: colors['lightTheme'].cloudedPearl }]}
     >
       <TopHeader
         headerText={startCase(camelCase(Strings.CAMPAIGN_DETAILS))}
@@ -298,6 +325,6 @@ export const CampaignDetailsScreen: React.FC<
         onRequestClose={handleMenuToggle}
         menuOptionsData={menuOptionsData}
       />
-    </View>
+    </ScreenWrapper>
   );
 };

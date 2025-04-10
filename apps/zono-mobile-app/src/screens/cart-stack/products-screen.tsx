@@ -4,7 +4,9 @@ import {
   ProductsModalGroup,
   ProductsModalRef,
   QuickLinksStackNavProps,
+  ScreenWrapper,
   useGetCartData,
+  useGetIsUserPermitted,
   ViewCart,
 } from '@zonofi/zono-app';
 import {
@@ -24,6 +26,7 @@ import {
   getIsDistributorFlow,
   MobileSiftScreen,
   getTabsCurrentIndex,
+  useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
 import { View } from 'react-native';
 
@@ -34,7 +37,9 @@ export const ProductsScreen: React.FC<
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const isDistributorFlow = useAppSelector(getIsDistributorFlow);
   const currentTabConfig = useAppSelector(getTabsCurrentIndex);
-
+  const loggedInUser = useGetLoggedInUserType();
+  const canCreateProduct =
+    useGetIsUserPermitted(['product_write']) && loggedInUser !== 'distributor';
   const currentTabIndex = currentTabConfig[ZONOAPPROUTES.PRODUCTS_SCREEN];
 
   const [refreshing, setRefreshing] = React.useState(false);
@@ -47,7 +52,7 @@ export const ProductsScreen: React.FC<
     }, 2000);
   }, []);
 
-  const FirstRoute = () => {
+  const FirstRoute = React.useCallback(() => {
     return (
       <ProductsView
         shimmerHeight={ACTUAL_HEIGHT * 0.15}
@@ -55,12 +60,15 @@ export const ProductsScreen: React.FC<
         onRefresh={onRefresh}
       />
     );
-  };
-  const SecondRoute = () => (
-    <SchemesView
-      refreshing={currentTabIndex === 1 && refreshing}
-      onRefresh={onRefresh}
-    />
+  }, [currentTabIndex, onRefresh, refreshing]);
+  const SecondRoute = React.useCallback(
+    () => (
+      <SchemesView
+        refreshing={currentTabIndex === 1 && refreshing}
+        onRefresh={onRefresh}
+      />
+    ),
+    [currentTabIndex, onRefresh, refreshing]
   );
 
   const handlePresentModalPress = React.useCallback(() => {
@@ -109,8 +117,17 @@ export const ProductsScreen: React.FC<
     []
   );
 
+  const navigateToAddProduct = () => {
+    if (currentTabIndex === 0 && canCreateProduct) {
+      // @ts-ignore
+      navigation.navigate(ZONOAPPROUTES.SELLER_ACTION_STACK, {
+        screen: ZONOAPPROUTES.ADD_PRODUCT_SCREEN,
+      });
+    }
+  };
+
   return (
-    <React.Fragment>
+    <ScreenWrapper>
       <TabView
         currScreenName={ZONOAPPROUTES.PRODUCTS_SCREEN}
         SceneList={sceneList}
@@ -122,6 +139,7 @@ export const ProductsScreen: React.FC<
           showSearch: true,
           showCart: isDistributorFlow,
           subHeaderText: selectedPrincipal?.spaceName,
+          showAddIcon: currentTabIndex === 0 && canCreateProduct,
           onImageSearchClick: handlePresentSearchWithImagePress,
           filterScreen:
             currentTabIndex === 1
@@ -148,10 +166,11 @@ export const ProductsScreen: React.FC<
           handleAppliedFilterPress: handleAppliedFilterPress,
           showBack: true,
           showHeader: true,
+          onPlusIconPress: navigateToAddProduct,
         }}
         showBelowTabHeader={true}
       />
-      {totalSkuCounts > 0 && (
+      {selectedPrincipal?.inviteId && totalSkuCounts > 0 && (
         <>
           <ViewCart
             totalSkuCounts={totalSkuCounts}
@@ -166,6 +185,6 @@ export const ProductsScreen: React.FC<
         </>
       )}
       <ProductsModalGroup ref={ref} />
-    </React.Fragment>
+    </ScreenWrapper>
   );
 };

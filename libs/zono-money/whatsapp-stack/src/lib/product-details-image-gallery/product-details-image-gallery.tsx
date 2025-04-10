@@ -39,8 +39,8 @@ export const ProductDetailsImageGallery: React.FC<
   const getModifiedImageUrl = (url: string) => {
     try {
       const urlObj = new URL(url);
-      urlObj.searchParams.set('width', '1024');
-      urlObj.searchParams.set('height', '1024');
+      urlObj.searchParams.set('width', '700');
+      urlObj.searchParams.set('height', '700');
       return urlObj.toString();
     } catch {
       return url;

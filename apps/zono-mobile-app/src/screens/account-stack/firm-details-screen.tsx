@@ -1,17 +1,18 @@
 import {
-  ErrorVariants,
   FirmDetailsFieldErrors,
+  FirmDetailsErrorKeys,
   FirmDetailsStatus,
   FirmSection,
   SVGS,
   Strings,
   TopHeader,
   colors,
-  globalStyles,
+  ScreenWrapper,
 } from '@zonofi/zono-app';
-import { SafeAreaView, ScrollView } from 'react-native';
+import { ScrollView } from 'react-native';
 import { AccountStackNavProps } from '@zonofi/zono-app';
 import {
+  ErrorVariants,
   PhysicalAddress,
   dispatch,
   getWorkspace,
@@ -24,7 +25,7 @@ import {
   useUpdateWorkspaceDetailsMutation,
 } from '@zonofi/seller-rtk-store';
 import React, { useEffect, useState } from 'react';
-import { lowerCase, isEmpty } from 'lodash';
+import { isEmpty } from 'lodash';
 
 interface FirmDetails {
   companyName: string | null;
@@ -76,47 +77,47 @@ export const FirmDetailsScreen: React.FC<
   const isValidate = (details) => {
     if (isEmpty(details?.companyName)) {
       return setErrorMessage(
-        Strings.COMPANY_NAME,
+        FirmDetailsErrorKeys.COMPANY_NAME,
         FirmDetailsFieldErrors.NAME_EMPTY
       );
     } else if (!isValidName(details?.companyName)) {
       return setErrorMessage(
-        Strings.COMPANY_NAME,
+        FirmDetailsErrorKeys.COMPANY_NAME,
         FirmDetailsFieldErrors.INVALID_NAME
       );
     } else if (isEmpty(details?.address)) {
       return setErrorMessage(
-        lowerCase(Strings.ADDRESS),
+        FirmDetailsErrorKeys.ADDRESS,
         FirmDetailsFieldErrors.ADDRESS_EMPTY
       );
     } else if (details?.address?.length <= 3) {
       return setErrorMessage(
-        lowerCase(Strings.ADDRESS),
+        FirmDetailsErrorKeys.ADDRESS,
         FirmDetailsFieldErrors.INVALID_ADDRESS
       );
     } else if (isEmpty(details?.postcode)) {
       return setErrorMessage(
-        Strings.POST_CODE,
+        FirmDetailsErrorKeys.POST_CODE,
         FirmDetailsFieldErrors.PINCODE_EMPTY
       );
     } else if (!isValidPostcode(details.postcode)) {
       return setErrorMessage(
-        Strings.POST_CODE,
+        FirmDetailsErrorKeys.POST_CODE,
         FirmDetailsFieldErrors.INVALID_PINCODE
       );
     } else if (isEmpty(details?.city)) {
       return setErrorMessage(
-        lowerCase(Strings.CITY),
+        FirmDetailsErrorKeys.CITY,
         FirmDetailsFieldErrors.CITY_EMPTY
       );
     } else if (!isValidName(details?.city)) {
       return setErrorMessage(
-        lowerCase(Strings.CITY),
+        FirmDetailsErrorKeys.CITY,
         FirmDetailsFieldErrors.INVALID_CITY
       );
     } else if (isEmpty(details?.state)) {
       return setErrorMessage(
-        lowerCase(Strings.STATE),
+        FirmDetailsErrorKeys.STATE,
         FirmDetailsFieldErrors.STATE_EMPTY
       );
     } else {
@@ -142,18 +143,22 @@ export const FirmDetailsScreen: React.FC<
     setFirmdetails(firmData);
 
     const firmAddress = {
-      address: getAddress([firm.neighborhood, firm?.formatted, firm?.suburb]),
+      address: getAddress([
+        String(firm.neighborhood),
+        String(firm?.formatted),
+        String(firm?.suburb),
+      ]),
       postcode: firm?.postcode,
       city: firm?.city,
       state: firm?.state,
       country: 'India',
     };
-    setFirmAddress(firmAddress);
+    setFirmAddress(firmAddress as FirmAddress);
 
     const firmOtherDetails = {
       gstin: workSpaceDetails?.businessDetails?.gstin,
     };
-    setFirmOther(firmOtherDetails);
+    setFirmOther(firmOtherDetails as FirmOther);
   }, [workSpaceDetails]);
 
   useEffect(() => {
@@ -216,19 +221,19 @@ export const FirmDetailsScreen: React.FC<
       icon: <SVGS.FirmName />,
       label: Strings.FIRM_NAME,
       value: firmDetailsState?.companyName,
-      field: Strings.COMPANY_NAME,
+      field: FirmDetailsErrorKeys.COMPANY_NAME,
     },
     {
       icon: <SVGS.FirmMail />,
       label: Strings.EMAIL_ID,
       value: firmDetailsState?.companyEmail,
-      field: Strings.COMPANY_EMAIL,
+      field: FirmDetailsErrorKeys.COMPANY_EMAIL,
     },
     {
       icon: <SVGS.FirmCall />,
       label: Strings.PHONE_NUMBER,
       value: firmDetailsState?.companyPhone1,
-      field: Strings.COMPANY_PHONE,
+      field: FirmDetailsErrorKeys.COMPANY_PHONE,
     },
   ];
 
@@ -237,22 +242,22 @@ export const FirmDetailsScreen: React.FC<
       icon: <SVGS.FirmAddress />,
       label: Strings.FIRM_ADRESS,
       value: firmAddressState?.address,
-      field: Strings.ADDRESS.toLowerCase(),
+      field: FirmDetailsErrorKeys.ADDRESS,
     },
     {
       label: Strings.PIN_CODE,
       value: firmAddressState?.postcode,
-      field: Strings.POST_CODE,
+      field: FirmDetailsErrorKeys.POST_CODE,
     },
     {
       label: Strings.CITY,
       value: firmAddressState?.city,
-      field: Strings.CITY.toLowerCase(),
+      field: FirmDetailsErrorKeys.CITY,
     },
     {
       label: Strings.STATE,
       value: firmAddressState?.state,
-      field: Strings.STATE.toLowerCase(),
+      field: FirmDetailsErrorKeys.STATE,
     },
   ];
 
@@ -261,7 +266,7 @@ export const FirmDetailsScreen: React.FC<
       icon: <SVGS.FirmGST />,
       label: Strings.GST_NO,
       value: firmOtherState?.gstin,
-      field: Strings.GST_NO,
+      field: FirmDetailsErrorKeys.GST_IN,
     },
   ];
 
@@ -341,11 +346,8 @@ export const FirmDetailsScreen: React.FC<
   };
 
   return (
-    <SafeAreaView
-      style={[
-        globalStyles.flex1,
-        { backgroundColor: colors['lightTheme'].grey97Opacity },
-      ]}
+    <ScreenWrapper
+      containerStyle={[{ backgroundColor: colors['lightTheme'].grey97Opacity }]}
     >
       <TopHeader
         headerText={Strings.FIRM_DETAILS}
@@ -374,6 +376,6 @@ export const FirmDetailsScreen: React.FC<
           />
         ))}
       </ScrollView>
-    </SafeAreaView>
+    </ScreenWrapper>
   );
 };

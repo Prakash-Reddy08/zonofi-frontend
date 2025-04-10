@@ -1,11 +1,5 @@
-import { ValidationResult, ValidationRule } from '@zonofi/common';
+import { ValidationRule } from '@zonofi/common';
 import { InputKeyboardType } from './enum';
-
-export interface InputValueResult {
-  isValid: boolean;
-  result: ValidationResult[];
-  value: string;
-}
 
 export interface PaymentErrorBottomSheetModalRef {
   showBottomSheetModal: () => void;
@@ -125,9 +119,9 @@ export interface OrderDataLine {
 export interface FallBackScreenProps {
   image: string;
   message: string;
-  description: string,
-  buttonName?: string,
-  onButtonClick?: () => void
+  description: string;
+  buttonName?: string;
+  onButtonClick?: () => void;
 }
 
 export type DiscountType = 'percent' | 'direct';

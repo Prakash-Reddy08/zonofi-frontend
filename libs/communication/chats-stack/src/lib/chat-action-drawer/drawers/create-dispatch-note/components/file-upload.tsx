@@ -47,7 +47,10 @@ const FileUpload = (props: FileUploadProps) => {
     if (target && target.matches('.dispatch-note-file-option')) {
       cancelUpload();
       setOpenFileOption(false);
-      props.onChange('selectedDocType', target.textContent?.split(' ').join(''));
+      props.onChange(
+        'selectedDocType',
+        target.textContent?.split(' ').join('')
+      );
       setSelectedType(target.textContent || '');
       openFileSelector();
     }
@@ -100,8 +103,10 @@ const FileUpload = (props: FileUploadProps) => {
                     }}
                   >
                     {selectedType}•{' '}
-                    {uploadedFile?.type.split('/')[1].toUpperCase()} •{' '}
-                    {fileSize.size + fileSize.unit}
+                    {uploadedFile?.type?.includes('/')
+                      ? uploadedFile.type.split('/')[1]?.toUpperCase()
+                      : 'UNKNOWN'}{' '}
+                    • {fileSize.size + fileSize.unit}
                   </span>
                 </div>
               </div>

@@ -132,9 +132,21 @@ $font-size-ratios-1441: (
 
   .avatar-text {
     color: var(--avatar__text__color);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-weight: 500;
+    line-height: 20px;
+    font-size: 12px;
   }
 
   .avatar-image {
     border-radius: 90px;
   }
+}
+
+.group-thread-message-avatar {
+  margin-inline: 0;
+  margin-top: 0;
+  margin-right: 8px;
 }

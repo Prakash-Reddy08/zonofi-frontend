@@ -56,6 +56,7 @@ import {
   getSelectedPrincipalAccount,
   useUpdateQtyOrRemapOrderMutation,
   useCancelOrderMutation,
+  useUpdatePoFileMutation,
 } from '@zonofi/seller-rtk-store';
 import { useNavigate, useLocation, useSearchParams } from 'react-router-dom';
 import { EmptyView, SVGS } from '@zonofi/commerce-design-system';
@@ -178,6 +179,8 @@ export const OrderDetailsScreen: React.FC = () => {
     useState<CreateOrderResponse>();
   const [fetchSummary, summaryResponse] = useGetCustomerInvoicesMutation();
   const [editOrder, editOrderResponse] = useUpdateQtyOrRemapOrderMutation();
+  const [updatePOFileAPI, updatePOFileAPIResponse] = useUpdatePoFileMutation();
+
   const isUserPermittedToCreateOrder = useGetIsUserPermitted(['order_write']);
 
   const [deletingLine, setDeletingLine] = useState<
@@ -349,10 +352,13 @@ export const OrderDetailsScreen: React.FC = () => {
   }, []);
 
   useEffect(() => {
-    if (cancelOrderResponse?.isSuccess && cancelOrderResponse?.data) {
+    if (
+      (cancelOrderResponse?.isSuccess && cancelOrderResponse?.data) ||
+      updatePOFileAPIResponse?.isSuccess
+    ) {
       fetch(getPayload());
     }
-  }, [cancelOrderResponse]);
+  }, [cancelOrderResponse, updatePOFileAPIResponse]);
 
   const [sortDirection, setSortDirection] = useState('DESC');
 
@@ -827,7 +833,6 @@ export const OrderDetailsScreen: React.FC = () => {
     .map((filteredKey) => ({ ...columnConfig[filteredKey], key: filteredKey }));
 
   const onDownloadOrder = (type: string, downloadtype: string) => {
-    
     downloadOrder({
       workspaceId: workspaceId,
       orderId: response?.data?.id?.toString(),
@@ -836,6 +841,7 @@ export const OrderDetailsScreen: React.FC = () => {
         selectedCustomer?.id || selectedPrincipal?.inviteId || customerId,
       type: type,
       downloadtype: downloadtype,
+      poFileId: response?.data?.poFile?.id
     });
 
     // downloadOrderDetails({
@@ -1361,7 +1367,6 @@ export const OrderDetailsScreen: React.FC = () => {
           setShowWarningModal(true);
         }}
         onDownload={(type: string, downloadtype: string) => {
-          
           onDownloadOrder && onDownloadOrder(type, downloadtype);
         }}
         invoices={
@@ -1450,6 +1455,8 @@ export const OrderDetailsScreen: React.FC = () => {
             },
           });
         }}
+        updatePOFileAPI={updatePOFileAPI}
+        updatePOFileAPIResponse={updatePOFileAPIResponse}
       />
       <LinearGradientCard
         cardStyle={{

@@ -12,13 +12,15 @@ import { ChatHeader } from '../chat-header';
 import { MessageList } from '../message-list';
 import { MessageInput } from '../message-input';
 import { CustomerOptedOut, MessageNotSent } from '../extra-chat-info';
-import { SHARED_PNGS, globalStyles } from '@zonofi/shared';
+import { SHARED_PNGS, SHARED_SVGS, globalStyles } from '@zonofi/shared';
 
 interface ConversationWebProps extends ConversationProps {
   headerRightSection: JSX.Element;
   handleUploadMedia: (onSuccess: (files: FileUploadOutput[]) => void) => void;
   isBackShow?: boolean;
   onCustomerLocked: () => void;
+  listRef?: React.MutableRefObject<HTMLDivElement | null>;
+  listRefGroupMessages?: React.MutableRefObject<HTMLDivElement | null>;
 }
 
 export const Conversation: React.FC<ConversationWebProps> = ({
@@ -28,12 +30,14 @@ export const Conversation: React.FC<ConversationWebProps> = ({
   handleUploadMedia,
   onCustomerLocked,
   isBackShow,
+  listRef,
+  listRefGroupMessages,
 }) => {
   const location = useLocation();
   const entityIsChannels = location.pathname.split('/')[2] === 'communication';
   const entityName = entityIsChannels ? 'Channel' : 'Thread';
 
-  const footerRef = useRef<HTMLDivElement | null >(null);
+  const footerRef = useRef<HTMLDivElement | null>(null);
 
   const {
     channelId,
@@ -75,7 +79,7 @@ export const Conversation: React.FC<ConversationWebProps> = ({
     <div
       className="conversation"
       style={{
-        backgroundImage: `url(${ChatSVGS.ChatBackground})`,
+        backgroundImage: `url(${SHARED_SVGS.ChatBackground})`,
         backgroundRepeat: 'repeat',
         backgroundColor: '#FCF9F3',
       }}
@@ -89,6 +93,9 @@ export const Conversation: React.FC<ConversationWebProps> = ({
         isAppChannel={isApp}
         navigateToIssueThread={navigateToIssueThread}
         footerRef={footerRef}
+        showGroupMessages={false}
+        listRef={listRef}
+        listRefGroupMessages={listRefGroupMessages}
       />
       {marketingMessageLimitExhausted && <MessageNotSent />}
       {optedOut && <CustomerOptedOut />}

@@ -5,7 +5,6 @@ import {
   ProductVariantStateData,
   RecentSearchTypes,
   ValidateGstInResponse,
-  WhatsappTemplateData,
 } from '@zonofi/seller-rtk-store';
 import { AuthErrorState, DateRangeInString, RouteDataType } from '../types';
 import { MessageEnvelope } from '@zonofi/common';
@@ -30,6 +29,7 @@ import { MessageEnvelope } from '@zonofi/common';
  * @property SellerActionStack - Stack for seller-specific actions and features.
  * @property BuyerToSellerStack - Stack for interactions between buyers and sellers.\
  * @property CampaignStack - Stack for campaign-related features and screens.
+ * @property SalesStack - Stack for sales-related features and screens.
  */
 export type RootStackParamList = {
   SplashScreen: undefined;
@@ -45,6 +45,7 @@ export type RootStackParamList = {
   SellerActionStack: undefined;
   BuyerToSellerStack: undefined;
   CampaignStack: undefined;
+  SalesStack: undefined;
 };
 
 /**
@@ -280,7 +281,6 @@ export type QuickLinksStackParamList = {
   InvoiceScreen: { isPending?: boolean };
   InvoiceDetailsScreen: { id: string };
   HelpScreen: undefined;
-  FAQScreen: undefined;
   CustomerSelectionScreen: {
     headerText: string;
     navigationScreen: string;
@@ -409,13 +409,11 @@ export type OrderStackNavProps<T extends keyof OrderStackParamList> = {
  * type ScreenParams = AccountStackParamList;
  * ```
  *
- * @property AccountScreen - Represents the Account screen with no navigation parameters.
  * @property PersonalDetailsScreen - Represents the Personal details screen with no navigation parameters.
  * @property FirmDetailsScreen - Represents the Firm details screen with no navigation parameters.
  * @property NotificationSettingScreen - Represents the Notification settings screen with no navigation parameters.
  */
 export type AccountStackParamList = {
-  AccountScreen: undefined;
   PersonalDetailsScreen: undefined;
   FirmDetailsScreen: undefined;
   NotificationSettingScreen: undefined;
@@ -435,7 +433,7 @@ export type AccountStackParamList = {
  * @example
  * ```
  * // Sample usage:
- * type AccountScreenProps = AccountStackNavProps<'AccountScreen'>;
+ * type AccountScreenProps = AccountStackNavProps<'PersonalDetailsScreen'>;
  * ```
  *
  * @typeParam T - A generic type parameter that should be a keyof AccountStackParamList. It determines the screen for which navigation and route props are defined.
@@ -461,14 +459,10 @@ export type AccountStackNavProps<T extends keyof AccountStackParamList> = {
  * type ScreenParams = SideDrawerStackParamList;
  * ```
  *
- * @property AboutScreen
- * @property AcountScreen
  *
  */
 export type SideDrawerStackParamList = {
   BottomNavigationStack: undefined;
-  AboutScreen: undefined;
-  AccountScreen: undefined;
 };
 
 /**
@@ -480,7 +474,7 @@ export type SideDrawerStackParamList = {
  * @example
  * ```
  * // Sample usage:
- * type AccountScreenProps = AccountStackNavProps<'AccountScreen'>;
+ * type SideDrawerStackProps = SideDrawerStackNavProps<'BottomNavigationStack'>;
  * ```
  *
  * @typeParam T - A generic type parameter that should be a keyof AccountStackParamList. It determines the screen for which navigation and route props are defined.
@@ -525,11 +519,14 @@ export type ThreadsStackParamList = {
   ThreadSearchScreen: {
     searchType: RecentSearchTypes;
   };
-  MmemberViewInfoScreen: {
+  MemberViewInfoScreen: {
     data: RouteDataType;
   };
   MessageInfoScreen: {
     msgEnvolope: MessageEnvelope;
+  };
+  RouteCustomersScreen: {
+    id: string;
   };
 };
 
@@ -570,6 +567,10 @@ export type CustomerStackParamList = {
     navigationScreen: string;
   };
   CustomerCFAsPreviewScreen: { data: any };
+  AddCustomerScreen: undefined;
+  AssignCfaScreen: undefined;
+  AssignDivisionScreen: { data: any };
+  AssignTeamMemberScreen: { inviteId: string };
 };
 
 /**
@@ -608,9 +609,7 @@ export type SellerActionStackParamList = {
       name: string;
     };
   };
-  PaymentRequestScreen: { initialPage?: number };
-  PaymentAddQRScreen: { data?: any };
-  PaymentFromInvoicesScreen: { data?: any[] };
+  PaymentRequestScreen: undefined;
   ListScreen: {
     screenName: string;
     type: string;
@@ -633,8 +632,9 @@ export type SellerActionStackParamList = {
   SendCampaignListScreen: undefined;
   CreateNewCampaignScreen: { id?: string };
   CollectPaymentScreen: {
-    fileSource: string;
-    contentType: string;
+    fileSource?: string;
+    contentType?: string;
+    paymentId?: string;
   };
   PaymentConfirmationScreen: {
     amount: string;
@@ -656,6 +656,10 @@ export type SellerActionStackParamList = {
       size: number;
       name: string;
     };
+  };
+  ReviewInvoice: {
+    customerId: string;
+    invoiceIds: string[];
   };
 };
 
@@ -753,4 +757,32 @@ export type CampaignStackParamList = {
 export type CampaignStackNavProps<T extends keyof CampaignStackParamList> = {
   navigation: NativeStackNavigationProp<CampaignStackParamList, T>;
   route: RouteProp<CampaignStackParamList, T>;
+};
+
+/**
+ * @description TypeScript type definition for SalesStackParamList.
+ *
+ * Represents the navigation parameter types for the Sales Stack in a React Native app.
+ * It defines the available screens with no navigation parameters.
+ *
+ */
+export type SalesStackParamList = {
+  ProductStockScreen: undefined;
+  CheckinScreen: { isOpenChatAction?: boolean };
+  ProductStockListScreen: undefined;
+};
+/**
+ * @description
+ * SalesStackNavProps
+ * This is to type the navigation props of a react native screen.
+ *
+ * @typeParam T - A generic type parameter that should be a keyof SalesStackParamList. It determines the screen for which navigation and route props are defined.
+ *
+ * @property navigation - Represents the navigation prop provided by the React Navigation library for the specified screen.
+ * @property route - Represents the route prop provided by the React Navigation library for the specified screen.
+ *   - The type of the route prop corresponds to the navigation parameters defined in SalesStackParamList for the given screen.
+ */
+export type SalesStackNavProps<T extends keyof SalesStackParamList> = {
+  navigation: NativeStackNavigationProp<SalesStackParamList, T>;
+  route: RouteProp<SalesStackParamList, T>;
 };

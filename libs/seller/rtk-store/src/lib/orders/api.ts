@@ -52,11 +52,15 @@ import {
   CancelOrderResponse,
   CancelOrderRequest,
   GetCartRequest,
+  CreateTagRequest,
+  CreateTagResponse,
 } from './model';
 import {
   addListInputItems,
   createListFiltersData,
+  getMobileAppliedFilterByScreen,
   getStatusFilters,
+  InputItem,
   ListFilterKeys,
   ListInputItemOptions,
   mapDataToInputItems,
@@ -67,7 +71,7 @@ import {
 } from '../filter';
 import { updateCurrentPoFile, updatePOFile, updatePOFileLine } from './slice';
 import moment from 'moment';
-import _ from 'lodash';
+import _, { camelCase, startCase } from 'lodash';
 import { store } from '../root/store';
 import { Platform } from 'react-native';
 import { isWeb } from '@zonofi/common';
@@ -160,6 +164,54 @@ export const ordersApi = Api.injectEndpoints({
                   key: ListInputItemOptions.Ztag,
                 })
               );
+
+              const mapObjectToInputItems = (obj: Record<string, string>) => {
+                const handleText = (value: string) => {
+                  switch (value) {
+                    case 'selfService':
+                      return 'Self Service';
+                    case 'sales':
+                      return 'Salesrep';
+                    case 'erpOrUploadFile':
+                      return 'ERP or Upload';
+                    default:
+                      return (
+                        value.charAt(0).toUpperCase() +
+                        value.slice(1).toLowerCase()
+                      );
+                  }
+                };
+                return Object.entries(obj).map(([key, value]) => ({
+                  id: value,
+                  value: handleText(key),
+                  selected: false,
+                  eitherOr: true,
+                }));
+              };
+              const sourceFilterArray = mapObjectToInputItems(
+                response?.data?.sourceFilter
+              );
+              dispatch(
+                addListInputItems({
+                  key: ListInputItemOptions.sourceFilter,
+                  inputItems: sourceFilterArray,
+                })
+              );
+
+              // dispatch(
+              //   addListInputItems({
+              //     key: ListInputItemOptions.userType,
+              //     inputItems: [
+              //       {
+              //         id: 'Agent',
+              //         value: 'Agent',
+              //         selected: false,
+              //         eitherOr: true,
+              //       },
+
+              //     ],
+              //   })
+              // );
 
               const divisionInputItems = mapDataToInputItemsFromAppliedFilter(
                 response?.data?.divisions,
@@ -266,11 +318,21 @@ export const ordersApi = Api.injectEndpoints({
                 },
               ];
               const listFilter = createListFiltersData(data, mapping) || {};
+              const appliedList = getMobileAppliedFilterByScreen(
+                MobileSiftScreen.ORDERS
+              )(store.getState())?.listFilter;
 
               const orderStatuses = data.status
                 .filter(({ status }) => status)
                 .map(({ status }) => status);
               const orderStatus = getStatusFilters(orderStatuses);
+              const orderSource: InputItem[] = Object.entries(
+                data.sourceFilter
+              ).map(([key, value]) => ({
+                id: value,
+                value: startCase(camelCase(key)),
+                selected: false,
+              }));
 
               const notifyOrderStatus =
                 store.getState()?.Orders.notifyOrderStatus;
@@ -283,6 +345,28 @@ export const ordersApi = Api.injectEndpoints({
                 multiSelect: false,
                 value: updatedStatus,
               };
+              listFilter[ListFilterKeys.OrderSource] = {
+                multiSelect: false,
+                value: orderSource,
+              };
+
+              Object.entries(appliedList || {}).forEach(([key, value]) => {
+                const filterKey = key as ListFilterKeys;
+                if (listFilter[filterKey]) {
+                  const data = listFilter[filterKey].value;
+                  value.forEach(({ id }) => {
+                    const index = data.findIndex((x) => x.id === id);
+                    if (index !== -1) {
+                      data[index].selected = true;
+                      const defaultIndex = data.findIndex((x) => x.isDefault);
+                      if (defaultIndex !== -1 && defaultIndex !== index) {
+                        data[defaultIndex].selected = false;
+                      }
+                    }
+                  });
+                  listFilter[filterKey].value = data;
+                }
+              });
 
               dispatch(
                 updateMobileFiltersByScreen({
@@ -407,6 +491,7 @@ export const ordersApi = Api.injectEndpoints({
         orderId: number;
         dispatchFilters: boolean;
         body: any;
+        isFirstCall?: boolean;
       }
     >({
       query: (args) => ({
@@ -669,7 +754,7 @@ export const ordersApi = Api.injectEndpoints({
                     { forceRefetch: true }
                   )
                 );
-            } else {
+            } else if (Platform.OS === 'web') {
               dispatch(
                 updatePOFileLine({
                   response: response.data,
@@ -1247,7 +1332,7 @@ export const ordersApi = Api.injectEndpoints({
         };
       },
     }),
-    createTag: builder.mutation<any, any>({
+    createTag: builder.mutation<CreateTagResponse, CreateTagRequest>({
       query(body) {
         return {
           url: `/hub/commerce-v2/tags`,

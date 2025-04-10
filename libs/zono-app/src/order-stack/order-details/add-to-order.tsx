@@ -1,12 +1,12 @@
 import {
   Platform,
   StyleSheet,
-  TextInput,
+  TextInput as RNTextInput,
   TouchableOpacity,
   View,
 } from 'react-native';
 import { colors, globalStyles } from '../../styles';
-import { GradientButton, Text } from '../../common';
+import { GradientButton, Text, TextInput } from '../../common';
 import Icon from 'react-native-easy-icon';
 import React, { ForwardedRef } from 'react';
 import {
@@ -55,7 +55,7 @@ export const AddToOrder = React.forwardRef(
       isRemap,
       isDelete = false,
     }: Props,
-    ref: ForwardedRef<TextInput>
+    ref: ForwardedRef<RNTextInput>
   ) => {
     const [isEdit, setIsEdit] = React.useState(false);
     const [quantity, setQuantity] = React.useState(data?.quantity);
@@ -111,7 +111,14 @@ export const AddToOrder = React.forwardRef(
       );
     };
     return data?.quantity ? (
-      <View style={[globalStyles.alignSelfFlexEnd, globalStyles.gap4]}>
+      <View
+        style={[
+          globalStyles.alignSelfFlexEnd,
+          {
+            gap: 6.5
+          },
+        ]}
+      >
         <View style={[globalStyles.flexRowAlCenter, globalStyles.gap6]}>
           {isDelete && <DeleteButton />}
           <View

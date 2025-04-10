@@ -21,6 +21,8 @@ export interface OrderDetailsSummaryProps {
   creditLimit?: string;
   handleApplyDiscount?: (data: HandleDiscountPayload) => void;
   orderValue?: number;
+  updatePOFileAPI?: any;
+  updatePOFileAPIResponse: any;
 }
 
 interface SummaryItem {
@@ -45,6 +47,8 @@ export const OrderDetailsSummary: React.FC<OrderDetailsSummaryProps> = ({
   showCreditLimit,
   creditLimit,
   handleApplyDiscount,
+  updatePOFileAPI,
+  updatePOFileAPIResponse,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -170,7 +174,19 @@ export const OrderDetailsSummary: React.FC<OrderDetailsSummaryProps> = ({
       bold: true,
     },
   ];
-
+  const getStatus = (status: string) => {
+    switch (status?.toUpperCase()) {
+      case 'SUBMITTEDBYCUSTOMER':
+        return 'SUBMITTED';
+      case 'APPROVED':
+        return 'APPROVED BY CFA';
+      case 'MAPPED':
+      case 'MAPPING':
+        return 'DRAFT';
+      default:
+        return status;
+    }
+  };
   const displayData = (item: SummaryItem) => {
     const bold = item.bold ?? false;
     return _.isString(item.value) ? (
@@ -234,6 +250,18 @@ export const OrderDetailsSummary: React.FC<OrderDetailsSummaryProps> = ({
               handleApplyDiscount: (payload: HandleDiscountPayload) =>
                 handleApplyDiscount && handleApplyDiscount(payload),
             }}
+            showPOEdit={
+              summary?.status
+                ? [
+                    OrderStatusEnum.DRAFT,
+                    OrderStatusEnum.ADDING_ITEMS,
+                    OrderStatusEnum.SUBMITTED,
+                  ].includes(getStatus(summary?.status) as any)
+                : false
+            }
+            poFileId={summary?.poFile?.id}
+            updatePOFileAPI={updatePOFileAPI}
+            updatePOFileAPIResponse={updatePOFileAPIResponse}
           />
         )}
       </View>

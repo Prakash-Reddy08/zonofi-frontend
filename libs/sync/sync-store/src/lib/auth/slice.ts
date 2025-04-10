@@ -1,6 +1,11 @@
 import { createSelector, createSlice, PayloadAction } from '@reduxjs/toolkit';
 import { userApi } from './api';
-import { SendOTPResponse, User, UserPermissionsResponse } from './model';
+import {
+  SendOTPResponse,
+  User,
+  UserPermissionsResponse,
+  UserTokens,
+} from './model';
 import { RootState } from '../root';
 
 export const USERAUTH_FEATURE_KEY = 'userAuth';
@@ -18,20 +23,39 @@ export interface UserAuthState {
     ipAddress: string | undefined;
     port: string | undefined;
     startDate: string | undefined;
-    voucherStartDate
-    : string | undefined;
+    customerStartDate: string | undefined;
+    productStartDate: string | undefined;
+    voucherProductStartDate: string | undefined;
+    voucherStartDate: string | undefined;
+    voucherCustomerStartDate: string | undefined;
+    salesOrderDate: string | undefined;
     folderPath: string | undefined;
+    salesFolderPath: string | undefined;
     syncType: string | undefined;
-    frequency: number | undefined;
+    frequency: string | undefined;
     selectedErpType: string | undefined;
     mappingCompleted: boolean;
-    scheduler: {
-      type: string | undefined;
-      frequenncy: string | undefined;
-    };
     batchSize: number | undefined;
     isSyncMaster: boolean;
+    isProductMaster: boolean;
+    isVoucherProductMaster: boolean;
+    isCustomerMaster: boolean;
+    isVoucherCustomerMaster: boolean;
     isSyncVoucher: boolean;
+    isSalesOrder: boolean;
+    isSyncCustomer: boolean;
+    isSyncProducts: boolean;
+    isSyncPriceList: boolean;
+    isSyncInvoices: boolean;
+    isSyncLedger: boolean;
+    isAll: boolean;
+    latestAuditLogDate: string | undefined;
+
+    customerAlterId: string;
+    productAlterId: string;
+    voucherProductAlterID: string;
+    voucherAlterId: string;
+    voucherCustomerAlterId: string;
   };
 }
 
@@ -60,19 +84,39 @@ export const initialUserAuthState: UserAuthState = {
     ipAddress: undefined,
     port: undefined,
     startDate: undefined,
+    productStartDate: undefined,
+    voucherProductStartDate: undefined,
+    customerStartDate: undefined,
     voucherStartDate: undefined,
+    voucherCustomerStartDate: undefined,
+    salesOrderDate: undefined,
     folderPath: undefined,
+    salesFolderPath: undefined,
     syncType: 'Manual Sync',
-    frequency: 1,
+    frequency: undefined,
     selectedErpType: undefined,
     mappingCompleted: false,
-    scheduler: {
-      type: undefined,
-      frequenncy: undefined,
-    },
     batchSize: 5000,
     isSyncMaster: true,
-    isSyncVoucher: true
+    isProductMaster: false,
+    isVoucherProductMaster: false,
+    isCustomerMaster: false,
+    isVoucherCustomerMaster: false,
+    isSyncVoucher: false,
+    isSyncCustomer: false,
+    isSyncProducts: false,
+    isSyncPriceList: false,
+    isSyncInvoices: false,
+    isSyncLedger: false,
+    isAll: false,
+    isSalesOrder: false,
+    latestAuditLogDate: undefined,
+
+    customerAlterId: '0',
+    productAlterId: '0',
+    voucherProductAlterID: '0',
+    voucherAlterId: '0',
+    voucherCustomerAlterId: '0',
   },
 };
 
@@ -140,6 +184,10 @@ export const userSlice = createSlice({
     updatePreferences(state, action: PayloadAction<any>) {
       state.preference = action.payload;
     },
+    onRefreshToken(state, action: PayloadAction<UserTokens>) {
+      state.userData.refreshToken = action.payload.refreshToken;
+      state.token = action.payload.token;
+    },
   },
   extraReducers: (builder) => {
     builder.addMatcher(
@@ -169,6 +217,7 @@ export const {
   updateOtp,
   updateSelectedErpType,
   updatePreferences,
+  onRefreshToken,
 } = userSlice.actions;
 
 export const getUserAuthState = (rootState: RootState): UserAuthState =>
@@ -204,4 +253,9 @@ export const getSelectedErpType = createSelector(
 export const getSettingsPreference = createSelector(
   getUserAuthState,
   (state) => state.preference
+);
+
+export const getRefreshToken = createSelector(
+  getUserAuthState,
+  (state) => state.userData.refreshToken
 );

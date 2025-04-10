@@ -28,9 +28,14 @@
       padding-top: 16px;
       .switch-tab-button-container {
         padding: 0px !important;
+        gap: 20px;
       }
     }
     .title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+
       .head {
         font-size: 16px;
         line-height: 22px;
@@ -286,6 +291,65 @@
         justify-content: center;
         display: flex;
       }
+
+      .image-upload {
+        cursor: pointer;
+        align-items: center;
+        justify-content: center;
+        display: flex;
+        width: 30px;
+        height: 30px;
+        border-radius: 4px;
+      }
+      .image-upload:hover {
+        background: #ebf6fd;
+        color: #32a7e8;
+      }
+      .image-upload:focus {
+        background: #ebf6fd;
+        color: #32a7e8;
+      }
+
+      .separator {
+        border: 1px solid #bfbfbf;
+        height: 25px;
+      }
+
+      .download {
+        cursor: pointer;
+        width: 30px;
+        height: 30px;
+        border-radius: 4px;
+        align-items: center;
+        justify-content: center;
+        display: flex;
+      }
+      .download:hover {
+        background: #ebf6fd;
+        color: #32a7e8;
+      }
+      .download:focus {
+        background: #ebf6fd;
+        color: #32a7e8;
+      }
+
+      .close {
+        cursor: pointer;
+        width: 30px;
+        height: 30px;
+        border-radius: 4px;
+        align-items: center;
+        justify-content: center;
+        display: flex;
+      }
+      .close:hover {
+        background: #ebf6fd;
+        color: #32a7e8;
+      }
+      .close:focus {
+        background: #ebf6fd;
+        color: #32a7e8;
+      }
     }
   }
   .dhamakaSale {
@@ -339,6 +403,10 @@
             display: flex;
             align-items: center;
             gap: 4px;
+            .discount-wrapper {
+              padding: 0;
+              position: relative;
+            }
             .discount {
               background: #0067ff;
               border-radius: 2px;
@@ -352,6 +420,9 @@
 
               &-disabled {
                 background: #757575;
+              }
+              &:focus {
+                box-shadow: 0px 0px 0px 4px rgba(167, 217, 245, 1);
               }
             }
           }
@@ -417,15 +488,23 @@
       display: flex;
       gap: 12px;
       cursor: pointer;
-      align-items: flex-start;
+      align-items: center;
+      justify-content: flex-start;
       background-color: rgba(255, 255, 255, 1);
       font-size: 14px;
       color: rgba(69, 69, 69, 1);
       box-shadow: 0px -4px 8px 0px rgba(0, 0, 0, 0.16);
       padding: 6px 16px;
-      width: 100%;
       &-modify-btn {
+        border-radius: 4px;
+        padding: 4px;
+        border: 1px solid transparent;
         color: rgba(50, 167, 232, 1);
+        &:focus {
+          background: rgba(235, 246, 253, 1);
+          border: 1px solid rgba(50, 167, 232, 1);
+          box-shadow: 0px 0px 0px 4px rgba(167, 217, 245, 1);
+        }
       }
     }
     .add-po-number-button-wrapper {
@@ -440,17 +519,23 @@
         align-items: center;
         cursor: pointer;
         gap: 4px;
-        box-shadow: 0px 0px 6px 0px rgba(0, 0, 0, 0.16);
         border-top-left-radius: 8px;
         border-top-right-radius: 8px;
         background-color: rgba(50, 167, 232, 1);
         padding: 4px 12px;
         font-size: 12px;
         color: rgba(255, 255, 255, 1);
+        border: 2px solid rgba(50, 167, 232, 1);
+
         &.disabled {
           background-color: #d9d9d9;
+          border: 2px solid #d9d9d9;
           cursor: not-allowed;
           color: #454545;
+        }
+        &:focus {
+          box-shadow: 0px 0px 0px 4px rgba(167, 217, 245, 1);
+          border: 1px solid rgba(50, 167, 232, 1);
         }
       }
     }
@@ -463,19 +548,65 @@
       position: fixed;
       bottom: 0;
       width: -webkit-fill-available;
-      &-right {
+      &-left {
         display: flex;
         align-items: center;
         gap: 12px;
         &-input {
           min-width: 300px;
+          height: 32px;
+          border-radius: 6px;
+          padding: 6px;
+          border: 1px solid rgba(217, 217, 217, 1);
+          &:focus {
+            border: 1px solid rgba(50, 167, 232, 1);
+          }
         }
+      }
+      &-right {
+        display: flex;
+        align-items: center;
+        gap: 12px;
         &-save {
           width: max-content;
-          min-width: 44px;
+          min-width: 60px;
+          border: 1px solid transparent;
+          color: #ffffff;
+          background-color: rgba(50, 167, 232, 1);
+          border-radius: 4px;
+          height: 36px;
+          padding: 8px;
+          &:focus {
+            box-shadow: 0px 0px 0px 4px rgba(167, 217, 245, 1);
+          }
         }
         &-cancel {
           width: max-content;
+          min-width: 60px;
+          border: 1px solid transparent;
+          border-radius: 4px;
+          height: 36px;
+          padding: 8px;
+          border: 1px solid rgba(50, 167, 232, 1);
+          color: rgba(50, 167, 232, 1);
+          background-color: transparent;
+          &:focus {
+            background-color: rgb(161, 210, 237);
+          }
+        }
+        &-remove {
+          width: max-content;
+          min-width: 60px;
+          border: 1px solid transparent;
+          border-radius: 4px;
+          height: 36px;
+          padding: 8px;
+          border: 1px solid rgb(222, 60, 18);
+          background-color: rgb(222, 60, 18);
+          color: #ffffff;
+          &:focus {
+            box-shadow: 0px 0px 0px 4px rgb(245, 167, 167);
+          }
         }
       }
     }
@@ -648,21 +779,24 @@
 }
 
 .chat-action-create-order-discount-popup {
+  position: absolute;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
   background-color: #091e42;
   padding: 15px;
   display: flex;
   flex-direction: column;
   gap: 14px;
   border-radius: 10px;
+  box-shadow: -1px 2px 8px 5px #00000066;
+  z-index: 100;
 
   &-header {
     display: flex;
     gap: 6px;
     align-items: center;
-
-    * {
-      cursor: pointer;
-    }
+    justify-content: space-between;
   }
 
   &-title {
@@ -671,6 +805,20 @@
 
   &-input-container {
     display: flex;
+    align-items: center;
+    &-select {
+      background-color: #ffffff;
+      height: 36px;
+      border: none;
+      border-radius: 0;
+      border-top-left-radius: 4px;
+      border-bottom-left-radius: 4px;
+      width: 44px;
+      .select-option {
+        background-color: #ffffff;
+        color: #000000;
+      }
+    }
   }
 
   &-input {

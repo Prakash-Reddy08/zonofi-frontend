@@ -27,6 +27,7 @@ export interface FirmDetails_ {
     formatted: string;
     suburb: string;
   };
+  language: string;
 }
 interface Msg {
   isShow: boolean;
@@ -323,51 +324,6 @@ export const FirmAddress: React.FC<FirmAddressProps> = ({
           <View
             style={{ flexDirection: 'column', width: '50%', maxWidth: 400 }}
           >
-            {/* <SelectDropDown
-              data={stateOptions}
-              title="State*"
-              showDropdown={showState}
-              containerStyles={[
-                styles.selectContainerStyle,
-                { width: 192.5, paddingRight: 10, marginBottom: -24 },
-              ]}
-              dropDownContainerStyles={[
-                styles.dropDownContainerStyles,
-                { width: 192.5 },
-              ]}
-              textStyles={{ color: textColor }}
-              labelStyles={{ color: placeHolderColor }}
-              setShowDropdown={setShowState}
-              selectedValue={firmDetails?.physicalAddress?.state}
-              changeSelected={(v) => {
-                setIsSaveActive(true);
-                setAddressErrorMsg({
-                  ...addressErrorMsg,
-                  state: { isShow: false, msg: '' },
-                });
-                setFirmDetails({
-                  ...firmDetails,
-                  physicalAddress: {
-                    ...firmDetails.physicalAddress,
-                    state: v,
-                  },
-                });
-              }}
-              disabled={isDisabled}
-              onOpen={() => {
-                setEffects({
-                  showCurrency: false,
-                  showRoutesHierarchy: false,
-                  showHierarchy: false,
-                  showTimeZone: false,
-                });
-              }}
-            />
-
-            <ErrorMessage
-              message={addressErrorMsg?.state.msg}
-              isShow={addressErrorMsg?.state.isShow}
-            /> */}
             <ZoSelect
               title="State"
               value={firmDetails?.physicalAddress?.state || ''}

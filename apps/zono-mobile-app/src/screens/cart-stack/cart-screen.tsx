@@ -20,6 +20,8 @@ import {
   mapPOLineToProductVariant,
   ProductCardType,
   ProductsInfoCard,
+  RemapProductType,
+  ScreenWrapper,
   Strings,
   Text,
   TopHeader,
@@ -28,7 +30,6 @@ import {
 } from '@zonofi/zono-app';
 import { camelCase, startCase } from 'lodash';
 import React from 'react';
-import { View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 export const CartScreen: React.FC<CartStackNavProps<'CartScreen'>> = ({
@@ -66,7 +67,6 @@ export const CartScreen: React.FC<CartStackNavProps<'CartScreen'>> = ({
   );
 
   // handler
-  const navigateToCart = () => {};
   const handleGoBack = () => navigation.goBack();
   const handleSearch = () =>
     cartScreenModalGroupRef?.current?.showSearchModal();
@@ -122,24 +122,24 @@ export const CartScreen: React.FC<CartStackNavProps<'CartScreen'>> = ({
   }, [updatePriceOrDiscountRes]);
 
   React.useEffect(() => {
+    getCart();
+  }, [getCart]);
+
+  React.useEffect(() => {
     if (totalSkuCounts) {
       setCheckouSkuCount(totalSkuCounts);
     }
   }, [totalSkuCounts]);
 
   return (
-    <View
-      style={[
-        globalStyles.flex1,
-        { backgroundColor: colors['lightTheme'].cloudedPearl },
-      ]}
+    <ScreenWrapper
+      containerStyle={[{ backgroundColor: colors['lightTheme'].cloudedPearl }]}
     >
       <TopHeader
         headerText={startCase(camelCase(Strings.CART))}
         onGoBack={handleGoBack}
         subHeaderText={subHeaderText}
         subHeaderTextWidth={ACTUAL_WIDTH * 0.8}
-        onCartClick={navigateToCart}
         onSearchClick={handleSearch}
       />
       {isLoading ? (
@@ -156,6 +156,14 @@ export const CartScreen: React.FC<CartStackNavProps<'CartScreen'>> = ({
                 type={ProductCardType.CART}
                 onAddDiscount={onOpenDiscountModal}
                 onRemoveDiscount={onRemoveDiscount}
+                onOpenRemapModal={(lineData: POLineData) => {
+                  cartScreenModalGroupRef?.current?.showRemapModal(lineData);
+                }}
+                remapType={
+                  item.product?.productVariantId
+                    ? RemapProductType.REPLACE
+                    : RemapProductType.REMAP
+                }
               />
             );
           }}
@@ -203,6 +211,6 @@ export const CartScreen: React.FC<CartStackNavProps<'CartScreen'>> = ({
         ref={cartScreenModalGroupRef}
         checkoutSkuCount={checkoutSkuCount}
       />
-    </View>
+    </ScreenWrapper>
   );
 };

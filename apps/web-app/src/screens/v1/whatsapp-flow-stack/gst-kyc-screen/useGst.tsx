@@ -25,7 +25,6 @@ export const useGst = () => {
   const inviteData = useAppSelector(getCustomerInvite);
   const sellerWorkspaceId = inviteData?.seller?.workspaceId;
 
-  console.log(sellerWorkspaceId, 'return the sellerWorkspaceId', inviteData);
   const [validateGstInApi, validateGstInApiReponse] =
     useLazyValidateKycGstQuery();
 
@@ -44,6 +43,8 @@ export const useGst = () => {
       [text]: value,
     }));
   };
+  const gstRegex =
+    /^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[1-9A-Z]{1}[Z]{1}[0-9A-Z]{1}$/;
 
   useEffect(() => {
     if (validateGstInApiReponse?.isSuccess) {
@@ -77,12 +78,14 @@ export const useGst = () => {
         },
         body: new URLSearchParams({
           fullName: gstFormData.name,
-          Name: gstFormData.name,
+          CustomerName: gstFormData.CustomerName,
           Email: gstFormData.email,
           GSTNo: gstFormData.GstInNo,
           Aadhar: gstFormData?.AadharNo,
           PAN: gstFormData?.PanCard,
           Contact: gstFormData.phoneNo,
+          Address: gstFormData?.address,
+          Validate: gstFormData?.date,
         }),
       })
         .then((response) => response.json())
@@ -94,7 +97,6 @@ export const useGst = () => {
       console.log('googlesheetApi3');
     }
   };
-  console.log(gstFormData, 'rererGSt');
 
   const handleApplication = async () => {
     await googleSheetApiIn();
@@ -104,6 +106,11 @@ export const useGst = () => {
   const handleNext = async () => {
     if (pageNumber === 0) {
       if (GstNumber.length > 14) {
+        const GstInputValid = gstRegex.test(GstNumber);
+        if (!GstInputValid) {
+          setError('Please Enter Valid GST');
+          return;
+        }
         try {
           const response = await validateGstInApi({
             gstNumber: GstNumber,

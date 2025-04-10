@@ -9,10 +9,9 @@ import {
   useAppSelector,
   useLazyGetAllStatesQuery,
 } from '@zonofi/seller-rtk-store';
-import { camelCase, startCase } from 'lodash';
 import { formatAddress } from '../helpers';
 import { Strings } from '../constants';
-import { InputKeyboardType } from '../types';
+import { FirmDetailsErrorKeys, InputKeyboardType } from '../types';
 import { pincodeValidate } from '@zonofi/common';
 import { SVGS } from '../assets';
 import { FirmSection } from '../common';
@@ -76,7 +75,7 @@ export const CustomerFirmAddressView: React.FC<
   useEffect(() => {
     (async () => {
       const response = await getStates();
-      setStatesList(response.data);
+      setStatesList(response?.data);
     })();
   }, []);
 
@@ -91,7 +90,7 @@ export const CustomerFirmAddressView: React.FC<
       country: 'India',
       stateCode: getSellerCustomer?.stateDetails?.stateCode,
     };
-    setPhysicalAddressState(physicalAddress);
+    setPhysicalAddressState(physicalAddress as PhysicalAddress);
   }, [getSellerCustomer]);
 
   useEffect(() => {
@@ -110,8 +109,8 @@ export const CustomerFirmAddressView: React.FC<
       country: 'India',
       stateCode: getSellerCustomer?.stateDetails?.stateCode,
     };
-    setShippingAddressState(shippingAddress);
-    setOriginalShippingAddress(shippingAddress);
+    setShippingAddressState(shippingAddress as ShippingAddress);
+    setOriginalShippingAddress(shippingAddress as ShippingAddress);
   }, [getSellerCustomer, setShippingAddressState, setOriginalShippingAddress]);
 
   const handleIsAddressSameChange = () => {
@@ -127,7 +126,7 @@ export const CustomerFirmAddressView: React.FC<
         shippingState: physicalAddressState.state,
         address1: physicalAddressState?.address1,
         address2: physicalAddressState?.address2,
-        state: physicalAddressState.state,
+        state: String(physicalAddressState?.state),
         stateCode: physicalAddressState?.stateCode,
       });
     } else if (!isAddressSame) {
@@ -139,7 +138,7 @@ export const CustomerFirmAddressView: React.FC<
     {
       label: Strings.PIN_CODE,
       value: physicalAddressState?.postcode,
-      field: Strings.POST_CODE,
+      field: FirmDetailsErrorKeys.POST_CODE,
       maxLength: 6,
       keyboardType: InputKeyboardType.PHONE,
       validationRules: [pincodeValidate],
@@ -147,12 +146,12 @@ export const CustomerFirmAddressView: React.FC<
     {
       label: Strings.CITY,
       value: physicalAddressState?.city,
-      field: Strings.CITY.toLowerCase(),
+      field: FirmDetailsErrorKeys.CITY,
     },
     {
       label: Strings.STATE,
       value: physicalAddressState?.state,
-      field: Strings.STATE.toLowerCase(),
+      field: FirmDetailsErrorKeys.STATE,
     },
   ];
 
@@ -160,14 +159,14 @@ export const CustomerFirmAddressView: React.FC<
   const physicalAddressDetails = editPhysicalAddress
     ? [
         {
-          label: startCase(camelCase(Strings.ADDRESS1)),
+          label: Strings.ADDRESS1,
           value: physicalAddressState?.address1,
-          field: Strings.ADDRESS1,
+          field: FirmDetailsErrorKeys.ADDRESS1,
         },
         {
-          label: startCase(camelCase(Strings.ADDRESS2)),
+          label: Strings.ADDRESS2,
           value: physicalAddressState?.address2,
-          field: Strings.ADDRESS2,
+          field: FirmDetailsErrorKeys.ADDRESS2,
         },
         ...commonPhysicalAddressDetails,
       ]
@@ -176,7 +175,7 @@ export const CustomerFirmAddressView: React.FC<
           icon: <SVGS.FirmAddress />,
           label: Strings.ADDRESS,
           value: physicalAddressState?.address,
-          field: Strings.ADDRESS.toLowerCase(),
+          field: FirmDetailsErrorKeys.ADDRESS,
         },
         ...commonPhysicalAddressDetails,
       ];
@@ -185,7 +184,7 @@ export const CustomerFirmAddressView: React.FC<
     {
       label: Strings.PIN_CODE,
       value: shippingAddressState?.shippingPostcode,
-      field: 'shippingPostcode',
+      field: FirmDetailsErrorKeys.SHIPPING_POST,
       maxLength: 6,
       keyboardType: InputKeyboardType.PHONE,
       validationRules: [pincodeValidate],
@@ -193,12 +192,12 @@ export const CustomerFirmAddressView: React.FC<
     {
       label: Strings.CITY,
       value: shippingAddressState?.shippingCity,
-      field: 'shippingCity',
+      field: FirmDetailsErrorKeys.SHIPPING_CITY,
     },
     {
       label: Strings.STATE,
       value: shippingAddressState?.shippingState,
-      field: Strings.STATE.toLowerCase(),
+      field: FirmDetailsErrorKeys.STATE,
     },
   ];
 
@@ -206,14 +205,14 @@ export const CustomerFirmAddressView: React.FC<
   const shippingAddressDetails = editShippingAddress
     ? [
         {
-          label: startCase(camelCase(Strings.ADDRESS1)),
+          label: Strings.ADDRESS1,
           value: shippingAddressState?.address1,
-          field: Strings.ADDRESS1,
+          field: FirmDetailsErrorKeys.ADDRESS1,
         },
         {
-          label: startCase(camelCase(Strings.ADDRESS2)),
+          label: Strings.ADDRESS2,
           value: shippingAddressState?.address2,
-          field: Strings.ADDRESS2,
+          field: FirmDetailsErrorKeys.ADDRESS2,
         },
         ...commonShippingAddressDetails,
       ]
@@ -222,7 +221,7 @@ export const CustomerFirmAddressView: React.FC<
           icon: <SVGS.FirmAddress />,
           label: Strings.ADDRESS,
           value: shippingAddressState?.shippingAddress,
-          field: Strings.ADDRESS.toLowerCase(),
+          field: FirmDetailsErrorKeys.ADDRESS,
         },
         ...commonShippingAddressDetails,
       ];
@@ -304,7 +303,7 @@ export const CustomerFirmAddressView: React.FC<
         address: formatAddress(getSellerCustomer?.physicalAddress) || '',
         postcode: getSellerCustomer?.postalCode || '',
         city: getSellerCustomer?.cityName || '',
-        state: getSellerCustomer?.stateDetails.name || '',
+        state: getSellerCustomer?.stateDetails?.name || '',
         country: 'India',
         shippingAddress: updatedData.shippingAddress,
         shippingPostcode: updatedData.shippingPostcode,
@@ -314,7 +313,7 @@ export const CustomerFirmAddressView: React.FC<
           address1: updatedData.address1,
           address2: updatedData.address2,
         },
-        stateCode: getSellerCustomer?.stateDetails.stateCode,
+        stateCode: getSellerCustomer?.stateDetails?.stateCode,
       };
     }
     onAddressSaveDetails?.({

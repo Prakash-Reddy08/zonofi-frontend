@@ -7,13 +7,13 @@ import {
 import { colors, theme, titleTruncate } from '@zonofi/common';
 import {
   ChannelTypeEnum,
-  getTodayVisitCustomerIds,
+  getActiveVisitCustomer,
   IssueStatus as IssueStatusEnum,
   TrackEventType,
   useAppSelector,
   useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
-import { camelCase, startCase } from 'lodash';
+import { camelCase, isUndefined, startCase } from 'lodash';
 import React from 'react';
 import { StatusBar, StyleSheet, TouchableOpacity, View } from 'react-native';
 import { ACTUAL_WIDTH, conversationStyles } from '../styles';
@@ -24,7 +24,7 @@ import { TouchableEvent } from '../touchable-event';
 
 interface ChatHeaderMobileProps extends ChatHeaderProps {
   // actions
-  onCheckin?: (() => void) | false;
+  onCheckInOrOut?: ((onBackPress?: boolean, direct?: boolean) => void) | false;
 
   rightSection?: JSX.Element[];
   isIssueThread?: boolean;
@@ -37,7 +37,7 @@ interface ChatHeaderMobileProps extends ChatHeaderProps {
 export const ChatHeader: React.FC<ChatHeaderMobileProps> = ({
   onGoBack,
   onOpenDetails,
-  onCheckin = false,
+  onCheckInOrOut = false,
 
   rightSection = [],
   isIssueThread = false,
@@ -65,8 +65,9 @@ export const ChatHeader: React.FC<ChatHeaderMobileProps> = ({
   } = useTooltip(isShowCheckinToolTip);
   const title = isIssueThread ? issueThreadData?.channelName : channelName;
 
-  const visitedCustomers = useAppSelector(getTodayVisitCustomerIds);
-  const isAreadyCheckedIn = !!visitedCustomers[customerId || ''];
+  const activeVisitCustomer = useAppSelector(getActiveVisitCustomer);
+  const isAreadyCheckedIn =
+    !isUndefined(activeVisitCustomer) && activeVisitCustomer?.id === customerId;
 
   return (
     <>
@@ -117,11 +118,8 @@ export const ChatHeader: React.FC<ChatHeaderMobileProps> = ({
         <View style={[conversationStyles.flexRowAlCenter, styles.rightSection]}>
           {!isIssueThread &&
             type === ChannelTypeEnum.CUSTOMERTHREAD &&
-            onCheckin && (
-              <TouchableOpacity
-                onPress={onCheckin}
-                disabled={isAreadyCheckedIn}
-              >
+            onCheckInOrOut && (
+              <TouchableOpacity onPress={() => onCheckInOrOut(false, true)}>
                 {isAreadyCheckedIn && <ChatSVGS.GreenTickCheckIn />}
                 {!isAreadyCheckedIn && (
                   <View ref={checkinRef} onLayout={onCheckInLayout}>

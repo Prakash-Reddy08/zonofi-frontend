@@ -19,47 +19,50 @@ export interface ICustomerSegmentDrawerProps {
   onClose: () => void;
   type: 'assign' | 'remove';
   selectedCustomers: AssignRouterCustomer[];
+  tab?: number;
   refreshCustomerScreen?: () => void;
 }
 export const CustomerSegmentDrawer: React.FC<ICustomerSegmentDrawerProps> = ({
   isOpen,
   onClose,
   type,
+  tab = 0,
   selectedCustomers,
   refreshCustomerScreen,
 }) => {
   const actionToastData = useAppSelector(getActionToastData);
   return (
     <DrawerWrapperNew open={isOpen} onClose={onClose} width={'40%'}>
-        {type === 'assign' ? (
-          <AssignSegmentsAndRoutes
-            selectedCustomers={selectedCustomers}
-            refreshCustomerScreen={refreshCustomerScreen}
-            onClose={onClose}
-            type={type}
-          />
-        ) : (
-          <RemoveSegmentsAndRoutes
-            selectedCustomers={selectedCustomers}
-            refreshCustomerScreen={refreshCustomerScreen}
-            onClose={onClose}
-            type={type}
-          />
-        )}
-        {actionToastData.visibility && (
-          <MultiToast
-            toastsInfoList={[
-              {
-                open: actionToastData.visibility,
-                onClose: () => dispatch(updateActionToastDataVisibility(false)),
-                toastType: actionToastData.type,
-                title: actionToastData.title,
-                description: actionToastData.description,
-                showButton: false,
-              },
-            ]}
-          />
-        )}
-      </DrawerWrapperNew>
+      {type === 'assign' ? (
+        <AssignSegmentsAndRoutes
+          selectedCustomers={selectedCustomers}
+          refreshCustomerScreen={refreshCustomerScreen}
+          onClose={onClose}
+          type={type}
+          tab={tab}
+        />
+      ) : (
+        <RemoveSegmentsAndRoutes
+          selectedCustomers={selectedCustomers}
+          refreshCustomerScreen={refreshCustomerScreen}
+          onClose={onClose}
+          type={type}
+        />
+      )}
+      {actionToastData.visibility && (
+        <MultiToast
+          toastsInfoList={[
+            {
+              open: actionToastData.visibility,
+              onClose: () => dispatch(updateActionToastDataVisibility(false)),
+              toastType: actionToastData.type,
+              title: actionToastData.title,
+              description: actionToastData.description,
+              showButton: false,
+            },
+          ]}
+        />
+      )}
+    </DrawerWrapperNew>
   );
 };

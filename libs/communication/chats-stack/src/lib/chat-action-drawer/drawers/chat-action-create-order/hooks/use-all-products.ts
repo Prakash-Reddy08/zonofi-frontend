@@ -1,8 +1,10 @@
 import {
+  getAppliedFilters,
   getCurrentChannel,
   getPrincipalWorkspaceDetails,
   getSearchKey,
   getSelectedCustomerDetails,
+  StringInputItemOptions,
   useAppSelector,
   useEditOrderMutation,
   useGetCfaProductsListMutation,
@@ -10,6 +12,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { CurrentPage } from './interface';
+import _ from 'lodash';
 
 interface useAllProductsProps {
   editOrderResponse: ReturnType<typeof useEditOrderMutation>[1];
@@ -22,6 +25,7 @@ export const useAllProducts = ({
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const currentChannel = useAppSelector(getCurrentChannel);
   const selectedCustomer = useAppSelector(getSelectedCustomerDetails);
+  const appliedFilters = useAppSelector(getAppliedFilters);
 
   const searchText = useAppSelector(getSearchKey);
 
@@ -54,25 +58,134 @@ export const useAllProducts = ({
         : '',
     [currentChannel, currentPage, selectedCustomer]
   );
+
+  const buildFilter: any = useCallback(() => {
+    const selectedFilters =
+      appliedFilters?.listInputItem &&
+      Object.entries(appliedFilters?.listInputItem);
+    let filterResult;
+    if (selectedFilters) {
+      let temp: any[] = [];
+      let selectedDivisions: any[] = [];
+      let selectedCFAs: any[] = [];
+      let selectedStatus: any;
+      let selectedCollections: any;
+      let selectedInventories: any[] = [];
+      let selectedStocks: any[] = [];
+      const findDiv = selectedFilters.find((x) => x[0] === 'Divisions');
+      const findStatus = selectedFilters.find((x) => x[0] === 'Status ');
+      const findCFA = selectedFilters.find((x) => x[0] === 'CFAs');
+
+      const findCollections = selectedFilters.find((x) => x[0] === 'Category');
+      const findInventories = selectedFilters.find(
+        (x) => x[0] === 'CFA Inventory'
+      );
+      const findStocks = selectedFilters.find((x) => x[0] === 'Stock Level');
+      selectedDivisions = !_.isUndefined(findDiv) ? findDiv[1] : [];
+      selectedStatus = !_.isUndefined(findStatus) ? findStatus[1] : [];
+      selectedCollections = !_.isUndefined(findCollections)
+        ? findCollections[1]
+        : [];
+      selectedInventories = !_.isUndefined(findInventories)
+        ? findInventories[1]
+        : [];
+      selectedStocks = !_.isUndefined(findStocks) ? findStocks[1] : [];
+      selectedCFAs = !_.isUndefined(findCFA) ? findCFA[1] : [];
+      const findCategories = selectedFilters.find((x) => x[0] === 'Categories');
+      const selectedCategories = !_.isUndefined(findCategories)
+        ? findCategories[1]
+        : [];
+      selectedFilters
+        .filter(
+          (x) =>
+            x[0] !== 'Divisions' &&
+            'Status ' &&
+            'Category' &&
+            'CFA Inventory' &&
+            'Stock Level'
+        )
+        ?.map((x) => (temp = [...temp, ...x[1]]));
+      const collections = selectedCollections
+        ?.filter((x) => x.selected)
+        ?.map((x) => x.id);
+      const finalCollections = collections?.map((x) => x?.toString());
+      const categories = selectedCategories
+        ?.filter((x) => x.selected)
+        ?.map((x) => x.id);
+      const finalCategories = categories?.map((x) => x?.toString());
+      filterResult = {
+        statusFilter: selectedStatus
+          .filter((x) => x.selected)
+          .map((x) => x.id)
+          .toString(),
+        inventoryFilter: selectedInventories
+          .filter((x) => x.selected)
+          .map((x) => x.id)
+          .toString(),
+        stockFilter: selectedStocks
+          .filter((x) => x.selected)
+          .map((x) => x.id)
+          .toString(),
+        divisionIds: selectedDivisions
+          ?.filter((x) => x.selected)
+          .map((x) => x.id),
+        cfaIds: selectedCFAs?.filter((x) => x.selected).map((x) => x.id),
+        collectionIds: finalCollections,
+        categoryCodes: finalCategories,
+      };
+    }
+    const skuCode = appliedFilters?.stringInputItem
+      ? appliedFilters?.stringInputItem[StringInputItemOptions.skuCode]
+      : '';
+    if (skuCode || selectedFilters) {
+      return {
+        ...filterResult,
+        skuCode: skuCode,
+      };
+    }
+    return {};
+  }, [appliedFilters]);
   const triggerFetchProducts = useCallback(() => {
+    const filters = buildFilter();
     fetchProducts({
       workspaceId: selectedPrincipal?.sellerId,
       params: {
-        pageNo: pageNo,
+        pageNo,
         pageSize: pageSize,
         customerId: customerId,
       },
       body: {
         customerId: customerId,
         includeFacets: false,
-        includeDivisions: false,
-        includeCfas: false,
+        includeDivisions: true,
+        includeCfas: true,
         includeCategoryCodesList: true,
         sortDirection: 'ASC',
+        ...filters,
         ...(searchText ? { searchKey: searchText } : {}),
       },
+      dispatchFilter:
+        _.isEmpty(filters?.divisionIds) && _.isEmpty(filters?.cfaIds),
     });
-  }, [customerId, pageNo, pageSize, searchText, selectedPrincipal?.sellerId]);
+  }, [
+    customerId,
+    pageSize,
+    searchText,
+    selectedPrincipal?.sellerId,
+    buildFilter,
+    pageNo,
+    searchText,
+    buildFilter,
+  ]);
+
+  useEffect(() => {
+    if (((searchText && searchText?.length) || 0) > 0) {
+      setPageNo(1);
+    }
+  }, [searchText]);
+  useEffect(() => {
+    setPageNo(1);
+  }, [appliedFilters]);
   useEffect(() => {
     if (editOrderResponse.isLoading) {
       const pvid =

@@ -1,11 +1,14 @@
 import { useEffect, useState } from 'react';
 import {
+  ActionIntention,
   DiscountType,
   POLineData,
   SelectedLine,
   useCartSummaryMutation,
   useEditOrderMutation,
   useLazyGetCartQuery,
+  useManualProductMappingMutation,
+  useUpdateActiveOrderItemMutation,
 } from '@zonofi/seller-rtk-store';
 
 interface callCartAPIProps {
@@ -15,12 +18,15 @@ interface callCartAPIProps {
   includeActiveOrders?: boolean;
   includeSummary?: boolean;
   importSource?: 'manual' | 'upload' | 'whatsapp';
+  isFirstCall?: boolean;
 }
 
 export const useCart = () => {
   const [getCartAPI, cartAPIResponse] = useLazyGetCartQuery();
   const [getCartSummaryAPI, cartSummaryAPIResponse] = useCartSummaryMutation();
   const [editOrder, editOrderResponse] = useEditOrderMutation();
+  const [addToCartAPI, addToCartAPIResponse] =
+    useUpdateActiveOrderItemMutation();
 
   const [productsInCart, setProductsInCart] = useState<POLineData[]>([]);
 
@@ -31,6 +37,7 @@ export const useCart = () => {
     includeActiveOrders = true,
     includeSummary = false,
     importSource,
+    isFirstCall,
   }: callCartAPIProps) => {
     if (workspaceId && customerId && sellerWorkspaceId) {
       getCartAPI({
@@ -42,6 +49,7 @@ export const useCart = () => {
           includeSummary: includeSummary,
           ...(importSource ? { importSource: importSource } : {}),
         },
+        isFirstCall,
       });
       getCartSummaryAPI({
         customerId,
@@ -97,14 +105,21 @@ export const useCart = () => {
     sellerWorkspaceId: string,
     customerId: string
   ) => {
-    onChangeQuantity(selectedLine, 0, sellerWorkspaceId, customerId);
+    onChangeQuantity(
+      selectedLine,
+      0,
+      sellerWorkspaceId,
+      customerId,
+      ActionIntention.DELETE
+    );
   };
 
   const onChangeQuantity = (
     selectedLine: SelectedLine,
     qty: number,
     sellerWorkspaceId: string,
-    customerId: string
+    customerId: string,
+    actionIntention?: ActionIntention
   ) => {
     if (qty === selectedLine?.quantity) {
       return;
@@ -129,6 +144,32 @@ export const useCart = () => {
         ],
         orderId: selectedLine?.orderId?.toString(),
       },
+      ...(actionIntention ? { actionIntention } : {}),
+    });
+  };
+
+  const onChangePrice = (
+    selectedLine: SelectedLine,
+    qty: number,
+    newPrice: number,
+    sellerWorkspaceId: string,
+    customerId: string,
+    actionIntention?: ActionIntention
+  ) => {
+    editOrder({
+      workspaceId: sellerWorkspaceId,
+      body: {
+        customerId: customerId,
+        lines: [
+          {
+            quantity: qty,
+            productVariantId: selectedLine?.productVariantId,
+            unitPrice: newPrice,
+          },
+        ],
+        orderId: selectedLine?.orderId?.toString(),
+      },
+      ...(actionIntention ? { actionIntention } : {}),
     });
   };
 
@@ -154,7 +195,36 @@ export const useCart = () => {
           },
         ],
         orderId: selectedLine?.orderId?.toString(),
+        poFileId: selectedLine?.poFileId?.toString(),
       },
+    });
+  };
+
+  const onReplaceUnMappedProduct = (
+    selectedLine: SelectedLine,
+    sellerWorkspaceId: string,
+    customerId: string,
+    newSelectedProduct: {
+      productVariantId: number;
+      moq: number;
+    }
+  ) => {
+    addToCartAPI({
+      body: {
+        customerId: customerId || '',
+        sellerWorkspaceId: sellerWorkspaceId,
+        source: 'whatsapp',
+        poFileId: selectedLine?.poFileId,
+        lines: [
+          {
+            productVariantId: newSelectedProduct?.productVariantId,
+            quantity: newSelectedProduct?.moq,
+            operator: 'add',
+            poFileLineId: selectedLine?.poFileLineId,
+          },
+        ],
+      },
+      sellerWorkspaceId: sellerWorkspaceId,
     });
   };
 
@@ -218,26 +288,27 @@ export const useCart = () => {
         ],
         poFileId: selectedLine?.poFileId,
       },
+      actionIntention: ActionIntention.DELETE,
     });
   };
 
   useEffect(() => {
     if (cartAPIResponse?.isSuccess) {
       setProductsInCart(() => {
-        let lines: POLineData[] = [];
+        const lines: POLineData[] = [];
         cartAPIResponse?.data?.files?.forEach((file) => {
           if (file?.lines) {
             lines.push(
-              ...file?.lines?.map((line) => {
+              ...(file?.lines?.map((line) => {
                 return {
                   ...line,
                   poFileId: file?.id,
                 };
-              })
+              }) || [])
             );
           }
         });
-        return lines;
+        return lines?.sort((a, b) => a?.sequence - b?.sequence);
       });
     }
   }, [cartAPIResponse]);
@@ -256,5 +327,9 @@ export const useCart = () => {
     onReplace,
     onApplyDiscount,
     onDeleteUnmapped,
+    onReplaceUnMappedProduct,
+    addToCartAPI,
+    addToCartAPIResponse,
+    onChangePrice,
   };
 };

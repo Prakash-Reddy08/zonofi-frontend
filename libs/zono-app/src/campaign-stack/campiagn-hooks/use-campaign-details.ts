@@ -7,10 +7,10 @@ import {
   ReturnOnInvestmentsDetails,
   getSelectedPrincipalAccount,
   useLazyGetCampaignDetailsQuery,
+  ErrorVariants,
 } from '@zonofi/seller-rtk-store';
 import {
   UploadFile,
-  ErrorVariants,
   CTWADetailData,
   CampaignFunnelDataState,
   CampaignDetailsDataState,
@@ -99,7 +99,7 @@ export const useCampaignDetails = (
                 },
                 {
                   name: Strings.ENGAGED,
-                  number: campaignFunnel.engagedCount?.number ?? 0,
+                  number: campaignFunnel.engaged?.number ?? 0,
                 },
                 {
                   name: Strings.ORDERED,

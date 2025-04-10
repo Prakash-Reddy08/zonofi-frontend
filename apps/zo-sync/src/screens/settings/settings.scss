@@ -1,9 +1,10 @@
 .settings {
   padding: 24px 0;
   margin: 0;
+  overflow-y: auto;
   .setting_top_sec {
     padding: 0px 24px 24px;
-    margin: 0 0 40px !important;
+    margin: 0 0 20px !important;
     border-bottom: 1px solid #d9d9d9;
 
     h2 {
@@ -24,36 +25,65 @@
     }
   }
   form {
-    width: 100%;
-    max-width: 650px;
+    // width: 100%;
+    // max-width: 650px;
     padding: 0 24px;
 
+    .customTopSection {
+      border: 1px solid #d9d9d9;
+      border-radius: 8px;
+      padding: 0px;
+      h3.head {
+        background-color: #f5f5f5;
+        padding: 8px 16px 8px 16px;
+        margin: 0px;
+        font-size: 16px;
+        border-bottom: 1px solid #d9d9d9;
+      }
+      .form-groupTop {
+        padding: 0 16px;
+      }
+    }
+
     .form-group {
-      margin: 0 0 16px;
+      margin-top: 12px;
+      margin-bottom: 20px;
       padding: 0;
       display: flex;
       align-items: center;
+      gap: 80px;
 
       label {
-        font-size: 16px;
+        font-size: 14px;
         color: #000;
-        font-weight: 400;
         line-height: 22px;
         padding: 0;
         margin: 0;
         min-width: 138px;
+        font-weight: 600;
+        // min-width: 85px;
+      }
+      .labelStartDate {
+        min-width: 65px;
+      }
+
+      span.semiCol {
+        width: 40px;
       }
 
       input {
-        margin-left: 15px;
-        width: 100%;
-        padding: 10px 12px;
+        margin-left: 1px;
+        width: 135%;
+        padding: 0px 8px;
         font-size: 14px;
         border: 1px solid #d9d9d9;
-        border-radius: 6px;
+        border-radius: 4px;
         box-sizing: border-box;
-        line-height: 22px;
+        line-height: 15px;
         background: #fff;
+        height: 36px;
+        max-width: 204px;
+        color: #000;
       }
       input#port {
         color: #000;
@@ -62,9 +92,56 @@
         outline: none;
         border: 1px solid #32a7e8;
       }
+      .select-folder-btn.blue {
+        background-color: #32a7e8;
+        color: white;
+      }
+
+      .select-folder-btn.selected {
+        background-color: #a8a8a8;
+        color: #fff;
+      }
+      .masterAlter {
+        display: flex;
+        align-items: center;
+        margin-left: 20px;
+        .alterIds {
+          min-width: 65px;
+        }
+      }
+      .startDateGap {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+      }
     }
+
+    .form-group.automation {
+      gap: 50px;
+      label {
+        min-width: 100px;
+      }
+    }
+
+    .react-datepicker__input-container {
+      position: relative;
+    }
+
+    .react-datepicker__calendar-icon {
+      position: absolute;
+      left: 15px;
+      top: 50%;
+      transform: translateY(-50%);
+      pointer-events: none;
+    }
+
+    .react-datepicker__input-container input {
+      padding-left: 35px;
+    }
+
     .form-group.arrow {
       position: relative;
+      gap: 14px;
       select {
         width: 100%;
         appearance: none;
@@ -73,18 +150,23 @@
         border: 1px solid #d9d9d9;
         border-radius: 6px;
         margin: 0;
-        padding: 10px 12px;
+        padding: 0px 12px;
         box-sizing: border-box;
         color: #000;
-        font-size: 16px;
+        font-size: 14px;
         line-height: 22px;
         background-image: none;
         background: #fff;
         position: relative;
         cursor: pointer;
+        margin-left: 16px;
+        height: 36px;
+      }
+      #syncFrequency {
+        margin-left: 0;
       }
       select:disabled {
-        margin-left: 15px;
+        margin-left: 0;
         background-color: #f0f0f0;
         color: #a8a8a8;
         cursor: not-allowed;
@@ -105,7 +187,7 @@
     }
 
     .radio-group {
-      margin-left: 15px;
+      margin-left: 1px;
       display: flex;
       gap: 16px;
 
@@ -139,6 +221,7 @@
         align-items: center;
         gap: 4px;
         cursor: pointer;
+        box-sizing: border-box;
 
         input[type='radio'] {
           position: absolute;
@@ -185,6 +268,7 @@
         display: flex;
         gap: 8px;
         box-sizing: border-box;
+        margin-top: -33px;
 
         &:hover {
           background-color: #32a7e8;
@@ -201,7 +285,7 @@
         opacity: 0.8;
       }
       .change-saved-btn {
-        font-size: 16px;
+        font-size: 14px;
         line-height: 22px;
         font-weight: 500;
         color: #2abb7f;
@@ -226,10 +310,13 @@
       padding: 14px;
       border-radius: 6px;
       cursor: pointer;
+      margin: 0 0 0 16px;
+      padding: 0 16px;
 
       span {
         font-weight: 500;
         white-space: nowrap;
+        line-height: 36px;
       }
     }
   }
@@ -280,10 +367,29 @@
       padding: 0;
       margin: 0;
       color: #8c8c8c;
-      font-size: 16px;
+      font-size: 14px;
       font-weight: 400;
       line-height: 22px;
     }
+  }
+  .syncOrder {
+    display: flex;
+    margin-left: 1px;
+    margin-top: 20px;
+    label {
+      min-width: 200px;
+      font-size: 14px;
+    }
+    input {
+      margin-left: 16px;
+    }
+    span.semiCol {
+      width: 40px;
+    }
+  }
+
+  .custom-date-input {
+    margin-left: 8px;
   }
 }
 
@@ -299,18 +405,44 @@ input[type='number'] {
   -moz-appearance: textfield;
 }
 
-.custom-checkbox-container {
-  display: flex;
-  gap: 20px;
-  align-items: center;
-}
-
-.custom-checkbox {
+.custom-checkbox-group {
   display: flex;
   align-items: center;
+  margin-bottom: 20px;
+  label {
+    min-width: 200px;
+    font-size: 14px;
+  }
+  span.semiCol {
+    width: 40px;
+  }
 }
 
-.custom-checkbox input[type="checkbox"] {
+.checkbox-container {
+  display: flex;
+  gap: 10px;
+  // margin-left: 10px;
+  min-width: 210px;
+  label {
+    font-size: 14px;
+    min-width: inherit;
+    padding-right: 20px;
+    input {
+      margin-right: 6px;
+    }
+  }
+  .checkBoxSettings {
+    display: flex;
+    align-items: center;
+    .checkBoxInput {
+      max-width: inherit;
+      width: 14px;
+      margin: 0 14px 0 0;
+    }
+  }
+}
+
+.custom-checkbox input[type='checkbox'] {
   margin-top: 30px;
   margin-left: 28px;
   width: 18px;
@@ -322,7 +454,7 @@ input[type='number'] {
   transition: all 0.2s ease-in-out;
 }
 
-.custom-checkboxs input[type="checkbox"] {
+.custom-checkboxs input[type='checkbox'] {
   margin-top: 15px;
   margin-left: 15px;
   width: 18px;
@@ -336,8 +468,284 @@ input[type='number'] {
 
 .custom-checkbox label {
   margin-top: 20px;
-  font-size: 16px;
+  font-size: 14px;
   color: #333;
   cursor: pointer;
 }
 
+// span.line {
+//   font-size: 0;
+//   display: block;
+//   width: 100%;
+//   height: 1px;
+//   background: #ccc;
+//   margin: 20px 0px;
+// }
+
+.masterDatesection {
+  border-bottom: 1px solid #ccc;
+  padding-bottom: 8px;
+  padding-top: 15px;
+  .react-datepicker-wrapper {
+    margin-left: 0;
+  }
+  button.custom-date-button {
+    color: #999;
+  }
+  .custom-date-input {
+    margin-left: 2px;
+  }
+}
+
+.custom-date-button {
+  display: flex;
+  align-items: center;
+  padding: 8px 12px;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  background-color: white;
+  cursor: pointer;
+}
+
+.custom-date-input {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border: 1px solid #ccc;
+  padding: 8px;
+  border-radius: 4px;
+  cursor: pointer;
+  width: 185px;
+  color: #999;
+}
+
+.date-placeholder {
+  flex: 1;
+}
+
+.date-placeholder.empty {
+  font-size: 12px;
+  color: #999;
+}
+
+.date-placeholder.filled {
+  font-size: 14px;
+  color: #000;
+}
+
+.calendar-icon {
+  width: 20px;
+  height: 20px;
+  margin-left: 10px;
+  pointer-events: none;
+}
+
+.info {
+  color: red;
+  font-size: 14px;
+  font-weight: bold;
+}
+
+.date-placeholder {
+  color: #111 !important;
+  font-weight: 800 !important;
+}
+
+.tab-navigation {
+  display: flex;
+  gap: 16px; /* Adjust spacing between tabs */
+  align-items: center;
+  justify-content: flex-start; /* Aligns items in a row */
+}
+
+.tab-item {
+  display: flex;
+  align-items: center;
+  gap: 8px; /* Space between icon and text */
+  padding: 10px 16px;
+  cursor: pointer;
+  background-color: #f0f0f0;
+  border-radius: 6px;
+  transition: background 0.3s ease;
+}
+
+.tab-item:hover {
+  background-color: #e0e0e0;
+}
+
+.tab-item.active {
+  background-color: #4481b4;
+  color: white;
+}
+
+.settings-icon {
+  width: 20px;
+  height: 20px;
+}
+.general-configuration {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+.warning {
+  background-color: #e6f0ff;
+  padding: 8px 16px;
+}
+.column-Mapping {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  .column-StepsMapping {
+    font-size: 14px;
+    background-color: #e6f0ff;
+    padding: 2px 10px;
+  }
+  .step {
+    display: block;
+  }
+  .customer {
+    display: flex;
+    align-items: center;
+    justify-content: start;
+    gap: 8px;
+    background-color: #f5f5f5;
+    padding: 16px;
+    margin: 0px;
+    border-radius: 8px;
+    height: 72px;
+    box-sizing: border-box;
+    font-size: 14px;
+    .masterContent {
+      font-size: 14px;
+    }
+    .mapped {
+      background-color: #eaf8f2;
+      padding: 2px 4px 2px 4px;
+      border: 1px solid #2abb7f;
+      border-radius: 4px;
+      font-size: 10px;
+      color: #135439;
+    }
+    .notMapped {
+      background-color: #fcebe7;
+      padding: 2px 4px 2px 4px;
+      border: 1px solid #dd360c;
+      border-radius: 4px;
+      font-size: 10px;
+      color: #631805;
+    }
+  }
+  .goToWebApp {
+    background-color: #32a7e8;
+    color: #ffffff;
+    font-size: 14px;
+    padding: 12px 16px 12px 16px;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    border: 0;
+    border-radius: 4px;
+  }
+  .refresh {
+    border: 1px solid #32a7e8;
+    color: #32a7e8;
+    font-size: 14px;
+    padding: 12px 16px 12px 16px;
+    background-color: #ffffff;
+    border-radius: 4px;
+  }
+  .lowerSection {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+  }
+}
+.click-here {
+  color: #32a7e8;
+  cursor: pointer;
+  text-decoration: underline;
+}
+
+.tallySettingTopSectioon {
+  border: 1px solid #d9d9d9;
+  padding: 0px;
+  border-radius: 8px;
+  margin-bottom: 24px;
+
+  h3.head {
+    font-size: 16px;
+    color: #000;
+    padding: 8px 16px;
+    margin: 0px;
+    background-color: #f5f5f5;
+    border-bottom: 1px solid #d9d9d9;
+  }
+  .tallyDetails {
+    padding: 0px 16px;
+    box-sizing: border-box;
+  }
+}
+.tallySettingTopSectioon .tallyDetails .form-group.Export {
+  gap: 190px;
+  .salesOrder {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+}
+.settings form .form-group.batchSize {
+  gap: 12px;
+  label {
+    min-width: inherit;
+  }
+}
+.disabled-radio {
+  color: grey !important;
+  opacity: 0.6;
+  pointer-events: none;
+}
+
+.disabled-radio input {
+  filter: grayscale(100%);
+}
+
+.line {
+  border-bottom: 1px solid #ececec;
+  width: 100%;
+}
+
+.disabled-field {
+  color: #aaa;
+  cursor: not-allowed;
+  opacity: 0.4;
+  pointer-events: none;
+}
+
+.general-configuration.custom {
+  padding: 0;
+  margin: 0;
+  .form-groupTop .form-group {
+    gap: 45px;
+  }
+  .custom-checkbox-group label {
+    min-width: 185px;
+  }
+  .custom-checkbox-group .checkbox-container label {
+    min-width: 120px;
+  }
+  .form-group.custom {
+    gap: 10px;
+  }
+  .form-group.custom label {
+    width: 184px;
+  }
+  label.custom-radio {
+    min-width: 204px;
+  }
+  .form-group.folderPath {
+    gap: 0;
+  }
+  .form-group.folderPath label {
+    min-width: 187px;
+  }
+}

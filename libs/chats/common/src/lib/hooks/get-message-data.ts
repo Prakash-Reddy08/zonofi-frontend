@@ -6,10 +6,18 @@ import {
   store,
   updateChatActionDrawer,
   updateSelectedMessage,
+  useLazyGetWaGroupMessagesQuery,
+  useAppSelector,
+  getWorkspaceId,
+  updateWaGroupMessagesInfo,
+  updateWaGroupMessagesLoading,
+  updateWaGroupMessageData,
 } from '@zonofi/seller-rtk-store';
 import {
+  ActionData,
   ChatActionType,
   MessageActionType,
+  MessageActionValue,
   MessageEnvelope,
   MessageType,
   OrderMessage,
@@ -19,19 +27,31 @@ import {
   theme,
   titleTruncate,
 } from '@zonofi/common';
-import { camelCase, isPlainObject, isUndefined, startCase } from 'lodash';
+import {
+  camelCase,
+  isEmpty,
+  isPlainObject,
+  isUndefined,
+  startCase,
+} from 'lodash';
 import { useGetTemplateFromData } from './get-template';
 import {
   getCampaignStatus,
   getMessageActionsData,
+  getValidUnifiedId,
   isOwnMessage,
 } from '../functions';
 import { useGetMessageActionsMap } from './get-message-actions';
-import { MessageVariant } from '../components';
+import { MessageActionKeys, MessageVariant, ReactionList } from '../components';
 import { useGetCurrentChannelData } from './get-current-channel-data';
-import { useEffect } from 'react';
-import { useSetMessageStatus } from './set-message-status';
+import { useEffect, useMemo, useRef } from 'react';
 import { TemplateKeys, ThreadInfo } from '../types';
+
+interface TextActionButtons {
+  text: string;
+  onPress: () => void;
+  color: 'default' | 'green';
+}
 
 const getMessageVariant = (
   uuid: string,
@@ -53,15 +73,7 @@ const getUserNameColor = (title: string) => {
   return color;
 };
 
-const getThreadInfo = (
-  threadsActions: Record<
-    string,
-    {
-      uuid?: string;
-      actionTimetoken?: string | number;
-    }[]
-  >
-): ThreadInfo => {
+const getThreadInfo = (threadsActions: MessageActionValue): ThreadInfo => {
   const allIssues = getAllIssueThreads(store.getState());
   const threadDetails = Object.entries(threadsActions || {})?.[0];
   const threadId = threadDetails?.[0];
@@ -74,43 +86,53 @@ const getThreadInfo = (
   return undefined;
 };
 
-interface TextActionButtons {
-  text: string;
-  onPress: () => void;
-  color: 'default' | 'green';
-}
+const processReactions = (reaction: MessageActionValue): ReactionList[] => {
+  if (isEmpty(reaction)) {
+    return [];
+  }
 
-export enum OrderSubTag {
-  CREATE_ORDER = 'create_order',
-  MODIFY_ORDER = 'modify_order',
-  CANCEL_ORDER = 'cancel_order',
-  ORDER_ENQUIRY = 'order_enquiry',
-  PRODUCT_ENQUIRY = 'product_enquiry',
-  DELIVERY_ENQUIRY = 'delivery_enquiry',
-  RETURN = 'return',
-  STOCK_UPDATE = 'stock_update',
-  NEGOTIATION = 'negotiation',
-  DISCOUNT = 'discount',
-}
+  // Create maps for tracking user reactions and counts
+  const reactionMap = new Map<string, number>();
+  const userReactionMap = new Map<string, string>();
 
-export enum SupportSubTag {
-  ISSUE = 'issue',
-  SUPPORT_REQUEST = 'support_request',
-  QUERY = 'query',
-}
+  // Process all reactions to get latest reaction per user
+  Object.entries(reaction).forEach(([emoji, reactions]) => {
+    const unifiedEmoji = getValidUnifiedId(emoji);
 
-export enum PaymentSubTag {
-  PAYMENT = 'payment',
-  INVOICE = 'invoice',
-  LEDGER = 'ledger',
-  CREDIT_NOTE = 'credit_note',
-  REFUND = 'refund',
-}
+    // Get all reactions for this emoji, sorted by timestamp
+    const sortedReactions = reactions
+      .slice()
+      .sort(
+        (a: ActionData, b: ActionData) =>
+          Number(b.actionTimetoken) - Number(a.actionTimetoken)
+      );
 
-interface MessageTag {
-  tag: 'business' | 'personal' | 'urgent';
-  sub_tag: OrderSubTag | PaymentSubTag | SupportSubTag | 'unknown' | 'null';
-}
+    // Store only the latest reaction per user
+    sortedReactions.forEach(({ uuid, actionTimetoken }) => {
+      const existingReaction = userReactionMap.get(uuid);
+
+      // Only update if this is a new reaction or a more recent one
+      if (
+        (!existingReaction ||
+          Number(actionTimetoken) > Number(existingReaction.split('|')[1])) &&
+        unifiedEmoji?.length !== 0
+      ) {
+        userReactionMap.set(uuid, `${unifiedEmoji}|${actionTimetoken}`);
+      }
+    });
+  });
+
+  // Count reactions from the user reaction map
+  userReactionMap.forEach((value) => {
+    const emoji = value.split('|')[0];
+    reactionMap.set(emoji, (reactionMap.get(emoji) || 0) + 1);
+  });
+
+  // Convert map to array format and return
+  return Array.from(reactionMap, ([emoji, count]) => ({ emoji, count }));
+};
+
+const MSG_ACTIONS_QUICK: MessageActionKeys[] = ['reply', 'forward'];
 
 export const useGetMessageData = (envelope: MessageEnvelope) => {
   const {
@@ -133,23 +155,52 @@ export const useGetMessageData = (envelope: MessageEnvelope) => {
     sId,
     intent,
     waConfig,
+    waGroup,
   } = message || {};
 
   const type =
     (msgType === MessageType.TYPEBOT ? intent : msgType) || MessageType.TEXT;
 
-  const { customerId, channelId } = useGetCurrentChannelData();
+  const { customerId } = useGetCurrentChannelData();
   const channelMessagesSelector = getChannelMessages(channel);
   const messages = channelMessagesSelector(store.getState());
   const repliedForMessage = messages?.find(
     (x) => !isUndefined(rFor) && x.message._id === rFor
   ) as MessageEnvelope;
-  const { msgActions, actionsLoading } = useGetMessageActionsMap(envelope);
-  const { setMessageSeen } = useSetMessageStatus();
+  const repliedForMessageData = message?.replyData;
+  const { msgActions, actionsLoading, messageTag } =
+    useGetMessageActionsMap(envelope);
 
-  useEffect(() => {
-    setMessageSeen(envelope, channelId);
-  }, []);
+  const actionsSection1 = Object.entries(msgActions)
+    .filter(
+      ([key, value]) =>
+        MSG_ACTIONS_QUICK.includes(key as MessageActionKeys) && value.condition
+    )
+    .map(([_, v]) => v);
+  const actionsSection2 = Object.entries(msgActions)
+    .filter(
+      ([key, value]) =>
+        !MSG_ACTIONS_QUICK.includes(key as MessageActionKeys) && value.condition
+    )
+    .map(([_, v]) => v);
+
+  const tagValue = useMemo(
+    () =>
+      messageTag?.tag && messageTag?.tag !== 'personal'
+        ? messageTag?.tag
+        : undefined,
+    [messageTag?.tag]
+  );
+
+  const subTagValue = useMemo(
+    () =>
+      messageTag?.sub_tag &&
+      messageTag?.sub_tag !== 'unknown' &&
+      messageTag?.sub_tag !== 'null'
+        ? messageTag?.sub_tag
+        : undefined,
+    [messageTag?.sub_tag]
+  );
 
   const {
     id: userId = '',
@@ -165,6 +216,8 @@ export const useGetMessageData = (envelope: MessageEnvelope) => {
   const { template, buttons } = useGetTemplateFromData(envelope);
   // console.log(timetoken, template, buttons);
   const deleted = !!Object.keys(actions?.['deleted'] || {}).length;
+  const reactions = actions?.['reaction'] || {};
+  const reactionList = processReactions(reactions);
 
   const statusActions = actions?.['status'] || {};
   const delivered =
@@ -194,18 +247,18 @@ export const useGetMessageData = (envelope: MessageEnvelope) => {
     ? 'receiver'
     : getMessageVariant(sId || uuid || publisher, channel);
 
-  let tag = '';
+  let label = '';
 
   if (
     type === MessageType.ORDER &&
     (data as OrderMessage)?.userType === 'Sales'
   ) {
-    tag = `Order Created By ${userName} - Sales Rep`;
+    label = `Order Created By ${userName} - Sales Rep`;
   } else if (
     type === MessageType.PAYMENT &&
     (data as PaymentMessage)?.userType === 'Sales'
   ) {
-    tag = `Payment Collected By ${userName} - Sales Rep`;
+    label = `Payment Collected By ${userName} - Sales Rep`;
   }
 
   const onButtonPress = (type: string) => {
@@ -246,30 +299,90 @@ export const useGetMessageData = (envelope: MessageEnvelope) => {
   const templateName = Object.keys(template)?.[0] as TemplateKeys;
   const bannerData = getCampaignStatus(templateName, statusMap);
 
-  let messageTag: MessageTag | undefined;
-  if (envelope?.actions?.tags) {
-    // Get all tags with their timetokens
-    const tagEntries = Object.entries(envelope.actions.tags).map(
-      ([key, actions]) => ({
-        key,
-        timetoken: actions[0]?.actionTimetoken || 0,
+  const waConfigName = startCase(
+    camelCase(waConfig?.displayName || waConfig?.whatsappPhoneNo || '')
+  );
+  const workspaceId = useAppSelector(getWorkspaceId);
+
+  const [getWaGroupMessages, getWaGroupMessagesResponse] =
+    useLazyGetWaGroupMessagesQuery();
+  const handleGetWaGroupMessages = async () => {
+    const params = {
+      sessionId: waConfig?.id || '',
+      messageId: waGroup?.id || '',
+      sellerWorkspaceId: workspaceId,
+      timestamp: waGroup?.timestamp || 0,
+      limit: 10,
+      // lte: String(timetoken),
+    };
+
+    console.log(params);
+
+    dispatch(
+      updateWaGroupMessageData({
+        sessionId: params.sessionId,
+        messageId: params.messageId,
+        timestamp: params.timestamp,
       })
     );
-    tagEntries?.length > 5 &&
-      console.log(tagEntries, 'this is tag entries test');
-    // Sort by timetoken in descending order and get the latest tag
-    const latestTag = tagEntries.sort(
-      (a, b) => Number(b.timetoken) - Number(a.timetoken)
-    )[0];
 
-    if (latestTag) {
-      messageTag = JSON.parse(latestTag.key) as MessageTag;
+    try {
+      const res = await getWaGroupMessages(params).unwrap();
+
+      console.log('getwagroup', res);
+
+      if (res && res?.groupInfo && res?.messages) {
+        dispatch(updateWaGroupMessagesInfo(res));
+      }
+
+      return res;
+    } catch (error) {
+      console.error('Error fetching WA group messages:', error);
+      return undefined;
     }
+  };
+
+  useEffect(() => {
+    getWaGroupMessagesResponse?.data &&
+      dispatch(updateWaGroupMessagesInfo(getWaGroupMessagesResponse?.data));
+  }, [getWaGroupMessagesResponse?.data]);
+
+  useEffect(() => {
+    dispatch(
+      updateWaGroupMessagesLoading(getWaGroupMessagesResponse?.isLoading)
+    );
+  }, [getWaGroupMessagesResponse?.isLoading]);
+
+  const lastActionTimetokens = useRef(new Map<string, string>());
+
+  function getLastActionTimetokenForSubTag(subTag: string): string | undefined {
+    return lastActionTimetokens.current.get(subTag);
   }
 
-  const waConfigName = startCase(
-    camelCase(waConfig?.displayName || waConfig?.whatsappPhoneNo)
-  );
+  function updateLastActionTimetoken(subTag: string, newToken: string): void {
+    lastActionTimetokens.current.set(subTag, newToken);
+  }
+
+  function getLatestActionTimetokenForTag(
+    tags: Record<string, any>,
+    tagKey: string
+  ): string | undefined {
+    const tagActions = tags?.[tagKey] || [];
+
+    if (!tagActions.length) {
+      return undefined; // No actions exist for this tag, return undefined
+    }
+
+    return (
+      tagActions.reduce(
+        (latest, action) =>
+          Number(action?.actionTimetoken) > Number(latest)
+            ? action?.actionTimetoken?.toString()
+            : latest,
+        '0'
+      ) || undefined
+    ); // Ensure we never return "0"
+  }
 
   return {
     deleted,
@@ -287,12 +400,13 @@ export const useGetMessageData = (envelope: MessageEnvelope) => {
     template,
     isForwarded,
     isIssue,
-    msgActions: Object.values(msgActions).filter((x) => x.condition),
+    msgActions: { actionsSection1, actionsSection2 },
     actionsLoading,
     connectedThread,
     msgId,
     repliedForMessage,
-    tag,
+    repliedForMessageData,
+    label,
     actionButton: isWhatsapp
       ? TextActions?.[acceptCustomer ? 'acceptCustomer' : type]
       : undefined,
@@ -302,6 +416,17 @@ export const useGetMessageData = (envelope: MessageEnvelope) => {
     timetoken: String(timetoken),
     bannerData,
     messageTag,
+    tagValue,
+    subTagValue,
     waConfigName,
+    waGroup,
+    waConfig,
+    handleGetWaGroupMessages,
+    waGroupMessages: getWaGroupMessagesResponse,
+    getLastActionTimetokenForSubTag,
+    getLatestActionTimetokenForTag,
+    updateLastActionTimetoken,
+    reactions: reactionList,
+    channelId: channel,
   };
 };

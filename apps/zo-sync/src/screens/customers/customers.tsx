@@ -3,16 +3,19 @@ import './customers.scss';
 import { ZO_SVGS } from '../../assets/svg';
 import { ZO_SYNC_PNGS } from '../../assets/png';
 import Pagination from '../pagination/pagination';
+import { useNavigate } from 'react-router-dom';
 import {
   getSelectedErpType,
   getUserData,
   getWorkspaceId,
   ListErpUploadsStatus,
   useAppSelector,
+  useGetErpColumnMappingMutation,
   useLazyGetUploadBatchUploadQuery,
   useListErpUploadsMutation,
 } from '@zonofi/sync-store';
 import Popup from 'reactjs-popup';
+import { getStatusTag } from '../status-tag/status-tag';
 
 interface Customer {
   customerId: string;
@@ -29,13 +32,17 @@ export const Customers: React.FC = () => {
   const workspace = useAppSelector(getUserData);
   const sellerWorkspaceId = workspace.workspaceId;
   const [selectedId, setSelectedId] = useState<string>('');
-  const [getUploadBatchDetails] = useLazyGetUploadBatchUploadQuery();
+  const [getUploadBatchDetails, getUploadBatchDetailsResponse] =
+    useLazyGetUploadBatchUploadQuery();
   const [listErpHistoryAPI] = useListErpUploadsMutation();
   const [dropdownOptions, setDropdownOptions] = useState([]);
   const workspaceId = useAppSelector(getWorkspaceId);
   const erpSystemCode = useAppSelector(getSelectedErpType);
   const [isOnline, setIsOnline] = useState(navigator.onLine);
   const [loading, setLoading] = useState<boolean>(false);
+  const [isCustomerMapped, setIsCustomerMapped] = useState(false);
+  const [erpColumnMapping] = useGetErpColumnMappingMutation();
+  const navigate = useNavigate();
   const [customerRecords, setCustomerRecords] = useState<Customer[]>(() => {
     const savedProducts = sessionStorage.getItem('customers');
     return savedProducts ? JSON.parse(savedProducts) : [];
@@ -49,8 +56,8 @@ export const Customers: React.FC = () => {
   const [tempStatusFilter, setTempStatusFilter] = useState<
     'all' | 'failed' | 'successful'
   >('all');
-    const [currentPage, setCurrentPage] = useState(1);
-    const [totalPages, setTotalPages] = useState(1);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
 
   const applyFilter = () => {
     setStatusFilter(tempStatusFilter);
@@ -77,8 +84,6 @@ export const Customers: React.FC = () => {
     return true;
   });
 
-  
-
   useEffect(() => {
     const updateOnlineStatus = () => {
       setIsOnline(navigator.onLine);
@@ -93,198 +98,9 @@ export const Customers: React.FC = () => {
     };
   }, []);
 
-  const getStatusTag = (status: ListErpUploadsStatus) => {
-    switch (status) {
-      case ListErpUploadsStatus.COLUMN_MAPPING_NOT_FOUND:
-        return (
-          <span
-            style={{
-              padding: '4px 7px',
-              backgroundColor: '#5100C61A',
-              borderRadius: 4,
-              color: '#5100C6',
-              fontSize: 10,
-            }}
-          >
-            COLUMN MAPPING NOT FOUND
-          </span>
-        );
-      case ListErpUploadsStatus.COLUMN_MAPPING_FOUND:
-        return (
-          <span
-            style={{
-              padding: '4px 7px',
-              backgroundColor: '#4F9E521A',
-              borderRadius: 4,
-              color: '#4F9E52',
-              fontSize: 10,
-            }}
-          >
-            COLUMN MAPPING FOUND
-          </span>
-        );
-      case ListErpUploadsStatus.ANALYSED:
-        return (
-          <span
-            style={{
-              padding: '4px 7px',
-              backgroundColor: '#4F9E521A',
-              borderRadius: 4,
-              color: '#4F9E52',
-              fontSize: 10,
-            }}
-          >
-            ANALYSED
-          </span>
-        );
-      case ListErpUploadsStatus.PREPARING:
-        return (
-          <span
-            style={{
-              padding: '4px 7px',
-              backgroundColor: '#5100C61A',
-              borderRadius: 4,
-              color: '#5100C6',
-              fontSize: 10,
-            }}
-          >
-            PREPARING
-          </span>
-        );
-      case ListErpUploadsStatus.PROCESSING:
-        return (
-          <span
-            style={{
-              padding: '4px 7px',
-              backgroundColor: '#5100C61A',
-              borderRadius: 4,
-              color: '#5100C6',
-              fontSize: 10,
-            }}
-          >
-            PROCESSING
-          </span>
-        );
-      case ListErpUploadsStatus.READY_TO_PROCESS:
-        return (
-          <span
-            style={{
-              padding: '4px 7px',
-              backgroundColor: '#4F9E521A',
-              borderRadius: 4,
-              color: '#4F9E52',
-              fontSize: 10,
-            }}
-          >
-            READY TO PROCESS
-          </span>
-        );
-      case ListErpUploadsStatus.TRANSFORMED:
-        return (
-          <span
-            style={{
-              padding: '4px 7px',
-              backgroundColor: '#5100C61A',
-              borderRadius: 4,
-              color: '#5100C6',
-              fontSize: 10,
-            }}
-          >
-            TRANSFORMED
-          </span>
-        );
-      case ListErpUploadsStatus.COMPLETED:
-        return (
-          <span
-            style={{
-              padding: '4px 7px',
-              backgroundColor: '#4F9E521A',
-              borderRadius: 4,
-              color: '#4F9E52',
-              fontSize: 10,
-            }}
-          >
-            COMPLETED
-          </span>
-        );
-      case ListErpUploadsStatus.CONFIRMED:
-        return (
-          <span
-            style={{
-              padding: '4px 7px',
-              backgroundColor: '#5100C61A',
-              borderRadius: 4,
-              color: '#5100C6',
-              fontSize: 10,
-            }}
-          >
-            CONFIRMED
-          </span>
-        );
-      case ListErpUploadsStatus.SENTTOQUEUE:
-        return (
-          <span
-            style={{
-              padding: '4px 7px',
-              backgroundColor: '#5100C61A',
-              borderRadius: 4,
-              color: '#5100C6',
-              fontSize: 10,
-            }}
-          >
-            PROCESSING
-          </span>
-        );
-      case ListErpUploadsStatus.SKIPPED:
-        return (
-          <span
-            style={{
-              padding: '4px 7px',
-              backgroundColor: '#8A2BE21A',
-              borderRadius: 4,
-              color: '#8A2BE2',
-              fontSize: 10,
-            }}
-          >
-            SKIPPED
-          </span>
-        );
-      case ListErpUploadsStatus.FAILED:
-        return (
-          <span
-            style={{
-              padding: '4px 7px',
-              backgroundColor: '#c936311a',
-              borderRadius: 4,
-              color: '#c93631',
-              fontSize: 10,
-            }}
-          >
-            FAILED
-          </span>
-        );
-      case ListErpUploadsStatus.SUCCESSFUL:
-        return (
-          <span
-            style={{
-              padding: '4px 7px',
-              backgroundColor: '#4F9E521A',
-              borderRadius: 4,
-              color: '#4F9E52',
-              fontSize: 10,
-            }}
-          >
-            SUCCESSFUL
-          </span>
-        );
-      default:
-        return <>-</>;
-    }
-  };
-
   const fetchCustomerDetails = async () => {
     setLoading(true);
-  
+
     try {
       const params: any = {
         pageNo: currentPage,
@@ -293,9 +109,9 @@ export const Customers: React.FC = () => {
         erpSystemCode,
         sellerWorkspaceId,
       };
-  
+
       const response = await getUploadBatchDetails({ params });
-  
+
       const customers: Customer[] =
         response?.data?.records?.map((item: any) => {
           const suggestedMapping = item?.mapping_suggested?.[0] || {};
@@ -309,9 +125,9 @@ export const Customers: React.FC = () => {
             customerCode: suggestedMapping?.distributorCode || '-',
           };
         }) || [];
-  
+
       setCustomerRecords(customers);
-      setTotalPages(Math.ceil(response.data.totalRecords / 10))
+      setTotalPages(Math.ceil(response.data.totalRecords / 10));
     } catch (error) {
       console.error('Error fetching batch details:', error);
       setCustomerRecords([]);
@@ -319,51 +135,51 @@ export const Customers: React.FC = () => {
       setLoading(false);
     }
   };
-  
-    useEffect(() => {
-      fetchCustomerDetails();
-    }, [currentPage]); 
-  
+
   useEffect(() => {
-    const fetchCustomerDetails = () => {
-      setLoading(true);
-
-      const params: any = {
-        pageNo: currentPage,
-        pageSize: 10,
-        entity: 'CUSTOMER_MASTER',
-        erpSystemCode,
-        sellerWorkspaceId,
-      };
-
-      getUploadBatchDetails({ params })
-        .then((response: any) => {
-          const customers: Customer[] =
-            response?.data?.records?.map((item: any) => {
-              const suggestedMapping = item?.mapping_suggested?.[0] || {};
-              return {
-                customerId: item?.id || '-',
-                name: item?.customerDetails_name || '-',
-                status: item?.upload_status || '-',
-                firmName: item?.customerDetails_companyName || '-',
-                gstNumber: suggestedMapping?.gstin || '-',
-                mobileNumber: item?.phone || '-',
-                customerCode: suggestedMapping?.distributorCode || '-',
-              };
-            }) || [];
-          setCustomerRecords(customers);
-        })
-        .catch((error) => {
-          console.error('Error fetching batch details:', error);
-          setCustomerRecords([]);
-        })
-        .finally(() => {
-          setLoading(false);
-        });
-    };
-
     fetchCustomerDetails();
-  }, []);
+  }, [currentPage]);
+
+  // useEffect(() => {
+  //   const fetchCustomerDetails = () => {
+  //     setLoading(true);
+
+  //     const params: any = {
+  //       pageNo: currentPage,
+  //       pageSize: 10,
+  //       entity: 'CUSTOMER_MASTER',
+  //       erpSystemCode,
+  //       sellerWorkspaceId,
+  //     };
+
+  //     getUploadBatchDetails({ params })
+  //       .then((response: any) => {
+  //         const customers: Customer[] =
+  //           response?.data?.records?.map((item: any) => {
+  //             const suggestedMapping = item?.mapping_suggested?.[0] || {};
+  //             return {
+  //               customerId: item?.id || '-',
+  //               name: item?.customerDetails_name || '-',
+  //               status: item?.upload_status || '-',
+  //               firmName: item?.customerDetails_companyName || '-',
+  //               gstNumber: suggestedMapping?.gstin || '-',
+  //               mobileNumber: item?.phone || '-',
+  //               customerCode: suggestedMapping?.distributorCode || '-',
+  //             };
+  //           }) || [];
+  //         setCustomerRecords(customers);
+  //       })
+  //       .catch((error) => {
+  //         console.error('Error fetching batch details:', error);
+  //         setCustomerRecords([]);
+  //       })
+  //       .finally(() => {
+  //         setLoading(false);
+  //       });
+  //   };
+
+  //   fetchCustomerDetails();
+  // }, []);
 
   const listCustomerCall = () => {
     listErpHistoryAPI({
@@ -423,7 +239,7 @@ export const Customers: React.FC = () => {
           customerCode: item?.mapping_suggested?.distributorCode || '-',
         })) || [];
       setCustomerRecords(customers);
-      setTotalPages(Math.ceil(response.data.totalRecords / 10))
+      setTotalPages(Math.ceil(response.data.totalRecords / 10));
     } catch (error) {
       console.error('Error fetching batch details:', error);
       setCustomerRecords([]);
@@ -433,10 +249,64 @@ export const Customers: React.FC = () => {
   };
 
   useEffect(() => {
+    if (erpSystemCode !== 'CUSTOM') {
+      setIsCustomerMapped(true);
+    } else {
+      const handleCheckCustomerMapping = async () => {
+        try {
+          const response = await erpColumnMapping({
+            params: {
+              master: 'CUSTOMER_MASTER',
+              workspaceId,
+            },
+          }).unwrap();
+
+          setIsCustomerMapped(response?.isMapped === true);
+        } catch (error) {
+          console.error('Error fetching CUSTOMER_MASTER mapping:', error);
+        }
+      };
+
+      handleCheckCustomerMapping();
+    }
+  }, [workspaceId, erpSystemCode]);
+
+  useEffect(() => {
     listCustomerCall();
   }, []);
 
-  return (
+  const handleNavigation = () => {
+    navigate('/home?screen=settings');
+  };
+
+  return !isCustomerMapped ? (
+    <div className="top_notMapped">
+      <h2>Customers</h2>
+      <div className="customerNotMapped">
+        <div className="icon_notMapped">
+          <img src={ZO_SVGS.customers_notMapped} />
+        </div>
+        <div className="notMapped_text">
+          <h2>Customer Masters Setup Pending</h2>
+          <h3>It seems you haven’t provided column mapping for Customers.</h3>
+          <h3>
+            Go to{' '}
+            <span
+              onClick={handleNavigation}
+              style={{
+                color: '#32A7E8',
+                textDecoration: 'underline',
+                cursor: 'pointer',
+              }}
+            >
+              Settings Column Mapping
+            </span>{' '}
+            to set it up.
+          </h3>
+        </div>
+      </div>
+    </div>
+  ) : (
     <div className="masters">
       {erpSystemCode === 'TALLY' ? (
         <div className="masters_top_sec">
@@ -492,7 +362,7 @@ export const Customers: React.FC = () => {
           <div className="left">
             <p>{filteredProductRecords.length} Customers Found</p>
           </div>
-          <div className='filter'>
+          <div className="filter">
             <Popup
               ref={popupRef}
               trigger={
@@ -593,7 +463,6 @@ export const Customers: React.FC = () => {
                 <th>Firm Name</th>
                 <th>GST Number</th>
                 <th>Mobile Number</th>
-                {/* <th>customer Code</th> */}
                 <th>Status</th>
               </tr>
             </thead>
@@ -610,18 +479,21 @@ export const Customers: React.FC = () => {
             )}
             {!loading && filteredProductRecords.length > 0 && (
               <tbody>
-                {filteredProductRecords.map((customer, index) => (
-                  <tr key={customer.customerId}>
-                    <td style={{ paddingLeft: '20px' }}>{index + 1}</td>
-                    <td>{customer.customerId}</td>
-                    <td style={{ fontWeight: 600 }}>{customer.name}</td>
-                    <td>{customer.firmName}</td>
-                    <td>{customer.gstNumber}</td>
-                    <td>{customer.mobileNumber}</td>
-                    {/* <td>{customer.customerCode}</td> */}
-                    <td>{getStatusTag(customer.status)}</td>
-                  </tr>
-                ))}
+                {filteredProductRecords.map((customer, index) => {
+                  let sNo =
+                    getUploadBatchDetailsResponse?.data?.startRecord + index;
+                  return (
+                    <tr key={customer.customerId}>
+                      <td style={{ paddingLeft: '20px' }}>{sNo}</td>
+                      <td>{customer.customerId}</td>
+                      <td style={{ fontWeight: 600 }}>{customer.name}</td>
+                      <td>{customer.firmName}</td>
+                      <td>{customer.gstNumber}</td>
+                      <td>{customer.mobileNumber}</td>
+                      <td>{getStatusTag(customer.status)}</td>
+                    </tr>
+                  );
+                })}
               </tbody>
             )}
             {!loading && filteredProductRecords.length === 0 && (

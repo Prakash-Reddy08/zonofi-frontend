@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { SearchView, Text } from '../common';
 import {
   CatalogueView,
+  POLineData,
   ProductVariants,
   RecentSearchTypes,
   dispatch,
@@ -18,7 +19,7 @@ import { usePagination } from '../helpers';
 import { isEmpty } from 'lodash';
 import { colors, globalStyles } from '../styles';
 import { View } from 'react-native';
-import { SearchType } from '../types';
+import { RemapProductType, SearchType } from '../types';
 
 interface ProductsScreenSearchViewProps {
   navigation?: any;
@@ -27,6 +28,9 @@ interface ProductsScreenSearchViewProps {
   fromCart?: boolean;
   screen?: string;
   isShowInitialData?: boolean;
+  remapLine?: POLineData;
+  remapProductType?: RemapProductType;
+  onCloseRemapModal: () => void;
 }
 export const ProductsScreenSearchView: React.FC<
   ProductsScreenSearchViewProps
@@ -37,6 +41,9 @@ export const ProductsScreenSearchView: React.FC<
   fromCart = false,
   screen = '',
   isShowInitialData = true,
+  remapLine,
+  remapProductType,
+  onCloseRemapModal,
 }) => {
   const searchKey = useAppSelector(getSearchKey);
   const imageSearchKey = useAppSelector(getImageSearchKey);
@@ -119,7 +126,10 @@ export const ProductsScreenSearchView: React.FC<
               : () => {}
           }
           item={item}
+          remapLine={remapLine}
+          onCloseRemapModal={onCloseRemapModal}
           isHideAddToCartOrOrder={route?.params?.isHideAddToCartOrOrder}
+          remapType={remapProductType}
           onProductItemPress={
             screen === 'product'
               ? (item: ProductVariants) => dispatch(updateAllSelectedItem(item))

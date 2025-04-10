@@ -6,6 +6,7 @@ import {
   getIsAuthenticated,
   getIsSessionStarted,
   getLogInTracked,
+  getUser,
   getUserId,
   getWorkspaceId,
   getWorkspaceTimezone,
@@ -19,10 +20,12 @@ import { PubNubProvider } from 'pubnub-react';
 import { getConfigValue } from '@zonofi/common';
 import Navigator from '../navigator/app-navigator';
 
+
 function Routes() {
   const workspaceId = useAppSelector(getWorkspaceId);
   const workspaceTimezone = useAppSelector(getWorkspaceTimezone);
   const userId = useAppSelector(getUserId);
+  const user = useAppSelector(getUser);
 
   useEffect(() => {
     if (workspaceTimezone) {
@@ -69,11 +72,15 @@ function Routes() {
       getUserChannelGroups({ sellerWorkspaceId: workspaceId });
   }, [workspaceId, isAuthenticated]);
 
+ 
+
   const pubnub = new PubNub({
     publishKey: getConfigValue('PUBNUB_PUBLISH_KEY'),
     subscribeKey: getConfigValue('PUBNUB_SUBSCRIBE_KEY'),
     secretKey: getConfigValue('PUBNUB_SECRET_KEY'),
-    userId: userId || PubNub.generateUUID(),
+    userId: userId || 'unknown-web-user',
+    suppressLeaveEvents: true,
+    logVerbosity: true,
   });
 
   return (

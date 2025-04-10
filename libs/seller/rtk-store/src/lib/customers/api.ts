@@ -40,6 +40,8 @@ import {
   DownloadGeneratedCustomerListResponse,
   DownloadGeneratedCustomerListRequest,
   CreateCusomerBlukRequest,
+  // NewCustomerRequest,
+  NewCreateCustomerResponse,
 } from './model';
 import { Api } from '../api/root-api';
 import _ from 'lodash';
@@ -145,7 +147,7 @@ export const customersApi = Api.injectEndpoints({
             const routesData = handleConvertToTreeInput(
               data?.routes as CustomerThreadTreeTypeFilter
             );
-            
+
             dispatch(
               addTreeInputItems({
                 inputItems: routesData?.TreeData as TreeInput[],
@@ -197,6 +199,7 @@ export const customersApi = Api.injectEndpoints({
         return {
           url: `hub/orgs/api/customers/${workspaceId}?${queryParams}`,
           method: 'GET',
+          cache: 'no-cache',
         };
       },
     }),
@@ -423,6 +426,7 @@ export const customersApi = Api.injectEndpoints({
         includeInactive: boolean;
         includeCFA: boolean;
         isNoCache?: boolean;
+        customerCode?: string;
       }
     >({
       query(arg) {
@@ -432,6 +436,7 @@ export const customersApi = Api.injectEndpoints({
             inviteId: arg.inviteId,
             includeInactive: arg.includeInactive,
             includeCFA: arg.includeCFA,
+            customerCode: arg?.customerCode,
           },
           method: 'GET',
           ...(arg.isNoCache
@@ -631,6 +636,16 @@ export const customersApi = Api.injectEndpoints({
         method: 'GET',
       }),
     }),
+    createNewCustomer: builder.mutation<
+      NewCreateCustomerResponse,
+      CreateCustomerRequest
+    >({
+      query: (body) => ({
+        url: `hub/orgs/api/customers/create?sellerWorkspaceId=${body.senderWorkspaceId}`,
+        method: 'POST',
+        body,
+      }),
+    }),
   }),
 });
 
@@ -675,4 +690,5 @@ export const {
   useLazyDownloadGeneratedCustomerListQuery,
   useAddCustomersMutation,
   useLazyGetCustomerFilterQuery,
+  useCreateNewCustomerMutation,
 } = customersApi;

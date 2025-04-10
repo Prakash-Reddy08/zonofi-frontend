@@ -8,6 +8,7 @@ export type toastDataType = {
     | 'deleted'
     | 'copied'
     | 'submitted'
+    | 'disconnected'
     | 'updated'
     | 'approved'
     | 'sent'
@@ -16,6 +17,7 @@ export type toastDataType = {
     | 'parsed'
     | 'customers'
     | 'assigned'
+    | 'connected'
     | 'removed';
   entity:
     | 'folder'
@@ -32,7 +34,9 @@ export type toastDataType = {
     | 'customers'
     | 'products'
     | 'segments'
-    | 'segments/routes';
+    | 'whatsApp user'
+    | 'segments/routes'
+    | 'payment request';
   status?: MultiToastType;
 };
 

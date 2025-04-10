@@ -35,6 +35,8 @@ import {
   navigationRef,
   useNotificationServices,
   useShareIntent,
+  ErrorBoundary,
+  FallbackWithoutNavigation,
 } from '@zonofi/zono-app';
 
 // Redux and State Management
@@ -54,6 +56,8 @@ import NewRelic from 'newrelic-react-native-agent';
 import { getConfigValue } from '@zonofi/common';
 import { isNull } from 'lodash';
 import { CampaignStack } from './campaign-stack';
+import { SalesStack } from './sales-stack';
+import Bugsnag from '@bugsnag/react-native';
 
 const RootStack = createNativeStackNavigator<RootStackParamList>();
 
@@ -111,13 +115,17 @@ export const AppNavigator = () => {
         name={ZONOAPPROUTES.CAMPAIGN_STACK}
         component={CampaignStack}
       />
+      <RootStack.Screen
+        name={ZONOAPPROUTES.SALES_STACK}
+        component={SalesStack}
+      />
     </RootStack.Group>
   );
 };
 
 export const RootNavigator = () => {
   const linking = {
-    prefixes: [getConfigValue('APP_ENDPOINT')],
+    prefixes: [getConfigValue('DEEP_LINK'), getConfigValue('APP_ENDPOINT')],
   };
   const isAuthenticated = useAppSelector(getIsAuthenticated);
   const userId = useAppSelector(getUserId);
@@ -144,12 +152,19 @@ export const RootNavigator = () => {
     publishKey: getConfigValue('PUBNUB_PUBLISH_KEY'),
     subscribeKey: getConfigValue('PUBNUB_SUBSCRIBE_KEY'),
     secretKey: getConfigValue('PUBNUB_SECRET_KEY'),
-    userId: userId || PubNub.generateUUID(),
+    userId: userId || 'unknown-mobile-user',
+    suppressLeaveEvents: true,
   });
+  const isBugsnagStarted = Bugsnag.isStarted();
+  const isNewrelicStarted = NewRelic.isAgentStarted();
 
   React.useEffect(() => {
-    if (userId) pubnub.setUUID(userId);
-  }, [userId]);
+    if (userId) {
+      pubnub.setUUID(userId);
+      if (isNewrelicStarted) NewRelic.setUserId(userId);
+      if (isBugsnagStarted) Bugsnag.setUser(userId);
+    }
+  }, [userId, isNewrelicStarted, isBugsnagStarted]);
 
   const { onMessagingInitialNotification } = useNotificationServices();
 
@@ -172,29 +187,36 @@ export const RootNavigator = () => {
   }, []);
 
   return (
-    <NavigationContainer
-      ref={navigationRef}
-      fallback={<Text>Loading ...</Text>}
-      linking={linking}
-      onReady={onMessagingInitialNotification}
-      onStateChange={NewRelic.onStateChange}
-    >
-      <PubNubProvider client={pubnub}>
-        <BottomSheetModalProvider>
-          <RootStack.Navigator>
-            <RootStack.Screen
-              name={ZONOAPPROUTES.SPLASH_SCREEN}
-              component={SplashScreen}
-              options={{ headerShown: false }}
-            />
-            {isAuthenticated ? AppNavigator() : AuthNavigator()}
-          </RootStack.Navigator>
-          <ConnectivityComponent />
-          <SharedIntentModal ref={shareFileRef} />
-        </BottomSheetModalProvider>
-      </PubNubProvider>
-    </NavigationContainer>
+    <ErrorBoundary FallbackComponent={FallbackWithoutNavigation}>
+      <NavigationContainer
+        ref={navigationRef}
+        fallback={<Text>Loading ...</Text>}
+        linking={linking}
+        onReady={onMessagingInitialNotification}
+        onStateChange={(state) => {
+          if (isNewrelicStarted) NewRelic.onStateChange(state);
+        }}
+      >
+        <PubNubProvider client={pubnub}>
+          <BottomSheetModalProvider>
+            <ErrorBoundary>
+              <RootStack.Navigator>
+                <RootStack.Group
+                  screenOptions={{ presentation: 'modal', headerShown: false }}
+                >
+                  <RootStack.Screen
+                    name={ZONOAPPROUTES.SPLASH_SCREEN}
+                    component={SplashScreen}
+                  />
+                </RootStack.Group>
+                {isAuthenticated ? AppNavigator() : AuthNavigator()}
+              </RootStack.Navigator>
+            </ErrorBoundary>
+            <ConnectivityComponent />
+            <SharedIntentModal ref={shareFileRef} />
+          </BottomSheetModalProvider>
+        </PubNubProvider>
+      </NavigationContainer>
+    </ErrorBoundary>
   );
 };
-
-export * from '@zonofi/zono-app';

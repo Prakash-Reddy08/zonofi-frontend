@@ -1,9 +1,7 @@
 import React, { useRef } from 'react';
-import {
-  Box,
-} from '@mui/material';
-import {  ZoInputText, ZoSelect } from '@zonofi/zo-components';
-import {  globalStyles } from '@zonofi/shared';
+import { Box } from '@mui/material';
+import { ZoInputText, ZoSelect, ZoInputTextArea } from '@zonofi/zo-components';
+import { globalStyles } from '@zonofi/shared';
 import { CampaignMessage } from '@zonofi/seller-rtk-store';
 import { CampaignDataProps } from '../CreateCampaignsDrawer';
 import _ from 'lodash';
@@ -42,157 +40,162 @@ export const CampaignTemplateDropDown: React.FC<
     }
   }, [campaignData]);
 
-
-
   return (
     <>
-      <div
-        style={{
-          ...globalStyles.displayFlex,
-          ...globalStyles.flexRowAlCenter,
-        }}
-      >
-        <span
-          className={`input_text__title ${
-            item?.isActive ? 'input_text__focused' : ''
-          }`}
-          style={{ ...globalStyles.mR8, minWidth: 32 }}
-        >
-          {`{{${index + 1}}}`}
-          <span className="input_text__asterisk">*</span>
-        </span>
-        <div style={{ minWidth: '90.2%', maxWidth: '90.2%' }}>
-          <ZoSelect
-            value={
-              Object.values(CampaignMessage)?.includes(
-                item?.value as CampaignMessage
-              )
-                ? item?.value
-                : item?.id === CampaignMessage.CUSTOM_MESSAGE
-                ? CampaignMessage.CUSTOM_MESSAGE
-                : ''
-            }
-            options={Object.values(CampaignMessage)
-              ?.filter(
-                (x) =>
-                  !campaignData?.messages
-                    ?.filter(
-                      (y) =>
-                        (y?.value as CampaignMessage.CUSTOM_MESSAGE) !==
-                        CampaignMessage.CUSTOM_MESSAGE
-                    )
-                    ?.map((z) => z?.value)
-                    ?.includes(x)
-              )
-              ?.map((option) => ({
-                value: option,
-                label: option,
-              }))}
-            placeholder="Select"
-            onSelectValue={(value) => {
-              const updatedData = campaignData?.messages?.map((x) => {
-                // Match by msgId for updates
-                if (x?.msgId === item?.msgId) {
-                  return {
-                    ...x,
-                    id: value,
-                    value:
-                      value === CampaignMessage.CUSTOM_MESSAGE ? '' : value,
-                    isActive: true,
-                  };
+      {item?.msgId?.includes('customTemplate') ? (
+        <>
+          <div
+            style={{
+              ...globalStyles.displayFlex,
+              ...globalStyles.flexRowAlCenter,
+            }}
+          >
+            <span
+              className={`input_text__title ${
+                item?.isActive ? 'input_text__focused' : ''
+              }`}
+              style={{ ...globalStyles.mR8, minWidth: 32 }}
+            >
+              {`{{${index + 1}}}`}
+              <span className="input_text__asterisk">*</span>
+            </span>
+            <div style={{ minWidth: '90.2%', maxWidth: '90.2%' }}>
+              <ZoSelect
+                value={
+                  Object.values(CampaignMessage)?.includes(
+                    item?.value as CampaignMessage
+                  )
+                    ? item?.value
+                    : item?.id === CampaignMessage.CUSTOM_MESSAGE
+                    ? CampaignMessage.CUSTOM_MESSAGE
+                    : ''
                 }
-                return { ...x, isActive: false };
-              });
-              setData(updatedData ?? []);
-              onChange('messages', updatedData);
-            }}
-            singleSelect={true}
-            required={true}
-            disabled={false}
-            focusInput={item?.isActive}
-            onFocus={() => {
-              const updatedData = campaignData?.messages?.map((x) => {
-                if (x?.msgId === item?.msgId) {
-                  return {
-                    ...x,
-                    isActive: true,
-                  };
-                }
-                return { ...x, isActive: false };
-              });
-              setData(updatedData ?? []);
-              onChange('messages', updatedData);
-            }}
-            onBlur={() => {
-              const updatedData = campaignData?.messages?.map((x) => {
-                return { ...x, isActive: false };
-              });
-              setData(updatedData ?? []);
-              onChange('messages', updatedData);
-            }}
-          />
-        </div>
+                options={Object.values(CampaignMessage)
+                  ?.filter(
+                    (x) =>
+                      !campaignData?.messages
+                        ?.filter(
+                          (y) =>
+                            (y?.value as CampaignMessage.CUSTOM_MESSAGE) !==
+                            CampaignMessage.CUSTOM_MESSAGE
+                        )
+                        ?.map((z) => z?.value)
+                        ?.includes(x)
+                  )
+                  ?.map((option) => ({
+                    value: option,
+                    label: option,
+                  }))}
+                placeholder="Select"
+                onSelectValue={(value) => {
+                  const updatedData = campaignData?.messages?.map((x) => {
+                    // Match by msgId for updates
+                    if (x?.msgId === item?.msgId) {
+                      return {
+                        ...x,
+                        id: value,
+                        value:
+                          value === CampaignMessage.CUSTOM_MESSAGE ? '' : value,
+                        isActive: true,
+                      };
+                    }
+                    return { ...x, isActive: false };
+                  });
+                  setData(updatedData ?? []);
+                  onChange('messages', updatedData);
+                }}
+                singleSelect={true}
+                required={true}
+                disabled={false}
+                // focusInput={item?.isActive}
+                onFocus={() => {
+                  const updatedData = campaignData?.messages?.map((x) => {
+                    if (x?.msgId === item?.msgId) {
+                      return {
+                        ...x,
+                        isActive: true,
+                      };
+                    }
+                    return { ...x, isActive: false };
+                  });
+                  setData(updatedData ?? []);
+                  onChange('messages', updatedData);
+                }}
+                onBlur={() => {
+                  const updatedData = campaignData?.messages?.map((x) => {
+                    return { ...x, isActive: false };
+                  });
+                  setData(updatedData ?? []);
+                  onChange('messages', updatedData);
+                }}
+              />
+            </div>
+          </div>
 
-      </div>
-
-      {item?.id === CampaignMessage.CUSTOM_MESSAGE && (
-        <Box
-          key={item?.msgId || index} // Ensure a unique key for React
-          sx={{
-            position: 'relative',
-            width: '90.2%',
-            maxWidth: '90.2%',
-            marginLeft: '40px',
-          }}
-        >
-          <ZoInputText
-            focusInput={item?.isActive}
-            name={item?.id}
-            value={item?.value}
-            placeholder={`Enter Text`}
-            inputFieldProps={{
-              name: item?.id,
-              value: item?.value,
-              onChange: (e) => {
-                const updatedData = campaignData?.messages?.map((x) => {
-                  if (x?.msgId === item?.msgId) {
-                    return {
-                      ...x,
-                      value: e.target.value,
-                      isActive: true,
-                    };
-                  }
-                  return { ...x, isActive: false };
-                });
-                setData(updatedData ?? []);
-                onChange('messages', updatedData);
-              },
-              type: 'text',
-            }}
-            required={true}
-            onFocus={() => {
-              const updatedData = campaignData?.messages?.map((x) => {
-                if (x?.msgId === item?.msgId) {
-                  return {
-                    ...x,
-                    isActive: true,
-                  };
-                }
-                return { ...x, isActive: false };
-              });
-              setData(updatedData ?? []);
-              onChange('messages', updatedData);
-            }}
-            onBlur={() => {
-              const updatedData = campaignData?.messages?.map((x) => {
-                return { ...x, isActive: false };
-              });
-              setData(updatedData ?? []);
-              onChange('messages', updatedData);
-            }}
-          />
-        </Box>
-      )}
+          {item?.id === CampaignMessage.CUSTOM_MESSAGE && (
+            <Box
+              key={item?.msgId || index} // Ensure a unique key for React
+              sx={{
+                position: 'relative',
+                width: '90.2%',
+                maxWidth: '90.2%',
+                marginLeft: '40px',
+              }}
+            >
+              <ZoInputTextArea
+                focusInput={item?.isActive}
+                value={item?.value}
+                placeholder={`Enter Text`}
+                maxRows={4}
+                onChange={(e) => {
+                  const updatedData = campaignData?.messages?.map((x) => {
+                    if (x?.msgId === item?.msgId) {
+                      return {
+                        ...x,
+                        value: e.target.value?.replace('\n', ''),
+                        isActive: true,
+                      };
+                    }
+                    return { ...x, isActive: false };
+                  });
+                  setData(updatedData ?? []);
+                  onChange('messages', updatedData);
+                }}
+                inputFieldProps={{
+                  value: item?.value,
+                  maxLength: 250,
+                }}
+                inputTextAreaStyle={{
+                  height: 'auto',
+                  minHeight: '60px',
+                  overflow: 'scroll',
+                }}
+                required={true}
+                onFocus={() => {
+                  const updatedData = campaignData?.messages?.map((x) => {
+                    if (x?.msgId === item?.msgId) {
+                      return {
+                        ...x,
+                        isActive: true,
+                      };
+                    }
+                    return { ...x, isActive: false };
+                  });
+                  setData(updatedData ?? []);
+                  onChange('messages', updatedData);
+                }}
+                onBlur={() => {
+                  const updatedData = campaignData?.messages?.map((x) => {
+                    return { ...x, isActive: false };
+                  });
+                  setData(updatedData ?? []);
+                  onChange('messages', updatedData);
+                }}
+              />
+            </Box>
+          )}
+        </>
+      ) : null}
     </>
   );
 };

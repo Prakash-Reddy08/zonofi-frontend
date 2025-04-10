@@ -19,6 +19,8 @@ import {
   useAppSelector,
   getWorkspaceId,
   getWorkspace,
+  getAllConnectedWabaAccounts,
+  GetConnectedUsersApiResponse,
 } from '@zonofi/seller-rtk-store';
 import {
   Button,
@@ -32,10 +34,12 @@ import {
 import { getConfigValue } from '@zonofi/common';
 import { AssignTeamMembersThreadsDrawer } from '../assign-team-members-threads-drawer/assign-team-members-threads-drawer';
 import { ThreadsFilter } from '../threads-filter/threads-filter';
+import { ThreadsSpotlightSearch } from '../threads-spotlight-search/threads-spotlight-search';
 import {
   ChannelCustomType,
   useGetPaginatedThreadsList,
 } from '@zonofi/chats-common';
+import { ThreadNewCustomerDrawer } from '../thread-search-view/thread-new-customer';
 
 export const ThreadsSidePanelHeader: React.FC = () => {
   const { theme } = useContext(ThemeContext);
@@ -44,6 +48,10 @@ export const ThreadsSidePanelHeader: React.FC = () => {
   const [hovered, setHovered] = useState(false);
   const loggedInUserType = useGetLoggedInUserType();
   const [open, setOpen] = useState(false);
+  const [isSpotlightSearchOpen, setIsSpotlightSearchOpen] =
+    useState<boolean>(false);
+  const [createCustomerDrawerOpen, setCreateCustomerDrawerOpen] =
+    useState<boolean>(false);
   const anchorRef = useRef<HTMLButtonElement>(null);
   const [generateShortUrlAPI, generateShortUrlAPIResponse] =
     useGenerateShortUrlMutation();
@@ -63,6 +71,14 @@ export const ThreadsSidePanelHeader: React.FC = () => {
     }
 
     setOpen(false);
+  };
+
+  const openSpotlightSearch = () => {
+    setIsSpotlightSearchOpen(true);
+  };
+
+  const closeSpotlightSearch = () => {
+    setIsSpotlightSearchOpen(false);
   };
 
   function handleListKeyDown(event: React.KeyboardEvent) {
@@ -88,9 +104,14 @@ export const ThreadsSidePanelHeader: React.FC = () => {
   const wapp_platform_number = getConfigValue('WAPP_PLATFORM_NUMBER');
   const workspaceData = useAppSelector(getWorkspace);
   const firmName = workspaceData?.businessDetails?.legalName;
-  const invite_url = `https://api.whatsapp.com/send/?phone=${encodeURIComponent(
-    wapp_platform_number || ''
-  )}&text=hi ${firmName}`;
+  const connectedWabaAccounts = useAppSelector(getAllConnectedWabaAccounts);
+  const defaultWabaAccountNumber = connectedWabaAccounts.find(
+    (account: GetConnectedUsersApiResponse) => account.isDefault
+  )?.whatsappPhoneNo;
+  console.log(defaultWabaAccountNumber, 'defaultWabaAccountNumber', connectedWabaAccounts);
+  const invite_url = `https://api.whatsapp.com/send/?phone=${
+    defaultWabaAccountNumber ?? connectedWabaAccounts?.[0]?.whatsappPhoneNo ?? ''
+  }&text=hi`;
 
   const onClick = () => {
     fetchChannelMetadata();
@@ -118,6 +139,20 @@ export const ThreadsSidePanelHeader: React.FC = () => {
       body: { type: 'CUSTOMER_INVITE', url: invite_url },
       sellerWorkspaceId: workspaceId,
     });
+  }, [invite_url]);
+
+  useEffect(() => {
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.ctrlKey && event.key === 'f') {
+        event.preventDefault();
+        setIsSpotlightSearchOpen(true);
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown);
+    };
   }, []);
 
   return (
@@ -126,16 +161,58 @@ export const ThreadsSidePanelHeader: React.FC = () => {
         ...globalStyles.displayFlex,
         borderBottom: '1px solid #DFE0E0',
         maxHeight: 60,
+        alignItems: 'center',
+        justifyContent: 'space-between',
       }}
     >
-      <ThreadsSidePanelSearch />
+      {/* {<ThreadsSidePanelSearch />} */}
+
+      <span
+        className="primary-font-semibold comms-font-size-sub-heading"
+        style={{ padding: '25px' }}
+      >
+        Threads
+      </span>
+
       <div
         style={{
           ...globalStyles.displayFlex,
           ...globalStyles.alignItemsCenter,
           gap: 8,
+          // justifyContent: 'space-between',
+          // display: 'flex',
+          // flex: 1
         }}
       >
+        {/* <div>
+          <span 
+            className='comms-font-size-sub-heading primary-font-semibold'
+            style={{
+              marginLeft: '20px',
+              letterSpacing: '0.03em'
+            }}>
+              Threads
+          </span>
+        </div> */}
+
+        {/* <div style={{display: 'flex', alignItems: 'center'}}> */}
+        <div className="thread-left-spotlight-tooltip-container">
+          <button
+            onClick={() => openSpotlightSearch()}
+            className="thread-left-spotlight-icon-btn"
+          >
+            <COMMS_SVGS.Search className="thread-left-spotlight-icon-btn-svg" />
+          </button>
+          <span className="tooltip-text comms-font-size-medium primary-font-regular">
+            Spotlight search (Ctrl + F)
+          </span>
+        </div>
+        <ThreadsSpotlightSearch
+          isSpotlightSearchOpen={isSpotlightSearchOpen}
+          closeSpotlightSearch={closeSpotlightSearch}
+          createCustomerDrawerOpen={createCustomerDrawerOpen}
+          setCreateCustomerDrawerOpen={setCreateCustomerDrawerOpen}
+        />
         {(loggedInUserType === 'principal' || loggedInUserType === 'cfa') && (
           <ThreadsFilter />
         )}
@@ -269,8 +346,7 @@ export const ThreadsSidePanelHeader: React.FC = () => {
             </Grow>
           )}
         </Popper>
-
-        <div />
+        {/* </div>         */}
       </div>
       <AssignTeamMembersThreadsDrawer
         open={assignTeamMembersDrawerOpen}
@@ -376,6 +452,12 @@ export const ThreadsSidePanelHeader: React.FC = () => {
           </div>
         }
       />
+      {createCustomerDrawerOpen && (
+        <ThreadNewCustomerDrawer
+          isOpen={createCustomerDrawerOpen}
+          onClose={() => setCreateCustomerDrawerOpen(false)}
+        />
+      )}
     </div>
   );
 };

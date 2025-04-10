@@ -30,6 +30,7 @@ export type ColumnKey =
   | ZoeyPendingInvoiceColumnKey
   | PriceListColumnKey
   | PriceProductListColumnKey
+  | WabaUserReportColumnKey
   | ChatActionViewCampaignColumnKey
   | PrincipalReportsColumnKey
   | CustomerReportsColumnKey
@@ -353,6 +354,15 @@ export type MappingReportColumnKey =
   | 'mappingendtime'
   | 'mappingstarttime';
 
+export type WabaUserReportColumnKey =
+  | 'sNo'
+  | 'principal'
+  | 'wabaphonenumber'
+  | 'wabaId'
+  | 'projectId'
+  | 'currentVersion'
+  | 'action';
+
 export type AssignedCustomersColumnKey = 'customers' | 'roleAndExpiryDate';
 
 export type PrincipalOrdersColumnKey =
@@ -492,8 +502,8 @@ export type WorkspaceColumnKey =
 export type HeadDivisionColumnKey = 'name' | 'code' | 'action';
 
 export type CustomersColumnKey =
-| 'checkBox'  
-| 'slNumber'
+  | 'checkBox'
+  | 'slNumber'
   | 'customerSelection'
   | 'customerName'
   // | 'status'
@@ -505,7 +515,8 @@ export type CustomersColumnKey =
   // | 'dlNumber'
   // | 'groups'
   | 'teamMember'
-  | 'action';
+  | 'action'
+  | 'priceList';
 // | 'gstNumber'
 
 export type CfaCustomersColumnKey =
@@ -574,6 +585,7 @@ export type BulkCustomersColumnKey =
   | 'email'
   | 'cfa'
   | 'division'
+  | 'priceListCode'
   | 'gstNumber'
   | 'cstNumber'
   | 'licenseNumber'
@@ -598,6 +610,7 @@ export type BulkCfaCoulmnkey =
   | 'cfaCode'
   | 'mobileNumber'
   | 'email'
+  | 'priceListCode'
   | 'pinCode'
   | 'state'
   | 'city'
@@ -632,6 +645,14 @@ export type BulkHeadDivisionColumnKey =
   | 'headDivisionName'
   | 'headDivisionCode'
   | 'actions';
+
+export type BulkPriceListUploadColumnKey =
+  | 'priceListName'
+  | 'code'
+  | 'sku'
+  | 'productName'
+  | 'price'
+  | 'priceWithMargin';
 
 export type CfaSelectCustomerColumnKey =
   | 'customerName'
@@ -776,7 +797,7 @@ export type UploadOrderDetailsColumnKey =
 export type CustomerPaymentsColumnKey =
   | 'paymentDate'
   | 'paymentId'
-  | 'typeOfPayment'
+  // | 'typeOfPayment'
   | 'amount'
   | 'status'
   | 'docType';
@@ -1225,8 +1246,10 @@ export type TableKey =
   | 'bulkUploadImportsConfig'
   | 'bulkDivisionUpload'
   | 'bulkHeadDivisionUpload'
+  | 'bulkPriceListUpload'
   | 'paymentTransaction'
   | 'bulkProductUpload'
+  | 'bulkOrderUpload'
   | 'principalUser'
   | 'chatActionCreateInvoice'
   | 'chatActionSendPrices'
@@ -1270,7 +1293,8 @@ export type TableKey =
   | 'invoiceReport'
   | 'salesTeamCheckInReport'
   | 'paymentReport'
-  | 'principalSellerPayments'
+  | 'wabaUser'
+  | 'principalSellerPayments';
 
 export type BankAccountColumnKey =
   | 'bankName'

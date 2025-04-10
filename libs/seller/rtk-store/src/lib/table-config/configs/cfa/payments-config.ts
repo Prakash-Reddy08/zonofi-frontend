@@ -16,9 +16,9 @@ export const cfaPaymentsConfig: Record<CfaPaymentsColumnKey, ColumnConfig> = {
     name: 'Customer Name',
     field: 'avatarNameStatus',
   },
-  typeOfPayment: {
-    name: 'Type Of Payment',
-  },
+  // typeOfPayment: {
+  //   name: 'Type Of Payment',
+  // },
   amount: {
     name: 'Amount',
     sortField: 'amount',

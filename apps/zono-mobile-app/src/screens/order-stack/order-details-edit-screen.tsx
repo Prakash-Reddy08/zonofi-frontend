@@ -30,6 +30,7 @@ import {
   OrderStackNavProps,
   ProductEditCard,
   SVGS,
+  ScreenWrapper,
   Strings,
   Text,
   TopHeader,
@@ -134,6 +135,7 @@ export const OrderDetailsEditScreen: React.FC<
     approveOrderResponse,
     approvePoResponse,
     checkoutResponse,
+    remapOrderResponse,
   } = useOrderDetailsActions({
     sellerWorkspaceId,
     customerId,
@@ -283,6 +285,7 @@ export const OrderDetailsEditScreen: React.FC<
   // side effects
   useOrderDetailsSideEffects({
     data,
+    remapOrderResponse,
     editOrderResponse,
     replaceOrderLineResponse,
     approveOrderResponse,
@@ -353,11 +356,8 @@ export const OrderDetailsEditScreen: React.FC<
   };
 
   return (
-    <View
-      style={[
-        globalStyles.flex1,
-        { backgroundColor: colors['lightTheme'].background },
-      ]}
+    <ScreenWrapper
+      containerStyle={[{ backgroundColor: colors['lightTheme'].background }]}
     >
       <TopHeader
         headerText={Strings.ORDER_DETAILS}
@@ -427,6 +427,6 @@ export const OrderDetailsEditScreen: React.FC<
         }}
         tooltipItems={moreOptionActionItems}
       />
-    </View>
+    </ScreenWrapper>
   );
 };

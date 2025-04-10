@@ -30,18 +30,50 @@
 
 .hr-line {
   width: 100%;
-  background-color: #F1F2F4;
+  background-color: #f1f2f4;
   height: 1.2px;
 }
 .add-button-container {
-  height: 42px;
-  width: 42px;
-  border-radius: 30px;
   display: flex;
-  align-items: center;
+  padding: 4px 8px;
   justify-content: center;
-  background-color: #dcf0fb;
-  margin-right: 16px;
+  align-items: center;
+  gap: 4px;
+  margin-right: 8px;
+  &-icon {
+    font-size: 16px;
+    font-size: 16px;
+    border-radius: 50%;
+    text-align: center;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: #32a7e8;
+    width: 16px;
+    height: 16px;
+    color: white;
+  }
+  &-text {
+    color: #32a7e8;
+    text-align: center;
+    font-variant-numeric: lining-nums proportional-nums;
+
+    font-family: 'Segoe-UI';
+    font-size: 12px;
+    font-style: normal;
+    font-weight: 600;
+    line-height: 16px; /* 133.333% */
+  }
+}
+
+.addMember-container {
+  color: #000;
+
+  font-family: 'Segoe-UI';
+  font-size: 14px;
+  font-style: normal;
+  font-weight: 600;
+  line-height: 20px;
 }
 
 .copy-link-button {
@@ -99,40 +131,40 @@
 }
 
 .create-modal-container {
-   background-color: #fff;
-   width: 392px;
-   height: 400px;
-   border-radius: 4px;
-   border-style: solid;
-   border-width: 1px;
-   box-shadow: 0px 3px 6px #00000029;
-   padding-top: 8px;
-   padding-bottom: 8px;
-   padding: 12px;
+  background-color: #fff;
+  width: 392px;
+  height: 400px;
+  border-radius: 4px;
+  border-style: solid;
+  border-width: 1px;
+  box-shadow: 0px 3px 6px #00000029;
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding: 12px;
 }
 .add-member-button-container {
-   height: 42px;
-   width: 100%;
-   background-color: #fff;
-   display: flex;
-   justify-content: center;
-   align-items: center;
+  height: 42px;
+  width: 100%;
+  background-color: #fff;
+  display: flex;
+  justify-content: center;
+  align-items: center;
 }
 .team-member-list-item-container {
-   display: flex;
-   flex-direction: column;
-   height: 248px;
-   margin-top: -5px;
-   margin-bottom: 12px;
-   overflow-x: hidden;
-   overflow-y: scroll;
+  display: flex;
+  flex-direction: column;
+  height: 248px;
+  margin-top: -5px;
+  margin-bottom: 12px;
+  overflow-x: hidden;
+  overflow-y: scroll;
 }
 
 .team-member-list-item {
-   width: 100%;
-   min-height: 38px;
-   margin-bottom: 8px;
-   display: flex;
-   justify-content: flex-start;
-   align-items: center;
+  width: 100%;
+  min-height: 38px;
+  margin-bottom: 8px;
+  display: flex;
+  justify-content: flex-start;
+  align-items: center;
 }

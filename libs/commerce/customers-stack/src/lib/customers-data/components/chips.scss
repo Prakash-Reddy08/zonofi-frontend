@@ -5,8 +5,6 @@
 }
 
 .chip-tag {
-  padding-inline: 4px;
-  padding-right: 6px;
   font-size: 12px;
   letter-spacing: -0.08px;
   line-height: 12px;
@@ -14,16 +12,18 @@
   display: flex;
   gap: 2px;
   font-weight: 400 !important;
-  padding: 4px 8px;
+  padding: 4px;
   background-color: #f0f0f0!important;
 }
 
 .more-chip-tags-count {
   background-color: #f0f0f0;
   border-radius: 2px;
-  padding-inline: 4px;
-  padding-right: 6px;
+  padding: 4px;
   font-size: 10px;
+  min-width: 24px;
+  display: flex;
+  align-items: center;
 }
 
 .more-chip-tags-popup {
