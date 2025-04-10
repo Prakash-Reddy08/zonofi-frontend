@@ -161,7 +161,7 @@ export const CustomerUploadFooter: React.FC<CustomerUploadFooterProps> = ({
       </div>
       <DualButton
         primary={{
-          text: `${'Continue to Map Customers'}`,
+          text: `${'Add Customers To Campaign'}`,
           onClick: () => {
             mapCustomers();
           },
