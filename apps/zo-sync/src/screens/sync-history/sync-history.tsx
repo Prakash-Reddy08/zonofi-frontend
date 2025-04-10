@@ -9,15 +9,6 @@ import 'react-date-range/dist/styles.css';
 import 'react-date-range/dist/theme/default.css';
 import { width } from '@mui/system';
 
-interface History {
-  date: string;
-  company: string;
-  products: string;
-  customers: string;
-  vouchers: string;
-  status: string;
-}
-
 export const Synchistory: React.FC = () => {
   const {
     isPageLoading,
@@ -39,7 +30,7 @@ export const Synchistory: React.FC = () => {
     config,
     isSyncing,
     syncNow,
-    SyncOrderCustom
+    SyncOrderCustom,
   } = useSyncHistory();
 
   return (
@@ -112,7 +103,7 @@ export const Synchistory: React.FC = () => {
             {appliedFilters && (
               <div className="applied-filters-container">
                 <span className="applied-filters-text">
-                  Applied Filters:
+                  Applied date range:
                   <span className="filters-spacing"></span>
                   {appliedFilters.startDate} - {appliedFilters.endDate}
                 </span>
@@ -181,13 +172,6 @@ export const Synchistory: React.FC = () => {
                 {isSyncing ? 'Exporting Order...' : 'Export Order'}
               </button>
             )}
-            {/* <button
-                  className="sync-now-btn"
-                  onClick={SyncOrder}
-                  type="button"
-                >
-                  {isSyncing ? 'Syncing...' : 'Sync Order'}
-                </button> */}
 
             <div className="refresh">
               <button

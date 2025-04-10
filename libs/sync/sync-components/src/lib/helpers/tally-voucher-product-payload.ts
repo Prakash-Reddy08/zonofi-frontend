@@ -62,3 +62,42 @@ export const getTallyVoucherProductsWithAlterId = (alterId: string) => {
     </BODY>
 </ENVELOPE>`;
 };
+
+export const getTallyVoucherProducts = (fromDate: string, alterId?: string) => {
+    const alterIdNumber = Number(alterId);
+    const alterIdCondition = alterIdNumber > 0
+      ? `OR ($ALTERID > ${alterIdNumber})`
+      : '';
+  
+    return `
+  <ENVELOPE>
+    <HEADER>
+      <VERSION>1</VERSION>
+      <TALLYREQUEST>Export</TALLYREQUEST>
+      <TYPE>COLLECTION</TYPE>
+      <ID>CUSTOMSTOCKITEMCOL</ID>
+    </HEADER>
+    <BODY>
+      <DESC>
+        <STATICVARIABLES>
+          <SVEXPORTFORMAT>$$SysName:XML</SVEXPORTFORMAT>
+          <SVFROMDATE TYPE="Date">${fromDate}</SVFROMDATE>
+        </STATICVARIABLES>
+        <TDL>
+          <TDLMESSAGE>
+            <COLLECTION NAME="CUSTOMSTOCKITEMCOL">
+              <TYPE>StockItem</TYPE>
+              <BELONGSTO>Yes</BELONGSTO>
+              <FETCH>NAME,GUID,GSTAPPLICABLE,GSTDETAILS.LIST,ALTERID,MRPDETAILS.LIST,BASEUNITS,ISDELETED,HSNDETAILS.LIST,FULLPRICELIST.LIST,PRICELEVELLIST.LIST,RATE,OPENINGBALANCE,OPENINGRATE,OPENINGVALUE,STATEWISEDETAILS.LIST,RATEDETAILS.LIST,GSTRATEDUTYHEAD,GSTRATE,HSNCODE,MRPRATEDETAILS.LIST,MRPRATE,FULLPRICELIST.LIST, Parent</FETCH>
+              <FILTER>HasTransaction</FILTER>
+            </COLLECTION>
+            <SYSTEM TYPE="Formula" NAME="HasTransaction">
+              (NOT $$IsEmpty:$LastVoucherDate AND $$Date:$LastVoucherDate > ##SVFROMDATE)
+              ${alterIdCondition}
+            </SYSTEM>
+          </TDLMESSAGE>
+        </TDL>
+      </DESC>
+    </BODY>
+  </ENVELOPE>`;
+  };

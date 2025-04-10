@@ -90,7 +90,7 @@ const TallyConfiguration: React.FC<Props> = ({
   return (
     <>
       <div className="tallySettingTopSectioon">
-        <h3 className="head">Automation</h3>
+        <h3 className="head">Sync details</h3>
         <div className="tallyDetails">
           <div className="form-group automation">
             <label htmlFor="ipAddress">IP Address:</label>
@@ -161,17 +161,17 @@ const TallyConfiguration: React.FC<Props> = ({
               onChange={(e) => onChangeVal('frequency', e.target.value)}
               disabled={config?.syncType === 'Manual Sync'}
             >
-              <option value="1">Every 1 Hour</option>
-              <option value="3">Every 3 Hours</option>
-              <option value="6">Every 6 Hours</option>
-              <option value="12">Every 12 Hours</option>
+              {/* <option value="1">Every 1 Hour</option> */}
+              <option value="5">Every 5 Minutes</option>
+              <option value="10">Every 10 Minutes</option>
+              <option value="15">Every 15 Minutes</option>
               {/* <option value="12">Every 12 Hours</option> */}
             </select>
           </div>
         </div>
       </div>
       <div className="tallySettingTopSectioon">
-        <h3 className="head">Import</h3>
+        <h3 className="head">Import data from Tally</h3>
         <div className="tallyDetails">
           <div className="masterDatesection" style={{ borderBottom: 0 }}>
             <div className="form-group">
@@ -185,7 +185,7 @@ const TallyConfiguration: React.FC<Props> = ({
                       onChangeVal('isProductMaster', e.target.checked)
                     }
                   />
-                  Product Data
+                  Product
                 </label>
               </div>
               <div className="startDateGap">
@@ -201,7 +201,9 @@ const TallyConfiguration: React.FC<Props> = ({
                 </label>
                 <div
                   className={
-                    !config.isProductMaster || productHideAlterId
+                    !config.isProductMaster ||
+                    productHideAlterId ||
+                    config?.isVoucherProductMaster
                       ? 'disabled-field'
                       : ''
                   }
@@ -233,7 +235,9 @@ const TallyConfiguration: React.FC<Props> = ({
               <div className="masterAlter">
                 <label
                   className={`alterIds ${
-                    !config.isProductMaster ? 'disabled-field' : ''
+                    !config.isProductMaster || config?.isVoucherProductMaster
+                      ? 'disabled-field'
+                      : ''
                   }`}
                   htmlFor="productAlterId"
                 >
@@ -247,8 +251,14 @@ const TallyConfiguration: React.FC<Props> = ({
                   onChange={(e) =>
                     onChangeVal('productAlterId', e?.target?.value)
                   }
-                  disabled={!config.isProductMaster}
-                  className={!config.isProductMaster ? 'disabled-field' : ''}
+                  disabled={
+                    !config?.isProductMaster || config?.isVoucherProductMaster
+                  }
+                  className={
+                    !config?.isProductMaster || config?.isVoucherProductMaster
+                      ? 'disabled-field'
+                      : ''
+                  }
                 />
               </div>
             </div>
@@ -257,17 +267,17 @@ const TallyConfiguration: React.FC<Props> = ({
               <div className="checkbox-container">
                 <label
                   className={`checkBoxSettings ${
-                    !config.isProductMaster ? 'disabled-field' : ''
+                    !config?.isProductMaster ? 'disabled-field' : ''
                   }`}
                 >
                   <input
                     className="checkBoxInput"
                     type="checkbox"
-                    checked={config.isVoucherProductMaster}
+                    checked={config?.isVoucherProductMaster}
                     onChange={(e) =>
                       onChangeVal('isVoucherProductMaster', e.target.checked)
                     }
-                    disabled={!config.isProductMaster}
+                    disabled={!config?.isProductMaster}
                   />
                   <span>Voucher Products Data</span>{' '}
                 </label>
@@ -277,14 +287,14 @@ const TallyConfiguration: React.FC<Props> = ({
                 <label
                   htmlFor="startDate"
                   className={`labelStartDate ${
-                    !config.isVoucherProductMaster ? 'disabled-field' : ''
+                    !config?.isVoucherProductMaster || voucherProductHideAlterId ? 'disabled-field' : ''
                   }`}
                 >
                   Start Date:
                 </label>
                 <div
                   className={
-                    !config.isVoucherProductMaster ? 'disabled-field' : ''
+                    !config?.isVoucherProductMaster || voucherProductHideAlterId ? 'disabled-field' : ''
                   }
                 >
                   <DatePicker
@@ -308,7 +318,7 @@ const TallyConfiguration: React.FC<Props> = ({
                 </div>
               </div>
 
-              {/* <div className="masterAlter">
+              <div className="masterAlter">
                 <label
                   className={`alterIds ${
                     !config.isVoucherProductMaster ? 'disabled-field' : ''
@@ -330,7 +340,7 @@ const TallyConfiguration: React.FC<Props> = ({
                     !config.isVoucherProductMaster ? 'disabled-field' : ''
                   }
                 />
-              </div> */}
+              </div>
             </div>
             <div
               className="line"
@@ -349,14 +359,16 @@ const TallyConfiguration: React.FC<Props> = ({
                       onChangeVal('isCustomerMaster', isChecked);
                     }}
                   />
-                  Customer Data
+                  Customer
                 </label>
               </div>
 
               <div className="startDateGap">
                 <label
                   className={`labelStartDate ${
-                    !config.isCustomerMaster || customerHideAlterId
+                    !config.isCustomerMaster ||
+                    customerHideAlterId ||
+                    config?.isVoucherCustomerMaster
                       ? 'disabled-field'
                       : ''
                   }`}
@@ -366,7 +378,9 @@ const TallyConfiguration: React.FC<Props> = ({
                 </label>
                 <div
                   className={
-                    !config.isCustomerMaster || customerHideAlterId
+                    !config.isCustomerMaster ||
+                    customerHideAlterId ||
+                    config?.isVoucherCustomerMaster
                       ? 'disabled-field'
                       : ''
                   }
@@ -414,8 +428,14 @@ const TallyConfiguration: React.FC<Props> = ({
                   onChange={(e) =>
                     onChangeVal('customerAlterId', e?.target?.value)
                   }
-                  disabled={!config.isCustomerMaster}
-                  className={!config.isCustomerMaster ? 'disabled-field' : ''}
+                  disabled={
+                    !config.isCustomerMaster || config?.isVoucherCustomerMaster
+                  }
+                  className={
+                    !config.isCustomerMaster || config?.isVoucherCustomerMaster
+                      ? 'disabled-field'
+                      : ''
+                  }
                 />
               </div>
             </div>
@@ -443,7 +463,7 @@ const TallyConfiguration: React.FC<Props> = ({
               <div className="startDateGap">
                 <label
                   className={`labelStartDate ${
-                    !config.isVoucherCustomerMaster ? 'disabled-field' : ''
+                    !config.isVoucherCustomerMaster || voucherCustomerHideAlterId ? 'disabled-field' : ''
                   }`}
                   htmlFor="startDate"
                 >
@@ -451,7 +471,7 @@ const TallyConfiguration: React.FC<Props> = ({
                 </label>
                 <div
                   className={
-                    !config.isVoucherCustomerMaster ? 'disabled-field' : ''
+                    !config.isVoucherCustomerMaster || voucherCustomerHideAlterId ? 'disabled-field' : ''
                   }
                 >
                   <DatePicker
@@ -477,7 +497,7 @@ const TallyConfiguration: React.FC<Props> = ({
                 </div>
               </div>
 
-              {/* <div className="masterAlter">
+              <div className="masterAlter">
                 <label
                   className={`alterIds ${
                     !config.isVoucherCustomerMaster ? 'disabled-field' : ''
@@ -499,7 +519,7 @@ const TallyConfiguration: React.FC<Props> = ({
                     !config.isVoucherCustomerMaster ? 'disabled-field' : ''
                   }
                 />
-              </div> */}
+              </div>
             </div>
             <div
               className="line"
@@ -740,7 +760,7 @@ const TallyConfiguration: React.FC<Props> = ({
       </div>
 
       <div className="tallySettingTopSectioon">
-        <h3 className="head">Export</h3>
+        <h3 className="head">Export data to Tally</h3>
         <div className="tallyDetails">
           <div className="form-group Export">
             <div className="salesOrder">

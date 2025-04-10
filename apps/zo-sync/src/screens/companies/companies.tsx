@@ -101,15 +101,6 @@ export const Companies: React.FC = () => {
                   {orderLoading ? 'Exporting...' : 'Export Orders'}
                 </button>
               </li>
-              {/* <li className="syncnow">
-                <button
-                  onClick={SyncOrder}
-                  disabled={Syncing}
-                >
-
-                  {Syncing ? 'Syncing in progress...' : 'Sync Order'}
-                </button>
-              </li> */}
 
               <span className="Refreshpipeline">|</span>
               <li className="refresh">
@@ -127,7 +118,7 @@ export const Companies: React.FC = () => {
 
       <div className="head_left">
         <p>
-          The following accounts are fetched from Tally. You can sync them to
+          The following companies are fetched from Tally. You can sync them to
           keep updated.
         </p>
       </div>

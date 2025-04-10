@@ -20,35 +20,41 @@ export const TallyAPIProductsCustomers = async ({
   workspaceId,
   config,
 }: TallyAPIProductsCustomersProps) => {
-  const { fromDate: productStartDate, toDate: productToDate } =
-    getTallyFinancialYearRange(config, 'PRODUCT');
-  const { fromDate: customerStartDate, toDate: customerToDate } =
-    getTallyFinancialYearRange(config, 'CUSTOMER');
-
   // @ts-ignore
   const preferences = await window.electron.getPreferences();
+  console.log('inside the tally root', preferences);
+  const { fromDate: productStartDate, toDate: productToDate } =
+    await getTallyFinancialYearRange(config, 'PRODUCT');
+  const { fromDate: customerStartDate, toDate: customerToDate } =
+    await getTallyFinancialYearRange(config, 'CUSTOMER');
+
   console.log('preferences: ', preferences);
   const PRODUCT_ALTERID = preferences?.PRODUCT_ALTERID?.[workspaceId];
   console.log('PRODUCT_ALTERID: ', PRODUCT_ALTERID);
   const CUSTOMER_ALTERID = preferences?.CUSTOMER_ALTERID?.[workspaceId];
   console.log('CUSTOMER_ALTERID: ', CUSTOMER_ALTERID);
 
-  if (config?.port) {
-    const hostname = config?.ipAddress
-      ? `http://${config.ipAddress}:${config.port}`
-      : `http://localhost:${config.port}`;
+  if (preferences?.settings?.port) {
+    console.log('config', preferences?.settings?.port);
+    console.log('config', preferences?.settings?.ipAddress);
+    const hostname = preferences?.settings?.ipAddress
+      ? `http://${preferences?.settings?.ipAddress}:${preferences?.settings?.port}`
+      : `http://localhost:${preferences?.settings?.port}`;
 
     let productCustomerResponses: any[] = [];
     let customersResponse = '';
     let customerGroupsResponse = '';
     let productsResponse = '';
 
-    if (preferences?.settings?.isCustomerMaster && !preferences?.settings?.isVoucherCustomerMaster) {
+    if (
+      preferences?.settings?.isCustomerMaster &&
+      !preferences?.settings?.isVoucherCustomerMaster
+    ) {
       console.log('iam in customer');
       const customerData = await TallyCustomerAPI({
         CUSTOMER_ALTERID,
         hostname,
-        workspaceId,
+        workspaceId : preferences?.userData?.workspaceId,
         fromDate: customerStartDate,
         toDate: customerToDate,
       });
@@ -63,12 +69,15 @@ export const TallyAPIProductsCustomers = async ({
       productCustomerResponses.push(customerGroupsResponse, customersResponse);
     }
 
-    if (preferences?.settings?.isProductMaster && !preferences?.settings?.isVoucherProductMaster) {
+    if (
+      preferences?.settings?.isProductMaster &&
+      !preferences?.settings?.isVoucherProductMaster
+    ) {
       console.log('iam in product');
       const productData = await TallyProductAPI({
         PRODUCT_ALTERID,
         hostname,
-        workspaceId,
+        workspaceId : preferences?.userData?.workspaceId,
         fromDate: productStartDate,
         toDate: productToDate,
       });
@@ -146,7 +155,10 @@ export const TallyAPIVouchers = async ({
   config,
   uploadVoucherDataCallback,
 }: TallyAPIVouchersProps) => {
-  const { fromDate, toDate } = getTallyFinancialYearRange(config, 'VOUCHER');
+  const { fromDate, toDate } = await getTallyFinancialYearRange(
+    config,
+    'VOUCHER'
+  );
   console.log('hi voucher');
 
   // @ts-ignore
@@ -155,20 +167,20 @@ export const TallyAPIVouchers = async ({
   const VOUCHERS_ALTERID = preferences?.VOUCHERS_ALTERID?.[workspaceId];
   console.log('VOUCHERS_ALTERID: ', VOUCHERS_ALTERID);
 
-  if (config?.port && preferences?.settings?.isSyncVoucher) {
+  if (preferences?.settings?.port && preferences?.settings?.isSyncVoucher) {
     console.log('iam in voucher');
-    const hostname = config?.ipAddress
-      ? `http://${config.ipAddress}:${config.port}`
-      : `http://localhost:${config.port}`;
+    const hostname = preferences?.settings?.ipAddress
+      ? `http://${preferences?.settings?.ipAddress}:${preferences?.settings?.port}`
+      : `http://localhost:${preferences?.settings?.port}`;
 
     const { voucherGroupsResponse, vouchersResponse } = await TallyVoucherAPI({
       VOUCHERS_ALTERID,
       hostname,
-      workspaceId,
+      workspaceId : preferences?.userData?.workspaceId,
       fromDate,
       toDate,
       uploadVoucherDataCallback,
-      voucherInterval: Number(config?.batchSize),
+      voucherInterval: Number(preferences?.settings?.batchSize),
     });
   }
 
@@ -193,7 +205,7 @@ export const TallyVouchersCustomersAPI = async ({
   config,
 }: TallyAPIVoucherCustomersProps) => {
   const { fromDate: voucherCustomerStartDate, toDate: voucherCustomerToDate } =
-    getTallyFinancialYearRange(config, 'VOUCHERCUSTOMERS');
+    await getTallyFinancialYearRange(config, 'VOUCHERCUSTOMERS');
 
   // @ts-ignore
   const preferences = await window.electron.getPreferences();
@@ -202,10 +214,13 @@ export const TallyVouchersCustomersAPI = async ({
     preferences?.VOUCHERS_CUSTOMERS_ALTERID?.[workspaceId];
   console.log('VOUCHERS_ALTERID: ', VOUCHERS_CUSTOMERS_ALTERID);
 
-  if (config?.port && preferences?.settings?.isVoucherCustomerMaster) {
-    const hostname = config?.ipAddress
-      ? `http://${config.ipAddress}:${config.port}`
-      : `http://localhost:${config.port}`;
+  if (
+    preferences?.settings?.port &&
+    preferences?.settings?.isVoucherCustomerMaster
+  ) {
+    const hostname = preferences?.settings?.ipAddress
+      ? `http://${preferences?.settings?.ipAddress}:${preferences?.settings?.port}`
+      : `http://localhost:${preferences?.settings?.port}`;
 
     let voucherCustomersResponse = '';
     let voucherCustomerGroupsResponse = '';
@@ -214,7 +229,7 @@ export const TallyVouchersCustomersAPI = async ({
     const voucherData = await TallyVoucherCustomersAPI({
       VOUCHERS_CUSTOMERS_ALTERID,
       hostname,
-      workspaceId,
+      workspaceId : preferences?.userData?.workspaceId,
       fromDate: voucherCustomerStartDate,
       toDate: voucherCustomerToDate,
     });
@@ -300,27 +315,27 @@ export const TallyAPIVouchersProducts = async ({
   config,
 }: TallyAPIVoucherProductsProps) => {
   const { fromDate: voucherProductStartDate, toDate: voucherProductToDate } =
-    getTallyFinancialYearRange(config, 'VOUCHERPRODUCTS');
+    await getTallyFinancialYearRange(config, 'VOUCHERPRODUCTS');
 
   // @ts-ignore
   const preferences = await window.electron.getPreferences();
   console.log('preferences: ', preferences);
-  const VOUCHER_PRODUCTS_ALTERID = preferences?.VOUCHER_PRODUCTS_ALTERID?.[workspaceId];
+  const VOUCHER_PRODUCTS_ALTERID =
+    preferences?.VOUCHER_PRODUCTS_ALTERID?.[workspaceId];
   console.log('VOUCHER_PRODUCTS_ALTERID: ', VOUCHER_PRODUCTS_ALTERID);
 
-  if (config?.port) {
-    const hostname = config?.ipAddress
-      ? `http://${config.ipAddress}:${config.port}`
-      : `http://localhost:${config.port}`;
+  if (preferences?.settings?.port) {
+    const hostname = preferences?.settings?.ipAddress
+      ? `http://${preferences?.settings?.ipAddress}:${preferences?.settings?.port}`
+      : `http://localhost:${preferences?.settings?.port}`;
 
     let voucherProductsResponse = '';
 
     if (preferences?.settings?.isVoucherProductMaster) {
-      console.log('iam in VoucherProduct');
       const response = await TallyAPIVoucherProducts({
         VOUCHER_PRODUCTS_ALTERID,
         hostname,
-        workspaceId,
+        workspaceId : preferences?.userData?.workspaceId,
         fromDate: voucherProductStartDate,
         toDate: voucherProductToDate,
       });
@@ -370,8 +385,7 @@ export const TallyAPIVouchersProducts = async ({
   return { voucherProductsData: null, validDataMapped: null };
 };
 
-
-const getTallyFinancialYearRange = (
+const getTallyFinancialYearRange = async (
   config: any,
   type:
     | 'VOUCHER'
@@ -380,9 +394,10 @@ const getTallyFinancialYearRange = (
     | 'VOUCHERCUSTOMERS'
     | 'VOUCHERPRODUCTS'
 ) => {
-  const today = new Date(),
-    currentYear = today.getFullYear();
-
+  const today = new Date();
+  const currentYear = today.getFullYear();
+  // @ts-ignore
+  const preferences = await window.electron.getPreferences();
   const parseDate = (dateStr: string) => {
     const year = Number(dateStr.substring(0, 4));
     const month = Number(dateStr.substring(4, 6)) - 1;
@@ -393,32 +408,32 @@ const getTallyFinancialYearRange = (
   let startDate;
 
   if (type === 'PRODUCT') {
-    startDate = config?.productStartDate
-      ? parseDate(config?.productStartDate)
+    startDate = preferences?.settings?.productStartDate
+      ? parseDate(preferences?.settings?.productStartDate)
       : today.getMonth() < 3
       ? new Date(currentYear - 1, 3, 1)
       : new Date(currentYear, 3, 1);
   } else if (type === 'CUSTOMER') {
-    startDate = config?.customerStartDate
-      ? parseDate(config?.customerStartDate)
+    startDate = preferences?.settings?.customerStartDate
+      ? parseDate(preferences?.settings?.customerStartDate)
       : today.getMonth() < 3
       ? new Date(currentYear - 1, 3, 1)
       : new Date(currentYear, 3, 1);
   } else if (type === 'VOUCHERCUSTOMERS') {
-    startDate = config?.voucherCustomerStartDate
-      ? parseDate(config?.voucherCustomerStartDate)
+    startDate = preferences?.settings?.voucherCustomerStartDate
+      ? parseDate(preferences?.settings?.voucherCustomerStartDate)
       : today.getMonth() < 3
       ? new Date(currentYear - 1, 3, 1)
       : new Date(currentYear, 3, 1);
   } else if (type === 'VOUCHERPRODUCTS') {
-    startDate = config?.voucherProductStartDate
-      ? parseDate(config?.voucherProductStartDate)
+    startDate = preferences?.settings?.voucherProductStartDate
+      ? parseDate(preferences?.settings?.voucherProductStartDate)
       : today.getMonth() < 3
       ? new Date(currentYear - 1, 3, 1)
       : new Date(currentYear, 3, 1);
   } else {
-    startDate = config?.voucherStartDate
-      ? parseDate(config?.voucherStartDate)
+    startDate = preferences?.settings?.voucherStartDate
+      ? parseDate(preferences?.settings?.voucherStartDate)
       : today.getMonth() < 3
       ? new Date(currentYear - 1, 3, 1)
       : new Date(currentYear, 3, 1);

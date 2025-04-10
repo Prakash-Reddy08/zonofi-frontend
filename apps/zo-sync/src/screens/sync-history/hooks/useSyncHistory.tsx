@@ -67,9 +67,6 @@ export const useSyncHistory = () => {
   const [listErpHistoryAPI, listErpHistoryAPIResponse] =
     useListErpUploadsMutation();
   const [isCalendarOpen, setIsCalendarOpen] = useState(false);
-  console.log('customerpcode',ErpSystemCode);
-  console.log('customCompanyCode',companyCode);
-
   const [appliedFilters, setAppliedFilters] = useState<{
     startDate: string;
     endDate: string;
@@ -167,29 +164,29 @@ export const useSyncHistory = () => {
     }
   };
 
-  useEffect(() => {
-    // @ts-ignore
-    if (window.electron) {
-      console.log('window.electron is available for custom sales order');
-      console.log('electron called ', Math.random());
+  // useEffect(() => {
+  //   // @ts-ignore
+  //   if (window.electron) {
+  //     console.log('window.electron is available for custom sales order');
+  //     console.log('electron called ', Math.random());
 
-      // @ts-ignore
-      window.electron.removeSyncDataListenerCustomSalesOrder();
+  //     // @ts-ignore
+  //     window.electron.removeSyncDataListenerCustomSalesOrder();
 
-      // @ts-ignore
-      window.electron.onCustomSalesOrderSync(SyncOrderCustom);
-    } else {
-      console.error('window.electron is not available for custom sales order!');
-    }
+  //     // @ts-ignore
+  //     window.electron.onCustomSalesOrderSync(SyncOrderCustom);
+  //   } else {
+  //     console.error('window.electron is not available for custom sales order!');
+  //   }
 
-    return () => {
-      // @ts-ignore
-      if (window.electron) {
-        // @ts-ignore
-        window.electron.removeSyncDataListenerCustomSalesOrder();
-      }
-    };
-  }, []);
+  //   return () => {
+  //     // @ts-ignore
+  //     if (window.electron) {
+  //       // @ts-ignore
+  //       window.electron.removeSyncDataListenerCustomSalesOrder();
+  //     }
+  //   };
+  // }, []);
 
   const columns = {
     headerLabels: [
@@ -203,6 +200,7 @@ export const useSyncHistory = () => {
       'Customers',
       'Ledgers',
       'Invoices',
+      'PriceList',
       'Failed',
       'Not Processed',
       'Status',
@@ -278,6 +276,7 @@ export const useSyncHistory = () => {
         const productStats = item?.entityTypeStats?.PRODUCT_MASTER;
         const ledgerStats = item?.entityTypeStats?.LEDGER_DETAILS;
         const invoiceStats = item?.entityTypeStats?.INVOICE_INBOUND;
+        const priceListStats = item?.entityTypeStats?.PRICE_LIST;
         const failed = item?.failedRecords ?? '-';
         const isNew = index === 0;
 
@@ -313,6 +312,9 @@ export const useSyncHistory = () => {
             : '-',
           invoices: invoiceStats
             ? `${invoiceStats.processedRecords}/${invoiceStats.totalRecords}`
+            : '-',
+          priceList: priceListStats
+            ? `${priceListStats.processedRecords}/${priceListStats.totalRecords}`
             : '-',
           failed,
           notProcessed:
@@ -378,27 +380,27 @@ export const useSyncHistory = () => {
     ]);
   };
 
-  useEffect(() => {
-    // @ts-ignore
-    if (window.electron) {
-      console.log('window.electron is available');
-      console.log('electron called ', Math.random());
-      // @ts-ignore
-      window.electron.removeSyncDataListenerSyncNow();
-      // @ts-ignore
-      window.electron.onSyncNow(syncNow);
-    } else {
-      console.error('window.electron is not available!');
-    }
+  // useEffect(() => {
+  //   // @ts-ignore
+  //   if (window.electron) {
+  //     console.log('window.electron is available');
+  //     console.log('electron called ', Math.random());
+  //     // @ts-ignore
+  //     window.electron.removeSyncDataListenerSyncNow();
+  //     // @ts-ignore
+  //     window.electron.onSyncNow(syncNow);
+  //   } else {
+  //     console.error('window.electron is not available!');
+  //   }
 
-    return () => {
-      // @ts-ignore
-      if (window.electron) {
-        // @ts-ignore
-        window.electron.removeSyncDataListenerSyncNow();
-      }
-    };
-  }, []);
+  //   return () => {
+  //     // @ts-ignore
+  //     if (window.electron) {
+  //       // @ts-ignore
+  //       window.electron.removeSyncDataListenerSyncNow();
+  //     }
+  //   };
+  // }, []);
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
@@ -451,26 +453,28 @@ export const useSyncHistory = () => {
         );
         return;
       }
-  
+      // @ts-ignore
+      const configPref = await window.electron?.getPreferences();
+
       console.log('Starting order synchronization...');
-      const salesOrderDate = config.salesOrderDate;
-      const epochTime = new Date(salesOrderDate).getTime() / 1000;
-      console.log('epochDate', epochTime);
-  
+      const latestAuditLogDate = configPref?.settings?.latestAuditLogDate;
+      const salesOrderDate = configPref?.settings?.salesOrderDate;
+      const epochTime = latestAuditLogDate || salesOrderDate;
+
       const response: any = await salesOrderApi({
         params: {
           sellerWorkspaceId: SellerworkspaceId,
           timestamp: epochTime,
         },
       }).unwrap();
-  
+
       const auditTimestamps = response.map(
         (order: any) => Number(order?.auditLogData?.auditLogTimestamp) || 0
       );
-  
+
       const latestTimestamp = Math.max(...auditTimestamps);
       console.log('Latest Audit Log Date:', latestTimestamp);
-  
+
       // @ts-ignore
       window.electron?.getPreferences()?.then((pref) => {
         // @ts-ignore
@@ -482,54 +486,55 @@ export const useSyncHistory = () => {
           },
         });
       });
-  
+
       console.log('Sales order data received:', response);
-  
+
       if (
         Array.isArray(response) &&
         response.length &&
         selectedErpType === 'CUSTOM'
       ) {
-        const formattedData = response.flatMap((order: any) =>
-          order.lines?.map((line: any) => ({
-            OrderNumber: order?.refOrderNumber || '',
-            poNumber: order?.poNumber || '',
-            OrderDate: order?.date || '',
-            Status: order?.state || '',
-            SKUCode: line?.sku || '',
-            OrderSavings: line?.discount || '',
-            GSTAmount: line?.proratedLineTax || '',
-            ProductTitle: line?.name || '',
-            Price: line?.listPrice || '',
-            OrderedQTY: line?.quantity || '',
-            OrderedAMT: line?.proratedLinePriceWithTax || '',
-            cfaName: order?.cfaCode || '',
-            CustomerName: order?.customerFirmName || '',
-            customerCode: order?.customerCode || '',
-            SKUcount: '1',
-            NetOrderValue: order?.subTotalWithTax || '',
-          })) || []
+        const formattedData = response.flatMap(
+          (order: any) =>
+            order.lines?.map((line: any) => ({
+              OrderNumber: order?.refOrderNumber || '',
+              poNumber: order?.poNumber || '',
+              OrderDate: order?.date || '',
+              Status: order?.state || '',
+              SKUCode: line?.sku || '',
+              OrderSavings: line?.discount || '',
+              GSTAmount: line?.proratedLineTax || '',
+              ProductTitle: line?.name || '',
+              Price: line?.listPrice || '',
+              OrderedQTY: line?.quantity || '',
+              OrderedAMT: line?.proratedLinePriceWithTax || '',
+              cfaName: order?.cfaCode || '',
+              CustomerName: order?.customerFirmName || '',
+              customerCode: order?.customerCode || '',
+              SKUcount: '1',
+              NetOrderValue: order?.subTotalWithTax || '',
+            })) || []
         );
-  
+
         console.log('Formatted Data for Excel:', formattedData);
-  
+
         // @ts-ignore
         const { success, filePath } = await window.electron.saveSalesOrdersCSV(
           formattedData
         );
-  
+
         const updatedResponse = response.map((order: any) => ({
           ...order,
           syncType: isManual ? 'Manual' : 'Automatic',
           ...(isManual && { status: 'Successful' }),
         }));
-  
+
         // @ts-ignore
         await window.electron.saveSalesOrdersJson({
           syncType: 'Custom',
           orders: updatedResponse,
         });
-  
+
         if (success) {
           toast.success(`Excel file successfully saved at: ${filePath}`);
         } else {
@@ -543,8 +548,6 @@ export const useSyncHistory = () => {
       console.error('Error in SyncOrderCustom:', error);
     }
   };
-  
-  
 
   const handleCheckConfiguration = async (): Promise<string[]> => {
     setIsLoading(true);

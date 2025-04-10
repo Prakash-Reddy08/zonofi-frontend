@@ -251,8 +251,8 @@ export const Invoices: React.FC = () => {
       .then((response: any) => {
         const options =
           response?.records?.map((record: any) => ({
-            id: record.id,
-            createdAt: record.createdAt,
+            id: record?.id,
+            fileName: record?.fileName,
           })) || [];
         setDropdownOptions(options);
       })
@@ -421,6 +421,7 @@ export const Invoices: React.FC = () => {
           <div className="left">
             <p>{filteredInvoiceRecords.length} Invoices Found</p>
           </div>
+          <div className='invoice-head-right-section'>
           <div className="filter">
             <Popup
               ref={popupRef}
@@ -496,9 +497,7 @@ export const Invoices: React.FC = () => {
               ) : dropdownOptions.length > 0 ? (
                 dropdownOptions.map((option, index) => (
                   <option key={index} value={option.id}>
-                    {`ID: ${option.id} | Created At: ${new Date(
-                      option.createdAt
-                    ).toLocaleString()}`}
+                    {`${option.fileName}`}
                   </option>
                 ))
               ) : (
@@ -511,6 +510,7 @@ export const Invoices: React.FC = () => {
             totalPages={totalPages}
             onPageChange={(page) => setCurrentPage(page)}
           />
+        </div>
         </div>
         <div className="invoice_list">
           <table>

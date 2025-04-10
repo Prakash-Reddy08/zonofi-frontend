@@ -199,8 +199,8 @@ export const Products = () => {
       .then((response: any) => {
         if (response?.records?.length > 0) {
           const options = response.records.map((record: any) => ({
-            id: record.id,
-            createdAt: new Date(record.createdAt).toLocaleString(),
+            id: record?.id,
+            fileName: record?.fileName,
           }));
           setDropdownOptions(options);
         } else {
@@ -373,6 +373,7 @@ export const Products = () => {
           <div className="left">
             <p>{filteredProductRecords.length} Products Found</p>
           </div>
+          <div className="product-head-right-section">
           <div className="filter">
             <Popup
               ref={popupRef}
@@ -446,7 +447,7 @@ export const Products = () => {
               {dropdownOptions.length > 0 ? (
                 dropdownOptions.map((option, index) => (
                   <option key={index} value={option.id}>
-                    {`ID: ${option.id} | Created At: ${option.createdAt}`}
+                    {`${option.fileName}`}
                   </option>
                 ))
               ) : (
@@ -459,6 +460,7 @@ export const Products = () => {
             totalPages={totalPages}
             onPageChange={(page) => setCurrentPage(page)}
           />
+        </div>
         </div>
         <div className="product_list">
           <table>

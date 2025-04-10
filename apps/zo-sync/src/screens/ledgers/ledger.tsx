@@ -191,8 +191,8 @@ export const Ledger: React.FC = () => {
       .then((response: any) => {
         const options =
           response?.records?.map((record: any) => ({
-            id: record.id,
-            createdAt: record.createdAt,
+            id: record?.id,
+            fileName: record?.fileName,
           })) || [];
         setDropdownOptions(options);
       })
@@ -360,6 +360,7 @@ export const Ledger: React.FC = () => {
           <div className="left">
             <p>{filteredLedgerRecords.length} Ledgers Found</p>
           </div>
+          <div className="ledger-head-right-section">
           <div className="filter">
             <Popup
               ref={popupRef}
@@ -435,9 +436,7 @@ export const Ledger: React.FC = () => {
               ) : dropdownOptions.length > 0 ? (
                 dropdownOptions.map((option, index) => (
                   <option key={index} value={option.id}>
-                    {`ID: ${option.id} | Created At: ${new Date(
-                      option.createdAt
-                    ).toLocaleString()}`}
+                    {`${option.fileName}`}
                   </option>
                 ))
               ) : (
@@ -450,6 +449,7 @@ export const Ledger: React.FC = () => {
             totalPages={totalPages}
             onPageChange={(page) => setCurrentPage(page)}
           />
+        </div>
         </div>
 
         <div className="ledger_list">

@@ -28,8 +28,8 @@ import { toast } from 'react-toastify';
 import moment from 'moment-timezone';
 
 export const useCompanies = () => {
-  const [erpFileUploadAPI, reserpFileUploadAPI] = useErpFileUploadMutation();
-  const [salesOrderApi, resSalesOrder] = useGetSalesOrdersMutation();
+  const [erpFileUploadAPI] = useErpFileUploadMutation();
+  const [salesOrderApi] = useGetSalesOrdersMutation();
   const [companiesList, setCompaniesList] = useState<any[]>([]);
   const [loading, setLoading] = useState(false);
   const [orderLoading, setOrderLoading] = useState(false);
@@ -41,8 +41,6 @@ export const useCompanies = () => {
   const [isOnline, setIsOnline] = useState(navigator.onLine);
   const config = useAppSelector(getSettingsPreference);
   const companyCode = useAppSelector(getWorkspace)?.code;
-  console.log('companyCodeusecompanies', companyCode);
-  console.log('usecompaniesworkspace', workspace);
   const [Syncing, setIsSyncing] = useState(false);
   const [Refreshing, setRefreshing] = useState(false);
   const [showSyncConfirmation, setShowSyncConfirmation] = useState({
@@ -57,56 +55,6 @@ export const useCompanies = () => {
     null
   );
   const navigate = useNavigate();
-
-  useEffect(() => {
-    // @ts-ignore
-    if (window.electron) {
-      console.log('window.electron is available');
-      console.log('electron called ', Math.random());
-      // @ts-ignore
-      window.electron.onSyncData(SyncData);
-      console.log(
-        'IST Time:',
-        new Date().toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' })
-      );
-    } else {
-      console.error('window.electron is not available!');
-    }
-
-    return () => {
-      // @ts-ignore
-      if (window.electron) {
-        // @ts-ignore
-        window.electron.removeSyncDataListener();
-      }
-    };
-  }, []);
-
-  useEffect(() => {
-    // @ts-ignore
-    if (window.electron) {
-      console.log('window.electron is available for tally sales order');
-      console.log('electron called ', Math.random());
-      // @ts-ignore
-      window.electron.removeSyncDataListenerTallySalesOrder();
-      // @ts-ignore
-      window.electron.onTallySalesOrderSync(SyncOrder);
-      console.log(
-        'IST Time:',
-        new Date().toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' })
-      );
-    } else {
-      console.error('window.electron is not available for tally sales order!');
-    }
-
-    return () => {
-      // @ts-ignore
-      if (window.electron) {
-        // @ts-ignore
-        window.electron.removeSyncDataListenerTallySalesOrder();
-      }
-    };
-  }, []);
 
   useEffect(() => {
     const updateOnlineStatus = () => {
@@ -201,6 +149,15 @@ export const useCompanies = () => {
         // @ts-ignore
         const pref = await window.electron?.getPreferences();
 
+        // @ts-ignore
+        await window.electron?.setPreferences({
+          ...pref,
+          settings: {
+            ...pref?.settings,
+            IS_TALLY_CONNECTED: true,
+          },
+        });
+
         if (!pref?.settings?.companyGuid) {
           console.log(
             'Saving company GUID for the first time:',
@@ -227,6 +184,16 @@ export const useCompanies = () => {
 
         setCompaniesList(updatedCompanies);
       } catch (error) {
+        // @ts-ignore
+        const pref = await window.electron?.getPreferences();
+        // @ts-ignore
+        await window.electron?.setPreferences({
+          ...pref,
+          settings: {
+            ...pref?.settings,
+            IS_TALLY_CONNECTED: false,
+          },
+        });
         console.error('Error fetching companies:', error);
       } finally {
         setLoading(false);
@@ -328,9 +295,31 @@ export const useCompanies = () => {
           return company;
         });
 
+        // @ts-ignore
+        const pref = await window.electron?.getPreferences();
+
+        // @ts-ignore
+        await window.electron?.setPreferences({
+          ...pref,
+          settings: {
+            ...pref?.settings,
+            IS_TALLY_CONNECTED: true,
+          },
+        });
+
         setCompaniesList(updatedCompanies);
         setRefreshing(false);
       } catch (error) {
+        // @ts-ignore
+        const pref = await window.electron?.getPreferences();
+        // @ts-ignore
+        await window.electron?.setPreferences({
+          ...pref,
+          settings: {
+            ...pref?.settings,
+            IS_TALLY_CONNECTED: false,
+          },
+        });
         console.error('Error fetching companies:', error);
       } finally {
         setLoading(false);
@@ -341,6 +330,13 @@ export const useCompanies = () => {
 
   const SyncOrder = async (isManual = false): Promise<void> => {
     try {
+      if (!config.isSalesOrder) {
+        toast.warning(
+          'Please select a sales order to export data on the settings!',
+          { position: 'top-right' }
+        );
+        return;
+      }
       // Fetch active company GUID
       // @ts-ignore
       const activeCompaniesResponse = await window.electron.getActiveCompanies({
@@ -374,22 +370,18 @@ export const useCompanies = () => {
         pref?.settings?.companyGuid !== activeCompanyGUID;
 
       if (isDifferentCompany) {
-        if (config?.syncType === 'Manual Sync') {
+        console.log('isManual', isManual);
+        if (isManual || config?.syncType === 'Manual Sync') {
           setActiveCompanyGUID(activeCompanyGUID);
           setActiveCompanyName(activeCompanyName);
-          setShowSyncConfirmation({ open: true, type: 'order' });
+          setShowSyncConfirmation({ open: true, type: 'importData' });
         } else if (config?.syncType === 'Automatic Sync') {
-          toast.error('Sync not possible. Different company.');
+          console.log('activeCompanyName', activeCompanyName);
+          // @ts-ignore
+          await window.electron?.logCompany(activeCompanyName);
+          // toast.error('Sync not possible. Different company.');
           setIsSyncing(false);
         }
-        return;
-      }
-
-      if (!config.isSalesOrder) {
-        toast.warning(
-          'Please select a sales order to export data on the settings!',
-          { position: 'top-right' }
-        );
         return;
       }
 
@@ -569,13 +561,13 @@ export const useCompanies = () => {
         pref?.settings?.companyGuid !== activeCompanyGUID;
 
       if (isDifferentCompany) {
-        console.log('isManual',isManual);
+        console.log('isManual', isManual);
         if (isManual || config?.syncType === 'Manual Sync') {
           setActiveCompanyGUID(activeCompanyGUID);
           setActiveCompanyName(activeCompanyName);
           setShowSyncConfirmation({ open: true, type: 'importData' });
         } else if (config?.syncType === 'Automatic Sync') {
-          console.log('activeCompanyName',activeCompanyName);
+          console.log('activeCompanyName', activeCompanyName);
           // @ts-ignore
           await window.electron?.logCompany(activeCompanyName);
           // toast.error('Sync not possible. Different company.');

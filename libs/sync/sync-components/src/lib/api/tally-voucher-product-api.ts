@@ -1,5 +1,6 @@
 import { toast } from 'react-toastify';
 import {
+  getTallyVoucherProducts,
   getTallyVoucherProductsWithAlterId,
   getTallyVoucherProductsWithDateRange,
 } from '../helpers/tally-voucher-product-payload';
@@ -25,17 +26,15 @@ export const TallyAPIVoucherProducts = async ({
 
   console.log(
     'Request Payload voucherProducts(Stock Items): ',
-    getTallyVoucherProductsWithDateRange(newFromDate)
+    getTallyVoucherProducts(newFromDate,VOUCHER_PRODUCTS_ALTERID)
   );
 
   //@ts-ignore
   voucherProductsResponse = await window.electron.getVoucherStockItems({
     hostname,
-    xmlReqData: getTallyVoucherProductsWithDateRange(newFromDate),
+    xmlReqData: getTallyVoucherProducts(newFromDate,VOUCHER_PRODUCTS_ALTERID),
     workspaceId,
   });
-
-  // console.log('voucherProductsResponse: ', voucherProductsResponse);
 
   return { voucherProductsResponse };
 };

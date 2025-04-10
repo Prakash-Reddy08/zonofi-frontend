@@ -331,6 +331,10 @@ const CustomConfiguration: React.FC<Props> = ({
                               'YYYY-MM-DD HH:mm:ss.SSS'
                             )
                           : latestAuditLogDate
+                          ? moment(latestAuditLogDate).format(
+                              'YYYY-MM-DD HH:mm:ss.SSS'
+                            )
+                          : ''
                       }
                     />
                   }
