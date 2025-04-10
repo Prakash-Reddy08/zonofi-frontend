@@ -258,6 +258,8 @@ export interface BulkImportDataRecord {
   }[];
   priceListCode: string;
   tag?: string;
+  totalOrderValue?: number;
+  order_date?: string;
 }
 
 export interface ERPMappingSuggested {
@@ -300,6 +302,10 @@ export interface BulkImportListRequest {
   companyCode: string;
   pageNo: number;
   pageSize: number;
+  body?: {
+    entity?: string;
+    includeCustomerCount?: boolean;
+  };
 }
 
 export interface BulkImportListResponse {

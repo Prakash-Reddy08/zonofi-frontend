@@ -2,6 +2,7 @@ import {
   ChatActionType,
   ImageFileExtentions,
   isWeb,
+  MessageActionValue,
   MessageEnvelope,
   MessageType,
 } from '@zonofi/common';
@@ -22,7 +23,7 @@ import { isOwnMessage } from '../functions';
 import { MessageActionsData } from '../components';
 import Clipboard from '@react-native-clipboard/clipboard';
 import { useParseFile } from './parse-file';
-import { MessageTagKeyProps } from './get-message-data';
+import { MessageTagData } from '../types';
 import { isArray } from 'lodash';
 
 const handleCopy = async (text: string) => {
@@ -65,6 +66,24 @@ export const EMOJI_LIST = isWeb()
   ? ['1f44d', '2764-fe0f', '1f602', '1f632']
   : ['1f44d', '2764-fe0f', '1f606', '1f62e', '1f632', '1f62f'];
 
+const getLatestTagForMessage = (
+  tags: MessageActionValue
+): MessageTagData | undefined => {
+  const latestTag = Object.entries(tags)
+    .map(([key, action]) => ({
+      key,
+      timetoken: action[0]?.actionTimetoken || 0,
+    }))
+    .sort((a, b) => Number(b.timetoken) - Number(a.timetoken))[0]?.key;
+  if (!latestTag) return undefined;
+  try {
+    return JSON.parse(latestTag) as MessageTagData;
+  } catch (error) {
+    console.log('Error parsing tag: ', error);
+    return { tag: 'business', sub_tag: 'unknown' };
+  }
+};
+
 export const useGetMessageActionsMap = (envelope: MessageEnvelope) => {
   const {
     message,
@@ -93,6 +112,7 @@ export const useGetMessageActionsMap = (envelope: MessageEnvelope) => {
   ).shift() as string;
   const msgThreads = Object.values(actions?.['thread'] || {});
   const hasThread = msgThreads.length > 0;
+  const tags = actions?.['tags'] || {};
 
   const { onParseFile, fileParseLoading } = useParseFile(
     sellerWorkspaceId || workspaceId
@@ -116,27 +136,10 @@ export const useGetMessageActionsMap = (envelope: MessageEnvelope) => {
     });
   };
 
-  let messageTag: MessageTagKeyProps | undefined;
-  if (actions?.['tags']) {
-    // Get all tags with their timetokens
-    const tagEntries = Object.entries(actions?.['tags']).map(
-      ([key, action]) => ({
-        key,
-        timetoken: action[0]?.actionTimetoken || 0,
-      })
-    );
-    // Sort by timetoken in descending order and get the latest tag
-    const latestTag = tagEntries.sort(
-      (a, b) => Number(b.timetoken) - Number(a.timetoken)
-    )[0];
-
-    if (latestTag) {
-      messageTag = JSON.parse(latestTag.key) as MessageTagKeyProps;
-    }
-  }
-
+  const messageTag = getLatestTagForMessage(tags);
   const hasTags =
-    messageTag?.tag !== 'personal' || messageTag?.sub_tag !== 'null';
+    messageTag &&
+    (messageTag?.tag !== 'personal' || messageTag?.sub_tag !== 'null');
 
   const msgActions: MessageActionsData = {
     reply: {
@@ -162,18 +165,40 @@ export const useGetMessageActionsMap = (envelope: MessageEnvelope) => {
       onPress: () =>
         dispatch(updateSelectedMessage({ action: 'forward', envelope })),
     },
+    addTag: {
+      title: 'Add Tag',
+      icon: 'Tag',
+      condition: !messageTag && !isOwn && !isWeb(),
+      onPress: () => {
+        if (isWeb()) {
+          dispatch(
+            updateChatActionDrawer({
+              open: true,
+              type: ChatActionType.TAG_MANAGEMENT,
+              msgEnvolope: envelope,
+            })
+          );
+        } else {
+          dispatch(updateSelectedMessage({ action: 'modify_tags', envelope }));
+        }
+      },
+    },
     modifyTag: {
       title: 'Modify Tags',
       icon: 'Tag',
       condition: hasTags && !isOwn,
       onPress: () => {
-        dispatch(
-          updateChatActionDrawer({
-            open: true,
-            type: ChatActionType.TAG_MANAGEMENT,
-            msgEnvolope: envelope,
-          })
-        );
+        if (isWeb()) {
+          dispatch(
+            updateChatActionDrawer({
+              open: true,
+              type: ChatActionType.TAG_MANAGEMENT,
+              msgEnvolope: envelope,
+            })
+          );
+        } else {
+          dispatch(updateSelectedMessage({ action: 'modify_tags', envelope }));
+        }
       },
     },
     issue: {
@@ -190,7 +215,8 @@ export const useGetMessageActionsMap = (envelope: MessageEnvelope) => {
     copy: {
       title: 'Copy',
       icon: 'Copy',
-      condition: (editedText || text)?.length !== 0,
+      condition:
+        Boolean(editedText || text) && (editedText || text)?.length !== 0,
       onPress: () =>
         handleCopy(editedText || text || '').then(() => {
           showToastMessage({

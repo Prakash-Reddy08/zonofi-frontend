@@ -20,7 +20,6 @@ import {
 } from '@zonofi/seller-rtk-store';
 import {
   AddProductToOrderModalType,
-  ErrorBoundary,
   ListShimmerLoader,
   MoreOptionTootlip,
   OrderDetailSummaryCard,

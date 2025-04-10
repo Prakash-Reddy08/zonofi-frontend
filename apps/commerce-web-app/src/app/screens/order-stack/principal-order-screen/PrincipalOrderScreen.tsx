@@ -40,6 +40,8 @@ import {
   getSelectedFilterIds,
   ListInputItemOptions,
   useListErpUploadsMutation,
+  useLazyGetBulkImportsListQuery,
+  getWorkspace,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import {
@@ -79,11 +81,14 @@ export const PrincipalOrderScreen: React.FC = () => {
   const location = useLocation();
   const searchTerm = useAppSelector(getSearchKey);
   const searchActive = useAppSelector(getSearchActive);
-
+  const workspaceDetails = useAppSelector(getWorkspace);
+  const companyCode = workspaceDetails?.code;
   const [fetch, response] = useListOrdersMutation();
   const [fetchSearch, responseSearch] = useListOrdersMutation();
-  const [listErpUploadsAPI, listErpUploadsAPIResponse] =
-    useListErpUploadsMutation();
+  //   const [listErpUploadsAPI, listErpUploadsAPIResponse] =
+  //       useListErpUploadsMutation();
+  const [getBulkImports, importsResponse] = useLazyGetBulkImportsListQuery();
+
   const [filteredData, setFilteredData] = useState<PoFile[] | OrderData[]>([]);
   const [fetchOrderFilters] = useOrdersFiltersMutation();
 
@@ -119,7 +124,7 @@ export const PrincipalOrderScreen: React.FC = () => {
 
   const startDate = moment(defaultInitialDates.startDate).format().toString();
   const endDate = moment(defaultInitialDates.endDate).format().toString();
-
+  console.log('pageState', location?.state);
   const handleNavigateOrder = (
     orderId: number,
     customerId?: string,
@@ -346,13 +351,11 @@ export const PrincipalOrderScreen: React.FC = () => {
     }
   };
 
-  const getErpUploads = () => {
-    listErpUploadsAPI({
-      workspaceId: selectedPrincipal.sellerId,
-      params: {
-        pageNo: pageNo,
-        pageSize: pageSize,
-      },
+  const getBulkUploads = () => {
+    getBulkImports({
+      companyCode: companyCode,
+      pageNo: pageNo,
+      pageSize: pageSize,
       body: {
         entity: 'CART_INBOUND',
         includeCustomerCount: true,
@@ -450,7 +453,7 @@ export const PrincipalOrderScreen: React.FC = () => {
       getDraftOrders();
       // fetchPoList();
     } else if (selectedTab === 3) {
-      getErpUploads();
+      getBulkUploads();
     }
   }, [
     selectedTab,
@@ -563,6 +566,19 @@ export const PrincipalOrderScreen: React.FC = () => {
   const isUserPermittedToCreateOrder = useGetIsUserPermitted(
     CUSTOMER_COMMERCE_APP_ROUTES.MANUAL_ORDER.permissions
   );
+  const ReloadBtn = () => {
+    return (
+      <div className="erp-refresh-btn">
+        <span
+          style={theme.fontConfig.semiBold}
+          className="erp-refresh-text"
+          onClick={getBulkUploads}
+        >
+          Refresh
+        </span>
+      </div>
+    );
+  };
 
   return (
     <View style={{ padding: 8, paddingTop: 0, height: '100%' }}>
@@ -666,6 +682,7 @@ export const PrincipalOrderScreen: React.FC = () => {
             extraJSXElements={
               isUserPermittedToCreateOrder
                 ? [
+                    ...(selectedTab === 3 ? [<ReloadBtn />] : []),
                     <CreateOrderDropdown
                       setHandleCheckBox={setHandleCheckBox}
                       showCheckbox={handleCheckBox}
@@ -677,9 +694,13 @@ export const PrincipalOrderScreen: React.FC = () => {
           {selectedTab !== 3 && <AppliedSmartFilterView />}
         </View>
         <View style={{ zIndex: -1, flex: 1 }}>
-          {response?.isLoading || listErpUploadsAPIResponse?.isLoading ? (
+          {response?.isLoading || importsResponse?.isFetching ? (
             <TableSkeleton columnCount={5} />
-          ) : !_.isEmpty(response?.data?.order) ? (
+          ) : (
+              selectedTab === 3
+                ? !_.isEmpty(importsResponse?.data?.records)
+                : !_.isEmpty(response?.data?.order)
+            ) ? (
             <OrdersList
               data={response?.data?.order}
               setSortBy={setSortBy}
@@ -693,8 +714,8 @@ export const PrincipalOrderScreen: React.FC = () => {
                 onNavigate(poFileId, customerId, id, importSource);
               }}
               selectedTab={selectedTab}
-              listErpOrdersData={listErpUploadsAPIResponse?.data}
               handleCheckBox={handleCheckBox}
+              bulkImportsResponse={importsResponse?.data}
             />
           ) : (
             <EmptyView
