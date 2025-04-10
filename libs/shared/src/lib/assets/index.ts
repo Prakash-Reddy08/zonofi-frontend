@@ -67,6 +67,7 @@ import SmallDeleteIcon from './svgs/small-delete-icon.svg';
 import CreateIcon from './svgs/createIcon.svg';
 import WarningIcon from './svgs/warning.svg';
 import { ReactComponent as CloseIcon } from './svgs/closeIcon.svg';
+import { ReactComponent as CloseRedIcon } from './svgs/closeRed.svg';
 import CloseIconOutline from './svgs/cross-icon.svg';
 import CopyIcon from './svgs/copy.svg';
 import Verified from './svgs/verified.svg';
@@ -147,6 +148,7 @@ import UnLockNewIcon from './svgs/UnlockIcon_new.svg';
 import WhatsAppDisableIcon from './svgs/WhatsApp_disabled.svg';
 import InviteIcon from './svgs/Invite.svg';
 import ReInviteIcon from './svgs/Re_Invite.svg';
+import InviteSentIcon from './svgs/Clock.svg';
 
 import ArrowRight from './svgs/arrow-right.svg';
 import ArrowLeft from './svgs/arrow-left.svg';
@@ -430,6 +432,21 @@ import { ReactComponent as ReplyComp } from './svgs/Reply.svg';
 import { ReactComponent as ListViewComp } from './svgs/list_view.svg';
 import { ReactComponent as DragHandleComp } from './svgs/drag-handle.svg';
 import SignUpBg from './pngs/sign-up-bg.png';
+import UploadOrder from './pngs/upload-order.png';
+import UploadFileBlack from './svgs/upload-file-black.svg';
+import RefreshIcon from './svgs/Refresh.svg';
+import PaperPinBlack from './svgs/paper-pin-black.svg';
+import { ReactComponent as FilterIcon } from './svgs/filter.svg';
+import CloseIconNew from './svgs/closeIconNew.svg';
+import DiscountIconNew from './pngs/discount-icon.png';
+import FreeImage from './pngs/free_image.png';
+import FreeBadgeLottie from './lotties/free_badge_lottie.json';
+import OfferDiscountLottie from './lotties/offer_discount_lottie.json';
+
+export const SHARED_LOTTIES = {
+  FreeBadgeLottie,
+  OfferDiscountLottie,
+};
 
 export const SHARED_PNGS = {
   DefaultSize: DefaultSize,
@@ -451,6 +468,9 @@ export const SHARED_PNGS = {
   CampaignDefaultTemplateVideo,
   CampaignDefaultTemplateVideoDefault,
   SignUpBg,
+  UploadOrder,
+  DiscountIconNew,
+  FreeImage,
 };
 
 export const SHARED_SVGS = {
@@ -631,6 +651,7 @@ export const SHARED_SVGS = {
   CreateIcon: CreateIcon,
   WarningIcon,
   CloseIcon,
+  CloseRedIcon,
   CloseBlueIcon,
   CloseWhiteIcon,
   CopyIcon,
@@ -726,6 +747,7 @@ export const SHARED_SVGS = {
   UnLockNewIcon,
   InviteIcon,
   ReInviteIcon,
+  InviteSentIcon,
   WhatsAppDisableIcon,
   ArrowRight,
   ArrowLeft,
@@ -859,4 +881,9 @@ export const SHARED_SVGS = {
   UploadBlueIcon,
   AddIcon,
   languageIcon,
+  UploadFileBlack,
+  RefreshIcon,
+  PaperPinBlack,
+  FilterIcon,
+  CloseIconNew,
 };

@@ -11,6 +11,7 @@ import {
   Divider,
   ACTUAL_WIDTH,
   ACTUAL_HEIGHT,
+  ScreenWrapper,
 } from '@zonofi/zono-app';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import {
@@ -85,11 +86,8 @@ export const DispatchDetailsScreen: React.FC<
   );
 
   return (
-    <View
-      style={[
-        globalStyles.flex1,
-        { backgroundColor: colors['lightTheme'].background },
-      ]}
+    <ScreenWrapper
+      containerStyle={[{ backgroundColor: colors['lightTheme'].background }]}
     >
       <TopHeader
         headerText="Dispatch Note"
@@ -126,7 +124,7 @@ export const DispatchDetailsScreen: React.FC<
           )}
         </ScrollView>
       )}
-    </View>
+    </ScreenWrapper>
   );
 };
 

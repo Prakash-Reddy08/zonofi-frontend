@@ -11,6 +11,7 @@ import {
 } from '@zonofi/sync-store';
 import Popup from 'reactjs-popup';
 import Pagination from '../pagination/pagination';
+import { getStatusTag } from '../status-tag/status-tag';
 
 interface PriceList {
   priceListName: string;
@@ -112,41 +113,6 @@ export const usePricelist = () => {
       window.removeEventListener('offline', updateOnlineStatus);
     };
   }, []);
-
-  const getStatusTag = (status: ListErpUploadsStatus) => {
-    switch (status) {
-      case ListErpUploadsStatus.MAPPING_NOT_FOUND:
-        return (
-          <span
-            style={{
-              padding: '4px 7px',
-              backgroundColor: '#8C3CFF1A',
-              borderRadius: 4,
-              color: '#8C3CFF',
-              fontSize: 10,
-            }}
-          >
-             NEW PRICE LIST
-          </span>
-        );
-      case ListErpUploadsStatus.EXISTING:
-        return (
-          <span
-            style={{
-              padding: '4px 7px',
-              backgroundColor: '#DBE9FF',
-              borderRadius: 4,
-              color: '#0067FF',
-              fontSize: 10,
-            }}
-          >
-            EXISTING
-          </span>
-        );
-      default:
-        return <>-</>;
-    }
-  };
 
   const fetchLedgerDetails = async () => {
     setLoading(true);

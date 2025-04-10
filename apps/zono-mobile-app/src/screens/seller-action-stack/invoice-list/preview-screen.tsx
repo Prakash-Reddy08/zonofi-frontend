@@ -12,6 +12,7 @@ import {
   globalStyles,
   Text,
   useSendAction,
+  ScreenWrapper,
 } from '@zonofi/zono-app';
 import {
   ErrorVariants,
@@ -187,9 +188,8 @@ export const PreviewScreen: FC<SellerActionStackNavProps<'PreviewScreen'>> = ({
   );
 
   return (
-    <View
-      style={[
-        globalStyles.flex1,
+    <ScreenWrapper
+      containerStyle={[
         globalStyles.mB12,
         { backgroundColor: colors['lightTheme'].cloudedPearl },
       ]}
@@ -248,6 +248,6 @@ export const PreviewScreen: FC<SellerActionStackNavProps<'PreviewScreen'>> = ({
           isLoading={loader}
         />
       </View>
-    </View>
+    </ScreenWrapper>
   );
 };

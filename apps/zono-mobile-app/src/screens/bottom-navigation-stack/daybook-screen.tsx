@@ -1,5 +1,4 @@
 import React, { useCallback, useMemo, useRef, useState } from 'react';
-import { View } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 import {
   MobileSiftScreen,
@@ -17,7 +16,6 @@ import {
   DaybookModalGroup,
   DaybookRoutes,
   DaybookScreenModalRef,
-  ErrorBoundary,
   FilterSelectionItemOptions,
   InviteUserType,
   InvoiceView,
@@ -28,6 +26,7 @@ import {
   Route,
   SVGS,
   SceneMap,
+  ScreenWrapper,
   Strings,
   TabView,
   ZONOAPPROUTES,
@@ -238,61 +237,58 @@ export const DayBookScreen: React.FC<
   }, []);
 
   return (
-    <ErrorBoundary>
-      <View style={{ flex: 1 }}>
-        <TabView
-          currScreenName={ZONOAPPROUTES.DAYBOOK_SCREEN}
-          SceneList={scenelist}
-          renderScene={renderScene}
-          initialPagePosition={route?.params?.id || 0}
-          tabBarConfig={{
-            height: SLIDER_HEIGHT,
-            safeMargins: SAFE_MARGINS,
-            tabContainerStyle: { marginTop: 20 },
-            tabsTextColor:
-              colors['lightTheme'].screenTabHeaderColors.tabsTextColor,
-            tabSliderTextColor:
-              colors['lightTheme'].screenTabHeaderColors.tabSliderTextColor,
-            tabViewBackgroundColor:
-              colors['lightTheme'].screenTabHeaderColors.tabViewBackgroundColor,
-            tabSliderBackgroundColor:
-              colors['lightTheme'].screenTabHeaderColors
-                .tabSliderBackgroundColor,
-            tabViewTextColor:
-              colors['lightTheme'].screenTabHeaderColors.tabViewTextColor,
-            internalItemPaddingHorizontal: 20,
-            showHeader: true,
-            handlePresentModalPress,
-            onMenuOptionClick,
-            handleAppliedFilterPress,
-          }}
-          headerProps={{
-            headerText: Strings.DAYBOOK,
-            showFilter: !['checkins'].includes(daybookRoute),
-            showSearch: daybookRoute !== 'checkins',
-            showMenuDrawer: true,
-            subHeaderText: subHeaderText,
-            showMenuOption: true,
-            filterScreen: currentFilterScreen,
-          }}
-          viewBackgroundColor={colors['lightTheme'].background}
-          bottomInsets={route?.params?.bottomInsets}
-          showBelowTabHeader={daybookRoute !== 'checkins'}
-        />
-        <DaybookModalGroup
-          ref={ref}
-          daybookRoute={daybookRoute}
-          filterScreen={currentFilterScreen}
-        />
-        <MoreOptionTootlip
-          top={50}
-          showToolTip={moreOptionsOpen}
-          onClose={() => {
-            setMoreOptionsOpen(false);
-          }}
-          tooltipItems={moreOptionActionItems}
-        />
-      </View>
-    </ErrorBoundary>
+    <ScreenWrapper>
+      <TabView
+        currScreenName={ZONOAPPROUTES.DAYBOOK_SCREEN}
+        SceneList={scenelist}
+        renderScene={renderScene}
+        initialPagePosition={route?.params?.id || 0}
+        tabBarConfig={{
+          height: SLIDER_HEIGHT,
+          safeMargins: SAFE_MARGINS,
+          tabContainerStyle: { marginTop: 20 },
+          tabsTextColor:
+            colors['lightTheme'].screenTabHeaderColors.tabsTextColor,
+          tabSliderTextColor:
+            colors['lightTheme'].screenTabHeaderColors.tabSliderTextColor,
+          tabViewBackgroundColor:
+            colors['lightTheme'].screenTabHeaderColors.tabViewBackgroundColor,
+          tabSliderBackgroundColor:
+            colors['lightTheme'].screenTabHeaderColors.tabSliderBackgroundColor,
+          tabViewTextColor:
+            colors['lightTheme'].screenTabHeaderColors.tabViewTextColor,
+          internalItemPaddingHorizontal: 20,
+          showHeader: true,
+          handlePresentModalPress,
+          onMenuOptionClick,
+          handleAppliedFilterPress,
+        }}
+        headerProps={{
+          headerText: Strings.DAYBOOK,
+          showFilter: !['checkins'].includes(daybookRoute),
+          showSearch: daybookRoute !== 'checkins',
+          showMenuDrawer: true,
+          subHeaderText: subHeaderText,
+          showMenuOption: true,
+          filterScreen: currentFilterScreen,
+        }}
+        viewBackgroundColor={colors['lightTheme'].background}
+        bottomInsets={route?.params?.bottomInsets}
+        showBelowTabHeader={daybookRoute !== 'checkins'}
+      />
+      <DaybookModalGroup
+        ref={ref}
+        daybookRoute={daybookRoute}
+        filterScreen={currentFilterScreen}
+      />
+      <MoreOptionTootlip
+        top={50}
+        showToolTip={moreOptionsOpen}
+        onClose={() => {
+          setMoreOptionsOpen(false);
+        }}
+        tooltipItems={moreOptionActionItems}
+      />
+    </ScreenWrapper>
   );
 };

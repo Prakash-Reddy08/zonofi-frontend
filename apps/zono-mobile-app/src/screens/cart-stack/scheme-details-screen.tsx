@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { QuickLinksStackNavProps } from '@zonofi/zono-app';
-import { SafeAreaView, ScrollView, View } from 'react-native';
+import { QuickLinksStackNavProps, ScreenWrapper } from '@zonofi/zono-app';
+import { ScrollView, View } from 'react-native';
 import {
   colors,
   globalStyles,
@@ -120,9 +120,8 @@ export const SchemeDetailsScreen: React.FC<
   );
 
   return (
-    <SafeAreaView
-      style={[
-        globalStyles.flex1,
+    <ScreenWrapper
+      containerStyle={[
         globalStyles.flexColJcSpaceBetn,
         {
           backgroundColor: colors['lightTheme'].background,
@@ -439,6 +438,6 @@ export const SchemeDetailsScreen: React.FC<
           />
         </View>
       )}
-    </SafeAreaView>
+    </ScreenWrapper>
   );
 };

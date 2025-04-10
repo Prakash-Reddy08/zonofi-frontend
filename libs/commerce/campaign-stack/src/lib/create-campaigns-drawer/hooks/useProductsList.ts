@@ -59,7 +59,8 @@ export const useProductsList = (props: ProductListHookProps) => {
           item.productVariants
             .filter(
               (variant) =>
-                !assignedProductIds?.includes(variant?.id?.toString())
+                !assignedProductIds?.includes(variant?.id?.toString()) &&
+                variant?.enabled
             )
             ?.map((x) => x.id.toString())
         ) || [];
@@ -82,7 +83,8 @@ export const useProductsList = (props: ProductListHookProps) => {
           item?.productVariants
             ?.filter(
               (variant) =>
-                !assignedProductIds?.includes(variant?.id?.toString())
+                !assignedProductIds?.includes(variant?.id?.toString()) &&
+              variant?.enabled
             )
             ?.map((x) => x?.id.toString())
         ) || [];
@@ -277,7 +279,8 @@ export const useProductsList = (props: ProductListHookProps) => {
 
   const debounceSearch = useCallback(
     debounce((searchKey) => {
-      if (activeSearchScreen === 'campaignAddProducts') {
+      
+      if (activeSearchScreen === 'addCampaignProducts') {
         fetchProducts({
           workspaceId: workspace.id,
           params: {},

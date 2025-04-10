@@ -15,6 +15,7 @@ interface ProductDetailsDrawerProps {
   fetchProducts?: () => void;
   onOpenEditDrawer?: () => void;
   getForSpecificCustomer?: boolean;
+  productId?: number;
 }
 
 export const ProductDetailsDrawer = ({
@@ -27,6 +28,7 @@ export const ProductDetailsDrawer = ({
   fetchProducts,
   onOpenEditDrawer,
   getForSpecificCustomer,
+  productId,
 }: ProductDetailsDrawerProps) => {
   const [activeTab, setActiveTab] = React.useState('details');
 
@@ -42,8 +44,9 @@ export const ProductDetailsDrawer = ({
         onClose={closeDrawer}
         direction="right"
         style={{
-          width: '35%',
+          width: '500px',
           zIndex: 999999,
+          display: 'flex',
         }}
       >
         <ProductDetails
@@ -52,6 +55,7 @@ export const ProductDetailsDrawer = ({
           onClose={closeDrawer}
           open={open}
           getForSpecificCustomer={getForSpecificCustomer}
+          productId={productId}
         />
       </Drawer>
     </Modal>

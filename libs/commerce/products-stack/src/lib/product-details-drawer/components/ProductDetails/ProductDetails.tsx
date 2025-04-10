@@ -14,6 +14,8 @@ import {
 } from '@zonofi/seller-rtk-store';
 import './ProductDetails.scss';
 import { useLocation, useSearchParams } from 'react-router-dom';
+import { SHARED_SVGS } from '@zonofi/shared';
+import { Tooltip } from '@mui/material';
 
 interface ProductDetailsProps {
   onClose?: () => void;
@@ -21,6 +23,7 @@ interface ProductDetailsProps {
   onOpenEditDrawer?: () => void;
   open?: boolean;
   getForSpecificCustomer?: boolean;
+  productId?: number;
 }
 
 const ProductDetails: React.FC<ProductDetailsProps> = ({
@@ -29,6 +32,7 @@ const ProductDetails: React.FC<ProductDetailsProps> = ({
   onOpenEditDrawer,
   open,
   getForSpecificCustomer,
+  productId,
 }) => {
   const [activeTab, setActiveTab] = useState<'details' | 'images' | 'cfas'>(
     'details'
@@ -137,7 +141,7 @@ const ProductDetails: React.FC<ProductDetailsProps> = ({
     MRP: productDetails?.MRP
       ? `₹${(productDetails.MRP / 100).toFixed(2)}`
       : '-',
-
+    promotions: productDetails?.promotions,
     boxQuantity: productDetails?.quantity?.toString() || '-',
     categories: productDetails?.categories || [],
     // isFreeProduct: productDetails.isFreeProduct || false
@@ -147,12 +151,23 @@ const ProductDetails: React.FC<ProductDetailsProps> = ({
 
   return (
     <div className="product-details">
-      <header>
-        <h1>Product Details</h1>
-        <button className="close-button" onClick={onClose}>
-          <X size={20} />
-        </button>
-      </header>
+      <div className="product-details-header">
+        <span className="product-details-header-heading primary-font-semibold">
+          Product Details
+        </span>
+        <div className="product-details-header-right">
+          <Tooltip title="Edit" arrow>
+            <img
+              src={SHARED_SVGS.EditPencilIcon}
+              alt=""
+              onClick={onOpenEditDrawer}
+            />
+          </Tooltip>
+          <Tooltip title="Close" arrow>
+            <img src={SHARED_SVGS.CloseIconNew} alt="" onClick={onClose} />
+          </Tooltip>
+        </div>
+      </div>
 
       <div className="tabs">
         <TabHeader
@@ -174,10 +189,15 @@ const ProductDetails: React.FC<ProductDetailsProps> = ({
               fetchProductDetails={fetchProductDetails}
               data={data}
               images={[]}
+              productId={productId}
             />
           )}
           {activeTab === 'cfas' && data && (
-            <CFAsTab fetchProductDetails={fetchProductDetails} data={data} />
+            <CFAsTab
+              fetchProductDetails={fetchProductDetails}
+              data={data}
+              productId={productId}
+            />
           )}
         </div>
       </div>
