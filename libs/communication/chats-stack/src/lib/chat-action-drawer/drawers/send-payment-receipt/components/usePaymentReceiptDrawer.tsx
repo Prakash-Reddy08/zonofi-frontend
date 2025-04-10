@@ -94,6 +94,19 @@ export const usePaymentReceiptDrawer = ({ publishMessage }) => {
     dispatch(closeChatActionDrawer());
   };
 
+  const formatInvoices = (eachInvoice: any[]) => {
+    if (!Array.isArray(eachInvoice) || eachInvoice.length === 0) return '';
+    if (typeof eachInvoice?.[0] === 'string') {
+      return eachInvoice.join(', ');
+    } else if (typeof eachInvoice?.[0] === 'object') {
+      return eachInvoice
+        .map((eachObject) => eachObject?.docNumber)
+        .filter(Boolean)
+        .join(', ');
+    }
+    return '';
+  };
+
   const sendPaymentReceipt = () => {
     const selectedIdOptions = new Set(selectedOptions.map((each) => each?.id));
     let filteredSelectedData: any = [];
@@ -101,15 +114,17 @@ export const usePaymentReceiptDrawer = ({ publishMessage }) => {
     if (paymentsResponse?.data?.payments) {
       filteredSelectedData = paymentsResponse?.data?.payments
         .filter((eachPayment) => selectedIdOptions.has(eachPayment?.id))
-        .map((eachPayment) => ({
-          // Map to return only specific fields
-          paymentId: eachPayment?.paymentRefCode,
-          paymentDate: eachPayment?.paymentDate,
-          amount: eachPayment?.amountPaid,
-          paymentType: eachPayment?.paymentMode,
-          invoiceRefCode: eachPayment?.invoices.join(', '),
-          paymentRefCode: eachPayment?.paymentRefCode,
-        }));
+        .map((eachPayment) => {
+          return {
+            // Map to return only specific fields
+            paymentId: eachPayment?.paymentRefCode,
+            paymentDate: eachPayment?.paymentDate,
+            amount: eachPayment?.amountPaid,
+            paymentType: eachPayment?.paymentMode,
+            invoiceRefCode: formatInvoices(eachPayment?.invoices),
+            paymentRefCode: eachPayment?.paymentRefCode,
+          };
+        });
     }
     publishMessage(MessageType.PAYMENT_RECEIPT, filteredSelectedData);
     onCloseActionDrawer();
@@ -203,7 +218,6 @@ export const usePaymentReceiptDrawer = ({ publishMessage }) => {
     appliedFilters,
     dateSelectionRange,
     searchText,
-
   ]);
   return {
     pageNo,

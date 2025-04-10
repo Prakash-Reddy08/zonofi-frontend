@@ -104,7 +104,7 @@ const CustomConfiguration: React.FC<Props> = ({
       />
 
       {activeTab === 0 && (
-        <div className="general-configuration">
+        <div className="general-configuration custom">
           <div className="warning">
             <span className="step">
               {unmappedColumns.length > 0 ? (
@@ -158,7 +158,7 @@ const CustomConfiguration: React.FC<Props> = ({
                   </label>
                 </div>
               </div>
-              <div className="form-group arrow" style={{ width: '420px' }}>
+              <div className="form-group arrow" style={{ width: '394px' }}>
                 <label htmlFor="syncFrequency">Sync Frequency:</label>
                 <select
                   id="syncFrequency"
@@ -183,7 +183,7 @@ const CustomConfiguration: React.FC<Props> = ({
           <div className="customTopSection">
             <h3 className="head">Import</h3>
             <div className="form-groupTop">
-              <div className="form-group">
+              <div className="form-group folderPath">
                 <label htmlFor="path">Folder Path:</label>
                 <input
                   type="text"
@@ -276,7 +276,7 @@ const CustomConfiguration: React.FC<Props> = ({
           <div className="customTopSection">
             <h3 className="head">Export</h3>
             <div className="form-groupTop">
-              <div className="form-group">
+              <div className="form-group folderPath">
                 <label htmlFor="salesOrderFolderPath">
                   Sales Order Folder Path:
                 </label>
@@ -337,7 +337,7 @@ const CustomConfiguration: React.FC<Props> = ({
                 />
               </div>
               {/* Export Data Checkbox */}
-              <div className="form-group">
+              <div className="form-group custom">
                 <label htmlFor="isSalesOrder">Data:</label>
                 <input
                   style={{ width: '14px' }}

@@ -696,7 +696,11 @@ export const PrincipalOrderScreen: React.FC = () => {
         <View style={{ zIndex: -1, flex: 1 }}>
           {response?.isLoading || importsResponse?.isFetching ? (
             <TableSkeleton columnCount={5} />
-          ) : !_.isEmpty(response?.data?.order) ? (
+          ) : (
+              selectedTab === 3
+                ? !_.isEmpty(importsResponse?.data?.records)
+                : !_.isEmpty(response?.data?.order)
+            ) ? (
             <OrdersList
               data={response?.data?.order}
               setSortBy={setSortBy}

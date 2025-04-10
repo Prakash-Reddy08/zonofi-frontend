@@ -245,6 +245,7 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
         onClose={() => {
           setOpenDrawer(false);
           setCustomerDetails({});
+          closeDrawer();
         }}
         direction="right"
         style={{
