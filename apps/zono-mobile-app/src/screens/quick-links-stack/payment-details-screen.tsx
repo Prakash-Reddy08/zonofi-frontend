@@ -24,9 +24,11 @@ import {
   MoreOptionToolTipItem,
   PaymentFooterDualButton,
   usePaymentDetailsButton,
+  PaymentInvoiceDetails,
 } from '@zonofi/zono-app';
 import { camelCase, isEmpty, startCase } from 'lodash';
 import {
+  Invoice,
   getSelectedPrincipalAccount,
   getUserData,
   useAppSelector,
@@ -49,6 +51,10 @@ export const PaymentDetailsScreen: React.FC<
   const [paymentMediaFiles, setPaymentMediaFiles] = useState<
     CollectMediaItem[]
   >([]);
+  const [mappedPaymentInvoice, setMappedPaymentInvoice] = useState<Invoice[]>(
+    []
+  );
+
   const [selectedFile, setSelectedFile] = useState<CollectMediaItem>();
   const [moreOptionsOpen, setMoreOptionsOpen] = useState<boolean>(false);
   const [paymentType, setPaymentType] = useState<string>('');
@@ -72,6 +78,13 @@ export const PaymentDetailsScreen: React.FC<
           mime: 'image/jpeg',
         }))
       );
+    }
+
+    if (paymentDetailsResponse.data.paymentInvoiceMap?.length) {
+      const invoices = paymentDetailsResponse.data.paymentInvoiceMap.map(
+        (item) => item.invoice
+      );
+      setMappedPaymentInvoice(invoices as Invoice[]);
     }
 
     const modeKey = Object.keys(PaymentModeType).find(
@@ -157,7 +170,7 @@ export const PaymentDetailsScreen: React.FC<
       />
 
       <ScrollView
-        contentContainerStyle={[globalStyles.pB50, globalStyles.flex1]}
+        contentContainerStyle={[globalStyles.pB80]}
         showsVerticalScrollIndicator={false}
         style={[globalStyles.flex1]}
       >
@@ -185,18 +198,28 @@ export const PaymentDetailsScreen: React.FC<
             }
             paymentDetails={mappedPaymentDetails}
           />
+
+          {!isEmpty(mappedPaymentInvoice) && (
+            <PaymentInvoiceDetails
+              isLoading={
+                paymentDetailsResponse.isFetching ||
+                paymentDetailsResponse.isLoading
+              }
+              invoiceDetails={mappedPaymentInvoice}
+            />
+          )}
         </View>
-        {!isEmpty(mappedPaymentDetails) && (
-          <PaymentFooterDualButton
-            leftTitle={Strings.REJECT}
-            rightTitle={Strings.ACCEPT_}
-            onLeftPress={onRejectPress}
-            onRightPress={onAcceptPress}
-            rightLoader={acceptLoader}
-            leftLoader={rejectLoader}
-          />
-        )}
       </ScrollView>
+      {!isEmpty(mappedPaymentDetails) && (
+        <PaymentFooterDualButton
+          leftTitle={Strings.REJECT}
+          rightTitle={Strings.ACCEPT_}
+          onLeftPress={onRejectPress}
+          onRightPress={onAcceptPress}
+          rightLoader={acceptLoader}
+          leftLoader={rejectLoader}
+        />
+      )}
       <MoreOptionTootlip
         showToolTip={moreOptionsOpen}
         onClose={() => {

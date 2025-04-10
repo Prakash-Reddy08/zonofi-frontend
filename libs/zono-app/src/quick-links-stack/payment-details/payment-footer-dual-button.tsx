@@ -27,7 +27,7 @@ export const PaymentFooterDualButton: React.FC<
     <View
       style={[
         globalStyles.posAbsolute,
-        globalStyles.posBottom20,
+        globalStyles.posBottom12,
         globalStyles.flexRowAlCenterJcCenter,
         globalStyles.posLeft16,
         globalStyles.posRight16,

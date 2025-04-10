@@ -39,7 +39,7 @@ export const InvoiceSelectionSection: React.FC<
           { color: colors['lightTheme'].textSecondary },
         ]}
       >
-        {Strings.LINK_TO_INVOICES}
+        {Strings.LINK_PAYMENT_TO_INVOICES}
       </Text>
 
       <TouchableOpacity

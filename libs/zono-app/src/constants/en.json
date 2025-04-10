@@ -1303,7 +1303,7 @@
   "SELECT_INVOICES": "Select Invoices",
   "SEARCH_INVOICES": "Search Invoices",
   "SELECT_BELOW_INVOICES": "Select the below pending invoices to sent the collect payment",
-  "LINK_TO_INVOICES": "Link payment to outstanding invoices",
+  "LINK_PAYMENT_TO_INVOICES": "Link payment to outstanding invoices",
   "MODIFY_TAGS": "Modify Tags",
   "FINANCIAL": "Financial",
   "SUPPORT": "Support",
@@ -1311,5 +1311,6 @@
   "PAYMENT_ACCEPTED": "Payment Accepted!",
   "SUCCESSFULLY_ACCEPTED_PAYMENT": "You have successfully accepted the payment.",
   "VIEW_PAYMENTS": "View Payments",
-  "PARSED_PAYMENT_DETAILS": "PARSED PAYMENT DETAILS"
+  "PARSED_PAYMENT_DETAILS": "PARSED PAYMENT DETAILS",
+  "SELECTED_INVOICES": "SELECTED INVOICES"
 }
