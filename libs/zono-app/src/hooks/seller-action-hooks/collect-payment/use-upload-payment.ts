@@ -95,6 +95,16 @@ export const useUploadPayment = ({
           id: paymentId,
         },
       });
+      setTimeout(() => {
+        dispatch(
+          showToast({
+            message: Strings.CHANGES_SAVED,
+            canDisplay: true,
+            responseStatus: 'success',
+            type: ErrorVariants.SUCCESS,
+          })
+        );
+      }, 100);
     } else {
       //@ts-ignore
       navigation.navigate(ZONOAPPROUTES.CONVERSATION_SCREEN);
