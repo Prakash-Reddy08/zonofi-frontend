@@ -99,7 +99,9 @@ export const SignUpNow: React.FC<SignUpNowProps> = ({ setIsOtpVerified }) => {
                 isLoading={verifyOtpAPIResponse?.isLoading}
                 label={'Verify OTP'}
                 className="sign-up-now-btn"
-                disabled={isEmpty(otpToLogin)}
+                disabled={
+                  isEmpty(otpToLogin) || verifyOtpAPIResponse?.isLoading
+                }
               />
             </>
           )}

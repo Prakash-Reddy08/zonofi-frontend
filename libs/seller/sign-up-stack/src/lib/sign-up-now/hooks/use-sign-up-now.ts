@@ -70,6 +70,7 @@ export const useSignUpNow = ({
 
   useEffect(() => {
     if (verifyOtpAPIResponse?.isSuccess) {
+      console.log(verifyOtpAPIResponse?.data);
       setIsOtpVerified(true);
     }
   }, [verifyOtpAPIResponse]);

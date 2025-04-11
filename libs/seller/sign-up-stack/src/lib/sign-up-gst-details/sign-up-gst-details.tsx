@@ -1,31 +1,20 @@
 import React, { useState } from 'react';
 import { ZoButton, ZoInputText } from '@zonofi/zo-components';
 import { SVGS } from '../assets';
-import { CompanyDetailsScreen } from '../company-details-screen/companyDetailsScreen';
 import Button from '@mui/material/Button';
-import { WithoutGstin } from '../without-gstin/without-gstin';
 import { SignUpContainer } from '../sign-up-container/sign-up-container';
 import './sign-up-gst-details.scss';
 
 interface SignUpGSTDetailsProps {
-  gstin: string;
-  setGstin: (val: string) => void;
+  setShowCompanyDetails: (val: boolean) => void;
+  setShowWithoutGstin: (val: boolean) => void;
 }
 
 export const SignUpGSTDetails: React.FC<SignUpGSTDetailsProps> = ({
-  gstin,
-  setGstin,
+  setShowCompanyDetails,
+  setShowWithoutGstin,
 }) => {
-  const [showCompanyDetails, setShowCompanyDetails] = useState(false);
-  const [showWithoutGstin, setShowWithoutGstin] = useState(false);
-
-  if (showCompanyDetails) {
-    return <CompanyDetailsScreen goBack={() => setShowCompanyDetails(false)} />;
-  }
-
-  if (showWithoutGstin) {
-    return <WithoutGstin goBack={() => setShowWithoutGstin(false)} />;
-  }
+  const [gstin, setGstin] = useState('');
 
   return (
     <SignUpContainer>
