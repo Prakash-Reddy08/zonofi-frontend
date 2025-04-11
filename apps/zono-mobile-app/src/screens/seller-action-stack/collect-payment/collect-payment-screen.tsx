@@ -100,9 +100,8 @@ export const CollectPaymentScreen: FC<
       if (Object.keys(paymentData || {}).length > 0) {
         const formattedPaymentData = {
           ...paymentData,
-          paymentDate: paymentData.paymentDate || moment().format('DD/MM/YYYY'),
-          paymentTime:
-            paymentData.paymentTime || formatTo12Hour(moment().format('HH:mm')),
+          paymentDate: paymentData.paymentDate || 'N/A',
+          paymentTime: paymentData.paymentTime || 'N/A',
         };
 
         setPaymentState((prev) => ({

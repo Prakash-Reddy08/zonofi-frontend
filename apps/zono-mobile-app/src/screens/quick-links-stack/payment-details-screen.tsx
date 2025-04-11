@@ -40,6 +40,7 @@ interface PaymentDetailsState {
   mappedPaymentDetails: PaymentFieldState[];
   paymentMediaFiles: CollectMediaItem[];
   mappedPaymentInvoice: Invoice[];
+  paymentTime?: string;
 }
 
 export const PaymentDetailsScreen: React.FC<
@@ -57,6 +58,7 @@ export const PaymentDetailsScreen: React.FC<
     mappedPaymentDetails: [],
     paymentMediaFiles: [],
     mappedPaymentInvoice: [],
+    paymentTime: '',
   });
 
   const [selectedFile, setSelectedFile] = useState<CollectMediaItem>();
@@ -123,6 +125,13 @@ export const PaymentDetailsScreen: React.FC<
             String(value)
           )}`;
           break;
+        case PaymentFieldKeys.PAYMENT_DATE:
+          if (value) {
+            const [datePart] = String(value).split(' ');
+            const [year, month, day] = datePart.split('-');
+            value = `${day}/${month}/${year}`;
+          }
+          break;
         case PaymentFieldKeys.PAYMENT_TYPE:
           setPaymentType(value);
           break;
@@ -158,12 +167,6 @@ export const PaymentDetailsScreen: React.FC<
                     .replace(/,/g, '')
                     .trim();
                   acc[item.key] = parseFloat(amountValue) || 0;
-                } else if (
-                  item.key === PaymentFieldKeys.PAYMENT_DATE &&
-                  item.value
-                ) {
-                  const [year, month, day] = item.value.split('-');
-                  acc[item.key] = `${day}/${month}/${year}`;
                 } else {
                   acc[item.key] = item.value ?? '';
                 }
@@ -177,7 +180,6 @@ export const PaymentDetailsScreen: React.FC<
             mediaData: paymentDetails.paymentMediaFiles,
             invoiceData: paymentDetails.mappedPaymentInvoice,
             isEditMode: true,
-            paymentId: route.params?.id,
           };
 
           //@ts-ignore
@@ -189,7 +191,7 @@ export const PaymentDetailsScreen: React.FC<
         icon: <SVGS.EditBlack />,
       },
     ],
-    [paymentDetails, route.params?.id]
+    [paymentDetails]
   );
 
   const onViewImagePress = useCallback(() => {
