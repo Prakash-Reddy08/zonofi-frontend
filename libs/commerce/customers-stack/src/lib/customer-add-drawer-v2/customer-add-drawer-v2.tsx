@@ -115,7 +115,7 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
 
   React.useEffect(() => {
     (window as any).openCustomerAddDrawer = () => {
-      setIsOpenDrawer({ open: true, type: 'edit' })
+      setIsOpenDrawer({ open: true, type: 'new' });
     }
   },[])
 
