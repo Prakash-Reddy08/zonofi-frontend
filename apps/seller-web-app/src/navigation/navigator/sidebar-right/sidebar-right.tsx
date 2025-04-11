@@ -26,6 +26,7 @@ import {
   PoweredBy,
   ProtectedTouchableOpacity,
 } from '@zonofi/seller-design-system';
+import LinearGradient from 'react-native-linear-gradient';
 
 interface SideBarRightProps {
   tourRefs: DtTourSidebarRightRefs;
@@ -139,6 +140,24 @@ export const SidebarRight: React.FC<SideBarRightProps> = ({ tourRefs }) => {
               >
                 {displayText}
               </Text>
+              {['Orders', 'Ledger','Import'].includes(displayText) && (
+                <LinearGradient
+                  colors={[
+                    'rgba(255,255,255,1)',
+                    'rgba(128,130,133,1)',
+                    'rgba(255,255,255,1)',
+                  ]}
+                  start={{ x: 0, y: 0 }}
+                  end={{ x: 1, y: 0 }}
+                  style={{
+                    position: 'absolute',
+                    bottom: 0,
+                    left: 0,
+                    right: 0,
+                    height: 1,
+                  }}
+                />
+              )}
             </View>
           )}
         </Hoverable>
