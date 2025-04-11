@@ -193,8 +193,8 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
   };
 
   useEffect(() => {
-    if (open) handleGetCustomerDetails();
-  }, [open]);
+    if (open || openDrawer) handleGetCustomerDetails();
+  }, [open, openDrawer]);
 
   const renderContext = (color: string, status: string, icon: any[]) => (
     <div style={{ flexDirection: 'row', alignItems: 'center' }}>
