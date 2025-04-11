@@ -1532,7 +1532,7 @@ const Customers: React.FC = () => {
           />
         ) : (
           <div
-            style={{ zIndex: -1, flex: 1 }}
+            style={{ zIndex: -1, flex: 1, maxHeight: '91vh' }}
             className="customer-screen-list-view"
           >
             <CustomersData
