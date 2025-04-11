@@ -6,6 +6,10 @@
   gap: 4em;
   flex-direction: column;
 
+  &.custom {
+    gap: 2rem
+  }
+
   &-img {
     width: 100px;
   }
@@ -14,6 +18,7 @@
     color: #555555;
     text-align: center;
   }
+
   .sign-up-container-terms a {
     color: #32A7E8;
   }

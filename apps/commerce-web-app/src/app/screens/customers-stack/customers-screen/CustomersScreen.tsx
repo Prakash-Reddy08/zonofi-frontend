@@ -1370,7 +1370,10 @@ const Customers: React.FC = () => {
           borderRadius: 4,
         }}
       >
-        <View style={{ paddingVertical: 8, paddingHorizontal: 12 }}>
+        <div
+          style={{ padding: '0px 12px' }}
+          className="customers-screen-header-component"
+        >
           <CustomHeader
             left={['heading']}
             right={customHeaderRightOptions}
@@ -1499,7 +1502,7 @@ const Customers: React.FC = () => {
                   : [filterDownloadProduct()],
             }}
           />
-        </View>
+        </div>
         {response?.isFetching ? (
           <View
             // @ts-ignore
@@ -1528,7 +1531,10 @@ const Customers: React.FC = () => {
             minHeight="84vh"
           />
         ) : (
-          <View style={{ zIndex: -1, flex: 1 }}>
+          <div
+            style={{ zIndex: -1, flex: 1 }}
+            className="customer-screen-list-view"
+          >
             <CustomersData
               customersList={listData}
               buildData={buildData}
@@ -1567,7 +1573,7 @@ const Customers: React.FC = () => {
               selectedRows={selectedRows}
               setSelectedRows={setSelectedRows}
             />
-          </View>
+          </div>
         )}
       </LinearGradient>
       <AddActionModal
