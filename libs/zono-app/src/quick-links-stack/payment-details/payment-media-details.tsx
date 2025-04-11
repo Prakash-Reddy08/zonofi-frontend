@@ -14,12 +14,14 @@ interface PaymentMediaDetailsProps {
   isLoading: boolean;
   paymentMediaFiles: CollectMediaItem[];
   onMediaThreeDotPress: (item: CollectMediaItem) => void;
+  selectedFileName?: string;
 }
 
 export const PaymentMediaDetails: React.FC<PaymentMediaDetailsProps> = ({
   isLoading,
   paymentMediaFiles = [],
   onMediaThreeDotPress,
+  selectedFileName = '',
 }) => {
   return (
     <View style={[globalStyles.mB24]}>
@@ -65,6 +67,7 @@ export const PaymentMediaDetails: React.FC<PaymentMediaDetailsProps> = ({
                 needSpace={index !== 0}
                 onMediaThreeDotPress={onMediaThreeDotPress}
                 isParse={true}
+                selectedFileName={selectedFileName}
               />
             </View>
           ))

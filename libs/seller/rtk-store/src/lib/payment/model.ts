@@ -1469,6 +1469,7 @@ export interface CreatePaymentTransactionRequest {
   isConfirmed?: boolean;
   instrumentNumber?: string;
   doctype: string;
+  narration?: string;
   invoices?: {
     docNumber: string;
   }[];

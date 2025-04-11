@@ -38,9 +38,6 @@ export const PaymentDetailsScreen: React.FC<
 
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const userData = useAppSelector(getUserData);
-  const { response: paymentDetailsResponse } = useGetPaymentDetails({
-    paymentId: route.params?.id,
-  });
 
   const [paymentDetails, setPaymentDetails] =
     useState<MappedPaymentDetailsState>({
@@ -48,10 +45,13 @@ export const PaymentDetailsScreen: React.FC<
       paymentMediaFiles: [],
       mappedPaymentInvoice: [],
     });
-
   const [selectedFile, setSelectedFile] = useState<CollectMediaItem>();
   const [moreOptionsOpen, setMoreOptionsOpen] = useState<boolean>(false);
   const [paymentType, setPaymentType] = useState<string>('');
+
+  const { response: paymentDetailsResponse } = useGetPaymentDetails({
+    paymentId: route.params?.id,
+  });
 
   const { onAcceptPress, onRejectPress, rejectLoader, acceptLoader } =
     usePaymentDetailsButton({

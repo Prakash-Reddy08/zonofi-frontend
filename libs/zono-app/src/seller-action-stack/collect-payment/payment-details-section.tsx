@@ -56,7 +56,6 @@ export const PaymentDetailsSection: React.FC<PaymentDetailsSectionProps> = memo(
     const renderInputField = useCallback(
       (item: PaymentFieldState, index: number) => {
         const currentValue = paymentDetails[item.key] ?? '';
-
         switch (item.type) {
           case 'dropdown':
             return (
@@ -82,7 +81,9 @@ export const PaymentDetailsSection: React.FC<PaymentDetailsSectionProps> = memo(
                 dateValue={String(currentValue)}
                 date={
                   currentValue && currentValue !== 'N/A'
-                    ? new Date(currentValue)
+                    ? new Date(
+                        String(currentValue).split('/').reverse().join('-')
+                      )
                     : new Date()
                 }
                 onDatePress={onDatePress}

@@ -95,7 +95,7 @@ export const CollectPaymentScreen: FC<
     paymentState,
     setPaymentState,
     isEdit: isEditMode,
-    paymentId,
+    paymentId: paymentId,
   });
 
   useEffect(() => {
@@ -264,7 +264,10 @@ export const CollectPaymentScreen: FC<
   }, [mediaFileState.selectedFile]);
 
   const onSelectInvoicesPress = () => {
-    navigation.navigate(ZONOAPPROUTES.PENDING_INVOICES_SCREEN);
+    navigation.navigate(ZONOAPPROUTES.PENDING_INVOICES_SCREEN, {
+      isEdit: isEditMode,
+      paymentId: paymentId,
+    });
   };
 
   const onSelectMediaPress = useCallback((item: CollectMediaItem) => {
@@ -286,8 +289,6 @@ export const CollectPaymentScreen: FC<
     }));
     collectPaymentModalRef.current?.filesThreeDotModal();
   }, []);
-
-  const onSavePress = () => {};
 
   return (
     <ScreenWrapper

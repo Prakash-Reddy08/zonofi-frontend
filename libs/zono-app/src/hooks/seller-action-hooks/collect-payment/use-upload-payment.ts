@@ -83,10 +83,7 @@ export const useUploadPayment = ({
         })
       );
     }
-  }, [
-    createPaymentTransactionResponse,
-    mediaState.files,
-  ]);
+  }, [createPaymentTransactionResponse, mediaState.files]);
 
   const navigateToConversation = () => {
     dispatch(updateAllSelectedItem({}));
@@ -233,6 +230,7 @@ export const useUploadPayment = ({
       upiId: sanitizeValue(paymentDetails?.upiId),
       paymentType: paymentState.paymentType === 'ONLINE' ? 'ONLN' : 'OFLN',
       doctype: 'PYMNT',
+      narration: sanitizeValue(paymentDetails?.narration),
       ...(isEdit && { paymentTransactionId: paymentId }),
     };
 
