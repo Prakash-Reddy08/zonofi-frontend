@@ -3,14 +3,18 @@ import { ZoButton, ZoInputText, ZoSelect } from '@zonofi/zo-components';
 import './companyDetailsScreen.scss';
 import { SVGS } from '../assets';
 import Button from '@mui/material/Button';
-import { ContactDetailsScreen } from '../contact-details-screen/contactDetailsScreen'
+import { ContactDetailsScreen } from '../contact-details-screen/contactDetailsScreen';
 import { SignUpContainer } from '../sign-up-container/sign-up-container';
 
 interface CompanyDetailsScreenProps {
   goBack: () => void;
+  setShowContactDetails: (val: boolean) => void;
 }
 
-export const CompanyDetailsScreen: React.FC<CompanyDetailsScreenProps> = ({ goBack }) => {
+export const CompanyDetailsScreen: React.FC<CompanyDetailsScreenProps> = ({
+  goBack,
+  setShowContactDetails,
+}) => {
   const [tradeName, setTradeName] = useState('');
 
   const [isEditingAddress, setIsEditingAddress] = useState(false);
@@ -19,27 +23,19 @@ export const CompanyDetailsScreen: React.FC<CompanyDetailsScreenProps> = ({ goBa
   const [state, setState] = useState('Telangana');
   const [pinCode, setPinCode] = useState('');
 
-  const [showContactDetails, setShowContactDetails] = useState(false);
-
-  if (showContactDetails) {
-    return <ContactDetailsScreen goBack={() => setShowContactDetails(false)} />;
-  }
-
   return (
     <SignUpContainer customClass="custom">
       <div className="company-details-screen">
         <h2 className="primary-font-semibold seller-font-size-heading">
           Company Details
         </h2>
-        <p className="primary-font-regular">
-          Any description here...
-        </p>
-        <div className='detailsSection'>
-          <div className='detailstop_sec'>
+        <p className="primary-font-regular">Any description here...</p>
+        <div className="detailsSection">
+          <div className="detailstop_sec">
             <h3 className="primary-font-semibold">Details</h3>
             <div className="company-details-grid">
               <div className="company-detail-item">
-                <span className='icon'>
+                <span className="icon">
                   <img
                     src={SVGS.CompanyNameIcon}
                     width={20}
@@ -47,13 +43,13 @@ export const CompanyDetailsScreen: React.FC<CompanyDetailsScreenProps> = ({ goBa
                     alt="Company Icon"
                   />
                 </span>
-                <div className='content'>
+                <div className="content">
                   <label>Company Name</label>
                   <p>Agri Tech Pvt Ltd.</p>
                 </div>
               </div>
               <div className="company-detail-item">
-                <span className='icon'>
+                <span className="icon">
                   <img
                     src={SVGS.GstinIcon}
                     width={20}
@@ -61,18 +57,21 @@ export const CompanyDetailsScreen: React.FC<CompanyDetailsScreenProps> = ({ goBa
                     className="GstinIcon"
                   />
                 </span>
-                <div className='content'>
+                <div className="content">
                   <label>GSTIN</label>
-                  <p>36UIZFA1048Z5Z6 <img
-                    src={SVGS.SuccessTick}
-                    width={20}
-                    height={20}
-                    className="SuccessTick"
-                  /></p>
+                  <p>
+                    36UIZFA1048Z5Z6{' '}
+                    <img
+                      src={SVGS.SuccessTick}
+                      width={20}
+                      height={20}
+                      className="SuccessTick"
+                    />
+                  </p>
                 </div>
               </div>
               <div className="company-detail-item">
-                <span className='icon'>
+                <span className="icon">
                   <img
                     src={SVGS.CalendarIcon}
                     width={20}
@@ -80,19 +79,19 @@ export const CompanyDetailsScreen: React.FC<CompanyDetailsScreenProps> = ({ goBa
                     className="CalendarIcon"
                   />
                 </span>
-                <div className='content'>
+                <div className="content">
                   <label>Valid Till</label>
                   <p>01/12/2026</p>
                 </div>
               </div>
             </div>
           </div>
-          <div className='detailsTrade_sec'>
+          <div className="detailsTrade_sec">
             <ZoInputText
               title="Trade Name"
               placeholder="Enter Trade name"
               value={tradeName}
-              onBlur={() => { }}
+              onBlur={() => {}}
               startAdornment={
                 <span>
                   <img
@@ -105,23 +104,24 @@ export const CompanyDetailsScreen: React.FC<CompanyDetailsScreenProps> = ({ goBa
               }
               inputFieldProps={{
                 value: tradeName,
-                onChange: (e: { target: { value: string; }; }) => setTradeName(e.target.value),
-              }} name={''} />
-            <span className='tradeContent'><span>
-              <img
-                src={SVGS.Info}
-                width={20}
-                height={20}
-                className="Info"
-              />
-            </span>Example: Registered name is “abc” but the brand name can be “xyz”.</span>
+                onChange: (e: { target: { value: string } }) =>
+                  setTradeName(e.target.value),
+              }}
+              name={''}
+            />
+            <span className="tradeContent">
+              <span>
+                <img src={SVGS.Info} width={20} height={20} className="Info" />
+              </span>
+              Example: Registered name is “abc” but the brand name can be “xyz”.
+            </span>
           </div>
-          <div className='detailAddress_sec'>
-            <div className='headingSec'>
+          <div className="detailAddress_sec">
+            <div className="headingSec">
               <h3 className="primary-font-semibold">Company Address</h3>
               {!isEditingAddress && (
                 <Button
-                  className='editbutton'
+                  className="editbutton"
                   variant="text"
                   onClick={() => setIsEditingAddress(true)}
                 >
@@ -131,8 +131,8 @@ export const CompanyDetailsScreen: React.FC<CompanyDetailsScreenProps> = ({ goBa
             </div>
 
             {!isEditingAddress ? (
-              <div className='addressSection'>
-                <span className='icon'>
+              <div className="addressSection">
+                <span className="icon">
                   <img
                     src={SVGS.Location}
                     width={20}
@@ -140,41 +140,45 @@ export const CompanyDetailsScreen: React.FC<CompanyDetailsScreenProps> = ({ goBa
                     className="Location"
                   />
                 </span>
-                <div className='content'>
+                <div className="content">
                   <label>Address</label>
                   <p className="primary-font-regular">
-                    5th floor, Cross Street 1, Whitefields, Hitech City, Hyderabad, Telangana - 500 081
+                    5th floor, Cross Street 1, Whitefields, Hitech City,
+                    Hyderabad, Telangana - 500 081
                   </p>
                 </div>
               </div>
             ) : (
-              <div className='editableAddressSection'>
-                <div className='editaddres_top'>
+              <div className="editableAddressSection">
+                <div className="editaddres_top">
                   <ZoInputText
                     placeholder="5th floor, Cross Street 1, Whitefields, Hitech City"
                     value={address}
                     title="Address"
-                    startAdornment={<span className='icon'>
-                      <img
-                        src={SVGS.Location}
-                        width={20}
-                        height={20}
-                        className="Location"
-                      />
-                    </span>}
-                    onBlur={() => { }}
+                    startAdornment={
+                      <span className="icon">
+                        <img
+                          src={SVGS.Location}
+                          width={20}
+                          height={20}
+                          className="Location"
+                        />
+                      </span>
+                    }
+                    onBlur={() => {}}
                     inputFieldProps={{
                       value: address,
-                      onChange: (e: { target: { value: string } }) => setAddress(e.target.value),
+                      onChange: (e: { target: { value: string } }) =>
+                        setAddress(e.target.value),
                     }}
                     name=""
                   />
                 </div>
-                <div className='editaddress_bottom'>
+                <div className="editaddress_bottom">
                   <ZoSelect
                     title="City"
                     value={city}
-                    placeholder=''
+                    placeholder=""
                     onSelectValue={(val: string) => setCity(val)}
                     options={[
                       { label: 'Hyderabad', value: 'Hyderabad' },
@@ -186,7 +190,7 @@ export const CompanyDetailsScreen: React.FC<CompanyDetailsScreenProps> = ({ goBa
                   <ZoSelect
                     title="State"
                     value={state}
-                    placeholder=''
+                    placeholder=""
                     onSelectValue={(val: string) => setState(val)}
                     options={[
                       { label: 'Telangana', value: 'Telangana' },
@@ -199,7 +203,7 @@ export const CompanyDetailsScreen: React.FC<CompanyDetailsScreenProps> = ({ goBa
                     title="Pin Code"
                     placeholder="500081"
                     value={pinCode}
-                    onBlur={() => { }}
+                    onBlur={() => {}}
                     inputFieldProps={{
                       value: pinCode,
                       onChange: (e: { target: { value: string } }) => {
@@ -210,7 +214,10 @@ export const CompanyDetailsScreen: React.FC<CompanyDetailsScreenProps> = ({ goBa
                       },
                     }}
                     endAdornment={
-                      <span className="text-gray-500"> {pinCode.length}/6 </span>
+                      <span className="text-gray-500">
+                        {' '}
+                        {pinCode.length}/6{' '}
+                      </span>
                     }
                     name=""
                   />
@@ -219,8 +226,8 @@ export const CompanyDetailsScreen: React.FC<CompanyDetailsScreenProps> = ({ goBa
             )}
           </div>
         </div>
-        <div className='details_bottomSec'>
-          <Button className='backbutton' variant="text" onClick={goBack}>
+        <div className="details_bottomSec">
+          <Button className="backbutton" variant="text" onClick={goBack}>
             <span>
               <img
                 src={SVGS.ArrowLeft}
@@ -228,18 +235,21 @@ export const CompanyDetailsScreen: React.FC<CompanyDetailsScreenProps> = ({ goBa
                 height={20}
                 className="ArrowLeft"
               />
-            </span> Back
+            </span>{' '}
+            Back
           </Button>
           <ZoButton
             label="Continue"
-            endIcon={<span style={{ display: 'flex', alignItems: 'center' }}>
-              <img
-                src={SVGS.ArrowRight}
-                width={20}
-                height={20}
-                className="ArrowRight"
-              />
-            </span>}
+            endIcon={
+              <span style={{ display: 'flex', alignItems: 'center' }}>
+                <img
+                  src={SVGS.ArrowRight}
+                  width={20}
+                  height={20}
+                  className="ArrowRight"
+                />
+              </span>
+            }
             // onClick={() => console.log('Continue with company details')}
             onClick={() => setShowContactDetails(true)}
             className="sign-up-now-btn"
