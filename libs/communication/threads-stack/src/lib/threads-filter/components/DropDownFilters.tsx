@@ -1,11 +1,8 @@
 import { COMMS_SVGS } from '@zonofi/communication-chats-stack';
-import React, { FC } from 'react';
+import { FC } from 'react';
 import { ThreadFilterAccordian } from './accordian';
 import { theme } from '@zonofi/common';
-import {
-  CustomerThreadStatusFilter2,
-  ThreadsFitlers,
-} from '@zonofi/seller-rtk-store';
+import { ThreadsFitlers } from '@zonofi/seller-rtk-store';
 
 // Define the type for props
 type Props = {
@@ -55,8 +52,11 @@ export const DropDownFilter: FC<Props> = ({
               }
             />
             <span
-              style={{...theme.fontConfig.regular, display: 'flex', flexDirection: 'row'}}
-             
+              style={{
+                ...theme.fontConfig.regular,
+                display: 'flex',
+                flexDirection: 'row',
+              }}
               className="comms-font-size-regular"
             >
               {item} ({statusesObj[key][item]})

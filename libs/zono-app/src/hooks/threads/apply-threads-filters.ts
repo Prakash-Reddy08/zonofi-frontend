@@ -4,8 +4,8 @@ import {
 } from '@zonofi/chats-common';
 import {
   AppliedFiltersData,
-  ApplyThreadsFilterBodyRequest,
-  ApplyThreadsFilterStatusRequest,
+  ThreadsListBody,
+  ThreadStatusFilterRequest,
   BooleanFilterKeys,
   ChannelDetails,
   ChannelTypeEnum,
@@ -21,7 +21,7 @@ import {
   SectionAppliedItem,
   SectionFilterKeys,
   TreeFilterKeys,
-  useApplyThreadsFilterMutation,
+  useGetThreadsListMutation,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import { isEqual } from 'lodash';
@@ -50,7 +50,7 @@ export const useApplyThreadsFilter = ({
   const groupThreads = useAppSelector(getGroupThreads);
   const unReadMessagesCount = useAppSelector(getUnreadMesssageCount);
   const closedIssueThreadsCount = useAppSelector(getClosedIssueThreads).length;
-  const [post, response] = useApplyThreadsFilterMutation();
+  const [post, response] = useGetThreadsListMutation();
   const { fetchChannelMetadataByIds } = useGetPaginatedThreadsList(
     THREADS_SCREEN_TABS_MAP[type]
   );
@@ -103,11 +103,11 @@ export const useApplyThreadsFilter = ({
   );
 
   const handleRequest = useCallback(
-    (payload: ApplyThreadsFilterBodyRequest) => {
+    (payload: ThreadsListBody) => {
       post({
         workspaceId: sellerWorkspaceId,
         body: payload,
-        params: { sellerWorkspaceId },
+        sellerWorkspaceId,
       });
     },
     [post, sellerWorkspaceId]
@@ -197,7 +197,7 @@ export const useApplyThreadsFilter = ({
 
 const buildPayloadForCustomerThread = (
   appliedFilters: AppliedFiltersData
-): ApplyThreadsFilterBodyRequest => {
+): ThreadsListBody => {
   const teamMember = getSelectedFilterIds(
     appliedFilters,
     ListFilterKeys.TeamMembers
@@ -238,7 +238,7 @@ const buildPayloadForCustomerThread = (
 
 const getCustomerStatusFilters = (
   statusFilters: SectionAppliedItem[]
-): ApplyThreadsFilterStatusRequest => {
+): ThreadStatusFilterRequest => {
   const filter: Record<string, string[]> = {};
 
   statusFilters.forEach(({ section, id }) => {
@@ -252,7 +252,7 @@ const getCustomerStatusFilters = (
 
 const buildPayloadForIssueThread = (
   appliedFilters: AppliedFiltersData
-): ApplyThreadsFilterBodyRequest => {
+): ThreadsListBody => {
   const teamMember = getSelectedFilterIds(
     appliedFilters,
     ListFilterKeys.TeamMembers

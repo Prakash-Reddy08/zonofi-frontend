@@ -13,23 +13,24 @@ import {
   TreeInputData,
 } from '../filter';
 import {
-  GetThreadFiltersResponse,
-  CustomerThreadTreeTypeFilter,
-  FilterFolder,
-  CustomerThreadStatusFilter2,
-  ApplyThreadsFilterStatusRequest,
+  ThreadFilterResponse,
+  ThreadFilterChannels,
+  ThreadFilterFolder,
+  ThreadStatusFilter,
+  ThreadStatusFilterRequest,
+  ThreadFilterChannel,
 } from './model';
 import { Channel } from '../channel';
 
-export function handleConvertToTreeInput(input: CustomerThreadTreeTypeFilter) {
+export function handleConvertToTreeInput(input: ThreadFilterChannels) {
   const processFolder = (folder) => {
     const validChannels = folder?.channels.filter(
       (channel: Channel) => channel?.channelName
     );
 
     const validSubFolders = folder?.subFolders
-      .map((subFolder: FilterFolder) => processFolder(subFolder))
-      .filter((sub: FilterFolder) => sub !== null);
+      .map((subFolder: ThreadFilterFolder) => processFolder(subFolder))
+      .filter((sub: ThreadFilterFolder) => sub !== null);
 
     if (validChannels.length === 0 && validSubFolders.length === 0) {
       return null;
@@ -82,7 +83,9 @@ export function handleConvertToTreeInput(input: CustomerThreadTreeTypeFilter) {
   };
 }
 
-const convertChannelsToInput = (channels: Channel[]): TreeInputData[] => {
+const convertChannelsToInput = (
+  channels: ThreadFilterChannel[]
+): TreeInputData[] => {
   const data = channels
     .filter(({ channelName }) => !isEmpty(channelName))
     .map(({ id, channelName }) => {
@@ -96,7 +99,7 @@ const convertChannelsToInput = (channels: Channel[]): TreeInputData[] => {
 };
 
 const convertFoldersToInput = (
-  folders: FilterFolder[],
+  folders: ThreadFilterFolder[],
   root: string
 ): TreeInputData[] => {
   const data: TreeInputData[] = [];
@@ -121,7 +124,7 @@ const convertFoldersToInput = (
 };
 
 const convertToTreeInput = (
-  input: CustomerThreadTreeTypeFilter,
+  input: ThreadFilterChannels,
   root: string
 ): TreeInputData[] => {
   const { folders, rootChannels } = input;
@@ -133,8 +136,8 @@ const convertToTreeInput = (
 };
 
 export const handleStatusFilter = (
-  status: CustomerThreadStatusFilter2,
-  appliedStatus?: ApplyThreadsFilterStatusRequest
+  status: ThreadStatusFilter,
+  appliedStatus?: ThreadStatusFilterRequest
 ): SectionInputItem[] => {
   const applied: string[] = appliedStatus
     ? Object.entries(appliedStatus)
@@ -155,12 +158,12 @@ export const handleStatusFilter = (
   return statusfilter;
 };
 
-interface ThreadsMapping extends Mappings<GetThreadFiltersResponse> {
+interface ThreadsMapping extends Mappings<ThreadFilterResponse> {
   filterScreen: MobileSiftScreen[];
 }
 
 export const getThreadFilterItems = (
-  data: GetThreadFiltersResponse,
+  data: ThreadFilterResponse,
   screen: MobileSiftScreen
 ): FiltersData => {
   const mappings: ThreadsMapping[] = [
@@ -221,7 +224,7 @@ export const getThreadFilterItems = (
     .filter(({ filterScreen }) => filterScreen.includes(screen))
     .map(
       ({ filterScreen, ...mapping }) =>
-        mapping as Mappings<GetThreadFiltersResponse>
+        mapping as Mappings<ThreadFilterResponse>
     );
   const listFilter = createListFiltersData(data, screenMappings) || {};
   const sectionFilter: Partial<SectionFilterInput> = {};
@@ -229,7 +232,9 @@ export const getThreadFilterItems = (
 
   if (screen === MobileSiftScreen.CUSTOMER_THREADS) {
     const customerStatus = data?.statusFilter;
-    const statusfilter = handleStatusFilter(customerStatus);
+    const statusfilter = customerStatus
+      ? handleStatusFilter(customerStatus)
+      : [];
 
     sectionFilter[SectionFilterKeys.Status] = {
       multiSelect: true,
@@ -237,8 +242,10 @@ export const getThreadFilterItems = (
     };
 
     treeMappings.forEach(({ data, optionKey, root }) => {
-      const reqData = convertToTreeInput(data, root);
-      treeFilter[optionKey] = { applyParent: false, value: reqData };
+      if (data) {
+        const reqData = convertToTreeInput(data, root);
+        treeFilter[optionKey] = { applyParent: false, value: reqData };
+      }
     });
   }
 

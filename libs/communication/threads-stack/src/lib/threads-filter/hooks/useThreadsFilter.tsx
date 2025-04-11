@@ -1,6 +1,5 @@
 import {
   ChannelTypeEnum,
-  CustomerThreadStatusFilter2,
   Folder,
   ThreadsFitlers,
   dispatch,
@@ -11,7 +10,7 @@ import {
   updateAppliedThreadsFitler,
   updateCurrentChannel,
   useAppSelector,
-  useApplyThreadsFilterMutation,
+  useGetThreadsListMutation,
   useGetThreadFiltersMutation,
 } from '@zonofi/seller-rtk-store';
 import { ThemeContext, Avatar } from '@zonofi/shared';
@@ -24,10 +23,8 @@ import React, {
   useState,
 } from 'react';
 import Tab from '@mui/material/Tab';
-import { ThreadFilterAccordian } from '../components/accordian';
 import { COMMS_SVGS } from '@zonofi/communication-chats-stack';
 import { isArray, isNull, isPlainObject } from 'lodash';
-
 import { DropDownFilter } from '../components/DropDownFilters';
 import { theme } from '@zonofi/common';
 import { SegmentGroup } from '../components/segment-Group/SegmentGroup';
@@ -59,15 +56,6 @@ const commonStyles = {
     },
     '&:hover': {},
   },
-};
-
-const keyToTitleMap: Record<string, string> = {
-  campaign: 'Campaign',
-  dispatch: 'Dispatch',
-  invoice: 'Invoices',
-  order: 'Order Status',
-  payment: 'Payments',
-  priceList: 'Price List',
 };
 
 const otherFilter = {
@@ -122,7 +110,7 @@ export const useThreadsFilter = () => {
     useGetThreadFiltersMutation();
 
   const [applyThreadFilter, applyThreadFilterResponse] =
-    useApplyThreadsFilterMutation();
+    useGetThreadsListMutation();
 
   const handleChange = (event: SyntheticEvent, newValue: string) => {
     setSelectedFilterTab(newValue);
@@ -230,15 +218,13 @@ export const useThreadsFilter = () => {
           (i) => i !== item
         );
       } else {
-       item && selectedTransactionStatuses?.push(item);
+        item && selectedTransactionStatuses?.push(item);
       }
       return {
         ...prevState,
         [text]: {
           ...prevState?.[text],
-          [key]: selectedTransactionStatuses.filter(
-            (i) => i 
-          ),
+          [key]: selectedTransactionStatuses.filter((i) => i),
         },
       };
     });
@@ -574,7 +560,8 @@ export const useThreadsFilter = () => {
             listThreadFiltersResponse?.data?.status &&
             isPlainObject(listThreadFiltersResponse?.data?.status)
           ) {
-            let statusesObj = listThreadFiltersResponse?.data?.statusFilter || {};
+            let statusesObj =
+              listThreadFiltersResponse?.data?.statusFilter || {};
             return (
               <div>
                 <div className="thread-filter-teamMember-dropdown">
@@ -862,7 +849,6 @@ export const useThreadsFilter = () => {
 
   console.log('localAppliedFilters 2', localAppliedFilters);
 
-
   const onApplyFilter = () => {
     console.log('localAppliedFilters', localAppliedFilters);
     let channelType =
@@ -881,18 +867,16 @@ export const useThreadsFilter = () => {
           divisionIds: [],
           cfaIds: localAppliedFilters?.cfaList,
           status: {
-          ...localAppliedFilters?.transactionStatus,
-          transactionType: localAppliedFilters?.issueThreadTransaction,
-        },
+            ...localAppliedFilters?.transactionStatus,
+            transactionType: localAppliedFilters?.issueThreadTransaction,
+          },
 
-        routes: localAppliedFilters?.routes,
-        customerSegment: localAppliedFilters?.customerSegment,
-        customers: localAppliedFilters?.customer,
-      }
+          routes: localAppliedFilters?.routes,
+          customerSegment: localAppliedFilters?.customerSegment,
+          customers: localAppliedFilters?.customer,
+        },
       },
-      params: {
-        sellerWorkspaceId: workspaceId,
-      },
+      sellerWorkspaceId: workspaceId,
     });
     dispatch(
       updateAppliedThreadsFitler({ threadsFilters: localAppliedFilters })
@@ -910,8 +894,7 @@ export const useThreadsFilter = () => {
       listThreadFilters({
         workspaceId,
         body: {
-         
-          filter : {
+          filter: {
             channelType,
             status: {
               ...localAppliedFilters?.transactionStatus,
@@ -948,9 +931,9 @@ export const useThreadsFilter = () => {
           updateAppliedThreadsFitler({
             threadsFilters: {
               ...appliedFilters,
-              filteredChannels: applyThreadFilterResponse?.data?.channels?.map(
-                (i) => i?.id
-              ) || [],
+              filteredChannels:
+                applyThreadFilterResponse?.data?.channels?.map((i) => i?.id) ||
+                [],
             },
           })
         );

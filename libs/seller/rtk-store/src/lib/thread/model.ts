@@ -1,5 +1,3 @@
-import { Channel } from '../channel';
-
 export interface CreateIssueThread {
   sellerWorkspaceId: string;
   messageId: string;
@@ -32,8 +30,8 @@ export enum ThreadMemberRole {
 
 export interface Thread {
   unreadMessageCount: number;
-  description: any;
-  latestMessage: any;
+  description?: string;
+  latestMessage?: string;
   channelType: string;
   channelSubType: string;
   channelName: string;
@@ -75,7 +73,7 @@ export interface SearchThreadsResponse {
   groupsAndIssueThreads: ThreadItem[];
 }
 
-interface Customer {
+interface ThreadFilterCustomer {
   id: string;
   phone: string;
   phone2: string;
@@ -99,7 +97,7 @@ export interface SearchCustomerItem {
   name: string;
   distributorCode: string;
   companyName: string;
-  customer: Customer;
+  customer: ThreadFilterCustomer;
   spaceName: string;
 }
 
@@ -238,25 +236,13 @@ export interface CreateThread {
   inviteIds: string[];
 }
 
-export interface filterCustomerThreadRequest {
-  channelType: string;
-  teamMemberIds: string[];
-  inviteId: string;
-  sellerWorkspaceId: string;
-}
-
-export interface filterCustomerThreadResponse {
-  id: string;
-  channelName: string;
-}
-
 export enum IssueStatus {
   ASSIGNED = 'assigned',
   OPEN = 'open',
   CLOSED = 'closed',
 }
 
-export interface GetThreadFiltersRequest {
+export interface ThreadFiltersRequest {
   workspaceId: string;
   body: {
     filter: {
@@ -269,92 +255,128 @@ export interface GetThreadFiltersRequest {
   };
 }
 
-export interface GetThreadFiltersResponse {
-  cfas: {
-    id: string;
-    cfaCode: string;
-    name: string;
-  }[];
-  divisions: {
-    id: string;
-    code: string;
-    name: string;
-  }[];
-  members: {
-    inviteId: string;
-    employeeName?: string;
-    employeeCode: string;
-  }[];
-  status: CustomerThreadStatusFilter;
-  statusFilter: CustomerThreadStatusFilter2;
+export interface ThreadFilterResponse {
+  cfas?: ThreadFilterCfa[];
+  members?: ThreadFilterTeamMember[];
+  divisions?: ThreadFilterDivision[];
+  statusFilter?: ThreadStatusFilter;
+  status?: ThreadFilterStatus;
+  routes?: ThreadFilterChannels;
+  customerSegment?: ThreadFilterChannels;
   issueStatus?: string[];
-  customers: {
-    inviteId: string;
-    distributorCode: string;
-    name: string;
-  }[];
   transactionType?: string[];
-  customerSegment: CustomerThreadTreeTypeFilter;
-  routes: CustomerThreadTreeTypeFilter;
+  customers?: ThreadFilterCustomer[];
 }
 
-export interface CustomerThreadStatusFilter2 {
-  invoice: Record<string, number>;
-  payment: Record<string, number>;
-  dispatch: Record<string, number>;
-  campaign: Record<string, number>;
-  priceList: Record<string, number>;
-  order: Record<string, number>;
+interface ThreadFilterCustomer {
+  inviteId: string;
+  distributorCode: string;
+  name: string;
 }
 
-export interface CustomerThreadStatusFilter {
-  invoice: string[];
-  payment: string[];
-  dispatch: string[];
-  campaign: string[];
-  priceList: string[];
-  order: string[];
+export interface ThreadFilterChannels {
+  folders: ThreadFilterFolder[];
+  rootChannels: ThreadFilterChannel[];
 }
 
-export interface ApplyThreadsFilterRequest {
+export interface ThreadFilterFolder {
+  id: string;
+  name: string;
+  colorCode: string;
+  shadeVariation: string;
+  channels: ThreadFilterChannel[];
+  subFolders: ThreadFilterFolder[];
+}
+
+export interface ThreadFilterChannel {
+  id: string;
+  channelName: string;
+  type: string;
+  folderId: string;
+}
+
+interface ThreadFilterStatus {
+  Campaign: string[];
+  Order: string[];
+  Payment: string[];
+  Invoice: string[];
+  Dispatch: string[];
+  Issue: string[];
+}
+
+export interface ThreadStatusFilter {
+  Campaign: Record<string, number>;
+  Order: Record<string, number>;
+  Payment: Record<string, number>;
+  Invoice: Record<string, number>;
+  Dispatch: Record<string, number>;
+  Issue: Record<string, number>;
+}
+
+interface ThreadFilterDivision {
+  id: string;
+  name: string;
+  code: string;
+}
+
+interface ThreadFilterTeamMember {
+  inviteId: string;
+  employeeCode: string;
+  employeeName: null | string;
+}
+
+interface ThreadFilterCfa {
+  cfaCode: string;
+  id: string;
+  name: string;
+}
+
+export interface ThreadsListRequest {
   workspaceId: string;
-  body: ApplyThreadsFilterBodyRequest;
-  params: {
-    sellerWorkspaceId: string;
-  };
+  sellerWorkspaceId: string;
+  body: ThreadsListBody;
 }
 
-export interface ApplyThreadsFilterBodyRequest {
-  filter: {
-    channelType: string;
-    teamMemberIds?: string[];
-    divisionIds?: string[];
-    cfaIds?: string[];
-    status?: ApplyThreadsFilterStatusRequest;
-    customers?: string[];
-    routes?: string[];
-    customerSegment?: string[];
-  };
+export interface ThreadsListBody {
+  filter: ThreadsFilterRequest;
 }
 
-export interface ApplyThreadsFilterStatusRequest {
-  invoice?: string[];
-  payment?: string[];
-  campaign?: string[];
-  dispatch?: string[];
-  order?: string[];
-  priceList?: string[];
+interface ThreadsFilterRequest {
+  channelType: string;
+  teamMemberIds?: string[];
+  divisionIds?: string[];
+  cfaIds?: string[];
+  status?: ThreadStatusFilterRequest;
+  customers?: string[];
+  routes?: string[];
+  customerSegment?: string[];
+}
+export interface ThreadStatusFilterRequest {
+  Campaign?: string[];
+  Order?: string[];
+  Payment?: string[];
+  Invoice?: string[];
+  Dispatch?: string[];
   transactionType?: string[];
 }
 
-export interface ApplyThreadsFilterResponse {
-  channels: {
-    channelName: string;
-    id: string;
-  }[];
-  statusFilter: CustomerThreadStatusFilter2;
+export interface ThreadsListResponse {
+  channels: ThreadListChannel[];
+  statusFilter: ThreadStatusFilter;
 }
 
+interface ThreadListChannel {
+  name: string;
+  id: string;
+  customer?: ThreadListCustomer;
+}
+
+interface ThreadListCustomer {
+  name: string;
+  distributorCode: string;
+  id: string;
+  isActive: number;
+}
 export interface ThreadsFitlers {
   transactionStatus: Record<string, string[]>;
 
@@ -382,30 +404,8 @@ export interface ThreadsFitlers {
   };
 }
 
-export interface CustomerThreadTreeTypeFilter {
-  folders: FilterFolder[];
-  rootChannels: Channel[];
-}
-
-export interface FilterFolder {
-  channels: Channel[];
-  colorCode: string;
-  id: string;
-  name: string;
-  shadeVariation: string;
-  subFolders: FilterFolder[];
-}
-
 export const threadsFiltersInitialState = {
-  transactionStatus: {
-    // campaign: [],
-    // dispatch: [],
-    // invoice: [],
-    // order: [],
-    // payment: [],
-    // priceList: [],
-  },
-
+  transactionStatus: {},
   teamMember: [],
   cfaList: [],
   divisionList: [],
