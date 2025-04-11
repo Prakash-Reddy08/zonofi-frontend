@@ -23,90 +23,93 @@ interface UploadReceiptSectionProps {
   onMediaThreeDotPress: (item: CollectMediaItem) => void;
 }
 
-export const UploadReceiptSection: React.FC<UploadReceiptSectionProps> = ({
-  mediaState,
-  mediaFileState,
-  collectPaymentModalRef,
-  onSelectMediaPress,
-  onMediaThreeDotPress,
-}) => {
-  return (
-    <View>
-      <Text
-        style={[
-          globalStyles.ttHovesDemiBold10,
-          { color: colors['lightTheme'].secondaryBlack },
-        ]}
-      >
-        {Strings.UPLOAD_PAYMENT_RECEIPT}
-      </Text>
-      <Text
-        style={[
-          globalStyles.ttHovesRegular12,
-          globalStyles.mT4,
-          { color: colors['lightTheme'].textSecondary },
-        ]}
-      >
-        {Strings.UPLOAD_PAYMENT_REQUEST}
-      </Text>
-
-      <View
-        style={[
-          globalStyles.mT24,
-          globalStyles.borderRd12,
-          globalStyles.p16,
-          { backgroundColor: colors['lightTheme'].white },
-        ]}
-      >
-        <TouchableOpacity
-          activeOpacity={0.7}
-          style={[
-            globalStyles.borderWidth1,
-            globalStyles.borderRd4,
-            globalStyles.flexRowAlCenterJcCenter,
-            globalStyles.pV8,
-            {
-              borderColor: colors['lightTheme'].ashGray,
-              borderStyle: 'dashed',
-            },
-          ]}
-          onPress={() => collectPaymentModalRef.current?.uploadFilesModal()}
-        >
-          <SVGS.UploadFile />
+export const UploadReceiptSection: React.FC<UploadReceiptSectionProps> =
+  React.memo(
+    ({
+      mediaState,
+      mediaFileState,
+      collectPaymentModalRef,
+      onSelectMediaPress,
+      onMediaThreeDotPress,
+    }) => {
+      return (
+        <View>
           <Text
             style={[
-              globalStyles.ttHovesRegular14,
-              globalStyles.mL4,
+              globalStyles.ttHovesDemiBold10,
+              { color: colors['lightTheme'].secondaryBlack },
+            ]}
+          >
+            {Strings.UPLOAD_PAYMENT_RECEIPT}
+          </Text>
+          <Text
+            style={[
+              globalStyles.ttHovesRegular12,
+              globalStyles.mT4,
               { color: colors['lightTheme'].textSecondary },
             ]}
           >
-            {Strings.UPLOAD}
+            {Strings.UPLOAD_PAYMENT_REQUEST}
           </Text>
-        </TouchableOpacity>
 
-        {mediaState.error && (
-          <Text
+          <View
             style={[
-              globalStyles.ttHovesMedium12,
-              globalStyles.mT6,
-              { color: colors['lightTheme'].red70Opacity },
+              globalStyles.mT24,
+              globalStyles.borderRd12,
+              globalStyles.p16,
+              { backgroundColor: colors['lightTheme'].white },
             ]}
           >
-            {mediaState.error}
-          </Text>
-        )}
-        {mediaState.files?.map((item, index) => (
-          <View key={index}>
-            <MediaFileItem
-              item={item}
-              onSelectMediaPress={onSelectMediaPress}
-              onMediaThreeDotPress={onMediaThreeDotPress}
-              selectedFileName={mediaFileState.selectedFile?.name}
-              isParse={mediaFileState.isParse}
-            />
+            <TouchableOpacity
+              activeOpacity={0.7}
+              style={[
+                globalStyles.borderWidth1,
+                globalStyles.borderRd4,
+                globalStyles.flexRowAlCenterJcCenter,
+                globalStyles.pV8,
+                {
+                  borderColor: colors['lightTheme'].ashGray,
+                  borderStyle: 'dashed',
+                },
+              ]}
+              onPress={() => collectPaymentModalRef.current?.uploadFilesModal()}
+            >
+              <SVGS.UploadFile />
+              <Text
+                style={[
+                  globalStyles.ttHovesRegular14,
+                  globalStyles.mL4,
+                  { color: colors['lightTheme'].textSecondary },
+                ]}
+              >
+                {Strings.UPLOAD}
+              </Text>
+            </TouchableOpacity>
+
+            {mediaState.error && (
+              <Text
+                style={[
+                  globalStyles.ttHovesMedium12,
+                  globalStyles.mT6,
+                  { color: colors['lightTheme'].red70Opacity },
+                ]}
+              >
+                {mediaState.error}
+              </Text>
+            )}
+            {mediaState.files?.map((item, index) => (
+              <View key={index}>
+                <MediaFileItem
+                  item={item}
+                  onSelectMediaPress={onSelectMediaPress}
+                  onMediaThreeDotPress={onMediaThreeDotPress}
+                  selectedFileName={mediaFileState.selectedFile?.name}
+                  isParse={mediaFileState.isParse}
+                />
+              </View>
+            ))}
           </View>
-        ))}
-      </View>
-    </View>
+        </View>
+      );
+    }
   );
-};

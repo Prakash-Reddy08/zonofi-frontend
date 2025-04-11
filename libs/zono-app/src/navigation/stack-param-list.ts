@@ -641,7 +641,7 @@ export type SellerActionStackParamList = {
   CollectPaymentScreen: {
     paymentData?: PaymentDetailsState;
     mediaData?: CollectMediaItem[];
-    invocieData?: Invoice[];
+    invoiceData?: Invoice[];
     isEditMode?: boolean;
     paymentId?: string;
   };
