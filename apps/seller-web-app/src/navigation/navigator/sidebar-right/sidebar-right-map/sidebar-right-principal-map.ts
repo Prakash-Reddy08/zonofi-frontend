@@ -87,7 +87,7 @@ const mapValueForPrinipalsAndHome: SidebarRightItem[] = [
     path: CFA_COMMERCE_APP_ROUTES.PRICE_LIST,
     permissions: PERMISSIONS_LIST.DIVISIONS_LIST.permissions,
     displayText: 'Price List',
-    icon: SVGS.PriceListIcon,
+    icon: SHARED_SVGS.PriceListIcon,
   },
   // {
   //   path: CFA_COMMERCE_APP_ROUTES.RETURNS_LIST,
@@ -174,7 +174,7 @@ export const sidebarRightPrincipalMap: SidebarRightMap = {
     {
       displayText: 'Account',
       permissions: [],
-      icon: SHARED_SVGS.sidebarMyAccountIcon,
+      icon: SHARED_SVGS.AccountIcon,
       path: ALL_ROUTES.FIRM_DETAILS.path,
     },
     {
