@@ -789,7 +789,8 @@ export const useUploadedBulkFileView = () => {
           </View>
         ) : (
           '-'
-        ),
+          ),
+        categoryCode: item?.categoryCode,
       };
     });
   };

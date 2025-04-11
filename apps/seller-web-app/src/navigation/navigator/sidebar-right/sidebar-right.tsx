@@ -58,10 +58,7 @@ export const SidebarRight: React.FC<SideBarRightProps> = ({ tourRefs }) => {
   };
 
   React.useEffect(() => {
-    (window as any).handleSideBarEntityClick;
-    // return () => {
-    //   delete (window as any).handleSideBarEntityClick;
-    // };
+    (window as any).handleSideBarEntityClick = handleSideBarEntityClick
   }, []);
 
 

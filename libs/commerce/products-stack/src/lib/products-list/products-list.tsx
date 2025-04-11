@@ -65,7 +65,7 @@ export interface ProductsListProps {
   ) => void;
   editOrder?: boolean;
   onClickEdit?: (id: number, productId?: number) => any;
-  onClickDisableEnable?: (selectedProductId: number) => any;
+  onClickDisableEnable?: (selectedProductId: number, productId: number) => any;
   addingProductToOrder?: boolean;
   categoryEdit?: boolean;
   categoryActionType?: string;
@@ -1120,7 +1120,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
                       // }
                       onPress={() => {
                         onClickDisableEnable &&
-                          onClickDisableEnable(product?.id);
+                          onClickDisableEnable(product?.id, product?.productId);
 
                         // setIsPopupOpen(false); // Close popup after clicking
                       }}

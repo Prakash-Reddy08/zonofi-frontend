@@ -111,7 +111,6 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
   const cfaIds = getSelectedFilterIds(appliedFilters, ListFilterKeys.Cfa) || [];
   const status =
     getSelectedFilterIds(appliedFilters, ListFilterKeys.OrderStatus) || [];
-
   const customerIds =
     getSelectedFilterIds(appliedFilters, ListFilterKeys.Customers) || [];
   const importSource = getSelectedFilterIds(
@@ -122,6 +121,10 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
     getSelectedFilterIds(appliedFilters, ListFilterKeys.OrderTags).map(
       Number
     ) || [];
+  const sourceFilter = getSelectedFilterIds(
+    appliedFilters,
+    ListFilterKeys.OrderSource
+  )[0];
 
   const getOrders = React.useCallback(
     (searchKeyword?: string) => {
@@ -162,6 +165,7 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
             customerIds,
             importSource,
             tagIds,
+            sourceFilter,
           },
           ...(searchKeyword ? { searchKeyword } : {}),
         },

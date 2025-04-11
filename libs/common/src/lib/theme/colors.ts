@@ -46,6 +46,7 @@ const colorsCommon = {
   antiFlashWhite: '#F0F0F0',
   mistGray: '#D9D9D9',
   lavenderWeb: '#E6F0FF',
+  silverSand: '#BABCC8',
 };
 
 export const colors = {

@@ -939,7 +939,6 @@ export const useGetTemplateFromData = (
       const templateParams = currentTemplate[1]?.params || [];
       const templateComponents = TemplateComponentsMap?.[name] || [];
       const buttons = getButtons(name);
-      console.log('templateParams', envelope?.timetoken);
 
       return {
         template: {

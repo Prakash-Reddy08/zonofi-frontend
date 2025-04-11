@@ -226,16 +226,12 @@ const Customers: React.FC = () => {
 
   const [downloadCustomerListAPI, downloadCustomerListAPIResponse] =
     useInitiateCustomerListDownloadMutation();
-    
-    useEffect(() => {
-      (window as any).openCustomerDetailsDrawer = () => {
-        setIsCustomerDetailsDrawerOpen(true);
-      };
-      return () => {
-        delete (window as any).openCustomerDetailsDrawer;
-      };
-    }, []);
-    
+
+  useEffect(() => {
+    (window as any).setIsCustomerDetailsDrawerOpen =
+      setIsCustomerDetailsDrawerOpen;
+  }, []);
+
   useEffect(() => {
     if (downloadCustomerListAPIResponse?.isSuccess) {
       setToastMsg({
@@ -763,7 +759,10 @@ const Customers: React.FC = () => {
                             : 'transparent',
                       }}
                     >
-                      <div style={{...styles.listItem, padding: '10px 14px'}} className='customer-list-add-customer-button-text'>
+                      <div
+                        style={{ ...styles.listItem, padding: '10px 14px' }}
+                        className="customer-list-add-customer-button-text"
+                      >
                         <Icon
                           type={'feather'}
                           name={'plus-circle'}

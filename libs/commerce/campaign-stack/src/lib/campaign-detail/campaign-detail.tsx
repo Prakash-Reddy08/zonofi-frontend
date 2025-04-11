@@ -129,6 +129,9 @@ export const CampaignDetail = () => {
 
   const actionToastData = useAppSelector(getActionToastData);
 
+
+  console.log('actionToastData', actionToastData)
+
   React.useEffect(() => {
     dispatch(clearAppliedFilter());
   }, [selectedTab]);
