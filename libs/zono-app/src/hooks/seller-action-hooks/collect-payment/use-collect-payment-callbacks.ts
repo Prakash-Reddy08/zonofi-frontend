@@ -1,0 +1,185 @@
+import { RefObject, useCallback } from 'react';
+import moment from 'moment';
+import {
+  CollectMediaItem,
+  CollectPaymentModalRef,
+  MediaFileState,
+  MediaState,
+  PaymentDataState,
+  PaymentDetailValue,
+  PaymentDetailsState,
+  PaymentFieldKeys,
+  PaymentModeType,
+} from '../../../types';
+import { Strings } from '../../../constants';
+import { formatTo12Hour } from '../../../helpers';
+import { ErrorVariants, dispatch, showToast } from '@zonofi/seller-rtk-store';
+
+interface useCollectPaymentCallabcksProps {
+  setPaymentDetails: React.Dispatch<React.SetStateAction<PaymentDetailsState>>;
+  setPaymentState: React.Dispatch<React.SetStateAction<PaymentDataState>>;
+  setMediaState: React.Dispatch<React.SetStateAction<MediaState>>;
+  setMediaFileState: React.Dispatch<React.SetStateAction<MediaFileState>>;
+  parsePaymentFile: () => Promise<void>;
+  setPickerState: React.Dispatch<
+    React.SetStateAction<{ datePicker: boolean; timePicker: boolean }>
+  >;
+  collectPaymentModalRef: RefObject<CollectPaymentModalRef>;
+  mediaFileState: MediaFileState;
+}
+
+export const useCollectPaymentCallabcks = ({
+  setPickerState,
+  setPaymentDetails,
+  setPaymentState,
+  setMediaFileState,
+  setMediaState,
+  collectPaymentModalRef,
+  mediaFileState,
+  parsePaymentFile,
+}: useCollectPaymentCallabcksProps) => {
+  const onDismissDateTime = useCallback(() => {
+    setPickerState((prev) => ({
+      ...prev,
+      datePicker: false,
+      timePicker: false,
+    }));
+  }, []);
+
+  const handleValueChange = useCallback(
+    (fieldName: string, value: PaymentDetailValue) => {
+      setPaymentDetails((prev) => ({
+        ...prev,
+        [fieldName]: value,
+      }));
+
+      if (fieldName === PaymentFieldKeys.PAYMENT_MODE) {
+        setPaymentState((prev) => ({
+          ...prev,
+          selectedPaymentMode: value as PaymentModeType,
+        }));
+      }
+    },
+    []
+  );
+
+  const handleUploadPic = useCallback((files: CollectMediaItem[]) => {
+    if (files.length > 0) {
+      setMediaState((prevState) => {
+        if (prevState.files.length + files.length > 7) {
+          return {
+            ...prevState,
+            error: Strings.MAX_FILES_ALLOWED,
+          };
+        }
+        return {
+          files: [...prevState.files, ...files],
+          error: '',
+        };
+      });
+    }
+    collectPaymentModalRef.current?.closeUploadModal();
+  }, []);
+
+  const onConfirmDateTime = useCallback(
+    (params: any, type: string) => {
+      onDismissDateTime();
+      let key = '';
+      let value = '';
+
+      if (type === 'date') {
+        key = PaymentFieldKeys.PAYMENT_DATE;
+        const formattedDate = new Date(params.date).toISOString();
+        value = moment(formattedDate).format('DD/MM/YYYY');
+      } else {
+        key = PaymentFieldKeys.PAYMENT_TIME;
+        const { hours, minutes } = params;
+        const timeIn24Hour = `${hours}:${
+          minutes < 10 ? `0${minutes}` : minutes
+        }`;
+        value = formatTo12Hour(timeIn24Hour);
+      }
+
+      handleValueChange(key, value);
+    },
+    [onDismissDateTime, handleValueChange]
+  );
+  const onViewImagePress = useCallback(() => {
+    if (mediaFileState.selectedFile) {
+      collectPaymentModalRef.current?.closeThreeDotModal();
+      collectPaymentModalRef.current?.viewImageModal(
+        mediaFileState.selectedFile
+      );
+    }
+  }, [mediaFileState.selectedFile]);
+
+  const onParseImagePress = async () => {
+    setMediaFileState((prev: MediaFileState) => ({
+      ...prev,
+      isParsingLoader: true,
+      isParse: false,
+      isMenuSelection: false,
+    }));
+    await parsePaymentFile();
+    collectPaymentModalRef.current?.closeThreeDotModal();
+  };
+
+  const onConfirmImageDeletion = useCallback(() => {
+    if (mediaFileState.selectedFile) {
+      setMediaState((prevState: MediaState) => ({
+        ...prevState,
+        files: prevState.files.filter(
+          (file) => file.id !== mediaFileState.selectedFile?.id
+        ),
+        error: '',
+      }));
+      setMediaFileState((prev: MediaFileState) => ({
+        ...prev,
+        selectedFile: null,
+      }));
+      collectPaymentModalRef.current?.closeDeleteActionModal();
+      setTimeout(() => {
+        dispatch(
+          showToast({
+            canDisplay: true,
+            message: Strings.ATTACHMENT_DELETED,
+            responseStatus: 'Success',
+            type: ErrorVariants.SUCCESS,
+          })
+        );
+      }, 100);
+    }
+  }, [mediaFileState.selectedFile]);
+
+  const onSelectMediaPress = useCallback((item: CollectMediaItem) => {
+    const newFile = { ...item, id: Date.now() };
+    setMediaFileState((prev: MediaFileState) => ({
+      ...prev,
+      selectedFile: newFile,
+      isParse: false,
+      isMenuSelection: false,
+    }));
+  }, []);
+
+  const onMediaThreeDotPress = useCallback((item: CollectMediaItem) => {
+    setMediaFileState((prev: MediaFileState) => ({
+      ...prev,
+      selectedFile: item,
+      isParse: false,
+      isMenuSelection: true,
+    }));
+    collectPaymentModalRef.current?.filesThreeDotModal();
+  }, []);
+
+  return {
+    onDismissDateTime,
+    handleValueChange,
+    handleUploadPic,
+    onConfirmDateTime,
+    onViewImagePress,
+    onParseImagePress,
+    onConfirmImageDeletion,
+    onSelectMediaPress,
+    onMediaThreeDotPress,
+  };
+};

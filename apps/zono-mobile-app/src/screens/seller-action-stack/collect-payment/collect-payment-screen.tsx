@@ -1,5 +1,5 @@
 import React, { FC, useCallback, useEffect, useRef, useState } from 'react';
-import { View } from 'react-native';
+import { BackHandler, View } from 'react-native';
 import {
   colors,
   Divider,
@@ -39,7 +39,6 @@ import {
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
-import { useFocusEffect } from '@react-navigation/native';
 
 export const CollectPaymentScreen: FC<
   SellerActionStackNavProps<'CollectPaymentScreen'>
@@ -140,16 +139,22 @@ export const CollectPaymentScreen: FC<
     parseFile();
   }, [mediaFileState.selectedFile, mediaFileState.isMenuSelection]);
 
-  useFocusEffect(
-    useCallback(() => {
-      return () => {
-        dispatch(updateAllSelectedItem({}));
-      };
-    }, [])
-  );
+  React.useEffect(() => {
+    const backHandler = BackHandler.addEventListener(
+      'hardwareBackPress',
+      onBackPress
+    );
+
+    return () => backHandler.remove();
+  }, []);
 
   const onBackPress = () => {
-    navigation.canGoBack() && navigation.goBack();
+    dispatch(updateAllSelectedItem({}));
+    if (navigation.canGoBack()) {
+      navigation.goBack();
+      return true;
+    }
+    return false;
   };
 
   const onDismissDateTime = useCallback(() => {
