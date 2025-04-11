@@ -2,9 +2,9 @@ import React from 'react';
 import './sign-up-container.scss';
 import { SVGS } from '../assets';
 
-export const SignUpContainer: React.FC<any> = ({ children }) => {
+export const SignUpContainer: React.FC<any> = ({ children, customClass }) => {
   return (
-    <div className="sign-up-container primary-font-regular">
+    <div className={`sign-up-container primary-font-regular ${customClass}`}>
       <img src={SVGS.ZotokLogo} className="sign-up-container-img" />
       {children}
       <span className="sign-up-container-terms seller-font-size-regular">
