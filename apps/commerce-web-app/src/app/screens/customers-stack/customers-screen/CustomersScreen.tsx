@@ -1597,6 +1597,7 @@ const Customers: React.FC = () => {
         closeDrawer={() => setIsCustomerDetailsDrawerOpen(false)}
         selectedId={selectedId}
         customerCode={selectedCustomerCode}
+        setIsOpenDrawer={setIsOpenDrawer}
       />
       <DownloadCustomersDrawer
         isOpen={isOpenDownloads}
