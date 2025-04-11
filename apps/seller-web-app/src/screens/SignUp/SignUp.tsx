@@ -1,10 +1,15 @@
-import React from 'react';
-import './SignUp.scss';
+import React, { useState } from 'react';
 import { SHARED_PNGS } from '@zonofi/shared';
-import { SignUpNow } from '@zonofi/seller-sign-up-stack';
+import { SignUpGSTDetails, SignUpNow } from '@zonofi/seller-sign-up-stack';
+import { useSignUp } from './use-sign-up';
 import './SignUp.scss';
 
 export const SignUp: React.FC = () => {
+  const {} = useSignUp();
+
+  const [isOtpVerified, setIsOtpVerified] = useState(false);
+  const [gstin, setGstin] = useState('');
+
   return (
     <div
       className="sign-up"
@@ -15,7 +20,11 @@ export const SignUp: React.FC = () => {
         flex: 1,
       }}
     >
-      <SignUpNow />
+      {!isOtpVerified ? (
+        <SignUpNow setIsOtpVerified={setIsOtpVerified} />
+      ) : (
+        <SignUpGSTDetails gstin={gstin} setGstin={setGstin} />
+      )}
     </div>
   );
 };

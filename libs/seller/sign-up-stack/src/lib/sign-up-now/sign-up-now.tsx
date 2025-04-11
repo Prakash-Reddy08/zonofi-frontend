@@ -1,14 +1,16 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { SignUpContainer } from '../sign-up-container/sign-up-container';
 import { ZoButton, ZoInputText } from '@zonofi/zo-components';
 import './sign-up-now.scss';
 import { useSignUpNow } from './hooks/use-sign-up-now';
 import { isEmpty } from 'lodash';
 import OtpInput from 'react-otp-input';
-import { SVGS } from '../assets';
-import { GstinScreen } from '../gstin-screen/gstinScreen';
 
-export const SignUpNow: React.FC = () => {
+interface SignUpNowProps {
+  setIsOtpVerified: (val: boolean) => void;
+}
+
+export const SignUpNow: React.FC<SignUpNowProps> = ({ setIsOtpVerified }) => {
   const {
     loginVal,
     setLoginVal,
@@ -19,20 +21,12 @@ export const SignUpNow: React.FC = () => {
     sendOtpAPIResponse,
     setShowOtpInput,
     showOtpInput,
-  } = useSignUpNow();
-
-  const [isOtpVerified, setIsOtpVerified] = useState(false);
-  const [gstin, setGstin] = useState('');
-
-  // Function to handle OTP verification
-  const handleVerifyOtp = () => {
-    if (!isEmpty(otpToLogin) && otpToLogin.length === 4) {
-      setIsOtpVerified(true); // Move to the next screen
-    }
-  };
+    onVerifyOtp,
+    verifyOtpAPIResponse,
+  } = useSignUpNow({ setIsOtpVerified });
 
   return (
-    !isOtpVerified ? (<SignUpContainer>
+    <SignUpContainer>
       <div className="sign-up-now">
         <div className="sign-up-now-heading">
           <span className="primary-font-semibold seller-font-size-heading">
@@ -49,7 +43,7 @@ export const SignUpNow: React.FC = () => {
             required={true}
             startAdornment={isEmail ? '' : '+91'}
             value={loginVal}
-            onBlur={(val: string) => { }}
+            onBlur={(val: string) => {}}
             inputFieldProps={{
               name: 'loginVal',
               value: loginVal,
@@ -101,9 +95,8 @@ export const SignUpNow: React.FC = () => {
                 }}
               />
               <ZoButton
-                // onClick={() => { }}
-                onClick={handleVerifyOtp}
-                isLoading={false}
+                onClick={onVerifyOtp}
+                isLoading={verifyOtpAPIResponse?.isLoading}
                 label={'Verify OTP'}
                 className="sign-up-now-btn"
                 disabled={isEmpty(otpToLogin)}
@@ -112,8 +105,6 @@ export const SignUpNow: React.FC = () => {
           )}
         </div>
       </div>
-    </SignUpContainer>) : (
-      <GstinScreen gstin={gstin} setGstin={setGstin} />
-    )
+    </SignUpContainer>
   );
 };
