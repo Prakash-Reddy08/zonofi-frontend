@@ -4,14 +4,9 @@ import {
   CollectMediaItem,
   ParsedPaymentDetails,
   PaymentFieldKeys,
-  PaymentFieldState,
   PaymentMediaDetails,
-  PaymentModeType,
   QuickLinksStackNavProps,
   ScreenWrapper,
-  defaultPaymentDetails,
-  formatToIndianCurrency,
-  paymentTypeFields,
   colors,
   globalStyles,
   Strings,
@@ -25,21 +20,16 @@ import {
   PaymentFooterDualButton,
   usePaymentDetailsButton,
   PaymentInvoiceDetails,
+  ZONOAPPROUTES,
+  MappedPaymentDetailsState,
+  usePaymentDetailsData,
 } from '@zonofi/zono-app';
 import { camelCase, isEmpty, startCase } from 'lodash';
 import {
-  Invoice,
-  OfflinePaymentDetails,
   getSelectedPrincipalAccount,
   getUserData,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
-
-interface PaymentDetailsState {
-  mappedPaymentDetails: PaymentFieldState[];
-  paymentMediaFiles: CollectMediaItem[];
-  mappedPaymentInvoice: Invoice[];
-}
 
 export const PaymentDetailsScreen: React.FC<
   QuickLinksStackNavProps<'PaymentDetailsScreen'>
@@ -48,19 +38,20 @@ export const PaymentDetailsScreen: React.FC<
 
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const userData = useAppSelector(getUserData);
-  const { response: paymentDetailsResponse } = useGetPaymentDetails({
-    paymentId: route.params?.id,
-  });
 
-  const [paymentDetails, setPaymentDetails] = useState<PaymentDetailsState>({
-    mappedPaymentDetails: [],
-    paymentMediaFiles: [],
-    mappedPaymentInvoice: [],
-  });
-
+  const [paymentDetails, setPaymentDetails] =
+    useState<MappedPaymentDetailsState>({
+      mappedPaymentDetails: [],
+      paymentMediaFiles: [],
+      mappedPaymentInvoice: [],
+    });
   const [selectedFile, setSelectedFile] = useState<CollectMediaItem>();
   const [moreOptionsOpen, setMoreOptionsOpen] = useState<boolean>(false);
   const [paymentType, setPaymentType] = useState<string>('');
+
+  const { response: paymentDetailsResponse } = useGetPaymentDetails({
+    paymentId: route.params?.id,
+  });
 
   const { onAcceptPress, onRejectPress, rejectLoader, acceptLoader } =
     usePaymentDetailsButton({
@@ -70,89 +61,58 @@ export const PaymentDetailsScreen: React.FC<
       collectPaymentModalRef,
     });
 
-  const getPaymentDetailsData = useCallback(() => {
-    if (!paymentDetailsResponse.data) return;
-
-    const updates: Partial<PaymentDetailsState> = {};
-
-    if (paymentDetailsResponse.data?.files?.length) {
-      updates.paymentMediaFiles = paymentDetailsResponse.data.files.map(
-        (file) => ({
-          id: Math.ceil(Math.random() * 1000),
-          path: file.url,
-          name: file.fileName,
-          mime: 'image/jpeg',
-        })
-      );
-    }
-
-    if (paymentDetailsResponse.data.paymentInvoiceMap?.length) {
-      updates.mappedPaymentInvoice =
-        paymentDetailsResponse.data.paymentInvoiceMap.map(
-          (item) => item.invoice
-        ) as Invoice[];
-    }
-
-    const modeKey = Object.keys(PaymentModeType).find(
-      (key) => key === paymentDetailsResponse.data?.paymentMode.toUpperCase()
-    ) as keyof typeof PaymentModeType;
-    const mode = PaymentModeType[modeKey];
-    const allFields = [
-      ...defaultPaymentDetails,
-      ...(paymentTypeFields[mode] || []),
-    ];
-
-    const mappedPaymentDetails = allFields.map((field) => {
-      const responseKey = paymentDetailsResponse.data
-        ? Object.keys(paymentDetailsResponse.data).find(
-            (key) => key.toLowerCase() === field.key.toLowerCase()
-          )
-        : undefined;
-      let value = responseKey
-        ? paymentDetailsResponse.data?.[
-            responseKey as keyof OfflinePaymentDetails
-          ]
-        : 'N/A';
-
-      switch (field.key) {
-        case PaymentFieldKeys.PAYMENT_MODE:
-          value = String(mode);
-          break;
-        case PaymentFieldKeys.AMOUNT_PAID:
-          value = `${Strings.RUPEE_SIGN} ${formatToIndianCurrency(
-            String(value)
-          )}`;
-          break;
-        case PaymentFieldKeys.PAYMENT_TYPE:
-          setPaymentType(value);
-          break;
-      }
-
-      return {
-        ...field,
-        value: value != null ? String(value) : 'N/A',
-      };
-    });
-
-    updates.mappedPaymentDetails = mappedPaymentDetails;
-    setPaymentDetails((prev) => ({ ...prev, ...updates }));
-  }, [paymentDetailsResponse.data]);
+  const { ProcessedPaymentDataMapping } = usePaymentDetailsData();
 
   useEffect(() => {
     if (paymentDetailsResponse.isSuccess && paymentDetailsResponse.data) {
-      getPaymentDetailsData();
+      const { paymentDetails, paymentType } = ProcessedPaymentDataMapping({
+        paymentData: paymentDetailsResponse.data,
+      });
+      setPaymentDetails(paymentDetails);
+      setPaymentType(paymentType);
     }
-  }, [paymentDetailsResponse, getPaymentDetailsData]);
+  }, [paymentDetailsResponse]);
 
   const moreOptionActionItems: MoreOptionToolTipItem[] = useMemo(
     () => [
       {
-        text: 'Edit',
-        onPress: () => {},
+        text: Strings.EDIT,
+        onPress: () => {
+          const paymentEditDetails =
+            paymentDetails.mappedPaymentDetails?.reduce(
+              (acc: Record<string, string | number>, item) => {
+                if (item.key === PaymentFieldKeys.AMOUNT_PAID && item.value) {
+                  const amountValue = item.value
+                    .replace(Strings.RUPEE_SIGN, '')
+                    .replace(/,/g, '')
+                    .trim();
+                  acc[item.key] = parseFloat(amountValue) || 0;
+                } else {
+                  acc[item.key] = item.value ?? '';
+                }
+                return acc;
+              },
+              {} as Record<string, string | number>
+            );
+
+          const paramsData = {
+            paymentData: paymentEditDetails,
+            mediaData: paymentDetails.paymentMediaFiles,
+            invoiceData: paymentDetails.mappedPaymentInvoice,
+            isEditMode: true,
+            paymentId: route.params?.id,
+          };
+
+          //@ts-ignore
+          navigation.navigate(ZONOAPPROUTES.SELLER_ACTION_STACK, {
+            screen: ZONOAPPROUTES.COLLECT_PAYMENT_SCREEN,
+            params: paramsData,
+          });
+        },
         icon: <SVGS.EditBlack />,
       },
     ],
-    []
+    [paymentDetails]
   );
 
   const onViewImagePress = useCallback(() => {

@@ -1,5 +1,5 @@
-import React, { FC, useCallback, useEffect, useRef, useState } from 'react';
-import { View } from 'react-native';
+import React, { FC, useEffect, useRef, useState } from 'react';
+import { BackHandler, View } from 'react-native';
 import {
   colors,
   Divider,
@@ -10,14 +10,10 @@ import {
   globalStyles,
   ScreenWrapper,
   GradientButton,
-  formatTo12Hour,
   MediaFileState,
   PaymentModeType,
-  CollectMediaItem,
-  PaymentFieldKeys,
   PaymentDataState,
   useUploadPayment,
-  PaymentDetailValue,
   PaymentDetailsState,
   UploadReceiptSection,
   usePaymentFileParser,
@@ -27,29 +23,35 @@ import {
   SellerActionStackNavProps,
   ZONOAPPROUTES,
   InvoiceSelectionSection,
+  useCollectPaymentCallabcks,
 } from '@zonofi/zono-app';
 import {
   store,
   dispatch,
-  showToast,
-  ErrorVariants,
   ChannelDetails,
   getCurrentChannel,
   updateAllSelectedItem,
 } from '@zonofi/seller-rtk-store';
-import moment from 'moment';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
-import { useFocusEffect } from '@react-navigation/native';
 
 export const CollectPaymentScreen: FC<
   SellerActionStackNavProps<'CollectPaymentScreen'>
-> = ({ navigation }) => {
+> = ({ navigation, route }) => {
+  const {
+    paymentData = {},
+    mediaData = [],
+    invoiceData = [],
+    isEditMode = false,
+    paymentId = '',
+  } = route?.params || {};
+
   const channel = getCurrentChannel(store.getState()) as ChannelDetails;
   const { channelName } = channel;
 
   // Refs
   const collectPaymentModalRef = useRef<CollectPaymentModalRef>(null);
   const scrollViewRef = useRef<KeyboardAwareScrollView>(null);
+  const isInitializedRef = useRef(false);
 
   // State
   const [pickerState, setPickerState] = useState({
@@ -84,9 +86,60 @@ export const CollectPaymentScreen: FC<
     mediaState,
     paymentDetails,
     paymentState,
-    mediaFileState,
     setPaymentState,
+    isEdit: isEditMode,
+    paymentId: paymentId,
   });
+
+  const {
+    onDismissDateTime,
+    handleValueChange,
+    handleUploadPic,
+    onConfirmDateTime,
+    onViewImagePress,
+    onParseImagePress,
+    onConfirmImageDeletion,
+    onSelectMediaPress,
+    onMediaThreeDotPress,
+  } = useCollectPaymentCallabcks({
+    setPickerState,
+    setPaymentDetails,
+    setPaymentState,
+    setMediaFileState,
+    setMediaState,
+    collectPaymentModalRef,
+    mediaFileState,
+    parsePaymentFile,
+  });
+
+  useEffect(() => {
+    if (!isEditMode) return;
+    if (isInitializedRef.current) return;
+
+    if (Object.keys(paymentData || {}).length > 0) {
+      const formattedPaymentData = {
+        ...paymentData,
+        paymentDate: paymentData.paymentDate || 'N/A',
+        paymentTime: paymentData.paymentTime || 'N/A',
+      };
+
+      setPaymentState((prev) => ({
+        ...prev,
+        selectedPaymentMode: paymentData?.paymentMode as PaymentModeType,
+      }));
+      setPaymentDetails(formattedPaymentData as PaymentDetailsState);
+    }
+    if (mediaData && mediaData.length > 0) {
+      setMediaState({
+        files: mediaData,
+        error: '',
+      });
+    }
+    if (invoiceData && invoiceData.length > 0) {
+      dispatch(updateAllSelectedItem(invoiceData));
+    }
+    isInitializedRef.current = true;
+  }, [isEditMode, paymentData, mediaData, invoiceData]);
 
   useEffect(() => {
     const parseFile = async () => {
@@ -99,152 +152,30 @@ export const CollectPaymentScreen: FC<
     parseFile();
   }, [mediaFileState.selectedFile, mediaFileState.isMenuSelection]);
 
-  useFocusEffect(
-    useCallback(() => {
-      return () => {
-        dispatch(updateAllSelectedItem({}));
-      };
-    }, [])
-  );
+  React.useEffect(() => {
+    const backHandler = BackHandler.addEventListener(
+      'hardwareBackPress',
+      onBackPress
+    );
+
+    return () => backHandler.remove();
+  }, []);
 
   const onBackPress = () => {
-    navigation.canGoBack() && navigation.goBack();
+    dispatch(updateAllSelectedItem({}));
+    if (navigation.canGoBack()) {
+      navigation.goBack();
+      return true;
+    }
+    return false;
   };
-
-  const onDismissDateTime = useCallback(() => {
-    setPickerState((prev) => ({
-      ...prev,
-      datePicker: false,
-      timePicker: false,
-    }));
-  }, []);
-
-  const handleValueChange = useCallback(
-    (fieldName: string, value: PaymentDetailValue) => {
-      setPaymentDetails((prev) => ({
-        ...prev,
-        [fieldName]: value,
-      }));
-
-      if (fieldName === PaymentFieldKeys.PAYMENT_MODE) {
-        setPaymentState((prev) => ({
-          ...prev,
-          selectedPaymentMode: value as PaymentModeType,
-        }));
-      }
-    },
-    []
-  );
-
-  const handleUploadPic = useCallback((files: CollectMediaItem[]) => {
-    if (files.length > 0) {
-      setMediaState((prevState) => {
-        if (prevState.files.length + files.length > 7) {
-          return {
-            ...prevState,
-            error: Strings.MAX_FILES_ALLOWED,
-          };
-        }
-        return {
-          files: [...prevState.files, ...files],
-          error: '',
-        };
-      });
-    }
-    collectPaymentModalRef.current?.closeUploadModal();
-  }, []);
-
-  const onConfirmDateTime = useCallback(
-    (params: any, type: string) => {
-      onDismissDateTime();
-      let key = '';
-      let value = '';
-
-      if (type === 'date') {
-        key = PaymentFieldKeys.PAYMENT_DATE;
-        const formattedDate = new Date(params.date).toISOString();
-        value = moment(formattedDate).format('DD/MM/YYYY');
-      } else {
-        key = PaymentFieldKeys.PAYMENT_TIME;
-        const { hours, minutes } = params;
-        const timeIn24Hour = `${hours}:${
-          minutes < 10 ? `0${minutes}` : minutes
-        }`;
-        value = formatTo12Hour(timeIn24Hour);
-      }
-
-      handleValueChange(key, value);
-    },
-    [onDismissDateTime, handleValueChange]
-  );
-
-  const onViewImagePress = useCallback(() => {
-    if (mediaFileState.selectedFile) {
-      collectPaymentModalRef.current?.closeThreeDotModal();
-      collectPaymentModalRef.current?.viewImageModal(
-        mediaFileState.selectedFile
-      );
-    }
-  }, [mediaFileState.selectedFile]);
-
-  const onParseImagePress = async () => {
-    setMediaFileState((prev) => ({
-      ...prev,
-      isParsingLoader: true,
-      isParse: false,
-      isMenuSelection: false,
-    }));
-    await parsePaymentFile();
-    collectPaymentModalRef.current?.closeThreeDotModal();
-  };
-
-  const onConfirmImageDeletion = useCallback(() => {
-    if (mediaFileState.selectedFile) {
-      setMediaState((prevState) => ({
-        ...prevState,
-        files: prevState.files.filter(
-          (file) => file.id !== mediaFileState.selectedFile?.id
-        ),
-        error: '',
-      }));
-      setMediaFileState((prev) => ({ ...prev, selectedFile: null }));
-      collectPaymentModalRef.current?.closeDeleteActionModal();
-      setTimeout(() => {
-        dispatch(
-          showToast({
-            canDisplay: true,
-            message: Strings.ATTACHMENT_DELETED,
-            responseStatus: 'Success',
-            type: ErrorVariants.SUCCESS,
-          })
-        );
-      }, 100);
-    }
-  }, [mediaFileState.selectedFile]);
 
   const onSelectInvoicesPress = () => {
-    navigation.navigate(ZONOAPPROUTES.PENDING_INVOICES_SCREEN);
+    navigation.navigate(ZONOAPPROUTES.PENDING_INVOICES_SCREEN, {
+      isEdit: isEditMode,
+      paymentId: paymentId,
+    });
   };
-
-  const onSelectMediaPress = useCallback((item: CollectMediaItem) => {
-    const newFile = { ...item, id: Date.now() };
-    setMediaFileState((prev) => ({
-      ...prev,
-      selectedFile: newFile,
-      isParse: false,
-      isMenuSelection: false,
-    }));
-  }, []);
-
-  const onMediaThreeDotPress = useCallback((item: CollectMediaItem) => {
-    setMediaFileState((prev) => ({
-      ...prev,
-      selectedFile: item,
-      isParse: false,
-      isMenuSelection: true,
-    }));
-    collectPaymentModalRef.current?.filesThreeDotModal();
-  }, []);
 
   return (
     <ScreenWrapper
@@ -254,7 +185,7 @@ export const CollectPaymentScreen: FC<
       ]}
     >
       <TopHeader
-        headerText={Strings.COLLECT_PAYMENT}
+        headerText={isEditMode ? 'Edit Payment' : Strings.COLLECT_PAYMENT}
         onCrossPress={onBackPress}
         subHeaderText={channelName}
         subHeaderTextWidth={ACTUAL_WIDTH * 0.7}
@@ -320,7 +251,7 @@ export const CollectPaymentScreen: FC<
       >
         <GradientButton
           onPress={onUploadPaymentPress}
-          text={Strings.UPLOAD_PAYMENT}
+          text={isEditMode ? Strings.SAVE : Strings.UPLOAD_PAYMENT}
           gradientColor={Object.values(colors['lightTheme'].secondaryGradient)}
           disabled={
             !paymentDetails?.amountPaid ||

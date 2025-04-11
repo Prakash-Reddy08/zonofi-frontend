@@ -10,6 +10,7 @@ import {
   SectionFilterKeys,
   TreeFilterKeys,
   TrackEventType,
+  Invoice,
 } from '@zonofi/seller-rtk-store';
 import { InputKeyboardType, PaymentModeType, UploadActionType } from './enum';
 
@@ -385,4 +386,10 @@ export interface PaymentDataState {
   selectedPaymentMode: PaymentModeType | null;
   paymentType: string;
   uploadPaymentLoader: boolean;
+}
+
+export interface MappedPaymentDetailsState {
+  mappedPaymentDetails: PaymentFieldState[];
+  paymentMediaFiles: CollectMediaItem[];
+  mappedPaymentInvoice: Invoice[];
 }

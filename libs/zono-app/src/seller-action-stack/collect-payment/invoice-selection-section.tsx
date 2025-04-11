@@ -17,68 +17,68 @@ interface InvoiceSelectionSectionProps {
   onPress: () => void;
 }
 
-export const InvoiceSelectionSection: React.FC<
-  InvoiceSelectionSectionProps
-> = ({ onPress }) => {
-  const allSelectedInvoiceItems = useAppSelector(getAllSelectedItems);
+export const InvoiceSelectionSection: React.FC<InvoiceSelectionSectionProps> =
+  React.memo(({ onPress }) => {
+    const allSelectedInvoiceItems: Invoice[] =
+      useAppSelector(getAllSelectedItems);
 
-  return (
-    <View style={[globalStyles.mT24]}>
-      <Text
-        style={[
-          globalStyles.ttHovesDemiBold10,
-          { color: colors['lightTheme'].secondaryBlack },
-        ]}
-      >
-        {upperCase(Strings.SELECT_INVOICES)}
-      </Text>
-      <Text
-        style={[
-          globalStyles.ttHovesRegular12,
-          globalStyles.mT4,
-          { color: colors['lightTheme'].textSecondary },
-        ]}
-      >
-        {Strings.LINK_PAYMENT_TO_INVOICES}
-      </Text>
+    return (
+      <View style={[globalStyles.mT24]}>
+        <Text
+          style={[
+            globalStyles.ttHovesDemiBold10,
+            { color: colors['lightTheme'].secondaryBlack },
+          ]}
+        >
+          {upperCase(Strings.SELECT_INVOICES)}
+        </Text>
+        <Text
+          style={[
+            globalStyles.ttHovesRegular12,
+            globalStyles.mT4,
+            { color: colors['lightTheme'].textSecondary },
+          ]}
+        >
+          {Strings.LINK_PAYMENT_TO_INVOICES}
+        </Text>
 
-      <TouchableOpacity
-        activeOpacity={0.7}
-        style={[
-          globalStyles.flexRowAlCenterJcSpaceBetn,
-          globalStyles.p16,
-          globalStyles.borderRd12,
-          globalStyles.mT20,
-          { backgroundColor: colors['lightTheme'].white },
-        ]}
-        onPress={onPress}
-      >
-        <View style={[globalStyles.flexRowAlCenterJcCenter]}>
-          <SVGS.InvoicesBlack />
-          <Text
-            style={[
-              globalStyles.ttHovesMedium16,
-              globalStyles.mL8,
-              { color: colors['lightTheme'].black },
-            ]}
-          >
-            {Strings.SELECT_INVOICES}
-          </Text>
-        </View>
+        <TouchableOpacity
+          activeOpacity={0.7}
+          style={[
+            globalStyles.flexRowAlCenterJcSpaceBetn,
+            globalStyles.p16,
+            globalStyles.borderRd12,
+            globalStyles.mT20,
+            { backgroundColor: colors['lightTheme'].white },
+          ]}
+          onPress={onPress}
+        >
+          <View style={[globalStyles.flexRowAlCenterJcCenter]}>
+            <SVGS.InvoicesBlack />
+            <Text
+              style={[
+                globalStyles.ttHovesMedium16,
+                globalStyles.mL8,
+                { color: colors['lightTheme'].black },
+              ]}
+            >
+              {Strings.SELECT_INVOICES}
+            </Text>
+          </View>
 
-        <SVGS.ArrowForwardBlack />
-      </TouchableOpacity>
-      {allSelectedInvoiceItems?.map((item, index) => (
-        <InvoiceInfoCard
-          key={item.id}
-          item={item}
-          onPaymentInvoicePress={() => {}}
-          needDelete
-          onDeletePress={(item: Invoice) => {
-            dispatch(updateAllSelectedItem(item));
-          }}
-        />
-      ))}
-    </View>
-  );
-};
+          <SVGS.ArrowForwardBlack />
+        </TouchableOpacity>
+        {allSelectedInvoiceItems?.map((item) => (
+          <InvoiceInfoCard
+            key={item.id}
+            item={item}
+            onPaymentInvoicePress={() => {}}
+            needDelete
+            onDeletePress={(item: Invoice) => {
+              dispatch(updateAllSelectedItem(item));
+            }}
+          />
+        ))}
+      </View>
+    );
+  });

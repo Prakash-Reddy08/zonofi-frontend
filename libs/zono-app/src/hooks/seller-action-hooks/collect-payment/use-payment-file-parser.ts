@@ -99,9 +99,8 @@ export const usePaymentFileParser = ({
           field.key === PaymentFieldKeys.AMOUNT_PAID &&
           res[field.key]
         ) {
-          extractedData[field.key] = `${
-            Strings.RUPEE_SIGN
-          } ${formatToIndianCurrency(res[field.key])}`;
+          const amountValue = res[field.key];
+          extractedData[field.key] = `${formatToIndianCurrency(amountValue)}`;
         } else if (field.key === PaymentFieldKeys.PAYMENT_DATE) {
           if (res[field.key] === 'Invalid Date') {
             extractedData[field.key] = 'N/A';

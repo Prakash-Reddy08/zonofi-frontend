@@ -25,7 +25,8 @@ import { isEmpty } from 'lodash';
 
 export const PendingInvoicesScreen: FC<
   SellerActionStackNavProps<'PendingInvoicesScreen'>
-> = ({ navigation }) => {
+> = ({ navigation, route }) => {
+  const { isEdit, paymentId } = route?.params || {};
   const channel = getCurrentChannel(store.getState()) as ChannelDetails;
   const { channelName } = channel;
   const allSelectedPendingInvoices = useAppSelector(getAllSelectedItems);
@@ -36,7 +37,10 @@ export const PendingInvoicesScreen: FC<
   };
 
   const handleContinuePress = () => {
-    navigation.navigate(ZONOAPPROUTES.COLLECT_PAYMENT_SCREEN);
+    navigation.navigate(ZONOAPPROUTES.COLLECT_PAYMENT_SCREEN, {
+      isEditMode: isEdit,
+      paymentId: paymentId,
+    });
   };
 
   return (

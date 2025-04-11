@@ -11,6 +11,7 @@ import {
   getWorkspaceId,
   showToast,
   store,
+  updateAllSelectedItem,
   useAppSelector,
   useCreatePaymentTransactionMutation,
   useUploadWorkspaceDocumentsMutation,
@@ -19,7 +20,6 @@ import { Strings, ZONOAPPROUTES } from '../../../constants';
 import { convertToUTC, sanitizeValue } from '../../../helpers';
 import {
   Encoding,
-  MediaFileState,
   MediaState,
   PaymentDataState,
   PaymentDetailsState,
@@ -33,16 +33,18 @@ interface UseUploadPaymentProps {
   mediaState: MediaState;
   paymentDetails: PaymentDetailsState;
   paymentState: PaymentDataState;
-  mediaFileState: MediaFileState;
   setPaymentState: React.Dispatch<React.SetStateAction<PaymentDataState>>;
+  isEdit?: boolean;
+  paymentId?: string;
 }
 
 export const useUploadPayment = ({
   mediaState,
   paymentDetails,
   paymentState,
-  mediaFileState,
   setPaymentState,
+  isEdit = false,
+  paymentId = '',
 }: UseUploadPaymentProps) => {
   const channel = getCurrentChannel(store.getState()) as ChannelDetails;
   const { customerId, sellerWorkspaceId, customerInfo } = channel;
@@ -61,12 +63,11 @@ export const useUploadPayment = ({
       createPaymentTransactionResponse.isSuccess &&
       createPaymentTransactionResponse.data
     ) {
-      if (mediaFileState?.selectedFile && mediaState.files.length > 0) {
+      if (mediaState.files.length > 0) {
         uploadPaymentDocuments(createPaymentTransactionResponse.data?.id);
       } else {
-        //@ts-ignore
-        navigation.navigate(ZONOAPPROUTES.CONVERSATION_SCREEN);
         setPaymentState((prev) => ({ ...prev, uploadPaymentLoader: false }));
+        navigateToConversation();
       }
     } else if (createPaymentTransactionResponse.isError) {
       setPaymentState((prev) => ({ ...prev, uploadPaymentLoader: false }));
@@ -82,11 +83,23 @@ export const useUploadPayment = ({
         })
       );
     }
-  }, [
-    createPaymentTransactionResponse,
-    mediaFileState?.selectedFile,
-    mediaState.files,
-  ]);
+  }, [createPaymentTransactionResponse, mediaState.files]);
+
+  const navigateToConversation = () => {
+    dispatch(updateAllSelectedItem({}));
+    if (isEdit) {
+      //@ts-ignore
+      navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
+        screen: ZONOAPPROUTES.PAYMENT_DETAILS_SCREEN,
+        params: {
+          id: paymentId,
+        },
+      });
+    } else {
+      //@ts-ignore
+      navigation.navigate(ZONOAPPROUTES.CONVERSATION_SCREEN);
+    }
+  };
 
   const uploadPaymentDocuments = async (id: string) => {
     let errorOccured = false;
@@ -106,7 +119,7 @@ export const useUploadPayment = ({
           item?.path,
           Encoding.BASE_64
         );
-        
+
         await UploadToS3(response.presignedUrl, {
           uri: fileData,
           type: item?.mime || 'image/jpeg',
@@ -118,11 +131,6 @@ export const useUploadPayment = ({
       errorOccured = true;
     } finally {
       setPaymentState((prev) => ({ ...prev, uploadPaymentLoader: false }));
-      const navigateToConversation = () => {
-        //@ts-ignore
-        navigation.navigate(ZONOAPPROUTES.CONVERSATION_SCREEN);
-      };
-
       if (errorOccured) {
         setTimeout(() => {
           dispatch(
@@ -222,6 +230,8 @@ export const useUploadPayment = ({
       upiId: sanitizeValue(paymentDetails?.upiId),
       paymentType: paymentState.paymentType === 'ONLINE' ? 'ONLN' : 'OFLN',
       doctype: 'PYMNT',
+      narration: sanitizeValue(paymentDetails?.narration),
+      ...(isEdit && { paymentTransactionId: paymentId }),
     };
 
     // Add invoices if there are any selected

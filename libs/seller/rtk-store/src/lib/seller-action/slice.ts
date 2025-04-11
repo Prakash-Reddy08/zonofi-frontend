@@ -29,7 +29,11 @@ export const sellerActionSlice = createSlice({
   initialState: initialSellerActionState,
   reducers: {
     updateAllSelectedItem(state, action: PayloadAction<any>) {
-      if (!isEmpty(action.payload)) {
+      if (Array.isArray(action.payload)) {
+        // Handle bulk update
+        state.allSelectedItem = action.payload;
+      } else if (!isEmpty(action.payload)) {
+        // Handle single item update
         const item = action.payload;
         const itemExists = state.allSelectedItem.some(
           (existingItem: { id: any }) => existingItem?.id === item?.id
@@ -43,6 +47,7 @@ export const sellerActionSlice = createSlice({
           state.allSelectedItem.push(item);
         }
       } else {
+        // Handle empty payload (clear)
         state.allSelectedItem = [];
       }
     },
