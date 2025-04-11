@@ -47,8 +47,9 @@ export const CollectPaymentScreen: FC<
   const {
     paymentData = {},
     mediaData = [],
-    invocieData = [],
+    invoiceData = [],
     isEditMode = false,
+    paymentId = '',
   } = route?.params || {};
 
   const channel = getCurrentChannel(store.getState()) as ChannelDetails;
@@ -57,6 +58,7 @@ export const CollectPaymentScreen: FC<
   // Refs
   const collectPaymentModalRef = useRef<CollectPaymentModalRef>(null);
   const scrollViewRef = useRef<KeyboardAwareScrollView>(null);
+  const isInitializedRef = useRef(false);
 
   // State
   const [pickerState, setPickerState] = useState({
@@ -91,38 +93,41 @@ export const CollectPaymentScreen: FC<
     mediaState,
     paymentDetails,
     paymentState,
-    mediaFileState,
     setPaymentState,
+    isEdit: isEditMode,
+    paymentId,
   });
 
   useEffect(() => {
-    if (isEditMode) {
-      if (Object.keys(paymentData || {}).length > 0) {
-        const formattedPaymentData = {
-          ...paymentData,
-          paymentDate: paymentData.paymentDate || 'N/A',
-          paymentTime: paymentData.paymentTime || 'N/A',
-        };
+    if (!isEditMode) return;
+    if (isInitializedRef.current) return;
 
-        setPaymentState((prev) => ({
-          ...prev,
-          selectedPaymentMode: paymentData?.paymentMode as PaymentModeType,
-        }));
-        setPaymentDetails(formattedPaymentData as PaymentDetailsState);
-      }
+    if (Object.keys(paymentData || {}).length > 0) {
+      const formattedPaymentData = {
+        ...paymentData,
+        paymentDate: paymentData.paymentDate || 'N/A',
+        paymentTime: paymentData.paymentTime || 'N/A',
+      };
 
-      if (mediaData && mediaData.length > 0) {
-        setMediaState({
-          files: mediaData,
-          error: '',
-        });
-      }
-
-      if (invocieData && invocieData.length > 0) {
-        dispatch(updateAllSelectedItem(invocieData));
-      }
+      setPaymentState((prev) => ({
+        ...prev,
+        selectedPaymentMode: paymentData?.paymentMode as PaymentModeType,
+      }));
+      setPaymentDetails(formattedPaymentData as PaymentDetailsState);
     }
-  }, [isEditMode, paymentData, mediaData, invocieData]);
+
+    if (mediaData && mediaData.length > 0) {
+      setMediaState({
+        files: mediaData,
+        error: '',
+      });
+    }
+
+    if (invoiceData && invoiceData.length > 0) {
+      dispatch(updateAllSelectedItem(invoiceData));
+    }
+    isInitializedRef.current = true;
+  }, [isEditMode, paymentData, mediaData, invoiceData]);
 
   useEffect(() => {
     const parseFile = async () => {
@@ -144,12 +149,6 @@ export const CollectPaymentScreen: FC<
   );
 
   const onBackPress = () => {
-    if (isEditMode) {
-      // @ts-ignore
-      navigation.navigate(ZONOAPPROUTES.THREADS_STACK, {
-        screen: ZONOAPPROUTES.CONVERSATION_SCREEN,
-      });
-    }
     navigation.canGoBack() && navigation.goBack();
   };
 
@@ -363,7 +362,7 @@ export const CollectPaymentScreen: FC<
         ]}
       >
         <GradientButton
-          onPress={isEditMode ? onSavePress : onUploadPaymentPress}
+          onPress={onUploadPaymentPress}
           text={isEditMode ? Strings.SAVE : Strings.UPLOAD_PAYMENT}
           gradientColor={Object.values(colors['lightTheme'].secondaryGradient)}
           disabled={
