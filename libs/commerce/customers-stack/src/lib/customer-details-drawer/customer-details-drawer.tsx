@@ -4,7 +4,6 @@ import {
   useAppSelector,
   useLazySearchCustomerQuery,
   getWorkspaceId,
-  isOpenDrawerProps,
 } from '@zonofi/seller-rtk-store';
 import {
   colors,
@@ -33,7 +32,7 @@ export interface CustomerDetailsDrawer {
   customerCode?: string;
   enableIcon?: boolean;
   includeSku?: boolean;
-  setIsOpenDrawer?: (val: isOpenDrawerProps) => void;
+  onClickEdit?: (selectedCustomerId: any, customerCode: string) => void;
 }
 
 export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
@@ -43,7 +42,7 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
   customerCode,
   enableIcon,
   includeSku = false,
-  setIsOpenDrawer,
+  onClickEdit,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -249,7 +248,6 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
         onClose={() => {
           setOpenDrawer(false);
           setCustomerDetails({});
-          closeDrawer();
         }}
         direction="right"
         style={{
@@ -257,6 +255,7 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
           width: '35%',
           zIndex: 999999,
         }}
+        className='customer-details-drawer-container'
         overlayOpacity={0.2}
       >
         {isLoading ? (
@@ -374,22 +373,20 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
                 </View>
                 {/* <Text>{renderStatus(customerDetails.status)}</Text> */}
               </View>
-              {setIsOpenDrawer ? (
+              {onClickEdit ? (
                 <img
                   src={SHARED_SVGS.EditPencilIcon}
                   className="customer-details-drawer-edit-icon"
                   style={{
                     alignSelf: 'center',
                     height: 20,
+                    cursor: 'pointer',
                     ...globalStyles.mL10
                   }}
                   onClick={() => {
                     setOpenDrawer(false)
-                    setIsOpenDrawer &&
-                      setIsOpenDrawer({
-                        open: true,
-                        type: 'edit',
-                      });
+                    onClickEdit &&
+                    onClickEdit(selectedId, customerCode ?? '');
                   }}
                 />
               ) : null}
