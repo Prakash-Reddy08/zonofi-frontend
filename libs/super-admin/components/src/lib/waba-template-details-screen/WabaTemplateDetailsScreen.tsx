@@ -27,13 +27,13 @@ import { TemplateSearchCard } from './components/template-search-card';
 import { FetchBaseQueryError } from '@reduxjs/toolkit/dist/query';
 import { ZoAvatar } from '@zonofi/zo-components';
 
-// export interface TostMsg {
-//   toast: boolean;
-//   toastType: ToastType;
-//   msg: string;
-//   title: string;
-//   extraComponents?: JSX.Element | null;
-// }
+export interface TostMsg {
+  toast: boolean;
+  toastType: ToastType;
+  msg: string;
+  title: string;
+  extraComponents?: JSX.Element | null;
+}
 
 export const WabaTemplateDetailsScreen: React.FC = () => {
   const tabs = ['Default Templates', 'Custom Templates'];
@@ -71,39 +71,39 @@ export const WabaTemplateDetailsScreen: React.FC = () => {
     setWabaTemplateList,
   } = useWabaTemplate();
 
-  //   const appliedFilters = useAppSelector(getAppliedFilters);
+  const appliedFilters = useAppSelector(getAppliedFilters);
 
-  //   const selectedWabaUser = useAppSelector(getSelectedWabaUser);
+  const selectedWabaUser = useAppSelector(getSelectedWabaUser);
 
-  //   const getSelectedIds = (key) => getSelectedFilterIds(appliedFilters, key);
+  const getSelectedIds = (key) => getSelectedFilterIds(appliedFilters, key);
 
-  //   console.log('Initial Json : ', initialJson);
+  console.log('Initial Json : ', initialJson);
 
-  //   // useEffect(() => {
-  //   //   const timer = setTimeout(() => {
-  //   //     setWhatsappTemplateDrawer(true);
-  //   //   }, 2000);
+  // useEffect(() => {
+  //   const timer = setTimeout(() => {
+  //     setWhatsappTemplateDrawer(true);
+  //   }, 2000);
 
-  //   //   return () => clearTimeout(timer); // Cleanup to prevent memory leaks
-  //   // }, []);
-  //   const [toastMsg, setToastMsg] = useState<TostMsg>({
-  //     toast: false,
-  //     toastType: ToastType.WARNING,
-  //     title: '',
-  //     msg: '',
-  //     extraComponents: null,
-  //   });
+  //   return () => clearTimeout(timer); // Cleanup to prevent memory leaks
+  // }, []);
+  const [toastMsg, setToastMsg] = useState<TostMsg>({
+    toast: false,
+    toastType: ToastType.WARNING,
+    title: '',
+    msg: '',
+    extraComponents: null,
+  });
 
-  //   const [appliedFiltersState, setAppliedFiltersState] = useState<any>({
-  //     status: [],
-  //     language: [],
-  //     category: [],
-  //   });
+  const [appliedFiltersState, setAppliedFiltersState] = useState<any>({
+    status: [],
+    language: [],
+    category: [],
+  });
 
   const [showSearchCard, setShowSearchCard] = useState<boolean>(false);
   const [prevTab, setPrevTab] = useState(selectedTab);
   const [isTabSwitching, setIsTabSwitching] = useState(false);
-  // const [templateListData, setTemplateListData] = useState([]);
+  const [templateListData, setTemplateListData] = useState([]);
 
   const getTemplatesSearchList = async (eventType) => {
     if (eventType === 'searchTerm') {
@@ -123,42 +123,41 @@ export const WabaTemplateDetailsScreen: React.FC = () => {
 
   const renderSearchCard = (item: any) => {
     return (
-      // <TemplateSearchCard
-      //   selectedTab={selectedTab}
-      //   updatedDate={updatedDate}
-      //   item={item}
-      //   navigateToWhatsapp={navgiteToWhatsapp}
-      //   whatsappTemplateDrawer={whatsappTemplateDrawer}
-      //   setWhatsappTemplateDrawer={setWhatsappTemplateDrawer}
-      //   templateDetails={item?.templateDetails || item?.templateBody}
-      //   setInitialJson={setInitialJson}
-      //   templateName={
-      //     item?.templateName ||
-      //     item?.templateDetails?.name ||
-      //     item?.templateBody?.name
-      //   }
-      //   templateCategory={
-      //     item?.category ||
-      //     item?.tempmateDetails?.category ||
-      //     item?.templateBody?.category
-      //   }
-      //   templateStatus={
-      //     getStatusLabel(item?.status) ||
-      //     getStatusLabel(item?.templateDetails?.status)
-      //   }
-      //   bgColor={
-      //     getColor(
-      //       getStatusLabel(item?.templateDetails?.status || item?.status)
-      //     ).bgColor
-      //   }
-      //   fontColor={
-      //     getColor(
-      //       getStatusLabel(item?.templateDetails?.status || item?.status)
-      //     ).fontColor
-      //   }
-      //   enableDivider={true}
-      // />
-      <></>
+      <TemplateSearchCard
+        selectedTab={selectedTab}
+        updatedDate={updatedDate}
+        item={item}
+        navigateToWhatsapp={navgiteToWhatsapp}
+        // whatsappTemplateDrawer={whatsappTemplateDrawer}
+        // setWhatsappTemplateDrawer={setWhatsappTemplateDrawer}
+        templateDetails={item?.templateDetails || item?.templateBody}
+        setInitialJson={setInitialJson}
+        templateName={
+          item?.templateName ||
+          item?.templateDetails?.name ||
+          item?.templateBody?.name
+        }
+        templateCategory={
+          item?.category ||
+          item?.tempmateDetails?.category ||
+          item?.templateBody?.category
+        }
+        templateStatus={
+          getStatusLabel(item?.status) ||
+          getStatusLabel(item?.templateDetails?.status)
+        }
+        bgColor={
+          getColor(
+            getStatusLabel(item?.templateDetails?.status || item?.status)
+          ).bgColor
+        }
+        fontColor={
+          getColor(
+            getStatusLabel(item?.templateDetails?.status || item?.status)
+          ).fontColor
+        }
+        enableDivider={true}
+      />
     );
   };
 
@@ -166,70 +165,70 @@ export const WabaTemplateDetailsScreen: React.FC = () => {
     setShowSearchCard(false);
   };
 
-  // const handleError = (error: FetchBaseQueryError, title: string) => {
-  //   if (error.status === 400) {
-  //     setToastMsg({
-  //       toast: true,
-  //       toastType: ToastType.ERROR,
-  //       msg:
-  //         (error.data as any)?.message?.message ||
-  //         (error.data as any)?.message ||
-  //         '',
-  //       title,
-  //     });
-  //   } else if (error.status === 500) {
-  //     setToastMsg({
-  //       toast: true,
-  //       toastType: ToastType.ERROR,
-  //       msg: (error.data as any)?.message?.message || 'Internal Server Error !',
-  //       title,
-  //     });
-  //   }
-  //   setTimeout(() => {
-  //     setToastMsg({
-  //       toast: false,
-  //       toastType: ToastType.ERROR,
-  //       title: '',
-  //       msg: '',
-  //     });
-  //   }, 6000);
-  // };
+  const handleError = (error: FetchBaseQueryError, title: string) => {
+    if (error.status === 400) {
+      setToastMsg({
+        toast: true,
+        toastType: ToastType.ERROR,
+        msg:
+          (error.data as any)?.message?.message ||
+          (error.data as any)?.message ||
+          '',
+        title,
+      });
+    } else if (error.status === 500) {
+      setToastMsg({
+        toast: true,
+        toastType: ToastType.ERROR,
+        msg: (error.data as any)?.message?.message || 'Internal Server Error !',
+        title,
+      });
+    }
+    setTimeout(() => {
+      setToastMsg({
+        toast: false,
+        toastType: ToastType.ERROR,
+        title: '',
+        msg: '',
+      });
+    }, 6000);
+  };
 
-  // useEffect(() => {
-  //   if (getTemplateListDataResponse?.error as FetchBaseQueryError) {
-  //     handleError(
-  //       getTemplateListDataResponse.error as FetchBaseQueryError,
-  //       'GET Request Error!'
-  //     );
-  //   }
-  // }, [getTemplateListDataResponse]);
+  useEffect(() => {
+    if (getTemplateListDataResponse?.error as FetchBaseQueryError) {
+      handleError(
+        getTemplateListDataResponse.error as FetchBaseQueryError,
+        'GET Request Error!'
+      );
+    }
+  }, [getTemplateListDataResponse]);
 
-  // useEffect(() => {
-  //   if (templateCustomResponse?.error as FetchBaseQueryError) {
-  //     handleError(
-  //       templateCustomResponse.error as FetchBaseQueryError,
-  //       'Update Error!'
-  //     );
-  //   }
-  // }, [templateCustomResponse]);
+  useEffect(() => {
+    if (templateCustomResponse?.error as FetchBaseQueryError) {
+      handleError(
+        templateCustomResponse.error as FetchBaseQueryError,
+        'Update Error!'
+      );
+    }
+  }, [templateCustomResponse]);
 
-  // useEffect(() => {
-  //   if (searchTemplateApiResponse?.error as FetchBaseQueryError) {
-  //     handleError(
-  //       searchTemplateApiResponse.error as FetchBaseQueryError,
-  //       'Invalid SearchKey'
-  //     );
-  //   }
-  // }, [searchTemplateApiResponse]);
+  useEffect(() => {
+    if (searchTemplateApiResponse?.error as FetchBaseQueryError) {
+      handleError(
+        searchTemplateApiResponse.error as FetchBaseQueryError,
+        'Invalid SearchKey'
+      );
+    }
+  }, [searchTemplateApiResponse]);
 
-  // useEffect(() => {
-  //   if (deleteTemplateApiResponse?.error as FetchBaseQueryError) {
-  //     handleError(
-  //       deleteTemplateApiResponse.error as FetchBaseQueryError,
-  //       'Failed To Delete'
-  //     );
-  //   }
-  // }, [deleteTemplateApiResponse]);
+  useEffect(() => {
+    if (deleteTemplateApiResponse?.error as FetchBaseQueryError) {
+      handleError(
+        deleteTemplateApiResponse.error as FetchBaseQueryError,
+        'Failed To Delete'
+      );
+    }
+  }, [deleteTemplateApiResponse]);
 
   useEffect(() => {
     if (searchText && searchText?.length > 2) {
@@ -255,35 +254,35 @@ export const WabaTemplateDetailsScreen: React.FC = () => {
     }
   }, [wabaTemplateList, getTemplateListDataResponse.isLoading]);
 
-  // useEffect(() => {
-  //   if (appliedFilters && appliedFilters?.listInputItem) {
-  //     setAppliedFiltersState(appliedFilters?.listInputItem);
-  //   }
-  // }, [appliedFilters]);
+  useEffect(() => {
+    if (appliedFilters && appliedFilters?.listInputItem) {
+      setAppliedFiltersState(appliedFilters?.listInputItem);
+    }
+  }, [appliedFilters]);
 
-  // useEffect(() => {
-  //   console.log('appliedFilters : ', appliedFilters);
-  //   const getSelectedStatus = getSelectedIds(
-  //     ListInputItemOptions.TemplateStatus
-  //   );
-  //   const getSelectedCategory = getSelectedIds(
-  //     ListInputItemOptions.TemplateCategory
-  //   );
-  //   const getSelectedLanguage = getSelectedIds(ListInputItemOptions.Language);
-  //   console.log('getSelectedStatus : ', getSelectedStatus);
-  //   console.log('getSelectedCategory : ', getSelectedCategory);
-  //   console.log('getSelectedCategory : ', getSelectedLanguage);
+  useEffect(() => {
+    console.log('appliedFilters : ', appliedFilters);
+    const getSelectedStatus = getSelectedIds(
+      ListInputItemOptions.TemplateStatus
+    );
+    const getSelectedCategory = getSelectedIds(
+      ListInputItemOptions.TemplateCategory
+    );
+    const getSelectedLanguage = getSelectedIds(ListInputItemOptions.Language);
+    console.log('getSelectedStatus : ', getSelectedStatus);
+    console.log('getSelectedCategory : ', getSelectedCategory);
+    console.log('getSelectedCategory : ', getSelectedLanguage);
 
-  //   const filters = {
-  //     status: getSelectedStatus as TemplateStatus[],
-  //     language: getSelectedLanguage as Languages[],
-  //     category: getSelectedCategory as TemplateCategory[],
-  //   };
+    const filters = {
+      status: getSelectedStatus as TemplateStatus[],
+      language: getSelectedLanguage as Languages[],
+      category: getSelectedCategory as TemplateCategory[],
+    };
 
-  //   handleGetTemplateList(filters);
+    handleGetTemplateList(filters);
 
-  //   // if (appliedFilters?.)
-  // }, [appliedFilters]);
+    // if (appliedFilters?.)
+  }, [appliedFilters]);
 
   return (
     <>
@@ -297,7 +296,7 @@ export const WabaTemplateDetailsScreen: React.FC = () => {
           }}
         >
           <div style={{ paddingRight: 16, paddingLeft: 16 }}>
-            {/* <CustomHeader
+            <CustomHeader
               heading={{
                 text: selectedWabaUser?.displayName,
                 profilePic: selectedWabaUser?.displayName,
@@ -371,17 +370,17 @@ export const WabaTemplateDetailsScreen: React.FC = () => {
               extraJSXElements={
                 selectedTab
                   ? [
-                      // <CreateTemplate
-                      //   setInitialJson={setInitialJson}
-                      //   setWhatsappTemplateDrawer={setWhatsappTemplateDrawer}
-                      //   pageNo={pageNo.toString()}
-                      //   pageSize={pageSize.toString()}
-                      //   wabaId={id || ''}
-                      // />,
+                      <CreateTemplate
+                        setInitialJson={setInitialJson}
+                        // setWhatsappTemplateDrawer={setWhatsappTemplateDrawer}
+                        pageNo={pageNo.toString()}
+                        pageSize={pageSize.toString()}
+                        wabaId={id || ''}
+                      />,
                     ]
                   : []
               }
-            /> */}
+            />
           </div>
           <AppliedSmartFilterView />
           <div className="waba-templates-details-table-wrapper">
@@ -405,7 +404,7 @@ export const WabaTemplateDetailsScreen: React.FC = () => {
           </div>
         </LinearGradientCard>
       </div>
-      {/* <Toast
+      <Toast
         open={toastMsg.toast}
         setToast={() =>
           setToastMsg({ ...toastMsg, title: '', msg: '', toast: false })
@@ -414,7 +413,7 @@ export const WabaTemplateDetailsScreen: React.FC = () => {
         description={toastMsg.msg}
         toastType={toastMsg.toastType}
         extraComponents={toastMsg.extraComponents}
-      /> */}
+      />
     </>
   );
 };

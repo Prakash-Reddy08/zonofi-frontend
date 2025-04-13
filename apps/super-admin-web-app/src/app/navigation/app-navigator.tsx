@@ -10,6 +10,7 @@ import { PrincipalUserScreen } from '../screens/principal-users-stack';
 import { MappingReportScreen } from '../screens/mappingl-report-stack/mapping-report-screen';
 import { WabaUserScreen } from '../screens';
 import { WabaUsersTemplateScreen } from '../screens/waba-users-stack/waba-users-template-screen';
+import { WabaUsersTemplateScreenSuper } from '../screens/waba-users-stack/waba-users-template-super-screen';
 
 export const AppNavigator = () => {
   return (
@@ -37,10 +38,10 @@ export const AppNavigator = () => {
         path={USERS_LIST.WABA_USERS_MASTER_TEMPLATES}
         element={<WabaUsersTemplateScreen />}
       />
-      {/* <Route
+      <Route
         path={USERS_LIST.WABA_USERS_TEMPLATE_MANAGER}
-        element={<WabaTemplateManagerSuper />}
-        /> */}
+        element={<WabaUsersTemplateScreenSuper />}
+      />
     </Routes>
   );
 };

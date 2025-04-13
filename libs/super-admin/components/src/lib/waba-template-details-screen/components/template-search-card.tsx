@@ -16,8 +16,8 @@ export interface TemplateSearchCardProps {
   bgColor: string;
   fontColor: string;
   item: any;
-  whatsappTemplateDrawer: any;
-  setWhatsappTemplateDrawer: any;
+  //   whatsappTemplateDrawer: any;
+  //   setWhatsappTemplateDrawer: any;
   selectedTab: number;
   navigateToWhatsapp: (
     templateDetails: any,
@@ -37,8 +37,8 @@ export const TemplateSearchCard: React.FC<TemplateSearchCardProps> = ({
   fontColor,
   setInitialJson,
   templateDetails,
-  whatsappTemplateDrawer,
-  setWhatsappTemplateDrawer,
+  //   whatsappTemplateDrawer,
+  //   setWhatsappTemplateDrawer,
   selectedTab,
   navigateToWhatsapp,
   updatedDate,

@@ -7,3 +7,4 @@ export * from './components/useWabaTemplate';
 export * from './components/wabaTemplateConfig';
 export * from './components/template-search-card';
 export * from './WabaTemplateDetailsScreen';
+export * from './components/WabaTemplateDetailsSuper';
