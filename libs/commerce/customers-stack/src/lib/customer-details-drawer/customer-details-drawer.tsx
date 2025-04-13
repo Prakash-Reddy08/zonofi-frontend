@@ -191,10 +191,12 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
   const handlePressOut = () => {
     setIsHovered(false);
   };
-  console.log('selectedId', selectedId);
+
   useEffect(() => {
-    if (open || openDrawer) handleGetCustomerDetails();
-  }, [open, openDrawer, selectedId]);
+    if (openDrawer) {
+      handleGetCustomerDetails();
+    } 
+  }, [open, openDrawer]);
 
   const renderContext = (color: string, status: string, icon: any[]) => (
     <div style={{ flexDirection: 'row', alignItems: 'center' }}>

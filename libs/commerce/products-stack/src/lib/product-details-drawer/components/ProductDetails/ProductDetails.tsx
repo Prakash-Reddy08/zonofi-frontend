@@ -160,11 +160,17 @@ const ProductDetails: React.FC<ProductDetailsProps> = ({
             <img
               src={SHARED_SVGS.EditPencilIcon}
               alt=""
+              className="product-details-header-edit-icon"
               onClick={onOpenEditDrawer}
             />
           </Tooltip>
           <Tooltip title="Close" arrow>
-            <img src={SHARED_SVGS.CloseIconNew} alt="" onClick={onClose} />
+            <img
+              src={SHARED_SVGS.CloseIconNew}
+              alt=""
+              onClick={onClose}
+              className="product-details-header-close-icon"
+            />
           </Tooltip>
         </div>
       </div>

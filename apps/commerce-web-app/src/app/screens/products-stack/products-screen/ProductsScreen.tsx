@@ -7,7 +7,7 @@ import {
   highlight,
   KeyboardItemMetaData,
 } from '@zonofi/shared';
-import React, { useContext } from 'react';
+import React, { useContext, useEffect } from 'react';
 import _ from 'lodash';
 import { CategoryScreen } from '../../sales-settings-stack';
 import {
@@ -117,6 +117,7 @@ export const ProductsScreen: React.FC = () => {
     ),
   });
 
+
   const renderSearchCard = (
     item: any,
     searchKey: string,
@@ -144,6 +145,7 @@ export const ProductsScreen: React.FC = () => {
       />
     );
   };
+
 
   return (
     <>
@@ -293,24 +295,30 @@ export const ProductsScreen: React.FC = () => {
               <TableSkeleton columnCount={5} />
             ) : productsData?.length > 0 &&
               productsResponse?.data?.total > 0 ? (
-              <ProductsList
-                data={productsData ?? []}
-                onOpenDrawer={onOpenDrawer}
-                categoryEdit={categoryEdit}
-                selectedIds={selectedIds}
-                setSelectedIds={setSelectedIds}
-                selectedRows={selectedRows}
-                setSelectedRows={setSelectedRows}
-                setSortBy={setSortBy}
-                sortDirection={sortDirection}
-                setSortDirection={setSortDirection}
-                categoryActionType={categoryActionType}
-                columnConfig={columnConfig}
-                onClickEdit={onClickEdit}
-                onClickDisableEnable={onClickDisableEnable}
-                enableProducts={enableProducts}
-                disableProducts={disableProducts}
-              />
+                <div
+                style={{ flex: 1, maxHeight: '91vh' }}
+                className="product-screen-list-view"
+              >
+                <ProductsList
+                  data={productsData ?? []}
+                  onOpenDrawer={onOpenDrawer}
+                  categoryEdit={categoryEdit}
+                  selectedIds={selectedIds}
+                  setSelectedIds={setSelectedIds}
+                  selectedRows={selectedRows}
+                  setSelectedRows={setSelectedRows}
+                  setSortBy={setSortBy}
+                  sortDirection={sortDirection}
+                  setSortDirection={setSortDirection}
+                  categoryActionType={categoryActionType}
+                  columnConfig={columnConfig}
+                  onClickEdit={onClickEdit}
+                  onClickDisableEnable={onClickDisableEnable}
+                  enableProducts={enableProducts}
+                  disableProducts={disableProducts}
+                />
+              </div>
+        
             ) : filterEmpty ? (
               <EmptyView
                 minHeight={'85.5vh'}
