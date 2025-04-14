@@ -153,7 +153,7 @@ export const CollectPaymentScreen: FC<
     parseFile();
   }, [mediaFileState.selectedFile, mediaFileState.isMenuSelection]);
 
-  React.useEffect(() => {
+  useEffect(() => {
     const backHandler = BackHandler.addEventListener(
       'hardwareBackPress',
       onBackPress
