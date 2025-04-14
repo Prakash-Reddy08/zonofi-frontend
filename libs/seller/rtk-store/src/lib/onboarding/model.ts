@@ -139,6 +139,8 @@ export interface SellerDetails {
   pinCode: string;
   contactName: string;
   emailId: string;
+  category: SellerDetailsBusinessCategory | undefined;
+  industry: SellerDetailsIndustry | undefined;
 }
 
 export enum SellerDetailsBusinessCategory {

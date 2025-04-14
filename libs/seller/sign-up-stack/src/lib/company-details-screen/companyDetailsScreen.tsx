@@ -163,7 +163,7 @@ export const CompanyDetailsScreen: React.FC<CompanyDetailsScreenProps> = ({
                     value={sellerDetails?.address}
                     title="Address"
                     startAdornment={
-                      <span className="icon">
+                      <span className="editaddres_top_icon">
                         <img
                           src={SVGS.Location}
                           width={20}

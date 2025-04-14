@@ -1,33 +1,38 @@
-import React, { useState } from 'react';
-import { ZoButton, ZoInputText } from '@zonofi/zo-components';
+import React from 'react';
+import { ZoButton } from '@zonofi/zo-components';
 import Button from '@mui/material/Button';
 import { SVGS } from '../assets';
 import './businessCategory.scss';
-import { YourIndustry } from '../your-industry/your-industry';
 import { SignUpContainer } from '../sign-up-container/sign-up-container';
+import {
+  SellerDetails,
+  SellerDetailsBusinessCategory,
+} from '@zonofi/seller-rtk-store';
 
 interface BusinessCategoryProps {
   goBack: () => void;
   setYourIndustry: (val: boolean) => void;
+  sellerDetails: SellerDetails;
+  onUpdateValue: (key: string, value: string) => void;
 }
 
 const categories = [
   {
-    id: 'brand',
+    id: SellerDetailsBusinessCategory.BRAND_OR_MANUFACTURER,
     icon: SVGS.BrandManufacturerIcon,
     title: 'Brands/Manufacturer',
     description:
       'You produce goods or own a brand and want to distribute them through a channel of distributors or retailers.',
   },
   {
-    id: 'distributor',
+    id: SellerDetailsBusinessCategory.DISTRIBUTOR_OR_WHOLESALER,
     icon: SVGS.DistributionIcon,
     title: 'Distributor/Wholesaler',
     description:
       'You buy in bulk from manufacturers and supply products to retailers or smaller distributors.',
   },
   {
-    id: 'retailer',
+    id: SellerDetailsBusinessCategory.RETAILER,
     icon: SVGS.RetailerIcon,
     title: 'Retailer',
     description:
@@ -38,9 +43,9 @@ const categories = [
 export const BusinessCategory: React.FC<BusinessCategoryProps> = ({
   goBack,
   setYourIndustry,
+  onUpdateValue,
+  sellerDetails,
 }) => {
-  const [selectedCategory, setSelectedCategory] = useState('brand');
-
   return (
     <SignUpContainer customClass="custom">
       <div className="businessDetails">
@@ -57,12 +62,12 @@ export const BusinessCategory: React.FC<BusinessCategoryProps> = ({
               <div
                 key={cat.id}
                 className={`cat_list ${
-                  selectedCategory === cat.id ? 'active' : ''
+                  sellerDetails?.category === cat.id ? 'active' : ''
                 }`}
-                onClick={() => setSelectedCategory(cat.id)}
+                onClick={() => onUpdateValue('category', cat.id)}
               >
                 <span className="radio-icon">
-                  {selectedCategory === cat.id ? (
+                  {sellerDetails?.category === cat.id ? (
                     <img src={SVGS.RadioCheckedIcon} width={24} height={24} />
                   ) : (
                     <img src={SVGS.RadioUncheckIcon} width={24} height={24} />
