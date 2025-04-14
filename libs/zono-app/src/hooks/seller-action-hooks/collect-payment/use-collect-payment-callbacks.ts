@@ -119,6 +119,7 @@ export const useCollectPaymentCallabcks = ({
       isParsingLoader: true,
       isParse: false,
       isMenuSelection: false,
+      parseId: '',
     }));
     collectPaymentModalRef.current?.closeThreeDotModal();
     await parsePaymentFile();
@@ -175,7 +176,6 @@ export const useCollectPaymentCallabcks = ({
     setMediaFileState((prev: MediaFileState) => ({
       ...prev,
       selectedFile: item,
-      isParse: false,
       isMenuSelection: true,
     }));
     collectPaymentModalRef.current?.filesThreeDotModal();
