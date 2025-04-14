@@ -140,7 +140,7 @@ export const useCollectPaymentCallabcks = ({
         ...prev,
         selectedPaymentMode: null,
       }));
-      setPaymentDetails({});
+      setPaymentDetails(() => ({}));
     }
 
     setMediaFileState((prev: MediaFileState) => ({

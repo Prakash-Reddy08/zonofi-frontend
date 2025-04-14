@@ -119,7 +119,7 @@ export const useUploadPayment = ({
         const response = await uploadDocument({
           workspaceId: workspaceId,
           documentType: 'payment',
-          entityId: id,
+          entityId: payment_Id,
           mimeType: item?.mime || 'image/jpeg',
           subType: 'transactions',
           sequenceNo: (index + 1).toString(),
@@ -180,7 +180,7 @@ export const useUploadPayment = ({
     return errors;
   };
 
-  const validationToast = (errors: any[]) => {
+  const validationToast = (errors: string[]) => {
     const message = errors.join('\n');
     dispatch(
       showToast({
