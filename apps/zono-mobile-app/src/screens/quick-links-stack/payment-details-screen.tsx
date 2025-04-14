@@ -195,6 +195,7 @@ export const PaymentDetailsScreen: React.FC<
             onRightPress={onAcceptPress}
             rightLoader={acceptLoader}
             leftLoader={rejectLoader}
+            screen={route?.params?.screen}
           />
         )}
       <MoreOptionTootlip

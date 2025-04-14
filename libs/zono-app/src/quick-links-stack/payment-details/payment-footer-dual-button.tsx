@@ -3,6 +3,7 @@ import { View, TouchableOpacity, Text, ActivityIndicator } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import Icon from 'react-native-easy-icon';
 import { colors, globalStyles } from '../../styles';
+import { ZONOAPPROUTES } from '../../constants';
 
 interface PaymentFooterDualButtonProps {
   leftTitle: string;
@@ -11,6 +12,7 @@ interface PaymentFooterDualButtonProps {
   onRightPress: () => void;
   leftLoader?: boolean;
   rightLoader?: boolean;
+  screen?: string;
 }
 
 export const PaymentFooterDualButton: React.FC<
@@ -22,6 +24,7 @@ export const PaymentFooterDualButton: React.FC<
   onRightPress,
   leftLoader,
   rightLoader,
+  screen = '',
 }) => {
   return (
     <View
@@ -35,45 +38,47 @@ export const PaymentFooterDualButton: React.FC<
       ]}
     >
       {/* Reject Button */}
-      <TouchableOpacity
-        activeOpacity={0.7}
-        onPress={onLeftPress}
-        style={[
-          globalStyles.flexRowAlCenterJcCenter,
-          globalStyles.borderRd12,
-          globalStyles.pV12,
-          globalStyles.pH14,
-          globalStyles.flex1,
-          { backgroundColor: colors.lightTheme.red70Opacity },
-        ]}
-        disabled={leftLoader}
-      >
-        {leftLoader ? (
-          <ActivityIndicator
-            color={colors['lightTheme'].white}
-            size={'small'}
-            style={[globalStyles.pV4]}
-          />
-        ) : (
-          <>
-            <Text
-              style={[
-                globalStyles.ttHovesDemiBold16,
-                { color: colors.lightTheme.white },
-              ]}
-            >
-              {leftTitle}
-            </Text>
-            <Icon
-              type="material-community"
-              name="close"
-              color={colors.lightTheme.white}
-              size={26}
-              style={[globalStyles.mR8, { marginTop: 1 }]}
+      {screen !== ZONOAPPROUTES.DAYBOOK_SCREEN && (
+        <TouchableOpacity
+          activeOpacity={0.7}
+          onPress={onLeftPress}
+          style={[
+            globalStyles.flexRowAlCenterJcCenter,
+            globalStyles.borderRd12,
+            globalStyles.pV12,
+            globalStyles.pH14,
+            globalStyles.flex1,
+            { backgroundColor: colors.lightTheme.red70Opacity },
+          ]}
+          disabled={leftLoader}
+        >
+          {leftLoader ? (
+            <ActivityIndicator
+              color={colors['lightTheme'].white}
+              size={'small'}
+              style={[globalStyles.pV4]}
             />
-          </>
-        )}
-      </TouchableOpacity>
+          ) : (
+            <>
+              <Text
+                style={[
+                  globalStyles.ttHovesDemiBold16,
+                  { color: colors.lightTheme.white },
+                ]}
+              >
+                {leftTitle}
+              </Text>
+              <Icon
+                type="material-community"
+                name="close"
+                color={colors.lightTheme.white}
+                size={26}
+                style={[globalStyles.mR8, { marginTop: 1 }]}
+              />
+            </>
+          )}
+        </TouchableOpacity>
+      )}
 
       {/* Accept Button */}
       <LinearGradient

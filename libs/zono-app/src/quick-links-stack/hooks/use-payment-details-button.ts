@@ -47,7 +47,7 @@ export const usePaymentDetailsButton = ({
     customerId,
     sellerWorkspaceId,
     customerInfo,
-  } = channel;
+  } = channel || {};
   const userData = getUserData(store.getState());
   const { id: userId } = userData || {};
   const workspaceId = getWorkspaceId(store.getState());

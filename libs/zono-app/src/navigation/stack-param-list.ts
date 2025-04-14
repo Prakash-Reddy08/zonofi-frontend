@@ -298,6 +298,7 @@ export type QuickLinksStackParamList = {
   PaymentScreen: undefined;
   PaymentDetailsScreen: {
     id: string;
+    screen?: string;
   };
   AttendanceScreen: undefined;
   CustomerCheckinListScreen: undefined;

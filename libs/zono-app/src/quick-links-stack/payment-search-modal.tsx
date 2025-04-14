@@ -25,6 +25,7 @@ export const PaymentSearchModal = forwardRef(
         screen: ZONOAPPROUTES.PAYMENT_DETAILS_SCREEN,
         params: {
           id,
+          screen: ZONOAPPROUTES.DAYBOOK_SCREEN,
         },
       });
       // @ts-ignore
