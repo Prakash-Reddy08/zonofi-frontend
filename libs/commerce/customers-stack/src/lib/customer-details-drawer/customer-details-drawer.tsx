@@ -250,6 +250,7 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
         onClose={() => {
           setOpenDrawer(false);
           setCustomerDetails({});
+          closeDrawer()
         }}
         direction="right"
         style={{
@@ -387,6 +388,7 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
                   }}
                   onClick={() => {
                     setOpenDrawer(false)
+                    closeDrawer()
                     onClickEdit &&
                     onClickEdit(selectedId, customerCode ?? '');
                   }}
@@ -394,25 +396,17 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
               ) : null}
 
               <div className="customer-details-drawer-close-icon">
-                {isHovered ? (
-                  <img
-                    src={SVGS.HoverActive}
+              <img
+                  src={SHARED_SVGS.CloseIconNew}
                     onMouseLeave={handlePressOut}
-                    onClick={() => setOpenDrawer(false)}
+                    onClick={() => {
+                      closeDrawer();
+                      setOpenDrawer(false);
+                    }}
                     style={{
                       cursor: 'pointer',
                     }}
                   />
-                ) : (
-                  <img
-                    src={SVGS.Default}
-                    onMouseEnter={handlePressIn}
-                    onClick={() => setOpenDrawer(false)}
-                    style={{
-                      cursor: 'pointer',
-                    }}
-                  />
-                )}
               </div>
             </View>
             <TabNavigator

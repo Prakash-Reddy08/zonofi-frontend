@@ -16,7 +16,6 @@ interface PaymentDetailsProps {
   viewMode: boolean;
   fieldPaymentModeMapping?: any;
   isImageParsing?: boolean;
-  parseImage?: () => void;
 }
 
 export const PaymentDetails: React.FC<PaymentDetailsProps> = ({
@@ -25,7 +24,6 @@ export const PaymentDetails: React.FC<PaymentDetailsProps> = ({
   viewMode,
   fieldPaymentModeMapping,
   isImageParsing,
-  parseImage,
 }) => {
   return (
     <div className="payment-details">
@@ -37,10 +35,6 @@ export const PaymentDetails: React.FC<PaymentDetailsProps> = ({
           <span className="primary-font-regular seller-font-size-regular sub-heading">
             The information below is pre-populated from the uploaded image
           </span>
-        </div>
-        <div className="payment-details-header-right" onClick={parseImage}>
-          <img src={SHARED_SVGS.ResendBlueIcon} alt="" />
-          <span className="primary-font-regular">Parse Again</span>
         </div>
       </div>
       <div className="payment-details-body">

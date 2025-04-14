@@ -253,6 +253,7 @@ export interface OfflinePaymentDetails {
   buyerWorkspaceId: string;
   inviteId: string;
   paymentDate: string;
+  files?: { fileName: string; url: string }[];
   amountPaid: number;
   allocatedAmount: number;
   currencyCode: string;
