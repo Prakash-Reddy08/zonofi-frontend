@@ -366,7 +366,9 @@ export interface ThreadsListResponse {
 }
 
 interface ThreadListChannel {
+  latestMessageTimeToken?: string;
   name: string;
+  latestMessage?: string;
   id: string;
   customer?: ThreadListCustomer;
 }
