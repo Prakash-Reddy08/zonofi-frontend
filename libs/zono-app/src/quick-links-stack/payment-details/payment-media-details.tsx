@@ -66,7 +66,6 @@ export const PaymentMediaDetails: React.FC<PaymentMediaDetailsProps> = ({
                 isDisable={true}
                 needSpace={index !== 0}
                 onMediaThreeDotPress={onMediaThreeDotPress}
-                isParse={true}
                 selectedFileName={selectedFileName}
               />
             </View>

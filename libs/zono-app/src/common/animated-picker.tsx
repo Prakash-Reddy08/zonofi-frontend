@@ -115,6 +115,7 @@ export const AnimatedPicker: React.FC<AnimatedPickerProps> = ({
               backgroundColor: colors['lightTheme'].white,
             },
           ]}
+          dropdownIconColor={colors['lightTheme'].secondaryTextBlack}
         >
           {dataList?.map((stateItem) => (
             <Picker.Item

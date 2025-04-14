@@ -120,39 +120,45 @@ export const useCollectPaymentCallabcks = ({
       isParse: false,
       isMenuSelection: false,
     }));
-    await parsePaymentFile();
     collectPaymentModalRef.current?.closeThreeDotModal();
+    await parsePaymentFile();
   };
 
   const onConfirmImageDeletion = useCallback(() => {
-    if (mediaFileState.selectedFile) {
-      setMediaState((prevState: MediaState) => ({
-        ...prevState,
-        files: prevState.files.filter(
-          (file) => file.id !== mediaFileState.selectedFile?.id
-        ),
-        error: '',
-      }));
-      if (mediaFileState.isParse) {
-        setPaymentDetails({});
-      }
-      setMediaFileState((prev: MediaFileState) => ({
+    const { selectedFile, isParse } = mediaFileState;
+    if (!selectedFile) return;
+
+    setMediaState((prevState: MediaState) => ({
+      ...prevState,
+      files: prevState.files.filter((file) => file.id !== selectedFile.id),
+      error: '',
+    }));
+
+    if (isParse) {
+      setPaymentState((prev) => ({
         ...prev,
-        selectedFile: null,
-        isParse: false,
+        selectedPaymentMode: null,
       }));
-      collectPaymentModalRef.current?.closeDeleteActionModal();
-      setTimeout(() => {
-        dispatch(
-          showToast({
-            canDisplay: true,
-            message: Strings.ATTACHMENT_DELETED,
-            responseStatus: 'Success',
-            type: ErrorVariants.SUCCESS,
-          })
-        );
-      }, 100);
+      setPaymentDetails({});
     }
+
+    setMediaFileState((prev: MediaFileState) => ({
+      ...prev,
+      selectedFile: null,
+      isParse: false,
+    }));
+
+    collectPaymentModalRef.current?.closeDeleteActionModal();
+    setTimeout(() => {
+      dispatch(
+        showToast({
+          canDisplay: true,
+          message: Strings.ATTACHMENT_DELETED,
+          responseStatus: 'Success',
+          type: ErrorVariants.SUCCESS,
+        })
+      );
+    }, 100);
   }, [mediaFileState.selectedFile, mediaFileState.isParse]);
 
   const onSelectMediaPress = useCallback((item: CollectMediaItem) => {

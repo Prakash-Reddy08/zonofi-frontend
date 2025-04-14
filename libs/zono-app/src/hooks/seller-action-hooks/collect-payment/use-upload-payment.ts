@@ -88,13 +88,6 @@ export const useUploadPayment = ({
   const navigateToConversation = () => {
     dispatch(updateAllSelectedItem({}));
     if (isEdit) {
-      //@ts-ignore
-      navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
-        screen: ZONOAPPROUTES.PAYMENT_DETAILS_SCREEN,
-        params: {
-          id: paymentId,
-        },
-      });
       setTimeout(() => {
         dispatch(
           showToast({
@@ -105,6 +98,13 @@ export const useUploadPayment = ({
           })
         );
       }, 100);
+      //@ts-ignore
+      navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
+        screen: ZONOAPPROUTES.PAYMENT_DETAILS_SCREEN,
+        params: {
+          id: paymentId,
+        },
+      });
     } else {
       //@ts-ignore
       navigation.navigate(ZONOAPPROUTES.CONVERSATION_SCREEN);
