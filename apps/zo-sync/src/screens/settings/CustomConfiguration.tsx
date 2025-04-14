@@ -171,10 +171,19 @@ const CustomConfiguration: React.FC<Props> = ({
                       : ''
                   }
                 >
-                  <option value="1">Every 1 Hour</option>
-                  <option value="3">Every 3 Hours</option>
-                  <option value="6">Every 6 Hours</option>
-                  <option value="12">Every 12 Hours</option>
+                  {process.env.NX_APP_ENV === 'PROD' ? (
+                    <>
+                      <option value="1">Every 1 hour</option>
+                      <option value="3">Every 3 hours</option>
+                      <option value="6">Every 6 hours</option>
+                    </>
+                  ) : (
+                    <>
+                      <option value="5">Every 5 Minutes</option>
+                      <option value="10">Every 10 Minutes</option>
+                      <option value="15">Every 15 Minutes</option>
+                    </>
+                  )}
                 </select>
               </div>
             </div>

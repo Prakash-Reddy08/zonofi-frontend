@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import './pricelist.scss';
 import {
   getSelectedErpType,
+  getSettingsPreference,
   getUserData,
   getWorkspaceId,
   ListErpUploadsStatus,
@@ -9,8 +10,6 @@ import {
   useLazyGetUploadBatchUploadQuery,
   useListErpUploadsMutation,
 } from '@zonofi/sync-store';
-import Popup from 'reactjs-popup';
-import Pagination from '../pagination/pagination';
 import { getStatusTag } from '../status-tag/status-tag';
 
 interface PriceList {
@@ -60,8 +59,8 @@ export const usePricelist = () => {
   >('all');
   const [currentPage, setCurrentPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
-  const [products, setProducts] = useState([]);
-
+  const config = useAppSelector(getSettingsPreference);
+  
   useEffect(() => {
     const updateOnlineStatus = () => {
       setIsOnline(navigator.onLine);
@@ -265,5 +264,6 @@ export const usePricelist = () => {
     setCustomersListDrawer,
     getStatusTag,
     customersListDrawer,
+    config
   };
 };

@@ -6,6 +6,7 @@ import Pagination from '../pagination/pagination';
 import { useNavigate } from 'react-router-dom';
 import {
   getSelectedErpType,
+  getSettingsPreference,
   getUserData,
   getWorkspaceId,
   ListErpUploadsStatus,
@@ -36,6 +37,7 @@ export const Products = () => {
   const erpSystemCode = useAppSelector(getSelectedErpType);
   const [isOnline, setIsOnline] = useState(navigator.onLine);
   const workspace = useAppSelector(getUserData);
+  const config = useAppSelector(getSettingsPreference);
   const sellerWorkspaceId = workspace.workspaceId;
   const [erpColumnMapping] = useGetErpColumnMappingMutation();
   const [isProductMapped, setIsProductMapped] = useState(false);
@@ -45,8 +47,6 @@ export const Products = () => {
   });
   const popupRef = useRef<any>(null);
   const navigate = useNavigate();
-  const statusTag = getStatusTag(status);
-
   const [statusFilter, setStatusFilter] = useState<
     'all' | 'failed' | 'successful'
   >('all');
@@ -374,93 +374,93 @@ export const Products = () => {
             <p>{filteredProductRecords.length} Products Found</p>
           </div>
           <div className="product-head-right-section">
-          <div className="filter">
-            <Popup
-              ref={popupRef}
-              trigger={
-                <div className="icons">
-                  <img
-                    width={50}
-                    height={30}
-                    src={ZO_SVGS.FilterNew}
-                    alt="Filter Icon"
-                  />
-                </div>
-              }
-              position="bottom right"
-              closeOnDocumentClick
-              on="click"
-              arrow={false}
-              contentStyle={{
-                borderRadius: '10px',
-                padding: '15px',
-                width: '250px',
-                boxShadow: '0px 4px 8px rgba(0, 0, 0, 0.2)',
-              }}
-            >
-              <div className="popupfilter">
-                <div className="popup-header">
-                  <span className="filter-title">FILTERS</span>
-                  <span className="clear-filters" onClick={clearFilter}>
-                    Clear Filter
-                  </span>
-                </div>
+            <div className="filter">
+              <Popup
+                ref={popupRef}
+                trigger={
+                  <div className="icons">
+                    <img
+                      width={50}
+                      height={30}
+                      src={ZO_SVGS.FilterNew}
+                      alt="Filter Icon"
+                    />
+                  </div>
+                }
+                position="bottom right"
+                closeOnDocumentClick
+                on="click"
+                arrow={false}
+                contentStyle={{
+                  borderRadius: '10px',
+                  padding: '15px',
+                  width: '250px',
+                  boxShadow: '0px 4px 8px rgba(0, 0, 0, 0.2)',
+                }}
+              >
+                <div className="popupfilter">
+                  <div className="popup-header">
+                    <span className="filter-title">FILTERS</span>
+                    <span className="clear-filters" onClick={clearFilter}>
+                      Clear Filter
+                    </span>
+                  </div>
 
-                <div className="popup-content">
-                  <label>
-                    <input
-                      type="radio"
-                      value="successful"
-                      checked={tempStatusFilter === 'successful'}
-                      onChange={() => setTempStatusFilter('successful')}
-                    />
-                    Successful
-                  </label>
-                  <label>
-                    <input
-                      type="radio"
-                      value="failed"
-                      checked={tempStatusFilter === 'failed'}
-                      onChange={() => setTempStatusFilter('failed')}
-                    />
-                    Failed
-                  </label>
+                  <div className="popup-content">
+                    <label>
+                      <input
+                        type="radio"
+                        value="successful"
+                        checked={tempStatusFilter === 'successful'}
+                        onChange={() => setTempStatusFilter('successful')}
+                      />
+                      Successful
+                    </label>
+                    <label>
+                      <input
+                        type="radio"
+                        value="failed"
+                        checked={tempStatusFilter === 'failed'}
+                        onChange={() => setTempStatusFilter('failed')}
+                      />
+                      Failed
+                    </label>
+                  </div>
+                  <div className="popup-footer">
+                    <button className="apply-filters-btn" onClick={applyFilter}>
+                      Apply Filter
+                    </button>
+                  </div>
                 </div>
-                <div className="popup-footer">
-                  <button className="apply-filters-btn" onClick={applyFilter}>
-                    Apply Filter
-                  </button>
-                </div>
-              </div>
-            </Popup>
+              </Popup>
+            </div>
+            <div className="right">
+              <select
+                id="syncFrequency"
+                value={selectedId}
+                onClick={OnDropdownclick}
+                onChange={handleDropdownChange}
+                style={{
+                  backgroundImage: ZO_SVGS.ArrowDown,
+                }}
+              >
+                {dropdownOptions.length > 0 ? (
+                  dropdownOptions.map((option, index) => (
+                    <option key={index} value={option.id}>
+                      {`${option.fileName}`}
+                    </option>
+                  ))
+                ) : (
+                  <option value="Loading">Loading...</option>
+                )}
+              </select>
+            </div>
+            <Pagination
+              currentPage={currentPage}
+              totalPages={totalPages}
+              onPageChange={(page) => setCurrentPage(page)}
+            />
           </div>
-          <div className="right">
-            <select
-              id="syncFrequency"
-              value={selectedId}
-              onClick={OnDropdownclick}
-              onChange={handleDropdownChange}
-              style={{
-                backgroundImage: ZO_SVGS.ArrowDown,
-              }}
-            >
-              {dropdownOptions.length > 0 ? (
-                dropdownOptions.map((option, index) => (
-                  <option key={index} value={option.id}>
-                    {`${option.fileName}`}
-                  </option>
-                ))
-              ) : (
-                <option value="Loading">Loading...</option>
-              )}
-            </select>
-          </div>
-          <Pagination
-            currentPage={currentPage}
-            totalPages={totalPages}
-            onPageChange={(page) => setCurrentPage(page)}
-          />
-        </div>
         </div>
         <div className="product_list">
           <table>

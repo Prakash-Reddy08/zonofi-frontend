@@ -6,6 +6,7 @@ import Pagination from '../pagination/pagination';
 import { useNavigate } from 'react-router-dom';
 import {
   getSelectedErpType,
+  getSettingsPreference,
   getUserData,
   getWorkspaceId,
   ListErpUploadsStatus,
@@ -39,6 +40,7 @@ export const Customers: React.FC = () => {
   const erpSystemCode = useAppSelector(getSelectedErpType);
   const [isOnline, setIsOnline] = useState(navigator.onLine);
   const [loading, setLoading] = useState<boolean>(false);
+  const config = useAppSelector(getSettingsPreference);
   const [isCustomerMapped, setIsCustomerMapped] = useState(false);
   const [erpColumnMapping] = useGetErpColumnMappingMutation();
   const navigate = useNavigate();
@@ -138,47 +140,6 @@ export const Customers: React.FC = () => {
   useEffect(() => {
     fetchCustomerDetails();
   }, [currentPage]);
-
-  // useEffect(() => {
-  //   const fetchCustomerDetails = () => {
-  //     setLoading(true);
-
-  //     const params: any = {
-  //       pageNo: currentPage,
-  //       pageSize: 10,
-  //       entity: 'CUSTOMER_MASTER',
-  //       erpSystemCode,
-  //       sellerWorkspaceId,
-  //     };
-
-  //     getUploadBatchDetails({ params })
-  //       .then((response: any) => {
-  //         const customers: Customer[] =
-  //           response?.data?.records?.map((item: any) => {
-  //             const suggestedMapping = item?.mapping_suggested?.[0] || {};
-  //             return {
-  //               customerId: item?.id || '-',
-  //               name: item?.customerDetails_name || '-',
-  //               status: item?.upload_status || '-',
-  //               firmName: item?.customerDetails_companyName || '-',
-  //               gstNumber: suggestedMapping?.gstin || '-',
-  //               mobileNumber: item?.phone || '-',
-  //               customerCode: suggestedMapping?.distributorCode || '-',
-  //             };
-  //           }) || [];
-  //         setCustomerRecords(customers);
-  //       })
-  //       .catch((error) => {
-  //         console.error('Error fetching batch details:', error);
-  //         setCustomerRecords([]);
-  //       })
-  //       .finally(() => {
-  //         setLoading(false);
-  //       });
-  //   };
-
-  //   fetchCustomerDetails();
-  // }, []);
 
   const listCustomerCall = () => {
     listErpHistoryAPI({

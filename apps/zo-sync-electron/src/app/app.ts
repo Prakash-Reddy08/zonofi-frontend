@@ -1384,7 +1384,8 @@ export default class App {
           savedPreferencesConfig?.userData?.selectedErpType === 'TALLY' &&
           savedPreferencesConfig?.settings?.frequency > 0
         ) {
-          initializeCronJobs(savedPreferencesConfig?.settings?.frequency);
+          const frequency = savedPreferencesConfig.settings.frequency;
+          initializeCronJobs(frequency, frequency);
         } else {
           if (currentCronJob) {
             console.log('Clearing existing cron job for Tally');
@@ -1405,14 +1406,22 @@ export default class App {
       }
     }
 
-    function initializeCronJobs(frequencyInMinutes: number) {
+    function initializeCronJobs(
+      frequencyInMinutes: number,
+      frequencyInHours: number
+    ) {
       try {
-        const cronExpression = `*/${frequencyInMinutes} * * * *`;
+        const isProd = process.env['NX_APP_ENV'] === 'PROD';
+        const cronExpression = isProd
+          ? `0 */${frequencyInHours} * * *`
+          : `*/${frequencyInMinutes} * * * *`;
+
         console.log(
-          `Initializing cron job with frequency: ${frequencyInMinutes} min for Tally`
+          `Initializing cron job with frequency: ${
+            isProd ? `${frequencyInHours} hr` : `${frequencyInMinutes} min`
+          } for Tally`
         );
 
-        // Stop existing cron job before scheduling a new one
         if (currentCronJob) {
           console.log('Stopping existing cron job before scheduling a new one');
           currentCronJob.stop();
@@ -1431,7 +1440,9 @@ export default class App {
               `Cron job executed at (IST): ${nowIST} | Execution count: ${executionCount}`
             );
             console.log(
-              `Cron job triggered every ${frequencyInMinutes} min for Tally`
+              `Cron job triggered every ${
+                isProd ? `${frequencyInHours} hr` : `${frequencyInMinutes} min`
+              } for Tally`
             );
 
             isCronRunning = true;
@@ -1484,9 +1495,8 @@ export default class App {
           savedPreferencesConfig.settings.frequency > 0 &&
           savedPreferencesConfig.settings.isSalesOrder === true
         ) {
-          setupTallySalesOrderCronJob(
-            savedPreferencesConfig.settings.frequency
-          );
+          const frequency = savedPreferencesConfig.settings.frequency;
+          setupTallySalesOrderCronJob(frequency, frequency);
         } else {
           if (currentCronJobTallySalesOrder) {
             console.log('Clearing existing cron job for Tally Sales Order');
@@ -1498,10 +1508,15 @@ export default class App {
         console.error('Error in initializeTallySalesOrderSync:', error);
       }
     }
-
-    function setupTallySalesOrderCronJob(frequencyInMinutes: number) {
+    function setupTallySalesOrderCronJob(
+      frequencyInMinutes: number,
+      frequencyInHours: number
+    ) {
       try {
-        const cronExpression = `*/${frequencyInMinutes} * * * *`;
+        const isProd = process.env['NX_APP_ENV'] === 'PROD';
+        const cronExpression = isProd
+          ? `0 */${frequencyInHours} * * *`
+          : `*/${frequencyInMinutes} * * * *`;
 
         if (currentCronJobTallySalesOrder) {
           console.log(
@@ -1515,7 +1530,9 @@ export default class App {
           cronExpression,
           () => {
             console.log(
-              `Cron job executed at: ${getCurrentISTTime()} | Every ${frequencyInMinutes} Mins for Tally Sales Order`
+              `Cron job executed at: ${getCurrentISTTime()} | Every ${
+                isProd ? `${frequencyInHours} hr` : `${frequencyInMinutes} min`
+              } for Tally Sales Order`
             );
             triggerTallySalesOrderSync();
           },
@@ -1559,7 +1576,8 @@ export default class App {
         savedPreferencesConfig.settings.frequency > 0 &&
         savedPreferencesConfig.settings.isSalesOrder === true
       ) {
-        setupCustomSalesOrderCronJob(savedPreferencesConfig.settings.frequency);
+        const frequency = savedPreferencesConfig.settings.frequency;
+        setupCustomSalesOrderCronJob(frequency, frequency);
       } else {
         if (currentCronJobCustomSalesOrder) {
           console.log('Clearing existing cron job for Custom Sales Order');
@@ -1569,8 +1587,14 @@ export default class App {
       }
     }
 
-    function setupCustomSalesOrderCronJob(frequencyInMinutes: number) {
-      const cronExpression = `*/${frequencyInMinutes} * * * *`;
+    function setupCustomSalesOrderCronJob(
+      frequencyInMinutes: number,
+      frequencyInHours: number
+    ) {
+      const isProd = process.env['NX_APP_ENV'] === 'PROD';
+      const cronExpression = isProd
+        ? `0 */${frequencyInHours} * * *`
+        : `*/${frequencyInMinutes} * * * *`;
 
       if (currentCronJobCustomSalesOrder) {
         console.log(
@@ -1584,7 +1608,9 @@ export default class App {
         cronExpression,
         () => {
           console.log(
-            `Cron job triggered every ${frequencyInMinutes} Mins for Custom Sales Order`
+            `Cron job triggered every ${
+              isProd ? `${frequencyInHours} hr` : `${frequencyInMinutes} min`
+            } for Custom Sales Order`
           );
           triggerCustomSalesOrderSync();
         },
@@ -1593,7 +1619,7 @@ export default class App {
       );
 
       console.log(
-        `Scheduled new cron job to run every ${frequencyInMinutes} Mins for Custom Sales Order`
+        `Scheduled new cron job with cron expression: ${cronExpression} for Custom Sales Order`
       );
     }
 
@@ -1618,7 +1644,8 @@ export default class App {
         savedPreferencesconfig.settings.frequency > 0 &&
         savedPreferencesconfig.settings.folderPath
       ) {
-        initializeCronJobsSyncNow(savedPreferencesconfig.settings.frequency);
+        const frequency = savedPreferencesconfig.settings.frequency;
+        initializeCronJobsSyncNow(frequency, frequency);
       } else {
         if (currentCronJobSyncNow) {
           console.log('Clearing existing cron job for Custom');
@@ -1628,8 +1655,14 @@ export default class App {
       }
     }
 
-    function initializeCronJobsSyncNow(frequencyInMinutes: number) {
-      const cronExpression = `*/${frequencyInMinutes} * * * *`;
+    function initializeCronJobsSyncNow(
+      frequencyInMinutes: number,
+      frequencyInHours: number
+    ) {
+      const isProd = process.env['NX_APP_ENV'] === 'PROD';
+      const cronExpression = isProd
+        ? `0 */${frequencyInHours} * * *`
+        : `*/${frequencyInMinutes} * * * *`;
 
       if (currentCronJobSyncNow) {
         console.log(
@@ -1643,7 +1676,9 @@ export default class App {
         cronExpression,
         () => {
           console.log(
-            `Cron job triggered every ${frequencyInMinutes} Min for Custom`
+            `Cron job triggered every ${
+              isProd ? `${frequencyInHours} hr` : `${frequencyInMinutes} min`
+            } for Custom`
           );
           notifyRendererToSyncNow();
         },
@@ -1652,7 +1687,7 @@ export default class App {
       );
 
       console.log(
-        `Scheduled new cron job to run every ${frequencyInMinutes} Min for Custom`
+        `Scheduled new cron job with cron expression: ${cronExpression} for Custom`
       );
     }
 
@@ -1694,8 +1729,9 @@ export default class App {
         const csvContent = XLSX.utils.sheet_to_csv(worksheet);
 
         const timestamp = latestAuditLogDate
-          ? latestAuditLogDate.replace(/[:]/g, '-')
+          ? String(latestAuditLogDate).replace(/[:]/g, '-')
           : '';
+
         console.log('timestamp', timestamp);
         const temp = timestamp
           ? `SalesOrders_${timestamp}.csv`

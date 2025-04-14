@@ -3,22 +3,12 @@ import { useEffect, useState } from 'react';
 import {
   tallyCompaniesRequestPayload,
   tallyActiveCompanyRequestPayload,
-  TallyAPIProductsCustomers,
-  TallyAPIVouchers,
-  TallyVouchersCustomersAPI,
-  TallyAPIVouchersProducts,
-  getTallySalesOrderVoucher,
 } from '@zonofi/sync-components';
 import {
   getSelectedErpType,
   getSettingsPreference,
-  getUserData,
-  getWorkspace,
   getWorkspaceId,
-  getWorkspaces,
   useAppSelector,
-  useErpFileUploadMutation,
-  useGetSalesOrdersMutation,
   useListErpUploadsMutation,
 } from '@zonofi/sync-store';
 
@@ -29,7 +19,6 @@ export const useCompanies = () => {
   const workspaceId = useAppSelector(getWorkspaceId);
   const [isOnline, setIsOnline] = useState(navigator.onLine);
   const config = useAppSelector(getSettingsPreference);
-  const companyCode = useAppSelector(getWorkspace)?.code;
   const [Refreshing, setRefreshing] = useState(false);
   const [showSyncConfirmation, setShowSyncConfirmation] = useState({
     open: false,
@@ -135,7 +124,7 @@ export const useCompanies = () => {
           ...pref,
           settings: {
             ...pref?.settings,
-            IS_TALLY_CONNECTED: true,
+            isTallyConnected: true,
           },
         });
 
@@ -172,7 +161,7 @@ export const useCompanies = () => {
           ...pref,
           settings: {
             ...pref?.settings,
-            IS_TALLY_CONNECTED: false,
+            isTallyConnected: false,
           },
         });
         console.error('Error fetching companies:', error);
@@ -263,10 +252,9 @@ export const useCompanies = () => {
           ...pref,
           settings: {
             ...pref?.settings,
-            IS_TALLY_CONNECTED: true,
+            isTallyConnected: true,
           },
         });
-
         setCompaniesList(updatedCompanies);
         setRefreshing(false);
       } catch (error) {
@@ -277,7 +265,7 @@ export const useCompanies = () => {
           ...pref,
           settings: {
             ...pref?.settings,
-            IS_TALLY_CONNECTED: false,
+            isTallyConnected: false,
           },
         });
         console.error('Error fetching companies:', error);

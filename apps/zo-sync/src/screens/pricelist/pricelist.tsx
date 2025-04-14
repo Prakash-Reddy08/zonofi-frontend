@@ -37,9 +37,7 @@ export const PriceList: React.FC = () => {
     currentPage,
     totalPages,
     setCurrentPage,
-    setCustomersListDrawer,
     getStatusTag,
-    customersListDrawer,
   } = usePricelist();
 
   return (

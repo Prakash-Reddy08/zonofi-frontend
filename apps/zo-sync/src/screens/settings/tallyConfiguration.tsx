@@ -161,11 +161,19 @@ const TallyConfiguration: React.FC<Props> = ({
               onChange={(e) => onChangeVal('frequency', e.target.value)}
               disabled={config?.syncType === 'Manual Sync'}
             >
-              {/* <option value="1">Every 1 Hour</option> */}
-              <option value="5">Every 5 Minutes</option>
-              <option value="10">Every 10 Minutes</option>
-              <option value="15">Every 15 Minutes</option>
-              {/* <option value="12">Every 12 Hours</option> */}
+              {process.env.NX_APP_ENV === 'PROD' ? (
+                <>
+                  <option value="1">Every 1 hour</option>
+                  <option value="3">Every 3 hours</option>
+                  <option value="6">Every 6 hours</option>
+                </>
+              ) : (
+                <>
+                  <option value="5">Every 5 Minutes</option>
+                  <option value="10">Every 10 Minutes</option>
+                  <option value="15">Every 15 Minutes</option>
+                </>
+              )}
             </select>
           </div>
         </div>
@@ -287,14 +295,18 @@ const TallyConfiguration: React.FC<Props> = ({
                 <label
                   htmlFor="startDate"
                   className={`labelStartDate ${
-                    !config?.isVoucherProductMaster || voucherProductHideAlterId ? 'disabled-field' : ''
+                    !config?.isVoucherProductMaster
+                      ? 'disabled-field'
+                      : ''
                   }`}
                 >
                   Start Date:
                 </label>
                 <div
                   className={
-                    !config?.isVoucherProductMaster || voucherProductHideAlterId ? 'disabled-field' : ''
+                    !config?.isVoucherProductMaster
+                      ? 'disabled-field'
+                      : ''
                   }
                 >
                   <DatePicker
@@ -463,7 +475,9 @@ const TallyConfiguration: React.FC<Props> = ({
               <div className="startDateGap">
                 <label
                   className={`labelStartDate ${
-                    !config.isVoucherCustomerMaster || voucherCustomerHideAlterId ? 'disabled-field' : ''
+                    !config.isVoucherCustomerMaster
+                      ? 'disabled-field'
+                      : ''
                   }`}
                   htmlFor="startDate"
                 >
@@ -471,7 +485,9 @@ const TallyConfiguration: React.FC<Props> = ({
                 </label>
                 <div
                   className={
-                    !config.isVoucherCustomerMaster || voucherCustomerHideAlterId ? 'disabled-field' : ''
+                    !config.isVoucherCustomerMaster
+                      ? 'disabled-field'
+                      : ''
                   }
                 >
                   <DatePicker
@@ -607,107 +623,7 @@ const TallyConfiguration: React.FC<Props> = ({
                 />
               </div>
             </div>
-
-            {/* <div className="custom-checkbox-group">
-              <label>Data:</label>
-              <span className="semiCol">:</span>
-              <div className="checkbox-container">
-                <label>
-                  <input
-                    type="checkbox"
-                    checked={config.isProductMaster}
-                    onChange={(e) =>
-                      onChangeVal('isProductMaster', e.target.checked)
-                    }
-                  />
-                  Product Data
-                </label>
-                <label>
-                  <input
-                    type="checkbox"
-                    checked={config.isCustomerMaster}
-                    onChange={(e) => {
-                      onChangeVal('isCustomerMaster', e.target.checked);
-                    }}
-                  />
-                  Customer Data
-                </label>
-                <label>
-                  <input
-                    type="checkbox"
-                    checked={config.isVoucherCustomerMaster}
-                    onChange={(e) => {
-                      onChangeVal('isVoucherCustomerMaster', e.target.checked);
-                    }}
-                  />
-                  Voucher Customers Data
-                </label>
-
-                <label>
-                  <input
-                    type="checkbox"
-                    checked={config.isSyncVoucher}
-                    onChange={(e) =>
-                      onChangeVal('isSyncVoucher', e.target.checked)
-                    }
-                  />
-                  Voucher Data
-                </label>
-              </div>
-            </div> */}
             <div>
-              {/* <div className="form-group">
-                <label htmlFor="masterAlterId">Product Alter ID:</label>
-                <input
-                  type="text"
-                  id="productAlterId"
-                  placeholder="Enter"
-                  value={config?.productAlterId}
-                  onChange={(e) => {
-                    onChangeVal('productAlterId', e?.target?.value);
-                  }}
-                />
-              </div> */}
-              {/* <div className="form-group">
-                <label htmlFor="masterAlterId">Customer Alter ID:</label>
-                <input
-                  type="text"
-                  id="customerAlterId"
-                  placeholder="Enter"
-                  value={config?.customerAlterId}
-                  onChange={(e) => {
-                    onChangeVal('customerAlterId', e?.target?.value);
-                  }}
-                />
-              </div> */}
-
-              {/* <div className="form-group">
-                <label htmlFor="voucherAlterId">Voucher Alter ID:</label>
-                <input
-                  type="text"
-                  id="voucherAlterId"
-                  placeholder="Enter"
-                  value={config?.voucherAlterId}
-                  onChange={(e) => {
-                    onChangeVal('voucherAlterId', e?.target?.value);
-                  }}
-                />
-              </div> */}
-
-              {/* <div className="form-group">
-                <label htmlFor="voucherCustomerAlterId">
-                  Vouchers Customers Alter ID:
-                </label>
-                <input
-                  type="text"
-                  id="voucherCustomerAlterId"
-                  placeholder="Enter"
-                  value={config?.voucherCustomerAlterId}
-                  onChange={(e) => {
-                    onChangeVal('voucherCustomerAlterId', e?.target?.value);
-                  }}
-                />
-              </div> */}
               <div
                 className="line"
                 style={{ marginTop: '30px', marginBottom: '30px' }}
@@ -813,18 +729,6 @@ const TallyConfiguration: React.FC<Props> = ({
               />
             </div>
           </div>
-          {/* <div className="form-group">
-            <label htmlFor="isSalesOrder">Data:</label>
-            <span className="semiCol">:</span>
-            <input
-              style={{ width: '14px' }}
-              type="checkbox"
-              id="isSalesOrder"
-              checked={config?.isSalesOrder}
-              onChange={(e) => onChangeVal('isSalesOrder', e.target.checked)}
-            />
-            <span style={{ fontSize: '14px' }}>Sales Order</span>
-          </div> */}
         </div>
       </div>
       <div className="savebutton">

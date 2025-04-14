@@ -2,7 +2,11 @@ import React, { useEffect, useState } from 'react';
 import { ZO_SVGS } from '../../assets/svg';
 import { ZO_SYNC_PNGS } from '../../assets/png';
 import './salesOrder.scss';
-import { getSelectedErpType, useAppSelector } from '@zonofi/sync-store';
+import {
+  getSelectedErpType,
+  getSettingsPreference,
+  useAppSelector,
+} from '@zonofi/sync-store';
 
 interface Order {
   id: number;
@@ -29,6 +33,7 @@ export const SalesOrder: React.FC = () => {
   const [selectedTimestamp, setSelectedTimestamp] = useState<string | null>(
     null
   );
+  const config = useAppSelector(getSettingsPreference);
   const [orders, setOrders] = useState<Order[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
   const [isOnline, setIsOnline] = useState(navigator.onLine);
@@ -76,8 +81,8 @@ export const SalesOrder: React.FC = () => {
         selectedTimestamp,
         erpSystemCode
       );
-  
-      const updatedOrders = data.map(order => ({
+
+      const updatedOrders = data.map((order) => ({
         ...order,
         skuCount: order.lines?.length || 0,
       }));
@@ -104,7 +109,7 @@ export const SalesOrder: React.FC = () => {
   return (
     <div className="salesorder-container">
       <div className="masters_top_sec">
-        {erpSystemCode === "TALLY" ? (
+        {erpSystemCode === 'TALLY' ? (
           <>
             <div className="tally_logo">
               <img src={ZO_SVGS.TallyLogo} alt="Tally Logo" />
@@ -232,7 +237,6 @@ export const SalesOrder: React.FC = () => {
       </div>
     </div>
   );
-  
 };
 
 export default SalesOrder;

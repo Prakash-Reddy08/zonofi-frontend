@@ -4,6 +4,7 @@ import { ZO_SVGS } from '../../assets/svg';
 import { ZO_SYNC_PNGS } from '../../assets/png';
 import {
   getSelectedErpType,
+  getSettingsPreference,
   getUserData,
   getWorkspaceId,
   ListErpUploadsStatus,
@@ -56,8 +57,8 @@ export const Ledger: React.FC = () => {
   >('all');
   const [currentPage, setCurrentPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
-  const [products, setProducts] = useState([]);
   const navigate = useNavigate();
+  const config = useAppSelector(getSettingsPreference);
 
   const applyFilter = () => {
     setStatusFilter(tempStatusFilter);

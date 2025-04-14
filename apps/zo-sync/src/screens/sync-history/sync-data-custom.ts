@@ -12,8 +12,7 @@ import {
   useGetSalesOrdersMutation,
 } from '@zonofi/sync-store';
 
-export const useSyncNowCustom = (isManual?: boolean) => {
-  console.log('in custom sync');
+export const useSyncNowCustom = () => {
   const [isLoading, setIsLoading] = useState(false);
   const workspaceId = useAppSelector(getWorkspaceId);
   const [erpColumnMapping] = useGetErpColumnMappingMutation();
@@ -25,11 +24,15 @@ export const useSyncNowCustom = (isManual?: boolean) => {
   const [isAllMapped, setIsAllMapped] = useState(false);
   const config = useAppSelector(getSettingsPreference);
   const [isSyncing, setIsSyncing] = useState(false);
+
   const [status, setStatus] = useState('');
   const [erpFileUploadAPI, erpFileUploadAPIResponse] =
     useErpFileUploadMutation();
+  const [salesOrderApi] = useGetSalesOrdersMutation();
   const selectedErpType = useAppSelector(getSelectedErpType);
   const companyCode = useAppSelector(getWorkspace)?.code;
+  const userData = useAppSelector(getUserData);
+  const sellerWorkspaceId = userData.workspaceId;
 
   function base64ToBlob(base64, mimeType = 'application/octet-stream') {
     const binaryString = atob(base64);
@@ -275,21 +278,9 @@ export const useSyncNowCustom = (isManual?: boolean) => {
     }
   };
 
-  return { syncNow };
-};
-
-export const useSyncOrderCustom = (isManual?: boolean) => {
-  console.log('in custom order');
-  const [salesOrderApi] = useGetSalesOrdersMutation();
-  const userData = useAppSelector(getUserData);
-
-  const SellerworkspaceId = userData.workspaceId;
-  const config = useAppSelector(getSettingsPreference);
-  const selectedErpType = useAppSelector(getSelectedErpType);
-
-  const SyncOrderCustom = async () => {
-        // @ts-ignore
-        const configDataOrder = await window.electron?.getPreferences();
+  const SyncOrderCustom = async (isManual?: boolean) => {
+    // @ts-ignore
+    const configDataOrder = await window.electron?.getPreferences();
     try {
       if (!configDataOrder?.settings?.isSalesOrder) {
         toast.warning(
@@ -306,7 +297,7 @@ export const useSyncOrderCustom = (isManual?: boolean) => {
 
       const response: any = await salesOrderApi({
         params: {
-          sellerWorkspaceId: SellerworkspaceId,
+          sellerWorkspaceId: sellerWorkspaceId,
           timestamp: epochTime,
         },
       }).unwrap();
@@ -392,5 +383,5 @@ export const useSyncOrderCustom = (isManual?: boolean) => {
     }
   };
 
-  return { SyncOrderCustom };
+  return { syncNow, SyncOrderCustom, isLoading, isSyncing };
 };

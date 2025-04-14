@@ -4,10 +4,10 @@ import { ZO_SVGS } from '../../assets/svg';
 import { ZO_SYNC_PNGS } from '../../assets/png';
 import { useSyncHistory } from './hooks/useSyncHistory';
 import { AllInclusiveTable } from '@zonofi/sync-components';
+import { useSyncNowCustom } from './sync-data-custom';
 import { DateRange } from 'react-date-range';
 import 'react-date-range/dist/styles.css';
 import 'react-date-range/dist/theme/default.css';
-import { width } from '@mui/system';
 
 export const Synchistory: React.FC = () => {
   const {
@@ -27,11 +27,10 @@ export const Synchistory: React.FC = () => {
     selectedErpType,
     calendarRef,
     handleSelect,
-    config,
-    isSyncing,
-    syncNow,
-    SyncOrderCustom,
+    config
   } = useSyncHistory();
+
+  const { syncNow, SyncOrderCustom, isSyncing } = useSyncNowCustom();
 
   return (
     <div className="masters">
@@ -122,6 +121,7 @@ export const Synchistory: React.FC = () => {
                   alt="Calendar Icon"
                   onClick={handleIconClick}
                   style={{ cursor: 'pointer', marginTop: '5px' }}
+                  title={'Select the date for sync history details'}
                 />
               </div>
               {isCalendarOpen && (

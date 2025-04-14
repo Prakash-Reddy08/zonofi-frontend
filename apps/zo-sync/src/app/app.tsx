@@ -7,10 +7,10 @@ import { ToastContainer } from 'react-toastify';
 import CustomInstruction from '../screens/settings/customInstruction';
 import { useSyncData } from '../screens/companies/sync-data-tally';
 import { useSyncNowCustom } from '../screens/sync-history/sync-data-custom';
-import { useSyncOrderCustom } from '../screens/sync-history/sync-data-custom';
 
 const App: React.FC = () => {
   const { SyncData , SyncOrder} = useSyncData();
+  const { syncNow, SyncOrderCustom } = useSyncNowCustom();
 
   useEffect(() => {
     // @ts-ignore
@@ -62,8 +62,6 @@ const App: React.FC = () => {
     };
   }, []);
 
-  const { syncNow } = useSyncNowCustom();
-
   useEffect(() => {
     // @ts-ignore
     if (window.electron) {
@@ -85,8 +83,6 @@ const App: React.FC = () => {
       }
     };
   }, []);
-
-  const { SyncOrderCustom } = useSyncOrderCustom();
 
   useEffect(() => {
     // @ts-ignore
