@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import DatePicker from 'react-datepicker';
 import 'react-datepicker/dist/react-datepicker.css';
 import moment from 'moment';
@@ -56,7 +56,6 @@ const TallyConfiguration: React.FC<Props> = ({
   latestAuditLogDate,
 }) => {
   const [batchSizeError, setBatchSizeError] = useState('');
-  console.log('isChanged', isChanged);
 
   const CustomDateInput = React.forwardRef(
     ({ value, onClick, displayValue, configKey }: any, ref) => (

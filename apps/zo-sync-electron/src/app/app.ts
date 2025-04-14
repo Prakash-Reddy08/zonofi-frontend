@@ -1746,6 +1746,7 @@ export default class App {
         return { success: false, error: error.message };
       }
     });
+    
     ipcMain.handle(
       'saveSalesOrdersJson',
       async (_event, { syncType, orders }) => {

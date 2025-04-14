@@ -5,15 +5,11 @@ import {
   useAppSelector,
   useListErpUploadsMutation,
   getSettingsPreference,
-  getWorkspace,
   useErpFileUploadMutation,
   getUserData,
-  useGetSalesOrdersMutation,
-  useGetErpColumnMappingMutation,
 } from '@zonofi/sync-store';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import moment from 'moment';
-import { toast } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 
 export const useSyncHistory = () => {
@@ -42,28 +38,17 @@ export const useSyncHistory = () => {
   ]);
 
   const ErpSystemCode = useAppSelector(getSelectedErpType);
-  const [erpColumnMapping] = useGetErpColumnMappingMutation();
   const workspaceId = useAppSelector(getWorkspaceId);
-  const [salesOrderApi, resSalesOrder] = useGetSalesOrdersMutation();
   const userData = useAppSelector(getUserData);
   const SellerworkspaceId = userData.workspaceId;
   const config = useAppSelector(getSettingsPreference);
-  const [status, setStatus] = useState('');
   const [isOnline, setIsOnline] = useState(navigator.onLine);
   const [isSyncing, setIsSyncing] = useState(false);
   const selectedErpType = useAppSelector(getSelectedErpType);
-  const companyCode = useAppSelector(getWorkspace)?.code;
-  const [isLoading, setIsLoading] = useState(false);
   const calendarRef = useRef<HTMLDivElement>(null);
   const [erpFileUploadAPI, erpFileUploadAPIResponse] =
     useErpFileUploadMutation();
   const [refreshing, setRefreshing] = useState(false);
-  const [isCustomerMapped, setIsCustomerMapped] = useState(false);
-  const [isProductMapped, setIsProductMapped] = useState(false);
-  const [isLedgerMapped, setIsLedgerMapped] = useState(false);
-  const [isInvoiceMapped, setIsInvoiceMapped] = useState(false);
-  const [isPriceListMapped, setIsPriceListMapped] = useState(false);
-  const [isAllMapped, setIsAllMapped] = useState(false);
   const [listErpHistoryAPI, listErpHistoryAPIResponse] =
     useListErpUploadsMutation();
   const [isCalendarOpen, setIsCalendarOpen] = useState(false);
