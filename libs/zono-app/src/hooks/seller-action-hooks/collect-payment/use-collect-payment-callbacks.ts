@@ -14,6 +14,7 @@ import {
 import { Strings } from '../../../constants';
 import { formatTo12Hour } from '../../../helpers';
 import { ErrorVariants, dispatch, showToast } from '@zonofi/seller-rtk-store';
+import { defaultPaymentDetails } from '../../../seller-action-stack';
 
 interface useCollectPaymentCallabcksProps {
   setPaymentDetails: React.Dispatch<React.SetStateAction<PaymentDetailsState>>;
@@ -140,7 +141,12 @@ export const useCollectPaymentCallabcks = ({
         ...prev,
         selectedPaymentMode: null,
       }));
-      setPaymentDetails(() => ({}));
+      setPaymentDetails(
+        defaultPaymentDetails?.reduce((acc, field) => {
+          acc[field.key] = '';
+          return acc;
+        }, {} as PaymentDetailsState)
+      );
     }
 
     setMediaFileState((prev: MediaFileState) => ({
