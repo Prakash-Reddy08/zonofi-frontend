@@ -34,7 +34,7 @@ export const DrawerHeader: React.FC<DrawerHeaderProps> = ({
   showTabs,
   showBackIcon,
   onGoback,
-  customerName
+  customerName,
 }) => {
   const { theme } = React.useContext(ThemeContext);
   const currentChannel = useAppSelector(getCurrentChannel);
@@ -54,7 +54,8 @@ export const DrawerHeader: React.FC<DrawerHeaderProps> = ({
         style={{
           ...globalStyles.m0,
           ...globalStyles.p16,
-          ...globalStyles.pB4,
+          ...globalStyles.pT8,
+          ...globalStyles.pB8,
         }}
       >
         {showBackIcon ? (
@@ -83,7 +84,7 @@ export const DrawerHeader: React.FC<DrawerHeaderProps> = ({
             <Avatar size={32} title={(customerName || channelName) ?? ''} />
             <span
               className="sub-heading"
-              style={{ ...theme.fontConfig.semiBold, ...globalStyles.mL8 }}
+              style={{ ...theme.fontConfig.regular, ...globalStyles.m8 }}
             >
               {channelName || customerName}
             </span>
@@ -91,8 +92,8 @@ export const DrawerHeader: React.FC<DrawerHeaderProps> = ({
         </div>
         <img
           src={SHARED_SVGS.CrossIcon}
-          style={{ cursor: 'pointer' }}
           onClick={onCloseActionDrawer}
+          alt="crossIcon"
         />
       </div>
       {showTabs ? (

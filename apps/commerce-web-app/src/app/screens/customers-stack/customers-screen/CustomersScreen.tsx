@@ -1068,7 +1068,7 @@ const Customers: React.FC = () => {
     );
   };
 
-  const onClickEdit = (selectedCustomerId: number, customerCode: string) => {
+  const onClickEdit = (selectedCustomerId: any, customerCode: string) => {
     setIsOpenDrawer({
       open: true,
       type: 'edit',
@@ -1597,7 +1597,7 @@ const Customers: React.FC = () => {
         closeDrawer={() => setIsCustomerDetailsDrawerOpen(false)}
         selectedId={selectedId}
         customerCode={selectedCustomerCode}
-        setIsOpenDrawer={setIsOpenDrawer}
+        onClickEdit={onClickEdit}
       />
       <DownloadCustomersDrawer
         isOpen={isOpenDownloads}
@@ -1635,6 +1635,7 @@ const Customers: React.FC = () => {
         isOpenDrawer={isOpenDrawer}
         setIsOpenDrawer={setIsOpenDrawer}
         setFormEdited={setFormEdited}
+        setIsCustomerDetailsDrawerOpen={setIsCustomerDetailsDrawerOpen}
         customerDetailsResponse={getCustomerDetailsResponse?.data}
         getCustomerDetailsIsLoading={getCustomerDetailsResponse?.isFetching}
         customerDetailsDivisionSummary={undefined}

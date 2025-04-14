@@ -248,20 +248,11 @@ export const CustomerForm: React.FC<CustomerFormProps> = ({
             </div>
           ) : null}
 
-          <button
+          <img
+            src={SHARED_SVGS.CloseIconNew}
             className="close-button"
             onClick={onCancel}
-            style={{
-              backgroundColor: '#d9d9d9',
-              borderRadius: '50%',
-              ...globalStyles.p4,
-              ...globalStyles.displayFlex,
-              ...globalStyles.flexRowAlCenterJcCenter,
-              ...globalStyles.mL14,
-            }}
-          >
-            <X size={18} />
-          </button>
+          />
         </div>
       </div>
 
