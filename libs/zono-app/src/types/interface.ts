@@ -371,6 +371,7 @@ export interface MediaFileState {
   isParse: boolean;
   isParsingLoader: boolean;
   isMenuSelection: boolean;
+  parseId?: string;
 }
 
 export interface PaymentFieldState {

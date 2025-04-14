@@ -146,6 +146,7 @@ export const useCollectPaymentCallabcks = ({
       ...prev,
       selectedFile: null,
       isParse: false,
+      parseId: '',
     }));
 
     collectPaymentModalRef.current?.closeDeleteActionModal();
@@ -162,10 +163,9 @@ export const useCollectPaymentCallabcks = ({
   }, [mediaFileState.selectedFile, mediaFileState.isParse]);
 
   const onSelectMediaPress = useCallback((item: CollectMediaItem) => {
-    const newFile = { ...item, id: Date.now() };
     setMediaFileState((prev: MediaFileState) => ({
       ...prev,
-      selectedFile: newFile,
+      selectedFile: item,
       isParse: false,
       isMenuSelection: false,
     }));

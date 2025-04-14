@@ -67,6 +67,7 @@ export const CollectPaymentScreen: FC<
     isParse: false,
     isParsingLoader: false,
     isMenuSelection: false,
+    parseId: '',
   });
   const [paymentDetails, setPaymentDetails] = useState<PaymentDetailsState>({});
   const [paymentState, setPaymentState] = useState<PaymentDataState>({

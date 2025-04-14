@@ -121,6 +121,7 @@ export const usePaymentFileParser = ({
         ...prev,
         isParsingLoader: false,
         isParse: true,
+        parseId: String(mediaFileState.selectedFile?.id),
       }));
     }
   };
@@ -138,6 +139,7 @@ export const usePaymentFileParser = ({
       ...prev,
       isParsingLoader: false,
       isParse: false,
+      parseId: '',
     }));
   };
 

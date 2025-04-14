@@ -28,7 +28,6 @@ export const MediaFileItem: React.FC<MediaFileItemProps> = ({
   needSpace = true,
 }) => {
   const isSelected = selectedFileName === item?.name;
-  const isSelectedAndParsed = isSelected && isParse;
 
   return (
     <TouchableOpacity
@@ -51,7 +50,7 @@ export const MediaFileItem: React.FC<MediaFileItemProps> = ({
       disabled={isDisable}
     >
       <View style={[globalStyles.flexRowAlCenter]}>
-        {isSelectedAndParsed ? (
+        {isParse ? (
           <Icon
             type={'ionicon'}
             name={'checkmark-circle'}

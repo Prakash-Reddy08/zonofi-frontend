@@ -1,6 +1,10 @@
 import React from 'react';
 import { View, TouchableOpacity } from 'react-native';
-import { CollectMediaItem, CollectPaymentModalRef } from '../../types';
+import {
+  CollectMediaItem,
+  CollectPaymentModalRef,
+  MediaFileState,
+} from '../../types';
 import { Text } from '../../common';
 import { colors, globalStyles } from '../../styles';
 import { Strings } from '../../constants';
@@ -12,12 +16,7 @@ interface UploadReceiptSectionProps {
     files: CollectMediaItem[];
     error: string;
   };
-  mediaFileState: {
-    selectedFile: CollectMediaItem | null;
-    isParse: boolean;
-    isParsingLoader: boolean;
-    isMenuSelection: boolean;
-  };
+  mediaFileState: MediaFileState | null;
   collectPaymentModalRef: React.RefObject<CollectPaymentModalRef>;
   onSelectMediaPress: (item: CollectMediaItem) => void;
   onMediaThreeDotPress: (item: CollectMediaItem) => void;
@@ -32,6 +31,7 @@ export const UploadReceiptSection: React.FC<UploadReceiptSectionProps> =
       onSelectMediaPress,
       onMediaThreeDotPress,
     }) => {
+
       return (
         <View>
           <Text
@@ -103,8 +103,8 @@ export const UploadReceiptSection: React.FC<UploadReceiptSectionProps> =
                   item={item}
                   onSelectMediaPress={onSelectMediaPress}
                   onMediaThreeDotPress={onMediaThreeDotPress}
-                  selectedFileName={mediaFileState.selectedFile?.name}
-                  isParse={mediaFileState.isParse}
+                  selectedFileName={mediaFileState?.selectedFile?.name}
+                  isParse={mediaFileState?.parseId === String(item?.id)}
                 />
               </View>
             ))}
