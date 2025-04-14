@@ -20,7 +20,7 @@ import { Tooltip } from '@mui/material';
 interface ProductDetailsProps {
   onClose?: () => void;
   selectedId?: string;
-  setDrawerOpen?: React.Dispatch<React.SetStateAction<boolean>>
+  setDrawerOpen?: React.Dispatch<React.SetStateAction<boolean>>;
   onOpenEditDrawer?: () => void;
   open?: boolean;
   getForSpecificCustomer?: boolean;
@@ -160,12 +160,12 @@ const ProductDetails: React.FC<ProductDetailsProps> = ({
         <div className="product-details-header-right">
           <Tooltip title="Edit" arrow>
             <img
-              src={SHARED_SVGS.EditPencilIcon}
+              src={SHARED_SVGS.EditPencilBlack}
               alt=""
               className="product-details-header-edit-icon"
               onClick={() => {
-                setDrawerOpen && setDrawerOpen(false)
-                onOpenEditDrawer && onOpenEditDrawer()
+                setDrawerOpen && setDrawerOpen(false);
+                onOpenEditDrawer && onOpenEditDrawer();
               }}
             />
           </Tooltip>

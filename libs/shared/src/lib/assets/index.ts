@@ -285,6 +285,7 @@ import CloneIcon from './svgs/clone.svg';
 import Copy from './svgs/copy-icon.svg';
 import CheckIcon from './svgs/checkIcon.svg';
 import EditPencilIcon from './svgs/edit.svg';
+import EditPencilBlack from './svgs/edit-pencil-black.svg';
 import EnableIcon from './svgs/enableIcon.svg';
 import DisableIcon from './svgs/disableIcon.svg';
 import superAdminUpdateIcon from './svgs/adminVector.svg';
@@ -514,6 +515,7 @@ export const SHARED_SVGS = {
   Copy: Copy,
   EditPencilIcon: EditPencilIcon,
   EditPencilIconWhite: EditPencilIconWhite,
+  EditPencilBlack,
   ArrowLeftFC: ArrowLeftFC,
   EnableIcon,
   DisableIcon,
