@@ -17,7 +17,7 @@ interface PaymentsListProps {
   sortDirection: string;
   setSortDirection: (value: string) => void;
   handleNavigate: (id: string) => void;
-  onOpenDetails: (id: string) => void;
+  onOpenDetails: (id: string, name: string) => void;
 }
 
 export const PaymentsList: React.FC<PaymentsListProps> = ({
@@ -50,7 +50,7 @@ export const PaymentsList: React.FC<PaymentsListProps> = ({
             //   item?.id
             //   // item?.paymentRefCode
             // ),
-            onOpenDetails(item?.id),
+            onOpenDetails(item?.id, item?.customerName),
         },
         docType:
           item?.doctype === 'PYMNT'

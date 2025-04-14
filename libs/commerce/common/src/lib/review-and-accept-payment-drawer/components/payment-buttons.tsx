@@ -24,6 +24,7 @@ export const PaymentButtons: React.FC<PaymentButtonsProps> = ({
         label={'Upload Payment'}
         variant="primary"
         className="payment-details-payment-button"
+        isLoading={isConfirming}
         startIcon={<img src={SHARED_SVGS.UploadWhiteIcon} />}
       />
     </div>

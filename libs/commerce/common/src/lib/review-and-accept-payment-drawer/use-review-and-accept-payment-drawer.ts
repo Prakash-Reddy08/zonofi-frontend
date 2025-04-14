@@ -11,6 +11,7 @@ import {
   useAppSelector,
   useConfirmPaymentTransactionMutation,
   useCreatePaymentTransactionMutation,
+  useLazyDeleteDocumentQuery,
   useLazyGetIndividualPaymentsQuery,
   useLazyGetInvoiceParsedDataQuery,
   useUploadWorkspaceDocumentsMutation,
@@ -41,8 +42,10 @@ export const useReviewAndAcceptPaymentDrawer = ({
   const workspaceId = useAppSelector(getWorkspaceId);
   const { open, type, entityId } = useAppSelector(getChatActionDrawer);
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
+  const user = useAppSelector(getUserData);
+  const { id: userId, inviteId } = user || {};
+  const { customerId, customerDetails } = useGetCurrentChannelData();
   const [viewMode, setViewMode] = useState(false);
-  const [isCreate, setIsCreate] = useState<boolean>(false);
   const [selectedInvoices, setSelectedInvoices] = useState<SelectedInvoices[]>(
     []
   );
@@ -55,6 +58,7 @@ export const useReviewAndAcceptPaymentDrawer = ({
   const [uploadError, setUploadError] = useState('');
   const [isPaymentProofOpen, setIsPaymentProofOpen] = useState<boolean>(false);
   const [files, setFiles] = useState<{ fileName: string; file: File }[]>([]);
+  const [deletedFiles, setDeletedFiles] = useState<string[]>([]);
   const [formData, setFormData] = useState<ReviewAcceptFormData>({
     id: '',
     createdDate: '',
@@ -109,10 +113,8 @@ export const useReviewAndAcceptPaymentDrawer = ({
     useLazyGetInvoiceParsedDataQuery();
   const [createPaymentTransaction, createPaymentTransactionResponse] =
     useCreatePaymentTransactionMutation();
-  const user = useAppSelector(getUserData);
-  const { id: userId, inviteId } = user || {};
-  const { customerId, customerDetails } = useGetCurrentChannelData();
   const [uploadPaymentImageAPI] = useUploadWorkspaceDocumentsMutation();
+  const [deletePaymentImageReq] = useLazyDeleteDocumentQuery();
 
   const { publishMessage, publishBotMessage } = usePublishMessage();
 
@@ -234,10 +236,21 @@ export const useReviewAndAcceptPaymentDrawer = ({
     const newUploadedFileDetails = uploadedFileDetails.filter(
       (item) => item?.file !== file
     );
+    const deletedFile = files.find((item) => item?.file === file);
+    if (deletedFile)
+      setDeletedFiles((prev) => [
+        ...prev,
+        deletedFile?.fileName?.substring(
+          0,
+          deletedFile?.fileName?.indexOf('/')
+        ),
+      ]);
+    const newFiles = files.filter((item) => item?.file !== file);
     if (file === selectedUploadedFileDetails) {
       setSelectedUploadedFileDetails(newUploadedFileDetails[0]?.file);
     }
     setUploadedFileDetails(newUploadedFileDetails);
+    setFiles(newFiles);
   };
 
   const fieldPaymentModeMapping = useMemo(
@@ -427,10 +440,12 @@ export const useReviewAndAcceptPaymentDrawer = ({
     }
   };
 
+  const isCreate = useMemo(
+    () => !(paymentId || entityId),
+    [paymentId, entityId]
+  );
+
   useEffect(() => {
-    if (!(paymentId || entityId)) {
-      setIsCreate(true);
-    }
     if (open || isOpen) {
       getPaymentDetailsAPI({
         paymentId: entityId || paymentId || '',
@@ -474,7 +489,6 @@ export const useReviewAndAcceptPaymentDrawer = ({
       //   setViewMode(false);
       // }
       const files = getPaymentDetailsAPIResponse?.data?.files;
-      console.log("files: ", files);
       const fetchFiles = async () => {
         if (!files?.length) return;
 
@@ -487,9 +501,7 @@ export const useReviewAndAcceptPaymentDrawer = ({
             };
           }
         );
-        console.log("fetchFiles function is called");
         const resolvedFiles = await Promise.all(filePromises);
-        console.log('resolvedFiles: ', resolvedFiles);
         setFiles(resolvedFiles);
       };
 
@@ -498,38 +510,49 @@ export const useReviewAndAcceptPaymentDrawer = ({
   }, [getPaymentDetailsAPIResponse]);
 
   useEffect(() => {
-    console.log("files: ", files);
-  }, [files]);
-
-  useEffect(() => {
     if (confirmPaymentTransactionAPIResponse?.isSuccess) {
+      if (deletedFiles) {
+        deletedFiles.map((item) =>
+          deletePaymentImageReq({
+            workspaceId: workspaceId,
+            documentType: 'payment',
+            entityId: formData?.id,
+            subType: 'transactions',
+            sequenceNo: item,
+          }).unwrap()
+        );
+        onCloseDrawer();
+      }
       if (uploadedFileDetails) {
-        uploadPaymentImageAPI({
-          workspaceId: formData?.sellerWorkspaceId || workspaceId,
-          documentType: 'payment',
-          entityId: formData?.id,
-          mimeType: uploadedFileDetails[0]?.file?.type,
-          subType: 'transactions',
-        })
-          .unwrap()
-          ?.then((response) => {
-            if (response?.presignedUrl) {
-              const presignedUrl = response.presignedUrl;
-              try {
-                UploadToS3(presignedUrl, {
-                  uri: uploadedFileDetails[0]?.uri?.toString() || '',
-                  type: uploadedFileDetails[0]?.file?.type || '',
-                })?.then(() => {
-                  onCloseDrawer();
-                });
-              } catch (e) {
-                console.log('error', e);
-                onCloseDrawer();
-              } finally {
-                onCloseDrawer();
+        uploadedFileDetails.map((item) =>
+          uploadPaymentImageAPI({
+            workspaceId: formData?.sellerWorkspaceId || workspaceId,
+            documentType: 'payment',
+            entityId: formData?.id,
+            mimeType: item?.file?.type,
+            subType: 'transactions',
+          })
+            .unwrap()
+            ?.then((response) => {
+              if (response?.presignedUrl) {
+                const presignedUrl = response.presignedUrl;
+                try {
+                  UploadToS3(presignedUrl, {
+                    uri: uploadedFileDetails[0]?.uri?.toString() || '',
+                    type: uploadedFileDetails[0]?.file?.type || '',
+                  })?.then(() => {
+                    // onCloseDrawer();
+                  });
+                } catch (e) {
+                  console.log('error', e);
+                  // onCloseDrawer();
+                } finally {
+                  // onCloseDrawer();
+                }
               }
-            }
-          });
+            })
+        );
+        onCloseDrawer();
       } else {
         onCloseDrawer();
       }
@@ -604,7 +627,9 @@ export const useReviewAndAcceptPaymentDrawer = ({
     onRejectPayment,
     onCloseDrawer,
     viewMode,
-    isConfirming: confirmPaymentTransactionAPIResponse?.isLoading,
+    isConfirming:
+      confirmPaymentTransactionAPIResponse?.isLoading ||
+      createPaymentTransactionResponse?.isLoading,
     getPaymentDetailsAPIResponse,
     fieldPaymentModeMapping,
     onUpload,
