@@ -1,10 +1,13 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { ZoButton, ZoInputText, ZoSelect } from '@zonofi/zo-components';
 import './without-gstin.scss';
 import { SVGS } from '../assets';
 import Button from '@mui/material/Button';
 import { SignUpContainer } from '../sign-up-container/sign-up-container';
-import { SellerDetails } from '@zonofi/seller-rtk-store';
+import {
+  SellerDetails,
+  useLazyGetAllStatesQuery,
+} from '@zonofi/seller-rtk-store';
 
 interface WithoutGstinProps {
   goBack: () => void;
@@ -19,6 +22,28 @@ export const WithoutGstin: React.FC<WithoutGstinProps> = ({
   sellerDetails,
   onUpdateValue,
 }) => {
+  const [states, setStates] = useState<{ label: string; value: string }[]>([]);
+  const [getStatesReq, getStatesRes] = useLazyGetAllStatesQuery();
+  useEffect(() => {
+    getStatesReq();
+  }, []);
+  useEffect(() => {
+    if (getStatesRes?.isSuccess) {
+      const list: {
+        value: string;
+        label: string;
+      }[] = [];
+      getStatesRes?.data?.forEach((state) => {
+        if (state?.name && state?.stateCode) {
+          list.push({
+            label: state?.name,
+            value: state?.stateCode,
+          });
+        }
+      });
+      setStates(list);
+    }
+  }, [getStatesRes]);
   return (
     <SignUpContainer customClass="custom">
       <div className="without_gstin">
@@ -99,29 +124,26 @@ export const WithoutGstin: React.FC<WithoutGstinProps> = ({
                 />
               </div>
               <div className="editaddress_bottom">
-                <ZoSelect
-                  title="City"
+                <ZoInputText
+                  name="city"
+                  title="city"
+                  placeholder="City"
                   value={sellerDetails?.city}
-                  placeholder=""
-                  onSelectValue={(val: string) => onUpdateValue('city', val)}
-                  options={[
-                    { label: 'Hyderabad', value: 'Hyderabad' },
-                    { label: 'Bangalore', value: 'Bangalore' },
-                    { label: 'Mumbai', value: 'Mumbai' },
-                    { label: 'Chennai', value: 'Chennai' },
-                  ]}
+                  onBlur={() => {}}
+                  inputFieldProps={{
+                    value: sellerDetails?.city,
+                    onChange: (e: { target: { value: string } }) => {
+                      const value = e.target.value.replace(/[^a-zA-Z\s]/g, '');
+                      onUpdateValue('city', value);
+                    },
+                  }}
                 />
                 <ZoSelect
                   title="State"
                   value={sellerDetails?.state}
-                  placeholder=""
+                  placeholder="State"
                   onSelectValue={(val: string) => onUpdateValue('state', val)}
-                  options={[
-                    { label: 'Telangana', value: 'Telangana' },
-                    { label: 'Karnataka', value: 'Karnataka' },
-                    { label: 'Maharashtra', value: 'Maharashtra' },
-                    { label: 'Tamil Nadu', value: 'Tamil Nadu' },
-                  ]}
+                  options={states}
                 />
                 <ZoInputText
                   title="Pin Code"
