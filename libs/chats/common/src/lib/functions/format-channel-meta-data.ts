@@ -1,7 +1,7 @@
 import {
   ChannelDetails,
   ChannelTypeEnum,
-  getAllChannelsAndThreads,
+  getChannelById,
   getLinkedWorkspaces,
   getUserData,
   IssueStatus,
@@ -47,7 +47,7 @@ export const formatChannelMetaData = (
     seller
   );
 
-  const channel = getAllChannelsAndThreads(store.getState())[id];
+  const channel = getChannelById(id)(store.getState());
   const { customerId: customerIdFromChannelData } = channel || {};
 
   // const customerId = customer_id || customerIdFromChannelData;
@@ -61,7 +61,7 @@ export const formatChannelMetaData = (
       : type === 'issuethread'
       ? getIssueTagList(issueStatus)
       : [];
-// console.log('customerId this is not working', customerId, customer_id, customerIdFromChannelData, channel);
+  // console.log('customerId this is not working', customerId, customer_id, customerIdFromChannelData, channel);
   return {
     ...restMetaData,
     type: channelType,
@@ -75,7 +75,6 @@ export const formatChannelMetaData = (
     issueStatus,
     threadTags,
     customerCode: customer_code,
-    
   };
 };
 

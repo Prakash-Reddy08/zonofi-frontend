@@ -339,6 +339,7 @@ export interface ThreadsListRequest {
 
 export interface ThreadsListBody {
   filter: ThreadsFilterRequest;
+  searchAfterTimestamp?: null | string;
 }
 
 interface ThreadsFilterRequest {
@@ -365,12 +366,13 @@ export interface ThreadsListResponse {
   statusFilter: ThreadStatusFilter;
 }
 
-interface ThreadListChannel {
+export interface ThreadListChannel {
   latestMessageTimeToken?: string;
   name: string;
   latestMessage?: string;
   id: string;
   customer?: ThreadListCustomer;
+  visitedAt?: string;
 }
 
 interface ThreadListCustomer {
@@ -440,3 +442,16 @@ export interface AddMessageReactionRequest {
 }
 
 export interface AddMessageReactionResponse {}
+
+export interface UpdateThreadLastVisitRequest {
+  sellerWorkspaceId: string;
+  channels: string[];
+}
+
+export interface ThreadLastVisitResponseData {
+  createdAt: string;
+  channelId: string;
+  timetoken: string;
+  userId: string;
+  updatedAt: string;
+}

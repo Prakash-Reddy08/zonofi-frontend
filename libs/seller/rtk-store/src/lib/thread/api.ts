@@ -15,6 +15,8 @@ import {
   ThreadsListResponse,
   AddMessageReactionResponse,
   AddMessageReactionRequest,
+  UpdateThreadLastVisitRequest,
+  ThreadLastVisitResponseData,
 } from './model';
 import {
   updateCurrentChannel,
@@ -274,6 +276,20 @@ export const threadApi = Api.injectEndpoints({
         };
       },
     }),
+    updateThreadLastVisitTime: builder.mutation<
+      ThreadLastVisitResponseData[],
+      UpdateThreadLastVisitRequest
+    >({
+      query(arg) {
+        const { channels, sellerWorkspaceId } = arg;
+        return {
+          url: `hub/communication-v2/api/visit/set`,
+          method: 'POST',
+          params: { sellerWorkspaceId },
+          body: { channels },
+        };
+      },
+    }),
   }),
 });
 
@@ -286,4 +302,5 @@ export const {
   useGetThreadFiltersMutation,
   useGetThreadsListMutation,
   useAddMessageReactionMutation,
+  useUpdateThreadLastVisitTimeMutation,
 } = threadApi;

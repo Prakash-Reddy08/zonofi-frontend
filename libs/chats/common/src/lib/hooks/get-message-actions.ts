@@ -10,7 +10,7 @@ import {
   ChannelTypeEnum,
   dispatch,
   ErrorVariants,
-  getAllChannelsAndThreads,
+  getChannelById,
   getWorkspaceId,
   MultiToastType,
   showToast,
@@ -94,9 +94,7 @@ export const useGetMessageActionsMap = (envelope: MessageEnvelope) => {
   } = envelope || {};
   const { text, type, sType, sId, media = [], fileUrl } = message || {};
   const messageType = type === MessageType.ISSUE ? sType || type : type;
-  const currentChannel = getAllChannelsAndThreads(store.getState())?.[
-    channel || ''
-  ];
+  const currentChannel = getChannelById(channel)(store.getState());
   const workspaceId = getWorkspaceId(store.getState());
 
   const {
