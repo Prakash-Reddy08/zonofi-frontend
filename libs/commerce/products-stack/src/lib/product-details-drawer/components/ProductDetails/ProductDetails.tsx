@@ -20,6 +20,7 @@ import { Tooltip } from '@mui/material';
 interface ProductDetailsProps {
   onClose?: () => void;
   selectedId?: string;
+  setDrawerOpen?: React.Dispatch<React.SetStateAction<boolean>>
   onOpenEditDrawer?: () => void;
   open?: boolean;
   getForSpecificCustomer?: boolean;
@@ -31,6 +32,7 @@ const ProductDetails: React.FC<ProductDetailsProps> = ({
   selectedId,
   onOpenEditDrawer,
   open,
+  setDrawerOpen,
   getForSpecificCustomer,
   productId,
 }) => {
@@ -161,7 +163,10 @@ const ProductDetails: React.FC<ProductDetailsProps> = ({
               src={SHARED_SVGS.EditPencilIcon}
               alt=""
               className="product-details-header-edit-icon"
-              onClick={onOpenEditDrawer}
+              onClick={() => {
+                setDrawerOpen && setDrawerOpen(false)
+                onOpenEditDrawer && onOpenEditDrawer()
+              }}
             />
           </Tooltip>
           <Tooltip title="Close" arrow>

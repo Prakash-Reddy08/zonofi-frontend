@@ -150,16 +150,7 @@ export const useGetMessageActionsMap = (envelope: MessageEnvelope) => {
     forward: {
       title: 'Forward',
       icon: 'Forward',
-      condition:
-        channelType === ChannelTypeEnum.CUSTOMERTHREAD
-          ? ![
-              MessageType.ORDER,
-              MessageType.INVOICE,
-              MessageType.PAYMENT,
-              MessageType.ISSUE,
-              MessageType.INVOICE_LIST,
-            ].includes(messageType)
-          : ([ChannelTypeEnum.PRINCIPAL] as string[]).includes(channelType),
+      condition: messageType === MessageType.TEXT,
       onPress: () =>
         dispatch(updateSelectedMessage({ action: 'forward', envelope })),
     },

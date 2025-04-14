@@ -45,7 +45,6 @@ export const ProductDetailsDrawer = ({
       setDrawerOpen(open)
      }
   },[open])
-  
 
 
   return (
@@ -54,6 +53,7 @@ export const ProductDetailsDrawer = ({
         open={drawerOpen}
         onClose={() => {
           setDrawerOpen(false)
+          closeDrawer()
         }}
         direction="right"
         style={{
@@ -64,9 +64,11 @@ export const ProductDetailsDrawer = ({
       >
         <ProductDetails
           onOpenEditDrawer={onOpenEditDrawer}
+          setDrawerOpen={setDrawerOpen}
           selectedId={selectedId?.toString()}
           onClose={() => {
             setDrawerOpen(false)
+            closeDrawer()
           }}
           open={open}
           getForSpecificCustomer={getForSpecificCustomer}
