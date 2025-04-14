@@ -55,7 +55,7 @@ export const PaymentDetailsScreen: React.FC<
     paymentId: route.params?.id,
   });
   const isPermittedToAcceptReject =
-    isPermittedToEdit && paymentDetailsResponse.data?.status !== 'SNT';
+    isPermittedToEdit && paymentDetailsResponse.data?.status === 'SNT';
 
   const { onAcceptPress, onRejectPress, rejectLoader, acceptLoader } =
     usePaymentDetailsButton({
