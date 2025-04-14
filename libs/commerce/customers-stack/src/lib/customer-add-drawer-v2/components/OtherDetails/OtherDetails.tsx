@@ -692,7 +692,7 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
                   priceList: {
                     code: e?.id,
                     name: e?.title,
-                    criteria: e?.subtitle
+                    criteria: e?.subtitle,
                   },
                 });
               }}
@@ -1088,7 +1088,7 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
         <ZoButton
           className="font-semiBold"
           style={{ width: '48%' }}
-          label="Add Customer"
+          label={isEdit ? 'Update Customer' : 'Add Customer'}
           variant="primary"
           size="medium"
           shape="squared"
