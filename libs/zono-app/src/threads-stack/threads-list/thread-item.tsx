@@ -1,6 +1,6 @@
 import React from 'react';
 import { useNavigation } from '@react-navigation/native';
-import { ChatSVGS, updateLastVisitTimetoken } from '@zonofi/chats-common';
+import { ChatSVGS, useUpdateLastVisitedTime } from '@zonofi/chats-common';
 import { displayDateTime, titleTruncate } from '@zonofi/common';
 import {
   ChannelDetails,
@@ -24,7 +24,6 @@ import { IssueThreadAvatar } from '../issue-thread-avatar';
 import { colors, globalStyles } from '../../styles';
 import { ACTUAL_WIDTH, Strings, ZONOAPPROUTES } from '../../constants';
 import { MessageCounter } from '../show-message-counter';
-import { usePubNub } from 'pubnub-react';
 import { InviteUserType } from '../../types';
 import { isUndefined } from 'lodash';
 
@@ -37,13 +36,13 @@ const ThreadItemView: React.FC<ThreadItemProps> = ({
   data,
   onActiveCheckIn,
 }) => {
-  const pubnub = usePubNub();
   const navigation = useNavigation();
   const loggedInUser = useGetLoggedInUserType();
   const isSales = loggedInUser === InviteUserType.SALES_LOWER;
   const selectedPrincipal = getSelectedPrincipalAccount(store.getState());
   const { disableRetailingWithoutCheckIn } =
     useAppSelector(getFieldAutomationConfig) || {};
+  const { updateLastVisit } = useUpdateLastVisitedTime();
 
   const {
     id: channelId,
@@ -111,7 +110,7 @@ const ThreadItemView: React.FC<ThreadItemProps> = ({
 
     // Update unread count to 0 and navigate to conversation screen
     dispatch(updateUnreadMessageCount({ [channelId]: { count: 0 } }));
-    updateLastVisitTimetoken(pubnub, channelId);
+    updateLastVisit({ channelId, isCustomerThread });
     navigateToScreen(
       ZONOAPPROUTES.THREADS_STACK,
       ZONOAPPROUTES.CONVERSATION_SCREEN
