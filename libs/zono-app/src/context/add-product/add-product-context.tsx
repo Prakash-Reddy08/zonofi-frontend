@@ -25,6 +25,7 @@ interface IAddProduct {
   expiryDate: string;
   currentStock: string;
   id: string;
+  pvId: string;
   ptr?: string;
 }
 
@@ -93,6 +94,7 @@ const initialFormData = {
     currentStock: '',
     id: '',
     ptr: '',
+    pvId: '',
   },
   images: [],
   banners: [],

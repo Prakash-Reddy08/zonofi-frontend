@@ -86,6 +86,7 @@ export const threadApi = Api.injectEndpoints({
           url: `hub/communication-v2/api/threads`,
           method: 'GET',
           params: arg,
+          cache: 'no-cache',
         };
       },
     }),

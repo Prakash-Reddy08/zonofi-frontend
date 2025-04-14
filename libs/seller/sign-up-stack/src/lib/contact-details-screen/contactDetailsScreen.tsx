@@ -2,79 +2,202 @@ import React, { useState } from 'react';
 import { ZoButton, ZoInputText } from '@zonofi/zo-components';
 import Button from '@mui/material/Button';
 import { SVGS } from '../assets';
+import './contactDetailsScreen.scss';
+import { SignUpContainer } from '../sign-up-container/sign-up-container';
 
 interface ContactDetailsScreenProps {
-    goBack: () => void;
-    goForward: () => void;
+  goBack: () => void;
+  setBusinessCategory: (val: boolean) => void;
 }
 
-export const ContactDetailsScreen: React.FC<ContactDetailsScreenProps> = ({ goBack, goForward }) => {
+export const ContactDetailsScreen: React.FC<ContactDetailsScreenProps> = ({
+  goBack,
+  setBusinessCategory,
+}) => {
+  const [contactName, setContactName] = useState('');
+  const [emailId, setEmailId] = useState('');
 
-    const [showContactDetails, setShowContactDetails] = useState(false);
+  const [contactNameError, setContactNameError] = useState('');
+  const [emailIdError, setEmailIdError] = useState('');
 
-    if (showContactDetails) {
-        return (
-            <ContactDetailsScreen
-                goBack={() => setShowContactDetails(false)}
-                goForward={() => console.log('Next screen from contact details')}
-            />
-        );
+  const validate = () => {
+    let isValid = true;
+
+    // Contact Name: required + alphabetic only
+    if (!contactName.trim()) {
+      setContactNameError('This field is required.');
+      isValid = false;
+    } else if (!/^[a-zA-Z\s]+$/.test(contactName)) {
+      setContactNameError('Only letters and spaces allowed');
+      isValid = false;
+    } else {
+      setContactNameError('');
     }
 
-    return (
-        <div className="contact-details-screen">
-            <h2 className="primary-font-semibold seller-font-size-heading">Contact Details</h2>
-            <p className="primary-font-regular">Any description here...</p>
+    // Email: required + valid format
+    if (!emailId.trim()) {
+      setEmailIdError('This field is required.');
+      isValid = false;
+    } else if (!/^\S+@\S+\.\S+$/.test(emailId)) {
+      setEmailIdError('Enter a valid email ID');
+      isValid = false;
+    } else {
+      setEmailIdError('');
+    }
 
-            <div className="contact-details-section">
-                <h3 className="primary-font-semibold">Contact Details</h3>
-                <div className="info-block">
-                    <label>Mobile Number</label>
-                    <p className="primary-font-regular">+91 76638 23723</p>
+    return isValid;
+  };
+
+  const handleContinue = () => {
+    if (validate()) {
+      console.log('Continue with contact details');
+      setBusinessCategory(true);
+    }
+  };
+
+  return (
+    <SignUpContainer customClass="custom">
+      <div className="contact-details-screen">
+        <h2 className="primary-font-semibold seller-font-size-heading">
+          Contact Details
+        </h2>
+        <p className="primary-font-regular">Any description here...</p>
+
+        <div className="contact-details-section">
+          <h3 className="primary-font-semibold">Contact Details</h3>
+          <div className="info-block">
+            <span className="PhoneIcon">
+              <img
+                src={SVGS.PhoneIcon}
+                width={20}
+                height={20}
+                className="PhoneIcon"
+              />
+            </span>
+            <div className="contactInfo">
+              <label>Mobile Number</label>
+              <p className="primary-font-regular">
+                +91 76638 23723{' '}
+                <span className="icon" style={{ marginLeft: '2px' }}>
+                  <img
+                    src={SVGS.SuccessTick}
+                    width={20}
+                    height={20}
+                    className="SuccessTick"
+                  />
+                </span>
+              </p>
+            </div>
+          </div>
+          <div className="input_sec">
+            <div>
+              <ZoInputText
+                title="Contact Name"
+                required={true}
+                placeholder="Placeholder"
+                name=""
+                startAdornment={
+                  <span className="icon">
+                    <img
+                      src={SVGS.UserIcon}
+                      width={20}
+                      height={20}
+                      className="UserIcon"
+                    />
+                  </span>
+                }
+                value={contactName}
+                onBlur={() => {}}
+                inputFieldProps={{
+                  value: contactName,
+                  onChange: (e: { target: { value: string } }) =>
+                    setContactName(e.target.value),
+                }}
+              />
+              {contactNameError && (
+                <div className="contactErrorMsg">
+                  <span className="icon">
+                    <img
+                      src={SVGS.ErrorIcon}
+                      width={16}
+                      height={16}
+                      className="ErrorIcon"
+                    />
+                  </span>
+                  {contactNameError}{' '}
                 </div>
-
-                <ZoInputText
-                    title="Contact Name*"
-                    placeholder="Placeholder"
-                    name=""
-                    value=""
-                    onBlur={() => { }}
-                    inputFieldProps={{
-                        value: '',
-                        onChange: () => { },
-                    }}
-                />
-                <ZoInputText
-                    title="Email Id*"
-                    placeholder="Placeholder"
-                    name=""
-                    value=""
-                    onBlur={() => { }}
-                    inputFieldProps={{
-                        value: '',
-                        onChange: () => { },
-                    }}
-                />
+              )}
             </div>
-
-            <div className="details_bottomSec">
-                <Button className="backbutton" variant="text" onClick={goBack}>
-                    <span>
-                        <img src={SVGS.ArrowLeft} width={20} height={20} className="ArrowLeft" />
-                    </span>{' '}
-                    Back
-                </Button>
-                <ZoButton
-                    label="Continue"
-                    endIcon={
-                        <span style={{ display: 'flex', alignItems: 'center' }}>
-                            <img src={SVGS.ArrowRight} width={20} height={20} className="ArrowRight" />
-                        </span>
-                    }
-                    onClick={goForward}
-                    className="sign-up-now-btn"
-                />
+            <div>
+              <ZoInputText
+                title="Email Id"
+                required={true}
+                placeholder="Placeholder"
+                name=""
+                startAdornment={
+                  <span className="icon">
+                    <img
+                      src={SVGS.EmailIcon}
+                      width={20}
+                      height={20}
+                      className="EmailIcon"
+                    />
+                  </span>
+                }
+                value={emailId}
+                onBlur={() => {}}
+                inputFieldProps={{
+                  value: emailId,
+                  onChange: (e: { target: { value: string } }) =>
+                    setEmailId(e.target.value),
+                }}
+              />
+              {emailIdError && (
+                <div className="contactErrorMsg">
+                  <span className="icon">
+                    <img
+                      src={SVGS.ErrorIcon}
+                      width={16}
+                      height={16}
+                      className="ErrorIcon"
+                    />
+                  </span>
+                  {emailIdError}{' '}
+                </div>
+              )}
             </div>
+          </div>
         </div>
-    );
+
+        <div className="details_bottomSec">
+          <Button className="backbutton" variant="text" onClick={goBack}>
+            <span>
+              <img
+                src={SVGS.ArrowLeft}
+                width={20}
+                height={20}
+                className="ArrowLeft"
+              />
+            </span>{' '}
+            Back
+          </Button>
+          <ZoButton
+            label="Continue"
+            endIcon={
+              <span style={{ display: 'flex', alignItems: 'center' }}>
+                <img
+                  src={SVGS.ArrowRight}
+                  width={20}
+                  height={20}
+                  className="ArrowRight"
+                />
+              </span>
+            }
+            onClick={handleContinue}
+            className="sign-up-now-btn"
+          />
+        </div>
+      </div>
+    </SignUpContainer>
+  );
 };
