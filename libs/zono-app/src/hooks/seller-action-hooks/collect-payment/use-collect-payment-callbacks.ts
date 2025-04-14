@@ -133,9 +133,13 @@ export const useCollectPaymentCallabcks = ({
         ),
         error: '',
       }));
+      if (mediaFileState.isParse) {
+        setPaymentDetails({});
+      }
       setMediaFileState((prev: MediaFileState) => ({
         ...prev,
         selectedFile: null,
+        isParse: false,
       }));
       collectPaymentModalRef.current?.closeDeleteActionModal();
       setTimeout(() => {
@@ -149,7 +153,7 @@ export const useCollectPaymentCallabcks = ({
         );
       }, 100);
     }
-  }, [mediaFileState.selectedFile]);
+  }, [mediaFileState.selectedFile, mediaFileState.isParse]);
 
   const onSelectMediaPress = useCallback((item: CollectMediaItem) => {
     const newFile = { ...item, id: Date.now() };
