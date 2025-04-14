@@ -6,14 +6,28 @@ interface PaymentButtonsProps {
   onConfirmPayment: () => void;
   onRejectPayment: () => void;
   isConfirming: boolean;
+  isCreate: boolean;
+  onUploadPayment?: () => void;
 }
 
 export const PaymentButtons: React.FC<PaymentButtonsProps> = ({
   onConfirmPayment,
   onRejectPayment,
   isConfirming,
+  isCreate,
+  onUploadPayment,
 }) => {
-  return (
+  return isCreate ? (
+    <div className="payment-details-payment-buttons">
+      <ZoButton
+        onClick={onUploadPayment ?? (() => {})}
+        label={'Upload Payment'}
+        variant="primary"
+        className="payment-details-payment-button"
+        startIcon={<img src={SHARED_SVGS.UploadWhiteIcon} />}
+      />
+    </div>
+  ) : (
     <div className="payment-details-payment-buttons">
       <ZoButton
         onClick={onRejectPayment}
