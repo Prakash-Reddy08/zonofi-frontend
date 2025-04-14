@@ -85,9 +85,9 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
   }, []);
 
   useEffect(() => {
-    // if (open) {
+    if (open) {
       setOpenDrawer(open);
-    // }
+    }
   }, [open]);
 
   const tabs = [
