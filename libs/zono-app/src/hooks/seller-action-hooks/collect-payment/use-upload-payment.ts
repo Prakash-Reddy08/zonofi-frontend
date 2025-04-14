@@ -133,15 +133,17 @@ export const useUploadPayment = ({
           Encoding.BASE_64
         );
 
-        await UploadToS3(response.presignedUrl, {
-          uri: fileData,
-          type: item?.mime || 'image/jpeg',
-        });
+        if (response?.presignedUrl && fileData) {
+          await UploadToS3(response.presignedUrl, {
+            uri: fileData,
+            type: item?.mime || 'image/jpeg',
+          });
+        }
       });
 
-      await Promise.allSettled(uploadPromises);
+      await Promise.all(uploadPromises);
     } catch (error) {
-      errorOccured = true;
+      if (error) errorOccured = true;
     } finally {
       setPaymentState((prev) => ({ ...prev, uploadPaymentLoader: false }));
       if (errorOccured) {
@@ -156,6 +158,7 @@ export const useUploadPayment = ({
           );
         }, 100);
       }
+      errorOccured = false;
       navigateToConversation(payment_Id);
     }
   };
