@@ -44,6 +44,8 @@ export const SignUp: React.FC = () => {
     pinCode: '',
     contactName: '',
     emailId: '',
+    category: undefined,
+    industry: undefined,
   });
 
   const [validateGSTAPI, validateGSTAPIResponse] = useLazyGetGSTDetailsQuery();
@@ -108,6 +110,8 @@ export const SignUp: React.FC = () => {
           <BusinessCategory
             goBack={() => setStep(SignUpStep.CONTACT_DETAILS)}
             setYourIndustry={() => setStep(SignUpStep.YOUR_INDUSTRY)}
+            sellerDetails={sellerDetails}
+            onUpdateValue={onUpdateValue}
           />
         );
       case SignUpStep.YOUR_INDUSTRY:
@@ -116,6 +120,8 @@ export const SignUp: React.FC = () => {
             goBack={() => setStep(SignUpStep.BUSINESS_CATEGORY)}
             setPlanBusiness={() => setStep(SignUpStep.PLAN_BUSINESS)}
             onRegister={onRegister}
+            sellerDetails={sellerDetails}
+            onUpdateValue={onUpdateValue}
           />
         );
       case SignUpStep.PLAN_BUSINESS:
