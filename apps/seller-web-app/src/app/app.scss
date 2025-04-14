@@ -108,3 +108,21 @@
     font-size: 24px !important;
   }
 }
+
+
+.usertour-widget-popper-block {
+  background-color: #000;
+  opacity: 0.5;
+}
+
+.bg-sdk-progress {
+  width: 100% !important;
+  background: linear-gradient(
+    to right,
+    #8c3cff 0%,
+    #32a7e8 25.16%,
+    #2abb7f 50.21%,
+    #0067ff 74.93%,
+    #262626 100%
+  )!important;
+}
