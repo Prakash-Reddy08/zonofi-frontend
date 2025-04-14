@@ -24,7 +24,7 @@ import { OtherDetails } from '../OtherDetails/OtherDetails';
 import './ProductForm.scss';
 import { CompleteProductFormData } from '../../types';
 import { useGetCategoriesMutation } from '@zonofi/seller-rtk-store';
-import { SHARED_SVGS } from '@zonofi/shared';
+import { SHARED_SVGS, globalStyles } from '@zonofi/shared';
 import CircularProgress from '@mui/material/CircularProgress';
 import { ProductCategoryMap } from '../../../product-category-map/product-category-map';
 
@@ -132,23 +132,30 @@ export const ProductForm: React.FC<ProductFormProps> = ({
     >
       <div className="product-form-header">
         <h2>{isEdit ? 'Edit product' : 'Add new product'}</h2>
-
-        {!isEdit ? (
-          <div
-            className="create-product-auto-fill-data semi-bold-14"
-            style={{
-              cursor: 'pointer',
-              color: '#32A7E8',
-            }}
-          >
-            Auto Fill Data
-          </div>
-        ) : null}
-        <img
-          src={SHARED_SVGS.CloseIconNew}
-          className="close-button"
-          onClick={onCancel}
-        />
+        <div
+          style={{
+            ...globalStyles.flexRowAlCenter,
+            ...globalStyles.displayFlex,
+          }}
+        >
+          {!isEdit ? (
+            <div
+              className="create-product-auto-fill-data semi-bold-14"
+              style={{
+                cursor: 'pointer',
+                color: '#32A7E8',
+                ...globalStyles.mR10,
+              }}
+            >
+              Auto Fill Data
+            </div>
+          ) : null}
+          <img
+            src={SHARED_SVGS.CloseIconNew}
+            className="close-button"
+            onClick={onCancel}
+          />
+        </div>
       </div>
 
       <form

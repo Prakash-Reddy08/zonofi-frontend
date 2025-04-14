@@ -1,4 +1,4 @@
-import { Autocomplete, TextField } from '@mui/material';
+import { Autocomplete, Chip, TextField, Tooltip } from '@mui/material';
 import {
   Invoice,
   InvoiceStatusEnum,
@@ -78,6 +78,13 @@ export const SelectInvoice: React.FC<SelectInvoiceProps> = ({
     setSelectedInvoices([...temp]);
   };
 
+  const onDeleteInvoice = (option: SelectedInvoices) => {
+    onSelectAnInvoice(
+      // @ts-ignore
+      selectedInvoices?.filter((item) => item?.id !== option?.id)
+    );
+  };
+
   useEffect(() => {
     if (formData?.amountPaid) {
       onSelectAnInvoice(selectedInvoices || []);
@@ -112,13 +119,47 @@ export const SelectInvoice: React.FC<SelectInvoiceProps> = ({
           <Autocomplete
             multiple
             disableCloseOnSelect
-            onChange={(e, newVal) => onSelectAnInvoice(newVal)}
+            ChipProps={{
+              onDelete: () => {},
+              deleteIcon: <></>,
+              sx: {
+                backgroundColor: '#e5e5e5',
+                color: 'black',
+                borderRadius: '6px',
+                fontSize: '14px',
+              },
+            }}
+            onChange={(e, newVal, reason, detail) => {
+              if (reason === 'removeOption') {
+                // Handle removal when clicking the delete button on a chip
+                const removedItem = detail?.option;
+                onSelectAnInvoice(
+                  // @ts-ignore
+                  selectedInvoices?.filter(
+                    (item) => item?.id !== removedItem?.id
+                  )
+                );
+              } else {
+                // Handle selection and deselection from the dropdown
+                const alreadySelected = selectedInvoices?.find(
+                  (item) => item?.id === newVal[newVal.length - 1]?.id
+                );
+
+                if (alreadySelected) {
+                  onSelectAnInvoice(
+                    // @ts-ignore
+                    selectedInvoices?.filter(
+                      (item) => item?.id !== alreadySelected?.id
+                    )
+                  );
+                } else {
+                  onSelectAnInvoice(newVal);
+                }
+              }
+            }}
             options={
               listInvoicesAPIResponse?.data?.invoices?.filter(
                 (option) =>
-                  !selectedInvoices?.some(
-                    (selected) => selected?.id === option?.id
-                  ) &&
                   option?.invoiceStatus !== InvoiceStatusEnum.PAID &&
                   option?.invoiceStatus !== InvoiceStatusEnum.CANCELLED
               ) || []
@@ -127,14 +168,10 @@ export const SelectInvoice: React.FC<SelectInvoiceProps> = ({
             value={selectedInvoices}
             getOptionLabel={(option) => option?.docNumber}
             loading={listInvoicesAPIResponse?.isFetching}
-            renderOption={(props, option, { selected }) => {
-              let isDisabled = false;
-              if (
-                option?.invoiceStatus === InvoiceStatusEnum.PAID ||
-                option?.invoiceStatus === InvoiceStatusEnum.CANCELLED
-              ) {
-                isDisabled = true;
-              }
+            renderOption={(props, option) => {
+              const isSelected = selectedInvoices?.some(
+                (item) => item?.id === option?.id
+              );
               return (
                 <li
                   {...props}
@@ -144,12 +181,19 @@ export const SelectInvoice: React.FC<SelectInvoiceProps> = ({
                     alignItems: 'flex-start',
                     padding: 15,
                     cursor: 'pointer',
-                    opacity: isDisabled ? 0.4 : 1,
                   }}
                 >
                   <div className="payment-details-body-content primary-font-regular">
                     <div className="left-section">
-                      <img src={SVGS.CheckBox} className="checkbox" alt="" />
+                      {isSelected ? (
+                        <img src={SVGS.Checked} className="checkbox" alt="" />
+                      ) : (
+                        <img
+                          src={SVGS.DefaultCheck}
+                          className="checkbox"
+                          alt=""
+                        />
+                      )}
 
                       <div className="text-container">
                         <div className="main-text">
@@ -190,7 +234,11 @@ export const SelectInvoice: React.FC<SelectInvoiceProps> = ({
               <TextField
                 {...params}
                 onChange={(e) => onOpenInvoiceDropdown(e?.target?.value)}
-                label={'Select'}
+                placeholder={
+                  selectedInvoices && selectedInvoices?.length > 0
+                    ? ''
+                    : 'Select'
+                }
                 inputProps={{
                   ...params.inputProps,
                   style: { fontSize: 14 },
@@ -205,6 +253,7 @@ export const SelectInvoice: React.FC<SelectInvoiceProps> = ({
                   ...params.InputProps,
                   sx: { borderRadius: '10px' },
                 }}
+                className="primary-font-regular"
               />
             )}
           />
@@ -220,7 +269,7 @@ export const SelectInvoice: React.FC<SelectInvoiceProps> = ({
               <div className="payment-details-invoice-section-item seller-font-size-regular primary-font-regular">
                 <div className="payment-details-invoice-section-invoice">
                   <img src={SVGS.Invoice} />
-                  <div>
+                  <div className="payment-details-invoice-section-invoice-container">
                     <div className="payment-details-invoice-section-invoice-details">
                       <span className="font-primary-semibold seller-font-size-regular">
                         {invoice?.docNumber}
@@ -242,6 +291,29 @@ export const SelectInvoice: React.FC<SelectInvoiceProps> = ({
                       </span>
                     </div>
                   </div>
+                  <Tooltip
+                    arrow
+                    title="Remove Invoice"
+                    placement="top-end"
+                    slotProps={{
+                      popper: {
+                        modifiers: [
+                          {
+                            name: 'offset',
+                            options: {
+                              offset: [0, -5],
+                            },
+                          },
+                        ],
+                      },
+                    }}
+                  >
+                    <img
+                      src={SVGS.RemoveIcon}
+                      className="payment-details-invoice-section-invoice-remove-icon"
+                      onClick={() => onDeleteInvoice(invoice)}
+                    />
+                  </Tooltip>
                 </div>
                 {false && (
                   <div className="payment-details-invoice-section-summary  seller-font-size-small">
