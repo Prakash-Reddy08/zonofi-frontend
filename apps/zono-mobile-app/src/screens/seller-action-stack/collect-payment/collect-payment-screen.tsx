@@ -43,10 +43,11 @@ export const CollectPaymentScreen: FC<
     invoiceData = [],
     isEditMode = false,
     paymentId = '',
+    customerId = '',
   } = route?.params || {};
 
   const channel = getCurrentChannel(store.getState()) as ChannelDetails;
-  const { channelName } = channel;
+  const { channelName = '' } = channel || {};
 
   // Refs
   const collectPaymentModalRef = useRef<CollectPaymentModalRef>(null);
@@ -90,6 +91,7 @@ export const CollectPaymentScreen: FC<
     setPaymentState,
     isEdit: isEditMode,
     paymentId: paymentId,
+    customer_Id: customerId,
   });
 
   const {

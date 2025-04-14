@@ -105,6 +105,7 @@ export const PaymentDetailsScreen: React.FC<
             invoiceData: paymentDetails.mappedPaymentInvoice,
             isEditMode: true,
             paymentId: route.params?.id,
+            customerId: paymentDetailsResponse.data?.inviteId,
           };
 
           //@ts-ignore

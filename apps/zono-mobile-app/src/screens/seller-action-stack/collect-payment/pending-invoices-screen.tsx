@@ -28,7 +28,7 @@ export const PendingInvoicesScreen: FC<
 > = ({ navigation, route }) => {
   const { isEdit, paymentId } = route?.params || {};
   const channel = getCurrentChannel(store.getState()) as ChannelDetails;
-  const { channelName } = channel;
+  const { channelName } = channel || {};
   const allSelectedPendingInvoices = useAppSelector(getAllSelectedItems);
 
   const [showSearch, setShowSearch] = useState(false);

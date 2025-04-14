@@ -36,6 +36,7 @@ interface UseUploadPaymentProps {
   setPaymentState: React.Dispatch<React.SetStateAction<PaymentDataState>>;
   isEdit?: boolean;
   paymentId?: string;
+  customer_Id?: string;
 }
 
 export const useUploadPayment = ({
@@ -45,9 +46,10 @@ export const useUploadPayment = ({
   setPaymentState,
   isEdit = false,
   paymentId = '',
+  customer_Id = '',
 }: UseUploadPaymentProps) => {
   const channel = getCurrentChannel(store.getState()) as ChannelDetails;
-  const { customerId, sellerWorkspaceId, customerInfo } = channel;
+  const { customerId, sellerWorkspaceId, customerInfo } = channel || {};
   const user = getUserData(store.getState());
   const { id: userId } = user || {};
   const workspaceId = getWorkspaceId(store.getState());
@@ -103,6 +105,7 @@ export const useUploadPayment = ({
         screen: ZONOAPPROUTES.PAYMENT_DETAILS_SCREEN,
         params: {
           id: payment_Id,
+          ...(customer_Id ? { screen: ZONOAPPROUTES.DAYBOOK_SCREEN } : {}),
         },
       });
     } else {
@@ -113,7 +116,7 @@ export const useUploadPayment = ({
 
   const uploadPaymentDocuments = async (payment_Id: string) => {
     let errorOccured = false;
-
+    console.log('payment_Id-=-=-==-=-=--=<>>>>', payment_Id);
     try {
       const uploadPromises = mediaState.files.map(async (item, index) => {
         const response = await uploadDocument({
@@ -226,7 +229,7 @@ export const useUploadPayment = ({
     const payload: CreatePaymentTransactionRequest = {
       sellerWorkspaceId: sellerWorkspaceId || workspaceId,
       buyerWorkspaceId: customerInfo?.invitedWorkspaceId || '',
-      inviteId: String(customerId),
+      inviteId: customerId ? String(customerId) : customer_Id,
       createdBy: userId,
       paymentDate: paymentDate,
       amountPaid: amountPaid,

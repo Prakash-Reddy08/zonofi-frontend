@@ -42,7 +42,7 @@ export const usePaymentFileParser = ({
   setMediaFileState,
 }: UsePaymentFileParserProps) => {
   const channel = getCurrentChannel(store.getState()) as ChannelDetails;
-  const { id: channelId, customerId, sellerWorkspaceId } = channel;
+  const { id: channelId, customerId, sellerWorkspaceId } = channel || {};
   const user = getUserData(store.getState());
   const { inviteId } = user || {};
   const workspaceId = getWorkspaceId(store.getState());

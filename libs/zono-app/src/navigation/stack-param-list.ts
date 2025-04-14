@@ -645,6 +645,7 @@ export type SellerActionStackParamList = {
     invoiceData?: Invoice[];
     isEditMode?: boolean;
     paymentId?: string;
+    customerId?: string;
   };
   AddProductScreen: {
     id?: number;
