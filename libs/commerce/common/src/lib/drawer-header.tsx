@@ -44,7 +44,7 @@ export const DrawerHeader: React.FC<DrawerHeaderProps> = ({
     <div
       style={{
         backgroundColor: '#fff',
-        ...globalStyles.mB14,
+        ...globalStyles.mB16,
         ...globalStyles.displayFlex,
         ...globalStyles.flexColumn,
       }}
