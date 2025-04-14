@@ -8,7 +8,7 @@ import { SellerDetails } from '@zonofi/seller-rtk-store';
 
 interface CompanyDetailsScreenProps {
   goBack: () => void;
-  setShowContactDetails: (val: boolean) => void;
+  setShowContactDetails: () => void;
   sellerDetails: SellerDetails;
   onUpdateValue: (key: string, value: string) => void;
 }
@@ -258,7 +258,7 @@ export const CompanyDetailsScreen: React.FC<CompanyDetailsScreenProps> = ({
               </span>
             }
             // onClick={() => console.log('Continue with company details')}
-            onClick={() => setShowContactDetails(true)}
+            onClick={() => setShowContactDetails()}
             className="sign-up-now-btn"
             disabled={sellerDetails?.companyName?.length === 0}
           />

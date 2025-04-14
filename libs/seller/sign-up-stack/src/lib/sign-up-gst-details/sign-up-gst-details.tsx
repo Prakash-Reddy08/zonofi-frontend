@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { ZoButton, ZoInputText } from '@zonofi/zo-components';
 import { SVGS } from '../assets';
 import Button from '@mui/material/Button';

@@ -1,20 +1,19 @@
-import React, { useState } from 'react';
-import { ZoButton, ZoInputText } from '@zonofi/zo-components';
+import React from 'react';
+import { ZoButton } from '@zonofi/zo-components';
 import Button from '@mui/material/Button';
 import { SVGS } from '../assets';
 import './your-industry.scss';
-import { RegistredScreen } from '../registred-screen/registred-screen';
 import TextField from '@mui/material/TextField';
-import { PlanYourBusiness } from '../plan-your-business/planYourBusiness';
 import { SignUpContainer } from '../sign-up-container/sign-up-container';
 import { SellerDetails, SellerDetailsIndustry } from '@zonofi/seller-rtk-store';
 
 interface YourIndustryProps {
   goBack: () => void;
-  setPlanBusiness: (val: boolean) => void;
+  setPlanBusiness: () => void;
   onRegister: () => void;
   sellerDetails: SellerDetails;
   onUpdateValue: (key: string, value: string) => void;
+  isRegistering: boolean;
 }
 
 const industry = [
@@ -66,6 +65,7 @@ export const YourIndustry: React.FC<YourIndustryProps> = ({
   onRegister,
   onUpdateValue,
   sellerDetails,
+  isRegistering,
 }) => {
   // const [registred, setRegistred] = useState(false);
 
@@ -142,8 +142,8 @@ export const YourIndustry: React.FC<YourIndustryProps> = ({
               </span>
             }
             onClick={onRegister}
-            // onClick={handleContinue}
             className="sign-up-now-btn"
+            isLoading={isRegistering}
           />
         </div>
       </div>

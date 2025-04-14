@@ -16,8 +16,10 @@ import {
   SellerDetails,
   dispatch,
   logOut,
+  useCreateSellerMutation,
   useLazyGetGSTDetailsQuery,
 } from '@zonofi/seller-rtk-store';
+import { useNavigate } from 'react-router-dom';
 
 export enum SignUpStep {
   OTP = 'OTP',
@@ -31,9 +33,10 @@ export enum SignUpStep {
 }
 
 export const SignUp: React.FC = () => {
+  const navigate = useNavigate();
   const {} = useSignUp();
 
-  const [step, setStep] = useState<SignUpStep>(SignUpStep.GST_DETAILS);
+  const [step, setStep] = useState<SignUpStep>(SignUpStep.OTP);
   const [sellerDetails, setSellerDetails] = useState<SellerDetails>({
     gstin: '',
     tradeName: '',
@@ -48,6 +51,8 @@ export const SignUp: React.FC = () => {
     industry: undefined,
   });
 
+  const [registerSellerAPI, registerSellerAPIResponse] =
+    useCreateSellerMutation();
   const [validateGSTAPI, validateGSTAPIResponse] = useLazyGetGSTDetailsQuery();
 
   const onUpdateValue = (key: string, value: string) => {
@@ -60,7 +65,25 @@ export const SignUp: React.FC = () => {
     validateGSTAPI(sellerDetails?.gstin);
   };
 
-  const onRegister = () => {};
+  const onRegister = () => {
+    registerSellerAPI({
+      ...(sellerDetails?.gstin?.length !== 0
+        ? { gstIn: sellerDetails?.gstin }
+        : {}),
+      companyName: sellerDetails?.companyName,
+      address: {
+        address1: sellerDetails?.address,
+        address2: '',
+        city: sellerDetails?.city,
+        state: sellerDetails?.state,
+        pincode: sellerDetails?.pinCode,
+      },
+      firstName: sellerDetails?.contactName,
+      companyEmail: sellerDetails?.emailId,
+      bussinessCategory: sellerDetails?.category,
+      industry: sellerDetails?.industry,
+    });
+  };
 
   const renderStep = () => {
     switch (step) {
@@ -122,6 +145,7 @@ export const SignUp: React.FC = () => {
             onRegister={onRegister}
             sellerDetails={sellerDetails}
             onUpdateValue={onUpdateValue}
+            isRegistering={registerSellerAPIResponse?.isLoading}
           />
         );
       case SignUpStep.PLAN_BUSINESS:
@@ -146,6 +170,15 @@ export const SignUp: React.FC = () => {
       setStep(SignUpStep.COMPANY_DETAILS);
     }
   }, [validateGSTAPIResponse]);
+
+  useEffect(() => {
+    if (registerSellerAPIResponse?.isSuccess) {
+      console.log('registerSellerAPIResponse: ', registerSellerAPIResponse);
+      navigate('/admin/home');
+    } else if (registerSellerAPIResponse?.isError) {
+      console.log('registerSellerAPIResponse: ', registerSellerAPIResponse);
+    }
+  }, [registerSellerAPIResponse]);
 
   console.log('sellerDetails: ', sellerDetails);
 

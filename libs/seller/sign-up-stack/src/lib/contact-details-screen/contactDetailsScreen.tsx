@@ -8,7 +8,7 @@ import { SellerDetails } from '@zonofi/seller-rtk-store';
 
 interface ContactDetailsScreenProps {
   goBack: () => void;
-  setBusinessCategory: (val: boolean) => void;
+  setBusinessCategory: () => void;
   sellerDetails: SellerDetails;
   onUpdateValue: (key: string, value: string) => void;
 }
@@ -53,7 +53,7 @@ export const ContactDetailsScreen: React.FC<ContactDetailsScreenProps> = ({
   const handleContinue = () => {
     if (validate()) {
       console.log('Continue with contact details');
-      setBusinessCategory(true);
+      setBusinessCategory();
     }
   };
 

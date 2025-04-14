@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { ZoButton, ZoInputText, ZoSelect } from '@zonofi/zo-components';
 import './without-gstin.scss';
 import { SVGS } from '../assets';
@@ -8,7 +8,7 @@ import { SellerDetails } from '@zonofi/seller-rtk-store';
 
 interface WithoutGstinProps {
   goBack: () => void;
-  setShowContactDetails: (val: boolean) => void;
+  setShowContactDetails: () => void;
   sellerDetails: SellerDetails;
   onUpdateValue: (key: string, value: string) => void;
 }
@@ -173,7 +173,7 @@ export const WithoutGstin: React.FC<WithoutGstinProps> = ({
               </span>
             }
             // onClick={() => console.log('Continue with company details')}
-            onClick={() => setShowContactDetails(true)}
+            onClick={() => setShowContactDetails()}
             className="sign-up-now-btn"
           />
         </div>
