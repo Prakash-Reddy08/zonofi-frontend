@@ -4,25 +4,21 @@ import './without-gstin.scss';
 import { SVGS } from '../assets';
 import Button from '@mui/material/Button';
 import { SignUpContainer } from '../sign-up-container/sign-up-container';
+import { SellerDetails } from '@zonofi/seller-rtk-store';
 
 interface WithoutGstinProps {
   goBack: () => void;
   setShowContactDetails: (val: boolean) => void;
+  sellerDetails: SellerDetails;
+  onUpdateValue: (key: string, value: string) => void;
 }
 
 export const WithoutGstin: React.FC<WithoutGstinProps> = ({
   goBack,
   setShowContactDetails,
+  sellerDetails,
+  onUpdateValue,
 }) => {
-  const [tradeName, setTradeName] = useState('');
-  const [companyName, setCompanyName] = useState('');
-
-  const [isEditingAddress, setIsEditingAddress] = useState(false);
-  const [address, setAddress] = useState('');
-  const [city, setCity] = useState('Hyderabad');
-  const [state, setState] = useState('Telangana');
-  const [pinCode, setPinCode] = useState('');
-
   return (
     <SignUpContainer customClass="custom">
       <div className="without_gstin">
@@ -39,12 +35,12 @@ export const WithoutGstin: React.FC<WithoutGstinProps> = ({
               title="Company Name"
               placeholder="Enter Company Name"
               required={true}
-              value={companyName}
+              value={sellerDetails?.companyName}
               onBlur={() => {}}
               inputFieldProps={{
-                value: companyName,
+                value: sellerDetails?.companyName,
                 onChange: (e: { target: { value: string } }) =>
-                  setCompanyName(e.target.value),
+                  onUpdateValue('companyName', e.target.value),
               }}
               name={''}
             />
@@ -53,7 +49,7 @@ export const WithoutGstin: React.FC<WithoutGstinProps> = ({
             <ZoInputText
               title="Trade Name"
               placeholder="Enter Trade name"
-              value={tradeName}
+              value={sellerDetails?.tradeName}
               onBlur={() => {}}
               startAdornment={
                 <span>
@@ -66,9 +62,9 @@ export const WithoutGstin: React.FC<WithoutGstinProps> = ({
                 </span>
               }
               inputFieldProps={{
-                value: tradeName,
+                value: sellerDetails?.tradeName,
                 onChange: (e: { target: { value: string } }) =>
-                  setTradeName(e.target.value),
+                  onUpdateValue('tradeName', e.target.value),
               }}
               name={''}
             />
@@ -81,7 +77,7 @@ export const WithoutGstin: React.FC<WithoutGstinProps> = ({
               <div className="editaddres_top">
                 <ZoInputText
                   placeholder="5th floor, Cross Street 1, Whitefields, Hitech City"
-                  value={address}
+                  value={sellerDetails?.address}
                   title="Address"
                   startAdornment={
                     <span className="icon">
@@ -95,9 +91,9 @@ export const WithoutGstin: React.FC<WithoutGstinProps> = ({
                   }
                   onBlur={() => {}}
                   inputFieldProps={{
-                    value: address,
+                    value: sellerDetails?.address,
                     onChange: (e: { target: { value: string } }) =>
-                      setAddress(e.target.value),
+                      onUpdateValue('address', e.target.value),
                   }}
                   name=""
                 />
@@ -105,9 +101,9 @@ export const WithoutGstin: React.FC<WithoutGstinProps> = ({
               <div className="editaddress_bottom">
                 <ZoSelect
                   title="City"
-                  value={city}
+                  value={sellerDetails?.city}
                   placeholder=""
-                  onSelectValue={(val: string) => setCity(val)}
+                  onSelectValue={(val: string) => onUpdateValue('city', val)}
                   options={[
                     { label: 'Hyderabad', value: 'Hyderabad' },
                     { label: 'Bangalore', value: 'Bangalore' },
@@ -117,9 +113,9 @@ export const WithoutGstin: React.FC<WithoutGstinProps> = ({
                 />
                 <ZoSelect
                   title="State"
-                  value={state}
+                  value={sellerDetails?.state}
                   placeholder=""
-                  onSelectValue={(val: string) => setState(val)}
+                  onSelectValue={(val: string) => onUpdateValue('state', val)}
                   options={[
                     { label: 'Telangana', value: 'Telangana' },
                     { label: 'Karnataka', value: 'Karnataka' },
@@ -130,19 +126,21 @@ export const WithoutGstin: React.FC<WithoutGstinProps> = ({
                 <ZoInputText
                   title="Pin Code"
                   placeholder="500081"
-                  value={pinCode}
+                  value={sellerDetails?.pinCode}
                   onBlur={() => {}}
                   inputFieldProps={{
-                    value: pinCode,
+                    value: sellerDetails?.pinCode,
                     onChange: (e: { target: { value: string } }) => {
                       const newValue = e.target.value;
                       if (/^\d{0,6}$/.test(newValue)) {
-                        setPinCode(newValue);
+                        onUpdateValue('pinCode', newValue);
                       }
                     },
                   }}
                   endAdornment={
-                    <span className="text-gray-500"> {pinCode.length}/6 </span>
+                    <span className="text-gray-500">
+                      {sellerDetails?.pinCode?.length}/6{' '}
+                    </span>
                   }
                   name=""
                 />

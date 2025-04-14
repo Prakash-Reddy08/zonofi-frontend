@@ -9,6 +9,7 @@ import {
   ERPRequest,
   ShareInviteResponse,
   ShareInviteRequest,
+  CreateSellerRequest,
 } from './model';
 
 export const onboardingApi = Api.injectEndpoints({
@@ -63,6 +64,15 @@ export const onboardingApi = Api.injectEndpoints({
         };
       },
     }),
+    createSeller: builder.mutation<any, CreateSellerRequest>({
+      query(arg) {
+        return {
+          url: 'seller/self-onboarding',
+          method: 'POST',
+          body: arg,
+        };
+      },
+    }),
   }),
 });
 
@@ -72,4 +82,5 @@ export const {
   useLazyGetGSTDetailsQuery,
   useAddErpDetailsMutation,
   useLazyGetShareInviteQuery,
+  useCreateSellerMutation,
 } = onboardingApi;
