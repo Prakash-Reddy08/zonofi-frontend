@@ -92,7 +92,7 @@ export const getTallyVoucherProducts = (fromDate: string, alterId?: string) => {
               <FILTER>HasTransaction</FILTER>
             </COLLECTION>
             <SYSTEM TYPE="Formula" NAME="HasTransaction">
-              (NOT $$IsEmpty:$LastVoucherDate AND $$Date:$LastVoucherDate > ##SVFROMDATE)
+              (NOT $$IsEmpty:$LastVoucherDate AND $LastVoucherDate > ##SVFROMDATE)
               ${alterIdCondition}
             </SYSTEM>
           </TDLMESSAGE>
