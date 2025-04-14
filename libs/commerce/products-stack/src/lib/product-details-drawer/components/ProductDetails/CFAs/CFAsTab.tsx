@@ -243,7 +243,6 @@ const CFAsTab: React.FC<{
       <div className="cfas-header">
         {selectedCFAs.length > 0 && (
           <>
-            <h3>CFAs</h3>
             <p>Below are CFAs assigned to this product.</p>
           </>
         )}

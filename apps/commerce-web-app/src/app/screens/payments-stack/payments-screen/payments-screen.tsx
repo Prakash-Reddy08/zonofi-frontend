@@ -76,6 +76,7 @@ export const PaymentsScreen: React.FC = () => {
     useLazyGetPaymentDetailsQuery();
 
   const [selectedPaymentId, setSelectedPaymentId] = useState<string>('');
+  const [selectedCustomerName, setSelectedCustomerName] = useState<string>('');
   const [openDetailsDrawer, setOpenDetailsDrawer] = useState(false);
   const [isSearchShow, setIsSearchShow] = useState(false);
   const [openCalender, setOpenCalender] = useState(false);
@@ -449,9 +450,10 @@ export const PaymentsScreen: React.FC = () => {
     );
   };
 
-  const onOpenDetails = (id: string) => {
+  const onOpenDetails = (id: string, name?: string) => {
     setOpenDetailsDrawer(true);
     setSelectedPaymentId(id);
+    setSelectedCustomerName(name);
   };
 
   const summaryData = [
@@ -626,6 +628,7 @@ export const PaymentsScreen: React.FC = () => {
           <ReviewAcceptPaymentDrawer
             isOpen={openDetailsDrawer}
             paymentId={selectedPaymentId}
+            selectedCustomerName={selectedCustomerName}
             onClose={() => setOpenDetailsDrawer(false)}
           />
         )}

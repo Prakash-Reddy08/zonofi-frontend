@@ -2,18 +2,23 @@ import React, { useState } from 'react';
 import { ZoButton, ZoInputText } from '@zonofi/zo-components';
 import Button from '@mui/material/Button';
 import { SVGS } from '../assets';
-import './contactDetailsScreen.scss'
-import { BusinessCategory } from '../business-category/businessCategory';
+import './contactDetailsScreen.scss';
 import { SignUpContainer } from '../sign-up-container/sign-up-container';
+import { SellerDetails } from '@zonofi/seller-rtk-store';
 
 interface ContactDetailsScreenProps {
   goBack: () => void;
+  setBusinessCategory: (val: boolean) => void;
+  sellerDetails: SellerDetails;
+  onUpdateValue: (key: string, value: string) => void;
 }
 
-export const ContactDetailsScreen: React.FC<ContactDetailsScreenProps> = ({ goBack }) => {
-  const [contactName, setContactName] = useState('');
-  const [emailId, setEmailId] = useState('');
-
+export const ContactDetailsScreen: React.FC<ContactDetailsScreenProps> = ({
+  goBack,
+  setBusinessCategory,
+  sellerDetails,
+  onUpdateValue,
+}) => {
   const [contactNameError, setContactNameError] = useState('');
   const [emailIdError, setEmailIdError] = useState('');
 
@@ -21,10 +26,10 @@ export const ContactDetailsScreen: React.FC<ContactDetailsScreenProps> = ({ goBa
     let isValid = true;
 
     // Contact Name: required + alphabetic only
-    if (!contactName.trim()) {
+    if (!sellerDetails?.contactName.trim()) {
       setContactNameError('This field is required.');
       isValid = false;
-    } else if (!/^[a-zA-Z\s]+$/.test(contactName)) {
+    } else if (!/^[a-zA-Z\s]+$/.test(sellerDetails?.contactName)) {
       setContactNameError('Only letters and spaces allowed');
       isValid = false;
     } else {
@@ -32,10 +37,10 @@ export const ContactDetailsScreen: React.FC<ContactDetailsScreenProps> = ({ goBa
     }
 
     // Email: required + valid format
-    if (!emailId.trim()) {
+    if (!sellerDetails?.emailId.trim()) {
       setEmailIdError('This field is required.');
       isValid = false;
-    } else if (!/^\S+@\S+\.\S+$/.test(emailId)) {
+    } else if (!/^\S+@\S+\.\S+$/.test(sellerDetails?.emailId)) {
       setEmailIdError('Enter a valid email ID');
       isValid = false;
     } else {
@@ -52,22 +57,18 @@ export const ContactDetailsScreen: React.FC<ContactDetailsScreenProps> = ({ goBa
     }
   };
 
-  const [businessCategory, setBusinessCategory] = useState(false);
-
-  if (businessCategory) {
-    return <BusinessCategory goBack={() => setBusinessCategory(false)} />;
-  }
-
   return (
     <SignUpContainer customClass="custom">
       <div className="contact-details-screen">
-        <h2 className="primary-font-semibold seller-font-size-heading">Contact Details</h2>
+        <h2 className="primary-font-semibold seller-font-size-heading">
+          Contact Details
+        </h2>
         <p className="primary-font-regular">Any description here...</p>
 
         <div className="contact-details-section">
           <h3 className="primary-font-semibold">Contact Details</h3>
           <div className="info-block">
-            <span className='PhoneIcon'>
+            <span className="PhoneIcon">
               <img
                 src={SVGS.PhoneIcon}
                 width={20}
@@ -75,48 +76,59 @@ export const ContactDetailsScreen: React.FC<ContactDetailsScreenProps> = ({ goBa
                 className="PhoneIcon"
               />
             </span>
-            <div className='contactInfo'>
+            <div className="contactInfo">
               <label>Mobile Number</label>
-              <p className="primary-font-regular">+91 76638 23723 <span className='icon' style={{ marginLeft: '2px' }}><img
-                src={SVGS.SuccessTick}
-                width={20}
-                height={20}
-                className="SuccessTick"
-              /></span></p>
+              <p className="primary-font-regular">
+                +91 76638 23723{' '}
+                <span className="icon" style={{ marginLeft: '2px' }}>
+                  <img
+                    src={SVGS.SuccessTick}
+                    width={20}
+                    height={20}
+                    className="SuccessTick"
+                  />
+                </span>
+              </p>
             </div>
           </div>
-          <div className='input_sec'>
+          <div className="input_sec">
             <div>
               <ZoInputText
                 title="Contact Name"
                 required={true}
                 placeholder="Placeholder"
                 name=""
-                startAdornment={<span className='icon'>
-                  <img
-                    src={SVGS.UserIcon}
-                    width={20}
-                    height={20}
-                    className="UserIcon"
-                  />
-                </span>}
-                value={contactName}
-                onBlur={() => { }}
+                startAdornment={
+                  <span className="icon">
+                    <img
+                      src={SVGS.UserIcon}
+                      width={20}
+                      height={20}
+                      className="UserIcon"
+                    />
+                  </span>
+                }
+                value={sellerDetails?.contactName}
+                onBlur={() => {}}
                 inputFieldProps={{
-                  value: contactName,
-                  onChange: (e: { target: { value: string; }; }) => setContactName(e.target.value),
+                  value: sellerDetails?.contactName,
+                  onChange: (e: { target: { value: string } }) =>
+                    onUpdateValue('contactName', e.target.value),
                 }}
               />
-              {contactNameError && <div className='contactErrorMsg'>
-                <span className='icon'>
-                  <img
-                    src={SVGS.ErrorIcon}
-                    width={16}
-                    height={16}
-                    className="ErrorIcon"
-                  />
-                </span>
-                {contactNameError} </div>}
+              {contactNameError && (
+                <div className="contactErrorMsg">
+                  <span className="icon">
+                    <img
+                      src={SVGS.ErrorIcon}
+                      width={16}
+                      height={16}
+                      className="ErrorIcon"
+                    />
+                  </span>
+                  {contactNameError}{' '}
+                </div>
+              )}
             </div>
             <div>
               <ZoInputText
@@ -124,31 +136,37 @@ export const ContactDetailsScreen: React.FC<ContactDetailsScreenProps> = ({ goBa
                 required={true}
                 placeholder="Placeholder"
                 name=""
-                startAdornment={<span className='icon'>
-                  <img
-                    src={SVGS.EmailIcon}
-                    width={20}
-                    height={20}
-                    className="EmailIcon"
-                  />
-                </span>}
-                value={emailId}
-                onBlur={() => { }}
+                startAdornment={
+                  <span className="icon">
+                    <img
+                      src={SVGS.EmailIcon}
+                      width={20}
+                      height={20}
+                      className="EmailIcon"
+                    />
+                  </span>
+                }
+                value={sellerDetails?.emailId}
+                onBlur={() => {}}
                 inputFieldProps={{
-                  value: emailId,
-                  onChange: (e: { target: { value: string; }; }) => setEmailId(e.target.value),
+                  value: sellerDetails?.emailId,
+                  onChange: (e: { target: { value: string } }) =>
+                    onUpdateValue('emailId', e.target.value),
                 }}
               />
-              {emailIdError && <div className='contactErrorMsg'>
-                <span className='icon'>
-                  <img
-                    src={SVGS.ErrorIcon}
-                    width={16}
-                    height={16}
-                    className="ErrorIcon"
-                  />
-                </span>
-                {emailIdError} </div>}
+              {emailIdError && (
+                <div className="contactErrorMsg">
+                  <span className="icon">
+                    <img
+                      src={SVGS.ErrorIcon}
+                      width={16}
+                      height={16}
+                      className="ErrorIcon"
+                    />
+                  </span>
+                  {emailIdError}{' '}
+                </div>
+              )}
             </div>
           </div>
         </div>
@@ -156,7 +174,12 @@ export const ContactDetailsScreen: React.FC<ContactDetailsScreenProps> = ({ goBa
         <div className="details_bottomSec">
           <Button className="backbutton" variant="text" onClick={goBack}>
             <span>
-              <img src={SVGS.ArrowLeft} width={20} height={20} className="ArrowLeft" />
+              <img
+                src={SVGS.ArrowLeft}
+                width={20}
+                height={20}
+                className="ArrowLeft"
+              />
             </span>{' '}
             Back
           </Button>
@@ -164,7 +187,12 @@ export const ContactDetailsScreen: React.FC<ContactDetailsScreenProps> = ({ goBa
             label="Continue"
             endIcon={
               <span style={{ display: 'flex', alignItems: 'center' }}>
-                <img src={SVGS.ArrowRight} width={20} height={20} className="ArrowRight" />
+                <img
+                  src={SVGS.ArrowRight}
+                  width={20}
+                  height={20}
+                  className="ArrowRight"
+                />
               </span>
             }
             onClick={handleContinue}

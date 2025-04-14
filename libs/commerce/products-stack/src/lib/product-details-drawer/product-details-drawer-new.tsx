@@ -31,17 +31,30 @@ export const ProductDetailsDrawer = ({
   productId,
 }: ProductDetailsDrawerProps) => {
   const [activeTab, setActiveTab] = React.useState('details');
+  const [drawerOpen, setDrawerOpen] = useState(false)
 
   const tabs = [
     { id: 'details', label: 'Details' },
     { id: 'images', label: 'Images' },
     { id: 'cfas', label: 'CFAs' },
   ];
+  
+
+  React.useEffect(() => {
+     if (open) {
+      setDrawerOpen(open)
+     }
+  },[open])
+
+
   return (
-    <Modal visible={open} transparent animationType="fade">
+    <Modal visible={drawerOpen} transparent animationType="fade">
       <Drawer
-        open={open}
-        onClose={closeDrawer}
+        open={drawerOpen}
+        onClose={() => {
+          setDrawerOpen(false)
+          closeDrawer()
+        }}
         direction="right"
         style={{
           width: '500px',
@@ -51,8 +64,12 @@ export const ProductDetailsDrawer = ({
       >
         <ProductDetails
           onOpenEditDrawer={onOpenEditDrawer}
+          setDrawerOpen={setDrawerOpen}
           selectedId={selectedId?.toString()}
-          onClose={closeDrawer}
+          onClose={() => {
+            setDrawerOpen(false)
+            closeDrawer()
+          }}
           open={open}
           getForSpecificCustomer={getForSpecificCustomer}
           productId={productId}

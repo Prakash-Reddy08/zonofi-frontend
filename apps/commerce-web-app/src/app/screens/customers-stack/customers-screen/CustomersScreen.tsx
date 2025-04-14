@@ -9,6 +9,7 @@ import {
 import { Pressable, StyleSheet, View, Text } from 'react-native';
 import {
   AppliedSmartFilterView,
+  CustomerSegmentDrawer,
   CustomHeader,
   HeaderFeatures,
   MultiToast,
@@ -162,6 +163,10 @@ const Customers: React.FC = () => {
   const [removeSegments, setRemoveSegments] = useState(false);
   const [sortDirection, setSortDirection] = useState('ASC');
   const [selectedAction, setSelectedAction] = useState('');
+  const [segmentDrawerType, setSegmentDrawerType] = useState<
+    null | 'remove' | 'assign'
+  >(null);
+  const [tab, setTab] = useState(0);
 
   const columnConfig = useAppSelector(getConfigByTableKey('customers'));
   const cfaColumnConfig = useAppSelector(getConfigByTableKey('cfaCustomers'));
@@ -226,14 +231,12 @@ const Customers: React.FC = () => {
 
   const [downloadCustomerListAPI, downloadCustomerListAPIResponse] =
     useInitiateCustomerListDownloadMutation();
-    
-    useEffect(() => {
-      (window as any).setIsCustomerDetailsDrawerOpen;
-      // return () => {
-      //   delete (window as any).openCustomerDetailsDrawer;
-      // };
-    }, []);
-    
+
+  useEffect(() => {
+    (window as any).setIsCustomerDetailsDrawerOpen =
+      setIsCustomerDetailsDrawerOpen;
+  }, []);
+
   useEffect(() => {
     if (downloadCustomerListAPIResponse?.isSuccess) {
       setToastMsg({
@@ -761,7 +764,10 @@ const Customers: React.FC = () => {
                             : 'transparent',
                       }}
                     >
-                      <div style={{...styles.listItem, padding: '10px 14px'}} className='customer-list-add-customer-button-text'>
+                      <div
+                        style={{ ...styles.listItem, padding: '10px 14px' }}
+                        className="customer-list-add-customer-button-text"
+                      >
                         <Icon
                           type={'feather'}
                           name={'plus-circle'}
@@ -1067,7 +1073,7 @@ const Customers: React.FC = () => {
     );
   };
 
-  const onClickEdit = (selectedCustomerId: number, customerCode: string) => {
+  const onClickEdit = (selectedCustomerId: any, customerCode: string) => {
     setIsOpenDrawer({
       open: true,
       type: 'edit',
@@ -1338,6 +1344,11 @@ const Customers: React.FC = () => {
     };
   }, [downloadCustomerListAPIResponse]);
 
+  useEffect(() => {
+    console.log('selectedId: ', selectedId);
+    console.log('selectedId isCustomerDetailsDrawerOpen: ', isCustomerDetailsDrawerOpen);
+  }, [selectedId, isCustomerDetailsDrawerOpen]);
+
   return (
     <>
       {isCfaOrdersToManualOrderFlow ? (
@@ -1369,7 +1380,10 @@ const Customers: React.FC = () => {
           borderRadius: 4,
         }}
       >
-        <View style={{ paddingVertical: 8, paddingHorizontal: 12 }}>
+        <div
+          style={{ padding: '0px 12px' }}
+          className="customers-screen-header-component"
+        >
           <CustomHeader
             left={['heading']}
             right={customHeaderRightOptions}
@@ -1498,7 +1512,7 @@ const Customers: React.FC = () => {
                   : [filterDownloadProduct()],
             }}
           />
-        </View>
+        </div>
         {response?.isFetching ? (
           <View
             // @ts-ignore
@@ -1527,7 +1541,10 @@ const Customers: React.FC = () => {
             minHeight="84vh"
           />
         ) : (
-          <View style={{ zIndex: -1, flex: 1 }}>
+          <div
+            style={{ zIndex: -1, flex: 1, maxHeight: '91vh' }}
+            className="customer-screen-list-view"
+          >
             <CustomersData
               customersList={listData}
               buildData={buildData}
@@ -1566,7 +1583,7 @@ const Customers: React.FC = () => {
               selectedRows={selectedRows}
               setSelectedRows={setSelectedRows}
             />
-          </View>
+          </div>
         )}
       </LinearGradient>
       <AddActionModal
@@ -1585,11 +1602,25 @@ const Customers: React.FC = () => {
           handlePostAction={buildData}
         />
       </AddActionModal>
+      <CustomerSegmentDrawer
+        isOpen={segmentDrawerType !== null}
+        tab={tab}
+        onClose={() => {
+          setSegmentDrawerType(null);
+          setIsCustomerDetailsDrawerOpen(true);
+        }}
+        type={segmentDrawerType}
+        selectedCustomers={[{ id: selectedId }]}
+      />
       <CustomerDetailsDrawer
         open={isCustomerDetailsDrawerOpen}
         closeDrawer={() => setIsCustomerDetailsDrawerOpen(false)}
         selectedId={selectedId}
         customerCode={selectedCustomerCode}
+        setIsCustomerDetailsDrawerOpen={setIsCustomerDetailsDrawerOpen}
+        setSegmentDrawerType={setSegmentDrawerType}
+        setTab={setTab}
+        onClickEdit={onClickEdit}
       />
       <DownloadCustomersDrawer
         isOpen={isOpenDownloads}
@@ -1627,6 +1658,7 @@ const Customers: React.FC = () => {
         isOpenDrawer={isOpenDrawer}
         setIsOpenDrawer={setIsOpenDrawer}
         setFormEdited={setFormEdited}
+        setIsCustomerDetailsDrawerOpen={setIsCustomerDetailsDrawerOpen}
         customerDetailsResponse={getCustomerDetailsResponse?.data}
         getCustomerDetailsIsLoading={getCustomerDetailsResponse?.isFetching}
         customerDetailsDivisionSummary={undefined}

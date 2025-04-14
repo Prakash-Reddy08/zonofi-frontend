@@ -17,6 +17,7 @@ import {
   useAppSelector,
   useLazyGetDivisionsQuery,
   useLazyGetHeadDivisionsQuery,
+  isOpenDrawerProps,
 } from '@zonofi/seller-rtk-store';
 import { OtherDetails } from '../OtherDetails/OtherDetails';
 import './CustomerForm.scss';
@@ -246,20 +247,12 @@ export const CustomerForm: React.FC<CustomerFormProps> = ({
               Auto Fill Data
             </div>
           ) : null}
-          <button
+
+          <img
+            src={SHARED_SVGS.CloseIconNew}
             className="close-button"
             onClick={onCancel}
-            style={{
-              backgroundColor: '#d9d9d9',
-              borderRadius: '50%',
-              ...globalStyles.p4,
-              ...globalStyles.displayFlex,
-              ...globalStyles.flexRowAlCenterJcCenter,
-              ...globalStyles.mL14,
-            }}
-          >
-            <X size={18} />
-          </button>
+          />
         </div>
       </div>
 
@@ -576,7 +569,7 @@ export const CustomerForm: React.FC<CustomerFormProps> = ({
             // endIcon={<ArrowForwardIcon />}
             onClick={onCancel}
           />
-         <ZoButton
+          <ZoButton
             className="customer-details-add-customer-button font-semiBold"
             style={{ width: '48%' }}
             label={
@@ -596,7 +589,6 @@ export const CustomerForm: React.FC<CustomerFormProps> = ({
               submitForm(formData);
             }}
           />
-
         </div>
       </form>
     </div>

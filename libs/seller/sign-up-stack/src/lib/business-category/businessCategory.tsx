@@ -2,12 +2,13 @@ import React, { useState } from 'react';
 import { ZoButton, ZoInputText } from '@zonofi/zo-components';
 import Button from '@mui/material/Button';
 import { SVGS } from '../assets';
-import './businessCategory.scss'
+import './businessCategory.scss';
 import { YourIndustry } from '../your-industry/your-industry';
 import { SignUpContainer } from '../sign-up-container/sign-up-container';
 
 interface BusinessCategoryProps {
   goBack: () => void;
+  setYourIndustry: (val: boolean) => void;
 }
 
 const categories = [
@@ -34,28 +35,30 @@ const categories = [
   },
 ];
 
-export const BusinessCategory: React.FC<BusinessCategoryProps> = ({ goBack }) => {
-
+export const BusinessCategory: React.FC<BusinessCategoryProps> = ({
+  goBack,
+  setYourIndustry,
+}) => {
   const [selectedCategory, setSelectedCategory] = useState('brand');
-
-  const [yourIndustry, setYourIndustry] = useState(false);
-
-  if (yourIndustry) {
-    return <YourIndustry goBack={() => setYourIndustry(false)} />;
-  }
 
   return (
     <SignUpContainer customClass="custom">
       <div className="businessDetails">
-        <h2 className="primary-font-semibold seller-font-size-heading">What is your business category?</h2>
-        <p className="primary-font-regular">Select the option that best describes your business type.</p>
+        <h2 className="primary-font-semibold seller-font-size-heading">
+          What is your business category?
+        </h2>
+        <p className="primary-font-regular">
+          Select the option that best describes your business type.
+        </p>
 
         <div className="businessCategory">
           <div className="category_sec">
             {categories.map((cat) => (
               <div
                 key={cat.id}
-                className={`cat_list ${selectedCategory === cat.id ? 'active' : ''}`}
+                className={`cat_list ${
+                  selectedCategory === cat.id ? 'active' : ''
+                }`}
                 onClick={() => setSelectedCategory(cat.id)}
               >
                 <span className="radio-icon">
@@ -80,7 +83,12 @@ export const BusinessCategory: React.FC<BusinessCategoryProps> = ({ goBack }) =>
         <div className="details_bottomSec">
           <Button className="backbutton" variant="text" onClick={goBack}>
             <span>
-              <img src={SVGS.ArrowLeft} width={20} height={20} className="ArrowLeft" />
+              <img
+                src={SVGS.ArrowLeft}
+                width={20}
+                height={20}
+                className="ArrowLeft"
+              />
             </span>{' '}
             Back
           </Button>
@@ -88,7 +96,12 @@ export const BusinessCategory: React.FC<BusinessCategoryProps> = ({ goBack }) =>
             label="Continue"
             endIcon={
               <span style={{ display: 'flex', alignItems: 'center' }}>
-                <img src={SVGS.ArrowRight} width={20} height={20} className="ArrowRight" />
+                <img
+                  src={SVGS.ArrowRight}
+                  width={20}
+                  height={20}
+                  className="ArrowRight"
+                />
               </span>
             }
             onClick={() => setYourIndustry(true)}

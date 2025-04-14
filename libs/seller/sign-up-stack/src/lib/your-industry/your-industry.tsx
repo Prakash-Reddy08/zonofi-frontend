@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { ZoButton, ZoInputText } from '@zonofi/zo-components';
 import Button from '@mui/material/Button';
 import { SVGS } from '../assets';
-import './your-industry.scss'
+import './your-industry.scss';
 import { RegistredScreen } from '../registred-screen/registred-screen';
 import TextField from '@mui/material/TextField';
 import { PlanYourBusiness } from '../plan-your-business/planYourBusiness';
@@ -10,6 +10,8 @@ import { SignUpContainer } from '../sign-up-container/sign-up-container';
 
 interface YourIndustryProps {
   goBack: () => void;
+  setPlanBusiness: (val: boolean) => void;
+  onRegister: () => void;
 }
 
 const industry = [
@@ -55,12 +57,14 @@ const industry = [
   },
 ];
 
-export const YourIndustry: React.FC<YourIndustryProps> = ({ goBack }) => {
-
+export const YourIndustry: React.FC<YourIndustryProps> = ({
+  goBack,
+  setPlanBusiness,
+  onRegister,
+}) => {
   const [selectedIndustry, setselectedIndustry] = useState('brand');
 
   const handleContinue = () => {
-    console.log('Selected industry:', setPlanBusiness);
     setPlanBusiness(true);
   };
 
@@ -70,16 +74,12 @@ export const YourIndustry: React.FC<YourIndustryProps> = ({ goBack }) => {
   //     return <RegistredScreen goBack={() => setRegistred(false)} />;
   // }
 
-  const [planBusiness, setPlanBusiness] = useState(false);
-
-  if (planBusiness) {
-    return <PlanYourBusiness goBack={() => setPlanBusiness(false)} />;
-  }
-
   return (
     <SignUpContainer customClass="custom">
       <div className="industryDetails">
-        <h2 className="primary-font-semibold seller-font-size-heading">What is your industry?</h2>
+        <h2 className="primary-font-semibold seller-font-size-heading">
+          What is your industry?
+        </h2>
         <p className="primary-font-regular">any description here...</p>
 
         <div className="yourIndustry">
@@ -87,7 +87,9 @@ export const YourIndustry: React.FC<YourIndustryProps> = ({ goBack }) => {
             {industry.map((ind) => (
               <div
                 key={ind.id}
-                className={`ind_list ${selectedIndustry === ind.id ? 'active' : ''}`}
+                className={`ind_list ${
+                  selectedIndustry === ind.id ? 'active' : ''
+                }`}
                 onClick={() => setselectedIndustry(ind.id)}
               >
                 <span className="radio-icon">
@@ -104,7 +106,7 @@ export const YourIndustry: React.FC<YourIndustryProps> = ({ goBack }) => {
               </div>
             ))}
             {selectedIndustry === 'Other' && (
-              <div className='specifyInd'>
+              <div className="specifyInd">
                 <TextField
                   fullWidth
                   variant="outlined"
@@ -119,7 +121,12 @@ export const YourIndustry: React.FC<YourIndustryProps> = ({ goBack }) => {
         <div className="details_bottomSec">
           <Button className="backbutton" variant="text" onClick={goBack}>
             <span>
-              <img src={SVGS.ArrowLeft} width={20} height={20} className="ArrowLeft" />
+              <img
+                src={SVGS.ArrowLeft}
+                width={20}
+                height={20}
+                className="ArrowLeft"
+              />
             </span>{' '}
             Back
           </Button>
@@ -127,10 +134,16 @@ export const YourIndustry: React.FC<YourIndustryProps> = ({ goBack }) => {
             label="Register"
             endIcon={
               <span style={{ display: 'flex', alignItems: 'center' }}>
-                <img src={SVGS.ArrowRight} width={20} height={20} className="ArrowRight" />
+                <img
+                  src={SVGS.ArrowRight}
+                  width={20}
+                  height={20}
+                  className="ArrowRight"
+                />
               </span>
             }
-            onClick={handleContinue}
+            onClick={onRegister}
+            // onClick={handleContinue}
             className="sign-up-now-btn"
           />
         </div>
