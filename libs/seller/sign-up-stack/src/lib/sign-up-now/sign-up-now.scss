@@ -1,0 +1,23 @@
+.sign-up-now {
+  display: flex;
+  flex-direction: column;
+  gap: 5em;
+
+  &-heading {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  &-inputs {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+  }
+
+  &-btn {
+    width: initial;
+    flex: 1;
+  }
+
+}
