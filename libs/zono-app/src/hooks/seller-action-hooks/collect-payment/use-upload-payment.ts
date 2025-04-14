@@ -67,7 +67,7 @@ export const useUploadPayment = ({
         uploadPaymentDocuments(createPaymentTransactionResponse.data?.id);
       } else {
         setPaymentState((prev) => ({ ...prev, uploadPaymentLoader: false }));
-        navigateToConversation();
+        navigateToConversation(createPaymentTransactionResponse.data?.id);
       }
     } else if (createPaymentTransactionResponse.isError) {
       setPaymentState((prev) => ({ ...prev, uploadPaymentLoader: false }));
@@ -85,7 +85,7 @@ export const useUploadPayment = ({
     }
   }, [createPaymentTransactionResponse, mediaState.files]);
 
-  const navigateToConversation = () => {
+  const navigateToConversation = (payment_Id: string) => {
     dispatch(updateAllSelectedItem({}));
     if (isEdit) {
       setTimeout(() => {
@@ -102,7 +102,7 @@ export const useUploadPayment = ({
       navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
         screen: ZONOAPPROUTES.PAYMENT_DETAILS_SCREEN,
         params: {
-          id: paymentId,
+          id: payment_Id,
         },
       });
     } else {
@@ -111,7 +111,7 @@ export const useUploadPayment = ({
     }
   };
 
-  const uploadPaymentDocuments = async (id: string) => {
+  const uploadPaymentDocuments = async (payment_Id: string) => {
     let errorOccured = false;
 
     try {
@@ -153,7 +153,7 @@ export const useUploadPayment = ({
           );
         }, 100);
       }
-      navigateToConversation();
+      navigateToConversation(payment_Id);
     }
   };
 
@@ -233,8 +233,7 @@ export const useUploadPayment = ({
       allocatedAmount: amountPaid,
       currencyCode: 'INR',
       paymentMode: paymentModeKey,
-      bankReference: sanitizeValue(paymentDetails?.bankReference),
-      paymentRefCode: sanitizeValue(paymentDetails?.paymentRefCode),
+      bankReference: sanitizeValue(paymentDetails?.paymentRefCode),
       bankName: sanitizeValue(paymentDetails?.bankName),
       bankAccountNumber: sanitizeValue(paymentDetails?.bankAccountNumber),
       upiId: sanitizeValue(paymentDetails?.upiId),
@@ -242,6 +241,9 @@ export const useUploadPayment = ({
       doctype: 'PYMNT',
       narration: sanitizeValue(paymentDetails?.narration),
       ...(isEdit && { paymentTransactionId: paymentId }),
+      ...(!isEdit && {
+        paymentRefCode: sanitizeValue(paymentDetails?.paymentRefCode),
+      }),
     };
 
     // Add invoices if there are any selected

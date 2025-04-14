@@ -1459,7 +1459,7 @@ export interface CreatePaymentTransactionRequest {
   proofOfPayment?: string;
   approvedBy?: string;
   createdBy?: string;
-  paymentRefCode: string;
+  paymentRefCode?: string;
   bankName?: string;
   bankAccountNumber?: string;
   bankReference?: string;

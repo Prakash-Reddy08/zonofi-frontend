@@ -23,6 +23,7 @@ import {
   ZONOAPPROUTES,
   MappedPaymentDetailsState,
   usePaymentDetailsData,
+  useGetIsUserPermitted,
 } from '@zonofi/zono-app';
 import { camelCase, isEmpty, startCase } from 'lodash';
 import {
@@ -49,9 +50,12 @@ export const PaymentDetailsScreen: React.FC<
   const [moreOptionsOpen, setMoreOptionsOpen] = useState<boolean>(false);
   const [paymentType, setPaymentType] = useState<string>('');
 
+  const isPermittedToEdit = useGetIsUserPermitted(['payments_write']);
   const { response: paymentDetailsResponse } = useGetPaymentDetails({
     paymentId: route.params?.id,
   });
+  const isPermittedToAcceptReject =
+    isPermittedToEdit && paymentDetailsResponse.data?.status !== 'SNT';
 
   const { onAcceptPress, onRejectPress, rejectLoader, acceptLoader } =
     usePaymentDetailsButton({
@@ -122,6 +126,10 @@ export const PaymentDetailsScreen: React.FC<
     }
   }, [selectedFile]);
 
+  const onMenuOptionClick = () => {
+    setMoreOptionsOpen((prev) => !prev);
+  };
+
   return (
     <ScreenWrapper
       containerStyle={[{ backgroundColor: colors['lightTheme'].background }]}
@@ -134,7 +142,7 @@ export const PaymentDetailsScreen: React.FC<
         onGoBack={() => {
           navigation?.canGoBack() && navigation?.goBack();
         }}
-        onMenuOptionClick={() => setMoreOptionsOpen((prev) => !prev)}
+        onMenuOptionClick={isPermittedToEdit && onMenuOptionClick}
       />
 
       <ScrollView
@@ -178,16 +186,17 @@ export const PaymentDetailsScreen: React.FC<
           )}
         </View>
       </ScrollView>
-      {!isEmpty(paymentDetails.mappedPaymentDetails) && (
-        <PaymentFooterDualButton
-          leftTitle={Strings.REJECT}
-          rightTitle={Strings.ACCEPT_}
-          onLeftPress={onRejectPress}
-          onRightPress={onAcceptPress}
-          rightLoader={acceptLoader}
-          leftLoader={rejectLoader}
-        />
-      )}
+      {!isEmpty(paymentDetails.mappedPaymentDetails) &&
+        isPermittedToAcceptReject && (
+          <PaymentFooterDualButton
+            leftTitle={Strings.REJECT}
+            rightTitle={Strings.ACCEPT_}
+            onLeftPress={onRejectPress}
+            onRightPress={onAcceptPress}
+            rightLoader={acceptLoader}
+            leftLoader={rejectLoader}
+          />
+        )}
       <MoreOptionTootlip
         showToolTip={moreOptionsOpen}
         onClose={() => {
