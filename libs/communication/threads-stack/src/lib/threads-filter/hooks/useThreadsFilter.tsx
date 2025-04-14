@@ -878,7 +878,7 @@ export const useThreadsFilter = () => {
         filter: {
           channelType,
           teamMemberIds: localAppliedFilters?.teamMember,
-          divisionIds: [],
+          divisionIds: localAppliedFilters?.divisionList,
           cfaIds: localAppliedFilters?.cfaList,
           status: {
           ...localAppliedFilters?.transactionStatus,

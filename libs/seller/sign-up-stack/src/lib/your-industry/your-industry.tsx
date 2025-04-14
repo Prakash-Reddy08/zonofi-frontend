@@ -11,6 +11,7 @@ import { SignUpContainer } from '../sign-up-container/sign-up-container';
 interface YourIndustryProps {
   goBack: () => void;
   setPlanBusiness: (val: boolean) => void;
+  onRegister: () => void;
 }
 
 const industry = [
@@ -59,6 +60,7 @@ const industry = [
 export const YourIndustry: React.FC<YourIndustryProps> = ({
   goBack,
   setPlanBusiness,
+  onRegister,
 }) => {
   const [selectedIndustry, setselectedIndustry] = useState('brand');
 
@@ -140,7 +142,8 @@ export const YourIndustry: React.FC<YourIndustryProps> = ({
                 />
               </span>
             }
-            onClick={handleContinue}
+            onClick={onRegister}
+            // onClick={handleContinue}
             className="sign-up-now-btn"
           />
         </div>
