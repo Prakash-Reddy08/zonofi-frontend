@@ -9,10 +9,10 @@ import {
   ComponentTypeEnum,
   Languages,
 } from '@zonofi/seller-rtk-store';
-import { SHARED_SVGS } from '../../assets';
+// import { SHARED_SVGS } from '../../assets';
 import { ZoInputText } from '@zonofi/zo-components';
 import Highlighter from 'react-highlight-words';
-import { useOuterClick } from '@zonofi/shared'; 
+import { SHARED_SVGS, useOuterClick } from '@zonofi/shared'; 
 
 
 // Sample variable options - you can replace this with your actual data

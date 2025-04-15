@@ -104,7 +104,6 @@ export * from './lib/product-image/product-image';
 export * from './lib/header-skeleton/header-skeleton';
 export * from './lib/create-template/create-template';
 export * from './lib/TemplatePreview/template-preview';
-export * from './lib/template-form/template-form';
 export * from './lib/custom-search-bar';
 export * from './lib/column-filter';
 export * from './lib/switch-tabs';
@@ -115,4 +114,4 @@ export { Toast } from './lib/toast';
 export * from './lib/useTemplateCreateOrUpdate/useTemplateCreateOrUpdate';
 export * from './lib/toggle-switch/toggle-switch';
 export * from './lib/reset-template-states/reset-template-states';
-export * from './lib/upload-order/upload-order';
+
