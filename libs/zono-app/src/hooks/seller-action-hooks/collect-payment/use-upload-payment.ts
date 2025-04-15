@@ -122,20 +122,34 @@ export const useUploadPayment = ({
       );
       if (filesToUpload.length === 0) return;
 
+      const maxSequenceNo = mediaState.files
+        .filter((file) => file.path.startsWith('https://'))
+        .reduce((max, file) => {
+          const sequenceMatch = file.name.match(/^(\d+)\//);
+          if (sequenceMatch) {
+            const currentSeq = parseInt(sequenceMatch[1], 10);
+            return Math.max(max, isNaN(currentSeq) ? 0 : currentSeq);
+          }
+          return max;
+        }, 0);
+
       const uploadPromises = filesToUpload.map(async (item, index) => {
+        const sequenceNo = (maxSequenceNo + index + 1).toString();
+
         const response = await uploadDocument({
-          workspaceId: workspaceId,
+          workspaceId,
           documentType: 'payment',
           entityId: payment_Id,
           mimeType: item?.mime || 'image/jpeg',
           subType: 'transactions',
-          sequenceNo: (index + 1).toString(),
+          sequenceNo,
         }).unwrap();
 
         const fileData = await ReactNativeBlobUtil.fs.readFile(
           item?.path,
           Encoding.BASE_64
         );
+
         if (response?.presignedUrl && fileData) {
           await UploadToS3(response.presignedUrl, {
             uri: fileData,
