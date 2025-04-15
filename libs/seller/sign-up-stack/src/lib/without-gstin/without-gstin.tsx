@@ -25,7 +25,6 @@ export const WithoutGstin: React.FC<WithoutGstinProps> = ({
         <h2 className="primary-font-semibold seller-font-size-heading">
           Company Details
         </h2>
-        <p className="primary-font-regular">Any description here...</p>
         <div className="detailsSection">
           <div className="detailstop_sec">
             <h3 className="primary-font-semibold">Details</h3>
@@ -42,7 +41,7 @@ export const WithoutGstin: React.FC<WithoutGstinProps> = ({
                 onChange: (e: { target: { value: string } }) =>
                   onUpdateValue('companyName', e.target.value),
               }}
-              name={''}
+              name={'companyName'}
             />
           </div>
           <div className="detailsTrade_sec">
@@ -66,7 +65,7 @@ export const WithoutGstin: React.FC<WithoutGstinProps> = ({
                 onChange: (e: { target: { value: string } }) =>
                   onUpdateValue('tradeName', e.target.value),
               }}
-              name={''}
+              name={'tradeName'}
             />
           </div>
           <div className="detailAddress_sec">
@@ -95,7 +94,7 @@ export const WithoutGstin: React.FC<WithoutGstinProps> = ({
                     onChange: (e: { target: { value: string } }) =>
                       onUpdateValue('address', e.target.value),
                   }}
-                  name=""
+                  name="address"
                 />
               </div>
               <div className="editaddress_bottom">
@@ -142,7 +141,7 @@ export const WithoutGstin: React.FC<WithoutGstinProps> = ({
                       {sellerDetails?.pinCode?.length}/6{' '}
                     </span>
                   }
-                  name=""
+                  name="pincode"
                 />
               </div>
             </div>

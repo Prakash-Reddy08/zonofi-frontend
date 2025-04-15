@@ -26,7 +26,6 @@ export const CompanyDetailsScreen: React.FC<CompanyDetailsScreenProps> = ({
         <h2 className="primary-font-semibold seller-font-size-heading">
           Company Details
         </h2>
-        <p className="primary-font-regular">Any description here...</p>
         <div className="detailsSection">
           <div className="detailstop_sec">
             <h3 className="primary-font-semibold">Details</h3>
