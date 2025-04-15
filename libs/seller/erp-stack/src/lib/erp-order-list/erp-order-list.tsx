@@ -1,4 +1,4 @@
-import { AllInclusiveTable, CustomHeader, ThemeContext } from '@zonofi/shared';
+import { AllInclusiveTable, ThemeContext } from '@zonofi/shared';
 import { ZoButton } from '@zonofi/zo-components';
 import React, { useContext } from 'react';
 import './erp-order-list.scss';
