@@ -1,5 +1,5 @@
 import React, { FC, useEffect, useRef, useState } from 'react';
-import { BackHandler, View } from 'react-native';
+import { BackHandler, View, Keyboard } from 'react-native';
 import {
   colors,
   Divider,
@@ -76,6 +76,27 @@ export const CollectPaymentScreen: FC<
     paymentType: '',
     uploadPaymentLoader: false,
   });
+  const [isKeyboardVisible, setKeyboardVisible] = useState(false);
+
+  useEffect(() => {
+    const keyboardDidShowListener = Keyboard.addListener(
+      'keyboardDidShow',
+      () => {
+        setKeyboardVisible(true);
+      }
+    );
+    const keyboardDidHideListener = Keyboard.addListener(
+      'keyboardDidHide',
+      () => {
+        setKeyboardVisible(false);
+      }
+    );
+
+    return () => {
+      keyboardDidShowListener.remove();
+      keyboardDidHideListener.remove();
+    };
+  }, []);
 
   const { parsePaymentFile } = usePaymentFileParser({
     mediaFileState,
@@ -204,7 +225,7 @@ export const CollectPaymentScreen: FC<
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps={'handled'}
         enableOnAndroid={true}
-        extraScrollHeight={250}
+        extraScrollHeight={isKeyboardVisible ? 300 : 0}
         enableAutomaticScroll={true}
       >
         {/* Upload Receipt Section */}
