@@ -7,10 +7,10 @@ import {
   AssignTeamMemberScreen,
   CustomerCFAsPreviewScreen,
   CustomerFirmDetailsScreen,
+  SegmentsScreen,
   SellerCustomerDetailScreen,
 } from '../screens';
 import { CustomerStackParamList } from '@zonofi/zono-app';
-import SegmentsScreen from '../screens/customer-stack/customer-firm-details/segments-screen';
 
 const Stack = createNativeStackNavigator<CustomerStackParamList>();
 type CustomertackProps = {};
