@@ -317,10 +317,12 @@
 
       &-heading {
         color: #000000;
+        font-size: 14px;
       }
 
       &-sub-heading {
         color: #454545;
+        font-size: 12px;
       }
     }
 
@@ -329,6 +331,10 @@
       flex-direction: row;
       gap: 12px;
       align-items: center;
+
+      span {
+        font-size: 14px;
+      }
 
       img {
         cursor: pointer;
