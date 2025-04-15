@@ -242,8 +242,10 @@ import CustomerGroup from './customer_group.svg';
 import CFAsBlack from './cfas_black.svg';
 import BankIcon from './bank_icon.svg';
 import CrashError from './crash_error.svg';
+import Add from './Add.svg'
 
 export const SVGS = {
+  Add,
   CrashError,
   BankIcon,
   CFAsBlack,
