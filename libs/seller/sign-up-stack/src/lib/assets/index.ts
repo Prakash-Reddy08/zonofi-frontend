@@ -21,6 +21,7 @@ import RetailerIcon from './svgs/StoreIcon.svg';
 import RadioUncheckIcon from './svgs/RadioUncheckIcon.svg';
 import RadioCheckedIcon from './svgs/RadioCheckedIcon.svg';
 import RegistredImage from './svgs/registredImage.svg';
+import CheckIcon from './svgs/Check.svg';
 
 export const SVGS = {
   ZotokLogo: ZotokLogo,
@@ -46,5 +47,6 @@ export const SVGS = {
   RadioUncheckIcon: RadioUncheckIcon,
   RadioCheckedIcon: RadioCheckedIcon,
   RegistredImage: RegistredImage,
+  CheckIcon: CheckIcon,
 
 };
