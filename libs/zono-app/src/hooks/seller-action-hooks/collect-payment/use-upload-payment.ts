@@ -28,6 +28,7 @@ import {
 import { UploadToS3 } from '@zonofi/common';
 import { useNavigation } from '@react-navigation/native';
 import ReactNativeBlobUtil from 'react-native-blob-util';
+import { isEmpty } from 'lodash';
 
 interface UseUploadPaymentProps {
   mediaState: MediaState;
@@ -115,7 +116,6 @@ export const useUploadPayment = ({
   };
 
   const uploadPaymentDocuments = async (payment_Id: string) => {
-    let errorOccured = false;
     try {
       const filesToUpload = mediaState.files.filter(
         (file) => !file.path.startsWith('https://')
@@ -135,14 +135,13 @@ export const useUploadPayment = ({
 
       const uploadPromises = filesToUpload.map(async (item, index) => {
         const sequenceNo = (maxSequenceNo + index + 1).toString();
-
         const response = await uploadDocument({
           workspaceId,
           documentType: 'payment',
           entityId: payment_Id,
           mimeType: item?.mime || 'image/jpeg',
           subType: 'transactions',
-          sequenceNo,
+          sequenceNo: sequenceNo,
         }).unwrap();
 
         const fileData = await ReactNativeBlobUtil.fs.readFile(
@@ -158,12 +157,9 @@ export const useUploadPayment = ({
         }
       });
 
-      await Promise.allSettled(uploadPromises);
+      await Promise.all(uploadPromises);
     } catch (error) {
-      errorOccured = true;
-    } finally {
-      setPaymentState((prev) => ({ ...prev, uploadPaymentLoader: false }));
-      if (errorOccured) {
+      if (!isEmpty(error)) {
         setTimeout(() => {
           dispatch(
             showToast({
@@ -175,7 +171,8 @@ export const useUploadPayment = ({
           );
         }, 100);
       }
-
+    } finally {
+      setPaymentState((prev) => ({ ...prev, uploadPaymentLoader: false }));
       navigateToConversation(payment_Id);
     }
   };
