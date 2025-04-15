@@ -9,8 +9,10 @@ import { useEffect, useMemo, useState } from 'react';
 
 export const useSignUpNow = ({
   setIsOtpVerified,
+  onUpdateValue,
 }: {
   setIsOtpVerified: any;
+  onUpdateValue: (key: string, value: string) => void;
 }) => {
   const otpFromStore = useAppSelector(getOtp);
   const emailOtpFromStore = useAppSelector(getEmailOtp);
@@ -71,6 +73,7 @@ export const useSignUpNow = ({
   useEffect(() => {
     if (verifyOtpAPIResponse?.isSuccess) {
       console.log(verifyOtpAPIResponse?.data);
+      onUpdateValue('phoneNumber', loginVal || '');
       setIsOtpVerified(true);
     }
   }, [verifyOtpAPIResponse]);

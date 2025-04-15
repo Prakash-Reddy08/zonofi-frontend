@@ -1,5 +1,5 @@
-import React, { useEffect, useState } from 'react';
-import { SHARED_PNGS } from '@zonofi/shared';
+import React, { useEffect, useMemo, useState } from 'react';
+import { ALL_ROUTES, SHARED_PNGS } from '@zonofi/shared';
 import {
   BusinessCategory,
   CompanyDetailsScreen,
@@ -14,12 +14,20 @@ import { useSignUp } from './use-sign-up';
 import './SignUp.scss';
 import {
   SellerDetails,
+  authenticate,
   dispatch,
+  getRefreshToken,
+  getToken,
   logOut,
+  useAppSelector,
   useCreateSellerMutation,
   useLazyGetGSTDetailsQuery,
+  useLazyGetUserPermissionsQuery,
+  useLazyGetWorkspaceQuery,
+  useRegenerateTokenMutation,
 } from '@zonofi/seller-rtk-store';
 import { useNavigate } from 'react-router-dom';
+import { isEmpty } from 'lodash';
 
 export enum SignUpStep {
   OTP = 'OTP',
@@ -34,10 +42,13 @@ export enum SignUpStep {
 
 export const SignUp: React.FC = () => {
   const navigate = useNavigate();
+  const token = useAppSelector(getToken) || '';
+  const refreshToken = useAppSelector(getRefreshToken) || '';
   const {} = useSignUp();
 
   const [step, setStep] = useState<SignUpStep>(SignUpStep.OTP);
   const [sellerDetails, setSellerDetails] = useState<SellerDetails>({
+    phoneNumber: '',
     gstin: '',
     tradeName: '',
     companyName: '',
@@ -54,6 +65,26 @@ export const SignUp: React.FC = () => {
   const [registerSellerAPI, registerSellerAPIResponse] =
     useCreateSellerMutation();
   const [validateGSTAPI, validateGSTAPIResponse] = useLazyGetGSTDetailsQuery();
+  const [getUserPermissionsAPI, getUserPermissionsAPIResponse] =
+    useLazyGetUserPermissionsQuery();
+  const [fetchWorkspacesAPI, fetchWorkspacesAPIResponse] =
+    useLazyGetWorkspaceQuery();
+  const [regenerateTokenAPI, regenerateTokenAPIResponse] =
+    useRegenerateTokenMutation();
+
+  const isRegistering = useMemo(() => {
+    return (
+      registerSellerAPIResponse?.isLoading ||
+      regenerateTokenAPIResponse?.isLoading ||
+      getUserPermissionsAPIResponse?.isLoading ||
+      fetchWorkspacesAPIResponse?.isLoading
+    );
+  }, [
+    registerSellerAPIResponse,
+    regenerateTokenAPIResponse,
+    getUserPermissionsAPIResponse,
+    fetchWorkspacesAPIResponse,
+  ]);
 
   const onUpdateValue = (key: string, value: string) => {
     let temp = { ...sellerDetails };
@@ -89,7 +120,10 @@ export const SignUp: React.FC = () => {
     switch (step) {
       case SignUpStep.OTP:
         return (
-          <SignUpNow setIsOtpVerified={() => setStep(SignUpStep.GST_DETAILS)} />
+          <SignUpNow
+            setIsOtpVerified={() => setStep(SignUpStep.GST_DETAILS)}
+            onUpdateValue={onUpdateValue}
+          />
         );
       case SignUpStep.GST_DETAILS:
         return (
@@ -145,7 +179,7 @@ export const SignUp: React.FC = () => {
             onRegister={onRegister}
             sellerDetails={sellerDetails}
             onUpdateValue={onUpdateValue}
-            isRegistering={registerSellerAPIResponse?.isLoading}
+            isRegistering={isRegistering}
           />
         );
       case SignUpStep.PLAN_BUSINESS:
@@ -174,11 +208,35 @@ export const SignUp: React.FC = () => {
   useEffect(() => {
     if (registerSellerAPIResponse?.isSuccess) {
       console.log('registerSellerAPIResponse: ', registerSellerAPIResponse);
-      navigate('/admin/home');
+      regenerateTokenAPI({ token, refreshToken });
     } else if (registerSellerAPIResponse?.isError) {
       console.log('registerSellerAPIResponse: ', registerSellerAPIResponse);
     }
   }, [registerSellerAPIResponse]);
+
+  useEffect(() => {
+    if (regenerateTokenAPIResponse?.isSuccess) {
+      getUserPermissionsAPI();
+    }
+  }, [regenerateTokenAPIResponse]);
+
+  useEffect(() => {
+    if (getUserPermissionsAPIResponse?.isSuccess) {
+      fetchWorkspacesAPI();
+    }
+  }, [getUserPermissionsAPIResponse]);
+
+  useEffect(() => {
+    if (
+      fetchWorkspacesAPIResponse.isSuccess &&
+      fetchWorkspacesAPIResponse.data
+    ) {
+      if (!isEmpty(fetchWorkspacesAPIResponse.data)) {
+        dispatch(authenticate());
+        navigate(ALL_ROUTES.THREAD_BASE_ROUTE.path);
+      }
+    }
+  }, [fetchWorkspacesAPIResponse]);
 
   console.log('sellerDetails: ', sellerDetails);
 
