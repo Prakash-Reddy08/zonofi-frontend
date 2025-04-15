@@ -61,6 +61,7 @@ interface AnimatedTextInputProps {
   placeholder?: string;
   placeholderTextColor?: ColorValue;
   needErrorIcon?: boolean;
+  validateOnMount?: boolean;
 }
 
 export const AnimatedTextInput = forwardRef(
@@ -101,6 +102,7 @@ export const AnimatedTextInput = forwardRef(
       placeholder = '',
       placeholderTextColor,
       needErrorIcon,
+      validateOnMount = false,
     } = props;
 
     const animatedShared = useSharedValue(value ? 1 : 0);
@@ -111,6 +113,7 @@ export const AnimatedTextInput = forwardRef(
     });
     const { checkValue } = useInput();
     const [errors, setErrors] = useState('');
+    const [touched, setTouched] = useState(validateOnMount);
 
     const validate = (isValid: boolean, text: string) => {
       if (!isUndefined(onValidate)) {
@@ -124,7 +127,10 @@ export const AnimatedTextInput = forwardRef(
       if (autofocus) {
         onFocus();
       }
-    }, [autofocus]);
+      if (validateOnMount && value) {
+        checkTheValue(value);
+      }
+    }, [autofocus, validateOnMount]);
 
     React.useEffect(() => {
       animatedShared.value = withTiming(value ? 1 : isFocused ? 1 : 0, {
@@ -132,7 +138,7 @@ export const AnimatedTextInput = forwardRef(
         easing: Easing.linear,
       });
 
-      if (value !== undefined) {
+      if (value !== undefined && touched) {
         checkTheValue(value);
       }
     }, [value, isFocused]);
@@ -144,6 +150,12 @@ export const AnimatedTextInput = forwardRef(
       onClear: () => {
         onChangeText?.('');
         textRef.current?.clear();
+        setTouched(true);
+      },
+      validateField: () => {
+        if (value !== undefined) {
+          checkTheValue(value);
+        }
       },
     }));
 
@@ -158,6 +170,7 @@ export const AnimatedTextInput = forwardRef(
 
     const onBlur = () => {
       setIsFocused(false);
+      setTouched(true);
       if (!value) {
         animatedShared.value = withTiming(0, {
           duration: 250,
@@ -165,6 +178,7 @@ export const AnimatedTextInput = forwardRef(
         });
       }
       textRef.current?.blur();
+      checkTheValue(value || '');
     };
 
     const animatedStyle = {
@@ -186,6 +200,8 @@ export const AnimatedTextInput = forwardRef(
       checkValue(text, () => {}, validationRules, setErrors, validate);
     };
 
+    const shouldShowError = displayError && touched && errors.length > 0;
+
     return (
       <View
         onLayout={(event) => {
@@ -204,10 +220,9 @@ export const AnimatedTextInput = forwardRef(
             globalStyles.borderSolid,
             globalStyles.borderRd8,
             {
-              borderColor:
-                errors.length > 0
-                  ? colors['lightTheme'].darkRed
-                  : bordercolor || colors['lightTheme'].black,
+              borderColor: shouldShowError
+                ? colors['lightTheme'].darkRed
+                : bordercolor || colors['lightTheme'].black,
             },
           ]}
         >
@@ -232,7 +247,9 @@ export const AnimatedTextInput = forwardRef(
             onChangeText={(text) => {
               onChangeText?.(text);
               setInputText?.(text);
-              checkTheValue(text);
+              if (touched) {
+                checkTheValue(text);
+              }
             }}
             style={[
               globalStyles.flex1,
@@ -265,7 +282,7 @@ export const AnimatedTextInput = forwardRef(
             >{`${value?.length || 0}/${maxLength}`}</Text>
           )}
         </View>
-        {displayError && errors.length > 0 && (
+        {shouldShowError && (
           <View style={[globalStyles.flexRowAlCenter]}>
             {needErrorIcon && (
               <Icon
@@ -298,10 +315,10 @@ export const AnimatedTextInput = forwardRef(
               {
                 backgroundColor: 'white',
                 left: isLeftIcon && !isFocused ? 40 : 12,
-                color:
-                  errors.length > 0
-                    ? colors['lightTheme'].darkRed
-                    : labeltextColor || colors['lightTheme'].textPrimary,
+                paddingHorizontal: 4,
+                color: shouldShowError
+                  ? colors['lightTheme'].darkRed
+                  : labeltextColor || colors['lightTheme'].textPrimary,
               },
             ]}
             onLayout={(event) => {
