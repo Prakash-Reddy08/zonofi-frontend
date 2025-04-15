@@ -157,7 +157,18 @@ export const CreateCampaignDrawer: React.FC<CreateCampaignDrawerProps> = ({
         <div className="create-campaign-drawer">
           <CampaignHeader
             onClose={() => {
-              setWarningModal(true);
+              if (
+                actionType === CampaignActionType.CAMPAIGN_EDIT ||
+                actionType === CampaignActionType.PRODUCT_EDIT
+              ) {
+                onCloseActionDrawer();
+                dispatch(updateSearchKey(''));
+                dispatch(updateSearchActive(false));
+                setActionType &&
+                  setActionType(CampaignActionType?.TEMPLATE_VIEW);
+              } else {
+                setWarningModal(true);
+              }
             }}
             currentStep={currentStep}
             steps={steps}

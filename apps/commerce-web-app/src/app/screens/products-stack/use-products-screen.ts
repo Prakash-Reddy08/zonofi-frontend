@@ -825,6 +825,12 @@ export const useProductScreen = ({ extraComponents }) => {
     setSelectedRows(tempSelectedRows);
   }, [productsResponse, orderLines]);
 
+
+  useEffect(() => {
+    (window as any).setIsProductDetailsDrawerOpen =
+    setIsOpenDeatilsDrawer
+  },[])
+
   useEffect(() => {
     if (selectedTab === 0 && searchKey) {
       setShowSearchCard(true);

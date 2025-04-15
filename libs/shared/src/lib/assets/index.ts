@@ -431,6 +431,7 @@ import AddIcon from './svgs/add-icon.svg';
 import { ReactComponent as ReplyComp } from './svgs/Reply.svg';
 import { ReactComponent as ListViewComp } from './svgs/list_view.svg';
 import { ReactComponent as DragHandleComp } from './svgs/drag-handle.svg';
+import SignUpBg from './pngs/sign-up-bg.png';
 import UploadOrder from './pngs/upload-order.png';
 import UploadFileBlack from './svgs/upload-file-black.svg';
 import RefreshIcon from './svgs/Refresh.svg';
@@ -439,6 +440,9 @@ import { ReactComponent as FilterIcon } from './svgs/filter.svg';
 import CloseIconNew from './svgs/closeIconNew.svg';
 import DiscountIconNew from './pngs/discount-icon.png';
 import FreeImage from './pngs/free_image.png';
+import UploadWhiteIcon from './svgs/upload-file-white.svg';
+import ParseFileIcon from './svgs/parse-file.svg';
+import ImageIcon from './svgs/image-icon.svg';
 import FreeBadgeLottie from './lotties/free_badge_lottie.json';
 import OfferDiscountLottie from './lotties/offer_discount_lottie.json';
 
@@ -466,6 +470,7 @@ export const SHARED_PNGS = {
   TemplateMangerBackground,
   CampaignDefaultTemplateVideo,
   CampaignDefaultTemplateVideoDefault,
+  SignUpBg,
   UploadOrder,
   DiscountIconNew,
   FreeImage,
@@ -884,4 +889,7 @@ export const SHARED_SVGS = {
   PaperPinBlack,
   FilterIcon,
   CloseIconNew,
+  UploadWhiteIcon,
+  ParseFileIcon,
+  ImageIcon,
 };
