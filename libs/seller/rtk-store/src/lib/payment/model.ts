@@ -1536,6 +1536,7 @@ export interface ConfirmPaymentTransactionRequest {
   amountPaid: number;
   currencyCode: string;
   paymentMode: string;
+  upiId?: string;
   paymentType: string;
   doctype: string;
   paymentRefCode: string;
