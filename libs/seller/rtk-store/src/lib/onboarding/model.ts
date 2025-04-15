@@ -114,7 +114,7 @@ export interface ShareInviteRequest {
 }
 
 export interface CreateSellerRequest {
-  gstIn: string;
+  gstIn?: string;
   companyName: string;
   address: {
     address1: string;
@@ -139,6 +139,8 @@ export interface SellerDetails {
   pinCode: string;
   contactName: string;
   emailId: string;
+  category: SellerDetailsBusinessCategory | undefined;
+  industry: SellerDetailsIndustry | undefined;
 }
 
 export enum SellerDetailsBusinessCategory {

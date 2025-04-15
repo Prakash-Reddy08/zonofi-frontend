@@ -1,57 +1,59 @@
-import React, { useState } from 'react';
-import { ZoButton, ZoInputText } from '@zonofi/zo-components';
+import React from 'react';
+import { ZoButton } from '@zonofi/zo-components';
 import Button from '@mui/material/Button';
 import { SVGS } from '../assets';
 import './your-industry.scss';
-import { RegistredScreen } from '../registred-screen/registred-screen';
 import TextField from '@mui/material/TextField';
-import { PlanYourBusiness } from '../plan-your-business/planYourBusiness';
 import { SignUpContainer } from '../sign-up-container/sign-up-container';
+import { SellerDetails, SellerDetailsIndustry } from '@zonofi/seller-rtk-store';
 
 interface YourIndustryProps {
   goBack: () => void;
-  setPlanBusiness: (val: boolean) => void;
+  setPlanBusiness: () => void;
   onRegister: () => void;
+  sellerDetails: SellerDetails;
+  onUpdateValue: (key: string, value: string) => void;
+  isRegistering: boolean;
 }
 
 const industry = [
   {
-    id: 'Agricultural',
+    id: SellerDetailsIndustry.AGRICULTURE,
     title: 'Agricultural',
     description: 'Fertilizers, Seeds, Pesticides.',
   },
   {
-    id: 'FMCG',
+    id: SellerDetailsIndustry.FMCG,
     title: 'FMCG',
     description: 'Diary, Food, Home Care.',
   },
   {
-    id: 'Construction',
+    id: SellerDetailsIndustry.CONSTRUCTION,
     title: 'Construction',
     description: 'Iron, Steel, Cement, Paints',
   },
   {
-    id: 'Pipes',
+    id: SellerDetailsIndustry.PIPES,
     title: 'Pipes',
     description: 'Steel, PVC, Coper, CPVC',
   },
   {
-    id: 'Oil',
+    id: SellerDetailsIndustry.OIL,
     title: 'Oil',
     description: 'Packaged Cooking Oil',
   },
   {
-    id: 'Electronic',
+    id: SellerDetailsIndustry.ELECTRONICS,
     title: 'Electronic',
     description: 'Consumer Electrical Goods',
   },
   {
-    id: 'ScentsFragrances',
+    id: SellerDetailsIndustry.SCENTS_AND_FRAGRANCES,
     title: 'Scents & Fragrances',
     description: 'Perfumes',
   },
   {
-    id: 'Other',
+    id: SellerDetailsIndustry.OTHERS,
     title: 'Other',
     description: 'Any Industry',
   },
@@ -61,13 +63,10 @@ export const YourIndustry: React.FC<YourIndustryProps> = ({
   goBack,
   setPlanBusiness,
   onRegister,
+  onUpdateValue,
+  sellerDetails,
+  isRegistering,
 }) => {
-  const [selectedIndustry, setselectedIndustry] = useState('brand');
-
-  const handleContinue = () => {
-    setPlanBusiness(true);
-  };
-
   // const [registred, setRegistred] = useState(false);
 
   // if (registred) {
@@ -88,12 +87,12 @@ export const YourIndustry: React.FC<YourIndustryProps> = ({
               <div
                 key={ind.id}
                 className={`ind_list ${
-                  selectedIndustry === ind.id ? 'active' : ''
+                  sellerDetails?.industry === ind.id ? 'active' : ''
                 }`}
-                onClick={() => setselectedIndustry(ind.id)}
+                onClick={() => onUpdateValue('industry', ind.id)}
               >
                 <span className="radio-icon">
-                  {selectedIndustry === ind.id ? (
+                  {sellerDetails?.industry === ind.id ? (
                     <img src={SVGS.RadioCheckedIcon} width={24} height={24} />
                   ) : (
                     <img src={SVGS.RadioUncheckIcon} width={24} height={24} />
@@ -105,7 +104,7 @@ export const YourIndustry: React.FC<YourIndustryProps> = ({
                 </div>
               </div>
             ))}
-            {selectedIndustry === 'Other' && (
+            {sellerDetails?.industry === SellerDetailsIndustry.OTHERS && (
               <div className="specifyInd">
                 <TextField
                   fullWidth
@@ -143,8 +142,8 @@ export const YourIndustry: React.FC<YourIndustryProps> = ({
               </span>
             }
             onClick={onRegister}
-            // onClick={handleContinue}
             className="sign-up-now-btn"
+            isLoading={isRegistering}
           />
         </div>
       </div>
