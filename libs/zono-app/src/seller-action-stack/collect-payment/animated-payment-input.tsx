@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { forwardRef, useImperativeHandle, useRef } from 'react';
 import {
   View,
   StyleProp,
@@ -32,25 +32,37 @@ interface AnimatedPaymentInputProps {
   inputProps?: TextInputProps;
 }
 
-export const AnimatedPaymentInput: React.FC<AnimatedPaymentInputProps> = ({
-  value,
-  onChangeText,
-  label,
-  labelTextColor = colors['lightTheme'].dimGray,
-  labelTextStyle = globalStyles.ttHovesBold10.fontFamily,
-  containerStyle,
-  disabled = false,
-  borderColor = colors['lightTheme'].dimGray,
-  placeholder,
-  placeholderTextColor = colors['lightTheme'].dimGray,
-  inputProps,
-}) => {
+export const AnimatedPaymentInput = forwardRef<
+  { focus: () => void },
+  AnimatedPaymentInputProps
+>((props, ref) => {
+  const {
+    value,
+    onChangeText,
+    label,
+    labelTextColor = colors['lightTheme'].dimGray,
+    labelTextStyle = globalStyles.ttHovesBold10.fontFamily,
+    containerStyle,
+    disabled = false,
+    borderColor = colors['lightTheme'].dimGray,
+    placeholder,
+    placeholderTextColor = colors['lightTheme'].dimGray,
+    inputProps,
+  } = props;
+
+  const inputRef = useRef<TextInput>(null);
   const animatedShared = useSharedValue(0);
   const [heights, setHeights] = React.useState({
     containerHeight: 0,
     labelHeight: 0,
   });
   const [isFocused, setIsFocused] = React.useState(false);
+
+  useImperativeHandle(ref, () => ({
+    focus: () => {
+      inputRef.current?.focus();
+    },
+  }));
 
   React.useEffect(() => {
     animatedShared.value = withTiming(isFocused || value ? 1 : 0, {
@@ -102,6 +114,7 @@ export const AnimatedPaymentInput: React.FC<AnimatedPaymentInputProps> = ({
       style={containerStyle}
     >
       <TextInput
+        ref={inputRef}
         value={value}
         placeholder={isFocused ? placeholder : ''}
         placeholderTextColor={placeholderTextColor}
@@ -121,6 +134,7 @@ export const AnimatedPaymentInput: React.FC<AnimatedPaymentInputProps> = ({
             borderColor: borderColor,
           },
         ]}
+        blurOnSubmit={false}
         {...inputProps}
       />
 
@@ -143,4 +157,4 @@ export const AnimatedPaymentInput: React.FC<AnimatedPaymentInputProps> = ({
       </Animated.Text>
     </View>
   );
-};
+});
