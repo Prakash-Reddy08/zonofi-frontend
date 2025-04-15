@@ -3,7 +3,6 @@ import { View } from 'react-native';
 import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder';
 import LinearGradient from 'react-native-linear-gradient';
 import {
-  InputKeyboardType,
   PaymentDataState,
   PaymentDetailValue,
   PaymentDetailsState,
@@ -13,7 +12,6 @@ import {
 import {
   AnimatedDatePicker,
   AnimatedPicker,
-  AnimatedTextInput,
   AnimatedTimePicker,
   Text,
 } from '../../common';
@@ -24,6 +22,7 @@ import {
 } from './constants';
 import { colors, globalStyles } from '../../styles';
 import { ACTUAL_HEIGHT, ACTUAL_WIDTH, Strings } from '../../constants';
+import { AnimatedPaymentInput } from './animated-payment-input';
 
 const ShimmerView = createShimmerPlaceholder(LinearGradient);
 
@@ -114,28 +113,14 @@ export const PaymentDetailsSection: React.FC<PaymentDetailsSectionProps> = memo(
             );
           default:
             return (
-              <AnimatedTextInput
+              <AnimatedPaymentInput
                 key={index}
                 value={String(currentValue)}
-                label={` ${item?.label} `}
                 prefix={item?.prefix || undefined}
                 onChangeText={(text) => handleValueChange(item.key, text)}
-                textInputheight={50}
-                containerStyle={[
-                  globalStyles.width100,
-                  globalStyles.height50,
-                  globalStyles.mB24,
-                ]}
-                bordercolor={colors['lightTheme'].dimGray}
-                labeltextColor={colors['lightTheme'].dimGray}
-                labelText={globalStyles.ttHovesMedium15.fontFamily}
-                prefixTextStyle={[
-                  globalStyles.ttHovesMedium16,
-                  { color: colors['lightTheme'].textPrimary },
-                ]}
-                textFontStyle={globalStyles.ttHovesMedium16}
-                keyboardType={item?.keyboardType || InputKeyboardType.EMAIL}
-                autofocus={false}
+                label={` ${item.label} `}
+                containerStyle={[globalStyles.width100, globalStyles.mB24]}
+                labelTextStyle={globalStyles.ttHovesMedium15.fontFamily}
               />
             );
         }

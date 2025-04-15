@@ -134,6 +134,7 @@ export const CollectPaymentScreen: FC<
     collectPaymentModalRef,
     mediaFileState,
     parsePaymentFile,
+    payment_Id: paymentId,
   });
 
   useEffect(() => {
@@ -225,7 +226,7 @@ export const CollectPaymentScreen: FC<
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps={'handled'}
         enableOnAndroid={true}
-        extraScrollHeight={isKeyboardVisible ? 300 : 0}
+        extraScrollHeight={isKeyboardVisible ? 250 : 0}
         enableAutomaticScroll={true}
       >
         {/* Upload Receipt Section */}

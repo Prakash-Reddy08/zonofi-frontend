@@ -108,6 +108,7 @@ export const PaymentDetailsScreen: React.FC<
             customerId: paymentDetailsResponse.data?.inviteId,
           };
 
+          setMoreOptionsOpen(false);
           //@ts-ignore
           navigation.navigate(ZONOAPPROUTES.SELLER_ACTION_STACK, {
             screen: ZONOAPPROUTES.COLLECT_PAYMENT_SCREEN,
@@ -192,7 +193,11 @@ export const PaymentDetailsScreen: React.FC<
           <PaymentFooterDualButton
             leftTitle={Strings.REJECT}
             rightTitle={Strings.ACCEPT_}
-            onLeftPress={onRejectPress}
+            onLeftPress={
+              route?.params?.screen === ZONOAPPROUTES.DAYBOOK_SCREEN
+                ? () => {}
+                : onRejectPress
+            }
             onRightPress={onAcceptPress}
             rightLoader={acceptLoader}
             leftLoader={rejectLoader}

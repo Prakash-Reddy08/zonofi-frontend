@@ -8,6 +8,7 @@ import {
   TextInputProps,
   NativeSyntheticEvent,
   TextInputFocusEventData,
+  Text,
 } from 'react-native';
 import Animated, {
   useSharedValue,
@@ -30,6 +31,8 @@ interface AnimatedPaymentInputProps {
   placeholder?: string;
   placeholderTextColor?: ColorValue;
   inputProps?: TextInputProps;
+  prefix?: string;
+  prefixTextStyle?: StyleProp<ViewStyle>;
 }
 
 export const AnimatedPaymentInput = forwardRef<
@@ -48,6 +51,8 @@ export const AnimatedPaymentInput = forwardRef<
     placeholder,
     placeholderTextColor = colors['lightTheme'].dimGray,
     inputProps,
+    prefix,
+    prefixTextStyle,
   } = props;
 
   const inputRef = useRef<TextInput>(null);
@@ -113,30 +118,48 @@ export const AnimatedPaymentInput = forwardRef<
       }}
       style={containerStyle}
     >
-      <TextInput
-        ref={inputRef}
-        value={value}
-        placeholder={isFocused ? placeholder : ''}
-        placeholderTextColor={placeholderTextColor}
-        onChangeText={onChangeText}
-        editable={!disabled}
-        onFocus={handleFocus}
-        onBlur={handleBlur}
-        style={[
-          globalStyles.ttHovesMedium16,
-          globalStyles.pV0,
-          globalStyles.pH14,
-          globalStyles.borderRd6,
-          globalStyles.borderWidth1,
-          globalStyles.height50,
-          {
-            color: colors['lightTheme'].textPrimary,
-            borderColor: borderColor,
-          },
-        ]}
-        blurOnSubmit={false}
-        {...inputProps}
-      />
+      <View style={[globalStyles.flexRow, globalStyles.alignItemsCenter]}>
+        {prefix && (
+          <Text
+            style={
+              prefixTextStyle || [
+                globalStyles.ttHovesMedium16,
+                globalStyles.posAbsolute,
+                globalStyles.posLeft12,
+                globalStyles.mR8,
+                { color: colors['lightTheme'].textPrimary },
+              ]
+            }
+          >
+            {prefix}
+          </Text>
+        )}
+        <TextInput
+          ref={inputRef}
+          value={value}
+          placeholder={isFocused ? placeholder : ''}
+          placeholderTextColor={placeholderTextColor}
+          onChangeText={onChangeText}
+          editable={!disabled}
+          onFocus={handleFocus}
+          onBlur={handleBlur}
+          style={[
+            globalStyles.ttHovesMedium16,
+            globalStyles.pV0,
+            prefix ? globalStyles.pH26 : globalStyles.pH14,
+            globalStyles.borderRd6,
+            globalStyles.borderWidth1,
+            globalStyles.height50,
+            globalStyles.flex1,
+            {
+              color: colors['lightTheme'].textPrimary,
+              borderColor: borderColor,
+            },
+          ]}
+          blurOnSubmit={false}
+          {...inputProps}
+        />
+      </View>
 
       <Animated.Text
         style={[

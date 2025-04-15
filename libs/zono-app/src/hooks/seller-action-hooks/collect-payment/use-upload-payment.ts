@@ -116,9 +116,13 @@ export const useUploadPayment = ({
 
   const uploadPaymentDocuments = async (payment_Id: string) => {
     let errorOccured = false;
-    console.log('payment_Id-=-=-==-=-=--=<>>>>', payment_Id);
     try {
-      const uploadPromises = mediaState.files.map(async (item, index) => {
+      const filesToUpload = mediaState.files.filter(
+        (file) => !file.path.startsWith('https://')
+      );
+      if (filesToUpload.length === 0) return;
+
+      const uploadPromises = filesToUpload.map(async (item, index) => {
         const response = await uploadDocument({
           workspaceId: workspaceId,
           documentType: 'payment',
@@ -132,7 +136,6 @@ export const useUploadPayment = ({
           item?.path,
           Encoding.BASE_64
         );
-
         if (response?.presignedUrl && fileData) {
           await UploadToS3(response.presignedUrl, {
             uri: fileData,
@@ -141,9 +144,9 @@ export const useUploadPayment = ({
         }
       });
 
-      await Promise.all(uploadPromises);
+      await Promise.allSettled(uploadPromises);
     } catch (error) {
-      if (error) errorOccured = true;
+      errorOccured = true;
     } finally {
       setPaymentState((prev) => ({ ...prev, uploadPaymentLoader: false }));
       if (errorOccured) {
@@ -158,7 +161,7 @@ export const useUploadPayment = ({
           );
         }, 100);
       }
-      errorOccured = false;
+
       navigateToConversation(payment_Id);
     }
   };

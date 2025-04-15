@@ -13,7 +13,14 @@ import {
 } from '../../../types';
 import { Strings } from '../../../constants';
 import { formatTo12Hour } from '../../../helpers';
-import { ErrorVariants, dispatch, showToast } from '@zonofi/seller-rtk-store';
+import {
+  ErrorVariants,
+  dispatch,
+  getWorkspaceId,
+  showToast,
+  useAppSelector,
+  useLazyDeleteDocumentQuery,
+} from '@zonofi/seller-rtk-store';
 import { defaultPaymentDetails } from '../../../seller-action-stack';
 
 interface useCollectPaymentCallabcksProps {
@@ -27,6 +34,7 @@ interface useCollectPaymentCallabcksProps {
   >;
   collectPaymentModalRef: RefObject<CollectPaymentModalRef>;
   mediaFileState: MediaFileState;
+  payment_Id?: string;
 }
 
 export const useCollectPaymentCallabcks = ({
@@ -38,7 +46,11 @@ export const useCollectPaymentCallabcks = ({
   collectPaymentModalRef,
   mediaFileState,
   parsePaymentFile,
+  payment_Id = '',
 }: useCollectPaymentCallabcksProps) => {
+  const workspaceId = useAppSelector(getWorkspaceId);
+  const [deleteFile] = useLazyDeleteDocumentQuery();
+
   const onDismissDateTime = useCallback(() => {
     setPickerState((prev) => ({
       ...prev,
@@ -126,15 +138,29 @@ export const useCollectPaymentCallabcks = ({
     await parsePaymentFile();
   };
 
-  const onConfirmImageDeletion = useCallback(() => {
+  const onConfirmImageDeletion = useCallback(async () => {
     const { selectedFile, isParse } = mediaFileState;
     if (!selectedFile) return;
 
+    // First remove from state
     setMediaState((prevState: MediaState) => ({
       ...prevState,
       files: prevState.files.filter((file) => file.id !== selectedFile.id),
       error: '',
     }));
+
+    if (selectedFile.path.startsWith('https://')) {
+      const fileNameParts = selectedFile.name.split('/');
+      const sequenceNo = fileNameParts[0];
+
+      await deleteFile({
+        workspaceId,
+        documentType: 'payment',
+        subType: 'transactions',
+        entityId: payment_Id,
+        sequenceNo: Number(sequenceNo),
+      });
+    }
 
     if (isParse) {
       setPaymentState((prev) => ({
@@ -167,7 +193,7 @@ export const useCollectPaymentCallabcks = ({
         })
       );
     }, 100);
-  }, [mediaFileState.selectedFile, mediaFileState.isParse]);
+  }, [mediaFileState.selectedFile, mediaFileState.isParse, payment_Id]);
 
   const onSelectMediaPress = useCallback((item: CollectMediaItem) => {
     setMediaFileState((prev: MediaFileState) => ({

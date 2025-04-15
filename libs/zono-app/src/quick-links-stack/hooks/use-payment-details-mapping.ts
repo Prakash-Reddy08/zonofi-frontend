@@ -9,7 +9,7 @@ import {
   paymentTypeFields,
 } from '../../seller-action-stack';
 import { Strings } from '../../constants';
-import { formatToIndianCurrency } from '../../helpers';
+import { formatTo12Hour, formatToIndianCurrency } from '../../helpers';
 
 interface ProcessedPaymentData {
   paymentDetails: MappedPaymentDetailsState;
@@ -23,7 +23,7 @@ interface UsePaymentDetailsDataProps {
 export const usePaymentDetailsData = () => {
   const ProcessedPaymentDataMapping = ({
     paymentData,
-  }: UsePaymentDetailsDataProps) => {
+  }: UsePaymentDetailsDataProps): ProcessedPaymentData => {
     const defaultReturn: ProcessedPaymentData = {
       paymentDetails: {
         mappedPaymentDetails: [],
@@ -55,11 +55,20 @@ export const usePaymentDetailsData = () => {
       ) as Invoice[];
     }
 
-    // Process payment fields
+    // Process payment mode
     const modeKey = Object.keys(PaymentModeType).find(
       (key) => key === paymentData.paymentMode.toUpperCase()
     ) as keyof typeof PaymentModeType;
     const mode = PaymentModeType[modeKey];
+
+    // Extract and format time from paymentDate
+    let paymentTime = 'N/A';
+    if (paymentData.paymentDate) {
+      const timePart = paymentData.paymentDate.split(' ')[1];
+      if (timePart) {
+        paymentTime = formatTo12Hour(timePart);
+      }
+    }
 
     const mappedPaymentDetails = [
       ...defaultPaymentDetails,
@@ -69,9 +78,13 @@ export const usePaymentDetailsData = () => {
         (key) => key.toLowerCase() === field.key.toLowerCase()
       );
 
-      let value = responseKey
-        ? paymentData[responseKey as keyof OfflinePaymentDetails]
-        : 'N/A';
+      // For paymentTime field, use our formatted time value
+      let value =
+        field.key === PaymentFieldKeys.PAYMENT_TIME
+          ? paymentTime
+          : responseKey
+          ? paymentData[responseKey as keyof OfflinePaymentDetails]
+          : 'N/A';
 
       switch (field.key) {
         case PaymentFieldKeys.PAYMENT_MODE:
@@ -82,13 +95,25 @@ export const usePaymentDetailsData = () => {
             String(value)
           )}`;
           break;
-        case PaymentFieldKeys.PAYMENT_DATE:
+        case PaymentFieldKeys.PAYMENT_DATE: {
+          let formattedDate = 'N/A';
           if (value) {
-            const [datePart] = String(value).split(' ');
-            const [year, month, day] = datePart.split('-');
-            value = `${day}/${month}/${year}`;
+            const date = new Date(value);
+            if (!isNaN(date.getTime())) {
+              formattedDate = [
+                String(date.getDate()).padStart(2, '0'),
+                String(date.getMonth() + 1).padStart(2, '0'),
+                date.getFullYear(),
+              ].join('/');
+            } else {
+              const [year, month, day] = String(value).split(/[-/]/);
+              formattedDate =
+                day && month && year ? `${day}/${month}/${year}` : 'N/A';
+            }
           }
+          value = formattedDate;
           break;
+        }
         case PaymentFieldKeys.PAYMENT_TYPE:
           paymentType = String(value);
           break;

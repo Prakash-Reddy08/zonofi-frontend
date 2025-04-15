@@ -47,25 +47,17 @@ export const AnimatedDatePicker: React.FC<AnimatedDatePickerProps> = ({
   borderColor = colors['lightTheme'].textSecondary,
   labelTextStyle = globalStyles.ttHovesBold10.fontFamily,
 }) => {
-  const animatedShared = useSharedValue(0);
-
+  const animatedShared = useSharedValue(dateValue || visible ? 1 : 0);
   const [heights, setHeights] = React.useState({
     containerHeight: 0,
     labelHeight: 0,
   });
 
   React.useEffect(() => {
-    if (visible || dateValue) {
-      animatedShared.value = withTiming(1, {
-        duration: 250,
-        easing: Easing.linear,
-      });
-    } else {
-      animatedShared.value = withTiming(0, {
-        duration: 250,
-        easing: Easing.linear,
-      });
-    }
+    animatedShared.value = withTiming(visible || dateValue ? 1 : 0, {
+      duration: 250,
+      easing: Easing.linear,
+    });
   }, [visible, dateValue]);
 
   const animatedStyle = useAnimatedStyle(() => {
@@ -80,6 +72,12 @@ export const AnimatedDatePicker: React.FC<AnimatedDatePickerProps> = ({
     };
   });
 
+  const handlePress = () => {
+    if (!disabled) {
+      onDatePress();
+    }
+  };
+
   return (
     <>
       <View
@@ -90,6 +88,7 @@ export const AnimatedDatePicker: React.FC<AnimatedDatePickerProps> = ({
           });
         }}
         style={containerStyle}
+        collapsable={false}
       >
         <TouchableOpacity
           activeOpacity={0.7}
@@ -99,12 +98,11 @@ export const AnimatedDatePicker: React.FC<AnimatedDatePickerProps> = ({
             globalStyles.pH12,
             globalStyles.borderRd8,
             globalStyles.borderWidth1,
-            {
-              borderColor: borderColor,
-            },
+            { borderColor },
           ]}
-          onPress={onDatePress}
+          onPress={handlePress}
           disabled={disabled}
+          hitSlop={globalStyles.hitSlopStyle}
         >
           <Text
             style={[
