@@ -19,14 +19,14 @@ import {
   ButtonURLSubTypeDisplayText,
 } from '@zonofi/seller-rtk-store';
 import { ZoInputText, ZoSelect } from '@zonofi/zo-components';
-import { SHARED_SVGS } from '../assets';
 import { HeaderComponentWithMarkdown } from './component/HeaderComoponentWithMarkdown';
 import { FooterComponentWithMarkdown } from './component/FooterComponentWithMarkdown';
 import { FileUploadOutput } from '@zonofi/common';
 import { ButtonsComponentWithMarkdown } from './component/ButtonsComponentWithMarkdown';
-import { Toast } from '../toast';
-import { ToastType } from '../types';
+// import { Toast } from '../toast';
+// import { ToastType } from '../types';
 import { onChange } from 'react-toastify/dist/core/store';
+import { SHARED_SVGS, Toast, ToastType } from '@zonofi/shared';
 
 export interface ToastMsgTemplateForm {
   toast: boolean;

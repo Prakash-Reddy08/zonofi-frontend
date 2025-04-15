@@ -12,7 +12,8 @@ import {
 import { SHARED_SVGS } from '../../assets';
 import { ZoInputText } from '@zonofi/zo-components';
 import Highlighter from 'react-highlight-words';
-import { highlight, useOuterClick } from '../../helpers';
+import { useOuterClick } from '@zonofi/shared'; 
+
 
 // Sample variable options - you can replace this with your actual data
 const variableOptions = [

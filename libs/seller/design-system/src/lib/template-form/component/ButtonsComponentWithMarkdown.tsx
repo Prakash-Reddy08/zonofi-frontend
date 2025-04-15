@@ -9,8 +9,6 @@ import {
   ComponentTypeEnum,
   Languages,
 } from '@zonofi/seller-rtk-store';
-import { SHARED_SVGS } from '../../assets';
-import { ZoButton, ZoInputText } from '@zonofi/zo-components';
 import { DraggableButtonList } from './customDraggableList';
 
 export const ButtonsComponentWithMarkdown: React.FC<{
