@@ -129,6 +129,7 @@ export const PaymentDetails: React.FC<PaymentDetailsProps> = ({
               <ZoDateTimePicker
                 label=""
                 title="Date and Time"
+                isRequired={true}
                 onChange={(e) => onUpdateValue('paymentDate', e)}
                 value={formData?.paymentDate}
                 placeholder=""
