@@ -243,8 +243,10 @@ import CFAsBlack from './cfas_black.svg';
 import BankIcon from './bank_icon.svg';
 import CrashError from './crash_error.svg';
 import Add from './Add.svg'
+import Location from './Location.svg'
 
 export const SVGS = {
+  Location,
   Add,
   CrashError,
   BankIcon,

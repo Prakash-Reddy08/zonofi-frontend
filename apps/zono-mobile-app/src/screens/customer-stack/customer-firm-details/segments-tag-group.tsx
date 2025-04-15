@@ -1,15 +1,14 @@
 import { colors, globalStyles, SVGS } from '@zonofi/zono-app';
 import { View, Text, StyleSheet } from 'react-native';
+import { ChannelItem, TagGroup } from './segments-screen';
 
-type RenderItemProps = {
-  title: string;
-  data: string[];
+type TagGroupCardProps = {
+  title: String;
+  data: ChannelItem[]
 };
 
-export const SegmentsTagGroup: React.FC<RenderItemProps> = ({
-  title,
-  data,
-}) => {
+
+export const SegmentsTagGroup: React.FC<TagGroupCardProps> = ({ title, data }) => {
   return (
     <View
       style={[
@@ -47,7 +46,7 @@ export const SegmentsTagGroup: React.FC<RenderItemProps> = ({
       <View
         style={[globalStyles.flexRow, globalStyles.flexWrap, globalStyles.gap8]}
       >
-        {data.map((tag, index) => (
+        {data.map((item, index) => (
           <View
             key={index}
             style={[
@@ -66,7 +65,7 @@ export const SegmentsTagGroup: React.FC<RenderItemProps> = ({
                 globalStyles.ttHovesRegular14,
               ]}
             >
-              {tag}
+              {item.channelName}
             </Text>
           </View>
         ))}
