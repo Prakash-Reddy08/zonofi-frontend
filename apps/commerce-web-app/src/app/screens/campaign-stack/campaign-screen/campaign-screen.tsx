@@ -377,15 +377,15 @@ export const CampaignScreen: React.FC<{}> = () => {
         </div>
       </div>
 
-      <CreateCampaignDrawer
-        open={openDrawer}
+      {/* <CreateCampaignDrawer
+        open={false}
         onClose={() => {
           setOpenDrawer(false);
           getAllCampaignList();
         }}
         actionType={actionType}
         setActionType={setActionType}
-      />
+      /> */}
       <SuccessModal
         open={successModal}
         onClose={() => {

@@ -127,10 +127,7 @@ export const CampaignDetail = () => {
     }, 1500);
   };
 
-  const actionToastData = useAppSelector(getActionToastData);
-
-
-  console.log('actionToastData', actionToastData)
+  const actionToastData = useAppSelector(getActionToastData)
 
   React.useEffect(() => {
     dispatch(clearAppliedFilter());
@@ -427,22 +424,25 @@ export const CampaignDetail = () => {
         />
       )}
 
-      <CreateCampaignDrawer
-        open={openCampaignDrawer}
-        onClose={() => {
-          productsdata?.getProductList();
-          customersData?.getCustomerList();
-          setOpenCampaignDrawer(false);
-          getCampaignDetails();
-        }}
-        customerRefresh={() => customersData?.getCustomerList()}
-        productRefresh={() => productsdata?.getProductList()}
-        actionType={actionType}
-        setRecentAddedCustomerIds={setRecentAddedCustomerIds}
-        setRecentAddedProductIds={setRecentAddedProductIds}
-        setIsDetailsUpdated={setIsDetailsUpdated}
-        setIsScheduled={setIsScheduled}
-      />
+      {openCampaignDrawer && (
+        <CreateCampaignDrawer
+          open={openCampaignDrawer}
+          onClose={() => {
+            productsdata?.getProductList();
+            customersData?.getCustomerList();
+            setOpenCampaignDrawer(false);
+            getCampaignDetails();
+          }}
+          customerRefresh={() => customersData?.getCustomerList()}
+          productRefresh={() => productsdata?.getProductList()}
+          actionType={actionType}
+          setRecentAddedCustomerIds={setRecentAddedCustomerIds}
+          setRecentAddedProductIds={setRecentAddedProductIds}
+          setIsDetailsUpdated={setIsDetailsUpdated}
+          setIsScheduled={setIsScheduled}
+        />
+      )}
+
       <WarningModal
         open={warningModal?.open}
         onClose={() => setWarningModal({ ...warningModal, open: false })}
