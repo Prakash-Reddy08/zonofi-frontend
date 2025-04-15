@@ -18,7 +18,8 @@ export const usePaymentInvoiceView = (
   dateRange?: DateRangeInString,
   screen: string = '',
   onTotalInvoicesUpdate: (total: number) => void = () => {},
-  filterPending?: boolean
+  filterPending?: boolean,
+  customer_Id?: string
 ) => {
   const [refreshing, setRefreshing] = useState(false);
   const [loading, setLoading] = useState(true);
@@ -40,7 +41,7 @@ export const usePaymentInvoiceView = (
       pageSize: 20,
       sortBy: screen === 'payment' ? 'createdDate' : 'dueDate',
       sortDirection: screen === 'payment' ? 'DESC' : 'ASC',
-      inviteId: channel?.customerId,
+      inviteId: customer_Id ? customer_Id : channel?.customerId,
       ...(screen === 'payment' && {
         endDate: moment(dateRange?.endDate).format('YYYY-MM-DD'),
         startDate: moment(dateRange?.startDate).format('YYYY-MM-DD'),
@@ -64,7 +65,7 @@ export const usePaymentInvoiceView = (
       if (searchKey && searchKey?.length > 2) {
         fetchInvoice({
           workspaceId: selectedPrincipal?.principalWorkspaceId || workspaceId,
-          inviteId: channel?.customerId,
+          inviteId: customer_Id ? customer_Id : channel?.customerId,
           searchKey,
         }).finally(() => {
           setLoading(false);

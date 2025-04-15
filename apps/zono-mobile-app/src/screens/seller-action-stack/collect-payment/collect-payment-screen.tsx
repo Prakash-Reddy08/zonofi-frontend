@@ -177,6 +177,7 @@ export const CollectPaymentScreen: FC<
     navigation.navigate(ZONOAPPROUTES.PENDING_INVOICES_SCREEN, {
       isEdit: isEditMode,
       paymentId: paymentId,
+      customerId: customerId,
     });
   };
 

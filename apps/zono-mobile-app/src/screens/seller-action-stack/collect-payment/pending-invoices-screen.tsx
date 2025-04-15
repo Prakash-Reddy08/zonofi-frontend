@@ -26,7 +26,7 @@ import { isEmpty } from 'lodash';
 export const PendingInvoicesScreen: FC<
   SellerActionStackNavProps<'PendingInvoicesScreen'>
 > = ({ navigation, route }) => {
-  const { isEdit, paymentId } = route?.params || {};
+  const { isEdit, paymentId, customerId } = route?.params || {};
   const channel = getCurrentChannel(store.getState()) as ChannelDetails;
   const { channelName } = channel || {};
   const allSelectedPendingInvoices = useAppSelector(getAllSelectedItems);
@@ -75,6 +75,7 @@ export const PendingInvoicesScreen: FC<
         shimmerHeight={ACTUAL_HEIGHT * 0.2}
         shimmerWidth={ACTUAL_WIDTH * 0.9}
         filterPending
+        customer_Id={customerId}
       />
 
       <View

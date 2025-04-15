@@ -668,7 +668,11 @@ export type SellerActionStackParamList = {
     customerId: string;
     invoiceIds: string[];
   };
-  PendingInvoicesScreen: { isEdit?: boolean; paymentId?: string };
+  PendingInvoicesScreen: {
+    isEdit?: boolean;
+    paymentId?: string;
+    customerId?: string;
+  };
 };
 
 /**
