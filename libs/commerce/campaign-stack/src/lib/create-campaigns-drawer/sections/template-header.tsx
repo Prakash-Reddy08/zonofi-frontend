@@ -40,6 +40,7 @@ export const TemplateHeader: React.FC<TemplateHeaderProps> = ({
       className="campaign-template-header"
       style={{ background: isTemplatesLoading ? '#fff' : 'transparent' }}
     >
+      <GetString text="Template Library" fontStyle="bold" fontSize="14px" />
       <div className="campaign-template-header-right">
         {templates?.map((template) => (
           <div
@@ -55,8 +56,6 @@ export const TemplateHeader: React.FC<TemplateHeaderProps> = ({
             {template}
           </div>
         ))}
-      </div>
-      <div className="campaign-template-header-right">
         <div>
           <div style={{ cursor: 'pointer' }}>
             <CustomPopUp
@@ -73,7 +72,7 @@ export const TemplateHeader: React.FC<TemplateHeaderProps> = ({
                         ?.text ?? 'Language'
                     }
                     fontSize="12px"
-                    style={{ ...globalStyles.mB3 }}
+                    style={{...globalStyles.mB3}}
                   />
                   <img
                     src={
@@ -81,7 +80,7 @@ export const TemplateHeader: React.FC<TemplateHeaderProps> = ({
                         ? SHARED_SVGS.ArrowDown
                         : SHARED_SVGS.ArrowUp
                     }
-                    style={{ height: 14 }}
+                    style={{height: 14}}
                   />
                 </div>
               }
@@ -101,12 +100,13 @@ export const TemplateHeader: React.FC<TemplateHeaderProps> = ({
                   {languageList?.map((x) => (
                     <div
                       className="campaign-template-laguage-dropdown"
-                      onClick={() => {
+                      onClick={() => { 
                         if (x?.id === selectedLanguage) {
                           setSelectedLanguage('');
                         } else {
                           setSelectedLanguage(x?.id);
                         }
+
                       }}
                     >
                       <img src={SHARED_SVGS.languageIcon} />
@@ -116,9 +116,7 @@ export const TemplateHeader: React.FC<TemplateHeaderProps> = ({
                           src={SHARED_SVGS.RightBlue}
                           style={{ height: 20, width: 20 }}
                         />
-                      ) : (
-                        <div style={{ width: 20 }} />
-                      )}
+                      ) : <div style={{width: 20}} />}
                     </div>
                   ))}
                 </div>

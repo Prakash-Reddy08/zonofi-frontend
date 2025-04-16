@@ -1,6 +1,5 @@
 import React from 'react';
 import {
-  CFA_COMMERCE_APP_ROUTES,
   CustomSvg,
   globalStyles,
   ScreenStepper,
@@ -11,8 +10,6 @@ import { GetStatus, GetString } from '@zonofi/zo-components';
 import { CampaignActionType, PublishStatus } from '@zonofi/seller-rtk-store';
 import { fileData } from '../hooks/useCustomerUpload';
 import _ from 'lodash';
-import { useNavigate } from 'react-router-dom';
-import { Z_PNGS, Z_SVGS } from '@zonofi/seller-design-system';
 
 interface CampaignHeaderProps {
   steps?: string[];
@@ -43,7 +40,6 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
   setWarningModal,
   isFileParsed,
 }) => {
-  const navigate = useNavigate();
   const getColor = (status: PublishStatus) => {
     if (status === PublishStatus.NOT_PUBLISHED) {
       return {
@@ -57,34 +53,29 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
 
   const renderColseIcon = () => (
     <div className="create-campaign-drawer-header-coin-close-btn">
-      <button
-        type="button"
-        disabled={true}
-        className="create-campaign-drawer-header-coin-close-btn-container"
-      >
-        <span>Next</span>
-        <img src={Z_SVGS?.arrowRight} alt="arrowRight" />
-      </button>
+      <SHARED_SVGS.CloseCross
+        onClick={() => onClose()}
+        style={{
+          cursor: 'pointer',
+        }}
+      />
     </div>
   );
   return (
     <div className="create-campaign-drawer-header">
-      {actionType === CampaignActionType.CREATE_CAMPAIGN ||
-      actionType === CampaignActionType.TEMPLATE_VIEW ? (
+      {actionType === CampaignActionType.CREATE_CAMPAIGN ? (
         <>
           <div className="create-campaign-drawer-header-back-icon-header">
             <img
               alt="right"
-              src={Z_SVGS.closeCrossIcon}
+              src={SHARED_SVGS.LeftArrowIcon}
               style={{
                 cursor: 'pointer',
               }}
-              width={'20px'}
-              height={'20px'}
+              width={'24px'}
+              height={'24px'}
               onClick={() => {
-                if (currentStep === 'Template') {
-                  navigate(CFA_COMMERCE_APP_ROUTES.CAMPAIGN_LIST);
-                } else if (currentStep !== 'Details') {
+                if (currentStep !== 'Details') {
                   onClick && onClick();
                 } else {
                   setActionType &&
@@ -110,9 +101,9 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
             text={
               actionType === CampaignActionType.UPLOAD_CUSTOMER
                 ? 'Upload from File'
-                : // : actionType === CampaignActionType.TEMPLATE_VIEW
-                // ? 'Create Campaign'
-                actionType === CampaignActionType.CAMPAIGN_EDIT
+                : actionType === CampaignActionType.TEMPLATE_VIEW
+                ? 'Create Campaign'
+                : actionType === CampaignActionType.CAMPAIGN_EDIT
                 ? 'Edit Campaign'
                 : actionType === CampaignActionType.CUSTOMER_EDIT
                 ? 'Edit Customer'
@@ -122,7 +113,7 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
             fontStyle="semibold"
             style={{ marginRight: 4 }}
           />
-          {status && (
+          {status && !(actionType === CampaignActionType.TEMPLATE_VIEW) && (
             <GetStatus
               text={status}
               bgColor={getColor(status).bgColor}
