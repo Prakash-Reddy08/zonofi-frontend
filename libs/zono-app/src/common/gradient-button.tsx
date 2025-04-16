@@ -1,6 +1,5 @@
 import React from 'react';
 import {
-  ActivityIndicator,
   StyleProp,
   ViewStyle,
   TextStyle,
@@ -12,6 +11,7 @@ import { colors, globalStyles } from '../styles';
 import { Text } from './text';
 import { TouchableEvent } from './touchable-event';
 import { TrackEventType } from '@zonofi/seller-rtk-store';
+import { ActivityIndicator } from 'react-native-paper';
 
 interface GradientButtonProps {
   onPress: () => void;
@@ -67,8 +67,8 @@ export const GradientButton: React.FC<GradientButtonProps> = ({
         {isLoading ? (
           <ActivityIndicator
             size={loaderSize}
-            color={loaderColor}
             style={loaderStyle}
+            theme={{ colors: { primary: colors['lightTheme'].white } }}
           />
         ) : (
           <View style={[globalStyles.flexRowAlCenter]}>
