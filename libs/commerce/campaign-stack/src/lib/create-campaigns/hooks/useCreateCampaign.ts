@@ -19,7 +19,7 @@ import {
   CampaignCustomer,
 } from '@zonofi/seller-rtk-store';
 import React, { useEffect, useState } from 'react';
-import { CampaignDataProps } from '../CreateCampaignsDrawer';
+import { CampaignDataProps } from '../CreateCampaigns';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import _ from 'lodash';
 import { Strings, getDocumentAsync, getFileSize } from '@zonofi/shared';
@@ -31,7 +31,6 @@ const steps = ['Template', 'Details', 'Products', 'Customers', 'Preview'];
 interface CreateCampaignProps {
   actionType: CampaignActionType;
   onClose: () => void;
-  open: boolean;
   setRecentAddedCustomerIds?: (ids: string[]) => void;
   setRecentAddedProductIds?: (ids: string[]) => void;
   setIsDetailsUpdated?: React.Dispatch<React.SetStateAction<boolean>>;
@@ -44,6 +43,7 @@ export interface fileData {
   uri: string;
   type: string;
   data: any;
+  fileName?: string;
 }
 
 const campaignInitialState: CampaignDataProps = {
@@ -89,7 +89,6 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
   const {
     onClose,
     actionType,
-    open,
     setRecentAddedCustomerIds,
     setRecentAddedProductIds,
     setIsDetailsUpdated,
@@ -245,7 +244,9 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
   }, [uploadedFileDetails]);
 
   useEffect(() => {
-    if (actionType === CampaignActionType.CREATE_CAMPAIGN) {
+    if (actionType === CampaignActionType.TEMPLATE_VIEW) {
+      setCurrentStep(steps[0]);
+    } else if (actionType === CampaignActionType.CREATE_CAMPAIGN) {
       setCurrentStep(steps[1]);
     } else if (actionType === CampaignActionType.CAMPAIGN_EDIT) {
       getCampaignDetails();
@@ -256,10 +257,8 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
     } else if (actionType === CampaignActionType.PRODUCT_EDIT) {
       setCurrentStep(steps[2]);
       getProductList();
-    } else if (actionType === CampaignActionType.TEMPLATE_VIEW) {
-      setCurrentStep(steps[0]);
     }
-  }, [actionType, open]);
+  }, [actionType]);
 
   useEffect(() => {
     if (
@@ -290,12 +289,15 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
         (x) => x?.type === 'BODY'
       );
 
+
+
       const headerBody = campaign?.components?.find(
         (x) => x?.type === 'HEADER'
       );
 
-      const footerText =
-        campaign?.components?.find((x) => x?.type === 'FOOTER')?.text ?? '';
+      const footerText = campaign?.components?.find(
+        (x) => x?.type === 'FOOTER'
+      )?.text ?? '';
       const isfooterIncludes =
         !_.isUndefined(footerText) && !_.isEmpty(footerText);
 
@@ -303,12 +305,13 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
         campaign?.components
           ?.find((x) => x?.type === 'BUTTONS')
           ?.buttons?.map((x) => x?.text) ?? [];
-
-      const headerDetails = {
-        campaignHeaderFormat: headerBody?.format ?? '',
-        headerText: headerBody?.text ?? '',
-        dataUrl: headerBody?.example?.header_handle?.[0] ?? '',
-      };
+     
+     const headerDetails = {
+            campaignHeaderFormat: headerBody?.format ?? '',
+            headerText: headerBody?.text ?? '',
+            dataUrl: headerBody?.example?.header_handle?.[0] ?? '',
+      };          
+      
 
       const carouselBody = campaign?.components?.find(
         (x) => x?.type === 'CAROUSEL'
@@ -341,26 +344,26 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
           };
         }) ?? [];
 
-      const messages = campaignBody?.example?.body_text?.[0]
-        ? campaignBody?.example?.body_text?.[0]?.map((value, index) => ({
-            id: Object.values(CampaignMessage)?.includes(
-              value?.replace('{{', '')?.replace('}}', '') as CampaignMessage
-            )
-              ? value?.replace('{{', '')?.replace('}}', '')
-              : CampaignMessage.CUSTOM_MESSAGE,
-            value: Object.values(CampaignMessage)?.includes(
-              value?.replace('{{', '')?.replace('}}', '') as CampaignMessage
-            )
-              ? value?.replace('{{', '')?.replace('}}', '')
-              : '',
-            msgId: Object.values(CampaignMessage)?.includes(
-              value?.replace('{{', '')?.replace('}}', '') as CampaignMessage
-            )
-              ? value?.replace('{{', '')?.replace('}}', '')
-              : `customTemplate${index}`,
-            isActive: false,
-          }))
-        : [];
+        const messages = campaignBody?.example?.body_text?.[0]
+          ? campaignBody?.example?.body_text?.[0]?.map((value, index) => ({
+              id: Object.values(CampaignMessage)?.includes(
+                value?.replace('{{', '')?.replace('}}', '') as CampaignMessage
+              )
+                ? value?.replace('{{', '')?.replace('}}', '')
+                : CampaignMessage.CUSTOM_MESSAGE,
+              value: Object.values(CampaignMessage)?.includes(
+                value?.replace('{{', '')?.replace('}}', '') as CampaignMessage
+              )
+                ? value?.replace('{{', '')?.replace('}}', '')
+                : '',
+              msgId: Object.values(CampaignMessage)?.includes(
+                value?.replace('{{', '')?.replace('}}', '') as CampaignMessage
+              )
+                ? value?.replace('{{', '')?.replace('}}', '')
+                :`customTemplate${index}`,
+              isActive: false,
+            }))
+          : [];
 
       let dateError = '';
       const start = !_.isEmpty(data_?.startDate)

@@ -4,7 +4,7 @@ import { CampaignDetailHeader } from './section/header';
 import { CampaignInformation } from './views/campaign-details-info';
 
 import { useCampaignDetail } from './hooks/useCampaignDetail';
-import { CreateCampaignDrawer } from '../create-campaigns-drawer/CreateCampaignsDrawer';
+import { CreateCampaign } from '../create-campaigns/CreateCampaigns';
 import {
   CampaignActionType,
   PublishStatus,
@@ -127,7 +127,8 @@ export const CampaignDetail = () => {
     }, 1500);
   };
 
-  const actionToastData = useAppSelector(getActionToastData)
+  const actionToastData = useAppSelector(getActionToastData);
+
 
   console.log('actionToastData', actionToastData)
 
@@ -425,10 +426,8 @@ export const CampaignDetail = () => {
           }
         />
       )}
-
       {openCampaignDrawer && (
-        <CreateCampaignDrawer
-          open={openCampaignDrawer}
+        <CreateCampaign
           onClose={() => {
             productsdata?.getProductList();
             customersData?.getCustomerList();

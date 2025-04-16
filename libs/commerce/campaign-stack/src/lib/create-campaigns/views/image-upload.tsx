@@ -1,7 +1,7 @@
 import React from 'react';
 import { colors, SHARED_SVGS } from '@zonofi/shared';
 import { GetString } from '@zonofi/zo-components';
-import { CampaignDataProps } from '../CreateCampaignsDrawer';
+import { CampaignDataProps } from '../CreateCampaigns';
 import _ from 'lodash';
 
 interface ImageUploadPros {

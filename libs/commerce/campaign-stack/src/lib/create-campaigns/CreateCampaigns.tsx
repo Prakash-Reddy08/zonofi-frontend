@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { CampaignHeader } from './sections/header';
 import { Campaign } from './sections/campaign';
 import { CampaignFooter } from './sections/footer';
-import './create-campaign-drawer.scss';
+import './create-campaign.scss';
 import { DrawerWrapperNew, GetString } from '@zonofi/zo-components';
 import { useCreateCampaign } from './hooks/useCreateCampaign';
 import {
@@ -28,8 +28,7 @@ import { ImageUploadModalContent } from './views';
 import { Templates } from './views/templates';
 import { CampaignCustomerUploadDrawer } from './views/campaign-customers-upload-drawer';
 
-interface CreateCampaignDrawerProps {
-  open: boolean;
+interface CreateCampaignProps {
   onClose: () => void;
   actionType: CampaignActionType;
   setRecentAddedCustomerIds?: (ids: string[]) => void;
@@ -86,8 +85,7 @@ export interface CampaignDataProps {
   dateError: string;
 }
 
-export const CreateCampaignDrawer: React.FC<CreateCampaignDrawerProps> = ({
-  open,
+export const CreateCampaign: React.FC<CreateCampaignProps> = ({
   onClose,
   actionType,
   setRecentAddedCustomerIds,
@@ -137,7 +135,6 @@ export const CreateCampaignDrawer: React.FC<CreateCampaignDrawerProps> = ({
   } = useCreateCampaign({
     onClose,
     actionType,
-    open,
     setRecentAddedCustomerIds,
     setRecentAddedProductIds,
     setIsDetailsUpdated,
@@ -146,95 +143,97 @@ export const CreateCampaignDrawer: React.FC<CreateCampaignDrawerProps> = ({
     productRefresh,
   });
 
-  const campaignContainerJsx = (
-    <div
-      className={`create-campaign-drawer ${
-        actionType === CampaignActionType.CAMPAIGN_EDIT
-          ? 'campaign-edit'
-          : 'campaign-create'
-      }`}
-    >
-      <CampaignHeader
-        onClose={() => {
-          if (
-            actionType === CampaignActionType.CAMPAIGN_EDIT ||
-            actionType === CampaignActionType.PRODUCT_EDIT
-          ) {
-            onCloseActionDrawer();
+  return (
+    <>
+      <div className="create-campaign">
+        <CampaignHeader
+          onClose={() => {
+            setWarningModal(true);
+          }}
+          currentStep={currentStep}
+          steps={steps}
+          actionType={actionType}
+          onClick={() => {
             dispatch(updateSearchKey(''));
             dispatch(updateSearchActive(false));
-            setActionType && setActionType(CampaignActionType?.TEMPLATE_VIEW);
-          } else {
-            setWarningModal(true);
-          }
-        }}
-        currentStep={currentStep}
-        steps={steps}
-        actionType={actionType}
-        onClick={() => {
-          dispatch(updateSearchKey(''));
-          dispatch(updateSearchActive(false));
-          setCurrentStep(steps[steps.indexOf(currentStep) - 1]);
-        }}
-        setActionType={setActionType}
-        status={campaignData.status}
-      />
-      {actionType === CampaignActionType.TEMPLATE_VIEW ? (
-        <Templates
-          setSelectedTemplate_={setSelectedTemplate}
-          goBack={() => {
-            setActionType && setActionType(CampaignActionType.CREATE_CAMPAIGN);
-            setFileData({
-              uri: '',
-              type: '',
-              data: '',
-            });
-            setFileUploaded(false);
+            setCurrentStep(steps[steps.indexOf(currentStep) - 1]);
           }}
+          setActionType={setActionType}
+          status={campaignData.status}
+          campaignData={campaignData}
+          error={error}
+          fileData={fileData}
+          onButtonClick={() => {
+            dispatch(updateSearchKey(''));
+            dispatch(updateSearchActive(false));
+            setCurrentStep(steps[steps.indexOf(currentStep) + 1]);
+          }}
+          onCloseDrawer={onCloseActionDrawer}
+          onClickPublish={async (publishedNow: boolean) => {
+            await onClickPublish(publishedNow);
+            if (currentStep === 'Preview') {
+              onCloseActionDrawer();
+              setActionType &&
+                setActionType(CampaignActionType?.TEMPLATE_VIEW);
+              dispatch(updateSearchActive(false));
+              dispatch(updateSearchKey(''));
+            }
+          }}
+          onChange={onChange}
         />
-      ) : (
-        <>
-          <div className="create-campaign-drawer-conatiner-details">
-            <span>Campaign Details</span>
-          </div>
-          <Campaign
-            currentStep={currentStep ?? ''}
-            campaignData={campaignData}
-            onChange={onChange}
-            fileUploaded={fileUploaded}
-            fileData={fileData}
-            setFileData={setFileData}
-            openUploadModal={openUploadModal}
-            openFileSelector={openFileSelector}
-            uploadedFileDetails={uploadedFileDetails}
-            openCustomerUploadDrawer={openCustomerUploadDrawer}
-            cancelUpload={cancelUpload}
-            fileSize={fileSize}
-            error={error}
-            actionType={actionType}
-            setOpenCustomerUploadDrawer={setOpenCustomerUploadDrawer}
-            setOpenCustomersDrawer={setOpenCustomersDrawer}
-            openCustomersDrawer={openCustomersDrawer}
-            addCustomerSuccess={() => {
-              setRecentAddedCustomerIds &&
-                setRecentAddedCustomerIds(campaignData?.customersIds ?? []);
-              setRecentAddedProductIds && setRecentAddedProductIds([]);
-              setIsDetailsUpdated && setIsDetailsUpdated(false);
-              const actionToastContentData = actionToastContent({
-                actionPerformed: 'updated',
-                entity: 'customers',
+        {actionType === CampaignActionType.TEMPLATE_VIEW ? (
+          <Templates
+            setSelectedTemplate_={setSelectedTemplate}
+            goBack={() => {
+              setActionType &&
+                setActionType(CampaignActionType.CREATE_CAMPAIGN);
+              setFileData({
+                uri: '',
+                type: '',
+                data: '',
               });
-              dispatch(
-                updateActionToastData({
-                  visibility: true,
-                  title: actionToastContentData.title,
-                  description: actionToastContentData.description,
-                  type: MultiToastType.SUCCESS,
-                })
-              );
+              setFileUploaded(false);
             }}
           />
-          {actionType !== CampaignActionType?.CUSTOMER_EDIT ? (
+        ) : (
+          <>
+            <Campaign
+              currentStep={currentStep ?? ''}
+              campaignData={campaignData}
+              onChange={onChange}
+              fileUploaded={fileUploaded}
+              fileData={fileData}
+              setFileData={setFileData}
+              openUploadModal={openUploadModal}
+              openFileSelector={openFileSelector}
+              uploadedFileDetails={uploadedFileDetails}
+              openCustomerUploadDrawer={openCustomerUploadDrawer}
+              cancelUpload={cancelUpload}
+              fileSize={fileSize}
+              error={error}
+              actionType={actionType}
+              setOpenCustomerUploadDrawer={setOpenCustomerUploadDrawer}
+              setOpenCustomersDrawer={setOpenCustomersDrawer}
+              openCustomersDrawer={openCustomersDrawer}
+              addCustomerSuccess={() => {
+                setRecentAddedCustomerIds &&
+                  setRecentAddedCustomerIds(campaignData?.customersIds ?? []);
+                setRecentAddedProductIds && setRecentAddedProductIds([]);
+                setIsDetailsUpdated && setIsDetailsUpdated(false);
+                const actionToastContentData = actionToastContent({
+                  actionPerformed: 'updated',
+                  entity: 'customers',
+                });
+                dispatch(
+                  updateActionToastData({
+                    visibility: true,
+                    title: actionToastContentData.title,
+                    description: actionToastContentData.description,
+                    type: MultiToastType.SUCCESS,
+                  })
+                );
+              }}
+            />
             <CampaignFooter
               campaignData={campaignData}
               actionType={actionType}
@@ -260,26 +259,10 @@ export const CreateCampaignDrawer: React.FC<CreateCampaignDrawerProps> = ({
               onChange={onChange}
               setCampaignData={setCampaignData}
             />
-          ) : null}
-        </>
-      )}
-    </div>
-  );
+          </>
+        )}
+      </div>
 
-  return (
-    <>
-      {actionType === CampaignActionType.CAMPAIGN_EDIT ? (
-        <DrawerWrapperNew
-          width="auto"
-          open={open}
-          onClose={() => setWarningModal(true)}
-          variant="default"
-        >
-          {campaignContainerJsx}
-        </DrawerWrapperNew>
-      ) : (
-        campaignContainerJsx
-      )}
       <Modal
         open={openUploadModal}
         onClickClose={() => {

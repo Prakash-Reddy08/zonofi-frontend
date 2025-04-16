@@ -19,7 +19,7 @@ import {
 } from '@zonofi/shared';
 import { checkIsValidFile } from '@zonofi/common';
 import { useReactTableCell } from '@zonofi/seller-utilities';
-import { CampaignDataProps } from '../CreateCampaignsDrawer';
+import { CampaignDataProps } from '../CreateCampaigns';
 import _ from 'lodash';
 import { useSearchParams } from 'react-router-dom';
 
@@ -33,7 +33,7 @@ export interface fileData {
   uri: string;
   type: string;
   data: any;
-  fileName: string;
+  fileName?: string;
 }
 
 export const useCustomersUpload = (props: CustomersUploadHookProps) => {
