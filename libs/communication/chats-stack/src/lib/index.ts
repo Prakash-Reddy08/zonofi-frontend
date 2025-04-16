@@ -6,5 +6,4 @@ export * from './chat-action-drawer';
 // export * from './campaigns';
 export * from './assets';
 export * from './data-hooks';
-export * from './chat-mobile-layout/chat-mobile-layout';
 export * from './opt-in-modal/opt-in-modal';
