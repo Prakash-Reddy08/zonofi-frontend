@@ -8,22 +8,17 @@ import {
   useUploadWorkspaceDocumentsMutation,
   TemplateCategory,
 } from '@zonofi/seller-rtk-store';
-import { SHARED_SVGS } from '../../assets';
+
 import { ZoInputText } from '@zonofi/zo-components';
 import { RowRadioButtonsGroup } from './header-format-radio-buttons';
 import { UploadToS3, FileUploadOutput, Media } from '@zonofi/common';
-import {
-  getDocumentAsync,
-  getFileInfo,
-  getFileType,
-  ResizeImages,
-} from '../../helpers';
-import { Spinner } from '../../loading-spinner-custom';
 import { filesize } from 'filesize';
 import { lineHeight } from '@mui/system';
-import { CustomSvg } from '../../custom-svg/custom-svg';
 import { ToastMsgTemplateForm } from '../template-form';
-import { ToastType } from '../../types';
+
+import { CustomSvg, getDocumentAsync, getFileInfo, getFileType, ResizeImages, SHARED_SVGS, ToastType } from '@zonofi/shared';
+import { Spinner } from '../../loading-spinner/loading-spinner';
+
 
 export const HeaderComponentWithMarkdown: React.FC<{
   componentIndex: number;

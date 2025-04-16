@@ -40,8 +40,7 @@ import QuestionAnswerOutlinedIcon from '@mui/icons-material/QuestionAnswerOutlin
 import FeaturedPlayListOutlinedIcon from '@mui/icons-material/FeaturedPlayListOutlined';
 import AddCircleOutlineIcon from '@mui/icons-material/AddCircleOutline';
 import ArrowForwardIosIcon from '@mui/icons-material/ArrowForwardIos';
-import { SHARED_SVGS } from '../../assets';
-import { CustomSvg } from '../../custom-svg/custom-svg';
+import { CustomSvg, SHARED_SVGS } from '@zonofi/shared';
 
 // Button type enums
 enum ButtonTypeEnum {

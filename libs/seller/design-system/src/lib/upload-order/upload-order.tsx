@@ -1,9 +1,8 @@
 import React, { useState } from 'react';
 import './upload-order.scss';
-import { SHARED_PNGS, SHARED_SVGS } from '../assets';
 import { ZoButton } from '@zonofi/zo-components';
 import { dispatch, ErrorVariants, showToast } from '@zonofi/seller-rtk-store';
-import { getDocumentAsync } from '../helpers';
+import { getDocumentAsync, SHARED_PNGS, SHARED_SVGS } from '@zonofi/shared';
 
 interface CloudUploadProps {
   onUpload: (file: File) => void;

@@ -1,14 +1,17 @@
 import React, { useEffect, useState } from 'react';
-import { colors } from '../colors/colors';
-import { CustomPopUp } from '../custom-pop-up/custom-pop-up';
-import { CustomSvg } from '../custom-svg/custom-svg';
-import { KeyboardItemMetaData } from '../hooks/useKeyPress';
-import { Pagination } from '../pagination/pagination';
-import { ThemeContext } from '../contexts/ThemeContext';
-import { NewSwitchTabs } from '../new-switch-tabs/new-switch-tabs';
-import { globalStyles } from '../styles/global-style';
-import { SHARED_SVGS } from '../assets';
-import { Tooltip } from '../tool-tip/tool-tip';
+// import { colors } from '../colors/colors';
+import {
+    colors,
+    CustomPopUp,
+    CustomSvg,
+    KeyboardItemMetaData,
+    Pagination,
+    ThemeContext,
+    NewSwitchTabs,
+    globalStyles,
+    SHARED_SVGS,
+    Tooltip,
+  } from '@zonofi/shared';
 import { useContext } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, Image } from 'react-native';
 import { heightPercentageToDP as hp } from 'react-native-responsive-screen';
@@ -43,7 +46,8 @@ import './custom-header.css';
 import { ColumnFilter } from '../column-filter/column-filter';
 import { Hoverable } from 'react-native-web-hover';
 import { DummySmartFilter } from '../smart-filter/dummy-smart-filter';
-import { Spinner } from '../loading-spinner-custom/loading-spinner-custom';
+// import { Spinner } from '../loading-spinner-custom/loading-spinner-custom';
+import { Spinner } from '../loading-spinner/loading-spinner';
 import { ZoAvatar } from '@zonofi/zo-components';
 import { useNavigate } from 'react-router-dom';
 
@@ -173,7 +177,7 @@ export interface CustomHeaderProps {
   actionJsxElement?: JSX.Element;
 }
 
-export const CustomHeader: React.FC<CustomHeaderProps> = ({
+export const ErpCustomHeader: React.FC<CustomHeaderProps> = ({
   left,
   right,
   heading,
@@ -870,4 +874,4 @@ const styles = StyleSheet.create({
   },
 });
 
-export default CustomHeader;
+export default ErpCustomHeader;

@@ -9,7 +9,7 @@ import {
   ComponentTypeEnum,
   Languages,
 } from '@zonofi/seller-rtk-store';
-import { SHARED_SVGS } from '../../assets';
+import { SHARED_SVGS } from '@zonofi/shared';
 import { ZoInputText } from '@zonofi/zo-components';
 
 // Sample variable options - you can replace this with your actual data
