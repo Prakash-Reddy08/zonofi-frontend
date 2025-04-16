@@ -120,15 +120,16 @@ export type MessageActionKeys =
   | 'delete'
   | 'parse'
   | 'info'
-  | 'updateTag';
-//   | 'edit'
-//   | 'star'
-//   | 'pin'
+  | 'modifyTag'
+  | 'addTag';
 
 export interface MessageActionProps {
-  actions: MessageActionInterface[];
-  posX: number;
+  actions: {
+    actionsSection1: MessageActionInterface[];
+    actionsSection2: MessageActionInterface[];
+  };
   variant: MessageVariant;
+  envelope: MessageEnvelope;
 }
 
 export type MessageActionsData = Record<
@@ -149,7 +150,7 @@ export interface MessageInputProps {
   channelId?: string;
 }
 
-export interface MessageTagProps {
+export interface MessageLabelProps {
   text: string;
 }
 
@@ -160,4 +161,8 @@ export interface MessageBodyProps {
 export interface ChannelUpdateMessageProps {
   text: string;
   updateTime: string;
+}
+
+export interface MessageReactionProps {
+  reactions: ReactionList[];
 }

@@ -1,13 +1,13 @@
 import React from 'react';
-import { InteractionManager, StatusBar, View } from 'react-native';
+import { InteractionManager, View } from 'react-native';
 import { getIsAuthenticated, useAppSelector } from '@zonofi/seller-rtk-store';
 import {
   ACTUAL_HEIGHT,
   ACTUAL_WIDTH,
   AsyncStorageKeys,
-  ErrorBoundary,
   LOTTIE,
   PoweredBy,
+  ScreenWrapper,
   ZONOAPPROUTES,
   colors,
   getDataFromAsyncStorage,
@@ -106,61 +106,52 @@ export const SplashScreen: React.FC<RootStackNavProps<'SplashScreen'>> = ({
   };
 
   return (
-    <ErrorBoundary>
+    <ScreenWrapper containerStyle={[globalStyles.alignItemsCenter]}>
       <View
         style={[
-          globalStyles.flex1,
-          globalStyles.alignItemsCenter,
-          { backgroundColor: colors['lightTheme'].white },
+          globalStyles.posAbsolute,
+          globalStyles.posLeft0,
+          globalStyles.posRight0,
+          globalStyles.posTop0,
+          globalStyles.width100,
+          globalStyles.height100,
         ]}
-      >
-        <StatusBar translucent backgroundColor={'transparent'} />
-        <View
+      ></View>
+      <View style={[globalStyles.flex50Percent]} />
+      <View style={[globalStyles.flex1]}>
+        <LottieView
+          source={LOTTIE.Logo}
+          loop={false}
+          autoPlay
+          speed={0.6}
+          duration={1000}
+          onAnimationFinish={onAnimationFinish}
+          key={`${Math.random() * 123}`}
           style={[
-            globalStyles.posAbsolute,
-            globalStyles.posLeft0,
-            globalStyles.posRight0,
-            globalStyles.posTop0,
-            globalStyles.width100,
-            globalStyles.height100,
-          ]}
-        ></View>
-        <View style={[globalStyles.flex50Percent]} />
-        <View style={[globalStyles.flex1]}>
-          <LottieView
-            source={LOTTIE.Logo}
-            loop={false}
-            autoPlay
-            speed={0.6}
-            duration={1000}
-            onAnimationFinish={onAnimationFinish}
-            key={`${Math.random() * 123}`}
-            style={[
-              {
-                height: ACTUAL_HEIGHT * 0.2,
-                width: ACTUAL_WIDTH * 0.6,
-              },
-              globalStyles.alignSelfCenter,
-            ]}
-            useNativeLooping
-            renderMode="HARDWARE"
-          />
-          <View style={[globalStyles.mH24, globalStyles.mT40]}>
-            <ProgressBar
-              progress={0.5}
-              indeterminate
-              color={colors['lightTheme'].black}
-              style={[globalStyles.borderRd8]}
-            />
-          </View>
-        </View>
-        <PoweredBy
-          containerStyle={[
-            globalStyles.flexRowAlCenter,
+            {
+              height: ACTUAL_HEIGHT * 0.2,
+              width: ACTUAL_WIDTH * 0.6,
+            },
             globalStyles.alignSelfCenter,
           ]}
+          useNativeLooping
+          renderMode="HARDWARE"
         />
+        <View style={[globalStyles.mH24, globalStyles.mT40]}>
+          <ProgressBar
+            progress={0.5}
+            indeterminate
+            color={colors['lightTheme'].black}
+            style={[globalStyles.borderRd8]}
+          />
+        </View>
       </View>
-    </ErrorBoundary>
+      <PoweredBy
+        containerStyle={[
+          globalStyles.flexRowAlCenter,
+          globalStyles.alignSelfCenter,
+        ]}
+      />
+    </ScreenWrapper>
   );
 };

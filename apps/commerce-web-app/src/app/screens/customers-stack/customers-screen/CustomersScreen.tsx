@@ -9,6 +9,7 @@ import {
 import { Pressable, StyleSheet, View, Text } from 'react-native';
 import {
   AppliedSmartFilterView,
+  CustomerSegmentDrawer,
   CustomHeader,
   HeaderFeatures,
   MultiToast,
@@ -85,6 +86,9 @@ import { getConfigValue } from '@zonofi/common';
 import { useGetIsUserPermitted } from '@zonofi/seller-utilities';
 import _ from 'lodash';
 import { fetchEventSource } from '@microsoft/fetch-event-source';
+import { Button } from '@mui/material';
+import AddCircleOutlineIcon from '@mui/icons-material/AddCircleOutline';
+import usertour from 'usertour.js';
 
 interface SortBy {
   sortBy: string;
@@ -122,6 +126,7 @@ const Customers: React.FC = () => {
   const [isCustomerDetailsDrawerOpen, setIsCustomerDetailsDrawerOpen] =
     useState(false);
   const [selectedId, setSelectedId] = useState('');
+  const userId = useAppSelector(getUserId);
 
   const [endRecord, setEndRecord] = useState(0);
   const appliedFilters = useAppSelector(getAppliedFilters);
@@ -158,6 +163,10 @@ const Customers: React.FC = () => {
   const [removeSegments, setRemoveSegments] = useState(false);
   const [sortDirection, setSortDirection] = useState('ASC');
   const [selectedAction, setSelectedAction] = useState('');
+  const [segmentDrawerType, setSegmentDrawerType] = useState<
+    null | 'remove' | 'assign'
+  >(null);
+  const [tab, setTab] = useState(0);
 
   const columnConfig = useAppSelector(getConfigByTableKey('customers'));
   const cfaColumnConfig = useAppSelector(getConfigByTableKey('cfaCustomers'));
@@ -168,7 +177,6 @@ const Customers: React.FC = () => {
   const isZonoDigital = getConfigValue('ENV') === Environment.ZONO_DIGITAL;
 
   const accessToken = useAppSelector(getToken);
-  const userId = useAppSelector(getUserId);
   const isCfaOrdersToManualOrderFlow =
     parentPath && parentPath === '/admin/orders';
 
@@ -223,6 +231,11 @@ const Customers: React.FC = () => {
 
   const [downloadCustomerListAPI, downloadCustomerListAPIResponse] =
     useInitiateCustomerListDownloadMutation();
+
+  useEffect(() => {
+    (window as any).setIsCustomerDetailsDrawerOpen =
+      setIsCustomerDetailsDrawerOpen;
+  }, []);
 
   useEffect(() => {
     if (downloadCustomerListAPIResponse?.isSuccess) {
@@ -671,66 +684,37 @@ const Customers: React.FC = () => {
               setPopup(false);
             }}
             icon={
-              <View
-                style={[
-                  styles.buttonStyle,
-                  {
-                    width: 140,
-                    backgroundColor:
-                      assignSegments || removeSegments
-                        ? 'transparent'
-                        : hovered || popup
-                        ? '#e8f4fb'
-                        : 'transparent',
-                    borderColor:
-                      assignSegments || removeSegments
-                        ? '#D9D9D9'
-                        : hovered || popup
-                        ? '#78c4ef'
-                        : 'transparent',
+              <Button
+                variant="outlined"
+                startIcon={<AddCircleOutlineIcon />} // MUI Icon
+                sx={{
+                  // borderColor: '#78c4ef',
+                  color: '#33A7E8',
+                  textTransform: 'none',
+                  fontFamily: theme.fontConfig.semiBold.fontFamily,
+                  backgroundColor: hovered || popup ? '#e8f4fb' : '#e8f4fb',
+                  borderColor: hovered || popup ? '#78c4ef' : 'transparent',
+                  '&:hover': {
+                    backgroundColor: '#e0f2fe',
+                    borderColor: '#33A7E8',
                   },
-                ]}
+                  fontSize: {
+                    xs: 14, // Default for extra small screens
+                    sm: 14, // Small screens
+                    md: 14, // Medium screens
+                    lg: 14, // Large screens (up to 1440px)
+                    xl: 16, // Extra large screens (1441px and above)
+                  },
+                }}
+                className="usertour-qa-test-selector"
               >
-                <View
-                  style={{
-                    backgroundColor:
-                      assignSegments || removeSegments ? '#D9D9D9' : '#33A7E8',
-                    borderRadius: 15,
-                    flexDirection: 'row',
-                    justifyContent: 'center',
-                    alignItems: 'flex-end',
-                    marginRight: 4,
-                    paddingBottom: 0.3,
-                    height: 18,
-                    width: 18,
-                  }}
-                >
-                  <span
-                    style={{
-                      color:
-                        assignSegments || removeSegments ? '#454545' : '#fff',
-                    }}
-                  >
-                    +
-                  </span>
-                </View>
-                <Text
-                  style={{
-                    color:
-                      assignSegments || removeSegments ? '#454545' : '#33A7E8',
-                    fontFamily: theme.fontConfig.medium.fontFamily,
-                    fontSize: 16,
-                    marginBottom: 3,
-                  }}
-                >
-                  Add Customer
-                </Text>
-              </View>
+                Add Customer
+              </Button>
             }
             iconStyles={{
-              padding: 10,
-              marginHorizontal: 2,
-              marginVertical: 4,
+              padding: 4,
+              // marginHorizontal: 2,
+              // marginVertical: 4,
               fontFamily: theme.fontConfig.bold.fontFamily,
               color: colors.steelBlue.color,
               cursor: 'pointer',
@@ -742,7 +726,7 @@ const Customers: React.FC = () => {
             }}
             event="click"
             arrow={false}
-            position={['bottom left', 'bottom right']}
+            position={['bottom right', 'bottom right']}
             content={
               <View
                 style={{
@@ -751,6 +735,8 @@ const Customers: React.FC = () => {
                   borderColor: colors.chineseWhite.primary,
                   borderRadius: 6,
                   borderStyle: 'solid',
+                  paddingTop: 8,
+                  paddingBottom: 8,
                 }}
               >
                 <Hoverable>
@@ -778,7 +764,10 @@ const Customers: React.FC = () => {
                             : 'transparent',
                       }}
                     >
-                      <View style={[styles.listItem]}>
+                      <div
+                        style={{ ...styles.listItem, padding: '10px 14px' }}
+                        className="customer-list-add-customer-button-text"
+                      >
                         <Icon
                           type={'feather'}
                           name={'plus-circle'}
@@ -809,7 +798,7 @@ const Customers: React.FC = () => {
                         >
                           {CustomerActions.AddCustomer}
                         </Text>
-                      </View>
+                      </div>
                     </Pressable>
                   )}
                 </Hoverable>
@@ -1084,7 +1073,7 @@ const Customers: React.FC = () => {
     );
   };
 
-  const onClickEdit = (selectedCustomerId: number, customerCode: string) => {
+  const onClickEdit = (selectedCustomerId: any, customerCode: string) => {
     setIsOpenDrawer({
       open: true,
       type: 'edit',
@@ -1130,6 +1119,7 @@ const Customers: React.FC = () => {
     'search',
     'filter',
     'download',
+    'break',
     'other',
     'break',
     'pagination',
@@ -1354,6 +1344,11 @@ const Customers: React.FC = () => {
     };
   }, [downloadCustomerListAPIResponse]);
 
+  useEffect(() => {
+    console.log('selectedId: ', selectedId);
+    console.log('selectedId isCustomerDetailsDrawerOpen: ', isCustomerDetailsDrawerOpen);
+  }, [selectedId, isCustomerDetailsDrawerOpen]);
+
   return (
     <>
       {isCfaOrdersToManualOrderFlow ? (
@@ -1385,18 +1380,32 @@ const Customers: React.FC = () => {
           borderRadius: 4,
         }}
       >
-        <View style={{ paddingVertical: 10, paddingHorizontal: 12 }}>
+        <div
+          style={{ padding: '0px 12px' }}
+          className="customers-screen-header-component"
+        >
           <CustomHeader
             left={['heading']}
             right={customHeaderRightOptions}
+            // heading={{
+            //   text: isCfaReturnsToManualOrUploadReturnFlow
+            //     ? 'Find customer & create return'
+            //     : isCfaOrdersToManualOrderFlow
+            //     ? 'Find Customer & add to cart'
+            //     : isLedgerFlow
+            //     ? 'Select Customer & Go to Ledger'
+            //     : 'Customers',
+            // }}
             heading={{
-              text: isCfaReturnsToManualOrUploadReturnFlow
-                ? 'Find customer & create return'
-                : isCfaOrdersToManualOrderFlow
-                ? 'Find Customer & add to cart'
-                : isLedgerFlow
-                ? 'Select Customer & Go to Ledger'
-                : 'Customers',
+              text:
+                selectedAction ||
+                (isCfaReturnsToManualOrUploadReturnFlow
+                  ? 'Find customer & create return'
+                  : isCfaOrdersToManualOrderFlow
+                  ? 'Find Customer & add to cart'
+                  : isLedgerFlow
+                  ? 'Select Customer & Go to Ledger'
+                  : 'Customers'),
             }}
             pagination={{
               startRecord: startRecord,
@@ -1503,7 +1512,7 @@ const Customers: React.FC = () => {
                   : [filterDownloadProduct()],
             }}
           />
-        </View>
+        </div>
         {response?.isFetching ? (
           <View
             // @ts-ignore
@@ -1532,7 +1541,10 @@ const Customers: React.FC = () => {
             minHeight="84vh"
           />
         ) : (
-          <View style={{ zIndex: -1, flex: 1 }}>
+          <div
+            style={{ zIndex: -1, flex: 1, maxHeight: '91vh' }}
+            className="customer-screen-list-view"
+          >
             <CustomersData
               customersList={listData}
               buildData={buildData}
@@ -1571,7 +1583,7 @@ const Customers: React.FC = () => {
               selectedRows={selectedRows}
               setSelectedRows={setSelectedRows}
             />
-          </View>
+          </div>
         )}
       </LinearGradient>
       <AddActionModal
@@ -1590,11 +1602,25 @@ const Customers: React.FC = () => {
           handlePostAction={buildData}
         />
       </AddActionModal>
+      <CustomerSegmentDrawer
+        isOpen={segmentDrawerType !== null}
+        tab={tab}
+        onClose={() => {
+          setSegmentDrawerType(null);
+          setIsCustomerDetailsDrawerOpen(true);
+        }}
+        type={segmentDrawerType}
+        selectedCustomers={[{ id: selectedId }]}
+      />
       <CustomerDetailsDrawer
         open={isCustomerDetailsDrawerOpen}
         closeDrawer={() => setIsCustomerDetailsDrawerOpen(false)}
         selectedId={selectedId}
         customerCode={selectedCustomerCode}
+        setIsCustomerDetailsDrawerOpen={setIsCustomerDetailsDrawerOpen}
+        setSegmentDrawerType={setSegmentDrawerType}
+        setTab={setTab}
+        onClickEdit={onClickEdit}
       />
       <DownloadCustomersDrawer
         isOpen={isOpenDownloads}
@@ -1632,6 +1658,7 @@ const Customers: React.FC = () => {
         isOpenDrawer={isOpenDrawer}
         setIsOpenDrawer={setIsOpenDrawer}
         setFormEdited={setFormEdited}
+        setIsCustomerDetailsDrawerOpen={setIsCustomerDetailsDrawerOpen}
         customerDetailsResponse={getCustomerDetailsResponse?.data}
         getCustomerDetailsIsLoading={getCustomerDetailsResponse?.isFetching}
         customerDetailsDivisionSummary={undefined}

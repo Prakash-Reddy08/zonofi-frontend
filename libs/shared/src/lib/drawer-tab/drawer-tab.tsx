@@ -54,7 +54,7 @@ export const DrawerTab: React.FC<DrawerTabProps> = ({
       {icon}
       <Text
         style={{
-          fontFamily: theme.fontConfig.bold.fontFamily,
+          fontFamily: theme.fontConfig.semiBold.fontFamily,
           fontSize: 14,
           color: focused
             ? isPharmConnect

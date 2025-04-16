@@ -1,5 +1,8 @@
 import { SiftScreenEnum } from '@zonofi/seller-rtk-store';
-import { ALL_ROUTES, PRINCIPAL_COMMERCE_APP_ROUTES } from '@zonofi/shared';
+import {
+  ALL_ROUTES,
+  PRINCIPAL_COMMERCE_APP_ROUTES,
+} from '@zonofi/shared';
 
 interface RouteSiftMap {
   [
@@ -25,6 +28,8 @@ export const routeSiftMap: RouteSiftMap = {
   [ALL_ROUTES.THREAD_BASE_ROUTE.path]: SiftScreenEnum.SEND_CAMPAIGN_SCREEN,
   [PRINCIPAL_COMMERCE_APP_ROUTES.ORDER_LINE_REPORTS]:
     SiftScreenEnum.ORDER_LINE_SCREEN,
+  [PRINCIPAL_COMMERCE_APP_ROUTES.PAYMENT_SCREEN]:
+    SiftScreenEnum.PAYMENTS_SCREEN,
 };
 
 export const getSiftKey = (pathname: keyof RouteSiftMap): SiftScreenEnum => {

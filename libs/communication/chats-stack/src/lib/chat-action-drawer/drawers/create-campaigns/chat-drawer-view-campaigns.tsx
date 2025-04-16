@@ -48,12 +48,17 @@ import {
   CustomHeader,
 } from '@zonofi/seller-design-system';
 import { GetStatus, GetString } from '@zonofi/zo-components';
+import { fileData } from './hooks/chat-action-create-campaign';
 
 interface ChatDrawerForViewCampaignProps {
   onCloseActionDrawer: () => void;
   setActiveScreen: React.Dispatch<React.SetStateAction<ActiveCampaignView>>;
   fetchCampaignDetails: (id: string) => void;
   clearData: (text: string) => void;
+  setSelectedIds: React.Dispatch<React.SetStateAction<number[]>>;
+  fileData: fileData;
+  selectedCampaignId?: string;
+
 }
 
 export const ChatDrawerForViewCampaign: React.FC<
@@ -63,6 +68,9 @@ export const ChatDrawerForViewCampaign: React.FC<
   setActiveScreen,
   fetchCampaignDetails,
   clearData,
+  setSelectedIds,
+  fileData,
+  selectedCampaignId
 }) => {
   const { theme } = useContext(ThemeContext);
   const pagination = useAppSelector(getPaginationKey);
@@ -109,6 +117,34 @@ export const ChatDrawerForViewCampaign: React.FC<
     return { bgColor: '#4F9E521A', fontColor: '#4F9E52' };
   };
 
+  const renderEmptyView = () => {
+    return (
+      <main className="empty-container">
+        <div className="empty-campaigns-container">
+          <div className="heading" style={theme.fontConfig.semiBold}>
+            No campaign yet!
+          </div>
+          <div className="description" style={theme.fontConfig.regular}>
+            No campaign has been created yet. Please create a campaign and send
+            it to the customer.
+          </div>
+          <div
+            className="create-button comms-font-size-regular"
+            style={theme.fontConfig.semiBold}
+            onClick={() => {
+              setSelectedIds([]);
+              setActiveScreen(ActiveCampaignView.TEMPLATE_VIEW);
+            }}
+          >
+            {fileData?.uri?.startsWith('https') || selectedCampaignId
+              ? 'Modify Campaign'
+              : ' Create Campaign'}
+          </div>
+        </div>
+      </main>
+    );
+  };
+
   const fetchCampaignList = () => {
     const status = appliedSiftFilters?.campaignStatus;
     const imagePreview = appliedSiftFilters?.imagePreview;
@@ -130,7 +166,7 @@ export const ChatDrawerForViewCampaign: React.FC<
         ...(status ? { status } : {}),
         ...(imagePreview
           ? { imagePreview }
-          : { imagePreview: ['LIST', 'GALLERY'] }),
+          : { }),
         ...(type ? { type } : {}),
       },
     });
@@ -300,7 +336,7 @@ export const ChatDrawerForViewCampaign: React.FC<
     return campaigns.map((item: CampaignItem) => ({
       campaignName: renderCampaignTitle(item),
       type: item?.type === 'ORDER' ? 'order' : 'Enquiry',
-      view: item?.imagePreview === 'LIST' ? 'One Frame' : 'Carousel',
+      view: item?.imagePreview === 'LIST' ? 'One Frame' : item?.imagePreview === 'CUSTOM' ? 'Custom' :  'Carousel',
       createdDate: (
         <span className="comms-font-size-regular">
           {' '}
@@ -401,16 +437,22 @@ export const ChatDrawerForViewCampaign: React.FC<
         <AppliedSiftFilterView
           epochScreenType={EpochScreenType.SEND_CAMPAIGN}
         />
+        
         {fetchCampaignsAPIResponse?.isLoading ? (
           <TableSkeleton columnCount={5} />
         ) : (
-          <AllInclusiveTable
+          data?.length > 0 ? (
+            <AllInclusiveTable
             columns={columns}
             data={getRowCellDataMap(data ?? [])}
             headerPaddingLeft={45}
             rowPaddingLeft={45}
             wrapperClassName={'fixActionColumn'}
           />
+          ) : (
+            renderEmptyView()
+          )
+
         )}
       </div>
     </main>

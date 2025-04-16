@@ -187,6 +187,7 @@ export const OrderDetailsEditModalGroup = forwardRef(
           orderId={orderId}
           refOrderNumber={orderSummary?.orderNumber || '<Not Available>'}
           customerId={orderSummary?.customerId}
+          poFileId={orderSummary?.poFileId}
         />
         <ReorderModal bottomSheetModalRef={reorderRef} />
         <StatusHistoryModal

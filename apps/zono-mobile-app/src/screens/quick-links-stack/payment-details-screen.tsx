@@ -1,17 +1,31 @@
-import { SafeAreaView, View } from 'react-native';
-import { QuickLinksStackNavProps } from '@zonofi/zono-app';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { ScrollView, View } from 'react-native';
 import {
-  ACTUAL_HEIGHT,
-  ACTUAL_WIDTH,
+  CollectMediaItem,
+  ParsedPaymentDetails,
+  PaymentFieldKeys,
+  PaymentMediaDetails,
+  QuickLinksStackNavProps,
+  ScreenWrapper,
   colors,
   globalStyles,
-  ListShimmerLoader,
-  PaymentCard,
   Strings,
   TopHeader,
   useGetPaymentDetails,
+  CollectPaymentModalGroup,
+  CollectPaymentModalRef,
+  MoreOptionTootlip,
+  SVGS,
+  MoreOptionToolTipItem,
+  PaymentFooterDualButton,
+  usePaymentDetailsButton,
+  PaymentInvoiceDetails,
+  ZONOAPPROUTES,
+  MappedPaymentDetailsState,
+  usePaymentDetailsData,
+  useGetIsUserPermitted,
 } from '@zonofi/zono-app';
-import { camelCase, startCase } from 'lodash';
+import { camelCase, isEmpty, startCase } from 'lodash';
 import {
   getSelectedPrincipalAccount,
   getUserData,
@@ -21,17 +35,106 @@ import {
 export const PaymentDetailsScreen: React.FC<
   QuickLinksStackNavProps<'PaymentDetailsScreen'>
 > = ({ navigation, route }) => {
+  const collectPaymentModalRef = useRef<CollectPaymentModalRef>(null);
+
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const userData = useAppSelector(getUserData);
-  const { response } = useGetPaymentDetails({
+
+  const [paymentDetails, setPaymentDetails] =
+    useState<MappedPaymentDetailsState>({
+      mappedPaymentDetails: [],
+      paymentMediaFiles: [],
+      mappedPaymentInvoice: [],
+    });
+  const [selectedFile, setSelectedFile] = useState<CollectMediaItem>();
+  const [moreOptionsOpen, setMoreOptionsOpen] = useState<boolean>(false);
+  const [paymentType, setPaymentType] = useState<string>('');
+
+  const isPermittedToEdit = useGetIsUserPermitted(['payments_write']);
+  const { response: paymentDetailsResponse } = useGetPaymentDetails({
     paymentId: route.params?.id,
   });
+  const isPermittedToAcceptReject =
+    isPermittedToEdit && paymentDetailsResponse.data?.status === 'SNT';
+
+  const { onAcceptPress, onRejectPress, rejectLoader, acceptLoader } =
+    usePaymentDetailsButton({
+      paymentDetails: paymentDetails.mappedPaymentDetails,
+      paymentType,
+      paymentId: route.params?.id,
+      collectPaymentModalRef,
+    });
+
+  const { ProcessedPaymentDataMapping } = usePaymentDetailsData();
+
+  useEffect(() => {
+    if (paymentDetailsResponse.isSuccess && paymentDetailsResponse.data) {
+      const { paymentDetails, paymentType } = ProcessedPaymentDataMapping({
+        paymentData: paymentDetailsResponse.data,
+      });
+      setPaymentDetails(paymentDetails);
+      setPaymentType(paymentType);
+    }
+  }, [paymentDetailsResponse]);
+
+  const moreOptionActionItems: MoreOptionToolTipItem[] = useMemo(
+    () => [
+      {
+        text: Strings.EDIT,
+        onPress: () => {
+          const paymentEditDetails =
+            paymentDetails.mappedPaymentDetails?.reduce(
+              (acc: Record<string, string | number>, item) => {
+                if (item.key === PaymentFieldKeys.AMOUNT_PAID && item.value) {
+                  const amountValue = item.value
+                    .replace(Strings.RUPEE_SIGN, '')
+                    .replace(/,/g, '')
+                    .trim();
+                  acc[item.key] = parseFloat(amountValue) || 0;
+                } else {
+                  acc[item.key] = item.value ?? '';
+                }
+                return acc;
+              },
+              {} as Record<string, string | number>
+            );
+
+          const paramsData = {
+            paymentData: paymentEditDetails,
+            mediaData: paymentDetails.paymentMediaFiles,
+            invoiceData: paymentDetails.mappedPaymentInvoice,
+            isEditMode: true,
+            paymentId: route.params?.id,
+            customerId: paymentDetailsResponse.data?.inviteId,
+          };
+
+          setMoreOptionsOpen(false);
+          //@ts-ignore
+          navigation.navigate(ZONOAPPROUTES.SELLER_ACTION_STACK, {
+            screen: ZONOAPPROUTES.COLLECT_PAYMENT_SCREEN,
+            params: paramsData,
+          });
+        },
+        icon: <SVGS.EditBlack />,
+      },
+    ],
+    [paymentDetails]
+  );
+
+  const onViewImagePress = useCallback(() => {
+    if (selectedFile) {
+      collectPaymentModalRef.current?.closeThreeDotModal();
+      collectPaymentModalRef.current?.viewImageModal(selectedFile);
+    }
+  }, [selectedFile]);
+
+  const onMenuOptionClick = () => {
+    setMoreOptionsOpen((prev) => !prev);
+  };
+
   return (
-    <SafeAreaView
-      style={[
-        globalStyles.flex1,
-        { backgroundColor: colors['lightTheme'].background },
-      ]}
+    <ScreenWrapper
+      containerStyle={[{ backgroundColor: colors['lightTheme'].background }]}
     >
       <TopHeader
         headerText={startCase(camelCase(Strings.PAYMENT_DETAILS))}
@@ -41,24 +144,80 @@ export const PaymentDetailsScreen: React.FC<
         onGoBack={() => {
           navigation?.canGoBack() && navigation?.goBack();
         }}
+        onMenuOptionClick={isPermittedToEdit && onMenuOptionClick}
       />
-      <View style={[globalStyles.p16]}>
-        {response.isUninitialized ||
-        response.isFetching ||
-        response.isLoading ? (
-          <ListShimmerLoader
-            height={ACTUAL_HEIGHT * 0.26}
-            width={ACTUAL_WIDTH * 0.84}
-            listItemCount={1}
+
+      <ScrollView
+        contentContainerStyle={[globalStyles.pB80]}
+        showsVerticalScrollIndicator={false}
+        style={[globalStyles.flex1]}
+      >
+        <View style={[globalStyles.p16]}>
+          {/* PAYMENT MEDIA DETAILS */}
+          {!isEmpty(paymentDetails.paymentMediaFiles) && (
+            <PaymentMediaDetails
+              isLoading={
+                paymentDetailsResponse.isFetching ||
+                paymentDetailsResponse.isLoading
+              }
+              paymentMediaFiles={paymentDetails.paymentMediaFiles}
+              onMediaThreeDotPress={(item) => {
+                setSelectedFile(item);
+                collectPaymentModalRef.current?.filesThreeDotModal();
+              }}
+            />
+          )}
+
+          {/* PARSED PAYMENT DETAILS */}
+          <ParsedPaymentDetails
+            isLoading={
+              paymentDetailsResponse.isFetching ||
+              paymentDetailsResponse.isLoading
+            }
+            paymentDetails={paymentDetails.mappedPaymentDetails}
           />
-        ) : (
-          <PaymentCard
-            item={response.data as any}
-            isDetail={true}
-            onPress={() => {}}
+
+          {!isEmpty(paymentDetails.mappedPaymentInvoice) && (
+            <PaymentInvoiceDetails
+              isLoading={
+                paymentDetailsResponse.isFetching ||
+                paymentDetailsResponse.isLoading
+              }
+              invoiceDetails={paymentDetails.mappedPaymentInvoice}
+            />
+          )}
+        </View>
+      </ScrollView>
+      {!isEmpty(paymentDetails.mappedPaymentDetails) &&
+        isPermittedToAcceptReject && (
+          <PaymentFooterDualButton
+            leftTitle={Strings.REJECT}
+            rightTitle={Strings.ACCEPT_}
+            onLeftPress={
+              route?.params?.screen === ZONOAPPROUTES.DAYBOOK_SCREEN
+                ? () => {}
+                : onRejectPress
+            }
+            onRightPress={onAcceptPress}
+            rightLoader={acceptLoader}
+            leftLoader={rejectLoader}
+            screen={route?.params?.screen}
           />
         )}
-      </View>
-    </SafeAreaView>
+      <MoreOptionTootlip
+        showToolTip={moreOptionsOpen}
+        onClose={() => {
+          setMoreOptionsOpen(false);
+        }}
+        tooltipItems={moreOptionActionItems}
+        top={50}
+      />
+      <CollectPaymentModalGroup
+        ref={collectPaymentModalRef}
+        onViewImagePress={onViewImagePress}
+        showParseAction={false}
+        showDeleteAction={false}
+      />
+    </ScreenWrapper>
   );
 };

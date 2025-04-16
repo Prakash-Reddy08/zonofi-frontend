@@ -26,6 +26,7 @@ export const ThreadsSpotlightSearch: React.FC<ThreadsSpotlightSearchProps> = ({
     handleKeyDown,
     handleInputChange,
     searchThreadsAPIResponse,
+    customerThreadsItems,
     focusedIndex,
     handleMouseEnter,
     handleMouseHoverBtn,
@@ -100,13 +101,11 @@ export const ThreadsSpotlightSearch: React.FC<ThreadsSpotlightSearchProps> = ({
       {dropdownVisible && (
         <div>
           <ThreadsSpotlightSearchDropdownHeader
-            noOfThreads={
-              searchThreadsAPIResponse?.data?.customerThreads?.length ?? 0
-            }
+            noOfThreads={customerThreadsItems?.length ?? 0}
             query={query}
           />
           <ThreadsSpotlightSearchDropdown
-            customerData={searchThreadsAPIResponse?.data?.customerThreads || []}
+            customerData={customerThreadsItems || []}
             activeData={[]}
             focusedIndex={focusedIndex}
             isKeyboardFocus={isKeyboardFocus}

@@ -355,6 +355,8 @@ export interface TagStyle {
   borderColor: string;
   text: string;
   borderRadius: number;
+  paddingVertical?: number;
+  paddingHorizontal?: number;
 }
 
 export interface TooltipStyle {

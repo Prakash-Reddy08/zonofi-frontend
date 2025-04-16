@@ -3,25 +3,47 @@ import { ReviewAcceptFormData } from '../interface';
 import { GetString } from '@zonofi/zo-components';
 import { colors, SHARED_SVGS } from '@zonofi/shared';
 import { TransformWrapper, TransformComponent } from 'react-zoom-pan-pinch';
+import { FileUploadOutput } from '@zonofi/common';
 
 interface PaymentProofProps {
   formData: ReviewAcceptFormData;
-  onUpload: () => any;
   uploadError: string;
+  parseFile: (file: File) => void;
+  selectedUploadedFileDetails: File;
+  onPaymentProofClose: () => void;
 }
 
 export const PaymentProof: React.FC<PaymentProofProps> = ({
   formData,
-  onUpload,
   uploadError,
+  parseFile,
+  selectedUploadedFileDetails,
+  onPaymentProofClose,
 }) => {
   return (
     <div className="payment-proof">
       <div className="payment-proof-header primary-font-semibold seller-font-size-medium">
-        <span className="">Payment Proof</span>
-        <span className="payment-proof-header-upload" onClick={onUpload}>
-          <img src={SHARED_SVGS.UploadBlueIcon} alt="" /> Upload
-        </span>
+        <div className="payment-proof-header-left">
+          <span className="primary-font-semibold payment-proof-header-left-heading">
+            Payment Proof
+          </span>
+          <span className="primary-font-regular payment-proof-header-left-sub-heading">
+            {selectedUploadedFileDetails?.name}
+          </span>
+        </div>
+        <div className="payment-proof-header-right">
+          <span
+            className="payment-proof-header-upload"
+            onClick={() => parseFile(selectedUploadedFileDetails)}
+          >
+            <img src={SHARED_SVGS.ResendBlueIcon} alt="" /> Re-parse
+          </span>
+          <img
+            src={SHARED_SVGS.CloseCrossIcon}
+            alt=""
+            onClick={onPaymentProofClose}
+          />
+        </div>
       </div>
       <div className="payment-proof-body">
         {formData?.url?.length !== 0 ? (
@@ -33,21 +55,6 @@ export const PaymentProof: React.FC<PaymentProofProps> = ({
             >
               {({ zoomIn, zoomOut, resetTransform, ...rest }) => (
                 <React.Fragment>
-                  <TransformComponent
-                    contentStyle={{
-                      display: 'flex',
-                      justifyContent: 'center',
-                      alignItems: 'center',
-                      width: '100%',
-                      height: '100%',
-                    }}
-                  >
-                    <img
-                      src={formData?.url}
-                      alt=""
-                      className="payment-proof-body-image-container-image"
-                    />
-                  </TransformComponent>
                   <div className="payment-proof-body-image-container-zoom-options">
                     {/* <span className="payment-proof-body-image-container-zoom-options-fileName primary-font-regular">
                       {formData?.fileName || ''}
@@ -66,6 +73,23 @@ export const PaymentProof: React.FC<PaymentProofProps> = ({
                       alt="zoomin"
                     ></img>
                   </div>
+                  <TransformComponent
+                    contentStyle={{
+                      display: 'flex',
+                      justifyContent: 'center',
+                      alignItems: 'center',
+                      width: '100%',
+                      height: '100%',
+                    }}
+                  >
+                    {selectedUploadedFileDetails && (
+                      <img
+                        src={URL.createObjectURL(selectedUploadedFileDetails)}
+                        alt=""
+                        className="payment-proof-body-image-container-image"
+                      />
+                    )}
+                  </TransformComponent>
                 </React.Fragment>
               )}
             </TransformWrapper>

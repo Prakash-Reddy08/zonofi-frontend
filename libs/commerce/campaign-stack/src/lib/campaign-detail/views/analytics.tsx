@@ -20,6 +20,7 @@ import {
   ThemeContext,
 } from '@zonofi/shared';
 import { CampaignFunnel } from './campaign-funnel';
+import { getFileNameFromUrl } from '@zonofi/common';
 
 interface AnalyticsProps {
   data: {
@@ -100,6 +101,20 @@ export const Analytics: React.FC<AnalyticsProps> = ({
       const carouselBody = campaign?.components?.find(
         (x) => x?.type === 'CAROUSEL'
       );
+      const headerBody = campaign?.components?.find(
+        (x) => x?.type === 'HEADER'
+      );
+
+      const headerDetails = {
+        campaignHeaderFormat: headerBody?.format ?? '',
+        headerText: headerBody?.text ?? '',
+        dataUrl: headerBody?.example?.header_handle?.[0] ?? '',
+      };
+
+      const buttons =
+        campaign?.components
+          ?.find((x) => x?.type === 'BUTTONS')
+          ?.buttons?.map((x) => x?.text) ?? [];
 
       const bodyTextValues = campaignBody?.example?.body_text?.[0] ?? [];
       const campaignDescription =
@@ -114,6 +129,7 @@ export const Analytics: React.FC<AnalyticsProps> = ({
             x?.components?.find((y) => y?.type === 'HEADER')?.example
               ?.header_handle?.[0] ?? '';
           const carouselBody_ = x?.components?.find((y) => y?.type === 'BODY');
+
           const bodyTextValues = carouselBody_?.example?.body_text?.[0] ?? [];
           const productDescription =
             x?.components?.find((y) => y?.type === 'BODY')?.text ?? '';
@@ -127,6 +143,12 @@ export const Analytics: React.FC<AnalyticsProps> = ({
             })),
           };
         }) ?? [];
+
+      const footerText =
+        campaign?.components?.find((x) => x?.type === 'FOOTER')?.text ?? '';
+
+      const isfooterIncludes =
+        !_.isUndefined(footerText) && !_.isEmpty(footerText);
 
       const messages = campaignBody?.example?.body_text?.[0]
         ? campaignBody?.example?.body_text?.[0]?.map((value, index) => ({
@@ -174,11 +196,15 @@ export const Analytics: React.FC<AnalyticsProps> = ({
         customersIds: [],
         imageUri: data_?.source,
         status: data_?.status,
+        headerDetails,
         fileError: false,
         publishNow: false,
         AddId: data_?.adId,
         postId: data_?.postId,
+        footerText,
+        isfooterIncludes,
         whatsAddEnabled: !_.isEmpty(data_?.adId) && !_.isEmpty(data_?.postId),
+        buttons,
         scheduleEnable:
           !_.isEmpty(data_.startDate) && !_.isEmpty(data_.endDate),
         productList,
@@ -205,7 +231,13 @@ export const Analytics: React.FC<AnalyticsProps> = ({
       <div className="campaign-analytics-card">
         <div className="campaign-analytics-card-header">
           <GetString text={'Campaign Funnel'} fontStyle="semibold" />
-          <GetString text={`${data?.data?.customerCount} Total Customers`} />
+          <div className="campaign-analytics-card-header-customers-count">
+            <GetString
+              text={`${data?.data?.customerCount ?? '0'}`}
+              fontStyle="bold"
+            />
+            <GetString text="Total Customers" />
+          </div>
         </div>
         <CampaignFunnel
           data={[
@@ -227,181 +259,11 @@ export const Analytics: React.FC<AnalyticsProps> = ({
           }}
           isDataLoading={data?.isLoading}
         />
-        {/* <div
-          className="campaign-analytics-card-content"
-          style={{ whiteSpace: 'nowrap' }}
-        >
-          <div className="campaign-analytics-card-section">
-            <GetString
-              text="Total Sents"
-              fontColor="#595959"
-              style={{
-                padding: '4px',
-                height: '64px',
-                display: 'flex',
-                alignItems: 'center',
-              }}
-            />
-            <GetString
-              text="Total Impressions"
-              fontColor="#595959"
-              style={{
-                padding: '4px',
-                height: '64px',
-                display: 'flex',
-                alignItems: 'center',
-              }}
-            />
-            <GetString
-              text="Total Customers Engaged"
-              fontColor="#595959"
-              style={{
-                padding: '4px',
-                height: '64px',
-                display: 'flex',
-                alignItems: 'center',
-              }}
-            />
-            <GetString
-              text="Total Customers Ordered"
-              fontColor="#595959"
-              style={{
-                padding: '4px',
-                height: '64px',
-                display: 'flex',
-                alignItems: 'center',
-              }}
-            />
-          </div>
-          <div
-            className="campaign-analytics-card-section"
-            style={{ alignItems: 'center', flex: 1 }}
-          >
-            {ProgressBar({
-              percentage: `${
-                funnel?.sentCount?.percentage?.toFixed(2) ??
-                funnel?.MESSAGE_SENT?.percentage?.toFixed(2) ??
-                0
-              }`,
-              bgColor: '#F4ECFF',
-            })}
-            {ProgressBar({
-              percentage: `${
-                funnel?.MESSAGE_SEEN?.percentage?.toFixed(2) ?? 0
-              }`,
-              bgColor: '#E3D0FF',
-            })}
-            {ProgressBar({
-              percentage: `${funnel?.engaged?.percentage?.toFixed(2) ?? 0}`,
-              bgColor: '#CEABFF',
-            })}
-            {ProgressBar({
-              percentage: `${
-                funnel?.orderedCount?.percentage?.toFixed(2) ?? 0
-              }`,
-              bgColor: '#B784FF',
-            })}
-          </div>
-          <div
-            className="campaign-analytics-card-section"
-            style={{ whiteSpace: 'nowrap' }}
-          >
-            <GetString
-              text={`${
-                funnel?.MESSAGE_SENT?.number ??
-                funnel?.MESSAGE_DELIVERED?.number ??
-                0
-              }`}
-              style={{
-                padding: '4px',
-                height: '64px',
-                display: 'flex',
-                alignItems: 'center',
-              }}
-            />
-            <GetString
-              text={`${funnel?.MESSAGE_SEEN?.number ?? 0}`}
-              style={{
-                padding: '4px',
-                height: '64px',
-                display: 'flex',
-                alignItems: 'center',
-              }}
-            />
-            <GetString
-              text={`${funnel?.engaged?.number ?? 0}`}
-              style={{
-                padding: '4px',
-                height: '64px',
-                display: 'flex',
-                alignItems: 'center',
-              }}
-            />
-            <GetString
-              text={`${funnel?.orderedCount?.number ?? 0}`}
-              style={{
-                padding: '4px',
-                height: '64px',
-                display: 'flex',
-                alignItems: 'center',
-              }}
-            />
-          </div>
-        </div> */}
       </div>
-      {/* <div className="campaign-analytics-card">
-        <div className="campaign-analytics-card-header">
-          <GetString
-            text={'Return on Investments (ROI)'}
-            fontStyle="semibold"
-          />
-        </div>
-        <div
-          className="campaign-analytics-card-content"
-          style={{ paddingRight: '16px', gap: '44px' }}
-        >
-          <img src={SHARED_SVGS.RoiIcon} />
-          <div className="campaign-analytics-roi-content">
-            <div className="campaign-analytics-roi-content-box">
-              <GetString
-                text="Campaign Budget"
-                fontColor="#8C8C8C"
-                fontSize="12px"
-                fontStyle="semibold"
-              />
-
-              <GetString
-                icon={SHARED_SVGS.ZoCoinIcon}
-                text={
-                  data?.data?.returnOnInvestments?.campaignBudget
-                    ? getFormattedAmount(
-                        data?.data?.returnOnInvestments?.campaignBudget
-                      )
-                    : '-'
-                }
-              />
-            </div>
-            <div
-              className="campaign-analytics-roi-content-box"
-              style={{ backgroundColor: '#EAF8F2' }}
-            >
-              <GetString
-                text="Total Returns"
-                fontColor="#8C8C8C"
-                fontSize="12px"
-                fontStyle="semibold"
-              />
-              <GetString
-                text={getFormattedAmount(
-                  data?.data?.returnOnInvestments?.totalReturn
-                )}
-                fontStyle="semibold"
-              />
-            </div>
-          </div>
-        </div>
-      </div> */}
-      <div className="analytics-mobile-preview">
+      <div
+        className="analytics-mobile-preview"
+        style={{ backgroundImage: `url(${SHARED_PNGS.WhatsAppGrid})` }}
+      >
         <div className="analytics-mobile-preview-header">
           <div className="analytics-mobile-preview-header-title primary-font-semibold">
             Template Preview
@@ -466,7 +328,6 @@ const MobilePreview = ({
             alt="Uploaded"
             style={{
               width: '100%',
-              height: '100%',
               borderRadius: 16,
             }}
           />
@@ -519,6 +380,7 @@ const MobilePreview = ({
       </div>
     );
   };
+
   return campaignData.productView === 'LIST' ? (
     <div className="campaign-mobile-preview-msg-template">
       <div
@@ -531,7 +393,6 @@ const MobilePreview = ({
             alt="Uploaded"
             style={{
               width: '100%',
-              height: '100%',
               borderRadius: 16,
             }}
           />
@@ -599,7 +460,6 @@ const MobilePreview = ({
               alt="Uploaded"
               style={{
                 width: '100%',
-                height: '100%',
                 borderRadius: 16,
               }}
             />
@@ -614,7 +474,6 @@ const MobilePreview = ({
               alt="Uploaded"
               style={{
                 width: '100%',
-                height: '100%',
                 borderRadius: 16,
               }}
             />
@@ -663,7 +522,7 @@ const MobilePreview = ({
               }}
             >
               <img
-                src={SHARED_SVGS?.DocIcon}
+                src={SHARED_SVGS?.DocumentIcon}
                 alt=""
                 className="campaign-document-preview-box-icon"
               />
@@ -676,7 +535,7 @@ const MobilePreview = ({
                 }}
               >
                 <TexWithTruncate
-                  title={'document'}
+                  title={getFileNameFromUrl(campaignData?.imageUri ?? '')}
                   truncateValue={26}
                   fontStyle="semibold"
                 />

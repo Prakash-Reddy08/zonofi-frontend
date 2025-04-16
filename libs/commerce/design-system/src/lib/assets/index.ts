@@ -33,6 +33,7 @@ import percentageIcon from './svgs/percentage.svg';
 import CircleIcon from './svgs/circleIcon.svg';
 import CheckCircleIcon from './svgs/checkCircleIcon.svg';
 import Delete from './svgs/Delete.svg';
+import DeleteNewIcon from './svgs/deleteIcon.svg';
 import Customer from './svgs/customer.svg';
 import CloseDrawer from './svgs/closeDrawer.svg';
 import AtSign from './svgs/AtSign.svg';
@@ -92,6 +93,8 @@ import { ReactComponent as InfoComponent } from './svgs/info.svg';
 import { ReactComponent as SearchPropertyLarge } from './svgs/search_property_large.svg';
 import { ReactComponent as UploadFileLarge } from './svgs/upload_file_large.svg';
 import { ReactComponent as DeleteIcon } from './svgs/deleteicon.svg';
+import { ReactComponent as ArrowUpIcon } from './svgs/arrow_up_Icon.svg';
+import { ReactComponent as DeleteNewIconComponent } from './svgs/deleteNew.svg';
 import DeleteWhite from './svgs/deleteWhite.svg';
 import EmptyCart from './svgs/empty_cart.svg';
 import DoubleTick from './svgs/double_tick.svg';
@@ -154,15 +157,19 @@ import SchemeFreeProduct from './svgs/scheme-free-product.svg';
 import CfaDivision from './svgs/cfaDivision.svg';
 import DropdownDownArrow from './svgs/arrow_down.svg';
 import DropdownUpArrow from './svgs/arrow_up.svg';
+import { ReactComponent as DropdownDownArrowNew } from './svgs/arrow_down.svg';
+import { ReactComponent as DropdownUpArrowNew } from './svgs/arrow_up.svg';
 import UpArrowWhite from './svgs/arrow_up_white.svg';
 import UpArrowGrey from './svgs/arrow_up_gray.svg';
 import { ReactComponent as BlockSvg } from './svgs/block.svg';
 import { ReactComponent as CheckTick } from './svgs/check-tick.svg';
 import { ReactComponent as BlockWhiteSvg } from './svgs/block-white.svg';
 import CheckboxDisabled from './svgs/checkbox-disabled.svg';
+import CheckboxDisabledNew from './svgs/checkbox-disabledNew.svg';
 import { ReactComponent as TickDoneCheck } from './svgs/tick-done-check.svg';
 import { ReactComponent as CloseIconBlack } from './svgs/close.svg';
 import Invoice from './svgs/invoice.svg';
+import RemoveIcon from './svgs/remove-icon.svg';
 
 export const SVGS = {
   DownloadCircle: DownloadCircle,
@@ -195,6 +202,7 @@ export const SVGS = {
   CircleIcon: CircleIcon,
   CheckCircleIcon: CheckCircleIcon,
   Delete: Delete,
+  DeleteNewIcon: DeleteNewIcon,
   Customer: Customer,
   CloseDrawer: CloseDrawer,
   AtSign: AtSign,
@@ -253,6 +261,8 @@ export const SVGS = {
   CircleIconPrimary: circleIcon,
   UploadFileLarge: UploadFileLarge,
   DeleteIcon: DeleteIcon,
+  ArrowUpIcon: ArrowUpIcon,
+  DeleteNewIconComponent,
   DeleteWhite: DeleteWhite,
   EmptyCart: EmptyCart,
   Danger: Danger,
@@ -316,12 +326,16 @@ export const SVGS = {
   UpArrowWhite,
   UpArrowGrey,
   BlockSvg,
+  DropdownDownArrowNew,
+  DropdownUpArrowNew,
   CheckTick,
   CheckboxDisabled,
+  CheckboxDisabledNew,
   BlockWhiteSvg,
   TickDoneCheck,
   CloseIconBlack,
   Invoice,
+  RemoveIcon,
 };
 
 export const PNGS = {

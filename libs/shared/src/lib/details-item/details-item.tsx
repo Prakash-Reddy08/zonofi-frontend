@@ -141,7 +141,7 @@ export const DetailsItem: React.FC<DetailsItemProps> = ({
         style={[
           styles.container,
           {
-            marginVertical: marginVertical ?? (padding ? 8 : 16),
+            marginVertical: marginVertical ?? (padding ? 8 : 8),
             flex: 1,
           },
         ]}
@@ -149,13 +149,14 @@ export const DetailsItem: React.FC<DetailsItemProps> = ({
         {heading && (
           <Text
             style={[
-              headingFont ?? theme.fontConfig.bold,
+              headingFont ?? theme.fontConfig.regular,
               {
-                color: headingColor ?? theme.text.primary,
+                // color: headingColor ?? theme.text.primary,
+                color:'#8C8C8C',
                 paddingBottom: padding ? 0 : 4,
                 fontSize: headingFontSize ?? 12,
               },
-              _.isUndefined(headingColor) && { opacity: 0.4 },
+              // _.isUndefined(headingColor) && { opacity: 0.4 },
             ]}
           >
             {heading}
@@ -174,7 +175,7 @@ export const DetailsItem: React.FC<DetailsItemProps> = ({
                 valueFont ?? theme.fontConfig.regular,
                 {
                   color: textColor ?? theme.text.primary,
-                  fontSize: valueFontSize ?? 16,
+                  fontSize: valueFontSize ?? 14,
                   textDecorationLine: underline ? 'underline' : 'none',
                 },
               ]}
@@ -337,6 +338,7 @@ const styles = StyleSheet.create({
   container: {
     justifyContent: 'center',
     marginHorizontal: 10,
+    marginLeft:0,
   },
 });
 export default DetailsItem;

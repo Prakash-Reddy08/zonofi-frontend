@@ -86,6 +86,8 @@ export enum ListInputItemOptions {
   TemplateStatus = 'Template Status',
   Language = 'Language',
   TemplateCategory = 'Template Category',
+  sourceFilter = 'Order Source',
+  userType = 'User Type',
 }
 
 export enum TreeInputItemOptions {
@@ -230,6 +232,7 @@ export enum EpochScreenType {
   CAMPAIGN_DAY_WISE = 'CAMPAIGN_DAY_WISE',
   CUSTOMERS_ERP_SYNC_DETAILS = 'CUSTOMERS_ERP_SYNC_DETAILS',
   HOME = 'HOME',
+  PAYMENTS_SCREEN = 'PAYMENTS_SCREEN',
 }
 
 export interface Epoch {
@@ -255,6 +258,7 @@ export enum SiftScreenEnum {
   CUSTOMER_SCREEN = 'CUSTOMER_SCREEN',
   ORDER_LINE_SCREEN = 'ORDER_LINE_SCREEN',
   CUSTOMERS_ERP_SYNC_DETAILS = 'CUSTOMERS_ERP_SYNC_DETAILS',
+  PAYMENTS_SCREEN = 'PAYMENTS_SCREEN',
 }
 
 type SiftScreenValueType = {
@@ -315,6 +319,7 @@ export enum ListFilterKeys {
   OrderStatus = 'Order Status',
   OrderTags = 'Order Tags',
   ImportSource = 'Import Source',
+  OrderSource = 'Order Source',
   InvoiceStatus = 'Invoice Status',
   PaymentStatus = 'Payment Status',
   CampaignStatus = 'By Status',
@@ -329,6 +334,8 @@ export enum ListFilterKeys {
   SchemeStatus = 'Scheme Status',
   CampaignProductCategories = 'Campaign Product Categories',
   Status = 'Status',
+  PaymentMode = 'Payment Mode',
+  PaymentType = 'Payment Type',
 }
 
 export enum SectionFilterKeys {

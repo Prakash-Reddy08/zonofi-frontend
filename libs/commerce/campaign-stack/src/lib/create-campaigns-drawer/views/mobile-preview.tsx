@@ -18,6 +18,7 @@ import {
   globalStyles,
 } from '@zonofi/shared';
 import './image-upload-modal-content.scss';
+import { getFileNameFromUrl } from '@zonofi/common';
 
 interface MobilePreviewProps {
   campaignData: CampaignDataProps;
@@ -75,6 +76,7 @@ export const processText = (
             ...theme.fontConfig.regular,
             ...globalStyles.font14,
             lineHeight: '24px',
+            wordBreak: 'break-word',
           }}
         />
       );
@@ -237,7 +239,10 @@ export const CampaignMobilePreview: React.FC<MobilePreviewProps> = ({
           <div className="campaign-mobile-preview-msg-template">
             <div
               className="campaign-mobile-preview-img"
-              style={{ padding: campaignData.uploadFile ? '0px' : '' }}
+              style={{
+                padding: campaignData.uploadFile ? '0px' : '',
+                minHeight: 130,
+              }}
             >
               {(fileData?.uri &&
                 fileUploaded &&
@@ -255,12 +260,11 @@ export const CampaignMobilePreview: React.FC<MobilePreviewProps> = ({
                 />
               ) : (
                 <img
-                  src={SHARED_SVGS.Image}
+                  src={SHARED_SVGS.PhotoIcon}
                   alt="Uploaded"
                   style={{
-                    width: '100%',
-                    height: '100%',
-                    borderRadius: 16,
+                    width: 50,
+                    height: 50,
                   }}
                 />
               )}
@@ -330,15 +334,17 @@ export const CampaignMobilePreview: React.FC<MobilePreviewProps> = ({
               ) : (
                 <div
                   className="campaign-mobile-preview-img"
-                  style={{ padding: campaignData.uploadFile ? '0px' : '' }}
+                  style={{
+                    padding: campaignData.uploadFile ? '0px' : '',
+                    height: 130,
+                  }}
                 >
                   <img
-                    src={SHARED_SVGS.Image}
+                    src={SHARED_SVGS.PhotoIcon}
                     alt="Uploaded"
                     style={{
-                      width: '100%',
-                      height: '100%',
-                      borderRadius: 16,
+                      width: 50,
+                      height: 50,
                     }}
                   />
                 </div>
@@ -353,7 +359,10 @@ export const CampaignMobilePreview: React.FC<MobilePreviewProps> = ({
               (campaignData.imageUri && !_.isEmpty(campaignData.imageUri)) ? (
                 <div
                   className="campaign-mobile-preview-img"
-                  style={{ padding: campaignData.uploadFile ? '0px' : '' }}
+                  style={{
+                    padding: campaignData.uploadFile ? '0px' : '',
+                    height: 130,
+                  }}
                 >
                   <video
                     controls
@@ -366,7 +375,10 @@ export const CampaignMobilePreview: React.FC<MobilePreviewProps> = ({
               ) : (
                 <div
                   className="campaign-mobile-preview-img"
-                  style={{ padding: campaignData.uploadFile ? '0px' : '' }}
+                  style={{
+                    padding: campaignData.uploadFile ? '0px' : '',
+                    height: 130,
+                  }}
                 >
                   <img
                     src={SHARED_PNGS.CampaignDefaultTemplateVideoDefault}
@@ -394,7 +406,7 @@ export const CampaignMobilePreview: React.FC<MobilePreviewProps> = ({
                     }}
                   >
                     <img
-                      src={SHARED_SVGS?.DocIcon}
+                      src={SHARED_SVGS?.DocumentIcon}
                       alt=""
                       className="campaign-document-preview-box-icon"
                     />
@@ -407,7 +419,10 @@ export const CampaignMobilePreview: React.FC<MobilePreviewProps> = ({
                       }}
                     >
                       <TexWithTruncate
-                        title={uploadedFileDetails?.name ?? ''}
+                        title={
+                          uploadedFileDetails?.name ??
+                          getFileNameFromUrl(campaignData?.imageUri ?? '')
+                        }
                         truncateValue={26}
                         fontStyle="semibold"
                       />

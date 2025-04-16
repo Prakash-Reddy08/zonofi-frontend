@@ -22,6 +22,7 @@ import {
   CampaignCustomerLoader,
   SearchableHeader,
   getMetricValue,
+  ScreenWrapper,
 } from '@zonofi/zono-app';
 import { upperCase } from 'lodash';
 
@@ -60,11 +61,8 @@ export const AssignCfaScreen: React.FC<
   }, [showSearch]);
 
   return (
-    <View
-      style={[
-        globalStyles.flex1,
-        { backgroundColor: colors['lightTheme'].cloudedPearl },
-      ]}
+    <ScreenWrapper
+      containerStyle={[{ backgroundColor: colors['lightTheme'].cloudedPearl }]}
     >
       <SearchableHeader
         headerText={Strings.ASSIGN_CFA}
@@ -151,6 +149,6 @@ export const AssignCfaScreen: React.FC<
           isLoading={false}
         />
       </View>
-    </View>
+    </ScreenWrapper>
   );
 };

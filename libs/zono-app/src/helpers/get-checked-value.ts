@@ -1,16 +1,5 @@
-import { isEmpty, isUndefined } from 'lodash';
-
-export const getValueOrNA = (value: string | undefined) =>
-  value && value.trim() !== '' && value !== 'undefined' ? value : 'N.A.';
-
-export const getValueOrEmptyDate = (dateValue: string | undefined) => {
-  if (
-    isEmpty(dateValue) ||
-    isUndefined(dateValue) ||
-    isNaN(new Date(dateValue).getTime()) ||
-    dateValue === 'undefined'
-  ) {
-    return 'N.A.';
-  }
-  return dateValue;
+export const sanitizeValue = (value: string | number | undefined) => {
+  if (value === undefined || value === 'undefined') return '';
+  if (typeof value === 'number') return String(value);
+  return value;
 };
