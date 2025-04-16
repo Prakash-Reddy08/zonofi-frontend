@@ -33,6 +33,7 @@ import { display } from '@mui/system';
 import { useMyAccount } from './hooks/useMyAccout';
 import { Profile } from './Profile';
 import { MyPlanCreditsData } from './myPlanCreditsData';
+import CompanyDetails from './hooks/components/company-details';
 
 export const MyAccount: React.FC = () => {
   const workspaceData = useAppSelector(getWorkspace);
@@ -131,8 +132,8 @@ export const MyAccount: React.FC = () => {
       _.isUndefined(workspaceData?.businessDetails?.gstin) ||
       _.isNull(workspaceData?.businessDetails?.gstin) ||
       addressErrorMsg?.gstNumber.isShow) &&
-      workspaceResponse?.isSuccess &&
-      !_.isEmpty(workspaceResponse?.data)
+    workspaceResponse?.isSuccess &&
+    !_.isEmpty(workspaceResponse?.data)
       ? false
       : true;
 
@@ -171,7 +172,7 @@ export const MyAccount: React.FC = () => {
       firmDetails.firmEmail !== workspaceData?.businessDetails?.companyEmail ||
       firmDetails.firmName !== workspaceData?.businessDetails?.legalName ||
       firmDetails.companyRefCode !==
-      workspaceData?.businessDetails?.companyRefCode ||
+        workspaceData?.businessDetails?.companyRefCode ||
       firmDetails.spaceName !== workspaceData?.spaceName ||
       firmDetails.physicalAddress.postcode !== physicalAddress?.postcode ||
       firmDetails.physicalAddress.formatted !== physicalAddress?.formatted ||
@@ -419,7 +420,7 @@ export const MyAccount: React.FC = () => {
                 setModal={setModal}
               />
             </div>
-            <FirmDetails
+            {/* <FirmDetails
               firmDetails={firmDetails}
               setFirmDetails={setFirmDetails}
               setIsSaveActive={setIsSaveActive}
@@ -443,6 +444,15 @@ export const MyAccount: React.FC = () => {
             <FirmLicense
               workspaceData={workspaceData}
               screenWidth={screenWidth}
+            /> */}
+            <CompanyDetails
+              companyName="Agri Tech Pvt Ltd."
+              tradeName="Agri Tech"
+              gstin="36UIZFA1048Z5Z6"
+              validTill="01/12/2026"
+              address="5th floor, Cross Street 1, Whitefields, Hitech City, Hyderabad, Telangana - 500 081"
+              email="tonystark@agritech.com"
+              referenceCode="ATP00382"
             />
           </div>
           <div className="contactDetails_sec">
@@ -472,7 +482,7 @@ export const MyAccount: React.FC = () => {
           {/* </ScrollView> */}
           {/* {renderButton()} */}
         </div>
-        <div className='myPlanCredit_sec'>
+        <div className="myPlanCredit_sec">
           <MyPlanCreditsData />
         </div>
       </div>
