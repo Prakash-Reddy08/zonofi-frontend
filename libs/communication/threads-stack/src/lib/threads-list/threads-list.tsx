@@ -51,7 +51,7 @@ export const ThreadsList: React.FC<ThreadsListProps> = ({
   const [stopLoadingChannelsOnDefaultScrollToBottom, setStopLoadingChannelsOnDefaultScrollToBottom] = useState(false);
 
   const listRef = useRef<HTMLDivElement>(null);
-  const { filteredChannels = [] } =
+  const { filteredChannels = null } =
     useAppSelector(getAppliedThreadsFilter) || {};
 
   const customerThreads = useAppSelector(getCustomerThreads);
@@ -73,15 +73,18 @@ export const ThreadsList: React.FC<ThreadsListProps> = ({
 
   const data = useMemo(() => {
     if (isArchived) return sortThreads(closedIssues);
+    console.log('filteredChannels i want to check', filteredChannels);
     if (filteredChannels?.length > 0 || filteredChannels?.length === 0) {
+      console.log('threadsData i want to check', threadsData);
       const filtered = threadsData?.filter(({ id }) =>
         filteredChannels.includes(id)
       );
       const notFoundIds = threadsData
         .filter((x) => !filtered?.includes(x))
         .map(({ id }) => id);
+      console.log('notFoundIds i want to check', notFoundIds);
       if (notFoundIds.length) fetchChannelMetadataByIds(notFoundIds);
-
+      console.log('filtered i want to check', filtered);
       if (filtered.length !== filteredChannels.length) {
         const foundIds = filtered.map(({ id }) => id);
         const notFoundIds = filteredChannels.filter(
@@ -180,6 +183,8 @@ export const ThreadsList: React.FC<ThreadsListProps> = ({
     notFoundChannelId,
     findChannelByScrolling
   ]);
+
+  console.log('data i want to check', data);
 
   return isEmpty(data) || isUndefined(data) ? (
     <div className="threads-side-panel-list-empty-screen">

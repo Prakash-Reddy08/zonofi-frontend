@@ -58,30 +58,30 @@ const ProductHeader: React.FC<ProductHeaderProps> = ({ product }) => {
     }
   }, [product?.redirectUrl]);
   return (
-    <div className="product-header">
-      <div className="product-image">
+    <div className="details-tab-item-product-header">
+      <div className="details-tab-item-product-header-left">
         <img src={imageSrc} width={72} height={72} alt={product.name} />
       </div>
-      <div className="product-info">
-        <div className="sku-info">
-          <span>SKU: {product.sku}</span>
+      <div className="details-tab-item-product-header-right">
+        <span className="details-tab-item-product-header-right-text primary-font-regular">
+          SKU: {product?.sku}
           {product.isFreeProduct && (
             <span className="free-product">• Free Product</span>
           )}
-        </div>
-        <h2>{product.name}</h2>
-
-        <div className="price">{product.price}</div>
-        <div className="tags">
+        </span>
+        <span className="details-tab-item-product-header-right-title primary-font-semibold">
+          {product?.name}
+        </span>
+        <span className="details-tab-item-product-header-right-price primary-font-semibold">
+          {product?.price}
+        </span>
+        <div className="details-tab-item-product-header-right-tags">
           {product.categories?.map((category) => (
             <span className="tag" key={category.categoryName}>
               {category.categoryName}
             </span>
           ))}
         </div>
-        {/* <div className="categori">
-          <Chip label="Draft" />
-        </div> */}
       </div>
     </div>
   );

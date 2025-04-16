@@ -3,6 +3,7 @@ import {
   CustomerDetailsComponent,
   GroupDetailsComponent,
   IssueDetailsComponent,
+  ScreenWrapper,
   useChannelDetails,
 } from '@zonofi/zono-app';
 import {
@@ -22,10 +23,22 @@ export const ThreadDetails: React.FC<
     type === ChannelTypeEnum.CUSTOMERTHREAD &&
     loggedInUser !== 'distributor'
   ) {
-    return <CustomerDetailsComponent />;
+    return (
+      <ScreenWrapper>
+        <CustomerDetailsComponent />
+      </ScreenWrapper>
+    );
   }
   if (type === ChannelTypeEnum.ISSUETHREAD) {
-    return <IssueDetailsComponent />;
+    return (
+      <ScreenWrapper>
+        <IssueDetailsComponent />
+      </ScreenWrapper>
+    );
   }
-  return <GroupDetailsComponent />;
+  return (
+    <ScreenWrapper>
+      <GroupDetailsComponent />
+    </ScreenWrapper>
+  );
 };

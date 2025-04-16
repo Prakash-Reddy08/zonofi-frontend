@@ -13,6 +13,7 @@ import {
   AnimatedTextInputRef,
   GradientButton,
   useAddCustomer,
+  ScreenWrapper,
 } from '@zonofi/zono-app';
 import {
   mobileNumberValidate,
@@ -78,11 +79,8 @@ export const AddCustomerScreen: React.FC<
   } = useAddCustomer();
 
   return (
-    <View
-      style={[
-        globalStyles.flex1,
-        { backgroundColor: colors['lightTheme'].cloudedPearl },
-      ]}
+    <ScreenWrapper
+      containerStyle={[{ backgroundColor: colors['lightTheme'].cloudedPearl }]}
     >
       <TopHeader
         headerText={Strings.CUSTOMER_ADD}
@@ -187,6 +185,6 @@ export const AddCustomerScreen: React.FC<
           />
         </View>
       </View>
-    </View>
+    </ScreenWrapper>
   );
 };

@@ -129,6 +129,9 @@ export const CampaignDetail = () => {
 
   const actionToastData = useAppSelector(getActionToastData);
 
+
+  console.log('actionToastData', actionToastData)
+
   React.useEffect(() => {
     dispatch(clearAppliedFilter());
   }, [selectedTab]);
@@ -262,9 +265,15 @@ export const CampaignDetail = () => {
         (selectedTab === 'Products' &&
           productsdata?.selectedIds?.length > 0)) && (
         <CustomFooter
+          customInnerStyles={{
+            paddingLeft: 16,
+            paddingRight: 16,
+            paddingTop: 8,
+            paddingBottom: 8,
+          }}
           // position=''
           left={
-            <div style={{ display: 'flex', alignItems: 'center' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
               <GetString
                 text={
                   selectedTab === 'Customers'

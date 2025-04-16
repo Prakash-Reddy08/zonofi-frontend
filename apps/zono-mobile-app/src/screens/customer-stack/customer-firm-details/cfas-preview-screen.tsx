@@ -1,11 +1,12 @@
 import React, { useEffect, useState } from 'react';
-import { SafeAreaView, View, FlatList } from 'react-native';
+import { View, FlatList } from 'react-native';
 import {
   ACTUAL_WIDTH,
   CFAPreviewItem,
   EmptyStateView,
   GradientButton,
   SVGS,
+  ScreenWrapper,
   Strings,
   Text,
   TopHeader,
@@ -203,11 +204,8 @@ export const CustomerCFAsPreviewScreen: React.FC<
   };
 
   return (
-    <SafeAreaView
-      style={[
-        globalStyles.flex1,
-        { backgroundColor: colors['lightTheme'].cloudedPearl },
-      ]}
+    <ScreenWrapper
+      containerStyle={[{ backgroundColor: colors['lightTheme'].cloudedPearl }]}
     >
       <TopHeader
         headerText={Strings.PREVIEW_ADD_CFA}
@@ -283,6 +281,6 @@ export const CustomerCFAsPreviewScreen: React.FC<
           disabled={selectedCfaDivisions.length === 0}
         />
       </View>
-    </SafeAreaView>
+    </ScreenWrapper>
   );
 };

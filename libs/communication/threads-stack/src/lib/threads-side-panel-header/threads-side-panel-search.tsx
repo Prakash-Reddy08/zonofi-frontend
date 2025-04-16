@@ -140,29 +140,29 @@ export const ThreadsSidePanelSearch: React.FunctionComponent = () => {
       thirdDesc: thread?.phone && '+91 ' + thread?.phone?.substring(3),
       onClick: () => {
         const foundChannel = customerThreads?.find(
-          (th) => th.id === thread?.channelId
+          (th) => th.id === thread?.id
         );
-        if (!foundChannel && thread?.channelId) {
-           fetchChannelMetadataByIds([thread.channelId]);
+        if (!foundChannel && thread?.id) {
+           fetchChannelMetadataByIds([thread.id]);
         }
-        thread?.channelId && dispatch(updateCurrentChannel(thread.channelId));
+        thread?.id && dispatch(updateCurrentChannel(thread.id));
         
-        if (thread.channelId) {
+        if (thread.id) {
           
           getSearchList(
-            thread.channelId,
+            thread.id,
             thread.channelName || thread.companyName || '-',
             true,
             thread.distributorCode,
             thread?.phone && '+91 ' + thread?.phone?.substring(3)
           );
-          dispatch(updateCurrentChannel(thread.channelId));
+          dispatch(updateCurrentChannel(thread.id));
           dispatch(
             updateThreadTabNavigationValue(ChannelTypeEnum.CUSTOMERTHREAD)
           );
           setSearchText('');
         } else {
-          onCreateThread(thread?.inviteId || '');
+          onCreateThread(thread?.customerId || '');
         }
       },
     })) || [];

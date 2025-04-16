@@ -7,6 +7,9 @@ import {
   useCampaignCustomerUploadMutation,
   useLazyGetCampaignCustomersQuery,
   CampaignCustomer,
+  updateActionToastData,
+  dispatch,
+  MultiToastType,
 } from '@zonofi/seller-rtk-store';
 import {
   Strings,
@@ -195,6 +198,23 @@ export const useCustomersUpload = (props: CustomersUploadHookProps) => {
       setIsFileParsed(false);
       setFileUploaded(false);
       onClose();
+      dispatch(
+        updateActionToastData({
+          visibility: true,
+          title: 'SUCCESS',
+          description: `${mapCustomerResponse?.data?.previewData?.length} customers added to campaign successfully`,
+          type: MultiToastType.SUCCESS,
+        })
+      );
+    } else if (mapCustomerResponse?.isError) {
+      dispatch(
+        updateActionToastData({
+          visibility: true,
+          title: 'ERROR',
+          description: 'something went wrong',
+          type: MultiToastType.ERROR,
+        })
+      );
     }
   }, [mapCustomerResponse]);
 

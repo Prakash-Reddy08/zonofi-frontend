@@ -13,6 +13,7 @@ import {
   SVGS,
   InvoiceInfoCard,
   ACTUAL_HEIGHT,
+  ScreenWrapper,
 } from '@zonofi/zono-app';
 import {
   getCurrentChannel,
@@ -72,9 +73,8 @@ export const ReviewInvoice: React.FC<
   );
 
   return (
-    <View
-      style={[
-        globalStyles.flex1,
+    <ScreenWrapper
+      containerStyle={[
         globalStyles.mB12,
         { backgroundColor: colors['lightTheme'].cloudedPearl },
       ]}
@@ -134,6 +134,6 @@ export const ReviewInvoice: React.FC<
           />
         )}
       </View>
-    </View>
+    </ScreenWrapper>
   );
 };

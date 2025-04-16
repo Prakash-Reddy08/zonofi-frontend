@@ -247,6 +247,8 @@ const common = {
   mistGray: '#D9D9D9',
   phantomBlack: '#1F1F1F',
   whisperBlue: '#ECF0F5',
+  whiteSmoke: '#F5F5F5',
+  jetBlack: '#262626',
 };
 
 const zonoDigitalColors = {

@@ -106,14 +106,9 @@ $white: #ffffff;
 
 // Image List styles
 .image-list {
-  background: $white;
-  border-radius: 0.5rem;
-  border: 1px solid $border-color;
 }
 
 .image-list-header {
-  padding: 1rem;
-  border-bottom: 1px solid $border-color;
   
   h3 {
     font-size: 0.875rem;
@@ -125,6 +120,9 @@ $white: #ffffff;
 .media-items {
   max-height: 480px;
   overflow-y: auto;
+  border: 1px solid #E5E7EB;
+  background-color: #ffffff;
+  border-radius: 12px;
 }
 
 .media-item {

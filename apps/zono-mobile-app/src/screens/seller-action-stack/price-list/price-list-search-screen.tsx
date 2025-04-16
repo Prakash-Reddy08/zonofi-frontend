@@ -21,6 +21,7 @@ import {
   usePriceListSearch,
   NextActionButton,
   ZONOAPPROUTES,
+  ScreenWrapper,
 } from '@zonofi/zono-app';
 import { startCase } from 'lodash';
 import { SellerActionStackNavProps } from '@zonofi/zono-app';
@@ -48,9 +49,8 @@ export const PriceListSearchScreen: React.FC<
   } = usePriceListSearch();
 
   return (
-    <View
-      style={[
-        globalStyles.flex1,
+    <ScreenWrapper
+      containerStyle={[
         globalStyles.mB12,
         { backgroundColor: colors['lightTheme'].cloudedPearl },
       ]}
@@ -162,6 +162,6 @@ export const PriceListSearchScreen: React.FC<
         />
       )}
       <ProductsScreenFilterModal ref={productsFilterModalRef} />
-    </View>
+    </ScreenWrapper>
   );
 };

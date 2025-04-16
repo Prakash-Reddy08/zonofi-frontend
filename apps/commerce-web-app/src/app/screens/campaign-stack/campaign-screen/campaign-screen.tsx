@@ -88,6 +88,7 @@ export const CampaignScreen: React.FC<{}> = () => {
             height={'52px'}
             className="campaign-screen-img-desc-imgTag"
           />
+
           <div className="campaign-screen-product-desc">
             <TexWithTruncate
               title={item.name}
@@ -98,8 +99,8 @@ export const CampaignScreen: React.FC<{}> = () => {
               fontSize={14}
               fontStyle="semibold"
             />
-            <CampaignDescription templateDetails={item?.template} />
-
+            <CampaignDescription templateDetails={item?.template}/>
+             
             <div className="campaign-screen-date-desc">
               <CustomSvg
                 svg={SHARED_SVGS.SchedulerIcon}

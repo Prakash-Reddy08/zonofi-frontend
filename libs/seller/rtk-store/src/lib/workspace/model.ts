@@ -174,7 +174,7 @@ export interface UploadWorkspaceDocumentRequest {
   entityId?: string;
   mimeType?: string;
   subType?: string;
-  sequenceNo?: string;
+  sequenceNo?: string | number;
   defaultQr?: string;
   teamMemberId?: string;
   userName?: string;
