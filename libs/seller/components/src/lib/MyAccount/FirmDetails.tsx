@@ -173,7 +173,7 @@ export const FirmDetails: React.FC<FirmDetailsProps> = ({
           /> */}
             <ZoInputText
               name="spaceName"
-              title="Trade Name"
+              title="Company Short Name"
               value={firmDetails?.spaceName}
               disabled={isDisabled}
               onFocus={() => setIsFocused(true)} // Highlight on focus
@@ -409,7 +409,12 @@ export const FirmDetails: React.FC<FirmDetailsProps> = ({
             />
           </View>
           <View
-            style={{ flexDirection: 'column', width: '48.4%', maxWidth: 400, display: 'none' }}
+            style={{
+              flexDirection: 'column',
+              width: '48.4%',
+              maxWidth: 400,
+              display: 'none',
+            }}
           >
             {user.workspaceRoles?.includes('adm') && (
               <>
@@ -479,7 +484,6 @@ export const FirmDetails: React.FC<FirmDetailsProps> = ({
             />
           </View>
         </View>
-
       </View>
     </View>
   );

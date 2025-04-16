@@ -1,0 +1,10 @@
+.company-edit-wrapper {
+  display: flex;
+  flex-direction: column;
+  .company-edit-inputs-2-cols {
+    display: grid;
+    grid-template-columns: auto auto;
+    column-gap: 12px;
+    row-gap: 16px;
+  }
+}
