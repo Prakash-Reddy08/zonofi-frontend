@@ -1,9 +1,9 @@
 import React from 'react';
-import { View, TouchableOpacity, Text, ActivityIndicator } from 'react-native';
+import { View, TouchableOpacity, Text } from 'react-native';
+import { ActivityIndicator } from 'react-native-paper';
 import LinearGradient from 'react-native-linear-gradient';
 import Icon from 'react-native-easy-icon';
 import { colors, globalStyles } from '../../styles';
-import { ZONOAPPROUTES } from '../../constants';
 
 interface PaymentFooterDualButtonProps {
   leftTitle: string;

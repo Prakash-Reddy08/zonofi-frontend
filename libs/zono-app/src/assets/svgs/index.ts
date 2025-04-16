@@ -248,6 +248,7 @@ import ViewImage from './view_image.svg';
 import ParseImage from './parse_image.svg';
 import SureDeletion from './sure_deletion.svg';
 import InvoicesBlack from './invoices_black.svg';
+import Logo from './logo.svg';
 
 export const SVGS = {
   InvoicesBlack,
@@ -502,4 +503,5 @@ export const SVGS = {
   CheckinFailed,
   TripStockIssue,
   CustomerGroup,
+  Logo,
 };
