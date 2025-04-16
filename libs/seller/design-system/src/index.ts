@@ -65,5 +65,5 @@ export * from './lib/template-search-card/template-search-card';
 export * from './lib/custom-date-dropdown/custom-date-dropdown';
 export * from './lib/dual-drawer/dual-drawer';
 export * from './lib/upload-order/upload-order'
-
 export {ErpCustomHeader} from './lib/custom-header/erp-custom-header';
+export * from './lib/chat-mobile-layout/chat-mobile-layout'
