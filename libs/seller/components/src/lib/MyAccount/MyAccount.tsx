@@ -33,8 +33,8 @@ import { display } from '@mui/system';
 import { useMyAccount } from './hooks/useMyAccout';
 import { Profile } from './Profile';
 import { MyPlanCreditsData } from './myPlanCreditsData';
-import CompanyDetails from './hooks/components/company-details';
-import { CompanyEditModal } from './hooks/components/company-edit-modal';
+import CompanyDetails from './components/company-details';
+import { CompanyEditModal } from './components/company-edit-modal';
 
 export const MyAccount: React.FC = () => {
   const workspaceData = useAppSelector(getWorkspace);
