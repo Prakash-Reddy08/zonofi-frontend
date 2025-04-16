@@ -237,6 +237,8 @@ export const ForwardMessageBottomModal = forwardRef(
         onBackdropPress={closeModal}
         content={renderContent()}
         onActionPress={() => {
+          setSelectedIds([]);
+          setSelectedThreads('');
           forwardMessage(selectedIds);
           closeModal();
         }}

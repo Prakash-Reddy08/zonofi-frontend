@@ -19,10 +19,10 @@ import {
 import { isEmpty } from 'lodash';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { useNavigation } from '@react-navigation/native';
-import { useGetProductsList } from '../products';
-import { usePagination } from '../../helpers';
-import { ZONOAPPROUTES } from '../../constants';
-import { useGetIsUserPermitted } from '../get-is-user-permitted';
+import { useGetProductsList } from '../../products';
+import { usePagination } from '../../../helpers';
+import { ZONOAPPROUTES } from '../../../constants';
+import { useGetIsUserPermitted } from '../../get-is-user-permitted';
 
 export const usePriceListSearch = () => {
   const navigation = useNavigation();

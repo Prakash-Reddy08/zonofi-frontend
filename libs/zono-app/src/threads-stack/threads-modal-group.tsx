@@ -32,7 +32,6 @@ export const ThreadsModalGroup = forwardRef(
     const navigation = useNavigation();
     const feedsModalRef = React.useRef<BottomSheetModal>(null);
     const filterRef = React.useRef<SmartFilterRef>(null);
-    const addCustomerModalRef = React.useRef<BottomSheetModal>(null);
     const activeCheckInModalRef = React.useRef<BottomSheetModal>(null);
 
     const [fetchThreadFilters] = useGetThreadFiltersMutation();
@@ -65,7 +64,6 @@ export const ThreadsModalGroup = forwardRef(
     React.useImperativeHandle(ref, () => ({
       onShowFeedsModal: () => feedsModalRef?.current?.present(),
       onShowFilterModal: () => filterRef?.current?.openFilterModal(),
-      onOpenAddCustomerModal: () => addCustomerModalRef?.current?.present(),
       onOpenActiveCheckInModal: () => activeCheckInModalRef?.current?.present(),
     }));
 

@@ -11,13 +11,15 @@ import {
 import moment from 'moment';
 import { isEmpty } from 'lodash';
 import { useFocusEffect } from '@react-navigation/native';
-import { DateRangeInString } from '../../types';
-import { usePagination } from '../../helpers';
+import { DateRangeInString } from '../../../types';
+import { usePagination } from '../../../helpers';
 
 export const usePaymentInvoiceView = (
   dateRange?: DateRangeInString,
   screen: string = '',
-  onTotalInvoicesUpdate: (total: number) => void = () => {}
+  onTotalInvoicesUpdate: (total: number) => void = () => {},
+  filterPending?: boolean,
+  customer_Id?: string
 ) => {
   const [refreshing, setRefreshing] = useState(false);
   const [loading, setLoading] = useState(true);
@@ -39,7 +41,7 @@ export const usePaymentInvoiceView = (
       pageSize: 20,
       sortBy: screen === 'payment' ? 'createdDate' : 'dueDate',
       sortDirection: screen === 'payment' ? 'DESC' : 'ASC',
-      inviteId: channel?.customerId,
+      inviteId: customer_Id ? customer_Id : channel?.customerId,
       ...(screen === 'payment' && {
         endDate: moment(dateRange?.endDate).format('YYYY-MM-DD'),
         startDate: moment(dateRange?.startDate).format('YYYY-MM-DD'),
@@ -63,7 +65,7 @@ export const usePaymentInvoiceView = (
       if (searchKey && searchKey?.length > 2) {
         fetchInvoice({
           workspaceId: selectedPrincipal?.principalWorkspaceId || workspaceId,
-          inviteId: channel?.customerId,
+          inviteId: customer_Id ? customer_Id : channel?.customerId,
           searchKey,
         }).finally(() => {
           setLoading(false);
@@ -75,6 +77,7 @@ export const usePaymentInvoiceView = (
   );
 
   useEffect(() => {
+    setLoading(true);
     resetPageNo();
   }, [dateRange, searchKey]);
 
@@ -91,7 +94,14 @@ export const usePaymentInvoiceView = (
       fetchInvoiceResponse?.isSuccess &&
       fetchInvoiceResponse?.data?.invoices
     ) {
-      const newInvoices = fetchInvoiceResponse.data.invoices;
+      let newInvoices = fetchInvoiceResponse.data.invoices;
+
+      if (filterPending) {
+        newInvoices = newInvoices.filter(
+          (invoice) =>
+            invoice.invoiceStatus === 'P' || invoice.invoiceStatus === 'PP'
+        );
+      }
 
       if (searchKey && searchKey?.length > 2) {
         setInvoiceList(newInvoices);
@@ -115,7 +125,7 @@ export const usePaymentInvoiceView = (
         onTotalInvoicesUpdate(fetchInvoiceResponse?.data?.totalInvoices);
       }
     }
-  }, [fetchInvoiceResponse, config, searchKey]);
+  }, [fetchInvoiceResponse, config, searchKey, filterPending]);
 
   const handleEndReached = useCallback(() => {
     if (!isEmpty(fetchInvoiceResponse?.data?.invoices)) {

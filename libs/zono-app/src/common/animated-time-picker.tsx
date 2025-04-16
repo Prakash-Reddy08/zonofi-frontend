@@ -28,6 +28,8 @@ interface AnimatedTimePickerProps {
   labeltextColor?: ColorValue;
   labelTextStyle?: string;
   containerStyle?: StyleProp<ViewStyle>;
+  disabled?: boolean;
+  borderColor?: ColorValue;
 }
 
 export const AnimatedTimePicker: React.FC<AnimatedTimePickerProps> = ({
@@ -40,6 +42,8 @@ export const AnimatedTimePicker: React.FC<AnimatedTimePickerProps> = ({
   labeltextColor = colors['lightTheme'].textPrimary,
   labelTextStyle = globalStyles.ttHovesBold10.fontFamily,
   containerStyle,
+  disabled = false,
+  borderColor = colors['lightTheme'].textPrimary,
 }) => {
   const animatedShared = useSharedValue(0);
   const [heights, setHeights] = React.useState({
@@ -55,7 +59,7 @@ export const AnimatedTimePicker: React.FC<AnimatedTimePickerProps> = ({
   }, [visible, timeValue]);
 
   const animatedStyle = useAnimatedStyle(() => {
-    let topVal = heights.containerHeight / 2 - heights.labelHeight / 2 + 16;
+    const topVal = heights.containerHeight / 2 - heights.labelHeight / 2 + 16;
 
     const top = interpolate(animatedShared.value, [0, 1], [topVal, -6]);
     const fontSize = interpolate(animatedShared.value, [0, 1], [16, 10]);
@@ -63,9 +67,7 @@ export const AnimatedTimePicker: React.FC<AnimatedTimePickerProps> = ({
     return {
       top,
       fontSize,
-      color: labeltextColor,
       position: 'absolute',
-      left: 14,
       backgroundColor: colors['lightTheme'].white,
       fontFamily:
         animatedShared.value === 0
@@ -75,6 +77,15 @@ export const AnimatedTimePicker: React.FC<AnimatedTimePickerProps> = ({
   });
 
   const getTimeValues = (time: string) => {
+    if (!time || time === 'N/A') {
+      const now = new Date();
+      return {
+        hours: now.getHours(),
+        minutes: now.getMinutes(),
+      };
+    }
+
+    // Otherwise parse the existing time value
     const [timePart, period] = time.split(' ');
     let [hours, minutes] = timePart.split(':').map(Number);
     if (period === 'PM' && hours !== 12) hours += 12;
@@ -98,15 +109,16 @@ export const AnimatedTimePicker: React.FC<AnimatedTimePickerProps> = ({
         activeOpacity={0.7}
         style={[
           globalStyles.flexRowAlCenterJcSpaceBetn,
-          globalStyles.pV16,
+          globalStyles.pV14,
           globalStyles.pH12,
           globalStyles.borderRd8,
           globalStyles.borderWidth1,
           {
-            borderColor: colors['lightTheme'].textSecondary,
+            borderColor: borderColor,
           },
         ]}
         onPress={onPress}
+        disabled={disabled}
       >
         <Text
           style={[
@@ -114,7 +126,7 @@ export const AnimatedTimePicker: React.FC<AnimatedTimePickerProps> = ({
             { color: colors['lightTheme'].secondaryBlack },
           ]}
         >
-          {timeValue}
+          {timeValue || 'Select Time'}
         </Text>
 
         <Icon
@@ -126,7 +138,13 @@ export const AnimatedTimePicker: React.FC<AnimatedTimePickerProps> = ({
       </TouchableOpacity>
 
       <Animated.Text
-        style={[animatedStyle]}
+        style={[
+          animatedStyle,
+          {
+            left: 12,
+            color: labeltextColor,
+          },
+        ]}
         onLayout={(event) => {
           setHeights({
             labelHeight: event.nativeEvent.layout.height,

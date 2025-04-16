@@ -15,8 +15,8 @@ import { isEmpty } from 'lodash';
 import moment from 'moment';
 import { v4 as uuidv4 } from 'uuid';
 import { usePublishMessage } from '@zonofi/chats-common';
-import { cleanCurrencyString } from '../../helpers';
-import { Strings, ZONOAPPROUTES } from '../../constants';
+import { cleanCurrencyString } from '../../../helpers';
+import { Strings, ZONOAPPROUTES } from '../../../constants';
 
 export const usePaymentRequest = (invoiceData: Invoice[] = []) => {
   const workspaceId = useAppSelector(getWorkspaceId);

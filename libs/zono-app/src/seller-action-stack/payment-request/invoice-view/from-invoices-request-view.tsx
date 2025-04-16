@@ -65,7 +65,11 @@ export const FromInvoicesRequestView: React.FC<FromInvoicesRequestViewProps> = (
           {Strings.SELECT_BELOW_PENDING_INVOICES}
         </Text>
       </View>
-      <PaymentInvoiceView dateRange={dateRange} screen={'payment'} />
+      <PaymentInvoiceView
+        dateRange={dateRange}
+        screen={'payment'}
+        filterPending
+      />
       <View
         style={[
           globalStyles.posAbsolute,
