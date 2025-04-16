@@ -14,10 +14,12 @@ import { campaignSchema } from './campaign-schema';
 import { interactiveSchema } from './interactive-template-schema';
 import { priceListMessageSchema } from './price-list-message-schema';
 
-const actionSchema = z.object({
+export const actionSchema = z.object({
   uuid: z.string(),
   actionTimetoken: z.union([z.string(), z.number()]),
 });
+
+export const actionValueSchema = z.record(z.array(actionSchema));
 
 export const messageTypeSchema = z.nativeEnum(MessageType);
 
@@ -126,19 +128,23 @@ const messagePayloadSchema = (
         provider: z.string(),
       })
       .optional(),
-    waGroup: z.object({
-      id: z.string(),
-      from: z.string(),
-      name: z.string(),
-      icon: z.string().optional(),
-      timestamp: z.number().optional(),
-    }).optional(),
-    replyData: z.object({
-      id: z.string(),
-      paticipant: z.string(),
-      body: z.string(),
-      name: z.string(),
-    }).optional(),
+    waGroup: z
+      .object({
+        id: z.string(),
+        from: z.string(),
+        name: z.string(),
+        icon: z.string().optional(),
+        timestamp: z.number().optional(),
+      })
+      .optional(),
+    replyData: z
+      .object({
+        id: z.string(),
+        paticipant: z.string(),
+        body: z.string(),
+        name: z.string(),
+      })
+      .optional(),
   });
 
 export const messagePayload = z.union([
@@ -195,7 +201,7 @@ export const messagePayload = z.union([
   }),
 ]);
 
-export const messageActionSchema = z.record(z.record(z.array(actionSchema)));
+export const messageActionSchema = z.record(actionValueSchema);
 
 export const messageEnvelopeSchema = z.object({
   channel: z.string(),

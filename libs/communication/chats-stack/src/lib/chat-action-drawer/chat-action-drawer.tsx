@@ -189,7 +189,7 @@ export const ChatActionDrawer: React.FC = () => {
         />
       );
     case ChatActionType.UPLOAD_PAYMENT:
-      return <ChatActionAcceptPaymentDrawer />;
+      return <ReviewAcceptPaymentDrawer />;
     case ChatActionType.SEND_TEMPLATE:
       return <ChatDrawerForSendTemplate publishMessage={onPublishMessage} />;
     case ChatActionType.REVIEW_PAYMENT_INVOICE:

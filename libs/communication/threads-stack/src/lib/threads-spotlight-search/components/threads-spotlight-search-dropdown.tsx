@@ -1,14 +1,17 @@
 import React, { useRef, useEffect } from 'react';
 import '../threads-spotlight-search-style.scss';
 import { ThreadsSpotlightSearchDropdownItem } from './threads-spotlight-search-dropdown-item';
-import { SearchThreadsResponse } from '@zonofi/seller-rtk-store';
+import {
+  CustomerThreadItem,
+  SearchThreadsResponse,
+} from '@zonofi/seller-rtk-store';
 import { NoProductsFound } from './no-products-found';
 import { Spinner } from '@zonofi/commerce-common';
 import { SHARED_SVGS } from '@zonofi/shared';
 import { ZoButton } from '@zonofi/zo-components';
 
 interface SpotlightSearchDropdownProps {
-  customerData: SearchThreadsResponse['customerThreads'];
+  customerData: CustomerThreadItem[];
   activeData: {
     organization: string;
     mobile: string;

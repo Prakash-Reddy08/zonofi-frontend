@@ -3,6 +3,8 @@ import { View, Text, TouchableOpacity, BackHandler } from 'react-native';
 import RNExitApp from 'react-native-exit-app';
 import { colors, globalStyles } from '../styles';
 import { useNavigation } from '@react-navigation/native';
+import { SVGS } from '../assets';
+import { Strings } from '../constants';
 
 export type FallbackComponentProps = { error: Error; resetError: () => void };
 
@@ -32,63 +34,73 @@ export const FallbackComponent: React.FC<FallbackComponentProps> = ({
       style={[
         globalStyles.flex1,
         globalStyles.alCentJcCenter,
-        globalStyles.pH16,
-        {
-          backgroundColor: colors['lightTheme'].green10,
-        },
+        globalStyles.pH48,
+        { backgroundColor: colors['lightTheme'].white },
       ]}
     >
+      <SVGS.CrashError />
       <Text
         style={[
           globalStyles.ttHovesMedium16,
-          {
-            color: colors['lightTheme'].primaryTextBlack,
-            marginBottom: 20,
-            textAlign: 'center',
-          },
+          globalStyles.mT24,
+          globalStyles.mB16,
+          globalStyles.textAlignCenter,
+          { color: colors['lightTheme'].black },
         ]}
       >
-        The app has encountered an unexpected error. You can either go back or
-        exit the app and try again.
+        {Strings.CRASH_ERROR_MESSAGE}
       </Text>
       <Text
         style={[
-          globalStyles.ttHovesMedium14,
-          {
-            color: colors['lightTheme'].primaryTextBlack,
-            marginBottom: 20,
-            textAlign: 'center',
-          },
+          globalStyles.ttHovesRegular14,
+          globalStyles.textAlignCenter,
+          globalStyles.mB36,
+          { color: colors['lightTheme'].black },
         ]}
       >
-        Error: {error.message}
+        {`${Strings.ERROR}: ${error.message}`}
       </Text>
       {isNavigationAvailable && (
-        <TouchableOpacity onPress={handleGoBack} style={{ marginBottom: 10 }}>
+        <TouchableOpacity
+          activeOpacity={0.7}
+          onPress={handleGoBack}
+          style={[
+            globalStyles.pV16,
+            { width: '100%' },
+            globalStyles.borderRd12,
+            globalStyles.alCentJcCenter,
+            globalStyles.mB16,
+            { backgroundColor: colors['lightTheme'].black },
+          ]}
+        >
           <Text
             style={[
               globalStyles.ttHovesMedium16,
-              {
-                color: colors['lightTheme'].primaryTextBlack,
-                textDecorationLine: 'underline',
-              },
+              { color: colors['lightTheme'].white },
             ]}
           >
-            Go Back
+            {Strings.GO_BACK}
           </Text>
         </TouchableOpacity>
       )}
-      <TouchableOpacity onPress={handleExitApp}>
+      <TouchableOpacity
+        activeOpacity={0.7}
+        onPress={handleExitApp}
+        style={[
+          globalStyles.pV16,
+          { width: '100%' },
+          globalStyles.borderRd12,
+          globalStyles.alCentJcCenter,
+          { backgroundColor: colors['lightTheme'].dimGray },
+        ]}
+      >
         <Text
           style={[
-            globalStyles.ttHovesMedium16,
-            {
-              color: colors['lightTheme'].primaryTextBlack,
-              textDecorationLine: 'underline',
-            },
+            globalStyles.ttHovesDemiBold16,
+            { color: colors['lightTheme'].white },
           ]}
         >
-          Exit App
+          {Strings.EXIT}
         </Text>
       </TouchableOpacity>
     </View>

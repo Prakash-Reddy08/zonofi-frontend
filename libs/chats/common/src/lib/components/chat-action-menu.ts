@@ -27,7 +27,6 @@ export type ChatActions =
   | 'campaign'
   | 'priceList'
   | 'dispatch'
-  | 'collectPayment'
   | 'sendDispatch'
   | 'sendOrderReceipt'
   | 'sendPaymentReceipt'
@@ -169,15 +168,15 @@ export const useGetChatActions = (
       hideInMobile: true,
       hideInWeb: false,
     },
-    priceList: {
-      title: 'Send Price List',
-      icon: 'Prices',
-      onPress: () => actionPress(ChatActionType.SEND_PRICE_LIST),
-      color: colors.lavender,
-      disabled: isMember,
-      hideInMobile: true,
-      hideInWeb: false,
-    },
+    // priceList: {
+    //   title: 'Send Price List',
+    //   icon: 'Prices',
+    //   onPress: () => actionPress(ChatActionType.SEND_PRICE_LIST),
+    //   color: colors.lavender,
+    //   disabled: isMember,
+    //   hideInMobile: true,
+    //   hideInWeb: false,
+    // },
     invoice: {
       title: 'Send Invoices',
       icon: 'Invoice',
@@ -242,22 +241,12 @@ export const useGetChatActions = (
       eventType: TrackEventType.CLICKS_CAMPAIGN,
     },
     uploadPayment: {
-      title: 'Upload Payment',
-      icon: 'Payment',
+      title: isWeb() ? 'Upload Payment' : 'Collect Payment',
+      icon: isWeb() ? 'Payment' : 'CollectPayment',
       onPress: () => actionPress(ChatActionType.UPLOAD_PAYMENT),
-      color: colors.lemonChiffon,
-      disabled: isMember,
-      eventType: TrackEventType.UPLOAD_PAYMENT,
-      hideInMobile: true,
-    },
-    collectPayment: {
-      title: 'Collect Payment',
-      icon: 'CollectPayment',
-      onPress: () => actionPress(ChatActionType.COLLECT_PAYMENT),
       color: colors.sereneBlue,
       disabled: isMember,
-      hideInMobile: loggedInUser !== 'sales',
-      hideInWeb: true,
+      eventType: TrackEventType.UPLOAD_PAYMENT,
     },
   };
 

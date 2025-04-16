@@ -5,6 +5,7 @@ import {
 } from '@zonofi/chats-common';
 import { ChatActionType } from '@zonofi/common';
 import {
+  CustomerThreadItem,
   dispatch,
   getCustomerThreads,
   getSelectedPrincipalAccount,
@@ -34,6 +35,9 @@ export const useThreadsSpotlightSearch = (
   const [query, setQuery] = useState('');
   const [dropdownVisible, setDropdownVisible] = useState(false);
   const [isKeyboardFocus, setIsKeyboardFocus] = useState<boolean>(true);
+  const [customerThreadsItems, setCustomerThreadsItems] = useState<
+    CustomerThreadItem[]
+  >([]);
   const [searchThreadsAPI, searchThreadsAPIResponse] =
     useLazySearchThreadsQuery();
   const workSpaceId = useAppSelector(getWorkspaceId);
@@ -218,6 +222,25 @@ export const useThreadsSpotlightSearch = (
   }, []);
 
   useEffect(() => {
+    if (searchThreadsAPIResponse?.data?.customerThreads) {
+      const customerThreads: CustomerThreadItem[] =
+        searchThreadsAPIResponse?.data?.customerThreads.map((item) => ({
+          channel_channelSubType: item?.channelSubType,
+          inviteId: item?.customerId,
+          phone: item?.customer?.phone,
+          channelId: item?.id,
+          channelName: item?.name,
+          createdAt: '',
+          name: item?.customer?.name,
+          distributorCode: item?.customer?.distributorCode,
+          companyName: item?.customer?.companyName,
+        }));
+
+      setCustomerThreadsItems(customerThreads);
+    }
+  }, [searchThreadsAPIResponse]);
+
+  useEffect(() => {
     const handleKeyDownGlobal = (event: KeyboardEvent) => {
       setIsKeyboardFocus(true);
       if (event.key === 'ArrowDown') {
@@ -254,7 +277,7 @@ export const useThreadsSpotlightSearch = (
         event.key === 'Enter'
       ) {
         const foundChannel =
-          searchThreadsAPIResponse?.data?.customerThreads?.[focusedIndex];
+          customerThreadsItems?.[focusedIndex];
         if (focusedBtnIndex === 0) {
           handleCustomerClick(foundChannel?.channelId || '');
         }
@@ -294,6 +317,7 @@ export const useThreadsSpotlightSearch = (
     handleSendInvoice,
     handleSendPaymentRequest,
     searchThreadsAPIResponse,
+    customerThreadsItems,
     totalItems,
     isSpotlightSearchOpen,
     closeSpotlightSearch,
@@ -332,6 +356,7 @@ export const useThreadsSpotlightSearch = (
     focusedBtnIndex,
     setFocusedBtnIndex,
     searchThreadsAPIResponse,
+    customerThreadsItems,
     isSearching,
     handleCustomerClick,
     handleCreateOrderClick,

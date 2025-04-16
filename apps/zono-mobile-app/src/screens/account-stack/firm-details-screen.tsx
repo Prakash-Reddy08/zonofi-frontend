@@ -7,9 +7,9 @@ import {
   Strings,
   TopHeader,
   colors,
-  globalStyles,
+  ScreenWrapper,
 } from '@zonofi/zono-app';
-import { SafeAreaView, ScrollView } from 'react-native';
+import { ScrollView } from 'react-native';
 import { AccountStackNavProps } from '@zonofi/zono-app';
 import {
   ErrorVariants,
@@ -346,11 +346,8 @@ export const FirmDetailsScreen: React.FC<
   };
 
   return (
-    <SafeAreaView
-      style={[
-        globalStyles.flex1,
-        { backgroundColor: colors['lightTheme'].grey97Opacity },
-      ]}
+    <ScreenWrapper
+      containerStyle={[{ backgroundColor: colors['lightTheme'].grey97Opacity }]}
     >
       <TopHeader
         headerText={Strings.FIRM_DETAILS}
@@ -379,6 +376,6 @@ export const FirmDetailsScreen: React.FC<
           />
         ))}
       </ScrollView>
-    </SafeAreaView>
+    </ScreenWrapper>
   );
 };

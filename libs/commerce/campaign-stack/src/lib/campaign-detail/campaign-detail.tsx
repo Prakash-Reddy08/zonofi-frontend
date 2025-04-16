@@ -127,7 +127,9 @@ export const CampaignDetail = () => {
     }, 1500);
   };
 
-  const actionToastData = useAppSelector(getActionToastData);
+  const actionToastData = useAppSelector(getActionToastData)
+
+  console.log('actionToastData', actionToastData)
 
   React.useEffect(() => {
     dispatch(clearAppliedFilter());
@@ -262,9 +264,15 @@ export const CampaignDetail = () => {
         (selectedTab === 'Products' &&
           productsdata?.selectedIds?.length > 0)) && (
         <CustomFooter
+          customInnerStyles={{
+            paddingLeft: 16,
+            paddingRight: 16,
+            paddingTop: 8,
+            paddingBottom: 8,
+          }}
           // position=''
           left={
-            <div style={{ display: 'flex', alignItems: 'center' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
               <GetString
                 text={
                   selectedTab === 'Customers'
@@ -418,22 +426,25 @@ export const CampaignDetail = () => {
         />
       )}
 
-      <CreateCampaignDrawer
-        open={openCampaignDrawer}
-        onClose={() => {
-          productsdata?.getProductList();
-          customersData?.getCustomerList();
-          setOpenCampaignDrawer(false);
-          getCampaignDetails();
-        }}
-        customerRefresh={() => customersData?.getCustomerList()}
-        productRefresh={() => productsdata?.getProductList()}
-        actionType={actionType}
-        setRecentAddedCustomerIds={setRecentAddedCustomerIds}
-        setRecentAddedProductIds={setRecentAddedProductIds}
-        setIsDetailsUpdated={setIsDetailsUpdated}
-        setIsScheduled={setIsScheduled}
-      />
+      {openCampaignDrawer && (
+        <CreateCampaignDrawer
+          open={openCampaignDrawer}
+          onClose={() => {
+            productsdata?.getProductList();
+            customersData?.getCustomerList();
+            setOpenCampaignDrawer(false);
+            getCampaignDetails();
+          }}
+          customerRefresh={() => customersData?.getCustomerList()}
+          productRefresh={() => productsdata?.getProductList()}
+          actionType={actionType}
+          setRecentAddedCustomerIds={setRecentAddedCustomerIds}
+          setRecentAddedProductIds={setRecentAddedProductIds}
+          setIsDetailsUpdated={setIsDetailsUpdated}
+          setIsScheduled={setIsScheduled}
+        />
+      )}
+
       <WarningModal
         open={warningModal?.open}
         onClose={() => setWarningModal({ ...warningModal, open: false })}
@@ -493,7 +504,7 @@ export const CampaignDetail = () => {
         headingStyle={{ fontSize: 14, color: '#000000', fontWeight: 600 }}
         contentStyle={{ fontSize: 16, fontWeight: 400, color: '#595959' }}
         imageContent={
-          <img src={SHARED_SVGS?.CampaginSuccessSvg} alt="campaginSuccess"  />
+          <img src={SHARED_SVGS?.CampaginSuccessSvg} alt="campaginSuccess" />
         }
       />
       {(customersData?.segmentType || segmentDrawerType) && (

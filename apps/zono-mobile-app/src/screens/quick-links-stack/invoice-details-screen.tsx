@@ -6,6 +6,7 @@ import {
   MoreOptionTootlip,
   OrderedProductsListItem,
   SVGS,
+  ScreenWrapper,
   Strings,
   Text,
   TopHeader,
@@ -91,7 +92,7 @@ export const InvoiceDetailsScreen: React.FC<
   );
 
   return (
-    <View style={globalStyles.flex1}>
+    <ScreenWrapper containerStyle={globalStyles.flex1}>
       <TopHeader
         headerText={Strings.INVOICE_DETAILS}
         subHeaderText={selectedPrincipal?.spaceName || ''}
@@ -187,6 +188,6 @@ export const InvoiceDetailsScreen: React.FC<
           },
         ]}
       />
-    </View>
+    </ScreenWrapper>
   );
 };

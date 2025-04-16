@@ -160,6 +160,7 @@ export const BulkUploadProduct: React.FC<BulkUploadProductProps> = ({
       return {
         parentSku: item?.skuCode,
         name: item?.productName,
+        categoryCode: item?.categoryCode,
         productVariants: [
           {
             name: item?.productName,
@@ -706,6 +707,7 @@ export const BulkUploadProduct: React.FC<BulkUploadProductProps> = ({
         netWeight: item?.netWeight,
         volume: item?.volume,
         cfa: itemCfas,
+        categoryCode: item?.categoryCode,
         action: (
           <View style={{ display: 'flex', flexDirection: 'row' }}>
             <TouchableOpacity

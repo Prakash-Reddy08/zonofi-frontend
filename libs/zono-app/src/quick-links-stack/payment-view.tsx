@@ -22,6 +22,7 @@ export const PaymentView: React.FC<Props> = () => {
       screen: ZONOAPPROUTES.PAYMENT_DETAILS_SCREEN,
       params: {
         id,
+        screen: ZONOAPPROUTES.DAYBOOK_SCREEN,
       },
     });
   };

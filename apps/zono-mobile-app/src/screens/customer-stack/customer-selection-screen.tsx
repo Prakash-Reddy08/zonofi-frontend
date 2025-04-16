@@ -21,6 +21,7 @@ import {
   EmptyStateView,
   QuickLinksStackNavProps,
   SVGS,
+  ScreenWrapper,
   SmartFilter,
   SmartFilterRef,
   Strings,
@@ -34,13 +35,7 @@ import {
 } from '@zonofi/zono-app';
 import { isEmpty } from 'lodash';
 import React, { useCallback, useEffect, useState } from 'react';
-import {
-  BackHandler,
-  RefreshControl,
-  ScrollView,
-  StatusBar,
-  View,
-} from 'react-native';
+import { BackHandler, RefreshControl, ScrollView, View } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import { Divider } from 'react-native-paper';
 import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder';
@@ -209,13 +204,11 @@ export const CustomerSelectionScreen: React.FC<
 
   const numbersArray = Array.from({ length: 7 }, (_, index) => index + 1);
   return (
-    <View
-      style={[
-        globalStyles.flex1,
+    <ScreenWrapper
+      containerStyle={[
         { backgroundColor: colors['lightTheme'].homeScreen.backgroundColor },
       ]}
     >
-      <StatusBar backgroundColor={colors['lightTheme'].homeScreen.header} />
       <TopHeader
         headerText="Customers"
         onGoBack={goBackHandler}
@@ -313,6 +306,6 @@ export const CustomerSelectionScreen: React.FC<
           ListFilterKeys.OnboardingStatus,
         ]}
       />
-    </View>
+    </ScreenWrapper>
   );
 };

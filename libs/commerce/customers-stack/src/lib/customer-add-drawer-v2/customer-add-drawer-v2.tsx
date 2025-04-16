@@ -36,6 +36,9 @@ interface CustomerAddDrawerV2Props {
   editOpenedFromList: boolean;
   setFormEdited?: any;
   eachCustomerCode?: string;
+  setIsCustomerDetailsDrawerOpen?: React.Dispatch<
+    React.SetStateAction<boolean>
+  >;
 }
 
 // Add interface for complete form data
@@ -51,6 +54,7 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
   editOpenedFromList,
   setFormEdited,
   eachCustomerCode,
+  setIsCustomerDetailsDrawerOpen,
 }) => {
   // RTK Queries
   const [createCustomersAPI, createCustomersAPIResponse] =
@@ -112,6 +116,15 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
     language: '',
     priceListDisable: false,
   });
+
+  React.useEffect(() => {
+    (window as any).openCustomerAddDrawer = () => {
+      setIsOpenDrawer({ open: true, type: 'new' });
+    };
+    (window as any).closeCustomerAddDrawer = () => {
+      setIsOpenDrawer({ open: false, type: 'new' });
+    };
+  }, []);
 
   React.useEffect(() => {
     if (!isOpenDrawer?.open) {
@@ -492,6 +505,7 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
         }
         onCloseAddCustomerDrawer(true);
         setFormEdited(false);
+        setIsCustomerDetailsDrawerOpen && setIsCustomerDetailsDrawerOpen(true);
       } else if (createCustomersAPIResponse?.data?.errors[0]?.message) {
         setErrorModal({
           show: true,
