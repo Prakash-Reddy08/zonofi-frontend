@@ -1,10 +1,10 @@
 import { colors, globalStyles, SVGS } from '@zonofi/zono-app';
-import { View, Text, StyleSheet } from 'react-native';
-import { ChannelItem, TagGroup } from './segments-screen';
+import { View, Text } from 'react-native';
+import { CustomerSegment } from '@zonofi/seller-rtk-store';
 
 type TagGroupCardProps = {
   title: String;
-  data: ChannelItem[]
+  data: CustomerSegment[]
 };
 
 

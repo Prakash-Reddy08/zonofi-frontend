@@ -1,31 +1,29 @@
 import React, { useEffect, useRef } from 'react';
 import {
+  ACTUAL_WIDTH,
   colors,
   CustomerStackNavProps,
+  EmptyStateView,
+  globalStyles,
   ScreenWrapper,
+  SegmentsTagGroup,
   Strings,
+  SVGS,
   TopHeader,
-  useGetHeaderText,
 } from '@zonofi/zono-app';
 import { FlashList } from '@shopify/flash-list/src';
-import { SegmentsTagGroup } from './segments-tag-group';
 import {
+  CustomerSearchResponse,
+  CustomerSegment,
   getCurrentChannel,
   getWorkspaceId,
   useAppSelector,
   useLazySearchCustomerQuery,
 } from '@zonofi/seller-rtk-store';
 
-export type ChannelItem = {
-  id: string;
-  channelName: string;
-  type: string;
-  folderId: string;
-};
-
 export type TagGroup = {
   title: string;
-  data: ChannelItem[];
+  data: CustomerSegment[];
 };
 
 export const SegmentsScreen: React.FC<
@@ -37,12 +35,10 @@ export const SegmentsScreen: React.FC<
 
   const tagGroupsRef = useRef<TagGroup[]>([]);
 
-  const [getCustomerDetails] =
-    useLazySearchCustomerQuery();
+  const [getCustomerDetails] = useLazySearchCustomerQuery();
 
-  const convertToTagGroups = (response: any): TagGroup[] => {
+  const convertToTagGroups = (response: CustomerSearchResponse): TagGroup[] => {
     const result: TagGroup[] = [];
-
     for (const key in response) {
       const value = response[key];
       if (key == 'routes' || key == 'segments') {
@@ -52,6 +48,7 @@ export const SegmentsScreen: React.FC<
         });
       }
     }
+
     return result.reverse();
   };
 
@@ -63,8 +60,9 @@ export const SegmentsScreen: React.FC<
       includeInactive: true,
       includeCFA: true,
     });
-    tagGroupsRef.current = convertToTagGroups(response.data);
-
+    tagGroupsRef.current = convertToTagGroups(
+      response.data as CustomerSearchResponse
+    );
     forceUpdate();
   };
 
@@ -85,7 +83,7 @@ export const SegmentsScreen: React.FC<
       <TopHeader
         headerText={Strings.SEGMENTS_HEADERTEXT}
         onGoBack={onGoBack}
-        subHeaderText={channelName || ""}
+        subHeaderText={channelName || ''}
       />
       <FlashList
         data={tagGroupsRef.current}

@@ -244,8 +244,10 @@ import BankIcon from './bank_icon.svg';
 import CrashError from './crash_error.svg';
 import Add from './Add.svg'
 import Location from './Location.svg'
+import NoRoutes from './no-routes.svg'
 
 export const SVGS = {
+  NoRoutes,
   Location,
   Add,
   CrashError,
