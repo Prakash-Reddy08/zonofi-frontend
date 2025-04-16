@@ -312,7 +312,7 @@ export const Templates: React.FC<TemplatesProps> = ({
       />
       {isTemplatesLoading ? (
         <div style={{ flex: 1, display: 'flex', backgroundColor: '#fff' }}>
-          <TableSkeleton columnCount={3} />
+          <TableSkeleton columnCount={3} rowCount={30}/>
         </div>
       ) : (
         <div className="campaign-template-list-container">
