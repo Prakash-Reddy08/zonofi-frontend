@@ -38,9 +38,11 @@ export const TemplateHeader: React.FC<TemplateHeaderProps> = ({
   return (
     <div
       className="campaign-template-header"
-      style={{ background: isTemplatesLoading ? '#fff' : 'transparent' }}
+      style={{ background:  'transparent' }}
     >
+      <GetString text="Template Library" fontStyle="semibold" fontSize="20px" style={globalStyles.mB12} />
       <div className="campaign-template-header-right">
+        <div style={globalStyles.displayFlex}>
         {templates?.map((template) => (
           <div
             className={`campaign-template-button primary-font-regular ${
@@ -55,9 +57,9 @@ export const TemplateHeader: React.FC<TemplateHeaderProps> = ({
             {template}
           </div>
         ))}
-      </div>
-      <div className="campaign-template-header-right">
-        <div>
+        </div>
+    
+
           <div style={{ cursor: 'pointer' }}>
             <CustomPopUp
               icon={
@@ -73,7 +75,7 @@ export const TemplateHeader: React.FC<TemplateHeaderProps> = ({
                         ?.text ?? 'Language'
                     }
                     fontSize="12px"
-                    style={{ ...globalStyles.mB3 }}
+                    style={{...globalStyles.mB3}}
                   />
                   <img
                     src={
@@ -81,7 +83,7 @@ export const TemplateHeader: React.FC<TemplateHeaderProps> = ({
                         ? SHARED_SVGS.ArrowDown
                         : SHARED_SVGS.ArrowUp
                     }
-                    style={{ height: 14 }}
+                    style={{height: 14}}
                   />
                 </div>
               }
@@ -101,12 +103,13 @@ export const TemplateHeader: React.FC<TemplateHeaderProps> = ({
                   {languageList?.map((x) => (
                     <div
                       className="campaign-template-laguage-dropdown"
-                      onClick={() => {
+                      onClick={() => { 
                         if (x?.id === selectedLanguage) {
                           setSelectedLanguage('');
                         } else {
                           setSelectedLanguage(x?.id);
                         }
+
                       }}
                     >
                       <img src={SHARED_SVGS.languageIcon} />
@@ -116,9 +119,7 @@ export const TemplateHeader: React.FC<TemplateHeaderProps> = ({
                           src={SHARED_SVGS.RightBlue}
                           style={{ height: 20, width: 20 }}
                         />
-                      ) : (
-                        <div style={{ width: 20 }} />
-                      )}
+                      ) : <div style={{width: 20}} />}
                     </div>
                   ))}
                 </div>
@@ -130,7 +131,7 @@ export const TemplateHeader: React.FC<TemplateHeaderProps> = ({
               }}
             />
           </div>
-        </div>
+
       </div>
     </div>
   );

@@ -14,7 +14,7 @@ import React from 'react';
 import { useProductsList } from '../hooks/useProductsList';
 import { getFormattedAmount } from '@zonofi/common';
 import { EmptyView } from '@zonofi/commerce-design-system';
-import { CampaignDataProps } from '../CreateCampaignsDrawer';
+import { CampaignDataProps } from '../CreateCampaigns';
 import {
   StringInputItemOptions,
   ListInputItemOptions,

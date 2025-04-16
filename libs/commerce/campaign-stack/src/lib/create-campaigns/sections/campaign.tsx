@@ -2,7 +2,7 @@ import React from 'react';
 import { CampaignForm } from '../views/campaign-form';
 import { ProductsList } from '../views/products';
 import { CustomersList } from '../views/customers';
-import { CampaignDataProps } from '../CreateCampaignsDrawer';
+import { CampaignDataProps } from '../CreateCampaigns';
 import { CampaignMobilePreview } from '../views/mobile-preview';
 import { fileData } from '../hooks/useCreateCampaign';
 import { CampaignPreview } from '../views/campaign-preview';
@@ -27,7 +27,7 @@ interface CampaignProps {
   actionType: CampaignActionType;
   setOpenCustomerUploadDrawer: React.Dispatch<React.SetStateAction<boolean>>;
   openCustomerUploadDrawer: boolean;
-  setOpenCustomersDrawer: React.Dispatch<React.SetStateAction<boolean>>;
+  setOpenCustomersDrawer: React.Dispatch<React.SetStateAction<boolean>>
   openCustomersDrawer: boolean;
   addCustomerSuccess: () => void;
 }
@@ -49,7 +49,7 @@ export const Campaign: React.FC<CampaignProps> = ({
   openCustomerUploadDrawer,
   setOpenCustomersDrawer,
   openCustomersDrawer,
-  addCustomerSuccess,
+  addCustomerSuccess
 }) => {
   return (
     <div className="create-campaign-drawer-campaign-page">

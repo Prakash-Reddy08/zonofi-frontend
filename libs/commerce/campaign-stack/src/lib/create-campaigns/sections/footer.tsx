@@ -1,6 +1,6 @@
 import { DualButton, GetString } from '@zonofi/zo-components';
 import React from 'react';
-import { CampaignDataProps } from '../CreateCampaignsDrawer';
+import { CampaignDataProps } from '../CreateCampaigns';
 import { isEmpty } from 'lodash';
 import { useFooter } from '../hooks/useFooter';
 import { ProductAddDrawer } from '@zonofi/commerce-products-stack';

@@ -3,9 +3,9 @@ import { Box } from '@mui/material';
 import { ZoInputText, ZoSelect, ZoInputTextArea } from '@zonofi/zo-components';
 import { globalStyles } from '@zonofi/shared';
 import { CampaignMessage } from '@zonofi/seller-rtk-store';
-import { CampaignDataProps } from '../CreateCampaignsDrawer';
+import { CampaignDataProps } from '../CreateCampaigns';
 import _ from 'lodash';
-import '../create-campaign-drawer.scss';
+import '../create-campaign.scss';
 interface CampaignTemplateDropDownProps {
   item: {
     id: string;

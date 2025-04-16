@@ -3,7 +3,6 @@ import {
   useAppSelector,
   getWorkspaceId,
   getSelectedPrincipalAccount,
-  useGetWhatsappTemplatesMutation,
   SelectedTemplate,
   CampaignMessage,
   useGetCampaignCustomTemplatesMutation,
