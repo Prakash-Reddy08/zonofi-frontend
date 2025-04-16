@@ -1,4 +1,3 @@
-import { GetString } from '../../template-form/component/get-string';
 import React from 'react';
 
 /**

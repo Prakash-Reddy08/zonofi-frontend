@@ -139,8 +139,30 @@ export const useCollectPaymentCallabcks = ({
   };
 
   const onConfirmImageDeletion = useCallback(async () => {
-    const { selectedFile, isParse } = mediaFileState;
+    const { selectedFile, isParse, parseId } = mediaFileState;
     if (!selectedFile) return;
+
+    const cleanupFunc = () => {
+      setMediaFileState((prev) => ({
+        ...prev,
+        selectedFile: null,
+        ...(isParse &&
+          selectedFile.id === Number(parseId) && {
+            isParse: false,
+            parseId: '',
+          }),
+      }));
+
+      collectPaymentModalRef.current?.closeDeleteActionModal();
+      dispatch(
+        showToast({
+          canDisplay: true,
+          message: Strings.ATTACHMENT_DELETED,
+          responseStatus: 'Success',
+          type: ErrorVariants.SUCCESS,
+        })
+      );
+    };
 
     // First remove from state
     setMediaState((prevState: MediaState) => ({
@@ -162,7 +184,7 @@ export const useCollectPaymentCallabcks = ({
       });
     }
 
-    if (isParse) {
+    if (selectedFile.id === Number(parseId) && isParse) {
       setPaymentState((prev) => ({
         ...prev,
         selectedPaymentMode: null,
@@ -174,25 +196,7 @@ export const useCollectPaymentCallabcks = ({
         }, {} as PaymentDetailsState)
       );
     }
-
-    setMediaFileState((prev: MediaFileState) => ({
-      ...prev,
-      selectedFile: null,
-      isParse: false,
-      parseId: '',
-    }));
-
-    collectPaymentModalRef.current?.closeDeleteActionModal();
-    setTimeout(() => {
-      dispatch(
-        showToast({
-          canDisplay: true,
-          message: Strings.ATTACHMENT_DELETED,
-          responseStatus: 'Success',
-          type: ErrorVariants.SUCCESS,
-        })
-      );
-    }, 100);
+    cleanupFunc();
   }, [mediaFileState.selectedFile, mediaFileState.isParse, payment_Id]);
 
   const onSelectMediaPress = useCallback((item: CollectMediaItem) => {

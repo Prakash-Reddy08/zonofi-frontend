@@ -15,6 +15,7 @@ export const useTemplates = () => {
 
   const sellerWorkspaceId =
     selectedPrincipal.principalWorkspaceId || workspaceId;
+    
   React.useEffect(() => {
     getTemplatesAPI({ sellerWorkspaceId, name: 'campaign' });
   }, []);

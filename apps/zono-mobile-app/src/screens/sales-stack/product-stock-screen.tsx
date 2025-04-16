@@ -1,9 +1,9 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, FlatList, View } from 'react-native';
+import { FlatList, View } from 'react-native';
+import { ActivityIndicator } from 'react-native-paper';
 import {
   MobileSiftScreen,
   ProductVariants,
-  StockProductItem,
   TreeFilterKeys,
   clearStockWithQuantity,
   dispatch,
