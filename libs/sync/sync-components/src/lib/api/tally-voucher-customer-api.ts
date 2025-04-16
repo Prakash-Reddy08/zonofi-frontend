@@ -2,7 +2,8 @@ import {
   getTallyVoucherCustomerWithDateRange,
   getTallyVoucherCustomersWithAlterId,
 } from '../helpers/tally-voucher-customer-payload';
-
+import { tallyCustomersGroupRequestPayload } from '../helpers/constants';
+import moment from 'moment';
 interface TallyVoucherCustomersAPIProps {
   VOUCHERS_CUSTOMERS_ALTERID: string;
   hostname: string;
@@ -18,40 +19,57 @@ export const TallyVoucherCustomersAPI = async ({
   fromDate,
   toDate,
 }: TallyVoucherCustomersAPIProps) => {
-
   let VoucherCustomersResponse = null;
+  let voucherCustomerGroupsResponse = null;
+  let groupNames = null;
 
-  if (VOUCHERS_CUSTOMERS_ALTERID && VOUCHERS_CUSTOMERS_ALTERID !== undefined) {
-    console.log(
-      'Request Payload Customers(Ledger): ',
-      getTallyVoucherCustomersWithAlterId(fromDate,VOUCHERS_CUSTOMERS_ALTERID)
-    );
+  const newFromDate = moment(fromDate).subtract(1, 'days').format('YYYYMMDD'); 
+  console.log('newFromDate',newFromDate);
+  //@ts-ignore
+  voucherCustomerGroupsResponse = await window.electron.getCustomerGroups({
+    hostname,
+    xmlReqData: tallyCustomersGroupRequestPayload,
+  });
 
-    //@ts-ignore
-    VoucherCustomersResponse = await window.electron.getTallyVoucherCustomers({
-      hostname,
-      xmlReqData: getTallyVoucherCustomersWithAlterId(
-        fromDate,
-        VOUCHERS_CUSTOMERS_ALTERID
-      ),
-      workspaceId,
-    });
-  } else {
-    console.log(
-      'Request Payload VoucherCustomers(Ledger): ',
-      getTallyVoucherCustomerWithDateRange(fromDate, toDate)
-    );
+  console.log('voucherCustomerGroupsResponse: ', voucherCustomerGroupsResponse);
 
-    //@ts-ignore
-    VoucherCustomersResponse = await window.electron.getTallyVoucherCustomers({
-      hostname,
-      xmlReqData: getTallyVoucherCustomerWithDateRange(fromDate, toDate),
-      workspaceId,
-    });
-    console.log('VoucherCustomersResponse: ', VoucherCustomersResponse);
-  }
+  groupNames = await extractGroupNames(voucherCustomerGroupsResponse);
+  console.log(
+    'Request Payload VoucherCustomers(Ledger): ',
+    getTallyVoucherCustomerWithDateRange(newFromDate, toDate)
+  );
+
+  //@ts-ignore
+  VoucherCustomersResponse = await window.electron.getTallyVoucherCustomers({
+    hostname,
+    xmlReqData: getTallyVoucherCustomerWithDateRange(newFromDate, toDate),
+    workspaceId,
+  });
+
+  // console.log('VoucherCustomersResponse: ', VoucherCustomersResponse);
 
   return {
+    voucherCustomerGroupsResponse,
     VoucherCustomersResponse,
   };
+};
+
+const extractGroupNames = (xmlData: string): string[] => {
+  try {
+    const parser = new DOMParser();
+    const xmlDoc = parser.parseFromString(xmlData, 'text/xml');
+    const groupElements = xmlDoc.getElementsByTagName('GROUP');
+
+    const groupNames: string[] = [];
+    for (let i = 0; i < groupElements.length; i++) {
+      const groupName = groupElements[i].getAttribute('NAME');
+      if (groupName) {
+        groupNames.push(groupName.replace(/&/g, '&amp;'));
+      }
+    }
+    return groupNames;
+  } catch (error) {
+    console.error('Error parsing XML with DOMParser: ', error);
+    return [];
+  }
 };

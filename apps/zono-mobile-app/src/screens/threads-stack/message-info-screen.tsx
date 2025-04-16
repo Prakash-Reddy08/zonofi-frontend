@@ -11,6 +11,7 @@ import {
   ACTUAL_HEIGHT,
   getMetricValue,
   ThreadsStackNavProps,
+  ScreenWrapper,
 } from '@zonofi/zono-app';
 import { MessageTemplate } from '@zonofi/chats-native';
 
@@ -102,11 +103,8 @@ export const MessageInfoScreen: React.FC<
         ];
 
   return (
-    <View
-      style={[
-        globalStyles.flex1,
-        { backgroundColor: colors['lightTheme'].cloudedPearl },
-      ]}
+    <ScreenWrapper
+      containerStyle={[{ backgroundColor: colors['lightTheme'].cloudedPearl }]}
     >
       <TopHeader
         headerText={Strings.MESSAGE_INFO}
@@ -216,6 +214,6 @@ export const MessageInfoScreen: React.FC<
           ))}
         </View>
       </View>
-    </View>
+    </ScreenWrapper>
   );
 };

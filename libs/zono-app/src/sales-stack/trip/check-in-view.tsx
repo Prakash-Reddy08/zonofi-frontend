@@ -54,7 +54,7 @@ interface Info {
 }
 
 const getLatLngTxt = (lat: number | string, lng: number | string) => {
-  if (lat && lng) return `Lat & Lon: ${lat}, ${lng}`;
+  if (lat && lng) return `Lat & Long: ${lat}, ${lng}`;
   return '';
 };
 
@@ -94,15 +94,15 @@ export const CheckInView: React.FC<CheckInViewProps> = ({
     useLazySearchCustomerQuery();
 
   const [customerLocation, setCustomerLocation] = React.useState({
-    latitude: 17.4215689,
-    longitude: 78.3480865,
+    latitude: 0,
+    longitude: 0,
     address: '',
   });
 
   // Initial state with a default salesmanLocation
   const [salesmanLocation, setSalesmanLocation] = React.useState({
-    latitude: checkinLocation?.lat || 17.4215689,
-    longitude: checkinLocation?.lng || 78.3480865,
+    latitude: checkinLocation?.lat || 0,
+    longitude: checkinLocation?.lng || 0,
   });
   const [salesmanAddress, setSalesmanAddress] = React.useState({
     address: '',
@@ -125,9 +125,17 @@ export const CheckInView: React.FC<CheckInViewProps> = ({
         customerDetailsResponse.isUninitialized ||
         customerDetailsResponse.isLoading ||
         customerDetailsResponse.isFetching,
-      val: `${
-        customerLocation?.address ? `${customerLocation?.address}\n` : ''
-      }${getLatLngTxt(customerLocation.latitude, customerLocation.longitude)}`,
+      val:
+        customerLocation.latitude !== 0 && customerLocation.longitude !== 0
+          ? `${
+              customerLocation?.address ? `${customerLocation?.address}\n` : ''
+            }${getLatLngTxt(
+              customerLocation.latitude,
+              customerLocation.longitude
+            )}`
+          : customerLocation?.address
+          ? `${customerLocation?.address}\n`
+          : '-',
     },
     {
       icon: <SVGS.CurrentLocationIcon />,
@@ -318,8 +326,14 @@ export const CheckInView: React.FC<CheckInViewProps> = ({
           <MapView
             style={styles.map}
             region={{
-              latitude: customerLocation.latitude,
-              longitude: customerLocation.longitude,
+              latitude:
+                customerLocation.latitude !== 0
+                  ? customerLocation.latitude
+                  : salesmanLocation.latitude,
+              longitude:
+                customerLocation.longitude !== 0
+                  ? customerLocation.longitude
+                  : salesmanLocation.longitude,
               latitudeDelta: 0.015,
               longitudeDelta: 0.015,
             }}

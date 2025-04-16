@@ -120,6 +120,7 @@ export interface ProductUpload {
   netWeight: string;
   volume: string;
   cfa: string;
+  categoryCode: string;
 }
 
 interface divisionCodes {
@@ -334,6 +335,7 @@ interface Categories {
 export interface CreateProductRequest {
   parentSku: string;
   name: string;
+  id?: number;
   productVariants: ProductVariantList[];
   divisionCFACodes?: {
     cfaCode: string;

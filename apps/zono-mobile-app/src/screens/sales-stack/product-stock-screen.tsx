@@ -32,6 +32,7 @@ import {
   ProductStockGroupModalRef,
   ProductStockGroupModal,
   mapStockProductToProductVariant,
+  ScreenWrapper,
 } from '@zonofi/zono-app';
 import { isEmpty } from 'lodash';
 
@@ -144,11 +145,8 @@ export const ProductStockScreen: React.FC<
   );
 
   return (
-    <View
-      style={[
-        globalStyles.flex1,
-        { backgroundColor: colors['lightTheme'].cloudedPearl },
-      ]}
+    <ScreenWrapper
+      containerStyle={[{ backgroundColor: colors['lightTheme'].cloudedPearl }]}
     >
       <TopHeader
         headerText={Strings.TRIP_STOCK_ISSUE}
@@ -253,6 +251,6 @@ export const ProductStockScreen: React.FC<
         />
       </View>
       <ProductStockGroupModal ref={productStockGroupModalRef} />
-    </View>
+    </ScreenWrapper>
   );
 };

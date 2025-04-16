@@ -32,7 +32,7 @@ export const TallyVoucherAPI = async ({
   let voucherTypeNames = null;
   let voucherGroupsResponseafter = null;
 
-  if (VOUCHERS_ALTERID && VOUCHERS_ALTERID !== undefined) {
+  if (VOUCHERS_ALTERID && VOUCHERS_ALTERID !== undefined && VOUCHERS_ALTERID > '0') {
     // toast.info('Initiated fetching Invoices from Tally');
     console.log(
       'Request Payload Invoices Group: ',

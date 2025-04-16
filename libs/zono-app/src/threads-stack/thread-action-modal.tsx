@@ -1,5 +1,10 @@
 import React, { Ref } from 'react';
-import { ActivityIndicator, TouchableOpacity, View } from 'react-native';
+import {
+  ActivityIndicator,
+  ColorValue,
+  TouchableOpacity,
+  View,
+} from 'react-native';
 import {
   BottomSheetModal,
   BottomSheetView,
@@ -22,6 +27,7 @@ interface ThreadActionModalProps {
     text: string;
     onPress: () => void;
     evenType?: TrackEventType;
+    titleColor?: ColorValue;
   }[];
 }
 
@@ -52,9 +58,6 @@ export const ThreadActionModal = React.forwardRef(
         contentHeight={animatedContentHeight}
         backgroundStyle={{
           backgroundColor: colors['lightTheme'].background,
-        }}
-        handleIndicatorStyle={{
-          display: 'none',
         }}
         onBackdropPress={onBackdropPress}
       >
@@ -135,7 +138,11 @@ export const ThreadActionModal = React.forwardRef(
                     <Text
                       style={[
                         globalStyles.ttHovesMedium16,
-                        { color: colors['lightTheme'].primaryTextBlack },
+                        {
+                          color:
+                            item.titleColor ||
+                            colors['lightTheme'].primaryTextBlack,
+                        },
                       ]}
                     >
                       {item?.text}

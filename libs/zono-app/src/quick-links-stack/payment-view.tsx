@@ -22,6 +22,7 @@ export const PaymentView: React.FC<Props> = () => {
       screen: ZONOAPPROUTES.PAYMENT_DETAILS_SCREEN,
       params: {
         id,
+        screen: ZONOAPPROUTES.DAYBOOK_SCREEN,
       },
     });
   };
@@ -37,6 +38,7 @@ export const PaymentView: React.FC<Props> = () => {
       data={data}
       renderItem={renderItem}
       onEndReached={handleEndReached}
+      estimatedItemSize={170}
       onEndReachedThreshold={0.2}
       contentContainerStyle={{
         paddingTop: 4,

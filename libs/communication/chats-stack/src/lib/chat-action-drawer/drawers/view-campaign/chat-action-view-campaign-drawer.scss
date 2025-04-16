@@ -90,6 +90,7 @@
     padding-bottom: 0px;
     background-color: #fff;
     border-top-right-radius: 16px;
+    margin-top: 16px;
     border-top-left-radius: 16px;
   }
 
@@ -219,7 +220,7 @@
 }
 .view-campaign-custom-footer-assign-button {
   display: flex;
-  padding: 12px 16px;
+  padding: 2px 16px;
   align-items: center;
   gap: 8px;
   border-radius: 4px;
@@ -262,7 +263,7 @@
     padding: 16px;
     justify-content: space-between;
     align-items: center;
-    background-color: #132c45;
+    background-color: #008069;
     align-self: stretch;
     color: #ffffff;
     overflow: hidden;

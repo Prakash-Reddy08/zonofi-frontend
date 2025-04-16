@@ -338,13 +338,13 @@ export const DummySmartFilter: React.FC<SmartFilterProps> = ({
                   inputItems: [
                     {
                       id: 'ACTIVE',
-                      value: 'Active',
+                      value: 'Enabled',
                       selected: false,
                       eitherOr: true,
                     },
                     {
                       id: 'INACTIVE',
-                      value: 'Inactive',
+                      value: 'Disabled',
                       selected: false,
                       eitherOr: true,
                     },

@@ -90,7 +90,14 @@ export const SendPaymentRequest: React.FC<SendPaymentRequestProps> = ({
                   inputFieldProps={{
                     name: 'Amount',
                     value: amountValue,
-                    onChange: (e) => setAmountValue(e.target.value),
+                    onChange: (e) => {
+                      if (
+                        e.target.value === '' ||
+                        !isNaN(Number(e.target.value))
+                      ) {
+                        setAmountValue(e.target.value);
+                      }
+                    },
                     type: 'text',
                   }}
                   inputType={'number'}
@@ -99,6 +106,7 @@ export const SendPaymentRequest: React.FC<SendPaymentRequestProps> = ({
                   onFocus={() => {}}
                   onBlur={(val) => {}}
                   customZoInputContainerStyle={{ width: 220 }}
+                  focusInput={true}
                   startAdornment={
                     <div>
                       <InputAdornment position="start">
@@ -124,7 +132,7 @@ export const SendPaymentRequest: React.FC<SendPaymentRequestProps> = ({
                   customZoInputContainerStyle={{ width: '100%' }}
                 />
               </div>
-              {invoiceCount && invoiceCount > 0 ? (
+              {invoiceCount && invoiceCount > 0 && amountValue ? (
                 <div className="payment-strip">
                   <img
                     src={SHARED_SVGS.InfoIcon}
@@ -185,6 +193,7 @@ export const SendPaymentRequest: React.FC<SendPaymentRequestProps> = ({
             setSelectedBank={setSelectedBank}
             selectedUPI={selectedUPI}
             selectedBank={selectedBank}
+            onOpenDrawer={onOpenDrawer}
             upiActions={upiActions}
             bankActions={bankActions}
             getAccountsLoading={getAccountsLoading}

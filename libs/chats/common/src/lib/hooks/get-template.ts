@@ -150,26 +150,12 @@ const TemplateButtonsMap = (
     permissions: [],
   },
   accept_payment: {
-    text: 'Review and Accept Payment',
-    onPress: () => {
-      if (isWeb()) {
-        onButtonPress(ChatActionType.REVIEW_AND_ACCEPT_PAYMENT, props);
-      } else {
-        onButtonPress(ChatActionType.ACCEPT_PAYMENT, props);
-      }
-    },
+    text: 'Review & Confirm Payment',
+    onPress: () =>
+      onButtonPress(ChatActionType.REVIEW_AND_ACCEPT_PAYMENT, props),
     condition: !isDistrbutor,
     disabled: Object.keys((props as MessageEnvelope).actions || {}).some((x) =>
       ['accpetPayment', 'rejectPayment'].includes(x)
-    ),
-    permissions: ['payments_write'],
-  },
-  confirm_payment: {
-    text: 'Confirm Payment Received',
-    onPress: () => onButtonPress('accept_payment', props),
-    condition: false,
-    disabled: Object.keys((props as MessageEnvelope).actions || {}).some((x) =>
-      ['confirmPayment', 'rejectPayment'].includes(x)
     ),
     permissions: ['payments_write'],
   },
@@ -838,7 +824,6 @@ export const useGetTemplateFromData = (
       customerId: msgCustomerId,
       entityId: msgData?.paymentTransactionId,
     },
-    confirm_payment: envelope,
     reject_payment: envelope,
     review_invoice: {
       customerId: msgCustomerId,
@@ -925,7 +910,6 @@ export const useGetTemplateFromData = (
     }
   } else if (originalTemplate && !isEmpty(originalTemplate)) {
     if (noIntentTemplateSchema.safeParse(originalTemplate).success) {
-      console.log('noIntentTemplateSchema', envelope?.timetoken);
       const currentTemplate = Object.entries(
         originalTemplate as NoIntentTemplate
       )?.[0];
@@ -955,7 +939,6 @@ export const useGetTemplateFromData = (
       const templateParams = currentTemplate[1]?.params || [];
       const templateComponents = TemplateComponentsMap?.[name] || [];
       const buttons = getButtons(name);
-      console.log('templateParams', envelope?.timetoken);
 
       return {
         template: {

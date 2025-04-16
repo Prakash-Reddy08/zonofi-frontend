@@ -135,17 +135,17 @@ export const AddBankAccountDrawerBody: React.FC<
           </span>
           <ZoInputText
             name="ifscCode"
-            error={!addBankDetailsErrors.ifscCode?.success}
+            error={!addBankDetailsErrors.IFSCCode?.success}
             onBlur={(val: string) => {
-              handleBankDetailsChange('ifscCode', val);
+              handleBankDetailsChange('IFSCCode', val);
             }}
-            value={addBankDetailsData.ifscCode}
+            value={addBankDetailsData.IFSCCode}
             placeholder="Enter IFSC Code"
             helperText={
-              !addBankDetailsErrors.ifscCode?.success &&
-              addBankDetailsErrors.ifscCode?.error
+              !addBankDetailsErrors.IFSCCode?.success &&
+              addBankDetailsErrors.IFSCCode?.error
             }
-            showIcon={!addBankDetailsErrors.ifscCode?.success}
+            showIcon={!addBankDetailsErrors.IFSCCode?.success}
             helperTextProps={{
               style: {
                 color: 'red',
@@ -153,12 +153,12 @@ export const AddBankAccountDrawerBody: React.FC<
             }}
             inputFieldProps={{
               name: 'ifscCode',
-              value: addBankDetailsData.ifscCode,
+              value: addBankDetailsData.IFSCCode,
               onChange: (e: { target: { value: string } }) => {
                 const value = e.target.value
                   .replace(/[^a-zA-Z0-9\s]/g, '')
                   .toUpperCase();
-                handleBankDetailsChange('ifscCode', value);
+                handleBankDetailsChange('IFSCCode', value);
               },
             }}
           />

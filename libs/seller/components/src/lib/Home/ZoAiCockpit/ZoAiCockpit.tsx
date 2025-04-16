@@ -65,7 +65,7 @@ export const ZoAICockpit: React.FC<ZoAICockpitProps> = ({
             onClick={onToggleFilter}
           >
             <CustomSvg
-              svg={SHARED_SVGS.FilterNew}
+              svg={SHARED_SVGS.FilterIcon}
               colors={{
                 fill: '#6A6A6A',
               }}
@@ -157,6 +157,10 @@ export const ZoAICockpit: React.FC<ZoAICockpitProps> = ({
                       style={{
                         ...globalStyles.displayFlex,
                         ...globalStyles.mL6,
+                        gap: '2px',
+                        marginLeft: '0px',
+                        lineHeight: '1.4',
+                        alignItems: 'end',
                       }}
                     >
                       <img
@@ -166,7 +170,6 @@ export const ZoAICockpit: React.FC<ZoAICockpitProps> = ({
                             ? SHARED_SVGS.TrendingDownIcon
                             : SHARED_SVGS.TrendingUpIcon
                         }
-                        style={{ marginRight: '4px' }}
                       />
 
                       <span
@@ -175,7 +178,7 @@ export const ZoAICockpit: React.FC<ZoAICockpitProps> = ({
                           color:
                             item?.comparison_percent < 0
                               ? '#DD360C'
-                              : '#3FC227',
+                              : '#2ABB7F',
                         }}
                         className="seller-font-size-small"
                       >
@@ -226,14 +229,14 @@ export const ZoAICockpit: React.FC<ZoAICockpitProps> = ({
             className="kpi-summary-card align-center kpi-summary-card-add"
             onClick={handleKpiClick}
           >
-            <div className="add-kpi-button">
-              <div
-                className="add-kpi-button-text"
-                style={theme.fontConfig.bold}
-              >
-                +
-              </div>
-            </div>
+            <img
+              src={SHARED_SVGS.AddCircleBlueIcon}
+              alt=""
+              style={{
+                width: '24px',
+                height: '24px',
+              }}
+            />
             <div
               className="add-kpi-text seller-font-size-small"
               style={theme.fontConfig.regular}

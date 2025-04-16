@@ -19,6 +19,7 @@ export const Settings: React.FC = () => {
     erpFileUploadAPI,
     vouchersAlterId,
     productHideAlterId,
+    voucherProductHideAlterId,
     customerHideAlterId,
     voucherCustomerHideAlterId,
     erpColumnMapping,
@@ -29,6 +30,7 @@ export const Settings: React.FC = () => {
     startDate,
     voucherStartDate,
     productStartDate,
+    voucherProductStartDate,
     customerStartDate,
     voucherCustomerStartDate,
     isCustomerMapped,
@@ -45,7 +47,6 @@ export const Settings: React.FC = () => {
     handleCheckConfiguration,
     handleGoToWebApp,
     setConfig,
-    setChanged,
     setMapped,
     setIsCustomerMapped,
     setIsProductMapped,
@@ -56,6 +57,8 @@ export const Settings: React.FC = () => {
     setVoucherStartDate,
     setProductStartDate,
     setCustomerStartDate,
+    setVoucherProductStartDate,
+    setVoucherCustomerStartDate,
   } = useSettings();
 
   console.log('config?.productAlterId: ', config?.productAlterId);
@@ -87,9 +90,12 @@ export const Settings: React.FC = () => {
                   startDate={startDate}
                   voucherCustomerStartDate={voucherCustomerStartDate}
                   productStartDate={productStartDate}
+                  voucherProductStartDate={voucherProductStartDate}
                   customerStartDate={customerStartDate}
                   setProductStartDate={setProductStartDate}
                   setCustomerStartDate={setCustomerStartDate}
+                  setVoucherProductStartDate={setVoucherProductStartDate}
+                  setVoucherCustomerStartDate={setVoucherCustomerStartDate}
                   setVoucherStartDate={setVoucherStartDate}
                   setStartDate={setStartDate}
                   onChangeVal={onChangeVal}
@@ -99,6 +105,7 @@ export const Settings: React.FC = () => {
                   setSalesOrderDate={setStartDate}
                   latestAuditLogDate={config.latestAuditLogDate}
                   productHideAlterId={productHideAlterId}
+                  voucherProductHideAlterId={voucherProductHideAlterId}
                   customerHideAlterId={customerHideAlterId}
                   voucherCustomerHideAlterId={voucherCustomerHideAlterId}
                 />

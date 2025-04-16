@@ -34,15 +34,13 @@ import { Toast, UploadMediaModal, WarningModal } from '../../common';
 import { ForwardMessageBottomModal } from '../forward-message';
 import { CreateIssueModal } from './create-issue-modal';
 import { ImageZoomModal } from './image-zoom-modal';
-import {
-  CollectPaymentModal,
-  CreateOrderModal,
-} from '../../seller-action-stack';
+import { CreateOrderModal } from '../../seller-action-stack';
 import { InvoiceDownloadModal } from '../../quick-links-stack';
 import { useCheckLocation } from '../../hooks';
 import { TripCheckoutModal } from '../../sales-stack';
 import { useNavigation } from '@react-navigation/native';
 import { isUndefined } from 'lodash';
+import { ModifyTagModal } from './modify-tag-modal';
 
 interface ConversationModalGroupProps {
   envelope: MessageEnvelope;
@@ -58,20 +56,23 @@ export const ConversationModalGroup = forwardRef(
     const { _id: messageId, data } = message || {};
     const pubnub = usePubNub();
     const { publishBotMessage } = usePublishMessage();
+
     const warningRef = React.useRef<BottomSheetModal>();
     const bottomSheetModalRef = React.useRef<BottomSheetModal>(null);
     const createOrderModalRef = React.useRef<BottomSheetModal>(null);
     const createIssueModalRef = React.useRef<BottomSheetModal>(null);
     const uploadActionModalRef = React.useRef<BottomSheetModal>(null);
     const invoiceDownloadModalRef = React.useRef<BottomSheetModal>(null);
-    const collectPaymentModalRef = React.useRef<BottomSheetModal>(null);
     const checkoutModalRef = React.useRef<BottomSheetModal>(null);
+    const modifyTagsModalRef = React.useRef<BottomSheetModal>(null);
+
     const [checkoutOnBack, setCheckoutOnBack] = React.useState(false);
     const [isOpenImageModal, setIsOpenImageModal] = React.useState(false);
     const [selectedImage, setSelectedImage] = React.useState('');
     const [uploadActionType, setUploadActionType] =
       React.useState<UploadActionType>(UploadActionType.INVOICE);
     const [directCheckIn, setDirectCheckIn] = React.useState(false);
+
     const onCloseModal = () => {
       dispatch(updateSelectedMessage({ action: null, envelope: undefined }));
     };
@@ -101,7 +102,6 @@ export const ConversationModalGroup = forwardRef(
           setDirectCheckIn(direct || false);
         } else {
           checkoutModalRef.current?.present();
-          console.log({ onBackPress });
           setCheckoutOnBack(onBackPress || false);
         }
       },
@@ -229,7 +229,7 @@ export const ConversationModalGroup = forwardRef(
         setIsOpenImageModal(true);
       },
       onCheckInOrOut: onCheckInOrOut,
-      onCollectPayment: () => collectPaymentModalRef.current?.present(),
+      onModifyTags: () => modifyTagsModalRef.current?.present(),
     }));
 
     const MODAL_CONTENT: Partial<
@@ -267,21 +267,8 @@ export const ConversationModalGroup = forwardRef(
       },
     };
 
-    const handleUploadPic = (media: { path: string; mime: string }) => {
-      //  @ts-ignore
-      navigation.navigate(ZONOAPPROUTES.SELLER_ACTION_STACK, {
-        screen: ZONOAPPROUTES.COLLECT_PAYMENT_SCREEN,
-        params: {
-          fileSource: media?.path,
-          contentType: media?.mime,
-        },
-      });
-      collectPaymentModalRef.current?.close();
-    };
-
     const onTripCheckoutSuccess = () => {
       checkoutModalRef.current?.dismiss();
-      console.log({ fromBack: checkoutOnBack });
       if (checkoutOnBack)
         // @ts-ignore
         navigation.navigate(ZONOAPPROUTES.BOTTOM_NAVIGATION_STACK, {
@@ -353,15 +340,18 @@ export const ConversationModalGroup = forwardRef(
             },
           ]}
         />
-        <CollectPaymentModal
-          ref={collectPaymentModalRef}
-          onClose={() => collectPaymentModalRef.current?.close()}
-          onUploadPic={handleUploadPic}
-        />
         <TripCheckoutModal
           ref={checkoutModalRef}
           onSuccess={onTripCheckoutSuccess}
           type={CheckoutModalType.NORMAL}
+        />
+        <ModifyTagModal
+          ref={modifyTagsModalRef}
+          onClose={() => {
+            modifyTagsModalRef?.current?.dismiss();
+            onCloseModal();
+          }}
+          envelope={envelope}
         />
         <Toast />
       </React.Fragment>

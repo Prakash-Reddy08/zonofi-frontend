@@ -83,6 +83,7 @@ main.send-payment {
           align-items: center;
           gap: 8px;
           justify-content: flex-end;
+          overflow: hidden;
 
           .search_bar {
             display: flex;
@@ -132,12 +133,17 @@ main.send-payment {
         }
         
         .section {
-          width: 45%;
-          background: #fff;
-          border-radius: 8px;
-          padding: 15px;
-          border: 1px solid #D9D9D9;
-          box-shadow: 0 1px 1px rgba(0, 0, 0, 0.1);
+          width: 100%
+        }
+
+        .note-strip {
+          height: 24px;
+          width: 98%;
+          background-color: #E6F0FF;
+          display: flex;
+          align-items: center;
+          padding-left: 12px;
+          margin-bottom: 12px
         }
         
         .title {
@@ -149,10 +155,12 @@ main.send-payment {
           display: flex;
           align-items: center;
           padding: 10px;
+          width: 32.6%;
           border: 1px solid #ddd;
-          border-radius: 6px;
+          border-radius: 8px;
           margin-bottom: 10px;
           transition: background 0.3s ease;
+          box-sizing: border-box;
         }
         
         .upiItem:hover, .bankItem:hover {
@@ -188,7 +196,7 @@ main.send-payment {
           justify-content: center;
           align-items: center;
           margin-right: 8px;
-          margin-left: 8px;
+          margin-bottom: 8px;
         }
         
         .defaultBadge {
@@ -319,7 +327,7 @@ main.send-payment {
     height: 60px;
     background-color: #132C45;
     padding: 4px 16px;
-    z-index: 200
+    z-index: 9999999999999
 }
 
 

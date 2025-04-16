@@ -32,26 +32,50 @@ export const AddUpiIdDrawerBody: React.FC<AddUpiIdDrawerBodyProps> = ({
             payments with ${companyName}`}
           </span>
         </div>
-        {!addUpiIdsData.qrCodeImage ? (
-          <div
-            className="add-upi-id-drawer-body-content-upload"
-            onClick={onQRCodeImageUpload}
-          >
-            <div className="upload-section">
-              <SHARED_SVGS.CloudUpload />
-              <span className="upload-section-main-text primary-font-semibold">
-                Upload QR Code
-              </span>
-              <span className="upload-section-sub-text priamry-font-regular">
-                JPG,PNG Upto 5 MB
-              </span>
+        {!addUpiIdsData.qrCodeImage && !addUpiIdsData.qrCodeUrl ? (
+          <div className="add-upi-id-drawer-body-content-upl">
+            <div
+              className="add-upi-id-drawer-body-content-upload"
+              onClick={onQRCodeImageUpload}
+            >
+              <div className="upload-section">
+                <SHARED_SVGS.CloudUpload />
+                <span className="upload-section-main-text primary-font-semibold">
+                  Upload QR Code
+                </span>
+                <span className="upload-section-sub-text priamry-font-regular">
+                  JPG,PNG Upto 5 MB
+                </span>
+              </div>
             </div>
+            {!addUpiIdsErrors?.qrCodeImage?.success && (
+              <div className="add-upi-id-drawer-body-content-upl-error primary-font-regular">
+                <img src={SHARED_SVGS.InputInfoError} alt="" width={18} />
+                <span className="add-upi-id-drawer-body-content-upl-error-text primary-font-regular">
+                  {addUpiIdsErrors?.qrCodeImage?.error}
+                </span>
+              </div>
+            )}
           </div>
         ) : (
           <div className="add-upi-id-drawer-body-content-image">
             <img
-              src={URL.createObjectURL(addUpiIdsData.qrCodeImage)}
+              className="add-upi-id-drawer-body-content-image-cancel"
+              src={SHARED_SVGS.closeBlackIcon}
+              alt=""
+              onClick={() => {
+                handleUpiIdsChange('qrCodeImage', null);
+                handleUpiIdsChange('qrCodeUrl', '');
+              }}
+            />
+            <img
+              src={
+                addUpiIdsData.qrCodeUrl
+                  ? addUpiIdsData.qrCodeUrl
+                  : URL.createObjectURL(addUpiIdsData.qrCodeImage.file)
+              }
               alt="QR Code"
+              className="add-upi-id-drawer-body-content-image-fit"
             />
           </div>
         )}
@@ -82,14 +106,14 @@ export const AddUpiIdDrawerBody: React.FC<AddUpiIdDrawerBodyProps> = ({
           </span>
           <ZoInputText
             name="upiHolderName"
-            onBlur={(val) => handleUpiIdsChange('upiHolderName', val)}
+            onBlur={(val) => handleUpiIdsChange('upiAccountHolderName', val)}
             placeholder="Enter UPI Holder Name"
-            value={addUpiIdsData?.upiHolderName}
-            error={!addUpiIdsErrors.upiHolderName?.success}
-            showIcon={!addUpiIdsErrors.upiHolderName?.success}
+            value={addUpiIdsData?.upiAccountHolderName}
+            error={!addUpiIdsErrors.upiAccountHolderName?.success}
+            showIcon={!addUpiIdsErrors.upiAccountHolderName?.success}
             helperText={
-              !addUpiIdsErrors.upiHolderName?.success &&
-              addUpiIdsErrors.upiHolderName?.error
+              !addUpiIdsErrors.upiAccountHolderName?.success &&
+              addUpiIdsErrors.upiAccountHolderName?.error
             }
             helperTextProps={{
               style: {
@@ -104,16 +128,16 @@ export const AddUpiIdDrawerBody: React.FC<AddUpiIdDrawerBodyProps> = ({
           </span>
           <ZoInputText
             name="phoneNumber"
-            onBlur={(val) => handleUpiIdsChange('phoneNumber', val)}
+            onBlur={(val) => handleUpiIdsChange('mobileNo', val)}
             startAdornment={
               <span style={{ fontSize: '14px', color: '#000' }}>+91</span>
             }
             placeholder="Enter Phone Number"
-            error={!addUpiIdsErrors.phoneNumber?.success}
-            showIcon={!addUpiIdsErrors.phoneNumber?.success}
+            error={!addUpiIdsErrors.mobileNo?.success}
+            showIcon={!addUpiIdsErrors.mobileNo?.success}
             helperText={
-              !addUpiIdsErrors.phoneNumber?.success &&
-              addUpiIdsErrors.phoneNumber?.error
+              !addUpiIdsErrors.mobileNo?.success &&
+              addUpiIdsErrors.mobileNo?.error
             }
             inputType="number"
             helperTextProps={{
@@ -122,13 +146,13 @@ export const AddUpiIdDrawerBody: React.FC<AddUpiIdDrawerBodyProps> = ({
               },
             }}
             inputFieldProps={{
-              name: 'phoneNumber',
-              value: addUpiIdsData.phoneNumber,
+              name: 'mobileNo',
+              value: addUpiIdsData.mobileNo,
               onChange: (e: { target: { value: string } }) => {
                 const value = e.target.value
                   .replace(/[^0-9\s]/g, '')
                   .toUpperCase();
-                value.length <= 10 && handleUpiIdsChange('phoneNumber', value);
+                value.length <= 10 && handleUpiIdsChange('mobileNo', value);
               },
               maxLength: 10,
             }}

@@ -1,5 +1,4 @@
 import React, { useCallback, useMemo, useRef, useState } from 'react';
-import { View } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 import {
   MobileSiftScreen,
@@ -14,7 +13,6 @@ import {
 import {
   BottomNavigationStackNavProps,
   CheckInsList,
-  DateRangeInString,
   DaybookModalGroup,
   DaybookRoutes,
   DaybookScreenModalRef,
@@ -28,13 +26,13 @@ import {
   Route,
   SVGS,
   SceneMap,
+  ScreenWrapper,
   Strings,
   TabView,
   ZONOAPPROUTES,
   colors,
   useGetHeaderText,
 } from '@zonofi/zono-app';
-import moment from 'moment';
 import Icon from 'react-native-easy-icon';
 
 const SLIDER_MARGIN = 25;
@@ -81,11 +79,6 @@ export const DayBookScreen: React.FC<
   BottomNavigationStackNavProps<'DayBookScreen'>
 > = ({ navigation, route }) => {
   const ref = useRef<DaybookScreenModalRef>(null);
-  const [dateRange, setDateRange] = useState<DateRangeInString>({
-    startDate: moment().subtract(30, 'days').toString(),
-    endDate: moment().endOf('day').add(1, 'days').toString(),
-  });
-  const [openDateRange, setOpenDateRange] = useState(false);
   const [datesChanged, setDatesChanged] = useState(false);
   const [moreOptionsOpen, setMoreOptionsOpen] = useState(false);
 
@@ -138,14 +131,13 @@ export const DayBookScreen: React.FC<
                 // @ts-ignore
                 navigation.navigate(ZONOAPPROUTES.ORDER_STACK, {
                   screen: ZONOAPPROUTES.ORDER_TAG_ASSIGN_SCREEN,
-                  params: { dateRange },
                 });
               },
             },
           ]
         : []),
     ],
-    [dateRange, navigation, daybookRoute]
+    [navigation, daybookRoute]
   );
 
   const handlePresentModalPress = useCallback(() => {
@@ -158,10 +150,6 @@ export const DayBookScreen: React.FC<
     },
     [currentFilterScreen]
   );
-
-  const onCalendarClick = useCallback(() => {
-    setOpenDateRange(true);
-  }, []);
 
   useFocusEffect(
     useCallback(() => {
@@ -184,37 +172,30 @@ export const DayBookScreen: React.FC<
     (props: { absoluteHeaderHeight: number }) => (
       <OrdersView
         paddingTop={props?.absoluteHeaderHeight}
-        dateRange={dateRange}
         setDatesChanged={setDatesChanged}
         datesChanged={datesChanged}
       />
     ),
-    [dateRange, datesChanged]
+    [datesChanged]
   );
 
   const InvoicesRoute = React.useCallback(
     (props: { absoluteHeaderHeight: number }) => (
       <InvoiceView
         paddingTop={props?.absoluteHeaderHeight}
-        dateRange={dateRange}
         screen={'Daybook'}
       />
     ),
-    [dateRange]
+    []
   );
 
   const PaymentsRoute = React.useCallback(() => <PaymentView />, []);
 
   const CheckInsRoute = React.useCallback(
     (props: { absoluteHeaderHeight: number }) => {
-      return (
-        <CheckInsList
-          paddingTop={props?.absoluteHeaderHeight}
-          dateRange={dateRange}
-        />
-      );
+      return <CheckInsList paddingTop={props?.absoluteHeaderHeight} />;
     },
-    [dateRange]
+    []
   );
 
   const routeKeys = useMemo(() => ['first', 'second', 'third', 'fourth'], []);
@@ -256,7 +237,7 @@ export const DayBookScreen: React.FC<
   }, []);
 
   return (
-    <View style={{ flex: 1 }}>
+    <ScreenWrapper>
       <TabView
         currScreenName={ZONOAPPROUTES.DAYBOOK_SCREEN}
         SceneList={scenelist}
@@ -279,10 +260,8 @@ export const DayBookScreen: React.FC<
           internalItemPaddingHorizontal: 20,
           showHeader: true,
           handlePresentModalPress,
-          onCalendarClick,
           onMenuOptionClick,
           handleAppliedFilterPress,
-          dateRange,
         }}
         headerProps={{
           headerText: Strings.DAYBOOK,
@@ -301,7 +280,6 @@ export const DayBookScreen: React.FC<
         ref={ref}
         daybookRoute={daybookRoute}
         filterScreen={currentFilterScreen}
-        dateRange={dateRange}
       />
       <MoreOptionTootlip
         top={50}
@@ -311,6 +289,6 @@ export const DayBookScreen: React.FC<
         }}
         tooltipItems={moreOptionActionItems}
       />
-    </View>
+    </ScreenWrapper>
   );
 };

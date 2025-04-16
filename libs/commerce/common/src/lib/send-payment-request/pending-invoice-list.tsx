@@ -108,7 +108,7 @@ export const PendingInvoiceList: React.FC<PendingInvoiceListProps> = ({
   useEffect(() => {
     const payload: InvoiceRequest = {
       workspaceId: selectedPrincipal?.principalWorkspaceId || workspaceId,
-      inviteId: channel?.customerId,
+      inviteId: channel?.customerInfo?.id || channel?.customerId || '',
       invoiceStatus: 'UD',
       pageNo,
       pageSize,
@@ -244,31 +244,8 @@ export const PendingInvoiceList: React.FC<PendingInvoiceListProps> = ({
       URL.revokeObjectURL(url);
     }
   }, [downloadInvoiceResponse]);
-  return response.isLoading ? (
-    <div className="pending-invoice-list">
-      <TableSkeleton columnCount={5} rowCount={21} />
-    </div>
-  ) : response?.isError ? (
-    <span
-      className="comms-font-size-medium"
-      style={{ ...theme.fontConfig.regular, padding: 16 }}
-    >
-      Something went wrong!
-    </span>
-  ) : response?.data?.invoices?.length === 0 ? (
-    <span
-      className="comms-font-size-medium"
-      style={{
-        ...theme.fontConfig.regular,
-        padding: 16,
-        alignSelf: 'center',
-        margin: 'auto',
-      }}
-    >
-      No invoices available for this customer
-    </span>
-  ) : (
-    <div className="pending-invoice-list">
+  return (
+    <>
       <div style={{ padding: '4px 20px' }}>
         <CustomHeader
           left={['heading']}
@@ -306,13 +283,40 @@ export const PendingInvoiceList: React.FC<PendingInvoiceListProps> = ({
         />
         <AppliedSmartFilterView />
       </div>
-      <AllInclusiveTable
-        columns={columns}
-        data={getRowCellDataMap(response?.data?.invoices || []) || []}
-        tableContainerStyles={{
-          height: selectedInvoices.length === 0 ? '100%' : '90%',
-        }}
-      />
-    </div>
+      {response.isLoading ? (
+        <div className="pending-invoice-list">
+          <TableSkeleton columnCount={5} rowCount={21} />
+        </div>
+      ) : response?.isError ? (
+        <span
+          className="comms-font-size-medium"
+          style={{ ...theme.fontConfig.regular, padding: 16 }}
+        >
+          Something went wrong!
+        </span>
+      ) : response?.data?.invoices?.length === 0 ? (
+        <span
+          className="comms-font-size-medium"
+          style={{
+            ...theme.fontConfig.regular,
+            padding: 16,
+            alignSelf: 'center',
+            margin: 'auto',
+          }}
+        >
+          No invoices available for this customer
+        </span>
+      ) : (
+        <div className="pending-invoice-list">
+          <AllInclusiveTable
+            columns={columns}
+            data={getRowCellDataMap(response?.data?.invoices || []) || []}
+            tableContainerStyles={{
+              height: '100%',
+            }}
+          />
+        </div>
+      )}
+    </>
   );
 };

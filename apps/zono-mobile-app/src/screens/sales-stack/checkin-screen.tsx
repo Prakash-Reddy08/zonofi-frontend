@@ -1,6 +1,7 @@
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { useFocusEffect } from '@react-navigation/native';
 import {
+  closeChatActionDrawer,
   dispatch,
   getChatActionDrawer,
   getCurrentChannel,
@@ -16,6 +17,7 @@ import {
   colors,
   globalStyles,
   SalesStackNavProps,
+  ScreenWrapper,
   Strings,
   TopHeader,
 } from '@zonofi/zono-app';
@@ -41,6 +43,7 @@ export const CheckinScreen: React.FC<SalesStackNavProps<'CheckinScreen'>> = ({
 
   const handleGoBack = () => {
     navigation.canGoBack() && navigation.goBack();
+    dispatch(closeChatActionDrawer());
   };
 
   const handleCheckinSuccess = () => {
@@ -60,7 +63,7 @@ export const CheckinScreen: React.FC<SalesStackNavProps<'CheckinScreen'>> = ({
   );
 
   return (
-    <>
+    <ScreenWrapper>
       {!restrictCheckin && (
         <View
           style={[
@@ -84,6 +87,6 @@ export const CheckinScreen: React.FC<SalesStackNavProps<'CheckinScreen'>> = ({
         ref={restrictCheckinRef}
         variant={!trip.tripId ? 'missing-clock-in' : 'missing-stock'}
       />
-    </>
+    </ScreenWrapper>
   );
 };

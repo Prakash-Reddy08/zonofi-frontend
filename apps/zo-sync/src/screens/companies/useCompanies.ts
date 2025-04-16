@@ -6,6 +6,7 @@ import {
   TallyAPIProductsCustomers,
   TallyAPIVouchers,
   TallyVouchersCustomersAPI,
+  TallyAPIVouchersProducts,
   getTallySalesOrderVoucher,
 } from '@zonofi/sync-components';
 import { getTallySalesOrderInsert } from '@zonofi/sync-components';
@@ -24,6 +25,7 @@ import {
 import { useNavigate } from 'react-router-dom';
 import { isNull } from 'lodash';
 import { toast } from 'react-toastify';
+import moment from 'moment-timezone';
 
 export const useCompanies = () => {
   const [erpFileUploadAPI, reserpFileUploadAPI] = useErpFileUploadMutation();
@@ -43,9 +45,17 @@ export const useCompanies = () => {
   console.log('usecompaniesworkspace', workspace);
   const [Syncing, setIsSyncing] = useState(false);
   const [Refreshing, setRefreshing] = useState(false);
-  const [showSyncConfirmation, setShowSyncConfirmation] = useState(false);
+  const [showSyncConfirmation, setShowSyncConfirmation] = useState({
+    open: false,
+    type: 'order',
+  });
   const [listErpHistoryAPI] = useListErpUploadsMutation();
-  const [checkCompanyGUID, setActiveCompanyGUID] = useState<string | null>(null);
+  const [checkCompanyGUID, setActiveCompanyGUID] = useState<string | null>(
+    null
+  );
+  const [checkCompanyName, setActiveCompanyName] = useState<string | null>(
+    null
+  );
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -55,6 +65,10 @@ export const useCompanies = () => {
       console.log('electron called ', Math.random());
       // @ts-ignore
       window.electron.onSyncData(SyncData);
+      console.log(
+        'IST Time:',
+        new Date().toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' })
+      );
     } else {
       console.error('window.electron is not available!');
     }
@@ -77,6 +91,10 @@ export const useCompanies = () => {
       window.electron.removeSyncDataListenerTallySalesOrder();
       // @ts-ignore
       window.electron.onTallySalesOrderSync(SyncOrder);
+      console.log(
+        'IST Time:',
+        new Date().toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' })
+      );
     } else {
       console.error('window.electron is not available for tally sales order!');
     }
@@ -321,9 +339,52 @@ export const useCompanies = () => {
     }
   };
 
-  const SyncOrder = async (): Promise<void> => {
-    setOrderLoading(true);
+  const SyncOrder = async (isManual = false): Promise<void> => {
     try {
+      // Fetch active company GUID
+      // @ts-ignore
+      const activeCompaniesResponse = await window.electron.getActiveCompanies({
+        hostname: config?.ipAddress
+          ? `http://${config.ipAddress}:${config.port}`
+          : `http://localhost:${config?.port}`,
+        xmlReqData: tallyActiveCompanyRequestPayload,
+      });
+
+      const parser = new DOMParser();
+      const activeCompaniesXml = parser.parseFromString(
+        activeCompaniesResponse,
+        'application/xml'
+      );
+
+      const firstGuidElement = activeCompaniesXml.querySelector(
+        'COLLECTION > COMPANY > GUID'
+      );
+
+      const companyName = activeCompaniesXml.querySelector(
+        'COLLECTION > COMPANY > NAME'
+      );
+      const activeCompanyName = companyName?.textContent || '';
+      const activeCompanyGUID = firstGuidElement?.textContent || '';
+
+      console.log('Active Company GUID syncData:', activeCompanyGUID);
+      // @ts-ignore
+      const pref = await window.electron?.getPreferences();
+
+      const isDifferentCompany =
+        pref?.settings?.companyGuid !== activeCompanyGUID;
+
+      if (isDifferentCompany) {
+        if (config?.syncType === 'Manual Sync') {
+          setActiveCompanyGUID(activeCompanyGUID);
+          setActiveCompanyName(activeCompanyName);
+          setShowSyncConfirmation({ open: true, type: 'order' });
+        } else if (config?.syncType === 'Automatic Sync') {
+          toast.error('Sync not possible. Different company.');
+          setIsSyncing(false);
+        }
+        return;
+      }
+
       if (!config.isSalesOrder) {
         toast.warning(
           'Please select a sales order to export data on the settings!',
@@ -331,29 +392,19 @@ export const useCompanies = () => {
         );
         return;
       }
-      console.log('Starting order synchronization...');
 
       if (!config?.port) return;
-
+      setOrderLoading(true);
       const hostname = config?.ipAddress
         ? `http://${config.ipAddress}:${config.port}`
         : `http://localhost:${config?.port}`;
 
       // Fetch preferences and derive `epochTime` before API call
       // @ts-ignore
-      const pref = await window.electron?.getPreferences();
-      console.log('Retrieved Preferences:', pref);
-
       const latestAuditLogDate = pref?.settings?.latestAuditLogDate;
       const salesOrderDate = pref?.settings?.salesOrderDate;
+      const epochTime = latestAuditLogDate || salesOrderDate;
 
-      const epochTime = latestAuditLogDate
-        ? latestAuditLogDate
-        : salesOrderDate;
-
-      console.log('Epoch Time:', epochTime);
-
-      // Proceed with API call after getting epochTime
       const response: any = await salesOrderApi({
         params: {
           sellerWorkspaceId: SellerworkspaceId,
@@ -365,10 +416,7 @@ export const useCompanies = () => {
         const auditTimestamps = response.map(
           (order: any) => Number(order?.auditLogData?.auditLogTimestamp) || 0
         );
-
         const latestTimestamp = Math.max(...auditTimestamps);
-
-        console.log('Latest Audit Log Date:', latestTimestamp);
 
         // @ts-ignore
         await window.electron?.setPreferences({
@@ -384,16 +432,8 @@ export const useCompanies = () => {
 
       for (const order of response) {
         if (order.state === 'Cancelled') {
-          console.log(
-            'Checking cancelled order fromDate:',
-            order?.date,
-            'toDate:',
-            order?.date
-          );
-          // Sales order XML request
           const xmlRequestData = getTallySalesOrderVoucher(order?.date);
 
-          console.log('Fetching Tally Sales Order Voucher...');
           // @ts-ignore
           const tallyResponse = await window.electron.getTallySalesOrderVoucher(
             {
@@ -402,14 +442,10 @@ export const useCompanies = () => {
             }
           );
 
-          console.log('Tally Response:', tallyResponse);
-
           const referenceValues: string[] =
             tallyResponse
               ?.match(/<REFERENCE>(.*?)<\/REFERENCE>/g)
               ?.map((match) => match.replace(/<\/?REFERENCE>/g, '')) || [];
-
-          console.log('Extracted References:', referenceValues);
 
           if (!referenceValues.includes(order.refOrderNumber)) {
             updatedJson = updatedJson.filter(
@@ -418,12 +454,14 @@ export const useCompanies = () => {
           }
         }
       }
-
-      console.log('Final Updated JSON:', updatedJson);
+      updatedJson = updatedJson.map((order) => ({
+        ...order,
+        syncType: isManual ? 'Manual' : 'Automatic',
+      }));
 
       for (const order of updatedJson) {
         const xmlRequest = getTallySalesOrderInsert([order]);
-        console.log('xmlRequest',xmlRequest);
+        console.log('xmlRequest', xmlRequest);
         if (!xmlRequest) continue;
 
         try {
@@ -433,24 +471,24 @@ export const useCompanies = () => {
             xmlReqData: xmlRequest,
           });
 
-          console.log(
-            `Tally Sales Order Insert Response for ${order.refOrderNumber}:`,
-            orderResponse
-          );
+          console.log('orderResponse', orderResponse);
+
+          order.syncType = isManual ? 'Manual' : 'Automatic';
 
           const lineErrorMatch = orderResponse.match(
             /<LINEERROR>(.*?)<\/LINEERROR>/
           );
+
           if (lineErrorMatch) {
             const errorMessage = lineErrorMatch[1];
-            console.log(
-              `Extracted Line Error for order ${order.refOrderNumber}:`,
-              errorMessage
-            );
 
             const ledgerMatch = errorMessage.match(
               /Ledger\s*&apos;(.+?)&apos;\s*does not exist/i
             );
+            const stockItemMatch = errorMessage.match(
+              /Stock Item\s*&apos;(.+?)&apos;\s*does not exist/i
+            );
+
             if (ledgerMatch) {
               const ledgerName = ledgerMatch[1];
               toast.warning(`Customer ${ledgerName} does not exist in Tally.`, {
@@ -458,34 +496,43 @@ export const useCompanies = () => {
               });
             }
 
-            const stockItemMatch = errorMessage.match(
-              /Stock Item\s*&apos;(.+?)&apos;\s*does not exist/i
-            );
             if (stockItemMatch) {
               const productName = stockItemMatch[1];
               toast.warning(`Product ${productName} does not exist in Tally.`, {
                 position: 'top-right',
               });
             }
+
+            order.status = 'Failed';
+          } else {
+            order.status = 'Successful';
           }
         } catch (error) {
-          console.error(
-            `Error while processing order ${order.refOrderNumber}:`,
-            error
-          );
+          order.status = 'Failed';
         }
+      }
+      console.log('updated json', updatedJson);
+      // @ts-ignore
+      if (updatedJson.length > 0) {
+        // @ts-ignore
+        await window.electron.saveSalesOrdersJson({
+          syncType: 'Tally',
+          orders: updatedJson,
+        });
       }
 
       setOrderLoading(false);
-      console.log('All orders processed successfully.');
     } catch (error) {
-      console.error('Error in SyncOrder:', error);
       setOrderLoading(false);
     }
   };
 
-  const SyncData = async () => {
-    console.log('SyncData called');
+  const SyncData = async (isManual?: boolean) => {
+    console.log(
+      `SyncData called at ${moment
+        .tz('Asia/Kolkata')
+        .format('YYYY-MM-DD HH:mm:ss')} IST`
+    );
     setIsSyncing(true);
 
     try {
@@ -506,27 +553,34 @@ export const useCompanies = () => {
       const firstGuidElement = activeCompaniesXml.querySelector(
         'COLLECTION > COMPANY > GUID'
       );
+
+      const companyName = activeCompaniesXml.querySelector(
+        'COLLECTION > COMPANY > NAME'
+      );
+      const activeCompanyName = companyName?.textContent || '';
+
       const activeCompanyGUID = firstGuidElement?.textContent || '';
 
       console.log('Active Company GUID syncData:', activeCompanyGUID);
       // @ts-ignore
       const pref = await window.electron?.getPreferences();
 
-      if (
-        config?.syncType === 'Automatic Sync' &&
-        pref?.settings?.companyGuid !== activeCompanyGUID
-      ) {
-        toast.error('Sync not possible. Different company.');
-        setIsSyncing(false);
-        return;
-      }
+      const isDifferentCompany =
+        pref?.settings?.companyGuid !== activeCompanyGUID;
 
-      if (
-        config?.syncType === 'Manual Sync' &&
-        pref?.settings?.companyGuid !== activeCompanyGUID
-      ) {
-        setActiveCompanyGUID(activeCompanyGUID);
-        setShowSyncConfirmation(true);
+      if (isDifferentCompany) {
+        console.log('isManual',isManual);
+        if (isManual || config?.syncType === 'Manual Sync') {
+          setActiveCompanyGUID(activeCompanyGUID);
+          setActiveCompanyName(activeCompanyName);
+          setShowSyncConfirmation({ open: true, type: 'importData' });
+        } else if (config?.syncType === 'Automatic Sync') {
+          console.log('activeCompanyName',activeCompanyName);
+          // @ts-ignore
+          await window.electron?.logCompany(activeCompanyName);
+          // toast.error('Sync not possible. Different company.');
+          setIsSyncing(false);
+        }
         return;
       }
 
@@ -580,7 +634,7 @@ export const useCompanies = () => {
         });
         const formData2 = new FormData();
         formData2.append('files', blob2, 'tally.xml');
-        toast.info('Initiated uploading Invoices');
+        toast.info('Initiated uploading Vouchers');
         await erpFileUploadAPI({
           params: {
             syncType: 'Automatic',
@@ -609,14 +663,14 @@ export const useCompanies = () => {
         config,
         uploadVoucherDataCallback,
       });
-      const { XmlDataVouchersCustomers,validDataMaps} =
-      await TallyVouchersCustomersAPI({
-        workspaceId,
-        config,
-      });
+      const { XmlDataVouchersCustomers, validDataMaps } =
+        await TallyVouchersCustomersAPI({
+          workspaceId,
+          config,
+        });
       if (
         !isNull(XmlDataVouchersCustomers) &&
-        (config?.isVoucherCustomerMaster)
+        config?.isVoucherCustomerMaster
       ) {
         const blob1 = new Blob([XmlDataVouchersCustomers], {
           type: 'application/xml',
@@ -640,6 +694,41 @@ export const useCompanies = () => {
             }
             // @ts-ignore
             window.electron.setAlterId4({ workspaceId: workspaceId });
+            // @ts-ignore
+            window.electron.setDate();
+          });
+      }
+
+      const { voucherProductsData, validDataMapped } =
+        await TallyAPIVouchersProducts({
+          workspaceId,
+          config,
+        });
+      if (!isNull(voucherProductsData) && config?.isVoucherProductMaster) {
+        const blob1 = new Blob([voucherProductsData], {
+          type: 'application/xml',
+        });
+        const formData4 = new FormData();
+        formData4.append('files', blob1, 'tally.xml');
+        await erpFileUploadAPI({
+          params: {
+            syncType: 'Automatic',
+            erpSystemCode,
+            companyCode: companyCode,
+          },
+          workspaceId: SellerworkspaceId,
+          body: formData4,
+        })
+          ?.unwrap()
+          ?.then((res) => {
+            console.log('product-customer upload file response: ', res);
+            if (validDataMapped?.voucherProducts) {
+              toast.success('Successfully synced Voucher Products');
+            }
+            // @ts-ignore
+            window.electron.setAlterId5({ workspaceId: workspaceId });
+            // @ts-ignore
+            window.electron.setDateVoucherProduct();
           });
       }
 
@@ -666,14 +755,18 @@ export const useCompanies = () => {
     });
   };
 
-  const confirmCompany = async (activeCompanyGUID) => {
+  const confirmCompany = async (activeCompanyGUID, checkCompanyName) => {
     if (!activeCompanyGUID) {
       console.error('Active Company GUID is missing!');
       return;
     }
+    console.log('check company', checkCompanyName);
 
     // @ts-ignore
     const pref = await window.electron?.getPreferences();
+
+    // @ts-ignore
+    await window.electron?.logCompany(checkCompanyName);
 
     // @ts-ignore
     await window?.electron?.setPreferences({
@@ -708,8 +801,12 @@ export const useCompanies = () => {
       },
     });
 
-    setShowSyncConfirmation(false);
-    SyncData();
+    setShowSyncConfirmation({ open: false, type: 'order' });
+    if (showSyncConfirmation.type === 'order') {
+      SyncOrder();
+    } else {
+      SyncData();
+    }
   };
 
   return {
@@ -726,5 +823,6 @@ export const useCompanies = () => {
     showSyncConfirmation,
     setShowSyncConfirmation,
     checkCompanyGUID,
+    checkCompanyName,
   };
 };

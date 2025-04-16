@@ -1,3 +1,4 @@
+import { FileUploadOutput } from '@zonofi/common';
 import { PaymentNotificationtype } from '@zonofi/seller-rtk-store';
 
 export interface ValidationResult {
@@ -6,29 +7,31 @@ export interface ValidationResult {
 }
 
 export interface BankDetails {
-  accountHolderName: string;
-  accountNumber: string;
-  confirmAccountNumber: string;
-  ifscCode: string;
-  bankName: string;
+  accountHolderName?: string;
+  accountNumber?: string;
+  confirmAccountNumber?: string;
+  IFSCCode?: string;
+  bankName?: string;
   // isDefaultBankAccount: boolean;
-  notificationType?: PaymentNotificationtype | null;
+  paymentNotificationtype?: PaymentNotificationtype | null;
   cfa?: CFAOption;
 }
 
 export interface UpiIds {
-  qrCodeImage?: File;
+  qrCodeImage?: FileUploadOutput;
   beneficiary?: string;
-  upiId: string;
-  upiHolderName: string;
-  phoneNumber?: string;
+  upiId?: string;
+  upiAccountHolderName?: string;
+  mobileNo?: string;
   isBeneficiaryVerified?: boolean;
   // isDefaultUpi: boolean;
-  notificationType?: PaymentNotificationtype | null;
+  paymentNotificationtype?: PaymentNotificationtype | null;
   cfa?: CFAOption;
+  qrCodeUrl?: string;
 }
 
 export interface BankDetailsState {
+  drawerOpen: boolean;
   isDropdownOpen: boolean;
   showToastMessage: boolean;
   toastMessage: string;
@@ -49,22 +52,38 @@ export interface AddBankDetailsErrors {
   accountHolderName?: ValidationResult;
   accountNumber?: ValidationResult;
   confirmAccountNumber?: ValidationResult;
-  ifscCode?: ValidationResult;
+  IFSCCode?: ValidationResult;
   bankName?: ValidationResult;
   // isDefaultBankAccount?: ValidationResult;
+  paymentNotificationtype?: ValidationResult;
 }
 
 export interface AddUpiIdsErrors {
   qrCodeImage?: ValidationResult;
   beneficiary?: ValidationResult;
   upiId?: ValidationResult;
-  upiHolderName?: ValidationResult;
-  phoneNumber?: ValidationResult;
+  upiAccountHolderName?: ValidationResult;
+  mobileNo?: ValidationResult;
   isBeneficiaryVerified?: ValidationResult;
   // isDefaultUpi: ValidationResult;
+  paymentNotificationtype?: ValidationResult;
 }
 
 export interface CFAOption {
   name: string;
   label: string;
+}
+
+export enum ToastType {
+  WARNING = 'WARNING',
+  DANGER = 'DANGER',
+  SUCCESS = 'SUCCESS',
+  ERROR = 'ERROR',
+}
+export interface ToastMsg {
+  toast: boolean;
+  toastType: ToastType;
+  msg: string;
+  title: string;
+  extraComponents?: JSX.Element | null;
 }

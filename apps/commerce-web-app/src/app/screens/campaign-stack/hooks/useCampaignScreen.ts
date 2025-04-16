@@ -31,6 +31,9 @@ import {
   CampaignActionType,
   useGetRevenueReportMutation,
   useGetCampaignReportMutation,
+  useLazyGetWabaUsersListQuery,
+  getAllConnectedWabaAccounts,
+  useLazyGetConnectedUsersDataApiQuery,
 } from '@zonofi/seller-rtk-store';
 import { debounce, isEmpty } from 'lodash';
 import moment from 'moment';
@@ -45,6 +48,8 @@ export const useCampaingScreen = () => {
   const appliedSiftFilters = useAppSelector(
     getAppliedFiltersByScreen(SiftScreenEnum.CAMPAIGN_LIST_SCREEN)
   );
+  const [getConnectedWabaWahaAccounts] = useLazyGetConnectedUsersDataApiQuery();
+  const connectedWabaAccounts = useAppSelector(getAllConnectedWabaAccounts);
   const [overAllCampaignReport, overAllCampaignReportResponse] =
     useGetCampaignReportMutation();
   const [campaignReportDayWise, campaignReportDayWiseResponse] =
@@ -75,7 +80,7 @@ export const useCampaingScreen = () => {
   const [publishCampaign, publishCampaignResponse] =
     usePublishCampaignMutation();
   const [openCalender, setOpenCalender] = useState(false);
-  const [openDrawer, setOpenDrawer] = useState(false);
+  const [openCreateCampaign, setOpenCreateCampaign] = useState(false);
   const [pageSize, setPageSize] = useState(pagination);
   const [pageNo, setPageNo] = useState(1);
   const [getCampaignList, campaignListResponse] = useGetAllCampaignsMutation();
@@ -111,13 +116,16 @@ export const useCampaingScreen = () => {
 
   const shareUrll = (campaignId: string, name: string) => {
     const baseUrl = getBaseUrl();
+    const wabaNumber = connectedWabaAccounts?.find(
+      (x) => x.isDefault
+    )?.whatsappPhoneNo;
     const shareUrl = encodeURIComponent(
-      `${baseUrl}/campaign/lp/${campaignId}?auto-redirect=wa&name=${name}`
+      `${baseUrl}/campaign/lp/${campaignId}?auto-redirect=wa&name=${name}&wabaNumber=${wabaNumber}`
     );
     if (navigator.share) {
       navigator
         .share({
-          url: `${baseUrl}/campaign/lp/${campaignId}?auto-redirect=wa&name=${name}`,
+          url: `${baseUrl}/campaign/lp/${campaignId}?auto-redirect=wa&name=${name}&wabaNumber=${wabaNumber}`,
           title: 'Sharing Cool things',
           text: 'Check out my really cool website.',
         })
@@ -153,6 +161,12 @@ export const useCampaingScreen = () => {
       },
     });
   };
+
+  useEffect(() => {
+    if (connectedWabaAccounts.length === 0) {
+      getConnectedWabaWahaAccounts({ sellerWorkspaceId: workspaceId });
+    }
+  }, []);
 
   const kebabMenuOptions = (customersCount: number): KebabMenuCampaignProps => {
     return {
@@ -363,7 +377,8 @@ export const useCampaingScreen = () => {
   const revenueBreakdownData = {
     isLoading: overAllCampaignReportResponse?.isLoading,
     totalOrderValue:
-      overAllCampaignReportResponse?.data?.data?.[0]?.totalOrderValue / 100 ?? 0,
+      overAllCampaignReportResponse?.data?.data?.[0]?.totalOrderValue / 100 ??
+      0,
     data: [
       {
         name: 'Self Service',
@@ -396,34 +411,38 @@ export const useCampaingScreen = () => {
       },
     ],
   };
- 
+
   const campaignDayWiseReport = {
     isLoading: campaignReportDayWiseResponse?.isLoading,
-    isDataEmpty:  _.isUndefined(campaignReportDayWiseResponse?.data?.data),
+    isDataEmpty: _.isUndefined(campaignReportDayWiseResponse?.data?.data),
     data: campaignReportDayWiseResponse?.data?.data?.map((x) => {
-      const totalRevenue = (((x?.orderSources?.agent?.value ?? 0) + (x?.orderSources?.customer?.value ?? 0)) + (x?.orderSources?.sales?.value ?? 0) +  (x?.orderSources?.campaign?.value ?? 0)) /100 
+      const totalRevenue =
+        ((x?.orderSources?.agent?.value ?? 0) +
+          (x?.orderSources?.customer?.value ?? 0) +
+          (x?.orderSources?.sales?.value ?? 0) +
+          (x?.orderSources?.campaign?.value ?? 0)) /
+        100;
       return {
         date: x?.dateRange ? formatDateRange(x?.dateRange) : '-',
         fieldTeam: x?.orderSources?.sales?.value
           ? x?.orderSources?.sales?.value / 100
           : 0,
         selfService:
-          x?.orderSources?.agent?.value || x?.orderSources?.customer?.value 
-            ? ((x?.orderSources?.agent?.value ?? 0) + (x?.orderSources?.customer?.value ?? 0)) /
+          x?.orderSources?.agent?.value || x?.orderSources?.customer?.value
+            ? ((x?.orderSources?.agent?.value ?? 0) +
+                (x?.orderSources?.customer?.value ?? 0)) /
               100
             : 0,
         campaign: x?.orderSources?.campaign?.value
           ? x?.orderSources?.campaign?.value / 100
           : 0,
-        totalRevenue: totalRevenue
-      }
-
+        totalRevenue: totalRevenue,
+      };
     }),
   };
 
   return {
     columns,
-    openDrawer,
     kebabMenuOptions,
     campaignListResponse,
     pageSize,
@@ -434,7 +453,8 @@ export const useCampaingScreen = () => {
     getAllCampaignList,
     setPageNo,
     setPageSize,
-    setOpenDrawer,
+    openCreateCampaign, 
+    setOpenCreateCampaign,
     getColor,
     isUserPermittedToCreateCampaign,
     successModal,

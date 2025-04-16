@@ -9,10 +9,12 @@ interface InvoicesKebabMenuProps {
     icon?: string;
     onClick: any;
   }[];
+  individualInvoiceStatus?: string;
 }
 
 export const InvoicesKebabMenu: React.FC<InvoicesKebabMenuProps> = ({
   options,
+  individualInvoiceStatus,
 }) => {
   const [anchorEl, setAnchorEl] = React.useState<null | HTMLElement>(null);
   const kebabOpen = Boolean(anchorEl);
@@ -34,24 +36,34 @@ export const InvoicesKebabMenu: React.FC<InvoicesKebabMenuProps> = ({
         height={20}
       />
       <Menu anchorEl={anchorEl} open={kebabOpen} onClose={handleClose}>
-        {options.map((item) => (
-          <MenuItem
-            onClick={() => {
-              item.onClick();
-              handleClose();
-            }}
-          >
-            <div style={{
-              display: 'flex',
-              gap: '8px',
-            }}>
-              {item.icon && (
-                <img src={item.icon} alt="icon" width={20} height={20} />
-              )}
-              <span>{item.text}</span>
-            </div>
-          </MenuItem>
-        ))}
+        {options
+          .filter((item) =>
+            item.text === 'Send Payment Request'
+              ? individualInvoiceStatus !== 'PD'
+              : true
+          )
+          .map((item) => (
+            <MenuItem
+              onClick={() => {
+                item.onClick();
+                individualInvoiceStatus &&
+                  item.text === 'Send Payment Request' &&
+                  handleClose();
+              }}
+            >
+              <div
+                style={{
+                  display: 'flex',
+                  gap: '8px',
+                }}
+              >
+                {item.icon && (
+                  <img src={item.icon} alt="icon" width={20} height={20} />
+                )}
+                <span>{item.text}</span>
+              </div>
+            </MenuItem>
+          ))}
       </Menu>
     </div>
   );

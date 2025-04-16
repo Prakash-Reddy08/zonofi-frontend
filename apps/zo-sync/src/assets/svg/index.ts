@@ -55,7 +55,8 @@ import customers_notMapped from './customers_notMapped.svg';
 import product_notMapped  from './product_notMapped.svg';
 import ledger_notMapped from './ledger_notMapped.svg';
 import invoices_notMapped from './invoices_notMapped.svg';
-import noCompaniesFound from './noCompaniesFound.svg'
+import noCompaniesFound from './noCompaniesFound.svg';
+import salesOrder from './salesOrder.svg';
 
 export const ZO_SVGS = {
   ArrowDown: ArrowDown,
@@ -116,4 +117,5 @@ export const ZO_SVGS = {
   ledger_notMapped : ledger_notMapped,
   invoices_notMapped : invoices_notMapped,
   noCompaniesFound : noCompaniesFound,
+  salesOrder : salesOrder,
 };

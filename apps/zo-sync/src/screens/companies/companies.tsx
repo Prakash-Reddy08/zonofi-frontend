@@ -19,15 +19,16 @@ export const Companies: React.FC = () => {
     setShowSyncConfirmation,
     confirmCompany,
     checkCompanyGUID,
+    checkCompanyName,
   } = useCompanies();
 
   return (
     <div className="companies">
-      {showSyncConfirmation && (
+      {showSyncConfirmation.open && (
         <WarningModal
           message={'This is a different company. Would you like to proceed with the sync?'}
-          onConfirm={() => confirmCompany(checkCompanyGUID)} 
-          onCancel={() => setShowSyncConfirmation(false)}
+          onConfirm={() => confirmCompany(checkCompanyGUID,checkCompanyName)} 
+          onCancel={() => setShowSyncConfirmation({ open: false, type: 'order' })}
         />
       )}
 
@@ -76,7 +77,7 @@ export const Companies: React.FC = () => {
             <ul>
               <li className="syncnow">
                 <button
-                  onClick={SyncData}
+                  onClick={() => SyncData(true)}
                   disabled={Syncing}
                   title={
                     Syncing
@@ -87,17 +88,17 @@ export const Companies: React.FC = () => {
                   {Syncing ? 'Syncing...' : 'Import Data'}
                 </button>
               </li>
-              <li className="syncnow">
+              <li className="syncOrders">
                 <button
-                  onClick={SyncOrder}
-                  disabled={Syncing}
+                  onClick={() => SyncOrder(true)}
+                  disabled={orderLoading}
                   title={
-                    Syncing
+                    orderLoading
                       ? 'Exporting in progress, please wait...'
                       : 'Click to Export Sales Orders'
                   }
                 >
-                  {Syncing ? 'Exporting...' : 'Export Orders'}
+                  {orderLoading ? 'Exporting...' : 'Export Orders'}
                 </button>
               </li>
               {/* <li className="syncnow">

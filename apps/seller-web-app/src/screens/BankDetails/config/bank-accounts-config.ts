@@ -4,21 +4,21 @@ export const bankAccountsConfig: Record<any, ColumnConfig> = {
   sNo: {
     name: 'S.no',
   },
-  bankName: {
-    name: 'Bank Name',
-  },
   accountNumber: {
     name: 'Account Number',
+    isComponent: true,
   },
   accountHolderName: {
     name: 'Account Holder Name',
+  },
+  bankName: {
+    name: 'Bank Name',
   },
   ifscCode: {
     name: 'IFSC Code',
   },
   cfa: {
     name: 'CFA',
-    field: 'avatarNameStatus'
   },
   actions: {
     name: 'Actions',

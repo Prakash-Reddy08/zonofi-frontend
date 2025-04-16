@@ -139,6 +139,18 @@ export const configApi = Api.injectEndpoints({
         };
       },
     }),
+    getTemplateWithId: builder.query<any, any>({
+      query(arg) {
+        const { sellerWorkspaceId, templateId } = arg;
+        return {
+          url: `hub/orgs/api/templates/custom/waba-template/${templateId}`,
+          params: {
+            sellerWorkspaceId: sellerWorkspaceId,
+          },
+          method: 'GET',
+        };
+      },
+    }),
   }),
 });
 
@@ -152,4 +164,5 @@ export const {
   useDeleteTemplateMutation,
   useSearchTemplateMutation,
   useLazyTemplateRefreshQuery,
+  useLazyGetTemplateWithIdQuery,
 } = configApi;

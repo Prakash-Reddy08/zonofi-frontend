@@ -51,6 +51,7 @@ export const ConnectedAccountsDisplay: React.FC<
           id: account?.id,
           name: account?.displayName,
           phoneNumber: account?.whatsappPhoneNo,
+          isDefault: account?.isDefault,
           isActive:
             account?.status === 'active' || account?.status === 'WORKING',
         }))
@@ -60,7 +61,11 @@ export const ConnectedAccountsDisplay: React.FC<
 
   React.useEffect(() => {
     if (phones?.length > 0) {
-      dispatch(updateWaConfigId(phones[0]?.id));
+      if(phones.find((phone) => phone?.isDefault)) {
+        dispatch(updateWaConfigId(phones.find((phone) => phone?.isDefault)?.id));
+      } else {
+        dispatch(updateWaConfigId(phones[0]?.id));
+      }
     }
   }, [phones]);
 

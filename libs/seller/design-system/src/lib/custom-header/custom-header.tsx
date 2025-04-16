@@ -12,7 +12,7 @@ import {
   Tooltip,
 } from '@zonofi/shared';
 import { useContext } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, Image } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity, Image, StyleProp, ViewStyle } from 'react-native';
 import { heightPercentageToDP as hp } from 'react-native-responsive-screen';
 import CustomSearchBar from '../custom-search-bar/custom-search-bar';
 import {
@@ -148,6 +148,7 @@ export interface CustomHeaderProps {
     searchActiveScreen?: string;
     width?: any;
     borderColor?: string;
+    setIsSearchFocused?: (val: boolean) => void;
   };
   middleText?: string;
   share?: JSX.Element;
@@ -169,6 +170,7 @@ export interface CustomHeaderProps {
   SiftScreenType?: SiftScreenEnum;
   onAddAction?: () => void;
   actionJsxElement?: JSX.Element;
+  customHeaderStyles?: StyleProp<ViewStyle>;
 }
 
 export const CustomHeader: React.FC<CustomHeaderProps> = ({
@@ -203,6 +205,7 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
   customHeading,
   onAddAction,
   actionJsxElement,
+  customHeaderStyles,
 }) => {
   const isTemplateListLoading = useAppSelector(getIsTemplateListLoading);
   const currentTheme = useContext(ThemeContext);
@@ -688,7 +691,7 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
             width: 2,
             height: hp(2.8),
             backgroundColor: theme.filter.divider,
-            marginLeft: 7,
+            marginLeft: 14,
             marginRight: 14,
           }}
         />
@@ -711,7 +714,7 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
   ];
 
   const containerHeight =
-    subHeading && !subHeaderRight ? customHeight ?? 100 : 50;
+    subHeading && !subHeaderRight ? customHeight ?? 100 : 60;
 
   useEffect(() => {
     pagination?.setPageNo(tabs?.selectedTab || 0 + 1);
@@ -723,7 +726,9 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
         ...styles.container,
         ...{
           height: containerHeight,
+
         },
+        ...StyleSheet.flatten(customHeaderStyles),
       }}
     >
       <View
@@ -768,6 +773,7 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
               iconSize={iconSize}
               containerWidth={search?.width}
               borderColor={search?.borderColor}
+              setIsSearchFocused={search?.setIsSearchFocused}
             />
           </>
         ) : customHeading ? (
@@ -814,6 +820,7 @@ const styles = StyleSheet.create({
   },
   heading: {
     marginRight: 10,
+    marginLeft:12,
   },
   subHeading: {
     fontSize: 16,

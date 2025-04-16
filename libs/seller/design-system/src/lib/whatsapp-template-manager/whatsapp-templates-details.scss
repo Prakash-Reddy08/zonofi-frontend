@@ -249,57 +249,57 @@
       align-items: flex-start;
     }
 
-    .templateJson_sec {
-      padding: 20px 0;
-      width: 100%;
-      display: flex;
-      flex-direction: column;
-      flex: 1;
-      overflow-y: auto;
-      height: 100%;
+    // .templateJson_sec {
+    //   padding: 20px 0;
+    //   width: 100%;
+    //   display: flex;
+    //   flex-direction: column;
+    //   flex: 1;
+    //   overflow-y: auto;
+    //   height: 100%;
 
-      .head_sec {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
+    //   .head_sec {
+    //     display: flex;
+    //     justify-content: space-between;
+    //     align-items: center;
 
-        .last_info {
-          color: #8c8c8c;
-          font-size: 14px;
-        }
-      }
+    //     .last_info {
+    //       color: #8c8c8c;
+    //       font-size: 14px;
+    //     }
+    //   }
 
-      .details_sec {
-        display: flex;
-        flex-direction: column;
-        flex: 1;
-        height: 100%;
-        overflow-y: auto;
-        border: 1px solid #d9d9d9;
-        border-radius: 6px;
-        padding: 8px 0 0;
-        margin: 8px 0 0;
+    //   .details_sec {
+    //     display: flex;
+    //     flex-direction: column;
+    //     flex: 1;
+    //     height: 100%;
+    //     overflow-y: auto;
+    //     border: 1px solid #d9d9d9;
+    //     border-radius: 6px;
+    //     padding: 8px 0 0;
+    //     margin: 8px 0 0;
 
-        .jer-editor-container {
-          font-size: 14px;
-          font-family: Segoe-UI !important;
+    //     .jer-editor-container {
+    //       font-size: 14px;
+    //       font-family: Segoe-UI !important;
 
-          textarea {
-            width: 500px;
-            max-width: 500px;
-            min-width: 500px;
-          }
-        }
+    //       textarea {
+    //         width: 500px;
+    //         max-width: 500px;
+    //         min-width: 500px;
+    //       }
+    //     }
 
-        .ft_sec {
-          padding: 4px 8px;
-          background-color: #f0f0f0;
-          text-align: right;
-          color: #454545;
-          font-size: 12px;
-        }
-      }
-    }
+    //     .ft_sec {
+    //       padding: 4px 8px;
+    //       background-color: #f0f0f0;
+    //       text-align: right;
+    //       color: #454545;
+    //       font-size: 12px;
+    //     }
+    //   }
+    // }
   }
 
   .template-right-container-details {
@@ -387,4 +387,8 @@
   overflow: auto;
   position: relative;
   z-index: -1;
+
+  .custom-whatsapp-template-table thead tr:nth-child(2n + 3) th div {
+    justify-content: center !important;
+  }
 }

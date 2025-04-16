@@ -18,8 +18,6 @@ import {
   useGetLoggedInUserType,
   updateShowLoader,
   getWorkspaceId,
-  useLazyGetVisitsQuery,
-  getUserData,
   updateIsDistributorFlow,
   useLazyGetCartQuery,
   getActiveVisitCustomer,
@@ -27,14 +25,15 @@ import {
 } from '@zonofi/seller-rtk-store';
 import {
   CartCountButton,
+  colors,
   ConversationModalGroup,
   ConversationModalRef,
   InviteUserType,
+  ScreenWrapper,
   Strings,
   UploadActionType,
   ZONOAPPROUTES,
 } from '@zonofi/zono-app';
-import moment from 'moment';
 import { ChatActionType, MessageEnvelope } from '@zonofi/common';
 import { ThreadsStackNavProps } from '@zonofi/zono-app';
 import { usePubNub } from 'pubnub-react';
@@ -63,7 +62,6 @@ export const ConversationScreen: React.FC<
 
   // Apis
   const [fetchCart] = useLazyGetCartQuery();
-  const [fetchVisits] = useLazyGetVisitsQuery();
 
   // Selectors
   const chatActions = useAppSelector(getChatActionDrawer);
@@ -77,7 +75,6 @@ export const ConversationScreen: React.FC<
   const { action, envelope } = useAppSelector(getSelectedMessage) || {};
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const workspaceId = useAppSelector(getWorkspaceId);
-  const teamMemberId = useAppSelector(getUserData)?.inviteId;
   const { disableRetailingWithoutCheckIn } =
     useAppSelector(getFieldAutomationConfig) || {};
   const activeVisitCustomer = useAppSelector(getActiveVisitCustomer);
@@ -254,8 +251,14 @@ export const ConversationScreen: React.FC<
           screen: ZONOAPPROUTES.SEND_CAMPAIGN_LIST_SCREEN,
         });
         break;
-      case ChatActionType.COLLECT_PAYMENT:
-        checkCheckinForAction(() => ref?.current?.onCollectPayment());
+
+      case ChatActionType.UPLOAD_PAYMENT:
+        checkCheckinForAction(() => {
+          //@ts-ignore
+          navigation.navigate(ZONOAPPROUTES.SELLER_ACTION_STACK, {
+            screen: ZONOAPPROUTES.COLLECT_PAYMENT_SCREEN,
+          });
+        });
         break;
       case ChatActionType.VIEW_CAMPAIGN:
         //@ts-ignore
@@ -294,12 +297,12 @@ export const ConversationScreen: React.FC<
           },
         });
         break;
-      case ChatActionType.ACCEPT_PAYMENT:
+      case ChatActionType.REVIEW_AND_ACCEPT_PAYMENT:
         //@ts-ignore
-        navigation.navigate(ZONOAPPROUTES.SELLER_ACTION_STACK, {
-          screen: ZONOAPPROUTES.COLLECT_PAYMENT_SCREEN,
+        navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
+          screen: ZONOAPPROUTES.PAYMENT_DETAILS_SCREEN,
           params: {
-            paymentId: entityId,
+            id: entityId,
           },
         });
         break;
@@ -316,7 +319,18 @@ export const ConversationScreen: React.FC<
       default:
         break;
     }
-    setTimeout(() => dispatch(closeChatActionDrawer()), 400);
+    setTimeout(() => {
+      if (
+        isCheckedIn ||
+        !(
+          disableRetailingWithoutCheckIn &&
+          [ChatActionType.SEND_ORDERS, ChatActionType.UPLOAD_PAYMENT].includes(
+            actionType as ChatActionType
+          )
+        )
+      )
+        dispatch(closeChatActionDrawer());
+    }, 400);
   }, [
     actionType,
     onUpdateSelectedPrincipal,
@@ -351,6 +365,9 @@ export const ConversationScreen: React.FC<
       case 'download_invoice':
         ref?.current?.onDownloadInvoice();
         break;
+      case 'modify_tags':
+        ref?.current?.onModifyTags();
+        break;
       default:
         break;
     }
@@ -379,18 +396,6 @@ export const ConversationScreen: React.FC<
     }
   }, [customerId, fetchCart, isCustomerThread, sellerWorkspaceId]);
 
-  const getVisits = useCallback(() => {
-    if (isCustomerThread && isSales) {
-      fetchVisits({
-        sellerWorkspaceId,
-        isSeller: false,
-        startDate: moment().format('YYYY-MM-DD').toString(),
-        endDate: moment().format('YYYY-MM-DD').toString(),
-        teamMemberId: teamMemberId,
-      });
-    }
-  }, [fetchVisits, isCustomerThread, isSales, sellerWorkspaceId, teamMemberId]);
-
   useFocusEffect(
     useCallback(() => {
       const backHandler = BackHandler.addEventListener(
@@ -406,12 +411,10 @@ export const ConversationScreen: React.FC<
     getCart();
   }, [getCart]);
 
-  useEffect(() => {
-    getVisits();
-  }, [getVisits]);
-
   return (
-    <>
+    <ScreenWrapper
+      containerStyle={{ backgroundColor: colors['lightTheme'].cloudedPearl }}
+    >
       <Conversation
         onGoBack={onGoBack}
         onOpenDetails={() => {
@@ -433,6 +436,6 @@ export const ConversationScreen: React.FC<
         envelope={envelope as MessageEnvelope}
         onIssueThreadCreateSuccess={onIssueThreadCreateSuccess}
       />
-    </>
+    </ScreenWrapper>
   );
 };

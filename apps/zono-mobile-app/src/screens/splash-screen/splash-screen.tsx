@@ -1,5 +1,5 @@
 import React from 'react';
-import { InteractionManager, StatusBar, View } from 'react-native';
+import { InteractionManager, View } from 'react-native';
 import { getIsAuthenticated, useAppSelector } from '@zonofi/seller-rtk-store';
 import {
   ACTUAL_HEIGHT,
@@ -7,6 +7,7 @@ import {
   AsyncStorageKeys,
   LOTTIE,
   PoweredBy,
+  ScreenWrapper,
   ZONOAPPROUTES,
   colors,
   getDataFromAsyncStorage,
@@ -105,14 +106,7 @@ export const SplashScreen: React.FC<RootStackNavProps<'SplashScreen'>> = ({
   };
 
   return (
-    <View
-      style={[
-        globalStyles.flex1,
-        globalStyles.alignItemsCenter,
-        { backgroundColor: colors['lightTheme'].white },
-      ]}
-    >
-      <StatusBar translucent backgroundColor={'transparent'} />
+    <ScreenWrapper containerStyle={[globalStyles.alignItemsCenter]}>
       <View
         style={[
           globalStyles.posAbsolute,
@@ -158,6 +152,6 @@ export const SplashScreen: React.FC<RootStackNavProps<'SplashScreen'>> = ({
           globalStyles.alignSelfCenter,
         ]}
       />
-    </View>
+    </ScreenWrapper>
   );
 };

@@ -13,6 +13,7 @@ import {
 import './settings.scss';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { toast } from 'react-toastify';
+import moment from 'moment';
 
 export const useSettings = () => {
   const location = useLocation();
@@ -27,8 +28,11 @@ export const useSettings = () => {
     useErpFileUploadMutation();
   const [vouchersAlterId, setVouchersAlterId] = useState(null);
   const [productHideAlterId, setProductHideAlterId] = useState(null);
+  const [voucherProductHideAlterId, setVoucherProductHideAlterId] =
+    useState(null);
   const [customerHideAlterId, setCustomerHideAlterId] = useState(null);
-  const [voucherCustomerHideAlterId,setVoucherCustomerHideAlterId] = useState(null);
+  const [voucherCustomerHideAlterId, setVoucherCustomerHideAlterId] =
+    useState(null);
   const [erpColumnMapping] = useGetErpColumnMappingMutation();
   const [isAllMapped, setIsAllMapped] = useState(false);
   const [Mapped, setMapped] = useState(false);
@@ -37,17 +41,19 @@ export const useSettings = () => {
     ipAddress: '',
     port: '9000',
     syncType: '',
-    frequency: 5,
+    frequency: '1',
     folderPath: '',
     salesFolderPath: '',
     startDate: '',
     customerStartDate: '',
     productStartDate: '',
+    voucherProductStartDate: '',
     voucherStartDate: '',
-    voucherCustomerStartDate: '',
+    voucherCustomerStartDate:  '',
     salesOrderDate: '',
-    batchSize: '',
+    batchSize: '5000',
     isProductMaster: false,
+    isVoucherProductMaster: false,
     isCustomerMaster: false,
     isVoucherCustomerMaster: false,
     isSyncVoucher: false,
@@ -60,6 +66,7 @@ export const useSettings = () => {
     isAll: false,
     latestAuditLogDate: null,
     productAlterId: '0',
+    voucherProductAlterID: '0',
     customerAlterId: '0',
     voucherAlterId: '0',
     voucherCustomerAlterId: '0',
@@ -74,12 +81,21 @@ export const useSettings = () => {
   const [productStartDate, setProductStartDate] = useState<Date | null>(
     config?.productStartDate ? new Date(config.productStartDate) : null
   );
+  const [voucherProductStartDate, setVoucherProductStartDate] =
+    useState<Date | null>(
+      config?.voucherProductStartDate
+        ? new Date(config.voucherProductStartDate)
+        : null
+    );
   const [customerStartDate, setCustomerStartDate] = useState<Date | null>(
     config?.customerStartDate ? new Date(config.customerStartDate) : null
   );
-  const [voucherCustomerStartDate, setVoucherCustomerStartDate] = useState<Date | null>(
-    config?.voucherCustomerStartDate ? new Date(config.voucherCustomerStartDate) : null
-  );
+  const [voucherCustomerStartDate, setVoucherCustomerStartDate] =
+    useState<Date | null>(
+      config?.voucherCustomerStartDate
+        ? new Date(config.voucherCustomerStartDate)
+        : null
+    );
 
   const [isCustomerMapped, setIsCustomerMapped] = useState(false);
   const [isProductMapped, setIsProductMapped] = useState(false);
@@ -94,6 +110,10 @@ export const useSettings = () => {
 
       setProductHideAlterId(
         Number(pref?.PRODUCT_ALTERID?.[workspaceId]) || null
+      );
+
+      setVoucherProductHideAlterId(
+        Number(pref?.VOUCHER_PRODUCTS_ALTERID?.[workspaceId]) || null
       );
 
       setCustomerHideAlterId(
@@ -112,13 +132,15 @@ export const useSettings = () => {
           customerStartDate: pref?.settings?.customerStartDate,
           voucherCustomerStartDate: pref?.settings?.voucherCustomerStartDate,
           productStartDate: pref?.settings?.productStartDate,
+          voucherProductStartDate: pref?.settings?.voucherProductStartDate,
           voucherStartDate: pref?.settings?.voucherStartDate,
           salesOrderDate: pref?.settings?.salesOrderDate,
           folderPath: pref?.settings?.folderPath,
           syncType: pref?.settings?.syncType,
-          frequency: pref?.settings?.frequency || 5,
-          batchSize: pref?.settings?.batchSize,
+          frequency: pref?.settings?.frequency || '1',
+          batchSize: pref?.settings?.batchSize || '5000',
           isProductMaster: pref?.settings?.isProductMaster,
+          isVoucherProductMaster: pref?.settings?.isVoucherProductMaster,
           isCustomerMaster: pref?.settings?.isCustomerMaster,
           isVoucherCustomerMaster: pref?.settings?.isVoucherCustomerMaster,
           isSyncVoucher: pref?.settings?.isSyncVoucher,
@@ -134,8 +156,10 @@ export const useSettings = () => {
 
           customerAlterId: pref?.CUSTOMER_ALTERID?.[workspaceId],
           productAlterId: pref?.PRODUCT_ALTERID?.[workspaceId],
+          voucherProductAlterID: pref?.VOUCHER_PRODUCTS_ALTERID?.[workspaceId],
           voucherAlterId: pref?.VOUCHERS_ALTERID?.[workspaceId],
-          voucherCustomerAlterId: pref?.VOUCHERS_CUSTOMERS_ALTERID?.[workspaceId],
+          voucherCustomerAlterId:
+            pref?.VOUCHERS_CUSTOMERS_ALTERID?.[workspaceId],
         })
       );
     });
@@ -175,6 +199,14 @@ export const useSettings = () => {
             ...pref?.PRODUCT_ALTERID,
             [workspaceId]: config?.productAlterId,
           },
+          TEMP_VOUCHER_PRODUCTS_ALTERID: {
+            ...pref?.TEMP_VOUCHER_PRODUCTS_ALTERID,
+            [workspaceId]: config?.voucherProductAlterID,
+          },
+          VOUCHER_PRODUCTS_ALTERID: {
+            ...pref?.VOUCHER_PRODUCTS_ALTERID,
+            [workspaceId]: config?.voucherProductAlterID,
+          },
           TEMP_CUSTOMER_ALTERID: {
             ...pref?.TEMP_CUSTOMER_ALTERID,
             [workspaceId]: config?.customerAlterId,
@@ -208,6 +240,7 @@ export const useSettings = () => {
             customerStartDate: config?.customerStartDate,
             voucherCustomerStartDate: config?.voucherCustomerStartDate,
             productStartDate: config?.productStartDate,
+            voucherProductStartDate: config?.voucherProductStartDate,
             voucherStartDate: config?.voucherStartDate,
             salesOrderDate: new Date(config.salesOrderDate).getTime(),
             folderPath: config?.folderPath,
@@ -215,6 +248,7 @@ export const useSettings = () => {
             frequency: config?.frequency,
             batchSize: config?.batchSize,
             isProductMaster: config?.isProductMaster,
+            isVoucherProductMaster: config?.isVoucherProductMaster,
             isCustomerMaster: config?.isCustomerMaster,
             isVoucherCustomerMaster: config?.isVoucherCustomerMaster,
             isSyncVoucher: config.isSyncVoucher,
@@ -234,9 +268,8 @@ export const useSettings = () => {
       }
 
       getDataFromPrefAndUpdateStore();
-      setChanged(false);
       localStorage.setItem('settingsSaved', 'true');
-
+      setChanged(false);
       saveChangesNavigation();
       toast.success('Changes Saved Successfully.', {
         position: 'top-right',
@@ -381,13 +414,15 @@ export const useSettings = () => {
       customerStartDate: getSettingsConfig?.customerStartDate,
       voucherCustomerStartDate: getSettingsConfig?.voucherCustomerStartDate,
       productStartDate: getSettingsConfig?.productStartDate,
+      voucherProductStartDate: getSettingsConfig?.voucherProductStartDate,
       voucherStartDate: getSettingsConfig?.voucherStartDate,
       salesOrderDate: getSettingsConfig?.salesOrderDate,
       syncType: getSettingsConfig?.syncType,
-      frequency: getSettingsConfig?.frequency,
+      frequency: getSettingsConfig?.frequency || '1',
       folderPath: getSettingsConfig?.folderPath,
-      batchSize: getSettingsConfig?.batchSize?.toString(),
+      batchSize: getSettingsConfig?.batchSize?.toString() || '5000',
       isProductMaster: getSettingsConfig?.isProductMaster,
+      isVoucherProductMaster: getSettingsConfig?.isVoucherProductMaster,
       isCustomerMaster: getSettingsConfig?.isCustomerMaster,
       isVoucherCustomerMaster: getSettingsConfig?.isVoucherCustomerMaster,
       isSyncVoucher: getSettingsConfig.isSyncVoucher,
@@ -400,9 +435,9 @@ export const useSettings = () => {
       isSyncInvoices: getSettingsConfig?.isSyncInvoices,
       isSyncLedger: getSettingsConfig?.isSyncLedger,
       isAll: getSettingsConfig?.isAll,
-
       customerAlterId: getSettingsConfig?.customerAlterId,
       productAlterId: getSettingsConfig?.productAlterId,
+      voucherProductAlterID: getSettingsConfig?.voucherProductAlterID,
       voucherAlterId: getSettingsConfig?.voucherAlterId,
       voucherCustomerAlterId: getSettingsConfig?.voucherCustomerAlterId,
     });
@@ -487,6 +522,24 @@ export const useSettings = () => {
     getDataFromPrefAndUpdateStore();
   }, [workspaceId]);
 
+  useEffect(() => {
+    if (!config.isCustomerMaster) {
+      onChangeVal('isVoucherCustomerMaster', false);
+    }
+  }, [config.isCustomerMaster]);
+
+  useEffect(() => {
+    if (!config.isProductMaster) {
+      onChangeVal('isVoucherProductMaster', false);
+    }
+  }, [config.isProductMaster]);
+
+  useEffect(() => {
+    if (!config?.voucherCustomerStartDate) {
+      onChangeVal('voucherCustomerStartDate', moment().format('YYYYMMDD'));
+    }
+  }, [config]);
+
   return {
     getSettingsConfig,
     selectedErpType,
@@ -499,6 +552,7 @@ export const useSettings = () => {
     erpFileUploadAPI,
     vouchersAlterId,
     productHideAlterId,
+    voucherProductHideAlterId,
     customerHideAlterId,
     voucherCustomerHideAlterId,
     erpColumnMapping,
@@ -509,6 +563,7 @@ export const useSettings = () => {
     startDate,
     voucherStartDate,
     productStartDate,
+    voucherProductStartDate,
     customerStartDate,
     voucherCustomerStartDate,
     isCustomerMapped,
@@ -525,7 +580,6 @@ export const useSettings = () => {
     handleCheckConfiguration,
     handleGoToWebApp,
     setConfig,
-    setChanged,
     setMapped,
     setIsCustomerMapped,
     setIsProductMapped,
@@ -535,6 +589,8 @@ export const useSettings = () => {
     setStartDate,
     setVoucherStartDate,
     setProductStartDate,
+    setVoucherProductStartDate,
     setCustomerStartDate,
+    setVoucherCustomerStartDate,
   };
 };
