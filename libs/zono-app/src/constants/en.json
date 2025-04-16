@@ -1313,6 +1313,5 @@
   "VIEW_PAYMENTS": "View Payments",
   "PARSED_PAYMENT_DETAILS": "PARSED PAYMENT DETAILS",
   "SELECTED_INVOICES": "SELECTED INVOICES",
-  "CHANGES_SAVED": "Changes saved Successfully",
-  "INVOICE_VALUE": "Invoice Value"
+  "CHANGES_SAVED": "Changes saved Successfully"
 }

@@ -16,7 +16,7 @@ import {
 import { SVGS } from '../assets';
 import { Tag, Text } from '../common';
 import { Divider } from 'react-native-paper';
-import { camelCase, startCase } from 'lodash';
+import { camelCase, isEmpty, startCase } from 'lodash';
 import Icon from 'react-native-easy-icon';
 import { useDownloadFile } from '../hooks';
 import ReactNativeBlobUtil from 'react-native-blob-util';
@@ -26,7 +26,6 @@ interface InvoiceInfoCardProps {
   isShowCustomerName?: boolean;
   screen?: string;
   onPaymentInvoicePress?: (item: Invoice) => void;
-  requiredThirdSection?: React.ReactNode;
   onInfoCardPress?: () => void;
   needDownload?: boolean;
   sellerWorkspaceId?: string;
@@ -40,7 +39,6 @@ export const InvoiceInfoCard: React.FC<InvoiceInfoCardProps> = ({
   isShowCustomerName,
   screen = '',
   onPaymentInvoicePress,
-  requiredThirdSection,
   onInfoCardPress,
   needDownload = false,
   sellerWorkspaceId = '',
@@ -129,6 +127,15 @@ export const InvoiceInfoCard: React.FC<InvoiceInfoCardProps> = ({
     });
   };
 
+  const getCustomerNameText = () => {
+    if (isShowCustomerName) {
+      return startCase(camelCase(item.customerName || ''));
+    }
+    return screen === 'Daybook'
+      ? `${Strings.INVOICED_FOR} ${item.customerName || ''}`
+      : '';
+  };
+
   const InvoiceInfoCardData = () => {
     return (
       <ThreeVerticalSectionsCard
@@ -150,11 +157,12 @@ export const InvoiceInfoCard: React.FC<InvoiceInfoCardProps> = ({
               ]}
             >
               <View style={[globalStyles.gap12, globalStyles.flexRowAlCenter]}>
-                {screen === 'payment' && isSelected ? (
-                  <SVGS.SquareSelected />
-                ) : (
-                  <SVGS.SquareUnselected />
-                )}
+                {screen === 'payment' &&
+                  (isSelected ? (
+                    <SVGS.SquareSelected />
+                  ) : (
+                    <SVGS.SquareUnselected />
+                  ))}
                 {getInvoiceIcon(item?.invoiceStatus)}
                 <View>
                   <Text
@@ -168,18 +176,16 @@ export const InvoiceInfoCard: React.FC<InvoiceInfoCardProps> = ({
                   >
                     {item?.docNumber || ''}
                   </Text>
-                  <Text
-                    style={[
-                      globalStyles.ttHovesMedium12,
-                      { color: colors['lightTheme'].textSecondary },
-                    ]}
-                  >
-                    {isShowCustomerName
-                      ? startCase(camelCase(item.customerName || ''))
-                      : screen === 'Daybook'
-                      ? `${Strings.INVOICED_FOR} ${item.customerName || ''}`
-                      : Strings.INVOICE_NUMBER}
-                  </Text>
+                  {!isEmpty(getCustomerNameText()) && (
+                    <Text
+                      style={[
+                        globalStyles.ttHovesMedium12,
+                        { color: colors['lightTheme'].textSecondary },
+                      ]}
+                    >
+                      {getCustomerNameText()}
+                    </Text>
+                  )}
                 </View>
               </View>
 
@@ -250,7 +256,7 @@ export const InvoiceInfoCard: React.FC<InvoiceInfoCardProps> = ({
             style={[globalStyles.flexRowAlCenterJcSpaceBetn, globalStyles.pT16]}
           >
             <HeaderWithSub
-              header={Strings.INVOICE_VALUE}
+              header={Strings.INVOICE_AMOUNT}
               sub={getFormattedAmount(item?.invoiceAmount)}
             />
             <HeaderWithSub
