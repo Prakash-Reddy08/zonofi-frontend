@@ -206,6 +206,7 @@ import { ReactComponent as ERPConfigTabIcon3 } from './svgs/erp-download-tab.svg
 import DiscountOfferSVG from './svgs/discount_offer.svg';
 import FreeOfferSVG from './svgs/free_offer.svg';
 import EnterIcon from './svgs/enter_mac_key.svg';
+import { ReactComponent as GeneralIconComponent } from './svgs/general.svg';
 export const PNGS = {
   BroadCast: BroadCast,
   ChatImage: ChatImage,
@@ -414,4 +415,5 @@ export const SVGS = {
   DiscountOfferSVG,
   FreeOfferSVG,
   EnterIcon,
+  GeneralIconComponent,
 };
