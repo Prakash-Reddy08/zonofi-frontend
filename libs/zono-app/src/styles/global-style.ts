@@ -286,6 +286,9 @@ export const globalStyles = StyleSheet.create({
   mB30: {
     marginBottom: 30,
   },
+  mB36: {
+    marginBottom: 36,
+  },
   mB40: {
     marginBottom: 40,
   },
@@ -618,6 +621,9 @@ export const globalStyles = StyleSheet.create({
   },
   paddingHo25: {
     paddingHorizontal: 25,
+  },
+  pH48: {
+    paddingHorizontal: 48,
   },
   pT7: {
     paddingTop: 7,
@@ -1162,6 +1168,10 @@ export const globalStyles = StyleSheet.create({
   },
   ttHovesRegular16: {
     fontSize: 16,
+    ...fonts.ttHovesRegular,
+  },
+  ttHovesRegular17: {
+    fontSize: 17,
     ...fonts.ttHovesRegular,
   },
   ttHovesRegular18: {

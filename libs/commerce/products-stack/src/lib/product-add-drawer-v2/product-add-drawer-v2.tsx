@@ -20,6 +20,15 @@ import { Drawer } from '@mui/material';
 import { ProductForm } from './components/ProductForm/ProductForm';
 import dayjs from 'dayjs';
 import { CompleteProductFormData } from './types';
+import { Toast, ToastType } from '@zonofi/seller-design-system';
+
+interface TostMsg {
+  toast: boolean;
+  toastType: ToastType;
+  msg: string;
+  title: string;
+  extraComponents?: JSX.Element | null;
+}
 
 interface ProductAddDrawerV2Props {
   isOpenDrawer: isOpenDrawerProps;
@@ -31,6 +40,7 @@ interface ProductAddDrawerV2Props {
   selectedId: number;
   setIsOpenDeatilsDrawer: (val: boolean) => void;
   editOpenedFromList: boolean;
+  productId?: number;
 }
 
 // Add interface for complete form data
@@ -44,17 +54,25 @@ export const ProductAddDrawerV2: React.FC<ProductAddDrawerV2Props> = ({
   selectedId,
   setIsOpenDeatilsDrawer,
   editOpenedFromList,
+  productId,
 }) => {
   // RTK Queries
   const [createProduct, createProductResponse] =
     usePostProductDetailsMutation();
   const [assignCategoriesToProduct] = useAssignCategoryToProductMutation();
   const [listCategoriesAPI] = useGetCategoriesMutation();
+  const [openAddDrawer, setOpenAddDrawer] = useState(false)
 
   // Selectors
   const workspaceId = useAppSelector(getWorkspaceId);
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
 
+  const [toastMsg, setToastMsg] = useState<TostMsg>({
+    toast: false,
+    toastType: ToastType.WARNING,
+    msg: '',
+    title: '',
+  });
   // Add form state at drawer level
   const [formData, setFormData] = useState<CompleteProductFormData>({
     // Basic details
@@ -99,8 +117,18 @@ export const ProductAddDrawerV2: React.FC<ProductAddDrawerV2Props> = ({
     volume: '',
   });
 
+
   React.useEffect(() => {
-    if (!isOpenDrawer?.open) {
+    if(isOpenDrawer?.open) {
+      setOpenAddDrawer(isOpenDrawer?.open)
+    }
+
+  }, [isOpenDrawer?.open])
+
+
+
+  React.useEffect(() => {
+    if (openAddDrawer) {
       setFormData({
         // Basic details
         title: '',
@@ -185,7 +213,7 @@ export const ProductAddDrawerV2: React.FC<ProductAddDrawerV2Props> = ({
         condition: formData?.conditions,
         facets: [],
         MRP: Number(formData?.mrp) * 100,
-      
+
         price: Number(formData?.price) * 100,
         PTR: Number(formData?.ptr) * 100,
         upcCode: formData?.upc,
@@ -230,15 +258,27 @@ export const ProductAddDrawerV2: React.FC<ProductAddDrawerV2Props> = ({
       };
 
       // Create product
-      await createProduct({
-        workspaceId: selectedPrincipal?.sellerId,
-        //@ts-ignore
-        body: createBody,
-      })
-        .unwrap()
-        .then((res) => {
-          console.log(res, 'res');
-        });
+      if (isOpenDrawer?.type === 'edit') {
+        await createProduct({
+          workspaceId: selectedPrincipal?.sellerId,
+          //@ts-ignore
+          body: { ...createBody, id: productId },
+        })
+          .unwrap()
+          .then((res) => {
+            console.log(res, 'res');
+          });
+      } else {
+        await createProduct({
+          workspaceId: selectedPrincipal?.sellerId,
+          //@ts-ignore
+          body: createBody,
+        })
+          .unwrap()
+          .then((res) => {
+            console.log(res, 'res');
+          });
+      }
 
       dispatch(
         showToast({
@@ -251,14 +291,14 @@ export const ProductAddDrawerV2: React.FC<ProductAddDrawerV2Props> = ({
 
       onCloseAddProductDrawer(true);
     } catch (error: any) {
-      dispatch(
-        showToast({
-          message: error?.data?.message || 'Failed to create product',
-          type: ErrorVariants.DANGER,
-          canDisplay: true,
-          responseStatus: 'Error',
-        })
-      );
+      setToastMsg({
+        title: 'Error',
+        toastType: ToastType.ERROR,
+        msg:
+          (createProductResponse?.error as any)?.data?.message ??
+          'Product with SKU already exists',
+        toast: true,
+      });
     }
   };
 
@@ -278,8 +318,17 @@ export const ProductAddDrawerV2: React.FC<ProductAddDrawerV2Props> = ({
         setIsOpenDeatilsDrawer(true);
         getProducts();
       }
+    } else if (createProductResponse?.isError) {
+      setToastMsg({
+        title: 'Error',
+        toastType: ToastType.ERROR,
+        msg:
+          (createProductResponse?.error as any)?.data?.message ??
+          'Product with SKU already exists',
+        toast: true,
+      });
     }
-  }, [createProductResponse?.isSuccess]);
+  }, [createProductResponse]);
 
   const onCloseAddProductDrawer = (refreshList: boolean) => {
     setIsOpenDrawer({
@@ -326,9 +375,7 @@ export const ProductAddDrawerV2: React.FC<ProductAddDrawerV2Props> = ({
           ? (productDetails.price / 100).toString()
           : '',
         sku: productDetails.sku || '',
-        ptr: productDetails.PTR
-          ? (productDetails.PTR / 100).toString()
-          : '', 
+        ptr: productDetails.PTR ? (productDetails.PTR / 100).toString() : '',
 
         categories:
           productDetails.categories?.map((cat) => cat.categoryId.toString()) ||
@@ -402,8 +449,11 @@ export const ProductAddDrawerV2: React.FC<ProductAddDrawerV2Props> = ({
 
   return (
     <Drawer
-      open={isOpenDrawer?.open}
-      onClose={() => onCloseAddProductDrawer(false)}
+      open={openAddDrawer}
+      onClose={() => {
+        onCloseAddProductDrawer(false)
+        setOpenAddDrawer(false)
+      }}
       anchor="right"
       PaperProps={{
         sx: {
@@ -421,6 +471,7 @@ export const ProductAddDrawerV2: React.FC<ProductAddDrawerV2Props> = ({
         onSubmit={handleCreateProduct}
         isLoading={createProductResponse.isLoading}
         onCancel={() => {
+          setOpenAddDrawer(false)
           onCloseAddProductDrawer(false);
           isOpenDrawer?.type === 'edit' &&
             !editOpenedFromList &&
@@ -429,6 +480,21 @@ export const ProductAddDrawerV2: React.FC<ProductAddDrawerV2Props> = ({
         existingProduct={productDetailsResponse?.[0]}
         isLoadingProduct={productDetailsResponseIsLoading}
         isEdit={isOpenDrawer?.type === 'edit'}
+      />
+      <Toast
+        open={toastMsg ? toastMsg.toast : false}
+        setToast={() =>
+          setToastMsg({
+            toast: false,
+            toastType: ToastType.WARNING,
+            title: '',
+            msg: '',
+            extraComponents: null,
+          })
+        }
+        title={toastMsg ? toastMsg?.title : ''}
+        description={toastMsg ? toastMsg?.msg : ''}
+        toastType={toastMsg?.toastType}
       />
     </Drawer>
   );

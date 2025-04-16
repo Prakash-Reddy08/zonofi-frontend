@@ -14,6 +14,7 @@ import {
   Strings,
   GradientButton,
   useDivisionData,
+  ScreenWrapper,
 } from '@zonofi/zono-app';
 
 export const AssignDivisionScreen: React.FC<
@@ -36,11 +37,8 @@ export const AssignDivisionScreen: React.FC<
   };
 
   return (
-    <View
-      style={[
-        globalStyles.flex1,
-        { backgroundColor: colors['lightTheme'].cloudedPearl },
-      ]}
+    <ScreenWrapper
+      containerStyle={[{ backgroundColor: colors['lightTheme'].cloudedPearl }]}
     >
       <TopHeader
         headerText={Strings.ASSIGN_DIVISION}
@@ -97,6 +95,6 @@ export const AssignDivisionScreen: React.FC<
           isLoading={isLoading}
         />
       </View>
-    </View>
+    </ScreenWrapper>
   );
 };

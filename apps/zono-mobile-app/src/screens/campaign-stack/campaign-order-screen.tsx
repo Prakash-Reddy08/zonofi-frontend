@@ -17,6 +17,7 @@ import {
   ProductSearchWithImageModal,
   ProductsInfoCard,
   ProductsScreenSearchFilterModal,
+  ScreenWrapper,
   SelectionTabs,
   Strings,
   SVGS,
@@ -30,7 +31,7 @@ import {
 } from '@zonofi/zono-app';
 import { camelCase, isEmpty, startCase } from 'lodash';
 import React, { useEffect } from 'react';
-import { ActivityIndicator, View } from 'react-native';
+import { ActivityIndicator } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 export const CampaignOrderScreen: React.FC<
@@ -177,11 +178,8 @@ export const CampaignOrderScreen: React.FC<
   }, []);
 
   return (
-    <View
-      style={[
-        globalStyles.flex1,
-        { backgroundColor: colors['lightTheme'].cloudedPearl },
-      ]}
+    <ScreenWrapper
+      containerStyle={[{ backgroundColor: colors['lightTheme'].cloudedPearl }]}
     >
       <TopHeader
         headerText={startCase(camelCase(Strings.CREATE_ORDER))}
@@ -257,13 +255,12 @@ export const CampaignOrderScreen: React.FC<
       )}
       <ProductsScreenSearchFilterModal
         ref={productSearchModalRef}
-        navigation={navigation}
         isShowInitialData={true}
       />
       <ProductSearchWithImageModal
         ref={productSearchWithImageModalRef}
         onCloseHandler={handleSearch}
       />
-    </View>
+    </ScreenWrapper>
   );
 };

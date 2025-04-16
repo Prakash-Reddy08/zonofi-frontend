@@ -193,7 +193,6 @@ export interface PaymentLinkResponse {
 }
 
 export interface PaymentsRequest {
-  status?: string;
   endDate?: string;
   startDate?: string;
   pageNo?: number;
@@ -202,6 +201,7 @@ export interface PaymentsRequest {
   includeSettlement?: boolean;
   inviteIds?: string;
   searchKey?: string;
+  docType?: string;
   isCsv?: boolean;
 }
 export interface PaymentsResponse {
@@ -253,6 +253,7 @@ export interface OfflinePaymentDetails {
   buyerWorkspaceId: string;
   inviteId: string;
   paymentDate: string;
+  files?: { fileName: string; url: string }[];
   amountPaid: number;
   allocatedAmount: number;
   currencyCode: string;
@@ -287,6 +288,12 @@ export interface OfflinePaymentDetails {
   responseStatus: string;
   clearingDate: string;
   doctype: string;
+  url: string;
+  files?: PaymentFile[];
+}
+
+interface PaymentFile {
+  fileName: string;
   url: string;
 }
 
@@ -1453,7 +1460,7 @@ export interface CreatePaymentTransactionRequest {
   proofOfPayment?: string;
   approvedBy?: string;
   createdBy?: string;
-  paymentRefCode: string;
+  paymentRefCode?: string;
   bankName?: string;
   bankAccountNumber?: string;
   bankReference?: string;
@@ -1463,6 +1470,10 @@ export interface CreatePaymentTransactionRequest {
   isConfirmed?: boolean;
   instrumentNumber?: string;
   doctype: string;
+  narration?: string;
+  invoices?: {
+    docNumber: string;
+  }[];
 }
 
 export interface CreatePaymentTransactionResponse {
@@ -1508,6 +1519,19 @@ export interface CreatePaymentTransactionResponse {
   statusCode: number;
   responseStatus: string;
 }
+export interface PaymentFilterRequest {
+  sellerWorkspaceId: string;
+  startDate?: string;
+  endDate?: string;
+}
+
+export interface PaymentFilterResponse {
+  status: string[];
+  docType: string[];
+  paymentMode: string[];
+  statusCode: number;
+  responseStatus: string;
+}
 
 export interface ConfirmPaymentTransactionRequest {
   sellerWorkspaceId: string;
@@ -1525,4 +1549,40 @@ export interface ConfirmPaymentTransactionRequest {
   invoices: {
     docNumber: string;
   }[];
+}
+
+export enum PaymentStatus {
+  PAID = 'P',
+  FAILED = 'F',
+  CREATED = 'C',
+  CONFIRMED = 'CNF',
+  CANCELLED = 'N',
+  SETTLED = 'SS',
+  SETTLEMENT_INITIATED = 'SSI',
+}
+export enum PaymentTransactionStatusEnum {
+  SENT = 'SNT',
+  CONFIRMED = 'CNF',
+  PAID = 'P',
+  FAILED = 'F',
+  CANCELLED = 'N',
+}
+
+export enum PaymentTransactionDoctype {
+  PAYMENT = 'PYMNT',
+  CREDIT_NOTE = 'CN',
+}
+
+export enum PaymentScreenModeEnum {
+  CHEQUE = 'CHQ',
+  DEMAND_DRAFT = 'DD',
+  BANK_TRANSFER = 'BNTR',
+  ONLINE = 'ONLINE',
+  CASH = 'CASH',
+  UPI = 'UPI',
+  WALLET = 'WALLET',
+  NET_BANKING = 'NET_BANKING',
+  CREDIT_CARD = 'CREDIT_CARD',
+  TRANSFER = 'TF',
+  CREDIT_NOTE = 'CN',
 }

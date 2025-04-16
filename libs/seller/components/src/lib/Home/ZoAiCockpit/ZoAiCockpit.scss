@@ -86,7 +86,9 @@
       }
       .kpi-summary-card-content {
         display: flex;
-        align-items: center;
+        align-items: end;
+        line-height: 1;
+        gap: 2px;
       }
       .add-kpi-button {
         width: 24px;

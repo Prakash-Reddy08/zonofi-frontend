@@ -117,7 +117,10 @@ export const NestedCategories: React.FC<NestedCategoriesProps> = ({
               className={`category-button primary-font-regular ${
                 selectedCategories?.length === 0 ? 'selected' : ''
               }`}
-              onClick={() => updateSelectedCategories([])}
+              onClick={() => {
+                setSelectedCategories([]);
+                updateSelectedCategories([]);
+              }}
             >
               All
             </button>

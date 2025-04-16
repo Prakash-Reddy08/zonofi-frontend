@@ -18,11 +18,12 @@ interface OrderDownloadModalProps {
   orderId: string;
   refOrderNumber: string;
   customerId?: string;
+  poFileId: string;
 }
 
 export const OrderDownloadModal = forwardRef(
   (props: OrderDownloadModalProps, ref: Ref<BottomSheetModalMethods>) => {
-    const { orderId, refOrderNumber, customerId } = props;
+    const { orderId, refOrderNumber, customerId, poFileId } = props;
     const snapPoints = useMemo(() => ['CONTENT_HEIGHT'], []);
     const {
       animatedHandleHeight,
@@ -44,7 +45,7 @@ export const OrderDownloadModal = forwardRef(
       ({
         url: `order/download/${sellerWorkspaceId}?orderId=${id}&downloadContentType=PDF&customerId=${
           customerId || selectedPrincipal?.inviteId || ''
-        }&type=receipt`,
+        }&type=receipt&poFileId=${poFileId}`,
         filename: fileName,
         method: 'GET',
       } as DownloadFileUrlData);

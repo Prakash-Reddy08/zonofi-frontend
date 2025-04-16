@@ -129,9 +129,7 @@ export const useTemplates = () => {
                 value?.replace('{{', '')?.replace('}}', '') as CampaignMessage
               )
                 ? value?.replace('{{', '')?.replace('}}', '')
-                : value === '{{custom}}'
-                ? `customTemplate${index}`
-                : '',
+                :`customTemplate${index}`,
               isActive: false,
             }))
           : [];

@@ -25,6 +25,7 @@ import {
   CampaignStackNavProps,
   useGetIsUserPermitted,
   useCreateCampaign,
+  ScreenWrapper,
 } from '@zonofi/zono-app';
 import {
   clearMobileAppliedFiltersByScreen,
@@ -269,11 +270,8 @@ export const CampaignDetailsScreen: React.FC<
   };
 
   return (
-    <View
-      style={[
-        globalStyles.flex1,
-        { backgroundColor: colors['lightTheme'].cloudedPearl },
-      ]}
+    <ScreenWrapper
+      containerStyle={[{ backgroundColor: colors['lightTheme'].cloudedPearl }]}
     >
       <TopHeader
         headerText={startCase(camelCase(Strings.CAMPAIGN_DETAILS))}
@@ -327,6 +325,6 @@ export const CampaignDetailsScreen: React.FC<
         onRequestClose={handleMenuToggle}
         menuOptionsData={menuOptionsData}
       />
-    </View>
+    </ScreenWrapper>
   );
 };

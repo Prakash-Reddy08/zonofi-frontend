@@ -175,7 +175,7 @@ export const CompanyHome: React.FC = () => {
                 <img
                   src={
                     compare
-                      ? SHARED_SVGS.CheckBoxBlueSVG
+                      ? SHARED_SVGS.CheckedCheckboxNew
                       : SHARED_SVGS.CheckBoxDefault
                   }
                   onClick={() => {

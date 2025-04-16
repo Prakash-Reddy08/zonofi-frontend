@@ -1,4 +1,4 @@
-import React, {  } from 'react';
+import React from 'react';
 import './campaign-screen.scss';
 import {
   AppliedSiftFilterView,
@@ -35,6 +35,7 @@ import {
   EpochScreenType,
 } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
+import { CampaignDescription } from '../campaign-description/CampaignDescription';
 export const CampaignScreen: React.FC<{}> = () => {
   const navigate = useNavigate();
   const {
@@ -76,14 +77,18 @@ export const CampaignScreen: React.FC<{}> = () => {
           <img
             alt="img"
             src={
-              item?.assets[0]?.source && item?.imagePreview === 'LIST'
+              item?.assets[0]?.source &&
+              (item?.imagePreview === 'LIST' ||
+                item?.template?.components?.find((x) => x?.type === 'HEADER')
+                  ?.format === 'IMAGE')
                 ? item?.assets[0]?.source
                 : SHARED_SVGS.CampaignDefaultImg
             }
-            width={'78px'}
+            width={'52px'}
             height={'52px'}
             className="campaign-screen-img-desc-imgTag"
           />
+
           <div className="campaign-screen-product-desc">
             <TexWithTruncate
               title={item.name}
@@ -94,6 +99,8 @@ export const CampaignScreen: React.FC<{}> = () => {
               fontSize={14}
               fontStyle="semibold"
             />
+            <CampaignDescription templateDetails={item?.template} />
+
             <div className="campaign-screen-date-desc">
               <CustomSvg
                 svg={SHARED_SVGS.SchedulerIcon}
@@ -163,7 +170,9 @@ export const CampaignScreen: React.FC<{}> = () => {
       view: item?.imagePreview
         ? item?.imagePreview === 'LIST'
           ? 'One Frame'
-          : item?.imagePreview === 'CUSTOM' ? 'Custom' : 'Carousel'
+          : item?.imagePreview === 'CUSTOM'
+          ? 'Custom'
+          : 'Carousel'
         : '-',
       target: item?.customersCount || '-',
       sent: item?.metric.sent || '-',
@@ -281,7 +290,7 @@ export const CampaignScreen: React.FC<{}> = () => {
               'break',
               'pagination',
             ]}
-            headingStyle={{ fontFamily: 'Segoe-UI-SemiBold', marginLeft: 12 }}
+            headingStyle={{ fontFamily: 'Segoe-UI-SemiBold' }}
             heading={{ text: 'Campaigns', fontSize: 16 }}
             pagination={{
               startRecord: campaignListResponse?.data?.startRecord || 0,
@@ -319,6 +328,10 @@ export const CampaignScreen: React.FC<{}> = () => {
             extraJSXElements={
               isUserPermittedToCreateCampaign ? [<CreateCampaign />] : []
             }
+            customHeaderStyles={{
+              paddingVertical: 12,
+              paddingHorizontal: 16,
+            }}
           />
           <AppliedSiftFilterView
             epochScreenType={EpochScreenType.CAMPAIGN_LIST}
@@ -333,6 +346,7 @@ export const CampaignScreen: React.FC<{}> = () => {
                 header={'No campaign yet!'}
                 subHeader={'No problem — let’s start one!'}
                 headerStyle={{ marginTop: -4 }}
+                justifyContent={'flex-start'}
                 action={{
                   text: 'Create Campaign',
                   function: () => {

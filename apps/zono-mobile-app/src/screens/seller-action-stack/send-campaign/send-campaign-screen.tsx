@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react';
-import { TouchableOpacity, View } from 'react-native';
+import { TouchableOpacity } from 'react-native';
 import {
   Text,
   colors,
@@ -10,6 +10,7 @@ import {
   ZONOAPPROUTES,
   SendCampaignList,
   useGetIsUserPermitted,
+  ScreenWrapper,
 } from '@zonofi/zono-app';
 import {
   store,
@@ -61,9 +62,8 @@ export const SendCampaignListScreen: React.FC<
   };
 
   return (
-    <View
-      style={[
-        globalStyles.flex1,
+    <ScreenWrapper
+      containerStyle={[
         globalStyles.mB12,
         { backgroundColor: colors['lightTheme'].cloudedPearl },
       ]}
@@ -106,6 +106,6 @@ export const SendCampaignListScreen: React.FC<
         customerId={customerId}
         showTargetCount={false}
       />
-    </View>
+    </ScreenWrapper>
   );
 };

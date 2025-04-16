@@ -16,6 +16,7 @@ import {
   QuickLinksStackNavProps,
   SVGS,
   ScreenHeaderModalGroupRefObject,
+  ScreenWrapper,
   SearchFilterHeader,
   Strings,
   Text,
@@ -24,7 +25,7 @@ import {
   globalStyles,
 } from '@zonofi/zono-app';
 import React, { useCallback, useState } from 'react';
-import { SafeAreaView, View } from 'react-native';
+import { View } from 'react-native';
 
 export const LedgerScreen: React.FC<
   QuickLinksStackNavProps<'LedgerScreen'>
@@ -59,9 +60,8 @@ export const LedgerScreen: React.FC<
   );
 
   return (
-    <SafeAreaView
-      style={[
-        globalStyles.flex1,
+    <ScreenWrapper
+      containerStyle={[
         { backgroundColor: colors['lightTheme'].background },
         globalStyles.mB12,
       ]}
@@ -103,6 +103,6 @@ export const LedgerScreen: React.FC<
         }}
         tooltipItems={moreOptionActionItems}
       />
-    </SafeAreaView>
+    </ScreenWrapper>
   );
 };

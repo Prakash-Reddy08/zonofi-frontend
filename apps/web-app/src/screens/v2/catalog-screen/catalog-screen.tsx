@@ -29,25 +29,15 @@ export const CatalogScreen: React.FC = () => {
     setSearchKey,
     getName,
     categories,
-    setCategories,
-    selectedCategories,
     setSelectedCategories,
-    onClickCategory,
     productsList,
-    setProductsList,
     onScroll,
     pageNo,
     error,
     lastItemRef,
-    campaignId,
     getCampaignDetailsResponse,
-    addToCartAPIResponse,
-    editOrderResponse,
     listProductsAPIResponse,
     isCatalogueLoading,
-    pricelistDetailsAPIResponse,
-    showToastError,
-    setShowToastError,
     orderSummary,
     onSuccess,
     onIncrement,
@@ -55,7 +45,6 @@ export const CatalogScreen: React.FC = () => {
     onAddToCart,
     onDelete,
     onOpenMediaSearch,
-    noProductsFound,
     fromSource,
     backToCart,
     onChangeQuantity,
@@ -66,10 +55,7 @@ export const CatalogScreen: React.FC = () => {
     isEmpty,
     toggleCatalogView,
     isCatalogueViewToggleDisabled,
-    isProductOrCampaignLoading,
     catalogueView,
-    catalogueCategories,
-    setSelectedCatalogueCategories,
   } = useCatalogScreen();
 
   return (
@@ -96,23 +82,10 @@ export const CatalogScreen: React.FC = () => {
           // headerRef={headerRef}
           showCategory={true}
         />
-        {isCampaign && searchKey?.length <= 0 && categories.length > 0 && (
-          <div>
-            <Categories
-              categories={categories}
-              selectedCategories={selectedCategories}
-              setCategories={setCategories}
-              setSelectedCategories={setSelectedCategories}
-              onClickCategory={onClickCategory}
-              showCategory={true}
-              showSearch={showSearch}
-            />
-          </div>
-        )}
-        {!isCampaign && catalogueCategories && searchKey?.length <= 0 && (
+        {categories && searchKey?.length <= 0 && (
           <NestedCategories
-            categories={catalogueCategories}
-            updateSelectedCategories={setSelectedCatalogueCategories}
+            categories={categories}
+            updateSelectedCategories={setSelectedCategories}
           />
         )}
       </div>

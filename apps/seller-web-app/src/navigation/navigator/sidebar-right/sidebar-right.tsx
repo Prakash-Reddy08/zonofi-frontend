@@ -41,24 +41,32 @@ export const SidebarRight: React.FC<SideBarRightProps> = ({ tourRefs }) => {
   ).spaceName;
   const selectedSidebarKey = useGetSelectedSidebarKey();
 
+  const handleSideBarEntityClick = (prop) => {
+    console.log('check47', prop)
+    if (!prop.disable) {
+      navigate(prop.path);
+    }
+    if (prop.pathMethod) {
+      navigate(prop.pathMethod(selectedPrincipalName));
+    }
+    dispatch(clearAppliedFilter());
+    dispatch(updateSearchKey(''));
+    dispatch(updateSearchActive(false));
+    dispatch(updateCurrentChannel(''));
+    dispatch(clearAllMessageData());
+    dispatch(closeChatActionDrawer());
+  };
+
+  React.useEffect(() => {
+    (window as any).handleSideBarEntityClick = handleSideBarEntityClick
+  }, []);
+
+
   const renderAppSideBar = () => {
     const obj = sidebarRightMap(loggedInUser);
 
     const sideBarList = obj[selectedSidebarKey];
-    const handleSideBarEntityClick = (prop) => {
-      if (!prop.disable) {
-        navigate(prop.path);
-      }
-      if (prop.pathMethod) {
-        navigate(prop.pathMethod(selectedPrincipalName));
-      }
-      dispatch(clearAppliedFilter());
-      dispatch(updateSearchKey(''));
-      dispatch(updateSearchActive(false));
-      dispatch(updateCurrentChannel(''));
-      dispatch(clearAllMessageData());
-      dispatch(closeChatActionDrawer());
-    };
+
 
     const renderSideBarButton = (
       sidebarData: SidebarRightItem,

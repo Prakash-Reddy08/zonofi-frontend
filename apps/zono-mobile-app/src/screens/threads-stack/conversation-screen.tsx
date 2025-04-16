@@ -25,9 +25,11 @@ import {
 } from '@zonofi/seller-rtk-store';
 import {
   CartCountButton,
+  colors,
   ConversationModalGroup,
   ConversationModalRef,
   InviteUserType,
+  ScreenWrapper,
   Strings,
   UploadActionType,
   ZONOAPPROUTES,
@@ -249,8 +251,14 @@ export const ConversationScreen: React.FC<
           screen: ZONOAPPROUTES.SEND_CAMPAIGN_LIST_SCREEN,
         });
         break;
-      case ChatActionType.COLLECT_PAYMENT:
-        checkCheckinForAction(() => ref?.current?.onCollectPayment());
+
+      case ChatActionType.UPLOAD_PAYMENT:
+        checkCheckinForAction(() => {
+          //@ts-ignore
+          navigation.navigate(ZONOAPPROUTES.SELLER_ACTION_STACK, {
+            screen: ZONOAPPROUTES.COLLECT_PAYMENT_SCREEN,
+          });
+        });
         break;
       case ChatActionType.VIEW_CAMPAIGN:
         //@ts-ignore
@@ -289,12 +297,12 @@ export const ConversationScreen: React.FC<
           },
         });
         break;
-      case ChatActionType.ACCEPT_PAYMENT:
+      case ChatActionType.REVIEW_AND_ACCEPT_PAYMENT:
         //@ts-ignore
-        navigation.navigate(ZONOAPPROUTES.SELLER_ACTION_STACK, {
-          screen: ZONOAPPROUTES.COLLECT_PAYMENT_SCREEN,
+        navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
+          screen: ZONOAPPROUTES.PAYMENT_DETAILS_SCREEN,
           params: {
-            paymentId: entityId,
+            id: entityId,
           },
         });
         break;
@@ -316,7 +324,7 @@ export const ConversationScreen: React.FC<
         isCheckedIn ||
         !(
           disableRetailingWithoutCheckIn &&
-          [ChatActionType.SEND_ORDERS, ChatActionType.COLLECT_PAYMENT].includes(
+          [ChatActionType.SEND_ORDERS, ChatActionType.UPLOAD_PAYMENT].includes(
             actionType as ChatActionType
           )
         )
@@ -356,6 +364,9 @@ export const ConversationScreen: React.FC<
         break;
       case 'download_invoice':
         ref?.current?.onDownloadInvoice();
+        break;
+      case 'modify_tags':
+        ref?.current?.onModifyTags();
         break;
       default:
         break;
@@ -401,7 +412,9 @@ export const ConversationScreen: React.FC<
   }, [getCart]);
 
   return (
-    <>
+    <ScreenWrapper
+      containerStyle={{ backgroundColor: colors['lightTheme'].cloudedPearl }}
+    >
       <Conversation
         onGoBack={onGoBack}
         onOpenDetails={() => {
@@ -423,6 +436,6 @@ export const ConversationScreen: React.FC<
         envelope={envelope as MessageEnvelope}
         onIssueThreadCreateSuccess={onIssueThreadCreateSuccess}
       />
-    </>
+    </ScreenWrapper>
   );
 };
