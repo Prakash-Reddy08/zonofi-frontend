@@ -104,7 +104,7 @@ export const useSyncData = () => {
       console.log('config in product customer before',config);
       const { combinedXmlDataProductsCustomers, validDataMap } =
         await TallyAPIProductsCustomers({
-          workspaceId,
+          workspaceId: pref?.userData?.workspaceId,
           config,
         });
 
@@ -190,13 +190,13 @@ export const useSyncData = () => {
       };
 
       const combinedXmlDataVouchers = await TallyAPIVouchers({
-        workspaceId,
+        workspaceId: pref?.userData?.workspaceId,
         config,
         uploadVoucherDataCallback,
       });
       const { XmlDataVouchersCustomers, validDataMaps } =
         await TallyVouchersCustomersAPI({
-          workspaceId,
+          workspaceId: pref?.userData?.workspaceId,
           config,
         });
       if (
@@ -234,7 +234,7 @@ export const useSyncData = () => {
 
       const { voucherProductsData, validDataMapped } =
         await TallyAPIVouchersProducts({
-          workspaceId,
+          workspaceId: pref?.userData?.workspaceId,
           config,
         });
       if (
