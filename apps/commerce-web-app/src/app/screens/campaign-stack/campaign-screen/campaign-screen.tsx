@@ -212,7 +212,7 @@ export const CampaignScreen: React.FC<{}> = () => {
     return (
       <div
         className="campaign-screen-create"
-        onClick={() => navigate('/admin/create/campaign')}
+        onClick={() => navigate(CFA_COMMERCE_APP_ROUTES?.CREATE_CAMPAIGN)}
       >
         <img
           alt="add-circle"

@@ -1,5 +1,6 @@
 import React from 'react';
 import {
+  CFA_COMMERCE_APP_ROUTES,
   CustomSvg,
   globalStyles,
   ScreenStepper,
@@ -82,7 +83,7 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
               height={'20px'}
               onClick={() => {
                 if (currentStep === 'Template') {
-                  navigate('/admin/campaigns');
+                  navigate(CFA_COMMERCE_APP_ROUTES.CAMPAIGN_LIST);
                 } else if (currentStep !== 'Details') {
                   onClick && onClick();
                 } else {
