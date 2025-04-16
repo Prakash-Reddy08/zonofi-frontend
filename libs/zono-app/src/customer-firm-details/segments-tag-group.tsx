@@ -1,6 +1,6 @@
 import { colors, globalStyles, SVGS } from '@zonofi/zono-app';
 import { View, Text } from 'react-native';
-import { CustomerSegment } from '@zonofi/seller-rtk-store';
+import { CustomerSegment, useGetLoggedInUserType } from '@zonofi/seller-rtk-store';
 
 type TagGroupCardProps = {
   title: String;
@@ -9,6 +9,7 @@ type TagGroupCardProps = {
 
 
 export const SegmentsTagGroup: React.FC<TagGroupCardProps> = ({ title, data }) => {
+  const LoggedInUserType = useGetLoggedInUserType()
   return (
     <View
       style={[
@@ -41,7 +42,10 @@ export const SegmentsTagGroup: React.FC<TagGroupCardProps> = ({ title, data }) =
         >
           {title}
         </Text>
+        
+        {LoggedInUserType !== 'sales' && (
         <SVGS.Add />
+        ) }
       </View>
       <View
         style={[globalStyles.flexRow, globalStyles.flexWrap, globalStyles.gap8]}
