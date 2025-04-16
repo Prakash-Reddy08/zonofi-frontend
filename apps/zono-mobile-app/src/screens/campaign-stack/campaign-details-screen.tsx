@@ -26,6 +26,7 @@ import {
   useGetIsUserPermitted,
   useCreateCampaign,
   ScreenWrapper,
+  SelectedTabData,
 } from '@zonofi/zono-app';
 import {
   clearMobileAppliedFiltersByScreen,
@@ -239,8 +240,8 @@ export const CampaignDetailsScreen: React.FC<
   );
 
   // Header Selection Tab Handler
-  const onHeaderSelectionTabPress = (item: { id: number }) => {
-    setSelectedHeaderOptionId(item.id);
+  const onHeaderSelectionTabPress = (item: SelectedTabData) => {
+    setSelectedHeaderOptionId(Number(item.id));
     const updatedOptions = headerSelectionTab.map((option) =>
       option.id === item.id
         ? { ...option, isSelected: true }

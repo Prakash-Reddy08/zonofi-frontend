@@ -266,12 +266,14 @@ export const CampaignProductScreen: React.FC<
                   ) : null
                 }
                 contentContainerStyle={[globalStyles.pB100]}
-                ListEmptyComponent={() => (
-                  <EmptyStateView
-                    icon={<SVGS.NoProduct />}
-                    headerText={Strings.NO_PRODUCT}
-                  />
-                )}
+                ListEmptyComponent={() =>
+                  !isLoading && (
+                    <EmptyStateView
+                      icon={<SVGS.NoProduct />}
+                      headerText={Strings.NO_PRODUCT}
+                    />
+                  )
+                }
                 onEndReachedThreshold={0.3}
                 onEndReached={handleEndReached}
                 keyboardShouldPersistTaps="handled"
