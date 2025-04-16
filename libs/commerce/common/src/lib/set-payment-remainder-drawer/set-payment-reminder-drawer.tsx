@@ -21,8 +21,8 @@ export const SetPaymentReminderDrawer: React.FC<
       anchor="right"
       PaperProps={{
         sx: {
-          minWidth: '570px',
-          maxWidth: '600px',
+          minWidth: '650px',
+          maxWidth: '700px',
           overflowX: 'hidden',
           zIndex: 999999,
         },

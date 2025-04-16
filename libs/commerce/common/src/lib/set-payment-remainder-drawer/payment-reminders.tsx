@@ -4,9 +4,9 @@ import React, { useState } from 'react';
 
 export const PaymentReminders: React.FC = () => {
   const reminderDueOptions = [
-    { value: 'beforeDue', label: 'Before due date' },
-    { value: 'afterDue', label: 'After due date' },
-    { value: 'afterInvoice', label: 'After invoice date' },
+    { value: 'Before due date', label: 'Before due date' },
+    { value: 'After due date', label: 'After due date' },
+    { value: 'After invoice date', label: 'After invoice date' },
   ];
   const [paymentReminderItems, setPaymentReminderItems] = useState<
     {
@@ -129,28 +129,22 @@ export const PaymentReminders: React.FC = () => {
                 <span className="payment-reminders-body-item-container-text">
                   at
                 </span>
-                <ZoInputText
-                  name={'time'}
-                  onBlur={() => {}}
-                  inputFieldProps={{
-                    name: '',
-                    value: item?.reminderDueTime,
-                    onChange: (e: { target: { value: string } }) => {
-                      let value = e.target.value.replace(/[^0-9\s]/g, '');
-                      if (Number(value) > 12) {
-                        value = '12';
-                      } else if (Number(value) < 1) {
-                        value = '1';
-                      }
-                      const updated = [...paymentReminderItems];
-                      updated[index].reminderDueTime = value;
-                      setPaymentReminderItems(updated);
-                    },
-                    style: {
-                      width: '30px',
-                    },
+                <ZoSelect
+                  options={Array.from({ length: 12 }, (_, i) => ({
+                    label: `${i + 1}`,
+                    value: `${i + 1}`,
+                  }))}
+                  value={item?.reminderDueTime}
+                  onSelectValue={(value) => {
+                    const updated = [...paymentReminderItems];
+                    updated[index].reminderDueTime = value;
+                    setPaymentReminderItems(updated);
                   }}
-                  endAdornment={<img src={SHARED_SVGS.ClockBlackIcon} />}
+                  placeholder=""
+                  customInputStyle={{
+                    width: '110px',
+                  }}
+                  startAdornment={<img src={SHARED_SVGS.ClockBlackIcon} />}
                 />
                 <ZoSelect
                   options={[
@@ -183,17 +177,23 @@ export const PaymentReminders: React.FC = () => {
                 />
                 {index === deletePopupIndex && (
                   <div className="payment-reminders-body-item-delete-popup">
-                    <span className="payment-reminders-body-item-delete-popup-text primary-font-semibold">{`Are you sure you want to delete “reminder ${index}”?`}</span>
+                    <span className="payment-reminders-body-item-delete-popup-text primary-font-semibold">{`Are you sure you want to delete reminder?`}</span>
                     <div className="payment-reminders-body-item-delete-popup-buttons">
                       <span
                         className="cancel-button primary-font-semibold"
-                        onClick={() => handleCancelClick()}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handleCancelClick();
+                        }}
                       >
                         Cancel
                       </span>
                       <span
                         className="delete-button primary-font-semibold"
-                        onClick={() => handleDeleteReminder(index)}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handleDeleteReminder(index);
+                        }}
                       >
                         Delete
                       </span>
