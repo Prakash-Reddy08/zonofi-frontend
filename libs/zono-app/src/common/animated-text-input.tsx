@@ -190,7 +190,6 @@ export const AnimatedTextInput = forwardRef(
       checkValue(text, setText, validationRules, setErrors, validate);
     };
 
-    console.log('text-=-=-=-=-=-<>>>>', label, text);
     return (
       <View
         onLayout={(event) => {

@@ -63,7 +63,6 @@ export const usePaymentFileParser = ({
       text: 'Payment',
       isParse: true,
     };
-    console.log('file-=-=-=-=-=-<>>>', file);
 
     await UploadFileToBotApi(
       sellerWorkspaceId || workspaceId,
