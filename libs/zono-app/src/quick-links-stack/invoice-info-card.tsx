@@ -1,5 +1,6 @@
 import React, { useEffect } from 'react';
-import { ActivityIndicator, View } from 'react-native';
+import { View } from 'react-native';
+import { ActivityIndicator, Divider } from 'react-native-paper';
 import {
   Invoice,
   getAllSelectedItems,
@@ -15,7 +16,6 @@ import {
 } from '../bottom-navigation-stack';
 import { SVGS } from '../assets';
 import { Tag, Text } from '../common';
-import { Divider } from 'react-native-paper';
 import { camelCase, startCase } from 'lodash';
 import Icon from 'react-native-easy-icon';
 import { TouchableOpacity } from 'react-native';
