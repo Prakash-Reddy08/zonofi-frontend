@@ -1,6 +1,10 @@
 import React from 'react';
 import { useNavigation } from '@react-navigation/native';
-import { ChatSVGS, updateLastVisitTimetoken } from '@zonofi/chats-common';
+import {
+  ChatSVGS,
+  updateLastVisitTimetoken,
+  useGetChannelDetails,
+} from '@zonofi/chats-common';
 import { displayDateTime, titleTruncate } from '@zonofi/common';
 import {
   ChannelDetails,
@@ -44,6 +48,7 @@ const ThreadItemView: React.FC<ThreadItemProps> = ({
   const selectedPrincipal = getSelectedPrincipalAccount(store.getState());
   const { disableRetailingWithoutCheckIn } =
     useAppSelector(getFieldAutomationConfig) || {};
+  const { getChannelDetails } = useGetChannelDetails({});
 
   const {
     id: channelId,
@@ -87,6 +92,7 @@ const ThreadItemView: React.FC<ThreadItemProps> = ({
 
   const onPress = () => {
     // Update the current channel ID
+    getChannelDetails(channelId);
     dispatch(updateCurrentChannel(channelId));
 
     if (isCustomerThread) {
