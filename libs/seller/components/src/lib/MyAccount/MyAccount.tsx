@@ -34,6 +34,7 @@ import { useMyAccount } from './hooks/useMyAccout';
 import { Profile } from './Profile';
 import { MyPlanCreditsData } from './myPlanCreditsData';
 import CompanyDetails from './hooks/components/company-details';
+import { CompanyEditModal } from './hooks/components/company-edit-modal';
 
 export const MyAccount: React.FC = () => {
   const workspaceData = useAppSelector(getWorkspace);
@@ -377,7 +378,15 @@ export const MyAccount: React.FC = () => {
     getHierarchyList({ workspaceId: workspaceId });
   }, []);
 
-  const { tabs, selectedTab, setSelectedTab } = useMyAccount();
+  const {
+    tabs,
+    selectedTab,
+    setSelectedTab,
+    modalState,
+    setModalState,
+    onCloseModal,
+    openCompanyEdit,
+  } = useMyAccount();
   return (
     <div className="myAccountSection">
       <div className="tabs-wrapper">
@@ -450,9 +459,10 @@ export const MyAccount: React.FC = () => {
               tradeName="Agri Tech"
               gstin="36UIZFA1048Z5Z6"
               validTill="01/12/2026"
-              address="5th floor, Cross Street 1, Whitefields, Hitech City, Hyderabad, Telangana - 500 081"
+              address="5th floor, Cross Street 1, Whitefields, Hitech City, Hyderabad, Telangana - 500081"
               email="tonystark@agritech.com"
               referenceCode="ATP00382"
+              onEdit={openCompanyEdit}
             />
           </div>
           <div className="contactDetails_sec">
@@ -486,6 +496,20 @@ export const MyAccount: React.FC = () => {
           <MyPlanCreditsData />
         </div>
       </div>
+      {modalState.isOpen &&
+        (modalState.modalType === 'CompanyEdit' ? (
+          <CompanyEditModal
+            firmDetails={firmDetails}
+            setFirmDetails={setFirmDetails}
+            setIsSaveActive={setIsSaveActive}
+            addressErrorMsg={addressErrorMsg}
+            setAddressErrorMsg={setAddressErrorMsg}
+            screenWidth={screenWidth}
+            isGstinDisabled={isGstinDisabled}
+            isOpen={true}
+            onClose={onCloseModal}
+          />
+        ) : null)}
     </div>
   );
 };
