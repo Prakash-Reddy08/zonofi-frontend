@@ -450,7 +450,7 @@ export const PaymentsScreen: React.FC = () => {
     );
   };
 
-  const onOpenDetails = (id: string, name: string) => {
+  const onOpenDetails = (id: string, name?: string) => {
     setOpenDetailsDrawer(true);
     setSelectedPaymentId(id);
     setSelectedCustomerName(name);

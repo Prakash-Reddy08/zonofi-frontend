@@ -1,0 +1,115 @@
+import { Ref, forwardRef, useImperativeHandle, useRef, useState } from 'react';
+import { CollectMediaItem, CollectPaymentModalRef } from '../../types';
+import { BottomSheetModal } from '@gorhom/bottom-sheet';
+import { CollectPaymentModal } from './collect-payment-modals/collect-payment-modal';
+import { PaymentFileAction } from './collect-payment-modals/payment-file-action-modal';
+import { DeleteFileAction } from './collect-payment-modals/delete-action-modal';
+import { ViewImageModal } from './collect-payment-modals/view-image-modal';
+import { SuccessModal } from '../../modals';
+import { Strings, ZONOAPPROUTES } from '../../constants';
+import { useNavigation } from '@react-navigation/native';
+
+interface CollectPaymentModalGroupProps {
+  handleUploadPic?: (media: CollectMediaItem[]) => void;
+  onViewImagePress?: () => void;
+  onParseImagePress?: () => void;
+  onConfirmDeletion?: () => void;
+  showParseAction?: boolean;
+  showDeleteAction?: boolean;
+}
+
+export const CollectPaymentModalGroup = forwardRef(
+  (props: CollectPaymentModalGroupProps, ref: Ref<CollectPaymentModalRef>) => {
+    const {
+      handleUploadPic,
+      onViewImagePress,
+      onParseImagePress,
+      onConfirmDeletion,
+      showParseAction = true,
+      showDeleteAction = true,
+    } = props;
+    const [selectedMediaFile, setSelectedMediaFile] =
+      useState<CollectMediaItem | null>(null);
+
+    const navigation = useNavigation();
+    const uploadRef = useRef<BottomSheetModal>(null);
+    const filesRef = useRef<BottomSheetModal>(null);
+    const deleteFileRef = useRef<BottomSheetModal>(null);
+    const viewImageRef = useRef<BottomSheetModal>(null);
+    const successModalRef = useRef<BottomSheetModal>(null);
+
+    useImperativeHandle(ref, () => ({
+      uploadFilesModal: () => uploadRef.current?.present(),
+      closeUploadModal: () => uploadRef.current?.close(),
+      filesThreeDotModal: () => filesRef.current?.present(),
+      closeThreeDotModal: () => filesRef.current?.dismiss(),
+      deleteActionModal: () => deleteFileRef.current?.present(),
+      closeDeleteActionModal: () => deleteFileRef.current?.dismiss(),
+      viewImageModal: (item: CollectMediaItem) => {
+        setSelectedMediaFile(item);
+        viewImageRef.current?.present();
+      },
+      viewSuccessModal: () => successModalRef.current?.present(),
+    }));
+
+    return (
+      <>
+        <CollectPaymentModal
+          ref={uploadRef}
+          onClose={() => uploadRef.current?.close()}
+          onUploadPic={(media) => handleUploadPic?.(media)}
+        />
+        <PaymentFileAction
+          ref={filesRef}
+          onClose={() => filesRef.current?.close()}
+          onViewImagePress={() => onViewImagePress?.()}
+          onParseImagePress={() => onParseImagePress?.()}
+          onDeleteImagePress={() => {
+            filesRef.current?.dismiss();
+            deleteFileRef.current?.present();
+          }}
+          showParseAction={showParseAction}
+          showDeleteAction={showDeleteAction}
+        />
+        <DeleteFileAction
+          ref={deleteFileRef}
+          onCancel={() => deleteFileRef.current?.close()}
+          onConfirm={() => onConfirmDeletion?.()}
+        />
+        <ViewImageModal
+          ref={viewImageRef}
+          onClose={() => viewImageRef.current?.close()}
+          item={selectedMediaFile}
+        />
+        <SuccessModal
+          ref={successModalRef}
+          primaryText={Strings.PAYMENT_ACCEPTED}
+          secondaryText={Strings.SUCCESSFULLY_ACCEPTED_PAYMENT}
+          primaryBtn={{
+            text: Strings.GO_TO_THREAD,
+            onPress: () => {
+              successModalRef.current?.dismiss();
+              //@ts-ignore
+              navigation.navigate(ZONOAPPROUTES.THREADS_STACK, {
+                screen: ZONOAPPROUTES.CONVERSATION_SCREEN,
+              });
+            },
+          }}
+          secondaryBtn={{
+            text: Strings.VIEW_PAYMENTS,
+            onPress: () => {
+              successModalRef.current?.dismiss();
+              // @ts-ignore
+              navigation.navigate(ZONOAPPROUTES.BOTTOM_NAVIGATION_STACK, {
+                screen: ZONOAPPROUTES.DAYBOOK_SCREEN,
+                params: {
+                  id: 2,
+                },
+              });
+            },
+          }}
+        />
+      </>
+    );
+  }
+);

@@ -9,6 +9,7 @@ import {
 import { Pressable, StyleSheet, View, Text } from 'react-native';
 import {
   AppliedSmartFilterView,
+  CustomerSegmentDrawer,
   CustomHeader,
   HeaderFeatures,
   MultiToast,
@@ -162,6 +163,10 @@ const Customers: React.FC = () => {
   const [removeSegments, setRemoveSegments] = useState(false);
   const [sortDirection, setSortDirection] = useState('ASC');
   const [selectedAction, setSelectedAction] = useState('');
+  const [segmentDrawerType, setSegmentDrawerType] = useState<
+    null | 'remove' | 'assign'
+  >(null);
+  const [tab, setTab] = useState(0);
 
   const columnConfig = useAppSelector(getConfigByTableKey('customers'));
   const cfaColumnConfig = useAppSelector(getConfigByTableKey('cfaCustomers'));
@@ -1339,6 +1344,11 @@ const Customers: React.FC = () => {
     };
   }, [downloadCustomerListAPIResponse]);
 
+  useEffect(() => {
+    console.log('selectedId: ', selectedId);
+    console.log('selectedId isCustomerDetailsDrawerOpen: ', isCustomerDetailsDrawerOpen);
+  }, [selectedId, isCustomerDetailsDrawerOpen]);
+
   return (
     <>
       {isCfaOrdersToManualOrderFlow ? (
@@ -1592,11 +1602,24 @@ const Customers: React.FC = () => {
           handlePostAction={buildData}
         />
       </AddActionModal>
+      <CustomerSegmentDrawer
+        isOpen={segmentDrawerType !== null}
+        tab={tab}
+        onClose={() => {
+          setSegmentDrawerType(null);
+          setIsCustomerDetailsDrawerOpen(true);
+        }}
+        type={segmentDrawerType}
+        selectedCustomers={[{ id: selectedId }]}
+      />
       <CustomerDetailsDrawer
         open={isCustomerDetailsDrawerOpen}
         closeDrawer={() => setIsCustomerDetailsDrawerOpen(false)}
         selectedId={selectedId}
         customerCode={selectedCustomerCode}
+        setIsCustomerDetailsDrawerOpen={setIsCustomerDetailsDrawerOpen}
+        setSegmentDrawerType={setSegmentDrawerType}
+        setTab={setTab}
         onClickEdit={onClickEdit}
       />
       <DownloadCustomersDrawer

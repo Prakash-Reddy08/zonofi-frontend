@@ -84,7 +84,7 @@ export const PaymentsList: React.FC<PaymentsListProps> = ({
               gap: 10,
               alignItems: 'center',
             }}
-            onClick={() => onOpenDetails(item?.id)}
+            onClick={() => onOpenDetails(item?.id, item?.customerName)}
           >
             <span className="seller-font-size-medium primary-font-semibold">
               View

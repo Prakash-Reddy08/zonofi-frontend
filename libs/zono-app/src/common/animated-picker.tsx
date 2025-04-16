@@ -27,10 +27,10 @@ interface AnimatedPickerProps {
 }
 
 export const AnimatedPicker: React.FC<AnimatedPickerProps> = ({
-  dataList,
+  dataList = [],
   selectedValue,
   onValueChange,
-  editable = false,
+  editable = true,
   label = Strings.STATE,
   containerStyle,
   labeltextColor = colors['lightTheme'].textPrimary,
@@ -62,7 +62,7 @@ export const AnimatedPicker: React.FC<AnimatedPickerProps> = ({
 
   // Animated label style
   const animatedLabelStyle = useAnimatedStyle(() => {
-    const topValue = heights.containerHeight / 2 - heights.labelHeight / 2 + 8;
+    const topValue = heights.containerHeight / 2 - heights.labelHeight / 2 + 16;
     return {
       top: interpolate(animatedShared.value, [0, 1], [topValue, -7]),
       fontSize: interpolate(animatedShared.value, [0, 1], [16, 10]),
@@ -94,7 +94,7 @@ export const AnimatedPicker: React.FC<AnimatedPickerProps> = ({
         ]}
       >
         <Picker
-          enabled={!editable}
+          enabled={editable}
           selectedValue={selectedValue}
           onValueChange={(itemValue) => {
             onValueChange(itemValue);
@@ -104,8 +104,8 @@ export const AnimatedPicker: React.FC<AnimatedPickerProps> = ({
             globalStyles.ttHovesMedium16,
             globalStyles.height50,
             {
-              opacity: editable ? 0.5 : 1,
               color: colors['lightTheme'].secondaryTextBlack,
+              top: -2,
             },
           ]}
           itemStyle={[
@@ -115,8 +115,9 @@ export const AnimatedPicker: React.FC<AnimatedPickerProps> = ({
               backgroundColor: colors['lightTheme'].white,
             },
           ]}
+          dropdownIconColor={colors['lightTheme'].secondaryTextBlack}
         >
-          {dataList.map((stateItem) => (
+          {dataList?.map((stateItem) => (
             <Picker.Item
               key={stateItem.id}
               label={stateItem[labelType]}
@@ -138,7 +139,7 @@ export const AnimatedPicker: React.FC<AnimatedPickerProps> = ({
           globalStyles.posAbsolute,
           animatedLabelStyle,
           {
-            left: 14,
+            left: 12,
             backgroundColor: colors['lightTheme'].white,
             color: labeltextColor,
           },

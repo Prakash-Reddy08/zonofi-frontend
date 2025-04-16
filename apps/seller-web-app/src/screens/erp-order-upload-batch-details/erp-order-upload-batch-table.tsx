@@ -1,5 +1,6 @@
+import { ErpCustomHeader } from '@zonofi/seller-design-system';
 import { BulkImportStatus } from '@zonofi/seller-rtk-store';
-import { AllInclusiveTable, CustomHeader } from '@zonofi/shared';
+import { AllInclusiveTable, } from '@zonofi/shared';
 import { ZoButton } from '@zonofi/zo-components';
 import React from 'react';
 
@@ -31,7 +32,7 @@ export const ErpOrderUploadBatchTable: React.FC<
 }) => {
   return (
     <>
-      <CustomHeader
+      <ErpCustomHeader
         heading={{
           text: 'Orders',
           styles: { marginLeft: '10px', fontSize: '14px' },

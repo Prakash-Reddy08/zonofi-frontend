@@ -1,7 +1,7 @@
 .planYourBusiness {
   margin: 0 auto;
   width: 88%;
-  max-width: 1280px;
+  max-width: 1300px;
 
   .business_sec {
     text-align: center;
@@ -27,21 +27,159 @@
 
     .plan_card {
       border: 1px solid #e0e0e0;
-      border-radius: 12px;
-      padding: 16px;
+      border-radius: 16px;
+      padding: 4px;
       background-color: #fff;
-      cursor: pointer;
       transition: all 0.3s ease;
+      border-width: 8px 4px 4px;
+      border-style: solid;
+      border-color: transparent;
 
-      .price {
-        font-weight: bold;
-        margin: 8px 0;
+      .planList {
+        padding: 32px 20px;
+        height: 100%;
+        box-sizing: border-box;
+
+        .titlePlan {
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+
+          h3 {
+            padding: 0;
+            margin: 0;
+            font-size: 16px;
+            font-weight: 700;
+            line-height: 20px;
+            color: #595959;
+          }
+
+          h4 {
+            padding: 4px 8px;
+            margin: 0;
+          }
+        }
+
+        .priceSection {
+          min-height: 56px;
+
+          .price {
+            font-weight: 600;
+            margin: 0;
+            padding: 4px 0;
+            font-size: 24px;
+            color: #000;
+
+            span {
+              font-size: 14px;
+              line-height: 16px;
+              color: #8C8C8C;
+              font-weight: 400;
+            }
+          }
+
+          .mrp {
+            font-size: 14px;
+            line-height: 16px;
+            color: #8C8C8C;
+            text-decoration: line-through;
+            padding: 0;
+            margin: 0;
+          }
+        }
+
+        .desc {
+          font-size: 14px;
+          line-height: 20px;
+          padding: 0;
+          margin: 40px 0 40px;
+          color: #8C8C8C;
+          min-height: 80px;
+
+          strong {
+            color: #595959;
+            font-weight: 600;
+          }
+        }
+
+        .sign-up-now-btn.planBusiness {
+          width: 100%;
+          font-weight: 600;
+        }
+
+        .planInclude {
+          font-size: 14px;
+          font-weight: 600;
+          line-height: 20px;
+          color: #595959;
+          padding: 40px 0 12px;
+          margin: 0;
+        }
+
+        ul {
+          padding: 0;
+          margin: 0;
+          list-style: none;
+          color: #595959;
+          font-size: 14px;
+          line-height: 20px;
+          display: flex;
+          flex-direction: column;
+          gap: 4px;
+
+          li {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+          }
+        }
       }
 
-      .desc {
-        font-size: 14px;
-        line-height: 1.5;
-      }
+
+
+
+    }
+
+    .plan_card:nth-child(2) {
+      border-width: 8px 4px 4px;
+      border-style: solid;
+      border-color: transparent;
+      background-clip: padding-box, border-box;
+      background-origin: border-box;
+      position: relative;
+      background-image: linear-gradient(#fff, #fff), linear-gradient(140.86deg, #8C3CFF -1.16%, #32A7E8 27.59%, #2ABB7F 50.59%, #0067FF 76.72%, #8C3CFF 103.37%);
+    }
+
+    .plan_card:nth-child(2) .planList {
+      background-color: #fff;
+      border-radius: 8px;
+    }
+
+    .plan_card:first-child .titlePlan h4 {
+      background: #CCEFE0;
+      border-radius: 4px;
+      color: #135439;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .plan_card:first-child .sign-up-now-btn.planBusiness {
+      background-color: transparent;
+      border: 2px solid #d9d9d9;
+      color: #454545;
+    }
+
+    .plan_card:nth-child(2) .titlePlan h4 {
+      background: #E3D0FF;
+      border-radius: 4px;
+      color: #3F1B73;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .plan_card:nth-child(2) .sign-up-now-btn.planBusiness {
+      color: #fff;
+      background: linear-gradient(93.07deg, #32A7E8 6.97%, #8C3CFF 113.11%);
     }
 
     // .plan_card.active {
@@ -51,5 +189,15 @@
     // }
   }
 
+  .bottom_content {
+    font-family: "Segoe-UI";
+    padding: 24px 0 0;
+    text-align: center;
+    color: #BFBFBF;
 
+    p {
+      margin: 0;
+      padding: 0 0 4px;
+    }
+  }
 }

@@ -8,9 +8,13 @@ import OtpInput from 'react-otp-input';
 
 interface SignUpNowProps {
   setIsOtpVerified: (val: boolean) => void;
+  onUpdateValue: (key: string, value: string) => void;
 }
 
-export const SignUpNow: React.FC<SignUpNowProps> = ({ setIsOtpVerified }) => {
+export const SignUpNow: React.FC<SignUpNowProps> = ({
+  setIsOtpVerified,
+  onUpdateValue,
+}) => {
   const {
     loginVal,
     setLoginVal,
@@ -23,7 +27,7 @@ export const SignUpNow: React.FC<SignUpNowProps> = ({ setIsOtpVerified }) => {
     showOtpInput,
     onVerifyOtp,
     verifyOtpAPIResponse,
-  } = useSignUpNow({ setIsOtpVerified });
+  } = useSignUpNow({ setIsOtpVerified, onUpdateValue });
 
   return (
     <SignUpContainer>
@@ -44,6 +48,7 @@ export const SignUpNow: React.FC<SignUpNowProps> = ({ setIsOtpVerified }) => {
             startAdornment={isEmail ? '' : '+91'}
             value={loginVal}
             onBlur={(val: string) => {}}
+            helperText="Only phone number flow is implemented for now"
             inputFieldProps={{
               name: 'loginVal',
               value: loginVal,
