@@ -1,0 +1,223 @@
+.myPlanAndCredits {
+  padding: 0;
+  margin: 0;
+
+  .myPlan_sec {
+    padding: 20px;
+    margin: 0 0 20px;
+    background-color: #fff;
+    border-radius: 8px;
+    box-sizing: border-box;
+    border-top: 8px solid #CEABFF;
+
+    .topSec {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 22px;
+      border-bottom: 1px solid #d9d9d9d9;
+      margin-bottom: 22px;
+
+      .left {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+
+        .icon {
+          display: flex;
+          align-items: center;
+        }
+
+        .content {
+          display: flex;
+          flex-direction: column;
+
+          h3 {
+            font-size: 16px;
+            line-height: 22px;
+            padding: 0;
+            margin: 0;
+            color: #262626;
+          }
+
+          span {
+            font-size: 12px;
+            line-height: 16px;
+            color: #595959;
+            padding: 0;
+            margin: 0;
+          }
+        }
+      }
+
+      .managePlan {
+        font-size: 14px;
+        text-transform: capitalize;
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        line-height: 20px;
+        color: #32A7E8;
+      }
+    }
+
+    .planName_sec {
+      display: flex;
+      justify-content: space-between;
+      padding-bottom: 22px;
+      border-bottom: 1px solid #d9d9d9;
+      margin-bottom: 22px;
+
+      .left_sec {
+        display: flex;
+        flex-direction: column;
+
+        .planName {
+          font-size: 14px;
+          color: #8C8C8C;
+          line-height: 20px;
+        }
+
+        .head {
+          display: flex;
+          align-items: center;
+          gap: 8px;
+
+          h4 {
+            font-size: 16px;
+            line-height: 22px;
+            color: #262626;
+            padding: 0;
+            margin: 0;
+          }
+
+          .actionIcon {
+            background-color: #CCEFE0;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            line-height: 16px;
+          }
+        }
+
+        .content {
+          font-size: 12px;
+          color: #8C8C8C;
+          line-height: 16px;
+          display: flex;
+          gap: 8px;
+          align-items: center;
+        }
+      }
+
+      .right_sec {
+        display: flex;
+        flex-direction: column;
+        align-items: end;
+
+        .paymentMethod {
+          font-size: 14px;
+          color: #8C8C8C;
+          line-height: 20px;
+        }
+
+        .cardDetails {
+          font-size: 16px;
+          line-height: 22px;
+          color: #262626;
+        }
+      }
+    }
+
+    .planIncludes_sec {
+      padding: 0;
+      margin: 0;
+
+      .content {
+        font-size: 14px;
+        line-height: 20px;
+        color: #8C8C8C;
+        padding: 0 0 8px;
+        display: block;
+      }
+
+      ul {
+        padding: 0;
+        margin: 0;
+        list-style: none;
+
+        li {
+          font-size: 14px;
+          line-height: 20px;
+          color: #8C8C8C;
+          padding: 0 0 4px;
+          display: flex;
+          gap: 4px;
+          align-items: center;
+        }
+      }
+    }
+  }
+
+  .credit_sec {
+    padding: 20px;
+    margin: 0 0 0px;
+    background-color: #fff;
+    border-radius: 8px;
+    box-sizing: border-box;
+    border-top: 8px solid #a3e2c8;
+
+    .topSec {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 22px;
+      border-bottom: 1px solid #d9d9d9d9;
+      margin-bottom: 22px;
+
+      .left {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+
+        .icon {
+          display: flex;
+          align-items: center;
+        }
+
+        .content {
+          display: flex;
+          flex-direction: column;
+
+          h3 {
+            font-size: 16px;
+            line-height: 22px;
+            padding: 0;
+            margin: 0;
+            color: #262626;
+          }
+
+          span {
+            font-size: 12px;
+            line-height: 16px;
+            color: #595959;
+            padding: 0;
+            margin: 0;
+          }
+        }
+      }
+
+      .managePlan {
+        font-size: 14px;
+        text-transform: capitalize;
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        line-height: 20px;
+        color: #32A7E8;
+      }
+    }
+  }
+}

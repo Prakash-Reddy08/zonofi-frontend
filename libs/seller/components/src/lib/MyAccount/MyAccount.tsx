@@ -32,6 +32,7 @@ import './myAccount.scss';
 import { display } from '@mui/system';
 import { useMyAccount } from './hooks/useMyAccout';
 import { Profile } from './Profile';
+import { MyPlanCreditsData } from './myPlanCreditsData';
 
 export const MyAccount: React.FC = () => {
   const workspaceData = useAppSelector(getWorkspace);
@@ -130,8 +131,8 @@ export const MyAccount: React.FC = () => {
       _.isUndefined(workspaceData?.businessDetails?.gstin) ||
       _.isNull(workspaceData?.businessDetails?.gstin) ||
       addressErrorMsg?.gstNumber.isShow) &&
-    workspaceResponse?.isSuccess &&
-    !_.isEmpty(workspaceResponse?.data)
+      workspaceResponse?.isSuccess &&
+      !_.isEmpty(workspaceResponse?.data)
       ? false
       : true;
 
@@ -170,7 +171,7 @@ export const MyAccount: React.FC = () => {
       firmDetails.firmEmail !== workspaceData?.businessDetails?.companyEmail ||
       firmDetails.firmName !== workspaceData?.businessDetails?.legalName ||
       firmDetails.companyRefCode !==
-        workspaceData?.businessDetails?.companyRefCode ||
+      workspaceData?.businessDetails?.companyRefCode ||
       firmDetails.spaceName !== workspaceData?.spaceName ||
       firmDetails.physicalAddress.postcode !== physicalAddress?.postcode ||
       firmDetails.physicalAddress.formatted !== physicalAddress?.formatted ||
@@ -471,13 +472,8 @@ export const MyAccount: React.FC = () => {
           {/* </ScrollView> */}
           {/* {renderButton()} */}
         </div>
-        <div className="myPlanCredit_sec">
-          <div className="myPlan_sec">
-            <h3>My Plan</h3>
-          </div>
-          <div className="credit_sec">
-            <h3>Credits</h3>
-          </div>
+        <div className='myPlanCredit_sec'>
+          <MyPlanCreditsData />
         </div>
       </div>
     </div>

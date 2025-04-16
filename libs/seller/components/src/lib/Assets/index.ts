@@ -207,6 +207,12 @@ import DiscountOfferSVG from './svgs/discount_offer.svg';
 import FreeOfferSVG from './svgs/free_offer.svg';
 import EnterIcon from './svgs/enter_mac_key.svg';
 import { ReactComponent as GeneralIconComponent } from './svgs/general.svg';
+import MyPlanIcon from './svgs/myPlan_Icon.svg';
+import RightArrowIcon from './svgs/right_arrow.svg';
+import CheckIcon from './svgs/CheckIcon.svg';
+import VisaIcon from './svgs/VisaIcon.svg';
+import WalletIcon from './svgs/WalletIcon.svg';
+
 export const PNGS = {
   BroadCast: BroadCast,
   ChatImage: ChatImage,
@@ -416,4 +422,9 @@ export const SVGS = {
   FreeOfferSVG,
   EnterIcon,
   GeneralIconComponent,
+  MyPlanIcon,
+  RightArrowIcon,
+  CheckIcon,
+  VisaIcon,
+  WalletIcon,
 };
