@@ -27,7 +27,7 @@ import { checkIsValidFile } from '@zonofi/common';
 import dayjs from 'dayjs';
 import moment from 'moment';
 
-const steps = ['Template', 'Details', 'Products', 'Customers', 'Preview'];
+const steps = ['Details', 'Products', 'Customers', 'Preview'];
 interface CreateCampaignProps {
   actionType: CampaignActionType;
   onClose: () => void;
@@ -246,18 +246,16 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
 
   useEffect(() => {
     if (actionType === CampaignActionType.CREATE_CAMPAIGN) {
-      setCurrentStep(steps[1]);
+      setCurrentStep(steps[0]);
     } else if (actionType === CampaignActionType.CAMPAIGN_EDIT) {
       getCampaignDetails();
-      setCurrentStep(steps[1]);
+      setCurrentStep(steps[0]);
     } else if (actionType === CampaignActionType.CUSTOMER_EDIT) {
-      setCurrentStep(steps[3]);
+      setCurrentStep(steps[2]);
       getCustomerList();
     } else if (actionType === CampaignActionType.PRODUCT_EDIT) {
-      setCurrentStep(steps[2]);
+      setCurrentStep(steps[1]);
       getProductList();
-    } else if (actionType === CampaignActionType.TEMPLATE_VIEW) {
-      setCurrentStep(steps[0]);
     }
   }, [actionType, open]);
 
@@ -290,12 +288,15 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
         (x) => x?.type === 'BODY'
       );
 
+
+
       const headerBody = campaign?.components?.find(
         (x) => x?.type === 'HEADER'
       );
 
-      const footerText =
-        campaign?.components?.find((x) => x?.type === 'FOOTER')?.text ?? '';
+      const footerText = campaign?.components?.find(
+        (x) => x?.type === 'FOOTER'
+      )?.text ?? '';
       const isfooterIncludes =
         !_.isUndefined(footerText) && !_.isEmpty(footerText);
 
@@ -303,12 +304,13 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
         campaign?.components
           ?.find((x) => x?.type === 'BUTTONS')
           ?.buttons?.map((x) => x?.text) ?? [];
-
-      const headerDetails = {
-        campaignHeaderFormat: headerBody?.format ?? '',
-        headerText: headerBody?.text ?? '',
-        dataUrl: headerBody?.example?.header_handle?.[0] ?? '',
-      };
+     
+     const headerDetails = {
+            campaignHeaderFormat: headerBody?.format ?? '',
+            headerText: headerBody?.text ?? '',
+            dataUrl: headerBody?.example?.header_handle?.[0] ?? '',
+      };          
+      
 
       const carouselBody = campaign?.components?.find(
         (x) => x?.type === 'CAROUSEL'
@@ -341,26 +343,26 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
           };
         }) ?? [];
 
-      const messages = campaignBody?.example?.body_text?.[0]
-        ? campaignBody?.example?.body_text?.[0]?.map((value, index) => ({
-            id: Object.values(CampaignMessage)?.includes(
-              value?.replace('{{', '')?.replace('}}', '') as CampaignMessage
-            )
-              ? value?.replace('{{', '')?.replace('}}', '')
-              : CampaignMessage.CUSTOM_MESSAGE,
-            value: Object.values(CampaignMessage)?.includes(
-              value?.replace('{{', '')?.replace('}}', '') as CampaignMessage
-            )
-              ? value?.replace('{{', '')?.replace('}}', '')
-              : '',
-            msgId: Object.values(CampaignMessage)?.includes(
-              value?.replace('{{', '')?.replace('}}', '') as CampaignMessage
-            )
-              ? value?.replace('{{', '')?.replace('}}', '')
-              : `customTemplate${index}`,
-            isActive: false,
-          }))
-        : [];
+        const messages = campaignBody?.example?.body_text?.[0]
+          ? campaignBody?.example?.body_text?.[0]?.map((value, index) => ({
+              id: Object.values(CampaignMessage)?.includes(
+                value?.replace('{{', '')?.replace('}}', '') as CampaignMessage
+              )
+                ? value?.replace('{{', '')?.replace('}}', '')
+                : CampaignMessage.CUSTOM_MESSAGE,
+              value: Object.values(CampaignMessage)?.includes(
+                value?.replace('{{', '')?.replace('}}', '') as CampaignMessage
+              )
+                ? value?.replace('{{', '')?.replace('}}', '')
+                : '',
+              msgId: Object.values(CampaignMessage)?.includes(
+                value?.replace('{{', '')?.replace('}}', '') as CampaignMessage
+              )
+                ? value?.replace('{{', '')?.replace('}}', '')
+                :`customTemplate${index}`,
+              isActive: false,
+            }))
+          : [];
 
       let dateError = '';
       const start = !_.isEmpty(data_?.startDate)

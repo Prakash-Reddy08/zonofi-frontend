@@ -216,7 +216,7 @@ export const CampaignScreen: React.FC<{}> = () => {
     return (
       <div
         className="campaign-screen-create"
-        onClick={() => navigate(CFA_COMMERCE_APP_ROUTES?.CREATE_CAMPAIGN)}
+        onClick={() => setOpenDrawer(true)}
       >
         <img
           alt="add-circle"
@@ -377,15 +377,15 @@ export const CampaignScreen: React.FC<{}> = () => {
         </div>
       </div>
 
-      {/* <CreateCampaignDrawer
-        open={false}
+      <CreateCampaignDrawer
+        open={openDrawer}
         onClose={() => {
           setOpenDrawer(false);
           getAllCampaignList();
         }}
         actionType={actionType}
         setActionType={setActionType}
-      /> */}
+      />
       <SuccessModal
         open={successModal}
         onClose={() => {
