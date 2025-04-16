@@ -15,7 +15,12 @@ import {
 import { isValidName, isValidPostcode } from '@zonofi/seller-utilities';
 import { Text, View, ScrollView, Dimensions } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
-import { LinearGradientCard, ThemeContext, colors } from '@zonofi/shared';
+import {
+  LinearGradientCard,
+  NewSwitchTabs,
+  ThemeContext,
+  colors,
+} from '@zonofi/shared';
 import { Button } from 'react-native-paper';
 import _ from 'lodash';
 import { FirmDetails } from './FirmDetails';
@@ -25,6 +30,8 @@ import { FirmAddress } from './FirmAddress';
 import { FirmLicense } from './FirmLicense';
 import './myAccount.scss';
 import { display } from '@mui/system';
+import { useMyAccount } from './hooks/useMyAccout';
+import { Profile } from './Profile';
 
 export const MyAccount: React.FC = () => {
   const workspaceData = useAppSelector(getWorkspace);
@@ -123,8 +130,8 @@ export const MyAccount: React.FC = () => {
       _.isUndefined(workspaceData?.businessDetails?.gstin) ||
       _.isNull(workspaceData?.businessDetails?.gstin) ||
       addressErrorMsg?.gstNumber.isShow) &&
-      workspaceResponse?.isSuccess &&
-      !_.isEmpty(workspaceResponse?.data)
+    workspaceResponse?.isSuccess &&
+    !_.isEmpty(workspaceResponse?.data)
       ? false
       : true;
 
@@ -163,7 +170,7 @@ export const MyAccount: React.FC = () => {
       firmDetails.firmEmail !== workspaceData?.businessDetails?.companyEmail ||
       firmDetails.firmName !== workspaceData?.businessDetails?.legalName ||
       firmDetails.companyRefCode !==
-      workspaceData?.businessDetails?.companyRefCode ||
+        workspaceData?.businessDetails?.companyRefCode ||
       firmDetails.spaceName !== workspaceData?.spaceName ||
       firmDetails.physicalAddress.postcode !== physicalAddress?.postcode ||
       firmDetails.physicalAddress.formatted !== physicalAddress?.formatted ||
@@ -257,7 +264,7 @@ export const MyAccount: React.FC = () => {
         routeHierarchy: hierarchy.routeHierarchy,
         gstin: firmDetails.gstin,
         ...(firmDetails?.language
-          ? { isoLanguageCode: firmDetails.language === "Hindi" ? "hi" : "en" }
+          ? { isoLanguageCode: firmDetails.language === 'Hindi' ? 'hi' : 'en' }
           : {}),
       });
     }
@@ -368,10 +375,23 @@ export const MyAccount: React.FC = () => {
     getHierarchyList({ workspaceId: workspaceId });
   }, []);
 
+  const { tabs, selectedTab, setSelectedTab } = useMyAccount();
   return (
-    <div className='myAccountSection'>
-      <div className='cardstyle_sec'>
-        <ScrollView
+    <div className="myAccountSection">
+      <div className="tabs-wrapper">
+        <NewSwitchTabs
+          selectedTab={selectedTab}
+          setSelectedTab={setSelectedTab}
+          tabs={tabs}
+          tabButtonContainerStyles={{
+            paddingLeft: 0,
+          }}
+        />
+        <div className="horizontal-line"></div>
+      </div>
+      <div className="cards-container">
+        <div className="cardstyle_sec">
+          {/* <ScrollView
           showsHorizontalScrollIndicator={false}
           keyboardShouldPersistTaps="always"
           contentContainerStyle={[styles.container]}
@@ -387,8 +407,17 @@ export const MyAccount: React.FC = () => {
               ? false
               : true
           }
-        >
-          <div className='companyDetails_sec'>
+        > */}
+          <div className="companyDetails_sec">
+            <div className="company-profile">
+              <Profile
+                userData={userData}
+                setDetails={setUserDetails}
+                details={userDetails}
+                setIsSaveActive={setIsSaveActive}
+                setModal={setModal}
+              />
+            </div>
             <FirmDetails
               firmDetails={firmDetails}
               setFirmDetails={setFirmDetails}
@@ -410,9 +439,12 @@ export const MyAccount: React.FC = () => {
               setAddressErrorMsg={setAddressErrorMsg}
               screenWidth={screenWidth}
             />
-            <FirmLicense workspaceData={workspaceData} screenWidth={screenWidth} />
+            <FirmLicense
+              workspaceData={workspaceData}
+              screenWidth={screenWidth}
+            />
           </div>
-          <div className='contactDetails_sec'>
+          <div className="contactDetails_sec">
             <UserProfile
               setIsSaveActive={setIsSaveActive}
               userDetails={userDetails}
@@ -423,7 +455,7 @@ export const MyAccount: React.FC = () => {
               screenWidth={screenWidth}
             />
           </div>
-          <div className='otherDetails_sec'>
+          <div className="otherDetails_sec">
             <TimeZoneAndHierarchyDetails
               workspaceData={workspaceData}
               setEffects={setEffects}
@@ -436,15 +468,16 @@ export const MyAccount: React.FC = () => {
             />
           </div>
 
-        </ScrollView>
-        {renderButton()}
-      </div>
-      <div className='myPlanCredit_sec'>
-        <div className='myPlan_sec'>
-          <h3>My Plan</h3>
+          {/* </ScrollView> */}
+          {/* {renderButton()} */}
         </div>
-        <div className='credit_sec'>
-          <h3>Credits</h3>
+        <div className="myPlanCredit_sec">
+          <div className="myPlan_sec">
+            <h3>My Plan</h3>
+          </div>
+          <div className="credit_sec">
+            <h3>Credits</h3>
+          </div>
         </div>
       </div>
     </div>
