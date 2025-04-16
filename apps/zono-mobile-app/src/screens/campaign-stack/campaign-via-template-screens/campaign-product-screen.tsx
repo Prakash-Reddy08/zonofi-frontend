@@ -289,8 +289,8 @@ export const CampaignProductScreen: React.FC<
             rightActionText={Strings.DELETE}
             leftText={`${getMetricValue(localSelectedProductIds?.length)} ${
               localSelectedProductIds?.length > 1
-                ? 'Products Selected'
-                : 'Product Selected'
+                ? Strings.PRODUCTS_SELECTED
+                : Strings.PRODUCT_SELECTED
             }`}
             onNextActionPress={() => onRemovePress(localSelectedProductIds)}
             showLoader={removeProductFromCampaignResponse.isLoading}
