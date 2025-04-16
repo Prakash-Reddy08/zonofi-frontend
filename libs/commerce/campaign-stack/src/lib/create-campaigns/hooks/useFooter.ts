@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { CampaignDataProps } from '../CreateCampaignsDrawer';
+import { CampaignDataProps } from '../CreateCampaigns';
 import { isEmpty, isUndefined } from 'lodash';
 import {
   CampaignActionType,

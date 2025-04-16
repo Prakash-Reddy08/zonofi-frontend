@@ -2,7 +2,7 @@ import React from 'react';
 import { CampaignForm } from '../views/campaign-form';
 import { ProductsList } from '../views/products';
 import { CustomersList } from '../views/customers';
-import { CampaignDataProps } from '../CreateCampaignsDrawer';
+import { CampaignDataProps } from '../CreateCampaigns';
 import { CampaignMobilePreview } from '../views/mobile-preview';
 import { fileData } from '../hooks/useCreateCampaign';
 import { CampaignPreview } from '../views/campaign-preview';

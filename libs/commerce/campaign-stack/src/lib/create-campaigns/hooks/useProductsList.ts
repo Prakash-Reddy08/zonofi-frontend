@@ -20,7 +20,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { useCallback, useEffect, useState } from 'react';
 import { debounce } from 'lodash';
-import { CampaignDataProps } from '../CreateCampaignsDrawer';
+import { CampaignDataProps } from '../CreateCampaigns';
 import _ from 'lodash';
 
 interface ProductListHookProps {

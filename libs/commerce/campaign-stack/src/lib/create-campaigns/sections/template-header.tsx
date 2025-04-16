@@ -38,10 +38,11 @@ export const TemplateHeader: React.FC<TemplateHeaderProps> = ({
   return (
     <div
       className="campaign-template-header"
-      style={{ background: isTemplatesLoading ? '#fff' : 'transparent' }}
+      style={{ background:  'transparent' }}
     >
-      <GetString text="Template Library" fontStyle="bold" fontSize="14px" />
+      <GetString text="Template Library" fontStyle="semibold" fontSize="20px" style={globalStyles.mB12} />
       <div className="campaign-template-header-right">
+        <div style={globalStyles.displayFlex}>
         {templates?.map((template) => (
           <div
             className={`campaign-template-button primary-font-regular ${
@@ -56,7 +57,9 @@ export const TemplateHeader: React.FC<TemplateHeaderProps> = ({
             {template}
           </div>
         ))}
-        <div>
+        </div>
+    
+
           <div style={{ cursor: 'pointer' }}>
             <CustomPopUp
               icon={
@@ -128,7 +131,7 @@ export const TemplateHeader: React.FC<TemplateHeaderProps> = ({
               }}
             />
           </div>
-        </div>
+
       </div>
     </div>
   );

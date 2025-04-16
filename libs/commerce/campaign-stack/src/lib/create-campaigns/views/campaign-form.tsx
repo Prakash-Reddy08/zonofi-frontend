@@ -16,7 +16,7 @@ import {
   globalStyles,
 } from '@zonofi/shared';
 import { Radio, Tooltip } from '@mui/material';
-import { CampaignDataProps } from '../CreateCampaignsDrawer';
+import { CampaignDataProps } from '../CreateCampaigns';
 import { fileData } from '../hooks/useCreateCampaign';
 import _ from 'lodash';
 import './image-upload-modal-content.scss';

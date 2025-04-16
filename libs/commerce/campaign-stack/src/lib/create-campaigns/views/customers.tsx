@@ -14,7 +14,7 @@ import {
 } from '@zonofi/shared';
 import React from 'react';
 import { useCustomersList } from '../hooks/useCustomersList';
-import { CampaignDataProps } from '../CreateCampaignsDrawer';
+import { CampaignDataProps } from '../CreateCampaigns';
 import { GetString } from '@zonofi/zo-components';
 import {
   clearAppliedFilter,
