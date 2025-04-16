@@ -1,10 +1,6 @@
 import React, { Ref } from 'react';
-import {
-  ActivityIndicator,
-  ColorValue,
-  TouchableOpacity,
-  View,
-} from 'react-native';
+import { ColorValue, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator } from 'react-native-paper';
 import {
   BottomSheetModal,
   BottomSheetView,

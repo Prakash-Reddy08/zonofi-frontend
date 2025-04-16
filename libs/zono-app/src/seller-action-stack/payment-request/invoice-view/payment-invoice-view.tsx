@@ -1,5 +1,6 @@
 import React, { useMemo } from 'react';
-import { ActivityIndicator, RefreshControl, ScrollView } from 'react-native';
+import { RefreshControl, ScrollView } from 'react-native';
+import { ActivityIndicator } from 'react-native-paper';
 import {
   Invoice,
   dispatch,

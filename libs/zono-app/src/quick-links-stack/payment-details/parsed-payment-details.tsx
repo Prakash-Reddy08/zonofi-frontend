@@ -4,7 +4,7 @@ import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder';
 import LinearGradient from 'react-native-linear-gradient';
 import { colors, globalStyles } from '../../styles';
 import { Text } from '../../common';
-import { PaymentFieldState } from '../../types';
+import { PaymentFieldKeys, PaymentFieldState } from '../../types';
 import { ACTUAL_HEIGHT, ACTUAL_WIDTH, Strings } from '../../constants';
 const ShimmerView = createShimmerPlaceholder(LinearGradient);
 
@@ -17,6 +17,12 @@ export const ParsedPaymentDetails: React.FC<ParsedPaymentDetailsProps> = ({
   isLoading,
   paymentDetails = [],
 }) => {
+  const sortedPaymentDetails = [...paymentDetails].sort((a, b) => {
+    if (a.label.toLowerCase() === PaymentFieldKeys.NARRATION) return 1;
+    if (b.label.toLowerCase() === PaymentFieldKeys.NARRATION) return -1;
+    return 0;
+  });
+
   return (
     <View style={[globalStyles.mB24]}>
       <Text
@@ -64,11 +70,12 @@ export const ParsedPaymentDetails: React.FC<ParsedPaymentDetailsProps> = ({
                   />
                 </View>
               ))
-          : paymentDetails?.map((item, index) => (
+          : sortedPaymentDetails?.map((item, index) => (
               <View
                 key={index}
                 style={[
-                  paymentDetails.length - 1 !== index && globalStyles.mB16,
+                  sortedPaymentDetails.length - 1 !== index &&
+                    globalStyles.mB16,
                 ]}
               >
                 <Text

@@ -5,7 +5,6 @@ import {
 } from '@gorhom/bottom-sheet';
 import React from 'react';
 import {
-  ActivityIndicator,
   StyleProp,
   StyleSheet,
   TextStyle,
@@ -15,6 +14,7 @@ import {
 } from 'react-native';
 import { BottomSheetModalWrapper, Text } from '../../common';
 import { colors, globalStyles } from '../../styles';
+import { ActivityIndicator } from 'react-native-paper';
 
 type BtnProp = {
   text: string;
