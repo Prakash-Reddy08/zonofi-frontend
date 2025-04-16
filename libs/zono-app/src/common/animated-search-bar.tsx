@@ -37,6 +37,7 @@ interface AnimatedSearchBarProps {
   hideVerticalSpace?: boolean;
   showImageSearch?: boolean;
   showBackIcon?: boolean;
+  maxWidth?: number;
 }
 
 export const AnimatedSearchBar: React.FC<AnimatedSearchBarProps> = ({
@@ -61,6 +62,7 @@ export const AnimatedSearchBar: React.FC<AnimatedSearchBarProps> = ({
   hideVerticalSpace = false,
   showImageSearch = false,
   showBackIcon = false,
+  maxWidth,
 }) => {
   const { search, updateSearchQuery } = useSearchDebounce(1000);
 
@@ -102,6 +104,7 @@ export const AnimatedSearchBar: React.FC<AnimatedSearchBarProps> = ({
         iconColor={iconColor}
         showTag={showTag}
         tagText={tagText}
+        maxWidth={maxWidth}
         containerStyle={
           Platform.OS === 'ios'
             ? [globalStyles.p12]

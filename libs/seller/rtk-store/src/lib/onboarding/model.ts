@@ -130,6 +130,7 @@ export interface CreateSellerRequest {
 }
 
 export interface SellerDetails {
+  phoneNumber: string;
   gstin: string;
   tradeName: string;
   companyName: string;

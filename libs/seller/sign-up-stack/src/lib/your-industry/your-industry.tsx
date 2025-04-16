@@ -79,7 +79,6 @@ export const YourIndustry: React.FC<YourIndustryProps> = ({
         <h2 className="primary-font-semibold seller-font-size-heading">
           What is your industry?
         </h2>
-        <p className="primary-font-regular">any description here...</p>
 
         <div className="yourIndustry">
           <div className="industry_sec">

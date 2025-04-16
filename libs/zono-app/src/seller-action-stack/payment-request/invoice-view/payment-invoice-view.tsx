@@ -22,6 +22,8 @@ interface PaymentInvoiceViewProps {
   requiredThirdSection?: React.ReactNode;
   shimmerWidth?: number;
   shimmerHeight?: number;
+  filterPending?: boolean;
+  customer_Id?: string;
 }
 
 export const PaymentInvoiceView: React.FC<PaymentInvoiceViewProps> = ({
@@ -32,6 +34,8 @@ export const PaymentInvoiceView: React.FC<PaymentInvoiceViewProps> = ({
   requiredThirdSection,
   shimmerWidth,
   shimmerHeight,
+  filterPending,
+  customer_Id = '',
 }) => {
   const {
     invoiceList,
@@ -41,7 +45,13 @@ export const PaymentInvoiceView: React.FC<PaymentInvoiceViewProps> = ({
     config,
     onRefresh,
     handleEndReached,
-  } = usePaymentInvoiceView(dateRange, screen, onTotalInvoicesUpdate);
+  } = usePaymentInvoiceView(
+    dateRange,
+    screen,
+    onTotalInvoicesUpdate,
+    filterPending,
+    customer_Id
+  );
 
   const renderItem = useMemo(
     () =>

@@ -289,6 +289,12 @@ export interface OfflinePaymentDetails {
   clearingDate: string;
   doctype: string;
   url: string;
+  files?: PaymentFile[];
+}
+
+interface PaymentFile {
+  fileName: string;
+  url: string;
 }
 
 export interface PaymentInvoiceMap {
@@ -1454,7 +1460,7 @@ export interface CreatePaymentTransactionRequest {
   proofOfPayment?: string;
   approvedBy?: string;
   createdBy?: string;
-  paymentRefCode: string;
+  paymentRefCode?: string;
   bankName?: string;
   bankAccountNumber?: string;
   bankReference?: string;
