@@ -213,6 +213,8 @@ import CheckIcon from './svgs/CheckIcon.svg';
 import VisaIcon from './svgs/VisaIcon.svg';
 import WalletIcon from './svgs/WalletIcon.svg';
 
+import CompanyLogo from './svgs/firm-company.svg';
+import Approval from './svgs/approval.svg';
 export const PNGS = {
   BroadCast: BroadCast,
   ChatImage: ChatImage,
@@ -427,4 +429,6 @@ export const SVGS = {
   CheckIcon,
   VisaIcon,
   WalletIcon,
+  CompanyLogo,
+  Approval,
 };
