@@ -36,7 +36,10 @@ export const SetPaymentReminderDrawer: React.FC<
             </span>
           </div>
           <div className="set-payment-reminder-drawer-header-right">
-            <div className="set-payment-reminder-drawer-header-right-close">
+            <div
+              className="set-payment-reminder-drawer-header-right-close"
+              onClick={onClose}
+            >
               <img src={SHARED_SVGS.closeBlackIcon} alt="" />
             </div>
           </div>
