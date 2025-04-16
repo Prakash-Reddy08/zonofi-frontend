@@ -78,6 +78,18 @@ const mapValueForPrinipalsAndHome: SidebarRightItem[] = [
     icon: SHARED_SVGS.channelsSideBarIcon,
   },
   {
+    path: CFA_COMMERCE_APP_ROUTES.CFA_LIST,
+    displayText: 'CFA',
+    permissions: PERMISSIONS_LIST.CFA_LIST.permissions,
+    icon: SVGS.Cfa,
+  },
+  {
+    path: CFA_COMMERCE_APP_ROUTES.DIVISIONS_LIST,
+    permissions: PERMISSIONS_LIST.DIVISIONS_LIST.permissions,
+    displayText: 'Divisions',
+    icon: SVGS.DivisionsTabIcon,
+  },
+  {
     path: CFA_COMMERCE_APP_ROUTES.SCHEMES_LIST,
     permissions: CUSTOMER_COMMERCE_APP_ROUTES.SCHEMES_LIST.permissions,
     displayText: 'Schemes',
@@ -195,18 +207,7 @@ export const sidebarRightPrincipalMap: SidebarRightMap = {
       icon: SHARED_SVGS.sidebarImportIcon,
       path: ALL_ROUTES.BULK_IMPORTS.path,
     },
-    {
-      path: CFA_COMMERCE_APP_ROUTES.CFA_LIST,
-      displayText: 'CFA',
-      permissions: PERMISSIONS_LIST.CFA_LIST.permissions,
-      icon: SVGS.Cfa,
-    },
-    {
-      path: CFA_COMMERCE_APP_ROUTES.DIVISIONS_LIST,
-      permissions: PERMISSIONS_LIST.DIVISIONS_LIST.permissions,
-      displayText: 'Divisions',
-      icon: SVGS.DivisionsTabIcon,
-    },
+   
     {
       displayText: 'Apps & Consent',
       permissions: [],
