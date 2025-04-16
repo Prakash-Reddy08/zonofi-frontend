@@ -34,7 +34,8 @@ export type ColumnKey =
   | ChatActionViewCampaignColumnKey
   | PrincipalReportsColumnKey
   | CustomerReportsColumnKey
-  | CfaReportsColumnKey;
+  | CfaReportsColumnKey
+  | SendInvoicedProductsColumnKey;
 
 export type PriceListColumnKey =
   | 'name'
@@ -1177,6 +1178,13 @@ export type InvoiceDetailsColumnKey =
   | 'bouncedQuantity'
   | 'ptr';
 
+export type SendInvoicedProductsColumnKey =
+  | 'sNo'
+  | 'skuCode'
+  | 'productTitle'
+  | 'orderedQty'
+  | 'invoiceAmount';
+
 export type TableKey =
   | 'priceProductListConfig'
   | 'priceProductListConfig2'
@@ -1295,7 +1303,8 @@ export type TableKey =
   | 'salesTeamCheckInReport'
   | 'paymentReport'
   | 'wabaUser'
-  | 'principalSellerPayments';
+  | 'principalSellerPayments'
+  | 'sendInvoicedProducts';
 
 export type BankAccountColumnKey =
   | 'bankName'

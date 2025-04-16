@@ -68,6 +68,7 @@ import { custom } from 'zod';
 import {
   ChatActionViewInvoiceDrawer,
   ChatActionSendPaymentRequest,
+  SendInvoiceDrawer,
 } from '@zonofi/commerce-common';
 interface searchInvoice {
   workspaceId: string;
@@ -113,9 +114,10 @@ export const InvoicesScreen: React.FC = () => {
 
   useEffect(() => {
     if (publishToBotRes?.isSuccess) {
-     
       const numberOfInvoices = customerDetails?.invoices?.length ?? 0;
-      const numberOfCustomers = new Set(customerDetails?.invoices?.map((x) => x.inviteId)).size;
+      const numberOfCustomers = new Set(
+        customerDetails?.invoices?.map((x) => x.inviteId)
+      ).size;
       console.log('numberOfInvoices: ', numberOfInvoices);
       console.log('numberOfCustomers: ', numberOfCustomers, customerDetails);
       dispatch(
@@ -173,6 +175,9 @@ export const InvoicesScreen: React.FC = () => {
     { id: ''; docNumber: ''; inviteId: ''; amount: ''; invoiceDate: '' }[]
   >([]);
   const [multiSelection, setMultiSelection] = useState(false);
+  const [openSendInvoiceDrawer, setOpenSendInvoiceDrawer] =
+    useState<boolean>(false);
+  const [selectedInvoiceId, setSelectedInvoiceId] = useState<string>('');
   const getSelectedIds = (key) => getSelectedFilterIds(appliedFilters, key);
   const getSelectedValues = (key) =>
     getSelectedFilterValues(appliedFilters, key);
@@ -618,6 +623,9 @@ export const InvoicesScreen: React.FC = () => {
                 bulkSendPaymentRequest={bulkSendPaymentRequest}
                 setCustomerDetails={setCustomerDetails}
                 setMultiSelection={setMultiSelection}
+                openSendInvoiceDrawer={openSendInvoiceDrawer}
+                setOpenSendInvoiceDrawer={setOpenSendInvoiceDrawer}
+                setSelectedInvoiceId={setSelectedInvoiceId}
               />
             ) : (
               <EmptyView
@@ -636,6 +644,11 @@ export const InvoicesScreen: React.FC = () => {
                 publishToBotRes={publishToBotRes}
               />
             )}
+            <SendInvoiceDrawer
+              drawerOpen={openSendInvoiceDrawer}
+              onClose={() => setOpenSendInvoiceDrawer(false)}
+              selectedInvoiceId={selectedInvoiceId}
+            />
           </div>
           <InvoiceDownloadAction
             selectedInvoiceIds={selectedInvoiceIds}

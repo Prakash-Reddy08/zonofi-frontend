@@ -82,6 +82,9 @@ interface InvoicesListProps {
   bulkSendPaymentRequest: boolean;
   setCustomerDetails: React.Dispatch<React.SetStateAction<CustomerDetails_>>;
   setMultiSelection: React.Dispatch<React.SetStateAction<boolean>>;
+  openSendInvoiceDrawer?: boolean;
+  setOpenSendInvoiceDrawer?: React.Dispatch<React.SetStateAction<boolean>>;
+  setSelectedInvoiceId?: React.Dispatch<React.SetStateAction<string>>;
 }
 
 export interface ToastObj {
@@ -105,6 +108,9 @@ export const InvoicesList: React.FC<InvoicesListProps> = ({
   bulkSendPaymentRequest,
   setCustomerDetails,
   setMultiSelection,
+  openSendInvoiceDrawer,
+  setOpenSendInvoiceDrawer,
+  setSelectedInvoiceId,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -363,6 +369,10 @@ export const InvoicesList: React.FC<InvoicesListProps> = ({
               includePayment: true,
               startDate: '',
               endDate: '',
+            }}
+            onOpenSendInvoiceDrawer={() => {
+              setSelectedInvoiceId?.(item?.id);
+              setOpenSendInvoiceDrawer?.(true);
             }}
           />
         ),
