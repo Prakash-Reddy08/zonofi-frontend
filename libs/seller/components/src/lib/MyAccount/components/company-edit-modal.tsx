@@ -1,5 +1,5 @@
 import React from 'react';
-import { AddressErrorMsg, FirmDetails_ } from '../../FirmAddress';
+import { AddressErrorMsg, FirmDetails_ } from '../FirmAddress';
 import { Modal } from './modal';
 import { ZoInputText } from '@zonofi/zo-components';
 import { getUserData, useAppSelector } from '@zonofi/seller-rtk-store';

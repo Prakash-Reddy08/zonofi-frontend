@@ -1,6 +1,6 @@
 import React from 'react';
 import './company-details.scss';
-import { SVGS } from '../../../Assets';
+import { SVGS } from '../../Assets';
 import { ZoButton } from '@zonofi/zo-components';
 
 interface CompanyDetailsProps {
