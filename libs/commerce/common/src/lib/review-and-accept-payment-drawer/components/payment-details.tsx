@@ -33,6 +33,106 @@ export const PaymentDetails: React.FC<PaymentDetailsProps> = ({
   isImageParsing,
   generateDocNumber,
 }) => {
+  const fields =
+    fieldPaymentModeMapping[formData?.paymentMode as PaymentModeEnum] ?? [];
+  const rows: JSX.Element[] = [];
+
+  for (let i = 0; i < fields.length; i += 2) {
+    rows.push(
+      <div className="payment-details-body-section" key={i}>
+        <ZoInputText
+          name={fields[i].fieldName}
+          title={fields[i].fieldName}
+          value={formData?.paymentMode}
+          inputFieldProps={{
+            name: fields[i].fieldName,
+            //@ts-ignore
+            value: formData?.[fields[i].fieldKey],
+            onChange: (e) =>
+              fields[i].fieldKey === 'bankAccountNumber' &&
+              e.target.value.length < 15 &&
+              onUpdateValue(fields[i].fieldKey, e.target.value),
+            type: 'text',
+          }}
+          placeholder="Enter"
+          required={fields[i]?.mandatory}
+          onFocus={() => {}}
+          onBlur={() => {}}
+          customZoInputContainerStyle={{ width: '48%' }}
+        />
+
+        {fields[i + 1] && (
+          <ZoInputText
+            name={fields[i + 1].fieldName}
+            title={fields[i + 1].fieldName}
+            value={formData?.paymentMode}
+            inputFieldProps={{
+              name: fields[i + 1].fieldName,
+              //@ts-ignore
+              value: formData?.[fields[i + 1].fieldKey],
+              onChange: (e) =>
+                fields[i + 1].fieldKey === 'bankAccountNumber' &&
+                e.target.value.length < 15 &&
+                onUpdateValue(fields[i + 1].fieldKey, e.target.value),
+              type: 'text',
+            }}
+            placeholder="Enter"
+            required={fields[i + 1]?.mandatory}
+            onFocus={() => {}}
+            onBlur={() => {}}
+            customZoInputContainerStyle={{ width: '48%' }}
+          />
+        )}
+      </div>
+    );
+  }
+
+  const docNumberInput = (
+    <ZoInputText
+      name={'Doc Number'}
+      title={'Doc Number'}
+      value={formData?.paymentMode}
+      inputFieldProps={{
+        name: 'paymentRefCode',
+        //@ts-ignore
+        value: formData?.paymentRefCode,
+        onChange: (e) =>
+          e.target.value.length < 15 &&
+          onUpdateValue('paymentRefCode', e.target.value),
+        type: 'text',
+      }}
+      placeholder="Enter"
+      required={true}
+      onFocus={() => {}}
+      onBlur={() => {}}
+      endAdornment={
+        <span
+          className="text-button primary-font-semibold"
+          onClick={() => generateDocNumber?.()}
+        >
+          Generate
+        </span>
+      }
+      customZoInputContainerStyle={{ width: '48%' }}
+    />
+  );
+
+  if (fields.length % 2 === 1) {
+    const lastRow = rows[rows.length - 1];
+    rows[rows.length - 1] = (
+      <div className="payment-details-body-section" key="last-row">
+        {lastRow.props.children}
+        {docNumberInput}
+      </div>
+    );
+  } else {
+    rows.push(
+      <div className="payment-details-body-section" key="doc-number">
+        {docNumberInput}
+      </div>
+    );
+  }
+
   return (
     <div className="payment-details">
       <div className="payment-details-header">
@@ -161,122 +261,7 @@ export const PaymentDetails: React.FC<PaymentDetailsProps> = ({
                 startAdornment={<span style={{ fontSize: '16px' }}>₹</span>}
               />
             </div>
-            <div className="payment-details-body-section">
-              <ZoInputText
-                name="Doc Number"
-                title="Doc Number"
-                onBlur={() => {}}
-                inputFieldProps={{
-                  onChange: (e: { target: { value: string } }) => {
-                    const value = e.target.value
-                      .replace(/[^a-zA-Z0-9\s]/g, '')
-                      .toUpperCase();
-                    onUpdateValue('paymentRefCode', value);
-                  },
-                  value: formData?.paymentRefCode,
-                }}
-                value={formData?.paymentRefCode}
-                required={true}
-                placeholder="Doc Number"
-              />
-              <ZoButton
-                onClick={() => generateDocNumber?.()}
-                label={'Generate'}
-                size="small"
-                style={{
-                  marginTop: '16px',
-                }}
-              />
-            </div>
-            {fieldPaymentModeMapping[
-              formData?.paymentMode as PaymentModeEnum
-            ]?.reduce((acc, item, index, array) => {
-              if (index % 2 === 0) {
-                acc.push(
-                  <div className="payment-details-body-section" key={index}>
-                    <ZoInputText
-                      name={item.fieldName}
-                      title={item.fieldName}
-                      value={formData?.paymentMode}
-                      inputFieldProps={{
-                        name: item.fieldName,
-                        //@ts-ignore
-                        value: formData?.[item.fieldKey],
-                        onChange: (e) =>
-                          item.fieldKey === 'bankAccountNumber' &&
-                          e.target.value.length < 15 &&
-                          onUpdateValue(item.fieldKey, e.target.value),
-                        type: 'text',
-                      }}
-                      placeholder="Enter"
-                      required={item?.mandatory}
-                      onFocus={() => {}}
-                      onBlur={() => {}}
-                      customZoInputContainerStyle={{
-                        width: '48%',
-                      }}
-                    />
-                    {array[index + 1] && (
-                      <ZoInputText
-                        name={array[index + 1].fieldName}
-                        title={array[index + 1].fieldName}
-                        value={formData?.paymentMode}
-                        inputFieldProps={{
-                          name: array[index + 1].fieldName,
-                          //@ts-ignore
-                          value: formData?.[array[index + 1].fieldKey],
-                          onChange: (e) =>
-                            array[index + 1].fieldKey === 'bankAccountNumber' &&
-                            e.target.value.length < 15 &&
-                            onUpdateValue(
-                              array[index + 1].fieldKey,
-                              e.target.value
-                            ),
-                          type: 'text',
-                        }}
-                        placeholder="Enter"
-                        required={array[index + 1]?.mandatory}
-                        onFocus={() => {}}
-                        onBlur={() => {}}
-                        customZoInputContainerStyle={{
-                          width: '48%',
-                        }}
-                      />
-                    )}
-                  </div>
-                );
-              }
-              return acc;
-            }, [])}
-            <ZoInputText
-              name={'Doc Number'}
-              title={'Doc Number'}
-              value={formData?.paymentMode}
-              inputFieldProps={{
-                name: 'paymentRefCode',
-                //@ts-ignore
-                value: formData?.paymentRefCode,
-                onChange: (e) =>
-                  e.target.value.length < 15 &&
-                  onUpdateValue('paymentRefCode', e.target.value),
-                type: 'text',
-              }}
-              placeholder="Enter"
-              required={true}
-              onFocus={() => {}}
-              onBlur={() => {}}
-              endAdornment={
-                <span
-                  className="text-button primary-font-semibold"
-                  onClick={() => generateDocNumber?.()}
-                >
-                  Generate
-                </span>
-              }
-              customZoInputContainerStyle={{
-                width: '48%',
-              }}
-            />
+            {rows}
             <ZoInputTextArea
               title="Narration"
               value={formData?.narration}
