@@ -11,7 +11,6 @@ import { FlashList } from '@shopify/flash-list/src';
 import { displayDateTime, MessageEnvelope, theme } from '@zonofi/common';
 import {
   View,
-  ActivityIndicator,
   StyleSheet,
   NativeSyntheticEvent,
   NativeScrollEvent,
@@ -25,6 +24,7 @@ import {
   getShowLoader,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
+import { ActivityIndicator } from 'react-native-paper';
 
 export const MessageList: React.FC<MessageListProps> = ({
   isAppChannel,

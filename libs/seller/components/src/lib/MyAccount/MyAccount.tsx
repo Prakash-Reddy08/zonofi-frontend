@@ -13,9 +13,14 @@ import {
   ErrorVariants,
 } from '@zonofi/seller-rtk-store';
 import { isValidName, isValidPostcode } from '@zonofi/seller-utilities';
-import { Text, ScrollView, Dimensions } from 'react-native';
+import { Text, View, ScrollView, Dimensions } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
-import { LinearGradientCard, ThemeContext, colors } from '@zonofi/shared';
+import {
+  LinearGradientCard,
+  NewSwitchTabs,
+  ThemeContext,
+  colors,
+} from '@zonofi/shared';
 import { Button } from 'react-native-paper';
 import _ from 'lodash';
 import { FirmDetails } from './FirmDetails';
@@ -23,6 +28,13 @@ import { UserProfile } from './UserProfile';
 import { TimeZoneAndHierarchyDetails } from './TimeZoneAndHierarchyDetails';
 import { FirmAddress } from './FirmAddress';
 import { FirmLicense } from './FirmLicense';
+import './myAccount.scss';
+import { display } from '@mui/system';
+import { useMyAccount } from './hooks/useMyAccout';
+import { Profile } from './Profile';
+import { MyPlanCreditsData } from './myPlanCreditsData';
+import CompanyDetails from './components/company-details';
+import { CompanyEditModal } from './components/company-edit-modal';
 
 export const MyAccount: React.FC = () => {
   const workspaceData = useAppSelector(getWorkspace);
@@ -255,7 +267,7 @@ export const MyAccount: React.FC = () => {
         routeHierarchy: hierarchy.routeHierarchy,
         gstin: firmDetails.gstin,
         ...(firmDetails?.language
-          ? { isoLanguageCode: firmDetails.language === "Hindi" ? "hi" : "en" }
+          ? { isoLanguageCode: firmDetails.language === 'Hindi' ? 'hi' : 'en' }
           : {}),
       });
     }
@@ -366,69 +378,139 @@ export const MyAccount: React.FC = () => {
     getHierarchyList({ workspaceId: workspaceId });
   }, []);
 
+  const {
+    tabs,
+    selectedTab,
+    setSelectedTab,
+    modalState,
+    setModalState,
+    onCloseModal,
+    openCompanyEdit,
+  } = useMyAccount();
   return (
-    <LinearGradientCard cardStyle={[styles.cardStyle]}>
-      <ScrollView
-        showsHorizontalScrollIndicator={false}
-        keyboardShouldPersistTaps="always"
-        contentContainerStyle={[styles.container]}
-        scrollEnabled={
-          (effects.showCurrency && !_.isEmpty(details.currency)) ||
-          (effects.showHierarchy &&
-            !_.isEmpty(hierarchy.communicationHierarchy)) ||
-          (effects.showRoutesHierarchy &&
-            !_.isEmpty(hierarchy.routeHierarchy)) ||
-          (showState && !_.isEmpty(firmDetails.physicalAddress.state)) ||
-          (effects.showTimeZone && !_.isEmpty(details.timeZone)) ||
-          modal
-            ? false
-            : true
-        }
-      >
-        <UserProfile
-          setIsSaveActive={setIsSaveActive}
-          userDetails={userDetails}
-          setUserDetails={setUserDetails}
-          setModal={setModal}
-          addressErrorMsg={addressErrorMsg}
-          setAddressErrorMsg={setAddressErrorMsg}
-          screenWidth={screenWidth}
+    <div className="myAccountSection">
+      <div className="tabs-wrapper">
+        <NewSwitchTabs
+          selectedTab={selectedTab}
+          setSelectedTab={setSelectedTab}
+          tabs={tabs}
+          tabButtonContainerStyles={{
+            paddingLeft: 0,
+          }}
         />
-        <FirmDetails
-          firmDetails={firmDetails}
-          setFirmDetails={setFirmDetails}
-          setIsSaveActive={setIsSaveActive}
-          addressErrorMsg={addressErrorMsg}
-          setAddressErrorMsg={setAddressErrorMsg}
-          screenWidth={screenWidth}
-          isGstinDisabled={isGstinDisabled}
-        />
-        <FirmAddress
-          workspaceData={workspaceData}
-          firmDetails={firmDetails}
-          setFirmDetails={setFirmDetails}
-          setEffects={setEffects}
-          setIsSaveActive={setIsSaveActive}
-          setShowState={setShowState}
-          showState={showState}
-          addressErrorMsg={addressErrorMsg}
-          setAddressErrorMsg={setAddressErrorMsg}
-          screenWidth={screenWidth}
-        />
-        <FirmLicense workspaceData={workspaceData} screenWidth={screenWidth} />
-        <TimeZoneAndHierarchyDetails
-          workspaceData={workspaceData}
-          setEffects={setEffects}
-          setDetails={setDetails}
-          details={details}
-          setHierarchy_={setHierarchy}
-          setShowState={setShowState}
-          setIsSaveActive={setIsSaveActive}
-          screenWidth={screenWidth}
-        />
-      </ScrollView>
-      {renderButton()}
-    </LinearGradientCard>
+        <div className="horizontal-line"></div>
+      </div>
+      <div className="cards-container">
+        <div className="cardstyle_sec">
+          {/* <ScrollView
+          showsHorizontalScrollIndicator={false}
+          keyboardShouldPersistTaps="always"
+          contentContainerStyle={[styles.container]}
+          scrollEnabled={
+            (effects.showCurrency && !_.isEmpty(details.currency)) ||
+              (effects.showHierarchy &&
+                !_.isEmpty(hierarchy.communicationHierarchy)) ||
+              (effects.showRoutesHierarchy &&
+                !_.isEmpty(hierarchy.routeHierarchy)) ||
+              (showState && !_.isEmpty(firmDetails.physicalAddress.state)) ||
+              (effects.showTimeZone && !_.isEmpty(details.timeZone)) ||
+              modal
+              ? false
+              : true
+          }
+        > */}
+          <div className="companyDetails_sec">
+            <div className="company-profile">
+              <Profile
+                userData={userData}
+                setDetails={setUserDetails}
+                details={userDetails}
+                setIsSaveActive={setIsSaveActive}
+                setModal={setModal}
+              />
+            </div>
+            {/* <FirmDetails
+              firmDetails={firmDetails}
+              setFirmDetails={setFirmDetails}
+              setIsSaveActive={setIsSaveActive}
+              addressErrorMsg={addressErrorMsg}
+              setAddressErrorMsg={setAddressErrorMsg}
+              screenWidth={screenWidth}
+              isGstinDisabled={isGstinDisabled}
+            />
+            <FirmAddress
+              workspaceData={workspaceData}
+              firmDetails={firmDetails}
+              setFirmDetails={setFirmDetails}
+              setEffects={setEffects}
+              setIsSaveActive={setIsSaveActive}
+              setShowState={setShowState}
+              showState={showState}
+              addressErrorMsg={addressErrorMsg}
+              setAddressErrorMsg={setAddressErrorMsg}
+              screenWidth={screenWidth}
+            />
+            <FirmLicense
+              workspaceData={workspaceData}
+              screenWidth={screenWidth}
+            /> */}
+            <CompanyDetails
+              companyName="Agri Tech Pvt Ltd."
+              tradeName="Agri Tech"
+              gstin="36UIZFA1048Z5Z6"
+              validTill="01/12/2026"
+              address="5th floor, Cross Street 1, Whitefields, Hitech City, Hyderabad, Telangana - 500081"
+              email="tonystark@agritech.com"
+              referenceCode="ATP00382"
+              onEdit={openCompanyEdit}
+            />
+          </div>
+          <div className="contactDetails_sec">
+            <UserProfile
+              setIsSaveActive={setIsSaveActive}
+              userDetails={userDetails}
+              setUserDetails={setUserDetails}
+              setModal={setModal}
+              addressErrorMsg={addressErrorMsg}
+              setAddressErrorMsg={setAddressErrorMsg}
+              screenWidth={screenWidth}
+            />
+          </div>
+          <div className="otherDetails_sec">
+            <TimeZoneAndHierarchyDetails
+              workspaceData={workspaceData}
+              setEffects={setEffects}
+              setDetails={setDetails}
+              details={details}
+              setHierarchy_={setHierarchy}
+              setShowState={setShowState}
+              setIsSaveActive={setIsSaveActive}
+              screenWidth={screenWidth}
+            />
+          </div>
+
+          {/* </ScrollView> */}
+          {/* {renderButton()} */}
+        </div>
+        <div className="myPlanCredit_sec">
+          <MyPlanCreditsData />
+        </div>
+      </div>
+      {modalState.isOpen &&
+        (modalState.modalType === 'CompanyEdit' ? (
+          <CompanyEditModal
+            firmDetails={firmDetails}
+            setFirmDetails={setFirmDetails}
+            setIsSaveActive={setIsSaveActive}
+            addressErrorMsg={addressErrorMsg}
+            setAddressErrorMsg={setAddressErrorMsg}
+            screenWidth={screenWidth}
+            isGstinDisabled={isGstinDisabled}
+            isOpen={true}
+            onClose={onCloseModal}
+          />
+        ) : null)}
+    </div>
   );
 };
 
@@ -447,10 +529,10 @@ const styles = EStyleSheet.create({
     justifyContent: 'center',
   },
   cardStyle: {
-    marginLeft: 10,
-    marginTop: 10,
-    paddingHorizontal: 20,
-    width: '98.6%',
+    // marginLeft: 10,
+    // marginTop: 10,
+    // paddingHorizontal: 20,
+    width: '50%',
     height: '99%',
     maxWidth: '110vw',
     maxHeight: '89.5vh',
@@ -459,4 +541,7 @@ const styles = EStyleSheet.create({
     position: 'relative',
     zIndex: 0,
   },
+  // container: {
+
+  // },
 });

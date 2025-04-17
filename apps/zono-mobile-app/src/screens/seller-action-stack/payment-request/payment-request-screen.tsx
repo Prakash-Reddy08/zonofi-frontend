@@ -87,7 +87,7 @@ export const PaymentRequestScreen: React.FC<
       />
       <SelectionTabs
         selectionTabs={tabs}
-        onSelectedTabPress={(item) => setSelectedTabId(item.id)}
+        onSelectedTabPress={(item) => setSelectedTabId(Number(item.id))}
         tabStyle={{ paddingHorizontal: 60 }}
       />
       {tabViews[selectedTabId]}

@@ -1,4 +1,3 @@
-import { ChatMobileLayout } from '@zonofi/communication-chats-stack';
 import {
   CampaignMessage,
   CampaignTemplate,
@@ -19,6 +18,7 @@ import {
 } from '@zonofi/shared';
 import './mobile-preview.scss';
 import { getFileNameFromUrl } from '@zonofi/common';
+import { ChatMobileLayout } from '@zonofi/seller-design-system';
 
 interface MobilePreviewProps {
   campaignName: string;
