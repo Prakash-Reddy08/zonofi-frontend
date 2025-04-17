@@ -23,9 +23,9 @@ import {
   showToast,
   useAppSelector,
   useCreateSellerMutation,
-  useLazyGetGSTDetailsQuery,
   useLazyGetUserPermissionsQuery,
   useLazyGetWorkspaceQuery,
+  useLazyValidateGSTDetailsQuery,
   useRegenerateTokenMutation,
 } from '@zonofi/seller-rtk-store';
 import { useNavigate } from 'react-router-dom';
@@ -62,11 +62,13 @@ export const SignUp: React.FC = () => {
     emailId: '',
     category: undefined,
     industry: undefined,
+    gstValidTill: '',
   });
 
   const [registerSellerAPI, registerSellerAPIResponse] =
     useCreateSellerMutation();
-  const [validateGSTAPI, validateGSTAPIResponse] = useLazyGetGSTDetailsQuery();
+  const [validateGSTAPI, validateGSTAPIResponse] =
+    useLazyValidateGSTDetailsQuery();
   const [getUserPermissionsAPI, getUserPermissionsAPIResponse] =
     useLazyGetUserPermissionsQuery();
   const [fetchWorkspacesAPI, fetchWorkspacesAPIResponse] =
@@ -198,10 +200,31 @@ export const SignUp: React.FC = () => {
   }, []);
 
   useEffect(() => {
-    if (validateGSTAPIResponse?.isSuccess) {
+    if (
+      !validateGSTAPIResponse.isFetching &&
+      validateGSTAPIResponse?.isSuccess
+    ) {
       console.log('validateGSTAPIResponse: ', validateGSTAPIResponse);
+      if (validateGSTAPIResponse?.data) {
+        setSellerDetails((prev) => {
+          return {
+            ...prev,
+            companyName: validateGSTAPIResponse?.data?.firm_name,
+            gstValidTill: validateGSTAPIResponse?.data?.valid_till,
+            gstin: validateGSTAPIResponse?.data?.gstin_number,
+            address: validateGSTAPIResponse?.data?.address?.st,
+            city: validateGSTAPIResponse?.data?.address?.dst,
+            state: validateGSTAPIResponse?.data?.address?.stcd,
+            pinCode: validateGSTAPIResponse?.data?.address?.pncd,
+            tradeName: validateGSTAPIResponse?.data?.address?.bnm,
+          };
+        });
+      }
       setStep(SignUpStep.COMPANY_DETAILS);
-    } else if (validateGSTAPIResponse?.isError) {
+    } else if (
+      !validateGSTAPIResponse.isFetching &&
+      validateGSTAPIResponse?.isError
+    ) {
       console.log('validateGSTAPIResponse: ', validateGSTAPIResponse);
       //   setStep(SignUpStep.COMPANY_DETAILS);
       dispatch(

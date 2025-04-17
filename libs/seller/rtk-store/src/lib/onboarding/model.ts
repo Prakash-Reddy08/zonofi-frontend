@@ -142,6 +142,7 @@ export interface SellerDetails {
   emailId: string;
   category: SellerDetailsBusinessCategory | undefined;
   industry: SellerDetailsIndustry | undefined;
+  gstValidTill: string;
 }
 
 export enum SellerDetailsBusinessCategory {

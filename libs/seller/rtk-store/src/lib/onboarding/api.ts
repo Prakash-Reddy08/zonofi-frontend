@@ -41,7 +41,12 @@ export const onboardingApi = Api.injectEndpoints({
         };
       },
     }),
-    getGSTDetails: builder.query<GSTDetailsResponse, string>({
+    getGSTDetails: builder.query<any, string>({
+      query(arg) {
+        return { url: `/gst/${arg}`, method: 'GET' };
+      },
+    }),
+    validateGSTDetails: builder.query<GSTDetailsResponse, string>({
       query(arg) {
         return { url: `/hub/orgs/api/gst/validate/${arg}`, method: 'GET' };
       },
@@ -81,6 +86,7 @@ export const {
   useCreateUserMutation,
   useInviteViaEmailMutation,
   useLazyGetGSTDetailsQuery,
+  useLazyValidateGSTDetailsQuery,
   useAddErpDetailsMutation,
   useLazyGetShareInviteQuery,
   useCreateSellerMutation,
