@@ -28,6 +28,7 @@ export interface FirmDetails_ {
     suburb: string;
   };
   language: string;
+  validTill?: string;
 }
 interface Msg {
   isShow: boolean;
@@ -168,7 +169,9 @@ export const FirmAddress: React.FC<FirmAddressProps> = ({
             isShow={addressErrorMsg?.address.isShow}
           />
         </View>
-        <View style={{ flexDirection: 'column', width: '48.4%', maxWidth: 400 }}>
+        <View
+          style={{ flexDirection: 'column', width: '48.4%', maxWidth: 400 }}
+        >
           {/* <FloatingTextInput
             maxLength={6}
             containerStyle={[
@@ -245,7 +248,9 @@ export const FirmAddress: React.FC<FirmAddressProps> = ({
             isShow={addressErrorMsg?.pincode.isShow}
           />
         </View>
-        <View style={{ flexDirection: 'column', width: '48.4%', maxWidth: 400 }}>
+        <View
+          style={{ flexDirection: 'column', width: '48.4%', maxWidth: 400 }}
+        >
           {/* <FloatingTextInput
             containerStyle={[
               styles.inputContainerStyle,
