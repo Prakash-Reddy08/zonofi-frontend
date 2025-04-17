@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useCallback, useRef, useState } from 'react';
 import { FlatList, View } from 'react-native';
 import { ActivityIndicator } from 'react-native-paper';
 import {
@@ -10,6 +10,10 @@ import {
   ErrorVariants,
   useRemoveProductFromCampaignMutation,
   getWorkspaceId,
+  MobileSiftScreen,
+  TreeFilterKeys,
+  updateMobileFiltersByScreen,
+  clearMobileAppliedFiltersByScreen,
 } from '@zonofi/seller-rtk-store';
 import {
   SVGS,
@@ -33,10 +37,12 @@ import {
   useNewCreateCampaignApi,
   GradientButton,
   ScreenWrapper,
+  ChipFilter,
 } from '@zonofi/zono-app';
 import LinearGradient from 'react-native-linear-gradient';
 import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
+import { useFocusEffect } from '@react-navigation/native';
 
 export const CampaignProductScreen: React.FC<
   CampaignStackNavProps<'CampaignProductScreen'>
@@ -53,6 +59,7 @@ export const CampaignProductScreen: React.FC<
     useNewCreateCampaignApi();
   const { productsList, isLoading, isPaginatedLoading, handleEndReached } =
     useAllPaginatedProductList(isEdit);
+
   const {
     productVariantsData,
     pageNo: productPageNo,
@@ -74,6 +81,31 @@ export const CampaignProductScreen: React.FC<
   const onGoBack = () => {
     navigation.goBack();
   };
+
+  useFocusEffect(
+    useCallback(() => {
+      return () => {
+        dispatch(
+          updateMobileFiltersByScreen({
+            screen: MobileSiftScreen.PRODUCTS,
+            filter: {
+              treeFilter: {
+                [TreeFilterKeys.Categories]: {
+                  applyParent: false,
+                  value: [],
+                },
+              },
+            },
+          })
+        );
+        dispatch(
+          clearMobileAppliedFiltersByScreen({
+            screen: MobileSiftScreen.PRODUCTS,
+          })
+        );
+      };
+    }, [])
+  );
 
   const onContinuePress = () => {
     channelName
@@ -191,7 +223,7 @@ export const CampaignProductScreen: React.FC<
 
   return (
     <ScreenWrapper
-      containerStyle={[{ backgroundColor: colors['lightTheme'].cloudedPearl }]}
+      containerStyle={[{ backgroundColor: colors['lightTheme'].background }]}
     >
       <HeaderWithSteps
         headerText={Strings.CREATE_CAMPAIGN}
@@ -207,6 +239,10 @@ export const CampaignProductScreen: React.FC<
         }
       />
       <View style={[globalStyles.flex1]}>
+        <ChipFilter
+          screen={MobileSiftScreen.PRODUCTS}
+          filterKey={TreeFilterKeys.Categories}
+        />
         {isEdit ? (
           <CampaignProductsView
             productVariantsData={productVariantsData}
@@ -226,7 +262,7 @@ export const CampaignProductScreen: React.FC<
             selectedProductIds={localSelectedProductIds}
           />
         ) : (
-          <View style={[globalStyles.mT14, globalStyles.mH16]}>
+          <View style={[globalStyles.mH16]}>
             {isLoading ? (
               Array(8)
                 .fill(0)
@@ -266,13 +302,15 @@ export const CampaignProductScreen: React.FC<
                     />
                   ) : null
                 }
-                contentContainerStyle={[globalStyles.pB100]}
-                ListEmptyComponent={() => (
-                  <EmptyStateView
-                    icon={<SVGS.NoProduct />}
-                    headerText={Strings.NO_PRODUCT}
-                  />
-                )}
+                contentContainerStyle={[globalStyles.pB200]}
+                ListEmptyComponent={() =>
+                  !isLoading && (
+                    <EmptyStateView
+                      icon={<SVGS.NoProduct />}
+                      headerText={Strings.NO_PRODUCT}
+                    />
+                  )
+                }
                 onEndReachedThreshold={0.3}
                 onEndReached={handleEndReached}
                 keyboardShouldPersistTaps="handled"
@@ -288,8 +326,8 @@ export const CampaignProductScreen: React.FC<
             rightActionText={Strings.DELETE}
             leftText={`${getMetricValue(localSelectedProductIds?.length)} ${
               localSelectedProductIds?.length > 1
-                ? 'Products Selected'
-                : 'Product Selected'
+                ? Strings.PRODUCTS_SELECTED
+                : Strings.PRODUCT_SELECTED
             }`}
             onNextActionPress={() => onRemovePress(localSelectedProductIds)}
             showLoader={removeProductFromCampaignResponse.isLoading}
