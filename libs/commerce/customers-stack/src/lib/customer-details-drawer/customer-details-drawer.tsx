@@ -85,6 +85,7 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
   }, []);
 
   useEffect(() => {
+    console.log('open: ', open);
     if (open) {
       setOpenDrawer(open);
     }
@@ -115,6 +116,7 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
           customerDetails={customerDetails}
           setSegmentDrawerType={setSegmentDrawerType}
           setIsCustomerDetailsDrawerOpen={setIsCustomerDetailsDrawerOpen}
+          setOpenDrawer={setOpenDrawer}
           setTab={setTab}
           closeDrawer={closeDrawer}
           // enableIcon={enableIcon}
@@ -373,36 +375,44 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
                 </View>
                 {/* <Text>{renderStatus(customerDetails.status)}</Text> */}
               </View>
-              {onClickEdit ? (
-                <img
-                  src={SHARED_SVGS.EditPencilIcon}
-                  className="customer-details-drawer-edit-icon"
-                  style={{
-                    alignSelf: 'center',
-                    height: 20,
-                    cursor: 'pointer',
-                    ...globalStyles.mL10,
-                  }}
-                  onClick={() => {
-                    setOpenDrawer(false);
-                    closeDrawer();
-                    onClickEdit && onClickEdit(selectedId, customerCode ?? '');
-                  }}
-                />
-              ) : null}
+              <div
+                style={{
+                  display: 'flex',
+                  gap: '8px',
+                }}
+              >
+                {onClickEdit ? (
+                  <img
+                    src={SHARED_SVGS.EditPencilIcon}
+                    className="customer-details-drawer-edit-icon"
+                    style={{
+                      alignSelf: 'center',
+                      height: 20,
+                      cursor: 'pointer',
+                    }}
+                    onClick={() => {
+                      setOpenDrawer(false);
+                      closeDrawer();
+                      onClickEdit &&
+                        onClickEdit(selectedId, customerCode ?? '');
+                    }}
+                  />
+                ) : null}
 
-              <div className="customer-details-drawer-close-icon">
-                <img
-                  src={SHARED_SVGS.CloseIconNew}
-                  onMouseLeave={handlePressOut}
-                  onClick={() => {
-                    closeDrawer();
-                    setOpenDrawer(false);
-                  }}
-                  style={{
-                    cursor: 'pointer',
-                  }}
-                />
+                <div className="customer-details-drawer-close-icon">
+                  <img
+                    src={SHARED_SVGS.CloseIconNew}
+                    onMouseLeave={handlePressOut}
+                    onClick={() => {
+                      closeDrawer();
+                      setOpenDrawer(false);
+                    }}
+                    style={{
+                      cursor: 'pointer',
+                      height: '22px',
+                    }}
+                  />
+                </div>
               </div>
             </View>
             <TabNavigator
