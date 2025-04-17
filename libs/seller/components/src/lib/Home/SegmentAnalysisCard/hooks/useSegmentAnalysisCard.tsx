@@ -136,6 +136,7 @@ export const useSegmentAnalysisCard = ({
 
     return colors;
   };
+  console.log('segmentData', segmentData)
   const updateChartToDefaultData = useCallback(() => {
     setChartOptions({
       color: mainColors,
@@ -146,7 +147,7 @@ export const useSegmentAnalysisCard = ({
         {
           source:
             segmentData?.map((data, index) => ({
-              value: data?.currPercent ? Number(data?.currPercent) : 0,
+              value: data?.currPercent ?? '0',
               name: data?.name,
               itemId: data?.id,
               groupId: data?.name,
