@@ -4,14 +4,14 @@ export enum PaymentModeEnum {
   CHQ = 'CHQ',
   DD = 'DD',
   BNTR = 'BNTR',
-  ONLINE = 'ONLINE',
+  // ONLINE = 'ONLINE',
   CASH = 'CASH',
   UPI = 'UPI',
-  WALLET = 'WALLET',
-  NET_BANKING = 'NET_BANKING',
+  // WALLET = 'WALLET',
+  // NET_BANKING = 'NET_BANKING',
   CREDIT_CARD = 'CREDIT_CARD',
   // TRANSFER = 'TF',
-  CREDIT_NOTE = 'CN',
+  // CREDIT_NOTE = 'CN',
 }
 
 export enum PaymentModeMappingEnum {
@@ -1546,7 +1546,7 @@ export interface ConfirmPaymentTransactionRequest {
   upiId?: string;
   paymentType: string;
   doctype: string;
-  paymentRefCode: string;
+  paymentRefCode?: string;
   instrumentNumber?: string;
   bankName?: string;
   bankAccountNumber?: string;
@@ -1554,7 +1554,7 @@ export interface ConfirmPaymentTransactionRequest {
   cardType?: string;
   paymentProvider?: string;
   cardNumber?: string;
-  narration: string;
+  narration?: string;
   invoices: {
     docNumber: string;
   }[];

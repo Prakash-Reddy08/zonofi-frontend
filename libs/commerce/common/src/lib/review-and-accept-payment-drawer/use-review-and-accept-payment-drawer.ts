@@ -196,30 +196,7 @@ export const useReviewAndAcceptPaymentDrawer = ({
       ...dynamicFields,
     };
     if (isCreationAllowed) {
-      createPaymentTransaction(
-        payloadObject
-        // {
-        // sellerWorkspaceId: workspaceId,
-        // buyerWorkspaceId: customerDetails?.invitedWorkspaceId,
-        // inviteId: String(customerId),
-        // createdBy: userId,
-        // paymentDate: convertToUTC(formData?.paymentDate),
-        // amountPaid: Number(formData?.amountPaid),
-        // currencyCode: 'INR',
-        // paymentMode: formData?.paymentMode,
-        // paymentType: formData?.paymentType,
-        // upiId: formData?.upiId,
-        // doctype: 'PYMNT',
-        // paymentRefCode: formData?.paymentRefCode,
-        // narration: formData?.narration,
-        // invoices: selectedInvoices?.map((i) => {
-        //   return {
-        //     docNumber: i?.docNumber,
-        //     referenceInvoiceNumber: i?.referenceInvoiceNumber,
-        //   };
-        // }),
-        // }
-      );
+      createPaymentTransaction(payloadObject);
     }
   };
 
@@ -250,7 +227,7 @@ export const useReviewAndAcceptPaymentDrawer = ({
 
     const payloadObject = {
       sellerWorkspaceId: workspaceId,
-      buyerWorkspaceId: customerDetails?.invitedWorkspaceId,
+      buyerWorkspaceId: customerDetails?.invitedWorkspaceId || '',
       inviteId: String(customerId),
       createdBy: userId,
       paymentDate: convertToUTC(formData?.paymentDate),
@@ -269,30 +246,7 @@ export const useReviewAndAcceptPaymentDrawer = ({
       ...dynamicFields,
     };
     if (isConfirmAllowed) {
-      confirmPaymentTransactionAPI(
-        payloadObject
-        //   {
-        //   sellerWorkspaceId: formData?.sellerWorkspaceId,
-        //   buyerWorkspaceId: formData?.buyerWorkspaceId,
-        //   inviteId: formData?.inviteId,
-        //   createdBy: formData?.createdBy,
-        //   paymentDate: formData?.paymentDate,
-        //   amountPaid: Number(formData?.amountPaid),
-        //   currencyCode: formData?.currencyCode,
-        //   paymentMode: formData?.paymentMode,
-        //   upiId: formData?.upiId,
-        //   paymentType: formData?.paymentType,
-        //   doctype: formData?.doctype,
-        //   paymentRefCode: formData?.paymentRefCode,
-        //   narration: formData?.narration,
-        //   invoices: selectedInvoices?.map((i) => {
-        //     return {
-        //       docNumber: i?.docNumber,
-        //       referenceInvoiceNumber: i?.referenceInvoiceNumber,
-        //     };
-        //   }),
-        // }
-      );
+      confirmPaymentTransactionAPI(payloadObject);
     }
   };
 
