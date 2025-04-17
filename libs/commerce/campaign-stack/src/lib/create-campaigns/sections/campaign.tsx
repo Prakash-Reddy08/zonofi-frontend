@@ -54,6 +54,20 @@ export const Campaign: React.FC<CampaignProps> = ({
 }) => {
   return (
     <div className="create-campaign-campaign-page">
+      <div className="create-campaign-title">
+        {
+          currentStep === 'Details'
+            ? 'Campaign Details'
+            : currentStep === 'Products'
+            ? 'Select Products'
+            : currentStep === 'Customers' && 'Select Customers'
+          // // : currentStep === 'Preview'
+          // // ? _.isEmpty(campaignData.startDate)
+          // //   ? 'Publish Now'
+          // //   : 'Save & Schedule'
+          // : 'Publish Now'}
+        }
+      </div>
       {(currentStep === 'Details' || currentStep === 'Preview') && (
         <div style={{ display: 'flex', height: '100%', width: '100%' }}>
           {currentStep === 'Details' && (
@@ -88,18 +102,38 @@ export const Campaign: React.FC<CampaignProps> = ({
         </div>
       )}
       {currentStep === 'Products' && (
-        <ProductsList campaignData={campaignData} onChange={onChange} />
+        <div className="create-campaign-campaign-page-product">
+          <ProductsList campaignData={campaignData} onChange={onChange} />
+          <CampaignMobilePreview
+            campaignData={campaignData}
+            fileData={fileData}
+            error={error}
+            fileUploaded={fileUploaded}
+            openUploadModal={openUploadModal}
+            uploadedFileDetails={uploadedFileDetails}
+          />
+        </div>
       )}
       {currentStep === 'Customers' && (
-        <CustomersList
-          campaignData={campaignData}
-          onChange={onChange}
-          setOpenCustomerUploadDrawer={setOpenCustomerUploadDrawer}
-          openCustomerUploadDrawer={openCustomerUploadDrawer}
-          setOpenCustomersDrawer={setOpenCustomersDrawer}
-          openCustomersDrawer={openCustomersDrawer}
-          addCustomerSuccess={addCustomerSuccess}
-        />
+        <div className="create-campaign-campaign-page-product">
+          <CustomersList
+            campaignData={campaignData}
+            onChange={onChange}
+            setOpenCustomerUploadDrawer={setOpenCustomerUploadDrawer}
+            openCustomerUploadDrawer={openCustomerUploadDrawer}
+            setOpenCustomersDrawer={setOpenCustomersDrawer}
+            openCustomersDrawer={openCustomersDrawer}
+            addCustomerSuccess={addCustomerSuccess}
+          />
+          <CampaignMobilePreview
+            campaignData={campaignData}
+            fileData={fileData}
+            error={error}
+            fileUploaded={fileUploaded}
+            openUploadModal={openUploadModal}
+            uploadedFileDetails={uploadedFileDetails}
+          />
+        </div>
       )}
     </div>
   );
