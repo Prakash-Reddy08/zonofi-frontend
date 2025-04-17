@@ -16,13 +16,15 @@ export const HorizontalBarGraph: React.FC<HorizontalBarGraphProps> = ({
 }) => {
   data = data?.reverse();
   const isEmpty = !data || data.length === 0;
-
+ 
   // Find the absolute max for symmetric range, defaulting to 1 if data is empty
   const minVal = isEmpty ? 0 : Math.min(...data.map((i) => i.valueIncrease));
   const maxVal = isEmpty ? 0 : Math.max(...data.map((i) => i.valueIncrease));
   const areAllZero = data?.every((item) => item?.valueIncrease === 0);
   const symmetricRange =
     isEmpty || areAllZero ? 1 : Math.max(Math.abs(minVal), Math.abs(maxVal));
+
+
   const chartOptions: EChartsOption = {
     tooltip: {
       trigger: 'axis',
@@ -86,19 +88,19 @@ export const HorizontalBarGraph: React.FC<HorizontalBarGraphProps> = ({
               },
             ]
           : data?.map((i) => ({
-              value: i?.valueIncrease,
+              value: i?.value,
               label: {
                 position: 'insideBottom',
                 distance: -20,
-                align: i?.valueIncrease > 0 ? 'left' : 'right',
+                align: i?.value > 0 ? 'left' : 'right',
                 verticalAlign: 'bottom',
                 color: '#000',
                 padding: [0, 3, 0, 3],
               },
               itemStyle: {
-                color: i?.valueIncrease >= 0 ? '#2ABB7F' : '#DD360C',
+                color: i?.value >= 0 ? '#2ABB7F' : '#DD360C',
                 barBorderRadius:
-                  i?.valueIncrease >= 0 ? [0, 10, 10, 0] : [10, 0, 0, 10], // Round only the ending edges
+                  i?.value >= 0 ? [0, 10, 10, 0] : [10, 0, 0, 10], // Round only the ending edges
               },
             })),
       },
