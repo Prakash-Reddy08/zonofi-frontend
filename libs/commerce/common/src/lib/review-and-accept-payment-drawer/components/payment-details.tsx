@@ -1,5 +1,10 @@
 import React from 'react';
-import { ZoDateTimePicker, ZoInputText, ZoSelect } from '@zonofi/zo-components';
+import {
+  ZoDateTimePicker,
+  ZoInputText,
+  ZoInputTextArea,
+  ZoSelect,
+} from '@zonofi/zo-components';
 import { ReviewAcceptFormData } from '../interface';
 import { PaymentSummary } from './payment-summary';
 import { getFormattedAmount } from '@zonofi/common';
@@ -9,6 +14,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { Skeleton } from '@mui/material';
 import { SHARED_SVGS } from '@zonofi/shared';
+import { spawn } from 'child_process';
 
 interface PaymentDetailsProps {
   formData: ReviewAcceptFormData;
@@ -16,6 +22,7 @@ interface PaymentDetailsProps {
   viewMode: boolean;
   fieldPaymentModeMapping?: any;
   isImageParsing?: boolean;
+  generateDocNumber?: () => void;
 }
 
 export const PaymentDetails: React.FC<PaymentDetailsProps> = ({
@@ -24,6 +31,7 @@ export const PaymentDetails: React.FC<PaymentDetailsProps> = ({
   viewMode,
   fieldPaymentModeMapping,
   isImageParsing,
+  generateDocNumber,
 }) => {
   return (
     <div className="payment-details">
@@ -156,7 +164,6 @@ export const PaymentDetails: React.FC<PaymentDetailsProps> = ({
             {fieldPaymentModeMapping[
               formData?.paymentMode as PaymentModeEnum
             ]?.reduce((acc, item, index, array) => {
-              console.log('item: ', item);
               if (index % 2 === 0) {
                 acc.push(
                   <div className="payment-details-body-section" key={index}>
@@ -169,6 +176,8 @@ export const PaymentDetails: React.FC<PaymentDetailsProps> = ({
                         //@ts-ignore
                         value: formData?.[item.fieldKey],
                         onChange: (e) =>
+                          item.fieldKey === 'bankAccountNumber' &&
+                          e.target.value.length < 15 &&
                           onUpdateValue(item.fieldKey, e.target.value),
                         type: 'text',
                       }}
@@ -176,6 +185,9 @@ export const PaymentDetails: React.FC<PaymentDetailsProps> = ({
                       required={item?.mandatory}
                       onFocus={() => {}}
                       onBlur={() => {}}
+                      customZoInputContainerStyle={{
+                        width: '48%',
+                      }}
                     />
                     {array[index + 1] && (
                       <ZoInputText
@@ -187,6 +199,8 @@ export const PaymentDetails: React.FC<PaymentDetailsProps> = ({
                           //@ts-ignore
                           value: formData?.[array[index + 1].fieldKey],
                           onChange: (e) =>
+                            array[index + 1].fieldKey === 'bankAccountNumber' &&
+                            e.target.value.length < 15 &&
                             onUpdateValue(
                               array[index + 1].fieldKey,
                               e.target.value
@@ -197,6 +211,9 @@ export const PaymentDetails: React.FC<PaymentDetailsProps> = ({
                         required={array[index + 1]?.mandatory}
                         onFocus={() => {}}
                         onBlur={() => {}}
+                        customZoInputContainerStyle={{
+                          width: '48%',
+                        }}
                       />
                     )}
                   </div>
@@ -204,6 +221,53 @@ export const PaymentDetails: React.FC<PaymentDetailsProps> = ({
               }
               return acc;
             }, [])}
+            <ZoInputText
+              name={'Doc Number'}
+              title={'Doc Number'}
+              value={formData?.paymentMode}
+              inputFieldProps={{
+                name: 'paymentRefCode',
+                //@ts-ignore
+                value: formData?.paymentRefCode,
+                onChange: (e) =>
+                  e.target.value.length < 15 &&
+                  onUpdateValue('paymentRefCode', e.target.value),
+                type: 'text',
+              }}
+              placeholder="Enter"
+              required={true}
+              onFocus={() => {}}
+              onBlur={() => {}}
+              endAdornment={
+                <span
+                  className="text-button primary-font-semibold"
+                  onClick={() => generateDocNumber?.()}
+                >
+                  Generate
+                </span>
+              }
+              customZoInputContainerStyle={{
+                width: '48%',
+              }}
+            />
+            <ZoInputTextArea
+              title="Narration"
+              value={formData?.narration}
+              maxRows={2}
+              onChange={(e) => {
+                const value = e.target.value.replace(/[^a-zA-Z0-9\s]/g, '');
+                onUpdateValue('narration', value);
+              }}
+              inputFieldProps={{
+                value: formData?.narration,
+                maxLength: 250,
+              }}
+              inputTextAreaStyle={{
+                height: 'auto',
+                minHeight: '60px',
+                overflow: 'scroll',
+              }}
+            />
           </>
         )}
       </div>
