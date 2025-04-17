@@ -235,12 +235,12 @@ export const CampaignScreen: React.FC<{}> = () => {
     );
   };
   
-  const testing=false
+  
 
   return (
     <>
       <div className="campaign-screen">
-        {testing? (
+        {!openCreateCampaign? (
           <>
             <div style={globalStyles.displayFlex}>
               <div className="campaign-screen-graph">
