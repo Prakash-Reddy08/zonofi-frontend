@@ -275,7 +275,6 @@
     "react-native-asset": "^2.0.1",
     "react-native-background-timer": "^2.4.1",
     "react-native-blob-util": "^0.19.9",
-    "react-native-color-matrix-image-filters": "^7.0.1",
     "react-native-communications": "2.2.1",
     "react-native-confirmation-code-field": "^7.3.1",
     "react-native-contacts": "^8.0.4",
