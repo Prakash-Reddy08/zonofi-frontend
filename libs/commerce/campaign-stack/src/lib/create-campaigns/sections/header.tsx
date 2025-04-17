@@ -16,7 +16,6 @@ import { ProductAddDrawer } from '@zonofi/commerce-products-stack';
 import { CustomerAddDrawer } from '@zonofi/commerce-customers-stack';
 import { fileData } from '../hooks/useCustomerUpload';
 
-
 interface CampaignHeaderProps {
   steps?: string[];
   currentStep: string;
@@ -267,32 +266,20 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
                 />
               )}
             </div>
-          ) : actionType === CampaignActionType.CUSTOMER_EDIT ? (
-            <DualButton
-              primary={{
-                text: 'Done',
-                onClick: () => {
-                  onCloseDrawer &&  onCloseDrawer();
-                },
-                disabled: isSaveDisabled,
-                backgroundColor: isSaveDisabled ? '#999' : '#32A7E8',
-                borderRadius: '4px',
-              }}
-            />
           ) : (
-            <DualButton
-              primary={{
-                text: `${'Save'}`,
-                onClick: () => {
-                  onChange('publishNow', false);
-                  onClickPublish(false);
-                  onCloseDrawer && onCloseDrawer();
-                },
-                disabled: isSaveDisabled,
-                backgroundColor: isSaveDisabled ? '#999' : '#32A7E8',
-                borderRadius: '4px',
-              }}
-            />
+            actionType === CampaignActionType.CUSTOMER_EDIT && (
+              <DualButton
+                primary={{
+                  text: 'Done',
+                  onClick: () => {
+                    onCloseDrawer && onCloseDrawer();
+                  },
+                  disabled: isSaveDisabled,
+                  backgroundColor: isSaveDisabled ? '#999' : '#32A7E8',
+                  borderRadius: '4px',
+                }}
+              />
+            )
           )}
         </>
       )}
