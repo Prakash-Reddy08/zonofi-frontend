@@ -1,5 +1,10 @@
 import React from 'react';
-import { ZoDateTimePicker, ZoInputText, ZoSelect } from '@zonofi/zo-components';
+import {
+  ZoButton,
+  ZoDateTimePicker,
+  ZoInputText,
+  ZoSelect,
+} from '@zonofi/zo-components';
 import { ReviewAcceptFormData } from '../interface';
 import { PaymentSummary } from './payment-summary';
 import { getFormattedAmount } from '@zonofi/common';
@@ -16,6 +21,7 @@ interface PaymentDetailsProps {
   viewMode: boolean;
   fieldPaymentModeMapping?: any;
   isImageParsing?: boolean;
+  generateDocNumber?: () => void;
 }
 
 export const PaymentDetails: React.FC<PaymentDetailsProps> = ({
@@ -24,6 +30,7 @@ export const PaymentDetails: React.FC<PaymentDetailsProps> = ({
   viewMode,
   fieldPaymentModeMapping,
   isImageParsing,
+  generateDocNumber,
 }) => {
   return (
     <div className="payment-details">
@@ -153,10 +160,36 @@ export const PaymentDetails: React.FC<PaymentDetailsProps> = ({
                 startAdornment={<span style={{ fontSize: '16px' }}>₹</span>}
               />
             </div>
+            <div className="payment-details-body-section">
+              <ZoInputText
+                name="Doc Number"
+                title="Doc Number"
+                onBlur={() => {}}
+                inputFieldProps={{
+                  onChange: (e: { target: { value: string } }) => {
+                    const value = e.target.value
+                      .replace(/[^a-zA-Z0-9\s]/g, '')
+                      .toUpperCase();
+                    onUpdateValue('paymentRefCode', value);
+                  },
+                  value: formData?.paymentRefCode,
+                }}
+                value={formData?.paymentRefCode}
+                required={true}
+                placeholder="Doc Number"
+              />
+              <ZoButton
+                onClick={() => generateDocNumber?.()}
+                label={'Generate'}
+                size="small"
+                style={{
+                  marginTop: '16px',
+                }}
+              />
+            </div>
             {fieldPaymentModeMapping[
               formData?.paymentMode as PaymentModeEnum
             ]?.reduce((acc, item, index, array) => {
-              console.log('item: ', item);
               if (index % 2 === 0) {
                 acc.push(
                   <div className="payment-details-body-section" key={index}>

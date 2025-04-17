@@ -8,7 +8,9 @@ import {
   getCurrentChannel,
   getPrincipalWorkspaceDetails,
   getUserData,
+  getWorkspace,
   getWorkspaceId,
+  store,
   useAppSelector,
   useConfirmPaymentTransactionMutation,
   useCreatePaymentTransactionMutation,
@@ -92,6 +94,8 @@ export const useReviewAndAcceptPaymentDrawer = ({
   const user = useAppSelector(getUserData);
   const { id: userId, inviteId } = user || {};
   const { customerId, customerDetails } = useGetCurrentChannelData();
+  const workspace = getWorkspace(store.getState());
+  const { spaceName = '' } = workspace || {};
   const [viewMode, setViewMode] = useState(false);
   const [selectedInvoices, setSelectedInvoices] = useState<SelectedInvoices[]>(
     []
@@ -149,8 +153,23 @@ export const useReviewAndAcceptPaymentDrawer = ({
 
   const convertToUTC = (date: string): string => dayjs(date).format();
 
+  const generateDocNumber = () => {
+    const prefix = spaceName.slice(0, 3).toUpperCase();
+    const timestamp = String(Date.now()).slice(0, 10);
+    onUpdateValue('paymentRefCode', `${prefix}${timestamp}`);
+  };
+
   const onUploadPayment = () => {
     let isCreationAllowed = true;
+    if (formData?.paymentRefCode === '') {
+      isCreationAllowed = false;
+      setToastMsg({
+        toast: true,
+        toastType: ToastType.ERROR,
+        msg: 'Please fill the mandatory fields',
+        title: 'Error',
+      });
+    }
     fieldPaymentModeMapping[formData?.paymentMode as PaymentModeEnum]?.map(
       (item, index) => {
         if (
@@ -186,6 +205,7 @@ export const useReviewAndAcceptPaymentDrawer = ({
       paymentMode: formData?.paymentMode,
       paymentType: formData?.paymentType,
       doctype: 'PYMNT',
+      paymentRefCode: formData?.paymentRefCode,
       invoices: selectedInvoices?.map((i) => {
         return {
           docNumber: i?.docNumber,
@@ -202,6 +222,15 @@ export const useReviewAndAcceptPaymentDrawer = ({
 
   const onConfirmPayment = () => {
     let isConfirmAllowed = true;
+    if (formData?.paymentRefCode === '') {
+      isConfirmAllowed = false;
+      setToastMsg({
+        toast: true,
+        toastType: ToastType.ERROR,
+        msg: 'Doc Number is Mandatory',
+        title: 'Error',
+      });
+    }
     fieldPaymentModeMapping[formData?.paymentMode as PaymentModeEnum]?.map(
       (item, index) => {
         if (
@@ -235,6 +264,7 @@ export const useReviewAndAcceptPaymentDrawer = ({
       currencyCode: 'INR',
       paymentMode: formData?.paymentMode,
       paymentType: formData?.paymentType,
+      paymentRefCode: formData?.paymentRefCode,
       doctype: 'PYMNT',
       invoices: selectedInvoices?.map((i) => {
         return {
@@ -309,31 +339,16 @@ export const useReviewAndAcceptPaymentDrawer = ({
   const fieldPaymentModeMapping = useMemo(
     () => ({
       [PaymentModeEnum.CASH]: [
-        {
-          fieldName: 'Doc Number',
-          fieldKey: 'paymentRefCode',
-          mandatory: true,
-        },
         // { fieldName: 'Reference Number', fieldKey: 'bankReference' },
         { fieldName: 'Narration', fieldKey: 'narration', mandatory: false },
       ],
       [PaymentModeEnum.UPI]: [
-        {
-          fieldName: 'Doc Number',
-          fieldKey: 'paymentRefCode',
-          mandatory: true,
-        },
         { fieldName: 'UPI ID', fieldKey: 'upiId', mandatory: false },
         { fieldName: 'UTR No', fieldKey: 'bankReference', mandatory: true },
         // { fieldName: 'Reference Number', fieldKey: 'referenceTransactionNumber' },
         { fieldName: 'Narration', fieldKey: 'narration', mandatory: false },
       ],
       BNTR: [
-        {
-          fieldName: 'Doc Number',
-          fieldKey: 'paymentRefCode',
-          mandatory: true,
-        },
         // { fieldName: 'Reference Number', fieldKey: 'paymentRefCode' },
         { fieldName: 'UTR No', fieldKey: 'bankReference', mandatory: false },
         { fieldName: 'Bank Name', fieldKey: 'bankName', mandatory: true },
@@ -364,11 +379,6 @@ export const useReviewAndAcceptPaymentDrawer = ({
       // ],
       [PaymentModeEnum.CREDIT_CARD]: [
         {
-          fieldName: 'Doc Number',
-          fieldKey: 'paymentRefCode',
-          mandatory: true,
-        },
-        {
           fieldName: 'Credit/Debit Card Number',
           fieldKey: 'cardNumber',
           mandatory: true,
@@ -386,11 +396,6 @@ export const useReviewAndAcceptPaymentDrawer = ({
       ],
       CHQ: [
         {
-          fieldName: 'Doc Number',
-          fieldKey: 'paymentRefCode',
-          mandatory: true,
-        },
-        {
           fieldName: 'Cheque Number',
           fieldKey: 'instrumentNumber',
           mandatory: true,
@@ -405,11 +410,6 @@ export const useReviewAndAcceptPaymentDrawer = ({
         { fieldName: 'Narration', fieldKey: 'narration', mandatory: false },
       ],
       DD: [
-        {
-          fieldName: 'Doc Number',
-          fieldKey: 'paymentRefCode',
-          mandatory: true,
-        },
         // { fieldName: 'Reference Number', fieldKey: 'paymentRefCode' },
         {
           fieldName: 'Demand Draft Number',
@@ -775,5 +775,6 @@ export const useReviewAndAcceptPaymentDrawer = ({
     files,
     toastMsg,
     setToastMsg,
+    generateDocNumber,
   };
 };
