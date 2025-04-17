@@ -249,6 +249,7 @@ import ParseImage from './parse_image.svg';
 import SureDeletion from './sure_deletion.svg';
 import InvoicesBlack from './invoices_black.svg';
 import Logo from './logo.svg';
+import UpiIcon from './upi-icon.svg';
 
 export const SVGS = {
   InvoicesBlack,
@@ -258,6 +259,7 @@ export const SVGS = {
   ImageFrame,
   UploadFile,
   CrashError,
+  UpiIcon,
   BankIcon,
   CFAsBlack,
   AddBlackBackground,

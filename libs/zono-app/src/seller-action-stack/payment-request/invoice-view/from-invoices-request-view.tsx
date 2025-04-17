@@ -50,6 +50,8 @@ export const FromInvoicesRequestView: React.FC<FromInvoicesRequestViewProps> = (
             globalStyles.pL10,
             { color: colors['lightTheme'].textSecondaryGRey },
           ]}
+          hideVerticalSpace
+          needBottomSpace
         />
       </View>
 
@@ -57,9 +59,7 @@ export const FromInvoicesRequestView: React.FC<FromInvoicesRequestViewProps> = (
         <Text
           style={[
             globalStyles.ttHovesRegular12,
-            {
-              color: colors['lightTheme'].darkGrey,
-            },
+            { color: colors['lightTheme'].darkGrey },
           ]}
         >
           {Strings.SELECT_BELOW_PENDING_INVOICES}

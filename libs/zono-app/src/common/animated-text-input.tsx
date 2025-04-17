@@ -9,6 +9,7 @@ import {
   ColorValue,
   TextStyle,
   DimensionValue,
+  TextInput,
 } from 'react-native';
 import Animated, {
   Easing,
@@ -87,7 +88,7 @@ export const AnimatedTextInput = forwardRef(
       setInputText,
       errorTextStyle = [],
       multiline = false,
-      labelText,
+      labelText = globalStyles.ttHovesMedium16.fontFamily,
       bordercolor,
       textInputheight,
       labeltextColor,
@@ -173,7 +174,7 @@ export const AnimatedTextInput = forwardRef(
           fontFamily:
             animatedShared.value === 0
               ? globalStyles.ttHovesRegular16.fontFamily
-              : labelText || globalStyles.ttHovesBold10.fontFamily,
+              : labelText,
         };
       }),
     };
@@ -216,7 +217,7 @@ export const AnimatedTextInput = forwardRef(
           ]}
         >
           {isLeftIcon && leftIcon}
-          {prefix && (!checkFocus || textRef?.current?.isFocused()) && (
+          {prefix && (
             <Text
               style={
                 prefixTextStyle || [
@@ -229,7 +230,7 @@ export const AnimatedTextInput = forwardRef(
               {prefix}
             </Text>
           )}
-          <RNTextInput
+          <TextInput
             ref={textRef}
             onSubmitEditing={onSubmitEditing}
             value={text}
@@ -258,7 +259,7 @@ export const AnimatedTextInput = forwardRef(
             cursorColor={colors['lightTheme'].textPrimary}
             multiline={multiline}
             autoFocus={autofocus}
-            placeholder={isFocused ? placeholder : ''}
+            placeholder={isFocused ? ` ${placeholder}` : ''}
             placeholderTextColor={placeholderTextColor}
             allowFontScaling={false}
           />
@@ -317,7 +318,7 @@ export const AnimatedTextInput = forwardRef(
               });
             }}
           >
-            {label}
+            {` ${label} `}
           </Animated.Text>
         </Pressable>
       </View>
