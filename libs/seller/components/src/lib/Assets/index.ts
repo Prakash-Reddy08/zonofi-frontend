@@ -217,6 +217,8 @@ import CompanyLogo from './svgs/firm-company.svg';
 import Approval from './svgs/success-tick-new.svg';
 import ContactProfile from './svgs/contact-profile.svg';
 import CopyClipBoard from './svgs/copy-clipboard.svg';
+import Contact from './svgs/contact.svg';
+import GSTDoc from './svgs/gst-doc.svg';
 export const PNGS = {
   BroadCast: BroadCast,
   ChatImage: ChatImage,
@@ -435,4 +437,6 @@ export const SVGS = {
   Approval,
   ContactProfile,
   CopyClipBoard,
+  Contact,
+  GSTDoc,
 };

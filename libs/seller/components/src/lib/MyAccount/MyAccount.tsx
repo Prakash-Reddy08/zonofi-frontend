@@ -37,6 +37,8 @@ import CompanyDetails from './components/company-details';
 import { CompanyEditModal } from './components/company-edit-modal';
 import { ContactDetails } from './components/contact-details';
 import { ContactEditModal } from './components/contact-edit-modal';
+import { OtherDetailsEditModal } from './components/other-details-edit-modal';
+import { OtherDetails } from './components/other-details';
 
 export const MyAccount: React.FC = () => {
   const workspaceData = useAppSelector(getWorkspace);
@@ -390,6 +392,7 @@ export const MyAccount: React.FC = () => {
     onCloseModal,
     openCompanyEdit,
     openContactEdit,
+    openOtherDetailsEdit,
   } = useMyAccount();
   return (
     <div className="myAccountSection">
@@ -491,7 +494,7 @@ export const MyAccount: React.FC = () => {
             />
           </div>
           <div className="otherDetails_sec">
-            <TimeZoneAndHierarchyDetails
+            {/* <TimeZoneAndHierarchyDetails
               workspaceData={workspaceData}
               setEffects={setEffects}
               setDetails={setDetails}
@@ -500,6 +503,11 @@ export const MyAccount: React.FC = () => {
               setShowState={setShowState}
               setIsSaveActive={setIsSaveActive}
               screenWidth={screenWidth}
+            /> */}
+            <OtherDetails
+              onEdit={openOtherDetailsEdit}
+              timeZone={details.timeZone}
+              currency={details.currency}
             />
           </div>
 
@@ -534,6 +542,14 @@ export const MyAccount: React.FC = () => {
             isOpen={true}
             onClose={onCloseModal}
             onSave={onCloseModal}
+          />
+        ) : modalState.modalType === 'OtherEdit' ? (
+          <OtherDetailsEditModal
+            isOpen={true}
+            onClose={onCloseModal}
+            onSave={onCloseModal}
+            setDetails={setDetails}
+            details={details}
           />
         ) : null)}
     </div>
