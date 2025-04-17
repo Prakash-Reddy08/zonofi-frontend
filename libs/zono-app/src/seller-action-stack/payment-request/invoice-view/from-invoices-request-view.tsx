@@ -1,11 +1,9 @@
-import React, { useEffect } from 'react';
+import React from 'react';
 import { View } from 'react-native';
 import moment from 'moment';
 import { PaymentInvoiceView } from './payment-invoice-view';
 import {
-  dispatch,
   getAllSelectedItems,
-  updateAllSelectedItem,
   useAppSelector,
   Invoice,
 } from '@zonofi/seller-rtk-store';
@@ -22,11 +20,6 @@ export const FromInvoicesRequestView: React.FC<FromInvoicesRequestViewProps> = (
   props
 ) => {
   const { handleContinuePress } = props;
-  useEffect(() => {
-    return () => {
-      dispatch(updateAllSelectedItem({}));
-    };
-  }, []);
 
   const [dateRange, setDateRange] = React.useState<{
     startDate: string;
