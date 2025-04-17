@@ -20,7 +20,8 @@ import { getMessaging } from '@firebase/messaging';
 import './animations/animations.css';
 import './fonts.css';
 import './app.scss';
-import usertour from 'usertour.js';
+//@ts-ignore
+import { UserTour, SDKSettingsMode} from '@usertour/sdk'
 
 const rem = 1;
 EStyleSheet.build({
@@ -44,20 +45,32 @@ const InnerApp: React.FC = () => {
   const isAuthenticated = useAppSelector(getIsAuthenticated);
 
   useEffect(() => {
-    if (process.env.NX_APP_ENV === 'QA' && USER_ID && USER_ID.length > 0) {
-      usertour.init(process.env.NX_USERTOUR_ENV_TOKEN_QA);
-      console.log('triggered');
-      console.log(
-        'USER_ID, NX_ENV, token : ',
-        USER_ID,
-        process.env.NX_APP_ENV,
-        process.env.NX_USERTOUR_ENV_TOKEN_QA
-      );
-      // usertour.init(process.env.NX_USERTOUR_ENV_TOKEN_QA);
-      if (isAuthenticated) {
-        usertour.identify(USER_ID);
+
+    const init_ = async ()  => {
+      if (process.env.NX_APP_ENV === 'QA' && USER_ID && USER_ID.length > 0) {
+        const usertourAppInstance = new UserTour();
+        await usertourAppInstance.init({
+          token: process.env.NX_USERTOUR_ENV_TOKEN_QA,
+          mode: SDKSettingsMode.NORMAL,
+        });
+  
+        console.log('triggered');
+        console.log(
+          'USER_ID, NX_ENV, token : ',
+          USER_ID,
+          process.env.NX_APP_ENV,
+          process.env.NX_USERTOUR_ENV_TOKEN_QA
+        );
+        // usertour.init(process.env.NX_USERTOUR_ENV_TOKEN_QA);
+        if (isAuthenticated) {
+          await usertourAppInstance.identify(USER_ID);
+        }
+        const checklist = usertourAppInstance.checklists[0]
+        console.log('checklist', checklist)
       }
     }
+    init_()
+ 
   }, [USER_ID]);
 
   return (

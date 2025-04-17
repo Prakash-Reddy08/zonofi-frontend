@@ -2,6 +2,12 @@
   "name": "zonofi",
   "version": "0.0.88",
   "license": "MIT",
+  "workspaces": [
+    "../usertour/apps/*",
+    "../usertour/packages/components/*",
+    "../usertour/packages/shared/*",
+    "../usertour/packages/radix/*"
+  ],
   "scripts": {
     "start": "nx serve",
     "build": "nx build",
@@ -156,6 +162,7 @@
     "@emoji-mart/react": "^1.1.1",
     "@emotion/react": "^11.11.4",
     "@emotion/styled": "^11.11.5",
+    "@eslint-community/regexpp": "4.11.1",
     "@firebase/app": "^0.10.7",
     "@firebase/messaging": "^0.12.10",
     "@gorhom/bottom-sheet": "^4",
@@ -430,6 +437,7 @@
     "@types/xml2js": "^0.4.14",
     "@typescript-eslint/eslint-plugin": "6.21.0",
     "@typescript-eslint/parser": "6.21.0",
+    "@usertour/sdk": "*",
     "babel-jest": "29.4.3",
     "babel-loader": "^9.1.0",
     "babel-plugin-module-resolver": "^4.1.0",
