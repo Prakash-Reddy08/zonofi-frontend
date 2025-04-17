@@ -119,7 +119,7 @@ export const ReviewProductScreen: React.FC<
       >
         {`${getMetricValue(allSelectedProductIds.length)} / ${getMetricValue(
           productVariantsData.length
-        )} ${Strings.PRODUCT_SELECTED}`}
+        )} ${Strings.PRODUCTS_SELECTED}`}
       </Text>
 
       <KeyboardAwareScrollView
