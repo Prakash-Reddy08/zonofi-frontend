@@ -36,6 +36,7 @@ import { MyPlanCreditsData } from './myPlanCreditsData';
 import CompanyDetails from './components/company-details';
 import { CompanyEditModal } from './components/company-edit-modal';
 import { ContactDetails } from './components/contact-details';
+import { ContactEditModal } from './components/contact-edit-modal';
 
 export const MyAccount: React.FC = () => {
   const workspaceData = useAppSelector(getWorkspace);
@@ -109,8 +110,9 @@ export const MyAccount: React.FC = () => {
   });
   const [userDetails, setUserDetails] = useState({
     username: userData?.firstName,
-    emailId: '',
+    emailId: userData?.email,
     contentType: '',
+    phone: userData?.mobile,
   });
 
   const validateEmail = (email) => {
@@ -387,6 +389,7 @@ export const MyAccount: React.FC = () => {
     setModalState,
     onCloseModal,
     openCompanyEdit,
+    openContactEdit,
   } = useMyAccount();
   return (
     <div className="myAccountSection">
@@ -456,13 +459,13 @@ export const MyAccount: React.FC = () => {
               screenWidth={screenWidth}
             /> */}
             <CompanyDetails
-              companyName="Agri Tech Pvt Ltd."
-              tradeName="Agri Tech"
-              gstin="36UIZFA1048Z5Z6"
-              validTill="01/12/2026"
-              address="5th floor, Cross Street 1, Whitefields, Hitech City, Hyderabad, Telangana - 500081"
-              email="tonystark@agritech.com"
-              referenceCode="ATP00382"
+              companyName={firmDetails?.firmName}
+              tradeName={firmDetails?.spaceName}
+              gstin={firmDetails?.gstin}
+              validTill={'01/12/2026'}
+              address={firmDetails?.physicalAddress?.formatted}
+              email={firmDetails?.firmEmail}
+              referenceCode={firmDetails?.companyRefCode || '-'}
               onEdit={openCompanyEdit}
             />
           </div>
@@ -477,11 +480,14 @@ export const MyAccount: React.FC = () => {
               screenWidth={screenWidth}
             /> */}
             <ContactDetails
-              name="Ranadheer Singh"
-              phoneNumber="+91 98734 62120"
-              email="tonystark@mail.com"
+              name={userDetails?.username}
+              phoneNumber={`+${userData?.mobile.slice(
+                1,
+                userData?.mobile.length - 10
+              )} ${userData?.mobile.slice(3)}`}
+              email={userDetails?.emailId}
               isVerified={true}
-              onEdit={() => console.log('Edit button clicked')}
+              onEdit={openContactEdit}
             />
           </div>
           <div className="otherDetails_sec">
@@ -516,6 +522,18 @@ export const MyAccount: React.FC = () => {
             isGstinDisabled={isGstinDisabled}
             isOpen={true}
             onClose={onCloseModal}
+          />
+        ) : modalState.modalType === 'ContactEdit' ? (
+          <ContactEditModal
+            setIsSaveActive={setIsSaveActive}
+            userDetails={userDetails}
+            setUserDetails={setUserDetails}
+            setModal={setModal}
+            addressErrorMsg={addressErrorMsg}
+            setAddressErrorMsg={setAddressErrorMsg}
+            isOpen={true}
+            onClose={onCloseModal}
+            onSave={onCloseModal}
           />
         ) : null)}
     </div>
