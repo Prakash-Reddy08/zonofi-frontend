@@ -23,7 +23,7 @@ export enum PaymentModeMappingEnum {
   UPI = 'Unified Payments Interface (UPI)',
   WALLET = 'Digital Wallet',
   NET_BANKING = 'Internet Banking',
-  CREDIT_CARD = 'Credit Card',
+  CREDIT_CARD = 'Credit Card/Debit Card',
   CN = 'Credit Note',
 }
 
@@ -1465,6 +1465,8 @@ export interface CreatePaymentTransactionRequest {
   bankReference?: string;
   bankCode?: string;
   upiId?: string;
+  cardType?: string;
+  cardNumber?: string;
   paymentTransactionId?: string;
   isConfirmed?: boolean;
   instrumentNumber?: string;
@@ -1545,6 +1547,13 @@ export interface ConfirmPaymentTransactionRequest {
   paymentType: string;
   doctype: string;
   paymentRefCode: string;
+  instrumentNumber?: string;
+  bankName?: string;
+  bankAccountNumber?: string;
+  bankReference?: string;
+  cardType?: string;
+  paymentProvider?: string;
+  cardNumber?: string;
   narration: string;
   invoices: {
     docNumber: string;
