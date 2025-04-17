@@ -86,6 +86,7 @@ interface routesType {
   method?: (principalName: string) => string;
 }
 export const ALL_ROUTES: any = {
+  BASE_ROUTE: { path: '/checklist-demo', permissions: [] },
   HOME_PAGE: { path: '/admin/home', permissions: [] },
   SUPPORT_HOME_PAGE: { path: '/support/home', permissions: [] },
   SUPPORT_CUSTOMERS_LIST: { path: '/support/customers', permissions: [] },

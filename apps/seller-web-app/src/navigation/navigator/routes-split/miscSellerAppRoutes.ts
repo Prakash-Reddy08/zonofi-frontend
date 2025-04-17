@@ -1,9 +1,14 @@
-import { ALL_ROUTES, CFA_ROUTES, PRINCIPAL_COMMERCE_APP_ROUTES } from '@zonofi/shared';
+import {
+  ALL_ROUTES,
+  CFA_ROUTES,
+  PRINCIPAL_COMMERCE_APP_ROUTES,
+} from '@zonofi/shared';
 import {
   HomeLayout,
   PrincipalSelectionLayout,
   ReportsLayout,
   AppsSubscriptionLayout,
+  ChecklistComponentTest,
 } from '../../../screens';
 
 const miscSellerAppRoutes = [
@@ -16,6 +21,11 @@ const miscSellerAppRoutes = [
     value: ALL_ROUTES.HOME_PAGE.path,
     element: HomeLayout,
     permissions: ALL_ROUTES.HOME_PAGE.permissions,
+  },
+  {
+    value: ALL_ROUTES.BASE_ROUTE.path,
+    element: ChecklistComponentTest,
+    permissions: ALL_ROUTES.BASE_ROUTE.permissions,
   },
   // {
   //   value: PRINCIPAL_COMMERCE_APP_ROUTES.REPORTS_LIST,
