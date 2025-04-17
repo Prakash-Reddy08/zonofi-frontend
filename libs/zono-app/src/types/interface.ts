@@ -1,4 +1,4 @@
-import { StyleProp, TextStyle } from 'react-native';
+import { StyleProp, TextStyle, ViewStyle } from 'react-native';
 import { SharedValue } from 'react-native-reanimated';
 import {
   BooleanFilterKeys,
@@ -98,6 +98,7 @@ export interface MoreOptionToolTipItem {
   text: string;
   extraText?: string;
   extraTextStyle?: StyleProp<TextStyle>;
+  viewStyle?: StyleProp<ViewStyle>;
   eventType?: TrackEventType;
   onPress: () => void;
 }

@@ -149,6 +149,7 @@ import WhatsAppDisableIcon from './svgs/WhatsApp_disabled.svg';
 import InviteIcon from './svgs/Invite.svg';
 import ReInviteIcon from './svgs/Re_Invite.svg';
 import InviteSentIcon from './svgs/Clock.svg';
+import ClockBlackIcon from './svgs/clock-black.svg';
 
 import ArrowRight from './svgs/arrow-right.svg';
 import ArrowLeft from './svgs/arrow-left.svg';
@@ -199,6 +200,7 @@ import NoSearchResults from './svgs/NoSearchResults.svg';
 import AssignTeamMember from './svgs/assign-team-member.svg';
 import { ReactComponent as AssignTeamMember_ } from './svgs/assign-team-member.svg';
 import InfoIcon from './svgs/info-icon.svg';
+import InfoGrey from './svgs/info-grey.svg';
 import { ReactComponent as KebabMenuIcon2 } from './svgs/Kebab-menu-icon.svg';
 import kebabMenuBlueIcon from './svgs/kebabMenuBlueIcon.svg';
 import InvoiceIcon from './svgs/invoices-icon.svg';
@@ -431,11 +433,13 @@ import CheckWhiteIcon from './svgs/check_white.svg';
 import MinusIconBlack from './svgs/minus-icon-black-new.svg';
 import UploadBlueIcon from './svgs/upload-file-blue.svg';
 import AddIcon from './svgs/add-icon.svg';
+import AddBlueIcon from './svgs/add-blue.svg';
 import { ReactComponent as ReplyComp } from './svgs/Reply.svg';
 import { ReactComponent as ListViewComp } from './svgs/list_view.svg';
 import { ReactComponent as DragHandleComp } from './svgs/drag-handle.svg';
 import SignUpBg from './pngs/sign-up-bg.png';
 import UploadOrder from './pngs/upload-order.png';
+import InfoBlue3d from './pngs/info-blue-3d.png';
 import UploadFileBlack from './svgs/upload-file-black.svg';
 import RefreshIcon from './svgs/Refresh.svg';
 import PaperPinBlack from './svgs/paper-pin-black.svg';
@@ -446,6 +450,7 @@ import FreeImage from './pngs/free_image.png';
 import UploadWhiteIcon from './svgs/upload-file-white.svg';
 import ParseFileIcon from './svgs/parse-file.svg';
 import ImageIcon from './svgs/image-icon.svg';
+import ReminderIcon from './svgs/reminder-icon.svg';
 import FreeBadgeLottie from './lotties/free_badge_lottie.json';
 import OfferDiscountLottie from './lotties/offer_discount_lottie.json';
 
@@ -475,6 +480,7 @@ export const SHARED_PNGS = {
   CampaignDefaultTemplateVideoDefault,
   SignUpBg,
   UploadOrder,
+  InfoBlue3d,
   DiscountIconNew,
   FreeImage,
 };
@@ -755,6 +761,7 @@ export const SHARED_SVGS = {
   InviteIcon,
   ReInviteIcon,
   InviteSentIcon,
+  ClockBlackIcon,
   WhatsAppDisableIcon,
   ArrowRight,
   ArrowLeft,
@@ -774,6 +781,7 @@ export const SHARED_SVGS = {
   AssignTeamMemberIcon: AssignTeamMember,
   AssignTeamMember_: AssignTeamMember_,
   InfoIcon,
+  InfoGrey,
   KebabMenuIcon2,
   kebabMenuBlueIcon,
   AcceptTick,
@@ -889,6 +897,8 @@ export const SHARED_SVGS = {
   MinusIconBlack,
   UploadBlueIcon,
   AddIcon,
+  AddBlueIcon,
+  ReminderIcon,
   languageIcon,
   UploadFileBlack,
   RefreshIcon,

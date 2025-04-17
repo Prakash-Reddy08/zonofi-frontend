@@ -20,7 +20,6 @@ interface PaymentInvoiceViewProps {
   paddingTop?: number;
   screen?: string;
   onTotalInvoicesUpdate?: (totalInvoices: number) => void;
-  requiredThirdSection?: React.ReactNode;
   shimmerWidth?: number;
   shimmerHeight?: number;
   filterPending?: boolean;
@@ -32,7 +31,6 @@ export const PaymentInvoiceView: React.FC<PaymentInvoiceViewProps> = ({
   dateRange,
   screen = '',
   onTotalInvoicesUpdate = () => {},
-  requiredThirdSection,
   shimmerWidth,
   shimmerHeight,
   filterPending,
@@ -65,10 +63,9 @@ export const PaymentInvoiceView: React.FC<PaymentInvoiceViewProps> = ({
             onPaymentInvoicePress={(item: Invoice) => {
               dispatch(updateAllSelectedItem(item));
             }}
-            requiredThirdSection={requiredThirdSection}
           />
         ),
-    [requiredThirdSection, screen]
+    [screen]
   );
 
   return (

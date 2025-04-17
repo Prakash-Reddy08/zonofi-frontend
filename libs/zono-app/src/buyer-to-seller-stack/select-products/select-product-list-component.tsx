@@ -214,7 +214,7 @@ export const SelectProductListComponent: React.FC<
             : (productsResponse.data?.total ?? 0) > 9
             ? productsResponse.data?.total ?? 0
             : `0${productsResponse.data?.total ?? 0}`
-        } ${upperCase(Strings.PRODUCT_SELECTED)}`}
+        } ${upperCase(Strings.PRODUCTS_SELECTED)}`}
       </Text>
 
       {pageNo === 1 && config.loading ? (

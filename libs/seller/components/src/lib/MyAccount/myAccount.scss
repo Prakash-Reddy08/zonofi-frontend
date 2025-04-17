@@ -1,0 +1,72 @@
+.myAccountSection {
+  padding: 0;
+  width: 98.6%;
+  margin: 10px 0 0 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+
+  .cards-container {
+    display: flex;
+    flex-direction: row;
+    gap: 12px;
+    flex: 1;
+    overflow-y: auto;
+    margin-bottom: 10px;
+  }
+
+  .horizontal-line {
+    width: 100%;
+    height: 1px;
+    background-color: #d9d9d9;
+  }
+
+  .cardstyle_sec {
+    width: 50%;
+    height: 99%;
+    position: relative;
+    max-width: 110vw;
+    max-height: 89.5vh;
+    display: flex;
+    flex-direction: column;
+
+    .companyDetails_sec {
+      padding: 20px;
+      margin: 0 0 20px;
+      background-color: #fff;
+      border-radius: 8px;
+      box-sizing: border-box;
+      border-top: 76px solid #e5f9b3;
+      position: relative;
+
+      .company-profile {
+        position: absolute;
+        top: -50px;
+      }
+      .company-details-container {
+        padding-top: 80px;
+      }
+    }
+
+    .contactDetails_sec {
+      padding: 20px;
+      margin: 0 0 20px;
+      background-color: #fff;
+      border-radius: 8px;
+      box-sizing: border-box;
+    }
+
+    .otherDetails_sec {
+      padding: 20px;
+      margin: 0 0 0px;
+      background-color: #fff;
+      border-radius: 8px;
+      box-sizing: border-box;
+    }
+  }
+
+  .myPlanCredit_sec {
+    width: 50%;
+
+  }
+}

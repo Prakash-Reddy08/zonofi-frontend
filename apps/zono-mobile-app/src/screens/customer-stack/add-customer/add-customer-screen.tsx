@@ -38,14 +38,14 @@ export const AddCustomerScreen: React.FC<
         key: 'firmName',
         label: `${Strings.FIRM_NAME} *`,
         keyboardType: InputKeyboardType.TEXT,
-        validationRules: [valueRequired, nameLenValidation],
+        validationRules: [nameLenValidation],
         placeholder: Strings.ENTER_FIRM_NAME,
       },
       {
         key: 'contactName',
         label: `${Strings.CUSTOMER_NAME} *`,
         keyboardType: InputKeyboardType.TEXT,
-        validationRules: [valueRequired, nameLenValidation],
+        validationRules: [nameLenValidation],
         placeholder: Strings.ENTER_CUSTOMER_NAME,
       },
       {
@@ -53,7 +53,7 @@ export const AddCustomerScreen: React.FC<
         label: `${Strings.MOBILE_NUM} *`,
         keyboardType: InputKeyboardType.PHONE,
         prefix: '+91',
-        validationRules: [valueRequired, mobileNumberValidate],
+        validationRules: [mobileNumberValidate],
         maxLength: 10,
         placeholder: Strings.ENTER_MOBILE_NUMBER,
       },
@@ -61,7 +61,6 @@ export const AddCustomerScreen: React.FC<
         key: 'customerCode',
         label: `${Strings.CUSTOMER_CODE} *`,
         keyboardType: InputKeyboardType.TEXT,
-        validationRules: [valueRequired],
         placeholder: Strings.ENTER_CUSTOMER_CODE,
       },
     ],
@@ -86,6 +85,7 @@ export const AddCustomerScreen: React.FC<
         headerText={Strings.CUSTOMER_ADD}
         onCrossPress={onGoBack}
         subHeaderText={subHeaderText}
+        truncateText={false}
       />
 
       <View style={[globalStyles.flex1, globalStyles.p16]}>
@@ -114,7 +114,7 @@ export const AddCustomerScreen: React.FC<
               key={item.key}
               ref={inputRef}
               value={newCustomerInfo[item.key as keyof typeof newCustomerInfo]}
-              label={` ${item.label} `}
+              label={`${item.label}`}
               onChangeText={(text) => {
                 onChangeText(text, item.key);
               }}
@@ -131,6 +131,7 @@ export const AddCustomerScreen: React.FC<
                 globalStyles.width100,
                 globalStyles.alignSelfCenter,
                 globalStyles.height55,
+                globalStyles.pV0,
                 index !== inputs.length - 1 && globalStyles.mB24,
               ]}
               keyboardType={item.keyboardType}

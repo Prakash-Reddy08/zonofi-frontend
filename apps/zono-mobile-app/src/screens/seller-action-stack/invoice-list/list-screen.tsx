@@ -115,7 +115,7 @@ export const ListScreen: FC<SellerActionStackNavProps<'ListScreen'>> = ({
           {`${allSelectedItems.length}/${totalItems} ${
             type === Strings.INVOICE
               ? Strings.INVOICE_SELECTED
-              : Strings.PRODUCT_SELECTED
+              : Strings.PRODUCTS_SELECTED
           }`}
         </Text>
       </View>
