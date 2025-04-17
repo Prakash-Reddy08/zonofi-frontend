@@ -37,6 +37,7 @@ export const ContactDetails: React.FC<ContactDetailsProps> = ({
     <div className="contact-details-card">
       <div className="contact-details-header">
         <div className="contact-details-title primary-font-regular">
+          <img src={SVGS.Contact} alt="" />
           Contact Details
         </div>
         <ZoButton
