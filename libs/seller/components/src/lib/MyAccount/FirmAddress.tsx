@@ -80,7 +80,7 @@ export const FirmAddress: React.FC<FirmAddressProps> = ({
 
   return (
     <View>
-      <Text
+      {/* <Text
         style={{
           fontSize: 20,
           color: theme.enableEdit ? theme.input.label : '#808285',
@@ -89,7 +89,7 @@ export const FirmAddress: React.FC<FirmAddressProps> = ({
         }}
       >
         {FirmDetailsConstants.ADDRESS_DETAILS}
-      </Text>
+      </Text> */}
       {/* <View style={styles.container2}> */}
       <View
         style={{
@@ -97,10 +97,14 @@ export const FirmAddress: React.FC<FirmAddressProps> = ({
           width: '100%',
           flexWrap: 'wrap',
           marginBottom: 20,
+          paddingTop: 20,
+          borderStyle: 'solid',
+          borderTopWidth: 1,
+          borderTopColor: '#d9d9d9',
           gap: 16,
         }}
       >
-        <View style={{ flexDirection: 'column', width: '50%', maxWidth: 400 }}>
+        <View style={{ flexDirection: 'column', width: '99.4%' }}>
           {/* <FloatingTextInput
             containerStyle={[
               styles.inputContainerStyle,
@@ -164,7 +168,7 @@ export const FirmAddress: React.FC<FirmAddressProps> = ({
             isShow={addressErrorMsg?.address.isShow}
           />
         </View>
-        <View style={{ flexDirection: 'column', width: '50%', maxWidth: 400 }}>
+        <View style={{ flexDirection: 'column', width: '48.4%', maxWidth: 400 }}>
           {/* <FloatingTextInput
             maxLength={6}
             containerStyle={[
@@ -241,7 +245,7 @@ export const FirmAddress: React.FC<FirmAddressProps> = ({
             isShow={addressErrorMsg?.pincode.isShow}
           />
         </View>
-        <View style={{ flexDirection: 'column', width: '50%', maxWidth: 400 }}>
+        <View style={{ flexDirection: 'column', width: '48.4%', maxWidth: 400 }}>
           {/* <FloatingTextInput
             containerStyle={[
               styles.inputContainerStyle,
@@ -322,7 +326,7 @@ export const FirmAddress: React.FC<FirmAddressProps> = ({
           }}
         >
           <View
-            style={{ flexDirection: 'column', width: '50%', maxWidth: 400 }}
+            style={{ flexDirection: 'column', width: '48.4%', maxWidth: 400 }}
           >
             <ZoSelect
               title="State"
@@ -359,7 +363,7 @@ export const FirmAddress: React.FC<FirmAddressProps> = ({
             />
           </View>
           <View
-            style={{ flexDirection: 'column', width: '50%', maxWidth: 400 }}
+            style={{ flexDirection: 'column', width: '48.4%', maxWidth: 400 }}
           >
             {/* <FloatingTextInput
             containerStyle={[

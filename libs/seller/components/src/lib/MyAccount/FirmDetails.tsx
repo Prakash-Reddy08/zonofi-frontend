@@ -61,7 +61,7 @@ export const FirmDetails: React.FC<FirmDetailsProps> = ({
           }}
         >
           <View
-            style={{ flexDirection: 'column', width: '50%', maxWidth: 400 }}
+            style={{ flexDirection: 'column', width: '48.4%', maxWidth: 400 }}
           >
             {/* <FloatingTextInput
               containerStyle={[
@@ -147,7 +147,7 @@ export const FirmDetails: React.FC<FirmDetailsProps> = ({
           </View>
 
           <View
-            style={{ flexDirection: 'column', width: '50%', maxWidth: 400 }}
+            style={{ flexDirection: 'column', width: '48.4%', maxWidth: 400 }}
           >
             {/* <FloatingTextInput
             containerStyle={[
@@ -173,7 +173,7 @@ export const FirmDetails: React.FC<FirmDetailsProps> = ({
           /> */}
             <ZoInputText
               name="spaceName"
-              title="Company Short Name"
+              title="Trade Name"
               value={firmDetails?.spaceName}
               disabled={isDisabled}
               onFocus={() => setIsFocused(true)} // Highlight on focus
@@ -193,7 +193,7 @@ export const FirmDetails: React.FC<FirmDetailsProps> = ({
           <View
             style={{
               flexDirection: 'column',
-              width: '50%',
+              width: '48.4%',
               maxWidth: 400,
             }}
           >
@@ -289,7 +289,7 @@ export const FirmDetails: React.FC<FirmDetailsProps> = ({
               />
             )}
           </View>
-        </View>
+          {/* </View>
         <View
           style={{
             flexDirection: 'row',
@@ -298,7 +298,7 @@ export const FirmDetails: React.FC<FirmDetailsProps> = ({
 
             gap: 16,
           }}
-        >
+        > */}
           {/* <FloatingTextInput
             containerStyle={[
               styles.inputContainerStyle,
@@ -325,7 +325,7 @@ export const FirmDetails: React.FC<FirmDetailsProps> = ({
             }}
           /> */}
           <View
-            style={{ flexDirection: 'column', width: '50%', maxWidth: 400 }}
+            style={{ flexDirection: 'column', width: '48.4%', maxWidth: 400 }}
           >
             <ZoInputText
               name="companyRefCode"
@@ -347,7 +347,7 @@ export const FirmDetails: React.FC<FirmDetailsProps> = ({
             />
           </View>
           <View
-            style={{ flexDirection: 'column', width: '50%', maxWidth: 400 }}
+            style={{ flexDirection: 'column', width: '48.4%', maxWidth: 400 }}
           >
             {/* <FloatingTextInput
               containerStyle={[
@@ -409,7 +409,7 @@ export const FirmDetails: React.FC<FirmDetailsProps> = ({
             />
           </View>
           <View
-            style={{ flexDirection: 'column', width: '50%', maxWidth: 400 }}
+            style={{ flexDirection: 'column', width: '48.4%', maxWidth: 400, display: 'none' }}
           >
             {user.workspaceRoles?.includes('adm') && (
               <>
@@ -440,45 +440,46 @@ export const FirmDetails: React.FC<FirmDetailsProps> = ({
               </>
             )}
           </View>
-        </View>
-        <View
-          style={{
-            flexDirection: 'column',
-            width: '50%',
-            maxWidth: 400,
-            marginBottom: 12,
-          }}
-        >
-          <ZoSelect
-            title="Language"
-            value={firmDetails?.language || ''}
-            onSelectValue={(selected) => {
-              setIsSaveActive(true);
-              setAddressErrorMsg({
-                ...addressErrorMsg,
-                state: { isShow: false, msg: '' },
-              });
-              setFirmDetails({
-                ...firmDetails,
-                language: selected,
-              });
+          <View
+            style={{
+              flexDirection: 'column',
+              width: '48.4%',
+              maxWidth: 400,
+              marginBottom: 12,
             }}
-            disabled={isDisabled}
-            placeholder="Select State"
-            options={['English', 'Hindi']?.map((i) => {
-              return {
-                value: i,
-                label: i,
-              };
-            })} // Assuming stateOptions is an array of options
-            singleSelect={true} // Enabling single select mode
-            showAvatar={false}
-          />
-          <ErrorMessage
-            message={addressErrorMsg?.state.msg}
-            isShow={addressErrorMsg?.state.isShow}
-          />
+          >
+            <ZoSelect
+              title="Language"
+              value={firmDetails?.language || ''}
+              onSelectValue={(selected) => {
+                setIsSaveActive(true);
+                setAddressErrorMsg({
+                  ...addressErrorMsg,
+                  state: { isShow: false, msg: '' },
+                });
+                setFirmDetails({
+                  ...firmDetails,
+                  language: selected,
+                });
+              }}
+              disabled={isDisabled}
+              placeholder="Select State"
+              options={['English', 'Hindi']?.map((i) => {
+                return {
+                  value: i,
+                  label: i,
+                };
+              })} // Assuming stateOptions is an array of options
+              singleSelect={true} // Enabling single select mode
+              showAvatar={false}
+            />
+            <ErrorMessage
+              message={addressErrorMsg?.state.msg}
+              isShow={addressErrorMsg?.state.isShow}
+            />
+          </View>
         </View>
+
       </View>
     </View>
   );
