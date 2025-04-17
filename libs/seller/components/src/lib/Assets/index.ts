@@ -212,6 +212,12 @@ import RightArrowIcon from './svgs/right_arrow.svg';
 import CheckIcon from './svgs/CheckIcon.svg';
 import VisaIcon from './svgs/VisaIcon.svg';
 import WalletIcon from './svgs/WalletIcon.svg';
+import LeftUpIcon from './svgs/Left_up.svg';
+import LeftDownIcon from './svgs/left_down.svg';
+import InfoIcon from './svgs/InfoIcon.svg';
+import TopUpIcon from './svgs/TopUpIcon.svg';
+import RadioCheckBoxIcon from './svgs/RadioCheckbox.svg';
+import RadioCheckedIcon from './svgs/tick_done_check.svg';
 
 import CompanyLogo from './svgs/firm-company.svg';
 import Approval from './svgs/approval.svg';
@@ -431,4 +437,10 @@ export const SVGS = {
   WalletIcon,
   CompanyLogo,
   Approval,
+  LeftUpIcon,
+  LeftDownIcon,
+  InfoIcon,
+  TopUpIcon,
+  RadioCheckBoxIcon,
+  RadioCheckedIcon,
 };
