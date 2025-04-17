@@ -68,7 +68,7 @@ import { custom } from 'zod';
 import {
   ChatActionViewInvoiceDrawer,
   ChatActionSendPaymentRequest,
-  SetPaymentReminderDrawer,
+  PaymentReminderDrawer,
 } from '@zonofi/commerce-common';
 interface searchInvoice {
   workspaceId: string;
@@ -642,7 +642,7 @@ export const InvoicesScreen: React.FC = () => {
                 publishToBotRes={publishToBotRes}
               />
             )}
-            <SetPaymentReminderDrawer
+            <PaymentReminderDrawer
               open={openPaymentReminderDrawer}
               onClose={() => setOpenPaymentReminderDrawer(false)}
             />
