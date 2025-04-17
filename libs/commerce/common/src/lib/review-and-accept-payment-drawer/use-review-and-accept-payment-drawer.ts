@@ -1,6 +1,7 @@
 import {
   PaymentActionMessage,
   PaymentModeEnum,
+  ToastType,
   closeChatActionDrawer,
   dispatch,
   getChatActionDrawer,
@@ -28,6 +29,52 @@ import { isEmpty } from 'lodash';
 import uuid from 'react-native-uuid';
 import axios from 'axios';
 import dayjs from 'dayjs';
+
+const formDataInitialState: ReviewAcceptFormData = {
+  id: '',
+  createdDate: '',
+  updatedDate: '',
+  sellerWorkspaceId: '',
+  buyerWorkspaceId: '',
+  inviteId: '',
+  paymentDate: '',
+  amountPaid: 0,
+  allocatedAmount: 0,
+  currencyCode: '',
+  status: '',
+  files: [],
+  subStatus: '',
+  paymentType: '',
+  paymentMode: PaymentModeEnum.CASH,
+  paymentProvider: '',
+  proofOfPayment: '',
+  approvedBy: '',
+  createdBy: '',
+  paymentRefCode: '',
+  instrumentNumber: '',
+  instrumentDate: '',
+  bankName: '',
+  bankAccountNumber: '',
+  bankReference: '',
+  channel: '',
+  cardNumber: '',
+  cardNetwork: '',
+  cardType: '',
+  bankCode: '',
+  upiId: '',
+  narration: '',
+  source: '',
+  isAllocated: false,
+  teamMemberId: '',
+  paymentInvoiceMap: [],
+  paymentSettleMent: null,
+  teamMemberName: '',
+  statusCode: 0,
+  responseStatus: '',
+  doctype: '',
+  clearingDate: '',
+  url: '',
+};
 
 export const useReviewAndAcceptPaymentDrawer = ({
   onClose,
@@ -59,50 +106,18 @@ export const useReviewAndAcceptPaymentDrawer = ({
   const [isPaymentProofOpen, setIsPaymentProofOpen] = useState<boolean>(false);
   const [files, setFiles] = useState<{ fileName: string; file: File }[]>([]);
   const [deletedFiles, setDeletedFiles] = useState<string[]>([]);
-  const [formData, setFormData] = useState<ReviewAcceptFormData>({
-    id: '',
-    createdDate: '',
-    updatedDate: '',
-    sellerWorkspaceId: '',
-    buyerWorkspaceId: '',
-    inviteId: '',
-    paymentDate: '',
-    amountPaid: 0,
-    allocatedAmount: 0,
-    currencyCode: '',
-    status: '',
-    files: [],
-    subStatus: '',
-    paymentType: '',
-    paymentMode: '',
-    paymentProvider: '',
-    proofOfPayment: '',
-    approvedBy: '',
-    createdBy: '',
-    paymentRefCode: '',
-    instrumentNumber: '',
-    instrumentDate: '',
-    bankName: '',
-    bankAccountNumber: '',
-    bankReference: '',
-    channel: '',
-    cardNumber: '',
-    cardNetwork: '',
-    cardType: '',
-    bankCode: '',
-    upiId: '',
-    narration: '',
-    source: '',
-    isAllocated: false,
-    teamMemberId: '',
-    paymentInvoiceMap: [],
-    paymentSettleMent: null,
-    teamMemberName: '',
-    statusCode: 0,
-    responseStatus: '',
-    doctype: '',
-    clearingDate: '',
-    url: '',
+  const [formData, setFormData] =
+    useState<ReviewAcceptFormData>(formDataInitialState);
+  const [toastMsg, setToastMsg] = useState<{
+    toast: boolean;
+    title: string;
+    msg: string;
+    toastType: ToastType;
+  }>({
+    toast: false,
+    toastType: ToastType.WARNING,
+    title: '',
+    msg: '',
   });
 
   const [getPaymentDetailsAPI, getPaymentDetailsAPIResponse] =
@@ -139,34 +154,49 @@ export const useReviewAndAcceptPaymentDrawer = ({
     fieldPaymentModeMapping[formData?.paymentMode as PaymentModeEnum]?.map(
       (item, index) => {
         if (
-          item?.fieldKey !== 'narration' &&
-          formData?.[item?.fieldKey] === null
+          item?.mandatory &&
+          (formData?.[item?.fieldKey] === null ||
+            formData?.[item?.fieldKey] === '')
         ) {
           isCreationAllowed = false;
+          setToastMsg({
+            toast: true,
+            toastType: ToastType.ERROR,
+            msg: 'Please fill the mandatory fields',
+            title: 'Error',
+          });
         }
       }
     );
+    const dynamicFields = fieldPaymentModeMapping[
+      formData?.paymentMode as PaymentModeEnum
+    ]?.reduce((acc, item) => {
+      acc[item.fieldKey] = formData?.[item.fieldKey];
+      return acc;
+    }, {} as Record<string, any>);
+
+    const payloadObject = {
+      sellerWorkspaceId: workspaceId,
+      buyerWorkspaceId: customerDetails?.invitedWorkspaceId,
+      inviteId: String(customerId),
+      createdBy: userId,
+      paymentDate: convertToUTC(formData?.paymentDate),
+      amountPaid: Number(formData?.amountPaid),
+      currencyCode: 'INR',
+      paymentMode: formData?.paymentMode,
+      paymentType: formData?.paymentType,
+      doctype: 'PYMNT',
+      invoices: selectedInvoices?.map((i) => {
+        return {
+          docNumber: i?.docNumber,
+          referenceInvoiceNumber: i?.referenceInvoiceNumber,
+          doctype: 'PYMNT',
+        };
+      }),
+      ...dynamicFields,
+    };
     if (isCreationAllowed) {
-      createPaymentTransaction({
-        sellerWorkspaceId: workspaceId,
-        buyerWorkspaceId: customerDetails?.invitedWorkspaceId,
-        inviteId: String(customerId),
-        createdBy: userId,
-        paymentDate: convertToUTC(formData?.paymentDate),
-        amountPaid: Number(formData?.amountPaid),
-        currencyCode: 'INR',
-        paymentMode: formData?.paymentMode,
-        paymentType: formData?.paymentType,
-        doctype: 'PYMNT',
-        paymentRefCode: formData?.paymentRefCode,
-        narration: formData?.narration,
-        invoices: selectedInvoices?.map((i) => {
-          return {
-            docNumber: i?.docNumber,
-            referenceInvoiceNumber: i?.referenceInvoiceNumber,
-          };
-        }),
-      });
+      createPaymentTransaction(payloadObject);
     }
   };
 
@@ -179,30 +209,44 @@ export const useReviewAndAcceptPaymentDrawer = ({
           formData?.[item?.fieldKey] === null
         ) {
           isConfirmAllowed = false;
+          setToastMsg({
+            toast: true,
+            toastType: ToastType.ERROR,
+            msg: 'Please fill the mandatory fields',
+            title: 'Error',
+          });
         }
       }
     );
+    const dynamicFields = fieldPaymentModeMapping[
+      formData?.paymentMode as PaymentModeEnum
+    ]?.reduce((acc, item) => {
+      acc[item.fieldKey] = formData?.[item.fieldKey];
+      return acc;
+    }, {} as Record<string, any>);
+
+    const payloadObject = {
+      sellerWorkspaceId: workspaceId,
+      buyerWorkspaceId: customerDetails?.invitedWorkspaceId || '',
+      inviteId: String(customerId),
+      createdBy: userId,
+      paymentDate: convertToUTC(formData?.paymentDate),
+      amountPaid: Number(formData?.amountPaid),
+      currencyCode: 'INR',
+      paymentMode: formData?.paymentMode,
+      paymentType: formData?.paymentType,
+      doctype: 'PYMNT',
+      invoices: selectedInvoices?.map((i) => {
+        return {
+          docNumber: i?.docNumber,
+          referenceInvoiceNumber: i?.referenceInvoiceNumber,
+          doctype: 'PYMNT',
+        };
+      }),
+      ...dynamicFields,
+    };
     if (isConfirmAllowed) {
-      confirmPaymentTransactionAPI({
-        sellerWorkspaceId: formData?.sellerWorkspaceId,
-        buyerWorkspaceId: formData?.buyerWorkspaceId,
-        inviteId: formData?.inviteId,
-        createdBy: formData?.createdBy,
-        paymentDate: formData?.paymentDate,
-        amountPaid: Number(formData?.amountPaid),
-        currencyCode: formData?.currencyCode,
-        paymentMode: formData?.paymentMode,
-        paymentType: formData?.paymentType,
-        doctype: formData?.doctype,
-        paymentRefCode: formData?.paymentRefCode,
-        narration: formData?.narration,
-        invoices: selectedInvoices?.map((i) => {
-          return {
-            docNumber: i?.docNumber,
-            referenceInvoiceNumber: i?.referenceInvoiceNumber,
-          };
-        }),
-      });
+      confirmPaymentTransactionAPI(payloadObject);
     }
   };
 
@@ -233,6 +277,15 @@ export const useReviewAndAcceptPaymentDrawer = ({
   };
 
   const deleteFile = (file: File) => {
+    if (file === parsedFile) {
+      setFormData(formDataInitialState);
+      setFormData((prevState) => {
+        return {
+          ...prevState,
+          paymentMode: PaymentModeEnum.CASH,
+        };
+      });
+    }
     const newUploadedFileDetails = uploadedFileDetails.filter(
       (item) => item?.file !== file
     );
@@ -256,63 +309,127 @@ export const useReviewAndAcceptPaymentDrawer = ({
   const fieldPaymentModeMapping = useMemo(
     () => ({
       [PaymentModeEnum.CASH]: [
-        { fieldName: 'Reference Number', fieldKey: 'bankReference' },
-        { fieldName: 'Narration', fieldKey: 'narration' },
+        {
+          fieldName: 'Doc Number',
+          fieldKey: 'paymentRefCode',
+          mandatory: true,
+        },
+        // { fieldName: 'Reference Number', fieldKey: 'bankReference' },
+        { fieldName: 'Narration', fieldKey: 'narration', mandatory: false },
       ],
       [PaymentModeEnum.UPI]: [
-        { fieldName: 'UPI ID', fieldKey: 'upiId' },
-        { fieldName: 'UTR No', fieldKey: 'paymentRefCode' },
+        {
+          fieldName: 'Doc Number',
+          fieldKey: 'paymentRefCode',
+          mandatory: true,
+        },
+        { fieldName: 'UPI ID', fieldKey: 'upiId', mandatory: false },
+        { fieldName: 'UTR No', fieldKey: 'bankReference', mandatory: true },
         // { fieldName: 'Reference Number', fieldKey: 'referenceTransactionNumber' },
-        { fieldName: 'Narration', fieldKey: 'narration' },
+        { fieldName: 'Narration', fieldKey: 'narration', mandatory: false },
       ],
       BNTR: [
-        { fieldName: 'Reference Number', fieldKey: 'paymentRefCode' },
-        { fieldName: 'Bank Name', fieldKey: 'bankName' },
-        { fieldName: 'Account Number', fieldKey: 'bankAccountNumber' },
-        { fieldName: 'Narration', fieldKey: 'narration' },
+        {
+          fieldName: 'Doc Number',
+          fieldKey: 'paymentRefCode',
+          mandatory: true,
+        },
+        // { fieldName: 'Reference Number', fieldKey: 'paymentRefCode' },
+        { fieldName: 'UTR No', fieldKey: 'bankReference', mandatory: false },
+        { fieldName: 'Bank Name', fieldKey: 'bankName', mandatory: true },
+        {
+          fieldName: 'Account Number',
+          fieldKey: 'bankAccountNumber',
+          mandatory: true,
+        },
+        { fieldName: 'Narration', fieldKey: 'narration', mandatory: false },
       ],
-      [PaymentModeEnum.ONLINE]: [
-        { fieldName: 'Reference Number', fieldKey: 'paymentRefCode' },
-        { fieldName: 'Bank Name', fieldKey: 'bankName' },
-        { fieldName: 'Account Number', fieldKey: 'bankAccountNumber' },
-        { fieldName: 'Narration', fieldKey: 'narration' },
-      ],
-      [PaymentModeEnum.WALLET]: [
-        { fieldName: 'Reference Number', fieldKey: 'paymentRefCode' },
-        { fieldName: 'Bank Name', fieldKey: 'bankName' },
-        { fieldName: 'Account Number', fieldKey: 'bankAccountNumber' },
-        { fieldName: 'Narration', fieldKey: 'narration' },
-      ],
-      [PaymentModeEnum.NET_BANKING]: [
-        { fieldName: 'Reference Number', fieldKey: 'paymentRefCode' },
-        { fieldName: 'Bank Name', fieldKey: 'bankName' },
-        { fieldName: 'Account Number', fieldKey: 'bankAccountNumber' },
-        { fieldName: 'Narration', fieldKey: 'narration' },
-      ],
+      // [PaymentModeEnum.ONLINE]: [
+      //   { fieldName: 'Reference Number', fieldKey: 'paymentRefCode' },
+      //   { fieldName: 'Bank Name', fieldKey: 'bankName' },
+      //   { fieldName: 'Account Number', fieldKey: 'bankAccountNumber' },
+      //   { fieldName: 'Narration', fieldKey: 'narration' },
+      // ],
+      // [PaymentModeEnum.WALLET]: [
+      //   { fieldName: 'Reference Number', fieldKey: 'paymentRefCode' },
+      //   { fieldName: 'Bank Name', fieldKey: 'bankName' },
+      //   { fieldName: 'Account Number', fieldKey: 'bankAccountNumber' },
+      //   { fieldName: 'Narration', fieldKey: 'narration' },
+      // ],
+      // [PaymentModeEnum.NET_BANKING]: [
+      //   { fieldName: 'Reference Number', fieldKey: 'paymentRefCode' },
+      //   { fieldName: 'Bank Name', fieldKey: 'bankName' },
+      //   { fieldName: 'Account Number', fieldKey: 'bankAccountNumber' },
+      //   { fieldName: 'Narration', fieldKey: 'narration' },
+      // ],
       [PaymentModeEnum.CREDIT_CARD]: [
-        { fieldName: 'Reference Number', fieldKey: 'paymentRefCode' },
-        { fieldName: 'Bank Name', fieldKey: 'bankName' },
-        { fieldName: 'Account Number', fieldKey: 'bankAccountNumber' },
-        { fieldName: 'Narration', fieldKey: 'narration' },
+        {
+          fieldName: 'Doc Number',
+          fieldKey: 'paymentRefCode',
+          mandatory: true,
+        },
+        {
+          fieldName: 'Credit/Debit Card Number',
+          fieldKey: 'cardNumber',
+          mandatory: true,
+        },
+        // { fieldName: 'Reference Number', fieldKey: 'paymentRefCode' },
+        // { fieldName: 'Bank Name', fieldKey: 'bankName' },
+        // { fieldName: 'Account Number', fieldKey: 'bankAccountNumber' },
+        { fieldName: 'Card Type', fieldKey: 'cardType', mandatory: false },
+        {
+          fieldName: 'Provider',
+          fieldKey: 'paymentProvider',
+          mandatory: false,
+        },
+        { fieldName: 'Narration', fieldKey: 'narration', mandatory: false },
       ],
       CHQ: [
-        { fieldName: 'Reference Number', fieldKey: 'paymentRefCode' },
-        { fieldName: 'Bank Name', fieldKey: 'bankName' },
-        { fieldName: 'Account Number', fieldKey: 'bankAccountNumber' },
-        { fieldName: 'Narration', fieldKey: 'narration' },
+        {
+          fieldName: 'Doc Number',
+          fieldKey: 'paymentRefCode',
+          mandatory: true,
+        },
+        {
+          fieldName: 'Cheque Number',
+          fieldKey: 'instrumentNumber',
+          mandatory: true,
+        },
+        // { fieldName: 'Reference Number', fieldKey: 'paymentRefCode' },
+        { fieldName: 'Bank Name', fieldKey: 'bankName', mandatory: true },
+        {
+          fieldName: 'Account Number',
+          fieldKey: 'bankAccountNumber',
+          mandatory: false,
+        },
+        { fieldName: 'Narration', fieldKey: 'narration', mandatory: false },
       ],
       DD: [
-        { fieldName: 'Reference Number', fieldKey: 'paymentRefCode' },
-        { fieldName: 'Bank Name', fieldKey: 'bankName' },
-        { fieldName: 'Account Number', fieldKey: 'bankAccountNumber' },
-        { fieldName: 'Narration', fieldKey: 'narration' },
+        {
+          fieldName: 'Doc Number',
+          fieldKey: 'paymentRefCode',
+          mandatory: true,
+        },
+        // { fieldName: 'Reference Number', fieldKey: 'paymentRefCode' },
+        {
+          fieldName: 'Demand Draft Number',
+          fieldKey: 'instrumentNumber',
+          mandatory: true,
+        },
+        { fieldName: 'Bank Name', fieldKey: 'bankName', mandatory: true },
+        {
+          fieldName: 'Account Number',
+          fieldKey: 'bankAccountNumber',
+          mandatory: true,
+        },
+        { fieldName: 'Narration', fieldKey: 'narration', mandatory: false },
       ],
-      CREDIT_NOTE: [
-        { fieldName: 'Reference Number', fieldKey: 'paymentRefCode' },
-        { fieldName: 'Bank Name', fieldKey: 'bankName' },
-        { fieldName: 'Account Number', fieldKey: 'bankAccountNumber' },
-        { fieldName: 'Narration', fieldKey: 'narration' },
-      ],
+      // CREDIT_NOTE: [
+      //   { fieldName: 'Reference Number', fieldKey: 'paymentRefCode' },
+      //   { fieldName: 'Bank Name', fieldKey: 'bankName' },
+      //   { fieldName: 'Account Number', fieldKey: 'bankAccountNumber' },
+      //   { fieldName: 'Narration', fieldKey: 'narration' },
+      // ],
     }),
     []
   );
@@ -446,7 +563,7 @@ export const useReviewAndAcceptPaymentDrawer = ({
   );
 
   useEffect(() => {
-    if (open || isOpen) {
+    if ((open || isOpen) && !isCreate) {
       getPaymentDetailsAPI({
         paymentId: entityId || paymentId || '',
         includeSettlement: true,
@@ -454,7 +571,7 @@ export const useReviewAndAcceptPaymentDrawer = ({
         sellerWorkspaceId: selectedPrincipal?.sellerId,
       });
     }
-  }, [open, paymentId, entityId, isOpen]);
+  }, [open, paymentId, entityId, isOpen, isCreate]);
 
   useEffect(() => {
     if (getPaymentDetailsAPIResponse?.isSuccess) {
@@ -521,7 +638,6 @@ export const useReviewAndAcceptPaymentDrawer = ({
             sequenceNo: item,
           }).unwrap()
         );
-        onCloseDrawer();
       }
       if (uploadedFileDetails) {
         uploadedFileDetails.map((item) =>
@@ -552,10 +668,16 @@ export const useReviewAndAcceptPaymentDrawer = ({
               }
             })
         );
-        onCloseDrawer();
-      } else {
-        onCloseDrawer();
       }
+      onCloseDrawer();
+    } else if (confirmPaymentTransactionAPIResponse?.isError) {
+      setToastMsg({
+        toast: true,
+        toastType: ToastType.ERROR,
+        msg: (confirmPaymentTransactionAPIResponse?.error as any)?.data
+          ?.message,
+        title: 'Error',
+      });
     }
   }, [confirmPaymentTransactionAPIResponse]);
 
@@ -591,9 +713,15 @@ export const useReviewAndAcceptPaymentDrawer = ({
               }
             });
         });
-      } else {
-        onCloseDrawer();
       }
+      onCloseDrawer();
+    } else if (createPaymentTransactionResponse?.isError) {
+      setToastMsg({
+        toast: true,
+        toastType: ToastType.ERROR,
+        msg: (createPaymentTransactionResponse?.error as any)?.data?.message,
+        title: 'Error',
+      });
     }
   }, [createPaymentTransactionResponse]);
 
@@ -645,5 +773,7 @@ export const useReviewAndAcceptPaymentDrawer = ({
     onUploadPayment,
     parsedFile,
     files,
+    toastMsg,
+    setToastMsg,
   };
 };

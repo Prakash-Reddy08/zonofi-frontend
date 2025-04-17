@@ -63,7 +63,6 @@ export const ContactDetailsScreen: React.FC<ContactDetailsScreenProps> = ({
         <h2 className="primary-font-semibold seller-font-size-heading">
           Contact Details
         </h2>
-        <p className="primary-font-regular">Any description here...</p>
 
         <div className="contact-details-section">
           <h3 className="primary-font-semibold">Contact Details</h3>
@@ -79,7 +78,7 @@ export const ContactDetailsScreen: React.FC<ContactDetailsScreenProps> = ({
             <div className="contactInfo">
               <label>Mobile Number</label>
               <p className="primary-font-regular">
-                +91 76638 23723{' '}
+                +91 {sellerDetails?.phoneNumber}{' '}
                 <span className="icon" style={{ marginLeft: '2px' }}>
                   <img
                     src={SVGS.SuccessTick}
@@ -97,7 +96,7 @@ export const ContactDetailsScreen: React.FC<ContactDetailsScreenProps> = ({
                 title="Contact Name"
                 required={true}
                 placeholder="Placeholder"
-                name=""
+                name="contactName"
                 startAdornment={
                   <span className="icon">
                     <img
@@ -135,7 +134,7 @@ export const ContactDetailsScreen: React.FC<ContactDetailsScreenProps> = ({
                 title="Email Id"
                 required={true}
                 placeholder="Placeholder"
-                name=""
+                name="email"
                 startAdornment={
                   <span className="icon">
                     <img

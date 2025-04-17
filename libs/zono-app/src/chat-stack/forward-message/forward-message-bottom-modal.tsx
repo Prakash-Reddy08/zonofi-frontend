@@ -30,7 +30,7 @@ import {
   ThreadMemberList,
 } from '../../common/thread-member-list';
 import { ModalWrapper, SearchEmptyView } from '../../common';
-import { ActivityIndicator } from 'react-native';
+import { ActivityIndicator } from 'react-native-paper';
 import { colors, globalStyles } from '../../styles';
 import { isEmpty } from 'lodash';
 import { MessageEnvelope } from '@zonofi/common';
@@ -237,6 +237,8 @@ export const ForwardMessageBottomModal = forwardRef(
         onBackdropPress={closeModal}
         content={renderContent()}
         onActionPress={() => {
+          setSelectedIds([]);
+          setSelectedThreads('');
           forwardMessage(selectedIds);
           closeModal();
         }}

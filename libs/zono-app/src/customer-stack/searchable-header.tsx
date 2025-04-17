@@ -7,10 +7,12 @@ import { ACTUAL_WIDTH } from '../constants';
 interface SearchableHeaderProps {
   headerText: string;
   subHeaderText: string;
-  onGoBack: () => void;
+  onGoBack?: () => void;
   placeholder?: string;
   showSearch?: boolean;
   onSearchClick?: () => void;
+  onCrossPress?: () => void;
+  showCrossButton?: boolean;
 }
 
 export const SearchableHeader: React.FC<SearchableHeaderProps> = ({
@@ -20,6 +22,8 @@ export const SearchableHeader: React.FC<SearchableHeaderProps> = ({
   onGoBack = () => {},
   showSearch = false,
   onSearchClick = () => {},
+  onCrossPress = () => {},
+  showCrossButton = false,
 }) => {
   return showSearch ? (
     <View style={[globalStyles.pT32]}>
@@ -46,7 +50,8 @@ export const SearchableHeader: React.FC<SearchableHeaderProps> = ({
   ) : (
     <TopHeader
       headerText={headerText}
-      onGoBack={onGoBack}
+      onGoBack={!showCrossButton ? onGoBack : undefined}
+      onCrossPress={showCrossButton ? onCrossPress : undefined}
       subHeaderText={subHeaderText}
       onSearchClick={onSearchClick}
       subHeaderTextWidth={ACTUAL_WIDTH * 0.8}

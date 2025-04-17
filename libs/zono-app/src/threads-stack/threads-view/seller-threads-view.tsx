@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { ActivityIndicator, ScrollView, View } from 'react-native';
+import { ScrollView, View } from 'react-native';
+import { ActivityIndicator } from 'react-native-paper';
 import { sortThreads } from '@zonofi/chats-common';
 import {
   ChannelByFolder,
