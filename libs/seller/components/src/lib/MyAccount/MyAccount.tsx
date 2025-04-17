@@ -35,6 +35,7 @@ import { Profile } from './Profile';
 import { MyPlanCreditsData } from './myPlanCreditsData';
 import CompanyDetails from './components/company-details';
 import { CompanyEditModal } from './components/company-edit-modal';
+import { ContactDetails } from './components/contact-details';
 
 export const MyAccount: React.FC = () => {
   const workspaceData = useAppSelector(getWorkspace);
@@ -466,7 +467,7 @@ export const MyAccount: React.FC = () => {
             />
           </div>
           <div className="contactDetails_sec">
-            <UserProfile
+            {/* <UserProfile
               setIsSaveActive={setIsSaveActive}
               userDetails={userDetails}
               setUserDetails={setUserDetails}
@@ -474,6 +475,13 @@ export const MyAccount: React.FC = () => {
               addressErrorMsg={addressErrorMsg}
               setAddressErrorMsg={setAddressErrorMsg}
               screenWidth={screenWidth}
+            /> */}
+            <ContactDetails
+              name="Ranadheer Singh"
+              phoneNumber="+91 98734 62120"
+              email="tonystark@mail.com"
+              isVerified={true}
+              onEdit={() => console.log('Edit button clicked')}
             />
           </div>
           <div className="otherDetails_sec">

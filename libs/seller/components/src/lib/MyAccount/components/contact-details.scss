@@ -1,0 +1,130 @@
+.contact-details-card {
+  width: 100%;
+  max-width: 550px;
+  border-radius: 8px;
+  border: 1px solid #e0e0e0;
+  padding: 20px;
+  background-color: #ffffff;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen,
+    Ubuntu, Cantarell, sans-serif;
+
+  .contact-details-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 16px;
+
+    .contact-details-title {
+      font-size: 16px;
+      font-weight: 600;
+      color: #1a1a1a;
+      margin: 0;
+      display: flex;
+      align-items: center;
+    }
+
+    .edit-button {
+      display: flex;
+      align-items: center;
+      background: none;
+      border: none;
+      color: #0099ff;
+      font-size: 14px;
+      cursor: pointer;
+      padding: 0;
+      font-weight: 500;
+
+      span {
+        margin-left: 5px;
+      }
+    }
+  }
+
+  .contact-details-divider {
+    height: 1px;
+    background-color: #e0e0e0;
+    margin: 16px 0;
+  }
+
+  .contact-details-content {
+    display: flex;
+    align-items: center;
+    margin-bottom: 20px;
+
+    .avatar-container {
+      margin-right: 15px;
+
+      .avatar {
+        width: 48px;
+        height: 48px;
+        border-radius: 50%;
+        background-color: #e8e5ff;
+        color: #6e56cf;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 20px;
+        font-weight: 500;
+      }
+    }
+
+    .user-info {
+      .user-name {
+        font-size: 16px;
+        font-weight: 600;
+        color: #1a1a1a;
+        margin-bottom: 8px;
+        display: flex;
+        align-items: center;
+
+        .verified-icon {
+          color: #10b981;
+          margin-left: 8px;
+        }
+      }
+
+      .user-credentials {
+        display: flex;
+        align-items: center;
+        color: #666666;
+        font-size: 14px;
+
+        .credential {
+          display: flex;
+          align-items: center;
+
+          .credential-icon {
+            margin-right: 6px;
+            color: #666666;
+          }
+        }
+
+        .credential-divider {
+          margin: 0 10px;
+          color: #999999;
+        }
+      }
+    }
+  }
+
+  .info-banner {
+    background-color: #f0f7ff;
+    border-radius: 6px;
+    padding: 12px 16px;
+    display: flex;
+    align-items: center;
+
+    .info-icon {
+      color: #3b82f6;
+      margin-right: 12px;
+      flex-shrink: 0;
+    }
+
+    p {
+      margin: 0;
+      font-size: 14px;
+      color: #3b4256;
+    }
+  }
+}
