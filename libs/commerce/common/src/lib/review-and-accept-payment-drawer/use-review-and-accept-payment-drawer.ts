@@ -199,6 +199,7 @@ export const useReviewAndAcceptPaymentDrawer = ({
       paymentMode: formData?.paymentMode,
       paymentType: formData?.paymentType,
       doctype: 'PYMNT',
+      paymentRefCode: formData?.paymentRefCode,
       invoices: selectedInvoices?.map((i) => {
         return {
           docNumber: i?.docNumber,
@@ -257,6 +258,7 @@ export const useReviewAndAcceptPaymentDrawer = ({
       currencyCode: formData?.currencyCode,
       paymentMode: formData?.paymentMode,
       paymentType: formData?.paymentType,
+      paymentRefCode: formData?.paymentRefCode,
       doctype: 'PYMNT',
       invoices: selectedInvoices?.map((i) => {
         return {
