@@ -1,0 +1,95 @@
+.contact-details-card {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  .contact-details-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+
+    .contact-details-title {
+      font-size: 16px;
+      font-weight: 600;
+      color: #1a1a1a;
+      margin: 0;
+      display: flex;
+      align-items: center;
+    }
+
+    .edit-button {
+      background: none;
+      border: none;
+      width: max-content;
+    }
+  }
+
+  .contact-details-divider {
+    height: 1px;
+    background-color: #e0e0e0;
+  }
+
+  .contact-details-content {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    .avatar-container {
+      border-radius: 50%;
+      width: 52px;
+      height: 52px;
+      background-color: #f5f5f5;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .user-info {
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+      gap: 4px;
+      .user-name {
+        font-size: 16px;
+        color: #262626;
+        display: flex;
+        align-items: center;
+        gap: 4px;
+      }
+
+      .user-credentials {
+        display: flex;
+        align-items: center;
+        color: #454545;
+        font-size: 14px;
+        gap: 4px;
+
+        .credential {
+          display: flex;
+          align-items: center;
+          gap: 4px;
+        }
+        .credential-divider {
+          color: #454545;
+        }
+      }
+    }
+  }
+
+  .info-banner {
+    background-color: #e6f0ff;
+    border-radius: 6px;
+    padding: 12px 16px;
+    display: flex;
+    align-items: center;
+    border-radius: 6px;
+    gap: 8px;
+    img {
+      width: 24px;
+      height: 24px;
+    }
+    div {
+      font-size: 16px;
+      color: #000000;
+    }
+  }
+}
