@@ -5,6 +5,7 @@ import {
   PaymentModeType,
 } from '../../types';
 
+// Initial data for payment mode options in dropdown
 export const initialPaymentModeData = [
   { label: PaymentModeType.CASH, value: PaymentModeType.CASH },
   { label: PaymentModeType.CHQ, value: PaymentModeType.CHQ },
@@ -17,6 +18,7 @@ export const initialPaymentModeData = [
   },
 ];
 
+// Default payment fields for all payment modes
 export const defaultPaymentDetails = [
   {
     key: PaymentFieldKeys.PAYMENT_MODE,
@@ -50,6 +52,7 @@ export const defaultPaymentDetails = [
   },
 ];
 
+// Common fields shared across multiple payment modes
 export const commonFields = [
   { key: PaymentFieldKeys.BANK_NAME, label: Strings.BANK_NAME, required: true },
   {
