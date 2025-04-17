@@ -156,6 +156,7 @@ export const PaymentDetails: React.FC<PaymentDetailsProps> = ({
             {fieldPaymentModeMapping[
               formData?.paymentMode as PaymentModeEnum
             ]?.reduce((acc, item, index, array) => {
+              console.log('item: ', item);
               if (index % 2 === 0) {
                 acc.push(
                   <div className="payment-details-body-section" key={index}>
@@ -172,7 +173,7 @@ export const PaymentDetails: React.FC<PaymentDetailsProps> = ({
                         type: 'text',
                       }}
                       placeholder="Enter"
-                      required={item?.fieldName !== 'Narration'}
+                      required={item?.mandatory}
                       onFocus={() => {}}
                       onBlur={() => {}}
                     />
@@ -193,7 +194,7 @@ export const PaymentDetails: React.FC<PaymentDetailsProps> = ({
                           type: 'text',
                         }}
                         placeholder="Enter"
-                        required={item?.fieldName !== 'Narration'}
+                        required={array[index + 1]?.mandatory}
                         onFocus={() => {}}
                         onBlur={() => {}}
                       />

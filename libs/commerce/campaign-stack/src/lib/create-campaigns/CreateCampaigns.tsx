@@ -96,6 +96,7 @@ export const CreateCampaign: React.FC<CreateCampaignProps> = ({
   customerRefresh,
   productRefresh,
 }) => {
+
   const {
     currentStep,
     steps,
@@ -196,7 +197,20 @@ export const CreateCampaign: React.FC<CreateCampaignProps> = ({
           />
         ) : (
           <>
-            <div className="create-campaign-title">Campaign Details</div>
+            <div className="create-campaign-title">
+              {
+                currentStep === 'Details'
+                  ? 'Campaign Details'
+                  : currentStep === 'Products'
+                  ? 'Select Products'
+                  : currentStep === 'Customers' && 'Select Customers'
+                // // : currentStep === 'Preview'
+                // // ? _.isEmpty(campaignData.startDate)
+                // //   ? 'Publish Now'
+                // //   : 'Save & Schedule'
+                // : 'Publish Now'}
+              }
+            </div>
             <Campaign
               currentStep={currentStep ?? ''}
               campaignData={campaignData}

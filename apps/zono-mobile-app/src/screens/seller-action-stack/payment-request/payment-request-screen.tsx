@@ -10,8 +10,16 @@ import {
   SellerActionStackNavProps,
   ScreenWrapper,
 } from '@zonofi/zono-app';
-import { getCurrentChannel, store, Invoice } from '@zonofi/seller-rtk-store';
+import {
+  getCurrentChannel,
+  store,
+  Invoice,
+  dispatch,
+  updateAllSelectedItem,
+} from '@zonofi/seller-rtk-store';
 import { isEmpty } from 'lodash';
+import { useFocusEffect } from '@react-navigation/native';
+import { BackHandler } from 'react-native';
 
 export const PaymentRequestScreen: React.FC<
   SellerActionStackNavProps<'PaymentRequestScreen'>
@@ -19,9 +27,24 @@ export const PaymentRequestScreen: React.FC<
   const channel = getCurrentChannel(store.getState());
   const { channelName } = channel || {};
 
-  const onGoBack = () => {
-    navigation.canGoBack() && navigation.goBack();
-  };
+  const onGoBack = useCallback(() => {
+    dispatch(updateAllSelectedItem({}));
+    if (navigation.canGoBack()) {
+      navigation.goBack();
+    }
+    return true;
+  }, [navigation]);
+
+  useFocusEffect(
+    useCallback(() => {
+      const backHandler = BackHandler.addEventListener(
+        'hardwareBackPress',
+        onGoBack
+      );
+
+      return () => backHandler.remove();
+    }, [onGoBack])
+  );
 
   const TAB_CONFIG = [
     { id: PaymentTabOptions.REQUEST, title: Strings.REQUEST, isSelected: true },
