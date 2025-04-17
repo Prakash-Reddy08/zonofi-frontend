@@ -3,9 +3,10 @@ import {
   tallyActiveCompanyRequestPayload,
   TallyAPIProductsCustomers,
   TallyAPIVouchers,
-  TallyVouchersCustomersAPI,
-  TallyAPIVouchersProducts,
+  // TallyVouchersCustomersAPI,
+  // TallyAPIVouchersProducts,
   getTallySalesOrderVoucher,
+  TallyVouchersProductsCustomersAPI,
 } from '@zonofi/sync-components';
 import { getTallySalesOrderInsert } from '@zonofi/sync-components';
 import { toast } from 'react-toastify';
@@ -101,7 +102,6 @@ export const useSyncData = () => {
         }
         return;
       }
-      console.log('config in product customer before',config);
       const { combinedXmlDataProductsCustomers, validDataMap } =
         await TallyAPIProductsCustomers({
           workspaceId: pref?.userData?.workspaceId,
@@ -112,7 +112,7 @@ export const useSyncData = () => {
         !isNull(combinedXmlDataProductsCustomers) &&
         (pref?.settings?.isProductMaster || pref?.settings?.isCustomerMaster)
       ) {
-        console.log('pref settings after the call',pref?.settings);
+        console.log('pref settings after the call', pref?.settings);
         const blob1 = new Blob([combinedXmlDataProductsCustomers], {
           type: 'application/xml',
         });
@@ -194,16 +194,17 @@ export const useSyncData = () => {
         config,
         uploadVoucherDataCallback,
       });
-      const { XmlDataVouchersCustomers, validDataMaps } =
-        await TallyVouchersCustomersAPI({
+      const { combinedXmlDataVouchersProductsCustomers, validDataMaps } =
+        await TallyVouchersProductsCustomersAPI({
           workspaceId: pref?.userData?.workspaceId,
           config,
         });
       if (
-        !isNull(XmlDataVouchersCustomers) &&
-        pref?.settings?.isVoucherCustomerMaster
+        (!isNull(combinedXmlDataVouchersProductsCustomers) &&
+          pref?.settings?.isVoucherCustomerMaster) ||
+        pref?.settings?.isVoucherProductMaster
       ) {
-        const blob1 = new Blob([XmlDataVouchersCustomers], {
+        const blob1 = new Blob([combinedXmlDataVouchersProductsCustomers], {
           type: 'application/xml',
         });
         const formData3 = new FormData();
@@ -220,7 +221,16 @@ export const useSyncData = () => {
           ?.unwrap()
           ?.then((res) => {
             console.log('product-customer upload file response: ', res);
-            if (validDataMaps?.voucherCustomer) {
+            if (
+              validDataMaps?.voucherCustomer &&
+              validDataMaps?.voucherProduct
+            ) {
+              toast.success(
+                'Successfully synced Vouchers Customers and products'
+              );
+            } else if (validDataMaps?.voucherProduct) {
+              toast.success('Successfully synced Vouchers Products');
+            } else if (validDataMaps?.voucherCustomer) {
               toast.success('Successfully synced Vouchers Customers');
             }
             // @ts-ignore
@@ -228,49 +238,55 @@ export const useSyncData = () => {
               workspaceId: pref?.userData?.workspaceId,
             });
             // @ts-ignore
-            window.electron.setDate();
-          });
-      }
-
-      const { voucherProductsData, validDataMapped } =
-        await TallyAPIVouchersProducts({
-          workspaceId: pref?.userData?.workspaceId,
-          config,
-        });
-      if (
-        !isNull(voucherProductsData) &&
-        pref?.settings?.isVoucherProductMaster
-      ) {
-        const blob1 = new Blob([voucherProductsData], {
-          type: 'application/xml',
-        });
-        const formData4 = new FormData();
-        formData4.append('files', blob1, 'tally.xml');
-        await erpFileUploadAPI({
-          params: {
-            syncType: 'Automatic',
-            erpSystemCode: erpSystemCode || pref?.userData?.selectedErpType,
-            companyCode: companyCode || pref?.userData?.code,
-          },
-          workspaceId: sellerWorkspaceId || pref?.userData?.workspaceId,
-          body: formData4,
-        })
-          ?.unwrap()
-          ?.then((res) => {
-            console.log('product-customer upload file response: ', res);
-            if (validDataMapped?.voucherProducts) {
-              toast.success('Successfully synced Voucher Products');
-            }
-
-            console.log('workspaceId pref',pref?.userData?.workspaceId );
-            // @ts-ignore
             window.electron.setAlterId5({
               workspaceId: pref?.userData?.workspaceId,
             });
             // @ts-ignore
+            window.electron.setDate();
+            // @ts-ignore
             window.electron.setDateVoucherProduct();
           });
       }
+
+      // const { voucherProductsData, validDataMapped } =
+      //   await TallyAPIVouchersProducts({
+      //     workspaceId: pref?.userData?.workspaceId,
+      //     config,
+      //   });
+      // if (
+      //   !isNull(voucherProductsData) &&
+      //   pref?.settings?.isVoucherProductMaster
+      // ) {
+      //   const blob1 = new Blob([voucherProductsData], {
+      //     type: 'application/xml',
+      //   });
+      //   const formData4 = new FormData();
+      //   formData4.append('files', blob1, 'tally.xml');
+      //   await erpFileUploadAPI({
+      //     params: {
+      //       syncType: 'Automatic',
+      //       erpSystemCode: erpSystemCode || pref?.userData?.selectedErpType,
+      //       companyCode: companyCode || pref?.userData?.code,
+      //     },
+      //     workspaceId: sellerWorkspaceId || pref?.userData?.workspaceId,
+      //     body: formData4,
+      //   })
+      //     ?.unwrap()
+      //     ?.then((res) => {
+      //       console.log('product-customer upload file response: ', res);
+      //       if (validDataMapped?.voucherProducts) {
+      //         toast.success('Successfully synced Voucher Products');
+      //       }
+
+      //       console.log('workspaceId pref', pref?.userData?.workspaceId);
+      //       // @ts-ignore
+      //       window.electron.setAlterId5({
+      //         workspaceId: pref?.userData?.workspaceId,
+      //       });
+      //       // @ts-ignore
+      //       window.electron.setDateVoucherProduct();
+      //     });
+      // }
 
       if (erpSystemCode === 'TALLY' && config.syncType === 'Manual Sync') {
         navigate('/home?screen=syncHistory');
