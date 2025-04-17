@@ -55,6 +55,8 @@ export const PaymentDetailsSection: React.FC<PaymentDetailsSectionProps> = memo(
     const renderInputField = useCallback(
       (item: PaymentFieldState, index: number) => {
         const currentValue = paymentDetails[item.key] ?? '';
+        const label = ` ${item.label}${item?.required ? '*' : ''} `;
+
         switch (item.type) {
           case 'dropdown':
             return (
@@ -63,7 +65,7 @@ export const PaymentDetailsSection: React.FC<PaymentDetailsSectionProps> = memo(
                 dataList={initialPaymentModeData}
                 selectedValue={String(currentValue)}
                 onValueChange={(value) => handleValueChange(item.key, value)}
-                label={` ${item.label} `}
+                label={label}
                 containerStyle={[globalStyles.width100, globalStyles.mB24]}
                 labeltextColor={colors['lightTheme'].dimGray}
                 borderColor={colors['lightTheme'].dimGray}
@@ -76,10 +78,10 @@ export const PaymentDetailsSection: React.FC<PaymentDetailsSectionProps> = memo(
             return (
               <AnimatedDatePicker
                 key={index}
-                title={` ${item.label} `}
+                title={label}
                 dateValue={String(currentValue)}
                 date={
-                  currentValue && currentValue !== 'N/A'
+                  currentValue
                     ? new Date(
                         String(currentValue).split('/').reverse().join('-')
                       )
@@ -101,7 +103,7 @@ export const PaymentDetailsSection: React.FC<PaymentDetailsSectionProps> = memo(
                 key={index}
                 timeValue={String(currentValue)}
                 onPress={onTimePress}
-                title={` ${item.label} `}
+                title={label}
                 containerStyle={[globalStyles.width100, globalStyles.mB24]}
                 labeltextColor={colors['lightTheme'].dimGray}
                 borderColor={colors['lightTheme'].dimGray}
@@ -115,10 +117,10 @@ export const PaymentDetailsSection: React.FC<PaymentDetailsSectionProps> = memo(
             return (
               <AnimatedPaymentInput
                 key={index}
+                label={label}
                 value={String(currentValue)}
                 prefix={item?.prefix || undefined}
                 onChangeText={(text) => handleValueChange(item.key, text)}
-                label={` ${item.label} `}
                 containerStyle={[globalStyles.width100, globalStyles.mB24]}
                 labelTextStyle={globalStyles.ttHovesMedium15.fontFamily}
               />
@@ -129,23 +131,27 @@ export const PaymentDetailsSection: React.FC<PaymentDetailsSectionProps> = memo(
     );
 
     const renderPaymentFields = useMemo(() => {
-      const nonNarrationFields = defaultPaymentDetails.filter(
-        (field) => field.key !== PaymentFieldKeys.NARRATION
-      );
+      const defaultFields = [...defaultPaymentDetails];
 
       const paymentModeFields = paymentState.selectedPaymentMode
-        ? paymentTypeFields[paymentState.selectedPaymentMode] || []
+        ? [...paymentTypeFields[paymentState.selectedPaymentMode]] || []
         : [];
 
-      const orderedFields = [
-        ...nonNarrationFields,
+      const narrationIndex = paymentModeFields.findIndex(
+        (field) => field.key === PaymentFieldKeys.NARRATION
+      );
+      const narrationField =
+        narrationIndex >= 0
+          ? paymentModeFields.splice(narrationIndex, 1)[0]
+          : null;
+
+      const finalPaymentFields = [
+        ...defaultFields,
         ...paymentModeFields,
-        ...defaultPaymentDetails.filter(
-          (field) => field.key === PaymentFieldKeys.NARRATION
-        ),
+        ...(narrationField ? [narrationField] : []),
       ];
 
-      return orderedFields.map((field, index) => (
+      return finalPaymentFields.map((field, index) => (
         <View key={`${field.key}-${index}`}>
           {renderInputField(field, index)}
         </View>

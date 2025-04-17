@@ -4,7 +4,7 @@ import {
   dispatch,
   getCurrentChannel,
   getUserData,
-  getWorkspaceId,
+  getWorkspace,
   showToast,
   store,
 } from '@zonofi/seller-rtk-store';
@@ -45,7 +45,8 @@ export const usePaymentFileParser = ({
   const { id: channelId, customerId, sellerWorkspaceId } = channel || {};
   const user = getUserData(store.getState());
   const { inviteId } = user || {};
-  const workspaceId = getWorkspaceId(store.getState());
+  const workspace = getWorkspace(store.getState());
+  const { spaceName = '', id: workspaceId } = workspace || {};
 
   const parsePaymentFile = async () => {
     const file = {
@@ -94,6 +95,10 @@ export const usePaymentFileParser = ({
       allFields.forEach((field) => {
         if (field.key === PaymentFieldKeys.PAYMENT_MODE) {
           extractedData[field.key] = mode;
+        } else if (field.key === PaymentFieldKeys.PAYMENT_REFERENCE_CODE) {
+          const prefix = spaceName.slice(0, 3).toUpperCase();
+          const timestamp = String(Date.now()).slice(0, 10);
+          extractedData[field.key] = `${prefix}${timestamp}`;
         } else if (
           field.key === PaymentFieldKeys.AMOUNT_PAID &&
           res[field.key]
@@ -102,16 +107,18 @@ export const usePaymentFileParser = ({
           extractedData[field.key] = `${formatToIndianCurrency(amountValue)}`;
         } else if (field.key === PaymentFieldKeys.PAYMENT_DATE) {
           if (res[field.key] === 'Invalid Date') {
-            extractedData[field.key] = 'N/A';
+            extractedData[field.key] = '';
           } else {
             extractedData[field.key] = moment(res[field.key]).format(
               'DD/MM/YYYY'
             );
           }
         } else if (field.key === PaymentFieldKeys.PAYMENT_TIME) {
-          extractedData[field.key] = formatTo12Hour(res[field.key]);
+          extractedData[field.key] = res[field.key]
+            ? formatTo12Hour(res[field.key])
+            : '';
         } else {
-          extractedData[field.key] = res[field.key] || 'N/A';
+          extractedData[field.key] = res[field.key] || '';
         }
       });
 
