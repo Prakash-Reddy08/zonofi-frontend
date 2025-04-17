@@ -68,7 +68,6 @@ export const ZONOAPPROUTES = {
   ATTENDANCE_SCREEN: 'AttendanceScreen',
   CUSTOMER_CHECKIN_LIST_SCREEN: 'CustomerCheckinListScreen',
   COLLECT_PAYMENT_SCREEN: 'CollectPaymentScreen',
-  PAYMENT_CONFIRMATION_SCREEN: 'PaymentConfirmationScreen',
   ADD_PRODUCT_SCREEN: 'AddProductScreen',
   PAYMENT_DETAILS_SCREEN: 'PaymentDetailsScreen',
   PRINCIPAL_SELECTION_SCREEN: 'PrincipalSelectionScreen',
@@ -102,4 +101,5 @@ export const ZONOAPPROUTES = {
   ASSIGN_CFA_SCREEN: 'AssignCfaScreen',
   ASSIGN_DIVISION_SCREEN: 'AssignDivisionScreen',
   ASSIGN_TEAM_MEMBER_SCREEN: 'AssignTeamMemberScreen',
+  PENDING_INVOICES_SCREEN: 'PendingInvoicesScreen',
 } as const;

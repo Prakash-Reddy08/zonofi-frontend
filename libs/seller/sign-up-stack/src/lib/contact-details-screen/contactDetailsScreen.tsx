@@ -4,19 +4,21 @@ import Button from '@mui/material/Button';
 import { SVGS } from '../assets';
 import './contactDetailsScreen.scss';
 import { SignUpContainer } from '../sign-up-container/sign-up-container';
+import { SellerDetails } from '@zonofi/seller-rtk-store';
 
 interface ContactDetailsScreenProps {
   goBack: () => void;
-  setBusinessCategory: (val: boolean) => void;
+  setBusinessCategory: () => void;
+  sellerDetails: SellerDetails;
+  onUpdateValue: (key: string, value: string) => void;
 }
 
 export const ContactDetailsScreen: React.FC<ContactDetailsScreenProps> = ({
   goBack,
   setBusinessCategory,
+  sellerDetails,
+  onUpdateValue,
 }) => {
-  const [contactName, setContactName] = useState('');
-  const [emailId, setEmailId] = useState('');
-
   const [contactNameError, setContactNameError] = useState('');
   const [emailIdError, setEmailIdError] = useState('');
 
@@ -24,10 +26,10 @@ export const ContactDetailsScreen: React.FC<ContactDetailsScreenProps> = ({
     let isValid = true;
 
     // Contact Name: required + alphabetic only
-    if (!contactName.trim()) {
+    if (!sellerDetails?.contactName.trim()) {
       setContactNameError('This field is required.');
       isValid = false;
-    } else if (!/^[a-zA-Z\s]+$/.test(contactName)) {
+    } else if (!/^[a-zA-Z\s]+$/.test(sellerDetails?.contactName)) {
       setContactNameError('Only letters and spaces allowed');
       isValid = false;
     } else {
@@ -35,10 +37,10 @@ export const ContactDetailsScreen: React.FC<ContactDetailsScreenProps> = ({
     }
 
     // Email: required + valid format
-    if (!emailId.trim()) {
+    if (!sellerDetails?.emailId.trim()) {
       setEmailIdError('This field is required.');
       isValid = false;
-    } else if (!/^\S+@\S+\.\S+$/.test(emailId)) {
+    } else if (!/^\S+@\S+\.\S+$/.test(sellerDetails?.emailId)) {
       setEmailIdError('Enter a valid email ID');
       isValid = false;
     } else {
@@ -51,7 +53,7 @@ export const ContactDetailsScreen: React.FC<ContactDetailsScreenProps> = ({
   const handleContinue = () => {
     if (validate()) {
       console.log('Continue with contact details');
-      setBusinessCategory(true);
+      setBusinessCategory();
     }
   };
 
@@ -61,7 +63,6 @@ export const ContactDetailsScreen: React.FC<ContactDetailsScreenProps> = ({
         <h2 className="primary-font-semibold seller-font-size-heading">
           Contact Details
         </h2>
-        <p className="primary-font-regular">Any description here...</p>
 
         <div className="contact-details-section">
           <h3 className="primary-font-semibold">Contact Details</h3>
@@ -77,7 +78,7 @@ export const ContactDetailsScreen: React.FC<ContactDetailsScreenProps> = ({
             <div className="contactInfo">
               <label>Mobile Number</label>
               <p className="primary-font-regular">
-                +91 76638 23723{' '}
+                +91 {sellerDetails?.phoneNumber}{' '}
                 <span className="icon" style={{ marginLeft: '2px' }}>
                   <img
                     src={SVGS.SuccessTick}
@@ -95,7 +96,7 @@ export const ContactDetailsScreen: React.FC<ContactDetailsScreenProps> = ({
                 title="Contact Name"
                 required={true}
                 placeholder="Placeholder"
-                name=""
+                name="contactName"
                 startAdornment={
                   <span className="icon">
                     <img
@@ -106,12 +107,12 @@ export const ContactDetailsScreen: React.FC<ContactDetailsScreenProps> = ({
                     />
                   </span>
                 }
-                value={contactName}
+                value={sellerDetails?.contactName}
                 onBlur={() => {}}
                 inputFieldProps={{
-                  value: contactName,
+                  value: sellerDetails?.contactName,
                   onChange: (e: { target: { value: string } }) =>
-                    setContactName(e.target.value),
+                    onUpdateValue('contactName', e.target.value),
                 }}
               />
               {contactNameError && (
@@ -133,7 +134,7 @@ export const ContactDetailsScreen: React.FC<ContactDetailsScreenProps> = ({
                 title="Email Id"
                 required={true}
                 placeholder="Placeholder"
-                name=""
+                name="email"
                 startAdornment={
                   <span className="icon">
                     <img
@@ -144,12 +145,12 @@ export const ContactDetailsScreen: React.FC<ContactDetailsScreenProps> = ({
                     />
                   </span>
                 }
-                value={emailId}
+                value={sellerDetails?.emailId}
                 onBlur={() => {}}
                 inputFieldProps={{
-                  value: emailId,
+                  value: sellerDetails?.emailId,
                   onChange: (e: { target: { value: string } }) =>
-                    setEmailId(e.target.value),
+                    onUpdateValue('emailId', e.target.value),
                 }}
               />
               {emailIdError && (

@@ -1,5 +1,6 @@
 import React, { useEffect } from 'react';
-import { ActivityIndicator, View } from 'react-native';
+import { View } from 'react-native';
+import { ActivityIndicator, Divider } from 'react-native-paper';
 import {
   Invoice,
   getAllSelectedItems,
@@ -15,7 +16,6 @@ import {
 } from '../bottom-navigation-stack';
 import { SVGS } from '../assets';
 import { Tag, Text } from '../common';
-import { Divider } from 'react-native-paper';
 import { camelCase, startCase } from 'lodash';
 import Icon from 'react-native-easy-icon';
 import { TouchableOpacity } from 'react-native';
@@ -31,6 +31,9 @@ interface InvoiceInfoCardProps {
   onInfoCardPress?: () => void;
   needDownload?: boolean;
   sellerWorkspaceId?: string;
+  needDelete?: boolean;
+  onDeleteLoading?: boolean;
+  onDeletePress?: (item: Invoice) => void;
 }
 
 export const InvoiceInfoCard: React.FC<InvoiceInfoCardProps> = ({
@@ -42,6 +45,9 @@ export const InvoiceInfoCard: React.FC<InvoiceInfoCardProps> = ({
   onInfoCardPress,
   needDownload = false,
   sellerWorkspaceId = '',
+  needDelete = false,
+  onDeleteLoading = false,
+  onDeletePress,
 }) => {
   const allSelectedItems = useAppSelector(getAllSelectedItems);
   const isSelected = allSelectedItems.some(
@@ -201,6 +207,23 @@ export const InvoiceInfoCard: React.FC<InvoiceInfoCardProps> = ({
                         color={colors['lightTheme'].black}
                         style={{ marginStart: 10 }}
                       />
+                    </TouchableOpacity>
+                  ))}
+                {needDelete &&
+                  (onDeleteLoading ? (
+                    <ActivityIndicator
+                      size={'small'}
+                      color={colors['lightTheme'].red70Opacity}
+                      style={{ marginLeft: 15 }}
+                    />
+                  ) : (
+                    <TouchableOpacity
+                      onPress={() => onDeletePress?.(item)}
+                      hitSlop={globalStyles.hitSlopStyle}
+                      activeOpacity={0.7}
+                      style={{ marginLeft: 12, marginTop: -2 }}
+                    >
+                      <SVGS.Delete />
                     </TouchableOpacity>
                   ))}
               </View>

@@ -1,6 +1,7 @@
 import {
   PaymentActionMessage,
   PaymentModeEnum,
+  ToastType,
   closeChatActionDrawer,
   dispatch,
   getChatActionDrawer,
@@ -28,6 +29,52 @@ import { isEmpty } from 'lodash';
 import uuid from 'react-native-uuid';
 import axios from 'axios';
 import dayjs from 'dayjs';
+
+const formDataInitialState: ReviewAcceptFormData = {
+  id: '',
+  createdDate: '',
+  updatedDate: '',
+  sellerWorkspaceId: '',
+  buyerWorkspaceId: '',
+  inviteId: '',
+  paymentDate: '',
+  amountPaid: 0,
+  allocatedAmount: 0,
+  currencyCode: '',
+  status: '',
+  files: [],
+  subStatus: '',
+  paymentType: '',
+  paymentMode: PaymentModeEnum.CASH,
+  paymentProvider: '',
+  proofOfPayment: '',
+  approvedBy: '',
+  createdBy: '',
+  paymentRefCode: '',
+  instrumentNumber: '',
+  instrumentDate: '',
+  bankName: '',
+  bankAccountNumber: '',
+  bankReference: '',
+  channel: '',
+  cardNumber: '',
+  cardNetwork: '',
+  cardType: '',
+  bankCode: '',
+  upiId: '',
+  narration: '',
+  source: '',
+  isAllocated: false,
+  teamMemberId: '',
+  paymentInvoiceMap: [],
+  paymentSettleMent: null,
+  teamMemberName: '',
+  statusCode: 0,
+  responseStatus: '',
+  doctype: '',
+  clearingDate: '',
+  url: '',
+};
 
 export const useReviewAndAcceptPaymentDrawer = ({
   onClose,
@@ -59,50 +106,18 @@ export const useReviewAndAcceptPaymentDrawer = ({
   const [isPaymentProofOpen, setIsPaymentProofOpen] = useState<boolean>(false);
   const [files, setFiles] = useState<{ fileName: string; file: File }[]>([]);
   const [deletedFiles, setDeletedFiles] = useState<string[]>([]);
-  const [formData, setFormData] = useState<ReviewAcceptFormData>({
-    id: '',
-    createdDate: '',
-    updatedDate: '',
-    sellerWorkspaceId: '',
-    buyerWorkspaceId: '',
-    inviteId: '',
-    paymentDate: '',
-    amountPaid: 0,
-    allocatedAmount: 0,
-    currencyCode: '',
-    status: '',
-    files: [],
-    subStatus: '',
-    paymentType: '',
-    paymentMode: '',
-    paymentProvider: '',
-    proofOfPayment: '',
-    approvedBy: '',
-    createdBy: '',
-    paymentRefCode: '',
-    instrumentNumber: '',
-    instrumentDate: '',
-    bankName: '',
-    bankAccountNumber: '',
-    bankReference: '',
-    channel: '',
-    cardNumber: '',
-    cardNetwork: '',
-    cardType: '',
-    bankCode: '',
-    upiId: '',
-    narration: '',
-    source: '',
-    isAllocated: false,
-    teamMemberId: '',
-    paymentInvoiceMap: [],
-    paymentSettleMent: null,
-    teamMemberName: '',
-    statusCode: 0,
-    responseStatus: '',
-    doctype: '',
-    clearingDate: '',
-    url: '',
+  const [formData, setFormData] =
+    useState<ReviewAcceptFormData>(formDataInitialState);
+  const [toastMsg, setToastMsg] = useState<{
+    toast: boolean;
+    title: string;
+    msg: string;
+    toastType: ToastType;
+  }>({
+    toast: false,
+    toastType: ToastType.WARNING,
+    title: '',
+    msg: '',
   });
 
   const [getPaymentDetailsAPI, getPaymentDetailsAPIResponse] =
@@ -140,12 +155,28 @@ export const useReviewAndAcceptPaymentDrawer = ({
       (item, index) => {
         if (
           item?.fieldKey !== 'narration' &&
-          formData?.[item?.fieldKey] === null
+          (formData?.[item?.fieldKey] === null ||
+            formData?.[item?.fieldKey] === '')
         ) {
           isCreationAllowed = false;
+          setToastMsg({
+            toast: true,
+            toastType: ToastType.ERROR,
+            msg: 'Please fill the mandatory fields',
+            title: 'Error',
+          });
         }
       }
     );
+    if (!(files.length > 0 || uploadedFileDetails.length > 0)) {
+      setToastMsg({
+        toast: true,
+        toastType: ToastType.ERROR,
+        msg: 'Atleast one payment proof is required',
+        title: 'Error',
+      });
+      isCreationAllowed = false;
+    }
     if (isCreationAllowed) {
       createPaymentTransaction({
         sellerWorkspaceId: workspaceId,
@@ -157,6 +188,7 @@ export const useReviewAndAcceptPaymentDrawer = ({
         currencyCode: 'INR',
         paymentMode: formData?.paymentMode,
         paymentType: formData?.paymentType,
+        upiId: formData?.upiId,
         doctype: 'PYMNT',
         paymentRefCode: formData?.paymentRefCode,
         narration: formData?.narration,
@@ -179,9 +211,24 @@ export const useReviewAndAcceptPaymentDrawer = ({
           formData?.[item?.fieldKey] === null
         ) {
           isConfirmAllowed = false;
+          setToastMsg({
+            toast: true,
+            toastType: ToastType.ERROR,
+            msg: 'Please fill the mandatory fields',
+            title: 'Error',
+          });
         }
       }
     );
+    if (!(files.length > 0 || uploadedFileDetails.length > 0)) {
+      setToastMsg({
+        toast: true,
+        toastType: ToastType.ERROR,
+        msg: 'Atleast one payment proof is required',
+        title: 'Error',
+      });
+      isConfirmAllowed = false;
+    }
     if (isConfirmAllowed) {
       confirmPaymentTransactionAPI({
         sellerWorkspaceId: formData?.sellerWorkspaceId,
@@ -192,6 +239,7 @@ export const useReviewAndAcceptPaymentDrawer = ({
         amountPaid: Number(formData?.amountPaid),
         currencyCode: formData?.currencyCode,
         paymentMode: formData?.paymentMode,
+        upiId: formData?.upiId,
         paymentType: formData?.paymentType,
         doctype: formData?.doctype,
         paymentRefCode: formData?.paymentRefCode,
@@ -233,6 +281,15 @@ export const useReviewAndAcceptPaymentDrawer = ({
   };
 
   const deleteFile = (file: File) => {
+    if (file === parsedFile) {
+      setFormData(formDataInitialState);
+      setFormData((prevState) => {
+        return {
+          ...prevState,
+          paymentMode: PaymentModeEnum.CASH,
+        };
+      });
+    }
     const newUploadedFileDetails = uploadedFileDetails.filter(
       (item) => item?.file !== file
     );
@@ -446,7 +503,7 @@ export const useReviewAndAcceptPaymentDrawer = ({
   );
 
   useEffect(() => {
-    if (open || isOpen) {
+    if ((open || isOpen) && !isCreate) {
       getPaymentDetailsAPI({
         paymentId: entityId || paymentId || '',
         includeSettlement: true,
@@ -454,7 +511,7 @@ export const useReviewAndAcceptPaymentDrawer = ({
         sellerWorkspaceId: selectedPrincipal?.sellerId,
       });
     }
-  }, [open, paymentId, entityId, isOpen]);
+  }, [open, paymentId, entityId, isOpen, isCreate]);
 
   useEffect(() => {
     if (getPaymentDetailsAPIResponse?.isSuccess) {
@@ -556,6 +613,14 @@ export const useReviewAndAcceptPaymentDrawer = ({
       } else {
         onCloseDrawer();
       }
+    } else if (confirmPaymentTransactionAPIResponse?.isError) {
+      setToastMsg({
+        toast: true,
+        toastType: ToastType.ERROR,
+        msg: (confirmPaymentTransactionAPIResponse?.error as any)?.data
+          ?.message,
+        title: 'Error',
+      });
     }
   }, [confirmPaymentTransactionAPIResponse]);
 
@@ -594,6 +659,13 @@ export const useReviewAndAcceptPaymentDrawer = ({
       } else {
         onCloseDrawer();
       }
+    } else if (createPaymentTransactionResponse?.isError) {
+      setToastMsg({
+        toast: true,
+        toastType: ToastType.ERROR,
+        msg: (createPaymentTransactionResponse?.error as any)?.data?.message,
+        title: 'Error',
+      });
     }
   }, [createPaymentTransactionResponse]);
 
@@ -645,5 +717,7 @@ export const useReviewAndAcceptPaymentDrawer = ({
     onUploadPayment,
     parsedFile,
     files,
+    toastMsg,
+    setToastMsg,
   };
 };

@@ -1,5 +1,6 @@
 import React, { useMemo } from 'react';
-import { ActivityIndicator, RefreshControl, ScrollView } from 'react-native';
+import { RefreshControl, ScrollView } from 'react-native';
+import { ActivityIndicator } from 'react-native-paper';
 import {
   Invoice,
   dispatch,
@@ -22,6 +23,8 @@ interface PaymentInvoiceViewProps {
   requiredThirdSection?: React.ReactNode;
   shimmerWidth?: number;
   shimmerHeight?: number;
+  filterPending?: boolean;
+  customer_Id?: string;
 }
 
 export const PaymentInvoiceView: React.FC<PaymentInvoiceViewProps> = ({
@@ -32,6 +35,8 @@ export const PaymentInvoiceView: React.FC<PaymentInvoiceViewProps> = ({
   requiredThirdSection,
   shimmerWidth,
   shimmerHeight,
+  filterPending,
+  customer_Id = '',
 }) => {
   const {
     invoiceList,
@@ -41,7 +46,13 @@ export const PaymentInvoiceView: React.FC<PaymentInvoiceViewProps> = ({
     config,
     onRefresh,
     handleEndReached,
-  } = usePaymentInvoiceView(dateRange, screen, onTotalInvoicesUpdate);
+  } = usePaymentInvoiceView(
+    dateRange,
+    screen,
+    onTotalInvoicesUpdate,
+    filterPending,
+    customer_Id
+  );
 
   const renderItem = useMemo(
     () =>

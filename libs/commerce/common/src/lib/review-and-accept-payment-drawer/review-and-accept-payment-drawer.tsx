@@ -18,7 +18,7 @@ import {
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import { TailSpin } from 'react-loader-spinner';
-import { DualDrawer } from '@zonofi/seller-design-system';
+import { DualDrawer, Toast } from '@zonofi/seller-design-system';
 import DrawerWrapper from '../drawer-wrapper/drawer-wrapper';
 import { Drawer } from '@mui/material';
 
@@ -62,6 +62,8 @@ export const ReviewAcceptPaymentDrawer: React.FC<
     onUploadPayment,
     parsedFile,
     files,
+    toastMsg,
+    setToastMsg,
   } = useReviewAndAcceptPaymentDrawer({ onClose, paymentId, isOpen });
   console.log('formData: ', formData);
 
@@ -80,7 +82,7 @@ export const ReviewAcceptPaymentDrawer: React.FC<
             <>
               <span>
                 {isCreate
-                  ? 'Upload Payment to '
+                  ? 'Upload Payment Receipt to '
                   : 'Review and Accept Payment from '}
               </span>
               <Avatar
@@ -172,6 +174,15 @@ export const ReviewAcceptPaymentDrawer: React.FC<
           </div>
         </div>
       </div>
+      <Toast
+        open={toastMsg.toast}
+        setToast={() =>
+          setToastMsg({ ...toastMsg, title: '', msg: '', toast: false })
+        }
+        title={toastMsg.title}
+        description={toastMsg.msg}
+        toastType={toastMsg.toastType}
+      />
     </Drawer>
   );
 };

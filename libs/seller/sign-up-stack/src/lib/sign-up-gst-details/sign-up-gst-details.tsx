@@ -1,21 +1,26 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { ZoButton, ZoInputText } from '@zonofi/zo-components';
 import { SVGS } from '../assets';
 import Button from '@mui/material/Button';
 import { SignUpContainer } from '../sign-up-container/sign-up-container';
 import './sign-up-gst-details.scss';
+import { SellerDetails } from '@zonofi/seller-rtk-store';
 
 interface SignUpGSTDetailsProps {
-  setShowCompanyDetails: (val: boolean) => void;
-  setShowWithoutGstin: (val: boolean) => void;
+  setShowWithoutGstin: () => void;
+  sellerDetails: SellerDetails;
+  onUpdateValue: (key: string, value: string) => void;
+  validateGST: () => void;
+  isValidatingGST: boolean;
 }
 
 export const SignUpGSTDetails: React.FC<SignUpGSTDetailsProps> = ({
-  setShowCompanyDetails,
   setShowWithoutGstin,
+  sellerDetails,
+  onUpdateValue,
+  validateGST,
+  isValidatingGST,
 }) => {
-  const [gstin, setGstin] = useState('');
-
   return (
     <SignUpContainer>
       <div className="gstin_screen">
@@ -31,22 +36,25 @@ export const SignUpGSTDetails: React.FC<SignUpGSTDetailsProps> = ({
             title={'GSTIN'}
             name={'gstin'}
             required={true}
-            value={gstin}
+            value={sellerDetails?.gstin}
             onBlur={() => {}}
             inputFieldProps={{
               name: 'gstin',
-              value: gstin,
+              value: sellerDetails?.gstin,
               onChange: (e: { target: { value: string } }) => {
-                const regex = /^[0-9A-Z]{0,15}$/;
+                const regex = /^[0-9A-Za-z]{0,15}$/;
                 if (regex.test(e.target.value)) {
-                  setGstin(e.target.value);
+                  onUpdateValue('gstin', e.target.value?.toUpperCase());
                 }
               },
               maxLength: 15,
             }}
             endAdornment={
-              <span className="text-gray-500"> {gstin.length}/15 </span>
+              <span className="text-gray-500">
+                {sellerDetails?.gstin?.length}/15{' '}
+              </span>
             }
+            disabled={true}
           />
           <p className="sellerProfile">
             <img
@@ -59,19 +67,21 @@ export const SignUpGSTDetails: React.FC<SignUpGSTDetailsProps> = ({
             seller profile.
           </p>
           <ZoButton
-            // onClick={() => console.log('Validate GSTIN:', gstin)}
-            onClick={() => setShowCompanyDetails(true)}
-            isLoading={false}
+            onClick={validateGST}
+            isLoading={isValidatingGST}
             label={'Validate GSTIN'}
             className="sign-up-now-btn"
-            disabled={gstin.length !== 15}
+            disabled={sellerDetails?.gstin?.length !== 15}
           />
           <span className="dontGstin primary-font-semibold">
             I don't have GSTIN{' '}
             <Button
               className="fillform"
               variant="text"
-              onClick={() => setShowWithoutGstin(true)}
+              onClick={() => {
+                onUpdateValue('gstin', '');
+                setShowWithoutGstin();
+              }}
             >
               Fill Form
               <img

@@ -3,7 +3,6 @@ import {
   Image,
   NativeSyntheticEvent,
   ImageErrorEventData,
-  ActivityIndicator,
   StyleSheet,
   TouchableOpacity,
   Linking,
@@ -15,6 +14,7 @@ import { useFileDownloader } from '../helpers';
 import { theme } from '@zonofi/common';
 import Icon from 'react-native-easy-icon';
 import { isEmpty } from 'lodash';
+import { ActivityIndicator } from 'react-native-paper';
 
 export const ImageView: React.FC<ImageViewProps> = ({
   link = '',

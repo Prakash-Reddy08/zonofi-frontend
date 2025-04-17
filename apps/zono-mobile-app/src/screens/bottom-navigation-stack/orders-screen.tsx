@@ -37,7 +37,7 @@ import {
 import { useFocusEffect } from '@react-navigation/native';
 import moment from 'moment';
 import { View } from 'react-native';
-import { ActivityIndicator } from 'react-native';
+import { ActivityIndicator } from 'react-native-paper';
 import Icon from 'react-native-easy-icon';
 
 export const OrdersScreen: React.FC<

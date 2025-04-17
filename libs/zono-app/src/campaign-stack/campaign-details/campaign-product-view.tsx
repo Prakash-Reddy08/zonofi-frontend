@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { ActivityIndicator, FlatList, View } from 'react-native';
+import { FlatList, View } from 'react-native';
+import { ActivityIndicator } from 'react-native-paper';
 import { isEmpty } from 'lodash';
 import { colors, globalStyles } from '../../styles';
 import { CampaignEmptyView } from './campaign-empty-view';

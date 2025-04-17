@@ -37,17 +37,10 @@ export const MoreOptionTootlip: React.FC<Props> = ({
       animationType="fade"
       onRequestClose={onClose}
     >
-      <Pressable
-        style={[
-          {
-            height: ACTUAL_HEIGHT,
-          },
-        ]}
-        onPressOut={onClose}
-      >
+      <Pressable style={[{ height: ACTUAL_HEIGHT }]} onPressOut={onClose}>
         <View
           style={[
-            globalStyles.borderRd16,
+            globalStyles.borderRd12,
             globalStyles.pV4,
             globalStyles.shadowGrey90Effect,
             globalStyles.posAbsolute,

@@ -253,7 +253,6 @@ export interface OfflinePaymentDetails {
   buyerWorkspaceId: string;
   inviteId: string;
   paymentDate: string;
-  files?: { fileName: string; url: string }[];
   amountPaid: number;
   allocatedAmount: number;
   currencyCode: string;
@@ -288,6 +287,12 @@ export interface OfflinePaymentDetails {
   responseStatus: string;
   clearingDate: string;
   doctype: string;
+  url: string;
+  files?: PaymentFile[];
+}
+
+interface PaymentFile {
+  fileName: string;
   url: string;
 }
 
@@ -1454,7 +1459,7 @@ export interface CreatePaymentTransactionRequest {
   proofOfPayment?: string;
   approvedBy?: string;
   createdBy?: string;
-  paymentRefCode: string;
+  paymentRefCode?: string;
   bankName?: string;
   bankAccountNumber?: string;
   bankReference?: string;
@@ -1536,6 +1541,7 @@ export interface ConfirmPaymentTransactionRequest {
   amountPaid: number;
   currencyCode: string;
   paymentMode: string;
+  upiId?: string;
   paymentType: string;
   doctype: string;
   paymentRefCode: string;
