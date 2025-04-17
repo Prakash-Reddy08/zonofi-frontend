@@ -1,10 +1,11 @@
-import React, { Suspense, useEffect } from 'react';
+import React, { Suspense, useEffect, useState, useRef } from 'react';
 import { Routes } from '../navigation';
 import { Provider as ReduxProvider } from 'react-redux';
 import { PersistGate } from 'redux-persist/integration/react';
 import { ToastComponent } from '@zonofi/seller-design-system';
 import { BrowserRouter as Router } from 'react-router-dom';
 import { ThemeContextProvider, loadFacebookSDK } from '@zonofi/shared';
+import { io, Socket } from 'socket.io-client';
 import {
   getIsAuthenticated,
   getUserId,
@@ -38,10 +39,65 @@ window.onerror = (msg, url, lineNo, columnNo, error) => {
 globalThis.sellerFirebaseApp = initializeApp(firebaseConfig);
 globalThis.sellerFirebaseMessaging = getMessaging(globalThis.sellerFirebaseApp);
 
+const SOCKET_URL = 'https://api.usertour.io';
+
 const InnerApp: React.FC = () => {
   const USER_ID = useAppSelector(getUserId);
 
   const isAuthenticated = useAppSelector(getIsAuthenticated);
+
+  const socketRef = useRef<Socket | null>(null);
+
+  useEffect(() => {
+    const socket = io(SOCKET_URL, {
+      extraHeaders: {
+        Origin: 'http://localhost:4200',
+      },
+    });
+
+    socketRef.current = socket;
+
+    socket.on('connect', () => {
+      console.log('Socket connected:', socket.id);
+
+      socket.emit(
+        'identity',
+        'abd2528a-1458-4f0e-b3df-f77dc3bc96ef',
+        (response) => {
+          console.log('Identity response:', response);
+        }
+      );
+
+      socket.emit(
+        'list-contents',
+        {
+          token: 'cm93rer4908wdvqhtn1j2tcja',
+          mode: 'normal',
+          userId: 'abd2528a-1458-4f0e-b3df-f77dc3bc96ef',
+        },
+        (response) => {
+          console.log('List Contents response:', response);
+        }
+      );
+    });
+
+    socket.on('list-contents', (data) => {
+      console.log('list-contents:', data);
+    });
+
+    socket.on('track-event', (data) => {
+      console.log('track-event:', data);
+    });
+
+    socket.on('connect_error', (err) => {
+      console.error('Socket connection error:', err.message);
+    });
+
+    return () => {
+      socket.disconnect();
+      console.log('🔌 Socket disconnected on cleanup');
+    };
+  }, []);
 
   useEffect(() => {
     if (process.env.NX_APP_ENV === 'QA' && USER_ID && USER_ID.length > 0) {
