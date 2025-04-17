@@ -1,6 +1,6 @@
-import React from 'react';
+import React, { useState } from 'react';
 import './contact-details.scss';
-import { SHARED_SVGS } from '@zonofi/shared';
+import { SHARED_SVGS, Tooltip } from '@zonofi/shared';
 import { ZoButton } from '@zonofi/zo-components';
 import { SVGS } from '../../Assets';
 
@@ -19,14 +19,31 @@ export const ContactDetails: React.FC<ContactDetailsProps> = ({
   isVerified = true,
   onEdit,
 }) => {
+  const [copiedPhone, setCopiedPhone] = useState(false);
+  const [copiedEmail, setCopiedEmail] = useState(false);
+
+  const copyToClipboard = (value: string, type: 'phone' | 'email') => {
+    navigator.clipboard.writeText(value).then(() => {
+      if (type === 'phone') {
+        setCopiedPhone(true);
+        setTimeout(() => setCopiedPhone(false), 1000);
+      } else {
+        setCopiedEmail(true);
+        setTimeout(() => setCopiedEmail(false), 1000);
+      }
+    });
+  };
   return (
     <div className="contact-details-card">
       <div className="contact-details-header">
-        <h2 className="contact-details-title">Contact Details</h2>
+        <div className="contact-details-title primary-font-regular">
+          Contact Details
+        </div>
         <ZoButton
           className="edit-button"
           label={'Edit Details'}
           onClick={onEdit}
+          variant="secondary"
         />
       </div>
 
@@ -34,30 +51,50 @@ export const ContactDetails: React.FC<ContactDetailsProps> = ({
 
       <div className="contact-details-content">
         <div className="avatar-container">
-          <div className="avatar">{name.charAt(0)}</div>
+          <img className="avatar" src={SVGS.ContactProfile} alt="" />
         </div>
 
         <div className="user-info">
-          <div className="user-name">
+          <div className="user-name primary-font-semibold">
             {name}
             {isVerified && <img src={SVGS.Approval} alt="" />}
           </div>
 
-          <div className="user-credentials">
+          <div className="user-credentials primary-font-regular">
             <div className="credential">
               <span>{phoneNumber}</span>
+              <Tooltip title="Copy to clipboard">
+                <img
+                  src={!copiedPhone ? SVGS.CopyClipBoard : SVGS.CheckIcon}
+                  alt=""
+                  onClick={() => {
+                    copyToClipboard(phoneNumber, 'phone');
+                  }}
+                />
+              </Tooltip>
             </div>
             <span className="credential-divider">•</span>
             <div className="credential">
               <span>{email}</span>
+              <Tooltip title="Copy to clipboard">
+                <img
+                  src={!copiedEmail ? SVGS.CopyClipBoard : SVGS.CheckIcon}
+                  alt=""
+                  onClick={() => {
+                    copyToClipboard(email, 'email');
+                  }}
+                />
+              </Tooltip>
             </div>
           </div>
         </div>
       </div>
 
       <div className="info-banner">
-        <img src={SHARED_SVGS.InfoIconBlack} alt="" className="info-icon" />
-        <p>The mobile number and email above are your login credentials.</p>
+        <img src={SHARED_SVGS.InfoIconBlack} alt="" />
+        <div className="primary-font-regular">
+          The mobile number and email above are your login credentials.
+        </div>
       </div>
     </div>
   );
