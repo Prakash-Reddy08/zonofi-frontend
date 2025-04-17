@@ -7,12 +7,6 @@
     column-gap: 12px;
     row-gap: 16px;
   }
-  .company-edit-inputs-3-cols {
-    display: grid;
-    grid-template-columns: auto auto auto;
-    column-gap: 12px;
-    row-gap: 16px;
-  }
 }
 .info-section {
   display: flex;
@@ -26,6 +20,10 @@
 }
 
 .company-address {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-top: 24px;
   .company-edit-inputs-3-cols {
     display: grid;
     grid-template-columns: auto auto auto;
