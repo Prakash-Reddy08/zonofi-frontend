@@ -94,14 +94,10 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
         <>
           <div className="create-campaign-header-back-icon-header">
             {currentStep !== 'Template' ? (
-              <img
-                alt="right"
-                src={SHARED_SVGS.LeftArrowIcon}
+              <SHARED_SVGS.CloseCross
                 style={{
                   cursor: 'pointer',
                 }}
-                width={'24px'}
-                height={'24px'}
                 onClick={() => {
                   if (currentStep !== 'Details') {
                     onClick && onClick();
@@ -112,6 +108,15 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
                 }}
               />
             ) : (
+              // <img
+              //   alt="right"
+              //   src={SHARED_SVGS.CloseCrossSvg}
+              //   style={{
+              //     cursor: 'pointer',
+              //   }}
+              //   width={'24px'}
+              //   height={'24px'}
+
               renderColseIcon()
             )}
 
@@ -237,6 +242,7 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
                       onButtonClick();
                     }
                   },
+                  styles: { padding: '0px 8px' },
                   font: 'semibold',
                   borderRadius: '4px',
                   disabled: !getPrimaryButtonStatus(),
@@ -258,6 +264,7 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
                     backgroundColor: '#32A7E8',
                     borderRadius: '4px',
                     font: 'semibold',
+                    styles: { padding: '0px 8px' },
                   }}
                   buttonStyles={{
                     height: 55,
