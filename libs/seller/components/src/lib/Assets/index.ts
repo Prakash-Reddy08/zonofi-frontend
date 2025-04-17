@@ -214,7 +214,7 @@ import VisaIcon from './svgs/VisaIcon.svg';
 import WalletIcon from './svgs/WalletIcon.svg';
 
 import CompanyLogo from './svgs/firm-company.svg';
-import Approval from './svgs/approval.svg';
+import Approval from './svgs/success-tick-new.svg';
 export const PNGS = {
   BroadCast: BroadCast,
   ChatImage: ChatImage,
