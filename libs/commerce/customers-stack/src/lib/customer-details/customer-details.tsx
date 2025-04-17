@@ -51,6 +51,7 @@ export interface CustomerDetailsProps {
   setIsCustomerDetailsDrawerOpen?: React.Dispatch<
     React.SetStateAction<boolean>
   >;
+  setOpenDrawer?: React.Dispatch<React.SetStateAction<boolean>>;
 }
 
 export const CustomerDetails: React.FC<CustomerDetailsProps> = ({
@@ -60,6 +61,7 @@ export const CustomerDetails: React.FC<CustomerDetailsProps> = ({
   setTab,
   closeDrawer,
   setIsCustomerDetailsDrawerOpen,
+  setOpenDrawer,
 }) => {
   // Sample teams member data
   const [teams, setTeams] = useState([
@@ -190,12 +192,14 @@ export const CustomerDetails: React.FC<CustomerDetailsProps> = ({
   const handleAddSegment = () => {
     setSegmentDrawerType?.('assign');
     setIsCustomerDetailsDrawerOpen?.(false);
+    setOpenDrawer?.(false);
     setTab?.(1);
   };
 
   const handleAddRoutes = () => {
     setSegmentDrawerType?.('assign');
     setIsCustomerDetailsDrawerOpen?.(false);
+    setOpenDrawer?.(false);
     setTab?.(0);
   };
 
