@@ -7,6 +7,7 @@ import { CampaignMobilePreview } from '../views/mobile-preview';
 import { fileData } from '../hooks/useCreateCampaign';
 import { CampaignPreview } from '../views/campaign-preview';
 import { CampaignActionType, CampaignCustomer } from '@zonofi/seller-rtk-store';
+import { TemplatePreview } from '@zonofi/shared';
 
 interface CampaignProps {
   currentStep: string;
@@ -27,7 +28,7 @@ interface CampaignProps {
   actionType: CampaignActionType;
   setOpenCustomerUploadDrawer: React.Dispatch<React.SetStateAction<boolean>>;
   openCustomerUploadDrawer: boolean;
-  setOpenCustomersDrawer: React.Dispatch<React.SetStateAction<boolean>>
+  setOpenCustomersDrawer: React.Dispatch<React.SetStateAction<boolean>>;
   openCustomersDrawer: boolean;
   addCustomerSuccess: () => void;
 }
@@ -49,10 +50,10 @@ export const Campaign: React.FC<CampaignProps> = ({
   openCustomerUploadDrawer,
   setOpenCustomersDrawer,
   openCustomersDrawer,
-  addCustomerSuccess
+  addCustomerSuccess,
 }) => {
   return (
-    <div className="create-campaign-drawer-campaign-page">
+    <div className="create-campaign-campaign-page">
       {(currentStep === 'Details' || currentStep === 'Preview') && (
         <div style={{ display: 'flex', height: '100%', width: '100%' }}>
           {currentStep === 'Details' && (

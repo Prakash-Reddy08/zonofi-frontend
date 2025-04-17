@@ -4,7 +4,7 @@ export enum FirmDetailsConstants {
   FIRMDETAILS = 'FIRMDETAILS',
   USERPROFILE = 'USERPROFILE',
   GSTPROFILE = 'GSTPROFILE',
-  FIRM_DETAILS = 'Firm Details',
+  FIRM_DETAILS = 'Company Details',
   ADDRESS_DETAILS = 'Firm Address',
   CURRENCY_TIME = 'Currency & Time Zone',
   HIERARCHY = 'Hierarchy',

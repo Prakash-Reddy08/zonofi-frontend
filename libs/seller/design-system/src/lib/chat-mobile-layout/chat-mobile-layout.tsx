@@ -1,8 +1,9 @@
 import React, { useContext } from 'react';
-import { ChatSVGS } from '@zonofi/chats-common';
+
 import './chat-mobile-layout.scss';
-import { SHARED_SVGS, ThemeContext } from '@zonofi/shared';
-import { COMMS_PNGS, COMMS_SVGS } from '../assets';
+import { CustomSvg, SHARED_SVGS, ThemeContext } from '@zonofi/shared';
+import { Z_SVGS } from '../assets';
+
 
 interface ChatMobileLayoutProps {
   children?: any;
@@ -17,9 +18,8 @@ export const ChatMobileLayout: React.FC<ChatMobileLayoutProps> = ({
 }) => {
   const { theme } = useContext(ThemeContext);
   return (
-    <div className="chat-mobile-layout" style={mobileLayoutStyles}>
-      <div className="chat-mobile-layout-header-section">
-        <div className="chat-mobile-layout-header">
+    <div className="chat-mobile-layout-commerce" style={mobileLayoutStyles}>
+      {/* <div className="chat-mobile-layout-header">
           <div
             className="chat-mobile-layout-header-left-section"
             style={theme.fontConfig.semiBold}
@@ -30,11 +30,30 @@ export const ChatMobileLayout: React.FC<ChatMobileLayoutProps> = ({
           <div className="chat-mobile-layout-header-right-section">
             <img src={COMMS_PNGS.BatteryIcon} />
           </div>
+        </div> */}
+
+      <div className="chat-mobile-layout-user-header">
+        <div className="chat-mobile-layout-user-header-arrow">
+          <CustomSvg
+            svg={SHARED_SVGS.ArrowLeftFC}
+            colors={{ fill: '#ffffff' }}
+            width={20}
+            height={20}
+            className="left-back-arrow"
+          />
+        </div>
+        <div className="chat-mobile-layout-user-header-title">
+          ZoTok <img src={Z_SVGS.GreenSuccessTick} alt="GreenSuccessTick" className='chat-mobile-layout-user-header-title-img' />
         </div>
 
-        <div className="chat-mobile-layout-user-header">
-          <img src={COMMS_SVGS.ZotokCircle} />
-          <span style={theme.fontConfig.semiBold}>Zotok powered by Zono</span>
+        <div className="chat-mobile-layout-user-header-end">
+          <CustomSvg
+            colors={{ fill: '#ffffff' }}
+            svg={SHARED_SVGS.KebabMenuIconFC}
+            width={20}
+            height={20}
+            className="kebab-menu-icon"
+          />
         </div>
       </div>
 

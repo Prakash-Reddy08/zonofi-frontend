@@ -6,7 +6,8 @@ import {
   useMemo,
   useState,
 } from 'react';
-import { ActivityIndicator, FlatList, RefreshControl } from 'react-native';
+import { FlatList, RefreshControl } from 'react-native';
+import { ActivityIndicator } from 'react-native-paper';
 import {
   ProductVariants,
   dispatch,

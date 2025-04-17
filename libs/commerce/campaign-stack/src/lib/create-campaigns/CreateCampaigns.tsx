@@ -173,8 +173,7 @@ export const CreateCampaign: React.FC<CreateCampaignProps> = ({
             await onClickPublish(publishedNow);
             if (currentStep === 'Preview') {
               onCloseActionDrawer();
-              setActionType &&
-                setActionType(CampaignActionType?.TEMPLATE_VIEW);
+              setActionType && setActionType(CampaignActionType?.TEMPLATE_VIEW);
               dispatch(updateSearchActive(false));
               dispatch(updateSearchKey(''));
             }
@@ -197,6 +196,7 @@ export const CreateCampaign: React.FC<CreateCampaignProps> = ({
           />
         ) : (
           <>
+            <div className="create-campaign-title">Campaign Details</div>
             <Campaign
               currentStep={currentStep ?? ''}
               campaignData={campaignData}
