@@ -68,6 +68,7 @@ import { custom } from 'zod';
 import {
   ChatActionViewInvoiceDrawer,
   ChatActionSendPaymentRequest,
+  SetPaymentReminderDrawer,
 } from '@zonofi/commerce-common';
 interface searchInvoice {
   workspaceId: string;
@@ -90,6 +91,8 @@ export const InvoicesScreen: React.FC = () => {
   const navigate = useNavigate();
   const [pageSize, setPageSize] = useState(20);
   const [openCalender, setOpenCalender] = useState(false);
+  const [openPaymentReminderDrawer, setOpenPaymentReminderDrawer] =
+    useState<boolean>(false);
   const actionDrawer = useAppSelector(getChatActionDrawer);
   const [fetchInvoiceSummary, invoiceSummary] = useLazyGetDaybookSummaryQuery();
   const [trackEventAPI] = useTrackEventMutation();
@@ -113,9 +116,10 @@ export const InvoicesScreen: React.FC = () => {
 
   useEffect(() => {
     if (publishToBotRes?.isSuccess) {
-     
       const numberOfInvoices = customerDetails?.invoices?.length ?? 0;
-      const numberOfCustomers = new Set(customerDetails?.invoices?.map((x) => x.inviteId)).size;
+      const numberOfCustomers = new Set(
+        customerDetails?.invoices?.map((x) => x.inviteId)
+      ).size;
       console.log('numberOfInvoices: ', numberOfInvoices);
       console.log('numberOfCustomers: ', numberOfCustomers, customerDetails);
       dispatch(
@@ -618,6 +622,8 @@ export const InvoicesScreen: React.FC = () => {
                 bulkSendPaymentRequest={bulkSendPaymentRequest}
                 setCustomerDetails={setCustomerDetails}
                 setMultiSelection={setMultiSelection}
+                openPaymentReminderDrawer={openPaymentReminderDrawer}
+                setOpenPaymentReminderDrawer={setOpenPaymentReminderDrawer}
               />
             ) : (
               <EmptyView
@@ -636,6 +642,10 @@ export const InvoicesScreen: React.FC = () => {
                 publishToBotRes={publishToBotRes}
               />
             )}
+            <SetPaymentReminderDrawer
+              open={openPaymentReminderDrawer}
+              onClose={() => setOpenPaymentReminderDrawer(false)}
+            />
           </div>
           <InvoiceDownloadAction
             selectedInvoiceIds={selectedInvoiceIds}

@@ -3,7 +3,6 @@ import {
   View,
   TextInput,
   TouchableOpacity,
-  ActivityIndicator,
   StyleProp,
   ViewStyle,
 } from 'react-native';
@@ -11,6 +10,7 @@ import { messageInputStyles } from './styles';
 import { conversationStyles } from '../styles';
 import { theme } from '@zonofi/common';
 import { chatStyles, ChatSVGS } from '@zonofi/chats-common';
+import { ActivityIndicator } from 'react-native-paper';
 
 interface InputBoxProps {
   disabled: boolean;

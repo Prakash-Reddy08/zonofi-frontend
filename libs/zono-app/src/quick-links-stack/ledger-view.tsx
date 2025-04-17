@@ -14,7 +14,8 @@ import {
 import _, { isEmpty } from 'lodash';
 import moment from 'moment';
 import React, { useEffect, useMemo, useState } from 'react';
-import { ActivityIndicator, RefreshControl } from 'react-native';
+import { RefreshControl } from 'react-native';
+import { ActivityIndicator } from 'react-native-paper';
 import { SVGS } from '../assets';
 import {
   BottomSheetModalWrapper,
