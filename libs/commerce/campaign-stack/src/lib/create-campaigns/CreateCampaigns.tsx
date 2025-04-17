@@ -143,9 +143,6 @@ export const CreateCampaign: React.FC<CreateCampaignProps> = ({
     productRefresh,
   });
 
-  React.useEffect(() => {
-    setActionType && setActionType(CampaignActionType.CREATE_CAMPAIGN);
-  }, []);
 
   return (
     <>
