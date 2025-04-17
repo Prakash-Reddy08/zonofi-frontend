@@ -492,6 +492,11 @@
       align-items: center;
       cursor: pointer;
 
+      &:hover {
+        border: 1px solid #32a7e8;
+        background-color: #d2edfd;
+      }
+
       span {
         flex: 1;
       }
