@@ -148,7 +148,7 @@ export const PersonalDetailsScreen: React.FC<
                 ref={inputRef}
                 editable={!nonEditableFields?.includes(option.label)}
                 value={option.value}
-                label={` ${option.label} `}
+                label={`${option.label}`}
                 onChangeText={(text) => {
                   setName(text);
                   text && setErrorMessage('');

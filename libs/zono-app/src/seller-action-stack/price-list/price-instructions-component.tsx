@@ -77,7 +77,7 @@ export const PriceInstructionComponent: React.FC<
       <AnimatedTextInput
         ref={inputRef}
         value={inputValue}
-        label={` ${Strings.ENTER_INSTRUCTIONS} `}
+        label={`${Strings.ENTER_INSTRUCTIONS}`}
         onChangeText={(text) => {
           onChangeText(text);
         }}

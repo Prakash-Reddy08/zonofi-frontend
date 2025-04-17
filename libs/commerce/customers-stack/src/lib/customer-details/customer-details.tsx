@@ -51,6 +51,7 @@ export interface CustomerDetailsProps {
   setIsCustomerDetailsDrawerOpen?: React.Dispatch<
     React.SetStateAction<boolean>
   >;
+  setOpenDrawer?: React.Dispatch<React.SetStateAction<boolean>>;
 }
 
 export const CustomerDetails: React.FC<CustomerDetailsProps> = ({
@@ -60,6 +61,7 @@ export const CustomerDetails: React.FC<CustomerDetailsProps> = ({
   setTab,
   closeDrawer,
   setIsCustomerDetailsDrawerOpen,
+  setOpenDrawer,
 }) => {
   // Sample teams member data
   const [teams, setTeams] = useState([
@@ -190,12 +192,14 @@ export const CustomerDetails: React.FC<CustomerDetailsProps> = ({
   const handleAddSegment = () => {
     setSegmentDrawerType?.('assign');
     setIsCustomerDetailsDrawerOpen?.(false);
+    setOpenDrawer?.(false);
     setTab?.(1);
   };
 
   const handleAddRoutes = () => {
     setSegmentDrawerType?.('assign');
     setIsCustomerDetailsDrawerOpen?.(false);
+    setOpenDrawer?.(false);
     setTab?.(0);
   };
 
@@ -264,11 +268,18 @@ export const CustomerDetails: React.FC<CustomerDetailsProps> = ({
 
   const [copied, setCopied] = useState(false);
   const [copiedMobile, setCopiedMobile] = useState(false);
+  const [copiedMobile2, setCopiedMobile2] = useState<boolean>(false);
 
   const copyMobileToClipboard = (text: string) => {
     navigator.clipboard.writeText(text);
     setCopiedMobile(true);
     setTimeout(() => setCopiedMobile(false), 2000); // Reset after 2 seconds
+  };
+
+  const copyMobile2ToClipboard = (text: string) => {
+    navigator.clipboard.writeText(text);
+    setCopiedMobile2(true);
+    setTimeout(() => setCopiedMobile2(false), 2000);
   };
 
   const copyToClipboard = (text: string) => {
@@ -353,11 +364,56 @@ export const CustomerDetails: React.FC<CustomerDetailsProps> = ({
               // value={
               //   `+91 ${customerDetails?.phoneNumber2?.substring(3)}`}
               value={
-                <div
-                  style={{ display: 'flex', alignItems: 'center', gap: '8px' }}
-                >
-                  <span>+91 {customerDetails?.phoneNumber2?.substring(3)}</span>
-                </div>
+                customerDetails?.phoneNumber2?.length > 3 ? (
+                  <div
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: '8px',
+                    }}
+                  >
+                    <span>
+                      +91 {customerDetails?.phoneNumber2?.substring(3)}
+                    </span>
+                    <ZoTooltip
+                      title={copiedMobile2 ? 'Copied!' : 'Copy'}
+                      arrowDirection="top"
+                      theme="light"
+                    >
+                      <span
+                        style={{
+                          display: 'inline-flex',
+                          alignItems: 'center',
+                          cursor: 'pointer',
+                        }}
+                        onClick={() =>
+                          copyMobile2ToClipboard(
+                            `+91 ${customerDetails?.phoneNumber2?.substring(3)}`
+                          )
+                        }
+                      >
+                        {copiedMobile2 ? (
+                          <>
+                            <CheckIcon
+                              style={{ color: '#589981', fontSize: '16px' }}
+                            />
+                            <span
+                              style={{ color: '#589981', fontSize: '14px' }}
+                            >
+                              Copied!
+                            </span>
+                          </>
+                        ) : (
+                          <ContentCopyIcon
+                            style={{ color: '#888', fontSize: '16px' }}
+                          />
+                        )}
+                      </span>
+                    </ZoTooltip>
+                  </div>
+                ) : (
+                  <span>-</span>
+                )
               }
             />
           </div>
@@ -441,9 +497,6 @@ export const CustomerDetails: React.FC<CustomerDetailsProps> = ({
         />
       ),
       divider: true,
-    },
-    {
-      heading: '',
     },
     {
       heading: 'Address Details',

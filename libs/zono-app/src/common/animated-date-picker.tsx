@@ -15,9 +15,6 @@ import Animated, {
   Easing,
   interpolate,
 } from 'react-native-reanimated';
-import { Strings } from '../constants';
-import moment from 'moment';
-import { isUndefined } from 'lodash';
 import { Text } from './text';
 import { DatePickerModal } from './date-picker-modal';
 
@@ -50,29 +47,21 @@ export const AnimatedDatePicker: React.FC<AnimatedDatePickerProps> = ({
   borderColor = colors['lightTheme'].textSecondary,
   labelTextStyle = globalStyles.ttHovesBold10.fontFamily,
 }) => {
-  const animatedShared = useSharedValue(0);
-
+  const animatedShared = useSharedValue(dateValue || visible ? 1 : 0);
   const [heights, setHeights] = React.useState({
     containerHeight: 0,
     labelHeight: 0,
   });
 
   React.useEffect(() => {
-    if (visible || dateValue) {
-      animatedShared.value = withTiming(1, {
-        duration: 250,
-        easing: Easing.linear,
-      });
-    } else {
-      animatedShared.value = withTiming(0, {
-        duration: 250,
-        easing: Easing.linear,
-      });
-    }
+    animatedShared.value = withTiming(visible || dateValue ? 1 : 0, {
+      duration: 250,
+      easing: Easing.linear,
+    });
   }, [visible, dateValue]);
 
   const animatedStyle = useAnimatedStyle(() => {
-    let topVal = heights.containerHeight / 2 - heights.labelHeight / 2 + 16;
+    const topVal = heights.containerHeight / 2 - heights.labelHeight / 2 + 16;
     return {
       top: interpolate(animatedShared.value, [0, 1], [topVal, -6]),
       fontSize: interpolate(animatedShared.value, [0, 1], [16, 10]),
@@ -82,6 +71,12 @@ export const AnimatedDatePicker: React.FC<AnimatedDatePickerProps> = ({
           : labelTextStyle,
     };
   });
+
+  const handlePress = () => {
+    if (!disabled) {
+      onDatePress();
+    }
+  };
 
   return (
     <>
@@ -93,22 +88,21 @@ export const AnimatedDatePicker: React.FC<AnimatedDatePickerProps> = ({
           });
         }}
         style={containerStyle}
+        collapsable={false}
       >
         <TouchableOpacity
           activeOpacity={0.7}
           style={[
             globalStyles.flexRowAlCenterJcSpaceBetn,
-            globalStyles.pV16,
+            globalStyles.pV14,
             globalStyles.pH12,
             globalStyles.borderRd8,
             globalStyles.borderWidth1,
-            {
-              borderColor: borderColor,
-              opacity: disabled ? 0.4 : 1,
-            },
+            { borderColor },
           ]}
-          onPress={onDatePress}
+          onPress={handlePress}
           disabled={disabled}
+          hitSlop={globalStyles.hitSlopStyle}
         >
           <Text
             style={[
@@ -116,12 +110,7 @@ export const AnimatedDatePicker: React.FC<AnimatedDatePickerProps> = ({
               { color: colors['lightTheme'].secondaryBlack },
             ]}
           >
-            {!isUndefined(date) && moment(date).isValid()
-              ? `${Strings.X.replace(
-                  'X',
-                  `${moment(date).format('DD/MM/YYYY')}`
-                )}`
-              : dateValue}
+            {dateValue}
           </Text>
           <SVGS.CalendarIcon />
         </TouchableOpacity>
@@ -131,7 +120,7 @@ export const AnimatedDatePicker: React.FC<AnimatedDatePickerProps> = ({
             globalStyles.posAbsolute,
             animatedStyle,
             {
-              left: 14,
+              left: 12,
               backgroundColor: colors['lightTheme'].white,
               color: labeltextColor,
             },

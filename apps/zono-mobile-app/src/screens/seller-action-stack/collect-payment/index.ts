@@ -1,2 +1,2 @@
 export * from './collect-payment-screen';
-export * from './payment-confirmation-screen';
+export * from './pending-invoices-screen';

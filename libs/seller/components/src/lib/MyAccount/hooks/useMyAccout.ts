@@ -23,6 +23,18 @@ export const useMyAccount = () => {
       modalType: 'CompanyEdit',
     });
   };
+  const openContactEdit = () => {
+    setModalState({
+      isOpen: true,
+      modalType: 'ContactEdit',
+    });
+  };
+  const openOtherDetailsEdit = () => {
+    setModalState({
+      isOpen: true,
+      modalType: 'OtherEdit',
+    });
+  };
   return {
     tabs,
     selectedTab,
@@ -31,5 +43,7 @@ export const useMyAccount = () => {
     setModalState,
     openCompanyEdit,
     onCloseModal,
+    openContactEdit,
+    openOtherDetailsEdit,
   };
 };

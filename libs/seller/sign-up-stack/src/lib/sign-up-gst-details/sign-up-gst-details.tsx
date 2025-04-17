@@ -54,7 +54,6 @@ export const SignUpGSTDetails: React.FC<SignUpGSTDetailsProps> = ({
                 {sellerDetails?.gstin?.length}/15{' '}
               </span>
             }
-            disabled={true}
           />
           <p className="sellerProfile">
             <img

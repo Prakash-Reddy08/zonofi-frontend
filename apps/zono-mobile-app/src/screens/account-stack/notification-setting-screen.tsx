@@ -1,4 +1,5 @@
-import { ActivityIndicator, View } from 'react-native';
+import { View } from 'react-native';
+import { ActivityIndicator } from 'react-native-paper';
 import { AccountStackNavProps, ScreenWrapper } from '@zonofi/zono-app';
 import {
   AppId,
