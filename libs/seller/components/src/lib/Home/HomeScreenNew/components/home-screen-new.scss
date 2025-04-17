@@ -1,0 +1,219 @@
+@mixin flexGap($direction: row, $gap: 8px) {
+  display: flex;
+  flex-direction: $direction;
+  gap: $gap;
+}
+
+.home-screen-new {
+  @include flexGap(column, 24px);
+  padding: 16px 12px;
+  background-image: radial-gradient(
+      circle 315px at left 280px top 300px,
+      rgba(52, 73, 232, 0.46),
+      rgba(119, 137, 240, 0.33),
+      transparent 70%
+    ),
+    radial-gradient(
+      circle 250px at bottom 350px right 200px,
+      rgba(52, 167, 232, 0.55),
+      rgba(119, 196, 240, 0.4),
+      transparent 70%
+    );
+
+  &-header {
+    @include flexGap(column, 0px);
+
+    &-heading {
+      font-size: 24px;
+      color: #000000;
+      line-height: 32px;
+    }
+
+    &-subheading {
+      color: #8c8c8c;
+      font-size: 16px;
+      line-height: 22px;
+    }
+  }
+
+  &-container {
+    @include flexGap(column, 0px);
+    border-radius: 8px;
+    flex: 1;
+
+    &-bar {
+      width: 100%;
+      height: 8px;
+      border-radius: 8px 8px 0px 0px;
+      background: linear-gradient(
+        90deg,
+        #8c3cff -0.88%,
+        #32a7e8 24.28%,
+        #2abb7f 49.35%,
+        #0067ff 74.08%,
+        #262626 99.16%
+      );
+    }
+
+    &-body {
+      padding: 24px 20px;
+      background-color: #ffffff;
+      @include flexGap(column, 32px);
+
+      &-header {
+        @include flexGap(column, 4px);
+
+        &-text {
+          font-size: 14px;
+          color: #595959;
+        }
+
+        &-heading {
+          color: #262626;
+          font-size: 20px;
+        }
+
+        &-subheading {
+          color: #595959;
+          font-size: 16px;
+        }
+      }
+
+      &-completion {
+        @include flexGap(column, 4px);
+
+        &-bar {
+          width: 100%;
+          height: 10px;
+          border-radius: 50px;
+          background-color: #ccefe0;
+        }
+
+        &-percent {
+          @include flexGap(column, 2px);
+
+          &-text {
+            color: #262626;
+          }
+        }
+      }
+
+      &-steps {
+        @include flexGap(row, 16px);
+
+        &-item {
+          padding: 16px;
+          @include flexGap(column, 32px);
+          border-radius: 8px;
+          border: 1px solid #d9d9d9;
+          width: 260px;
+          background: radial-gradient(
+            98.63% 73.25% at 111.08% -21.04%,
+            #f0f0f0 0%,
+            #ffffff 100%
+          );
+
+          &-label {
+            padding: 2px 8px;
+            border-radius: 50px;
+            background-color: #f0f0f0;
+            color: #000000;
+            text-transform: uppercase;
+            width: fit-content;
+            font-size: 10px;
+          }
+
+          &-container {
+            @include flexGap(column, 16px);
+
+            &-image {
+              width: 50px;
+              height: 50px;
+              border: 1px solid #fcfcfc;
+              border-radius: 6px;
+            }
+
+            &-text {
+              @include flexGap(column, 2px);
+
+              &-heading {
+                font-size: 14px;
+                color: #262626;
+              }
+
+              &-subheading {
+                font-size: 12px;
+                color: #595959;
+              }
+            }
+          }
+
+          &-button {
+            width: 100%;
+            border-radius: 4px;
+            border: 2px solid #d9d9d9;
+            font-size: 14px;
+            background-color: transparent;
+            color: #000000;
+
+            &:hover {
+              background-color: #f0f0f0;
+            }
+          }
+        }
+
+        .item-selected {
+          position: relative;
+          border-radius: 8px;
+          background: radial-gradient(
+            98.63% 73.25% at 111.08% -21.04%,
+            #e6f0ff 0%,
+            #ffffff 100%
+          );
+          z-index: 0;
+        }
+
+        .item-selected::before {
+          content: '';
+          position: absolute;
+          inset: 0;
+          padding: 3px; /* border width */
+          border-radius: 8px;
+          background: linear-gradient(
+            140.86deg,
+            #8c3cff -1.16%,
+            #32a7e8 27.59%,
+            #2abb7f 50.59%,
+            #0067ff 76.72%,
+            #000000 103.37%
+          );
+          -webkit-mask: linear-gradient(#fff 0 0) content-box,
+            linear-gradient(#fff 0 0);
+          -webkit-mask-composite: xor;
+          mask-composite: exclude;
+          z-index: -1;
+        }
+
+        .item-completed {
+          background: radial-gradient(
+            98.63% 73.25% at 111.08% -21.04%,
+            #eaf8f2 0%,
+            #ffffff 100%
+          );
+        }
+
+        .button-selected {
+          background: linear-gradient(93.07deg, #32a7e8 6.97%, #8c3cff 113.11%);
+          border: 0px;
+          color: #ffffff;
+        }
+
+        .button-completed {
+          background-color: #2abb7f;
+          border: 0px;
+          color: #ffffff;
+        }
+      }
+    }
+  }
+}

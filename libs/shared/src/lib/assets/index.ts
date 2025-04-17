@@ -453,6 +453,11 @@ import ImageIcon from './svgs/image-icon.svg';
 import ReminderIcon from './svgs/reminder-icon.svg';
 import FreeBadgeLottie from './lotties/free_badge_lottie.json';
 import OfferDiscountLottie from './lotties/offer_discount_lottie.json';
+import BuildCustomerList from './pngs/build-customer-list.png';
+import ManageCatalogue from './pngs/manage-catalogue.png';
+import PublishCampaign from './pngs/publish-campaign.png';
+import Whatsapp from './pngs/whatsapp.png';
+import StartIcon from './svgs/start-icon.svg';
 
 export const SHARED_LOTTIES = {
   FreeBadgeLottie,
@@ -483,6 +488,10 @@ export const SHARED_PNGS = {
   InfoBlue3d,
   DiscountIconNew,
   FreeImage,
+  BuildCustomerList,
+  ManageCatalogue,
+  Whatsapp,
+  PublishCampaign,
 };
 
 export const SHARED_SVGS = {
@@ -908,4 +917,5 @@ export const SHARED_SVGS = {
   UploadWhiteIcon,
   ParseFileIcon,
   ImageIcon,
+  StartIcon,
 };
