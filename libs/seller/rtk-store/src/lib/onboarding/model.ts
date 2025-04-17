@@ -161,3 +161,26 @@ export enum SellerDetailsIndustry {
   OTHERS = 'OTHERS',
   DAIRY = 'DAIRY',
 }
+
+export interface GSTDetailsResponse {
+  firm_name: string;
+  address: GSTAddress;
+  valid_till: string;
+  gstin_number: string;
+}
+
+export interface GSTAddress {
+  bnm: string;
+  st: string;
+  loc: string;
+  bno: string;
+  dst: string;
+  lt: string;
+  locality: string;
+  pncd: string;
+  landMark: string;
+  stcd: string;
+  geocodelvl: string;
+  flno: string;
+  lg: string;
+}

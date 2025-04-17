@@ -13,12 +13,14 @@ import {
 import { useSignUp } from './use-sign-up';
 import './SignUp.scss';
 import {
+  ErrorVariants,
   SellerDetails,
   authenticate,
   dispatch,
   getRefreshToken,
   getToken,
   logOut,
+  showToast,
   useAppSelector,
   useCreateSellerMutation,
   useLazyGetGSTDetailsQuery,
@@ -201,7 +203,15 @@ export const SignUp: React.FC = () => {
       setStep(SignUpStep.COMPANY_DETAILS);
     } else if (validateGSTAPIResponse?.isError) {
       console.log('validateGSTAPIResponse: ', validateGSTAPIResponse);
-      setStep(SignUpStep.COMPANY_DETAILS);
+      //   setStep(SignUpStep.COMPANY_DETAILS);
+      dispatch(
+        showToast({
+          message: (validateGSTAPIResponse.error as any)?.data?.message,
+          type: ErrorVariants.DANGER,
+          canDisplay: true,
+          responseStatus: 'Error',
+        })
+      );
     }
   }, [validateGSTAPIResponse]);
 
