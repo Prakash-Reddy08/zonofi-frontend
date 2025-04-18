@@ -95,7 +95,7 @@ import FacebookGreyIcon from './svgs/facebook-grey.svg';
 import FormGreyIcon from './svgs/form-icon-grey.svg';
 import MobileGreyIcon from './svgs/mobile-icon-grey.svg';
 import WhatsAppIcon from './svgs/whatsapp-icon.svg';
-import CheckBoxZonoBlue from './svgs/checkboxZonoBlue.svg';
+import CheckBoxZonoBlue from './svgs/Checked.svg';
 import CheckBoxBlack from './svgs/checkboxBlack.svg';
 import PoweredByZonoLogo from './svgs/powered-by-zono.svg';
 import PoweredByZonoNavLogo from './svgs/powered-by-zono-nav.svg';
