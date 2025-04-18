@@ -5,6 +5,7 @@ import './sign-up-now.scss';
 import { useSignUpNow } from './hooks/use-sign-up-now';
 import { isEmpty } from 'lodash';
 import OtpInput from 'react-otp-input';
+import { SHARED_SVGS } from '@zonofi/shared';
 
 interface SignUpNowProps {
   setIsOtpVerified: (val: boolean) => void;
@@ -27,6 +28,12 @@ export const SignUpNow: React.FC<SignUpNowProps> = ({
     showOtpInput,
     onVerifyOtp,
     verifyOtpAPIResponse,
+    timer,
+    formatTime,
+    showResendOtpButton,
+    resendEnabled,
+    errorMessage,
+    resendOTPInput,
   } = useSignUpNow({ setIsOtpVerified, onUpdateValue });
 
   return (
@@ -66,17 +73,24 @@ export const SignUpNow: React.FC<SignUpNowProps> = ({
             }}
           />
           {!showOtpInput && (
-            <ZoButton
-              onClick={onGenerateOtp}
-              isLoading={sendOtpAPIResponse?.isLoading}
-              label={'Generate OTP'}
-              className="sign-up-now-btn"
-              disabled={
-                isEmail
-                  ? isEmpty(loginVal)
-                  : isEmpty(loginVal) && loginVal?.length !== 10
-              }
-            />
+            <>
+              {errorMessage && (
+                <span className="error-message primary-font-semibold">
+                  {errorMessage}
+                </span>
+              )}
+              <ZoButton
+                onClick={onGenerateOtp}
+                isLoading={sendOtpAPIResponse?.isLoading}
+                label={'Generate OTP'}
+                className="sign-up-now-btn"
+                disabled={
+                  isEmail
+                    ? isEmpty(loginVal)
+                    : isEmpty(loginVal) && loginVal?.length !== 10
+                }
+              />
+            </>
           )}
           {showOtpInput && (
             <>
@@ -99,6 +113,31 @@ export const SignUpNow: React.FC<SignUpNowProps> = ({
                   fontSize: 16,
                 }}
               />
+              <div className="otp-resend-timer-wrapper">
+                {timer > 0 ? (
+                  <span className="primary-font-semibold">
+                    Resend OTP in: {formatTime(timer)}
+                  </span>
+                ) : (
+                  <span className="primary-font-semibold">
+                    Resend OTP in 0:00
+                  </span>
+                )}
+                {showResendOtpButton && (
+                  <ZoButton
+                    onClick={resendOTPInput}
+                    disabled={!resendEnabled}
+                    label={'Resend OTP'}
+                    className="resend-otp-btn"
+                    variant="secondary"
+                  />
+                )}
+              </div>
+              {errorMessage && (
+                <span className="error-message primary-font-semibold">
+                  {errorMessage}
+                </span>
+              )}
               <ZoButton
                 onClick={onVerifyOtp}
                 isLoading={verifyOtpAPIResponse?.isLoading}
