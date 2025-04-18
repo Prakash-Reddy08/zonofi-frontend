@@ -1,4 +1,5 @@
-import { ActivityIndicator, TouchableOpacity, View } from 'react-native';
+import { TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator } from 'react-native-paper';
 import Icon from 'react-native-easy-icon';
 import { colors, globalStyles } from '../styles';
 import { Text } from './text';

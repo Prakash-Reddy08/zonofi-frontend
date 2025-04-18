@@ -46,7 +46,6 @@ import {
   PaymentReportScreen,
   CampaignScreen,
   CampaignDetailScreen,
-  CreateCampaignModule,
 } from '../../screens';
 import {
   CFA_COMMERCE_APP_ROUTES,
@@ -61,7 +60,6 @@ import {
   useGetLoggedInUserType,
 } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
-
 
 export const AppNavigator = () => {
   const location = useLocation();
@@ -593,12 +591,6 @@ export const AppNavigator = () => {
         [CFA_COMMERCE_APP_ROUTES.CAMPAIGN_DETAILS].map((path) => ({
           path,
           element: permissionWrapper([], CampaignDetailScreen),
-        }))
-      )}
-      {useRoutes(
-        [CFA_COMMERCE_APP_ROUTES.CREATE_CAMPAIGN].map((path) => ({
-          path,
-          element: permissionWrapper([], CreateCampaignModule),
         }))
       )}
     </>

@@ -38,6 +38,7 @@ interface AnimatedSearchBarProps {
   showImageSearch?: boolean;
   showBackIcon?: boolean;
   maxWidth?: number;
+  needBottomSpace?: boolean;
 }
 
 export const AnimatedSearchBar: React.FC<AnimatedSearchBarProps> = ({
@@ -63,6 +64,7 @@ export const AnimatedSearchBar: React.FC<AnimatedSearchBarProps> = ({
   showImageSearch = false,
   showBackIcon = false,
   maxWidth,
+  needBottomSpace = false,
 }) => {
   const { search, updateSearchQuery } = useSearchDebounce(1000);
 
@@ -84,6 +86,7 @@ export const AnimatedSearchBar: React.FC<AnimatedSearchBarProps> = ({
       style={[
         globalStyles.flexRowAlCenter,
         !hideVerticalSpace && globalStyles.mV12,
+        needBottomSpace && globalStyles.mB12,
       ]}
       entering={SlideInRight.duration(300)}
       exiting={SlideOutLeft.duration(300)}

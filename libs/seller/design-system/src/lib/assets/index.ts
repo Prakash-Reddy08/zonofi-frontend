@@ -100,6 +100,7 @@ import PharmarackLogo from './svgs/pharmarackLogo.svg';
 import PharmarackHorizontal from './svgs/pharmarackHorizontal.svg';
 import PharmarackVertical from './svgs/pharmarackVertical.svg';
 import SuccessTick from './svgs/tick.svg';
+import GreenSuccessTick from './svgs/Success-Tick.svg';
 import CheckUnselected from './svgs/checkbox.svg';
 import CheckSelected from './svgs/checkboxGreen.svg';
 import Verified from './svgs/verified.svg';
@@ -144,7 +145,6 @@ import SearchNew from './svgs/SearchNew.svg';
 import DownloadNew from './svgs/DownloadNew.svg';
 import CloseIcon from './svgs/closeIcon.svg';
 import { ReactComponent as CloseCross } from './svgs/close.svg';
-import closeCrossIcon from './svgs/close.svg'
 import GSLedger from './svgs/GS_Ledger.svg';
 import GSManagement from './svgs/GS_Management.svg';
 import GSOrders from './svgs/GS_Order.svg';
@@ -189,7 +189,6 @@ import { ReactComponent as DownloadFile } from './svgs/downloadFile.svg';
 import AcceptTick from './svgs/accept-tick.svg';
 import UploadBlue from './svgs/upload-blue.svg';
 import SettingsBlue from './svgs/settings-blue.svg';
-import arrowRight from './svgs/arrow_right.svg'
 import { ReactComponent as CheckboxUncheckedSVG } from './svgs/checkbox-unchecked.svg';
 import { ReactComponent as CheckboxCheckedSVG } from './svgs/checkbox-checked-pharma-blue.svg';
 import { ReactComponent as CheckboxNeutralSVG } from './svgs/checkbox-neutral.svg';
@@ -443,10 +442,8 @@ export const Z_SVGS = {
   NotificationWAppSyncedIcon,
   DownloadFile,
   AcceptTick,
-  closeCrossIcon,
   UploadBlue,
   SettingsBlue,
-  arrowRight,
   RightArrow,
   RightArrowComp: RightArrowComp,
   WarningRoundYellowSmall,
@@ -458,6 +455,7 @@ export const Z_SVGS = {
   NewProduct,
   XLSFile,
   SearchEnter,
+  GreenSuccessTick,
   SearchIcon: SearchIcon,
 };
 

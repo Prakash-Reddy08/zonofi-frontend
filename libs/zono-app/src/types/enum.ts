@@ -346,6 +346,12 @@ export enum PaymentTabOptions {
   INVOICE = 1,
 }
 
+export enum CampaignTabOptions {
+  CUSTOMERS = 0,
+  PRODUCTS = 1,
+  DETAILS = 2,
+}
+
 export enum PaymentModeType {
   CASH = 'Cash',
   CHQ = 'Cheque',
@@ -371,4 +377,12 @@ export enum PaymentFieldKeys {
   UPI_ID = 'upiId',
   INSTRUMENT_NUMBER = 'instrumentNumber',
   PAYMENT_TYPE = 'paymentType',
+}
+
+export enum CampaignActionsKeys {
+  EDIT_TEMPLATE = 'Edit Template',
+  CAMPAIGN = 'Campaign',
+  PRODUCTS = 'Products',
+  CUSTOMERS = 'Customers',
+  REVIEW = 'Review',
 }

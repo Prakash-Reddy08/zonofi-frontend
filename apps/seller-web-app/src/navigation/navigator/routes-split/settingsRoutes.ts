@@ -7,9 +7,9 @@ import {
   WhatsappTemplateScreen,
   BankDetailsScreen,
   WhatsappTemplateManagerScreen,
+  MessageBots,
 } from '../../../screens';
 import { SalesTeamScreen } from '@zonofi/seller-components';
-import { WhatsappTemplateDetailsScreen } from '@zonofi/seller-design-system';
 
 const settingsRoutes = [
   {
@@ -61,6 +61,11 @@ const settingsRoutes = [
     value: ALL_ROUTES.WHATSAPP_ONBOARDING_SCREEN.path,
     element: WhatsAppOnboardingScreen,
     permissions: ALL_ROUTES.WHATSAPP_ONBOARDING_SCREEN.permissions,
+  },
+  {
+    value: ALL_ROUTES.MESSAGE_BOTS.path,
+    element: MessageBots,
+    permissions: ALL_ROUTES.MESSAGE_BOTS.permissions,
   },
   {
     value: ALL_ROUTES.WHATSAPP_TEMPLATE_DETAILS.path,

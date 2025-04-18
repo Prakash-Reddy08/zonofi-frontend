@@ -39,4 +39,5 @@ export * from './TemplateEditOrCreate/template-create-or-update';
 export * from './SignUp/SignUp';
 export * from './upload-order-flow/upload-order-flow';
 export * from './erp-order-upload-batch-details/erp-order-upload-batch-details';
+export * from './MessageBots/message-bots';
 export * from './checklist-component-demo-test-screen/checklist-component-test';
