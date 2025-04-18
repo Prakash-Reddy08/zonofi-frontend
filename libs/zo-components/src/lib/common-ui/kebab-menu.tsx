@@ -22,7 +22,7 @@ export interface KebabMenuCampaignProps {
     text: string;
     icon?: string;
     fontColor?: string;
-    onClick: ([campaignId]: string, name: string) => void;
+    onClick: ([campaignId]?: string, name?: string) => void;
   }[];
   optionsForNotPublished?: {
     text: string;
@@ -113,9 +113,7 @@ export const KebabMenu: React.FC<KebabMenuProps | KebabMenuCampaignProps> = ({
                     }
                   }
                 : () => {
-                    if (CamId) {
-                      option?.onClick(CamId, payload);
-                    }
+                    option?.onClick();
                   }
             }
           >

@@ -3,11 +3,15 @@ import {
   ListMessageBotsResponse,
 } from '@zonofi/seller-rtk-store';
 import { useReactTableCell } from '@zonofi/seller-utilities';
+import { ALL_ROUTES } from '@zonofi/shared';
 import { KebabMenu } from '@zonofi/zo-components';
 import moment from 'moment';
 import React from 'react';
+import { useNavigate } from 'react-router-dom';
 
 export const useMessageBotsList = () => {
+  const navigate = useNavigate();
+
   const columnConfig: Record<any, ColumnConfig> = {
     botName: {
       name: 'Bot Name & Trigger',
@@ -68,6 +72,10 @@ export const useMessageBotsList = () => {
     );
   };
 
+  const onClickSettings = (id: string) => {
+    navigate(`${ALL_ROUTES.MESSAGE_BOTS_SETTING.path}?id=${id}`);
+  };
+
   const getData = (data: ListMessageBotsResponse) => {
     return data?.data?.map((item, index) => {
       return {
@@ -88,7 +96,7 @@ export const useMessageBotsList = () => {
             options={[
               {
                 text: 'Settings',
-                onClick: () => {},
+                onClick: () => onClickSettings(item?.id),
               },
             ]}
           />
