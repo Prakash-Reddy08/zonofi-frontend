@@ -558,7 +558,10 @@ export const getActivePOOrderLines = createSelector(
           ...(line || {}),
         })) as POLineData[]) || []
       );
-    }).sort((line1: POLineData, line2: POLineData) => line1?.orderLineId - line2?.orderLineId)
+    }).sort(
+      (line1: POLineData, line2: POLineData) =>
+        line1?.orderLineId - line2?.orderLineId
+    )
 );
 
 export const getActiveManualPOOrderLines = createSelector(
