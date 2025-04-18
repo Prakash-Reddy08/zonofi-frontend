@@ -344,7 +344,7 @@ export const useReviewAndAcceptPaymentDrawer = ({
         {
           fieldName: 'UPI ID',
           fieldKey: 'upiId',
-          mandatory: false,
+          mandatory: true,
           minNoOfChar: null,
           inputType: InputType.ALPHANUMERIC_SPECIAL,
         },
