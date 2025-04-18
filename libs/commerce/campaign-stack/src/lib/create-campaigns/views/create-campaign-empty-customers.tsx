@@ -6,10 +6,15 @@ import { PNGS } from '@zonofi/commerce-design-system';
 interface CreateCampaignEmptyCustomersProps {
   setOpenCustomerUploadDrawer: React.Dispatch<React.SetStateAction<boolean>>;
   selectAndSearchCustomersClick: React.Dispatch<React.SetStateAction<boolean>>;
+  productObj?: { title: string; description: string; buttonText: string };
 }
 export const CreateCampaignEmptyCustomers: React.FC<
   CreateCampaignEmptyCustomersProps
-> = ({ setOpenCustomerUploadDrawer, selectAndSearchCustomersClick }) => {
+> = ({
+  setOpenCustomerUploadDrawer,
+  selectAndSearchCustomersClick,
+  productObj,
+}) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
 
@@ -42,7 +47,7 @@ export const CreateCampaignEmptyCustomers: React.FC<
             fontWeight: theme.fontConfig.semiBold.fontWeight,
           }}
         >
-          Select Customers
+          {productObj ? productObj?.title : 'Choose customers for Campaign'}
         </Text>
         <Text
           style={{
@@ -52,12 +57,15 @@ export const CreateCampaignEmptyCustomers: React.FC<
             fontWeight: theme.fontConfig.regular.fontWeight,
           }}
         >
-          Select Customers and add to the campaign
+          {productObj
+            ? productObj?.description
+            : 'search customers and add to the campaign '}
         </Text>
       </div>
       <CreateCampaignDropdown
         setOpenCustomerUploadDrawer={setOpenCustomerUploadDrawer}
         selectAndSearchClick={selectAndSearchCustomersClick}
+        buttonText={productObj?.buttonText}
       />
     </div>
   );

@@ -10,10 +10,12 @@ import { Pressable, Text, View, TouchableOpacity } from 'react-native';
 interface CreateCampaignDropdownProps {
   setOpenCustomerUploadDrawer: React.Dispatch<React.SetStateAction<boolean>>;
   selectAndSearchClick: React.Dispatch<React.SetStateAction<boolean>>;
+  buttonText?: string;
 }
 export const CreateCampaignDropdown: React.FC<CreateCampaignDropdownProps> = ({
   setOpenCustomerUploadDrawer,
   selectAndSearchClick,
+  buttonText,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -96,7 +98,7 @@ export const CreateCampaignDropdown: React.FC<CreateCampaignDropdownProps> = ({
                     },
                   ]}
                 >
-                  Search and Add Customers
+                  {buttonText ? buttonText : 'Search and Add Customers'}
                 </Text>
               </div>
             </Pressable>

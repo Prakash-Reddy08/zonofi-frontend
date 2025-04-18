@@ -47,6 +47,8 @@ export interface CampaignDataProps {
   productsIds?: string[];
   assignedProductIds?: string[];
   assignedCustomerIds?: string[];
+  draftProductIds?:string[];
+  assignedParsedProductIds?:string[];
   assignedParsedCustomerIds?: string[];
   selectedCampaignId?: string;
   customersIds?: string[];
@@ -69,6 +71,7 @@ export interface CampaignDataProps {
   startTime?: any;
   endTime?: any;
   totalCustomers?: number;
+  totalProducts?:number;
   buttons?: string[];
   headerDetails?: {
     campaignHeaderFormat: string;
@@ -132,6 +135,10 @@ export const CreateCampaign: React.FC<CreateCampaignProps> = ({
     setOpenCustomersDrawer,
     setParsedCustomerData,
     parsedCustomerData,
+    setOpenProductsDrawer,
+    openProductsDrawer,
+    openProductUploadDrawer,
+    setOpenProductUploadDrawer,
   } = useCreateCampaign({
     onClose,
     actionType,
@@ -217,6 +224,10 @@ export const CreateCampaign: React.FC<CreateCampaignProps> = ({
                 setOpenCustomerUploadDrawer={setOpenCustomerUploadDrawer}
                 setOpenCustomersDrawer={setOpenCustomersDrawer}
                 openCustomersDrawer={openCustomersDrawer}
+                setOpenProductsDrawer={setOpenProductsDrawer}
+                openProductsDrawer={openProductsDrawer}
+                openProductUploadDrawer={openProductUploadDrawer}
+                setOpenProductUploadDrawer={setOpenProductUploadDrawer}
                 addCustomerSuccess={() => {
                   setRecentAddedCustomerIds &&
                     setRecentAddedCustomerIds(campaignData?.customersIds ?? []);
