@@ -20,8 +20,8 @@ import { getMessaging } from '@firebase/messaging';
 import './animations/animations.css';
 import './fonts.css';
 import './app.scss';
-//@ts-ignore
-import { UserTour, SDKSettingsMode} from '@usertour/sdk'
+import {App as UserTour} from '@usertour/sdk'
+
 
 const rem = 1;
 EStyleSheet.build({
@@ -48,10 +48,11 @@ const InnerApp: React.FC = () => {
 
     const init_ = async ()  => {
       if (process.env.NX_APP_ENV === 'QA' && USER_ID && USER_ID.length > 0) {
-        const usertourAppInstance = new UserTour();
+        const usertourAppInstance = await new UserTour();
         await usertourAppInstance.init({
           token: process.env.NX_USERTOUR_ENV_TOKEN_QA,
-          mode: SDKSettingsMode.NORMAL,
+          //@ts-ignore
+          mode: "normal",
         });
   
         console.log('triggered');
@@ -84,7 +85,7 @@ const InnerApp: React.FC = () => {
     </>
   );
 };
-
+console.log('UserTour', UserTour)
 const App: React.FC = () => {
   useEffect(() => {
     loadFacebookSDK();
