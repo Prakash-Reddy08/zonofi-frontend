@@ -1,9 +1,10 @@
 .tab-headers {
   display: flex;
-  padding: 0;
+  padding: 0px 20px;
   border-bottom: 1px solid #e5e7eb;
   font-family: 'Segoe-UI', sans-serif;
   width: 100%;
+  gap: 6px;
 
   .tab-button {
     flex: 1;
@@ -11,19 +12,19 @@
     border: none;
     padding: 12px 24px;
     font-size: 14px;
-    color: #6b7280;
+    color: #454545;
     cursor: pointer;
     position: relative;
     transition: color 0.2s ease;
-    font-weight: 600;
+    font-weight: 400;
 
     &:hover {
-      color: #0ea5e9;
+      color: #32A7E8;
     }
 
     &.active {
-      color: #0ea5e9;
-      font-weight: 500;
+      color: #32A7E8;
+      font-weight: 600;
 
       &::after {
         content: '';
@@ -31,7 +32,7 @@
         bottom: 0;
         left: 0;
         right: 0;
-        height: 2px;
+        height: 3px;
         background: #0ea5e9;
       }
     }
