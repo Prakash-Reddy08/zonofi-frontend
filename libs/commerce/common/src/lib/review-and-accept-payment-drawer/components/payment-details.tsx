@@ -52,7 +52,8 @@ export const PaymentDetails: React.FC<PaymentDetailsProps> = ({
               fields[i].fieldKey === 'bankAccountNumber' &&
               e.target.value.length < 15
                 ? onUpdateValue(fields[i].fieldKey, e.target.value)
-                : onUpdateValue(fields[i].fieldKey, e.target.value),
+                : fields[i + 1].fieldKey !== 'bankAccountNumber' &&
+                  onUpdateValue(fields[i].fieldKey, e.target.value),
             type: 'text',
           }}
           placeholder="Enter"
@@ -75,7 +76,8 @@ export const PaymentDetails: React.FC<PaymentDetailsProps> = ({
                 fields[i + 1].fieldKey === 'bankAccountNumber' &&
                 e.target.value.length < 15
                   ? onUpdateValue(fields[i + 1].fieldKey, e.target.value)
-                  : onUpdateValue(fields[i + 1].fieldKey, e.target.value),
+                  : fields[i + 1].fieldKey !== 'bankAccountNumber' &&
+                    onUpdateValue(fields[i + 1].fieldKey, e.target.value),
               type: 'text',
             }}
             placeholder="Enter"
