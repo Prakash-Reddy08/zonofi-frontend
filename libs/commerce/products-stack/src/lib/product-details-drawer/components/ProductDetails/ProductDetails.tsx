@@ -170,9 +170,13 @@ const ProductDetails: React.FC<ProductDetailsProps> = ({
             />
           </Tooltip>
           <Tooltip title="Close" arrow>
-            <img
+            {/* <img
               src={SHARED_SVGS.CloseIconNew}
               alt=""
+              onClick={onClose}
+              className="product-details-header-close-icon"
+            /> */}
+            <SHARED_SVGS.CloseGrey
               onClick={onClose}
               className="product-details-header-close-icon"
             />

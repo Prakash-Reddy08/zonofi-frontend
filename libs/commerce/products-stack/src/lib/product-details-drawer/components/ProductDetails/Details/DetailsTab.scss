@@ -39,6 +39,7 @@
 
           &-text {
             font-size: 12px;
+            color: #595959;
           }
 
           &-tags {
@@ -58,6 +59,7 @@
 
         &-heading {
           color: #000000;
+          font-size: 14px;
         }
       }
 
@@ -176,12 +178,13 @@
 
         &-slab {
           display: flex;
-          justify-content: space-between;
+          gap: 8px;
 
           &-item {
             display: flex;
             flex-direction: column;
             gap: 2px;
+            width: 100%;
 
             &-heading {
               color: #8c8c8c;
