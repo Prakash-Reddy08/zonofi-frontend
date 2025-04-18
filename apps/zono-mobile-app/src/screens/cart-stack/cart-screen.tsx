@@ -14,6 +14,7 @@ import {
   CartScreenModalGroupRefObject,
   CartStackNavProps,
   colors,
+  Divider,
   EmptyStateView,
   globalStyles,
   ListShimmerLoader,
@@ -30,6 +31,7 @@ import {
 } from '@zonofi/zono-app';
 import { camelCase, startCase } from 'lodash';
 import React from 'react';
+import { TouchableOpacity, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 export const CartScreen: React.FC<CartStackNavProps<'CartScreen'>> = ({
@@ -142,6 +144,46 @@ export const CartScreen: React.FC<CartStackNavProps<'CartScreen'>> = ({
         subHeaderTextWidth={ACTUAL_WIDTH * 0.8}
         onSearchClick={handleSearch}
       />
+      <View
+        style={[
+          globalStyles.p12,
+          globalStyles.borderRd12,
+          globalStyles.mT16,
+          globalStyles.mH16,
+          { backgroundColor: colors['lightTheme'].white },
+        ]}
+      >
+        <View style={[globalStyles.flexRowAlCenterJcSpaceBetn]}>
+          <Text
+            style={[
+              globalStyles.ttHovesDemiBold16,
+              { color: colors['lightTheme'].black },
+            ]}
+          >
+            {'References'}
+          </Text>
+
+          <TouchableOpacity
+            activeOpacity={0.7}
+            hitSlop={globalStyles.hitSlopStyle}
+          >
+            <Text
+              style={[
+                globalStyles.ttHovesDemiBold16,
+                { color: colors['lightTheme'].brandiesBlue },
+              ]}
+            >
+              {'View'}
+            </Text>
+          </TouchableOpacity>
+        </View>
+        <Divider
+          style={[
+            globalStyles.mV12,
+            { backgroundColor: colors['lightTheme'].mistGray },
+          ]}
+        />
+      </View>
       {isLoading ? (
         <ListShimmerLoader />
       ) : (
