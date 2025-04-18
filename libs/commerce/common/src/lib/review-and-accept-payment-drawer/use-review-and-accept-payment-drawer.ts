@@ -341,7 +341,7 @@ export const useReviewAndAcceptPaymentDrawer = ({
     () => ({
       [PaymentModeEnum.CASH]: [],
       [PaymentModeEnum.UPI]: [
-        { fieldName: 'UPI ID', fieldKey: 'upiId', mandatory: false },
+        { fieldName: 'UPI ID', fieldKey: 'upiId', mandatory: true },
         { fieldName: 'UTR No', fieldKey: 'bankReference', mandatory: true },
       ],
       BNTR: [
