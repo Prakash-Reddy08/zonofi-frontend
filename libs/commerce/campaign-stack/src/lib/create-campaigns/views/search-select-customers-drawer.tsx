@@ -167,11 +167,11 @@ export const SearchSelectCustomersDrawer: React.FC<
             left={['action', 'heading']}
             right={['search', 'filter', 'break', 'pagination']}
             heading={{
-              text: 'Search and select customers',
+              text: 'Search and select Product',
               fontSize: 14,
             }}
             subHeading={{
-              text: 'Search customers and add to the campaign ',
+              text: 'Search Product and add to the campaign ',
               fontSize: 12,
             }}
             pagination={{

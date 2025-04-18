@@ -8,6 +8,8 @@ import { fileData } from '../hooks/useCreateCampaign';
 import { CampaignPreview } from '../views/campaign-preview';
 import { CampaignActionType, CampaignCustomer } from '@zonofi/seller-rtk-store';
 import { TemplatePreview } from '@zonofi/shared';
+import { SelectProductList } from '../views/selectProductList';
+
 
 interface CampaignProps {
   currentStep: string;
@@ -31,6 +33,10 @@ interface CampaignProps {
   setOpenCustomersDrawer: React.Dispatch<React.SetStateAction<boolean>>;
   openCustomersDrawer: boolean;
   addCustomerSuccess: () => void;
+  setOpenProductsDrawer?: React.Dispatch<React.SetStateAction<boolean>>;
+  openProductsDrawer?: boolean;
+  setOpenProductUploadDrawer?: React.Dispatch<React.SetStateAction<boolean>>;
+  openProductUploadDrawer?: boolean;
 }
 
 export const Campaign: React.FC<CampaignProps> = ({
@@ -50,7 +56,11 @@ export const Campaign: React.FC<CampaignProps> = ({
   openCustomerUploadDrawer,
   setOpenCustomersDrawer,
   openCustomersDrawer,
+  openProductsDrawer,
+  setOpenProductsDrawer,
   addCustomerSuccess,
+  openProductUploadDrawer,
+  setOpenProductUploadDrawer
 }) => {
   return (
     <div className="create-campaign-campaign-page">
@@ -103,7 +113,15 @@ export const Campaign: React.FC<CampaignProps> = ({
       )}
       {currentStep === 'Products' && (
         <div className="create-campaign-campaign-page-product">
-          <ProductsList campaignData={campaignData} onChange={onChange} />
+          {/* <ProductsList campaignData={campaignData} onChange={onChange} /> */}
+          <SelectProductList
+            openProductsDrawer={openProductsDrawer}
+            setOpenProductsDrawer={setOpenProductsDrawer}
+            openProductUploadDrawer={openProductUploadDrawer}
+            setOpenProductUploadDrawer={setOpenProductUploadDrawer}
+            campaignData={campaignData}
+            onChange={onChange}
+          />
           <CampaignMobilePreview
             campaignData={campaignData}
             fileData={fileData}

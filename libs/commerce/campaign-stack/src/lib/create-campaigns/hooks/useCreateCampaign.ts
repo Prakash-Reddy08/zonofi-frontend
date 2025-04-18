@@ -52,8 +52,10 @@ const campaignInitialState: CampaignDataProps = {
   draftCustomerIds: [],
   productsIds: [],
   assignedCustomerIds: [],
+  draftProductIds:[],
   assignedProductIds: [],
   assignedParsedCustomerIds: [],
+  assignedParsedProductIds:[],
   campaignName: '',
   campaignDescription: '',
   templateDescription: '',
@@ -83,6 +85,7 @@ const campaignInitialState: CampaignDataProps = {
     dataUrl: '',
   },
   footerText: '',
+  totalProducts:0,
 };
 
 export const useCreateCampaign = (props: CreateCampaignProps) => {
@@ -112,6 +115,8 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
   const [base64Uri, setBase64Uri] = useState<string>('');
   const [openCustomerUploadDrawer, setOpenCustomerUploadDrawer] =
     useState(false);
+  const [openProductUploadDrawer, setOpenProductUploadDrawer] =useState(false)
+
   const [fileSize, setFileSize] = useState({ size: 0, unit: 'bytes' });
   const [fileData, setFileData] = useState<fileData>({
     uri: '',
@@ -126,6 +131,7 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
   const [selectedTemplate, setSelectedTemplate] = useState<CampaignTemplate>();
   const [openCustomersDrawer, setOpenCustomersDrawer] =
     useState<boolean>(false);
+  const [openProductsDrawer, setOpenProductsDrawer] =useState<boolean>(false)
   const [params] = useSearchParams();
   const campaignId = params?.get('id') || '';
   const [parsedCustomerData, setParsedCustomerData] = useState<
@@ -167,6 +173,7 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
     }
     setParsedCustomerData([]);
     setOpenCustomerUploadDrawer(false);
+    setOpenProductUploadDrawer(false)
     onClose && onClose();
     cancelUpload();
     setCampaignData(campaignInitialState);
@@ -424,6 +431,7 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
           : { endTime: '' }),
         template: campaign,
         dateError,
+        
       });
     }
   }, [getCampaignDetailsResponse]);
@@ -806,8 +814,12 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
     selectedTemplate,
     openCustomerUploadDrawer,
     setOpenCustomerUploadDrawer,
+    setOpenProductUploadDrawer,
     openCustomersDrawer,
+    openProductUploadDrawer,
     setOpenCustomersDrawer,
+    setOpenProductsDrawer,
+    openProductsDrawer,
     parsedCustomerData,
     setParsedCustomerData,
   };
