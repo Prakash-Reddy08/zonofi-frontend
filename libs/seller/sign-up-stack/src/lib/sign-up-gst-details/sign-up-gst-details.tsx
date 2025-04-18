@@ -49,6 +49,7 @@ export const SignUpGSTDetails: React.FC<SignUpGSTDetailsProps> = ({
             required={true}
             value={sellerDetails?.gstin}
             onBlur={() => {}}
+            focusInput={true}
             inputFieldProps={{
               name: 'gstin',
               value: sellerDetails?.gstin,

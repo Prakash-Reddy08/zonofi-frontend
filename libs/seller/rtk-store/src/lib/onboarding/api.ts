@@ -11,6 +11,7 @@ import {
   ShareInviteRequest,
   CreateSellerRequest,
   GSTDetailsResponse,
+  BusinessPlanDetailsResponse,
 } from './model';
 
 export const onboardingApi = Api.injectEndpoints({
@@ -79,6 +80,14 @@ export const onboardingApi = Api.injectEndpoints({
         };
       },
     }),
+    getBusinessPlanDetails: builder.query<BusinessPlanDetailsResponse, void>({
+      query() {
+        return {
+          url: '/rewards-vault/api/billing/plans',
+          method: 'GET',
+        };
+      },
+    }),
   }),
 });
 
@@ -90,4 +99,5 @@ export const {
   useAddErpDetailsMutation,
   useLazyGetShareInviteQuery,
   useCreateSellerMutation,
+  useLazyGetBusinessPlanDetailsQuery,
 } = onboardingApi;

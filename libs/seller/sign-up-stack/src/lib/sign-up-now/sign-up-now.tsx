@@ -56,6 +56,8 @@ export const SignUpNow: React.FC<SignUpNowProps> = ({
             value={loginVal}
             onBlur={(val: string) => {}}
             helperText="Only phone number flow is implemented for now"
+            focusInput={!showOtpInput}
+            disabled={showOtpInput}
             inputFieldProps={{
               name: 'loginVal',
               value: loginVal,
@@ -99,6 +101,8 @@ export const SignUpNow: React.FC<SignUpNowProps> = ({
                 value={otpToLogin}
                 onChange={setOtpToLogin}
                 numInputs={4}
+                inputType="number"
+                shouldAutoFocus={true}
                 renderInput={(props) => <input {...props} />}
                 renderSeparator={<> </>}
                 containerStyle={{

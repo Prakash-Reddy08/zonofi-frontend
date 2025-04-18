@@ -60,15 +60,15 @@
         p {
           font-size: 14px;
           line-height: 20px;
-          color: #8C8C8C;
+          color: #8c8c8c;
           padding: 0;
           margin: 0;
         }
       }
 
       .ind_list.active {
-        border: 1px solid #32A7E8;
-        background-color: #EBF6FD;
+        border: 1px solid #32a7e8;
+        background-color: #ebf6fd;
       }
 
       .specifyInd {
@@ -78,11 +78,12 @@
 
       .specifyInd input {
         height: 50px;
-        font-family: "Segoe-UI";
+        font-family: 'Segoe-UI';
       }
 
-      .css-md26zr-MuiInputBase-root-MuiOutlinedInput-root.Mui-focused .MuiOutlinedInput-notchedOutline {
-        border-color: #32A7E8;
+      .css-md26zr-MuiInputBase-root-MuiOutlinedInput-root.Mui-focused
+        .MuiOutlinedInput-notchedOutline {
+        border-color: #32a7e8;
       }
     }
   }
@@ -97,8 +98,8 @@
       text-transform: capitalize;
       font-size: 14px;
       font-weight: 600;
-      color: #32A7E8;
-      font-family: "Segoe-UI-semiBold";
+      color: #32a7e8;
+      font-family: 'Segoe-UI-semiBold';
       display: flex;
       align-items: center;
       gap: 8px;

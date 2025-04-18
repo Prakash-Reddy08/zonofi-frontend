@@ -59,6 +59,19 @@ export const CompanyDetailsScreen: React.FC<CompanyDetailsScreenProps> = ({
       setStates(list);
     }
   }, [getStatesRes]);
+  useEffect(() => {
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Enter') {
+        if (validateFields()) {
+          setShowContactDetails();
+        }
+      }
+    };
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [validateFields]);
   return (
     <SignUpContainer customClass="custom">
       <div className="company-details-screen">

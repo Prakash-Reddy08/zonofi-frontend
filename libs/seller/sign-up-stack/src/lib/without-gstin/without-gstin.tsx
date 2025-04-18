@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { ZoButton, ZoInputText, ZoSelect } from '@zonofi/zo-components';
 import './without-gstin.scss';
 import { SVGS } from '../assets';
@@ -28,7 +28,7 @@ export const WithoutGstin: React.FC<WithoutGstinProps> = ({
     companyName?: string;
     pinCode?: string;
   }>({});
-  const validateFields = () => {
+  const validateFields = useCallback(() => {
     const newErrors: { companyName?: string; pinCode?: string } = {};
 
     if (!sellerDetails?.companyName?.trim()) {
@@ -42,10 +42,24 @@ export const WithoutGstin: React.FC<WithoutGstinProps> = ({
     setErrors(newErrors);
 
     return Object.keys(newErrors).length === 0;
-  };
+  }, [sellerDetails]);
   useEffect(() => {
     getStatesReq();
   }, []);
+
+  useEffect(() => {
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Enter') {
+        if (validateFields()) {
+          setShowContactDetails();
+        }
+      }
+    };
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [validateFields]);
   useEffect(() => {
     if (getStatesRes?.isSuccess) {
       const list: {

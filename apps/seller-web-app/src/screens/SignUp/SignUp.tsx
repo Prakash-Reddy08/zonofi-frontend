@@ -4,7 +4,9 @@ import {
   BusinessCategory,
   CompanyDetailsScreen,
   ContactDetailsScreen,
+  LoadingScreen,
   PlanYourBusiness,
+  RegistredScreen,
   SignUpGSTDetails,
   SignUpNow,
   WithoutGstin,
@@ -40,6 +42,8 @@ export enum SignUpStep {
   BUSINESS_CATEGORY = 'BUSINESS_CATEGORY',
   YOUR_INDUSTRY = 'YOUR_INDUSTRY',
   PLAN_BUSINESS = 'PLAN_BUSINESS',
+  LOADING = 'LOADING',
+  LAUNCH = 'LAUNCH',
 }
 
 export const SignUp: React.FC = () => {
@@ -100,7 +104,7 @@ export const SignUp: React.FC = () => {
     validateGSTAPI(sellerDetails?.gstin);
   }, [sellerDetails?.gstin]);
 
-  const onRegister = () => {
+  const onRegister = (planCode: string) => {
     registerSellerAPI({
       ...(sellerDetails?.gstin?.length !== 0
         ? { gstIn: sellerDetails?.gstin }
@@ -117,6 +121,7 @@ export const SignUp: React.FC = () => {
       companyEmail: sellerDetails?.emailId,
       bussinessCategory: sellerDetails?.category,
       industry: sellerDetails?.industry,
+      planCode,
     });
   };
 
@@ -195,7 +200,7 @@ export const SignUp: React.FC = () => {
           <YourIndustry
             goBack={() => setStep(SignUpStep.BUSINESS_CATEGORY)}
             setPlanBusiness={() => setStep(SignUpStep.PLAN_BUSINESS)}
-            onRegister={onRegister}
+            onRegister={() => setStep(SignUpStep.PLAN_BUSINESS)}
             sellerDetails={sellerDetails}
             onUpdateValue={onUpdateValue}
             isRegistering={isRegistering}
@@ -203,7 +208,25 @@ export const SignUp: React.FC = () => {
         );
       case SignUpStep.PLAN_BUSINESS:
         return (
-          <PlanYourBusiness goBack={() => setStep(SignUpStep.YOUR_INDUSTRY)} />
+          <PlanYourBusiness
+            onSelect={(value) => {
+              onRegister(value);
+              setStep(SignUpStep.LOADING);
+            }}
+          />
+        );
+      case SignUpStep.LOADING:
+        return <LoadingScreen />;
+      case SignUpStep.LAUNCH:
+        return (
+          <RegistredScreen
+            handleContinue={() => {
+              if (!isEmpty(fetchWorkspacesAPIResponse.data)) {
+                dispatch(authenticate());
+                navigate(ALL_ROUTES.THREAD_BASE_ROUTE.path);
+              }
+            }}
+          />
         );
       default:
         return null;
@@ -279,10 +302,11 @@ export const SignUp: React.FC = () => {
       fetchWorkspacesAPIResponse.isSuccess &&
       fetchWorkspacesAPIResponse.data
     ) {
-      if (!isEmpty(fetchWorkspacesAPIResponse.data)) {
-        dispatch(authenticate());
-        navigate(ALL_ROUTES.THREAD_BASE_ROUTE.path);
-      }
+      //   if (!isEmpty(fetchWorkspacesAPIResponse.data)) {
+      //     dispatch(authenticate());
+      //     navigate(ALL_ROUTES.THREAD_BASE_ROUTE.path);
+      //   }
+      setStep(SignUpStep.LAUNCH);
     }
   }, [fetchWorkspacesAPIResponse]);
 

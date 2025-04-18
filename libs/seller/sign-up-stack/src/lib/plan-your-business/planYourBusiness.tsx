@@ -1,22 +1,25 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { ZoButton, ZoInputText } from '@zonofi/zo-components';
 import Button from '@mui/material/Button';
 import { SVGS } from '../assets';
-import './planYourBusiness.scss'
+import './planYourBusiness.scss';
+import { useLazyGetBusinessPlanDetailsQuery } from '@zonofi/seller-rtk-store';
 
 interface PlanYourBusinessProps {
-  goBack: () => void;
+  onSelect: (plan: string) => void;
 }
 
 const plans = [
   {
+    id: 'ON_DEMAND',
     title: 'On Demand',
     titlePlan: 'Current Plan',
     price: '₹0',
     priceText: '/quarter',
     mrp: '₹10,000',
     contentBold: 'You only pay when you receive an order.',
-    content: ' Ideal for businesses just starting out or with unpredictable sales volume.',
+    content:
+      ' Ideal for businesses just starting out or with unpredictable sales volume.',
     zoButton: 'Active Now',
     subTitle: 'Plan Includes',
     planTextOne: 'Billed @ ₹25 / Order received',
@@ -26,13 +29,15 @@ const plans = [
     planTextFive: 'Great for small businesses',
   },
   {
+    id: 'Prepaid_Basic',
     title: 'Basic - Prepaid',
     titlePlan: 'Popular',
     price: '₹20,000',
     priceText: '/quarter',
     mrp: '₹35,000',
     contentBold: 'Includes 1000 orders per quarter.',
-    content: ' Perfect for growing businesses. Prepay and enjoy reduced per-order rates with added credit benefits.',
+    content:
+      ' Perfect for growing businesses. Prepay and enjoy reduced per-order rates with added credit benefits.',
     zoButton: 'Choose This Plan',
     subTitle: 'Plan Includes',
     planTextOne: 'Billed @ ₹20 / Order received',
@@ -42,12 +47,14 @@ const plans = [
     planTextFive: 'Suited for mid-size businesses',
   },
   {
+    id: 'Prepaid Pro',
     title: 'Pro - Prepaid',
     price: '₹100,000',
     priceText: '/quarter',
     mrp: '₹125,000',
     contentBold: 'Includes 6600 orders per quarter.',
-    content: ' Ideal for high-volume businesses. Get the best value with bulk order handling and high credit inclusion.',
+    content:
+      ' Ideal for high-volume businesses. Get the best value with bulk order handling and high credit inclusion.',
     zoButton: 'Go Pro Now',
     subTitle: 'Plan Includes',
     planTextOne: 'Billed @ ₹15 / Order received',
@@ -59,7 +66,8 @@ const plans = [
   {
     title: 'Enterprise',
     price: 'Custom Pricing',
-    content: 'For large businesses needing advanced services, personalized solutions, and large-scale execution.',
+    content:
+      'For large businesses needing advanced services, personalized solutions, and large-scale execution.',
     zoButton: 'Contact Us',
     subTitle: 'Tailored For:',
     planTextOne: 'High order volumes',
@@ -68,41 +76,52 @@ const plans = [
   },
 ];
 
-
-export const PlanYourBusiness: React.FC<PlanYourBusinessProps> = ({ goBack }) => {
-
-  const [selectedPlanBusiness, setselectedPlanBusiness] = useState<string | undefined>(undefined);
-
-  const handleContinue = () => {
-    console.log('Selected industry:', selectedPlanBusiness);
-    // Proceed with next screen
-  };
-
+export const PlanYourBusiness: React.FC<PlanYourBusinessProps> = ({
+  onSelect,
+}) => {
+  const [selectedPlanBusiness, setselectedPlanBusiness] = useState<
+    string | undefined
+  >(undefined);
+  const [getBusinessPlanDetailsAPI, getBusinessPlanDetailsAPIResponse] =
+    useLazyGetBusinessPlanDetailsQuery();
+  useEffect(() => {
+    getBusinessPlanDetailsAPI();
+  }, []);
   return (
     <div className="planYourBusiness">
-      <div className='business_sec'>
-        <h2 className="primary-font-semibold">Level up your account and gain access ✨</h2>
-        <p className="primary-font-regular">Choose a plan that matches your business needs — from zero upfront cost with On Demand, to high-volume efficiency with Pro and Enterprise.
-          Power up with WhatsApp credits, services support, and unbeatable per-order pricing!</p>
+      <div className="business_sec">
+        <h2 className="primary-font-semibold">
+          Level up your account and gain access ✨
+        </h2>
+        <p className="primary-font-regular">
+          Choose a plan that matches your business needs — from zero upfront
+          cost with On Demand, to high-volume efficiency with Pro and
+          Enterprise. Power up with WhatsApp credits, services support, and
+          unbeatable per-order pricing!
+        </p>
       </div>
 
       <div className="details_plan_sec primary-font-regular">
-        <div className='list'>
+        <div className="list">
           <div className="plan-grid">
             {plans.map((plan, index) => (
               <div
                 key={index}
-                className={`plan_card ${selectedPlanBusiness === plan.title ? 'active' : ''}`}
-                onClick={() => setselectedPlanBusiness(plan.title)}
+                className={`plan_card ${
+                  selectedPlanBusiness === plan.id ? 'active' : ''
+                }`}
               >
-                <div className='planList'>
-                  <div className='titlePlan'>
-                    <h3 className='primary-font-bold'>{plan.title}</h3>
+                <div className="planList">
+                  <div className="titlePlan">
+                    <h3 className="primary-font-bold">{plan.title}</h3>
                     {plan.titlePlan && <h4>{plan.titlePlan}</h4>}
                   </div>
-                  <div className='priceSection'>
-                    <p className="price primary-font-semibold">{plan.price} {plan.priceText && <span>{plan.priceText}</span>}</p>
-                    {plan.mrp && <p className='mrp'>{plan.mrp}</p>}
+                  <div className="priceSection">
+                    <p className="price primary-font-semibold">
+                      {plan.price}{' '}
+                      {plan.priceText && <span>{plan.priceText}</span>}
+                    </p>
+                    {plan.mrp && <p className="mrp">{plan.mrp}</p>}
                   </div>
                   <p className="desc">
                     {plan.contentBold && <strong>{plan.contentBold}</strong>}
@@ -111,28 +130,77 @@ export const PlanYourBusiness: React.FC<PlanYourBusinessProps> = ({ goBack }) =>
                   {plan.zoButton && (
                     <ZoButton
                       label={plan.zoButton}
-                      onClick={handleContinue}
+                      onClick={() => setselectedPlanBusiness(plan.id)}
                       className="sign-up-now-btn planBusiness"
                     />
                   )}
-                  <p className='planInclude'>{plan.subTitle}</p>
+                  <p className="planInclude">{plan.subTitle}</p>
                   <ul>
-                    {plan.planTextOne && <li><img src={SVGS.CheckIcon} width={16} height={16} />{plan.planTextOne}</li>}
-                    {plan.planTextTwo && <li><img src={SVGS.CheckIcon} width={16} height={16} />{plan.planTextTwo}</li>}
-                    {plan.planTextThree && <li><img src={SVGS.CheckIcon} width={16} height={16} />{plan.planTextThree}</li>}
-                    {plan.planTextFour && <li><img src={SVGS.CheckIcon} width={16} height={16} />{plan.planTextFour}</li>}
-                    {plan.planTextFive && <li><img src={SVGS.CheckIcon} width={16} height={16} />{plan.planTextFive}</li>}
+                    {plan.planTextOne && (
+                      <li>
+                        <img src={SVGS.CheckIcon} width={16} height={16} />
+                        {plan.planTextOne}
+                      </li>
+                    )}
+                    {plan.planTextTwo && (
+                      <li>
+                        <img src={SVGS.CheckIcon} width={16} height={16} />
+                        {plan.planTextTwo}
+                      </li>
+                    )}
+                    {plan.planTextThree && (
+                      <li>
+                        <img src={SVGS.CheckIcon} width={16} height={16} />
+                        {plan.planTextThree}
+                      </li>
+                    )}
+                    {plan.planTextFour && (
+                      <li>
+                        <img src={SVGS.CheckIcon} width={16} height={16} />
+                        {plan.planTextFour}
+                      </li>
+                    )}
+                    {plan.planTextFive && (
+                      <li>
+                        <img src={SVGS.CheckIcon} width={16} height={16} />
+                        {plan.planTextFive}
+                      </li>
+                    )}
                   </ul>
                 </div>
               </div>
             ))}
           </div>
         </div>
-
       </div>
-      <div className='bottom_content'>
-        <p>Optional Services* for master data preparation, integration testing, campaign designs, data analysis etc.: ₹2000/ manday online from Partners@ZöTok</p>
-        <p>Optional Custom Development Services* for ERP Integrations, New Workflows, Product Features etc.: ₹10,000/ manday online from API@ZöTok.</p>
+      <div className="bottom_content">
+        <p>
+          Optional Services* for master data preparation, integration testing,
+          campaign designs, data analysis etc.: ₹2000/ manday online from
+          Partners@ZöTok
+        </p>
+        <p>
+          Optional Custom Development Services* for ERP Integrations, New
+          Workflows, Product Features etc.: ₹10,000/ manday online from
+          API@ZöTok.
+        </p>
+      </div>
+      <div className="plans-footer">
+        <ZoButton
+          label={'Continue'}
+          onClick={() => {
+            const planCode =
+              getBusinessPlanDetailsAPIResponse?.data?.plans?.find(
+                (plan) => plan?.name?.trim() === selectedPlanBusiness
+              )?.plan_code;
+            if (planCode) {
+              onSelect(planCode || '');
+            }
+            onSelect(planCode || '');
+          }}
+          disabled={!selectedPlanBusiness}
+          className="plan-continue-btn"
+        />
       </div>
     </div>
   );
