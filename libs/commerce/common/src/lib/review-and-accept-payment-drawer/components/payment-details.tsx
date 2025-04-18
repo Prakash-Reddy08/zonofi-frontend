@@ -38,22 +38,19 @@ export const PaymentDetails: React.FC<PaymentDetailsProps> = ({
   const rows: JSX.Element[] = [];
 
   for (let i = 0; i < fields.length; i += 2) {
+    if (!fields[i]) continue;
     rows.push(
       <div className="payment-details-body-section" key={i}>
         <ZoInputText
           name={fields[i].fieldName}
           title={fields[i].fieldName}
-          value={formData?.paymentMode}
+          //@ts-ignore
+          value={formData?.[fields[i].fieldKey]}
           inputFieldProps={{
             name: fields[i].fieldName,
             //@ts-ignore
             value: formData?.[fields[i].fieldKey],
-            onChange: (e) =>
-              fields[i].fieldKey === 'bankAccountNumber' &&
-              e.target.value.length < 15
-                ? onUpdateValue(fields[i].fieldKey, e.target.value)
-                : fields[i + 1].fieldKey !== 'bankAccountNumber' &&
-                  onUpdateValue(fields[i].fieldKey, e.target.value),
+            onChange: (e) => onUpdateValue(fields[i].fieldKey, e.target.value),
             type: 'text',
           }}
           placeholder="Enter"
@@ -73,11 +70,7 @@ export const PaymentDetails: React.FC<PaymentDetailsProps> = ({
               //@ts-ignore
               value: formData?.[fields[i + 1].fieldKey],
               onChange: (e) =>
-                fields[i + 1].fieldKey === 'bankAccountNumber' &&
-                e.target.value.length < 15
-                  ? onUpdateValue(fields[i + 1].fieldKey, e.target.value)
-                  : fields[i + 1].fieldKey !== 'bankAccountNumber' &&
-                    onUpdateValue(fields[i + 1].fieldKey, e.target.value),
+                onUpdateValue(fields[i + 1].fieldKey, e.target.value),
               type: 'text',
             }}
             placeholder="Enter"
