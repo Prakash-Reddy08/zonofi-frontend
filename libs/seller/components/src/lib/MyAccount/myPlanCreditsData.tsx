@@ -234,7 +234,7 @@ export const MyPlanCreditsData: React.FC<MyPlanCreditsDataProps> = ({
               {`${
                 planAndSubscriptionDetails?.addons?.find(
                   (x) => x?.name === 'Utility'
-                )?.price
+                )?.price ?? 0
               }/message`}{' '}
               <Tooltip
                 title={`Utility: ${getFormattedAmount(
@@ -242,7 +242,7 @@ export const MyPlanCreditsData: React.FC<MyPlanCreditsDataProps> = ({
                 )} •  ${`${
                   planAndSubscriptionDetails?.addons?.find(
                     (x) => x?.name === 'Utility Messages '
-                  )?.price
+                  )?.price ?? 0
                 }/message`}`}
                 arrow
               >
@@ -259,7 +259,7 @@ export const MyPlanCreditsData: React.FC<MyPlanCreditsDataProps> = ({
               {`${
                 planAndSubscriptionDetails?.addons?.find(
                   (x) => x?.name === 'Maketing Messages'
-                )?.price
+                )?.price ?? 0
               }/message`}{' '}
               <Tooltip
                 title={`Marketing: ${getFormattedAmount(
@@ -269,7 +269,7 @@ export const MyPlanCreditsData: React.FC<MyPlanCreditsDataProps> = ({
                 )} •  ${`${
                   planAndSubscriptionDetails?.addons?.find(
                     (x) => x?.name === 'Maketing Messages'
-                  )?.price
+                  )?.price ?? 0
                 }/message`}`}
                 arrow
               >
