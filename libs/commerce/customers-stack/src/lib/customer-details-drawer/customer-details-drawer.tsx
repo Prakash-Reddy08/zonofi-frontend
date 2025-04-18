@@ -128,7 +128,7 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
       tabOption: (focus: boolean) => (
         <DrawerTab
           focused={focus}
-          text="CFA's/Divisions"
+          text={`CFA/Divisions (${customerDetails?.cfaDetails?.length})`}
           icon={<></>}
           // icon={
           //   focus ? (
@@ -167,6 +167,7 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
       let data = response.data;
       setCustomerDetails({
         customerCode: data?.distributorCode,
+        companyName: data?.companyName,
         phoneNumber: data?.invite?.phone,
         phoneNumber2: data?.invite?.phone2,
         telephone: data?.telephone,
@@ -312,7 +313,7 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
                     },
                   ]}
                 >
-                  <span className="avatar_icon">
+                  {/* <span className="avatar_icon">
                     {customerDetails?.customerName ? (
                       <ZoAvatar
                         title={customerDetails.customerName}
@@ -326,7 +327,7 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
                         variant={AvatarSizeVariants.LARGE}
                       />
                     )}
-                  </span>
+                  </span> */}
 
                   <Text
                     style={{
@@ -338,6 +339,18 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
                   >
                     {customerDetails.customerName}
                   </Text>
+                  <span title={'WhatsApp Disabled'}>
+                    <span
+                      className="icon"
+                      style={{ display: 'flex', alignItems: 'center' }}
+                    >
+                      <img
+                        width={24}
+                        src={SHARED_SVGS.WhatsAppDisableIcon}
+                        alt={'WhatsApp Disabled'}
+                      />
+                    </span>
+                  </span>
                   <CustomerListStatusTag isActive={customerDetails.isActive} />
                   {/* <span className='headStatus'>
                     {customerDetails.invitationNotSent && (
@@ -360,18 +373,6 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
                       <span className="new-entry">New Entry</span>
                     )}
                   </span> */}
-                  <span title={'WhatsApp Disabled'}>
-                    <span
-                      className="icon"
-                      style={{ display: 'flex', alignItems: 'center' }}
-                    >
-                      <img
-                        width={24}
-                        src={SHARED_SVGS.WhatsAppDisableIcon}
-                        alt={'WhatsApp Disabled'}
-                      />
-                    </span>
-                  </span>
                 </View>
                 {/* <Text>{renderStatus(customerDetails.status)}</Text> */}
               </View>
