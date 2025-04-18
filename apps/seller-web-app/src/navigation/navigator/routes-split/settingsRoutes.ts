@@ -8,6 +8,7 @@ import {
   BankDetailsScreen,
   WhatsappTemplateManagerScreen,
   MessageBots,
+  MessageBotsSetting,
 } from '../../../screens';
 import { SalesTeamScreen } from '@zonofi/seller-components';
 
@@ -66,6 +67,11 @@ const settingsRoutes = [
     value: ALL_ROUTES.MESSAGE_BOTS.path,
     element: MessageBots,
     permissions: ALL_ROUTES.MESSAGE_BOTS.permissions,
+  },
+  {
+    value: ALL_ROUTES.MESSAGE_BOTS_SETTING.path,
+    element: MessageBotsSetting,
+    permissions: ALL_ROUTES.MESSAGE_BOTS_SETTING.permissions,
   },
   {
     value: ALL_ROUTES.WHATSAPP_TEMPLATE_DETAILS.path,
