@@ -127,6 +127,17 @@
             gap: 16px;
           }
         }
+
+        .text-button {
+          color: #34a7e8;
+          font-size: 14px;
+          text-wrap: nowrap;
+          cursor: pointer;
+
+          &:hover {
+            text-decoration: underline;
+          }
+        }
       }
 
       &-payment-buttons {
@@ -491,6 +502,11 @@
       width: 257px;
       align-items: center;
       cursor: pointer;
+
+      &:hover {
+        border: 1px solid #32a7e8;
+        background-color: #d2edfd;
+      }
 
       span {
         flex: 1;

@@ -6,9 +6,9 @@ import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
 import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
 import { DatePicker } from '@mui/x-date-pickers/DatePicker';
 import { getCurrentChannel, useAppSelector } from '@zonofi/seller-rtk-store';
-import { ChatMobileLayout } from '../../../../chat-mobile-layout/chat-mobile-layout';
 import { TemplatePreviewBubble } from '../../create-campaigns/template-preview-bubble';
 import { PriceListItemForPayload } from '../../../../data-hooks';
+import { ChatMobileLayout } from '@zonofi/seller-design-system';
 
 export interface SendPriceListConfigurationBodyProps {
   onChangeDate: (val: any) => void;
