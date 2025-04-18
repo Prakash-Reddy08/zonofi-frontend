@@ -87,6 +87,7 @@ export const ChecklistComponentDemo = () => {
           borderRadius: '8px',
           padding: '24px 20px',
           border: '1px solid #D9D9D9',
+          boxShadow: '0px 4px 12px 0px rgba(0, 0, 0, 0.16)',
         }}
       >
         {checklistItem?.data?.items?.map((item, idx) => {
@@ -160,6 +161,7 @@ export const ChecklistComponentDemo = () => {
                     boxSizing: 'border-box',
                     borderRadius: '8px',
                     color: 'white',
+                    cursor: 'pointer',
                   }}
                   className="primary-font-semibold"
                 >
