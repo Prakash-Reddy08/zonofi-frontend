@@ -358,7 +358,7 @@ export enum PaymentModeType {
   BNTR = 'Bank Transfer',
   CASH = 'Cash',
   UPI = 'UPI',
-  CREDIT_DEBIT_CARD = 'Credit/Debit Card',
+  CREDIT_CARD = 'Credit/Debit Card',
 }
 
 export enum PaymentFieldKeys {

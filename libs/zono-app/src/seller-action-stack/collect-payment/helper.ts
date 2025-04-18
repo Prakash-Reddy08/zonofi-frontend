@@ -21,7 +21,7 @@ export const isUploadButtonDisabled = (
         !paymentDetails?.bankReference, // UTR number is required for UPI
       ];
       break;
-    case PaymentModeType.CREDIT_DEBIT_CARD:
+    case PaymentModeType.CREDIT_CARD:
       modeSpecificRequiredFields = [
         !paymentDetails?.cardNumber, // Card number is required
       ];

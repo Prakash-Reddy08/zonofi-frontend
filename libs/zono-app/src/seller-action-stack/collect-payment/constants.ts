@@ -12,10 +12,7 @@ export const initialPaymentModeData = [
   { label: PaymentModeType.UPI, value: PaymentModeType.UPI },
   { label: PaymentModeType.DD, value: PaymentModeType.DD },
   { label: PaymentModeType.BNTR, value: PaymentModeType.BNTR },
-  {
-    label: PaymentModeType.CREDIT_DEBIT_CARD,
-    value: PaymentModeType.CREDIT_DEBIT_CARD,
-  },
+  { label: PaymentModeType.CREDIT_CARD, value: PaymentModeType.CREDIT_CARD },
 ];
 
 // Default payment fields for all payment modes
@@ -84,7 +81,7 @@ export const paymentTypeFields: Record<PaymentModeType, typeof commonFields> = {
       required: true,
     },
   ],
-  [PaymentModeType.CREDIT_DEBIT_CARD]: [
+  [PaymentModeType.CREDIT_CARD]: [
     ...commonFields.filter(
       (field) =>
         field.key !== PaymentFieldKeys.BANK_NAME &&
