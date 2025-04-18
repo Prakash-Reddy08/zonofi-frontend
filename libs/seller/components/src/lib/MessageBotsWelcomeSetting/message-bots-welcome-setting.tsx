@@ -1,12 +1,23 @@
 import React from 'react';
 import './message-bots-welcome-setting.scss';
-import { ZoButton, ZoInputText, ZoInputTextArea } from '@zonofi/zo-components';
+import { ZoButton, ZoInputText, ZoSelect } from '@zonofi/zo-components';
 import { ALL_ROUTES, SHARED_SVGS } from '@zonofi/shared';
 import { useNavigate } from 'react-router-dom';
 import { MessageBotSettingContainer } from '../message-bot-setting-container';
+import { TextareaAutosize } from '@mui/material';
+import { useMessageBotWelcomeSetting } from './use-message-bot-welcome-setting';
+import { TailSpin } from 'react-loader-spinner';
 
 export const MessageBotsWelcomeSetting: React.FC = () => {
   const navigate = useNavigate();
+
+  const {
+    botDetails,
+    updateValue,
+    onRemoveOption,
+    fetchBotDetailsAPIResponse,
+  } = useMessageBotWelcomeSetting();
+
   return (
     <div className="message-bots-welcome-setting primary-font-regular">
       <div className="message-bots-welcome-setting-header">
@@ -28,41 +39,94 @@ export const MessageBotsWelcomeSetting: React.FC = () => {
             }}
             label={'Cancel'}
             variant="secondary"
+            disabled={
+              fetchBotDetailsAPIResponse?.isLoading ||
+              fetchBotDetailsAPIResponse?.isFetching
+            }
           />
-          <ZoButton onClick={() => {}} label={'Save'} />
+          <ZoButton
+            onClick={() => {}}
+            label={'Save'}
+            disabled={
+              fetchBotDetailsAPIResponse?.isLoading ||
+              fetchBotDetailsAPIResponse?.isFetching
+            }
+          />
         </div>
       </div>
       <div className="message-bots-welcome-setting-body">
-        <div className="message-bots-welcome-setting-body-container">
-          <MessageBotSettingContainer
-            title="Bot Name"
-            description="What will be your bot name"
-          >
-            <ZoInputText
-              name="bot-name"
-              placeholder="Welcome Bot"
-              onBlur={() => {}}
-              value={'Welcome Bot'}
-              disabled={true}
-            />
-          </MessageBotSettingContainer>
+        {fetchBotDetailsAPIResponse?.isLoading ||
+        fetchBotDetailsAPIResponse?.isFetching ? (
+          <div className="message-bots-welcome-setting-body-loading">
+            <TailSpin height={35} width={35} />
+          </div>
+        ) : (
+          <div className="message-bots-welcome-setting-body-container">
+            <MessageBotSettingContainer
+              title="Bot Name"
+              description="What will be your bot name"
+            >
+              <ZoInputText
+                name="bot-name"
+                placeholder="Welcome Bot"
+                onBlur={() => {}}
+                value={botDetails?.name}
+                disabled={true}
+                onKeyDown={(e, val) => updateValue('name', val)}
+              />
+            </MessageBotSettingContainer>
 
-          <MessageBotSettingContainer
-            title="Message"
-            description="Enter the text for your message in the language that you’ve selected."
-          >
-            <ZoInputTextArea
-              onChange={() => {}}
-              placeholder={`Hey\nYou are now connected to Zotok`}
-            />
-          </MessageBotSettingContainer>
-          <MessageBotSettingContainer
-            title="Menu"
-            description="Create buttons that let customers respond to your message or take action."
-          >
-            <></>
-          </MessageBotSettingContainer>
-        </div>
+            <MessageBotSettingContainer
+              title="Message"
+              description="Enter the text for your message in the language that you’ve selected."
+            >
+              <div className="message-bots-welcome-setting-body-container-message">
+                <TextareaAutosize
+                  placeholder={`Hey\n\nYou are now connected to Zotok\nThank you for your service`}
+                  minRows={10}
+                  maxRows={10}
+                  className="message-bots-welcome-setting-body-textarea primary-font-regular seller-font-size-regular"
+                  value={botDetails?.message}
+                  onChange={(e) => updateValue('message', e?.target?.value)}
+                />
+              </div>
+            </MessageBotSettingContainer>
+            <MessageBotSettingContainer
+              title="Menu"
+              description="Create buttons that let customers respond to your message or take action."
+            >
+              <div className="message-bots-welcome-setting-body-menu">
+                {botDetails?.options?.map((i) => {
+                  return (
+                    <div className="message-bots-welcome-setting-body-menu-item">
+                      <div className="message-bots-welcome-setting-body-menu-item-inputs">
+                        <ZoSelect
+                          onSelectValue={() => {}}
+                          options={[]}
+                          placeholder=""
+                          value={i?.title?.en}
+                        />
+                        <ZoInputText
+                          name="menu-option-description"
+                          onBlur={() => {}}
+                          value={i?.description?.en}
+                        />
+                      </div>
+                      <div>
+                        <img
+                          src={SHARED_SVGS.DeleteIconRed}
+                          width={22}
+                          height={22}
+                          onClick={() => onRemoveOption(i)}
+                        />
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </MessageBotSettingContainer>
+          </div>
+        )}
       </div>
     </div>
   );

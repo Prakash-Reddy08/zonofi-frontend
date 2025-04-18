@@ -603,8 +603,14 @@ export interface Settings {
 
 export interface MenuOption {
   id: string;
-  title: string;
-  description: string;
+  title: {
+    en: string;
+    hi: string;
+  };
+  description: {
+    en: string;
+    hi: string;
+  };
 }
 
 export interface WelcomeMessage {
