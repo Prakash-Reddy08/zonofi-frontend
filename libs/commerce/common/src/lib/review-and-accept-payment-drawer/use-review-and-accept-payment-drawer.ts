@@ -20,7 +20,7 @@ import {
   useUploadWorkspaceDocumentsMutation,
 } from '@zonofi/seller-rtk-store';
 import { useEffect, useMemo, useState } from 'react';
-import { ReviewAcceptFormData, SelectedInvoices } from './interface';
+import { InputType, ReviewAcceptFormData, SelectedInvoices } from './interface';
 import {
   useGetCurrentChannelData,
   usePublishMessage,
@@ -341,16 +341,42 @@ export const useReviewAndAcceptPaymentDrawer = ({
     () => ({
       [PaymentModeEnum.CASH]: [],
       [PaymentModeEnum.UPI]: [
-        { fieldName: 'UPI ID', fieldKey: 'upiId', mandatory: true },
-        { fieldName: 'UTR No', fieldKey: 'bankReference', mandatory: true },
+        {
+          fieldName: 'UPI ID',
+          fieldKey: 'upiId',
+          mandatory: true,
+          minNoOfChar: null,
+          inputType: InputType.ALPHANUMERIC_SPECIAL,
+        },
+        {
+          fieldName: 'UTR No',
+          fieldKey: 'bankReference',
+          mandatory: true,
+          minNoOfChar: null,
+          inputType: InputType.ALPHANUMERIC,
+        },
       ],
       BNTR: [
-        { fieldName: 'UTR No', fieldKey: 'bankReference', mandatory: false },
-        { fieldName: 'Bank Name', fieldKey: 'bankName', mandatory: true },
+        {
+          fieldName: 'UTR No',
+          fieldKey: 'bankReference',
+          mandatory: false,
+          minNoOfChar: null,
+          inputType: InputType.ALPHANUMERIC,
+        },
+        {
+          fieldName: 'Bank Name',
+          fieldKey: 'bankName',
+          mandatory: true,
+          minNoOfChar: null,
+          inputType: InputType.ALPHABETIC,
+        },
         {
           fieldName: 'Account Number',
           fieldKey: 'bankAccountNumber',
           mandatory: true,
+          minNoOfChar: 15,
+          inputType: InputType.NUMERIC,
         },
       ],
       [PaymentModeEnum.CREDIT_CARD]: [
@@ -358,12 +384,22 @@ export const useReviewAndAcceptPaymentDrawer = ({
           fieldName: 'Credit/Debit Card Number',
           fieldKey: 'cardNumber',
           mandatory: true,
+          minNoOfChar: 15,
+          inputType: InputType.NUMERIC,
         },
-        { fieldName: 'Card Type', fieldKey: 'cardType', mandatory: false },
+        {
+          fieldName: 'Card Type',
+          fieldKey: 'cardType',
+          mandatory: false,
+          minNoOfChar: null,
+          inputType: InputType.ALPHABETIC,
+        },
         {
           fieldName: 'Provider',
           fieldKey: 'paymentProvider',
           mandatory: false,
+          minNoOfChar: null,
+          inputType: InputType.ALPHANUMERIC,
         },
       ],
       CHQ: [
@@ -371,12 +407,22 @@ export const useReviewAndAcceptPaymentDrawer = ({
           fieldName: 'Cheque Number',
           fieldKey: 'instrumentNumber',
           mandatory: true,
+          minNoOfChar: null,
+          inputType: InputType.ALPHANUMERIC,
         },
-        { fieldName: 'Bank Name', fieldKey: 'bankName', mandatory: true },
+        {
+          fieldName: 'Bank Name',
+          fieldKey: 'bankName',
+          mandatory: true,
+          minNoOfChar: null,
+          inputType: InputType.ALPHABETIC,
+        },
         {
           fieldName: 'Account Number',
           fieldKey: 'bankAccountNumber',
           mandatory: false,
+          minNoOfChar: null,
+          inputType: InputType.NUMERIC,
         },
       ],
       DD: [
@@ -384,12 +430,22 @@ export const useReviewAndAcceptPaymentDrawer = ({
           fieldName: 'Demand Draft Number',
           fieldKey: 'instrumentNumber',
           mandatory: true,
+          minNoOfChar: null,
+          inputType: InputType.ALPHANUMERIC,
         },
-        { fieldName: 'Bank Name', fieldKey: 'bankName', mandatory: true },
+        {
+          fieldName: 'Bank Name',
+          fieldKey: 'bankName',
+          mandatory: true,
+          minNoOfChar: null,
+          inputType: InputType.ALPHABETIC,
+        },
         {
           fieldName: 'Account Number',
           fieldKey: 'bankAccountNumber',
           mandatory: true,
+          minNoOfChar: null,
+          inputType: InputType.NUMERIC,
         },
       ],
     }),
