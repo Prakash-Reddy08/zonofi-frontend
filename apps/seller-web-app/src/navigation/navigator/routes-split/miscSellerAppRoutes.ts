@@ -8,7 +8,6 @@ import {
   PrincipalSelectionLayout,
   ReportsLayout,
   AppsSubscriptionLayout,
-  ChecklistComponentTest,
   ChecklistComponentDemo,
 } from '../../../screens';
 
