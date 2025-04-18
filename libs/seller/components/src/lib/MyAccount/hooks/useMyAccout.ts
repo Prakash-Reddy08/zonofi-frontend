@@ -1,8 +1,16 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { SVGS } from '../../Assets';
+import {
+  getWorkspace,
+  useAppSelector,
+  useLazyGetBillingAndPlanDetailsQuery,
+} from '@zonofi/seller-rtk-store';
 
 export const useMyAccount = () => {
+  const workspaceData = useAppSelector(getWorkspace);
   const tabs = [{ tabName: 'General', tabIcon: SVGS.GeneralIconComponent }];
+  const [getCreditAndBillilngAPI, getCreditAndBillilngAPIResponse] =
+    useLazyGetBillingAndPlanDetailsQuery();
   const [selectedTab, setSelectedTab] = useState(0);
   const [modalState, setModalState] = useState<{
     isOpen: boolean;
@@ -35,6 +43,11 @@ export const useMyAccount = () => {
       modalType: 'OtherEdit',
     });
   };
+  useEffect(() => {
+    getCreditAndBillilngAPI({
+      sellerWorkspaceId: workspaceData.id,
+    });
+  }, []);
   return {
     tabs,
     selectedTab,
@@ -45,5 +58,6 @@ export const useMyAccount = () => {
     onCloseModal,
     openContactEdit,
     openOtherDetailsEdit,
+    getCreditAndBillilngAPIResponse,
   };
 };
