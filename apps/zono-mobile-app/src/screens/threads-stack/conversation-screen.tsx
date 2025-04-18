@@ -251,8 +251,14 @@ export const ConversationScreen: React.FC<
           screen: ZONOAPPROUTES.SEND_CAMPAIGN_LIST_SCREEN,
         });
         break;
+
       case ChatActionType.UPLOAD_PAYMENT:
-        checkCheckinForAction(() => ref?.current?.onCollectPayment());
+        checkCheckinForAction(() => {
+          //@ts-ignore
+          navigation.navigate(ZONOAPPROUTES.SELLER_ACTION_STACK, {
+            screen: ZONOAPPROUTES.COLLECT_PAYMENT_SCREEN,
+          });
+        });
         break;
       case ChatActionType.VIEW_CAMPAIGN:
         //@ts-ignore

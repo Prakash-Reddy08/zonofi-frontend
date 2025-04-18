@@ -1,0 +1,13 @@
+.message-bots {
+  display: flex;
+  flex-direction: column;
+  background-color: #fff;
+  border-radius: 4px;
+  flex: 1;
+  overflow: hidden;
+  margin: 8px;
+}
+
+.message-bots-header {
+  padding: 0 14px;
+}

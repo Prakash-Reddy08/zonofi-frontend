@@ -20,13 +20,8 @@ import {
   ScreenWrapper,
 } from '@zonofi/zono-app';
 import { useEffect, useState } from 'react';
-import {
-  ScrollView,
-  TouchableOpacity,
-  View,
-  Linking,
-  ActivityIndicator,
-} from 'react-native';
+import { ScrollView, TouchableOpacity, View, Linking } from 'react-native';
+import { ActivityIndicator } from 'react-native-paper';
 
 export const MemberViewInfoScreen: React.FC<
   ThreadsStackNavProps<'MemberViewInfoScreen'>

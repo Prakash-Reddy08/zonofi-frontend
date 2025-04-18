@@ -1,35 +1,56 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { ZoButton, ZoInputText, ZoSelect } from '@zonofi/zo-components';
 import './companyDetailsScreen.scss';
 import { SVGS } from '../assets';
 import Button from '@mui/material/Button';
-import { ContactDetailsScreen } from '../contact-details-screen/contactDetailsScreen';
 import { SignUpContainer } from '../sign-up-container/sign-up-container';
+import {
+  SellerDetails,
+  useLazyGetAllStatesQuery,
+} from '@zonofi/seller-rtk-store';
 
 interface CompanyDetailsScreenProps {
   goBack: () => void;
-  setShowContactDetails: (val: boolean) => void;
+  setShowContactDetails: () => void;
+  sellerDetails: SellerDetails;
+  onUpdateValue: (key: string, value: string) => void;
 }
 
 export const CompanyDetailsScreen: React.FC<CompanyDetailsScreenProps> = ({
   goBack,
   setShowContactDetails,
+  sellerDetails,
+  onUpdateValue,
 }) => {
-  const [tradeName, setTradeName] = useState('');
-
   const [isEditingAddress, setIsEditingAddress] = useState(false);
-  const [address, setAddress] = useState('');
-  const [city, setCity] = useState('Hyderabad');
-  const [state, setState] = useState('Telangana');
-  const [pinCode, setPinCode] = useState('');
-
+  const [states, setStates] = useState<{ label: string; value: string }[]>([]);
+  const [getStatesReq, getStatesRes] = useLazyGetAllStatesQuery();
+  useEffect(() => {
+    getStatesReq();
+  }, []);
+  useEffect(() => {
+    if (getStatesRes?.isSuccess) {
+      const list: {
+        value: string;
+        label: string;
+      }[] = [];
+      getStatesRes?.data?.forEach((state) => {
+        if (state?.name && state?.stateCode) {
+          list.push({
+            label: state?.name,
+            value: state?.name,
+          });
+        }
+      });
+      setStates(list);
+    }
+  }, [getStatesRes]);
   return (
     <SignUpContainer customClass="custom">
       <div className="company-details-screen">
         <h2 className="primary-font-semibold seller-font-size-heading">
           Company Details
         </h2>
-        <p className="primary-font-regular">Any description here...</p>
         <div className="detailsSection">
           <div className="detailstop_sec">
             <h3 className="primary-font-semibold">Details</h3>
@@ -45,9 +66,11 @@ export const CompanyDetailsScreen: React.FC<CompanyDetailsScreenProps> = ({
                 </span>
                 <div className="content">
                   <label>Company Name</label>
-                  <p>Agri Tech Pvt Ltd.</p>
+                  <p>{sellerDetails?.companyName}</p>
                 </div>
               </div>
+            </div>
+            <div className="company-details-grid">
               <div className="company-detail-item">
                 <span className="icon">
                   <img
@@ -57,18 +80,20 @@ export const CompanyDetailsScreen: React.FC<CompanyDetailsScreenProps> = ({
                     className="GstinIcon"
                   />
                 </span>
-                <div className="content">
-                  <label>GSTIN</label>
-                  <p>
-                    36UIZFA1048Z5Z6{' '}
-                    <img
-                      src={SVGS.SuccessTick}
-                      width={20}
-                      height={20}
-                      className="SuccessTick"
-                    />
-                  </p>
-                </div>
+                {sellerDetails?.gstin && sellerDetails?.gstin?.length !== 0 && (
+                  <div className="content">
+                    <label>GSTIN</label>
+                    <p>
+                      {sellerDetails?.gstin}{' '}
+                      <img
+                        src={SVGS.SuccessTick}
+                        width={20}
+                        height={20}
+                        className="SuccessTick"
+                      />
+                    </p>
+                  </div>
+                )}
               </div>
               <div className="company-detail-item">
                 <span className="icon">
@@ -81,7 +106,7 @@ export const CompanyDetailsScreen: React.FC<CompanyDetailsScreenProps> = ({
                 </span>
                 <div className="content">
                   <label>Valid Till</label>
-                  <p>01/12/2026</p>
+                  <p>{sellerDetails?.gstValidTill}</p>
                 </div>
               </div>
             </div>
@@ -90,7 +115,7 @@ export const CompanyDetailsScreen: React.FC<CompanyDetailsScreenProps> = ({
             <ZoInputText
               title="Trade Name"
               placeholder="Enter Trade name"
-              value={tradeName}
+              value={sellerDetails?.tradeName}
               onBlur={() => {}}
               startAdornment={
                 <span>
@@ -103,9 +128,9 @@ export const CompanyDetailsScreen: React.FC<CompanyDetailsScreenProps> = ({
                 </span>
               }
               inputFieldProps={{
-                value: tradeName,
+                value: sellerDetails?.tradeName,
                 onChange: (e: { target: { value: string } }) =>
-                  setTradeName(e.target.value),
+                  onUpdateValue('tradeName', e.target.value),
               }}
               name={''}
             />
@@ -143,8 +168,14 @@ export const CompanyDetailsScreen: React.FC<CompanyDetailsScreenProps> = ({
                 <div className="content">
                   <label>Address</label>
                   <p className="primary-font-regular">
-                    5th floor, Cross Street 1, Whitefields, Hitech City,
-                    Hyderabad, Telangana - 500 081
+                    {sellerDetails?.address
+                      ? `${sellerDetails?.address}, `
+                      : ''}{' '}
+                    {sellerDetails?.city ? `${sellerDetails?.city}, ` : ''}
+                    {sellerDetails?.state ? `${sellerDetails?.state}, ` : ''}
+                    {sellerDetails?.pinCode
+                      ? `- ${sellerDetails?.pinCode}`
+                      : ''}
                   </p>
                 </div>
               </div>
@@ -153,10 +184,10 @@ export const CompanyDetailsScreen: React.FC<CompanyDetailsScreenProps> = ({
                 <div className="editaddres_top">
                   <ZoInputText
                     placeholder="5th floor, Cross Street 1, Whitefields, Hitech City"
-                    value={address}
+                    value={sellerDetails?.address}
                     title="Address"
                     startAdornment={
-                      <span className="icon">
+                      <span className="editaddres_top_icon">
                         <img
                           src={SVGS.Location}
                           width={20}
@@ -167,56 +198,56 @@ export const CompanyDetailsScreen: React.FC<CompanyDetailsScreenProps> = ({
                     }
                     onBlur={() => {}}
                     inputFieldProps={{
-                      value: address,
+                      value: sellerDetails?.address,
                       onChange: (e: { target: { value: string } }) =>
-                        setAddress(e.target.value),
+                        onUpdateValue('address', e.target.value),
                     }}
                     name=""
                   />
                 </div>
                 <div className="editaddress_bottom">
-                  <ZoSelect
-                    title="City"
-                    value={city}
-                    placeholder=""
-                    onSelectValue={(val: string) => setCity(val)}
-                    options={[
-                      { label: 'Hyderabad', value: 'Hyderabad' },
-                      { label: 'Bangalore', value: 'Bangalore' },
-                      { label: 'Mumbai', value: 'Mumbai' },
-                      { label: 'Chennai', value: 'Chennai' },
-                    ]}
+                  <ZoInputText
+                    name="city"
+                    title="city"
+                    placeholder="City"
+                    value={sellerDetails?.city}
+                    onBlur={() => {}}
+                    inputFieldProps={{
+                      value: sellerDetails?.city,
+                      onChange: (e: { target: { value: string } }) => {
+                        const value = e.target.value.replace(
+                          /[^a-zA-Z\s]/g,
+                          ''
+                        );
+                        onUpdateValue('city', value);
+                      },
+                    }}
                   />
                   <ZoSelect
                     title="State"
-                    value={state}
-                    placeholder=""
-                    onSelectValue={(val: string) => setState(val)}
-                    options={[
-                      { label: 'Telangana', value: 'Telangana' },
-                      { label: 'Karnataka', value: 'Karnataka' },
-                      { label: 'Maharashtra', value: 'Maharashtra' },
-                      { label: 'Tamil Nadu', value: 'Tamil Nadu' },
-                    ]}
+                    value={sellerDetails?.state}
+                    placeholder="State"
+                    onSelectValue={(val: string) => onUpdateValue('state', val)}
+                    options={states}
                   />
                   <ZoInputText
                     title="Pin Code"
                     placeholder="500081"
-                    value={pinCode}
+                    value={sellerDetails?.pinCode}
                     onBlur={() => {}}
                     inputFieldProps={{
-                      value: pinCode,
+                      value: sellerDetails?.pinCode,
                       onChange: (e: { target: { value: string } }) => {
                         const newValue = e.target.value;
                         if (/^\d{0,6}$/.test(newValue)) {
-                          setPinCode(newValue);
+                          onUpdateValue('pinCode', newValue);
                         }
                       },
                     }}
                     endAdornment={
                       <span className="text-gray-500">
                         {' '}
-                        {pinCode.length}/6{' '}
+                        {sellerDetails?.pinCode.length}/6{' '}
                       </span>
                     }
                     name=""
@@ -251,8 +282,9 @@ export const CompanyDetailsScreen: React.FC<CompanyDetailsScreenProps> = ({
               </span>
             }
             // onClick={() => console.log('Continue with company details')}
-            onClick={() => setShowContactDetails(true)}
+            onClick={() => setShowContactDetails()}
             className="sign-up-now-btn"
+            disabled={sellerDetails?.companyName?.length === 0}
           />
         </div>
       </div>

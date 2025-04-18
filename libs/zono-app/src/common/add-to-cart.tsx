@@ -8,12 +8,8 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { flatMap, isUndefined } from 'lodash';
 import React, { useMemo, useState } from 'react';
-import {
-  ActivityIndicator,
-  StyleSheet,
-  TouchableOpacity,
-  View,
-} from 'react-native';
+import { StyleSheet, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator } from 'react-native-paper';
 import Icon from 'react-native-easy-icon';
 import { SVGS } from '../assets';
 import { ACTUAL_WIDTH, Strings } from '../constants';

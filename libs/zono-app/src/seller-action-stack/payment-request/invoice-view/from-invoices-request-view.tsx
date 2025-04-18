@@ -1,11 +1,9 @@
-import React, { useEffect } from 'react';
+import React from 'react';
 import { View } from 'react-native';
 import moment from 'moment';
 import { PaymentInvoiceView } from './payment-invoice-view';
 import {
-  dispatch,
   getAllSelectedItems,
-  updateAllSelectedItem,
   useAppSelector,
   Invoice,
 } from '@zonofi/seller-rtk-store';
@@ -22,11 +20,6 @@ export const FromInvoicesRequestView: React.FC<FromInvoicesRequestViewProps> = (
   props
 ) => {
   const { handleContinuePress } = props;
-  useEffect(() => {
-    return () => {
-      dispatch(updateAllSelectedItem({}));
-    };
-  }, []);
 
   const [dateRange, setDateRange] = React.useState<{
     startDate: string;
@@ -50,6 +43,8 @@ export const FromInvoicesRequestView: React.FC<FromInvoicesRequestViewProps> = (
             globalStyles.pL10,
             { color: colors['lightTheme'].textSecondaryGRey },
           ]}
+          hideVerticalSpace
+          needBottomSpace
         />
       </View>
 
@@ -57,15 +52,17 @@ export const FromInvoicesRequestView: React.FC<FromInvoicesRequestViewProps> = (
         <Text
           style={[
             globalStyles.ttHovesRegular12,
-            {
-              color: colors['lightTheme'].darkGrey,
-            },
+            { color: colors['lightTheme'].darkGrey },
           ]}
         >
           {Strings.SELECT_BELOW_PENDING_INVOICES}
         </Text>
       </View>
-      <PaymentInvoiceView dateRange={dateRange} screen={'payment'} />
+      <PaymentInvoiceView
+        dateRange={dateRange}
+        screen={'payment'}
+        filterPending
+      />
       <View
         style={[
           globalStyles.posAbsolute,

@@ -16,7 +16,8 @@ import {
 import moment from 'moment';
 import { isEmpty, isUndefined } from 'lodash';
 import { colors, globalStyles } from '../styles';
-import { ActivityIndicator, RefreshControl } from 'react-native';
+import { RefreshControl } from 'react-native';
+import { ActivityIndicator } from 'react-native-paper';
 import { InvoiceInfoCard } from './invoice-info-card';
 import { EmptyStateView, ListShimmerLoader } from '../common';
 import { SVGS } from '../assets';

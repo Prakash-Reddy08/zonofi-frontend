@@ -1,5 +1,5 @@
-import React, { useEffect, useState } from 'react';
-import { SHARED_PNGS } from '@zonofi/shared';
+import React, { useEffect, useMemo, useState } from 'react';
+import { ALL_ROUTES, SHARED_PNGS } from '@zonofi/shared';
 import {
   BusinessCategory,
   CompanyDetailsScreen,
@@ -12,22 +12,266 @@ import {
 } from '@zonofi/seller-sign-up-stack';
 import { useSignUp } from './use-sign-up';
 import './SignUp.scss';
-import { dispatch, logOut } from '@zonofi/seller-rtk-store';
+import {
+  ErrorVariants,
+  SellerDetails,
+  authenticate,
+  dispatch,
+  getRefreshToken,
+  getToken,
+  logOut,
+  showToast,
+  useAppSelector,
+  useCreateSellerMutation,
+  useLazyGetUserPermissionsQuery,
+  useLazyGetWorkspaceQuery,
+  useLazyValidateGSTDetailsQuery,
+  useRegenerateTokenMutation,
+} from '@zonofi/seller-rtk-store';
+import { useNavigate } from 'react-router-dom';
+import { isEmpty } from 'lodash';
+
+export enum SignUpStep {
+  OTP = 'OTP',
+  GST_DETAILS = 'GST_DETAILS',
+  WITHOUT_GSTIN = 'WITHOUT_GSTIN',
+  COMPANY_DETAILS = 'COMPANY_DETAILS',
+  CONTACT_DETAILS = 'CONTACT_DETAILS',
+  BUSINESS_CATEGORY = 'BUSINESS_CATEGORY',
+  YOUR_INDUSTRY = 'YOUR_INDUSTRY',
+  PLAN_BUSINESS = 'PLAN_BUSINESS',
+}
 
 export const SignUp: React.FC = () => {
+  const navigate = useNavigate();
+  const token = useAppSelector(getToken) || '';
+  const refreshToken = useAppSelector(getRefreshToken) || '';
   const {} = useSignUp();
 
-  const [isOtpVerified, setIsOtpVerified] = useState(true);
-  const [showCompanyDetails, setShowCompanyDetails] = useState(false);
-  const [showWithoutGstin, setShowWithoutGstin] = useState(false);
-  const [showContactDetails, setShowContactDetails] = useState(false);
-  const [businessCategory, setBusinessCategory] = useState(false);
-  const [yourIndustry, setYourIndustry] = useState(false);
-  const [planBusiness, setPlanBusiness] = useState(false);
+  const [step, setStep] = useState<SignUpStep>(SignUpStep.OTP);
+  const [sellerDetails, setSellerDetails] = useState<SellerDetails>({
+    phoneNumber: '',
+    gstin: '',
+    tradeName: '',
+    companyName: '',
+    address: '',
+    city: '',
+    state: '',
+    pinCode: '',
+    contactName: '',
+    emailId: '',
+    category: undefined,
+    industry: undefined,
+    gstValidTill: '',
+  });
+
+  const [registerSellerAPI, registerSellerAPIResponse] =
+    useCreateSellerMutation();
+  const [validateGSTAPI, validateGSTAPIResponse] =
+    useLazyValidateGSTDetailsQuery();
+  const [getUserPermissionsAPI, getUserPermissionsAPIResponse] =
+    useLazyGetUserPermissionsQuery();
+  const [fetchWorkspacesAPI, fetchWorkspacesAPIResponse] =
+    useLazyGetWorkspaceQuery();
+  const [regenerateTokenAPI, regenerateTokenAPIResponse] =
+    useRegenerateTokenMutation();
+
+  const isRegistering = useMemo(() => {
+    return (
+      registerSellerAPIResponse?.isLoading ||
+      regenerateTokenAPIResponse?.isLoading ||
+      getUserPermissionsAPIResponse?.isLoading ||
+      fetchWorkspacesAPIResponse?.isLoading
+    );
+  }, [
+    registerSellerAPIResponse,
+    regenerateTokenAPIResponse,
+    getUserPermissionsAPIResponse,
+    fetchWorkspacesAPIResponse,
+  ]);
+
+  const onUpdateValue = (key: string, value: string) => {
+    let temp = { ...sellerDetails };
+    temp[key] = value;
+    setSellerDetails({ ...temp });
+  };
+
+  const validateGST = () => {
+    validateGSTAPI(sellerDetails?.gstin);
+  };
+
+  const onRegister = () => {
+    registerSellerAPI({
+      ...(sellerDetails?.gstin?.length !== 0
+        ? { gstIn: sellerDetails?.gstin }
+        : {}),
+      companyName: sellerDetails?.companyName,
+      address: {
+        address1: sellerDetails?.address,
+        address2: '',
+        city: sellerDetails?.city,
+        state: sellerDetails?.state,
+        pincode: sellerDetails?.pinCode,
+      },
+      firstName: sellerDetails?.contactName,
+      companyEmail: sellerDetails?.emailId,
+      bussinessCategory: sellerDetails?.category,
+      industry: sellerDetails?.industry,
+    });
+  };
+
+  const renderStep = () => {
+    switch (step) {
+      case SignUpStep.OTP:
+        return (
+          <SignUpNow
+            setIsOtpVerified={() => setStep(SignUpStep.GST_DETAILS)}
+            onUpdateValue={onUpdateValue}
+          />
+        );
+      case SignUpStep.GST_DETAILS:
+        return (
+          <SignUpGSTDetails
+            setShowWithoutGstin={() => setStep(SignUpStep.WITHOUT_GSTIN)}
+            sellerDetails={sellerDetails}
+            onUpdateValue={onUpdateValue}
+            validateGST={validateGST}
+            isValidatingGST={validateGSTAPIResponse?.isLoading}
+          />
+        );
+      case SignUpStep.WITHOUT_GSTIN:
+        return (
+          <WithoutGstin
+            goBack={() => setStep(SignUpStep.GST_DETAILS)}
+            setShowContactDetails={() => setStep(SignUpStep.CONTACT_DETAILS)}
+            sellerDetails={sellerDetails}
+            onUpdateValue={onUpdateValue}
+          />
+        );
+      case SignUpStep.COMPANY_DETAILS:
+        return (
+          <CompanyDetailsScreen
+            goBack={() => setStep(SignUpStep.GST_DETAILS)}
+            setShowContactDetails={() => setStep(SignUpStep.CONTACT_DETAILS)}
+            sellerDetails={sellerDetails}
+            onUpdateValue={onUpdateValue}
+          />
+        );
+      case SignUpStep.CONTACT_DETAILS:
+        return (
+          <ContactDetailsScreen
+            goBack={() => setStep(SignUpStep.COMPANY_DETAILS)}
+            setBusinessCategory={() => setStep(SignUpStep.BUSINESS_CATEGORY)}
+            sellerDetails={sellerDetails}
+            onUpdateValue={onUpdateValue}
+          />
+        );
+      case SignUpStep.BUSINESS_CATEGORY:
+        return (
+          <BusinessCategory
+            goBack={() => setStep(SignUpStep.CONTACT_DETAILS)}
+            setYourIndustry={() => setStep(SignUpStep.YOUR_INDUSTRY)}
+            sellerDetails={sellerDetails}
+            onUpdateValue={onUpdateValue}
+          />
+        );
+      case SignUpStep.YOUR_INDUSTRY:
+        return (
+          <YourIndustry
+            goBack={() => setStep(SignUpStep.BUSINESS_CATEGORY)}
+            setPlanBusiness={() => setStep(SignUpStep.PLAN_BUSINESS)}
+            onRegister={onRegister}
+            sellerDetails={sellerDetails}
+            onUpdateValue={onUpdateValue}
+            isRegistering={isRegistering}
+          />
+        );
+      case SignUpStep.PLAN_BUSINESS:
+        return (
+          <PlanYourBusiness goBack={() => setStep(SignUpStep.YOUR_INDUSTRY)} />
+        );
+      default:
+        return null;
+    }
+  };
 
   useEffect(() => {
     dispatch(logOut());
   }, []);
+
+  useEffect(() => {
+    if (
+      !validateGSTAPIResponse.isFetching &&
+      validateGSTAPIResponse?.isSuccess
+    ) {
+      console.log('validateGSTAPIResponse: ', validateGSTAPIResponse);
+      if (validateGSTAPIResponse?.data) {
+        setSellerDetails((prev) => {
+          return {
+            ...prev,
+            companyName: validateGSTAPIResponse?.data?.firm_name,
+            gstValidTill: validateGSTAPIResponse?.data?.valid_till,
+            gstin: validateGSTAPIResponse?.data?.gstin_number,
+            address: validateGSTAPIResponse?.data?.address?.st,
+            city: validateGSTAPIResponse?.data?.address?.dst,
+            state: validateGSTAPIResponse?.data?.address?.stcd,
+            pinCode: validateGSTAPIResponse?.data?.address?.pncd,
+            tradeName: validateGSTAPIResponse?.data?.address?.bnm,
+          };
+        });
+      }
+      setStep(SignUpStep.COMPANY_DETAILS);
+    } else if (
+      !validateGSTAPIResponse.isFetching &&
+      validateGSTAPIResponse?.isError
+    ) {
+      console.log('validateGSTAPIResponse: ', validateGSTAPIResponse);
+      //   setStep(SignUpStep.COMPANY_DETAILS);
+      dispatch(
+        showToast({
+          message: (validateGSTAPIResponse.error as any)?.data?.message,
+          type: ErrorVariants.DANGER,
+          canDisplay: true,
+          responseStatus: 'Error',
+        })
+      );
+    }
+  }, [validateGSTAPIResponse]);
+
+  useEffect(() => {
+    if (registerSellerAPIResponse?.isSuccess) {
+      console.log('registerSellerAPIResponse: ', registerSellerAPIResponse);
+      regenerateTokenAPI({ token, refreshToken });
+    } else if (registerSellerAPIResponse?.isError) {
+      console.log('registerSellerAPIResponse: ', registerSellerAPIResponse);
+    }
+  }, [registerSellerAPIResponse]);
+
+  useEffect(() => {
+    if (regenerateTokenAPIResponse?.isSuccess) {
+      getUserPermissionsAPI();
+    }
+  }, [regenerateTokenAPIResponse]);
+
+  useEffect(() => {
+    if (getUserPermissionsAPIResponse?.isSuccess) {
+      fetchWorkspacesAPI();
+    }
+  }, [getUserPermissionsAPIResponse]);
+
+  useEffect(() => {
+    if (
+      fetchWorkspacesAPIResponse.isSuccess &&
+      fetchWorkspacesAPIResponse.data
+    ) {
+      if (!isEmpty(fetchWorkspacesAPIResponse.data)) {
+        dispatch(authenticate());
+        navigate(ALL_ROUTES.THREAD_BASE_ROUTE.path);
+      }
+    }
+  }, [fetchWorkspacesAPIResponse]);
+
+  console.log('sellerDetails: ', sellerDetails);
 
   return (
     <div
@@ -39,41 +283,7 @@ export const SignUp: React.FC = () => {
         flex: 1,
       }}
     >
-      {!isOtpVerified ? (
-        <SignUpNow setIsOtpVerified={setIsOtpVerified} />
-      ) : showContactDetails ? (
-        <ContactDetailsScreen
-          goBack={() => setShowContactDetails(false)}
-          setBusinessCategory={setBusinessCategory}
-        />
-      ) : showCompanyDetails ? (
-        <CompanyDetailsScreen
-          goBack={() => setShowCompanyDetails(false)}
-          setShowContactDetails={setShowContactDetails}
-        />
-      ) : showWithoutGstin ? (
-        <WithoutGstin
-          goBack={() => setShowWithoutGstin(false)}
-          setShowContactDetails={setShowContactDetails}
-        />
-      ) : businessCategory ? (
-        <BusinessCategory
-          goBack={() => setBusinessCategory(false)}
-          setYourIndustry={setYourIndustry}
-        />
-      ) : yourIndustry ? (
-        <YourIndustry
-          goBack={() => setYourIndustry(false)}
-          setPlanBusiness={setPlanBusiness}
-        />
-      ) : planBusiness ? (
-        <PlanYourBusiness goBack={() => setPlanBusiness(false)} />
-      ) : (
-        <SignUpGSTDetails
-          setShowCompanyDetails={setShowCompanyDetails}
-          setShowWithoutGstin={setShowWithoutGstin}
-        />
-      )}
+      {renderStep()}
     </div>
   );
 };

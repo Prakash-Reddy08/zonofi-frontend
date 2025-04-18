@@ -9,6 +9,8 @@ import {
   ERPRequest,
   ShareInviteResponse,
   ShareInviteRequest,
+  CreateSellerRequest,
+  GSTDetailsResponse,
 } from './model';
 
 export const onboardingApi = Api.injectEndpoints({
@@ -44,6 +46,11 @@ export const onboardingApi = Api.injectEndpoints({
         return { url: `/gst/${arg}`, method: 'GET' };
       },
     }),
+    validateGSTDetails: builder.query<GSTDetailsResponse, string>({
+      query(arg) {
+        return { url: `/hub/orgs/api/gst/validate/${arg}`, method: 'GET' };
+      },
+    }),
     addErpDetails: builder.mutation<ERPResponse, ERPRequest>({
       query(arg) {
         const { workspaceId, ...body } = arg;
@@ -63,6 +70,15 @@ export const onboardingApi = Api.injectEndpoints({
         };
       },
     }),
+    createSeller: builder.mutation<any, CreateSellerRequest>({
+      query(arg) {
+        return {
+          url: 'seller/self-onboarding',
+          method: 'POST',
+          body: arg,
+        };
+      },
+    }),
   }),
 });
 
@@ -70,6 +86,8 @@ export const {
   useCreateUserMutation,
   useInviteViaEmailMutation,
   useLazyGetGSTDetailsQuery,
+  useLazyValidateGSTDetailsQuery,
   useAddErpDetailsMutation,
   useLazyGetShareInviteQuery,
+  useCreateSellerMutation,
 } = onboardingApi;

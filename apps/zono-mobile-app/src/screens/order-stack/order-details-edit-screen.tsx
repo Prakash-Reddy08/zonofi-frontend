@@ -47,7 +47,8 @@ import {
 import { isUndefined } from 'lodash';
 import moment from 'moment';
 import React, { useMemo } from 'react';
-import { ActivityIndicator, View } from 'react-native';
+import { View } from 'react-native';
+import { ActivityIndicator } from 'react-native-paper';
 
 export const OrderDetailsEditScreen: React.FC<
   OrderStackNavProps<'OrderDetailsScreen'>

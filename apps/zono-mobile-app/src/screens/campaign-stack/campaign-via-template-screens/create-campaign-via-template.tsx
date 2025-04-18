@@ -50,7 +50,7 @@ export const CreateCampaignViaTemplate: React.FC<
   const textInputRef = useRef<TextInput>(null);
   const subHeaderText = useGetHeaderText().subHeaderText;
 
-  const [showLoader, setShowLoader] = useState(true);
+  const [showLoader, setShowLoader] = useState(isEdit);
 
   const onGoBack = useCallback(() => {
     dispatch(updateTemplateCampaignData({}));
