@@ -300,6 +300,7 @@ export interface Subscription {
   subscriptionName: string;
   currentTermEndsAt: string;
   currentTermStartsAt: string;
+  amount?: string;
 }
 
 export interface Addon {

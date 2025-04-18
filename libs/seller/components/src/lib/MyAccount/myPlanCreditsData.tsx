@@ -11,6 +11,7 @@ import {
   useLazyGetBillingAndPlanDetailsQuery,
 } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
+import { getFormattedAmount } from '@zonofi/common';
 
 interface MyPlanCreditsDataProps {
   getCreditAndBillilngAPIResponse: ReturnType<
@@ -40,6 +41,15 @@ export const MyPlanCreditsData: React.FC<MyPlanCreditsDataProps> = ({
       ...data,
     };
   }, [getCreditAndBillilngAPIResponse.data]);
+
+  console.log(
+    'plan47',
+    getCreditAndBillilngAPIResponse.data,
+    planAndSubscriptionDetails,
+    accountBalance,
+    messageConsumption,
+    orderConsumption
+  );
   return (
     <div
       className="myPlanAndCredits"
@@ -84,30 +94,34 @@ export const MyPlanCreditsData: React.FC<MyPlanCreditsDataProps> = ({
               </span>
             </div>
             <span className="content">
-              <span>₹20,000/quarter</span>•<span>Auto-renews in 30 Days</span>
+              <span>
+                {planAndSubscriptionDetails?.subscription?.amount || '-'}
+                /quarter
+              </span>
+              •
+              <span>
+                Auto-renews in{' '}
+                {`${
+                  planAndSubscriptionDetails?.subscription?.interval ?? '-'
+                } ${
+                  planAndSubscriptionDetails?.subscription?.interval_unit ?? '-'
+                }`}
+              </span>
             </span>
           </div>
-          <div className="right_sec">
+          {/* <div className="right_sec">
             <span className="paymentMethod">Payment Method</span>
             <span className="cardDetails">
               <img width={20} height={20} src={SVGS.VisaIcon} /> **** 4933
             </span>
-          </div>
+          </div> */}
         </div>
         <div className="planIncludes_sec">
           <span className="content">Plan Includes</span>
           <ul>
             <li>
-              <img width={20} height={20} src={SVGS.CheckIcon} /> Billed @ ₹20 /
-              Order received
-            </li>
-            <li>
-              <img width={20} height={20} src={SVGS.CheckIcon} /> Includes
-              ₹1,000 WhatsApp Credits
-            </li>
-            <li>
-              <img width={20} height={20} src={SVGS.CheckIcon} /> Includes
-              ₹2,000 Services Credits*
+              <img width={20} height={20} src={SVGS.CheckIcon} />
+              {planAndSubscriptionDetails?.subscription?.descryption ?? '-'}
             </li>
           </ul>
         </div>
@@ -146,7 +160,10 @@ export const MyPlanCreditsData: React.FC<MyPlanCreditsDataProps> = ({
               className="price"
               style={{ fontFamily: theme.fontConfig.semiBold.fontFamily }}
             >
-              ₹2,645.7
+              {getFormattedAmount(
+                accountBalance?.find((x) => x?.balanceType === 'transactions')
+                  ?.amount
+              )}
             </span>
           </span>
           <span className="OrderCredits">
@@ -160,7 +177,10 @@ export const MyPlanCreditsData: React.FC<MyPlanCreditsDataProps> = ({
               className="price"
               style={{ fontFamily: theme.fontConfig.semiBold.fontFamily }}
             >
-              ₹16,000
+              {getFormattedAmount(
+                accountBalance?.find((x) => x?.balanceType === 'consumptions')
+                  ?.amount
+              )}
             </span>
           </span>
           <Button
@@ -175,7 +195,18 @@ export const MyPlanCreditsData: React.FC<MyPlanCreditsDataProps> = ({
         <div className="linearProgress message">
           <span className="message_content">
             <span className="left">Messages</span>
-            <span className="right">Used ₹2,354.3/₹5,000</span>
+            <span className="right">
+              Used{' '}
+              {`${getFormattedAmount(
+                accountBalance?.find((x) => x?.balanceType === 'transactions')
+                  ?.totalCredit -
+                  accountBalance?.find((x) => x?.balanceType === 'transactions')
+                    ?.amount
+              )}/${getFormattedAmount(
+                accountBalance?.find((x) => x?.balanceType === 'transactions')
+                  ?.totalCredit
+              )}`}
+            </span>
           </span>
           <LinearProgress
             variant="determinate"
@@ -195,20 +226,58 @@ export const MyPlanCreditsData: React.FC<MyPlanCreditsDataProps> = ({
           />
           <span className="msgDetails">
             <span className="utility">
-              <span className="dots">•</span>Utility: ₹1,000 • ₹0.12/message{' '}
-              <Tooltip title="Utility: ₹1,000 • ₹0.12/message" arrow>
+              <span className="dots">•</span>Utility:{' '}
+              {`${getFormattedAmount(
+                Number(messageConsumption?.total_utility_conversation_charge)
+              )}`}{' '}
+              •{' '}
+              {`${
+                planAndSubscriptionDetails?.addons?.find(
+                  (x) => x?.name === 'Utility'
+                )?.price
+              }/message`}{' '}
+              <Tooltip
+                title={`Utility: ${getFormattedAmount(
+                  Number(messageConsumption?.total_utility_conversation_charge)
+                )} •  ${`${
+                  planAndSubscriptionDetails?.addons?.find(
+                    (x) => x?.name === 'Utility Messages '
+                  )?.price
+                }/message`}`}
+                arrow
+              >
                 <img width={20} height={20} src={SVGS.InfoIcon} />
               </Tooltip>
             </span>{' '}
             •
             <span className="marketing">
-              <span className="dots">•</span>Marketing: ₹1,354 • ₹0.88/message{' '}
-              <Tooltip title="Marketing: ₹1,354 • ₹0.88/message" arrow>
+              <span className="dots">•</span>Marketing:{' '}
+              {`${getFormattedAmount(
+                Number(messageConsumption?.total_marketing_conversation_charge)
+              )}`}{' '}
+              •{' '}
+              {`${
+                planAndSubscriptionDetails?.addons?.find(
+                  (x) => x?.name === 'Maketing Messages'
+                )?.price
+              }/message`}{' '}
+              <Tooltip
+                title={`Marketing: ${getFormattedAmount(
+                  Number(
+                    messageConsumption?.total_marketing_conversation_charge
+                  )
+                )} •  ${`${
+                  planAndSubscriptionDetails?.addons?.find(
+                    (x) => x?.name === 'Maketing Messages'
+                  )?.price
+                }/message`}`}
+                arrow
+              >
                 <img width={20} height={20} src={SVGS.InfoIcon} />
               </Tooltip>
             </span>
           </span>
-          <span className="msgDetails outIn">
+          {/* <span className="msgDetails outIn">
             <span className="outbound">
               <span className="icon">
                 <img src={SVGS.LeftUpIcon} width={12} height={12} />
@@ -222,12 +291,24 @@ export const MyPlanCreditsData: React.FC<MyPlanCreditsDataProps> = ({
               </span>
               Inbound: 9,38,828
             </span>
-          </span>
+          </span> */}
         </div>
         <div className="orders_section">
           <span className="message_content">
             <span className="left">Orders test</span>
-            <span className="right">Used ₹4,000/₹20,000</span>
+            <span className="right">
+              {' '}
+              Used{' '}
+              {`${getFormattedAmount(
+                accountBalance?.find((x) => x?.balanceType === 'consumptions')
+                  ?.totalCredit -
+                  accountBalance?.find((x) => x?.balanceType === 'consumptions')
+                    ?.amount
+              )}/${getFormattedAmount(
+                accountBalance?.find((x) => x?.balanceType === 'consumptions')
+                  ?.totalCredit
+              )}`}
+            </span>
           </span>
           <LinearProgress
             variant="determinate"
@@ -247,11 +328,17 @@ export const MyPlanCreditsData: React.FC<MyPlanCreditsDataProps> = ({
           />
           <span className="orderPrice_sec">
             <span className="order">
-              <span className="icon"></span>Orders received: 200
+              <span className="icon"></span>Orders received:{' '}
+              {`${orderConsumption?.totalOrderCount ?? 0}`}
             </span>{' '}
             •
             <span className="price">
-              <span className="icon"></span>Price per order: ₹20
+              <span className="icon"></span>Price per order:{' '}
+              {`${getFormattedAmount(
+                planAndSubscriptionDetails?.addons?.find(
+                  (x) => x?.name === 'Order'
+                )?.price ?? 0
+              )}/message`}
             </span>
           </span>
         </div>
