@@ -294,10 +294,6 @@ export const CustomerDetails: React.FC<CustomerDetailsProps> = ({
       });
   };
 
-  useEffect(() => {
-    console.log('customerDetails: ', customerDetails);
-  }, [customerDetails]);
-
   const data = [
     {
       heading: 'Basic Details',
