@@ -60,20 +60,16 @@ const InnerApp: React.FC = () => {
     socket.on('connect', () => {
       console.log('Socket connected:', socket.id);
 
-      socket.emit(
-        'identity',
-        'abd2528a-1458-4f0e-b3df-f77dc3bc96ef',
-        (response) => {
-          console.log('Identity response:', response);
-        }
-      );
+      socket.emit('identity', USER_ID, (response) => {
+        console.log('Identity response:', response);
+      });
 
       socket.emit(
         'list-contents',
         {
-          token: 'cm93rer4908wdvqhtn1j2tcja',
+          token: process.env.NX_USERTOUR_ENV_TOKEN_QA,
           mode: 'normal',
-          userId: 'abd2528a-1458-4f0e-b3df-f77dc3bc96ef',
+          userId: USER_ID,
         },
         (response) => {
           console.log('List Contents response:', response);

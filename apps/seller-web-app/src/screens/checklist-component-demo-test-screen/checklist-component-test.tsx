@@ -1,6 +1,6 @@
 // ⛔ Don't import Socket from 'dgram'
 import { getUserId, useAppSelector } from '@zonofi/seller-rtk-store';
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import usertour from 'usertour.js';
 import { io, Socket } from 'socket.io-client';
 
@@ -18,16 +18,88 @@ export const DummyChecklist = [
 
 export const ChecklistComponentTest: React.FC = () => {
   const userID = useAppSelector(getUserId);
+  const [sessionId, setSessionId] = useState<string | null>(null);
+  const [completed2, setCompleted2] = useState<boolean>(false);
 
   useEffect(() => {
     usertour.identify(userID, { name: 'dgjdg' });
   }, [userID]);
+  const handleClick = (name: string, description: string) => {
+    console.log('Clicked:', name);
+
+    if (name === 'Item2' && sessionId) {
+      console.log('SessionId : ', sessionId);
+      socket.emit(
+        'track-event',
+        {
+          userId: userID,
+          token: process.env.NX_USERTOUR_ENV_TOKEN_QA,
+          sessionId: sessionId,
+          eventData: {
+            checklist_id: 'cm9l4c4jt00h712u75yuwdtdr',
+            checklist_version_number: 5,
+            checklist_version_id: 'cm9l72gis00hl12u7utmfket0',
+            checklist_name: 'demo-checklist-1',
+            checklist_task_id: 'cf47600d-98f6-453b-9bf7-2d9696ffc4ce',
+            checklist_task_name: name,
+            page_url: 'http://localhost:4200/checklist-demo',
+            viewport_width: window.innerWidth,
+            viewport_height: window.innerHeight,
+          },
+          eventName: 'checklist_task_clicked',
+        },
+        (response) => {
+          console.log('📩 response track-event for item-2:', response);
+          socket.emit(
+            'track-event',
+            {
+              userId: userID,
+              token: process.env.NX_USERTOUR_ENV_TOKEN_QA,
+              sessionId: sessionId,
+              eventData: {
+                checklist_id: 'cm9l4c4jt00h712u75yuwdtdr',
+                checklist_version_number: 5,
+                checklist_version_id: 'cm9l72gis00hl12u7utmfket0',
+                checklist_name: 'demo-checklist-1',
+                checklist_task_id: 'cf47600d-98f6-453b-9bf7-2d9696ffc4ce',
+                checklist_task_name: 'Item2',
+                page_url: 'http://localhost:4200/checklist-demo',
+                viewport_width: 1920,
+                viewport_height: 582,
+              },
+              eventName: 'checklist_task_completed',
+            },
+            (res) => {
+              console.log('task-completed response for item-2:', res);
+              socket.emit(
+                'list-contents',
+                {
+                  mode: 'normal',
+                  token: process.env.NX_USERTOUR_ENV_TOKEN_QA,
+                  userId: userID,
+                },
+                (response) => {
+                  console.log(
+                    'completed Item2 response:',
+                    response[2]?.data?.items?.[1]?.isCompleted
+                  );
+                  if (response[2]?.data?.items?.[1]?.isCompleted) {
+                    setCompleted2(true);
+                  }
+                }
+              );
+            }
+          );
+        }
+      );
+    }
+  };
 
   useEffect(() => {
     socket.on('connect', () => {
       console.log('✅ connected with socket:', socket.id);
       socket.emit('identity', userID, (response) => {
-        console.log('Identity response:', response);
+        console.log('Identity response checklist : ', response);
       });
       socket.emit(
         'list-contents',
@@ -40,6 +112,22 @@ export const ChecklistComponentTest: React.FC = () => {
           console.log('list-contents response:', response);
         }
       );
+      socket.emit(
+        'create-session',
+        {
+          userId: userID,
+          contentId: 'cm9l4c4jt00h712u75yuwdtdr',
+          token: process.env.NX_USERTOUR_ENV_TOKEN_QA,
+        },
+        (response) => {
+          setSessionId(response?.id);
+          console.log('session response:', response);
+        }
+      );
+    });
+
+    socket.on('list-contents', (response) => {
+      console.log('list-contents-on-event-response : ', response);
     });
 
     return () => {
@@ -48,35 +136,34 @@ export const ChecklistComponentTest: React.FC = () => {
     };
   }, [userID]);
 
-  const handleClick = (name: string, description: string) => {
-    console.log('Clicked:', name);
-
-    if (name === 'Item4') {
-      socket.emit(
-        'track-event',
-        {
-          userId: userID,
-          token: 'cm93rer4908wdvqhtn1j2tcja',
-          sessionId: 'cm9l5bjhi05gerjoc3f5d50pk',
-          eventData: {
-            checklist_id: 'cm9l4c4jt00h712u75yuwdtdr',
-            checklist_version_number: 5,
-            checklist_version_id: 'cm9l72gis00hl12u7utmfket0',
-            checklist_name: 'demo-checklist-1',
-            checklist_task_id: 'f8d81c09-0d44-447a-ab8b-ff6f69e46656',
-            checklist_task_name: name,
-            page_url: 'http://localhost:4200/checklist-demo',
-            viewport_width: window.innerWidth,
-            viewport_height: window.innerHeight,
-          },
-          eventName: 'checklist_task_completed',
-        },
-        (response) => {
-          console.log('📩 response track-event for item-2:', response);
-        }
-      );
+  useEffect(() => {
+    if (sessionId) {
+      console.log('sessionId : ', sessionId);
     }
-  };
+    if (completed2) {
+      console.log('completed2 : ', completed2);
+    }
+  }, [sessionId, completed2]);
+
+  // useEffect(() => {
+  //   socket.emit(
+  //     'list-contents',
+  //     {
+  //       mode: 'normal',
+  //       token: process.env.NX_USERTOUR_ENV_TOKEN_QA,
+  //       userId: userID,
+  //     },
+  //     (response) => {
+  //       console.log(
+  //         'completed Item2 response:',
+  //         response[2]?.data?.items?.[1]?.isCompleted
+  //       );
+  //       if (response[2]?.data?.items?.[1]?.isCompleted) {
+  //         setCompleted2(true);
+  //       }
+  //     }
+  //   );
+  // }, [handleClick]);
 
   return (
     <div
