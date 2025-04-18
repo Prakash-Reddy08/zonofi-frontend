@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { ALL_ROUTES, SHARED_PNGS } from '@zonofi/shared';
 import {
   BusinessCategory,
@@ -96,9 +96,9 @@ export const SignUp: React.FC = () => {
     setSellerDetails({ ...temp });
   };
 
-  const validateGST = () => {
+  const validateGST = useCallback(() => {
     validateGSTAPI(sellerDetails?.gstin);
-  };
+  }, [sellerDetails?.gstin]);
 
   const onRegister = () => {
     registerSellerAPI({
@@ -151,7 +151,22 @@ export const SignUp: React.FC = () => {
       case SignUpStep.COMPANY_DETAILS:
         return (
           <CompanyDetailsScreen
-            goBack={() => setStep(SignUpStep.GST_DETAILS)}
+            goBack={() => {
+              setStep(SignUpStep.GST_DETAILS);
+              setSellerDetails((prev) => {
+                return {
+                  ...prev,
+                  gstin: '',
+                  tradeName: '',
+                  companyName: '',
+                  address: '',
+                  city: '',
+                  state: '',
+                  pinCode: '',
+                  gstValidTill: '',
+                };
+              });
+            }}
             setShowContactDetails={() => setStep(SignUpStep.CONTACT_DETAILS)}
             sellerDetails={sellerDetails}
             onUpdateValue={onUpdateValue}
