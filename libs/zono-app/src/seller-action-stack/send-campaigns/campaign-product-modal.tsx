@@ -6,7 +6,8 @@ import {
   useMemo,
   useState,
 } from 'react';
-import { ActivityIndicator, FlatList, RefreshControl } from 'react-native';
+import { FlatList, RefreshControl } from 'react-native';
+import { ActivityIndicator } from 'react-native-paper';
 import {
   ProductVariants,
   dispatch,
@@ -145,7 +146,7 @@ export const CampaignProductModal = forwardRef(
           >
             {`${selectedProductsCount}/${
               Number(totalCount) > 9 ? totalCount : `0${totalCount}`
-            } ${Strings.PRODUCT_SELECTED}`}
+            } ${Strings.PRODUCTS_SELECTED}`}
           </Text>
 
           <FlatList

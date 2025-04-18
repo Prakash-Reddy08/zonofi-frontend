@@ -4,9 +4,9 @@ import {
   StyleSheet,
   TextStyle,
   ViewStyle,
-  ActivityIndicator,
   View,
 } from 'react-native';
+import { ActivityIndicator } from 'react-native-paper';
 import { colors, globalStyles } from '../styles';
 import { SVGS } from '../assets';
 import Icon from 'react-native-easy-icon';

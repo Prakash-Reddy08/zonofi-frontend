@@ -1,6 +1,11 @@
 import React from 'react';
-import { ZoDateTimePicker, ZoInputText, ZoSelect } from '@zonofi/zo-components';
-import { ReviewAcceptFormData } from '../interface';
+import {
+  ZoDateTimePicker,
+  ZoInputText,
+  ZoInputTextArea,
+  ZoSelect,
+} from '@zonofi/zo-components';
+import { InputType, ReviewAcceptFormData } from '../interface';
 import { PaymentSummary } from './payment-summary';
 import { getFormattedAmount } from '@zonofi/common';
 import {
@@ -9,6 +14,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { Skeleton } from '@mui/material';
 import { SHARED_SVGS } from '@zonofi/shared';
+import { spawn } from 'child_process';
 
 interface PaymentDetailsProps {
   formData: ReviewAcceptFormData;
@@ -16,7 +22,7 @@ interface PaymentDetailsProps {
   viewMode: boolean;
   fieldPaymentModeMapping?: any;
   isImageParsing?: boolean;
-  parseImage?: () => void;
+  generateDocNumber?: () => void;
 }
 
 export const PaymentDetails: React.FC<PaymentDetailsProps> = ({
@@ -25,8 +31,138 @@ export const PaymentDetails: React.FC<PaymentDetailsProps> = ({
   viewMode,
   fieldPaymentModeMapping,
   isImageParsing,
-  parseImage,
+  generateDocNumber,
 }) => {
+  const fields =
+    fieldPaymentModeMapping[formData?.paymentMode as PaymentModeEnum] ?? [];
+  const rows: JSX.Element[] = [];
+
+  for (let i = 0; i < fields.length; i += 2) {
+    if (!fields[i]) continue;
+    rows.push(
+      <div className="payment-details-body-section" key={i}>
+        <ZoInputText
+          name={fields[i].fieldName}
+          title={fields[i].fieldName}
+          //@ts-ignore
+          value={formData?.[fields[i].fieldKey]}
+          inputFieldProps={{
+            name: fields[i].fieldName,
+            //@ts-ignore
+            value: formData?.[fields[i].fieldKey],
+            onChange: (e) => {
+              let value = e.target.value;
+              if (fields[i].inputType === InputType.ALPHABETIC) {
+                value = value.replace(/[^/a-zA-Z\s]/g, '');
+              } else if (fields[i].inputType === InputType.ALPHANUMERIC) {
+                value = value.replace(/[^a-zA-Z0-9\s]/g, '');
+              } else if (fields[i].inputType === InputType.NUMERIC) {
+                value = value.replace(/[^0-9\s]/g, '');
+              }
+              if (!fields[i].minNoOfChar) {
+                onUpdateValue(fields[i].fieldKey, value);
+              } else if (
+                fields[i].minNoOfChar &&
+                value.length <= fields[i].minNoOfChar
+              ) {
+                onUpdateValue(fields[i].fieldKey, value);
+              }
+            },
+            type: 'text',
+          }}
+          placeholder="Enter"
+          required={fields[i]?.mandatory}
+          onFocus={() => {}}
+          onBlur={() => {}}
+          customZoInputContainerStyle={{ width: '48%' }}
+        />
+
+        {fields[i + 1] && (
+          <ZoInputText
+            name={fields[i + 1].fieldName}
+            title={fields[i + 1].fieldName}
+            value={formData?.paymentMode}
+            inputFieldProps={{
+              name: fields[i + 1].fieldName,
+              //@ts-ignore
+              value: formData?.[fields[i + 1].fieldKey],
+              onChange: (e) => {
+                let value = e.target.value;
+                if (fields[i + 1].inputType === InputType.ALPHABETIC) {
+                  value = value.replace(/[^/a-zA-Z\s]/g, '');
+                } else if (fields[i + 1].inputType === InputType.ALPHANUMERIC) {
+                  value = value.replace(/[^a-zA-Z0-9\s]/g, '');
+                } else if (fields[i + 1].inputType === InputType.NUMERIC) {
+                  value = value.replace(/[^0-9\s]/g, '');
+                }
+                if (!fields[i + 1].minNoOfChar) {
+                  onUpdateValue(fields[i + 1].fieldKey, value);
+                } else if (
+                  fields[i + 1].minNoOfChar &&
+                  value.length <= fields[i + 1].minNoOfChar
+                ) {
+                  onUpdateValue(fields[i + 1].fieldKey, value);
+                }
+              },
+              type: 'text',
+            }}
+            placeholder="Enter"
+            required={fields[i + 1]?.mandatory}
+            onFocus={() => {}}
+            onBlur={() => {}}
+            customZoInputContainerStyle={{ width: '48%' }}
+          />
+        )}
+      </div>
+    );
+  }
+
+  const docNumberInput = (
+    <ZoInputText
+      name={'Doc Number'}
+      title={'Doc Number'}
+      value={formData?.paymentMode}
+      inputFieldProps={{
+        name: 'paymentRefCode',
+        //@ts-ignore
+        value: formData?.paymentRefCode,
+        onChange: (e) =>
+          e.target.value.length < 15 &&
+          onUpdateValue('paymentRefCode', e.target.value),
+        type: 'text',
+      }}
+      placeholder="Enter"
+      required={true}
+      onFocus={() => {}}
+      onBlur={() => {}}
+      endAdornment={
+        <span
+          className="text-button primary-font-semibold"
+          onClick={() => generateDocNumber?.()}
+        >
+          Generate
+        </span>
+      }
+      customZoInputContainerStyle={{ width: '48%' }}
+    />
+  );
+
+  if (fields.length % 2 === 1) {
+    const lastRow = rows[rows.length - 1];
+    rows[rows.length - 1] = (
+      <div className="payment-details-body-section" key="last-row">
+        {lastRow.props.children}
+        {docNumberInput}
+      </div>
+    );
+  } else {
+    rows.push(
+      <div className="payment-details-body-section" key="doc-number">
+        {docNumberInput}
+      </div>
+    );
+  }
+
   return (
     <div className="payment-details">
       <div className="payment-details-header">
@@ -37,10 +173,6 @@ export const PaymentDetails: React.FC<PaymentDetailsProps> = ({
           <span className="primary-font-regular seller-font-size-regular sub-heading">
             The information below is pre-populated from the uploaded image
           </span>
-        </div>
-        <div className="payment-details-header-right" onClick={parseImage}>
-          <img src={SHARED_SVGS.ResendBlueIcon} alt="" />
-          <span className="primary-font-regular">Parse Again</span>
         </div>
       </div>
       <div className="payment-details-body">
@@ -135,6 +267,7 @@ export const PaymentDetails: React.FC<PaymentDetailsProps> = ({
               <ZoDateTimePicker
                 label=""
                 title="Date and Time"
+                isRequired={true}
                 onChange={(e) => onUpdateValue('paymentDate', e)}
                 value={formData?.paymentDate}
                 placeholder=""
@@ -158,56 +291,25 @@ export const PaymentDetails: React.FC<PaymentDetailsProps> = ({
                 startAdornment={<span style={{ fontSize: '16px' }}>₹</span>}
               />
             </div>
-            {fieldPaymentModeMapping[
-              formData?.paymentMode as PaymentModeEnum
-            ]?.reduce((acc, item, index, array) => {
-              if (index % 2 === 0) {
-                acc.push(
-                  <div className="payment-details-body-section" key={index}>
-                    <ZoInputText
-                      name={item.fieldName}
-                      title={item.fieldName}
-                      value={formData?.paymentMode}
-                      inputFieldProps={{
-                        name: item.fieldName,
-                        //@ts-ignore
-                        value: formData?.[item.fieldKey],
-                        onChange: (e) =>
-                          onUpdateValue(item.fieldKey, e.target.value),
-                        type: 'text',
-                      }}
-                      placeholder="Enter"
-                      required={item?.fieldName !== 'Narration'}
-                      onFocus={() => {}}
-                      onBlur={() => {}}
-                    />
-                    {array[index + 1] && (
-                      <ZoInputText
-                        name={array[index + 1].fieldName}
-                        title={array[index + 1].fieldName}
-                        value={formData?.paymentMode}
-                        inputFieldProps={{
-                          name: array[index + 1].fieldName,
-                          //@ts-ignore
-                          value: formData?.[array[index + 1].fieldKey],
-                          onChange: (e) =>
-                            onUpdateValue(
-                              array[index + 1].fieldKey,
-                              e.target.value
-                            ),
-                          type: 'text',
-                        }}
-                        placeholder="Enter"
-                        required={item?.fieldName !== 'Narration'}
-                        onFocus={() => {}}
-                        onBlur={() => {}}
-                      />
-                    )}
-                  </div>
-                );
-              }
-              return acc;
-            }, [])}
+            {rows}
+            <ZoInputTextArea
+              title="Narration"
+              value={formData?.narration}
+              maxRows={2}
+              onChange={(e) => {
+                const value = e.target.value.replace(/[^a-zA-Z0-9\s]/g, '');
+                onUpdateValue('narration', value);
+              }}
+              inputFieldProps={{
+                value: formData?.narration,
+                maxLength: 250,
+              }}
+              inputTextAreaStyle={{
+                height: 'auto',
+                minHeight: '60px',
+                overflow: 'scroll',
+              }}
+            />
           </>
         )}
       </div>

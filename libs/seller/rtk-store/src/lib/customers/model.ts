@@ -856,6 +856,32 @@ export interface CustomerPriceList {
   channelId: number;
 }
 
+export interface CustomerSegment {
+  id: string;
+  channelName: string;
+  folderId: string;
+  type: string;
+}
+
+export interface CustomerRoute {
+  id: string;
+  channelName: string;
+  folderId: string;
+  type: string;
+}
+
+export interface CustomerTeamMember {
+  cityName: string;
+  employeeCode: string;
+  employeeName: string;
+  fulfillmentLocationId: string;
+  inviteId: string;
+  issueRole: string;
+  role: string;
+  stateName: string;
+  userId: string;
+}
+
 export interface CustomerSearchCFA {
   id: string;
   salesOrg: string;
@@ -925,6 +951,7 @@ export interface CustomerDetailsData {
   dlExpiryDate: string;
   group: string;
   address: string;
+  companyName?: string;
   pincode: string;
   cityName: string;
   name: string;
@@ -936,6 +963,9 @@ export interface CustomerDetailsData {
   creditLimitPeriod: number;
   language: string;
   priceLists?: CustomerPriceList[];
+  segments?: CustomerSegment[];
+  routes?: CustomerRoute[];
+  teamMembers?: CustomerTeamMember[];
 }
 
 export interface CreateCustomerRequest {

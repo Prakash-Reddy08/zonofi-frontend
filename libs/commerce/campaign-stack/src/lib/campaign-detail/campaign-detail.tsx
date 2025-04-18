@@ -4,7 +4,7 @@ import { CampaignDetailHeader } from './section/header';
 import { CampaignInformation } from './views/campaign-details-info';
 
 import { useCampaignDetail } from './hooks/useCampaignDetail';
-import { CreateCampaignDrawer } from '../create-campaigns-drawer/CreateCampaignsDrawer';
+import { CreateCampaign } from '../create-campaigns/CreateCampaigns';
 import {
   CampaignActionType,
   PublishStatus,
@@ -128,6 +128,9 @@ export const CampaignDetail = () => {
   };
 
   const actionToastData = useAppSelector(getActionToastData);
+
+
+  console.log('actionToastData', actionToastData)
 
   React.useEffect(() => {
     dispatch(clearAppliedFilter());
@@ -423,23 +426,24 @@ export const CampaignDetail = () => {
           }
         />
       )}
+      {openCampaignDrawer && (
+        <CreateCampaign
+          onClose={() => {
+            productsdata?.getProductList();
+            customersData?.getCustomerList();
+            setOpenCampaignDrawer(false);
+            getCampaignDetails();
+          }}
+          customerRefresh={() => customersData?.getCustomerList()}
+          productRefresh={() => productsdata?.getProductList()}
+          actionType={actionType}
+          setRecentAddedCustomerIds={setRecentAddedCustomerIds}
+          setRecentAddedProductIds={setRecentAddedProductIds}
+          setIsDetailsUpdated={setIsDetailsUpdated}
+          setIsScheduled={setIsScheduled}
+        />
+      )}
 
-      <CreateCampaignDrawer
-        open={openCampaignDrawer}
-        onClose={() => {
-          productsdata?.getProductList();
-          customersData?.getCustomerList();
-          setOpenCampaignDrawer(false);
-          getCampaignDetails();
-        }}
-        customerRefresh={() => customersData?.getCustomerList()}
-        productRefresh={() => productsdata?.getProductList()}
-        actionType={actionType}
-        setRecentAddedCustomerIds={setRecentAddedCustomerIds}
-        setRecentAddedProductIds={setRecentAddedProductIds}
-        setIsDetailsUpdated={setIsDetailsUpdated}
-        setIsScheduled={setIsScheduled}
-      />
       <WarningModal
         open={warningModal?.open}
         onClose={() => setWarningModal({ ...warningModal, open: false })}

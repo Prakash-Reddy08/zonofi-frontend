@@ -17,7 +17,7 @@ interface PaymentsListProps {
   sortDirection: string;
   setSortDirection: (value: string) => void;
   handleNavigate: (id: string) => void;
-  onOpenDetails: (id: string) => void;
+  onOpenDetails: (id: string, name: string) => void;
 }
 
 export const PaymentsList: React.FC<PaymentsListProps> = ({
@@ -50,7 +50,7 @@ export const PaymentsList: React.FC<PaymentsListProps> = ({
             //   item?.id
             //   // item?.paymentRefCode
             // ),
-            onOpenDetails(item?.id),
+            onOpenDetails(item?.id, item?.customerName),
         },
         docType:
           item?.doctype === 'PYMNT'
@@ -84,7 +84,7 @@ export const PaymentsList: React.FC<PaymentsListProps> = ({
               gap: 10,
               alignItems: 'center',
             }}
-            onClick={() => onOpenDetails(item?.id)}
+            onClick={() => onOpenDetails(item?.id, item?.customerName)}
           >
             <span className="seller-font-size-medium primary-font-semibold">
               View

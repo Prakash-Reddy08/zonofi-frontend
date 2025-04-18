@@ -1,5 +1,6 @@
 import React from 'react';
-import { ActivityIndicator, TouchableOpacity, View } from 'react-native';
+import { TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, Divider } from 'react-native-paper';
 import { colors, globalStyles } from '../styles';
 import { ThreeVerticalSectionsCard } from './three-vertical-sections-card';
 import { HeaderWithSub } from './header-with-sub';
@@ -9,7 +10,6 @@ import { Invoice } from '@zonofi/seller-rtk-store';
 import { getInvoiceStatus, getInvoiceStyle } from '../helpers';
 import { SVGS } from '../assets';
 import moment from 'moment';
-import { Divider } from 'react-native-paper';
 import { getFormattedAmount } from '@zonofi/common';
 
 interface LatestInvoiceCardProps {

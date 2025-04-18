@@ -27,6 +27,7 @@ interface ProductImagesProps {
   images: any[];
   data: Products;
   fetchProductDetails: () => void;
+  productId?: number;
 }
 
 interface MediaItem {
@@ -43,6 +44,7 @@ const ImagesTab: React.FC<ProductImagesProps> = ({
   images,
   data,
   fetchProductDetails,
+  productId,
 }) => {
   const [isDropdownOpen, setIsDropdownOpen] = React.useState(false);
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
@@ -309,6 +311,7 @@ const ImagesTab: React.FC<ProductImagesProps> = ({
       const updateBody = {
         parentSku: productVariant.sku,
         name: productVariant.name,
+        id: productId,
         productVariants: [updatedVariant],
         productAttributes: [
           {

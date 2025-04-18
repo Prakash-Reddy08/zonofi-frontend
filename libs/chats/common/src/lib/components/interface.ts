@@ -120,7 +120,8 @@ export type MessageActionKeys =
   | 'delete'
   | 'parse'
   | 'info'
-  | 'modifyTag';
+  | 'modifyTag'
+  | 'addTag';
 
 export interface MessageActionProps {
   actions: {
@@ -149,7 +150,7 @@ export interface MessageInputProps {
   channelId?: string;
 }
 
-export interface MessageTagProps {
+export interface MessageLabelProps {
   text: string;
 }
 

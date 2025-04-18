@@ -575,7 +575,7 @@ export const useProductScreen = ({ extraComponents }) => {
     });
   };
 
-  const onClickDisableEnable = (selectedProductVariantId: number) => {
+  const onClickDisableEnable = (selectedProductVariantId: number, selectedProductId?: number) => {
     const selectedProduct = productsResponse?.data?.products?.find(
       (product) => {
         return (
@@ -589,6 +589,7 @@ export const useProductScreen = ({ extraComponents }) => {
       body: {
         parentSku: selectedProduct?.productVariants?.[0]?.sku,
         name: selectedProduct?.productVariants?.[0]?.name,
+        id: selectedProductId,
         productVariants: [
           {
             ...selectedProduct?.productVariants?.[0],
@@ -823,6 +824,12 @@ export const useProductScreen = ({ extraComponents }) => {
     setSelectedIds(tempSelectedIds);
     setSelectedRows(tempSelectedRows);
   }, [productsResponse, orderLines]);
+
+
+  useEffect(() => {
+    (window as any).setIsProductDetailsDrawerOpen =
+    setIsOpenDeatilsDrawer
+  },[])
 
   useEffect(() => {
     if (selectedTab === 0 && searchKey) {

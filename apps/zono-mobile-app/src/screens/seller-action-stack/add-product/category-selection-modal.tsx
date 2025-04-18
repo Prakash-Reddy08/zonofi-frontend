@@ -23,12 +23,8 @@ import {
   useAddProductContext,
 } from '@zonofi/zono-app';
 import React from 'react';
-import {
-  ActivityIndicator,
-  ScrollView,
-  TouchableOpacity,
-  View,
-} from 'react-native';
+import { ScrollView, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator } from 'react-native-paper';
 import Icon from 'react-native-easy-icon';
 import { CategoryCheckboxItem } from './category-checkbox';
 import { SelectCategoryItem } from './type';

@@ -23,6 +23,7 @@ import {
   SearchableHeader,
   getMetricValue,
   ScreenWrapper,
+  Divider,
 } from '@zonofi/zono-app';
 import { upperCase } from 'lodash';
 
@@ -72,6 +73,7 @@ export const AssignCfaScreen: React.FC<
         placeholder={Strings.SEARCH_CFAs}
         showSearch={showSearch}
       />
+      <Divider style={{ backgroundColor: colors['lightTheme'].mistGray }} />
 
       <View style={[globalStyles.flex1, globalStyles.p16]}>
         <Text

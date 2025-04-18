@@ -6,6 +6,7 @@ import { ToastComponent } from '@zonofi/seller-design-system';
 import { BrowserRouter as Router } from 'react-router-dom';
 import { ThemeContextProvider, loadFacebookSDK } from '@zonofi/shared';
 import {
+  getIsAuthenticated,
   getUserId,
   persistor,
   store,
@@ -39,6 +40,8 @@ globalThis.sellerFirebaseMessaging = getMessaging(globalThis.sellerFirebaseApp);
 
 const InnerApp: React.FC = () => {
   const USER_ID = useAppSelector(getUserId);
+
+  const isAuthenticated = useAppSelector(getIsAuthenticated);
 
   useEffect(() => {
     const socket = io(SOCKET_URL, {
@@ -88,6 +91,19 @@ const InnerApp: React.FC = () => {
   }, []);
 
   useEffect(() => {
+    if (process.env.NX_APP_ENV === 'QA' && USER_ID && USER_ID.length > 0) {
+      usertour.init(process.env.NX_USERTOUR_ENV_TOKEN_QA);
+      console.log('triggered');
+      console.log(
+        'USER_ID, NX_ENV, token : ',
+        USER_ID,
+        process.env.NX_APP_ENV,
+        process.env.NX_USERTOUR_ENV_TOKEN_QA
+      );
+      // usertour.init(process.env.NX_USERTOUR_ENV_TOKEN_QA);
+      if (isAuthenticated) {
+        usertour.identify(USER_ID);
+      }
     if (process.env.NX_APP_ENV === 'QA' && USER_ID && USER_ID.length > 0) {
       usertour.init(process.env.NX_USERTOUR_ENV_TOKEN_QA);
       console.log('triggered');

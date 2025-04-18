@@ -4,14 +4,14 @@ export enum PaymentModeEnum {
   CHQ = 'CHQ',
   DD = 'DD',
   BNTR = 'BNTR',
-  ONLINE = 'ONLINE',
+  // ONLINE = 'ONLINE',
   CASH = 'CASH',
   UPI = 'UPI',
-  WALLET = 'WALLET',
-  NET_BANKING = 'NET_BANKING',
+  // WALLET = 'WALLET',
+  // NET_BANKING = 'NET_BANKING',
   CREDIT_CARD = 'CREDIT_CARD',
   // TRANSFER = 'TF',
-  CREDIT_NOTE = 'CN',
+  // CREDIT_NOTE = 'CN',
 }
 
 export enum PaymentModeMappingEnum {
@@ -23,7 +23,7 @@ export enum PaymentModeMappingEnum {
   UPI = 'Unified Payments Interface (UPI)',
   WALLET = 'Digital Wallet',
   NET_BANKING = 'Internet Banking',
-  CREDIT_CARD = 'Credit Card',
+  CREDIT_CARD = 'Credit Card/Debit Card',
   CN = 'Credit Note',
 }
 
@@ -193,7 +193,6 @@ export interface PaymentLinkResponse {
 }
 
 export interface PaymentsRequest {
- 
   endDate?: string;
   startDate?: string;
   pageNo?: number;
@@ -202,7 +201,7 @@ export interface PaymentsRequest {
   includeSettlement?: boolean;
   inviteIds?: string;
   searchKey?: string;
-  docType?:string
+  docType?: string;
   isCsv?: boolean;
 }
 export interface PaymentsResponse {
@@ -288,6 +287,12 @@ export interface OfflinePaymentDetails {
   responseStatus: string;
   clearingDate: string;
   doctype: string;
+  url: string;
+  files?: PaymentFile[];
+}
+
+interface PaymentFile {
+  fileName: string;
   url: string;
 }
 
@@ -1454,16 +1459,22 @@ export interface CreatePaymentTransactionRequest {
   proofOfPayment?: string;
   approvedBy?: string;
   createdBy?: string;
-  paymentRefCode: string;
+  paymentRefCode?: string;
   bankName?: string;
   bankAccountNumber?: string;
   bankReference?: string;
   bankCode?: string;
   upiId?: string;
+  cardType?: string;
+  cardNumber?: string;
   paymentTransactionId?: string;
   isConfirmed?: boolean;
   instrumentNumber?: string;
   doctype: string;
+  narration?: string;
+  invoices?: {
+    docNumber: string;
+  }[];
 }
 
 export interface CreatePaymentTransactionResponse {
@@ -1516,13 +1527,12 @@ export interface PaymentFilterRequest {
 }
 
 export interface PaymentFilterResponse {
-  status: string[]
-  docType: string[]
-  paymentMode: string[]
-  statusCode: number
-  responseStatus: string
+  status: string[];
+  docType: string[];
+  paymentMode: string[];
+  statusCode: number;
+  responseStatus: string;
 }
-
 
 export interface ConfirmPaymentTransactionRequest {
   sellerWorkspaceId: string;
@@ -1533,11 +1543,55 @@ export interface ConfirmPaymentTransactionRequest {
   amountPaid: number;
   currencyCode: string;
   paymentMode: string;
+  upiId?: string;
   paymentType: string;
   doctype: string;
-  paymentRefCode: string;
-  narration: string;
+  paymentRefCode?: string;
+  instrumentNumber?: string;
+  bankName?: string;
+  bankAccountNumber?: string;
+  bankReference?: string;
+  cardType?: string;
+  paymentProvider?: string;
+  cardNumber?: string;
+  narration?: string;
   invoices: {
     docNumber: string;
   }[];
+}
+
+export enum PaymentStatus {
+  PAID = 'P',
+  FAILED = 'F',
+  CREATED = 'C',
+  CONFIRMED = 'CNF',
+  CANCELLED = 'N',
+  SETTLED = 'SS',
+  SETTLEMENT_INITIATED = 'SSI',
+}
+export enum PaymentTransactionStatusEnum {
+  SENT = 'SNT',
+  CONFIRMED = 'CNF',
+  PAID = 'P',
+  FAILED = 'F',
+  CANCELLED = 'N',
+}
+
+export enum PaymentTransactionDoctype {
+  PAYMENT = 'PYMNT',
+  CREDIT_NOTE = 'CN',
+}
+
+export enum PaymentScreenModeEnum {
+  CHEQUE = 'CHQ',
+  DEMAND_DRAFT = 'DD',
+  BANK_TRANSFER = 'BNTR',
+  ONLINE = 'ONLINE',
+  CASH = 'CASH',
+  UPI = 'UPI',
+  WALLET = 'WALLET',
+  NET_BANKING = 'NET_BANKING',
+  CREDIT_CARD = 'CREDIT_CARD',
+  TRANSFER = 'TF',
+  CREDIT_NOTE = 'CN',
 }

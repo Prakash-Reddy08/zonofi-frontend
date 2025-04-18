@@ -1,9 +1,11 @@
 import React, { useEffect } from 'react';
 import {
+  BulkImportStatus,
   getWorkspace,
   ListErpUploadsStatus,
   useAppSelector,
   useErpUploadBatchDetailsMutation,
+  useErpUploadBatchUpdateMutation,
   useLazyGetBulkImportDataQuery,
   useLazyGetuploadedFileDataQuery,
 } from '@zonofi/seller-rtk-store';
@@ -13,17 +15,21 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import { orderUploadBatchDetailsConfig } from '../order-upload-batch-details-table-config';
 import { MasterEnum } from '../../ERPDataSyncPreview/model';
+import { View } from 'react-native';
+import { Text } from 'react-native-paper';
+import { getFormattedAmount } from '@zonofi/common';
+import moment from 'moment';
 
 export const useErpOrderUploadBatchDetails = () => {
   const navigate = useNavigate();
-  const { theme } = useContext(ThemeContext);
   const workspaceDetails = useAppSelector(getWorkspace);
   const companyCode = workspaceDetails?.code;
-  const [getUploadedFileData, fileDataResponse] =
-    useLazyGetuploadedFileDataQuery();
+  const [getUploadedFileData] = useLazyGetuploadedFileDataQuery();
+  const [updateRecordAPI, updateRecordAPIResponse] =
+    useErpUploadBatchUpdateMutation();
   const [params] = useSearchParams();
   const batchId = params.get('batchId');
-  const status = params.get('status');
+  const status = params.get('status') as BulkImportStatus;
   const fileName = params.get('fileName');
   const [pageNo, setPageNo] = useState(1);
   const [pageSize, setPageSize] = useState(20);
@@ -37,130 +43,83 @@ export const useErpOrderUploadBatchDetails = () => {
     setPageSize(pageSize);
     setPageNo(1);
   };
-  const getStatusTag = (status: ListErpUploadsStatus) => {
+  const getTaskTag = (status: BulkImportStatus) => {
     switch (status) {
-      case ListErpUploadsStatus.COLUMN_MAPPING_NOT_FOUND:
+      case BulkImportStatus.ANALYSED:
+      case BulkImportStatus.CONFIRMED:
+      case BulkImportStatus.PROCESSING:
+      case BulkImportStatus.SENT_TO_QUEUE:
+      case BulkImportStatus.EXTRACTED:
+      case BulkImportStatus.TRANSFORMED:
         return (
-          <span
+          <View
             style={{
-              padding: '4px 7px',
               backgroundColor: '#5100C61A',
               borderRadius: 4,
-              color: '#5100C6',
-              fontSize: 10,
-              ...theme.fontConfig.medium,
+              padding: 4,
             }}
           >
-            COLUMN MAPPING NOT FOUND
-          </span>
+            <Text
+              style={{ color: '#5100C6', fontSize: 10, fontWeight: 'bold' }}
+            >
+              {status}
+            </Text>
+          </View>
         );
-      case ListErpUploadsStatus.COLUMN_MAPPING_FOUND:
+      case BulkImportStatus.FAILED:
         return (
-          <span
+          <View
             style={{
-              padding: '4px 7px',
+              backgroundColor: '#C936311A',
+              borderRadius: 4,
+              padding: 4,
+            }}
+          >
+            <Text
+              style={{ color: '#C93631', fontSize: 10, fontWeight: 'bold' }}
+            >
+              FAILED
+            </Text>
+          </View>
+        );
+      case BulkImportStatus.SUCCESSFUL:
+        return (
+          <View
+            style={{
               backgroundColor: '#4F9E521A',
               borderRadius: 4,
-              color: '#4F9E52',
-              fontSize: 10,
-              ...theme.fontConfig.medium,
+              padding: 4,
             }}
           >
-            COLUMN MAPPING FOUND
-          </span>
+            <Text
+              style={{ color: '#4F9E52', fontSize: 10, fontWeight: 'bold' }}
+            >
+              SUCCESSFUL
+            </Text>
+          </View>
         );
-      case ListErpUploadsStatus.PREPARING:
+      case BulkImportStatus.SKIPPED:
         return (
-          <span
+          <View
             style={{
-              padding: '4px 7px',
-              backgroundColor: '#5100C61A',
+              backgroundColor: '#FFF3DC',
               borderRadius: 4,
-              color: '#5100C6',
-              fontSize: 10,
-              ...theme.fontConfig.medium,
+              padding: 4,
             }}
           >
-            PREPARING
-          </span>
-        );
-      case ListErpUploadsStatus.CONFIRMED:
-        return (
-          <span
-            style={{
-              padding: '4px 7px',
-              backgroundColor: '#5100C61A',
-              borderRadius: 4,
-              color: '#5100C6',
-              fontSize: 10,
-              ...theme.fontConfig.medium,
-            }}
-          >
-            CONFIRMED
-          </span>
-        );
-      case ListErpUploadsStatus.PROCESSING:
-        return (
-          <span
-            style={{
-              padding: '4px 7px',
-              backgroundColor: '#5100C61A',
-              borderRadius: 4,
-              color: '#5100C6',
-              fontSize: 10,
-              ...theme.fontConfig.medium,
-            }}
-          >
-            PROCESSING
-          </span>
-        );
-      case ListErpUploadsStatus.READY_TO_PROCESS:
-        return (
-          <span
-            style={{
-              padding: '4px 7px',
-              backgroundColor: '#4F9E521A',
-              borderRadius: 4,
-              color: '#4F9E52',
-              fontSize: 10,
-              ...theme.fontConfig.medium,
-            }}
-          >
-            READY TO PROCESS
-          </span>
-        );
-      case ListErpUploadsStatus.COMPLETED:
-        return (
-          <span
-            style={{
-              padding: '4px 7px',
-              backgroundColor: '#4F9E521A',
-              borderRadius: 4,
-              color: '#4F9E52',
-              fontSize: 10,
-              ...theme.fontConfig.medium,
-            }}
-          >
-            COMPLETED
-          </span>
-        );
-      case ListErpUploadsStatus.FAILED:
-        return (
-          <span
-            style={{
-              padding: '4px 7px',
-              backgroundColor: '#c936311a',
-              borderRadius: 4,
-              color: '#c93631',
-              fontSize: 10,
-              ...theme.fontConfig.medium,
-            }}
-          >
-            FAILED
-          </span>
+            <Text
+              style={{ color: '#B27800', fontSize: 10, fontWeight: 'bold' }}
+            >
+              SKIPPED
+            </Text>
+          </View>
         );
       default:
-        return <>-</>;
+        return (
+          <View style={{}}>
+            <span>{status}</span>
+          </View>
+        );
     }
   };
   const onClickBack = () => {
@@ -170,6 +129,16 @@ export const useErpOrderUploadBatchDetails = () => {
     getUploadedFileData({
       uploadBatchId: batchId,
       companyCode,
+    });
+  };
+
+  const createBulkOrder = () => {
+    updateRecordAPI({
+      uploadBatchId: batchId,
+      body: [],
+      params: {
+        isConfirmed: true,
+      },
     });
   };
   useEffect(() => {
@@ -185,15 +154,15 @@ export const useErpOrderUploadBatchDetails = () => {
     }
   }, [pageNo, batchId, pageSize]);
 
-  //   useEffect(() => {
-  //     erpBatchDetailsAPI({
-  //       erpBatchId: batchId,
-  //       params: {
-  //         pageNo: 1,
-  //         pageSize: 20,
-  //       },
-  //     });
-  //   }, [batchId]);
+  useEffect(() => {
+    if (updateRecordAPIResponse?.isSuccess) {
+      navigate('/admin/orders', {
+        state: {
+          selectedTab: 3,
+        },
+      });
+    }
+  }, [updateRecordAPIResponse]);
 
   const getColumnData = () => {
     return fetchRecordsAPIResponse?.data?.records?.map((item, index) => {
@@ -206,7 +175,9 @@ export const useErpOrderUploadBatchDetails = () => {
       }
       return {
         sNo: sNo,
-        orderedDate: item?.orderDate || '-',
+        orderedDate: item?.order_date
+          ? moment(item?.order_date).format('DD-MM-YYYY')
+          : '-',
         orderNo: {
           title: item?.refOrderNumber || '<Not Available>',
           isHyperLink: false,
@@ -220,16 +191,17 @@ export const useErpOrderUploadBatchDetails = () => {
           onClick: () => {},
           textOverflowLimit: 25,
         },
-        status: getStatusTag(ListErpUploadsStatus.COMPLETED),
         skuCount: skuCount,
-        netOrderValue: '-',
+        netOrderValue: item?.totalOrderValue
+          ? getFormattedAmount(item?.totalOrderValue / 100)
+          : '-',
         tags: item?.tag ? (item?.tag === 'AM' ? 'Morning' : 'Evening') : '-',
       };
     });
   };
   return {
     onClickBack,
-    getStatusTag,
+    getTaskTag,
     pageNo,
     pageSize,
     onSetPageNo,
@@ -240,5 +212,7 @@ export const useErpOrderUploadBatchDetails = () => {
     status,
     fileName,
     onDownload,
+    createBulkOrder,
+    updateRecordAPIResponse,
   };
 };

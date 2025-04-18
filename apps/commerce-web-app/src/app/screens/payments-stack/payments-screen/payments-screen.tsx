@@ -76,6 +76,7 @@ export const PaymentsScreen: React.FC = () => {
     useLazyGetPaymentDetailsQuery();
 
   const [selectedPaymentId, setSelectedPaymentId] = useState<string>('');
+  const [selectedCustomerName, setSelectedCustomerName] = useState<string>('');
   const [openDetailsDrawer, setOpenDetailsDrawer] = useState(false);
   const [isSearchShow, setIsSearchShow] = useState(false);
   const [openCalender, setOpenCalender] = useState(false);
@@ -218,7 +219,7 @@ export const PaymentsScreen: React.FC = () => {
     );
 
     const SelecteddocType = appliedSiftFilters?.paymentType;
-    const docType = (SelecteddocType || []).map(
+    const doctype = (SelecteddocType || []).map(
       (mode: string) =>
         PaymentTransactionDoctype[
           mode as keyof typeof PaymentTransactionDoctype
@@ -241,7 +242,7 @@ export const PaymentsScreen: React.FC = () => {
       sellerWorkspaceId: selectedPrincipal.sellerId,
       ...(status ? { status } : []),
       ...(paymentMode ? { paymentMode } : []),
-      ...(docType ? { docType } : []),
+      ...(doctype ? { doctype } : []),
       includeSettlement: true,
     };
     if (action === 'fetch') {
@@ -449,9 +450,10 @@ export const PaymentsScreen: React.FC = () => {
     );
   };
 
-  const onOpenDetails = (id: string) => {
+  const onOpenDetails = (id: string, name?: string) => {
     setOpenDetailsDrawer(true);
     setSelectedPaymentId(id);
+    setSelectedCustomerName(name);
   };
 
   const summaryData = [
@@ -626,6 +628,7 @@ export const PaymentsScreen: React.FC = () => {
           <ReviewAcceptPaymentDrawer
             isOpen={openDetailsDrawer}
             paymentId={selectedPaymentId}
+            selectedCustomerName={selectedCustomerName}
             onClose={() => setOpenDetailsDrawer(false)}
           />
         )}

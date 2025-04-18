@@ -12,6 +12,8 @@ import {
   getTagItem,
   fontConfig,
   SHARED_SVGS,
+  CustomSvg,
+  globalStyles
 } from '@zonofi/shared';
 import {
   ColumnKey,
@@ -65,7 +67,7 @@ export interface ProductsListProps {
   ) => void;
   editOrder?: boolean;
   onClickEdit?: (id: number, productId?: number) => any;
-  onClickDisableEnable?: (selectedProductId: number) => any;
+  onClickDisableEnable?: (selectedProductId: number, productId: number) => any;
   addingProductToOrder?: boolean;
   categoryEdit?: boolean;
   categoryActionType?: string;
@@ -179,6 +181,19 @@ export const ProductsList: React.FC<ProductsListProps> = ({
       }
     }
   };
+
+
+  React.useEffect(() => {
+    (window as any).openProductActionToolTip =
+    () => {
+      setProductHover({
+        ...productHover,
+        isPopupOpen: true,
+        id : data?.[0]?.productVariantId ?? 0,
+      });
+    }
+  },[])
+
 
   useEffect(() => {
     if (!isSearchActive && loggedInUserType !== 'principal') {
@@ -531,7 +546,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
                         ? SVGS.Checked
                         : SVGS.DefaultCheck,
 
-                        /**
+                    /**
                          *   ? SVGS.CheckBoxGrey
                           : categoryActionType === 'remove' &&
                             product?.categories?.length === 0
@@ -952,7 +967,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
               // paddingHorizontal:8,
             }}
             isBold={false}
-            label={product.enabled ? 'Active' : 'Inactive'}
+            label={product.enabled ? 'Enabled' : 'Disabled'}
             borderless={true}
             letterSpacing={false}
             variant="small"
@@ -1103,6 +1118,51 @@ export const ProductsList: React.FC<ProductsListProps> = ({
                     </TouchableOpacity>
                   )}
                 </Hoverable>
+                <div className='product-list-scheme-view'>
+                  <Hoverable>
+                    {({ hovered }) => (
+                      <TouchableOpacity
+                        style={[
+                          {
+                            backgroundColor: hovered ? '#4481B41F' : 'white',
+                            flexDirection: 'row',
+                            alignItems: 'center',
+                          },
+                          styles.paddingRow,
+                        ]}
+                        // onPress={() => onClickEdit && onClickEdit(product?.id)}
+                        onPress={() => {
+                          onClickEdit &&
+                            onClickEdit(product?.id, product?.productId);
+                          // setIsPopupOpen(false); // Close popup after clicking
+                        }}
+                      >
+                        <CustomSvg
+                          svg={SHARED_SVGS.offerIcon}
+                          colors={{
+                            fill: '#000',
+                          }}
+                          height={16}
+                          width={16}
+                        />
+
+                        <Text
+                          style={[
+                            {
+                              fontSize: 16,
+                              color: theme.text.primary,
+                              ...theme.fontConfig.regular,
+                              ...globalStyles.mL15
+                            },
+                          ]}
+                        >
+                          Create Scheme
+                        </Text>
+                      </TouchableOpacity>
+                    )}
+                  </Hoverable>
+                </div>
+
                 <Hoverable>
                   {({ hovered }) => (
                     <TouchableOpacity
@@ -1120,7 +1180,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
                       // }
                       onPress={() => {
                         onClickDisableEnable &&
-                          onClickDisableEnable(product?.id);
+                          onClickDisableEnable(product?.id, product?.productId);
 
                         // setIsPopupOpen(false); // Close popup after clicking
                       }}

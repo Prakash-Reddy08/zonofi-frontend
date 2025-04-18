@@ -9,6 +9,7 @@ import {
 import { Pressable, StyleSheet, View, Text } from 'react-native';
 import {
   AppliedSmartFilterView,
+  CustomerSegmentDrawer,
   CustomHeader,
   HeaderFeatures,
   MultiToast,
@@ -125,13 +126,7 @@ const Customers: React.FC = () => {
   const [isCustomerDetailsDrawerOpen, setIsCustomerDetailsDrawerOpen] =
     useState(false);
   const [selectedId, setSelectedId] = useState('');
-
-
-  useEffect(() => {
-      console.log('triggered')
-      usertour.init(process.env.USERTOUR_ENV_TOKEN_QA);
-      usertour.identify(userId);
-  }, []);
+  const userId = useAppSelector(getUserId);
 
   const [endRecord, setEndRecord] = useState(0);
   const appliedFilters = useAppSelector(getAppliedFilters);
@@ -168,6 +163,10 @@ const Customers: React.FC = () => {
   const [removeSegments, setRemoveSegments] = useState(false);
   const [sortDirection, setSortDirection] = useState('ASC');
   const [selectedAction, setSelectedAction] = useState('');
+  const [segmentDrawerType, setSegmentDrawerType] = useState<
+    null | 'remove' | 'assign'
+  >(null);
+  const [tab, setTab] = useState(0);
 
   const columnConfig = useAppSelector(getConfigByTableKey('customers'));
   const cfaColumnConfig = useAppSelector(getConfigByTableKey('cfaCustomers'));
@@ -178,7 +177,6 @@ const Customers: React.FC = () => {
   const isZonoDigital = getConfigValue('ENV') === Environment.ZONO_DIGITAL;
 
   const accessToken = useAppSelector(getToken);
-  const userId = useAppSelector(getUserId);
   const isCfaOrdersToManualOrderFlow =
     parentPath && parentPath === '/admin/orders';
 
@@ -233,6 +231,11 @@ const Customers: React.FC = () => {
 
   const [downloadCustomerListAPI, downloadCustomerListAPIResponse] =
     useInitiateCustomerListDownloadMutation();
+
+  useEffect(() => {
+    (window as any).setIsCustomerDetailsDrawerOpen =
+      setIsCustomerDetailsDrawerOpen;
+  }, []);
 
   useEffect(() => {
     if (downloadCustomerListAPIResponse?.isSuccess) {
@@ -696,13 +699,14 @@ const Customers: React.FC = () => {
                     borderColor: '#33A7E8',
                   },
                   fontSize: {
-                    xs: 14,  // Default for extra small screens
-                    sm: 14,  // Small screens
-                    md: 14,  // Medium screens
-                    lg: 14,  // Large screens (up to 1440px)
-                    xl: 16,  // Extra large screens (1441px and above)
+                    xs: 14, // Default for extra small screens
+                    sm: 14, // Small screens
+                    md: 14, // Medium screens
+                    lg: 14, // Large screens (up to 1440px)
+                    xl: 16, // Extra large screens (1441px and above)
                   },
                 }}
+                className="usertour-qa-test-selector"
               >
                 Add Customer
               </Button>
@@ -750,24 +754,27 @@ const Customers: React.FC = () => {
                       style={{
                         backgroundColor:
                           selectedAction === CustomerActions.AddCustomer ||
-                            hovered
+                          hovered
                             ? '#e8f4fb'
                             : 'transparent',
                         borderColor:
                           selectedAction === CustomerActions.AddCustomer ||
-                            hovered
+                          hovered
                             ? '#78c4ef'
                             : 'transparent',
                       }}
                     >
-                      <View style={[styles.listItem]}>
+                      <div
+                        style={{ ...styles.listItem, padding: '10px 14px' }}
+                        className="customer-list-add-customer-button-text"
+                      >
                         <Icon
                           type={'feather'}
                           name={'plus-circle'}
                           size={18}
                           color={
                             selectedAction === CustomerActions.AddCustomer ||
-                              hovered
+                            hovered
                               ? '#33A7E8'
                               : '#3E3C3C'
                           }
@@ -791,7 +798,7 @@ const Customers: React.FC = () => {
                         >
                           {CustomerActions.AddCustomer}
                         </Text>
-                      </View>
+                      </div>
                     </Pressable>
                   )}
                 </Hoverable>
@@ -810,7 +817,7 @@ const Customers: React.FC = () => {
                       style={{
                         backgroundColor:
                           selectedAction === CustomerActions.BulkUpload ||
-                            hovered
+                          hovered
                             ? '#e8f4fb'
                             : 'transparent',
                       }}
@@ -821,7 +828,7 @@ const Customers: React.FC = () => {
                           colors={{
                             fill:
                               selectedAction === CustomerActions.BulkUpload ||
-                                hovered
+                              hovered
                                 ? '#33A7E8'
                                 : '#3E3C3C',
                           }}
@@ -832,7 +839,7 @@ const Customers: React.FC = () => {
                             {
                               color:
                                 selectedAction === CustomerActions.BulkUpload ||
-                                  hovered
+                                hovered
                                   ? '#33A7E8'
                                   : theme.text.primary,
                               fontFamily: theme.fontConfig.regular.fontFamily,
@@ -867,7 +874,7 @@ const Customers: React.FC = () => {
                       style={{
                         backgroundColor:
                           selectedAction === CustomerActions.BulkInvite ||
-                            hovered
+                          hovered
                             ? '#e8f4fb'
                             : 'transparent',
                       }}
@@ -879,7 +886,7 @@ const Customers: React.FC = () => {
                             colors={{
                               fill:
                                 selectedAction === CustomerActions.BulkInvite ||
-                                  hovered
+                                hovered
                                   ? '#33A7E8'
                                   : '#3E3C3C',
                             }}
@@ -891,7 +898,7 @@ const Customers: React.FC = () => {
                             {
                               color:
                                 selectedAction === CustomerActions.BulkInvite ||
-                                  hovered
+                                hovered
                                   ? '#33A7E8'
                                   : theme.text.primary,
                               fontFamily: theme.fontConfig.regular.fontFamily,
@@ -978,7 +985,7 @@ const Customers: React.FC = () => {
                       style={{
                         backgroundColor:
                           selectedAction === CustomerActions.AssignSegments ||
-                            hovered
+                          hovered
                             ? '#e8f4fb'
                             : 'transparent',
                       }}
@@ -1028,7 +1035,7 @@ const Customers: React.FC = () => {
                       style={{
                         backgroundColor:
                           selectedAction === CustomerActions.RemoveSegments ||
-                            hovered
+                          hovered
                             ? '#e8f4fb'
                             : 'transparent',
                       }}
@@ -1066,7 +1073,7 @@ const Customers: React.FC = () => {
     );
   };
 
-  const onClickEdit = (selectedCustomerId: number, customerCode: string) => {
+  const onClickEdit = (selectedCustomerId: any, customerCode: string) => {
     setIsOpenDrawer({
       open: true,
       type: 'edit',
@@ -1224,10 +1231,10 @@ const Customers: React.FC = () => {
       try {
         await fetchEventSource(
           getConfigValue('API_ENDPOINT') +
-          'communication-v2/api/sse/listen?sellerWorkspaceId=' +
-          workspaceId +
-          '&userId=' +
-          userId,
+            'communication-v2/api/sse/listen?sellerWorkspaceId=' +
+            workspaceId +
+            '&userId=' +
+            userId,
           {
             headers: {
               Accept: 'text/event-stream',
@@ -1337,6 +1344,11 @@ const Customers: React.FC = () => {
     };
   }, [downloadCustomerListAPIResponse]);
 
+  useEffect(() => {
+    console.log('selectedId: ', selectedId);
+    console.log('selectedId isCustomerDetailsDrawerOpen: ', isCustomerDetailsDrawerOpen);
+  }, [selectedId, isCustomerDetailsDrawerOpen]);
+
   return (
     <>
       {isCfaOrdersToManualOrderFlow ? (
@@ -1362,13 +1374,16 @@ const Customers: React.FC = () => {
           margin: 8,
           marginTop:
             isCfaOrdersToManualOrderFlow ||
-              isCfaReturnsToManualOrUploadReturnFlow
+            isCfaReturnsToManualOrUploadReturnFlow
               ? 0
               : 8,
           borderRadius: 4,
         }}
       >
-        <View style={{ paddingVertical: 8, paddingHorizontal: 12 }}>
+        <div
+          style={{ padding: '0px 12px' }}
+          className="customers-screen-header-component"
+        >
           <CustomHeader
             left={['heading']}
             right={customHeaderRightOptions}
@@ -1382,12 +1397,15 @@ const Customers: React.FC = () => {
             //     : 'Customers',
             // }}
             heading={{
-              text: selectedAction || (
-                isCfaReturnsToManualOrUploadReturnFlow ? 'Find customer & create return' :
-                isCfaOrdersToManualOrderFlow ? 'Find Customer & add to cart' :
-                isLedgerFlow ? 'Select Customer & Go to Ledger' :
-                'Customers'
-              )
+              text:
+                selectedAction ||
+                (isCfaReturnsToManualOrUploadReturnFlow
+                  ? 'Find customer & create return'
+                  : isCfaOrdersToManualOrderFlow
+                  ? 'Find Customer & add to cart'
+                  : isLedgerFlow
+                  ? 'Select Customer & Go to Ledger'
+                  : 'Customers'),
             }}
             pagination={{
               startRecord: startRecord,
@@ -1432,12 +1450,12 @@ const Customers: React.FC = () => {
             SiftScreenType={SiftScreenEnum.CUSTOMER_SCREEN}
             extraJSXElements={
               isZonoDigital &&
-                loggedInUser !== 'distributor' &&
-                !isLedgerFlow &&
-                isUserPermittedToCreateCustomers
+              loggedInUser !== 'distributor' &&
+              !isLedgerFlow &&
+              isUserPermittedToCreateCustomers
                 ? [<CreateCustomerDropdown />]
                 : isZonoDigital && loggedInUser !== 'distributor'
-                  ? [
+                ? [
                     // <Hoverable>
                     //   {({ hovered }) => (
                     //     <TouchableOpacity onPress={goToBulkLedgerUpload}>
@@ -1483,7 +1501,7 @@ const Customers: React.FC = () => {
                     //   )}
                     // </Hoverable>,
                   ]
-                  : []
+                : []
             }
           />
           <AppliedSmartFilterView
@@ -1494,7 +1512,7 @@ const Customers: React.FC = () => {
                   : [filterDownloadProduct()],
             }}
           />
-        </View>
+        </div>
         {response?.isFetching ? (
           <View
             // @ts-ignore
@@ -1512,7 +1530,7 @@ const Customers: React.FC = () => {
               header={'No customers added'}
               subHeader={' '}
               minHeight="84vh"
-              action={{ text: 'Add Customer', function: () => { } }}
+              action={{ text: 'Add Customer', function: () => {} }}
             />
           )
         ) : isEmptyView ? (
@@ -1523,7 +1541,10 @@ const Customers: React.FC = () => {
             minHeight="84vh"
           />
         ) : (
-          <View style={{ zIndex: -1, flex: 1 }}>
+          <div
+            style={{ zIndex: -1, flex: 1, maxHeight: '91vh' }}
+            className="customer-screen-list-view"
+          >
             <CustomersData
               customersList={listData}
               buildData={buildData}
@@ -1562,7 +1583,7 @@ const Customers: React.FC = () => {
               selectedRows={selectedRows}
               setSelectedRows={setSelectedRows}
             />
-          </View>
+          </div>
         )}
       </LinearGradient>
       <AddActionModal
@@ -1581,11 +1602,25 @@ const Customers: React.FC = () => {
           handlePostAction={buildData}
         />
       </AddActionModal>
+      <CustomerSegmentDrawer
+        isOpen={segmentDrawerType !== null}
+        tab={tab}
+        onClose={() => {
+          setSegmentDrawerType(null);
+          setIsCustomerDetailsDrawerOpen(true);
+        }}
+        type={segmentDrawerType}
+        selectedCustomers={[{ id: selectedId }]}
+      />
       <CustomerDetailsDrawer
         open={isCustomerDetailsDrawerOpen}
         closeDrawer={() => setIsCustomerDetailsDrawerOpen(false)}
         selectedId={selectedId}
         customerCode={selectedCustomerCode}
+        setIsCustomerDetailsDrawerOpen={setIsCustomerDetailsDrawerOpen}
+        setSegmentDrawerType={setSegmentDrawerType}
+        setTab={setTab}
+        onClickEdit={onClickEdit}
       />
       <DownloadCustomersDrawer
         isOpen={isOpenDownloads}
@@ -1623,6 +1658,7 @@ const Customers: React.FC = () => {
         isOpenDrawer={isOpenDrawer}
         setIsOpenDrawer={setIsOpenDrawer}
         setFormEdited={setFormEdited}
+        setIsCustomerDetailsDrawerOpen={setIsCustomerDetailsDrawerOpen}
         customerDetailsResponse={getCustomerDetailsResponse?.data}
         getCustomerDetailsIsLoading={getCustomerDetailsResponse?.isFetching}
         customerDetailsDivisionSummary={undefined}

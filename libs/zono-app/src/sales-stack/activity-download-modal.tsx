@@ -165,7 +165,7 @@ export const ActivityDownloadModal = React.forwardRef(
           {dateRange && (
             <View
               style={[
-                globalStyles.pH10,
+                globalStyles.pH16,
                 globalStyles.pB10,
                 globalStyles.mH12,
                 globalStyles.mT10,

@@ -20,9 +20,11 @@ import { Tooltip } from '@mui/material';
 interface ProductDetailsProps {
   onClose?: () => void;
   selectedId?: string;
+  setDrawerOpen?: React.Dispatch<React.SetStateAction<boolean>>;
   onOpenEditDrawer?: () => void;
   open?: boolean;
   getForSpecificCustomer?: boolean;
+  productId?: number;
 }
 
 const ProductDetails: React.FC<ProductDetailsProps> = ({
@@ -30,7 +32,9 @@ const ProductDetails: React.FC<ProductDetailsProps> = ({
   selectedId,
   onOpenEditDrawer,
   open,
+  setDrawerOpen,
   getForSpecificCustomer,
+  productId,
 }) => {
   const [activeTab, setActiveTab] = useState<'details' | 'images' | 'cfas'>(
     'details'
@@ -156,13 +160,26 @@ const ProductDetails: React.FC<ProductDetailsProps> = ({
         <div className="product-details-header-right">
           <Tooltip title="Edit" arrow>
             <img
-              src={SHARED_SVGS.EditPencilIcon}
+              src={SHARED_SVGS.EditPencilBlack}
               alt=""
-              onClick={onOpenEditDrawer}
+              className="product-details-header-edit-icon"
+              onClick={() => {
+                setDrawerOpen && setDrawerOpen(false);
+                onOpenEditDrawer && onOpenEditDrawer();
+              }}
             />
           </Tooltip>
           <Tooltip title="Close" arrow>
-            <img src={SHARED_SVGS.CloseIconNew} alt="" onClick={onClose} />
+            {/* <img
+              src={SHARED_SVGS.CloseIconNew}
+              alt=""
+              onClick={onClose}
+              className="product-details-header-close-icon"
+            /> */}
+            <SHARED_SVGS.CloseGrey
+              onClick={onClose}
+              className="product-details-header-close-icon"
+            />
           </Tooltip>
         </div>
       </div>
@@ -187,10 +204,15 @@ const ProductDetails: React.FC<ProductDetailsProps> = ({
               fetchProductDetails={fetchProductDetails}
               data={data}
               images={[]}
+              productId={productId}
             />
           )}
           {activeTab === 'cfas' && data && (
-            <CFAsTab fetchProductDetails={fetchProductDetails} data={data} />
+            <CFAsTab
+              fetchProductDetails={fetchProductDetails}
+              data={data}
+              productId={productId}
+            />
           )}
         </div>
       </div>
