@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useRef } from 'react';
 import './message-bots-welcome-setting.scss';
 import { ZoButton, ZoInputText, ZoSelect } from '@zonofi/zo-components';
 import { ALL_ROUTES, SHARED_SVGS } from '@zonofi/shared';
@@ -7,14 +7,19 @@ import { MessageBotSettingContainer } from '../message-bot-setting-container';
 import { TextareaAutosize } from '@mui/material';
 import { useMessageBotWelcomeSetting } from './use-message-bot-welcome-setting';
 import { TailSpin } from 'react-loader-spinner';
+import Popup from 'reactjs-popup';
+import { PopupActions } from 'reactjs-popup/dist/types';
 
 export const MessageBotsWelcomeSetting: React.FC = () => {
   const navigate = useNavigate();
+  const ref = useRef<PopupActions>(null);
 
   const {
     botDetails,
     updateValue,
     onRemoveOption,
+    openOptionsPopUp,
+    setOpenOptionsPopUp,
     fetchBotDetailsAPIResponse,
   } = useMessageBotWelcomeSetting();
 
@@ -123,6 +128,31 @@ export const MessageBotsWelcomeSetting: React.FC = () => {
                     </div>
                   );
                 })}
+                <div className="message-bots-welcome-setting-body-menu-item">
+                  <Popup
+                    open={openOptionsPopUp}
+                    ref={ref}
+                    trigger={
+                      <ZoButton
+                        label={'Add Button'}
+                        onClick={() => {
+                          setOpenOptionsPopUp(!openOptionsPopUp);
+                        }}
+                      />
+                    }
+                    on={['click']}
+                    position={'top left'}
+                    arrow={false}
+                    closeOnDocumentClick={true}
+                  >
+                    <div
+                      className="options-menu"
+                      style={{ background: '#fff' }}
+                    >
+                      
+                    </div>
+                  </Popup>
+                </div>
               </div>
             </MessageBotSettingContainer>
           </div>

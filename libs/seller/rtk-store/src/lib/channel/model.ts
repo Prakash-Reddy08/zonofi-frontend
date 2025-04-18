@@ -616,3 +616,49 @@ export interface MenuOption {
 export interface WelcomeMessage {
   en: string;
 }
+
+export interface UpdateMessageBotSettingRequest {
+  id: string;
+  params: {
+    sellerWorkspaceId: string;
+  };
+  body: {
+    settings: {
+      whatsApp: {
+        isEnabled: boolean;
+        sessionExpiryTimeout: number;
+        startCondition: {
+          logicalOperator: string;
+          comparisons: {
+            comparisonOperator: string;
+            value: string;
+          }[];
+        };
+      };
+      general: {
+        theme: string;
+        defaultLanguage: string;
+      };
+    };
+    additionalSettings: {
+      waConfigId: string;
+      type: string;
+      settings: {
+        welcomeMessage: {
+          en: string;
+          hi: string;
+        };
+        menuOptions: {
+          title: {
+            en: string;
+            hi: string;
+          };
+          description: {
+            en: string;
+            hi: string;
+          };
+        }[];
+      };
+    }[];
+  };
+}
