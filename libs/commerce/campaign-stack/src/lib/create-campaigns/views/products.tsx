@@ -170,7 +170,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
       <AppliedSmartFilterView />
       {productsResponse.isLoading ? (
         <div style={{ height: '100vh', display: 'flex' }}>
-          <TableSkeleton columnCount={3} />
+          <TableSkeleton columnCount={4} />
         </div>
       ) : productsResponse.data?.products.length === 0 ? (
         <EmptyView header={'Product not found'} />

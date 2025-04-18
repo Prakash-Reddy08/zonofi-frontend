@@ -5,8 +5,14 @@ import { MessageBotsList } from '@zonofi/seller-components';
 import { useMessageBots } from './use-message-bots';
 
 export const MessageBots: React.FC = () => {
-  const { pageNo, pageSize, setPageNo, setPageSize, listBotsAPIResponse } =
-    useMessageBots();
+  const {
+    pageNo,
+    pageSize,
+    setPageNo,
+    setPageSize,
+    endRecord,
+    listBotsAPIResponse,
+  } = useMessageBots();
 
   return (
     <div className="message-bots">
@@ -19,7 +25,7 @@ export const MessageBots: React.FC = () => {
           }}
           pagination={{
             startRecord: listBotsAPIResponse?.data?.meta?.skip + 1 ?? 0,
-            endRecord: listBotsAPIResponse?.data?.meta?.take ?? 0,
+            endRecord: endRecord ?? 0,
             totalRecords: listBotsAPIResponse?.data?.meta?.total ?? 0,
             setPageNo: setPageNo,
             pageNo: pageNo,
