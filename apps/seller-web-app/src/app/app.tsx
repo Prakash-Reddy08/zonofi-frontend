@@ -104,19 +104,6 @@ const InnerApp: React.FC = () => {
       if (isAuthenticated) {
         usertour.identify(USER_ID);
       }
-    if (process.env.NX_APP_ENV === 'QA' && USER_ID && USER_ID.length > 0) {
-      usertour.init(process.env.NX_USERTOUR_ENV_TOKEN_QA);
-      console.log('triggered');
-      console.log(
-        'USER_ID, NX_ENV, token : ',
-        USER_ID,
-        process.env.NX_APP_ENV,
-        process.env.NX_USERTOUR_ENV_TOKEN_QA
-      );
-      // usertour.init(process.env.NX_USERTOUR_ENV_TOKEN_QA);
-      if (isAuthenticated) {
-        usertour.identify(USER_ID);
-      }
     }
   }, [USER_ID]);
 
