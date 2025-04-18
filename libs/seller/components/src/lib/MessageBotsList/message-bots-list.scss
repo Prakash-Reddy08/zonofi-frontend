@@ -1,0 +1,17 @@
+.message-bots-list {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  overflow: hidden;
+
+  &-name {
+    display: flex;
+    gap: 5px;
+  }
+
+  &-default-tag {
+    padding: 4px;
+    border-radius: 4px;
+    background-color: #f0f0f0;
+  }
+}

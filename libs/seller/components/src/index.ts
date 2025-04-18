@@ -71,3 +71,4 @@ export * from './lib/ERP';
 export * from './lib/Chip';
 export * from './lib/CampaignCustomerKebabMenu';
 export * from './lib/BankDetails';
+export * from './lib/MessageBotsList/message-bots-list';
