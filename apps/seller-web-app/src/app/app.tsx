@@ -41,9 +41,66 @@ const InnerApp: React.FC = () => {
   const USER_ID = useAppSelector(getUserId);
 
   useEffect(() => {
-    if (process.env.NX_APP_ENV === 'QA') {
-      usertour.init(process.env.USERTOUR_ENV_TOKEN_QA);
-      usertour.identify(USER_ID);
+    const socket = io(SOCKET_URL, {
+      extraHeaders: {
+        Origin: 'http://localhost:4200',
+      },
+    });
+
+    socketRef.current = socket;
+
+    socket.on('connect', () => {
+      console.log('Socket connected:', socket.id);
+
+      socket.emit('identity', USER_ID, (response) => {
+        console.log('Identity response:', response);
+      });
+
+      socket.emit(
+        'list-contents',
+        {
+          token: process.env.NX_USERTOUR_ENV_TOKEN_QA,
+          mode: 'normal',
+          userId: USER_ID,
+        },
+        (response) => {
+          console.log('List Contents response:', response);
+        }
+      );
+    });
+
+    socket.on('list-contents', (data) => {
+      console.log('list-contents:', data);
+    });
+
+    socket.on('track-event', (data) => {
+      console.log('track-event:', data);
+    });
+
+    socket.on('connect_error', (err) => {
+      console.error('Socket connection error:', err.message);
+    });
+
+    return () => {
+      socket.disconnect();
+      console.log('🔌 Socket disconnected on cleanup');
+    };
+  }, []);
+
+  useEffect(() => {
+    if (process.env.NX_APP_ENV === 'QA' && USER_ID && USER_ID.length > 0) {
+      usertour.init(process.env.NX_USERTOUR_ENV_TOKEN_QA);
+      console.log('triggered');
+      console.log(
+        'USER_ID, NX_ENV, token : ',
+        USER_ID,
+        process.env.NX_APP_ENV,
+        process.env.NX_USERTOUR_ENV_TOKEN_QA
+      );
+      // usertour.init(process.env.NX_USERTOUR_ENV_TOKEN_QA);
+      if (isAuthenticated) {
+        usertour.identify(USER_ID);
+      }
     }
   }, [USER_ID]);
 
