@@ -15,6 +15,7 @@ import {
   useCreateCampaignMutation,
   useGetCampaignProductsMutation,
   useGetProductsListMutation,
+  useRemoveProductFromCampaignMutation,
 } from '@zonofi/seller-rtk-store';
 import { CampaignDataProps } from '../CreateCampaigns';
 import { useState, useEffect, useCallback } from 'react';
@@ -61,10 +62,13 @@ export const useSelectProductList = (props: useSelectProductListProps) => {
   const [campaignProduct, campaignProductResponse] =
     useGetCampaignProductsMutation();
 
-    const [createCampaign, createCampaignResponse] = useCreateCampaignMutation();
+  const [removeProductFromCampaign, removeProductFromCampaignResponse] =
+    useRemoveProductFromCampaignMutation();
+
+  const [createCampaign, createCampaignResponse] = useCreateCampaignMutation();
 
   const getSelectedIds = (key) => getSelectedFilterIds(appliedFilters, key);
- 
+
   const getCampaignProduct = () => {
     campaignProduct({
       campaignId: campaignData?.selectedCampaignId || campaignId,
@@ -89,8 +93,6 @@ export const useSelectProductList = (props: useSelectProductListProps) => {
   //     getCampaignProduct();
   //   }
   // }, [removeCustomerFromCampaignResponse]);
-
- 
 
   useEffect(() => {
     getCampaignProduct();
@@ -126,6 +128,19 @@ export const useSelectProductList = (props: useSelectProductListProps) => {
       body: formData,
     });
   };
+  const removeProduct = async (productVariantIds: number[]) => {
+    await removeProductFromCampaign({
+      campaignId,
+      sellerWorkspaceId: workspace.id,
+      productVariantIds,
+    });
+  };
+
+  useEffect(() => {
+    if (removeProductFromCampaignResponse?.isSuccess) {
+      getCampaignProduct();
+    }
+  }, [removeProductFromCampaignResponse]);
 
   const searchAddProduct = () => {
     if (
@@ -168,7 +183,6 @@ export const useSelectProductList = (props: useSelectProductListProps) => {
     assignedParsedProductIds,
   } = campaignData;
 
-
   const handleKeyEnter = () => {};
   const [productsList, productsListResponse] = useGetProductsListMutation();
 
@@ -192,13 +206,14 @@ export const useSelectProductList = (props: useSelectProductListProps) => {
           item.productVariants
             .filter(
               (variant) =>
-                !assignedProductIds?.includes(variant?.id?.toString())
+                !productsIds?.includes(variant?.id?.toString()) &&
+                variant?.enabled
             )
             ?.map((x) => x.id.toString())
         ) || [];
 
       const currentPageSelectedCount = currentPageIds.filter((id) =>
-        productsIds.includes(id.toString())
+        draftProductIds.includes(id.toString())
       ).length;
 
       if (currentPageSelectedCount === 0) {
@@ -215,7 +230,7 @@ export const useSelectProductList = (props: useSelectProductListProps) => {
           item?.productVariants
             ?.filter(
               (variant) =>
-                !assignedProductIds?.includes(variant?.id?.toString()) &&
+                !productsIds?.includes(variant?.id?.toString()) &&
                 variant?.enabled
             )
             ?.map((x) => x?.id.toString())
@@ -225,28 +240,28 @@ export const useSelectProductList = (props: useSelectProductListProps) => {
         currentPageIds?.every((id) => draftProductIds?.includes(id.toString()))
       ) {
         // Deselect only the customers from current page
-        const currentPageIds = productsListResponse?.data?.products
-          ?.filter(
-            (x) => !assignedProductIds?.includes(x?.id?.toString())
-            // && !(x?.isActive === 0)
-          )
-          ?.map((item) => item.id);
+        // const currentPageIds = productsListResponse?.data?.products
+        //   ?.filter(
+        //     (x) => !productsIds?.includes(x?.id?.toString())
+        //     // && !(x?.isActive === 0)
+        //   )
+        //   ?.map((item) => item.id);
         const newSelectedIds = draftProductIds?.filter(
-          (id) => !currentPageIds?.includes(Number(id))
+          (id) => !currentPageIds?.includes(id)
         );
-        onChange('productsIds', newSelectedIds);
+        onChange('draftProductIds', newSelectedIds);
       } else {
         // Add current page customers to existing selection
-        const currentPageIds =
-          productsListResponse?.data?.products
-            ?.filter(
-              (x) => !assignedProductIds?.includes(x?.id?.toString())
-              // && !(x?.isActive === 0)
-            )
-            ?.map((item) => item.id) ?? [];
+        // const currentPageIds =
+        //   productsListResponse?.data?.products
+        //     ?.filter(
+        //       (x) => !productsIds?.includes(x?.id?.toString())
+        //       // && !(x?.isActive === 0)
+        //     )
+        //     ?.map((item) => item.id) ?? [];
         const newSelectedIds = [...(draftProductIds ?? []), ...currentPageIds];
 
-        onChange('productsIds', newSelectedIds);
+        onChange('draftProductIds', newSelectedIds);
       }
     },
   };
@@ -457,7 +472,7 @@ export const useSelectProductList = (props: useSelectProductListProps) => {
       setOpenProductsDrawer && setOpenProductsDrawer(false);
       onChange(
         'productsIds',
-        productData?.map((x) => x?.id?.toString())
+        productData?.map((x) => x.productVariants?.[0]?.id.toString())
       );
       onChange('totalCustomers', campaignProductResponse?.data?.data?.total);
     }
@@ -484,7 +499,8 @@ export const useSelectProductList = (props: useSelectProductListProps) => {
     productsListResponse,
     getStatus,
     searchAddProduct,
+    removeProduct,
     isMappingLoading:
-    createCampaignResponse?.isLoading || campaignProductResponse?.isLoading,
+      createCampaignResponse?.isLoading || campaignProductResponse?.isLoading,
   };
 };

@@ -6,6 +6,7 @@ import Upload from './pngs/upload.png';
 import Upload2X from './pngs/Upload2x.png';
 import LeftArrow from './pngs/icon-left-back-grey.png';
 import SelectCustomersImage from './pngs/select-customers-image.png';
+import SelectProductsImage from './pngs/Search Product.png';
 
 import DownloadCircle from './svgs/downloadCircle.svg';
 import CheckBoxGreen from './svgs/checkboxGreen.svg';
@@ -343,4 +344,5 @@ export const PNGS = {
   Upload2X: Upload2X,
   LeftArrow,
   SelectCustomersImage,
+  SelectProductsImage,
 };

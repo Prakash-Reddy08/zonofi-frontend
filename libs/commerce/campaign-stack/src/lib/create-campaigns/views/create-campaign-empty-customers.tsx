@@ -30,7 +30,14 @@ export const CreateCampaignEmptyCustomers: React.FC<
         gap: '16px',
       }}
     >
-      <img src={PNGS.SelectCustomersImage} alt="Select Customers" />
+      <img
+        src={
+          productObj?.title
+            ? PNGS.SelectProductsImage
+            : PNGS.SelectCustomersImage
+        }
+        alt="Select Customers"
+      />
       <div
         style={{
           display: 'flex',
