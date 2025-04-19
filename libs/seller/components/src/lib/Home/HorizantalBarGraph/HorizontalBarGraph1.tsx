@@ -17,45 +17,44 @@ export const HorizontalBarGraph: React.FC<HorizontalBarGraphProps> = ({
   data = data?.reverse();
   const isEmpty = !data || data.length === 0;
 
-  // Find the absolute max for symmetric range, defaulting to 1 if data is empty
-  const minVal = isEmpty ? 0 : Math.min(...data.map((i) => i.valueIncrease));
-  const maxVal = isEmpty ? 0 : Math.max(...data.map((i) => i.valueIncrease));
-  const areAllZero = data?.every((item) => item?.valueIncrease === 0);
-  const symmetricRange =
-    isEmpty || areAllZero ? 1 : Math.max(Math.abs(minVal), Math.abs(maxVal));
+  const minVal = isEmpty ? 0 : Math.min(...data.map((i) => i.value));
+  const maxVal = isEmpty ? 1 : Math.max(...data.map((i) => i.value));
+  const areAllZero = data?.every((item) => item?.value === 0);
+  const effectiveMax = areAllZero ? 1 : maxVal;
+
   const chartOptions: EChartsOption = {
     tooltip: {
-      trigger: 'axis',
-      axisPointer: {
-        type: 'shadow',
-      },
+      trigger: 'item',
       formatter: (params: any) => {
-        const data = params[0]; // Get the first series data point
-        return `${data.name}: ${data.value}%`; // Format tooltip with percentage
+        const { name, value } = params;
+        return `<b>${name}</b>: ${value}%`;
       },
+      borderColor: 'transparent',
+      position: "bottom",
+      zlevel: 999999999999,
     },
     grid: {
       top: 20,
       bottom: 20,
+      // left: '50%',
+      // right: 30,
     },
     xAxis: {
       type: 'value',
       position: 'top',
-      splitLine: {
-        lineStyle: {
-          type: 'solid',
-        },
-      },
-      min: -symmetricRange,
-      max: symmetricRange,
+      splitLine: { show: false },
+      min: -effectiveMax,
+      max: effectiveMax,
+      axisLabel: { show: false },
+      axisTick: { show: false },
     },
     yAxis: {
       type: 'category',
       axisLine: {
         show: true,
         lineStyle: {
-          color: '#000',
-          width: 2,
+          color: '#8C8C8C',
+          width: 1,
         },
       },
       axisLabel: { show: false },
@@ -68,12 +67,16 @@ export const HorizontalBarGraph: React.FC<HorizontalBarGraphProps> = ({
         name: 'Cost',
         type: 'bar',
         stack: 'Total',
-        barWidth: 12,
+        barWidth: 4,
         label: {
-          show: !isEmpty,
-          formatter: ({ name, value }) => {
-            return `${name} (${value}%)`;
-          },
+          show: true,
+          position: 'right',
+          fontFamily: 'Segoe-UI',
+          fontSize: 12,
+          formatter: ({ name, value }) =>
+            name.length > 16
+              ? `${name.slice(0, 16)}… (${value}%)`
+              : `${name} (${value}%)`,
         },
         data: isEmpty
           ? [
@@ -85,20 +88,19 @@ export const HorizontalBarGraph: React.FC<HorizontalBarGraphProps> = ({
                 },
               },
             ]
-          : data?.map((i) => ({
-              value: i?.valueIncrease,
+          : data.map((i) => ({
+              value: i.value,
               label: {
                 position: 'insideBottom',
-                distance: -20,
-                align: i?.valueIncrease > 0 ? 'left' : 'right',
+                align: i?.value > 0 ? 'left' : 'right',
                 verticalAlign: 'bottom',
                 color: '#000',
                 padding: [0, 3, 0, 3],
               },
               itemStyle: {
-                color: i?.valueIncrease >= 0 ? '#2ABB7F' : '#DD360C',
+                color: i.value >= 0 ? '#2ABB7F' : '#DD360C',
                 barBorderRadius:
-                  i?.valueIncrease >= 0 ? [0, 10, 10, 0] : [10, 0, 0, 10], // Round only the ending edges
+                  i.value >= 0 ? [0, 10, 10, 0] : [10, 0, 0, 10],
               },
             })),
       },

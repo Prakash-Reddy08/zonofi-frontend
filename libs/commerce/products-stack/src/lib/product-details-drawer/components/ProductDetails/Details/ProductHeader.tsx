@@ -60,7 +60,7 @@ const ProductHeader: React.FC<ProductHeaderProps> = ({ product }) => {
   return (
     <div className="details-tab-item-product-header">
       <div className="details-tab-item-product-header-left">
-        <img src={imageSrc} width={72} height={72} alt={product.name} />
+        <img src={imageSrc} alt={product.name} />
       </div>
       <div className="details-tab-item-product-header-right">
         <span className="details-tab-item-product-header-right-text primary-font-regular">

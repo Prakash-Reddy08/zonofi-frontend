@@ -145,6 +145,7 @@ export interface InputTextProps {
   inputType?: 'string' | 'number' | 'password';
   customZoInputContinaerTitle?: React.CSSProperties;
   extraTitle?: React.JSX.Element;
+  extraDescription?: React.JSX.Element;
 }
 
 export const ZoInputText: React.FC<InputTextProps> = ({
@@ -179,6 +180,7 @@ export const ZoInputText: React.FC<InputTextProps> = ({
   customZoInputContainerStyle,
   customZoInputContinaerTitle,
   extraTitle,
+  extraDescription,
 }) => {
   if (!ref) {
     ref = useRef<HTMLInputElement>(null);
@@ -244,6 +246,7 @@ export const ZoInputText: React.FC<InputTextProps> = ({
         )}
         {extraTitle && <span>{extraTitle}</span>}
       </span>
+      {extraDescription && <div>{extraDescription}</div>}
       <TextField
         label={label}
         value={val}

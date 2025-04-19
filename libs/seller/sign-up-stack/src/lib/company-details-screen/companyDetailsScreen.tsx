@@ -38,7 +38,7 @@ export const CompanyDetailsScreen: React.FC<CompanyDetailsScreenProps> = ({
         if (state?.name && state?.stateCode) {
           list.push({
             label: state?.name,
-            value: state?.stateCode,
+            value: state?.name,
           });
         }
       });
@@ -106,7 +106,7 @@ export const CompanyDetailsScreen: React.FC<CompanyDetailsScreenProps> = ({
                 </span>
                 <div className="content">
                   <label>Valid Till</label>
-                  <p>01/12/2026</p>
+                  <p>{sellerDetails?.gstValidTill}</p>
                 </div>
               </div>
             </div>
