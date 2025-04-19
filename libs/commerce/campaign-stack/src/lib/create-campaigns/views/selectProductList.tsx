@@ -17,6 +17,10 @@ import {
 import _ from 'lodash';
 import { CreateCampaignEmptyCustomers } from './create-campaign-empty-customers';
 import { SearchSelectCustomersDrawer } from './search-select-customers-drawer';
+import { SearchSelectProductDrawer } from './search-select-product-drawer';
+import { CreateCampaignDropdown } from './create-campaign-dropdown';
+import { ProductTitleWithImage } from '@zonofi/commerce-common';
+import { getFormattedAmount } from '@zonofi/common';
 
 interface SelectedProductListProps {
   setOpenProductsDrawer?: React.Dispatch<React.SetStateAction<boolean>>;
@@ -58,6 +62,7 @@ export const SelectProductList: React.FC<SelectedProductListProps> = ({
     setSearchAddPageNo,
     productsListResponse,
     isMappingLoading,
+    searchAddProduct,
   } = useSelectProductList({
     setOpenProductsDrawer,
     openProductsDrawer,
@@ -69,10 +74,9 @@ export const SelectProductList: React.FC<SelectedProductListProps> = ({
 
   const getCustomerData = (productData: any[]) => {
     return productData?.map((item) => ({
-      productTitle: <div>productName</div>,
-
-      price: '-',
-      package: '-',
+      productTitle: item?.productVariants[0]?.name,
+      MOQ:item?.productVariants[0]?.minOrderQty,  
+      price: getFormattedAmount(Number(item.productVariants[0]?.PTR) / 100),
       action: (
         <div
           style={{ cursor: 'pointer' }}
@@ -92,9 +96,6 @@ export const SelectProductList: React.FC<SelectedProductListProps> = ({
       ),
     }));
   };
-  function searchAddCustomers(): void {
-    throw new Error('Function not implemented.');
-  }
 
   return (
     <div className="campaign-products-list">
@@ -147,12 +148,14 @@ export const SelectProductList: React.FC<SelectedProductListProps> = ({
             StringInputItemOptions.mobileNumber,
           ],
         }}
-        // extraJSXElements={[
-        //   <CreateCampaignDropdown
-        //     setOpenCustomerUploadDrawer={setOpenCustomerUploadDrawer}
-        //     selectAndSearchClick={setOpenCustomersDrawer}
-        //   />,
-        // ]}
+        extraJSXElements={
+          [
+            // <CreateCampaignDropdown
+            //   setOpenCustomerUploadDrawer={setOpenProductUploadDrawer}
+            //   selectAndSearchClick={setOpenProductsDrawer}
+            // />,
+          ]
+        }
       />
       {campaignProductResponse?.isLoading ? (
         <div style={{ flex: 1, display: 'flex' }}>
@@ -179,22 +182,22 @@ export const SelectProductList: React.FC<SelectedProductListProps> = ({
           }}
         />
       )}
-      <SearchSelectCustomersDrawer
+      <SearchSelectProductDrawer
         drawerOpen={openProductsDrawer}
         onClose={() => {
           setOpenProductsDrawer && setOpenProductsDrawer(false);
         }}
         columns={columns}
-        assignedCustomerIds={assignedProductIds}
+        productsIds={productsIds}
         getStatus={getStatus}
-        customersIds={productsIds}
+        draftProductIds={draftProductIds}
         onChange={onChange}
-        customersListResponse={productsListResponse}
+        productsListResponse={productsListResponse}
         setPageNo={setSearchAddPageNo}
         pageNo={searchAddPageNo}
         pageSize={searchAddPageSize}
         setPageSize={setSearchAddPageSize}
-        searchAddCustomers={searchAddCustomers}
+        searchAddProduct={searchAddProduct}
         isMappingLoading={isMappingLoading}
       />
     </div>

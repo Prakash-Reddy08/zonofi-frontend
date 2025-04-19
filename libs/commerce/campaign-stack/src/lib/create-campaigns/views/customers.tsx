@@ -83,7 +83,6 @@ export const CustomersList: React.FC<CustomersListProps> = ({
   React.useEffect(() => {
     dispatch(clearAppliedFilter());
   }, []);
-
   const getCustomerData = (customerList: CampaignCustomer[]) => {
     return customerList?.map((item) => ({
       firmName: (
@@ -204,17 +203,15 @@ export const CustomersList: React.FC<CustomersListProps> = ({
           selectAndSearchCustomersClick={setOpenCustomersDrawer}
         />
       ) : (
-   
-          <AllInclusiveTable
-            columns={parsedColumns}
-            data={getCustomerData(customersData ?? []) || []}
-            overrideCellWidth={true}
-            customStyles={{
-              borderTop: '1px solid #EEEFF2',
-              borderBottom: '1px solid #EEEFF2',
-            }}
-          />
-
+        <AllInclusiveTable
+          columns={parsedColumns}
+          data={getCustomerData(customersData ?? []) || []}
+          overrideCellWidth={true}
+          customStyles={{
+            borderTop: '1px solid #EEEFF2',
+            borderBottom: '1px solid #EEEFF2',
+          }}
+        />
       )}
 
       {actionToastData.visibility && (
@@ -237,9 +234,9 @@ export const CustomersList: React.FC<CustomersListProps> = ({
           setOpenCustomersDrawer(false);
         }}
         columns={columns}
-        assignedCustomerIds={assignedCustomerIds}
+        customersIds={customersIds}
         getStatus={getStatus}
-        customersIds={draftCustomerIds}
+        draftCustomerIds={draftCustomerIds}
         onChange={onChange}
         customersListResponse={customersListResponse}
         setPageNo={setSearchAddPageNo}
