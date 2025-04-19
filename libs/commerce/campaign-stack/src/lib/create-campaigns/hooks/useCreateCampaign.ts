@@ -52,10 +52,10 @@ const campaignInitialState: CampaignDataProps = {
   draftCustomerIds: [],
   productsIds: [],
   assignedCustomerIds: [],
-  draftProductIds:[],
+  draftProductIds: [],
   assignedProductIds: [],
   assignedParsedCustomerIds: [],
-  assignedParsedProductIds:[],
+  assignedParsedProductIds: [],
   campaignName: '',
   campaignDescription: '',
   templateDescription: '',
@@ -85,7 +85,7 @@ const campaignInitialState: CampaignDataProps = {
     dataUrl: '',
   },
   footerText: '',
-  totalProducts:0,
+  totalProducts: 0,
 };
 
 export const useCreateCampaign = (props: CreateCampaignProps) => {
@@ -115,7 +115,7 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
   const [base64Uri, setBase64Uri] = useState<string>('');
   const [openCustomerUploadDrawer, setOpenCustomerUploadDrawer] =
     useState(false);
-  const [openProductUploadDrawer, setOpenProductUploadDrawer] =useState(false)
+  const [openProductUploadDrawer, setOpenProductUploadDrawer] = useState(false);
 
   const [fileSize, setFileSize] = useState({ size: 0, unit: 'bytes' });
   const [fileData, setFileData] = useState<fileData>({
@@ -131,7 +131,7 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
   const [selectedTemplate, setSelectedTemplate] = useState<CampaignTemplate>();
   const [openCustomersDrawer, setOpenCustomersDrawer] =
     useState<boolean>(false);
-  const [openProductsDrawer, setOpenProductsDrawer] =useState<boolean>(false)
+  const [openProductsDrawer, setOpenProductsDrawer] = useState<boolean>(false);
   const [params] = useSearchParams();
   const campaignId = params?.get('id') || '';
   const [parsedCustomerData, setParsedCustomerData] = useState<
@@ -173,7 +173,7 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
     }
     setParsedCustomerData([]);
     setOpenCustomerUploadDrawer(false);
-    setOpenProductUploadDrawer(false)
+    setOpenProductUploadDrawer(false);
     onClose && onClose();
     cancelUpload();
     setCampaignData(campaignInitialState);
@@ -296,15 +296,12 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
         (x) => x?.type === 'BODY'
       );
 
-
-
       const headerBody = campaign?.components?.find(
         (x) => x?.type === 'HEADER'
       );
 
-      const footerText = campaign?.components?.find(
-        (x) => x?.type === 'FOOTER'
-      )?.text ?? '';
+      const footerText =
+        campaign?.components?.find((x) => x?.type === 'FOOTER')?.text ?? '';
       const isfooterIncludes =
         !_.isUndefined(footerText) && !_.isEmpty(footerText);
 
@@ -312,13 +309,12 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
         campaign?.components
           ?.find((x) => x?.type === 'BUTTONS')
           ?.buttons?.map((x) => x?.text) ?? [];
-     
-     const headerDetails = {
-            campaignHeaderFormat: headerBody?.format ?? '',
-            headerText: headerBody?.text ?? '',
-            dataUrl: headerBody?.example?.header_handle?.[0] ?? '',
-      };          
-      
+
+      const headerDetails = {
+        campaignHeaderFormat: headerBody?.format ?? '',
+        headerText: headerBody?.text ?? '',
+        dataUrl: headerBody?.example?.header_handle?.[0] ?? '',
+      };
 
       const carouselBody = campaign?.components?.find(
         (x) => x?.type === 'CAROUSEL'
@@ -351,26 +347,26 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
           };
         }) ?? [];
 
-        const messages = campaignBody?.example?.body_text?.[0]
-          ? campaignBody?.example?.body_text?.[0]?.map((value, index) => ({
-              id: Object.values(CampaignMessage)?.includes(
-                value?.replace('{{', '')?.replace('}}', '') as CampaignMessage
-              )
-                ? value?.replace('{{', '')?.replace('}}', '')
-                : CampaignMessage.CUSTOM_MESSAGE,
-              value: Object.values(CampaignMessage)?.includes(
-                value?.replace('{{', '')?.replace('}}', '') as CampaignMessage
-              )
-                ? value?.replace('{{', '')?.replace('}}', '')
-                : '',
-              msgId: Object.values(CampaignMessage)?.includes(
-                value?.replace('{{', '')?.replace('}}', '') as CampaignMessage
-              )
-                ? value?.replace('{{', '')?.replace('}}', '')
-                :`customTemplate${index}`,
-              isActive: false,
-            }))
-          : [];
+      const messages = campaignBody?.example?.body_text?.[0]
+        ? campaignBody?.example?.body_text?.[0]?.map((value, index) => ({
+            id: Object.values(CampaignMessage)?.includes(
+              value?.replace('{{', '')?.replace('}}', '') as CampaignMessage
+            )
+              ? value?.replace('{{', '')?.replace('}}', '')
+              : CampaignMessage.CUSTOM_MESSAGE,
+            value: Object.values(CampaignMessage)?.includes(
+              value?.replace('{{', '')?.replace('}}', '') as CampaignMessage
+            )
+              ? value?.replace('{{', '')?.replace('}}', '')
+              : '',
+            msgId: Object.values(CampaignMessage)?.includes(
+              value?.replace('{{', '')?.replace('}}', '') as CampaignMessage
+            )
+              ? value?.replace('{{', '')?.replace('}}', '')
+              : `customTemplate${index}`,
+            isActive: false,
+          }))
+        : [];
 
       let dateError = '';
       const start = !_.isEmpty(data_?.startDate)
@@ -431,7 +427,6 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
           : { endTime: '' }),
         template: campaign,
         dateError,
-        
       });
     }
   }, [getCampaignDetailsResponse]);
@@ -652,9 +647,11 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
       currentStep === 'Products'
     ) {
       // Filter out already assigned product IDs
+
       const newProductIds = campaignData.productsIds?.filter(
         (id) => !campaignData.assignedProductIds?.includes(id)
       );
+
       if (newProductIds && !_.isEmpty(newProductIds)) {
         newProductIds.forEach((id) => {
           formData.append('productVariants[]', id);

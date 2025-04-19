@@ -10,7 +10,6 @@ import { CampaignActionType, CampaignCustomer } from '@zonofi/seller-rtk-store';
 import { TemplatePreview } from '@zonofi/shared';
 import { SelectProductList } from '../views/selectProductList';
 
-
 interface CampaignProps {
   currentStep: string;
   campaignData: CampaignDataProps;
@@ -60,7 +59,7 @@ export const Campaign: React.FC<CampaignProps> = ({
   setOpenProductsDrawer,
   addCustomerSuccess,
   openProductUploadDrawer,
-  setOpenProductUploadDrawer
+  setOpenProductUploadDrawer,
 }) => {
   return (
     <div className="create-campaign-campaign-page">

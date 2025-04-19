@@ -30,14 +30,14 @@ interface SearchSelectCustomeersDrawerProps {
   pageNo: number;
   pageSize: number;
   setPageSize: React.Dispatch<React.SetStateAction<number>>;
-  assignedCustomerIds?: string[];
+  customersIds?: string[];
   getStatus: (status: number | undefined) => {
     text: string;
     bgColor: string;
     fontColor: string;
   };
   onChange: (key: string, val: any) => void;
-  customersIds?: string[];
+  draftCustomerIds?: string[];
   searchAddCustomers: () => void;
   isMappingLoading: boolean;
 }
@@ -53,10 +53,10 @@ export const SearchSelectCustomersDrawer: React.FC<
   pageNo,
   pageSize,
   setPageSize,
-  assignedCustomerIds,
+  customersIds,
   getStatus,
   onChange,
-  customersIds,
+  draftCustomerIds,
   searchAddCustomers,
   isMappingLoading,
 }) => {
@@ -85,11 +85,11 @@ export const SearchSelectCustomersDrawer: React.FC<
         image: (
           <img
             src={
-              assignedCustomerIds?.includes(item.id)
+              customersIds?.includes(item.id)
                 ? SHARED_SVGS.ChechBoxGreySVG
                 : item?.isActive === 0
-                ? SHARED_SVGS.NeutralGrey
-                : customersIds?.includes(item.id)
+                ? SHARED_SVGS.NeutralGrey 
+                : draftCustomerIds?.includes(item.id)
                 ? SHARED_SVGS.CheckBoxBlueSVG
                 : SHARED_SVGS.UncheckedBox
             }
@@ -99,21 +99,21 @@ export const SearchSelectCustomersDrawer: React.FC<
               paddingLeft: '4px',
               paddingRight: '12px',
               cursor:
-                assignedCustomerIds?.includes(item.id) || item?.isActive === 0
+                customersIds?.includes(item.id) || item?.isActive === 0
                   ? 'default'
                   : 'pointer',
             }}
             onClick={() => {
               if (
-                !assignedCustomerIds?.includes(item.id) &&
+                !customersIds?.includes(item.id) &&
                 item?.isActive === 1
               ) {
-                customersIds?.some((id) => item.id === id)
+                draftCustomerIds?.some((id) => item.id === id)
                   ? onChange(
                       'draftCustomerIds',
-                      customersIds?.filter((x) => x !== item?.id)
+                      draftCustomerIds?.filter((x) => x !== item?.id)
                     )
-                  : onChange('draftCustomerIds', [...customersIds, item?.id]);
+                  : onChange('draftCustomerIds', [...draftCustomerIds, item?.id]);
               }
             }}
           />
@@ -167,11 +167,11 @@ export const SearchSelectCustomersDrawer: React.FC<
             left={['action', 'heading']}
             right={['search', 'filter', 'break', 'pagination']}
             heading={{
-              text: 'Search and select Product',
+              text: 'Search and select Customers',
               fontSize: 14,
             }}
             subHeading={{
-              text: 'Search Product and add to the campaign ',
+              text: 'Search customer and add to the campaign ',
               fontSize: 12,
             }}
             pagination={{
@@ -239,10 +239,10 @@ export const SearchSelectCustomersDrawer: React.FC<
         </div>
       </div>
       <CustomerSearchFooter
-        selectedIds={customersIds ?? []}
+        selectedIds={draftCustomerIds ?? []}
         searchAddCustomers={searchAddCustomers}
         isMappingLoading={isMappingLoading}
-        assignedCustomerIds={assignedCustomerIds ?? []}
+        assignedCustomerIds={customersIds ?? []}
       />
     </DrawerWrapperNew>
   );

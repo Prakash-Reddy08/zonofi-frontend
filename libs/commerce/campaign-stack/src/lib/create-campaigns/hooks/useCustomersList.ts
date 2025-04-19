@@ -171,8 +171,8 @@ export const useCustomersList = (props: CustomersListHookProps) => {
     //@ts-ignore
     formData.append('sendNow', false);
 
-    const newCustomerIds = customerIds?.filter(
-      (id) => !campaignData.assignedCustomerIds?.includes(id)
+    const newCustomerIds = draftCustomerIds?.filter(
+      (id) => !campaignData.customersIds?.includes(id)
     );
     if (newCustomerIds && !_.isEmpty(newCustomerIds)) {
       newCustomerIds.forEach((id) => {
@@ -230,7 +230,9 @@ export const useCustomersList = (props: CustomersListHookProps) => {
     searchAddPageNo,
     searchAddPageSize,
     openCustomersDrawer,
-    (openCustomersDrawer ? Object.keys(appliedFilters)?.length && appliedFilters : null)
+    openCustomersDrawer
+      ? Object.keys(appliedFilters)?.length && appliedFilters
+      : null,
   ]);
 
   useEffect(() => {
@@ -278,7 +280,6 @@ export const useCustomersList = (props: CustomersListHookProps) => {
   const customersData = [
     ...(campaignCustomersResponse?.data?.data?.customers ?? []),
   ];
-
 
   // const parsedCheckboxData = {
   //   checkboxIcon: (() => {

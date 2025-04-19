@@ -1,7 +1,10 @@
+import React from 'react';
 import { ProductTitleWithImage } from '@zonofi/commerce-common';
+
 import { getFormattedAmount } from '@zonofi/common';
 import {
   AppliedSmartFilterView,
+  CustomHeader,
   EmptyView,
 } from '@zonofi/seller-design-system';
 import {
@@ -14,32 +17,32 @@ import {
   AllInclusiveTable,
   Avatar,
   colors,
-  CustomHeader,
   globalStyles,
   SHARED_SVGS,
   TableSkeleton,
   Tag,
 } from '@zonofi/shared';
 import { DrawerWrapperNew, GetString } from '@zonofi/zo-components';
+import { CustomerSearchFooter } from '../sections/search-footer';
 
 interface SearchSelectProductDrawerProps {
   drawerOpen: boolean;
   onClose: () => void;
   columns: any;
-  customersListResponse: any;
+  productsListResponse: any;
   setPageNo: React.Dispatch<React.SetStateAction<number>>;
   pageNo: number;
   pageSize: number;
   setPageSize: React.Dispatch<React.SetStateAction<number>>;
-  assignedCustomerIds?: string[];
+  productsIds?: string[];
   getStatus: (status: number | undefined) => {
     text: string;
     bgColor: string;
     fontColor: string;
   };
   onChange: (key: string, val: any) => void;
-  customersIds?: string[];
-  searchAddCustomers: () => void;
+  draftProductIds?: string[];
+  searchAddProduct: () => void;
   isMappingLoading: boolean;
 }
 
@@ -49,16 +52,16 @@ export const SearchSelectProductDrawer: React.FC<
   drawerOpen,
   onClose,
   columns,
-  customersListResponse,
+  productsListResponse,
   setPageNo,
   pageNo,
   pageSize,
   setPageSize,
-  assignedCustomerIds,
+  productsIds,
   getStatus,
   onChange,
-  customersIds,
-  searchAddCustomers,
+  draftProductIds,
+  searchAddProduct,
   isMappingLoading,
 }) => {
 
@@ -74,11 +77,11 @@ export const SearchSelectProductDrawer: React.FC<
         image: (
           <img
             src={
-              assignedCustomerIds?.includes(item.id)
+              productsIds?.includes(
+                item.productVariants?.[0]?.id.toString()
+              ) || !item?.productVariants?.[0]?.enabled
                 ? SHARED_SVGS.ChechBoxGreySVG
-                : item?.isActive === 0
-                ? SHARED_SVGS.NeutralGrey
-                : customersIds?.includes(item.id)
+                : draftProductIds?.includes(item.productVariants[0]?.id?.toString())
                 ? SHARED_SVGS.CheckBoxBlueSVG
                 : SHARED_SVGS.UncheckedBox
             }
@@ -88,22 +91,46 @@ export const SearchSelectProductDrawer: React.FC<
               paddingLeft: '4px',
               paddingRight: '12px',
               cursor:
-                assignedCustomerIds?.includes(item.id) || item?.isActive === 0
+                productsIds?.includes(
+                  item.productVariants?.[0]?.id.toString()
+                ) || !item?.productVariants?.[0]?.enabled
                   ? 'default'
                   : 'pointer',
             }}
             onClick={() => {
               if (
-                !assignedCustomerIds?.includes(item.id) &&
-                item?.isActive === 1
+                !productsIds?.includes(
+                  item.productVariants?.[0]?.id.toString()
+                ) &&
+                item?.productVariants?.[0]?.enabled
               ) {
-                customersIds?.some((id) => item.id === id)
+               
+                draftProductIds?.some(
+                  (id) => item.productVariants?.[0]?.id.toString() === id
+                
+                )
                   ? onChange(
-                      'draftCustomerIds',
-                      customersIds?.filter((x) => x !== item?.id)
+                      'draftProductIds',
+                      draftProductIds?.filter(
+                        (x) => x !== item?.productVariants?.[0]?.id.toString()
+                      )
                     )
-                  : onChange('draftCustomerIds', [...customersIds, item?.id]);
+                  : onChange('draftProductIds', [
+                      ...draftProductIds,
+                      item?.productVariants?.[0]?.id.toString(),
+                    ]);
               }
+              // if (
+              //   !productsIds?.includes(item.id) &&
+              //   item?.isActive === 1
+              // ) {
+              //   draftProductIds?.some((id) => item.id === id)
+              //     ? onChange(
+              //         'draftCustomerIds',
+              //         draftProductIds?.filter((x) => x !== item?.id)
+              //       )
+              //     : onChange('draftCustomerIds', [...draftProductIds, item?.id]);
+              // }
             }}
           />
         ),
@@ -163,50 +190,48 @@ export const SearchSelectProductDrawer: React.FC<
           }}
         >
           <CustomHeader
-            left={['action', 'heading']}
+            left={['heading']}
             right={['search', 'filter', 'break', 'pagination']}
             heading={{
-              text: 'Search and select customers',
+              text: 'Search and select Products',
               fontSize: 14,
             }}
             subHeading={{
-              text: 'Search customers and add to the campaign ',
+              text: 'Search products and add to the campaign ',
               fontSize: 12,
             }}
             pagination={{
-              startRecord: customersListResponse?.data?.startRecord || 0,
-              endRecord: customersListResponse?.data?.endRecord || 0,
-              totalRecords: customersListResponse?.data?.totalCount || 0,
+              startRecord: productsListResponse?.data?.startRecord || 0,
+              endRecord: productsListResponse?.data?.endRecord || 0,
+              totalRecords: productsListResponse?.data?.total || 0,
               setPageNo: setPageNo,
               pageNo: pageNo,
               lastPage: Math.ceil(
-                (customersListResponse?.data?.totalCount || 0) / pageSize
+                (productsListResponse?.data?.total || 0) / pageSize
               ),
               setPageSize: setPageSize,
               pageSize: pageSize,
             }}
-            actionJsxElement={renderColseIcon()}
-            // SiftScreenType={SiftScreenEnum.CUSTOMER_SCREEN}
             search={{
-              searchActiveScreen: 'campaignAddCustomers',
-              placeholderText: 'Search by Firm Name',
+              placeholderText: 'Search by Product Name',
+              searchActiveScreen: 'addCampaignProducts',
             }}
-            SiftScreenType={SiftScreenEnum.CUSTOMER_SCREEN}
             filter={{
-              listInputItemOptions: [
-                ListInputItemOptions.divisions,
-                // ListInputItemOptions.groups,
-                ListInputItemOptions.customerStatus,
-                ListInputItemOptions.onboardingStatus,
-              ],
-              treeInputItemOptions: [
-                TreeInputItemOptions.threadRoutes,
-                TreeInputItemOptions.threadSegments,
-              ],
               stringInputItemOptions: [
-                StringInputItemOptions.customerCode,
-                StringInputItemOptions.mobileNumber,
+                StringInputItemOptions.skuCode,
+                // StringInputItemOptions.composition,
               ],
+              listInputItemOptions: [
+                ListInputItemOptions.activeStatus,
+                ListInputItemOptions.divisions,
+                ListInputItemOptions.categories,
+                // ListInputItemOptions.collections,
+                // ListInputItemOptions.cfaInventory,
+                // ListInputItemOptions.stockLevel,
+                ListInputItemOptions.cfa,
+                ListInputItemOptions.schemeType,
+              ],
+              sales: true,
             }}
           />
         </div>
@@ -219,18 +244,16 @@ export const SearchSelectProductDrawer: React.FC<
             backgroundColor: '#FFF',
           }}
         >
-          {customersListResponse?.isLoading ? (
+          {productsListResponse?.isLoading ? (
             <div style={{ flex: 1, display: 'flex' }}>
               <TableSkeleton columnCount={3} />
             </div>
-          ) : customersListResponse?.data?.customers?.length === 0 ? (
+          ) : productsListResponse?.data?.products?.length === 0 ? (
             <EmptyView header={'Customer not found'} image={''} />
           ) : (
             <AllInclusiveTable
               columns={columns}
-              data={getProductData(
-                customersListResponse?.data?.customers ?? []
-              )}
+              data={getProductData(productsListResponse?.data?.products ?? [])}
               wrapperClassName={'fixActionColumn custom-table'}
               overrideCellWidth={true}
               customStyles={{
@@ -242,10 +265,10 @@ export const SearchSelectProductDrawer: React.FC<
         </div>
       </div>
       <CustomerSearchFooter
-        selectedIds={customersIds ?? []}
-        searchAddCustomers={searchAddCustomers}
+        selectedIds={draftProductIds ?? []}
+        searchAddCustomers={searchAddProduct}
         isMappingLoading={isMappingLoading}
-        assignedCustomerIds={assignedCustomerIds ?? []}
+        assignedCustomerIds={productsIds ?? []}
       />
     </DrawerWrapperNew>
   );

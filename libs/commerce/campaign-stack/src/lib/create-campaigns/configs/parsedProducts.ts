@@ -5,13 +5,14 @@ export const parsedProductList: Record<any, ColumnConfig> = {
     name: 'Product Title',
     isComponent: true,
   },
+  MOQ: {
+    name: 'MOQ',
+  },
   price: {
     name: 'price',
     field: 'component',
   },
-  package: {
-    name: 'pack Size',
-  },
+
   action: {
     name: '',
     alignment: 'flex-end',
