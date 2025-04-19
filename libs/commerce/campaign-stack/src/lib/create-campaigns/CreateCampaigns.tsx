@@ -47,8 +47,8 @@ export interface CampaignDataProps {
   productsIds?: string[];
   assignedProductIds?: string[];
   assignedCustomerIds?: string[];
-  draftProductIds?:string[];
-  assignedParsedProductIds?:string[];
+  draftProductIds?: string[];
+  assignedParsedProductIds?: string[];
   assignedParsedCustomerIds?: string[];
   selectedCampaignId?: string;
   customersIds?: string[];
@@ -71,7 +71,7 @@ export interface CampaignDataProps {
   startTime?: any;
   endTime?: any;
   totalCustomers?: number;
-  totalProducts?:number;
+  totalProducts?: number;
   buttons?: string[];
   headerDetails?: {
     campaignHeaderFormat: string;
@@ -204,8 +204,7 @@ export const CreateCampaign: React.FC<CreateCampaignProps> = ({
           />
         ) : (
           <>
-            <div className='create-campaign-main-conatiner'>
-             
+            <div className="create-campaign-main-conatiner">
               <Campaign
                 currentStep={currentStep ?? ''}
                 campaignData={campaignData}

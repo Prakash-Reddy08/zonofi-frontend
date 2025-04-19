@@ -63,6 +63,7 @@ export const SelectProductList: React.FC<SelectedProductListProps> = ({
     productsListResponse,
     isMappingLoading,
     searchAddProduct,
+    removeProduct,
   } = useSelectProductList({
     setOpenProductsDrawer,
     openProductsDrawer,
@@ -75,13 +76,13 @@ export const SelectProductList: React.FC<SelectedProductListProps> = ({
   const getCustomerData = (productData: any[]) => {
     return productData?.map((item) => ({
       productTitle: item?.productVariants[0]?.name,
-      MOQ:item?.productVariants[0]?.minOrderQty,  
+      MOQ: item?.productVariants[0]?.minOrderQty,
       price: getFormattedAmount(Number(item.productVariants[0]?.PTR) / 100),
       action: (
         <div
           style={{ cursor: 'pointer' }}
           onClick={() => {
-            // removeCustomer([item?.inviteId]);
+            removeProduct(item?.productVariants[0].id);
           }}
         >
           <CustomSvg
@@ -148,14 +149,13 @@ export const SelectProductList: React.FC<SelectedProductListProps> = ({
             StringInputItemOptions.mobileNumber,
           ],
         }}
-        extraJSXElements={
-          [
-            // <CreateCampaignDropdown
-            //   setOpenCustomerUploadDrawer={setOpenProductUploadDrawer}
-            //   selectAndSearchClick={setOpenProductsDrawer}
-            // />,
-          ]
-        }
+        extraJSXElements={[
+          <CreateCampaignDropdown
+            setOpenCustomerUploadDrawer={setOpenProductUploadDrawer}
+            selectAndSearchClick={setOpenProductsDrawer}
+            buttonText={'Search and Add Products'}
+          />,
+        ]}
       />
       {campaignProductResponse?.isLoading ? (
         <div style={{ flex: 1, display: 'flex' }}>
