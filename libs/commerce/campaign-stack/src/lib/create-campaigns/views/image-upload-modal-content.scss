@@ -86,8 +86,6 @@
   width: 100%;
 }
 
-
-
 .campaign-document-preview-box {
   background: #ebf6fd 0% 0% no-repeat padding-box;
   border-radius: 8px;
@@ -101,9 +99,28 @@
   padding-right: 10px;
 }
 
-
 .campaign-document-preview-box-icon {
-  
   width: 24.38px;
   height: 24.53px;
+}
+
+.campaign-details-screen-upload-container {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  &-text {
+    font-size: 14px;
+    overflow-wrap: anywhere;
+    font-family: 'Segoe-UI';
+    color: #32A7E8;
+    text-decoration: underline;
+  }
+}
+.mobile-preview-container-footer {
+  display: flex;
+  justify-self: flex-end;
+  justify-content: center;
+  padding-block: 12px;
+  align-items: center;
+  width: 100%;
 }

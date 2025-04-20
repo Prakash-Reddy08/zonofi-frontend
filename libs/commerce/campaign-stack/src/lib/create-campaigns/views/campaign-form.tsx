@@ -167,10 +167,10 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
     const message =
       campaignData?.headerDetails?.campaignHeaderFormat === 'IMAGE' ||
       campaignData?.productView === 'LIST'
-        ? 'Upload file here or Browse'
+        ? 'Upload file here or '
         : campaignData?.headerDetails?.campaignHeaderFormat === 'DOCUMENT'
-        ? 'Click here to upload file'
-        : 'Click here to upload video';
+        ? 'Click here to upload file or'
+        : 'Click here to upload video or';
     const icon =
       campaignData?.headerDetails?.campaignHeaderFormat === 'IMAGE' ||
       campaignData?.productView === 'LIST' ? (
@@ -273,7 +273,10 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
             width={24}
             height={24}
           />
-          <GetString text={message} />
+          <div className="campaign-details-screen-upload-container">
+            <GetString text={message} />
+            <span className="campaign-details-screen-upload-container-text">Browse</span>
+          </div>
         </div>
       </div>
     );
@@ -308,6 +311,23 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
     };
 
     onChange('template', updatedTemplate);
+  };
+
+  const renderRadioButton = (type: string) => {
+    return (
+      <div style={{ display: 'flex', gap: 1 }}>
+        <Radio
+          checked={true}
+          size="small"
+          value={type}
+          style={{
+            padding: '0px',
+            color: '#32A7E8',
+          }}
+        />
+        <GetString text={type} fontStyle="semibold" />
+      </div>
+    );
   };
 
   return (
@@ -352,18 +372,7 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
                 style={{ color: '#8C8C8C' }}
               />
             </div>
-            <div style={{ display: 'flex', gap: 1 }}>
-              <Radio
-                checked={true}
-                size="small"
-                value={'Image'}
-                style={{
-                  padding: '0px',
-                  color: '#32A7E8',
-                }}
-              />
-              <GetString text="Image" fontStyle="semibold" />
-            </div>
+            {renderRadioButton('Image')}
             {renderUploadButton()}
             <GetString
               text="Accepted file formats: PNG and JPEG. Maximum file size: 5MB. Minimum image dimensions: 1280px * 720px"
@@ -381,6 +390,7 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
                 text="Upload relevant campaign document*"
                 fontStyle="regular"
               />
+              {renderRadioButton('Document')}
               {renderUploadButton()}
               <GetString
                 text={Strings.UPLOAD_ORDER_FILE_TYPES}
@@ -398,6 +408,7 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
                 text="Upload relevant campaign video*"
                 fontStyle="regular"
               />
+              {renderRadioButton('Video')}
               {renderUploadButton()}
               <GetString
                 text={
@@ -414,7 +425,7 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
         ) ? (
           <div className="campaign-form-card">
             <GetString
-              text="Template Body"
+              text="Body"
               fontStyle="semibold"
               style={{ marginBottom: -4 }}
             />
