@@ -269,6 +269,7 @@ export const SearchSelectProductDrawer: React.FC<
         searchAddCustomers={searchAddProduct}
         isMappingLoading={isMappingLoading}
         assignedCustomerIds={productsIds ?? []}
+        productScreen={true}
       />
     </DrawerWrapperNew>
   );

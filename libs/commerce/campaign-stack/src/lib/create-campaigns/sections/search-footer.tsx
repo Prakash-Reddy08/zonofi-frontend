@@ -8,33 +8,34 @@ interface CustomerSearchFooterProps {
   searchAddCustomers: () => void;
   assignedCustomerIds: string[];
   isMappingLoading: boolean;
+  productScreen?: boolean;
 }
 
 export const CustomerSearchFooter: React.FC<CustomerSearchFooterProps> = ({
   selectedIds,
   searchAddCustomers,
   isMappingLoading,
-  assignedCustomerIds
+  assignedCustomerIds,
+  productScreen,
 }) => {
-  const isContinueDisabled =
-    _.isEmpty(selectedIds);
-    const newCustomerIds = selectedIds?.filter(
-      (id) => !assignedCustomerIds?.includes(id)
-    );  
+  const isContinueDisabled = _.isEmpty(selectedIds);
+  const newCustomerIds = selectedIds?.filter(
+    (id) => !assignedCustomerIds?.includes(id)
+  );
   return (
     <div className="search-select-customer-drawer-footer">
       <div style={{ ...globalStyles.displayFlex, ...globalStyles.flexColumn }}>
         <GetString
-          text={
-            `${newCustomerIds?.length} Customers Selected`
-          }
+          text={`${newCustomerIds?.length} ${
+            productScreen ? 'Products' : 'Customers'
+          } Selected`}
           fontColor="#fff"
           fontSize="12px"
         />
       </div>
       <DualButton
         primary={{
-          text: 'Add to Selected List',
+          text: 'Add to Campaign',
           onClick: () => {
             searchAddCustomers();
           },
@@ -43,7 +44,7 @@ export const CustomerSearchFooter: React.FC<CustomerSearchFooterProps> = ({
           borderRadius: '4px',
           height: '43px',
           isLoading: isMappingLoading,
-          loadingText: 'Mapping Customers...'
+          loadingText: 'Mapping Customers...',
         }}
         showArrow={true}
       />
