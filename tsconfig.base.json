@@ -115,6 +115,7 @@
         "libs/zono-money/whatsapp-stack/src/index.ts"
       ],
       "@zonofi/seller-sign-up-stack": ["libs/seller/sign-up-stack/src/index.ts"],
+      "@zonofi/usertour": ["libs/usertour/apps/sdk/index.ts"],
     }
   },
   "exclude": ["node_modules", "tmp"]

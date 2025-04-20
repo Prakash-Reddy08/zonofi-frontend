@@ -3988,13 +3988,3 @@ index 0000000..e6918d5
 @@ -0,0 +1 @@
 +export * from './src'
 \ No newline at end of file
-diff --git a/node_modules/@shopify/flash-list/src/FlashList.tsx b/node_modules/@shopify/flash-list/src/FlashList.tsx
-index 0e9f071..0948a89 100644
---- a/node_modules/@shopify/flash-list/src/FlashList.tsx
-+++ b/node_modules/@shopify/flash-list/src/FlashList.tsx
-@@ -881,4 +881,5 @@ class FlashList<T> extends React.PureComponent<
-   };
- }
- 
-+
- export default FlashList;

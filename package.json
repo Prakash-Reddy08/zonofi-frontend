@@ -3,10 +3,10 @@
   "version": "0.0.88",
   "license": "MIT",
   "workspaces": [
-    "../usertour/apps/*",
-    "../usertour/packages/components/*",
-    "../usertour/packages/shared/*",
-    "../usertour/packages/radix/*"
+    "libs/usertour/apps/*",
+    "libs/usertour/packages/components/*",
+    "libs/usertour/packages/shared/*",
+    "libs/usertour/packages/radix/*"
   ],
   "scripts": {
     "start": "nx serve",

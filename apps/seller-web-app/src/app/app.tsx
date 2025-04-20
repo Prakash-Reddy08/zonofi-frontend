@@ -20,7 +20,7 @@ import { getMessaging } from '@firebase/messaging';
 import './animations/animations.css';
 import './fonts.css';
 import './app.scss';
-import {App as UserTour} from '@usertour/sdk'
+import {App as UserTour} from '@zonofi/usertour'
 
 
 const rem = 1;
@@ -66,8 +66,8 @@ const InnerApp: React.FC = () => {
         if (isAuthenticated) {
           await usertourAppInstance.identify(USER_ID);
         }
-        const checklist = usertourAppInstance.checklists[0]
-        console.log('checklist', checklist)
+        const checklist = usertourAppInstance.checklists
+        console.log('checklist', usertourAppInstance)
       }
     }
     init_()
