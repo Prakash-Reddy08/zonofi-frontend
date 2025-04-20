@@ -206,6 +206,44 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
         </div>
       ) : (
         <>
+          {actionType === CampaignActionType.TEMPLATE_VIEW && (
+            <div
+              style={{
+                ...globalStyles.displayFlex,
+                ...globalStyles.flexRowAlCenter,
+              }}
+            >
+              <DualButton
+                primary={{
+                  text: 'Next',
+                  onClick: () => {
+                    if (
+                      currentStep === 'Details' ||
+                      currentStep === 'Products'
+                    ) {
+                      onClickPublish(false);
+                      onButtonClick();
+                    } else if (currentStep === 'Preview') {
+                      onClickPublish(
+                        _.isEmpty(campaignData.startDate) ? true : false
+                      );
+                    } else {
+                      onButtonClick();
+                    }
+                  },
+                  styles: { padding: '0px 16px' },
+                  font: 'semibold',
+                  borderRadius: '4px',
+                  disabled: true,
+                  backgroundColor: '#7EC8F1',
+                }}
+                showArrow={true}
+                
+                secondary={undefined}
+              />
+            </div>
+          )}
+
           {actionType === CampaignActionType.CREATE_CAMPAIGN ? (
             <div
               style={{
@@ -242,7 +280,7 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
                       onButtonClick();
                     }
                   },
-                  styles: { padding: '0px 8px' },
+                  styles: { padding: '0px 16px' },
                   font: 'semibold',
                   borderRadius: '4px',
                   disabled: !getPrimaryButtonStatus(),
@@ -261,6 +299,7 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
                       onButtonClick();
                     },
                     disabled: false,
+
                     backgroundColor: '#32A7E8',
                     borderRadius: '4px',
                     font: 'semibold',
