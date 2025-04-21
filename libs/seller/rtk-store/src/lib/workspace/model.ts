@@ -284,7 +284,7 @@ export interface PlanAndSubscriptionDetails {
   name: string;
   email: string;
   subscription: Subscription;
-  addons: Addon[];
+  addons: BillingPlanAddon[];
   perOrderPrice: any;
 }
 
@@ -303,7 +303,7 @@ export interface Subscription {
   amount?: string;
 }
 
-export interface Addon {
+export interface BillingPlanAddon {
   name: string;
   price: number;
   addonId: string;
