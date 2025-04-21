@@ -1,30 +1,22 @@
 import { ColumnConfig, CFAInvoiceColumnKey } from '../../model';
 
 export const cfaInvoiceConfig: Record<CFAInvoiceColumnKey, ColumnConfig> = {
-  invoiceNumber: {
+  invoiceNumberDate: {
     name: 'Invoice Number',
     isCheckboxField: true,
     isComponent: true,
   },
-  invoiceDate: {
-    name: 'Invoice Date',
-    sortField: 'invoiceDate',
-    alignment: 'flex-end',
-  },
-  coNumber: {
-    name: 'CO Number',
-  },
-  docType: {
-    name: 'Doc Type',
-  },
-  status: {
-    name: 'Status',
-    isComponent: true,
-  },
-  customerName: {
-    name: 'Customer Name',
-    field: 'avatarNameStatus',
-  },
+  // invoiceDate: {
+  //   name: 'Invoice Date',
+  //   sortField: 'invoiceDate',
+  //   alignment: 'flex-end',
+  // },
+  // coNumber: {
+  //   name: 'CO Number',
+  // },
+  // docType: {
+  //   name: 'Doc Type',
+  // },
   dueDate: {
     name: 'Due Date',
     sortField: 'dueDate',
@@ -35,24 +27,42 @@ export const cfaInvoiceConfig: Record<CFAInvoiceColumnKey, ColumnConfig> = {
     sortField: 'invoiceAmount',
     alignment: 'flex-end',
   },
-  amountPaid: {
-    name: 'Amount Paid',
-    sortField: 'paidAmount',
+  customerName: {
+    name: 'Customer Name',
+    field: 'avatarNameStatus',
+  },
+  reminders: {
+    name: 'Reminders',
+    isComponent: true,
+  },
+  engaged: {
+    name: 'Engaged',
+    isComponent: true,
+  },
+  status: {
+    name: 'Status',
+    isComponent: true,
     alignment: 'flex-end',
   },
-  paymentId: {
-    name: 'Payment ID',
-    isComponent: true,
-  },
-  orderNumber: {
-    name: 'Order Number',
-    isComponent: true,
-    isAdditional: true,
-    isVisible: false,
-  },
+
+  // amountPaid: {
+  //   name: 'Amount Paid',
+  //   sortField: 'paidAmount',
+  //   alignment: 'flex-end',
+  // },
+  // paymentId: {
+  //   name: 'Payment ID',
+  //   isComponent: true,
+  // },
+  // orderNumber: {
+  //   name: 'Order Number',
+  //   isComponent: true,
+  //   isAdditional: true,
+  //   isVisible: false,
+  // },
 
   action: {
-    name: '',
+    name: 'Actions',
     alignment: 'flex-end',
   },
 };

@@ -1,0 +1,6 @@
+export const enum MessageStatus {
+  MESSAGEE_DELIVERD = 'MESSAGEE_DELIVERD',
+  MESSAGEE_SEEN = 'MESSAGEE_SEEN',
+  MESSAGEE_SENT = 'MESSAGEE_SENT',
+}
+

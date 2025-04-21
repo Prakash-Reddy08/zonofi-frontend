@@ -456,6 +456,9 @@ import FreeBadgeLottie from './lotties/free_badge_lottie.json';
 import OfferDiscountLottie from './lotties/offer_discount_lottie.json';
 import { ReactComponent as messageBotsSideBarIcon } from './svgs/message-bots.svg';
 import ProductsEmpty from './pngs/products-empty.png'
+import Seen from './svgs/seen.svg';
+import Deliverd from './svgs/delivered.svg';
+import Sent from './svgs/sent.svg';
 
 export const SHARED_LOTTIES = {
   FreeBadgeLottie,
@@ -914,4 +917,7 @@ export const SHARED_SVGS = {
   ParseFileIcon,
   ImageIcon,
   messageBotsSideBarIcon,
+  Seen,
+  Deliverd,
+  Sent,
 };
