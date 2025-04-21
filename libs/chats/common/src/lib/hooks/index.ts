@@ -17,3 +17,4 @@ export * from './get-message-actions';
 export * from './manage-reaction';
 export * from './manage-tags';
 export * from './update-last-visited-time';
+export * from './get-threads';
