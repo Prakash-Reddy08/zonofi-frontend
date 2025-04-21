@@ -27,6 +27,7 @@ import {
 import { ImageUploadModalContent } from './views';
 import { Templates } from './views/templates';
 import { CampaignCustomerUploadDrawer } from './views/campaign-customers-upload-drawer';
+import { CampaignProductUploadDrawer } from './views/campaign-products-upload-drawer';
 
 interface CreateCampaignProps {
   onClose: () => void;
@@ -51,6 +52,7 @@ export interface CampaignDataProps {
   selectedCampaignId?: string;
   customersIds?: string[];
   draftCustomerIds?: string[];
+  draftProductIds?: number[];
   uri?: string;
   imageUri?: string;
   fileError?: boolean;
@@ -69,6 +71,7 @@ export interface CampaignDataProps {
   startTime?: any;
   endTime?: any;
   totalCustomers?: number;
+  totalProducts?: number;
   buttons?: string[];
   headerDetails?: {
     campaignHeaderFormat: string;
@@ -130,8 +133,10 @@ export const CreateCampaign: React.FC<CreateCampaignProps> = ({
     setOpenCustomerUploadDrawer,
     openCustomersDrawer,
     setOpenCustomersDrawer,
-    setParsedCustomerData,
-    parsedCustomerData,
+    openProductsDrawer,
+    setOpenProductsDrawer,
+    openProductUploadDrawer,
+    setOpenProductUploadDrawer,
   } = useCreateCampaign({
     onClose,
     actionType,
@@ -173,8 +178,7 @@ export const CreateCampaign: React.FC<CreateCampaignProps> = ({
             await onClickPublish(publishedNow);
             if (currentStep === 'Preview') {
               onCloseActionDrawer();
-              setActionType &&
-                setActionType(CampaignActionType?.TEMPLATE_VIEW);
+              setActionType && setActionType(CampaignActionType?.TEMPLATE_VIEW);
               dispatch(updateSearchActive(false));
               dispatch(updateSearchKey(''));
             }
@@ -197,44 +201,50 @@ export const CreateCampaign: React.FC<CreateCampaignProps> = ({
           />
         ) : (
           <>
-            <Campaign
-              currentStep={currentStep ?? ''}
-              campaignData={campaignData}
-              onChange={onChange}
-              fileUploaded={fileUploaded}
-              fileData={fileData}
-              setFileData={setFileData}
-              openUploadModal={openUploadModal}
-              openFileSelector={openFileSelector}
-              uploadedFileDetails={uploadedFileDetails}
-              openCustomerUploadDrawer={openCustomerUploadDrawer}
-              cancelUpload={cancelUpload}
-              fileSize={fileSize}
-              error={error}
-              actionType={actionType}
-              setOpenCustomerUploadDrawer={setOpenCustomerUploadDrawer}
-              setOpenCustomersDrawer={setOpenCustomersDrawer}
-              openCustomersDrawer={openCustomersDrawer}
-              addCustomerSuccess={() => {
-                setRecentAddedCustomerIds &&
-                  setRecentAddedCustomerIds(campaignData?.customersIds ?? []);
-                setRecentAddedProductIds && setRecentAddedProductIds([]);
-                setIsDetailsUpdated && setIsDetailsUpdated(false);
-                const actionToastContentData = actionToastContent({
-                  actionPerformed: 'updated',
-                  entity: 'customers',
-                });
-                dispatch(
-                  updateActionToastData({
-                    visibility: true,
-                    title: actionToastContentData.title,
-                    description: actionToastContentData.description,
-                    type: MultiToastType.SUCCESS,
-                  })
-                );
-              }}
-            />
-            <CampaignFooter
+            <div className="create-campaign-main-conatiner">
+              <Campaign
+                currentStep={currentStep ?? ''}
+                campaignData={campaignData}
+                onChange={onChange}
+                fileUploaded={fileUploaded}
+                fileData={fileData}
+                setFileData={setFileData}
+                openUploadModal={openUploadModal}
+                openFileSelector={openFileSelector}
+                uploadedFileDetails={uploadedFileDetails}
+                openCustomerUploadDrawer={openCustomerUploadDrawer}
+                cancelUpload={cancelUpload}
+                fileSize={fileSize}
+                error={error}
+                actionType={actionType}
+                setOpenCustomerUploadDrawer={setOpenCustomerUploadDrawer}
+                setOpenCustomersDrawer={setOpenCustomersDrawer}
+                openCustomersDrawer={openCustomersDrawer}
+                openProductsDrawer={openProductsDrawer}
+                setOpenProductsDrawer={setOpenProductsDrawer}
+                openProductUploadDrawer={openProductUploadDrawer}
+                setOpenProductUploadDrawer={setOpenProductUploadDrawer}
+                addCustomerSuccess={() => {
+                  setRecentAddedCustomerIds &&
+                    setRecentAddedCustomerIds(campaignData?.customersIds ?? []);
+                  setRecentAddedProductIds && setRecentAddedProductIds([]);
+                  setIsDetailsUpdated && setIsDetailsUpdated(false);
+                  const actionToastContentData = actionToastContent({
+                    actionPerformed: 'updated',
+                    entity: 'customers',
+                  });
+                  dispatch(
+                    updateActionToastData({
+                      visibility: true,
+                      title: actionToastContentData.title,
+                      description: actionToastContentData.description,
+                      type: MultiToastType.SUCCESS,
+                    })
+                  );
+                }}
+              />
+            </div>
+            {/* <CampaignFooter
               campaignData={campaignData}
               actionType={actionType}
               currentStep={currentStep}
@@ -258,7 +268,7 @@ export const CreateCampaign: React.FC<CreateCampaignProps> = ({
               }}
               onChange={onChange}
               setCampaignData={setCampaignData}
-            />
+            /> */}
           </>
         )}
       </div>
@@ -401,7 +411,15 @@ export const CreateCampaign: React.FC<CreateCampaignProps> = ({
         }}
         campaignData={campaignData}
         setActionType={setActionType}
-        parsedCustomerData={parsedCustomerData}
+      />
+
+      <CampaignProductUploadDrawer
+        open={openProductUploadDrawer}
+        onClose={() => {
+          setOpenProductUploadDrawer(false);
+        }}
+        campaignData={campaignData}
+        setActionType={setActionType}
       />
     </>
   );

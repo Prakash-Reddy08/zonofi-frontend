@@ -18,6 +18,7 @@ import {
   ProductsInfoCard,
   ProductsScreenSearchFilterModal,
   ScreenWrapper,
+  SelectedTabData,
   SelectionTabs,
   Strings,
   SVGS,
@@ -81,8 +82,8 @@ export const CampaignOrderScreen: React.FC<
   );
 
   // Header Selection Tab Handler
-  const onTabPress = (item: { id: number }) => {
-    setSelectedTabId(item.id);
+  const onTabPress = (item: SelectedTabData) => {
+    setSelectedTabId(Number(item.id));
     const updatedOptions = tabList.map((option) =>
       option.id === item.id
         ? { ...option, isSelected: true }

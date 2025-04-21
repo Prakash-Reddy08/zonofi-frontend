@@ -16,7 +16,6 @@ import { ProductAddDrawer } from '@zonofi/commerce-products-stack';
 import { CustomerAddDrawer } from '@zonofi/commerce-customers-stack';
 import { fileData } from '../hooks/useCustomerUpload';
 
-
 interface CampaignHeaderProps {
   steps?: string[];
   currentStep: string;
@@ -95,14 +94,10 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
         <>
           <div className="create-campaign-header-back-icon-header">
             {currentStep !== 'Template' ? (
-              <img
-                alt="right"
-                src={SHARED_SVGS.LeftArrowIcon}
+              <SHARED_SVGS.CloseCross
                 style={{
                   cursor: 'pointer',
                 }}
-                width={'24px'}
-                height={'24px'}
                 onClick={() => {
                   if (currentStep !== 'Details') {
                     onClick && onClick();
@@ -113,6 +108,15 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
                 }}
               />
             ) : (
+              // <img
+              //   alt="right"
+              //   src={SHARED_SVGS.CloseCrossSvg}
+              //   style={{
+              //     cursor: 'pointer',
+              //   }}
+              //   width={'24px'}
+              //   height={'24px'}
+
               renderColseIcon()
             )}
 
@@ -225,8 +229,7 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
                       : 'Publish Now',
                   onClick: () => {
                     if (
-                      currentStep === 'Details' ||
-                      currentStep === 'Products'
+                      currentStep === 'Details'
                     ) {
                       onClickPublish(false);
                       onButtonClick();
@@ -238,6 +241,7 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
                       onButtonClick();
                     }
                   },
+                  styles: { padding: '0px 8px' },
                   font: 'semibold',
                   borderRadius: '4px',
                   disabled: !getPrimaryButtonStatus(),
@@ -261,38 +265,25 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
                     font: 'semibold',
                   }}
                   buttonStyles={{
-                    height: 55,
                     ...globalStyles.mL16,
                   }}
                 />
               )}
             </div>
-          ) : actionType === CampaignActionType.CUSTOMER_EDIT ? (
-            <DualButton
-              primary={{
-                text: 'Done',
-                onClick: () => {
-                  onCloseDrawer &&  onCloseDrawer();
-                },
-                disabled: isSaveDisabled,
-                backgroundColor: isSaveDisabled ? '#999' : '#32A7E8',
-                borderRadius: '4px',
-              }}
-            />
           ) : (
-            <DualButton
-              primary={{
-                text: `${'Save'}`,
-                onClick: () => {
-                  onChange('publishNow', false);
-                  onClickPublish(false);
-                  onCloseDrawer && onCloseDrawer();
-                },
-                disabled: isSaveDisabled,
-                backgroundColor: isSaveDisabled ? '#999' : '#32A7E8',
-                borderRadius: '4px',
-              }}
-            />
+            actionType === CampaignActionType.CUSTOMER_EDIT && (
+              <DualButton
+                primary={{
+                  text: 'Done',
+                  onClick: () => {
+                    onCloseDrawer && onCloseDrawer();
+                  },
+                  disabled: isSaveDisabled,
+                  backgroundColor: isSaveDisabled ? '#999' : '#32A7E8',
+                  borderRadius: '4px',
+                }}
+              />
+            )
           )}
         </>
       )}

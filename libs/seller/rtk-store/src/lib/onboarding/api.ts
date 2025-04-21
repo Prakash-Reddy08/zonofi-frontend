@@ -10,6 +10,8 @@ import {
   ShareInviteResponse,
   ShareInviteRequest,
   CreateSellerRequest,
+  GSTDetailsResponse,
+  BusinessPlanDetailsResponse,
 } from './model';
 
 export const onboardingApi = Api.injectEndpoints({
@@ -45,6 +47,11 @@ export const onboardingApi = Api.injectEndpoints({
         return { url: `/gst/${arg}`, method: 'GET' };
       },
     }),
+    validateGSTDetails: builder.query<GSTDetailsResponse, string>({
+      query(arg) {
+        return { url: `/hub/orgs/api/gst/validate/${arg}`, method: 'GET' };
+      },
+    }),
     addErpDetails: builder.mutation<ERPResponse, ERPRequest>({
       query(arg) {
         const { workspaceId, ...body } = arg;
@@ -73,6 +80,14 @@ export const onboardingApi = Api.injectEndpoints({
         };
       },
     }),
+    getBusinessPlanDetails: builder.query<BusinessPlanDetailsResponse, void>({
+      query() {
+        return {
+          url: '/rewards-vault/api/billing/plans',
+          method: 'GET',
+        };
+      },
+    }),
   }),
 });
 
@@ -80,7 +95,9 @@ export const {
   useCreateUserMutation,
   useInviteViaEmailMutation,
   useLazyGetGSTDetailsQuery,
+  useLazyValidateGSTDetailsQuery,
   useAddErpDetailsMutation,
   useLazyGetShareInviteQuery,
   useCreateSellerMutation,
+  useLazyGetBusinessPlanDetailsQuery,
 } = onboardingApi;

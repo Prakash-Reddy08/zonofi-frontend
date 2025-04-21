@@ -86,6 +86,8 @@ interface routesType {
   method?: (principalName: string) => string;
 }
 export const ALL_ROUTES: any = {
+  BASE_ROUTE: { path: '/checklist-demo', permissions: [] },
+  CHECKLIST_ROUTE: { path: '/checklist-component', permissions: [] },
   HOME_PAGE: { path: '/admin/home', permissions: [] },
   SUPPORT_HOME_PAGE: { path: '/support/home', permissions: [] },
   SUPPORT_CUSTOMERS_LIST: { path: '/support/customers', permissions: [] },
@@ -406,6 +408,14 @@ export const ALL_ROUTES: any = {
   },
   WHATSAPP_TEMPLATE_MANAGER: {
     path: '/admin/whatsapp/template/template-manager', // Relative to parent route
+    permissions: [],
+  },
+  MESSAGE_BOTS: {
+    path: '/admin/bots',
+    permissions: [],
+  },
+  MESSAGE_BOTS_SETTING: {
+    path: '/admin/bots/setting',
     permissions: [],
   },
 };

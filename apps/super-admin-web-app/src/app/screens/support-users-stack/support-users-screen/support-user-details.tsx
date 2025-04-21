@@ -117,6 +117,7 @@ export const SupportUserDetails: React.FC<SupportUserDetails> = ({
         () => setEmailStatus({ message: '', isError: false }),
         15000
       );
+      //@ts-ignore
       setEmailTimeId(emailTimerId);
     }
   }, [emailStatus]);
@@ -127,6 +128,7 @@ export const SupportUserDetails: React.FC<SupportUserDetails> = ({
         () => setPhoneStatus({ message: '', isError: false }),
         15000
       );
+     //@ts-ignore
       setPhoneTimeId(phoneTimerId);
     }
   }, [phoneStatus]);

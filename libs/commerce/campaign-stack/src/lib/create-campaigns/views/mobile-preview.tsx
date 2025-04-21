@@ -1,4 +1,3 @@
-import { ChatMobileLayout } from '@zonofi/communication-chats-stack';
 import {
   CampaignMessage,
   getWorkspace,
@@ -19,6 +18,7 @@ import {
 } from '@zonofi/shared';
 import './image-upload-modal-content.scss';
 import { getFileNameFromUrl } from '@zonofi/common';
+import { ChatMobileLayout } from '@zonofi/seller-design-system';
 
 interface MobilePreviewProps {
   campaignData: CampaignDataProps;

@@ -24,6 +24,7 @@ import {
   CollectPaymentModalGroup,
   SellerActionStackNavProps,
   useCollectPaymentCallabcks,
+  isUploadButtonDisabled,
 } from '@zonofi/zono-app';
 import {
   store,
@@ -126,6 +127,7 @@ export const CollectPaymentScreen: FC<
     onSelectMediaPress,
     onMediaThreeDotPress,
   } = useCollectPaymentCallabcks({
+    paymentDetails,
     setPickerState,
     setPaymentDetails,
     setPaymentState,
@@ -144,8 +146,8 @@ export const CollectPaymentScreen: FC<
     if (Object.keys(paymentData || {}).length > 0) {
       const formattedPaymentData = {
         ...paymentData,
-        paymentDate: paymentData.paymentDate || 'N/A',
-        paymentTime: paymentData.paymentTime || 'N/A',
+        paymentDate: paymentData.paymentDate || '',
+        paymentTime: paymentData.paymentTime || '',
       };
 
       setPaymentState((prev) => ({
@@ -279,12 +281,10 @@ export const CollectPaymentScreen: FC<
           onPress={onUploadPaymentPress}
           text={isEditMode ? Strings.SAVE : Strings.UPLOAD_PAYMENT}
           gradientColor={Object.values(colors['lightTheme'].secondaryGradient)}
-          disabled={
-            !paymentDetails?.amountPaid ||
-            !paymentDetails?.paymentDate ||
-            !paymentDetails?.paymentMode ||
-            !paymentDetails?.paymentRefCode
-          }
+          disabled={isUploadButtonDisabled(
+            paymentDetails,
+            paymentDetails?.paymentMode as PaymentModeType
+          )}
           isLoading={paymentState.uploadPaymentLoader}
         />
       </View>

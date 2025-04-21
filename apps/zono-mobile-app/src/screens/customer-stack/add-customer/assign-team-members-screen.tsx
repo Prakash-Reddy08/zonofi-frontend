@@ -18,6 +18,7 @@ import {
   CampaignCustomerLoader,
   SearchableHeader,
   ScreenWrapper,
+  Divider,
 } from '@zonofi/zono-app';
 import { upperCase } from 'lodash';
 
@@ -74,6 +75,7 @@ export const AssignTeamMemberScreen: React.FC<
         placeholder={Strings.SEARCH_TEAM_MEMEBRS}
         showSearch={showSearch}
       />
+      <Divider style={{ backgroundColor: colors['lightTheme'].mistGray }} />
 
       <View style={[globalStyles.flex1, globalStyles.pH16, globalStyles.pT16]}>
         <Text

@@ -146,7 +146,7 @@ export const CampaignFooter: React.FC<CampaignFooterProps> = ({
               ...globalStyles.flexRowAlCenter,
             }}
           >
-            <DualButton
+            {/* <DualButton
               primary={{
                 text:
                   currentStep === 'Details'
@@ -181,7 +181,7 @@ export const CampaignFooter: React.FC<CampaignFooterProps> = ({
               }}
               showArrow={currentStep === 'Preview' ? false : true}
               secondary={undefined}
-            />
+            /> */}
             {currentStep === 'Products' && (
               <DualButton
                 primary={{

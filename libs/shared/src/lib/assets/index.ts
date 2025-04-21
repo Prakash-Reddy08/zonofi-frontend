@@ -96,7 +96,7 @@ import FacebookGreyIcon from './svgs/facebook-grey.svg';
 import FormGreyIcon from './svgs/form-icon-grey.svg';
 import MobileGreyIcon from './svgs/mobile-icon-grey.svg';
 import WhatsAppIcon from './svgs/whatsapp-icon.svg';
-import CheckBoxZonoBlue from './svgs/checkboxZonoBlue.svg';
+import CheckBoxZonoBlue from './svgs/Checked.svg';
 import CheckBoxBlack from './svgs/checkboxBlack.svg';
 import PoweredByZonoLogo from './svgs/powered-by-zono.svg';
 import PoweredByZonoNavLogo from './svgs/powered-by-zono-nav.svg';
@@ -288,6 +288,7 @@ import CloneIcon from './svgs/clone.svg';
 import Copy from './svgs/copy-icon.svg';
 import CheckIcon from './svgs/checkIcon.svg';
 import EditPencilIcon from './svgs/edit.svg';
+import EditPencilBlack from './svgs/edit-pencil-black.svg';
 import EnableIcon from './svgs/enableIcon.svg';
 import DisableIcon from './svgs/disableIcon.svg';
 import superAdminUpdateIcon from './svgs/adminVector.svg';
@@ -453,6 +454,8 @@ import ImageIcon from './svgs/image-icon.svg';
 import ReminderIcon from './svgs/reminder-icon.svg';
 import FreeBadgeLottie from './lotties/free_badge_lottie.json';
 import OfferDiscountLottie from './lotties/offer_discount_lottie.json';
+import { ReactComponent as messageBotsSideBarIcon } from './svgs/message-bots.svg';
+import ProductsEmpty from './pngs/products-empty.png'
 
 export const SHARED_LOTTIES = {
   FreeBadgeLottie,
@@ -483,6 +486,7 @@ export const SHARED_PNGS = {
   InfoBlue3d,
   DiscountIconNew,
   FreeImage,
+  ProductsEmpty
 };
 
 export const SHARED_SVGS = {
@@ -524,6 +528,7 @@ export const SHARED_SVGS = {
   Copy: Copy,
   EditPencilIcon: EditPencilIcon,
   EditPencilIconWhite: EditPencilIconWhite,
+  EditPencilBlack,
   ArrowLeftFC: ArrowLeftFC,
   EnableIcon,
   DisableIcon,
@@ -908,4 +913,5 @@ export const SHARED_SVGS = {
   UploadWhiteIcon,
   ParseFileIcon,
   ImageIcon,
+  messageBotsSideBarIcon,
 };

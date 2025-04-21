@@ -16,14 +16,16 @@ import { formatTo12Hour } from '../../../helpers';
 import {
   ErrorVariants,
   dispatch,
-  getWorkspaceId,
+  getWorkspace,
   showToast,
-  useAppSelector,
+  store,
   useLazyDeleteDocumentQuery,
 } from '@zonofi/seller-rtk-store';
 import { defaultPaymentDetails } from '../../../seller-action-stack';
+import { isEmpty } from 'lodash';
 
 interface useCollectPaymentCallabcksProps {
+  paymentDetails: PaymentDetailsState;
   setPaymentDetails: React.Dispatch<React.SetStateAction<PaymentDetailsState>>;
   setPaymentState: React.Dispatch<React.SetStateAction<PaymentDataState>>;
   setMediaState: React.Dispatch<React.SetStateAction<MediaState>>;
@@ -38,6 +40,7 @@ interface useCollectPaymentCallabcksProps {
 }
 
 export const useCollectPaymentCallabcks = ({
+  paymentDetails,
   setPickerState,
   setPaymentDetails,
   setPaymentState,
@@ -48,7 +51,8 @@ export const useCollectPaymentCallabcks = ({
   parsePaymentFile,
   payment_Id = '',
 }: useCollectPaymentCallabcksProps) => {
-  const workspaceId = useAppSelector(getWorkspaceId);
+  const workspace = getWorkspace(store.getState());
+  const { spaceName = '', id: workspaceId } = workspace || {};
   const [deleteFile] = useLazyDeleteDocumentQuery();
 
   const onDismissDateTime = useCallback(() => {
@@ -71,9 +75,17 @@ export const useCollectPaymentCallabcks = ({
           ...prev,
           selectedPaymentMode: value as PaymentModeType,
         }));
+        if (isEmpty(paymentDetails?.paymentRefCode)) {
+          const prefix = spaceName.slice(0, 3).toUpperCase();
+          const timestamp = String(Date.now()).slice(0, 10);
+          setPaymentDetails((prev) => ({
+            ...prev,
+            paymentRefCode: `${prefix}${timestamp}`,
+          }));
+        }
       }
     },
-    []
+    [paymentDetails?.paymentRefCode]
   );
 
   const handleUploadPic = useCallback((files: CollectMediaItem[]) => {
