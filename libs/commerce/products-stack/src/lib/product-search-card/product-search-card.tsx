@@ -51,6 +51,8 @@ export interface ProductSearchCardProps {
     updatedLineData: EditLineData
   ) => void;
   isActiveForOrder?: boolean;
+  productId?: number;
+  setSelectedProductId?: React.Dispatch<React.SetStateAction<number>>;
 }
 
 export const ProductSearchCard: React.FC<ProductSearchCardProps> = ({
@@ -73,6 +75,8 @@ export const ProductSearchCard: React.FC<ProductSearchCardProps> = ({
   orderData,
   setOrderData,
   isActiveForOrder,
+  productId,
+  setSelectedProductId,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -427,6 +431,7 @@ export const ProductSearchCard: React.FC<ProductSearchCardProps> = ({
             onPress={() => {
               selectedId && setSelectedId && setSelectedId(selectedId);
               setIsOpen && setIsOpen(true);
+              setSelectedProductId?.(productId ?? 0);
             }}
           >
             <View style={{ flexDirection: 'row', alignItems: 'center' }}>

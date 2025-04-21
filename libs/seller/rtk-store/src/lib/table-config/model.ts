@@ -1141,21 +1141,28 @@ export type LedgerOutstandingKey =
   | 'balance';
 
 export type CustomerInvoiceColumnKey =
-  | 'invoiceNumber'
-  | 'invoiceDate'
-  | 'status'
+  | 'invoiceNumberDate'
   | 'dueDate'
   | 'invoiceAmount'
-  | 'amountPaid'
-  | 'paymentId'
-  | 'action'
-  | 'orderNumber'
-  | 'coNumber'
-  | 'docType';
+  | 'status'
+  | 'action';
+  // | 'invoiceNumber'
+  // | 'invoiceDate'
+  // | 'status'
+  // | 'dueDate'
+  // | 'invoiceAmount'
+  // | 'amountPaid'
+  // | 'paymentId'
+  // | 'action'
+  // | 'orderNumber'
+  // | 'coNumber'
+  // | 'docType';
 
 export type PrincipalInvoiceColumnKey =
   | CustomerInvoiceColumnKey
-  | 'customerName';
+  | 'customerName'
+  | 'reminders'
+  | 'engaged';
 
 export type CFAInvoiceColumnKey = PrincipalInvoiceColumnKey;
 

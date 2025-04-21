@@ -339,18 +339,20 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
                   >
                     {customerDetails.customerName}
                   </Text>
-                  <span title={'WhatsApp Disabled'}>
-                    <span
-                      className="icon"
-                      style={{ display: 'flex', alignItems: 'center' }}
-                    >
-                      <img
-                        width={24}
-                        src={SHARED_SVGS.WhatsAppDisableIcon}
-                        alt={'WhatsApp Disabled'}
-                      />
+                  {customerDetails?.status === 'N' && (
+                    <span title={'WhatsApp Disabled'}>
+                      <span
+                        className="icon"
+                        style={{ display: 'flex', alignItems: 'center' }}
+                      >
+                        <img
+                          width={24}
+                          src={SHARED_SVGS.WhatsAppDisableIcon}
+                          alt={'WhatsApp Disabled'}
+                        />
+                      </span>
                     </span>
-                  </span>
+                  )}
                   <CustomerListStatusTag isActive={customerDetails.isActive} />
                   {/* <span className='headStatus'>
                     {customerDetails.invitationNotSent && (
@@ -387,8 +389,7 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
                     src={SHARED_SVGS.EditPencilIcon}
                     className="customer-details-drawer-edit-icon"
                     style={{
-                      alignSelf: 'center',
-                      height: 20,
+                      height: 24,
                       cursor: 'pointer',
                     }}
                     onClick={() => {

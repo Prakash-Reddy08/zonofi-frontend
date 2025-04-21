@@ -455,7 +455,15 @@ import ReminderIcon from './svgs/reminder-icon.svg';
 import FreeBadgeLottie from './lotties/free_badge_lottie.json';
 import OfferDiscountLottie from './lotties/offer_discount_lottie.json';
 import { ReactComponent as messageBotsSideBarIcon } from './svgs/message-bots.svg';
-import ProductsEmpty from './pngs/products-empty.png'
+import ProductsEmpty from './pngs/products-empty.png';
+import BuildCustomerList from './pngs/build-customer-list.png';
+import ManageCatalogue from './pngs/manage-catalogue.png';
+import PublishCampaign from './pngs/publish-campaign.png';
+import Whatsapp from './pngs/whatsapp.png';
+import StartIcon from './svgs/start-icon.svg';
+import Seen from './svgs/seen.svg';
+import Deliverd from './svgs/delivered.svg';
+import Sent from './svgs/sent.svg';
 
 export const SHARED_LOTTIES = {
   FreeBadgeLottie,
@@ -486,7 +494,11 @@ export const SHARED_PNGS = {
   InfoBlue3d,
   DiscountIconNew,
   FreeImage,
-  ProductsEmpty
+  BuildCustomer: BuildCustomerList,
+  ManageCatalogue,
+  SetupWABA: Whatsapp,
+  PublishCampaign,
+  ProductsEmpty,
 };
 
 export const SHARED_SVGS = {
@@ -914,4 +926,8 @@ export const SHARED_SVGS = {
   ParseFileIcon,
   ImageIcon,
   messageBotsSideBarIcon,
+  Seen,
+  Deliverd,
+  Sent,
+  StartIcon,
 };
