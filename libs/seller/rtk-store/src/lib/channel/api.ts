@@ -669,6 +669,7 @@ export const communicationApi = Api.injectEndpoints({
       query(arg) {
         return {
           url: `hub/bot/api/v1/typebots/${arg?.id}/settings`,
+          method: 'PATCH',
           params: arg?.params,
           body: arg?.body,
         };
