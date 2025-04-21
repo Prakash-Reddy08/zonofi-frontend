@@ -46,7 +46,6 @@ export const CartScreen: React.FC<CartStackNavProps<'CartScreen'>> = ({
   const cartData: POLineData[] = useAppSelector(getActivePOOrderLines);
   const [checkoutSkuCount, setCheckouSkuCount] = React.useState(0);
 
-  console.log('cartData=-=-=-=-=-=-=<>>>', cartData);
   const productList = React.useMemo(
     () =>
       cartData.map((line) => ({
@@ -108,15 +107,19 @@ export const CartScreen: React.FC<CartStackNavProps<'CartScreen'>> = ({
     [currentChannel, selectedPrincipal, updatePriceOrDiscount]
   );
 
-  const { getCart, totalOrderValue, schemeSavings, totalSkuCounts } =
-    useGetCartData({
-      sellerWorkspaceId:
-        selectedPrincipal?.principalWorkspaceId ||
-        currentChannel?.sellerWorkspaceId ||
-        '',
-      customerId:
-        selectedPrincipal?.inviteId || currentChannel?.customerId || '',
-    });
+  const {
+    getCart,
+    totalOrderValue,
+    schemeSavings,
+    totalSkuCounts,
+    orderSourceFiles,
+  } = useGetCartData({
+    sellerWorkspaceId:
+      selectedPrincipal?.principalWorkspaceId ||
+      currentChannel?.sellerWorkspaceId ||
+      '',
+    customerId: selectedPrincipal?.inviteId || currentChannel?.customerId || '',
+  });
 
   React.useEffect(() => {
     if (updatePriceOrDiscountRes.isSuccess) {
@@ -145,11 +148,15 @@ export const CartScreen: React.FC<CartStackNavProps<'CartScreen'>> = ({
         subHeaderTextWidth={ACTUAL_WIDTH * 0.8}
         onSearchClick={handleSearch}
       />
-      <MediaReferences
-        onActionPress={() =>
-          navigation.navigate(ZONOAPPROUTES.MEDIA_REFERENCE_SCREEN)
-        }
-      />
+      {orderSourceFiles.length > 0 && (
+        <MediaReferences
+          sourceFiles={orderSourceFiles}
+          onActionPress={() =>
+            navigation.navigate(ZONOAPPROUTES.MEDIA_REFERENCE_SCREEN)
+          }
+        />
+      )}
+
       {isLoading ? (
         <ListShimmerLoader />
       ) : (

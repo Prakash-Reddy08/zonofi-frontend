@@ -3,7 +3,16 @@ import { View, Text, TouchableOpacity } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import { Divider } from '.';
 
+interface SourceFile {
+  url: string | null;
+  parsedOutput: string;
+  mediaType: 'text' | 'doc' | 'image';
+  uploadedBy?: string;
+  uploadedDate?: string;
+}
+
 interface MediaReferencesProps {
+  sourceFiles: SourceFile[];
   title?: string;
   actionText?: string;
   onActionPress: () => void;
@@ -13,6 +22,7 @@ interface MediaReferencesProps {
 }
 
 export const MediaReferences: React.FC<MediaReferencesProps> = ({
+  sourceFiles,
   title = 'References',
   actionText = 'View',
   onActionPress,
@@ -20,6 +30,7 @@ export const MediaReferences: React.FC<MediaReferencesProps> = ({
   titleStyle = {},
   actionStyle = {},
 }) => {
+  console.log('sourceFiles=-=--=-=-=-=-=-=<>>>', sourceFiles);
   return (
     <View
       style={[
@@ -64,6 +75,8 @@ export const MediaReferences: React.FC<MediaReferencesProps> = ({
           { backgroundColor: colors['lightTheme'].mistGray },
         ]}
       />
+
+      <TouchableOpacity activeOpacity={0.7} style={[]}></TouchableOpacity>
     </View>
   );
 };

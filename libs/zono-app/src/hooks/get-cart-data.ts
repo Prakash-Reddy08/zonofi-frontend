@@ -64,5 +64,37 @@ export const useGetCartData = ({
     [cartData]
   );
 
-  return { getCart, totalSkuCounts, totalOrderValue, schemeSavings };
+  const orderSourceFiles = useMemo(() => {
+    return cartData?.flatMap((data) => {
+      return data?.orderSourceFiles?.map((file) => {
+        let mediaType: 'text' | 'doc' | 'image' = 'text';
+
+        if (file.url === null) {
+          mediaType = 'text';
+        } else {
+          const urlParts = file?.url?.split('?')[0].split('.');
+          const extension = urlParts?.[urlParts?.length - 1].toLowerCase();
+
+          if (extension === 'csv' || extension === 'pdf') {
+            mediaType = 'doc';
+          } else {
+            mediaType = 'image';
+          }
+        }
+
+        return {
+          ...file,
+          mediaType,
+        };
+      });
+    });
+  }, [cartData]);
+
+  return {
+    getCart,
+    totalSkuCounts,
+    totalOrderValue,
+    schemeSavings,
+    orderSourceFiles,
+  };
 };

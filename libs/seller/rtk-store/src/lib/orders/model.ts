@@ -1122,7 +1122,7 @@ export interface PoFile {
   mappedLineCount?: number | string;
   orderSourceFiles?: {
     url?: string;
-    filename: string;
+    filename?: string;
     uploadeddate: string;
     uploadedby: string;
     'content-disposition': string;
