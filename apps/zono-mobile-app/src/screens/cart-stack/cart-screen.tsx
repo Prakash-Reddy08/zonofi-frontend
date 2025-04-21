@@ -3,6 +3,7 @@ import {
   getActivePOOrderLines,
   getCurrentChannel,
   getSelectedPrincipalAccount,
+  OrderSourceFiles,
   POLineData,
   TrackEventType,
   useAppSelector,
@@ -150,9 +151,11 @@ export const CartScreen: React.FC<CartStackNavProps<'CartScreen'>> = ({
       />
       {orderSourceFiles.length > 0 && (
         <MediaReferences
-          sourceFiles={orderSourceFiles}
+          sourceFiles={orderSourceFiles as OrderSourceFiles[]}
           onActionPress={() =>
-            navigation.navigate(ZONOAPPROUTES.MEDIA_REFERENCE_SCREEN)
+            navigation.navigate(ZONOAPPROUTES.MEDIA_REFERENCE_SCREEN, {
+              data: orderSourceFiles as OrderSourceFiles[],
+            })
           }
         />
       )}
@@ -197,7 +200,6 @@ export const CartScreen: React.FC<CartStackNavProps<'CartScreen'>> = ({
             <Text
               style={[
                 globalStyles.ttHovesDemiBold12,
-                globalStyles.pT12,
                 globalStyles.pB10,
                 { color: colors['lightTheme'].primaryTextBlack },
               ]}
