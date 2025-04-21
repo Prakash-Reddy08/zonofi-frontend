@@ -21,7 +21,7 @@ import {
   ZonoDigitalHome,
 } from '@zonofi/seller-components';
 import usertour from 'usertour.js';
-import { userHome } from './useHome';
+import { useHome } from './useHome';
 
 declare global {
   interface Window {
@@ -32,7 +32,7 @@ declare global {
 
 export const HomeLayout = () => {
   const { handleUpdate, checklistItem, sessionId, emitChecklistEvents } =
-    userHome();
+    useHome();
 
   const userType = useGetLoggedInUserType();
   const USER_ID = useAppSelector(getUserId);

@@ -5,7 +5,7 @@ import { io, Socket } from 'socket.io-client';
 
 const USERTOUR_SOCKET_URL = 'https://api.usertour.io';
 
-export const userHome = () => {
+export const useHome = () => {
   const userID = useAppSelector(getUserId);
   const [sessionId, setSessionId] = useState<string | null>(null);
   const [checklistItem, setChecklistItem] = useState<any>({});
@@ -13,6 +13,10 @@ export const userHome = () => {
   const path = useLocation().pathname;
   const socketRef = useRef<Socket | null>(null);
 
+  const [completedTasks, setCompletedTasks] = useState<any[]>([]);
+
+  const getCompletedTasks =
+    checklistItem?.events?.map((e) => e.data?.checklist_task_id) || [];
   // Emit events for previously completed tasks
   const emitChecklistEvents = ({
     socket,
@@ -27,9 +31,6 @@ export const userHome = () => {
     userID: string;
     path: string;
   }) => {
-    const completedTasks =
-      checklistItem?.events?.map((e) => e.data?.checklist_task_id) || [];
-
     // Emit existing completed tasks
     checklistItem?.data?.items?.forEach((task) => {
       if (completedTasks.includes(task.id)) {
@@ -62,6 +63,16 @@ export const userHome = () => {
       }
     });
   };
+
+  useEffect(() => {
+    setCompletedTasks((prev) => {
+      if (prev !== getCompletedTasks) {
+        return getCompletedTasks;
+      } else {
+        return prev;
+      }
+    });
+  }, [checklistItem]);
 
   // Initialize socket and create session when component mounts
   useEffect(() => {
@@ -137,6 +148,7 @@ export const userHome = () => {
               );
             }
             console.log('socket list-contents for new checklist: ', res);
+            console.log('initial completed task items :', completedTasks);
           }
         );
       });

@@ -1,9 +1,14 @@
 import { ZoButton } from '@zonofi/zo-components';
 import React, { useState } from 'react';
 import './home-screen-new.scss';
-import { SHARED_PNGS } from '@zonofi/shared';
+import {
+  ALL_ROUTES,
+  CFA_COMMERCE_APP_ROUTES,
+  SHARED_PNGS,
+} from '@zonofi/shared';
 import { Socket } from 'socket.io-client';
 import startCase from 'lodash/startCase';
+import { useNavigate } from 'react-router-dom';
 
 export interface HomeScreenNewProps {
   onClick: (item: any) => void;
@@ -24,6 +29,13 @@ export interface HomeScreenNewProps {
   sessionId: any;
 }
 
+export const RedirectChecklistRoutes = {
+  'Build Customer List': CFA_COMMERCE_APP_ROUTES.CUSTOMERS_LIST,
+  'Manage Catalogue Listing': CFA_COMMERCE_APP_ROUTES.PRODUCTS_LIST,
+  'Setup WABA': ALL_ROUTES.HOME_PAGE,
+  'Publish Campaign': CFA_COMMERCE_APP_ROUTES.CAMPAIGN_LIST,
+};
+
 export const HomeScreenNew: React.FC<HomeScreenNewProps> = ({
   onClick,
   checklistItem,
@@ -38,6 +50,9 @@ export const HomeScreenNew: React.FC<HomeScreenNewProps> = ({
   const [isStep2Selected, setIsStep2Selected] = useState<boolean>(true);
   const [isStep3Selected, setIsStep3Selected] = useState<boolean>(false);
   const [isStep4Selected, setIsStep4Selected] = useState<boolean>(false);
+
+  const navigate = useNavigate();
+
   return (
     <div className="home-screen-new primary-font-regular">
       <div className="home-screen-new-header">
@@ -122,8 +137,16 @@ export const HomeScreenNew: React.FC<HomeScreenNewProps> = ({
                   </div>
                   <ZoButton
                     label={buttonName}
+                    disabled={isCompleted}
                     onClick={() => {
                       onClick(item);
+                      console.log(
+                        'redirect enum : ',
+                        startCase(item?.name),
+                        ' redirect enum value : ',
+                        RedirectChecklistRoutes[startCase(item?.name)]
+                      );
+                      navigate(RedirectChecklistRoutes[startCase(item?.name)]);
                     }}
                     style={{
                       background: isCompleted
