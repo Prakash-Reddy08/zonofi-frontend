@@ -10,6 +10,8 @@ import {
   ShareInviteResponse,
   ShareInviteRequest,
   CreateSellerRequest,
+  QueryBizUserResponse,
+  QueryBizUserRequest,
 } from './model';
 
 export const onboardingApi = Api.injectEndpoints({
@@ -73,6 +75,58 @@ export const onboardingApi = Api.injectEndpoints({
         };
       },
     }),
+    queryBizUser: builder.query<QueryBizUserResponse, QueryBizUserRequest>({
+      query(arg) {
+        return {
+          url: 'https://app.usertour.io/graphql',
+          method: 'POST',
+          body: {
+            query: `
+              query queryBizUser($first: Int, $last: Int, $after: String, $before: String, $query: BizQuery!, $orderBy: BizOrder!) {
+                queryBizUser(
+                  first: $first
+                  last: $last
+                  after: $after
+                  before: $before
+                  query: $query
+                  orderBy: $orderBy
+                ) {
+                  totalCount
+                  edges {
+                    cursor
+                    node {
+                      id
+                      createdAt
+                      externalId
+                      environmentId
+                      data
+                    }
+                  }
+                  pageInfo {
+                    startCursor
+                    endCursor
+                    hasNextPage
+                    hasPreviousPage
+                  }
+                }
+              }
+            `,
+            variables: {
+              first: arg.first || 10,
+              last: arg.last,
+              after: arg.after,
+              before: arg.before,
+              query: arg.query,
+              orderBy: arg.orderBy,
+            },
+          },
+          headers: {
+            'Content-Type': 'application/json',
+            Accept: '*/*',
+          },
+        };
+      },
+    }),
   }),
 });
 
@@ -83,4 +137,5 @@ export const {
   useAddErpDetailsMutation,
   useLazyGetShareInviteQuery,
   useCreateSellerMutation,
+  useLazyQueryBizUserQuery,
 } = onboardingApi;

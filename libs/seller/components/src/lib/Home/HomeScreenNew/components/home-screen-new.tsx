@@ -2,8 +2,34 @@ import { ZoButton } from '@zonofi/zo-components';
 import React, { useState } from 'react';
 import './home-screen-new.scss';
 import { SHARED_PNGS, SHARED_SVGS } from '@zonofi/shared';
+import { Socket } from 'socket.io-client';
+import startCase from 'lodash/startCase';
 
-export const HomeScreenNew: React.FC = () => {
+export interface HomeScreenNewProps {
+  onClick: (item: any) => void;
+  emitChecklistEvents: ({
+    socket,
+    sessionId,
+    checklistItem,
+    userID,
+    path,
+  }: {
+    socket: Socket;
+    sessionId: string;
+    checklistItem: any;
+    userID: string;
+    path: string;
+  }) => void;
+  checklistItem: any;
+  sessionId: any;
+}
+
+export const HomeScreenNew: React.FC<HomeScreenNewProps> = ({
+  onClick,
+  checklistItem,
+  sessionId,
+  emitChecklistEvents,
+}) => {
   const [isStep1Completed, setIsStep1Completed] = useState<boolean>(true);
   const [isStep2Completed, setIsStep2Completed] = useState<boolean>(false);
   const [isStep3Completed, setIsStep3Completed] = useState<boolean>(false);
@@ -48,7 +74,77 @@ export const HomeScreenNew: React.FC = () => {
           </div>
 
           <div className="home-screen-new-container-body-steps">
-            <div
+            {checklistItem?.data?.items?.map((item, idx) => {
+              const isCompleted = checklistItem?.events
+                ?.map((e) => e.data?.checklist_task_id)
+                .includes(item?.id);
+              const buttonName = checklistItem?.events?.find(
+                (event) => event?.data?.checklist_task_id === item?.id
+              )
+                ? 'Completed'
+                : item?.name?.split(' ')?.slice(0, 2)?.join(' ');
+
+              console.log(
+                'src name: ',
+                startCase(item?.name)?.split(' ')?.slice(0, 2)?.join('')
+              );
+              return (
+                <div
+                  className={`home-screen-new-container-body-steps-item ${
+                    isStep1Selected ? 'item-selected' : ''
+                  } ${isStep1Completed ? 'item-completed' : ''}`}
+                  key={item?.id}
+                >
+                  <span className="home-screen-new-container-body-steps-item-label">
+                    Step {idx + 1}
+                  </span>
+                  <div className="home-screen-new-container-body-steps-item-container">
+                    <img
+                      src={
+                        SHARED_PNGS[
+                          `${startCase(item?.name)
+                            ?.split(' ')
+                            ?.slice(0, 2)
+                            ?.join('')}`
+                        ]
+                      }
+                      alt=""
+                      className="home-screen-new-container-body-steps-item-container-image"
+                    />
+                    <div className="home-screen-new-container-body-steps-item-container-text">
+                      <span className="home-screen-new-container-body-steps-item-container-text-heading primary-font-semibold">
+                        {item?.name}
+                      </span>
+                      <span className="home-screen-new-container-body-steps-item-container-text-subheading">
+                        {item?.description}
+                      </span>
+                    </div>
+                  </div>
+                  <ZoButton
+                    label={buttonName}
+                    onClick={() => {
+                      onClick(item);
+                    }}
+                    style={{
+                      background: isCompleted
+                        ? '#2ABB7F'
+                        : 'linear-gradient(93.07deg, #32A7E8 6.97%, #8C3CFF 113.11%)',
+                    }}
+                    className={`home-screen-new-container-body-steps-item-button ${
+                      isStep1Selected ? 'button-selected' : ''
+                    } ${isCompleted ? 'button-completed' : ''}`}
+                    startIcon={
+                      <img
+                        src={SHARED_PNGS.CheckoutPng}
+                        width={20}
+                        height={20}
+                      />
+                    }
+                  />
+                </div>
+              );
+            })}
+            {/* <div
               className={`home-screen-new-container-body-steps-item ${
                 isStep1Selected ? 'item-selected' : ''
               } ${isStep1Completed ? 'item-completed' : ''}`}
@@ -179,7 +275,7 @@ export const HomeScreenNew: React.FC = () => {
                 } ${isStep4Completed ? 'button-completed' : ''}`}
                 label={'Publish'}
               />
-            </div>
+            </div> */}
           </div>
         </div>
       </div>

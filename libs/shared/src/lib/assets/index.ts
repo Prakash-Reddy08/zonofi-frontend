@@ -488,9 +488,9 @@ export const SHARED_PNGS = {
   InfoBlue3d,
   DiscountIconNew,
   FreeImage,
-  BuildCustomerList,
+  BuildCustomer: BuildCustomerList,
   ManageCatalogue,
-  Whatsapp,
+  SetupWABA: Whatsapp,
   PublishCampaign,
 };
 

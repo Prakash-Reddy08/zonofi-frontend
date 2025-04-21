@@ -16,9 +16,12 @@ import {
 } from '@zonofi/seller-rtk-store';
 import {
   CompanyHome,
+  HomeScreenNew,
   NotificationPermissionPopUp,
   ZonoDigitalHome,
 } from '@zonofi/seller-components';
+import usertour from 'usertour.js';
+import { userHome } from './useHome';
 
 declare global {
   interface Window {
@@ -28,7 +31,11 @@ declare global {
 }
 
 export const HomeLayout = () => {
+  const { handleUpdate, checklistItem, sessionId, emitChecklistEvents } =
+    userHome();
+
   const userType = useGetLoggedInUserType();
+  const USER_ID = useAppSelector(getUserId);
 
   const isAuthenticated = useAppSelector(getIsAuthenticated);
   const pushNotificationToken = useAppSelector(getPushNotificationToken);
@@ -83,9 +90,46 @@ export const HomeLayout = () => {
     }
   }, [selectedPrincipal]);
 
+  useEffect(() => {
+    if (process.env.NX_APP_ENV === 'QA' && USER_ID && USER_ID.length > 0) {
+      usertour.init(process.env.NX_USERTOUR_ENV_TOKEN_QA);
+      console.log('triggered');
+      console.log(
+        'USER_ID, NX_ENV, token : ',
+        USER_ID,
+        process.env.NX_APP_ENV,
+        process.env.NX_USERTOUR_ENV_TOKEN_QA
+      );
+      if (isAuthenticated) {
+        usertour.identify(USER_ID);
+      }
+    } else {
+      usertour.init(process.env.NX_USERTOUR_ENV_TOKEN_PROD);
+      console.log('triggered prod');
+      console.log(
+        'USER_ID, NX_ENV, token : ',
+        USER_ID,
+        process.env.NX_APP_ENV,
+        process.env.NX_USERTOUR_ENV_TOKEN_PROD
+      );
+      if (isAuthenticated) {
+        usertour.identify(USER_ID);
+      }
+    }
+  }, [USER_ID]);
+
   return (
     <Suspense fallback={<div>Loading...</div>}>
-      {userType === 'distributor' ? <ZonoDigitalHome /> : <CompanyHome />}
+      {userType === 'distributor' ? (
+        <ZonoDigitalHome />
+      ) : (
+        <HomeScreenNew
+          onClick={handleUpdate}
+          checklistItem={checklistItem}
+          sessionId={sessionId}
+          emitChecklistEvents={emitChecklistEvents}
+        />
+      )}
       <NotificationPermissionPopUp
         show={showRequestPopUp}
         onDeny={() => setShowRequestPopUp(false)}
