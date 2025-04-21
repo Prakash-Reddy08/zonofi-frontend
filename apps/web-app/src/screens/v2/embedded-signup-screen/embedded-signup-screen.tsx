@@ -56,6 +56,25 @@ export const EmbeddedSignupScreen: React.FC = () => {
       js.src = 'https://connect.facebook.net/en_US/sdk.js';
       fjs.parentNode.insertBefore(js, fjs);
     })(document, 'script', 'facebook-jssdk');
+
+    window.addEventListener('message', (event) => {
+      if (event.origin !== "https://www.facebook.com" && event.origin !== "https://web.facebook.com") return;
+      try {
+        const data = JSON.parse(event.data);
+        if (data.type === 'WA_EMBEDDED_SIGNUP') {
+          console.log('message event: ', data); // remove after testing
+          // your code goes here
+        }
+      } catch {
+        console.log('message event: ', event.data); // remove after testing
+        // your code goes here
+      }
+    });
+
+    return () => {
+      // Clean up the event listener on component unmount
+      window.removeEventListener('message', () => {});
+    };
   }, []);
 
   const launchWhatsAppSignup = () => {
@@ -74,7 +93,6 @@ export const EmbeddedSignupScreen: React.FC = () => {
               phone_number_id: '',
               waba_id: '',
             },
-            sellerWorkspaceId: '1234567890',
           });
           if (response.authResponse) {
 
