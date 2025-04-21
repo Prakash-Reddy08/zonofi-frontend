@@ -70,7 +70,7 @@ export const WithoutGstin: React.FC<WithoutGstinProps> = ({
         if (state?.name && state?.stateCode) {
           list.push({
             label: state?.name,
-            value: state?.stateCode,
+            value: state?.name,
           });
         }
       });
