@@ -141,6 +141,11 @@ export interface ConversationModalRef {
   onModifyTags: () => void;
 }
 
+
+export interface AssignSegmentsOrRoutesModalRef {
+  onShowSegmentsOrRoutesModal: () => void;
+}
+
 export interface ThreadScreenModalRef {
   onShowFeedsModal: () => void;
   onShowFilterModal: () => void;

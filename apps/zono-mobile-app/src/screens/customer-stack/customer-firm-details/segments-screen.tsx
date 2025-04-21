@@ -1,14 +1,11 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
-  ACTUAL_WIDTH,
+  AssignSegmentsOrRoutesModal,
   colors,
   CustomerStackNavProps,
-  EmptyStateView,
-  globalStyles,
   ScreenWrapper,
   SegmentsTagGroup,
   Strings,
-  SVGS,
   TopHeader,
 } from '@zonofi/zono-app';
 import { FlashList } from '@shopify/flash-list/src';
@@ -17,9 +14,11 @@ import {
   CustomerSegment,
   getCurrentChannel,
   getWorkspaceId,
+  MobileSiftScreen,
   useAppSelector,
   useLazySearchCustomerQuery,
 } from '@zonofi/seller-rtk-store';
+import BottomSheet, { BottomSheetModal } from '@gorhom/bottom-sheet';
 
 export type TagGroup = {
   title: string;
@@ -29,6 +28,9 @@ export type TagGroup = {
 export const SegmentsScreen: React.FC<
   CustomerStackNavProps<'SegmentsScreen'>
 > = ({ navigation, route }) => {
+  const [backdrop, setBackdrop] = useState(false);
+  const [title, setTitle] = useState<string>('')
+  const bottomSheetModalRef = React.useRef<BottomSheetModal>(null);
   const workspaceId = useAppSelector(getWorkspaceId);
   const channel = useAppSelector(getCurrentChannel);
   const { customerId, customerCode, channelName } = channel || {};
@@ -76,6 +78,24 @@ export const SegmentsScreen: React.FC<
     navigation.canGoBack() && navigation.goBack();
   };
 
+  useEffect(() => {
+    if (title && backdrop) {
+      bottomSheetModalRef.current?.present();
+    }
+  }, [title,backdrop]);
+  
+  const showBottomSheetModal = (clickedTitle: string) => {
+    setTitle(clickedTitle); // will trigger the useEffect
+    setBackdrop(true);
+  };
+  
+
+  const hideBottomSheetModal = () => {
+    setBackdrop(false);
+    bottomSheetModalRef.current?.close();
+    fetchData();
+  };
+
   return (
     <ScreenWrapper
       containerStyle={[{ backgroundColor: colors['lightTheme'].cloudedPearl }]}
@@ -90,8 +110,20 @@ export const SegmentsScreen: React.FC<
         keyExtractor={(item) => item.title}
         estimatedItemSize={20}
         renderItem={({ item }) => (
-          <SegmentsTagGroup title={item.title} data={item.data} />
+          <SegmentsTagGroup
+            title={item.title}
+            data={item.data}
+            showBottomSheetModal={showBottomSheetModal}
+          />
         )}
+      />
+      <AssignSegmentsOrRoutesModal
+        ref={bottomSheetModalRef}
+        backdrop={backdrop}
+        onBackDropClick={hideBottomSheetModal}
+        customerId={customerId || ''}
+        title={title}
+        addedChannelData = {tagGroupsRef.current}
       />
     </ScreenWrapper>
   );

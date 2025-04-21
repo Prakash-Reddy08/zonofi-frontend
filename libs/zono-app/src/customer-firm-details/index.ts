@@ -7,3 +7,5 @@ export * from './cfa-divisions-list-item';
 export * from './division-item-view';
 export * from './cfa-item-view'
 export * from './segments-tag-group'
+export * from './assign-segments-or-routes-modal'
+export * from './add-segments-tree-filter'

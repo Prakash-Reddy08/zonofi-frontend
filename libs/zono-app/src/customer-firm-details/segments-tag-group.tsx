@@ -1,15 +1,24 @@
-import { colors, globalStyles, SVGS } from '@zonofi/zono-app';
-import { View, Text } from 'react-native';
-import { CustomerSegment, useGetLoggedInUserType } from '@zonofi/seller-rtk-store';
+import { TouchableOpacity, View } from 'react-native';
+import { colors, globalStyles } from '../styles';
+import {
+  CustomerSegment,
+  useGetLoggedInUserType,
+} from '@zonofi/seller-rtk-store';
+import { SVGS } from '../assets';
+import { Text } from '../common';
 
 type TagGroupCardProps = {
-  title: String;
-  data: CustomerSegment[]
+  title: string;
+  data: CustomerSegment[];
+  showBottomSheetModal: (clickedTitle: string) => void;
 };
 
-
-export const SegmentsTagGroup: React.FC<TagGroupCardProps> = ({ title, data }) => {
-  const LoggedInUserType = useGetLoggedInUserType()
+export const SegmentsTagGroup: React.FC<TagGroupCardProps> = ({
+  title,
+  data,
+  showBottomSheetModal
+}) => {
+  const LoggedInUserType = useGetLoggedInUserType();
   return (
     <View
       style={[
@@ -42,10 +51,11 @@ export const SegmentsTagGroup: React.FC<TagGroupCardProps> = ({ title, data }) =
         >
           {title}
         </Text>
-        
-        {LoggedInUserType !== 'sales' && (
-        <SVGS.Add />
-        ) }
+        {LoggedInUserType !== 'sales' && 
+        <TouchableOpacity onPress={()=>{showBottomSheetModal(title)}}>
+          <SVGS.Add />
+        </TouchableOpacity>
+        }
       </View>
       <View
         style={[globalStyles.flexRow, globalStyles.flexWrap, globalStyles.gap8]}

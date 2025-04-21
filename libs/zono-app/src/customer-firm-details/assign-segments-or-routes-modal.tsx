@@ -1,0 +1,282 @@
+import { StyleSheet, View } from 'react-native';
+import { forwardRef, Ref, useEffect, useMemo, useRef, useState } from 'react';
+import { BottomSheetModalWrapper } from '../common';
+import { BottomSheetModal, BottomSheetView } from '@gorhom/bottom-sheet';
+import { colors, globalStyles } from '../styles';
+import { ACTUAL_WIDTH, Strings } from '../constants';
+import { AssignSegmentsModalHeader } from './assign-segments-modal-header';
+import {
+  CustomerSegment,
+  Folder,
+  getUserData,
+  getWorkspaceId,
+  useAddChannelMemberMutation,
+  useAppSelector,
+  useLazyGetChannelsQuery,
+} from '@zonofi/seller-rtk-store';
+import { AddSegmentsTreeFilter } from './add-segments-tree-filter';
+
+export type TagGroup = {
+  title: string;
+  data: CustomerSegment[];
+};
+
+interface AssignSegmentsOrRoutesModalProps {
+  backdrop: Boolean;
+  onBackDropClick: () => void;
+  customerId: string;
+  title: string;
+  addedChannelData : TagGroup[]
+}
+
+export const AssignSegmentsOrRoutesModal = forwardRef(
+  (props: AssignSegmentsOrRoutesModalProps, ref: Ref<BottomSheetModal>) => {
+    const { backdrop, onBackDropClick, customerId } = props;
+    const {inviteId, id} = useAppSelector(getUserData);
+    const workspaceId = useAppSelector(getWorkspaceId);
+    const snapPoints = useMemo(() => ['90%'], []);
+    const [routes, setRoutes] = useState<any>();
+    const [customerSegments, setCustomerSegments] = useState<any>();
+    const [selectedChannelIds, setSelectedChannelIds] = useState<string []>([]);
+    const [getChannelsAPI, getChannelsAPIResponse] = useLazyGetChannelsQuery();
+    const [addChannelMembers] = useAddChannelMemberMutation();
+    const [searchText, setSearchText] = useState<string>('')
+    const isClearRef = useRef(false);
+
+
+     useEffect(() => {
+      setSelectedChannelIds(
+        props.addedChannelData
+          .filter(section => section.title === props.title)  
+          .flatMap(section => section.data.map(item => item.id))  
+      );
+        if (getChannelsAPIResponse.isSuccess && getChannelsAPIResponse.data) {
+          const routesFolder = getChannelsAPIResponse.data.folders.find(
+            (f) => f.name === 'routes'
+          );
+          const customerSegmentFolder = getChannelsAPIResponse.data.folders.find(
+            (f) => f.name === 'customer_segment'
+          );
+          if (routesFolder) {
+            setRoutes(routesFolder);
+          }
+          if (customerSegmentFolder) {
+            setCustomerSegments(customerSegmentFolder);
+          }
+        }
+      }, [getChannelsAPIResponse]);
+
+    useEffect(() => {
+      getChannelsAPI({
+        inviteId,
+        workspaceId,
+        sellerWorkspaceId: workspaceId,
+      });
+    }, [props.title]);
+
+    const filterFolderByName = (
+      folder: Folder,
+      searchString: string
+    ): Folder | undefined => {
+      const filteredChannels =
+        folder.channels?.filter((channel) =>
+          channel.channelName.toLowerCase().includes(searchString.toLowerCase())
+        ) || [];
+  
+      const filteredSubFolders =
+        folder.subFolders
+          ?.map((subFolder) => filterFolderByName(subFolder, searchString))
+          .filter((subFolder): subFolder is Folder => subFolder !== undefined) ||
+        [];
+  
+      if (
+        folder.name.toLowerCase().includes(searchString.toLowerCase()) ||
+        filteredChannels.length > 0 ||
+        filteredSubFolders.length > 0
+      ) {
+        return {
+          ...folder,
+          channels: filteredChannels,
+          subFolders: filteredSubFolders,
+        };
+      }
+  
+      return undefined;
+    };
+    
+    useEffect(() => {
+      if (isClearRef.current) {
+        isClearRef.current = false;
+    
+        const routesFolder = getChannelsAPIResponse.data?.folders.find(
+          (f) => f.name === 'routes'
+        );
+        const customerSegmentFolder = getChannelsAPIResponse.data?.folders.find(
+          (f) => f.name === 'customer_segment'
+        );
+        if (!searchText) {
+          if (routesFolder) {
+            setRoutes(routesFolder);
+          }
+          if (customerSegmentFolder) {
+            setCustomerSegments(customerSegmentFolder);
+          }
+        } else {
+          if (routesFolder) {
+            const filteredRoutes = filterFolderByName(routesFolder, searchText);
+            setRoutes(filteredRoutes);
+          }
+          if (customerSegmentFolder) {
+            const filteredSegments = filterFolderByName(
+              customerSegmentFolder,
+              searchText
+            );
+            setCustomerSegments(filteredSegments);
+          }
+        }
+        return;
+      }
+    
+      const timeout = setTimeout(() => {
+        const routesFolder = getChannelsAPIResponse.data?.folders.find(
+          (f) => f.name === 'routes'
+        );
+        const customerSegmentFolder = getChannelsAPIResponse.data?.folders.find(
+          (f) => f.name === 'customer_segment'
+        );
+        if (!searchText) {
+          if (routesFolder) {
+            setRoutes(routesFolder);
+          }
+          if (customerSegmentFolder) {
+            setCustomerSegments(customerSegmentFolder);
+          }
+        } else {
+          if (routesFolder) {
+            const filteredRoutes = filterFolderByName(routesFolder, searchText);
+            setRoutes(filteredRoutes);
+          }
+          if (customerSegmentFolder) {
+            const filteredSegments = filterFolderByName(
+              customerSegmentFolder,
+              searchText
+            );
+            setCustomerSegments(filteredSegments);
+          }
+        }
+      }, 300);
+    
+      return () => clearTimeout(timeout);
+    }, [searchText]);
+    
+    const onSearchTextChange = (text: string, isClear: boolean = false) => {
+      if (isClear) {
+        isClearRef.current = true;
+      }
+      setSearchText(text);
+    };
+    
+
+    const addMembersAndCustomersToChannel = async (
+    ) => {
+      await Promise.all(
+        selectedChannelIds.map((id) => {
+          return addChannelMembers({
+            channelId: id,
+            workspaceId,
+            inviteId,
+            customerIds: [customerId],
+            sellerWorkspaceId: workspaceId,
+            members: [],
+            userId: id,
+          });
+        })
+      ).then(() => {
+        onBackDropClick()
+      })
+    };
+
+
+    return (
+      <BottomSheetModalWrapper
+        ref={ref}
+        index={0}
+        snapPoints={snapPoints}
+        enableOverDrag={false}
+        enableContentPanningGesture={false}
+        onBackdropPress={onBackDropClick}
+        enablePanDownToClose={false}
+        onBackAction={onBackDropClick}
+        handleIndicatorStyle={[
+          globalStyles.mB12,
+          {
+            backgroundColor: colors['lightTheme'].cloudedPearl,
+            width: ACTUAL_WIDTH * 0.28,
+          },
+        ]}
+      >
+        <BottomSheetView
+          style={[
+            globalStyles.flex1,
+            { backgroundColor: colors['lightTheme'].cloudedPearl },
+          ]}
+        >
+          <AssignSegmentsModalHeader
+            isContainerFlex={false}
+            onClose={onBackDropClick}
+            headerText={
+              props.title === 'Routes'
+                ? Strings.ASSIGN_ROUTES
+                : Strings.ASSIGN_SEGMENTS
+            }
+            headerStyle={{ minWidth: ACTUAL_WIDTH * 0.4 }}
+            containerStyle={[
+              {
+                borderBottomWidth: 0,
+                paddingBottom: 0,
+              },
+            ]}
+            isRightBtn={true}
+            rightBtnText={Strings.ASSIGN}
+            subHeaderText = {
+             `${selectedChannelIds.length} selected`
+            }
+            onSearchTextChange={onSearchTextChange}
+            searchText={searchText}
+            onPressRightBtn={addMembersAndCustomersToChannel}
+          />
+          <View
+            style={[
+              globalStyles.flex1,
+              globalStyles.mT16,
+              globalStyles.mH16,
+              {
+                flexGrow: 1,
+                backgroundColor: colors['lightTheme'].white,
+                borderTopLeftRadius: 12,
+                borderTopRightRadius: 12,
+              },
+            ]}
+          >
+            <AddSegmentsTreeFilter
+              folders={props.title === 'Routes'  ? routes?.subFolders || []: customerSegments?.subFolders || []}
+              channels={props.title === 'Routes' ? routes?.channels : customerSegments?.channels}
+              selectedChannelIds={selectedChannelIds || []}
+              toggleChecked={(id, value) => {
+                setSelectedChannelIds((prevSelected) => {
+                  if (value) {
+                    return [...prevSelected, id]; // Add to selection
+                  } else {
+                    return prevSelected.filter((channelId) => channelId !== id); // Remove from selection
+                  }
+                });
+              }}
+            />
+          </View>
+        </BottomSheetView>
+      </BottomSheetModalWrapper>
+    );
+  }
+);
+
+const styles = StyleSheet.create({});
