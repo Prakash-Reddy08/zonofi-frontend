@@ -229,8 +229,7 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
                       : 'Publish Now',
                   onClick: () => {
                     if (
-                      currentStep === 'Details' ||
-                      currentStep === 'Products'
+                      currentStep === 'Details'
                     ) {
                       onClickPublish(false);
                       onButtonClick();

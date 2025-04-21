@@ -27,6 +27,7 @@ import {
 import { ImageUploadModalContent } from './views';
 import { Templates } from './views/templates';
 import { CampaignCustomerUploadDrawer } from './views/campaign-customers-upload-drawer';
+import { CampaignProductUploadDrawer } from './views/campaign-products-upload-drawer';
 
 interface CreateCampaignProps {
   onClose: () => void;
@@ -51,6 +52,7 @@ export interface CampaignDataProps {
   selectedCampaignId?: string;
   customersIds?: string[];
   draftCustomerIds?: string[];
+  draftProductIds?: number[];
   uri?: string;
   imageUri?: string;
   fileError?: boolean;
@@ -69,6 +71,7 @@ export interface CampaignDataProps {
   startTime?: any;
   endTime?: any;
   totalCustomers?: number;
+  totalProducts?: number;
   buttons?: string[];
   headerDetails?: {
     campaignHeaderFormat: string;
@@ -130,8 +133,10 @@ export const CreateCampaign: React.FC<CreateCampaignProps> = ({
     setOpenCustomerUploadDrawer,
     openCustomersDrawer,
     setOpenCustomersDrawer,
-    setParsedCustomerData,
-    parsedCustomerData,
+    openProductsDrawer,
+    setOpenProductsDrawer,
+    openProductUploadDrawer,
+    setOpenProductUploadDrawer,
   } = useCreateCampaign({
     onClose,
     actionType,
@@ -142,7 +147,6 @@ export const CreateCampaign: React.FC<CreateCampaignProps> = ({
     customerRefresh,
     productRefresh,
   });
-
 
   return (
     <>
@@ -197,8 +201,7 @@ export const CreateCampaign: React.FC<CreateCampaignProps> = ({
           />
         ) : (
           <>
-            <div className='create-campaign-main-conatiner'>
-             
+            <div className="create-campaign-main-conatiner">
               <Campaign
                 currentStep={currentStep ?? ''}
                 campaignData={campaignData}
@@ -217,6 +220,10 @@ export const CreateCampaign: React.FC<CreateCampaignProps> = ({
                 setOpenCustomerUploadDrawer={setOpenCustomerUploadDrawer}
                 setOpenCustomersDrawer={setOpenCustomersDrawer}
                 openCustomersDrawer={openCustomersDrawer}
+                openProductsDrawer={openProductsDrawer}
+                setOpenProductsDrawer={setOpenProductsDrawer}
+                openProductUploadDrawer={openProductUploadDrawer}
+                setOpenProductUploadDrawer={setOpenProductUploadDrawer}
                 addCustomerSuccess={() => {
                   setRecentAddedCustomerIds &&
                     setRecentAddedCustomerIds(campaignData?.customersIds ?? []);
@@ -404,7 +411,15 @@ export const CreateCampaign: React.FC<CreateCampaignProps> = ({
         }}
         campaignData={campaignData}
         setActionType={setActionType}
-        parsedCustomerData={parsedCustomerData}
+      />
+
+      <CampaignProductUploadDrawer
+        open={openProductUploadDrawer}
+        onClose={() => {
+          setOpenProductUploadDrawer(false);
+        }}
+        campaignData={campaignData}
+        setActionType={setActionType}
       />
     </>
   );
