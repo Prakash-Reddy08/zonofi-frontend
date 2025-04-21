@@ -47,9 +47,9 @@ export const FilterSideView: React.FC<FilterSideViewProps> = ({
 
   const allFilters = useMemo(() => {
     const filters = [
+      ...Object.keys(treeFilter),
       ...Object.keys(listFilter),
       ...Object.keys(sectionFilter),
-      ...Object.keys(treeFilter),
     ] as FilterSelectionItemOptions[];
     if (hasDateRangeFilter) {
       filters.push('Date Range');

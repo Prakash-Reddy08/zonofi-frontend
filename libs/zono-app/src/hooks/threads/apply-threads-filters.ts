@@ -24,7 +24,7 @@ import {
   useGetThreadsListMutation,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
-import { isEqual } from 'lodash';
+import { camelCase, isEqual } from 'lodash';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { getSelectedFilterIds, hasAppliedFilters } from '../../smart-filter';
 import { ThreadsScreenTabs } from '../../types';
@@ -222,6 +222,21 @@ const buildPayloadForCustomerThread = (
   const statusFilters =
     appliedFilters?.sectionFilter?.[SectionFilterKeys.Status] || [];
 
+  const otherFilters =
+    appliedFilters?.sectionFilter?.[SectionFilterKeys.Other] || [];
+
+  const typeFilter = otherFilters
+    .filter((x) => camelCase(x.section) === 'type')
+    .map((item) => item.id);
+
+  const customerStatusFilter = otherFilters
+    .filter((x) => camelCase(x.section) === 'customerStatus')
+    .map((item) => item.id);
+
+  const whatsappFilter = otherFilters
+    .filter((x) => camelCase(x.section) === 'whatsapp')
+    .map((item) => item.id);
+
   return {
     filter: {
       channelType: 'C',
@@ -232,6 +247,9 @@ const buildPayloadForCustomerThread = (
       customerSegment: segmentsIds,
       customers: [],
       status: getCustomerStatusFilters(statusFilters),
+      customerStatus: customerStatusFilter,
+      type: typeFilter,
+      whatsapp: whatsappFilter,
     },
   };
 };
