@@ -631,11 +631,11 @@ export interface UpdateMessageBotSettingRequest {
     sellerWorkspaceId: string;
   };
   body: {
-    settings: {
-      whatsApp: {
-        isEnabled: boolean;
-        sessionExpiryTimeout: number;
-        startCondition: {
+    settings?: {
+      whatsApp?: {
+        isEnabled?: boolean;
+        sessionExpiryTimeout?: number;
+        startCondition?: {
           logicalOperator: string;
           comparisons: {
             comparisonOperator: string;
@@ -643,30 +643,42 @@ export interface UpdateMessageBotSettingRequest {
           }[];
         };
       };
-      general: {
+      general?: {
         theme: string;
         defaultLanguage: string;
       };
     };
-    additionalSettings: {
-      waConfigId: string;
-      type: string;
-      settings: {
-        welcomeMessage: {
-          en: string;
-          hi: string;
+    additionalSettings?: {
+      waConfigId?: string;
+      type?: string;
+      settings?: {
+        welcomeMessage?: {
+          en?: string;
+          hi?: string;
         };
-        menuOptions: {
+        menuOptions?: {
           title: {
-            en: string;
-            hi: string;
+            en?: string;
+            hi?: string;
           };
           description: {
-            en: string;
-            hi: string;
+            en?: string;
+            hi?: string;
           };
         }[];
       };
     }[];
+  };
+}
+
+export interface BotSettingsOptionInfo {
+  id: string;
+  title: {
+    en: string;
+    hi: string;
+  };
+  description: {
+    en: string;
+    hi: string;
   };
 }
