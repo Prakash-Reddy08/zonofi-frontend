@@ -5,7 +5,7 @@ import {
   ZoInputTextArea,
   ZoSelect,
 } from '@zonofi/zo-components';
-import { ReviewAcceptFormData } from '../interface';
+import { InputType, ReviewAcceptFormData } from '../interface';
 import { PaymentSummary } from './payment-summary';
 import { getFormattedAmount } from '@zonofi/common';
 import {
@@ -38,20 +38,36 @@ export const PaymentDetails: React.FC<PaymentDetailsProps> = ({
   const rows: JSX.Element[] = [];
 
   for (let i = 0; i < fields.length; i += 2) {
+    if (!fields[i]) continue;
     rows.push(
       <div className="payment-details-body-section" key={i}>
         <ZoInputText
           name={fields[i].fieldName}
           title={fields[i].fieldName}
-          value={formData?.paymentMode}
+          //@ts-ignore
+          value={formData?.[fields[i].fieldKey]}
           inputFieldProps={{
             name: fields[i].fieldName,
             //@ts-ignore
             value: formData?.[fields[i].fieldKey],
-            onChange: (e) =>
-              fields[i].fieldKey === 'bankAccountNumber' &&
-              e.target.value.length < 15 &&
-              onUpdateValue(fields[i].fieldKey, e.target.value),
+            onChange: (e) => {
+              let value = e.target.value;
+              if (fields[i].inputType === InputType.ALPHABETIC) {
+                value = value.replace(/[^/a-zA-Z\s]/g, '');
+              } else if (fields[i].inputType === InputType.ALPHANUMERIC) {
+                value = value.replace(/[^a-zA-Z0-9\s]/g, '');
+              } else if (fields[i].inputType === InputType.NUMERIC) {
+                value = value.replace(/[^0-9\s]/g, '');
+              }
+              if (!fields[i].minNoOfChar) {
+                onUpdateValue(fields[i].fieldKey, value);
+              } else if (
+                fields[i].minNoOfChar &&
+                value.length <= fields[i].minNoOfChar
+              ) {
+                onUpdateValue(fields[i].fieldKey, value);
+              }
+            },
             type: 'text',
           }}
           placeholder="Enter"
@@ -70,10 +86,24 @@ export const PaymentDetails: React.FC<PaymentDetailsProps> = ({
               name: fields[i + 1].fieldName,
               //@ts-ignore
               value: formData?.[fields[i + 1].fieldKey],
-              onChange: (e) =>
-                fields[i + 1].fieldKey === 'bankAccountNumber' &&
-                e.target.value.length < 15 &&
-                onUpdateValue(fields[i + 1].fieldKey, e.target.value),
+              onChange: (e) => {
+                let value = e.target.value;
+                if (fields[i + 1].inputType === InputType.ALPHABETIC) {
+                  value = value.replace(/[^/a-zA-Z\s]/g, '');
+                } else if (fields[i + 1].inputType === InputType.ALPHANUMERIC) {
+                  value = value.replace(/[^a-zA-Z0-9\s]/g, '');
+                } else if (fields[i + 1].inputType === InputType.NUMERIC) {
+                  value = value.replace(/[^0-9\s]/g, '');
+                }
+                if (!fields[i + 1].minNoOfChar) {
+                  onUpdateValue(fields[i + 1].fieldKey, value);
+                } else if (
+                  fields[i + 1].minNoOfChar &&
+                  value.length <= fields[i + 1].minNoOfChar
+                ) {
+                  onUpdateValue(fields[i + 1].fieldKey, value);
+                }
+              },
               type: 'text',
             }}
             placeholder="Enter"

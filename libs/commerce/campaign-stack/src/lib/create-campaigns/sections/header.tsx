@@ -229,8 +229,7 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
                       : 'Publish Now',
                   onClick: () => {
                     if (
-                      currentStep === 'Details' ||
-                      currentStep === 'Products'
+                      currentStep === 'Details'
                     ) {
                       onClickPublish(false);
                       onButtonClick();
@@ -264,10 +263,8 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
                     backgroundColor: '#32A7E8',
                     borderRadius: '4px',
                     font: 'semibold',
-                    styles: { padding: '0px 8px' },
                   }}
                   buttonStyles={{
-                    height: 55,
                     ...globalStyles.mL16,
                   }}
                 />

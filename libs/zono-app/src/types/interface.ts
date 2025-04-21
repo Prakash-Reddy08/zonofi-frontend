@@ -382,6 +382,7 @@ export interface PaymentFieldState {
   prefix?: string;
   keyboardType?: InputKeyboardType;
   value?: string;
+  required?: boolean;
 }
 
 export interface PaymentDataState {

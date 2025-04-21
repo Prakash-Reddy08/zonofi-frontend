@@ -34,10 +34,10 @@ import _ from 'lodash';
 interface CustomersListProps {
   campaignData: CampaignDataProps;
   onChange: (key: string, val: any) => void;
-  setOpenCustomerUploadDrawer: React.Dispatch<React.SetStateAction<boolean>>;
+  setOpenCustomersDrawer: React.Dispatch<React.SetStateAction<boolean>>;
   openCustomersDrawer: boolean;
   openCustomerUploadDrawer: boolean;
-  setOpenCustomersDrawer: React.Dispatch<React.SetStateAction<boolean>>;
+  setOpenCustomerUploadDrawer: React.Dispatch<React.SetStateAction<boolean>>;
   addCustomerSuccess: () => void;
 }
 
@@ -189,8 +189,9 @@ export const CustomersList: React.FC<CustomersListProps> = ({
         }}
         extraJSXElements={[
           <CreateCampaignDropdown
-            setOpenCustomerUploadDrawer={setOpenCustomerUploadDrawer}
+            setOpenUploadDrawer={setOpenCustomerUploadDrawer}
             selectAndSearchClick={setOpenCustomersDrawer}
+            type={'Customer'}
           />,
         ]}
       />

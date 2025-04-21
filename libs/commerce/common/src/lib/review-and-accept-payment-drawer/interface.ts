@@ -7,3 +7,10 @@ export interface SelectedInvoices extends Invoice {
   remainingAmount: number;
   adjustedAmount: number;
 }
+
+export enum InputType {
+  ALPHABETIC = 'alphabetic',
+  ALPHANUMERIC = 'alphanumeric',
+  NUMERIC = 'numeric',
+  ALPHANUMERIC_SPECIAL = 'alphanumeric_special',
+}

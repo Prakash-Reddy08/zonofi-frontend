@@ -2,20 +2,29 @@
   flex: 1;
   display: flex;
   flex-direction: column;
+  &-main-conatiner {
+    display: flex;
+    flex-direction: column;
+   
+    flex: 1;
+  }
   &-campaign-page {
     display: flex;
     flex: 1;
+    flex-direction: column;
+   
     padding: 16px 40px;
-    padding-right: 0px;
     overflow: scroll;
+    &-product {
+      display: flex;
+    }
   }
   &-title {
     font-family: 'Segoe-UI-semiBold';
     font-size: 20px;
     line-height: 28px;
     color: #000000;
-    padding-left: 40px;
-    margin-top: 16px;
+    margin-bottom: 16px;
   }
 
   &-header {
@@ -219,8 +228,8 @@
 .campaign-template {
   display: flex;
   flex-direction: column;
-  // align-items: center;
-  padding: 16px 40px 12px 40px;
+  align-items: center;
+  margin-top: 16px;
   flex: 1;
   // background-color: #fff;
   .campaign-template-header {
@@ -510,6 +519,7 @@
   align-items: center;
   gap: 12px;
   margin-top: 4px;
+  cursor: pointer;
 }
 .select-customers-container:hover {
   background-color: #ebf6fd;

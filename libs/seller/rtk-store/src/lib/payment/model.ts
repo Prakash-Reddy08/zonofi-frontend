@@ -1449,8 +1449,8 @@ export interface CreatePaymentTransactionRequest {
   sellerWorkspaceId: string;
   buyerWorkspaceId?: string;
   inviteId: string;
-  paymentDate?: string;
-  amountPaid?: number;
+  paymentDate: string;
+  amountPaid: number;
   allocatedAmount?: number;
   currencyCode?: string;
   paymentType?: string;

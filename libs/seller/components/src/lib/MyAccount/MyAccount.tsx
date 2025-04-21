@@ -393,6 +393,7 @@ export const MyAccount: React.FC = () => {
     openCompanyEdit,
     openContactEdit,
     openOtherDetailsEdit,
+    getCreditAndBillilngAPIResponse,
   } = useMyAccount();
   return (
     <div className="myAccountSection">
@@ -515,7 +516,9 @@ export const MyAccount: React.FC = () => {
           {/* {renderButton()} */}
         </div>
         <div className="myPlanCredit_sec">
-          <MyPlanCreditsData />
+          <MyPlanCreditsData
+            getCreditAndBillilngAPIResponse={getCreditAndBillilngAPIResponse}
+          />
         </div>
       </div>
       {modalState.isOpen &&

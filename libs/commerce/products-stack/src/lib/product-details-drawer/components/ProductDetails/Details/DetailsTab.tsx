@@ -82,8 +82,8 @@ const DetailsTab: React.FC<DetailsTabProps> = ({
             return (
               <div className="details-tab-item">
                 <div className="details-tab-item-header">
-                  <span className="details-tab-item-header primary-font-semibold">
-                    {`Scheme(s)`}
+                  <span className="details-tab-item-header-heading primary-font-semibold">
+                    {`Active Scheme(s)`}
                   </span>
                 </div>
                 <div className="details-tab-item-scheme-container scheme-open">
