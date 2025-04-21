@@ -133,9 +133,9 @@ export const usePaymentDetailsButton = ({
     const botMsgData: PaymentActionMessage = {
       type: 'reject',
       intent: 'payment',
-      conversation: { id: customerId || '' },
+      conversation: { id: customerId },
       channelId: channelId || '',
-      inviteId: customerId || '',
+      inviteId: customerId,
       workspaceId,
       text: 'Reject Payment',
       paymentId: String(paymentId),
