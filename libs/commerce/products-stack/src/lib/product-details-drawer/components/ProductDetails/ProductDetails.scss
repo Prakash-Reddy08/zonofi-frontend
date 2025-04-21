@@ -21,8 +21,9 @@
     &-right {
       display: flex;
       gap: 4px;
+      align-items: center;
 
-      img {
+      .icon-button {
         width: 20px;
         height: 20px;
         padding: 8px;

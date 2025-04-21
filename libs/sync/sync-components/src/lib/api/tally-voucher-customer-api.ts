@@ -1,4 +1,5 @@
 import {
+  getTallyVoucherCustomer,
   getTallyVoucherCustomerWithDateRange,
   getTallyVoucherCustomersWithAlterId,
 } from '../helpers/tally-voucher-customer-payload';
@@ -36,17 +37,15 @@ export const TallyVoucherCustomersAPI = async ({
   groupNames = await extractGroupNames(voucherCustomerGroupsResponse);
   console.log(
     'Request Payload VoucherCustomers(Ledger): ',
-    getTallyVoucherCustomerWithDateRange(newFromDate, toDate)
+    getTallyVoucherCustomer(newFromDate,VOUCHERS_CUSTOMERS_ALTERID)
   );
 
   //@ts-ignore
   VoucherCustomersResponse = await window.electron.getTallyVoucherCustomers({
     hostname,
-    xmlReqData: getTallyVoucherCustomerWithDateRange(newFromDate, toDate),
+    xmlReqData: getTallyVoucherCustomer(newFromDate, VOUCHERS_CUSTOMERS_ALTERID),
     workspaceId,
   });
-
-  // console.log('VoucherCustomersResponse: ', VoucherCustomersResponse);
 
   return {
     voucherCustomerGroupsResponse,

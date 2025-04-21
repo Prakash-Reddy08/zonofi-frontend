@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import './pricelist.scss';
 import {
   getSelectedErpType,
+  getSettingsPreference,
   getUserData,
   getWorkspaceId,
   ListErpUploadsStatus,
@@ -9,8 +10,6 @@ import {
   useLazyGetUploadBatchUploadQuery,
   useListErpUploadsMutation,
 } from '@zonofi/sync-store';
-import Popup from 'reactjs-popup';
-import Pagination from '../pagination/pagination';
 import { getStatusTag } from '../status-tag/status-tag';
 
 interface PriceList {
@@ -60,8 +59,8 @@ export const usePricelist = () => {
   >('all');
   const [currentPage, setCurrentPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
-  const [products, setProducts] = useState([]);
-
+  const config = useAppSelector(getSettingsPreference);
+  
   useEffect(() => {
     const updateOnlineStatus = () => {
       setIsOnline(navigator.onLine);
@@ -167,56 +166,6 @@ export const usePricelist = () => {
     fetchLedgerDetails();
   }, [currentPage]);
 
-  // useEffect(() => {
-  //   const fetchLedgerDetails = () => {
-  //     setLoading(true);
-
-  //     const params: any = {
-  //       pageNo: currentPage,
-  //       pageSize: 10,
-  //       entity: 'PRICE_LIST',
-  //       erpSystemCode,
-  //       sellerWorkspaceId,
-  //     };
-
-  //     const response = await getUploadBatchDetails({ params });
-
-  //     const pricelists: PriceList[] =
-  //       response?.data?.records?.flatMap((item: any) => {
-  //         const priceListItems = item?.priceListItems ? JSON.parse(item.priceListItems) : [];
-  //         const customerDetails = item?.customers || [];
-
-  //         return priceListItems.flatMap((priceItem: any) =>
-  //           customerDetails.map((customer: any) => ({
-  //             priceListName: item?.name || '-',
-  //             code: item?.code || '-',
-  //             sku: priceItem?.skuCode || '-',
-  //             productTitle: priceItem?.productName || '-',
-  //             price: priceItem?.pts || '-',
-  //             priceWithMargin: priceItem?.ptr || '-',
-  //             mappingStatus: item?.mapping_status || '-',
-  //             status: item?.upload_status || '-',
-  //             customerName: customer?.customerName || '-',
-  //           }))
-  //         );
-  //       }) || [];
-
-  //     console.log(pricelists);
-  //     setpriceListRecords(pricelists);
-
-  //       })
-  //       .catch((error) => {
-  //         console.error('Error fetching batch details:', error);
-  //         setpriceListRecords([]);
-  //       })
-  //       .finally(() => {
-  //         setLoading(false);
-  //       });
-  //   };
-
-  //   fetchLedgerDetails();
-  // }, []);
-
   const listLedgerCall = () => {
     listErpHistoryAPI({
       workspaceId,
@@ -230,8 +179,8 @@ export const usePricelist = () => {
       .then((response: any) => {
         const options =
           response?.records?.map((record: any) => ({
-            id: record.id,
-            createdAt: record.createdAt,
+            id: record?.id,
+            fileName: record?.fileName
           })) || [];
         setDropdownOptions(options);
       })
@@ -315,5 +264,6 @@ export const usePricelist = () => {
     setCustomersListDrawer,
     getStatusTag,
     customersListDrawer,
+    config
   };
 };

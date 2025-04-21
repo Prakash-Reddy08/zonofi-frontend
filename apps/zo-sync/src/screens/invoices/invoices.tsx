@@ -6,6 +6,7 @@ import Popup from 'reactjs-popup';
 import Pagination from '../pagination/pagination';
 import {
   getSelectedErpType,
+  getSettingsPreference,
   getUserData,
   getWorkspaceId,
   ListErpUploadsStatus,
@@ -46,7 +47,7 @@ export const Invoices: React.FC = () => {
   const [isOnline, setIsOnline] = useState(navigator.onLine);
   const erpSystemCode = useAppSelector(getSelectedErpType);
   const [erpColumnMapping] = useGetErpColumnMappingMutation();
-
+  const config = useAppSelector(getSettingsPreference);
   const [isInvoiceMapped, setIsInvoiceMapped] = useState(false);
   const [isPriceListMapped, setIsPriceListMapped] = useState(false);
   const [isAllMapped, setIsAllMapped] = useState(false);
@@ -251,8 +252,8 @@ export const Invoices: React.FC = () => {
       .then((response: any) => {
         const options =
           response?.records?.map((record: any) => ({
-            id: record.id,
-            createdAt: record.createdAt,
+            id: record?.id,
+            fileName: record?.fileName,
           })) || [];
         setDropdownOptions(options);
       })
@@ -421,96 +422,96 @@ export const Invoices: React.FC = () => {
           <div className="left">
             <p>{filteredInvoiceRecords.length} Invoices Found</p>
           </div>
-          <div className="filter">
-            <Popup
-              ref={popupRef}
-              trigger={
-                <div className="icons">
-                  <img
-                    width={50}
-                    height={30}
-                    src={ZO_SVGS.FilterNew}
-                    alt="Filter Icon"
-                  />
-                </div>
-              }
-              position="bottom right"
-              closeOnDocumentClick
-              on="click"
-              arrow={false}
-              contentStyle={{
-                borderRadius: '10px',
-                padding: '15px',
-                width: '250px',
-                boxShadow: '0px 4px 8px rgba(0, 0, 0, 0.2)',
-              }}
-            >
-              <div className="popupfilter">
-                <div className="popup-header">
-                  <span className="filter-title">FILTERS</span>
-                  <span className="clear-filters" onClick={clearFilter}>
-                    Clear Filter
-                  </span>
-                </div>
+          <div className="invoice-head-right-section">
+            <div className="filter">
+              <Popup
+                ref={popupRef}
+                trigger={
+                  <div className="icons">
+                    <img
+                      width={50}
+                      height={30}
+                      src={ZO_SVGS.FilterNew}
+                      alt="Filter Icon"
+                    />
+                  </div>
+                }
+                position="bottom right"
+                closeOnDocumentClick
+                on="click"
+                arrow={false}
+                contentStyle={{
+                  borderRadius: '10px',
+                  padding: '15px',
+                  width: '250px',
+                  boxShadow: '0px 4px 8px rgba(0, 0, 0, 0.2)',
+                }}
+              >
+                <div className="popupfilter">
+                  <div className="popup-header">
+                    <span className="filter-title">FILTERS</span>
+                    <span className="clear-filters" onClick={clearFilter}>
+                      Clear Filter
+                    </span>
+                  </div>
 
-                <div className="popup-content">
-                  <label>
-                    <input
-                      type="radio"
-                      value="successful"
-                      checked={tempStatusFilter === 'successful'}
-                      onChange={() => setTempStatusFilter('successful')}
-                    />
-                    Successful
-                  </label>
-                  <label>
-                    <input
-                      type="radio"
-                      value="failed"
-                      checked={tempStatusFilter === 'failed'}
-                      onChange={() => setTempStatusFilter('failed')}
-                    />
-                    Failed
-                  </label>
+                  <div className="popup-content">
+                    <label>
+                      <input
+                        type="radio"
+                        value="successful"
+                        checked={tempStatusFilter === 'successful'}
+                        onChange={() => setTempStatusFilter('successful')}
+                      />
+                      Successful
+                    </label>
+                    <label>
+                      <input
+                        type="radio"
+                        value="failed"
+                        checked={tempStatusFilter === 'failed'}
+                        onChange={() => setTempStatusFilter('failed')}
+                      />
+                      Failed
+                    </label>
+                  </div>
+                  <div className="popup-footer">
+                    <button className="apply-filters-btn" onClick={applyFilter}>
+                      Apply Filter
+                    </button>
+                  </div>
                 </div>
-                <div className="popup-footer">
-                  <button className="apply-filters-btn" onClick={applyFilter}>
-                    Apply Filter
-                  </button>
-                </div>
-              </div>
-            </Popup>
+              </Popup>
+            </div>
+            <div className="right">
+              <select
+                id="syncFrequency"
+                value={selectedId}
+                onClick={onDropdownClick}
+                onChange={handleDropdownChange}
+                style={{
+                  backgroundImage: ZO_SVGS.ArrowDown,
+                }}
+              >
+                {loading ? (
+                  <option value="Loading">Loading...</option>
+                ) : dropdownOptions.length > 0 ? (
+                  dropdownOptions.map((option, index) => (
+                    <option key={index} value={option.id}>
+                      {`${option.fileName}`}
+                    </option>
+                  ))
+                ) : (
+                  <option value="No options">No options available</option>
+                )}
+              </select>
+            </div>
+            <Pagination
+              currentPage={currentPage}
+              totalPages={totalPages}
+              onPageChange={(page) => setCurrentPage(page)}
+            />
           </div>
-          <div className="right">
-            <select
-              id="syncFrequency"
-              value={selectedId}
-              onClick={onDropdownClick}
-              onChange={handleDropdownChange}
-              style={{
-                backgroundImage: ZO_SVGS.ArrowDown,
-              }}
-            >
-              {loading ? (
-                <option value="Loading">Loading...</option>
-              ) : dropdownOptions.length > 0 ? (
-                dropdownOptions.map((option, index) => (
-                  <option key={index} value={option.id}>
-                    {`ID: ${option.id} | Created At: ${new Date(
-                      option.createdAt
-                    ).toLocaleString()}`}
-                  </option>
-                ))
-              ) : (
-                <option value="No options">No options available</option>
-              )}
-            </select>
-          </div>
-          <Pagination
-            currentPage={currentPage}
-            totalPages={totalPages}
-            onPageChange={(page) => setCurrentPage(page)}
-          />
         </div>
         <div className="invoice_list">
           <table>

@@ -11,6 +11,7 @@ export const useMessageBotWelcomeSetting = () => {
   const botId = params.get('id');
   const workspaceId = useAppSelector(getWorkspaceId);
 
+  const [openOptionsPopUp, setOpenOptionsPopUp] = useState(false);
   const [botDetails, setBotDetails] = useState<{
     name: string;
     message: string;
@@ -31,12 +32,19 @@ export const useMessageBotWelcomeSetting = () => {
     options: [],
   });
 
+  const onDeleteOption = (id: string) => {
+    setBotDetails((prev) => {
+      return {
+        ...prev,
+        options: prev?.options?.filter((i) => {
+          return i?.id !== id;
+        }),
+      };
+    });
+  };
+
   const [fetchBotDetailsAPI, fetchBotDetailsAPIResponse] =
     useLazyListMessageBotsQuery();
-
-  const onRemoveOption = (option) => {
-    console.log('option: ', option);
-  };
 
   const updateValue = (key: string, value: string) => {
     setBotDetails((prev) => {
@@ -73,7 +81,9 @@ export const useMessageBotWelcomeSetting = () => {
   return {
     botDetails,
     updateValue,
-    onRemoveOption,
+    openOptionsPopUp,
+    setOpenOptionsPopUp,
     fetchBotDetailsAPIResponse,
+    onDeleteOption,
   };
 };

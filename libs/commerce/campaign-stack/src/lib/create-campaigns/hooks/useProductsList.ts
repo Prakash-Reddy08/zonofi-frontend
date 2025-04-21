@@ -331,7 +331,8 @@ export const useProductsList = (props: ProductListHookProps) => {
     skuCode,
     pageNo,
     pageSize,
-    
+    openProductUploadDrawer,
+    campaignData?.selectedCampaignId,
     Object.keys(appliedFilters)?.length && appliedFilters,
   ]);
 

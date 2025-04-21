@@ -4,6 +4,7 @@ import { AddressErrorMsg } from '../FirmAddress';
 import { ZoInputText } from '@zonofi/zo-components';
 import { SHARED_SVGS } from '@zonofi/shared';
 import './contact-edit-modal.scss';
+import { ErrorMessage } from '../ErrroMessage';
 interface UserDetails {
   username: string;
   emailId: string;
@@ -20,6 +21,7 @@ interface ContactEditModalProps {
   setModal: React.Dispatch<React.SetStateAction<boolean>>;
   addressErrorMsg: AddressErrorMsg;
   setAddressErrorMsg: React.Dispatch<React.SetStateAction<AddressErrorMsg>>;
+  isSaving?: boolean;
 }
 export const ContactEditModal: React.FC<ContactEditModalProps> = ({
   isOpen,
@@ -31,6 +33,7 @@ export const ContactEditModal: React.FC<ContactEditModalProps> = ({
   setModal,
   addressErrorMsg,
   setAddressErrorMsg,
+  isSaving,
 }) => {
   return (
     <Modal
@@ -41,38 +44,46 @@ export const ContactEditModal: React.FC<ContactEditModalProps> = ({
       secondaryBtnText="Cancel"
       onSecondaryClick={onClose}
       onPrimaryClick={onSave}
+      isLoading={isSaving}
     >
       <div className="contact-edit-wrapper">
-        <ZoInputText
-          name="fullname"
-          title="Contact Name"
-          value={userDetails.username}
-          placeholder="Contact Name"
-          required={true}
-          startAdornment={<img src={SHARED_SVGS.UserIcon} alt="" />}
-          // endAdornment={getImageIcon(SVGS.InputPlaceHolder)}
-          onBlur={() => {}}
-          inputFieldProps={{
-            onChange: (e) => {
-              const newValue = e.target.value.replace(/[^a-zA-Z\s]/g, '');
-              setIsSaveActive(true);
-              setUserDetails({
-                ...userDetails,
-                username: newValue,
-              });
-            },
-          }}
-          // helperText='Help text'
-          // showIcon={true}
-        />
+        <div className="contact-name-wrapper">
+          <ZoInputText
+            name="fullname"
+            title="Contact Name"
+            value={userDetails.username}
+            placeholder="Contact Name"
+            required={true}
+            startAdornment={<img src={SHARED_SVGS.UserIcon} alt="" />}
+            // endAdornment={getImageIcon(SVGS.InputPlaceHolder)}
+            onBlur={() => {}}
+            inputFieldProps={{
+              onChange: (e) => {
+                const newValue = e.target.value.replace(/[^a-zA-Z\s]/g, '');
+                setIsSaveActive(true);
+                setUserDetails({
+                  ...userDetails,
+                  username: newValue,
+                });
+              },
+            }}
+            // helperText='Help text'
+            // showIcon={true}
+            error={addressErrorMsg?.userName.isShow}
+          />
+          <ErrorMessage
+            message={addressErrorMsg?.userName.msg}
+            isShow={addressErrorMsg?.userName.isShow}
+          />
+        </div>
         <div className="contact-input-2-col">
           <ZoInputText
             name="mobileNumber"
             title="Mobile Number"
-            value={`+${userDetails?.phone.slice(
+            value={`+${userDetails?.phone?.slice(
               1,
-              userDetails?.phone.length - 10
-            )}${userDetails?.phone.slice(3)}`}
+              userDetails?.phone?.length - 10
+            )}${userDetails?.phone?.slice(3)}`}
             placeholder="Mobile Number"
             startAdornment={<img src={SHARED_SVGS.PhoneIcon} alt="" />}
             required={true}
