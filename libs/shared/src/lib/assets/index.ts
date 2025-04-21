@@ -461,6 +461,9 @@ import ManageCatalogue from './pngs/manage-catalogue.png';
 import PublishCampaign from './pngs/publish-campaign.png';
 import Whatsapp from './pngs/whatsapp.png';
 import StartIcon from './svgs/start-icon.svg';
+import Seen from './svgs/seen.svg';
+import Deliverd from './svgs/delivered.svg';
+import Sent from './svgs/sent.svg';
 
 export const SHARED_LOTTIES = {
   FreeBadgeLottie,
@@ -923,5 +926,8 @@ export const SHARED_SVGS = {
   ParseFileIcon,
   ImageIcon,
   messageBotsSideBarIcon,
+  Seen,
+  Deliverd,
+  Sent,
   StartIcon,
 };
