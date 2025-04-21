@@ -25,6 +25,7 @@ export interface Workspace {
   isPaymentInvoicesAvailable?: boolean;
   code: string;
   user?: User;
+  hostedPaymentPageUrl?: string;
 }
 
 export interface Address {

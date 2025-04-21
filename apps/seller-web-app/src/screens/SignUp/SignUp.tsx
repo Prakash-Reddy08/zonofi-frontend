@@ -310,7 +310,15 @@ export const SignUp: React.FC = () => {
       //     dispatch(authenticate());
       //     navigate(ALL_ROUTES.THREAD_BASE_ROUTE.path);
       //   }
-      setStep(SignUpStep.LAUNCH);
+      //   setStep(SignUpStep.LAUNCH);
+      if (
+        fetchWorkspacesAPIResponse?.data?.length > 0 &&
+        fetchWorkspacesAPIResponse?.data[0]?.hostedPaymentPageUrl
+      ) {
+        // redirect to payment page
+        window.location.href =
+          fetchWorkspacesAPIResponse.data[0].hostedPaymentPageUrl;
+      }
     }
   }, [fetchWorkspacesAPIResponse]);
 
