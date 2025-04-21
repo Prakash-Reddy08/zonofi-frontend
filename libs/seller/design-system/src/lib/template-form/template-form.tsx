@@ -25,7 +25,6 @@ import { FileUploadOutput } from '@zonofi/common';
 import { ButtonsComponentWithMarkdown } from './component/ButtonsComponentWithMarkdown';
 // import { Toast } from '../toast';
 // import { ToastType } from '../types';
-import { onChange } from 'react-toastify/dist/core/store';
 import { SHARED_SVGS, Toast, ToastType } from '@zonofi/shared';
 
 export interface ToastMsgTemplateForm {
