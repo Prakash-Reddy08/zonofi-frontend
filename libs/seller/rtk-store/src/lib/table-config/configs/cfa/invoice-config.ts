@@ -42,7 +42,6 @@ export const cfaInvoiceConfig: Record<CFAInvoiceColumnKey, ColumnConfig> = {
   status: {
     name: 'Status',
     isComponent: true,
-    alignment: 'flex-end',
   },
 
   // amountPaid: {

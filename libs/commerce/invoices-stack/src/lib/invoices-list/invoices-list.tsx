@@ -252,11 +252,11 @@ export const InvoicesList: React.FC<InvoicesListProps> = ({
       const disabled = item?.invoiceAmount === item?.paidAmount;
       const messageStatus = item?.messageStatus
         ? item?.messageStatus?.MESSAGE_SEEN
-          ? MessageStatus.MESSAGEE_SEEN
+          ? MessageStatus.MESSAGE_SEEN
           : item?.messageStatus?.MESSAGE_SENT
-          ? MessageStatus.MESSAGEE_SENT
+          ? MessageStatus.MESSAGE_SENT
           : item?.messageStatus?.MESSAGE_DELIVERED
-          ? MessageStatus.MESSAGEE_DELIVERD
+          ? MessageStatus.MESSAGE_DELIVERED
           : null
         : null;
       const engagedStatus = item?.messageStatus
@@ -279,7 +279,20 @@ export const InvoicesList: React.FC<InvoicesListProps> = ({
                 <span
                   style={{
                     fontSize: '14px',
-                    color: '#262626',
+                    color: '#34a7e8',
+                    textDecoration: 'underline',
+                    cursor: 'pointer',
+                  }}
+                  onClick={() => {
+                    dispatch(
+                      updateChatActionDrawer({
+                        open: true,
+                        type: ChatActionType.VIEW_INVOICE,
+                        entityId: item?.id,
+                        customerId: item?.inviteId,
+                        onClickNavigation: () => {},
+                      })
+                    );
                   }}
                 >
                   {item?.docNumber ?? '-'}
@@ -440,7 +453,6 @@ export const InvoicesList: React.FC<InvoicesListProps> = ({
       wrapperClassName="fixActionColumn"
       minHeight={'76vh'}
       maxHeight={'76vh'}
-      isLastColumnFixed={true}
     />
   );
 };

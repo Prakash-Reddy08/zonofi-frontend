@@ -62,7 +62,6 @@ export const principalInvoiceConfig: Record<
   status: {
     name: 'Status',
     isComponent: true,
-    alignment: 'flex-end',
   },
   action: {
     name: 'Actions',

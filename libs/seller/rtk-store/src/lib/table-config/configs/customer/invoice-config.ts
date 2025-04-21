@@ -49,7 +49,6 @@ export const customerInvoiceConfig: Record<
   status: {
     name: 'Status',
     isComponent: true,
-    alignment: 'flex-end',
   },
   action: {
     name: '',
