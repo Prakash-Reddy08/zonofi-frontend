@@ -66,6 +66,7 @@ export const EmbeddedSignupScreen: React.FC = () => {
       });
       window.FB.login(
         function (response) {
+          console.log(response, 'response ===========>');
           embeddedSignupCallback({
             event: 'START',
             esLinkID: '893559ed-ba53-4d58-b5ae-b3ab56b096a8',
