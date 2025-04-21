@@ -177,12 +177,12 @@ const ProductDetails: React.FC<ProductDetailsProps> = ({
               className="product-details-header-close-icon"
             /> */}
             <div
-              className="product-details-header-right-close-icon icon-button"
+              className="product-details-header-right-close-icon"
               onClick={onClose}
             >
               <SHARED_SVGS.CloseGrey
                 onClick={onClose}
-                className="product-details-header-close-icon"
+                className="product-details-header-close-icon icon-button"
               />
             </div>
           </Tooltip>

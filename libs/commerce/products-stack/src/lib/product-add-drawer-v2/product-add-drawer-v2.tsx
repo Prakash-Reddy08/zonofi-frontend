@@ -61,7 +61,7 @@ export const ProductAddDrawerV2: React.FC<ProductAddDrawerV2Props> = ({
     usePostProductDetailsMutation();
   const [assignCategoriesToProduct] = useAssignCategoryToProductMutation();
   const [listCategoriesAPI] = useGetCategoriesMutation();
-  const [openAddDrawer, setOpenAddDrawer] = useState(false)
+  const [openAddDrawer, setOpenAddDrawer] = useState(false);
 
   // Selectors
   const workspaceId = useAppSelector(getWorkspaceId);
@@ -117,15 +117,11 @@ export const ProductAddDrawerV2: React.FC<ProductAddDrawerV2Props> = ({
     volume: '',
   });
 
-
   React.useEffect(() => {
-    if(isOpenDrawer?.open) {
-      setOpenAddDrawer(isOpenDrawer?.open)
+    if (isOpenDrawer?.open) {
+      setOpenAddDrawer(isOpenDrawer?.open);
     }
-
-  }, [isOpenDrawer?.open])
-
-
+  }, [isOpenDrawer?.open]);
 
   React.useEffect(() => {
     if (openAddDrawer) {
@@ -288,7 +284,7 @@ export const ProductAddDrawerV2: React.FC<ProductAddDrawerV2Props> = ({
           responseStatus: 'Success',
         })
       );
-
+      setOpenAddDrawer(false);
       onCloseAddProductDrawer(true);
     } catch (error: any) {
       setToastMsg({
@@ -451,8 +447,8 @@ export const ProductAddDrawerV2: React.FC<ProductAddDrawerV2Props> = ({
     <Drawer
       open={openAddDrawer}
       onClose={() => {
-        onCloseAddProductDrawer(false)
-        setOpenAddDrawer(false)
+        onCloseAddProductDrawer(false);
+        setOpenAddDrawer(false);
       }}
       anchor="right"
       PaperProps={{
@@ -471,7 +467,7 @@ export const ProductAddDrawerV2: React.FC<ProductAddDrawerV2Props> = ({
         onSubmit={handleCreateProduct}
         isLoading={createProductResponse.isLoading}
         onCancel={() => {
-          setOpenAddDrawer(false)
+          setOpenAddDrawer(false);
           onCloseAddProductDrawer(false);
           isOpenDrawer?.type === 'edit' &&
             !editOpenedFromList &&
