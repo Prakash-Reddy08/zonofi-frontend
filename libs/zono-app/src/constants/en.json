@@ -992,6 +992,7 @@
   "UPI_TRANS_ID": "UPI Transaction ID",
   "BILL_NUMBER": "Bill Number",
   "CHEQUE_NUMBER": "Cheque Number",
+  "DEMAND_DRAFT_NUMBER": "Demand Draft Number",
   "BANK_NAME": "Bank Name",
   "REPHRASE_IMAGE": "Reparse the image",
   "SEND_FOR_CONFIRM": "Send for Confirmation",
@@ -1024,8 +1025,10 @@
   "INSTRUMENT_NUMBER": "Instrument Number",
   "INSTRUMENT_DATE": "Instrument Date",
   "BANK_ACCOUNT_NUMBER": "Bank Account Number",
+  "ACCOUNT_NUMBER": "Account Number",
   "PAYMENT_PROVIDER": "Payment Provider",
   "PAYMENT_REFERENCE_CODE": "Payment Reference Code",
+  "DOC_NUMBER_SHORT": "Doc Number",
   "CARD_NUMBER": "Card Number",
   "CARD_TYPE": "Card Type",
   "CARD_NETWORK": "Card Network",
@@ -1314,5 +1317,7 @@
   "VIEW_PAYMENTS": "View Payments",
   "PARSED_PAYMENT_DETAILS": "PARSED PAYMENT DETAILS",
   "SELECTED_INVOICES": "SELECTED INVOICES",
-  "CHANGES_SAVED": "Changes saved Successfully"
+  "CHANGES_SAVED": "Changes saved Successfully",
+  "CREDIT_DEBIT_NUMBER": "Credit/Debit Card Number",
+  "PROVIDER": "Provider"
 }
