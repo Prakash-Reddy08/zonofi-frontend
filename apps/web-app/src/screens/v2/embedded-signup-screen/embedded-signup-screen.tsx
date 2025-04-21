@@ -3,10 +3,12 @@ import React, {  useEffect } from 'react';
 import './embedded-signup-screen.scss';
 import { MessageCircle } from 'lucide-react';
 import { useEmbeddedSignupCallbackMutation } from '@zonofi/zono-money-store';
-
+import { useSearchParams } from 'react-router-dom';
 export const EmbeddedSignupScreen: React.FC = () => {
   let facebookSDKLoaded = false;
   const [embeddedSignupCallback, embeddedSignupCallbackResponse] = useEmbeddedSignupCallbackMutation();
+  const [searchParams] = useSearchParams();
+  const esLinkId = searchParams.get('esLinkId');
   useEffect(() => {
     // Facebook Pixel initialization
     /* eslint-disable */
@@ -64,6 +66,14 @@ export const EmbeddedSignupScreen: React.FC = () => {
         if (data.type === 'WA_EMBEDDED_SIGNUP') {
           console.log('message event: ', data); // remove after testing
           // your code goes here
+          embeddedSignupCallback({
+            event: data.event,
+            esLinkID: esLinkId,
+            data: {
+              phone_number_id: data.phone_number_id,
+              waba_id: data.waba_id,
+            },
+          });
         }
       } catch {
         console.log('message event: ', event.data); // remove after testing

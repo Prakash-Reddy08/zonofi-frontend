@@ -32,6 +32,7 @@ export const InviteLoadingScreen: React.FC = () => {
   const pricelistId = searchParams.get('pricelistId');
   const sellerWorkspaceId = searchParams.get('sellerWorkspaceId');
   const target = searchParams.get('target');
+  const esLinkId = searchParams.get('esLinkID');
   const docNumbers = [
     ...searchParams.getAll('docNumbers'),
     ...searchParams.getAll('docNumber'),
@@ -153,7 +154,7 @@ export const InviteLoadingScreen: React.FC = () => {
   React.useEffect(() => {
     console.log('targettttttttttttt', target);
     if (target === 'es') {
-      navigate(`${WEBROUTES.ES_SCREEN}`);
+      navigate(`${WEBROUTES.ES_SCREEN}?esLinkId=${esLinkId}`);
     }
   }, [target]);
 
