@@ -19,5 +19,21 @@
     width: initial;
     flex: 1;
   }
-
+  .error-message {
+    color: #dd360c;
+    font-size: 14px;
+    max-width: 447px;
+  }
+  .otp-resend-timer-wrapper {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    .resend-otp-btn {
+      width: max-content;
+      border: none;
+      padding-top: 0;
+      padding-bottom: 0;
+      height: auto;
+    }
+  }
 }

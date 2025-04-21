@@ -24,19 +24,17 @@
     margin-right: 8px;
   }
 }
-.image-modal-upload-container {
+.image-modal-upload-container-commerce {
   border: 2px dashed rgb(50, 167, 232);
   background: #ebf6fd 0% 0% no-repeat padding-box;
-  border-radius: 8px;
-  padding: 5%;
+  border-radius: 4px;
   text-align: center;
   flex-direction: row;
   cursor: pointer;
   display: flex;
-  align-items: center;
-  justify-content: center;
   margin-top: 12px;
-  min-height: 128px;
+  padding: 0px 8px;
+  min-height: 40px;
 }
 
 .transform-component-module_wrapper__SPB86 {

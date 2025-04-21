@@ -30,7 +30,13 @@ import {
   InvoiceDownloadAction,
   SelectedInvoiceIds,
 } from '../invoice-download-action/invoice-download-action';
-import { InvoiceStatusTags } from '@zonofi/commerce-common';
+import {
+  EngagedStatus,
+  InvoiceEngagedStatus,
+  InvoiceMessageStatus,
+  InvoiceStatusTags,
+  MessageStatus,
+} from '@zonofi/commerce-common';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { ChatActionType, getFormattedAmount } from '@zonofi/common';
 interface Loaders {
@@ -85,6 +91,8 @@ interface InvoicesListProps {
   openSendInvoiceDrawer?: boolean;
   setOpenSendInvoiceDrawer?: React.Dispatch<React.SetStateAction<boolean>>;
   setSelectedInvoiceId?: React.Dispatch<React.SetStateAction<string>>;
+  openPaymentReminderDrawer?: boolean;
+  setOpenPaymentReminderDrawer?: React.Dispatch<React.SetStateAction<boolean>>;
 }
 
 export interface ToastObj {
@@ -111,6 +119,8 @@ export const InvoicesList: React.FC<InvoicesListProps> = ({
   openSendInvoiceDrawer,
   setOpenSendInvoiceDrawer,
   setSelectedInvoiceId,
+  openPaymentReminderDrawer,
+  setOpenPaymentReminderDrawer,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -246,10 +256,63 @@ export const InvoicesList: React.FC<InvoicesListProps> = ({
   const getRowCellDataMap = (InvoicesList: Invoice[]) => {
     return InvoicesList.map((item: Invoice) => {
       const disabled = item?.invoiceAmount === item?.paidAmount;
+      const messageStatus = item?.messageStatus
+        ? item?.messageStatus?.MESSAGE_SEEN
+          ? MessageStatus.MESSAGE_SEEN
+          : item?.messageStatus?.MESSAGE_SENT
+          ? MessageStatus.MESSAGE_SENT
+          : item?.messageStatus?.MESSAGE_DELIVERED
+          ? MessageStatus.MESSAGE_DELIVERED
+          : null
+        : null;
+      const engagedStatus = item?.messageStatus
+        ? item?.messageStatus?.generate_payment_advice
+          ? EngagedStatus.generate_payment_advice
+          : item?.messageStatus?.raise_an_issue
+          ? EngagedStatus.raise_an_issue
+          : null
+        : null;
       return {
-        invoiceNumber: (
+        invoiceNumberDate: (
           <CheckboxNavigate
-            title={item?.docNumber ?? '-'}
+            title={
+              <div
+                style={{
+                  display: 'flex',
+                  flexDirection: 'column',
+                }}
+              >
+                <span
+                  style={{
+                    fontSize: '14px',
+                    color: '#34a7e8',
+                    textDecoration: 'underline',
+                    cursor: 'pointer',
+                  }}
+                  onClick={() => {
+                    dispatch(
+                      updateChatActionDrawer({
+                        open: true,
+                        type: ChatActionType.VIEW_INVOICE,
+                        entityId: item?.id,
+                        customerId: item?.inviteId,
+                        onClickNavigation: () => {},
+                      })
+                    );
+                  }}
+                >
+                  {item?.docNumber ?? '-'}
+                </span>
+                <span
+                  style={{
+                    fontSize: '12px',
+                    color: '#8c8c8c',
+                  }}
+                >
+                  {moment(item?.invoiceDate).format('Do MMM, YYYY')}
+                </span>
+              </div>
+            }
             textOverflowLimit={25}
             image={
               <TouchableOpacity
@@ -314,9 +377,9 @@ export const InvoicesList: React.FC<InvoicesListProps> = ({
             }}
           />
         ),
-        invoiceDate: moment(item?.invoiceDate).format('Do MMM, YYYY'),
-        coNumber: !_.isEmpty(item?.erpOrderNmber) ? item?.erpOrderNmber : '-',
-        docType: item?.docType,
+        // invoiceDate: moment(item?.invoiceDate).format('Do MMM, YYYY'),
+        // coNumber: !_.isEmpty(item?.erpOrderNmber) ? item?.erpOrderNmber : '-',
+        // docType: item?.docType,
         status: <InvoiceStatusTags invoiceStatus={item?.invoiceStatus} />,
         customerName: {
           companyName: item?.customerName ? item.customerName : '-',
@@ -330,21 +393,22 @@ export const InvoicesList: React.FC<InvoicesListProps> = ({
           ? moment(item?.dueDate).format('Do MMM, YYYY')
           : '-',
         invoiceAmount: getFormattedAmount(item?.invoiceAmount),
-        amountPaid: getFormattedAmount(item?.paidAmount),
-        paymentId:
-          item?.payments?.length > 0
-            ? renderListItems(
-                item.payments?.map((x) => x?.paymentRefCode) ?? []
-              )
-            : '-',
-        orderNumber: renderListItems(item?.refOrderNumber) ?? '-',
+        // amountPaid: getFormattedAmount(item?.paidAmount),
+        // paymentId:
+        //   item?.payments?.length > 0
+        //     ? renderListItems(
+        //         item.payments?.map((x) => x?.paymentRefCode) ?? []
+        //       )
+        //     : '-',
+        // orderNumber: renderListItems(item?.refOrderNumber) ?? '-',
+        reminders: <InvoiceMessageStatus messageStatus={messageStatus} />,
+        engaged: <InvoiceEngagedStatus engagedStatus={engagedStatus} />,
         action: (
           <InvoiceDownloadAction
             docNumber={item?.docNumber}
             selectedInvoiceIds={selectedInvoiceIds}
             individualInvoiceStatus={item?.invoiceStatus}
             onOpenSendPRDrawer={() => {
-              console.log('item.invoicestatus', item?.invoiceStatus);
               const amount = item?.invoiceAmount - item?.paidAmount;
               setCustomerDetails({
                 customerId: item?.inviteId,
@@ -374,6 +438,8 @@ export const InvoicesList: React.FC<InvoicesListProps> = ({
               setSelectedInvoiceId?.(item?.id);
               setOpenSendInvoiceDrawer?.(true);
             }}
+            openPaymentReminderDrawer={openPaymentReminderDrawer}
+            setOpenPaymentReminderDrawer={setOpenPaymentReminderDrawer}
           />
         ),
       };

@@ -238,7 +238,6 @@ export const useUploadPayment = ({
       );
       return entry ? entry[0] : value;
     };
-
     const paymentModeKey = getPaymentModeKey(
       String(paymentDetails?.paymentMode)
     );
@@ -251,19 +250,21 @@ export const useUploadPayment = ({
       paymentDate: paymentDate,
       amountPaid: amountPaid,
       allocatedAmount: amountPaid,
-      currencyCode: 'INR',
       paymentMode: paymentModeKey,
-      bankReference: sanitizeValue(paymentDetails?.paymentRefCode),
+      bankReference: sanitizeValue(paymentDetails?.bankReference),
       bankName: sanitizeValue(paymentDetails?.bankName),
       bankAccountNumber: sanitizeValue(paymentDetails?.bankAccountNumber),
       upiId: sanitizeValue(paymentDetails?.upiId),
       paymentType: paymentState.paymentType === 'ONLINE' ? 'ONLN' : 'OFLN',
-      doctype: 'PYMNT',
+      paymentRefCode: sanitizeValue(paymentDetails?.paymentRefCode),
+      instrumentNumber: sanitizeValue(paymentDetails?.instrumentNumber),
+      cardNumber: sanitizeValue(paymentDetails?.cardNumber),
+      cardType: sanitizeValue(paymentDetails?.cardType),
+      paymentProvider: sanitizeValue(paymentDetails?.paymentProvider),
       narration: sanitizeValue(paymentDetails?.narration),
+      doctype: 'PYMNT',
+      currencyCode: 'INR',
       ...(isEdit && { paymentTransactionId: paymentId }),
-      ...(!isEdit && {
-        paymentRefCode: sanitizeValue(paymentDetails?.paymentRefCode),
-      }),
     };
 
     // Add invoices if there are any selected

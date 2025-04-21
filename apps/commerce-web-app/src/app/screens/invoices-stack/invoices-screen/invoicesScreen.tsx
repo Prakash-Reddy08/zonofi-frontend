@@ -69,6 +69,7 @@ import {
   ChatActionViewInvoiceDrawer,
   ChatActionSendPaymentRequest,
   SendInvoiceDrawer,
+  SetPaymentReminderDrawer,
 } from '@zonofi/commerce-common';
 interface searchInvoice {
   workspaceId: string;
@@ -91,6 +92,8 @@ export const InvoicesScreen: React.FC = () => {
   const navigate = useNavigate();
   const [pageSize, setPageSize] = useState(20);
   const [openCalender, setOpenCalender] = useState(false);
+  const [openPaymentReminderDrawer, setOpenPaymentReminderDrawer] =
+    useState<boolean>(false);
   const actionDrawer = useAppSelector(getChatActionDrawer);
   const [fetchInvoiceSummary, invoiceSummary] = useLazyGetDaybookSummaryQuery();
   const [trackEventAPI] = useTrackEventMutation();
@@ -343,8 +346,8 @@ export const InvoicesScreen: React.FC = () => {
     if (bulkInvoiceDownload || bulkSendPaymentRequest) {
       const modifiedConfig: Record<any, ColumnConfig> = {
         ...invoiceConfig,
-        invoiceNumber: {
-          ...invoiceConfig.invoiceNumber,
+        invoiceNumberDate: {
+          ...invoiceConfig.invoiceNumberDate,
           isCheckboxField: true,
         },
       };
@@ -626,6 +629,8 @@ export const InvoicesScreen: React.FC = () => {
                 openSendInvoiceDrawer={openSendInvoiceDrawer}
                 setOpenSendInvoiceDrawer={setOpenSendInvoiceDrawer}
                 setSelectedInvoiceId={setSelectedInvoiceId}
+                openPaymentReminderDrawer={openPaymentReminderDrawer}
+                setOpenPaymentReminderDrawer={setOpenPaymentReminderDrawer}
               />
             ) : (
               <EmptyView
@@ -648,6 +653,10 @@ export const InvoicesScreen: React.FC = () => {
               drawerOpen={openSendInvoiceDrawer}
               onClose={() => setOpenSendInvoiceDrawer(false)}
               selectedInvoiceId={selectedInvoiceId}
+            />
+            <SetPaymentReminderDrawer
+              open={openPaymentReminderDrawer}
+              onClose={() => setOpenPaymentReminderDrawer(false)}
             />
           </div>
           <InvoiceDownloadAction

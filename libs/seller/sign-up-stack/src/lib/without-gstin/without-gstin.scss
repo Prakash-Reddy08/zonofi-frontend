@@ -55,8 +55,7 @@
           label {
             font-size: 14px;
             line-height: 20px;
-            color: #8C8C8C;
-
+            color: #8c8c8c;
           }
         }
 
@@ -79,7 +78,7 @@
     .tradeContent {
       font-size: 12px;
       line-height: 16px;
-      color: #8C8C8C;
+      color: #8c8c8c;
       display: flex;
       gap: 4px;
       margin-top: 2px;
@@ -103,8 +102,8 @@
         text-transform: capitalize;
         font-size: 16px;
         font-weight: 600;
-        color: #32A7E8;
-        font-family: "Segoe-UI-semiBold";
+        color: #32a7e8;
+        font-family: 'Segoe-UI-semiBold';
         min-width: 50px;
       }
     }
@@ -121,7 +120,7 @@
         label {
           font-size: 14px;
           line-height: 20px;
-          color: #8C8C8C;
+          color: #8c8c8c;
         }
       }
 
@@ -139,13 +138,18 @@
       min-width: 600px;
 
       .editaddress_bottom {
-        display: flex;
+        display: grid;
+        grid-template-columns: 1fr 1fr 1fr;
         gap: 12px;
         justify-content: space-between;
-        align-items: center;
 
         .zo-select-container {
           width: 100%;
+        }
+        .pincode_sec {
+          display: flex;
+          flex-direction: column;
+          gap: 4px;
         }
       }
     }
@@ -161,8 +165,7 @@
       text-transform: capitalize;
       font-size: 14px;
       font-weight: 600;
-      color: #32A7E8;
-      font-family: "Segoe-UI-semiBold";
+      color: #32a7e8;
       display: flex;
       align-items: center;
       gap: 8px;
@@ -179,4 +182,11 @@
       font-size: 14px;
     }
   }
+}
+.gst-err-msg {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: #dd360c;
+  font-size: 12px;
 }

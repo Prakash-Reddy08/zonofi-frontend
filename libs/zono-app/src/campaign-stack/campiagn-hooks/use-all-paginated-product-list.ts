@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { usePagination } from '../../helpers';
 import { useAppSelector } from '@zonofi/seller-rtk-store';
 import { getCurrentChannel, getSearchKey } from '@zonofi/seller-rtk-store';
@@ -16,6 +16,8 @@ export const useAllPaginatedProductList = (isEdit: boolean) => {
 
   const [productsList, setProductsList] = useState<ProductVariants[]>([]);
   const [lastPageNo, setLastPageNo] = useState<number | null>(null);
+
+  const isFetchingNextPage = useRef(false);
 
   useEffect(() => {
     resetPageNo();
@@ -50,11 +52,17 @@ export const useAllPaginatedProductList = (isEdit: boolean) => {
         }
       });
       setLastPageNo(Number(currentPageNo));
+
+      isFetchingNextPage.current = false;
     }
   }, [productsResponse, config]);
 
   const handleEndReached = () => {
-    if (!isEmpty(productsResponse?.data?.products)) {
+    if (
+      !isFetchingNextPage.current &&
+      !isEmpty(productsResponse?.data?.products)
+    ) {
+      isFetchingNextPage.current = true;
       nextPage();
     }
   };

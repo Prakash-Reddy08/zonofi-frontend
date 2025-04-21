@@ -951,6 +951,7 @@ export interface CustomerDetailsData {
   dlExpiryDate: string;
   group: string;
   address: string;
+  companyName?: string;
   pincode: string;
   cityName: string;
   name: string;

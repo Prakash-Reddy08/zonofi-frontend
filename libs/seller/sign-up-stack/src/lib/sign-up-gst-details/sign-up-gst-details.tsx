@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { ZoButton, ZoInputText } from '@zonofi/zo-components';
 import { SVGS } from '../assets';
 import Button from '@mui/material/Button';
@@ -21,6 +21,17 @@ export const SignUpGSTDetails: React.FC<SignUpGSTDetailsProps> = ({
   validateGST,
   isValidatingGST,
 }) => {
+  useEffect(() => {
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Enter') {
+        validateGST();
+      }
+    };
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [validateGST]);
   return (
     <SignUpContainer>
       <div className="gstin_screen">
@@ -38,6 +49,7 @@ export const SignUpGSTDetails: React.FC<SignUpGSTDetailsProps> = ({
             required={true}
             value={sellerDetails?.gstin}
             onBlur={() => {}}
+            focusInput={true}
             inputFieldProps={{
               name: 'gstin',
               value: sellerDetails?.gstin,
@@ -54,7 +66,6 @@ export const SignUpGSTDetails: React.FC<SignUpGSTDetailsProps> = ({
                 {sellerDetails?.gstin?.length}/15{' '}
               </span>
             }
-            disabled={true}
           />
           <p className="sellerProfile">
             <img

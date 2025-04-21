@@ -2,12 +2,29 @@
   flex: 1;
   display: flex;
   flex-direction: column;
+  &-main-conatiner {
+    display: flex;
+    flex-direction: column;
+   
+    flex: 1;
+  }
   &-campaign-page {
     display: flex;
     flex: 1;
-    padding: 16px;
-    padding-right: 0px;
+    flex-direction: column;
+   
+    padding: 16px 40px;
     overflow: scroll;
+    &-product {
+      display: flex;
+    }
+  }
+  &-title {
+    font-family: 'Segoe-UI-semiBold';
+    font-size: 20px;
+    line-height: 28px;
+    color: #000000;
+    margin-bottom: 16px;
   }
 
   &-header {
@@ -76,18 +93,32 @@
   flex-direction: column;
   gap: 8px;
   overflow-y: scroll;
+  max-height: 750px;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+  scrollbar-width: none;
+  -ms-overflow-style: none;
 
   &-card {
     flex-direction: column;
     padding: 16px;
     background-color: white;
     display: flex;
+    &-title {
+      font-family: 'Segoe-UI';
+      font-size: 14px;
+      line-height: 20px;
+      color: #8c8c8c;
+      margin-bottom: 16px;
+    }
 
     border-radius: 12px;
     border: 1px solid #d9d9d9;
 
     &:nth-child(1) {
       gap: 8px;
+      padding: 16px;
     }
     &:nth-child(2) {
       gap: 4px;
@@ -181,6 +212,7 @@
   padding-left: 12px;
   border-radius: 8px;
   width: 100%;
+  height: 700px;
   &-categories {
     display: flex;
     flex-direction: row;
@@ -197,13 +229,13 @@
   display: flex;
   flex-direction: column;
   align-items: center;
+  margin-top: 16px;
   flex: 1;
   // background-color: #fff;
   .campaign-template-header {
     display: flex;
     flex-direction: column;
     width: 90%;
-    padding: 16px 16px;
     .campaign-template-header-right {
       display: flex;
       align-items: center;
@@ -211,6 +243,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
+      margin-bottom: 12px;
     }
     .campaign-template-button {
       border-radius: 50px;
@@ -224,7 +257,7 @@
       align-items: center;
       justify-content: center;
     }
-    
+
     .campaign-template-button-default {
       border: 1px solid #d9d9d9;
       background-color: #fff;
@@ -248,16 +281,16 @@
       align-items: center;
       justify-content: space-between;
       background-color: #fff;
-      border: 1px solid #D9D9D9;
+      border: 1px solid #d9d9d9;
       border-radius: 6px;
-    };
+    }
     .campaign-template-laguage-dropdown-selected {
-      border: 1px solid #32A7E8;
-    };
+      border: 1px solid #32a7e8;
+    }
   }
   .campaign-template-list-container {
     overflow-y: scroll;
-    margin: 16px;
+
     margin-top: 0px;
     display: flex;
     flex-direction: row;
@@ -290,7 +323,7 @@
           border-top-left-radius: 8px;
           border-top-right-radius: 8px;
           .campaign-template-list-item-header-content-button-oneframe {
-            background-color: #8C3CFF;
+            background-color: #8c3cff;
             width: 57px;
             height: 18px;
             display: flex;
@@ -299,7 +332,7 @@
             border-radius: 4px;
           }
           .campaign-template-list-item-header-content-button-custom {
-            background-color: #D9D9D9;
+            background-color: #d9d9d9;
             width: 57px;
             height: 18px;
             display: flex;
@@ -314,7 +347,7 @@
             align-items: center;
             justify-content: center;
             border-radius: 4px;
-            background-color: #D99100;
+            background-color: #d99100;
           }
         }
         .campaign-template-list-item-card {
@@ -455,6 +488,7 @@
 .campaign-mobile-preview-carousel-container {
   display: flex;
   overflow: scroll;
+  max-width: 320px;
 }
 
 .input_text__title {
@@ -486,6 +520,7 @@
   align-items: center;
   gap: 12px;
   margin-top: 4px;
+  cursor: pointer;
 }
 .select-customers-container:hover {
   background-color: #ebf6fd;
@@ -509,7 +544,7 @@
 
 .campaign-template-dropdown-list {
   background-color: #fff;
-  border: solid 1px #D9D9D9;
+  border: solid 1px #d9d9d9;
   border-radius: 6px;
   box-shadow: 0px 0px 12px 0px rgba(0, 0, 0, 0.25);
   padding-top: 8px;
@@ -527,11 +562,11 @@
   align-items: center;
   justify-content: space-between;
   background-color: #fff;
-  cursor: pointer
-};
+  cursor: pointer;
+}
 
 .campaign-document-mobile-preview-box {
-  background: #F5F5F5 0% 0% no-repeat padding-box;
+  background: #f5f5f5 0% 0% no-repeat padding-box;
   display: flex;
   min-height: 59px;
   justify-content: space-between;

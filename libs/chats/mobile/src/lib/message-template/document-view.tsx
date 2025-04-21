@@ -1,17 +1,12 @@
 import React from 'react';
 import { chatStyles, FileParams } from '@zonofi/chats-common';
-import {
-  ActivityIndicator,
-  Linking,
-  StyleSheet,
-  TouchableOpacity,
-  View,
-} from 'react-native';
+import { Linking, StyleSheet, TouchableOpacity, View } from 'react-native';
 import { Text } from '../text';
 import { conversationStyles } from '../styles';
 import { theme } from '@zonofi/common';
 import Icon from 'react-native-easy-icon';
 import { useFileDownloader } from '../helpers';
+import { ActivityIndicator } from 'react-native-paper';
 
 interface DocumentViewParams extends FileParams {
   onLongPress: () => void;
