@@ -144,13 +144,17 @@
       }
 
       .editaddress_bottom {
-        display: flex;
+        display: grid;
+        grid-template-columns: 1fr 1fr 1fr;
         gap: 12px;
         justify-content: space-between;
-        align-items: center;
-
         .zo-select-container {
           width: 100%;
+        }
+        .pincode_sec {
+          display: flex;
+          flex-direction: column;
+          gap: 4px;
         }
       }
     }
@@ -184,4 +188,12 @@
       font-size: 14px;
     }
   }
+}
+
+.gst-err-msg {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: #dd360c;
+  font-size: 12px;
 }

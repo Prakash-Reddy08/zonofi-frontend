@@ -1,10 +1,12 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { ALL_ROUTES, SHARED_PNGS } from '@zonofi/shared';
 import {
   BusinessCategory,
   CompanyDetailsScreen,
   ContactDetailsScreen,
+  LoadingScreen,
   PlanYourBusiness,
+  RegistredScreen,
   SignUpGSTDetails,
   SignUpNow,
   WithoutGstin,
@@ -40,6 +42,8 @@ export enum SignUpStep {
   BUSINESS_CATEGORY = 'BUSINESS_CATEGORY',
   YOUR_INDUSTRY = 'YOUR_INDUSTRY',
   PLAN_BUSINESS = 'PLAN_BUSINESS',
+  LOADING = 'LOADING',
+  LAUNCH = 'LAUNCH',
 }
 
 export const SignUp: React.FC = () => {
@@ -63,6 +67,7 @@ export const SignUp: React.FC = () => {
     category: undefined,
     industry: undefined,
     gstValidTill: '',
+    planCode: '',
   });
 
   const [registerSellerAPI, registerSellerAPIResponse] =
@@ -96,9 +101,9 @@ export const SignUp: React.FC = () => {
     setSellerDetails({ ...temp });
   };
 
-  const validateGST = () => {
+  const validateGST = useCallback(() => {
     validateGSTAPI(sellerDetails?.gstin);
-  };
+  }, [sellerDetails?.gstin]);
 
   const onRegister = () => {
     registerSellerAPI({
@@ -117,9 +122,31 @@ export const SignUp: React.FC = () => {
       companyEmail: sellerDetails?.emailId,
       bussinessCategory: sellerDetails?.category,
       industry: sellerDetails?.industry,
+      planCode: sellerDetails?.planCode,
     });
   };
-
+  const handleGoBackFromCompanyDetails = () => {
+    setStep(SignUpStep.GST_DETAILS);
+    setSellerDetails((prev) => {
+      return {
+        ...prev,
+        gstin: '',
+        tradeName: '',
+        companyName: '',
+        address: '',
+        city: '',
+        state: '',
+        pinCode: '',
+        gstValidTill: '',
+      };
+    });
+  };
+  const handleLaunchApp = () => {
+    if (!isEmpty(fetchWorkspacesAPIResponse.data)) {
+      dispatch(authenticate());
+      navigate(ALL_ROUTES.THREAD_BASE_ROUTE.path);
+    }
+  };
   const renderStep = () => {
     switch (step) {
       case SignUpStep.OTP:
@@ -151,7 +178,7 @@ export const SignUp: React.FC = () => {
       case SignUpStep.COMPANY_DETAILS:
         return (
           <CompanyDetailsScreen
-            goBack={() => setStep(SignUpStep.GST_DETAILS)}
+            goBack={handleGoBackFromCompanyDetails}
             setShowContactDetails={() => setStep(SignUpStep.CONTACT_DETAILS)}
             sellerDetails={sellerDetails}
             onUpdateValue={onUpdateValue}
@@ -180,7 +207,7 @@ export const SignUp: React.FC = () => {
           <YourIndustry
             goBack={() => setStep(SignUpStep.BUSINESS_CATEGORY)}
             setPlanBusiness={() => setStep(SignUpStep.PLAN_BUSINESS)}
-            onRegister={onRegister}
+            onRegister={() => setStep(SignUpStep.PLAN_BUSINESS)}
             sellerDetails={sellerDetails}
             onUpdateValue={onUpdateValue}
             isRegistering={isRegistering}
@@ -188,7 +215,22 @@ export const SignUp: React.FC = () => {
         );
       case SignUpStep.PLAN_BUSINESS:
         return (
-          <PlanYourBusiness goBack={() => setStep(SignUpStep.YOUR_INDUSTRY)} />
+          <PlanYourBusiness
+            setSellerDetails={setSellerDetails}
+            onSelect={() => {
+              onRegister();
+              setStep(SignUpStep.LOADING);
+            }}
+          />
+        );
+      case SignUpStep.LOADING:
+        return <LoadingScreen />;
+      case SignUpStep.LAUNCH:
+        return (
+          <RegistredScreen
+            sellerDetails={sellerDetails}
+            handleContinue={handleLaunchApp}
+          />
         );
       default:
         return null;
@@ -264,10 +306,11 @@ export const SignUp: React.FC = () => {
       fetchWorkspacesAPIResponse.isSuccess &&
       fetchWorkspacesAPIResponse.data
     ) {
-      if (!isEmpty(fetchWorkspacesAPIResponse.data)) {
-        dispatch(authenticate());
-        navigate(ALL_ROUTES.THREAD_BASE_ROUTE.path);
-      }
+      //   if (!isEmpty(fetchWorkspacesAPIResponse.data)) {
+      //     dispatch(authenticate());
+      //     navigate(ALL_ROUTES.THREAD_BASE_ROUTE.path);
+      //   }
+      setStep(SignUpStep.LAUNCH);
     }
   }, [fetchWorkspacesAPIResponse]);
 

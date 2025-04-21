@@ -112,7 +112,7 @@ export const CompanyEditModal: React.FC<CompanyEditModalProps> = ({
               name="GSTNumber"
               title="GSTIN"
               value={firmDetails?.gstin}
-              disabled={isGstinDisabled}
+              disabled={true}
               required={true}
               onBlur={() => {}} // Remove highlight on blur
               inputFieldProps={{
@@ -161,7 +161,7 @@ export const CompanyEditModal: React.FC<CompanyEditModalProps> = ({
             title="Valid Till"
             placeholder="DD-MM-YYYY"
             value={null}
-            disabled={isDisabled}
+            disabled={true}
             onChange={(e) => {
               const formattedDate = e ? e.format('YYYY-MM-DD') : '';
               setFirmDetails({

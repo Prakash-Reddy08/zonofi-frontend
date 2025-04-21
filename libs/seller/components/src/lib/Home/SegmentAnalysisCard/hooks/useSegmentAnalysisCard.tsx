@@ -136,7 +136,6 @@ export const useSegmentAnalysisCard = ({
 
     return colors;
   };
-  console.log('segmentData', segmentData)
   const updateChartToDefaultData = useCallback(() => {
     setChartOptions({
       color: mainColors,

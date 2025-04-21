@@ -1,10 +1,10 @@
 import { ThemeContext, colors } from '@zonofi/shared';
 import * as React from 'react';
-import { ReactJSXElement } from '@emotion/react/types/jsx-namespace';
+
 import { CustomEllipsis } from '@zonofi/seller-design-system';
 
 export interface ThreadSearchItemProps {
-  icon: ReactJSXElement;
+  icon: any;
   firstDesc: string;
   secondDesc?: string;
   thirdDesc?: string;

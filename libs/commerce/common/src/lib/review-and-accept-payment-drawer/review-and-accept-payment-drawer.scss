@@ -127,6 +127,17 @@
             gap: 16px;
           }
         }
+
+        .text-button {
+          color: #34a7e8;
+          font-size: 14px;
+          text-wrap: nowrap;
+          cursor: pointer;
+
+          &:hover {
+            text-decoration: underline;
+          }
+        }
       }
 
       &-payment-buttons {

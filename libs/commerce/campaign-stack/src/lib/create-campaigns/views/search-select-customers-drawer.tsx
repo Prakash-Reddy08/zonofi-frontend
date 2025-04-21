@@ -19,7 +19,7 @@ import {
   StringInputItemOptions,
   TreeInputItemOptions,
 } from '@zonofi/seller-rtk-store';
-import { CustomerSearchFooter } from '../sections/search-footer';
+import { CustomerSearchFooter } from '../sections/customer-search-footer';
 import './search-select-customers-drawer.scss';
 interface SearchSelectCustomeersDrawerProps {
   drawerOpen: boolean;

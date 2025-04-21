@@ -64,6 +64,7 @@ export const ReviewAcceptPaymentDrawer: React.FC<
     files,
     toastMsg,
     setToastMsg,
+    generateDocNumber,
   } = useReviewAndAcceptPaymentDrawer({ onClose, paymentId, isOpen });
   console.log('formData: ', formData);
 
@@ -151,6 +152,7 @@ export const ReviewAcceptPaymentDrawer: React.FC<
                     viewMode={viewMode}
                     fieldPaymentModeMapping={fieldPaymentModeMapping}
                     isImageParsing={isImageParsing}
+                    generateDocNumber={generateDocNumber}
                   />
                   <SelectInvoice
                     formData={formData}

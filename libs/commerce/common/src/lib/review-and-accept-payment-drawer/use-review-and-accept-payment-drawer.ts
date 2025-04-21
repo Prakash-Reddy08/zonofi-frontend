@@ -8,7 +8,9 @@ import {
   getCurrentChannel,
   getPrincipalWorkspaceDetails,
   getUserData,
+  getWorkspace,
   getWorkspaceId,
+  store,
   useAppSelector,
   useConfirmPaymentTransactionMutation,
   useCreatePaymentTransactionMutation,
@@ -18,7 +20,7 @@ import {
   useUploadWorkspaceDocumentsMutation,
 } from '@zonofi/seller-rtk-store';
 import { useEffect, useMemo, useState } from 'react';
-import { ReviewAcceptFormData, SelectedInvoices } from './interface';
+import { InputType, ReviewAcceptFormData, SelectedInvoices } from './interface';
 import {
   useGetCurrentChannelData,
   usePublishMessage,
@@ -92,6 +94,8 @@ export const useReviewAndAcceptPaymentDrawer = ({
   const user = useAppSelector(getUserData);
   const { id: userId, inviteId } = user || {};
   const { customerId, customerDetails } = useGetCurrentChannelData();
+  const workspace = getWorkspace(store.getState());
+  const { spaceName = '' } = workspace || {};
   const [viewMode, setViewMode] = useState(false);
   const [selectedInvoices, setSelectedInvoices] = useState<SelectedInvoices[]>(
     []
@@ -149,8 +153,23 @@ export const useReviewAndAcceptPaymentDrawer = ({
 
   const convertToUTC = (date: string): string => dayjs(date).format();
 
+  const generateDocNumber = () => {
+    const prefix = spaceName.slice(0, 3).toUpperCase();
+    const timestamp = String(Date.now()).slice(0, 10);
+    onUpdateValue('paymentRefCode', `${prefix}${timestamp}`);
+  };
+
   const onUploadPayment = () => {
     let isCreationAllowed = true;
+    if (formData?.paymentRefCode === '') {
+      isCreationAllowed = false;
+      setToastMsg({
+        toast: true,
+        toastType: ToastType.ERROR,
+        msg: 'Please fill the mandatory fields',
+        title: 'Error',
+      });
+    }
     fieldPaymentModeMapping[formData?.paymentMode as PaymentModeEnum]?.map(
       (item, index) => {
         if (
@@ -168,12 +187,6 @@ export const useReviewAndAcceptPaymentDrawer = ({
         }
       }
     );
-    const dynamicFields = fieldPaymentModeMapping[
-      formData?.paymentMode as PaymentModeEnum
-    ]?.reduce((acc, item) => {
-      acc[item.fieldKey] = formData?.[item.fieldKey];
-      return acc;
-    }, {} as Record<string, any>);
 
     const payloadObject = {
       sellerWorkspaceId: workspaceId,
@@ -193,7 +206,16 @@ export const useReviewAndAcceptPaymentDrawer = ({
           doctype: 'PYMNT',
         };
       }),
-      ...dynamicFields,
+      paymentRefCode: formData?.paymentRefCode,
+      narration: formData?.narration,
+      instrumentNumber: formData?.instrumentNumber,
+      cardType: formData?.cardType,
+      upiId: formData?.upiId,
+      bankReference: formData?.bankReference,
+      bankName: formData?.bankName,
+      bankAccountNumber: formData?.bankAccountNumber,
+      cardNumber: formData?.cardNumber,
+      paymentProvider: formData?.paymentProvider,
     };
     if (isCreationAllowed) {
       createPaymentTransaction(payloadObject);
@@ -202,12 +224,18 @@ export const useReviewAndAcceptPaymentDrawer = ({
 
   const onConfirmPayment = () => {
     let isConfirmAllowed = true;
+    if (formData?.paymentRefCode === '') {
+      isConfirmAllowed = false;
+      setToastMsg({
+        toast: true,
+        toastType: ToastType.ERROR,
+        msg: 'Please fill the mandatory fields',
+        title: 'Error',
+      });
+    }
     fieldPaymentModeMapping[formData?.paymentMode as PaymentModeEnum]?.map(
       (item, index) => {
-        if (
-          item?.fieldKey !== 'narration' &&
-          formData?.[item?.fieldKey] === null
-        ) {
+        if (formData?.[item?.fieldKey] === null) {
           isConfirmAllowed = false;
           setToastMsg({
             toast: true,
@@ -218,21 +246,15 @@ export const useReviewAndAcceptPaymentDrawer = ({
         }
       }
     );
-    const dynamicFields = fieldPaymentModeMapping[
-      formData?.paymentMode as PaymentModeEnum
-    ]?.reduce((acc, item) => {
-      acc[item.fieldKey] = formData?.[item.fieldKey];
-      return acc;
-    }, {} as Record<string, any>);
 
     const payloadObject = {
-      sellerWorkspaceId: workspaceId,
-      buyerWorkspaceId: customerDetails?.invitedWorkspaceId || '',
-      inviteId: String(customerId),
-      createdBy: userId,
+      sellerWorkspaceId: formData?.sellerWorkspaceId,
+      buyerWorkspaceId: formData?.buyerWorkspaceId,
+      inviteId: formData.inviteId,
+      createdBy: formData?.createdBy,
       paymentDate: convertToUTC(formData?.paymentDate),
       amountPaid: Number(formData?.amountPaid),
-      currencyCode: 'INR',
+      currencyCode: formData?.currencyCode,
       paymentMode: formData?.paymentMode,
       paymentType: formData?.paymentType,
       doctype: 'PYMNT',
@@ -243,7 +265,16 @@ export const useReviewAndAcceptPaymentDrawer = ({
           doctype: 'PYMNT',
         };
       }),
-      ...dynamicFields,
+      paymentRefCode: formData?.paymentRefCode,
+      narration: formData?.narration,
+      instrumentNumber: formData?.instrumentNumber,
+      cardType: formData?.cardType,
+      upiId: formData?.upiId,
+      bankReference: formData?.bankReference,
+      bankName: formData?.bankName,
+      bankAccountNumber: formData?.bankAccountNumber,
+      cardNumber: formData?.cardNumber,
+      paymentProvider: formData?.paymentProvider,
     };
     if (isConfirmAllowed) {
       confirmPaymentTransactionAPI(payloadObject);
@@ -308,128 +339,115 @@ export const useReviewAndAcceptPaymentDrawer = ({
 
   const fieldPaymentModeMapping = useMemo(
     () => ({
-      [PaymentModeEnum.CASH]: [
-        {
-          fieldName: 'Doc Number',
-          fieldKey: 'paymentRefCode',
-          mandatory: true,
-        },
-        // { fieldName: 'Reference Number', fieldKey: 'bankReference' },
-        { fieldName: 'Narration', fieldKey: 'narration', mandatory: false },
-      ],
+      [PaymentModeEnum.CASH]: [],
       [PaymentModeEnum.UPI]: [
         {
-          fieldName: 'Doc Number',
-          fieldKey: 'paymentRefCode',
+          fieldName: 'UPI ID',
+          fieldKey: 'upiId',
           mandatory: true,
+          minNoOfChar: null,
+          inputType: InputType.ALPHANUMERIC_SPECIAL,
         },
-        { fieldName: 'UPI ID', fieldKey: 'upiId', mandatory: false },
-        { fieldName: 'UTR No', fieldKey: 'bankReference', mandatory: true },
-        // { fieldName: 'Reference Number', fieldKey: 'referenceTransactionNumber' },
-        { fieldName: 'Narration', fieldKey: 'narration', mandatory: false },
+        {
+          fieldName: 'UTR No',
+          fieldKey: 'bankReference',
+          mandatory: true,
+          minNoOfChar: null,
+          inputType: InputType.ALPHANUMERIC,
+        },
       ],
       BNTR: [
         {
-          fieldName: 'Doc Number',
-          fieldKey: 'paymentRefCode',
-          mandatory: true,
+          fieldName: 'UTR No',
+          fieldKey: 'bankReference',
+          mandatory: false,
+          minNoOfChar: null,
+          inputType: InputType.ALPHANUMERIC,
         },
-        // { fieldName: 'Reference Number', fieldKey: 'paymentRefCode' },
-        { fieldName: 'UTR No', fieldKey: 'bankReference', mandatory: false },
-        { fieldName: 'Bank Name', fieldKey: 'bankName', mandatory: true },
+        {
+          fieldName: 'Bank Name',
+          fieldKey: 'bankName',
+          mandatory: true,
+          minNoOfChar: null,
+          inputType: InputType.ALPHABETIC,
+        },
         {
           fieldName: 'Account Number',
           fieldKey: 'bankAccountNumber',
           mandatory: true,
+          minNoOfChar: 15,
+          inputType: InputType.NUMERIC,
         },
-        { fieldName: 'Narration', fieldKey: 'narration', mandatory: false },
       ],
-      // [PaymentModeEnum.ONLINE]: [
-      //   { fieldName: 'Reference Number', fieldKey: 'paymentRefCode' },
-      //   { fieldName: 'Bank Name', fieldKey: 'bankName' },
-      //   { fieldName: 'Account Number', fieldKey: 'bankAccountNumber' },
-      //   { fieldName: 'Narration', fieldKey: 'narration' },
-      // ],
-      // [PaymentModeEnum.WALLET]: [
-      //   { fieldName: 'Reference Number', fieldKey: 'paymentRefCode' },
-      //   { fieldName: 'Bank Name', fieldKey: 'bankName' },
-      //   { fieldName: 'Account Number', fieldKey: 'bankAccountNumber' },
-      //   { fieldName: 'Narration', fieldKey: 'narration' },
-      // ],
-      // [PaymentModeEnum.NET_BANKING]: [
-      //   { fieldName: 'Reference Number', fieldKey: 'paymentRefCode' },
-      //   { fieldName: 'Bank Name', fieldKey: 'bankName' },
-      //   { fieldName: 'Account Number', fieldKey: 'bankAccountNumber' },
-      //   { fieldName: 'Narration', fieldKey: 'narration' },
-      // ],
       [PaymentModeEnum.CREDIT_CARD]: [
-        {
-          fieldName: 'Doc Number',
-          fieldKey: 'paymentRefCode',
-          mandatory: true,
-        },
         {
           fieldName: 'Credit/Debit Card Number',
           fieldKey: 'cardNumber',
           mandatory: true,
+          minNoOfChar: 15,
+          inputType: InputType.NUMERIC,
         },
-        // { fieldName: 'Reference Number', fieldKey: 'paymentRefCode' },
-        // { fieldName: 'Bank Name', fieldKey: 'bankName' },
-        // { fieldName: 'Account Number', fieldKey: 'bankAccountNumber' },
-        { fieldName: 'Card Type', fieldKey: 'cardType', mandatory: false },
+        {
+          fieldName: 'Card Type',
+          fieldKey: 'cardType',
+          mandatory: false,
+          minNoOfChar: null,
+          inputType: InputType.ALPHABETIC,
+        },
         {
           fieldName: 'Provider',
           fieldKey: 'paymentProvider',
           mandatory: false,
+          minNoOfChar: null,
+          inputType: InputType.ALPHANUMERIC,
         },
-        { fieldName: 'Narration', fieldKey: 'narration', mandatory: false },
       ],
       CHQ: [
-        {
-          fieldName: 'Doc Number',
-          fieldKey: 'paymentRefCode',
-          mandatory: true,
-        },
         {
           fieldName: 'Cheque Number',
           fieldKey: 'instrumentNumber',
           mandatory: true,
+          minNoOfChar: null,
+          inputType: InputType.ALPHANUMERIC,
         },
-        // { fieldName: 'Reference Number', fieldKey: 'paymentRefCode' },
-        { fieldName: 'Bank Name', fieldKey: 'bankName', mandatory: true },
+        {
+          fieldName: 'Bank Name',
+          fieldKey: 'bankName',
+          mandatory: true,
+          minNoOfChar: null,
+          inputType: InputType.ALPHABETIC,
+        },
         {
           fieldName: 'Account Number',
           fieldKey: 'bankAccountNumber',
           mandatory: false,
+          minNoOfChar: null,
+          inputType: InputType.NUMERIC,
         },
-        { fieldName: 'Narration', fieldKey: 'narration', mandatory: false },
       ],
       DD: [
-        {
-          fieldName: 'Doc Number',
-          fieldKey: 'paymentRefCode',
-          mandatory: true,
-        },
-        // { fieldName: 'Reference Number', fieldKey: 'paymentRefCode' },
         {
           fieldName: 'Demand Draft Number',
           fieldKey: 'instrumentNumber',
           mandatory: true,
+          minNoOfChar: null,
+          inputType: InputType.ALPHANUMERIC,
         },
-        { fieldName: 'Bank Name', fieldKey: 'bankName', mandatory: true },
+        {
+          fieldName: 'Bank Name',
+          fieldKey: 'bankName',
+          mandatory: true,
+          minNoOfChar: null,
+          inputType: InputType.ALPHABETIC,
+        },
         {
           fieldName: 'Account Number',
           fieldKey: 'bankAccountNumber',
           mandatory: true,
+          minNoOfChar: null,
+          inputType: InputType.NUMERIC,
         },
-        { fieldName: 'Narration', fieldKey: 'narration', mandatory: false },
       ],
-      // CREDIT_NOTE: [
-      //   { fieldName: 'Reference Number', fieldKey: 'paymentRefCode' },
-      //   { fieldName: 'Bank Name', fieldKey: 'bankName' },
-      //   { fieldName: 'Account Number', fieldKey: 'bankAccountNumber' },
-      //   { fieldName: 'Narration', fieldKey: 'narration' },
-      // ],
     }),
     []
   );
@@ -775,5 +793,6 @@ export const useReviewAndAcceptPaymentDrawer = ({
     files,
     toastMsg,
     setToastMsg,
+    generateDocNumber,
   };
 };

@@ -142,7 +142,7 @@ export const TeamMembersDetails: React.FC<TeamMembersDetails> = ({
         () => setPhoneStatus({ message: '', isError: false }),
         15000
       );
-    //@ts-ignore
+      //@ts-ignore
       setPhoneTimeId(phoneTimerId);
     }
   }, [phoneStatus]);

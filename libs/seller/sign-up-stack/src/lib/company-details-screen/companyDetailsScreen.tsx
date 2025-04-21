@@ -25,6 +25,20 @@ export const CompanyDetailsScreen: React.FC<CompanyDetailsScreenProps> = ({
   const [isEditingAddress, setIsEditingAddress] = useState(false);
   const [states, setStates] = useState<{ label: string; value: string }[]>([]);
   const [getStatesReq, getStatesRes] = useLazyGetAllStatesQuery();
+  const [errors, setErrors] = useState<{
+    pinCode?: string;
+  }>({});
+  const validateFields = () => {
+    const newErrors: { companyName?: string; pinCode?: string } = {};
+
+    if (sellerDetails?.pinCode && sellerDetails.pinCode.length !== 6) {
+      newErrors.pinCode = 'Pin Code must be 6 digits';
+    }
+
+    setErrors(newErrors);
+
+    return Object.keys(newErrors).length === 0;
+  };
   useEffect(() => {
     getStatesReq();
   }, []);
@@ -45,6 +59,19 @@ export const CompanyDetailsScreen: React.FC<CompanyDetailsScreenProps> = ({
       setStates(list);
     }
   }, [getStatesRes]);
+  useEffect(() => {
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Enter') {
+        if (validateFields()) {
+          setShowContactDetails();
+        }
+      }
+    };
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [validateFields]);
   return (
     <SignUpContainer customClass="custom">
       <div className="company-details-screen">
@@ -71,16 +98,16 @@ export const CompanyDetailsScreen: React.FC<CompanyDetailsScreenProps> = ({
               </div>
             </div>
             <div className="company-details-grid">
-              <div className="company-detail-item">
-                <span className="icon">
-                  <img
-                    src={SVGS.GstinIcon}
-                    width={20}
-                    height={20}
-                    className="GstinIcon"
-                  />
-                </span>
-                {sellerDetails?.gstin && sellerDetails?.gstin?.length !== 0 && (
+              {sellerDetails?.gstin && sellerDetails?.gstin?.length !== 0 && (
+                <div className="company-detail-item">
+                  <span className="icon">
+                    <img
+                      src={SVGS.GstinIcon}
+                      width={20}
+                      height={20}
+                      className="GstinIcon"
+                    />
+                  </span>
                   <div className="content">
                     <label>GSTIN</label>
                     <p>
@@ -93,22 +120,24 @@ export const CompanyDetailsScreen: React.FC<CompanyDetailsScreenProps> = ({
                       />
                     </p>
                   </div>
-                )}
-              </div>
-              <div className="company-detail-item">
-                <span className="icon">
-                  <img
-                    src={SVGS.CalendarIcon}
-                    width={20}
-                    height={20}
-                    className="CalendarIcon"
-                  />
-                </span>
-                <div className="content">
-                  <label>Valid Till</label>
-                  <p>{sellerDetails?.gstValidTill}</p>
                 </div>
-              </div>
+              )}
+              {sellerDetails?.gstValidTill && (
+                <div className="company-detail-item">
+                  <span className="icon">
+                    <img
+                      src={SVGS.CalendarIcon}
+                      width={20}
+                      height={20}
+                      className="CalendarIcon"
+                    />
+                  </span>
+                  <div className="content">
+                    <label>Valid Till</label>
+                    <p>{sellerDetails?.gstValidTill}</p>
+                  </div>
+                </div>
+              )}
             </div>
           </div>
           <div className="detailsTrade_sec">
@@ -208,7 +237,7 @@ export const CompanyDetailsScreen: React.FC<CompanyDetailsScreenProps> = ({
                 <div className="editaddress_bottom">
                   <ZoInputText
                     name="city"
-                    title="city"
+                    title="City"
                     placeholder="City"
                     value={sellerDetails?.city}
                     onBlur={() => {}}
@@ -230,28 +259,42 @@ export const CompanyDetailsScreen: React.FC<CompanyDetailsScreenProps> = ({
                     onSelectValue={(val: string) => onUpdateValue('state', val)}
                     options={states}
                   />
-                  <ZoInputText
-                    title="Pin Code"
-                    placeholder="500081"
-                    value={sellerDetails?.pinCode}
-                    onBlur={() => {}}
-                    inputFieldProps={{
-                      value: sellerDetails?.pinCode,
-                      onChange: (e: { target: { value: string } }) => {
-                        const newValue = e.target.value;
-                        if (/^\d{0,6}$/.test(newValue)) {
-                          onUpdateValue('pinCode', newValue);
-                        }
-                      },
-                    }}
-                    endAdornment={
-                      <span className="text-gray-500">
-                        {' '}
-                        {sellerDetails?.pinCode.length}/6{' '}
-                      </span>
-                    }
-                    name=""
-                  />
+                  <div className="pincode_sec">
+                    <ZoInputText
+                      title="Pin Code"
+                      placeholder="500081"
+                      value={sellerDetails?.pinCode}
+                      onBlur={() => {}}
+                      inputFieldProps={{
+                        value: sellerDetails?.pinCode,
+                        onChange: (e: { target: { value: string } }) => {
+                          const newValue = e.target.value;
+                          if (/^\d{0,6}$/.test(newValue)) {
+                            onUpdateValue('pinCode', newValue);
+                          }
+                        },
+                      }}
+                      endAdornment={
+                        <span className="text-gray-500">
+                          {' '}
+                          {sellerDetails?.pinCode.length}/6{' '}
+                        </span>
+                      }
+                      name=""
+                      error={(errors?.pinCode?.length || 0) > 0}
+                    />
+                    {(errors?.pinCode?.length || 0) > 0 && (
+                      <div className="gst-err-msg primary-font-regular">
+                        <img
+                          src={SVGS.ErrorIcon}
+                          width={16}
+                          height={16}
+                          className="ErrorIcon"
+                        />
+                        {errors?.pinCode}{' '}
+                      </div>
+                    )}
+                  </div>
                 </div>
               </div>
             )}
@@ -282,7 +325,11 @@ export const CompanyDetailsScreen: React.FC<CompanyDetailsScreenProps> = ({
               </span>
             }
             // onClick={() => console.log('Continue with company details')}
-            onClick={() => setShowContactDetails()}
+            onClick={() => {
+              if (validateFields()) {
+                setShowContactDetails();
+              }
+            }}
             className="sign-up-now-btn"
             disabled={sellerDetails?.companyName?.length === 0}
           />
