@@ -28,9 +28,13 @@ interface CampaignProps {
   actionType: CampaignActionType;
   setOpenCustomerUploadDrawer: React.Dispatch<React.SetStateAction<boolean>>;
   openCustomerUploadDrawer: boolean;
+  openProductUploadDrawer: boolean;
+  setOpenProductUploadDrawer: React.Dispatch<React.SetStateAction<boolean>>;
   setOpenCustomersDrawer: React.Dispatch<React.SetStateAction<boolean>>;
   openCustomersDrawer: boolean;
   addCustomerSuccess: () => void;
+  setOpenProductsDrawer: React.Dispatch<React.SetStateAction<boolean>>;
+  openProductsDrawer: boolean;
 }
 
 export const Campaign: React.FC<CampaignProps> = ({
@@ -48,9 +52,13 @@ export const Campaign: React.FC<CampaignProps> = ({
   actionType,
   setOpenCustomerUploadDrawer,
   openCustomerUploadDrawer,
+  openProductUploadDrawer,
+  setOpenProductUploadDrawer,
   setOpenCustomersDrawer,
   openCustomersDrawer,
   addCustomerSuccess,
+  setOpenProductsDrawer,
+  openProductsDrawer,
 }) => {
   return (
     <div className="create-campaign-campaign-page">
@@ -103,7 +111,14 @@ export const Campaign: React.FC<CampaignProps> = ({
       )}
       {currentStep === 'Products' && (
         <div className="create-campaign-campaign-page-product">
-          <ProductsList campaignData={campaignData} onChange={onChange} />
+          <ProductsList
+            campaignData={campaignData}
+            onChange={onChange}
+            setOpenProductsDrawer={setOpenProductsDrawer}
+            openProductsDrawer={openProductsDrawer}
+            openProductUploadDrawer={openProductUploadDrawer}
+            setOpenProductUploadDrawer={setOpenProductUploadDrawer}
+          />
           <CampaignMobilePreview
             campaignData={campaignData}
             fileData={fileData}

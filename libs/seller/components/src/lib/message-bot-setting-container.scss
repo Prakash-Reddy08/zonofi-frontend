@@ -1,0 +1,17 @@
+.message-bot-setting-container {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 18px;
+  border-radius: 12px;
+  background-color: #ffffff;
+
+  &-header {
+    display: flex;
+    flex-direction: column;
+
+    span:nth-child(2) {
+      color: #8c8c8c;
+    }
+  }
+}

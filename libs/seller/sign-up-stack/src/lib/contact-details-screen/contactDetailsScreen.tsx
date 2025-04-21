@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { ZoButton, ZoInputText } from '@zonofi/zo-components';
 import Button from '@mui/material/Button';
 import { SVGS } from '../assets';
@@ -22,7 +22,7 @@ export const ContactDetailsScreen: React.FC<ContactDetailsScreenProps> = ({
   const [contactNameError, setContactNameError] = useState('');
   const [emailIdError, setEmailIdError] = useState('');
 
-  const validate = () => {
+  const validate = useCallback(() => {
     let isValid = true;
 
     // Contact Name: required + alphabetic only
@@ -48,7 +48,7 @@ export const ContactDetailsScreen: React.FC<ContactDetailsScreenProps> = ({
     }
 
     return isValid;
-  };
+  }, [sellerDetails]);
 
   const handleContinue = () => {
     if (validate()) {
@@ -56,7 +56,20 @@ export const ContactDetailsScreen: React.FC<ContactDetailsScreenProps> = ({
       setBusinessCategory();
     }
   };
-
+  useEffect(() => {
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Enter') {
+        if (validate()) {
+          console.log('Continue with contact details');
+          setBusinessCategory();
+        }
+      }
+    };
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [validate]);
   return (
     <SignUpContainer customClass="custom">
       <div className="contact-details-screen">
@@ -97,6 +110,7 @@ export const ContactDetailsScreen: React.FC<ContactDetailsScreenProps> = ({
                 required={true}
                 placeholder="Placeholder"
                 name="contactName"
+                focusInput={true}
                 startAdornment={
                   <span className="icon">
                     <img

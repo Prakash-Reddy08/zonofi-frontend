@@ -1,94 +1,212 @@
-import React, { useState, useEffect, useContext } from 'react';
+import React, { useState, useContext, useMemo } from 'react';
 import Button from '@mui/material/Button';
 import './myPlanCreditsData.scss';
 import { ThemeContext, colors } from '@zonofi/shared';
-import { SVGS } from '@zonofi/seller-components';
+import { SVGS } from '../Assets';
 import { LinearProgress } from '@mui/material';
 import { Tooltip } from '@mui/material';
 import { TopUpModalDetails } from './components/topUpModalDetails';
+import {
+  BillingAndPlanDetailsResponse,
+  useLazyGetBillingAndPlanDetailsQuery,
+} from '@zonofi/seller-rtk-store';
+import moment from 'moment';
+import { getFormattedAmount } from '@zonofi/common';
 
-
-export const MyPlanCreditsData: React.FC = () => {
+interface MyPlanCreditsDataProps {
+  getCreditAndBillilngAPIResponse: ReturnType<
+    typeof useLazyGetBillingAndPlanDetailsQuery
+  >[1];
+}
+export const MyPlanCreditsData: React.FC<MyPlanCreditsDataProps> = ({
+  getCreditAndBillilngAPIResponse,
+}) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
-
   const [isTopUpModalOpen, setIsTopUpModalOpen] = useState(false);
   const [topUpAmount, setTopUpAmount] = useState('');
+  const isLoading = useMemo(
+    () => getCreditAndBillilngAPIResponse.isLoading,
+    [getCreditAndBillilngAPIResponse]
+  );
+  const {
+    planAndSubscriptionDetails,
+    accountBalance,
+    messageConsumption,
+    orderConsumption,
+  } = useMemo(() => {
+    const data =
+      getCreditAndBillilngAPIResponse.data as BillingAndPlanDetailsResponse;
+    return {
+      ...data,
+    };
+  }, [getCreditAndBillilngAPIResponse.data]);
 
+  console.log(
+    'plan47',
+    getCreditAndBillilngAPIResponse.data,
+    planAndSubscriptionDetails,
+    accountBalance,
+    messageConsumption,
+    orderConsumption
+  );
   return (
-    <div className='myPlanAndCredits' style={{ fontFamily: theme.fontConfig.regular.fontFamily }}>
-      <div className='myPlan_sec'>
-        <div className='topSec'>
-          <div className='left'>
-            <span className='icon'><img width={20} height={20} src={SVGS.MyPlanIcon} /></span>
-            <div className='content'>
-              <h3 style={{ fontFamily: theme.fontConfig.semiBold.fontFamily }}>My Plan</h3>
-              <span>Valid till 31 Mar 2025</span>
+    <div
+      className="myPlanAndCredits"
+      style={{ fontFamily: theme.fontConfig.regular.fontFamily }}
+    >
+      <div className="myPlan_sec">
+        <div className="topSec">
+          <div className="left">
+            <span className="icon">
+              <img width={20} height={20} src={SVGS.MyPlanIcon} />
+            </span>
+            <div className="content">
+              <h3 style={{ fontFamily: theme.fontConfig.semiBold.fontFamily }}>
+                My Plan
+              </h3>
+              <span>
+                Valid till{' '}
+                {moment(
+                  planAndSubscriptionDetails?.subscription?.nextBillingAt || ''
+                ).format('DD MMM YYYY')}
+              </span>
             </div>
           </div>
-          <Button className='managePlan' style={{ fontFamily: theme.fontConfig.semiBold.fontFamily }} variant="text">Manage Plan <img width={20} height={20} src={SVGS.RightArrowIcon} /></Button>
+          <Button
+            className="managePlan"
+            style={{ fontFamily: theme.fontConfig.semiBold.fontFamily }}
+            variant="text"
+          >
+            Manage Plan <img width={20} height={20} src={SVGS.RightArrowIcon} />
+          </Button>
         </div>
-        <div className='planName_sec'>
-          <div className='left_sec'>
-            <span className='planName'>Plan Name</span>
-            <div className='head'><h4 style={{ fontFamily: theme.fontConfig.semiBold.fontFamily }}>Basic - Prepaid</h4><span className='actionIcon'>Active</span></div>
-            <span className='content'>
-              <span>₹20,000/quarter</span>•<span>Auto-renews in 30 Days</span>
+        <div className="planName_sec">
+          <div className="left_sec">
+            <span className="planName">Plan Name</span>
+            <div className="head">
+              <h4 style={{ fontFamily: theme.fontConfig.semiBold.fontFamily }}>
+                {planAndSubscriptionDetails?.subscription?.subscriptionName ||
+                  ''}
+              </h4>
+              <span className="actionIcon">
+                {planAndSubscriptionDetails?.subscription?.status || ''}
+              </span>
+            </div>
+            <span className="content">
+              <span>
+                {planAndSubscriptionDetails?.subscription?.amount || '-'}
+                /quarter
+              </span>
+              •
+              <span>
+                Auto-renews in{' '}
+                {`${
+                  planAndSubscriptionDetails?.subscription?.interval ?? '-'
+                } ${
+                  planAndSubscriptionDetails?.subscription?.interval_unit ?? '-'
+                }`}
+              </span>
             </span>
           </div>
-          <div className='right_sec'>
-            <span className='paymentMethod'>Payment Method</span>
-            <span className='cardDetails'><img width={20} height={20} src={SVGS.VisaIcon} /> **** 4933</span>
-          </div>
+          {/* <div className="right_sec">
+            <span className="paymentMethod">Payment Method</span>
+            <span className="cardDetails">
+              <img width={20} height={20} src={SVGS.VisaIcon} /> **** 4933
+            </span>
+          </div> */}
         </div>
-        <div className='planIncludes_sec'>
-          <span className='content'>
-            Plan Includes
-          </span>
+        <div className="planIncludes_sec">
+          <span className="content">Plan Includes</span>
           <ul>
-            <li><img width={20} height={20} src={SVGS.CheckIcon} /> Billed @ ₹20 / Order received</li>
-            <li><img width={20} height={20} src={SVGS.CheckIcon} /> Includes ₹1,000 WhatsApp Credits</li>
-            <li><img width={20} height={20} src={SVGS.CheckIcon} /> Includes ₹2,000 Services Credits*</li>
+            <li>
+              <img width={20} height={20} src={SVGS.CheckIcon} />
+              {planAndSubscriptionDetails?.subscription?.descryption ?? '-'}
+            </li>
           </ul>
         </div>
       </div>
-      <div className='credit_sec'>
-        <div className='topSec'>
-          <div className='left'>
-            <span className='icon'><img width={20} height={20} src={SVGS.WalletIcon} /></span>
-            <div className='content'>
-              <h3 style={{ fontFamily: theme.fontConfig.semiBold.fontFamily }}>Credits</h3>
+      <div className="credit_sec">
+        <div className="topSec">
+          <div className="left">
+            <span className="icon">
+              <img width={20} height={20} src={SVGS.WalletIcon} />
+            </span>
+            <div className="content">
+              <h3 style={{ fontFamily: theme.fontConfig.semiBold.fontFamily }}>
+                Credits
+              </h3>
               <span>Plan credits valid till 31 Mar 2025</span>
             </div>
           </div>
-          <Button className='managePlan' style={{ fontFamily: theme.fontConfig.semiBold.fontFamily }} variant="text">View Transactions <img width={20} height={20} src={SVGS.RightArrowIcon} /></Button>
+          <Button
+            className="managePlan"
+            style={{ fontFamily: theme.fontConfig.semiBold.fontFamily }}
+            variant="text"
+          >
+            View Transactions{' '}
+            <img width={20} height={20} src={SVGS.RightArrowIcon} />
+          </Button>
         </div>
-        <div className='topUp_sec'>
-          <span className='MessagesCredits'>
-            <span className='content'>
+        <div className="topUp_sec">
+          <span className="MessagesCredits">
+            <span className="content">
               Messages Credits
               <Tooltip title="Messages Credits" arrow>
                 <img width={20} height={20} src={SVGS.InfoIcon} />
               </Tooltip>
             </span>
-            <span className='price' style={{ fontFamily: theme.fontConfig.semiBold.fontFamily }}>₹2,645.7</span>
+            <span
+              className="price"
+              style={{ fontFamily: theme.fontConfig.semiBold.fontFamily }}
+            >
+              {getFormattedAmount(
+                accountBalance?.find((x) => x?.balanceType === 'transactions')
+                  ?.amount
+              )}
+            </span>
           </span>
-          <span className='OrderCredits'>
-            <span className='content'>
+          <span className="OrderCredits">
+            <span className="content">
               Order Credits
               <Tooltip title="Order Credits" arrow>
                 <img width={20} height={20} src={SVGS.InfoIcon} />
               </Tooltip>
             </span>
-            <span className='price' style={{ fontFamily: theme.fontConfig.semiBold.fontFamily }}>₹16,000</span>
+            <span
+              className="price"
+              style={{ fontFamily: theme.fontConfig.semiBold.fontFamily }}
+            >
+              {getFormattedAmount(
+                accountBalance?.find((x) => x?.balanceType === 'consumptions')
+                  ?.amount
+              )}
+            </span>
           </span>
-          <Button className='topUp_btn' variant="contained" style={{ fontFamily: theme.fontConfig.semiBold.fontFamily }}
-            onClick={() => setIsTopUpModalOpen(true)} >Top Up</Button>
+          <Button
+            className="topUp_btn"
+            variant="contained"
+            style={{ fontFamily: theme.fontConfig.semiBold.fontFamily }}
+            onClick={() => setIsTopUpModalOpen(true)}
+          >
+            Top Up
+          </Button>
         </div>
-        <div className='linearProgress message'>
-          <span className='message_content'>
-            <span className='left'>Messages</span>
-            <span className='right'>Used ₹2,354.3/₹5,000</span>
+        <div className="linearProgress message">
+          <span className="message_content">
+            <span className="left">Messages</span>
+            <span className="right">
+              Used{' '}
+              {`${getFormattedAmount(
+                accountBalance?.find((x) => x?.balanceType === 'transactions')
+                  ?.totalCredit -
+                  accountBalance?.find((x) => x?.balanceType === 'transactions')
+                    ?.amount
+              )}/${getFormattedAmount(
+                accountBalance?.find((x) => x?.balanceType === 'transactions')
+                  ?.totalCredit
+              )}`}
+            </span>
           </span>
           <LinearProgress
             variant="determinate"
@@ -106,23 +224,91 @@ export const MyPlanCreditsData: React.FC = () => {
               },
             }}
           />
-          <span className='msgDetails'>
-            <span className='utility'><span className='dots'>•</span>Utility: ₹1,000 • ₹0.12/message <Tooltip title="Utility: ₹1,000 • ₹0.12/message" arrow>
-              <img width={20} height={20} src={SVGS.InfoIcon} />
-            </Tooltip></span> •
-            <span className='marketing'><span className='dots'>•</span>Marketing: ₹1,354 • ₹0.88/message <Tooltip title="Marketing: ₹1,354 • ₹0.88/message" arrow>
-              <img width={20} height={20} src={SVGS.InfoIcon} />
-            </Tooltip></span>
+          <span className="msgDetails">
+            <span className="utility">
+              <span className="dots">•</span>Utility:{' '}
+              {`${getFormattedAmount(
+                Number(messageConsumption?.total_utility_conversation_charge)
+              )}`}{' '}
+              •{' '}
+              {`${
+                planAndSubscriptionDetails?.addons?.find(
+                  (x) => x?.name === 'Utility'
+                )?.price ?? 0
+              }/message`}{' '}
+              <Tooltip
+                title={`Utility: ${getFormattedAmount(
+                  Number(messageConsumption?.total_utility_conversation_charge)
+                )} •  ${`${
+                  planAndSubscriptionDetails?.addons?.find(
+                    (x) => x?.name === 'Utility Messages '
+                  )?.price ?? 0
+                }/message`}`}
+                arrow
+              >
+                <img width={20} height={20} src={SVGS.InfoIcon} />
+              </Tooltip>
+            </span>{' '}
+            •
+            <span className="marketing">
+              <span className="dots">•</span>Marketing:{' '}
+              {`${getFormattedAmount(
+                Number(messageConsumption?.total_marketing_conversation_charge)
+              )}`}{' '}
+              •{' '}
+              {`${
+                planAndSubscriptionDetails?.addons?.find(
+                  (x) => x?.name === 'Maketing Messages'
+                )?.price ?? 0
+              }/message`}{' '}
+              <Tooltip
+                title={`Marketing: ${getFormattedAmount(
+                  Number(
+                    messageConsumption?.total_marketing_conversation_charge
+                  )
+                )} •  ${`${
+                  planAndSubscriptionDetails?.addons?.find(
+                    (x) => x?.name === 'Maketing Messages'
+                  )?.price ?? 0
+                }/message`}`}
+                arrow
+              >
+                <img width={20} height={20} src={SVGS.InfoIcon} />
+              </Tooltip>
+            </span>
           </span>
-          <span className='msgDetails outIn'>
-            <span className='outbound'><span className='icon'><img src={SVGS.LeftUpIcon} width={12} height={12} /></span>Outbound: 4,98,384</span> •
-            <span className='inbound'><span className='icon'><img src={SVGS.LeftDownIcon} width={12} height={12} /></span>Inbound: 9,38,828</span>
-          </span>
+          {/* <span className="msgDetails outIn">
+            <span className="outbound">
+              <span className="icon">
+                <img src={SVGS.LeftUpIcon} width={12} height={12} />
+              </span>
+              Outbound: 4,98,384
+            </span>{' '}
+            •
+            <span className="inbound">
+              <span className="icon">
+                <img src={SVGS.LeftDownIcon} width={12} height={12} />
+              </span>
+              Inbound: 9,38,828
+            </span>
+          </span> */}
         </div>
-        <div className='orders_section'>
-          <span className='message_content'>
-            <span className='left'>Orders test</span>
-            <span className='right'>Used ₹4,000/₹20,000</span>
+        <div className="orders_section">
+          <span className="message_content">
+            <span className="left">Orders test</span>
+            <span className="right">
+              {' '}
+              Used{' '}
+              {`${getFormattedAmount(
+                accountBalance?.find((x) => x?.balanceType === 'consumptions')
+                  ?.totalCredit -
+                  accountBalance?.find((x) => x?.balanceType === 'consumptions')
+                    ?.amount
+              )}/${getFormattedAmount(
+                accountBalance?.find((x) => x?.balanceType === 'consumptions')
+                  ?.totalCredit
+              )}`}
+            </span>
           </span>
           <LinearProgress
             variant="determinate"
@@ -140,9 +326,20 @@ export const MyPlanCreditsData: React.FC = () => {
               },
             }}
           />
-          <span className='orderPrice_sec'>
-            <span className='order'><span className='icon'></span>Orders received: 200</span> •
-            <span className='price'><span className='icon'></span>Price per order: ₹20</span>
+          <span className="orderPrice_sec">
+            <span className="order">
+              <span className="icon"></span>Orders received:{' '}
+              {`${orderConsumption?.totalOrderCount ?? 0}`}
+            </span>{' '}
+            •
+            <span className="price">
+              <span className="icon"></span>Price per order:{' '}
+              {`${getFormattedAmount(
+                planAndSubscriptionDetails?.addons?.find(
+                  (x) => x?.name === 'Order'
+                )?.price ?? 0
+              )}/message`}
+            </span>
           </span>
         </div>
       </div>
@@ -158,5 +355,5 @@ export const MyPlanCreditsData: React.FC = () => {
         setAmount={setTopUpAmount}
       />
     </div>
-  )
-}
+  );
+};
