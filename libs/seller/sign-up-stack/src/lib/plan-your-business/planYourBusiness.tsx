@@ -3,10 +3,14 @@ import { ZoButton, ZoInputText } from '@zonofi/zo-components';
 import Button from '@mui/material/Button';
 import { SVGS } from '../assets';
 import './planYourBusiness.scss';
-import { useLazyGetBusinessPlanDetailsQuery } from '@zonofi/seller-rtk-store';
+import {
+  SellerDetails,
+  useLazyGetBusinessPlanDetailsQuery,
+} from '@zonofi/seller-rtk-store';
 
 interface PlanYourBusinessProps {
-  onSelect: (plan: string) => void;
+  onSelect: () => void;
+  setSellerDetails: React.Dispatch<React.SetStateAction<SellerDetails>>;
 }
 
 const plans = [
@@ -78,6 +82,7 @@ const plans = [
 
 export const PlanYourBusiness: React.FC<PlanYourBusinessProps> = ({
   onSelect,
+  setSellerDetails,
 }) => {
   const [selectedPlanBusiness, setselectedPlanBusiness] = useState<
     string | undefined
@@ -194,9 +199,14 @@ export const PlanYourBusiness: React.FC<PlanYourBusinessProps> = ({
                 (plan) => plan?.name?.trim() === selectedPlanBusiness
               )?.plan_code;
             if (planCode) {
-              onSelect(planCode || '');
+              setSellerDetails((prev) => {
+                return {
+                  ...prev,
+                  planCode,
+                };
+              });
+              onSelect();
             }
-            onSelect(planCode || '');
           }}
           disabled={!selectedPlanBusiness}
           className="plan-continue-btn"

@@ -4,13 +4,16 @@ import Button from '@mui/material/Button';
 import { SVGS } from '../assets';
 import './registred-screen.scss';
 import { SignUpContainer } from '../sign-up-container/sign-up-container';
+import { SellerDetails } from '@zonofi/seller-rtk-store';
 
 interface RegistredScreenProps {
   handleContinue: () => void;
+  sellerDetails: SellerDetails;
 }
 
 export const RegistredScreen: React.FC<RegistredScreenProps> = ({
   handleContinue,
+  sellerDetails,
 }) => {
   return (
     <SignUpContainer customClass="custom">
@@ -20,7 +23,7 @@ export const RegistredScreen: React.FC<RegistredScreenProps> = ({
         </div>
         <div className="reg_mid_sec">
           <h2 className="primary-font-semibold">
-            Welcome Agri Tech Pvt Ltd. 🙏
+            Welcome{sellerDetails?.companyName || ''}. 🙏
           </h2>
           <p className="primary-font-regular">
             You signed up as a seller! Now you can use India's best WhatsApp

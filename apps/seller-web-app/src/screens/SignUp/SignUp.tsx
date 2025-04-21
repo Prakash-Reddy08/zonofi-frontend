@@ -67,6 +67,7 @@ export const SignUp: React.FC = () => {
     category: undefined,
     industry: undefined,
     gstValidTill: '',
+    planCode: '',
   });
 
   const [registerSellerAPI, registerSellerAPIResponse] =
@@ -104,7 +105,7 @@ export const SignUp: React.FC = () => {
     validateGSTAPI(sellerDetails?.gstin);
   }, [sellerDetails?.gstin]);
 
-  const onRegister = (planCode: string) => {
+  const onRegister = () => {
     registerSellerAPI({
       ...(sellerDetails?.gstin?.length !== 0
         ? { gstIn: sellerDetails?.gstin }
@@ -121,10 +122,31 @@ export const SignUp: React.FC = () => {
       companyEmail: sellerDetails?.emailId,
       bussinessCategory: sellerDetails?.category,
       industry: sellerDetails?.industry,
-      planCode,
+      planCode: sellerDetails?.planCode,
     });
   };
-
+  const handleGoBackFromCompanyDetails = () => {
+    setStep(SignUpStep.GST_DETAILS);
+    setSellerDetails((prev) => {
+      return {
+        ...prev,
+        gstin: '',
+        tradeName: '',
+        companyName: '',
+        address: '',
+        city: '',
+        state: '',
+        pinCode: '',
+        gstValidTill: '',
+      };
+    });
+  };
+  const handleLaunchApp = () => {
+    if (!isEmpty(fetchWorkspacesAPIResponse.data)) {
+      dispatch(authenticate());
+      navigate(ALL_ROUTES.THREAD_BASE_ROUTE.path);
+    }
+  };
   const renderStep = () => {
     switch (step) {
       case SignUpStep.OTP:
@@ -156,22 +178,7 @@ export const SignUp: React.FC = () => {
       case SignUpStep.COMPANY_DETAILS:
         return (
           <CompanyDetailsScreen
-            goBack={() => {
-              setStep(SignUpStep.GST_DETAILS);
-              setSellerDetails((prev) => {
-                return {
-                  ...prev,
-                  gstin: '',
-                  tradeName: '',
-                  companyName: '',
-                  address: '',
-                  city: '',
-                  state: '',
-                  pinCode: '',
-                  gstValidTill: '',
-                };
-              });
-            }}
+            goBack={handleGoBackFromCompanyDetails}
             setShowContactDetails={() => setStep(SignUpStep.CONTACT_DETAILS)}
             sellerDetails={sellerDetails}
             onUpdateValue={onUpdateValue}
@@ -209,8 +216,9 @@ export const SignUp: React.FC = () => {
       case SignUpStep.PLAN_BUSINESS:
         return (
           <PlanYourBusiness
-            onSelect={(value) => {
-              onRegister(value);
+            setSellerDetails={setSellerDetails}
+            onSelect={() => {
+              onRegister();
               setStep(SignUpStep.LOADING);
             }}
           />
@@ -220,12 +228,8 @@ export const SignUp: React.FC = () => {
       case SignUpStep.LAUNCH:
         return (
           <RegistredScreen
-            handleContinue={() => {
-              if (!isEmpty(fetchWorkspacesAPIResponse.data)) {
-                dispatch(authenticate());
-                navigate(ALL_ROUTES.THREAD_BASE_ROUTE.path);
-              }
-            }}
+            sellerDetails={sellerDetails}
+            handleContinue={handleLaunchApp}
           />
         );
       default:
