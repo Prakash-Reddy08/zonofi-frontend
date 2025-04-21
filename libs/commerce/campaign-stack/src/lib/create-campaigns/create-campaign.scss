@@ -488,6 +488,7 @@
 .campaign-mobile-preview-carousel-container {
   display: flex;
   overflow: scroll;
+  max-width: 320px;
 }
 
 .input_text__title {

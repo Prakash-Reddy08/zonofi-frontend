@@ -588,6 +588,14 @@ export interface ListMessageBotsData {
   intent?: string;
   isPlatForm: boolean;
   additionalSettings: AdditionalSetting[];
+  analytics: {
+    totalSessions: number;
+    completedSessions: number;
+    completionRate: number;
+    droppedSessions: number;
+    dropRate: number;
+    timeFilter: string;
+  };
 }
 
 export interface AdditionalSetting {
@@ -615,4 +623,50 @@ export interface MenuOption {
 
 export interface WelcomeMessage {
   en: string;
+}
+
+export interface UpdateMessageBotSettingRequest {
+  id: string;
+  params: {
+    sellerWorkspaceId: string;
+  };
+  body: {
+    settings: {
+      whatsApp: {
+        isEnabled: boolean;
+        sessionExpiryTimeout: number;
+        startCondition: {
+          logicalOperator: string;
+          comparisons: {
+            comparisonOperator: string;
+            value: string;
+          }[];
+        };
+      };
+      general: {
+        theme: string;
+        defaultLanguage: string;
+      };
+    };
+    additionalSettings: {
+      waConfigId: string;
+      type: string;
+      settings: {
+        welcomeMessage: {
+          en: string;
+          hi: string;
+        };
+        menuOptions: {
+          title: {
+            en: string;
+            hi: string;
+          };
+          description: {
+            en: string;
+            hi: string;
+          };
+        }[];
+      };
+    }[];
+  };
 }

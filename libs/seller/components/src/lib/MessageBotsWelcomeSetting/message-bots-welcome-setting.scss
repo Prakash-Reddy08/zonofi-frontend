@@ -65,17 +65,21 @@
     &-menu {
       display: flex;
       flex-direction: column;
-      gap: 20px;
+      gap: 25px;
 
       &-item {
         display: flex;
         gap: 10px;
 
+        &-delete {
+          cursor: pointer;
+        }
+
         &-inputs {
           display: flex;
           flex-direction: column;
           flex: 1;
-          gap: 10px;
+          gap: 6px;
         }
       }
     }
