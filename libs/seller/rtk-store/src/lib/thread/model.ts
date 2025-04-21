@@ -266,8 +266,15 @@ export interface ThreadFilterResponse {
   issueStatus?: string[];
   transactionType?: string[];
   customers?: ThreadFilterCustomer[];
+  customerStatus?: ThreadFilterCustomerStatus;
+  whatsapp?: Record<string, number>;
+  type?: Record<string, number>;
 }
 
+interface ThreadFilterCustomerStatus {
+  Locked: number;
+  Unlocked: number;
+}
 interface ThreadFilterCustomer {
   inviteId: string;
   distributorCode: string;
@@ -351,6 +358,9 @@ export interface ThreadsFilterRequest {
   customers?: string[];
   routes?: string[];
   customerSegment?: string[];
+  type?: string[];
+  customerStatus?: string[];
+  whatsapp?: string[];
 }
 export interface ThreadStatusFilterRequest {
   Campaign?: string[];

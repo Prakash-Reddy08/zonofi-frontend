@@ -1,16 +1,9 @@
 import { useVirtualizer } from '@tanstack/react-virtual';
-import {
-  ChannelCustomType,
-  sortThreads,
-  useGetThreads,
-} from '@zonofi/chats-common';
+import { ChannelCustomType, useGetThreads } from '@zonofi/chats-common';
 import {
   ChannelDetails,
   ChannelTypeEnum,
   getAppliedThreadsFilter,
-  getClosedIssueThreads,
-  getCurrentChannel,
-  getCustomerThreads,
   getGreaterThanChannelsFetchedForNotFoundChannel,
   getLessThanChannelsFetchedForNotFoundChannel,
   getNotFoundChannelId,
@@ -47,6 +40,7 @@ export const ThreadsList: React.FC<ThreadsListProps> = ({
 }) => {
   const { theme } = useContext(ThemeContext);
   const [thData, setThData] = useState<ChannelDetails[]>([]);
+  const [isCloseToBottom, setIsCloseToBottom] = useState(false);
   const [
     stopLoadingChannelsOnDefaultScrollToBottom,
     setStopLoadingChannelsOnDefaultScrollToBottom,
@@ -71,8 +65,8 @@ export const ThreadsList: React.FC<ThreadsListProps> = ({
     [appliedFilter]
   );
 
-  const customerThreads = useAppSelector(getCustomerThreads);
-  const closedIssues = useAppSelector(getClosedIssueThreads);
+  // const customerThreads = useAppSelector(getCustomerThreads);
+  // const closedIssues = useAppSelector(getClosedIssueThreads);
 
   const { fetchThreads } = useGetThreads();
 
@@ -93,23 +87,24 @@ export const ThreadsList: React.FC<ThreadsListProps> = ({
     const isCloseToBottom = lastItem
       ? lastItem.index >= thData.length - 5
       : true;
+    setIsCloseToBottom(isCloseToBottom);
+  }, [rowVirtualizer.getVirtualItems(), thData.length]);
 
-    if (isCloseToBottom || isTabChanged) {
+  useEffect(() => {
+    if (isCloseToBottom) {
       fetchThreads({
         type: ThreadTabTypeMap[type] as ChannelCustomType,
         filters: threadFilters,
-      }).then((data) => setThData(data));
+        isClosedIssues: isArchived,
+      })
+        .then((data) => {
+          console.log(data);
+          setThData(data);
+          setIsCloseToBottom(false);
+        })
+        .catch((error) => console.log('fetchThreads error:', error));
     }
-    if (isArchived) setThData(sortThreads(closedIssues));
-  }, [
-    closedIssues,
-    isArchived,
-    isTabChanged,
-    rowVirtualizer,
-    thData.length,
-    type,
-    threadFilters,
-  ]);
+  }, [isArchived, type, threadFilters, fetchThreads, isCloseToBottom]);
 
   const scrollToTop = useCallback(() => {
     if (!listRef.current) return;
@@ -121,24 +116,24 @@ export const ThreadsList: React.FC<ThreadsListProps> = ({
     scrollToTop();
   }, [scrollToTop, type]);
 
-  const currentChannel = useAppSelector(getCurrentChannel);
+  // const currentChannel = useAppSelector(getCurrentChannel);
 
-  useEffect(() => {
-    const foundCurrentChannel = customerThreads?.find(
-      (thread) => thread.id === currentChannel?.id
-    );
-    if (foundCurrentChannel) {
-      setStopLoadingChannelsOnDefaultScrollToBottom(true);
-    }
-  }, [customerThreads, currentChannel]);
+  // useEffect(() => {
+  //   const foundCurrentChannel = customerThreads?.find(
+  //     (thread) => thread.id === currentChannel?.id
+  //   );
+  //   if (foundCurrentChannel) {
+  //     setStopLoadingChannelsOnDefaultScrollToBottom(true);
+  //   }
+  // }, [customerThreads, currentChannel]);
 
-  const greaterThanChannelsFetchedForNotFoundChannel = useAppSelector(
-    getGreaterThanChannelsFetchedForNotFoundChannel
-  );
-  const lessThanChannelsFetchedForNotFoundChannel = useAppSelector(
-    getLessThanChannelsFetchedForNotFoundChannel
-  );
-  const notFoundChannelId = useAppSelector(getNotFoundChannelId);
+  // const greaterThanChannelsFetchedForNotFoundChannel = useAppSelector(
+  //   getGreaterThanChannelsFetchedForNotFoundChannel
+  // );
+  // const lessThanChannelsFetchedForNotFoundChannel = useAppSelector(
+  //   getLessThanChannelsFetchedForNotFoundChannel
+  // );
+  // const notFoundChannelId = useAppSelector(getNotFoundChannelId);
 
   // const findChannelByScrolling = useCallback(
   //   async (channelId: string, attempts = 0) => {

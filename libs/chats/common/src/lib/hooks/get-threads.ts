@@ -2,9 +2,11 @@ import {
   ChannelDetails,
   ChannelTypeEnum,
   dispatch,
+  getClosedIssueThreads,
   getCustomerThreads,
   getGroupThreads,
   getIssueThreads,
+  ThreadListChannel,
   upsertChannel,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
@@ -22,6 +24,7 @@ import {
   useGetUnreadCount,
 } from './get-unread-count';
 import { sortThreads } from '../functions';
+import Pubnub from 'pubnub';
 
 interface ThreadsListPayload {
   type: ChannelCustomType;
@@ -29,6 +32,7 @@ interface ThreadsListPayload {
 
 interface ThreadsPayload extends ThreadsListPayload {
   filters?: FiltersPayload;
+  isClosedIssues?: boolean;
 }
 
 type NextPageToken = Record<ChannelCustomType, string | undefined>;
@@ -53,6 +57,7 @@ export const useGetThreads = () => {
   const customerThreads = useAppSelector(getCustomerThreads);
   const issueThreads = useAppSelector(getIssueThreads);
   const groupThreads = useAppSelector(getGroupThreads);
+  const closedIssues = useAppSelector(getClosedIssueThreads);
   const channelDataRef = useRef<ChannelDataEntry>({});
   const unreadCountInputDataRef = useRef<ChannelUnreadCountEntry>({
     channels: [],
@@ -88,31 +93,46 @@ export const useGetThreads = () => {
     }
   }, []);
 
+  const processResponse = useCallback(
+    <T>(
+      data: T[],
+      processItemFn: (item: T) => Partial<ChannelDetails> | undefined
+    ) => {
+      data.forEach((item) => {
+        const data = processItemFn(item);
+        if (data) processChannelItem(data);
+      });
+    },
+    [processChannelItem]
+  );
+
   const fetchThreadsList = useCallback(
     async ({ type }: ThreadsListPayload) => {
-      if (type === ChannelCustomType.CustomerThread) {
-        const response = await fetchThreadsData({
-          channelType: ThreadTabTypeMap[type] || 'C',
-          nextPageToken: nextPageTokenRef.current[type],
-        });
-        if (!response) return;
-        response.data.forEach((item) => {
-          const data = processThreadData(item);
-          processChannelItem(data);
-        });
-        nextPageTokenRef.current[type] = response.nextPage;
-      } else {
-        const response = await fetchChannelDataFromPubnub({
-          type,
-          nextPageToken: nextPageTokenRef.current[type],
-        });
-        if (!response) return;
-        response.data.forEach((item) => {
-          const data = processChannelMetaData(item);
-          if (data) processChannelItem(data);
-        });
-        nextPageTokenRef.current[type] = response.nextPage;
-      }
+      const isCustomerThread = type === ChannelCustomType.CustomerThread;
+      const response = isCustomerThread
+        ? await fetchThreadsData({
+            channelType: ThreadTabTypeMap[type] || 'C',
+            nextPageToken: nextPageTokenRef.current[type],
+          })
+        : await fetchChannelDataFromPubnub({
+            type,
+            nextPageToken: nextPageTokenRef.current[type],
+          });
+      if (!response) return;
+      if (isCustomerThread)
+        processResponse(
+          response.data as ThreadListChannel[],
+          processThreadData
+        );
+      else
+        processResponse(
+          response.data as Pubnub.ChannelMembershipObject<
+            Pubnub.ObjectCustom,
+            Pubnub.ObjectCustom
+          >[],
+          processChannelMetaData
+        );
+      nextPageTokenRef.current[type] = response.nextPage;
       if (Object.keys(channelDataRef.current).length !== 0) {
         dispatch(upsertChannel(channelDataRef.current));
         channelDataRef.current = {};
@@ -129,8 +149,8 @@ export const useGetThreads = () => {
       fetchChannelDataFromPubnub,
       fetchThreadsData,
       fetchUnreadMessageCount,
-      processChannelItem,
       processChannelMetaData,
+      processResponse,
       processThreadData,
     ]
   );
@@ -168,23 +188,59 @@ export const useGetThreads = () => {
     [fetchChannelDataFromPubnub, processChannelItem, processChannelMetaData]
   );
 
+  const fetchFilteredThreads = useCallback(
+    async (
+      type: ChannelCustomType,
+      filters: FiltersPayload
+    ): Promise<ChannelDetails[]> => {
+      const response = await fetchThreadsData({
+        channelType: ThreadTabTypeMap[type] || 'C',
+        filters,
+        nextPageToken: undefined,
+      });
+      if (!response?.data.length) return [];
+      return response.data.map(
+        (item) => processThreadData(item) as ChannelDetails
+      );
+    },
+    [fetchThreadsData, processThreadData]
+  );
+
+  const fetchRemainingThreads = useCallback(
+    async (
+      type: ChannelCustomType,
+      filteredIds: string[],
+      filteredThreads: ChannelDetails[]
+    ): Promise<ChannelDetails[]> => {
+      const foundIds = filteredThreads.map(({ id }) => id);
+      const notFoundIds = filteredIds.filter((x) => !foundIds.includes(x));
+      if (notFoundIds.length) {
+        const restData = await fetchChannelByIds(type, notFoundIds);
+        return [...filteredThreads, ...restData];
+      }
+      return filteredThreads;
+    },
+    [fetchChannelByIds]
+  );
+
   const fetchThreads = useCallback(
-    async ({ type, filters }: ThreadsPayload): Promise<ChannelDetails[]> => {
+    async ({
+      type,
+      filters,
+      isClosedIssues = false,
+    }: ThreadsPayload): Promise<ChannelDetails[]> => {
       const isFilterApplied = filters && hasAppliedFilters(filters);
       if (type === ChannelCustomType.CustomerThread && !isFilterApplied) {
-        fetchThreadsList({ type });
+        await fetchThreadsList({ type });
         return sortThreads(customerThreads);
       }
+
       if (isFilterApplied) {
-        const response = await fetchThreadsData({
-          channelType: ThreadTabTypeMap[type] || 'C',
-          filters: filters,
-          nextPageToken: undefined,
-        });
-        if (!response?.data.length) return [];
-        const data = response.data.map((item) => processThreadData(item));
+        const data = await fetchFilteredThreads(type, filters);
+
         if (type === ChannelCustomType.CustomerThread)
           return sortThreads(data as ChannelDetails[]);
+
         const threadsData =
           type === ChannelCustomType.IssueThread
             ? issueThreads
@@ -198,34 +254,33 @@ export const useGetThreads = () => {
         const filteredThreads = threadsData.filter(({ id }) =>
           filteredIds.includes(id)
         );
-        if (filteredThreads.length === filteredIds.length)
-          return sortThreads(data as ChannelDetails[]);
-        const foundIds = filteredThreads.map(({ id }) => id);
-        const notFoundIds = filteredIds.filter((x) => !foundIds.includes(x));
-        if (notFoundIds.length) {
-          const restData = await fetchChannelByIds(type, notFoundIds);
-          data.push(...restData);
-        }
-        return sortThreads(data as ChannelDetails[]);
+        const finalThreads = await fetchRemainingThreads(
+          type,
+          filteredIds,
+          filteredThreads
+        );
+        return sortThreads(finalThreads as ChannelDetails[]);
       }
-      fetchThreadsList({ type });
+      await fetchThreadsList({ type });
       const threadsData =
         type === ChannelCustomType.IssueThread
-          ? issueThreads
+          ? isClosedIssues
+            ? closedIssues
+            : issueThreads
           : type === ChannelCustomType.GroupThread
           ? groupThreads
           : [];
       return sortThreads(threadsData);
     },
     [
+      closedIssues,
       customerThreads,
-      fetchChannelByIds,
-      fetchThreadsData,
+      fetchFilteredThreads,
+      fetchRemainingThreads,
       fetchThreadsList,
       groupThreads,
       hasAppliedFilters,
       issueThreads,
-      processThreadData,
     ]
   );
 

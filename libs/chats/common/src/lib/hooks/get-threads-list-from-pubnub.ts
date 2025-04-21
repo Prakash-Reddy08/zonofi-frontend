@@ -31,7 +31,7 @@ export const useGetThreadsListFromPubnub = () => {
           ? channelIds.map((x) => `channel.id == "${x}"`).join(' || ')
           : undefined;
 
-      const filter = `(${filterType}) && ${constantFilter}`;
+      const filter = `${filterType} && ${constantFilter}`;
       return channelIdFilter ? `(${filter}) && (${channelIdFilter})` : filter;
     },
     []
