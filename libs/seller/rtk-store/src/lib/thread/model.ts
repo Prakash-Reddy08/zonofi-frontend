@@ -342,7 +342,7 @@ export interface ThreadsListBody {
   searchAfterTimestamp?: null | string;
 }
 
-interface ThreadsFilterRequest {
+export interface ThreadsFilterRequest {
   channelType: string;
   teamMemberIds?: string[];
   divisionIds?: string[];
@@ -373,6 +373,21 @@ export interface ThreadListChannel {
   id: string;
   customer?: ThreadListCustomer;
   visitedAt?: string;
+  tags?: ThreadListTags[];
+  optedOut?: boolean;
+}
+
+export type ThreadTagTypes =
+  | 'campaign'
+  | 'order'
+  | 'invoice'
+  | 'payment'
+  | 'priceList'
+  | 'dispatch';
+
+export interface ThreadListTags {
+  type: ThreadTagTypes;
+  value: string;
 }
 
 interface ThreadListCustomer {

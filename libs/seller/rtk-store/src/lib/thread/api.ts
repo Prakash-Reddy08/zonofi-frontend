@@ -1,4 +1,4 @@
-import _ from 'lodash';
+import { isArray } from 'lodash';
 import { Api } from '../api';
 import {
   CreateIssueThread,
@@ -17,6 +17,7 @@ import {
   AddMessageReactionRequest,
   UpdateThreadLastVisitRequest,
   ThreadLastVisitResponseData,
+  ThreadListChannel,
 } from './model';
 import {
   updateCurrentChannel,
@@ -47,7 +48,7 @@ export const threadApi = Api.injectEndpoints({
           .then((response) => {
             const { data } = response;
             let thread: Thread;
-            if (_.isArray(data)) {
+            if (isArray(data)) {
               thread = data[0];
             } else {
               thread = data;
@@ -261,6 +262,15 @@ export const threadApi = Api.injectEndpoints({
             .catch((error) => {
               console.log('thread filter error', error);
             });
+      },
+      transformResponse: (response: any) => {
+        if (isArray(response)) {
+          return {
+            channels: response as ThreadListChannel[],
+            statusFilter: {},
+          } as ThreadsListResponse;
+        }
+        return response as ThreadsListResponse;
       },
     }),
     addMessageReaction: builder.mutation<
