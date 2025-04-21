@@ -231,14 +231,30 @@ export const getThreadFilterItems = (
   const treeFilter: Partial<TreeFilterInput> = {};
 
   if (screen === MobileSiftScreen.CUSTOMER_THREADS) {
-    const customerStatus = data?.statusFilter;
-    const statusfilter = customerStatus
-      ? handleStatusFilter(customerStatus)
+    const customerThreadsStatus = data?.statusFilter;
+    const statusfilter = customerThreadsStatus
+      ? handleStatusFilter(customerThreadsStatus)
       : [];
+    const { customerStatus, type, whatsapp } = data;
+    const otherFilters = { type, customerStatus, whatsapp };
+    const otherFiltersData: SectionInputItem[] = Object.entries(
+      otherFilters
+    ).map(([key, value]) => ({
+      title: startCase(camelCase(key)),
+      data: Object.keys(value || {}).map((item) => ({
+        id: item,
+        value: item,
+        selected: false,
+      })),
+    }));
 
     sectionFilter[SectionFilterKeys.Status] = {
       multiSelect: true,
       value: statusfilter,
+    };
+    sectionFilter[SectionFilterKeys.Other] = {
+      multiSelect: true,
+      value: otherFiltersData,
     };
 
     treeMappings.forEach(({ data, optionKey, root }) => {

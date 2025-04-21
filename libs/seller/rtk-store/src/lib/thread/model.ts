@@ -266,15 +266,11 @@ export interface ThreadFilterResponse {
   issueStatus?: string[];
   transactionType?: string[];
   customers?: ThreadFilterCustomer[];
-  customerStatus?: ThreadFilterCustomerStatus;
+  customerStatus?: Record<string, number>;
   whatsapp?: Record<string, number>;
   type?: Record<string, number>;
 }
 
-interface ThreadFilterCustomerStatus {
-  Locked: number;
-  Unlocked: number;
-}
 interface ThreadFilterCustomer {
   inviteId: string;
   distributorCode: string;
