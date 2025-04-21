@@ -1,6 +1,7 @@
 import {
   AppliedSmartFilterView,
   CustomHeader,
+  MultiToast,
   OfferTooltip,
 } from '@zonofi/seller-design-system';
 import {
@@ -18,18 +19,32 @@ import { CampaignDataProps } from '../CreateCampaigns';
 import {
   StringInputItemOptions,
   ListInputItemOptions,
+  dispatch,
+  updateActionToastDataVisibility,
 } from '@zonofi/seller-rtk-store';
 import { ProductTitleWithImage } from '@zonofi/commerce-common';
+import { SearchSelectProductsDrawer } from './search-select-products-drawer';
+import { CreateCampaignDropdown } from './create-campaign-dropdown';
+import { CreateCampaignEmptyProducts } from './create-campaign-empty-products';
+import _ from 'lodash';
 
 interface ProductsListProps {
   campaignData: CampaignDataProps;
   onChange: (key: string, val: any) => void;
+  setOpenProductsDrawer: React.Dispatch<React.SetStateAction<boolean>>;
+  openProductsDrawer: boolean;
+  openProductUploadDrawer: boolean;
+  setOpenProductUploadDrawer: React.Dispatch<React.SetStateAction<boolean>>;
 }
 export const ProductsList: React.FC<ProductsListProps> = ({
   campaignData,
   onChange,
+  setOpenProductsDrawer,
+  openProductsDrawer,
+  openProductUploadDrawer,
+  setOpenProductUploadDrawer,
 }) => {
-  const { productsIds, assignedProductIds } = campaignData;
+  const { productsIds, assignedProductIds, draftProductIds } = campaignData;
   const {
     columns,
     pageNo,
@@ -39,15 +54,28 @@ export const ProductsList: React.FC<ProductsListProps> = ({
     setPageSize,
     selectedCategoryId,
     setSelectedCategoryId,
+    productsData,
+    campaignProductsResponse,
+    searchAddPageSize,
+    setSearchAddPageSize,
+    searchAddPageNo,
+    setSearchAddPageNo,
+    actionToastData,
+    isMappingLoading,
+    searchAddProducts,
+    parsedColumns,
   } = useProductsList({
     campaignData,
     onChange,
     assignedProductIds,
+    setOpenProductsDrawer,
+    openProductsDrawer,
+    openProductUploadDrawer,
   });
 
   const getProductData = () => {
     if (productsResponse.isSuccess) {
-      return productsResponse.data.products.map((item) => ({
+      return campaignProductsResponse?.data?.data?.products?.map((item) => ({
         productTitle: {
           title: (
             <ProductTitleWithImage
@@ -97,6 +125,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
                         )
                       )
                     : onChange('productsIds', [
+                      //@ts-ignore
                         ...productsIds,
                         item?.productVariants?.[0]?.id.toString(),
                       ]);
@@ -105,25 +134,9 @@ export const ProductsList: React.FC<ProductsListProps> = ({
             />
           ),
         },
-        status: (
-          <Tag
-            style={{
-              backgroundColor: item?.productVariants?.[0]?.enabled
-                ? colors.middleGreen.opacity10
-                : colors.persianRed.opacity10,
-              text: item?.productVariants?.[0]?.enabled
-                ? colors.munsellGreen.primary
-                : colors.venetianRed.color,
-              borderColor: colors.transparent.color,
-              borderRadius: 4,
-            }}
-            label={item.productVariants[0]?.enabled ? 'ACTIVE' : 'INACTIVE'}
-            borderless={true}
-            letterSpacing={true}
-          />
-        ),
         scheme: item?.productVariants?.[0]?.promotions?.[0]?.promotion ?? '-',
         price: getFormattedAmount(Number(item.productVariants[0]?.price) / 100),
+        packSize: item.productVariants[0]?.packSize ?? '-',
       }));
     }
 
@@ -133,15 +146,19 @@ export const ProductsList: React.FC<ProductsListProps> = ({
     <div className="campaign-products-list">
       <CustomHeader
         left={['heading']}
-        right={['search', 'filter', 'break', 'pagination']}
+        right={ _.isEmpty(productsData)
+          ? []
+          : ['search', 'other', 'filter', 'break', 'pagination']}
         heading={{ text: 'Select Products', fontSize: 14 }}
         pagination={{
-          startRecord: productsResponse?.data?.startRecord || 0,
-          endRecord: productsResponse?.data?.endRecord || 0,
-          totalRecords: productsResponse?.data?.total || 0,
+          startRecord: campaignProductsResponse?.data?.data?.startRecord || 0,
+          endRecord: campaignProductsResponse?.data?.data?.endRecord || 0,
+          totalRecords: campaignProductsResponse?.data?.data?.total || 0,
           setPageNo: setPageNo,
           pageNo: pageNo,
-          lastPage: Math.ceil((productsResponse?.data?.total || 0) / pageSize),
+          lastPage: Math.ceil(
+            (campaignProductsResponse?.data?.data?.total || 0) / pageSize
+          ),
           setPageSize: setPageSize,
           pageSize: pageSize,
         }}
@@ -166,17 +183,27 @@ export const ProductsList: React.FC<ProductsListProps> = ({
           ],
           sales: true,
         }}
+        extraJSXElements={[
+          <CreateCampaignDropdown
+            setOpenUploadDrawer={setOpenProductUploadDrawer}
+            selectAndSearchClick={setOpenProductsDrawer}
+            type={'Product'}
+          />,
+        ]}
       />
       <AppliedSmartFilterView />
-      {productsResponse.isLoading ? (
+      {campaignProductsResponse.isLoading ? (
         <div style={{ height: '100vh', display: 'flex' }}>
           <TableSkeleton columnCount={4} />
         </div>
-      ) : productsResponse.data?.products.length === 0 ? (
-        <EmptyView header={'Product not found'} />
+      ) : campaignProductsResponse.data?.data?.products.length === 0 ? (
+        <CreateCampaignEmptyProducts
+          setOpenProductUploadDrawer={setOpenProductUploadDrawer}
+          selectAndSearchProductsClick={setOpenProductsDrawer}
+        />
       ) : (
         <AllInclusiveTable
-          columns={columns}
+          columns={parsedColumns}
           data={getProductData() || []}
           overrideCellWidth={true}
           customStyles={{
@@ -186,6 +213,38 @@ export const ProductsList: React.FC<ProductsListProps> = ({
           wrapperClassName={'fixActionColumn custom-table'}
         />
       )}
+
+      {actionToastData.visibility && (
+        <MultiToast
+          toastsInfoList={[
+            {
+              open: actionToastData.visibility,
+              onClose: () => dispatch(updateActionToastDataVisibility(false)),
+              toastType: actionToastData.type,
+              title: actionToastData.title,
+              description: actionToastData.description,
+              showButton: false,
+            },
+          ]}
+        />
+      )}
+      <SearchSelectProductsDrawer
+        drawerOpen={openProductsDrawer}
+        onClose={() => {
+          setOpenProductsDrawer(false);
+        }}
+        columns={columns}
+        assignedProductIds={assignedProductIds}
+        productIds={draftProductIds ?? []}
+        onChange={onChange}
+        productsListResponse={productsResponse}
+        setPageNo={setSearchAddPageNo}
+        pageNo={searchAddPageNo}
+        pageSize={searchAddPageSize}
+        setPageSize={setSearchAddPageSize}
+        searchAddProducts={searchAddProducts}
+        isMappingLoading={isMappingLoading}
+      />
     </div>
   );
 };
