@@ -17,10 +17,10 @@ export const MessageBotsWelcomeSetting: React.FC = () => {
   const {
     botDetails,
     updateValue,
-    onRemoveOption,
     openOptionsPopUp,
     setOpenOptionsPopUp,
     fetchBotDetailsAPIResponse,
+    onDeleteOption,
   } = useMessageBotWelcomeSetting();
 
   return (
@@ -122,7 +122,8 @@ export const MessageBotsWelcomeSetting: React.FC = () => {
                           src={SHARED_SVGS.DeleteIconRed}
                           width={22}
                           height={22}
-                          onClick={() => onRemoveOption(i)}
+                          onClick={() => onDeleteOption(i?.id)}
+                          className="message-bots-welcome-setting-body-menu-item-delete"
                         />
                       </div>
                     </div>
@@ -135,6 +136,8 @@ export const MessageBotsWelcomeSetting: React.FC = () => {
                     trigger={
                       <ZoButton
                         label={'Add Button'}
+                        variant="secondary"
+                        size="small"
                         onClick={() => {
                           setOpenOptionsPopUp(!openOptionsPopUp);
                         }}
@@ -148,9 +151,7 @@ export const MessageBotsWelcomeSetting: React.FC = () => {
                     <div
                       className="options-menu"
                       style={{ background: '#fff' }}
-                    >
-                      
-                    </div>
+                    ></div>
                   </Popup>
                 </div>
               </div>
