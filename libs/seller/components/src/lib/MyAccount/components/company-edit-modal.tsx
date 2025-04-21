@@ -16,6 +16,8 @@ interface CompanyEditModalProps {
   isGstinDisabled?: boolean;
   onClose: () => void;
   isOpen: boolean;
+  onSave: () => void;
+  isSaving?: boolean;
 }
 export const CompanyEditModal: React.FC<CompanyEditModalProps> = ({
   addressErrorMsg,
@@ -27,6 +29,8 @@ export const CompanyEditModal: React.FC<CompanyEditModalProps> = ({
   isGstinDisabled,
   onClose,
   isOpen,
+  onSave,
+  isSaving,
 }) => {
   const user = useAppSelector(getUserData);
 
@@ -38,6 +42,9 @@ export const CompanyEditModal: React.FC<CompanyEditModalProps> = ({
       onClose={onClose}
       primaryBtnText="Save"
       secondaryBtnText="Cancel"
+      onPrimaryClick={onSave}
+      onSecondaryClick={onClose}
+      isLoading={isSaving}
     >
       <div className="company-edit-wrapper">
         <div className="company-edit-inputs-2-cols">
@@ -112,7 +119,7 @@ export const CompanyEditModal: React.FC<CompanyEditModalProps> = ({
               name="GSTNumber"
               title="GSTIN"
               value={firmDetails?.gstin}
-              disabled={isGstinDisabled}
+              disabled={true}
               required={true}
               onBlur={() => {}} // Remove highlight on blur
               inputFieldProps={{
@@ -161,13 +168,14 @@ export const CompanyEditModal: React.FC<CompanyEditModalProps> = ({
             title="Valid Till"
             placeholder="DD-MM-YYYY"
             value={null}
-            disabled={isDisabled}
+            disabled={true}
             onChange={(e) => {
-              const formattedDate = e ? e.format('YYYY-MM-DD') : '';
-              setFirmDetails({
-                ...firmDetails,
-                validTill: formattedDate,
-              });
+              return;
+              //   const formattedDate = e ? e.format('YYYY-MM-DD') : '';
+              //   setFirmDetails({
+              //     ...firmDetails,
+              //     validTill: formattedDate,
+              //   });
             }}
             disablePast
             dateFeildStyleProps={{ paddingRight: 28 }}

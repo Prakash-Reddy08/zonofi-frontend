@@ -108,7 +108,6 @@ const mapValueForPrinipalsAndHome: SidebarRightItem[] = [
   //   displayText: 'Divisions',
   //   icon: SVGS.DivisionsTabIcon,
   // },
-
 ];
 
 export const sidebarRightPrincipalMap: SidebarRightMap = {
@@ -190,6 +189,12 @@ export const sidebarRightPrincipalMap: SidebarRightMap = {
       path: ALL_ROUTES.WHATSAPP_ONBOARDING_SCREEN.path,
     },
     {
+      displayText: 'Bots',
+      permissions: [],
+      icon: SHARED_SVGS.messageBotsSideBarIcon,
+      path: ALL_ROUTES.MESSAGE_BOTS.path,
+    },
+    {
       displayText: 'Import',
       permissions: [],
       icon: SHARED_SVGS.sidebarImportIcon,
@@ -237,6 +242,5 @@ export const sidebarRightPrincipalMap: SidebarRightMap = {
       icon: SHARED_SVGS.ConfigIconSVG,
       path: ALL_ROUTES.WORKSPACE_SETTINGS.path,
     },
-   
   ],
 };

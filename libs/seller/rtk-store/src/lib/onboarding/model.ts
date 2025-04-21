@@ -127,6 +127,7 @@ export interface CreateSellerRequest {
   companyEmail: string;
   bussinessCategory: string;
   industry: string;
+  planCode?: string;
 }
 
 export interface SellerDetails {
@@ -142,6 +143,8 @@ export interface SellerDetails {
   emailId: string;
   category: SellerDetailsBusinessCategory | undefined;
   industry: SellerDetailsIndustry | undefined;
+  gstValidTill: string;
+  planCode: string;
 }
 
 export enum SellerDetailsBusinessCategory {
@@ -162,40 +165,101 @@ export enum SellerDetailsIndustry {
   DAIRY = 'DAIRY',
 }
 
-// First, add these types to your model.ts file
-export interface QueryBizUserRequest {
-  first?: number;
-  last?: number;
-  after?: string;
-  before?: string;
-  query: {
-    environmentId: string;
-    segmentId: string;
-  };
-  orderBy: {
-    field: string;
-    direction: string;
-  };
+export interface GSTDetailsResponse {
+  firm_name: string;
+  address: GSTAddress;
+  valid_till: string;
+  gstin_number: string;
 }
 
-export interface QueryBizUserResponse {
-  queryBizUser: {
-    totalCount: number;
-    edges: Array<{
-      cursor: string;
-      node: {
-        id: string;
-        createdAt: string;
-        externalId: string;
-        environmentId: string;
-        data: any;
-      };
-    }>;
-    pageInfo: {
-      startCursor: string;
-      endCursor: string;
-      hasNextPage: boolean;
-      hasPreviousPage: boolean;
-    };
-  };
+export interface GSTAddress {
+  bnm: string;
+  st: string;
+  loc: string;
+  bno: string;
+  dst: string;
+  lt: string;
+  locality: string;
+  pncd: string;
+  landMark: string;
+  stcd: string;
+  geocodelvl: string;
+  flno: string;
+  lg: string;
+}
+export interface BusinessPlanDetailsResponse {
+  code: number;
+  message: string;
+  plans: Plan[];
+  page_context: PageContext;
+}
+
+export interface Plan {
+  plan_code: string;
+  plan_id: string;
+  name: string;
+  product_name: string;
+  billing_mode: string;
+  description: string;
+  status: string;
+  status_formatted: string;
+  product_id: string;
+  tax_id: string;
+  tax_name: string;
+  tax_percentage: number;
+  tax_type: string;
+  trial_period: number;
+  setup_fee: number;
+  setup_fee_account_id: string;
+  setup_fee_account_name: string;
+  account_id: string;
+  account: string;
+  recurring_price: number;
+  pricing_scheme: string;
+  pricing_scheme_formatted: string;
+  price_brackets: PriceBracket[];
+  unit: string;
+  interval: number;
+  interval_unit: string;
+  interval_unit_formatted: string;
+  is_usage_enabled: boolean;
+  billing_cycles: number;
+  product_type: string;
+  show_in_widget: boolean;
+  store_description: string;
+  store_markup_description: string;
+  url: string;
+  image_id: string;
+  shipping_interval: number;
+  shipping_interval_unit: string;
+  group_name: string;
+  internal_name: string;
+  is_free_plan: boolean;
+  created_time: string;
+  created_time_formatted: string;
+  created_at: string;
+  created_at_formatted: string;
+  updated_time: string;
+  updated_time_formatted: string;
+  addons: Addon[];
+  custom_fields: any[];
+}
+
+export interface PriceBracket {
+  price: number;
+}
+
+export interface Addon {
+  name: string;
+  addon_code: string;
+}
+
+export interface PageContext {
+  page: number;
+  per_page: number;
+  has_more_page: boolean;
+  applied_filter: string;
+  custom_fields: any[];
+  sort_column: string;
+  sort_order: string;
 }

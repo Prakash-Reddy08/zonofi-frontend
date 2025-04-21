@@ -219,5 +219,179 @@
         color: #32A7E8;
       }
     }
+
+    .topUp_sec {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 20px;
+
+      .MessagesCredits {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+
+        .content {
+          font-size: 14px;
+          line-height: 20px;
+          color: #8C8C8C;
+          display: flex;
+          gap: 4px;
+        }
+
+        .price {
+          font-size: 16px;
+          line-height: 22px;
+          color: #0067FF;
+          font-weight: 600;
+        }
+      }
+
+      .OrderCredits {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+
+        .content {
+          font-size: 14px;
+          line-height: 20px;
+          color: #8C8C8C;
+          display: flex;
+          gap: 4px;
+        }
+
+        .price {
+          font-size: 16px;
+          line-height: 22px;
+          color: #0067FF;
+          font-weight: 600;
+        }
+      }
+
+      .topUp_btn {
+        background: linear-gradient(93.07deg, #32A7E8 6.97%, #8C3CFF 113.11%);
+        text-transform: capitalize;
+        width: auto;
+        padding: 6px 12px;
+        font-size: 14px;
+        line-height: 20px;
+      }
+    }
+
+    .linearProgress {
+      padding: 0;
+      margin: 0 0 20px;
+
+      .message_content {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 0 0 8px;
+
+        .left {
+          font-size: 14px;
+          line-height: 20px;
+          color: #262626;
+        }
+
+        .right {
+          font-size: 12px;
+          line-height: 16px;
+          color: #595959;
+        }
+      }
+
+      .msgDetails {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        font-size: 12px;
+        line-height: 16px;
+        color: #595959;
+        margin: 8px 0 0;
+
+        .utility {
+          display: flex;
+          gap: 4px;
+
+          .dots {
+            color: #8C3CFF;
+            font-size: 28px;
+          }
+        }
+
+        .marketing {
+          display: flex;
+          gap: 4px;
+
+          .dots {
+            color: #2ABB7F;
+            font-size: 28px;
+          }
+        }
+      }
+
+      .msgDetails.outIn {
+        margin-top: 4px;
+
+        .outbound {
+          display: flex;
+          gap: 4px;
+          align-items: center;
+        }
+
+        .inbound {
+          display: flex;
+          gap: 4px;
+          align-items: center;
+        }
+      }
+    }
+
+    .orders_section {
+      padding: 0;
+      margin: 0;
+
+      .message_content {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 0 0 8px;
+
+        .left {
+          font-size: 14px;
+          line-height: 20px;
+          color: #262626;
+        }
+
+        .right {
+          font-size: 12px;
+          line-height: 16px;
+          color: #595959;
+        }
+      }
+
+      .orderPrice_sec {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        font-size: 12px;
+        line-height: 16px;
+        color: #595959;
+        padding: 8px 0 0;
+
+        .order {
+          display: flex;
+          gap: 4px;
+          align-items: center;
+        }
+
+        .price {
+          display: flex;
+          gap: 4px;
+          align-items: center;
+        }
+      }
+    }
   }
 }

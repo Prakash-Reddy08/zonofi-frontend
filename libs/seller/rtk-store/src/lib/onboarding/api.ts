@@ -10,8 +10,8 @@ import {
   ShareInviteResponse,
   ShareInviteRequest,
   CreateSellerRequest,
-  QueryBizUserResponse,
-  QueryBizUserRequest,
+  GSTDetailsResponse,
+  BusinessPlanDetailsResponse,
 } from './model';
 
 export const onboardingApi = Api.injectEndpoints({
@@ -47,6 +47,11 @@ export const onboardingApi = Api.injectEndpoints({
         return { url: `/gst/${arg}`, method: 'GET' };
       },
     }),
+    validateGSTDetails: builder.query<GSTDetailsResponse, string>({
+      query(arg) {
+        return { url: `/hub/orgs/api/gst/validate/${arg}`, method: 'GET' };
+      },
+    }),
     addErpDetails: builder.mutation<ERPResponse, ERPRequest>({
       query(arg) {
         const { workspaceId, ...body } = arg;
@@ -75,55 +80,11 @@ export const onboardingApi = Api.injectEndpoints({
         };
       },
     }),
-    queryBizUser: builder.query<QueryBizUserResponse, QueryBizUserRequest>({
-      query(arg) {
+    getBusinessPlanDetails: builder.query<BusinessPlanDetailsResponse, void>({
+      query() {
         return {
-          url: 'https://app.usertour.io/graphql',
-          method: 'POST',
-          body: {
-            query: `
-              query queryBizUser($first: Int, $last: Int, $after: String, $before: String, $query: BizQuery!, $orderBy: BizOrder!) {
-                queryBizUser(
-                  first: $first
-                  last: $last
-                  after: $after
-                  before: $before
-                  query: $query
-                  orderBy: $orderBy
-                ) {
-                  totalCount
-                  edges {
-                    cursor
-                    node {
-                      id
-                      createdAt
-                      externalId
-                      environmentId
-                      data
-                    }
-                  }
-                  pageInfo {
-                    startCursor
-                    endCursor
-                    hasNextPage
-                    hasPreviousPage
-                  }
-                }
-              }
-            `,
-            variables: {
-              first: arg.first || 10,
-              last: arg.last,
-              after: arg.after,
-              before: arg.before,
-              query: arg.query,
-              orderBy: arg.orderBy,
-            },
-          },
-          headers: {
-            'Content-Type': 'application/json',
-            Accept: '*/*',
-          },
+          url: '/rewards-vault/api/billing/plans',
+          method: 'GET',
         };
       },
     }),
@@ -134,8 +95,9 @@ export const {
   useCreateUserMutation,
   useInviteViaEmailMutation,
   useLazyGetGSTDetailsQuery,
+  useLazyValidateGSTDetailsQuery,
   useAddErpDetailsMutation,
   useLazyGetShareInviteQuery,
   useCreateSellerMutation,
-  useLazyQueryBizUserQuery,
+  useLazyGetBusinessPlanDetailsQuery,
 } = onboardingApi;
