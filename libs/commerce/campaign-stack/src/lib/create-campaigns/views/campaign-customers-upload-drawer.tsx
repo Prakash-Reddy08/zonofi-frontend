@@ -16,7 +16,7 @@ import {
 } from '@zonofi/shared';
 import { getConfigValue } from '@zonofi/common';
 import { EmptyView } from '@zonofi/commerce-design-system';
-import { CustomerUploadFooter } from '../sections/upload-footer';
+import { CustomerUploadFooter } from '../sections/customer-upload-footer';
 import './campaign-customers-upload-drawer.scss';
 import { CampaignDataProps } from '../CreateCampaigns';
 
@@ -25,12 +25,11 @@ interface CampaignCustomerUploadProps {
   onClose: () => void;
   setActionType?: React.Dispatch<React.SetStateAction<CampaignActionType>>;
   campaignData: CampaignDataProps;
-  parsedCustomerData: CampaignCustomer[];
 }
 
 export const CampaignCustomerUploadDrawer: React.FC<
   CampaignCustomerUploadProps
-> = ({ open, onClose, setActionType, campaignData, parsedCustomerData }) => {
+> = ({ open, onClose, setActionType, campaignData }) => {
   const {
     parsedColumns,
     openFileSelector,
@@ -53,7 +52,6 @@ export const CampaignCustomerUploadDrawer: React.FC<
     isMappingLoading,
   } = useCustomersUpload({
     campaignData,
-    parsedCustomerData,
     onClose,
   });
   const textStyle = {

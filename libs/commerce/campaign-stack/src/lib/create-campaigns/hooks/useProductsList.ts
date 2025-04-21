@@ -2,6 +2,8 @@ import { useReactTableCell } from '@zonofi/seller-utilities';
 import { productList } from '../configs/products';
 import { SHARED_SVGS } from '@zonofi/shared';
 import {
+  dispatch,
+  getActionToastData,
   getAppliedFilters,
   getPrincipalWorkspaceDetails,
   getSearchActiveScreen,
@@ -9,6 +11,10 @@ import {
   ListInputItemOptions,
   SortDirection,
   StringInputItemOptions,
+  updateSearchActive,
+  updateSearchKey,
+  useCreateCampaignMutation,
+  useGetCampaignProductsMutation,
 } from '@zonofi/seller-rtk-store';
 
 import {
@@ -22,18 +28,30 @@ import { useCallback, useEffect, useState } from 'react';
 import { debounce } from 'lodash';
 import { CampaignDataProps } from '../CreateCampaigns';
 import _ from 'lodash';
+import { useSearchParams } from 'react-router-dom';
+import { parsedProductsList } from '../configs/parsedProducts';
 
 interface ProductListHookProps {
   campaignData: CampaignDataProps;
   onChange: (key: string, val: any) => void;
   assignedProductIds?: string[];
   showActive?: boolean;
+  setOpenProductsDrawer: React.Dispatch<React.SetStateAction<boolean>>;
+  openProductsDrawer: boolean;
+  openProductUploadDrawer: boolean;
 }
 
 export const useProductsList = (props: ProductListHookProps) => {
-  const { campaignData, onChange, assignedProductIds } = props;
+  const {
+    campaignData,
+    onChange,
+    assignedProductIds,
+    setOpenProductsDrawer,
+    openProductsDrawer,
+    openProductUploadDrawer
+  } = props;
   const [skuCode, setSkuCode] = useState('');
-
+  const actionToastData = useAppSelector(getActionToastData);
   const [compositionKey, setCompositionKey] = useState('');
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const { productsIds } = campaignData;
@@ -41,12 +59,44 @@ export const useProductsList = (props: ProductListHookProps) => {
   const searchKey = useAppSelector(getSearchKey);
   const [pageSize, setPageSize] = useState(pagination);
   const [pageNo, setPageNo] = useState(1);
+  const [searchAddPageSize, setSearchAddPageSize] = useState(pagination);
+  const [searchAddPageNo, setSearchAddPageNo] = useState(1);
   const [fetchProducts, productsResponse] = useGetProductsListMutation();
+  const [fetchCampaignProduct, campaignProductsResponse] =
+    useGetCampaignProductsMutation();
+  const [createCampaign, createCampaignResponse] = useCreateCampaignMutation();
+
   const appliedFilters = useAppSelector(getAppliedFilters);
   const getSelectedIds = (key) => getSelectedFilterIds(appliedFilters, key);
   const activeSearchScreen = useAppSelector(getSearchActiveScreen);
   const workspace = useAppSelector(getWorkspace);
   const [selectedCategoryId, setSelectedCategoryId] = useState<number>();
+  const [params] = useSearchParams();
+  const campaignId = params?.get('id') || '';
+
+  const getCampaignProduct = (searchKey?: string) => {
+    const categoryCodes = getSelectedIds(ListInputItemOptions.categories) ?? [];
+    const divisionIds = getSelectedIds(ListInputItemOptions.divisions) ?? [];
+    fetchCampaignProduct({
+      campaignId: campaignData?.selectedCampaignId || campaignId,
+      ...(searchKey ? { searchKey } : {}),
+      workspaceId: workspace.id,
+      ...(searchKey ? { pageNo: 1 } : { pageNo: pageNo }),
+      pageSize,
+      ...(categoryCodes?.length > 0 ? { categoryCodes } : {}),
+      ...(divisionIds?.length > 0 ? { divisionIds } : {}),
+      sellerWorkspaceId: workspace.id,
+    });
+  };
+
+  useEffect(() => {
+    if (createCampaignResponse.isSuccess) {
+      getCampaignProduct();
+      if (campaignId) {
+        // addProductSuccess();
+      }
+    }
+  }, [createCampaignResponse]);
 
   const checkboxData = {
     checkboxIcon: (() => {
@@ -84,7 +134,7 @@ export const useProductsList = (props: ProductListHookProps) => {
             ?.filter(
               (variant) =>
                 !assignedProductIds?.includes(variant?.id?.toString()) &&
-              variant?.enabled
+                variant?.enabled
             )
             ?.map((x) => x?.id.toString())
         ) || [];
@@ -102,6 +152,7 @@ export const useProductsList = (props: ProductListHookProps) => {
       }
     },
   };
+
   const columns = useReactTableCell(
     productList,
     () => {},
@@ -262,24 +313,41 @@ export const useProductsList = (props: ProductListHookProps) => {
   };
 
   useEffect(() => {
-    // console.log(selectedPrincipal?.sellerId, 'selectedPrincipal?.sellerId');
+    if (campaignProductsResponse?.data && campaignProductsResponse?.isSuccess) {
+      const productsData = campaignProductsResponse?.data?.data?.products;
+      setOpenProductsDrawer(false);
+      onChange(
+        'productsIds',
+        productsData?.map((x) => x?.productVariants?.[0]?.productVariantId)
+      );
+      onChange('totalProducts', campaignProductsResponse?.data?.data?.total);
+    }
+  }, [campaignProductsResponse]);
 
-    // if (selectedTab === 0 && _.isEmpty(searchKey)) {
-    //   getProducts();
-    // }
-    getProduct();
+  useEffect(() => {
+    getCampaignProduct();
   }, [
     selectedPrincipal.sellerId,
     skuCode,
     pageNo,
     pageSize,
-
+    
     Object.keys(appliedFilters)?.length && appliedFilters,
+  ]);
+
+  useEffect(() => {
+    getProduct();
+  }, [
+    searchAddPageNo,
+    searchAddPageSize,
+    openProductsDrawer,
+    openProductsDrawer
+      ? Object.keys(appliedFilters)?.length && appliedFilters
+      : null,
   ]);
 
   const debounceSearch = useCallback(
     debounce((searchKey) => {
-      
       if (activeSearchScreen === 'addCampaignProducts') {
         fetchProducts({
           workspaceId: workspace.id,
@@ -307,6 +375,63 @@ export const useProductsList = (props: ProductListHookProps) => {
     };
   }, [searchKey]);
 
+  const productsData = [
+    ...(campaignProductsResponse?.data?.data?.products ?? []),
+  ];
+
+  const onAddProductsToCampaign = async (
+    productIds: number[],
+    campaignId: string
+  ) => {
+    const formData = new FormData();
+    //@ts-ignore
+    formData.append('sendNow', false);
+
+    const newProductIds = productIds?.filter(
+      (id) => !campaignData.assignedProductIds?.includes(id?.toString())
+    );
+    if (newProductIds && !_.isEmpty(newProductIds)) {
+      newProductIds.forEach((id) => {
+        !_.isUndefined(id) &&
+          formData.append('productVariants[]', id?.toString());
+      });
+    }
+
+    formData.append('id', campaignId);
+
+    await createCampaign({
+      workspaceId: workspace.id,
+      sellerWorkspaceId: workspace.id,
+      body: formData,
+    });
+  };
+
+  const searchAddProducts = () => {
+    if (
+      (campaignData?.selectedCampaignId &&
+        !_.isEmpty(campaignData?.selectedCampaignId)) ||
+      campaignId
+    ) {
+      onAddProductsToCampaign(
+        campaignData?.draftProductIds ?? [],
+        campaignData?.selectedCampaignId || campaignId
+      );
+      onChange('draftProductIds', []);
+
+      dispatch(updateSearchKey(''));
+      dispatch(updateSearchActive(false));
+    }
+  };
+
+  const parsedColumns = useReactTableCell(
+    parsedProductsList,
+    () => {},
+    '',
+    () => {},
+    '',
+    () => {}
+  );
+
   return {
     columns,
     pageNo,
@@ -315,6 +440,17 @@ export const useProductsList = (props: ProductListHookProps) => {
     setPageNo,
     setPageSize,
     selectedCategoryId,
+    campaignProductsResponse,
     setSelectedCategoryId,
+    productsData,
+    searchAddPageSize,
+    setSearchAddPageSize,
+    searchAddPageNo,
+    setSearchAddPageNo,
+    actionToastData,
+    searchAddProducts,
+    parsedColumns,
+    isMappingLoading:
+      createCampaignResponse?.isLoading || campaignProductsResponse?.isLoading,
   };
 };

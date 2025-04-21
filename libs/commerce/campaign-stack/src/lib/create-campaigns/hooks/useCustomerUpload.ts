@@ -25,7 +25,6 @@ import { useSearchParams } from 'react-router-dom';
 
 interface CustomersUploadHookProps {
   campaignData: CampaignDataProps;
-  parsedCustomerData: CampaignCustomer[];
   onClose: () => void;
 }
 
@@ -37,7 +36,7 @@ export interface fileData {
 }
 
 export const useCustomersUpload = (props: CustomersUploadHookProps) => {
-  const { parsedCustomerData, onClose, campaignData } = props;
+  const { onClose, campaignData } = props;
   const [uploadCustomer, uploadCustomerResponse] =
     useCampaignCustomerUploadMutation();
   const [mapCustomer, mapCustomerResponse] =
