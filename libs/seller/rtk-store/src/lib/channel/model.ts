@@ -588,6 +588,14 @@ export interface ListMessageBotsData {
   intent?: string;
   isPlatForm: boolean;
   additionalSettings: AdditionalSetting[];
+  analytics: {
+    totalSessions: number;
+    completedSessions: number;
+    completionRate: number;
+    droppedSessions: number;
+    dropRate: number;
+    timeFilter: string;
+  };
 }
 
 export interface AdditionalSetting {

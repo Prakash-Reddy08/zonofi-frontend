@@ -1,3 +1,4 @@
+import { getConfigValue } from '@zonofi/common';
 import {
   ColumnConfig,
   ListMessageBotsResponse,
@@ -50,14 +51,14 @@ export const useMessageBotsList = () => {
   const getStatusTag = (status: boolean) => {
     if (status) {
       return (
-        <div>
-          <span>Inactive</span>
+        <div className="message-bots-list-status-tag message-bots-list-status-tag-inactive">
+          <span className="seller-font-size-small">Inactive</span>
         </div>
       );
     }
     return (
-      <div>
-        <span>Active</span>
+      <div className="message-bots-list-status-tag message-bots-list-status-tag-active">
+        <span className="seller-font-size-small">Active</span>
       </div>
     );
   };
@@ -76,20 +77,28 @@ export const useMessageBotsList = () => {
     navigate(`${ALL_ROUTES.MESSAGE_BOTS_SETTING.path}?id=${id}`);
   };
 
+  const onClickBotEdit = () => {
+    window.open(
+      `https://botbuilder-${
+        getConfigValue('APP_ENV') === 'PROD' ? 'prod' : 'qa'
+      }.zotok.ai`
+    );
+  };
+
   const getData = (data: ListMessageBotsResponse) => {
     return data?.data?.map((item, index) => {
       return {
         botName: (
-          <div className="message-bots-list-name">
+          <div className="message-bots-list-name" onClick={onClickBotEdit}>
             <span className="primary-font-regular">{item?.name}</span>{' '}
             {item?.isPlatForm && <DefaultTag />}
           </div>
         ),
         trigger:
           item?.additionalSettings?.[0]?.settings?.welcomeMessage?.en || '-',
-        totalSessions: '-',
-        completedSessions: '-',
-        status: getStatusTag(item?.isArchived),
+        totalSessions: item?.analytics?.totalSessions,
+        completedSessions: item?.analytics?.completedSessions,
+        status: <div>{getStatusTag(item?.isArchived)}</div>,
         lastUpdated: moment(item?.updatedAt).fromNow(),
         action: (
           <KebabMenu
