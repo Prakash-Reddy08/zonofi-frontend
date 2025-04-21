@@ -17,6 +17,7 @@ export const MessageBots: React.FC = () => {
     setPageSize,
     endRecord,
     listBotsAPIResponse,
+    onCreateNewBot,
   } = useMessageBots();
 
   const createNewBotButton = () => {
@@ -24,13 +25,7 @@ export const MessageBots: React.FC = () => {
       <Button
         variant="outlined"
         startIcon={<AddCircleOutlineIcon />}
-        onClick={() => {
-          window.open(
-            `https://botbuilder-${
-              getConfigValue('APP_ENV') === 'PROD' ? 'prod' : 'qa'
-            }.zotok.ai`
-          );
-        }}
+        onClick={onCreateNewBot}
         sx={{
           color: '#33A7E8',
           textTransform: 'none',

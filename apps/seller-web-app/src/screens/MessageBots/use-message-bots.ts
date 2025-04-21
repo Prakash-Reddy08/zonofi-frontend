@@ -1,5 +1,7 @@
+import { getConfigValue } from '@zonofi/common';
 import {
   getPaginationKey,
+  getToken,
   getWorkspaceId,
   useAppSelector,
   useLazyListMessageBotsQuery,
@@ -9,6 +11,7 @@ import { useEffect, useMemo, useState } from 'react';
 export const useMessageBots = () => {
   const workspaceId = useAppSelector(getWorkspaceId);
   const pagination = useAppSelector(getPaginationKey);
+  const token = useAppSelector(getToken);
 
   const [pageNo, setPageNo] = useState(1);
   const [pageSize, setPageSize] = useState(pagination);
@@ -29,6 +32,14 @@ export const useMessageBots = () => {
     );
   }, [listBotsAPIResponse]);
 
+  const onCreateNewBot = () => {
+    window.open(
+      `https://botbuilder-${
+        getConfigValue('APP_ENV') === 'PROD' ? 'prod' : 'qa'
+      }.zotok.ai?token=${token}&redirectPath=/typebots/create`
+    );
+  };
+
   useEffect(() => {
     listBotsAPI({
       sellerWorkspaceId: workspaceId,
@@ -48,5 +59,6 @@ export const useMessageBots = () => {
     setPageSize,
     endRecord,
     listBotsAPIResponse,
+    onCreateNewBot,
   };
 };

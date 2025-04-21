@@ -71,6 +71,10 @@
         display: flex;
         gap: 10px;
 
+        &-delete {
+          cursor: pointer;
+        }
+
         &-inputs {
           display: flex;
           flex-direction: column;

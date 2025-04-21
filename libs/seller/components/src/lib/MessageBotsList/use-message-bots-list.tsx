@@ -2,6 +2,8 @@ import { getConfigValue } from '@zonofi/common';
 import {
   ColumnConfig,
   ListMessageBotsResponse,
+  getToken,
+  useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import { ALL_ROUTES } from '@zonofi/shared';
@@ -12,6 +14,7 @@ import { useNavigate } from 'react-router-dom';
 
 export const useMessageBotsList = () => {
   const navigate = useNavigate();
+  const token = useAppSelector(getToken);
 
   const columnConfig: Record<any, ColumnConfig> = {
     botName: {
@@ -77,11 +80,11 @@ export const useMessageBotsList = () => {
     navigate(`${ALL_ROUTES.MESSAGE_BOTS_SETTING.path}?id=${id}`);
   };
 
-  const onClickBotEdit = () => {
+  const onClickBotEdit = (id: string) => {
     window.open(
       `https://botbuilder-${
         getConfigValue('APP_ENV') === 'PROD' ? 'prod' : 'qa'
-      }.zotok.ai`
+      }.zotok.ai?token=${token}&redirectPath=/typebots/${id}/edit`
     );
   };
 
@@ -89,7 +92,10 @@ export const useMessageBotsList = () => {
     return data?.data?.map((item, index) => {
       return {
         botName: (
-          <div className="message-bots-list-name" onClick={onClickBotEdit}>
+          <div
+            className="message-bots-list-name"
+            onClick={() => onClickBotEdit(item?.id)}
+          >
             <span className="primary-font-regular">{item?.name}</span>{' '}
             {item?.isPlatForm && <DefaultTag />}
           </div>
