@@ -130,6 +130,7 @@ export const ChecklistComponentDemo = () => {
               );
             }
             console.log('socket list-contents for new checklist: ', res);
+            console.log('checklistData: ', checklistData);
           }
         );
       });
