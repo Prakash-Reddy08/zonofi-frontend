@@ -1,5 +1,5 @@
 import { COMMS_SVGS } from '@zonofi/communication-chats-stack';
-import { FC } from 'react';
+import React, { FC } from 'react';
 import { ThreadFilterAccordian } from './accordian';
 import { theme } from '@zonofi/common';
 import { ThreadsFitlers } from '@zonofi/seller-rtk-store';
