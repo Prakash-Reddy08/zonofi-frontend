@@ -1,6 +1,6 @@
 import React from 'react';
-import { OrderSourceFiles } from '@zonofi/seller-rtk-store';
 import { Image, TouchableOpacity, View } from 'react-native';
+import { OrderSourceFiles } from '@zonofi/seller-rtk-store';
 import { colors, globalStyles } from '../styles';
 import { ACTUAL_HEIGHT, ACTUAL_WIDTH, Strings } from '../constants';
 import { SVGS } from '../assets';
@@ -25,7 +25,9 @@ export const MediaReferenceContentView: React.FC<
 
   const { mediaType, url, parsedOutput } = sourceFileItem;
 
-  const onOpenPress = (item: OrderSourceFiles) => {};
+  const onOpenPress = () => {
+    console.log('onOpenPress=-=-=-=-=-=-<>>>', sourceFileItem);
+  };
 
   switch (mediaType) {
     case MediaReferenceType.IMAGE:
@@ -76,7 +78,7 @@ export const MediaReferenceContentView: React.FC<
               globalStyles.mT20,
               { backgroundColor: colors['lightTheme'].black },
             ]}
-            onPress={() => onOpenPress?.(sourceFileItem)}
+            onPress={() => onOpenPress?.()}
           >
             <Text
               style={[
