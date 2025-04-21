@@ -3,6 +3,9 @@ import { usePubNub } from 'pubnub-react';
 import { usePublishMessage } from '@zonofi/chats-common';
 import {
   ChannelDetails,
+  ErrorVariants,
+  dispatch,
+  showToast,
   useConfirmPaymentTransactionMutation,
 } from '@zonofi/seller-rtk-store';
 import {
@@ -19,14 +22,15 @@ import {
   PaymentFieldState,
   PaymentModeType,
 } from '../../types';
-import { sanitizeValue } from '../../helpers';
-import { ZONOAPPROUTES } from '../../constants';
+import { convertToUTC, sanitizeValue } from '../../helpers';
+import { Strings, ZONOAPPROUTES } from '../../constants';
 
 interface usePaymentDetailsButtonProps {
   paymentDetails: PaymentFieldState[];
   paymentType: string;
   paymentId: string;
   collectPaymentModalRef: RefObject<CollectPaymentModalRef>;
+  customer_Id?: string;
 }
 
 export const usePaymentDetailsButton = ({
@@ -34,6 +38,7 @@ export const usePaymentDetailsButton = ({
   paymentType,
   paymentId,
   collectPaymentModalRef,
+  customer_Id = '',
 }: usePaymentDetailsButtonProps) => {
   const pubnub = usePubNub();
   const { publishBotMessage } = usePublishMessage();
@@ -44,8 +49,8 @@ export const usePaymentDetailsButton = ({
   const channel = getCurrentChannel(store.getState()) as ChannelDetails;
   const {
     id: channelId,
-    customerId,
-    sellerWorkspaceId,
+    customerId = '',
+    sellerWorkspaceId = '',
     customerInfo,
   } = channel || {};
   const userData = getUserData(store.getState());
@@ -59,6 +64,15 @@ export const usePaymentDetailsButton = ({
   useEffect(() => {
     if (confirmPaymentTransactionAPIResponse.isSuccess) {
       collectPaymentModalRef?.current?.viewSuccessModal();
+    } else if (confirmPaymentTransactionAPIResponse.isError) {
+      dispatch(
+        showToast({
+          canDisplay: true,
+          message: Strings.SOMETHING_WENT_WRONG,
+          responseStatus: 'ERROR',
+          type: ErrorVariants.WARNING,
+        })
+      );
     }
   }, [confirmPaymentTransactionAPIResponse]);
 
@@ -73,17 +87,21 @@ export const usePaymentDetailsButton = ({
       );
       return entry ? entry[0] : value;
     };
-
     const paymentModeKey = getPaymentModeKey(
       String(paymentDetails?.paymentMode)
+    );
+
+    const paymentDate = convertToUTC(
+      String(paymentDetails?.paymentDate),
+      String(paymentDetails?.paymentTime)
     );
 
     return {
       sellerWorkspaceId: sellerWorkspaceId || workspaceId,
       buyerWorkspaceId: customerInfo?.invitedWorkspaceId || '',
-      inviteId: String(customerId),
+      inviteId: customerId ? String(customerId) : customer_Id,
       createdBy: userId,
-      paymentDate: paymentDetails?.paymentDate,
+      paymentDate: paymentDate,
       amountPaid: amountPaid,
       allocatedAmount: amountPaid,
       currencyCode: 'INR',
@@ -141,6 +159,14 @@ export const usePaymentDetailsButton = ({
 
     const onError = () => {
       setRejectLoader(false);
+      dispatch(
+        showToast({
+          canDisplay: true,
+          message: Strings.SOMETHING_WENT_WRONG,
+          responseStatus: 'ERROR',
+          type: ErrorVariants.WARNING,
+        })
+      );
     };
 
     await publishBotMessage(
