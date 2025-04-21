@@ -56,7 +56,18 @@ export const MyAccount: React.FC = () => {
   const [screenWidth, setScreenWidth] = useState(
     Dimensions.get('window').width
   );
-
+  const {
+    tabs,
+    selectedTab,
+    setSelectedTab,
+    modalState,
+    setModalState,
+    onCloseModal,
+    openCompanyEdit,
+    openContactEdit,
+    openOtherDetailsEdit,
+    getCreditAndBillilngAPIResponse,
+  } = useMyAccount();
   useEffect(() => {
     const handleScreenResize = () => {
       setScreenWidth(Dimensions.get('window').width);
@@ -225,7 +236,13 @@ export const MyAccount: React.FC = () => {
       return setErrorMessage('emailId', "Email id can't be empty.");
     } else if (!validateEmail(userDetails?.emailId)) {
       return setErrorMessage('emailId', 'Please enter a valid email.');
-    } else if (_.isEmpty(firmDetails.gstin)) {
+    } else {
+      return true;
+    }
+  };
+
+  const areCompanyDetailsValid = () => {
+    if (_.isEmpty(firmDetails.gstin)) {
       return setErrorMessage('gstNumber', "Gst Number can't be empty.");
     } else if (_.isEmpty(firmDetails.firmEmail)) {
       return setErrorMessage('firmEmail', "Firm Email can't be empty.");
@@ -256,9 +273,8 @@ export const MyAccount: React.FC = () => {
       return true;
     }
   };
-
   const saveFirmDetails = async () => {
-    if (isValidate()) {
+    if (areCompanyDetailsValid()) {
       updateWorkspaceDetails({
         physicalAddress: firmDetails.physicalAddress,
         workspaceId,
@@ -288,7 +304,13 @@ export const MyAccount: React.FC = () => {
       updateUserToServer(userObj);
     }
   };
-
+  const saveOtherDetails = () => {
+    updateWorkspaceDetails({
+      workspaceId,
+      defaultCurrencyCode: details.currency,
+      timeZone: details.timeZone,
+    });
+  };
   useEffect(() => {
     if (
       updateWorkspaceDetailsResponse?.data &&
@@ -303,6 +325,7 @@ export const MyAccount: React.FC = () => {
           type: ErrorVariants.SUCCESS,
         })
       );
+      onCloseModal();
       setIsworkspaceUpdated(false);
     } else if (updateWorkspaceDetailsResponse?.isError) {
       dispatch(
@@ -326,6 +349,7 @@ export const MyAccount: React.FC = () => {
           type: ErrorVariants.SUCCESS,
         })
       );
+      onCloseModal();
       setIsUserUpdated(false);
     } else if (updateUserResponse?.isError) {
       dispatch(
@@ -383,18 +407,6 @@ export const MyAccount: React.FC = () => {
     getHierarchyList({ workspaceId: workspaceId });
   }, []);
 
-  const {
-    tabs,
-    selectedTab,
-    setSelectedTab,
-    modalState,
-    setModalState,
-    onCloseModal,
-    openCompanyEdit,
-    openContactEdit,
-    openOtherDetailsEdit,
-    getCreditAndBillilngAPIResponse,
-  } = useMyAccount();
   return (
     <div className="myAccountSection">
       <div className="tabs-wrapper">
@@ -463,13 +475,17 @@ export const MyAccount: React.FC = () => {
               screenWidth={screenWidth}
             /> */}
             <CompanyDetails
-              companyName={firmDetails?.firmName}
-              tradeName={firmDetails?.spaceName}
-              gstin={firmDetails?.gstin}
+              companyName={workspaceData?.businessDetails?.legalName}
+              tradeName={workspaceData?.spaceName}
+              gstin={workspaceData?.businessDetails?.gstin}
               validTill={'01/12/2026'}
-              address={firmDetails?.physicalAddress?.formatted}
-              email={firmDetails?.firmEmail}
-              referenceCode={firmDetails?.companyRefCode || '-'}
+              address={
+                workspaceData?.businessDetails?.physicalAddress?.formatted
+              }
+              email={workspaceData?.businessDetails?.companyEmail}
+              referenceCode={
+                workspaceData?.businessDetails?.companyRefCode || '-'
+              }
               onEdit={openCompanyEdit}
             />
           </div>
@@ -484,12 +500,12 @@ export const MyAccount: React.FC = () => {
               screenWidth={screenWidth}
             /> */}
             <ContactDetails
-              name={userDetails?.username}
-              phoneNumber={`+${userData?.mobile.slice(
+              name={userData?.firstName}
+              phoneNumber={`+${userData?.mobile?.slice(
                 1,
-                userData?.mobile.length - 10
-              )} ${userData?.mobile.slice(3)}`}
-              email={userDetails?.emailId}
+                userData?.mobile?.length - 10
+              )} ${userData?.mobile?.slice(3)}`}
+              email={userData?.email}
               isVerified={true}
               onEdit={openContactEdit}
             />
@@ -507,8 +523,8 @@ export const MyAccount: React.FC = () => {
             /> */}
             <OtherDetails
               onEdit={openOtherDetailsEdit}
-              timeZone={details.timeZone}
-              currency={details.currency}
+              timeZone={workspaceData?.timeZone}
+              currency={workspaceData?.defaultCurrencyCode}
             />
           </div>
 
@@ -533,6 +549,8 @@ export const MyAccount: React.FC = () => {
             isGstinDisabled={isGstinDisabled}
             isOpen={true}
             onClose={onCloseModal}
+            onSave={saveFirmDetails}
+            isSaving={updateWorkspaceDetailsResponse?.isLoading}
           />
         ) : modalState.modalType === 'ContactEdit' ? (
           <ContactEditModal
@@ -544,15 +562,17 @@ export const MyAccount: React.FC = () => {
             setAddressErrorMsg={setAddressErrorMsg}
             isOpen={true}
             onClose={onCloseModal}
-            onSave={onCloseModal}
+            onSave={saveUserProfile}
+            isSaving={updateUserResponse?.isLoading}
           />
         ) : modalState.modalType === 'OtherEdit' ? (
           <OtherDetailsEditModal
             isOpen={true}
             onClose={onCloseModal}
-            onSave={onCloseModal}
             setDetails={setDetails}
             details={details}
+            onSave={saveOtherDetails}
+            isSaving={updateWorkspaceDetailsResponse?.isLoading}
           />
         ) : null)}
     </div>
