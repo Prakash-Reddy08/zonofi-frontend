@@ -11,7 +11,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import {
   ACTUAL_WIDTH,
-  MediaReferences,
+  MediaReferencesComponent,
   CartScreenModalGroup,
   CartScreenModalGroupRefObject,
   CartStackNavProps,
@@ -150,13 +150,18 @@ export const CartScreen: React.FC<CartStackNavProps<'CartScreen'>> = ({
         onSearchClick={handleSearch}
       />
       {orderSourceFiles.length > 0 && (
-        <MediaReferences
+        <MediaReferencesComponent
           sourceFiles={orderSourceFiles as OrderSourceFiles[]}
-          onActionPress={() =>
+          onViewPress={() => {
+            //@ts-ignore
+            navigation.navigate(ZONOAPPROUTES.MEDIA_REFERENCE_SCREEN);
+          }}
+          onItemPress={(item) => {
+            //@ts-ignore
             navigation.navigate(ZONOAPPROUTES.MEDIA_REFERENCE_SCREEN, {
-              data: orderSourceFiles as OrderSourceFiles[],
-            })
-          }
+              data: item,
+            });
+          }}
         />
       )}
 

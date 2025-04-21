@@ -250,8 +250,10 @@ import SureDeletion from './sure_deletion.svg';
 import InvoicesBlack from './invoices_black.svg';
 import Logo from './logo.svg';
 import UpiIcon from './upi-icon.svg';
+import Document from './document.svg';
 
 export const SVGS = {
+  Document,
   InvoicesBlack,
   SureDeletion,
   ViewImage,

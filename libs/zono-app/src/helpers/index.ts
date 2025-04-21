@@ -48,3 +48,4 @@ export * from './get-mime-type-from-ext';
 export * from './get-haversine-distance';
 export * from './get-modified-error-message';
 export * from './get-checked-value';
+export * from './map-order-source-with-type'

@@ -1,11 +1,14 @@
 import { getFormattedAmount } from '@zonofi/common';
 import {
+  dispatch,
   getActivePoOrderFiles,
+  updateDefaultOrderSourceFiles,
   useAppSelector,
   useLazyGetCartQuery,
 } from '@zonofi/seller-rtk-store';
 import { isEmpty } from 'lodash';
-import { useCallback, useMemo } from 'react';
+import { useCallback, useEffect, useMemo } from 'react';
+import { mapOrderSourceFilesWithMediaType } from '../helpers';
 
 export const useGetCartData = ({
   sellerWorkspaceId,
@@ -65,30 +68,16 @@ export const useGetCartData = ({
   );
 
   const orderSourceFiles = useMemo(() => {
-    return cartData?.flatMap((data) => {
-      return data?.orderSourceFiles?.map((file) => {
-        let mediaType: 'text' | 'doc' | 'image' = 'text';
-
-        if (file.url === null) {
-          mediaType = 'text';
-        } else {
-          const urlParts = file?.url?.split('?')[0].split('.');
-          const extension = urlParts?.[urlParts?.length - 1].toLowerCase();
-
-          if (extension === 'csv' || extension === 'pdf') {
-            mediaType = 'doc';
-          } else {
-            mediaType = 'image';
-          }
-        }
-
-        return {
-          ...file,
-          mediaType,
-        };
-      });
-    });
+    return cartData?.flatMap((data) =>
+      mapOrderSourceFilesWithMediaType(data?.orderSourceFiles)
+    );
   }, [cartData]);
+
+  useEffect(() => {
+    if (orderSourceFiles?.length) {
+      dispatch(updateDefaultOrderSourceFiles(orderSourceFiles));
+    }
+  }, [orderSourceFiles]);
 
   return {
     getCart,

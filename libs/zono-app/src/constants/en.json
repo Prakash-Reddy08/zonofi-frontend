@@ -1319,5 +1319,8 @@
   "SELECTED_INVOICES": "SELECTED INVOICES",
   "CHANGES_SAVED": "Changes saved Successfully",
   "CREDIT_DEBIT_NUMBER": "Credit/Debit Card Number",
-  "PROVIDER": "Provider"
+  "PROVIDER": "Provider",
+  "REFERENCES": "References",
+  "CLICK_TO_OPEN": "Click Open to view the file",
+  "OPEN": "Open"
 }

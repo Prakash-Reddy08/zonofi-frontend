@@ -81,4 +81,6 @@ export * from './search';
 export * from './action-card';
 export * from './text-input';
 export * from './screen-wrapper';
-export * from './media-references';
+export * from './media-references-component';
+export * from './media-reference-item';
+export * from './media-reference-content-view';

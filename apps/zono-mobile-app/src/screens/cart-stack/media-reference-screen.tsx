@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Image, ScrollView, TouchableOpacity, View } from 'react-native';
+import { ScrollView, TouchableOpacity, View } from 'react-native';
 import {
   CartStackNavProps,
   ScreenWrapper,
@@ -8,9 +8,8 @@ import {
   globalStyles,
   SVGS,
   MediaReferenceItem,
-  ACTUAL_WIDTH,
-  ACTUAL_HEIGHT,
   Strings,
+  MediaReferenceContentView,
 } from '@zonofi/zono-app';
 import {
   ChannelDetails,
@@ -22,22 +21,13 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { camelCase, isEmpty, startCase } from 'lodash';
 
-const getFileNameFromUrl = (url: string) => {
-  if (!url) return '';
-  const parts = url.split('/');
-  const lastPart = parts[parts.length - 1];
-  return lastPart.split('?')[0];
-};
-
 export const MediaReferenceScreen: React.FC<
   CartStackNavProps<'MediaReferenceScreen'>
 > = ({ navigation, route }) => {
   const { data } = route?.params || {};
-
   const defaultOrderSourceFiles = useAppSelector(getDefaultOrderSourceFiles);
   const { channelName } = useAppSelector(getCurrentChannel) as ChannelDetails;
   const insets = useSafeAreaInsets();
-
   const [sourceFileState, setSourceFileState] = useState<
     OrderSourceFiles | undefined
   >();
@@ -45,15 +35,13 @@ export const MediaReferenceScreen: React.FC<
   useEffect(() => {
     if (!isEmpty(data)) {
       setSourceFileState(data);
+    } else if (defaultOrderSourceFiles && defaultOrderSourceFiles.length > 0) {
+      setSourceFileState(defaultOrderSourceFiles[0]);
     }
-  }, [data]);
+  }, [data, defaultOrderSourceFiles]);
+
   const handleGoBack = () => navigation.goBack();
-
-  const onItemPress = (item: OrderSourceFiles) => {
-    setSourceFileState(item);
-  };
-
-  console.log('sourceFileState=-=-=--==-><>>>>', sourceFileState);
+  const onItemPress = (item: OrderSourceFiles) => setSourceFileState(item);
 
   return (
     <ScreenWrapper
@@ -87,7 +75,7 @@ export const MediaReferenceScreen: React.FC<
               { color: colors['lightTheme'].black },
             ]}
           >
-            {'References'}
+            {Strings.REFERENCES}
           </Text>
           <Text
             style={[
@@ -103,87 +91,9 @@ export const MediaReferenceScreen: React.FC<
       </View>
 
       <View style={[globalStyles.flex1]}>
-        {sourceFileState?.mediaType === 'image' ? (
-          <View style={[globalStyles.alCentJcCenter]}>
-            <Image
-              source={{ uri: sourceFileState?.url }}
-              style={[
-                globalStyles.borderRd6,
-                globalStyles.mT20,
-                {
-                  width: ACTUAL_WIDTH * 0.92,
-                  height: ACTUAL_HEIGHT * 0.68,
-                },
-              ]}
-              resizeMode="contain"
-            />
-          </View>
-        ) : sourceFileState?.mediaType === 'text' ? (
-          <View
-            style={[
-              globalStyles.p12,
-              globalStyles.mH20,
-              globalStyles.mV20,
-              globalStyles.borderRd12,
-              {
-                backgroundColor: colors['lightTheme'].white,
-                alignSelf: 'flex-start',
-                elevation: 10,
-              },
-            ]}
-          >
-            <Text
-              style={[
-                globalStyles.ttHovesRegular14,
-                { color: colors['lightTheme'].jetBlack },
-              ]}
-            >
-              {sourceFileState?.parsedOutput}
-            </Text>
-          </View>
-        ) : (
-          <View style={[globalStyles.flex1, globalStyles.alCentJcCenter]}>
-            <SVGS.Document width={120} height={120} />
-            <Text
-              style={[
-                globalStyles.ttHovesRegular14,
-                globalStyles.mB8,
-                globalStyles.mT16,
-                { color: colors['lightTheme'].black },
-              ]}
-            >
-              {getFileNameFromUrl(String(sourceFileState?.url))}
-            </Text>
-            <Text
-              style={[
-                globalStyles.ttHovesRegular12,
-                { color: colors['lightTheme'].black },
-              ]}
-            >
-              {'Click Open to view the file '}
-            </Text>
-            <TouchableOpacity
-              activeOpacity={0.7}
-              style={[
-                globalStyles.pV12,
-                globalStyles.pH12,
-                globalStyles.borderRd4,
-                globalStyles.mT20,
-                { backgroundColor: colors['lightTheme'].black },
-              ]}
-            >
-              <Text
-                style={[
-                  globalStyles.ttHovesDemiBold14,
-                  { color: colors['lightTheme'].white },
-                ]}
-              >
-                {'Open'}
-              </Text>
-            </TouchableOpacity>
-          </View>
-        )}
+        <MediaReferenceContentView sourceFileItem={sourceFileState}/>
       </View>
+
       <View
         style={[
           globalStyles.pT16,
@@ -200,14 +110,14 @@ export const MediaReferenceScreen: React.FC<
         <ScrollView
           horizontal
           showsHorizontalScrollIndicator={false}
-          contentContainerStyle={{
-            gap: 12,
-          }}
+          contentContainerStyle={{ gap: 12 }}
         >
           {defaultOrderSourceFiles?.map((item, index) => (
             <MediaReferenceItem
+              key={index}
               item={item}
-              onPress={() => onItemPress?.(item)}
+              onPress={() => onItemPress(item)}
+              isSelected={sourceFileState?.id === item?.id}
             />
           ))}
         </ScrollView>
