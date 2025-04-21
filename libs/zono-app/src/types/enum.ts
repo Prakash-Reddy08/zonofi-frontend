@@ -353,16 +353,12 @@ export enum CampaignTabOptions {
 }
 
 export enum PaymentModeType {
-  CASH = 'Cash',
   CHQ = 'Cheque',
-  UPI = 'UPI',
   DD = 'Demand Draft',
   BNTR = 'Bank Transfer',
-  NET_BANKING = 'Net Banking',
-  CREDIT_CARD = 'Credit Card',
-  CREDIT_NOTE = 'Credit Note',
-  WALLET = 'Wallet',
-  ONLINE = 'Online',
+  CASH = 'Cash',
+  UPI = 'UPI',
+  CREDIT_CARD = 'Credit/Debit Card',
 }
 
 export enum PaymentFieldKeys {
@@ -377,6 +373,10 @@ export enum PaymentFieldKeys {
   UPI_ID = 'upiId',
   INSTRUMENT_NUMBER = 'instrumentNumber',
   PAYMENT_TYPE = 'paymentType',
+  BANK_REFERENCE = 'bankReference',
+  CARD_NUMBER = 'cardNumber',
+  CARD_TYPE = 'cardType',
+  PAYMENT_PROVIDER = 'paymentProvider',
 }
 
 export enum CampaignActionsKeys {
