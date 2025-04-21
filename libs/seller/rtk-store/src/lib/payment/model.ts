@@ -1475,8 +1475,6 @@ export interface CreatePaymentTransactionRequest {
   invoices?: {
     docNumber: string;
   }[];
-  cardNumber?: string;
-  cardType?: string;
 }
 
 export interface CreatePaymentTransactionResponse {
