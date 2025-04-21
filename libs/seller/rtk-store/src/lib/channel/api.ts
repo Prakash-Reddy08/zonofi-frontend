@@ -36,6 +36,7 @@ import {
   GetCampaignCustomTemplatesRequest,
   ListMessageBotsRequest,
   ListMessageBotsResponse,
+  UpdateMessageBotSettingRequest,
 } from './model';
 import {
   commsSlice,
@@ -661,6 +662,18 @@ export const communicationApi = Api.injectEndpoints({
         };
       },
     }),
+    updateMessageBotSetting: builder.mutation<
+      any,
+      UpdateMessageBotSettingRequest
+    >({
+      query(arg) {
+        return {
+          url: `hub/bot/api/v1/typebots/${arg?.id}/settings`,
+          params: arg?.params,
+          body: arg?.body,
+        };
+      },
+    }),
   }),
 });
 
@@ -696,4 +709,5 @@ export const {
   useLazyGetChannelByFolderQuery,
   useGetCampaignCustomTemplatesMutation,
   useLazyListMessageBotsQuery,
+  useUpdateMessageBotSettingMutation,
 } = communicationApi;

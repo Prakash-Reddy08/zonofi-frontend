@@ -11,6 +11,7 @@ export const useMessageBotWelcomeSetting = () => {
   const botId = params.get('id');
   const workspaceId = useAppSelector(getWorkspaceId);
 
+  const [openOptionsPopUp, setOpenOptionsPopUp] = useState(false);
   const [botDetails, setBotDetails] = useState<{
     name: string;
     message: string;
@@ -30,6 +31,13 @@ export const useMessageBotWelcomeSetting = () => {
     message: '',
     options: [],
   });
+
+  const menuOptions = [
+    {
+      id: 'order_now',
+      label: 'Order Now',
+    },
+  ];
 
   const [fetchBotDetailsAPI, fetchBotDetailsAPIResponse] =
     useLazyListMessageBotsQuery();
@@ -74,6 +82,8 @@ export const useMessageBotWelcomeSetting = () => {
     botDetails,
     updateValue,
     onRemoveOption,
+    openOptionsPopUp,
+    setOpenOptionsPopUp,
     fetchBotDetailsAPIResponse,
   };
 };
