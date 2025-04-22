@@ -118,7 +118,6 @@ export const ProductsScreen: React.FC = () => {
     ),
   });
 
-
   const renderSearchCard = (
     item: any,
     searchKey: string,
@@ -149,7 +148,6 @@ export const ProductsScreen: React.FC = () => {
     );
   };
 
-
   return (
     <>
       <LinearGradientCard
@@ -157,6 +155,7 @@ export const ProductsScreen: React.FC = () => {
         cardStyle={{
           flex: 1,
           borderRadius: 4,
+          border: '1px solid #D9D9D9',
           overflow: 'hidden',
           margin: 8,
           height: '100%',
@@ -173,7 +172,10 @@ export const ProductsScreen: React.FC = () => {
           >
             <CustomHeader
               left={
-                userType === 'distributor' || enableProducts || disableProducts || categoryEdit
+                userType === 'distributor' ||
+                enableProducts ||
+                disableProducts ||
+                categoryEdit
                   ? ['heading']
                   : ['heading', 'newTabs']
               }
@@ -183,7 +185,8 @@ export const ProductsScreen: React.FC = () => {
                   : headerRight
               }
               heading={{
-                text: userType === 'distributor' ? 'Products' : getProductStatus,
+                text:
+                  userType === 'distributor' ? 'Products' : getProductStatus,
               }}
               pagination={{
                 startRecord: activeResponse?.startRecord ?? 0,
@@ -230,7 +233,7 @@ export const ProductsScreen: React.FC = () => {
                   selectedTab === 0
                     ? productSearchResponse?.data?.products
                     : [],
-                handleKeyEnter: selectedTab === 0 ? handleKeyEnter : () => { },
+                handleKeyEnter: selectedTab === 0 ? handleKeyEnter : () => {},
                 renderSearchCard: renderSearchCard,
                 showSearchCard: selectedTab === 0 ? showSearchCard : false,
                 isLoading: productSearchResponse?.isLoading,
@@ -245,22 +248,22 @@ export const ProductsScreen: React.FC = () => {
               customHeight={50}
               extraJSXElements={
                 isZonoDigital &&
-                  userType !== 'distributor' &&
-                  isUserPermittedToCreateProducts
+                userType !== 'distributor' &&
+                isUserPermittedToCreateProducts
                   ? [
-                    <CreateProductDropdown
-                      popup={popup}
-                      setPopup={setPopup}
-                      isOpenDrawer={isOpenDrawer}
-                      setIsOpenDrawer={setIsOpenDrawer}
-                      goToUploadProduct={goToUploadProduct}
-                      setCategoryEdit={setCategoryEdit}
-                      setCategoryActionType={setCategoryActionType}
-                      downloadProductList={downloadProductList}
-                      setEnableProducts={setEnableProducts}
-                      setDisableProducts={setDisableProducts}
-                    />,
-                  ]
+                      <CreateProductDropdown
+                        popup={popup}
+                        setPopup={setPopup}
+                        isOpenDrawer={isOpenDrawer}
+                        setIsOpenDrawer={setIsOpenDrawer}
+                        goToUploadProduct={goToUploadProduct}
+                        setCategoryEdit={setCategoryEdit}
+                        setCategoryActionType={setCategoryActionType}
+                        downloadProductList={downloadProductList}
+                        setEnableProducts={setEnableProducts}
+                        setDisableProducts={setDisableProducts}
+                      />,
+                    ]
                   : []
               }
             />
@@ -271,18 +274,18 @@ export const ProductsScreen: React.FC = () => {
                   productsResponse?.data?.products?.length === 0
                     ? null
                     : [
-                      <span
-                        onClick={() => onDownloadClick()}
-                        style={{
-                          fontSize: 12,
-                          color: '#33A7E8',
-                          cursor: 'pointer',
-                          ...theme.fontConfig.semiBold,
-                        }}
-                      >
-                        Download Products
-                      </span>,
-                    ],
+                        <span
+                          onClick={() => onDownloadClick()}
+                          style={{
+                            fontSize: 12,
+                            color: '#33A7E8',
+                            cursor: 'pointer',
+                            ...theme.fontConfig.semiBold,
+                          }}
+                        >
+                          Download Products
+                        </span>,
+                      ],
               }}
             />
           </View>
@@ -296,7 +299,12 @@ export const ProductsScreen: React.FC = () => {
           }}
         >
           <div
-            style={{ flex: 1, maxHeight: '91vh', display: 'flex', flexDirection: 'column' }}
+            style={{
+              flex: 1,
+              maxHeight: '91vh',
+              display: 'flex',
+              flexDirection: 'column',
+            }}
             className="product-screen-list-view"
           >
             {selectedTab === 0 ? (
@@ -326,9 +334,9 @@ export const ProductsScreen: React.FC = () => {
                   enableProducts={enableProducts}
                   disableProducts={disableProducts}
                 />
-                // </div>
+              ) : // </div>
 
-              ) : filterEmpty ? (
+              filterEmpty ? (
                 <EmptyView
                   minHeight={'85.5vh'}
                   image={SVGS.NoProducts}
@@ -354,9 +362,7 @@ export const ProductsScreen: React.FC = () => {
                 categoryFilters={productsResponse?.data?.categoryCodes}
               />
             ) : null}
-            {selectedTab === 0 &&
-              userType === 'principal' &&
-              categoryEdit ? (
+            {selectedTab === 0 && userType === 'principal' && categoryEdit ? (
               <ProductCategoryMap
                 selectedIds={selectedIds}
                 setSelectedIds={setSelectedIds}
@@ -382,11 +388,11 @@ export const ProductsScreen: React.FC = () => {
                 primaryBtnAction={
                   enableProducts
                     ? () => {
-                      disableOrEnableMultipleProducts();
-                    }
+                        disableOrEnableMultipleProducts();
+                      }
                     : () => {
-                      disableOrEnableMultipleProducts();
-                    }
+                        disableOrEnableMultipleProducts();
+                      }
                 }
                 primaryBtnText={enableProducts ? 'Enable' : 'Disable'}
                 primaryBtnIcon={enableProducts ? 'check' : undefined}
@@ -407,7 +413,9 @@ export const ProductsScreen: React.FC = () => {
                         color: theme.text.primary,
                         fontFamily: theme.fontConfig.bold.fontFamily,
                       }}
-                    >{`${selectedIds.length} Products Selected`} </Text>
+                    >
+                      {`${selectedIds.length} Products Selected`}{' '}
+                    </Text>
                   }
                   right={
                     <Button

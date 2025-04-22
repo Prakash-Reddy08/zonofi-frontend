@@ -143,6 +143,7 @@ import CalenderNew from './svgs/calendarNewIcon.svg';
 import { ReactComponent as FilterNew } from './svgs/FilterNew.svg';
 import { ReactComponent as FilterNewIcon } from './svgs/filterNewIcon.svg';
 import SearchNew from './svgs/SearchNew.svg';
+import { ReactComponent as SearchNewComp } from './svgs/SearchNew.svg';
 import SearchNewIcon from './svgs/searchNewIcon.svg';
 import DownloadNew from './svgs/DownloadNew.svg';
 import CloseIcon from './svgs/closeIcon.svg';
@@ -397,6 +398,7 @@ export const Z_SVGS = {
   FilterNew: FilterNew,
   FilterNewIcon: FilterNewIcon,
   SearchNew: SearchNew,
+  SearchNewComp: SearchNewComp,
   SearchNewIcon: SearchNewIcon,
   DownloadNew: DownloadNew,
   InfoIcon: InfoIcon,

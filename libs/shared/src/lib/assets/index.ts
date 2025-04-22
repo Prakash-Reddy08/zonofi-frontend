@@ -285,6 +285,7 @@ import BackArrowLT from './svgs/backArrowlight.svg';
 import LeftArrowIcon from './svgs/arrow_left.svg';
 import LocationIcon from './svgs/location-icon.svg';
 import KebabMenu from './svgs/kebab-menu.svg';
+import { ReactComponent as KebabMenuComp } from './svgs/kebab-menu.svg';
 import ShareIcon from './svgs/share.svg';
 import CloneIcon from './svgs/clone.svg';
 import Copy from './svgs/copy-icon.svg';
@@ -576,6 +577,7 @@ export const SHARED_SVGS = {
   DownloadComponent,
   // DownloadOutlineIcon,
   KebabMenu: KebabMenu,
+  KebabMenuComp,
   CampaignIcon: CampaignIcon,
   CampaignNewIcon: CampaignNewIcon,
   BackArrowLT: BackArrowLT,

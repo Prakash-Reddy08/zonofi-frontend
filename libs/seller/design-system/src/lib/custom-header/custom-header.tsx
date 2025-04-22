@@ -388,62 +388,77 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
         search && !_.isUndefined(search.custom) ? (
           search.custom
         ) : !isSearchActive ? (
-          <TouchableOpacity
-            style={[
-              {
-                paddingHorizontal: 5,
-                backgroundColor: iconViewColor,
-                borderColor: iconViewColor,
-              },
-            ]}
-            onPress={() => {
-              dispatch(updateSearchActive(true));
-              if (search?.searchActiveScreen) {
-                dispatch(updateSearchActiveScreen(search?.searchActiveScreen));
-              }
-            }}
-          >
-            <Image
-              source={{ uri: Z_SVGS.SearchNewIcon }}
-              style={{ width: iconSize, height: iconSize }}
-            />
-          </TouchableOpacity>
+          <Tooltip title="Search">
+            <Hoverable>
+              {({ hovered }) => (
+                <TouchableOpacity
+                  style={[
+                    {
+                      paddingHorizontal: 5,
+                      backgroundColor: hovered ? '#EBF6FD' : 'black',
+                      borderColor: iconViewColor,
+                    },
+                  ]}
+                  onPress={() => {
+                    dispatch(updateSearchActive(true));
+                    if (search?.searchActiveScreen) {
+                      dispatch(
+                        updateSearchActiveScreen(search?.searchActiveScreen)
+                      );
+                    }
+                  }}
+                >
+                  <CustomSvg
+                    svg={Z_SVGS.SearchNewComp}
+                    width={20}
+                    height={20}
+                    colors={{ fill: hovered ? '#32A7E8' : 'black' }}
+                    style={{ width: iconSize, height: iconSize }}
+                  />
+                </TouchableOpacity>
+              )}
+            </Hoverable>
+          </Tooltip>
         ) : null,
     },
     {
       id: 'filter',
       content: filter ? (
         <Tooltip title="Filter">
-          <View
-            style={{
-              paddingHorizontal: 5,
-            }}
-          >
-            {SiftScreenType !== 'CUSTOMER_SCREEN' ? (
-              <SmartFilter
-                listInputItemOptions={filter.listInputItemOptions}
-                stringInputItemOptions={filter.stringInputItemOptions}
-                highlight={highlight}
-                setHighlight={setHighlight}
-                salesPage={filter.sales}
-                baseColor={iconViewColor}
-                iconSize={iconSize}
-                SiftScreenType={SiftScreenType}
-              />
-            ) : (
-              <DummySmartFilter
-                listInputItemOptions={filter.listInputItemOptions}
-                stringInputItemOptions={filter.stringInputItemOptions}
-                treeInputItemOptions={filter.treeInputItemOptions}
-                highlight={highlight}
-                setHighlight={setHighlight}
-                salesPage={filter.sales}
-                baseColor={iconViewColor}
-                iconSize={iconSize}
-                SiftScreenType={SiftScreenType}
-              />
+          <Hoverable>
+            {({ hovered }) => (
+              <View
+                style={{
+                  paddingHorizontal: 5,
+                }}
+              >
+                {SiftScreenType !== 'CUSTOMER_SCREEN' ? (
+                  <SmartFilter
+                    listInputItemOptions={filter.listInputItemOptions}
+                    stringInputItemOptions={filter.stringInputItemOptions}
+                    highlight={hovered}
+                    setHighlight={setHighlight}
+                    salesPage={filter.sales}
+                    baseColor={hovered ? '#EBF6FD' : iconViewColor}
+                    iconSize={iconSize}
+                    SiftScreenType={SiftScreenType}
+                  />
+                ) : (
+                  <DummySmartFilter
+                    listInputItemOptions={filter.listInputItemOptions}
+                    stringInputItemOptions={filter.stringInputItemOptions}
+                    treeInputItemOptions={filter.treeInputItemOptions}
+                    highlight={highlight}
+                    setHighlight={setHighlight}
+                    salesPage={filter.sales}
+                    baseColor={iconViewColor}
+                    iconSize={iconSize}
+                    SiftScreenType={SiftScreenType}
+                  />
+                )}
+              </View>
             )}
-          </View>
+          </Hoverable>
         </Tooltip>
       ) : null,
     },

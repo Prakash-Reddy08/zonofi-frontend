@@ -890,6 +890,7 @@ export type CustomerProductColumnKey =
   | 'scheme'
   | 'currentStock'
   | 'margin'
+  | 'priceWithMargin'
   | 'cfaInventory'
   | 'packSize'
   | 'addToCart';
@@ -1147,17 +1148,17 @@ export type CustomerInvoiceColumnKey =
   | 'invoiceAmount'
   | 'status'
   | 'action';
-  // | 'invoiceNumber'
-  // | 'invoiceDate'
-  // | 'status'
-  // | 'dueDate'
-  // | 'invoiceAmount'
-  // | 'amountPaid'
-  // | 'paymentId'
-  // | 'action'
-  // | 'orderNumber'
-  // | 'coNumber'
-  // | 'docType';
+// | 'invoiceNumber'
+// | 'invoiceDate'
+// | 'status'
+// | 'dueDate'
+// | 'invoiceAmount'
+// | 'amountPaid'
+// | 'paymentId'
+// | 'action'
+// | 'orderNumber'
+// | 'coNumber'
+// | 'docType';
 
 export type PrincipalInvoiceColumnKey =
   | CustomerInvoiceColumnKey
