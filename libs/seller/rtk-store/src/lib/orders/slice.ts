@@ -20,6 +20,7 @@ import {
   OrderData as OrderData1,
   LineData,
   ComOrderDataLine,
+  OrderSourceFiles,
 } from './model';
 import _ from 'lodash';
 import { Platform } from 'react-native';
@@ -50,6 +51,7 @@ interface OrderData {
   reOrderProductsSelectedList: LineData[];
   selectedOrders: PoFile[];
   notifyOrderStatus: string;
+  defaultOrderSourceFiles: OrderSourceFiles[];
 }
 
 export const initialOrderState: OrderData = {
@@ -90,6 +92,7 @@ export const initialOrderState: OrderData = {
   reOrderProductsSelectedList: [],
   selectedOrders: [],
   notifyOrderStatus: '',
+  defaultOrderSourceFiles: [],
 };
 
 export const ordersSlice = createSlice({
@@ -427,6 +430,12 @@ export const ordersSlice = createSlice({
     updateNotifyOrderStatus(state, action: PayloadAction<string>) {
       state.notifyOrderStatus = action.payload;
     },
+    updateDefaultOrderSourceFiles(
+      state,
+      action: PayloadAction<OrderSourceFiles[]>
+    ) {
+      state.defaultOrderSourceFiles = action.payload;
+    },
   },
   extraReducers: (builder) => {
     builder.addMatcher(
@@ -506,6 +515,7 @@ export const {
   updateReOrderProductsSelectedList,
   updateReorderCustomerId,
   updateNotifyOrderStatus,
+  updateDefaultOrderSourceFiles,
 } = ordersSlice.actions;
 
 export const getOrdersSliceState = (rootState: RootState): OrderData =>
@@ -558,7 +568,10 @@ export const getActivePOOrderLines = createSelector(
           ...(line || {}),
         })) as POLineData[]) || []
       );
-    }).sort((line1: POLineData, line2: POLineData) => line1?.orderLineId - line2?.orderLineId)
+    }).sort(
+      (line1: POLineData, line2: POLineData) =>
+        line1?.orderLineId - line2?.orderLineId
+    )
 );
 
 export const getActiveManualPOOrderLines = createSelector(
@@ -632,4 +645,9 @@ export const getReOrderCustomerId = createSelector(
 export const getNotifyOrderStatus = createSelector(
   getOrdersSliceState,
   (state) => state?.notifyOrderStatus
+);
+
+export const getDefaultOrderSourceFiles = createSelector(
+  getOrdersSliceState,
+  (state) => state?.defaultOrderSourceFiles
 );

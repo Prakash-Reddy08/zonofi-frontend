@@ -36,6 +36,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import './useReactTable.css';
 import EStyleSheet from 'react-native-extended-stylesheet';
+import { fontWeight } from '@mui/system';
 
 export const useReactTableCell = (
   columnConfig: Record<ColumnKey, ColumnConfig> | undefined,
@@ -225,13 +226,14 @@ export const useReactTableCell = (
       },
       standardHeaderTextStyle: {
         color: headerConfig.headerColor ?? colors.manatee.color,
-        fontFamily: theme.fontConfig.bold.fontFamily,
+        fontFamily: theme.fontConfig.semiBold.fontFamily,
         whiteSpace: 'nowrap',
         marginBlockStart: '1em',
         marginBlockEnd: '1em',
         display: 'flex',
         flexDirection: 'row',
         alignItems: 'center',
+        fontWeight: 600,
       },
       sortIcon: {
         width: 10,

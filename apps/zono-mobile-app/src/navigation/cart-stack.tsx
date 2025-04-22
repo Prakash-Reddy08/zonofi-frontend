@@ -5,7 +5,11 @@ import {
   ZONOAPPROUTES,
 } from '@zonofi/zono-app';
 import React from 'react';
-import { CartScreen, CartSuccessScreen } from '../screens';
+import {
+  CartScreen,
+  CartSuccessScreen,
+  MediaReferenceScreen,
+} from '../screens';
 
 const Stack = createNativeStackNavigator<CartStackParamList>();
 type CartStackProps = {};
@@ -22,6 +26,11 @@ export const CartStack: React.FC<CartStackProps> = () => {
         <Stack.Screen
           name={ZONOAPPROUTES.CART_SUCCESS_SCREEN}
           component={CartSuccessScreen}
+          options={{ headerShown: false }}
+        />
+        <Stack.Screen
+          name={ZONOAPPROUTES.MEDIA_REFERENCE_SCREEN}
+          component={MediaReferenceScreen}
           options={{ headerShown: false }}
         />
       </Stack.Navigator>

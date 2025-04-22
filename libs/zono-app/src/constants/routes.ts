@@ -84,6 +84,7 @@ export const ZONOAPPROUTES = {
   PROMOTION_LIST_SCREEN: 'PromotionsListScreen',
   PROMOTION_SEARCH_SCREEN: 'PromotionsSearchScreen',
   CART_SUCCESS_SCREEN: 'CartSuccessScreen',
+  MEDIA_REFERENCE_SCREEN: 'MediaReferenceScreen',
   SELECT_CAMPAIGN_TEMPLATE_SCREEN: 'SelectCampaignTemplateScreen',
   MESSAGE_INFO_SCREEN: 'MessageInfoScreen',
   CREATE_CAMPAIGN_VIA_TEMPLATE: 'CreateCampaignViaTemplate',
@@ -101,5 +102,7 @@ export const ZONOAPPROUTES = {
   ASSIGN_CFA_SCREEN: 'AssignCfaScreen',
   ASSIGN_DIVISION_SCREEN: 'AssignDivisionScreen',
   ASSIGN_TEAM_MEMBER_SCREEN: 'AssignTeamMemberScreen',
+  SEGMENTS_SCREEN: 'SegmentsScreen',
   PENDING_INVOICES_SCREEN: 'PendingInvoicesScreen',
 } as const;
+

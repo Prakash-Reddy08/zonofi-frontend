@@ -50,7 +50,7 @@ export const PaymentRequestScreen: React.FC<
     { id: PaymentTabOptions.REQUEST, title: Strings.REQUEST, isSelected: true },
     {
       id: PaymentTabOptions.INVOICE,
-      title: Strings.INVOICE,
+      title: Strings.INVOICES,
       isSelected: false,
     },
   ] as const;

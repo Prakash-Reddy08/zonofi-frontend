@@ -1,4 +1,5 @@
 import CustomColumns from './svgs/CustomColumns.svg';
+import CustomColumnsNew from './svgs/customColumnNew.svg';
 import {
   customersSideBarIcon,
   opsMetricsSideBarIcon,
@@ -245,6 +246,7 @@ import AcceptTick from './svgs/acceptTick.svg';
 import Location from './svgs/location-pin.svg';
 import PhoneIcon from './svgs/phone-icon.svg';
 import UserIcon from './svgs/user-icon.svg';
+import UserBlackIcon from './svgs/user-black.svg';
 import UploadFileIcon from './svgs/upload-file.svg';
 import LeftArrow from './svgs/left-arrow.svg';
 import MinusIcon from './svgs/minus-icon.svg';
@@ -288,6 +290,8 @@ import CloneIcon from './svgs/clone.svg';
 import Copy from './svgs/copy-icon.svg';
 import CheckIcon from './svgs/checkIcon.svg';
 import EditPencilIcon from './svgs/edit.svg';
+import DotmenuIcon from './svgs/3dot_menuIcon.svg';
+import DotmenuActiveIcon from './svgs/3dot_menuActiveIcon.svg';
 import EditPencilBlack from './svgs/edit-pencil-black.svg';
 import EnableIcon from './svgs/enableIcon.svg';
 import DisableIcon from './svgs/disableIcon.svg';
@@ -397,6 +401,7 @@ import CloseBlack from './svgs/closeBlack.svg';
 import BankIcon from './svgs/bank.svg';
 import BankEmptyStateImage from './pngs/bank-empty-state.png';
 import UpiEmptyStateImage from './pngs/upi-empty-state.png';
+import PendingInvoice from './pngs/pending-invoice.png';
 import DropdownOpen from './svgs/dropdownOpen.svg';
 import DropdownClose from './svgs/dropdownClose.svg';
 import BankAccount from './svgs/bankAccount.svg';
@@ -504,6 +509,7 @@ export const SHARED_PNGS = {
   InfoBlue3d,
   DiscountIconNew,
   FreeImage,
+  PendingInvoice,
   BuildCustomer: BuildCustomerList,
   ManageCatalogue,
   SetupWABA: Whatsapp,
@@ -561,6 +567,8 @@ export const SHARED_SVGS = {
   EditPencilIconWhite: EditPencilIconWhite,
   EditPencilBlack,
   ArrowLeftFC: ArrowLeftFC,
+  DotmenuIcon,
+  DotmenuActiveIcon,
   EnableIcon,
   DisableIcon,
   DocumentColor,
@@ -629,6 +637,7 @@ export const SHARED_SVGS = {
   External_Link: External_Link,
   link_url: link_url,
   CustomColumns,
+  CustomColumnsNew,
   ConfigIconSVG,
   Email,
   SidebarPrincipalsIcon,
@@ -829,6 +838,7 @@ export const SHARED_SVGS = {
   Location,
   PhoneIcon,
   UserIcon,
+  UserBlackIcon,
   LockIcon,
   UploadFileIcon,
   MinusIcon,

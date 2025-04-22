@@ -588,6 +588,7 @@ export interface ListMessageBotsData {
   intent?: string;
   isPlatForm: boolean;
   additionalSettings: AdditionalSetting[];
+  settings: MessageBotSettings;
   analytics: {
     totalSessions: number;
     completedSessions: number;
@@ -598,6 +599,20 @@ export interface ListMessageBotsData {
   };
 }
 
+export interface MessageBotSettings {
+  general: {
+    isBrandingEnabled: boolean;
+  };
+  whatsApp: {
+    isEnabled: boolean;
+    startCondition: {
+      comparisons: DefaultBotSettingsOptionInfo[];
+      logicalOperator: DefaultBotOperatorEnum;
+    };
+    sessionExpiryTimeout: number;
+    startConditionDescription?: string;
+  };
+}
 export interface AdditionalSetting {
   waConfigId: string;
   settings: Settings;
@@ -631,16 +646,14 @@ export interface UpdateMessageBotSettingRequest {
     sellerWorkspaceId: string;
   };
   body: {
+    name?: string;
     settings?: {
       whatsApp?: {
         isEnabled?: boolean;
         sessionExpiryTimeout?: number;
         startCondition?: {
           logicalOperator: string;
-          comparisons: {
-            comparisonOperator: string;
-            value: string;
-          }[];
+          comparisons: DefaultBotSettingsOptionInfo[];
         };
       };
       general?: {
@@ -681,4 +694,28 @@ export interface BotSettingsOptionInfo {
     en: string;
     hi: string;
   };
+}
+
+export enum ComparisonOperators {
+  EQUAL = 'Equal to',
+  NOT_EQUAL = 'Not equal',
+  CONTAINS = 'Contains',
+  NOT_CONTAINS = 'Does not contain',
+  GREATER = 'Greater than',
+  LESS = 'Less than',
+  IS_SET = 'Is set',
+  IS_EMPTY = 'Is empty',
+  STARTS_WITH = 'Starts with',
+  ENDS_WITH = 'Ends with',
+  MATCHES_REGEX = 'Matches regex',
+  NOT_MATCH_REGEX = 'Does not match regex',
+}
+export enum DefaultBotOperatorEnum {
+  AND = 'AND',
+  OR = 'OR',
+}
+export interface DefaultBotSettingsOptionInfo {
+  id: string;
+  comparisonOperator: ComparisonOperators;
+  value: string;
 }

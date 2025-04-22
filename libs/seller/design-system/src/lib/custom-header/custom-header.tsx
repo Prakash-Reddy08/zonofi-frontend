@@ -197,7 +197,7 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
   extraJSXElements,
   customComponents,
   iconViewColor = colors.transparent.color,
-  iconSize = 30,
+  iconSize = 24,
   headingStyle = {},
   addMembersContent,
   extraMessage,
@@ -388,30 +388,26 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
         search && !_.isUndefined(search.custom) ? (
           search.custom
         ) : !isSearchActive ? (
-          <Tooltip title="Search">
-            <TouchableOpacity
-              style={[
-                {
-                  paddingHorizontal: 5,
-                  backgroundColor: iconViewColor,
-                  borderColor: iconViewColor,
-                },
-              ]}
-              onPress={() => {
-                dispatch(updateSearchActive(true));
-                if (search?.searchActiveScreen) {
-                  dispatch(
-                    updateSearchActiveScreen(search?.searchActiveScreen)
-                  );
-                }
-              }}
-            >
-              <Image
-                source={{ uri: Z_SVGS.SearchNew }}
-                style={{ width: iconSize, height: iconSize }}
-              />
-            </TouchableOpacity>
-          </Tooltip>
+          <TouchableOpacity
+            style={[
+              {
+                paddingHorizontal: 5,
+                backgroundColor: iconViewColor,
+                borderColor: iconViewColor,
+              },
+            ]}
+            onPress={() => {
+              dispatch(updateSearchActive(true));
+              if (search?.searchActiveScreen) {
+                dispatch(updateSearchActiveScreen(search?.searchActiveScreen));
+              }
+            }}
+          >
+            <Image
+              source={{ uri: Z_SVGS.SearchNewIcon }}
+              style={{ width: iconSize, height: iconSize }}
+            />
+          </TouchableOpacity>
         ) : null,
     },
     {
@@ -575,10 +571,10 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
             }}
           >
             <CustomSvg
-              svg={Z_SVGS.DownloadHistory}
-              colors={{ fill: 'black' }}
-              height={20}
-              width={20}
+              svg={Z_SVGS.DownloadHistoryIcon}
+              colors={{}}
+              height={24}
+              width={24}
             />
           </div>
         </Tooltip>

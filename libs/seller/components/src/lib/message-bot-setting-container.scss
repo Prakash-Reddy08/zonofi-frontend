@@ -8,10 +8,19 @@
 
   &-header {
     display: flex;
-    flex-direction: column;
-
-    span:nth-child(2) {
-      color: #8c8c8c;
+    align-items: center;
+    &-left {
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      span:nth-child(2) {
+        color: #8c8c8c;
+      }
+    }
+    &-right {
+      display: flex;
+      gap: 12px;
+      align-items: center;
     }
   }
 }
