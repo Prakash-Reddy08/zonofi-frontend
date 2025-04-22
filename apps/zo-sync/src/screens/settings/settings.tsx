@@ -8,23 +8,15 @@ import { useSettings } from './use-settings';
 
 export const Settings: React.FC = () => {
   const {
-    getSettingsConfig,
     selectedErpType,
-    workspaceId,
-    companyCode,
-    erpFileUploadAPIResponse,
     unmappedColumns,
     loading,
     isSyncing,
-    erpFileUploadAPI,
     vouchersAlterId,
     productHideAlterId,
     voucherProductHideAlterId,
     customerHideAlterId,
     voucherCustomerHideAlterId,
-    erpColumnMapping,
-    isAllMapped,
-    Mapped,
     config,
     isChanged,
     startDate,
@@ -38,21 +30,14 @@ export const Settings: React.FC = () => {
     isLedgerMapped,
     isInvoiceMapped,
     isPriceListMapped,
-    getDataFromPrefAndUpdateStore,
-    saveChangesNavigation,
     handleSubmit,
     onChangeVal,
     handleSelectFolder,
     handleSalesSelectFolder,
+    handleInvoicedFolderChange,
+    handleInvoicedFolderChangeCustom,
     handleCheckConfiguration,
     handleGoToWebApp,
-    setConfig,
-    setMapped,
-    setIsCustomerMapped,
-    setIsProductMapped,
-    setIsLedgerMapped,
-    setIsInvoiceMapped,
-    setIsPriceListMapped,
     setStartDate,
     setVoucherStartDate,
     setProductStartDate,
@@ -60,10 +45,6 @@ export const Settings: React.FC = () => {
     setVoucherProductStartDate,
     setVoucherCustomerStartDate,
   } = useSettings();
-
-  console.log('config?.productAlterId: ', config?.productAlterId);
-  console.log('config?.customerAlterId: ', config?.customerAlterId);
-  console.log('config?.voucherAlterId: ', config?.voucherAlterId);
 
   return (
     <div className="settings">
@@ -108,6 +89,7 @@ export const Settings: React.FC = () => {
                   voucherProductHideAlterId={voucherProductHideAlterId}
                   customerHideAlterId={customerHideAlterId}
                   voucherCustomerHideAlterId={voucherCustomerHideAlterId}
+                  handleInvoicedFolderChange={handleInvoicedFolderChange}
                 />
               ) : (
                 <CustomConfiguration
@@ -128,6 +110,9 @@ export const Settings: React.FC = () => {
                   isInvoiceMapped={isInvoiceMapped}
                   isPriceListMapped={isPriceListMapped}
                   unmappedColumns={unmappedColumns}
+                  handleInvoicedFolderChangeCustom={
+                    handleInvoicedFolderChangeCustom
+                  }
                 />
               )}
             </form>

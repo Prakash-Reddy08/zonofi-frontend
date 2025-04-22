@@ -1,4 +1,4 @@
-import { User } from "../auth";
+import { User } from '../auth';
 
 export interface Workspace {
   id: string;
@@ -82,7 +82,6 @@ export enum Role {
   Admin = 'admin',
   Member = 'member',
 }
-
 
 export interface WorkspaceMember {
   id: string;
