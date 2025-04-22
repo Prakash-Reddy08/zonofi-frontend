@@ -395,7 +395,7 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
                   style={[
                     {
                       paddingHorizontal: 5,
-                      backgroundColor: hovered ? '#EBF6FD' : 'black',
+                      backgroundColor: hovered ? '#EBF6FD' : 'transparent',
                       borderColor: iconViewColor,
                     },
                   ]}
@@ -586,7 +586,7 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
             }}
           >
             <CustomSvg
-              svg={Z_SVGS.DownloadHistoryIcon}
+              svg={Z_SVGS.DownloadHistory}
               colors={{}}
               height={24}
               width={24}
