@@ -10,23 +10,12 @@ import {
 import { colors, globalStyles } from '../styles';
 import { SVGS } from '../assets';
 import Icon from 'react-native-easy-icon';
+import { Channel, Folder } from '@zonofi/seller-rtk-store';
 
-// Types
-interface ChannelType {
-  id: string;
-  channelName: string;
-}
-
-interface Folder {
-  id: string;
-  name: string;
-  channels?: ChannelType[];
-  subFolders?: Folder[];
-}
 
 interface SegmentGroupProps {
   folders?: Folder[];
-  channels?: ChannelType[];
+  channels?: Channel[];
   selectedChannelIds: string[];
   alreadySelectedChannelIds: string[]
   toggleChecked: (id: string, value: boolean) => void;
@@ -95,7 +84,6 @@ export const AddSegmentsTreeFilter: React.FC<SegmentGroupProps> = ({
       if (item.type === 'channel') {
         const isSelected = selectedChannelIds.includes(item.id);
         const isAlreadySelected = alreadySelectedChannelIds.includes(item.id);
-        console.log(isAlreadySelected)
         return (
           <TouchableOpacity
             key={item.id}

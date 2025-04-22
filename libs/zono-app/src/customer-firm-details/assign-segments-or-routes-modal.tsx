@@ -31,12 +31,12 @@ interface AssignSegmentsOrRoutesModalProps {
 
 export const AssignSegmentsOrRoutesModal = forwardRef(
   (props: AssignSegmentsOrRoutesModalProps, ref: Ref<BottomSheetModal>) => {
-    const { backdrop, onBackDropClick, customerId } = props;
+    const { backdrop, onBackDropClick, customerId, title, addedChannelData } = props;
     const {inviteId, id} = useAppSelector(getUserData);
     const workspaceId = useAppSelector(getWorkspaceId);
     const snapPoints = useMemo(() => ['90%'], []);
-    const [routes, setRoutes] = useState<any>();
-    const [customerSegments, setCustomerSegments] = useState<any>();
+    const [routes, setRoutes] = useState<Folder>();
+    const [customerSegments, setCustomerSegments] = useState<Folder>();
     const [selectedChannelIds, setSelectedChannelIds] = useState<string []>([]);
     const [alreadySelectedChannelIds, setAlreadySelectedChannelIds] = useState<string []>([]);
     const [getChannelsAPI, getChannelsAPIResponse] = useLazyGetChannelsQuery();
@@ -46,13 +46,13 @@ export const AssignSegmentsOrRoutesModal = forwardRef(
 
      useEffect(() => {
       setSelectedChannelIds(
-        props.addedChannelData
-          .filter(section => section.title === props.title)  
+        addedChannelData
+          .filter(section => section.title === title)  
           .flatMap(section => section.data.map(item => item.id))  
       );
       setAlreadySelectedChannelIds(
-        props.addedChannelData
-      .filter(section => section.title === props.title)  
+        addedChannelData
+      .filter(section => section.title === title)  
       .flatMap(section => section.data.map(item => item.id)) 
       )  
         if (getChannelsAPIResponse.isSuccess && getChannelsAPIResponse.data) {
@@ -77,7 +77,7 @@ export const AssignSegmentsOrRoutesModal = forwardRef(
         workspaceId,
         sellerWorkspaceId: workspaceId,
       });
-    }, [props.title]);
+    }, [title]);
 
     const filterFolderByName = (
       folder: Folder,
@@ -188,9 +188,9 @@ export const AssignSegmentsOrRoutesModal = forwardRef(
         (id) => !alreadySelectedChannelIds.includes(id)
       );
       await Promise.all(
-        newChannelIds.map((id) => {
+        newChannelIds.map((channelId) => {
           return addChannelMembers({
-            channelId: id,
+            channelId: channelId,
             workspaceId,
             inviteId,
             customerIds: [customerId],
@@ -200,6 +200,7 @@ export const AssignSegmentsOrRoutesModal = forwardRef(
           });
         })
       ).then(() => {
+        setAlreadySelectedChannelIds(prev => [...prev,...newChannelIds])
         onBackDropClick()
       })
     };
@@ -233,7 +234,7 @@ export const AssignSegmentsOrRoutesModal = forwardRef(
             isContainerFlex={false}
             onClose={onBackDropClick}
             headerText={
-              props.title === 'Routes'
+              title === 'Routes'
                 ? Strings.ASSIGN_ROUTES
                 : Strings.ASSIGN_SEGMENTS
             }
@@ -267,8 +268,8 @@ export const AssignSegmentsOrRoutesModal = forwardRef(
             ]}
           >
             <AddSegmentsTreeFilter
-              folders={props.title === 'Routes'  ? routes?.subFolders || []: customerSegments?.subFolders || []}
-              channels={props.title === 'Routes' ? routes?.channels : customerSegments?.channels}
+              folders={title === 'Routes'  ? routes?.subFolders || []: customerSegments?.subFolders || []}
+              channels={title === 'Routes' ? routes?.channels : customerSegments?.channels}
               selectedChannelIds={selectedChannelIds || []}
               alreadySelectedChannelIds = {alreadySelectedChannelIds}
               toggleChecked={(id, value) => {
