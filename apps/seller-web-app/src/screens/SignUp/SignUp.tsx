@@ -105,7 +105,7 @@ export const SignUp: React.FC = () => {
     validateGSTAPI(sellerDetails?.gstin);
   }, [sellerDetails?.gstin]);
 
-  const onRegister = () => {
+  const onRegister = (planCode: string) => {
     registerSellerAPI({
       ...(sellerDetails?.gstin?.length !== 0
         ? { gstIn: sellerDetails?.gstin }
@@ -122,7 +122,7 @@ export const SignUp: React.FC = () => {
       companyEmail: sellerDetails?.emailId,
       bussinessCategory: sellerDetails?.category,
       industry: sellerDetails?.industry,
-      planCode: sellerDetails?.planCode,
+      planCode,
     });
   };
   const handleGoBackFromCompanyDetails = () => {
@@ -217,8 +217,8 @@ export const SignUp: React.FC = () => {
         return (
           <PlanYourBusiness
             setSellerDetails={setSellerDetails}
-            onSelect={() => {
-              onRegister();
+            onSelect={(planCode) => {
+              onRegister(planCode);
               setStep(SignUpStep.LOADING);
             }}
           />
@@ -302,25 +302,19 @@ export const SignUp: React.FC = () => {
   }, [getUserPermissionsAPIResponse]);
 
   useEffect(() => {
-    if (
-      fetchWorkspacesAPIResponse.isSuccess &&
-      fetchWorkspacesAPIResponse.data
-    ) {
+    if (registerSellerAPIResponse.isSuccess && registerSellerAPIResponse.data) {
       //   if (!isEmpty(fetchWorkspacesAPIResponse.data)) {
       //     dispatch(authenticate());
       //     navigate(ALL_ROUTES.THREAD_BASE_ROUTE.path);
       //   }
       //   setStep(SignUpStep.LAUNCH);
-      if (
-        fetchWorkspacesAPIResponse?.data?.length > 0 &&
-        fetchWorkspacesAPIResponse?.data[0]?.hostedPaymentPageUrl
-      ) {
+      if (registerSellerAPIResponse?.data?.hostedPaymentPageUrl) {
         // redirect to payment page
         window.location.href =
-          fetchWorkspacesAPIResponse.data[0].hostedPaymentPageUrl;
+          registerSellerAPIResponse?.data?.hostedPaymentPageUrl;
       }
     }
-  }, [fetchWorkspacesAPIResponse]);
+  }, [registerSellerAPIResponse]);
 
   console.log('sellerDetails: ', sellerDetails);
 

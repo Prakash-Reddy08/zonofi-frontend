@@ -109,7 +109,9 @@ export const BusinessCategory: React.FC<BusinessCategoryProps> = ({
                 />
               </span>
             }
-            onClick={() => setYourIndustry()}
+            onClick={() => {
+              sellerDetails?.category && setYourIndustry();
+            }}
             className="sign-up-now-btn"
           />
         </div>
