@@ -197,7 +197,7 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
   extraJSXElements,
   customComponents,
   iconViewColor = colors.transparent.color,
-  iconSize = 30,
+  iconSize = 24,
   headingStyle = {},
   addMembersContent,
   extraMessage,
@@ -283,19 +283,18 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
             heading?.styles ? heading?.styles : {},
             subHeaderRight
               ? {
-                  gap: 8,
-                  display: 'flex',
-                  flexDirection: 'row',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                }
+                gap: 8,
+                display: 'flex',
+                flexDirection: 'row',
+                alignItems: 'center',
+                justifyContent: 'center',
+              }
               : {},
           ]}
         >
           <div
-            className={`heading ${
-              heading?.fontSize ? '' : 'custom-header-heading'
-            }`}
+            className={`heading ${heading?.fontSize ? '' : 'custom-header-heading'
+              }`}
             id={heading?.fontSize ? undefined : 'custom-header-heading'}
             style={{
               fontFamily: theme.fontConfig.semiBold.fontFamily,
@@ -388,30 +387,26 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
         search && !_.isUndefined(search.custom) ? (
           search.custom
         ) : !isSearchActive ? (
-          <Tooltip title="Search">
-            <TouchableOpacity
-              style={[
-                {
-                  paddingHorizontal: 5,
-                  backgroundColor: iconViewColor,
-                  borderColor: iconViewColor,
-                },
-              ]}
-              onPress={() => {
-                dispatch(updateSearchActive(true));
-                if (search?.searchActiveScreen) {
-                  dispatch(
-                    updateSearchActiveScreen(search?.searchActiveScreen)
-                  );
-                }
-              }}
-            >
-              <Image
-                source={{ uri: Z_SVGS.SearchNew }}
-                style={{ width: iconSize, height: iconSize }}
-              />
-            </TouchableOpacity>
-          </Tooltip>
+          <TouchableOpacity
+            style={[
+              {
+                paddingHorizontal: 5,
+                backgroundColor: iconViewColor,
+                borderColor: iconViewColor,
+              },
+            ]}
+            onPress={() => {
+              dispatch(updateSearchActive(true));
+              if (search?.searchActiveScreen) {
+                dispatch(updateSearchActiveScreen(search?.searchActiveScreen));
+              }
+            }}
+          >
+            <Image
+              source={{ uri: Z_SVGS.SearchNewIcon }}
+              style={{ width: iconSize, height: iconSize }}
+            />
+          </TouchableOpacity>
         ) : null,
     },
     {
@@ -570,10 +565,10 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
             style={{ paddingRight: 5, paddingLeft: 5 }}
           >
             <CustomSvg
-              svg={Z_SVGS.DownloadFile}
+              svg={Z_SVGS.DownloadHistoryIcon}
               colors={{}}
-              height={32}
-              width={32}
+              height={24}
+              width={24}
             />
           </div>
         </Tooltip>
@@ -748,17 +743,17 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
         style={{
           ...styles.left,
           ...(search?.width &&
-          isSearchActive &&
-          activeSearchScreen === search.searchActiveScreen
+            isSearchActive &&
+            activeSearchScreen === search.searchActiveScreen
             ? { justifyContent: 'space-between', alignItems: 'center' }
             : {}),
         }}
       >
         {search &&
-        !search.custom &&
-        (activeSearchScreen === search.searchActiveScreen ||
-          activeSearchScreen === '') &&
-        isSearchActive ? (
+          !search.custom &&
+          (activeSearchScreen === search.searchActiveScreen ||
+            activeSearchScreen === '') &&
+          isSearchActive ? (
           <>
             {search?.width &&
               left?.map((x, i) => {

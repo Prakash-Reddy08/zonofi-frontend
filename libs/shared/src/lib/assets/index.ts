@@ -1,4 +1,5 @@
 import CustomColumns from './svgs/CustomColumns.svg';
+import CustomColumnsNew from './svgs/customColumnNew.svg';
 import {
   customersSideBarIcon,
   opsMetricsSideBarIcon,
@@ -289,6 +290,8 @@ import CloneIcon from './svgs/clone.svg';
 import Copy from './svgs/copy-icon.svg';
 import CheckIcon from './svgs/checkIcon.svg';
 import EditPencilIcon from './svgs/edit.svg';
+import DotmenuIcon from './svgs/3dot_menuIcon.svg';
+import DotmenuActiveIcon from './svgs/3dot_menuActiveIcon.svg';
 import EditPencilBlack from './svgs/edit-pencil-black.svg';
 import EnableIcon from './svgs/enableIcon.svg';
 import DisableIcon from './svgs/disableIcon.svg';
@@ -546,6 +549,8 @@ export const SHARED_SVGS = {
   EditPencilIconWhite: EditPencilIconWhite,
   EditPencilBlack,
   ArrowLeftFC: ArrowLeftFC,
+  DotmenuIcon,
+  DotmenuActiveIcon,
   EnableIcon,
   DisableIcon,
   DocumentColor,
@@ -614,6 +619,7 @@ export const SHARED_SVGS = {
   External_Link: External_Link,
   link_url: link_url,
   CustomColumns,
+  CustomColumnsNew,
   ConfigIconSVG,
   Email,
   SidebarPrincipalsIcon,

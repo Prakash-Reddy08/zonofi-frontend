@@ -460,7 +460,7 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
             <h2>Other details (Optional)</h2>
             <div className="breadcrumb">
               <button className="back-button-addNewProduct" onClick={onBack}>
-              {isEdit ? 'Edit customer' : 'Add new customer'}
+                {isEdit ? 'Edit customer' : 'Add new customer'}
               </button>{' '}
               / Customer list
             </div>
@@ -1070,6 +1070,7 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
           margin: 0,
           width: '100%',
           boxSizing: 'border-box',
+          backgroundColor: '#132c45',
         }}
       >
         <ZoButton
@@ -1079,7 +1080,7 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
           variant="secondaryDanger"
           size="medium"
           shape="squared"
-          startIcon={<SHARED_SVGS.CloseCross width={12} height={12} />}
+          startIcon={<SHARED_SVGS.CloseRedIcon width={12} height={12} />}
           // endIcon={<ArrowForwardIcon />}
           onClick={onClose}
         />
