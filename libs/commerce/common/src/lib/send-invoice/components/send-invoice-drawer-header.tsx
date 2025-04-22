@@ -1,8 +1,12 @@
 import { SHARED_PNGS, SHARED_SVGS } from '@zonofi/shared';
 import React from 'react';
 import InvoiceStatusTags from '../../invoice-status-tags/invoice-status-tags';
+import { SendInvoice } from '../common/interface';
+import moment from 'moment';
 
-export const SendInvoiceDrawerHeader: React.FC = () => {
+export const SendInvoiceDrawerHeader: React.FC<{ invoice: SendInvoice }> = ({
+  invoice,
+}) => {
   return (
     <div className="send-invoice-drawer-header">
       <div className="send-invoice-drawer-header-left">
@@ -13,7 +17,7 @@ export const SendInvoiceDrawerHeader: React.FC = () => {
             className="send-invoice-drawer-header-left-image"
           />
           <span className="send-invoice-drawer-header-left-text primary-font-semibold">{`Send Invoice: `}</span>
-          <InvoiceStatusTags invoiceStatus={''} />
+          <InvoiceStatusTags invoiceStatus={invoice.invoiceStatus} />
         </div>
         <div className="send-invoice-drawer-header-left-subheading">
           <div className="send-invoice-drawer-header-left-subheading-due">
@@ -22,7 +26,9 @@ export const SendInvoiceDrawerHeader: React.FC = () => {
               alt=""
               className="send-invoice-drawer-header-left-subheading-due-icon"
             />
-            <span className="send-invoice-drawer-header-left-subheading-due-text">{`Due: `}</span>
+            <span className="send-invoice-drawer-header-left-subheading-due-text">{`Due:  ${moment(
+              invoice.dueDate
+            ).format('MMM D, YYYY')}`}</span>
           </div>
           <div className="send-invoice-drawer-header-left-subheading-name">
             <img
@@ -30,7 +36,9 @@ export const SendInvoiceDrawerHeader: React.FC = () => {
               alt=""
               className="send-invoice-drawer-header-header-subheading-name-icon"
             />
-            <span className="send-invoice-drawer-header-left-subheading-name-text">{``}</span>
+            <span className="send-invoice-drawer-header-left-subheading-name-text">
+              {invoice?.customerName}
+            </span>
           </div>
         </div>
       </div>

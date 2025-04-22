@@ -41,17 +41,19 @@ export const InvoiceDetails: React.FC<InvoiceDetailsProps> = ({ invoice }) => {
             Invoice Raised By
           </span>
           <span className="invoice-details-body-item-text raised-by">
-            {'Sridhar INC'}
+            {invoice?.raisedBy}
           </span>
         </div>
         <div className="invoice-details-body-item">
           <span className="invoice-details-body-item-heading">LR Number</span>
-          <span className="invoice-details-body-item-text lr-number">-</span>
+          <span className="invoice-details-body-item-text lr-number">
+            {invoice?.lrNumber}
+          </span>
         </div>
         <div className="invoice-details-body-item">
           <span className="invoice-details-body-item-heading">Attachments</span>
           <span className="invoice-details-body-item-text attachments">
-            image.jpg
+            '-'
           </span>
         </div>
       </div>

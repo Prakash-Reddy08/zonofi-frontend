@@ -17,39 +17,10 @@ export const SendInvoiceDrawer: React.FC<SendInvoiceDrawerProps> = ({
   onClose,
   selectedInvoiceId,
 }) => {
-  const { openDrawer, invoice } = useSendInvoiceDrawer({
+  const { openDrawer, invoice, sendInvoiceClick } = useSendInvoiceDrawer({
     invoiceId: selectedInvoiceId,
+    drawerOpen: drawerOpen,
   });
-  const dummyData = [
-    {
-      sNo: 1,
-      skuCode: 'Code1',
-      productTitle: 'Title1',
-      orderedQty: 1,
-      invoiceAmount: 1234,
-    },
-    {
-      sNo: 2,
-      skuCode: 'Code2',
-      productTitle: 'Title2',
-      orderedQty: 2,
-      invoiceAmount: 1234,
-    },
-    {
-      sNo: 3,
-      skuCode: 'Code3',
-      productTitle: 'Title3',
-      orderedQty: 3,
-      invoiceAmount: 1234,
-    },
-    {
-      sNo: 4,
-      skuCode: 'Code4',
-      productTitle: 'Title4',
-      orderedQty: 4,
-      invoiceAmount: 1234,
-    },
-  ];
   return (
     <Drawer
       open={drawerOpen && openDrawer}
@@ -64,9 +35,12 @@ export const SendInvoiceDrawer: React.FC<SendInvoiceDrawerProps> = ({
       }}
     >
       <div className="send-invoice-drawer primary-font-regular">
-        <SendInvoiceDrawerHeader />
-        <SendInvoiceDrawerBody data={dummyData} invoice={invoice} />
-        <SendInvoiceDrawerFooter />
+        <SendInvoiceDrawerHeader invoice={invoice} />
+        <SendInvoiceDrawerBody data={[]} invoice={invoice} />
+        <SendInvoiceDrawerFooter
+          sendInvoiceClick={sendInvoiceClick}
+          onClose={onClose}
+        />
       </div>
     </Drawer>
   );
