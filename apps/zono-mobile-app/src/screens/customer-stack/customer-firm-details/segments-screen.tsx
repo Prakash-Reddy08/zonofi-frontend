@@ -29,7 +29,7 @@ export const SegmentsScreen: React.FC<
   CustomerStackNavProps<'SegmentsScreen'>
 > = ({ navigation, route }) => {
   const [backdrop, setBackdrop] = useState(false);
-  const [title, setTitle] = useState<string>('')
+  const [title, setTitle] = useState<string>('');
   const bottomSheetModalRef = React.useRef<BottomSheetModal>(null);
   const workspaceId = useAppSelector(getWorkspaceId);
   const channel = useAppSelector(getCurrentChannel);
@@ -82,13 +82,12 @@ export const SegmentsScreen: React.FC<
     if (title && backdrop) {
       bottomSheetModalRef.current?.present();
     }
-  }, [title,backdrop]);
-  
+  }, [title, backdrop]);
+
   const showBottomSheetModal = (clickedTitle: string) => {
     setTitle(clickedTitle); // will trigger the useEffect
     setBackdrop(true);
   };
-  
 
   const hideBottomSheetModal = () => {
     setBackdrop(false);
@@ -123,7 +122,7 @@ export const SegmentsScreen: React.FC<
         onBackDropClick={hideBottomSheetModal}
         customerId={customerId || ''}
         title={title}
-        addedChannelData = {tagGroupsRef.current}
+        addedChannelData={tagGroupsRef.current}
       />
     </ScreenWrapper>
   );

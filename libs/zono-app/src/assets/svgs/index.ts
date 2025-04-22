@@ -245,8 +245,10 @@ import CrashError from './crash_error.svg';
 import Add from './Add.svg'
 import Location from './Location.svg'
 import NoRoutes from './no-routes.svg'
+import NoSegments from './no-segments.svg'
 
 export const SVGS = {
+  NoSegments,
   NoRoutes,
   Location,
   Add,

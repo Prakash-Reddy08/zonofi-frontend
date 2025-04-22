@@ -16,7 +16,7 @@ type TagGroupCardProps = {
 export const SegmentsTagGroup: React.FC<TagGroupCardProps> = ({
   title,
   data,
-  showBottomSheetModal
+  showBottomSheetModal,
 }) => {
   const LoggedInUserType = useGetLoggedInUserType();
   return (
@@ -51,11 +51,15 @@ export const SegmentsTagGroup: React.FC<TagGroupCardProps> = ({
         >
           {title}
         </Text>
-        {LoggedInUserType !== 'sales' && 
-        <TouchableOpacity onPress={()=>{showBottomSheetModal(title)}}>
-          <SVGS.Add />
-        </TouchableOpacity>
-        }
+        {LoggedInUserType !== 'sales' && (
+          <TouchableOpacity
+            onPress={() => {
+              showBottomSheetModal(title);
+            }}
+          >
+            <SVGS.Add />
+          </TouchableOpacity>
+        )}
       </View>
       <View
         style={[globalStyles.flexRow, globalStyles.flexWrap, globalStyles.gap8]}

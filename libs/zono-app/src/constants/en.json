@@ -1200,6 +1200,7 @@
   "CLOCKED_IN_FAILED": "Failed to Clocked In, Please try again!",
   "CLOCKED_OUT_FAILED": "Failed to Clocked Out, Please try again!",
   "NO_ROUTES_FOUND": "No Routes Found",
+  "NO_SEGMENTS_FOUND": "No Segments Found",
   "ROUTE": "Route",
   "PRODUCT_X_SUCCESSFULLY": "Product X successfully!",
   "PRODUCT_X_FAILED": "Product failed to X!",

@@ -26,50 +26,53 @@ interface AssignSegmentsOrRoutesModalProps {
   onBackDropClick: () => void;
   customerId: string;
   title: string;
-  addedChannelData : TagGroup[]
+  addedChannelData: TagGroup[];
 }
 
 export const AssignSegmentsOrRoutesModal = forwardRef(
   (props: AssignSegmentsOrRoutesModalProps, ref: Ref<BottomSheetModal>) => {
-    const { backdrop, onBackDropClick, customerId, title, addedChannelData } = props;
-    const {inviteId, id} = useAppSelector(getUserData);
+    const { backdrop, onBackDropClick, customerId, title, addedChannelData } =
+      props;
+    const { inviteId, id } = useAppSelector(getUserData);
     const workspaceId = useAppSelector(getWorkspaceId);
     const snapPoints = useMemo(() => ['90%'], []);
     const [routes, setRoutes] = useState<Folder>();
     const [customerSegments, setCustomerSegments] = useState<Folder>();
-    const [selectedChannelIds, setSelectedChannelIds] = useState<string []>([]);
-    const [alreadySelectedChannelIds, setAlreadySelectedChannelIds] = useState<string []>([]);
+    const [selectedChannelIds, setSelectedChannelIds] = useState<string[]>([]);
+    const [alreadySelectedChannelIds, setAlreadySelectedChannelIds] = useState<
+      string[]
+    >([]);
     const [getChannelsAPI, getChannelsAPIResponse] = useLazyGetChannelsQuery();
     const [addChannelMembers] = useAddChannelMemberMutation();
-    const [searchText, setSearchText] = useState<string>('')
+    const [searchText, setSearchText] = useState<string>('');
     const isClearRef = useRef(false);
 
-     useEffect(() => {
+    useEffect(() => {
       setSelectedChannelIds(
         addedChannelData
-          .filter(section => section.title === title)  
-          .flatMap(section => section.data.map(item => item.id))  
+          .filter((section) => section.title === title)
+          .flatMap((section) => section.data.map((item) => item.id))
       );
       setAlreadySelectedChannelIds(
         addedChannelData
-      .filter(section => section.title === title)  
-      .flatMap(section => section.data.map(item => item.id)) 
-      )  
-        if (getChannelsAPIResponse.isSuccess && getChannelsAPIResponse.data) {
-          const routesFolder = getChannelsAPIResponse.data.folders.find(
-            (f) => f.name === 'routes'
-          );
-          const customerSegmentFolder = getChannelsAPIResponse.data.folders.find(
-            (f) => f.name === 'customer_segment'
-          );
-          if (routesFolder) {
-            setRoutes(routesFolder);
-          }
-          if (customerSegmentFolder) {
-            setCustomerSegments(customerSegmentFolder);
-          }
+          .filter((section) => section.title === title)
+          .flatMap((section) => section.data.map((item) => item.id))
+      );
+      if (getChannelsAPIResponse.isSuccess && getChannelsAPIResponse.data) {
+        const routesFolder = getChannelsAPIResponse.data.folders.find(
+          (f) => f.name === 'routes'
+        );
+        const customerSegmentFolder = getChannelsAPIResponse.data.folders.find(
+          (f) => f.name === 'customer_segment'
+        );
+        if (routesFolder) {
+          setRoutes(routesFolder);
         }
-      }, [getChannelsAPIResponse]);
+        if (customerSegmentFolder) {
+          setCustomerSegments(customerSegmentFolder);
+        }
+      }
+    }, [getChannelsAPIResponse]);
 
     useEffect(() => {
       getChannelsAPI({
@@ -87,13 +90,14 @@ export const AssignSegmentsOrRoutesModal = forwardRef(
         folder.channels?.filter((channel) =>
           channel.channelName.toLowerCase().includes(searchString.toLowerCase())
         ) || [];
-  
+
       const filteredSubFolders =
         folder.subFolders
           ?.map((subFolder) => filterFolderByName(subFolder, searchString))
-          .filter((subFolder): subFolder is Folder => subFolder !== undefined) ||
-        [];
-  
+          .filter(
+            (subFolder): subFolder is Folder => subFolder !== undefined
+          ) || [];
+
       if (
         folder.name.toLowerCase().includes(searchString.toLowerCase()) ||
         filteredChannels.length > 0 ||
@@ -105,14 +109,14 @@ export const AssignSegmentsOrRoutesModal = forwardRef(
           subFolders: filteredSubFolders,
         };
       }
-  
+
       return undefined;
     };
-    
+
     useEffect(() => {
       if (isClearRef.current) {
         isClearRef.current = false;
-    
+
         const routesFolder = getChannelsAPIResponse.data?.folders.find(
           (f) => f.name === 'routes'
         );
@@ -141,7 +145,7 @@ export const AssignSegmentsOrRoutesModal = forwardRef(
         }
         return;
       }
-    
+
       const timeout = setTimeout(() => {
         const routesFolder = getChannelsAPIResponse.data?.folders.find(
           (f) => f.name === 'routes'
@@ -170,20 +174,18 @@ export const AssignSegmentsOrRoutesModal = forwardRef(
           }
         }
       }, 300);
-    
+
       return () => clearTimeout(timeout);
     }, [searchText]);
-    
+
     const onSearchTextChange = (text: string, isClear: boolean = false) => {
       if (isClear) {
         isClearRef.current = true;
       }
       setSearchText(text);
     };
-    
 
-    const addMembersAndCustomersToChannel = async (
-    ) => {
+    const addMembersAndCustomersToChannel = async () => {
       const newChannelIds = selectedChannelIds.filter(
         (id) => !alreadySelectedChannelIds.includes(id)
       );
@@ -200,11 +202,10 @@ export const AssignSegmentsOrRoutesModal = forwardRef(
           });
         })
       ).then(() => {
-        setAlreadySelectedChannelIds(prev => [...prev,...newChannelIds])
-        onBackDropClick()
-      })
+        setAlreadySelectedChannelIds((prev) => [...prev, ...newChannelIds]);
+        onBackDropClick();
+      });
     };
-
 
     return (
       <BottomSheetModalWrapper
@@ -247,9 +248,7 @@ export const AssignSegmentsOrRoutesModal = forwardRef(
             ]}
             isRightBtn={true}
             rightBtnText={Strings.ASSIGN}
-            subHeaderText = {
-             `${selectedChannelIds.length} selected`
-            }
+            subHeaderText={`${selectedChannelIds.length} selected`}
             onSearchTextChange={onSearchTextChange}
             searchText={searchText}
             onPressRightBtn={addMembersAndCustomersToChannel}
@@ -268,10 +267,18 @@ export const AssignSegmentsOrRoutesModal = forwardRef(
             ]}
           >
             <AddSegmentsTreeFilter
-              folders={title === 'Routes'  ? routes?.subFolders || []: customerSegments?.subFolders || []}
-              channels={title === 'Routes' ? routes?.channels : customerSegments?.channels}
+              folders={
+                title === 'Routes'
+                  ? routes?.subFolders || []
+                  : customerSegments?.subFolders || []
+              }
+              channels={
+                title === 'Routes'
+                  ? routes?.channels
+                  : customerSegments?.channels
+              }
               selectedChannelIds={selectedChannelIds || []}
-              alreadySelectedChannelIds = {alreadySelectedChannelIds}
+              alreadySelectedChannelIds={alreadySelectedChannelIds}
               toggleChecked={(id, value) => {
                 setSelectedChannelIds((prevSelected) => {
                   if (value) {
@@ -281,6 +288,7 @@ export const AssignSegmentsOrRoutesModal = forwardRef(
                   }
                 });
               }}
+              title={title}
             />
           </View>
         </BottomSheetView>
