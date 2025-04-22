@@ -104,3 +104,4 @@ export const ZONOAPPROUTES = {
   SEGMENTS_SCREEN: 'SegmentsScreen',
   PENDING_INVOICES_SCREEN: 'PendingInvoicesScreen',
 } as const;
+
