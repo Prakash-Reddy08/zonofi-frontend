@@ -162,7 +162,7 @@ const ProductDetails: React.FC<ProductDetailsProps> = ({
             <img
               src={SHARED_SVGS.EditPencilBlack}
               alt=""
-              className="product-details-header-edit-icon"
+              className="product-details-header-right-edit-icon icon-button"
               onClick={() => {
                 setDrawerOpen && setDrawerOpen(false);
                 onOpenEditDrawer && onOpenEditDrawer();
@@ -176,10 +176,15 @@ const ProductDetails: React.FC<ProductDetailsProps> = ({
               onClick={onClose}
               className="product-details-header-close-icon"
             /> */}
-            <SHARED_SVGS.CloseGrey
+            <div
+              className="product-details-header-right-close-icon"
               onClick={onClose}
-              className="product-details-header-close-icon"
-            />
+            >
+              <SHARED_SVGS.CloseGrey
+                onClick={onClose}
+                className="product-details-header-close-icon icon-button"
+              />
+            </div>
           </Tooltip>
         </div>
       </div>

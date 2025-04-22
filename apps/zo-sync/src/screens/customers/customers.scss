@@ -120,7 +120,7 @@
           color: #8c8c8c;
           font-size: 14px;
           line-height: 20px;
-          width: 530px;
+          width: 260px;
           background-image: none;
           background: #fff;
           position: relative;
@@ -139,6 +139,12 @@
         width: 20px;
         height: 20px;
       }
+    }
+
+    .customer-head-right-section {
+      display: flex;
+      align-items: center;
+      gap: 20px;
     }
 
     .customer_list {
@@ -295,7 +301,7 @@
   height: 100%;
   h2 {
     font-size: 20px;
-    padding : 12px 24px 12px 24px;
+    padding: 12px 24px 12px 24px;
     margin: 0;
     border-bottom: 1px solid #d9d9d9;
     font-size: 20px;

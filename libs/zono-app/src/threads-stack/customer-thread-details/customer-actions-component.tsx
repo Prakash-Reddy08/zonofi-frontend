@@ -37,6 +37,13 @@ export const CustomerActionsComponent: React.FC = () => {
     });
   };
 
+  const onSegmentsPress = () => {
+    onUpdateSelectedPrincipal();
+    navigation.navigate(ZONOAPPROUTES.CUSTOMER_STACK,{
+      screen: ZONOAPPROUTES.SEGMENTS_SCREEN
+    });
+  }
+
   const onOrderPress = () => {
     onUpdateSelectedPrincipal();
     //@ts-ignore
@@ -85,6 +92,12 @@ export const CustomerActionsComponent: React.FC = () => {
       leftIcon: <SVGS.ThreadCampaign />,
       descText: Strings.CAMPAIGN,
       onPress: onCampaignPress,
+      showRightIcon: true,
+    },
+    {
+      leftIcon: <SVGS.Location />,
+      descText: Strings.SEGMENTS_HEADERTEXT,
+      onPress: onSegmentsPress,
       showRightIcon: true,
     },
     {

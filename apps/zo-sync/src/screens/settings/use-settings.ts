@@ -41,7 +41,7 @@ export const useSettings = () => {
     ipAddress: '',
     port: '9000',
     syncType: '',
-    frequency: '1',
+    frequency: process.env.NX_APP_ENV === 'PROD' ? '1' : '5',
     folderPath: '',
     salesFolderPath: '',
     startDate: '',
@@ -137,7 +137,9 @@ export const useSettings = () => {
           salesOrderDate: pref?.settings?.salesOrderDate,
           folderPath: pref?.settings?.folderPath,
           syncType: pref?.settings?.syncType,
-          frequency: pref?.settings?.frequency || '1',
+          frequency:
+            pref?.settings?.frequency ??
+            (process.env.NX_APP_ENV === 'PROD' ? '1' : '5'),
           batchSize: pref?.settings?.batchSize || '5000',
           isProductMaster: pref?.settings?.isProductMaster,
           isVoucherProductMaster: pref?.settings?.isVoucherProductMaster,
@@ -418,7 +420,9 @@ export const useSettings = () => {
       voucherStartDate: getSettingsConfig?.voucherStartDate,
       salesOrderDate: getSettingsConfig?.salesOrderDate,
       syncType: getSettingsConfig?.syncType,
-      frequency: getSettingsConfig?.frequency || '1',
+      frequency:
+        getSettingsConfig?.frequency ??
+        (process.env.NX_APP_ENV === 'PROD' ? '1' : '5'),
       folderPath: getSettingsConfig?.folderPath,
       batchSize: getSettingsConfig?.batchSize?.toString() || '5000',
       isProductMaster: getSettingsConfig?.isProductMaster,

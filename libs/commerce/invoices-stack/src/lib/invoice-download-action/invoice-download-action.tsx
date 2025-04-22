@@ -88,8 +88,6 @@ interface Props {
   ) => void;
   bulkSendPayment?: () => void;
   individualInvoiceStatus?: string;
-  openPaymentReminderDrawer?: boolean;
-  setOpenPaymentReminderDrawer?: React.Dispatch<React.SetStateAction<boolean>>;
 }
 
 enum DownloadType {
@@ -116,8 +114,6 @@ export const InvoiceDownloadAction: React.FC<Props> = ({
   onPublishMessage,
   bulkSendPayment,
   individualInvoiceStatus,
-  openPaymentReminderDrawer,
-  setOpenPaymentReminderDrawer,
 }) => {
   const { theme } = useContext(ThemeContext);
   const workspaceId = useAppSelector(getWorkspaceId);
@@ -295,13 +291,6 @@ export const InvoiceDownloadAction: React.FC<Props> = ({
             })
           );
         }
-      },
-    },
-    {
-      text: 'Send Payment Remainder',
-      icon: SHARED_SVGS.ReminderIcon,
-      onClick: () => {
-        setOpenPaymentReminderDrawer?.(true);
       },
     },
   ];

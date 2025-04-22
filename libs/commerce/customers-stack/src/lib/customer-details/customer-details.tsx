@@ -438,7 +438,7 @@ export const CustomerDetails: React.FC<CustomerDetailsProps> = ({
                   style={{ display: 'flex', alignItems: 'center', gap: '8px' }}
                 >
                   <span>{customerDetails?.emailId || '-'}</span>
-                  {!customerDetails?.emailId && (
+                  {customerDetails?.emailId && (
                     <ZoTooltip
                       title={copied ? 'Copied!' : 'Copy'}
                       arrowDirection="top"

@@ -126,9 +126,7 @@ export const PaymentDetails: React.FC<PaymentDetailsProps> = ({
         name: 'paymentRefCode',
         //@ts-ignore
         value: formData?.paymentRefCode,
-        onChange: (e) =>
-          e.target.value.length < 15 &&
-          onUpdateValue('paymentRefCode', e.target.value),
+        onChange: (e) => onUpdateValue('paymentRefCode', e.target.value),
         type: 'text',
       }}
       placeholder="Enter"
