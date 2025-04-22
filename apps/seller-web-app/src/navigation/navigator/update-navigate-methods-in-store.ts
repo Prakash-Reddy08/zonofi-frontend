@@ -87,7 +87,7 @@ export const useUpdateNavigateMethodsInStore = () => {
     },
 
     navigateToUploadDivisions: () => {
-      navigate(CFA_COMMERCE_APP_ROUTES.DIVISIONS_BULK_FILE_UPLOAD);
+      navigate(ALL_ROUTES.DIVISIONS_BULK_FILE_UPLOAD.path);
     },
 
     navigateToUploadHeadDivisions: () => {
@@ -103,7 +103,7 @@ export const useUpdateNavigateMethodsInStore = () => {
     },
 
     navigateToUploadCfa: () => {
-      navigate(CFA_COMMERCE_APP_ROUTES.CFA_BULK_FILE_UPLOAD);
+      navigate(ALL_ROUTES.CFA_BULK_FILE_UPLOAD.path);
     },
 
     navigateToCreateManualReturn: () => {

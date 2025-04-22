@@ -115,3 +115,5 @@ export * from './lib/useTemplateCreateOrUpdate/useTemplateCreateOrUpdate';
 export * from './lib/toggle-switch/toggle-switch';
 export * from './lib/reset-template-states/reset-template-states';
 
+export * from './lib/routes'
+
