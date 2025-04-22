@@ -21,6 +21,7 @@ import {
 import {
   AddProductToOrderModalType,
   ListShimmerLoader,
+  MediaReferencesComponent,
   MoreOptionTootlip,
   OrderDetailSummaryCard,
   OrderDetailsEditModalGroup,
@@ -74,11 +75,8 @@ export const OrderDetailsEditScreen: React.FC<
     [selectedPrincipal, routeCustomerId]
   );
 
-  const { getOrder, orderResponse, poFileResponse } = useOrderDetailsFetch(
-    orderId,
-    sellerWorkspaceId,
-    customerId
-  );
+  const { getOrder, orderResponse, poFileResponse, poOrderSourceFiles } =
+    useOrderDetailsFetch(orderId, sellerWorkspaceId, customerId);
 
   const data: ComOrderData = React.useMemo(() => {
     if (!isPOFile) {
@@ -374,6 +372,24 @@ export const OrderDetailsEditScreen: React.FC<
         }
         onMenuOptionClick={onMenuOptionClick}
       />
+      {poOrderSourceFiles.length > 0 && (
+        <MediaReferencesComponent
+          sourceFiles={poOrderSourceFiles}
+          onViewPress={() =>
+            //@ts-ignore
+            navigation.navigate(ZONOAPPROUTES.CART_STACK, {
+              screen: ZONOAPPROUTES.MEDIA_REFERENCE_SCREEN,
+            })
+          }
+          onItemPress={(item) => {
+            //@ts-ignore
+            navigation.navigate(ZONOAPPROUTES.CART_STACK, {
+              screen: ZONOAPPROUTES.MEDIA_REFERENCE_SCREEN,
+              params: { data: item },
+            });
+          }}
+        />
+      )}
       <FlashList
         data={isLoading ? [] : editLines}
         ListHeaderComponent={renderHeader}
