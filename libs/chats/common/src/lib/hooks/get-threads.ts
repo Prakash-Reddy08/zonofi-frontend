@@ -6,6 +6,7 @@ import {
   getCustomerThreads,
   getGroupThreads,
   getIssueThreads,
+  store,
   ThreadListChannel,
   upsertChannel,
   useAppSelector,
@@ -30,7 +31,7 @@ interface ThreadsListPayload {
   type: ChannelCustomType;
 }
 
-interface ThreadsPayload extends ThreadsListPayload {
+export interface ThreadsPayload extends ThreadsListPayload {
   filters?: FiltersPayload;
   isClosedIssues?: boolean;
   refresh?: boolean;
@@ -43,6 +44,13 @@ const ThreadTabTypeMap: Partial<Record<ChannelCustomType, string>> = {
   [ChannelCustomType.CustomerThread]: 'C',
   [ChannelCustomType.IssueThread]: ChannelTypeEnum.ISSUETHREAD,
   [ChannelCustomType.GroupThread]: ChannelTypeEnum.GROUPTHREAD,
+};
+
+const selectorMap = {
+  [ChannelCustomType.CustomerThread]: getCustomerThreads,
+  [ChannelCustomType.IssueThread]: getIssueThreads,
+  [ChannelCustomType.GroupThread]: getGroupThreads,
+  closedissues: getClosedIssueThreads,
 };
 
 export const useGetThreads = () => {
@@ -236,23 +244,17 @@ export const useGetThreads = () => {
     }: ThreadsPayload): Promise<ChannelDetails[]> => {
       if (refresh) nextPageTokenRef.current[type] = undefined;
       const isFilterApplied = filters && hasAppliedFilters(filters);
-      if (type === ChannelCustomType.CustomerThread && !isFilterApplied) {
-        await fetchThreadsList({ type });
-        return sortThreads(customerThreads);
-      }
-
+      const selectorFn =
+        type === ChannelCustomType.IssueThread && isClosedIssues
+          ? selectorMap['closedissues']
+          : selectorMap[type as keyof typeof selectorMap];
       if (isFilterApplied) {
         const data = await fetchFilteredThreads(type, filters);
 
         if (type === ChannelCustomType.CustomerThread)
           return sortThreads(data as ChannelDetails[]);
 
-        const threadsData =
-          type === ChannelCustomType.IssueThread
-            ? issueThreads
-            : type === ChannelCustomType.GroupThread
-            ? groupThreads
-            : [];
+        const threadsData = selectorFn?.(store.getState()) ?? [];
         const filteredIds = data
           .map(({ id }) => id)
           .filter((x) => !isUndefined(x));
@@ -268,27 +270,39 @@ export const useGetThreads = () => {
         return sortThreads(finalThreads as ChannelDetails[]);
       }
       await fetchThreadsList({ type });
-      const threadsData =
-        type === ChannelCustomType.IssueThread
-          ? isClosedIssues
-            ? closedIssues
-            : issueThreads
-          : type === ChannelCustomType.GroupThread
-          ? groupThreads
-          : [];
-      return sortThreads(threadsData);
+      const updatedThreads =
+        (await waitForStoreUpdate(
+          () => selectorFn?.(store.getState()) ?? [],
+          (val) => val.length > 0
+        )) || [];
+      return sortThreads(updatedThreads);
     },
     [
-      closedIssues,
-      customerThreads,
       fetchFilteredThreads,
       fetchRemainingThreads,
       fetchThreadsList,
-      groupThreads,
       hasAppliedFilters,
-      issueThreads,
     ]
   );
 
   return { fetchThreads, isLoadingThreads };
 };
+
+function waitForStoreUpdate<T>(
+  selectorFn: () => T,
+  isValidFn: (val: T) => boolean,
+  timeout = 3000,
+  interval = 50
+): Promise<T> {
+  return new Promise((resolve, reject) => {
+    const start = Date.now();
+    const check = () => {
+      const val = selectorFn();
+      if (isValidFn(val)) return resolve(val);
+      if (Date.now() - start > timeout)
+        return reject('Timeout waiting for store update');
+      setTimeout(check, interval);
+    };
+    check();
+  });
+}

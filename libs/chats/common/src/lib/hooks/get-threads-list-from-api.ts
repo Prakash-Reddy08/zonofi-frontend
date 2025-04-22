@@ -44,7 +44,7 @@ export const useGetThreadsListFromApi = () => {
           lastChannelId: isNaN(Number(nextPageToken))
             ? nextPageToken
             : undefined,
-          pageSize: 2,
+          pageSize: 100,
         },
       }).unwrap();
       if (!response || !response.channels?.length) return null;
