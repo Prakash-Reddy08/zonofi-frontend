@@ -12,7 +12,15 @@ import {
   Tooltip,
 } from '@zonofi/shared';
 import { useContext } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, Image, StyleProp, ViewStyle } from 'react-native';
+import {
+  View,
+  Text,
+  StyleSheet,
+  TouchableOpacity,
+  Image,
+  StyleProp,
+  ViewStyle,
+} from 'react-native';
 import { heightPercentageToDP as hp } from 'react-native-responsive-screen';
 import CustomSearchBar from '../custom-search-bar/custom-search-bar';
 import {
@@ -380,61 +388,67 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
         search && !_.isUndefined(search.custom) ? (
           search.custom
         ) : !isSearchActive ? (
-          <TouchableOpacity
-            style={[
-              {
-                paddingHorizontal: 5,
-                backgroundColor: iconViewColor,
-                borderColor: iconViewColor,
-              },
-            ]}
-            onPress={() => {
-              dispatch(updateSearchActive(true));
-              if (search?.searchActiveScreen) {
-                dispatch(updateSearchActiveScreen(search?.searchActiveScreen));
-              }
-            }}
-          >
-            <Image
-              source={{ uri: Z_SVGS.SearchNew }}
-              style={{ width: iconSize, height: iconSize }}
-            />
-          </TouchableOpacity>
+          <Tooltip title="Search">
+            <TouchableOpacity
+              style={[
+                {
+                  paddingHorizontal: 5,
+                  backgroundColor: iconViewColor,
+                  borderColor: iconViewColor,
+                },
+              ]}
+              onPress={() => {
+                dispatch(updateSearchActive(true));
+                if (search?.searchActiveScreen) {
+                  dispatch(
+                    updateSearchActiveScreen(search?.searchActiveScreen)
+                  );
+                }
+              }}
+            >
+              <Image
+                source={{ uri: Z_SVGS.SearchNew }}
+                style={{ width: iconSize, height: iconSize }}
+              />
+            </TouchableOpacity>
+          </Tooltip>
         ) : null,
     },
     {
       id: 'filter',
       content: filter ? (
-        <View
-          style={{
-            paddingHorizontal: 5,
-          }}
-        >
-          {SiftScreenType !== 'CUSTOMER_SCREEN' ? (
-            <SmartFilter
-              listInputItemOptions={filter.listInputItemOptions}
-              stringInputItemOptions={filter.stringInputItemOptions}
-              highlight={highlight}
-              setHighlight={setHighlight}
-              salesPage={filter.sales}
-              baseColor={iconViewColor}
-              iconSize={iconSize}
-              SiftScreenType={SiftScreenType}
-            />
-          ) : (
-            <DummySmartFilter
-              listInputItemOptions={filter.listInputItemOptions}
-              stringInputItemOptions={filter.stringInputItemOptions}
-              treeInputItemOptions={filter.treeInputItemOptions}
-              highlight={highlight}
-              setHighlight={setHighlight}
-              salesPage={filter.sales}
-              baseColor={iconViewColor}
-              iconSize={iconSize}
-              SiftScreenType={SiftScreenType}
-            />
-          )}
-        </View>
+        <Tooltip title="Filter">
+          <View
+            style={{
+              paddingHorizontal: 5,
+            }}
+          >
+            {SiftScreenType !== 'CUSTOMER_SCREEN' ? (
+              <SmartFilter
+                listInputItemOptions={filter.listInputItemOptions}
+                stringInputItemOptions={filter.stringInputItemOptions}
+                highlight={highlight}
+                setHighlight={setHighlight}
+                salesPage={filter.sales}
+                baseColor={iconViewColor}
+                iconSize={iconSize}
+                SiftScreenType={SiftScreenType}
+              />
+            ) : (
+              <DummySmartFilter
+                listInputItemOptions={filter.listInputItemOptions}
+                stringInputItemOptions={filter.stringInputItemOptions}
+                treeInputItemOptions={filter.treeInputItemOptions}
+                highlight={highlight}
+                setHighlight={setHighlight}
+                salesPage={filter.sales}
+                baseColor={iconViewColor}
+                iconSize={iconSize}
+                SiftScreenType={SiftScreenType}
+              />
+            )}
+          </View>
+        </Tooltip>
       ) : null,
     },
     {
@@ -726,7 +740,6 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
         ...styles.container,
         ...{
           height: containerHeight,
-
         },
         ...StyleSheet.flatten(customHeaderStyles),
       }}
@@ -820,7 +833,7 @@ const styles = StyleSheet.create({
   },
   heading: {
     marginRight: 10,
-    marginLeft:12,
+    marginLeft: 12,
   },
   subHeading: {
     fontSize: 16,

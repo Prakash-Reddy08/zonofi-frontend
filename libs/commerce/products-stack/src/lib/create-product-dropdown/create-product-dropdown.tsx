@@ -109,7 +109,6 @@ export const CreateProductDropdown: React.FC<CreateProductDropdownProps> = ({
               startIcon={<AddCircleOutlineIcon />} // MUI Icon
               endIcon={<img src={SHARED_SVGS.ArrowDownBlue} alt="" />}
               className="product-button"
-              className="product-button"
               sx={{
                 // borderColor: '#78c4ef',
                 color: '#33A7E8',
