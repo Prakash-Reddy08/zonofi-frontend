@@ -7,11 +7,32 @@
   &-name {
     display: flex;
     gap: 5px;
+
+    &-link {
+      color: #34a7e8;
+      cursor: pointer;
+      text-decoration: underline;
+    }
   }
 
   &-default-tag {
     padding: 4px;
     border-radius: 4px;
-    background-color: #f0f0f0;
+    background-color: #c2dbff;
+  }
+
+  &-status-tag {
+    display: flex;
+    padding: 4px;
+    border-radius: 4px;
+
+    &-active {
+      color: #135439;
+      background-color: #ccefe0;
+    }
+    &-inactive {
+      color: #631805;
+      background-color: #f7cfc5;
+    }
   }
 }

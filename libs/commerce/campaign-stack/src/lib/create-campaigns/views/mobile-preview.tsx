@@ -235,92 +235,21 @@ export const CampaignMobilePreview: React.FC<MobilePreviewProps> = ({
           flexDirection: 'column-reverse',
         }}
       >
-        {campaignData.productView === 'LIST' ? (
-          <div className="campaign-mobile-preview-msg-template">
-            <div
-              className="campaign-mobile-preview-img"
-              style={{
-                padding: campaignData.uploadFile ? '0px' : '',
-                minHeight: 130,
-              }}
-            >
-              {(fileData?.uri &&
-                fileUploaded &&
-                !openUploadModal &&
-                _.isEmpty(error)) ||
-              (campaignData.imageUri && !_.isEmpty(campaignData.imageUri)) ? (
-                <img
-                  src={fileData?.uri ? fileData?.uri : campaignData.imageUri}
-                  alt="Uploaded"
-                  style={{
-                    width: '100%',
-                    height: '100%',
-                    borderRadius: 16,
-                  }}
-                />
-              ) : (
-                <img
-                  src={SHARED_SVGS.PhotoIcon}
-                  alt="Uploaded"
-                  style={{
-                    width: 50,
-                    height: 50,
-                  }}
-                />
-              )}
-            </div>
-
-            <div style={{ ...globalStyles.mL16, ...globalStyles.mR16 }}>
-              <div>
-                {processText(
-                  {
-                    messages: campaignData?.messages,
-                    templateDescription:
-                      campaignData?.templateDescription ?? '',
-                  },
-                  theme
-                )}
-              </div>
-            </div>
-            <div
-              className="campaign-mobile-preview-hr-line"
-              style={globalStyles.mT12}
-            />
-            <div
-              className="campaign-mobile-preview-bottom-button"
-              style={{
-                ...theme.fontConfig.semiBold,
-                ...globalStyles.font14,
-              }}
-            >
-              <img src={SHARED_SVGS.ArrowLeftIcon} />
-              <span style={{ ...globalStyles.mL3 }}>Know More</span>
-            </div>
-            <div className="campaign-mobile-preview-hr-line" />
-            <div
-              className="campaign-mobile-preview-bottom-button"
-              style={{
-                ...theme.fontConfig.semiBold,
-                ...globalStyles.font14,
-                ...globalStyles.mB10,
-              }}
-            >
-              <img src={SHARED_SVGS.ArrowLeftIcon} />
-              <span style={{ ...globalStyles.mL3 }}>May Be Later</span>
-            </div>
-          </div>
-        ) : campaignData.productView === 'CUSTOM' ? (
-          <div className="campaign-mobile-preview-msg-template">
-            {campaignData.headerDetails?.campaignHeaderFormat === 'IMAGE' ? (
-              (fileData?.uri &&
-                fileUploaded &&
-                !openUploadModal &&
-                _.isEmpty(error)) ||
-              (campaignData.imageUri && !_.isEmpty(campaignData.imageUri)) ? (
-                <div
-                  className="campaign-mobile-preview-img"
-                  style={{ padding: campaignData.uploadFile ? '0px' : '' }}
-                >
+        <div>
+          {campaignData.productView === 'LIST' ? (
+            <div className="campaign-mobile-preview-msg-template">
+              <div
+                className="campaign-mobile-preview-img"
+                style={{
+                  padding: campaignData.uploadFile ? '0px' : '',
+                  minHeight: 130,
+                }}
+              >
+                {(fileData?.uri &&
+                  fileUploaded &&
+                  !openUploadModal &&
+                  _.isEmpty(error)) ||
+                (campaignData.imageUri && !_.isEmpty(campaignData.imageUri)) ? (
                   <img
                     src={fileData?.uri ? fileData?.uri : campaignData.imageUri}
                     alt="Uploaded"
@@ -330,15 +259,7 @@ export const CampaignMobilePreview: React.FC<MobilePreviewProps> = ({
                       borderRadius: 16,
                     }}
                   />
-                </div>
-              ) : (
-                <div
-                  className="campaign-mobile-preview-img"
-                  style={{
-                    padding: campaignData.uploadFile ? '0px' : '',
-                    height: 130,
-                  }}
-                >
+                ) : (
                   <img
                     src={SHARED_SVGS.PhotoIcon}
                     alt="Uploaded"
@@ -347,200 +268,290 @@ export const CampaignMobilePreview: React.FC<MobilePreviewProps> = ({
                       height: 50,
                     }}
                   />
-                </div>
-              )
-            ) : null}
+                )}
+              </div>
 
-            {campaignData.headerDetails?.campaignHeaderFormat === 'VIDEO' ? (
-              (fileData?.uri &&
-                fileUploaded &&
-                !openUploadModal &&
-                _.isEmpty(error)) ||
-              (campaignData.imageUri && !_.isEmpty(campaignData.imageUri)) ? (
-                <div
-                  className="campaign-mobile-preview-img"
-                  style={{
-                    padding: campaignData.uploadFile ? '0px' : '',
-                    height: 130,
-                  }}
-                >
-                  <video
-                    controls
-                    src={fileData?.uri ? fileData?.uri : campaignData.imageUri}
-                    style={{ width: '100%', height: '100%', borderRadius: 12 }}
-                  >
-                    Your browser does not support the video tag.
-                  </video>
+              <div style={{ ...globalStyles.mL16, ...globalStyles.mR16 }}>
+                <div>
+                  {processText(
+                    {
+                      messages: campaignData?.messages,
+                      templateDescription:
+                        campaignData?.templateDescription ?? '',
+                    },
+                    theme
+                  )}
                 </div>
-              ) : (
-                <div
-                  className="campaign-mobile-preview-img"
-                  style={{
-                    padding: campaignData.uploadFile ? '0px' : '',
-                    height: 130,
-                  }}
-                >
-                  <img
-                    src={SHARED_PNGS.CampaignDefaultTemplateVideoDefault}
-                    alt="Uploaded"
-                    style={{
-                      width: 55,
-                      height: 55,
-                    }}
-                  />
-                </div>
-              )
-            ) : null}
-
-            {campaignData.headerDetails?.campaignHeaderFormat === 'DOCUMENT' ? (
-              (fileData?.uri &&
-                fileUploaded &&
-                !openUploadModal &&
-                _.isEmpty(error)) ||
-              (campaignData.imageUri && !_.isEmpty(campaignData.imageUri)) ? (
-                <div className="campaign-document-mobile-preview-box">
+              </div>
+              <div
+                className="campaign-mobile-preview-hr-line"
+                style={globalStyles.mT12}
+              />
+              <div
+                className="campaign-mobile-preview-bottom-button"
+                style={{
+                  ...theme.fontConfig.semiBold,
+                  ...globalStyles.font14,
+                }}
+              >
+                <img src={SHARED_SVGS.ArrowLeftIcon} />
+                <span style={{ ...globalStyles.mL3 }}>Know More</span>
+              </div>
+              <div className="campaign-mobile-preview-hr-line" />
+              <div
+                className="campaign-mobile-preview-bottom-button"
+                style={{
+                  ...theme.fontConfig.semiBold,
+                  ...globalStyles.font14,
+                  ...globalStyles.mB10,
+                }}
+              >
+                <img src={SHARED_SVGS.ArrowLeftIcon} />
+                <span style={{ ...globalStyles.mL3 }}>May Be Later</span>
+              </div>
+            </div>
+          ) : campaignData.productView === 'CUSTOM' ? (
+            <div className="campaign-mobile-preview-msg-template">
+              {campaignData.headerDetails?.campaignHeaderFormat === 'IMAGE' ? (
+                (fileData?.uri &&
+                  fileUploaded &&
+                  !openUploadModal &&
+                  _.isEmpty(error)) ||
+                (campaignData.imageUri && !_.isEmpty(campaignData.imageUri)) ? (
                   <div
+                    className="campaign-mobile-preview-img"
+                    style={{ padding: campaignData.uploadFile ? '0px' : '' }}
+                  >
+                    <img
+                      src={
+                        fileData?.uri ? fileData?.uri : campaignData.imageUri
+                      }
+                      alt="Uploaded"
+                      style={{
+                        width: '100%',
+                        height: '100%',
+                        borderRadius: 16,
+                      }}
+                    />
+                  </div>
+                ) : (
+                  <div
+                    className="campaign-mobile-preview-img"
                     style={{
-                      ...globalStyles.displayFlex,
-                      ...globalStyles.flexRowAlCenter,
+                      padding: campaignData.uploadFile ? '0px' : '',
+                      height: 130,
                     }}
                   >
                     <img
-                      src={SHARED_SVGS?.DocumentIcon}
-                      alt=""
-                      className="campaign-document-preview-box-icon"
+                      src={SHARED_SVGS.PhotoIcon}
+                      alt="Uploaded"
+                      style={{
+                        width: 50,
+                        height: 50,
+                      }}
                     />
+                  </div>
+                )
+              ) : null}
 
+              {campaignData.headerDetails?.campaignHeaderFormat === 'VIDEO' ? (
+                (fileData?.uri &&
+                  fileUploaded &&
+                  !openUploadModal &&
+                  _.isEmpty(error)) ||
+                (campaignData.imageUri && !_.isEmpty(campaignData.imageUri)) ? (
+                  <div
+                    className="campaign-mobile-preview-img"
+                    style={{
+                      padding: campaignData.uploadFile ? '0px' : '',
+                      height: 130,
+                    }}
+                  >
+                    <video
+                      controls
+                      src={
+                        fileData?.uri ? fileData?.uri : campaignData.imageUri
+                      }
+                      style={{
+                        width: '100%',
+                        height: '100%',
+                        borderRadius: 12,
+                      }}
+                    >
+                      Your browser does not support the video tag.
+                    </video>
+                  </div>
+                ) : (
+                  <div
+                    className="campaign-mobile-preview-img"
+                    style={{
+                      padding: campaignData.uploadFile ? '0px' : '',
+                      height: 130,
+                    }}
+                  >
+                    <img
+                      src={SHARED_PNGS.CampaignDefaultTemplateVideoDefault}
+                      alt="Uploaded"
+                      style={{
+                        width: 55,
+                        height: 55,
+                      }}
+                    />
+                  </div>
+                )
+              ) : null}
+
+              {campaignData.headerDetails?.campaignHeaderFormat ===
+              'DOCUMENT' ? (
+                (fileData?.uri &&
+                  fileUploaded &&
+                  !openUploadModal &&
+                  _.isEmpty(error)) ||
+                (campaignData.imageUri && !_.isEmpty(campaignData.imageUri)) ? (
+                  <div className="campaign-document-mobile-preview-box">
                     <div
                       style={{
                         ...globalStyles.displayFlex,
-                        ...globalStyles.flexColumn,
-                        marginLeft: 10,
+                        ...globalStyles.flexRowAlCenter,
                       }}
                     >
-                      <TexWithTruncate
-                        title={
-                          uploadedFileDetails?.name ??
-                          getFileNameFromUrl(campaignData?.imageUri ?? '')
-                        }
-                        truncateValue={26}
-                        fontStyle="semibold"
+                      <img
+                        src={SHARED_SVGS?.DocumentIcon}
+                        alt=""
+                        className="campaign-document-preview-box-icon"
                       />
+
+                      <div
+                        style={{
+                          ...globalStyles.displayFlex,
+                          ...globalStyles.flexColumn,
+                          marginLeft: 10,
+                        }}
+                      >
+                        <TexWithTruncate
+                          title={
+                            uploadedFileDetails?.name ??
+                            getFileNameFromUrl(campaignData?.imageUri ?? '')
+                          }
+                          truncateValue={26}
+                          fontStyle="semibold"
+                        />
+                      </div>
                     </div>
                   </div>
-                </div>
-              ) : (
-                <div
-                  className="campaign-mobile-preview-img"
-                  style={{
-                    padding: campaignData.uploadFile ? '0px' : '',
-                    height: 110,
-                  }}
-                >
-                  <img
-                    src={SHARED_SVGS.FileUpload}
-                    alt="Uploaded"
-                    className="campaign-document-preview-box-icon"
-                  />
-                </div>
-              )
-            ) : null}
+                ) : (
+                  <div
+                    className="campaign-mobile-preview-img"
+                    style={{
+                      padding: campaignData.uploadFile ? '0px' : '',
+                      height: 110,
+                    }}
+                  >
+                    <img
+                      src={SHARED_SVGS.FileUpload}
+                      alt="Uploaded"
+                      className="campaign-document-preview-box-icon"
+                    />
+                  </div>
+                )
+              ) : null}
 
-            {campaignData.headerDetails?.campaignHeaderFormat === 'TEXT' ? (
-              <GetString
-                text={
-                  !_.isEmpty(campaignData.headerDetails?.headerText)
-                    ? campaignData.headerDetails?.headerText
-                    : '{[header]}'
-                }
-                fontSize="14px"
-                style={{ ...globalStyles.p12, ...globalStyles.pB0 }}
-                fontColor={
-                  !_.isEmpty(campaignData.headerDetails?.headerText)
-                    ? '#000'
-                    : '#32A7E8'
-                }
-              />
-            ) : null}
-
-            <div style={{ ...globalStyles.mL16, ...globalStyles.mR16 }}>
-              <div>
-                {processText(
-                  {
-                    messages: campaignData?.messages,
-                    templateDescription:
-                      campaignData?.templateDescription ?? '',
-                  },
-                  theme
-                )}
-              </div>
-            </div>
-            {campaignData?.isfooterIncludes ? (
-              <GetString
-                text={
-                  !_.isUndefined(campaignData.footerText) &&
-                  !_.isEmpty(campaignData.footerText)
-                    ? campaignData.footerText
-                    : '{[footer}'
-                }
-                fontSize="14px"
-                fontColor={
-                  !_.isUndefined(campaignData.footerText) &&
-                  !_.isEmpty(campaignData.footerText)
-                    ? '#000'
-                    : '#32A7E8'
-                }
-                style={{ ...globalStyles.p12, ...globalStyles.pT0 }}
-              />
-            ) : null}
-
-            {campaignData.buttons?.map((buttonText, index) => (
-              <>
-                <div
-                  className="campaign-mobile-preview-hr-line"
-                  style={globalStyles.mT6}
+              {campaignData.headerDetails?.campaignHeaderFormat === 'TEXT' ? (
+                <GetString
+                  text={
+                    !_.isEmpty(campaignData.headerDetails?.headerText)
+                      ? campaignData.headerDetails?.headerText
+                      : '{[header]}'
+                  }
+                  fontSize="14px"
+                  style={{ ...globalStyles.p12, ...globalStyles.pB0 }}
+                  fontColor={
+                    !_.isEmpty(campaignData.headerDetails?.headerText)
+                      ? '#000'
+                      : '#32A7E8'
+                  }
                 />
-                <div
-                  className="campaign-mobile-preview-bottom-button"
-                  style={{
-                    ...theme.fontConfig.semiBold,
-                    ...globalStyles.font14,
-                    ...(campaignData.buttons?.length === index + 1
-                      ? globalStyles.mB12
-                      : {}),
-                  }}
-                >
-                  <img src={SHARED_SVGS.ArrowLeftIcon} />
-                  <span style={{ ...globalStyles.mL3 }}>{buttonText}</span>
+              ) : null}
+
+              <div style={{ ...globalStyles.mL16, ...globalStyles.mR16 }}>
+                <div>
+                  {processText(
+                    {
+                      messages: campaignData?.messages,
+                      templateDescription:
+                        campaignData?.templateDescription ?? '',
+                    },
+                    theme
+                  )}
                 </div>
-              </>
-            ))}
-          </div>
-        ) : (
-          <div>
-            <div className="campaign-mobile-preview-carousel-name">
-              <div>
-                {processText(
-                  {
-                    messages: campaignData?.messages,
-                    templateDescription:
-                      campaignData?.templateDescription ?? '',
-                  },
-                  theme
-                )}
+              </div>
+              {campaignData?.isfooterIncludes ? (
+                <GetString
+                  text={
+                    !_.isUndefined(campaignData.footerText) &&
+                    !_.isEmpty(campaignData.footerText)
+                      ? campaignData.footerText
+                      : '{[footer}'
+                  }
+                  fontSize="14px"
+                  fontColor={
+                    !_.isUndefined(campaignData.footerText) &&
+                    !_.isEmpty(campaignData.footerText)
+                      ? '#000'
+                      : '#32A7E8'
+                  }
+                  style={{ ...globalStyles.p12, ...globalStyles.pT0 }}
+                />
+              ) : null}
+
+              {campaignData.buttons?.map((buttonText, index) => (
+                <>
+                  <div
+                    className="campaign-mobile-preview-hr-line"
+                    style={globalStyles.mT6}
+                  />
+                  <div
+                    className="campaign-mobile-preview-bottom-button"
+                    style={{
+                      ...theme.fontConfig.semiBold,
+                      ...globalStyles.font14,
+                      ...(campaignData.buttons?.length === index + 1
+                        ? globalStyles.mB12
+                        : {}),
+                    }}
+                  >
+                    <img src={SHARED_SVGS.ArrowLeftIcon} />
+                    <span style={{ ...globalStyles.mL3 }}>{buttonText}</span>
+                  </div>
+                </>
+              ))}
+            </div>
+          ) : (
+            <div>
+              <div className="campaign-mobile-preview-carousel-name">
+                <div>
+                  {processText(
+                    {
+                      messages: campaignData?.messages,
+                      templateDescription:
+                        campaignData?.templateDescription ?? '',
+                    },
+                    theme
+                  )}
+                </div>
+              </div>
+
+              <div className="campaign-mobile-preview-carousel-container">
+                {campaignData?.productList &&
+                campaignData?.productList?.length > 0
+                  ? campaignData?.productList?.map((product) =>
+                      renderCarousItem(product)
+                    )
+                  : null}
               </div>
             </div>
-
-            <div className="campaign-mobile-preview-carousel-container">
-              {campaignData?.productList &&
-              campaignData?.productList?.length > 0
-                ? campaignData?.productList?.map((product) =>
-                    renderCarousItem(product)
-                  )
-                : null}
-            </div>
-          </div>
-        )}
+          )}
+        </div>
       </ChatMobileLayout>
     </div>
   );

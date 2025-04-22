@@ -588,8 +588,30 @@ export interface ListMessageBotsData {
   intent?: string;
   isPlatForm: boolean;
   additionalSettings: AdditionalSetting[];
+  settings: MessageBotSettings;
+  analytics: {
+    totalSessions: number;
+    completedSessions: number;
+    completionRate: number;
+    droppedSessions: number;
+    dropRate: number;
+    timeFilter: string;
+  };
 }
 
+export interface MessageBotSettings {
+  general: {
+    isBrandingEnabled: boolean;
+  };
+  whatsApp: {
+    isEnabled: boolean;
+    startCondition: {
+      comparisons: DefaultBotSettingsOptionInfo[];
+      logicalOperator: DefaultBotOperatorEnum;
+    };
+    sessionExpiryTimeout: number;
+  };
+}
 export interface AdditionalSetting {
   waConfigId: string;
   settings: Settings;
@@ -615,4 +637,84 @@ export interface MenuOption {
 
 export interface WelcomeMessage {
   en: string;
+}
+
+export interface UpdateMessageBotSettingRequest {
+  id: string;
+  params: {
+    sellerWorkspaceId: string;
+  };
+  body: {
+    name?: string;
+    settings?: {
+      whatsApp?: {
+        isEnabled?: boolean;
+        sessionExpiryTimeout?: number;
+        startCondition?: {
+          logicalOperator: string;
+          comparisons: DefaultBotSettingsOptionInfo[];
+        };
+      };
+      general?: {
+        theme: string;
+        defaultLanguage: string;
+      };
+    };
+    additionalSettings?: {
+      waConfigId?: string;
+      type?: string;
+      settings?: {
+        welcomeMessage?: {
+          en?: string;
+          hi?: string;
+        };
+        menuOptions?: {
+          title: {
+            en?: string;
+            hi?: string;
+          };
+          description: {
+            en?: string;
+            hi?: string;
+          };
+        }[];
+      };
+    }[];
+  };
+}
+
+export interface BotSettingsOptionInfo {
+  id: string;
+  title: {
+    en: string;
+    hi: string;
+  };
+  description: {
+    en: string;
+    hi: string;
+  };
+}
+
+export enum ComparisonOperators {
+  EQUAL = 'Equal to',
+  NOT_EQUAL = 'Not equal',
+  CONTAINS = 'Contains',
+  NOT_CONTAINS = 'Does not contain',
+  GREATER = 'Greater than',
+  LESS = 'Less than',
+  IS_SET = 'Is set',
+  IS_EMPTY = 'Is empty',
+  STARTS_WITH = 'Starts with',
+  ENDS_WITH = 'Ends with',
+  MATCHES_REGEX = 'Matches regex',
+  NOT_MATCH_REGEX = 'Does not match regex',
+}
+export enum DefaultBotOperatorEnum {
+  AND = 'AND',
+  OR = 'OR',
+}
+export interface DefaultBotSettingsOptionInfo {
+  id: string;
+  comparisonOperator: ComparisonOperators;
+  value: string;
 }

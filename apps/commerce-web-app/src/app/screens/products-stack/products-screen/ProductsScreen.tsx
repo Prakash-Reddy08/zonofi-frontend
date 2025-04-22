@@ -110,7 +110,8 @@ export const ProductsScreen: React.FC = () => {
     disableOrEnableMultipleProducts,
     disableEnableProductResponse,
     showToastMessage,
-    getProductStatus
+    getProductStatus,
+    setSelectedProductId,
   } = useProductScreen({
     extraComponents: (setIsOpenDownloads) => (
       <ExtraComponents setIsOpenDownloads={setIsOpenDownloads} />
@@ -142,6 +143,8 @@ export const ProductsScreen: React.FC = () => {
         enableDivider={true}
         keyboardItemMetaData={keyboardItemMetaData}
         isActiveForOrder={item?.isActiveForOrder}
+        productId={item?.productVariants[0]?.productId ?? 0}
+        setSelectedProductId={setSelectedProductId}
       />
     );
   };
@@ -238,6 +241,8 @@ export const ProductsScreen: React.FC = () => {
               download={{
                 onClick: () => setIsOpenDownloads(true),
               }}
+              subHeading={{ text: '' }}
+              customHeight={50}
               extraJSXElements={
                 isZonoDigital &&
                   userType !== 'distributor' &&

@@ -1205,6 +1205,7 @@
   "CLOCKED_IN_FAILED": "Failed to Clocked In, Please try again!",
   "CLOCKED_OUT_FAILED": "Failed to Clocked Out, Please try again!",
   "NO_ROUTES_FOUND": "No Routes Found",
+  "NO_SEGMENTS_FOUND": "No Segments Found",
   "ROUTE": "Route",
   "PRODUCT_X_SUCCESSFULLY": "Product X successfully!",
   "PRODUCT_X_FAILED": "Product failed to X!",
@@ -1312,6 +1313,10 @@
   "FINANCIAL": "Financial",
   "SUPPORT": "Support",
   "TAGS_CAN_USED": "Tags can be used to quickly find relevant messages",
+  "SEGMENTS_HEADERTEXT": "Segments/ Routes",
+  "ASSIGN_SEGMENTS": "Assign Segments",
+  "ASSIGN_ROUTES": "Assign Routes",
+  "SEARCH_SEGMENTS": "Search Segments",
   "PAYMENT_ACCEPTED": "Payment Accepted!",
   "SUCCESSFULLY_ACCEPTED_PAYMENT": "You have successfully accepted the payment.",
   "VIEW_PAYMENTS": "View Payments",
@@ -1319,5 +1324,10 @@
   "SELECTED_INVOICES": "SELECTED INVOICES",
   "CHANGES_SAVED": "Changes saved Successfully",
   "CREDIT_DEBIT_NUMBER": "Credit/Debit Card Number",
-  "PROVIDER": "Provider"
+  "PROVIDER": "Provider",
+  "REFERENCES": "References",
+  "CLICK_TO_OPEN": "Click Open to view the file",
+  "OPEN": "Open",
+  "NO_APP_AVAILABLE": "No app available to open this file type.",
+  "FILE_DOWNLOAD_FAIL": "File download failed. Please try again."
 }

@@ -386,3 +386,9 @@ export enum CampaignActionsKeys {
   CUSTOMERS = 'Customers',
   REVIEW = 'Review',
 }
+
+export enum MediaReferenceType {
+  DOC = 'doc',
+  WHATSAPP = 'whatsapp',
+  IMAGE = 'image',
+}

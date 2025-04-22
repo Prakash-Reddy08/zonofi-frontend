@@ -12,7 +12,15 @@ import {
   Tooltip,
 } from '@zonofi/shared';
 import { useContext } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, Image, StyleProp, ViewStyle } from 'react-native';
+import {
+  View,
+  Text,
+  StyleSheet,
+  TouchableOpacity,
+  Image,
+  StyleProp,
+  ViewStyle,
+} from 'react-native';
 import { heightPercentageToDP as hp } from 'react-native-responsive-screen';
 import CustomSearchBar from '../custom-search-bar/custom-search-bar';
 import {
@@ -404,36 +412,38 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
     {
       id: 'filter',
       content: filter ? (
-        <View
-          style={{
-            paddingHorizontal: 5,
-          }}
-        >
-          {SiftScreenType !== 'CUSTOMER_SCREEN' ? (
-            <SmartFilter
-              listInputItemOptions={filter.listInputItemOptions}
-              stringInputItemOptions={filter.stringInputItemOptions}
-              highlight={highlight}
-              setHighlight={setHighlight}
-              salesPage={filter.sales}
-              baseColor={iconViewColor}
-              iconSize={iconSize}
-              SiftScreenType={SiftScreenType}
-            />
-          ) : (
-            <DummySmartFilter
-              listInputItemOptions={filter.listInputItemOptions}
-              stringInputItemOptions={filter.stringInputItemOptions}
-              treeInputItemOptions={filter.treeInputItemOptions}
-              highlight={highlight}
-              setHighlight={setHighlight}
-              salesPage={filter.sales}
-              baseColor={iconViewColor}
-              iconSize={iconSize}
-              SiftScreenType={SiftScreenType}
-            />
-          )}
-        </View>
+        <Tooltip title="Filter">
+          <View
+            style={{
+              paddingHorizontal: 5,
+            }}
+          >
+            {SiftScreenType !== 'CUSTOMER_SCREEN' ? (
+              <SmartFilter
+                listInputItemOptions={filter.listInputItemOptions}
+                stringInputItemOptions={filter.stringInputItemOptions}
+                highlight={highlight}
+                setHighlight={setHighlight}
+                salesPage={filter.sales}
+                baseColor={iconViewColor}
+                iconSize={iconSize}
+                SiftScreenType={SiftScreenType}
+              />
+            ) : (
+              <DummySmartFilter
+                listInputItemOptions={filter.listInputItemOptions}
+                stringInputItemOptions={filter.stringInputItemOptions}
+                treeInputItemOptions={filter.treeInputItemOptions}
+                highlight={highlight}
+                setHighlight={setHighlight}
+                salesPage={filter.sales}
+                baseColor={iconViewColor}
+                iconSize={iconSize}
+                SiftScreenType={SiftScreenType}
+              />
+            )}
+          </View>
+        </Tooltip>
       ) : null,
     },
     {
@@ -725,7 +735,6 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
         ...styles.container,
         ...{
           height: containerHeight,
-
         },
         ...StyleSheet.flatten(customHeaderStyles),
       }}

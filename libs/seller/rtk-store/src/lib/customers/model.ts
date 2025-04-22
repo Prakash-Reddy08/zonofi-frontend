@@ -839,6 +839,8 @@ export interface CustomerSearchResponse {
   creditLimitPeriod: number;
   languageCode: string;
   priceLists?: CustomerPriceList[];
+  routes: CustomerSegment[];
+  segments: CustomerSegment[];
 }
 
 export interface CustomerPriceList {

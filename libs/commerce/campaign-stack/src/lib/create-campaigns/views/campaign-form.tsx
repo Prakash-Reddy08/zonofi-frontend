@@ -468,7 +468,6 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
             </div>
           </div>
 
-          {campaignData?.productView === 'LIST' && (
             <div
               className="campaign-form-radio-btn"
               style={
@@ -501,7 +500,7 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
                 />
               </div>
             </div>
-          )}
+
         </div>
 
         {actionType === CampaignActionType.CAMPAIGN_EDIT && (

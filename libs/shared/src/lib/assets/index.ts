@@ -246,6 +246,7 @@ import AcceptTick from './svgs/acceptTick.svg';
 import Location from './svgs/location-pin.svg';
 import PhoneIcon from './svgs/phone-icon.svg';
 import UserIcon from './svgs/user-icon.svg';
+import UserBlackIcon from './svgs/user-black.svg';
 import UploadFileIcon from './svgs/upload-file.svg';
 import LeftArrow from './svgs/left-arrow.svg';
 import MinusIcon from './svgs/minus-icon.svg';
@@ -357,6 +358,7 @@ import View from './svgs/view-icon.svg';
 import CloseRed from './svgs/closeRed.svg';
 import whiteCloseIcon from './svgs/close.svg';
 import ArrowDownDark from './svgs/arrowDownBlack.svg';
+import ArrowDownBlue from './svgs/arrowDownBlue.svg';
 import CampaignDefaultTemplate from './svgs/campaign-default-template.svg';
 import ProductDefaultTemplate from './svgs/product-default-template.svg';
 import CampaignDefaultTemplateVideo from './pngs/campaign-default-template-video.png';
@@ -394,6 +396,7 @@ import CloseBlack from './svgs/closeBlack.svg';
 import BankIcon from './svgs/bank.svg';
 import BankEmptyStateImage from './pngs/bank-empty-state.png';
 import UpiEmptyStateImage from './pngs/upi-empty-state.png';
+import PendingInvoice from './pngs/pending-invoice.png';
 import DropdownOpen from './svgs/dropdownOpen.svg';
 import DropdownClose from './svgs/dropdownClose.svg';
 import BankAccount from './svgs/bankAccount.svg';
@@ -458,7 +461,15 @@ import ReminderIcon from './svgs/reminder-icon.svg';
 import FreeBadgeLottie from './lotties/free_badge_lottie.json';
 import OfferDiscountLottie from './lotties/offer_discount_lottie.json';
 import { ReactComponent as messageBotsSideBarIcon } from './svgs/message-bots.svg';
-import ProductsEmpty from './pngs/products-empty.png'
+import ProductsEmpty from './pngs/products-empty.png';
+import BuildCustomerList from './pngs/build-customer-list.png';
+import ManageCatalogue from './pngs/manage-catalogue.png';
+import PublishCampaign from './pngs/publish-campaign.png';
+import Whatsapp from './pngs/whatsapp.png';
+import StartIcon from './svgs/start-icon.svg';
+import Seen from './svgs/seen.svg';
+import Deliverd from './svgs/delivered.svg';
+import Sent from './svgs/sent.svg';
 
 export const SHARED_LOTTIES = {
   FreeBadgeLottie,
@@ -489,7 +500,12 @@ export const SHARED_PNGS = {
   InfoBlue3d,
   DiscountIconNew,
   FreeImage,
-  ProductsEmpty
+  PendingInvoice,
+  BuildCustomer: BuildCustomerList,
+  ManageCatalogue,
+  SetupWABA: Whatsapp,
+  PublishCampaign,
+  ProductsEmpty,
 };
 
 export const SHARED_SVGS = {
@@ -804,6 +820,7 @@ export const SHARED_SVGS = {
   Location,
   PhoneIcon,
   UserIcon,
+  UserBlackIcon,
   LockIcon,
   UploadFileIcon,
   MinusIcon,
@@ -867,6 +884,7 @@ export const SHARED_SVGS = {
   CaretDownIcon,
   CloseRed,
   ArrowDownDark,
+  ArrowDownBlue,
   CampaignDefaultTemplate,
   CampaignDefaultTemplateDoc,
   CampaignDefaultTemplateLocation,
@@ -920,4 +938,8 @@ export const SHARED_SVGS = {
   ParseFileIcon,
   ImageIcon,
   messageBotsSideBarIcon,
+  Seen,
+  Deliverd,
+  Sent,
+  StartIcon,
 };

@@ -14,6 +14,7 @@ interface OtherDetailsEditModalProps {
   onSave: () => void;
   details: otherDetails;
   setDetails: React.Dispatch<React.SetStateAction<otherDetails>>;
+  isSaving?: boolean;
 }
 export const OtherDetailsEditModal: React.FC<OtherDetailsEditModalProps> = ({
   isOpen,
@@ -21,6 +22,7 @@ export const OtherDetailsEditModal: React.FC<OtherDetailsEditModalProps> = ({
   onSave,
   details,
   setDetails,
+  isSaving,
 }) => {
   return (
     <Modal
@@ -31,6 +33,7 @@ export const OtherDetailsEditModal: React.FC<OtherDetailsEditModalProps> = ({
       secondaryBtnText="Cancel"
       onSecondaryClick={onClose}
       onPrimaryClick={onSave}
+      isLoading={isSaving}
     >
       <div className="other-details-2-cols">
         <ZoSelect

@@ -1,8 +1,12 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { AddressErrorMsg, FirmDetails_ } from '../FirmAddress';
 import { Modal } from './modal';
 import { ZoDatePicker, ZoInputText, ZoSelect } from '@zonofi/zo-components';
-import { getUserData, useAppSelector } from '@zonofi/seller-rtk-store';
+import {
+  getUserData,
+  useAppSelector,
+  useLazyGetAllStatesQuery,
+} from '@zonofi/seller-rtk-store';
 import './company-edit-modal.scss';
 import { SHARED_SVGS } from '@zonofi/shared';
 import { ErrorMessage } from '../ErrroMessage';
@@ -16,6 +20,8 @@ interface CompanyEditModalProps {
   isGstinDisabled?: boolean;
   onClose: () => void;
   isOpen: boolean;
+  onSave: () => void;
+  isSaving?: boolean;
 }
 export const CompanyEditModal: React.FC<CompanyEditModalProps> = ({
   addressErrorMsg,
@@ -27,9 +33,37 @@ export const CompanyEditModal: React.FC<CompanyEditModalProps> = ({
   isGstinDisabled,
   onClose,
   isOpen,
+  onSave,
+  isSaving,
 }) => {
   const user = useAppSelector(getUserData);
-
+  const [getStatesAPI, getStatesAPIResponse] = useLazyGetAllStatesQuery();
+  const [stateOptions, setStateOptions] = useState<
+    {
+      value: string;
+      label: string;
+    }[]
+  >([]);
+  useEffect(() => {
+    getStatesAPI();
+  }, []);
+  useEffect(() => {
+    if (getStatesAPIResponse?.isSuccess) {
+      const list: {
+        value: string;
+        label: string;
+      }[] = [];
+      getStatesAPIResponse?.data?.forEach((state) => {
+        if (state?.name && state?.stateCode) {
+          list.push({
+            label: state?.name,
+            value: state?.name,
+          });
+        }
+      });
+      setStateOptions(list);
+    }
+  }, [getStatesAPIResponse]);
   const isDisabled = !user?.workspaceRoles?.includes('adm');
   return (
     <Modal
@@ -38,6 +72,9 @@ export const CompanyEditModal: React.FC<CompanyEditModalProps> = ({
       onClose={onClose}
       primaryBtnText="Save"
       secondaryBtnText="Cancel"
+      onPrimaryClick={onSave}
+      onSecondaryClick={onClose}
+      isLoading={isSaving}
     >
       <div className="company-edit-wrapper">
         <div className="company-edit-inputs-2-cols">
@@ -163,11 +200,12 @@ export const CompanyEditModal: React.FC<CompanyEditModalProps> = ({
             value={null}
             disabled={true}
             onChange={(e) => {
-              const formattedDate = e ? e.format('YYYY-MM-DD') : '';
-              setFirmDetails({
-                ...firmDetails,
-                validTill: formattedDate,
-              });
+              return;
+              //   const formattedDate = e ? e.format('YYYY-MM-DD') : '';
+              //   setFirmDetails({
+              //     ...firmDetails,
+              //     validTill: formattedDate,
+              //   });
             }}
             disablePast
             dateFeildStyleProps={{ paddingRight: 28 }}
@@ -303,12 +341,7 @@ export const CompanyEditModal: React.FC<CompanyEditModalProps> = ({
                 disabled={isDisabled}
                 placeholder="Select State"
                 required={true}
-                options={[]?.map((i) => {
-                  return {
-                    value: i,
-                    label: i,
-                  };
-                })} // Assuming stateOptions is an array of options
+                options={stateOptions as any} // Assuming stateOptions is an array of options
                 singleSelect={true} // Enabling single select mode
                 showAvatar={false}
               />
