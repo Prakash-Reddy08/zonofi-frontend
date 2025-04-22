@@ -579,6 +579,7 @@ export type CustomerStackParamList = {
   AssignCfaScreen: undefined;
   AssignDivisionScreen: { data: any };
   AssignTeamMemberScreen: { inviteId: string };
+  SegementsScreen: {screen: String}
 };
 
 /**

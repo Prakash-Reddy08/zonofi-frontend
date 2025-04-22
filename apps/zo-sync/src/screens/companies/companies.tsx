@@ -3,32 +3,40 @@ import './companies.scss';
 import { ZO_SVGS } from '../../assets/svg';
 import { useCompanies } from './useCompanies';
 import { WarningModal } from '@zonofi/sync-components';
+import { useSyncData } from './sync-data-tally';
 
 export const Companies: React.FC = () => {
   const {
     loading,
-    orderLoading,
     isOnline,
-    SyncData,
-    Syncing,
-    SyncOrder,
     fetchCompaniesData,
     Refreshing,
     companiesList,
+  } = useCompanies();
+
+  const {
+    SyncData,
+    SyncOrder,
+    Syncing,
     showSyncConfirmation,
     setShowSyncConfirmation,
     confirmCompany,
     checkCompanyGUID,
     checkCompanyName,
-  } = useCompanies();
+    orderLoading,
+  } = useSyncData();
 
   return (
     <div className="companies">
       {showSyncConfirmation.open && (
         <WarningModal
-          message={'This is a different company. Would you like to proceed with the sync?'}
-          onConfirm={() => confirmCompany(checkCompanyGUID,checkCompanyName)} 
-          onCancel={() => setShowSyncConfirmation({ open: false, type: 'order' })}
+          message={
+            'This is a different company. Would you like to proceed with the sync?'
+          }
+          onConfirm={() => confirmCompany(checkCompanyGUID, checkCompanyName)}
+          onCancel={() =>
+            setShowSyncConfirmation({ open: false, type: 'order' })
+          }
         />
       )}
 
@@ -101,15 +109,6 @@ export const Companies: React.FC = () => {
                   {orderLoading ? 'Exporting...' : 'Export Orders'}
                 </button>
               </li>
-              {/* <li className="syncnow">
-                <button
-                  onClick={SyncOrder}
-                  disabled={Syncing}
-                >
-
-                  {Syncing ? 'Syncing in progress...' : 'Sync Order'}
-                </button>
-              </li> */}
 
               <span className="Refreshpipeline">|</span>
               <li className="refresh">
@@ -127,7 +126,7 @@ export const Companies: React.FC = () => {
 
       <div className="head_left">
         <p>
-          The following accounts are fetched from Tally. You can sync them to
+          The following companies are fetched from Tally. You can sync them to
           keep updated.
         </p>
       </div>

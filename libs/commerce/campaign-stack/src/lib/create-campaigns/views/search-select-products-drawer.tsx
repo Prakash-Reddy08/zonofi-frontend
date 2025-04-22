@@ -8,6 +8,7 @@ import {
   AllInclusiveTable,
   SHARED_SVGS,
   TableSkeleton,
+  Tag,
   getTagItem,
   globalStyles,
 } from '@zonofi/shared';
@@ -263,12 +264,27 @@ export const SearchSelectProductsDrawer: React.FC<
             )}
           </div>
         ),
+        status: (
+          <Tag
+            style={{
+              backgroundColor: product?.enabled
+                ? '#CCEFE0'
+                : '#F7CFC5',
+              text: product?.enabled ? '#135439' : '#631805',
+              borderColor: 'transparent',
+              borderRadius: 4,
+            }}
+            isBold={false}
+            label={product?.enabled ? 'Enabled' : 'Disabled'}
+            borderless={true}
+            letterSpacing={false}
+            variant="small"
+          />
+        ),
+        moq: product?.minOrderQty ?? '-',
+        scheme: product?.promotions?.[0]?.promotion ?? '-',
         price: product?.price ? (product?.price / 100)?.toFixed(0) : '-',
-        totalOrders: item?.totalOrders,
-        totalQty: item?.totalQuantity ?? '-',
-        totalOrderValue: item?.totalOrderValue
-          ? getFormattedAmount(item?.totalOrderValue)
-          : '-',
+
       };
     });
   };

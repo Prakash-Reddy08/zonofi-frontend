@@ -123,6 +123,7 @@ export const useSignUpNow = ({
   useEffect(() => {
     let interval: NodeJS.Timeout | null = null;
     if (timer > 0 && !resendEnabled) {
+      //@ts-ignore
       interval = setInterval(() => {
         setTimer((prev) => prev - 1);
       }, 1000);
