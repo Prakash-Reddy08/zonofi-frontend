@@ -71,16 +71,16 @@ const DraggableMenuItem = ({
           onSelectValue={(val) => {
             handleUpdateLogicalCondition(val);
           }}
-          options={Object.entries(ComparisonOperators)?.map(([key, value]) => ({
-            label: key,
+          options={Object.values(ComparisonOperators)?.map((value) => ({
+            label: value,
             value: value,
           }))}
           placeholder=""
           value={item?.comparisonOperator}
           renderValue={(selected) => {
-            const label = Object.entries(ComparisonOperators)?.find(
+            const label = Object.entries(ComparisonOperators).find(
               ([key, value]) => value === selected
-            )?.[0];
+            )?.[1];
             return (
               <span className="primary-font-regular seller-font-size-medium">
                 {label}
