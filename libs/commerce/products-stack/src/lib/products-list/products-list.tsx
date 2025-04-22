@@ -13,7 +13,7 @@ import {
   fontConfig,
   SHARED_SVGS,
   CustomSvg,
-  globalStyles
+  globalStyles,
 } from '@zonofi/shared';
 import {
   ColumnKey,
@@ -182,18 +182,15 @@ export const ProductsList: React.FC<ProductsListProps> = ({
     }
   };
 
-
   React.useEffect(() => {
-    (window as any).openProductActionToolTip =
-    () => {
+    (window as any).openProductActionToolTip = () => {
       setProductHover({
         ...productHover,
         isPopupOpen: true,
-        id : data?.[0]?.productVariantId ?? 0,
+        id: data?.[0]?.productVariantId ?? 0,
       });
-    }
-  },[])
-
+    };
+  }, []);
 
   useEffect(() => {
     if (!isSearchActive && loggedInUserType !== 'principal') {
@@ -404,6 +401,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
   ) => (
     <View style={{ flexDirection: 'row', alignItems: 'center' }}>
       <p
+        className="primary-font-semibold"
         style={{
           color:
             loggedInUserType === 'cfa'
@@ -412,6 +410,8 @@ export const ProductsList: React.FC<ProductsListProps> = ({
                 : '#808285'
               : theme.text.primary,
           fontFamily: theme.fontConfig.regular.fontFamily,
+          fontSize: '14px',
+          lineHeight: '20px',
           padding: 0,
           margin: 0,
           marginBottom: 3,
@@ -436,6 +436,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
           backgroundColor: theme.primary,
           borderRadius: 4,
         }}
+        fontSize={10}
         label={text}
         iconLeft={
           <Image
@@ -718,6 +719,8 @@ export const ProductsList: React.FC<ProductsListProps> = ({
                               : '#808285'
                             : theme.text.primary,
                         fontFamily: theme.fontConfig.regular.fontFamily,
+                        fontSize: '14px',
+                        lineHeight: '20px',
                         padding: 0,
                         margin: 0,
                         marginBottom: 3,
@@ -1118,7 +1121,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
                     </TouchableOpacity>
                   )}
                 </Hoverable>
-                <div className='product-list-scheme-view'>
+                <div className="product-list-scheme-view">
                   <Hoverable>
                     {({ hovered }) => (
                       <TouchableOpacity
@@ -1152,7 +1155,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
                               fontSize: 16,
                               color: theme.text.primary,
                               ...theme.fontConfig.regular,
-                              ...globalStyles.mL15
+                              ...globalStyles.mL15,
                             },
                           ]}
                         >
