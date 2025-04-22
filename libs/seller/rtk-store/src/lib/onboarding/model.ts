@@ -264,6 +264,16 @@ export interface PageContext {
   sort_order: string;
 }
 
+export interface PaymentStatusReq {
+  params: {
+    hostedPageId: string;
+  };
+}
+
+export interface PaymentStatusRes {
+  status: string;
+}
+
 // First, add these types to your model.ts file
 export interface QueryBizUserRequest {
   first?: number;
