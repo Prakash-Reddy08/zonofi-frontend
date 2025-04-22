@@ -1078,6 +1078,7 @@ export type PrincipalProductColumnKey =
   | 'scheme'
   // | 'margin'
   | 'taxCategory'
+  | 'marginPrice'
   | 'packSize'
   | 'action';
 

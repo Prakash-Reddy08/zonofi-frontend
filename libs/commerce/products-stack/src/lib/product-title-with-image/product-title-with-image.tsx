@@ -10,6 +10,7 @@ import {
 import { ProductVariants, SchemeTypes } from '@zonofi/seller-rtk-store';
 import { OfferTooltip } from '@zonofi/seller-design-system';
 import Popup from 'reactjs-popup';
+import _ from 'lodash';
 
 interface ProductTitleWithImageProps {
   product: ProductVariants;
@@ -93,7 +94,7 @@ export const ProductTitleWithImage: React.FC<ProductTitleWithImageProps> = ({
           ) : null}
         </div>
         <span className="product-title-with-image-name primary-font-semibold">
-          {product?.name}
+          {_.camelCase(product?.name)}
         </span>
         <span
           className="product-title-with-image-categories  primary-font-regular"
