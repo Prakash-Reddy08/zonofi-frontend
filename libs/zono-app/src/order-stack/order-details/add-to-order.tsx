@@ -18,7 +18,7 @@ import { Strings } from '../../constants';
 import { InputKeyboardType, OrderEditActionType } from '../../types';
 import { isUndefined } from 'lodash';
 import { getFormattedAmount } from '@zonofi/common';
-import { ActivityIndicator } from 'react-native';
+import { ActivityIndicator } from 'react-native-paper';
 import { SVGS } from '../../assets';
 import { ToastAndroid } from 'react-native';
 
@@ -115,7 +115,7 @@ export const AddToOrder = React.forwardRef(
         style={[
           globalStyles.alignSelfFlexEnd,
           {
-            gap: 6.5
+            gap: 6.5,
           },
         ]}
       >

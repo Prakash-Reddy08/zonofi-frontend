@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { ZoButton, ZoInputText } from '@zonofi/zo-components';
 import Button from '@mui/material/Button';
 import { SVGS } from '../assets';
@@ -8,7 +8,7 @@ import { SellerDetails } from '@zonofi/seller-rtk-store';
 
 interface ContactDetailsScreenProps {
   goBack: () => void;
-  setBusinessCategory: (val: boolean) => void;
+  setBusinessCategory: () => void;
   sellerDetails: SellerDetails;
   onUpdateValue: (key: string, value: string) => void;
 }
@@ -22,7 +22,7 @@ export const ContactDetailsScreen: React.FC<ContactDetailsScreenProps> = ({
   const [contactNameError, setContactNameError] = useState('');
   const [emailIdError, setEmailIdError] = useState('');
 
-  const validate = () => {
+  const validate = useCallback(() => {
     let isValid = true;
 
     // Contact Name: required + alphabetic only
@@ -48,22 +48,34 @@ export const ContactDetailsScreen: React.FC<ContactDetailsScreenProps> = ({
     }
 
     return isValid;
-  };
+  }, [sellerDetails]);
 
   const handleContinue = () => {
     if (validate()) {
       console.log('Continue with contact details');
-      setBusinessCategory(true);
+      setBusinessCategory();
     }
   };
-
+  useEffect(() => {
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Enter') {
+        if (validate()) {
+          console.log('Continue with contact details');
+          setBusinessCategory();
+        }
+      }
+    };
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [validate]);
   return (
     <SignUpContainer customClass="custom">
       <div className="contact-details-screen">
         <h2 className="primary-font-semibold seller-font-size-heading">
           Contact Details
         </h2>
-        <p className="primary-font-regular">Any description here...</p>
 
         <div className="contact-details-section">
           <h3 className="primary-font-semibold">Contact Details</h3>
@@ -79,7 +91,7 @@ export const ContactDetailsScreen: React.FC<ContactDetailsScreenProps> = ({
             <div className="contactInfo">
               <label>Mobile Number</label>
               <p className="primary-font-regular">
-                +91 76638 23723{' '}
+                +91 {sellerDetails?.phoneNumber}{' '}
                 <span className="icon" style={{ marginLeft: '2px' }}>
                   <img
                     src={SVGS.SuccessTick}
@@ -97,7 +109,8 @@ export const ContactDetailsScreen: React.FC<ContactDetailsScreenProps> = ({
                 title="Contact Name"
                 required={true}
                 placeholder="Placeholder"
-                name=""
+                name="contactName"
+                focusInput={true}
                 startAdornment={
                   <span className="icon">
                     <img
@@ -135,7 +148,7 @@ export const ContactDetailsScreen: React.FC<ContactDetailsScreenProps> = ({
                 title="Email Id"
                 required={true}
                 placeholder="Placeholder"
-                name=""
+                name="email"
                 startAdornment={
                   <span className="icon">
                     <img

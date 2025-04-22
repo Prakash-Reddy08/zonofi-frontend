@@ -1,14 +1,17 @@
-import React, { useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { ZoButton, ZoInputText, ZoSelect } from '@zonofi/zo-components';
 import './without-gstin.scss';
 import { SVGS } from '../assets';
 import Button from '@mui/material/Button';
 import { SignUpContainer } from '../sign-up-container/sign-up-container';
-import { SellerDetails } from '@zonofi/seller-rtk-store';
+import {
+  SellerDetails,
+  useLazyGetAllStatesQuery,
+} from '@zonofi/seller-rtk-store';
 
 interface WithoutGstinProps {
   goBack: () => void;
-  setShowContactDetails: (val: boolean) => void;
+  setShowContactDetails: () => void;
   sellerDetails: SellerDetails;
   onUpdateValue: (key: string, value: string) => void;
 }
@@ -19,13 +22,67 @@ export const WithoutGstin: React.FC<WithoutGstinProps> = ({
   sellerDetails,
   onUpdateValue,
 }) => {
+  const [states, setStates] = useState<{ label: string; value: string }[]>([]);
+  const [getStatesReq, getStatesRes] = useLazyGetAllStatesQuery();
+  const [errors, setErrors] = useState<{
+    companyName?: string;
+    pinCode?: string;
+  }>({});
+  const validateFields = useCallback(() => {
+    const newErrors: { companyName?: string; pinCode?: string } = {};
+
+    if (!sellerDetails?.companyName?.trim()) {
+      newErrors.companyName = 'Company name is required';
+    }
+
+    if (sellerDetails?.pinCode && sellerDetails.pinCode.length !== 6) {
+      newErrors.pinCode = 'Pin Code must be 6 digits';
+    }
+
+    setErrors(newErrors);
+
+    return Object.keys(newErrors).length === 0;
+  }, [sellerDetails]);
+  useEffect(() => {
+    getStatesReq();
+  }, []);
+
+  useEffect(() => {
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Enter') {
+        if (validateFields()) {
+          setShowContactDetails();
+        }
+      }
+    };
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [validateFields]);
+  useEffect(() => {
+    if (getStatesRes?.isSuccess) {
+      const list: {
+        value: string;
+        label: string;
+      }[] = [];
+      getStatesRes?.data?.forEach((state) => {
+        if (state?.name && state?.stateCode) {
+          list.push({
+            label: state?.name,
+            value: state?.name,
+          });
+        }
+      });
+      setStates(list);
+    }
+  }, [getStatesRes]);
   return (
     <SignUpContainer customClass="custom">
       <div className="without_gstin">
         <h2 className="primary-font-semibold seller-font-size-heading">
           Company Details
         </h2>
-        <p className="primary-font-regular">Any description here...</p>
         <div className="detailsSection">
           <div className="detailstop_sec">
             <h3 className="primary-font-semibold">Details</h3>
@@ -42,8 +99,20 @@ export const WithoutGstin: React.FC<WithoutGstinProps> = ({
                 onChange: (e: { target: { value: string } }) =>
                   onUpdateValue('companyName', e.target.value),
               }}
-              name={''}
+              name={'companyName'}
+              error={(errors?.companyName?.length || 0) > 0}
             />
+            {(errors?.companyName?.length || 0) > 0 && (
+              <div className="gst-err-msg primary-font-regular">
+                <img
+                  src={SVGS.ErrorIcon}
+                  width={16}
+                  height={16}
+                  className="ErrorIcon"
+                />
+                {errors?.companyName}{' '}
+              </div>
+            )}
           </div>
           <div className="detailsTrade_sec">
             <ZoInputText
@@ -66,7 +135,7 @@ export const WithoutGstin: React.FC<WithoutGstinProps> = ({
                 onChange: (e: { target: { value: string } }) =>
                   onUpdateValue('tradeName', e.target.value),
               }}
-              name={''}
+              name={'tradeName'}
             />
           </div>
           <div className="detailAddress_sec">
@@ -95,55 +164,66 @@ export const WithoutGstin: React.FC<WithoutGstinProps> = ({
                     onChange: (e: { target: { value: string } }) =>
                       onUpdateValue('address', e.target.value),
                   }}
-                  name=""
+                  name="address"
                 />
               </div>
               <div className="editaddress_bottom">
-                <ZoSelect
+                <ZoInputText
+                  name="city"
                   title="City"
+                  placeholder="City"
                   value={sellerDetails?.city}
-                  placeholder=""
-                  onSelectValue={(val: string) => onUpdateValue('city', val)}
-                  options={[
-                    { label: 'Hyderabad', value: 'Hyderabad' },
-                    { label: 'Bangalore', value: 'Bangalore' },
-                    { label: 'Mumbai', value: 'Mumbai' },
-                    { label: 'Chennai', value: 'Chennai' },
-                  ]}
+                  onBlur={() => {}}
+                  inputFieldProps={{
+                    value: sellerDetails?.city,
+                    onChange: (e: { target: { value: string } }) => {
+                      const value = e.target.value.replace(/[^a-zA-Z\s]/g, '');
+                      onUpdateValue('city', value);
+                    },
+                  }}
                 />
                 <ZoSelect
                   title="State"
                   value={sellerDetails?.state}
-                  placeholder=""
+                  placeholder="State"
                   onSelectValue={(val: string) => onUpdateValue('state', val)}
-                  options={[
-                    { label: 'Telangana', value: 'Telangana' },
-                    { label: 'Karnataka', value: 'Karnataka' },
-                    { label: 'Maharashtra', value: 'Maharashtra' },
-                    { label: 'Tamil Nadu', value: 'Tamil Nadu' },
-                  ]}
+                  options={states}
                 />
-                <ZoInputText
-                  title="Pin Code"
-                  placeholder="500081"
-                  value={sellerDetails?.pinCode}
-                  onBlur={() => {}}
-                  inputFieldProps={{
-                    value: sellerDetails?.pinCode,
-                    onChange: (e: { target: { value: string } }) => {
-                      const newValue = e.target.value;
-                      if (/^\d{0,6}$/.test(newValue)) {
-                        onUpdateValue('pinCode', newValue);
-                      }
-                    },
-                  }}
-                  endAdornment={
-                    <span className="text-gray-500">
-                      {sellerDetails?.pinCode?.length}/6{' '}
-                    </span>
-                  }
-                  name=""
-                />
+                <div className="pincode_sec">
+                  <ZoInputText
+                    title="Pin Code"
+                    placeholder="500081"
+                    value={sellerDetails?.pinCode}
+                    onBlur={() => {}}
+                    inputFieldProps={{
+                      value: sellerDetails?.pinCode,
+                      onChange: (e: { target: { value: string } }) => {
+                        const newValue = e.target.value;
+                        if (/^\d{0,6}$/.test(newValue)) {
+                          onUpdateValue('pinCode', newValue);
+                        }
+                      },
+                    }}
+                    endAdornment={
+                      <span className="text-gray-500">
+                        {sellerDetails?.pinCode?.length}/6{' '}
+                      </span>
+                    }
+                    name="pincode"
+                    error={(errors?.pinCode?.length || 0) > 0}
+                  />
+                  {(errors?.pinCode?.length || 0) > 0 && (
+                    <div className="gst-err-msg primary-font-regular">
+                      <img
+                        src={SVGS.ErrorIcon}
+                        width={16}
+                        height={16}
+                        className="ErrorIcon"
+                      />
+                      {errors?.pinCode}{' '}
+                    </div>
+                  )}
+                </div>
               </div>
             </div>
           </div>
@@ -173,7 +253,11 @@ export const WithoutGstin: React.FC<WithoutGstinProps> = ({
               </span>
             }
             // onClick={() => console.log('Continue with company details')}
-            onClick={() => setShowContactDetails(true)}
+            onClick={() => {
+              if (validateFields()) {
+                setShowContactDetails();
+              }
+            }}
             className="sign-up-now-btn"
           />
         </div>

@@ -127,6 +127,17 @@
             gap: 16px;
           }
         }
+
+        .text-button {
+          color: #34a7e8;
+          font-size: 14px;
+          text-wrap: nowrap;
+          cursor: pointer;
+
+          &:hover {
+            text-decoration: underline;
+          }
+        }
       }
 
       &-payment-buttons {
@@ -317,10 +328,12 @@
 
       &-heading {
         color: #000000;
+        font-size: 14px;
       }
 
       &-sub-heading {
         color: #454545;
+        font-size: 12px;
       }
     }
 
@@ -329,6 +342,10 @@
       flex-direction: row;
       gap: 12px;
       align-items: center;
+
+      span {
+        font-size: 14px;
+      }
 
       img {
         cursor: pointer;
@@ -485,6 +502,11 @@
       width: 257px;
       align-items: center;
       cursor: pointer;
+
+      &:hover {
+        border: 1px solid #32a7e8;
+        background-color: #d2edfd;
+      }
 
       span {
         flex: 1;

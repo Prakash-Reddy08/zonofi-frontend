@@ -1,10 +1,12 @@
-import React, { useEffect, useState } from 'react';
-import { SHARED_PNGS } from '@zonofi/shared';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { ALL_ROUTES, SHARED_PNGS } from '@zonofi/shared';
 import {
   BusinessCategory,
   CompanyDetailsScreen,
   ContactDetailsScreen,
+  LoadingScreen,
   PlanYourBusiness,
+  RegistredScreen,
   SignUpGSTDetails,
   SignUpNow,
   WithoutGstin,
@@ -13,11 +15,23 @@ import {
 import { useSignUp } from './use-sign-up';
 import './SignUp.scss';
 import {
+  ErrorVariants,
   SellerDetails,
+  authenticate,
   dispatch,
+  getRefreshToken,
+  getToken,
   logOut,
-  useLazyGetGSTDetailsQuery,
+  showToast,
+  useAppSelector,
+  useCreateSellerMutation,
+  useLazyGetUserPermissionsQuery,
+  useLazyGetWorkspaceQuery,
+  useLazyValidateGSTDetailsQuery,
+  useRegenerateTokenMutation,
 } from '@zonofi/seller-rtk-store';
+import { useNavigate } from 'react-router-dom';
+import { isEmpty } from 'lodash';
 
 export enum SignUpStep {
   OTP = 'OTP',
@@ -28,13 +42,19 @@ export enum SignUpStep {
   BUSINESS_CATEGORY = 'BUSINESS_CATEGORY',
   YOUR_INDUSTRY = 'YOUR_INDUSTRY',
   PLAN_BUSINESS = 'PLAN_BUSINESS',
+  LOADING = 'LOADING',
+  LAUNCH = 'LAUNCH',
 }
 
 export const SignUp: React.FC = () => {
+  const navigate = useNavigate();
+  const token = useAppSelector(getToken) || '';
+  const refreshToken = useAppSelector(getRefreshToken) || '';
   const {} = useSignUp();
 
-  const [step, setStep] = useState<SignUpStep>(SignUpStep.GST_DETAILS);
+  const [step, setStep] = useState<SignUpStep>(SignUpStep.OTP);
   const [sellerDetails, setSellerDetails] = useState<SellerDetails>({
+    phoneNumber: '',
     gstin: '',
     tradeName: '',
     companyName: '',
@@ -46,9 +66,34 @@ export const SignUp: React.FC = () => {
     emailId: '',
     category: undefined,
     industry: undefined,
+    gstValidTill: '',
+    planCode: '',
   });
 
-  const [validateGSTAPI, validateGSTAPIResponse] = useLazyGetGSTDetailsQuery();
+  const [registerSellerAPI, registerSellerAPIResponse] =
+    useCreateSellerMutation();
+  const [validateGSTAPI, validateGSTAPIResponse] =
+    useLazyValidateGSTDetailsQuery();
+  const [getUserPermissionsAPI, getUserPermissionsAPIResponse] =
+    useLazyGetUserPermissionsQuery();
+  const [fetchWorkspacesAPI, fetchWorkspacesAPIResponse] =
+    useLazyGetWorkspaceQuery();
+  const [regenerateTokenAPI, regenerateTokenAPIResponse] =
+    useRegenerateTokenMutation();
+
+  const isRegistering = useMemo(() => {
+    return (
+      registerSellerAPIResponse?.isLoading ||
+      regenerateTokenAPIResponse?.isLoading ||
+      getUserPermissionsAPIResponse?.isLoading ||
+      fetchWorkspacesAPIResponse?.isLoading
+    );
+  }, [
+    registerSellerAPIResponse,
+    regenerateTokenAPIResponse,
+    getUserPermissionsAPIResponse,
+    fetchWorkspacesAPIResponse,
+  ]);
 
   const onUpdateValue = (key: string, value: string) => {
     let temp = { ...sellerDetails };
@@ -56,17 +101,60 @@ export const SignUp: React.FC = () => {
     setSellerDetails({ ...temp });
   };
 
-  const validateGST = () => {
+  const validateGST = useCallback(() => {
     validateGSTAPI(sellerDetails?.gstin);
+  }, [sellerDetails?.gstin]);
+
+  const onRegister = () => {
+    registerSellerAPI({
+      ...(sellerDetails?.gstin?.length !== 0
+        ? { gstIn: sellerDetails?.gstin }
+        : {}),
+      companyName: sellerDetails?.companyName,
+      address: {
+        address1: sellerDetails?.address,
+        address2: '',
+        city: sellerDetails?.city,
+        state: sellerDetails?.state,
+        pincode: sellerDetails?.pinCode,
+      },
+      firstName: sellerDetails?.contactName,
+      companyEmail: sellerDetails?.emailId,
+      bussinessCategory: sellerDetails?.category,
+      industry: sellerDetails?.industry,
+      planCode: sellerDetails?.planCode,
+    });
   };
-
-  const onRegister = () => {};
-
+  const handleGoBackFromCompanyDetails = () => {
+    setStep(SignUpStep.GST_DETAILS);
+    setSellerDetails((prev) => {
+      return {
+        ...prev,
+        gstin: '',
+        tradeName: '',
+        companyName: '',
+        address: '',
+        city: '',
+        state: '',
+        pinCode: '',
+        gstValidTill: '',
+      };
+    });
+  };
+  const handleLaunchApp = () => {
+    if (!isEmpty(fetchWorkspacesAPIResponse.data)) {
+      dispatch(authenticate());
+      navigate(ALL_ROUTES.THREAD_BASE_ROUTE.path);
+    }
+  };
   const renderStep = () => {
     switch (step) {
       case SignUpStep.OTP:
         return (
-          <SignUpNow setIsOtpVerified={() => setStep(SignUpStep.GST_DETAILS)} />
+          <SignUpNow
+            setIsOtpVerified={() => setStep(SignUpStep.GST_DETAILS)}
+            onUpdateValue={onUpdateValue}
+          />
         );
       case SignUpStep.GST_DETAILS:
         return (
@@ -90,7 +178,7 @@ export const SignUp: React.FC = () => {
       case SignUpStep.COMPANY_DETAILS:
         return (
           <CompanyDetailsScreen
-            goBack={() => setStep(SignUpStep.GST_DETAILS)}
+            goBack={handleGoBackFromCompanyDetails}
             setShowContactDetails={() => setStep(SignUpStep.CONTACT_DETAILS)}
             sellerDetails={sellerDetails}
             onUpdateValue={onUpdateValue}
@@ -119,14 +207,30 @@ export const SignUp: React.FC = () => {
           <YourIndustry
             goBack={() => setStep(SignUpStep.BUSINESS_CATEGORY)}
             setPlanBusiness={() => setStep(SignUpStep.PLAN_BUSINESS)}
-            onRegister={onRegister}
+            onRegister={() => setStep(SignUpStep.PLAN_BUSINESS)}
             sellerDetails={sellerDetails}
             onUpdateValue={onUpdateValue}
+            isRegistering={isRegistering}
           />
         );
       case SignUpStep.PLAN_BUSINESS:
         return (
-          <PlanYourBusiness goBack={() => setStep(SignUpStep.YOUR_INDUSTRY)} />
+          <PlanYourBusiness
+            setSellerDetails={setSellerDetails}
+            onSelect={() => {
+              onRegister();
+              setStep(SignUpStep.LOADING);
+            }}
+          />
+        );
+      case SignUpStep.LOADING:
+        return <LoadingScreen />;
+      case SignUpStep.LAUNCH:
+        return (
+          <RegistredScreen
+            sellerDetails={sellerDetails}
+            handleContinue={handleLaunchApp}
+          />
         );
       default:
         return null;
@@ -138,14 +242,77 @@ export const SignUp: React.FC = () => {
   }, []);
 
   useEffect(() => {
-    if (validateGSTAPIResponse?.isSuccess) {
+    if (
+      !validateGSTAPIResponse.isFetching &&
+      validateGSTAPIResponse?.isSuccess
+    ) {
       console.log('validateGSTAPIResponse: ', validateGSTAPIResponse);
+      if (validateGSTAPIResponse?.data) {
+        setSellerDetails((prev) => {
+          return {
+            ...prev,
+            companyName: validateGSTAPIResponse?.data?.firm_name,
+            gstValidTill: validateGSTAPIResponse?.data?.valid_till,
+            gstin: validateGSTAPIResponse?.data?.gstin_number,
+            address: validateGSTAPIResponse?.data?.address?.st,
+            city: validateGSTAPIResponse?.data?.address?.dst,
+            state: validateGSTAPIResponse?.data?.address?.stcd,
+            pinCode: validateGSTAPIResponse?.data?.address?.pncd,
+            tradeName: validateGSTAPIResponse?.data?.address?.bnm,
+          };
+        });
+      }
       setStep(SignUpStep.COMPANY_DETAILS);
-    } else if (validateGSTAPIResponse?.isError) {
+    } else if (
+      !validateGSTAPIResponse.isFetching &&
+      validateGSTAPIResponse?.isError
+    ) {
       console.log('validateGSTAPIResponse: ', validateGSTAPIResponse);
-      setStep(SignUpStep.COMPANY_DETAILS);
+      //   setStep(SignUpStep.COMPANY_DETAILS);
+      dispatch(
+        showToast({
+          message: (validateGSTAPIResponse.error as any)?.data?.message,
+          type: ErrorVariants.DANGER,
+          canDisplay: true,
+          responseStatus: 'Error',
+        })
+      );
     }
   }, [validateGSTAPIResponse]);
+
+  useEffect(() => {
+    if (registerSellerAPIResponse?.isSuccess) {
+      console.log('registerSellerAPIResponse: ', registerSellerAPIResponse);
+      regenerateTokenAPI({ token, refreshToken });
+    } else if (registerSellerAPIResponse?.isError) {
+      console.log('registerSellerAPIResponse: ', registerSellerAPIResponse);
+    }
+  }, [registerSellerAPIResponse]);
+
+  useEffect(() => {
+    if (regenerateTokenAPIResponse?.isSuccess) {
+      getUserPermissionsAPI();
+    }
+  }, [regenerateTokenAPIResponse]);
+
+  useEffect(() => {
+    if (getUserPermissionsAPIResponse?.isSuccess) {
+      fetchWorkspacesAPI();
+    }
+  }, [getUserPermissionsAPIResponse]);
+
+  useEffect(() => {
+    if (
+      fetchWorkspacesAPIResponse.isSuccess &&
+      fetchWorkspacesAPIResponse.data
+    ) {
+      //   if (!isEmpty(fetchWorkspacesAPIResponse.data)) {
+      //     dispatch(authenticate());
+      //     navigate(ALL_ROUTES.THREAD_BASE_ROUTE.path);
+      //   }
+      setStep(SignUpStep.LAUNCH);
+    }
+  }, [fetchWorkspacesAPIResponse]);
 
   console.log('sellerDetails: ', sellerDetails);
 

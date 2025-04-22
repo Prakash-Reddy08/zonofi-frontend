@@ -533,3 +533,152 @@ export interface ChannelByFolder {
   channelName: string;
   customers: number;
 }
+
+export interface ListMessageBotsRequest {
+  id?: string;
+  sellerWorkspaceId: string;
+  version?: string;
+  createdAfter?: Date;
+  createdBefore?: Date;
+  updatedAfter?: Date;
+  updatedBefore?: Date;
+  name?: string;
+  folderId?: string;
+  selectedThemeTemplateId?: string;
+  publicId?: string;
+  customDomain?: string;
+  workspaceId?: string;
+  whatsAppCredentialsId?: string;
+  riskLevel?: number;
+  intent?: string;
+  isArchived?: boolean;
+  includeAdditionalSettings?: boolean;
+  isClosed?: boolean;
+  search?: string;
+  tags?: string[];
+  take?: number;
+  skip?: number;
+  orderBy?: string;
+  orderDirection?: 'asc' | 'desc';
+  includeAnalytics?: boolean;
+  timeFilter?: 'last24h' | 'last7Days' | 'last30Days' | 'last90Days';
+}
+
+export interface ListMessageBotsResponse {
+  data: ListMessageBotsData[];
+  meta: {
+    total: number;
+    skip: number;
+    take: number;
+  };
+}
+
+export interface ListMessageBotsData {
+  id: string;
+  version: string;
+  createdAt: string;
+  updatedAt: string;
+  icon: any;
+  name: string;
+  folderId: any;
+  publicId?: string;
+  workspaceId: string;
+  isArchived: boolean;
+  isClosed: boolean;
+  intent?: string;
+  isPlatForm: boolean;
+  additionalSettings: AdditionalSetting[];
+  analytics: {
+    totalSessions: number;
+    completedSessions: number;
+    completionRate: number;
+    droppedSessions: number;
+    dropRate: number;
+    timeFilter: string;
+  };
+}
+
+export interface AdditionalSetting {
+  waConfigId: string;
+  settings: Settings;
+}
+
+export interface Settings {
+  type: string;
+  menuOptions: MenuOption[];
+  welcomeMessage: WelcomeMessage;
+}
+
+export interface MenuOption {
+  id: string;
+  title: {
+    en: string;
+    hi: string;
+  };
+  description: {
+    en: string;
+    hi: string;
+  };
+}
+
+export interface WelcomeMessage {
+  en: string;
+}
+
+export interface UpdateMessageBotSettingRequest {
+  id: string;
+  params: {
+    sellerWorkspaceId: string;
+  };
+  body: {
+    settings?: {
+      whatsApp?: {
+        isEnabled?: boolean;
+        sessionExpiryTimeout?: number;
+        startCondition?: {
+          logicalOperator: string;
+          comparisons: {
+            comparisonOperator: string;
+            value: string;
+          }[];
+        };
+      };
+      general?: {
+        theme: string;
+        defaultLanguage: string;
+      };
+    };
+    additionalSettings?: {
+      waConfigId?: string;
+      type?: string;
+      settings?: {
+        welcomeMessage?: {
+          en?: string;
+          hi?: string;
+        };
+        menuOptions?: {
+          title: {
+            en?: string;
+            hi?: string;
+          };
+          description: {
+            en?: string;
+            hi?: string;
+          };
+        }[];
+      };
+    }[];
+  };
+}
+
+export interface BotSettingsOptionInfo {
+  id: string;
+  title: {
+    en: string;
+    hi: string;
+  };
+  description: {
+    en: string;
+    hi: string;
+  };
+}

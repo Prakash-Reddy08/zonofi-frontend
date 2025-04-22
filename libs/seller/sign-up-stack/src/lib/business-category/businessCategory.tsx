@@ -11,7 +11,7 @@ import {
 
 interface BusinessCategoryProps {
   goBack: () => void;
-  setYourIndustry: (val: boolean) => void;
+  setYourIndustry: () => void;
   sellerDetails: SellerDetails;
   onUpdateValue: (key: string, value: string) => void;
 }
@@ -109,7 +109,7 @@ export const BusinessCategory: React.FC<BusinessCategoryProps> = ({
                 />
               </span>
             }
-            onClick={() => setYourIndustry(true)}
+            onClick={() => setYourIndustry()}
             className="sign-up-now-btn"
           />
         </div>

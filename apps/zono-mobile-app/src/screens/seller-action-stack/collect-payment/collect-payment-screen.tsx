@@ -1,201 +1,301 @@
-import React, { FC } from 'react';
-import { ScrollView, View } from 'react-native';
+import React, { FC, useEffect, useRef, useState } from 'react';
+import { BackHandler, View, Keyboard } from 'react-native';
 import {
-  ACTUAL_WIDTH,
+  colors,
+  Divider,
   Strings,
   TopHeader,
-  colors,
+  MediaState,
+  ACTUAL_WIDTH,
   globalStyles,
-  SVGS,
-  GradientButton,
-  PaymentDocumentView,
-  ParsedDataView,
-  EditPaymentDataModal,
-  useCollectPaymentDetails,
-  CollectPaymentModal,
-  DualButtonRow,
   ScreenWrapper,
+  ZONOAPPROUTES,
+  GradientButton,
+  MediaFileState,
+  PaymentModeType,
+  PaymentDataState,
+  useUploadPayment,
+  PaymentDetailsState,
+  UploadReceiptSection,
+  usePaymentFileParser,
+  PaymentDetailsSection,
+  CollectPaymentModalRef,
+  InvoiceSelectionSection,
+  CollectPaymentModalGroup,
+  SellerActionStackNavProps,
+  useCollectPaymentCallabcks,
+  isUploadButtonDisabled,
 } from '@zonofi/zono-app';
-import { isNull } from 'lodash';
-import { SellerActionStackNavProps } from '@zonofi/zono-app';
-import Icon from 'react-native-easy-icon';
+import {
+  store,
+  dispatch,
+  ChannelDetails,
+  getCurrentChannel,
+  updateAllSelectedItem,
+} from '@zonofi/seller-rtk-store';
+import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
 
 export const CollectPaymentScreen: FC<
   SellerActionStackNavProps<'CollectPaymentScreen'>
 > = ({ navigation, route }) => {
   const {
-    fileSource = '',
-    contentType = '',
+    paymentData = {},
+    mediaData = [],
+    invoiceData = [],
+    isEditMode = false,
     paymentId = '',
-  } = route?.params ?? {};
+    customerId = '',
+  } = route?.params || {};
+
+  const channel = getCurrentChannel(store.getState()) as ChannelDetails;
+  const { channelName = '' } = channel || {};
+
+  // Refs
+  const collectPaymentModalRef = useRef<CollectPaymentModalRef>(null);
+  const scrollViewRef = useRef<KeyboardAwareScrollView>(null);
+  const isInitializedRef = useRef(false);
+
+  // State
+  const [pickerState, setPickerState] = useState({
+    datePicker: false,
+    timePicker: false,
+  });
+  const [mediaState, setMediaState] = useState<MediaState>({
+    files: [],
+    error: '',
+  });
+  const [mediaFileState, setMediaFileState] = useState<MediaFileState>({
+    selectedFile: null,
+    isParse: false,
+    isParsingLoader: false,
+    isMenuSelection: false,
+    parseId: '',
+  });
+  const [paymentDetails, setPaymentDetails] = useState<PaymentDetailsState>({});
+  const [paymentState, setPaymentState] = useState<PaymentDataState>({
+    selectedPaymentMode: null,
+    paymentType: '',
+    uploadPaymentLoader: false,
+  });
+  const [isKeyboardVisible, setKeyboardVisible] = useState(false);
+
+  useEffect(() => {
+    const keyboardDidShowListener = Keyboard.addListener(
+      'keyboardDidShow',
+      () => {
+        setKeyboardVisible(true);
+      }
+    );
+    const keyboardDidHideListener = Keyboard.addListener(
+      'keyboardDidHide',
+      () => {
+        setKeyboardVisible(false);
+      }
+    );
+
+    return () => {
+      keyboardDidShowListener.remove();
+      keyboardDidHideListener.remove();
+    };
+  }, []);
+
+  const { parsePaymentFile } = usePaymentFileParser({
+    mediaFileState,
+    setPaymentState,
+    setPaymentDetails,
+    setMediaFileState,
+  });
+
+  const { onUploadPaymentPress } = useUploadPayment({
+    mediaState,
+    paymentDetails,
+    paymentState,
+    setPaymentState,
+    isEdit: isEditMode,
+    paymentId: paymentId,
+    customer_Id: customerId,
+  });
 
   const {
-    editPaymentDataModalRef,
-    selectedPaymentMode,
-    uploadedFiles,
-    parsedData,
-    isLoading,
-    handleSave,
-    backdropPress,
-    onBackPress,
-    onSendConfirmation,
-    onSelectedPaymentMode,
-    parseImage,
-    paymentModeList,
-    setUploadedFiles,
-    channelName,
-    createPaymentTransactionLoading,
-    collectPaymentModalRef,
+    onDismissDateTime,
+    handleValueChange,
     handleUploadPic,
-    parsedSuccess,
-    onAcceptPress,
-    acceptLoader,
-    onRejectPress,
-    rejectLoader,
-  } = useCollectPaymentDetails(fileSource, contentType, paymentId);
+    onConfirmDateTime,
+    onViewImagePress,
+    onParseImagePress,
+    onConfirmImageDeletion,
+    onSelectMediaPress,
+    onMediaThreeDotPress,
+  } = useCollectPaymentCallabcks({
+    paymentDetails,
+    setPickerState,
+    setPaymentDetails,
+    setPaymentState,
+    setMediaFileState,
+    setMediaState,
+    collectPaymentModalRef,
+    mediaFileState,
+    parsePaymentFile,
+    payment_Id: paymentId,
+  });
 
-  const documentActions = paymentId
-    ? [
-        {
-          icon: <SVGS.FirmEdit />,
-          label: Strings.EDIT,
-          onPress: () => editPaymentDataModalRef.current?.present(),
-          style: [globalStyles.mT4],
-          textStyle: [globalStyles.mL2],
-          disable: isLoading,
-        },
-      ]
-    : [
-        ...(parsedSuccess
-          ? [
-              {
-                icon: <SVGS.FirmEdit />,
-                label: Strings.EDIT,
-                onPress: () => editPaymentDataModalRef.current?.present(),
-                style: [globalStyles.mT4, globalStyles.mB20],
-                textStyle: [globalStyles.mL2],
-                disable: isLoading,
-              },
-            ]
-          : []),
-        {
-          icon: (
-            <Icon
-              type={'ionicon'}
-              name={'reload'}
-              size={17}
-              color={colors['lightTheme'].brandiesBlue}
-            />
-          ),
-          label: Strings.REPHRASE_IMAGE,
-          onPress: parseImage,
-          style: [globalStyles.mL4, globalStyles.mB20],
-          textStyle: [globalStyles.mL6],
-          disable: isLoading,
-        },
-        {
-          icon: <SVGS.FirmEdit />,
-          label: Strings.UPLOAD_IMAGE,
-          onPress: () => collectPaymentModalRef?.current?.present(),
-          style: [],
-          textStyle: [globalStyles.mL2],
-          disable: isLoading,
-        },
-      ];
+  useEffect(() => {
+    if (!isEditMode) return;
+    if (isInitializedRef.current) return;
+
+    if (Object.keys(paymentData || {}).length > 0) {
+      const formattedPaymentData = {
+        ...paymentData,
+        paymentDate: paymentData.paymentDate || '',
+        paymentTime: paymentData.paymentTime || '',
+      };
+
+      setPaymentState((prev) => ({
+        ...prev,
+        selectedPaymentMode: paymentData?.paymentMode as PaymentModeType,
+      }));
+      setPaymentDetails(formattedPaymentData as PaymentDetailsState);
+    }
+    if (mediaData && mediaData.length > 0) {
+      setMediaState({
+        files: mediaData,
+        error: '',
+      });
+    }
+    if (invoiceData && invoiceData.length > 0) {
+      dispatch(updateAllSelectedItem(invoiceData));
+    }
+    isInitializedRef.current = true;
+  }, [isEditMode, paymentData, mediaData, invoiceData]);
+
+  useEffect(() => {
+    const parseFile = async () => {
+      if (mediaFileState.selectedFile && !mediaFileState.isMenuSelection) {
+        setMediaFileState((prev) => ({ ...prev, isParsingLoader: true }));
+        await parsePaymentFile();
+      }
+    };
+
+    parseFile();
+  }, [mediaFileState.selectedFile, mediaFileState.isMenuSelection]);
+
+  useEffect(() => {
+    const backHandler = BackHandler.addEventListener(
+      'hardwareBackPress',
+      onBackPress
+    );
+
+    return () => backHandler.remove();
+  }, []);
+
+  const onBackPress = () => {
+    dispatch(updateAllSelectedItem({}));
+    if (navigation.canGoBack()) {
+      navigation.goBack();
+      return true;
+    }
+    return false;
+  };
+
+  const onSelectInvoicesPress = () => {
+    navigation.navigate(ZONOAPPROUTES.PENDING_INVOICES_SCREEN, {
+      isEdit: isEditMode,
+      paymentId: paymentId,
+      customerId: customerId,
+    });
+  };
 
   return (
     <ScreenWrapper
       containerStyle={[
-        globalStyles.mB12,
+        globalStyles.justifyContentSpcbtwn,
         { backgroundColor: colors['lightTheme'].cloudedPearl },
       ]}
     >
       <TopHeader
-        headerText={
-          paymentId ? Strings.REVIEW_PAYMENT : Strings.COLLECT_PAYMENT
-        }
+        headerText={isEditMode ? 'Edit Payment' : Strings.COLLECT_PAYMENT}
         onCrossPress={onBackPress}
-        subHeaderText={`${Strings.THREADS} / ${channelName}`}
+        subHeaderText={channelName}
         subHeaderTextWidth={ACTUAL_WIDTH * 0.7}
         truncateText={false}
       />
+      <Divider style={{ backgroundColor: colors['lightTheme'].mistGray }} />
 
-      <View style={[globalStyles.flex1, globalStyles.m16]}>
-        <ScrollView
-          showsVerticalScrollIndicator={false}
-          keyboardShouldPersistTaps="handled"
-          contentContainerStyle={[globalStyles.pB80]}
-        >
-          {!paymentId && (
-            <PaymentDocumentView
-              uploadedFiles={uploadedFiles}
-              onRemoveFile={() => {
-                setUploadedFiles(null);
-                collectPaymentModalRef.current?.present();
-              }}
-            />
-          )}
-
-          <ParsedDataView
-            parsedData={parsedData}
-            docActions={documentActions}
-            loading={isLoading}
-            parsedSuccess={parsedSuccess}
-            needTopSpace={!paymentId}
+      {/* Main Content  */}
+      <KeyboardAwareScrollView
+        ref={scrollViewRef}
+        contentContainerStyle={[globalStyles.pT16, globalStyles.pH16]}
+        showsVerticalScrollIndicator={false}
+        keyboardShouldPersistTaps={'handled'}
+        enableOnAndroid={true}
+        extraScrollHeight={isKeyboardVisible ? 250 : 0}
+        enableAutomaticScroll={true}
+      >
+        {/* Upload Receipt Section */}
+        <UploadReceiptSection
+          mediaState={mediaState}
+          mediaFileState={mediaFileState}
+          collectPaymentModalRef={collectPaymentModalRef}
+          onSelectMediaPress={onSelectMediaPress}
+          onMediaThreeDotPress={onMediaThreeDotPress}
+        />
+        <View style={[globalStyles.pB100]}>
+          {/* Payment Details Section */}
+          <PaymentDetailsSection
+            isParsingLoader={mediaFileState.isParsingLoader}
+            paymentDetails={paymentDetails}
+            paymentState={paymentState}
+            showDatePicker={pickerState.datePicker}
+            showTimePicker={pickerState.timePicker}
+            onDatePress={() => {
+              setPickerState((prev) => ({
+                ...prev,
+                datePicker: true,
+              }));
+            }}
+            onTimePress={() => {
+              setPickerState((prev) => ({
+                ...prev,
+                timePicker: true,
+              }));
+            }}
+            handleValueChange={handleValueChange}
+            onDismissDateTime={onDismissDateTime}
+            onConfirmDateTime={onConfirmDateTime}
           />
-        </ScrollView>
-      </View>
-      {parsedSuccess && (
-        <View
-          style={[
-            globalStyles.pH16,
-            globalStyles.posBottom0,
-            !paymentId && globalStyles.posAbsolute,
-            !paymentId && globalStyles.posLeft16,
-            !paymentId && globalStyles.posRight16,
-          ]}
-        >
-          {paymentId ? (
-            <DualButtonRow
-              leftButtonText={Strings.REJECT}
-              leftOnPress={onRejectPress}
-              leftButtonLoader={rejectLoader}
-              rightButtonText={Strings.ACCEPT_}
-              rightOnPress={onAcceptPress}
-              rightButtonLoader={acceptLoader}
-            />
-          ) : (
-            <GradientButton
-              onPress={onSendConfirmation}
-              text={Strings.SEND_FOR_CONFIRM}
-              gradientColor={Object.values(colors.lightTheme.secondaryGradient)}
-              disabled={isLoading || isNull(uploadedFiles)}
-              isLoading={createPaymentTransactionLoading}
-            />
-          )}
-        </View>
-      )}
 
-      <CollectPaymentModal
+          <InvoiceSelectionSection onPress={onSelectInvoicesPress} />
+        </View>
+      </KeyboardAwareScrollView>
+
+      {/* Footer Button */}
+      <View
+        style={[
+          globalStyles.posAbsolute,
+          globalStyles.posBottom10,
+          globalStyles.posLeft16,
+          globalStyles.posRight16,
+        ]}
+      >
+        <GradientButton
+          onPress={onUploadPaymentPress}
+          text={isEditMode ? Strings.SAVE : Strings.UPLOAD_PAYMENT}
+          gradientColor={Object.values(colors['lightTheme'].secondaryGradient)}
+          disabled={isUploadButtonDisabled(
+            paymentDetails,
+            paymentDetails?.paymentMode as PaymentModeType
+          )}
+          isLoading={paymentState.uploadPaymentLoader}
+        />
+      </View>
+
+      {/* Modals */}
+      <CollectPaymentModalGroup
         ref={collectPaymentModalRef}
-        onClose={() => {
-          if (isNull(uploadedFiles)) {
-            navigation.goBack();
-          }
-          collectPaymentModalRef.current?.close();
-        }}
-        onUploadPic={handleUploadPic}
-      />
-      <EditPaymentDataModal
-        ref={editPaymentDataModalRef}
-        onLeftTextPress={backdropPress}
-        onBackdropPress={backdropPress}
-        paymentEditableData={parsedData}
-        paymentModeList={paymentModeList}
-        onSave={handleSave}
-        selectedPaymentMode={selectedPaymentMode}
-        //@ts-ignore
-        onSelectedPaymentMode={onSelectedPaymentMode}
+        handleUploadPic={handleUploadPic}
+        onViewImagePress={onViewImagePress}
+        onParseImagePress={onParseImagePress}
+        onConfirmDeletion={onConfirmImageDeletion}
       />
     </ScreenWrapper>
   );

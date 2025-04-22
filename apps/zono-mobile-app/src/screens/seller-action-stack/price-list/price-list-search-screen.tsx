@@ -1,9 +1,5 @@
-import {
-  ActivityIndicator,
-  FlatList,
-  RefreshControl,
-  View,
-} from 'react-native';
+import { FlatList, RefreshControl, View } from 'react-native';
+import { ActivityIndicator } from 'react-native-paper';
 import {
   ACTUAL_WIDTH,
   AnimatedSearchBar,

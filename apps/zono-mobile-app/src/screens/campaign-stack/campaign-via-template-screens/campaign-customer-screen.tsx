@@ -1,5 +1,6 @@
 import React, { useRef, useState } from 'react';
-import { ActivityIndicator, FlatList, View } from 'react-native';
+import { FlatList, View } from 'react-native';
+import { ActivityIndicator } from 'react-native-paper';
 import {
   dispatch,
   useAppSelector,

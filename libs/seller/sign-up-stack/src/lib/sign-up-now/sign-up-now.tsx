@@ -5,12 +5,17 @@ import './sign-up-now.scss';
 import { useSignUpNow } from './hooks/use-sign-up-now';
 import { isEmpty } from 'lodash';
 import OtpInput from 'react-otp-input';
+import { SHARED_SVGS } from '@zonofi/shared';
 
 interface SignUpNowProps {
   setIsOtpVerified: (val: boolean) => void;
+  onUpdateValue: (key: string, value: string) => void;
 }
 
-export const SignUpNow: React.FC<SignUpNowProps> = ({ setIsOtpVerified }) => {
+export const SignUpNow: React.FC<SignUpNowProps> = ({
+  setIsOtpVerified,
+  onUpdateValue,
+}) => {
   const {
     loginVal,
     setLoginVal,
@@ -23,7 +28,13 @@ export const SignUpNow: React.FC<SignUpNowProps> = ({ setIsOtpVerified }) => {
     showOtpInput,
     onVerifyOtp,
     verifyOtpAPIResponse,
-  } = useSignUpNow({ setIsOtpVerified });
+    timer,
+    formatTime,
+    showResendOtpButton,
+    resendEnabled,
+    errorMessage,
+    resendOTPInput,
+  } = useSignUpNow({ setIsOtpVerified, onUpdateValue });
 
   return (
     <SignUpContainer>
@@ -44,6 +55,9 @@ export const SignUpNow: React.FC<SignUpNowProps> = ({ setIsOtpVerified }) => {
             startAdornment={isEmail ? '' : '+91'}
             value={loginVal}
             onBlur={(val: string) => {}}
+            helperText="Only phone number flow is implemented for now"
+            focusInput={!showOtpInput}
+            disabled={showOtpInput}
             inputFieldProps={{
               name: 'loginVal',
               value: loginVal,
@@ -61,17 +75,24 @@ export const SignUpNow: React.FC<SignUpNowProps> = ({ setIsOtpVerified }) => {
             }}
           />
           {!showOtpInput && (
-            <ZoButton
-              onClick={onGenerateOtp}
-              isLoading={sendOtpAPIResponse?.isLoading}
-              label={'Generate OTP'}
-              className="sign-up-now-btn"
-              disabled={
-                isEmail
-                  ? isEmpty(loginVal)
-                  : isEmpty(loginVal) && loginVal?.length !== 10
-              }
-            />
+            <>
+              {errorMessage && (
+                <span className="error-message primary-font-semibold">
+                  {errorMessage}
+                </span>
+              )}
+              <ZoButton
+                onClick={onGenerateOtp}
+                isLoading={sendOtpAPIResponse?.isLoading}
+                label={'Generate OTP'}
+                className="sign-up-now-btn"
+                disabled={
+                  isEmail
+                    ? isEmpty(loginVal)
+                    : isEmpty(loginVal) && loginVal?.length !== 10
+                }
+              />
+            </>
           )}
           {showOtpInput && (
             <>
@@ -80,6 +101,8 @@ export const SignUpNow: React.FC<SignUpNowProps> = ({ setIsOtpVerified }) => {
                 value={otpToLogin}
                 onChange={setOtpToLogin}
                 numInputs={4}
+                inputType="number"
+                shouldAutoFocus={true}
                 renderInput={(props) => <input {...props} />}
                 renderSeparator={<> </>}
                 containerStyle={{
@@ -94,6 +117,31 @@ export const SignUpNow: React.FC<SignUpNowProps> = ({ setIsOtpVerified }) => {
                   fontSize: 16,
                 }}
               />
+              <div className="otp-resend-timer-wrapper">
+                {timer > 0 ? (
+                  <span className="primary-font-semibold">
+                    Resend OTP in: {formatTime(timer)}
+                  </span>
+                ) : (
+                  <span className="primary-font-semibold">
+                    Resend OTP in 0:00
+                  </span>
+                )}
+                {showResendOtpButton && (
+                  <ZoButton
+                    onClick={resendOTPInput}
+                    disabled={!resendEnabled}
+                    label={'Resend OTP'}
+                    className="resend-otp-btn"
+                    variant="secondary"
+                  />
+                )}
+              </div>
+              {errorMessage && (
+                <span className="error-message primary-font-semibold">
+                  {errorMessage}
+                </span>
+              )}
               <ZoButton
                 onClick={onVerifyOtp}
                 isLoading={verifyOtpAPIResponse?.isLoading}

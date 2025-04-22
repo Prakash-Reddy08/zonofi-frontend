@@ -142,6 +142,7 @@ export const PriceListForm: React.FC<PriceListFormProps> = ({
   useEffect(() => {
     let timer: NodeJS.Timeout;
     if (searchValue.length > 0) {
+      //@ts-ignore
       timer = setTimeout(
         () =>
           customerRequest({

@@ -1,0 +1,387 @@
+import { toast } from 'react-toastify';
+import { useEffect, useState } from 'react';
+import {
+  getSelectedErpType,
+  getSettingsPreference,
+  getUserData,
+  getWorkspace,
+  getWorkspaceId,
+  useAppSelector,
+  useErpFileUploadMutation,
+  useGetErpColumnMappingMutation,
+  useGetSalesOrdersMutation,
+} from '@zonofi/sync-store';
+
+export const useSyncNowCustom = () => {
+  const [isLoading, setIsLoading] = useState(false);
+  const workspaceId = useAppSelector(getWorkspaceId);
+  const [erpColumnMapping] = useGetErpColumnMappingMutation();
+  const [isCustomerMapped, setIsCustomerMapped] = useState(false);
+  const [isProductMapped, setIsProductMapped] = useState(false);
+  const [isLedgerMapped, setIsLedgerMapped] = useState(false);
+  const [isInvoiceMapped, setIsInvoiceMapped] = useState(false);
+  const [isPriceListMapped, setIsPriceListMapped] = useState(false);
+  const [isAllMapped, setIsAllMapped] = useState(false);
+  const config = useAppSelector(getSettingsPreference);
+  const [isSyncing, setIsSyncing] = useState(false);
+
+  const [status, setStatus] = useState('');
+  const [erpFileUploadAPI, erpFileUploadAPIResponse] =
+    useErpFileUploadMutation();
+  const [salesOrderApi] = useGetSalesOrdersMutation();
+  const selectedErpType = useAppSelector(getSelectedErpType);
+  const companyCode = useAppSelector(getWorkspace)?.code;
+  const userData = useAppSelector(getUserData);
+  const sellerWorkspaceId = userData.workspaceId;
+
+  function base64ToBlob(base64, mimeType = 'application/octet-stream') {
+    const binaryString = atob(base64);
+    const byteArray = new Uint8Array(binaryString.length);
+
+    for (let i = 0; i < binaryString.length; i++) {
+      byteArray[i] = binaryString.charCodeAt(i);
+    }
+
+    return new Blob([byteArray], { type: mimeType });
+  }
+  const handleCheckConfiguration = async (): Promise<string[]> => {
+    setIsLoading(true);
+    const masters = [
+      'CUSTOMER_MASTER',
+      'PRODUCT_MASTER',
+      'LEDGER_DETAILS',
+      'INVOICE_INBOUND',
+      'PRICE_LIST',
+    ];
+
+    try {
+      const responses = await Promise.all(
+        masters.map((master) =>
+          erpColumnMapping({
+            params: {
+              master,
+              workspaceId,
+            },
+          }).unwrap()
+        )
+      );
+
+      const notMappedMasters: string[] = [];
+
+      responses.forEach((response, index) => {
+        const master = masters[index];
+        const isMapped = response?.isMapped === true;
+
+        if (!isMapped) {
+          notMappedMasters.push(master);
+        }
+
+        switch (master) {
+          case 'CUSTOMER_MASTER':
+            setIsCustomerMapped(isMapped);
+            break;
+          case 'PRODUCT_MASTER':
+            setIsProductMapped(isMapped);
+            break;
+          case 'LEDGER_DETAILS':
+            setIsLedgerMapped(isMapped);
+            break;
+          case 'INVOICE_INBOUND':
+            setIsInvoiceMapped(isMapped);
+            break;
+          case 'PRICE_LIST':
+            setIsPriceListMapped(isMapped);
+            break;
+          default:
+            break;
+        }
+      });
+
+      const allMapped = responses.every(
+        (response) => response?.isMapped === true
+      );
+      setIsAllMapped(allMapped);
+      setIsLoading(false);
+
+      console.log('Masters not mapped:', notMappedMasters);
+      return notMappedMasters;
+    } catch (error) {
+      console.error('Error fetching column mappings:', error);
+      setIsLoading(false);
+      return [];
+    }
+  };
+
+  useEffect(() => {
+    if (erpFileUploadAPIResponse?.isSuccess) {
+      const fetchPreferences = async () => {
+        try {
+          //@ts-ignore
+          const useConfigData = await window.electron?.getPreferences();
+          console.log(
+            'erpFileUploadAPIResponse: ',
+            erpFileUploadAPIResponse?.data
+          );
+
+          //@ts-ignore
+          await window.electron.moveLocalFiles({
+            folderPath: useConfigData?.settings?.folderPath,
+          });
+
+          setIsSyncing(false);
+        } catch (err) {
+          console.error('Error moving files:', err);
+          setIsSyncing(false);
+        }
+      };
+
+      fetchPreferences();
+    }
+
+    console.log('folderpathss');
+  }, [erpFileUploadAPIResponse]);
+
+  const syncNow = async () => {
+    // @ts-ignore
+    const configData = await window.electron?.getPreferences();
+    if (
+      !configData?.settings?.isSyncCustomer &&
+      !configData?.settings?.isSyncProducts &&
+      !configData?.settings?.isSyncPriceList &&
+      !configData?.settings?.isSyncInvoices &&
+      !configData?.settings?.isSyncLedger
+    ) {
+      toast.warn(
+        'Please select atleast one master for importing the file from configurations'
+      );
+      return;
+    }
+
+    setIsSyncing(true);
+
+    try {
+      const notMappedMasters = await handleCheckConfiguration();
+      const allMasters = [
+        'CUSTOMER_MASTER',
+        'PRODUCT_MASTER',
+        'LEDGER_DETAILS',
+        'INVOICE_INBOUND',
+        'PRICE_LIST',
+      ];
+
+      const mappedMasters = allMasters.filter(
+        (master) => !notMappedMasters.includes(master)
+      );
+
+      console.log('Mapped Masters:', mappedMasters);
+
+      const masterNamesMap: Record<string, string> = {
+        CUSTOMER_MASTER: 'Customer',
+        PRODUCT_MASTER: 'Product',
+        PRICE_LIST: 'Pricelist',
+        INVOICE_INBOUND: 'Invoice',
+        LEDGER_DETAILS: 'Ledger',
+      };
+
+      const missingMasters = [
+        configData?.settings?.isSyncCustomer &&
+          !mappedMasters.includes('CUSTOMER_MASTER') &&
+          'CUSTOMER_MASTER',
+        configData?.settings?.isSyncProducts &&
+          !mappedMasters.includes('PRODUCT_MASTER') &&
+          'PRODUCT_MASTER',
+        configData?.settings?.isSyncPriceList &&
+          !mappedMasters.includes('PRICE_LIST') &&
+          'PRICE_LIST',
+        configData?.settings?.isSyncInvoices &&
+          !mappedMasters.includes('INVOICE_INBOUND') &&
+          'INVOICE_INBOUND',
+        configData?.settings?.isSyncLedger &&
+          !mappedMasters.includes('LEDGER_DETAILS') &&
+          'LEDGER_DETAILS',
+      ].filter(Boolean);
+
+      if (mappedMasters.length === 0) {
+        console.warn('No mapped masters available for sync.');
+        setIsSyncing(false);
+        return;
+      }
+
+      // @ts-ignore
+      window.electron
+        .getLocalFiles({
+          folderPath: configData?.settings?.folderPath,
+        })
+        .then(
+          (response: {
+            success: boolean;
+            message: string;
+            files: {
+              base64Content: string;
+              fileName: string;
+              fileType: string;
+            }[];
+          }) => {
+            console.log('Raw API Response:', response);
+            setStatus(response?.message);
+
+            if (missingMasters.length > 0) {
+              const formattedMissingMasters = missingMasters
+                .map((master) => masterNamesMap[master])
+                .join(', ');
+
+              toast.warn(
+                `Mapping not found for: ${formattedMissingMasters}. Please map them.`
+              );
+            }
+
+            if (
+              (response?.success !== false && response?.files?.length !== 0) ||
+              response?.files !== null
+            ) {
+              const formData = new FormData();
+
+              response?.files?.forEach((file) => {
+                const blobFile = base64ToBlob(
+                  file?.base64Content,
+                  file?.fileType
+                );
+                console.log('blobFile: ', blobFile);
+                formData.append('files', blobFile, `${file?.fileName}`);
+              });
+
+              console.log('formData: ', formData?.getAll('files'));
+
+              erpFileUploadAPI({
+                params: {
+                  syncType: 'Automatic',
+                  erpSystemCode: selectedErpType,
+                  companyCode,
+                },
+                workspaceId,
+                body: formData,
+              });
+            } else {
+              toast.warn(`Sync failed! No files found in the selected folder`);
+              setIsSyncing(false);
+            }
+          }
+        )
+        .catch((error) => {
+          console.error('Error fetching companies:', error);
+          setIsSyncing(false);
+        });
+      //   fetchData();
+    } catch (error) {
+      console.error('Error checking configuration:', error);
+      setIsSyncing(false);
+    }
+  };
+
+  const SyncOrderCustom = async (isManual?: boolean) => {
+    // @ts-ignore
+    const configDataOrder = await window.electron?.getPreferences();
+    try {
+      if (!configDataOrder?.settings?.isSalesOrder) {
+        toast.warning(
+          'Please select a sales order to export data on the settings!',
+          { position: 'top-right' }
+        );
+        return;
+      }
+
+      console.log('Starting order synchronization...');
+      const latestAuditLogDate = configDataOrder?.settings?.latestAuditLogDate;
+      const salesOrderDate = configDataOrder?.settings?.salesOrderDate;
+      const epochTime = latestAuditLogDate || salesOrderDate;
+
+      const response: any = await salesOrderApi({
+        params: {
+          sellerWorkspaceId: sellerWorkspaceId,
+          timestamp: epochTime,
+        },
+      }).unwrap();
+
+      const auditTimestamps = response.map(
+        (order: any) => Number(order?.auditLogData?.auditLogTimestamp) || 0
+      );
+
+      const latestTimestamp = Math.max(...auditTimestamps);
+      console.log('Latest Audit Log Date:', latestTimestamp);
+
+      // @ts-ignore
+      window.electron?.getPreferences()?.then((pref) => {
+        // @ts-ignore
+        window.electron.setPreferences({
+          ...pref,
+          settings: {
+            ...pref?.settings,
+            latestAuditLogDate: latestTimestamp,
+          },
+        });
+      });
+
+      console.log('Sales order data received:', response);
+
+      if (
+        Array.isArray(response) &&
+        response.length &&
+        selectedErpType === 'CUSTOM'
+      ) {
+        const formattedData = response.flatMap(
+          (order: any) =>
+            order.lines?.map((line: any) => ({
+              OrderNumber: order?.refOrderNumber || '',
+              poNumber: order?.poNumber || '',
+              OrderDate: order?.date || '',
+              Status: order?.state || '',
+              SKUCode: line?.sku || '',
+              OrderSavings: line?.discount || '',
+              GSTAmount: line?.proratedLineTax || '',
+              ProductTitle: line?.name || '',
+              Price: line?.listPrice || '',
+              OrderedQTY: line?.quantity || '',
+              OrderedAMT: line?.proratedLinePriceWithTax || '',
+              cfaName: order?.cfaCode || '',
+              CustomerName: order?.customerFirmName || '',
+              customerCode: order?.customerCode || '',
+              SKUcount: '1',
+              NetOrderValue: order?.subTotalWithTax || '',
+            })) || []
+        );
+
+        console.log('Formatted Data for Excel:', formattedData);
+
+        // @ts-ignore
+        const { success, filePath } = await window.electron.saveSalesOrdersCSV(
+          formattedData
+        );
+
+        const updatedResponse = response.map((order: any) => ({
+          ...order,
+          syncType: isManual ? 'Manual' : 'Automatic',
+          ...(isManual && { status: 'Successful' }),
+        }));
+
+        // @ts-ignore
+        await window.electron.saveSalesOrdersJson({
+          syncType: 'Custom',
+          orders: updatedResponse,
+        });
+
+        if (success) {
+          toast.success(`Excel file successfully saved at: ${filePath}`);
+        } else {
+          toast.error('Failed to save Excel file');
+          return;
+        }
+      } else {
+        toast.error('No valid orders found in the response.');
+      }
+    } catch (error) {
+      console.error('Error in SyncOrderCustom:', error);
+    }
+  };
+
+  return { syncNow, SyncOrderCustom, isLoading, isSyncing };
+};

@@ -85,6 +85,7 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
   }, []);
 
   useEffect(() => {
+    console.log('open: ', open);
     if (open) {
       setOpenDrawer(open);
     }
@@ -115,6 +116,7 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
           customerDetails={customerDetails}
           setSegmentDrawerType={setSegmentDrawerType}
           setIsCustomerDetailsDrawerOpen={setIsCustomerDetailsDrawerOpen}
+          setOpenDrawer={setOpenDrawer}
           setTab={setTab}
           closeDrawer={closeDrawer}
           // enableIcon={enableIcon}
@@ -126,7 +128,7 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
       tabOption: (focus: boolean) => (
         <DrawerTab
           focused={focus}
-          text="CFA's/Divisions"
+          text={`CFA/Divisions (${customerDetails?.cfaDetails?.length})`}
           icon={<></>}
           // icon={
           //   focus ? (
@@ -165,6 +167,7 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
       let data = response.data;
       setCustomerDetails({
         customerCode: data?.distributorCode,
+        companyName: data?.companyName,
         phoneNumber: data?.invite?.phone,
         phoneNumber2: data?.invite?.phone2,
         telephone: data?.telephone,
@@ -310,7 +313,7 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
                     },
                   ]}
                 >
-                  <span className="avatar_icon">
+                  {/* <span className="avatar_icon">
                     {customerDetails?.customerName ? (
                       <ZoAvatar
                         title={customerDetails.customerName}
@@ -324,7 +327,7 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
                         variant={AvatarSizeVariants.LARGE}
                       />
                     )}
-                  </span>
+                  </span> */}
 
                   <Text
                     style={{
@@ -336,6 +339,20 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
                   >
                     {customerDetails.customerName}
                   </Text>
+                  {customerDetails?.status === 'N' && (
+                    <span title={'WhatsApp Disabled'}>
+                      <span
+                        className="icon"
+                        style={{ display: 'flex', alignItems: 'center' }}
+                      >
+                        <img
+                          width={24}
+                          src={SHARED_SVGS.WhatsAppDisableIcon}
+                          alt={'WhatsApp Disabled'}
+                        />
+                      </span>
+                    </span>
+                  )}
                   <CustomerListStatusTag isActive={customerDetails.isActive} />
                   {/* <span className='headStatus'>
                     {customerDetails.invitationNotSent && (
@@ -358,51 +375,46 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
                       <span className="new-entry">New Entry</span>
                     )}
                   </span> */}
-                  <span title={'WhatsApp Disabled'}>
-                    <span
-                      className="icon"
-                      style={{ display: 'flex', alignItems: 'center' }}
-                    >
-                      <img
-                        width={24}
-                        src={SHARED_SVGS.WhatsAppDisableIcon}
-                        alt={'WhatsApp Disabled'}
-                      />
-                    </span>
-                  </span>
                 </View>
                 {/* <Text>{renderStatus(customerDetails.status)}</Text> */}
               </View>
-              {onClickEdit ? (
-                <img
-                  src={SHARED_SVGS.EditPencilIcon}
-                  className="customer-details-drawer-edit-icon"
-                  style={{
-                    alignSelf: 'center',
-                    height: 20,
-                    cursor: 'pointer',
-                    ...globalStyles.mL10,
-                  }}
-                  onClick={() => {
-                    setOpenDrawer(false);
-                    closeDrawer();
-                    onClickEdit && onClickEdit(selectedId, customerCode ?? '');
-                  }}
-                />
-              ) : null}
+              <div
+                style={{
+                  display: 'flex',
+                  gap: '8px',
+                }}
+              >
+                {onClickEdit ? (
+                  <img
+                    src={SHARED_SVGS.EditPencilIcon}
+                    className="customer-details-drawer-edit-icon"
+                    style={{
+                      height: 24,
+                      cursor: 'pointer',
+                    }}
+                    onClick={() => {
+                      setOpenDrawer(false);
+                      closeDrawer();
+                      onClickEdit &&
+                        onClickEdit(selectedId, customerCode ?? '');
+                    }}
+                  />
+                ) : null}
 
-              <div className="customer-details-drawer-close-icon">
-                <img
-                  src={SHARED_SVGS.CloseIconNew}
-                  onMouseLeave={handlePressOut}
-                  onClick={() => {
-                    closeDrawer();
-                    setOpenDrawer(false);
-                  }}
-                  style={{
-                    cursor: 'pointer',
-                  }}
-                />
+                <div className="customer-details-drawer-close-icon">
+                  <img
+                    src={SHARED_SVGS.CloseIconNew}
+                    onMouseLeave={handlePressOut}
+                    onClick={() => {
+                      closeDrawer();
+                      setOpenDrawer(false);
+                    }}
+                    style={{
+                      cursor: 'pointer',
+                      height: '22px',
+                    }}
+                  />
+                </div>
               </div>
             </View>
             <TabNavigator
