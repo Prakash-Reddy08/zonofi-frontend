@@ -551,9 +551,6 @@ export const CampaignMobilePreview: React.FC<MobilePreviewProps> = ({
               </div>
             </div>
           )}
-          <div className="mobile-preview-container-footer">
-            <SHARED_SVGS.TemplatePreviewBottom />
-          </div>
         </div>
       </ChatMobileLayout>
     </div>

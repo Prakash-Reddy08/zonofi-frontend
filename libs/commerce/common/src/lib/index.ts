@@ -26,3 +26,4 @@ export * from './send-payment-request';
 export * from './payment-remainder-drawer';
 export * from './invoice-message-status';
 export * from './invoice-engaged-status';
+export * from './send-invoice';

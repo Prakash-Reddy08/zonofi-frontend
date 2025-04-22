@@ -588,6 +588,7 @@ export interface ListMessageBotsData {
   intent?: string;
   isPlatForm: boolean;
   additionalSettings: AdditionalSetting[];
+  settings: MessageBotSettings;
   analytics: {
     totalSessions: number;
     completedSessions: number;
@@ -598,6 +599,19 @@ export interface ListMessageBotsData {
   };
 }
 
+export interface MessageBotSettings {
+  general: {
+    isBrandingEnabled: boolean;
+  };
+  whatsApp: {
+    isEnabled: boolean;
+    startCondition: {
+      comparisons: DefaultBotSettingsOptionInfo[];
+      logicalOperator: DefaultBotOperatorEnum;
+    };
+    sessionExpiryTimeout: number;
+  };
+}
 export interface AdditionalSetting {
   waConfigId: string;
   settings: Settings;
@@ -631,16 +645,14 @@ export interface UpdateMessageBotSettingRequest {
     sellerWorkspaceId: string;
   };
   body: {
+    name?: string;
     settings?: {
       whatsApp?: {
         isEnabled?: boolean;
         sessionExpiryTimeout?: number;
         startCondition?: {
           logicalOperator: string;
-          comparisons: {
-            comparisonOperator: string;
-            value: string;
-          }[];
+          comparisons: DefaultBotSettingsOptionInfo[];
         };
       };
       general?: {
@@ -681,4 +693,28 @@ export interface BotSettingsOptionInfo {
     en: string;
     hi: string;
   };
+}
+
+export enum ComparisonOperators {
+  'Equal to' = 'Equal',
+  'Not Equal to' = 'NotEqual',
+  'Contains' = 'Contains',
+  'Does not contain' = 'NotContains',
+  'Grater than' = 'Greater',
+  'Less than' = 'Less',
+  'Greater than or equal to' = 'GreaterOrEqual',
+  'Less than or equal to' = 'LessOrEqual',
+  'Is set' = 'Is set',
+  'Is not set' = 'Is not set',
+  'Starts with' = 'Starts with',
+  'Ends with' = 'Ends with',
+}
+export enum DefaultBotOperatorEnum {
+  AND = 'AND',
+  OR = 'OR',
+}
+export interface DefaultBotSettingsOptionInfo {
+  id: string;
+  comparisonOperator: ComparisonOperators;
+  value: string;
 }
