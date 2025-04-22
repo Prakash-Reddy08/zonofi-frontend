@@ -13,11 +13,12 @@ interface MediaReferenceContentViewProps {
   sourceFileItem: OrderSourceFiles | undefined;
   onOpenPress: () => void;
   isLoading?: boolean;
+  isFileExists?: boolean;
 }
 
 export const MediaReferenceContentView: React.FC<
   MediaReferenceContentViewProps
-> = ({ sourceFileItem, onOpenPress, isLoading }) => {
+> = ({ sourceFileItem, onOpenPress, isLoading, isFileExists }) => {
   if (!sourceFileItem?.mediaType) return null;
 
   const { mediaType, url, parsedOutput } = sourceFileItem;
@@ -83,7 +84,7 @@ export const MediaReferenceContentView: React.FC<
                   { color: colors['lightTheme'].white },
                 ]}
               >
-                {Strings.OPEN}
+                {isFileExists ? Strings.VIEW : Strings.DOWNLOAD}
               </Text>
             )}
           </TouchableOpacity>

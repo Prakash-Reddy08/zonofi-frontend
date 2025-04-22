@@ -65,7 +65,7 @@ export const MediaReferenceScreen: React.FC<
   const handleGoBack = () => navigation.goBack();
   const onItemPress = (item: OrderSourceFiles) => setSourceFileState(item);
 
-  const { downloadFile, isLoading } = useDownloadFile({
+  const { downloadFile, isFileExists, isLoading } = useDownloadFile({
     downloadFormat: String(fileExtension),
     onClose: () => {},
     onSuccess: async () => {
@@ -76,11 +76,13 @@ export const MediaReferenceScreen: React.FC<
         const mimeType = MIMEMAP[fileExtension.toLowerCase()];
 
         setTimeout(async () => {
-          await ReactNativeBlobUtil.android.actionViewIntent(
-            filePath,
-            mimeType
-          );
-        }, 100);
+          if (isFileExists) {
+            await ReactNativeBlobUtil.android.actionViewIntent(
+              filePath,
+              mimeType
+            );
+          }
+        }, 500);
       } catch (error) {
         const errorMessage =
           error instanceof Error ? error.message : String(error);
@@ -101,7 +103,9 @@ export const MediaReferenceScreen: React.FC<
   });
 
   const onOpenPress = () => {
-    const fileName = `order-source-${moment().format('DD-YYYY-MM')}`;
+    const fileName = `order-source-${fileExtension}-${moment().format(
+      'DD-YYYY-MM'
+    )}`;
     downloadFile({
       filename: fileName,
       method: 'GET',
@@ -163,6 +167,7 @@ export const MediaReferenceScreen: React.FC<
           sourceFileItem={sourceFileState}
           onOpenPress={onOpenPress}
           isLoading={isLoading}
+          isFileExists={Boolean(isFileExists)}
         />
       </View>
 
