@@ -224,7 +224,7 @@ export const MessageBotsWelcomeSetting: React.FC = () => {
                     items={selectedOptions}
                     strategy={verticalListSortingStrategy}
                   >
-                    {selectedOptions.map((item, index) => (
+                    {selectedOptions?.map((item, index) => (
                       <DraggableMenuItem
                         key={index}
                         item={item}
