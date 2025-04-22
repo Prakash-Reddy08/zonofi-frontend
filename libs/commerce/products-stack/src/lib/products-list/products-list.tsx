@@ -419,7 +419,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
         }}
         id="generic-table-cell-text"
       >
-        {name}
+        {_.camelCase(name)}
       </p>
       {!isActiveForOrder && loggedInUserType === 'cfa' && renderLock(id)}
     </View>

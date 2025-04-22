@@ -155,9 +155,10 @@ export const ProductsScreen: React.FC = () => {
         cardStyle={{
           flex: 1,
           borderRadius: 4,
-          border: '1px solid #D9D9D9',
           overflow: 'hidden',
           margin: 8,
+          borderColor: '#D9D9D9',
+          borderStyle: 'solid',
           height: '100%',
           justifyContent: 'space-between',
         }}
