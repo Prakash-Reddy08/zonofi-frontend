@@ -68,18 +68,9 @@ export const ChatMobileLayout: React.FC<ChatMobileLayoutProps> = ({
       >
         {children}
       </div>
-
-      {/* <div className="chat-mobile-layout-footer">
-        <div className="chat-mobile-layout-footer-input">
-          <img />
-          <div className="chat-mobile-layout-footer-input-message" />
-          <img />
-          <img />
-        </div>
-        <div className="chat-mobile-layout-footer-home">
-          <div className="chat-mobile-layout-footer-home-btn" />
-        </div>
-      </div> */}
+        <div className="mobile-preview-container-footer">
+            <SHARED_SVGS.TemplatePreviewBottom />
+          </div>
     </div>
   );
 };
