@@ -14,7 +14,7 @@
     flex: 1;
     flex-direction: column;
     min-width: 70%;
-    padding: 16px 40px;
+    padding: 16px 0px;
     overflow: scroll;
     margin-right: 10px;
     &-product {
@@ -90,6 +90,8 @@
     gap: 8px;
     flex: 0.5;
     height: 80vh;
+    min-width: 70%;
+    margin-right: 10px;
     overflow: scroll;
   }
 
