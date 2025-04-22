@@ -17,6 +17,7 @@ import EStyleSheet from 'react-native-extended-stylesheet';
 import {
   CFA_COMMERCE_ROUTES_VARIABLES,
   CUSTOMER_COMMERCE_APP_ROUTES,
+  SHARED_SVGS,
   TableSkeleton,
 } from '@zonofi/shared';
 import { UseTableConfigSelector } from '@zonofi/seller-utilities';
@@ -70,6 +71,7 @@ import {
   ChatActionSendPaymentRequest,
   PaymentReminderDrawer,
 } from '@zonofi/commerce-common';
+import { ZoTooltip } from '@zonofi/zo-components';
 interface searchInvoice {
   workspaceId: string;
   searchKey: string;
@@ -582,6 +584,21 @@ export const InvoicesScreen: React.FC = () => {
                 },
               }}
               extraJSXElements={[
+                <ZoTooltip title="Payment Reminder">
+                  <img
+                    src={SHARED_SVGS.ReminderIcon}
+                    alt=""
+                    onClick={() => {
+                      setOpenPaymentReminderDrawer(true);
+                    }}
+                    style={{
+                      padding: '0px 8px',
+                      width: '22px',
+                      height: '22px',
+                      cursor: 'pointer',
+                    }}
+                  />
+                </ZoTooltip>,
                 <InvoiceBulkActionsDropdown
                   setBulkInvoiceDownload={setBulkInvoiceDownload}
                   setBulkPaymentRequest={setBulkPaymentRequest}
@@ -622,8 +639,6 @@ export const InvoicesScreen: React.FC = () => {
                 bulkSendPaymentRequest={bulkSendPaymentRequest}
                 setCustomerDetails={setCustomerDetails}
                 setMultiSelection={setMultiSelection}
-                openPaymentReminderDrawer={openPaymentReminderDrawer}
-                setOpenPaymentReminderDrawer={setOpenPaymentReminderDrawer}
               />
             ) : (
               <EmptyView
@@ -642,10 +657,12 @@ export const InvoicesScreen: React.FC = () => {
                 publishToBotRes={publishToBotRes}
               />
             )}
-            <PaymentReminderDrawer
-              open={openPaymentReminderDrawer}
-              onClose={() => setOpenPaymentReminderDrawer(false)}
-            />
+            {openPaymentReminderDrawer && (
+              <PaymentReminderDrawer
+                open={openPaymentReminderDrawer}
+                onClose={() => setOpenPaymentReminderDrawer(false)}
+              />
+            )}
           </div>
           <InvoiceDownloadAction
             selectedInvoiceIds={selectedInvoiceIds}

@@ -32,6 +32,10 @@ import {
   DispatchListDetailsRes,
   DispatchNoteParsedDataRequest,
   DispatchNoteParsedDataResponse,
+  ScheduleInvoiceReminderReq,
+  ScheduleInvoiceReminderRes,
+  DeleteInvoiceReminderReq,
+  GetInvoiceRemindersReq,
 } from './model';
 import {
   addAccountDetails,
@@ -338,7 +342,7 @@ export const invoiceApi = Api.injectEndpoints({
         return {
           url: `invoiceservice/dispatch-parser`,
           method: 'POST',
-          params: {workspaceId: params.workspaceId},
+          params: { workspaceId: params.workspaceId },
           body: params.body,
         };
       },
@@ -408,6 +412,37 @@ export const invoiceApi = Api.injectEndpoints({
         };
       },
     }),
+    scheduleInvoceReminder: builder.mutation<any, ScheduleInvoiceReminderReq>({
+      query(args) {
+        const { sellerWorkspaceId } = args?.params;
+        return {
+          url: `hub/reports/api/v2/invoice-reminder/scheduler/create/${sellerWorkspaceId}`,
+          method: 'POST',
+          body: args?.body,
+          params: { sellerWorkspaceId },
+        };
+      },
+    }),
+    deleteInvoiceReminder: builder.query<any, DeleteInvoiceReminderReq>({
+      query(args) {
+        const { sellerWorkspaceId } = args.params;
+        return {
+          url: `hub/reports/api/v2/invoice-reminder/scheduler/delete/${sellerWorkspaceId}/${args.body.paymentReminderId}`,
+          method: 'DELETE',
+          params: { sellerWorkspaceId },
+        };
+      },
+    }),
+    getInvoiceReminders: builder.query<any, GetInvoiceRemindersReq>({
+      query(args) {
+        const { sellerWorkspaceId } = args.params;
+        return {
+          url: `hub/reports/api/v2/invoice-reminder/scheduler/getAll/${sellerWorkspaceId}`,
+          method: 'GET',
+          params: { sellerWorkspaceId },
+        };
+      },
+    }),
   }),
 });
 
@@ -434,5 +469,8 @@ export const {
   useCreateDispatchNoteMutation,
   useLazyGetDispatchNoteListQuery,
   useLazyGetDispatchNoteDetailsQuery,
-  useLazyGetDispatchNoteParsedDataQuery
+  useLazyGetDispatchNoteParsedDataQuery,
+  useScheduleInvoceReminderMutation,
+  useLazyGetInvoiceRemindersQuery,
+  useLazyDeleteInvoiceReminderQuery,
 } = invoiceApi;

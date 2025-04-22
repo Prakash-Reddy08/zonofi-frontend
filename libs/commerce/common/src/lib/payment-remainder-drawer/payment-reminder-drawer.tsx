@@ -5,6 +5,7 @@ import { PaymentReminders } from './payment-reminders';
 import './payment-reminder-drawer.scss';
 import { SelectPaymentReceiver } from './select-payment-receiver';
 import { ZoButton } from '@zonofi/zo-components';
+import { usePaymentReminder } from './hooks/use-payment-reminder';
 
 interface PaymentReminderDrawerProps {
   open: boolean;
@@ -15,6 +16,24 @@ export const PaymentReminderDrawer: React.FC<PaymentReminderDrawerProps> = ({
   open,
   onClose,
 }) => {
+  const {
+    scheduleReminder,
+    deleteReminder,
+    data,
+    reminderDueOptions,
+    paymentReminderItems,
+    setPaymentReminderItems,
+    deletePopupIndex,
+    setDeletePopupIndex,
+    handleAddNewReminder,
+    handleDeleteReminder,
+    onDeleteReminderClick,
+    handleCancelClick,
+    createPaymentReminder,
+    isPaymentReminderFetching,
+  } = usePaymentReminder({
+    onClose,
+  });
   return (
     <Drawer
       open={open}
@@ -46,18 +65,31 @@ export const PaymentReminderDrawer: React.FC<PaymentReminderDrawerProps> = ({
           </div>
         </div>
         <div className="payment-reminder-drawer-body">
-          <PaymentReminders />
-          <SelectPaymentReceiver />
+          <PaymentReminders
+            scheduleReminder={scheduleReminder}
+            deleteReminder={deleteReminder}
+            deletePopupIndex={deletePopupIndex}
+            handleAddNewReminder={handleAddNewReminder}
+            handleCancelClick={handleCancelClick}
+            handleDeleteReminder={handleDeleteReminder}
+            onDeleteReminderClick={onDeleteReminderClick}
+            paymentReminderItems={paymentReminderItems}
+            reminderDueOptions={reminderDueOptions}
+            setDeletePopupIndex={setDeletePopupIndex}
+            setPaymentReminderItems={setPaymentReminderItems}
+            isPaymentReminderFetching={isPaymentReminderFetching}
+          />
+          {/* <SelectPaymentReceiver /> */}
         </div>
         <div className="payment-reminder-drawer-footer">
           <ZoButton
-            onClick={() => {}}
+            onClick={onClose}
             label={'Cancel'}
             startIcon={<img src={SHARED_SVGS.CloseRed} />}
             className="payment-reminder-drawer-footer-cancel"
           />
           <ZoButton
-            onClick={() => {}}
+            onClick={createPaymentReminder}
             label={'Save'}
             startIcon={<img src={SHARED_SVGS.CheckWhiteIcon} />}
             className="payment-reminder-drawer-footer-save"

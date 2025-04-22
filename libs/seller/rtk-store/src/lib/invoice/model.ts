@@ -707,7 +707,6 @@ export interface DispatchNoteParsedDataRequest {
   body: any;
 }
 
-
 export interface InvoiceParsedDataResponse {
   invoiceNumber?: string;
   invoiceDate?: string;
@@ -942,6 +941,37 @@ export interface DispatchListDetailsRes {
   statusCode: number;
   responseStatus: string;
   invoice?: Invoice;
+}
+
+export interface ScheduleInvoiceReminderReq {
+  params: {
+    sellerWorkspaceId: string;
+  };
+  body: {
+    id: string;
+    scheduledTime: string;
+    triggerDays: number;
+    triggerCondition: string;
+    customerSegmentChannelId: string;
+  };
+}
+
+export interface ScheduleInvoiceReminderRes {}
+
+export interface DeleteInvoiceReminderReq {
+  params: {
+    sellerWorkspaceId: string;
+  };
+  body: { workspaceId: string; paymentReminderId: string };
+}
+
+export interface GetInvoiceRemindersReq {
+  params: {
+    sellerWorkspaceId: string;
+  };
+  body: {
+    workspaceId: string;
+  };
 }
 
 export type Docs = Partial<Record<DispatchNoteEnum, string>>;
