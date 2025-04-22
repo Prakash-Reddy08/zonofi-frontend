@@ -6,6 +6,7 @@ import './payment-reminder-drawer.scss';
 import { SelectPaymentReceiver } from './select-payment-receiver';
 import { ZoButton } from '@zonofi/zo-components';
 import { usePaymentReminder } from './hooks/use-payment-reminder';
+import { Toast } from '@zonofi/seller-design-system';
 
 interface PaymentReminderDrawerProps {
   open: boolean;
@@ -17,6 +18,8 @@ export const PaymentReminderDrawer: React.FC<PaymentReminderDrawerProps> = ({
   onClose,
 }) => {
   const {
+    toastMsg,
+    setToastMsg,
     reminderDueOptions,
     paymentReminderItems,
     setPaymentReminderItems,
@@ -28,6 +31,7 @@ export const PaymentReminderDrawer: React.FC<PaymentReminderDrawerProps> = ({
     handleCancelClick,
     createPaymentReminder,
     isPaymentReminderFetching,
+    isPaymentReminderUploading,
   } = usePaymentReminder({
     onClose,
   });
@@ -88,9 +92,18 @@ export const PaymentReminderDrawer: React.FC<PaymentReminderDrawerProps> = ({
             label={'Save'}
             startIcon={<img src={SHARED_SVGS.CheckWhiteIcon} />}
             className="payment-reminder-drawer-footer-save"
+            isLoading={isPaymentReminderUploading}
           />
         </div>
       </div>
+      <Toast
+        open={toastMsg.toast}
+        setToast={() =>
+          setToastMsg({ ...toastMsg, title: '', msg: '', toast: false })
+        }
+        title={toastMsg.title}
+        description={toastMsg.msg}
+      />
     </Drawer>
   );
 };

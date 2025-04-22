@@ -70,6 +70,7 @@ export const usePaymentReminder = ({ onClose }: { onClose: () => void }) => {
   };
 
   const createPaymentReminder = () => {
+    console.log('createpaymentreminder called');
     paymentReminderItems?.map((item) => {
       schedulePaymentReminderReq({
         body: {
@@ -114,7 +115,7 @@ export const usePaymentReminder = ({ onClose }: { onClose: () => void }) => {
   useEffect(() => {
     if (schedulePaymentReminderRes?.isSuccess) {
       onClose();
-    } else {
+    } else if (schedulePaymentReminderRes?.isError) {
       setToastMsg({
         toast: true,
         msg: 'Error adding payment reminder',
@@ -127,7 +128,7 @@ export const usePaymentReminder = ({ onClose }: { onClose: () => void }) => {
   useEffect(() => {
     if (deletePaymentReminderRes?.isSuccess) {
       onClose();
-    } else {
+    } else if (deletePaymentReminderRes?.isSuccess) {
       setToastMsg({
         toast: true,
         msg: 'Error deleting payment reminder',
@@ -178,5 +179,6 @@ export const usePaymentReminder = ({ onClose }: { onClose: () => void }) => {
     handleCancelClick,
     createPaymentReminder,
     isPaymentReminderFetching: getPaymentRemindersRes?.isFetching,
+    isPaymentReminderUploading: schedulePaymentReminderRes?.isLoading,
   };
 };
