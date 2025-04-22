@@ -14,8 +14,6 @@ export const PaymentLoader: React.FC = () => {
   const [paymentStatusReq, paymentStatusRes] = useLazyGetPaymentStatusQuery();
 
   useEffect(() => {
-    if (!hostedPageId) return;
-
     const pollApi = async () => {
       try {
         paymentStatusReq({
