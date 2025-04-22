@@ -1,0 +1,14 @@
+.invoice-engaged-status {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+
+  img {
+    width: 16px;
+    height: 16px;
+  }
+
+  &-text {
+    color: #8c8c8c;
+  }
+}

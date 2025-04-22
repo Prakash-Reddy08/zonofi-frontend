@@ -63,6 +63,7 @@ export const PaymentDetailsScreen: React.FC<
       paymentType,
       paymentId: route.params?.id,
       collectPaymentModalRef,
+      customer_Id: paymentDetailsResponse?.data?.inviteId,
     });
 
   const { ProcessedPaymentDataMapping } = usePaymentDetailsData();

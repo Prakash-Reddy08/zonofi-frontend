@@ -342,8 +342,8 @@ export const InvoicesScreen: React.FC = () => {
     if (bulkInvoiceDownload || bulkSendPaymentRequest) {
       const modifiedConfig: Record<any, ColumnConfig> = {
         ...invoiceConfig,
-        invoiceNumber: {
-          ...invoiceConfig.invoiceNumber,
+        invoiceNumberDate: {
+          ...invoiceConfig.invoiceNumberDate,
           isCheckboxField: true,
         },
       };
