@@ -12,6 +12,8 @@ import {
   CreateSellerRequest,
   GSTDetailsResponse,
   BusinessPlanDetailsResponse,
+  PaymentStatusReq,
+  PaymentStatusRes,
 } from './model';
 
 export const onboardingApi = Api.injectEndpoints({
@@ -88,6 +90,16 @@ export const onboardingApi = Api.injectEndpoints({
         };
       },
     }),
+    getPaymentStatus: builder.query<PaymentStatusRes, PaymentStatusReq>({
+      query(args) {
+        const { hostedPageId } = args.params;
+        return {
+          url: '/rewards-vault/api/billing/payment/status',
+          method: 'GET',
+          params: { hostedPageId },
+        };
+      },
+    }),
   }),
 });
 
@@ -100,4 +112,5 @@ export const {
   useLazyGetShareInviteQuery,
   useCreateSellerMutation,
   useLazyGetBusinessPlanDetailsQuery,
+  useLazyGetPaymentStatusQuery,
 } = onboardingApi;

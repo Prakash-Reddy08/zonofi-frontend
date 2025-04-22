@@ -16,6 +16,7 @@ import {
   PrincipalInviteScreen,
   SignUp,
   SignUpOnboard,
+  PaymentLoader,
 } from '../../../screens';
 
 const onboardingRoutes = [
@@ -97,7 +98,7 @@ const onboardingRoutes = [
   },
   {
     value: '/sign-up/onboard',
-    element: SignUpOnboard,
+    element: PaymentLoader,
     permissions: [],
   },
 ];

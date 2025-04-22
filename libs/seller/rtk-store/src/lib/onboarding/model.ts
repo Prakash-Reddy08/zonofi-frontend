@@ -263,3 +263,13 @@ export interface PageContext {
   sort_column: string;
   sort_order: string;
 }
+
+export interface PaymentStatusReq {
+  params: {
+    hostedPageId: string;
+  };
+}
+
+export interface PaymentStatusRes {
+  status: string;
+}
