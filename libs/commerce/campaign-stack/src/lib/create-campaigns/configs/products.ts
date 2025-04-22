@@ -14,6 +14,9 @@ export const productList: Record<any, ColumnConfig> = {
     name: 'Scheme',
     isComponent: true
   },
+  moq: {
+    name: 'MOQ',
+  },
   price: {
     name: 'Price',
   },
