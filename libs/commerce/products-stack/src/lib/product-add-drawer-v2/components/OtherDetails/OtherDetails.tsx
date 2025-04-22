@@ -280,8 +280,8 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
             <h2>Other details</h2>
             <div className="breadcrumb">
               <button className="back-button-addNewProduct" onClick={onBack}>
-                {isEdit?'Edit product':'Add new product'}
-               
+                {isEdit ? 'Edit product' : 'Add new product'}
+
               </button>{' '}
               / Product list
             </div>
@@ -552,7 +552,7 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
                               }
                             />
                           }
-                          onDelete={() => {}} // Empty handler to show delete icon
+                          onDelete={() => { }} // Empty handler to show delete icon
                           style={{ margin: '2px' }}
                         />
                       ))}
@@ -777,14 +777,14 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
                     handleInputChange('taxCategory', value)
                   }
                   required={false} // Set `true` if the field is required
-                  // endAdornment={<CustomDropdownIcon />} // Optional: if you want a custom dropdown icon
-                  // customInputStyle={{
-                  //   color: formData.taxCategory ? '#000' : 'rgba(0, 0, 0, 0.38)', // Black for selected value, gray for placeholder
-                  //   fontSize: '14px',
-                  //   paddingTop: '10px',
-                  //   paddingBottom: '10px',
-                  //   fontFamily: 'Segoe UI',
-                  // }}
+                // endAdornment={<CustomDropdownIcon />} // Optional: if you want a custom dropdown icon
+                // customInputStyle={{
+                //   color: formData.taxCategory ? '#000' : 'rgba(0, 0, 0, 0.38)', // Black for selected value, gray for placeholder
+                //   fontSize: '14px',
+                //   paddingTop: '10px',
+                //   paddingBottom: '10px',
+                //   fontFamily: 'Segoe UI',
+                // }}
                 />
               </FormControl>
             </div>
@@ -1381,6 +1381,7 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
           display: 'flex',
           justifyContent: 'space-around',
           zIndex: 100,
+          backgroundColor: '#132c45'
         }}
       >
         {/* <button
@@ -1400,7 +1401,7 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
           variant="secondaryDanger"
           size="medium"
           shape="squared"
-          startIcon={<SHARED_SVGS.CloseCross width={12} height={12} />}
+          startIcon={<SHARED_SVGS.CloseRedIcon width={12} height={12} />}
           // endIcon={<ArrowForwardIcon />}
           onClick={onClose}
         />

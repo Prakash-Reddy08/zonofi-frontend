@@ -3,15 +3,18 @@ import {
   CustomPopUp,
   Environment,
   LinearGradientCard,
+  SHARED_SVGS,
   TableSkeleton,
   ThemeContext,
   colors,
   fontConfig,
+  globalStyles,
   highlight,
 } from '@zonofi/shared';
 import React, { useState, useEffect, useContext } from 'react';
 import _ from 'lodash';
 import { EmptyView, SVGS, ToastType } from '@zonofi/commerce-design-system';
+import AddCircleOutlineIcon from '@mui/icons-material/AddCircleOutline';
 import {
   dispatch,
   getAppliedFilters,
@@ -447,41 +450,29 @@ export const CategoryScreen: React.FC<CategoryProps> = ({
               style={[
                 styles.buttonStyle,
                 {
-                  width: 140,
+                  width: 160,
                   backgroundColor: hovered || popup ? '#e8f4fb' : 'transparent',
                   borderColor: hovered || popup ? '#78c4ef' : 'transparent',
                 },
               ]}
             >
-              <View
-                style={{
-                  backgroundColor: '#33A7E8',
-                  borderRadius: 15,
-                  flexDirection: 'row',
-                  justifyContent: 'center',
-                  alignItems: 'flex-end',
-                  marginRight: 4,
-                  paddingBottom: 0.3,
-                  height: 18,
-                  width: 18,
-                }}
-              >
-                <span style={{ color: '#fff' }}>+</span>
-              </View>
+              <AddCircleOutlineIcon sx={{height: 20, width: 20, color: '#32A7E8'}} />
               <Text
                 style={{
                   color: '#33A7E8',
-                  fontFamily: theme.fontConfig.medium.fontFamily,
-                  fontSize: 16,
-                  marginBottom: 3,
+                  ...theme.fontConfig.semiBold,
+                  ...globalStyles.font16,
+                  ...globalStyles.mB3,
+                  ...globalStyles.mL4,
+                  ...globalStyles.mR4
                 }}
               >
                 Add Category
               </Text>
+             <img  src={SHARED_SVGS.ArrowDownBlue}  alt="" />
             </View>
           }
           iconStyles={{
-            padding: 10,
             marginHorizontal: 2,
             marginVertical: 4,
             fontFamily: theme.fontConfig.bold.fontFamily,
@@ -619,9 +610,9 @@ export const CategoryScreen: React.FC<CategoryProps> = ({
   const renderTotalCount = () => (
     <Text
       style={{
-        fontFamily: theme.fontConfig.semiBold.fontFamily,
+        ...theme.fontConfig.regular,
         fontSize: 16,
-        color: theme.text.primary,
+        ...globalStyles.mR8
       }}
     >{`(${categoriesResponse?.data?.categoriesCount ?? 0}) Categories`}</Text>
   );
@@ -649,7 +640,7 @@ export const CategoryScreen: React.FC<CategoryProps> = ({
         height: '100%',
       }}
     >
-      <View style={{ paddingVertical: 8, paddingRight: 12 }}>
+      <View>
         <CustomHeader
           left={['heading', 'newTabs']}
           right={
@@ -674,6 +665,8 @@ export const CategoryScreen: React.FC<CategoryProps> = ({
             selectedTab: selectedTab,
             tabContent: tabs,
           }}
+          subHeading={{text: ''}}
+
           search={{
             handleKeyEnter: handleKeyEnter,
             renderSearchCard: renderSearchCard,
@@ -682,6 +675,7 @@ export const CategoryScreen: React.FC<CategoryProps> = ({
             placeholderText: 'Search by Category Name, Category Code ....',
             isLoading: false,
           }}
+          customHeight={50}
           iconViewColor={theme.table.linearGradient.primary}
           textJsxElement={renderTotalCount()}
           extraJSXElements={

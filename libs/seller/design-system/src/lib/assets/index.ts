@@ -139,8 +139,11 @@ import Neutral from './svgs/Neutral.svg';
 import DefaultCheck from './svgs/DefaultCheck.svg';
 import Checked from './svgs/Checked.svg';
 import Calender from './svgs/Calender.svg';
+import CalenderNew from './svgs/calendarNewIcon.svg';
 import { ReactComponent as FilterNew } from './svgs/FilterNew.svg';
+import { ReactComponent as FilterNewIcon } from './svgs/filterNewIcon.svg';
 import SearchNew from './svgs/SearchNew.svg';
+import SearchNewIcon from './svgs/searchNewIcon.svg';
 import DownloadNew from './svgs/DownloadNew.svg';
 import CloseIcon from './svgs/closeIcon.svg';
 import { ReactComponent as CloseCross } from './svgs/close.svg';
@@ -184,6 +187,8 @@ import NotificationZoeyIcon from './svgs/notificationZoeyIcon.svg';
 import NotificationThreadIcon from './svgs/notificationThreadIcon.svg';
 import NotificationWAppSyncedIcon from './svgs/notificationWAppSyncedIcon.svg';
 import { ReactComponent as DownloadFile } from './svgs/downloadFile.svg';
+import { ReactComponent as RewindIcon } from './svgs/RewindIcon.svg';
+import { ReactComponent as DownloadHistoryIcon } from './svgs/DownloadHistoryIcon.svg';
 import AcceptTick from './svgs/accept-tick.svg';
 import UploadBlue from './svgs/upload-blue.svg';
 import SettingsBlue from './svgs/settings-blue.svg';
@@ -386,8 +391,11 @@ export const Z_SVGS = {
   DefaultCheck: DefaultCheck,
   Checked: Checked,
   Calender: Calender,
+  CalenderNew: CalenderNew,
   FilterNew: FilterNew,
+  FilterNewIcon: FilterNewIcon,
   SearchNew: SearchNew,
+  SearchNewIcon: SearchNewIcon,
   DownloadNew: DownloadNew,
   InfoIcon: InfoIcon,
   CloseIcon: CloseIcon,
@@ -424,6 +432,8 @@ export const Z_SVGS = {
   NotificationZoeyIcon,
   NotificationWAppSyncedIcon,
   DownloadFile,
+  RewindIcon,
+  DownloadHistoryIcon,
   AcceptTick,
   UploadBlue,
   SettingsBlue,
