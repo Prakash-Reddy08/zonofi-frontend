@@ -91,6 +91,7 @@ export const MediaReferenceItem: React.FC<MediaReferenceItemProps> = ({
       activeOpacity={0.7}
       onPress={onPress}
       style={[globalStyles.alCentJcCenter]}
+      hitSlop={globalStyles.hitSlopStyle}
     >
       {renderMediaContent()}
     </TouchableOpacity>

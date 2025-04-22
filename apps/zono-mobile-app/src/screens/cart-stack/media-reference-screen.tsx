@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { ScrollView, TouchableOpacity, View } from 'react-native';
 import {
   CartStackNavProps,
@@ -10,16 +10,30 @@ import {
   MediaReferenceItem,
   Strings,
   MediaReferenceContentView,
+  useDownloadFile,
+  getFileNameFromUrl,
+  Toast,
 } from '@zonofi/zono-app';
 import {
   ChannelDetails,
+  ErrorVariants,
   OrderSourceFiles,
+  dispatch,
   getCurrentChannel,
   getDefaultOrderSourceFiles,
+  showToast,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { camelCase, isEmpty, startCase } from 'lodash';
+import moment from 'moment';
+import ReactNativeBlobUtil from 'react-native-blob-util';
+
+const MIMEMAP: Record<string, string> = {
+  csv: 'text/csv',
+  pdf: 'application/pdf',
+  xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+};
 
 export const MediaReferenceScreen: React.FC<
   CartStackNavProps<'MediaReferenceScreen'>
@@ -40,8 +54,56 @@ export const MediaReferenceScreen: React.FC<
     }
   }, [data, defaultOrderSourceFiles]);
 
+  const fileExtension = useMemo(() => {
+    if (sourceFileState?.url) {
+      const url = sourceFileState.url;
+      const match = url.match(/\.([a-zA-Z0-9]+)(?=\?|$)/);
+      return match?.[1];
+    }
+  }, [sourceFileState]);
+
   const handleGoBack = () => navigation.goBack();
   const onItemPress = (item: OrderSourceFiles) => setSourceFileState(item);
+
+  const { downloadFile, isLoading } = useDownloadFile({
+    downloadFormat: String(fileExtension),
+    onClose: () => {},
+    onSuccess: async () => {
+      if (!sourceFileState?.url || !fileExtension) return;
+      try {
+        const fileName = getFileNameFromUrl(sourceFileState.url);
+        const filePath = `${ReactNativeBlobUtil.fs.dirs.DownloadDir}/${fileName}.${fileExtension}`;
+        const mimeType = MIMEMAP[fileExtension.toLowerCase()];
+
+        await ReactNativeBlobUtil.android.actionViewIntent(filePath, mimeType);
+      } catch (error) {
+        const errorMessage =
+          error instanceof Error ? error.message : String(error);
+        dispatch(
+          showToast({
+            message:
+              errorMessage ===
+              `No app installed for ${MIMEMAP[fileExtension.toLowerCase()]}`
+                ? Strings.NO_APP_AVAILABLE
+                : Strings.FILE_DOWNLOAD_FAIL,
+            type: ErrorVariants.DANGER,
+            canDisplay: true,
+            responseStatus: 'Error',
+          })
+        );
+      }
+    },
+  });
+
+  const onOpenPress = () => {
+    const fileName = `order-source-${moment().format('DD-YYYY-MM')}`;
+    downloadFile({
+      filename: fileName,
+      method: 'GET',
+      url: String(sourceFileState?.url),
+      body: null,
+    });
+  };
 
   return (
     <ScreenWrapper
@@ -89,9 +151,14 @@ export const MediaReferenceScreen: React.FC<
           </Text>
         </View>
       </View>
+      <Toast position={globalStyles.posTop60} />
 
       <View style={[globalStyles.flex1]}>
-        <MediaReferenceContentView sourceFileItem={sourceFileState}/>
+        <MediaReferenceContentView
+          sourceFileItem={sourceFileState}
+          onOpenPress={onOpenPress}
+          isLoading={isLoading}
+        />
       </View>
 
       <View

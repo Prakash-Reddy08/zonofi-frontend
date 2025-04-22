@@ -196,6 +196,7 @@ export const CartScreen: React.FC<CartStackNavProps<'CartScreen'>> = ({
           contentContainerStyle={{
             paddingHorizontal: 16,
             paddingBottom: 16,
+            paddingTop: orderSourceFiles.length > 0 ? 0 : 16,
           }}
           estimatedItemSize={130}
           ListEmptyComponent={() => (

@@ -1339,6 +1339,9 @@ export const globalStyles = StyleSheet.create({
   posTop50: {
     top: 50,
   },
+  posTop60: {
+    top: 60,
+  },
   posLeft0: {
     left: 0,
   },

@@ -6,28 +6,21 @@ import { ACTUAL_HEIGHT, ACTUAL_WIDTH, Strings } from '../constants';
 import { SVGS } from '../assets';
 import { Text } from '../common';
 import { MediaReferenceType } from '../types';
-
-const getFileNameFromUrl = (url: string) => {
-  if (!url) return '';
-  const parts = url.split('/');
-  const lastPart = parts[parts.length - 1];
-  return lastPart.split('?')[0];
-};
+import { ActivityIndicator } from 'react-native-paper';
+import { getFileNameFromUrl } from '../helpers';
 
 interface MediaReferenceContentViewProps {
   sourceFileItem: OrderSourceFiles | undefined;
+  onOpenPress: () => void;
+  isLoading?: boolean;
 }
 
 export const MediaReferenceContentView: React.FC<
   MediaReferenceContentViewProps
-> = ({ sourceFileItem }) => {
+> = ({ sourceFileItem, onOpenPress, isLoading }) => {
   if (!sourceFileItem?.mediaType) return null;
 
   const { mediaType, url, parsedOutput } = sourceFileItem;
-
-  const onOpenPress = () => {
-    console.log('onOpenPress=-=-=-=-=-=-<>>>', sourceFileItem);
-  };
 
   switch (mediaType) {
     case MediaReferenceType.IMAGE:
@@ -72,22 +65,29 @@ export const MediaReferenceContentView: React.FC<
           <TouchableOpacity
             activeOpacity={0.7}
             style={[
-              globalStyles.pV12,
-              globalStyles.pH12,
+              isLoading ? globalStyles.pV10 : globalStyles.pV12,
+              isLoading ? globalStyles.pH18 : globalStyles.pH12,
               globalStyles.borderRd4,
               globalStyles.mT20,
               { backgroundColor: colors['lightTheme'].black },
             ]}
             onPress={() => onOpenPress?.()}
           >
-            <Text
-              style={[
-                globalStyles.ttHovesDemiBold14,
-                { color: colors['lightTheme'].white },
-              ]}
-            >
-              {Strings.OPEN}
-            </Text>
+            {isLoading ? (
+              <ActivityIndicator
+                size={'small'}
+                color={colors['lightTheme'].white}
+              />
+            ) : (
+              <Text
+                style={[
+                  globalStyles.ttHovesDemiBold14,
+                  { color: colors['lightTheme'].white },
+                ]}
+              >
+                {Strings.OPEN}
+              </Text>
+            )}
           </TouchableOpacity>
         </View>
       );
