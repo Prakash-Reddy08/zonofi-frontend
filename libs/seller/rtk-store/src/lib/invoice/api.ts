@@ -36,6 +36,7 @@ import {
   ScheduleInvoiceReminderRes,
   DeleteInvoiceReminderReq,
   GetInvoiceRemindersReq,
+  DeleteInvoiceReminderRes,
 } from './model';
 import {
   addAccountDetails,
@@ -412,7 +413,10 @@ export const invoiceApi = Api.injectEndpoints({
         };
       },
     }),
-    scheduleInvoceReminder: builder.mutation<any, ScheduleInvoiceReminderReq>({
+    scheduleInvoceReminder: builder.mutation<
+      ScheduleInvoiceReminderRes,
+      ScheduleInvoiceReminderReq
+    >({
       query(args) {
         const { sellerWorkspaceId } = args?.params;
         return {
@@ -423,7 +427,10 @@ export const invoiceApi = Api.injectEndpoints({
         };
       },
     }),
-    deleteInvoiceReminder: builder.query<any, DeleteInvoiceReminderReq>({
+    deleteInvoiceReminder: builder.query<
+      DeleteInvoiceReminderRes,
+      DeleteInvoiceReminderReq
+    >({
       query(args) {
         const { sellerWorkspaceId } = args.params;
         return {

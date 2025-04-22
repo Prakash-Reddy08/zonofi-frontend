@@ -17,9 +17,6 @@ export const PaymentReminderDrawer: React.FC<PaymentReminderDrawerProps> = ({
   onClose,
 }) => {
   const {
-    scheduleReminder,
-    deleteReminder,
-    data,
     reminderDueOptions,
     paymentReminderItems,
     setPaymentReminderItems,
@@ -66,8 +63,6 @@ export const PaymentReminderDrawer: React.FC<PaymentReminderDrawerProps> = ({
         </div>
         <div className="payment-reminder-drawer-body">
           <PaymentReminders
-            scheduleReminder={scheduleReminder}
-            deleteReminder={deleteReminder}
             deletePopupIndex={deletePopupIndex}
             handleAddNewReminder={handleAddNewReminder}
             handleCancelClick={handleCancelClick}

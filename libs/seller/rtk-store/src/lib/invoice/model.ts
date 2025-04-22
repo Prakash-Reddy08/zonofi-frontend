@@ -956,13 +956,19 @@ export interface ScheduleInvoiceReminderReq {
   };
 }
 
-export interface ScheduleInvoiceReminderRes {}
+export interface ScheduleInvoiceReminderRes {
+  message: string;
+}
 
 export interface DeleteInvoiceReminderReq {
   params: {
     sellerWorkspaceId: string;
   };
   body: { workspaceId: string; paymentReminderId: string };
+}
+
+export interface DeleteInvoiceReminderRes {
+  message: string;
 }
 
 export interface GetInvoiceRemindersReq {
@@ -972,6 +978,18 @@ export interface GetInvoiceRemindersReq {
   body: {
     workspaceId: string;
   };
+}
+
+export interface PaymentReminderItem {
+  id: string;
+  workspaceId: string;
+  scheduledTime: string;
+  triggerDays: number;
+  triggerCondition: string;
+}
+
+export interface GetInvoiceRemindersRes {
+  data: PaymentReminderItem[];
 }
 
 export type Docs = Partial<Record<DispatchNoteEnum, string>>;

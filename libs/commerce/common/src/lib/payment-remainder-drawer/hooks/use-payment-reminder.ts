@@ -6,39 +6,43 @@ import {
   useLazyGetInvoiceRemindersQuery,
   useScheduleInvoceReminderMutation,
 } from '@zonofi/seller-rtk-store';
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
+import { PaymentReminderItem, ToastMsg, ToastType } from './interface';
+import moment from 'moment';
 
 export const usePaymentReminder = ({ onClose }: { onClose: () => void }) => {
   const workspaceId = useAppSelector(getWorkspaceId);
+
+  const [paymentReminderItems, setPaymentReminderItems] = useState<
+    PaymentReminderItem[]
+  >([]);
+  const [deletePopupIndex, setDeletePopupIndex] = useState<number>(-1);
+  const [deletedReminderIds, setDeletedReminderIds] = useState<string[]>([]);
+  const [toastMsg, setToastMsg] = useState<ToastMsg>({
+    toast: false,
+    toastType: ToastType.ERROR,
+    msg: '',
+    title: '',
+  });
+
   const [schedulePaymentReminderReq, schedulePaymentReminderRes] =
     useScheduleInvoceReminderMutation();
   const [getPaymentRemindersReq, getPaymentRemindersRes] =
     useLazyGetInvoiceRemindersQuery();
   const [deletePaymentReminderReq, deletePaymentReminderRes] =
     useLazyDeleteInvoiceReminderQuery();
-  const reminderDueOptions = [
-    { value: 'before_invoice_duedate', label: 'Before due date' },
-    { value: 'after_invoice_duedate', label: 'After due date' },
-    { value: 'after_invoice_date', label: 'After invoice date' },
-  ];
-  const [paymentReminderItems, setPaymentReminderItems] = useState<
-    {
-      id: string;
-      reminderDueOption: string;
-      reminderDueTime: string;
-      timeMeridian: string;
-      noOfDays: string;
-    }[]
-  >([]);
-  const [deletePopupIndex, setDeletePopupIndex] = useState<number>(-1);
-  const [deletedReminderIds, setDeletedReminderIds] = useState<string[]>([]);
 
-  const closeDrawer = () => {
-    onClose();
-  };
+  const reminderDueOptions = useMemo(
+    () => [
+      { value: 'before_invoice_duedate', label: 'Before due date' },
+      { value: 'after_invoice_duedate', label: 'After due date' },
+      { value: 'after_invoice_date', label: 'After invoice date' },
+    ],
+    []
+  );
 
   const handleAddNewReminder = () => {
-    const newReminder = {
+    const newReminder: PaymentReminderItem = {
       id: '',
       reminderDueOption: reminderDueOptions[0].value,
       reminderDueTime: '10',
@@ -63,27 +67,6 @@ export const usePaymentReminder = ({ onClose }: { onClose: () => void }) => {
       setDeletedReminderIds((prev) => [...prev, id]);
     }
     setDeletePopupIndex(-1);
-  };
-
-  const scheduleReminder = ({
-    scheduledTime,
-    triggerDays,
-    triggerCondition,
-  }: {
-    scheduledTime: string;
-    triggerDays: number;
-    triggerCondition: string;
-  }) => {
-    schedulePaymentReminderReq({
-      body: {
-        id: '',
-        scheduledTime: scheduledTime,
-        triggerDays: triggerDays,
-        triggerCondition: triggerCondition,
-        customerSegmentChannelId: '',
-      },
-      params: { sellerWorkspaceId: workspaceId },
-    });
   };
 
   const createPaymentReminder = () => {
@@ -113,54 +96,44 @@ export const usePaymentReminder = ({ onClose }: { onClose: () => void }) => {
     });
   };
 
-  const deleteReminder = ({
-    paymentReminderId,
-  }: {
-    paymentReminderId: string;
-  }) => {
-    deletePaymentReminderReq({
-      params: {
-        sellerWorkspaceId: workspaceId,
-      },
-      body: { workspaceId: workspaceId, paymentReminderId: paymentReminderId },
-    });
-  };
-
   const convertToTimeString = (hour: number, meridian: string): string => {
-    let hours24 = meridian === 'PM' ? (hour % 12) + 12 : hour % 12;
-    if (hour === 12 && meridian === 'AM') {
-      hours24 = 0; // Midnight
-    }
-    return `${hours24.toString().padStart(2, '0')}:00:00`;
+    const time = moment(`${hour} ${meridian}`, 'h A');
+    return time.format('HH:00:00');
   };
 
   const convertFromTimeString = (
     timeString: string
   ): { hour: string; meridian: 'AM' | 'PM' } => {
-    const [hoursStr] = timeString.split(':');
-    let hours = parseInt(hoursStr, 10);
-
-    const meridian: 'AM' | 'PM' = hours >= 12 ? 'PM' : 'AM';
-
-    // Convert 24-hour to 12-hour format
-    if (hours === 0) {
-      hours = 12; // Midnight
-    } else if (hours > 12) {
-      hours = hours - 12;
-    }
-
-    return { hour: String(hours), meridian };
+    const time = moment(timeString, 'HH:mm:ss');
+    return {
+      hour: time.format('h'),
+      meridian: time.format('A') as 'AM' | 'PM',
+    };
   };
 
   useEffect(() => {
     if (schedulePaymentReminderRes?.isSuccess) {
-      closeDrawer();
+      onClose();
+    } else {
+      setToastMsg({
+        toast: true,
+        msg: 'Error adding payment reminder',
+        title: 'Error',
+        toastType: ToastType.ERROR,
+      });
     }
   }, [schedulePaymentReminderRes]);
 
   useEffect(() => {
     if (deletePaymentReminderRes?.isSuccess) {
-      closeDrawer();
+      onClose();
+    } else {
+      setToastMsg({
+        toast: true,
+        msg: 'Error deleting payment reminder',
+        title: 'Error',
+        toastType: ToastType.ERROR,
+      });
     }
   }, [deletePaymentReminderRes]);
 
@@ -192,9 +165,8 @@ export const usePaymentReminder = ({ onClose }: { onClose: () => void }) => {
   }, [getPaymentRemindersRes]);
 
   return {
-    scheduleReminder,
-    deleteReminder,
-    data: getPaymentRemindersRes?.data,
+    toastMsg,
+    setToastMsg,
     reminderDueOptions,
     paymentReminderItems,
     setPaymentReminderItems,

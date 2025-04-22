@@ -1,47 +1,18 @@
 import { Skeleton } from '@mui/material';
 import { SHARED_PNGS, SHARED_SVGS } from '@zonofi/shared';
-import { ZoButton, ZoInputText, ZoSelect } from '@zonofi/zo-components';
-import React, { useState } from 'react';
+import { ZoInputText, ZoSelect } from '@zonofi/zo-components';
+import React from 'react';
+import { PaymentReminderItem } from './hooks/interface';
 
 interface PaymentRemindersProps {
-  deleteReminder: ({
-    paymentReminderId,
-  }: {
-    paymentReminderId: string;
-  }) => void;
-  scheduleReminder: ({
-    scheduledTime,
-    triggerDays,
-    triggerCondition,
-  }: {
-    scheduledTime: string;
-    triggerDays: number;
-    triggerCondition: string;
-  }) => void;
   reminderDueOptions: {
     value: string;
     label: string;
   }[];
-  paymentReminderItems: {
-    id: string;
-    reminderDueOption: string;
-    reminderDueTime: string;
-    timeMeridian: string;
-    noOfDays: string;
-  }[];
-  setPaymentReminderItems: React.Dispatch<
-    React.SetStateAction<
-      {
-        id: string;
-        reminderDueOption: string;
-        reminderDueTime: string;
-        timeMeridian: string;
-        noOfDays: string;
-      }[]
-    >
-  >;
+  paymentReminderItems: PaymentReminderItem[];
+  setPaymentReminderItems: (val: PaymentReminderItem[]) => void;
   deletePopupIndex: number;
-  setDeletePopupIndex: React.Dispatch<React.SetStateAction<number>>;
+  setDeletePopupIndex: (val: number) => void;
   handleAddNewReminder: () => void;
   handleDeleteReminder: (index: number, id: string) => void;
   onDeleteReminderClick: (index: number) => void;
@@ -50,8 +21,6 @@ interface PaymentRemindersProps {
 }
 
 export const PaymentReminders: React.FC<PaymentRemindersProps> = ({
-  deleteReminder,
-  scheduleReminder,
   reminderDueOptions,
   paymentReminderItems,
   setPaymentReminderItems,
