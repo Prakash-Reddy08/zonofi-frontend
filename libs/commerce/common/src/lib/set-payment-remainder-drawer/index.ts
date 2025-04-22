@@ -1,1 +1,0 @@
-export * from './set-payment-reminder-drawer';
