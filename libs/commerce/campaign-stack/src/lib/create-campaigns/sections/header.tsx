@@ -88,8 +88,8 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
         style={{
           cursor: 'pointer',
         }}
-        width={'24px'}
-        height={'24px'}
+        width={'20px'}
+        height={'20px'}
       />
     </div>
   );

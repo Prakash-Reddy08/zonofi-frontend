@@ -1127,8 +1127,8 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
             {icon ?? (
               <CustomSvg
                 svg={Z_SVGS.FilterNewIcon}
-                height={20}
-                width={20}
+                height={22}
+                width={22}
                 colors={{
                   fill: highlight ? theme.filter.highlight : "#000000",
                 }}
