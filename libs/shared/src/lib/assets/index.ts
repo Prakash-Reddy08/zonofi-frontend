@@ -1,4 +1,5 @@
 import CustomColumns from './svgs/CustomColumns.svg';
+import CustomColumnsNew from './svgs/customColumnNew.svg';
 import {
   customersSideBarIcon,
   opsMetricsSideBarIcon,
@@ -289,6 +290,8 @@ import CloneIcon from './svgs/clone.svg';
 import Copy from './svgs/copy-icon.svg';
 import CheckIcon from './svgs/checkIcon.svg';
 import EditPencilIcon from './svgs/edit.svg';
+import DotmenuIcon from './svgs/3dot_menuIcon.svg';
+import DotmenuActiveIcon from './svgs/3dot_menuActiveIcon.svg';
 import EditPencilBlack from './svgs/edit-pencil-black.svg';
 import EnableIcon from './svgs/enableIcon.svg';
 import DisableIcon from './svgs/disableIcon.svg';
@@ -355,6 +358,7 @@ import View from './svgs/view-icon.svg';
 import CloseRed from './svgs/closeRed.svg';
 import whiteCloseIcon from './svgs/close.svg';
 import ArrowDownDark from './svgs/arrowDownBlack.svg';
+import ArrowDownBlue from './svgs/arrowDownBlue.svg';
 import CampaignDefaultTemplate from './svgs/campaign-default-template.svg';
 import ProductDefaultTemplate from './svgs/product-default-template.svg';
 import CampaignDefaultTemplateVideo from './pngs/campaign-default-template-video.png';
@@ -545,6 +549,8 @@ export const SHARED_SVGS = {
   EditPencilIconWhite: EditPencilIconWhite,
   EditPencilBlack,
   ArrowLeftFC: ArrowLeftFC,
+  DotmenuIcon,
+  DotmenuActiveIcon,
   EnableIcon,
   DisableIcon,
   DocumentColor,
@@ -613,6 +619,7 @@ export const SHARED_SVGS = {
   External_Link: External_Link,
   link_url: link_url,
   CustomColumns,
+  CustomColumnsNew,
   ConfigIconSVG,
   Email,
   SidebarPrincipalsIcon,
@@ -877,6 +884,7 @@ export const SHARED_SVGS = {
   CaretDownIcon,
   CloseRed,
   ArrowDownDark,
+  ArrowDownBlue,
   CampaignDefaultTemplate,
   CampaignDefaultTemplateDoc,
   CampaignDefaultTemplateLocation,

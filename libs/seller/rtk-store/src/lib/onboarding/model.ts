@@ -273,3 +273,43 @@ export interface PaymentStatusReq {
 export interface PaymentStatusRes {
   status: string;
 }
+
+// First, add these types to your model.ts file
+export interface QueryBizUserRequest {
+  first?: number;
+  last?: number;
+  after?: string;
+  before?: string;
+  query: {
+    environmentId: string;
+    segmentId: string;
+  };
+  orderBy: {
+    field: string;
+    direction: string;
+  };
+}
+
+export interface QueryBizUserResponse {
+  data: {
+    queryBizUser: {
+      totalCount: number;
+      edges: Array<{
+        cursor: string;
+        node: {
+          id: string;
+          createdAt: string;
+          externalId: string;
+          environmentId: string;
+          data: any;
+        };
+      }>;
+      pageInfo: {
+        startCursor: string;
+        endCursor: string;
+        hasNextPage: boolean;
+        hasPreviousPage: boolean;
+      };
+    };
+  };
+}

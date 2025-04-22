@@ -16,7 +16,6 @@ import axios from 'axios';
 import {
   existsSync,
   mkdirSync,
-  readFile,
   readFileSync,
   readdirSync,
   renameSync,
@@ -947,7 +946,7 @@ export default class App {
       let lastSalesFolderPath = savedPreferences?.settings?.salesFolderPath;
       const result = await dialog.showOpenDialog({
         properties: ['openDirectory'],
-        defaultPath: lastSalesFolderPath || app.getPath('documents'),
+        defaultPath: lastSalesFolderPath || app.getPath('desktop'),
       });
 
       if (result.canceled) {
@@ -956,6 +955,107 @@ export default class App {
 
       lastSalesFolderPath = result.filePaths[0];
       return { success: true, salesFolderPath: result.filePaths[0] };
+    });
+
+    ipcMain.handle('selectInvoicedFolder', async () => {
+      const savedPreferences = loadPreferences();
+      let lastInvoicedFolderPath =
+        savedPreferences?.settings?.invoicedFolderPath;
+      const result = await dialog.showOpenDialog({
+        properties: ['openDirectory'],
+        defaultPath: lastInvoicedFolderPath || app.getPath('desktop'),
+      });
+
+      if (result.canceled) {
+        return { success: false, invoicedFolderPath: null };
+      }
+
+      lastInvoicedFolderPath = result.filePaths[0];
+      return { success: true, invoicedFolderPath: result.filePaths[0] };
+    });
+
+    ipcMain.handle('selectInvoicedFolderCustom', async () => {
+      const savedPreferences = loadPreferences();
+      let lastInvoicedFolderPathCustom =
+        savedPreferences?.settings?.invoicedFolderPathCustom;
+      const result = await dialog.showOpenDialog({
+        properties: ['openDirectory'],
+        defaultPath: lastInvoicedFolderPathCustom || app.getPath('desktop'),
+      });
+
+      if (result.canceled) {
+        return { success: false, invoicedFolderPathCustom: null };
+      }
+
+      lastInvoicedFolderPathCustom = result.filePaths[0];
+      return { success: true, invoicedFolderPathCustom: result.filePaths[0] };
+    });
+
+    ipcMain.handle('getLocalInvoiceFiles', async (event, { folderPath }) => {
+      console.log('folderPath: ', folderPath);
+      try {
+        const allFiles = readdirSync(folderPath);
+        const validFiles = [];
+
+        for (const file of allFiles) {
+          const extension = file.split('.').pop()?.toLowerCase();
+          if (!['pdf', 'jpg', 'jpeg', 'png'].includes(extension)) continue;
+
+          validFiles.push(file);
+        }
+
+        console.log('Filtered files: ', validFiles);
+
+        if (validFiles.length === 0) {
+          return {
+            success: false,
+            message:
+              'No matching PDF/JPG/PNG files found in the selected folder.',
+            files: null,
+          };
+        }
+
+        const processedFiles = await Promise.all(
+          validFiles.map(async (file) => {
+            const fullPath = path.join(folderPath, file);
+            try {
+              const blob = await convertToBlob(fullPath);
+              const base64Content = await blobToBase64(blob);
+
+              const ext = path.extname(file).toLowerCase();
+              const fileType =
+                {
+                  '.pdf': 'application/pdf',
+                  '.jpg': 'image/jpeg',
+                  '.jpeg': 'image/jpeg',
+                  '.png': 'image/png',
+                }[ext] || 'application/octet-stream';
+
+              return {
+                fileName: file,
+                base64Content,
+                fileType,
+              };
+            } catch (error) {
+              console.error('Error processing file:', file, error);
+              return null;
+            }
+          })
+        );
+
+        return {
+          success: true,
+          message: 'Files processed and uploaded successfully.',
+          files: processedFiles.filter((f) => f !== null),
+        };
+      } catch (error) {
+        console.error('Error reading folder:', error);
+        return {
+          success: false,
+          message: `An error occurred: ${error.message}`,
+          files: null,
+        };
+      }
     });
 
     ipcMain.handle('getLocalFiles', async (event, { folderPath }) => {
@@ -1200,6 +1300,8 @@ export default class App {
       initializeSyncNowJob();
       initializeTallySalesOrderSync();
       initializeCustomSalesOrderSync();
+      initializeUploads3();
+      initializeUploads3Custom();
       return true;
     });
 
@@ -1369,6 +1471,8 @@ export default class App {
     let currentCronJobSyncNow: CronJob | null = null;
     let currentCronJobTallySalesOrder: CronJob | null = null;
     let currentCronJobCustomSalesOrder: CronJob | null = null;
+    let currentCronJobUploadS3: CronJob | null = null;
+    let curretnCronJobUploadS3Custom: CronJob | null = null;
     let executionCount = 0;
     let isCronRunning = false;
 
@@ -1702,6 +1806,230 @@ export default class App {
       }
     }
 
+    function initializeUploads3() {
+      try {
+        const savedPreferencesConfig = loadPreferences();
+        console.log('Config loaded:', savedPreferencesConfig);
+        console.log('Sync job triggered');
+        console.log('Current cron job:', currentCronJobUploadS3);
+
+        if (
+          savedPreferencesConfig?.settings?.syncType === 'Automatic Sync' &&
+          savedPreferencesConfig?.userData?.selectedErpType === 'TALLY' &&
+          savedPreferencesConfig?.settings?.frequency > 0 &&
+          savedPreferencesConfig?.settings?.isInvoicedDocuments === true
+        ) {
+          const frequency = savedPreferencesConfig.settings.frequency;
+          initializeCronJobsss(frequency, frequency);
+        } else {
+          if (currentCronJobUploadS3) {
+            console.log('Clearing existing cron job for Tally invoice upload');
+            currentCronJobUploadS3.stop();
+            currentCronJobUploadS3 = null;
+            isCronRunning = false;
+          }
+        }
+
+        console.log(
+          'Updated cron job:',
+          currentCronJobUploadS3,
+          '| Is Running:',
+          isCronRunning
+        );
+      } catch (error) {
+        console.error('Error in initializeSyncJob:', error);
+      }
+    }
+
+    function initializeCronJobsss(
+      frequencyInMinutes: number,
+      frequencyInHours: number
+    ) {
+      try {
+        const isProd = process.env['NX_APP_ENV'] === 'PROD';
+        const cronExpression = isProd
+          ? `0 */${frequencyInHours} * * *`
+          : `*/${frequencyInMinutes} * * * *`;
+
+        console.log(
+          `Initializing cron job with frequency: ${
+            isProd ? `${frequencyInHours} hr` : `${frequencyInMinutes} min`
+          } for Tally invoice upload`
+        );
+
+        if (currentCronJobUploadS3) {
+          console.log('Stopping existing cron job before scheduling a new one');
+          currentCronJobUploadS3.stop();
+          currentCronJobUploadS3 = null;
+          isCronRunning = false;
+        }
+
+        currentCronJobUploadS3 = new CronJob(cronExpression, () => {
+          try {
+            executionCount++;
+            const nowIST = new Date().toLocaleString('en-IN', {
+              timeZone: 'Asia/Kolkata',
+            });
+
+            console.log(
+              `Cron job executed at (IST): ${nowIST} | Execution count: ${executionCount}`
+            );
+            console.log(
+              `Cron job triggered every ${
+                isProd ? `${frequencyInHours} hr` : `${frequencyInMinutes} min`
+              } for Tally invoice upload`
+            );
+
+            isCronRunning = true;
+            notifyRendererToSyncUploadS3();
+          } catch (error) {
+            console.error('Error in cron job execution:', error);
+            isCronRunning = false;
+          }
+        });
+
+        console.log(
+          `Scheduled new cron job with cron expression: ${cronExpression}  at ${getCurrentISTTime()}`
+        );
+        currentCronJobUploadS3.start();
+        isCronRunning = true;
+      } catch (error) {
+        console.error('Error while initializing cron job:', error);
+      }
+    }
+
+    // Function to check if the cron job is running
+    function isCronJobActiveUploadS3() {
+      return isCronRunning;
+    }
+    console.log('Cron job active status:', isCronJobActiveUploadS3());
+
+    function notifyRendererToSyncUploadS3() {
+      try {
+        const mainWindow = App.mainWindow;
+        if (mainWindow && mainWindow.webContents) {
+          mainWindow.webContents.send('sync-uploads3', false);
+          console.log('sync-uploads3 event sent to renderer');
+        } else {
+          console.warn('Main window not found or not available!');
+        }
+      } catch (error) {
+        console.error('Error while sending sync-uploads3 event:', error);
+      }
+    }
+
+    function initializeUploads3Custom() {
+      try {
+        const savedPreferencesConfig = loadPreferences();
+        console.log('Config loaded:', savedPreferencesConfig);
+        console.log('Sync job triggered');
+        console.log('Current cron job:', curretnCronJobUploadS3Custom);
+
+        if (
+          savedPreferencesConfig?.settings?.syncType === 'Automatic Sync' &&
+          savedPreferencesConfig?.userData?.selectedErpType === 'CUSTOM' &&
+          savedPreferencesConfig?.settings?.frequency > 0 &&
+          savedPreferencesConfig?.settings?.isInvoicedDocumentCustom === true
+        ) {
+          const frequency = savedPreferencesConfig.settings.frequency;
+          initializeCronJobS3Custom(frequency, frequency);
+        } else {
+          if (curretnCronJobUploadS3Custom) {
+            console.log('Clearing existing cron job for Tally invoice upload');
+            curretnCronJobUploadS3Custom.stop();
+            curretnCronJobUploadS3Custom = null;
+            isCronRunning = false;
+          }
+        }
+
+        console.log(
+          'Updated cron job:',
+          curretnCronJobUploadS3Custom,
+          '| Is Running:',
+          isCronRunning
+        );
+      } catch (error) {
+        console.error('Error in initializeSyncJob:', error);
+      }
+    }
+
+    function initializeCronJobS3Custom(
+      frequencyInMinutes: number,
+      frequencyInHours: number
+    ) {
+      try {
+        const isProd = process.env['NX_APP_ENV'] === 'PROD';
+        const cronExpression = isProd
+          ? `0 */${frequencyInHours} * * *`
+          : `*/${frequencyInMinutes} * * * *`;
+
+        console.log(
+          `Initializing cron job with frequency: ${
+            isProd ? `${frequencyInHours} hr` : `${frequencyInMinutes} min`
+          } for custom invoice upload`
+        );
+
+        if (curretnCronJobUploadS3Custom) {
+          console.log('Stopping existing cron job before scheduling a new one');
+          curretnCronJobUploadS3Custom.stop();
+          curretnCronJobUploadS3Custom = null;
+          isCronRunning = false;
+        }
+
+        curretnCronJobUploadS3Custom = new CronJob(cronExpression, () => {
+          try {
+            executionCount++;
+            const nowIST = new Date().toLocaleString('en-IN', {
+              timeZone: 'Asia/Kolkata',
+            });
+
+            console.log(
+              `Cron job executed at (IST): ${nowIST} | Execution count: ${executionCount}`
+            );
+            console.log(
+              `Cron job triggered every ${
+                isProd ? `${frequencyInHours} hr` : `${frequencyInMinutes} min`
+              } for custom invoice upload`
+            );
+
+            isCronRunning = true;
+            notifyRendererToSyncUploadS3Custom();
+          } catch (error) {
+            console.error('Error in cron job execution:', error);
+            isCronRunning = false;
+          }
+        });
+
+        console.log(
+          `Scheduled new cron job with cron expression: ${cronExpression}  at ${getCurrentISTTime()}`
+        );
+        curretnCronJobUploadS3Custom.start();
+        isCronRunning = true;
+      } catch (error) {
+        console.error('Error while initializing cron job:', error);
+      }
+    }
+
+    // Function to check if the cron job is running
+    function isCronJobActiveUploadS3Custom() {
+      return isCronRunning;
+    }
+    console.log('Cron job active status:', isCronJobActiveUploadS3Custom());
+
+    function notifyRendererToSyncUploadS3Custom() {
+      try {
+        const mainWindow = App.mainWindow;
+        if (mainWindow && mainWindow.webContents) {
+          mainWindow.webContents.send('sync-CustomUploads3', false);
+          console.log('sync-uploads3 event sent to renderer');
+        } else {
+          console.warn('Main window not found or not available!');
+        }
+      } catch (error) {
+        console.error('Error while sending sync-CustomUploads3 event:', error);
+      }
+    }
+
     ipcMain.handle('saveSalesOrdersCSV', async (_event, data) => {
       const savedPreferencesconfig = loadPreferences();
       console.log('savedPreferencesconfiged', savedPreferencesconfig);
@@ -1746,7 +2074,7 @@ export default class App {
         return { success: false, error: error.message };
       }
     });
-    
+
     ipcMain.handle(
       'saveSalesOrdersJson',
       async (_event, { syncType, orders }) => {

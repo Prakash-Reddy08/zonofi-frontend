@@ -57,7 +57,7 @@ export const CustomerListActions: React.FC<CustomerListActionsProps> = ({
                 {
                   flexDirection: 'row',
                   alignItems: 'center',
-                  backgroundColor: hovered ? '#4481B41F' : 'white',
+                  backgroundColor: hovered ? '#EBF6FD' : 'white',
                 },
                 styles.paddingRow,
               ]}
@@ -68,7 +68,7 @@ export const CustomerListActions: React.FC<CustomerListActionsProps> = ({
                 style={{
                   height: 20,
                   width: 20,
-                  marginRight: 16,
+                  marginRight: 12,
                 }}
               />
               <Text
@@ -98,7 +98,7 @@ export const CustomerListActions: React.FC<CustomerListActionsProps> = ({
                 {
                   flexDirection: 'row',
                   alignItems: 'center',
-                  backgroundColor: hovered ? '#4481B41F' : 'white',
+                  backgroundColor: hovered ? '#EBF6FD' : 'white',
                 },
                 styles.paddingRow,
               ]}
@@ -109,7 +109,7 @@ export const CustomerListActions: React.FC<CustomerListActionsProps> = ({
                 style={{
                   height: 20,
                   width: 20,
-                  marginRight: 16,
+                  marginRight: 12,
                 }}
               />
               <Text
@@ -144,7 +144,7 @@ export const CustomerListActions: React.FC<CustomerListActionsProps> = ({
                       zIndex: 2,
                       //@ts-ignore
                       cursor: 'pointer',
-                      backgroundColor: hovered ? '#4481B41F' : 'white',
+                      backgroundColor: hovered ? '#EBF6FD' : 'white',
                     },
                     styles.paddingRow,
                   ]}
@@ -155,7 +155,7 @@ export const CustomerListActions: React.FC<CustomerListActionsProps> = ({
                     style={{
                       height: 20,
                       width: 20,
-                      marginRight: 16,
+                      marginRight: 12,
                     }}
                   />
                   <Text
@@ -201,7 +201,7 @@ export const CustomerListActions: React.FC<CustomerListActionsProps> = ({
                       zIndex: 2,
                       //@ts-ignore
                       cursor: 'pointer',
-                      backgroundColor: hovered ? '#4481B41F' : 'white',
+                      backgroundColor: hovered ? '#EBF6FD' : 'white',
                     },
                     styles.paddingRow,
                   ]}
@@ -212,7 +212,7 @@ export const CustomerListActions: React.FC<CustomerListActionsProps> = ({
                     style={{
                       height: 20,
                       width: 20,
-                      marginRight: 16,
+                      marginRight: 12,
                     }}
                   />
                   <Text
@@ -256,16 +256,24 @@ export const CustomerListActions: React.FC<CustomerListActionsProps> = ({
             style={{
               color: isHovered || isPopupOpen ? '#32A7E8' : '#000',
               fontSize: 24,
-              fontWeight:500,
+              fontWeight: 500,
               cursor: 'pointer',
               minWidth: '36px',
               textAlign: 'center',
+              borderRadius: '4px',
               backgroundColor: isHovered || isPopupOpen ? '#EBF6FD' : 'transparent',
             }}
             onMouseEnter={() => setIsHovered(true)}  // Set hover to true
             onMouseLeave={() => setIsHovered(false)} // Set hover to false
           >
-            &#8942;
+            <img
+              src={
+                isHovered || isPopupOpen
+                  ? SHARED_SVGS.DotmenuActiveIcon
+                  : SHARED_SVGS.DotmenuIcon
+              }
+              alt="Dot menu icon"
+            />
           </span>
         }
         position={['bottom right']}
@@ -295,7 +303,7 @@ export const CustomerListActions: React.FC<CustomerListActionsProps> = ({
                 <TouchableOpacity
                   style={[
                     {
-                      backgroundColor: hovered ? '#4481B41F' : 'white',
+                      backgroundColor: hovered ? '#EBF6FD' : 'white',
                       flexDirection: 'row',
                       alignItems: 'center',
                     },
@@ -305,7 +313,7 @@ export const CustomerListActions: React.FC<CustomerListActionsProps> = ({
                 >
                   <Image
                     resizeMode="contain"
-                    source={{ uri: SHARED_SVGS.EditPencilIcon }}
+                    source={{ uri: SHARED_SVGS.EditPencilBlack }}
                     style={{
                       height: 20,
                       width: 20,
@@ -338,7 +346,7 @@ export const CustomerListActions: React.FC<CustomerListActionsProps> = ({
               <TouchableOpacity
                 style={[
                   {
-                    backgroundColor: hovered ? '#4481B41F' : 'white',
+                    backgroundColor: hovered ? '#EBF6FD' : 'white',
                     flexDirection: 'row',
                     alignItems: 'center',
                   },
@@ -382,7 +390,7 @@ export const CustomerListActions: React.FC<CustomerListActionsProps> = ({
               <TouchableOpacity
                 style={[
                   {
-                    backgroundColor: hovered ? '#4481B41F' : 'white',
+                    backgroundColor: hovered ? '#EBF6FD' : 'white',
                   },
                   styles.paddingRow,
                 ]}
@@ -407,7 +415,7 @@ export const CustomerListActions: React.FC<CustomerListActionsProps> = ({
                 <TouchableOpacity
                   style={[
                     {
-                      backgroundColor: hovered ? '#4481B41F' : 'white',
+                      backgroundColor: hovered ? '#EBF6FD' : 'white',
                     },
                     styles.paddingRow,
                   ]}
@@ -435,7 +443,7 @@ export const CustomerListActions: React.FC<CustomerListActionsProps> = ({
                 <TouchableOpacity
                   style={[
                     {
-                      backgroundColor: hovered ? '#4481B41F' : 'white',
+                      backgroundColor: hovered ? '#EBF6FD' : 'white',
                       flexDirection: 'row',
                       alignItems: 'center',
                     },
@@ -505,7 +513,7 @@ const styles = StyleSheet.create({
     borderRadius: 4,
     paddingTop: 8,
     paddingBottom: 8,
-    marginTop:'-4px',
-    minWidth:'110px',
+    marginTop: '-4px',
+    minWidth: '110px',
   },
 });

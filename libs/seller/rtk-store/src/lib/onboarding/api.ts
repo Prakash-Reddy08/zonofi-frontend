@@ -14,6 +14,8 @@ import {
   BusinessPlanDetailsResponse,
   PaymentStatusReq,
   PaymentStatusRes,
+  QueryBizUserResponse,
+  QueryBizUserRequest,
 } from './model';
 
 export const onboardingApi = Api.injectEndpoints({
@@ -100,6 +102,76 @@ export const onboardingApi = Api.injectEndpoints({
         };
       },
     }),
+    getOnboardingStatus: builder.query<
+      QueryBizUserResponse,
+      QueryBizUserRequest
+    >({
+      query(arg) {
+        return {
+          url: 'https://app.usertour.io/graphql',
+          method: 'POST',
+          body: {
+            query: `
+              query queryBizUser($first: Int, $last: Int, $after: String, $before: String, $query: BizQuery!, $orderBy: BizOrder!) {
+                queryBizUser(
+                  first: $first
+                  last: $last
+                  after: $after
+                  before: $before
+                  query: $query
+                  orderBy: $orderBy
+                ) {
+                  totalCount
+                  edges {
+                    cursor
+                    node {
+                      id
+                      createdAt
+                      externalId
+                      environmentId
+                      data
+                    }
+                  }
+                  pageInfo {
+                    startCursor
+                    endCursor
+                    hasNextPage
+                    hasPreviousPage
+                  }
+                }
+              }
+            `,
+            variables: {
+              first: arg.first || 10,
+              last: arg.last,
+              after: arg.after,
+              before: arg.before,
+              query: arg.query,
+              orderBy: arg.orderBy,
+            },
+          },
+          headers: {
+            accept: '*/*',
+            'accept-language': 'en-US,en-GB;q=0.9,en;q=0.8',
+            'content-type': 'application/json',
+            origin: 'https://app.usertour.io',
+            priority: 'u=1, i',
+            referer:
+              'https://app.usertour.io/env/cm93rer4908wcvqhtdt04q4xq/users',
+            'sec-ch-ua':
+              '"Chromium";v="134", "Not:A-Brand";v="24", "Google Chrome";v="134"',
+            'sec-ch-ua-mobile': '?0',
+            'sec-ch-ua-platform': '"Linux"',
+            'sec-fetch-dest': 'empty',
+            'sec-fetch-mode': 'cors',
+            'sec-fetch-site': 'same-origin',
+            'user-agent':
+              'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/134.0.0.0 Safari/537.36',
+          },
+          credentials: 'include', // This tells fetch to include cookies in the request
+        };
+      },
+    }),
   }),
 });
 
@@ -113,4 +185,5 @@ export const {
   useCreateSellerMutation,
   useLazyGetBusinessPlanDetailsQuery,
   useLazyGetPaymentStatusQuery,
+  useLazyGetOnboardingStatusQuery,
 } = onboardingApi;

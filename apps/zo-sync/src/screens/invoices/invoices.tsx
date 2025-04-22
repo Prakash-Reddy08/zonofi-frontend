@@ -3,7 +3,7 @@ import './invoices.scss';
 import { ZO_SVGS } from '../../assets/svg';
 import { ZO_SYNC_PNGS } from '../../assets/png';
 import Popup from 'reactjs-popup';
-import Pagination from '../pagination/pagination';
+import Pagination from '../helper/pagination';
 import {
   getSelectedErpType,
   getSettingsPreference,
@@ -49,8 +49,6 @@ export const Invoices: React.FC = () => {
   const [erpColumnMapping] = useGetErpColumnMappingMutation();
   const config = useAppSelector(getSettingsPreference);
   const [isInvoiceMapped, setIsInvoiceMapped] = useState(false);
-  const [isPriceListMapped, setIsPriceListMapped] = useState(false);
-  const [isAllMapped, setIsAllMapped] = useState(false);
   const [invoiceRecords, setInvoiceRecords] = useState<Invoice[]>(() => {
     const savedInvoices = sessionStorage.getItem('invoices');
     return savedInvoices ? JSON.parse(savedInvoices) : [];
