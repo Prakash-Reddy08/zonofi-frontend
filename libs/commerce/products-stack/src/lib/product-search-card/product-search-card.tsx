@@ -278,9 +278,10 @@ export const ProductSearchCard: React.FC<ProductSearchCardProps> = ({
                           icon={
                             <>
                               {getTag(
-                                collection?.promotionType === 'buy_x_get_y_free'
-                                  ? `Buy ${collection.minQtyASC} Qty, get ${collection.freeQtyASC} free`
-                                  : `Buy ${collection.minQtyASC} Qty, get ${collection.discount} % off`,
+                                collection?.name,
+                                // collection?.promotionType === 'buy_x_get_y_free'
+                                //   ? `Buy ${collection.minQtyASC} Qty, get ${collection.freeQtyASC} free`
+                                //   : `Buy ${collection.minQtyASC} Qty, get ${collection.discount} % off`,
                                 collection?.promotionType === 'buy_x_get_y_free'
                                   ? SVGS.Free
                                   : SVGS.offer
