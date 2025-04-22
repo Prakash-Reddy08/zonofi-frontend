@@ -244,6 +244,10 @@ import BankIcon from './bank_icon.svg';
 import UploadFile from './upload_file.svg';
 import ImageFrame from './image_frame.svg';
 import CrashError from './crash_error.svg';
+import Add from './Add.svg'
+import Location from './Location.svg'
+import NoRoutes from './no-routes.svg'
+import NoSegments from './no-segments.svg'
 import ViewImage from './view_image.svg';
 import ParseImage from './parse_image.svg';
 import SureDeletion from './sure_deletion.svg';
@@ -252,6 +256,10 @@ import Logo from './logo.svg';
 import UpiIcon from './upi-icon.svg';
 
 export const SVGS = {
+  NoSegments,
+  NoRoutes,
+  Location,
+  Add,
   InvoicesBlack,
   SureDeletion,
   ViewImage,
