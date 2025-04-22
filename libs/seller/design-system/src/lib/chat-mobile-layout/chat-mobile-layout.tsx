@@ -41,8 +41,8 @@ export const ChatMobileLayout: React.FC<ChatMobileLayoutProps> = ({
             className="left-back-arrow"
           />
         </div>
-        <div className="chat-mobile-layout-user-header-title">
-          ZoTok{' '}
+        <div className="chat-mobile-layout-user-header-title primary-font-semibold">
+         ZöTok{' '}
           <img
             src={Z_SVGS.GreenSuccessTick}
             alt="GreenSuccessTick"
