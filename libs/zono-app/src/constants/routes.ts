@@ -102,5 +102,7 @@ export const ZONOAPPROUTES = {
   ASSIGN_CFA_SCREEN: 'AssignCfaScreen',
   ASSIGN_DIVISION_SCREEN: 'AssignDivisionScreen',
   ASSIGN_TEAM_MEMBER_SCREEN: 'AssignTeamMemberScreen',
+  SEGMENTS_SCREEN: 'SegmentsScreen',
   PENDING_INVOICES_SCREEN: 'PendingInvoicesScreen',
 } as const;
+

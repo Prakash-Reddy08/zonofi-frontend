@@ -88,8 +88,6 @@ interface InvoicesListProps {
   bulkSendPaymentRequest: boolean;
   setCustomerDetails: React.Dispatch<React.SetStateAction<CustomerDetails_>>;
   setMultiSelection: React.Dispatch<React.SetStateAction<boolean>>;
-  openPaymentReminderDrawer?: boolean;
-  setOpenPaymentReminderDrawer?: React.Dispatch<React.SetStateAction<boolean>>;
 }
 
 export interface ToastObj {
@@ -113,8 +111,6 @@ export const InvoicesList: React.FC<InvoicesListProps> = ({
   bulkSendPaymentRequest,
   setCustomerDetails,
   setMultiSelection,
-  openPaymentReminderDrawer,
-  setOpenPaymentReminderDrawer,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -428,8 +424,6 @@ export const InvoicesList: React.FC<InvoicesListProps> = ({
               startDate: '',
               endDate: '',
             }}
-            openPaymentReminderDrawer={openPaymentReminderDrawer}
-            setOpenPaymentReminderDrawer={setOpenPaymentReminderDrawer}
           />
         ),
       };
