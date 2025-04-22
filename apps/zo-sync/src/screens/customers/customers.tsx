@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import './customers.scss';
 import { ZO_SVGS } from '../../assets/svg';
 import { ZO_SYNC_PNGS } from '../../assets/png';
-import Pagination from '../pagination/pagination';
+import Pagination from '../helper/pagination';
 import { useNavigate } from 'react-router-dom';
 import {
   getSelectedErpType,
@@ -199,7 +199,7 @@ export const Customers: React.FC = () => {
           customerCode: item?.mapping_suggested?.distributorCode || '-',
         })) || [];
       setCustomerRecords(customers);
-      setTotalPages(Math.ceil(response.data.totalRecords / 10));
+      setTotalPages(Math.ceil(response?.data?.totalRecords / 10));
     } catch (error) {
       console.error('Error fetching batch details:', error);
       setCustomerRecords([]);

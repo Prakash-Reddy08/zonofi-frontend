@@ -146,9 +146,10 @@ export const CreateOrderWorkbookDropdown: React.FC<
                               alt="discount"
                             />
                             <span className="product-promotion-item-text primary-font-regular">
-                              {item?.promotionType === SchemeTypes.BUYXGETY
-                                ? `Buy ${item?.minQtyASC}, get ${item?.freeQtyASC} free`
-                                : `Buy ${item?.minQtyASC}, get ${item?.discount}% Discount`}
+                              {item?.name }
+                              {/* {item?.promotionType === SchemeTypes.BUYXGETY
+                                ? `Buy ${item?.minQtyASC}, get ${item?.freeQtyASC} frees`
+                                : `Buy ${item?.minQtyASC}, get ${item?.discount}% Discount`} */}
                             </span>
                           </div>
                         ))}

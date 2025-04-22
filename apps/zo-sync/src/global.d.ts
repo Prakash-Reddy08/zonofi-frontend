@@ -15,6 +15,9 @@ declare global {
       getTallySalesOrderVoucher:({hostname, xmlReqData}) => Promise<any>;
       selectFolder: () => Promise<any>;
       selectSalesFolder: () => Promise<any>;
+      selectInvoicedFolder: () => Promise<any>;
+      selectInvoicedFolderCustom: () => Promise<any>;
+      getLocalInvoiceFiles: ({ folderPath }) => Promise<any>;
       getLocalFiles: ({ folderPath }) => Promise<any>;
       moveLocalFiles: ({ folderPath }) => Promise<any>;
       getActiveCompanies: ({ hostname, xmlReqData }) => Promise<any>;

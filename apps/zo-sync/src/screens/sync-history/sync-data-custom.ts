@@ -11,10 +11,12 @@ import {
   useGetErpColumnMappingMutation,
   useGetSalesOrdersMutation,
 } from '@zonofi/sync-store';
+import { useUploadFiles } from '../helper/presignedUrl';
 
 export const useSyncNowCustom = () => {
   const [isLoading, setIsLoading] = useState(false);
   const workspaceId = useAppSelector(getWorkspaceId);
+  const { fetchAndUploadLocalFiles} = useUploadFiles();
   const [erpColumnMapping] = useGetErpColumnMappingMutation();
   const [isCustomerMapped, setIsCustomerMapped] = useState(false);
   const [isProductMapped, setIsProductMapped] = useState(false);
@@ -160,6 +162,13 @@ export const useSyncNowCustom = () => {
     setIsSyncing(true);
 
     try {
+      if (configData?.settings?.isInvoicedDocumentCustom) {
+        await fetchAndUploadLocalFiles();
+      } else {
+        toast.warning('Please select invoice document from settings!', {
+          position: 'top-right',
+        });
+      }
       const notMappedMasters = await handleCheckConfiguration();
       const allMasters = [
         'CUSTOMER_MASTER',
@@ -223,8 +232,6 @@ export const useSyncNowCustom = () => {
             }[];
           }) => {
             console.log('Raw API Response:', response);
-            setStatus(response?.message);
-
             if (missingMasters.length > 0) {
               const formattedMissingMasters = missingMasters
                 .map((master) => masterNamesMap[master])

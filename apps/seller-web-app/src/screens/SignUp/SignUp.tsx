@@ -46,13 +46,15 @@ export enum SignUpStep {
   LAUNCH = 'LAUNCH',
 }
 
-export const SignUp: React.FC = () => {
+export const SignUp: React.FC<{ initialStep?: SignUpStep }> = ({
+  initialStep = SignUpStep.OTP,
+}) => {
   const navigate = useNavigate();
   const token = useAppSelector(getToken) || '';
   const refreshToken = useAppSelector(getRefreshToken) || '';
   const {} = useSignUp();
 
-  const [step, setStep] = useState<SignUpStep>(SignUpStep.OTP);
+  const [step, setStep] = useState<SignUpStep>(initialStep);
   const [sellerDetails, setSellerDetails] = useState<SellerDetails>({
     phoneNumber: '',
     gstin: '',
@@ -142,10 +144,10 @@ export const SignUp: React.FC = () => {
     });
   };
   const handleLaunchApp = () => {
-    if (!isEmpty(fetchWorkspacesAPIResponse.data)) {
-      dispatch(authenticate());
-      navigate(ALL_ROUTES.THREAD_BASE_ROUTE.path);
-    }
+    // if (!isEmpty(fetchWorkspacesAPIResponse.data)) {
+    dispatch(authenticate());
+    navigate(ALL_ROUTES.HOME_PAGE.path);
+    // }
   };
   const renderStep = () => {
     switch (step) {
@@ -331,4 +333,8 @@ export const SignUp: React.FC = () => {
       {renderStep()}
     </div>
   );
+};
+
+export const SignUpOnboard = () => {
+  return <SignUp initialStep={SignUpStep.LAUNCH} />;
 };
