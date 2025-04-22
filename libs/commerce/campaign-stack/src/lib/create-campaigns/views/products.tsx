@@ -196,7 +196,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
       <AppliedSmartFilterView />
       {campaignProductsResponse.isLoading ? (
         <div style={{ height: '100vh', display: 'flex' }}>
-          <TableSkeleton columnCount={4} />
+          <TableSkeleton columnCount={2} />
         </div>
       ) : campaignProductsResponse.data?.data?.products.length === 0 ? (
         <CreateCampaignEmptyProducts
