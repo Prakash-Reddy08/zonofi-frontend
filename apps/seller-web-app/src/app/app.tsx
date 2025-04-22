@@ -20,7 +20,6 @@ import { getMessaging } from '@firebase/messaging';
 import './animations/animations.css';
 import './fonts.css';
 import './app.scss';
-import usertour from 'usertour.js';
 
 const rem = 1;
 EStyleSheet.build({
