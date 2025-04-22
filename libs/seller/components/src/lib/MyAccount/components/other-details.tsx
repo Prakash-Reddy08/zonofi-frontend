@@ -2,6 +2,7 @@ import React from 'react';
 import { SVGS } from '../../Assets';
 import { ZoButton } from '@zonofi/zo-components';
 import './other-details.scss';
+import { currencyOptionsNew } from '../constants';
 interface OtherDetailsProps {
   onEdit: () => void;
   currency: string;
@@ -33,7 +34,8 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
             Currency
           </div>
           <div className="other-details-currency-value primary-font-regular">
-            {currency}
+            {currencyOptionsNew.find((i) => i.value === currency)?.label ||
+              currency}
           </div>
         </div>
         <div className="other-details-timezone">

@@ -70,6 +70,7 @@
       &-item {
         display: flex;
         gap: 10px;
+        align-items: baseline;
 
         &-delete {
           cursor: pointer;
@@ -81,6 +82,33 @@
           flex: 1;
           gap: 6px;
         }
+
+        &-drag {
+          cursor: grab;
+        }
+
+        .dragging {
+          cursor: grabbing;
+        }
+      }
+    }
+  }
+
+  &-options-menu {
+    padding: 8px 0;
+    border-radius: 8px;
+    min-width: 300px;
+    box-shadow: 0px 1px 16px #00000029;
+
+    .item {
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      padding: 8px 12px;
+      cursor: pointer;
+
+      &:hover {
+        background: #e0f2ff;
       }
     }
   }
