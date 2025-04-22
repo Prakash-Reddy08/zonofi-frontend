@@ -89,6 +89,8 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
   );
   return (
     <div className="create-campaign-header">
+
+      <div style={{...globalStyles.displayFlex, ...globalStyles.flexRowAlCenter}}>
       {actionType === CampaignActionType.CREATE_CAMPAIGN ||
       actionType === CampaignActionType.TEMPLATE_VIEW ? (
         <>
@@ -161,6 +163,8 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
           )}
         </div>
       )}
+      </div>
+    
 
       {actionType === CampaignActionType.UPLOAD_CUSTOMER && isFileParsed ? (
         <div className="create-campaign-header-upload-preview">
