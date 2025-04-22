@@ -94,14 +94,19 @@ export const useMessageBotsList = () => {
         botName: (
           <div
             className="message-bots-list-name"
-            onClick={() => onClickBotEdit(item?.id)}
+            onClick={() => (item?.isPlatForm ? {} : onClickBotEdit(item?.id))}
           >
-            <span className="primary-font-regular">{item?.name}</span>{' '}
+            <span
+              className={`message-bots-list-name${
+                item?.isPlatForm ? '' : '-link'
+              } primary-font-regular`}
+            >
+              {item?.name}
+            </span>{' '}
             {item?.isPlatForm && <DefaultTag />}
           </div>
         ),
-        trigger:
-          item?.additionalSettings?.[0]?.settings?.welcomeMessage?.en || '-',
+        trigger: '-',
         totalSessions: item?.analytics?.totalSessions,
         completedSessions: item?.analytics?.completedSessions,
         status: <div>{getStatusTag(item?.isArchived)}</div>,

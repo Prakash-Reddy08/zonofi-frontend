@@ -79,7 +79,7 @@ export const useSignUpNow = ({
   useEffect(() => {
     if (sendOtpAPIResponse.isSuccess) {
       if (isEmail) {
-        if (sendOtpAPIResponse?.data?.email?.sendOtp) {
+        if (sendOtpAPIResponse?.data?.email?.resendAttemptsLeft > 0) {
           setShowOtpInput(true);
           setTimer(120);
           setShowResendOtpButton(true);
@@ -88,7 +88,7 @@ export const useSignUpNow = ({
           setErrorMessage(sendOtpAPIResponse?.data?.email?.message);
         }
       } else {
-        if (sendOtpAPIResponse?.data?.mobile?.sendOtp) {
+        if (sendOtpAPIResponse?.data?.mobile?.resendAttemptsLeft > 0) {
           setShowOtpInput(true);
           setTimer(120);
           setShowResendOtpButton(true);
