@@ -556,6 +556,7 @@ export const CustomerForm: React.FC<CustomerFormProps> = ({
             margin: 0,
             width: '100%',
             boxSizing: 'border-box',
+            backgroundColor: '#132c45'
           }}
         >
           <ZoButton
@@ -576,8 +577,8 @@ export const CustomerForm: React.FC<CustomerFormProps> = ({
               isLoading
                 ? 'Adding...'
                 : isEdit
-                ? 'Update Customer'
-                : 'Add Customer'
+                  ? 'Update Customer'
+                  : 'Add Customer'
             }
             variant="primary"
             size="medium"

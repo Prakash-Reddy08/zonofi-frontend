@@ -164,7 +164,7 @@ export const ProductsScreen: React.FC = () => {
           <View
             style={{
               paddingVertical: 8,
-              paddingHorizontal:12,
+              paddingHorizontal: 12,
               // paddingLeft: userType === 'distributor' ? 12 : 0,
             }}
           >
@@ -290,15 +290,19 @@ export const ProductsScreen: React.FC = () => {
             flex: 1,
           }}
         >
-          {selectedTab === 0 ? (
-            isLoading ? (
-              <TableSkeleton columnCount={5} />
-            ) : productsData?.length > 0 &&
-              productsResponse?.data?.total > 0 ? (
-                <div
-                style={{ flex: 1, maxHeight: '91vh' }}
-                className="product-screen-list-view"
-              >
+          <div
+            style={{ flex: 1, maxHeight: '91vh', display: 'flex', flexDirection: 'column' }}
+            className="product-screen-list-view"
+          >
+            {selectedTab === 0 ? (
+              isLoading ? (
+                <TableSkeleton columnCount={5} />
+              ) : productsData?.length > 0 &&
+                productsResponse?.data?.total > 0 ? (
+                //   <div
+                //   style={{ flex: 1, maxHeight: '91vh' }}
+                //   className="product-screen-list-view"
+                // >
                 <ProductsList
                   data={productsData ?? []}
                   onOpenDrawer={onOpenDrawer}
@@ -317,117 +321,118 @@ export const ProductsScreen: React.FC = () => {
                   enableProducts={enableProducts}
                   disableProducts={disableProducts}
                 />
-              </div>
-        
-            ) : filterEmpty ? (
-              <EmptyView
-                minHeight={'85.5vh'}
-                image={SVGS.NoProducts}
-                header={'No products available.'}
-                subHeader={
-                  'Kindly contact your Principal or support team to enable product catalogue.'
+                // </div>
+
+              ) : filterEmpty ? (
+                <EmptyView
+                  minHeight={'85.5vh'}
+                  image={SVGS.NoProducts}
+                  header={'No products available.'}
+                  subHeader={
+                    'Kindly contact your Principal or support team to enable product catalogue.'
+                  }
+                />
+              ) : (
+                <EmptyView
+                  minHeight="85.5vh"
+                  image={SVGS.NoProducts}
+                  header={'No filtered products available.'}
+                  subHeader={
+                    'Kindly contact your Principal or support team to enable product catalogue.'
+                  }
+                />
+              )
+            ) : selectedTab === 1 ? (
+              <CategoryScreen
+                setSelectedTab={setSelectedTab}
+                selectedTab={selectedTab}
+                categoryFilters={productsResponse?.data?.categoryCodes}
+              />
+            ) : null}
+            {selectedTab === 0 &&
+              userType === 'principal' &&
+              categoryEdit ? (
+              <ProductCategoryMap
+                selectedIds={selectedIds}
+                setSelectedIds={setSelectedIds}
+                fetchProducts={getProducts}
+                setCategoryEdit={setCategoryEdit}
+                setToastMsg={setToastMsg}
+                categoryActionType={categoryActionType}
+                selectedCategories={productsData
+                  ?.filter((x) => selectedIds?.includes(x?.productVariantId))
+                  ?.map((y) => y?.categories)
+                  ?.flat()}
+              />
+            ) : enableProducts || disableProducts ? (
+              <SegmentActionsFooter
+                selectedCountText={`${selectedIds.length} Products Selected`}
+                onClearSelection={() => setSelectedIds([])}
+                onClose={() => {
+                  setSelectedIds([]);
+                  setEnableProducts(false);
+                  setDisableProducts(false);
+                }}
+                isLoading={disableEnableProductResponse?.isLoading}
+                primaryBtnAction={
+                  enableProducts
+                    ? () => {
+                      disableOrEnableMultipleProducts();
+                    }
+                    : () => {
+                      disableOrEnableMultipleProducts();
+                    }
                 }
+                primaryBtnText={enableProducts ? 'Enable' : 'Disable'}
+                primaryBtnIcon={enableProducts ? 'check' : undefined}
+                PrimaryBtnSvgIcon={
+                  enableProducts ? undefined : SVGS.BlockWhiteSvg
+                }
+                primaryBtnIconType={'antdesign'}
+                bgColor="#132C45"
+                selectedSegments={selectedIds.length}
               />
             ) : (
-              <EmptyView
-                minHeight="85.5vh"
-                image={SVGS.NoProducts}
-                header={'No filtered products available.'}
-                subHeader={
-                  'Kindly contact your Principal or support team to enable product catalogue.'
-                }
-              />
-            )
-          ) : selectedTab === 1 ? (
-            <CategoryScreen
-              setSelectedTab={setSelectedTab}
-              selectedTab={selectedTab}
-              categoryFilters={productsResponse?.data?.categoryCodes}
-            />
-          ) : null}
-          {selectedTab === 0 &&
-            userType === 'principal' &&
-            categoryEdit ? (
-            <ProductCategoryMap
-              selectedIds={selectedIds}
-              setSelectedIds={setSelectedIds}
-              fetchProducts={getProducts}
-              setCategoryEdit={setCategoryEdit}
-              setToastMsg={setToastMsg}
-              categoryActionType={categoryActionType}
-              selectedCategories={productsData
-                ?.filter((x) => selectedIds?.includes(x?.productVariantId))
-                ?.map((y) => y?.categories)
-                ?.flat()}
-            />
-          ) : enableProducts || disableProducts ? (
-            <SegmentActionsFooter
-              selectedCountText={`${selectedIds.length} Products Selected`}
-              onClearSelection={() => setSelectedIds([])}
-              onClose={() => {
-                setSelectedIds([]);
-                setEnableProducts(false);
-                setDisableProducts(false);
-              }}
-              isLoading={disableEnableProductResponse?.isLoading}
-              primaryBtnAction={
-                enableProducts
-                  ? () => {
-                    disableOrEnableMultipleProducts();
+              selectedTab === 0 &&
+              toast && (
+                <CustomFooter
+                  left={
+                    <Text
+                      style={{
+                        color: theme.text.primary,
+                        fontFamily: theme.fontConfig.bold.fontFamily,
+                      }}
+                    >{`${selectedIds.length} Products Selected`} </Text>
                   }
-                  : () => {
-                    disableOrEnableMultipleProducts();
+                  right={
+                    <Button
+                      variant={'gradient'}
+                      text={'Add to Cart'}
+                      onPress={postAddToCartItems}
+                      gradientColors={Object.values(theme.gradientButton)}
+                      textStyle={[
+                        styles.buttonText,
+                        {
+                          fontFamily: theme.fontConfig.semiBold.fontFamily,
+                        },
+                      ]}
+                      style={styles.button}
+                      icon={
+                        <Icon
+                          type={'font-awesome'}
+                          name={'arrow-circle-right'}
+                          color={'white'}
+                          size={16}
+                          style={{ marginLeft: 8, marginTop: 3 }}
+                        />
+                      }
+                      isLoading={cartResponse?.isLoading}
+                    />
                   }
-              }
-              primaryBtnText={enableProducts ? 'Enable' : 'Disable'}
-              primaryBtnIcon={enableProducts ? 'check' : undefined}
-              PrimaryBtnSvgIcon={
-                enableProducts ? undefined : SVGS.BlockWhiteSvg
-              }
-              primaryBtnIconType={'antdesign'}
-              bgColor="#132C45"
-              selectedSegments={selectedIds.length}
-            />
-          ) : (
-            selectedTab === 0 &&
-            toast && (
-              <CustomFooter
-                left={
-                  <Text
-                    style={{
-                      color: theme.text.primary,
-                      fontFamily: theme.fontConfig.bold.fontFamily,
-                    }}
-                  >{`${selectedIds.length} Products Selected`} </Text>
-                }
-                right={
-                  <Button
-                    variant={'gradient'}
-                    text={'Add to Cart'}
-                    onPress={postAddToCartItems}
-                    gradientColors={Object.values(theme.gradientButton)}
-                    textStyle={[
-                      styles.buttonText,
-                      {
-                        fontFamily: theme.fontConfig.semiBold.fontFamily,
-                      },
-                    ]}
-                    style={styles.button}
-                    icon={
-                      <Icon
-                        type={'font-awesome'}
-                        name={'arrow-circle-right'}
-                        color={'white'}
-                        size={16}
-                        style={{ marginLeft: 8, marginTop: 3 }}
-                      />
-                    }
-                    isLoading={cartResponse?.isLoading}
-                  />
-                }
-              />
-            )
-          )}
+                />
+              )
+            )}
+          </div>
         </LinearGradientCard>
       </LinearGradientCard>
       <ProductDetailsDrawer
