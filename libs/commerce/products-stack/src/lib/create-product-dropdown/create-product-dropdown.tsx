@@ -1,4 +1,10 @@
-import { CustomPopUp, CustomSvg, ThemeContext, colors } from '@zonofi/shared';
+import {
+  CustomPopUp,
+  CustomSvg,
+  SHARED_SVGS,
+  ThemeContext,
+  colors,
+} from '@zonofi/shared';
 import React, { useContext } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import Icon from 'react-native-easy-icon';
@@ -41,12 +47,9 @@ export const CreateProductDropdown: React.FC<CreateProductDropdownProps> = ({
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
 
-
-
   React.useEffect(() => {
-      (window as any).setAddProductMenu =
-      setPopup
-  },[])
+    (window as any).setAddProductMenu = setPopup;
+  }, []);
 
   return (
     <Hoverable>
@@ -104,6 +107,8 @@ export const CreateProductDropdown: React.FC<CreateProductDropdownProps> = ({
             <Button
               variant="outlined"
               startIcon={<AddCircleOutlineIcon />} // MUI Icon
+              endIcon={<img src={SHARED_SVGS.ArrowDownBlue} alt="" />}
+              className="product-button"
               className="product-button"
               sx={{
                 // borderColor: '#78c4ef',
@@ -111,7 +116,6 @@ export const CreateProductDropdown: React.FC<CreateProductDropdownProps> = ({
                 textTransform: 'none',
                 // fontSize: 16,
                 fontFamily: theme.fontConfig.semiBold.fontFamily,
-                backgroundColor: hovered || popup ? '#e8f4fb' : '#e8f4fb',
                 borderColor: hovered || popup ? '#78c4ef' : 'transparent',
                 '&:hover': {
                   backgroundColor: '#e0f2fe',
@@ -133,7 +137,6 @@ export const CreateProductDropdown: React.FC<CreateProductDropdownProps> = ({
             alignItems: 'baseline',
             justifyContent: 'space-between',
             borderRadius: 4,
-            backgroundColor: 'inherit',
           }}
           event="click"
           arrow={false}
