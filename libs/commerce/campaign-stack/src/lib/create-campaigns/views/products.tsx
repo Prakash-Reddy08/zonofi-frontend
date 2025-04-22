@@ -125,7 +125,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
                         )
                       )
                     : onChange('productsIds', [
-                      //@ts-ignore
+                        //@ts-ignore
                         ...productsIds,
                         item?.productVariants?.[0]?.id.toString(),
                       ]);
@@ -136,7 +136,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
         },
         scheme: item?.productVariants?.[0]?.promotions?.[0]?.promotion ?? '-',
         price: getFormattedAmount(Number(item.productVariants[0]?.price) / 100),
-        packSize: item.productVariants[0]?.packSize ?? '-',
+        packSize: item.productVariants[0]?.packSize ?? '1',
       }));
     }
 
@@ -146,9 +146,11 @@ export const ProductsList: React.FC<ProductsListProps> = ({
     <div className="campaign-products-list">
       <CustomHeader
         left={['heading']}
-        right={ _.isEmpty(productsData)
-          ? []
-          : ['search', 'other', 'filter', 'break', 'pagination']}
+        right={
+          _.isEmpty(productsData)
+            ? []
+            : ['search', 'other', 'filter', 'break', 'pagination']
+        }
         heading={{ text: 'Select Products', fontSize: 14 }}
         pagination={{
           startRecord: campaignProductsResponse?.data?.data?.startRecord || 0,

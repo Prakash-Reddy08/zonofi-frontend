@@ -94,19 +94,23 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
         <>
           <div className="create-campaign-header-back-icon-header">
             {currentStep !== 'Template' ? (
-              <SHARED_SVGS.CloseCross
-                style={{
-                  cursor: 'pointer',
-                }}
-                onClick={() => {
-                  if (currentStep !== 'Details') {
-                    onClick && onClick();
-                  } else {
-                    setActionType &&
-                      setActionType(CampaignActionType.TEMPLATE_VIEW);
-                  }
-                }}
-              />
+              <img
+              alt="back-btn"
+              src={SHARED_SVGS.LeftArrowIcon}
+              height={'20px'}
+              width={'20px'}
+              onClick={() => {
+                if (currentStep !== 'Details') {
+                  onClick && onClick();
+                } else {
+                  setActionType &&
+                    setActionType(CampaignActionType.TEMPLATE_VIEW);
+                }
+              }}
+              style={{
+                cursor: 'pointer'
+              }}
+            />
             ) : (
               // <img
               //   alt="right"

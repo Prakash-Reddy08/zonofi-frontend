@@ -91,8 +91,6 @@ interface InvoicesListProps {
   openSendInvoiceDrawer?: boolean;
   setOpenSendInvoiceDrawer?: React.Dispatch<React.SetStateAction<boolean>>;
   setSelectedInvoiceId?: React.Dispatch<React.SetStateAction<string>>;
-  openPaymentReminderDrawer?: boolean;
-  setOpenPaymentReminderDrawer?: React.Dispatch<React.SetStateAction<boolean>>;
 }
 
 export interface ToastObj {
@@ -119,8 +117,6 @@ export const InvoicesList: React.FC<InvoicesListProps> = ({
   openSendInvoiceDrawer,
   setOpenSendInvoiceDrawer,
   setSelectedInvoiceId,
-  openPaymentReminderDrawer,
-  setOpenPaymentReminderDrawer,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -438,8 +434,6 @@ export const InvoicesList: React.FC<InvoicesListProps> = ({
               setSelectedInvoiceId?.(item?.id);
               setOpenSendInvoiceDrawer?.(true);
             }}
-            openPaymentReminderDrawer={openPaymentReminderDrawer}
-            setOpenPaymentReminderDrawer={setOpenPaymentReminderDrawer}
           />
         ),
       };

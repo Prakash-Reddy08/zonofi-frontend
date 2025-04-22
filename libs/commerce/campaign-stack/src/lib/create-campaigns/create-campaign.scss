@@ -5,7 +5,8 @@
   &-main-conatiner {
     display: flex;
     flex-direction: column;
-   
+    width: 85%;
+    align-self: 'center';
     flex: 1;
   }
   &-campaign-page {
@@ -87,6 +88,8 @@
     flex-direction: column;
     gap: 8px;
     flex: 0.5;
+    height: 80vh;
+    overflow: scroll;
   }
 
   display: flex;
@@ -437,7 +440,7 @@
 .campaign-mobile-preview {
   flex: 0.5;
   display: flex;
-  justify-content: center;
+  justify-content: flex-start!important;
 
   &-msg-template {
     display: flex;
