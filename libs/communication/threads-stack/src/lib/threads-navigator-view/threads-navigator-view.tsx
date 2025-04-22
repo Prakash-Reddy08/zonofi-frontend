@@ -18,8 +18,6 @@ import { ThreadsList } from '../threads-list';
 import { ThreadSidePanelClearFilter } from '../threads-side-panel-header';
 
 export const ThreadsNavigatorView: React.FC = () => {
-  console.log('ThreadsNavigatorView re-rendered');
-
   const [value, setValue] = useState<ChannelTypeEnum>(
     ChannelTypeEnum.CUSTOMERTHREAD
   );

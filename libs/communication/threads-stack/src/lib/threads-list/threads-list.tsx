@@ -36,8 +36,6 @@ export const ThreadsList: React.FC<ThreadsListProps> = ({
   type,
   isArchived = false,
 }) => {
-  console.log('ThreadsList re-rendered');
-
   const { theme } = useContext(ThemeContext);
   const [thData, setThData] = useState<ChannelDetails[]>([]);
   const [isCloseToBottom, setIsCloseToBottom] = useState(false);

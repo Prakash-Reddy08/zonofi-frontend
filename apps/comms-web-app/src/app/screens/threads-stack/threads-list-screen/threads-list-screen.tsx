@@ -45,7 +45,6 @@ import {
 } from '@zonofi/chats-common';
 
 export const ThreadsListScreen: React.FC = () => {
-  console.log('ThreadsListScreen re-rendered');
   const [detailsDrawerState, setDetailsDrawerState] = React.useState(false);
   const channel = useAppSelector(getCurrentChannelId);
   const actionDrawer = useAppSelector(getChatActionDrawer);

@@ -15,8 +15,6 @@ import { ThreadArchivedContainer } from '../thread-archived-container/thread-arc
 import { ThreadsNavigatorView } from '../threads-navigator-view';
 
 export const ThreadsListLeftContainer: React.FC = () => {
-  console.log('ThreadsListLeftContainer re-rendered');
-
   const [isArchivedShow, setIsArchivedShow] = useState(false);
 
   useEffect(() => {
