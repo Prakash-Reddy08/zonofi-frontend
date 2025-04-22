@@ -1737,4 +1737,7 @@ export const globalStyles = StyleSheet.create({
     marginLeft: 1.5,
     marginTop: 1,
   },
+  mtactualWidthHalf: {
+    marginTop: ACTUAL_WIDTH * 0.5
+  }
 });
