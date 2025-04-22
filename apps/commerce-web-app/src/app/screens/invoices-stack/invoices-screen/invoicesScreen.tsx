@@ -72,6 +72,7 @@ import {
   PaymentReminderDrawer,
 } from '@zonofi/commerce-common';
 import { ZoTooltip } from '@zonofi/zo-components';
+import { Tooltip } from '@mui/material';
 interface searchInvoice {
   workspaceId: string;
   searchKey: string;
@@ -584,7 +585,7 @@ export const InvoicesScreen: React.FC = () => {
                 },
               }}
               extraJSXElements={[
-                <ZoTooltip title="Payment Reminder">
+                <Tooltip title="Payment Reminder">
                   <img
                     src={SHARED_SVGS.ReminderIcon}
                     alt=""
@@ -598,7 +599,7 @@ export const InvoicesScreen: React.FC = () => {
                       cursor: 'pointer',
                     }}
                   />
-                </ZoTooltip>,
+                </Tooltip>,
                 <InvoiceBulkActionsDropdown
                   setBulkInvoiceDownload={setBulkInvoiceDownload}
                   setBulkPaymentRequest={setBulkPaymentRequest}
