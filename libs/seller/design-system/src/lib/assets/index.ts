@@ -226,6 +226,7 @@ import Add from './svgs/Add.svg';
 import SuccessConnect from './svgs/SuccessConnect.svg';
 import ConnectError from './svgs/ConnectError.svg';
 import { ReactComponent as Refresh } from './svgs/Refresh.svg';
+import { ReactComponent as DownloadHistory } from './svgs/download_history.svg';
 
 export const Z_SVGS = {
   DownloadApp: DownloadApp,
@@ -279,6 +280,7 @@ export const Z_SVGS = {
   InvoiceFeedGrey: InvoiceFeedGrey,
   LedgerFeed: LedgerFeed,
   LedgerFeedGrey: LedgerFeedGrey,
+  DownloadHistory,
   OrderFeed: OrderFeed,
   OrderFeedGrey: OrderFeedGrey,
   PaymentFeed: PaymentFeed,

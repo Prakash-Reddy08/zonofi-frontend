@@ -366,6 +366,7 @@ import DocumentColor from './svgs/document-color.svg';
 import DefaultCheckboxNew from './svgs/default-checkbox-new.svg';
 import CheckedCheckboxNew from './svgs/checked-checkbox-new.svg';
 import NeutralCheckboxNew from './svgs/neutral-checkbox-new.svg';
+import DownloadHistory from './svgs/download_history.svg';
 import ThreadsNoView from './pngs/threads-no-view.png';
 import FileNew from './svgs/file-new.svg';
 import FileUpload from './svgs/file-upload.svg';
@@ -378,6 +379,10 @@ import ImageUpload from './pngs/image-upload.png';
 import { ReactComponent as WabaUserIcon } from './svgs/wabaUserIcon.svg';
 import tagBlackIcon from './svgs/tagBlack.svg';
 import wabaIcon from './svgs/waba.svg';
+import Danger from './svgs/danger.svg';
+import Free from './svgs/Free.svg';
+import Offer from './svgs/offer.svg';
+import DoubleTick from './svgs/double_tick.svg';
 import leftDown from './svgs/left_down.svg';
 import CheckoutPng from './pngs/checkout.png';
 import tagWhiteIcon from './svgs/tagWhite.svg';
@@ -465,6 +470,10 @@ import StartIcon from './svgs/start-icon.svg';
 import Seen from './svgs/seen.svg';
 import Deliverd from './svgs/delivered.svg';
 import Sent from './svgs/sent.svg';
+import NotificationThreadIcon from './svgs/notificationThreadIcon.svg';
+import NotificationZoeyIcon from './svgs/notificationZoeyIcon.svg';
+import NotificationWAppSyncedIcon from './svgs/notificationWAppSyncedIcon.svg';
+import NotificationTransactionIcon from './svgs/notificationTransactionIcon.svg';
 
 export const SHARED_LOTTIES = {
   FreeBadgeLottie,
@@ -509,6 +518,10 @@ export const SHARED_SVGS = {
   PencilLargeWabaMaster: PencilLargeWabaMaster,
   DragHandle: DragHandleComp,
   BulbIcon,
+  Danger,
+  Free,
+  Offer,
+  DoubleTick,
   CampaignFilled: CampaignFilled,
   BulletDefault,
   BulletIcon,
@@ -518,6 +531,7 @@ export const SHARED_SVGS = {
   DownArrowBlue: DownArrowBlue,
   AddCircleUnfilled: AddCircleUnfilled,
   DateIcon,
+  DownloadHistory,
   ListView: ListView,
   offerIcon,
   TemplatePreviewBottom: TemplatePreviewBottom,
@@ -525,6 +539,10 @@ export const SHARED_SVGS = {
   PencilLarge: PencilLarge,
   GalleryView: GalleryView,
   SearchNew: SearchNew,
+  NotificationThreadIcon,
+  NotificationZoeyIcon,
+  NotificationWAppSyncedIcon,
+  NotificationTransactionIcon,
   ReplyComp: ReplyComp,
   ListViewComp: ListViewComp,
   ZoCoinIcon: ZoCoinIcon,

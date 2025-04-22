@@ -567,13 +567,18 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
         <Tooltip title="Download History">
           <div
             onClick={download?.onClick}
-            style={{ paddingRight: 5, paddingLeft: 5 }}
+            style={{
+              display: 'flex',
+              padding: 8,
+              alignItems: 'center',
+              justifyContent: 'center',
+            }}
           >
             <CustomSvg
-              svg={Z_SVGS.DownloadFile}
-              colors={{}}
-              height={32}
-              width={32}
+              svg={Z_SVGS.DownloadHistory}
+              colors={{ fill: 'black' }}
+              height={20}
+              width={20}
             />
           </div>
         </Tooltip>

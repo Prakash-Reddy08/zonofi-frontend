@@ -21,12 +21,10 @@ import {
   AddAction,
   TexWithTruncate,
   getConfigBasedHeaderText,
-} from '@zonofi/shared';
-import {
   AddToCart,
   AddToOrder,
   TextWithOffer,
-} from '@zonofi/seller-design-system';
+} from '@zonofi/shared';
 import Icon from 'react-native-easy-icon';
 import { Text, TouchableOpacity, View, Image } from 'react-native';
 import _ from 'lodash';
@@ -121,7 +119,6 @@ export const useReactTableCell = (
                     ...theme.fontConfig.regular,
                     color: theme.text.primary,
                     fontSize: 16,
-                   
                   }}
                 >
                   {details}
