@@ -168,6 +168,7 @@ export const CreateCampaign: React.FC<CreateCampaignProps> = ({
           campaignData={campaignData}
           error={error}
           fileData={fileData}
+          setCurrentStep={setCurrentStep}
           onButtonClick={() => {
             dispatch(updateSearchKey(''));
             dispatch(updateSearchActive(false));

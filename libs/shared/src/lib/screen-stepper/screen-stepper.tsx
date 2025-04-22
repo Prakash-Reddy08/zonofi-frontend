@@ -1,15 +1,18 @@
 import React, { useContext } from 'react';
 import { ThemeContext } from '../contexts/ThemeContext';
 import './screen-stepper.scss';
+import { globalStyles } from '../styles/global-style';
 
 interface ScreenStepperProps {
   steps: string[];
   activeStep: string;
+  setCurrentStep?: React.Dispatch<React.SetStateAction<string>>
 }
 
 export const ScreenStepper: React.FC<ScreenStepperProps> = ({
   steps,
   activeStep,
+  setCurrentStep,
 }) => {
   const { theme } = useContext(ThemeContext);
 
@@ -44,11 +47,27 @@ export const ScreenStepper: React.FC<ScreenStepperProps> = ({
           };
         };
         return (
-          <>
+          <div
+            style={{
+              ...globalStyles.displayFlex,
+              ...globalStyles.flexRowAlCenterJcSpaceBetn,
+              cursor:
+                index < steps?.map((i) => i)?.indexOf(activeStep)
+                  ? 'pointer'
+                  : 'default',
+            }}
+            onClick={() => {
+              if (index < steps?.map((i) => i)?.indexOf(activeStep)) {
+                setCurrentStep && setCurrentStep(step);
+              }
+            }}
+          >
             <div
               className={`screen-stepper-step-circle ${getClasses()?.circle}`}
             >
-              <span style={{...theme.fontConfig.semiBold, fontSize:'12px', }}>{index + 1} </span>
+              <span style={{ ...theme.fontConfig.semiBold, fontSize: '12px' }}>
+                {index + 1}{' '}
+              </span>
             </div>
             <span
               className={`screen-stepper-step-text screen-stepper-step-text-1  ${
@@ -60,7 +79,7 @@ export const ScreenStepper: React.FC<ScreenStepperProps> = ({
             {steps?.length !== index + 1 && (
               <div className={getClasses().divider} />
             )}
-          </>
+          </div>
         );
       })}
     </div>

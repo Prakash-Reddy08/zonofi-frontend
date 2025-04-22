@@ -37,6 +37,7 @@ interface CampaignHeaderProps {
   onChange: (key: string, val: any) => void;
   error: string;
   onCloseDrawer?: () => void;
+  setCurrentStep?: React.Dispatch<React.SetStateAction<string>>;
 }
 export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
   steps,
@@ -56,6 +57,7 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
   onChange,
   error,
   onCloseDrawer,
+  setCurrentStep,
 }) => {
   const {
     openAddProductDrawer,
@@ -79,11 +81,15 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
 
   const renderColseIcon = () => (
     <div className="create-campaign-header-coin-close-btn">
-      <SHARED_SVGS.CloseCross
+      <img
         onClick={() => onClose()}
+        alt="right"
+        src={SHARED_SVGS.CloseIconNew}
         style={{
           cursor: 'pointer',
         }}
+        width={'24px'}
+        height={'24px'}
       />
     </div>
   );
@@ -101,7 +107,7 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
           <>
             <div className="create-campaign-header-back-icon-header">
               {currentStep !== 'Template' ? (
-                <img
+               <img
                   alt="back-btn"
                   src={SHARED_SVGS.LeftArrowIcon}
                   height={'20px'}
@@ -137,13 +143,15 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
                 fontStyle="semibold"
               />
             </div>
-            <ScreenStepper steps={steps ?? []} activeStep={currentStep ?? ''} />
+            <ScreenStepper
+              steps={steps ?? []}
+              activeStep={currentStep ?? ''}
+              setCurrentStep={setCurrentStep}
+            />
           </>
         ) : (
           <div style={{ display: 'flex', alignItems: 'center' }}>
-            {actionType === CampaignActionType.UPLOAD_CUSTOMER && (
               <div style={{ ...globalStyles.mR10 }}>{renderColseIcon()}</div>
-            )}
             <GetString
               text={
                 actionType === CampaignActionType.UPLOAD_CUSTOMER
@@ -281,16 +289,21 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
               )}
             </div>
           ) : (
-            actionType === CampaignActionType.CUSTOMER_EDIT && (
+             actionType === CampaignActionType.CAMPAIGN_EDIT && (
               <DualButton
                 primary={{
-                  text: 'Done',
+                  text: 'Save',
                   onClick: () => {
-                    onCloseDrawer && onCloseDrawer();
+                      onChange('publishNow', false);
+                      onClickPublish(false);
+                      onCloseDrawer && onCloseDrawer();
                   },
+                  showTick: true,
                   disabled: isSaveDisabled,
                   backgroundColor: isSaveDisabled ? '#999' : '#32A7E8',
                   borderRadius: '4px',
+                  font: 'semibold',
+                  width: '169px'
                 }}
               />
             )
