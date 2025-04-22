@@ -28,6 +28,7 @@ interface SegmentGroupProps {
   folders?: Folder[];
   channels?: ChannelType[];
   selectedChannelIds: string[];
+  alreadySelectedChannelIds: string[]
   toggleChecked: (id: string, value: boolean) => void;
 }
 
@@ -35,6 +36,7 @@ export const AddSegmentsTreeFilter: React.FC<SegmentGroupProps> = ({
     folders = [],
     channels = [],
     selectedChannelIds = [],
+    alreadySelectedChannelIds = [],
     toggleChecked,
   }) => {
     const [expandedFolderIds, setExpandedFolderIds] = useState<string[]>([]);
@@ -81,6 +83,7 @@ export const AddSegmentsTreeFilter: React.FC<SegmentGroupProps> = ({
                   folders={item.subFolders}
                   channels={item.channels}
                   selectedChannelIds={selectedChannelIds}
+                  alreadySelectedChannelIds={alreadySelectedChannelIds}
                   toggleChecked={toggleChecked}
                 />
               </View>
@@ -91,6 +94,8 @@ export const AddSegmentsTreeFilter: React.FC<SegmentGroupProps> = ({
   
       if (item.type === 'channel') {
         const isSelected = selectedChannelIds.includes(item.id);
+        const isAlreadySelected = alreadySelectedChannelIds.includes(item.id);
+        console.log(isAlreadySelected)
         return (
           <TouchableOpacity
             key={item.id}
@@ -102,6 +107,7 @@ export const AddSegmentsTreeFilter: React.FC<SegmentGroupProps> = ({
             ]}
             hitSlop={{ left: 5, top: 5, right: 5, bottom: 5 }}
             onPress={() => toggleChecked(item.id, !isSelected)}
+            disabled={isAlreadySelected}
           >
             <Icon
               type="material-community"

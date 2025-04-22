@@ -38,11 +38,11 @@ export const AssignSegmentsOrRoutesModal = forwardRef(
     const [routes, setRoutes] = useState<any>();
     const [customerSegments, setCustomerSegments] = useState<any>();
     const [selectedChannelIds, setSelectedChannelIds] = useState<string []>([]);
+    const [alreadySelectedChannelIds, setAlreadySelectedChannelIds] = useState<string []>([]);
     const [getChannelsAPI, getChannelsAPIResponse] = useLazyGetChannelsQuery();
     const [addChannelMembers] = useAddChannelMemberMutation();
     const [searchText, setSearchText] = useState<string>('')
     const isClearRef = useRef(false);
-
 
      useEffect(() => {
       setSelectedChannelIds(
@@ -50,6 +50,11 @@ export const AssignSegmentsOrRoutesModal = forwardRef(
           .filter(section => section.title === props.title)  
           .flatMap(section => section.data.map(item => item.id))  
       );
+      setAlreadySelectedChannelIds(
+        props.addedChannelData
+      .filter(section => section.title === props.title)  
+      .flatMap(section => section.data.map(item => item.id)) 
+      )  
         if (getChannelsAPIResponse.isSuccess && getChannelsAPIResponse.data) {
           const routesFolder = getChannelsAPIResponse.data.folders.find(
             (f) => f.name === 'routes'
@@ -179,8 +184,11 @@ export const AssignSegmentsOrRoutesModal = forwardRef(
 
     const addMembersAndCustomersToChannel = async (
     ) => {
+      const newChannelIds = selectedChannelIds.filter(
+        (id) => !alreadySelectedChannelIds.includes(id)
+      );
       await Promise.all(
-        selectedChannelIds.map((id) => {
+        newChannelIds.map((id) => {
           return addChannelMembers({
             channelId: id,
             workspaceId,
@@ -262,6 +270,7 @@ export const AssignSegmentsOrRoutesModal = forwardRef(
               folders={props.title === 'Routes'  ? routes?.subFolders || []: customerSegments?.subFolders || []}
               channels={props.title === 'Routes' ? routes?.channels : customerSegments?.channels}
               selectedChannelIds={selectedChannelIds || []}
+              alreadySelectedChannelIds = {alreadySelectedChannelIds}
               toggleChecked={(id, value) => {
                 setSelectedChannelIds((prevSelected) => {
                   if (value) {
