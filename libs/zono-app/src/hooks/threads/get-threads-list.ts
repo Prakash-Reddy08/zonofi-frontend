@@ -1,4 +1,8 @@
-import { ChannelCustomType, useGetThreads } from '@zonofi/chats-common';
+import {
+  ChannelCustomType,
+  ThreadsPayload,
+  useGetThreads,
+} from '@zonofi/chats-common';
 import {
   AppliedFiltersData,
   BooleanFilterKeys,
@@ -21,8 +25,8 @@ import {
   useLazyGetChannelByFolderQuery,
 } from '@zonofi/seller-rtk-store';
 import { useCallback, useEffect, useState } from 'react';
-import { getSelectedFilterIds } from '../../smart-filter';
-import { camelCase, isEmpty } from 'lodash';
+import { getSelectedFilterIds, hasAppliedFilters } from '../../smart-filter';
+import { camelCase } from 'lodash';
 
 interface ThreadsListPayload {
   screen: MobileSiftScreen;
@@ -40,9 +44,8 @@ export const useGetThreadsList = ({ screen }: ThreadsListPayload) => {
   const workspaceId = useAppSelector(getWorkspaceId);
   const loggedInUser = useGetLoggedInUserType();
 
-  console.log('useGetThreadsList', threads);
-
   const { booleanFilter = [], ...restAppliedFilters } = appliedFilters || {};
+  const isFilterApplied = hasAppliedFilters(screen, restAppliedFilters);
 
   const filterUnreadThreads = useCallback(
     (threads: ChannelDetails[]): ChannelDetails[] => {
@@ -61,12 +64,10 @@ export const useGetThreadsList = ({ screen }: ThreadsListPayload) => {
   );
 
   const handleRequest = useCallback(
-    (type: ChannelCustomType, filters?: FiltersPayload) => {
-      fetchThreads({
-        type,
-        filters,
-      }).then((data) => {
+    (payload: ThreadsPayload) => {
+      fetchThreads(payload).then((data) => {
         const filtered = filterUnreadThreads(data);
+        console.log('useGetThreadsList line:68', data.length);
         setThreads(filtered);
       });
     },
@@ -74,20 +75,21 @@ export const useGetThreadsList = ({ screen }: ThreadsListPayload) => {
   );
 
   const fetchThreadsList = useCallback(
-    (type: ChannelCustomType) => {
-      if (restAppliedFilters && !isEmpty(restAppliedFilters)) {
+    ({ type, ...rest }: Omit<ThreadsPayload, 'filters'>) => {
+      if (isFilterApplied) {
         if (type === ChannelCustomType.CustomerThread) {
           const filters = buildCustomerThreadFilter(restAppliedFilters || {});
-          handleRequest(type, filters);
+          handleRequest({ type, filters, ...rest });
         }
         if (type === ChannelCustomType.IssueThread) {
           const filters = buildIssueThreadFilter(restAppliedFilters || {});
-          handleRequest(type, filters);
+          handleRequest({ type, filters, ...rest });
         }
+      } else {
+        handleRequest({ type, ...rest });
       }
-      handleRequest(type);
     },
-    [handleRequest, restAppliedFilters]
+    [handleRequest, isFilterApplied, restAppliedFilters]
   );
 
   const getRoutes = useCallback(() => {
@@ -105,7 +107,14 @@ export const useGetThreadsList = ({ screen }: ThreadsListPayload) => {
     dispatch(updateShowRoutes(needToShowRoutes));
   }, [loggedInUser, routes, routesResponse]);
 
-  return { threads, fetchThreadsList, isLoadingThreads, getRoutes, routes };
+  return {
+    threads,
+    fetchThreadsList,
+    isLoadingThreads,
+    getRoutes,
+    routes,
+    isFilterApplied,
+  };
 };
 
 const buildCustomerThreadFilter = (

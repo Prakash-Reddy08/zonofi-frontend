@@ -10,17 +10,17 @@ import { Divider, EmptyStateView, SectionList, Text } from '../../common';
 import { colors, globalStyles } from '../../styles';
 import { ThreadItem } from './thread-item';
 import { SVGS } from '../../assets';
-import { Strings } from '../../constants';
+import { ACTUAL_HEIGHT, Strings } from '../../constants';
 import { ClosedThreadActionHeader } from './closed-thread-action-header';
 import { ChannelCustomType, sortThreads } from '@zonofi/chats-common';
 import { FlashList } from '@shopify/flash-list/src';
 import { ThreadsListLoader } from './threads-list-loader';
-import { RefreshControl } from 'react-native';
+import { RefreshControl, View } from 'react-native';
 import { ThreadsScreenTabs } from '../../types';
-import { isNull } from 'lodash';
 import { RouteItem } from './route-item';
 import { useFocusEffect } from '@react-navigation/native';
 import { useGetThreadsList } from '../../hooks';
+import { ActivityIndicator } from 'react-native-paper';
 
 export interface ThreadsSection {
   title: string;
@@ -39,6 +39,7 @@ interface ThreadsListProps {
   onActiveCheckIn: () => void;
   currentTab: ThreadsScreenTabs;
   screen: MobileSiftScreen;
+  isArchive?: boolean;
 }
 
 const RenderTitle: React.FC<{ title: string }> = ({ title }) => {
@@ -76,11 +77,10 @@ const ListEmptyComponent: React.FC<{ type: ThreadsScreenTabs | null }> = ({
   );
 };
 
-const ListHeaderComponent: React.FC<{ type: ThreadsScreenTabs | null }> = ({
-  type,
+const ListHeaderComponent: React.FC<{ isArchive: boolean }> = ({
+  isArchive,
 }) => {
-  if (isNull(type) || type === ThreadsScreenTabs.Issues)
-    return <ClosedThreadActionHeader />;
+  if (isArchive) return <ClosedThreadActionHeader />;
   return null;
 };
 
@@ -93,13 +93,18 @@ const ThreadsListContainer: React.FC<ThreadsListProps> = ({
   onActiveCheckIn,
   currentTab,
   screen,
+  isArchive = false,
 }) => {
-  console.log('ThreadsList re-rendered');
-  const { fetchThreadsList, isLoadingThreads, getRoutes, threads, routes } =
-    useGetThreadsList({
-      screen,
-    });
-
+  const {
+    fetchThreadsList,
+    isLoadingThreads,
+    getRoutes,
+    threads,
+    routes,
+    isFilterApplied,
+  } = useGetThreadsList({
+    screen,
+  });
   const isBuyerAndSeller = useAppSelector(getBuyerOrSeller) === 'both';
   const workspaceId = useAppSelector(getWorkspaceId);
   const [refreshing, setRefreshing] = React.useState<boolean>(false);
@@ -113,38 +118,43 @@ const ThreadsListContainer: React.FC<ThreadsListProps> = ({
     setTimeout(() => setRefreshing(false), 1000);
   }, []);
 
-  console.log('ThreadsList threads', threads);
-
-  const fetchData = () => {
+  const fetchData = ({ refresh }: { refresh: boolean }) => {
     if (type === ThreadsScreenTabs.Routes) {
       getRoutes();
     } else {
-      fetchThreadsList(
-        type ? THREADS_SCREEN_TABS_MAP[type] : ChannelCustomType.All
-      );
+      fetchThreadsList({
+        type: type ? THREADS_SCREEN_TABS_MAP[type] : ChannelCustomType.All,
+        refresh,
+        isClosedIssues: type === ThreadsScreenTabs.Issues && isArchive,
+      });
     }
   };
 
   const onEndReached = () => {
     if (dataLength !== 0 && type !== ThreadsScreenTabs.Routes) {
-      fetchData();
+      fetchData({ refresh: false });
     }
   };
 
   useFocusEffect(
     useCallback(() => {
       if (type === currentTab && dataLength === 0) {
-        console.log('here -> line:138', type, currentTab, dataLength);
-        fetchData();
+        fetchData({ refresh: false });
       }
     }, [currentTab, dataLength, type])
   );
 
   useEffect(() => {
-    if (refreshing) fetchData();
-  }, [refreshing, type]);
+    if (refreshing) {
+      fetchData({ refresh: true });
+    }
+  }, [refreshing]);
 
-  if (isLoadingThreads) return <ThreadsListLoader />;
+  useEffect(() => {
+    fetchData({ refresh: false });
+  }, [isFilterApplied]);
+
+  if (isLoadingThreads && threads.length === 0) return <ThreadsListLoader />;
 
   if (isBuyerAndSeller) {
     const principals = threads.filter(
@@ -175,7 +185,7 @@ const ThreadsListContainer: React.FC<ThreadsListProps> = ({
         renderTitle={(title) => <RenderTitle title={title} />}
         ItemSeparatorComponent={ItemSeparatorComponent}
         ListEmptyComponent={<ListEmptyComponent type={type} />}
-        ListHeaderComponent={<ListHeaderComponent type={type} />}
+        ListHeaderComponent={<ListHeaderComponent isArchive={isArchive} />}
         onEndReachedThreshold={0.5}
         onEndReached={onEndReached}
         refreshControl={
@@ -220,7 +230,22 @@ const ThreadsListContainer: React.FC<ThreadsListProps> = ({
       )}
       ItemSeparatorComponent={ItemSeparatorComponent}
       ListEmptyComponent={<ListEmptyComponent type={type} />}
-      ListHeaderComponent={<ListHeaderComponent type={type} />}
+      ListHeaderComponent={<ListHeaderComponent isArchive={isArchive} />}
+      ListFooterComponent={
+        isLoadingThreads ? (
+          <View
+            style={[
+              { height: ACTUAL_HEIGHT * 0.1 },
+              globalStyles.alCentJcCenter,
+            ]}
+          >
+            <ActivityIndicator
+              size={'small'}
+              color={colors['lightTheme'].brandiesBlue}
+            />
+          </View>
+        ) : null
+      }
       onEndReachedThreshold={0.5}
       onEndReached={onEndReached}
       refreshControl={
