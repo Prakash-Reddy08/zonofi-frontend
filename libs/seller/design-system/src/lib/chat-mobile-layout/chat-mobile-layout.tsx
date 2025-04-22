@@ -69,7 +69,7 @@ export const ChatMobileLayout: React.FC<ChatMobileLayoutProps> = ({
         {children}
       </div>
 
-      <div className="chat-mobile-layout-footer">
+      {/* <div className="chat-mobile-layout-footer">
         <div className="chat-mobile-layout-footer-input">
           <img />
           <div className="chat-mobile-layout-footer-input-message" />
@@ -79,7 +79,7 @@ export const ChatMobileLayout: React.FC<ChatMobileLayoutProps> = ({
         <div className="chat-mobile-layout-footer-home">
           <div className="chat-mobile-layout-footer-home-btn" />
         </div>
-      </div>
+      </div> */}
     </div>
   );
 };
