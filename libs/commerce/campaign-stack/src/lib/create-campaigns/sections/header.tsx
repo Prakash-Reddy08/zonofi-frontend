@@ -221,11 +221,11 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
                 primary={{
                   text:
                     currentStep === 'Details'
-                      ? 'Select Products'
+                      ? 'Next'
                       : currentStep === 'Products'
-                      ? 'Continue to select Customers'
+                      ? 'Next'
                       : currentStep === 'Customers'
-                      ? 'Go to Preview'
+                      ? 'Next'
                       : currentStep === 'Preview'
                       ? _.isEmpty(campaignData.startDate)
                         ? 'Publish Now'
@@ -291,23 +291,33 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
           )}
         </>
       )}
+        {
+          openAddCustomerDrawer && (
+            <CustomerAddDrawer
+            isOpenDrawer={openAddCustomerDrawer}
+            setIsOpenDrawer={setOpenCustomerDrawer}
+            getCustomers={() => null}
+            customerDetailsResponse={undefined}
+            getCustomerDetailsIsLoading={false}
+            getCustomerDetailsIsError={false}
+          />
+          )
+        }
 
-      <CustomerAddDrawer
-        isOpenDrawer={openAddCustomerDrawer}
-        setIsOpenDrawer={setOpenCustomerDrawer}
-        getCustomers={() => null}
-        customerDetailsResponse={undefined}
-        getCustomerDetailsIsLoading={false}
-        getCustomerDetailsIsError={false}
-      />
-      <ProductAddDrawer
-        isOpenDrawer={openAddProductDrawer}
-        setIsOpenDrawer={setOpenAddProductDrawer}
-        getProducts={() => null}
-        productDetailsResponse={[]}
-        productDetailsResponseIsLoading={false}
-        productDetailsDivisionSummary={undefined}
-      />
+        {
+          openAddProductDrawer && (
+            <ProductAddDrawer
+            isOpenDrawer={openAddProductDrawer}
+            setIsOpenDrawer={setOpenAddProductDrawer}
+            getProducts={() => null}
+            productDetailsResponse={[]}
+            productDetailsResponseIsLoading={false}
+            productDetailsDivisionSummary={undefined}
+          />
+          )
+        }
+
+   
     </div>
   );
 };
