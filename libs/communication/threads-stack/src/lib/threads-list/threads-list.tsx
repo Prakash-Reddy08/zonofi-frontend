@@ -24,7 +24,6 @@ import { ThreadsTab } from './threads-tab';
 interface ThreadsListProps {
   type: ChannelTypeEnum;
   isArchived?: boolean;
-  isTabChanged?: boolean;
 }
 
 const ThreadTabTypeMap: Partial<Record<ChannelTypeEnum, ChannelCustomType>> = {
@@ -36,15 +35,16 @@ const ThreadTabTypeMap: Partial<Record<ChannelTypeEnum, ChannelCustomType>> = {
 export const ThreadsList: React.FC<ThreadsListProps> = ({
   type,
   isArchived = false,
-  isTabChanged,
 }) => {
+  console.log('ThreadsList re-rendered');
+
   const { theme } = useContext(ThemeContext);
   const [thData, setThData] = useState<ChannelDetails[]>([]);
   const [isCloseToBottom, setIsCloseToBottom] = useState(false);
-  const [
-    stopLoadingChannelsOnDefaultScrollToBottom,
-    setStopLoadingChannelsOnDefaultScrollToBottom,
-  ] = useState(false);
+  // const [
+  //   stopLoadingChannelsOnDefaultScrollToBottom,
+  //   setStopLoadingChannelsOnDefaultScrollToBottom,
+  // ] = useState(false);
 
   const listRef = useRef<HTMLDivElement>(null);
   const appliedFilter = useAppSelector(getAppliedThreadsFilter);

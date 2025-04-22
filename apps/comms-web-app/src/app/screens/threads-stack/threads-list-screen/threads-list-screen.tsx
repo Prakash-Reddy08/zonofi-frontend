@@ -45,6 +45,7 @@ import {
 } from '@zonofi/chats-common';
 
 export const ThreadsListScreen: React.FC = () => {
+  console.log('ThreadsListScreen re-rendered');
   const [detailsDrawerState, setDetailsDrawerState] = React.useState(false);
   const channel = useAppSelector(getCurrentChannelId);
   const actionDrawer = useAppSelector(getChatActionDrawer);
@@ -88,45 +89,45 @@ export const ThreadsListScreen: React.FC = () => {
     }
   }, [paramChannelId]);
 
-  const {
-    fetchChannelMetadataByIds,
-    fetchChannelMetadataByUpdatedTimeGreaterThan,
-    fetchChannelMetadataByUpdatedTimeLessThan,
-  } = useGetPaginatedThreadsList(ChannelCustomType.CustomerThread);
+  // const {
+  //   fetchChannelMetadataByIds,
+  //   fetchChannelMetadataByUpdatedTimeGreaterThan,
+  //   fetchChannelMetadataByUpdatedTimeLessThan,
+  // } = useGetPaginatedThreadsList(ChannelCustomType.CustomerThread);
 
-  const notFoundChannelId = useAppSelector(getNotFoundChannelId);
-  const customerThreads = useAppSelector(getCustomerThreads);
-  const isChannelFound = customerThreads?.find(
-    (thread) => thread.id === notFoundChannelId
-  );
-  useEffect(() => {
-    if (!isChannelFound && notFoundChannelId) {
-      fetchChannelMetadataByIds([notFoundChannelId]);
-    }
-  }, [notFoundChannelId, isChannelFound]);
+  // const notFoundChannelId = useAppSelector(getNotFoundChannelId);
+  // const customerThreads = useAppSelector(getCustomerThreads);
+  // const isChannelFound = customerThreads?.find(
+  //   (thread) => thread.id === notFoundChannelId
+  // );
+  // useEffect(() => {
+  //   if (!isChannelFound && notFoundChannelId) {
+  //     fetchChannelMetadataByIds([notFoundChannelId]);
+  //   }
+  // }, [notFoundChannelId, isChannelFound]);
 
-  const greaterThanChannelsFetchedForNotFoundChannel = useAppSelector(
-    getGreaterThanChannelsFetchedForNotFoundChannel
-  );
-  const lessThanChannelsFetchedForNotFoundChannel = useAppSelector(
-    getLessThanChannelsFetchedForNotFoundChannel
-  );
+  // const greaterThanChannelsFetchedForNotFoundChannel = useAppSelector(
+  //   getGreaterThanChannelsFetchedForNotFoundChannel
+  // );
+  // const lessThanChannelsFetchedForNotFoundChannel = useAppSelector(
+  //   getLessThanChannelsFetchedForNotFoundChannel
+  // );
 
-  useEffect(() => {
-    if (
-      isChannelFound &&
-      notFoundChannelId &&
-      !greaterThanChannelsFetchedForNotFoundChannel &&
-      !lessThanChannelsFetchedForNotFoundChannel
-    ) {
-      fetchChannelMetadataByUpdatedTimeGreaterThan(isChannelFound.updatedAt);
-      fetchChannelMetadataByUpdatedTimeLessThan(isChannelFound.updatedAt);
-    }
-  }, [
-    customerThreads,
-    greaterThanChannelsFetchedForNotFoundChannel,
-    lessThanChannelsFetchedForNotFoundChannel,
-  ]);
+  // useEffect(() => {
+  //   if (
+  //     isChannelFound &&
+  //     notFoundChannelId &&
+  //     !greaterThanChannelsFetchedForNotFoundChannel &&
+  //     !lessThanChannelsFetchedForNotFoundChannel
+  //   ) {
+  //     fetchChannelMetadataByUpdatedTimeGreaterThan(isChannelFound.updatedAt);
+  //     fetchChannelMetadataByUpdatedTimeLessThan(isChannelFound.updatedAt);
+  //   }
+  // }, [
+  //   customerThreads,
+  //   greaterThanChannelsFetchedForNotFoundChannel,
+  //   lessThanChannelsFetchedForNotFoundChannel,
+  // ]);
 
   useEffect(() => {
     const handleResize = () => {
