@@ -88,6 +88,7 @@ interface Props {
   ) => void;
   bulkSendPayment?: () => void;
   individualInvoiceStatus?: string;
+  onOpenSendInvoiceDrawer?: () => void;
 }
 
 enum DownloadType {
@@ -114,6 +115,7 @@ export const InvoiceDownloadAction: React.FC<Props> = ({
   onPublishMessage,
   bulkSendPayment,
   individualInvoiceStatus,
+  onOpenSendInvoiceDrawer,
 }) => {
   const { theme } = useContext(ThemeContext);
   const workspaceId = useAppSelector(getWorkspaceId);
@@ -272,6 +274,10 @@ export const InvoiceDownloadAction: React.FC<Props> = ({
       });
   };
 
+  const sendInvoiceClick = () => {
+    onOpenSendInvoiceDrawer && onOpenSendInvoiceDrawer();
+  };
+
   const kebabMenuOptions = [
     {
       text: 'Invoice Download',
@@ -291,6 +297,13 @@ export const InvoiceDownloadAction: React.FC<Props> = ({
             })
           );
         }
+      },
+    },
+    {
+      text: 'Send Invoice',
+      icon: SHARED_SVGS.SendArrowBlack,
+      onClick: () => {
+        sendInvoiceClick();
       },
     },
   ];

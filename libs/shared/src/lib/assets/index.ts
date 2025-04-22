@@ -245,6 +245,7 @@ import AcceptTick from './svgs/acceptTick.svg';
 import Location from './svgs/location-pin.svg';
 import PhoneIcon from './svgs/phone-icon.svg';
 import UserIcon from './svgs/user-icon.svg';
+import UserBlackIcon from './svgs/user-black.svg';
 import UploadFileIcon from './svgs/upload-file.svg';
 import LeftArrow from './svgs/left-arrow.svg';
 import MinusIcon from './svgs/minus-icon.svg';
@@ -391,6 +392,7 @@ import CloseBlack from './svgs/closeBlack.svg';
 import BankIcon from './svgs/bank.svg';
 import BankEmptyStateImage from './pngs/bank-empty-state.png';
 import UpiEmptyStateImage from './pngs/upi-empty-state.png';
+import PendingInvoice from './pngs/pending-invoice.png';
 import DropdownOpen from './svgs/dropdownOpen.svg';
 import DropdownClose from './svgs/dropdownClose.svg';
 import BankAccount from './svgs/bankAccount.svg';
@@ -494,6 +496,7 @@ export const SHARED_PNGS = {
   InfoBlue3d,
   DiscountIconNew,
   FreeImage,
+  PendingInvoice,
   BuildCustomer: BuildCustomerList,
   ManageCatalogue,
   SetupWABA: Whatsapp,
@@ -810,6 +813,7 @@ export const SHARED_SVGS = {
   Location,
   PhoneIcon,
   UserIcon,
+  UserBlackIcon,
   LockIcon,
   UploadFileIcon,
   MinusIcon,
