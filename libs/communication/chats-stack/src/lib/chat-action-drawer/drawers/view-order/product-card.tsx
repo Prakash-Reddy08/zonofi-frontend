@@ -68,11 +68,12 @@ export const ProductCard: React.FC<ProductCardProps> = ({
   const promotion = useMemo(() => {
     if (product?.promotions?.length > 0) {
       const item = product?.promotions[0];
-      if (item.promotionType === SchemeTypes.BUYXGETY) {
-        return `Order ${item.minQtyASC} quantity and get ${item.freeQtyASC} free`;
-      } else {
-        return `Order ${item.minQtyASC} quantity, get ${item.discount}% off`;
-      }
+      return item?.name
+      // if (item.promotionType === SchemeTypes.BUYXGETY) {
+      //   return `Order ${item.minQtyASC} quantity and get ${item.freeQtyASC} free`;
+      // } else {
+      //   return `Order ${item.minQtyASC} quantity, get ${item.discount}% off`;
+      // }
     }
     return '';
   }, [product?.promotions]);
