@@ -1,0 +1,283 @@
+import React, { useContext } from 'react';
+import {
+  CustomPopUp,
+  ProductImage,
+  SHARED_SVGS,
+  ThemeContext,
+  colors,
+} from '@zonofi/shared';
+import { DiscountDetailsBelowSKU } from '../discount-details-below-sku/discount-details-below-sku';
+import { Asset, LineDiscount } from '@zonofi/seller-rtk-store';
+import { useGetIsUserPermitted } from '@zonofi/seller-utilities';
+import { titleTruncate } from '@zonofi/common';
+
+/* eslint-disable-next-line */
+interface OrderDataLine {
+  sequence: string | number;
+  orderId?: number;
+  orderLineId?: number;
+  poFileLineId?: string;
+  skuCode: string;
+  title: string;
+  moq: number;
+  quantity: number;
+  price: number;
+  newPrice: number;
+  total: number;
+  newQty: number;
+  productVariantId: number;
+  deleted: boolean;
+  isEdited: boolean;
+  uploadedProductName?: string;
+  uploadedQty?: number;
+  uploadedQuantity?: number;
+  packSize?: number;
+  promotionNames: Array<string>;
+
+  discountedPrice: number;
+  discountedTotal: number;
+  promotionIds: string[];
+  // discountType?: DiscountType;
+  discount?: number;
+}
+
+export interface SkuNameOrderDetailsProps {
+  text: string;
+  promotionId: number;
+  textOverflowLimit?: number;
+  uploadedProductName: string;
+  productVariantId?: number;
+  promotionName: string;
+  updateDiscount: (data: DiscountPayloadData) => void;
+  isEdit: boolean;
+  discountDetails: DiscountDetails | undefined;
+  assets?: Asset[];
+}
+
+export interface DiscountDetails {
+  oldPrice: number;
+  newPrice: number;
+  quantity: number;
+  discount: number | undefined;
+  lineDiscount?: LineDiscount;
+}
+
+export interface DiscountPayloadData {
+  discount: number;
+  discountType: 'percent' | 'direct';
+}
+
+export const SkuNameOrderDetails: React.FC<SkuNameOrderDetailsProps> = ({
+  text,
+  promotionId,
+  textOverflowLimit = 20,
+  uploadedProductName,
+  productVariantId,
+  promotionName,
+  updateDiscount,
+  isEdit,
+  discountDetails,
+  assets,
+}) => {
+  const currentTheme = useContext(ThemeContext);
+
+  const isUserAllowedToEditDiscount = useGetIsUserPermitted([
+    'sales_order_price_edit',
+  ]);
+
+  const { theme } = currentTheme;
+  const productName = () => {
+    return text?.length > textOverflowLimit ? (
+      <CustomPopUp
+        icon={
+          <span
+            style={{
+              ...theme.fontConfig.semiBold,
+              fontWeight: 500,
+              color: theme.text.primary,
+              padding: 0,
+              margin: 0,
+              whiteSpace: 'nowrap',
+            }}
+            className="comms-font-size-regular"
+          >
+            {titleTruncate(text ?? '-', 20)}
+          </span>
+        }
+        arrow={true}
+        color={'#9399B0'}
+        event={'hover'}
+        content={
+          <span
+            style={{
+              color: colors.white.color,
+              ...theme.fontConfig.regular,
+            }}
+            id="generic-table-cell-text"
+            className="comms-font-size-regular"
+          >
+            {text}
+          </span>
+        }
+        padding={'10px'}
+        border={{
+          borderRadius: 3,
+        }}
+      />
+    ) : (
+      <span
+        style={{
+          ...theme.fontConfig.semiBold,
+          fontWeight: 500,
+          color: theme.text.primary,
+          padding: 0,
+          margin: 0,
+          whiteSpace: 'nowrap',
+        }}
+        className="comms-font-size-regular"
+      >
+        {text}
+      </span>
+    );
+  };
+  const productNameUnmapped = () => {
+    return (
+      <span
+        style={{
+          ...theme.fontConfig.regular,
+          color: '#DD360C',
+          padding: 0,
+          margin: 0,
+          marginBottom: 3,
+          whiteSpace: 'nowrap',
+        }}
+        className="comms-font-size-regular"
+      >
+        Unmapped
+      </span>
+    );
+  };
+  const parsedText = () => {
+    return (
+      <>
+        <CustomPopUp
+          icon={
+            <span
+              style={{
+                ...theme.fontConfig.regular,
+                padding: 0,
+                margin: 0,
+                color: '#808285',
+                whiteSpace: 'nowrap',
+                fontStyle: 'italic',
+                fontSize: 12,
+              }}
+              className="comms-font-size-small"
+            >
+              {titleTruncate(`Parsed: ${uploadedProductName}` ?? '', 20)}
+            </span>
+          }
+          arrow={true}
+          color={'#9399B0'}
+          event={'hover'}
+          content={
+            <span
+              style={{
+                color: colors.white.color,
+                ...theme.fontConfig.regular,
+                fontStyle: 'italic',
+
+                fontSize: 12,
+              }}
+              id="generic-table-cell-text"
+              className="comms-font-size-small"
+            >
+              {uploadedProductName}
+            </span>
+          }
+          padding={'10px'}
+          border={{
+            borderRadius: 3,
+          }}
+        />
+        {/* <span
+          style={{
+            ...theme.fontConfig.regular,
+            padding: 0,
+            margin: 0,
+            color: '#808285',
+            whiteSpace: 'nowrap',
+          }}
+          className="comms-font-size-small"
+        >
+          {titleTruncate(`Parsed: ${uploadedProductNLineDiscoame}` ?? '', 20)}
+        </span> */}
+      </>
+    );
+  };
+  const promotionNameRender = () => {
+    return (
+      <span
+        style={{
+          ...theme.fontConfig.regular,
+          padding: 0,
+          margin: 0,
+          color: '#5B3EF4',
+          whiteSpace: 'nowrap',
+          display: 'flex',
+          alignItems: 'center',
+        }}
+        className="comms-font-size-small"
+      >
+        <img
+          src={SHARED_SVGS.PromotionPurplePath}
+          style={{
+            height: 10,
+            color: '#5B3EF4',
+            width: 10,
+            marginRight: 4,
+            transform: 'translateY(1px)',
+          }}
+        />
+        {promotionName}
+      </span>
+    );
+  };
+
+  // Added handleRemoveDiscount function to remove the discount
+  const handleRemoveDiscount = () => {
+    updateDiscount({
+      discountType: 'direct',
+      discount: 0,
+    });
+  };
+
+  const handleApplyDiscount = (data: DiscountPayloadData) => {
+    updateDiscount({
+      discountType: data.discountType,
+      discount: data.discount,
+    });
+  };
+  return (
+    // <div>
+    //   <div>
+    //     <ProductImage productImage={assets?.[0]?.redirectUrl} />
+    //   </div>
+    <div style={{ display: 'flex', flexDirection: 'column' }}>
+      {productVariantId ? productName() : productNameUnmapped()}
+
+      {uploadedProductName && parsedText()}
+      {promotionName && promotionNameRender()}
+      {discountDetails && isUserAllowedToEditDiscount && (
+        <DiscountDetailsBelowSKU
+          handleApplyDiscount={handleApplyDiscount}
+          handleRemoveDiscount={handleRemoveDiscount} // Added prop to pass handleRemoveDiscount
+          discountDetails={discountDetails}
+        />
+      )}
+    </div>
+    // </div>
+  );
+};
+
+export default SkuNameOrderDetails;
