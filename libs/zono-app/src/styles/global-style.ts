@@ -1494,9 +1494,23 @@ export const globalStyles = StyleSheet.create({
     width: 44,
     height: 44,
   },
+  WH50: {
+    width: 50,
+    height: 50,
+  },
   WH55: {
     width: 55,
     height: 55,
+  },
+  WH56: {
+    width: 56,
+    height: 56,
+  },
+  width55: {
+    width: 55,
+  },
+  height53: {
+    height: 53,
   },
   height25: {
     height: 25,
@@ -1743,10 +1757,5 @@ export const globalStyles = StyleSheet.create({
     height: 22,
     marginLeft: 1.5,
     marginTop: 1,
-  },
-  mediaReferencePadding: {
-    paddingTop: 9.5,
-    paddingBottom: 7.5,
-    paddingHorizontal: 5.5,
   },
 });

@@ -75,7 +75,12 @@ export const MediaReferenceScreen: React.FC<
         const filePath = `${ReactNativeBlobUtil.fs.dirs.DownloadDir}/${fileName}.${fileExtension}`;
         const mimeType = MIMEMAP[fileExtension.toLowerCase()];
 
-        await ReactNativeBlobUtil.android.actionViewIntent(filePath, mimeType);
+        setTimeout(async () => {
+          await ReactNativeBlobUtil.android.actionViewIntent(
+            filePath,
+            mimeType
+          );
+        }, 100);
       } catch (error) {
         const errorMessage =
           error instanceof Error ? error.message : String(error);

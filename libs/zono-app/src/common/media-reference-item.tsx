@@ -23,20 +23,23 @@ export const MediaReferenceItem: React.FC<MediaReferenceItemProps> = ({
         return (
           <View
             style={[
-              globalStyles.flexRowAlCenterJcCenter,
-              globalStyles.p2,
+              globalStyles.alCentJcCenter,
               globalStyles.borderRd4,
-              isSelected && globalStyles.borderWidth2,
+              globalStyles.borderWidth2,
               {
-                backgroundColor: colors['lightTheme'].mistGray,
-                borderColor: isSelected ? '#000000' : undefined,
+                borderColor: isSelected
+                  ? colors['lightTheme'].black
+                  : colors['lightTheme'].mistGray,
               },
             ]}
           >
             <Image
               source={{ uri: item?.url }}
-              style={[globalStyles.borderRd4, globalStyles.WH44]}
-              resizeMode="contain"
+              style={[
+                globalStyles.borderRd3,
+                globalStyles.width55,
+                globalStyles.height53,
+              ]}
             />
           </View>
         );
@@ -46,11 +49,13 @@ export const MediaReferenceItem: React.FC<MediaReferenceItemProps> = ({
             style={[
               globalStyles.alCentJcCenter,
               globalStyles.borderRd4,
-              globalStyles.p8,
-              isSelected && globalStyles.borderWidth2,
+              globalStyles.borderWidth2,
+              globalStyles.WH56,
               {
                 backgroundColor: colors['lightTheme'].whiteSmoke,
-                borderColor: isSelected ? '#000000' : undefined,
+                borderColor: isSelected
+                  ? colors['lightTheme'].black
+                  : colors['lightTheme'].mistGray,
               },
             ]}
           >
@@ -63,11 +68,13 @@ export const MediaReferenceItem: React.FC<MediaReferenceItemProps> = ({
             style={[
               globalStyles.alCentJcCenter,
               globalStyles.borderRd4,
-              isSelected && globalStyles.borderWidth2,
-              globalStyles.mediaReferencePadding,
+              globalStyles.borderWidth2,
+              globalStyles.WH56,
               {
                 backgroundColor: colors['lightTheme'].whiteSmoke,
-                borderColor: isSelected ? '#000000' : undefined,
+                borderColor: isSelected
+                  ? colors['lightTheme'].black
+                  : colors['lightTheme'].mistGray,
               },
             ]}
           >

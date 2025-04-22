@@ -25,15 +25,13 @@ export const MediaReferenceContentView: React.FC<
   switch (mediaType) {
     case MediaReferenceType.IMAGE:
       return (
-        <View style={[globalStyles.alCentJcCenter]}>
+        <View style={[globalStyles.flex1, globalStyles.alCentJcCenter]}>
           <Image
             source={{ uri: url }}
             style={[
-              globalStyles.borderRd6,
-              globalStyles.mT20,
               {
                 width: ACTUAL_WIDTH * 0.92,
-                height: ACTUAL_HEIGHT * 0.68,
+                height: ACTUAL_HEIGHT * 0.75,
               },
             ]}
             resizeMode="contain"
