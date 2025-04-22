@@ -89,82 +89,86 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
   );
   return (
     <div className="create-campaign-header">
+      <div
+        style={{
+          ...globalStyles.displayFlex,
+          ...globalStyles.flexRowAlCenter,
+          width: '100%',
+        }}
+      >
+        {actionType === CampaignActionType.CREATE_CAMPAIGN ||
+        actionType === CampaignActionType.TEMPLATE_VIEW ? (
+          <>
+            <div className="create-campaign-header-back-icon-header">
+              {currentStep !== 'Template' ? (
+                <img
+                  alt="back-btn"
+                  src={SHARED_SVGS.LeftArrowIcon}
+                  height={'20px'}
+                  width={'20px'}
+                  onClick={() => {
+                    if (currentStep !== 'Details') {
+                      onClick && onClick();
+                    } else {
+                      setActionType &&
+                        setActionType(CampaignActionType.TEMPLATE_VIEW);
+                    }
+                  }}
+                  style={{
+                    cursor: 'pointer',
+                  }}
+                />
+              ) : (
+                // <img
+                //   alt="right"
+                //   src={SHARED_SVGS.CloseCrossSvg}
+                //   style={{
+                //     cursor: 'pointer',
+                //   }}
+                //   width={'24px'}
+                //   height={'24px'}
 
-      <div style={{...globalStyles.displayFlex, ...globalStyles.flexRowAlCenter}}>
-      {actionType === CampaignActionType.CREATE_CAMPAIGN ||
-      actionType === CampaignActionType.TEMPLATE_VIEW ? (
-        <>
-          <div className="create-campaign-header-back-icon-header">
-            {currentStep !== 'Template' ? (
-              <img
-              alt="back-btn"
-              src={SHARED_SVGS.LeftArrowIcon}
-              height={'20px'}
-              width={'20px'}
-              onClick={() => {
-                if (currentStep !== 'Details') {
-                  onClick && onClick();
-                } else {
-                  setActionType &&
-                    setActionType(CampaignActionType.TEMPLATE_VIEW);
-                }
-              }}
-              style={{
-                cursor: 'pointer'
-              }}
-            />
-            ) : (
-              // <img
-              //   alt="right"
-              //   src={SHARED_SVGS.CloseCrossSvg}
-              //   style={{
-              //     cursor: 'pointer',
-              //   }}
-              //   width={'24px'}
-              //   height={'24px'}
+                renderColseIcon()
+              )}
 
-              renderColseIcon()
+              <GetString
+                text="Create Campaign"
+                fontSize="16px"
+                fontStyle="semibold"
+              />
+            </div>
+            <ScreenStepper steps={steps ?? []} activeStep={currentStep ?? ''} />
+          </>
+        ) : (
+          <div style={{ display: 'flex', alignItems: 'center' }}>
+            {actionType === CampaignActionType.UPLOAD_CUSTOMER && (
+              <div style={{ ...globalStyles.mR10 }}>{renderColseIcon()}</div>
             )}
-
             <GetString
-              text="Create Campaign"
+              text={
+                actionType === CampaignActionType.UPLOAD_CUSTOMER
+                  ? 'Upload from File'
+                  : actionType === CampaignActionType.CAMPAIGN_EDIT
+                  ? 'Edit Campaign'
+                  : actionType === CampaignActionType.CUSTOMER_EDIT
+                  ? 'Edit Customer'
+                  : 'Edit Product'
+              }
               fontSize="16px"
               fontStyle="semibold"
+              style={{ marginRight: 4 }}
             />
+            {status && (
+              <GetStatus
+                text={status}
+                bgColor={getColor(status).bgColor}
+                fontColor={getColor(status).fontColor}
+                customStyles={{ marginTop: 4 }}
+              />
+            )}
           </div>
-          <ScreenStepper steps={steps ?? []} activeStep={currentStep ?? ''} />
-        </>
-      ) : (
-        <div style={{ display: 'flex', alignItems: 'center' }}>
-          {actionType === CampaignActionType.UPLOAD_CUSTOMER && (
-            <div style={{ ...globalStyles.mR10 }}>{renderColseIcon()}</div>
-          )}
-          <GetString
-            text={
-              actionType === CampaignActionType.UPLOAD_CUSTOMER
-                ? 'Upload from File'
-                : actionType === CampaignActionType.CAMPAIGN_EDIT
-                ? 'Edit Campaign'
-                : actionType === CampaignActionType.CUSTOMER_EDIT
-                ? 'Edit Customer'
-                : 'Edit Product'
-            }
-            fontSize="16px"
-            fontStyle="semibold"
-            style={{ marginRight: 4 }}
-          />
-          {status && (
-            <GetStatus
-              text={status}
-              bgColor={getColor(status).bgColor}
-              fontColor={getColor(status).fontColor}
-              customStyles={{ marginTop: 4 }}
-            />
-          )}
-        </div>
-      )}
+        )}
       </div>
-    
 
       {actionType === CampaignActionType.UPLOAD_CUSTOMER && isFileParsed ? (
         <div className="create-campaign-header-upload-preview">
@@ -236,9 +240,7 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
                         : 'Save & Schedule'
                       : 'Publish Now',
                   onClick: () => {
-                    if (
-                      currentStep === 'Details'
-                    ) {
+                    if (currentStep === 'Details') {
                       onClickPublish(false);
                       onButtonClick();
                     } else if (currentStep === 'Preview') {
@@ -295,33 +297,27 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
           )}
         </>
       )}
-        {
-          openAddCustomerDrawer && (
-            <CustomerAddDrawer
-            isOpenDrawer={openAddCustomerDrawer}
-            setIsOpenDrawer={setOpenCustomerDrawer}
-            getCustomers={() => null}
-            customerDetailsResponse={undefined}
-            getCustomerDetailsIsLoading={false}
-            getCustomerDetailsIsError={false}
-          />
-          )
-        }
+      {openAddCustomerDrawer && (
+        <CustomerAddDrawer
+          isOpenDrawer={openAddCustomerDrawer}
+          setIsOpenDrawer={setOpenCustomerDrawer}
+          getCustomers={() => null}
+          customerDetailsResponse={undefined}
+          getCustomerDetailsIsLoading={false}
+          getCustomerDetailsIsError={false}
+        />
+      )}
 
-        {
-          openAddProductDrawer && (
-            <ProductAddDrawer
-            isOpenDrawer={openAddProductDrawer}
-            setIsOpenDrawer={setOpenAddProductDrawer}
-            getProducts={() => null}
-            productDetailsResponse={[]}
-            productDetailsResponseIsLoading={false}
-            productDetailsDivisionSummary={undefined}
-          />
-          )
-        }
-
-   
+      {openAddProductDrawer && (
+        <ProductAddDrawer
+          isOpenDrawer={openAddProductDrawer}
+          setIsOpenDrawer={setOpenAddProductDrawer}
+          getProducts={() => null}
+          productDetailsResponse={[]}
+          productDetailsResponseIsLoading={false}
+          productDetailsDivisionSummary={undefined}
+        />
+      )}
     </div>
   );
 };
