@@ -1,15 +1,18 @@
-import { ChannelByFolder, ChannelDetails } from '@zonofi/seller-rtk-store';
-import React, { useCallback } from 'react';
+import {
+  ChannelDetails,
+  getBuyerOrSeller,
+  getWorkspaceId,
+  MobileSiftScreen,
+  useAppSelector,
+} from '@zonofi/seller-rtk-store';
+import React, { memo, useCallback, useEffect, useMemo } from 'react';
 import { Divider, EmptyStateView, SectionList, Text } from '../../common';
 import { colors, globalStyles } from '../../styles';
 import { ThreadItem } from './thread-item';
 import { SVGS } from '../../assets';
 import { Strings } from '../../constants';
 import { ClosedThreadActionHeader } from './closed-thread-action-header';
-import {
-  ChannelCustomType,
-  useGetPaginatedThreadsList,
-} from '@zonofi/chats-common';
+import { ChannelCustomType, sortThreads } from '@zonofi/chats-common';
 import { FlashList } from '@shopify/flash-list/src';
 import { ThreadsListLoader } from './threads-list-loader';
 import { RefreshControl } from 'react-native';
@@ -17,6 +20,7 @@ import { ThreadsScreenTabs } from '../../types';
 import { isNull } from 'lodash';
 import { RouteItem } from './route-item';
 import { useFocusEffect } from '@react-navigation/native';
+import { useGetThreadsList } from '../../hooks';
 
 export interface ThreadsSection {
   title: string;
@@ -31,30 +35,10 @@ const THREADS_SCREEN_TABS_MAP = {
 };
 
 interface ThreadsListProps {
-  data: ChannelDetails[] | ThreadsSection[] | ChannelByFolder[];
   type: ThreadsScreenTabs | null;
-  isLoading: boolean;
-  filtersApplied: boolean;
   onActiveCheckIn: () => void;
   currentTab: ThreadsScreenTabs;
-}
-
-function isChannelByFolderArray(
-  data: ChannelDetails[] | ThreadsSection[] | ChannelByFolder[]
-): data is ChannelByFolder[] {
-  return (
-    Array.isArray(data) &&
-    data.every((item) => 'customers' in item && !isNaN(Number(item.customers)))
-  );
-}
-
-function isThreadsSectionArray(
-  data: ChannelDetails[] | ThreadsSection[] | ChannelByFolder[]
-): data is ThreadsSection[] {
-  return (
-    Array.isArray(data) &&
-    data.every((item) => 'title' in item && 'data' in item)
-  );
+  screen: MobileSiftScreen;
 }
 
 const RenderTitle: React.FC<{ title: string }> = ({ title }) => {
@@ -104,53 +88,89 @@ const ItemSeparatorComponent: React.FC = () => {
   return <Divider style={[globalStyles.divider]} />;
 };
 
-export const ThreadsList: React.FC<ThreadsListProps> = ({
-  data,
+const ThreadsListContainer: React.FC<ThreadsListProps> = ({
   type,
-  isLoading,
-  filtersApplied,
   onActiveCheckIn,
   currentTab,
+  screen,
 }) => {
-  const { fetchChannelMetadata, hasNextPage } = useGetPaginatedThreadsList(
-    type ? THREADS_SCREEN_TABS_MAP[type] : ChannelCustomType.All
-  );
-  const [refreshing, setRefreshing] = React.useState<boolean>(false);
+  console.log('ThreadsList re-rendered');
+  const { fetchThreadsList, isLoadingThreads, getRoutes, threads, routes } =
+    useGetThreadsList({
+      screen,
+    });
 
-  const onRefresh = React.useCallback(() => {
+  const isBuyerAndSeller = useAppSelector(getBuyerOrSeller) === 'both';
+  const workspaceId = useAppSelector(getWorkspaceId);
+  const [refreshing, setRefreshing] = React.useState<boolean>(false);
+  const dataLength = useMemo(() => {
+    if (type === ThreadsScreenTabs.Routes) return routes.length;
+    return threads.length;
+  }, [routes.length, threads.length, type]);
+
+  const onRefresh = useCallback(() => {
     setRefreshing(true);
     setTimeout(() => setRefreshing(false), 1000);
   }, []);
 
+  console.log('ThreadsList threads', threads);
+
+  const fetchData = () => {
+    if (type === ThreadsScreenTabs.Routes) {
+      getRoutes();
+    } else {
+      fetchThreadsList(
+        type ? THREADS_SCREEN_TABS_MAP[type] : ChannelCustomType.All
+      );
+    }
+  };
+
   const onEndReached = () => {
-    if (
-      data.length !== 0 &&
-      type !== ThreadsScreenTabs.Routes &&
-      hasNextPage &&
-      !filtersApplied
-    ) {
-      fetchChannelMetadata();
+    if (dataLength !== 0 && type !== ThreadsScreenTabs.Routes) {
+      fetchData();
     }
   };
 
   useFocusEffect(
     useCallback(() => {
-      if (type === currentTab && data.length === 0) fetchChannelMetadata();
-    }, [currentTab, data.length, fetchChannelMetadata, type])
+      if (type === currentTab && dataLength === 0) {
+        console.log('here -> line:138', type, currentTab, dataLength);
+        fetchData();
+      }
+    }, [currentTab, dataLength, type])
   );
 
-  React.useEffect(() => {
-    if (refreshing) fetchChannelMetadata(true);
-  }, [refreshing, fetchChannelMetadata]);
+  useEffect(() => {
+    if (refreshing) fetchData();
+  }, [refreshing, type]);
 
-  if (isLoading) return <ThreadsListLoader />;
+  if (isLoadingThreads) return <ThreadsListLoader />;
 
-  if (isThreadsSectionArray(data))
+  if (isBuyerAndSeller) {
+    const principals = threads.filter(
+      ({ sellerWorkspaceId }) => sellerWorkspaceId !== workspaceId
+    );
+
+    const customers = threads.filter(
+      ({ sellerWorkspaceId }) => sellerWorkspaceId === workspaceId
+    );
+
+    const parties = [
+      {
+        title: `${principals.length} ${Strings.PRINCIPALS}`,
+        data: sortThreads(principals),
+      },
+      {
+        title: `${customers.length} ${Strings.CUSTOMERS}`,
+        data: sortThreads(customers),
+      },
+    ];
+
     return (
       <SectionList<ChannelDetails>
         estimatedItemSize={180}
         contentContainerStyle={{ backgroundColor: colors['lightTheme'].white }}
-        sections={data}
+        sections={parties}
         renderListItem={(item) => <ThreadItem key={item.id} data={item} />}
         renderTitle={(title) => <RenderTitle title={title} />}
         ItemSeparatorComponent={ItemSeparatorComponent}
@@ -163,11 +183,12 @@ export const ThreadsList: React.FC<ThreadsListProps> = ({
         }
       />
     );
+  }
 
-  if (isChannelByFolderArray(data))
+  if (type === ThreadsScreenTabs.Routes)
     return (
       <FlashList
-        data={data}
+        data={routes}
         estimatedItemSize={180}
         contentContainerStyle={{ backgroundColor: colors['lightTheme'].white }}
         showsVerticalScrollIndicator={false}
@@ -186,7 +207,7 @@ export const ThreadsList: React.FC<ThreadsListProps> = ({
 
   return (
     <FlashList
-      data={data}
+      data={threads}
       estimatedItemSize={180}
       contentContainerStyle={{ backgroundColor: colors['lightTheme'].white }}
       showsVerticalScrollIndicator={false}
@@ -208,3 +229,5 @@ export const ThreadsList: React.FC<ThreadsListProps> = ({
     />
   );
 };
+
+export const ThreadsList = memo(ThreadsListContainer);
