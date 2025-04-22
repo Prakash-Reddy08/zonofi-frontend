@@ -342,7 +342,9 @@ export interface ThreadsListRequest {
 
 export interface ThreadsListBody {
   filter: ThreadsFilterRequest;
-  searchAfterTimestamp?: null | string;
+  searchAfterTimestamp?: null | number;
+  lastChannelId?: string;
+  pageSize?: number;
 }
 
 export interface ThreadsFilterRequest {

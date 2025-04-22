@@ -33,6 +33,7 @@ interface ThreadsListPayload {
 interface ThreadsPayload extends ThreadsListPayload {
   filters?: FiltersPayload;
   isClosedIssues?: boolean;
+  refresh?: boolean;
 }
 
 type NextPageToken = Record<ChannelCustomType, string | undefined>;
@@ -45,7 +46,8 @@ const ThreadTabTypeMap: Partial<Record<ChannelCustomType, string>> = {
 };
 
 export const useGetThreads = () => {
-  const { fetchThreadsData, processThreadData } = useGetThreadsListFromApi();
+  const { fetchThreadsData, processThreadData, isLoadingThreads } =
+    useGetThreadsListFromApi();
   const { fetchChannelDataFromPubnub, processChannelMetaData } =
     useGetThreadsListFromPubnub();
   const { fetchUnreadMessageCount } = useGetUnreadCount();
@@ -137,13 +139,15 @@ export const useGetThreads = () => {
         dispatch(upsertChannel(channelDataRef.current));
         channelDataRef.current = {};
       }
-      fetchUnreadMessageCount(unreadCountInputDataRef.current).finally(() => {
-        unreadCountInputDataRef.current = {
-          channels: [],
-          timetokens: [],
-          metadata: {},
-        };
-      });
+      if (unreadCountInputDataRef.current.channels.length > 0) {
+        fetchUnreadMessageCount(unreadCountInputDataRef.current).finally(() => {
+          unreadCountInputDataRef.current = {
+            channels: [],
+            timetokens: [],
+            metadata: {},
+          };
+        });
+      }
     },
     [
       fetchChannelDataFromPubnub,
@@ -228,7 +232,9 @@ export const useGetThreads = () => {
       type,
       filters,
       isClosedIssues = false,
+      refresh = false,
     }: ThreadsPayload): Promise<ChannelDetails[]> => {
+      if (refresh) nextPageTokenRef.current[type] = undefined;
       const isFilterApplied = filters && hasAppliedFilters(filters);
       if (type === ChannelCustomType.CustomerThread && !isFilterApplied) {
         await fetchThreadsList({ type });
@@ -284,5 +290,5 @@ export const useGetThreads = () => {
     ]
   );
 
-  return { fetchThreads };
+  return { fetchThreads, isLoadingThreads };
 };

@@ -19,7 +19,7 @@ interface RequestThreadsList {
 }
 
 export const useGetThreadsListFromApi = () => {
-  const [getThreads] = useGetThreadsListMutation();
+  const [getThreads, response] = useGetThreadsListMutation();
   const workspaceId = useAppSelector(getWorkspaceId);
 
   const fetchThreadsData = useCallback(
@@ -36,13 +36,22 @@ export const useGetThreadsListFromApi = () => {
         workspaceId,
         body: {
           filter: { channelType, ...filters },
-          searchAfterTimestamp: nextPageToken,
+          searchAfterTimestamp: nextPageToken
+            ? !isNaN(Number(nextPageToken))
+              ? Number(nextPageToken)
+              : -9223372036854776000
+            : null,
+          lastChannelId: isNaN(Number(nextPageToken))
+            ? nextPageToken
+            : undefined,
+          pageSize: 2,
         },
       }).unwrap();
       if (!response || !response.channels?.length) return null;
+      const lastChannel = response.channels?.slice(-1)?.[0];
       return {
         data: response.channels,
-        nextPage: response.channels?.slice(-1)?.[0]?.latestMessageTimeToken,
+        nextPage: lastChannel?.latestMessageTimeToken || lastChannel?.id,
       };
     },
     [getThreads, workspaceId]
@@ -83,5 +92,6 @@ export const useGetThreadsListFromApi = () => {
   return {
     fetchThreadsData,
     processThreadData,
+    isLoadingThreads: response.isLoading,
   };
 };
