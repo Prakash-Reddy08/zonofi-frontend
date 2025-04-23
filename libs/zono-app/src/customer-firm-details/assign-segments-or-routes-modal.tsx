@@ -7,14 +7,19 @@ import { ACTUAL_WIDTH, Strings } from '../constants';
 import { AssignSegmentsModalHeader } from './assign-segments-modal-header';
 import {
   CustomerSegment,
+  dispatch,
+  ErrorVariants,
   Folder,
   getUserData,
   getWorkspaceId,
+  showToast,
   useAddChannelMemberMutation,
   useAppSelector,
   useLazyGetChannelsQuery,
+  useRemoveChannelMemberMutation,
 } from '@zonofi/seller-rtk-store';
 import { AddSegmentsTreeFilter } from './add-segments-tree-filter';
+import { ActivityIndicator } from 'react-native-paper';
 
 export type TagGroup = {
   title: string;
@@ -42,8 +47,12 @@ export const AssignSegmentsOrRoutesModal = forwardRef(
     const [alreadySelectedChannelIds, setAlreadySelectedChannelIds] = useState<
       string[]
     >([]);
+    const [loading, setLoading] = useState<Boolean>(false);
     const [getChannelsAPI, getChannelsAPIResponse] = useLazyGetChannelsQuery();
-    const [addChannelMembers] = useAddChannelMemberMutation();
+    const [addChannelMembers, addChannelMembersResponse] =
+      useAddChannelMemberMutation();
+    const [removeChannelMembers, removeChannelMembersResponse] =
+      useRemoveChannelMemberMutation();
     const [searchText, setSearchText] = useState<string>('');
     const isClearRef = useRef(false);
 
@@ -185,27 +194,88 @@ export const AssignSegmentsOrRoutesModal = forwardRef(
       setSearchText(text);
     };
 
-    const addMembersAndCustomersToChannel = async () => {
-      const newChannelIds = selectedChannelIds.filter(
-        (id) => !alreadySelectedChannelIds.includes(id)
-      );
-      await Promise.all(
-        newChannelIds.map((channelId) => {
-          return addChannelMembers({
-            channelId: channelId,
-            workspaceId,
-            inviteId,
-            customerIds: [customerId],
-            sellerWorkspaceId: workspaceId,
-            members: [],
-            userId: id,
-          });
-        })
-      ).then(() => {
+    useEffect(() => {
+      if (addChannelMembersResponse.isSuccess) {
+        const newChannelIds = selectedChannelIds.filter(
+          (id) => !alreadySelectedChannelIds.includes(id)
+        );
+        dispatch(
+          showToast({
+            message: `${newChannelIds.length} ${title} Assigned Successfully`,
+            type: ErrorVariants.SUCCESS,
+            canDisplay: true,
+            responseStatus: 'Success',
+          })
+        );
         setAlreadySelectedChannelIds((prev) => [...prev, ...newChannelIds]);
         onBackDropClick();
-      });
+        setLoading(false);
+      }
+    }, [addChannelMembersResponse]);
+
+    useEffect(() => {
+      if (removeChannelMembersResponse.isSuccess) {
+        const unselectedChannelIds = alreadySelectedChannelIds.filter(
+          (id) => !selectedChannelIds.includes(id)
+        );
+        dispatch(
+          showToast({
+            message: `${unselectedChannelIds.length} ${title} removed Successfully`,
+            type: ErrorVariants.SUCCESS,
+            canDisplay: true,
+            responseStatus: 'Success',
+          })
+        );
+        setAlreadySelectedChannelIds((prev) =>
+          prev.filter((id) => !unselectedChannelIds.includes(id))
+        );
+        onBackDropClick();
+        setLoading(false);
+      }
+    }, [removeChannelMembersResponse]);
+
+    const addMembersAndCustomersToChannel = async () => {
+      try {
+        setLoading(true);
+        const newChannelIds = selectedChannelIds.filter(
+          (id) => !alreadySelectedChannelIds.includes(id)
+        );
+        const unselectedChannelIds = alreadySelectedChannelIds.filter(
+          (id) => !selectedChannelIds.includes(id)
+        );    
+        const addMemberPayload = newChannelIds.map((channelId) => ({
+          channelId,
+          workspaceId,
+          inviteId,
+          customerIds: [customerId],
+          sellerWorkspaceId: workspaceId,
+          members: [],
+          userId: id,
+        }));
+    
+        const removeMemberPayload = unselectedChannelIds.map((channelId) => ({
+          channelId,
+          workspaceId,
+          inviteId,
+          customerIds: [customerId],
+          sellerWorkspaceId: workspaceId,
+          memberIds: [],
+          userId: id,
+          showToast: false
+        }));
+    
+        await Promise.all([
+          ...addMemberPayload.map(addChannelMembers),
+          ...removeMemberPayload.map(removeChannelMembers),
+        ]);
+      } catch (error) {
+        console.error('Error updating channel members:', error);
+        // Optionally handle error state here
+      } finally {
+        setLoading(false);
+      }
     };
+    
 
     return (
       <BottomSheetModalWrapper
@@ -214,7 +284,19 @@ export const AssignSegmentsOrRoutesModal = forwardRef(
         snapPoints={snapPoints}
         enableOverDrag={false}
         enableContentPanningGesture={false}
-        onBackdropPress={onBackDropClick}
+        onBackdropPress={()=>{
+          setSelectedChannelIds(
+            addedChannelData
+              .filter((section) => section.title === title)
+              .flatMap((section) => section.data.map((item) => item.id))
+          );
+          setAlreadySelectedChannelIds(
+            addedChannelData
+              .filter((section) => section.title === title)
+              .flatMap((section) => section.data.map((item) => item.id))
+          );
+          onBackDropClick()
+        }}
         enablePanDownToClose={false}
         onBackAction={onBackDropClick}
         handleIndicatorStyle={[
@@ -233,7 +315,19 @@ export const AssignSegmentsOrRoutesModal = forwardRef(
         >
           <AssignSegmentsModalHeader
             isContainerFlex={false}
-            onClose={onBackDropClick}
+            onClose={()=>{
+              onBackDropClick()
+              setSelectedChannelIds(
+                addedChannelData
+                  .filter((section) => section.title === title)
+                  .flatMap((section) => section.data.map((item) => item.id))
+              );
+              setAlreadySelectedChannelIds(
+                addedChannelData
+                  .filter((section) => section.title === title)
+                  .flatMap((section) => section.data.map((item) => item.id))
+              );
+            }}
             headerText={
               title === 'Routes'
                 ? Strings.ASSIGN_ROUTES
@@ -289,9 +383,34 @@ export const AssignSegmentsOrRoutesModal = forwardRef(
                 });
               }}
               title={title}
+              loading={loading}
+              isRoot={true}
             />
           </View>
         </BottomSheetView>
+        {loading && (
+          <View
+            style={{
+              ...StyleSheet.absoluteFillObject,
+              justifyContent: 'center',
+              alignItems: 'center',
+
+              zIndex: 999, // ensure it sits on top
+            }}
+            pointerEvents="auto" // ensures touches don’t pass through
+          >
+            <ActivityIndicator
+              color={colors['lightTheme'].brandiesBlue}
+              animating
+              size={'large'}
+              style={{
+                flex: 1,
+                justifyContent: 'center',
+                alignItems: 'center',
+              }}
+            />
+          </View>
+        )}
       </BottomSheetModalWrapper>
     );
   }
