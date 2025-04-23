@@ -64,7 +64,7 @@ const DraggableMenuItem = ({
         }`}
       />
       <div className="message-bots-default-setting-body-menu-item-text primary-font-regular">
-        User Menu
+        User Message
       </div>
       <div className="message-bots-default-setting-body-menu-item-inputs">
         <ZoSelect
