@@ -15,6 +15,7 @@ import {
   getUserId,
   useLazyGetOnboardingStatusQuery,
   QueryBizUserResponse,
+  useLazyGetWorkspaceQuery,
 } from '@zonofi/seller-rtk-store';
 import {
   CompanyHome,
@@ -24,7 +25,6 @@ import {
 } from '@zonofi/seller-components';
 import usertour from 'usertour.js';
 import { useHome } from './useHome';
-import { fetchUsertourUserData } from './fetchUsertourUserData';
 
 declare global {
   interface Window {
@@ -53,27 +53,7 @@ export const HomeLayout = () => {
   const [usertourUserData, setUsertourUserdata] = useState<any>({});
   const [newHomeScreen, setNewHomeScreen] = useState<boolean>(false);
   const [loading, setLoading] = useState<boolean>(false);
-
-  const handleFetchData = async () => {
-    setLoading(true);
-    try {
-      const response = await fetchUsertourUserData({
-        query: {
-          environmentId: process.env.NX_USERTOUR_ENV_ID_QA,
-          segmentId: process.env.NX_USERTOUR_JTBD_GROW_SEGMENT_ID_QA,
-        },
-        orderBy: {
-          field: 'createdAt',
-          direction: 'desc',
-        },
-      });
-      setUsertourUserdata(response.data.queryBizUser);
-    } catch (error) {
-      console.error(error);
-    } finally {
-      setLoading(false);
-    }
-  };
+  const [fetchWorkspaces, workspacesResponse] = useLazyGetWorkspaceQuery();
 
   addMessageListener(globalThis.sellerFirebaseMessaging);
 
@@ -120,6 +100,7 @@ export const HomeLayout = () => {
 
   useEffect(() => {
     if (process.env.NX_APP_ENV === 'QA' && USER_ID && USER_ID.length > 0) {
+      fetchWorkspaces();
       usertour.init(process.env.NX_USERTOUR_ENV_TOKEN_QA);
       console.log('triggered');
       console.log(
@@ -135,7 +116,6 @@ export const HomeLayout = () => {
             'usertour is user identified : ',
             usertour.isIdentified()
           );
-          handleFetchData();
         });
       }
     } else {
@@ -150,7 +130,6 @@ export const HomeLayout = () => {
       if (isAuthenticated) {
         usertour.identify(USER_ID).then((res) => {
           console.log('usertour indentify response : ', res);
-          handleFetchData();
         });
       }
       console.log('usertour is user identified : ', usertour.isIdentified());
@@ -158,27 +137,22 @@ export const HomeLayout = () => {
   }, [USER_ID]);
 
   useEffect(() => {
-    if (usertourUserData) {
-      console.log(
-        'edge in usertour onboarding graphql api : ',
-        usertourUserData
-      );
-      const shouldNewHomePageBeRendered = usertourUserData?.edges?.some(
-        (edge) => {
-          return (
-            edge.node.externalId === USER_ID &&
-            edge.node.data?.isSelfOnboarding === true &&
-            edge.node.data?.isSellerOwner === true
-          );
-        }
-      );
-      if (shouldNewHomePageBeRendered && !loading) {
+    if (
+      workspacesResponse &&
+      workspacesResponse?.isSuccess &&
+      !workspacesResponse?.isFetching
+    ) {
+      console.log('workspaces response : ', workspacesResponse?.data);
+      const shouldNewHomePageBeRendered =
+        workspacesResponse?.data?.[0]?.isSelfService &&
+        workspacesResponse?.data?.[0]?.isSellerTeamOwner;
+      if (shouldNewHomePageBeRendered) {
         setNewHomeScreen(true);
       } else {
         setNewHomeScreen(false);
       }
     }
-  }, [usertourUserData]);
+  }, [workspacesResponse]);
 
   return (
     <Suspense fallback={<div>Loading...</div>}>
