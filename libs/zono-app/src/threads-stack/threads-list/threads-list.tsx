@@ -77,10 +77,12 @@ const ListEmptyComponent: React.FC<{ type: ThreadsScreenTabs | null }> = ({
   );
 };
 
-const ListHeaderComponent: React.FC<{ isArchive: boolean }> = ({
-  isArchive,
-}) => {
-  if (isArchive) return <ClosedThreadActionHeader />;
+const ListHeaderComponent: React.FC<{
+  type: ThreadsScreenTabs | null;
+  isArchive: boolean;
+}> = ({ type, isArchive }) => {
+  if (type === ThreadsScreenTabs.Issues && !isArchive)
+    return <ClosedThreadActionHeader />;
   return null;
 };
 
@@ -185,7 +187,9 @@ const ThreadsListContainer: React.FC<ThreadsListProps> = ({
         renderTitle={(title) => <RenderTitle title={title} />}
         ItemSeparatorComponent={ItemSeparatorComponent}
         ListEmptyComponent={<ListEmptyComponent type={type} />}
-        ListHeaderComponent={<ListHeaderComponent isArchive={isArchive} />}
+        ListHeaderComponent={
+          <ListHeaderComponent type={type} isArchive={isArchive} />
+        }
         onEndReachedThreshold={0.5}
         onEndReached={onEndReached}
         refreshControl={
@@ -230,7 +234,9 @@ const ThreadsListContainer: React.FC<ThreadsListProps> = ({
       )}
       ItemSeparatorComponent={ItemSeparatorComponent}
       ListEmptyComponent={<ListEmptyComponent type={type} />}
-      ListHeaderComponent={<ListHeaderComponent isArchive={isArchive} />}
+      ListHeaderComponent={
+        <ListHeaderComponent type={type} isArchive={isArchive} />
+      }
       ListFooterComponent={
         isLoadingThreads ? (
           <View
