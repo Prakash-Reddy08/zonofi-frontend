@@ -14,7 +14,6 @@ import LottieView from 'lottie-react-native';
 import React from 'react';
 import { View } from 'react-native';
 import { SellerActionStackNavProps } from '@zonofi/zono-app';
-import { PublishToBotRes } from '@zonofi/seller-rtk-store';
 import { ActivityIndicator } from 'react-native-paper';
 
 interface OrderProcessState {
@@ -34,7 +33,7 @@ export const OrderProcessScreen: React.FC<
       isSuccess: false,
     });
 
-  const onSuccess = (res: PublishToBotRes) => {
+  const onSuccess = (res?: any) => {
     setOrderProcessState({
       isLoading: false,
       isError: false,
@@ -42,13 +41,8 @@ export const OrderProcessScreen: React.FC<
     });
     setTimeout(() => {
       // @ts-ignore
-      navigation.navigate(ZONOAPPROUTES.ORDER_STACK, {
-        screen: ZONOAPPROUTES.ORDER_DETAILS_SCREEN,
-        params: {
-          fromCreateOrder: true,
-          orderId: res?.id,
-          customerId: res?.customerId,
-        },
+      navigation.navigate(ZONOAPPROUTES.CART_STACK, {
+        screen: ZONOAPPROUTES.CART_SCREEN,
       });
     }, 2000);
   };
