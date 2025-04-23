@@ -157,7 +157,18 @@ export const CreateCampaignDrawer: React.FC<CreateCampaignDrawerProps> = ({
         <div className="create-campaign-drawer">
           <CampaignHeader
             onClose={() => {
-              setWarningModal(true);
+              if (
+                actionType === CampaignActionType.CAMPAIGN_EDIT ||
+                actionType === CampaignActionType.PRODUCT_EDIT
+              ) {
+                onCloseActionDrawer();
+                dispatch(updateSearchKey(''));
+                dispatch(updateSearchActive(false));
+                setActionType &&
+                  setActionType(CampaignActionType?.TEMPLATE_VIEW);
+              } else {
+                setWarningModal(true);
+              }
             }}
             currentStep={currentStep}
             steps={steps}
@@ -181,7 +192,7 @@ export const CreateCampaignDrawer: React.FC<CreateCampaignDrawerProps> = ({
                   type: '',
                   data: '',
                 });
-                setFileUploaded(false)
+                setFileUploaded(false);
               }}
             />
           ) : (
@@ -223,31 +234,33 @@ export const CreateCampaignDrawer: React.FC<CreateCampaignDrawerProps> = ({
                   );
                 }}
               />
-              <CampaignFooter
-                campaignData={campaignData}
-                actionType={actionType}
-                currentStep={currentStep}
-                error={error}
-                fileData={fileData}
-                onClick={() => {
-                  dispatch(updateSearchKey(''));
-                  dispatch(updateSearchActive(false));
-                  setCurrentStep(steps[steps.indexOf(currentStep) + 1]);
-                }}
-                onCloseDrawer={onCloseActionDrawer}
-                onClickPublish={async (publishedNow: boolean) => {
-                  await onClickPublish(publishedNow);
-                  if (currentStep === 'Preview') {
-                    onCloseActionDrawer();
-                    setActionType &&
-                      setActionType(CampaignActionType?.TEMPLATE_VIEW);
-                    dispatch(updateSearchActive(false));
+              {actionType !== CampaignActionType?.CUSTOMER_EDIT ? (
+                <CampaignFooter
+                  campaignData={campaignData}
+                  actionType={actionType}
+                  currentStep={currentStep}
+                  error={error}
+                  fileData={fileData}
+                  onClick={() => {
                     dispatch(updateSearchKey(''));
-                  }
-                }}
-                onChange={onChange}
-                setCampaignData={setCampaignData}
-              />
+                    dispatch(updateSearchActive(false));
+                    setCurrentStep(steps[steps.indexOf(currentStep) + 1]);
+                  }}
+                  onCloseDrawer={onCloseActionDrawer}
+                  onClickPublish={async (publishedNow: boolean) => {
+                    await onClickPublish(publishedNow);
+                    if (currentStep === 'Preview') {
+                      onCloseActionDrawer();
+                      setActionType &&
+                        setActionType(CampaignActionType?.TEMPLATE_VIEW);
+                      dispatch(updateSearchActive(false));
+                      dispatch(updateSearchKey(''));
+                    }
+                  }}
+                  onChange={onChange}
+                  setCampaignData={setCampaignData}
+                />
+              ) : null}
             </>
           )}
         </div>

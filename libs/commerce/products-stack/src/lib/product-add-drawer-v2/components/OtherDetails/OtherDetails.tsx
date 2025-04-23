@@ -279,8 +279,8 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
           <div className="header-content">
             <h2>Other details</h2>
             <div className="breadcrumb">
-              <button className="back-button-addNewProduct" onClick={onClose}>
-                Add new product
+              <button className="back-button-addNewProduct" onClick={onBack}>
+                {isEdit ? 'Edit product' : 'Add new product'}
               </button>{' '}
               / Product list
             </div>
@@ -1417,7 +1417,7 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
         <ZoButton
           className="font-semiBold"
           style={{ width: '40%', marginRight: 24 }}
-          label="Add Product"
+          label={isEdit ? 'Edit Product' : 'Add Product'}
           variant="primary"
           size="medium"
           shape="squared"

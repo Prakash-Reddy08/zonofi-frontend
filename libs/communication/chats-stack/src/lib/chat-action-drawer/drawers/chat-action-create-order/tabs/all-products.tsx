@@ -72,7 +72,7 @@ export const ChatActionCreateOrderAllProducts: React.FC<
             setPageNo: setPageNo,
             pageNo: pageNo,
             lastPage: Math.ceil(
-              fetchProductsResponse?.data?.total || 0 / pageSize
+              (fetchProductsResponse?.data?.total || 0) / pageSize
             ),
             pageSize: pageSize,
             setPageSize: (pageSize) => {
@@ -166,10 +166,11 @@ export const ChatActionCreateOrderAllProducts: React.FC<
                                       alt="discount"
                                     />
                                     <span className="product-promotion-item-text primary-font-regular">
-                                      {item?.promotionType ===
+                                      {item?.name}
+                                      {/* {item?.promotionType ===
                                       SchemeTypes.BUYXGETY
                                         ? `Buy ${item?.minQtyASC}, get ${item?.freeQtyASC} free`
-                                        : `Buy ${item?.minQtyASC}, get ${item?.discount}% Discount`}
+                                        : `Buy ${item?.minQtyASC}, get ${item?.discount}% Discount`} */}
                                     </span>
                                   </div>
                                 ))}

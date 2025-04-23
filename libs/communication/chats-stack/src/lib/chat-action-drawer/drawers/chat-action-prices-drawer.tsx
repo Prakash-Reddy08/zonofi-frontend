@@ -118,13 +118,14 @@ export const ChatActionPricesDrawer: React.FC<ChatActionPricesDrawerProps> = ({
 
       let promotion = '';
       if (promotions.length > 0) {
-        const { promotionType, minQtyASC, freeQtyASC, discount } =
+        const { promotionType, minQtyASC, freeQtyASC, discount ,name} =
           promotions[0];
-        if (promotionType === SchemeTypes.BUYXGETY) {
-          promotion = `Order ${minQtyASC} quantity and get ${freeQtyASC} free`;
-        } else {
-          promotion = `Order ${minQtyASC} quantity, get ${discount}% off`;
-        }
+        // if (promotionType === SchemeTypes.BUYXGETY) {
+        //   promotion = `Order ${minQtyASC} quantity and get ${freeQtyASC} free`;
+        // } else {
+        //   promotion = `Order ${minQtyASC} quantity, get ${discount}% off`;
+        // }
+        promotion=name
       }
 
       return {

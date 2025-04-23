@@ -209,9 +209,10 @@ export const ProductCatalogue: React.FC<ProductCatalogueProps> = ({
           {item?.promotions && item?.promotions?.length !== 0 && (
             <div>
               <span className="product_item_offer_text">
-                {item?.promotions?.[0]?.promotionType === SchemeTypes.BUYXGETY
+              {item?.promotions?.[0]?.name}
+                {/* {item?.promotions?.[0]?.promotionType === SchemeTypes.BUYXGETY
                   ? `Buy ${item?.promotions?.[0]?.minQtyASC} Qty, get ${item?.promotions?.[0]?.freeQtyASC} free`
-                  : `Buy ${item?.promotions?.[0]?.minQtyASC} Qty, get ${item?.promotions?.[0]?.discount} % off`}
+                  : `Buy ${item?.promotions?.[0]?.minQtyASC} Qty, get ${item?.promotions?.[0]?.discount} % off`} */}
               </span>
             </div>
           )}

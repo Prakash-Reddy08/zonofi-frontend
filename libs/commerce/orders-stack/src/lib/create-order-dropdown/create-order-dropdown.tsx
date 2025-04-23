@@ -153,27 +153,39 @@ export const CreateOrderDropdown: React.FC<CreateOrderDropdownProps> = ({
             </View>
           </Pressable>
           {/* {isPharmConnect && ( */}
-          <Pressable onPress={goToUploadOrder} style={[]}>
-            <View style={[styles.listItem]}>
-              <CustomSvg
-                svg={SVGS.UploadIcon}
-                height={16}
-                width={16}
-                colors={{ fill: theme.text.primary }}
-              />
-              <Text
-                style={[
-                  styles.listText,
-                  {
-                    color: theme.text.primary,
-                    fontFamily: theme.fontConfig.regular.fontFamily,
-                  },
-                ]}
+          <Hoverable>
+            {({ hovered }) => (
+              <Pressable
+                onPress={goToUploadOrder}
+                style={{
+                  backgroundColor: hovered ? '#e8f4fb' : 'transparent',
+                  borderColor: hovered ? '#78c4ef' : 'transparent',
+                }}
               >
-                Upload File
-              </Text>
-            </View>
-          </Pressable>
+                <View style={[styles.listItem]}>
+                  <CustomSvg
+                    svg={SVGS.UploadIcon}
+                    colors={{
+                      fill: hovered ? '#33A7E8' : theme.text.primary,
+                    }}
+                    height={20}
+                    width={20}
+                  />
+                  <Text
+                    style={[
+                      styles.listText,
+                      {
+                        color: hovered ? '#33A7E8' : theme.text.primary,
+                        fontFamily: theme.fontConfig.regular.fontFamily,
+                      },
+                    ]}
+                  >
+                    Bulk Upload
+                  </Text>
+                </View>
+              </Pressable>
+            )}
+          </Hoverable>
           {/* )} */}
           {isPharmConnect && userType === 'distributor' && (
             <Pressable onPress={goToRecommendedProducts} style={[]}>
@@ -204,6 +216,7 @@ export const CreateOrderDropdown: React.FC<CreateOrderDropdownProps> = ({
 
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { getConfigValue } from '@zonofi/common';
+import { Hoverable } from 'react-native-web-hover';
 
 const styles = EStyleSheet.create({
   listItem: {
