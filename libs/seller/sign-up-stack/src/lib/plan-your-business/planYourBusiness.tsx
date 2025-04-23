@@ -17,14 +17,14 @@ const plans = [
   {
     id: 'ON_DEMAND',
     title: 'On Demand',
-    titlePlan: 'Current Plan',
+    titlePlan: '',
     price: '₹0',
     priceText: '/quarter',
     mrp: '₹10,000',
     contentBold: 'You only pay when you receive an order.',
     content:
       ' Ideal for businesses just starting out or with unpredictable sales volume.',
-    zoButton: 'Active Now',
+    zoButton: 'Activate Now',
     subTitle: 'Plan Includes',
     planTextOne: 'Billed @ ₹25 / Order received',
     planTextTwo: 'Buy your WhatsApp Credits',
@@ -42,7 +42,7 @@ const plans = [
     contentBold: 'Includes 1000 orders per quarter.',
     content:
       ' Perfect for growing businesses. Prepay and enjoy reduced per-order rates with added credit benefits.',
-    zoButton: 'Choose This Plan',
+    zoButton: 'Buy Now',
     subTitle: 'Plan Includes',
     planTextOne: 'Billed @ ₹20 / Order received',
     planTextTwo: 'Includes ₹1000 WhatsApp Credits',
@@ -59,7 +59,7 @@ const plans = [
     contentBold: 'Includes 6600 orders per quarter.',
     content:
       ' Ideal for high-volume businesses. Get the best value with bulk order handling and high credit inclusion.',
-    zoButton: 'Go Pro Now',
+    zoButton: 'Buy Now',
     subTitle: 'Plan Includes',
     planTextOne: 'Billed @ ₹15 / Order received',
     planTextTwo: 'Includes ₹2000 WhatsApp Credits',
