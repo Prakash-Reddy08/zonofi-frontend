@@ -1,6 +1,7 @@
 import {
   ChannelDetails,
   getBuyerOrSeller,
+  getMobileAppliedFilterByScreen,
   getWorkspaceId,
   MobileSiftScreen,
   useAppSelector,
@@ -114,6 +115,7 @@ const ThreadsListContainer: React.FC<ThreadsListProps> = ({
     if (type === ThreadsScreenTabs.Routes) return routes.length;
     return threads.length;
   }, [routes.length, threads.length, type]);
+  const appliedFilters = useAppSelector(getMobileAppliedFilterByScreen(screen));
 
   const onRefresh = useCallback(() => {
     setRefreshing(true);
@@ -154,7 +156,7 @@ const ThreadsListContainer: React.FC<ThreadsListProps> = ({
 
   useEffect(() => {
     fetchData({ refresh: false });
-  }, [isFilterApplied]);
+  }, [isFilterApplied, appliedFilters]);
 
   if (isLoadingThreads && threads.length === 0) return <ThreadsListLoader />;
 
