@@ -38,7 +38,7 @@ interface CampaignHeaderProps {
   error: string;
   onCloseDrawer?: () => void;
   setCurrentStep?: React.Dispatch<React.SetStateAction<string>>;
-  setShowTemplateSelectWarning: React.Dispatch<React.SetStateAction<boolean>>;
+  setShowTemplateSelectWarning?: React.Dispatch<React.SetStateAction<boolean>>;
 }
 export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
   steps,
@@ -269,6 +269,7 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
                         _.isEmpty(campaignData.startDate) ? true : false
                       );
                     } else if (currentStep === 'Template') {
+                      setShowTemplateSelectWarning && 
                       setShowTemplateSelectWarning(true)
                     } else {
                       onButtonClick();

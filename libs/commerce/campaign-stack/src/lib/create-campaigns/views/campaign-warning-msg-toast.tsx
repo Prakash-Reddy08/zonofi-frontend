@@ -1,7 +1,7 @@
 import React from 'react';
 import '../create-campaign.scss';
 import { DualButton, GetString } from '@zonofi/zo-components';
-import { SHARED_SVGS } from '@zonofi/shared';
+import { CustomSvg, SHARED_SVGS } from '@zonofi/shared';
 
 interface CampaignWarningMsgToastToastProps {
   message: string;
@@ -14,23 +14,32 @@ export const CampaignWarningMsgToastToast: React.FC<
 > = ({ message, onClickAction, showButton = true }) => {
   return (
     <div className="campaign-warning-msg-toast">
-      <img
-        src={SHARED_SVGS.WarningSymbol}
-        alt=""
-        className="campaign-warning-msg-icon"
-      />
+      <div className="campaign-warning-msg-icon">
+        <CustomSvg
+          svg={SHARED_SVGS.WarningIconComponent}
+          colors={{
+            fill: '#fff',
+          }}
+          height={16}
+          width={16}
+        />
+      </div>
+
       <GetString
         text={message}
-        fontStyle="semibold"
-        fontSize="14px"
+        fontStyle="regular"
+        fontSize="12px"
         fontColor="#fff"
-        style={{ marginRight: 4 }}
+        style={{ marginRight: 8 }}
       />
       <div className="campaign-warning-close-icon">
         {showButton && (
-          <img
-            src={SHARED_SVGS.CloseIconNew}
-            style={{ height: 12, width: 12, cursor: 'pointer' }}
+          <GetString
+            text={'⛌'}
+            fontStyle="regular"
+            fontSize="14px"
+            fontColor="#fff"
+            style={{ marginLeft: 8, cursor: 'pointer' }}
             onClick={onClickAction}
           />
         )}

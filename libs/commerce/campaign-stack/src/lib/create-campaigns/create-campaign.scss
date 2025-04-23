@@ -586,18 +586,19 @@
 }
 
 .campaign-warning-msg-toast {
-  height: 26px;
+  height: 28px;
   width: auto;
-  padding: 12px 16px;
   border-radius: 4px;
   background-color: #DD360C;
   display: flex;
   align-items: center;
+  padding-left: 8px;
+  padding-right: 8px;
   .campaign-warning-msg-icon {
-    margin-right: 4px;
+    margin-right: 8px;
   }
   .campaign-warning-close-icon {
-    margin-left: 4px;
+    margin-left: 8px;
     border-width: 0px;
     border-left-width: 1px;
     border-left-color: #fff;
