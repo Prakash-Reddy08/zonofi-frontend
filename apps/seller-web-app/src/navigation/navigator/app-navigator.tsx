@@ -165,7 +165,7 @@ const AppNavigator: React.FC = () => {
         state: { refUrl: location.pathname + location.search },
       });
     } else if (!isAuthenticated && !isOnboardingPath) {
-      navigate(ONBOARDING_ROUTES.SIGN_UP, {
+      navigate(ALL_ROUTES.LOGIN.path, {
         replace: true,
         state: { refUrl: location.pathname + location.search },
       });

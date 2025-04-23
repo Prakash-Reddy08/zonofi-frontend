@@ -636,6 +636,6 @@ export const ONBOARDING_ROUTES: any = {
   GET_STARTED: '/get-started',
   GST_VALIDATION: '/gst',
   TERMS_AND_POLICIES: '/terms-and-policies',
-  SIGN_UP: '/sign-up',
-  SIGN_UP_ONBOARD: '/sign-up/onboard',
+  SIGN_UP: '/signup',
+  SIGN_UP_ONBOARD: '/signup/onboard',
 };

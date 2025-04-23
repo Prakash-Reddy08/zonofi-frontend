@@ -92,12 +92,12 @@ const onboardingRoutes = [
     permissions: [],
   },
   {
-    value: '/sign-up',
+    value: '/signup',
     element: SignUp,
     permissions: [],
   },
   {
-    value: '/sign-up/onboard',
+    value: '/signup/onboard',
     element: PaymentLoader,
     permissions: [],
   },
