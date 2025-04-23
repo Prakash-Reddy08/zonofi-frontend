@@ -13,7 +13,7 @@ import {
   fontConfig,
   SHARED_SVGS,
   CustomSvg,
-  globalStyles
+  globalStyles,
 } from '@zonofi/shared';
 import {
   ColumnKey,
@@ -182,18 +182,15 @@ export const ProductsList: React.FC<ProductsListProps> = ({
     }
   };
 
-
   React.useEffect(() => {
-    (window as any).openProductActionToolTip =
-    () => {
+    (window as any).openProductActionToolTip = () => {
       setProductHover({
         ...productHover,
         isPopupOpen: true,
-        id : data?.[0]?.productVariantId ?? 0,
+        id: data?.[0]?.productVariantId ?? 0,
       });
-    }
-  },[])
-
+    };
+  }, []);
 
   useEffect(() => {
     if (!isSearchActive && loggedInUserType !== 'principal') {
@@ -404,6 +401,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
   ) => (
     <View style={{ flexDirection: 'row', alignItems: 'center' }}>
       <p
+        className="primary-font-semibold"
         style={{
           color:
             loggedInUserType === 'cfa'
@@ -412,6 +410,8 @@ export const ProductsList: React.FC<ProductsListProps> = ({
                 : '#808285'
               : theme.text.primary,
           fontFamily: theme.fontConfig.regular.fontFamily,
+          fontSize: '14px',
+          lineHeight: '20px',
           padding: 0,
           margin: 0,
           marginBottom: 3,
@@ -419,11 +419,13 @@ export const ProductsList: React.FC<ProductsListProps> = ({
         }}
         id="generic-table-cell-text"
       >
-        {name}
+        {_.camelCase(name)}
       </p>
       {!isActiveForOrder && loggedInUserType === 'cfa' && renderLock(id)}
     </View>
   );
+
+  // const getPriceWithMargin = (data: )
 
   const getTag = (text: string, image: string, index: number) => {
     return (
@@ -436,6 +438,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
           backgroundColor: theme.primary,
           borderRadius: 4,
         }}
+        fontSize={10}
         label={text}
         iconLeft={
           <Image
@@ -718,6 +721,8 @@ export const ProductsList: React.FC<ProductsListProps> = ({
                               : '#808285'
                             : theme.text.primary,
                         fontFamily: theme.fontConfig.regular.fontFamily,
+                        fontSize: '14px',
+                        lineHeight: '20px',
                         padding: 0,
                         margin: 0,
                         marginBottom: 3,
@@ -784,9 +789,10 @@ export const ProductsList: React.FC<ProductsListProps> = ({
                           : 'Discount'
                       }
                       text={
-                        item?.promotionType === SchemeTypes.BUYXGETY
-                          ? `Buy ${item?.minQtyASC} Qty, get ${item?.freeQtyASC} free`
-                          : `Buy ${item?.minQtyASC} Qty, get ${item?.discount} % off`
+                        item?.name
+                        // item?.promotionType === SchemeTypes.BUYXGETY
+                        //   ? `Buy ${item?.minQtyASC} Qty, get ${item?.freeQtyASC} free`
+                        //   : `Buy ${item?.minQtyASC} Qty, get ${item?.discount} % off`
                       }
                       promotionId={item?.id}
                     />
@@ -915,7 +921,36 @@ export const ProductsList: React.FC<ProductsListProps> = ({
         ),
         currentStock: product.stock ?? '-',
         cfaInventory: '-',
-        margin: product?.margin ? (
+        marginPrice: product?.margin ? (
+          <View>
+            <Text style={styles.marginWrapper}>
+              {product?.PTR &&
+                getFormattedAmount((product?.PTR - product?.price) / 100)}
+            </Text>
+            {!_.isNaN(disc) && (
+              <Text
+                style={[
+                  styles.notStrikedText,
+                  {
+                    // color: 'rgba(128,128,128,0.7)'
+                    color: theme.details.subheader,
+                  },
+                ]}
+              >
+                {Math.ceil(
+                  parseFloat(
+                    product?.margin?.slice(0, product?.margin?.length - 1)
+                  ) * 100
+                ) /
+                  100 +
+                  '%'}
+              </Text>
+            )}
+          </View>
+        ) : (
+          '-'
+        ),
+        priceWithMargin: product?.margin ? (
           <View>
             <Text style={styles.marginWrapper}>
               {product?.PTR &&
@@ -1021,41 +1056,43 @@ export const ProductsList: React.FC<ProductsListProps> = ({
                   : false
               }
               trigger={
-                <span
-                  className="dots_icon"
-                  style={{
-                    color:
-                      (productHover?.isHovered || productHover?.isPopupOpen) &&
-                      product?.productVariantId === productHover?.id
-                        ? '#32A7E8'
-                        : '#000',
-                    fontSize: 24,
-                    cursor: 'pointer',
-                    minWidth: '36px',
-                    textAlign: 'center',
-                    backgroundColor:
-                      (productHover?.isHovered || productHover?.isPopupOpen) &&
-                      product?.productVariantId === productHover?.id
-                        ? '#EBF6FD'
-                        : 'transparent',
-                  }}
-                  // onMouseEnter={() => {
-                  //   setProductHover({
-                  //     ...productHover,
-                  //     isHovered: true,
-                  //     id: product?.productVariantId ?? 0,
-                  //   });
-                  // }} // Set hover to true
-                  // onMouseLeave={() => {
-                  //   setProductHover({
-                  //     isPopupOpen: false,
-                  //     isHovered: false,
-                  //     id: 0,
-                  //   });
-                  // }} // Set hover to false
-                >
-                  &#8942;
-                </span>
+                <Hoverable>
+                  {({ hovered }) => (
+                    <span
+                      className="dots_icon"
+                      style={{
+                        color:
+                          hovered || productHover?.isPopupOpen
+                            ? '#32A7E8'
+                            : '#000',
+                        fontSize: 24,
+                        cursor: 'pointer',
+                        minWidth: '36px',
+                        textAlign: 'center',
+                        backgroundColor:
+                          hovered || productHover?.isPopupOpen
+                            ? '#CEEAF9'
+                            : 'transparent',
+                      }}
+                      // onMouseEnter={() => {
+                      //   setProductHover({
+                      //     ...productHover,
+                      //     isHovered: true,
+                      //     id: product?.productVariantId ?? 0,
+                      //   });
+                      // }} // Set hover to true
+                      // onMouseLeave={() => {
+                      //   setProductHover({
+                      //     isPopupOpen: false,
+                      //     isHovered: false,
+                      //     id: 0,
+                      //   });
+                      // }} // Set hover to false
+                    >
+                      &#8942;
+                    </span>
+                  )}
+                </Hoverable>
               }
               position={['bottom right']}
               on={['click']}
@@ -1082,7 +1119,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
                     <TouchableOpacity
                       style={[
                         {
-                          backgroundColor: hovered ? '#4481B41F' : 'white',
+                          backgroundColor: hovered ? '#EBF6FD' : 'white',
                           flexDirection: 'row',
                           alignItems: 'center',
                         },
@@ -1097,7 +1134,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
                     >
                       <Image
                         resizeMode="contain"
-                        source={{ uri: SHARED_SVGS.EditPencilIcon }}
+                        source={{ uri: SHARED_SVGS.EditPencilBlack }}
                         style={{
                           height: 20,
                           width: 20,
@@ -1118,13 +1155,13 @@ export const ProductsList: React.FC<ProductsListProps> = ({
                     </TouchableOpacity>
                   )}
                 </Hoverable>
-                <div className='product-list-scheme-view'>
+                <div className="product-list-scheme-view">
                   <Hoverable>
                     {({ hovered }) => (
                       <TouchableOpacity
                         style={[
                           {
-                            backgroundColor: hovered ? '#4481B41F' : 'white',
+                            backgroundColor: hovered ? '#EBF6FD' : 'white',
                             flexDirection: 'row',
                             alignItems: 'center',
                           },
@@ -1152,7 +1189,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
                               fontSize: 16,
                               color: theme.text.primary,
                               ...theme.fontConfig.regular,
-                              ...globalStyles.mL15
+                              ...globalStyles.mL15,
                             },
                           ]}
                         >
@@ -1168,7 +1205,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
                     <TouchableOpacity
                       style={[
                         {
-                          backgroundColor: hovered ? '#4481B41F' : 'white',
+                          backgroundColor: hovered ? '#EBF6FD' : 'white',
                           flexDirection: 'row',
                           alignItems: 'center',
                         },

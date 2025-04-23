@@ -610,6 +610,7 @@ export interface MessageBotSettings {
       logicalOperator: DefaultBotOperatorEnum;
     };
     sessionExpiryTimeout: number;
+    startConditionDescription?: string;
   };
 }
 export interface AdditionalSetting {
@@ -696,18 +697,18 @@ export interface BotSettingsOptionInfo {
 }
 
 export enum ComparisonOperators {
-  'Equal to' = 'Equal',
-  'Not Equal to' = 'NotEqual',
-  'Contains' = 'Contains',
-  'Does not contain' = 'NotContains',
-  'Grater than' = 'Greater',
-  'Less than' = 'Less',
-  'Greater than or equal to' = 'GreaterOrEqual',
-  'Less than or equal to' = 'LessOrEqual',
-  'Is set' = 'Is set',
-  'Is not set' = 'Is not set',
-  'Starts with' = 'Starts with',
-  'Ends with' = 'Ends with',
+  EQUAL = 'Equal to',
+  NOT_EQUAL = 'Not equal',
+  CONTAINS = 'Contains',
+  NOT_CONTAINS = 'Does not contain',
+  GREATER = 'Greater than',
+  LESS = 'Less than',
+  IS_SET = 'Is set',
+  IS_EMPTY = 'Is empty',
+  STARTS_WITH = 'Starts with',
+  ENDS_WITH = 'Ends with',
+  MATCHES_REGEX = 'Matches regex',
+  NOT_MATCH_REGEX = 'Does not match regex',
 }
 export enum DefaultBotOperatorEnum {
   AND = 'AND',

@@ -81,7 +81,7 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
   baseColor,
   open,
   setOpen,
-  iconSize = 30,
+  iconSize = 24,
   SiftScreenType,
 }) => {
   const navigate = useNavigate();
@@ -118,19 +118,19 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
     },
     ...(isPharmConnect
       ? [
-          {
-            id: 'e-mail',
-            value: 'Email Order',
-            selected: false,
-            eitherOr: true,
-          },
-          {
-            id: 'dt-erp',
-            value: 'DT-ERP Order',
-            selected: false,
-            eitherOr: true,
-          },
-        ]
+        {
+          id: 'e-mail',
+          value: 'Email Order',
+          selected: false,
+          eitherOr: true,
+        },
+        {
+          id: 'dt-erp',
+          value: 'DT-ERP Order',
+          selected: false,
+          eitherOr: true,
+        },
+      ]
       : []),
   ];
 
@@ -866,14 +866,14 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
                     const newValue = filterArr?.map((item: any) => {
                       return item?.eitherOr
                         ? {
-                            ...item,
-                            selected: item.id === id ? !item.selected : false,
-                          }
+                          ...item,
+                          selected: item.id === id ? !item.selected : false,
+                        }
                         : {
-                            ...item,
-                            selected:
-                              item.id === id ? isSelected : item.selected,
-                          };
+                          ...item,
+                          selected:
+                            item.id === id ? isSelected : item.selected,
+                        };
                     });
                     if (item.eitherOr) {
                       setListKey(Math.random());
@@ -949,15 +949,15 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
                         const newValue = inputitem?.map((item: any) => {
                           return item?.eitherOr
                             ? {
-                                ...item,
-                                selected:
-                                  item.id === id ? !item.selected : false,
-                              }
+                              ...item,
+                              selected:
+                                item.id === id ? !item.selected : false,
+                            }
                             : {
-                                ...item,
-                                selected:
-                                  item.id === id ? isSelected : item.selected,
-                              };
+                              ...item,
+                              selected:
+                                item.id === id ? isSelected : item.selected,
+                            };
                         });
                         if (item.eitherOr) {
                           setListKey(Math.random());
@@ -1116,20 +1116,21 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
           <View
             style={[
               styles.filterButton,
+            
               highlight
                 ? theme.filterButton.selected
                 : baseColor
-                ? { backgroundColor: baseColor, borderColor: baseColor }
-                : theme.filterButton.unselected,
+                  ? { backgroundColor: baseColor, borderColor: baseColor }
+                  : theme.filterButton.unselected,
             ]}
           >
             {icon ?? (
               <CustomSvg
-                svg={Z_SVGS.FilterNew}
-                height={iconSize}
-                width={iconSize}
+                svg={Z_SVGS.FilterNewIcon}
+                height={22}
+                width={22}
                 colors={{
-                  fill: highlight ? theme.filter.highlight : theme.filter.text,
+                  fill: highlight ? theme.filter.highlight : "#000000",
                 }}
               />
             )}
@@ -1270,6 +1271,7 @@ const styles = StyleSheet.create({
   filterButton: {
     borderRadius: 6,
     borderWidth: 1,
+    padding: 2,
   },
   lightText: {
     fontSize: 12,

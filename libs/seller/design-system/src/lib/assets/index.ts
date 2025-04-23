@@ -139,8 +139,12 @@ import Neutral from './svgs/Neutral.svg';
 import DefaultCheck from './svgs/DefaultCheck.svg';
 import Checked from './svgs/Checked.svg';
 import Calender from './svgs/Calender.svg';
+import CalenderNew from './svgs/calendarNewIcon.svg';
 import { ReactComponent as FilterNew } from './svgs/FilterNew.svg';
+import { ReactComponent as FilterNewIcon } from './svgs/filterNewIcon.svg';
 import SearchNew from './svgs/SearchNew.svg';
+import { ReactComponent as SearchNewComp } from './svgs/SearchNew.svg';
+import SearchNewIcon from './svgs/searchNewIcon.svg';
 import DownloadNew from './svgs/DownloadNew.svg';
 import CloseIcon from './svgs/closeIcon.svg';
 import { ReactComponent as CloseCross } from './svgs/close.svg';
@@ -184,6 +188,8 @@ import NotificationZoeyIcon from './svgs/notificationZoeyIcon.svg';
 import NotificationThreadIcon from './svgs/notificationThreadIcon.svg';
 import NotificationWAppSyncedIcon from './svgs/notificationWAppSyncedIcon.svg';
 import { ReactComponent as DownloadFile } from './svgs/downloadFile.svg';
+import { ReactComponent as RewindIcon } from './svgs/RewindIcon.svg';
+import { ReactComponent as DownloadHistoryIcon } from './svgs/DownloadHistoryIcon.svg';
 import AcceptTick from './svgs/accept-tick.svg';
 import UploadBlue from './svgs/upload-blue.svg';
 import SettingsBlue from './svgs/settings-blue.svg';
@@ -226,6 +232,7 @@ import Add from './svgs/Add.svg';
 import SuccessConnect from './svgs/SuccessConnect.svg';
 import ConnectError from './svgs/ConnectError.svg';
 import { ReactComponent as Refresh } from './svgs/Refresh.svg';
+import { ReactComponent as DownloadHistory } from './svgs/download_history.svg';
 
 export const Z_SVGS = {
   DownloadApp: DownloadApp,
@@ -279,6 +286,7 @@ export const Z_SVGS = {
   InvoiceFeedGrey: InvoiceFeedGrey,
   LedgerFeed: LedgerFeed,
   LedgerFeedGrey: LedgerFeedGrey,
+  DownloadHistory,
   OrderFeed: OrderFeed,
   OrderFeedGrey: OrderFeedGrey,
   PaymentFeed: PaymentFeed,
@@ -386,8 +394,12 @@ export const Z_SVGS = {
   DefaultCheck: DefaultCheck,
   Checked: Checked,
   Calender: Calender,
+  CalenderNew: CalenderNew,
   FilterNew: FilterNew,
+  FilterNewIcon: FilterNewIcon,
   SearchNew: SearchNew,
+  SearchNewComp: SearchNewComp,
+  SearchNewIcon: SearchNewIcon,
   DownloadNew: DownloadNew,
   InfoIcon: InfoIcon,
   CloseIcon: CloseIcon,
@@ -424,6 +436,8 @@ export const Z_SVGS = {
   NotificationZoeyIcon,
   NotificationWAppSyncedIcon,
   DownloadFile,
+  RewindIcon,
+  DownloadHistoryIcon,
   AcceptTick,
   UploadBlue,
   SettingsBlue,

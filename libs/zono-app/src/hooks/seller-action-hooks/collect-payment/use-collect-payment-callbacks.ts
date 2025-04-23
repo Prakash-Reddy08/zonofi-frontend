@@ -22,7 +22,6 @@ import {
   useLazyDeleteDocumentQuery,
 } from '@zonofi/seller-rtk-store';
 import { defaultPaymentDetails } from '../../../seller-action-stack';
-import { isEmpty } from 'lodash';
 
 interface useCollectPaymentCallabcksProps {
   paymentDetails: PaymentDetailsState;
@@ -75,14 +74,12 @@ export const useCollectPaymentCallabcks = ({
           ...prev,
           selectedPaymentMode: value as PaymentModeType,
         }));
-        if (isEmpty(paymentDetails?.paymentRefCode)) {
-          const prefix = spaceName.slice(0, 3).toUpperCase();
-          const timestamp = String(Date.now()).slice(0, 10);
-          setPaymentDetails((prev) => ({
-            ...prev,
-            paymentRefCode: `${prefix}${timestamp}`,
-          }));
-        }
+        const prefix = spaceName.slice(0, 3).toUpperCase();
+        const timestamp = String(Date.now()).slice(0, 10);
+        setPaymentDetails((prev) => ({
+          ...prev,
+          paymentRefCode: `${prefix}${timestamp}`,
+        }));
       }
     },
     [paymentDetails?.paymentRefCode]

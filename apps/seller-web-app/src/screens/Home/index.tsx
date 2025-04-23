@@ -13,6 +13,8 @@ import {
   AppName,
   DevicePlatform,
   getUserId,
+  useLazyGetOnboardingStatusQuery,
+  QueryBizUserResponse,
 } from '@zonofi/seller-rtk-store';
 import {
   CompanyHome,
@@ -22,6 +24,7 @@ import {
 } from '@zonofi/seller-components';
 import usertour from 'usertour.js';
 import { useHome } from './useHome';
+import { fetchUsertourUserData } from './fetchUsertourUserData';
 
 declare global {
   interface Window {
@@ -46,6 +49,31 @@ export const HomeLayout = () => {
   const [updateFCMToken] = useUpdateFCMTokenMutation();
   const { getClientToken, addMessageListener } = usePushNotificationService();
   const [showRequestPopUp, setShowRequestPopUp] = useState(false);
+
+  const [usertourUserData, setUsertourUserdata] = useState<any>({});
+  const [newHomeScreen, setNewHomeScreen] = useState<boolean>(false);
+  const [loading, setLoading] = useState<boolean>(false);
+
+  const handleFetchData = async () => {
+    setLoading(true);
+    try {
+      const response = await fetchUsertourUserData({
+        query: {
+          environmentId: process.env.NX_USERTOUR_ENV_ID_QA,
+          segmentId: process.env.NX_USERTOUR_JTBD_GROW_SEGMENT_ID_QA,
+        },
+        orderBy: {
+          field: 'createdAt',
+          direction: 'desc',
+        },
+      });
+      setUsertourUserdata(response.data.queryBizUser);
+    } catch (error) {
+      console.error(error);
+    } finally {
+      setLoading(false);
+    }
+  };
 
   addMessageListener(globalThis.sellerFirebaseMessaging);
 
@@ -101,7 +129,14 @@ export const HomeLayout = () => {
         process.env.NX_USERTOUR_ENV_TOKEN_QA
       );
       if (isAuthenticated) {
-        usertour.identify(USER_ID);
+        usertour.identify(USER_ID).then((res) => {
+          console.log('usertour identify response : ', res);
+          console.log(
+            'usertour is user identified : ',
+            usertour.isIdentified()
+          );
+          handleFetchData();
+        });
       }
     } else {
       usertour.init(process.env.NX_USERTOUR_ENV_TOKEN_PROD);
@@ -113,22 +148,51 @@ export const HomeLayout = () => {
         process.env.NX_USERTOUR_ENV_TOKEN_PROD
       );
       if (isAuthenticated) {
-        usertour.identify(USER_ID);
+        usertour.identify(USER_ID).then((res) => {
+          console.log('usertour indentify response : ', res);
+          handleFetchData();
+        });
       }
+      console.log('usertour is user identified : ', usertour.isIdentified());
     }
   }, [USER_ID]);
+
+  useEffect(() => {
+    if (usertourUserData) {
+      console.log(
+        'edge in usertour onboarding graphql api : ',
+        usertourUserData
+      );
+      const shouldNewHomePageBeRendered = usertourUserData?.edges?.some(
+        (edge) => {
+          return (
+            edge.node.externalId === USER_ID &&
+            edge.node.data?.isSelfOnboarding === true &&
+            edge.node.data?.isSellerOwner === true
+          );
+        }
+      );
+      if (shouldNewHomePageBeRendered && !loading) {
+        setNewHomeScreen(true);
+      } else {
+        setNewHomeScreen(false);
+      }
+    }
+  }, [usertourUserData]);
 
   return (
     <Suspense fallback={<div>Loading...</div>}>
       {userType === 'distributor' ? (
         <ZonoDigitalHome />
-      ) : (
+      ) : newHomeScreen ? (
         <HomeScreenNew
           onClick={handleUpdate}
           checklistItem={checklistItem}
           sessionId={sessionId}
           emitChecklistEvents={emitChecklistEvents}
         />
+      ) : (
+        <CompanyHome />
       )}
       <NotificationPermissionPopUp
         show={showRequestPopUp}

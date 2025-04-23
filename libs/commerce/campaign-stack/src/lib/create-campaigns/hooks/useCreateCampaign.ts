@@ -26,6 +26,7 @@ import { Strings, getDocumentAsync, getFileSize } from '@zonofi/shared';
 import { checkIsValidFile } from '@zonofi/common';
 import dayjs from 'dayjs';
 import moment from 'moment';
+import { useTemplates } from './useTemplates';
 
 const steps = ['Template', 'Details', 'Products', 'Customers', 'Preview'];
 interface CreateCampaignProps {
@@ -133,6 +134,18 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
   const [openProductsDrawer, setOpenProductsDrawer] = useState(false)     
   const [params] = useSearchParams();
   const campaignId = params?.get('id') || '';
+
+  const {
+    templateData,
+    selectedTemplate_,
+    setSelectedTemplate_,
+    templates,
+    isTemplatesLoading,
+    languagePopup,
+    setLanguagePopup,
+    selectedLanguage,
+    setSelectedLanguage,
+  } = useTemplates();
 
 
   const getCustomerList = () => {
@@ -811,6 +824,15 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
     openProductsDrawer, 
     setOpenProductsDrawer,
     openProductUploadDrawer, 
-    setOpenProductUploadDrawer
+    setOpenProductUploadDrawer,
+    templateData,
+    selectedTemplate_,
+    setSelectedTemplate_,
+    templates,
+    isTemplatesLoading,
+    languagePopup,
+    setLanguagePopup,
+    selectedLanguage,
+    setSelectedLanguage,
   };
 };

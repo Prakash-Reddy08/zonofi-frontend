@@ -62,7 +62,7 @@ export const ColumnFilter: React.FC<ColumnFilterProps> = ({
           ]}
         >
           <Image
-            source={{ uri: SHARED_SVGS.CustomColumns }}
+            source={{ uri: SHARED_SVGS.CustomColumnsNew }}
             style={{ width: iconSize, height: iconSize }}
           />
         </View>

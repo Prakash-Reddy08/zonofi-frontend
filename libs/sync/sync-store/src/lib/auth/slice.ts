@@ -31,6 +31,8 @@ export interface UserAuthState {
     salesOrderDate: string | undefined;
     folderPath: string | undefined;
     salesFolderPath: string | undefined;
+    invoicedFolderPath: string | undefined;
+    invoicedFolderPathCustom: string | undefined;
     syncType: string | undefined;
     frequency: string | undefined;
     selectedErpType: string | undefined;
@@ -42,6 +44,8 @@ export interface UserAuthState {
     isCustomerMaster: boolean;
     isVoucherCustomerMaster: boolean;
     isSyncVoucher: boolean;
+    isInvoicedDocuments: boolean;
+    isInvoicedDocumentCustom: boolean;
     isSalesOrder: boolean;
     isSyncCustomer: boolean;
     isSyncProducts: boolean;
@@ -92,6 +96,8 @@ export const initialUserAuthState: UserAuthState = {
     salesOrderDate: undefined,
     folderPath: undefined,
     salesFolderPath: undefined,
+    invoicedFolderPath: undefined,
+    invoicedFolderPathCustom: undefined,
     syncType: 'Manual Sync',
     frequency: undefined,
     selectedErpType: undefined,
@@ -103,6 +109,8 @@ export const initialUserAuthState: UserAuthState = {
     isCustomerMaster: false,
     isVoucherCustomerMaster: false,
     isSyncVoucher: false,
+    isInvoicedDocuments: false,
+    isInvoicedDocumentCustom: false,
     isSyncCustomer: false,
     isSyncProducts: false,
     isSyncPriceList: false,
