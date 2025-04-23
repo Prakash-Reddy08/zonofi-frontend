@@ -36,7 +36,6 @@ import {
   ALL_ROUTES,
   CUSTOMER_COMMERCE_APP_ROUTES,
   SUPPORT_USER_ROUTES,
-  ONBOARDING_ROUTES,
 } from '@zonofi/shared';
 import BaseLayout from './base-layout/base-layout-new';
 import { OrdersCart } from '@zonofi/commerce-cart-stack';
