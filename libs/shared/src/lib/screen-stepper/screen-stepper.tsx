@@ -6,7 +6,7 @@ import { globalStyles } from '../styles/global-style';
 interface ScreenStepperProps {
   steps: string[];
   activeStep: string;
-  setCurrentStep?: React.Dispatch<React.SetStateAction<string>>;
+  setCurrentStep?: (val: string) => void;
 }
 
 export const ScreenStepper: React.FC<ScreenStepperProps> = ({

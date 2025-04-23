@@ -149,7 +149,13 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
             <ScreenStepper
               steps={steps ?? []}
               activeStep={currentStep ?? ''}
-              setCurrentStep={setCurrentStep}
+              setCurrentStep={(val: string) => {
+                setCurrentStep && setCurrentStep(val)
+                if (val === 'Template') {
+                  setActionType &&
+                  setActionType(CampaignActionType.TEMPLATE_VIEW);
+                }
+              }}
             />
           </>
         ) : (
