@@ -5,7 +5,6 @@ export * from './is-own-messgge';
 export * from './update-channel-meta-data';
 export * from './delete-message';
 export * from './update-message-on-action';
-export * from './update-last-visit-time-token';
 export * from './extract-links';
 export * from './format-channel-meta-data';
 export * from './sort-threads';

@@ -1,6 +1,6 @@
 import {
   dispatch,
-  getAllChannelsAndThreads,
+  getChannelById,
   store,
   upsertChannel,
 } from '@zonofi/seller-rtk-store';
@@ -30,7 +30,7 @@ export const updateChannelMetaData = async (
     );
   } catch (error) {
     console.error(error);
-    const selectedChannel = getAllChannelsAndThreads(store.getState())[channel];
+    const selectedChannel = getChannelById(channel)(store.getState());
     pubnub.objects.setChannelMetadata({
       channel: selectedChannel?.id,
       data: {
