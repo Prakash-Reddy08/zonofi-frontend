@@ -390,24 +390,17 @@ export const AssignSegmentsOrRoutesModal = forwardRef(
         </BottomSheetView>
         {loading && (
           <View
-            style={{
+            style={[{
               ...StyleSheet.absoluteFillObject,
-              justifyContent: 'center',
-              alignItems: 'center',
-
               zIndex: 999, // ensure it sits on top
-            }}
+            }, globalStyles.alCentJcCenter]}
             pointerEvents="auto" // ensures touches don’t pass through
           >
             <ActivityIndicator
               color={colors['lightTheme'].brandiesBlue}
               animating
               size={'large'}
-              style={{
-                flex: 1,
-                justifyContent: 'center',
-                alignItems: 'center',
-              }}
+              style={[globalStyles.flex1, globalStyles.alCentJcCenter]}
             />
           </View>
         )}
