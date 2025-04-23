@@ -36,7 +36,6 @@ import {
   ALL_ROUTES,
   CUSTOMER_COMMERCE_APP_ROUTES,
   SUPPORT_USER_ROUTES,
-  ONBOARDING_ROUTES,
 } from '@zonofi/shared';
 import BaseLayout from './base-layout/base-layout-new';
 import { OrdersCart } from '@zonofi/commerce-cart-stack';
@@ -165,7 +164,7 @@ const AppNavigator: React.FC = () => {
         state: { refUrl: location.pathname + location.search },
       });
     } else if (!isAuthenticated && !isOnboardingPath) {
-      navigate(ONBOARDING_ROUTES.SIGN_UP, {
+      navigate(ALL_ROUTES.LOGIN.path, {
         replace: true,
         state: { refUrl: location.pathname + location.search },
       });
