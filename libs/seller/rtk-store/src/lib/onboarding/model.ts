@@ -125,7 +125,7 @@ export interface CreateSellerRequest {
   };
   firstName: string;
   companyEmail: string;
-  bussinessCategory: string;
+  businessCategory: string;
   industry: string;
   planCode?: string;
 }

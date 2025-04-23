@@ -94,11 +94,10 @@ export const onboardingApi = Api.injectEndpoints({
     }),
     getPaymentStatus: builder.query<PaymentStatusRes, PaymentStatusReq>({
       query(args) {
-        const { hostedPageId } = args.params;
         return {
-          url: `/rewards-vault/api/billing/payment/status/${args.params.sellerWorkspaceId}/`,
+          url: `/hub/rewards-vault/api/billing/payment/status/${args.params.sellerWorkspaceId}/`,
           method: 'GET',
-          params: { hostedPageId },
+          params: args.params,
         };
       },
     }),

@@ -134,7 +134,7 @@ export const SignUp: React.FC<{ initialStep?: SignUpStep }> = ({
       },
       firstName: sellerDetails?.contactName,
       companyEmail: sellerDetails?.emailId,
-      bussinessCategory: sellerDetails?.category,
+      businessCategory: sellerDetails?.category,
       industry: sellerDetails?.industry,
       planCode,
     });

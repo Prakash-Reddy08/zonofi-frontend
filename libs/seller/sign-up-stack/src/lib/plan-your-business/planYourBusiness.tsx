@@ -9,7 +9,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 
 interface PlanYourBusinessProps {
-  onSelect: (planCode:string) => void;
+  onSelect: (planCode: string) => void;
   setSellerDetails: React.Dispatch<React.SetStateAction<SellerDetails>>;
 }
 
@@ -115,6 +115,7 @@ export const PlanYourBusiness: React.FC<PlanYourBusinessProps> = ({
                 className={`plan_card ${
                   selectedPlanBusiness === plan.id ? 'active' : ''
                 }`}
+                onClick={() => setselectedPlanBusiness(plan.id)}
               >
                 <div className="planList">
                   <div className="titlePlan">
@@ -135,7 +136,22 @@ export const PlanYourBusiness: React.FC<PlanYourBusinessProps> = ({
                   {plan.zoButton && (
                     <ZoButton
                       label={plan.zoButton}
-                      onClick={() => setselectedPlanBusiness(plan.id)}
+                      onClick={() => {
+                        const planCode =
+                          getBusinessPlanDetailsAPIResponse?.data?.plans?.find(
+                            (plan) =>
+                              plan?.name?.trim() === selectedPlanBusiness
+                          )?.plan_code;
+                        if (planCode) {
+                          setSellerDetails((prev) => {
+                            return {
+                              ...prev,
+                              planCode,
+                            };
+                          });
+                          onSelect(planCode);
+                        }
+                      }}
                       className="sign-up-now-btn planBusiness"
                     />
                   )}
@@ -189,28 +205,6 @@ export const PlanYourBusiness: React.FC<PlanYourBusinessProps> = ({
           Workflows, Product Features etc.: ₹10,000/ manday online from
           API@ZöTok.
         </p>
-      </div>
-      <div className="plans-footer">
-        <ZoButton
-          label={'Continue'}
-          onClick={() => {
-            const planCode =
-              getBusinessPlanDetailsAPIResponse?.data?.plans?.find(
-                (plan) => plan?.name?.trim() === selectedPlanBusiness
-              )?.plan_code;
-            if (planCode) {
-              setSellerDetails((prev) => {
-                return {
-                  ...prev,
-                  planCode,
-                };
-              });
-              onSelect(planCode);
-            }
-          }}
-          disabled={!selectedPlanBusiness}
-          className="plan-continue-btn"
-        />
       </div>
     </div>
   );
