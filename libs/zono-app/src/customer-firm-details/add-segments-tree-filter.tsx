@@ -5,12 +5,15 @@ import {
   TouchableOpacity,
   FlatList,
   ListRenderItemInfo,
+  StyleSheet,
 } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import { SVGS } from '../assets';
 import Icon from 'react-native-easy-icon';
 import { Channel, Folder } from '@zonofi/seller-rtk-store';
 import { Strings } from '../constants';
+import { FiltersLoader } from '../smart-filter/filter-loader';
+import { ActivityIndicator } from 'react-native-paper';
 
 interface SegmentGroupProps {
   folders?: Folder[];
@@ -19,6 +22,8 @@ interface SegmentGroupProps {
   alreadySelectedChannelIds: string[];
   toggleChecked: (id: string, value: boolean) => void;
   title: string;
+  loading: Boolean;
+  isRoot: Boolean
 }
 
 export const AddSegmentsTreeFilter: React.FC<SegmentGroupProps> = ({
@@ -28,6 +33,8 @@ export const AddSegmentsTreeFilter: React.FC<SegmentGroupProps> = ({
   alreadySelectedChannelIds = [],
   toggleChecked,
   title,
+  loading,
+  isRoot,
 }) => {
   const [expandedFolderIds, setExpandedFolderIds] = useState<string[]>([]);
 
@@ -46,7 +53,6 @@ export const AddSegmentsTreeFilter: React.FC<SegmentGroupProps> = ({
   const renderItem = ({ item }: ListRenderItemInfo<any>) => {
     if (item.type === 'folder') {
       const isExpanded = expandedFolderIds.includes(item.id);
-
       return (
         <View key={item.id}>
           <TouchableOpacity
@@ -80,6 +86,8 @@ export const AddSegmentsTreeFilter: React.FC<SegmentGroupProps> = ({
                 alreadySelectedChannelIds={alreadySelectedChannelIds}
                 toggleChecked={toggleChecked}
                 title={title}
+                loading={loading}
+                isRoot={false}
               />
             </View>
           )}
@@ -101,7 +109,7 @@ export const AddSegmentsTreeFilter: React.FC<SegmentGroupProps> = ({
           ]}
           hitSlop={{ left: 5, top: 5, right: 5, bottom: 5 }}
           onPress={() => toggleChecked(item.id, !isSelected)}
-          disabled={isAlreadySelected}
+          // disabled={isAlreadySelected}
         >
           <Icon
             type="material-community"
@@ -113,7 +121,6 @@ export const AddSegmentsTreeFilter: React.FC<SegmentGroupProps> = ({
             }
             size={24}
           />
-
           <Text
             style={[
               globalStyles.ttHovesRegular16,
@@ -142,7 +149,7 @@ export const AddSegmentsTreeFilter: React.FC<SegmentGroupProps> = ({
         ],
       ]}
     >
-      {combinedData.length !== 0 ? (
+      {combinedData.length !== 0 || !isRoot ? (
         <FlatList
           data={combinedData}
           keyExtractor={(item) => item.id}

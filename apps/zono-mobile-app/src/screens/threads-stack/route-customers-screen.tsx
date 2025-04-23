@@ -1,13 +1,9 @@
 import {
   ChannelCustomType,
   useGetChannelDetails,
-  useGetPaginatedThreadsList,
+  useGetThreads,
 } from '@zonofi/chats-common';
-import {
-  ChannelDetails,
-  getCustomerThreads,
-  useAppSelector,
-} from '@zonofi/seller-rtk-store';
+import { ChannelDetails } from '@zonofi/seller-rtk-store';
 import {
   colors,
   globalStyles,
@@ -30,12 +26,8 @@ export const RouteCustomersScreen: React.FC<
 
   const { getChannelDetails, channelDetails, channelDetailsIsLoading } =
     useGetChannelDetails({});
-  const { fetchChannelMetadataByCustomerIds } = useGetPaginatedThreadsList(
-    ChannelCustomType.CustomerThread
-  );
-  const customerThreads = useAppSelector(getCustomerThreads);
+  const { fetchThreads } = useGetThreads();
 
-  const [customerIds, setCustomerIds] = useState<string[]>([]);
   const [routeCustomers, setRouteCustomers] = useState<ChannelDetails[]>([]);
   const [isLoading, setIsLoading] = useState<boolean>(true);
 
@@ -48,27 +40,11 @@ export const RouteCustomersScreen: React.FC<
   }, [channelDetailsIsLoading]);
 
   useEffect(() => {
-    const customers = channelDetails?.customers;
-    if (customers) {
-      setCustomerIds(customers.map((customer) => customer.inviteId));
-    }
-  }, [channelDetails]);
-
-  useEffect(() => {
-    const foundCustomers = customerThreads.filter(
-      (thread) => thread.customerId && customerIds.includes(thread.customerId)
-    );
-    if (foundCustomers.length < customerIds.length) {
-      const foundCustomerIds = foundCustomers.map(
-        (customer) => customer.customerId
-      );
-      const notFoundCustomerIds = customerIds.filter(
-        (x) => !foundCustomerIds.includes(x)
-      );
-      fetchChannelMetadataByCustomerIds(notFoundCustomerIds);
-    }
-    setRouteCustomers(foundCustomers);
-  }, [customerIds, customerThreads]);
+    fetchThreads({
+      type: ChannelCustomType.CustomerThread,
+      filters: { routes: [routeChannelId] },
+    }).then((data) => setRouteCustomers(data));
+  }, [fetchThreads, routeChannelId]);
 
   return (
     <ScreenWrapper containerStyle={[globalStyles.flex1]}>

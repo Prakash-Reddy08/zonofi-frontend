@@ -35,6 +35,7 @@ interface ProductsListProps {
   openProductsDrawer: boolean;
   openProductUploadDrawer: boolean;
   setOpenProductUploadDrawer: React.Dispatch<React.SetStateAction<boolean>>;
+  addProductSuccess: () => void;
 }
 export const ProductsList: React.FC<ProductsListProps> = ({
   campaignData,
@@ -43,6 +44,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
   openProductsDrawer,
   openProductUploadDrawer,
   setOpenProductUploadDrawer,
+  addProductSuccess
 }) => {
   const { productsIds, assignedProductIds, draftProductIds } = campaignData;
   const {
@@ -71,6 +73,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
     setOpenProductsDrawer,
     openProductsDrawer,
     openProductUploadDrawer,
+    addProductSuccess
   });
 
   const getProductData = () => {
@@ -83,56 +86,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
               onClick={() => {}}
             />
           ),
-          image: (
-            <img
-              src={
-                assignedProductIds?.includes(
-                  item.productVariants?.[0]?.id.toString()
-                ) || !item?.productVariants?.[0]?.enabled
-                  ? SHARED_SVGS.ChechBoxGreySVG
-                  : productsIds?.includes(
-                      item.productVariants[0]?.id?.toString()
-                    )
-                  ? SHARED_SVGS.CheckBoxBlueSVG
-                  : SHARED_SVGS.UncheckedBox
-              }
-              width={'15px'}
-              height={'15px'}
-              style={{
-                paddingLeft: '4px',
-                paddingRight: '12px',
-                cursor:
-                  assignedProductIds?.includes(
-                    item.productVariants?.[0]?.id.toString()
-                  ) || !item?.productVariants?.[0]?.enabled
-                    ? 'default'
-                    : 'pointer',
-              }}
-              onClick={() => {
-                if (
-                  !assignedProductIds?.includes(
-                    item.productVariants?.[0]?.id.toString()
-                  ) &&
-                  item?.productVariants?.[0]?.enabled
-                ) {
-                  productsIds?.some(
-                    (id) => item.productVariants?.[0]?.id.toString() === id
-                  )
-                    ? onChange(
-                        'productsIds',
-                        productsIds?.filter(
-                          (x) => x !== item?.productVariants?.[0]?.id.toString()
-                        )
-                      )
-                    : onChange('productsIds', [
-                        //@ts-ignore
-                        ...productsIds,
-                        item?.productVariants?.[0]?.id.toString(),
-                      ]);
-                }
-              }}
-            />
-          ),
+          image: null,
         },
         scheme: item?.productVariants?.[0]?.promotions?.[0]?.promotion ?? '-',
         price: getFormattedAmount(Number(item.productVariants[0]?.price) / 100),
@@ -196,7 +150,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
       <AppliedSmartFilterView />
       {campaignProductsResponse.isLoading ? (
         <div style={{ height: '100vh', display: 'flex' }}>
-          <TableSkeleton columnCount={4} />
+          <TableSkeleton columnCount={2} />
         </div>
       ) : campaignProductsResponse.data?.data?.products.length === 0 ? (
         <CreateCampaignEmptyProducts

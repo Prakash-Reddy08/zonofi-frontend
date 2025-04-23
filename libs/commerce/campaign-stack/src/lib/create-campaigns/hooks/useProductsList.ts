@@ -39,6 +39,7 @@ interface ProductListHookProps {
   setOpenProductsDrawer: React.Dispatch<React.SetStateAction<boolean>>;
   openProductsDrawer: boolean;
   openProductUploadDrawer: boolean;
+  addProductSuccess: () => void
 }
 
 export const useProductsList = (props: ProductListHookProps) => {
@@ -48,7 +49,8 @@ export const useProductsList = (props: ProductListHookProps) => {
     assignedProductIds,
     setOpenProductsDrawer,
     openProductsDrawer,
-    openProductUploadDrawer
+    openProductUploadDrawer,
+    addProductSuccess
   } = props;
   const [skuCode, setSkuCode] = useState('');
   const actionToastData = useAppSelector(getActionToastData);
@@ -93,10 +95,13 @@ export const useProductsList = (props: ProductListHookProps) => {
     if (createCampaignResponse.isSuccess) {
       getCampaignProduct();
       if (campaignId) {
-        // addProductSuccess();
+        addProductSuccess();
       }
     }
   }, [createCampaignResponse]);
+
+
+  
 
   const checkboxData = {
     checkboxIcon: (() => {
@@ -144,11 +149,11 @@ export const useProductsList = (props: ProductListHookProps) => {
         const newSelectedIds = productsIds?.filter(
           (id) => !currentPageIds.includes(id)
         );
-        onChange('productsIds', newSelectedIds);
+        onChange('draftProductIds', newSelectedIds);
       } else {
         // Add current page products to existing selection
         const newSelectedIds = [...(productsIds ?? []), ...currentPageIds];
-        onChange('productsIds', newSelectedIds);
+        onChange('draftProductIds', newSelectedIds);
       }
     },
   };

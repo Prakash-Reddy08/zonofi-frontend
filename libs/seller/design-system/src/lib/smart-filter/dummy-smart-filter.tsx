@@ -1250,8 +1250,8 @@ export const DummySmartFilter: React.FC<SmartFilterProps> = ({
             {icon || (
               <CustomSvg
                 svg={Z_SVGS.FilterNewIcon} // Replace this with your SVG name
-                height={iconSize}
-                width={iconSize}
+                height={20}
+                width={20}
                 colors={{
                   fill: highlight ? theme.filter.highlight : "#000000",
                 }}
@@ -1407,6 +1407,7 @@ const styles = StyleSheet.create({
   filterButton: {
     borderRadius: 4,
     borderWidth: 1,
+    padding: 2
   },
   lightText: {
     fontSize: 12,

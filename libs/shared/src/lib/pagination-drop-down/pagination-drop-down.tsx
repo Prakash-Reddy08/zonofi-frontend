@@ -22,6 +22,7 @@ export interface PaginationDropDownProps {
   optionList: DropDownOptions[];
   initialValue?: DropDownOptions[];
   totalRecords: number;
+  background?: string | 'black';
 }
 
 export const PaginationDropDown: React.FC<PaginationDropDownProps> = ({
@@ -29,6 +30,7 @@ export const PaginationDropDown: React.FC<PaginationDropDownProps> = ({
   optionList,
   initialValue,
   totalRecords,
+  background,
 }) => {
   const DropdownButton = useRef(undefined) as any;
   const [focus, setFocus] = useState(false);
@@ -85,7 +87,7 @@ export const PaginationDropDown: React.FC<PaginationDropDownProps> = ({
       style={[
         styles.list,
         {
-          backgroundColor: theme.dropDown.background,
+          backgroundColor: background ? background : theme.dropDown.background,
           top: dropdown.top,
           left: dropdown.left,
           width: dropdown.width,
@@ -191,7 +193,12 @@ export const PaginationDropDown: React.FC<PaginationDropDownProps> = ({
           //   color={colors.manatee.color}
           //   onPress={toggleDropdown}
           // />
-          <img src={SHARED_SVGS.ArrowUpNew} width={18} style={{ marginTop: '4px' }} alt="" />
+          <img
+            src={SHARED_SVGS.ArrowUpNew}
+            width={18}
+            style={{ marginTop: '4px' }}
+            alt=""
+          />
         ) : (
           // <Icon
           //   type={'antdesign'}
@@ -200,7 +207,12 @@ export const PaginationDropDown: React.FC<PaginationDropDownProps> = ({
           //   color={colors.manatee.color}
           //   onPress={toggleDropdown}
           // />
-          <img src={SHARED_SVGS.ArrowDownDark} width={18} style={{ marginTop: '4px' }} alt="" />
+          <img
+            src={SHARED_SVGS.ArrowDownDark}
+            width={18}
+            style={{ marginTop: '4px' }}
+            alt=""
+          />
         )}
       </TouchableOpacity>
       <Modal visible={focus} animationType="none" transparent>
