@@ -7,11 +7,13 @@ export const PaymentLoader: React.FC = () => {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const hostedPageId = searchParams.get('hostedpage_id');
+  const workspaceId = searchParams.get('workspaceId');
   const intervalRef = useRef<NodeJS.Timeout | null>(null);
   const [initialStep, setInitialStep] = useState<SignUpStep>(
     SignUpStep.LOADING
   );
   const [paymentStatusReq, paymentStatusRes] = useLazyGetPaymentStatusQuery();
+  console.log('workspaceId: ', workspaceId);
 
   useEffect(() => {
     const pollApi = async () => {
@@ -19,6 +21,7 @@ export const PaymentLoader: React.FC = () => {
         paymentStatusReq({
           params: {
             hostedPageId: hostedPageId,
+            sellerWorkspaceId: workspaceId,
           },
         });
       } catch (error) {
