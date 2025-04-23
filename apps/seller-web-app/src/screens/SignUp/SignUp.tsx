@@ -250,10 +250,6 @@ export const SignUp: React.FC<{ initialStep?: SignUpStep }> = ({
     }
   };
 
-  // useEffect(() => {
-  //   dispatch(logOut());
-  // }, []);
-
   useEffect(() => {
     if (
       !validateGSTAPIResponse.isFetching &&
