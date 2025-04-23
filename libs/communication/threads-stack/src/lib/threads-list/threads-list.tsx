@@ -88,21 +88,28 @@ export const ThreadsList: React.FC<ThreadsListProps> = ({
     setIsCloseToBottom(isCloseToBottom);
   }, [rowVirtualizer.getVirtualItems(), thData.length]);
 
+  const getThreads = () => {
+    fetchThreads({
+      type: ThreadTabTypeMap[type] as ChannelCustomType,
+      filters: threadFilters,
+      isClosedIssues: isArchived,
+    })
+      .then((data) => {
+        setThData(data);
+        setIsCloseToBottom(false);
+      })
+      .catch((error) => console.log('fetchThreads error:', error));
+  };
+
   useEffect(() => {
     if (isCloseToBottom) {
-      fetchThreads({
-        type: ThreadTabTypeMap[type] as ChannelCustomType,
-        filters: threadFilters,
-        isClosedIssues: isArchived,
-      })
-        .then((data) => {
-          console.log(data);
-          setThData(data);
-          setIsCloseToBottom(false);
-        })
-        .catch((error) => console.log('fetchThreads error:', error));
+      getThreads();
     }
-  }, [isArchived, type, threadFilters, fetchThreads, isCloseToBottom]);
+  }, [isCloseToBottom]);
+
+  useEffect(() => {
+    getThreads();
+  }, [threadFilters, isArchived, type]);
 
   const scrollToTop = useCallback(() => {
     if (!listRef.current) return;

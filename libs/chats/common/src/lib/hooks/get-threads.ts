@@ -9,7 +9,6 @@ import {
   store,
   ThreadListChannel,
   upsertChannel,
-  useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import { ChannelCustomType } from '../types';
 import {
@@ -64,10 +63,6 @@ export const useGetThreads = () => {
       Object.values(ChannelCustomType).map((x) => [x, undefined])
     ) as NextPageToken
   );
-  const customerThreads = useAppSelector(getCustomerThreads);
-  const issueThreads = useAppSelector(getIssueThreads);
-  const groupThreads = useAppSelector(getGroupThreads);
-  const closedIssues = useAppSelector(getClosedIssueThreads);
   const channelDataRef = useRef<ChannelDataEntry>({});
   const unreadCountInputDataRef = useRef<ChannelUnreadCountEntry>({
     channels: [],
@@ -243,7 +238,8 @@ export const useGetThreads = () => {
       refresh = false,
     }: ThreadsPayload): Promise<ChannelDetails[]> => {
       if (refresh) nextPageTokenRef.current[type] = undefined;
-      const isFilterApplied = filters && hasAppliedFilters(filters);
+      const isFilterApplied =
+        !isUndefined(filters) && hasAppliedFilters(filters);
       const selectorFn =
         type === ChannelCustomType.IssueThread && isClosedIssues
           ? selectorMap['closedissues']
@@ -251,9 +247,9 @@ export const useGetThreads = () => {
       if (isFilterApplied) {
         const data = await fetchFilteredThreads(type, filters);
 
-        if (type === ChannelCustomType.CustomerThread)
+        if (type === ChannelCustomType.CustomerThread) {
           return sortThreads(data as ChannelDetails[]);
-
+        }
         const threadsData = selectorFn?.(store.getState()) ?? [];
         const filteredIds = data
           .map(({ id }) => id)
