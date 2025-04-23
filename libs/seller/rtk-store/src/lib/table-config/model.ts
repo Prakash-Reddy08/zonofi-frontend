@@ -890,7 +890,7 @@ export type CustomerProductColumnKey =
   | 'scheme'
   | 'currentStock'
   | 'margin'
-  | 'priceWithMargin'
+  | 'marginPrice'
   | 'cfaInventory'
   | 'packSize'
   | 'addToCart';

@@ -950,35 +950,6 @@ export const ProductsList: React.FC<ProductsListProps> = ({
         ) : (
           '-'
         ),
-        priceWithMargin: product?.margin ? (
-          <View>
-            <Text style={styles.marginWrapper}>
-              {product?.PTR &&
-                getFormattedAmount((product?.PTR - product?.price) / 100)}
-            </Text>
-            {!_.isNaN(disc) && (
-              <Text
-                style={[
-                  styles.notStrikedText,
-                  {
-                    // color: 'rgba(128,128,128,0.7)'
-                    color: theme.details.subheader,
-                  },
-                ]}
-              >
-                {Math.ceil(
-                  parseFloat(
-                    product?.margin?.slice(0, product?.margin?.length - 1)
-                  ) * 100
-                ) /
-                  100 +
-                  '%'}
-              </Text>
-            )}
-          </View>
-        ) : (
-          '-'
-        ),
         // product?.margin ?
         //   Math.ceil(
         //     parseFloat(product?.margin?.slice(0, product?.margin?.length - 1)) *
@@ -1047,7 +1018,13 @@ export const ProductsList: React.FC<ProductsListProps> = ({
           </div>
         ),
         action: (
-          <View style={{ flexDirection: 'row', justifyContent: 'flex-end' }}>
+          <View
+            style={{
+              display: 'flex',
+              flexDirection: 'row',
+              justifyContent: 'flex-end',
+            }}
+          >
             <Popup
               open={
                 (productHover?.isHovered || productHover?.isPopupOpen) &&
@@ -1073,10 +1050,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
                         justifyContent: 'center',
                         minWidth: '36px',
                         textAlign: 'center',
-                        backgroundColor:
-                          hovered || productHover?.isPopupOpen
-                            ? '#CEEAF9'
-                            : 'transparent',
+                        backgroundColor: hovered ? '#CEEAF9' : 'transparent',
                       }}
                       // onMouseEnter={() => {
                       //   setProductHover({

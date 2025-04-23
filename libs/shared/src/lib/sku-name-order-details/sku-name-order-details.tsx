@@ -1,15 +1,12 @@
 import React, { useContext } from 'react';
-import {
-  CustomPopUp,
-  ProductImage,
-  SHARED_SVGS,
-  ThemeContext,
-  colors,
-} from '@zonofi/shared';
 import { DiscountDetailsBelowSKU } from '../discount-details-below-sku/discount-details-below-sku';
 import { Asset, LineDiscount } from '@zonofi/seller-rtk-store';
-import { useGetIsUserPermitted } from '@zonofi/seller-utilities';
+import { useGetIsUserPermitted } from '../hooks/get-is-user-permitted';
 import { titleTruncate } from '@zonofi/common';
+import CustomPopUp from '../custom-pop-up/custom-pop-up';
+import { SHARED_SVGS } from '../assets';
+import { ThemeContext } from '../contexts/ThemeContext';
+import { colors } from '../colors/colors';
 
 /* eslint-disable-next-line */
 interface OrderDataLine {
