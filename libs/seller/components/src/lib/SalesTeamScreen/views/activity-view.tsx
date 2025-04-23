@@ -30,12 +30,17 @@ export const ActivityView = (props: ActivityViewProps) => {
 
   const convertTo12Hour = (timeString) => {
     const date = new Date(timeString);
+    const month = (date.getMonth() + 1).toString().padStart(2, '0');
+    const day = date.getDate().toString().padStart(2, '0');
+    const year = date.getFullYear();
+
     let hours = date.getHours();
     const minutes = date.getMinutes().toString().padStart(2, '0');
     const ampm = hours >= 12 ? 'PM' : 'AM';
-    hours = hours % 12 || 12; // Convert to 12-hour format and handle midnight (0 -> 12)
+    hours = hours % 12 || 12;
 
-    return `${hours}:${minutes} ${ampm}`;
+    return `${day}/${month}/${year} ${hours}:${minutes} ${ampm}`;
+
 };
 
   return (
@@ -150,7 +155,7 @@ export const ActivityView = (props: ActivityViewProps) => {
                       isEmpty(data.tripData.clockouttime)
                         ? '-'
                         : convertTo12Hour(
-                          data.tripData?.clockintime)
+                          data.tripData?.clockouttime)
                     }
                     visits={data?.visits}
                     visitId={visitId}
