@@ -21,7 +21,7 @@ import {
   useLazyRecentOrdersReportQuery,
 } from '@zonofi/seller-rtk-store';
 import { useReactTableCell } from '@zonofi/seller-utilities';
-import { OrderStatusTags, getOrderStatusText } from '@zonofi/commerce-common';
+import { OrderStatusTags } from '@zonofi/seller-design-system';
 import { getFormattedAmount } from '@zonofi/common';
 import moment from 'moment';
 interface recentOrdersReport {

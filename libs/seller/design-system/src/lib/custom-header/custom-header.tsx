@@ -394,9 +394,13 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
                 <TouchableOpacity
                   style={[
                     {
-                      paddingHorizontal: 5,
                       backgroundColor: hovered ? '#EBF6FD' : 'transparent',
                       borderColor: iconViewColor,
+                      borderRadius: 4,
+                      padding: 5,
+                      justifyContent: 'center',
+                      alignItems: 'center',
+                      display: 'flex',
                     },
                   ]}
                   onPress={() => {
@@ -576,22 +580,27 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
       id: 'download',
       content: (
         <Tooltip title="Download History">
-          <div
-            onClick={download?.onClick}
-            style={{
-              display: 'flex',
-              padding: 8,
-              alignItems: 'center',
-              justifyContent: 'center',
-            }}
-          >
-            <CustomSvg
-              svg={Z_SVGS.DownloadHistoryIcon}
-              colors={{}}
-              height={24}
-              width={24}
-            />
-          </div>
+          <Hoverable>
+            {({ hovered }) => (
+              <div
+                onClick={download?.onClick}
+                style={{
+                  display: 'flex',
+                  padding: 5,
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  background: hovered ? '#EBF6FD' : 'transparent',
+                }}
+              >
+                <CustomSvg
+                  svg={Z_SVGS.DownloadHistory}
+                  colors={{ fill: hovered ? '#32A7E8' : '#000' }}
+                  height={24}
+                  width={24}
+                />
+              </div>
+            )}
+          </Hoverable>
         </Tooltip>
       ),
     },

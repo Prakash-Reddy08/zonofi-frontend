@@ -20,6 +20,8 @@ export interface Workspace {
   principal: Principal[];
   role: string;
   isBuyer: boolean | null;
+  isSelfService: boolean;
+  isSellerTeamOwner: boolean;
   isSeller: boolean | null;
   isInZonoMoney?: boolean;
   isPaymentInvoicesAvailable?: boolean;
@@ -293,7 +295,7 @@ export interface Subscription {
   status: string;
   interval: number;
   activatedAt: string;
-  descryption: string;
+  description: string;
   currencyCode: string;
   interval_unit: string;
   nextBillingAt: string;
