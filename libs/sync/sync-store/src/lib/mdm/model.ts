@@ -928,17 +928,19 @@ export interface BulkImportDataResponseUpload {
   dateFilter?: string[];
 }
 export interface UploadWorkspaceDocumentRequestBody {
-  documentType: string;
-  mimeType?: string;
-  subType?: string;
+  contentType?: string;
   fileName?: string;
+  entity?: string;
 }
 export interface UploadWorkspaceDocumentRequest {
   params: {
     workspaceId: string;
     sellerWorkspaceId: string;
   };
-  body: UploadWorkspaceDocumentRequestBody[];
+  body: {
+    files: UploadWorkspaceDocumentRequestBody[];
+    entity: string;
+  };
 }
 export interface PresignedUrl {
   presignedUrl: string;
@@ -946,4 +948,30 @@ export interface PresignedUrl {
 }
 export interface UploadWorkspaceDocumentResponse {
   presignedUrls: PresignedUrl[];
+}
+export interface ConfigData {
+  userData?: {
+    selectedErpType?: string;
+    workspaceId?: string;
+  };
+  settings?: {
+    invoicedFolderPath?: string;
+    invoicedFolderPathCustom?: string;
+  };
+}
+
+export interface LocalFile {
+  base64Content: string;
+  fileName: string;
+  fileType: string;
+}
+
+export interface UploadStatus {
+  fileName: string;
+  status: 'synced' | 'notSynced';
+}
+
+export interface PresignedUrlResponse {
+  fileName: string;
+  presignedUrl: string;
 }

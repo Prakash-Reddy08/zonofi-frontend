@@ -313,31 +313,36 @@ export const ProductsScreen: React.FC = () => {
                 <TableSkeleton columnCount={5} />
               ) : productsData?.length > 0 &&
                 productsResponse?.data?.total > 0 ? (
-                //   <div
-                //   style={{ flex: 1, maxHeight: '91vh' }}
-                //   className="product-screen-list-view"
-                // >
-                <ProductsList
-                  data={productsData ?? []}
-                  onOpenDrawer={onOpenDrawer}
-                  categoryEdit={categoryEdit}
-                  selectedIds={selectedIds}
-                  setSelectedIds={setSelectedIds}
-                  selectedRows={selectedRows}
-                  setSelectedRows={setSelectedRows}
-                  setSortBy={setSortBy}
-                  sortDirection={sortDirection}
-                  setSortDirection={setSortDirection}
-                  categoryActionType={categoryActionType}
-                  columnConfig={columnConfig}
-                  onClickEdit={onClickEdit}
-                  onClickDisableEnable={onClickDisableEnable}
-                  enableProducts={enableProducts}
-                  disableProducts={disableProducts}
-                />
-              ) : // </div>
-
-              filterEmpty ? (
+                <div
+                  style={{
+                    zIndex: -1,
+                    flex: 1,
+                    maxHeight: '91vh',
+                    display: 'flex',
+                    flexDirection: 'column',
+                  }}
+                  className="products-screen-list-view"
+                >
+                  <ProductsList
+                    data={productsData ?? []}
+                    onOpenDrawer={onOpenDrawer}
+                    categoryEdit={categoryEdit}
+                    selectedIds={selectedIds}
+                    setSelectedIds={setSelectedIds}
+                    selectedRows={selectedRows}
+                    setSelectedRows={setSelectedRows}
+                    setSortBy={setSortBy}
+                    sortDirection={sortDirection}
+                    setSortDirection={setSortDirection}
+                    categoryActionType={categoryActionType}
+                    columnConfig={columnConfig}
+                    onClickEdit={onClickEdit}
+                    onClickDisableEnable={onClickDisableEnable}
+                    enableProducts={enableProducts}
+                    disableProducts={disableProducts}
+                  />
+                </div> //
+              ) : filterEmpty ? (
                 <EmptyView
                   minHeight={'85.5vh'}
                   image={SVGS.NoProducts}

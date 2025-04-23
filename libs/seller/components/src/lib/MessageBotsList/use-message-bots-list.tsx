@@ -18,7 +18,7 @@ export const useMessageBotsList = () => {
 
   const columnConfig: Record<any, ColumnConfig> = {
     botName: {
-      name: 'Bot Name & Trigger',
+      name: 'Bot Name',
       isComponent: true,
     },
     trigger: {
