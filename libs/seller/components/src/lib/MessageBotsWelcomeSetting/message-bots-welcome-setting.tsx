@@ -4,7 +4,6 @@ import { ZoButton, ZoInputText, ZoSelect } from '@zonofi/zo-components';
 import { ALL_ROUTES, SHARED_SVGS } from '@zonofi/shared';
 import { useNavigate } from 'react-router-dom';
 import { MessageBotSettingContainer } from '../message-bot-setting-container';
-import { TextareaAutosize } from '@mui/material';
 import { useMessageBotWelcomeSetting } from './use-message-bot-welcome-setting';
 import { TailSpin } from 'react-loader-spinner';
 import Popup from 'reactjs-popup';
@@ -26,7 +25,7 @@ import {
 } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 import { BotSettingsOptionInfo } from '@zonofi/seller-rtk-store';
-import { MarkdownEditor } from '@zonofi/seller-design-system';
+import { MarkdownEditor } from '../markdown-editor/markdown-editor';
 
 const DraggableMenuItem = ({
   item,
@@ -185,7 +184,7 @@ export const MessageBotsWelcomeSetting: React.FC = () => {
           <div className="message-bots-welcome-setting-body-container">
             <MessageBotSettingContainer
               title="Bot Name"
-              description="What will be your bot name"
+              description="What will be your bot name?"
             >
               <ZoInputText
                 name="bot-name"
