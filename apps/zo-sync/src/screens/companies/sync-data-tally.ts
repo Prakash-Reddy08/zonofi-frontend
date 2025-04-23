@@ -61,13 +61,6 @@ export const useSyncData = () => {
     try {
       // @ts-ignore
       const pref = await window.electron?.getPreferences();
-      if (pref?.settings?.isInvoicedDocuments) {
-        await  fetchAndUploadLocalFiles();
-      } else {
-        toast.warning('Please select invoice document from settings!', {
-          position: 'top-right',
-        });
-      }
       // @ts-ignore
       const activeCompaniesResponse = await window.electron.getActiveCompanies({
         hostname: pref?.settings?.ipAddress
@@ -111,6 +104,14 @@ export const useSyncData = () => {
           setIsSyncing(false);
         }
         return;
+      }
+
+      if (pref?.settings?.isInvoicedDocuments) {
+        await fetchAndUploadLocalFiles('INVOICE_INBOUND');
+      } else {
+        toast.warning('Please select invoice document from settings!', {
+          position: 'top-right',
+        });
       }
       const { combinedXmlDataProductsCustomers, validDataMap } =
         await TallyAPIProductsCustomers({

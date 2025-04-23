@@ -538,7 +538,7 @@ const TallyConfiguration: React.FC<Props> = ({
             </div>
             <div
               className="line"
-              style={{ marginTop: '30px', marginBottom: '30px' }}
+              style={{ marginTop: '30px', marginBottom: '25px' }}
             ></div>
             <div className="form-group">
               <div
@@ -625,7 +625,7 @@ const TallyConfiguration: React.FC<Props> = ({
           </div>
           <div
             className="line"
-            style={{ marginTop: '30px', marginBottom: '30px' }}
+            style={{ marginTop: '10px', marginBottom: '10px' }}
           ></div>
           <div className="invoiceBlock">
             <div
@@ -644,7 +644,11 @@ const TallyConfiguration: React.FC<Props> = ({
                 Invoice Documents
               </label>
             </div>
-            <div className="form-group folderPath tally">
+            <div
+              className={`form-group folderPath tally ${
+                !config?.isInvoicedDocuments ? 'disabled-field' : ''
+              }`}
+            >
               <label htmlFor="invoicedFolderPath">Folder Path:</label>
               <div className="inputButtonBlock">
                 <input
@@ -655,12 +659,16 @@ const TallyConfiguration: React.FC<Props> = ({
                   onChange={(e) =>
                     onChangeVal('invoicedFolderPath', e.target.value)
                   }
+                  disabled={!config?.isInvoicedDocuments}
+                  className={
+                    !config?.isInvoicedDocuments ? 'disabled-field' : ''
+                  }
                 />
                 <button
                   onClick={handleInvoicedFolderChange}
                   className="select-folder-btn blue"
-                  // disabled={isSyncing}
                   type="button"
+                  disabled={!config?.isInvoicedDocuments}
                 >
                   <span>
                     {config?.invoicedFolderPath
@@ -674,7 +682,7 @@ const TallyConfiguration: React.FC<Props> = ({
           <div></div>
           <div
             className="line"
-            style={{ marginTop: '30px', marginBottom: '30px' }}
+            style={{ marginTop: '5px', marginBottom: '10px' }}
           ></div>
           <div className="form-group batchSize" style={{ marginTop: '30px' }}>
             <label htmlFor="batchSize">Batch Size:</label>

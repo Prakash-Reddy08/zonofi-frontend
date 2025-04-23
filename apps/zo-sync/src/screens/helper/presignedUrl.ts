@@ -6,100 +6,159 @@ import {
 } from '@zonofi/sync-store';
 import { useState } from 'react';
 import { toast } from 'react-toastify';
+import {
+  ConfigData,
+  LocalFile,
+  UploadStatus,
+  PresignedUrlResponse,
+} from '@zonofi/sync-store';
 
-// 🛠 Export this as a custom hook
+const CHUNK_SIZE = 5;
+const DEFAULT_FILE_TYPE = 'application/pdf';
+
+const base64ToPdfUri = (base64: string): string =>
+  `data:application/pdf;base64,${base64}`;
+
+const getBaseFileName = (fileName: string): string =>
+  fileName?.split('.').slice(0, -1).join('.') || 'unknown';
+
+const createPresignedUrlMap = (
+  presignedUrls: PresignedUrlResponse[]
+): Map<string, string> =>
+  new Map(
+    presignedUrls.map((item) => {
+      const fileName = item.fileName?.split('/').pop() || item.fileName;
+      return [fileName, item.presignedUrl];
+    })
+  );
+
+const getFolderPath = (configData: ConfigData): string | undefined => {
+  const erpSystemCode = configData?.userData?.selectedErpType;
+  return erpSystemCode === 'TALLY'
+    ? configData?.settings?.invoicedFolderPath
+    : configData?.settings?.invoicedFolderPathCustom;
+};
+
+const validateFolderPath = (configData: ConfigData): boolean => {
+  const erpSystemCode = configData?.userData?.selectedErpType;
+  const isPathNotConfigured =
+    (erpSystemCode === 'TALLY' && !configData?.settings?.invoicedFolderPath) ||
+    (erpSystemCode === 'CUSTOM' &&
+      !configData?.settings?.invoicedFolderPathCustom);
+
+  if (isPathNotConfigured) {
+    toast.warn('Invoice folder path is not configured.');
+    return false;
+  }
+  return true;
+};
+
 export const useUploadFiles = () => {
   const [uploadDocument] = useUploadWorkspaceDocumentsMutation();
   const [isSyncing, setIsSyncing] = useState(false);
   const workspaceId = useAppSelector(getWorkspaceId);
 
-  const fetchAndUploadLocalFiles = async () => {
+  const uploadFileChunk = async (
+    chunk: LocalFile[],
+    presignedUrlMap: Map<string, string>,
+    folderPath: string
+  ): Promise<UploadStatus[]> => {
+    const uploadStatus: UploadStatus[] = [];
+
+    for (const file of chunk) {
+      const baseFileName = getBaseFileName(file.fileName);
+      const presignedUrl = presignedUrlMap.get(baseFileName);
+
+      if (!presignedUrl) {
+        console.warn(
+          `No presigned URL found for file: ${file.fileName} (base: ${baseFileName})`
+        );
+        uploadStatus.push({ fileName: file.fileName, status: 'notSynced' });
+        continue;
+      }
+
+      try {
+        const blobFile = base64ToPdfUri(file.base64Content);
+        await UploadToS3(presignedUrl, {
+          uri: blobFile,
+          type: file.fileType || DEFAULT_FILE_TYPE,
+        });
+
+        // @ts-ignore
+        await window.electron.moveLocalInvoicesFiles({ folderPath });
+        uploadStatus.push({ fileName: file.fileName, status: 'synced' });
+      } catch (error) {
+        console.error(`Error uploading ${file.fileName} to S3:`, error);
+        uploadStatus.push({ fileName: file.fileName, status: 'notSynced' });
+      }
+    }
+
+    return uploadStatus;
+  };
+
+  const fetchAndUploadLocalFiles = async (entity: string) => {
     try {
       setIsSyncing(true);
 
       // @ts-ignore
-      const configData = await window.electron?.getPreferences();
-      if (!configData?.settings?.invoicedFolderPath) {
-        toast.warn('Invoice folder path is not configured.');
+      const configData: ConfigData = await window.electron?.getPreferences();
+
+      if (!validateFolderPath(configData)) {
         setIsSyncing(false);
         return;
       }
+
+      const folderPath = getFolderPath(configData);
 
       // @ts-ignore
       const response = await window.electron.getLocalInvoiceFiles({
-        folderPath: configData.settings.invoicedFolderPath,
+        folderPath,
       });
-
-      const files: {
-        base64Content: string;
-        fileName: string;
-        fileType: string;
-      }[] = response?.files ?? [];
+      const files: LocalFile[] = response?.files ?? [];
 
       if (!files.length) {
         toast.warn('Sync failed! No files found in the selected folder.');
-        setIsSyncing(false);
         return;
       }
 
-      const chunkSize = 5;
       const fileChunks = Array.from(
-        { length: Math.ceil(files.length / chunkSize) },
-        (_, i) => files.slice(i * chunkSize, i * chunkSize + chunkSize)
+        { length: Math.ceil(files.length / CHUNK_SIZE) },
+        (_, i) => files.slice(i * CHUNK_SIZE, i * CHUNK_SIZE + CHUNK_SIZE)
       );
 
+      const allUploadStatus: UploadStatus[] = [];
+
       for (const chunk of fileChunks) {
-        const fileNames = chunk.map(
-          (file) =>
-            file?.fileName?.split('.').slice(0, -1).join('.') || 'unknown'
-        );
+        const fileNames = chunk.map((file) => getBaseFileName(file.fileName));
 
         const uploadResponse = await uploadDocument({
           params: {
             workspaceId: workspaceId || configData.userData?.workspaceId,
             sellerWorkspaceId: workspaceId || configData.userData?.workspaceId,
           },
-          body: fileNames.map((fileName, index) => ({
-            documentType: 'DRIVE',
-            mimeType: chunk[index]?.fileType || 'application/pdf',
-            subType: 'ERP_DOCUMENTS_INVOICES',
-            fileName,
-          })),
+          body: {
+            files: fileNames.map((fileName, index) => ({
+              contentType: chunk[index]?.fileType || DEFAULT_FILE_TYPE,
+              fileName,
+            })),
+            entity,
+          },
         })?.unwrap();
 
-        const presignedUrlMap = new Map(
-          uploadResponse?.presignedUrls?.map((item) => [
-            item.fileName,
-            item.presignedUrl,
-          ]) ?? []
+        const presignedUrlMap = createPresignedUrlMap(
+          uploadResponse?.presignedUrls ?? []
         );
+        const chunkUploadStatus = await uploadFileChunk(
+          chunk,
+          presignedUrlMap,
+          folderPath!
+        );
+        allUploadStatus.push(...chunkUploadStatus);
+      }
 
-        for (const file of chunk) {
-          const baseFileName =
-            file?.fileName?.split('.').slice(0, -1).join('.') || 'unknown';
-          const presignedUrl = presignedUrlMap.get(baseFileName);
-
-          if (!presignedUrl) {
-            console.warn(
-              `No presigned URL found for file: ${file?.fileName} (base: ${baseFileName})`
-            );
-            continue;
-          }
-
-          const blobFile = base64ToPdfUri(file?.base64Content);
-
-          try {
-            await UploadToS3(presignedUrl, {
-              uri: blobFile,
-              type: file?.fileType || 'application/pdf',
-            });
-          } catch (uploadError) {
-            console.error(
-              `Error uploading ${file?.fileName} to S3:`,
-              uploadError
-            );
-          }
-        }
+      if (allUploadStatus.length) {
+        // @ts-ignore
+        await window.electron?.createExcelFile(allUploadStatus);
       }
 
       toast.success('All files uploaded successfully.');
@@ -110,10 +169,6 @@ export const useUploadFiles = () => {
       setIsSyncing(false);
     }
   };
-
-  function base64ToPdfUri(base64: string) {
-    return `data:application/pdf;base64,${base64}`;
-  }
 
   return {
     fetchAndUploadLocalFiles,

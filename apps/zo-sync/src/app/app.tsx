@@ -108,54 +108,6 @@ const App: React.FC = () => {
     };
   }, []);
 
-  useEffect(() => {
-    // @ts-ignore
-    if (window.electron) {
-      console.log('window.electron is available');
-      console.log('electron called ', Math.random());
-      // @ts-ignore
-      window.electron.onSyncUploadS3(SyncData);
-      console.log(
-        'IST Time:',
-        new Date().toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' })
-      );
-    } else {
-      console.error('window.electron is not available!');
-    }
-
-    return () => {
-      // @ts-ignore
-      if (window.electron) {
-        // @ts-ignore
-        window.electron.removeSyncUploadS3Listener();
-      }
-    };
-  }, []);
-
-  useEffect(() => {
-    // @ts-ignore
-    if (window.electron) {
-      console.log('window.electron is available');
-      console.log('electron called ', Math.random());
-      // @ts-ignore
-      window.electron.onSyncUploadS3Custom(syncNow);
-      console.log(
-        'IST Time:',
-        new Date().toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' })
-      );
-    } else {
-      console.error('window.electron is not available!');
-    }
-
-    return () => {
-      // @ts-ignore
-      if (window.electron) {
-        // @ts-ignore
-        window.electron.removeSyncUploadS3CustomListener();
-      }
-    };
-  }, []);
-
   return (
     <>
       <ToastContainer />
