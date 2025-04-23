@@ -1,13 +1,13 @@
 import { Button, Divider, MenuItem, Popover, Select } from '@mui/material';
-import { SHARED_SVGS, ThemeContext } from '@zonofi/shared';
 import * as React from 'react';
 import { Image } from 'react-native';
-import Popup from 'reactjs-popup';
 import { PopupActions } from 'reactjs-popup/dist/types';
 import {
   DiscountDetails,
   DiscountPayloadData,
 } from '../sku-name-order-details/sku-name-order-details';
+import { SHARED_SVGS } from '../assets';
+import { ThemeContext } from '../contexts/ThemeContext';
 
 export interface IDiscountPopupProps {
   test?: any;

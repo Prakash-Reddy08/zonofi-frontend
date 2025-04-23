@@ -26,6 +26,8 @@ export const initialWorkspaceState: workspaceState = {
     defaultCurrencyCode: '',
     isoLanguageCode: '',
     isoCountryCode: '',
+    isSelfService: false,
+    isSellerTeamOwner: false,
     workspaceMembers: [],
     client: [],
     principal: [],
