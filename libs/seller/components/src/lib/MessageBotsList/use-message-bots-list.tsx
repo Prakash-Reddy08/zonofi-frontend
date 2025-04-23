@@ -6,7 +6,7 @@ import {
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import { useReactTableCell } from '@zonofi/seller-utilities';
-import { ALL_ROUTES } from '@zonofi/shared';
+import { ALL_ROUTES, SHARED_SVGS } from '@zonofi/shared';
 import { KebabMenu } from '@zonofi/zo-components';
 import moment from 'moment';
 import React from 'react';
@@ -115,6 +115,7 @@ export const useMessageBotsList = () => {
           <KebabMenu
             options={[
               {
+                icon: SHARED_SVGS.ConfigSetting,
                 text: 'Settings',
                 onClick: () => onClickSettings(item?.id),
               },
