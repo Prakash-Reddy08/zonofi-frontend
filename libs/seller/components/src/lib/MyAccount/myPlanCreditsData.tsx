@@ -121,7 +121,7 @@ export const MyPlanCreditsData: React.FC<MyPlanCreditsDataProps> = ({
           <ul>
             <li>
               <img width={20} height={20} src={SVGS.CheckIcon} />
-              {planAndSubscriptionDetails?.subscription?.descryption ?? '-'}
+              {planAndSubscriptionDetails?.subscription?.description ?? '-'}
             </li>
           </ul>
         </div>
@@ -161,7 +161,7 @@ export const MyPlanCreditsData: React.FC<MyPlanCreditsDataProps> = ({
               style={{ fontFamily: theme.fontConfig.semiBold.fontFamily }}
             >
               {getFormattedAmount(
-                accountBalance?.find((x) => x?.balanceType === 'transactions')
+                accountBalance?.find((x) => x?.balanceType === 'consumptions')
                   ?.amount
               )}
             </span>
@@ -178,7 +178,7 @@ export const MyPlanCreditsData: React.FC<MyPlanCreditsDataProps> = ({
               style={{ fontFamily: theme.fontConfig.semiBold.fontFamily }}
             >
               {getFormattedAmount(
-                accountBalance?.find((x) => x?.balanceType === 'consumptions')
+                accountBalance?.find((x) => x?.balanceType === 'transactions')
                   ?.amount
               )}
             </span>
@@ -198,12 +198,12 @@ export const MyPlanCreditsData: React.FC<MyPlanCreditsDataProps> = ({
             <span className="right">
               Used{' '}
               {`${getFormattedAmount(
-                accountBalance?.find((x) => x?.balanceType === 'transactions')
+                accountBalance?.find((x) => x?.balanceType === 'consumptions')
                   ?.totalCredit -
-                  accountBalance?.find((x) => x?.balanceType === 'transactions')
+                  accountBalance?.find((x) => x?.balanceType === 'consumptions')
                     ?.amount
               )}/${getFormattedAmount(
-                accountBalance?.find((x) => x?.balanceType === 'transactions')
+                accountBalance?.find((x) => x?.balanceType === 'consumptions')
                   ?.totalCredit
               )}`}
             </span>
@@ -300,12 +300,12 @@ export const MyPlanCreditsData: React.FC<MyPlanCreditsDataProps> = ({
               {' '}
               Used{' '}
               {`${getFormattedAmount(
-                accountBalance?.find((x) => x?.balanceType === 'consumptions')
+                accountBalance?.find((x) => x?.balanceType === 'transactions')
                   ?.totalCredit -
-                  accountBalance?.find((x) => x?.balanceType === 'consumptions')
+                  accountBalance?.find((x) => x?.balanceType === 'transactions')
                     ?.amount
               )}/${getFormattedAmount(
-                accountBalance?.find((x) => x?.balanceType === 'consumptions')
+                accountBalance?.find((x) => x?.balanceType === 'transactions')
                   ?.totalCredit
               )}`}
             </span>
