@@ -26,6 +26,7 @@ interface CampaignProps {
   openFileSelector: () => void;
   cancelUpload: () => void;
   actionType: CampaignActionType;
+  addProductSuccess: () => void;
   setOpenCustomerUploadDrawer: React.Dispatch<React.SetStateAction<boolean>>;
   openCustomerUploadDrawer: boolean;
   openProductUploadDrawer: boolean;
@@ -59,6 +60,7 @@ export const Campaign: React.FC<CampaignProps> = ({
   addCustomerSuccess,
   setOpenProductsDrawer,
   openProductsDrawer,
+  addProductSuccess
 }) => {
   return (
     <div className="create-campaign-campaign-page">
@@ -118,6 +120,7 @@ export const Campaign: React.FC<CampaignProps> = ({
             openProductsDrawer={openProductsDrawer}
             openProductUploadDrawer={openProductUploadDrawer}
             setOpenProductUploadDrawer={setOpenProductUploadDrawer}
+            addProductSuccess={addProductSuccess}
           />
           <CampaignMobilePreview
             campaignData={campaignData}

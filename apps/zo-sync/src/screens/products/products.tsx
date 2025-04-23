@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import './products.scss';
 import { ZO_SVGS } from '../../assets/svg';
 import { ZO_SYNC_PNGS } from '../../assets/png';
-import Pagination from '../pagination/pagination';
+import Pagination from '../helper/pagination';
 import { useNavigate } from 'react-router-dom';
 import {
   getSelectedErpType,

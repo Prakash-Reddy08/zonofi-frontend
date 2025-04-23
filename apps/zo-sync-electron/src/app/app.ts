@@ -16,7 +16,6 @@ import axios from 'axios';
 import {
   existsSync,
   mkdirSync,
-  readFile,
   readFileSync,
   readdirSync,
   renameSync,
@@ -947,7 +946,7 @@ export default class App {
       let lastSalesFolderPath = savedPreferences?.settings?.salesFolderPath;
       const result = await dialog.showOpenDialog({
         properties: ['openDirectory'],
-        defaultPath: lastSalesFolderPath || app.getPath('documents'),
+        defaultPath: lastSalesFolderPath || app.getPath('desktop'),
       });
 
       if (result.canceled) {
@@ -956,6 +955,107 @@ export default class App {
 
       lastSalesFolderPath = result.filePaths[0];
       return { success: true, salesFolderPath: result.filePaths[0] };
+    });
+
+    ipcMain.handle('selectInvoicedFolder', async () => {
+      const savedPreferences = loadPreferences();
+      let lastInvoicedFolderPath =
+        savedPreferences?.settings?.invoicedFolderPath;
+      const result = await dialog.showOpenDialog({
+        properties: ['openDirectory'],
+        defaultPath: lastInvoicedFolderPath || app.getPath('desktop'),
+      });
+
+      if (result.canceled) {
+        return { success: false, invoicedFolderPath: null };
+      }
+
+      lastInvoicedFolderPath = result.filePaths[0];
+      return { success: true, invoicedFolderPath: result.filePaths[0] };
+    });
+
+    ipcMain.handle('selectInvoicedFolderCustom', async () => {
+      const savedPreferences = loadPreferences();
+      let lastInvoicedFolderPathCustom =
+        savedPreferences?.settings?.invoicedFolderPathCustom;
+      const result = await dialog.showOpenDialog({
+        properties: ['openDirectory'],
+        defaultPath: lastInvoicedFolderPathCustom || app.getPath('desktop'),
+      });
+
+      if (result.canceled) {
+        return { success: false, invoicedFolderPathCustom: null };
+      }
+
+      lastInvoicedFolderPathCustom = result.filePaths[0];
+      return { success: true, invoicedFolderPathCustom: result.filePaths[0] };
+    });
+
+    ipcMain.handle('getLocalInvoiceFiles', async (event, { folderPath }) => {
+      console.log('folderPath: ', folderPath);
+      try {
+        const allFiles = readdirSync(folderPath);
+        const validFiles = [];
+
+        for (const file of allFiles) {
+          const extension = file.split('.').pop()?.toLowerCase();
+          if (!['pdf', 'jpg', 'jpeg', 'png'].includes(extension)) continue;
+
+          validFiles.push(file);
+        }
+
+        console.log('Filtered files: ', validFiles);
+
+        if (validFiles.length === 0) {
+          return {
+            success: false,
+            message:
+              'No matching PDF/JPG/PNG files found in the selected folder.',
+            files: null,
+          };
+        }
+
+        const processedFiles = await Promise.all(
+          validFiles.map(async (file) => {
+            const fullPath = path.join(folderPath, file);
+            try {
+              const blob = await convertToBlob(fullPath);
+              const base64Content = await blobToBase64(blob);
+
+              const ext = path.extname(file).toLowerCase();
+              const fileType =
+                {
+                  '.pdf': 'application/pdf',
+                  '.jpg': 'image/jpeg',
+                  '.jpeg': 'image/jpeg',
+                  '.png': 'image/png',
+                }[ext] || 'application/octet-stream';
+
+              return {
+                fileName: file,
+                base64Content,
+                fileType,
+              };
+            } catch (error) {
+              console.error('Error processing file:', file, error);
+              return null;
+            }
+          })
+        );
+
+        return {
+          success: true,
+          message: 'Files processed and uploaded successfully.',
+          files: processedFiles.filter((f) => f !== null),
+        };
+      } catch (error) {
+        console.error('Error reading folder:', error);
+        return {
+          success: false,
+          message: `An error occurred: ${error.message}`,
+          files: null,
+        };
+      }
     });
 
     ipcMain.handle('getLocalFiles', async (event, { folderPath }) => {
@@ -1151,6 +1251,50 @@ export default class App {
             renameSync(filePath, newPath);
             console.log(`Moved file: ${file} → ${newFileName}`);
             console.log(`Hellloooooo file: ${file} → ${newFileName}`);
+          } catch (error) {
+            console.error(`Error moving file ${file}:`, error);
+          }
+        }
+
+        return {
+          success: true,
+          message: 'Files processed and moved successfully.',
+        };
+      } catch (error) {
+        console.error('Error processing files:', error);
+        return {
+          success: false,
+          message: `An error occurred: ${error.message}`,
+        };
+      }
+    });
+
+    ipcMain.handle('moveLocalInvoicesFiles', async (event, { folderPath }) => {
+      try {
+        const files = readdirSync(folderPath).filter((file) =>
+          ['pdf', 'jpg', 'jpeg', 'png'].some((ext) => file.endsWith(ext))
+        );
+
+        if (files.length === 0) {
+          return {
+            success: false,
+            message:
+              'No supported files (pdf, jpg, jpeg, png) found in the selected folder.',
+          };
+        }
+
+        const backupFolder = path.join(folderPath, 'backup');
+        if (!existsSync(backupFolder)) {
+          mkdirSync(backupFolder);
+        }
+
+        for (const file of files) {
+          const filePath = path.join(folderPath, file);
+          const newPath = path.join(backupFolder, file);
+
+          try {
+            renameSync(filePath, newPath);
+            console.log(`Moved file: ${file} → ${file}`);
           } catch (error) {
             console.error(`Error moving file ${file}:`, error);
           }
@@ -1369,6 +1513,8 @@ export default class App {
     let currentCronJobSyncNow: CronJob | null = null;
     let currentCronJobTallySalesOrder: CronJob | null = null;
     let currentCronJobCustomSalesOrder: CronJob | null = null;
+    let currentCronJobUploadS3: CronJob | null = null;
+    let curretnCronJobUploadS3Custom: CronJob | null = null;
     let executionCount = 0;
     let isCronRunning = false;
 
@@ -1746,7 +1892,7 @@ export default class App {
         return { success: false, error: error.message };
       }
     });
-    
+
     ipcMain.handle(
       'saveSalesOrdersJson',
       async (_event, { syncType, orders }) => {
@@ -1878,5 +2024,53 @@ export default class App {
         return [];
       }
     });
+
+    ipcMain.handle(
+      'createExcelFile',
+      async (event, uploadStatus: { fileName: string; status: string }[]) => {
+        try {
+          const worksheetData = uploadStatus.map(({ fileName, status }) => ({
+            FileName: fileName,
+            Status: status,
+          }));
+
+          const timestamp = new Date().toISOString().split('T')[0];
+          const userDataPath = app.getPath('userData');
+          const savePath = path.join(
+            userDataPath,
+            `upload_status_${timestamp}.xlsx`
+          );
+          console.log('savePath', savePath);
+
+          let existingData: any[] = [];
+
+          if (fs.existsSync(savePath)) {
+            const workbook = XLSX.readFile(savePath);
+            const worksheet = workbook.Sheets['Upload Status'];
+
+            if (worksheet) {
+              existingData = XLSX.utils.sheet_to_json(worksheet);
+            }
+          }
+
+          const combinedData = [...existingData, ...worksheetData];
+
+          const newWorksheet = XLSX.utils.json_to_sheet(combinedData);
+          const newWorkbook = XLSX.utils.book_new();
+          XLSX.utils.book_append_sheet(
+            newWorkbook,
+            newWorksheet,
+            'Upload Status'
+          );
+
+          XLSX.writeFile(newWorkbook, savePath);
+
+          return { success: true, path: savePath };
+        } catch (error) {
+          console.error('Error generating Excel file:', error);
+          return { success: false, error: error.message };
+        }
+      }
+    );
   }
 }

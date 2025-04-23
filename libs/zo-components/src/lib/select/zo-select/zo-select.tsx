@@ -271,19 +271,19 @@ export function ZoSelect(props: SingleSelectProps) {
           renderValue
             ? renderValue
             : (selected) => {
-                if (!selected) {
-                  return (
-                    <span style={{ color: '#bfbfbf', fontSize: '16px' }}>
-                      {placeholder}
-                    </span>
-                  );
-                }
+              if (!selected) {
                 return (
-                  <span style={{ color: '#8C8C8C', fontSize: '16px' }}>
-                    {selected}
+                  <span style={{ color: '#bfbfbf', fontSize: '16px' }}>
+                    {placeholder}
                   </span>
                 );
               }
+              return (
+                <span style={{ color: '#8C8C8C', fontSize: '16px' }}>
+                  {selected}
+                </span>
+              );
+            }
         }
         displayEmpty
         onOpen={handleOpen} // Trigger open state
@@ -328,11 +328,11 @@ export function ZoSelect(props: SingleSelectProps) {
                   style={
                     option?.icon
                       ? {
-                          display: 'flex',
-                          justifyContent: 'center',
-                          width: '28px',
-                          alignItems: 'flex-start',
-                        }
+                        display: 'flex',
+                        justifyContent: 'center',
+                        width: '28px',
+                        alignItems: 'flex-start',
+                      }
                       : {}
                   }
                 >

@@ -36,27 +36,27 @@ export const AddAction: React.FC<AddActionProps> = ({
       display: 'flex', alignItems: 'center',
       justifyContent: 'end',
     }}>
-    <div
-      onClick={() => !hide && onPress()}
-      onMouseEnter={handlePressIn}
-      onMouseLeave={handlePressOut}
-      style={{
-        color: theme.secondary,
-        ...theme.fontConfig.medium,
-        fontSize: 14,
-        textDecoration: 'underline',
-        cursor: !hide ? 'pointer' : undefined,
-        backgroundColor:
-          !hide && isHovered ? colors.aliceBlue.color : undefined,
-        border: !hide && isHovered ? `1px solid ${theme.secondary}` : undefined,
-        padding: 8,
-        display: 'flex',
-        gap: '4px',
-        borderRadius: 4,
-        justifyContent: alignment ? alignment : 'flex-start',
-      }}
-    >
-     
+      <div
+        onClick={() => !hide && onPress()}
+        onMouseEnter={handlePressIn}
+        onMouseLeave={handlePressOut}
+        style={{
+          color: theme.secondary,
+          ...theme.fontConfig.medium,
+          fontSize: 14,
+          textDecoration: 'underline',
+          cursor: !hide ? 'pointer' : undefined,
+          backgroundColor:
+            !hide && isHovered ? colors.aliceBlue.color : undefined,
+          border: !hide && isHovered ? `1px solid ${theme.secondary}` : `1px solid transparent`,
+          padding: 8,
+          display: 'flex',
+          gap: '4px',
+          borderRadius: 4,
+          justifyContent: alignment ? alignment : 'flex-start',
+        }}
+      >
+
         {hide ? '' : value}
       </div>
     </div>
@@ -74,7 +74,7 @@ export const AddAction: React.FC<AddActionProps> = ({
         onMouseLeave={handlePressOut}
         style={{
           backgroundColor: isHovered ? colors.aliceBlue.color : undefined,
-          border: isHovered ? `1px solid ${theme.secondary}` : undefined,
+          border: isHovered ? `1px solid ${theme.secondary}` : `1px solid transparent`,
           padding: 8,
           display: 'flex',
           gap: '4px',
@@ -82,17 +82,21 @@ export const AddAction: React.FC<AddActionProps> = ({
           borderRadius: 4,
         }}
       >
-        <Icon
+        {/* <Icon
           type={'antdesign'}
           name={'pluscircle'}
           color={theme.secondary}
           size={16}
+        /> */}
+        <img
+          src={SHARED_SVGS.AddCircleBlueIcon}
+          alt=""
         />
         <Text
           style={[
             {
               color: theme.secondary,
-              ...theme.fontConfig.medium,
+              ...theme.fontConfig.semiBold,
               fontSize: 14,
               marginTop: -1.5,
             },

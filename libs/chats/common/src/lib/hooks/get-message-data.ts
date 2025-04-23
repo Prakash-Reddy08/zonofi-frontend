@@ -1,6 +1,5 @@
 import {
   dispatch,
-  getAllChannelsAndThreads,
   getChannelMessages,
   getAllIssueThreads,
   store,
@@ -12,6 +11,7 @@ import {
   updateWaGroupMessagesInfo,
   updateWaGroupMessagesLoading,
   updateWaGroupMessageData,
+  getChannelById,
 } from '@zonofi/seller-rtk-store';
 import {
   ActionData,
@@ -59,7 +59,7 @@ const getMessageVariant = (
 ): MessageVariant => {
   let isOwn = false;
   if (channelId) {
-    const channel = getAllChannelsAndThreads(store.getState())?.[channelId];
+    const channel = getChannelById(channelId)(store.getState());
     isOwn = isOwnMessage(uuid, channel);
   } else {
     isOwn = isOwnMessage(uuid);

@@ -18,7 +18,7 @@ export const useMessageBotsList = () => {
 
   const columnConfig: Record<any, ColumnConfig> = {
     botName: {
-      name: 'Bot Name & Trigger',
+      name: 'Bot Name',
       isComponent: true,
     },
     trigger: {
@@ -106,7 +106,7 @@ export const useMessageBotsList = () => {
             {item?.isPlatForm && <DefaultTag />}
           </div>
         ),
-        trigger: '-',
+        trigger: item.settings.whatsApp?.startConditionDescription ?? '-',
         totalSessions: item?.analytics?.totalSessions,
         completedSessions: item?.analytics?.completedSessions,
         status: <div>{getStatusTag(item?.isArchived)}</div>,

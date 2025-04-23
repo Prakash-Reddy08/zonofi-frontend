@@ -28,6 +28,7 @@ interface Props {
   voucherCustomerHideAlterId: boolean;
   isChanged: boolean;
   latestAuditLogDate: Date | null;
+  handleInvoicedFolderChange: () => void;
 }
 
 const TallyConfiguration: React.FC<Props> = ({
@@ -54,6 +55,7 @@ const TallyConfiguration: React.FC<Props> = ({
   voucherCustomerHideAlterId,
   isChanged,
   latestAuditLogDate,
+  handleInvoicedFolderChange,
 }) => {
   const [batchSizeError, setBatchSizeError] = useState('');
 
@@ -536,7 +538,7 @@ const TallyConfiguration: React.FC<Props> = ({
             </div>
             <div
               className="line"
-              style={{ marginTop: '30px', marginBottom: '30px' }}
+              style={{ marginTop: '30px', marginBottom: '25px' }}
             ></div>
             <div className="form-group">
               <div
@@ -620,53 +622,105 @@ const TallyConfiguration: React.FC<Props> = ({
                 />
               </div>
             </div>
-            <div>
-              <div
-                className="line"
-                style={{ marginTop: '30px', marginBottom: '30px' }}
-              ></div>
-              <div
-                className="form-group batchSize"
-                style={{ marginTop: '30px' }}
-              >
-                <label htmlFor="batchSize">Batch Size:</label>
-                {/* <span className="semiCol">:</span> */}
-                <div>
-                  <div className="input-container">
-                    <input
-                      type="number"
-                      id="batchSize"
-                      placeholder="Enter batch size"
-                      value={config?.batchSize || ''}
-                      onChange={(e) => {
-                        const numericValue = Math.min(
-                          parseInt(e.target.value) || 0,
-                          5000
-                        );
-                        setBatchSizeError(
-                          numericValue > 5000
-                            ? 'Batch size cannot exceed 5000.'
-                            : ''
-                        );
-                        onChangeVal('batchSize', numericValue);
-                      }}
-                    />
-                  </div>
-
-                  {batchSizeError && (
-                    <div
-                      className="batchError"
-                      style={{
-                        color: 'red',
-                        marginLeft: '15px',
-                        fontSize: '12px',
-                      }}
-                    >
-                      {batchSizeError}
-                    </div>
-                  )}
-                </div>
+          </div>
+          <div
+            className="line"
+            style={{ marginTop: '10px', marginBottom: '10px' }}
+          ></div>
+          <div className="invoiceBlock">
+            <div
+              className="checkbox-container"
+              style={{ alignItems: 'center', marginLeft: 0 }}
+            >
+              <label className="checkBoxSettings">
+                <input
+                  className="checkBoxInput"
+                  type="checkbox"
+                  checked={config.isInvoicedDocuments}
+                  onChange={(e) =>
+                    onChangeVal('isInvoicedDocuments', e.target.checked)
+                  }
+                />
+                Invoice Documents
+              </label>
+            </div>
+            <div
+              className={`form-group folderPath tally ${
+                !config?.isInvoicedDocuments ? 'disabled-field' : ''
+              }`}
+            >
+              <label htmlFor="invoicedFolderPath">Folder Path:</label>
+              <div className="inputButtonBlock">
+                <input
+                  type="text"
+                  id="invoicedFolderPath"
+                  placeholder="Ex: D:/Documents/UserName/Desktop/Invoices"
+                  value={config?.invoicedFolderPath}
+                  onChange={(e) =>
+                    onChangeVal('invoicedFolderPath', e.target.value)
+                  }
+                  disabled={!config?.isInvoicedDocuments}
+                  className={
+                    !config?.isInvoicedDocuments ? 'disabled-field' : ''
+                  }
+                />
+                <button
+                  onClick={handleInvoicedFolderChange}
+                  className="select-folder-btn blue"
+                  type="button"
+                  disabled={!config?.isInvoicedDocuments}
+                >
+                  <span>
+                    {config?.invoicedFolderPath
+                      ? 'Change Folder'
+                      : 'Select Folder'}
+                  </span>
+                </button>
               </div>
+            </div>
+          </div>
+          <div></div>
+          <div
+            className="line"
+            style={{ marginTop: '5px', marginBottom: '10px' }}
+          ></div>
+          <div className="form-group batchSize" style={{ marginTop: '30px' }}>
+            <label htmlFor="batchSize">Batch Size:</label>
+            {/* <span className="semiCol">:</span> */}
+            <div>
+              <div className="input-container">
+                <input
+                  type="number"
+                  id="batchSize"
+                  placeholder="Enter batch size"
+                  value={config?.batchSize || ''}
+                  onChange={(e) => {
+                    const numericValue = Math.min(
+                      parseInt(e.target.value) || 0,
+                      5000
+                    );
+                    setBatchSizeError(
+                      numericValue > 5000
+                        ? 'Batch size cannot exceed 5000.'
+                        : ''
+                    );
+                    onChangeVal('batchSize', numericValue);
+                  }}
+                />
+              </div>
+
+              {batchSizeError && (
+                <div
+                  className="batchError"
+                  style={{
+                    color: 'red',
+                    marginLeft: '15px',
+                    fontSize: '12px',
+                  }}
+                >
+                  {batchSizeError}
+                </div>
+              )}
             </div>
           </div>
         </div>

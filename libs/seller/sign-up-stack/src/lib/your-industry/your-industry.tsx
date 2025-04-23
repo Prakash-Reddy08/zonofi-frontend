@@ -140,7 +140,9 @@ export const YourIndustry: React.FC<YourIndustryProps> = ({
                 />
               </span>
             }
-            onClick={onRegister}
+            onClick={() => {
+              sellerDetails?.industry && onRegister();
+            }}
             className="sign-up-now-btn"
             isLoading={isRegistering}
           />

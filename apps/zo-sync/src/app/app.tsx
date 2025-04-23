@@ -9,7 +9,7 @@ import { useSyncData } from '../screens/companies/sync-data-tally';
 import { useSyncNowCustom } from '../screens/sync-history/sync-data-custom';
 
 const App: React.FC = () => {
-  const { SyncData , SyncOrder} = useSyncData();
+  const { SyncData, SyncOrder } = useSyncData();
   const { syncNow, SyncOrderCustom } = useSyncNowCustom();
 
   useEffect(() => {
@@ -54,7 +54,7 @@ const App: React.FC = () => {
     }
 
     return () => {
-      // @ts-ignore
+      // @ts-ignore4
       if (window.electron) {
         // @ts-ignore
         window.electron.removeSyncDataListenerTallySalesOrder();

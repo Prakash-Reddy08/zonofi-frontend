@@ -80,6 +80,7 @@
     display: flex;
     justify-content: center;
     align-items: center;
+    margin-right: 10px;
 
     .kebab-menu-icon {
       fill: white;
@@ -131,4 +132,13 @@
   border: 1px solid #00000011;
   flex: 1;
   padding: 0 10px;
+}
+
+.mobile-preview-container-footer {
+  display: flex;
+  justify-self: flex-end;
+  justify-content: center;
+  padding-block: 12px;
+  align-items: center;
+  width: 100%;
 }

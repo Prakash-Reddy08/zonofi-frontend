@@ -3,6 +3,7 @@ import {
   getActivePOOrderLines,
   getCurrentChannel,
   getSelectedPrincipalAccount,
+  OrderSourceFiles,
   POLineData,
   TrackEventType,
   useAppSelector,
@@ -10,6 +11,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import {
   ACTUAL_WIDTH,
+  MediaReferencesComponent,
   CartScreenModalGroup,
   CartScreenModalGroupRefObject,
   CartStackNavProps,
@@ -27,6 +29,7 @@ import {
   TopHeader,
   useGetCartData,
   ViewCart,
+  ZONOAPPROUTES,
 } from '@zonofi/zono-app';
 import { camelCase, startCase } from 'lodash';
 import React from 'react';
@@ -105,15 +108,19 @@ export const CartScreen: React.FC<CartStackNavProps<'CartScreen'>> = ({
     [currentChannel, selectedPrincipal, updatePriceOrDiscount]
   );
 
-  const { getCart, totalOrderValue, schemeSavings, totalSkuCounts } =
-    useGetCartData({
-      sellerWorkspaceId:
-        selectedPrincipal?.principalWorkspaceId ||
-        currentChannel?.sellerWorkspaceId ||
-        '',
-      customerId:
-        selectedPrincipal?.inviteId || currentChannel?.customerId || '',
-    });
+  const {
+    getCart,
+    totalOrderValue,
+    schemeSavings,
+    totalSkuCounts,
+    orderSourceFiles,
+  } = useGetCartData({
+    sellerWorkspaceId:
+      selectedPrincipal?.principalWorkspaceId ||
+      currentChannel?.sellerWorkspaceId ||
+      '',
+    customerId: selectedPrincipal?.inviteId || currentChannel?.customerId || '',
+  });
 
   React.useEffect(() => {
     if (updatePriceOrDiscountRes.isSuccess) {
@@ -142,6 +149,22 @@ export const CartScreen: React.FC<CartStackNavProps<'CartScreen'>> = ({
         subHeaderTextWidth={ACTUAL_WIDTH * 0.8}
         onSearchClick={handleSearch}
       />
+      {orderSourceFiles.length > 0 && (
+        <MediaReferencesComponent
+          sourceFiles={orderSourceFiles as OrderSourceFiles[]}
+          onViewPress={() => {
+            //@ts-ignore
+            navigation.navigate(ZONOAPPROUTES.MEDIA_REFERENCE_SCREEN);
+          }}
+          onItemPress={(item) => {
+            //@ts-ignore
+            navigation.navigate(ZONOAPPROUTES.MEDIA_REFERENCE_SCREEN, {
+              data: item,
+            });
+          }}
+        />
+      )}
+
       {isLoading ? (
         <ListShimmerLoader />
       ) : (
@@ -173,6 +196,7 @@ export const CartScreen: React.FC<CartStackNavProps<'CartScreen'>> = ({
           contentContainerStyle={{
             paddingHorizontal: 16,
             paddingBottom: 16,
+            paddingTop: orderSourceFiles.length > 0 ? 0 : 16,
           }}
           estimatedItemSize={130}
           ListEmptyComponent={() => (
@@ -182,7 +206,6 @@ export const CartScreen: React.FC<CartStackNavProps<'CartScreen'>> = ({
             <Text
               style={[
                 globalStyles.ttHovesDemiBold12,
-                globalStyles.pT12,
                 globalStyles.pB10,
                 { color: colors['lightTheme'].primaryTextBlack },
               ]}

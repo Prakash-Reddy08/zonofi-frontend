@@ -14,7 +14,17 @@ export const useMessageBotWelcomeSetting = () => {
   const [params] = useSearchParams();
   const botId = params.get('id');
   const workspaceId = useAppSelector(getWorkspaceId);
-
+  const variableOptions = useMemo(
+    () => [
+      {
+        name: 'customer_contact_name',
+        value: 'customer_contact_name',
+      },
+      { name: 'customer_firm_name', value: 'customer_firm_name' },
+      { name: 'seller_firm_name', value: 'seller_firm_name' },
+    ],
+    []
+  );
   const [openOptionsPopUp, setOpenOptionsPopUp] = useState(false);
   const [botDetails, setBotDetails] = useState<{
     name: string;
@@ -189,5 +199,6 @@ export const useMessageBotWelcomeSetting = () => {
     onAddItemToList,
     selectedOptions,
     setSelectedOptions,
+    variableOptions,
   };
 };

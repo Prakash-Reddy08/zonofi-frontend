@@ -620,3 +620,22 @@ export const getZonoMoneyRoute = (r1: string, r2?: string) => {
   }
   return '';
 };
+
+export const ONBOARDING_ROUTES: any = {
+  ONBOARDING: '/onboarding',
+  WA_INVITE: '/wa-invite',
+  LOGIN: '/login',
+  MFA_OTP: '/mfa-otp',
+  ADD_MFA_CHANNEL: '/add-mfa-channel',
+  OTP: '/otp',
+  ADD_MOBILE: '/addMobile',
+  FIRM_DETAILS: '/firmDetails',
+  WORKSPACE_SUCCESS: '/workspaceSuccess',
+  TEAM_MEMBER_ACCEPT_INVITE: '/team-member-accept-invite',
+  PRINCIPAL_INVITE: '/principal-invite',
+  GET_STARTED: '/get-started',
+  GST_VALIDATION: '/gst',
+  TERMS_AND_POLICIES: '/terms-and-policies',
+  SIGN_UP: '/sign-up',
+  SIGN_UP_ONBOARD: '/sign-up/onboard',
+};
