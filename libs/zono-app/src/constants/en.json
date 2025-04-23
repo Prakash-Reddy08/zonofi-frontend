@@ -1326,7 +1326,7 @@
   "CREDIT_DEBIT_NUMBER": "Credit/Debit Card Number",
   "PROVIDER": "Provider",
   "REFERENCES": "References",
-  "CLICK_TO_OPEN": "Click Open to view the file",
+  "CLICK_TO_OPEN": "Click to download and view the file",
   "OPEN": "Open",
   "NO_APP_AVAILABLE": "No app available to open this file type.",
   "FILE_DOWNLOAD_FAIL": "File download failed. Please try again."
