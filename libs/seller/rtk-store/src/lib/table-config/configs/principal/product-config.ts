@@ -24,9 +24,9 @@ export const principalProductConfig: Record<
   taxCategory: { name: 'Tax Category' },
   // pts: { name: 'PTS', sortField: 'price', alignment: 'flex-end' },
   ptr: { name: 'PTR', alignment: 'flex-end' },
-  // margin: { name: 'Margin', alignment: 'flex-end' },
+  marginPrice: { name: 'Price with Margin', alignment: 'flex-end' },
   packSize: { name: 'Pack Size', alignment: 'flex-end' },
-  status: { name: 'Status', alignment:'flex-end' },
+  status: { name: 'Status', alignment: 'flex-end' },
   action: {
     name: '',
     field: 'component',

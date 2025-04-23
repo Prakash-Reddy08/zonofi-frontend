@@ -586,7 +586,7 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
             }}
           >
             <CustomSvg
-              svg={Z_SVGS.DownloadHistoryIcon}
+              svg={Z_SVGS.DownloadHistory}
               colors={{}}
               height={24}
               width={24}
