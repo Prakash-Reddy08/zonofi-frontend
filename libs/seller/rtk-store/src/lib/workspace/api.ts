@@ -181,9 +181,8 @@ export const workspaceApi = Api.injectEndpoints({
     >({
       query(arg) {
         return {
-          url: `/hub/rewards-vault/api/billing/planDetails/${arg.sellerWorkspaceId}`,
+          url: `/rewards-vault/api/billing/planDetails/${arg.sellerWorkspaceId}`,
           method: 'GET',
-          params: { sellerWorkspaceId: arg.sellerWorkspaceId },
         };
       },
     }),
