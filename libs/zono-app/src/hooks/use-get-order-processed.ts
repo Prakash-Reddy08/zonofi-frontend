@@ -1,3 +1,4 @@
+import React, { useCallback, useMemo } from 'react';
 import {
   getCurrentChannel,
   getUserData,
@@ -6,12 +7,11 @@ import {
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import { v4 as uuidv4 } from 'uuid';
-import React, { useCallback } from 'react';
 import { useParseFile } from '@zonofi/chats-common';
 import { UploadFileToBotApi } from '../helpers';
 
 interface UseGetOrderProcessedProps {
-  onSuccess?: (value?: any) => void | undefined;
+  onSuccess?: (value?: any) => void;
   onError?: () => void;
   fileSource: string;
   contentType: string;
@@ -30,35 +30,72 @@ export const useGetOrderProcessed = ({
   const { id: channelId, customerId, sellerWorkspaceId } = currentChannel || {};
   const { onParseFile } = useParseFile(workspaceId);
 
-  const file = {
-    fileSource: String(fileSource),
-    contentType: String(contentType),
-  };
+  const file = useMemo(
+    () => ({
+      fileSource: String(fileSource),
+      contentType: String(contentType),
+    }),
+    [fileSource, contentType]
+  );
+
+  const baseActivity = useMemo(
+    () => ({
+      type: 'create',
+      intent: 'order',
+      conversation: { id: uuidv4() },
+      channelId,
+      inviteId: customerId,
+      workspaceId,
+      sellerInviteId: inviteId,
+    }),
+    [channelId, customerId]
+  );
 
   const onParseFileSuccess = useCallback(
     async (parsedText: string) => {
-      const activity = {
-        type: 'create',
-        intent: 'order',
-        conversation: { id: uuidv4() },
-        channelId,
-        inviteId: customerId,
-        workspaceId: workspaceId,
-        text: parsedText,
-        sellerInviteId: inviteId,
-      };
+      try {
+        const activity = {
+          ...baseActivity,
+          text: parsedText,
+        };
+        await UploadFileToBotApi(
+          String(sellerWorkspaceId || workspaceId),
+          file,
+          activity,
+          onSuccess,
+          onError
+        );
+      } catch (error) {
+        onError?.();
+      }
+    },
+    [baseActivity, file]
+  );
+
+  const uploadCSVFile = useCallback(async () => {
+    try {
       await UploadFileToBotApi(
-        String(sellerWorkspaceId) || String(workspaceId),
+        String(sellerWorkspaceId || workspaceId),
         file,
-        activity,
+        baseActivity,
         onSuccess,
         onError
       );
-    },
-    [channelId, customerId, onError, onSuccess, inviteId]
+    } catch (error) {
+      onError?.();
+    }
+  }, [baseActivity, file]);
+
+  const isCSV = useMemo(
+    () => ['text/csv', 'text/comma-separated-values'].includes(contentType),
+    [contentType]
   );
 
   React.useEffect(() => {
-    onParseFile(fileSource, contentType, onParseFileSuccess, onError);
-  }, [fileSource, contentType]);
+    if (isCSV) {
+      uploadCSVFile();
+    } else {
+      onParseFile(fileSource, contentType, onParseFileSuccess, onError);
+    }
+  }, [fileSource, contentType, isCSV]);
 };
