@@ -97,6 +97,18 @@ export const SignUp: React.FC<{ initialStep?: SignUpStep }> = ({
     fetchWorkspacesAPIResponse,
   ]);
 
+  const isLaunching = useMemo(() => {
+    return (
+      regenerateTokenAPIResponse?.isLoading ||
+      getUserPermissionsAPIResponse?.isLoading ||
+      fetchWorkspacesAPIResponse?.isLoading
+    );
+  }, [
+    regenerateTokenAPIResponse,
+    getUserPermissionsAPIResponse,
+    fetchWorkspacesAPIResponse,
+  ]);
+
   const onUpdateValue = (key: string, value: string) => {
     let temp = { ...sellerDetails };
     temp[key] = value;
@@ -144,11 +156,9 @@ export const SignUp: React.FC<{ initialStep?: SignUpStep }> = ({
     });
   };
   const handleLaunchApp = () => {
-    // if (!isEmpty(fetchWorkspacesAPIResponse.data)) {
-    dispatch(authenticate());
-    navigate(ALL_ROUTES.HOME_PAGE.path);
-    // }
+    regenerateTokenAPI({ token, refreshToken });
   };
+
   const renderStep = () => {
     switch (step) {
       case SignUpStep.OTP:
@@ -232,16 +242,13 @@ export const SignUp: React.FC<{ initialStep?: SignUpStep }> = ({
           <RegistredScreen
             sellerDetails={sellerDetails}
             handleContinue={handleLaunchApp}
+            isLoading={isLaunching}
           />
         );
       default:
         return null;
     }
   };
-
-  useEffect(() => {
-    dispatch(logOut());
-  }, []);
 
   useEffect(() => {
     if (
@@ -283,15 +290,6 @@ export const SignUp: React.FC<{ initialStep?: SignUpStep }> = ({
   }, [validateGSTAPIResponse]);
 
   useEffect(() => {
-    if (registerSellerAPIResponse?.isSuccess) {
-      console.log('registerSellerAPIResponse: ', registerSellerAPIResponse);
-      regenerateTokenAPI({ token, refreshToken });
-    } else if (registerSellerAPIResponse?.isError) {
-      console.log('registerSellerAPIResponse: ', registerSellerAPIResponse);
-    }
-  }, [registerSellerAPIResponse]);
-
-  useEffect(() => {
     if (regenerateTokenAPIResponse?.isSuccess) {
       getUserPermissionsAPI();
     }
@@ -305,18 +303,24 @@ export const SignUp: React.FC<{ initialStep?: SignUpStep }> = ({
 
   useEffect(() => {
     if (registerSellerAPIResponse.isSuccess && registerSellerAPIResponse.data) {
-      //   if (!isEmpty(fetchWorkspacesAPIResponse.data)) {
-      //     dispatch(authenticate());
-      //     navigate(ALL_ROUTES.THREAD_BASE_ROUTE.path);
-      //   }
-      //   setStep(SignUpStep.LAUNCH);
       if (registerSellerAPIResponse?.data?.hostedPaymentPageUrl) {
-        // redirect to payment page
         window.location.href =
           registerSellerAPIResponse?.data?.hostedPaymentPageUrl;
       }
     }
   }, [registerSellerAPIResponse]);
+
+  useEffect(() => {
+    if (
+      fetchWorkspacesAPIResponse.isSuccess &&
+      fetchWorkspacesAPIResponse.data
+    ) {
+      if (!isEmpty(fetchWorkspacesAPIResponse.data)) {
+        dispatch(authenticate());
+        navigate(ALL_ROUTES.THREAD_BASE_ROUTE.path);
+      }
+    }
+  }, [fetchWorkspacesAPIResponse]);
 
   console.log('sellerDetails: ', sellerDetails);
 
