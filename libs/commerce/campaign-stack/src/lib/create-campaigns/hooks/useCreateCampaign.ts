@@ -116,7 +116,8 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
   const [openCustomerUploadDrawer, setOpenCustomerUploadDrawer] =
     useState(false);
     const [openProductUploadDrawer, setOpenProductUploadDrawer] =
-    useState(false);  
+    useState(false);
+  const [showTemplateSelectWarning, setShowTemplateSelectWarning] = useState(false)
   const [fileSize, setFileSize] = useState({ size: 0, unit: 'bytes' });
   const [fileData, setFileData] = useState<fileData>({
     uri: '',
@@ -825,6 +826,8 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
     setOpenProductsDrawer,
     openProductUploadDrawer, 
     setOpenProductUploadDrawer,
+    showTemplateSelectWarning, 
+    setShowTemplateSelectWarning,
     templateData,
     selectedTemplate_,
     setSelectedTemplate_,
@@ -834,5 +837,6 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
     setLanguagePopup,
     selectedLanguage,
     setSelectedLanguage,
+
   };
 };
