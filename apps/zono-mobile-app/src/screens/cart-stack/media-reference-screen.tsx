@@ -76,6 +76,7 @@ export const MediaReferenceScreen: React.FC<
         new Set(prev).add(String(sourceFileState?.url))
       );
     },
+    skipFileCheck: true,
   });
 
   const onDownloadPress = () => {
