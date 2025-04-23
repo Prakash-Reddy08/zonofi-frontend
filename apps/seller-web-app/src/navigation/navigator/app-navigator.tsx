@@ -36,6 +36,7 @@ import {
   ALL_ROUTES,
   CUSTOMER_COMMERCE_APP_ROUTES,
   SUPPORT_USER_ROUTES,
+  ONBOARDING_ROUTES,
 } from '@zonofi/shared';
 import BaseLayout from './base-layout/base-layout-new';
 import { OrdersCart } from '@zonofi/commerce-cart-stack';
@@ -152,6 +153,24 @@ const AppNavigator: React.FC = () => {
   if (isLoggedInOnBehalf) {
     navigate(ALL_ROUTES.THREAD_BASE_ROUTE.path);
   }
+
+  useEffect(() => {
+    const isOnboardingPath = onboardingRoutes
+      .map((route) => route.value)
+      .includes(location.pathname);
+
+    if (isAuthenticated && isOnboardingPath) {
+      navigate(ALL_ROUTES.HOME_PAGE.path, {
+        replace: true,
+        state: { refUrl: location.pathname + location.search },
+      });
+    } else if (!isAuthenticated && !isOnboardingPath) {
+      navigate(ONBOARDING_ROUTES.SIGN_UP, {
+        replace: true,
+        state: { refUrl: location.pathname + location.search },
+      });
+    }
+  }, []);
 
   useEffect(() => {
     if (pubnub && userId) {

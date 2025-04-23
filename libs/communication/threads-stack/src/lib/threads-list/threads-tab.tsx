@@ -15,7 +15,11 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { displayDateTime } from '@zonofi/common';
 import { Avatar, IssueAvatarMap } from '@zonofi/chats-web';
-import { useGetChannelDetails, ChatSVGS } from '@zonofi/chats-common';
+import {
+  useGetChannelDetails,
+  ChatSVGS,
+  useUpdateLastVisitedTime,
+} from '@zonofi/chats-common';
 import Popup from 'reactjs-popup';
 
 interface IThreadsTab {
@@ -197,6 +201,8 @@ const ThreadsTabView: React.FC<IThreadsTab> = ({
   } = tab;
   const currentThread = useAppSelector(getCurrentChannelId);
   const { getChannelDetails } = useGetChannelDetails({});
+  const { updateLastVisit } = useUpdateLastVisitedTime();
+
   const threadTab = useAppSelector(getThreadTabNavigationValue);
   const activeTheadTab = fromActivites
     ? ChannelTypeEnum.ISSUETHREAD
@@ -206,6 +212,10 @@ const ThreadsTabView: React.FC<IThreadsTab> = ({
     const threadId = tab.id;
     dispatch(closeChatActionDrawer());
     getChannelDetails(threadId);
+    updateLastVisit({
+      channelId: threadId,
+      isCustomerThread: type === ChannelTypeEnum.CUSTOMERTHREAD,
+    });
     dispatch(updateSelectedMessage({ action: null, envelope: undefined }));
   };
 

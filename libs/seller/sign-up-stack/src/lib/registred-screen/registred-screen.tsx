@@ -9,11 +9,13 @@ import { SellerDetails } from '@zonofi/seller-rtk-store';
 interface RegistredScreenProps {
   handleContinue: () => void;
   sellerDetails: SellerDetails;
+  isLoading: boolean;
 }
 
 export const RegistredScreen: React.FC<RegistredScreenProps> = ({
   handleContinue,
   sellerDetails,
+  isLoading,
 }) => {
   return (
     <SignUpContainer customClass="custom">
@@ -44,6 +46,7 @@ export const RegistredScreen: React.FC<RegistredScreenProps> = ({
                 />
               </span>
             }
+            isLoading={isLoading}
             onClick={handleContinue}
             className="sign-up-now-btn register"
           />

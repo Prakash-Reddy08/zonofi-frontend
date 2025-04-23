@@ -267,6 +267,7 @@ export interface PageContext {
 export interface PaymentStatusReq {
   params: {
     hostedPageId: string;
+    sellerWorkspaceId: string;
   };
 }
 

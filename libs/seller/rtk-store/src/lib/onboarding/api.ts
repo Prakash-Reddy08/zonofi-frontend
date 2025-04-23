@@ -96,7 +96,7 @@ export const onboardingApi = Api.injectEndpoints({
       query(args) {
         const { hostedPageId } = args.params;
         return {
-          url: '/rewards-vault/api/billing/payment/status',
+          url: `/rewards-vault/api/billing/payment/status/${args.params.sellerWorkspaceId}/`,
           method: 'GET',
           params: { hostedPageId },
         };
