@@ -279,7 +279,7 @@ export function ZoSelect(props: SingleSelectProps) {
                 );
               }
               return (
-                <span style={{ color: '#8C8C8C', fontSize: '16px' }}>
+                <span style={{ color: '#000', fontSize: '16px' }}>
                   {selected}
                 </span>
               );
@@ -318,9 +318,13 @@ export function ZoSelect(props: SingleSelectProps) {
                   justifyContent: 'space-between',
                   gap: '12px',
                   boxSizing: 'border-box',
+                  fontFamily: 'Segoe-UI',
                 },
                 ...customMenuItemStyles,
-                // '&.Mui-selected': { backgroundColor: '#EBF6FD' },
+                '&.Mui-selected': { backgroundColor: '#ebf6fd' },
+                '&:hover': {
+                  backgroundColor: '#ebf6fd', // Replace with your desired hover color
+                },
               }}
             >
               <div className="option-container">

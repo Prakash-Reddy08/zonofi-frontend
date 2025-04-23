@@ -242,6 +242,7 @@ export const CustomerForm: React.FC<CustomerFormProps> = ({
               style={{
                 cursor: 'pointer',
                 color: '#32A7E8',
+                marginRight: '16px'
               }}
             >
               Auto Fill Data

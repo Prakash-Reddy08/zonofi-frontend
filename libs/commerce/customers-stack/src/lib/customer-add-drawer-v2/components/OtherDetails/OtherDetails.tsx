@@ -797,7 +797,7 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
                 />
               </div>
             </div>
-            <div style={{ padding: '16px', paddingTop: '0px' }}>
+            <div style={{ padding: '16px', paddingTop: 0, paddingBottom: 0 }}>
               <FormControlLabel
                 control={
                   <IOSSwitch
@@ -947,7 +947,7 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
             </div>
           </section>
           <section className="credit-settings">
-            <h3>Language Setting</h3>
+            <h3 style={{ paddingBottom: 16, marginBottom: 0 }}>Language Setting</h3>
             <div
               style={{
                 flexDirection: 'column',
@@ -981,7 +981,7 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
               Fill in the required license information.
             </p>
 
-            <div className="form-row">
+            <div className="form-row" style={{ marginBottom: 0 }}>
               <div className="form-field">
                 <ZoInputText
                   title="GST Number"
