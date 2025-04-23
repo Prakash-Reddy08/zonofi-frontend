@@ -16,7 +16,7 @@ import {
 import moment from 'moment';
 import Popup from 'reactjs-popup';
 import { useNavigate } from 'react-router-dom';
-import Pagination from '../pagination/pagination';
+import Pagination from '../helper/pagination';
 import { getStatusTag } from '../status-tag/status-tag';
 
 interface Ledger {

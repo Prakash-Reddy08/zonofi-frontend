@@ -98,6 +98,9 @@ export const useProductsList = (props: ProductListHookProps) => {
     }
   }, [createCampaignResponse]);
 
+
+  
+
   const checkboxData = {
     checkboxIcon: (() => {
       if (!productsIds?.length) {
@@ -144,11 +147,11 @@ export const useProductsList = (props: ProductListHookProps) => {
         const newSelectedIds = productsIds?.filter(
           (id) => !currentPageIds.includes(id)
         );
-        onChange('productsIds', newSelectedIds);
+        onChange('draftProductIds', newSelectedIds);
       } else {
         // Add current page products to existing selection
         const newSelectedIds = [...(productsIds ?? []), ...currentPageIds];
-        onChange('productsIds', newSelectedIds);
+        onChange('draftProductIds', newSelectedIds);
       }
     },
   };

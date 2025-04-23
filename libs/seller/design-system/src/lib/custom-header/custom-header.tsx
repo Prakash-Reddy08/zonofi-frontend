@@ -283,18 +283,19 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
             heading?.styles ? heading?.styles : {},
             subHeaderRight
               ? {
-                gap: 8,
-                display: 'flex',
-                flexDirection: 'row',
-                alignItems: 'center',
-                justifyContent: 'center',
-              }
+                  gap: 8,
+                  display: 'flex',
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                }
               : {},
           ]}
         >
           <div
-            className={`heading ${heading?.fontSize ? '' : 'custom-header-heading'
-              }`}
+            className={`heading ${
+              heading?.fontSize ? '' : 'custom-header-heading'
+            }`}
             id={heading?.fontSize ? undefined : 'custom-header-heading'}
             style={{
               fontFamily: theme.fontConfig.semiBold.fontFamily,
@@ -387,62 +388,77 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
         search && !_.isUndefined(search.custom) ? (
           search.custom
         ) : !isSearchActive ? (
-          <TouchableOpacity
-            style={[
-              {
-                paddingHorizontal: 5,
-                backgroundColor: iconViewColor,
-                borderColor: iconViewColor,
-              },
-            ]}
-            onPress={() => {
-              dispatch(updateSearchActive(true));
-              if (search?.searchActiveScreen) {
-                dispatch(updateSearchActiveScreen(search?.searchActiveScreen));
-              }
-            }}
-          >
-            <Image
-              source={{ uri: Z_SVGS.SearchNewIcon }}
-              style={{ width: iconSize, height: iconSize }}
-            />
-          </TouchableOpacity>
+          <Tooltip title="Search">
+            <Hoverable>
+              {({ hovered }) => (
+                <TouchableOpacity
+                  style={[
+                    {
+                      paddingHorizontal: 5,
+                      backgroundColor: hovered ? '#EBF6FD' : 'transparent',
+                      borderColor: iconViewColor,
+                    },
+                  ]}
+                  onPress={() => {
+                    dispatch(updateSearchActive(true));
+                    if (search?.searchActiveScreen) {
+                      dispatch(
+                        updateSearchActiveScreen(search?.searchActiveScreen)
+                      );
+                    }
+                  }}
+                >
+                  <CustomSvg
+                    svg={Z_SVGS.SearchNewComp}
+                    width={20}
+                    height={20}
+                    colors={{ fill: hovered ? '#32A7E8' : 'black' }}
+                    style={{ width: 28, height: 28 }}
+                  />
+                </TouchableOpacity>
+              )}
+            </Hoverable>
+          </Tooltip>
         ) : null,
     },
     {
       id: 'filter',
       content: filter ? (
         <Tooltip title="Filter">
-          <View
-            style={{
-              paddingHorizontal: 5,
-            }}
-          >
-            {SiftScreenType !== 'CUSTOMER_SCREEN' ? (
-              <SmartFilter
-                listInputItemOptions={filter.listInputItemOptions}
-                stringInputItemOptions={filter.stringInputItemOptions}
-                highlight={highlight}
-                setHighlight={setHighlight}
-                salesPage={filter.sales}
-                baseColor={iconViewColor}
-                iconSize={iconSize}
-                SiftScreenType={SiftScreenType}
-              />
-            ) : (
-              <DummySmartFilter
-                listInputItemOptions={filter.listInputItemOptions}
-                stringInputItemOptions={filter.stringInputItemOptions}
-                treeInputItemOptions={filter.treeInputItemOptions}
-                highlight={highlight}
-                setHighlight={setHighlight}
-                salesPage={filter.sales}
-                baseColor={iconViewColor}
-                iconSize={iconSize}
-                SiftScreenType={SiftScreenType}
-              />
+          <Hoverable>
+            {({ hovered }) => (
+              <View
+                style={{
+                  paddingHorizontal: 5,
+                }}
+              >
+                {SiftScreenType !== 'CUSTOMER_SCREEN' ? (
+                  <SmartFilter
+                    listInputItemOptions={filter.listInputItemOptions}
+                    stringInputItemOptions={filter.stringInputItemOptions}
+                    highlight={hovered}
+                    setHighlight={setHighlight}
+                    salesPage={filter.sales}
+                    baseColor={hovered ? '#EBF6FD' : iconViewColor}
+                    iconSize={iconSize}
+                    SiftScreenType={SiftScreenType}
+                  />
+                ) : (
+                  <DummySmartFilter
+                    listInputItemOptions={filter.listInputItemOptions}
+                    stringInputItemOptions={filter.stringInputItemOptions}
+                    treeInputItemOptions={filter.treeInputItemOptions}
+                    highlight={highlight}
+                    setHighlight={setHighlight}
+                    salesPage={filter.sales}
+                    baseColor={iconViewColor}
+                    iconSize={iconSize}
+                    SiftScreenType={SiftScreenType}
+                  />
+                )}
+              </View>
             )}
-          </View>
+          </Hoverable>
         </Tooltip>
       ) : null,
     },
@@ -562,10 +578,15 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
         <Tooltip title="Download History">
           <div
             onClick={download?.onClick}
-            style={{ paddingRight: 5, paddingLeft: 5 }}
+            style={{
+              display: 'flex',
+              padding: 8,
+              alignItems: 'center',
+              justifyContent: 'center',
+            }}
           >
             <CustomSvg
-              svg={Z_SVGS.DownloadHistoryIcon}
+              svg={Z_SVGS.DownloadHistory}
               colors={{}}
               height={24}
               width={24}
@@ -743,17 +764,17 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
         style={{
           ...styles.left,
           ...(search?.width &&
-            isSearchActive &&
-            activeSearchScreen === search.searchActiveScreen
+          isSearchActive &&
+          activeSearchScreen === search.searchActiveScreen
             ? { justifyContent: 'space-between', alignItems: 'center' }
             : {}),
         }}
       >
         {search &&
-          !search.custom &&
-          (activeSearchScreen === search.searchActiveScreen ||
-            activeSearchScreen === '') &&
-          isSearchActive ? (
+        !search.custom &&
+        (activeSearchScreen === search.searchActiveScreen ||
+          activeSearchScreen === '') &&
+        isSearchActive ? (
           <>
             {search?.width &&
               left?.map((x, i) => {

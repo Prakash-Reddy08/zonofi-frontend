@@ -27,7 +27,6 @@ export const Synchistory: React.FC = () => {
     selectedErpType,
     calendarRef,
     handleSelect,
-    config
   } = useSyncHistory();
 
   const { syncNow, SyncOrderCustom, isSyncing } = useSyncNowCustom();

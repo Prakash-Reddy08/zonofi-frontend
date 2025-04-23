@@ -25,6 +25,10 @@ contextBridge.exposeInMainWorld('electron', {
     ipcRenderer.invoke('getTallySalesOrderVoucher', payload),
   selectFolder: async () => ipcRenderer.invoke('selectFolder'),
   selectSalesFolder: async () => ipcRenderer.invoke('selectSalesFolder'),
+  selectInvoicedFolder: async () => ipcRenderer.invoke('selectInvoicedFolder'),
+  selectInvoicedFolderCustom: async () => ipcRenderer.invoke('selectInvoicedFolderCustom'),
+  getLocalInvoiceFiles: async (payload) =>
+    ipcRenderer.invoke('getLocalInvoiceFiles', payload),
   getLocalFiles: async (payload) =>
     ipcRenderer.invoke('getLocalFiles', payload),
   moveLocalFiles: async (payload) =>
@@ -55,6 +59,26 @@ contextBridge.exposeInMainWorld('electron', {
   },
   removeSyncDataListener: () => {
     ipcRenderer.removeAllListeners('sync-data');
+  },
+   onSyncUploadS3: (callback) => {
+    ipcRenderer.removeAllListeners('sync-uploads3');
+    ipcRenderer.on('sync-uploads3', (_, data) => {
+      console.log('Received sync-uploads3 in Preload:', data);
+      if (typeof callback === 'function') callback(data);
+    });
+  },
+  removeSyncUploadS3Listener: () => {
+    ipcRenderer.removeAllListeners('sync-uploads3');
+  },
+  onSyncUploadS3Custom: (callback) => {
+    ipcRenderer.removeAllListeners('sync-CustomUploads3');
+    ipcRenderer.on('sync-CustomUploads3', (_, data) => {
+      console.log('Received sync-CustomUploads3 in Preload:', data);
+      if (typeof callback === 'function') callback(data);
+    });
+  },
+  removeSyncUploadS3CustomListener: () => {
+    ipcRenderer.removeAllListeners('sync-CustomUploads3');
   },
 
   onSyncNow: (callback) => {

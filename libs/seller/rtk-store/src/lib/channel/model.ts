@@ -610,6 +610,7 @@ export interface MessageBotSettings {
       logicalOperator: DefaultBotOperatorEnum;
     };
     sessionExpiryTimeout: number;
+    startConditionDescription?: string;
   };
 }
 export interface AdditionalSetting {

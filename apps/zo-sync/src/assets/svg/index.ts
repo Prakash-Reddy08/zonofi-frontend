@@ -57,6 +57,8 @@ import ledger_notMapped from './ledger_notMapped.svg';
 import invoices_notMapped from './invoices_notMapped.svg';
 import noCompaniesFound from './noCompaniesFound.svg';
 import salesOrder from './salesOrder.svg';
+import settingsOnTab from './Settings_onTab.svg';
+import custom_column_onTab from './custom_column_onTab.svg';
 
 export const ZO_SVGS = {
   ArrowDown: ArrowDown,
@@ -118,4 +120,6 @@ export const ZO_SVGS = {
   invoices_notMapped : invoices_notMapped,
   noCompaniesFound : noCompaniesFound,
   salesOrder : salesOrder,
+  settingsOnTab : settingsOnTab,
+  custom_column_onTab : custom_column_onTab
 };

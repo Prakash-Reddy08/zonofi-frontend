@@ -286,9 +286,8 @@ export const CampaignScreen: React.FC<{}> = () => {
                 left={['heading']}
                 right={[
                   'search',
-                  'calendar',
-                  'columns',
                   'filter',
+                  'calendar',
                   'break',
                   'other',
                   'break',
@@ -375,6 +374,7 @@ export const CampaignScreen: React.FC<{}> = () => {
                     columns={columns}
                     data={getColumnData() || []}
                     overrideCellWidth={true}
+                    headerPaddingLeft={28}
                     customStyles={{
                       borderTop: '1px solid #EEEFF2',
                       borderBottom: '1px solid #EEEFF2',

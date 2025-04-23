@@ -71,9 +71,10 @@ export const ProductDetailsContent: React.FC<ProductDetailsContentProps> = ({
               <div className="catalog-list-item-promotion">
                 <img src={SVGS.DiscountIcon} alt="discount" />
                 <span className="catalog-list-item-promotion-text font-primary-semibold">
-                  {productDetails?.promotions?.[0]?.promotionType === SchemeTypes.BUYXGETY
+                  {productDetails?.promotions?.[0]?.name}
+                  {/* {productDetails?.promotions?.[0]?.promotionType === SchemeTypes.BUYXGETY
                     ? `Buy ${productDetails?.promotions?.[0]?.minQtyASC} Qty, get ${productDetails?.promotions?.[0]?.freeQtyASC} free`
-                    : `Buy ${productDetails?.promotions?.[0]?.minQtyASC} Qty, get ${productDetails?.promotions?.[0]?.discount} % off`}
+                    : `Buy ${productDetails?.promotions?.[0]?.minQtyASC} Qty, get ${productDetails?.promotions?.[0]?.discount} % off`} */}
                 </span>
               </div>
             )}

@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 // eslint-disable-next-line @nx/enforce-module-boundaries
-import { useReactTableCell } from '@zonofi/seller-utilities';
+import { useReactTableCell } from '@zonofi/shared';
 import { wabaTemplateConfig } from './wabaTemplateConfig';
 import { GetStatus, GetString, KebabMenu } from '@zonofi/zo-components';
 import { ALL_ROUTES, SHARED_SVGS } from '@zonofi/shared';
