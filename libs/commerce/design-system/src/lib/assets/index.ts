@@ -146,6 +146,7 @@ import LocationBlue from './svgs/locationBlue.svg';
 import ExtendIcon from './svgs/extended';
 import UpArrow from './svgs/upArrow.svg';
 import Pencil from './svgs/pencil';
+import EditPencilIcon from './svgs/editPencilIcon.svg';
 import SendIcon from './svgs/sendIcon.svg';
 import DropDownRight from './svgs/dropdownRight.svg';
 import DropDownBottom from './svgs/dropdownBottom.svg';
@@ -310,6 +311,7 @@ export const SVGS = {
   ExtendIcon: ExtendIcon,
   UpArrow: UpArrow,
   Pencil: Pencil,
+  EditPencilIcon: EditPencilIcon,
   SendIcon: SendIcon,
   DropDownRight: DropDownRight,
   DropDownBottom: DropDownBottom,

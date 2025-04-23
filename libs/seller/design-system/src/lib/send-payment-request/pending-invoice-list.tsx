@@ -10,7 +10,7 @@ import {
   useGetAllInvoiceMutation,
   ColumnConfig,
 } from '@zonofi/seller-rtk-store';
-import { useReactTableCell } from '@zonofi/seller-utilities';
+import { useReactTableCell } from '@zonofi/shared';
 import {
   AllInclusiveTable,
   LoadingSpinner,
@@ -119,7 +119,7 @@ export const PendingInvoiceList: React.FC<PendingInvoiceListProps> = ({
     '',
     () => {},
     '',
-    () => {},
+    () => {}
   );
 
   const onCheckBoxPress = (item: Invoice) => {
@@ -169,9 +169,7 @@ export const PendingInvoiceList: React.FC<PendingInvoiceListProps> = ({
               }}
             >
               {isSelected ? (
-                <Z_SVGS.CheckboxChecked
-                  style={{ color: theme.secondary }}
-                />
+                <Z_SVGS.CheckboxChecked style={{ color: theme.secondary }} />
               ) : (
                 <Z_SVGS.CheckboxUnchecked />
               )}

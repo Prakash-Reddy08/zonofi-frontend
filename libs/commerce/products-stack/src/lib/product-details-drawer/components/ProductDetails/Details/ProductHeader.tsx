@@ -2,7 +2,7 @@ import React, { useLayoutEffect } from 'react';
 import './ProductHeader.scss';
 import { Chip } from '@mui/material';
 import { Product } from './DetailsTab';
-import { SHARED_SVGS } from '@zonofi/shared';
+import { SHARED_SVGS, globalStyles } from '@zonofi/shared';
 
 interface ProductHeaderProps {
   product: Product;
@@ -58,31 +58,40 @@ const ProductHeader: React.FC<ProductHeaderProps> = ({ product }) => {
     }
   }, [product?.redirectUrl]);
   return (
-    <div className="details-tab-item-product-header">
-      <div className="details-tab-item-product-header-left">
-        <img src={imageSrc} alt={product.name} />
-      </div>
-      <div className="details-tab-item-product-header-right">
-        <span className="details-tab-item-product-header-right-text primary-font-regular">
-          SKU: {product?.sku}
-          {product.isFreeProduct && (
-            <span className="free-product">• Free Product</span>
-          )}
-        </span>
-        <span className="details-tab-item-product-header-right-title primary-font-semibold">
-          {product?.name}
-        </span>
-        <span className="details-tab-item-product-header-right-price primary-font-semibold">
-          {product?.price}
-        </span>
-        <div className="details-tab-item-product-header-right-tags">
-          {product.categories?.map((category) => (
-            <span className="tag" key={category.categoryName}>
-              {category.categoryName}
-            </span>
-          ))}
+    <div className="product-header">
+      <div
+        style={{ ...globalStyles.displayFlex, ...globalStyles.flexRowAlCenter }}
+      >
+        <div className="product-image">
+          <img src={imageSrc} width={72} height={72} alt={product.name} />
+        </div>
+        <div className="product-info">
+          <div className="sku-info">
+            <span>SKU: {product.sku}</span>
+            {product.isFreeProduct && (
+              <span className="free-product">• Free Product</span>
+            )}
+          </div>
+          <h2>{product.name}</h2>
+
+          <div className="price">{product.price}</div>
+          <div className="tags">
+            {product.categories?.map((category) => (
+              <span className="tag" key={category.categoryName}>
+                {category.categoryName}
+              </span>
+            ))}
+          </div>
         </div>
       </div>
+
+      <section className="description ">
+        <h3>Description</h3>
+        <p style={{ marginTop: '12px' }}>{product.description}</p>
+
+        <h3>HSN Code</h3>
+        <p>{product.hsnCode}</p>
+      </section>
     </div>
   );
 };

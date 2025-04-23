@@ -29,13 +29,11 @@ export const CreateCampaignDropdown: React.FC<CreateCampaignDropdownProps> = ({
             maxWidth: 90,
             maxHeight: 32,
             borderWidth: 1,
-            padding: '6px 12px',
             borderRadius: 4,
             borderColor: '#32A7E8',
             display: 'flex',
             flexDirection: 'row',
-            marginLeft: 10,
-            marginRight: 10,
+            marginLeft: 6,
             cursor: 'pointer',
           }}
         >

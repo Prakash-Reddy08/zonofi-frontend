@@ -11,7 +11,9 @@ import {
   GetErpColumnMappingResponse,
   GetErpColumnMappingRequest,
   GetSalesOrderRequest,
-  GetSalesOrderResponse
+  GetSalesOrderResponse,
+  UploadWorkspaceDocumentRequest,
+  UploadWorkspaceDocumentResponse,
 } from './model';
 
 export const erpApi = Api.injectEndpoints({
@@ -30,17 +32,17 @@ export const erpApi = Api.injectEndpoints({
       },
     }),
     getUploadBatchUpload: builder.query<
-    BulkImportDataResponseUpload,
-    BulkImportDataRequestUpload
-  >({
-    query(arg) {
-      return {
-        url: `mdm-integration/uploadbatch/details`,
-        method: 'GET',
-        params: arg?.params,
-      };
-    },
-  }),
+      BulkImportDataResponseUpload,
+      BulkImportDataRequestUpload
+    >({
+      query(arg) {
+        return {
+          url: `mdm-integration/uploadbatch/details`,
+          method: 'GET',
+          params: arg?.params,
+        };
+      },
+    }),
     erpFileUpload: builder.mutation<
       ErpFileUploadResponse,
       ErpFileUploadRequest
@@ -109,8 +111,8 @@ export const erpApi = Api.injectEndpoints({
       },
     }),
     getSalesOrders: builder.mutation<
-    GetSalesOrderResponse,
-    GetSalesOrderRequest
+      GetSalesOrderResponse,
+      GetSalesOrderRequest
     >({
       query(arg) {
         return {
@@ -120,23 +122,39 @@ export const erpApi = Api.injectEndpoints({
         };
       },
     }),
-    
+
     getErpColumnMapping: builder.mutation<
-          GetErpColumnMappingResponse,
-          GetErpColumnMappingRequest
-        >({
-          query(arg) {
-            return {
-              url: `mdm-integration/erp-sync/column-mapping`,
-              method: 'GET',
-              params: arg?.params,
-            };
-          },
-        }),
+      GetErpColumnMappingResponse,
+      GetErpColumnMappingRequest
+    >({
+      query(arg) {
+        return {
+          url: `mdm-integration/erp-sync/column-mapping`,
+          method: 'GET',
+          params: arg?.params,
+        };
+      },
+    }),
+    uploadWorkspaceDocuments: builder.mutation<
+      UploadWorkspaceDocumentResponse,
+      UploadWorkspaceDocumentRequest
+    >({
+      query(arg) {
+        const { params, body } = arg;
+        const { workspaceId } = params;
+        const url = `mdm-integration/erp-sync/documents/${workspaceId}`;
+        return {
+          url,
+          method: 'POST',
+          body: { files: body },
+        };
+      },
+    }),
   }),
 });
 
 export const {
+  useUploadWorkspaceDocumentsMutation,
   useLazyGetUploadBatchDetailsQuery,
   useErpFileUploadMutation,
   useListErpUploadsMutation,
@@ -144,5 +162,5 @@ export const {
   useUpdateErpSyncSettingsQuery,
   useLazyGetUploadBatchUploadQuery,
   useGetErpColumnMappingMutation,
-  useGetSalesOrdersMutation
+  useGetSalesOrdersMutation,
 } = erpApi;

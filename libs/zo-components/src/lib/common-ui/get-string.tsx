@@ -43,7 +43,7 @@ export const GetString: React.FC<getStringProps> = ({
         style={{
           ...fontConfig,
           fontSize: fontSize || '14px',
-          color: fontColor || '#1D1D22',
+          color: fontColor || '#2E333C',
           overflowWrap: 'anywhere',
           // textTransform: 'capitalize',
           textDecoration: showTextUnderLine ? 'underline' : '',

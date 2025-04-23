@@ -1,8 +1,9 @@
 import React from 'react';
-import { LinearGradientCard, ThemeContext, colors } from '@zonofi/shared';
 import { useContext } from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import Icon from 'react-native-easy-icon';
+import { LinearGradientCard } from '../linear-gradient-card/linear-gradient-card';
+import { ThemeContext } from '../contexts/ThemeContext';
 
 export enum ToastType {
   WARNING = 'WARNING',
@@ -41,13 +42,10 @@ export const Toast = ({
   const renderColor = (toastType: ToastType) => {
     switch (toastType) {
       case ToastType.WARNING:
-        return colors.cornFlower.opacity10;
       case ToastType.DANGER:
-        return colors.redLinearGradient.firstColor;
       case ToastType.SUCCESS:
         return '#6BBE4D';
       case ToastType.ERROR:
-        return colors.redLinearGradient.firstColor;
       default:
         return '#6BBE4D';
     }
@@ -57,7 +55,10 @@ export const Toast = ({
       cardStyle={[
         styles.toastCard,
         //@ts-ignore
-        {position: 'fixed', borderLeftColor: renderColor(toastType ?? ToastType.SUCCESS) },
+        {
+          position: 'fixed',
+          borderLeftColor: renderColor(toastType ?? ToastType.SUCCESS),
+        },
       ]}
     >
       <View style={styles.toastRoot}>

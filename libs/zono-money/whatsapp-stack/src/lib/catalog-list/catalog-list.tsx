@@ -195,10 +195,11 @@ export const CatalogList: React.FC<CatalogListProps> = ({
                   <div className="catalog-list-item-promotion">
                     <img src={SVGS.DiscountIcon} alt="discount" />
                     <span className="catalog-list-item-promotion-text font-primary-semibold">
-                      {item?.promotions?.[0]?.promotionType ===
+                      {item?.promotions?.[0]?.name}
+                      {/* {item?.promotions?.[0]?.promotionType ===
                       SchemeTypes.BUYXGETY
                         ? `Buy ${item?.promotions?.[0]?.minQtyASC} Qty, get ${item?.promotions?.[0]?.freeQtyASC} free`
-                        : `Buy ${item?.promotions?.[0]?.minQtyASC} Qty, get ${item?.promotions?.[0]?.discount} % off`}
+                        : `Buy ${item?.promotions?.[0]?.minQtyASC} Qty, get ${item?.promotions?.[0]?.discount} % off`} */}
                     </span>
                   </div>
                 )}

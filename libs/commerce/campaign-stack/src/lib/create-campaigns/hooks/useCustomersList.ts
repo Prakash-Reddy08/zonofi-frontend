@@ -117,7 +117,7 @@ export const useCustomersList = (props: CustomersListHookProps) => {
           ?.map((item) => item.id) || [];
 
       const currentPageSelectedCount = currentPageIds.filter((id) =>
-        customersIds.includes(id)
+        customersIds?.includes(id)
       ).length;
 
       if (currentPageSelectedCount === 0) {

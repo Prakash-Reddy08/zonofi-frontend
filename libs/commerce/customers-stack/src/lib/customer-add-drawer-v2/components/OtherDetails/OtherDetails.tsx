@@ -84,7 +84,8 @@ const handleAddSegment = () => {
 
 // Create a custom dropdown icon component
 const CustomDropdownIcon = () => (
-  <ChevronDown size={24} style={{ color: '#000000', marginRight: '6px' }} />
+  // <ChevronDown size={24} style={{ color: '#000000', marginRight: '6px' }} />
+  <img src={SHARED_SVGS.SelectArrowDown} width={16} height={16} style={{ marginRight: '8px' }} alt="" />
 );
 
 const getImageIcon = (src: string, marginRight?: string, size?: string) => {
@@ -460,7 +461,7 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
             <h2>Other details (Optional)</h2>
             <div className="breadcrumb">
               <button className="back-button-addNewProduct" onClick={onBack}>
-              {isEdit ? 'Edit customer' : 'Add new customer'}
+                {isEdit ? 'Edit customer' : 'Add new customer'}
               </button>{' '}
               / Customer list
             </div>
@@ -712,7 +713,7 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
             <div
               className="form-field"
               style={{
-                marginBottom: 20,
+                marginBottom: 16,
               }}
             >
               <ZoInputText
@@ -909,7 +910,7 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
               Define the credit limit and payment timeline.
             </p>
 
-            <div className="form-row">
+            <div className="form-row" style={{ marginBottom: 0 }}>
               <div className="form-field">
                 <ZoInputText
                   title="Credit Limit"
@@ -952,7 +953,7 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
                 flexDirection: 'column',
                 width: '50%',
                 maxWidth: 400,
-                marginBottom: 12,
+                marginBottom: 0,
               }}
             >
               <ZoSelect
@@ -1070,6 +1071,7 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
           margin: 0,
           width: '100%',
           boxSizing: 'border-box',
+          backgroundColor: '#132c45',
         }}
       >
         <ZoButton
@@ -1079,7 +1081,7 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
           variant="secondaryDanger"
           size="medium"
           shape="squared"
-          startIcon={<SHARED_SVGS.CloseCross width={12} height={12} />}
+          startIcon={<SHARED_SVGS.CloseRedIcon width={16} height={16} />}
           // endIcon={<ArrowForwardIcon />}
           onClick={onClose}
         />

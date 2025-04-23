@@ -9,7 +9,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 
 interface PlanYourBusinessProps {
-  onSelect: () => void;
+  onSelect: (planCode:string) => void;
   setSellerDetails: React.Dispatch<React.SetStateAction<SellerDetails>>;
 }
 
@@ -51,7 +51,7 @@ const plans = [
     planTextFive: 'Suited for mid-size businesses',
   },
   {
-    id: 'Prepaid Pro',
+    id: 'Prepaid_Pro',
     title: 'Pro - Prepaid',
     price: '₹100,000',
     priceText: '/quarter',
@@ -205,7 +205,7 @@ export const PlanYourBusiness: React.FC<PlanYourBusinessProps> = ({
                   planCode,
                 };
               });
-              onSelect();
+              onSelect(planCode);
             }
           }}
           disabled={!selectedPlanBusiness}

@@ -20,7 +20,7 @@ interface Props {
 export const CalendarComponent: React.FC<Props> = ({
   iconViewColor,
   calendar,
-  iconSize = 30,
+  iconSize = 24,
 }) => {
   const [highlight, setHighlight] = useState(false);
   const { theme } = useContext(ThemeContext);
@@ -37,16 +37,16 @@ export const CalendarComponent: React.FC<Props> = ({
               {
                 backgroundColor: iconViewColor,
                 borderColor: iconViewColor,
-                paddingHorizontal:5,
+                paddingHorizontal: 5,
               },
               highlight
                 ? theme.filterButton.selected
                 : theme.filterButton.unselected,
-              
+
             ]}
           >
             <Image
-              source={{ uri: Z_SVGS.Calender }}
+              source={{ uri: Z_SVGS.CalenderNew }}
               style={{ height: iconSize, width: iconSize }}
             />
           </View>
@@ -63,7 +63,7 @@ export const CalendarComponent: React.FC<Props> = ({
           calendar?.setOpen(false);
         }}
       >
-        
+
         {calendar ? (
           <DateRangeCalendar
             closeDialog={() => {

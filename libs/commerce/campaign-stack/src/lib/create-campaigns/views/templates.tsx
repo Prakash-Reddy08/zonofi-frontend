@@ -6,6 +6,7 @@ import {
   useAppSelector,
   CampaignActionType,
   CampaignTemplate,
+  SelectedTemplate,
 } from '@zonofi/seller-rtk-store';
 import { GetString } from '@zonofi/zo-components';
 import {
@@ -23,24 +24,32 @@ import { ChatSVGS } from '@zonofi/chats-common';
 interface TemplatesProps {
   setSelectedTemplate_?: React.Dispatch<CampaignTemplate>;
   goBack?: () => void;
+  templateData: any;
+  selectedTemplate: SelectedTemplate;
+  setSelectedTemplate: React.Dispatch<React.SetStateAction<SelectedTemplate>>;
+  templates: SelectedTemplate[];
+  isTemplatesLoading: boolean;
+  languagePopup: boolean;
+  setLanguagePopup: React.Dispatch<React.SetStateAction<boolean>>;
+  selectedLanguage: string;
+  setSelectedLanguage: React.Dispatch<React.SetStateAction<string>>
 }
 
 export const Templates: React.FC<TemplatesProps> = ({
   setSelectedTemplate_,
   goBack,
+  templateData,
+  selectedTemplate,
+  setSelectedTemplate,
+  templates,
+  isTemplatesLoading,
+  languagePopup,
+  setLanguagePopup,
+  selectedLanguage,
+  setSelectedLanguage
 }) => {
   const { theme } = useContext(ThemeContext);
-  const {
-    templateData,
-    selectedTemplate,
-    setSelectedTemplate,
-    templates,
-    isTemplatesLoading,
-    languagePopup,
-    setLanguagePopup,
-    selectedLanguage,
-    setSelectedLanguage,
-  } = useTemplates();
+
   const workspace = useAppSelector(getWorkspace);
 
   const renderTemplate = (template: CampaignTemplate) => {
@@ -321,22 +330,22 @@ export const Templates: React.FC<TemplatesProps> = ({
           <div className="campaign-template-list">
             {templateData
               ?.slice(0, columnLength)
-              ?.map((template) => renderTemplate(template))}
+              ?.map((template: any) => renderTemplate(template))}
           </div>
           <div className="campaign-template-list">
             {templateData
               ?.slice(columnLength, columnLength + columnLength)
-              ?.map((template) => renderTemplate(template))}
+              ?.map((template: any) => renderTemplate(template))}
           </div>
           <div className="campaign-template-list">
             {templateData
               ?.slice(columnLength + columnLength, columnLength + columnLength + columnLength)
-              ?.map((template) => renderTemplate(template))}
+              ?.map((template: any) => renderTemplate(template))}
           </div>
           <div className="campaign-template-list">
             {templateData
               ?.slice( columnLength + columnLength + columnLength, templateData?.length)
-              ?.map((template) => renderTemplate(template))}
+              ?.map((template: any) => renderTemplate(template))}
           </div>
         </div>
       )}
