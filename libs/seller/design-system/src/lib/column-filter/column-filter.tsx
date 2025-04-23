@@ -15,7 +15,7 @@ export interface ColumnFilterProps {
 export const ColumnFilter: React.FC<ColumnFilterProps> = ({
   columns,
   setColumns,
-  iconSize = 30,
+  iconSize = 24,
 }) => {
   const [searchInput, setSearchInput] = useState('');
   const [initialColumns, setInitialColumns] = useState(columns);
