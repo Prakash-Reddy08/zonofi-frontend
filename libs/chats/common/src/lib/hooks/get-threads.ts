@@ -86,13 +86,16 @@ export const useGetThreads = () => {
     channelDataRef.current[channelId] = channel;
     if (!unreadCountInputDataRef.current.channels.includes(channelId)) {
       const { type = '', lastVisitedTimeToken = '' } = channel || {};
-      const metadata: ChannelLastTimeMetadata = {
-        type: type,
-        lastTimetoken: lastVisitedTimeToken,
-      };
       if (!isEmpty(lastVisitedTimeToken)) {
+        const lastVisited = `${lastVisitedTimeToken}${'0'.repeat(
+          17 - lastVisitedTimeToken.length
+        )}`;
+        const metadata: ChannelLastTimeMetadata = {
+          type: type,
+          lastTimetoken: lastVisited,
+        };
         unreadCountInputDataRef.current.channels.push(channelId);
-        unreadCountInputDataRef.current.timetokens.push(lastVisitedTimeToken);
+        unreadCountInputDataRef.current.timetokens.push(lastVisited);
         unreadCountInputDataRef.current.metadata[channelId] = metadata;
       }
     }
@@ -237,41 +240,46 @@ export const useGetThreads = () => {
       isClosedIssues = false,
       refresh = false,
     }: ThreadsPayload): Promise<ChannelDetails[]> => {
-      if (refresh) nextPageTokenRef.current[type] = undefined;
-      const isFilterApplied =
-        !isUndefined(filters) && hasAppliedFilters(filters);
-      const selectorFn =
-        type === ChannelCustomType.IssueThread && isClosedIssues
-          ? selectorMap['closedissues']
-          : selectorMap[type as keyof typeof selectorMap];
-      if (isFilterApplied) {
-        const data = await fetchFilteredThreads(type, filters);
+      try {
+        if (refresh) nextPageTokenRef.current[type] = undefined;
+        const isFilterApplied =
+          !isUndefined(filters) && hasAppliedFilters(filters);
+        const selectorFn =
+          type === ChannelCustomType.IssueThread && isClosedIssues
+            ? selectorMap['closedissues']
+            : selectorMap[type as keyof typeof selectorMap];
+        if (isFilterApplied) {
+          const data = await fetchFilteredThreads(type, filters);
 
-        if (type === ChannelCustomType.CustomerThread) {
-          return sortThreads(data as ChannelDetails[]);
+          if (type === ChannelCustomType.CustomerThread) {
+            return sortThreads(data as ChannelDetails[]);
+          }
+          const threadsData = selectorFn?.(store.getState()) ?? [];
+          const filteredIds = data
+            .map(({ id }) => id)
+            .filter((x) => !isUndefined(x));
+
+          const filteredThreads = threadsData.filter(({ id }) =>
+            filteredIds.includes(id)
+          );
+          const finalThreads = await fetchRemainingThreads(
+            type,
+            filteredIds,
+            filteredThreads
+          );
+          return sortThreads(finalThreads as ChannelDetails[]);
         }
-        const threadsData = selectorFn?.(store.getState()) ?? [];
-        const filteredIds = data
-          .map(({ id }) => id)
-          .filter((x) => !isUndefined(x));
-
-        const filteredThreads = threadsData.filter(({ id }) =>
-          filteredIds.includes(id)
-        );
-        const finalThreads = await fetchRemainingThreads(
-          type,
-          filteredIds,
-          filteredThreads
-        );
-        return sortThreads(finalThreads as ChannelDetails[]);
+        await fetchThreadsList({ type });
+        const updatedThreads =
+          (await waitForStoreUpdate(
+            () => selectorFn?.(store.getState()) ?? [],
+            (val) => val.length > 0
+          )) || [];
+        return sortThreads(updatedThreads);
+      } catch (error) {
+        console.log('fetchThreads error:', error);
+        return [];
       }
-      await fetchThreadsList({ type });
-      const updatedThreads =
-        (await waitForStoreUpdate(
-          () => selectorFn?.(store.getState()) ?? [],
-          (val) => val.length > 0
-        )) || [];
-      return sortThreads(updatedThreads);
     },
     [
       fetchFilteredThreads,
