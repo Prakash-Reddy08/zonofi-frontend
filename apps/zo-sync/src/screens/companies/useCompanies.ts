@@ -20,6 +20,7 @@ export const useCompanies = () => {
   const [isOnline, setIsOnline] = useState(navigator.onLine);
   const config = useAppSelector(getSettingsPreference);
   const [Refreshing, setRefreshing] = useState(false);
+  const [companyInfo, setCompanyInfo] = useState(false);
   const [showSyncConfirmation, setShowSyncConfirmation] = useState({
     open: false,
     type: 'order',
@@ -41,136 +42,7 @@ export const useCompanies = () => {
   }, []);
 
   useEffect(() => {
-    const initializeCompanies = async () => {
-      if (!config?.port) return;
-
-      setLoading(true);
-      const hostname = config?.ipAddress
-        ? `http://${config.ipAddress}:${config.port}`
-        : `http://localhost:${config?.port}`;
-
-      try {
-        const [companiesResponse, activeCompaniesResponse] = await Promise.all([
-          // @ts-ignore
-          window.electron.getCompanies({
-            hostname: hostname,
-            xmlReqData: tallyCompaniesRequestPayload,
-          }),
-          // @ts-ignore
-          window.electron.getActiveCompanies({
-            hostname: hostname,
-            xmlReqData: tallyActiveCompanyRequestPayload,
-          }),
-        ]);
-
-        console.log(
-          'Raw API Response for getCompanies:',
-          companiesResponse.data
-        );
-        console.log(
-          'Raw API Response for getActiveCompanies:',
-          activeCompaniesResponse
-        );
-
-        const parser = new DOMParser();
-        const companiesXml = parser.parseFromString(
-          companiesResponse.data,
-          'application/xml'
-        );
-        const activeCompaniesXml = parser.parseFromString(
-          activeCompaniesResponse,
-          'application/xml'
-        );
-
-        const companies = companiesXml.querySelectorAll('COLLECTION > COMPANY');
-        const activeCompanies = activeCompaniesXml.querySelectorAll(
-          'COLLECTION > COMPANY'
-        );
-
-        const fetchedCompanies = Array.from(companies).map(
-          (company, index) => ({
-            id: `${index + 1}`,
-            name:
-              company.querySelector('NAME')?.textContent || 'Unknown Company',
-            status: 'Disconnected',
-          })
-        );
-
-        const fetchedActiveCompanies = Array.from(activeCompanies).map(
-          (company, index) => ({
-            id: `${index + 1}`,
-            name:
-              company.querySelector('NAME')?.textContent || 'Unknown Company',
-            guid: company.querySelector('GUID')?.textContent || 'Unknown GUID',
-            status: 'Connected',
-          })
-        );
-
-        const activeCompanyGUID =
-          activeCompaniesXml.querySelector('COLLECTION > COMPANY > GUID')
-            ?.textContent || '';
-
-        console.log('Extracted Active Company GUID:', activeCompanyGUID);
-
-        const activeCompanyNames = fetchedActiveCompanies.map(
-          (company) => company.name
-        );
-
-        // @ts-ignore
-        const pref = await window.electron?.getPreferences();
-
-        // @ts-ignore
-        await window.electron?.setPreferences({
-          ...pref,
-          settings: {
-            ...pref?.settings,
-            isTallyConnected: true,
-          },
-        });
-
-        if (!pref?.settings?.companyGuid) {
-          console.log(
-            'Saving company GUID for the first time:',
-            activeCompanyGUID
-          );
-          // @ts-ignore
-          await window.electron?.setPreferences({
-            ...pref,
-            settings: {
-              ...pref?.settings,
-              companyGuid: activeCompanyGUID,
-            },
-          });
-        } else {
-          console.log('Company GUID already set. Skipping save.');
-        }
-
-        const updatedCompanies = fetchedCompanies.map((company) => ({
-          ...company,
-          status: activeCompanyNames.includes(company.name)
-            ? 'Connected'
-            : 'Disconnected',
-        }));
-
-        setCompaniesList(updatedCompanies);
-      } catch (error) {
-        // @ts-ignore
-        const pref = await window.electron?.getPreferences();
-        // @ts-ignore
-        await window.electron?.setPreferences({
-          ...pref,
-          settings: {
-            ...pref?.settings,
-            isTallyConnected: false,
-          },
-        });
-        console.error('Error fetching companies:', error);
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    initializeCompanies();
+    fetchCompaniesData();
   }, [config]);
 
   const fetchCompaniesData = async () => {
@@ -234,6 +106,20 @@ export const useCompanies = () => {
           (company) => company.name
         );
 
+        // @ts-ignore
+        const pref = await window.electron?.getPreferences();
+        const previousCompanyGuid = pref?.settings?.companyGuid || '';
+        const activeCompanyGUID =
+          activeCompaniesXml.querySelector('COLLECTION > COMPANY > GUID')
+            ?.textContent || '';
+
+        if (previousCompanyGuid && previousCompanyGuid !== activeCompanyGUID) {
+          console.log('Different company');
+          setCompanyInfo(true);
+        } else {
+          setCompanyInfo(false);
+        }
+
         const updatedCompanies = fetchedCompanies.map((company) => {
           if (activeCompanyNames.includes(company.name)) {
             return {
@@ -243,9 +129,6 @@ export const useCompanies = () => {
           }
           return company;
         });
-
-        // @ts-ignore
-        const pref = await window.electron?.getPreferences();
 
         // @ts-ignore
         await window.electron?.setPreferences({
@@ -276,18 +159,6 @@ export const useCompanies = () => {
     }
   };
 
-  const fetchData = () => {
-    setRefreshing(true);
-    listErpHistoryAPI({
-      workspaceId,
-      params: {
-        pageNo: 1,
-        pageSize: 40,
-        ...(erpSystemCode && { erpSystemCode }),
-      },
-    });
-  };
-
   return {
     fetchCompaniesData,
     loading,
@@ -296,5 +167,6 @@ export const useCompanies = () => {
     companiesList,
     showSyncConfirmation,
     setShowSyncConfirmation,
+    companyInfo,
   };
 };
