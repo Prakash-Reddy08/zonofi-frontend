@@ -82,14 +82,17 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
   const renderColseIcon = () => (
     <div className="create-campaign-header-coin-close-btn">
       <img
-        onClick={() => onClose()}
-        alt="right"
+        onClick={() => {
+          onCloseDrawer && onCloseDrawer()
+          onClose()
+        }}
+        alt="close"
         src={SHARED_SVGS.CloseIconNew}
         style={{
           cursor: 'pointer',
         }}
-        width={'24px'}
-        height={'24px'}
+        width={'20px'}
+        height={'20px'}
       />
     </div>
   );
@@ -146,7 +149,13 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
             <ScreenStepper
               steps={steps ?? []}
               activeStep={currentStep ?? ''}
-              setCurrentStep={setCurrentStep}
+              setCurrentStep={(val: string) => {
+                setCurrentStep && setCurrentStep(val)
+                if (val === 'Template') {
+                  setActionType &&
+                  setActionType(CampaignActionType.TEMPLATE_VIEW);
+                }
+              }}
             />
           </>
         ) : (

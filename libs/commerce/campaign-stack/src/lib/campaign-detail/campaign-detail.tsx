@@ -150,13 +150,12 @@ export const CampaignDetail = () => {
         ...(actionType === CampaignActionType.CAMPAIGN_EDIT
           ? {
               backgroundImage: `radial-gradient(510px at 20% 63%, #ddcafc, #ddd3f8, transparent 70%), radial-gradient(440px at 85% 88%, #c7ddf5, #d9e7f6, transparent 90%)`,
+              paddingTop: 0,
             }
           : {}),
       }}
     >
-      {actionType !== CampaignActionType.CAMPAIGN_EDIT &&
-      actionType !== CampaignActionType.CUSTOMER_EDIT &&
-      actionType !== CampaignActionType.PRODUCT_EDIT ? (
+      {!openCampaignDrawer ? (
         <>
           <CampaignDetailHeader
             campaginDetails={campaginDetails}

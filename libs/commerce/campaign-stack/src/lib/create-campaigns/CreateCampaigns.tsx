@@ -137,6 +137,15 @@ export const CreateCampaign: React.FC<CreateCampaignProps> = ({
     setOpenProductsDrawer,
     openProductUploadDrawer,
     setOpenProductUploadDrawer,
+    templateData,
+    selectedTemplate_,
+    setSelectedTemplate_,
+    templates,
+    isTemplatesLoading,
+    languagePopup,
+    setLanguagePopup,
+    selectedLanguage,
+    setSelectedLanguage,
   } = useCreateCampaign({
     onClose,
     actionType,
@@ -199,6 +208,15 @@ export const CreateCampaign: React.FC<CreateCampaignProps> = ({
               });
               setFileUploaded(false);
             }}
+            templateData={templateData}
+            selectedTemplate={selectedTemplate_}
+            setSelectedTemplate={setSelectedTemplate_}
+            templates={templates}
+            isTemplatesLoading={isTemplatesLoading}
+            languagePopup={languagePopup}
+            setLanguagePopup={setLanguagePopup}
+            selectedLanguage={selectedLanguage}
+            setSelectedLanguage={setSelectedLanguage}
           />
         ) : (
           <>
