@@ -154,3 +154,9 @@ export const getUserInviteId = createSelector(
   getWorkspaceState,
   (state) => state.userInviteId
 );
+
+export const getBuyerOrSeller = createSelector(getWorkspaceState, (state) => {
+  if (state.workspace.isBuyer && state.workspace.isSeller) return 'both';
+  if (state.workspace.isSeller) return 'seller';
+  return 'buyer';
+});

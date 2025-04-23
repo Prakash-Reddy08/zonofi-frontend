@@ -10,8 +10,8 @@ import {
   useAppSelector,
   useGetLoggedInUserType,
   getSelectedMessage,
-  getAllChannelsAndThreads,
   getUserPermissions,
+  getChannelById,
 } from '@zonofi/seller-rtk-store';
 import {
   getFormattedAmount,
@@ -770,7 +770,7 @@ export const useGetTemplateFromData = (
   const workspace = getWorkspace(store.getState());
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const { action, isLoading } = useAppSelector(getSelectedMessage) || {};
-  const channel = getAllChannelsAndThreads(store.getState())[channelId];
+  const channel = getChannelById(channelId)(store.getState());
   const userPermissions = useAppSelector(getUserPermissions);
   const { channelName, customerId } = channel || {};
 

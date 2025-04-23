@@ -340,6 +340,7 @@ export enum ListFilterKeys {
 
 export enum SectionFilterKeys {
   Status = 'Status',
+  Other = 'Other',
 }
 
 export enum TreeFilterKeys {
