@@ -395,7 +395,7 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
                   style={[
                     {
                       paddingHorizontal: 5,
-                      backgroundColor: hovered ? '#EBF6FD' : 'black',
+                      backgroundColor: hovered ? '#EBF6FD' : 'transparent',
                       borderColor: iconViewColor,
                     },
                   ]}
@@ -413,7 +413,7 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
                     width={20}
                     height={20}
                     colors={{ fill: hovered ? '#32A7E8' : 'black' }}
-                    style={{ width: iconSize, height: iconSize }}
+                    style={{ width: 28, height: 28 }}
                   />
                 </TouchableOpacity>
               )}

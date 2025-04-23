@@ -480,6 +480,8 @@ import NotificationThreadIcon from './svgs/notificationThreadIcon.svg';
 import NotificationZoeyIcon from './svgs/notificationZoeyIcon.svg';
 import NotificationWAppSyncedIcon from './svgs/notificationWAppSyncedIcon.svg';
 import NotificationTransactionIcon from './svgs/notificationTransactionIcon.svg';
+import TickDoneCheck from './svgs/tick-done-check.svg';
+import ArrowRightWhite from './svgs/arrow_right_white.svg';
 
 export const SHARED_LOTTIES = {
   FreeBadgeLottie,
@@ -561,6 +563,7 @@ export const SHARED_SVGS = {
   PublishIcon: PublishIcon,
   SampleProductIcon: SampleProductIcon,
   ShareIcon: ShareIcon,
+  ArrowRightWhite,
   CloneIcon: CloneIcon,
   ErrorIconRed: ErrorIconRed,
   Copy: Copy,
@@ -605,6 +608,7 @@ export const SHARED_SVGS = {
   DownloadBlue: DownloadBlue,
   DownloadWhite: DownloadWhite,
   UploadIconBlue: UploadIconBlue,
+  TickDoneCheck: TickDoneCheck,
   Pincode: Pincode,
   CityIcon: City,
   Truck: Truck,

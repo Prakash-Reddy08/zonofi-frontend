@@ -27,6 +27,7 @@ export const PaymentLoader: React.FC = () => {
     };
 
     pollApi();
+    //@ts-ignore
     intervalRef.current = setInterval(pollApi, 3000);
 
     return () => {
