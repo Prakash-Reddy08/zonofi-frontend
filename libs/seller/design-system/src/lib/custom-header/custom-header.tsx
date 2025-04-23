@@ -625,7 +625,7 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
                 }}
               >
                 <CustomSvg
-                  svg={Z_SVGS.DownloadHistory}
+                  svg={Z_SVGS.DownloadHistoryIcon}
                   colors={{ fill: hovered ? '#32A7E8' : '#000' }}
                   height={24}
                   width={24}

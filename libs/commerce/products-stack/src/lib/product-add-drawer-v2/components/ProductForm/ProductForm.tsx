@@ -418,6 +418,8 @@ export const ProductForm: React.FC<ProductFormProps> = ({
             left: 0,
             right: 0,
             padding: '1rem',
+            paddingLeft: '24px',
+            paddingRight: '24px',
             backgroundColor: 'white',
             borderTop: '1px solid #e5e7eb',
             display: 'flex',
@@ -467,8 +469,8 @@ export const ProductForm: React.FC<ProductFormProps> = ({
               isLoading
                 ? 'Adding...'
                 : isEdit
-                ? 'Update Product'
-                : 'Add Product'
+                  ? 'Update Product'
+                  : 'Add Product'
             }
             variant="primary"
             size="medium"
