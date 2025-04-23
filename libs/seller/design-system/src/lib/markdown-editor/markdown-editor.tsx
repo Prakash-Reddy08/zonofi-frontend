@@ -254,63 +254,42 @@ export const MarkdownEditor: React.FC<MarkdownEditorProps> = ({
   // Toolbar component - memoized to prevent unnecessary re-renders
   const CustomToolbar = React.memo(() => {
     return (
-      <div
-        style={{
-          display: 'flex',
-          justifyContent: 'space-between',
-          width: '100%',
-        }}
-      >
-        <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-          <div
-            className="formatting-buttons-container"
-            style={{ display: 'flex', alignItems: 'center', gap: '2px' }}
-          >
+      <div className="custom-toolbar">
+        <div className="custom-toolbar__left">
+          <div className="formatting-buttons-container">
             <div
-              className="formatting-buttons"
+              className={`formatting-buttons ${
+                isComponentDisabled ? 'disabled' : 'clickable'
+              }`}
               onClick={(e) => {
                 e.preventDefault();
                 e.stopPropagation();
                 applyFormatting('bold');
               }}
-              style={{
-                ...(isComponentDisabled
-                  ? { cursor: 'not-allowed', opacity: 0.6 }
-                  : { cursor: 'pointer' }),
-              }}
             >
               B
             </div>
             <div
-              className="formatting-buttons"
+              className={`formatting-buttons ${
+                isComponentDisabled ? 'disabled' : 'clickable'
+              }`}
               onClick={() => applyFormatting('italic')}
-              style={{
-                ...(isComponentDisabled
-                  ? { cursor: 'not-allowed', opacity: 0.6 }
-                  : { cursor: 'pointer' }),
-              }}
             >
               <i>I</i>
             </div>
             <div
-              className="formatting-buttons"
+              className={`formatting-buttons ${
+                isComponentDisabled ? 'disabled' : 'clickable'
+              }`}
               onClick={() => applyFormatting('strikethrough')}
-              style={{
-                ...(isComponentDisabled
-                  ? { cursor: 'not-allowed', opacity: 0.6 }
-                  : { cursor: 'pointer' }),
-              }}
             >
               <s>S</s>
             </div>
             <div
-              className="formatting-buttons formatting-buttons-Emoji"
+              className={`formatting-buttons formatting-buttons-Emoji ${
+                isComponentDisabled ? 'disabled' : 'clickable'
+              }`}
               onClick={handleEmojiButtonClick}
-              style={{
-                ...(isComponentDisabled
-                  ? { cursor: 'not-allowed', opacity: 0.6 }
-                  : { cursor: 'pointer' }),
-              }}
             >
               <Emoji unified="1f60a" size={20} />
             </div>
@@ -331,31 +310,13 @@ export const MarkdownEditor: React.FC<MarkdownEditorProps> = ({
               )}
             </div>
           </div>
-          <div
-            style={{
-              display: 'flex',
-              height: '24px',
-              alignItems: 'center',
-              justifyContent: 'center',
-              width: '1px',
-              backgroundColor: '#d9d9d9',
-            }}
-          />
+
+          <div className="toolbar-separator" />
+
           <button
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              padding: '6px 4px',
-              gap: '4px',
-              fontSize: '14px',
-              lineHeight: '20px',
-              color: '#32A7E8',
-              background: 'transparent',
-              cursor: isComponentDisabled ? 'not-allowed' : 'pointer',
-              opacity: isComponentDisabled ? 0.6 : 1,
-              border: 'none',
-            }}
+            className={`add-variable-btn ${
+              isComponentDisabled ? 'add-variable-btn--disabled' : ''
+            }`}
             onClick={handleVariableButtonClick}
             disabled={isComponentDisabled}
           >
@@ -364,6 +325,7 @@ export const MarkdownEditor: React.FC<MarkdownEditorProps> = ({
             <SHARED_SVGS.InfoIconButton width={20} height={20} />
           </button>
         </div>
+
         <div className="primary-font-regular key-container">
           Use <span className="primary-font-semibold key-box">/</span> or{' '}
           <span className="primary-font-semibold key-box">{'{'}</span> key to
