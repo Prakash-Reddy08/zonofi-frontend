@@ -69,11 +69,13 @@ $font-family: 'Segoe-UI';
   display: flex;
   flex-direction: column;
   justify-content: flex-start;
+
   .section-description {
     color: #8c8c8c;
     font-size: 0.875rem;
     margin: 0 0 1.5rem 0;
   }
+
   .form-section {
     h3 {
       font-size: 1rem;
@@ -86,7 +88,7 @@ $font-family: 'Segoe-UI';
     .section-description {
       color: #8c8c8c;
       font-size: 0.75rem;
-      margin: 0 0 1.5rem 0;
+      margin: 0 0 16px 0;
     }
   }
 
@@ -333,6 +335,7 @@ $font-family: 'Segoe-UI';
       border: none;
       color: white;
       margin-right: 24px;
+
       &:hover {
         background-color: darken($primary-color, 5%);
       }
@@ -400,3 +403,32 @@ $font-family: 'Segoe-UI';
 //     #262626 100%
 //   )!important;
 // }
+
+
+@media screen and (max-width: 1440px) {
+  .customer-form-header h2 {
+    font-size: 14px;
+  }
+
+  .customer-form .form-section h3 {
+    font-size: 14px;
+  }
+
+  .other-details-button-container h3 {
+    font-size: 14px;
+  }
+}
+
+@media screen and (min-width: 1441px) {
+  .customer-form-header h2 {
+    font-size: 16px;
+  }
+
+  .customer-form .form-section h3 {
+    font-size: 16px;
+  }
+
+  .other-details-button-container h3 {
+    font-size: 16px;
+  }
+}
