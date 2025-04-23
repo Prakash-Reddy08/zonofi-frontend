@@ -138,6 +138,8 @@ export const CreateCampaign: React.FC<CreateCampaignProps> = ({
     openProductUploadDrawer,
     setOpenProductUploadDrawer,
     templateData,
+    showTemplateSelectWarning, 
+    setShowTemplateSelectWarning,
     selectedTemplate_,
     setSelectedTemplate_,
     templates,
@@ -193,6 +195,7 @@ export const CreateCampaign: React.FC<CreateCampaignProps> = ({
               dispatch(updateSearchKey(''));
             }
           }}
+          setShowTemplateSelectWarning={setShowTemplateSelectWarning}
           onChange={onChange}
         />
         {actionType === CampaignActionType.TEMPLATE_VIEW ? (
@@ -217,6 +220,8 @@ export const CreateCampaign: React.FC<CreateCampaignProps> = ({
             setLanguagePopup={setLanguagePopup}
             selectedLanguage={selectedLanguage}
             setSelectedLanguage={setSelectedLanguage}
+            showTemplateSelectWarning={showTemplateSelectWarning}
+            setShowTemplateSelectWarning={setShowTemplateSelectWarning}
           />
         ) : (
           <>

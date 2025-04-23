@@ -38,6 +38,7 @@ interface CampaignHeaderProps {
   error: string;
   onCloseDrawer?: () => void;
   setCurrentStep?: React.Dispatch<React.SetStateAction<string>>;
+  setShowTemplateSelectWarning: React.Dispatch<React.SetStateAction<boolean>>;
 }
 export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
   steps,
@@ -58,6 +59,7 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
   error,
   onCloseDrawer,
   setCurrentStep,
+  setShowTemplateSelectWarning
 }) => {
   const {
     openAddProductDrawer,
@@ -101,8 +103,8 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
       <div
         style={{
           ...globalStyles.displayFlex,
-          ...globalStyles.flexRowAlCenter,
-          width: '100%',
+          ...globalStyles.flexRowAlCenterJcSpaceBetn,
+          width: '75%',
         }}
       >
         {actionType === CampaignActionType.CREATE_CAMPAIGN ||
@@ -235,7 +237,7 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
         </div>
       ) : (
         <>
-          {actionType === CampaignActionType.CREATE_CAMPAIGN ? (
+          {actionType === CampaignActionType.CREATE_CAMPAIGN || actionType === CampaignActionType.TEMPLATE_VIEW ? (
             <div
               style={{
                 ...globalStyles.displayFlex,
@@ -245,7 +247,9 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
               <DualButton
                 primary={{
                   text:
-                    currentStep === 'Details'
+                  currentStep === 'Template' 
+                      ? 'Next' 
+                      : currentStep === 'Details'
                       ? 'Next'
                       : currentStep === 'Products'
                       ? 'Next'
@@ -264,6 +268,8 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
                       onClickPublish(
                         _.isEmpty(campaignData.startDate) ? true : false
                       );
+                    } else if (currentStep === 'Template') {
+                      setShowTemplateSelectWarning(true)
                     } else {
                       onButtonClick();
                     }
