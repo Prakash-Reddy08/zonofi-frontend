@@ -7,24 +7,36 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { v4 as uuidv4 } from 'uuid';
 import React, { useCallback } from 'react';
-import { useParseFile, usePublishMessage } from '@zonofi/chats-common';
+import { useParseFile } from '@zonofi/chats-common';
+import { UploadFileToBotApi } from '../helpers';
+
+interface UseGetOrderProcessedProps {
+  onSuccess?: (value?: any) => void | undefined;
+  onError?: () => void;
+  fileSource: string;
+  contentType: string;
+}
 
 export const useGetOrderProcessed = ({
   onSuccess,
   onError,
   fileSource,
   contentType,
-}) => {
+}: UseGetOrderProcessedProps) => {
   const workspaceId = getWorkspaceId(store.getState());
   const user = getUserData(store.getState());
   const { inviteId } = user || {};
   const currentChannel = useAppSelector(getCurrentChannel);
-  const { id: channelId, customerId } = currentChannel || {};
+  const { id: channelId, customerId, sellerWorkspaceId } = currentChannel || {};
   const { onParseFile } = useParseFile(workspaceId);
-  const { publishBotMessage } = usePublishMessage();
+
+  const file = {
+    fileSource: String(fileSource),
+    contentType: String(contentType),
+  };
 
   const onParseFileSuccess = useCallback(
-    (parsedText: string) => {
+    async (parsedText: string) => {
       const activity = {
         type: 'create',
         intent: 'order',
@@ -35,17 +47,15 @@ export const useGetOrderProcessed = ({
         text: parsedText,
         sellerInviteId: inviteId,
       };
-      publishBotMessage(workspaceId, activity, onSuccess, onError);
+      await UploadFileToBotApi(
+        String(sellerWorkspaceId) || String(workspaceId),
+        file,
+        activity,
+        onSuccess,
+        onError
+      );
     },
-    [
-      channelId,
-      customerId,
-      onError,
-      onSuccess,
-      publishBotMessage,
-      inviteId,
-      workspaceId,
-    ]
+    [channelId, customerId, onError, onSuccess, inviteId]
   );
 
   React.useEffect(() => {
