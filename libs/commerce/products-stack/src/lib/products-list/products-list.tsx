@@ -1067,6 +1067,10 @@ export const ProductsList: React.FC<ProductsListProps> = ({
                             : '#000',
                         fontSize: 24,
                         cursor: 'pointer',
+                        display: 'flex',
+                        alignItems: 'center',
+                        borderRadius: '4px',
+                        justifyContent: 'center',
                         minWidth: '36px',
                         textAlign: 'center',
                         backgroundColor:
