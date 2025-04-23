@@ -5,20 +5,27 @@ import { colors, globalStyles } from '../styles';
 import { ACTUAL_HEIGHT, ACTUAL_WIDTH, Strings } from '../constants';
 import { SVGS } from '../assets';
 import { Text } from '../common';
-import { MediaReferenceType } from '../types';
 import { ActivityIndicator } from 'react-native-paper';
 import { getFileNameFromUrl } from '../helpers';
+import { MediaReferenceType } from '../types';
 
 interface MediaReferenceContentViewProps {
   sourceFileItem: OrderSourceFiles | undefined;
-  onOpenPress: () => void;
+  onDownloadPress: () => void;
+  onViewPress: () => void;
   isLoading?: boolean;
   isFileExists?: boolean;
 }
 
 export const MediaReferenceContentView: React.FC<
   MediaReferenceContentViewProps
-> = ({ sourceFileItem, onOpenPress, isLoading, isFileExists }) => {
+> = ({
+  sourceFileItem,
+  onDownloadPress,
+  onViewPress,
+  isLoading,
+  isFileExists,
+}) => {
   if (!sourceFileItem?.mediaType) return null;
 
   const { mediaType, url, parsedOutput } = sourceFileItem;
@@ -70,7 +77,8 @@ export const MediaReferenceContentView: React.FC<
               globalStyles.mT20,
               { backgroundColor: colors['lightTheme'].black },
             ]}
-            onPress={() => onOpenPress?.()}
+            onPress={isFileExists ? onViewPress : onDownloadPress}
+            disabled={isLoading}
           >
             {isLoading ? (
               <ActivityIndicator
