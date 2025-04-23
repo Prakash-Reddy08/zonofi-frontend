@@ -34,6 +34,8 @@ export const SidebarLeftPrincipalList: SidebarItem[] = [
       ...ALL_ROUTES.COMMUNICATION_BASE_ROUTE.path,
       ...ALL_ROUTES.THREAD_BASE_ROUTE.path,
       ...ALL_ROUTES.ORDER_UPLOAD.path,
+      ...ALL_ROUTES.PRODUCTS_UPLOAD.path,
+      ...ALL_ROUTES.CUSTOMERS_UPLOAD.path,
       ...ALL_ROUTES.ERP_ORDER_UPLOAD_BATCH_DETAILS.path,
     ],
     key: 'sales',
