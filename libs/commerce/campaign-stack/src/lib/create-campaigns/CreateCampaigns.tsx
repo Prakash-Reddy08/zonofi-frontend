@@ -243,6 +243,23 @@ export const CreateCampaign: React.FC<CreateCampaignProps> = ({
                 setOpenProductsDrawer={setOpenProductsDrawer}
                 openProductUploadDrawer={openProductUploadDrawer}
                 setOpenProductUploadDrawer={setOpenProductUploadDrawer}
+                addProductSuccess={() => {
+                  setRecentAddedProductIds &&
+                    setRecentAddedProductIds(campaignData?.productsIds ?? []);
+                  setIsDetailsUpdated && setIsDetailsUpdated(false);
+                  const actionToastContentData = actionToastContent({
+                    actionPerformed: 'updated',
+                    entity: 'products',
+                  });
+                  dispatch(
+                    updateActionToastData({
+                      visibility: true,
+                      title: actionToastContentData.title,
+                      description: actionToastContentData.description,
+                      type: MultiToastType.SUCCESS,
+                    })
+                  );
+                }}
                 addCustomerSuccess={() => {
                   setRecentAddedCustomerIds &&
                     setRecentAddedCustomerIds(campaignData?.customersIds ?? []);
