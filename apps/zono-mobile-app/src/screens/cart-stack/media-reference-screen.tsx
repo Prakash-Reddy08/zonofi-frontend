@@ -45,6 +45,9 @@ export const MediaReferenceScreen: React.FC<
   const [sourceFileState, setSourceFileState] = useState<
     OrderSourceFiles | undefined
   >();
+  const [downloadedFiles, setDownloadedFiles] = useState<Set<string>>(
+    new Set()
+  );
 
   useEffect(() => {
     if (!isEmpty(data)) {
@@ -68,41 +71,15 @@ export const MediaReferenceScreen: React.FC<
   const { downloadFile, isFileExists, isLoading } = useDownloadFile({
     downloadFormat: String(fileExtension),
     onClose: () => {},
-    onSuccess: async () => {
-      if (!sourceFileState?.url || !fileExtension) return;
-      try {
-        const fileName = getFileNameFromUrl(sourceFileState.url);
-        const filePath = `${ReactNativeBlobUtil.fs.dirs.DownloadDir}/${fileName}.${fileExtension}`;
-        const mimeType = MIMEMAP[fileExtension.toLowerCase()];
-
-        setTimeout(async () => {
-          if (isFileExists) {
-            await ReactNativeBlobUtil.android.actionViewIntent(
-              filePath,
-              mimeType
-            );
-          }
-        }, 500);
-      } catch (error) {
-        const errorMessage =
-          error instanceof Error ? error.message : String(error);
-        dispatch(
-          showToast({
-            message:
-              errorMessage ===
-              `No app installed for ${MIMEMAP[fileExtension.toLowerCase()]}`
-                ? Strings.NO_APP_AVAILABLE
-                : Strings.FILE_DOWNLOAD_FAIL,
-            type: ErrorVariants.DANGER,
-            canDisplay: true,
-            responseStatus: 'Error',
-          })
-        );
-      }
+    onSuccess: () => {
+      setDownloadedFiles((prev) =>
+        new Set(prev).add(String(sourceFileState?.url))
+      );
     },
+    skipFileCheck: true,
   });
 
-  const onOpenPress = () => {
+  const onDownloadPress = () => {
     const fileName = `order-source-${fileExtension}-${moment().format(
       'DD-YYYY-MM'
     )}`;
@@ -112,6 +89,47 @@ export const MediaReferenceScreen: React.FC<
       url: String(sourceFileState?.url),
       body: null,
     });
+  };
+
+  const onViewPress = async () => {
+    if (!sourceFileState?.url || !fileExtension) return;
+
+    try {
+      const fileName = getFileNameFromUrl(sourceFileState.url);
+      const filePath = `${ReactNativeBlobUtil.fs.dirs.DownloadDir}/${fileName}.${fileExtension}`;
+      const mimeType = MIMEMAP[fileExtension.toLowerCase()];
+
+      if (isFileExists) {
+        try {
+          await ReactNativeBlobUtil.android.actionViewIntent(
+            filePath,
+            mimeType
+          );
+        } catch (error) {
+          dispatch(
+            showToast({
+              message:
+                error instanceof Error &&
+                error.message.includes('No app installed')
+                  ? Strings.NO_APP_AVAILABLE
+                  : Strings.FILE_DOWNLOAD_FAIL,
+              type: ErrorVariants.DANGER,
+              canDisplay: true,
+              responseStatus: 'Error',
+            })
+          );
+        }
+      }
+    } catch (error) {
+      dispatch(
+        showToast({
+          message: Strings.FILE_DOWNLOAD_FAIL,
+          type: ErrorVariants.DANGER,
+          canDisplay: true,
+          responseStatus: 'Error',
+        })
+      );
+    }
   };
 
   return (
@@ -165,9 +183,14 @@ export const MediaReferenceScreen: React.FC<
       <View style={[globalStyles.flex1]}>
         <MediaReferenceContentView
           sourceFileItem={sourceFileState}
-          onOpenPress={onOpenPress}
+          onDownloadPress={onDownloadPress}
           isLoading={isLoading}
-          isFileExists={Boolean(isFileExists)}
+          onViewPress={onViewPress}
+          isFileExists={
+            sourceFileState?.url
+              ? downloadedFiles.has(sourceFileState.url)
+              : false
+          }
         />
       </View>
 

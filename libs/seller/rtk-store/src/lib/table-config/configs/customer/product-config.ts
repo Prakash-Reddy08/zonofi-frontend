@@ -20,7 +20,7 @@ export const customerProductConfig: Record<
     isVisible: false,
   },
   margin: { name: 'Margin', alignment: 'flex-end' },
-  priceWithMargin: { name: 'Price with Margin', alignment: 'flex-end' },
+  marginPrice: { name: 'Price with Margin', alignment: 'flex-start' },
   packSize: { name: 'Pack Size', alignment: 'flex-end' },
   scheme: { name: 'Scheme', isVisible: false },
   addToCart: {

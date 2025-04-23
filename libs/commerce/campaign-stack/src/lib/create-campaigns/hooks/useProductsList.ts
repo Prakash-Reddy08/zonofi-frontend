@@ -39,6 +39,7 @@ interface ProductListHookProps {
   setOpenProductsDrawer: React.Dispatch<React.SetStateAction<boolean>>;
   openProductsDrawer: boolean;
   openProductUploadDrawer: boolean;
+  addProductSuccess: () => void
 }
 
 export const useProductsList = (props: ProductListHookProps) => {
@@ -48,7 +49,8 @@ export const useProductsList = (props: ProductListHookProps) => {
     assignedProductIds,
     setOpenProductsDrawer,
     openProductsDrawer,
-    openProductUploadDrawer
+    openProductUploadDrawer,
+    addProductSuccess
   } = props;
   const [skuCode, setSkuCode] = useState('');
   const actionToastData = useAppSelector(getActionToastData);
@@ -93,7 +95,7 @@ export const useProductsList = (props: ProductListHookProps) => {
     if (createCampaignResponse.isSuccess) {
       getCampaignProduct();
       if (campaignId) {
-        // addProductSuccess();
+        addProductSuccess();
       }
     }
   }, [createCampaignResponse]);

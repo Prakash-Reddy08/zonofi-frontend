@@ -32,7 +32,9 @@ interface TemplatesProps {
   languagePopup: boolean;
   setLanguagePopup: React.Dispatch<React.SetStateAction<boolean>>;
   selectedLanguage: string;
-  setSelectedLanguage: React.Dispatch<React.SetStateAction<string>>
+  setSelectedLanguage: React.Dispatch<React.SetStateAction<string>>;
+  setShowTemplateSelectWarning?: React.Dispatch<React.SetStateAction<boolean>>;
+  showTemplateSelectWarning?: boolean;
 }
 
 export const Templates: React.FC<TemplatesProps> = ({
@@ -46,7 +48,9 @@ export const Templates: React.FC<TemplatesProps> = ({
   languagePopup,
   setLanguagePopup,
   selectedLanguage,
-  setSelectedLanguage
+  setSelectedLanguage,
+  showTemplateSelectWarning,
+  setShowTemplateSelectWarning,
 }) => {
   const { theme } = useContext(ThemeContext);
 
@@ -319,6 +323,8 @@ export const Templates: React.FC<TemplatesProps> = ({
         setLanguagePopup={setLanguagePopup}
         selectedLanguage={selectedLanguage}
         setSelectedLanguage={setSelectedLanguage}
+        showTemplateSelectWarning={showTemplateSelectWarning}
+        setShowTemplateSelectWarning={setShowTemplateSelectWarning}
       />
       {isTemplatesLoading ? (
        <div style={{ flex: 1, display: 'flex', backgroundColor: '#fff', width: '90%', minHeight: '77vh' }}>

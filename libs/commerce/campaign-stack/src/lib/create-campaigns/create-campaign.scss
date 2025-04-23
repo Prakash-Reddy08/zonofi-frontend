@@ -584,3 +584,24 @@
   padding-left: 10px;
   padding-right: 10px;
 }
+
+.campaign-warning-msg-toast {
+  height: 28px;
+  width: auto;
+  border-radius: 4px;
+  background-color: #DD360C;
+  display: flex;
+  align-items: center;
+  padding-left: 8px;
+  padding-right: 8px;
+  .campaign-warning-msg-icon {
+    margin-right: 8px;
+  }
+  .campaign-warning-close-icon {
+    margin-left: 8px;
+    border-width: 0px;
+    border-left-width: 1px;
+    border-left-color: #fff;
+    border-left-style: solid;
+  }
+}

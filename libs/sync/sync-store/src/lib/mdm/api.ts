@@ -146,7 +146,7 @@ export const erpApi = Api.injectEndpoints({
         return {
           url,
           method: 'POST',
-          body: { files: body },
+          body,
         };
       },
     }),

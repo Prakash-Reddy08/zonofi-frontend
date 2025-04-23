@@ -302,9 +302,10 @@ export const ProductsScreen: React.FC = () => {
           <div
             style={{
               flex: 1,
-              maxHeight: '91vh',
+              overflow: 'auto',
+              position: 'relative',
+              zIndex: -1,
               display: 'flex',
-              flexDirection: 'column',
             }}
             className="product-screen-list-view"
           >
@@ -313,10 +314,6 @@ export const ProductsScreen: React.FC = () => {
                 <TableSkeleton columnCount={5} />
               ) : productsData?.length > 0 &&
                 productsResponse?.data?.total > 0 ? (
-                //   <div
-                //   style={{ flex: 1, maxHeight: '91vh' }}
-                //   className="product-screen-list-view"
-                // >
                 <ProductsList
                   data={productsData ?? []}
                   onOpenDrawer={onOpenDrawer}
@@ -335,9 +332,7 @@ export const ProductsScreen: React.FC = () => {
                   enableProducts={enableProducts}
                   disableProducts={disableProducts}
                 />
-              ) : // </div>
-
-              filterEmpty ? (
+              ) : filterEmpty ? (
                 <EmptyView
                   minHeight={'85.5vh'}
                   image={SVGS.NoProducts}

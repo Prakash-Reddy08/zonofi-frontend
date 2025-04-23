@@ -1,4 +1,4 @@
-import _ from 'lodash';
+import { isArray } from 'lodash';
 import { Api } from '../api';
 import {
   CreateIssueThread,
@@ -8,15 +8,16 @@ import {
   CreateCustomerThreadResonse,
   CreateCustomerThreadRequest,
   CreateThread,
-  filterCustomerThreadResponse,
-  filterCustomerThreadRequest,
   IssueStatus,
-  GetThreadFiltersRequest,
-  GetThreadFiltersResponse,
-  ApplyThreadsFilterRequest,
-  ApplyThreadsFilterResponse,
+  ThreadFiltersRequest,
+  ThreadFilterResponse,
+  ThreadsListRequest,
+  ThreadsListResponse,
   AddMessageReactionResponse,
   AddMessageReactionRequest,
+  UpdateThreadLastVisitRequest,
+  ThreadLastVisitResponseData,
+  ThreadListChannel,
 } from './model';
 import {
   updateCurrentChannel,
@@ -47,7 +48,7 @@ export const threadApi = Api.injectEndpoints({
           .then((response) => {
             const { data } = response;
             let thread: Thread;
-            if (_.isArray(data)) {
+            if (isArray(data)) {
               thread = data[0];
             } else {
               thread = data;
@@ -139,20 +140,6 @@ export const threadApi = Api.injectEndpoints({
         };
       },
     }),
-    filterCustomerThread: builder.mutation<
-      filterCustomerThreadResponse[],
-      filterCustomerThreadRequest
-    >({
-      query(arg) {
-        const { sellerWorkspaceId, inviteId, ...body } = arg;
-        return {
-          url: `hub/communication-v2/api/threads/list/${inviteId}`,
-          method: 'POST',
-          params: { sellerWorkspaceId },
-          body: body,
-        };
-      },
-    }),
     createThread: builder.mutation<Thread, CreateThread>({
       query(arg) {
         return {
@@ -189,15 +176,16 @@ export const threadApi = Api.injectEndpoints({
       },
     }),
     getThreadFilters: builder.mutation<
-      GetThreadFiltersResponse,
-      GetThreadFiltersRequest
+      ThreadFilterResponse,
+      ThreadFiltersRequest
     >({
       query(arg) {
+        const { workspaceId, body, params } = arg;
         return {
-          url: `hub/communication-v2/api/threads/filters/${arg?.workspaceId}`,
+          url: `hub/communication-v2/api/threads/filters/${workspaceId}`,
           method: 'POST',
-          body: arg?.body,
-          params: arg?.params,
+          body: body,
+          params: params,
         };
       },
       async onQueryStarted(request, { dispatch, queryFulfilled }) {
@@ -230,17 +218,14 @@ export const threadApi = Api.injectEndpoints({
           });
       },
     }),
-
-    applyThreadsFilter: builder.mutation<
-      ApplyThreadsFilterResponse,
-      ApplyThreadsFilterRequest
-    >({
+    getThreadsList: builder.mutation<ThreadsListResponse, ThreadsListRequest>({
       query(arg) {
+        const { workspaceId, sellerWorkspaceId, body } = arg;
         return {
-          url: `hub/communication-v2/api/threads/list/${arg?.workspaceId}`,
+          url: `hub/communication-v2/api/threads/list/${workspaceId}`,
           method: 'POST',
-          body: arg?.body,
-          params: arg?.params,
+          body: body,
+          params: { sellerWorkspaceId },
         };
       },
       async onQueryStarted(request, { dispatch, queryFulfilled }) {
@@ -278,6 +263,15 @@ export const threadApi = Api.injectEndpoints({
               console.log('thread filter error', error);
             });
       },
+      transformResponse: (response: any) => {
+        if (isArray(response)) {
+          return {
+            channels: response as ThreadListChannel[],
+            statusFilter: {},
+          } as ThreadsListResponse;
+        }
+        return response as ThreadsListResponse;
+      },
     }),
     addMessageReaction: builder.mutation<
       AddMessageReactionResponse,
@@ -292,6 +286,20 @@ export const threadApi = Api.injectEndpoints({
         };
       },
     }),
+    updateThreadLastVisitTime: builder.mutation<
+      ThreadLastVisitResponseData[],
+      UpdateThreadLastVisitRequest
+    >({
+      query(arg) {
+        const { channels, sellerWorkspaceId } = arg;
+        return {
+          url: `hub/communication-v2/api/visit/set`,
+          method: 'POST',
+          params: { sellerWorkspaceId },
+          body: { channelIds: channels },
+        };
+      },
+    }),
   }),
 });
 
@@ -301,8 +309,8 @@ export const {
   useUpdateThreadStateMutation,
   useCreateCustomerThreadMutation,
   useCreateThreadMutation,
-  useFilterCustomerThreadMutation,
   useGetThreadFiltersMutation,
-  useApplyThreadsFilterMutation,
+  useGetThreadsListMutation,
   useAddMessageReactionMutation,
+  useUpdateThreadLastVisitTimeMutation,
 } = threadApi;

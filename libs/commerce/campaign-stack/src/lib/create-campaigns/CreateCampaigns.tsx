@@ -138,6 +138,8 @@ export const CreateCampaign: React.FC<CreateCampaignProps> = ({
     openProductUploadDrawer,
     setOpenProductUploadDrawer,
     templateData,
+    showTemplateSelectWarning, 
+    setShowTemplateSelectWarning,
     selectedTemplate_,
     setSelectedTemplate_,
     templates,
@@ -193,6 +195,7 @@ export const CreateCampaign: React.FC<CreateCampaignProps> = ({
               dispatch(updateSearchKey(''));
             }
           }}
+          setShowTemplateSelectWarning={setShowTemplateSelectWarning}
           onChange={onChange}
         />
         {actionType === CampaignActionType.TEMPLATE_VIEW ? (
@@ -217,6 +220,8 @@ export const CreateCampaign: React.FC<CreateCampaignProps> = ({
             setLanguagePopup={setLanguagePopup}
             selectedLanguage={selectedLanguage}
             setSelectedLanguage={setSelectedLanguage}
+            showTemplateSelectWarning={showTemplateSelectWarning}
+            setShowTemplateSelectWarning={setShowTemplateSelectWarning}
           />
         ) : (
           <>
@@ -243,6 +248,23 @@ export const CreateCampaign: React.FC<CreateCampaignProps> = ({
                 setOpenProductsDrawer={setOpenProductsDrawer}
                 openProductUploadDrawer={openProductUploadDrawer}
                 setOpenProductUploadDrawer={setOpenProductUploadDrawer}
+                addProductSuccess={() => {
+                  setRecentAddedProductIds &&
+                    setRecentAddedProductIds(campaignData?.productsIds ?? []);
+                  setIsDetailsUpdated && setIsDetailsUpdated(false);
+                  const actionToastContentData = actionToastContent({
+                    actionPerformed: 'updated',
+                    entity: 'products',
+                  });
+                  dispatch(
+                    updateActionToastData({
+                      visibility: true,
+                      title: actionToastContentData.title,
+                      description: actionToastContentData.description,
+                      type: MultiToastType.SUCCESS,
+                    })
+                  );
+                }}
                 addCustomerSuccess={() => {
                   setRecentAddedCustomerIds &&
                     setRecentAddedCustomerIds(campaignData?.customersIds ?? []);

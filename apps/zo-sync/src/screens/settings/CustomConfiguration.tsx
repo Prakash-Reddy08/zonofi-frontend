@@ -308,7 +308,11 @@ const CustomConfiguration: React.FC<Props> = ({
                 />
                 <label className="checkBoxSettings">Files</label>
               </div>
-              <div className="form-group folderPath custom">
+              <div
+                className={`form-group folderPath custom ${
+                  !config?.isInvoicedDocumentCustom ? 'disabled-field' : ''
+                }`}
+              >
                 <label htmlFor="invoicedFolderPath">Folder Path:</label>
                 <div className="inputButtonBlock">
                   <input
@@ -319,12 +323,16 @@ const CustomConfiguration: React.FC<Props> = ({
                     onChange={(e) =>
                       onChangeVal('invoicedFolderPath', e.target.value)
                     }
+                    disabled={!config?.isInvoicedDocumentCustom}
+                    className={
+                      !config?.isInvoicedDocumentCustom ? 'disabled-field' : ''
+                    }
                   />
                   <button
                     onClick={handleInvoicedFolderChangeCustom}
                     className="select-folder-btn blue"
-                    // disabled={isSyncing}
                     type="button"
+                    disabled={!config?.isInvoicedDocumentCustom}
                   >
                     <span>
                       {config?.invoicedFolderPath

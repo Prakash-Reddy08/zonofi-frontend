@@ -922,20 +922,31 @@ export const ProductsList: React.FC<ProductsListProps> = ({
         currentStock: product.stock ?? '-',
         cfaInventory: '-',
         marginPrice: product?.margin ? (
-          <View>
-            <Text style={styles.marginWrapper}>
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              width: '100%',
+              height: '100%',
+            }}
+          >
+            <span style={styles.marginWrapper}>
               {product?.PTR &&
                 getFormattedAmount((product?.PTR - product?.price) / 100)}
-            </Text>
+            </span>
             {!_.isNaN(disc) && (
-              <Text
-                style={[
-                  styles.notStrikedText,
-                  {
-                    // color: 'rgba(128,128,128,0.7)'
-                    color: theme.details.subheader,
-                  },
-                ]}
+              <span
+                style={{
+                  ...styles.notStrikedText,
+                  display: 'flex',
+                  justifyContent: 'center',
+                  alignItems: 'center',
+                  width: '100%',
+                  height: '100%',
+                  // color: 'rgba(128,128,128,0.7)'
+                  color: theme.details.subheader,
+                }}
               >
                 {Math.ceil(
                   parseFloat(
@@ -944,40 +955,19 @@ export const ProductsList: React.FC<ProductsListProps> = ({
                 ) /
                   100 +
                   '%'}
-              </Text>
+              </span>
             )}
-          </View>
+          </div>
         ) : (
-          '-'
-        ),
-        priceWithMargin: product?.margin ? (
-          <View>
-            <Text style={styles.marginWrapper}>
-              {product?.PTR &&
-                getFormattedAmount((product?.PTR - product?.price) / 100)}
-            </Text>
-            {!_.isNaN(disc) && (
-              <Text
-                style={[
-                  styles.notStrikedText,
-                  {
-                    // color: 'rgba(128,128,128,0.7)'
-                    color: theme.details.subheader,
-                  },
-                ]}
-              >
-                {Math.ceil(
-                  parseFloat(
-                    product?.margin?.slice(0, product?.margin?.length - 1)
-                  ) * 100
-                ) /
-                  100 +
-                  '%'}
-              </Text>
-            )}
+          <View
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+            }}
+          >
+            -
           </View>
-        ) : (
-          '-'
         ),
         // product?.margin ?
         //   Math.ceil(
@@ -1047,7 +1037,13 @@ export const ProductsList: React.FC<ProductsListProps> = ({
           </div>
         ),
         action: (
-          <View style={{ flexDirection: 'row', justifyContent: 'flex-end' }}>
+          <View
+            style={{
+              display: 'flex',
+              flexDirection: 'row',
+              justifyContent: 'flex-end',
+            }}
+          >
             <Popup
               open={
                 (productHover?.isHovered || productHover?.isPopupOpen) &&
@@ -1067,12 +1063,13 @@ export const ProductsList: React.FC<ProductsListProps> = ({
                             : '#000',
                         fontSize: 24,
                         cursor: 'pointer',
+                        display: 'flex',
+                        alignItems: 'center',
+                        borderRadius: '4px',
+                        justifyContent: 'center',
                         minWidth: '36px',
                         textAlign: 'center',
-                        backgroundColor:
-                          hovered || productHover?.isPopupOpen
-                            ? '#CEEAF9'
-                            : 'transparent',
+                        backgroundColor: hovered ? '#CEEAF9' : 'transparent',
                       }}
                       // onMouseEnter={() => {
                       //   setProductHover({
@@ -1428,6 +1425,9 @@ const styles = StyleSheet.create({
   },
   marginWrapper: {
     color: '#24118A',
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   paddingRow: {
     paddingLeft: 16,
