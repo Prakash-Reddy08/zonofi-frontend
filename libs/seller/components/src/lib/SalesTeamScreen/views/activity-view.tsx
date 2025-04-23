@@ -39,7 +39,8 @@ export const ActivityView = (props: ActivityViewProps) => {
     const ampm = hours >= 12 ? 'PM' : 'AM';
     hours = hours % 12 || 12;
 
-    return `${month}/${day}/${year} ${hours}:${minutes} ${ampm}`;
+    return `${day}/${month}/${year} ${hours}:${minutes} ${ampm}`;
+
 };
 
   return (
