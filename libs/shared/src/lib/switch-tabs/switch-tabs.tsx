@@ -1,4 +1,3 @@
-import { ThemeContext, colors, fontConfig } from '@zonofi/shared';
 import React, { useContext, useRef, useState } from 'react';
 import {
   TouchableOpacity,
@@ -16,6 +15,9 @@ import Popup from 'reactjs-popup';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import _ from 'lodash';
 import { textInputValidate } from '@zonofi/common';
+import { ThemeContext } from '../contexts/ThemeContext';
+import { colors } from '../colors/colors';
+import { fontConfig } from '../fonts/fonts';
 
 interface ListItem {
   id: string;

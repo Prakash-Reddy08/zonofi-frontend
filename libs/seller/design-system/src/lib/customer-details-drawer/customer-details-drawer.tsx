@@ -22,7 +22,6 @@ import { View, Text, Modal } from 'react-native';
 import CustomerCfaList from './customer-cfa-list';
 import CustomerDetails from '../customer-details/customer-details';
 import Icon from 'react-native-easy-icon';
-import { AvatarSizeVariants, ZoAvatar } from '@zonofi/zo-components';
 
 export interface CustomerDetailsDrawer {
   open: boolean;
