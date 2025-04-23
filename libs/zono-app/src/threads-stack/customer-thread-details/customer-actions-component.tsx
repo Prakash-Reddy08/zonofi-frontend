@@ -17,14 +17,19 @@ export const CustomerActionsComponent: React.FC = () => {
   const isDistributor = loggedInUser === 'distributor';
   const { channel, selectedPrincipalAccount } = useChannelDetails();
   const workspaceId = useAppSelector(getWorkspaceId);
-  const { sellerWorkspaceId: sId, customerId, companyName } = channel || {};
+  const {
+    sellerWorkspaceId: sId,
+    customerId,
+    companyName,
+    channelName,
+  } = channel || {};
   const onUpdateSelectedPrincipal = () => {
     dispatch(
       updateSelectedPrincipal({
         ...selectedPrincipalAccount,
         inviteId: customerId,
         principalWorkspaceId: sId || (!isDistributor && workspaceId),
-        spaceName: companyName,
+        spaceName: companyName || channelName,
       })
     );
   };
@@ -39,10 +44,10 @@ export const CustomerActionsComponent: React.FC = () => {
 
   const onSegmentsPress = () => {
     onUpdateSelectedPrincipal();
-    navigation.navigate(ZONOAPPROUTES.CUSTOMER_STACK,{
-      screen: ZONOAPPROUTES.SEGMENTS_SCREEN
+    navigation.navigate(ZONOAPPROUTES.CUSTOMER_STACK, {
+      screen: ZONOAPPROUTES.SEGMENTS_SCREEN,
     });
-  }
+  };
 
   const onOrderPress = () => {
     onUpdateSelectedPrincipal();
