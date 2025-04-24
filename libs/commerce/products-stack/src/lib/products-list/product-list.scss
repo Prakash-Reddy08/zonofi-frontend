@@ -30,6 +30,9 @@
   border-top: 1px solid #d9d9d9 !important;
   border-bottom: 1px solid #d9d9d9 !important;
 }
+.fixActionColumn.product-data-table .generic-table.table thead tr th {
+  justify-content: flex-start !important;
+}
 .fixActionColumn.product-data-table .generic-table.table tr:hover {
   background-color: #ebf6fd;
 }

@@ -396,6 +396,11 @@ export const ProductsList: React.FC<ProductsListProps> = ({
     );
   };
 
+  console.log(
+    'camel Case conversion : ',
+    _.startCase('1212314 new test case lodash').replace(/ /g, '')
+  );
+
   const getProductTitle = (
     name: string,
     isActiveForOrder: boolean,
@@ -421,7 +426,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
         }}
         id="generic-table-cell-text"
       >
-        {_.camelCase(name)}
+        {name}
       </p>
       {!isActiveForOrder && loggedInUserType === 'cfa' && renderLock(id)}
     </View>
