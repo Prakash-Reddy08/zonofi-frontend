@@ -11,8 +11,12 @@ import React, { useContext, useEffect } from 'react';
 import _ from 'lodash';
 import { CategoryScreen } from '../../sales-settings-stack';
 import {
+  getSearchActive,
+  getSearchKey,
   ListInputItemOptions,
+  SiftScreenEnum,
   StringInputItemOptions,
+  useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import { CustomFooter, EmptyView, SVGS } from '@zonofi/commerce-design-system';
 import { View, Text } from 'react-native';
@@ -119,6 +123,8 @@ export const ProductsScreen: React.FC = () => {
     ),
   });
 
+  const searchActive = useAppSelector(getSearchActive);
+
   const renderSearchCard = (
     item: any,
     searchKey: string,
@@ -173,9 +179,9 @@ export const ProductsScreen: React.FC = () => {
                     paddingHorizontal: 12,
                   }
                 : {
-                    paddingLeft: 0,
+                    paddingLeft: searchActive ? 12 : 0,
                     paddingVertical: 8,
-                    paddingBottom: 0,
+                    paddingBottom: searchActive ? 12 : 0,
                     paddingRight: 12,
                   }),
               // paddingLeft: userType === 'distributor' ? 12 : 0,
@@ -232,6 +238,7 @@ export const ProductsScreen: React.FC = () => {
                 },
                 tabButtonStyle: {},
               }}
+              SiftScreenType={SiftScreenEnum.PRODUCTS_SCREEN}
               filter={{
                 stringInputItemOptions: [
                   StringInputItemOptions.skuCode,

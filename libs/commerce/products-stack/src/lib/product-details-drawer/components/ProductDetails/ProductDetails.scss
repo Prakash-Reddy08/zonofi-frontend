@@ -54,13 +54,16 @@
     flex-direction: column;
     flex: 1;
     overflow-y: scroll;
+    overflow-x: hidden;
+    scrollbar-width: none;
 
     .tab-content {
       display: flex;
       flex-direction: column;
       flex: 1;
+      scrollbar-width: none;
       overflow-y: scroll;
-      padding: 16px 10px 24px 16px;
+      padding: 16px 16px 24px 16px;
       background-color: #ecf0f4;
     }
   }
