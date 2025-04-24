@@ -3,6 +3,7 @@ import {
   AssignSegmentsOrRoutesModal,
   colors,
   CustomerStackNavProps,
+  globalStyles,
   ScreenWrapper,
   SegmentsTagGroup,
   Strings,
@@ -19,6 +20,8 @@ import {
   useLazySearchCustomerQuery,
 } from '@zonofi/seller-rtk-store';
 import BottomSheet, { BottomSheetModal } from '@gorhom/bottom-sheet';
+import { ActivityIndicator } from 'react-native-paper';
+import { StyleSheet, View } from 'react-native';
 
 export type TagGroup = {
   title: string;
@@ -30,6 +33,7 @@ export const SegmentsScreen: React.FC<
 > = ({ navigation, route }) => {
   const [backdrop, setBackdrop] = useState(false);
   const [title, setTitle] = useState<string>('');
+  const [loading, setLoading] = useState(false);
   const bottomSheetModalRef = React.useRef<BottomSheetModal>(null);
   const workspaceId = useAppSelector(getWorkspaceId);
   const channel = useAppSelector(getCurrentChannel);
@@ -55,6 +59,7 @@ export const SegmentsScreen: React.FC<
   };
 
   const fetchData = async () => {
+    setLoading(true);
     const response = await getCustomerDetails({
       workspaceId: workspaceId,
       inviteId: customerId?.toString(),
@@ -65,6 +70,7 @@ export const SegmentsScreen: React.FC<
     tagGroupsRef.current = convertToTagGroups(
       response.data as CustomerSearchResponse
     );
+    setLoading(false);
     forceUpdate();
   };
 
@@ -124,6 +130,25 @@ export const SegmentsScreen: React.FC<
         title={title}
         addedChannelData={tagGroupsRef.current}
       />
+      {loading && (
+        <View
+          style={[
+            {
+              ...StyleSheet.absoluteFillObject,
+              zIndex: 999, // ensure it sits on top
+            },
+            globalStyles.alCentJcCenter,
+          ]}
+          pointerEvents="auto" // ensures touches don’t pass through
+        >
+          <ActivityIndicator
+            color={colors['lightTheme'].brandiesBlue}
+            animating
+            size={'large'}
+            style={[globalStyles.flex1, globalStyles.alCentJcCenter]}
+          />
+        </View>
+      )}
     </ScreenWrapper>
   );
 };
