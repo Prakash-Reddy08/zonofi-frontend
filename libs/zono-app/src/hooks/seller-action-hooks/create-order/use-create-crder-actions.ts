@@ -23,7 +23,7 @@ const imagePickerConfig = {
   compressImageQuality: 0.6,
 };
 
-export const useCreateOrderActions = (onModalClose: () => void) => {
+export const useCreateOrderActions = (onModalClose?: () => void) => {
   const navigation = useNavigation();
   const channel = useAppSelector(getCurrentChannel);
   const workspaceId = useAppSelector(getWorkspaceId);
@@ -40,7 +40,7 @@ export const useCreateOrderActions = (onModalClose: () => void) => {
   };
 
   const onUploadPic = async (media: { path: string; mime: string }) => {
-    onModalClose();
+    onModalClose?.();
     //@ts-ignore
     navigation.navigate(ZONOAPPROUTES.SELLER_ACTION_STACK, {
       screen: ZONOAPPROUTES.ORDER_PROCESS_SCREEN,
@@ -52,7 +52,7 @@ export const useCreateOrderActions = (onModalClose: () => void) => {
   };
 
   const onUploadDoc = (file: { fileSource: string; contentType: string }) => {
-    onModalClose();
+    onModalClose?.();
     //@ts-ignore
     navigation.navigate(ZONOAPPROUTES.SELLER_ACTION_STACK, {
       screen: ZONOAPPROUTES.ORDER_PROCESS_SCREEN,
@@ -112,7 +112,7 @@ export const useCreateOrderActions = (onModalClose: () => void) => {
         })
       );
       dispatch(updateIsDistributorFlow(true));
-      onModalClose();
+      onModalClose?.();
       setTimeout(() => {
         //@ts-ignore
         navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {

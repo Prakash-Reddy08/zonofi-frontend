@@ -1,44 +1,32 @@
 import React from 'react';
-import { SVGS } from '../../assets';
-import { Strings } from '../../constants';
-import { TrackEventType } from '@zonofi/seller-rtk-store';
 import { View } from 'react-native';
-import { TouchableEvent, Text } from '../../common';
+import { Text, TouchableEvent } from '../../common';
 import { colors, globalStyles } from '../../styles';
+import { SVGS } from '../../assets';
+import { useCreateOrderActions } from '../../hooks';
 
-interface CustomerOrderActionsProps {}
+const getIconByType = (type: string, color: string) => {
+  switch (type) {
+    case 'photo':
+      return <SVGS.PhotoBlack fill={color} />;
+    case 'camera':
+      return <SVGS.CameraBlack fill={color} />;
+    case 'csv':
+      return <SVGS.CSVfile fill={color} />;
+    case 'catalogue':
+      return <SVGS.Catalogue fill={color} />;
+    default:
+      return null;
+  }
+};
 
-export const CustomerOrderActions: React.FC<CustomerOrderActionsProps> = () => {
-  const createOrderActions = [
-    {
-      icon: <SVGS.PhotoBlack fill={colors['lightTheme'].brandiesBlue} />,
-      text: Strings.CHOOSE_FROM_DEVICE,
-      onPress: () => {},
-      eventType: TrackEventType.SELECTS_CHOOSE_FROM_DEVICE,
-      showLoader: false,
-    },
-    {
-      icon: <SVGS.CameraBlack fill={colors['lightTheme'].brandiesBlue} />,
-      text: Strings.TAKE_PHOTO,
-      onPress: () => {},
-      eventType: TrackEventType.SELECTS_TAKE_PHOTO,
-      showLoader: false,
-    },
-    {
-      icon: <SVGS.CSVfile fill={colors['lightTheme'].brandiesBlue} />,
-      text: Strings.UPLOAD_FILE,
-      onPress: () => {},
-      eventType: TrackEventType.SELECTS_UPLOAD_CSV_FILE,
-      showLoader: false,
-    },
-    {
-      icon: <SVGS.Catalogue fill={colors['lightTheme'].brandiesBlue} />,
-      text: Strings.BROWSE_CATALOGUE,
-      onPress: () => {},
-      eventType: TrackEventType.SELECTS_CATALOGUE_AND_ORDER,
-      showLoader: false,
-    },
-  ];
+export const CustomerOrderActions: React.FC = () => {
+  const { createOrderActions: defaultActions } = useCreateOrderActions();
+
+  const createOrderActions = defaultActions.map((action) => ({
+    ...action,
+    icon: getIconByType(action.iconType, colors['lightTheme'].brandiesBlue),
+  }));
 
   return (
     <View style={[globalStyles.mH8, globalStyles.gap8]}>
