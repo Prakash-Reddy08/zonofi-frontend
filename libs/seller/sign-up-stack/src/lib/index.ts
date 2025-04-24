@@ -8,3 +8,5 @@ export * from './company-details-screen/companyDetailsScreen';
 export * from './your-industry/your-industry';
 export * from './business-category/businessCategory';
 export * from './plan-your-business/planYourBusiness';
+export * from './loading-screen/loading-screen';
+export * from './error-screen/error-screen';

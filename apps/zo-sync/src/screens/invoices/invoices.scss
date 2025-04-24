@@ -126,7 +126,7 @@
           color: #8c8c8c;
           font-size: 14px;
           line-height: 20px;
-          width: 540px;
+          width: 260px;
           background: #fff;
           position: relative;
           cursor: pointer;
@@ -145,6 +145,12 @@
         width: 20px;
         height: 20px;
       }
+    }
+
+    .invoice-head-right-section {
+      display: flex;
+      align-items: center;
+      gap: 20px;
     }
 
     .invoice_list {

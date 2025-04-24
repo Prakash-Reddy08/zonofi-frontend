@@ -6,6 +6,7 @@ import {
   useAppSelector,
   CampaignActionType,
   CampaignTemplate,
+  SelectedTemplate,
 } from '@zonofi/seller-rtk-store';
 import { GetString } from '@zonofi/zo-components';
 import {
@@ -15,32 +16,46 @@ import {
   TableSkeleton,
   TexWithTruncate,
   ThemeContext,
+  ChartSkeleton,
 } from '@zonofi/shared';
 import _ from 'lodash';
 import { processProductText, processText } from './mobile-preview';
 import { ChatSVGS } from '@zonofi/chats-common';
+import { Skeleton } from '@mui/material';
 
 interface TemplatesProps {
   setSelectedTemplate_?: React.Dispatch<CampaignTemplate>;
   goBack?: () => void;
+  templateData: any;
+  selectedTemplate: SelectedTemplate;
+  setSelectedTemplate: React.Dispatch<React.SetStateAction<SelectedTemplate>>;
+  templates: SelectedTemplate[];
+  isTemplatesLoading: boolean;
+  languagePopup: boolean;
+  setLanguagePopup: React.Dispatch<React.SetStateAction<boolean>>;
+  selectedLanguage: string;
+  setSelectedLanguage: React.Dispatch<React.SetStateAction<string>>;
+  setShowTemplateSelectWarning?: React.Dispatch<React.SetStateAction<boolean>>;
+  showTemplateSelectWarning?: boolean;
 }
 
 export const Templates: React.FC<TemplatesProps> = ({
   setSelectedTemplate_,
   goBack,
+  templateData,
+  selectedTemplate,
+  setSelectedTemplate,
+  templates,
+  isTemplatesLoading,
+  languagePopup,
+  setLanguagePopup,
+  selectedLanguage,
+  setSelectedLanguage,
+  showTemplateSelectWarning,
+  setShowTemplateSelectWarning,
 }) => {
   const { theme } = useContext(ThemeContext);
-  const {
-    templateData,
-    selectedTemplate,
-    setSelectedTemplate,
-    templates,
-    isTemplatesLoading,
-    languagePopup,
-    setLanguagePopup,
-    selectedLanguage,
-    setSelectedLanguage,
-  } = useTemplates();
+
   const workspace = useAppSelector(getWorkspace);
 
   const renderTemplate = (template: CampaignTemplate) => {
@@ -310,33 +325,46 @@ export const Templates: React.FC<TemplatesProps> = ({
         setLanguagePopup={setLanguagePopup}
         selectedLanguage={selectedLanguage}
         setSelectedLanguage={setSelectedLanguage}
+        showTemplateSelectWarning={showTemplateSelectWarning}
+        setShowTemplateSelectWarning={setShowTemplateSelectWarning}
       />
       {isTemplatesLoading ? (
-       <div style={{ flex: 1, display: 'flex', backgroundColor: '#fff', width: '90%', minHeight: '77vh' }}>
-       <TableSkeleton columnCount={3} />
-     </div>
+        <div
+          style={{
+            flex: 1,
+            display: 'flex',
+            width: '90%',
+            minHeight: '77vh',
+          }}
+        >
+          <div
+            style={{
+              ...globalStyles.displayFlex,
+              justifyContent: 'space-around',
+              flexWrap: 'wrap',
+              width: '100%',
+            }}
+          >
+            {Array.from({ length: 8 })?.map((item, index) => (
+              <div style={{ height: 400, width: '22%' }}>
+                <Skeleton
+                  animation="wave"
+                  variant="text"
+                  sx={{
+                    flex: '1 1 0',
+                    height: '100%',
+                    marginTop: `-${18 * (index + 1)}px`,
+                    borderRadius: '8px',
+                  }}
+                />
+              </div>
+            ))}
+          </div>
+        </div>
       ) : (
-       
         <div className="campaign-template-list-container">
           <div className="campaign-template-list">
-            {templateData
-              ?.slice(0, columnLength)
-              ?.map((template) => renderTemplate(template))}
-          </div>
-          <div className="campaign-template-list">
-            {templateData
-              ?.slice(columnLength, columnLength + columnLength)
-              ?.map((template) => renderTemplate(template))}
-          </div>
-          <div className="campaign-template-list">
-            {templateData
-              ?.slice(columnLength + columnLength, columnLength + columnLength + columnLength)
-              ?.map((template) => renderTemplate(template))}
-          </div>
-          <div className="campaign-template-list">
-            {templateData
-              ?.slice( columnLength + columnLength + columnLength, templateData?.length)
-              ?.map((template) => renderTemplate(template))}
+            {templateData?.map((template: any) => renderTemplate(template))}
           </div>
         </div>
       )}

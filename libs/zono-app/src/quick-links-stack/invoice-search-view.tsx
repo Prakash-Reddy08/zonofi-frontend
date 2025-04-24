@@ -21,13 +21,11 @@ import moment from 'moment';
 
 interface InvoiceSearchViewProps {
   screen?: string;
-  requiredThirdSection?: React.ReactNode;
   searchRef?: Ref<BottomSheetModal>;
 }
 
 export const InvoiceSearchView: React.FC<InvoiceSearchViewProps> = ({
   screen = '',
-  requiredThirdSection,
   searchRef,
 }) => {
   const [fetchInvoice, fetchInvoiceResponse] = useLazyGetInvoiceListQuery();
@@ -90,13 +88,12 @@ export const InvoiceSearchView: React.FC<InvoiceSearchViewProps> = ({
             ? (item: Invoice) => dispatch(updateAllSelectedItem(item))
             : () => {}
         }
-        requiredThirdSection={requiredThirdSection}
         onInfoCardPress={
           screen === 'payment' ? () => {} : () => onInfoCardPress(item)
         }
       />
     ),
-    [screen, requiredThirdSection]
+    [screen]
   );
 
   return (

@@ -3,7 +3,7 @@ import './pricelist.scss';
 import { ZO_SVGS } from '../../assets/svg';
 import { ZO_SYNC_PNGS } from '../../assets/png';
 import { usePricelist } from '../pricelist/usepricelist';
-import Pagination from '../pagination/pagination';
+import Pagination from '../helper/pagination';
 import { ListErpUploadsStatus } from '@zonofi/sync-store';
 // import { PriceListAssignedCustomerList } from '@zonofi/sync-components';
 
@@ -37,9 +37,7 @@ export const PriceList: React.FC = () => {
     currentPage,
     totalPages,
     setCurrentPage,
-    setCustomersListDrawer,
     getStatusTag,
-    customersListDrawer,
   } = usePricelist();
 
   return (
@@ -98,36 +96,36 @@ export const PriceList: React.FC = () => {
           <div className="left">
             <p>{filteredLedgerRecords.length} PriceList Found</p>
           </div>
-          <div className="right">
-            <select
-              id="syncFrequency"
-              value={selectedId}
-              onClick={onDropdownClick}
-              onChange={handleDropdownChange}
-              style={{
-                backgroundImage: ZO_SVGS.ArrowDown,
-              }}
-            >
-              {loading ? (
-                <option value="Loading">Loading...</option>
-              ) : dropdownOptions.length > 0 ? (
-                dropdownOptions.map((option, index) => (
-                  <option key={index} value={option.id}>
-                    {`ID: ${option.id} | Created At: ${new Date(
-                      option.createdAt
-                    ).toLocaleString()}`}
-                  </option>
-                ))
-              ) : (
-                <option value="No options">No options available</option>
-              )}
-            </select>
+          <div className="ledger-head-right-section">
+            <div className="right">
+              <select
+                id="syncFrequency"
+                value={selectedId}
+                onClick={onDropdownClick}
+                onChange={handleDropdownChange}
+                style={{
+                  backgroundImage: ZO_SVGS.ArrowDown,
+                }}
+              >
+                {loading ? (
+                  <option value="Loading">Loading...</option>
+                ) : dropdownOptions.length > 0 ? (
+                  dropdownOptions.map((option, index) => (
+                    <option key={index} value={option.id}>
+                      {`${option.fileName}`}
+                    </option>
+                  ))
+                ) : (
+                  <option value="No options">No options available</option>
+                )}
+              </select>
+            </div>
+            <Pagination
+              currentPage={currentPage}
+              totalPages={totalPages}
+              onPageChange={(page) => setCurrentPage(page)}
+            />
           </div>
-          <Pagination
-            currentPage={currentPage}
-            totalPages={totalPages}
-            onPageChange={(page) => setCurrentPage(page)}
-          />
         </div>
 
         <div className="ledger_list">

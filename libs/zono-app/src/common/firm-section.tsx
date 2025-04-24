@@ -172,7 +172,7 @@ export const FirmSection: React.FC<FirmSectionProps> = ({
                       }
                       prefix={option?.prefix || undefined}
                       value={option?.value === 'N.A.' ? '' : option?.value}
-                      label={` ${option?.label} `}
+                      label={`${option?.label}`}
                       onChangeText={(text) => {
                         setFieldState((prev: any) => ({
                           ...prev,

@@ -167,7 +167,7 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
     const message =
       campaignData?.headerDetails?.campaignHeaderFormat === 'IMAGE' ||
       campaignData?.productView === 'LIST'
-        ? 'Click here to upload image'
+        ? 'Upload file here or Browse'
         : campaignData?.headerDetails?.campaignHeaderFormat === 'DOCUMENT'
         ? 'Click here to upload file'
         : 'Click here to upload video';
@@ -254,7 +254,7 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
       </>
     ) : (
       <div
-        className="image-modal-upload-container"
+        className="image-modal-upload-container-commerce"
         onClick={() => {
           openFileSelector();
         }}
@@ -262,13 +262,18 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
         <div
           style={{
             display: 'flex',
-            flexDirection: 'column',
+            flexDirection: 'row',
+            gap: 8,
             alignItems: 'center',
-            marginBottom: '10px',
           }}
         >
-          {icon}
-          <GetString text={message} style={globalStyles.mT10} />
+          <img
+            src={SHARED_SVGS?.FileUpload}
+            alt="fileUpload"
+            width={24}
+            height={24}
+          />
+          <GetString text={message} />
         </div>
       </div>
     );
@@ -323,11 +328,15 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
             onFocus={() => {}}
             onBlur={() => {}}
             customZoInputContinaerTitle={{
-              paddingBottom: 8,
+              paddingBottom: 2,
+              marginBottom: 2,
               fontWeight: 500,
               lineHeight: '20px',
               fontFamily: 'Segoe-UI-SemiBold',
             }}
+            extraDescription={
+              <div className="campaign-form-card-title">Name your campaign</div>
+            }
           />
         </div>
 
@@ -335,11 +344,26 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
           (campaignData.productView === 'CUSTOM' &&
             campaignData.headerDetails?.campaignHeaderFormat === 'IMAGE')) && (
           <div className="campaign-form-card">
-            <GetString text="header" fontStyle="semibold" />
-            <GetString
-              text="Upload relevant campaign image*"
-              fontStyle="regular"
-            />
+            <div>
+              <GetString text="Header" fontStyle="semibold" />
+              <GetString
+                text="Add a title or choose which type of media you’ll use for this header"
+                fontStyle="regular"
+                style={{ color: '#8C8C8C' }}
+              />
+            </div>
+            <div style={{ display: 'flex', gap: 1 }}>
+              <Radio
+                checked={true}
+                size="small"
+                value={'Image'}
+                style={{
+                  padding: '0px',
+                  color: '#32A7E8',
+                }}
+              />
+              <GetString text="Image" fontStyle="semibold" />
+            </div>
             {renderUploadButton()}
             <GetString
               text="Accepted file formats: PNG and JPEG. Maximum file size: 5MB. Minimum image dimensions: 1280px * 720px"
@@ -395,8 +419,9 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
               style={{ marginBottom: -4 }}
             />
             <GetString
-              text="Select the values required for the message"
-              fontSize="12px"
+              text="Use the dropdown to select a variable or choose “Custom Message” to enter your own. Please ensure the sentence is correct in the template, as any mistakes may change the meaning and convey the message incorrectly."
+              fontSize="14px"
+              style={{ color: '#8c8c8c' }}
             />
             {campaignData?.messages?.map((item, index) => {
               return (
@@ -443,7 +468,6 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
             </div>
           </div>
 
-          {campaignData?.productView === 'LIST' && (
             <div
               className="campaign-form-radio-btn"
               style={
@@ -476,7 +500,7 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
                 />
               </div>
             </div>
-          )}
+
         </div>
 
         {actionType === CampaignActionType.CAMPAIGN_EDIT && (

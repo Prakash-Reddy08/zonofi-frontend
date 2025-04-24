@@ -32,7 +32,7 @@ export const DrawerTab: React.FC<DrawerTabProps> = ({
         // backgroundColor: colors.charlestonGreen.secondary,
         // backgroundColor: theme.drawer.tab,
         // borderRadius: 6,
-        borderBottomWidth: 2,
+        borderBottomWidth: 3,
         // borderBottomColor: focused
         //   ? theme.status.success
         //   : colors.transparent.color,
@@ -54,7 +54,9 @@ export const DrawerTab: React.FC<DrawerTabProps> = ({
       {icon}
       <Text
         style={{
-          fontFamily: theme.fontConfig.semiBold.fontFamily,
+          fontFamily: focused
+            ? theme.fontConfig.semiBold.fontFamily
+            : theme.fontConfig.regular.fontFamily,
           fontSize: 14,
           color: focused
             ? isPharmConnect

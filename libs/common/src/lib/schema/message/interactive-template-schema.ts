@@ -81,7 +81,7 @@ const rowSchema = z.object({
 
 const sectionSchema = z.object({
   rows: z.array(rowSchema),
-  title: z.string(),
+  title: z.string().optional(),
 });
 
 const listActionSchema = z.object({

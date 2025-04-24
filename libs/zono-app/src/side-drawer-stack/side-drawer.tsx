@@ -1,9 +1,10 @@
+import React from 'react';
+import { LayoutChangeEvent, View } from 'react-native';
 import {
   DrawerContentComponentProps,
   DrawerContentScrollView,
   DrawerItem,
 } from '@react-navigation/drawer';
-import { LayoutChangeEvent, View } from 'react-native';
 import { Text, Avatar } from '../common';
 import {
   dispatch,
@@ -13,7 +14,6 @@ import {
   store,
   useAppSelector,
   useGetLoggedInUserType,
-  useLazyGetDocumentsQuery,
   useLogoutMutation,
 } from '@zonofi/seller-rtk-store';
 import {
@@ -26,7 +26,6 @@ import { colors, globalStyles } from '../styles';
 import { SVGS } from '../assets';
 import { getFormattedName } from '../helpers';
 import { ScrollView } from 'react-native-gesture-handler';
-import React from 'react';
 import { Divider } from 'react-native-paper';
 import { TouchableOpacity } from 'react-native';
 import { useGetHeaderText } from '../hooks';
@@ -44,7 +43,6 @@ export const SideDrawer: React.FC<DrawerContentComponentProps> = (props) => {
   } = useAppSelector(getUserData);
 
   const workspace = getWorkspace(store.getState());
-  const [fetchProfilePic, profilePicRes] = useLazyGetDocumentsQuery();
   const [height, setHeight] = React.useState(50);
   const loggedInUserType = useGetLoggedInUserType();
   const { subHeaderText } = useGetHeaderText();
@@ -128,16 +126,6 @@ export const SideDrawer: React.FC<DrawerContentComponentProps> = (props) => {
     },
   ];
 
-  React.useEffect(() => {
-    fetchProfilePic({
-      workspaceId: workspace.id,
-      sequenceNo: '1',
-      subType: 'passport_photo',
-      entityId: workspace.id,
-      documentType: 'customer',
-    });
-  }, []);
-
   return (
     <DrawerContentScrollView
       scrollEnabled={false}
@@ -148,7 +136,7 @@ export const SideDrawer: React.FC<DrawerContentComponentProps> = (props) => {
       <View style={[globalStyles.gap8]} onLayout={onLayoutChange}>
         <Avatar
           title={firstName}
-          profileUrl={profilePicRes?.data?.[0]?.url}
+          profileUrl={workspace?.profilePic}
           size={56}
         />
         <View style={[globalStyles.gap6, globalStyles.mL16]}>

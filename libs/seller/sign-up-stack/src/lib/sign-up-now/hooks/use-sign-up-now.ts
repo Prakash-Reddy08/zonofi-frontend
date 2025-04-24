@@ -2,10 +2,11 @@ import {
   getEmailOtp,
   getOtp,
   useAppSelector,
+  useResendOTPMutation,
   useSendOTPMutation,
   useVerifyOTPMutation,
 } from '@zonofi/seller-rtk-store';
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 
 export const useSignUpNow = ({
   setIsOtpVerified,
@@ -23,12 +24,25 @@ export const useSignUpNow = ({
 
   const [sendOtpAPI, sendOtpAPIResponse] = useSendOTPMutation();
   const [verifyOtpAPI, verifyOtpAPIResponse] = useVerifyOTPMutation();
+  const [resendOtp, resendOTPResponse] = useResendOTPMutation();
 
+  const [timer, setTimer] = useState<number>(120);
+  const [showResendOtpButton, setShowResendOtpButton] =
+    useState<boolean>(false);
+  const [resendEnabled, setResendEnabled] = useState<boolean>(false);
+  const [errorMessage, setErrorMessage] = useState<string>('');
   const isEmail = useMemo(() => {
     return isNaN(Number(loginVal?.[0]));
   }, [loginVal]);
 
-  const onGenerateOtp = () => {
+  const formatTime = (seconds: number) => {
+    const minutes = Math.floor(seconds / 60);
+    const remainingSeconds = seconds % 60;
+    return `${String(minutes).padStart(2, '0')}:${String(
+      remainingSeconds
+    ).padStart(2, '0')}`;
+  };
+  const onGenerateOtp = useCallback(() => {
     let payload = {};
     if (isEmail) {
       payload = { authChannel: 'email', mobile: loginVal };
@@ -36,9 +50,9 @@ export const useSignUpNow = ({
       payload = { authChannel: 'mobile', mobile: `091${loginVal}` };
     }
     sendOtpAPI({ ...payload });
-  };
+  }, [isEmail, loginVal]);
 
-  const onVerifyOtp = () => {
+  const onVerifyOtp = useCallback(() => {
     if (isEmail) {
       verifyOtpAPI({
         authChannel: 'email',
@@ -54,17 +68,33 @@ export const useSignUpNow = ({
         mfaStatus: false,
       });
     }
+  }, [isEmail, loginVal, otpToLogin]);
+  const resendOTPInput = () => {
+    !isEmail
+      ? resendOtp({ authChannel: 'mobile', mobile: `091${loginVal}` })
+      : resendOtp({ authChannel: 'email', email: loginVal });
+    setOtpToLogin('');
+    setErrorMessage('');
   };
-
   useEffect(() => {
-    if (sendOtpAPIResponse) {
+    if (sendOtpAPIResponse.isSuccess) {
       if (isEmail) {
-        if (sendOtpAPIResponse?.data?.email?.sendOtp) {
+        if (sendOtpAPIResponse?.data?.email?.resendAttemptsLeft > 0) {
           setShowOtpInput(true);
+          setTimer(120);
+          setShowResendOtpButton(true);
+          setResendEnabled(false);
+        } else if (sendOtpAPIResponse?.data?.email?.message) {
+          setErrorMessage(sendOtpAPIResponse?.data?.email?.message);
         }
       } else {
-        if (sendOtpAPIResponse?.data?.mobile?.sendOtp) {
+        if (sendOtpAPIResponse?.data?.mobile?.resendAttemptsLeft > 0) {
           setShowOtpInput(true);
+          setTimer(120);
+          setShowResendOtpButton(true);
+          setResendEnabled(false);
+        } else if (sendOtpAPIResponse?.data?.mobile?.message) {
+          setErrorMessage(sendOtpAPIResponse?.data?.mobile?.message);
         }
       }
     }
@@ -85,7 +115,78 @@ export const useSignUpNow = ({
       setOtpToLogin(otpFromStore);
     }
   }, [otpFromStore, emailOtpFromStore]);
+  useEffect(() => {
+    if (showOtpInput) {
+      setErrorMessage('');
+    }
+  }, [showOtpInput]);
+  useEffect(() => {
+    let interval: NodeJS.Timeout | null = null;
+    if (timer > 0 && !resendEnabled) {
+      //@ts-ignore
+      interval = setInterval(() => {
+        setTimer((prev) => prev - 1);
+      }, 1000);
+    } else if (timer === 0) {
+      setResendEnabled(true);
+      setOtpToLogin('');
+      if (interval) {
+        clearInterval(interval);
+      }
+    }
+    return () => {
+      if (interval) clearInterval(interval);
+    };
+  }, [timer, resendEnabled]);
+  useEffect(() => {
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Enter') {
+        if (showOtpInput) {
+          onVerifyOtp();
+        } else {
+          onGenerateOtp();
+        }
+      }
+    };
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [onGenerateOtp, onVerifyOtp, showOtpInput]);
 
+  useEffect(() => {
+    if (resendOTPResponse.isSuccess && resendOTPResponse.data) {
+      if (resendOTPResponse?.data?.sendOtp) {
+        setOtpToLogin(resendOTPResponse?.data?.otp?.toString());
+      } else {
+        const resendAttemptsLeft = resendOTPResponse?.data?.resendAttemptsLeft;
+        const message = resendOTPResponse?.data?.message;
+        const timeLeft = resendOTPResponse?.data?.timeLeft;
+        const uom = resendOTPResponse?.data?.uom;
+        if (message) {
+          if (resendAttemptsLeft === 0 && timeLeft) {
+            setErrorMessage(message);
+            setOtpToLogin('');
+            setResendEnabled(false);
+            setTimer(timeLeft);
+            // setTimeLeft({ time: timeLeft, uom: uom });
+          }
+        }
+      }
+    } else if (resendOTPResponse.isError) {
+      console.log('resendOTPResponse: ', resendOTPResponse);
+      //@ts-ignore
+      if (resendOTPResponse?.error?.status === 404) {
+        !isEmail
+          ? sendOtpAPI({ authChannel: 'mobile', mobile: `091${loginVal}` })
+          : sendOtpAPI({ authChannel: 'email', email: loginVal });
+      } else {
+        //@ts-ignore
+        setErrorMessage(resendOTPResponse?.error?.data?.message);
+      }
+    }
+    // handleOTPResponse(resendOTPResponse);
+  }, [resendOTPResponse]);
   return {
     loginVal,
     setLoginVal,
@@ -98,5 +199,11 @@ export const useSignUpNow = ({
     setShowOtpInput,
     onVerifyOtp,
     verifyOtpAPIResponse,
+    timer,
+    formatTime,
+    showResendOtpButton,
+    resendEnabled,
+    errorMessage,
+    resendOTPInput,
   };
 };

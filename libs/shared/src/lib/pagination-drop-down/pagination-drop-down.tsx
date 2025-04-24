@@ -14,6 +14,7 @@ import { DropDownOptions } from '../types';
 import { CheckListItem } from '../check-list-item/check-list-item';
 import { ThemeContext } from '../contexts/ThemeContext';
 import { colors } from '../colors/colors';
+import { SHARED_SVGS } from '../assets';
 
 /* eslint-disable-next-line */
 export interface PaginationDropDownProps {
@@ -21,6 +22,7 @@ export interface PaginationDropDownProps {
   optionList: DropDownOptions[];
   initialValue?: DropDownOptions[];
   totalRecords: number;
+  background?: string | 'black';
 }
 
 export const PaginationDropDown: React.FC<PaginationDropDownProps> = ({
@@ -28,6 +30,7 @@ export const PaginationDropDown: React.FC<PaginationDropDownProps> = ({
   optionList,
   initialValue,
   totalRecords,
+  background,
 }) => {
   const DropdownButton = useRef(undefined) as any;
   const [focus, setFocus] = useState(false);
@@ -84,7 +87,7 @@ export const PaginationDropDown: React.FC<PaginationDropDownProps> = ({
       style={[
         styles.list,
         {
-          backgroundColor: theme.dropDown.background,
+          backgroundColor: background ? background : theme.dropDown.background,
           top: dropdown.top,
           left: dropdown.left,
           width: dropdown.width,
@@ -136,14 +139,14 @@ export const PaginationDropDown: React.FC<PaginationDropDownProps> = ({
             backgroundColor: focus
               ? theme.enableEdit
                 ? 'rgb(33, 34, 43)'
-                : '#D0DFEC'
+                : '#EBF6FD'
               : '',
             borderColor: focus
               ? theme.enableEdit
                 ? 'rgb(33, 34, 43)'
                 : '#5281B040'
               : '',
-            borderWidth: focus ? 1 : 0,
+            borderWidth: focus ? 0 : 0,
             borderRadius: focus ? 4 : 0,
           },
         ]}
@@ -154,7 +157,7 @@ export const PaginationDropDown: React.FC<PaginationDropDownProps> = ({
             backgroundColor: focus
               ? theme.enableEdit
                 ? 'rgb(33, 34, 43)'
-                : '#D0DFEC'
+                : '#EBF6FD'
               : '',
           }}
         >
@@ -183,20 +186,32 @@ export const PaginationDropDown: React.FC<PaginationDropDownProps> = ({
           )}
         </View>
         {focus ? (
-          <Icon
-            type={'antdesign'}
-            name={'caretup'}
-            size={10}
-            color={colors.manatee.color}
-            onPress={toggleDropdown}
+          // <Icon
+          //   type={'antdesign'}
+          //   name={'caretup'}
+          //   size={10}
+          //   color={colors.manatee.color}
+          //   onPress={toggleDropdown}
+          // />
+          <img
+            src={SHARED_SVGS.ArrowUpNew}
+            width={18}
+            style={{ marginTop: '4px' }}
+            alt=""
           />
         ) : (
-          <Icon
-            type={'antdesign'}
-            name={'caretdown'}
-            size={10}
-            color={colors.manatee.color}
-            onPress={toggleDropdown}
+          // <Icon
+          //   type={'antdesign'}
+          //   name={'caretdown'}
+          //   size={10}
+          //   color={colors.manatee.color}
+          //   onPress={toggleDropdown}
+          // />
+          <img
+            src={SHARED_SVGS.ArrowDownDark}
+            width={18}
+            style={{ marginTop: '4px' }}
+            alt=""
           />
         )}
       </TouchableOpacity>
@@ -216,7 +231,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     paddingHorizontal: 8,
     paddingVertical: 5,
-    minWidth: 100,
+    minWidth: 108,
     justifyContent: 'space-between',
   },
   list: {

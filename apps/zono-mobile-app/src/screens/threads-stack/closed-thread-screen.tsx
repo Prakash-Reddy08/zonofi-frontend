@@ -14,6 +14,7 @@ import {
 import {
   useAppSelector,
   getClosedIssueThreads,
+  MobileSiftScreen,
 } from '@zonofi/seller-rtk-store';
 import { Divider } from 'react-native-paper';
 
@@ -41,12 +42,11 @@ export const ClosedThreadScreen: React.FC<
       />
       <Divider style={globalStyles.divider} />
       <ThreadsList
-        data={closedIssueThreads}
         type={ThreadsScreenTabs.Issues}
-        isLoading={false}
-        filtersApplied={false}
         onActiveCheckIn={() => {}}
         currentTab={ThreadsScreenTabs.Issues}
+        screen={MobileSiftScreen.ISSUE_THREADS}
+        isArchive={true}
       />
     </ScreenWrapper>
   );

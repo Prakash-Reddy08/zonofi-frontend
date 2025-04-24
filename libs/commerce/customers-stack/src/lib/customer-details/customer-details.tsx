@@ -51,6 +51,7 @@ export interface CustomerDetailsProps {
   setIsCustomerDetailsDrawerOpen?: React.Dispatch<
     React.SetStateAction<boolean>
   >;
+  setOpenDrawer?: React.Dispatch<React.SetStateAction<boolean>>;
 }
 
 export const CustomerDetails: React.FC<CustomerDetailsProps> = ({
@@ -60,6 +61,7 @@ export const CustomerDetails: React.FC<CustomerDetailsProps> = ({
   setTab,
   closeDrawer,
   setIsCustomerDetailsDrawerOpen,
+  setOpenDrawer,
 }) => {
   // Sample teams member data
   const [teams, setTeams] = useState([
@@ -190,12 +192,14 @@ export const CustomerDetails: React.FC<CustomerDetailsProps> = ({
   const handleAddSegment = () => {
     setSegmentDrawerType?.('assign');
     setIsCustomerDetailsDrawerOpen?.(false);
+    setOpenDrawer?.(false);
     setTab?.(1);
   };
 
   const handleAddRoutes = () => {
     setSegmentDrawerType?.('assign');
     setIsCustomerDetailsDrawerOpen?.(false);
+    setOpenDrawer?.(false);
     setTab?.(0);
   };
 
@@ -292,20 +296,18 @@ export const CustomerDetails: React.FC<CustomerDetailsProps> = ({
 
   const data = [
     {
-      heading: 'Customer Details',
+      heading: 'Basic Details',
       value: (
         <div>
           <div className="row" style={styles.row}>
             <DetailsItem
+              heading={'Company Name'}
+              value={customerDetails?.companyName}
+            />
+            <DetailsItem
               heading={'Customer Name'}
               value={customerDetails?.name}
             />
-            <div className="width" style={styles.width}>
-              <DetailsItem
-                heading={'Customer Code'}
-                value={customerDetails?.customerCode}
-              />
-            </div>
           </div>
           <div className="row" style={styles.row}>
             {/* <DetailsItem
@@ -430,46 +432,63 @@ export const CustomerDetails: React.FC<CustomerDetailsProps> = ({
           </div> */}
           <div className="row" style={styles.row}>
             <DetailsItem
-              heading={'Email Id'}
+              heading={'Email ID'}
               value={
                 <div
                   style={{ display: 'flex', alignItems: 'center', gap: '8px' }}
                 >
-                  <span>{customerDetails?.emailId}</span>
-                  <ZoTooltip
-                    title={copied ? 'Copied!' : 'Copy'}
-                    arrowDirection="top"
-                    theme="light"
-                  >
-                    <span
-                      style={{
-                        display: 'inline-flex',
-                        alignItems: 'center',
-                        cursor: 'pointer',
-                      }}
-                      onClick={() =>
-                        copyToClipboard(customerDetails?.emailId || '')
-                      }
+                  <span>{customerDetails?.emailId || '-'}</span>
+                  {customerDetails?.emailId && (
+                    <ZoTooltip
+                      title={copied ? 'Copied!' : 'Copy'}
+                      arrowDirection="top"
+                      theme="light"
                     >
-                      {copied ? (
-                        <>
-                          <CheckIcon
-                            style={{ color: '#589981', fontSize: '16px' }}
+                      <span
+                        style={{
+                          display: 'inline-flex',
+                          alignItems: 'center',
+                          cursor: 'pointer',
+                        }}
+                        onClick={() =>
+                          copyToClipboard(customerDetails?.emailId || '')
+                        }
+                      >
+                        {copied ? (
+                          <>
+                            <CheckIcon
+                              style={{ color: '#589981', fontSize: '16px' }}
+                            />
+                            <span
+                              style={{ color: '#589981', fontSize: '14px' }}
+                            >
+                              Copied!
+                            </span>
+                          </>
+                        ) : (
+                          <ContentCopyIcon
+                            style={{ color: '#888', fontSize: '16px' }}
                           />
-                          <span style={{ color: '#589981', fontSize: '14px' }}>
-                            Copied!
-                          </span>
-                        </>
-                      ) : (
-                        <ContentCopyIcon
-                          style={{ color: '#888', fontSize: '16px' }}
-                        />
-                      )}
-                    </span>
-                  </ZoTooltip>
+                        )}
+                      </span>
+                    </ZoTooltip>
+                  )}
                 </div>
               }
             />
+            <div className="width" style={styles.width}>
+              <DetailsItem
+                heading={'Customer Code'}
+                value={customerDetails?.customerCode}
+              />
+            </div>
+          </div>
+          <div className="row" style={styles.row}>
+            <DetailsItem
+              heading={'Language'}
+              value={customerDetails?.language || '-'}
+            />
+            <DetailsItem heading={'Source'} value={'-'} />
           </div>
         </div>
       ),
@@ -737,7 +756,7 @@ export const CustomerDetails: React.FC<CustomerDetailsProps> = ({
               <div
                 className="form-field"
                 style={{
-                  marginBottom: 20,
+                  marginBottom: 0,
                   fontFamily: "'Segoe-UI', sans-serif",
                 }}
               >

@@ -1,11 +1,14 @@
 import { getFormattedAmount } from '@zonofi/common';
 import {
+  dispatch,
   getActivePoOrderFiles,
+  updateDefaultOrderSourceFiles,
   useAppSelector,
   useLazyGetCartQuery,
 } from '@zonofi/seller-rtk-store';
 import { isEmpty } from 'lodash';
-import { useCallback, useMemo } from 'react';
+import { useCallback, useEffect, useMemo } from 'react';
+import { mapOrderSourceFilesWithMediaType } from '../helpers';
 
 export const useGetCartData = ({
   sellerWorkspaceId,
@@ -64,5 +67,23 @@ export const useGetCartData = ({
     [cartData]
   );
 
-  return { getCart, totalSkuCounts, totalOrderValue, schemeSavings };
+  const orderSourceFiles = useMemo(() => {
+    return cartData?.flatMap((data) =>
+      mapOrderSourceFilesWithMediaType(data?.orderSourceFiles)
+    );
+  }, [cartData]);
+
+  useEffect(() => {
+    if (orderSourceFiles?.length) {
+      dispatch(updateDefaultOrderSourceFiles(orderSourceFiles));
+    }
+  }, [orderSourceFiles]);
+
+  return {
+    getCart,
+    totalSkuCounts,
+    totalOrderValue,
+    schemeSavings,
+    orderSourceFiles,
+  };
 };

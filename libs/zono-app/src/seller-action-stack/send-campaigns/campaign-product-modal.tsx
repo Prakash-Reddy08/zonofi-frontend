@@ -146,7 +146,7 @@ export const CampaignProductModal = forwardRef(
           >
             {`${selectedProductsCount}/${
               Number(totalCount) > 9 ? totalCount : `0${totalCount}`
-            } ${Strings.PRODUCT_SELECTED}`}
+            } ${Strings.PRODUCTS_SELECTED}`}
           </Text>
 
           <FlatList

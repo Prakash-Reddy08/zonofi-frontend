@@ -20,7 +20,7 @@ import { Tooltip } from '@mui/material';
 interface ProductDetailsProps {
   onClose?: () => void;
   selectedId?: string;
-  setDrawerOpen?: React.Dispatch<React.SetStateAction<boolean>>
+  setDrawerOpen?: React.Dispatch<React.SetStateAction<boolean>>;
   onOpenEditDrawer?: () => void;
   open?: boolean;
   getForSpecificCustomer?: boolean;
@@ -160,22 +160,31 @@ const ProductDetails: React.FC<ProductDetailsProps> = ({
         <div className="product-details-header-right">
           <Tooltip title="Edit" arrow>
             <img
-              src={SHARED_SVGS.EditPencilIcon}
+              src={SHARED_SVGS.EditPencilBlack}
               alt=""
-              className="product-details-header-edit-icon"
+              className="product-details-header-right-edit-icon icon-button"
               onClick={() => {
-                setDrawerOpen && setDrawerOpen(false)
-                onOpenEditDrawer && onOpenEditDrawer()
+                setDrawerOpen && setDrawerOpen(false);
+                onOpenEditDrawer && onOpenEditDrawer();
               }}
             />
           </Tooltip>
           <Tooltip title="Close" arrow>
-            <img
+            {/* <img
               src={SHARED_SVGS.CloseIconNew}
               alt=""
               onClick={onClose}
               className="product-details-header-close-icon"
-            />
+            /> */}
+            <div
+              className="product-details-header-right-close-icon"
+              onClick={onClose}
+            >
+              <SHARED_SVGS.CloseGrey
+                onClick={onClose}
+                className="product-details-header-close-icon icon-button"
+              />
+            </div>
           </Tooltip>
         </div>
       </div>
@@ -188,7 +197,7 @@ const ProductDetails: React.FC<ProductDetailsProps> = ({
           }
         />
 
-        <div className="tab-content">
+        <div className="tab-content" style={{background: activeTab === 'details' ? '#ECF0F5' : '#fff'}}>
           {activeTab === 'details' && (
             <DetailsTab
               product={transformedProduct}

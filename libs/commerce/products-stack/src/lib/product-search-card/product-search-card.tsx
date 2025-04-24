@@ -51,6 +51,8 @@ export interface ProductSearchCardProps {
     updatedLineData: EditLineData
   ) => void;
   isActiveForOrder?: boolean;
+  productId?: number;
+  setSelectedProductId?: React.Dispatch<React.SetStateAction<number>>;
 }
 
 export const ProductSearchCard: React.FC<ProductSearchCardProps> = ({
@@ -73,6 +75,8 @@ export const ProductSearchCard: React.FC<ProductSearchCardProps> = ({
   orderData,
   setOrderData,
   isActiveForOrder,
+  productId,
+  setSelectedProductId,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -278,9 +282,10 @@ export const ProductSearchCard: React.FC<ProductSearchCardProps> = ({
                           icon={
                             <>
                               {getTag(
-                                collection?.promotionType === 'buy_x_get_y_free'
-                                  ? `Buy ${collection.minQtyASC} Qty, get ${collection.freeQtyASC} free`
-                                  : `Buy ${collection.minQtyASC} Qty, get ${collection.discount} % off`,
+                                collection?.name,
+                                // collection?.promotionType === 'buy_x_get_y_free'
+                                //   ? `Buy ${collection.minQtyASC} Qty, get ${collection.freeQtyASC} free`
+                                //   : `Buy ${collection.minQtyASC} Qty, get ${collection.discount} % off`,
                                 collection?.promotionType === 'buy_x_get_y_free'
                                   ? SVGS.Free
                                   : SVGS.offer
@@ -427,6 +432,7 @@ export const ProductSearchCard: React.FC<ProductSearchCardProps> = ({
             onPress={() => {
               selectedId && setSelectedId && setSelectedId(selectedId);
               setIsOpen && setIsOpen(true);
+              setSelectedProductId?.(productId ?? 0);
             }}
           >
             <View style={{ flexDirection: 'row', alignItems: 'center' }}>

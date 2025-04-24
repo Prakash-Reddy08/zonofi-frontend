@@ -4,7 +4,6 @@ import {
   ChannelTypeEnum,
   closeChatActionDrawer,
   dispatch,
-  getAllChannelsAndThreads,
   getChatActionDrawer,
   getCurrentChannel,
   getCurrentChannelId,
@@ -16,6 +15,7 @@ import {
   useLazyDeleteUpiIdQuery,
   Invoice,
   getSearchKey,
+  getChannelById,
 } from '@zonofi/seller-rtk-store';
 import { v4 as uuidv4 } from 'uuid';
 import { sum } from 'lodash';
@@ -115,9 +115,7 @@ export const useSendPaymentRequest = (props: SendPaymentRequestProps) => {
     msg: '',
   });
   const channelId = useAppSelector(getCurrentChannelId);
-  const currentChannelRes = getAllChannelsAndThreads(store.getState())[
-    channelId
-  ];
+  const currentChannelRes = getChannelById(channelId)(store.getState());
   const [deleteBankAccountReq, deleteBankAccountRes] =
     useLazyDeleteBankAccountQuery();
   const [deleteUpiIdReq, deleteUpiIdRes] = useLazyDeleteUpiIdQuery();

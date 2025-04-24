@@ -41,9 +41,11 @@ export const useSettings = () => {
     ipAddress: '',
     port: '9000',
     syncType: '',
-    frequency: '1',
+    frequency: process.env.NX_APP_ENV === 'PROD' ? '1' : '5',
     folderPath: '',
     salesFolderPath: '',
+    invoicedFolderPath: '',
+    invoicedFolderPathCustom: '',
     startDate: '',
     customerStartDate: '',
     productStartDate: '',
@@ -57,6 +59,8 @@ export const useSettings = () => {
     isCustomerMaster: false,
     isVoucherCustomerMaster: false,
     isSyncVoucher: false,
+    isInvoicedDocuments: false,
+    isInvoicedDocumentCustom: false,
     isSalesOrder: false,
     isSyncCustomer: false,
     isSyncProducts: false,
@@ -137,16 +141,22 @@ export const useSettings = () => {
           salesOrderDate: pref?.settings?.salesOrderDate,
           folderPath: pref?.settings?.folderPath,
           syncType: pref?.settings?.syncType,
-          frequency: pref?.settings?.frequency || '1',
+          frequency:
+            pref?.settings?.frequency ??
+            (process.env.NX_APP_ENV === 'PROD' ? '1' : '5'),
           batchSize: pref?.settings?.batchSize || '5000',
           isProductMaster: pref?.settings?.isProductMaster,
           isVoucherProductMaster: pref?.settings?.isVoucherProductMaster,
           isCustomerMaster: pref?.settings?.isCustomerMaster,
           isVoucherCustomerMaster: pref?.settings?.isVoucherCustomerMaster,
           isSyncVoucher: pref?.settings?.isSyncVoucher,
+          isInvoicedDocuments: pref?.settings?.isInvoicedDocuments,
+          isInvoicedDocumentCustom: pref?.settings?.isInvoicedDocumentCustom,
           isSalesOrder: pref?.settings?.isSalesOrder,
           latestAuditLogDate: pref?.settings?.latestAuditLogDate,
           salesFolderPath: pref?.settings?.salesFolderPath,
+          invoicedFolderPath: pref?.settings?.invoicedFolderPath,
+          invoicedFolderPathCustom: pref?.settings?.invoicedFolderPathCustom,
           isSyncCustomer: pref?.settings?.isSyncCustomer,
           isSyncProducts: pref?.settings?.isSyncProducts,
           isSyncPriceList: pref?.settings?.isSyncPriceList,
@@ -251,12 +261,16 @@ export const useSettings = () => {
             isVoucherProductMaster: config?.isVoucherProductMaster,
             isCustomerMaster: config?.isCustomerMaster,
             isVoucherCustomerMaster: config?.isVoucherCustomerMaster,
-            isSyncVoucher: config.isSyncVoucher,
-            isSalesOrder: config.isSalesOrder,
+            isSyncVoucher: config?.isSyncVoucher,
+            isInvoicedDocuments: config?.isInvoicedDocuments,
+            isInvoicedDocumentCustom: config?.isInvoicedDocumentCustom,
+            isSalesOrder: config?.isSalesOrder,
             latestAuditLogDate: isSalesDateUpdated
-              ? new Date(config.salesOrderDate).getTime()
+              ? new Date(config?.salesOrderDate).getTime()
               : config?.latestAuditLogDate,
             salesFolderPath: config?.salesFolderPath,
+            invoicedFolderPath: config?.invoicedFolderPath,
+            invoicedFolderPathCustom: config?.invoicedFolderPathCustom,
             isSyncCustomer: config?.isSyncCustomer,
             isSyncProducts: config?.isSyncProducts,
             isSyncPriceList: config?.isSyncPriceList,
@@ -312,6 +326,40 @@ export const useSettings = () => {
         console.log('Raw API Response2:', response);
         if (response?.success) {
           onChangeVal('salesFolderPath', response?.salesFolderPath);
+        } else {
+          console.log('Folder selection was canceled.');
+        }
+      })
+      .catch((error) => {
+        console.error('Error fetching companies:', error);
+      });
+  };
+
+  const handleInvoicedFolderChange = async () => {
+    //@ts-ignore
+    window.electron
+      .selectInvoicedFolder()
+      .then((response) => {
+        console.log('Raw API Response3:', response);
+        if (response?.success) {
+          onChangeVal('invoicedFolderPath', response?.invoicedFolderPath);
+        } else {
+          console.log('Folder selection was canceled.');
+        }
+      })
+      .catch((error) => {
+        console.error('Error fetching companies:', error);
+      });
+  };
+
+  const handleInvoicedFolderChangeCustom = async () => {
+    //@ts-ignore
+    window.electron
+      .selectInvoicedFolderCustom()
+      .then((response) => {
+        console.log('Raw API Response3:', response);
+        if (response?.success) {
+          onChangeVal('invoicedFolderPathCustom', response?.invoicedFolderPathCustom);
         } else {
           console.log('Folder selection was canceled.');
         }
@@ -418,17 +466,23 @@ export const useSettings = () => {
       voucherStartDate: getSettingsConfig?.voucherStartDate,
       salesOrderDate: getSettingsConfig?.salesOrderDate,
       syncType: getSettingsConfig?.syncType,
-      frequency: getSettingsConfig?.frequency || '1',
+      frequency:
+        getSettingsConfig?.frequency ??
+        (process.env.NX_APP_ENV === 'PROD' ? '1' : '5'),
       folderPath: getSettingsConfig?.folderPath,
       batchSize: getSettingsConfig?.batchSize?.toString() || '5000',
       isProductMaster: getSettingsConfig?.isProductMaster,
       isVoucherProductMaster: getSettingsConfig?.isVoucherProductMaster,
       isCustomerMaster: getSettingsConfig?.isCustomerMaster,
       isVoucherCustomerMaster: getSettingsConfig?.isVoucherCustomerMaster,
-      isSyncVoucher: getSettingsConfig.isSyncVoucher,
+      isSyncVoucher: getSettingsConfig?.isSyncVoucher,
+      isInvoicedDocuments: getSettingsConfig?.isInvoicedDocuments,
+      isInvoicedDocumentCustom: getSettingsConfig?.isInvoicedDocumentCustom,
       isSalesOrder: getSettingsConfig?.isSalesOrder,
       latestAuditLogDate: getSettingsConfig?.latestAuditLogDate,
       salesFolderPath: getSettingsConfig?.salesFolderPath,
+      invoicedFolderPath: getSettingsConfig?.invoicedFolderPath,
+      invoicedFolderPathCustom: getSettingsConfig?.invoicedFolderPathCustom,
       isSyncCustomer: getSettingsConfig?.isSyncCustomer,
       isSyncProducts: getSettingsConfig?.isSyncProducts,
       isSyncPriceList: getSettingsConfig?.isSyncPriceList,
@@ -577,6 +631,8 @@ export const useSettings = () => {
     onChangeVal,
     handleSelectFolder,
     handleSalesSelectFolder,
+    handleInvoicedFolderChange,
+    handleInvoicedFolderChangeCustom,
     handleCheckConfiguration,
     handleGoToWebApp,
     setConfig,

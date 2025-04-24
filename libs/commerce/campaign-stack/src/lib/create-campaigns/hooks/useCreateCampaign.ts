@@ -26,6 +26,7 @@ import { Strings, getDocumentAsync, getFileSize } from '@zonofi/shared';
 import { checkIsValidFile } from '@zonofi/common';
 import dayjs from 'dayjs';
 import moment from 'moment';
+import { useTemplates } from './useTemplates';
 
 const steps = ['Template', 'Details', 'Products', 'Customers', 'Preview'];
 interface CreateCampaignProps {
@@ -50,6 +51,7 @@ const campaignInitialState: CampaignDataProps = {
   customersIds: [],
   selectedCampaignId: '',
   draftCustomerIds: [],
+  draftProductIds: [],
   productsIds: [],
   assignedCustomerIds: [],
   assignedProductIds: [],
@@ -74,6 +76,7 @@ const campaignInitialState: CampaignDataProps = {
   startTime: '',
   endTime: '',
   totalCustomers: 0,
+  totalProducts: 0,
   productList: [],
   dateError: '',
   buttons: [],
@@ -112,6 +115,9 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
   const [base64Uri, setBase64Uri] = useState<string>('');
   const [openCustomerUploadDrawer, setOpenCustomerUploadDrawer] =
     useState(false);
+    const [openProductUploadDrawer, setOpenProductUploadDrawer] =
+    useState(false);
+  const [showTemplateSelectWarning, setShowTemplateSelectWarning] = useState(false)
   const [fileSize, setFileSize] = useState({ size: 0, unit: 'bytes' });
   const [fileData, setFileData] = useState<fileData>({
     uri: '',
@@ -126,11 +132,22 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
   const [selectedTemplate, setSelectedTemplate] = useState<CampaignTemplate>();
   const [openCustomersDrawer, setOpenCustomersDrawer] =
     useState<boolean>(false);
+  const [openProductsDrawer, setOpenProductsDrawer] = useState(false)     
   const [params] = useSearchParams();
   const campaignId = params?.get('id') || '';
-  const [parsedCustomerData, setParsedCustomerData] = useState<
-    CampaignCustomer[]
-  >([]);
+
+  const {
+    templateData,
+    selectedTemplate_,
+    setSelectedTemplate_,
+    templates,
+    isTemplatesLoading,
+    languagePopup,
+    setLanguagePopup,
+    selectedLanguage,
+    setSelectedLanguage,
+  } = useTemplates();
+
 
   const getCustomerList = () => {
     fetchCampaignCustomer({
@@ -158,14 +175,12 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
       type: '',
       data: '',
     });
-    setParsedCustomerData([]);
   };
 
   const onCloseActionDrawer = () => {
     if (actionType === CampaignActionType.CREATE_CAMPAIGN) {
       setCurrentStep('Details');
     }
-    setParsedCustomerData([]);
     setOpenCustomerUploadDrawer(false);
     onClose && onClose();
     cancelUpload();
@@ -640,8 +655,7 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
     }
 
     if (
-      actionType === CampaignActionType.PRODUCT_EDIT ||
-      currentStep === 'Products'
+      actionType === CampaignActionType.PRODUCT_EDIT
     ) {
       // Filter out already assigned product IDs
       const newProductIds = campaignData.productsIds?.filter(
@@ -808,7 +822,21 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
     setOpenCustomerUploadDrawer,
     openCustomersDrawer,
     setOpenCustomersDrawer,
-    parsedCustomerData,
-    setParsedCustomerData,
+    openProductsDrawer, 
+    setOpenProductsDrawer,
+    openProductUploadDrawer, 
+    setOpenProductUploadDrawer,
+    showTemplateSelectWarning, 
+    setShowTemplateSelectWarning,
+    templateData,
+    selectedTemplate_,
+    setSelectedTemplate_,
+    templates,
+    isTemplatesLoading,
+    languagePopup,
+    setLanguagePopup,
+    selectedLanguage,
+    setSelectedLanguage,
+
   };
 };

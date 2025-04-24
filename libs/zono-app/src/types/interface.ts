@@ -1,4 +1,4 @@
-import { StyleProp, TextStyle } from 'react-native';
+import { StyleProp, TextStyle, ViewStyle } from 'react-native';
 import { SharedValue } from 'react-native-reanimated';
 import {
   BooleanFilterKeys,
@@ -98,6 +98,7 @@ export interface MoreOptionToolTipItem {
   text: string;
   extraText?: string;
   extraTextStyle?: StyleProp<TextStyle>;
+  viewStyle?: StyleProp<ViewStyle>;
   eventType?: TrackEventType;
   onPress: () => void;
 }
@@ -139,6 +140,11 @@ export interface ConversationModalRef {
   onDownloadInvoice: () => void;
   onCheckInOrOut: (onBackPress?: boolean, isDirect?: boolean) => void;
   onModifyTags: () => void;
+}
+
+
+export interface AssignSegmentsOrRoutesModalRef {
+  onShowSegmentsOrRoutesModal: () => void;
 }
 
 export interface ThreadScreenModalRef {
@@ -381,6 +387,7 @@ export interface PaymentFieldState {
   prefix?: string;
   keyboardType?: InputKeyboardType;
   value?: string;
+  required?: boolean;
 }
 
 export interface PaymentDataState {

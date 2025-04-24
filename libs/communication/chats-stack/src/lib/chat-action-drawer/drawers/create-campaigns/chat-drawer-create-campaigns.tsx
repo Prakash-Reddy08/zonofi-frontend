@@ -32,7 +32,7 @@ import {
 } from '@zonofi/zo-components';
 import { useChatActionCreateCampaign } from './hooks/chat-action-create-campaign';
 import Switch from 'react-js-switch';
-import { Templates } from '@zonofi/commerce-campaign-stack';
+import { Templates, useTemplates } from '@zonofi/commerce-campaign-stack';
 import {
   convertCamelCaseToRegularCase,
   getFileNameFromUrl,
@@ -135,6 +135,19 @@ export const ChatDrawerForCreateCampaign: React.FC<
     scheduleEnable,
     setScheduleEnable,
   } = useChatActionCreateCampaign();
+
+  const {
+    templateData,
+    selectedTemplate_,
+    setSelectedTemplate_,
+    templates,
+    isTemplatesLoading,
+    languagePopup,
+    setLanguagePopup,
+    selectedLanguage,
+    setSelectedLanguage,
+  } = useTemplates();
+
 
   const getImageIcon = (src: string, marginLeft?: string, size?: string) => {
     return (
@@ -1672,6 +1685,15 @@ export const ChatDrawerForCreateCampaign: React.FC<
         goBack={() => {
           setActiveScreen(ActiveCampaignView.CREATE_CAMPAIGN_VIEW);
         }}
+        templateData={templateData}
+        selectedTemplate={selectedTemplate_}
+        setSelectedTemplate={setSelectedTemplate_}
+        templates={templates}
+        isTemplatesLoading={isTemplatesLoading}
+        languagePopup={languagePopup}
+        setLanguagePopup={setLanguagePopup}
+        selectedLanguage={selectedLanguage}
+        setSelectedLanguage={setSelectedLanguage}
       />
     </main>
   );
