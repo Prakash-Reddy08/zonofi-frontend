@@ -97,6 +97,7 @@ export const AddSegmentsTreeFilter: React.FC<SegmentGroupProps> = ({
 
     if (item.type === 'channel') {
       const isSelected = selectedChannelIds.includes(item.id);
+      const isAlreadySelected = alreadySelectedChannelIds.includes(item.id);
       return (
         <TouchableOpacity
           key={item.id}
@@ -108,6 +109,7 @@ export const AddSegmentsTreeFilter: React.FC<SegmentGroupProps> = ({
           ]}
           hitSlop={{ left: 5, top: 5, right: 5, bottom: 5 }}
           onPress={() => toggleChecked(item.id, !isSelected)}
+          disabled={isAlreadySelected}
         >
           <Icon
             type="material-community"
