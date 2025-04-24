@@ -144,15 +144,15 @@ export const useProductsList = (props: ProductListHookProps) => {
             ?.map((x) => x?.id.toString())
         ) || [];
 
-      if (currentPageIds.every((id) => productsIds?.includes(id))) {
+      if (currentPageIds.every((id) => campaignData?.draftCustomerIds?.includes(id))) {
         // Deselect only the products from current page
-        const newSelectedIds = productsIds?.filter(
+        const newSelectedIds = campaignData?.draftCustomerIds?.filter(
           (id) => !currentPageIds.includes(id)
         );
         onChange('draftProductIds', newSelectedIds);
       } else {
         // Add current page products to existing selection
-        const newSelectedIds = [...(productsIds ?? []), ...currentPageIds];
+        const newSelectedIds = [...(campaignData?.draftCustomerIds ?? []), ...currentPageIds];
         onChange('draftProductIds', newSelectedIds);
       }
     },
@@ -188,8 +188,8 @@ export const useProductsList = (props: ProductListHookProps) => {
       fetchProducts({
         workspaceId: workspace.id,
         params: {
-          pageNo: pageNo,
-          pageSize: pageSize,
+          pageNo: searchAddPageNo,
+          pageSize: searchAddPageSize,
         },
         body: {
           searchKey: searchKey,
@@ -321,10 +321,10 @@ export const useProductsList = (props: ProductListHookProps) => {
     if (campaignProductsResponse?.data && campaignProductsResponse?.isSuccess) {
       const productsData = campaignProductsResponse?.data?.data?.products;
       setOpenProductsDrawer(false);
-      onChange(
-        'productsIds',
-        productsData?.map((x) => x?.productVariants?.[0]?.productVariantId)
-      );
+      // onChange(
+      //   'productsIds',
+      //   productsData?.map((x) => x?.productVariants?.[0]?.productVariantId)
+      // );
       onChange('totalProducts', campaignProductsResponse?.data?.data?.total);
     }
   }, [campaignProductsResponse]);

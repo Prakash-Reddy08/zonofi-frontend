@@ -275,7 +275,7 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
                       onButtonClick();
                     }
                   },
-                  styles: { padding: '0px 8px' },
+                  styles: { padding: '0px 16px' },
                   font: 'semibold',
                   borderRadius: '4px',
                   disabled: !getPrimaryButtonStatus(),

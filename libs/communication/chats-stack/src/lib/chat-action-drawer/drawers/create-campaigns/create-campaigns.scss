@@ -640,7 +640,9 @@ main.create-campaign-container {
   color: var(--secondary-red-p-r6);
 }
 .input_text__focused {
-  color: var(--primary-cyan-prim-p-c6);
+  color: #0049B5;
+  background-color: #E6F0FF;
+  padding: 4px;
 }
 
 .input_text__asterisk {
