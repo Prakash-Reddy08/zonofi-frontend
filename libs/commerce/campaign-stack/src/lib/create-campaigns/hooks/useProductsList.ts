@@ -105,7 +105,7 @@ export const useProductsList = (props: ProductListHookProps) => {
 
   const checkboxData = {
     checkboxIcon: (() => {
-      if (!productsIds?.length) {
+      if (!campaignData.draftProductIds?.length) {
         return SHARED_SVGS.CheckBoxDefault;
       }
 
@@ -121,7 +121,7 @@ export const useProductsList = (props: ProductListHookProps) => {
         ) || [];
 
       const currentPageSelectedCount = currentPageIds.filter((id) =>
-        productsIds.includes(id)
+        campaignData.draftProductIds?.includes(id)
       ).length;
 
       if (currentPageSelectedCount === 0) {
@@ -144,15 +144,15 @@ export const useProductsList = (props: ProductListHookProps) => {
             ?.map((x) => x?.id.toString())
         ) || [];
 
-      if (currentPageIds.every((id) => campaignData?.draftCustomerIds?.includes(id))) {
+      if (currentPageIds.every((id) => campaignData.draftProductIds?.includes(id))) {
         // Deselect only the products from current page
-        const newSelectedIds = campaignData?.draftCustomerIds?.filter(
+        const newSelectedIds = campaignData.draftProductIds?.filter(
           (id) => !currentPageIds.includes(id)
         );
         onChange('draftProductIds', newSelectedIds);
       } else {
         // Add current page products to existing selection
-        const newSelectedIds = [...(campaignData?.draftCustomerIds ?? []), ...currentPageIds];
+        const newSelectedIds = [...(campaignData.draftProductIds ?? []), ...currentPageIds];
         onChange('draftProductIds', newSelectedIds);
       }
     },
