@@ -121,7 +121,7 @@ export const useProductsList = (props: ProductListHookProps) => {
         ) || [];
 
       const currentPageSelectedCount = currentPageIds.filter((id) =>
-        campaignData.draftProductIds?.includes(id)
+        campaignData?.draftProductIds?.includes(id)
       ).length;
 
       if (currentPageSelectedCount === 0) {
