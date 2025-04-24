@@ -132,7 +132,6 @@ const ThreadItemView: React.FC<ThreadItemProps> = ({
           <IssueThreadAvatar type={transactionType} />
         ) : (
           <Avatar
-            id={channelId}
             title={channelTitle}
             profileUrl={profilePic}
             styles={[globalStyles.mL16, globalStyles.alignSelfCenter]}
