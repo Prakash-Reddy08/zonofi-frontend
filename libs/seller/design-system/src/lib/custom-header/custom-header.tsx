@@ -110,6 +110,9 @@ export interface CustomHeaderProps {
     tabHeight?: number;
     selectedDropDown?: string;
     tabStyles?: Record<any, any>;
+    tabButtonStyle?: Record<any, any>;
+    tabButtonContainerStyles?: Record<any, any>;
+    tabTextStyle?: Record<any, any>;
   };
   filter?: {
     listInputItemOptions?: ListInputItemOptions[];
@@ -378,7 +381,9 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
           tabs={tabs.tabContent}
           selectedTab={tabs.selectedTab}
           setSelectedTab={tabs.setSelectedTab}
-          tabButtonStyle={{ height: tabs.tabHeight }}
+          tabButtonContainerStyles={tabs.tabButtonContainerStyles}
+          tabTextStyle={tabs.tabTextStyle}
+          tabButtonStyle={{ ...tabs.tabButtonStyle, height: tabs.tabHeight }}
         />
       ) : null,
     },
