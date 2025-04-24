@@ -7,6 +7,7 @@
 .home-screen-new {
   @include flexGap(column, 24px);
   padding: 16px 12px;
+  flex: 1;
   background-image: radial-gradient(
       circle 315px at left 280px top 300px,
       rgba(52, 73, 232, 0.46),
