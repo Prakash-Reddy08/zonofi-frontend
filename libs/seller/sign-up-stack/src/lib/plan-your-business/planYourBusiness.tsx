@@ -15,7 +15,7 @@ interface PlanYourBusinessProps {
 
 const plans = [
   {
-    id: 'ON_DEMAND',
+    id: 'On_Demand',
     title: 'On Demand',
     titlePlan: '',
     price: '₹0',
