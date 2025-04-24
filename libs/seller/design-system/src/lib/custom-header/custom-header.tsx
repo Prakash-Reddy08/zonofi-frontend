@@ -286,19 +286,18 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
             heading?.styles ? heading?.styles : {},
             subHeaderRight
               ? {
-                  gap: 8,
-                  display: 'flex',
-                  flexDirection: 'row',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                }
+                gap: 8,
+                display: 'flex',
+                flexDirection: 'row',
+                alignItems: 'center',
+                justifyContent: 'center',
+              }
               : {},
           ]}
         >
           <div
-            className={`heading ${
-              heading?.fontSize ? '' : 'custom-header-heading'
-            }`}
+            className={`heading ${heading?.fontSize ? '' : 'custom-header-heading'
+              }`}
             id={heading?.fontSize ? undefined : 'custom-header-heading'}
             style={{
               fontFamily: theme.fontConfig.semiBold.fontFamily,
@@ -429,7 +428,7 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
                     style={{
                       width: iconSize,
                       height: iconSize,
-                      tintColor: hovered ? '#32A7E8' : 'black',
+                      tintColor: hovered ? '#32A7E8' : '#262626',
                     }}
                   />
                 </TouchableOpacity>
@@ -518,7 +517,7 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
                 ) : (
                   <CustomSvg
                     svg={Z_SVGS.Refresh}
-                    colors={{ fill: hovered ? '#32A7E8' : '#707D92' }}
+                    colors={{ fill: hovered ? '#32A7E8' : '#262626' }}
                     height={24}
                     width={24}
                   />
@@ -582,7 +581,7 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
                 >
                   <CustomSvg
                     svg={SHARED_SVGS.SchedulerIcon}
-                    colors={{ fill: hovered ? '#32A7E8' : '#707D92' }}
+                    colors={{ fill: hovered ? '#32A7E8' : '#262626' }}
                     height={24}
                     width={24}
                   />
@@ -612,7 +611,7 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
               >
                 <CustomSvg
                   svg={Z_SVGS.DownloadHistoryIcon}
-                  colors={{ fill: hovered ? '#32A7E8' : '#000' }}
+                  colors={{ fill: hovered ? '#32A7E8' : '#262626' }}
                   height={24}
                   width={24}
                 />
@@ -791,17 +790,17 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
         style={{
           ...styles.left,
           ...(search?.width &&
-          isSearchActive &&
-          activeSearchScreen === search.searchActiveScreen
+            isSearchActive &&
+            activeSearchScreen === search.searchActiveScreen
             ? { justifyContent: 'space-between', alignItems: 'center' }
             : {}),
         }}
       >
         {search &&
-        !search.custom &&
-        (activeSearchScreen === search.searchActiveScreen ||
-          activeSearchScreen === '') &&
-        isSearchActive ? (
+          !search.custom &&
+          (activeSearchScreen === search.searchActiveScreen ||
+            activeSearchScreen === '') &&
+          isSearchActive ? (
           <>
             {search?.width &&
               left?.map((x, i) => {
