@@ -4,6 +4,7 @@ import {
   BusinessCategory,
   CompanyDetailsScreen,
   ContactDetailsScreen,
+  ErrorScreen,
   LoadingScreen,
   PlanYourBusiness,
   RegistredScreen,
@@ -45,6 +46,7 @@ export enum SignUpStep {
   PLAN_BUSINESS = 'PLAN_BUSINESS',
   LOADING = 'LOADING',
   LAUNCH = 'LAUNCH',
+  ERROR = 'ERROR',
 }
 
 export const SignUp: React.FC<{ initialStep?: SignUpStep }> = ({
@@ -125,6 +127,14 @@ export const SignUp: React.FC<{ initialStep?: SignUpStep }> = ({
       ...(sellerDetails?.gstin?.length !== 0
         ? { gstIn: sellerDetails?.gstin }
         : {}),
+      ...(sellerDetails?.gstValidTill
+        ? {
+            gstValidityEndDate: moment(
+              sellerDetails?.gstValidTill,
+              'DD/MM/YYYY'
+            ).format('YYYY-MM-DD'),
+          }
+        : {}),
       companyName: sellerDetails?.companyName,
       address: {
         address1: sellerDetails?.address,
@@ -138,10 +148,6 @@ export const SignUp: React.FC<{ initialStep?: SignUpStep }> = ({
       businessCategory: sellerDetails?.category,
       industry: sellerDetails?.industry,
       planCode,
-      gstValidityEndDate: moment(
-        sellerDetails?.gstValidTill,
-        'DD/MM/YYYY'
-      ).format('YYYY-MM-DD'),
     });
   };
   const handleGoBackFromCompanyDetails = () => {
@@ -238,6 +244,9 @@ export const SignUp: React.FC<{ initialStep?: SignUpStep }> = ({
               onRegister(planCode);
               setStep(SignUpStep.LOADING);
             }}
+            onError={() => {
+              setStep(SignUpStep.ERROR);
+            }}
           />
         );
       case SignUpStep.LOADING:
@@ -250,6 +259,8 @@ export const SignUp: React.FC<{ initialStep?: SignUpStep }> = ({
             isLoading={isLaunching}
           />
         );
+      case SignUpStep.ERROR:
+        return <ErrorScreen />;
       default:
         return null;
     }
