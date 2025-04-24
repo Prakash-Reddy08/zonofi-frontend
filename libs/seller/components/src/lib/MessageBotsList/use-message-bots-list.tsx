@@ -109,13 +109,14 @@ export const useMessageBotsList = () => {
         trigger: item.settings.whatsApp?.startConditionDescription ?? '-',
         totalSessions: item?.analytics?.totalSessions,
         completedSessions: item?.analytics?.completedSessions,
-        status: <div>{getStatusTag(item?.isArchived)}</div>,
+        status: <div>{getStatusTag(item?.settings?.whatsApp?.isEnabled)}</div>,
         lastUpdated: moment(item?.updatedAt).fromNow(),
         action: (
           <KebabMenu
+            styles={{ width: '100%' }}
             options={[
               {
-                icon: SHARED_SVGS.ConfigSetting,
+                icon: SHARED_SVGS.SettingsBlack,
                 text: 'Settings',
                 onClick: () => onClickSettings(item?.id),
               },

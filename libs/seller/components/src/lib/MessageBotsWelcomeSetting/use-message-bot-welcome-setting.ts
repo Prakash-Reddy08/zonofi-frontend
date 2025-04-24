@@ -1,8 +1,9 @@
-import { triggerToast } from '@zonofi/seller-design-system';
 import {
   BotSettingsOptionInfo,
-  NotificationTypeEnum,
+  dispatch,
+  ErrorVariants,
   getWorkspaceId,
+  showToast,
   useAppSelector,
   useLazyListMessageBotsQuery,
   useUpdateMessageBotSettingMutation,
@@ -145,6 +146,19 @@ export const useMessageBotWelcomeSetting = () => {
     setOpenOptionsPopUp(!openOptionsPopUp);
   };
 
+  const updateSelectedOptions = (oldId: string, newId: string) => {
+    const temp = [...selectedOptions];
+    const oldIndex = temp?.findIndex((item) => item?.id === oldId);
+
+    const newData =
+      fetchBotDetailsAPIResponse?.data?.data?.[0]?.additionalSettings?.[0]?.settings?.menuOptions?.find(
+        (item) => item?.id === newId
+      );
+    temp[oldIndex] = newData;
+    if (newData) {
+      setSelectedOptions(temp);
+    }
+  };
   useEffect(() => {
     fetchBotDetailsAPI({
       sellerWorkspaceId: workspaceId,
@@ -163,7 +177,7 @@ export const useMessageBotWelcomeSetting = () => {
       });
       setSelectedOptions(
         fetchBotDetailsAPIResponse?.data?.data?.[0]?.additionalSettings?.[0]
-          ?.settings?.menuOptions
+          ?.settings?.menuOptions ?? []
       );
     }
     if (fetchBotDetailsAPIResponse?.isError) {
@@ -172,16 +186,24 @@ export const useMessageBotWelcomeSetting = () => {
 
   useEffect(() => {
     if (updateBotDetailsAPIResponse?.isSuccess) {
-      triggerToast({
-        title: 'Updated Successfully',
-        body: 'Bot settings are updated successfully',
-        orderId: undefined,
-        inviteId: undefined,
-        notificationType: NotificationTypeEnum?.TEXT,
-        channelId: undefined,
-        poFileId: undefined,
-        orderType: undefined,
-      });
+      //   triggerToast({
+      //     title: 'Updated Successfully',
+      //     body: 'Bot settings are updated successfully',
+      //     orderId: undefined,
+      //     inviteId: undefined,
+      //     notificationType: NotificationTypeEnum?.TEXT,
+      //     channelId: undefined,
+      //     poFileId: undefined,
+      //     orderType: undefined,
+      //   });
+      dispatch(
+        showToast({
+          canDisplay: true,
+          message: updateBotDetailsAPIResponse?.data?.message,
+          responseStatus: 'Success',
+          type: ErrorVariants.SUCCESS,
+        })
+      );
     }
   }, [updateBotDetailsAPIResponse]);
 
@@ -200,5 +222,6 @@ export const useMessageBotWelcomeSetting = () => {
     selectedOptions,
     setSelectedOptions,
     variableOptions,
+    updateSelectedOptions,
   };
 };
