@@ -15,11 +15,10 @@ import {
   CustomerSegment,
   getCurrentChannel,
   getWorkspaceId,
-  MobileSiftScreen,
   useAppSelector,
   useLazySearchCustomerQuery,
 } from '@zonofi/seller-rtk-store';
-import BottomSheet, { BottomSheetModal } from '@gorhom/bottom-sheet';
+import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { ActivityIndicator } from 'react-native-paper';
 import { StyleSheet, View } from 'react-native';
 
@@ -29,7 +28,7 @@ export type TagGroup = {
 };
 
 export const SegmentsScreen: React.FC<
-  CustomerStackNavProps<'SegmentsScreen'>
+  CustomerStackNavProps<'SegementsScreen'>
 > = ({ navigation, route }) => {
   const [backdrop, setBackdrop] = useState(false);
   const [title, setTitle] = useState<string>('');
@@ -47,7 +46,7 @@ export const SegmentsScreen: React.FC<
     const result: TagGroup[] = [];
     for (const key in response) {
       const value = response[key];
-      if (key == 'routes' || key == 'segments') {
+      if (key === 'routes' || key === 'segments') {
         result.push({
           title: key.charAt(0).toUpperCase() + key.slice(1),
           data: value,
