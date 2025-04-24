@@ -161,7 +161,7 @@ const ProductDetails: React.FC<ProductDetailsProps> = ({
           <Tooltip title="Edit" arrow>
             <img
               src={SHARED_SVGS.EditPencilBlack}
-              alt=""
+              alt="edit-icon"
               className="product-details-header-right-edit-icon icon-button"
               onClick={() => {
                 setDrawerOpen && setDrawerOpen(false);

@@ -387,6 +387,7 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
                 {onClickEdit ? (
                   <img
                     src={SHARED_SVGS.EditPencilIcon}
+                    alt="edit-icon"
                     className="customer-details-drawer-edit-icon"
                     style={{
                       height: 24,
@@ -404,6 +405,7 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
                 <div className="customer-details-drawer-close-icon">
                   <img
                     src={SHARED_SVGS.CloseIconNew}
+                    alt="close-icon"
                     onMouseLeave={handlePressOut}
                     onClick={() => {
                       closeDrawer();
