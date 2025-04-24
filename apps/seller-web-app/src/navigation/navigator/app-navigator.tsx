@@ -154,6 +154,24 @@ const AppNavigator: React.FC = () => {
   }
 
   useEffect(() => {
+    const isOnboardingPath = onboardingRoutes
+      .map((route) => route.value)
+      .includes(location.pathname);
+
+    if (isAuthenticated && isOnboardingPath) {
+      navigate(ALL_ROUTES.HOME_PAGE.path, {
+        replace: true,
+        state: { refUrl: location.pathname + location.search },
+      });
+    } else if (!isAuthenticated && !isOnboardingPath) {
+      navigate(ALL_ROUTES.LOGIN.path, {
+        replace: true,
+        state: { refUrl: location.pathname + location.search },
+      });
+    }
+  }, []);
+
+  useEffect(() => {
     if (pubnub && userId) {
       try {
         pubnub.setUUID(userId);

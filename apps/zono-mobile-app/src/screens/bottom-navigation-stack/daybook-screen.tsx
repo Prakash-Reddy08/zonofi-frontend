@@ -116,10 +116,11 @@ export const DayBookScreen: React.FC<
           <Icon
             type="feather"
             name={'download'}
-            size={20}
+            size={18}
             color={colors['lightTheme'].primaryTextBlack}
           />
         ),
+        viewStyle: { marginTop: 6, marginBottom: 2 },
       },
       ...(daybookRoute === 'orders'
         ? [

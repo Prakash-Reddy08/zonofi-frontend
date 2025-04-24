@@ -802,7 +802,8 @@ export const CustomerAddDrawer: React.FC<CustomerAddDrawerProps> = ({
   }, [isOpenDrawer]);
 
   return (
-    <div>
+    
+    <>
       <AllInclusiveDrawer
         open={isOpenDrawer?.open}
         closeDrawer={onCloseAddCustomerDrawer}
@@ -855,6 +856,6 @@ export const CustomerAddDrawer: React.FC<CustomerAddDrawerProps> = ({
             }),
         }}
       />
-    </div>
+    </>
   );
 };

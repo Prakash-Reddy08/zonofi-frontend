@@ -839,6 +839,8 @@ export interface CustomerSearchResponse {
   creditLimitPeriod: number;
   languageCode: string;
   priceLists?: CustomerPriceList[];
+  routes: CustomerSegment[];
+  segments: CustomerSegment[];
 }
 
 export interface CustomerPriceList {
@@ -951,6 +953,7 @@ export interface CustomerDetailsData {
   dlExpiryDate: string;
   group: string;
   address: string;
+  companyName?: string;
   pincode: string;
   cityName: string;
   name: string;

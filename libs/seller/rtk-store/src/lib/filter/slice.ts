@@ -43,7 +43,7 @@ export interface FiltersState {
   filters: FilterInputs;
   epoch: Epoch;
   sift: Sift;
-  appliedFilters: FilterInputs ;
+  appliedFilters: FilterInputs;
   threadsFilters: ThreadsFitlers;
   error: string | null;
   searchKey?: string;
@@ -122,6 +122,7 @@ const initialState: FiltersState = {
     [SiftScreenEnum.CAMPAIGN_LIST_SCREEN]: undefined,
     [SiftScreenEnum.SEND_CAMPAIGN_SCREEN]: undefined,
     [SiftScreenEnum.CUSTOMER_SCREEN]: undefined,
+    [SiftScreenEnum.PRODUCTS_SCREEN]: undefined,
     [SiftScreenEnum.ORDER_LINE_SCREEN]: undefined,
     [SiftScreenEnum.PAYMENTS_SCREEN]: undefined,
     [SiftScreenEnum.CUSTOMERS_ERP_SYNC_DETAILS]: {

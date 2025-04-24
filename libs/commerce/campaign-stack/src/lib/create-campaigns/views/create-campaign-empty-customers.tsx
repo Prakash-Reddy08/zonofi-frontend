@@ -56,8 +56,9 @@ export const CreateCampaignEmptyCustomers: React.FC<
         </Text>
       </div>
       <CreateCampaignDropdown
-        setOpenCustomerUploadDrawer={setOpenCustomerUploadDrawer}
+        setOpenUploadDrawer={setOpenCustomerUploadDrawer}
         selectAndSearchClick={selectAndSearchCustomersClick}
+        type={'Customer'}
       />
     </div>
   );

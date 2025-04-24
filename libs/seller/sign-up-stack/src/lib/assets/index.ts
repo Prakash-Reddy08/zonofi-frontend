@@ -22,7 +22,8 @@ import RadioUncheckIcon from './svgs/RadioUncheckIcon.svg';
 import RadioCheckedIcon from './svgs/RadioCheckedIcon.svg';
 import RegistredImage from './svgs/registredImage.svg';
 import CheckIcon from './svgs/Check.svg';
-
+import Loader from './pngs/loader.png';
+import LoaderGif from './gifs/loading-animation.gif';
 export const SVGS = {
   ZotokLogo: ZotokLogo,
   InfoIcon: InfoIcon,
@@ -48,5 +49,10 @@ export const SVGS = {
   RadioCheckedIcon: RadioCheckedIcon,
   RegistredImage: RegistredImage,
   CheckIcon: CheckIcon,
-
+};
+export const PNGS = {
+  Loader,
+};
+export const GIFS = {
+  LoaderGif,
 };

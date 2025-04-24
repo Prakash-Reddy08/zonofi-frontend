@@ -242,6 +242,7 @@ export const CustomerForm: React.FC<CustomerFormProps> = ({
               style={{
                 cursor: 'pointer',
                 color: '#32A7E8',
+                marginRight: '16px'
               }}
             >
               Auto Fill Data
@@ -277,6 +278,7 @@ export const CustomerForm: React.FC<CustomerFormProps> = ({
               padding: '16px 16px .1px',
               borderRadius: 12,
               backgroundColor: 'white',
+              marginBottom: '8px',
             }}
           >
             <h3>Basic details</h3>
@@ -286,7 +288,7 @@ export const CustomerForm: React.FC<CustomerFormProps> = ({
 
             <div
               style={{
-                marginBottom: 20,
+                marginBottom: 16,
               }}
             >
               <ZoInputText
@@ -321,7 +323,7 @@ export const CustomerForm: React.FC<CustomerFormProps> = ({
             </div>
             <div
               style={{
-                marginBottom: 20,
+                marginBottom: 16,
               }}
             >
               <ZoInputText
@@ -354,7 +356,7 @@ export const CustomerForm: React.FC<CustomerFormProps> = ({
                 name={''}
               />
             </div>
-            <div className="form-row" style={{ marginBottom: 20 }}>
+            <div className="form-row" style={{ marginBottom: 16 }}>
               <div className="create-customer-mobile-number">
                 <ZoInputText
                   title="Mobile Number 1"
@@ -431,7 +433,7 @@ export const CustomerForm: React.FC<CustomerFormProps> = ({
             </div>
             <div
               style={{
-                marginBottom: 20,
+                marginBottom: 16,
               }}
             >
               <ZoInputText
@@ -461,7 +463,7 @@ export const CustomerForm: React.FC<CustomerFormProps> = ({
                 name={''}
               />
             </div>
-            <div className="form-row" style={{ marginBottom: 20 }}>
+            <div className="form-row" style={{ marginBottom: 16 }}>
               <ZoInputText
                 title="Customer Code"
                 placeholder="Customer Code"
@@ -549,6 +551,8 @@ export const CustomerForm: React.FC<CustomerFormProps> = ({
             left: 0,
             right: 0,
             padding: '1rem',
+            paddingLeft: '24px',
+            paddingRight: '24px',
             borderTop: '1px solid #e5e7eb',
             display: 'flex',
             justifyContent: 'space-around',
@@ -556,6 +560,7 @@ export const CustomerForm: React.FC<CustomerFormProps> = ({
             margin: 0,
             width: '100%',
             boxSizing: 'border-box',
+            backgroundColor: '#132c45'
           }}
         >
           <ZoButton
@@ -576,8 +581,8 @@ export const CustomerForm: React.FC<CustomerFormProps> = ({
               isLoading
                 ? 'Adding...'
                 : isEdit
-                ? 'Update Customer'
-                : 'Add Customer'
+                  ? 'Update Customer'
+                  : 'Add Customer'
             }
             variant="primary"
             size="medium"

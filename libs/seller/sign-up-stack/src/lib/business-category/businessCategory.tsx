@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { ZoButton } from '@zonofi/zo-components';
 import Button from '@mui/material/Button';
 import { SVGS } from '../assets';
@@ -46,6 +46,7 @@ export const BusinessCategory: React.FC<BusinessCategoryProps> = ({
   onUpdateValue,
   sellerDetails,
 }) => {
+  const [showWarning, setShowWarning] = useState<boolean>(false);
   return (
     <SignUpContainer customClass="custom">
       <div className="businessDetails">
@@ -55,6 +56,11 @@ export const BusinessCategory: React.FC<BusinessCategoryProps> = ({
         <p className="primary-font-regular">
           Select the option that best describes your business type.
         </p>
+        {showWarning && (
+          <span className="primary-font-regular" style={{ color: 'red' }}>
+            Please select a business category
+          </span>
+        )}
 
         <div className="businessCategory">
           <div className="category_sec">
@@ -109,7 +115,14 @@ export const BusinessCategory: React.FC<BusinessCategoryProps> = ({
                 />
               </span>
             }
-            onClick={() => setYourIndustry()}
+            onClick={() => {
+              if (sellerDetails?.category) {
+                setShowWarning(false);
+                setYourIndustry();
+              } else {
+                setShowWarning(true);
+              }
+            }}
             className="sign-up-now-btn"
           />
         </div>

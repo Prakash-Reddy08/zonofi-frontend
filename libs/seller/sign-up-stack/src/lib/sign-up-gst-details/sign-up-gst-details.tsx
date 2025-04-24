@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { ZoButton, ZoInputText } from '@zonofi/zo-components';
 import { SVGS } from '../assets';
 import Button from '@mui/material/Button';
@@ -21,11 +21,22 @@ export const SignUpGSTDetails: React.FC<SignUpGSTDetailsProps> = ({
   validateGST,
   isValidatingGST,
 }) => {
+  useEffect(() => {
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Enter') {
+        validateGST();
+      }
+    };
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [validateGST]);
   return (
     <SignUpContainer>
       <div className="gstin_screen">
         <div className="gstintop_sec">
-          <h2 className="primary-font-semibold">Let's get you registered!</h2>
+          <h2 className="primary-font-bold">Let's get you registered!</h2>
           <p className="primary-font-regular">
             We noticed you aren't registered as a seller yet. Please enter your
             GSTIN so we can verify your details.
@@ -38,6 +49,7 @@ export const SignUpGSTDetails: React.FC<SignUpGSTDetailsProps> = ({
             required={true}
             value={sellerDetails?.gstin}
             onBlur={() => {}}
+            focusInput={true}
             inputFieldProps={{
               name: 'gstin',
               value: sellerDetails?.gstin,
@@ -50,11 +62,17 @@ export const SignUpGSTDetails: React.FC<SignUpGSTDetailsProps> = ({
               maxLength: 15,
             }}
             endAdornment={
-              <span className="text-gray-500">
+              <span
+                className="text-gray-500"
+                style={{
+                  fontSize: '12px',
+                  lineHeight: '16px',
+                  color: '#8c8c8c',
+                }}
+              >
                 {sellerDetails?.gstin?.length}/15{' '}
               </span>
             }
-            disabled={true}
           />
           <p className="sellerProfile">
             <img

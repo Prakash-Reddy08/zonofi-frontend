@@ -47,6 +47,7 @@ export const ClosedThreadScreen: React.FC<
         filtersApplied={false}
         onActiveCheckIn={() => {}}
         currentTab={ThreadsScreenTabs.Issues}
+        isArchive={true}
       />
     </ScreenWrapper>
   );

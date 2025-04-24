@@ -206,9 +206,9 @@ const DivisionComponent = (props: {
                   <div className='detailsSec'>
                     <span className='name'>{i?.name}</span>
                     {/* <span className='code'>{i?.code}</span> */}
-                    <span className='status'>
+                    {/* <span className='status'>
                       {<CustomerCfaDivisionTag isActive={i.isActive} />}
-                    </span>
+                    </span> */}
                   </div>
                 );
               }

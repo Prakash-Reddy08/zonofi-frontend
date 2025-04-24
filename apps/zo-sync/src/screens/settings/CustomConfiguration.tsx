@@ -14,6 +14,7 @@ interface Props {
   handleSalesSelectFolder: () => void;
   handleCheckConfiguration: (value: any) => void;
   setSalesOrderDate: (date: Date) => void;
+  handleInvoicedFolderChangeCustom: () => void;
   unmappedColumns: string[];
   latestAuditLogDate: Date | null;
   isSyncing: boolean;
@@ -43,11 +44,20 @@ const CustomConfiguration: React.FC<Props> = ({
   isSyncing,
   isChanged,
   latestAuditLogDate,
+  handleInvoicedFolderChangeCustom,
 }) => {
   const [activeTab, setActiveTab] = useState<number>(0);
   const tabs = [
-    { tabName: 'Configuartions', tabIcon: ZO_SVGS.Settings },
-    { tabName: 'Column Mappings', tabIcon: ZO_SVGS.Custom_column },
+    {
+      tabName: 'Configurations',
+      selectedIcon: ZO_SVGS.Settings,
+      unselectedIcon: ZO_SVGS.settingsOnTab,
+    },
+    {
+      tabName: 'Column Mappings',
+      selectedIcon: ZO_SVGS.Custom_column,
+      unselectedIcon: ZO_SVGS.custom_column_onTab,
+    },
   ];
 
   const CustomDateInput = React.forwardRef(
@@ -171,10 +181,19 @@ const CustomConfiguration: React.FC<Props> = ({
                       : ''
                   }
                 >
-                  <option value="1">Every 1 Hour</option>
-                  <option value="3">Every 3 Hours</option>
-                  <option value="6">Every 6 Hours</option>
-                  <option value="12">Every 12 Hours</option>
+                  {process.env.NX_APP_ENV === 'PROD' ? (
+                    <>
+                      <option value="1">Every 1 hour</option>
+                      <option value="3">Every 3 hours</option>
+                      <option value="6">Every 6 hours</option>
+                    </>
+                  ) : (
+                    <>
+                      <option value="5">Every 5 Minutes</option>
+                      <option value="10">Every 10 Minutes</option>
+                      <option value="15">Every 15 Minutes</option>
+                    </>
+                  )}
                 </select>
               </div>
             </div>
@@ -269,6 +288,61 @@ const CustomConfiguration: React.FC<Props> = ({
                 </div>
               </div>
             </div>
+            <div
+              className="line"
+              style={{ marginTop: '30px', marginBottom: '15px' }}
+            ></div>
+            <div className="invoiceBlock Custom">
+              <div
+                className="checkbox-container"
+                style={{ alignItems: 'center', marginLeft: 0 }}
+              >
+                <input
+                  className="checkBoxInput"
+                  style={{ width: '13px', height: '13px' }}
+                  type="checkbox"
+                  checked={config.isInvoicedDocumentCustom}
+                  onChange={(e) =>
+                    onChangeVal('isInvoicedDocumentCustom', e.target.checked)
+                  }
+                />
+                <label className="checkBoxSettings">Files</label>
+              </div>
+              <div
+                className={`form-group folderPath custom ${
+                  !config?.isInvoicedDocumentCustom ? 'disabled-field' : ''
+                }`}
+              >
+                <label htmlFor="invoicedFolderPath">Folder Path:</label>
+                <div className="inputButtonBlock">
+                  <input
+                    type="text"
+                    id="invoicedFolderPath"
+                    placeholder="Ex: D:/Documents/UserName/Desktop/Invoices"
+                    value={config?.invoicedFolderPath}
+                    onChange={(e) =>
+                      onChangeVal('invoicedFolderPath', e.target.value)
+                    }
+                    disabled={!config?.isInvoicedDocumentCustom}
+                    className={
+                      !config?.isInvoicedDocumentCustom ? 'disabled-field' : ''
+                    }
+                  />
+                  <button
+                    onClick={handleInvoicedFolderChangeCustom}
+                    className="select-folder-btn blue"
+                    type="button"
+                    disabled={!config?.isInvoicedDocumentCustom}
+                  >
+                    <span>
+                      {config?.invoicedFolderPath
+                        ? 'Change Folder'
+                        : 'Select Folder'}
+                    </span>
+                  </button>
+                </div>
+              </div>
+            </div>
           </div>
           {/* <span className="line">line</span> */}
 
@@ -331,6 +405,10 @@ const CustomConfiguration: React.FC<Props> = ({
                               'YYYY-MM-DD HH:mm:ss.SSS'
                             )
                           : latestAuditLogDate
+                          ? moment(latestAuditLogDate).format(
+                              'YYYY-MM-DD HH:mm:ss.SSS'
+                            )
+                          : ''
                       }
                     />
                   }

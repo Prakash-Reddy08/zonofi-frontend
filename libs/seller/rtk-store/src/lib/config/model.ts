@@ -386,3 +386,8 @@ export interface TemplateFilterRequest {
   payload: TemplateFilterPayload;
   sellerWorkspaceId: string;
 }
+
+export interface VariableOptions {
+  name: string;
+  value: string;
+}

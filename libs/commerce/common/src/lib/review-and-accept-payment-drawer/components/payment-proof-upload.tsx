@@ -1,5 +1,5 @@
 import { FileUploadOutput } from '@zonofi/common';
-import { SHARED_SVGS } from '@zonofi/shared';
+import { SHARED_SVGS, Tooltip } from '@zonofi/shared';
 import axios from 'axios';
 import React from 'react';
 
@@ -91,24 +91,28 @@ export const PaymentProofUpload: React.FC<PaymentProofUploadProps> = ({
                   ? `${item.fileName.slice(0, 11)}...`
                   : item.fileName}
               </span>
-              <img
-                src={SHARED_SVGS.ParseFileIcon}
-                alt=""
-                onClick={() => {
-                  parseFile(item?.file);
-                  setSelectedUploadedFileDetails(item?.file);
-                }}
-                className="payment-proof-upload-body-file-icon-btn"
-              />
-              <img
-                src={SHARED_SVGS.DeleteIconRed}
-                alt=""
-                className="payment-proof-upload-body-file-icon-btn"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  deleteFile(item?.file);
-                }}
-              />
+              <Tooltip title="Parse">
+                <img
+                  src={SHARED_SVGS.ParseFileIcon}
+                  alt=""
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    parseFile(item?.file);
+                  }}
+                  className="payment-proof-upload-body-file-icon-btn"
+                />
+              </Tooltip>
+              <Tooltip title="Delete">
+                <img
+                  src={SHARED_SVGS.DeleteIconRed}
+                  alt=""
+                  className="payment-proof-upload-body-file-icon-btn"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    deleteFile(item?.file);
+                  }}
+                />
+              </Tooltip>
             </div>
           );
         })}
@@ -143,24 +147,28 @@ export const PaymentProofUpload: React.FC<PaymentProofUploadProps> = ({
                 ? `${item.name.slice(0, 11)}...`
                 : item.name}
             </span>
-            <img
-              src={SHARED_SVGS.ParseFileIcon}
-              alt=""
-              onClick={() => {
-                parseFile(item?.file);
-                setSelectedUploadedFileDetails(item?.file);
-              }}
-              className="payment-proof-upload-body-file-icon-btn"
-            />
-            <img
-              src={SHARED_SVGS.DeleteIconRed}
-              alt=""
-              className="payment-proof-upload-body-file-icon-btn"
-              onClick={(e) => {
-                e.stopPropagation();
-                deleteFile(item?.file);
-              }}
-            />
+            <Tooltip title="Parse">
+              <img
+                src={SHARED_SVGS.ParseFileIcon}
+                alt=""
+                onClick={(e) => {
+                  e.stopPropagation();
+                  parseFile(item?.file);
+                }}
+                className="payment-proof-upload-body-file-icon-btn"
+              />
+            </Tooltip>
+            <Tooltip title="Delete">
+              <img
+                src={SHARED_SVGS.DeleteIconRed}
+                alt=""
+                className="payment-proof-upload-body-file-icon-btn"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  deleteFile(item?.file);
+                }}
+              />
+            </Tooltip>
           </div>
         ))}
       </div>

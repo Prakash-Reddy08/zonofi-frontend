@@ -34,10 +34,10 @@ import _ from 'lodash';
 interface CustomersListProps {
   campaignData: CampaignDataProps;
   onChange: (key: string, val: any) => void;
-  setOpenCustomerUploadDrawer: React.Dispatch<React.SetStateAction<boolean>>;
+  setOpenCustomersDrawer: React.Dispatch<React.SetStateAction<boolean>>;
   openCustomersDrawer: boolean;
   openCustomerUploadDrawer: boolean;
-  setOpenCustomersDrawer: React.Dispatch<React.SetStateAction<boolean>>;
+  setOpenCustomerUploadDrawer: React.Dispatch<React.SetStateAction<boolean>>;
   addCustomerSuccess: () => void;
 }
 
@@ -146,10 +146,6 @@ export const CustomersList: React.FC<CustomersListProps> = ({
             : ['search', 'other', 'break', 'pagination']
         }
         heading={{ text: 'Customers', fontSize: 16 }}
-        subHeading={{
-          text: 'Below selected customers will receive the campaign',
-          fontSize: 12,
-        }}
         customHeight={64}
         pagination={{
           startRecord: campaignCustomersResponse?.data?.data?.startRecord ?? 0,
@@ -189,14 +185,15 @@ export const CustomersList: React.FC<CustomersListProps> = ({
         }}
         extraJSXElements={[
           <CreateCampaignDropdown
-            setOpenCustomerUploadDrawer={setOpenCustomerUploadDrawer}
+            setOpenUploadDrawer={setOpenCustomerUploadDrawer}
             selectAndSearchClick={setOpenCustomersDrawer}
+            type={'Customer'}
           />,
         ]}
       />
       {campaignCustomersResponse?.isLoading ? (
         <div style={{ flex: 1, display: 'flex' }}>
-          <TableSkeleton columnCount={3} />
+          <TableSkeleton columnCount={2} />
         </div>
       ) : _.isEmpty(customersData) ? (
         <CreateCampaignEmptyCustomers

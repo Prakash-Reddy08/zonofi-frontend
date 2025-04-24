@@ -15,6 +15,8 @@ import {
   WAInviteAcceptScreen,
   PrincipalInviteScreen,
   SignUp,
+  SignUpOnboard,
+  PaymentLoader,
 } from '../../../screens';
 
 const onboardingRoutes = [
@@ -90,8 +92,13 @@ const onboardingRoutes = [
     permissions: [],
   },
   {
-    value: '/sign-up',
+    value: '/signup',
     element: SignUp,
+    permissions: [],
+  },
+  {
+    value: '/signup/onboard',
+    element: PaymentLoader,
     permissions: [],
   },
 ];

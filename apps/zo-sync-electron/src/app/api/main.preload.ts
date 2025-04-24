@@ -25,10 +25,17 @@ contextBridge.exposeInMainWorld('electron', {
     ipcRenderer.invoke('getTallySalesOrderVoucher', payload),
   selectFolder: async () => ipcRenderer.invoke('selectFolder'),
   selectSalesFolder: async () => ipcRenderer.invoke('selectSalesFolder'),
+  selectInvoicedFolder: async () => ipcRenderer.invoke('selectInvoicedFolder'),
+  selectInvoicedFolderCustom: async () =>
+    ipcRenderer.invoke('selectInvoicedFolderCustom'),
+  getLocalInvoiceFiles: async (payload) =>
+    ipcRenderer.invoke('getLocalInvoiceFiles', payload),
   getLocalFiles: async (payload) =>
     ipcRenderer.invoke('getLocalFiles', payload),
   moveLocalFiles: async (payload) =>
     ipcRenderer.invoke('moveLocalFiles', payload),
+  moveLocalInvoicesFiles: async (payload) =>
+    ipcRenderer.invoke('moveLocalInvoicesFiles', payload),
   getActiveCompanies: async (payload) =>
     ipcRenderer.invoke('getActiveCompanies', payload),
   getPreferences: async () => ipcRenderer.invoke('getPreferences'),
@@ -38,10 +45,11 @@ contextBridge.exposeInMainWorld('electron', {
   setAlterId2: async (payload) => ipcRenderer.invoke('setAlterId2', payload),
   setAlterId3: async (payload) => ipcRenderer.invoke('setAlterId3', payload),
   setAlterId4: async (payload) => ipcRenderer.invoke('setAlterId4', payload),
-  setDate: async() => ipcRenderer.invoke('setDate'),
-  setDateVoucherProduct: async() => ipcRenderer.invoke('setDateVoucherProduct'),
+  setDate: async () => ipcRenderer.invoke('setDate'),
+  setDateVoucherProduct: async () =>
+    ipcRenderer.invoke('setDateVoucherProduct'),
   setAlterId5: async (payload) => ipcRenderer.invoke('setAlterId5', payload),
-  logCompany: async(payload) => ipcRenderer.invoke('logCompany',payload),
+  logCompany: async (payload) => ipcRenderer.invoke('logCompany', payload),
   saveSalesOrdersCSV: async (payload) =>
     ipcRenderer.invoke('saveSalesOrdersCSV', payload),
   saveSalesOrdersJson: async (payload) =>
@@ -93,4 +101,6 @@ contextBridge.exposeInMainWorld('electron', {
     ipcRenderer.invoke('get-metadata', erpSystemCode),
   getSalesData: (timestamp, erpSystemCode) =>
     ipcRenderer.invoke('get-sales-data', timestamp, erpSystemCode),
+  createExcelFile: (fileName, status) =>
+    ipcRenderer.invoke('createExcelFile', fileName, status),
 });

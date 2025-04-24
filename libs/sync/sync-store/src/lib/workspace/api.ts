@@ -1,7 +1,5 @@
 import { Api } from '../api/root-api';
-import {
-  Workspace,
-} from './model';
+import { Workspace } from './model';
 
 export const workspaceApi = Api.injectEndpoints({
   endpoints: (builder) => ({
@@ -16,6 +14,4 @@ export const workspaceApi = Api.injectEndpoints({
   }),
 });
 
-export const {
-  useLazyGetWorkspaceQuery,
-} = workspaceApi;
+export const { useLazyGetWorkspaceQuery } = workspaceApi;

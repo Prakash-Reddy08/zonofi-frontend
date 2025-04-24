@@ -7,9 +7,12 @@
   height: 32px;
   border-radius: 4px;
   transition: all 0.3s ease-out;
-
-  &:hover {
-    background-color: #ebf6fd;
+  cursor: pointer;
+  .kebab-menu-icon {
+    padding: 5px;
+    &:hover {
+      background-color: #ebf6fd;
+    }
   }
   &-option-list {
     position: absolute;
@@ -29,6 +32,6 @@
     }
   }
 }
-.kebab-menu.menu-open {
+.kebab-menu-icon.menu-open {
   background-color: #ebf6fd;
 }

@@ -745,6 +745,9 @@ export const globalStyles = StyleSheet.create({
   pV15: {
     paddingVertical: 15,
   },
+  pV19: {
+    paddingVertical: 19,
+  },
   pV30: {
     paddingVertical: 30,
   },
@@ -1336,6 +1339,9 @@ export const globalStyles = StyleSheet.create({
   posTop50: {
     top: 50,
   },
+  posTop60: {
+    top: 60,
+  },
   posLeft0: {
     left: 0,
   },
@@ -1484,9 +1490,27 @@ export const globalStyles = StyleSheet.create({
     width: 36,
     height: 36,
   },
+  WH44: {
+    width: 44,
+    height: 44,
+  },
+  WH50: {
+    width: 50,
+    height: 50,
+  },
   WH55: {
     width: 55,
     height: 55,
+  },
+  WH56: {
+    width: 56,
+    height: 56,
+  },
+  width55: {
+    width: 55,
+  },
+  height53: {
+    height: 53,
   },
   height25: {
     height: 25,
@@ -1734,4 +1758,7 @@ export const globalStyles = StyleSheet.create({
     marginLeft: 1.5,
     marginTop: 1,
   },
+  mtactualWidthHalf: {
+    marginTop: ACTUAL_WIDTH * 0.5
+  }
 });

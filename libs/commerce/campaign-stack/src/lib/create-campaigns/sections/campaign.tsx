@@ -7,6 +7,7 @@ import { CampaignMobilePreview } from '../views/mobile-preview';
 import { fileData } from '../hooks/useCreateCampaign';
 import { CampaignPreview } from '../views/campaign-preview';
 import { CampaignActionType, CampaignCustomer } from '@zonofi/seller-rtk-store';
+import { TemplatePreview } from '@zonofi/shared';
 
 interface CampaignProps {
   currentStep: string;
@@ -25,11 +26,16 @@ interface CampaignProps {
   openFileSelector: () => void;
   cancelUpload: () => void;
   actionType: CampaignActionType;
+  addProductSuccess: () => void;
   setOpenCustomerUploadDrawer: React.Dispatch<React.SetStateAction<boolean>>;
   openCustomerUploadDrawer: boolean;
-  setOpenCustomersDrawer: React.Dispatch<React.SetStateAction<boolean>>
+  openProductUploadDrawer: boolean;
+  setOpenProductUploadDrawer: React.Dispatch<React.SetStateAction<boolean>>;
+  setOpenCustomersDrawer: React.Dispatch<React.SetStateAction<boolean>>;
   openCustomersDrawer: boolean;
   addCustomerSuccess: () => void;
+  setOpenProductsDrawer: React.Dispatch<React.SetStateAction<boolean>>;
+  openProductsDrawer: boolean;
 }
 
 export const Campaign: React.FC<CampaignProps> = ({
@@ -47,12 +53,31 @@ export const Campaign: React.FC<CampaignProps> = ({
   actionType,
   setOpenCustomerUploadDrawer,
   openCustomerUploadDrawer,
+  openProductUploadDrawer,
+  setOpenProductUploadDrawer,
   setOpenCustomersDrawer,
   openCustomersDrawer,
-  addCustomerSuccess
+  addCustomerSuccess,
+  setOpenProductsDrawer,
+  openProductsDrawer,
+  addProductSuccess
 }) => {
   return (
-    <div className="create-campaign-drawer-campaign-page">
+    <div className="create-campaign-campaign-page">
+      <div className="create-campaign-title">
+        {
+          currentStep === 'Details'
+            ? 'Campaign Details'
+            : currentStep === 'Products'
+            ? 'Select Products'
+            : currentStep === 'Customers' && 'Select Customers'
+          // // : currentStep === 'Preview'
+          // // ? _.isEmpty(campaignData.startDate)
+          // //   ? 'Publish Now'
+          // //   : 'Save & Schedule'
+          // : 'Publish Now'}
+        }
+      </div>
       {(currentStep === 'Details' || currentStep === 'Preview') && (
         <div style={{ display: 'flex', height: '100%', width: '100%' }}>
           {currentStep === 'Details' && (
@@ -87,18 +112,46 @@ export const Campaign: React.FC<CampaignProps> = ({
         </div>
       )}
       {currentStep === 'Products' && (
-        <ProductsList campaignData={campaignData} onChange={onChange} />
+        <div className="create-campaign-campaign-page-product">
+          <ProductsList
+            campaignData={campaignData}
+            onChange={onChange}
+            setOpenProductsDrawer={setOpenProductsDrawer}
+            openProductsDrawer={openProductsDrawer}
+            openProductUploadDrawer={openProductUploadDrawer}
+            setOpenProductUploadDrawer={setOpenProductUploadDrawer}
+            addProductSuccess={addProductSuccess}
+          />
+          <CampaignMobilePreview
+            campaignData={campaignData}
+            fileData={fileData}
+            error={error}
+            fileUploaded={fileUploaded}
+            openUploadModal={openUploadModal}
+            uploadedFileDetails={uploadedFileDetails}
+          />
+        </div>
       )}
       {currentStep === 'Customers' && (
-        <CustomersList
-          campaignData={campaignData}
-          onChange={onChange}
-          setOpenCustomerUploadDrawer={setOpenCustomerUploadDrawer}
-          openCustomerUploadDrawer={openCustomerUploadDrawer}
-          setOpenCustomersDrawer={setOpenCustomersDrawer}
-          openCustomersDrawer={openCustomersDrawer}
-          addCustomerSuccess={addCustomerSuccess}
-        />
+        <div className="create-campaign-campaign-page-product">
+          <CustomersList
+            campaignData={campaignData}
+            onChange={onChange}
+            setOpenCustomerUploadDrawer={setOpenCustomerUploadDrawer}
+            openCustomerUploadDrawer={openCustomerUploadDrawer}
+            setOpenCustomersDrawer={setOpenCustomersDrawer}
+            openCustomersDrawer={openCustomersDrawer}
+            addCustomerSuccess={addCustomerSuccess}
+          />
+          <CampaignMobilePreview
+            campaignData={campaignData}
+            fileData={fileData}
+            error={error}
+            fileUploaded={fileUploaded}
+            openUploadModal={openUploadModal}
+            uploadedFileDetails={uploadedFileDetails}
+          />
+        </div>
       )}
     </div>
   );
