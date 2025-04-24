@@ -31,6 +31,7 @@ interface ProductsScreenSearchViewProps {
   remapLine?: POLineData;
   remapProductType?: RemapProductType;
   onCloseRemapModal: () => void;
+  customerId?: string;
 }
 export const ProductsScreenSearchView: React.FC<
   ProductsScreenSearchViewProps
@@ -44,6 +45,7 @@ export const ProductsScreenSearchView: React.FC<
   remapLine,
   remapProductType,
   onCloseRemapModal,
+  customerId,
 }) => {
   const searchKey = useAppSelector(getSearchKey);
   const imageSearchKey = useAppSelector(getImageSearchKey);
@@ -57,6 +59,7 @@ export const ProductsScreenSearchView: React.FC<
     resetPageNo: resetPageNo,
     searchKey,
     isSearchPaginated: true,
+    customerId,
   });
 
   const {
