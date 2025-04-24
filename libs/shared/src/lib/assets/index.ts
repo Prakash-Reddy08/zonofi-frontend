@@ -144,6 +144,7 @@ import InputInfo from './svgs/InputInfo.svg';
 import InputInfoError from './svgs/InputInfo_error.svg';
 import LockIconNew from './svgs/Lock-Icon.svg';
 import UnLockIconNew from './svgs/Unlock-Icon.svg';
+import MapIconNew from './svgs/MapIcon.svg';
 import LockNewIcon from './svgs/LockIcon_new.svg';
 import UnLockNewIcon from './svgs/UnlockIcon_new.svg';
 import WhatsAppDisableIcon from './svgs/WhatsApp_disabled.svg';
@@ -370,6 +371,7 @@ import CampaignDefaultTemplateLocation from './svgs/campaign-default-template-lo
 import EditPencilIconWhite from './svgs/edit-pencil-white.svg';
 import DocumentColor from './svgs/document-color.svg';
 import DefaultCheckboxNew from './svgs/default-checkbox-new.svg';
+import NoDivisionsIcon from './svgs/NoDivision_Icon.svg';
 import CheckedCheckboxNew from './svgs/checked-checkbox-new.svg';
 import NeutralCheckboxNew from './svgs/neutral-checkbox-new.svg';
 import DownloadHistory from './svgs/download_history.svg';
@@ -810,6 +812,7 @@ export const SHARED_SVGS = {
   InputInfoError,
   LockIconNew,
   UnLockIconNew,
+  MapIconNew,
   LockNewIcon,
   UnLockNewIcon,
   InviteIcon,
@@ -917,6 +920,7 @@ export const SHARED_SVGS = {
   CampaignDefaultTemplateLocation,
   ProductDefaultTemplate,
   DefaultCheckboxNew,
+  NoDivisionsIcon,
   CheckedCheckboxNew,
   NeutralCheckboxNew,
   NonSelectIcon,

@@ -235,7 +235,8 @@ export const ZoCustomerDetails: React.FC<ZoCustomerDetailsProps> = ({
             )}
 
             <div className="icon_section">
-              <span title={customer.isLocked ? 'Locked' : 'Unlocked'}>
+              <span title={customer.isLocked ? 'Locked' : 'Unlocked'}
+                className={`status-wrapper ${customer.isLocked ? 'locked' : 'unlocked'}`}>
                 <span className="icon">
                   <img
                     src={
