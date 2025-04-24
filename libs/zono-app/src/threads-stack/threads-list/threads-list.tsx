@@ -16,6 +16,7 @@ import { RefreshControl } from 'react-native';
 import { ThreadsScreenTabs } from '../../types';
 import { RouteItem } from './route-item';
 import { useFocusEffect } from '@react-navigation/native';
+import { isNull } from 'lodash';
 
 export interface ThreadsSection {
   title: string;
@@ -36,6 +37,7 @@ interface ThreadsListProps {
   filtersApplied: boolean;
   onActiveCheckIn: () => void;
   currentTab: ThreadsScreenTabs;
+  isArchive?: boolean;
 }
 
 function isChannelByFolderArray(
@@ -91,10 +93,12 @@ const ListEmptyComponent: React.FC<{ type: ThreadsScreenTabs | null }> = ({
   );
 };
 
-const ListHeaderComponent: React.FC<{ isArchive: boolean }> = ({
-  isArchive,
-}) => {
-  if (isArchive) return <ClosedThreadActionHeader />;
+const ListHeaderComponent: React.FC<{
+  type: ThreadsScreenTabs | null;
+  isArchive: boolean;
+}> = ({ type, isArchive }) => {
+  if ((isNull(type) || type === ThreadsScreenTabs.Issues) && !isArchive)
+    return <ClosedThreadActionHeader />;
   return null;
 };
 
@@ -109,6 +113,7 @@ export const ThreadsList: React.FC<ThreadsListProps> = ({
   filtersApplied,
   onActiveCheckIn,
   currentTab,
+  isArchive = false,
 }) => {
   const { fetchChannelMetadata, hasNextPage } = useGetPaginatedThreadsList(
     type ? THREADS_SCREEN_TABS_MAP[type] : ChannelCustomType.All
@@ -153,7 +158,9 @@ export const ThreadsList: React.FC<ThreadsListProps> = ({
         renderTitle={(title) => <RenderTitle title={title} />}
         ItemSeparatorComponent={ItemSeparatorComponent}
         ListEmptyComponent={<ListEmptyComponent type={type} />}
-        ListHeaderComponent={<ListHeaderComponent type={type} />}
+        ListHeaderComponent={
+          <ListHeaderComponent type={type} isArchive={isArchive} />
+        }
         onEndReachedThreshold={0.5}
         onEndReached={onEndReached}
         refreshControl={
@@ -197,7 +204,9 @@ export const ThreadsList: React.FC<ThreadsListProps> = ({
       )}
       ItemSeparatorComponent={ItemSeparatorComponent}
       ListEmptyComponent={<ListEmptyComponent type={type} />}
-      ListHeaderComponent={<ListHeaderComponent type={type} />}
+      ListHeaderComponent={
+        <ListHeaderComponent type={type} isArchive={isArchive} />
+      }
       onEndReachedThreshold={0.5}
       onEndReached={onEndReached}
       refreshControl={
