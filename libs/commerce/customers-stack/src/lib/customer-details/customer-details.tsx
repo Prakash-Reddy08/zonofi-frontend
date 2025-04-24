@@ -756,7 +756,7 @@ export const CustomerDetails: React.FC<CustomerDetailsProps> = ({
               <div
                 className="form-field"
                 style={{
-                  marginBottom: 20,
+                  marginBottom: 0,
                   fontFamily: "'Segoe-UI', sans-serif",
                 }}
               >

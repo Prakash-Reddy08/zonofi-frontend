@@ -49,6 +49,7 @@ export const HomeLayout = () => {
   const [updateFCMToken] = useUpdateFCMTokenMutation();
   const { getClientToken, addMessageListener } = usePushNotificationService();
   const [showRequestPopUp, setShowRequestPopUp] = useState(false);
+  const [newSellerName, setNewSellerName] = useState<string>('');
 
   const [usertourUserData, setUsertourUserdata] = useState<any>({});
   const [newHomeScreen, setNewHomeScreen] = useState<boolean>(false);
@@ -143,6 +144,9 @@ export const HomeLayout = () => {
       !workspacesResponse?.isFetching
     ) {
       console.log('workspaces response : ', workspacesResponse?.data);
+      setNewSellerName(
+        workspacesResponse?.data?.[0]?.businessDetails?.companyName
+      );
       const shouldNewHomePageBeRendered =
         workspacesResponse?.data?.[0]?.isSelfService &&
         workspacesResponse?.data?.[0]?.isSellerTeamOwner;
@@ -164,6 +168,7 @@ export const HomeLayout = () => {
           checklistItem={checklistItem}
           sessionId={sessionId}
           emitChecklistEvents={emitChecklistEvents}
+          newSellerName={newSellerName}
         />
       ) : (
         <CompanyHome />

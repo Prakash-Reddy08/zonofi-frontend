@@ -148,14 +148,14 @@ export const ActivityView = (props: ActivityViewProps) => {
                     clockinTime={
                       isEmpty(data.tripData?.clockintime)
                         ? '-'
-                        : convertTo12Hour(
-                          data.tripData?.clockintime)
+                        : moment(
+                          data.tripData?.clockintime).format('DD/MM/YYYY hh:mm A')
                     }
                     clockOutTime={
                       isEmpty(data.tripData.clockouttime)
                         ? '-'
-                        : convertTo12Hour(
-                          data.tripData?.clockouttime)
+                        : moment(
+                          data.tripData?.clockouttime).format('DD/MM/YYYY hh:mm A')
                     }
                     visits={data?.visits}
                     visitId={visitId}

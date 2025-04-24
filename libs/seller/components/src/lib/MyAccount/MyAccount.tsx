@@ -45,6 +45,7 @@ export const MyAccount: React.FC = () => {
   const [isSaveActive, setIsSaveActive] = useState(false);
   const [fetchWorkspace, workspaceResponse] = useLazyGetWorkspaceQuery();
   const workspaceId = workspaceData.id;
+  const { spaceName } = workspaceData;
   const userData = useAppSelector(getUserData);
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -500,7 +501,7 @@ export const MyAccount: React.FC = () => {
               screenWidth={screenWidth}
             /> */}
             <ContactDetails
-              name={userData?.firstName}
+              name={spaceName}
               phoneNumber={`+${userData?.mobile?.slice(
                 1,
                 userData?.mobile?.length - 10

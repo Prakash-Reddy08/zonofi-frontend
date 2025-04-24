@@ -2,13 +2,14 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  width: 72%
+  min-width: 72%
 }
 
 .screen-stepper-step-circle {
   display: flex;
   height: 1.5rem;
   width: 1.5rem;
+  min-width: 1.5rem;
   border-radius: 50%;
   align-items: center;
   justify-content: center;
