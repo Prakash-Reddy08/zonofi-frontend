@@ -183,6 +183,7 @@ export const workspaceApi = Api.injectEndpoints({
         return {
           url: `/rewards-vault/api/billing/planDetails/${arg.sellerWorkspaceId}`,
           method: 'GET',
+          params: { sellerWorkspaceId: arg.sellerWorkspaceId },
         };
       },
     }),

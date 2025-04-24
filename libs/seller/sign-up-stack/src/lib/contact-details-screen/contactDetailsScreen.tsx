@@ -125,8 +125,10 @@ export const ContactDetailsScreen: React.FC<ContactDetailsScreenProps> = ({
                 onBlur={() => {}}
                 inputFieldProps={{
                   value: sellerDetails?.contactName,
-                  onChange: (e: { target: { value: string } }) =>
-                    onUpdateValue('contactName', e.target.value),
+                  onChange: (e: { target: { value: string } }) => {
+                    const value = e.target.value.replace(/[^a-zA-Z\s]/g, '');
+                    onUpdateValue('contactName', value);
+                  },
                 }}
               />
               {contactNameError && (
