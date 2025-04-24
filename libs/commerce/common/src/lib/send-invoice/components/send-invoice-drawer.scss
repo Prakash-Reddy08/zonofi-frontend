@@ -45,6 +45,13 @@
     &-right {
       @include flexGap(row, 8px);
 
+      &-download {
+        width: 22px;
+        height: 22px;
+        padding: 2px;
+        cursor: pointer;
+      }
+
       &-seperator {
         width: 1px;
         height: 24px;

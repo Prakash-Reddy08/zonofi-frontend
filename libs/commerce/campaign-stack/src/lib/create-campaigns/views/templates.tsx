@@ -16,10 +16,12 @@ import {
   TableSkeleton,
   TexWithTruncate,
   ThemeContext,
+  ChartSkeleton,
 } from '@zonofi/shared';
 import _ from 'lodash';
 import { processProductText, processText } from './mobile-preview';
 import { ChatSVGS } from '@zonofi/chats-common';
+import { Skeleton } from '@mui/material';
 
 interface TemplatesProps {
   setSelectedTemplate_?: React.Dispatch<CampaignTemplate>;
@@ -327,31 +329,42 @@ export const Templates: React.FC<TemplatesProps> = ({
         setShowTemplateSelectWarning={setShowTemplateSelectWarning}
       />
       {isTemplatesLoading ? (
-       <div style={{ flex: 1, display: 'flex', backgroundColor: '#fff', width: '90%', minHeight: '77vh' }}>
-       <TableSkeleton columnCount={3} />
-     </div>
+        <div
+          style={{
+            flex: 1,
+            display: 'flex',
+            width: '90%',
+            minHeight: '77vh',
+          }}
+        >
+          <div
+            style={{
+              ...globalStyles.displayFlex,
+              justifyContent: 'space-around',
+              flexWrap: 'wrap',
+              width: '100%',
+            }}
+          >
+            {Array.from({ length: 8 })?.map((item, index) => (
+              <div style={{ height: 400, width: '22%' }}>
+                <Skeleton
+                  animation="wave"
+                  variant="text"
+                  sx={{
+                    flex: '1 1 0',
+                    height: '100%',
+                    marginTop: `-${18 * (index + 1)}px`,
+                    borderRadius: '8px',
+                  }}
+                />
+              </div>
+            ))}
+          </div>
+        </div>
       ) : (
-       
         <div className="campaign-template-list-container">
           <div className="campaign-template-list">
-            {templateData
-              ?.slice(0, columnLength)
-              ?.map((template: any) => renderTemplate(template))}
-          </div>
-          <div className="campaign-template-list">
-            {templateData
-              ?.slice(columnLength, columnLength + columnLength)
-              ?.map((template: any) => renderTemplate(template))}
-          </div>
-          <div className="campaign-template-list">
-            {templateData
-              ?.slice(columnLength + columnLength, columnLength + columnLength + columnLength)
-              ?.map((template: any) => renderTemplate(template))}
-          </div>
-          <div className="campaign-template-list">
-            {templateData
-              ?.slice( columnLength + columnLength + columnLength, templateData?.length)
-              ?.map((template: any) => renderTemplate(template))}
+            {templateData?.map((template: any) => renderTemplate(template))}
           </div>
         </div>
       )}

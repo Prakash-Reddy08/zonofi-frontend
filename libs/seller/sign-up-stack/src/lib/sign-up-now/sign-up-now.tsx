@@ -6,6 +6,7 @@ import { useSignUpNow } from './hooks/use-sign-up-now';
 import { isEmpty } from 'lodash';
 import OtpInput from 'react-otp-input';
 import { SHARED_SVGS } from '@zonofi/shared';
+import { Button } from '@mui/material';
 
 interface SignUpNowProps {
   setIsOtpVerified: (val: boolean) => void;
@@ -40,40 +41,56 @@ export const SignUpNow: React.FC<SignUpNowProps> = ({
     <SignUpContainer>
       <div className="sign-up-now">
         <div className="sign-up-now-heading">
-          <span className="primary-font-semibold seller-font-size-heading">
+          <span className="primary-font-bold seller-font-size-heading">
             Sign up now
-          </span>
-          <span className="primary-font-regular">
-            Get 15 days trial, then 3 months for ₹15,000.
           </span>
         </div>
         <div className="sign-up-now-inputs">
-          <ZoInputText
-            title={'Mobile Number / Email Id'}
-            name={'email'}
-            required={true}
-            startAdornment={isEmail ? '' : '+91'}
-            value={loginVal}
-            onBlur={(val: string) => {}}
-            helperText="Only phone number flow is implemented for now"
-            focusInput={!showOtpInput}
-            disabled={showOtpInput}
-            inputFieldProps={{
-              name: 'loginVal',
-              value: loginVal,
-              onChange: (e: { target: { value: string } }) => {
-                const value = e.target.value;
-                // const value = e.target.value.replace(/\D/g, ''); // Remove non-numeric characters
-                if (!isEmail && value.length <= 10) {
-                  // Allow only up to 10 digits
-                  setLoginVal(value);
-                } else {
-                  setLoginVal(value);
-                }
-              },
-              maxLength: !isEmail ? 10 : undefined,
-            }}
-          />
+          {!showOtpInput && (
+            <ZoInputText
+              title={'Mobile Number / Email Id'}
+              name={'email'}
+              required={true}
+              startAdornment={isEmail ? '' : '+91'}
+              value={loginVal}
+              onBlur={(val: string) => {}}
+              helperText="A 4 digit code will be sent"
+              focusInput={!showOtpInput}
+              disabled={showOtpInput}
+              inputFieldProps={{
+                name: 'loginVal',
+                value: loginVal,
+                onChange: (e: { target: { value: string } }) => {
+                  const value = e.target.value;
+                  // const value = e.target.value.replace(/\D/g, ''); // Remove non-numeric characters
+                  if (!isEmail && value.length <= 10) {
+                    // Allow only up to 10 digits
+                    setLoginVal(value);
+                  } else {
+                    setLoginVal(value);
+                  }
+                },
+                maxLength: !isEmail ? 10 : undefined,
+              }}
+            />
+          )}
+          {showOtpInput && (
+            <div className="sign-up-now-inputs-change">
+              <span className="sign-up-now-inputs-change-heading primary-font-regular">
+                Mobile Number / Email Id<span>*</span>
+              </span>
+              <div className="sign-up-now-inputs-change-number">
+                <span className="sign-up-now-inputs-change-number-text primary-font-regular">{`+91 ${loginVal}`}</span>
+                <Button
+                  className="sign-up-now-inputs-change-number-button primary-font-regular"
+                  variant="text"
+                  onClick={() => setShowOtpInput(false)}
+                >
+                  Change
+                </Button>
+              </div>
+            </div>
+          )}
           {!showOtpInput && (
             <>
               {errorMessage && (
@@ -96,34 +113,38 @@ export const SignUpNow: React.FC<SignUpNowProps> = ({
           )}
           {showOtpInput && (
             <>
-              <span>Please enter 4 digit code sent to your mobile number</span>
-              <OtpInput
-                value={otpToLogin}
-                onChange={setOtpToLogin}
-                numInputs={4}
-                inputType="number"
-                shouldAutoFocus={true}
-                renderInput={(props) => <input {...props} />}
-                renderSeparator={<> </>}
-                containerStyle={{
-                  width: '100%',
-                  gap: 10,
-                }}
-                inputStyle={{
-                  flex: 1,
-                  height: 55,
-                  borderRadius: 5,
-                  border: '1px solid #bebebe',
-                  fontSize: 16,
-                }}
-              />
+              <div className="otp-input-container">
+                <span>
+                  Please enter 4 digit code sent to your mobile number
+                </span>
+                <OtpInput
+                  value={otpToLogin}
+                  onChange={setOtpToLogin}
+                  numInputs={4}
+                  inputType="number"
+                  shouldAutoFocus={true}
+                  renderInput={(props) => <input {...props} />}
+                  renderSeparator={<> </>}
+                  containerStyle={{
+                    width: '100%',
+                    gap: 12,
+                  }}
+                  inputStyle={{
+                    flex: 1,
+                    height: 55,
+                    borderRadius: 5,
+                    border: '1px solid #bebebe',
+                    fontSize: 16,
+                  }}
+                />
+              </div>
               <div className="otp-resend-timer-wrapper">
                 {timer > 0 ? (
-                  <span className="primary-font-semibold">
+                  <span className="otp-resend-timer-wrapper-text primary-font-semibold seller-font-size-medium">
                     Resend OTP in: {formatTime(timer)}
                   </span>
                 ) : (
-                  <span className="primary-font-semibold">
+                  <span className="primary-font-semibold seller-font-size-medium">
                     Resend OTP in 0:00
                   </span>
                 )}

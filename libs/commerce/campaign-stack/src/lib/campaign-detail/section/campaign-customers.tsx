@@ -181,6 +181,7 @@ export const CampaignCustomers: React.FC<CampaignCustomersProps> = ({
           'pagination',
         ]}
         customHeight={60}
+        heading={{ text: 'Customers', fontSize: 16 }}
         pagination={{
           startRecord: startRecord,
           endRecord: endRecord,

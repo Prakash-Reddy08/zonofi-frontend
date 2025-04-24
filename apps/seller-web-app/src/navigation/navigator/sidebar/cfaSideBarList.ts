@@ -86,7 +86,7 @@ export const cfaSideBarList = [
     icon: SVGS.ReportsIcon,
   },
   {
-    path: CFA_COMMERCE_APP_ROUTES.DIVISIONS_LIST,
+    path: ALL_ROUTES.DIVISIONS_LIST.path,
     permissions: PERMISSIONS_LIST.DIVISIONS_LIST.permissions,
     name: 'Divisions',
     icon: SVGS.DivisionsTabIcon,

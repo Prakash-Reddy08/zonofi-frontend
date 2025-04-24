@@ -324,6 +324,7 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
               onChange: (e) => onChange('campaignName', e.target.value),
               type: 'text',
             }}
+            placeholder='Enter name'
             required={true}
             onFocus={() => {}}
             onBlur={() => {}}

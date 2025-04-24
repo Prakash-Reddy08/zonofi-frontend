@@ -255,10 +255,10 @@ export const InvoicesList: React.FC<InvoicesListProps> = ({
       const messageStatus = item?.messageStatus
         ? item?.messageStatus?.MESSAGE_SEEN
           ? MessageStatus.MESSAGE_SEEN
-          : item?.messageStatus?.MESSAGE_SENT
-          ? MessageStatus.MESSAGE_SENT
           : item?.messageStatus?.MESSAGE_DELIVERED
           ? MessageStatus.MESSAGE_DELIVERED
+          : item?.messageStatus?.MESSAGE_SENT
+          ? MessageStatus.MESSAGE_SENT
           : null
         : null;
       const engagedStatus = item?.messageStatus

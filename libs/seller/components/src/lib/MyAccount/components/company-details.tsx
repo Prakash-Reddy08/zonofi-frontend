@@ -55,7 +55,7 @@ const CompanyDetails: React.FC<CompanyDetailsProps> = ({
           <div className="detail-item">
             <span className="label primary-font-regular">GSTIN</span>
             <div className="value gstin-value primary-font-regular">
-              {gstin}
+              {gstin || '-'}
               <img src={SVGS.Approval} alt="" />
             </div>
           </div>

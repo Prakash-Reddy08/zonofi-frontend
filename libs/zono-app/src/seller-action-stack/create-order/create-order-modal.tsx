@@ -122,7 +122,9 @@ export const CreateOrderModal = React.forwardRef(
         };
         onUploadDoc(file);
       } catch (error) {
-        dispatchError();
+        if (error instanceof Error && !error.message.includes('cancel')) {
+          dispatchError();
+        }
       }
     };
 

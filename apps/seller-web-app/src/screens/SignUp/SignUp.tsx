@@ -4,6 +4,7 @@ import {
   BusinessCategory,
   CompanyDetailsScreen,
   ContactDetailsScreen,
+  ErrorScreen,
   LoadingScreen,
   PlanYourBusiness,
   RegistredScreen,
@@ -32,6 +33,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { useNavigate } from 'react-router-dom';
 import { isEmpty } from 'lodash';
+import moment from 'moment';
 
 export enum SignUpStep {
   OTP = 'OTP',
@@ -44,6 +46,7 @@ export enum SignUpStep {
   PLAN_BUSINESS = 'PLAN_BUSINESS',
   LOADING = 'LOADING',
   LAUNCH = 'LAUNCH',
+  ERROR = 'ERROR',
 }
 
 export const SignUp: React.FC<{ initialStep?: SignUpStep }> = ({
@@ -124,6 +127,14 @@ export const SignUp: React.FC<{ initialStep?: SignUpStep }> = ({
       ...(sellerDetails?.gstin?.length !== 0
         ? { gstIn: sellerDetails?.gstin }
         : {}),
+      ...(sellerDetails?.gstValidTill
+        ? {
+            gstValidityEndDate: moment(
+              sellerDetails?.gstValidTill,
+              'DD/MM/YYYY'
+            ).format('YYYY-MM-DD'),
+          }
+        : {}),
       companyName: sellerDetails?.companyName,
       address: {
         address1: sellerDetails?.address,
@@ -134,7 +145,7 @@ export const SignUp: React.FC<{ initialStep?: SignUpStep }> = ({
       },
       firstName: sellerDetails?.contactName,
       companyEmail: sellerDetails?.emailId,
-      bussinessCategory: sellerDetails?.category,
+      businessCategory: sellerDetails?.category,
       industry: sellerDetails?.industry,
       planCode,
     });
@@ -233,6 +244,9 @@ export const SignUp: React.FC<{ initialStep?: SignUpStep }> = ({
               onRegister(planCode);
               setStep(SignUpStep.LOADING);
             }}
+            onError={() => {
+              setStep(SignUpStep.ERROR);
+            }}
           />
         );
       case SignUpStep.LOADING:
@@ -245,6 +259,8 @@ export const SignUp: React.FC<{ initialStep?: SignUpStep }> = ({
             isLoading={isLaunching}
           />
         );
+      case SignUpStep.ERROR:
+        return <ErrorScreen />;
       default:
         return null;
     }
