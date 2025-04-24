@@ -20,7 +20,7 @@ import {
   getPrincipalWorkspaceDetails,
 } from '@zonofi/seller-rtk-store';
 import { UploadToS3, FileUploadOutput } from '@zonofi/common';
-import { getDocumentAsync } from '@zonofi/shared';
+import { getDocumentAsync, getFileInfo } from '@zonofi/shared';
 import { Button, Menu, MenuItem, Dialog, DialogContent } from '@mui/material';
 
 interface ProductImagesProps {
@@ -51,7 +51,6 @@ const ImagesTab: React.FC<ProductImagesProps> = ({
 
   const showEmptyState =
     data?.products?.[0]?.productVariants?.[0]?.assets?.length === 0;
-
 
   const [isFileError, setIsFileError] = useState<boolean>(false);
 
@@ -134,16 +133,17 @@ const ImagesTab: React.FC<ProductImagesProps> = ({
   }, []);
   const workspaceId = useAppSelector(getWorkspaceId);
 
-  const [getPresignedUrl, getPresignedUrlRespnse] =
+  const [getPresignedUrl, getPresignedUrlResponse] =
     useUploadWorkspaceDocumentsMutation();
 
   const handleFileSelect = async () => {
     const result = await getDocumentAsync({
-      type: 'image/*',
+      type: 'image/jpeg,image/jpg,image/png',
       multiple: true,
     });
 
     if (result && result.type === 'success' && result.output) {
+      console.log('File received : ', result);
       setIsUploading(true);
       const imageFile = result.output[0]; // Handle first file for now
       setFile(imageFile);
@@ -162,10 +162,7 @@ const ImagesTab: React.FC<ProductImagesProps> = ({
           fileExtensionFromFileName === 'jpg'
             ? 'image/jpg'
             : imageFile.file.type,
-        // subType:
-        //   data?.products?.[0]?.productVariants?.[0]?.assets.length === 0
-        //     ? 'featured'
-        //     : 'gallery',
+        subType: 'featured',
         entityId: fileNameWithoutExtension,
         workspaceId: workspaceId,
       });
@@ -356,18 +353,23 @@ const ImagesTab: React.FC<ProductImagesProps> = ({
   };
 
   React.useEffect(() => {
-    if (getPresignedUrlRespnse.isSuccess && getPresignedUrlRespnse.data) {
-      const { presignedUrl } = getPresignedUrlRespnse.data;
+    if (getPresignedUrlResponse.isSuccess && getPresignedUrlResponse.data) {
+      const { presignedUrl } = getPresignedUrlResponse.data;
+      console.log('success in file uploade : ', getPresignedUrlResponse?.data);
       onUploadFile({
         presignedUrl,
         uploadType: reuploading ? 'reupload' : 'new_upload',
         sequenceNo: reuploadSequenceNo,
       });
     }
-    if (getPresignedUrlRespnse?.isError) {
+    if (getPresignedUrlResponse?.isError) {
+      console.error(
+        'error getting presigned url : ',
+        getPresignedUrlResponse?.error
+      );
       setIsFileError(true);
     }
-  }, [getPresignedUrlRespnse]);
+  }, [getPresignedUrlResponse]);
 
   const emptyStateRender = () => {
     return (
@@ -383,23 +385,24 @@ const ImagesTab: React.FC<ProductImagesProps> = ({
         </p>
 
         <div className="dropdown-wrapper">
-          {!isFileError &&
+          {!isFileError && (
             <p
-              className='primary-font-regular'
+              className="primary-font-regular"
               style={{
                 fontSize: '12px',
                 color: '#000000',
-                marginTop: '0px'
+                marginTop: '0px',
               }}
             >
               Accepted file formats <b>JPEG, PNG</b>
             </p>
-          }
+          )}
           <button
             className="add-image-btn"
             onClick={() => {
               // setShowEmptyState(false);
               setIsDropdownOpen(!isDropdownOpen);
+              handleUploadClick();
             }}
           >
             <Upload size={18} />
@@ -418,16 +421,17 @@ const ImagesTab: React.FC<ProductImagesProps> = ({
               </button> */}
             </div>
           )}
-          {isFileError &&
+          {isFileError && (
             <p
-              className='primary-font-regular'
+              className="primary-font-regular"
               style={{
                 color: 'red',
-                fontSize: '12px'
+                fontSize: '12px',
               }}
-            ><b>Invalid file format </b>Please upload JPEG/PNG format images</p>
-
-          }
+            >
+              <b>Invalid file format </b>Please upload JPEG/PNG format images
+            </p>
+          )}
         </div>
       </div>
     );
@@ -483,7 +487,9 @@ const ImagesTab: React.FC<ProductImagesProps> = ({
                     )}
                   </div>
                   <div className="media-item-meta">
-                    {false ? 'MP4' : 'JPG'}
+                    {false
+                      ? 'MP4'
+                      : getFileInfo(item.filename).extension?.toUpperCase()}
                     {/* • */}
                     {/* {item.size} */}
                     {/* {item.source && (
@@ -562,18 +568,18 @@ const ImagesTab: React.FC<ProductImagesProps> = ({
             color: 'red',
           }}
         >
-          {!isFileError &&
+          {!isFileError && (
             <p
-              className='primary-font-regular'
+              className="primary-font-regular"
               style={{
                 fontSize: '12px',
                 color: '#000000',
-                marginTop: '0px'
+                marginTop: '0px',
               }}
             >
               Accepted file formats <b>JPEG, PNG</b>
             </p>
-          }
+          )}
           <button
             className="add-image-btn"
             onClick={() => {
@@ -602,16 +608,17 @@ const ImagesTab: React.FC<ProductImagesProps> = ({
               </button>
             </div>
           )}
-          {isFileError &&
+          {isFileError && (
             <p
-              className='primary-font-regular'
+              className="primary-font-regular"
               style={{
                 color: 'red',
-                fontSize: '12px'
+                fontSize: '12px',
               }}
-            ><b>Invalid file format </b>Please upload JPEG/PNG format images</p>
-
-          }
+            >
+              <b>Invalid file format </b>Please upload JPEG/PNG format images
+            </p>
+          )}
         </div>
       </div>
     );

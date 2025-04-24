@@ -169,6 +169,7 @@ import CheckboxDisabled from './svgs/checkbox-disabled.svg';
 import CheckboxDisabledNew from './svgs/checkbox-disabledNew.svg';
 import { ReactComponent as TickDoneCheck } from './svgs/tick-done-check.svg';
 import { ReactComponent as CloseIconBlack } from './svgs/close.svg';
+import { ReactComponent as UploadHistory } from './svgs/upload-history.svg';
 import Invoice from './svgs/invoice.svg';
 import RemoveIcon from './svgs/remove-icon.svg';
 
@@ -338,6 +339,7 @@ export const SVGS = {
   CloseIconBlack,
   Invoice,
   RemoveIcon,
+  UploadHistory,
 };
 
 export const PNGS = {

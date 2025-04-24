@@ -220,7 +220,7 @@ export const userApi = Api.injectEndpoints({
     }),
     regenerateToken: build.mutation<
       UserTokens,
-      { refreshToken: string; token: string }
+      { refreshToken: string; token: string; workspaceId?: string }
     >({
       query(arg) {
         return {

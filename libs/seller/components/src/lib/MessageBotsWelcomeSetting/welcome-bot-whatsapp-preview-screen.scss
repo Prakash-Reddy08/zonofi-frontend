@@ -1,0 +1,169 @@
+.welcome-bot-preview-container {
+  display: flex;
+  flex: 0.4;
+  max-width: 362px;
+  height: 567px;
+  flex-direction: column;
+  border-radius: 16px;
+  box-shadow: 0px 1px 4px 0px rgba(0, 0, 0, 0.16);
+  background-color: #efe6dd;
+  position: relative;
+  overflow: hidden;
+  .welcome-bot-preview-container-header {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    align-items: center;
+    padding: 16px 12px;
+    box-sizing: border-box;
+    background: #008069;
+    border-top-left-radius: 16px;
+    border-top-right-radius: 16px;
+    color: white;
+
+    &-arrow {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    &-title {
+      display: flex;
+      justify-content: flex-start;
+      align-items: center;
+      font-size: 16px;
+      line-height: 22px;
+      flex: 1;
+    }
+
+    &-end {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+  }
+
+  .welcome-bot-preview-container-body {
+    display: flex;
+    justify-content: flex-start;
+    flex: 1;
+    overflow: auto;
+    align-items: flex-start;
+    padding: 16px 12px;
+    box-sizing: border-box;
+    gap: 4px;
+  }
+
+  .welcome-bot-preview-container-footer {
+    display: flex;
+    justify-self: flex-end;
+    justify-content: center;
+    padding-block: 12px;
+    align-items: center;
+    width: 100%;
+  }
+}
+
+// Menu Overlay
+.menu-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  z-index: 2;
+  background-color: #06060682;
+  .menu-container {
+    background-color: #ecf0f5;
+    border-radius: 16px 16px 0 0;
+    width: 100%;
+    height: 94%;
+    display: flex;
+    flex-direction: column;
+    .menu-header {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 12px;
+      border-bottom: 1px solid #e0e0e0;
+      .notch {
+        height: 4px;
+        background-color: #bfc0c2;
+        width: 40%;
+        margin: auto;
+      }
+      &-options {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+
+        .cancel-button {
+          color: #454545;
+          font-size: 14px;
+          cursor: pointer;
+          padding: 0;
+        }
+
+        .menu-title {
+          font-size: 14px;
+          color: #091e42;
+        }
+
+        .more-options {
+          rotate: 90deg;
+        }
+      }
+    }
+
+    .user-prompt {
+      display: flex;
+      align-items: flex-start;
+      font-size: 12px;
+      padding: 16px 12px 4px 12px;
+      color: #8c8c8c;
+      text-transform: uppercase;
+    }
+
+    .options-list {
+      flex: 1;
+      background-color: #ffffff;
+      margin: 0 12px;
+      border-top-left-radius: 20px;
+      border-top-right-radius: 20px;
+      overflow: scroll;
+      .option-item {
+        padding: 16px 20px;
+        border-bottom: 1px solid #f0f0f0;
+        cursor: pointer;
+        transition: background-color 0.2s;
+
+        &:last-child {
+          border-bottom: none;
+        }
+
+        &:active {
+          background-color: #f0f0f0;
+        }
+
+        .option-content {
+          .option-title {
+            margin: 0;
+            font-size: 16px;
+            font-weight: 400;
+            color: #1a1a1a;
+          }
+
+          .option-description {
+            margin: 4px 0 0;
+            font-size: 14px;
+            color: #8a8a8a;
+          }
+        }
+      }
+    }
+  }
+}

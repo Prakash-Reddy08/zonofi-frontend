@@ -10,6 +10,7 @@ import EmojiPicker, { Emoji } from 'emoji-picker-react';
 import Highlighter from 'react-highlight-words';
 import { SHARED_SVGS, useOuterClick } from '@zonofi/shared';
 import './markdown-editor.scss';
+import { ZoButton } from '@zonofi/zo-components';
 // Types for our component props
 export interface MarkdownEditorProps {
   text: string;
@@ -313,17 +314,15 @@ export const MarkdownEditor: React.FC<MarkdownEditorProps> = ({
 
           <div className="toolbar-separator" />
 
-          <button
-            className={`add-variable-btn ${
-              isComponentDisabled ? 'add-variable-btn--disabled' : ''
-            }`}
+          <ZoButton
+            variant="secondary"
             onClick={handleVariableButtonClick}
             disabled={isComponentDisabled}
-          >
-            <SHARED_SVGS.AddCircleUnfilled width={20} height={20} />
-            Add Variable
-            <SHARED_SVGS.InfoIconButton width={20} height={20} />
-          </button>
+            label={'Add Variable'}
+            className="add-variable-btn"
+            startIcon={<img src={SHARED_SVGS.AddBlueIcon} alt="" />}
+            endIcon={<SHARED_SVGS.InfoIconButton />}
+          />
         </div>
 
         <div className="primary-font-regular key-container">

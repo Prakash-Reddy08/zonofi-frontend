@@ -375,6 +375,7 @@ export const CartScreenModalGroup = forwardRef(
           remapLine={selectedPoLine!}
           onUpdatePoLine={onUpdatePoLine}
           searchType={cartSearchModalType}
+          customerId={selectedPrincipal?.inviteId}
         />
         <OrderLineDetailModal
           ref={orderLineDetailModalRef}

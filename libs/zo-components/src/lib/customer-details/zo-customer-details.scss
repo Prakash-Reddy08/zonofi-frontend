@@ -40,6 +40,10 @@
           align-content: center;
           gap: 4px;
 
+          .status-wrapper.unlocked {
+            display: none;
+          }
+
           .notsent {
             background: #f0f0f0;
             padding: 4px;

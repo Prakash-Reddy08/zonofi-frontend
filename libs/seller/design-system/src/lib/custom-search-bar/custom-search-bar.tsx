@@ -497,6 +497,7 @@ const styles = EStyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     flex: 1,
+    gap: 16,
     height: '100%',
     paddingHorizontal: 5,
   },

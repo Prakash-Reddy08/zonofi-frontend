@@ -687,6 +687,11 @@ const Customers: React.FC = () => {
               <Button
                 variant="outlined"
                 startIcon={<AddCircleOutlineIcon />} // MUI Icon
+                endIcon={<img src={SHARED_SVGS.ArrowDownBlue} alt=""
+                  style={{
+                    transition: 'transform 0.3s ease',
+                    transform: popup ? 'rotate(180deg)' : 'rotate(0deg)',
+                  }} />}
                 sx={{
                   // borderColor: '#78c4ef',
                   color: '#33A7E8',

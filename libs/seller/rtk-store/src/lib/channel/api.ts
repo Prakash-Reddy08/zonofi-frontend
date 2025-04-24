@@ -37,6 +37,7 @@ import {
   ListMessageBotsRequest,
   ListMessageBotsResponse,
   UpdateMessageBotSettingRequest,
+  DeleteMessageBotRequest,
 } from './model';
 import {
   commsSlice,
@@ -662,6 +663,15 @@ export const communicationApi = Api.injectEndpoints({
         };
       },
     }),
+
+    deleteMessageBot: builder.mutation<any, DeleteMessageBotRequest>({
+      query(arg) {
+        return {
+          url: `hub/bot/api/v1/typebots/${arg?.id}?sellerWorkspaceId=${arg?.sellerWorkspaceId}`,
+          method: 'DELETE',
+        };
+      },
+    }),
     updateMessageBotSetting: builder.mutation<
       any,
       UpdateMessageBotSettingRequest
@@ -711,4 +721,5 @@ export const {
   useGetCampaignCustomTemplatesMutation,
   useLazyListMessageBotsQuery,
   useUpdateMessageBotSettingMutation,
+  useDeleteMessageBotMutation,
 } = communicationApi;

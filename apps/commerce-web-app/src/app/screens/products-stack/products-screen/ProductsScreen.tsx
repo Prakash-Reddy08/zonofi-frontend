@@ -11,8 +11,12 @@ import React, { useContext, useEffect } from 'react';
 import _ from 'lodash';
 import { CategoryScreen } from '../../sales-settings-stack';
 import {
+  getSearchActive,
+  getSearchKey,
   ListInputItemOptions,
+  SiftScreenEnum,
   StringInputItemOptions,
+  useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import { CustomFooter, EmptyView, SVGS } from '@zonofi/commerce-design-system';
 import { View, Text } from 'react-native';
@@ -112,11 +116,14 @@ export const ProductsScreen: React.FC = () => {
     showToastMessage,
     getProductStatus,
     setSelectedProductId,
+    goToUploadProductHistory,
   } = useProductScreen({
     extraComponents: (setIsOpenDownloads) => (
       <ExtraComponents setIsOpenDownloads={setIsOpenDownloads} />
     ),
   });
+
+  const searchActive = useAppSelector(getSearchActive);
 
   const renderSearchCard = (
     item: any,
@@ -166,8 +173,17 @@ export const ProductsScreen: React.FC = () => {
         {selectedTab === 0 && (
           <View
             style={{
-              paddingVertical: 8,
-              paddingHorizontal: 12,
+              ...(getProductStatus && getProductStatus.length > 0
+                ? {
+                    paddingVertical: 8,
+                    paddingHorizontal: 12,
+                  }
+                : {
+                    paddingLeft: searchActive ? 12 : 0,
+                    paddingVertical: 8,
+                    paddingBottom: searchActive ? 12 : 0,
+                    paddingRight: 12,
+                  }),
               // paddingLeft: userType === 'distributor' ? 12 : 0,
             }}
           >
@@ -188,6 +204,10 @@ export const ProductsScreen: React.FC = () => {
               heading={{
                 text:
                   userType === 'distributor' ? 'Products' : getProductStatus,
+                styles: {
+                  ...(getProductStatus &&
+                    getProductStatus.length > 0 && { paddingLeft: '8px' }),
+                },
               }}
               pagination={{
                 startRecord: activeResponse?.startRecord ?? 0,
@@ -207,7 +227,18 @@ export const ProductsScreen: React.FC = () => {
                 },
                 selectedTab: selectedTab,
                 tabContent: tabs,
+                tabButtonContainerStyles: {
+                  paddingLeft: 0,
+                  marginLeft: 0,
+                  paddingBottom: 0,
+                },
+                tabTextStyle: {
+                  fontSize: '16px',
+                  lineHeight: '22px',
+                },
+                tabButtonStyle: {},
               }}
+              SiftScreenType={SiftScreenEnum.PRODUCTS_SCREEN}
               filter={{
                 stringInputItemOptions: [
                   StringInputItemOptions.skuCode,
@@ -263,6 +294,7 @@ export const ProductsScreen: React.FC = () => {
                         downloadProductList={downloadProductList}
                         setEnableProducts={setEnableProducts}
                         setDisableProducts={setDisableProducts}
+                        goToUploadProductHistory={goToUploadProductHistory}
                       />,
                     ]
                   : []
@@ -475,7 +507,7 @@ export const ProductsScreen: React.FC = () => {
         isOpen={isOpenDownloads}
         onClose={() => setIsOpenDownloads(false)}
       />
-      {/* <Toast
+      <Toast
         open={toastMsg.toast}
         setToast={() =>
           setToastMsg({
@@ -489,7 +521,7 @@ export const ProductsScreen: React.FC = () => {
         description={toastMsg.msg}
         toastType={toastMsg.toastType}
         extraComponents={toastMsg.extraComponents}
-      /> */}
+      />
       <ZoToast
         displayToast={showToastMessage !== null}
         toastMessage={showToastMessage}

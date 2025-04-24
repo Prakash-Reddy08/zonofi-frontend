@@ -1,34 +1,15 @@
 .fixActionColumn.product-data-table .generic-table.table tr td {
-  background-color: transparent !important;
   border-bottom: 1px solid #f0f0f0 !important;
-}
-.fixActionColumn.product-data-table
-  .generic-table.table
-  tbody
-  tr
-  td:nth-child(4) {
-  text-align: center !important;
-  align-items: center !important;
-  div {
-    justify-content: center;
-    align-items: center;
-  }
-}
-.fixActionColumn.product-data-table
-  .generic-table.table
-  tbody
-  tr
-  td:nth-child(5) {
-  text-align: center !important;
-  align-items: center !important;
-  div {
-    justify-content: center;
-    align-items: center;
-  }
 }
 .fixActionColumn.product-data-table .generic-table.table tr th {
   border-top: 1px solid #d9d9d9 !important;
   border-bottom: 1px solid #d9d9d9 !important;
+}
+.fixActionColumn.product-data-table .generic-table.table thead tr th div {
+  justify-content: flex-start !important;
+}
+.fixActionColumn.product-data-table .generic-table.table tbody tr td > div {
+  justify-content: flex-start !important;
 }
 .fixActionColumn.product-data-table .generic-table.table tr:hover {
   background-color: #ebf6fd;
