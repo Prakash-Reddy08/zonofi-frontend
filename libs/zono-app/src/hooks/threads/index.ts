@@ -1,1 +1,1 @@
-export * from './get-threads-list';
+export * from './apply-threads-filters';

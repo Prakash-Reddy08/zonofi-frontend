@@ -14,9 +14,8 @@ interface ThreadsViewProps {
   onActiveCheckIn: () => void;
 }
 
-export const ThreadsView: React.FC<ThreadsViewProps> = React.memo((props) => {
+export const ThreadsView: React.FC<ThreadsViewProps> = (props) => {
   const loggedInUser = useGetLoggedInUserType();
-
   const isDistributor = loggedInUser === InviteUserType.DISTRIBUTOR;
 
   if (isDistributor) {
@@ -24,4 +23,4 @@ export const ThreadsView: React.FC<ThreadsViewProps> = React.memo((props) => {
   }
 
   return <SellerThreadsView {...props} />;
-});
+};

@@ -14,7 +14,6 @@ import {
   dispatch,
   updateHasDefaultCfas,
   updateHasDefaultdivision,
-  updateShowRoutes,
 } from '@zonofi/seller-rtk-store';
 import {
   colors,
@@ -159,8 +158,7 @@ export const HomeScreen: React.FC<
     if (userData?.newUser) {
       ref.current?.showTeamInviteModal();
     }
-    dispatch(updateShowRoutes(loggedInUserType === 'sales'));
-  }, [userData?.newUser, loggedInUserType]);
+  }, [userData]);
 
   return (
     <ScreenWrapper
