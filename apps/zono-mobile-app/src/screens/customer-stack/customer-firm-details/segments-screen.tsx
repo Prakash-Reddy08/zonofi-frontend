@@ -114,7 +114,7 @@ export const SegmentsScreen: React.FC<
         subHeaderText={channelName || ''}
       />
       {loading ? (
-        Array(8)
+        Array(2)
           .fill(0)
           .map((_, index) => (
             <ShimmerView
@@ -122,7 +122,7 @@ export const SegmentsScreen: React.FC<
               height={ACTUAL_HEIGHT * 0.13}
               width={ACTUAL_WIDTH * 0.92}
               visible={false}
-              shimmerStyle={[globalStyles.borderRd8, globalStyles.mT10]}
+              shimmerStyle={[globalStyles.borderRd8, globalStyles.mT10, globalStyles.mH10]}
             />
           ))
       ) : (
