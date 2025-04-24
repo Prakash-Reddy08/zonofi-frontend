@@ -26,3 +26,22 @@ export const wabaTemplateConfig: Record<any, ColumnConfig> = {
     alignment: 'center',
   },
 };
+
+
+export const ConsumptionMetricsConfig:Record<any,ColumnConfig>={
+  date:{
+    name:"Date"
+  },
+  type:{
+    name:'Type'
+  },
+  messageSent:{
+    name:'Message Sent'
+  },
+  Debit:{
+    name:'Debit'
+  },
+  Balance:{
+    name:'Balance'
+  }
+}
