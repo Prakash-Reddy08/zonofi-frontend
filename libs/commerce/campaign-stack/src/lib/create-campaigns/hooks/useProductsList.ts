@@ -147,7 +147,7 @@ export const useProductsList = (props: ProductListHookProps) => {
       if (currentPageIds.every((id) => campaignData.draftProductIds?.includes(id))) {
         // Deselect only the products from current page
         const newSelectedIds = campaignData.draftProductIds?.filter(
-          (id) => !currentPageIds.includes(id)
+          (id) => !currentPageIds.includes(id?.toString())
         );
         onChange('draftProductIds', newSelectedIds);
       } else {
