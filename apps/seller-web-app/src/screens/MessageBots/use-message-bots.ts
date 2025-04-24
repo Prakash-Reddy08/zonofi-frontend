@@ -4,6 +4,7 @@ import {
   getToken,
   getWorkspaceId,
   useAppSelector,
+  useDeleteMessageBotMutation,
   useLazyListMessageBotsQuery,
 } from '@zonofi/seller-rtk-store';
 import { useEffect, useMemo, useState } from 'react';
@@ -17,7 +18,8 @@ export const useMessageBots = () => {
   const [pageSize, setPageSize] = useState(pagination);
 
   const [listBotsAPI, listBotsAPIResponse] = useLazyListMessageBotsQuery();
-
+  const [deleteMessageBotAPI, deleteMessageBotAPIResponse] =
+    useDeleteMessageBotMutation();
   const endRecord = useMemo(() => {
     if (
       listBotsAPIResponse?.data?.meta?.skip +
@@ -51,7 +53,23 @@ export const useMessageBots = () => {
   }, [pageNo, pageSize]);
 
   console.log('listBotsAPIResponse: ', listBotsAPIResponse);
-
+  const deleteMessageBot = (id: string) => {
+    deleteMessageBotAPI({
+      id,
+      sellerWorkspaceId: workspaceId,
+    });
+  };
+  useEffect(() => {
+    if (deleteMessageBotAPIResponse.isSuccess) {
+      listBotsAPI({
+        sellerWorkspaceId: workspaceId,
+        includeAdditionalSettings: true,
+        includeAnalytics: true,
+        take: pageSize,
+        skip: 0,
+      });
+    }
+  }, [deleteMessageBotAPIResponse]);
   return {
     pageNo,
     setPageNo,
@@ -60,5 +78,6 @@ export const useMessageBots = () => {
     endRecord,
     listBotsAPIResponse,
     onCreateNewBot,
+    deleteMessageBot,
   };
 };
