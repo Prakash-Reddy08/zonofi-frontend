@@ -33,7 +33,8 @@ import {
 import { TemplateSearchCard } from '../template-search-card/template-search-card';
 import { FetchBaseQueryError } from '@reduxjs/toolkit/dist/query';
 import { FileUploadOutput } from '@zonofi/common';
-import { CustomDateDropdown } from '@zonofi/seller-design-system';
+import { CustomDateDropdown } from '../custom-date-dropdown/custom-date-dropdown';
+
 
 export interface TostMsg {
   toast: boolean;

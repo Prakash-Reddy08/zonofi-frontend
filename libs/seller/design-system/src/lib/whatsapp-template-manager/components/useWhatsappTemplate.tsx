@@ -160,7 +160,7 @@ export const useWhatsappTemplate = () => {
     }[]
   >([]);
 
-  const metricDateSelectRange = useSelector(
+  const metricDateSelectRange = useAppSelector(
     getEpochRangeWithScreen(EpochScreenType.CONSUMPTION_METRICS)
   );
 
