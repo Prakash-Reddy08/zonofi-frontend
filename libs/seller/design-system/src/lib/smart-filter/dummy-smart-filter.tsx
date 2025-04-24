@@ -1245,7 +1245,7 @@ export const DummySmartFilter: React.FC<SmartFilterProps> = ({
               paddingLeft: '5px',
               paddingRight: '5px',
               paddingTop: '5px',
-              paddingBottom: '3px',
+              paddingBottom: '0px',
             }}
           >
             {icon || (

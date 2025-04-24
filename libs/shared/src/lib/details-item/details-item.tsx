@@ -152,7 +152,7 @@ export const DetailsItem: React.FC<DetailsItemProps> = ({
               headingFont ?? theme.fontConfig.regular,
               {
                 // color: headingColor ?? theme.text.primary,
-                color:'#8C8C8C',
+                color: '#8C8C8C',
                 paddingBottom: padding ? 0 : 4,
                 fontSize: headingFontSize ?? 12,
               },
@@ -181,7 +181,7 @@ export const DetailsItem: React.FC<DetailsItemProps> = ({
               ]}
               nativeID={valueTextId}
             >
-              {value}{' '}
+              {value}
               {heading?.includes('PO Number') && showPOEdit && (
                 // <div
                 //   style={{
@@ -338,7 +338,7 @@ const styles = StyleSheet.create({
   container: {
     justifyContent: 'center',
     marginHorizontal: 10,
-    marginLeft:0,
+    marginLeft: 0,
   },
 });
 export default DetailsItem;
