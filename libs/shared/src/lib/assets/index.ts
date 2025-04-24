@@ -459,6 +459,7 @@ import RefreshIcon from './svgs/Refresh.svg';
 import PaperPinBlack from './svgs/paper-pin-black.svg';
 import { ReactComponent as FilterIcon } from './svgs/filter.svg';
 import CloseIconNew from './svgs/closeIconNew.svg';
+import { ReactComponent as CloseIconNewComp } from './svgs/closeIconNew.svg';
 import DiscountIconNew from './pngs/discount-icon.png';
 import FreeImage from './pngs/free_image.png';
 import UploadWhiteIcon from './svgs/upload-file-white.svg';
@@ -960,6 +961,7 @@ export const SHARED_SVGS = {
   PaperPinBlack,
   FilterIcon,
   CloseIconNew,
+  CloseIconNewComp,
   UploadWhiteIcon,
   ParseFileIcon,
   ImageIcon,
