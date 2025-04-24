@@ -648,7 +648,7 @@ export const useProductScreen = ({ extraComponents }) => {
     selectedTab === 1
       ? ['search']
       : cfaView
-      ? ['search', 'filter', , 'other', 'break', 'pagination']
+      ? ['search', 'filter', 'other', 'break', 'pagination']
       : [
           'search',
           'filter',
