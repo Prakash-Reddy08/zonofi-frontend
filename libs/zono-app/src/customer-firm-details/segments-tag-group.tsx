@@ -42,7 +42,7 @@ export const SegmentsTagGroup: React.FC<TagGroupCardProps> = ({
       >
         <Text
           style={[
-            globalStyles.ttHovesBold16,
+            globalStyles.ttHovesDemiBold16,
             globalStyles.mB8,
             {
               color: colors['lightTheme'].textPrimary,
