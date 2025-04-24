@@ -23,6 +23,7 @@ import CustomerCfaList from './customer-cfa-list';
 import CustomerDetails from '../customer-details/customer-details';
 import Icon from 'react-native-easy-icon';
 import { AvatarSizeVariants, ZoAvatar } from '@zonofi/zo-components';
+import './customer-details-drawer.scss';
 
 export interface CustomerDetailsDrawer {
   open: boolean;
@@ -98,17 +99,17 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
           focused={focus}
           text="Details"
           icon={<></>}
-          // icon={
-          //   focus ? (
-          //     isPharmConnect ? (
-          //       <img src={SVGS.DetailsGreen} />
-          //     ) : (
-          //       <img src={SVGS.DetailsBlue} />
-          //     )
-          //   ) : (
-          //     <img src={SVGS.Details} />
-          //   )
-          // }
+        // icon={
+        //   focus ? (
+        //     isPharmConnect ? (
+        //       <img src={SVGS.DetailsGreen} />
+        //     ) : (
+        //       <img src={SVGS.DetailsBlue} />
+        //     )
+        //   ) : (
+        //     <img src={SVGS.Details} />
+        //   )
+        // }
         />
       ),
       tabView: (
@@ -119,7 +120,7 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
           setOpenDrawer={setOpenDrawer}
           setTab={setTab}
           closeDrawer={closeDrawer}
-          // enableIcon={enableIcon}
+        // enableIcon={enableIcon}
         />
         /* <TabNavigator TabList={enableIcon ? tabs : tabs.slice(0, 2)} /> */
       ),
@@ -130,17 +131,17 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
           focused={focus}
           text={`CFA/Divisions (${customerDetails?.cfaDetails?.length})`}
           icon={<></>}
-          // icon={
-          //   focus ? (
-          //     isPharmConnect ? (
-          //       <img src={SVGS.CFAGreen} />
-          //     ) : (
-          //       <img src={SVGS.CFAblue} />
-          //     )
-          //   ) : (
-          //     <img src={SVGS.CFA} />
-          //   )
-          // }
+        // icon={
+        //   focus ? (
+        //     isPharmConnect ? (
+        //       <img src={SVGS.CFAGreen} />
+        //     ) : (
+        //       <img src={SVGS.CFAblue} />
+        //     )
+        //   ) : (
+        //     <img src={SVGS.CFA} />
+        //   )
+        // }
         />
       ),
       tabView: (
@@ -386,11 +387,12 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
               >
                 {onClickEdit ? (
                   <img
-                    src={SHARED_SVGS.EditPencilIcon}
+                    src={SHARED_SVGS.EditPencilBlack}
                     className="customer-details-drawer-edit-icon"
                     style={{
-                      height: 24,
+                      height: 20,
                       cursor: 'pointer',
+                      padding: 8,
                     }}
                     onClick={() => {
                       setOpenDrawer(false);
@@ -409,10 +411,7 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
                       closeDrawer();
                       setOpenDrawer(false);
                     }}
-                    style={{
-                      cursor: 'pointer',
-                      height: '22px',
-                    }}
+                    className="close-button"
                   />
                 </div>
               </div>

@@ -628,7 +628,10 @@ const CfaDivision: React.FC<cfaDivisionProps> = ({
                   sx={{
                     alignItems: 'center',
                     mb: 1,
-                    border: '1px solid #d9d9d9',
+                    // border: '1px solid #d9d9d9',
+                    border: selectedDivisions[supplier.id]?.length > 0
+                      ? '1px solid #32A7E8'
+                      : '1px solid #d9d9d9',
                     borderRadius: '6px',
                     display: 'flex',
                     flexDirection: 'column',
@@ -867,7 +870,10 @@ const CfaDivision: React.FC<cfaDivisionProps> = ({
                       sx={{
                         alignItems: 'center',
                         mb: 1,
-                        border: '1px solid #d9d9d9',
+                        // border: '1px solid #d9d9d9',
+                        border: selectedDivisions[supplier.id]?.length > 0
+                          ? '1px solid #32A7E8'
+                          : '1px solid #d9d9d9',
                         borderRadius: '6px',
                         display: 'flex',
                         flexDirection: 'column',
