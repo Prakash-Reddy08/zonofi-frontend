@@ -21,6 +21,7 @@ import {
   useGetSalesOrdersMutation,
 } from '@zonofi/sync-store';
 import { useState } from 'react';
+import { useUploadFiles } from '../helper/presignedUrl';
 import { useNavigate } from 'react-router-dom';
 import moment from 'moment-timezone';
 
@@ -35,9 +36,11 @@ export const useSyncData = () => {
     open: false,
     type: 'order',
   });
+  const { fetchAndUploadLocalFiles, isSyncing } = useUploadFiles();
   const erpSystemCode = useAppSelector(getSelectedErpType);
   const [orderLoading, setOrderLoading] = useState(false);
   const [erpFileUploadAPI] = useErpFileUploadMutation();
+  // const [uploadDocument] = useUploadWorkspaceDocumentsMutation();
   const [salesOrderApi] = useGetSalesOrdersMutation();
   const companyCode = useAppSelector(getWorkspace)?.code;
   const userData = useAppSelector(getUserData);
@@ -101,6 +104,14 @@ export const useSyncData = () => {
           setIsSyncing(false);
         }
         return;
+      }
+
+      if (pref?.settings?.isInvoicedDocuments) {
+        await fetchAndUploadLocalFiles('INVOICE_INBOUND');
+      } else {
+        toast.warning('Please select invoice document from settings!', {
+          position: 'top-right',
+        });
       }
       const { combinedXmlDataProductsCustomers, validDataMap } =
         await TallyAPIProductsCustomers({
@@ -248,46 +259,6 @@ export const useSyncData = () => {
           });
       }
 
-      // const { voucherProductsData, validDataMapped } =
-      //   await TallyAPIVouchersProducts({
-      //     workspaceId: pref?.userData?.workspaceId,
-      //     config,
-      //   });
-      // if (
-      //   !isNull(voucherProductsData) &&
-      //   pref?.settings?.isVoucherProductMaster
-      // ) {
-      //   const blob1 = new Blob([voucherProductsData], {
-      //     type: 'application/xml',
-      //   });
-      //   const formData4 = new FormData();
-      //   formData4.append('files', blob1, 'tally.xml');
-      //   await erpFileUploadAPI({
-      //     params: {
-      //       syncType: 'Automatic',
-      //       erpSystemCode: erpSystemCode || pref?.userData?.selectedErpType,
-      //       companyCode: companyCode || pref?.userData?.code,
-      //     },
-      //     workspaceId: sellerWorkspaceId || pref?.userData?.workspaceId,
-      //     body: formData4,
-      //   })
-      //     ?.unwrap()
-      //     ?.then((res) => {
-      //       console.log('product-customer upload file response: ', res);
-      //       if (validDataMapped?.voucherProducts) {
-      //         toast.success('Successfully synced Voucher Products');
-      //       }
-
-      //       console.log('workspaceId pref', pref?.userData?.workspaceId);
-      //       // @ts-ignore
-      //       window.electron.setAlterId5({
-      //         workspaceId: pref?.userData?.workspaceId,
-      //       });
-      //       // @ts-ignore
-      //       window.electron.setDateVoucherProduct();
-      //     });
-      // }
-
       if (erpSystemCode === 'TALLY' && config.syncType === 'Manual Sync') {
         navigate('/home?screen=syncHistory');
       }
@@ -315,7 +286,6 @@ export const useSyncData = () => {
           'Please select a sales order to export data on the settings!',
           { position: 'top-right' }
         );
-        return;
       }
 
       // Fetch active company GUID
@@ -553,10 +523,12 @@ export const useSyncData = () => {
       SyncData();
     }
   };
+
   return {
     SyncData,
     SyncOrder,
     Syncing,
+    isSyncing,
     checkCompanyGUID,
     checkCompanyName,
     orderLoading,

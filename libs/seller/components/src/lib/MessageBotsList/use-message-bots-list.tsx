@@ -6,19 +6,24 @@ import {
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import { useReactTableCell } from '@zonofi/seller-utilities';
-import { ALL_ROUTES } from '@zonofi/shared';
+import { ALL_ROUTES, SHARED_SVGS } from '@zonofi/shared';
 import { KebabMenu } from '@zonofi/zo-components';
 import moment from 'moment';
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
 
-export const useMessageBotsList = () => {
+interface UseMessageBotsListProps {
+  deleteMessageBot: (id: string) => void;
+}
+export const useMessageBotsList = ({
+  deleteMessageBot,
+}: UseMessageBotsListProps) => {
   const navigate = useNavigate();
   const token = useAppSelector(getToken);
 
   const columnConfig: Record<any, ColumnConfig> = {
     botName: {
-      name: 'Bot Name & Trigger',
+      name: 'Bot Name',
       isComponent: true,
     },
     trigger: {
@@ -52,7 +57,7 @@ export const useMessageBotsList = () => {
   );
 
   const getStatusTag = (status: boolean) => {
-    if (status) {
+    if (!status) {
       return (
         <div className="message-bots-list-status-tag message-bots-list-status-tag-inactive">
           <span className="seller-font-size-small">Inactive</span>
@@ -84,7 +89,7 @@ export const useMessageBotsList = () => {
     window.open(
       `https://botbuilder-${
         getConfigValue('APP_ENV') === 'PROD' ? 'prod' : 'qa'
-      }.zotok.ai?token=${token}&redirectPath=/typebots/${id}/edit`
+      }.zotok.ai/typebots/${id}/edit?token=${token}`
     );
   };
 
@@ -106,17 +111,26 @@ export const useMessageBotsList = () => {
             {item?.isPlatForm && <DefaultTag />}
           </div>
         ),
-        trigger: '-',
+        trigger: item.settings.whatsApp?.startConditionDescription ?? '-',
         totalSessions: item?.analytics?.totalSessions,
         completedSessions: item?.analytics?.completedSessions,
-        status: <div>{getStatusTag(item?.isArchived)}</div>,
+        status: <div>{getStatusTag(item?.settings?.whatsApp?.isEnabled)}</div>,
         lastUpdated: moment(item?.updatedAt).fromNow(),
         action: (
           <KebabMenu
+            styles={{ width: '100%' }}
             options={[
               {
+                icon: SHARED_SVGS.SettingsBlack,
                 text: 'Settings',
                 onClick: () => onClickSettings(item?.id),
+              },
+              {
+                icon: SHARED_SVGS.DeleteIconRed,
+                text: 'Delete',
+                onClick: () => {
+                  deleteMessageBot(item?.id);
+                },
               },
             ]}
           />

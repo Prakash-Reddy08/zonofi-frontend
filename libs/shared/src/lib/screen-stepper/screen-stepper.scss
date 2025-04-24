@@ -1,23 +1,26 @@
 .screen-stepper {
   display: flex;
   justify-content: center;
+  gap: 15px;
   align-items: center;
-  gap: 10px;
+  min-width: 72%;
 }
 
 .screen-stepper-step-circle {
   display: flex;
-  height: 22px;
-  width: 22px;
-  border-radius: 12px;
+  height: 1.5rem;
+  width: 1.5rem;
+  min-width: 1.5rem;
+  border-radius: 50%;
   align-items: center;
   justify-content: center;
   line-height: 1;
   color: white;
+  font-size: 0.75rem;
 }
 
 .screen-stepper-step-circle-inactive {
-  background-color: #8C8C8C;
+  background-color: #8c8c8c;
 }
 
 .screen-stepper-step-circle-active {
@@ -25,11 +28,16 @@
 }
 
 .screen-stepper-step-circle-completed {
-  background-color: #2ABB7F;
+  background-color: #2abb7f;
+}
+
+.screen-stepper-step-text {
+  font-size: 0.875rem;
+  white-space: nowrap;
 }
 
 .screen-stepper-step-text-inactive {
-  color: #8C8C8C;
+  color: #8c8c8c;
 }
 
 .screen-stepper-step-text-active {
@@ -37,26 +45,63 @@
 }
 
 .screen-stepper-step-text-completed {
-  color: #2ABB7F;
+  color: #2abb7f;
+}
+
+.screen-stepper-step-divider-active,
+.screen-stepper-step-divider-inactive,
+.screen-stepper-step-divider-completed {
+  height: 2px;
+  border-radius: 10px;
+  flex-shrink: 0;
+  width: 9%;
 }
 
 .screen-stepper-step-divider-active {
-  width: 60px;
-  height: 2px;
-  border-radius: 10px;
   background-color: #36a7e8;
 }
 
 .screen-stepper-step-divider-inactive {
-  width: 60px;
-  height: 2px;
-  border-radius: 10px;
   background-color: #9295a5;
 }
 
 .screen-stepper-step-divider-completed {
-  width: 60px;
-  height: 2px;
-  border-radius: 10px;
-  background-color: #2ABB7F;
+  background-color: #2abb7f;
+}
+
+/* Responsive tweaks */
+@media (max-width: 768px) {
+  .screen-stepper {
+    gap: 0.5rem;
+  }
+
+  .screen-stepper-step-circle {
+    height: 1.5rem;
+    width: 1.5rem;
+    min-width: 1.5rem;
+    font-size: 0.65rem;
+  }
+
+  .screen-stepper-step-text {
+    font-size: 0.75rem;
+  }
+
+  .screen-stepper-step-divider-active,
+  .screen-stepper-step-divider-inactive,
+  .screen-stepper-step-divider-completed {
+    width: 2.5rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .screen-stepper {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .screen-stepper-step-divider-active,
+  .screen-stepper-step-divider-inactive,
+  .screen-stepper-step-divider-completed {
+    display: none;
+  }
 }

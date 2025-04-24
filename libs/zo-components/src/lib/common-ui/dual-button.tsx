@@ -50,6 +50,7 @@ interface ButtonProps {
   font?: 'regular' | 'semibold' | 'bold';
   isLoading?: boolean;
   loadingText?: string;
+  showTick?: boolean;
 }
 
 interface DualButtonProps {
@@ -82,6 +83,11 @@ export const DualButton = (props: DualButtonProps) => {
         onClick={() => {
           primary.onClick();
         }}
+        startIcon={
+          props?.primary?.showTick && (
+            <img src={SHARED_SVGS.TickDoneCheck} />
+          )
+        }
         style={{
           ...(primary.font ? font : theme.fontConfig.regular),
           fontSize: primary.fontSize || '14px',
@@ -100,12 +106,7 @@ export const DualButton = (props: DualButtonProps) => {
         endIcon={
           props?.showArrow && (
             <div style={{ marginLeft: 4, marginTop: 3 }}>
-              <CustomSvg
-                svg={SHARED_SVGS?.Right}
-                colors={{
-                  fill: '#fff',
-                }}
-              />
+              <img src={SHARED_SVGS.ArrowRightWhite} alt=""  />
             </div>
           )
         }

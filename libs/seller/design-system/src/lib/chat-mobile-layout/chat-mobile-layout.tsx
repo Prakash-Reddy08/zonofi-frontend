@@ -4,7 +4,6 @@ import './chat-mobile-layout.scss';
 import { CustomSvg, SHARED_SVGS, ThemeContext } from '@zonofi/shared';
 import { Z_SVGS } from '../assets';
 
-
 interface ChatMobileLayoutProps {
   children?: any;
   chatMobileStyle?: React.CSSProperties;
@@ -42,8 +41,13 @@ export const ChatMobileLayout: React.FC<ChatMobileLayoutProps> = ({
             className="left-back-arrow"
           />
         </div>
-        <div className="chat-mobile-layout-user-header-title">
-          ZoTok <img src={Z_SVGS.GreenSuccessTick} alt="GreenSuccessTick" className='chat-mobile-layout-user-header-title-img' />
+        <div className="chat-mobile-layout-user-header-title primary-font-semibold">
+         ZöTok{' '}
+          <img
+            src={Z_SVGS.GreenSuccessTick}
+            alt="GreenSuccessTick"
+            className="chat-mobile-layout-user-header-title-img"
+          />
         </div>
 
         <div className="chat-mobile-layout-user-header-end">
@@ -68,17 +72,11 @@ export const ChatMobileLayout: React.FC<ChatMobileLayoutProps> = ({
       >
         {children}
       </div>
-
-      <div className="chat-mobile-layout-footer">
-        <div className="chat-mobile-layout-footer-input">
-          <img />
-          <div className="chat-mobile-layout-footer-input-message" />
-          <img />
-          <img />
-        </div>
-        <div className="chat-mobile-layout-footer-home">
-          <div className="chat-mobile-layout-footer-home-btn" />
-        </div>
+      <div
+        className="mobile-preview-container-footer"
+        style={{ backgroundImage: `url(${SHARED_SVGS.ChatBackground})` }}
+      >
+        <SHARED_SVGS.TemplatePreviewBottom />
       </div>
     </div>
   );

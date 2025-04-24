@@ -3,6 +3,7 @@ import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import {
   CheckoutOrder,
   Invoice,
+  OrderSourceFiles,
   ProductVariantStateData,
   RecentSearchTypes,
   ValidateGstInResponse,
@@ -338,8 +339,11 @@ export type QuickLinksStackNavProps<T extends keyof QuickLinksStackParamList> =
  * @docsCategory StackParamList
  */
 export type CartStackParamList = {
-  CartScreen: undefined;
+  CartScreen: { isNewOrder?: boolean };
   CartSuccessScreen: { data: { order: CheckoutOrder; skuCount: number } };
+  MediaReferenceScreen: {
+    data?: OrderSourceFiles;
+  };
 };
 
 /**
@@ -579,6 +583,7 @@ export type CustomerStackParamList = {
   AssignCfaScreen: undefined;
   AssignDivisionScreen: { data: any };
   AssignTeamMemberScreen: { inviteId: string };
+  SegementsScreen: { screen: string };
 };
 
 /**

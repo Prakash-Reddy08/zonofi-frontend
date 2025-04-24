@@ -1,14 +1,22 @@
 .fixActionColumn.product-data-table .generic-table.table tr td {
-	background-color: transparent !important;
-	border-bottom: 1px solid #f0f0f0 !important;
+  background-color: transparent !important;
+  border-bottom: 1px solid #f0f0f0 !important;
 }
 .fixActionColumn.product-data-table .generic-table.table tr th {
-    border-top: 1px solid #D9D9D9!important;
-    border-bottom: 1px solid #D9D9D9!important;
+  border-top: 1px solid #d9d9d9 !important;
+  border-bottom: 1px solid #d9d9d9 !important;
+}
+.fixActionColumn.product-data-table .generic-table.table thead tr th div {
+  justify-content: flex-start !important;
+}
+.fixActionColumn.product-data-table .generic-table.table tbody tr td div {
+  justify-content: flex-start !important;
 }
 .fixActionColumn.product-data-table .generic-table.table tr:hover {
-	background-color: #ebf6fd;
+  background-color: #ebf6fd;
 }
-.fixActionColumn.product-data-table #generic-table-cell-text .css-view-175oi2r.r-display-xoduu5.r-alignItems-1awozwy.r-flexDirection-18u37iz.r-marginHorizontal-4amgru {
-	padding: 4px 8px !important;
+.fixActionColumn.product-data-table
+  #generic-table-cell-text
+  .css-view-175oi2r.r-display-xoduu5.r-alignItems-1awozwy.r-flexDirection-18u37iz.r-marginHorizontal-4amgru {
+  padding: 4px 8px !important;
 }

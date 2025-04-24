@@ -74,3 +74,4 @@ export * from './lib/BankDetails';
 export * from './lib/MessageBotsList/message-bots-list';
 export * from './lib/MessageBotsDefaultSetting/message-bots-default-setting';
 export * from './lib/MessageBotsWelcomeSetting/message-bots-welcome-setting';
+export * from './lib/markdown-editor/markdown-editor';

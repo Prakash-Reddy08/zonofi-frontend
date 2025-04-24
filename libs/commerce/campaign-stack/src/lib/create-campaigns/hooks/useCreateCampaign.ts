@@ -26,6 +26,7 @@ import { Strings, getDocumentAsync, getFileSize } from '@zonofi/shared';
 import { checkIsValidFile } from '@zonofi/common';
 import dayjs from 'dayjs';
 import moment from 'moment';
+import { useTemplates } from './useTemplates';
 
 const steps = ['Template', 'Details', 'Products', 'Customers', 'Preview'];
 interface CreateCampaignProps {
@@ -114,7 +115,9 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
   const [base64Uri, setBase64Uri] = useState<string>('');
   const [openCustomerUploadDrawer, setOpenCustomerUploadDrawer] =
     useState(false);
-  const [openProductUploadDrawer, setOpenProductUploadDrawer] = useState(false);
+    const [openProductUploadDrawer, setOpenProductUploadDrawer] =
+    useState(false);
+  const [showTemplateSelectWarning, setShowTemplateSelectWarning] = useState(false)
   const [fileSize, setFileSize] = useState({ size: 0, unit: 'bytes' });
   const [fileData, setFileData] = useState<fileData>({
     uri: '',
@@ -129,9 +132,22 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
   const [selectedTemplate, setSelectedTemplate] = useState<CampaignTemplate>();
   const [openCustomersDrawer, setOpenCustomersDrawer] =
     useState<boolean>(false);
-  const [openProductsDrawer, setOpenProductsDrawer] = useState(false);
+  const [openProductsDrawer, setOpenProductsDrawer] = useState(false)     
   const [params] = useSearchParams();
   const campaignId = params?.get('id') || '';
+
+  const {
+    templateData,
+    selectedTemplate_,
+    setSelectedTemplate_,
+    templates,
+    isTemplatesLoading,
+    languagePopup,
+    setLanguagePopup,
+    selectedLanguage,
+    setSelectedLanguage,
+  } = useTemplates();
+
 
   const getCustomerList = () => {
     fetchCampaignCustomer({
@@ -288,12 +304,15 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
         (x) => x?.type === 'BODY'
       );
 
+
+
       const headerBody = campaign?.components?.find(
         (x) => x?.type === 'HEADER'
       );
 
-      const footerText =
-        campaign?.components?.find((x) => x?.type === 'FOOTER')?.text ?? '';
+      const footerText = campaign?.components?.find(
+        (x) => x?.type === 'FOOTER'
+      )?.text ?? '';
       const isfooterIncludes =
         !_.isUndefined(footerText) && !_.isEmpty(footerText);
 
@@ -301,12 +320,13 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
         campaign?.components
           ?.find((x) => x?.type === 'BUTTONS')
           ?.buttons?.map((x) => x?.text) ?? [];
-
-      const headerDetails = {
-        campaignHeaderFormat: headerBody?.format ?? '',
-        headerText: headerBody?.text ?? '',
-        dataUrl: headerBody?.example?.header_handle?.[0] ?? '',
-      };
+     
+     const headerDetails = {
+            campaignHeaderFormat: headerBody?.format ?? '',
+            headerText: headerBody?.text ?? '',
+            dataUrl: headerBody?.example?.header_handle?.[0] ?? '',
+      };          
+      
 
       const carouselBody = campaign?.components?.find(
         (x) => x?.type === 'CAROUSEL'
@@ -339,26 +359,26 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
           };
         }) ?? [];
 
-      const messages = campaignBody?.example?.body_text?.[0]
-        ? campaignBody?.example?.body_text?.[0]?.map((value, index) => ({
-            id: Object.values(CampaignMessage)?.includes(
-              value?.replace('{{', '')?.replace('}}', '') as CampaignMessage
-            )
-              ? value?.replace('{{', '')?.replace('}}', '')
-              : CampaignMessage.CUSTOM_MESSAGE,
-            value: Object.values(CampaignMessage)?.includes(
-              value?.replace('{{', '')?.replace('}}', '') as CampaignMessage
-            )
-              ? value?.replace('{{', '')?.replace('}}', '')
-              : '',
-            msgId: Object.values(CampaignMessage)?.includes(
-              value?.replace('{{', '')?.replace('}}', '') as CampaignMessage
-            )
-              ? value?.replace('{{', '')?.replace('}}', '')
-              : `customTemplate${index}`,
-            isActive: false,
-          }))
-        : [];
+        const messages = campaignBody?.example?.body_text?.[0]
+          ? campaignBody?.example?.body_text?.[0]?.map((value, index) => ({
+              id: Object.values(CampaignMessage)?.includes(
+                value?.replace('{{', '')?.replace('}}', '') as CampaignMessage
+              )
+                ? value?.replace('{{', '')?.replace('}}', '')
+                : CampaignMessage.CUSTOM_MESSAGE,
+              value: Object.values(CampaignMessage)?.includes(
+                value?.replace('{{', '')?.replace('}}', '') as CampaignMessage
+              )
+                ? value?.replace('{{', '')?.replace('}}', '')
+                : '',
+              msgId: Object.values(CampaignMessage)?.includes(
+                value?.replace('{{', '')?.replace('}}', '') as CampaignMessage
+              )
+                ? value?.replace('{{', '')?.replace('}}', '')
+                :`customTemplate${index}`,
+              isActive: false,
+            }))
+          : [];
 
       let dateError = '';
       const start = !_.isEmpty(data_?.startDate)
@@ -634,7 +654,9 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
       }
     }
 
-    if (actionType === CampaignActionType.PRODUCT_EDIT) {
+    if (
+      actionType === CampaignActionType.PRODUCT_EDIT
+    ) {
       // Filter out already assigned product IDs
       const newProductIds = campaignData.productsIds?.filter(
         (id) => !campaignData.assignedProductIds?.includes(id)
@@ -800,9 +822,21 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
     setOpenCustomerUploadDrawer,
     openCustomersDrawer,
     setOpenCustomersDrawer,
-    openProductsDrawer,
+    openProductsDrawer, 
     setOpenProductsDrawer,
-    openProductUploadDrawer,
+    openProductUploadDrawer, 
     setOpenProductUploadDrawer,
+    showTemplateSelectWarning, 
+    setShowTemplateSelectWarning,
+    templateData,
+    selectedTemplate_,
+    setSelectedTemplate_,
+    templates,
+    isTemplatesLoading,
+    languagePopup,
+    setLanguagePopup,
+    selectedLanguage,
+    setSelectedLanguage,
+
   };
 };

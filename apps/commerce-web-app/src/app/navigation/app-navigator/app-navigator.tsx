@@ -46,6 +46,7 @@ import {
   PaymentReportScreen,
   CampaignScreen,
   CampaignDetailScreen,
+  ProductsUploadHistory,
 } from '../../screens';
 import {
   CFA_COMMERCE_APP_ROUTES,
@@ -260,6 +261,13 @@ export const AppNavigator = () => {
             CUSTOMER_COMMERCE_APP_ROUTES.PRODUCTS_LIST.permissions,
             ProductsScreen
           ),
+        }))
+      )}
+
+      {useRoutes(
+        [PRINCIPAL_COMMERCE_APP_ROUTES.PRODUCTS_UPLOAD_HISTORY].map((path) => ({
+          path,
+          element: permissionWrapper([], ProductsUploadHistory),
         }))
       )}
       {useRoutes(

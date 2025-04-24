@@ -10,12 +10,12 @@ import { SVGS } from '@zonofi/commerce-design-system';
 interface CreateCampaignDropdownProps {
   setOpenUploadDrawer: React.Dispatch<React.SetStateAction<boolean>>;
   selectAndSearchClick: React.Dispatch<React.SetStateAction<boolean>>;
-  type : 'Customer' | 'Product'
+  type: 'Customer' | 'Product';
 }
 export const CreateCampaignDropdown: React.FC<CreateCampaignDropdownProps> = ({
   setOpenUploadDrawer,
   selectAndSearchClick,
-  type
+  type,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -29,13 +29,11 @@ export const CreateCampaignDropdown: React.FC<CreateCampaignDropdownProps> = ({
             maxWidth: 90,
             maxHeight: 32,
             borderWidth: 1,
-            padding: '6px 12px',
             borderRadius: 4,
             borderColor: '#32A7E8',
             display: 'flex',
             flexDirection: 'row',
-            marginLeft: 10,
-            marginRight: 10,
+            marginLeft: 6,
             cursor: 'pointer',
           }}
         >
@@ -97,35 +95,34 @@ export const CreateCampaignDropdown: React.FC<CreateCampaignDropdownProps> = ({
               Search and Add {type}s
             </div>
           </div>
-
-          <div
-            className="select-customers-container"
-            onClick={() => {
-              setOpenUploadDrawer(true);
-              setIsOpen(false);
-            }}
-          >
-            <CustomSvg
-              svg={SVGS.UploadIcon}
-              height={16}
-              width={16}
-              colors={{ fill: theme.text.primary }}
-            />
+          {type === 'Customer' ? (
             <div
-              style={{
-                paddingLeft: 8,
-                fontSize: 16,
-                color: theme.text.primary,
-                fontFamily: theme.fontConfig.regular.fontFamily,
+              className="select-customers-container"
+              onClick={() => {
+                setOpenUploadDrawer(true);
+                setIsOpen(false);
               }}
             >
-              Upload File
+              <CustomSvg
+                svg={SVGS.UploadIcon}
+                height={16}
+                width={16}
+                colors={{ fill: theme.text.primary }}
+              />
+              <div
+                style={{
+                  paddingLeft: 8,
+                  fontSize: 16,
+                  color: theme.text.primary,
+                  fontFamily: theme.fontConfig.regular.fontFamily,
+                }}
+              >
+                Upload File
+              </div>
             </div>
-          </div>
+          ) : null}
         </div>
       }
     />
   );
 };
-
-

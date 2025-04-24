@@ -183,8 +183,8 @@ export const useTemplates = () => {
 
   return {
     templateData: getCampaignTemplateResponse(selectedTemplate, selectedLanguage),
-    selectedTemplate,
-    setSelectedTemplate,
+    selectedTemplate_ : selectedTemplate,
+    setSelectedTemplate_: setSelectedTemplate,
     isTemplatesLoading: getCustomTemplatesResponse?.isLoading,
     templates,
     languagePopup, 

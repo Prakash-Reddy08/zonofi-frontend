@@ -7,10 +7,13 @@ export const SignUpContainer: React.FC<any> = ({ children, customClass }) => {
     <div className={`sign-up-container primary-font-regular ${customClass}`}>
       <img src={SVGS.ZotokLogo} className="sign-up-container-img" />
       {children}
-      <span className="sign-up-container-terms seller-font-size-regular">
-        By proceeding, you agree to the <a>Terms and Conditions</a> and{' '}
-        <a>Privacy Policy</a>
-      </span>
+      <div className="sign-up-container-terms-body">
+        <span className="sign-up-container-terms seller-font-size-regular">
+          By proceeding, you agree to the <a>Terms and Conditions</a>
+          <br />
+          and <a>Privacy Policy</a>
+        </span>
+      </div>
     </div>
   );
 };

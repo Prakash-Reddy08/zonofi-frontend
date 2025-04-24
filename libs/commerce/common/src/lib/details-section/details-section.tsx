@@ -21,7 +21,7 @@ export const DetailsSection: React.FC<DetailsSectionProps> = ({
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   return (
-    <View style={[{ marginBottom: 8, padding:'16px', paddingBottom:'12px' }, style]}>
+    <View style={[{ marginBottom: 8, padding: '16px', paddingBottom: '12px' }, style]}>
       {typeof heading === 'string' ? (
         <Text
           style={[
@@ -29,6 +29,7 @@ export const DetailsSection: React.FC<DetailsSectionProps> = ({
             {
               fontFamily: theme.fontConfig.semiBold.fontFamily,
               color: '#000',
+              paddingBottom: '8px'
             },
           ]}
         >

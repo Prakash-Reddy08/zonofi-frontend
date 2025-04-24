@@ -42,3 +42,5 @@ export * from './erp-order-upload-batch-details/erp-order-upload-batch-details';
 export * from './checklist-component-demo-1/checklist-component-demo';
 export * from './MessageBots/message-bots';
 export * from './MessageBotsSetting/message-bot-setting';
+export * from './PaymentLoader/PaymentLoader';
+export * from './products-upload/products-upload';

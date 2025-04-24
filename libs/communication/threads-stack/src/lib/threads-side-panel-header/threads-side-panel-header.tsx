@@ -7,7 +7,6 @@ import {
   Tooltip,
   CustomSvg,
 } from '@zonofi/shared';
-import { ThreadsSidePanelSearch } from './threads-side-panel-search';
 import { COMMS_SVGS } from '@zonofi/communication-chats-stack';
 import {
   TrackEventType,
@@ -97,9 +96,9 @@ export const ThreadsSidePanelHeader: React.FC = () => {
     useState(false);
 
   const [trackEventAPI] = useTrackEventMutation();
-  const { fetchChannelMetadata } = useGetPaginatedThreadsList(
-    ChannelCustomType.Zoai
-  );
+  // const { fetchChannelMetadata } = useGetPaginatedThreadsList(
+  //   ChannelCustomType.Zoai
+  // );
 
   const wapp_platform_number = getConfigValue('WAPP_PLATFORM_NUMBER');
   const workspaceData = useAppSelector(getWorkspace);
@@ -108,13 +107,19 @@ export const ThreadsSidePanelHeader: React.FC = () => {
   const defaultWabaAccountNumber = connectedWabaAccounts.find(
     (account: GetConnectedUsersApiResponse) => account.isDefault
   )?.whatsappPhoneNo;
-  console.log(defaultWabaAccountNumber, 'defaultWabaAccountNumber', connectedWabaAccounts);
+  console.log(
+    defaultWabaAccountNumber,
+    'defaultWabaAccountNumber',
+    connectedWabaAccounts
+  );
   const invite_url = `https://api.whatsapp.com/send/?phone=${
-    defaultWabaAccountNumber ?? connectedWabaAccounts?.[0]?.whatsappPhoneNo ?? ''
+    defaultWabaAccountNumber ??
+    connectedWabaAccounts?.[0]?.whatsappPhoneNo ??
+    ''
   }&text=hi`;
 
   const onClick = () => {
-    fetchChannelMetadata();
+    // fetchChannelMetadata();
     dispatch(openZoeyDrawer());
   };
 
@@ -165,8 +170,6 @@ export const ThreadsSidePanelHeader: React.FC = () => {
         justifyContent: 'space-between',
       }}
     >
-      {/* {<ThreadsSidePanelSearch />} */}
-
       <span
         className="primary-font-semibold comms-font-size-sub-heading"
         style={{ padding: '25px' }}

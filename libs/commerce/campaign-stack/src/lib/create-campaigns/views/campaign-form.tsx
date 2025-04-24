@@ -324,6 +324,7 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
               onChange: (e) => onChange('campaignName', e.target.value),
               type: 'text',
             }}
+            placeholder='Enter name'
             required={true}
             onFocus={() => {}}
             onBlur={() => {}}
@@ -345,7 +346,7 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
             campaignData.headerDetails?.campaignHeaderFormat === 'IMAGE')) && (
           <div className="campaign-form-card">
             <div>
-              <GetString text="header" fontStyle="semibold" />
+              <GetString text="Header" fontStyle="semibold" />
               <GetString
                 text="Add a title or choose which type of media you’ll use for this header"
                 fontStyle="regular"

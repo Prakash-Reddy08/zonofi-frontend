@@ -3,7 +3,7 @@ import './pricelist.scss';
 import { ZO_SVGS } from '../../assets/svg';
 import { ZO_SYNC_PNGS } from '../../assets/png';
 import { usePricelist } from '../pricelist/usepricelist';
-import Pagination from '../pagination/pagination';
+import Pagination from '../helper/pagination';
 import { ListErpUploadsStatus } from '@zonofi/sync-store';
 // import { PriceListAssignedCustomerList } from '@zonofi/sync-components';
 

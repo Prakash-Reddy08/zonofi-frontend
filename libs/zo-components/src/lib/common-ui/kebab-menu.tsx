@@ -15,6 +15,7 @@ export interface KebabMenuProps {
   }[];
   CamId?: string;
   payload?: any;
+  styles?: React.CSSProperties;
 }
 
 export interface KebabMenuCampaignProps {
@@ -31,6 +32,7 @@ export interface KebabMenuCampaignProps {
   }[];
   CamId?: string;
   payload?: any;
+  styles?: React.CSSProperties;
 }
 
 export interface KebabMenuCamapaignDetailsProps {
@@ -49,6 +51,7 @@ export const KebabMenu: React.FC<KebabMenuProps | KebabMenuCampaignProps> = ({
   options,
   CamId,
   payload,
+  styles,
 }) => {
   const [anchorEl, setAnchorEl] = React.useState<null | HTMLElement>(null);
   const [src, setSrc] = React.useState<string>(SHARED_SVGS.KebabMenu);
@@ -67,17 +70,16 @@ export const KebabMenu: React.FC<KebabMenuProps | KebabMenuCampaignProps> = ({
   }, [open]);
 
   return (
-    <div
-      className={`kebab-menu ${open ? 'menu-open' : ''}`}
-      onMouseEnter={() => setSrc(SHARED_SVGS.kebabMenuBlueIcon)}
-      onMouseLeave={() => setSrc(SHARED_SVGS.KebabMenu)}
-    >
+    <div className={`kebab-menu `} style={styles}>
       <img
         alt="kebab"
         src={open ? SHARED_SVGS.kebabMenuBlueIcon : src}
+        onMouseEnter={() => setSrc(SHARED_SVGS.kebabMenuBlueIcon)}
+        onMouseLeave={() => setSrc(SHARED_SVGS.KebabMenu)}
         onClick={handleClick}
         width={20}
         height={20}
+        className={`kebab-menu-icon ${open ? 'menu-open' : ''}`}
       />
       <Menu
         id="long-menu"

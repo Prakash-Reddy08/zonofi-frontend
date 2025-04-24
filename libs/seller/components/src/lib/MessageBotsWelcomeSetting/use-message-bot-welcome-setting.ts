@@ -1,8 +1,9 @@
-import { triggerToast } from '@zonofi/seller-design-system';
 import {
   BotSettingsOptionInfo,
-  NotificationTypeEnum,
+  dispatch,
+  ErrorVariants,
   getWorkspaceId,
+  showToast,
   useAppSelector,
   useLazyListMessageBotsQuery,
   useUpdateMessageBotSettingMutation,
@@ -14,7 +15,17 @@ export const useMessageBotWelcomeSetting = () => {
   const [params] = useSearchParams();
   const botId = params.get('id');
   const workspaceId = useAppSelector(getWorkspaceId);
-
+  const variableOptions = useMemo(
+    () => [
+      {
+        name: 'customer_contact_name',
+        value: 'customer_contact_name',
+      },
+      { name: 'customer_firm_name', value: 'customer_firm_name' },
+      { name: 'seller_firm_name', value: 'seller_firm_name' },
+    ],
+    []
+  );
   const [openOptionsPopUp, setOpenOptionsPopUp] = useState(false);
   const [botDetails, setBotDetails] = useState<{
     name: string;
@@ -135,6 +146,19 @@ export const useMessageBotWelcomeSetting = () => {
     setOpenOptionsPopUp(!openOptionsPopUp);
   };
 
+  const updateSelectedOptions = (oldId: string, newId: string) => {
+    const temp = [...selectedOptions];
+    const oldIndex = temp?.findIndex((item) => item?.id === oldId);
+
+    const newData =
+      fetchBotDetailsAPIResponse?.data?.data?.[0]?.additionalSettings?.[0]?.settings?.menuOptions?.find(
+        (item) => item?.id === newId
+      );
+    temp[oldIndex] = newData;
+    if (newData) {
+      setSelectedOptions(temp);
+    }
+  };
   useEffect(() => {
     fetchBotDetailsAPI({
       sellerWorkspaceId: workspaceId,
@@ -153,7 +177,7 @@ export const useMessageBotWelcomeSetting = () => {
       });
       setSelectedOptions(
         fetchBotDetailsAPIResponse?.data?.data?.[0]?.additionalSettings?.[0]
-          ?.settings?.menuOptions
+          ?.settings?.menuOptions ?? []
       );
     }
     if (fetchBotDetailsAPIResponse?.isError) {
@@ -162,16 +186,24 @@ export const useMessageBotWelcomeSetting = () => {
 
   useEffect(() => {
     if (updateBotDetailsAPIResponse?.isSuccess) {
-      triggerToast({
-        title: 'Updated Successfully',
-        body: 'Bot settings are updated successfully',
-        orderId: undefined,
-        inviteId: undefined,
-        notificationType: NotificationTypeEnum?.TEXT,
-        channelId: undefined,
-        poFileId: undefined,
-        orderType: undefined,
-      });
+      //   triggerToast({
+      //     title: 'Updated Successfully',
+      //     body: 'Bot settings are updated successfully',
+      //     orderId: undefined,
+      //     inviteId: undefined,
+      //     notificationType: NotificationTypeEnum?.TEXT,
+      //     channelId: undefined,
+      //     poFileId: undefined,
+      //     orderType: undefined,
+      //   });
+      dispatch(
+        showToast({
+          canDisplay: true,
+          message: updateBotDetailsAPIResponse?.data?.message,
+          responseStatus: 'Success',
+          type: ErrorVariants.SUCCESS,
+        })
+      );
     }
   }, [updateBotDetailsAPIResponse]);
 
@@ -189,5 +221,7 @@ export const useMessageBotWelcomeSetting = () => {
     onAddItemToList,
     selectedOptions,
     setSelectedOptions,
+    variableOptions,
+    updateSelectedOptions,
   };
 };

@@ -5,11 +5,11 @@ import {
   store,
   dispatch,
   updateChatActionDrawer,
-  getAllChannelsAndThreads,
   ChannelTypeEnum,
   TrackEventType,
   updateActionToastData,
   MultiToastType,
+  getChannelById,
 } from '@zonofi/seller-rtk-store';
 
 export type ChatActions =
@@ -66,7 +66,7 @@ export const useGetChatActions = (
   const loggedInUser = useGetLoggedInUserType();
   const user = getUserData(store.getState());
   const isMember = user?.workspaceRoles?.[0] === 'member';
-  const currentChannel = getAllChannelsAndThreads(store.getState())[channelId];
+  const currentChannel = getChannelById(channelId)(store.getState());
   const {
     type,
     customerId = '',

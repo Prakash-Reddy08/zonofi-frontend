@@ -2,7 +2,7 @@ import React, { useContext } from 'react';
 import { View, Text } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import { ThemeContext } from '../contexts/ThemeContext';
-import { SHARED_SVGS } from '@zonofi/shared';
+import { SHARED_SVGS } from '../assets';
 
 /* eslint-disable-next-line */
 export interface CustomerListStatusTagProps {
@@ -16,7 +16,9 @@ export function CustomerListStatusTag(props: CustomerListStatusTagProps) {
   const getStatusTag = (isActive: boolean) => {
     const color = isActive ? '#00C17F' : '#DD360C';
     // const iconName = isActive ? 'unlock' : 'lock';
-    const iconName = isActive ? SHARED_SVGS?.UnLockIconNew : SHARED_SVGS?.LockIconNew; 
+    const iconName = isActive
+      ? SHARED_SVGS?.UnLockIconNew
+      : SHARED_SVGS?.LockIconNew;
     const text = isActive ? 'Unlocked' : 'Locked';
     return (
       <View
@@ -28,9 +30,9 @@ export function CustomerListStatusTag(props: CustomerListStatusTagProps) {
           flexDirection: 'row',
           justifyContent: 'space-between',
           alignItems: 'center',
-          paddingHorizontal:8,
-          paddingVertical:4,
-          gap:4,
+          paddingHorizontal: 8,
+          paddingVertical: 4,
+          gap: 4,
         }}
       >
         {/* <Icon type={'evilicon'} name={iconName} size={14} color={color} /> */}

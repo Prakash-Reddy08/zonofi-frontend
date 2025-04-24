@@ -41,6 +41,8 @@ export const PRINCIPAL_COMMERCE_APP_ROUTES = {
   WORKSPACE_SETTINGS: '/admin/workspace-config',
   DIVISION_CONFIGURATION_SETTINGS: '/admin/division-config',
   CUSTOMER_GROUP_SETTINGS: '/admin/customer-group-config',
+  PRODUCTS_UPLOAD_HISTORY: '/admin/products/history',
+  CUSTOMERS_UPLOAD: '/admin/customers/upload',
 };
 
 export const PRINCIPAL_COMMERCE_ROUTES_VARIABLES = {

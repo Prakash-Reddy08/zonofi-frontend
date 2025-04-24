@@ -125,9 +125,10 @@ export interface CreateSellerRequest {
   };
   firstName: string;
   companyEmail: string;
-  bussinessCategory: string;
+  businessCategory: string;
   industry: string;
   planCode?: string;
+  gstValidityEndDate?: string;
 }
 
 export interface SellerDetails {
@@ -262,4 +263,55 @@ export interface PageContext {
   custom_fields: any[];
   sort_column: string;
   sort_order: string;
+}
+
+export interface PaymentStatusReq {
+  params: {
+    hostedPageId: string;
+    sellerWorkspaceId: string;
+  };
+}
+
+export interface PaymentStatusRes {
+  status: string;
+}
+
+// First, add these types to your model.ts file
+export interface QueryBizUserRequest {
+  first?: number;
+  last?: number;
+  after?: string;
+  before?: string;
+  query: {
+    environmentId: string;
+    segmentId: string;
+  };
+  orderBy: {
+    field: string;
+    direction: string;
+  };
+}
+
+export interface QueryBizUserResponse {
+  data: {
+    queryBizUser: {
+      totalCount: number;
+      edges: Array<{
+        cursor: string;
+        node: {
+          id: string;
+          createdAt: string;
+          externalId: string;
+          environmentId: string;
+          data: any;
+        };
+      }>;
+      pageInfo: {
+        startCursor: string;
+        endCursor: string;
+        hasNextPage: boolean;
+        hasPreviousPage: boolean;
+      };
+    };
+  };
 }

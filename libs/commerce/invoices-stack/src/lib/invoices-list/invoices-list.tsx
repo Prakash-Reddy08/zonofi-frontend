@@ -88,8 +88,9 @@ interface InvoicesListProps {
   bulkSendPaymentRequest: boolean;
   setCustomerDetails: React.Dispatch<React.SetStateAction<CustomerDetails_>>;
   setMultiSelection: React.Dispatch<React.SetStateAction<boolean>>;
-  openPaymentReminderDrawer?: boolean;
-  setOpenPaymentReminderDrawer?: React.Dispatch<React.SetStateAction<boolean>>;
+  openSendInvoiceDrawer?: boolean;
+  setOpenSendInvoiceDrawer?: React.Dispatch<React.SetStateAction<boolean>>;
+  setSelectedInvoiceId?: React.Dispatch<React.SetStateAction<string>>;
 }
 
 export interface ToastObj {
@@ -113,8 +114,9 @@ export const InvoicesList: React.FC<InvoicesListProps> = ({
   bulkSendPaymentRequest,
   setCustomerDetails,
   setMultiSelection,
-  openPaymentReminderDrawer,
-  setOpenPaymentReminderDrawer,
+  openSendInvoiceDrawer,
+  setOpenSendInvoiceDrawer,
+  setSelectedInvoiceId,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -253,10 +255,10 @@ export const InvoicesList: React.FC<InvoicesListProps> = ({
       const messageStatus = item?.messageStatus
         ? item?.messageStatus?.MESSAGE_SEEN
           ? MessageStatus.MESSAGE_SEEN
-          : item?.messageStatus?.MESSAGE_SENT
-          ? MessageStatus.MESSAGE_SENT
           : item?.messageStatus?.MESSAGE_DELIVERED
           ? MessageStatus.MESSAGE_DELIVERED
+          : item?.messageStatus?.MESSAGE_SENT
+          ? MessageStatus.MESSAGE_SENT
           : null
         : null;
       const engagedStatus = item?.messageStatus
@@ -428,8 +430,10 @@ export const InvoicesList: React.FC<InvoicesListProps> = ({
               startDate: '',
               endDate: '',
             }}
-            openPaymentReminderDrawer={openPaymentReminderDrawer}
-            setOpenPaymentReminderDrawer={setOpenPaymentReminderDrawer}
+            onOpenSendInvoiceDrawer={() => {
+              setSelectedInvoiceId?.(item?.id);
+              setOpenSendInvoiceDrawer?.(true);
+            }}
           />
         ),
       };

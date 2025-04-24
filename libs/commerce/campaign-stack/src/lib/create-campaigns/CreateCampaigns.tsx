@@ -137,6 +137,17 @@ export const CreateCampaign: React.FC<CreateCampaignProps> = ({
     setOpenProductsDrawer,
     openProductUploadDrawer,
     setOpenProductUploadDrawer,
+    templateData,
+    showTemplateSelectWarning, 
+    setShowTemplateSelectWarning,
+    selectedTemplate_,
+    setSelectedTemplate_,
+    templates,
+    isTemplatesLoading,
+    languagePopup,
+    setLanguagePopup,
+    selectedLanguage,
+    setSelectedLanguage,
   } = useCreateCampaign({
     onClose,
     actionType,
@@ -168,6 +179,7 @@ export const CreateCampaign: React.FC<CreateCampaignProps> = ({
           campaignData={campaignData}
           error={error}
           fileData={fileData}
+          setCurrentStep={setCurrentStep}
           onButtonClick={() => {
             dispatch(updateSearchKey(''));
             dispatch(updateSearchActive(false));
@@ -183,6 +195,7 @@ export const CreateCampaign: React.FC<CreateCampaignProps> = ({
               dispatch(updateSearchKey(''));
             }
           }}
+          setShowTemplateSelectWarning={setShowTemplateSelectWarning}
           onChange={onChange}
         />
         {actionType === CampaignActionType.TEMPLATE_VIEW ? (
@@ -198,6 +211,17 @@ export const CreateCampaign: React.FC<CreateCampaignProps> = ({
               });
               setFileUploaded(false);
             }}
+            templateData={templateData}
+            selectedTemplate={selectedTemplate_}
+            setSelectedTemplate={setSelectedTemplate_}
+            templates={templates}
+            isTemplatesLoading={isTemplatesLoading}
+            languagePopup={languagePopup}
+            setLanguagePopup={setLanguagePopup}
+            selectedLanguage={selectedLanguage}
+            setSelectedLanguage={setSelectedLanguage}
+            showTemplateSelectWarning={showTemplateSelectWarning}
+            setShowTemplateSelectWarning={setShowTemplateSelectWarning}
           />
         ) : (
           <>
@@ -224,6 +248,23 @@ export const CreateCampaign: React.FC<CreateCampaignProps> = ({
                 setOpenProductsDrawer={setOpenProductsDrawer}
                 openProductUploadDrawer={openProductUploadDrawer}
                 setOpenProductUploadDrawer={setOpenProductUploadDrawer}
+                addProductSuccess={() => {
+                  setRecentAddedProductIds &&
+                    setRecentAddedProductIds(campaignData?.productsIds ?? []);
+                  setIsDetailsUpdated && setIsDetailsUpdated(false);
+                  const actionToastContentData = actionToastContent({
+                    actionPerformed: 'updated',
+                    entity: 'products',
+                  });
+                  dispatch(
+                    updateActionToastData({
+                      visibility: true,
+                      title: actionToastContentData.title,
+                      description: actionToastContentData.description,
+                      type: MultiToastType.SUCCESS,
+                    })
+                  );
+                }}
                 addCustomerSuccess={() => {
                   setRecentAddedCustomerIds &&
                     setRecentAddedCustomerIds(campaignData?.customersIds ?? []);

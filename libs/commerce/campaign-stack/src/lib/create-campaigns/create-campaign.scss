@@ -5,16 +5,17 @@
   &-main-conatiner {
     display: flex;
     flex-direction: column;
-   
+    width: 70%;
+    align-self: center;
     flex: 1;
   }
   &-campaign-page {
     display: flex;
     flex: 1;
     flex-direction: column;
-   
-    padding: 16px 40px;
-    overflow: scroll;
+    min-width: 70%;
+    padding: 16px 0px;
+    margin-right: 10px;
     &-product {
       display: flex;
     }
@@ -87,6 +88,10 @@
     flex-direction: column;
     gap: 8px;
     flex: 0.5;
+    height: 80vh;
+    min-width: 64%;
+    margin-right: 20px;
+    overflow: scroll;
   }
 
   display: flex;
@@ -163,6 +168,8 @@
     flex-direction: column;
     gap: 8px;
     flex: 0.5;
+    margin-right: 10px;
+    min-width: 68%;
   }
 
   display: flex;
@@ -210,9 +217,12 @@
   flex: 1;
   background-color: #fff;
   padding-left: 12px;
+  margin-right: 20px;
   border-radius: 8px;
   width: 100%;
   height: 700px;
+  min-width: 68%;
+  
   &-categories {
     display: flex;
     flex-direction: row;
@@ -290,28 +300,30 @@
   }
   .campaign-template-list-container {
     overflow-y: scroll;
-
+    height: calc(100vh - 100px);
     margin-top: 0px;
     display: flex;
-    flex-direction: row;
+    flex-direction: column;
     width: 90%;
     justify-content: space-between;
+    padding-bottom: 24px;
     .campaign-template-list {
-      display: flex;
-      flex-direction: column;
-      height: 85vh;
-      flex: 1 1 calc(30.5% - 20px);
-      max-width: 24%;
+      width: 100%;
+      column-count: 4;
+      column-gap: 16px;
       .campaign-template-list-item {
-        border-radius: 9px;
+        break-inside: avoid;
         margin-bottom: 16px;
+        border-radius: 9px;
+        max-width: 100%;
         height: max-content;
         box-sizing: border-box;
         white-space: pre-wrap;
         cursor: pointer;
         transition: outline 0.2s ease;
-        border: 1.5px solid rgba(201, 204, 214, 0.5019607843);
+        border: 1.5px solid rgba(201, 204, 214, 0.5);
         background-color: #ecf0f5;
+        overflow: hidden;
         .campaign-template-list-item-header-content {
           display: flex;
           justify-content: space-between;
@@ -414,6 +426,21 @@
         border: 1.5px solid #32a7e8;
       }
     }
+    @media (max-width: 1324px) {
+      .campaign-template-list {
+        column-count: 3;
+      }
+    }
+    @media (max-width: 1024px) {
+      .campaign-template-list {
+        column-count: 2;
+      }
+    }
+    @media (max-width: 440px) {
+      .campaign-template-list {
+        column-count: 1;
+      }
+    }
   }
 }
 
@@ -437,7 +464,7 @@
 .campaign-mobile-preview {
   flex: 0.5;
   display: flex;
-  justify-content: center;
+  justify-content: flex-start!important;
 
   &-msg-template {
     display: flex;
@@ -504,7 +531,10 @@
   color: var(--secondary-red-p-r6);
 }
 .input_text__focused {
-  color: var(--primary-cyan-prim-p-c6);
+  color: #0049B5;
+  background-color: #E6F0FF;
+  padding: 4px;
+
 }
 
 .input_text__asterisk {
@@ -573,4 +603,25 @@
   align-items: center;
   padding-left: 10px;
   padding-right: 10px;
+}
+
+.campaign-warning-msg-toast {
+  height: 28px;
+  width: auto;
+  border-radius: 4px;
+  background-color: #DD360C;
+  display: flex;
+  align-items: center;
+  padding-left: 8px;
+  padding-right: 8px;
+  .campaign-warning-msg-icon {
+    margin-right: 8px;
+  }
+  .campaign-warning-close-icon {
+    margin-left: 8px;
+    border-width: 0px;
+    border-left-width: 1px;
+    border-left-color: #fff;
+    border-left-style: solid;
+  }
 }
