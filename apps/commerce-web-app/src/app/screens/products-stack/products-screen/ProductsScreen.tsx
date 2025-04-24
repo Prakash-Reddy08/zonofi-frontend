@@ -173,6 +173,9 @@ export const ProductsScreen: React.FC = () => {
                   }
                 : {
                     paddingLeft: 0,
+                    paddingVertical: 8,
+                    paddingBottom: 0,
+                    paddingRight: 12,
                   }),
               // paddingLeft: userType === 'distributor' ? 12 : 0,
             }}
@@ -220,6 +223,7 @@ export const ProductsScreen: React.FC = () => {
                 tabButtonContainerStyles: {
                   paddingLeft: 0,
                   marginLeft: 0,
+                  paddingBottom: 0,
                 },
                 tabTextStyle: {
                   fontSize: '16px',
