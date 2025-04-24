@@ -52,7 +52,7 @@ export const useMessageBotsList = () => {
   );
 
   const getStatusTag = (status: boolean) => {
-    if (status) {
+    if (!status) {
       return (
         <div className="message-bots-list-status-tag message-bots-list-status-tag-inactive">
           <span className="seller-font-size-small">Inactive</span>
