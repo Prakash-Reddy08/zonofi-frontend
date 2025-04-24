@@ -47,6 +47,7 @@ interface SearchBarProps {
   showBackIcon?: boolean;
   showImageSearch?: boolean;
   maxWidth?: number;
+  showFilter?: boolean;
 }
 
 export const SearchBar: React.FC<SearchBarProps> = ({
@@ -72,6 +73,7 @@ export const SearchBar: React.FC<SearchBarProps> = ({
   showBackIcon = false,
   showImageSearch = false,
   maxWidth,
+  showFilter = false,
 }) => {
   const textInputRef = React.useRef<RNTextInput>(null);
   React.useEffect(() => {
@@ -231,6 +233,17 @@ export const SearchBar: React.FC<SearchBarProps> = ({
             >
               {Strings.CANCEL}
             </Text>
+          </TouchableOpacity>
+        </View>
+      )}
+
+      {showFilter && (
+        <View>
+          <TouchableOpacity
+            activeOpacity={0.7}
+            hitSlop={globalStyles.hitSlopStyle}
+          >
+            <SVGS.FilterIconBold />
           </TouchableOpacity>
         </View>
       )}

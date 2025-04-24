@@ -256,8 +256,10 @@ import Logo from './logo.svg';
 import UpiIcon from './upi-icon.svg';
 import Document from './document.svg';
 import CreateOrder from './create_order.svg';
+import SmallCross from './small-close.svg';
 
 export const SVGS = {
+  SmallCross,
   CreateOrder,
   Document,
   NoSegments,

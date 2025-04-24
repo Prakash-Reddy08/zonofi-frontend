@@ -1,5 +1,5 @@
 import { useCallback, useMemo } from 'react';
-import { FlatList, TextInput, View } from 'react-native';
+import { FlatList, View } from 'react-native';
 import { ChannelCustomType } from '@zonofi/chats-common';
 import {
   AllContactsData,
@@ -8,7 +8,7 @@ import {
   updatedBuyerSelectedIds,
 } from '@zonofi/seller-rtk-store';
 import {
-  ACTUAL_WIDTH,
+  AnimatedSearchBar,
   CampaignCustomerLoader,
   CustomerItemView,
   EmptyStateView,
@@ -87,7 +87,7 @@ export const CreateOrderFromThreadScreen: React.FC<
         truncateText={false}
       />
 
-      <View style={[globalStyles.m16]}>
+      <View style={[globalStyles.m16, globalStyles.flex1]}>
         {isLoadingThreads && threadLength === 0 ? (
           <CampaignCustomerLoader
             length={10}
@@ -95,34 +95,50 @@ export const CreateOrderFromThreadScreen: React.FC<
           />
         ) : (
           <View>
-            <View style={[globalStyles.flexRow]}>
-              <TextInput
-                style={{
-                  flex: 1,
-                  fontSize: 16,
-                  paddingVertical: 0,
-                  height: 36,
-                  width: ACTUAL_WIDTH * 0.6,
-                }}
-                placeholder={'Search...'}
-                onChangeText={() => {}}
-                value={''}
-                placeholderTextColor="#999"
-              />
-            </View>
+            <AnimatedSearchBar
+              placeholder={'Search Customer'}
+              showSearchIcon
+              iconColor={colors['lightTheme'].dimGray}
+              placeholderTextColor={colors['lightTheme'].dimGray}
+              placeHolderStyle={[
+                globalStyles.ttHovesRegular16,
+                globalStyles.height40,
+                globalStyles.pV0,
+              ]}
+              ICON_SIZE={17}
+              autoFocus={false}
+              searchParentViewStyle={{
+                backgroundColor: colors['lightTheme'].white,
+                paddingHorizontal: 16,
+                paddingTop: 16,
+                paddingBottom: 12,
+                borderTopLeftRadius: 12,
+                borderTopRightRadius: 12,
+              }}
+              hideVerticalSpace
+              hideCancel
+              showFilter
+            />
             <FlatList
               data={convertedThreads}
               keyExtractor={(item) => item?.id?.toString()}
               renderItem={({ item, index }) => (
                 <CustomerItemView
+                  key={index}
                   item={item}
                   index={index}
                   datalength={convertedThreads?.length}
-                  onCustomerPress={(id: string) =>
-                    dispatch(updatedBuyerSelectedIds(id))
+                  onCustomerPress={(id: string, isSingleSelection?: boolean) =>
+                    dispatch(
+                      updatedBuyerSelectedIds({
+                        id,
+                        isSingleSelection,
+                      })
+                    )
                   }
                   showSelection
                   labelStyles={globalStyles.ttHovesMedium12}
+                  selectionMode="single"
                 />
               )}
               showsVerticalScrollIndicator={false}

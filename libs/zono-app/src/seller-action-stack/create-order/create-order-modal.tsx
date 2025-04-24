@@ -18,6 +18,7 @@ import ImagePicker, { Options } from 'react-native-image-crop-picker';
 import { Strings, ZONOAPPROUTES } from '../../constants';
 import { SVGS } from '../../assets';
 import { ThreadActionModal } from '../../threads-stack';
+import { colors } from '../../styles';
 
 interface CreateOrderModalProps {
   onClose: () => void;
@@ -142,28 +143,28 @@ export const CreateOrderModal = React.forwardRef(
 
     const createOrderActions = [
       {
-        icon: <SVGS.PhotoBlack />,
+        icon: <SVGS.PhotoBlack fill={colors['lightTheme'].black} />,
         text: Strings.CHOOSE_FROM_DEVICE,
         onPress: onChooseFromDevice,
         eventType: TrackEventType.SELECTS_CHOOSE_FROM_DEVICE,
         showLoader: false,
       },
       {
-        icon: <SVGS.CameraBlack />,
+        icon: <SVGS.CameraBlack fill={colors['lightTheme'].black} />,
         text: Strings.TAKE_PHOTO,
         onPress: onTakePhoto,
         eventType: TrackEventType.SELECTS_TAKE_PHOTO,
         showLoader: false,
       },
       {
-        icon: <SVGS.CSVfile />,
+        icon: <SVGS.CSVfile fill={colors['lightTheme'].black} />,
         text: Strings.UPLOAD_FILE,
         onPress: onUploadFilePress,
         eventType: TrackEventType.SELECTS_UPLOAD_CSV_FILE,
         showLoader: false,
       },
       {
-        icon: <SVGS.Catalogue />,
+        icon: <SVGS.Catalogue fill={colors['lightTheme'].black} />,
         text: Strings.BROWSE_CATALOGUE,
         onPress: () => {
           dispatch(updateIsDistributorFlow(true));
