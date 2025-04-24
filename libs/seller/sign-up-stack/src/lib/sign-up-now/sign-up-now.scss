@@ -13,6 +13,46 @@
     display: flex;
     flex-direction: column;
     gap: 15px;
+
+    &-change {
+      display: flex;
+      flex-direction: column;
+
+      &-heading {
+        line-height: 20px;
+        font-size: 14px;
+        color: #8c8c8c;
+
+        span {
+          color: #dd360c;
+        }
+      }
+
+      &-number {
+        display: flex;
+        gap: 8px;
+        line-height: 22px;
+        align-items: center;
+
+        &-text {
+          color: #262626;
+          font-size: 14px;
+        }
+
+        &-button {
+          background-color: transparent !important;
+          padding: 4px 8px !important;
+          color: #32a7e8 !important;
+          font-size: 14px !important;
+          height: 25px !important;
+          text-transform: capitalize !important;
+
+          &:hover {
+            background-color: #ebf6fd !important;
+          }
+        }
+      }
+    }
   }
 
   &-btn {

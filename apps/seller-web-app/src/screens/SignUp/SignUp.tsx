@@ -125,6 +125,14 @@ export const SignUp: React.FC<{ initialStep?: SignUpStep }> = ({
       ...(sellerDetails?.gstin?.length !== 0
         ? { gstIn: sellerDetails?.gstin }
         : {}),
+      ...(sellerDetails?.gstValidTill
+        ? {
+            gstValidityEndDate: moment(
+              sellerDetails?.gstValidTill,
+              'DD/MM/YYYY'
+            ).format('YYYY-MM-DD'),
+          }
+        : {}),
       companyName: sellerDetails?.companyName,
       address: {
         address1: sellerDetails?.address,
@@ -138,10 +146,6 @@ export const SignUp: React.FC<{ initialStep?: SignUpStep }> = ({
       businessCategory: sellerDetails?.category,
       industry: sellerDetails?.industry,
       planCode,
-      gstValidityEndDate: moment(
-        sellerDetails?.gstValidTill,
-        'DD/MM/YYYY'
-      ).format('YYYY-MM-DD'),
     });
   };
   const handleGoBackFromCompanyDetails = () => {

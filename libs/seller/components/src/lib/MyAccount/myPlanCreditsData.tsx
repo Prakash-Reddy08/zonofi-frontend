@@ -119,10 +119,26 @@ export const MyPlanCreditsData: React.FC<MyPlanCreditsDataProps> = ({
         <div className="planIncludes_sec">
           <span className="content">Plan Includes</span>
           <ul>
-            <li>
-              <img width={20} height={20} src={SVGS.CheckIcon} />
-              {planAndSubscriptionDetails?.subscription?.description ?? '-'}
-            </li>
+            {(planAndSubscriptionDetails?.subscription?.description ?? '-')
+              .split('\n')
+              .map((line, index) => (
+                <li
+                  key={index}
+                  style={{
+                    display: 'flex',
+                    alignItems: 'flex-start',
+                    gap: '8px',
+                  }}
+                >
+                  <img
+                    width={20}
+                    height={20}
+                    src={SVGS.CheckIcon}
+                    alt="Check icon"
+                  />
+                  <span>{line}</span>
+                </li>
+              ))}
           </ul>
         </div>
       </div>
