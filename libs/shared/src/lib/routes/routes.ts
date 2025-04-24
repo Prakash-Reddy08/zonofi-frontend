@@ -422,6 +422,22 @@ export const ALL_ROUTES: any = {
     path: '/admin/bots/setting',
     permissions: [],
   },
+  CFA_LIST: {
+    path: '/admin/cfa',  
+    permissions: ['cfa_read'],
+  },
+  DIVISIONS_LIST: {
+    path: '/admin/divisions',
+    permissions: ['division_read'],
+  },
+  CFA_BULK_FILE_UPLOAD: {
+    path:'/admin/cfa/bulk/upload',
+    permissions:[]
+  },
+  DIVISIONS_BULK_FILE_UPLOAD: {
+    path:'/admin/divisions/bulk/upload',
+    permissions: [],
+  }
 };
 
 export const CUSTOMER_COMMERCE_APP_ROUTES = {
@@ -555,6 +571,7 @@ export const CUSTOMER_COMMERCE_APP_ROUTES = {
     path: '/admin/workspace-config',
     permissions: ['settings_write'],
   },
+  
 
   // FOR CFA ONLY ROUTES --> PERMISSIONS CASE
 };

@@ -22,6 +22,10 @@ export const PRINCIPAL_COMMERCE_APP_ROUTES = {
   INVOICE_REPORTS: '/admin/invoice-reports',
   SALES_TEAM_CHECKIN_REPORTS: '/admin/sales-team-checkin-reports',
   PAYMENT_SCREEN:'/admin/payments',
+  CFA_LIST: '/admin/cfa',
+  DIVISIONS_LIST: '/admin/divisions',
+  CFA_BULK_FILE_UPLOAD: '/admin/cfa/bulk/upload',
+  DIVISIONS_BULK_FILE_UPLOAD: '/admin/divisions/bulk/upload',
 
   PAYMENT_REPORTS: '/admin/payment-reports',
   // INVOICES_LIST: '/admin/sales/invoices',
