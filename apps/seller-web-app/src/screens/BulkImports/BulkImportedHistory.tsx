@@ -1,6 +1,7 @@
 import React, { useContext, useEffect, useMemo, useState } from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import {
+  ALL_ROUTES,
   ALL_ROUTES_VARIABLES,
   AllInclusiveTable,
   CFA_COMMERCE_APP_ROUTES,
@@ -534,7 +535,7 @@ export const BulkImports: React.FC = () => {
                 </Pressable>
                 <Pressable
                   onPress={() =>
-                    navigate(CFA_COMMERCE_APP_ROUTES.CFA_BULK_FILE_UPLOAD)
+                    navigate(ALL_ROUTES.CFA_BULK_FILE_UPLOAD.path)
                   }
                   style={[]}
                 >
@@ -558,7 +559,7 @@ export const BulkImports: React.FC = () => {
                 </Pressable>
                 <Pressable
                   onPress={() =>
-                    navigate(CFA_COMMERCE_APP_ROUTES.DIVISIONS_BULK_FILE_UPLOAD)
+                    navigate(ALL_ROUTES.DIVISIONS_BULK_FILE_UPLOAD.path)
                   }
                   style={[]}
                 >

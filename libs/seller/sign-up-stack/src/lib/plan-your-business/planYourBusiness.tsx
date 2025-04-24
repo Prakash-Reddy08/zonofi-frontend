@@ -11,11 +11,12 @@ import {
 interface PlanYourBusinessProps {
   onSelect: (planCode: string) => void;
   setSellerDetails: React.Dispatch<React.SetStateAction<SellerDetails>>;
+  onError: () => void;
 }
 
 const plans = [
   {
-    id: 'ON_DEMAND',
+    id: 'On_Demand',
     title: 'On Demand',
     titlePlan: '',
     price: '₹0',
@@ -83,6 +84,7 @@ const plans = [
 export const PlanYourBusiness: React.FC<PlanYourBusinessProps> = ({
   onSelect,
   setSellerDetails,
+  onError,
 }) => {
   const [selectedPlanBusiness, setselectedPlanBusiness] = useState<
     string | undefined
@@ -92,6 +94,12 @@ export const PlanYourBusiness: React.FC<PlanYourBusinessProps> = ({
   useEffect(() => {
     getBusinessPlanDetailsAPI();
   }, []);
+
+  useEffect(() => {
+    if (getBusinessPlanDetailsAPIResponse?.isError) {
+      onError();
+    }
+  }, [getBusinessPlanDetailsAPIResponse]);
   return (
     <div className="planYourBusiness">
       <div className="business_sec">

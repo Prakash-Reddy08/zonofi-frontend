@@ -719,3 +719,8 @@ export interface DefaultBotSettingsOptionInfo {
   comparisonOperator: ComparisonOperators;
   value: string;
 }
+
+export interface DeleteMessageBotRequest {
+  id: string;
+  sellerWorkspaceId: string;
+}

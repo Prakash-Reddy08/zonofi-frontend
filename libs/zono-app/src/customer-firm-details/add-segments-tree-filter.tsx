@@ -109,7 +109,7 @@ export const AddSegmentsTreeFilter: React.FC<SegmentGroupProps> = ({
           ]}
           hitSlop={{ left: 5, top: 5, right: 5, bottom: 5 }}
           onPress={() => toggleChecked(item.id, !isSelected)}
-          // disabled={isAlreadySelected}
+          disabled={isAlreadySelected}
         >
           <Icon
             type="material-community"

@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { ZoButton } from '@zonofi/zo-components';
 import Button from '@mui/material/Button';
 import { SVGS } from '../assets';
@@ -72,6 +72,7 @@ export const YourIndustry: React.FC<YourIndustryProps> = ({
   // if (registred) {
   //     return <RegistredScreen goBack={() => setRegistred(false)} />;
   // }
+  const [showWarning, setShowWarning] = useState<boolean>(false);
 
   return (
     <SignUpContainer customClass="custom">
@@ -79,6 +80,11 @@ export const YourIndustry: React.FC<YourIndustryProps> = ({
         <h2 className="primary-font-semibold seller-font-size-heading">
           What is your industry?
         </h2>
+        {showWarning && (
+          <span className="primary-font-regular" style={{ color: 'red' }}>
+            Please select an industry
+          </span>
+        )}
 
         <div className="yourIndustry">
           <div className="industry_sec">
@@ -141,7 +147,12 @@ export const YourIndustry: React.FC<YourIndustryProps> = ({
               </span>
             }
             onClick={() => {
-              sellerDetails?.industry && onRegister();
+              if (sellerDetails?.industry) {
+                onRegister();
+                setShowWarning(false);
+              } else {
+                setShowWarning(true);
+              }
             }}
             className="sign-up-now-btn"
             isLoading={isRegistering}

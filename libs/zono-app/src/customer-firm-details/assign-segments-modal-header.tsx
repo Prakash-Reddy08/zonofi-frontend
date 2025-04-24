@@ -6,6 +6,7 @@ import { Text } from '../common/text';
 import { Strings } from '../constants';
 import { SVGS } from '../assets';
 
+
 interface Props {
   onClose: () => void;
   headerText: string;
@@ -155,18 +156,16 @@ const styles = StyleSheet.create({
     ...globalStyles.flex1,
     ...globalStyles.flexRowAlCenter,
     ...globalStyles.borderRd6,
-    ...globalStyles.borderWidth1,
     ...globalStyles.pR12,
     backgroundColor: colors['lightTheme'].whiteSmoke,
-    // borderColor: colors['lightTheme'].mistGray,
   },
   input: {
     flex: 1,
     height: INPUT_HEIGHT,
-    backgroundColor: colors['lightTheme'].whiteSmoke,
     ...globalStyles.ttHovesRegular16,
     marginTop: 2,
     color: colors['lightTheme'].black,
+    ...globalStyles.pV0
   },
   cancel: {
     ...globalStyles.ttHovesMedium16,

@@ -105,7 +105,7 @@ export const useProductsList = (props: ProductListHookProps) => {
 
   const checkboxData = {
     checkboxIcon: (() => {
-      if (!productsIds?.length) {
+      if (!campaignData.draftProductIds?.length) {
         return SHARED_SVGS.CheckBoxDefault;
       }
 
@@ -121,7 +121,7 @@ export const useProductsList = (props: ProductListHookProps) => {
         ) || [];
 
       const currentPageSelectedCount = currentPageIds.filter((id) =>
-        productsIds.includes(id)
+        campaignData?.draftProductIds?.includes(id)
       ).length;
 
       if (currentPageSelectedCount === 0) {
@@ -144,15 +144,15 @@ export const useProductsList = (props: ProductListHookProps) => {
             ?.map((x) => x?.id.toString())
         ) || [];
 
-      if (currentPageIds.every((id) => productsIds?.includes(id))) {
+      if (currentPageIds.every((id) => campaignData.draftProductIds?.includes(id))) {
         // Deselect only the products from current page
-        const newSelectedIds = productsIds?.filter(
-          (id) => !currentPageIds.includes(id)
+        const newSelectedIds = campaignData.draftProductIds?.filter(
+          (id) => !currentPageIds.includes(id?.toString())
         );
         onChange('draftProductIds', newSelectedIds);
       } else {
         // Add current page products to existing selection
-        const newSelectedIds = [...(productsIds ?? []), ...currentPageIds];
+        const newSelectedIds = [...(campaignData.draftProductIds ?? []), ...currentPageIds];
         onChange('draftProductIds', newSelectedIds);
       }
     },
@@ -188,8 +188,8 @@ export const useProductsList = (props: ProductListHookProps) => {
       fetchProducts({
         workspaceId: workspace.id,
         params: {
-          pageNo: pageNo,
-          pageSize: pageSize,
+          pageNo: searchAddPageNo,
+          pageSize: searchAddPageSize,
         },
         body: {
           searchKey: searchKey,
@@ -321,10 +321,10 @@ export const useProductsList = (props: ProductListHookProps) => {
     if (campaignProductsResponse?.data && campaignProductsResponse?.isSuccess) {
       const productsData = campaignProductsResponse?.data?.data?.products;
       setOpenProductsDrawer(false);
-      onChange(
-        'productsIds',
-        productsData?.map((x) => x?.productVariants?.[0]?.productVariantId)
-      );
+      // onChange(
+      //   'productsIds',
+      //   productsData?.map((x) => x?.productVariants?.[0]?.productVariantId)
+      // );
       onChange('totalProducts', campaignProductsResponse?.data?.data?.total);
     }
   }, [campaignProductsResponse]);

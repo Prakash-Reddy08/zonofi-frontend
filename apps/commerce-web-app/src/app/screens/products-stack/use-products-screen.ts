@@ -1,4 +1,4 @@
-import { Environment } from '@zonofi/shared';
+import { ALL_ROUTES, Environment } from '@zonofi/shared';
 import React, { useEffect, useMemo, useState } from 'react';
 import _, { isNumber } from 'lodash';
 import {
@@ -47,7 +47,7 @@ import {
   UseTableConfigSelector,
   useGetIsUserPermitted,
 } from '@zonofi/seller-utilities';
-import { useLocation } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { getConfigValue } from '@zonofi/common';
 import { fetchEventSource } from '@microsoft/fetch-event-source';
 
@@ -60,6 +60,7 @@ interface TostMsg {
 }
 
 export const useProductScreen = ({ extraComponents }) => {
+  const navigate = useNavigate();
   const [getConfigAPI, getConfigAPIResponse] = useLazyGetConfigDetailsQuery();
   const [fetchProducts, productsResponse] = useGetProductsListMutation();
   const [productSearch, productSearchResponse] = useGetProductsListMutation();
@@ -458,6 +459,10 @@ export const useProductScreen = ({ extraComponents }) => {
 
   const goToUploadProduct = () => {
     return navigateFunctions.navigateToUploadProducts();
+  };
+
+  const goToUploadProductHistory = () => {
+    return navigateFunctions.navigateToUploadProductsHistory();
   };
 
   const handleKeyEnter = () => {
@@ -1005,5 +1010,6 @@ export const useProductScreen = ({ extraComponents }) => {
     setShowToastMessage,
     getProductStatus,
     setSelectedProductId,
+    goToUploadProductHistory,
   };
 };
