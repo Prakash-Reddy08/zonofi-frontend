@@ -386,7 +386,7 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
               >
                 {onClickEdit ? (
                   <img
-                    src={SHARED_SVGS.EditPencilIcon}
+                    src={SHARED_SVGS.EditPencilBlack}
                     alt="edit-icon"
                     className="customer-details-drawer-edit-icon"
                     style={{
