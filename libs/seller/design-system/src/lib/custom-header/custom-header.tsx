@@ -449,7 +449,7 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
                   paddingHorizontal: 8,
                 }}
               >
-                {['CUSTOMER_SCREEN', 'PRODUCTS_SCREEN'].includes(
+                {!['CUSTOMER_SCREEN', 'PRODUCTS_SCREEN'].includes(
                   SiftScreenType!
                 ) ? (
                   <SmartFilter

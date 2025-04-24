@@ -14,6 +14,7 @@ import {
   getSearchActive,
   getSearchKey,
   ListInputItemOptions,
+  SiftScreenEnum,
   StringInputItemOptions,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
@@ -236,6 +237,7 @@ export const ProductsScreen: React.FC = () => {
                 },
                 tabButtonStyle: {},
               }}
+              SiftScreenType={SiftScreenEnum.PRODUCTS_SCREEN}
               filter={{
                 stringInputItemOptions: [
                   StringInputItemOptions.skuCode,
