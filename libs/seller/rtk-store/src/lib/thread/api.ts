@@ -296,7 +296,7 @@ export const threadApi = Api.injectEndpoints({
           url: `hub/communication-v2/api/visit/set`,
           method: 'POST',
           params: { sellerWorkspaceId },
-          body: { channelIds: channels },
+          body: { channels },
         };
       },
     }),
