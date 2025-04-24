@@ -17,13 +17,14 @@ export const SendInvoiceDrawer: React.FC<SendInvoiceDrawerProps> = ({
   onClose,
   selectedInvoiceId,
 }) => {
-  const { openDrawer, invoice, sendInvoiceClick } = useSendInvoiceDrawer({
+  const { invoice, sendInvoiceClick, fetchDownload } = useSendInvoiceDrawer({
     invoiceId: selectedInvoiceId,
     drawerOpen: drawerOpen,
+    onClose: onClose,
   });
   return (
     <Drawer
-      open={drawerOpen && openDrawer}
+      open={drawerOpen}
       onClose={onClose}
       anchor="right"
       PaperProps={{
@@ -35,7 +36,11 @@ export const SendInvoiceDrawer: React.FC<SendInvoiceDrawerProps> = ({
       }}
     >
       <div className="send-invoice-drawer primary-font-regular">
-        <SendInvoiceDrawerHeader invoice={invoice} />
+        <SendInvoiceDrawerHeader
+          invoice={invoice}
+          onClose={onClose}
+          fetchDownload={fetchDownload}
+        />
         <SendInvoiceDrawerBody data={[]} invoice={invoice} />
         <SendInvoiceDrawerFooter
           sendInvoiceClick={sendInvoiceClick}

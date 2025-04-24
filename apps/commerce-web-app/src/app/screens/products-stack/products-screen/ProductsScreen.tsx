@@ -166,8 +166,17 @@ export const ProductsScreen: React.FC = () => {
         {selectedTab === 0 && (
           <View
             style={{
-              paddingVertical: 8,
-              paddingHorizontal: 12,
+              ...(getProductStatus && getProductStatus.length > 0
+                ? {
+                    paddingVertical: 8,
+                    paddingHorizontal: 12,
+                  }
+                : {
+                    paddingLeft: 0,
+                    paddingVertical: 8,
+                    paddingBottom: 0,
+                    paddingRight: 12,
+                  }),
               // paddingLeft: userType === 'distributor' ? 12 : 0,
             }}
           >
@@ -188,6 +197,10 @@ export const ProductsScreen: React.FC = () => {
               heading={{
                 text:
                   userType === 'distributor' ? 'Products' : getProductStatus,
+                styles: {
+                  ...(getProductStatus &&
+                    getProductStatus.length > 0 && { paddingLeft: '8px' }),
+                },
               }}
               pagination={{
                 startRecord: activeResponse?.startRecord ?? 0,
@@ -207,6 +220,16 @@ export const ProductsScreen: React.FC = () => {
                 },
                 selectedTab: selectedTab,
                 tabContent: tabs,
+                tabButtonContainerStyles: {
+                  paddingLeft: 0,
+                  marginLeft: 0,
+                  paddingBottom: 0,
+                },
+                tabTextStyle: {
+                  fontSize: '16px',
+                  lineHeight: '22px',
+                },
+                tabButtonStyle: {},
               }}
               filter={{
                 stringInputItemOptions: [
@@ -475,7 +498,7 @@ export const ProductsScreen: React.FC = () => {
         isOpen={isOpenDownloads}
         onClose={() => setIsOpenDownloads(false)}
       />
-      {/* <Toast
+      <Toast
         open={toastMsg.toast}
         setToast={() =>
           setToastMsg({
@@ -489,7 +512,7 @@ export const ProductsScreen: React.FC = () => {
         description={toastMsg.msg}
         toastType={toastMsg.toastType}
         extraComponents={toastMsg.extraComponents}
-      /> */}
+      />
       <ZoToast
         displayToast={showToastMessage !== null}
         toastMessage={showToastMessage}

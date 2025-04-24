@@ -470,16 +470,16 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
         <button
           className="close-button"
           onClick={onClose}
-          style={{
-            backgroundColor: '#d9d9d9',
-            borderRadius: '50%',
-            padding: '4px',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-          }}
+        // style={{
+        //   backgroundColor: '#d9d9d9',
+        //   borderRadius: '50%',
+        //   padding: '4px',
+        //   display: 'flex',
+        //   alignItems: 'center',
+        //   justifyContent: 'center',
+        // }}
         >
-          <X size={18} />
+          <img src={SHARED_SVGS.CloseIconNew} />
         </button>
       </div>
 
@@ -810,7 +810,7 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
             </div>
             {!isSwitchOn && (
               <div className="shipping_address_sec">
-                <h3 style={{ marginBottom: 16 }}>Shipping Address</h3>
+                <h3 style={{ marginTop: 16, marginBottom: 16 }}>Shipping Address</h3>
                 <div
                   className="form-field"
                   style={{

@@ -110,6 +110,9 @@ export interface CustomHeaderProps {
     tabHeight?: number;
     selectedDropDown?: string;
     tabStyles?: Record<any, any>;
+    tabButtonStyle?: Record<any, any>;
+    tabButtonContainerStyles?: Record<any, any>;
+    tabTextStyle?: Record<any, any>;
   };
   filter?: {
     listInputItemOptions?: ListInputItemOptions[];
@@ -283,18 +286,19 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
             heading?.styles ? heading?.styles : {},
             subHeaderRight
               ? {
-                gap: 8,
-                display: 'flex',
-                flexDirection: 'row',
-                alignItems: 'center',
-                justifyContent: 'center',
-              }
+                  gap: 8,
+                  display: 'flex',
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                }
               : {},
           ]}
         >
           <div
-            className={`heading ${heading?.fontSize ? '' : 'custom-header-heading'
-              }`}
+            className={`heading ${
+              heading?.fontSize ? '' : 'custom-header-heading'
+            }`}
             id={heading?.fontSize ? undefined : 'custom-header-heading'}
             style={{
               fontFamily: theme.fontConfig.semiBold.fontFamily,
@@ -377,7 +381,9 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
           tabs={tabs.tabContent}
           selectedTab={tabs.selectedTab}
           setSelectedTab={tabs.setSelectedTab}
-          tabButtonStyle={{ height: tabs.tabHeight }}
+          tabButtonContainerStyles={tabs.tabButtonContainerStyles}
+          tabTextStyle={tabs.tabTextStyle}
+          tabButtonStyle={{ ...tabs.tabButtonStyle, height: tabs.tabHeight }}
         />
       ) : null,
     },
@@ -443,7 +449,9 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
                   paddingHorizontal: 8,
                 }}
               >
-                {SiftScreenType !== 'CUSTOMER_SCREEN' ? (
+                {['CUSTOMER_SCREEN', 'PRODUCTS_SCREEN'].includes(
+                  SiftScreenType!
+                ) ? (
                   <SmartFilter
                     listInputItemOptions={filter.listInputItemOptions}
                     stringInputItemOptions={filter.stringInputItemOptions}
@@ -585,29 +593,6 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
         </Tooltip>
       ),
     },
-    // {
-    //   id: 'download',
-    //   content: (
-    //     <Tooltip title="Download History">
-    //       <div
-    //         onClick={download?.onClick}
-    //         style={{
-    //           display: 'flex',
-    //           padding: 8,
-    //           alignItems: 'center',
-    //           justifyContent: 'center',
-    //         }}
-    //       >
-    //         <CustomSvg
-    //           svg={Z_SVGS.DownloadHistoryIcon}
-    //           colors={{}}
-    //           height={24}
-    //           width={24}
-    //         />
-    //       </div>
-    //     </Tooltip>
-    //   ),
-    // },
     {
       id: 'download',
       content: (
@@ -622,6 +607,7 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
                   alignItems: 'center',
                   justifyContent: 'center',
                   background: hovered ? '#EBF6FD' : 'transparent',
+                  borderRadius: 4,
                 }}
               >
                 <CustomSvg
@@ -805,17 +791,17 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
         style={{
           ...styles.left,
           ...(search?.width &&
-            isSearchActive &&
-            activeSearchScreen === search.searchActiveScreen
+          isSearchActive &&
+          activeSearchScreen === search.searchActiveScreen
             ? { justifyContent: 'space-between', alignItems: 'center' }
             : {}),
         }}
       >
         {search &&
-          !search.custom &&
-          (activeSearchScreen === search.searchActiveScreen ||
-            activeSearchScreen === '') &&
-          isSearchActive ? (
+        !search.custom &&
+        (activeSearchScreen === search.searchActiveScreen ||
+          activeSearchScreen === '') &&
+        isSearchActive ? (
           <>
             {search?.width &&
               left?.map((x, i) => {

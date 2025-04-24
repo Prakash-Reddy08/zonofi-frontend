@@ -128,6 +128,7 @@ export interface CreateSellerRequest {
   businessCategory: string;
   industry: string;
   planCode?: string;
+  gstValidityEndDate: string;
 }
 
 export interface SellerDetails {
