@@ -135,10 +135,10 @@ const DivisionComponent = (props: {
               <div className='cfaDetails'>
                 <span className='name_unlock_sec'>
                   <span className='name'>{props.data.name}</span>
-                  <span className="unlocked">
+                  {/* <span className="unlocked">
                     <img src={SHARED_SVGS.UnLockIconNew} />
                     Unlocked
-                  </span>
+                  </span> */}
                 </span>
                 <span className='mobile_divisionNumber'>
                   <span className="mobile">+91 7893541511</span>
