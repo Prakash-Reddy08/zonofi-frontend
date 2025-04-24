@@ -333,7 +333,6 @@ export const Templates: React.FC<TemplatesProps> = ({
           style={{
             flex: 1,
             display: 'flex',
-            backgroundColor: '#fff',
             width: '90%',
             minHeight: '77vh',
           }}
@@ -365,30 +364,7 @@ export const Templates: React.FC<TemplatesProps> = ({
       ) : (
         <div className="campaign-template-list-container">
           <div className="campaign-template-list">
-            {templateData
-              ?.slice(0, columnLength)
-              ?.map((template: any) => renderTemplate(template))}
-          </div>
-          <div className="campaign-template-list">
-            {templateData
-              ?.slice(columnLength, columnLength + columnLength)
-              ?.map((template: any) => renderTemplate(template))}
-          </div>
-          <div className="campaign-template-list">
-            {templateData
-              ?.slice(
-                columnLength + columnLength,
-                columnLength + columnLength + columnLength
-              )
-              ?.map((template: any) => renderTemplate(template))}
-          </div>
-          <div className="campaign-template-list">
-            {templateData
-              ?.slice(
-                columnLength + columnLength + columnLength,
-                templateData?.length
-              )
-              ?.map((template: any) => renderTemplate(template))}
+            {templateData?.map((template: any) => renderTemplate(template))}
           </div>
         </div>
       )}
