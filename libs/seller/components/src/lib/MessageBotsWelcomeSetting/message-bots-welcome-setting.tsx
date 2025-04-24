@@ -31,10 +31,12 @@ const DraggableMenuItem = ({
   item,
   remainingListOfOptions,
   onRemove,
+  onChangeOption,
 }: {
   item: BotSettingsOptionInfo;
   remainingListOfOptions: BotSettingsOptionInfo[];
   onRemove: () => void;
+  onChangeOption: (newId: string) => void;
 }) => {
   const {
     attributes,
@@ -43,7 +45,7 @@ const DraggableMenuItem = ({
     transform,
     transition,
     isDragging,
-  } = useSortable({ id: item.id });
+  } = useSortable({ id: item?.id });
 
   const style = {
     transform: CSS.Transform.toString(transform),
@@ -65,7 +67,10 @@ const DraggableMenuItem = ({
       />
       <div className="message-bots-welcome-setting-body-menu-item-inputs">
         <ZoSelect
-          onSelectValue={(val) => {}}
+          onSelectValue={(val) => {
+            console.log(val);
+            onChangeOption(val);
+          }}
           options={remainingListOfOptions?.map((opt) => ({
             label: opt?.title?.en,
             value: opt?.id,
@@ -114,6 +119,7 @@ export const MessageBotsWelcomeSetting: React.FC = () => {
     selectedOptions,
     setSelectedOptions,
     variableOptions,
+    updateSelectedOptions,
   } = useMessageBotWelcomeSetting();
 
   const sensors = useSensors(
@@ -225,6 +231,9 @@ export const MessageBotsWelcomeSetting: React.FC = () => {
                         item={item}
                         remainingListOfOptions={remainingListOfOptions}
                         onRemove={() => onDeleteOption(item?.id)}
+                        onChangeOption={(newId) => {
+                          updateSelectedOptions(item?.id, newId);
+                        }}
                       />
                     ))}
                     {remainingListOfOptions?.length !== 0 && (
@@ -238,6 +247,9 @@ export const MessageBotsWelcomeSetting: React.FC = () => {
                                 label={'Add Button'}
                                 variant="secondary"
                                 size="small"
+                                startIcon={
+                                  <img src={SHARED_SVGS.AddCircleBlueIcon} />
+                                }
                                 onClick={() => {
                                   setOpenOptionsPopUp(!openOptionsPopUp);
                                 }}
@@ -260,6 +272,7 @@ export const MessageBotsWelcomeSetting: React.FC = () => {
                                   key={index}
                                   onClick={() => onAddItemToList(i)}
                                 >
+                                  <img src={SHARED_SVGS.ExternalBlack} alt="" />
                                   <span className="primary-font-regular seller-font-size-medium">
                                     {i?.title?.en}
                                   </span>
