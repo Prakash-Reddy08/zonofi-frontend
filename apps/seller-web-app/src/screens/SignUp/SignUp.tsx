@@ -32,6 +32,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { useNavigate } from 'react-router-dom';
 import { isEmpty } from 'lodash';
+import moment from 'moment';
 
 export enum SignUpStep {
   OTP = 'OTP',
@@ -137,6 +138,10 @@ export const SignUp: React.FC<{ initialStep?: SignUpStep }> = ({
       businessCategory: sellerDetails?.category,
       industry: sellerDetails?.industry,
       planCode,
+      gstValidityEndDate: moment(
+        sellerDetails?.gstValidTill,
+        'DD/MM/YYYY'
+      ).format('YYYY-MM-DD'),
     });
   };
   const handleGoBackFromCompanyDetails = () => {
