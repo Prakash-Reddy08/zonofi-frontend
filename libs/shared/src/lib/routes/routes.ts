@@ -370,10 +370,6 @@ export const ALL_ROUTES: any = {
     path: '/admin/products/upload',
     permissions: [],
   },
-  CUSTOMERS_UPLOAD: {
-    path: '/admin/customers/upload',
-    permissions: [],
-  },
   CLAIM_DETAILS_SCREEN: { path: '/claim/details', permissions: ['claim_read'] },
   ORDER_DETAILS_SCREEN: { path: '/order/details', permissions: ['order_read'] },
 

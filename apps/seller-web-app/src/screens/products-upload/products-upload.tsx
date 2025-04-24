@@ -3,6 +3,7 @@ import { ScreenStepper, SHARED_SVGS, TableSkeleton } from '@zonofi/shared';
 import { ColumnMapping, ErpOrderCustomersList } from '@zonofi/seller-erp-stack';
 import { UploadOrder } from '@zonofi/seller-design-system';
 import { useProductUpload } from './use-product-upload';
+import './products-upload.scss';
 
 export const ProductsUpload: React.FC = () => {
   const {
@@ -34,28 +35,28 @@ export const ProductsUpload: React.FC = () => {
     setPageSize,
     fetchRecordsAPIResponse,
     productsColumn,
-    getOrderListData,
-    createBulkOrder,
+    getProductListData,
+    createBulkProduct,
     updateRecordAPIResponse,
     erpBatchDetailsAPIResponse,
   } = useProductUpload();
 
   return (
-    <div className="upload-order-flow">
-      <div className="upload-order-flow-navigator">
+    <div className="upload-products-flow">
+      <div className="upload-products-flow-navigator">
         <div
-          className="upload-order-flow-navigator-left primary-font-semibold"
+          className="upload-products-flow-navigator-left primary-font-semibold"
           onClick={onClickBack}
         >
           <img src={SHARED_SVGS.LeftArrow} alt="" /> Back
         </div>
-        <div className="upload-order-flow-navigator-right">
+        <div className="upload-products-flow-navigator-right">
           <ScreenStepper activeStep={activeStep} steps={steps} />
         </div>
       </div>
-      <div className="upload-order-flow-content">
+      <div className="upload-products-flow-content">
         {activeStep === 'Upload File' ? (
-          <div className="upload-order-file">
+          <div className="upload-products-file">
             <UploadOrder
               onUpload={onFileUpload}
               isUploading={uploadFileResponse?.isLoading}
@@ -70,7 +71,7 @@ export const ProductsUpload: React.FC = () => {
               columns={columns}
               listData={listData}
               onSelectValue={onSelectValue}
-              activeMaster={activeStep}
+              activeMaster={'Products'}
               options={options}
               headerColumnData={headerColumnData}
               columnData={columnData}
@@ -81,7 +82,7 @@ export const ProductsUpload: React.FC = () => {
               percentage={percentage}
             />
           )
-        ) : activeStep === 'Customer Product Mapping' ? (
+        ) : activeStep === 'Products Mapping' ? (
           fetchRecordsAPIResponse?.isLoading ||
           erpBatchDetailsAPIResponse?.isLoading ? (
             <TableSkeleton columnCount={5} />
@@ -93,8 +94,8 @@ export const ProductsUpload: React.FC = () => {
               onSelectPage={setPageSize}
               columns={productsColumn}
               fetchRecordsAPIResponse={fetchRecordsAPIResponse}
-              getCustomersListData={getOrderListData}
-              onClick={createBulkOrder}
+              getCustomersListData={getProductListData}
+              onClick={createBulkProduct}
               updateRecordAPIResponse={updateRecordAPIResponse}
             />
           )

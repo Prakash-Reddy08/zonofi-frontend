@@ -86,6 +86,10 @@ export const useUpdateNavigateMethodsInStore = () => {
       navigate(ALL_ROUTES.PRODUCTS_UPLOAD.path);
     },
 
+    navigateToUploadProductsHistory: () => {
+      navigate(PRINCIPAL_COMMERCE_APP_ROUTES.PRODUCTS_UPLOAD_HISTORY);
+    },
+
     navigateToUploadDivisions: () => {
       navigate(CFA_COMMERCE_APP_ROUTES.DIVISIONS_BULK_FILE_UPLOAD);
     },

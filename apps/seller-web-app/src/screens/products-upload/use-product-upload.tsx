@@ -17,7 +17,7 @@ import { camelCase, isNull, isUndefined, startCase } from 'lodash';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import { ERPDataSyncColumnMappingConfig } from '../ERPColumnMapping/hooks/column-mapping';
 import { bulkOrderUploadConfig } from '@zonofi/seller-erp-stack';
-import { CFA_COMMERCE_APP_ROUTES } from '@zonofi/shared';
+import { ALL_ROUTES, CFA_COMMERCE_APP_ROUTES } from '@zonofi/shared';
 
 export const useProductUpload = () => {
   const workspaceId = useAppSelector(getWorkspaceId);
@@ -25,7 +25,9 @@ export const useProductUpload = () => {
   const navigate = useNavigate();
   const [params, setParams] = useSearchParams();
   const [steps, setSteps] = useState(['Upload File']);
-  const [activeStep, setActiveStep] = useState('Upload File');
+  const [activeStep, setActiveStep] = useState<
+    'Products Mapping' | 'Column Mapping' | 'Upload File' | 'ERROR'
+  >('Upload File');
   const [uploadFile, uploadFileResponse] = useErpFileUploadMutation();
   const [getErpColumnMappingRequest, getErpColumnMappingResponse] =
     useGetErpColumnMappingMutation();
@@ -158,8 +160,8 @@ export const useProductUpload = () => {
     });
   };
 
-  const getOrderListData = () => {
-    interface orderListTableListType {
+  const getProductListData = () => {
+    interface productListTableListType {
       rowNo?: number;
       id?: string;
       rowType?: string;
@@ -174,10 +176,10 @@ export const useProductUpload = () => {
       reason: string;
     }
 
-    const orderListTableList: orderListTableListType[] = [];
+    const productListTableList: productListTableListType[] = [];
 
     fetchRecordsAPIResponse?.data?.records?.forEach((item, index) => {
-      orderListTableList?.push({
+      productListTableList?.push({
         rowNo: index + 1,
         rowType: 'parent',
         code: item?.code,
@@ -193,7 +195,7 @@ export const useProductUpload = () => {
 
       item?.itemList &&
         JSON.parse(item?.itemList)?.forEach((product) => {
-          orderListTableList?.push({
+          productListTableList?.push({
             code: '-',
             // customerName: ,
             sku: product?.productSku,
@@ -205,7 +207,7 @@ export const useProductUpload = () => {
         });
     });
 
-    return orderListTableList?.map((item, index) => {
+    return productListTableList?.map((item, index) => {
       return {
         sNo: fetchRecordsAPIResponse?.data?.startRecord + index,
         sku: item?.sku,
@@ -230,7 +232,7 @@ export const useProductUpload = () => {
     });
   };
 
-  const createBulkOrder = () => {
+  const createBulkProduct = () => {
     const uploadBatchId = erpBatchDetailsAPIResponse?.data?.records?.find(
       (i) => {
         return i.entity === MasterEnum.PRODUCT_MASTER;
@@ -288,7 +290,6 @@ export const useProductUpload = () => {
 
   useEffect(() => {
     if (updateColumnMappingAPIResponse.isSuccess) {
-      //   setActiveStep('Customer Product Mapping');
       navigate(CFA_COMMERCE_APP_ROUTES.PRODUCTS_LIST);
     }
   }, [updateColumnMappingAPIResponse]);
@@ -312,20 +313,10 @@ export const useProductUpload = () => {
           MasterEnum.PRODUCT_MASTER
         )
       ) {
-        setSteps((prev) => [
-          ...prev,
-          'Column Mapping',
-          //   'Customer Product Mapping',
-        ]);
+        setSteps((prev) => [...prev, 'Column Mapping']);
         setActiveStep('Column Mapping');
       } else {
-        // setSteps((prev) => [...prev, 'Customer Product Mapping']);
-        // setActiveStep('Customer Product Mapping');
-        navigate('/admin/orders', {
-          state: {
-            selectedTab: 3,
-          },
-        });
+        navigate(CFA_COMMERCE_APP_ROUTES.PRODUCTS_LIST);
       }
     }
   }, [uploadFileResponse]);
@@ -339,7 +330,7 @@ export const useProductUpload = () => {
           workspaceId,
         },
       });
-    } else if (activeStep === 'Customer Product Mapping') {
+    } else if (activeStep === 'Products Mapping') {
       erpBatchDetailsAPI({
         erpBatchId: params.get('erpSyncBatchId') || '',
         params: {
@@ -417,7 +408,7 @@ export const useProductUpload = () => {
   }, [getErpColumnMappingResponse, activeStep]);
 
   useEffect(() => {
-    if (activeStep !== 'Customer Product Mapping') return;
+    if (activeStep !== 'Products Mapping') return;
     fetchRecordsAPI({
       uploadBatchId: params.get('erpSyncBatchId') || '',
       params: {
@@ -457,8 +448,8 @@ export const useProductUpload = () => {
     setPageSize,
     fetchRecordsAPIResponse,
     productsColumn,
-    getOrderListData,
-    createBulkOrder,
+    getProductListData,
+    createBulkProduct,
     updateRecordAPIResponse,
     erpBatchDetailsAPIResponse,
   };
