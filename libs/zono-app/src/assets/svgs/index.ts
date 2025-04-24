@@ -255,8 +255,10 @@ import InvoicesBlack from './invoices_black.svg';
 import Logo from './logo.svg';
 import UpiIcon from './upi-icon.svg';
 import Document from './document.svg';
+import CreateOrder from './create_order.svg';
 
 export const SVGS = {
+  CreateOrder,
   Document,
   NoSegments,
   NoRoutes,
