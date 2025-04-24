@@ -648,7 +648,7 @@ export const ChatDrawerForCreateCampaign: React.FC<
                               >
                                 <span
                                   className={`input_text__title ${
-                                    item?.isActive ? 'input_text__focused' : ''
+                                    item?.isActive ? 'input_label_text_focused' : ''
                                   }`}
                                   style={{ ...globalStyles.mR8, minWidth: 32 }}
                                 >
