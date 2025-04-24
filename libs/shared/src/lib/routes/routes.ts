@@ -363,8 +363,12 @@ export const ALL_ROUTES: any = {
     permissions: ['order_read'],
   },
   ORDER_UPLOAD: {
-    path: '/order/upload',
+    path: '/admin/order/upload',
     permissions: ['order_write'],
+  },
+  PRODUCTS_UPLOAD: {
+    path: '/admin/products/upload',
+    permissions: [],
   },
   CLAIM_DETAILS_SCREEN: { path: '/claim/details', permissions: ['claim_read'] },
   ORDER_DETAILS_SCREEN: { path: '/order/details', permissions: ['order_read'] },

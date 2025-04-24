@@ -30,6 +30,7 @@ interface CreateProductDropdownProps {
   downloadProductList: () => void;
   setEnableProducts: (val: boolean) => void;
   setDisableProducts: (val: boolean) => void;
+  goToUploadProductHistory: () => void;
 }
 
 export const CreateProductDropdown: React.FC<CreateProductDropdownProps> = ({
@@ -43,6 +44,7 @@ export const CreateProductDropdown: React.FC<CreateProductDropdownProps> = ({
   downloadProductList,
   setEnableProducts,
   setDisableProducts,
+  goToUploadProductHistory,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -217,7 +219,7 @@ export const CreateProductDropdown: React.FC<CreateProductDropdownProps> = ({
                     >
                       <View style={[styles.listItem]}>
                         <CustomSvg
-                          svg={SVGS.UploadIcon}
+                          svg={SVGS.UploadFileLarge}
                           colors={{
                             fill: hovered
                               ? theme.text.primary
@@ -244,6 +246,42 @@ export const CreateProductDropdown: React.FC<CreateProductDropdownProps> = ({
                 </Hoverable>
               </div>
 
+              <Hoverable>
+                {({ hovered }) => (
+                  <Pressable
+                    onPress={goToUploadProductHistory}
+                    style={{
+                      backgroundColor: hovered ? '#e8f4fb' : 'transparent',
+                      borderColor: hovered ? '#78c4ef' : 'transparent',
+                    }}
+                  >
+                    <View style={[styles.listItem]}>
+                      <CustomSvg
+                        svg={SVGS.UploadHistory}
+                        colors={{
+                          fill: hovered
+                            ? theme.text.primary
+                            : theme.text.primary,
+                        }}
+                      />
+                      <Text
+                        style={[
+                          styles.listText,
+                          {
+                            color: hovered
+                              ? theme.text.primary
+                              : theme.text.primary,
+                            fontFamily: theme.fontConfig.regular.fontFamily,
+                            paddingLeft: 10,
+                          },
+                        ]}
+                      >
+                        Bulk Upload History
+                      </Text>
+                    </View>
+                  </Pressable>
+                )}
+              </Hoverable>
               <Hoverable>
                 {({ hovered }) => (
                   <Pressable
@@ -469,7 +507,7 @@ const styles = EStyleSheet.create({
     cursor: 'pointer',
     alignItems: 'center',
     flexDirection: 'row',
-    gap: 4,
+    gap: 8,
   },
   listText: {
     paddingLeft: 8,

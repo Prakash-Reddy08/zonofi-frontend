@@ -112,6 +112,7 @@ export const ProductsScreen: React.FC = () => {
     showToastMessage,
     getProductStatus,
     setSelectedProductId,
+    goToUploadProductHistory,
   } = useProductScreen({
     extraComponents: (setIsOpenDownloads) => (
       <ExtraComponents setIsOpenDownloads={setIsOpenDownloads} />
@@ -286,6 +287,7 @@ export const ProductsScreen: React.FC = () => {
                         downloadProductList={downloadProductList}
                         setEnableProducts={setEnableProducts}
                         setDisableProducts={setDisableProducts}
+                        goToUploadProductHistory={goToUploadProductHistory}
                       />,
                     ]
                   : []
