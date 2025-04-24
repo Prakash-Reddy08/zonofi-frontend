@@ -4,9 +4,11 @@ import InvoiceStatusTags from '../../invoice-status-tags/invoice-status-tags';
 import { SendInvoice } from '../common/interface';
 import moment from 'moment';
 
-export const SendInvoiceDrawerHeader: React.FC<{ invoice: SendInvoice }> = ({
-  invoice,
-}) => {
+export const SendInvoiceDrawerHeader: React.FC<{
+  invoice: SendInvoice;
+  onClose: () => void;
+  fetchDownload: () => void;
+}> = ({ invoice, onClose, fetchDownload }) => {
   return (
     <div className="send-invoice-drawer-header">
       <div className="send-invoice-drawer-header-left">
@@ -16,7 +18,9 @@ export const SendInvoiceDrawerHeader: React.FC<{ invoice: SendInvoice }> = ({
             alt=""
             className="send-invoice-drawer-header-left-image"
           />
-          <span className="send-invoice-drawer-header-left-text primary-font-semibold">{`Send Invoice: `}</span>
+          <span className="send-invoice-drawer-header-left-text primary-font-semibold">{`Send Invoice: ${
+            invoice?.docNumber || ''
+          }`}</span>
           <InvoiceStatusTags invoiceStatus={invoice.invoiceStatus} />
         </div>
         <div className="send-invoice-drawer-header-left-subheading">
@@ -47,12 +51,14 @@ export const SendInvoiceDrawerHeader: React.FC<{ invoice: SendInvoice }> = ({
           src={SHARED_SVGS.Download}
           alt=""
           className="send-invoice-drawer-header-right-download"
+          onClick={() => fetchDownload()}
         />
         <div className="send-invoice-drawer-header-right-seperator"></div>
         <img
           src={SHARED_SVGS.CloseIconNew}
           alt=""
           className="send-invoice-drawer-header-right-close"
+          onClick={() => onClose()}
         />
       </div>
     </div>

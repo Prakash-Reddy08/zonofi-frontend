@@ -72,17 +72,17 @@ export const usePaymentReminder = ({ onClose }: { onClose: () => void }) => {
   const createPaymentReminder = () => {
     console.log('createpaymentreminder called');
     paymentReminderItems?.map((item) => {
+      const body: any = {
+        scheduledTime: convertToTimeString(
+          Number(item?.reminderDueTime),
+          item?.timeMeridian
+        ),
+        triggerDays: Number(item?.noOfDays),
+        triggerCondition: item?.reminderDueOption,
+        customerSegmentChannelId: '',
+      };
       schedulePaymentReminderReq({
-        body: {
-          id: item?.id || '',
-          scheduledTime: convertToTimeString(
-            Number(item?.reminderDueTime),
-            item?.timeMeridian
-          ),
-          triggerDays: Number(item?.noOfDays),
-          triggerCondition: item?.reminderDueOption,
-          customerSegmentChannelId: '',
-        },
+        body: body,
         params: { sellerWorkspaceId: workspaceId },
       });
     });
