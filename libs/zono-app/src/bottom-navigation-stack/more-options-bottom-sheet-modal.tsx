@@ -75,6 +75,9 @@ export const MoreOptionBottomSheetModal = forwardRef(
         icon: <SVGS.CreateOrder />,
         onPress: () => {
           onBackDropClick?.();
+          navigation.navigate(ZONOAPPROUTES.ORDER_STACK, {
+            screen: ZONOAPPROUTES.CREATE_ORDER_FROM_THREAD_SCREEN,
+          });
         },
         permission: true,
       },

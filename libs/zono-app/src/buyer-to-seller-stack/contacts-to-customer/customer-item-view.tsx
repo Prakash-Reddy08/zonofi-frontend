@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { View, ViewStyle, TouchableOpacity } from 'react-native';
+import { View, ViewStyle, TouchableOpacity, TextStyle } from 'react-native';
 import { ActivityIndicator } from 'react-native-paper';
 import {
   useAppSelector,
@@ -31,6 +31,7 @@ interface CustomerItemView {
   onRemovePress?: (id: string) => void;
   removeLoader?: boolean;
   checkMode?: string;
+  labelStyles?: TextStyle;
 }
 
 export const CustomerItemView: React.FC<CustomerItemView> = ({
@@ -50,6 +51,7 @@ export const CustomerItemView: React.FC<CustomerItemView> = ({
   onRemovePress,
   removeLoader,
   checkMode = '',
+  labelStyles,
 }) => {
   const allSelectedCustomerIds = useAppSelector(getBuyerSelectedIds) ?? [];
   const isSelected = allSelectedCustomerIds?.includes(item?.id);
@@ -135,23 +137,23 @@ export const CustomerItemView: React.FC<CustomerItemView> = ({
   };
 
   return (
-    <View>
+    <View
+      style={{
+        backgroundColor:
+          (isDisabled && isSelected) || !customerDetails?.isActive
+            ? colors['lightTheme'].lightGray
+            : colors['lightTheme'].white,
+      }}
+    >
       <TouchableOpacity
         disabled={(isDisabled && isSelected) || !customerDetails?.isActive}
         activeOpacity={0.8}
         style={[
           globalStyles.flexRowAlCenterJcSpaceBetn,
-          globalStyles.pT16,
-          globalStyles.pB10,
+          globalStyles.pV12,
           globalStyles.pH6,
           needTopRadius && index === 0 && globalStyles.borderRdTop12,
           index === datalength - 1 && globalStyles.borderRdBottom12,
-          {
-            backgroundColor:
-              (isDisabled && isSelected) || !customerDetails?.isActive
-                ? colors['lightTheme'].lightGray
-                : colors['lightTheme'].white,
-          },
           containerStyle,
         ]}
         onPress={() => onCustomerPress?.(item?.id)}
@@ -172,6 +174,7 @@ export const CustomerItemView: React.FC<CustomerItemView> = ({
                   : customerDetails?.companyName
               }
               size={38}
+              labelStyles={labelStyles}
             />
           )}
           <View>
@@ -196,15 +199,16 @@ export const CustomerItemView: React.FC<CustomerItemView> = ({
                 </View>
               )}
             </View>
-
-            <Text
-              style={[
-                globalStyles.ttHovesRegular12,
-                { color: colors['lightTheme'].dimGray },
-              ]}
-            >
-              {customerDetails?.telephone?.slice(3)}
-            </Text>
+            {customerDetails?.telephone && (
+              <Text
+                style={[
+                  globalStyles.ttHovesRegular12,
+                  { color: colors['lightTheme'].dimGray },
+                ]}
+              >
+                {customerDetails.telephone?.slice(3)}
+              </Text>
+            )}
           </View>
         </View>
 
@@ -236,10 +240,10 @@ export const CustomerItemView: React.FC<CustomerItemView> = ({
                       ? colors['lightTheme'].ashGray
                       : checkMode === 'both'
                       ? isSelected && localSelected
-                        ? colors['lightTheme'].brandiesBlue
+                        ? colors['lightTheme'].black
                         : colors['lightTheme'].ashGray
                       : isSelected || localSelected
-                      ? colors['lightTheme'].brandiesBlue
+                      ? colors['lightTheme'].black
                       : colors['lightTheme'].ashGray
                   }
                   size={20}
@@ -278,7 +282,11 @@ export const CustomerItemView: React.FC<CustomerItemView> = ({
       </TouchableOpacity>
       {index !== datalength - 1 && (
         <Divider
-          style={[{ backgroundColor: colors['lightTheme'].snowColor }]}
+          style={{
+            width: ACTUAL_WIDTH * 0.76,
+            alignSelf: 'flex-end',
+            backgroundColor: colors['lightTheme'].snowColor,
+          }}
         />
       )}
     </View>

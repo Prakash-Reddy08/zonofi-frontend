@@ -1,11 +1,11 @@
 export interface AllContactsData {
   id: string;
-  phone: string;
+  phone?: string;
   customerDetails: {
     name: string;
     companyName: string;
-    telephone: string;
-    customerCode: string;
+    telephone?: string;
+    customerCode?: string;
     email?: string;
     status?: string;
     isActive?: boolean;
