@@ -36,7 +36,7 @@ export const useMessageBots = () => {
     window.open(
       `https://botbuilder-${
         getConfigValue('APP_ENV') === 'PROD' ? 'prod' : 'qa'
-      }.zotok.ai?token=${token}&redirectPath=/typebots/create`
+      }.zotok.ai/typebots/create?token=${token}`
     );
   };
 

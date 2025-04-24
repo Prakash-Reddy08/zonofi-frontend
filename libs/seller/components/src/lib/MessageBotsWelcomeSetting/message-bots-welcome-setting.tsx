@@ -4,7 +4,6 @@ import { ZoButton, ZoInputText, ZoSelect } from '@zonofi/zo-components';
 import { ALL_ROUTES, SHARED_SVGS } from '@zonofi/shared';
 import { useNavigate } from 'react-router-dom';
 import { MessageBotSettingContainer } from '../message-bot-setting-container';
-import { TextareaAutosize } from '@mui/material';
 import { useMessageBotWelcomeSetting } from './use-message-bot-welcome-setting';
 import { TailSpin } from 'react-loader-spinner';
 import Popup from 'reactjs-popup';
@@ -26,16 +25,18 @@ import {
 } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 import { BotSettingsOptionInfo } from '@zonofi/seller-rtk-store';
-import { MarkdownEditor } from '@zonofi/seller-design-system';
+import { MarkdownEditor } from '../markdown-editor/markdown-editor';
 
 const DraggableMenuItem = ({
   item,
   remainingListOfOptions,
   onRemove,
+  onChangeOption,
 }: {
   item: BotSettingsOptionInfo;
   remainingListOfOptions: BotSettingsOptionInfo[];
   onRemove: () => void;
+  onChangeOption: (newId: string) => void;
 }) => {
   const {
     attributes,
@@ -44,7 +45,7 @@ const DraggableMenuItem = ({
     transform,
     transition,
     isDragging,
-  } = useSortable({ id: item.id });
+  } = useSortable({ id: item?.id });
 
   const style = {
     transform: CSS.Transform.toString(transform),
@@ -66,7 +67,10 @@ const DraggableMenuItem = ({
       />
       <div className="message-bots-welcome-setting-body-menu-item-inputs">
         <ZoSelect
-          onSelectValue={(val) => {}}
+          onSelectValue={(val) => {
+            console.log(val);
+            onChangeOption(val);
+          }}
           options={remainingListOfOptions?.map((opt) => ({
             label: opt?.title?.en,
             value: opt?.id,
@@ -115,6 +119,7 @@ export const MessageBotsWelcomeSetting: React.FC = () => {
     selectedOptions,
     setSelectedOptions,
     variableOptions,
+    updateSelectedOptions,
   } = useMessageBotWelcomeSetting();
 
   const sensors = useSensors(
@@ -185,7 +190,7 @@ export const MessageBotsWelcomeSetting: React.FC = () => {
           <div className="message-bots-welcome-setting-body-container">
             <MessageBotSettingContainer
               title="Bot Name"
-              description="What will be your bot name"
+              description="What will be your bot name?"
             >
               <ZoInputText
                 name="bot-name"
@@ -226,6 +231,9 @@ export const MessageBotsWelcomeSetting: React.FC = () => {
                         item={item}
                         remainingListOfOptions={remainingListOfOptions}
                         onRemove={() => onDeleteOption(item?.id)}
+                        onChangeOption={(newId) => {
+                          updateSelectedOptions(item?.id, newId);
+                        }}
                       />
                     ))}
                     {remainingListOfOptions?.length !== 0 && (
@@ -239,6 +247,9 @@ export const MessageBotsWelcomeSetting: React.FC = () => {
                                 label={'Add Button'}
                                 variant="secondary"
                                 size="small"
+                                startIcon={
+                                  <img src={SHARED_SVGS.AddCircleBlueIcon} />
+                                }
                                 onClick={() => {
                                   setOpenOptionsPopUp(!openOptionsPopUp);
                                 }}
@@ -261,6 +272,7 @@ export const MessageBotsWelcomeSetting: React.FC = () => {
                                   key={index}
                                   onClick={() => onAddItemToList(i)}
                                 >
+                                  <img src={SHARED_SVGS.ExternalBlack} alt="" />
                                   <span className="primary-font-regular seller-font-size-medium">
                                     {i?.title?.en}
                                   </span>

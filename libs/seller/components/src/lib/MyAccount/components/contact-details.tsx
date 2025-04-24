@@ -76,16 +76,18 @@ export const ContactDetails: React.FC<ContactDetailsProps> = ({
             </div>
             <span className="credential-divider">•</span>
             <div className="credential">
-              <span>{email}</span>
-              <Tooltip title="Copy to clipboard">
-                <img
-                  src={!copiedEmail ? SVGS.CopyClipBoard : SVGS.CheckIcon}
-                  alt=""
-                  onClick={() => {
-                    copyToClipboard(email, 'email');
-                  }}
-                />
-              </Tooltip>
+              <span>{email || '-'}</span>
+              {email && (
+                <Tooltip title="Copy to clipboard">
+                  <img
+                    src={!copiedEmail ? SVGS.CopyClipBoard : SVGS.CheckIcon}
+                    alt=""
+                    onClick={() => {
+                      copyToClipboard(email, 'email');
+                    }}
+                  />
+                </Tooltip>
+              )}
             </div>
           </div>
         </div>

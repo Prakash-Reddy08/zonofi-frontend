@@ -187,6 +187,7 @@ import { ReactComponent as DownloadComponent } from './svgs/Download.svg';
 import New from './svgs/New.svg';
 import offer from './svgs/offer.svg';
 import { ReactComponent as offerIcon } from './svgs/offer.svg';
+import offerIconStr from './svgs/offer.svg';
 import Special from './svgs/Special.svg';
 import Folder from './svgs/folder.svg';
 import NoProducts from './svgs/NoProducts.svg';
@@ -482,7 +483,8 @@ import NotificationWAppSyncedIcon from './svgs/notificationWAppSyncedIcon.svg';
 import NotificationTransactionIcon from './svgs/notificationTransactionIcon.svg';
 import TickDoneCheck from './svgs/tick-done-check.svg';
 import ArrowRightWhite from './svgs/arrow_right_white.svg';
-
+import SettingsBlack from './svgs/settings-black.svg';
+import ExternalBlack from './svgs/external-link-black.svg';
 export const SHARED_LOTTIES = {
   FreeBadgeLottie,
   OfferDiscountLottie,
@@ -603,6 +605,7 @@ export const SHARED_SVGS = {
   TimelineClockInOut: TimelineClockInOut,
   TimelineLocation: TimelineLocation,
   ClockIn: ClockIn,
+  offerIconStr,
   ClockOut: ClockOut,
   CheckIn: CheckIn,
   DownloadBlue: DownloadBlue,
@@ -966,4 +969,6 @@ export const SHARED_SVGS = {
   Deliverd,
   Sent,
   StartIcon,
+  SettingsBlack,
+  ExternalBlack,
 };

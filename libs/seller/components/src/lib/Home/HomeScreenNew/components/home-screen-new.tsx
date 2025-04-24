@@ -27,6 +27,7 @@ export interface HomeScreenNewProps {
   }) => void;
   checklistItem: any;
   sessionId: any;
+  newSellerName: string;
 }
 
 export const RedirectChecklistRoutes = {
@@ -41,6 +42,7 @@ export const HomeScreenNew: React.FC<HomeScreenNewProps> = ({
   checklistItem,
   sessionId,
   emitChecklistEvents,
+  newSellerName,
 }) => {
   const [isStep1Completed, setIsStep1Completed] = useState<boolean>(true);
   const [isStep2Completed, setIsStep2Completed] = useState<boolean>(false);
@@ -57,7 +59,7 @@ export const HomeScreenNew: React.FC<HomeScreenNewProps> = ({
     <div className="home-screen-new primary-font-regular">
       <div className="home-screen-new-header">
         <span className="home-screen-new-header-heading primary-font-semibold">
-          {`Hello, Agro Tech Pvt Ltd.`}
+          {`Hello, ${newSellerName}.`}
         </span>
         <span className="home-screen-new-header-subheading">
           Welcome to Zotok

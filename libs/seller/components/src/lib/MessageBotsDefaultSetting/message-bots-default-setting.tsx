@@ -179,7 +179,7 @@ export const MessageBotsDefaultSetting: React.FC = () => {
         <div className="message-bots-default-setting-body-container">
           <MessageBotSettingContainer
             title="Bot Name"
-            description="What will be your bot name"
+            description="What will be your bot name?"
           >
             <ZoInputText
               name="bot-name"

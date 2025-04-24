@@ -407,24 +407,24 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
               addListInputItems({
                 key: ListInputItemOptions.onboardingStatus,
                 inputItems: [
-                  {
-                    id: 'NotInvited',
-                    value: 'Not Invited',
-                    selected: false,
-                    eitherOr: true,
-                  },
-                  {
-                    id: 'Invited',
-                    value: 'Invited',
-                    selected: false,
-                    eitherOr: true,
-                  },
-                  {
-                    id: 'Accepted',
-                    value: 'Accepted',
-                    selected: false,
-                    eitherOr: true,
-                  },
+                  // {
+                  //   id: 'NotInvited',
+                  //   value: 'Not Invited',
+                  //   selected: false,
+                  //   eitherOr: true,
+                  // },
+                  // {
+                  //   id: 'Invited',
+                  //   value: 'Invited',
+                  //   selected: false,
+                  //   eitherOr: true,
+                  // },
+                  // {
+                  //   id: 'Accepted',
+                  //   value: 'Accepted',
+                  //   selected: false,
+                  //   eitherOr: true,
+                  // },
                   {
                     id: 'New Entry',
                     value: 'New Entry',
@@ -1116,7 +1116,7 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
           <View
             style={[
               styles.filterButton,
-            
+
               highlight
                 ? theme.filterButton.selected
                 : baseColor
@@ -1127,8 +1127,8 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
             {icon ?? (
               <CustomSvg
                 svg={Z_SVGS.FilterNewIcon}
-                height={22}
-                width={22}
+                height={24}
+                width={24}
                 colors={{
                   fill: highlight ? theme.filter.highlight : "#000000",
                 }}
@@ -1269,9 +1269,10 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
 
 const styles = StyleSheet.create({
   filterButton: {
-    borderRadius: 6,
-    borderWidth: 1,
-    padding: 2,
+    borderRadius: 4,
+    borderWidth: 0,
+    padding: 5,
+    paddingBottom: 3,
   },
   lightText: {
     fontSize: 12,

@@ -40,7 +40,7 @@ export const SignUpNow: React.FC<SignUpNowProps> = ({
     <SignUpContainer>
       <div className="sign-up-now">
         <div className="sign-up-now-heading">
-          <span className="primary-font-semibold seller-font-size-heading">
+          <span className="primary-font-bold seller-font-size-heading">
             Sign up now
           </span>
           <span className="primary-font-regular">
@@ -96,34 +96,38 @@ export const SignUpNow: React.FC<SignUpNowProps> = ({
           )}
           {showOtpInput && (
             <>
-              <span>Please enter 4 digit code sent to your mobile number</span>
-              <OtpInput
-                value={otpToLogin}
-                onChange={setOtpToLogin}
-                numInputs={4}
-                inputType="number"
-                shouldAutoFocus={true}
-                renderInput={(props) => <input {...props} />}
-                renderSeparator={<> </>}
-                containerStyle={{
-                  width: '100%',
-                  gap: 10,
-                }}
-                inputStyle={{
-                  flex: 1,
-                  height: 55,
-                  borderRadius: 5,
-                  border: '1px solid #bebebe',
-                  fontSize: 16,
-                }}
-              />
+              <div className="otp-input-container">
+                <span>
+                  Please enter 4 digit code sent to your mobile number
+                </span>
+                <OtpInput
+                  value={otpToLogin}
+                  onChange={setOtpToLogin}
+                  numInputs={4}
+                  inputType="number"
+                  shouldAutoFocus={true}
+                  renderInput={(props) => <input {...props} />}
+                  renderSeparator={<> </>}
+                  containerStyle={{
+                    width: '100%',
+                    gap: 12,
+                  }}
+                  inputStyle={{
+                    flex: 1,
+                    height: 55,
+                    borderRadius: 5,
+                    border: '1px solid #bebebe',
+                    fontSize: 16,
+                  }}
+                />
+              </div>
               <div className="otp-resend-timer-wrapper">
                 {timer > 0 ? (
-                  <span className="primary-font-semibold">
+                  <span className="otp-resend-timer-wrapper-text primary-font-semibold seller-font-size-medium">
                     Resend OTP in: {formatTime(timer)}
                   </span>
                 ) : (
-                  <span className="primary-font-semibold">
+                  <span className="primary-font-semibold seller-font-size-medium">
                     Resend OTP in 0:00
                   </span>
                 )}

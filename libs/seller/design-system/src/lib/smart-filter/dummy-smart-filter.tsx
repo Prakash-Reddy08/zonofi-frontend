@@ -408,24 +408,24 @@ export const DummySmartFilter: React.FC<SmartFilterProps> = ({
               addListInputItems({
                 key: ListInputItemOptions.onboardingStatus,
                 inputItems: [
-                  {
-                    id: 'NotInvited',
-                    value: 'Not Invited',
-                    selected: false,
-                    eitherOr: true,
-                  },
-                  {
-                    id: 'Invited',
-                    value: 'Invited',
-                    selected: false,
-                    eitherOr: true,
-                  },
-                  {
-                    id: 'Accepted',
-                    value: 'Accepted',
-                    selected: false,
-                    eitherOr: true,
-                  },
+                  // {
+                  //   id: 'NotInvited',
+                  //   value: 'Not Invited',
+                  //   selected: false,
+                  //   eitherOr: true,
+                  // },
+                  // {
+                  //   id: 'Invited',
+                  //   value: 'Invited',
+                  //   selected: false,
+                  //   eitherOr: true,
+                  // },
+                  // {
+                  //   id: 'Accepted',
+                  //   value: 'Accepted',
+                  //   selected: false,
+                  //   eitherOr: true,
+                  // },
                   {
                     id: 'New Entry',
                     value: 'New Entry',
@@ -1244,14 +1244,15 @@ export const DummySmartFilter: React.FC<SmartFilterProps> = ({
                   : theme.filterButton.unselected),
               paddingLeft: '5px',
               paddingRight: '5px',
-              paddingTop: '3px',
+              paddingTop: '5px',
+              paddingBottom: '3px',
             }}
           >
             {icon || (
               <CustomSvg
                 svg={Z_SVGS.FilterNewIcon} // Replace this with your SVG name
-                height={20}
-                width={20}
+                height={24}
+                width={24}
                 colors={{
                   fill: highlight ? theme.filter.highlight : "#000000",
                 }}

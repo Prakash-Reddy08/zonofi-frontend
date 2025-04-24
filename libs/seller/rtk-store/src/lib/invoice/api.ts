@@ -37,6 +37,8 @@ import {
   DeleteInvoiceReminderReq,
   GetInvoiceRemindersReq,
   DeleteInvoiceReminderRes,
+  SendInvoiceRequest,
+  SendInvoiceResponse,
 } from './model';
 import {
   addAccountDetails,
@@ -450,6 +452,15 @@ export const invoiceApi = Api.injectEndpoints({
         };
       },
     }),
+    sendInvoice: builder.mutation<SendInvoiceResponse, SendInvoiceRequest>({
+      query(args) {
+        return {
+          url: '/communication-v2/api/communicate/publish',
+          method: 'POST',
+          body: args,
+        };
+      },
+    }),
   }),
 });
 
@@ -480,4 +491,5 @@ export const {
   useScheduleInvoceReminderMutation,
   useLazyGetInvoiceRemindersQuery,
   useLazyDeleteInvoiceReminderQuery,
+  useSendInvoiceMutation,
 } = invoiceApi;

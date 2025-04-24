@@ -6,7 +6,7 @@ import {
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import { useReactTableCell } from '@zonofi/seller-utilities';
-import { ALL_ROUTES } from '@zonofi/shared';
+import { ALL_ROUTES, SHARED_SVGS } from '@zonofi/shared';
 import { KebabMenu } from '@zonofi/zo-components';
 import moment from 'moment';
 import React from 'react';
@@ -84,7 +84,7 @@ export const useMessageBotsList = () => {
     window.open(
       `https://botbuilder-${
         getConfigValue('APP_ENV') === 'PROD' ? 'prod' : 'qa'
-      }.zotok.ai?token=${token}&redirectPath=/typebots/${id}/edit`
+      }.zotok.ai/typebots/${id}/edit?token=${token}`
     );
   };
 
@@ -109,12 +109,14 @@ export const useMessageBotsList = () => {
         trigger: item.settings.whatsApp?.startConditionDescription ?? '-',
         totalSessions: item?.analytics?.totalSessions,
         completedSessions: item?.analytics?.completedSessions,
-        status: <div>{getStatusTag(item?.isArchived)}</div>,
+        status: <div>{getStatusTag(item?.settings?.whatsApp?.isEnabled)}</div>,
         lastUpdated: moment(item?.updatedAt).fromNow(),
         action: (
           <KebabMenu
+            styles={{ width: '100%' }}
             options={[
               {
+                icon: SHARED_SVGS.SettingsBlack,
                 text: 'Settings',
                 onClick: () => onClickSettings(item?.id),
               },

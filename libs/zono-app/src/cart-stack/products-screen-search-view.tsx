@@ -116,16 +116,17 @@ export const ProductsScreenSearchView: React.FC<
           onProductCardPress={
             screen !== 'product'
               ? (id) => {
-                  closeSearch();
-                  if (!fromCart)
+                  if (!fromCart) {
+                    closeSearch?.();
                     navigation.navigate(ZONOAPPROUTES.SELLER_ACTION_STACK, {
                       screen: ZONOAPPROUTES.ADD_PRODUCT_SCREEN,
                       params: { id: id },
                     });
+                  }
                 }
               : () => {}
           }
-          item={item}
+          item={item as ProductVariants}
           remapLine={remapLine}
           onCloseRemapModal={onCloseRemapModal}
           isHideAddToCartOrOrder={route?.params?.isHideAddToCartOrOrder}
@@ -159,15 +160,7 @@ export const ProductsScreenSearchView: React.FC<
             >
               {normalText}
               {!!italicText && (
-                <Text
-                  style={[
-                    {
-                      fontStyle: 'italic',
-                    },
-                  ]}
-                >
-                  “{italicText}”
-                </Text>
+                <Text style={[{ fontStyle: 'italic' }]}>“{italicText}”</Text>
               )}
             </Text>
           </View>

@@ -43,6 +43,7 @@ export const OrderProcessScreen: React.FC<
       // @ts-ignore
       navigation.navigate(ZONOAPPROUTES.CART_STACK, {
         screen: ZONOAPPROUTES.CART_SCREEN,
+        params: { isNewOrder: true },
       });
     }, 2000);
   };
