@@ -8,13 +8,15 @@ import { useMessageBotsList } from './use-message-bots-list';
 interface MessageBotsListProps {
   isLoading: boolean;
   data: ListMessageBotsResponse;
+  deleteMessageBot: (id: string) => void;
 }
 
 export const MessageBotsList: React.FC<MessageBotsListProps> = ({
   isLoading,
   data,
+  deleteMessageBot,
 }) => {
-  const { columns, getData } = useMessageBotsList();
+  const { columns, getData } = useMessageBotsList({ deleteMessageBot });
   return (
     <div className="message-bots-list">
       {isLoading ? (

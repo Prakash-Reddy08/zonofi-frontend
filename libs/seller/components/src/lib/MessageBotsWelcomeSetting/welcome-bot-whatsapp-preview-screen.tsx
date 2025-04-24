@@ -68,7 +68,7 @@ export const WelcomeBotWhatsappPreviewScreen: React.FC<
 
           {userName && (
             <div className="user-prompt primary-font-regular">
-              CHOOSE AN OPTION FOR "{userName}"
+              CHOOSE AN OPTION
             </div>
           )}
 
