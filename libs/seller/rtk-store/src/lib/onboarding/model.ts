@@ -315,3 +315,15 @@ export interface QueryBizUserResponse {
     };
   };
 }
+
+export interface TopUpRequest {
+  body: {
+    workspaceId?: string;
+    amount: number;
+    transactionCredit: number;
+    consumptionCredit: number;
+  };
+  params: {
+    sellerWorkspaceId: string;
+  };
+}
