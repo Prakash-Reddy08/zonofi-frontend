@@ -145,19 +145,19 @@ export const DummySmartFilter: React.FC<SmartFilterProps> = ({
     },
     ...(isPharmConnect
       ? [
-          {
-            id: 'e-mail',
-            value: 'Email Order',
-            selected: false,
-            eitherOr: true,
-          },
-          {
-            id: 'dt-erp',
-            value: 'DT-ERP Order',
-            selected: false,
-            eitherOr: true,
-          },
-        ]
+        {
+          id: 'e-mail',
+          value: 'Email Order',
+          selected: false,
+          eitherOr: true,
+        },
+        {
+          id: 'dt-erp',
+          value: 'DT-ERP Order',
+          selected: false,
+          eitherOr: true,
+        },
+      ]
       : []),
   ];
 
@@ -825,15 +825,15 @@ export const DummySmartFilter: React.FC<SmartFilterProps> = ({
                         const newValue = filterArr?.map((item: any) => {
                           return item?.eitherOr
                             ? {
-                                ...item,
-                                selected:
-                                  item.id === id ? !item.selected : false,
-                              }
+                              ...item,
+                              selected:
+                                item.id === id ? !item.selected : false,
+                            }
                             : {
-                                ...item,
-                                selected:
-                                  item.id === id ? isSelected : item.selected,
-                              };
+                              ...item,
+                              selected:
+                                item.id === id ? isSelected : item.selected,
+                            };
                         });
                         if (item.eitherOr) {
                           setListKey(Math.random());
@@ -856,45 +856,45 @@ export const DummySmartFilter: React.FC<SmartFilterProps> = ({
               })}
             </div>
           ) : // <FlatList
-          //   data={filterArr}
-          //   extraData={filterArr}
-          //   numColumns={optionNumOfColumnKeyList?.includes(key) ? 4 : 2}
-          //   renderItem={({ item }) => (
-          //     <SmartFilterCheckListItem
-          //       key={listKey}
-          //       eitherOr={item?.eitherOr || false}
-          //       setSelectedValue={(id, value, isSelected) => {
-          //         const newValue = filterArr?.map((item: any) => {
-          //           return item?.eitherOr
-          //             ? {
-          //                 ...item,
-          //                 selected: item.id === id ? !item.selected : false,
-          //               }
-          //             : {
-          //                 ...item,
-          //                 selected:
-          //                   item.id === id ? isSelected : item.selected,
-          //               };
-          //         });
-          //         if (item.eitherOr) {
-          //           setListKey(Math.random());
-          //         }
-          //         dispatch(
-          //           updateIndividualSiftByKeyAndScreen({
-          //             value: newValue,
-          //             key: key,
-          //             screen: SiftScreenType,
-          //           })
-          //         );
-          //       }}
-          //       listItem={item}
-          //       containerStyle={{
-          //         flex: 1,
-          //       }}
-          //     />
-          //   )}
-          // />
-          null,
+            //   data={filterArr}
+            //   extraData={filterArr}
+            //   numColumns={optionNumOfColumnKeyList?.includes(key) ? 4 : 2}
+            //   renderItem={({ item }) => (
+            //     <SmartFilterCheckListItem
+            //       key={listKey}
+            //       eitherOr={item?.eitherOr || false}
+            //       setSelectedValue={(id, value, isSelected) => {
+            //         const newValue = filterArr?.map((item: any) => {
+            //           return item?.eitherOr
+            //             ? {
+            //                 ...item,
+            //                 selected: item.id === id ? !item.selected : false,
+            //               }
+            //             : {
+            //                 ...item,
+            //                 selected:
+            //                   item.id === id ? isSelected : item.selected,
+            //               };
+            //         });
+            //         if (item.eitherOr) {
+            //           setListKey(Math.random());
+            //         }
+            //         dispatch(
+            //           updateIndividualSiftByKeyAndScreen({
+            //             value: newValue,
+            //             key: key,
+            //             screen: SiftScreenType,
+            //           })
+            //         );
+            //       }}
+            //       listItem={item}
+            //       containerStyle={{
+            //         flex: 1,
+            //       }}
+            //     />
+            //   )}
+            // />
+            null,
         };
       });
     }
@@ -952,15 +952,15 @@ export const DummySmartFilter: React.FC<SmartFilterProps> = ({
                           const newValue = inputitem?.map((item: any) => {
                             return item?.eitherOr
                               ? {
-                                  ...item,
-                                  selected:
-                                    item.id === id ? !item.selected : false,
-                                }
+                                ...item,
+                                selected:
+                                  item.id === id ? !item.selected : false,
+                              }
                               : {
-                                  ...item,
-                                  selected:
-                                    item.id === id ? isSelected : item.selected,
-                                };
+                                ...item,
+                                selected:
+                                  item.id === id ? isSelected : item.selected,
+                              };
                           });
                           if (item.eitherOr) {
                             setListKey(Math.random());
@@ -1239,8 +1239,8 @@ export const DummySmartFilter: React.FC<SmartFilterProps> = ({
               ...(highlight
                 ? theme.filterButton.selected
                 : baseColor
-                ? { backgroundColor: baseColor, borderColor: baseColor }
-                : theme.filterButton.unselected),
+                  ? { backgroundColor: baseColor, borderColor: baseColor }
+                  : theme.filterButton.unselected),
               paddingLeft: '5px',
               paddingRight: '5px',
               paddingTop: '5px',
@@ -1253,7 +1253,7 @@ export const DummySmartFilter: React.FC<SmartFilterProps> = ({
                 height={24}
                 width={24}
                 colors={{
-                  fill: highlight ? theme.filter.highlight : '#000000',
+                  fill: highlight ? theme.filter.highlight : '#262626',
                 }}
               />
             )}
