@@ -394,13 +394,13 @@
 }
 
 .consumption-metrics-container {
-  border-radius: 8px;
+  // border-radius: 8px;
   padding: 16px;
   display: flex;
   flex-direction: column;
-  margin: 8px;
+  // margin: 8px;
   gap: 16px;
-  border: 1px solid #d9d9d9;
+  // border: 1px solid #d9d9d9;
   &-header {
     display: flex;
     justify-content: space-between;
@@ -486,5 +486,24 @@
   border: 1px solid #d9d9d9;
   &-header{
     margin: 0px 16px;
+  }
+}
+
+
+.consumption-metric-each-container{
+  display: flex;
+  flex-direction: column;
+  &-charge{
+    font-size: 14px;
+    line-height: 22px;
+    color: #454545;
+    font-family: 'Segoe-UI-semiBold';
+    margin: 0px;
+  }
+  &-count{
+    color: #262626;
+    font-size: 14px;
+    line-height: 20px;
+    margin: 0px;
   }
 }

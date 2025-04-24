@@ -27,21 +27,25 @@ export const wabaTemplateConfig: Record<any, ColumnConfig> = {
   },
 };
 
+export const ConsumptionMetricsConfig: Record<any, ColumnConfig> = {
+  date: {
+    name: 'Date',
+  },
+  marketingCount: {
+    name: 'Marketing',
+    alignment: 'center',
+  },
+  utilityCount: {
+    name: 'Utility',
+    alignment: 'center',
+  },
 
-export const ConsumptionMetricsConfig:Record<any,ColumnConfig>={
-  date:{
-    name:"Date"
+  serviceCount: {
+    name: 'Service',
+    alignment: 'center',
   },
-  type:{
-    name:'Type'
+  AuthCount: {
+    name: 'Authentication',
+    alignment: 'center',
   },
-  messageSent:{
-    name:'Message Sent'
-  },
-  Debit:{
-    name:'Debit'
-  },
-  Balance:{
-    name:'Balance'
-  }
-}
+};

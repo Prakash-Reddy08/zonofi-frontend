@@ -174,22 +174,28 @@ export const useWhatsappTemplate = () => {
         {
           label: 'Total Credits',
           value: consumptionMetricsData?.total_count,
-          charge: consumptionMetricsData?.total_charge,
+          charge: `₹${consumptionMetricsData?.total_charge}`,
         },
         {
-          label: 'Utility Credit',
+          label: 'Marketing Credits',
+          value: consumptionMetricsData?.total_marketing_conversation_count,
+          charge: `₹${consumptionMetricsData?.total_auth_conversation_charge}`,
+        },
+        {
+          label: 'Utility Credits',
           value: consumptionMetricsData?.total_utility_conversation_count,
-          charge: consumptionMetricsData?.total_utility_conversation_charge,
+          charge: `₹${consumptionMetricsData?.total_utility_conversation_charge}`,
         },
+
         {
-          label: 'Service Credit',
+          label: 'Service Credits',
           value: consumptionMetricsData?.total_service_conversation_count,
-          charge: consumptionMetricsData?.total_service_conversation_charge,
+          charge: `₹${consumptionMetricsData?.total_service_conversation_charge}`,
         },
         {
           label: 'Authentication Credits',
           value: consumptionMetricsData?.total_auth_conversation_count,
-          charge: consumptionMetricsData?.total_auth_conversation_charge,
+          charge: `₹${consumptionMetricsData?.total_auth_conversation_charge}`,
         },
       ];
       setMetricSummary(updateSummary);
@@ -208,7 +214,7 @@ export const useWhatsappTemplate = () => {
         )}`,
       });
     }
-  }, [selectedTab, metricPageNo, metricPageSize,metricDateSelectRange]);
+  }, [selectedTab, metricPageNo, metricPageSize, metricDateSelectRange]);
 
   const columns = useReactTableCell(
     wabaTemplateConfig,

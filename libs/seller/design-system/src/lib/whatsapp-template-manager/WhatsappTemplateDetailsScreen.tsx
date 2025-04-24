@@ -370,14 +370,35 @@ export const WhatsappTemplateDetailsScreen: React.FC = () => {
     };
   }, [selectedTab]);
 
+  const displayRow = (charge, count) => {
+    return (
+      <div className="consumption-metric-each-container">
+        <p className="consumption-metric-each-container-charge">₹{charge}</p>
+        <p className="consumption-metric-each-container-count">Messages {count}</p>
+      </div>
+    );
+  };
+
   const getConsumptionMetric = React.useCallback(() => {
     return consumptionMetricsResponse?.data?.data?.map(
       (item: ConSumptionMetricData, index) => ({
         date: item.date,
-        type: 'type',
-        messageCount: 20,
-        Debit: 'debit',
-        Balance: 'Balance',
+        AuthCount: displayRow(
+          item?.auth_conversation_charge,
+          item?.auth_conversation_count
+        ),
+        marketingCount: displayRow(
+          item?.marketing_conversation_charge,
+          item?.marketing_conversation_count
+        ),
+        serviceCount: displayRow(
+          item?.service_conversation_charge,
+          item?.service_conversation_count
+        ),
+        utilityCount: displayRow(
+          item?.utility_conversation_charge,
+          item?.utility_conversation_count
+        ),
       })
     );
   }, [consumptionMetricsResponse]);
@@ -511,7 +532,10 @@ export const WhatsappTemplateDetailsScreen: React.FC = () => {
                         {eachCredit?.charge}
                       </p>
                       <p className="consumption-metrics-container-summery-credits-each-msg">
-                        Messages
+                        {eachCredit.label === 'Total Credits'
+                          ? 'Total Messages'
+                          : 'Messages'}
+                         {eachCredit.value}
                       </p>
                     </div>
                   ))}
