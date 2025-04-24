@@ -4,6 +4,7 @@ import {
   BusinessCategory,
   CompanyDetailsScreen,
   ContactDetailsScreen,
+  ErrorScreen,
   LoadingScreen,
   PlanYourBusiness,
   RegistredScreen,
@@ -45,6 +46,7 @@ export enum SignUpStep {
   PLAN_BUSINESS = 'PLAN_BUSINESS',
   LOADING = 'LOADING',
   LAUNCH = 'LAUNCH',
+  ERROR = 'ERROR',
 }
 
 export const SignUp: React.FC<{ initialStep?: SignUpStep }> = ({
@@ -242,6 +244,9 @@ export const SignUp: React.FC<{ initialStep?: SignUpStep }> = ({
               onRegister(planCode);
               setStep(SignUpStep.LOADING);
             }}
+            onError={() => {
+              setStep(SignUpStep.ERROR);
+            }}
           />
         );
       case SignUpStep.LOADING:
@@ -254,6 +259,8 @@ export const SignUp: React.FC<{ initialStep?: SignUpStep }> = ({
             isLoading={isLaunching}
           />
         );
+      case SignUpStep.ERROR:
+        return <ErrorScreen />;
       default:
         return null;
     }

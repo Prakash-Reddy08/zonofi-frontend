@@ -96,7 +96,7 @@ export const MyPlanCreditsData: React.FC<MyPlanCreditsDataProps> = ({
             <span className="content">
               <span>
                 {planAndSubscriptionDetails?.subscription?.amount || '-'}
-                /quarter
+                /Quarter
               </span>
               •
               <span>
@@ -214,10 +214,7 @@ export const MyPlanCreditsData: React.FC<MyPlanCreditsDataProps> = ({
             <span className="right">
               Used{' '}
               {`${getFormattedAmount(
-                accountBalance?.find((x) => x?.balanceType === 'consumptions')
-                  ?.totalCredit -
-                  accountBalance?.find((x) => x?.balanceType === 'consumptions')
-                    ?.amount
+                Number(messageConsumption?.total_charge)
               )}/${getFormattedAmount(
                 accountBalance?.find((x) => x?.balanceType === 'consumptions')
                   ?.totalCredit
@@ -226,7 +223,12 @@ export const MyPlanCreditsData: React.FC<MyPlanCreditsDataProps> = ({
           </span>
           <LinearProgress
             variant="determinate"
-            value={44}
+            value={
+              (Number(messageConsumption?.total_charge) /
+                accountBalance?.find((x) => x?.balanceType === 'consumptions')
+                  ?.totalCredit) *
+              100
+            }
             sx={{
               height: '8px',
               borderRadius: '30px',
@@ -243,15 +245,6 @@ export const MyPlanCreditsData: React.FC<MyPlanCreditsDataProps> = ({
           <span className="msgDetails">
             <span className="utility">
               <span className="dots">•</span>Utility:{' '}
-              {`${getFormattedAmount(
-                Number(messageConsumption?.total_utility_conversation_charge)
-              )}`}{' '}
-              •{' '}
-              {`${
-                planAndSubscriptionDetails?.addons?.find(
-                  (x) => x?.name === 'Utility'
-                )?.price ?? 0
-              }/message`}{' '}
               <Tooltip
                 title={`Utility: ${getFormattedAmount(
                   Number(messageConsumption?.total_utility_conversation_charge)
@@ -268,15 +261,6 @@ export const MyPlanCreditsData: React.FC<MyPlanCreditsDataProps> = ({
             •
             <span className="marketing">
               <span className="dots">•</span>Marketing:{' '}
-              {`${getFormattedAmount(
-                Number(messageConsumption?.total_marketing_conversation_charge)
-              )}`}{' '}
-              •{' '}
-              {`${
-                planAndSubscriptionDetails?.addons?.find(
-                  (x) => x?.name === 'Maketing Messages'
-                )?.price ?? 0
-              }/message`}{' '}
               <Tooltip
                 title={`Marketing: ${getFormattedAmount(
                   Number(
@@ -328,7 +312,15 @@ export const MyPlanCreditsData: React.FC<MyPlanCreditsDataProps> = ({
           </span>
           <LinearProgress
             variant="determinate"
-            value={44}
+            value={
+              ((accountBalance?.find((x) => x?.balanceType === 'transactions')
+                ?.totalCredit -
+                accountBalance?.find((x) => x?.balanceType === 'transactions')
+                  ?.amount) /
+                accountBalance?.find((x) => x?.balanceType === 'transactions')
+                  ?.totalCredit) *
+              100
+            }
             sx={{
               height: '8px',
               borderRadius: '30px',
@@ -351,9 +343,7 @@ export const MyPlanCreditsData: React.FC<MyPlanCreditsDataProps> = ({
             <span className="price">
               <span className="icon"></span>Price per order:{' '}
               {`${getFormattedAmount(
-                planAndSubscriptionDetails?.addons?.find(
-                  (x) => x?.name === 'Order'
-                )?.price ?? 0
+                Number(planAndSubscriptionDetails?.perOrderPrice) ?? 0
               )}/message`}
             </span>
           </span>
