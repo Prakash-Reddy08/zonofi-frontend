@@ -393,9 +393,9 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
         search && !_.isUndefined(search.custom) ? (
           search.custom
         ) : !isSearchActive ? (
-          <Tooltip title="Search">
-            <Hoverable>
-              {({ hovered }) => (
+          <Hoverable>
+            {({ hovered }) => (
+              <Tooltip title="Search">
                 <TouchableOpacity
                   style={[
                     {
@@ -433,23 +433,23 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
                     }}
                   />
                 </TouchableOpacity>
-              )}
-            </Hoverable>
-          </Tooltip>
+              </Tooltip>
+            )}
+          </Hoverable>
         ) : null,
     },
     {
       id: 'filter',
       content: filter ? (
-        <Tooltip title="Filter">
-          <Hoverable>
-            {({ hovered }) => (
+        <Hoverable>
+          {({ hovered }) => (
+            <Tooltip title="Filter">
               <View
                 style={{
                   paddingHorizontal: 8,
                 }}
               >
-                {['CUSTOMER_SCREEN', 'PRODUCTS_SCREEN'].includes(
+                {!['CUSTOMER_SCREEN', 'PRODUCTS_SCREEN'].includes(
                   SiftScreenType!
                 ) ? (
                   <SmartFilter
@@ -478,9 +478,9 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
                   />
                 )}
               </View>
-            )}
-          </Hoverable>
-        </Tooltip>
+            </Tooltip>
+          )}
+        </Hoverable>
       ) : null,
     },
     {
@@ -596,9 +596,9 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
     {
       id: 'download',
       content: (
-        <Tooltip title="Download History">
-          <Hoverable>
-            {({ hovered }) => (
+        <Hoverable>
+          {({ hovered }) => (
+            <Tooltip title="Download History">
               <div
                 onClick={download?.onClick}
                 style={{
@@ -617,9 +617,9 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
                   width={24}
                 />
               </div>
-            )}
-          </Hoverable>
-        </Tooltip>
+            </Tooltip>
+          )}
+        </Hoverable>
       ),
     },
     {

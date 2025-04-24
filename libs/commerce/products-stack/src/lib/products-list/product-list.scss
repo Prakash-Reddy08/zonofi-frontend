@@ -1,5 +1,4 @@
 .fixActionColumn.product-data-table .generic-table.table tr td {
-  background-color: transparent !important;
   border-bottom: 1px solid #f0f0f0 !important;
 }
 .fixActionColumn.product-data-table .generic-table.table tr th {
@@ -9,7 +8,7 @@
 .fixActionColumn.product-data-table .generic-table.table thead tr th div {
   justify-content: flex-start !important;
 }
-.fixActionColumn.product-data-table .generic-table.table tbody tr td div {
+.fixActionColumn.product-data-table .generic-table.table tbody tr td > div {
   justify-content: flex-start !important;
 }
 .fixActionColumn.product-data-table .generic-table.table tr:hover {

@@ -14,6 +14,7 @@ import {
   SHARED_SVGS,
   CustomSvg,
   globalStyles,
+  Tooltip,
 } from '@zonofi/shared';
 import {
   ColumnKey,
@@ -1083,10 +1084,19 @@ export const ProductsList: React.FC<ProductsListProps> = ({
               justifyContent: 'center',
             }}
           >
-            <KebabMenu
-              options={getProductListActions(product)}
-              CamId={product?.id.toString()}
-            />
+            <Hoverable>
+              {({ hovered }) => (
+                <KebabMenu
+                  options={getProductListActions(product)}
+                  CamId={product?.id.toString()}
+                  hovered={hovered}
+                  kebabMenuCustomStyles={{
+                    justifyContent: 'center !important',
+                    alignItems: 'center !important',
+                  }}
+                />
+              )}
+            </Hoverable>
           </div>
         ),
       };
