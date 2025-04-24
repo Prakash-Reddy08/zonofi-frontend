@@ -410,12 +410,19 @@ export const CreateProductDropdown: React.FC<CreateProductDropdownProps> = ({
                   </Pressable>
                 )}
               </Hoverable>
+              <div
+                style={{
+                  width: '100%',
+                  height: '1px',
+                  backgroundColor: '#F0F0F0',
+                  marginBlock: '4px',
+                }}
+              />
               <Hoverable>
                 {({ hovered }) => (
                   <Pressable
                     style={{
                       backgroundColor: hovered ? '#fcebe7' : 'transparent',
-                      borderColor: hovered ? '#78c4ef' : 'transparent',
                     }}
                     onPress={() => {
                       setDisableProducts(true);
