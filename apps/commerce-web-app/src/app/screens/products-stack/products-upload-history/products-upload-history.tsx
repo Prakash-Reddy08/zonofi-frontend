@@ -13,8 +13,11 @@ import {
   useAppSelector,
   useLazyGetBulkImportsListQuery,
 } from '@zonofi/seller-rtk-store';
+import { CFA_COMMERCE_APP_ROUTES, SHARED_SVGS } from '@zonofi/shared';
+import { useNavigate } from 'react-router-dom';
 
 export const ProductsUploadHistory: React.FC = () => {
+  const navigate = useNavigate();
   const workspaceId = useAppSelector(getWorkspaceId);
   const pagination = useAppSelector(getPaginationKey);
   const companyCode = useAppSelector(getWorkspace)?.code;
@@ -29,6 +32,10 @@ export const ProductsUploadHistory: React.FC = () => {
     dispatch(updatePaginationKey(pageSize));
     setPageSize(pageSize);
     setPageNo(1);
+  };
+
+  const onClickBack = () => {
+    navigate(CFA_COMMERCE_APP_ROUTES.PRODUCTS_LIST);
   };
 
   useEffect(() => {
@@ -47,8 +54,15 @@ export const ProductsUploadHistory: React.FC = () => {
     <div className="products-upload-history">
       <div className="products-upload-history-header">
         <CustomHeader
-          left={['heading']}
+          left={['action', 'heading']}
           right={['pagination']}
+          actionJsxElement={
+            <img
+              src={SHARED_SVGS.LeftArrow}
+              className="products-upload-history-back-icon"
+              onClick={onClickBack}
+            />
+          }
           heading={{
             text: 'Bulk Upload History',
             fontSize: 16,
@@ -74,6 +88,11 @@ export const ProductsUploadHistory: React.FC = () => {
       </div>
       <ProductsUploadHistoryList
         data={getProductBulkUploadsAPIResponse?.data?.records}
+        startRecord={getProductBulkUploadsAPIResponse?.data?.startRecord}
+        isLoading={
+          getProductBulkUploadsAPIResponse?.isLoading ||
+          getProductBulkUploadsAPIResponse?.isFetching
+        }
       />
     </div>
   );

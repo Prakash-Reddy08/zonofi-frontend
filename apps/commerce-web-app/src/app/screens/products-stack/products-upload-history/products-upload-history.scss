@@ -10,4 +10,14 @@
   &-header {
     padding: 0 14px;
   }
+
+  &-back-icon {
+    margin-right: 5px;
+  }
+}
+
+.products-upload-history-list {
+  overflow: hidden;
+  display: flex;
+  flex: 1;
 }
