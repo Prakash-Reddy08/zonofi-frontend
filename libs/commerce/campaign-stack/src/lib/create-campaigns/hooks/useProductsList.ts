@@ -39,7 +39,7 @@ interface ProductListHookProps {
   setOpenProductsDrawer: React.Dispatch<React.SetStateAction<boolean>>;
   openProductsDrawer: boolean;
   openProductUploadDrawer: boolean;
-  addProductSuccess: () => void
+  addProductSuccess: () => void;
 }
 
 export const useProductsList = (props: ProductListHookProps) => {
@@ -50,7 +50,7 @@ export const useProductsList = (props: ProductListHookProps) => {
     setOpenProductsDrawer,
     openProductsDrawer,
     openProductUploadDrawer,
-    addProductSuccess
+    addProductSuccess,
   } = props;
   const [skuCode, setSkuCode] = useState('');
   const actionToastData = useAppSelector(getActionToastData);
@@ -100,9 +100,6 @@ export const useProductsList = (props: ProductListHookProps) => {
     }
   }, [createCampaignResponse]);
 
-
-  
-
   const checkboxData = {
     checkboxIcon: (() => {
       if (!campaignData.draftProductIds?.length) {
@@ -121,7 +118,7 @@ export const useProductsList = (props: ProductListHookProps) => {
         ) || [];
 
       const currentPageSelectedCount = currentPageIds.filter((id) =>
-        campaignData?.draftProductIds?.includes(id)
+        campaignData?.draftProductIds?.includes(Number(id))
       ).length;
 
       if (currentPageSelectedCount === 0) {
@@ -144,7 +141,11 @@ export const useProductsList = (props: ProductListHookProps) => {
             ?.map((x) => x?.id.toString())
         ) || [];
 
-      if (currentPageIds.every((id) => campaignData.draftProductIds?.includes(id))) {
+      if (
+        currentPageIds.every((id) =>
+          campaignData.draftProductIds?.includes(Number(id))
+        )
+      ) {
         // Deselect only the products from current page
         const newSelectedIds = campaignData.draftProductIds?.filter(
           (id) => !currentPageIds.includes(id?.toString())
@@ -152,7 +153,10 @@ export const useProductsList = (props: ProductListHookProps) => {
         onChange('draftProductIds', newSelectedIds);
       } else {
         // Add current page products to existing selection
-        const newSelectedIds = [...(campaignData.draftProductIds ?? []), ...currentPageIds];
+        const newSelectedIds = [
+          ...(campaignData.draftProductIds ?? []),
+          ...currentPageIds,
+        ];
         onChange('draftProductIds', newSelectedIds);
       }
     },
