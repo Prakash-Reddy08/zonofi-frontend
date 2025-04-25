@@ -371,6 +371,7 @@ import CampaignDefaultTemplateLocation from './svgs/campaign-default-template-lo
 import EditPencilIconWhite from './svgs/edit-pencil-white.svg';
 import DocumentColor from './svgs/document-color.svg';
 import DefaultCheckboxNew from './svgs/default-checkbox-new.svg';
+import SearchIconNew from './svgs/search_Icon_New.svg';
 import NoDivisionsIcon from './svgs/NoDivision_Icon.svg';
 import CheckedCheckboxNew from './svgs/checked-checkbox-new.svg';
 import NeutralCheckboxNew from './svgs/neutral-checkbox-new.svg';
@@ -931,6 +932,7 @@ export const SHARED_SVGS = {
   CampaignDefaultTemplateLocation,
   ProductDefaultTemplate,
   DefaultCheckboxNew,
+  SearchIconNew,
   NoDivisionsIcon,
   CheckedCheckboxNew,
   NeutralCheckboxNew,
