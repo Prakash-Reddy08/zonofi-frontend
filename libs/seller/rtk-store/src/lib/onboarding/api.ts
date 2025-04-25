@@ -17,6 +17,7 @@ import {
   QueryBizUserResponse,
   QueryBizUserRequest,
   TopUpRequest,
+  TopUpResponse,
 } from './model';
 
 export const onboardingApi = Api.injectEndpoints({
@@ -173,7 +174,7 @@ export const onboardingApi = Api.injectEndpoints({
         };
       },
     }),
-    topUp: builder.mutation<any, TopUpRequest>({
+    topUp: builder.mutation<TopUpResponse, TopUpRequest>({
       query(args) {
         return {
           url: `/hub/rewards-vault/api/billing/topup/${args.params.sellerWorkspaceId}`,

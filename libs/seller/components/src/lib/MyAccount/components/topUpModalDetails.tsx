@@ -89,7 +89,10 @@ export const TopUpModalDetails: React.FC<TopUpModalDetailsProps> = ({
   };
 
   useEffect(() => {
-    if (topUpRes?.isSuccess) {
+    if (topUpRes.isSuccess && topUpRes.data) {
+      if (topUpRes?.data?.redirectUrl) {
+        window.location.href = topUpRes?.data?.redirectUrl;
+      }
       onClose();
     } else if (topUpRes?.isError) {
       console.log('TopUp api failed');
