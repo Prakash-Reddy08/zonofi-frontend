@@ -9,13 +9,15 @@ import { SHARED_SVGS } from '@zonofi/shared';
 import { Button } from '@mui/material';
 
 interface SignUpNowProps {
-  setIsOtpVerified: (val: boolean) => void;
+  isWorkspaceApiLoading: boolean;
   onUpdateValue: (key: string, value: string) => void;
+  checkingExistingUser: () => void;
 }
 
 export const SignUpNow: React.FC<SignUpNowProps> = ({
-  setIsOtpVerified,
+  isWorkspaceApiLoading,
   onUpdateValue,
+  checkingExistingUser,
 }) => {
   const {
     loginVal,
@@ -35,7 +37,7 @@ export const SignUpNow: React.FC<SignUpNowProps> = ({
     resendEnabled,
     errorMessage,
     resendOTPInput,
-  } = useSignUpNow({ setIsOtpVerified, onUpdateValue });
+  } = useSignUpNow({ checkingExistingUser, onUpdateValue });
 
   return (
     <SignUpContainer>
@@ -165,7 +167,9 @@ export const SignUpNow: React.FC<SignUpNowProps> = ({
               )}
               <ZoButton
                 onClick={onVerifyOtp}
-                isLoading={verifyOtpAPIResponse?.isLoading}
+                isLoading={
+                  verifyOtpAPIResponse?.isLoading || isWorkspaceApiLoading
+                }
                 label={'Verify OTP'}
                 className="sign-up-now-btn"
                 disabled={

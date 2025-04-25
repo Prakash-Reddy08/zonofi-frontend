@@ -479,14 +479,13 @@ export const MyAccount: React.FC = () => {
               companyName={workspaceData?.businessDetails?.legalName}
               tradeName={workspaceData?.spaceName}
               gstin={workspaceData?.businessDetails?.gstin}
-              validTill={'01/12/2026'}
+              validTill={workspaceData?.gstValidityEndDate ?? '-'}
               address={
-                workspaceData?.businessDetails?.physicalAddress?.formatted
+                workspaceData?.businessDetails?.physicalAddress?.formatted ??
+                '-'
               }
-              email={workspaceData?.businessDetails?.companyEmail}
-              referenceCode={
-                workspaceData?.businessDetails?.companyRefCode || '-'
-              }
+              email={workspaceData?.businessDetails.companyEmail || '-'}
+              referenceCode={workspaceData?.code || '-'}
               onEdit={openCompanyEdit}
             />
           </div>
