@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useRef } from 'react';
+import { useCallback, useMemo, useRef, useState } from 'react';
 import { FlatList, View } from 'react-native';
 import { ChannelCustomType } from '@zonofi/chats-common';
 import {
@@ -29,6 +29,9 @@ export const CreateOrderFromThreadScreen: React.FC<
   OrderStackNavProps<'CreateOrderFromThreadScreen'>
 > = ({ navigation, route }) => {
   const flatListRef = useRef<FlatList>(null);
+  const [currentSelectedIndex, setCurrentSelectedIndex] = useState<
+    number | null
+  >(null);
   const { fetchThreadsList, isLoadingThreads, threads } = useGetThreadsList({
     screen: MobileSiftScreen.CUSTOMER_THREADS,
   });
@@ -49,6 +52,7 @@ export const CreateOrderFromThreadScreen: React.FC<
     useCallback(() => {
       return () => {
         dispatch(updatedBuyerSelectedIds(null));
+        setCurrentSelectedIndex(null);
       };
     }, [])
   );
@@ -89,6 +93,7 @@ export const CreateOrderFromThreadScreen: React.FC<
 
   const handleCustomerPress = useCallback(
     (id: string, index: number) => {
+      const isSameItem = currentSelectedIndex === index;
       dispatch(
         updatedBuyerSelectedIds({
           id,
@@ -102,15 +107,16 @@ export const CreateOrderFromThreadScreen: React.FC<
         })
       );
 
-      if (flatListRef.current) {
+      if (!isSameItem && flatListRef.current) {
         flatListRef.current.scrollToIndex({
           index,
           animated: true,
           viewPosition: 0.45,
         });
       }
+      setCurrentSelectedIndex(isSameItem ? null : index);
     },
-    [threads]
+    [threads, currentSelectedIndex]
   );
 
   return (
