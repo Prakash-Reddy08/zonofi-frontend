@@ -118,6 +118,7 @@ import {
   chatActionCreateOrderConfig,
   PriceProductListConfig2,
   sendInvoicedProductsConfig,
+  productCFATabConfig,
 } from './configs';
 import { ColumnConfig, ColumnKey, TableKey } from './model';
 import { zoeyDraftListConfig } from './configs/zoey-ai/draft-list-config';
@@ -260,6 +261,7 @@ export const initialTableConfigState: TableConfig = {
     salesTeamCheckInReport: salesTeamCheckInReportConfig,
     paymentReport: paymentReportConfig,
     sendInvoicedProducts: sendInvoicedProductsConfig,
+    productCFATableKey: productCFATabConfig,
   },
 };
 

@@ -923,6 +923,8 @@ export type CfaProductColumnKey =
   | 'taxCategory'
   | 'packSize';
 
+export type ProductCFATabTabelKey = 'cfaWithImage' | 'moq' | 'stock' | 'action';
+
 export type CfaReportsColumnKey =
   | 'sNo'
   | 'customerName'
@@ -1313,7 +1315,8 @@ export type TableKey =
   | 'paymentReport'
   | 'wabaUser'
   | 'principalSellerPayments'
-  | 'sendInvoicedProducts';
+  | 'sendInvoicedProducts'
+  | 'productCFATableKey';
 
 export type BankAccountColumnKey =
   | 'bankName'
