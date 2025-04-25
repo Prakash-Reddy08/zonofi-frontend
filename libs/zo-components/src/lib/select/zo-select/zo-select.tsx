@@ -232,7 +232,7 @@ export function ZoSelect(props: SingleSelectProps) {
   return (
     <div
       className="zo-select-container font-regular"
-      style={{ ...customZoContainerStyle }}
+      style={{ ...customZoContainerStyle, width: '100%' }}
     >
       {title && (
         <span

@@ -127,7 +127,7 @@ export const useSendInvoiceDrawer = ({
       toastMessage: '',
       displayToast: false,
     });
-  });
+  },[drawerOpen]);
 
   useEffect(() => {
     getPaymentInvoiceByIdReq({

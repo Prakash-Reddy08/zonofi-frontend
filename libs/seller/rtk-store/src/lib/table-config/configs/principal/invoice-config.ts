@@ -52,7 +52,7 @@ export const principalInvoiceConfig: Record<
   // },
 
   reminders: {
-    name: 'Reminders',
+    name: 'Message Status',
     isComponent: true,
   },
   engaged: {
