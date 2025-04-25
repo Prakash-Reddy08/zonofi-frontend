@@ -17,7 +17,7 @@ export const ScreenStepper: React.FC<ScreenStepperProps> = ({
 
   return (
     <div
-      className="screen-stepper"
+      className="screen-stepper-v2"
       style={{
         fontSize: 16,
         ...theme.fontConfig.semiBold,
