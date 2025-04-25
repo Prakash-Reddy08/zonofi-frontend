@@ -18,11 +18,7 @@ interface CustomerItemView {
   item: AllContactsData;
   index: number;
   datalength?: number;
-  onCustomerPress?: (
-    id: string,
-    isSingleSelection?: boolean,
-    customerId?: string
-  ) => void;
+  onCustomerPress?: (id: string) => void;
   isDisabled?: boolean;
   showSelection?: boolean;
   showStatus?: boolean;
@@ -65,9 +61,9 @@ export const CustomerItemView: React.FC<CustomerItemView> = ({
   const localSelected = localSelectedIds?.includes(item?.id);
   const [removeCustomerId, setRemoveCustomerId] = useState<string>('');
 
-  const handleCustomerPress = (id: string, customerId?: string) => {
+  const handleCustomerPress = (id: string) => {
     if (onCustomerPress) {
-      onCustomerPress(id, selectionMode === 'single', customerId);
+      onCustomerPress(id);
     }
   };
 
@@ -180,9 +176,7 @@ export const CustomerItemView: React.FC<CustomerItemView> = ({
           containerStyle,
           ...singleSelectionStyles.container,
         ]}
-        onPress={() =>
-          handleCustomerPress(item?.id, item?.customerDetails?.customerId)
-        }
+        onPress={() => handleCustomerPress(item?.id)}
       >
         <View style={[globalStyles.flexRowAlCenterJcSpaceBetn]}>
           <View style={[globalStyles.flexRowAlCenter]}>

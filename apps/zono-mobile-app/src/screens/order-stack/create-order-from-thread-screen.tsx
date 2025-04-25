@@ -1,4 +1,4 @@
-import { useCallback, useMemo } from 'react';
+import { useCallback, useMemo, useRef } from 'react';
 import { FlatList, View } from 'react-native';
 import { ChannelCustomType } from '@zonofi/chats-common';
 import {
@@ -28,6 +28,7 @@ import { ActivityIndicator } from 'react-native-paper';
 export const CreateOrderFromThreadScreen: React.FC<
   OrderStackNavProps<'CreateOrderFromThreadScreen'>
 > = ({ navigation, route }) => {
+  const flatListRef = useRef<FlatList>(null);
   const { fetchThreadsList, isLoadingThreads, threads } = useGetThreadsList({
     screen: MobileSiftScreen.CUSTOMER_THREADS,
   });
@@ -86,6 +87,32 @@ export const CreateOrderFromThreadScreen: React.FC<
     }));
   }, [threads]);
 
+  const handleCustomerPress = useCallback(
+    (id: string, index: number) => {
+      dispatch(
+        updatedBuyerSelectedIds({
+          id,
+          isSingleSelection: true,
+        })
+      );
+      dispatch(
+        updateCustomerChannelIds({
+          id,
+          customerId: String(threads.find((t) => t.id === id)?.customerId),
+        })
+      );
+
+      if (flatListRef.current) {
+        flatListRef.current.scrollToIndex({
+          index,
+          animated: true,
+          viewPosition: 0.45,
+        });
+      }
+    },
+    [threads]
+  );
+
   return (
     <ScreenWrapper
       containerStyle={[{ backgroundColor: colors['lightTheme'].background }]}
@@ -130,6 +157,7 @@ export const CreateOrderFromThreadScreen: React.FC<
               showFilter
             />
             <FlatList
+              ref={flatListRef}
               data={convertedThreads}
               keyExtractor={(item) => item?.id?.toString()}
               renderItem={({ item, index }) => (
@@ -138,23 +166,8 @@ export const CreateOrderFromThreadScreen: React.FC<
                   item={item}
                   index={index}
                   datalength={convertedThreads?.length}
-                  onCustomerPress={(
-                    id: string,
-                    isSingleSelection?: boolean,
-                    customerId?: string
-                  ) => {
-                    dispatch(
-                      updatedBuyerSelectedIds({
-                        id,
-                        isSingleSelection,
-                      })
-                    );
-                    dispatch(
-                      updateCustomerChannelIds({
-                        id,
-                        customerId: String(customerId),
-                      })
-                    );
+                  onCustomerPress={(id) => {
+                    handleCustomerPress(id, index);
                   }}
                   showSelection
                   labelStyles={globalStyles.ttHovesMedium12}
@@ -181,6 +194,15 @@ export const CreateOrderFromThreadScreen: React.FC<
               onEndReachedThreshold={0.2}
               onEndReached={onEndReached}
               keyboardShouldPersistTaps="handled"
+              onScrollToIndexFailed={({ index, averageItemLength }) => {
+                flatListRef.current?.scrollToOffset({
+                  offset: index * averageItemLength,
+                  animated: true,
+                });
+                setTimeout(() => {
+                  flatListRef.current?.scrollToIndex({ index, animated: true });
+                }, 100);
+              }}
             />
           </View>
         )}
