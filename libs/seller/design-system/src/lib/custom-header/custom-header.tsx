@@ -110,6 +110,9 @@ export interface CustomHeaderProps {
     tabHeight?: number;
     selectedDropDown?: string;
     tabStyles?: Record<any, any>;
+    tabButtonStyle?: Record<any, any>;
+    tabButtonContainerStyles?: Record<any, any>;
+    tabTextStyle?: Record<any, any>;
   };
   filter?: {
     listInputItemOptions?: ListInputItemOptions[];
@@ -377,7 +380,9 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
           tabs={tabs.tabContent}
           selectedTab={tabs.selectedTab}
           setSelectedTab={tabs.setSelectedTab}
-          tabButtonStyle={{ height: tabs.tabHeight }}
+          tabButtonContainerStyles={tabs.tabButtonContainerStyles}
+          tabTextStyle={tabs.tabTextStyle}
+          tabButtonStyle={{ ...tabs.tabButtonStyle, height: tabs.tabHeight }}
         />
       ) : null,
     },
@@ -387,9 +392,9 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
         search && !_.isUndefined(search.custom) ? (
           search.custom
         ) : !isSearchActive ? (
-          <Tooltip title="Search">
-            <Hoverable>
-              {({ hovered }) => (
+          <Hoverable>
+            {({ hovered }) => (
+              <Tooltip title="Search">
                 <TouchableOpacity
                   style={[
                     {
@@ -423,27 +428,29 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
                     style={{
                       width: iconSize,
                       height: iconSize,
-                      tintColor: hovered ? '#32A7E8' : 'black',
+                      tintColor: hovered ? '#32A7E8' : '#262626',
                     }}
                   />
                 </TouchableOpacity>
-              )}
-            </Hoverable>
-          </Tooltip>
+              </Tooltip>
+            )}
+          </Hoverable>
         ) : null,
     },
     {
       id: 'filter',
       content: filter ? (
-        <Tooltip title="Filter">
-          <Hoverable>
-            {({ hovered }) => (
+        <Hoverable>
+          {({ hovered }) => (
+            <Tooltip title="Filter">
               <View
                 style={{
                   paddingHorizontal: 8,
                 }}
               >
-                {SiftScreenType !== 'CUSTOMER_SCREEN' ? (
+                {!['CUSTOMER_SCREEN', 'PRODUCTS_SCREEN'].includes(
+                  SiftScreenType!
+                ) ? (
                   <SmartFilter
                     listInputItemOptions={filter.listInputItemOptions}
                     stringInputItemOptions={filter.stringInputItemOptions}
@@ -470,9 +477,9 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
                   />
                 )}
               </View>
-            )}
-          </Hoverable>
-        </Tooltip>
+            </Tooltip>
+          )}
+        </Hoverable>
       ) : null,
     },
     {
@@ -510,7 +517,7 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
                 ) : (
                   <CustomSvg
                     svg={Z_SVGS.Refresh}
-                    colors={{ fill: hovered ? '#32A7E8' : '#707D92' }}
+                    colors={{ fill: hovered ? '#32A7E8' : '#262626' }}
                     height={24}
                     width={24}
                   />
@@ -574,7 +581,7 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
                 >
                   <CustomSvg
                     svg={SHARED_SVGS.SchedulerIcon}
-                    colors={{ fill: hovered ? '#32A7E8' : '#707D92' }}
+                    colors={{ fill: hovered ? '#32A7E8' : '#262626' }}
                     height={24}
                     width={24}
                   />
@@ -585,35 +592,12 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
         </Tooltip>
       ),
     },
-    // {
-    //   id: 'download',
-    //   content: (
-    //     <Tooltip title="Download History">
-    //       <div
-    //         onClick={download?.onClick}
-    //         style={{
-    //           display: 'flex',
-    //           padding: 8,
-    //           alignItems: 'center',
-    //           justifyContent: 'center',
-    //         }}
-    //       >
-    //         <CustomSvg
-    //           svg={Z_SVGS.DownloadHistoryIcon}
-    //           colors={{}}
-    //           height={24}
-    //           width={24}
-    //         />
-    //       </div>
-    //     </Tooltip>
-    //   ),
-    // },
     {
       id: 'download',
       content: (
-        <Tooltip title="Download History">
-          <Hoverable>
-            {({ hovered }) => (
+        <Hoverable>
+          {({ hovered }) => (
+            <Tooltip title="Download History">
               <div
                 onClick={download?.onClick}
                 style={{
@@ -622,18 +606,19 @@ export const CustomHeader: React.FC<CustomHeaderProps> = ({
                   alignItems: 'center',
                   justifyContent: 'center',
                   background: hovered ? '#EBF6FD' : 'transparent',
+                  borderRadius: 4,
                 }}
               >
                 <CustomSvg
                   svg={Z_SVGS.DownloadHistoryIcon}
-                  colors={{ fill: hovered ? '#32A7E8' : '#000' }}
+                  colors={{ fill: hovered ? '#32A7E8' : '#262626' }}
                   height={24}
                   width={24}
                 />
               </div>
-            )}
-          </Hoverable>
-        </Tooltip>
+            </Tooltip>
+          )}
+        </Hoverable>
       ),
     },
     {

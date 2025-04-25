@@ -28,7 +28,8 @@ export const principalProductConfig: Record<
   packSize: { name: 'Pack Size', alignment: 'center' },
   status: { name: 'Status', alignment: 'center' },
   action: {
-    name: '',
+    name: 'Actions',
+    alignment: 'center',
     field: 'component',
   },
 };

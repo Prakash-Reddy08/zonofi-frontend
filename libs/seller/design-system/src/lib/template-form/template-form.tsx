@@ -305,7 +305,7 @@ export const TemplateForm: React.FC<TemplateFormProps> = ({
       },
     }));
 
-    const existingButtonsIndex = components.findIndex(
+    const existingButtonsIndex = components?.findIndex(
       (c) => c.type === ComponentTypeEnum.BUTTONS
     );
 
@@ -562,7 +562,7 @@ export const TemplateForm: React.FC<TemplateFormProps> = ({
   };
 
   useEffect(() => {
-    const buttonsComponent = components.find(
+    const buttonsComponent = components?.find(
       (c) => c.type === ComponentTypeEnum.BUTTONS
     ) as ButtonsComponent;
 
@@ -638,23 +638,23 @@ export const TemplateForm: React.FC<TemplateFormProps> = ({
   };
 
   const foundComponentButtons = useMemo(() => {
-    return components.find((c) => c.type === ComponentTypeEnum.BUTTONS);
+    return components?.find((c) => c.type === ComponentTypeEnum.BUTTONS);
   }, [components]) as ButtonsComponent;
 
   const foundComponentBody = useMemo(() => {
-    return components.find(
+    return components?.find(
       (c) => c.type === ComponentTypeEnum.BODY
     ) as BodyComponent;
   }, [components]);
 
   const foundComponentHeader = useMemo(() => {
-    return components.find(
+    return components?.find(
       (c) => c.type === ComponentTypeEnum.HEADER
     ) as HeaderComponent;
   }, [components]);
 
   const foundComponentFooter = useMemo(() => {
-    return components.find((c) => c.type === ComponentTypeEnum.FOOTER);
+    return components?.find((c) => c.type === ComponentTypeEnum.FOOTER);
   }, [components]) as FooterComponent;
 
   // 4. Cleanup Blob URLs when component unmounts
@@ -1081,7 +1081,7 @@ export const TemplateForm: React.FC<TemplateFormProps> = ({
 
           {/* Header Component */}
           <HeaderComponentWithMarkdown
-            componentIndex={components.findIndex(
+            componentIndex={components?.findIndex(
               (c) => c.type === ComponentTypeEnum.HEADER
             )}
             isComponentDisabled={isComponentDisabled}
@@ -1108,7 +1108,7 @@ export const TemplateForm: React.FC<TemplateFormProps> = ({
 
           {/* Body Component */}
           <BodyComponentWithMarkdown
-            componentIndex={components.findIndex(
+            componentIndex={components?.findIndex(
               (c) => c.type === ComponentTypeEnum.BODY
             )}
             isComponentDisabled={isComponentDisabled}
@@ -1126,7 +1126,7 @@ export const TemplateForm: React.FC<TemplateFormProps> = ({
 
           {/* Footer Component */}
           <FooterComponentWithMarkdown
-            componentIndex={components.findIndex(
+            componentIndex={components?.findIndex(
               (c) => c.type === ComponentTypeEnum.FOOTER
             )}
             isComponentDisabled={isComponentDisabled}
@@ -1139,7 +1139,7 @@ export const TemplateForm: React.FC<TemplateFormProps> = ({
 
           {/* Buttons Component */}
           <ButtonsComponentWithMarkdown
-            componentIndex={components.findIndex(
+            componentIndex={components?.findIndex(
               (c) => c.type === ComponentTypeEnum.BUTTONS
             )}
             isComponentDisabled={isComponentDisabled}

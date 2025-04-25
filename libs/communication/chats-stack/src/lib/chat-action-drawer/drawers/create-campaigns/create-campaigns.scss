@@ -643,6 +643,13 @@ main.create-campaign-container {
   color: var(--primary-cyan-prim-p-c6);
 }
 
+.input_label_text_focused {
+  color: #0049B5;
+  background-color: #E6F0FF;
+  padding-top: 4;
+  padding-bottom: 4;
+}
+
 .input_text__asterisk {
   color: var(--secondary-red-p-r6);
 }

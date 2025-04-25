@@ -37,7 +37,7 @@ interface SearchSelectCustomeersDrawerProps {
     fontColor: string;
   };
   onChange: (key: string, val: any) => void;
-  customersIds?: string[];
+  customersIds: string[];
   searchAddCustomers: () => void;
   isMappingLoading: boolean;
 }
@@ -217,7 +217,7 @@ export const SearchSelectCustomersDrawer: React.FC<
           style={{ margin: '12px 16px', height: '90%', backgroundColor: '#FFF' }}
         >
           {customersListResponse?.isLoading ? (
-            <div style={{ flex: 1, display: 'flex' }}>
+            <div style={{ flex: 1, display: 'flex', minHeight: '100%' }}>
               <TableSkeleton columnCount={3} />
             </div>
           ) : customersListResponse?.data?.customers?.length === 0 ? (
@@ -240,6 +240,9 @@ export const SearchSelectCustomersDrawer: React.FC<
       </div>
       <CustomerSearchFooter
         selectedIds={customersIds ?? []}
+        setSelectedIds={(ids) => {
+          onChange('draftCustomerIds', ids)
+        }}
         searchAddCustomers={searchAddCustomers}
         isMappingLoading={isMappingLoading}
         assignedCustomerIds={assignedCustomerIds ?? []}

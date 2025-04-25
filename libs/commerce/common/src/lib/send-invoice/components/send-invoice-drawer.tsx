@@ -4,26 +4,35 @@ import './send-invoice-drawer.scss';
 import { SendInvoiceDrawerHeader } from './send-invoice-drawer-header';
 import { SendInvoiceDrawerBody } from './send-invoice-drawer-body';
 import { SendInvoiceDrawerFooter } from './send-invoice-drawer-footer';
-import { useSendInvoiceDrawer } from '../hooks/use-send-invoice-drawer';
+import {
+  ToastType,
+  useSendInvoiceDrawer,
+} from '../hooks/use-send-invoice-drawer';
+import { Toast } from '@zonofi/shared';
 
 interface SendInvoiceDrawerProps {
   drawerOpen: boolean;
   onClose: () => void;
   selectedInvoiceId: string;
+  setToast: (val: { toastMessage: string; displayToast: boolean }) => void;
 }
 
 export const SendInvoiceDrawer: React.FC<SendInvoiceDrawerProps> = ({
   drawerOpen,
   onClose,
   selectedInvoiceId,
+  setToast,
 }) => {
-  const { openDrawer, invoice, sendInvoiceClick } = useSendInvoiceDrawer({
-    invoiceId: selectedInvoiceId,
-    drawerOpen: drawerOpen,
-  });
+  const { invoice, sendInvoiceClick, fetchDownload, toastMsg, setToastMsg } =
+    useSendInvoiceDrawer({
+      invoiceId: selectedInvoiceId,
+      drawerOpen: drawerOpen,
+      onClose: onClose,
+      setToast,
+    });
   return (
     <Drawer
-      open={drawerOpen && openDrawer}
+      open={drawerOpen}
       onClose={onClose}
       anchor="right"
       PaperProps={{
@@ -35,13 +44,30 @@ export const SendInvoiceDrawer: React.FC<SendInvoiceDrawerProps> = ({
       }}
     >
       <div className="send-invoice-drawer primary-font-regular">
-        <SendInvoiceDrawerHeader invoice={invoice} />
+        <SendInvoiceDrawerHeader
+          invoice={invoice}
+          onClose={onClose}
+          fetchDownload={fetchDownload}
+        />
         <SendInvoiceDrawerBody data={[]} invoice={invoice} />
         <SendInvoiceDrawerFooter
           sendInvoiceClick={sendInvoiceClick}
           onClose={onClose}
         />
       </div>
+      <Toast
+        title={toastMsg.title}
+        open={toastMsg.toast}
+        description={toastMsg.msg}
+        setToast={() => {
+          setToastMsg({
+            toast: false,
+            msg: '',
+            title: '',
+            toastType: ToastType.SUCCESS,
+          });
+        }}
+      />
     </Drawer>
   );
 };

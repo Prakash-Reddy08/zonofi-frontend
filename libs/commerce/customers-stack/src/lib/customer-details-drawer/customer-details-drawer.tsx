@@ -23,6 +23,7 @@ import CustomerCfaList from './customer-cfa-list';
 import CustomerDetails from '../customer-details/customer-details';
 import Icon from 'react-native-easy-icon';
 import { AvatarSizeVariants, ZoAvatar } from '@zonofi/zo-components';
+import './customer-details-drawer.scss';
 
 export interface CustomerDetailsDrawer {
   open: boolean;
@@ -386,11 +387,13 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
               >
                 {onClickEdit ? (
                   <img
-                    src={SHARED_SVGS.EditPencilIcon}
+                    src={SHARED_SVGS.EditPencilBlack}
+                    alt="edit-icon"
                     className="customer-details-drawer-edit-icon"
                     style={{
-                      height: 24,
+                      height: 20,
                       cursor: 'pointer',
+                      padding: 8,
                     }}
                     onClick={() => {
                       setOpenDrawer(false);
@@ -404,15 +407,13 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
                 <div className="customer-details-drawer-close-icon">
                   <img
                     src={SHARED_SVGS.CloseIconNew}
+                    alt="close-icon"
                     onMouseLeave={handlePressOut}
                     onClick={() => {
                       closeDrawer();
                       setOpenDrawer(false);
                     }}
-                    style={{
-                      cursor: 'pointer',
-                      height: '22px',
-                    }}
+                    className="close-button"
                   />
                 </div>
               </div>

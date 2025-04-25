@@ -27,6 +27,7 @@ import { useGetCategoriesMutation } from '@zonofi/seller-rtk-store';
 import { SHARED_SVGS, globalStyles } from '@zonofi/shared';
 import CircularProgress from '@mui/material/CircularProgress';
 import { ProductCategoryMap } from '../../../product-category-map/product-category-map';
+import { SVGS } from '@zonofi/commerce-design-system';
 
 interface ProductFormProps {
   formData: CompleteProductFormData;
@@ -279,7 +280,7 @@ export const ProductForm: React.FC<ProductFormProps> = ({
                   type: 'number',
                 }}
                 required={true}
-                startAdornment={<span style={{ fontSize: '16px' }}>₹</span>}
+                startAdornment={<SVGS.RupeeComp width={20} height={20} />}
                 onFocus={() => setIsFocused(true)}
                 onBlur={() => setIsFocused(false)}
                 name="price"
@@ -295,7 +296,7 @@ export const ProductForm: React.FC<ProductFormProps> = ({
                   type: 'number',
                 }}
                 required={false}
-                startAdornment={<span style={{ fontSize: '16px' }}>₹</span>}
+                startAdornment={<SVGS.RupeeComp width={20} height={20} />}
                 onFocus={() => setIsFocused(true)}
                 onBlur={() => setIsFocused(false)}
                 name="ptr"
@@ -469,8 +470,8 @@ export const ProductForm: React.FC<ProductFormProps> = ({
               isLoading
                 ? 'Adding...'
                 : isEdit
-                  ? 'Update Product'
-                  : 'Add Product'
+                ? 'Update Product'
+                : 'Add Product'
             }
             variant="primary"
             size="medium"

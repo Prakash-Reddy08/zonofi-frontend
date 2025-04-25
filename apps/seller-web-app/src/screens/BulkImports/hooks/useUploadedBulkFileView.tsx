@@ -789,7 +789,7 @@ export const useUploadedBulkFileView = () => {
           </View>
         ) : (
           '-'
-          ),
+        ),
         categoryCode: item?.categoryCode,
       };
     });
@@ -925,7 +925,13 @@ export const useUploadedBulkFileView = () => {
         netOrderValue: item?.totalOrderValue
           ? getFormattedAmount(item?.totalOrderValue / 100)
           : '-',
-        tags: item?.tag ? (item?.tag === 'AM' ? 'Morning' : 'Evening') : '-',
+        tags: item?.tag
+          ? item?.tag === 'AM' || item?.tag?.toLocaleLowerCase() === 'morning'
+            ? 'Morning'
+            : item?.tag === 'PM' || item?.tag?.toLocaleLowerCase() === 'evening'
+            ? 'Evening'
+            : item?.tag
+          : '-',
       };
     });
   };

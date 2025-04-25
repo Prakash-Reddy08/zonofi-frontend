@@ -1,8 +1,9 @@
 .screen-stepper {
   display: flex;
-  justify-content: space-between;
+  justify-content: center;
+  gap: 15px;
   align-items: center;
-  min-width: 72%
+  min-width: 72%;
 }
 
 .screen-stepper-step-circle {
@@ -19,7 +20,7 @@
 }
 
 .screen-stepper-step-circle-inactive {
-  background-color: #8C8C8C;
+  background-color: #8c8c8c;
 }
 
 .screen-stepper-step-circle-active {
@@ -27,7 +28,7 @@
 }
 
 .screen-stepper-step-circle-completed {
-  background-color: #2ABB7F;
+  background-color: #2abb7f;
 }
 
 .screen-stepper-step-text {
@@ -36,7 +37,7 @@
 }
 
 .screen-stepper-step-text-inactive {
-  color: #8C8C8C;
+  color: #8c8c8c;
 }
 
 .screen-stepper-step-text-active {
@@ -44,7 +45,7 @@
 }
 
 .screen-stepper-step-text-completed {
-  color: #2ABB7F;
+  color: #2abb7f;
 }
 
 .screen-stepper-step-divider-active,
@@ -65,7 +66,7 @@
 }
 
 .screen-stepper-step-divider-completed {
-  background-color: #2ABB7F;
+  background-color: #2abb7f;
 }
 
 /* Responsive tweaks */
