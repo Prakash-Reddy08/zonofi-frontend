@@ -203,17 +203,31 @@ export const useGetThreads = () => {
       type: ChannelCustomType,
       filters: FiltersPayload
     ): Promise<ChannelDetails[]> => {
-      const response = await fetchThreadsData({
-        channelType: ThreadTabTypeMap[type] || 'C',
-        filters,
-        nextPageToken: undefined,
-      });
-      if (!response?.data.length) return [];
-      return response.data.map(
-        (item) => processThreadData(item) as ChannelDetails
-      );
+      let nextPageToken: string | undefined = undefined;
+      let hasNextPage: boolean = true;
+      const channelData: ChannelDetails[] = [];
+      while (hasNextPage) {
+        const response = await fetchThreadsData({
+          channelType: ThreadTabTypeMap[type] || 'C',
+          filters,
+          nextPageToken,
+        });
+        if (!response || !response?.data.length) {
+          hasNextPage = false;
+          break;
+        }
+        response.data.forEach((item) => {
+          const data = processThreadData(item);
+          if (data) {
+            processChannelItem(data);
+            channelData.push(data as ChannelDetails);
+          }
+        });
+        nextPageToken = response.nextPage;
+      }
+      return channelData;
     },
-    [fetchThreadsData, processThreadData]
+    [fetchThreadsData, processChannelItem, processThreadData]
   );
 
   const fetchRemainingThreads = useCallback(
