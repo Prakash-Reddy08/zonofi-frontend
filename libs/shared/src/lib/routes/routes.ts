@@ -198,6 +198,10 @@ export const ALL_ROUTES: any = {
     path: '/admin/erp-order-upload/details',
     permissions: ['order_read'],
   },
+  ERP_PRODUCT_UPLOAD_BATCH_DETAILS: {
+    path: '/admin/erp-product-upload/details',
+    permissions: [],
+  },
   FIRM_DETAILS: {
     path: '/admin/myAccount/firmDetails',
     permissions: ['workspace_read'],
