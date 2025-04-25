@@ -267,9 +267,11 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
       getCampaignDetails();
       setCurrentStep(steps[1]);
     } else if (actionType === CampaignActionType.CUSTOMER_EDIT) {
+      getCampaignDetails();
       setCurrentStep(steps[3]);
       getCustomerList();
     } else if (actionType === CampaignActionType.PRODUCT_EDIT) {
+      getCampaignDetails();
       setCurrentStep(steps[2]);
       getProductList();
     }

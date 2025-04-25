@@ -7,6 +7,7 @@ import {
 import {
   AllInclusiveTable,
   colors,
+  CustomSvg,
   SHARED_SVGS,
   TableSkeleton,
   Tag,
@@ -66,6 +67,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
     isMappingLoading,
     searchAddProducts,
     parsedColumns,
+    removeProduct
   } = useProductsList({
     campaignData,
     onChange,
@@ -91,6 +93,23 @@ export const ProductsList: React.FC<ProductsListProps> = ({
         scheme: item?.productVariants?.[0]?.promotions?.[0]?.promotion ?? '-',
         price: getFormattedAmount(Number(item.productVariants[0]?.price) / 100),
         packSize: item.productVariants[0]?.packSize ?? '1',
+        action: (
+          <div
+            style={{ cursor: 'pointer' }}
+            onClick={() => {
+              removeProduct([item.productVariants[0]?.id]);
+            }}
+          >
+            <CustomSvg
+              svg={SHARED_SVGS?.DeleteIconComponent}
+              colors={{
+                fill: '#DD360C',
+              }}
+              height={20}
+              width={20}
+            />
+          </div>
+        ),
       }));
     }
 
