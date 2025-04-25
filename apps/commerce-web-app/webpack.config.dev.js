@@ -5,6 +5,11 @@ const webpack = require('webpack');
 
 const moduleFederationConfig = require('./module-federation.config');
 
+
+const BundleAnalyzerPlugin =
+  require('webpack-bundle-analyzer').BundleAnalyzerPlugin;
+
+
 module.exports = composePlugins(
   withNx(),
   withReact(),
@@ -39,6 +44,8 @@ module.exports = composePlugins(
       })
     );
 
+  
+
     config.resolve.extensions.unshift('.web.js');
     config.resolve.extensions.unshift('.ts');
     config.resolve.extensions.unshift('.tsx');
@@ -46,6 +53,15 @@ module.exports = composePlugins(
     config.experiments = { outputModule: true };
     config.externalsType = 'import';
     config.output.environment = { module: true, dynamicImport: true };
+
+    config.plugins.push(
+      new BundleAnalyzerPlugin({
+        analyzerMode: 'static', // Generates a static HTML file for the report
+        reportFilename: 'report.html', // Name of the report file
+        openAnalyzer: true, // Don't open the report automatically in the browser
+        // ... other options
+      })
+    );
     config.module.rules.push(
       {
         test: /\.(ttf|otf)$/i,
