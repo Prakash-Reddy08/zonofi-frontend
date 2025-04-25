@@ -9,10 +9,10 @@ import {
 import { useCallback, useEffect, useMemo, useState } from 'react';
 
 export const useSignUpNow = ({
-  setIsOtpVerified,
+  checkingExistingUser,
   onUpdateValue,
 }: {
-  setIsOtpVerified: any;
+  checkingExistingUser: () => void;
   onUpdateValue: (key: string, value: string) => void;
 }) => {
   const otpFromStore = useAppSelector(getOtp);
@@ -104,7 +104,7 @@ export const useSignUpNow = ({
     if (verifyOtpAPIResponse?.isSuccess) {
       console.log(verifyOtpAPIResponse?.data);
       onUpdateValue('phoneNumber', loginVal || '');
-      setIsOtpVerified(true);
+      checkingExistingUser();
     }
   }, [verifyOtpAPIResponse]);
 
