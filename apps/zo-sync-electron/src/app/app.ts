@@ -993,6 +993,23 @@ export default class App {
 
     ipcMain.handle('getLocalInvoiceFiles', async (event, { folderPath }) => {
       console.log('folderPath: ', folderPath);
+      const savedPreferences = loadPreferences();
+      const companyGuid = savedPreferences?.settings?.companyGuid;
+      if (!fs.existsSync(folderPath)) {
+        return {
+          success: false,
+          message: `No invoice files to sync`,
+          files: null,
+        };
+      }
+      if (!companyGuid || !folderPath.includes(companyGuid)) {
+        return {
+          success: false,
+          message: 'No invoice files to sync',
+          files: null,
+        };
+      }
+
       try {
         const allFiles = readdirSync(folderPath);
         const validFiles = [];

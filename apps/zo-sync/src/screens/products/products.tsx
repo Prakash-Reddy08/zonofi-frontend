@@ -328,8 +328,16 @@ export const Products = () => {
             <ul>
               <li>
                 <a>
-                  <span className="connecticon">connect icon</span>Tally
-                  Connected
+                  <span
+                    className={
+                      config?.isTallyConnected ? 'connecticon' : 'offconnection'
+                    }
+                  ></span>
+                  <span>
+                    {config?.isTallyConnected
+                      ? 'Tally Connected'
+                      : 'Tally Disconnected'}
+                  </span>
                 </a>
                 <span className="pipeline">|</span>
               </li>

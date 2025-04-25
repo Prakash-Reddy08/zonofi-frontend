@@ -13,7 +13,7 @@ import {
   PresignedUrlResponse,
 } from '@zonofi/sync-store';
 
-const CHUNK_SIZE = 5;
+const CHUNK_SIZE = 10;
 const DEFAULT_FILE_TYPE = 'application/pdf';
 
 const base64ToPdfUri = (base64: string): string =>
@@ -114,6 +114,12 @@ export const useUploadFiles = () => {
       const response = await window.electron.getLocalInvoiceFiles({
         folderPath,
       });
+
+      if (!response?.success) {
+        toast.warn(response?.message || 'Sync failed! Please try again.');
+        return;
+      }
+
       const files: LocalFile[] = response?.files ?? [];
 
       if (!files.length) {

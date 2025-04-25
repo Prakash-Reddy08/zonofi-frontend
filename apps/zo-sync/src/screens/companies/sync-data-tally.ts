@@ -109,9 +109,7 @@ export const useSyncData = () => {
       if (pref?.settings?.isInvoicedDocuments) {
         await fetchAndUploadLocalFiles('INVOICE_INBOUND');
       } else {
-        toast.warning('Please select invoice document from settings!', {
-          position: 'top-right',
-        });
+        console.log('invoice document not selected');
       }
       const { combinedXmlDataProductsCustomers, validDataMap } =
         await TallyAPIProductsCustomers({
@@ -489,6 +487,7 @@ export const useSyncData = () => {
       settings: {
         ...pref?.settings,
         companyGuid: activeCompanyGUID,
+        companyName: checkCompanyName,
       },
       TEMP_PRODUCT_ALTERID: {
         ...pref?.TEMP_PRODUCT_ALTERID,
