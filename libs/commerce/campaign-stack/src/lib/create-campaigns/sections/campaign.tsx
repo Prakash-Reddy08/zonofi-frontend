@@ -8,6 +8,7 @@ import { fileData } from '../hooks/useCreateCampaign';
 import { CampaignPreview } from '../views/campaign-preview';
 import { CampaignActionType, CampaignCustomer } from '@zonofi/seller-rtk-store';
 import { TemplatePreview } from '@zonofi/shared';
+import _ from 'lodash';
 
 interface CampaignProps {
   currentStep: string;
@@ -60,26 +61,23 @@ export const Campaign: React.FC<CampaignProps> = ({
   addCustomerSuccess,
   setOpenProductsDrawer,
   openProductsDrawer,
-  addProductSuccess
+  addProductSuccess,
 }) => {
   return (
     <div className="create-campaign-campaign-page">
       <div className="create-campaign-title">
-        {
-          currentStep === 'Details'
-            ? 'Campaign Details'
-            : currentStep === 'Products'
-            ? 'Select Products'
-            : currentStep === 'Customers' && 'Select Customers'
-          // // : currentStep === 'Preview'
-          // // ? _.isEmpty(campaignData.startDate)
-          // //   ? 'Publish Now'
-          // //   : 'Save & Schedule'
-          // : 'Publish Now'}
-        }
+        {currentStep === 'Details'
+          ? 'Campaign Details'
+          : currentStep === 'Products'
+          ? 'Select Products'
+          : currentStep === 'Customers'
+          ? 'Select Customers'
+          : currentStep === 'Preview'
+          ? 'Preview and publish campaign'
+          : ''}
       </div>
       {(currentStep === 'Details' || currentStep === 'Preview') && (
-        <div style={{ display: 'flex', height: '100%', width: '100%' }}>
+        <div style={{ display: 'flex', height: '82vh', width: '100%' }}>
           {currentStep === 'Details' && (
             <CampaignForm
               campaignData={campaignData}

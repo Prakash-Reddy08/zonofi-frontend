@@ -331,10 +331,10 @@ export const useProductsList = (props: ProductListHookProps) => {
     if (campaignProductsResponse?.data && campaignProductsResponse?.isSuccess) {
       const productsData = campaignProductsResponse?.data?.data?.products;
       setOpenProductsDrawer(false);
-      // onChange(
-      //   'productsIds',
-      //   productsData?.map((x) => x?.productVariants?.[0]?.productVariantId)
-      // );
+      onChange(
+        'productsIds',
+        productsData?.map((x) => x?.productVariants?.[0]?.productVariantId)
+      );
       onChange('totalProducts', campaignProductsResponse?.data?.data?.total);
     }
   }, [campaignProductsResponse]);
