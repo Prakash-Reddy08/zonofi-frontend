@@ -10,10 +10,6 @@ const moduleFederationConfig = require('./module-federation.config');
 // const SpeedMeasurePlugin = require("speed-measure-webpack-plugin");
 // const smp = new SpeedMeasurePlugin();
 
-const BundleAnalyzerPlugin =
-  require('webpack-bundle-analyzer').BundleAnalyzerPlugin;
-
-
 module.exports = composePlugins(
   withNx(),
   withReact(),
@@ -59,14 +55,7 @@ module.exports = composePlugins(
     //     exclude: /node_modules/,
     //   })
     // );
-    config.plugins.push(
-      new BundleAnalyzerPlugin({
-        analyzerMode: 'static', // Generates a static HTML file for the report
-        reportFilename: 'report.html', // Name of the report file
-        openAnalyzer: true, // Don't open the report automatically in the browser
-        // ... other options
-      })
-    );
+
     config.module.rules.push(
       {
         test: /\.(ttf|otf)$/i,
@@ -175,29 +164,6 @@ module.exports = composePlugins(
     );
 
     config.resolve.mainFields = ['browser', 'module', 'main'];
-    config.optimization = {
-      ...config.optimization,
-      splitChunks: {
-        chunks: 'all',
-        cacheGroups: {
-          vendor: {
-            test: /[\\/]node_modules[\\/]/,
-            name: 'vendors',
-            chunks: 'all',
-          },
-          shared: {
-            test: /[\\/]libs[\\/]/,
-            name: 'shared',
-            minSize: 0,
-            chunks: 'all',
-            priority: 10,
-          },
-        },
-      },
-      runtimeChunk: {
-        name: 'runtime',
-      },
-    };
 
     return config;
   }

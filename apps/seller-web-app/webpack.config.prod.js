@@ -9,11 +9,11 @@ const TerserPlugin = require('terser-webpack-plugin');
 const LodashModuleReplacementPlugin = require('lodash-webpack-plugin');
 const WebpackObfuscator = require('webpack-obfuscator');
 
-const BundleAnalyzerPlugin =
-  require('webpack-bundle-analyzer').BundleAnalyzerPlugin;
+// const BundleAnalyzerPlugin =
+//   require('webpack-bundle-analyzer').BundleAnalyzerPlugin;
 
-const SpeedMeasurePlugin = require("speed-measure-webpack-plugin");
-const smp = new SpeedMeasurePlugin();
+// const SpeedMeasurePlugin = require("speed-measure-webpack-plugin");
+// const smp = new SpeedMeasurePlugin();
 
 module.exports = composePlugins(
   withNx(),
@@ -76,14 +76,14 @@ module.exports = composePlugins(
     //   })
     // );
 
-    config.plugins.push(
-      new BundleAnalyzerPlugin({
-        analyzerMode: 'static', // Generates a static HTML file for the report
-        reportFilename: 'report.html', // Name of the report file
-        openAnalyzer: true, // Don't open the report automatically in the browser
-        // ... other options
-      })
-    );
+    // config.plugins.push(
+    //   new BundleAnalyzerPlugin({
+    //     analyzerMode: 'static', // Generates a static HTML file for the report
+    //     reportFilename: 'report.html', // Name of the report file
+    //     openAnalyzer: true, // Don't open the report automatically in the browser
+    //     // ... other options
+    //   })
+    // );
 
     config.optimization.minimize = true;
 
