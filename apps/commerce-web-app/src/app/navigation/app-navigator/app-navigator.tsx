@@ -46,6 +46,7 @@ import {
   PaymentReportScreen,
   CampaignScreen,
   CampaignDetailScreen,
+  ProductsUploadHistory,
 } from '../../screens';
 import {
   CFA_COMMERCE_APP_ROUTES,
@@ -262,6 +263,13 @@ export const AppNavigator = () => {
           ),
         }))
       )}
+
+      {useRoutes(
+        [PRINCIPAL_COMMERCE_APP_ROUTES.PRODUCTS_UPLOAD_HISTORY].map((path) => ({
+          path,
+          element: permissionWrapper([], ProductsUploadHistory),
+        }))
+      )}
       {useRoutes(
         [
           CFA_COMMERCE_APP_ROUTES.SCHEMES_LIST,
@@ -399,21 +407,15 @@ export const AppNavigator = () => {
         }))
       )}
       {useRoutes(
-        [CFA_COMMERCE_APP_ROUTES.DIVISIONS_LIST].map((path) => ({
+        [ALL_ROUTES.DIVISIONS_LIST].map(({ path, permissions }) => ({
           path,
-          element: permissionWrapper(
-            PERMISSIONS_LIST.DIVISIONS_LIST.permissions,
-            DivisionScreen
-          ),
+          element: permissionWrapper(permissions, DivisionScreen),
         }))
       )}
       {useRoutes(
-        [CFA_COMMERCE_APP_ROUTES.CFA_LIST].map((path) => ({
-          path,
-          element: permissionWrapper(
-            PERMISSIONS_LIST.CFA_LIST.permissions,
-            CfaScreen
-          ),
+        [ALL_ROUTES.CFA_LIST].map(({path,permissions}) => ({
+          path: path,
+          element: permissionWrapper(permissions, CfaScreen),
         }))
       )}
       {useRoutes(
@@ -525,7 +527,7 @@ export const AppNavigator = () => {
         }))
       )}
       {useRoutes(
-        [CFA_COMMERCE_APP_ROUTES.DIVISIONS_BULK_FILE_UPLOAD].map((path) => ({
+        [ALL_ROUTES.DIVISIONS_BULK_FILE_UPLOAD.path].map((path) => ({
           path,
           element: permissionWrapper([], BulkUploadScreen),
         }))
@@ -551,7 +553,7 @@ export const AppNavigator = () => {
         }))
       )}
       {useRoutes(
-        [CFA_COMMERCE_APP_ROUTES.CFA_BULK_FILE_UPLOAD].map((path) => ({
+        [ALL_ROUTES.CFA_BULK_FILE_UPLOAD.path].map((path) => ({
           path,
           element: permissionWrapper([], BulkUploadScreen),
         }))

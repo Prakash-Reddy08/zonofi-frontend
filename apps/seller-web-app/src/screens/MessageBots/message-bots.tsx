@@ -18,6 +18,7 @@ export const MessageBots: React.FC = () => {
     endRecord,
     listBotsAPIResponse,
     onCreateNewBot,
+    deleteMessageBot,
   } = useMessageBots();
 
   const createNewBotButton = () => {
@@ -81,6 +82,7 @@ export const MessageBots: React.FC = () => {
           listBotsAPIResponse?.isLoading || listBotsAPIResponse?.isFetching
         }
         data={listBotsAPIResponse?.data}
+        deleteMessageBot={deleteMessageBot}
       />
     </div>
   );

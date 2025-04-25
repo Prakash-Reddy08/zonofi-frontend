@@ -18,6 +18,7 @@
     margin-right: 10px;
     &-product {
       display: flex;
+      height: 82vh;
     }
   }
   &-title {
@@ -220,7 +221,6 @@
   margin-right: 20px;
   border-radius: 8px;
   width: 100%;
-  height: 700px;
   min-width: 68%;
   
   &-categories {
@@ -532,6 +532,13 @@
 }
 .input_text__focused {
   color: var(--primary-cyan-prim-p-c6);
+}
+
+.input_label_text_focused {
+  color: #0049B5;
+  background-color: #E6F0FF;
+  padding-top: 4;
+  padding-bottom: 4;
 }
 
 .input_text__asterisk {

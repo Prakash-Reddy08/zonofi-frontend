@@ -99,17 +99,17 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
           focused={focus}
           text="Details"
           icon={<></>}
-        // icon={
-        //   focus ? (
-        //     isPharmConnect ? (
-        //       <img src={SVGS.DetailsGreen} />
-        //     ) : (
-        //       <img src={SVGS.DetailsBlue} />
-        //     )
-        //   ) : (
-        //     <img src={SVGS.Details} />
-        //   )
-        // }
+          // icon={
+          //   focus ? (
+          //     isPharmConnect ? (
+          //       <img src={SVGS.DetailsGreen} />
+          //     ) : (
+          //       <img src={SVGS.DetailsBlue} />
+          //     )
+          //   ) : (
+          //     <img src={SVGS.Details} />
+          //   )
+          // }
         />
       ),
       tabView: (
@@ -120,7 +120,7 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
           setOpenDrawer={setOpenDrawer}
           setTab={setTab}
           closeDrawer={closeDrawer}
-        // enableIcon={enableIcon}
+          // enableIcon={enableIcon}
         />
         /* <TabNavigator TabList={enableIcon ? tabs : tabs.slice(0, 2)} /> */
       ),
@@ -131,17 +131,17 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
           focused={focus}
           text={`CFA/Divisions (${customerDetails?.cfaDetails?.length})`}
           icon={<></>}
-        // icon={
-        //   focus ? (
-        //     isPharmConnect ? (
-        //       <img src={SVGS.CFAGreen} />
-        //     ) : (
-        //       <img src={SVGS.CFAblue} />
-        //     )
-        //   ) : (
-        //     <img src={SVGS.CFA} />
-        //   )
-        // }
+          // icon={
+          //   focus ? (
+          //     isPharmConnect ? (
+          //       <img src={SVGS.CFAGreen} />
+          //     ) : (
+          //       <img src={SVGS.CFAblue} />
+          //     )
+          //   ) : (
+          //     <img src={SVGS.CFA} />
+          //   )
+          // }
         />
       ),
       tabView: (
@@ -388,6 +388,7 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
                 {onClickEdit ? (
                   <img
                     src={SHARED_SVGS.EditPencilBlack}
+                    alt="edit-icon"
                     className="customer-details-drawer-edit-icon"
                     style={{
                       height: 20,
@@ -406,6 +407,7 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
                 <div className="customer-details-drawer-close-icon">
                   <img
                     src={SHARED_SVGS.CloseIconNew}
+                    alt="close-icon"
                     onMouseLeave={handlePressOut}
                     onClick={() => {
                       closeDrawer();

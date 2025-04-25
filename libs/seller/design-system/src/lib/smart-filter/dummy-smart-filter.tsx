@@ -69,7 +69,6 @@ import { DummySmartFilterAccordian } from '../smart-filter-accordian/dummy-smart
 import { DummySmartFilterCheckListItem } from '../smart-filter-check-list-item/dummy-smart-filter-check-list';
 import { DummyRecursiveTreeList } from './DummyRecursiveTreeList';
 
-
 interface SmartFilterProps {
   listInputItemOptions?: ListInputItemOptions[];
   stringInputItemOptions?: StringInputItemOptions[];
@@ -1016,6 +1015,7 @@ export const DummySmartFilter: React.FC<SmartFilterProps> = ({
                     );
                   }
                 }}
+                placeholder={`Enter ${key}`}
                 style={[
                   styles.lightText,
                   {
@@ -1144,7 +1144,6 @@ export const DummySmartFilter: React.FC<SmartFilterProps> = ({
                       }}
                     >
                       <img src={SHARED_SVGS?.searchIcon} alt="searchIcon" />
-
                     </InputAdornment>
                   }
                   endAdornment={
@@ -1254,7 +1253,7 @@ export const DummySmartFilter: React.FC<SmartFilterProps> = ({
                 height={24}
                 width={24}
                 colors={{
-                  fill: highlight ? theme.filter.highlight : "#000000",
+                  fill: highlight ? theme.filter.highlight : '#262626',
                 }}
               />
             )}
@@ -1287,7 +1286,7 @@ export const DummySmartFilter: React.FC<SmartFilterProps> = ({
             <span className="filter-header-name">Filters</span>
             <span className="filter-clear">
               <span
-                className='closeFilter'
+                className="closeFilter"
                 onClick={() => {
                   ref?.current?.close();
                   setOpen && setOpen(false);
@@ -1408,7 +1407,7 @@ const styles = StyleSheet.create({
   filterButton: {
     borderRadius: 4,
     borderWidth: 1,
-    padding: 2
+    padding: 2,
   },
   lightText: {
     fontSize: 12,

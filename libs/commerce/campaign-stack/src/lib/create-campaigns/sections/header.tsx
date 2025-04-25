@@ -2,7 +2,6 @@ import React from 'react';
 import {
   CustomSvg,
   globalStyles,
-  ScreenStepper,
   SHARED_SVGS,
   TexWithTruncate,
 } from '@zonofi/shared';
@@ -15,6 +14,7 @@ import { useFooter } from '../hooks/useFooter';
 import { ProductAddDrawer } from '@zonofi/commerce-products-stack';
 import { CustomerAddDrawer } from '@zonofi/commerce-customers-stack';
 import { fileData } from '../hooks/useCustomerUpload';
+import { ScreenStepper } from '../views/screen-stepper/screen-stepper';
 
 interface CampaignHeaderProps {
   steps?: string[];
@@ -257,9 +257,9 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
                       ? 'Next'
                       : currentStep === 'Preview'
                       ? _.isEmpty(campaignData.startDate)
-                        ? 'Publish Now'
+                        ? 'Publish Campaign'
                         : 'Save & Schedule'
-                      : 'Publish Now',
+                      : 'Publish Campaign',
                   onClick: () => {
                     if (currentStep === 'Details') {
                       onClickPublish(false);
@@ -275,7 +275,7 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
                       onButtonClick();
                     }
                   },
-                  styles: { padding: '0px 8px' },
+                  styles: { padding: '0px 16px' },
                   font: 'semibold',
                   borderRadius: '4px',
                   disabled: !getPrimaryButtonStatus(),

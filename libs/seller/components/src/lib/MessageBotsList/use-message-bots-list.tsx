@@ -12,7 +12,12 @@ import moment from 'moment';
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
 
-export const useMessageBotsList = () => {
+interface UseMessageBotsListProps {
+  deleteMessageBot: (id: string) => void;
+}
+export const useMessageBotsList = ({
+  deleteMessageBot,
+}: UseMessageBotsListProps) => {
   const navigate = useNavigate();
   const token = useAppSelector(getToken);
 
@@ -52,7 +57,7 @@ export const useMessageBotsList = () => {
   );
 
   const getStatusTag = (status: boolean) => {
-    if (status) {
+    if (!status) {
       return (
         <div className="message-bots-list-status-tag message-bots-list-status-tag-inactive">
           <span className="seller-font-size-small">Inactive</span>
@@ -119,6 +124,13 @@ export const useMessageBotsList = () => {
                 icon: SHARED_SVGS.SettingsBlack,
                 text: 'Settings',
                 onClick: () => onClickSettings(item?.id),
+              },
+              {
+                icon: SHARED_SVGS.DeleteIconRed,
+                text: 'Delete',
+                onClick: () => {
+                  deleteMessageBot(item?.id);
+                },
               },
             ]}
           />

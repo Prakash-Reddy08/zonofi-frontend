@@ -340,7 +340,7 @@ export const AssignSegmentsOrRoutesModal = forwardRef(
               },
             ]}
             isRightBtn={true}
-            rightBtnText={Strings.ASSIGN}
+            rightBtnText={Strings.SAVE}
             subHeaderText={`${selectedChannelIds.length} selected`}
             onSearchTextChange={onSearchTextChange}
             searchText={searchText}

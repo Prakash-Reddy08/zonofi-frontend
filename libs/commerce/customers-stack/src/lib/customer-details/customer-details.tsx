@@ -924,7 +924,6 @@ export const CustomerDetails: React.FC<CustomerDetailsProps> = ({
                                 <img src={SVGS.DeleteNewIcon} alt="Remove" />
                               </div>
 
-                              // Confirmation Popup (Visible only when activeIndex matches)
                               {activeIndex === index && (
                                 <div className="deletePopup">
                                   <h4>Delete Team Member</h4>
@@ -960,7 +959,6 @@ export const CustomerDetails: React.FC<CustomerDetailsProps> = ({
                           </li>
                         ))}
                     </ul>
-                    <div className="showMore_showLess">
                     <div className="showMore_showLess">
                       {teamMembers.length > 3 && (
                         <Button

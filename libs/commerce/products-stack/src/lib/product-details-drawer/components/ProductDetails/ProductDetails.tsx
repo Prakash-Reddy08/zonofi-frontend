@@ -161,7 +161,7 @@ const ProductDetails: React.FC<ProductDetailsProps> = ({
           <Tooltip title="Edit" arrow>
             <img
               src={SHARED_SVGS.EditPencilBlack}
-              alt=""
+              alt="edit-icon"
               className="product-details-header-right-edit-icon icon-button"
               onClick={() => {
                 setDrawerOpen && setDrawerOpen(false);
@@ -180,7 +180,7 @@ const ProductDetails: React.FC<ProductDetailsProps> = ({
               className="product-details-header-right-close-icon"
               onClick={onClose}
             >
-              <SHARED_SVGS.CloseGrey
+              <SHARED_SVGS.CloseIconNewComp
                 onClick={onClose}
                 className="product-details-header-close-icon icon-button"
               />
@@ -197,7 +197,10 @@ const ProductDetails: React.FC<ProductDetailsProps> = ({
           }
         />
 
-        <div className="tab-content" style={{background: activeTab === 'details' ? '#ECF0F5' : '#fff'}}>
+        <div
+          className="tab-content"
+          style={{ background: activeTab === 'details' ? '#ECF0F5' : '#fff' }}
+        >
           {activeTab === 'details' && (
             <DetailsTab
               product={transformedProduct}

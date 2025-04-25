@@ -36,7 +36,7 @@ export const CreateCampaignEmptyProducts: React.FC<
         }}
       >
         <GetString
-          text={'Select Products'}
+          text={'Choose Products for campaign'}
           fontSize="16px"
           fontStyle="semibold"
         />
