@@ -18,6 +18,7 @@
     margin-right: 10px;
     &-product {
       display: flex;
+      height: 82vh;
     }
   }
   &-title {
@@ -88,7 +89,7 @@
     flex-direction: column;
     gap: 8px;
     flex: 0.5;
-    height: 80vh;
+    height: 85vh;
     min-width: 64%;
     margin-right: 20px;
     overflow: scroll;
@@ -98,7 +99,6 @@
   flex-direction: column;
   gap: 8px;
   overflow-y: scroll;
-  max-height: 750px;
   &::-webkit-scrollbar {
     display: none;
   }
@@ -220,7 +220,6 @@
   margin-right: 20px;
   border-radius: 8px;
   width: 100%;
-  height: 700px;
   min-width: 68%;
   
   &-categories {
@@ -531,6 +530,10 @@
   color: var(--secondary-red-p-r6);
 }
 .input_text__focused {
+  color: var(--primary-cyan-prim-p-c6);
+}
+
+.input_label_text_focused {
   color: #0049B5;
   background-color: #E6F0FF;
   padding-top: 4;

@@ -8,8 +8,24 @@
 .fixActionColumn.product-data-table .generic-table.table thead tr th div {
   justify-content: flex-start !important;
 }
+.fixActionColumn.product-data-table
+  .generic-table.table
+  thead
+  tr
+  th:last-child
+  > div {
+  justify-content: center !important;
+}
 .fixActionColumn.product-data-table .generic-table.table tbody tr td > div {
   justify-content: flex-start !important;
+}
+.fixActionColumn.product-data-table
+  .generic-table.table
+  tbody
+  tr
+  td:last-child
+  > div {
+  justify-content: center !important;
 }
 .fixActionColumn.product-data-table .generic-table.table tr:hover {
   background-color: #ebf6fd;
