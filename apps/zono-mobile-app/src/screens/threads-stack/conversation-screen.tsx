@@ -1,9 +1,9 @@
 import React, { useCallback, useEffect } from 'react';
 import { Conversation } from '@zonofi/chats-native';
 import {
+  updateLastVisitTimetoken,
   useCreateIssueThread,
   useGetCurrentChannelData,
-  useUpdateLastVisitedTime,
 } from '@zonofi/chats-common';
 import {
   ChannelTypeEnum,
@@ -44,6 +44,7 @@ import { isUndefined } from 'lodash';
 export const ConversationScreen: React.FC<
   ThreadsStackNavProps<'ConversationScreen' | 'IssueThreadScreen'>
 > = ({ navigation, route }) => {
+  const pubnub = usePubNub();
   const ref = React.useRef<ConversationModalRef>(null);
   const prevChannelIdRef = React.useRef<string | null>(null);
 
@@ -58,7 +59,6 @@ export const ConversationScreen: React.FC<
     customerDetails,
   } = useGetCurrentChannelData();
   const loggedInUser = useGetLoggedInUserType();
-  const { updateLastVisit } = useUpdateLastVisitedTime();
 
   // Apis
   const [fetchCart] = useLazyGetCartQuery();
@@ -129,7 +129,7 @@ export const ConversationScreen: React.FC<
         );
       }
       dispatch(closeChatActionDrawer());
-      updateLastVisit({ channelId, isCustomerThread });
+      updateLastVisitTimetoken(pubnub, channelId);
       if (route.name === ZONOAPPROUTES.CONVERSATION_SCREEN) {
         dispatch(updateCurrentChannel(''));
       }

@@ -1,6 +1,10 @@
 import React from 'react';
 import { useNavigation } from '@react-navigation/native';
-import { ChatSVGS, useGetChannelDetails } from '@zonofi/chats-common';
+import {
+  ChatSVGS,
+  updateLastVisitTimetoken,
+  useGetChannelDetails,
+} from '@zonofi/chats-common';
 import { displayDateTime, titleTruncate } from '@zonofi/common';
 import {
   ChannelDetails,
