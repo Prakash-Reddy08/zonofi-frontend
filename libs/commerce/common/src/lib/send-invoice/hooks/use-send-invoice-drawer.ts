@@ -87,7 +87,7 @@ export const useSendInvoiceDrawer = ({
         inviteIds: inviteIds,
         sellerWorkspaceId: workspaceId,
         message: {
-          type: MessageType.INVOICE,
+          type: MessageType.INVOICE_LIST,
           _id: messageId,
           cAt: moment().valueOf().toString(),
           chnType: 'C',

@@ -109,7 +109,7 @@ export const InvoicesScreen: React.FC = () => {
   const sellerWorkspaceId = selectedPrinci?.principalWorkspaceId || workspaceId;
   const selectedPrincipalName = selectedPrincipal.spaceName;
   const { theme } = currentTheme;
-
+  
   const loggedInUserType = useGetLoggedInUserType();
   const loginType =
     loggedInUserType === 'principal'
@@ -687,6 +687,7 @@ export const InvoicesScreen: React.FC = () => {
               <PaymentReminderDrawer
                 open={openPaymentReminderDrawer}
                 onClose={() => setOpenPaymentReminderDrawer(false)}
+                setToast={setToast}
               />
             )}
           </div>

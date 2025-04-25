@@ -488,12 +488,17 @@ import TickDoneCheck from './svgs/tick-done-check.svg';
 import ArrowRightWhite from './svgs/arrow_right_white.svg';
 import SettingsBlack from './svgs/settings-black.svg';
 import ExternalBlack from './svgs/external-link-black.svg';
+import LoadingAnimationGif from './gifs/loading-animation.gif';
 import BookOrderView from './svgs/book-order-view.svg';
 import BookEnquiries from './svgs/book-enquiries-view.svg';
 
 export const SHARED_LOTTIES = {
   FreeBadgeLottie,
   OfferDiscountLottie,
+};
+
+export const SHARED_GIFS = {
+  LoadingAnimationGif,
 };
 
 export const SHARED_PNGS = {
