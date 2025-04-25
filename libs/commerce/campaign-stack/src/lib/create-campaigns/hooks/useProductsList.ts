@@ -15,6 +15,7 @@ import {
   updateSearchKey,
   useCreateCampaignMutation,
   useGetCampaignProductsMutation,
+  useRemoveProductFromCampaignMutation,
 } from '@zonofi/seller-rtk-store';
 
 import {
@@ -67,6 +68,9 @@ export const useProductsList = (props: ProductListHookProps) => {
   const [fetchCampaignProduct, campaignProductsResponse] =
     useGetCampaignProductsMutation();
   const [createCampaign, createCampaignResponse] = useCreateCampaignMutation();
+
+  const [removeProductFromCampaign, removeProductFromCampaignResponse] =
+  useRemoveProductFromCampaignMutation();
 
   const appliedFilters = useAppSelector(getAppliedFilters);
   const getSelectedIds = (key) => getSelectedFilterIds(appliedFilters, key);
@@ -157,6 +161,12 @@ export const useProductsList = (props: ProductListHookProps) => {
       }
     },
   };
+
+  useEffect(() => {
+    if (removeProductFromCampaignResponse?.isSuccess) {
+      getCampaignProduct();
+    }
+  }, [removeProductFromCampaignResponse]);
 
   const columns = useReactTableCell(
     productList,
@@ -445,6 +455,30 @@ export const useProductsList = (props: ProductListHookProps) => {
     () => {}
   );
 
+  const setProductIds = (productIds: number[]) => {
+    if (campaignData?.productsIds) {
+      onChange('productIds', [
+        ...campaignData?.productsIds?.filter((x) => !productIds?.includes(Number(x))),
+      ]);
+    }
+  };
+
+  const removeProduct = async (productIds: number[]) => {
+    if (
+      (campaignData?.selectedCampaignId &&
+        !_.isEmpty(campaignData?.selectedCampaignId)) ||
+      campaignId
+    ) {
+      await removeProductFromCampaign({
+        campaignId,
+        sellerWorkspaceId: workspace.id,
+        productVariantIds: productIds,
+      });
+      setProductIds(productIds);
+    }
+  };
+
+
   return {
     columns,
     pageNo,
@@ -463,6 +497,7 @@ export const useProductsList = (props: ProductListHookProps) => {
     actionToastData,
     searchAddProducts,
     parsedColumns,
+    removeProduct,
     isMappingLoading:
       createCampaignResponse?.isLoading || campaignProductsResponse?.isLoading,
   };
