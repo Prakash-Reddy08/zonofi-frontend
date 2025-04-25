@@ -42,7 +42,7 @@ export const CreateCampaignEmptyCustomers: React.FC<
             fontWeight: theme.fontConfig.semiBold.fontWeight,
           }}
         >
-          Select Customers
+          Choose Customers for campaign
         </Text>
         <Text
           style={{
