@@ -1,7 +1,6 @@
 import React, { useCallback, useMemo } from 'react';
 import {
   getCurrentChannel,
-  getCustomerChannelIds,
   getUserData,
   getWorkspaceId,
   store,
@@ -34,7 +33,6 @@ export const useGetOrderProcessed = ({
     sellerWorkspaceId,
   } = currentChannel || {};
   const { onParseFile } = useParseFile(workspaceId);
-  const customerChannelIds = useAppSelector(getCustomerChannelIds);
 
   const file = useMemo(
     () => ({
@@ -49,8 +47,8 @@ export const useGetOrderProcessed = ({
       type: 'create',
       intent: 'order',
       conversation: { id: uuidv4() },
-      channelId: channelId ? channelId : customerChannelIds?.id,
-      inviteId: customerId ? customerId : customerChannelIds?.customerId,
+      channelId,
+      inviteId: customerId,
       workspaceId,
       sellerInviteId: inviteId,
     }),

@@ -1,3 +1,5 @@
+import React from 'react';
+import { View } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 import {
   ACTUAL_WIDTH,
@@ -11,11 +13,8 @@ import {
   useGetOrderProcessed,
 } from '@zonofi/zono-app';
 import LottieView from 'lottie-react-native';
-import React, { useCallback } from 'react';
-import { View } from 'react-native';
 import { SellerActionStackNavProps } from '@zonofi/zono-app';
 import { ActivityIndicator } from 'react-native-paper';
-import { dispatch, updateCustomerChannelIds } from '@zonofi/seller-rtk-store';
 
 interface OrderProcessState {
   isLoading: boolean;
@@ -27,14 +26,6 @@ const LOTIE_HEIGHT = 200;
 export const OrderProcessScreen: React.FC<
   SellerActionStackNavProps<'OrderProcessScreen'>
 > = ({ navigation, route }) => {
-  useFocusEffect(
-    useCallback(() => {
-      return () => {
-        dispatch(updateCustomerChannelIds(null));
-      };
-    }, [])
-  );
-
   const [orderProcessState, setOrderProcessState] =
     React.useState<OrderProcessState>({
       isLoading: true,

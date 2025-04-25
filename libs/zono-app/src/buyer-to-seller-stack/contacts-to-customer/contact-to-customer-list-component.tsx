@@ -32,8 +32,8 @@ export const ContactToCustomerListComponent: React.FC<
   const [bulkCustomersUploadApi, bulkCustomersUploadApiResponse] =
     useBulkCustomersUploadMutation();
 
-  const onCustomerPress = (id: string) => {
-    dispatch(updatedBuyerSelectedIds(id));
+  const onCustomerPress = (item: AllContactsData) => {
+    dispatch(updatedBuyerSelectedIds(item?.id));
   };
 
   const onAddingBulkCustomersPress = () => {

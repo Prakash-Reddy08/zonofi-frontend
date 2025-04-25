@@ -1,12 +1,16 @@
 import { useCallback, useMemo, useRef, useState } from 'react';
-import { FlatList, View } from 'react-native';
+import { BackHandler, FlatList, View } from 'react-native';
 import { ChannelCustomType } from '@zonofi/chats-common';
 import {
   AllContactsData,
   MobileSiftScreen,
   dispatch,
-  updateCustomerChannelIds,
+  getSelectedPrincipalAccount,
+  getWorkspaceId,
+  updateCurrentChannel,
+  updateSelectedPrincipal,
   updatedBuyerSelectedIds,
+  useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import {
   AnimatedSearchBar,
@@ -36,6 +40,9 @@ export const CreateOrderFromThreadScreen: React.FC<
     screen: MobileSiftScreen.CUSTOMER_THREADS,
   });
 
+  const selectedPrincipalAccount = useAppSelector(getSelectedPrincipalAccount);
+  const workspaceId = useAppSelector(getWorkspaceId);
+
   const threadLength = useMemo(() => {
     return threads.length;
   }, [threads.length]);
@@ -64,9 +71,30 @@ export const CreateOrderFromThreadScreen: React.FC<
     });
   };
 
-  const onGoBack = () => {
+  const handleGoBack = () => {
     navigation.canGoBack() && navigation.goBack();
+    dispatch(updateCurrentChannel(''));
+    dispatch(
+      updateSelectedPrincipal({
+        ...selectedPrincipalAccount,
+        inviteId: '',
+        principalWorkspaceId: '',
+        spaceName: '',
+      })
+    );
+    return true;
   };
+
+  useFocusEffect(
+    useCallback(() => {
+      const onBackPress = () => handleGoBack();
+      BackHandler.addEventListener('hardwareBackPress', onBackPress);
+
+      return () => {
+        BackHandler.removeEventListener('hardwareBackPress', onBackPress);
+      };
+    }, [])
+  );
 
   const onEndReached = () => {
     if (threadLength !== 0) {
@@ -92,18 +120,21 @@ export const CreateOrderFromThreadScreen: React.FC<
   }, [threads]);
 
   const handleCustomerPress = useCallback(
-    (id: string, index: number) => {
+    (item: AllContactsData, index: number) => {
       const isSameItem = currentSelectedIndex === index;
       dispatch(
         updatedBuyerSelectedIds({
-          id,
+          id: item?.id,
           isSingleSelection: true,
         })
       );
+      dispatch(updateCurrentChannel(item?.id));
       dispatch(
-        updateCustomerChannelIds({
-          id,
-          customerId: String(threads.find((t) => t.id === id)?.customerId),
+        updateSelectedPrincipal({
+          ...selectedPrincipalAccount,
+          inviteId: item?.customerDetails?.customerId,
+          principalWorkspaceId: workspaceId,
+          spaceName: item?.customerDetails?.companyName,
         })
       );
 
@@ -116,7 +147,7 @@ export const CreateOrderFromThreadScreen: React.FC<
       }
       setCurrentSelectedIndex(isSameItem ? null : index);
     },
-    [threads, currentSelectedIndex]
+    [currentSelectedIndex]
   );
 
   return (
@@ -125,8 +156,8 @@ export const CreateOrderFromThreadScreen: React.FC<
     >
       <TopHeader
         headerText={Strings.CREATE_ORDER}
-        onCrossPress={onGoBack}
-        subHeaderText={'Select a customer to create'}
+        onCrossPress={handleGoBack}
+        subHeaderText={Strings.SELECT_CUSTOMER_TO_CREATE}
         truncateText={false}
       />
 
@@ -139,7 +170,7 @@ export const CreateOrderFromThreadScreen: React.FC<
         ) : (
           <View>
             <AnimatedSearchBar
-              placeholder={'Search Customer'}
+              placeholder={Strings.SEARCH_CUSTOMER}
               showSearchIcon
               iconColor={colors['lightTheme'].dimGray}
               placeholderTextColor={colors['lightTheme'].dimGray}
@@ -172,8 +203,8 @@ export const CreateOrderFromThreadScreen: React.FC<
                   item={item}
                   index={index}
                   datalength={convertedThreads?.length}
-                  onCustomerPress={(id) => {
-                    handleCustomerPress(id, index);
+                  onCustomerPress={(item) => {
+                    handleCustomerPress(item, index);
                   }}
                   showSelection
                   labelStyles={globalStyles.ttHovesMedium12}
