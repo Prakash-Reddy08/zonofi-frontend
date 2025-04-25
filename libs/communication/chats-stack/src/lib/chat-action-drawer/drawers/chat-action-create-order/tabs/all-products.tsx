@@ -9,6 +9,7 @@ import {
   Chips,
   ChipsListItem,
   ProductImage,
+  SHARED_SVGS,
   TableSkeleton,
 } from '@zonofi/shared';
 import { SelectedProduct } from '../hooks/interface';

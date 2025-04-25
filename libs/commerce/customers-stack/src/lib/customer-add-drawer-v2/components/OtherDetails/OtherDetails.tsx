@@ -6,8 +6,8 @@ import {
   Tabs,
   Switch,
   FormControlLabel,
-  styled,
 } from '@mui/material';
+import { styled } from '@mui/material/styles';
 import {
   useAppSelector,
   getPrincipalWorkspaceDetails,
