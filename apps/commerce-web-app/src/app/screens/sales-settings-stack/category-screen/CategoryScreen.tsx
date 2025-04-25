@@ -643,7 +643,13 @@ export const CategoryScreen: React.FC<CategoryProps> = ({
         width: '100%',
       }}
     >
-      <View>
+      <View
+        style={{
+          paddingVertical: 8,
+          paddingLeft: 0,
+          paddingRight: 12,
+        }}
+      >
         <CustomHeader
           left={['heading', 'newTabs']}
           right={
@@ -667,6 +673,16 @@ export const CategoryScreen: React.FC<CategoryProps> = ({
             setSelectedTab: setSelectedTab,
             selectedTab: selectedTab,
             tabContent: tabs,
+            tabButtonContainerStyles: {
+              paddingLeft: 0,
+              marginLeft: 0,
+              paddingBottom: 0,
+            },
+            tabTextStyle: {
+              fontSize: '16px',
+              lineHeight: '22px',
+            },
+            tabButtonStyle: {},
           }}
           subHeading={{ text: '' }}
           search={{
