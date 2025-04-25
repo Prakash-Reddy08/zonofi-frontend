@@ -41,7 +41,7 @@ export const CustomerOrderActions: React.FC = () => {
               globalStyles.flexRow,
               globalStyles.gap8,
               globalStyles.alignItemsCenter,
-              globalStyles.borderRd6,
+              globalStyles.borderRd8,
               index === 0 && globalStyles.mT10,
               { backgroundColor: colors['lightTheme'].lightIceBlue },
             ]}

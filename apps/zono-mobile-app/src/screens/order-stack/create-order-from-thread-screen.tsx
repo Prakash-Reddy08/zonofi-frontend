@@ -5,6 +5,7 @@ import {
   AllContactsData,
   MobileSiftScreen,
   dispatch,
+  updateCustomerChannelIds,
   updatedBuyerSelectedIds,
 } from '@zonofi/seller-rtk-store';
 import {
@@ -43,6 +44,14 @@ export const CreateOrderFromThreadScreen: React.FC<
     }, [threadLength])
   );
 
+  useFocusEffect(
+    useCallback(() => {
+      return () => {
+        dispatch(updatedBuyerSelectedIds(null));
+      };
+    }, [])
+  );
+
   const fetchData = () => {
     fetchThreadsList({
       type: ChannelCustomType.CustomerThread,
@@ -72,6 +81,7 @@ export const CreateOrderFromThreadScreen: React.FC<
         email: '',
         status: '',
         isActive: !thread.isLockedCustomer,
+        customerId: thread.customerId || '',
       },
     }));
   }, [threads]);
@@ -128,14 +138,24 @@ export const CreateOrderFromThreadScreen: React.FC<
                   item={item}
                   index={index}
                   datalength={convertedThreads?.length}
-                  onCustomerPress={(id: string, isSingleSelection?: boolean) =>
+                  onCustomerPress={(
+                    id: string,
+                    isSingleSelection?: boolean,
+                    customerId?: string
+                  ) => {
                     dispatch(
                       updatedBuyerSelectedIds({
                         id,
                         isSingleSelection,
                       })
-                    )
-                  }
+                    );
+                    dispatch(
+                      updateCustomerChannelIds({
+                        id,
+                        customerId: String(customerId),
+                      })
+                    );
+                  }}
                   showSelection
                   labelStyles={globalStyles.ttHovesMedium12}
                   selectionMode="single"

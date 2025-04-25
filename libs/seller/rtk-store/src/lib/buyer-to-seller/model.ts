@@ -9,6 +9,7 @@ export interface AllContactsData {
     email?: string;
     status?: string;
     isActive?: boolean;
+    customerId?: string;
   };
 }
 export interface OrganizedContactsData {
