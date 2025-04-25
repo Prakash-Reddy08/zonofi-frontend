@@ -9,3 +9,4 @@ export * from './customer-add-drawer-v2/customer-add-drawer-v2';
 
 export * from './customer-add-drawer';
 export * from './customer-add-drawer-v2/customer-add-drawer-v2';
+export * from './customers-upload-history-list/customers-upload-history-list';

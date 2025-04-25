@@ -370,6 +370,10 @@ export const ALL_ROUTES: any = {
     path: '/admin/products/upload',
     permissions: [],
   },
+  CUSTOMERS_UPLOAD: {
+    path: '/admin/customers/upload',
+    permissions: [],
+  },
   CLAIM_DETAILS_SCREEN: { path: '/claim/details', permissions: ['claim_read'] },
   ORDER_DETAILS_SCREEN: { path: '/order/details', permissions: ['order_read'] },
 
@@ -423,7 +427,7 @@ export const ALL_ROUTES: any = {
     permissions: [],
   },
   CFA_LIST: {
-    path: '/admin/cfa',  
+    path: '/admin/cfa',
     permissions: ['cfa_read'],
   },
   DIVISIONS_LIST: {
@@ -431,13 +435,13 @@ export const ALL_ROUTES: any = {
     permissions: ['division_read'],
   },
   CFA_BULK_FILE_UPLOAD: {
-    path:'/admin/cfa/bulk/upload',
-    permissions:[]
+    path: '/admin/cfa/bulk/upload',
+    permissions: [],
   },
   DIVISIONS_BULK_FILE_UPLOAD: {
-    path:'/admin/divisions/bulk/upload',
+    path: '/admin/divisions/bulk/upload',
     permissions: [],
-  }
+  },
 };
 
 export const CUSTOMER_COMMERCE_APP_ROUTES = {
@@ -571,7 +575,6 @@ export const CUSTOMER_COMMERCE_APP_ROUTES = {
     path: '/admin/workspace-config',
     permissions: ['settings_write'],
   },
-  
 
   // FOR CFA ONLY ROUTES --> PERMISSIONS CASE
 };
