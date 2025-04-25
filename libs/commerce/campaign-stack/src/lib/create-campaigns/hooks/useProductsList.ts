@@ -470,7 +470,7 @@ export const useProductsList = (props: ProductListHookProps) => {
       campaignId
     ) {
       await removeProductFromCampaign({
-        campaignId,
+        campaignId: campaignId || campaignData?.selectedCampaignId,
         sellerWorkspaceId: workspace.id,
         productVariantIds: productIds,
       });
