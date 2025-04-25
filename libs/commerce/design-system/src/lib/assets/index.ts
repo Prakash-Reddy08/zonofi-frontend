@@ -19,6 +19,7 @@ import { ReactComponent as DropDown } from './svgs/Dropdown.svg';
 import Filter from './svgs/filterGrey.svg';
 import Sort from './svgs/sortbyIcons.svg';
 import LeftArrowCircleIcon from './svgs/leftArrowCircleIcon.svg';
+import { ReactComponent as LeftArrowComp } from './svgs/arrow_left.svg';
 import rightArrowCircleIconActive from './svgs/rightArrowCircleIconActive.svg';
 import sortbyIcon from './svgs/sortbyIcon.svg';
 import emptyStateIcon from './svgs/emptyStateIcon.svg';
@@ -172,6 +173,7 @@ import { ReactComponent as CloseIconBlack } from './svgs/close.svg';
 import { ReactComponent as UploadHistory } from './svgs/upload-history.svg';
 import Invoice from './svgs/invoice.svg';
 import RemoveIcon from './svgs/remove-icon.svg';
+import { ReactComponent as RupeeComp } from './svgs/Rupee.svg';
 
 export const SVGS = {
   DownloadCircle: DownloadCircle,
@@ -180,6 +182,7 @@ export const SVGS = {
   CheckBoxGreen: CheckBoxGreen,
   CheckBox: CheckBox,
   CloseIcon: CloseIcon,
+  RupeeComp,
   CloseIconComponent,
   CalendarIcon: CalendarIcon,
   CreateIcon: CreateIcon,
@@ -205,6 +208,7 @@ export const SVGS = {
   CheckCircleIcon: CheckCircleIcon,
   Delete: Delete,
   DeleteNewIcon: DeleteNewIcon,
+  LeftArrowComp,
   Customer: Customer,
   CloseDrawer: CloseDrawer,
   AtSign: AtSign,

@@ -20,7 +20,7 @@ import {
   getPrincipalWorkspaceDetails,
 } from '@zonofi/seller-rtk-store';
 import { UploadToS3, FileUploadOutput } from '@zonofi/common';
-import { getDocumentAsync, getFileInfo } from '@zonofi/shared';
+import { getDocumentAsync, getFileInfo, getFileType } from '@zonofi/shared';
 import { Button, Menu, MenuItem, Dialog, DialogContent } from '@mui/material';
 
 interface ProductImagesProps {
@@ -184,6 +184,7 @@ const ImagesTab: React.FC<ProductImagesProps> = ({
   }) => {
     // if (!file) return;
 
+    console.log('uploadType', uploadType, ' File : ', file);
     const uploadFile = {
       type: file?.file?.type,
       uri: file?.uri,
@@ -209,11 +210,11 @@ const ImagesTab: React.FC<ProductImagesProps> = ({
       if (uploadType === 'new_upload') {
         assets = [
           {
-            fileName: file.file.name,
+            fileName: file?.file?.name,
             mimeType:
               fileExtensionFromFileName === 'jpg'
                 ? 'image/jpg'
-                : file.file.type,
+                : file?.file?.type,
             sequence: productVariant.assets.length + 1,
             type: 'IMAGE',
             subType:
@@ -253,7 +254,7 @@ const ImagesTab: React.FC<ProductImagesProps> = ({
             mimeType:
               fileExtensionFromFileName === 'jpg'
                 ? 'image/jpg'
-                : file.file.type,
+                : file?.file.type,
             sequence: highestSequence + 1,
             type: 'IMAGE',
             subType:
@@ -463,70 +464,77 @@ const ImagesTab: React.FC<ProductImagesProps> = ({
           </div>
 
           <div className="media-items">
-            {images.map((item) => (
-              <div key={item.filename} className="media-item">
-                <div className="media-item-drag">
-                  <GripVertical size={16} />
-                </div>
+            {images.map((item) => {
+              console.log(
+                'item : ',
+                item,
+                ' extension : ',
+                item?.filename.split('.').pop()?.toUpperCase()
+              );
+              return (
+                <div key={item.filename} className="media-item">
+                  <div className="media-item-drag">
+                    <GripVertical size={16} />
+                  </div>
 
-                <div className="media-item-preview">
-                  {false ? (
-                    <div className="video-preview">
-                      <Play size={20} />
-                    </div>
-                  ) : (
-                    <img src={item.redirectUrl} alt={item.filename} />
-                  )}
-                </div>
-
-                <div className="media-item-info">
-                  <div className="media-item-name">
-                    {item.filename}
-                    {item.subType === 'featured' && (
-                      <span className="main-image-badge">Main Image</span>
+                  <div className="media-item-preview">
+                    {false ? (
+                      <div className="video-preview">
+                        <Play size={20} />
+                      </div>
+                    ) : (
+                      <img src={item.redirectUrl} alt={item.filename} />
                     )}
                   </div>
-                  <div className="media-item-meta">
-                    {false
-                      ? 'MP4'
-                      : getFileInfo(item.filename).extension?.toUpperCase()}
-                    {/* • */}
-                    {/* {item.size} */}
-                    {/* {item.source && (
+
+                  <div className="media-item-info">
+                    <div className="media-item-name">
+                      {item?.filename}
+                      {item?.subType === 'featured' && (
+                        <span className="main-image-badge">Main Image</span>
+                      )}
+                    </div>
+                    <div className="media-item-meta">
+                      {false
+                        ? 'MP4'
+                        : item?.filename?.split('.')?.pop()?.toUpperCase()}
+                      {/* • */}
+                      {/* {item.size} */}
+                      {/* {item.source && (
                     <div className="media-item-source">
                       Source: {item.source}
                     </div>
                   )} */}
+                    </div>
                   </div>
-                </div>
 
-                <button
-                  className="media-item-menu"
-                  onClick={(e) => handleMenuClick(item.filename, e)}
-                >
-                  <MoreVertical size={16} />
-                </button>
-
-                {activeMenu === item.filename && (
-                  <div
-                    className="menu-dropdown"
-                    style={{
-                      position: 'absolute',
-                      top: 'auto',
-
-                      right: 0,
-                      zIndex: 1000,
-                    }}
-                    onClick={(e) => e.stopPropagation()}
+                  <button
+                    className="media-item-menu"
+                    onClick={(e) => handleMenuClick(item.filename, e)}
                   >
-                    <button
-                      className="menu-item"
-                      onClick={() => handlePreviewImage(item.redirectUrl)}
+                    <MoreVertical size={16} />
+                  </button>
+
+                  {activeMenu === item?.filename && (
+                    <div
+                      className="menu-dropdown"
+                      style={{
+                        position: 'absolute',
+                        top: 'auto',
+
+                        right: 0,
+                        zIndex: 1000,
+                      }}
+                      onClick={(e) => e.stopPropagation()}
                     >
-                      <Eye size={16} />
-                      View Image
-                    </button>
-                    {/* <button
+                      <button
+                        className="menu-item"
+                        onClick={() => handlePreviewImage(item.redirectUrl)}
+                      >
+                        <Eye size={16} />
+                        View Image
+                      </button>
+                      {/* <button
                     onClick={() => {
                       setReuploading(true);
                       setReuploadSequenceNo(item.sequenceNo);
@@ -537,23 +545,24 @@ const ImagesTab: React.FC<ProductImagesProps> = ({
                     <RotateCw size={16} />
                     Re-upload
                   </button> */}
-                    <button
-                      onClick={() =>
-                        onUploadFile({
-                          presignedUrl: item.redirectUrl,
-                          uploadType: 'delete_upload',
-                          sequenceNo: item.sequenceNo,
-                        })
-                      }
-                      className="menu-item delete"
-                    >
-                      <Trash2 size={16} />
-                      Delete
-                    </button>
-                  </div>
-                )}
-              </div>
-            ))}
+                      <button
+                        onClick={() =>
+                          onUploadFile({
+                            presignedUrl: item?.redirectUrl,
+                            uploadType: 'delete_upload',
+                            sequenceNo: item?.sequenceNo,
+                          })
+                        }
+                        className="menu-item delete"
+                      >
+                        <Trash2 size={16} />
+                        Delete
+                      </button>
+                    </div>
+                  )}
+                </div>
+              );
+            })}
           </div>
         </div>
         <div
