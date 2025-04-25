@@ -235,7 +235,7 @@ export const useCustomersUpload = () => {
   const createBulkProduct = () => {
     const uploadBatchId = erpBatchDetailsAPIResponse?.data?.records?.find(
       (i) => {
-        return i.entity === MasterEnum.PRODUCT_MASTER;
+        return i.entity === MasterEnum.CUSTOMER_MASTER;
       }
     )?.id;
     updateRecordAPI({
@@ -278,7 +278,7 @@ export const useCustomersUpload = () => {
     updateColumnMappingAPI({
       params: {
         erpSyncBatchId: params.get('erpSyncBatchId') || '',
-        master: MasterEnum.PRODUCT_MASTER,
+        master: MasterEnum.CUSTOMER_MASTER,
         workspaceId,
       },
       body: {
@@ -310,7 +310,7 @@ export const useCustomersUpload = () => {
       }
       if (
         uploadFileResponse?.data?.columnMappingDetails?.mastersWithNoColumnMapping?.includes(
-          MasterEnum.PRODUCT_MASTER
+          MasterEnum.CUSTOMER_MASTER
         )
       ) {
         setSteps((prev) => [...prev, 'Column Mapping']);
