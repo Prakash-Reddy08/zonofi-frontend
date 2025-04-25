@@ -1,16 +1,20 @@
-import { useCallback, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { BackHandler, FlatList, View } from 'react-native';
 import { ChannelCustomType } from '@zonofi/chats-common';
 import {
   AllContactsData,
+  BooleanFilterKeys,
   MobileSiftScreen,
   dispatch,
+  getMobileAppliedFilterByScreen,
   getSelectedPrincipalAccount,
   getWorkspaceId,
   updateCurrentChannel,
+  updateMobileFiltersByScreen,
   updateSelectedPrincipal,
   updatedBuyerSelectedIds,
   useAppSelector,
+  useGetThreadFiltersMutation,
 } from '@zonofi/seller-rtk-store';
 import {
   AnimatedSearchBar,
@@ -20,6 +24,8 @@ import {
   OrderStackNavProps,
   SVGS,
   ScreenWrapper,
+  SmartFilter,
+  SmartFilterRef,
   Strings,
   TopHeader,
   colors,
@@ -33,19 +39,33 @@ export const CreateOrderFromThreadScreen: React.FC<
   OrderStackNavProps<'CreateOrderFromThreadScreen'>
 > = ({ navigation, route }) => {
   const flatListRef = useRef<FlatList>(null);
+  const filterRef = useRef<SmartFilterRef>(null);
+
   const [currentSelectedIndex, setCurrentSelectedIndex] = useState<
     number | null
   >(null);
-  const { fetchThreadsList, isLoadingThreads, threads } = useGetThreadsList({
-    screen: MobileSiftScreen.CUSTOMER_THREADS,
-  });
+  const { fetchThreadsList, isLoadingThreads, threads, isFilterApplied } =
+    useGetThreadsList({
+      screen: MobileSiftScreen.CUSTOMER_THREADS,
+    });
+  const [fetchThreadFilters] = useGetThreadFiltersMutation();
 
   const selectedPrincipalAccount = useAppSelector(getSelectedPrincipalAccount);
   const workspaceId = useAppSelector(getWorkspaceId);
+  const appliedFilters = useAppSelector(
+    getMobileAppliedFilterByScreen(MobileSiftScreen.CUSTOMER_THREADS)
+  );
 
   const threadLength = useMemo(() => {
     return threads.length;
   }, [threads.length]);
+
+  const fetchData = () => {
+    fetchThreadsList({
+      type: ChannelCustomType.CustomerThread,
+      refresh: false,
+    });
+  };
 
   useFocusEffect(
     useCallback(() => {
@@ -55,6 +75,30 @@ export const CreateOrderFromThreadScreen: React.FC<
     }, [threadLength])
   );
 
+  useEffect(() => {
+    dispatch(
+      updateMobileFiltersByScreen({
+        screen: MobileSiftScreen.CUSTOMER_THREADS,
+        loading: true,
+        filter: {},
+      })
+    );
+
+    fetchThreadFilters({
+      workspaceId,
+      body: {
+        filter: { channelType: 'C', status: {} },
+      },
+      params: {
+        sellerWorkspaceId: workspaceId,
+      },
+    });
+  }, []);
+
+  useEffect(() => {
+    fetchData();
+  }, [isFilterApplied, appliedFilters]);
+
   useFocusEffect(
     useCallback(() => {
       return () => {
@@ -63,13 +107,6 @@ export const CreateOrderFromThreadScreen: React.FC<
       };
     }, [])
   );
-
-  const fetchData = () => {
-    fetchThreadsList({
-      type: ChannelCustomType.CustomerThread,
-      refresh: false,
-    });
-  };
 
   const handleGoBack = () => {
     navigation.canGoBack() && navigation.goBack();
@@ -192,6 +229,7 @@ export const CreateOrderFromThreadScreen: React.FC<
               hideVerticalSpace
               hideCancel
               showFilter
+              onShowFilterPress={() => filterRef?.current?.openFilterModal()}
             />
             <FlatList
               ref={flatListRef}
@@ -244,6 +282,11 @@ export const CreateOrderFromThreadScreen: React.FC<
           </View>
         )}
       </View>
+      <SmartFilter
+        ref={filterRef}
+        screen={MobileSiftScreen.CUSTOMER_THREADS}
+        booleanFilterFields={[BooleanFilterKeys.UnreadMessages]}
+      />
     </ScreenWrapper>
   );
 };
