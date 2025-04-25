@@ -253,9 +253,10 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
                       onButtonClick();
                     },
                     disabled: false,
-                    backgroundColor: '#32A7E8',
+                    backgroundColor: 'transparent',
                     borderRadius: '4px',
                     font: 'semibold',
+                    fontColor: '#32A7E8'
                   }}
                   buttonStyles={{
                     ...globalStyles.mR16,

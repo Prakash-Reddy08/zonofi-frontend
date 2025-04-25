@@ -122,7 +122,7 @@ export const CreateCampaignDropdown: React.FC<CreateCampaignDropdownProps> = ({
                   fontFamily: theme.fontConfig.regular.fontFamily,
                 }}
               >
-                Upload File
+                Upload from File
               </div>
             </div>
           ) : null}
