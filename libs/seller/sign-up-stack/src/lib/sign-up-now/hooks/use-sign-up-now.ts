@@ -45,7 +45,7 @@ export const useSignUpNow = ({
   const onGenerateOtp = useCallback(() => {
     let payload = {};
     if (isEmail) {
-      payload = { authChannel: 'email', mobile: loginVal };
+      payload = { authChannel: 'email', email: loginVal };
     } else {
       payload = { authChannel: 'mobile', mobile: `091${loginVal}` };
     }
