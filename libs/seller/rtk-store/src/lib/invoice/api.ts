@@ -455,9 +455,10 @@ export const invoiceApi = Api.injectEndpoints({
     sendInvoice: builder.mutation<SendInvoiceResponse, SendInvoiceRequest>({
       query(args) {
         return {
-          url: '/communication-v2/api/communicate/publish',
+          url: '/hub/communication-v2/api/communicate/send',
           method: 'POST',
-          body: args,
+          body: args.body,
+          params: args.params,
         };
       },
     }),

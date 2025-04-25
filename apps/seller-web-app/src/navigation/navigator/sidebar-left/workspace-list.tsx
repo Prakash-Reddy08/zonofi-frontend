@@ -1,6 +1,7 @@
 import { AccountIcon } from '@zonofi/seller-components';
 import {
   Workspace,
+  clearDataOnWorkspaceSwitch,
   clearSession,
   clearWorkspaceData,
   dispatch,
@@ -10,7 +11,6 @@ import {
   getToken,
   getUserData,
   getWorkspace,
-  getWorkspaceId,
   getWorkspaces,
   logOut,
   removeEvents,
@@ -18,7 +18,6 @@ import {
   switchUserDataToSupperUserData,
   useAppSelector,
   useGetLoggedInUserType,
-  useLazyGetDocumentsQuery,
   useLazyGetUserPermissionsQuery,
   useLogoutMutation,
   useRegenerateTokenMutation,
@@ -52,7 +51,7 @@ export const WorkspaceList: React.FC<{ onOpenFeed: () => void }> = ({
   const [logout] = useLogoutMutation();
   const workspaces = useAppSelector(getWorkspaces);
   const workspace = useAppSelector(getWorkspace);
-  const workspaceId = useAppSelector(getWorkspaceId);
+  const workspaceId = workspace.id;
   const isLoggedInOnBehalf = useAppSelector(getIsLoggedInOnBehalf);
 
   const events = useAppSelector(getEvents);
@@ -79,6 +78,7 @@ export const WorkspaceList: React.FC<{ onOpenFeed: () => void }> = ({
   useEffect(() => {
     if (regenerateTokenResponse && regenerateTokenResponse?.isSuccess) {
       getUserPermissions();
+      clearDataOnWorkspaceSwitch();
     }
   }, [regenerateTokenResponse]);
 

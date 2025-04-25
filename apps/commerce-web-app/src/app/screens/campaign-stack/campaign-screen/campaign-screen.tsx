@@ -99,8 +99,8 @@ export const CampaignScreen: React.FC<{}> = () => {
               fontSize={14}
               fontStyle="semibold"
             />
-            <CampaignDescription templateDetails={item?.template}/>
-             
+            <CampaignDescription templateDetails={item?.template} />
+
             <div className="campaign-screen-date-desc">
               <CustomSvg
                 svg={SHARED_SVGS.SchedulerIcon}
@@ -234,13 +234,14 @@ export const CampaignScreen: React.FC<{}> = () => {
       </div>
     );
   };
-  
-  
 
   return (
     <>
-      <div className="campaign-screen">
-        {!openCreateCampaign? (
+      <div
+        className="campaign-screen"
+        style={{ overflow: openCreateCampaign ? 'unset' : 'scroll' }}
+      >
+        {!openCreateCampaign ? (
           <>
             <div style={globalStyles.displayFlex}>
               <div className="campaign-screen-graph">
