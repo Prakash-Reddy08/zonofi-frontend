@@ -257,9 +257,9 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
                       ? 'Next'
                       : currentStep === 'Preview'
                       ? _.isEmpty(campaignData.startDate)
-                        ? 'Publish Now'
+                        ? 'Publish Campaign'
                         : 'Save & Schedule'
-                      : 'Publish Now',
+                      : 'Publish Campaign',
                   onClick: () => {
                     if (currentStep === 'Details') {
                       onClickPublish(false);
