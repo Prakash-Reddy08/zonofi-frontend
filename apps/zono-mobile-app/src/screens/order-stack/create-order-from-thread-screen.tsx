@@ -42,6 +42,7 @@ export const CreateOrderFromThreadScreen: React.FC<
 > = ({ navigation, route }) => {
   const flatListRef = useRef<FlatList>(null);
   const filterRef = useRef<SmartFilterRef>(null);
+  const searchTimeoutRef = useRef<NodeJS.Timeout | null>(null);
 
   const [currentSelectedIndex, setCurrentSelectedIndex] = useState<
     number | null
@@ -59,49 +60,11 @@ export const CreateOrderFromThreadScreen: React.FC<
     getMobileAppliedFilterByScreen(MobileSiftScreen.CUSTOMER_THREADS)
   );
   const searchKey = useAppSelector(getSearchKey);
-
-  const threadLength = useMemo(() => {
-    return threads.length;
-  }, [threads.length]);
-
-  const fetchData = () => {
-    fetchThreadsList({
-      type: ChannelCustomType.CustomerThread,
-      refresh: false,
-    });
-  };
-
-  useFocusEffect(
-    useCallback(() => {
-      if (threadLength === 0) {
-        fetchData();
-      }
-    }, [threadLength])
+  const [convertedThreads, setConvertedThreads] = useState<AllContactsData[]>(
+    []
   );
 
-  useEffect(() => {
-    dispatch(
-      updateMobileFiltersByScreen({
-        screen: MobileSiftScreen.CUSTOMER_THREADS,
-        loading: true,
-        filter: {},
-      })
-    );
-
-    fetchThreadFilters({
-      workspaceId,
-      body: {
-        filter: { channelType: 'C', status: {} },
-      },
-      params: {
-        sellerWorkspaceId: workspaceId,
-      },
-    });
-  }, []);
-
-  // useEffect(() => {
-  //   fetchData();
-  // }, [isFilterApplied, appliedFilters]);
+  const threadLength = useMemo(() => threads.length, [threads.length]);
 
   useFocusEffect(
     useCallback(() => {
@@ -111,15 +74,6 @@ export const CreateOrderFromThreadScreen: React.FC<
       };
     }, [])
   );
-
-  useEffect(() => {
-    if (searchKey && searchKey?.length > 2) {
-      fetchSearchThreads({
-        searchKey,
-        sellerWorkspaceId: workspaceId,
-      });
-    }
-  }, [searchKey]);
 
   const handleGoBack = () => {
     navigation.canGoBack() && navigation.goBack();
@@ -146,28 +100,96 @@ export const CreateOrderFromThreadScreen: React.FC<
     }, [])
   );
 
-  const onEndReached = () => {
-    if (threadLength !== 0) {
-      fetchData();
-    }
+  const fetchData = () => {
+    fetchThreadsList({
+      type: ChannelCustomType.CustomerThread,
+      refresh: false,
+    });
   };
 
-  const convertedThreads: AllContactsData[] = useMemo(() => {
-    return threads.map((thread) => ({
-      id: thread.id,
-      phone: '',
-      customerDetails: {
-        name: thread.channelName || '',
-        companyName: thread.channelName || '',
-        telephone: '',
-        customerCode: thread.customerCode || '',
-        email: '',
-        status: '',
-        isActive: !thread.isLockedCustomer,
-        customerId: thread.customerId || '',
-      },
-    }));
-  }, [threads]);
+  useFocusEffect(
+    useCallback(() => {
+      if (threadLength === 0) {
+        dispatch(
+          updateMobileFiltersByScreen({
+            screen: MobileSiftScreen.CUSTOMER_THREADS,
+            loading: true,
+            filter: {},
+          })
+        );
+        fetchData();
+        fetchThreadFilters({
+          workspaceId,
+          body: {
+            filter: { channelType: 'C', status: {} },
+          },
+          params: {
+            sellerWorkspaceId: workspaceId,
+          },
+        });
+      }
+    }, [threadLength])
+  );
+
+  useEffect(() => {
+    fetchData();
+  }, [isFilterApplied, appliedFilters]);
+
+  useEffect(() => {
+    if (searchTimeoutRef.current) {
+      clearTimeout(searchTimeoutRef.current);
+    }
+    if (searchKey && searchKey.length > 2) {
+      searchTimeoutRef.current = setTimeout(() => {
+        fetchSearchThreads({
+          searchKey,
+          sellerWorkspaceId: workspaceId,
+        });
+      }, 500);
+    } else {
+      fetchData();
+    }
+
+    return () => {
+      if (searchTimeoutRef.current) {
+        clearTimeout(searchTimeoutRef.current);
+      }
+    };
+  }, [searchKey]);
+
+  useEffect(() => {
+    if (
+      searchResponse.data?.customerThreads &&
+      searchKey &&
+      searchKey.length > 2
+    ) {
+      const searchResults = searchResponse.data.customerThreads.map(
+        (thread) => ({
+          id: thread.id,
+          phone: thread.phone || '',
+          customerDetails: {
+            name: thread.name || '',
+            companyName: thread.companyName || '',
+            isActive: true,
+            customerId: thread.customer?.id || '',
+          },
+        })
+      );
+      setConvertedThreads(searchResults);
+    } else if (threads.length > 0) {
+      const newConvertedThreads = threads.map((thread) => ({
+        id: thread.id,
+        phone: '',
+        customerDetails: {
+          name: thread.channelName || '',
+          companyName: thread.channelName || '',
+          isActive: !thread.isLockedCustomer,
+          customerId: thread.customerId || '',
+        },
+      }));
+      setConvertedThreads(newConvertedThreads);
+    }
+  }, [searchResponse.data, searchKey, threads]);
 
   const handleCustomerPress = useCallback(
     (item: AllContactsData, index: number) => {
@@ -200,6 +222,12 @@ export const CreateOrderFromThreadScreen: React.FC<
     [currentSelectedIndex]
   );
 
+  const onEndReached = () => {
+    if (threadLength !== 0) {
+      fetchData();
+    }
+  };
+
   return (
     <ScreenWrapper
       containerStyle={[{ backgroundColor: colors['lightTheme'].background }]}
@@ -212,38 +240,35 @@ export const CreateOrderFromThreadScreen: React.FC<
       />
 
       <View style={[globalStyles.m16, globalStyles.flex1]}>
-        {isLoadingThreads && threadLength === 0 ? (
-          <CampaignCustomerLoader
-            length={10}
-            containerStyle={{ ...globalStyles.borderRdTop12 }}
-          />
+        <AnimatedSearchBar
+          placeholder={Strings.SEARCH_CUSTOMER}
+          showSearchIcon
+          iconColor={colors['lightTheme'].dimGray}
+          placeholderTextColor={colors['lightTheme'].dimGray}
+          placeHolderStyle={[
+            globalStyles.ttHovesRegular16,
+            globalStyles.height40,
+            globalStyles.pV0,
+          ]}
+          ICON_SIZE={17}
+          autoFocus={false}
+          searchParentViewStyle={{
+            ...globalStyles.pH16,
+            ...globalStyles.pT16,
+            ...globalStyles.pB12,
+            ...globalStyles.borderRdTop12,
+            backgroundColor: colors['lightTheme'].white,
+          }}
+          hideVerticalSpace
+          hideCancel
+          showFilter
+          onShowFilterPress={() => filterRef?.current?.openFilterModal()}
+        />
+        {(isLoadingThreads && threadLength === 0) ||
+        searchResponse.isLoading ? (
+          <CampaignCustomerLoader length={10} />
         ) : (
           <View>
-            <AnimatedSearchBar
-              placeholder={Strings.SEARCH_CUSTOMER}
-              showSearchIcon
-              iconColor={colors['lightTheme'].dimGray}
-              placeholderTextColor={colors['lightTheme'].dimGray}
-              placeHolderStyle={[
-                globalStyles.ttHovesRegular16,
-                globalStyles.height40,
-                globalStyles.pV0,
-              ]}
-              ICON_SIZE={17}
-              autoFocus={false}
-              searchParentViewStyle={{
-                backgroundColor: colors['lightTheme'].white,
-                paddingHorizontal: 16,
-                paddingTop: 16,
-                paddingBottom: 12,
-                borderTopLeftRadius: 12,
-                borderTopRightRadius: 12,
-              }}
-              hideVerticalSpace
-              hideCancel
-              showFilter
-              onShowFilterPress={() => filterRef?.current?.openFilterModal()}
-            />
             <FlatList
               ref={flatListRef}
               data={convertedThreads}
@@ -272,7 +297,10 @@ export const CreateOrderFromThreadScreen: React.FC<
                   />
                 ) : null
               }
-              contentContainerStyle={[globalStyles.pB100]}
+              contentContainerStyle={[
+                globalStyles.pB100,
+                globalStyles.borderRdBottom12,
+              ]}
               ListEmptyComponent={() => (
                 <EmptyStateView
                   icon={<SVGS.NoProduct />}
