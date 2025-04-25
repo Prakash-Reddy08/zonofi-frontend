@@ -46,10 +46,9 @@ export const usePaymentReminder = ({
     ],
     []
   );
-  console.log(paymentReminderItems, 'return the paymentReminderItems');
 
   const handleAddNewReminder = () => {
-    console.log('Add New Reminder');
+    
     const newReminder: PaymentReminderItem = {
       id: '',
       reminderDueOption: reminderDueOptions[0].value,
@@ -79,7 +78,6 @@ export const usePaymentReminder = ({
 
   const createPaymentReminder = () => {
     console.log('createpaymentreminder called');
-    console.log(paymentReminderItems, 'return the PaymentReminder');
     paymentReminderItems?.map((item) => {
       const body: any = {
         scheduledTime: convertToTimeString(
