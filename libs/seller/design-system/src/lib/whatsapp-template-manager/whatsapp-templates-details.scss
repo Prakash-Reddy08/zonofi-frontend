@@ -448,6 +448,15 @@
         color: #454545;
         font-family: 'Segoe-UI';
         margin: 0px;
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        &-color {
+          width: 8px;
+          height: 8px;
+          display: block;
+          border-radius: 50%;
+        }
       }
       &-rupee {
         font-size: 20px;
@@ -466,14 +475,14 @@
   }
 }
 
-
-.consumption-metrics-container-Info{
+.consumption-metrics-container-Info {
   border-radius: 3px;
-  background-color: #E6F0FF;
+  background-color: #e6f0ff;
   display: flex;
   padding: 4px 8px;
   gap: 8px;
-  &-text{
+  align-items: center;
+  &-text {
     font-family: 'Segoe-UI';
     font-size: 12px;
     line-height: 16px;
@@ -481,29 +490,46 @@
   }
 }
 
-.consumption-metrics-container-history{
+.consumption-metrics-container-history {
   border-radius: 12px;
   border: 1px solid #d9d9d9;
-  &-header{
+  &-header {
     margin: 0px 16px;
   }
 }
 
-
-.consumption-metric-each-container{
+.consumption-metric-each-container {
   display: flex;
   flex-direction: column;
-  &-charge{
+  &-charge {
     font-size: 14px;
     line-height: 22px;
     color: #454545;
     font-family: 'Segoe-UI-semiBold';
     margin: 0px;
   }
-  &-count{
+  &-count {
     color: #262626;
     font-size: 14px;
     line-height: 20px;
     margin: 0px;
   }
+}
+
+.rupee-bar-container {
+  width: 80%;
+  height: 10px;
+  display: flex;
+  border-radius: 6px;
+  overflow: hidden;
+  
+}
+
+.rupee-segment {
+  height: 100%;
+}
+
+.bar-container {
+  display: flex;
+  justify-content: flex-end;
 }
