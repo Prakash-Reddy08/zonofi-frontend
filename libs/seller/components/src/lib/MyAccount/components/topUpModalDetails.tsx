@@ -1,12 +1,12 @@
 import React, { useEffect, useState } from 'react';
 import { TopUpModal } from './topUpModal';
-import { SVGS } from '@zonofi/seller-components';
 import './topUpModalDetails.scss';
 import {
   getWorkspace,
   useAppSelector,
   useTopUpMutation,
 } from '@zonofi/seller-rtk-store';
+import { SVGS } from '../../Assets';
 
 interface TopUpModalDetailsProps {
   isOpen: boolean;

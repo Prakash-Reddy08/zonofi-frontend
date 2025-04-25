@@ -488,6 +488,11 @@ import TickDoneCheck from './svgs/tick-done-check.svg';
 import ArrowRightWhite from './svgs/arrow_right_white.svg';
 import SettingsBlack from './svgs/settings-black.svg';
 import ExternalBlack from './svgs/external-link-black.svg';
+import SearchIcon from './svgs/searchIcon.svg';
+import EnterIcon from './svgs/enter_mac_key.svg';
+import DiscountOfferSVG from './svgs/discount_offer.svg';
+import FreeOfferSVG from './svgs/free_offer.svg';
+
 export const SHARED_LOTTIES = {
   FreeBadgeLottie,
   OfferDiscountLottie,
@@ -977,4 +982,8 @@ export const SHARED_SVGS = {
   StartIcon,
   SettingsBlack,
   ExternalBlack,
+  SearchIcon,
+  EnterIcon,
+  DiscountOfferSVG,
+  FreeOfferSVG,
 };

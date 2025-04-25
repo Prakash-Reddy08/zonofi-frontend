@@ -15,7 +15,6 @@ import {
   dispatch,
   updateSearchKey,
   getSearchActiveScreen,
-  CampaignMessageStatus,
   ListInputItemOptions,
   StringInputItemOptions,
   getAppliedFilters,
@@ -33,26 +32,23 @@ import {
   updateAppliedFilters,
   getCustomerThreads,
 } from '@zonofi/seller-rtk-store';
-import { useCallback, useEffect, useMemo, useState } from 'react';
-import { debounce, isError } from 'lodash';
+import { useEffect, useMemo, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import {
   ALL_ROUTES,
-  CustomPopUp,
   CustomSvg,
   SHARED_SVGS,
   TexWithTruncate,
 } from '@zonofi/shared';
-import { getFormattedAmount } from '@zonofi/common';
 import React from 'react';
-import { GetString, KebabMenu } from '@zonofi/zo-components';
+import { GetString } from '@zonofi/zo-components';
 import _ from 'lodash';
-import Popup from 'reactjs-popup';
-import { on } from 'events';
-import { CustomerKebabMenu } from '@zonofi/seller-components';
 import moment from 'moment';
 import { useGetChannelDetails } from '@zonofi/chats-common';
-import { CustomListInputItems } from '@zonofi/seller-design-system';
+import {
+  CustomerKebabMenu,
+  CustomListInputItems,
+} from '@zonofi/seller-design-system';
 
 interface CustomersListProps {
   setWarningModal: React.Dispatch<
@@ -93,7 +89,7 @@ export const useCustomersList = (props: CustomersListProps) => {
   });
 
   React.useEffect(() => {
-    if(customerThreads?.find(x => x?.id === currentChannel)?.customerInfo) {
+    if (customerThreads?.find((x) => x?.id === currentChannel)?.customerInfo) {
       navigate(ALL_ROUTES.THREAD_BASE_ROUTE.path);
     }
   }, [customerThreads, currentChannel]);

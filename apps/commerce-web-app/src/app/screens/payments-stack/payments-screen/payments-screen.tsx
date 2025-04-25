@@ -1,5 +1,5 @@
 import React, { useContext, useEffect, useState } from 'react';
-import { Text, View, Image } from 'react-native';
+import { Text, View } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import {
   PaymentPaymentSummaryStatus,
@@ -52,9 +52,7 @@ import { EmptyView, SVGS } from '@zonofi/commerce-design-system';
 import _ from 'lodash';
 import { Hoverable } from 'react-native-web-hover';
 import { TouchableOpacity } from 'react-native';
-import Icon from 'react-native-easy-icon';
 import { ReviewAcceptPaymentDrawer } from '@zonofi/commerce-common';
-import { HomePaymentMode } from '@zonofi/seller-components';
 
 export const PaymentsScreen: React.FC = () => {
   const appliedFilters = useAppSelector(getAppliedFilters);

@@ -1,19 +1,7 @@
-import React, { useState, useEffect, useRef } from 'react';
-import { X, ArrowLeft, ChevronDown, ChevronLeft, Check } from 'lucide-react';
+import React, { useState, useEffect } from 'react';
+import { ChevronLeft, Check } from 'lucide-react';
 import {
-  Select,
-  MenuItem,
-  ListSubheader,
-  FormControl,
-  InputLabel,
-  Tooltip,
   SelectChangeEvent,
-  Autocomplete,
-  TextField,
-  Chip,
-  Paper,
-  Checkbox,
-  Box,
   Tab,
   Tabs,
   Switch,
@@ -21,30 +9,18 @@ import {
   styled,
 } from '@mui/material';
 import {
-  useLazyGetDivisionsQuery,
-  useLazyGetHeadDivisionsQuery,
   useAppSelector,
   getPrincipalWorkspaceDetails,
   useLazyGetAllLocationsQuery,
   Location,
-  CustomerFormDetails,
   useLazyGetAllStatesQuery,
 } from '@zonofi/seller-rtk-store';
 import './OtherDetails.scss';
 import { CompleteCustomerFormData } from '../../types';
-import {
-  AvatarNameStatus,
-  taxOptions,
-  uomOptions,
-  SHARED_SVGS,
-} from '@zonofi/shared';
-import { ZoInputText, ZoDatePicker } from '@zonofi/zo-components';
+import { SHARED_SVGS } from '@zonofi/shared';
+import { ZoInputText } from '@zonofi/zo-components';
 import { ZoSelect, ZoButton } from '@zonofi/zo-components';
-import { number } from 'prop-types';
-import { CustomerDrawerCfaAccordionSection } from '../../customer-drawer-cfa-accordion-section';
 import CfaDivision from './CfaDivision';
-import { textTransform } from '@mui/system';
-import { FirmDetails } from '@zonofi/seller-components';
 import { PriceListDropdown } from '@zonofi/shared';
 
 // Sample segments data
@@ -85,7 +61,13 @@ const handleAddSegment = () => {
 // Create a custom dropdown icon component
 const CustomDropdownIcon = () => (
   // <ChevronDown size={24} style={{ color: '#000000', marginRight: '6px' }} />
-  <img src={SHARED_SVGS.SelectArrowDown} width={16} height={16} style={{ marginRight: '8px' }} alt="" />
+  <img
+    src={SHARED_SVGS.SelectArrowDown}
+    width={16}
+    height={16}
+    style={{ marginRight: '8px' }}
+    alt=""
+  />
 );
 
 const getImageIcon = (src: string, marginRight?: string, size?: string) => {
@@ -470,14 +452,14 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
         <button
           className="close-button"
           onClick={onClose}
-        // style={{
-        //   backgroundColor: '#d9d9d9',
-        //   borderRadius: '50%',
-        //   padding: '4px',
-        //   display: 'flex',
-        //   alignItems: 'center',
-        //   justifyContent: 'center',
-        // }}
+          // style={{
+          //   backgroundColor: '#d9d9d9',
+          //   borderRadius: '50%',
+          //   padding: '4px',
+          //   display: 'flex',
+          //   alignItems: 'center',
+          //   justifyContent: 'center',
+          // }}
         >
           <img src={SHARED_SVGS.CloseIconNew} />
         </button>
@@ -693,7 +675,7 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
                   priceList: {
                     code: e?.id,
                     name: e?.title,
-                    criteria: e?.subtitle
+                    criteria: e?.subtitle,
                   },
                 });
               }}
@@ -810,7 +792,9 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
             </div>
             {!isSwitchOn && (
               <div className="shipping_address_sec">
-                <h3 style={{ marginTop: 16, marginBottom: 16 }}>Shipping Address</h3>
+                <h3 style={{ marginTop: 16, marginBottom: 16 }}>
+                  Shipping Address
+                </h3>
                 <div
                   className="form-field"
                   style={{
@@ -947,7 +931,9 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
             </div>
           </section>
           <section className="credit-settings">
-            <h3 style={{ paddingBottom: 16, marginBottom: 0 }}>Language Setting</h3>
+            <h3 style={{ paddingBottom: 16, marginBottom: 0 }}>
+              Language Setting
+            </h3>
             <div
               style={{
                 flexDirection: 'column',

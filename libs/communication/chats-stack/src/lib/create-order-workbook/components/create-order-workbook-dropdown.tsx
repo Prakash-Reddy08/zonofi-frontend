@@ -1,12 +1,11 @@
 import { getFormattedAmount } from '@zonofi/common';
-import { highlight } from '@zonofi/shared';
+import { highlight, SHARED_SVGS } from '@zonofi/shared';
 import React, { useMemo } from 'react';
 import { TailSpin } from 'react-loader-spinner';
 import Parser from 'html-react-parser';
 import { Product, SchemeTypes } from '@zonofi/seller-rtk-store';
 import { RowItem } from '../model';
 import './create-order-workbook-dropdown.scss';
-import { SVGS } from '@zonofi/seller-components';
 import { isUndefined } from 'lodash';
 
 interface CreateOrderWorkbookDropdownProps {
@@ -77,7 +76,7 @@ export const CreateOrderWorkbookDropdown: React.FC<
                 {total} products found for "{searchKey}"
               </span>
               <div className="select-enter-text primary-font-regular">
-                <img src={SVGS.EnterIcon} /> Enter to select
+                <img src={SHARED_SVGS.EnterIcon} /> Enter to select
               </div>
             </div>
           )}
@@ -138,15 +137,15 @@ export const CreateOrderWorkbookDropdown: React.FC<
                             <img
                               src={
                                 SchemeTypes.BUYXGETY === item?.promotionType
-                                  ? SVGS.FreeOfferSVG
-                                  : SVGS.DiscountOfferSVG
+                                  ? SHARED_SVGS.FreeOfferSVG
+                                  : SHARED_SVGS.DiscountOfferSVG
                               }
                               width="20"
                               height="20"
                               alt="discount"
                             />
                             <span className="product-promotion-item-text primary-font-regular">
-                              {item?.name }
+                              {item?.name}
                               {/* {item?.promotionType === SchemeTypes.BUYXGETY
                                 ? `Buy ${item?.minQtyASC}, get ${item?.freeQtyASC} frees`
                                 : `Buy ${item?.minQtyASC}, get ${item?.discount}% Discount`} */}

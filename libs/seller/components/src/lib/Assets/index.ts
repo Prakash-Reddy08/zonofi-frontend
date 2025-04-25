@@ -200,12 +200,6 @@ import ZoAiReportIcon2 from './svgs/zoai-report-icon-2.svg';
 import ZoAiReportIcon3 from './svgs/zoai-report-icon-3.svg';
 import ZoAiReportIcon4 from './svgs/zoai-report-icon-4.svg';
 
-import { ReactComponent as ERPConfigTabIcon1 } from './svgs/erp-config-tab.svg';
-import { ReactComponent as ERPConfigTabIcon2 } from './svgs/erp-column-mapping-tab.svg';
-import { ReactComponent as ERPConfigTabIcon3 } from './svgs/erp-download-tab.svg';
-import DiscountOfferSVG from './svgs/discount_offer.svg';
-import FreeOfferSVG from './svgs/free_offer.svg';
-import EnterIcon from './svgs/enter_mac_key.svg';
 import { ReactComponent as GeneralIconComponent } from './svgs/general.svg';
 import MyPlanIcon from './svgs/myPlan_Icon.svg';
 import RightArrowIcon from './svgs/right_arrow.svg';
@@ -427,12 +421,6 @@ export const SVGS = {
   OrderItem,
   InputInfo,
   InputPlaceHolder,
-  ERPConfigTabIcon1,
-  ERPConfigTabIcon2,
-  ERPConfigTabIcon3,
-  DiscountOfferSVG,
-  FreeOfferSVG,
-  EnterIcon,
   GeneralIconComponent,
   MyPlanIcon,
   RightArrowIcon,

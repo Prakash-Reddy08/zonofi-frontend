@@ -120,3 +120,4 @@ export * from './lib/add-to-cart/add-to-cart';
 export * from './lib/add-to-order/add-to-order';
 export * from './lib/text-with-offer/text-with-offer';
 export * from './lib/hooks/useReactTable';
+export * from './lib/Chip';
