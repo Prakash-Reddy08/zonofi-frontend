@@ -12,6 +12,7 @@ import {
   UploadOrderFlow,
   ErpOrderUploadBatchDetails,
   ProductsUpload,
+  CustomersUpload,
 } from '../../../screens';
 
 const nonDistrubutorRoutes = [
@@ -70,11 +71,11 @@ const nonDistrubutorRoutes = [
     element: ProductsUpload,
     permissions: ALL_ROUTES.PRODUCTS_UPLOAD.permissions,
   },
-  // {
-  //   value: ALL_ROUTES.CUSTOMERS_UPLOAD.path,
-  //   element: UploadOrderFlow,
-  //   permissions: ALL_ROUTES.CUSTOMERS_UPLOAD.permissions,
-  // },
+  {
+    value: ALL_ROUTES.CUSTOMERS_UPLOAD.path,
+    element: CustomersUpload,
+    permissions: ALL_ROUTES.CUSTOMERS_UPLOAD.permissions,
+  },
   {
     value: ALL_ROUTES.ERP_ORDER_UPLOAD_BATCH_DETAILS.path,
     element: ErpOrderUploadBatchDetails,

@@ -12,6 +12,7 @@ export interface Workspace {
   profilePic: string;
   timeZone: string;
   defaultCurrencyCode: string;
+  gstValidityEndDate?: string;
   isoLanguageCode: string;
   isoCountryCode: string;
   businessDetails?: WorkSpaceBusinessDetails;

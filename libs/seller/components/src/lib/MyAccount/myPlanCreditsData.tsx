@@ -359,6 +359,12 @@ export const MyPlanCreditsData: React.FC<MyPlanCreditsDataProps> = ({
         }}
         amount={topUpAmount}
         setAmount={setTopUpAmount}
+        availableMessageCredits={getFormattedAmount(
+          accountBalance?.find((x) => x?.balanceType === 'consumptions')?.amount
+        )}
+        availableOrderCredits={getFormattedAmount(
+          accountBalance?.find((x) => x?.balanceType === 'transactions')?.amount
+        )}
       />
     </div>
   );
