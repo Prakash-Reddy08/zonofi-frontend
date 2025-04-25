@@ -979,7 +979,6 @@ export type ProductPerformanceReportColumnKey =
   | 'sku'
   | 'productName'
   | 'category'
-  | 'division'
   | 'noOfOrders'
   | 'totalQty'
   | 'totalValue'
@@ -1051,9 +1050,9 @@ export type InvoiceReportColumnKey =
   | 'invoiceOrderValue'
   | 'numberOfSKUs'
   | 'dispatchDocNumber'
-  | 'dispacthDate'
-  | 'paymentID'
-  | 'amountPaid';
+  | 'dispacthDate';
+// | 'paymentID'
+// | 'amountPaid';
 
 export type CfaAddProductToOrderConfig =
   | 'skuCodeSelection'
