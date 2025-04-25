@@ -602,7 +602,8 @@ const CfaDivision: React.FC<cfaDivisionProps> = ({
                 InputProps={{
                   startAdornment: (
                     <InputAdornment position="start">
-                      <SearchIcon />
+                      {/* <SearchIcon /> */}
+                      <img src={SHARED_SVGS.SearchIconNew} width={20} alt="unchecked" />
                     </InputAdornment>
                   ),
                 }}
@@ -618,11 +619,13 @@ const CfaDivision: React.FC<cfaDivisionProps> = ({
                   '& .MuiOutlinedInput-notchedOutline': {
                     borderColor: '#d9d9d9',
                   },
+                  '& .MuiOutlinedInput-root.Mui-focused': {
+                    '& .MuiOutlinedInput-notchedOutline': {
+                      borderColor: '#32A7E8',
+                    },
+                  },
                   '&:hover .MuiOutlinedInput-notchedOutline': {
                     borderColor: '#b3b3b3',
-                  },
-                  '&.Mui-focused .MuiOutlinedInput-notchedOutline': {
-                    borderColor: '#32A7E8',
                   },
                 }}
               />
