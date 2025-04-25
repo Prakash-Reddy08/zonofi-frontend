@@ -19,7 +19,11 @@ import { useReactTableCell } from '@zonofi/seller-utilities';
 import { ERPDataSyncProductConfig } from '../products-upload-batch-details-table-config';
 import { MasterEnum } from '../../ERPDataSyncPreview/model';
 import { MappingStatusTag } from '@zonofi/seller-components';
-import { ThemeContext } from '@zonofi/shared';
+import {
+  ALL_ROUTES,
+  CFA_COMMERCE_APP_ROUTES,
+  ThemeContext,
+} from '@zonofi/shared';
 import { getTaskTag } from '../../ERPDataSyncPreview/hooks/getTaskStatus';
 
 export const useErpProductsUploadBatchDetails = () => {
@@ -181,11 +185,7 @@ export const useErpProductsUploadBatchDetails = () => {
 
   useEffect(() => {
     if (updateRecordAPIResponse?.isSuccess) {
-      navigate('/admin/orders', {
-        state: {
-          selectedTab: 3,
-        },
-      });
+      navigate(CFA_COMMERCE_APP_ROUTES.PRODUCTS_LIST);
     }
   }, [updateRecordAPIResponse]);
 

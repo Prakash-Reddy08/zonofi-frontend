@@ -68,6 +68,7 @@ export const ErpProductUploadBatchTable: React.FC<
         tableContainerStyles={{
           flex: 1,
         }}
+        wrapperClassName={'fixActionColumn'}
       />
       {status === BulkImportStatus.ANALYSED && (
         <div className="erp-product-list-container-footer">
