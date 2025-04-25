@@ -43,12 +43,12 @@ export const salesTeamCheckInReportConfig: Record<
     name: 'Payment Collected Value',
     alignment: 'flex-end',
   },
-  checkinPaymentsCollectedByUPI: {
-    name: 'Payments Collected By UPI',
-    alignment: 'flex-end',
-  },
   checkinPaymentsCollectedByCash: {
     name: 'Payments collected by Cash',
+    alignment: 'flex-end',
+  },
+  checkinPaymentsCollectedByUPI: {
+    name: 'Payments Collected By UPI',
     alignment: 'flex-end',
   },
   checkinPaymentsCollectedByCheque: {

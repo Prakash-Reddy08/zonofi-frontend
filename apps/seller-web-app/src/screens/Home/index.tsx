@@ -16,6 +16,7 @@ import {
   useLazyGetOnboardingStatusQuery,
   QueryBizUserResponse,
   useLazyGetWorkspaceQuery,
+  getWorkspaces,
 } from '@zonofi/seller-rtk-store';
 import {
   CompanyHome,
@@ -54,7 +55,8 @@ export const HomeLayout = () => {
   const [usertourUserData, setUsertourUserdata] = useState<any>({});
   const [newHomeScreen, setNewHomeScreen] = useState<boolean>(false);
   const [loading, setLoading] = useState<boolean>(false);
-  const [fetchWorkspaces, workspacesResponse] = useLazyGetWorkspaceQuery();
+
+  const workspaces = useAppSelector(getWorkspaces);
 
   addMessageListener(globalThis.sellerFirebaseMessaging);
 
@@ -101,7 +103,6 @@ export const HomeLayout = () => {
 
   useEffect(() => {
     if (process.env.NX_APP_ENV === 'QA' && USER_ID && USER_ID.length > 0) {
-      fetchWorkspaces();
       usertour.init(process.env.NX_USERTOUR_ENV_TOKEN_QA);
       console.log('triggered');
       console.log(
@@ -138,25 +139,18 @@ export const HomeLayout = () => {
   }, [USER_ID]);
 
   useEffect(() => {
-    if (
-      workspacesResponse &&
-      workspacesResponse?.isSuccess &&
-      !workspacesResponse?.isFetching
-    ) {
-      console.log('workspaces response : ', workspacesResponse?.data);
-      setNewSellerName(
-        workspacesResponse?.data?.[0]?.businessDetails?.companyName
-      );
+    if (workspaces) {
+      console.log('workspaces response : ', workspaces);
+      setNewSellerName(workspaces?.[0]?.businessDetails?.companyName);
       const shouldNewHomePageBeRendered =
-        workspacesResponse?.data?.[0]?.isSelfService &&
-        workspacesResponse?.data?.[0]?.isSellerTeamOwner;
+        workspaces?.[0]?.isSelfService && workspaces?.[0]?.isSellerTeamOwner;
       if (shouldNewHomePageBeRendered) {
         setNewHomeScreen(true);
       } else {
         setNewHomeScreen(false);
       }
     }
-  }, [workspacesResponse]);
+  }, [workspaces]);
 
   return (
     <Suspense fallback={<div>Loading...</div>}>

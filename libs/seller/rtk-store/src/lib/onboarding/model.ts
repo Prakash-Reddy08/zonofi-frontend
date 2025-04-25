@@ -315,3 +315,34 @@ export interface QueryBizUserResponse {
     };
   };
 }
+
+export interface TopUpRequest {
+  body: {
+    workspaceId?: string;
+    amount: number;
+    transactionCredit: number;
+    consumptionCredit: number;
+  };
+  params: {
+    sellerWorkspaceId: string;
+  };
+}
+
+export interface TopUpResponse {
+  accountBillingId: string;
+  amount: number;
+  consumptionCredit: number;
+  createdDate: string;
+  encryptedHostedPageId: string;
+  hostedPageId: string;
+  id: string;
+  redirectUrl: string;
+  status: string;
+  transactionCredit: number;
+  type: string;
+  updatedDate: string;
+  zohoInvoiceId: null;
+  zohoPaymentId: null;
+  zohoPlanCode: null;
+  zohoWebhookPayload: null;
+}

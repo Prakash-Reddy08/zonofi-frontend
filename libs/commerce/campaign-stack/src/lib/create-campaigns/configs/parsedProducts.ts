@@ -10,7 +10,7 @@ export const parsedProductsList: Record<any, ColumnConfig> = {
         isComponent: true
       },
       price: {name: 'Price'},
-      packSize: {name: 'packSize'},
+      packSize: {name: 'Pack Size'},
       action: {
         name: '',
         alignment: 'flex-end',
