@@ -7,6 +7,7 @@ import {
   MobileSiftScreen,
   dispatch,
   getMobileAppliedFilterByScreen,
+  getSearchKey,
   getSelectedPrincipalAccount,
   getWorkspaceId,
   updateCurrentChannel,
@@ -15,6 +16,7 @@ import {
   updatedBuyerSelectedIds,
   useAppSelector,
   useGetThreadFiltersMutation,
+  useLazySearchThreadsQuery,
 } from '@zonofi/seller-rtk-store';
 import {
   AnimatedSearchBar,
@@ -49,12 +51,14 @@ export const CreateOrderFromThreadScreen: React.FC<
       screen: MobileSiftScreen.CUSTOMER_THREADS,
     });
   const [fetchThreadFilters] = useGetThreadFiltersMutation();
+  const [fetchSearchThreads, searchResponse] = useLazySearchThreadsQuery();
 
   const selectedPrincipalAccount = useAppSelector(getSelectedPrincipalAccount);
   const workspaceId = useAppSelector(getWorkspaceId);
   const appliedFilters = useAppSelector(
     getMobileAppliedFilterByScreen(MobileSiftScreen.CUSTOMER_THREADS)
   );
+  const searchKey = useAppSelector(getSearchKey);
 
   const threadLength = useMemo(() => {
     return threads.length;
@@ -95,9 +99,9 @@ export const CreateOrderFromThreadScreen: React.FC<
     });
   }, []);
 
-  useEffect(() => {
-    fetchData();
-  }, [isFilterApplied, appliedFilters]);
+  // useEffect(() => {
+  //   fetchData();
+  // }, [isFilterApplied, appliedFilters]);
 
   useFocusEffect(
     useCallback(() => {
@@ -107,6 +111,15 @@ export const CreateOrderFromThreadScreen: React.FC<
       };
     }, [])
   );
+
+  useEffect(() => {
+    if (searchKey && searchKey?.length > 2) {
+      fetchSearchThreads({
+        searchKey,
+        sellerWorkspaceId: workspaceId,
+      });
+    }
+  }, [searchKey]);
 
   const handleGoBack = () => {
     navigation.canGoBack() && navigation.goBack();
