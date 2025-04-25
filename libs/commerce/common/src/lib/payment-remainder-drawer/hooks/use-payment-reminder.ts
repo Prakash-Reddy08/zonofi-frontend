@@ -10,7 +10,13 @@ import { useEffect, useMemo, useState } from 'react';
 import { PaymentReminderItem, ToastMsg, ToastType } from './interface';
 import moment from 'moment';
 
-export const usePaymentReminder = ({ onClose }: { onClose: () => void }) => {
+export const usePaymentReminder = ({
+  onClose,
+  setToast,
+}: {
+  onClose: () => void;
+  setToast: (val: { toastMessage: string; displayToast: boolean }) => void;
+}) => {
   const workspaceId = useAppSelector(getWorkspaceId);
 
   const [paymentReminderItems, setPaymentReminderItems] = useState<
@@ -40,8 +46,10 @@ export const usePaymentReminder = ({ onClose }: { onClose: () => void }) => {
     ],
     []
   );
+  console.log(paymentReminderItems, 'return the paymentReminderItems');
 
   const handleAddNewReminder = () => {
+    console.log('Add New Reminder');
     const newReminder: PaymentReminderItem = {
       id: '',
       reminderDueOption: reminderDueOptions[0].value,
@@ -71,6 +79,7 @@ export const usePaymentReminder = ({ onClose }: { onClose: () => void }) => {
 
   const createPaymentReminder = () => {
     console.log('createpaymentreminder called');
+    console.log(paymentReminderItems, 'return the PaymentReminder');
     paymentReminderItems?.map((item) => {
       const body: any = {
         scheduledTime: convertToTimeString(
@@ -80,6 +89,7 @@ export const usePaymentReminder = ({ onClose }: { onClose: () => void }) => {
         triggerDays: Number(item?.noOfDays),
         triggerCondition: item?.reminderDueOption,
         customerSegmentChannelId: '',
+        ...(item?.id ? { id: item.id } : {}),
       };
       schedulePaymentReminderReq({
         body: body,
@@ -94,6 +104,10 @@ export const usePaymentReminder = ({ onClose }: { onClose: () => void }) => {
           paymentReminderId: item,
         },
       });
+    });
+    setToast({
+      toastMessage: 'Payment Reminder Scheduled',
+      displayToast: true,
     });
   };
 
