@@ -288,7 +288,11 @@ export const InvoiceDownloadAction: React.FC<Props> = ({
       text: 'Send Payment Request',
       icon: SHARED_SVGS.SendArrowBlack,
       onClick: (inviteId: string) => {
-        if (individualInvoiceStatus && individualInvoiceStatus !== 'PD') {
+        if (
+          individualInvoiceStatus &&
+          individualInvoiceStatus !== 'PD' &&
+          individualInvoiceStatus !== 'C'
+        ) {
           onOpenSendPRDrawer && onOpenSendPRDrawer();
           dispatch(
             updateChatActionDrawer({

@@ -109,7 +109,7 @@ export const InvoicesScreen: React.FC = () => {
   const sellerWorkspaceId = selectedPrinci?.principalWorkspaceId || workspaceId;
   const selectedPrincipalName = selectedPrincipal.spaceName;
   const { theme } = currentTheme;
-  
+
   const loggedInUserType = useGetLoggedInUserType();
   const loginType =
     loggedInUserType === 'principal'
@@ -677,6 +677,7 @@ export const InvoicesScreen: React.FC = () => {
               onClose={() => setOpenSendInvoiceDrawer(false)}
               selectedInvoiceId={selectedInvoiceId}
               setToast={setToast}
+              toast={toast}
             />
             <ZoToast
               toastMessage={toast.toastMessage}

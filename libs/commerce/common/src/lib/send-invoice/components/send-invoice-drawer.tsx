@@ -15,6 +15,7 @@ interface SendInvoiceDrawerProps {
   onClose: () => void;
   selectedInvoiceId: string;
   setToast: (val: { toastMessage: string; displayToast: boolean }) => void;
+  toast: { toastMessage: string; displayToast: boolean };
 }
 
 export const SendInvoiceDrawer: React.FC<SendInvoiceDrawerProps> = ({
@@ -22,14 +23,23 @@ export const SendInvoiceDrawer: React.FC<SendInvoiceDrawerProps> = ({
   onClose,
   selectedInvoiceId,
   setToast,
+  toast,
 }) => {
-  const { invoice, sendInvoiceClick, fetchDownload, toastMsg, setToastMsg } =
-    useSendInvoiceDrawer({
-      invoiceId: selectedInvoiceId,
-      drawerOpen: drawerOpen,
-      onClose: onClose,
-      setToast,
-    });
+  const {
+    invoice,
+    sendInvoiceClick,
+    fetchDownload,
+    toastMsg,
+    setToastMsg,
+    lineItems,
+    isLoading,
+  } = useSendInvoiceDrawer({
+    invoiceId: selectedInvoiceId,
+    drawerOpen: drawerOpen,
+    onClose: onClose,
+    setToast: setToast,
+    toast: toast,
+  });
   return (
     <Drawer
       open={drawerOpen}
@@ -49,7 +59,11 @@ export const SendInvoiceDrawer: React.FC<SendInvoiceDrawerProps> = ({
           onClose={onClose}
           fetchDownload={fetchDownload}
         />
-        <SendInvoiceDrawerBody data={[]} invoice={invoice} />
+        <SendInvoiceDrawerBody
+          data={lineItems}
+          invoice={invoice}
+          isLoading={isLoading}
+        />
         <SendInvoiceDrawerFooter
           sendInvoiceClick={sendInvoiceClick}
           onClose={onClose}
