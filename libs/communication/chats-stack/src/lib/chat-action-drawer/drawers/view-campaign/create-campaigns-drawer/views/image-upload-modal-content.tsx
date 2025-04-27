@@ -199,7 +199,7 @@ export const ImageUploadModalContent: React.FC<
           position: 'relative',
           marginTop: 30,
           overflow: 'hidden',
-          height: '40vh',
+          height: 360,
           borderRadius: 12,
         }}
       >
