@@ -333,12 +333,12 @@ export const CreateCampaign: React.FC<CreateCampaignProps> = ({
           />
         }
         customModalStyle={{
-          width: '48%',
-          height: '65%',
+          width: 730,
+          height: 550,
           borderRadius: 16,
           minWidth: 480,
           minHeight: 440,
-          padding: 50,
+          padding: 34,
           paddingRight: 70,
           paddingLeft: 70,
         }}
