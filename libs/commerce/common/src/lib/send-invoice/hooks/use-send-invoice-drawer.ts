@@ -82,6 +82,15 @@ export const useSendInvoiceDrawer = ({
     const messageId = uuid.v4() as string;
     const inviteIds = [];
     inviteIds.push(invoice?.inviteId);
+    const newData = [];
+    newData.push({
+      id: invoice.id,
+      docNumber: invoice?.docNumber,
+      dueDate: invoice?.dueDate,
+      invoiceAmount: Number(invoice?.invoiceAmount),
+      docs: [...invoice.docs],
+      invoiceDate: invoice.invoiceDate,
+    });
     const payload: SendInvoiceRequest = {
       body: {
         inviteIds: inviteIds,
@@ -93,14 +102,7 @@ export const useSendInvoiceDrawer = ({
           chnType: 'C',
           _v: 2,
           source: 'system',
-          data: {
-            id: invoice.id,
-            docNumber: invoice?.docNumber,
-            dueDate: invoice?.dueDate,
-            invoiceAmount: Number(invoice?.invoiceAmount),
-            docs: [...invoice.docs],
-            invoiceDate: invoice.invoiceDate,
-          },
+          data: newData,
         },
       },
       params: {
@@ -127,7 +129,7 @@ export const useSendInvoiceDrawer = ({
       toastMessage: '',
       displayToast: false,
     });
-  },[drawerOpen]);
+  }, [drawerOpen]);
 
   useEffect(() => {
     getPaymentInvoiceByIdReq({
