@@ -1,4 +1,4 @@
-import React, { Suspense, useState } from 'react';
+import React, { Suspense } from 'react';
 import {
   DtTourSidebarLeftRefs,
   DtTourSidebarRightRefs,
@@ -10,7 +10,6 @@ import { Environment } from '@zonofi/shared';
 import './primary-sidebar.css';
 import { useGetLoggedInUserType } from '@zonofi/seller-rtk-store';
 import { getConfigValue } from '@zonofi/common';
-import { ChecklistDrawer } from '../checklist-drawer-sidebar/checklist-drawer';
 
 interface PrimarySideBarProps {
   leftSidebarTourRefs: DtTourSidebarLeftRefs;
@@ -34,9 +33,6 @@ export const PrimarySideBar: React.FC<PrimarySideBarProps> = ({
   //     default: SidebarRight,
   //   }))
   // );
-  const [showChecklistSidebar, setShowChecklistSidebar] =
-    useState<boolean>(true);
-
   return (
     <Suspense fallback={<div>Loading...</div>}>
       <div style={styles.root}>
@@ -45,9 +41,6 @@ export const PrimarySideBar: React.FC<PrimarySideBarProps> = ({
           <SidebarRight tourRefs={rightSidebarTourRefs} />
         )}
       </div>
-      {showChecklistSidebar && (
-        <ChecklistDrawer onClose={setShowChecklistSidebar} />
-      )}
     </Suspense>
   );
 };
