@@ -329,38 +329,44 @@ export const Templates: React.FC<TemplatesProps> = ({
         setShowTemplateSelectWarning={setShowTemplateSelectWarning}
       />
       {isTemplatesLoading ? (
-        <div
-          style={{
-            flex: 1,
-            display: 'flex',
-            width: '90%',
-            minHeight: '77vh',
-          }}
-        >
-          <div
-            style={{
-              ...globalStyles.displayFlex,
-              justifyContent: 'space-around',
-              flexWrap: 'wrap',
-              width: '100%',
-            }}
-          >
-            {Array.from({ length: 8 })?.map((item, index) => (
-              <div style={{ height: 400, width: '22%' }}>
-                <Skeleton
-                  animation="wave"
-                  variant="text"
-                  sx={{
-                    flex: '1 1 0',
-                    height: '100%',
-                    marginTop: `-${18 * (index + 1)}px`,
-                    borderRadius: '8px',
-                  }}
-                />
-              </div>
-            ))}
-          </div>
-        </div>
+         <div
+         style={{
+           flex: 1,
+           display: 'flex',
+           width: '90%',
+           minHeight: '77vh',
+         }}
+       >
+         <div
+           style={{
+             columnCount: 4,
+             columnGap: 20,
+
+             width: '100%',
+           }}
+         >
+           {Array.from({ length: 8 })?.map((item, index) => (
+             <div
+               style={{
+                 height: ((index + 1) % 4 === 1 || (index + 1) % 4 === 0) ? 320 : 280,
+                 width: '100%',
+                 ...globalStyles.mB16,
+               }}
+             >
+               <Skeleton
+                 animation="wave"
+                 variant="text"
+                 sx={{
+                   flex: '1 1 0',
+                   height: '100%',
+                   '-webkit-transform': 'none',
+                   borderRadius: '8px',
+                 }}
+               />
+             </div>
+           ))}
+         </div>
+       </div>
       ) : (
         <div className="campaign-template-list-container">
           <div className="campaign-template-list">
