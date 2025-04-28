@@ -178,11 +178,12 @@ export const useAssignSegmentsAndRoutes = ({
         actionPerformed: 'assigned',
         entity: 'segments/routes',
       });
+     
       dispatch(
         updateActionToastData({
           visibility: true,
           title: actionToastContentData.title,
-          description: `Successfully assigned ${channelIds.length} new segments to ${selectedCustomerIds.length} customers.`,
+          description: `Successfully assigned ${selectedRouteSegments.length} new segments to ${selectedCustomerSegments.length} customers.`,
           type: MultiToastType.SUCCESS,
         })
       );
