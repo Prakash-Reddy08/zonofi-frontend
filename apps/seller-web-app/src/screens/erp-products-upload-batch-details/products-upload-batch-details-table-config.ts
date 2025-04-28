@@ -1,6 +1,11 @@
 import { ColumnConfig } from '@zonofi/seller-rtk-store';
 
 export const ERPDataSyncProductConfig: Record<any, ColumnConfig> = {
+  update: {
+    name: 'Update',
+    isVisible: false,
+    isCheckboxField: true,
+  },
   sNo: {
     name: 'S.No',
   },
