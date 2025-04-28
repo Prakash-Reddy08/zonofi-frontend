@@ -25,6 +25,7 @@ import Icon from 'react-native-easy-icon';
 import { AvatarSizeVariants, ZoAvatar } from '@zonofi/zo-components';
 import './customer-details-drawer.scss';
 
+
 export interface CustomerDetailsDrawer {
   open: boolean;
   closeDrawer: () => void;
@@ -350,7 +351,7 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
                   >
                     {truncateText(customerDetails.customerName || '', 15, ellipsisEnabled)}
                   </div>
-                  {customerDetails?.status === 'N' && (
+                  {/* {customerDetails?.status === 'N' && (
                     <span title={'WhatsApp Disabled'}>
                       <span
                         className="icon"
@@ -363,7 +364,7 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
                         />
                       </span>
                     </span>
-                  )}
+                  )} */}
                   <CustomerListStatusTag isActive={customerDetails.isActive} />
                   {/* <span className='headStatus'>
                     {customerDetails.invitationNotSent && (

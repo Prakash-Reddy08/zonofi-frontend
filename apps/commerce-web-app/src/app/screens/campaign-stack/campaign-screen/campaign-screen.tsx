@@ -63,6 +63,8 @@ export const CampaignScreen: React.FC<{}> = () => {
     setActionType,
     revenueBreakdownData,
     campaignDayWiseReport,
+    publishNow, 
+    setPublishNow
   } = useCampaingScreen();
 
   const action = location.state && location.state.action;
@@ -241,6 +243,7 @@ export const CampaignScreen: React.FC<{}> = () => {
       </div>
     );
   };
+  console.log('successModal', successModal)
 
   return (
     <>
@@ -403,11 +406,12 @@ export const CampaignScreen: React.FC<{}> = () => {
             setActionType={setActionType}
             setSuccessModal={setSuccessModal}
             successModal={successModal}
+            setPublishNow={setPublishNow}
           />
         )}
       </div>
 
-      <SuccessModal
+      {/* <SuccessModal
         open={successModal}
         onClose={() => {
           setSuccessModal(false);
@@ -423,6 +427,58 @@ export const CampaignScreen: React.FC<{}> = () => {
           >
             <GetString
               text={'You have successfully published campaign'}
+              fontColor="#595959"
+              fontSize="16px"
+              fontStyle="regular"
+            />
+          </div>
+        }
+        primaryButton={{
+          text: 'View Campaign',
+          onPress: () => {
+            if (campaignId) {
+              navigate(
+                `${CFA_COMMERCE_APP_ROUTES.CAMPAIGN_DETAILS}?id=${campaignId}`
+              );
+            }
+          },
+        }}
+        cancelButton={{
+          text: 'Close',
+          onPress: () => {
+            setSuccessModal(false);
+          },
+        }}
+        headingStyle={{ fontSize: 14, color: '#000000', fontWeight: 600 }}
+        contentStyle={{ fontSize: 16, fontWeight: 400, color: '#595959' }}
+        imageContent={
+          <img src={SHARED_SVGS?.CampaginSuccessSvg} alt="campaginSuccess" />
+        }
+      /> */}
+        <SuccessModal
+        open={successModal}
+        onClose={() => {
+          setSuccessModal(false);
+        }}
+        heading={
+          publishNow
+            ? 'Campaign Published'
+            : 'Campaign Saved as Draft'
+        }
+        content={
+          <div
+            style={{
+              display: 'flex',
+              flexDirection: 'column',
+              alignItems: 'center',
+            }}
+          >
+            <GetString
+              text={
+                publishNow
+                  ? 'You have successfully published campaign'
+                  : 'Campaign saved successfully! You can publish later from the campaign list or detailed view'
+              }
               fontColor="#595959"
               fontSize="16px"
               fontStyle="regular"

@@ -162,7 +162,7 @@ export const CampaignCustomerScreen: React.FC<
       .then(({ message }) => {
         resetPageNo();
         fetchCampaignCustomerApiCall(campaignId);
-        dispatch(updatedBuyerSelectedIds(id));
+        dispatch(updatedBuyerSelectedIds({ id }));
         onCustomerPressFromModal(id);
         dispatch(
           showToast({
@@ -232,7 +232,7 @@ export const CampaignCustomerScreen: React.FC<
                     index={index}
                     datalength={customerList?.length}
                     onCustomerPress={(item: AllContactsData) =>
-                      dispatch(updatedBuyerSelectedIds(item?.id))
+                      dispatch(updatedBuyerSelectedIds({ id: item?.id }))
                     }
                     showSelection
                     needTopRadius

@@ -248,7 +248,7 @@ export const ZoCustomerDetails: React.FC<ZoCustomerDetailsProps> = ({
                   />
                 </span>
               </span>
-              {customer.invitationNotSent && (
+              {/* {customer.invitationNotSent && (
                 <span title={'WhatsApp Disabled'}>
                   <span className="icon">
                     <img
@@ -257,7 +257,7 @@ export const ZoCustomerDetails: React.FC<ZoCustomerDetailsProps> = ({
                     />
                   </span>
                 </span>
-              )}
+              )} */}
               {/* {customer.invitationNotSent && (
                 <span className="notsent">Not Sent</span>
               )}
