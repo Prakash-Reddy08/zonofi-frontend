@@ -37,45 +37,35 @@ export const buyerToSellerSlice = createSlice({
   reducers: {
     updatedBuyerSelectedIds(
       state,
-      action: PayloadAction<
-        | string
-        | number
-        | (string | number)[]
-        | null
-        | {
-            id: string | number | (string | number)[] | null;
-            isSingleSelection?: boolean;
-          }
-      >
+      action: PayloadAction<null | {
+        id: string | number | (string | number)[];
+        isSingleSelection?: boolean;
+      }>
     ) {
-      let payload = action.payload;
-      let isSingleSelection = false;
+      const payload = action.payload;
 
-      if (
-        typeof payload === 'object' &&
-        payload !== null &&
-        !Array.isArray(payload) &&
-        'id' in payload
-      ) {
-        isSingleSelection = payload.isSingleSelection || false;
-        payload = payload.id;
+      if (payload === null) {
+        state.buyerSelectedIds = [];
+        return;
       }
 
-      if (Array.isArray(payload)) {
-        state.buyerSelectedIds = payload.filter((id) => id != null);
-      } else if (payload !== null) {
+      const { id, isSingleSelection = false } = payload;
+
+      if (Array.isArray(id)) {
+        state.buyerSelectedIds = id.filter((item) => item != null);
+      } else if (id !== null) {
         if (isSingleSelection) {
-          if (state.buyerSelectedIds.includes(payload)) {
+          if (state.buyerSelectedIds.includes(id)) {
             state.buyerSelectedIds = [];
           } else {
-            state.buyerSelectedIds = [payload];
+            state.buyerSelectedIds = [id];
           }
         } else {
-          const idIndex = state.buyerSelectedIds.indexOf(payload);
+          const idIndex = state.buyerSelectedIds.indexOf(id);
           if (idIndex > -1) {
             state.buyerSelectedIds.splice(idIndex, 1);
           } else {
-            state.buyerSelectedIds.push(payload);
+            state.buyerSelectedIds.push(id);
           }
         }
       } else {

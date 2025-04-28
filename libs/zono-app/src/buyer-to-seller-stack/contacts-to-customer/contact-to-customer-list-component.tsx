@@ -33,7 +33,7 @@ export const ContactToCustomerListComponent: React.FC<
     useBulkCustomersUploadMutation();
 
   const onCustomerPress = (item: AllContactsData) => {
-    dispatch(updatedBuyerSelectedIds(item?.id));
+    dispatch(updatedBuyerSelectedIds({ id: item?.id }));
   };
 
   const onAddingBulkCustomersPress = () => {
