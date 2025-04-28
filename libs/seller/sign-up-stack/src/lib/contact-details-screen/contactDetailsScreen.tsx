@@ -73,36 +73,17 @@ export const ContactDetailsScreen: React.FC<ContactDetailsScreenProps> = ({
   return (
     <SignUpContainer customClass="custom">
       <div className="contact-details-screen">
-        <h2 className="primary-font-semibold seller-font-size-heading">
-          Contact Details
-        </h2>
+        <div className="contact-details-screen-header">
+          <h2 className="primary-font-semibold seller-font-size-heading">
+            Contact Details
+          </h2>
+          <span className="primary-font-regular seller-font-size-small sub-heading">
+            Please provide your primary contact information for account
+            communication.
+          </span>
+        </div>
 
         <div className="contact-details-section">
-          <h3 className="primary-font-semibold">Contact Details</h3>
-          <div className="info-block">
-            <span className="PhoneIcon">
-              <img
-                src={SVGS.PhoneIcon}
-                width={20}
-                height={20}
-                className="PhoneIcon"
-              />
-            </span>
-            <div className="contactInfo">
-              <label>Mobile Number</label>
-              <p className="primary-font-regular">
-                +91 {sellerDetails?.phoneNumber}{' '}
-                <span className="icon" style={{ marginLeft: '2px' }}>
-                  <img
-                    src={SVGS.SuccessTick}
-                    width={20}
-                    height={20}
-                    className="SuccessTick"
-                  />
-                </span>
-              </p>
-            </div>
-          </div>
           <div className="input_sec">
             <div>
               <ZoInputText
@@ -182,6 +163,30 @@ export const ContactDetailsScreen: React.FC<ContactDetailsScreenProps> = ({
                   {emailIdError}{' '}
                 </div>
               )}
+            </div>
+          </div>
+          <div className="info-block">
+            <span className="PhoneIcon">
+              <img
+                src={SVGS.PhoneIcon}
+                width={20}
+                height={20}
+                className="PhoneIcon"
+              />
+            </span>
+            <div className="contactInfo">
+              <label>Mobile Number</label>
+              <p className="primary-font-regular">
+                +91 {sellerDetails?.phoneNumber}{' '}
+                <span className="icon" style={{ marginLeft: '2px' }}>
+                  <img
+                    src={SVGS.SuccessTick}
+                    width={20}
+                    height={20}
+                    className="SuccessTick"
+                  />
+                </span>
+              </p>
             </div>
           </div>
         </div>

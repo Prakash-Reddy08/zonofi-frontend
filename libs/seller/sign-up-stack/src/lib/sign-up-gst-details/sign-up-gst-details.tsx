@@ -36,11 +36,13 @@ export const SignUpGSTDetails: React.FC<SignUpGSTDetailsProps> = ({
     <SignUpContainer>
       <div className="gstin_screen">
         <div className="gstintop_sec">
-          <h2 className="primary-font-bold">Let's get you registered!</h2>
-          <p className="primary-font-regular">
-            We noticed you aren't registered as a seller yet. Please enter your
-            GSTIN so we can verify your details.
-          </p>
+          <span className="primary-font-semibold seller-font-size-medium heading">
+            We noticed you’re not registered with us yet!
+          </span>
+          <span className="primary-font-regular seller-font-size-medium sub-heading">
+            Let's complete your seller registration. Please enter your GSTIN to
+            verify your business details.
+          </span>
         </div>
         <div className="gstin_screen_sec">
           <ZoInputText
@@ -74,16 +76,6 @@ export const SignUpGSTDetails: React.FC<SignUpGSTDetailsProps> = ({
               </span>
             }
           />
-          <p className="sellerProfile">
-            <img
-              src={SVGS.InfoIcon}
-              width={16}
-              height={16}
-              className="InfoIcon"
-            />
-            We use your GSTIN to fetch your business information and set up your
-            seller profile.
-          </p>
           <ZoButton
             onClick={validateGST}
             isLoading={isValidatingGST}
@@ -112,6 +104,10 @@ export const SignUpGSTDetails: React.FC<SignUpGSTDetailsProps> = ({
           </span>
         </div>
       </div>
+      <span className="primary-font-regular seller-font-size-regular gst-text">
+        We use your GSTIN to retrieve business details and <br />
+        set up your seller profile.
+      </span>
     </SignUpContainer>
   );
 };

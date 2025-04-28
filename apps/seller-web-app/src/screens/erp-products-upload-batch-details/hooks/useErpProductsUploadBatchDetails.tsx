@@ -20,8 +20,8 @@ import { ERPDataSyncProductConfig } from '../products-upload-batch-details-table
 import { MasterEnum } from '../../ERPDataSyncPreview/model';
 import { MappingStatusTag } from '@zonofi/seller-components';
 import {
-  ALL_ROUTES,
-  CFA_COMMERCE_APP_ROUTES,
+  PRINCIPAL_COMMERCE_APP_ROUTES,
+  SHARED_SVGS,
   ThemeContext,
 } from '@zonofi/shared';
 import { getTaskTag } from '../../ERPDataSyncPreview/hooks/getTaskStatus';
@@ -47,6 +47,7 @@ export const useErpProductsUploadBatchDetails = () => {
   const [selectedTab, setSelectedTab] = useState(0);
   const [pageNo, setPageNo] = useState(1);
   const [pageSize, setPageSize] = useState(20);
+  const [selectedRows, setSelectedRows] = useState<string[]>([]);
   const [getProductsPreviewAPI, getProductsPreviewAPIResponse] =
     useLazyGetBulkImportDataQuery();
   const tempConfig = useMemo(() => {
@@ -60,11 +61,45 @@ export const useErpProductsUploadBatchDetails = () => {
       status !== BulkImportStatus.PROCESSING
     ) {
       const { taskStatus, reason, ...rest } = temp;
+      if (status === BulkImportStatus.ANALYSED) {
+        rest['update'] = {
+          ...temp.update,
+          isVisible: true,
+        };
+      }
       return rest;
     }
     return temp;
   }, [status]);
-  const columns = useReactTableCell(tempConfig);
+  const columns = useReactTableCell(
+    tempConfig,
+    undefined,
+    undefined,
+    undefined,
+    undefined,
+    undefined,
+    {
+      handleCheckboxClick: () => {
+        if (
+          selectedRows.length ===
+          getProductsPreviewAPIResponse?.data?.records?.length
+        ) {
+          setSelectedRows([]);
+        } else {
+          setSelectedRows(
+            getProductsPreviewAPIResponse?.data?.records?.map(
+              (x: any) => x?.id
+            ) ?? []
+          );
+        }
+      },
+      checkboxIcon:
+        selectedRows.length ===
+        getProductsPreviewAPIResponse?.data?.records?.length
+          ? SHARED_SVGS.CheckBoxZonoBlue
+          : SHARED_SVGS.CheckBoxDefault,
+    }
+  );
   const onSetPageNo = (pageNumber: number) => {
     setPageNo(pageNumber);
   };
@@ -83,9 +118,24 @@ export const useErpProductsUploadBatchDetails = () => {
   };
 
   const uploadProducts = () => {
+    const records = getProductsPreviewAPIResponse?.data?.records?.filter(
+      (item) => selectedRows.includes(item?.id)
+    );
+    const body = records?.map((item) => {
+      return {
+        id: item?.id,
+        phone: item?.phone,
+        distributorCode: item?.distributorCode,
+        customerDetails_companyName: item?.customerDetails_companyName,
+        mapping_status: item?.mapping_status,
+        mapping_criteria: item?.mapping_criteria,
+        mapping_selected: item?.mapping_selected,
+        toBeProcessed: item?.toBeProcessed,
+      };
+    });
     updateRecordAPI({
       uploadBatchId: batchId,
-      body: [],
+      body: body,
       params: {
         isConfirmed: true,
       },
@@ -137,10 +187,32 @@ export const useErpProductsUploadBatchDetails = () => {
       </span>
     );
   };
-
+  const onToggle = (id: string) => {
+    if (!id) return;
+    if (selectedRows.includes(id)) {
+      setSelectedRows(selectedRows.filter((row) => row !== id));
+    } else {
+      setSelectedRows([...selectedRows, id]);
+    }
+  };
   const getColumnData = useCallback(() => {
     return getProductsPreviewAPIResponse?.data?.records?.map((item, index) => {
       return {
+        update: (
+          <img
+            alt="checkbox"
+            className="erp-sync-checkbox"
+            src={
+              selectedRows.includes(item?.id)
+                ? SHARED_SVGS.CheckBoxZonoBlue
+                : SHARED_SVGS.CheckBoxDefault
+            }
+            onClick={() => onToggle(item?.id)}
+            style={{
+              paddingLeft: '5px',
+            }}
+          />
+        ),
         sNo: getProductsPreviewAPIResponse?.data?.startRecord + index,
         productName: item.name || '-',
         sku: item?.parentSku,
@@ -166,7 +238,7 @@ export const useErpProductsUploadBatchDetails = () => {
         taskStatus: item?.upload_status ? getTaskTag(item?.upload_status) : '',
       };
     });
-  }, [getProductsPreviewAPIResponse]);
+  }, [getProductsPreviewAPIResponse, selectedRows]);
   useEffect(() => {
     if (batchId) {
       getProductsPreviewAPI({
@@ -185,7 +257,7 @@ export const useErpProductsUploadBatchDetails = () => {
 
   useEffect(() => {
     if (updateRecordAPIResponse?.isSuccess) {
-      navigate(CFA_COMMERCE_APP_ROUTES.PRODUCTS_LIST);
+      navigate(PRINCIPAL_COMMERCE_APP_ROUTES.PRODUCTS_UPLOAD_HISTORY);
     }
   }, [updateRecordAPIResponse]);
 
