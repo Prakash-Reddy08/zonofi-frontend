@@ -25,6 +25,7 @@ import Icon from 'react-native-easy-icon';
 import { AvatarSizeVariants, ZoAvatar } from '@zonofi/zo-components';
 import './customer-details-drawer.scss';
 
+
 export interface CustomerDetailsDrawer {
   open: boolean;
   closeDrawer: () => void;
@@ -338,7 +339,16 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
                       textTransform: 'capitalize',
                     }}
                   >
-                    {customerDetails.customerName}
+                    <span title={customerDetails?.customerName}>
+                      <span>
+                        {customerDetails?.customerName?.length <= 30
+                          ? customerDetails?.customerName
+                          : `${customerDetails?.customerName?.substring(
+                              0,
+                              30
+                            )}...`}
+                      </span>
+                    </span>
                   </Text>
                   {customerDetails?.status === 'N' && (
                     <span title={'WhatsApp Disabled'}>
