@@ -186,7 +186,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
           setOpenProductUploadDrawer={setOpenProductUploadDrawer}
           selectAndSearchProductsClick={setOpenProductsDrawer}
         />
-      ) : (
+      ) : !_.isUndefined(productsData) && productsData?.length > 0 ? (
         <AllInclusiveTable
           columns={parsedColumns}
           data={getProductData() || []}
@@ -197,7 +197,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
           }}
           wrapperClassName={'fixActionColumn custom-table'}
         />
-      )}
+      ) : null}
 
       {actionToastData.visibility && (
         <MultiToast
