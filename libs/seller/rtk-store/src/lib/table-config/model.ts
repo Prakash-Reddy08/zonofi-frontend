@@ -958,7 +958,8 @@ export type CustomerCfaReportColumnKey =
   | 'cfaName'
   | 'customerName'
   | 'totalOrderValue'
-  | 'totalSku';
+  | 'totalSku'
+  | 'noOfOrders';
 // | 'totalOrders'
 
 export type CustomerPerformanceReportColumnKey =
@@ -990,6 +991,7 @@ export type OrderDetailsReportsColumnKey =
   | 'sNo'
   | 'orderNumber'
   | 'orderDate'
+  | 'orderStatus'
   | 'cfaName'
   | 'customerName'
   | 'salesrepName'
