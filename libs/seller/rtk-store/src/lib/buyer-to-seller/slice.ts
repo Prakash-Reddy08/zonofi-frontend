@@ -37,16 +37,46 @@ export const buyerToSellerSlice = createSlice({
   reducers: {
     updatedBuyerSelectedIds(
       state,
-      action: PayloadAction<string | number | (string | number)[] | null>
+      action: PayloadAction<
+        | string
+        | number
+        | (string | number)[]
+        | null
+        | {
+            id: string | number | (string | number)[] | null;
+            isSingleSelection?: boolean;
+          }
+      >
     ) {
-      if (Array.isArray(action.payload)) {
-        state.buyerSelectedIds = action.payload.filter((id) => id != null);
-      } else if (action.payload !== null) {
-        const idIndex = state.buyerSelectedIds.indexOf(action.payload);
-        if (idIndex > -1) {
-          state.buyerSelectedIds.splice(idIndex, 1);
+      let payload = action.payload;
+      let isSingleSelection = false;
+
+      if (
+        typeof payload === 'object' &&
+        payload !== null &&
+        !Array.isArray(payload) &&
+        'id' in payload
+      ) {
+        isSingleSelection = payload.isSingleSelection || false;
+        payload = payload.id;
+      }
+
+      if (Array.isArray(payload)) {
+        state.buyerSelectedIds = payload.filter((id) => id != null);
+      } else if (payload !== null) {
+        if (isSingleSelection) {
+          if (state.buyerSelectedIds.includes(payload)) {
+            state.buyerSelectedIds = [];
+          } else {
+            state.buyerSelectedIds = [payload];
+          }
         } else {
-          state.buyerSelectedIds.push(action.payload);
+          const idIndex = state.buyerSelectedIds.indexOf(payload);
+          if (idIndex > -1) {
+            state.buyerSelectedIds.splice(idIndex, 1);
+          } else {
+            state.buyerSelectedIds.push(payload);
+          }
         }
       } else {
         state.buyerSelectedIds = [];

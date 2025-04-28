@@ -18,3 +18,4 @@ export * from './manage-reaction';
 export * from './manage-tags';
 export * from './update-last-visited-time';
 export * from './get-threads';
+export * from './get-threads-list-from-api';
