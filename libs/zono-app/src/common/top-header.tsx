@@ -9,6 +9,7 @@ import {
 import React from 'react';
 import {
   LayoutChangeEvent,
+  Platform,
   StatusBar,
   StyleProp,
   TouchableOpacity,
@@ -118,6 +119,7 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
   const onLayoutChange = (e: LayoutChangeEvent) => {
     dispatch(updateTopHeaderHeight(e.nativeEvent.layout.height));
   };
+
   const getSubHeaderText = () => {
     if (!subHeaderText) return;
     return typeof subHeaderText === 'string' ? (
@@ -140,6 +142,14 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
 
   return (
     <>
+      {/* StatusBar component */}
+      <StatusBar
+        translucent
+        backgroundColor="transparent"
+        barStyle={'dark-content'}
+      />
+
+      {/* Header content */}
       <View
         style={[
           globalStyles.flexRowAlCenterJcSpaceBetn,
@@ -148,7 +158,7 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
           globalStyles.pB12,
           showBorderBottom && globalStyles.borderBWith1,
           {
-            marginTop: insets.top,
+            marginTop: Platform.OS === 'android' ? insets.top : 0,
             backgroundColor: colors['lightTheme'].white,
             borderBottomColor: colors['lightTheme'].background,
           },
@@ -156,12 +166,7 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
         ]}
         onLayout={onLayoutChange}
       >
-        <StatusBar
-          translucent
-          backgroundColor={colors['lightTheme'].white}
-          barStyle={'dark-content'}
-        />
-        {/* left section */}
+        {/* Left section */}
         <View style={[globalStyles.flexRowAlCenter, globalStyles.gap12]}>
           {onOpenMenuDrawer && (
             <TouchableOpacity
@@ -210,7 +215,8 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
             {getSubHeaderText()}
           </View>
         </View>
-        {/* right section */}
+
+        {/* Right section */}
         {showActions && (
           <View style={[globalStyles.flexRowAlCenter, globalStyles.gap16]}>
             {onshowCallClick && (

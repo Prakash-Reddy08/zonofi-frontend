@@ -1,5 +1,5 @@
 import React, { Suspense, useEffect } from 'react';
-import { View, ScrollView, RefreshControl } from 'react-native';
+import { View, ScrollView, RefreshControl, Platform } from 'react-native';
 import {
   getUserData,
   ConfigModule,
@@ -181,11 +181,9 @@ export const HomeScreen: React.FC<
         showsVerticalScrollIndicator={false}
         style={[
           globalStyles.flex1,
-          globalStyles.pV16,
+          Platform.OS === 'android' && globalStyles.pV16,
           globalStyles.gap16,
-          {
-            backgroundColor: colors['lightTheme'].homeScreen.backgroundColor,
-          },
+          { backgroundColor: colors['lightTheme'].homeScreen.backgroundColor },
         ]}
         contentContainerStyle={[globalStyles.gap16]}
         contentInsetAdjustmentBehavior="always"

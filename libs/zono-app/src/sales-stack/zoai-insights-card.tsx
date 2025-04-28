@@ -42,23 +42,50 @@ export const ZoAiInsightsCard: React.FC<ZoAiInsightsCardProps> = ({
   );
 
   return (
-    <LinearGradient
-      colors={[
-        colors['lightTheme'].royalPurple,
-        colors['lightTheme'].tropicBlue,
-        colors['lightTheme'].aquaSky,
-      ]}
-      start={{ x: 0, y: 1 }}
-      end={{ x: 1, y: 0 }}
-      locations={[0, 0.7, 0.8]}
-      style={[
-        globalStyles.pH20,
-        globalStyles.pV24,
-        globalStyles.borderRd12,
-        globalStyles.gap24,
-        globalStyles.mH16,
-      ]}
-    >
+    <View>
+      <LinearGradient
+        colors={[
+          colors['lightTheme'].royalPurple,
+          colors['lightTheme'].tropicBlue,
+          colors['lightTheme'].aquaSky,
+        ]}
+        start={{ x: 0, y: 1 }}
+        end={{ x: 1, y: 0 }}
+        locations={[0, 0.7, 0.8]}
+        style={[
+          globalStyles.pH20,
+          globalStyles.pV24,
+          globalStyles.borderRd12,
+          globalStyles.gap24,
+          globalStyles.mH16,
+        ]}
+      >
+        <View>
+          {insights.map((insightItems, insightKey) => (
+            <View style={[globalStyles.flexRowAlCenter, globalStyles.gap12]}>
+              {insightItems.map((item, key) => (
+                <HeaderWithSub
+                  header={item.text}
+                  containerStyle={[
+                    globalStyles.flex1,
+                    insightKey === 0 && globalStyles.mB10,
+                  ]}
+                  headerFontStyle={[
+                    globalStyles.flex1,
+                    globalStyles.ttHovesMedium12,
+                    globalStyles.textAlignLeft,
+                  ]}
+                  sub={item.val?.toString()}
+                  subFontStyle={[globalStyles.ttHovesDemiBold24]}
+                  headerColor={colors['lightTheme'].white}
+                  subColor={colors['lightTheme'].white}
+                />
+              ))}
+            </View>
+          ))}
+        </View>
+      </LinearGradient>
+
       <View
         style={[
           globalStyles.flexRow,
@@ -70,10 +97,10 @@ export const ZoAiInsightsCard: React.FC<ZoAiInsightsCardProps> = ({
           {
             backgroundColor: colors['lightTheme'].white,
             borderTopColor: colors['lightTheme'].royalPurple,
-            left: 10,
+            left: 35,
             top: -14,
-            borderTopWidth: 0.4,
-            borderWidth: 0.1,
+            borderWidth: 0.4,
+            zIndex: 999,
           },
         ]}
       >
@@ -82,38 +109,12 @@ export const ZoAiInsightsCard: React.FC<ZoAiInsightsCardProps> = ({
           style={[
             globalStyles.ttHovesRegular12,
             globalStyles.lineHeight18,
-            {
-              color: colors['lightTheme'].royalPurple,
-            },
+            { color: colors['lightTheme'].royalPurple },
           ]}
         >
           {Strings.INSIGHTS}
         </Text>
       </View>
-      <View>
-        {insights.map((insightItems, insightKey) => (
-          <View style={[globalStyles.flexRowAlCenter, globalStyles.gap12]}>
-            {insightItems.map((item, key) => (
-              <HeaderWithSub
-                header={item.text}
-                containerStyle={[
-                  globalStyles.flex1,
-                  insightKey === 0 && globalStyles.mB10,
-                ]}
-                headerFontStyle={[
-                  globalStyles.flex1,
-                  globalStyles.ttHovesMedium12,
-                  globalStyles.textAlignLeft,
-                ]}
-                sub={item.val?.toString()}
-                subFontStyle={[globalStyles.ttHovesDemiBold24]}
-                headerColor={colors['lightTheme'].white}
-                subColor={colors['lightTheme'].white}
-              />
-            ))}
-          </View>
-        ))}
-      </View>
-    </LinearGradient>
+    </View>
   );
 };

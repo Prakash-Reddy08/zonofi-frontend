@@ -155,7 +155,7 @@ export const RevenueMetricsCard: React.FC<RevenueMetricsCardProps> = ({
   );
 
   return (
-    <View style={[globalStyles.gap12]}>
+    <View>
       <Text
         style={[
           globalStyles.ttHovesDemiBold10,
@@ -173,36 +173,39 @@ export const RevenueMetricsCard: React.FC<RevenueMetricsCardProps> = ({
         horizontal
         showsHorizontalScrollIndicator={false}
         scrollEnabled={true}
+        style={[
+          globalStyles.pV10,
+          globalStyles.flexRow,
+          { backgroundColor: colors['lightTheme'].homeScreen.backgroundColor },
+        ]}
       >
-        <View
-          style={[globalStyles.pB10, globalStyles.mR20, globalStyles.flexRow]}
-        >
-          {revenueMetrics.map((item, index) => {
-            return (
-              <IconInfoBox
-                key={index}
-                Icon={item.icon}
-                containerStyles={[
-                  globalStyles.flex1,
-                  globalStyles.mL16,
-                  { minWidth: undefined },
-                ]}
-                headerStyle={[globalStyles.flex1, globalStyles.gap16]}
-                headerTextStyle={{
-                  maxWidth: undefined,
-                  color: colors['lightTheme'].primaryTextBlack,
-                }}
-                headerText={item.headerText}
-                subHeaderText={item.subHeaderText}
-                subText={item.subText}
-                subTextColor={colors['lightTheme'].primaryTextBlack}
-                isShowSubSubView={true}
-                subSubView={item.percentView}
-                isLoading={false}
-              />
-            );
-          })}
-        </View>
+        {revenueMetrics.map((item, index) => {
+          const isLastItem = index === revenueMetrics.length - 1;
+          return (
+            <IconInfoBox
+              key={index}
+              Icon={item.icon}
+              containerStyles={[
+                globalStyles.flex1,
+                globalStyles.mL16,
+                isLastItem && globalStyles.mR16,
+                { minWidth: undefined },
+              ]}
+              headerStyle={[globalStyles.flex1, globalStyles.gap16]}
+              headerTextStyle={{
+                maxWidth: undefined,
+                color: colors['lightTheme'].primaryTextBlack,
+              }}
+              headerText={item.headerText}
+              subHeaderText={item.subHeaderText}
+              subText={item.subText}
+              subTextColor={colors['lightTheme'].primaryTextBlack}
+              isShowSubSubView={true}
+              subSubView={item.percentView}
+              isLoading={false}
+            />
+          );
+        })}
       </ScrollView>
     </View>
   );
