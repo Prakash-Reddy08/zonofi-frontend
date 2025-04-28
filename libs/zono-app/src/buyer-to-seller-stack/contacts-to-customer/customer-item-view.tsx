@@ -157,6 +157,8 @@ export const CustomerItemView: React.FC<CustomerItemView> = ({
               ? colors['lightTheme'].lightGray
               : colors['lightTheme'].white,
         },
+        needTopRadius && index === 0 && globalStyles.borderRdTop12,
+        index === datalength - 1 && globalStyles.borderRdBottom12,
       ]}
     >
       <TouchableOpacity
@@ -165,8 +167,6 @@ export const CustomerItemView: React.FC<CustomerItemView> = ({
         style={[
           globalStyles.pV12,
           globalStyles.pH6,
-          needTopRadius && index === 0 && globalStyles.borderRdTop12,
-          index === datalength - 1 && globalStyles.borderRdBottom12,
           containerStyle,
           ...singleSelectionStyles.container,
         ]}

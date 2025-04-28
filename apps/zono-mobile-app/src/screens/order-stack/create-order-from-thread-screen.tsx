@@ -35,6 +35,7 @@ import {
   buildCustomerThreadFilter,
   colors,
   globalStyles,
+  hasAppliedFilters,
 } from '@zonofi/zono-app';
 import { useFocusEffect } from '@react-navigation/native';
 import { ActivityIndicator } from 'react-native-paper';
@@ -66,6 +67,7 @@ export const CreateOrderFromThreadScreen: React.FC<
   const [convertedThreads, setConvertedThreads] = useState<AllContactsData[]>(
     []
   );
+  const [hasNextPage, setHasNextPage] = useState(false);
 
   const nextPageTokenRef = useRef<string | undefined>();
 
@@ -138,8 +140,11 @@ export const CreateOrderFromThreadScreen: React.FC<
         const combined = reset ? response.data : [...prev, ...response.data];
         return uniqBy(combined, 'id'); // Avoid duplicates
       });
+      setHasNextPage(true);
       nextPageTokenRef.current = response?.nextPage;
+      return;
     }
+    setHasNextPage(false);
   };
 
   // On appliedFilters change
@@ -238,11 +243,16 @@ export const CreateOrderFromThreadScreen: React.FC<
   );
 
   const onEndReached = () => {
-    if (nextPageTokenRef.current && !searchKey) {
+    if (!nextPageTokenRef.current || !hasNextPage) return;
+    if (searchKey) return;
+
+    if (hasAppliedFilters(MobileSiftScreen.CUSTOMER_THREADS, appliedFilters)) {
+      const filters = buildCustomerThreadFilter(appliedFilters || {});
+      fetchData(false, filters);
+    } else {
       fetchData(false);
     }
   };
-
   return (
     <ScreenWrapper
       containerStyle={[{ backgroundColor: colors['lightTheme'].background }]}
@@ -254,7 +264,7 @@ export const CreateOrderFromThreadScreen: React.FC<
         truncateText={false}
       />
 
-      <View style={[globalStyles.m16, globalStyles.flex1]}>
+      <View style={[globalStyles.mH16, globalStyles.mT16, globalStyles.flex1]}>
         <AnimatedSearchBar
           placeholder={Strings.SEARCH_CUSTOMER}
           showSearchIcon
@@ -309,10 +319,7 @@ export const CreateOrderFromThreadScreen: React.FC<
                 />
               ) : null
             }
-            contentContainerStyle={[
-              globalStyles.pB100,
-              globalStyles.borderRdBottom12,
-            ]}
+            contentContainerStyle={[globalStyles.pB100]}
             ListEmptyComponent={() => (
               <EmptyStateView
                 icon={<SVGS.NoProduct />}
