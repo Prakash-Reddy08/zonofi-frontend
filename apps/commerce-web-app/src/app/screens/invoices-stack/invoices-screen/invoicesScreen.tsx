@@ -576,11 +576,12 @@ export const InvoicesScreen: React.FC = () => {
                 setPageSize: onSelectPage,
               }}
               search={{
-                renderSearchCard: renderSearchCard,
+                renderSearchCard: () => null,
                 handleKeyEnter: handleKeyEnter,
-                showSearchCard: showSearchCard,
+                showSearchCard: false,
                 searchData: searchResponse?.data?.invoices ?? [],
                 isLoading: searchResponse?.isLoading,
+                showEnterIcon: true,
                 onCancelSearch: () => dispatch(updateSearchKey('')),
                 placeholderText: 'Search by customer name, Invoice Number',
               }}
