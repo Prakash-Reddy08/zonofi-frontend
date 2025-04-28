@@ -4,7 +4,6 @@ import { CustomHeader } from '@zonofi/seller-design-system';
 import { ProductsUploadHistoryList } from '@zonofi/commerce-products-stack';
 import {
   BulkImportEntityType,
-  ColumnConfig,
   dispatch,
   getPaginationKey,
   getWorkspace,
@@ -13,8 +12,13 @@ import {
   useAppSelector,
   useLazyGetBulkImportsListQuery,
 } from '@zonofi/seller-rtk-store';
-import { CFA_COMMERCE_APP_ROUTES, SHARED_SVGS } from '@zonofi/shared';
+import {
+  ALL_ROUTES,
+  CFA_COMMERCE_APP_ROUTES,
+  SHARED_SVGS,
+} from '@zonofi/shared';
 import { useNavigate } from 'react-router-dom';
+import { ZoButton } from '@zonofi/zo-components';
 
 export const ProductsUploadHistory: React.FC = () => {
   const navigate = useNavigate();
@@ -55,12 +59,13 @@ export const ProductsUploadHistory: React.FC = () => {
       <div className="products-upload-history-header">
         <CustomHeader
           left={['action', 'heading']}
-          right={['pagination']}
+          right={['other', 'pagination']}
           actionJsxElement={
             <img
               src={SHARED_SVGS.LeftArrow}
               className="products-upload-history-back-icon"
               onClick={onClickBack}
+              alt=""
             />
           }
           heading={{
@@ -70,6 +75,17 @@ export const ProductsUploadHistory: React.FC = () => {
           headingStyle={{
             fontSize: 16,
           }}
+          extraJSXElements={[
+            <ZoButton
+              variant="secondary"
+              label={'New Upload'}
+              onClick={() => {
+                navigate(ALL_ROUTES.PRODUCTS_UPLOAD.path);
+              }}
+              className="products-upload-history-new-upload-btn"
+              startIcon={<img src={SHARED_SVGS.FileUploadBlue} alt="" />}
+            />,
+          ]}
           pagination={{
             startRecord:
               getProductBulkUploadsAPIResponse?.data?.startRecord ?? 0,
