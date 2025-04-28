@@ -67,8 +67,8 @@ export const useAddCustomer = () => {
           companyName: newCustomerInfo?.firmName,
           telephone: '091' + newCustomerInfo?.mobile,
           customerCode: newCustomerInfo?.customerCode,
+          importSource: ImportSourceEnum.MANUAL,
         },
-        importSource: ImportSourceEnum.MANUAL,
       };
 
       createCustomersAPI(newCustomer);

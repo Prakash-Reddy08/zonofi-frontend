@@ -981,7 +981,6 @@ export interface CreateCustomerRequest {
   cfa?: CreateCustomerCfa[];
   location?: number[];
   priceListCode?: string;
-  importSource?: string;
 }
 
 export interface CreateCusomerBlukRequest {
@@ -1013,6 +1012,7 @@ export interface CreateCustomerDetails {
   id?: string;
   priceListCriteria?: string;
   languageCode?: string;
+  importSource?: string;
 }
 
 export interface CreateCustomerShippingAddress {

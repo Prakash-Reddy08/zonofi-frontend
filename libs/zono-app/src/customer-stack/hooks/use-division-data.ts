@@ -76,9 +76,9 @@ export const useDivisionData = (data: any) => {
         companyName: String(newCustomerInfo?.firmName),
         telephone: '091' + newCustomerInfo?.mobile,
         customerCode: String(newCustomerInfo?.customerCode),
+        importSource: ImportSourceEnum.MANUAL,
       },
       cfa: newCfaData,
-      importSource: ImportSourceEnum.MANUAL,
     };
 
     if (
