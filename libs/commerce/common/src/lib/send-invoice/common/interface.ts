@@ -14,3 +14,11 @@ export interface SendInvoice {
   customerName: string;
   raisedBy: string;
 }
+
+export interface LineItems {
+  sNo: number;
+  skuCode: string;
+  productTitle: string;
+  orderedQty: number;
+  invoiceAmount: number;
+}

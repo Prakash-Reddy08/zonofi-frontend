@@ -1012,6 +1012,7 @@ export interface CreateCustomerDetails {
   id?: string;
   priceListCriteria?: string;
   languageCode?: string;
+  importSource?: string;
 }
 
 export interface CreateCustomerShippingAddress {

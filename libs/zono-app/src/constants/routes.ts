@@ -27,6 +27,7 @@ export const ZONOAPPROUTES = {
   PRODUCT_DETAILS_SCREEN: 'ProductDetailsScreen',
   SCHEME_DETAILS_SCREEN: 'SchemeDetailsScreen',
   ORDER_DETAILS_SCREEN: 'OrderDetailsScreen',
+  CREATE_ORDER_FROM_THREAD_SCREEN: 'CreateOrderFromThreadScreen',
   LEDGER_SCREEN: 'LedgerScreen',
   SPLASH_SCREEN: 'SplashScreen',
   INVOICE_SCREEN: 'InvoiceScreen',
@@ -105,4 +106,3 @@ export const ZONOAPPROUTES = {
   SEGMENTS_SCREEN: 'SegmentsScreen',
   PENDING_INVOICES_SCREEN: 'PendingInvoicesScreen',
 } as const;
-

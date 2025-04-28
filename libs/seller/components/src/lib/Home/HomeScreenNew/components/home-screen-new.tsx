@@ -1,5 +1,5 @@
 import { ZoButton } from '@zonofi/zo-components';
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import './home-screen-new.scss';
 import {
   ALL_ROUTES,
@@ -31,10 +31,22 @@ export interface HomeScreenNewProps {
 }
 
 export const RedirectChecklistRoutes = {
-  'Build Customer List': CFA_COMMERCE_APP_ROUTES.CUSTOMERS_LIST,
-  'Manage Catalogue Listing': CFA_COMMERCE_APP_ROUTES.PRODUCTS_LIST,
-  'Setup WABA': ALL_ROUTES.HOME_PAGE,
-  'Publish Campaign': CFA_COMMERCE_APP_ROUTES.CAMPAIGN_LIST,
+  'Build Customer List': {
+    route: CFA_COMMERCE_APP_ROUTES.CUSTOMERS_LIST,
+    action: false,
+  },
+  'Manage Catalogue Listing': {
+    route: CFA_COMMERCE_APP_ROUTES.PRODUCTS_LIST,
+    action: false,
+  },
+  'Setup WABA': {
+    route: ALL_ROUTES.WHATSAPP_ONBOARDING_SCREEN.path,
+    action: false,
+  },
+  'Publish Campaign': {
+    route: CFA_COMMERCE_APP_ROUTES.CAMPAIGN_LIST,
+    action: true,
+  },
 };
 
 export const HomeScreenNew: React.FC<HomeScreenNewProps> = ({
@@ -54,6 +66,15 @@ export const HomeScreenNew: React.FC<HomeScreenNewProps> = ({
   const [isStep4Selected, setIsStep4Selected] = useState<boolean>(false);
 
   const navigate = useNavigate();
+
+  const [cachedChecklistItems, setCachedChecklistItems] = useState([]);
+
+  const localData = localStorage.getItem('cachedChecklistItems');
+  useEffect(() => {
+    if (localData) {
+      setCachedChecklistItems(JSON.parse(localData));
+    }
+  }, [localData]);
 
   return (
     <div className="home-screen-new primary-font-regular">
@@ -91,84 +112,69 @@ export const HomeScreenNew: React.FC<HomeScreenNewProps> = ({
           </div>
 
           <div className="home-screen-new-container-body-steps">
-            {checklistItem?.data?.items?.map((item, idx) => {
-              const isCompleted = checklistItem?.events
-                ?.map((e) => e.data?.checklist_task_id)
-                .includes(item?.id);
-              const buttonName = checklistItem?.events?.find(
-                (event) => event?.data?.checklist_task_id === item?.id
-              )
-                ? 'Completed'
-                : item?.name?.split(' ')?.slice(0, 2)?.join(' ');
+            {cachedChecklistItems?.map((item, idx) => (
+              <div
+                className={`home-screen-new-container-body-steps-item ${
+                  isStep1Selected ? 'item-selected' : ''
+                } ${isStep1Completed ? 'item-completed' : ''}`}
+                key={item?.id}
+              >
+                <span className="home-screen-new-container-body-steps-item-label">
+                  Step {idx + 1}
+                </span>
 
-              console.log(
-                'src name: ',
-                startCase(item?.name)?.split(' ')?.slice(0, 2)?.join('')
-              );
-              return (
-                <div
-                  className={`home-screen-new-container-body-steps-item ${
-                    isStep1Selected ? 'item-selected' : ''
-                  } ${isStep1Completed ? 'item-completed' : ''}`}
-                  key={item?.id}
-                >
-                  <span className="home-screen-new-container-body-steps-item-label">
-                    Step {idx + 1}
-                  </span>
-                  <div className="home-screen-new-container-body-steps-item-container">
-                    <img
-                      src={
-                        SHARED_PNGS[
-                          `${startCase(item?.name)
-                            ?.split(' ')
-                            ?.slice(0, 2)
-                            ?.join('')}`
-                        ]
-                      }
-                      alt=""
-                      className="home-screen-new-container-body-steps-item-container-image"
-                    />
-                    <div className="home-screen-new-container-body-steps-item-container-text">
-                      <span className="home-screen-new-container-body-steps-item-container-text-heading primary-font-semibold">
-                        {item?.name}
-                      </span>
-                      <span className="home-screen-new-container-body-steps-item-container-text-subheading">
-                        {item?.description}
-                      </span>
-                    </div>
-                  </div>
-                  <ZoButton
-                    label={buttonName}
-                    disabled={isCompleted}
-                    onClick={() => {
-                      onClick(item);
-                      console.log(
-                        'redirect enum : ',
-                        startCase(item?.name),
-                        ' redirect enum value : ',
-                        RedirectChecklistRoutes[startCase(item?.name)]
-                      );
-                      navigate(RedirectChecklistRoutes[startCase(item?.name)]);
-                    }}
-                    style={{
-                      background: isCompleted
-                        ? '#2ABB7F'
-                        : 'linear-gradient(93.07deg, #32A7E8 6.97%, #8C3CFF 113.11%)',
-                    }}
-                    className={`home-screen-new-container-body-steps-item-button ${
-                      isStep1Selected ? 'button-selected' : ''
-                    } ${isCompleted ? 'button-completed' : ''}`}
-                    startIcon={
-                      <img
-                        src={SHARED_PNGS.CheckoutPng}
-                        width={20}
-                        height={20}
-                      />
-                    }
+                <div className="home-screen-new-container-body-steps-item-container">
+                  <img
+                    src={SHARED_PNGS[item?.imageKey]}
+                    alt=""
+                    className="home-screen-new-container-body-steps-item-container-image"
                   />
+                  <div className="home-screen-new-container-body-steps-item-container-text">
+                    <span className="home-screen-new-container-body-steps-item-container-text-heading primary-font-semibold">
+                      {item?.name}
+                    </span>
+                    <span className="home-screen-new-container-body-steps-item-container-text-subheading">
+                      {item?.description}
+                    </span>
+                  </div>
                 </div>
-              );
-            })}
+
+                <ZoButton
+                  label={item?.buttonName}
+                  disabled={item?.isCompleted}
+                  onClick={() => {
+                    onClick(item);
+                    console.log(
+                      'redirect enum : ',
+                      item?.startCaseName,
+                      ' redirect enum value : ',
+                      RedirectChecklistRoutes[item?.startCaseName]
+                    );
+                    navigate(
+                      RedirectChecklistRoutes[item?.startCaseName]?.route,
+                      {
+                        state: {
+                          action:
+                            RedirectChecklistRoutes[item?.startCaseName]
+                              ?.action,
+                        },
+                      }
+                    );
+                  }}
+                  style={{
+                    background: item?.isCompleted
+                      ? '#2ABB7F'
+                      : 'linear-gradient(93.07deg, #32A7E8 6.97%, #8C3CFF 113.11%)',
+                  }}
+                  className={`home-screen-new-container-body-steps-item-button ${
+                    isStep1Selected ? 'button-selected' : ''
+                  } ${item?.isCompleted ? 'button-completed' : ''}`}
+                  startIcon={
+                    <img src={SHARED_PNGS.CheckoutPng} width={20} height={20} />
+                  }
+                />
+              </div>
+            ))}
           </div>
         </div>
       </div>
