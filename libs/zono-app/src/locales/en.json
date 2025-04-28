@@ -400,6 +400,7 @@
   "LOCATION_OPEN_SETTINGS": "Enabling Location Access will let you provide your check in. You can enable by clicking on Open Settings below or configure anytime in settings",
   "X_OPEN_SETTINGS": "You can enable X Permissions clicking on Open Settings below or configure anytime in settings",
   "ENABLE_NOTIFICATION": "Enable Notification",
+  "NOTIFICATION_INFO": "By activating notifications, you'll receive real time updates about offers, order status & returns status",
   "NO_ORDERS_FOUND": "Sorry! We coundn't find any orders",
   "NO_VISITS_FOUND": "Sorry! We coundn't find any checkins",
   "FOR_X_ORDERS": "for X Orders",
