@@ -60,6 +60,10 @@
         gap: 4px;
         align-items: center;
 
+        // ul {
+        //   flex-wrap: wrap;
+        // }
+
         .add_segment {
           color: #32A7E8;
           cursor: pointer;
@@ -134,13 +138,13 @@
         .more_segment {
           color: #000;
           cursor: pointer;
-          background-color: #d9d9d9;
+          background-color: #F0F0F0;
           font-size: 12px;
-          padding: 3px 8px;
+          padding: 4px 8px;
           border-radius: 4px;
           position: relative;
           top: -2px;
-          border: 1px solid #d9d9d9;
+          border: 1px solid #F0F0F0;
         }
 
         .hover_segments {
