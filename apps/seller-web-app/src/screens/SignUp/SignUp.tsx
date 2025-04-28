@@ -338,7 +338,7 @@ export const SignUp: React.FC<{ initialStep?: SignUpStep }> = ({
     ) {
       if (!isEmpty(fetchWorkspacesAPIResponse.data)) {
         dispatch(authenticate());
-        navigate(ALL_ROUTES.THREAD_BASE_ROUTE.path);
+        navigate(ALL_ROUTES.HOME_PAGE.path);
       } else {
         setStep(SignUpStep.GST_DETAILS);
       }
