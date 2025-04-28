@@ -1,17 +1,12 @@
 import { useVirtualizer } from '@tanstack/react-virtual';
-import {
-  ChannelCustomType,
-  sortThreads,
-  useGetPaginatedThreadsList,
-} from '@zonofi/chats-common';
+import { ChannelCustomType, useGetThreads } from '@zonofi/chats-common';
 import {
   ChannelDetails,
   ChannelTypeEnum,
   getAppliedThreadsFilter,
-  getClosedIssueThreads,
-  getCustomerThreads,
-  getGroupThreads,
-  getIssueThreads,
+  getGreaterThanChannelsFetchedForNotFoundChannel,
+  getLessThanChannelsFetchedForNotFoundChannel,
+  getNotFoundChannelId,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
 import { SHARED_SVGS, ThemeContext } from '@zonofi/shared';
@@ -22,6 +17,7 @@ import React, {
   useEffect,
   useMemo,
   useRef,
+  useState,
 } from 'react';
 import { ThreadsTab } from './threads-tab';
 
@@ -41,51 +37,36 @@ export const ThreadsList: React.FC<ThreadsListProps> = ({
   isArchived = false,
 }) => {
   const { theme } = useContext(ThemeContext);
+  const [thData, setThData] = useState<ChannelDetails[]>([]);
+  const [isCloseToBottom, setIsCloseToBottom] = useState(false);
+  // const [
+  //   stopLoadingChannelsOnDefaultScrollToBottom,
+  //   setStopLoadingChannelsOnDefaultScrollToBottom,
+  // ] = useState(false);
 
   const listRef = useRef<HTMLDivElement>(null);
-  const { filteredChannels = [] } =
-    useAppSelector(getAppliedThreadsFilter) || {};
+  const appliedFilter = useAppSelector(getAppliedThreadsFilter);
 
-  const customerThreads = useAppSelector(getCustomerThreads);
-  const issueThreads = useAppSelector(getIssueThreads);
-  const groupThreads = useAppSelector(getGroupThreads);
-  const closedIssues = useAppSelector(getClosedIssueThreads);
+  const threadFilters = useMemo(
+    () => ({
+      teamMemberIds: appliedFilter?.teamMember,
+      divisionIds: appliedFilter?.divisionList,
+      cfaIds: appliedFilter?.cfaList,
+      status: {
+        ...appliedFilter?.transactionStatus,
+        transactionType: appliedFilter?.issueThreadTransaction,
+      },
+      routes: appliedFilter?.routes,
+      customerSegment: appliedFilter?.customerSegment,
+      customers: appliedFilter?.customer,
+    }),
+    [appliedFilter]
+  );
 
-  const { fetchChannelMetadata, hasNextPage, fetchChannelMetadataByIds } =
-    useGetPaginatedThreadsList(ThreadTabTypeMap[type] as ChannelCustomType);
+  // const customerThreads = useAppSelector(getCustomerThreads);
+  // const closedIssues = useAppSelector(getClosedIssueThreads);
 
-  const threadsData: ChannelDetails[] = useMemo(() => {
-    const dataMap: Partial<Record<ChannelTypeEnum, ChannelDetails[]>> = {
-      [ChannelTypeEnum.CUSTOMERTHREAD]: customerThreads,
-      [ChannelTypeEnum.GROUPTHREAD]: groupThreads,
-      [ChannelTypeEnum.ISSUETHREAD]: issueThreads,
-    };
-    return sortThreads(dataMap?.[type] || []);
-  }, [customerThreads, groupThreads, issueThreads, type]);
-
-  const data = useMemo(() => {
-    if (isArchived) return sortThreads(closedIssues);
-    if (filteredChannels?.length > 0) {
-      const filtered = threadsData?.filter(({ id }) =>
-        filteredChannels.includes(id)
-      );
-      const notFoundIds = threadsData
-        .filter((x) => !filtered?.includes(x))
-        .map(({ id }) => id);
-      if (notFoundIds.length) fetchChannelMetadataByIds(notFoundIds);
-
-      if (filtered.length !== filteredChannels.length) {
-        const foundIds = filtered.map(({ id }) => id);
-        const notFoundIds = filteredChannels.filter(
-          (x) => !foundIds.includes(x)
-        );
-        if (notFoundIds.length) fetchChannelMetadataByIds(notFoundIds);
-      }
-
-      return sortThreads(filtered);
-    }
-    return sortThreads(threadsData);
-  }, [closedIssues, filteredChannels, isArchived, threadsData]);
+  const { fetchThreads } = useGetThreads();
 
   const estimateSize = useCallback(
     () => (type === ChannelTypeEnum.ISSUETHREAD ? 78 : 72),
@@ -93,7 +74,7 @@ export const ThreadsList: React.FC<ThreadsListProps> = ({
   );
 
   const rowVirtualizer = useVirtualizer({
-    count: data.length + (hasNextPage ? 1 : 0),
+    count: thData.length,
     getScrollElement: () => listRef.current,
     estimateSize: estimateSize,
     overscan: 5,
@@ -101,12 +82,34 @@ export const ThreadsList: React.FC<ThreadsListProps> = ({
 
   useEffect(() => {
     const lastItem = rowVirtualizer.getVirtualItems().at(-1);
-    const isCloseToBottom = lastItem ? lastItem.index >= data.length - 5 : true;
+    const isCloseToBottom = lastItem
+      ? lastItem.index >= thData.length - 5
+      : true;
+    setIsCloseToBottom(isCloseToBottom);
+  }, [rowVirtualizer.getVirtualItems(), thData.length]);
 
-    if (isCloseToBottom && hasNextPage) {
-      fetchChannelMetadata();
+  const getThreads = () => {
+    fetchThreads({
+      type: ThreadTabTypeMap[type] as ChannelCustomType,
+      filters: threadFilters,
+      isClosedIssues: isArchived,
+    })
+      .then((data) => {
+        setThData(data);
+        setIsCloseToBottom(false);
+      })
+      .catch((error) => console.log('fetchThreads error:', error));
+  };
+
+  useEffect(() => {
+    if (isCloseToBottom) {
+      getThreads();
     }
-  }, [data.length, hasNextPage, rowVirtualizer.getVirtualItems()]);
+  }, [isCloseToBottom]);
+
+  useEffect(() => {
+    getThreads();
+  }, [threadFilters, isArchived, type]);
 
   const scrollToTop = useCallback(() => {
     if (!listRef.current) return;
@@ -118,7 +121,69 @@ export const ThreadsList: React.FC<ThreadsListProps> = ({
     scrollToTop();
   }, [scrollToTop, type]);
 
-  return isEmpty(data) || isUndefined(data) ? (
+  // const currentChannel = useAppSelector(getCurrentChannel);
+
+  // useEffect(() => {
+  //   const foundCurrentChannel = customerThreads?.find(
+  //     (thread) => thread.id === currentChannel?.id
+  //   );
+  //   if (foundCurrentChannel) {
+  //     setStopLoadingChannelsOnDefaultScrollToBottom(true);
+  //   }
+  // }, [customerThreads, currentChannel]);
+
+  // const greaterThanChannelsFetchedForNotFoundChannel = useAppSelector(
+  //   getGreaterThanChannelsFetchedForNotFoundChannel
+  // );
+  // const lessThanChannelsFetchedForNotFoundChannel = useAppSelector(
+  //   getLessThanChannelsFetchedForNotFoundChannel
+  // );
+  // const notFoundChannelId = useAppSelector(getNotFoundChannelId);
+
+  // const findChannelByScrolling = useCallback(
+  //   async (channelId: string, attempts = 0) => {
+  //     if (attempts > 20) return; // Safety limit to prevent infinite loops
+
+  //     const element = document.querySelector(
+  //       `[data-channel-id="${channelId}"]`
+  //     );
+  //     if (element) {
+  //       element.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  //       dispatch(updateNotFoundChannelId(''));
+  //       return;
+  //     }
+
+  //     // If element not found, scroll down more and try again
+  //     const virtualItems = rowVirtualizer.getVirtualItems();
+  //     const lastItem = virtualItems[virtualItems.length - 1];
+
+  //     if (lastItem && hasNextPage) {
+  //       rowVirtualizer.scrollToIndex(lastItem.index + 10);
+  //       await new Promise((resolve) => setTimeout(resolve, 500)); // Wait for new items to load
+  //       findChannelByScrolling(channelId, attempts + 1);
+  //     }
+  //   },
+  //   [rowVirtualizer, hasNextPage]
+  // );
+
+  // React.useEffect(() => {
+  //   if (
+  //     greaterThanChannelsFetchedForNotFoundChannel &&
+  //     lessThanChannelsFetchedForNotFoundChannel &&
+  //     notFoundChannelId
+  //   ) {
+  //     findChannelByScrolling(notFoundChannelId);
+  //   }
+  // }, [
+  //   greaterThanChannelsFetchedForNotFoundChannel,
+  //   lessThanChannelsFetchedForNotFoundChannel,
+  //   notFoundChannelId,
+  //   findChannelByScrolling,
+  // ]);
+
+  // console.log('data i want to check', data);
+
+  return isEmpty(thData) || isUndefined(thData) ? (
     <div className="threads-side-panel-list-empty-screen">
       <img
         src={SHARED_SVGS.NoSearchResults}
@@ -143,12 +208,13 @@ export const ThreadsList: React.FC<ThreadsListProps> = ({
         {rowVirtualizer
           .getVirtualItems()
           .map((virtualItem) =>
-            data[virtualItem.index] ? (
+            thData[virtualItem.index] ? (
               <ThreadsTab
-                key={data[virtualItem.index].id}
-                tab={data[virtualItem.index]}
+                key={thData[virtualItem.index].id}
+                tab={thData[virtualItem.index]}
                 size={virtualItem.size}
                 start={virtualItem.start}
+                dataChannelId={thData[virtualItem.index].id}
               />
             ) : null
           )}

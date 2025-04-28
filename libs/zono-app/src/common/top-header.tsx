@@ -8,7 +8,6 @@ import {
 } from '@zonofi/seller-rtk-store';
 import React from 'react';
 import {
-  ActivityIndicator,
   LayoutChangeEvent,
   StatusBar,
   StyleProp,
@@ -16,6 +15,7 @@ import {
   View,
   ViewStyle,
 } from 'react-native';
+import { ActivityIndicator } from 'react-native-paper';
 import Icon from 'react-native-easy-icon';
 import { SVGS } from '../assets';
 import { NofiticationBell } from '../bottom-navigation-stack/notification-bell';

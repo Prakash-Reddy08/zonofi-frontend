@@ -97,6 +97,7 @@ export interface Invoice {
   refOrderNumbers?: string[];
   orderIds?: number[];
   orderId: number;
+  messageStatus?: any;
 }
 
 export interface InvoiceDetailsRequest {
@@ -701,6 +702,11 @@ export interface InvoiceParsedDataRequest {
   body: any;
 }
 
+export interface DispatchNoteParsedDataRequest {
+  workspaceId?: string;
+  body: any;
+}
+
 export interface InvoiceParsedDataResponse {
   invoiceNumber?: string;
   invoiceDate?: string;
@@ -734,6 +740,49 @@ export interface InvoiceParsedDataResponse {
   bankReference: string;
   amountPaid: string;
   paymentDate: string;
+}
+
+export interface DispatchNoteParsedDataResponse {
+  // invoiceNumber?: string;
+  // invoiceDate?: string;
+  // invoiceAmount?: string;
+  // dueDate?: string;
+  // note?: string;
+  // totalAmount: string;
+  // deliveryNote: string;
+  // motorVehicleNo: string;
+  // otherReferences: string;
+  // buyersOrderNo: string;
+  // dispatchDocNo: string;
+  // deliveryNoteDate: string;
+  // dispatchedThrough: string;
+  // destination: string;
+  // lrNo: string;
+  // Pincode?: string;
+  // termsOfDelivery: string;
+  // paymentStatus: string;
+  // transactionDate: string;
+  // transactionTime: string;
+  // upiTransactionId: string;
+  // bankTransactionId: string;
+  // SenderPhoneNumber: string;
+  // ShipToPhoneNumber: string;
+  // SenderGstin: string;
+  // irn: string;
+  // eWayBillNumber: string;
+  // paymentMode: string;
+  // upiId: string;
+  // bankReference: string;
+  // amountPaid: string;
+  // paymentDate: string;
+
+  parsedText: {
+    response: {
+      extracted_data: Record<string, string>;
+    };
+  };
+  statusCode: number;
+  responseStatus: string;
 }
 
 export interface createDispatchNoteReq {
@@ -893,5 +942,82 @@ export interface DispatchListDetailsRes {
   responseStatus: string;
   invoice?: Invoice;
 }
+
+export interface ScheduleInvoiceReminderReq {
+  params: {
+    sellerWorkspaceId: string;
+  };
+  body: {
+    id: string;
+    scheduledTime: string;
+    triggerDays: number;
+    triggerCondition: string;
+    customerSegmentChannelId: string;
+  };
+}
+
+export interface ScheduleInvoiceReminderRes {
+  message: string;
+}
+
+export interface DeleteInvoiceReminderReq {
+  params: {
+    sellerWorkspaceId: string;
+  };
+  body: { workspaceId: string; paymentReminderId: string };
+}
+
+export interface DeleteInvoiceReminderRes {
+  message: string;
+}
+
+export interface GetInvoiceRemindersReq {
+  params: {
+    sellerWorkspaceId: string;
+  };
+  body: {
+    workspaceId: string;
+  };
+}
+
+export interface PaymentReminderItem {
+  id: string;
+  workspaceId: string;
+  scheduledTime: string;
+  triggerDays: number;
+  triggerCondition: string;
+}
+
+export interface GetInvoiceRemindersRes {
+  data: PaymentReminderItem[];
+}
+
+export interface SendInvoiceRequest {
+  body: {
+    inviteIds: string[];
+    sellerWorkspaceId: string;
+    message: {
+      type: string;
+      _id: string;
+      cAt: string;
+      chnType: string;
+      _v: number;
+      source: string;
+      data: {
+        id: string;
+        docNumber: string;
+        dueDate: string;
+        invoiceAmount: number;
+        docs: string[];
+        invoiceDate: string;
+      }[];
+    };
+  };
+  params: {
+    sellerWorkspaceId: string;
+  };
+}
+
+export interface SendInvoiceResponse {}
 
 export type Docs = Partial<Record<DispatchNoteEnum, string>>;

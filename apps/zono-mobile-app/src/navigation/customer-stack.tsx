@@ -1,9 +1,13 @@
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { ZONOAPPROUTES } from '@zonofi/zono-app';
 import {
+  AddCustomerScreen,
+  AssignCfaScreen,
+  AssignDivisionScreen,
+  AssignTeamMemberScreen,
   CustomerCFAsPreviewScreen,
   CustomerFirmDetailsScreen,
-  CustomerSelectionScreen,
+  SegmentsScreen,
   SellerCustomerDetailScreen,
 } from '../screens';
 import { CustomerStackParamList } from '@zonofi/zono-app';
@@ -25,13 +29,33 @@ export const CustomerStack: React.FC<CustomertackProps> = () => {
         options={{ headerShown: false }}
       />
       <Stack.Screen
-        name={ZONOAPPROUTES.CUSTOMERS_SELECTION_SCREEN}
-        component={CustomerSelectionScreen}
+        name={ZONOAPPROUTES.CUSTOMER_CFA_PREVIEW_SCREEN}
+        component={CustomerCFAsPreviewScreen}
         options={{ headerShown: false }}
       />
       <Stack.Screen
-        name={ZONOAPPROUTES.CUSTOMER_CFA_PREVIEW_SCREEN}
-        component={CustomerCFAsPreviewScreen}
+        name={ZONOAPPROUTES.ADD_CUSTOMER_SCREEN}
+        component={AddCustomerScreen}
+        options={{ headerShown: false }}
+      />
+      <Stack.Screen
+        name={ZONOAPPROUTES.ASSIGN_CFA_SCREEN}
+        component={AssignCfaScreen}
+        options={{ headerShown: false }}
+      />
+      <Stack.Screen
+        name={ZONOAPPROUTES.ASSIGN_DIVISION_SCREEN}
+        component={AssignDivisionScreen}
+        options={{ headerShown: false }}
+      />
+      <Stack.Screen
+        name={ZONOAPPROUTES.ASSIGN_TEAM_MEMBER_SCREEN}
+        component={AssignTeamMemberScreen}
+        options={{ headerShown: false }}
+      />
+        <Stack.Screen
+        name={ZONOAPPROUTES.SEGMENTS_SCREEN}
+        component={SegmentsScreen}
         options={{ headerShown: false }}
       />
     </Stack.Navigator>

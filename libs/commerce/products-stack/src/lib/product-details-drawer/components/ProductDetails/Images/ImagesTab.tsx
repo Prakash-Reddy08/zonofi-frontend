@@ -20,13 +20,15 @@ import {
   getPrincipalWorkspaceDetails,
 } from '@zonofi/seller-rtk-store';
 import { UploadToS3, FileUploadOutput } from '@zonofi/common';
-import { getDocumentAsync } from '@zonofi/shared';
+import { getDocumentAsync, getFileInfo, getFileType } from '@zonofi/shared';
 import { Button, Menu, MenuItem, Dialog, DialogContent } from '@mui/material';
+import { SVGS } from '@zonofi/commerce-design-system';
 
 interface ProductImagesProps {
   images: any[];
   data: Products;
   fetchProductDetails: () => void;
+  productId?: number;
 }
 
 interface MediaItem {
@@ -43,13 +45,13 @@ const ImagesTab: React.FC<ProductImagesProps> = ({
   images,
   data,
   fetchProductDetails,
+  productId,
 }) => {
   const [isDropdownOpen, setIsDropdownOpen] = React.useState(false);
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
 
   const showEmptyState =
     data?.products?.[0]?.productVariants?.[0]?.assets?.length === 0;
-
 
   const [isFileError, setIsFileError] = useState<boolean>(false);
 
@@ -132,16 +134,17 @@ const ImagesTab: React.FC<ProductImagesProps> = ({
   }, []);
   const workspaceId = useAppSelector(getWorkspaceId);
 
-  const [getPresignedUrl, getPresignedUrlRespnse] =
+  const [getPresignedUrl, getPresignedUrlResponse] =
     useUploadWorkspaceDocumentsMutation();
 
   const handleFileSelect = async () => {
     const result = await getDocumentAsync({
-      type: 'image/*',
+      type: 'image/jpeg,image/jpg,image/png',
       multiple: true,
     });
 
     if (result && result.type === 'success' && result.output) {
+      console.log('File received : ', result);
       setIsUploading(true);
       const imageFile = result.output[0]; // Handle first file for now
       setFile(imageFile);
@@ -159,11 +162,8 @@ const ImagesTab: React.FC<ProductImagesProps> = ({
         mimeType:
           fileExtensionFromFileName === 'jpg'
             ? 'image/jpg'
-            : imageFile.file.type,
-        // subType:
-        //   data?.products?.[0]?.productVariants?.[0]?.assets.length === 0
-        //     ? 'featured'
-        //     : 'gallery',
+            : imageFile?.file.type,
+        subType: 'featured',
         entityId: fileNameWithoutExtension,
         workspaceId: workspaceId,
       });
@@ -185,6 +185,7 @@ const ImagesTab: React.FC<ProductImagesProps> = ({
   }) => {
     // if (!file) return;
 
+    console.log('uploadType', uploadType, ' File : ', file);
     const uploadFile = {
       type: file?.file?.type,
       uri: file?.uri,
@@ -210,11 +211,11 @@ const ImagesTab: React.FC<ProductImagesProps> = ({
       if (uploadType === 'new_upload') {
         assets = [
           {
-            fileName: file.file.name,
+            fileName: file?.file?.name,
             mimeType:
               fileExtensionFromFileName === 'jpg'
                 ? 'image/jpg'
-                : file.file.type,
+                : file?.file?.type,
             sequence: productVariant.assets.length + 1,
             type: 'IMAGE',
             subType:
@@ -254,7 +255,7 @@ const ImagesTab: React.FC<ProductImagesProps> = ({
             mimeType:
               fileExtensionFromFileName === 'jpg'
                 ? 'image/jpg'
-                : file.file.type,
+                : file?.file.type,
             sequence: highestSequence + 1,
             type: 'IMAGE',
             subType:
@@ -309,6 +310,7 @@ const ImagesTab: React.FC<ProductImagesProps> = ({
       const updateBody = {
         parentSku: productVariant.sku,
         name: productVariant.name,
+        id: productId,
         productVariants: [updatedVariant],
         productAttributes: [
           {
@@ -353,26 +355,33 @@ const ImagesTab: React.FC<ProductImagesProps> = ({
   };
 
   React.useEffect(() => {
-    if (getPresignedUrlRespnse.isSuccess && getPresignedUrlRespnse.data) {
-      const { presignedUrl } = getPresignedUrlRespnse.data;
+    if (getPresignedUrlResponse?.isSuccess && getPresignedUrlResponse?.data) {
+      const { presignedUrl } = getPresignedUrlResponse.data;
+      console.log('success in file uploade : ', getPresignedUrlResponse.data);
       onUploadFile({
         presignedUrl,
         uploadType: reuploading ? 'reupload' : 'new_upload',
         sequenceNo: reuploadSequenceNo,
       });
     }
-    if (getPresignedUrlRespnse?.isError) {
+    if (getPresignedUrlResponse?.isError) {
+      console.error(
+        'error getting presigned url : ',
+        getPresignedUrlResponse?.error
+      );
       setIsFileError(true);
     }
-  }, [getPresignedUrlRespnse]);
+  }, [getPresignedUrlResponse]);
 
   const emptyStateRender = () => {
     return (
       <div className="empty-state-container">
         <img
-          src={noProductImage}
+          src={SVGS.NoProductSVG}
           alt="No images"
           className="empty-state-illustration"
+          width={140}
+          height={140}
         />
         <h2 className="empty-state-title">No Product Images Yet</h2>
         <p className="empty-state-description">
@@ -380,23 +389,24 @@ const ImagesTab: React.FC<ProductImagesProps> = ({
         </p>
 
         <div className="dropdown-wrapper">
-          {!isFileError &&
+          {!isFileError && (
             <p
-              className='primary-font-regular'
+              className="primary-font-regular"
               style={{
                 fontSize: '12px',
                 color: '#000000',
-                marginTop: '0px'
+                marginTop: '0px',
               }}
             >
               Accepted file formats <b>JPEG, PNG</b>
             </p>
-          }
+          )}
           <button
             className="add-image-btn"
             onClick={() => {
               // setShowEmptyState(false);
               setIsDropdownOpen(!isDropdownOpen);
+              handleUploadClick();
             }}
           >
             <Upload size={18} />
@@ -415,16 +425,17 @@ const ImagesTab: React.FC<ProductImagesProps> = ({
               </button> */}
             </div>
           )}
-          {isFileError &&
+          {isFileError && (
             <p
-              className='primary-font-regular'
+              className="primary-font-regular"
               style={{
                 color: 'red',
-                fontSize: '12px'
+                fontSize: '12px',
               }}
-            ><b>Invalid file format </b>Please upload JPEG/PNG format images</p>
-
-          }
+            >
+              <b>Invalid file format </b>Please upload JPEG/PNG format images
+            </p>
+          )}
         </div>
       </div>
     );
@@ -456,68 +467,77 @@ const ImagesTab: React.FC<ProductImagesProps> = ({
           </div>
 
           <div className="media-items">
-            {images.map((item) => (
-              <div key={item.filename} className="media-item">
-                <div className="media-item-drag">
-                  <GripVertical size={16} />
-                </div>
+            {images.map((item) => {
+              console.log(
+                'item : ',
+                item,
+                ' extension : ',
+                item?.filename.split('.').pop()?.toUpperCase()
+              );
+              return (
+                <div key={item.filename} className="media-item">
+                  <div className="media-item-drag">
+                    <GripVertical size={16} />
+                  </div>
 
-                <div className="media-item-preview">
-                  {false ? (
-                    <div className="video-preview">
-                      <Play size={20} />
-                    </div>
-                  ) : (
-                    <img src={item.redirectUrl} alt={item.filename} />
-                  )}
-                </div>
-
-                <div className="media-item-info">
-                  <div className="media-item-name">
-                    {item.filename}
-                    {item.subType === 'featured' && (
-                      <span className="main-image-badge">Main Image</span>
+                  <div className="media-item-preview">
+                    {false ? (
+                      <div className="video-preview">
+                        <Play size={20} />
+                      </div>
+                    ) : (
+                      <img src={item.redirectUrl} alt={item.filename} />
                     )}
                   </div>
-                  <div className="media-item-meta">
-                    {false ? 'MP4' : 'JPG'}
-                    {/* • */}
-                    {/* {item.size} */}
-                    {/* {item.source && (
+
+                  <div className="media-item-info">
+                    <div className="media-item-name">
+                      {item?.filename}
+                      {item?.subType === 'featured' && (
+                        <span className="main-image-badge">Main Image</span>
+                      )}
+                    </div>
+                    <div className="media-item-meta">
+                      {false
+                        ? 'MP4'
+                        : item?.filename?.split('.')?.pop()?.toUpperCase()}
+                      {/* • */}
+                      {/* {item.size} */}
+                      {/* {item.source && (
                     <div className="media-item-source">
                       Source: {item.source}
                     </div>
                   )} */}
+                    </div>
                   </div>
-                </div>
 
-                <button
-                  className="media-item-menu"
-                  onClick={(e) => handleMenuClick(item.filename, e)}
-                >
-                  <MoreVertical size={16} />
-                </button>
-
-                {activeMenu === item.filename && (
-                  <div
-                    className="menu-dropdown"
-                    style={{
-                      position: 'absolute',
-                      top: 'auto',
-
-                      right: 0,
-                      zIndex: 1000,
-                    }}
-                    onClick={(e) => e.stopPropagation()}
+                  <button
+                    className="media-item-menu"
+                    onClick={(e) => handleMenuClick(item.filename, e)}
                   >
-                    <button
-                      className="menu-item"
-                      onClick={() => handlePreviewImage(item.redirectUrl)}
+                    <MoreVertical size={16} />
+                  </button>
+
+                  {activeMenu === item?.filename && (
+                    <div
+                      className="menu-dropdown"
+                      style={{
+                        position: 'absolute',
+                        top: 'auto',
+
+                        right: 0,
+                        zIndex: 1000,
+                      }}
+                      onClick={(e) => e.stopPropagation()}
                     >
-                      <Eye size={16} />
-                      View Image
-                    </button>
-                    {/* <button
+                      <button
+                        className="menu-item"
+                        onClick={() => handlePreviewImage(item.redirectUrl)}
+                      >
+                        <Eye size={16} />
+                        View Image
+                      </button>
+                      {/* <button
                     onClick={() => {
                       setReuploading(true);
                       setReuploadSequenceNo(item.sequenceNo);
@@ -528,23 +548,24 @@ const ImagesTab: React.FC<ProductImagesProps> = ({
                     <RotateCw size={16} />
                     Re-upload
                   </button> */}
-                    <button
-                      onClick={() =>
-                        onUploadFile({
-                          presignedUrl: item.redirectUrl,
-                          uploadType: 'delete_upload',
-                          sequenceNo: item.sequenceNo,
-                        })
-                      }
-                      className="menu-item delete"
-                    >
-                      <Trash2 size={16} />
-                      Delete
-                    </button>
-                  </div>
-                )}
-              </div>
-            ))}
+                      <button
+                        onClick={() =>
+                          onUploadFile({
+                            presignedUrl: item?.redirectUrl,
+                            uploadType: 'delete_upload',
+                            sequenceNo: item?.sequenceNo,
+                          })
+                        }
+                        className="menu-item delete"
+                      >
+                        <Trash2 size={16} />
+                        Delete
+                      </button>
+                    </div>
+                  )}
+                </div>
+              );
+            })}
           </div>
         </div>
         <div
@@ -559,18 +580,18 @@ const ImagesTab: React.FC<ProductImagesProps> = ({
             color: 'red',
           }}
         >
-          {!isFileError &&
+          {!isFileError && (
             <p
-              className='primary-font-regular'
+              className="primary-font-regular"
               style={{
                 fontSize: '12px',
                 color: '#000000',
-                marginTop: '0px'
+                marginTop: '0px',
               }}
             >
               Accepted file formats <b>JPEG, PNG</b>
             </p>
-          }
+          )}
           <button
             className="add-image-btn"
             onClick={() => {
@@ -599,16 +620,17 @@ const ImagesTab: React.FC<ProductImagesProps> = ({
               </button>
             </div>
           )}
-          {isFileError &&
+          {isFileError && (
             <p
-              className='primary-font-regular'
+              className="primary-font-regular"
               style={{
                 color: 'red',
-                fontSize: '12px'
+                fontSize: '12px',
               }}
-            ><b>Invalid file format </b>Please upload JPEG/PNG format images</p>
-
-          }
+            >
+              <b>Invalid file format </b>Please upload JPEG/PNG format images
+            </p>
+          )}
         </div>
       </div>
     );

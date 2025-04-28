@@ -5,13 +5,12 @@ import {
   useAppSelector,
   useListErpUploadsMutation,
   getSettingsPreference,
-  getWorkspace,
   useErpFileUploadMutation,
   getUserData,
-  useGetSalesOrdersMutation,
 } from '@zonofi/sync-store';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import moment from 'moment';
+import 'react-toastify/dist/ReactToastify.css';
 
 export const useSyncHistory = () => {
   const currentDate = moment();
@@ -40,15 +39,12 @@ export const useSyncHistory = () => {
 
   const ErpSystemCode = useAppSelector(getSelectedErpType);
   const workspaceId = useAppSelector(getWorkspaceId);
-  const [salesOrderApi, resSalesOrder] = useGetSalesOrdersMutation();
   const userData = useAppSelector(getUserData);
   const SellerworkspaceId = userData.workspaceId;
   const config = useAppSelector(getSettingsPreference);
-  const [status, setStatus] = useState('');
   const [isOnline, setIsOnline] = useState(navigator.onLine);
   const [isSyncing, setIsSyncing] = useState(false);
   const selectedErpType = useAppSelector(getSelectedErpType);
-  const companyCode = useAppSelector(getWorkspace)?.code;
   const calendarRef = useRef<HTMLDivElement>(null);
   const [erpFileUploadAPI, erpFileUploadAPIResponse] =
     useErpFileUploadMutation();
@@ -56,7 +52,6 @@ export const useSyncHistory = () => {
   const [listErpHistoryAPI, listErpHistoryAPIResponse] =
     useListErpUploadsMutation();
   const [isCalendarOpen, setIsCalendarOpen] = useState(false);
-
   const [appliedFilters, setAppliedFilters] = useState<{
     startDate: string;
     endDate: string;
@@ -64,7 +59,7 @@ export const useSyncHistory = () => {
 
   useEffect(() => {
     appliedFilter();
-  }, []); 
+  }, []);
 
   const isPageLoading = useMemo(() => {
     return listErpHistoryAPIResponse?.isLoading;
@@ -166,6 +161,7 @@ export const useSyncHistory = () => {
       'Customers',
       'Ledgers',
       'Invoices',
+      'PriceList',
       'Failed',
       'Not Processed',
       'Status',
@@ -241,6 +237,7 @@ export const useSyncHistory = () => {
         const productStats = item?.entityTypeStats?.PRODUCT_MASTER;
         const ledgerStats = item?.entityTypeStats?.LEDGER_DETAILS;
         const invoiceStats = item?.entityTypeStats?.INVOICE_INBOUND;
+        const priceListStats = item?.entityTypeStats?.PRICE_LIST;
         const failed = item?.failedRecords ?? '-';
         const isNew = index === 0;
 
@@ -276,6 +273,9 @@ export const useSyncHistory = () => {
             : '-',
           invoices: invoiceStats
             ? `${invoiceStats.processedRecords}/${invoiceStats.totalRecords}`
+            : '-',
+          priceList: priceListStats
+            ? `${priceListStats.processedRecords}/${priceListStats.totalRecords}`
             : '-',
           failed,
           notProcessed:
@@ -334,33 +334,12 @@ export const useSyncHistory = () => {
     console.log('Raw Selected Dates:', ranges.selection);
     setState([
       {
-        startDate: moment(ranges.selection.startDate)
-          .startOf('day')
-          .toDate(),
+        startDate: moment(ranges.selection.startDate).startOf('day').toDate(),
         endDate: moment(ranges.selection.endDate).utc().endOf('day').toDate(),
         key: 'selection',
       },
     ]);
   };
-
-  useEffect(() => {
-    // @ts-ignore
-    if (window.electron) {
-      console.log('window.electron is available');
-      console.log('electron called ', Math.random());
-      // @ts-ignore
-      window.electron.onSyncNow(syncNow);
-    } else {
-      console.error('window.electron is not available!');
-    }
-    return () => {
-      // @ts-ignore
-      if (window.electron) {
-        // @ts-ignore
-        window.electron.removeSyncDataListenerSyncNow(syncNow);
-      }
-    };
-  }, []);
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
@@ -392,159 +371,6 @@ export const useSyncHistory = () => {
       window.removeEventListener('offline', updateOnlineStatus);
     };
   }, []);
-
-  function base64ToBlob(base64, mimeType = 'application/octet-stream') {
-    const binaryString = atob(base64); // Decode Base64 string
-    const byteArray = new Uint8Array(binaryString.length);
-
-    for (let i = 0; i < binaryString.length; i++) {
-      byteArray[i] = binaryString.charCodeAt(i);
-    }
-
-    return new Blob([byteArray], { type: mimeType });
-  }
-
-  const SyncOrder = async (): Promise<void> => {
-    try {
-      console.log('Starting order synchronization...');
-
-      const response: any = await salesOrderApi({
-        params: {
-          sellerWorkspaceId: SellerworkspaceId,
-          timestamp: config.latestAuditLogDate ?? config.salesOrderDate,
-        },
-      }).unwrap();
-
-      const auditTimestamps = response.map(
-        (order: any) => Number(order?.auditLogData?.auditLogTimestamp) || 0
-      );
-
-      const latestTimestamp = Math.max(...auditTimestamps);
-
-      const latestDate =
-        latestTimestamp > 0
-          ? new Date(latestTimestamp).toISOString().split('T')[0]
-          : null;
-
-      console.log('Latest Audit Log Date:', latestDate);
-
-      // @ts-ignore
-      window.electron?.getPreferences()?.then((pref) => {
-        // @ts-ignore
-        window.electron.setPreferences({
-          ...pref,
-          settings: {
-            ...pref?.settings,
-            latestAuditLogDate: latestDate,
-          },
-        });
-      });
-
-      console.log('Sales order data received:', response);
-
-      if (
-        Array.isArray(response) &&
-        response.length &&
-        selectedErpType === 'CUSTOM'
-      ) {
-        const formattedData = response.flatMap(
-          (order: any) =>
-            order.lines?.map((line: any) => ({
-              OrderNumber: order?.refOrderNumber || 'N/A',
-              poNumber: order?.poNumber || 'N/A',
-              OrderDate: order?.date || 'N/A',
-              Status: order?.state || 'N/A',
-              SKUCode: line?.sku || 'N/A',
-              InvoicedAmt: line?.proratedLinePriceWithTax || 'N/A',
-              ProductTitle: line?.name || 'N/A',
-              PTS: line?.listPrice || 'N/A',
-              OrderedQTY: line?.quantity || 'N/A',
-              OrderedAMT: order?.subTotalWithTax || 'N/A',
-              InvoicedItems: order?.totalQuantity || 'N/A',
-              cfaName: order?.cfaCode || 'N/A',
-              CustomerName: order?.customerFirmName || 'N/A',
-              customerCode: order?.customerCode || 'N/A',
-              SKUcount: '1',
-            })) || []
-        );
-
-        console.log('Formatted Data for Excel:', formattedData);
-
-        // @ts-ignore
-        const { success, filePath } = await window.electron.saveSalesOrdersCSV(
-          formattedData
-        );
-
-        if (success) {
-          console.log(`Excel file successfully saved at: ${filePath}`);
-        } else {
-          console.error('Failed to save Excel file');
-          return;
-        }
-      } else {
-        console.error('No valid orders found in the response.');
-      }
-    } catch (error) {
-      console.error('Error in SyncOrder:', error);
-    }
-  };
-
-  const syncNow = () => {
-    setIsSyncing(true);
-    // @ts-ignore
-    window.electron
-      .getLocalFiles({
-        folderPath: config?.folderPath,
-      })
-      .then(
-        (response: {
-          success: boolean;
-          message: string;
-          files: {
-            base64Content: string;
-            fileName: string;
-            fileType: string;
-          }[];
-        }) => {
-          console.log('Raw API Response:', response);
-          setStatus(response?.message);
-
-          if (response?.files?.length !== 0) {
-            const formData = new FormData();
-
-            response?.files?.forEach((file) => {
-              const blobFile = base64ToBlob(
-                file?.base64Content,
-                file?.fileType
-              );
-              console.log('blobFile: ', blobFile);
-              formData.append('files', blobFile, `${file?.fileName}`);
-            });
-
-            console.log('formData: ', formData?.getAll('files'));
-
-            erpFileUploadAPI({
-              params: {
-                syncType: 'Automatic',
-                erpSystemCode: selectedErpType,
-                companyCode,
-              },
-              workspaceId,
-              body: formData,
-            });
-          } else {
-            setIsSyncing(false);
-          }
-          if (config?.isSalesOrder === true) {
-            SyncOrder();
-          }
-        }
-      )
-      .catch((error) => {
-        console.error('Error fetching companies:', error);
-        setIsSyncing(false);
-      });
-  };
 
   useEffect(() => {
     if (!erpFileUploadAPIResponse?.isLoading) {
@@ -591,9 +417,6 @@ export const useSyncHistory = () => {
     selectedErpType,
     calendarRef,
     handleSelect,
-    config,
-    isSyncing,
-    syncNow,
-    SyncOrder,
+    config
   };
 };

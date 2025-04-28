@@ -32,7 +32,7 @@ export interface AvatarProps {
 // UNREAD COUNT BUBBLE
 export interface UnreadCountBubbleProps {
   unreadMessages: number;
-  scrollToBottom: () => void;
+  scrollToBottom?: () => void;
 }
 
 // MESSAGE LIST
@@ -43,6 +43,8 @@ export interface MessageListProps {
   footerRef?: React.RefObject<HTMLDivElement | null>;
   messages?: MessageEnvelope[];
   showGroupMessages?: boolean;
+  listRef?: React.MutableRefObject<HTMLDivElement | null>;
+  listRefGroupMessages?: React.MutableRefObject<HTMLDivElement | null>;
 }
 
 // MESSAGE ITEM
@@ -51,11 +53,19 @@ export interface MessageItemProps {
   envelope: MessageEnvelope;
   navigateToIssueThread: (threadId: string) => void;
   scrollToItem: (msgId: string) => void;
+  scrollToItemGroupMessage?: (msgId: string | null) => void;
   channelId: string;
   footerRef?: React.RefObject<HTMLDivElement | null>;
   getWaGroupMessages?: any;
   getWaGroupMessagesResponse?: any;
   showGroupMessages?: boolean;
+  key?: string | number;
+  timestamp?: string | number;
+  focusedMessage?: string | number | null;
+  setFocusedMessage?: React.Dispatch<
+    React.SetStateAction<string | number | null>
+  >;
+  listRefGroupMessages?: React.MutableRefObject<HTMLDivElement | null>;
 }
 
 // MESSAGE TEMPLATE
@@ -76,12 +86,23 @@ export interface MessageTemplateProps {
   scrollToItem?: (msgId: string) => void;
   customStyles?: any;
   replyData?: any;
+  key?: string | number;
+  showGroupMessages?: boolean;
+  msgId?: string;
+  timestamp?: string | number;
+  scrollToItemGroupMessage?: (msgId: string | null) => void;
+  focusedMessage?: string | number | null;
+  setFocusedMessage?: React.Dispatch<
+    React.SetStateAction<string | number | null>
+  >;
+  timetoken?: string;
+  listRefGroupMessages?: React.MutableRefObject<HTMLDivElement | null>;
 }
 
 export interface FileParams {
   link?: string;
   filename?: string;
-  fileName?:string;
+  fileName?: string;
   caption?: string;
 }
 
@@ -99,15 +120,16 @@ export type MessageActionKeys =
   | 'delete'
   | 'parse'
   | 'info'
-  | 'updateTag';
-//   | 'edit'
-//   | 'star'
-//   | 'pin'
+  | 'modifyTag'
+  | 'addTag';
 
 export interface MessageActionProps {
-  actions: MessageActionInterface[];
-  posX: number;
+  actions: {
+    actionsSection1: MessageActionInterface[];
+    actionsSection2: MessageActionInterface[];
+  };
   variant: MessageVariant;
+  envelope: MessageEnvelope;
 }
 
 export type MessageActionsData = Record<
@@ -128,7 +150,7 @@ export interface MessageInputProps {
   channelId?: string;
 }
 
-export interface MessageTagProps {
+export interface MessageLabelProps {
   text: string;
 }
 
@@ -139,4 +161,8 @@ export interface MessageBodyProps {
 export interface ChannelUpdateMessageProps {
   text: string;
   updateTime: string;
+}
+
+export interface MessageReactionProps {
+  reactions: ReactionList[];
 }

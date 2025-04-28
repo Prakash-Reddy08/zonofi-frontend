@@ -1,4 +1,10 @@
 import { IssueTransactionType, IssueStatus } from '@zonofi/seller-rtk-store';
+import {
+  ChannelCustomType,
+  OrderSubTag,
+  PaymentSubTag,
+  SupportSubTag,
+} from './enum';
 
 export interface ChannelMetaData {
   id: string;
@@ -10,7 +16,7 @@ export interface ChannelMetaData {
   latestMessageTimeToken: string;
   title: string;
   transactionType?: IssueTransactionType;
-  type: ThreadType;
+  type: ChannelCustomType;
   latestMessage?: string;
   latestWaMessageTimeToken?: string;
   phone?: string;
@@ -18,6 +24,8 @@ export interface ChannelMetaData {
   issueStatus?: IssueStatus;
   sellerWorkspaceId?: string;
   tags: string;
+  updatedAt: string;
+  lastVisitedTimeToken: string;
 }
 
 enum ThreadType {
@@ -30,4 +38,28 @@ export interface BannerProps {
   displayText: string;
   icon: string;
   color: string;
+}
+
+export const messageTagTypes = [
+  'business',
+  'personal',
+  'urgent',
+  null,
+  '',
+] as const;
+export type MessageTagType = typeof messageTagTypes[number];
+
+export const messageSubTagTypes = [
+  ...Object.values(OrderSubTag),
+  ...Object.values(PaymentSubTag),
+  ...Object.values(SupportSubTag),
+  'unknown',
+  'null',
+  '',
+] as const;
+export type MessageSubTagType = typeof messageSubTagTypes[number];
+
+export interface MessageTagData {
+  tag: MessageTagType;
+  sub_tag: MessageSubTagType;
 }

@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { ActivityIndicator, RefreshControl } from 'react-native';
+import { RefreshControl } from 'react-native';
+import { ActivityIndicator } from 'react-native-paper';
 import { EmptyStateView, ListShimmerLoader } from '../common';
 import { ProductsInfoCard } from '../quick-links-stack';
 import { ZONOAPPROUTES } from '../constants';

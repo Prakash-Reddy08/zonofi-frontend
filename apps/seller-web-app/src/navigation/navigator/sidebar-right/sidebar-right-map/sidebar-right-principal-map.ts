@@ -30,16 +30,22 @@ const mapValueForPrinipalsAndHome: SidebarRightItem[] = [
     icon: SHARED_SVGS.threadsSideBarIcon,
   },
   {
-    path: ALL_ROUTES.COMMUNICATION_BASE_ROUTE.path,
-    displayText: 'Channels',
-    permissions: [],
-    icon: SHARED_SVGS.channelsSideBarIcon,
-  },
-  {
     path: CFA_COMMERCE_APP_ROUTES.CAMPAIGN_LIST,
     permissions: PERMISSIONS_LIST.CAMPAIGNS.permissions,
     displayText: 'Campaign',
-    icon: SHARED_SVGS.CampaignIcon,
+    icon: SHARED_SVGS.CampaignNewIcon,
+  },
+  {
+    path: CFA_COMMERCE_APP_ROUTES.CUSTOMERS_LIST,
+    permissions: PERMISSIONS_LIST.CUSTOMERS_LIST.permissions,
+    displayText: 'Customers',
+    icon: SVGS.CustomersTabIcon,
+  },
+  {
+    path: CFA_COMMERCE_APP_ROUTES.PRODUCTS_LIST,
+    permissions: CUSTOMER_COMMERCE_APP_ROUTES.PRODUCTS_LIST.permissions,
+    displayText: 'Products',
+    icon: SVGS.ProductsTabIcon,
   },
   {
     path: CFA_COMMERCE_APP_ROUTES.ORDERS_LIST,
@@ -66,10 +72,10 @@ const mapValueForPrinipalsAndHome: SidebarRightItem[] = [
     icon: SVGS.LedgerTabIcon,
   },
   {
-    path: CFA_COMMERCE_APP_ROUTES.PRODUCTS_LIST,
-    permissions: CUSTOMER_COMMERCE_APP_ROUTES.PRODUCTS_LIST.permissions,
-    displayText: 'Products',
-    icon: SVGS.ProductsTabIcon,
+    path: ALL_ROUTES.COMMUNICATION_BASE_ROUTE.path,
+    displayText: 'Channels',
+    permissions: [],
+    icon: SHARED_SVGS.channelsSideBarIcon,
   },
   {
     path: CFA_COMMERCE_APP_ROUTES.SCHEMES_LIST,
@@ -78,37 +84,30 @@ const mapValueForPrinipalsAndHome: SidebarRightItem[] = [
     icon: SVGS.SchemesIcon,
   },
   {
-    path: CFA_COMMERCE_APP_ROUTES.CUSTOMERS_LIST,
-    permissions: PERMISSIONS_LIST.CUSTOMERS_LIST.permissions,
-    displayText: 'Customers',
-    icon: SVGS.CustomersTabIcon,
-  },
-
-  {
-    path: CFA_COMMERCE_APP_ROUTES.RETURNS_LIST,
-    permissions: CUSTOMER_COMMERCE_APP_ROUTES.RETURNS_LIST.permissions,
-    displayText: 'Returns',
-    icon: SHARED_SVGS.sidebarReturnsIcon,
-  },
-
-  {
-    path: CFA_COMMERCE_APP_ROUTES.CFA_LIST,
-    displayText: 'CFA',
-    permissions: PERMISSIONS_LIST.CFA_LIST.permissions,
-    icon: SVGS.Cfa,
-  },
-  {
-    path: CFA_COMMERCE_APP_ROUTES.DIVISIONS_LIST,
-    permissions: PERMISSIONS_LIST.DIVISIONS_LIST.permissions,
-    displayText: 'Divisions',
-    icon: SVGS.DivisionsTabIcon,
-  },
-  {
     path: CFA_COMMERCE_APP_ROUTES.PRICE_LIST,
     permissions: PERMISSIONS_LIST.DIVISIONS_LIST.permissions,
     displayText: 'Price List',
-    icon: SVGS.PriceListIcon,
+    icon: SHARED_SVGS.PriceListIcon,
   },
+  // {
+  //   path: CFA_COMMERCE_APP_ROUTES.RETURNS_LIST,
+  //   permissions: CUSTOMER_COMMERCE_APP_ROUTES.RETURNS_LIST.permissions,
+  //   displayText: 'Returns',
+  //   icon: SHARED_SVGS.sidebarReturnsIcon,
+  // },
+
+  // {
+  //   path: ALLROUTES.CFA_LIST.path,
+  //   displayText: 'CFA',
+  //   permissions: PERMISSIONS_LIST.CFA_LIST.permissions,
+  //   icon: SVGS.Cfa,
+  // },
+  // {
+  //   path: CFA_COMMERCE_APP_ROUTES.DIVISIONS_LIST,
+  //   permissions: PERMISSIONS_LIST.DIVISIONS_LIST.permissions,
+  //   displayText: 'Divisions',
+  //   icon: SVGS.DivisionsTabIcon,
+  // },
 ];
 
 export const sidebarRightPrincipalMap: SidebarRightMap = {
@@ -169,13 +168,12 @@ export const sidebarRightPrincipalMap: SidebarRightMap = {
       icon: SVGS.SupplyTrackerTabIcon,
       path: PRINCIPAL_COMMERCE_APP_ROUTES.CFA_REPORTS,
     },
-    
   ],
   settings: [
     {
       displayText: 'Account',
       permissions: [],
-      icon: SHARED_SVGS.sidebarMyAccountIcon,
+      icon: SHARED_SVGS.AccountIcon,
       path: ALL_ROUTES.FIRM_DETAILS.path,
     },
     {
@@ -185,22 +183,34 @@ export const sidebarRightPrincipalMap: SidebarRightMap = {
       path: ALL_ROUTES.TEAM_INVITES_LIST.path,
     },
     {
-      displayText: 'GST Portal',
-      permissions: [],
-      icon: SHARED_SVGS.sidebarGstPortalIcon,
-      path: ALL_ROUTES.CREDENTIALS.path,
-    },
-    {
-      displayText: 'Notification',
-      permissions: [],
-      icon: SHARED_SVGS.sidebarNotificationIcon,
-      path: ALL_ROUTES.NOTIFICATIONS.path,
-    },
-    {
       displayText: 'WhatsApp',
       permissions: [],
       icon: SHARED_SVGS.whatsAppSideBarIcon,
       path: ALL_ROUTES.WHATSAPP_ONBOARDING_SCREEN.path,
+    },
+    {
+      displayText: 'Bots',
+      permissions: [],
+      icon: SHARED_SVGS.messageBotsSideBarIcon,
+      path: ALL_ROUTES.MESSAGE_BOTS.path,
+    },
+    {
+      displayText: 'Import',
+      permissions: [],
+      icon: SHARED_SVGS.sidebarImportIcon,
+      path: ALL_ROUTES.BULK_IMPORTS.path,
+    },
+    {
+      path: ALL_ROUTES.CFA_LIST.path,
+      displayText: 'CFA',
+      permissions: PERMISSIONS_LIST.CFA_LIST.permissions,
+      icon: SVGS.Cfa,
+    },
+    {
+      path: ALL_ROUTES.DIVISIONS_LIST.path,
+      permissions: PERMISSIONS_LIST.DIVISIONS_LIST.permissions,
+      displayText: 'Divisions',
+      icon: SVGS.DivisionsTabIcon,
     },
     {
       displayText: 'Apps & Consent',
@@ -209,10 +219,22 @@ export const sidebarRightPrincipalMap: SidebarRightMap = {
       path: ALL_ROUTES.CONFIGURATIONS.path,
     },
     {
-      displayText: 'Import',
+      displayText: 'Notification',
       permissions: [],
-      icon: SHARED_SVGS.sidebarImportIcon,
-      path: ALL_ROUTES.BULK_IMPORTS.path,
+      icon: SHARED_SVGS.sidebarNotificationIcon,
+      path: ALL_ROUTES.NOTIFICATIONS.path,
+    },
+    {
+      displayText: 'Bank Details',
+      permissions: [],
+      icon: SHARED_SVGS.bankSideBarIcon,
+      path: ALL_ROUTES.BANK_DETAILS.path,
+    },
+    {
+      displayText: 'GST Portal',
+      permissions: [],
+      icon: SHARED_SVGS.sidebarGstPortalIcon,
+      path: ALL_ROUTES.CREDENTIALS.path,
     },
     {
       displayText: 'Config Settings',

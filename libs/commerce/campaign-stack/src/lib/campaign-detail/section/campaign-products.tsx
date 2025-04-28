@@ -130,6 +130,7 @@ export const CampaignProducts: React.FC<CampaignProductsProps> = ({
           //@ts-ignore
           'pagination',
         ]}
+        heading={{ text: 'Products', fontSize: 16 }}
         customHeight={60}
         pagination={{
           startRecord: startRecord,
@@ -200,7 +201,15 @@ export const CampaignProducts: React.FC<CampaignProductsProps> = ({
           />
         </div>
       ) : (
-        <CampaignProductList columns={columns} columnData={columnData} />
+        <div
+          style={{
+            ...(productIds && productIds?.length > 0
+              ? { ...globalStyles.mB40 }
+              : {}),
+          }}
+        >
+          <CampaignProductList columns={columns} columnData={columnData} />
+        </div>
       )}
     </div>
   );

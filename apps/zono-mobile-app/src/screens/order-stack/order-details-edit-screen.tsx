@@ -21,6 +21,7 @@ import {
 import {
   AddProductToOrderModalType,
   ListShimmerLoader,
+  MediaReferencesComponent,
   MoreOptionTootlip,
   OrderDetailSummaryCard,
   OrderDetailsEditModalGroup,
@@ -30,6 +31,7 @@ import {
   OrderStackNavProps,
   ProductEditCard,
   SVGS,
+  ScreenWrapper,
   Strings,
   Text,
   TopHeader,
@@ -46,7 +48,8 @@ import {
 import { isUndefined } from 'lodash';
 import moment from 'moment';
 import React, { useMemo } from 'react';
-import { ActivityIndicator, View } from 'react-native';
+import { View } from 'react-native';
+import { ActivityIndicator } from 'react-native-paper';
 
 export const OrderDetailsEditScreen: React.FC<
   OrderStackNavProps<'OrderDetailsScreen'>
@@ -72,11 +75,8 @@ export const OrderDetailsEditScreen: React.FC<
     [selectedPrincipal, routeCustomerId]
   );
 
-  const { getOrder, orderResponse, poFileResponse } = useOrderDetailsFetch(
-    orderId,
-    sellerWorkspaceId,
-    customerId
-  );
+  const { getOrder, orderResponse, poFileResponse, poOrderSourceFiles } =
+    useOrderDetailsFetch(orderId, sellerWorkspaceId, customerId);
 
   const data: ComOrderData = React.useMemo(() => {
     if (!isPOFile) {
@@ -355,11 +355,8 @@ export const OrderDetailsEditScreen: React.FC<
   };
 
   return (
-    <View
-      style={[
-        globalStyles.flex1,
-        { backgroundColor: colors['lightTheme'].background },
-      ]}
+    <ScreenWrapper
+      containerStyle={[{ backgroundColor: colors['lightTheme'].background }]}
     >
       <TopHeader
         headerText={Strings.ORDER_DETAILS}
@@ -375,6 +372,24 @@ export const OrderDetailsEditScreen: React.FC<
         }
         onMenuOptionClick={onMenuOptionClick}
       />
+      {poOrderSourceFiles.length > 0 && (
+        <MediaReferencesComponent
+          sourceFiles={poOrderSourceFiles}
+          onViewPress={() =>
+            //@ts-ignore
+            navigation.navigate(ZONOAPPROUTES.CART_STACK, {
+              screen: ZONOAPPROUTES.MEDIA_REFERENCE_SCREEN,
+            })
+          }
+          onItemPress={(item) => {
+            //@ts-ignore
+            navigation.navigate(ZONOAPPROUTES.CART_STACK, {
+              screen: ZONOAPPROUTES.MEDIA_REFERENCE_SCREEN,
+              params: { data: item },
+            });
+          }}
+        />
+      )}
       <FlashList
         data={isLoading ? [] : editLines}
         ListHeaderComponent={renderHeader}
@@ -429,6 +444,6 @@ export const OrderDetailsEditScreen: React.FC<
         }}
         tooltipItems={moreOptionActionItems}
       />
-    </View>
+    </ScreenWrapper>
   );
 };

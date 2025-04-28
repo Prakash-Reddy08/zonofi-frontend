@@ -18,14 +18,19 @@ export const CustomerActionsComponent: React.FC = () => {
   const isDistributor = loggedInUser === 'distributor';
   const { channel, selectedPrincipalAccount } = useChannelDetails();
   const workspaceId = useAppSelector(getWorkspaceId);
-  const { sellerWorkspaceId: sId, customerId, companyName } = channel || {};
+  const {
+    sellerWorkspaceId: sId,
+    customerId,
+    companyName,
+    channelName,
+  } = channel || {};
   const onUpdateSelectedPrincipal = () => {
     dispatch(
       updateSelectedPrincipal({
         ...selectedPrincipalAccount,
         inviteId: customerId,
         principalWorkspaceId: sId || (!isDistributor && workspaceId),
-        spaceName: companyName,
+        spaceName: companyName || channelName,
       })
     );
   };
@@ -35,6 +40,13 @@ export const CustomerActionsComponent: React.FC = () => {
     //@ts-ignore
     navigation.navigate(ZONOAPPROUTES.SELLER_ACTION_STACK, {
       screen: ZONOAPPROUTES.SEND_CAMPAIGN_LIST_SCREEN,
+    });
+  };
+
+  const onSegmentsPress = () => {
+    onUpdateSelectedPrincipal();
+    navigation.navigate(ZONOAPPROUTES.CUSTOMER_STACK, {
+      screen: ZONOAPPROUTES.SEGMENTS_SCREEN,
     });
   };
 
@@ -86,6 +98,12 @@ export const CustomerActionsComponent: React.FC = () => {
       leftIcon: <SVGS.ThreadCampaign />,
       descText: Strings.CAMPAIGN,
       onPress: onCampaignPress,
+      showRightIcon: true,
+    },
+    {
+      leftIcon: <SVGS.Location />,
+      descText: Strings.SEGMENTS_HEADERTEXT,
+      onPress: onSegmentsPress,
       showRightIcon: true,
     },
     {

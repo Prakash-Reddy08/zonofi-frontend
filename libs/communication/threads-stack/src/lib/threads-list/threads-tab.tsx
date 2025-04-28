@@ -15,7 +15,11 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { displayDateTime } from '@zonofi/common';
 import { Avatar, IssueAvatarMap } from '@zonofi/chats-web';
-import { useGetChannelDetails, ChatSVGS } from '@zonofi/chats-common';
+import {
+  useGetChannelDetails,
+  ChatSVGS,
+  useUpdateLastVisitedTime,
+} from '@zonofi/chats-common';
 import Popup from 'reactjs-popup';
 
 interface IThreadsTab {
@@ -23,6 +27,7 @@ interface IThreadsTab {
   fromActivites?: boolean;
   size?: number;
   start?: number;
+  dataChannelId?: string;
 }
 
 const ThreadTag: React.FC<ThreadTagListItem> = ({
@@ -185,6 +190,7 @@ const ThreadsTabView: React.FC<IThreadsTab> = ({
   fromActivites = false,
   size,
   start,
+  dataChannelId,
 }) => {
   const {
     id: threadId,
@@ -195,6 +201,8 @@ const ThreadsTabView: React.FC<IThreadsTab> = ({
   } = tab;
   const currentThread = useAppSelector(getCurrentChannelId);
   const { getChannelDetails } = useGetChannelDetails({});
+  const { updateLastVisit } = useUpdateLastVisitedTime();
+
   const threadTab = useAppSelector(getThreadTabNavigationValue);
   const activeTheadTab = fromActivites
     ? ChannelTypeEnum.ISSUETHREAD
@@ -204,6 +212,10 @@ const ThreadsTabView: React.FC<IThreadsTab> = ({
     const threadId = tab.id;
     dispatch(closeChatActionDrawer());
     getChannelDetails(threadId);
+    updateLastVisit({
+      channelId: threadId,
+      isCustomerThread: type === ChannelTypeEnum.CUSTOMERTHREAD,
+    });
     dispatch(updateSelectedMessage({ action: null, envelope: undefined }));
   };
 
@@ -217,6 +229,7 @@ const ThreadsTabView: React.FC<IThreadsTab> = ({
         height: size ? `${size}px` : undefined,
         transform: start ? `translateY(${start}px)` : undefined,
       }}
+      data-channel-id={threadId}
     >
       <div className="item-container">
         {type !== ChannelTypeEnum.ISSUETHREAD ? (

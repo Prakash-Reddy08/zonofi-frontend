@@ -1,15 +1,18 @@
 import {
   ChannelDetails,
   ChannelTypeEnum,
+  getChannelById,
   getLinkedWorkspaces,
   getUserData,
   IssueStatus,
   Principal,
   store,
+  ThreadListTags,
   ThreadTagListItem,
+  ThreadTagTypes,
 } from '@zonofi/seller-rtk-store';
 import { ChannelMetaData } from '../types';
-import { camelCase, startCase } from 'lodash';
+import { camelCase, isString, startCase } from 'lodash';
 import { ChatSVGS } from '../assets';
 
 export const formatChannelMetaData = (
@@ -23,7 +26,7 @@ export const formatChannelMetaData = (
     description,
     sellerWorkspaceId = '',
     id,
-    customer_id,
+    // customer_id,
     customer_code,
     customer_name,
     customer_companyName,
@@ -46,7 +49,10 @@ export const formatChannelMetaData = (
     seller
   );
 
-  const customerId = customer_id;
+  const channel = getChannelById(id)(store.getState());
+  const { customerId: customerIdFromChannelData } = channel || {};
+
+  // const customerId = customer_id || customerIdFromChannelData;
   const customerName = customer_name;
   const companyName = getCompanyName(customer_companyName, seller);
   const threadTags =
@@ -57,13 +63,13 @@ export const formatChannelMetaData = (
       : type === 'issuethread'
       ? getIssueTagList(issueStatus)
       : [];
-
+  // console.log('customerId this is not working', customerId, customer_id, customerIdFromChannelData, channel);
   return {
     ...restMetaData,
     type: channelType,
     channelName,
     profilePic,
-    customerId,
+    // customerId,
     customerName,
     companyName,
     sellerWorkspaceId,
@@ -123,16 +129,8 @@ const getCompanyName = (companyName: string, seller?: Principal): string => {
   return companyName;
 };
 
-type tagTypes =
-  | 'campaign'
-  | 'order'
-  | 'invoice'
-  | 'payment'
-  | 'priceList'
-  | 'dispatch';
-
 const tagsColorMap: Record<
-  tagTypes,
+  ThreadTagTypes,
   {
     color: string;
     backgroundColor: string;
@@ -164,8 +162,12 @@ const tagsColorMap: Record<
   },
 };
 
-const getCustomerTagList = (tags: string): ThreadTagListItem[] => {
-  const customerTags: { type: tagTypes; value: string }[] = JSON.parse(tags);
+export const getCustomerTagList = (
+  tags: string | ThreadListTags[]
+): ThreadTagListItem[] => {
+  let customerTags: ThreadListTags[] = [];
+  if (isString(tags)) customerTags = JSON.parse(tags) as ThreadListTags[];
+  else customerTags = tags;
   return customerTags.map(({ type, value }) => ({
     text: `${startCase(camelCase(type))} - ${startCase(camelCase(value))}`,
     ...tagsColorMap[type],

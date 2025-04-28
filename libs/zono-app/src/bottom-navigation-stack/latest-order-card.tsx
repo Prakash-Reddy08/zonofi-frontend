@@ -182,7 +182,7 @@ const LatestOrderCardView: React.FC<LatestOrderCardProps> = ({
                     globalStyles.ttHovesMedium16,
                     {
                       color: colors['lightTheme'].primaryTextBlack,
-                      maxWidth: ACTUAL_WIDTH * 0.6,
+                      maxWidth: ACTUAL_WIDTH * 0.5,
                     },
                   ]}
                 >

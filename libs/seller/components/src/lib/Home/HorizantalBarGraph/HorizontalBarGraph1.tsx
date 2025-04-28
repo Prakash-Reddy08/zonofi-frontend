@@ -1,0 +1,120 @@
+import React from 'react';
+import ReactECharts from 'echarts-for-react';
+import { EChartsOption } from 'echarts';
+
+interface HorizontalBarGraphProps {
+  data: {
+    id: string;
+    name: string;
+    value: number;
+    valueIncrease: number;
+  }[];
+}
+
+export const HorizontalBarGraph: React.FC<HorizontalBarGraphProps> = ({
+  data,
+}) => {
+  data = data?.reverse();
+  const isEmpty = !data || data.length === 0;
+
+  const minVal = isEmpty ? 0 : Math.min(...data.map((i) => i.value));
+  const maxVal = isEmpty ? 1 : Math.max(...data.map((i) => i.value));
+  const areAllZero = data?.every((item) => item?.value === 0);
+  const effectiveMax = areAllZero ? 1 : maxVal;
+
+  const chartOptions: EChartsOption = {
+    tooltip: {
+      trigger: 'item',
+      formatter: (params: any) => {
+        const { name, value } = params;
+        return `<b>${name}</b>: ${value}%`;
+      },
+      borderColor: 'transparent',
+      position: "bottom",
+      zlevel: 999999999999,
+    },
+    grid: {
+      top: 20,
+      bottom: 20,
+      // left: '50%',
+      // right: 30,
+    },
+    xAxis: {
+      type: 'value',
+      position: 'top',
+      splitLine: { show: false },
+      min: -effectiveMax,
+      max: effectiveMax,
+      axisLabel: { show: false },
+      axisTick: { show: false },
+    },
+    yAxis: {
+      type: 'category',
+      axisLine: {
+        show: true,
+        lineStyle: {
+          color: '#8C8C8C',
+          width: 1,
+        },
+      },
+      axisLabel: { show: false },
+      axisTick: { show: false },
+      splitLine: { show: false },
+      data: isEmpty ? ['No Data'] : data?.map((i) => i.name),
+    },
+    series: [
+      {
+        name: 'Cost',
+        type: 'bar',
+        stack: 'Total',
+        barWidth: 4,
+        label: {
+          show: true,
+          position: 'right',
+          fontFamily: 'Segoe-UI',
+          fontSize: 12,
+          formatter: ({ name, value }) =>
+            name.length > 16
+              ? `${name.slice(0, 16)}… (${value}%)`
+              : `${name} (${value}%)`,
+        },
+        data: isEmpty
+          ? [
+              {
+                value: 0,
+                itemStyle: {
+                  color: '#D3D3D3',
+                  borderRadius: [0, 10, 10, 0],
+                },
+              },
+            ]
+          : data.map((i) => ({
+              value: i.value,
+              label: {
+                position: 'insideBottom',
+                align: i?.value > 0 ? 'left' : 'right',
+                verticalAlign: 'bottom',
+                color: '#000',
+                padding: [0, 3, 0, 3],
+              },
+              itemStyle: {
+                color: i.value >= 0 ? '#2ABB7F' : '#DD360C',
+                barBorderRadius:
+                  i.value >= 0 ? [0, 10, 10, 0] : [10, 0, 0, 10],
+              },
+            })),
+      },
+    ],
+  };
+
+  return isEmpty ? (
+    <></>
+  ) : (
+    <div>
+      <ReactECharts
+        option={chartOptions}
+        className="segment-analysis-card-pie-chart"
+      />
+    </div>
+  );
+};

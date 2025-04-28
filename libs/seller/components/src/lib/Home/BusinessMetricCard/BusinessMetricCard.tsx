@@ -1,5 +1,4 @@
 import React, { useContext, useEffect } from 'react';
-import { PNGS } from '../../Assets';
 import { Skeleton } from '@mui/material';
 import {
   BusinessMetricsEnum,
@@ -10,8 +9,8 @@ import {
   ChartSkeleton,
   SHARED_SVGS,
   SelectedDateRange,
+  SummaryCurrencyValue,
   ThemeContext,
-  TogglePopUp,
   globalStyles,
 } from '@zonofi/shared';
 import {
@@ -24,7 +23,25 @@ import {
   ResponsiveContainer,
 } from 'recharts';
 import './BusinessMetricCard.scss';
-import { getCalculatedAmount, getFormattedAmount } from '@zonofi/common';
+import { isNull, isUndefined } from 'lodash';
+import { currencyFormat } from '@zonofi/common';
+
+const getAmountFormatted = (amt?: number | null) => {
+  if (!isUndefined(amt) && !isNull(amt) && isFinite(amt)) {
+    return currencyFormat.format(amt);
+  }
+  return '₹0';
+};
+
+const customTooltipStyles: React.CSSProperties = {
+  display: 'flex',
+  flexDirection: 'column',
+  gap: '6px',
+  backgroundColor: '#ffffff',
+  padding: '10px',
+  borderRadius: '5px',
+  boxShadow: '0px 4px 8px rgba(0, 0, 0, 0.1)',
+};
 interface BusinessMetricsCardProps {
   metricsData: {
     title: string;
@@ -101,7 +118,8 @@ export const BusinessMetricsCard: React.FC<BusinessMetricsCardProps> = ({
   }) => {
     const isCurrency =
       metricsData?.type === BusinessMetricsEnum.TOTAL_REVENUE ||
-      metricsData?.type === BusinessMetricsEnum.TOTAL_OUTSTANDING;
+      metricsData?.type === BusinessMetricsEnum.TOTAL_OUTSTANDING ||
+      metricsData?.type === BusinessMetricsEnum.TOTAL_PAYMENTS_RECEIVED;
 
     useEffect(() => {
       console.log(payload);
@@ -110,39 +128,29 @@ export const BusinessMetricsCard: React.FC<BusinessMetricsCardProps> = ({
     if (active && payload && payload?.length) {
       return (
         <div className="custom-tooltip" style={customTooltipStyles}>
-          <span className="primary-font-regular">
-            {payload?.[0].payload.name}
+          <span className="primary-font-regular comms-font-size-regular">
+            {payload?.[0].payload?.tooltipValue}
           </span>
           <span
-            className="primary-font-regular"
+            className="primary-font-regular font comms-font-size-regular"
+            style={{ color: payload?.[1]?.fill }}
+          >{`${payload?.[0].payload.tooltipValueFor}: ${
+            isCurrency
+              ? getAmountFormatted(payload?.[1]?.value)
+              : payload?.[1]?.value
+          }`}</span>
+          <span
+            className="primary-font-regular comms-font-size-regular"
             style={{ color: payload?.[0].fill }}
           >{`Before: ${
             isCurrency
-              ? getCalculatedAmount(payload?.[0]?.value)
+              ? getAmountFormatted(payload?.[0]?.value)
               : payload?.[0]?.value
-          }`}</span>
-          <span
-            className="primary-font-regular"
-            style={{ color: payload?.[1].fill }}
-          >{`After: ${
-            isCurrency
-              ? getCalculatedAmount(payload?.[1]?.value)
-              : payload?.[1]?.value
           }`}</span>
         </div>
       );
     }
     return null;
-  };
-
-  const customTooltipStyles: React.CSSProperties = {
-    display: 'flex',
-    flexDirection: 'column',
-    gap: '6px',
-    backgroundColor: '#ffffff',
-    padding: '10px',
-    borderRadius: '5px',
-    boxShadow: '0px 4px 8px rgba(0, 0, 0, 0.1)',
   };
 
   return (
@@ -163,52 +171,29 @@ export const BusinessMetricsCard: React.FC<BusinessMetricsCardProps> = ({
         ) : (
           <div className="bussiness-metric-card-content">
             {metricsData?.type === BusinessMetricsEnum.TOTAL_REVENUE ||
-            metricsData?.type === BusinessMetricsEnum.TOTAL_OUTSTANDING ? (
-              <div
-                style={{
-                  ...globalStyles.flexRowAlCenter,
-                  ...globalStyles.displayFlex,
-                }}
-              >
-                <div
-                  style={{ ...theme.fontConfig.semiBold }}
-                  className="seller-font-size-heading-large"
-                >
-                  {metricsData?.type === BusinessMetricsEnum.TOTAL_REVENUE
-                    ? getCalculatedAmount(
-                        metricsData?.data?.currTotal
-                          ? (metricsData?.data?.currTotal / 100).toString()
-                          : '0'
-                      )
-                    : getCalculatedAmount(
-                        metricsData?.data?.currTotal
-                          ? metricsData?.data?.currTotal.toString()
-                          : '0'
-                      )}
-                </div>
-                <TogglePopUp
-                  heading={metricsData?.title}
-                  value={
-                    metricsData?.type === BusinessMetricsEnum.TOTAL_REVENUE
-                      ? getFormattedAmount(
-                          metricsData?.data?.currTotal / 100
-                        ) ?? '0'
-                      : getFormattedAmount(metricsData?.data?.currTotal) ?? '0'
-                  }
-                />
-              </div>
+            metricsData?.type === BusinessMetricsEnum.TOTAL_OUTSTANDING ||
+            metricsData?.type ===
+              BusinessMetricsEnum.TOTAL_PAYMENTS_RECEIVED ? (
+              <SummaryCurrencyValue
+                value={
+                  metricsData?.type === BusinessMetricsEnum.TOTAL_REVENUE
+                    ? metricsData?.data?.currTotal
+                      ? metricsData?.data?.currTotal / 100
+                      : 0
+                    : metricsData?.data?.currTotal
+                    ? metricsData?.data?.currTotal
+                    : 0
+                }
+                popupLabel={metricsData?.title}
+              />
             ) : (
-              // <SummaryCurrencyValue
-              //   value={metricsData?.data?.currTotal}
-              //   popupLabel={metricsData?.title}
-              // />
               <div
                 style={{
                   ...theme.fontConfig.semiBold,
                 }}
-                className="seller-font-size-heading"
+                className="seller-font-size-heading-large"
               >
-                {metricsData?.data?.currTotal}
+                {metricsData?.data?.currTotal || 0}
               </div>
             )}
 
@@ -225,23 +210,36 @@ export const BusinessMetricsCard: React.FC<BusinessMetricsCardProps> = ({
                 />
               )}
 
-              <span>
-                <span
-                  style={{
-                    ...theme.fontConfig.semiBold,
-                    color: isAbs ? '#DD360C' : '#2ABB7F',
-                  }}
-                  className="seller-font-size-small"
-                >
-                  {' '}
-                  {Math.abs(
-                    Math.round(
-                      (metricsData?.data?.percentageIncrease
-                        ? metricsData?.data?.percentageIncrease
-                        : 0 + Number.EPSILON) * 100
-                    ) / 100
-                  )}
-                  {'% '}
+              <span className="tooltip-container">
+                <span>
+                  <span
+                    style={{
+                      ...theme.fontConfig.semiBold,
+                      color: isAbs ? '#DD360C' : '#2ABB7F',
+                    }}
+                    className="seller-font-size-small"
+                  >
+                    {Math.abs(
+                      Math.round(
+                        (metricsData?.data?.percentageIncrease
+                          ? metricsData?.data?.percentageIncrease
+                          : 0 + Number.EPSILON) * 100
+                      ) / 100
+                    )}
+                    {'% '}
+                  </span>
+                </span>
+                <span className="business-metric-card-tooltip">
+                  <div className="business-metric-card-tooltip-title primary-font-semibold comms-font-size-regular">
+                    Previous {metricsData?.title}
+                  </div>
+                  <div className="business-metric-card-tooltip-value primary-font-regular comms-font-size-regular">
+                    {metricsData?.type === BusinessMetricsEnum.TOTAL_REVENUE
+                      ? getAmountFormatted(
+                          metricsData?.data?.prevTotal / 100
+                        ) ?? '0'
+                      : getAmountFormatted(metricsData?.data?.prevTotal) ?? '0'}
+                  </div>
                 </span>
               </span>
             </div>
@@ -269,8 +267,13 @@ export const BusinessMetricsCard: React.FC<BusinessMetricsCardProps> = ({
               <XAxis
                 dataKey="name"
                 stroke="#C9CCD680"
-                tick={<CustomTick />}
-                interval={0}
+                tick={{
+                  fill: '#6A6A6A',
+                  fontFamily: 'Segoe-UI',
+                  fontWeight: '400',
+                  fontSize: 14,
+                  dy: 8,
+                }}
               />
 
               <Tooltip
@@ -283,6 +286,7 @@ export const BusinessMetricsCard: React.FC<BusinessMetricsCardProps> = ({
                   dataKey="prevValue"
                   fill="#92BEFF"
                   fontFamily="Segoe-UI"
+                  cursor="pointer"
                 />
               )}
               <Bar
@@ -290,6 +294,7 @@ export const BusinessMetricsCard: React.FC<BusinessMetricsCardProps> = ({
                 dataKey="currValue"
                 fill="#0067FF"
                 fontFamily="Segoe-UI"
+                cursor="pointer"
               />
               <ReferenceLine
                 yAxisId="right"
@@ -300,26 +305,6 @@ export const BusinessMetricsCard: React.FC<BusinessMetricsCardProps> = ({
                 }
                 stroke="#249F6C"
                 strokeDasharray="3 3"
-                label={{
-                  value: `AVG ${
-                    metricsData?.data?.avgTotal
-                      ? metricsData?.type ===
-                          BusinessMetricsEnum.TOTAL_REVENUE ||
-                        metricsData?.type ===
-                          BusinessMetricsEnum.TOTAL_OUTSTANDING
-                        ? getCalculatedAmount(
-                            metricsData?.data?.avgTotal?.toString()
-                          )
-                        : metricsData?.data?.avgTotal?.toFixed(2)
-                      : 0
-                  }`,
-                  position: 'left',
-                  fill: '#249F6C',
-                  fontFamily: 'Segoe-UI',
-                  angle: -90,
-                  fontWeight: 600,
-                  fontSize: 8,
-                }}
               />
             </BarChart>
           </ResponsiveContainer>

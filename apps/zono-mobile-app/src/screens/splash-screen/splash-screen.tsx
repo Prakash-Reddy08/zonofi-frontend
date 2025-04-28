@@ -1,22 +1,18 @@
-import {
-  authenticate,
-  getIsAuthenticated,
-  useAppSelector,
-} from '@zonofi/seller-rtk-store';
+import React, { useEffect } from 'react';
+import { InteractionManager, View } from 'react-native';
+import { getIsAuthenticated, useAppSelector } from '@zonofi/seller-rtk-store';
 import {
   ACTUAL_HEIGHT,
   ACTUAL_WIDTH,
   AsyncStorageKeys,
-  LOTTIE,
   PoweredBy,
+  SVGS,
+  ScreenWrapper,
   ZONOAPPROUTES,
   colors,
   getDataFromAsyncStorage,
   globalStyles,
 } from '@zonofi/zono-app';
-import LottieView from 'lottie-react-native';
-import React from 'react';
-import { StatusBar, View } from 'react-native';
 import { ProgressBar } from 'react-native-paper';
 import { RootStackNavProps } from '@zonofi/zono-app';
 import { checkNotifications, RESULTS } from 'react-native-permissions';
@@ -28,12 +24,13 @@ export const SplashScreen: React.FC<RootStackNavProps<'SplashScreen'>> = ({
   const isAuthenticated = useAppSelector(getIsAuthenticated);
   const [showIntroScreens, setShowIntroScreens] = React.useState(false);
   const [maybeLaterPressed, setMaybeLaterPressed] = React.useState(false);
-  const [animationFinished, setAnimationFinished] = React.useState(false);
 
   useFocusEffect(
     React.useCallback(() => {
-      getData();
-      getMaybeLater();
+      InteractionManager.runAfterInteractions(() => {
+        getData();
+        getMaybeLater();
+      });
     }, [])
   );
 
@@ -63,29 +60,20 @@ export const SplashScreen: React.FC<RootStackNavProps<'SplashScreen'>> = ({
     }
   };
 
-  React.useEffect(() => {
-    if (animationFinished) {
+  useEffect(() => {
+    setTimeout(() => {
       if (isAuthenticated) {
         checkNotificationPermission();
       } else {
-        if (showIntroScreens) {
-          //@ts-ignore
-          navigation.navigate(ZONOAPPROUTES.AUTH_STACK, {
-            screen: ZONOAPPROUTES.ONBOARDING_SCREEN,
-          });
-        } else {
-          //@ts-ignore
-          navigation.navigate(ZONOAPPROUTES.AUTH_STACK, {
-            screen: ZONOAPPROUTES.LOGIN_SCREEN,
-          });
-        }
+        //@ts-ignore
+        navigation.navigate(ZONOAPPROUTES.AUTH_STACK, {
+          screen: showIntroScreens
+            ? ZONOAPPROUTES.ONBOARDING_SCREEN
+            : ZONOAPPROUTES.LOGIN_SCREEN,
+        });
       }
-    }
-  }, [animationFinished, showIntroScreens]);
-
-  const onAnimationFinish = () => {
-    setAnimationFinished(!animationFinished);
-  };
+    }, 300);
+  }, [isAuthenticated, showIntroScreens]);
 
   const getData = async () => {
     try {
@@ -110,14 +98,7 @@ export const SplashScreen: React.FC<RootStackNavProps<'SplashScreen'>> = ({
   };
 
   return (
-    <View
-      style={[
-        globalStyles.flex1,
-        globalStyles.alignItemsCenter,
-        { backgroundColor: colors['lightTheme'].white },
-      ]}
-    >
-      <StatusBar translucent backgroundColor={'transparent'} />
+    <ScreenWrapper containerStyle={[globalStyles.alignItemsCenter]}>
       <View
         style={[
           globalStyles.posAbsolute,
@@ -130,15 +111,7 @@ export const SplashScreen: React.FC<RootStackNavProps<'SplashScreen'>> = ({
       ></View>
       <View style={[globalStyles.flex50Percent]} />
       <View style={[globalStyles.flex1]}>
-        <LottieView
-          source={LOTTIE.Logo}
-          loop={false}
-          autoPlay
-          speed={0.6}
-          duration={1000}
-          progress={0.6}
-          onAnimationFinish={onAnimationFinish}
-          key={`${Math.random() * 123}-${authenticate}`}
+        <SVGS.Logo
           style={[
             {
               height: ACTUAL_HEIGHT * 0.2,
@@ -162,6 +135,6 @@ export const SplashScreen: React.FC<RootStackNavProps<'SplashScreen'>> = ({
           globalStyles.alignSelfCenter,
         ]}
       />
-    </View>
+    </ScreenWrapper>
   );
 };

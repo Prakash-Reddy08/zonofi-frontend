@@ -54,6 +54,7 @@ interface CampaignCustomersProps {
   openCampaignDrawer: boolean;
   rowIndexToRowSpanCount: Map<number, number>;
   rowToColIndexToRender: Map<number, number[]>;
+  selectedIds: string[];
 }
 
 export const CampaignCustomers: React.FC<CampaignCustomersProps> = ({
@@ -85,6 +86,7 @@ export const CampaignCustomers: React.FC<CampaignCustomersProps> = ({
   isDownloadLoading,
   downloadCampaignCustomer,
   openCampaignDrawer,
+  selectedIds
 }) => {
   const onSelectPage = (pageSize: number) => {
     setPageSize(pageSize);
@@ -179,6 +181,7 @@ export const CampaignCustomers: React.FC<CampaignCustomersProps> = ({
           'pagination',
         ]}
         customHeight={60}
+        heading={{ text: 'Customers', fontSize: 16 }}
         pagination={{
           startRecord: startRecord,
           endRecord: endRecord,
@@ -249,20 +252,29 @@ export const CampaignCustomers: React.FC<CampaignCustomersProps> = ({
           />
         </div>
       ) : (
-        <AllInclusiveTable
-          columns={columns}
-          data={columnData || []}
-          overrideCellWidth={true}
-          columnIndicesAllowedToBeSpanned={[0, 1, 2, 8]}
-          rowIndexToRowSpanCount={rowIndexToRowSpanCount}
-          rowToColIndexToRender={rowToColIndexToRender}
-          cellStyles={{
-            verticalAlign: 'top',
-            paddingTop: '12px',
-            borderBottom: '1px solid #F0F0F0',
-            backgroundColor: '#FCFCFC',
-          }}
-        />
+        <div
+        style={{
+          ...(customerIds && customerIds?.length > 0
+            ? { ...globalStyles.mB40 }
+            : {})
+        }}  
+        >
+
+          <AllInclusiveTable
+            columns={columns}
+            data={columnData || []}
+            overrideCellWidth={true}
+            columnIndicesAllowedToBeSpanned={[0, 1, 2, 8]}
+            rowIndexToRowSpanCount={rowIndexToRowSpanCount}
+            rowToColIndexToRender={rowToColIndexToRender}
+            cellStyles={{
+              verticalAlign: 'top',
+              paddingTop: '12px',
+              borderBottom: '1px solid #F0F0F0',
+              backgroundColor: '#FCFCFC',
+            }}
+          />
+        </div>
       )}
     </div>
   );

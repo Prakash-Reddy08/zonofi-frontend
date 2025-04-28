@@ -10,7 +10,6 @@ import {
   updateUser,
   useAcceptTeamInviteMutation,
   useAppSelector,
-  useLazyGetAllAssignedCustomersQuery,
   useLazyGetPrincipalInviteQuery,
   useLazyGetTeamInviteQuery,
   useLazyGetUserPermissionsQuery,
@@ -19,7 +18,7 @@ import {
   useUpdateFCMTokenMutation,
   useVerifyOTPMutation,
 } from '@zonofi/seller-rtk-store';
-import { AuthErrorState, AuthState, InviteUserType } from '../types';
+import { AuthErrorState, AuthState } from '../types';
 import _ from 'lodash';
 import { GradientButton } from '../common';
 import { colors } from '../styles';
@@ -49,7 +48,6 @@ export const VerifyOtpButton: React.FC<VerifyOtpButtonProps> = ({
   const { channel, inputValue, firstVerified, otp } = authState;
 
   const [verifyOtp, verifyUserResponse] = useVerifyOTPMutation();
-  const [fetchAllAssignedCustomer] = useLazyGetAllAssignedCustomersQuery();
   const [getUserPermissions] = useLazyGetUserPermissionsQuery();
   const [fetchWorkspaces, workspaces] = useLazyGetWorkspaceQuery();
   const [fetchTeamInvite] = useLazyGetTeamInviteQuery();
@@ -86,16 +84,14 @@ export const VerifyOtpButton: React.FC<VerifyOtpButtonProps> = ({
 
   const updateFCMTokenCall = async (data: User) => {
     const fcmtoken = await messaging().getToken();
-    dispatch(
-      updateFCMToken({
-        appName: AppName.SELLER,
-        devicePlatform: DevicePlatform.ANDROID,
-        token: fcmtoken,
-        userId: data?.id,
-        deviceId: fcmtoken,
-        sellerWorkspaceId: data?.workspaceId,
-      })
-    );
+    updateFCMToken({
+      appName: AppName.SELLER,
+      devicePlatform: DevicePlatform.ANDROID,
+      token: fcmtoken,
+      userId: data?.id,
+      deviceId: fcmtoken,
+      sellerWorkspaceId: data?.workspaceId,
+    });
   };
 
   React.useEffect(() => {
@@ -167,15 +163,6 @@ export const VerifyOtpButton: React.FC<VerifyOtpButtonProps> = ({
       workspaces.data
     ) {
       if (!_.isEmpty(workspaces.data)) {
-        const workspace = workspaces.data[0];
-        const isSalesGuy = user.inviteUserType === InviteUserType.SALES;
-        if (isSalesGuy) {
-          fetchAllAssignedCustomer({
-            teamMemberId: String(user.inviteId),
-            workspaceId: workspace.id,
-            dispatchFilter: true,
-          });
-        }
         fetchPrincipalInvite();
         dispatch(authenticate());
       } else {
@@ -211,6 +198,7 @@ export const VerifyOtpButton: React.FC<VerifyOtpButtonProps> = ({
           refreshToken: user.refreshToken,
         }).then(() => {
           fetchWorkspaces();
+          getUserPermissions();
         });
       }
     }

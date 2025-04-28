@@ -21,12 +21,10 @@ import {
   AddAction,
   TexWithTruncate,
   getConfigBasedHeaderText,
-} from '@zonofi/shared';
-import {
   AddToCart,
   AddToOrder,
   TextWithOffer,
-} from '@zonofi/seller-design-system';
+} from '@zonofi/shared';
 import Icon from 'react-native-easy-icon';
 import { Text, TouchableOpacity, View, Image } from 'react-native';
 import _ from 'lodash';
@@ -38,6 +36,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import './useReactTable.css';
 import EStyleSheet from 'react-native-extended-stylesheet';
+import { fontWeight } from '@mui/system';
 
 export const useReactTableCell = (
   columnConfig: Record<ColumnKey, ColumnConfig> | undefined,
@@ -111,7 +110,7 @@ export const useReactTableCell = (
                       ...theme.fontConfig.bold,
                       color: theme.filter.text,
                     },
-                    { letterSpacing: 1, fontSize: 10 },
+                    { letterSpacing: 1, fontSize: 12 },
                   ]}
                 >
                   {title}
@@ -121,7 +120,6 @@ export const useReactTableCell = (
                     ...theme.fontConfig.regular,
                     color: theme.text.primary,
                     fontSize: 16,
-                    paddingTop: 12,
                   }}
                 >
                   {details}
@@ -228,13 +226,14 @@ export const useReactTableCell = (
       },
       standardHeaderTextStyle: {
         color: headerConfig.headerColor ?? colors.manatee.color,
-        fontFamily: theme.fontConfig.bold.fontFamily,
+        fontFamily: theme.fontConfig.semiBold.fontFamily,
         whiteSpace: 'nowrap',
         marginBlockStart: '1em',
         marginBlockEnd: '1em',
         display: 'flex',
         flexDirection: 'row',
         alignItems: 'center',
+        fontWeight: 600,
       },
       sortIcon: {
         width: 10,
@@ -275,8 +274,8 @@ export const useReactTableCell = (
               <img
                 src={checkboxIcon}
                 style={{
-                  height: checkboxData?.checkboxHeight || 15,
-                  width: checkboxData?.checkboxWidth || 15,
+                  height: checkboxData?.checkboxHeight || 16,
+                  width: checkboxData?.checkboxWidth || 16,
                 }}
               />
             </TouchableOpacity>

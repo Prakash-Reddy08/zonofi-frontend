@@ -168,7 +168,6 @@ export const ProductEditCard: React.FC<Props> = ({
         isShowDefaultContainerStyle={false}
         containerStyles={[
           { marginVertical: 0, marginHorizontal: 0 },
-          // globalStyles.borderWidth1,
           globalStyles.flex1,
         ]}
         firstSection={

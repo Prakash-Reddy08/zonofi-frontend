@@ -1,5 +1,6 @@
 import React, { useEffect } from 'react';
-import { ActivityIndicator, RefreshControl, StatusBar } from 'react-native';
+import { RefreshControl, StatusBar } from 'react-native';
+import { ActivityIndicator } from 'react-native-paper';
 import { EmptyStateView, ListShimmerLoader } from '../common';
 import { SchemesInfoCard } from '../quick-links-stack';
 import { colors, globalStyles } from '../styles';

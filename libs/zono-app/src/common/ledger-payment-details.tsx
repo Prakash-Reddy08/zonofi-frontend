@@ -1,11 +1,11 @@
-import { ActivityIndicator, ScrollView, View } from 'react-native';
+import { ScrollView, View } from 'react-native';
+import { ActivityIndicator, Divider } from 'react-native-paper';
 import { HeaderWithSub } from '../bottom-navigation-stack';
 import { colors, globalStyles } from '../styles';
 import { ACTUAL_HEIGHT } from '../constants';
 import { SCREEN_WIDTH } from '@gorhom/bottom-sheet';
 import moment from 'moment';
 import Icon from 'react-native-easy-icon';
-import { Divider } from 'react-native-paper';
 import { SVGS } from '../assets';
 import { getFormattedAmount } from '@zonofi/common';
 import { EmptyStateView } from './empty-state-view';

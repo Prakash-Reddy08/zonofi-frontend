@@ -37,7 +37,9 @@ interface PendingInvoiceListProps {
       invoiceAmount: number;
       invoiceDate: string;
       inviteId: string;
-    }[]
+      customerName: string;
+    }[],
+    isBulkRequest: boolean,
   ) => void;
   invoiceIds?: string[];
   isReview?: boolean;
@@ -71,6 +73,13 @@ export const PendingInvoiceList: React.FC<PendingInvoiceListProps> = ({
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const [selectedInvoices, setSelectedInvoices] = useState<Invoice[]>([]);
   const activeZoAIMessageData = useAppSelector(getActiveZoAIMessageData);
+  const [currentPage, setCurrentPage] = useState<number>(1);
+  const [hasMoreInvoices, setHasMoreInvoices] = useState<boolean>(true);
+  const [isLoadingMore, setIsLoadingMore] = useState<boolean>(false);
+  const PAGE_SIZE = 10;
+
+  const [invoiceData, setInvoiceData] = useState<Invoice[]>([]);
+  const [isLoading, setIsLoading] = useState<boolean>(false);
 
   const columnConfig: Record<string, ColumnConfig> = {
     invoiceWithDate: {
@@ -104,48 +113,77 @@ export const PendingInvoiceList: React.FC<PendingInvoiceListProps> = ({
   };
 
   useEffect(() => {
-    if (searchKey?.length === 0) {
-      fetchAllInvoicesAPI({
-        endDate: `${moment(new Date(), 'DD/MM/YYYY').format(
-          'YYYY-MM-DD'
-        )} 23:59:59`,
-        pageNo: 1,
-        pageSize: 20,
-        sortBy: 'createdDate',
-        sortDirection: 'DESC',
-        workspaceId: workspaceId,
-        invoiceStatus: 'UD',
-      });
-    } else {
-      fetchAllInvoicesAPI({
-        endDate: `${moment(new Date(), 'DD/MM/YYYY').format(
-          'YYYY-MM-DD'
-        )} 23:59:59`,
-        pageNo: 1,
-        pageSize: 20,
-        sortBy: 'createdDate',
-        sortDirection: 'DESC',
-        workspaceId: workspaceId,
-        invoiceStatus: 'UD',
-        searchKey: searchKey,
-      });
-    }
+    setCurrentPage(1);
+    setHasMoreInvoices(true);
+    setInvoiceData([]);
+    setIsLoading(true);
+    
+    fetchInvoices(1);
   }, [searchKey]);
+
+  const fetchInvoices = async (pageNo: number) => {
+    setIsLoading(true);
+    const params = {
+      endDate: `${moment(new Date(), 'DD/MM/YYYY').format(
+        'YYYY-MM-DD'
+      )} 23:59:59`,
+      pageNo,
+      pageSize: PAGE_SIZE,
+      sortBy: 'createdDate',
+      sortDirection: 'DESC',
+      workspaceId: workspaceId,
+      invoiceStatus: 'UD',
+    };
+
+    if (searchKey?.length > 0) {
+      Object.assign(params, { searchKey });
+    }
+
+    const response = await fetchAllInvoicesAPI(params);
+    
+    if ('data' in response) {
+      if (pageNo === 1) {
+        // Replace data for first page
+        setInvoiceData(response.data?.invoices || []);
+      } else {
+        // Append data for subsequent pages
+        setInvoiceData(prevData => [...prevData, ...(response.data?.invoices || [])]);
+      }
+      
+      if (response.data?.invoices?.length < PAGE_SIZE) {
+        setHasMoreInvoices(false);
+      }
+    }
+    
+    setIsLoading(false);
+  };
+
+  const handleLoadMore = async () => {
+    if (isLoadingMore || !hasMoreInvoices) return;
+    
+    setIsLoadingMore(true);
+    const nextPage = currentPage + 1;
+    
+    try {
+      await fetchInvoices(nextPage);
+      setCurrentPage(nextPage);
+    } catch (error) {
+      console.error('Error loading more invoices:', error);
+    } finally {
+      setIsLoadingMore(false);
+    }
+  };
 
   const checkboxData = {
     checkboxIcon:
       selectedInvoices.length > 0
-        ? selectedInvoices.length ===
-          fetchAllInvoicesAPIResponse?.data?.invoices?.length
+        ? selectedInvoices.length === invoiceData.length
           ? COMMS_SVGS.CheckboxCheckedSVG
           : COMMS_SVGS.CheckboxNeutralSVG
         : COMMS_SVGS.CheckboxUncheckedSVG,
     handleCheckboxClick: () => {
-      if (
-        selectedInvoices.length === 0 &&
-        fetchAllInvoicesAPIResponse?.data?.invoices
-      ) {
-        setSelectedInvoices(fetchAllInvoicesAPIResponse?.data?.invoices);
+      if (selectedInvoices.length === 0 && invoiceData.length > 0) {
+        setSelectedInvoices(invoiceData);
       } else {
         setSelectedInvoices([]);
       }
@@ -292,11 +330,12 @@ export const PendingInvoiceList: React.FC<PendingInvoiceListProps> = ({
                     {
                       id: item?.id,
                       docNumber: item?.docNumber,
-                      invoiceAmount: item?.invoiceAmount,
+                      invoiceAmount: item?.invoiceAmount - item?.paidAmount,
                       invoiceDate: item?.invoiceDate,
                       inviteId: item?.inviteId,
-                    },
-                  ]);
+                      customerName: item?.customerName,
+                    }
+                  ], false);
               }}
               className="comms-font-size-regular"
               disabled={isButtonDisable}
@@ -314,10 +353,9 @@ export const PendingInvoiceList: React.FC<PendingInvoiceListProps> = ({
       };
     });
 
-  return fetchAllInvoicesAPIResponse?.isLoading ? (
+  return isLoading && invoiceData.length === 0 ? (
     <TableSkeleton columnCount={5} />
-  ) : //@ts-ignore
-  fetchAllInvoicesAPIResponse?.data?.invoices?.length === 0 ? (
+  ) : invoiceData.length === 0 ? (
     <span
       className="comms-font-size-medium"
       style={{ ...theme.fontConfig.regular, padding: 16 }}
@@ -328,16 +366,33 @@ export const PendingInvoiceList: React.FC<PendingInvoiceListProps> = ({
     <div className="pending-invoice-list">
       <AllInclusiveTable
         columns={columns}
-        //@ts-ignore
-        data={
-          getRowCellDataMap(
-            fetchAllInvoicesAPIResponse?.data?.invoices || []
-          ) || []
-        }
+        data={getRowCellDataMap(invoiceData) || []}
         tableContainerStyles={{
-          height: selectedInvoices.length === 0 ? '100%' : '90%',
+          height: selectedInvoices.length === 0 ? '100%' : 'calc(100% - 60px)',
         }}
       />
+      
+      {hasMoreInvoices && (
+        <div className="load-more-container" style={{ marginBottom: selectedInvoices.length > 0 ? '10px' : '20px' }}>
+          <button 
+            className="load-more-button"
+            onClick={handleLoadMore}
+            disabled={isLoadingMore}
+            style={{
+              ...theme.fontConfig.medium,
+              color: theme.secondary,
+              borderColor: theme.secondary,
+            }}
+          >
+            {isLoadingMore ? (
+              <LoadingSpinner size="small" color={theme.secondary} />
+            ) : (
+              'Load More'
+            )}
+          </button>
+        </div>
+      )}
+      
       {selectedInvoices.length !== 0 && (
         <footer>
           <div>
@@ -367,14 +422,17 @@ export const PendingInvoiceList: React.FC<PendingInvoiceListProps> = ({
                     invoiceAmount,
                     invoiceDate,
                     inviteId,
+                    customerName
                   }) => ({
                     id,
                     docNumber,
                     invoiceAmount,
                     invoiceDate,
                     inviteId,
+                    customerName
                   })
-                )
+                ),
+                selectedInvoices?.length === 1 ? false : true
               )
             }
           >

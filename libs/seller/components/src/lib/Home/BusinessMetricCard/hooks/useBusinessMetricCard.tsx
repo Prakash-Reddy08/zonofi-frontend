@@ -27,13 +27,7 @@ export const useBusinessMetricCard = ({
     const dayOfWeek = date.getDay();
     const weekdayName = weekDaysShort[dayOfWeek];
 
-    const name =
-      selectedDate.label === 'This Week' || selectedDate.label === 'Last Week'
-        ? weekdayName
-        : `${moment(prevDate, 'DD-MM-YYYY').format('DD-MM')} ${moment(
-            currentDate,
-            'DD-MM-YYYY'
-          ).format('DD-MM')}`;
+    const name = `${moment(prevDate, 'DD-MM-YYYY').format('DD-MMM')}`;
     const updateCurValue =
       type === BusinessMetricsEnum.TOTAL_REVENUE
         ? Number(item?.currValue) / 100
@@ -42,12 +36,31 @@ export const useBusinessMetricCard = ({
       type === BusinessMetricsEnum.TOTAL_REVENUE
         ? Number(item?.prevValue) / 100
         : item?.prevValue;
+    const tooltipValue =
+      selectedDate.label === 'This Week' || selectedDate.label === 'Last Week'
+        ? weekdayName
+        : `${moment(prevDate, 'DD-MM-YYYY').format('DD,MMM')} - ${moment(
+            currentDate,
+            'DD-MM-YYYY'
+          ).format('DD,MMM')}`;
+    const tooltipValueFor =
+      type === BusinessMetricsEnum.TOTAL_REVENUE
+        ? 'Revenue'
+        : type === BusinessMetricsEnum.NO_OF_INVOICES_SENT
+        ? 'Invoices'
+        : type === BusinessMetricsEnum.TOTAL_OUTSTANDING
+        ? 'Outstanding'
+        : type === BusinessMetricsEnum.TOTAL_PAYMENTS_RECEIVED
+        ? 'Payments'
+        : '';
 
     return {
       name,
       updateCurValue,
       currValue: updateCurValue,
       prevValue: updatePrevValue,
+      tooltipValue,
+      tooltipValueFor,
     };
   });
   return data;

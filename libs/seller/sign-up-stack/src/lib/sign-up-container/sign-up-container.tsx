@@ -1,0 +1,19 @@
+import React from 'react';
+import './sign-up-container.scss';
+import { SVGS } from '../assets';
+
+export const SignUpContainer: React.FC<any> = ({ children, customClass }) => {
+  return (
+    <div className={`sign-up-container primary-font-regular ${customClass}`}>
+      <img src={SVGS.ZotokLogo} className="sign-up-container-img" />
+      {children}
+      <div className="sign-up-container-terms-body">
+        <span className="sign-up-container-terms seller-font-size-regular">
+          By proceeding, you agree to the <a>Terms and Conditions</a>
+          <br />
+          and <a>Privacy Policy</a>
+        </span>
+      </div>
+    </div>
+  );
+};

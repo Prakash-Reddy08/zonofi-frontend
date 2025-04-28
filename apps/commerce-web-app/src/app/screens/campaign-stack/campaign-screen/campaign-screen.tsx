@@ -1,37 +1,33 @@
-import React, { useContext } from 'react';
+import React from 'react';
 import './campaign-screen.scss';
 import {
   AppliedSiftFilterView,
-  AppliedSmartFilterView,
   CustomHeader,
+  CustomDateDropdown,
 } from '@zonofi/seller-design-system';
 import {
   AllInclusiveTable,
   CFA_COMMERCE_APP_ROUTES,
   SHARED_SVGS,
   TableSkeleton,
-  ThemeContext,
   TexWithTruncate,
   SHARED_PNGS,
   globalStyles,
   SuccessModal,
   CustomSvg,
-  CustomDateDropdown,
 } from '@zonofi/shared';
+
 import { useCampaingScreen } from '../hooks/useCampaignScreen';
-import { CreateCampaignDrawer } from '@zonofi/commerce-campaign-stack';
-import { CustomEllipsis } from '@zonofi/seller-design-system';
+import { CreateCampaign } from '@zonofi/commerce-campaign-stack';
 import moment from 'moment';
 import { GetStatus, GetString, KebabMenu } from '@zonofi/zo-components';
 import { EmptyView } from '@zonofi/commerce-design-system';
 import { useNavigate } from 'react-router-dom';
 import {
-  CampaignRevenue,
+  DayWiseReport,
   RevenueBreakdown,
 } from '@zonofi/commerce-campaign-stack';
 import {
-  ListInputItemOptions,
-  CampaignActionType,
   PublishStatus,
   SiftScreenEnum,
   updateEpochTimeWithScreen,
@@ -39,12 +35,11 @@ import {
   EpochScreenType,
 } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
+import { CampaignDescription } from '../campaign-description/CampaignDescription';
 export const CampaignScreen: React.FC<{}> = () => {
-  const { theme } = useContext(ThemeContext);
   const navigate = useNavigate();
   const {
     columns,
-    openDrawer,
     campaignListResponse,
     kebabMenuOptions,
     pageNo,
@@ -55,7 +50,8 @@ export const CampaignScreen: React.FC<{}> = () => {
     getColor,
     setPageNo,
     setPageSize,
-    setOpenDrawer,
+    openCreateCampaign,
+    setOpenCreateCampaign,
     getAllCampaignList,
     isUserPermittedToCreateCampaign,
     successModal,
@@ -63,8 +59,8 @@ export const CampaignScreen: React.FC<{}> = () => {
     campaignId,
     actionType,
     setActionType,
-    revenueReportData,
-    revenueBreakdownData
+    revenueBreakdownData,
+    campaignDayWiseReport,
   } = useCampaingScreen();
 
   const getColumnData = () => {
@@ -81,22 +77,30 @@ export const CampaignScreen: React.FC<{}> = () => {
           <img
             alt="img"
             src={
-              item?.assets[0]?.source && item?.imagePreview === 'LIST'
+              item?.assets[0]?.source &&
+              (item?.imagePreview === 'LIST' ||
+                item?.template?.components?.find((x) => x?.type === 'HEADER')
+                  ?.format === 'IMAGE')
                 ? item?.assets[0]?.source
                 : SHARED_SVGS.CampaignDefaultImg
             }
-            width={'78px'}
+            width={'52px'}
             height={'52px'}
+            className="campaign-screen-img-desc-imgTag"
           />
+
           <div className="campaign-screen-product-desc">
             <TexWithTruncate
               title={item.name}
               truncateValue={28}
-              color={'#32A7E8'}
+              // color={'#32A7E8'}
+              color={'#000'}
               textWithHover={true}
               fontSize={14}
-              fontFamily={theme.fontConfig.semiBold.fontFamily}
+              fontStyle="semibold"
             />
+            <CampaignDescription templateDetails={item?.template} />
+
             <div className="campaign-screen-date-desc">
               <CustomSvg
                 svg={SHARED_SVGS.SchedulerIcon}
@@ -166,6 +170,8 @@ export const CampaignScreen: React.FC<{}> = () => {
       view: item?.imagePreview
         ? item?.imagePreview === 'LIST'
           ? 'One Frame'
+          : item?.imagePreview === 'CUSTOM'
+          ? 'Custom'
           : 'Carousel'
         : '-',
       target: item?.customersCount || '-',
@@ -206,11 +212,11 @@ export const CampaignScreen: React.FC<{}> = () => {
     }));
   };
 
-  const CreateCampaign = () => {
+  const CreateCampaignModule = () => {
     return (
       <div
         className="campaign-screen-create"
-        onClick={() => setOpenDrawer(true)}
+        onClick={() => setOpenCreateCampaign(true)}
       >
         <img
           alt="add-circle"
@@ -231,138 +237,167 @@ export const CampaignScreen: React.FC<{}> = () => {
 
   return (
     <>
-      <div className="campaign-screen">
-        <div className="campaign-screen-header">
-          <CustomHeader
-            left={['heading']}
-            right={[
-              'search',
-              'calendar',
-              'columns',
-              'filter',
-              'other',
-              'break',
-              'pagination',
-            ]}
-            heading={{ text: 'Campaigns' }}
-            pagination={{
-              startRecord: campaignListResponse?.data?.startRecord || 0,
-              endRecord: campaignListResponse?.data?.endRecord || 0,
-              totalRecords: campaignListResponse?.data?.totalCount || 0,
-              setPageNo: setPageNo,
-              pageNo: pageNo,
-              lastPage: Math.ceil(
-                (campaignListResponse?.data?.totalCount || 0) / pageSize
-              ),
-              setPageSize: setPageSize,
-              pageSize: pageSize,
-            }}
-            search={{
-              placeholderText: 'Search by Campaign Name',
-              searchActiveScreen: 'campaignScreen',
-            }}
-            calendar={{
-              dateSelectionRange: dateSelectionRange,
-              setDateSelectionRange: (val) => {
-                dispatch(
-                  updateEpochTimeWithScreen({
-                    startDate: val?.startDate,
-                    endDate: val?.endDate,
-                    screen: EpochScreenType.CAMPAIGN_LIST,
-                  })
-                );
-              },
-              open: openCalender,
-              setOpen: setOpenCalender,
-            }}
-            // Please Use Sift Filter
-            filter={{}}
-            SiftScreenType={SiftScreenEnum.CAMPAIGN_LIST_SCREEN}
-            extraJSXElements={
-              isUserPermittedToCreateCampaign ? [<CreateCampaign />] : []
-            }
-          />
-        </div>
-        <div style={globalStyles.displayFlex}>
-          <div className="campaign-screen-graph">
-            <div className="campaign-screen-graph-header">
-              <GetString text={'Campaign Revenue'} fontStyle="semibold" />
-              <CustomDateDropdown
-                epochScreenType={EpochScreenType.CAMPAIGN_REVENUE}
-                background={'shaded'}
-              />
-            </div>
-            <CampaignRevenue
-              data={revenueReportData?.data}
-              isDataLoading={revenueReportData?.isLoading}
-            />
-          </div>
-          <div className="campaign-screen-graph">
-            <div className="campaign-screen-graph-header">
-              <GetString text={'Overall Revenue'} fontStyle="semibold" />
-              <CustomDateDropdown
-                epochScreenType={EpochScreenType.REVENUE_BREAKDOWN}
-                background={'shaded'}
-              />
-            </div>
-            <RevenueBreakdown
-              data={revenueBreakdownData?.data}
-              isDataLoading={revenueBreakdownData?.isLoading}
-            />
-          </div>
-        </div>
-
-        {/* <AppliedSmartFilterView /> */}
-        <AppliedSiftFilterView
-          epochScreenType={EpochScreenType.CAMPAIGN_LIST}
-        />
-        <div className="campaign-screen-table-wrapper">
-          {campaignListResponse.isLoading ? (
-            <div style={{ flex: 1, display: 'flex' }}>
-              <TableSkeleton columnCount={5} />
-            </div>
-          ) : campaignListResponse?.data?.data?.length === 0 ? (
-            <EmptyView
-              header={'No campaign yet!'}
-              subHeader={'No problem — let’s start one!'}
-              headerStyle={{ marginTop: -4 }}
-              action={{
-                text: 'Create Campaign',
-                function: () => {
-                  setOpenDrawer(true);
-                },
-              }}
-              icon={
-                <img
-                  src={SHARED_PNGS.CampaignIcon}
-                  alt=""
-                  style={{ height: 173, width: 174, marginLeft: 20 }}
+      <div
+        className="campaign-screen"
+        style={{ overflow: openCreateCampaign ? 'unset' : 'scroll' }}
+      >
+        {!openCreateCampaign ? (
+          <>
+            <div style={globalStyles.displayFlex}>
+              <div className="campaign-screen-graph">
+                <div className="campaign-screen-graph-header">
+                  <GetString
+                    text={'Revenue Trends'}
+                    fontStyle="semibold"
+                    fontSize="14px"
+                  />
+                  <CustomDateDropdown
+                    epochScreenType={EpochScreenType.CAMPAIGN_DAY_WISE}
+                    background={'shaded'}
+                  />
+                </div>
+                <DayWiseReport
+                  data={campaignDayWiseReport?.data}
+                  isDataLoading={campaignDayWiseReport?.isLoading}
+                  isDataEmpty={campaignDayWiseReport?.isDataEmpty}
                 />
-              }
-            />
-          ) : (
-            <AllInclusiveTable
-              columns={columns}
-              data={getColumnData() || []}
-              overrideCellWidth={true}
-              customStyles={{
-                borderTop: '1px solid #EEEFF2',
-                borderBottom: '1px solid #EEEFF2',
-              }}
-              wrapperClassName={'fixActionColumn'}
-            />
-          )}
-        </div>
+              </div>
+              <div className="campaign-screen-graph" style={globalStyles.mR0}>
+                <div className="campaign-screen-graph-header">
+                  <GetString
+                    text={'Overall Revenue'}
+                    fontStyle="semibold"
+                    fontSize="14px"
+                  />
+                  <CustomDateDropdown
+                    epochScreenType={EpochScreenType.REVENUE_BREAKDOWN}
+                    background={'shaded'}
+                  />
+                </div>
+                <RevenueBreakdown
+                  data={revenueBreakdownData?.data}
+                  totalOrderValue={revenueBreakdownData?.totalOrderValue}
+                  isDataLoading={revenueBreakdownData?.isLoading}
+                />
+              </div>
+            </div>
+
+            <div className="campaign-screen-view">
+              <CustomHeader
+                left={['heading']}
+                right={[
+                  'search',
+                  'filter',
+                  'calendar',
+                  'break',
+                  'other',
+                  'break',
+                  'pagination',
+                ]}
+                headingStyle={{
+                  fontFamily: 'Segoe-UI-SemiBold',
+                  marginLeft: 12,
+                }}
+                heading={{ text: 'Campaigns', fontSize: 16 }}
+                pagination={{
+                  startRecord: campaignListResponse?.data?.startRecord || 0,
+                  endRecord: campaignListResponse?.data?.endRecord || 0,
+                  totalRecords: campaignListResponse?.data?.totalCount || 0,
+                  setPageNo: setPageNo,
+                  pageNo: pageNo,
+                  lastPage: Math.ceil(
+                    (campaignListResponse?.data?.totalCount || 0) / pageSize
+                  ),
+                  setPageSize: setPageSize,
+                  pageSize: pageSize,
+                }}
+                search={{
+                  placeholderText: 'Search by Campaign Name',
+                  searchActiveScreen: 'campaignScreen',
+                }}
+                calendar={{
+                  dateSelectionRange: dateSelectionRange,
+                  setDateSelectionRange: (val) => {
+                    dispatch(
+                      updateEpochTimeWithScreen({
+                        startDate: val?.startDate,
+                        endDate: val?.endDate,
+                        screen: EpochScreenType.CAMPAIGN_LIST,
+                      })
+                    );
+                  },
+                  open: openCalender,
+                  setOpen: setOpenCalender,
+                }}
+                // Please Use Sift Filter
+                filter={{}}
+                SiftScreenType={SiftScreenEnum.CAMPAIGN_LIST_SCREEN}
+                extraJSXElements={
+                  isUserPermittedToCreateCampaign
+                    ? [<CreateCampaignModule />]
+                    : []
+                }
+                customHeaderStyles={{
+                  paddingVertical: 12,
+                  paddingHorizontal: 16,
+                }}
+              />
+              <AppliedSiftFilterView
+                epochScreenType={EpochScreenType.CAMPAIGN_LIST}
+              />
+              <div className="campaign-screen-view-table-wrapper">
+                {campaignListResponse.isLoading ? (
+                  <div style={{ flex: 1, display: 'flex' }}>
+                    <TableSkeleton columnCount={5} />
+                  </div>
+                ) : campaignListResponse?.data?.data?.length === 0 ? (
+                  <EmptyView
+                    header={'No campaign yet!'}
+                    subHeader={'No problem — let’s start one!'}
+                    headerStyle={{ marginTop: -4 }}
+                    justifyContent={'flex-start'}
+                    action={{
+                      text: 'Create Campaign',
+                      function: () => {
+                        setOpenCreateCampaign(true);
+                      },
+                    }}
+                    icon={
+                      <img
+                        src={SHARED_PNGS.CampaignIcon}
+                        alt=""
+                        style={{ height: 173, width: 174, marginLeft: 20 }}
+                      />
+                    }
+                  />
+                ) : (
+                  <AllInclusiveTable
+                    columns={columns}
+                    data={getColumnData() || []}
+                    overrideCellWidth={true}
+                    headerPaddingLeft={28}
+                    customStyles={{
+                      borderTop: '1px solid #EEEFF2',
+                      borderBottom: '1px solid #EEEFF2',
+                    }}
+                    wrapperClassName={'fixActionColumn product-data-table'}
+                  />
+                )}
+              </div>
+            </div>
+          </>
+        ) : (
+          <CreateCampaign
+            onClose={() => {
+              setOpenCreateCampaign(false);
+              getAllCampaignList();
+            }}
+            actionType={actionType}
+            setActionType={setActionType}
+          />
+        )}
       </div>
-      <CreateCampaignDrawer
-        open={openDrawer}
-        onClose={() => {
-          setOpenDrawer(false);
-          getAllCampaignList();
-        }}
-        actionType={actionType}
-        setActionType={setActionType}
-      />
+
       <SuccessModal
         open={successModal}
         onClose={() => {

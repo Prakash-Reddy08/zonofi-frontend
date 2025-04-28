@@ -5,7 +5,6 @@ import { ReactComponent as InfoIconWeb } from './info.svg';
 import InfoIconNative from './info.svg';
 import WhatsappIcon from './whatsapp-icon.svg';
 import ZoeyIcon from './zoey-icon.svg';
-import ChatBackground from './chat-background.svg';
 import TemplateBackground from './template-background.svg';
 import { ReactComponent as ArrowDownWeb } from './arrow-down.svg';
 import ArrowDownNative from './arrow-down.svg';
@@ -107,8 +106,10 @@ import { ReactComponent as OrderedWeb } from './ordered.svg';
 import ExpandEmojies from './ExpandEmojies.svg';
 import ExpandEmojiesSelected from './ExpandEmojiesSelected.svg';
 import HamburgerMenu from './HamburgerMenu.svg';
-import { ReactComponent as TagBlackOutline} from './tag-black-outline.svg';
-// import LoadMoreEmojies from './LoadMoreEmojies.svg';
+import { ReactComponent as TagBlackOutline } from './tag-black-outline.svg';
+import Tag from './tag-black-outline.svg';
+import Send from './send-outline.svg';
+import FileUpload from './file-upload.svg';
 
 export const ChatSVGS = {
   MarketInfoIcon,
@@ -117,14 +118,13 @@ export const ChatSVGS = {
   InfoIcon: isWeb() ? InfoIconWeb : InfoIconNative,
   WhatsappIcon,
   ZoeyIcon,
-  // LoadMoreEmojies: LoadMoreEmojies,
   TemplateBackground,
-  ChatBackground,
   ArrowDown: isWeb() ? ArrowDownWeb : ArrowDownNative,
   Forward: isWeb() ? ForwardArrowWeb : ForwardArrowNative,
   Eye: isWeb() ? EyeWeb : EyeNative,
   Copy: isWeb() ? CopyWeb : CopyNative,
   Edit: isWeb() ? EditWeb : EditNative,
+  EditOutline: EditNative,
   Reply: isWeb() ? ReplyWeb : ReplyNative,
   Delete: isWeb() ? DeleteWeb : DeleteNative,
   Spinner: isWeb() ? SpinnerWeb : SpinnerNative,
@@ -183,5 +183,7 @@ export const ChatSVGS = {
   Ordered: isWeb() ? OrderedWeb : OrderedNative,
   ExpandEmojies: ExpandEmojies,
   HamburgerMenu: HamburgerMenu,
-  Tag: TagBlackOutline,
+  Tag: isWeb() ? TagBlackOutline : Tag,
+  Send,
+  FileUpload,
 };

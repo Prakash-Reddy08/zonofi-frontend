@@ -2,8 +2,6 @@ import React, { useContext, useState } from 'react';
 import { useExpanded, useTable } from 'react-table';
 import { Table } from 'react-bootstrap';
 import { ThemeContext } from '../contexts/ThemeContext';
-import { center } from '@shopify/react-native-skia';
-import { ClassNames } from '@emotion/react';
 
 const getRowStyle = ({
   isExpandable,
@@ -57,9 +55,9 @@ export const ReactTable = (props: any) => {
         columns,
         data,
         // @ts-ignore
-        autoResetExpanded: false
+        autoResetExpanded: false,
       },
-      isExpandable && useExpanded,
+      isExpandable && useExpanded
     );
   // Table Degine: 'SPECIAL'
   // Render the UI for your table

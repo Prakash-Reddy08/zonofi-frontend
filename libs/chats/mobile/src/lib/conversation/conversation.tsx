@@ -17,7 +17,7 @@ import { MessageNotSent, CustomerOptedOut } from '../extra-chat-info';
 
 interface ConversationMobileProps extends ConversationProps {
   issueThreadId?: string;
-  onCheckInOrOut?: (() => void) | false;
+  onCheckInOrOut?: ((onBackPress?: boolean, direct?: boolean) => void) | false;
   headerRightSection?: JSX.Element[];
 }
 
@@ -105,6 +105,7 @@ export const Conversation: React.FC<ConversationMobileProps> = ({
         <MessageInput
           hidden={isIssueThread ? !isThreadActive : hideInput}
           channelId={issueThreadId}
+          onCheckInOrOut={onCheckInOrOut}
         />
       </View>
     </View>

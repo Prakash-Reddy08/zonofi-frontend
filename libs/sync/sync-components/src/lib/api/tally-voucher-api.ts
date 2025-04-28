@@ -32,8 +32,8 @@ export const TallyVoucherAPI = async ({
   let voucherTypeNames = null;
   let voucherGroupsResponseafter = null;
 
-  if (VOUCHERS_ALTERID && VOUCHERS_ALTERID !== undefined) {
-    toast.info('Initiated fetching Invoices from Tally');
+  if (VOUCHERS_ALTERID && VOUCHERS_ALTERID !== undefined && VOUCHERS_ALTERID > '0') {
+    // toast.info('Initiated fetching Invoices from Tally');
     console.log(
       'Request Payload Invoices Group: ',
       tallyInvoicesGroupRequestPayload
@@ -49,7 +49,10 @@ export const TallyVoucherAPI = async ({
       hostname,
       xmlReqData: getTallyVoucherAlterIdsWithinDateRangeAfter(VOUCHERS_ALTERID),
     });
-    console.log('voucherGroupsResponseafter', getTallyVoucherAlterIdsWithinDateRangeAfter(VOUCHERS_ALTERID));
+    console.log(
+      'voucherGroupsResponseafter',
+      getTallyVoucherAlterIdsWithinDateRangeAfter(VOUCHERS_ALTERID)
+    );
     console.log('voucherGroupsResponseafter1', voucherGroupsResponseafter);
     voucherTypeNames = extractVoucherTypesForParents(voucherGroupsResponse);
     console.log('voucherTypeNames1', voucherTypeNames);
@@ -59,7 +62,7 @@ export const TallyVoucherAPI = async ({
     let minId = voucherGroupsResponseafter?.minAlterId;
     let maxId = voucherGroupsResponseafter?.maxAlterId;
 
-    let numberOfAlterIds = maxId - minId;
+    let numberOfAlterIds = maxId - minId + 1;
 
     if (numberOfAlterIds > 0) {
       let interval = voucherInterval || 5000;
@@ -68,7 +71,7 @@ export const TallyVoucherAPI = async ({
       if (chunks > 0) {
         let ranges = generateRanges(minId, maxId, interval);
         console.log('Alter Id Ranges to be fetched: ', ranges);
-        toast.info(`Total ${ranges.length} ranges generated for processing.`);
+        // toast.info(`Total ${ranges.length} batches generated for processing.`);
 
         for (let i = 0; i < ranges?.length; i++) {
           console.log(
@@ -103,27 +106,30 @@ export const TallyVoucherAPI = async ({
             vouchersResponse,
           ];
 
-          let combinedXmlData = `<ENVELOPE><BODY>`;
-
-          groupAndVoucherResponses.forEach((res: any, index: number) => {
-            if (res) {
-              const dataContent = res
-                .match(/<DATA[^>]*>(.*?)<\/DATA>/s)?.[1]
-                .trim();
-              if (dataContent && dataContent.length > 0) {
-                combinedXmlData += `<DATA_${index + 1}>${dataContent}</DATA_${
-                  index + 1
-                }>`;
+          if (
+            vouchersResponse?.length !== 0 &&
+            /<COLLECTION[^>]*>([\s\S]*?)<\/COLLECTION>/s.test(vouchersResponse) &&
+            vouchersResponse.match(/<COLLECTION[^>]*>([\s\S]*?)<\/COLLECTION>/s)?.[1]?.trim().length > 0
+          ) {
+            let combinedXmlData = `<ENVELOPE><BODY>`;
+          
+            groupAndVoucherResponses.forEach((res: any, index: number) => {
+              if (res) {
+                const dataContent = res.match(/<DATA[^>]*>(.*?)<\/DATA>/s)?.[1]?.trim();
+                if (dataContent && dataContent.length > 0) {
+                  combinedXmlData += `<DATA_${index + 1}>${dataContent}</DATA_${index + 1}>`;
+                }
               }
-            }
-          });
+            });
+          
 
-          combinedXmlData += `</BODY></ENVELOPE>`;
+            combinedXmlData += `</BODY></ENVELOPE>`;
 
-          console.log('Uploading chunk...');
-          console.log('combinedXmlData: ', combinedXmlData);
-          await uploadVoucherDataCallback(combinedXmlData);
-          toast.success(`Successfully uploaded range ${i + 1} of ${ranges.length}.`);
+            console.log('Uploading chunk...');
+            console.log('combinedXmlData: ', combinedXmlData);
+            await uploadVoucherDataCallback(combinedXmlData);
+            // toast.success(`Successfully uploaded batch ${i + 1} of ${ranges.length}.`);
+          }
         }
       }
     }
@@ -144,7 +150,7 @@ export const TallyVoucherAPI = async ({
 
     console.log('voucherGroupsResponse: ', voucherGroupsResponse);
 
-    toast.info('Initiated fetching Invoices from Tally');
+    // toast.info('Initiated fetching Invoices from Tally');
 
     console.log(
       'Request Payload VouchersAlterIds: ',
@@ -174,7 +180,7 @@ export const TallyVoucherAPI = async ({
         if (chunks > 0) {
           let ranges = generateRanges(minId, maxId, interval);
           console.log('Alter Id Ranges to be fetched: ', ranges);
-          toast.info(`Total ${ranges.length} ranges generated for processing.`);
+          // toast.info(`Total ${ranges.length} batches generated for processing.`);
 
           for (let i = 0; i < ranges?.length; i++) {
             console.log(
@@ -229,7 +235,7 @@ export const TallyVoucherAPI = async ({
             console.log('Uploading chunk...');
             console.log('combinedXmlData: ', combinedXmlData);
             await uploadVoucherDataCallback(combinedXmlData);
-            toast.success(`Successfully uploaded range ${i + 1} of ${ranges.length}.`);
+            // toast.success(`Successfully uploaded batch ${i + 1} of ${ranges.length}.`);
           }
         }
       }
@@ -237,7 +243,6 @@ export const TallyVoucherAPI = async ({
   }
   return { voucherGroupsResponse, vouchersResponse };
 };
-
 
 const generateRanges = (start: number, end: number, interval: number) => {
   let ranges = [];
@@ -251,71 +256,6 @@ const generateRanges = (start: number, end: number, interval: number) => {
 
   return ranges;
 };
-
-// export const extractVoucherTypesForParents = (xmlData: string): string[] => {
-//   try {
-//     const parser = new DOMParser();
-//     const xmlDoc = parser.parseFromString(xmlData, 'text/xml');
-//     const voucherTypeElements = Array.from(
-//       xmlDoc.getElementsByTagName('VOUCHERTYPE')
-//     );
-
-//     const allowedParents = new Set([
-//       'SALES',
-//       'CREDIT NOTE',
-//       'DEBIT NOTE',
-//       'RECEIPT',
-//     ]);
-
-//     const voucherTypeNames: string[] = [];
-//     const parentChildMap = new Map<string, string[]>();
-
-//     // Build the parent-child map
-//     voucherTypeElements.forEach((element) => {
-//       const name = element.getAttribute('NAME');
-//       const parent =
-//         element.getElementsByTagName('PARENT')[0]?.textContent?.trim() ?? '';
-
-//       if (name) {
-//         if (!parentChildMap.has(parent)) {
-//           parentChildMap.set(parent, []);
-//         }
-//         parentChildMap.get(parent)!.push(name);
-//       }
-//     });
-
-//     console.log('Parent-Child Map:', Array.from(parentChildMap.entries()));
-
-//     const visitedParents = new Set<string>();
-
-//     const collectVoucherTypes = (parent: string) => {
-//       if (visitedParents.has(parent)) {
-//         return;
-//       }
-//       console.log(`Processing Parent: ${parent}`);
-//       visitedParents.add(parent);
-
-//       const children = parentChildMap.get(parent) || [];
-//       children.forEach((child) => {
-//         console.log(`Processing Child: ${child} of Parent: ${parent}`);
-//         collectVoucherTypes(child);
-//         voucherTypeNames.push(child);
-//       });
-//     };
-
-//     allowedParents.forEach((parent) => {
-//       console.log(`Adding Parent: ${parent}`);
-//       voucherTypeNames.push(parent);
-//       collectVoucherTypes(parent);
-//     });
-
-//     console.log('Final Voucher Type Names:', voucherTypeNames);
-//     return voucherTypeNames;
-//   } catch (error) {
-//     console.error('Error parsing XML with DOMParser:', error);
-//     return [];
-//   }
-// };
 
 export const extractVoucherTypesForParents = (xmlData: string): string[] => {
   try {
@@ -333,7 +273,7 @@ export const extractVoucherTypesForParents = (xmlData: string): string[] => {
       'Sales',
       'Credit Note',
       'Debit Note',
-      'Receipt'
+      'Receipt',
     ]);
 
     const voucherTypeNames: string[] = [];
@@ -358,7 +298,7 @@ export const extractVoucherTypesForParents = (xmlData: string): string[] => {
     const visitedParents = new Set<string>();
 
     const collectVoucherTypes = (parent: string) => {
-      console.log('parent',parent)
+      console.log('parent', parent);
       if (visitedParents.has(parent)) {
         return;
       }

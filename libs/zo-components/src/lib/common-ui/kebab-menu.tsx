@@ -1,5 +1,5 @@
 import * as React from 'react';
-import { SHARED_SVGS } from '@zonofi/shared';
+import { CustomSvg, SHARED_SVGS } from '@zonofi/shared';
 import { GetString } from './get-string';
 import Menu from '@mui/material/Menu';
 import MenuItem from '@mui/material/MenuItem';
@@ -15,6 +15,9 @@ export interface KebabMenuProps {
   }[];
   CamId?: string;
   payload?: any;
+  styles?: React.CSSProperties;
+  hovered?: boolean;
+  kebabMenuCustomStyles?: Record<any, any>;
 }
 
 export interface KebabMenuCampaignProps {
@@ -22,7 +25,7 @@ export interface KebabMenuCampaignProps {
     text: string;
     icon?: string;
     fontColor?: string;
-    onClick: ([campaignId]: string, name: string) => void;
+    onClick: ([campaignId]?: string, name?: string) => void;
   }[];
   optionsForNotPublished?: {
     text: string;
@@ -30,23 +33,34 @@ export interface KebabMenuCampaignProps {
     onClick: ([campaignId]: string, name: string) => void;
   }[];
   CamId?: string;
-  payload?: any
+  payload?: any;
+  hovered?: boolean;
+  kebabMenuCustomStyles?: Record<any, any>;
+  styles?: React.CSSProperties;
 }
 
-export interface KebabMenuCamapaignDetailsProps{
-  options:{
-    text:string;
-    icon?:string;
+export interface KebabMenuCamapaignDetailsProps {
+  options: {
+    text: string;
+    icon?:
+      | string
+      | React.FunctionComponent<
+          React.SVGProps<SVGSVGElement> & { title?: string }
+        >;
     onClick: ([campaignId]: string, name: string) => void;
-  }
+  };
 }
 
 export const KebabMenu: React.FC<KebabMenuProps | KebabMenuCampaignProps> = ({
   options,
   CamId,
-  payload
+  payload,
+  styles,
+  hovered,
+  kebabMenuCustomStyles,
 }) => {
   const [anchorEl, setAnchorEl] = React.useState<null | HTMLElement>(null);
+  const [src, setSrc] = React.useState<string>(SHARED_SVGS.KebabMenu);
   const navigate = useNavigate();
   const open = Boolean(anchorEl);
   const handleClick = (event: React.MouseEvent<HTMLElement>) => {
@@ -55,16 +69,31 @@ export const KebabMenu: React.FC<KebabMenuProps | KebabMenuCampaignProps> = ({
   const handleClose = () => {
     setAnchorEl(null);
   };
-  const handleShare = () => {};
+  React.useEffect(() => {
+    if (!open) {
+      setSrc(SHARED_SVGS.KebabMenu);
+    }
+  }, [open]);
 
   return (
-    <div className='kebab-menu'>
+    <div
+      className={`kebab-menu ${open ? 'menu-open' : ''}`}
+      onMouseEnter={() => setSrc(SHARED_SVGS.kebabMenuBlueIcon)}
+      onMouseLeave={() => setSrc(SHARED_SVGS.KebabMenu)}
+      style={{
+        background: hovered ? '#CEEAF9' : 'transparent',
+        ...kebabMenuCustomStyles,
+      }}
+    >
       <img
         alt="kebab"
-        src={SHARED_SVGS.KebabMenu}
+        src={open ? SHARED_SVGS.kebabMenuBlueIcon : src}
+        onMouseEnter={() => setSrc(SHARED_SVGS.kebabMenuBlueIcon)}
+        onMouseLeave={() => setSrc(SHARED_SVGS.KebabMenu)}
         onClick={handleClick}
         width={20}
         height={20}
+        className={`kebab-menu-icon ${open ? 'menu-open' : ''}`}
       />
       <Menu
         id="long-menu"
@@ -88,7 +117,7 @@ export const KebabMenu: React.FC<KebabMenuProps | KebabMenuCampaignProps> = ({
               width: '100%',
               backgroundColor: 'transparent',
               '&:hover': {
-                backgroundColor: 'transparent',
+                backgroundColor: '#EBF6FD',
               },
             }}
             key={option.text}
@@ -100,9 +129,7 @@ export const KebabMenu: React.FC<KebabMenuProps | KebabMenuCampaignProps> = ({
                     }
                   }
                 : () => {
-                    if (CamId) {
-                      option?.onClick(CamId, payload);
-                    }
+                    option?.onClick();
                   }
             }
           >
@@ -118,5 +145,3 @@ export const KebabMenu: React.FC<KebabMenuProps | KebabMenuCampaignProps> = ({
     </div>
   );
 };
-
-

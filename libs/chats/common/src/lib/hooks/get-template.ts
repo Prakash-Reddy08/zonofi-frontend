@@ -10,8 +10,8 @@ import {
   useAppSelector,
   useGetLoggedInUserType,
   getSelectedMessage,
-  getAllChannelsAndThreads,
   getUserPermissions,
+  getChannelById,
 } from '@zonofi/seller-rtk-store';
 import {
   getFormattedAmount,
@@ -150,22 +150,14 @@ const TemplateButtonsMap = (
     permissions: [],
   },
   accept_payment: {
-    text: 'Review and Accept Payment',
-    onPress: () => onButtonPress(ChatActionType.ACCEPT_PAYMENT, props),
+    text: 'Review & Confirm Payment',
+    onPress: () =>
+      onButtonPress(ChatActionType.REVIEW_AND_ACCEPT_PAYMENT, props),
     condition: !isDistrbutor,
     disabled: Object.keys((props as MessageEnvelope).actions || {}).some((x) =>
       ['accpetPayment', 'rejectPayment'].includes(x)
     ),
-    permissions: ['payment_accept'],
-  },
-  confirm_payment: {
-    text: 'Confirm Payment Received',
-    onPress: () => onButtonPress('accept_payment', props),
-    condition: false,
-    disabled: Object.keys((props as MessageEnvelope).actions || {}).some((x) =>
-      ['confirmPayment', 'rejectPayment'].includes(x)
-    ),
-    permissions: ['payment_accept'],
+    permissions: ['payments_write'],
   },
   reject_payment: {
     text: 'Payment Not Received',
@@ -175,12 +167,12 @@ const TemplateButtonsMap = (
     disabled: Object.keys((props as MessageEnvelope).actions || {}).some((x) =>
       ['confirmPayment', 'rejectPayment'].includes(x)
     ),
-    permissions: ['payment_accept'],
+    permissions: ['payments_write'],
   },
   review_invoice: {
     text: 'Review Invoices',
     onPress: () => onButtonPress(ChatActionType.REVIEW_PAYMENT_INVOICE, props),
-    condition: isWeb(),
+    condition: true,
     permissions: [],
   },
   view_dispatch: {
@@ -778,7 +770,7 @@ export const useGetTemplateFromData = (
   const workspace = getWorkspace(store.getState());
   const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const { action, isLoading } = useAppSelector(getSelectedMessage) || {};
-  const channel = getAllChannelsAndThreads(store.getState())[channelId];
+  const channel = getChannelById(channelId)(store.getState());
   const userPermissions = useAppSelector(getUserPermissions);
   const { channelName, customerId } = channel || {};
 
@@ -832,7 +824,6 @@ export const useGetTemplateFromData = (
       customerId: msgCustomerId,
       entityId: msgData?.paymentTransactionId,
     },
-    confirm_payment: envelope,
     reject_payment: envelope,
     review_invoice: {
       customerId: msgCustomerId,
@@ -905,7 +896,7 @@ export const useGetTemplateFromData = (
       ? Object.keys(originalTemplate)?.[0]
       : originalTemplate?.name || undefined;
   const templateName = msgType ? getTemplateKey(msgType, tmpName) : undefined;
-
+  // console.log('templateName', templateName, envelope?.timetoken, type, tmpName, originalTemplate);
   if (type === MessageType.CHANNEL_UPDATE) {
     return { template: getTextTemplate(text), buttons: [] };
   } else if (type === MessageType.INTERACTIVE) {
@@ -936,6 +927,8 @@ export const useGetTemplateFromData = (
     if (messageTemplateSchema.safeParse(template).success) {
       const curr = templateName ?? Object.keys(template)?.[0];
       const buttons = getButtons(curr);
+      // console.log('messageTemplateSchema', envelope?.timetoken);
+
       return { template, buttons };
     }
     if (

@@ -100,23 +100,20 @@ export const ThreadSearchView: React.FC = () => {
               marginHorizontal: 0,
               backgroundColor: colors['lightTheme'].cerulean,
             }}
-            title={thread?.channelName || thread?.companyName}
+            title={thread?.name || thread?.customer?.companyName}
           />
         ),
-        descText: thread?.channelName || thread?.companyName || '-',
-        subDescText: thread?.phone ? `+91 ${thread?.phone?.slice(3)}` : '-',
-        onPress: () => {
-          thread.channelId
-            ? routeToConversationScreen(thread.channelId)
-            : onCreateThread(thread.inviteId);
-        },
-        isloading:
-          loader &&
-          loadingUserId ===
-            (thread?.channelId ? thread.channelId : thread.inviteId),
+        descText: thread?.name || thread?.customer?.companyName || '-',
+        subDescText: thread?.customer?.phone
+          ? `+91 ${thread?.customer?.phone?.slice(3)} | ${
+              thread?.customer?.name
+            }`
+          : '-',
+        onPress: () => routeToConversationScreen(thread.id),
+        isloading: loader && loadingUserId === thread.id,
       })) || []),
     ],
-    [searchThreadsRes.data, loader]
+    [searchThreadsRes.data, loader, loadingUserId]
   );
 
   const threadSearch: ThreadDetailItemProps[] =

@@ -1,22 +1,13 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React from 'react';
 import './sync-history.scss';
 import { ZO_SVGS } from '../../assets/svg';
 import { ZO_SYNC_PNGS } from '../../assets/png';
 import { useSyncHistory } from './hooks/useSyncHistory';
 import { AllInclusiveTable } from '@zonofi/sync-components';
+import { useSyncNowCustom } from './sync-data-custom';
 import { DateRange } from 'react-date-range';
 import 'react-date-range/dist/styles.css';
 import 'react-date-range/dist/theme/default.css';
-import { width } from '@mui/system';
-
-interface History {
-  date: string;
-  company: string;
-  products: string;
-  customers: string;
-  vouchers: string;
-  status: string;
-}
 
 export const Synchistory: React.FC = () => {
   const {
@@ -36,11 +27,9 @@ export const Synchistory: React.FC = () => {
     selectedErpType,
     calendarRef,
     handleSelect,
-    config,
-    isSyncing,
-    syncNow,
   } = useSyncHistory();
- 
+
+  const { syncNow, SyncOrderCustom, isSyncing } = useSyncNowCustom();
 
   return (
     <div className="masters">
@@ -88,7 +77,7 @@ export const Synchistory: React.FC = () => {
                 <span className="pipeline">|</span>
               </li>
               <li>
-                <a href="/">
+                <a>
                   <span className={isOnline ? 'onlineicon' : 'offlineicon'}>
                     <img
                       src={isOnline ? ZO_SVGS.Vector : ZO_SVGS.Disconnected}
@@ -112,7 +101,7 @@ export const Synchistory: React.FC = () => {
             {appliedFilters && (
               <div className="applied-filters-container">
                 <span className="applied-filters-text">
-                  Applied Filters:
+                  Applied date range:
                   <span className="filters-spacing"></span>
                   {appliedFilters.startDate} - {appliedFilters.endDate}
                 </span>
@@ -131,6 +120,7 @@ export const Synchistory: React.FC = () => {
                   alt="Calendar Icon"
                   onClick={handleIconClick}
                   style={{ cursor: 'pointer', marginTop: '5px' }}
+                  title={'Select the date for sync history details'}
                 />
               </div>
               {isCalendarOpen && (
@@ -153,33 +143,39 @@ export const Synchistory: React.FC = () => {
                 </div>
               )}
             </div>
-            {selectedErpType === 'CUSTOM' &&
-              config?.syncType === 'Manual Sync' && (
-                <button
-                  className="sync-now-btn"
-                  onClick={syncNow}
-                  type="button"
-                  title={
-                    isSyncing
-                      ? 'Syncing in progress, please wait...'
-                      : 'Click to sync data from connected company'
-                  }
-                >
-                  {isSyncing ? 'Syncing...' : 'Sync Now'}
-                </button>                
-              )}
-               {/* <button
-                  className="sync-now-btn"
-                  onClick={SyncOrder}
-                  type="button"
-                >
-                  {isSyncing ? 'Syncing...' : 'Sync Order'}
-                </button> */}
+            {selectedErpType === 'CUSTOM' && (
+              <button
+                className="sync-now-btn"
+                onClick={syncNow}
+                type="button"
+                title={
+                  isSyncing
+                    ? 'Syncing in progress, please wait...'
+                    : 'Click to import Ledgers,StockItems,PriceLists,Vouchers'
+                }
+              >
+                {isSyncing ? 'Syncing...' : 'Import Data'}
+              </button>
+            )}
+            {selectedErpType === 'CUSTOM' && (
+              <button
+                className="sync-now-btn"
+                onClick={() => SyncOrderCustom(true)}
+                type="button"
+                title={
+                  isSyncing
+                    ? 'Exporting in progress, please wait...'
+                    : 'Click to Export Sales Orders'
+                }
+              >
+                {isSyncing ? 'Exporting Order...' : 'Export Order'}
+              </button>
+            )}
 
             <div className="refresh">
               <button
                 onClick={fetchData}
-                title="Click to get latest Sync history"
+                title="Click to get latest status of sync history"
               >
                 {refreshing ? 'Refreshing...' : 'Refresh'}
               </button>

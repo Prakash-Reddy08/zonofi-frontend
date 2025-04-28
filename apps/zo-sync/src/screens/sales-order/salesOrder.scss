@@ -1,0 +1,237 @@
+.salesorder-container {
+  display: flex;
+  flex-direction: column;
+  padding: 20px;
+  border-radius: 10px;
+  overflow: auto;
+  .masters_top_sec {
+    padding: 8px 24px;
+    margin: 0;
+    border-bottom: 1px solid #d9d9d9;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    .tallyconnect_online {
+      padding: 0;
+      margin: 0;
+      ul {
+        padding: 0;
+        margin: 0;
+        display: flex;
+        gap: 16px;
+        li {
+          list-style: none;
+          line-height: 20px;
+          display: flex;
+          align-items: center;
+
+          a {
+            font-size: 14px;
+            font-weight: 600;
+            color: #000;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            .connecticon {
+              width: 12px;
+              height: 12px;
+              display: inline-block;
+              background: #2abb7f;
+              font-size: 0;
+              border-radius: 20px;
+            }
+            .offconnection {
+              width: 12px;
+              height: 12px;
+              display: inline-block;
+              background: #da705b;
+              font-size: 0;
+              border-radius: 20px;
+            }
+            .onlineicon {
+              background: #2abb7f;
+              padding: 4px;
+              border-radius: 4px;
+              width: 28px;
+              height: 28px;
+              display: flex;
+              justify-content: center;
+              align-items: center;
+              box-sizing: border-box;
+            }
+            .offlineicon {
+              background: #9b2f0b;
+              padding: 4px;
+              border-radius: 4px;
+              width: 28px;
+              height: 28px;
+              display: flex;
+              justify-content: center;
+              align-items: center;
+              box-sizing: border-box;
+            }
+          }
+          .pipeline {
+            color: #8c8c8c;
+            padding: 0 0 0 16px;
+            height: 20px;
+          }
+        }
+      }
+    }
+  }
+
+  h1 {
+    font-size: 22px;
+    font-weight: bold;
+    margin-bottom: 10px;
+  }
+  .salesOrder_top_sec {
+    padding: 8px 24px;
+    margin: 0;
+    border-bottom: 1px solid #d9d9d9;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .right {
+    display: flex;
+    justify-content: flex-end;
+
+    select {
+      padding: 8px;
+      font-size: 14px;
+      border: 1px solid #ccc;
+      border-radius: 5px;
+      outline: none;
+      cursor: pointer;
+      margin-right: 20px;
+      min-width: 210px;
+    }
+  }
+
+  .invoice_list_sec {
+    margin: 10px 0;
+    border: 1px solid #d9d9d9;
+    border-radius: 6px;
+    max-height: 900px;
+    background: #fff;
+
+    .heading {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    p {
+      margin-left: 20px;
+    }
+
+    .salesorder-invoice-list {
+      background: #fff;
+      border-top: 1px solid #d9d9d9;
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+
+        thead {
+          th {
+            font-size: 14px;
+            font-weight: 600;
+            color: #8c8c8c;
+            line-height: 22px;
+            padding: 10px;
+            text-wrap: nowrap;
+            border-bottom: 1px solid #d9d9d9;
+          }
+        }
+
+        tbody {
+          td {
+            font-size: 12px;
+            font-weight: 400;
+            color: #000;
+            line-height: 22px;
+            padding: 10px;
+            text-wrap: nowrap;
+            border-bottom: 1px solid #d9d9d9;
+            text-align: center;
+
+            .status {
+              display: inline-block;
+              padding: 2px 8px;
+              border-radius: 4px;
+              font-size: 12px;
+              font-weight: 400;
+              text-align: center;
+
+              &.processed {
+                background: #ccefe0;
+                color: #186b48;
+                border: 1px solid #d9d9d9;
+              }
+
+              &.processing {
+                background: #ffebc2;
+                color: #916100;
+                border: 1px solid #d9d9d9;
+              }
+            }
+          }
+
+          tr:last-child td {
+            border-bottom: none;
+          }
+        }
+      }
+    }
+  }
+
+  .custom_logo {
+    width: auto;
+    height: auto;
+    display: flex;
+    align-items: center;
+    font-weight: 600;
+    img {
+      width: 50px;
+      height: auto;
+    }
+  }
+
+  .salesorder-loading-container {
+    display: flex;
+    justify-content: center;
+    padding: 15px;
+  }
+
+  .salesorder-loading-spinner {
+    width: 30px;
+    height: 30px;
+    border: 3px solid #ccc;
+    border-top-color: #007bff;
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+  }
+
+  @keyframes spin {
+    100% {
+      transform: rotate(360deg);
+    }
+  }
+
+  .salesorder-noinvoice-found {
+    text-align: center;
+    padding: 10px;
+    font-size: 16px;
+    color: #555;
+
+    .icon img {
+      width: 40px;
+      margin-bottom: 5px;
+    }
+  }
+}

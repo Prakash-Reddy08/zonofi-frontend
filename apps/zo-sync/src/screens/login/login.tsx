@@ -14,6 +14,7 @@ import {
   useAppSelector,
   getUserData,
   updateSelectedErpType,
+  useGetErpColumnMappingMutation,
 } from '@zonofi/sync-store';
 import _ from 'lodash';
 import { InputAdornment, TextField } from '@mui/material';
@@ -48,6 +49,7 @@ export const Login: React.FC = () => {
     useState<boolean>(false);
   const [erpSettings] = useLazyGetErpSyncSettingsQuery();
   const userDetails = useAppSelector(getUserData);
+  const [erpColumnMapping] = useGetErpColumnMappingMutation();
 
   const onSubmit = async () => {
     setShow(true);
@@ -61,44 +63,94 @@ export const Login: React.FC = () => {
     setError(response?.data?.mobile?.message);
   };
 
-  const fetchBatchDetails = async (sellerWorkspaceId) => {
+  const fetchMasterMappings = async (workspaceId) => {
+    if (!workspaceId) return false;
+
     try {
-      const seterpSettings = await erpSettings({
-        params: {
-          sellerWorkspaceId,
-        },
-      });
+      const masters = [
+        'CUSTOMER_MASTER',
+        'PRODUCT_MASTER',
+        'LEDGER_DETAILS',
+        'INVOICE_INBOUND',
+        'PRICE_LIST',
+      ];
 
-      if (seterpSettings?.isSuccess && seterpSettings?.data) {
-        dispatch(
-          updateSelectedErpType({
-            option: seterpSettings?.data?.erpSystemCode,
-          })
-        );
-        // @ts-ignore
-        window.electron?.getPreferences()?.then((pref) => {
-          // @ts-ignore
-          window.electron.setPreferences({
-            ...pref,
-            userData: {
-              ...pref?.userData,
-              selectedErpType: seterpSettings?.data?.erpSystemCode,
-            },
-          });
-        });
+      const responses = await Promise.allSettled(
+        masters.map((master) =>
+          erpColumnMapping({
+            params: { master, workspaceId },
+          }).unwrap()
+        )
+      );
 
-        if (
-          seterpSettings?.data?.erpSystemCode === 'TALLY' ||
-          seterpSettings?.data?.erpSystemCode === 'CUSTOM'
-        ) {
-          navigate('/home?screen=settings');
-        } else if (!seterpSettings?.data?.erpSystemCode) {
+      return responses.some(
+        (result) => result.status === 'fulfilled' && result.value?.isMapped
+      );
+    } catch (error) {
+      console.error('Error fetching column mappings:', error);
+      return false;
+    }
+  };
+
+  const fetchBatchDetails = (sellerWorkspaceId) => {
+    try {
+      erpSettings({ params: { sellerWorkspaceId } })
+        ?.unwrap()
+        ?.then((res) => {
+          if (res) {
+            dispatch(updateSelectedErpType({ option: res?.erpSystemCode }));
+
+            setTimeout(() => {
+              // @ts-ignore
+              window.electron?.getPreferences()?.then((pref) => {
+                if (!pref) {
+                  console.error('Preferences could not be fetched');
+                  return;
+                }
+
+                const updatedPref = {
+                  ...pref,
+                  userData: {
+                    ...pref?.userData,
+                    selectedErpType: res?.erpSystemCode,
+                  },
+                };
+                // @ts-ignore
+                window.electron
+                  .setPreferences(updatedPref)
+                  .then(() => console.log('Preferences updated successfully'))
+                  .catch((err) =>
+                    console.error('Failed to update preferences:', err)
+                  );
+              });
+            }, 100);
+
+            if (res?.erpSystemCode === 'TALLY') {
+              navigate('/home?screen=settings');
+            } else if (res?.erpSystemCode === 'CUSTOM') {
+              fetchMasterMappings(sellerWorkspaceId)
+                ?.then((result) => {
+                  if (result) {
+                    navigate('/home?screen=settings');
+                  } else {
+                    navigate('/CustomInstruction');
+                  }
+                })
+                ?.catch((err) => {
+                  console.error('Error fetching master mappings:', err);
+                  navigate('/syncfile');
+                });
+            } else if (!res?.erpSystemCode) {
+              navigate('/syncfile');
+            }
+          } else {
+            navigate('/syncfile');
+          }
+        })
+        ?.catch((err) => {
+          console.error('Error in erpSettings API:', err);
           navigate('/syncfile');
-        }
-      } else {
-        navigate('/syncfile');
-      }
-      console.log('Settings Api Response', seterpSettings);
+        });
     } catch (error) {
       console.error('Error fetching batch details:', error);
       navigate('/syncfile');
@@ -260,7 +312,6 @@ export const Login: React.FC = () => {
     ) {
       const workspaceCode = workspacesResponse?.data[0]?.code;
 
-      fetchWorkspaces();
       // @ts-ignore
       window.electron
         .setPreferences({

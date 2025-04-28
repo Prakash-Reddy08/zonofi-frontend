@@ -4,7 +4,7 @@ import {
   SHARED_SVGS,
   DateFilter,
   SelectedDateRange,
-  customStaticRanges,
+  getDateFilter,
 } from '@zonofi/shared';
 import React, { useContext, useRef, useState } from 'react';
 import { Animated } from 'react-native';
@@ -15,9 +15,17 @@ import { BusinessMetrics } from '../BusinessMetrics/BusinessMetrics';
 import { ZoAICockpit } from '../ZoAiCockpit/ZoAiCockpit';
 import { SegmentAnalysis } from '../SegmentAnalysis/SegmentAnalysis';
 import { DateDropdown } from '../DateDropdown/date-dropdown';
+import {
+  EpochScreenType,
+  getEpochRangeWithScreen,
+  useAppSelector,
+} from '@zonofi/seller-rtk-store';
 
 export const CompanyHome: React.FC = () => {
   const { theme } = useContext(ThemeContext);
+  const selectedDateRange = useAppSelector(
+    getEpochRangeWithScreen(EpochScreenType.HOME)
+  );
   const scrollPosition = useRef(new Animated.Value(0)).current;
 
   const dateRef = useRef(null);
@@ -25,10 +33,13 @@ export const CompanyHome: React.FC = () => {
   const [isDateDropdownOpen, setIsDateDropdownOpen] = useState<boolean>(false);
 
   const [selectedDate, setSelectedDate] = useState<SelectedDateRange>({
-    label: customStaticRanges[3].label,
+    label: getDateFilter(
+      selectedDateRange.startDate,
+      selectedDateRange.endDate
+    ),
     range: () => ({
-      startDate: customStaticRanges[2].range().startDate,
-      endDate: customStaticRanges[2].range().endDate,
+      startDate: selectedDateRange.startDate,
+      endDate: selectedDateRange.endDate,
       key: 'selection',
       label: DateFilter.This_Week,
     }),
@@ -41,12 +52,19 @@ export const CompanyHome: React.FC = () => {
     { tabName: 'Day Book', tabIcon: null },
     // { tabName: 'ZoAnalyser', tabIcon: null },
   ];
+  console.log(
+    'dateFilter',
+    getDateFilter(selectedDateRange.startDate, selectedDateRange.endDate)
+  );
   React.useEffect(() => {
     setSelectedDate({
-      label: DateFilter.This_Week,
+      label: getDateFilter(
+        selectedDateRange.startDate,
+        selectedDateRange.endDate
+      ),
       range: () => ({
-        startDate: customStaticRanges[2].range().startDate,
-        endDate: customStaticRanges[2].range().endDate,
+        startDate: selectedDateRange.startDate,
+        endDate: selectedDateRange.endDate,
         key: 'selection',
         label: DateFilter.This_Week,
       }),
@@ -78,8 +96,7 @@ export const CompanyHome: React.FC = () => {
         flexDirection: 'column',
         paddingInline: 15,
         paddingBlock: 8,
-        backgroundImage: `radial-gradient(circle 315px at  left 280px top 300px, rgba(52, 73, 232, 0.46), rgba(119, 137, 240, 0.33), transparent 70%),
-         radial-gradient(circle 250px at bottom 350px right 200px, rgba(52, 167, 232, 0.55), rgba(119, 196, 240, 0.40), transparent 70%)`,
+        backgroundImage: `radial-gradient(510px at 20% 63%, #ddcafc, #ddd3f8, transparent 70%), radial-gradient(440px at 85% 88%, #c7ddf5, #d9e7f6, transparent 90%)`
       }}
     >
       <TopHeader scrollPosition={scrollPosition} />
@@ -136,6 +153,11 @@ export const CompanyHome: React.FC = () => {
             tabButtonStyle={{
               height: 45,
             }}
+            tabButtonContainerStyles={{
+              paddingLeft: '0px !important',
+              paddingRight: '0px !important',
+              borderBottom: '1px solid #bfbfbf',
+            }}
           />
 
           <div className="company-home-report-header-right-container">
@@ -152,7 +174,7 @@ export const CompanyHome: React.FC = () => {
                 <img
                   src={
                     compare
-                      ? SHARED_SVGS.CheckBoxBlueSVG
+                      ? SHARED_SVGS.CheckedCheckboxNew
                       : SHARED_SVGS.CheckBoxDefault
                   }
                   onClick={() => {

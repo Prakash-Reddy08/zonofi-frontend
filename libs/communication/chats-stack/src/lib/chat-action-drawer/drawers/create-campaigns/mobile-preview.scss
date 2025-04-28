@@ -18,7 +18,6 @@
   
     &-img {
       border-radius: 16px;
-      height: 130px;
       margin-left: 8px;
       margin-right: 8px;
       margin-top: 16px;
@@ -53,4 +52,5 @@
   .campaign-mobile-preview-carousel-container {
     display: flex;
     overflow: scroll;
+    max-width: 320px;
   }

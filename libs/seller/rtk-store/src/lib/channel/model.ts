@@ -216,6 +216,7 @@ export interface ChannelDetails {
   marketingMessageLimitExhausted?: boolean;
   optedOut?: boolean;
   customerCode?: string;
+  lastVisitedTimeToken: string;
 }
 
 export interface ThreadTagListItem {
@@ -350,6 +351,12 @@ export interface WhatsappTemplateData {
   status: string;
   category: string;
   id: string;
+  isCustomized?: boolean;
+}
+
+export interface GetCampaignCustomTemplatesRequest {
+  sellerWorkspaceId: string;
+  searchName?: string;
 }
 
 export interface LogZoAIActionsRequest {
@@ -525,4 +532,195 @@ export interface ChannelByFolder {
   channelId: string;
   channelName: string;
   customers: number;
+}
+
+export interface ListMessageBotsRequest {
+  id?: string;
+  sellerWorkspaceId: string;
+  version?: string;
+  createdAfter?: Date;
+  createdBefore?: Date;
+  updatedAfter?: Date;
+  updatedBefore?: Date;
+  name?: string;
+  folderId?: string;
+  selectedThemeTemplateId?: string;
+  publicId?: string;
+  customDomain?: string;
+  workspaceId?: string;
+  whatsAppCredentialsId?: string;
+  riskLevel?: number;
+  intent?: string;
+  isArchived?: boolean;
+  includeAdditionalSettings?: boolean;
+  isClosed?: boolean;
+  search?: string;
+  tags?: string[];
+  take?: number;
+  skip?: number;
+  orderBy?: string;
+  orderDirection?: 'asc' | 'desc';
+  includeAnalytics?: boolean;
+  timeFilter?: 'last24h' | 'last7Days' | 'last30Days' | 'last90Days';
+}
+
+export interface ListMessageBotsResponse {
+  data: ListMessageBotsData[];
+  meta: {
+    total: number;
+    skip: number;
+    take: number;
+  };
+}
+
+export interface ListMessageBotsData {
+  id: string;
+  version: string;
+  createdAt: string;
+  updatedAt: string;
+  icon: any;
+  name: string;
+  folderId: any;
+  publicId?: string;
+  workspaceId: string;
+  isArchived: boolean;
+  isClosed: boolean;
+  intent?: string;
+  isPlatForm: boolean;
+  additionalSettings: AdditionalSetting[];
+  settings: MessageBotSettings;
+  analytics: {
+    totalSessions: number;
+    completedSessions: number;
+    completionRate: number;
+    droppedSessions: number;
+    dropRate: number;
+    timeFilter: string;
+  };
+}
+
+export interface MessageBotSettings {
+  general: {
+    isBrandingEnabled: boolean;
+  };
+  whatsApp: {
+    isEnabled: boolean;
+    startCondition: {
+      comparisons: DefaultBotSettingsOptionInfo[];
+      logicalOperator: DefaultBotOperatorEnum;
+    };
+    sessionExpiryTimeout: number;
+    startConditionDescription?: string;
+  };
+}
+export interface AdditionalSetting {
+  waConfigId: string;
+  settings: Settings;
+}
+
+export interface Settings {
+  type: string;
+  menuOptions: MenuOption[];
+  welcomeMessage: WelcomeMessage;
+}
+
+export interface MenuOption {
+  id: string;
+  title: {
+    en: string;
+    hi: string;
+  };
+  description: {
+    en: string;
+    hi: string;
+  };
+}
+
+export interface WelcomeMessage {
+  en: string;
+}
+
+export interface UpdateMessageBotSettingRequest {
+  id: string;
+  params: {
+    sellerWorkspaceId: string;
+  };
+  body: {
+    name?: string;
+    settings?: {
+      whatsApp?: {
+        isEnabled?: boolean;
+        sessionExpiryTimeout?: number;
+        startCondition?: {
+          logicalOperator: string;
+          comparisons: DefaultBotSettingsOptionInfo[];
+        };
+      };
+      general?: {
+        theme: string;
+        defaultLanguage: string;
+      };
+    };
+    additionalSettings?: {
+      waConfigId?: string;
+      type?: string;
+      settings?: {
+        welcomeMessage?: {
+          en?: string;
+          hi?: string;
+        };
+        menuOptions?: {
+          title: {
+            en?: string;
+            hi?: string;
+          };
+          description: {
+            en?: string;
+            hi?: string;
+          };
+        }[];
+      };
+    }[];
+  };
+}
+
+export interface BotSettingsOptionInfo {
+  id: string;
+  title: {
+    en: string;
+    hi: string;
+  };
+  description: {
+    en: string;
+    hi: string;
+  };
+}
+
+export enum ComparisonOperators {
+  EQUAL = 'Equal to',
+  NOT_EQUAL = 'Not equal',
+  CONTAINS = 'Contains',
+  NOT_CONTAINS = 'Does not contain',
+  GREATER = 'Greater than',
+  LESS = 'Less than',
+  IS_SET = 'Is set',
+  IS_EMPTY = 'Is empty',
+  STARTS_WITH = 'Starts with',
+  ENDS_WITH = 'Ends with',
+  MATCHES_REGEX = 'Matches regex',
+  NOT_MATCH_REGEX = 'Does not match regex',
+}
+export enum DefaultBotOperatorEnum {
+  AND = 'AND',
+  OR = 'OR',
+}
+export interface DefaultBotSettingsOptionInfo {
+  id: string;
+  comparisonOperator: ComparisonOperators;
+  value: string;
+}
+
+export interface DeleteMessageBotRequest {
+  id: string;
+  sellerWorkspaceId: string;
 }

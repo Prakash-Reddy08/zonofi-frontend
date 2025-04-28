@@ -16,7 +16,8 @@ import {
 import moment from 'moment';
 import { isEmpty, isUndefined } from 'lodash';
 import { colors, globalStyles } from '../styles';
-import { ActivityIndicator, RefreshControl } from 'react-native';
+import { RefreshControl } from 'react-native';
+import { ActivityIndicator } from 'react-native-paper';
 import { InvoiceInfoCard } from './invoice-info-card';
 import { EmptyStateView, ListShimmerLoader } from '../common';
 import { SVGS } from '../assets';
@@ -85,7 +86,7 @@ export const InvoiceView: React.FC<InvoiceViewProps> = ({
       const dispatchFilter = [inviteIdFilter, invoiceStatusFilterId].every(
         (x) => isUndefined(x) || isEmpty(x)
       );
-      console.log({ dispatchFilter, inviteIdFilter, invoiceStatusFilterId });
+
       fetchInvoice({
         workspaceId: selectedPrincipal?.principalWorkspaceId || workspaceId,
         invoiceStatus: invoiceStatusFilterId || '',

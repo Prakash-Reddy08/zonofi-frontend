@@ -67,7 +67,7 @@ export const CustomerCFAsDivisionSelectionModal = forwardRef(
     }, [fetchCFAsLoactionResponse, searchedKey]);
 
     useEffect(() => {
-      if (searchedKey?.length > 2) {
+      if (searchedKey && searchedKey?.length > 2) {
         fetchCFAsLoaction({
           workspaceId,
           searchKey: searchedKey,
@@ -79,7 +79,7 @@ export const CustomerCFAsDivisionSelectionModal = forwardRef(
       }
     }, [searchedKey]);
 
-    const onItemPress = (item: any) => {
+    const onItemPress = (item: Location) => {
       dispatch(updateAllSelectedItem(item));
     };
 

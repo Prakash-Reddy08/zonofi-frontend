@@ -30,10 +30,12 @@ export type ColumnKey =
   | ZoeyPendingInvoiceColumnKey
   | PriceListColumnKey
   | PriceProductListColumnKey
+  | WabaUserReportColumnKey
   | ChatActionViewCampaignColumnKey
   | PrincipalReportsColumnKey
   | CustomerReportsColumnKey
-  | CfaReportsColumnKey;
+  | CfaReportsColumnKey
+  | SendInvoicedProductsColumnKey;
 
 export type PriceListColumnKey =
   | 'name'
@@ -358,9 +360,8 @@ export type WabaUserReportColumnKey =
   | 'principal'
   | 'wabaphonenumber'
   | 'wabaId'
-  | 'projectName'
+  | 'projectId'
   | 'currentVersion'
-  | 'newVersion'
   | 'action';
 
 export type AssignedCustomersColumnKey = 'customers' | 'roleAndExpiryDate';
@@ -515,7 +516,8 @@ export type CustomersColumnKey =
   // | 'dlNumber'
   // | 'groups'
   | 'teamMember'
-  | 'action';
+  | 'action'
+  | 'priceList';
 // | 'gstNumber'
 
 export type CfaCustomersColumnKey =
@@ -574,6 +576,7 @@ export type BulkProductColumnKey =
   | 'netWeight'
   | 'volume'
   | 'cfa'
+  | 'categoryCode'
   | 'action';
 
 export type BulkCustomersColumnKey =
@@ -584,6 +587,7 @@ export type BulkCustomersColumnKey =
   | 'email'
   | 'cfa'
   | 'division'
+  | 'priceListCode'
   | 'gstNumber'
   | 'cstNumber'
   | 'licenseNumber'
@@ -608,6 +612,7 @@ export type BulkCfaCoulmnkey =
   | 'cfaCode'
   | 'mobileNumber'
   | 'email'
+  | 'priceListCode'
   | 'pinCode'
   | 'state'
   | 'city'
@@ -649,8 +654,7 @@ export type BulkPriceListUploadColumnKey =
   | 'sku'
   | 'productName'
   | 'price'
-  | 'priceWithMargin'
-  | 'customers';
+  | 'priceWithMargin';
 
 export type CfaSelectCustomerColumnKey =
   | 'customerName'
@@ -795,7 +799,7 @@ export type UploadOrderDetailsColumnKey =
 export type CustomerPaymentsColumnKey =
   | 'paymentDate'
   | 'paymentId'
-  | 'typeOfPayment'
+  // | 'typeOfPayment'
   | 'amount'
   | 'status'
   | 'docType';
@@ -886,6 +890,7 @@ export type CustomerProductColumnKey =
   | 'scheme'
   | 'currentStock'
   | 'margin'
+  | 'marginPrice'
   | 'cfaInventory'
   | 'packSize'
   | 'addToCart';
@@ -917,6 +922,8 @@ export type CfaProductColumnKey =
   | 'margin'
   | 'taxCategory'
   | 'packSize';
+
+export type ProductCFATabTabelKey = 'cfaWithImage' | 'moq' | 'stock' | 'action';
 
 export type CfaReportsColumnKey =
   | 'sNo'
@@ -974,7 +981,6 @@ export type ProductPerformanceReportColumnKey =
   | 'sku'
   | 'productName'
   | 'category'
-  | 'division'
   | 'noOfOrders'
   | 'totalQty'
   | 'totalValue'
@@ -1046,9 +1052,9 @@ export type InvoiceReportColumnKey =
   | 'invoiceOrderValue'
   | 'numberOfSKUs'
   | 'dispatchDocNumber'
-  | 'dispacthDate'
-  | 'paymentID'
-  | 'amountPaid';
+  | 'dispacthDate';
+// | 'paymentID'
+// | 'amountPaid';
 
 export type CfaAddProductToOrderConfig =
   | 'skuCodeSelection'
@@ -1073,6 +1079,7 @@ export type PrincipalProductColumnKey =
   | 'scheme'
   // | 'margin'
   | 'taxCategory'
+  | 'marginPrice'
   | 'packSize'
   | 'action';
 
@@ -1138,21 +1145,28 @@ export type LedgerOutstandingKey =
   | 'balance';
 
 export type CustomerInvoiceColumnKey =
-  | 'invoiceNumber'
-  | 'invoiceDate'
-  | 'status'
+  | 'invoiceNumberDate'
   | 'dueDate'
   | 'invoiceAmount'
-  | 'amountPaid'
-  | 'paymentId'
-  | 'action'
-  | 'orderNumber'
-  | 'coNumber'
-  | 'docType';
+  | 'status'
+  | 'action';
+// | 'invoiceNumber'
+// | 'invoiceDate'
+// | 'status'
+// | 'dueDate'
+// | 'invoiceAmount'
+// | 'amountPaid'
+// | 'paymentId'
+// | 'action'
+// | 'orderNumber'
+// | 'coNumber'
+// | 'docType';
 
 export type PrincipalInvoiceColumnKey =
   | CustomerInvoiceColumnKey
-  | 'customerName';
+  | 'customerName'
+  | 'reminders'
+  | 'engaged';
 
 export type CFAInvoiceColumnKey = PrincipalInvoiceColumnKey;
 
@@ -1173,6 +1187,13 @@ export type InvoiceDetailsColumnKey =
   | 'freeQuantity'
   | 'bouncedQuantity'
   | 'ptr';
+
+export type SendInvoicedProductsColumnKey =
+  | 'sNo'
+  | 'skuCode'
+  | 'productTitle'
+  | 'orderedQty'
+  | 'invoiceAmount';
 
 export type TableKey =
   | 'priceProductListConfig'
@@ -1247,6 +1268,7 @@ export type TableKey =
   | 'bulkPriceListUpload'
   | 'paymentTransaction'
   | 'bulkProductUpload'
+  | 'bulkOrderUpload'
   | 'principalUser'
   | 'chatActionCreateInvoice'
   | 'chatActionSendPrices'
@@ -1291,7 +1313,9 @@ export type TableKey =
   | 'salesTeamCheckInReport'
   | 'paymentReport'
   | 'wabaUser'
-  | 'principalSellerPayments';
+  | 'principalSellerPayments'
+  | 'sendInvoicedProducts'
+  | 'productCFATableKey';
 
 export type BankAccountColumnKey =
   | 'bankName'

@@ -1,15 +1,63 @@
 .fixActionColumn.customer-data-table .generic-table.table tr td {
-	background-color: transparent !important;
-	border-bottom: 1px solid #f0f0f0 !important;
+  background-color: transparent !important;
+  border-bottom: 1px solid #f0f0f0 !important;
 }
+
 .fixActionColumn.customer-data-table .generic-table.table tr th {
-    border-top: 1px solid #D9D9D9!important;
-    border-bottom: 1px solid #D9D9D9!important;
+  border-top: 1px solid #D9D9D9 !important;
+  border-bottom: 1px solid #D9D9D9 !important;
 }
+
 .fixActionColumn.customer-data-table .generic-table.table tr:hover {
-	background-color: #ebf6fd;
+  background-color: #ebf6fd;
 }
 
 .customercode_data:hover .tooltip-text {
-	visibility: visible !important;
+  visibility: visible !important;
+}
+
+.fixActionColumn.customer-data-table .generic-table.table tr th:nth-child(2) {
+  padding-left: 0 !important;
+}
+
+.fixActionColumn.customer-data-table .generic-table.table tr td:nth-child(2) {
+  padding-left: 0 !important;
+}
+
+@media screen and (max-width: 1440px) {
+  .fixActionColumn.customer-data-table .customer-details_sec .customer_informaion .custmerdata .top_sec .company_name {
+    font-size: 14px;
+    max-width: 180px;
+  }
+
+  .fixActionColumn.customer-data-table .customer-details_sec .customer_informaion .custmerdata .bottom_sec {
+    font-size: 12px;
+
+    .customer_name {
+      max-width: 64px;
+    }
+  }
+
+  .fixActionColumn.customer-data-table .generic-table.table tr td {
+    font-size: 14px;
+  }
+}
+
+@media screen and (min-width: 1441px) {
+  .fixActionColumn.customer-data-table .customer-details_sec .customer_informaion .custmerdata .top_sec .company_name {
+    font-size: 16px;
+    max-width: 240px;
+  }
+
+  .fixActionColumn.customer-data-table .customer-details_sec .customer_informaion .custmerdata .bottom_sec {
+    font-size: 14px;
+
+    .customer_name {
+      max-width: 100px;
+    }
+  }
+
+  .fixActionColumn.customer-data-table .generic-table.table tr td {
+    font-size: 16px;
+  }
 }

@@ -2,17 +2,12 @@ import { Ref, forwardRef } from 'react';
 import { BottomSheetModalWrapper } from './bottom-sheet-modal-wrapper';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import React from 'react';
-import {
-  View,
-  StyleSheet,
-  TouchableOpacity,
-  ActivityIndicator,
-} from 'react-native';
+import { View, StyleSheet, TouchableOpacity } from 'react-native';
+import { ActivityIndicator, Divider } from 'react-native-paper';
 import LinearGradient from 'react-native-linear-gradient';
 import { colors, globalStyles } from '../styles';
 import Icon from 'react-native-easy-icon';
 import { Strings } from '../locales';
-import { Divider } from 'react-native-paper';
 import { Text } from './text';
 
 interface WarningModalProps {

@@ -90,7 +90,7 @@ const mapValueForCFAAndHome: SidebarRightItem[] = [
     icon: SHARED_SVGS.sidebarReturnsIcon,
   },
   {
-    path: CFA_COMMERCE_APP_ROUTES.DIVISIONS_LIST,
+    path: ALL_ROUTES.DIVISIONS_LIST.path,
     permissions: PERMISSIONS_LIST.DIVISIONS_LIST.permissions,
     displayText: 'Divisions',
     icon: SVGS.DivisionsTabIcon,
@@ -180,6 +180,12 @@ export const sidebarRightCFAMap: SidebarRightMap = {
       permissions: [],
       icon: SHARED_SVGS.sidebarGstPortalIcon,
       path: ALL_ROUTES.CREDENTIALS.path,
+    },
+    {
+      displayText: 'Bank Details',
+      permissions: [],
+      icon: SHARED_SVGS.bankSideBarIcon,
+      path: ALL_ROUTES.BANK_DETAILS.path,
     },
     {
       displayText: 'Notification',

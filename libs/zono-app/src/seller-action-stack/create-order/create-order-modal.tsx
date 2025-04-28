@@ -1,11 +1,10 @@
-import React, { Ref, useState } from 'react';
+import React, { Ref } from 'react';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import {
   ErrorVariants,
   TrackEventType,
   dispatch,
   getCurrentChannel,
-  getUserData,
   getWorkspaceId,
   showToast,
   updateIsDistributorFlow,
@@ -15,10 +14,8 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { useNavigation } from '@react-navigation/native';
 import DocumentPicker from 'react-native-document-picker';
-import { v4 as uuidv4 } from 'uuid';
 import ImagePicker, { Options } from 'react-native-image-crop-picker';
 import { ZONOAPPROUTES } from '../../constants';
-import { UploadFileToBotApi } from '../../helpers';
 import { SVGS } from '../../assets';
 import { ThreadActionModal } from '../../threads-stack';
 import { Strings } from '../../locales';
@@ -37,19 +34,16 @@ const imagePickerConfig = {
 export const CreateOrderModal = React.forwardRef(
   (props: CreateOrderModalProps, ref: Ref<BottomSheetModal>) => {
     const { onClose } = props;
-    const [loading, setloading] = useState(false);
     const navigation = useNavigation();
     const channel = useAppSelector(getCurrentChannel);
     const workspacedId = useAppSelector(getWorkspaceId);
-    const userDetails = useAppSelector(getUserData);
+
     const onModalClose = () => {
-      setloading(false);
       //@ts-ignore
       ref.current?.close();
     };
 
     const dispatchError = () => {
-      setloading(false);
       dispatch(
         showToast({
           type: ErrorVariants.DANGER,
@@ -59,68 +53,6 @@ export const CreateOrderModal = React.forwardRef(
         })
       );
       return;
-    };
-
-    const onCSVFilePRess = async () => {
-      setloading(true);
-      try {
-        const response = await DocumentPicker.pickSingle({
-          presentationStyle: 'fullScreen',
-          type: ['text/comma-separated-values', 'text/csv'],
-        });
-        const file = {
-          fileSource: response?.uri,
-          contentType: String(response?.type),
-        };
-        const activity = {
-          type: 'create',
-          intent: 'order',
-          conversation: { id: uuidv4() },
-          channelId: channel?.id,
-          inviteId: channel?.customerId,
-          workspaceId: channel?.workspaceId,
-          sellerInviteId: userDetails?.inviteId,
-        };
-        onUploadDoc(file, activity);
-      } catch (error) {
-        dispatchError();
-      }
-    };
-
-    const onUploadDoc = async (
-      file: { fileSource: string; contentType: string },
-      activity: Record<string, unknown>
-    ) => {
-      try {
-        await UploadFileToBotApi(
-          String(channel?.sellerWorkspaceId) || String(channel?.workspaceId),
-          file,
-          activity,
-          uploadSuccess,
-          onUploadError
-        );
-        setloading(false);
-      } catch (err) {
-        dispatchError();
-      }
-    };
-
-    const uploadSuccess = (successRes: any) => {
-      onModalClose();
-      // @ts-ignore
-      navigation.navigate(ZONOAPPROUTES.ORDER_STACK, {
-        screen: ZONOAPPROUTES.ORDER_DETAILS_SCREEN,
-        params: {
-          fromCreateOrder: true,
-          orderId: successRes?.id,
-          customerId: successRes?.customerId,
-        },
-      });
-    };
-
-    const onUploadError = (error: any) => {
-      dispatchError();
-      onModalClose();
     };
 
     const onBrowseCataloguePress = () => {
@@ -178,6 +110,36 @@ export const CreateOrderModal = React.forwardRef(
       });
     };
 
+    const onUploadFilePress = async () => {
+      try {
+        const response = await DocumentPicker.pickSingle({
+          presentationStyle: 'fullScreen',
+          type: ['text/comma-separated-values', 'text/csv', 'application/pdf'],
+        });
+        const file = {
+          fileSource: response?.uri,
+          contentType: String(response?.type),
+        };
+        onUploadDoc(file);
+      } catch (error) {
+        if (error instanceof Error && !error.message.includes('cancel')) {
+          dispatchError();
+        }
+      }
+    };
+
+    const onUploadDoc = (file: { fileSource: string; contentType: string }) => {
+      onModalClose();
+      // @ts-ignore
+      navigation.navigate(ZONOAPPROUTES.SELLER_ACTION_STACK, {
+        screen: ZONOAPPROUTES.ORDER_PROCESS_SCREEN,
+        params: {
+          fileSource: file?.fileSource,
+          contentType: file?.contentType,
+        },
+      });
+    };
+
     const createOrderActions = [
       {
         icon: <SVGS.PhotoBlack />,
@@ -195,10 +157,10 @@ export const CreateOrderModal = React.forwardRef(
       },
       {
         icon: <SVGS.CSVfile />,
-        text: Strings.UPLOAD_CSV,
-        onPress: onCSVFilePRess,
+        text: Strings.UPLOAD_FILE,
+        onPress: onUploadFilePress,
         eventType: TrackEventType.SELECTS_UPLOAD_CSV_FILE,
-        showLoader: loading,
+        showLoader: false,
       },
       {
         icon: <SVGS.Catalogue />,
@@ -217,11 +179,9 @@ export const CreateOrderModal = React.forwardRef(
       <ThreadActionModal
         ref={ref}
         onBackdropPress={() => {
-          setloading(false);
           onClose?.();
         }}
         onLeftTextPress={() => {
-          setloading(false);
           onClose?.();
         }}
         tittleText={Strings.CREATE_ORDER}

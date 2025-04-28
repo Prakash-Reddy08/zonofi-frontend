@@ -1,4 +1,3 @@
-import { NavigationProp, RouteProp } from '@react-navigation/native';
 import { useGetChannelDetails } from '@zonofi/chats-common';
 import {
   getCommonThreads,
@@ -6,10 +5,8 @@ import {
   useRemoveChannelMemberMutation,
 } from '@zonofi/seller-rtk-store';
 import {
-  AdminType,
   Avatar,
   ChannelMmeberInfo,
-  RouteDataType,
   SVGS,
   Strings,
   ThreadDetailSection,
@@ -20,18 +17,14 @@ import {
   hasValue,
   Text,
   ThreadsStackNavProps,
+  ScreenWrapper,
 } from '@zonofi/zono-app';
 import { useEffect, useState } from 'react';
-import {
-  ScrollView,
-  TouchableOpacity,
-  View,
-  Linking,
-  ActivityIndicator,
-} from 'react-native';
+import { ScrollView, TouchableOpacity, View, Linking } from 'react-native';
+import { ActivityIndicator } from 'react-native-paper';
 
-export const MmemberViewInfoScreen: React.FC<
-  ThreadsStackNavProps<'MmemberViewInfoScreen'>
+export const MemberViewInfoScreen: React.FC<
+  ThreadsStackNavProps<'MemberViewInfoScreen'>
 > = ({ navigation, route }) => {
   const {
     channelId,
@@ -41,9 +34,7 @@ export const MmemberViewInfoScreen: React.FC<
     customerSelected,
     memberSelected,
     channelRole,
-  } =
-    //@ts-ignore
-    route.params?.data;
+  } = route.params?.data ?? {};
 
   const [showAll, setShowAll] = useState(false);
   const [loadingUserId, setLoadingUserId] = useState<string | null>(null);
@@ -152,9 +143,8 @@ export const MmemberViewInfoScreen: React.FC<
   const shouldShowRemoveButton = false;
 
   return (
-    <View
-      style={[
-        globalStyles.flex1,
+    <ScreenWrapper
+      containerStyle={[
         globalStyles.mB12,
         { backgroundColor: colors['lightTheme'].cloudedPearl },
       ]}
@@ -294,6 +284,6 @@ export const MmemberViewInfoScreen: React.FC<
           </TouchableOpacity>
         )}
       </ScrollView>
-    </View>
+    </ScreenWrapper>
   );
 };

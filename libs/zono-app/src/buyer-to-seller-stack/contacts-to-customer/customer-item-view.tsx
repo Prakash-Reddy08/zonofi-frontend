@@ -1,10 +1,6 @@
 import { useState } from 'react';
-import {
-  View,
-  ViewStyle,
-  TouchableOpacity,
-  ActivityIndicator,
-} from 'react-native';
+import { View, ViewStyle, TouchableOpacity } from 'react-native';
+import { ActivityIndicator } from 'react-native-paper';
 import {
   useAppSelector,
   AllContactsData,
@@ -112,6 +108,8 @@ export const CustomerItemView: React.FC<CustomerItemView> = ({
           autoPlay
           loop
           style={[globalStyles.WH26]}
+          useNativeLooping
+          renderMode="HARDWARE"
         />
       ),
     },

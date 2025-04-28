@@ -19,11 +19,15 @@ export const ProductTitleWithImage: React.FC<ProductTitleWithImageProps> = ({
   return (
     <div
       className={
-        onClick() ? 'product-title-with-image' : 'product-title-with-image-not-clickable'
+        onClick()
+          ? 'product-title-with-image'
+          : 'product-title-with-image-not-clickable'
       }
       onClick={onClick}
     >
-      <ProductImage productImage={product?.assets?.[0]?.redirectUrl} />
+      <div className="proImage">
+        <ProductImage productImage={product?.assets?.[0]?.redirectUrl} />
+      </div>
       <div className="product-title-with-image-info">
         <div className="product-title-with-image-title">
           <span className="product-title-with-image-sku  primary-font-regular">
@@ -46,9 +50,10 @@ export const ProductTitleWithImage: React.FC<ProductTitleWithImageProps> = ({
                         : 'Discount'
                     }
                     text={
-                      item?.promotionType === SchemeTypes.BUYXGETY
-                        ? `Buy ${item?.minQtyASC} Qty, get ${item?.freeQtyASC} free`
-                        : `Buy ${item?.minQtyASC} Qty, get ${item?.discount} % off`
+                      item?.name
+                      // item?.promotionType === SchemeTypes.BUYXGETY
+                      //   ? `Buy ${item?.minQtyASC} Qty, get ${item?.freeQtyASC} free`
+                      //   : `Buy ${item?.minQtyASC} Qty, get ${item?.discount} % off`
                     }
                     promotionId={item?.id}
                   />

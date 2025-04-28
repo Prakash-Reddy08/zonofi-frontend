@@ -24,7 +24,8 @@ import {
   useGetChannelDetails,
   usePublishMessage,
   sortThreads,
-  useGetPaginatedThreadsList,
+  useGetThreads,
+  ChannelCustomType,
 } from '@zonofi/chats-common';
 import ReactNativeBlobUtil from 'react-native-blob-util';
 import { MessagePayload, MessageType, UploadToS3 } from '@zonofi/common';
@@ -348,13 +349,10 @@ export const SharedIntentModal = forwardRef(
         setSelectedIds([id]);
       }
     };
-    const { fetchChannelMetadata, hasNextPage } =
-      useGetPaginatedThreadsList('customerthread');
+    const { fetchThreads } = useGetThreads();
 
     const onEndReached = () => {
-      if (hasNextPage) {
-        fetchChannelMetadata();
-      }
+      fetchThreads({ type: ChannelCustomType.CustomerThread });
     };
 
     const renderContent = () => {

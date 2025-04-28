@@ -33,6 +33,11 @@ import {
   GenerateShortUrlRequest,
   ChannelByFolder,
   ChannelByFolderRequest,
+  GetCampaignCustomTemplatesRequest,
+  ListMessageBotsRequest,
+  ListMessageBotsResponse,
+  UpdateMessageBotSettingRequest,
+  DeleteMessageBotRequest,
 } from './model';
 import {
   commsSlice,
@@ -467,6 +472,27 @@ export const communicationApi = Api.injectEndpoints({
         };
       },
     }),
+    getCampaignCustomTemplates: builder.mutation<
+      WhatsappTemplateData[],
+      GetCampaignCustomTemplatesRequest
+    >({
+      query: (arg) => {
+        return {
+          url: `hub/orgs/api/whatsapp-config/templates/custom/${arg.sellerWorkspaceId}`,
+          method: 'GET',
+          params: arg,
+        };
+      },
+      transformResponse: (
+        response: WhatsappTemplateData[] | GetWhatsappTemplateResponse[]
+      ) => {
+        if ('data' in response[0]) {
+          return (response as GetWhatsappTemplateResponse[]).map(
+            (res) => res.data
+          ) as WhatsappTemplateData[];
+        } else return response as WhatsappTemplateData[];
+      },
+    }),
     getWhatsappTemplates: builder.mutation<
       WhatsappTemplateData[],
       GetWhatsappTemplateRequest
@@ -608,6 +634,7 @@ export const communicationApi = Api.injectEndpoints({
           url: `hub/communication-v2/api/channelGroup`,
           method: 'GET',
           params: arg,
+          cache: 'no-cache',
         };
       },
     }),
@@ -622,6 +649,39 @@ export const communicationApi = Api.injectEndpoints({
           method: 'GET',
           params: arg,
           cache: 'no-cache',
+        };
+      },
+    }),
+    listMessageBots: builder.query<
+      ListMessageBotsResponse,
+      ListMessageBotsRequest
+    >({
+      query(arg) {
+        return {
+          url: 'hub/bot/api/v1/typebots',
+          params: arg,
+        };
+      },
+    }),
+
+    deleteMessageBot: builder.mutation<any, DeleteMessageBotRequest>({
+      query(arg) {
+        return {
+          url: `hub/bot/api/v1/typebots/${arg?.id}?sellerWorkspaceId=${arg?.sellerWorkspaceId}`,
+          method: 'DELETE',
+        };
+      },
+    }),
+    updateMessageBotSetting: builder.mutation<
+      any,
+      UpdateMessageBotSettingRequest
+    >({
+      query(arg) {
+        return {
+          url: `hub/bot/api/v1/typebots/${arg?.id}/settings`,
+          method: 'PATCH',
+          params: arg?.params,
+          body: arg?.body,
         };
       },
     }),
@@ -658,4 +718,8 @@ export const {
   useGenerateShortUrlMutation,
   useLazyGetUserChannelGroupsQuery,
   useLazyGetChannelByFolderQuery,
+  useGetCampaignCustomTemplatesMutation,
+  useLazyListMessageBotsQuery,
+  useUpdateMessageBotSettingMutation,
+  useDeleteMessageBotMutation,
 } = communicationApi;

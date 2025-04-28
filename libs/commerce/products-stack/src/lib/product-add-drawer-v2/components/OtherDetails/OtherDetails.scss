@@ -39,7 +39,6 @@ $font-family: 'Segoe-UI', sans-serif;
       justify-content: center;
       transition: color 0.2s;
       font-family: $font-family;
-      padding-left: 0;
 
       &:hover {
         color: $text-color;
@@ -76,7 +75,7 @@ $font-family: 'Segoe-UI', sans-serif;
     .section-description {
       color: #6b7280;
       font-size: 12px;
-      margin: 0 0 1.5rem;
+      margin: 0 0 16px;
       font-family: $font-family;
     }
   }
@@ -95,6 +94,7 @@ $font-family: 'Segoe-UI', sans-serif;
 
   .form-field {
     margin-bottom: 4px;
+
     .character-count {
       font-size: 12px;
       color: #6b7280;
@@ -102,6 +102,7 @@ $font-family: 'Segoe-UI', sans-serif;
       position: absolute;
       right: 12px;
     }
+
     label {
       display: block;
       font-size: 12px;
@@ -343,6 +344,7 @@ $font-family: 'Segoe-UI', sans-serif;
     }
   }
 }
+
 $primary-color: #0284c7;
 $error-color: #ef4444;
 $border-color: #e5e7eb;
@@ -384,7 +386,6 @@ $font-family: 'Segoe-UI', sans-serif;
       justify-content: center;
       transition: color 0.2s;
       font-family: $font-family;
-      padding-left: 0;
 
       &:hover {
         color: $text-color;
@@ -400,6 +401,7 @@ $font-family: 'Segoe-UI', sans-serif;
       }
     }
   }
+
   .back-button-addNewProduct {
     padding: 0;
     color: #32a7e8;
@@ -428,7 +430,7 @@ $font-family: 'Segoe-UI', sans-serif;
     .section-description {
       color: #6b7280;
       font-size: 12px;
-      margin: 0 0 1.5rem;
+      margin: 0 0 16px;
       font-family: $font-family;
     }
   }
@@ -446,6 +448,11 @@ $font-family: 'Segoe-UI', sans-serif;
   }
 
   .form-field {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    align-items: flex-start;
+    flex: 1;
     margin-bottom: 4px;
 
     label {
@@ -466,7 +473,10 @@ $font-family: 'Segoe-UI', sans-serif;
     .input-wrapper {
       position: relative;
       display: flex;
-      align-items: center;
+      flex-direction: column;
+      gap: 2px;
+      align-items: flex-start;
+      width: 100%;
 
       .info-button {
         position: absolute;
@@ -534,23 +544,54 @@ $font-family: 'Segoe-UI', sans-serif;
   .base-unit .product-attributes {
     padding: 16px;
     border-radius: 12px;
+    box-sizing: border-box;
     margin: 0px 16px 8px 16px;
     background-color: white;
+
+    &-header {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      margin-bottom: 16px;
+    }
+
     .form-row {
       display: flex;
-
       flex-direction: row;
       justify-content: space-between;
 
       .form-field {
-        flex: 1;
-        flex-direction: column;
         display: flex;
+        flex-direction: column;
+        gap: 2px;
+        align-items: flex-start;
+        flex: 1;
+        width: 100%;
+
+        &.zo-select-container {
+          width: 100% !important;
+        }
+
+        span {
+          font-size: 12px;
+          line-height: 16px;
+        }
 
         .input-wrapper {
+          display: flex;
+          flex-direction: column;
+          gap: 2px;
+          align-items: flex-start;
+          font-size: 12px;
+          line-height: 16px;
+          width: 100%;
           input,
           select {
             width: 100%;
+          }
+          span {
+            font-size: 12px;
+            line-height: 16px;
           }
         }
       }
@@ -695,7 +736,8 @@ input[type='number']::-webkit-inner-spin-button {
 }
 
 input[type='number'] {
-  -moz-appearance: textfield; /* Firefox */
+  -moz-appearance: textfield;
+  /* Firefox */
 }
 
 .form-content .form-field input,
@@ -709,6 +751,7 @@ input[type='number'] {
   font-size: 0;
   font-family: 'Segoe-UI';
 }
+
 .form-content .form-field input:focus,
 .form-content .form-field select:focus,
 .form-content .form-field option:focus {
@@ -716,6 +759,7 @@ input[type='number'] {
   border-color: inherit;
   box-shadow: none;
 }
+
 .form-content .form-field .input-wrapper.zoinputIcon button.info-button {
   top: 70%;
   transform: translateY(-70%);
@@ -724,9 +768,11 @@ input[type='number'] {
   background: none;
   color: #999;
 }
+
 .form-content .form-field .input-wrapper.zoinputIcon button.info-button:hover {
   background: #e8f4fa;
 }
+
 .other-details-container .form-content .organize-product,
 .other-details-container .form-content .pricing-tax,
 .other-details-container .form-content .base-unit,
@@ -734,6 +780,7 @@ input[type='number'] {
 .other-details-container .form-content .shipping-size {
   padding: 16px 16px 2px;
 }
+
 .zo-select-container
   .css-cbqfdl-MuiInputBase-root-MuiOutlinedInput-root-MuiSelect-root
   .MuiSelect-select {
@@ -742,14 +789,17 @@ input[type='number'] {
   padding-top: 10px;
   padding-bottom: 10px;
 }
+
 .css-cbqfdl-MuiInputBase-root-MuiOutlinedInput-root-MuiSelect-root.Mui-focused
   .MuiOutlinedInput-notchedOutline
   .MuiSelect-select {
   color: #000;
 }
+
 .zo-select-container .css-1d3z3hw-MuiOutlinedInput-notchedOutline {
   border-color: #d9d9d9;
 }
+
 .zo-select-container .Mui-focused .MuiOutlinedInput-notchedOutline {
   border-color: #32a7e8 !important;
   border-width: 1px !important;
@@ -778,3 +828,15 @@ input[type='number'] {
 //   fieldset.MuiOutlinedInput-notchedOutline.css-1d3z3hw-MuiOutlinedInput-notchedOutline:hover {
 //   border: 1px solid #000;
 // }
+
+@media screen and (max-width: 1440px) {
+  .form-content section h3 {
+    font-size: 14px;
+  }
+}
+
+@media screen and (min-width: 1441px) {
+  .form-content section h3 {
+    font-size: 16px;
+  }
+}

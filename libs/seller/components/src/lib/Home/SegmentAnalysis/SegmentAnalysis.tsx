@@ -4,7 +4,7 @@ import {
   SelectedDateRange,
   ThemeContext,
 } from '@zonofi/shared';
-import React, { useContext, useRef } from 'react';
+import React, { useContext } from 'react';
 import { useSegmentAnalysis } from './hooks/useSegmentAnalysis';
 import { SegmentAnalysisCard } from '../SegmentAnalysisCard/SegmentAnalysisCard';
 import { DashboardAppliedFilters } from '../DashboardAppliedFilters/DashboardAppliedFilters';
@@ -15,12 +15,18 @@ interface SegmentAnalysisProps {
   compare: boolean;
 }
 
+const MemoizedSegmentAnalysisCard = React.memo(
+  SegmentAnalysisCard,
+  (oldProps, newProps) => {
+    return JSON.stringify(oldProps) === JSON.stringify(newProps);
+  }
+);
+
 export const SegmentAnalysis: React.FC<SegmentAnalysisProps> = ({
   selectedDate,
   compare,
 }) => {
   const { theme } = useContext(ThemeContext);
-  const segmentAnalysisRef = useRef(null);
 
   const {
     fetchSegmentAnalysis,
@@ -33,11 +39,13 @@ export const SegmentAnalysis: React.FC<SegmentAnalysisProps> = ({
     fetchDashboardFiltersApi,
     dashboardFiltersData,
     updateDashboardFiltersApi,
-    filtersOpen,
     filtersEdit,
     setFiltersEdit,
     setAppliedFiltersData,
+    isFilterOptionsLoading,
+    setDefaultDrillDown,
   } = useSegmentAnalysis({ selectedDate, compare });
+
   return (
     <div className="segment-analysis-root">
       <div className="segment-analysis-header">
@@ -57,7 +65,7 @@ export const SegmentAnalysis: React.FC<SegmentAnalysisProps> = ({
             }}
           >
             <CustomSvg
-              svg={SHARED_SVGS.FilterNew}
+              svg={SHARED_SVGS.FilterIcon}
               colors={{
                 fill: '#6A6A6A',
               }}
@@ -110,7 +118,7 @@ export const SegmentAnalysis: React.FC<SegmentAnalysisProps> = ({
           </div> */}
         </div>
       </div>
-      {(filtersOpen || filtersEdit) && (
+      {filtersEdit && (
         <DashboardAppliedFilters
           appliedFiltersData={appliedFiltersData}
           fetchDashboardFiltersApi={fetchDashboardFiltersApi}
@@ -118,17 +126,20 @@ export const SegmentAnalysis: React.FC<SegmentAnalysisProps> = ({
           updateDashboardFiltersApi={updateDashboardFiltersApi}
           filtersEdit={filtersEdit}
           setAppliedFiltersData={setAppliedFiltersData}
+          isFilterOptionsLoading={isFilterOptionsLoading}
         />
       )}
       <div className="segment-analysis-content">
         {segmentAnalysisData?.map((data, index) => (
-          <SegmentAnalysisCard
+          <MemoizedSegmentAnalysisCard
             {...data}
             fetchSegmentAnalysis={fetchSegmentAnalysis}
             chartIndex={index}
             selectedDate={selectedDate}
             appliedFiltersData={appliedFiltersData}
             metric={metric}
+            compare={compare}
+            setDefaultDrillDown={setDefaultDrillDown}
           />
         ))}
       </div>

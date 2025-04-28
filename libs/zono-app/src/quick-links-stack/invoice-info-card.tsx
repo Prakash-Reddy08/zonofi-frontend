@@ -1,5 +1,6 @@
-import React from 'react';
-import { View } from 'react-native';
+import React, { useEffect } from 'react';
+import { TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, Divider } from 'react-native-paper';
 import {
   Invoice,
   getAllSelectedItems,
@@ -15,18 +16,23 @@ import {
 } from '../bottom-navigation-stack';
 import { SVGS } from '../assets';
 import { Tag, Text } from '../common';
-import { Divider } from 'react-native-paper';
-import { camelCase, startCase } from 'lodash';
+import { camelCase, isEmpty, startCase } from 'lodash';
 import Icon from 'react-native-easy-icon';
-import { TouchableOpacity } from 'react-native';
 import { Strings } from '../locales';
+import { useDownloadFile } from '../hooks';
+import ReactNativeBlobUtil from 'react-native-blob-util';
+
 interface InvoiceInfoCardProps {
   item: Invoice;
   isShowCustomerName?: boolean;
   screen?: string;
   onPaymentInvoicePress?: (item: Invoice) => void;
-  requiredThirdSection?: React.ReactNode;
   onInfoCardPress?: () => void;
+  needDownload?: boolean;
+  sellerWorkspaceId?: string;
+  needDelete?: boolean;
+  onDeleteLoading?: boolean;
+  onDeletePress?: (item: Invoice) => void;
 }
 
 export const InvoiceInfoCard: React.FC<InvoiceInfoCardProps> = ({
@@ -34,8 +40,12 @@ export const InvoiceInfoCard: React.FC<InvoiceInfoCardProps> = ({
   isShowCustomerName,
   screen = '',
   onPaymentInvoicePress,
-  requiredThirdSection,
   onInfoCardPress,
+  needDownload = false,
+  sellerWorkspaceId = '',
+  needDelete = false,
+  onDeleteLoading = false,
+  onDeletePress,
 }) => {
   const allSelectedItems = useAppSelector(getAllSelectedItems);
   const isSelected = allSelectedItems.some(
@@ -89,23 +99,71 @@ export const InvoiceInfoCard: React.FC<InvoiceInfoCardProps> = ({
     return <SVGS.LatestInvoice />;
   };
 
+  const { checkFileExists, downloadFile, isFileExists, isLoading } =
+    useDownloadFile({
+      downloadFormat: 'csv',
+      saveFilePath: ReactNativeBlobUtil.fs.dirs.DownloadDir,
+      onClose: () => {},
+      onSuccess: () => {},
+    });
+
+  useEffect(() => {
+    checkFileExists(item.docNumber);
+  }, [item.docNumber]);
+
+  const onDownloadPress = () => {
+    downloadFile({
+      url: `invoiceservice/invoices/download/${sellerWorkspaceId}?sellerWorkspaceId=${sellerWorkspaceId}`,
+      filename: item.docNumber,
+      method: 'POST',
+      body: {
+        invoiceIds: [item.id],
+        downloadType: 'AIOCD',
+        downloadFormat: 'text/csv',
+        includeHeaders: true,
+        includePayment: true,
+        startDate: '',
+        endDate: '',
+      },
+    });
+  };
+
+  const getCustomerNameText = () => {
+    if (isShowCustomerName) {
+      return startCase(camelCase(item.customerName || ''));
+    }
+    return screen === 'Daybook'
+      ? `${Strings.INVOICED_FOR} ${item.customerName || ''}`
+      : '';
+  };
+
   const InvoiceInfoCardData = () => {
     return (
       <ThreeVerticalSectionsCard
         onPress={onInfoCardPress}
-        containerStyles={[globalStyles.flex1, globalStyles.mV5]}
+        containerStyles={[
+          globalStyles.flex1,
+          globalStyles.pH16,
+          globalStyles.borderRd12,
+          globalStyles.mV6,
+          globalStyles.pV19,
+        ]}
         disabled={screen === 'payment' || screen === 'preview'}
         firstSection={
           <>
             <View
               style={[
-                {
-                  backgroundColor: colors['lightTheme'].secondary,
-                },
+                { backgroundColor: colors['lightTheme'].secondary },
                 globalStyles.flexRowAlCenterJcSpaceBetn,
               ]}
             >
-              <View style={[globalStyles.gap12, globalStyles.flexRow]}>
+              <View style={[globalStyles.gap12, globalStyles.flexRowAlCenter]}>
+                {screen === 'payment' &&
+                  (isSelected ? (
+                    <SVGS.SquareSelected />
+                  ) : (
+                    <SVGS.SquareUnselected />
+                  ))}
                 {getInvoiceIcon(item?.invoiceStatus)}
                 <View>
                   <Text
@@ -119,37 +177,78 @@ export const InvoiceInfoCard: React.FC<InvoiceInfoCardProps> = ({
                   >
                     {item?.docNumber || ''}
                   </Text>
-                  <Text
-                    style={[
-                      globalStyles.ttHovesMedium12,
-                      {
-                        color: colors['lightTheme'].textSecondary,
-                      },
-                    ]}
-                  >
-                    {isShowCustomerName
-                      ? startCase(camelCase(item.customerName || ''))
-                      : screen === 'Daybook'
-                      ? `${Strings.INVOICED_FOR} ${item.customerName || ''}`
-                      : Strings.INVOICE_NUMBER}
-                  </Text>
+                  {!isEmpty(getCustomerNameText()) && (
+                    <Text
+                      style={[
+                        globalStyles.ttHovesMedium12,
+                        { color: colors['lightTheme'].textSecondary },
+                      ]}
+                    >
+                      {getCustomerNameText()}
+                    </Text>
+                  )}
                 </View>
               </View>
 
-              <Tag
-                text={invoiceStatus[item?.invoiceStatus]?.text}
-                backgroundColor={invoiceStatus[item?.invoiceStatus]?.background}
-                textColor={invoiceStatus[item?.invoiceStatus]?.color}
-                containerStyle={[globalStyles.pH8, globalStyles.borderRd4]}
-                font={[globalStyles.ttHovesMedium12]}
-              />
+              <View style={[globalStyles.flexRowAlCenter]}>
+                <Tag
+                  text={invoiceStatus[item?.invoiceStatus]?.text}
+                  backgroundColor={
+                    invoiceStatus[item?.invoiceStatus]?.background
+                  }
+                  textColor={invoiceStatus[item?.invoiceStatus]?.color}
+                  containerStyle={[globalStyles.pH8, globalStyles.borderRd4]}
+                  font={[globalStyles.ttHovesMedium12]}
+                />
+                {needDownload &&
+                  (isLoading ? (
+                    <ActivityIndicator
+                      size={'small'}
+                      color={colors['lightTheme'].black}
+                      style={[globalStyles.mL12]}
+                    />
+                  ) : (
+                    <TouchableOpacity
+                      onPress={() => onDownloadPress?.()}
+                      hitSlop={globalStyles.hitSlopStyle}
+                      activeOpacity={0.7}
+                    >
+                      <Icon
+                        type="feather"
+                        name={isFileExists ? 'eye' : 'download'}
+                        size={20}
+                        color={colors['lightTheme'].black}
+                        style={globalStyles.mL10}
+                      />
+                    </TouchableOpacity>
+                  ))}
+                {needDelete &&
+                  (onDeleteLoading ? (
+                    <ActivityIndicator
+                      size={'small'}
+                      color={colors['lightTheme'].red70Opacity}
+                      style={[globalStyles.mL15]}
+                    />
+                  ) : (
+                    <TouchableOpacity
+                      onPress={() => onDeletePress?.(item)}
+                      hitSlop={globalStyles.hitSlopStyle}
+                      activeOpacity={0.7}
+                      style={[globalStyles.mL12, { marginTop: -2 }]}
+                    >
+                      <SVGS.Delete />
+                    </TouchableOpacity>
+                  ))}
+              </View>
             </View>
             <Divider
-              style={{
-                height: 1,
-                backgroundColor: colors['lightTheme'].background,
-                marginTop: 16,
-              }}
+              style={[
+                globalStyles.mT18,
+                {
+                  height: 1.5,
+                  backgroundColor: colors['lightTheme'].background,
+                },
+              ]}
             />
           </>
         }
@@ -160,51 +259,18 @@ export const InvoiceInfoCard: React.FC<InvoiceInfoCardProps> = ({
             <HeaderWithSub
               header={Strings.INVOICE_AMOUNT}
               sub={getFormattedAmount(item?.invoiceAmount)}
-              containerStyle={globalStyles.flex1}
-            />
-            <HeaderWithSub
-              header={Strings.INVOICE_DATE}
-              sub={moment(item?.invoiceDate).format('MMMM D, YYYY')}
-              containerStyle={globalStyles.flex1}
             />
             <HeaderWithSub
               header={Strings.DUE_DATE}
-              sub={moment(item?.dueDate).format('MMMM D, YYYY')}
-              containerStyle={globalStyles.flex1}
+              sub={moment(item?.dueDate).format('MMM D, YYYY')}
+            />
+            <HeaderWithSub
+              header={Strings.OUTSTANDING_AMOUNT}
+              sub={getFormattedAmount(
+                (item?.invoiceAmount || 0) - (item?.paidAmount || 0)
+              )}
             />
           </View>
-        }
-        thirdSection={
-          requiredThirdSection ? (
-            requiredThirdSection
-          ) : (
-            <View
-              style={[
-                globalStyles.flexRowAlCenterJcSpaceBetn,
-                globalStyles.pT16,
-              ]}
-            >
-              <HeaderWithSub
-                header={Strings.AMOUNT_PAID}
-                sub={getFormattedAmount(item?.paidAmount)}
-                subColor={colors['lightTheme'].limeGreen}
-                containerStyle={globalStyles.flex1}
-              />
-              <HeaderWithSub
-                header={Strings.BALANCE_AMOUNT}
-                sub={getFormattedAmount(
-                  (item?.invoiceAmount || 0) - (item?.paidAmount || 0)
-                )}
-                subColor={colors['lightTheme'].orange}
-                containerStyle={globalStyles.flex1}
-              />
-              <HeaderWithSub
-                header={Strings.PAYMENT_ID}
-                sub={item?.payments?.[0]?.paymentRefCode || '-'}
-                containerStyle={globalStyles.flex1}
-              />
-            </View>
-          )
         }
       />
     );
@@ -212,32 +278,9 @@ export const InvoiceInfoCard: React.FC<InvoiceInfoCardProps> = ({
 
   return screen === 'payment' ? (
     <TouchableOpacity
-      onPress={() => onPaymentInvoicePress(item)}
+      onPress={() => onPaymentInvoicePress?.(item)}
       activeOpacity={0.7}
-      style={[
-        globalStyles.borderRd8,
-        globalStyles.mV4,
-        globalStyles.flexRow,
-        globalStyles.borderWidth2,
-        {
-          backgroundColor: colors['lightTheme'].secondary,
-          borderColor: isSelected
-            ? colors['lightTheme'].brandiesBlue
-            : colors['lightTheme'].secondary,
-        },
-      ]}
     >
-      <Icon
-        type={'material-community'}
-        name={isSelected ? 'checkbox-marked' : 'checkbox-blank-outline'}
-        color={
-          isSelected
-            ? colors['lightTheme'].brandiesBlue
-            : colors['lightTheme'].textSecondaryGRey
-        }
-        size={16}
-        style={[globalStyles.mT32, globalStyles.pL12]}
-      />
       <InvoiceInfoCardData />
     </TouchableOpacity>
   ) : (

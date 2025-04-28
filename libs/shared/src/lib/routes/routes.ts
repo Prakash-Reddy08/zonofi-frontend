@@ -14,6 +14,9 @@ export const USERS_LIST: any = {
   PRINCIPAL_USERS: '/principal/users',
   MAPPING_REPORT: '/mapping/reports',
   WABA_USERS: '/waba/users',
+  WABA_USERS_TEMPLATES: '/waba/users/templates',
+  WABA_USERS_MASTER_TEMPLATES: '/waba/users/master-templates',
+  WABA_USER_TEMPLATE_MANAGER: '/waba/users/template-manager',
 };
 
 export type allRoutesType = {
@@ -83,6 +86,8 @@ interface routesType {
   method?: (principalName: string) => string;
 }
 export const ALL_ROUTES: any = {
+  BASE_ROUTE: { path: '/checklist-demo', permissions: [] },
+  CHECKLIST_ROUTE: { path: '/checklist-component', permissions: [] },
   HOME_PAGE: { path: '/admin/home', permissions: [] },
   SUPPORT_HOME_PAGE: { path: '/support/home', permissions: [] },
   SUPPORT_CUSTOMERS_LIST: { path: '/support/customers', permissions: [] },
@@ -189,6 +194,18 @@ export const ALL_ROUTES: any = {
     path: '/admin/erp-upload/column-map',
     permissions: ['settings_read'],
   },
+  ERP_ORDER_UPLOAD_BATCH_DETAILS: {
+    path: '/admin/erp-order-upload/details',
+    permissions: ['order_read'],
+  },
+  ERP_PRODUCT_UPLOAD_BATCH_DETAILS: {
+    path: '/admin/erp-product-upload/details',
+    permissions: [],
+  },
+  ERP_CUSTOMERS_UPLOAD_BATCH_DETAILS: {
+    path: '/admin/erp-customer-upload/details',
+    permissions: [],
+  },
   FIRM_DETAILS: {
     path: '/admin/myAccount/firmDetails',
     permissions: ['workspace_read'],
@@ -209,6 +226,11 @@ export const ALL_ROUTES: any = {
   NOTIFICATIONS: {
     path: '/admin/myAccount/notifications',
     permissions: ['workspace_read'],
+  },
+  BANK_DETAILS: {
+    path: '/admin/myaccount/bankDetails',
+    permissions: [],
+    isSellerPath: true,
   },
 
   ZONO_MONEY_BASE_ROUTE: {
@@ -348,7 +370,18 @@ export const ALL_ROUTES: any = {
       `/admin/principal/${principalName.split(' ').join('-')}/order`,
     permissions: ['order_read'],
   },
-
+  ORDER_UPLOAD: {
+    path: '/admin/order/upload',
+    permissions: ['order_write'],
+  },
+  PRODUCTS_UPLOAD: {
+    path: '/admin/products/upload',
+    permissions: [],
+  },
+  CUSTOMERS_UPLOAD: {
+    path: '/admin/customers/upload',
+    permissions: [],
+  },
   CLAIM_DETAILS_SCREEN: { path: '/claim/details', permissions: ['claim_read'] },
   ORDER_DETAILS_SCREEN: { path: '/order/details', permissions: ['order_read'] },
 
@@ -383,6 +416,38 @@ export const ALL_ROUTES: any = {
   },
   WHATSAPP_ONBOARDING_SCREEN: {
     path: '/admin/whatsapp/onboarding',
+    permissions: [],
+  },
+  WHATSAPP_TEMPLATE_DETAILS: {
+    path: '/admin/whatsapp/template',
+    permissions: [],
+  },
+  WHATSAPP_TEMPLATE_MANAGER: {
+    path: '/admin/whatsapp/template/template-manager', // Relative to parent route
+    permissions: [],
+  },
+  MESSAGE_BOTS: {
+    path: '/admin/bots',
+    permissions: [],
+  },
+  MESSAGE_BOTS_SETTING: {
+    path: '/admin/bots/setting',
+    permissions: [],
+  },
+  CFA_LIST: {
+    path: '/admin/cfa',
+    permissions: ['cfa_read'],
+  },
+  DIVISIONS_LIST: {
+    path: '/admin/divisions',
+    permissions: ['division_read'],
+  },
+  CFA_BULK_FILE_UPLOAD: {
+    path: '/admin/cfa/bulk/upload',
+    permissions: [],
+  },
+  DIVISIONS_BULK_FILE_UPLOAD: {
+    path: '/admin/divisions/bulk/upload',
     permissions: [],
   },
 };

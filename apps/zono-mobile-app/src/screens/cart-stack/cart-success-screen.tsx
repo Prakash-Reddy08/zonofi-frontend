@@ -7,6 +7,7 @@ import {
   colors,
   globalStyles,
   LOTTIE,
+  ScreenWrapper,
   Strings,
   Text,
   ZONOAPPROUTES,
@@ -89,7 +90,6 @@ export const CartSuccessScreen: React.FC<
     useCallback(() => {
       const backAction = () => {
         navigation.goBack();
-        navigation.goBack();
         return true; // Prevent the default back action
       };
 
@@ -102,9 +102,8 @@ export const CartSuccessScreen: React.FC<
     }, [navigation])
   );
   return (
-    <View
-      style={[
-        globalStyles.flex1,
+    <ScreenWrapper
+      containerStyle={[
         globalStyles.flexColAlCenterJcCenter,
         {
           backgroundColor: 'green',
@@ -121,6 +120,8 @@ export const CartSuccessScreen: React.FC<
             width: ACTUAL_WIDTH,
           }}
           onAnimationFinish={handleAnimationFinish}
+          useNativeLooping
+          renderMode="HARDWARE"
         />
       )}
       {showMessage && (
@@ -146,6 +147,8 @@ export const CartSuccessScreen: React.FC<
               loop={false}
               style={{ height: 120, width: 120 }}
               onAnimationFinish={handleAnimationFinish}
+              useNativeLooping
+              renderMode="HARDWARE"
             />
 
             <Text
@@ -206,6 +209,6 @@ export const CartSuccessScreen: React.FC<
           </View>
         </Animated.View>
       )}
-    </View>
+    </ScreenWrapper>
   );
 };

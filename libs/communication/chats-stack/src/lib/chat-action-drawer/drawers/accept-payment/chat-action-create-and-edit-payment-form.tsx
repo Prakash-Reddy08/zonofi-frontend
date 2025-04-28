@@ -40,8 +40,6 @@ const MediaPreview = ({
           flexDirection: 'column',
           position: 'relative',
           borderRadius: 5,
-          marginTop: 10,
-          marginRight: 10,
         }}
         className="payment-media-preview"
       >

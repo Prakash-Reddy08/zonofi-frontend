@@ -1,4 +1,4 @@
-import { User } from "../auth";
+import { User } from '../auth';
 
 export interface Workspace {
   id: string;
@@ -15,6 +15,7 @@ export interface Workspace {
   isBuyer: boolean;
   isSeller: boolean;
   defaultCurrencyCode: string;
+  gstValidityEndDate?: string;
   isoLanguageCode: null;
   isoCountryCode: null;
   businessDetails: BusinessDetails;
@@ -82,7 +83,6 @@ export enum Role {
   Admin = 'admin',
   Member = 'member',
 }
-
 
 export interface WorkspaceMember {
   id: string;

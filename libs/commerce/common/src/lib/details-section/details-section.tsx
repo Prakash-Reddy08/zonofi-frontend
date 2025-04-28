@@ -9,24 +9,27 @@ export interface DetailsSectionProps {
   heading: string | JSX.Element;
   divider?: boolean;
   value?: JSX.Element | JSX.Element[];
+  style?: object;
 }
 
 export const DetailsSection: React.FC<DetailsSectionProps> = ({
   heading,
   divider,
   value,
+  style,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
   return (
-    <View>
+    <View style={[{ marginBottom: 8, padding: '16px', paddingBottom: '12px' }, style]}>
       {typeof heading === 'string' ? (
         <Text
           style={[
             styles.heading,
             {
-              fontFamily: theme.fontConfig.bold.fontFamily,
-              color: theme.text.primary,
+              fontFamily: theme.fontConfig.semiBold.fontFamily,
+              color: '#000',
+              paddingBottom: '8px'
             },
           ]}
         >
@@ -53,8 +56,8 @@ export const DetailsSection: React.FC<DetailsSectionProps> = ({
 
 const styles = EStyleSheet.create({
   heading: {
-    fontSize: 16,
-    paddingLeft: 10,
+    fontSize: 14,
+    paddingLeft: 0,
   },
 });
 

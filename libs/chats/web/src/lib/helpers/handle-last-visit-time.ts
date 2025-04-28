@@ -1,30 +1,39 @@
-import { updateLastVisitTimetoken } from '@zonofi/chats-common';
-import { getCurrentChannelId, useAppSelector } from '@zonofi/seller-rtk-store';
-import { usePubNub } from 'pubnub-react';
-import { useCallback, useEffect, useMemo, useRef } from 'react';
+import { useUpdateLastVisitedTime } from '@zonofi/chats-common';
+import {
+  ChannelTypeEnum,
+  getCurrentChannel,
+  useAppSelector,
+} from '@zonofi/seller-rtk-store';
+import { useCallback, useEffect, useRef } from 'react';
 import { useLocation } from 'react-router-dom';
 
 export const useHandleLastVisitTime = () => {
-  const pubnub = usePubNub();
   const location = useLocation();
   const previousPath = useRef(location.pathname);
-  const currentChannel = useAppSelector(getCurrentChannelId);
+  const currentChannel = useAppSelector(getCurrentChannel);
   const previousChannel = useRef(currentChannel);
-
-  const isPathChanged = useMemo(
-    () => previousPath.current !== location.pathname,
-    [location.pathname]
-  );
+  const { updateLastVisit } = useUpdateLastVisitedTime();
 
   const updateLastVisitForChannels = useCallback(() => {
-    if (isPathChanged && previousChannel.current !== currentChannel) {
-      updateLastVisitTimetoken(pubnub, previousChannel.current);
-      updateLastVisitTimetoken(pubnub, currentChannel);
+    if (
+      previousPath.current !== location.pathname &&
+      previousChannel.current?.id !== currentChannel?.id
+    ) {
+      updateLastVisit({
+        channelId: previousChannel.current?.id || '',
+        isCustomerThread:
+          previousChannel.current?.type === ChannelTypeEnum.CUSTOMERTHREAD,
+      });
+      updateLastVisit({
+        channelId: currentChannel?.id || '',
+        isCustomerThread:
+          currentChannel?.type === ChannelTypeEnum.CUSTOMERTHREAD,
+      });
     }
 
     previousPath.current = location.pathname;
     previousChannel.current = currentChannel;
-  }, [currentChannel, isPathChanged, location.pathname, pubnub]);
+  }, [currentChannel, location.pathname, updateLastVisit]);
 
   useEffect(() => {
     updateLastVisitForChannels();
@@ -33,12 +42,16 @@ export const useHandleLastVisitTime = () => {
   useEffect(() => {
     const handleSessionEnd = async (event: Event) => {
       event.preventDefault();
-      updateLastVisitTimetoken(pubnub, currentChannel);
+      updateLastVisit({
+        channelId: currentChannel?.id || '',
+        isCustomerThread:
+          currentChannel?.type === ChannelTypeEnum.CUSTOMERTHREAD,
+      });
     };
     window.addEventListener('pagehide', handleSessionEnd);
 
     return () => {
       window.removeEventListener('pagehide', handleSessionEnd);
     };
-  }, [currentChannel, pubnub]);
+  }, [currentChannel, updateLastVisit]);
 };

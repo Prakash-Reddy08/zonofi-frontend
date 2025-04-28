@@ -25,11 +25,10 @@ import {
   actionToastContent,
   updateActionToastData,
   MultiToastType,
-  getAllChannelsAndThreads,
   getCurrentChannelId,
   store,
-  ChannelType,
   ChannelTypeEnum,
+  getChannelById,
 } from '@zonofi/seller-rtk-store';
 import InputLabel from '@mui/material/InputLabel';
 import MenuItem from '@mui/material/MenuItem';
@@ -57,9 +56,7 @@ export const ChatActionsLedgersDrawer: React.FC<
   const workspaceId = useAppSelector(getWorkspaceId);
   const actionDrawer = useAppSelector(getChatActionDrawer);
   const channelId = useAppSelector(getCurrentChannelId);
-  const currentChannelRes = getAllChannelsAndThreads(store.getState())[
-    channelId
-  ];
+  const currentChannelRes = getChannelById(channelId)(store.getState());
   const { type } = currentChannelRes || {};
   const isIssue = type === ChannelTypeEnum.ISSUETHREAD;
 
@@ -318,13 +315,19 @@ export const ChatActionsLedgersDrawer: React.FC<
                       endDate: moment(dateSelectionRange.endDate).format(
                         'DD-MM-YYYY'
                       ),
+                      totalCredit: summaryData?.creditAmount,
+                      totalDebit: summaryData?.debitAmount,
+                      outStandingBalance: summaryData?.outStandingBalance,
                       inviteId: currentChannel?.customerId,
                     },
                   })
                 );
                 !postBotMessageAPIResponse?.isLoading &&
                   postBotMessage({
-                    body: { formData, sellerWorkspaceId: workspaceId },
+                    body: {
+                      formData,
+                      sellerWorkspaceId: workspaceId,
+                    },
                   });
               } else {
                 setToastMsg({

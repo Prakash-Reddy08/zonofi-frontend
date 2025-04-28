@@ -18,11 +18,27 @@ export const CustomerFirmDetailComponent: React.FC = () => {
     });
   };
 
+  const onCFAsPress = () => {
+    //@ts-ignore
+    navigation.navigate(ZONOAPPROUTES.CUSTOMER_STACK, {
+      screen: ZONOAPPROUTES.CUSTOMER_FIRM_DETAILS_SCREEN,
+      params: {
+        initialPage: 2,
+      },
+    });
+  };
+
   const CustomerFirmAction = [
     {
       leftIcon: <SVGS.FirmName />,
       descText: Strings.FIRM_DETAILS,
       onPress: onFirmDetaiPress,
+      showRightIcon: true,
+    },
+    {
+      leftIcon: <SVGS.CFAsBlack />,
+      descText: Strings.CFAs,
+      onPress: onCFAsPress,
       showRightIcon: true,
     },
   ];

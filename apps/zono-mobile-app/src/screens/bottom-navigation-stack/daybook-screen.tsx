@@ -1,14 +1,10 @@
-import { BottomSheetModal } from '@gorhom/bottom-sheet';
+import React, { useCallback, useMemo, useRef, useState } from 'react';
 import { useFocusEffect } from '@react-navigation/native';
 import {
-  ListFilterKeys,
   MobileSiftScreen,
   TrackEventType,
   dispatch,
-  getMobileAppliedFilterByScreen,
-  getSelectedPrincipalAccount,
   getTabsCurrentIndex,
-  getWorkspaceId,
   updateSearchKey,
   updateSelectedPrincipal,
   useAppSelector,
@@ -17,7 +13,6 @@ import {
 import {
   BottomNavigationStackNavProps,
   CheckInsList,
-  DateRangeInString,
   DaybookModalGroup,
   DaybookRoutes,
   DaybookScreenModalRef,
@@ -31,25 +26,18 @@ import {
   Route,
   SVGS,
   SceneMap,
+  ScreenWrapper,
   Strings,
   TabView,
   ZONOAPPROUTES,
   colors,
-  getSelectedFilterIds,
-  globalStyles,
-  useDownloadFile,
   useGetHeaderText,
 } from '@zonofi/zono-app';
-import moment from 'moment';
-import React, { useCallback, useMemo, useRef, useState } from 'react';
-import { ActivityIndicator, View } from 'react-native';
-import ReactNativeBlobUtil from 'react-native-blob-util';
 import Icon from 'react-native-easy-icon';
 
 const SLIDER_MARGIN = 25;
 const SLIDER_HEIGHT = 36;
 const SAFE_MARGINS = SLIDER_MARGIN * 2;
-const DOWNLOAD_FORMAT = 'pdf';
 const SALES_ROUTES: DaybookRoutes[] = ['orders', 'checkins'];
 const NON_SALES_ROUTES: DaybookRoutes[] = [
   'orders',
@@ -91,26 +79,10 @@ export const DayBookScreen: React.FC<
   BottomNavigationStackNavProps<'DayBookScreen'>
 > = ({ navigation, route }) => {
   const ref = useRef<DaybookScreenModalRef>(null);
-  const [dateRange, setDateRange] = useState<DateRangeInString>({
-    startDate: moment().subtract(30, 'days').toString(),
-    endDate: moment().endOf('day').add(1, 'days').toString(),
-  });
-  const [openDateRange, setOpenDateRange] = useState(false);
   const [datesChanged, setDatesChanged] = useState(false);
   const [moreOptionsOpen, setMoreOptionsOpen] = useState(false);
-  const searchModalRef = useRef<BottomSheetModal>(null);
 
   const { subHeaderText } = useGetHeaderText();
-  const downloadDirPath = ReactNativeBlobUtil.fs.dirs.DownloadDir;
-  const { downloadFile, isLoading } = useDownloadFile({
-    downloadFormat: DOWNLOAD_FORMAT,
-    saveFilePath: downloadDirPath,
-    onClose: () => {},
-    onSuccess: () => setMoreOptionsOpen(false),
-  });
-
-  const workspaceId = useAppSelector(getWorkspaceId);
-  const selectedPrincipal = useAppSelector(getSelectedPrincipalAccount);
   const loggedInUserType = useGetLoggedInUserType();
   const isSales = loggedInUserType === InviteUserType.SALES_LOWER;
 
@@ -130,81 +102,47 @@ export const DayBookScreen: React.FC<
     [daybookRoute]
   );
 
-  const appliedFilters = useAppSelector(
-    getMobileAppliedFilterByScreen(currentFilterScreen as MobileSiftScreen)
-  );
-  const orderCfaIds = getSelectedFilterIds(appliedFilters, ListFilterKeys.Cfa);
-  const orderStatus = getSelectedFilterIds(
-    appliedFilters,
-    ListFilterKeys.OrderStatus
-  );
-
-  const downloadOrderSummary = useCallback(() => {
-    const fileName = `order-summary-${moment().toISOString()}`;
-    downloadFile({
-      filename: fileName,
-      method: 'POST',
-      url: 'hub/reports/api/v2/order-details-report/download',
-      body: {
-        sellerWorkspaceId:
-          loggedInUserType === 'distributor'
-            ? selectedPrincipal.principalWorkspaceId
-            : workspaceId,
-        startDate: `${moment(dateRange?.startDate).format(
-          'YYYY-MM-DD'
-        )}T00:00:00.000Z`,
-        endDate: moment(dateRange.endDate).format().toString(),
-        cfaIds: orderCfaIds,
-        status: orderStatus,
-      },
-      isShare: true,
-      shareTitle: Strings.SHARE_ORDER_SUMMARY,
-    });
-  }, [dateRange, orderCfaIds, orderStatus]);
+  const onDownloadActivityPress = () => {
+    setMoreOptionsOpen(false);
+    ref.current?.onActivityDownload();
+  };
 
   const moreOptionActionItems: MoreOptionToolTipItem[] = React.useMemo(
     () => [
       {
-        text: Strings.SHARE_ORDER_SUMMARY,
-        extraText: `Date: ${moment(dateRange.startDate).format(
-          'Do MMM'
-        )} - ${moment(dateRange.endDate).format('Do MMM')}`,
-        extraTextStyle: [globalStyles.mL38],
-        onPress: downloadOrderSummary,
-        icon: isLoading ? (
-          <ActivityIndicator color={colors['lightTheme'].primaryTextBlack} />
-        ) : (
+        text: Strings.ACTIVITY_DOWNLOAD,
+        onPress: onDownloadActivityPress,
+        icon: (
           <Icon
-            type="entypo"
-            name={'share'}
-            size={22}
+            type="feather"
+            name={'download'}
+            size={18}
             color={colors['lightTheme'].primaryTextBlack}
           />
         ),
+        viewStyle: { marginTop: 6, marginBottom: 2 },
       },
-      {
-        text: Strings.ASSIGN_TAGS,
-        icon: <SVGS.TagBlack />,
-        onPress: () => {
-          setMoreOptionsOpen(false);
-          // @ts-ignore
-          navigation.navigate(ZONOAPPROUTES.ORDER_STACK, {
-            screen: ZONOAPPROUTES.ORDER_TAG_ASSIGN_SCREEN,
-            params: { dateRange },
-          });
-        },
-      },
+      ...(daybookRoute === 'orders'
+        ? [
+            {
+              text: Strings.ASSIGN_TAGS,
+              icon: <SVGS.TagBlack />,
+              onPress: () => {
+                setMoreOptionsOpen(false);
+                // @ts-ignore
+                navigation.navigate(ZONOAPPROUTES.ORDER_STACK, {
+                  screen: ZONOAPPROUTES.ORDER_TAG_ASSIGN_SCREEN,
+                });
+              },
+            },
+          ]
+        : []),
     ],
-    [dateRange, downloadOrderSummary, isLoading, navigation]
+    [navigation, daybookRoute]
   );
 
   const handlePresentModalPress = useCallback(() => {
     if (currentFilterScreen) ref.current?.onShowFilterModal();
-  }, [currentFilterScreen]);
-
-  const handlePresentSearchModalPress = useCallback(() => {
-    if (currentFilterScreen) ref.current?.onShowSearchModal();
-    else searchModalRef.current?.present();
   }, [currentFilterScreen]);
 
   const handleAppliedFilterPress = useCallback(
@@ -213,23 +151,6 @@ export const DayBookScreen: React.FC<
     },
     [currentFilterScreen]
   );
-
-  const onDismiss = useCallback(() => {
-    setOpenDateRange(false);
-  }, [setOpenDateRange]);
-
-  const onConfirm = useCallback(
-    ({ startDate, endDate }) => {
-      setOpenDateRange(false);
-      setDatesChanged(true);
-      setDateRange({ startDate: startDate, endDate: endDate });
-    },
-    [setOpenDateRange, setDateRange]
-  );
-
-  const onCalendarClick = useCallback(() => {
-    setOpenDateRange(true);
-  }, []);
 
   useFocusEffect(
     useCallback(() => {
@@ -252,37 +173,30 @@ export const DayBookScreen: React.FC<
     (props: { absoluteHeaderHeight: number }) => (
       <OrdersView
         paddingTop={props?.absoluteHeaderHeight}
-        dateRange={dateRange}
         setDatesChanged={setDatesChanged}
         datesChanged={datesChanged}
       />
     ),
-    [dateRange, datesChanged]
+    [datesChanged]
   );
 
   const InvoicesRoute = React.useCallback(
     (props: { absoluteHeaderHeight: number }) => (
       <InvoiceView
         paddingTop={props?.absoluteHeaderHeight}
-        dateRange={dateRange}
         screen={'Daybook'}
       />
     ),
-    [dateRange]
+    []
   );
 
   const PaymentsRoute = React.useCallback(() => <PaymentView />, []);
 
   const CheckInsRoute = React.useCallback(
     (props: { absoluteHeaderHeight: number }) => {
-      return (
-        <CheckInsList
-          paddingTop={props?.absoluteHeaderHeight}
-          dateRange={dateRange}
-        />
-      );
+      return <CheckInsList paddingTop={props?.absoluteHeaderHeight} />;
     },
-    [dateRange]
+    []
   );
 
   const routeKeys = useMemo(() => ['first', 'second', 'third', 'fourth'], []);
@@ -324,7 +238,7 @@ export const DayBookScreen: React.FC<
   }, []);
 
   return (
-    <View style={{ flex: 1 }}>
+    <ScreenWrapper>
       <TabView
         currScreenName={ZONOAPPROUTES.DAYBOOK_SCREEN}
         SceneList={scenelist}
@@ -347,11 +261,8 @@ export const DayBookScreen: React.FC<
           internalItemPaddingHorizontal: 20,
           showHeader: true,
           handlePresentModalPress,
-          // handlePresentSearchModalPress,
-          onCalendarClick,
           onMenuOptionClick,
           handleAppliedFilterPress,
-          dateRange,
         }}
         headerProps={{
           headerText: Strings.DAYBOOK,
@@ -359,7 +270,7 @@ export const DayBookScreen: React.FC<
           showSearch: daybookRoute !== 'checkins',
           showMenuDrawer: true,
           subHeaderText: subHeaderText,
-          showMenuOption: daybookRoute === 'orders',
+          showMenuOption: true,
           filterScreen: currentFilterScreen,
         }}
         viewBackgroundColor={colors['lightTheme'].background}
@@ -370,7 +281,6 @@ export const DayBookScreen: React.FC<
         ref={ref}
         daybookRoute={daybookRoute}
         filterScreen={currentFilterScreen}
-        dateRange={dateRange}
       />
       <MoreOptionTootlip
         top={50}
@@ -380,6 +290,6 @@ export const DayBookScreen: React.FC<
         }}
         tooltipItems={moreOptionActionItems}
       />
-    </View>
+    </ScreenWrapper>
   );
 };

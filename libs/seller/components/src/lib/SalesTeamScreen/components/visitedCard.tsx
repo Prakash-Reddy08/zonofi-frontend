@@ -5,11 +5,12 @@ import { getFormattedAmount, VisitLocationStatus } from '@zonofi/common';
 import { DualButton, GetString, MultiSelect } from '@zonofi/zo-components';
 import { VisitResponse } from '@zonofi/seller-rtk-store';
 import { isEmpty } from 'lodash';
-import { CustomerDetailsDrawer } from '@zonofi/commerce-customers-stack';
+import { CustomerDetailsDrawer } from '@zonofi/seller-design-system';
 import { UseActivityTabState, UseGoogleMapState } from '../hooks/modal';
 import moment from 'moment';
 import { SVGS } from '../../Assets';
 import { useGoogleAddress } from '../hooks/useGoogleAddress';
+import _ from 'lodash';
 interface VisitedCarsProps {
   visits: VisitResponse;
   activityData: UseActivityTabState;
@@ -116,7 +117,11 @@ const VisitedCard = (props: VisitedCarsProps) => {
         // }}
       >
         <div className="visited-card-user-avatar">
-          <Avatar size={32} cfa={true} title={visits?.customerDetails?.name || 'NA'} />
+          <Avatar
+            size={32}
+            cfa={true}
+            title={visits?.customerDetails?.name || 'NA'}
+          />
           <div className="visited-card-user-info">
             <GetString
               text={visits?.customerDetails?.name}
@@ -150,14 +155,14 @@ const VisitedCard = (props: VisitedCarsProps) => {
               text={`Address: ${
                 !isEmpty(visits?.customerDetails?.physicalAddress?.address1)
                   ? visits?.customerDetails?.physicalAddress?.address1
-                  : '-'
+                  : 'NA'
               }`}
             />
             <GetString
-              text={`Lat & Lon: ${
+              text={`Lat & Long: ${
                 !isEmpty(visits?.customerDetails?.location)
                   ? `${visits?.customerDetails?.location}`
-                  : '-'
+                  : 'NA'
               }`}
               fontSize="12px"
               fontColor="#758195"
@@ -186,14 +191,14 @@ const VisitedCard = (props: VisitedCarsProps) => {
                     style={{
                       ...theme.fontConfig.semiBold,
                       fontSize: '12px',
-                      color: '#32A7E8',
-                      textDecoration: 'underline',
-                      cursor: 'pointer',
+                      // color: '#32A7E8',
+                      // textDecoration: 'underline',
+                      // cursor: 'pointer',
                     }}
                   >
                     {order.refOrderNumber}
                   </span>{' '}
-                  <img alt="navigation" src={SHARED_SVGS.Navigation} />{' '}
+                  {/* <img alt="navigation" src={SHARED_SVGS.Navigation} />{' '} */}
                   <span
                     style={{
                       ...theme.fontConfig.regular,
@@ -248,11 +253,11 @@ const VisitedCard = (props: VisitedCarsProps) => {
                     <GetString
                       text={payment.paymentRefCode}
                       fontSize="12px"
-                      fontColor="#32A7E8"
-                      showTextUnderLine={true}
-                      style={{ cursor: 'pointer' }}
+                      // fontColor="#32A7E8"
+                      // showTextUnderLine={true}
+                      // style={{ cursor: 'pointer' }}
                     />
-                    <img alt="navigation" src={SHARED_SVGS.Navigation} />
+                    {/* <img alt="navigation" src={SHARED_SVGS.Navigation} /> */}
                   </span>
                 </span>
               </div>
@@ -287,7 +292,7 @@ const VisitedCard = (props: VisitedCarsProps) => {
               fontColor="#44546F"
             />
             <GetString
-              text={` Lat & Lon: ${visits?.lat}, ${visits?.lng}`}
+              text={` Lat & Long: ${visits?.lat}, ${visits?.lng}`}
               fontSize="12px"
               fontColor="#44546F"
             />
@@ -420,7 +425,7 @@ const VisitedCard = (props: VisitedCarsProps) => {
                   secondary={{
                     text: 'Cancel',
                     width: '130px',
-                    fontColor:'#44546F',
+                    fontColor: '#44546F',
                     onClick: () => {
                       setModifyLocation('');
                       setUpdatedLatLng({
@@ -435,6 +440,37 @@ const VisitedCard = (props: VisitedCarsProps) => {
             )}
           </div>
           {/* here */}
+
+          {!_.isNull(visits?.checkoutTime) && (
+            <div className="visited-card-loaction">
+              <img
+                alt="location"
+                src={SHARED_SVGS.LocationCheckIn}
+                height={'24px'}
+                width={'24px'}
+              />
+              <div className="visited-card-location-detail">
+                <GetString
+                  text={`${moment(visits?.checkoutTime).format(
+                    'h:mm A'
+                  )} Check Out`}
+                  fontSize="12px"
+                  fontColor="#151515"
+                  fontStyle="semibold"
+                />
+                {/* <GetString
+                  text={`Address: ${isEmpty(location) ? '-' : location}`}
+                  fontSize="12px"
+                  fontColor="#44546F"
+                />
+                <GetString
+                  text={` Lat & Lon: ${visits?.lat}, ${visits?.lng}`}
+                  fontSize="12px"
+                  fontColor="#44546F"
+                /> */}
+              </div>
+            </div>
+          )}
         </div>
       </div>
       <CustomerDetailsDrawer

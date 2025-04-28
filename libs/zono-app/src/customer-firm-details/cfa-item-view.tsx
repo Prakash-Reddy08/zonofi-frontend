@@ -11,7 +11,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { MODAL_TYPES } from '../types';
 import { colors, globalStyles } from '../styles';
-import { Text } from '../common';
+import { Avatar, Text } from '../common';
 import { SVGS } from '../assets';
 import { Strings } from '../locales';
 
@@ -84,7 +84,11 @@ export const CfaItemView: React.FC<CfaItemViewProps> = ({
               { backgroundColor: bgColor },
             ]}
           >
-            <SVGS.CFASLocation />
+            {type === MODAL_TYPES.CFA_DIVISION ? (
+              <SVGS.CFASLocation />
+            ) : (
+              <Avatar size={40} title={item?.name} />
+            )}
           </View>
 
           <View style={[globalStyles.mL12]}>

@@ -2,13 +2,13 @@ import { MessageEnvelope, MessageType } from '@zonofi/common';
 import {
   ThreadMemberRole,
   CreateIssueThread,
-  getAllChannelsAndThreads,
   getUserData,
   getWorkspaceId,
   IssueRole,
   store,
   useAppSelector,
   useCreateIssueThreadMutation,
+  getChannelById,
 } from '@zonofi/seller-rtk-store';
 import { updateMessageOnAction } from '../functions';
 import { useEffect } from 'react';
@@ -25,7 +25,7 @@ export const useCreateIssueThread = (
   const [createIssue, response] = useCreateIssueThreadMutation();
   const { channel = '', message } = envelope || {};
   const { text, type, _id: msgId } = message || {};
-  const currentChannel = useAppSelector(getAllChannelsAndThreads)?.[channel];
+  const currentChannel = useAppSelector(getChannelById(channel));
   const workspaceId = getWorkspaceId(store.getState());
   const { sellerWorkspaceId, customerId = '' } = currentChannel || {};
   const { inviteId = '' } = getUserData(store.getState());

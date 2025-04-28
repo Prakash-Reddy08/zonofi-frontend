@@ -2,25 +2,53 @@ import React from 'react';
 import './companies.scss';
 import { ZO_SVGS } from '../../assets/svg';
 import { useCompanies } from './useCompanies';
+import { WarningModal } from '@zonofi/sync-components';
+import { useSyncData } from './sync-data-tally';
 
 export const Companies: React.FC = () => {
   const {
     loading,
     isOnline,
-    SyncData,
-    Syncing,
-    SyncOrder,
     fetchCompaniesData,
     Refreshing,
     companiesList,
+    companyInfo,
   } = useCompanies();
+
+  const {
+    SyncData,
+    SyncOrder,
+    Syncing,
+    showSyncConfirmation,
+    setShowSyncConfirmation,
+    confirmCompany,
+    checkCompanyGUID,
+    checkCompanyName,
+    orderLoading,
+  } = useSyncData();
 
   return (
     <div className="companies">
-      {loading && (
+      {showSyncConfirmation.open && (
+        <WarningModal
+          message={
+            'This is a different company. Would you like to proceed with the sync?'
+          }
+          onConfirm={() => confirmCompany(checkCompanyGUID, checkCompanyName)}
+          onCancel={() =>
+            setShowSyncConfirmation({ open: false, type: 'order' })
+          }
+        />
+      )}
+
+      {(loading || orderLoading) && (
         <div className="sync-overlay">
           <div className="sync-spinner"></div>
-          <p className="sync-message">Fetching Tally companies...</p>
+          <p className="sync-message">
+            {orderLoading
+              ? 'Exporting the orders...'
+              : 'Fetching Tally companies...'}
+          </p>
         </div>
       )}
 
@@ -58,26 +86,30 @@ export const Companies: React.FC = () => {
             <ul>
               <li className="syncnow">
                 <button
-                  onClick={SyncData}
+                  onClick={() => SyncData(true)}
                   disabled={Syncing}
                   title={
                     Syncing
                       ? 'Syncing in progress, please wait...'
-                      : 'Click to sync data from connected company'
+                      : 'Click to import Ledgers,StockItems,PriceLists,Vouchers'
                   }
                 >
-                  {Syncing ? 'Syncing...' : 'Sync Now'}
+                  {Syncing ? 'Syncing...' : 'Import Data'}
                 </button>
               </li>
-              {/* <li className="syncnow">
+              <li className="syncOrders">
                 <button
-                  onClick={SyncOrder}
-                  disabled={Syncing}
+                  onClick={() => SyncOrder(true)}
+                  disabled={orderLoading}
+                  title={
+                    orderLoading
+                      ? 'Exporting in progress, please wait...'
+                      : 'Click to Export Sales Orders'
+                  }
                 >
-
-                  {Syncing ? 'Syncing in progress...' : 'Sync Order'}
+                  {orderLoading ? 'Exporting...' : 'Export Orders'}
                 </button>
-              </li> */}
+              </li>
 
               <span className="Refreshpipeline">|</span>
               <li className="refresh">
@@ -95,7 +127,7 @@ export const Companies: React.FC = () => {
 
       <div className="head_left">
         <p>
-          The following accounts are fetched from Tally. You can sync them to
+          The following companies are fetched from Tally. You can sync them to
           keep updated.
         </p>
       </div>
@@ -104,46 +136,65 @@ export const Companies: React.FC = () => {
       <div className="companies_list">
         <ul>
           {companiesList.length > 0 ? (
-            companiesList.map((company) => {
-              const isActive = company.status === 'Connected';
+            companiesList
+              .slice()
+              .sort((a, b) => {
+                if (a.status === 'Connected' && b.status !== 'Connected')
+                  return -1;
+                if (a.status !== 'Connected' && b.status === 'Connected')
+                  return 1;
+                return 0;
+              })
+              .map((company) => {
+                const isActive = company.status === 'Connected';
 
-              return (
-                <li
-                  key={company.id}
-                  className={`company-item ${
-                    company.status === 'Connected'
-                      ? 'connected'
-                      : 'disconnected'
-                  }`}
-                >
-                  <div className="item_left_sec">
-                    <div className="name">
-                      <span>{company.id}</span>
+                return (
+                  <li
+                    key={company.id}
+                    className={`company-item ${
+                      company.status === 'Connected'
+                        ? 'connected'
+                        : 'disconnected'
+                    }`}
+                  >
+                    <div className="item_left_sec">
+                      <div className="name">
+                        <span>{company.name?.charAt(0).toUpperCase()}</span>
+                      </div>
+                      <div className="title">
+                        <h2>{company.name}</h2>
+
+                        <h3 className="infoCompany">
+                          {companyInfo && isActive && (
+                            <>
+                              <img src={ZO_SVGS.warning} alt="Company Info" />
+                              Heads up! This is a different company from the one
+                              you last synced.
+                            </>
+                          )}
+                        </h3>
+                      </div>
                     </div>
-                    <div className="title">
-                      <h2>{company.name}</h2>
+
+                    {isActive && Syncing && (
+                      <span className="sync-status">
+                        {company.name} Syncing...
+                      </span>
+                    )}
+
+                    <div className="status_sec">
+                      <span className="statusicon">.</span>
+                      {company.status}
                     </div>
-                  </div>
-
-                  {isActive && Syncing && (
-                    <span className="sync-status">
-                      {company.name} Syncing...
-                    </span>
-                  )}
-
-                  <div className="status_sec">
-                    <span className="statusicon">.</span>
-                    {company.status}
-                  </div>
-                </li>
-              );
-            })
+                  </li>
+                );
+              })
           ) : (
             <table>
               <tr>
                 <td className="nocompany_found" colSpan={5}>
                   <span className="icon">
-                    <img src={ZO_SVGS.CompanyDark} alt="No Company" />
+                    <img src={ZO_SVGS.noCompaniesFound} alt="No Company" />
                   </span>
                   No Companies Found
                 </td>

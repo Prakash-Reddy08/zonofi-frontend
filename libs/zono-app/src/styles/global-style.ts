@@ -286,6 +286,9 @@ export const globalStyles = StyleSheet.create({
   mB30: {
     marginBottom: 30,
   },
+  mB36: {
+    marginBottom: 36,
+  },
   mB40: {
     marginBottom: 40,
   },
@@ -619,8 +622,14 @@ export const globalStyles = StyleSheet.create({
   paddingHo25: {
     paddingHorizontal: 25,
   },
+  pH48: {
+    paddingHorizontal: 48,
+  },
   pT7: {
     paddingTop: 7,
+  },
+  pT32: {
+    paddingTop: 32,
   },
   pV0: {
     paddingVertical: 0,
@@ -735,6 +744,9 @@ export const globalStyles = StyleSheet.create({
   },
   pV15: {
     paddingVertical: 15,
+  },
+  pV19: {
+    paddingVertical: 19,
   },
   pV30: {
     paddingVertical: 30,
@@ -1161,6 +1173,10 @@ export const globalStyles = StyleSheet.create({
     fontSize: 16,
     ...fonts.ttHovesRegular,
   },
+  ttHovesRegular17: {
+    fontSize: 17,
+    ...fonts.ttHovesRegular,
+  },
   ttHovesRegular18: {
     fontSize: 18,
     ...fonts.ttHovesRegular,
@@ -1323,6 +1339,9 @@ export const globalStyles = StyleSheet.create({
   posTop50: {
     top: 50,
   },
+  posTop60: {
+    top: 60,
+  },
   posLeft0: {
     left: 0,
   },
@@ -1410,6 +1429,9 @@ export const globalStyles = StyleSheet.create({
   width90: {
     width: '90%',
   },
+  width92per: {
+    width: '92%',
+  },
   height100: {
     height: '100%',
   },
@@ -1468,6 +1490,28 @@ export const globalStyles = StyleSheet.create({
     width: 36,
     height: 36,
   },
+  WH44: {
+    width: 44,
+    height: 44,
+  },
+  WH50: {
+    width: 50,
+    height: 50,
+  },
+  WH55: {
+    width: 55,
+    height: 55,
+  },
+  WH56: {
+    width: 56,
+    height: 56,
+  },
+  width55: {
+    width: 55,
+  },
+  height53: {
+    height: 53,
+  },
   height25: {
     height: 25,
   },
@@ -1488,6 +1532,12 @@ export const globalStyles = StyleSheet.create({
   },
   height50: {
     height: 50,
+  },
+  height55: {
+    height: 55,
+  },
+  height72: {
+    height: 72,
   },
   height47: {
     height: 47,
@@ -1708,4 +1758,7 @@ export const globalStyles = StyleSheet.create({
     marginLeft: 1.5,
     marginTop: 1,
   },
+  mtactualWidthHalf: {
+    marginTop: ACTUAL_WIDTH * 0.5
+  }
 });

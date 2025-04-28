@@ -4,6 +4,7 @@ import { TripWarningModalWrapper } from './trip-warning-modal-wrapper';
 import { useNavigation } from '@react-navigation/native';
 import { ZONOAPPROUTES } from '../../constants';
 import { Strings } from '../../locales';
+import { closeChatActionDrawer, dispatch } from '@zonofi/seller-rtk-store';
 
 interface CheckinRestrictedModalProps {
   variant: 'missing-clock-in' | 'missing-stock';
@@ -26,21 +27,25 @@ export const CheckinRestrictedModal = forwardRef(
           heading: Strings.MISSING_CLOCK_IN,
           prompt: Strings.CANNOT_CHECK_IN_WITHOUT_CLOCKING_IN,
           buttonText: Strings.GO_TO_HOME,
-          onPress: () =>
+          onPress: () => {
+            dispatch(closeChatActionDrawer());
             // @ts-ignore
             navigation.navigate(ZONOAPPROUTES.BOTTOM_NAVIGATION_STACK, {
               screen: ZONOAPPROUTES.HOME_SCREEN,
-            }),
+            });
+          },
         },
         'missing-stock': {
           heading: Strings.MISSING_TRIP_STOCK,
           prompt: Strings.CANNOT_CHECK_IN_WITHOUT_TRIP_STOCK,
           buttonText: Strings.GO_TO_FILL_STOCK,
-          onPress: () =>
+          onPress: () => {
+            dispatch(closeChatActionDrawer());
             // @ts-ignore
             navigation.navigate(ZONOAPPROUTES.SALES_STACK, {
               screen: ZONOAPPROUTES.PRODUCT_STOCK_SCREEN,
-            }),
+            });
+          },
         },
       }),
       [navigation]
@@ -65,6 +70,7 @@ export const CheckinRestrictedModal = forwardRef(
           navigation.canGoBack() && navigation.goBack();
           ref?.current?.dismiss();
         }}
+        enablePanDownToClose={false}
       />
     );
   }

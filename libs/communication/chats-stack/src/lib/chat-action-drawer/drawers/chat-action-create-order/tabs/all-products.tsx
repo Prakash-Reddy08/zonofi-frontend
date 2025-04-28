@@ -1,4 +1,7 @@
-import { CustomHeader } from '@zonofi/seller-design-system';
+import {
+  AppliedSmartFilterView,
+  CustomHeader,
+} from '@zonofi/seller-design-system';
 import React from 'react';
 import { useAllProducts } from '../hooks/use-all-products';
 import { getFormattedAmount } from '@zonofi/common';
@@ -52,13 +55,8 @@ export const ChatActionCreateOrderAllProducts: React.FC<
           filter={{
             stringInputItemOptions: [StringInputItemOptions.skuCode],
             listInputItemOptions: [
-              ListInputItemOptions.activeStatus,
               ListInputItemOptions.divisions,
-              // ListInputItemOptions.collections,
-              ListInputItemOptions.activeStatus,
-              ListInputItemOptions.cfaInventory,
-              ListInputItemOptions.stockLevel,
-              ListInputItemOptions.cfa,
+              ListInputItemOptions.categories,
             ],
           }}
           search={{
@@ -74,7 +72,7 @@ export const ChatActionCreateOrderAllProducts: React.FC<
             setPageNo: setPageNo,
             pageNo: pageNo,
             lastPage: Math.ceil(
-              fetchProductsResponse?.data?.total || 0 / pageSize
+              (fetchProductsResponse?.data?.total || 0) / pageSize
             ),
             pageSize: pageSize,
             setPageSize: (pageSize) => {
@@ -84,7 +82,7 @@ export const ChatActionCreateOrderAllProducts: React.FC<
           }}
         />
       </div>
-
+      <AppliedSmartFilterView />
       {fetchProductsResponse?.isLoading ? (
         <div className="create-order-loading">
           <TableSkeleton columnCount={3} />
@@ -168,10 +166,11 @@ export const ChatActionCreateOrderAllProducts: React.FC<
                                       alt="discount"
                                     />
                                     <span className="product-promotion-item-text primary-font-regular">
-                                      {item?.promotionType ===
+                                      {item?.name}
+                                      {/* {item?.promotionType ===
                                       SchemeTypes.BUYXGETY
                                         ? `Buy ${item?.minQtyASC}, get ${item?.freeQtyASC} free`
-                                        : `Buy ${item?.minQtyASC}, get ${item?.discount}% Discount`}
+                                        : `Buy ${item?.minQtyASC}, get ${item?.discount}% Discount`} */}
                                     </span>
                                   </div>
                                 ))}

@@ -14,13 +14,14 @@ import {
   InvoiceView,
   QuickLinksStackNavProps,
   ScreenHeaderModalGroupRefObject,
+  ScreenWrapper,
   SearchFilterHeader,
   Strings,
   Text,
   TopHeader,
 } from '@zonofi/zono-app';
 import React from 'react';
-import { SafeAreaView, View } from 'react-native';
+import { View } from 'react-native';
 
 export const InvoiceScreen: React.FC<
   QuickLinksStackNavProps<'InvoiceScreen'>
@@ -35,11 +36,8 @@ export const InvoiceScreen: React.FC<
   const workspaceName = useAppSelector(getWorkspace)?.spaceName;
 
   return (
-    <SafeAreaView
-      style={[
-        globalStyles.flex1,
-        { backgroundColor: colors['lightTheme'].background },
-      ]}
+    <ScreenWrapper
+      containerStyle={[{ backgroundColor: colors['lightTheme'].background }]}
     >
       <TopHeader
         headerText={Strings.INVOICES}
@@ -73,6 +71,6 @@ export const InvoiceScreen: React.FC<
       />
       <InvoiceView />
       <InvoiceScreenModalGroup ref={ref} />
-    </SafeAreaView>
+    </ScreenWrapper>
   );
 };

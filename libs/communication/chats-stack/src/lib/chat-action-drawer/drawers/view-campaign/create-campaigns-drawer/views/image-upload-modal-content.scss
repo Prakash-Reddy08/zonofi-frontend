@@ -25,7 +25,7 @@
     }
   }
   .image-modal-upload-container {
-    border: 1px dashed #cfd3d8;
+    border: 2px dashed rgb(50, 167, 232);
     background: #EBF6FD 0% 0% no-repeat padding-box;
     border-radius: 8px;
     padding: 5%;
@@ -50,8 +50,6 @@
     width: 100% !important;
   }
   .cropper {
-    min-height: 211px;
-    min-width: 407px;
     position: absolute;
     left: 50%;
     top: 50%;
@@ -66,7 +64,7 @@
   .campaign-zoom-container {
     position: absolute;
     top: 40%;
-    left: 88%;
+    left: 88.5%;
     z-index: 1;
     width: 48px;
     height: 24px;

@@ -5,7 +5,7 @@ import {
 } from '../helpers/tally-product-payload';
 
 interface TallyProductAPIProps {
-  PRODUCT_CUSTOMER_ALTERID: string;
+  PRODUCT_ALTERID: string;
   hostname: string;
   workspaceId: string;
   fromDate: string;
@@ -13,24 +13,24 @@ interface TallyProductAPIProps {
 }
 
 export const TallyProductAPI = async ({
-  PRODUCT_CUSTOMER_ALTERID,
+  PRODUCT_ALTERID,
   hostname,
   workspaceId,
   fromDate,
   toDate,
 }: TallyProductAPIProps) => {
-  toast.info('Initiated fetching Products from Tally');
+  // toast.info('Initiated fetching Products from Tally');
 
   let productsResponse = null;
-  if (PRODUCT_CUSTOMER_ALTERID && PRODUCT_CUSTOMER_ALTERID !== undefined) {
+  if (PRODUCT_ALTERID && PRODUCT_ALTERID !== undefined && PRODUCT_ALTERID > '0') {
     console.log(
       'Request Payload Products(Stock Items): ',
-      getTallyProductsWithAlterId(PRODUCT_CUSTOMER_ALTERID)
+      getTallyProductsWithAlterId(PRODUCT_ALTERID)
     );
     //@ts-ignore
     productsResponse = await window.electron.getStockItems({
       hostname,
-      xmlReqData: getTallyProductsWithAlterId(PRODUCT_CUSTOMER_ALTERID),
+      xmlReqData: getTallyProductsWithAlterId(PRODUCT_ALTERID),
       workspaceId,
     });
   } else {
@@ -48,7 +48,7 @@ export const TallyProductAPI = async ({
     console.log('productsResponse: ', productsResponse);
   }
 
-  toast.success('Successfully fetched Products from Tally');
+  // toast.success('Successfully fetched Products from Tally');
 
   return { productsResponse };
 };

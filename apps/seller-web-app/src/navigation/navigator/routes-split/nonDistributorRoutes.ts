@@ -9,6 +9,12 @@ import {
   UploadedBulkFileView,
   ERPDataSyncPreview,
   ERPColumnMapping,
+  UploadOrderFlow,
+  ErpOrderUploadBatchDetails,
+  ProductsUpload,
+  CustomersUpload,
+  ErpProductsUploadBatchDetails,
+  ErpCustomersUploadBatchDetails,
 } from '../../../screens';
 
 const nonDistrubutorRoutes = [
@@ -56,6 +62,36 @@ const nonDistrubutorRoutes = [
     value: ALL_ROUTES.ERP_UPLOAD_BATCH_COLUMN_MAPPING.path,
     element: ERPColumnMapping,
     permissions: ALL_ROUTES.ERP_UPLOAD_BATCH_COLUMN_MAPPING.permissions,
+  },
+  {
+    value: ALL_ROUTES.ORDER_UPLOAD.path,
+    element: UploadOrderFlow,
+    permissions: ALL_ROUTES.ORDER_UPLOAD.permissions,
+  },
+  {
+    value: ALL_ROUTES.PRODUCTS_UPLOAD.path,
+    element: ProductsUpload,
+    permissions: ALL_ROUTES.PRODUCTS_UPLOAD.permissions,
+  },
+  {
+    value: ALL_ROUTES.CUSTOMERS_UPLOAD.path,
+    element: CustomersUpload,
+    permissions: ALL_ROUTES.CUSTOMERS_UPLOAD.permissions,
+  },
+  {
+    value: ALL_ROUTES.ERP_ORDER_UPLOAD_BATCH_DETAILS.path,
+    element: ErpOrderUploadBatchDetails,
+    permissions: ALL_ROUTES.ERP_ORDER_UPLOAD_BATCH_DETAILS.permissions,
+  },
+  {
+    value: ALL_ROUTES.ERP_PRODUCT_UPLOAD_BATCH_DETAILS.path,
+    element: ErpProductsUploadBatchDetails,
+    permissions: ALL_ROUTES.ERP_PRODUCT_UPLOAD_BATCH_DETAILS.permissions,
+  },
+  {
+    value: ALL_ROUTES.ERP_CUSTOMERS_UPLOAD_BATCH_DETAILS.path,
+    element: ErpCustomersUploadBatchDetails,
+    permissions: ALL_ROUTES.ERP_CUSTOMERS_UPLOAD_BATCH_DETAILS.permissions,
   },
 ];
 

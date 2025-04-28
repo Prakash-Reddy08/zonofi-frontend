@@ -1,6 +1,7 @@
 import Animated, { SlideInRight, SlideOutLeft } from 'react-native-reanimated';
 import { colors, globalStyles } from '../styles';
-import { ActivityIndicator, TouchableOpacity, View } from 'react-native';
+import { TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, Divider } from 'react-native-paper';
 import { ACTUAL_HEIGHT } from '../constants';
 import {
   RecentSearchTypes,
@@ -15,7 +16,6 @@ import { SearchEmptyView } from './search-empty-view';
 import React, { PropsWithChildren } from 'react';
 import { FlashList } from '@shopify/flash-list/src';
 import Icon from 'react-native-easy-icon';
-import { Divider } from 'react-native-paper';
 import { Text } from './text';
 import { SearchType } from '../types';
 import { ImageSearchLoader } from './image-search-loader';

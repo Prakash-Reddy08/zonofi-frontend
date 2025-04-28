@@ -21,6 +21,7 @@ export const FilterHeader: React.FC<FilterHeaderProps> = ({
 }) => {
   const {
     filters: { sortFilter = {} },
+    loading,
   } = useAppSelector(getMobileFilterByScreen(screen));
 
   return (
@@ -41,7 +42,6 @@ export const FilterHeader: React.FC<FilterHeaderProps> = ({
           {Strings.CLOSE}
         </Text>
       </TouchableOpacity>
-
       <Text
         style={[
           globalStyles.ttHovesDemiBold18,
@@ -53,20 +53,22 @@ export const FilterHeader: React.FC<FilterHeaderProps> = ({
       >
         {isEmpty(sortFilter) ? Strings.FILTER : Strings.FILTERS_SORT}
       </Text>
-      <TouchableOpacity
-        onPress={() => {
-          dispatch(clearMobileAppliedFiltersByScreen({ screen }));
-        }}
-      >
-        <Text
-          style={[
-            globalStyles.ttHovesDemiBold14,
-            { color: colors['lightTheme'].brandiesBlue },
-          ]}
+      {!loading && (
+        <TouchableOpacity
+          onPress={() => {
+            dispatch(clearMobileAppliedFiltersByScreen({ screen }));
+          }}
         >
-          {Strings.CLEAR_ALL}
-        </Text>
-      </TouchableOpacity>
+          <Text
+            style={[
+              globalStyles.ttHovesDemiBold14,
+              { color: colors['lightTheme'].brandiesBlue },
+            ]}
+          >
+            {Strings.CLEAR_ALL}
+          </Text>
+        </TouchableOpacity>
+      )}
     </View>
   );
 };

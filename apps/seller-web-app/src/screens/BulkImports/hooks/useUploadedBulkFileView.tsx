@@ -27,6 +27,7 @@ import { getFormattedAmount } from '@zonofi/common';
 import { InvoiceStatusTags } from '@zonofi/commerce-common';
 import { HeaderFeatures } from '@zonofi/seller-design-system';
 import { ALL_ROUTES } from '@zonofi/shared';
+import { MasterEnum } from '../../ERPDataSyncPreview/model';
 
 export const useUploadedBulkFileView = () => {
   const workspaceId = useAppSelector(getWorkspaceId);
@@ -91,6 +92,8 @@ export const useUploadedBulkFileView = () => {
         return 'bulkInvoiceUpload';
       case 'PRICE_LIST':
         return 'bulkPriceListUpload';
+      case 'CART_INBOUND':
+        return 'bulkOrderUpload';
       default:
         return 'bulkCfaUpload';
     }
@@ -283,12 +286,15 @@ export const useUploadedBulkFileView = () => {
   const columnConfig = useAppSelector(getConfigByTableKey(screenColumnConfig));
   const filteredColumns = { ...columnConfig };
   delete filteredColumns.actions;
-  const selectedConfig: any = {
-    rowNo: { name: 'Row No' },
-    ...filteredColumns,
-    reason: { name: 'Reason', field: 'component' },
-    taskStatus: { name: 'Task Status' },
-  };
+  const selectedConfig: any =
+    entity === MasterEnum.CART_INBOUND
+      ? filteredColumns
+      : {
+          rowNo: { name: 'Row No' },
+          ...filteredColumns,
+          reason: { name: 'Reason', field: 'component' },
+          taskStatus: { name: 'Task Status' },
+        };
 
   const [sortBy, setSortBy] = useState('');
   const [sortDirection, setSortDirection] = useState('ASC');
@@ -597,6 +603,10 @@ export const useUploadedBulkFileView = () => {
       } else {
         cfaCodes = '-';
       }
+      console.log('cfaCodes: ', cfaCodes);
+      console.log('divisionCode: ', divisionCode);
+      console.log('item?.divisionCFACodes: ', item?.divisionCFACodes);
+      console.log('item?.cfa: ', item?.cfa);
       return {
         rowNo: fetchRecordsAPIResponse?.data?.startRecord + index,
         cfaName: {
@@ -699,12 +709,24 @@ export const useUploadedBulkFileView = () => {
         cstNumber: item?.CSTNumber,
         licenseNumber: item?.dlNumber,
         licenseExpiryDate: item?.dlExpiry,
-        division: item?.cfa?.[0]?.divisionCodes?.map((i) => i?.code)?.join(','),
+        division: item?.cfa
+          ? isString(item?.cfa)
+            ? JSON.parse(item?.cfa)?.[0]
+                ?.divisionCodes?.map((i) => i?.code)
+                ?.join(',')
+            : item?.cfa?.[0]?.divisionCodes?.map((i) => i?.code)?.join(',')
+          : '',
         grossCreditLimit: item?.grossCreditLimit,
         creditLimitPeriod: item?.creditLimitPeriod,
         cfa: isArray(cfaCodes)
           ? cfaCodes?.join(',')
-          : item?.cfa?.map((i) => i?.cfaCode)?.join(','),
+          : item?.cfa
+          ? isString(item?.cfa)
+            ? JSON.parse(item?.cfa)
+                ?.map((i) => i?.cfaCode)
+                ?.join(',')
+            : item?.cfa?.map((i) => i?.cfaCode)?.join(',')
+          : '',
         addressLine1: item?.physicalAddress?.address1,
         addressLine2: item?.physicalAddress?.address2,
         shippingAddressIsSameAsPhysicalAddress:
@@ -760,6 +782,7 @@ export const useUploadedBulkFileView = () => {
         invoiceStatus: (
           <InvoiceStatusTags invoiceStatus={item?.invoiceStatus} />
         ),
+        priceListCode: item?.priceListCode,
         reason: item?.mdmerror?.message ? (
           <View style={{ minWidth: 230 }}>
             <Text>{item?.mdmerror?.message}</Text>
@@ -767,6 +790,7 @@ export const useUploadedBulkFileView = () => {
         ) : (
           '-'
         ),
+        categoryCode: item?.categoryCode,
       };
     });
   };
@@ -870,7 +894,47 @@ export const useUploadedBulkFileView = () => {
       };
     });
   };
-
+  const getOrderListData = () => {
+    return fetchRecordsAPIResponse?.data?.records?.map((item, index) => {
+      const sNo = fetchRecordsAPIResponse?.data?.startRecord + index;
+      let skuCount = 0;
+      try {
+        skuCount = JSON.parse(item?.itemList)?.length;
+      } catch (error) {
+        console.log(error);
+      }
+      return {
+        sNo: sNo,
+        orderedDate: item?.order_date
+          ? moment(item?.order_date).format('DD-MM-YYYY')
+          : '-',
+        orderNo: {
+          title: item?.refOrderNumber || '<Not Available>',
+          isHyperLink: false,
+          navigate: () => {},
+        },
+        customerName: {
+          companyName: item?.CompanyName || item?.customerName || '-',
+          profilePic: '',
+          name: item?.customerName || '-',
+          status: '',
+          onClick: () => {},
+          textOverflowLimit: 25,
+        },
+        skuCount: skuCount,
+        netOrderValue: item?.totalOrderValue
+          ? getFormattedAmount(item?.totalOrderValue / 100)
+          : '-',
+        tags: item?.tag
+          ? item?.tag === 'AM' || item?.tag?.toLocaleLowerCase() === 'morning'
+            ? 'Morning'
+            : item?.tag === 'PM' || item?.tag?.toLocaleLowerCase() === 'evening'
+            ? 'Evening'
+            : item?.tag
+          : '-',
+      };
+    });
+  };
   useEffect(() => {
     if (fetchRecordsAPIResponse?.isSuccess) {
       const newParsedArray = fetchRecordsAPIResponse?.data?.records?.map(
@@ -946,5 +1010,6 @@ export const useUploadedBulkFileView = () => {
     getPriceListData,
     customersListDrawer,
     setCustomersListDrawer,
+    getOrderListData,
   };
 };

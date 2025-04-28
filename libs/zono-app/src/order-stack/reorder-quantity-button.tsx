@@ -6,7 +6,8 @@ import {
   ComOrderDataLine,
 } from '@zonofi/seller-rtk-store';
 import React, { useCallback, useMemo, useState } from 'react';
-import { View, ActivityIndicator, StyleSheet } from 'react-native';
+import { View, StyleSheet } from 'react-native';
+import { ActivityIndicator } from 'react-native-paper';
 import { colors, globalStyles } from '../styles';
 import { Strings } from '../locales';
 import Icon from 'react-native-easy-icon';

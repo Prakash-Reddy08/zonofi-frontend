@@ -18,11 +18,12 @@ interface SearchBottomSheetModalProps {
   remapLine?: POLineData;
   onUpdatePoLine: (line?: POLineData) => void;
   searchType?: CartSearchModalType;
+  customerId?: string;
 }
 
 export const SearchBottomSheetModal = forwardRef(
   (props: SearchBottomSheetModalProps, ref: Ref<BottomSheetModal>) => {
-    const { remapLine, onUpdatePoLine, searchType } = props;
+    const { remapLine, onUpdatePoLine, searchType, customerId } = props;
     const snapPoints = React.useMemo(() => ['100%'], []);
     const insets = useSafeAreaInsets();
     const statusBarHeight = insets.top;
@@ -68,6 +69,7 @@ export const SearchBottomSheetModal = forwardRef(
             onUpdatePoLine(undefined);
             closeSearchModal();
           }}
+          customerId={customerId}
         />
       </BottomSheetModalWrapper>
     );

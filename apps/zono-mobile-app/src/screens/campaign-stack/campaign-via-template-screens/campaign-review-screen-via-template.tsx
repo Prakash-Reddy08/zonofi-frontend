@@ -24,6 +24,7 @@ import {
   useScheduleDateTime,
   DateTimeModal,
   CampaignEditScheduleCard,
+  ScreenWrapper,
 } from '@zonofi/zono-app';
 import {
   dispatch,
@@ -279,11 +280,8 @@ export const CampaignReviewScreenViaTemplate: React.FC<
   };
 
   return (
-    <View
-      style={[
-        globalStyles.flex1,
-        { backgroundColor: colors['lightTheme'].cloudedPearl },
-      ]}
+    <ScreenWrapper
+      containerStyle={[{ backgroundColor: colors['lightTheme'].cloudedPearl }]}
     >
       <HeaderWithSteps
         headerText={Strings.CREATE_CAMPAIGN}
@@ -441,6 +439,6 @@ export const CampaignReviewScreenViaTemplate: React.FC<
         onConfirmDate={onConfirmDate}
         onConfirmTime={onConfirmTime}
       />
-    </View>
+    </ScreenWrapper>
   );
 };

@@ -10,347 +10,267 @@ import {
   heightPercentageToDP as hp,
 } from 'react-native-responsive-screen';
 import { Avatar } from '../../../../../shared/src/lib/avatar/avatar';
-import React, { useContext, useEffect, useState } from 'react';
+import React, { useContext, useEffect, useState, useRef } from 'react';
 import { StyleSheet, View, Image, Text, TouchableOpacity } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import CustomerCfaDivisionTag from './customer-cfa-division-tag';
 import { AnyARecord } from 'dns';
+import {
+  Accordion,
+  AccordionSummary,
+  AccordionDetails,
+  Typography,
+  Menu,
+  MenuItem,
+  IconButton,
+} from '@mui/material';
+import { ExpandMore, ExpandLess, MoreVert } from '@mui/icons-material';
+import './customer-cfa-division.scss';
+import { SHARED_SVGS } from '@zonofi/shared';
+import { AvatarSizeVariants, ZoAvatar } from '@zonofi/zo-components';
 
 const DivisionComponent = (props: {
   index: number;
+  expandedIndex: number | null;
+  setExpandedIndex: (index: number | null) => void;
   setShowDivisions: (index: number) => void;
   showDivisions: number;
   data: any;
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
-
-  const [divisions, setDivisions] = useState(props.data.divisions);
+  const [expanded, setExpanded] = useState(false);
+  // const [divisions, setDivisions] = useState(props.data.divisions);
   const [viewMore, setViewMore] = useState(false);
+  const { index, expandedIndex, setExpandedIndex, data } = props;
+  const isExpanded = expandedIndex === index; // Check if this is the open accordion
+  const [divisions, setDivisions] = useState(data.divisions);
+  const [isDeleted, setIsDeleted] = useState(false);
 
+  // Menu state
+  const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
+  const open = Boolean(anchorEl);
+  const menuRef = useRef<HTMLDivElement>(null);
+
+  // const handleMenuClick = (event: React.MouseEvent<HTMLButtonElement>) => {
+  //   event.stopPropagation(); // Prevent accordion from expanding
+  //   setAnchorEl(event.currentTarget);
+  // };
+
+  // const handleMenuClose = () => {
+  //   setAnchorEl(null);
+  // };
+
+  const handleDeleteCfaDivision = () => {
+    setIsDeleted(true); // <-- REMOVE COMPONENT
+    setAnchorEl(null);
+  };
+
+  const handleMenuClick = (event: React.MouseEvent<HTMLButtonElement>) => {
+    event.stopPropagation(); // Prevent accordion from expanding
+    setAnchorEl(event.currentTarget);
+  };
+
+  const handleMenuClose = () => {
+    setAnchorEl(null);
+  };
+
+  // ✅ Close menu when clicking outside
   useEffect(() => {
-    setDivisions(
-      viewMore ? props.data.divisions : props.data.divisions.slice(0, 5)
-    );
-  }, [viewMore]);
+    const handleClickOutside = (event: MouseEvent) => {
+      if (menuRef.current && !menuRef.current.contains(event.target as Node)) {
+        handleMenuClose();
+      }
+    };
+
+    if (open) {
+      document.addEventListener('mousedown', handleClickOutside);
+    }
+
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+    };
+  }, [open]);
+
+  if (isDeleted) return null; // <-- If deleted, return nothing
+
   return (
-    <View style={styles.mainView}>
-      <View
-        style={{
-          display: 'flex',
-          flexDirection: 'column',
-          width: '100%',
-          ...theme.fontConfig.regular,
-        }}
+    <div className='details_cfaDivision'>
+      <Accordion
+        expanded={isExpanded}
+        onChange={() => setExpandedIndex(isExpanded ? null : index)}
+        style={{ width: '100%', boxShadow: 'none', border: '1px solid #ddd', borderRadius: 6, ...theme.fontConfig.regular }}
       >
-        <View style={{ display: 'flex', flexDirection: 'row', width: '100%' }}>
-          <View style={{ width: '15%' }}>
-            <span
-              style={{
-                textDecoration: 'none',
-                marginRight: 22,
-                marginTop: 4,
-              }}
-            >
-              <Avatar
-                title={props.data.name}
-                cfa={true}
-                profileUrl={''}
-                size={52}
-              />
-            </span>
-          </View>
-          <View style={{ width: '85%' }}>
-            <View style={styles.cfaDiv}>
-              <Text style={styles.headerGrey}>CFA Name</Text>
-              <Text style={styles.headerGrey}>CFA CODE</Text>
-            </View>
-            <View style={styles.cfaDetails}>
-              <Text style={styles.headerBlack}>{props.data.name}</Text>
-              <Text style={styles.headerBlack}>#{props.data.cfaCode}</Text>
-            </View>
-          </View>
-        </View>
-        <hr
-          style={{
-            width: '100%',
-            height: '0.8px',
-            backgroundColor: colors.lightGrey.color,
-          }}
-        />
-        {props.showDivisions === props.index ? (
-          <View style={styles.flexCol}>
-            <View style={styles.divDetails}>
-              <Text style={styles.headerWhite}>Division Name</Text>
-              <Text style={styles.headerWhite}>Division Code</Text>
-              <Text style={styles.headerWhite}>Division Status</Text>
-            </View>
-            <hr
-              style={{
-                width: '100%',
-                backgroundColor: colors.lightGrey.color,
-                opacity: 0.3,
-              }}
-            />
-            <View
-              // @ts-ignore
-              style={{ overflow: 'scroll', maxHeight: '370px' }}
-            >
-              {divisions.map(
-                (i: {
-                  name: string | null | undefined;
-                  code: string | null | undefined;
-                  isActive: boolean | null | undefined;
-                }) => {
-                  return (
-                    <View style={styles.divName}>
-                      <Text style={styles.divNameColor}>{i?.name}</Text>
-                      <Text style={styles.divNumColor}>{i?.code}</Text>
-                      <Text style={styles.divStatus}>
-                        {<CustomerCfaDivisionTag isActive={i.isActive} />}
-                      </Text>
-                    </View>
-                  );
-                }
-              )}
-            </View>
-            {props.data.divisions.length > 5 ? (
-              <TouchableOpacity
-                onPress={() => {
-                  setViewMore(!viewMore);
-                }}
-              >
-                {viewMore ? (
-                  <View
-                    style={{
-                      display: 'flex',
-                      flexDirection: 'row',
-                      alignItems: 'center',
-                    }}
-                  >
-                    <Text style={styles.touchText}>View Less</Text>
-                    <View style={{ marginTop: 2 }}>
-                      <Icon
-                        type="material"
-                        name="keyboard-arrow-up"
-                        size={30}
-                        color={colors.steelBlue.color}
-                        style={{ paddingRight: 5 }}
-                      />
-                    </View>
-                  </View>
-                ) : (
-                  <View
-                    style={{
-                      display: 'flex',
-                      flexDirection: 'row',
-                      alignItems: 'center',
-                    }}
-                  >
-                    <Text style={styles.touchText}>View More</Text>
-                    <View style={{ marginTop: 2 }}>
-                      <Icon
-                        type="material"
-                        name="keyboard-arrow-down"
-                        size={30}
-                        color={colors.steelBlue.color}
-                        style={{ paddingRight: 5 }}
-                      />
-                    </View>
-                  </View>
-                )}
-              </TouchableOpacity>
-            ) : (
-              ''
-            )}
-          </View>
-        ) : (
-          <>
-            {' '}
-            <TouchableOpacity
-              onPress={() => {
-                props.setShowDivisions(props.index);
-              }}
-            >
-              <View
+        <AccordionSummary
+          // expandIcon={isExpanded ? <ExpandLess /> : <ExpandMore />}
+          aria-controls="panel-content"
+          id="panel-header"
+          style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}
+        >
+          <div style={{ display: 'flex' }}>
+            <div className='avatar-container'>
+              {/* <span
                 style={{
-                  display: 'flex',
-                  flexDirection: 'row',
-                  alignItems: 'center',
+                  textDecoration: 'none',
                 }}
               >
-                <Text style={styles.touchText}>
-                  View {props.data.divisions.length} Divisions
-                </Text>
-                <View style={{ marginTop: 2 }}>
-                  <Icon
-                    type="material"
-                    name="keyboard-arrow-down"
-                    size={30}
-                    color={colors.linkColor.color}
-                    style={{ paddingRight: 5 }}
-                  />
-                </View>
-              </View>
-            </TouchableOpacity>
-          </>
-        )}
-      </View>
-    </View>
+                <Avatar
+                  title={props.data.name}
+                  cfa={true}
+                  profileUrl={''}
+                  size={32}
+                />
+              </span> */}
+              <span
+                className="avatar_icon"
+              >
+                <ZoAvatar
+                  title={props.data.name}
+                  shape="round"
+                  variant={AvatarSizeVariants.LARGE}
+                />
+              </span>
+            </div>
+            <div className='details-container'>
+              <div className='cfaDetails'>
+                <span className='name_unlock_sec'>
+                  <span className='name'>{props.data.name}</span>
+                  {/* <span className="unlocked">
+                    <img src={SHARED_SVGS.UnLockIconNew} />
+                    Unlocked
+                  </span> */}
+                </span>
+                <span className='mobile_divisionNumber'>
+                  <span className="mobile">+91 7893541511</span>
+                  <span className="pointer">•</span>
+                  <span className="divisionnumber">
+                    {props.data.divisions.length} Divisions
+                  </span>
+                </span>
+                {/* <span className='cfaCode'>#{props.data.cfaCode}</span> */}
+              </div>
+            </div>
+          </div>
+          {/* More Options (⋮) - Separate from AccordionSummary */}
+          <div style={{ display: 'flex', alignItems: 'center' }}>
+            {/* Expand Icon */}
+            {/* {isExpanded ? <ExpandLess /> : <ExpandMore />} */}
+            <IconButton
+              onClick={(event) => {
+                event.stopPropagation(); // Prevent interference with accordion
+                setExpandedIndex(isExpanded ? null : index);
+              }}
+              size="small"
+              style={{
+                transition: 'background-color 0.2s ease-in-out',
+              }}
+            >
+              {isExpanded ? <ExpandLess /> : <ExpandMore />}
+            </IconButton>
+            <IconButton
+              onClick={(event) => {
+                event.stopPropagation(); // Prevent interference with accordion
+                if (open) {
+                  handleMenuClose();
+                } else {
+                  handleMenuClick(event);
+                }
+              }}
+              size="small"
+              style={{
+                marginLeft: 4,
+                borderRadius: 2,
+                backgroundColor: open ? '#ebf6fd' : 'transparent', // Change background color when open
+                transition: 'background-color 0.2s ease-in-out',
+              }}
+            >
+              <MoreVert />
+            </IconButton>
+          </div>
+        </AccordionSummary>
+
+        <AccordionDetails className='accDetails'>
+          <span className='divisionCount'>
+            Divisions ({props.data.divisions.length})
+          </span>
+          <div className='accDetails_Sec'
+            style={{ overflow: 'scroll', maxHeight: '370px' }}
+          >
+            {divisions.map(
+              (i: {
+                name: string | null | undefined;
+                code: string | null | undefined;
+                isActive: boolean | null | undefined;
+              }) => {
+                return (
+                  <div className='detailsSec'>
+                    <span className='name'>{i?.name}</span>
+                    {/* <span className='code'>{i?.code}</span> */}
+                    {/* <span className='status'>
+                      {<CustomerCfaDivisionTag isActive={i.isActive} />}
+                    </span> */}
+                  </div>
+                );
+              }
+            )}
+          </div>
+
+        </AccordionDetails>
+      </Accordion>
+      <div className='moreVert_icon'>
+        <div ref={menuRef}>
+          <Menu
+            anchorEl={anchorEl}
+            open={Boolean(anchorEl)}
+            // onClose={() => setAnchorEl(null)}
+            onClose={handleMenuClose}
+            anchorOrigin={{
+              vertical: 'bottom',
+              horizontal: 'right',
+            }}
+            transformOrigin={{
+              vertical: 'top',
+              horizontal: 'right',
+            }}
+            disablePortal={false} // Ensure the menu is rendered in the body, not inside the parent
+            disableEnforceFocus={true}
+            sx={{
+              zIndex: 2000, // Higher than the drawer's z-index
+              position: 'inherit',
+            }}
+          >
+            <MenuItem
+              onClick={() => {
+                setAnchorEl(null);
+                console.log("Edit clicked");
+              }}
+            >
+              <span className="edit-icon">
+                <img src={SHARED_SVGS?.EditPencilIcon} alt="EditIcon" />
+              </span>
+              Edit
+            </MenuItem>
+            <MenuItem
+              // onClick={() => {
+              //   setAnchorEl(null);
+              //   console.log("Delete clicked");
+              // }}
+              onClick={() => {
+                handleDeleteCfaDivision();
+                handleMenuClose(); // ⬅ Close menu after deleting
+              }}
+              className='delete'
+            >
+              <span className="delete-icon" style={{ display: 'flex' }}>
+                <img src={SHARED_SVGS?.DeleteIconRed} width={18} alt="DeleteIcon" />
+              </span>
+              Delete
+            </MenuItem>
+          </Menu>
+        </div>
+      </div>
+    </div>
   );
 };
-
-import EStyleSheet from 'react-native-extended-stylesheet';
-
-const styles = EStyleSheet.create({
-  text: {
-    fontSize: 13,
-    color: colors.labelColor.grey,
-    // lineHeight: 18,
-  },
-  divider: {
-    height: 2,
-    backgroundColor: colors.manatee.opacity20,
-    marginHorizontal: '3.5%',
-  },
-  flexCol: {
-    display: 'flex',
-    flexDirection: 'column',
-    width: '100%',
-  },
-  divTagMargin: {
-    marginRight: '5px',
-  },
-  headerGrey: {
-    color: colors.lightGrey.color,
-  },
-  headerBlack: {
-    color: colors.eerieBlack.teritiary,
-    fontSize: 16,
-    fontWeight: '600',
-  },
-  headerWhite: {
-    color: colors.white.secondary,
-    fontSize: 12,
-  },
-  headerName: {
-    maxWidth: 100,
-    color: colors.white.secondary,
-    fontSize: 12,
-  },
-  cfaDiv: {
-    fontSize: '14px',
-    color: colors.gray.primary,
-    marginTop: '5px',
-    marginBottom: '5px',
-    display: 'flex',
-    justifyContent: 'space-between',
-    flexDirection: 'row',
-    width: '100%',
-  },
-  divName: {
-    marginTop: '10px',
-    marginBottom: '10px',
-    display: 'flex',
-    justifyContent: 'space-between',
-    flexDirection: 'row',
-    width: '98%',
-  },
-  divNameColor: {
-    display: 'flex',
-    flexDirection: 'row',
-    fontSize: 14,
-    maxWidth: '30%',
-    minWidth: '30%',
-    overflowWrap: 'break-word',
-    color: colors.eerieBlack.teritiary,
-  },
-  divNumColor: {
-    fontSize: 14,
-    minWidth: '15%',
-    maxWidth: '15%',
-    color: colors.gray.primary,
-  },
-  divStatus: {
-    minWidth: '12%',
-  },
-  touchText: {
-    fontSize: 14,
-    color: colors.steelBlue.color,
-    fontWeight: '600',
-  },
-  mainView: {
-    width: '100%',
-    borderWidth: 1,
-    borderColor: colors.americanSilver.opacity50,
-    borderRadius: 4,
-    paddingHorizontal: 16,
-    paddingVertical: 15,
-    marginVertical: 5,
-    boxShadow: '0px 3px 6px #00000029',
-    marginBottom: 12,
-    alignItems: 'center',
-    backgroundColor: '#FFFFFF',
-  },
-  cfaDetails: {
-    marginTop: '5px',
-    marginBottom: '5px',
-    display: 'flex',
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    width: '100%',
-  },
-  divDetails: {
-    display: 'flex',
-    fontSize: '12px',
-    fontWeight: '600',
-    flexDirection: 'row',
-    paddingVertical: 4,
-    justifyContent: 'space-between',
-    width: '100%',
-    color: colors.gray.color,
-  },
-  flexView: {
-    display: 'flex',
-    justifyContent: 'space-between',
-    width: '100%',
-  },
-  arrowDown: {
-    alignSelf: 'center',
-    position: 'absolute',
-    transition: 'width 3s',
-    transitionDelay: '1s',
-    top: -18,
-    height: 36,
-    width: 36,
-  },
-  arrowUp: {
-    alignSelf: 'center',
-    position: 'relative',
-    fontSize: '15px',
-  },
-  text2: {
-    color: colors.white.color,
-    fontSize: 18,
-  },
-
-  span1: {
-    color: colors.white.color,
-    fontSize: 13,
-  },
-  white: { color: colors.white.color },
-  margin: { marginTop: '3%', marginLeft: '1%' },
-  dropDown: { marginTop: '1%', width: '15vw' },
-  icon: {
-    height: 24,
-    width: 24,
-    borderRadius: 12,
-    backgroundColor: '#9295A51A',
-    justifyContent: 'center',
-    alignItems: 'center',
-    alignSelf: 'center',
-  },
-  subContainer: { justifyContent: 'space-between', marginLeft: 10 },
-});
 
 export default DivisionComponent;

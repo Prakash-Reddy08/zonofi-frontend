@@ -119,6 +119,15 @@ export const CategoryList: React.FC<CategoryListProps> = ({
         msg: 'Category Removed Successfully',
         title: ToastType.SUCCESS,
       });
+      loadData();
+      setTimeout(() => {
+        setToastMsg({
+          toastType: ToastType.WARNING,
+          title: '',
+          msg: '',
+          toast: false,
+        });
+      }, 5000);
     } else if (deleteCategoryResponse?.isError) {
       setToastMsg({
         toast: true,
@@ -203,7 +212,10 @@ export const CategoryList: React.FC<CategoryListProps> = ({
         ),
         code: item?.categoryCode,
         parentCategory: item?.parentData?.categoryName ?? 'root',
-        products: item?.productCount,
+        products:
+          item?.childrenData && item?.childrenData?.length > 0
+            ? '-'
+            : item?.productCount,
 
         style: {
           ...((editPopup?.id === item?.id?.toString() && editPopup.open) ||

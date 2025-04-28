@@ -1,17 +1,11 @@
 import React from 'react';
-import {
-  ActivityIndicator,
-  StyleProp,
-  ViewStyle,
-  TextStyle,
-  View,
-  ColorValue,
-} from 'react-native';
+import { StyleProp, ViewStyle, TextStyle, View } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import { colors, globalStyles } from '../styles';
 import { Text } from './text';
 import { TouchableEvent } from './touchable-event';
 import { TrackEventType } from '@zonofi/seller-rtk-store';
+import { ActivityIndicator } from 'react-native-paper';
 
 interface GradientButtonProps {
   onPress: () => void;
@@ -23,7 +17,7 @@ interface GradientButtonProps {
   containerStyle?: StyleProp<ViewStyle>;
   textStyle?: StyleProp<TextStyle>;
   loaderStyle?: StyleProp<ViewStyle>;
-  loaderColor?: ColorValue;
+  loaderColor?: string;
   loaderSize?: number | 'small' | 'large';
   eventType?: TrackEventType;
 }

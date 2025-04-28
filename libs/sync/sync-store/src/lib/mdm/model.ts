@@ -375,7 +375,7 @@ export enum ListErpUploadsStatus {
   SKIPPED = 'SKIPPED',
   NO_DATA_FOUND = 'NO_DATA_FOUND',
   EXISTING = 'EXISTING',
-  MAPPING_NOT_FOUND ='MAPPING_NOT_FOUND'
+  MAPPING_NOT_FOUND = 'MAPPING_NOT_FOUND',
 }
 
 export interface ErpUploadBatchDetailsResponse {
@@ -749,49 +749,48 @@ export interface GetErpColumnMappingRequest {
 export interface GetSalesOrderRequest {
   params: {
     sellerWorkspaceId: string;
-    timestamp: string;
+    timestamp: string | number;
   };
 }
 
-export interface  GetSalesOrderResponse{
-  id: number
-  poFileId: string
-  date: string
-  state: string
-  userType: string
-  documentDate: string
-  customerCode: string
-  customerFirmName: string
-  subTotal: number
-  subTotalWithTax: number
-  taxAmount: number
-  total: number
-  totalWithTax: number
-  cfaCode: string
-  refOrderNumber: string
-  totalQuantity: number
-  discount: number
-  customerPhoneNumber: string
-  poNumber: string
-  lines: Line[]
+export interface GetSalesOrderResponse {
+  id: number;
+  poFileId: string;
+  date: string;
+  state: string;
+  userType: string;
+  documentDate: string;
+  customerCode: string;
+  customerFirmName: string;
+  subTotal: number;
+  subTotalWithTax: number;
+  taxAmount: number;
+  total: number;
+  totalWithTax: number;
+  cfaCode: string;
+  refOrderNumber: string;
+  totalQuantity: number;
+  discount: number;
+  customerPhoneNumber: string;
+  poNumber: string;
+  lines: Line[];
 }
 
 export interface Line {
-  id: number
-  sku: string
-  name: string
-  category: string
-  listPrice: string
-  quantity: string
-  sequence: number
-  proratedUnitPrice: string
-  proratedLinePriceWithTax: string
-  proratedUnitPriceWithTax: string
-  proratedLineTax: string
-  linePrice: string
-  uom: string
+  id: number;
+  sku: string;
+  name: string;
+  category: string;
+  listPrice: string;
+  quantity: string;
+  sequence: number;
+  proratedUnitPrice: string;
+  proratedLinePriceWithTax: string;
+  proratedUnitPriceWithTax: string;
+  proratedLineTax: string;
+  linePrice: string;
+  uom: string;
 }
-
 
 export interface GetErpColumnMappingResponse {
   id: string;
@@ -814,8 +813,6 @@ export interface GetErpColumnMappingResponse {
   fileColumnNames: string[];
   fileData: any[];
 }
-
-
 
 export interface MappedFields {
   mappedFields: string[];
@@ -873,15 +870,15 @@ export interface ListData {
   error: boolean;
 }
 
-export interface BulkImportDataRequestUpload{
-  params : {
-  pageNo: number;
-  pageSize: number;
-  entity: string,
-  erpSystemCode : string,
-  sellerWorkspaceId : string,
-  erpSyncBatchId: string,
-  }
+export interface BulkImportDataRequestUpload {
+  params: {
+    pageNo: number;
+    pageSize: number;
+    entity: string;
+    erpSystemCode: string;
+    sellerWorkspaceId: string;
+    erpSyncBatchId: string;
+  };
   body?: {
     in?: {
       customerFirmName?: string[];
@@ -895,7 +892,6 @@ export interface BulkImportDataRequestUpload{
     };
   };
 }
-
 
 export interface BulkImportDataResponseUpload {
   records: BulkImportDataRecord[];
@@ -930,4 +926,52 @@ export interface BulkImportDataResponseUpload {
   customerFirmName?: string[];
   transactionType?: string[];
   dateFilter?: string[];
+}
+export interface UploadWorkspaceDocumentRequestBody {
+  contentType?: string;
+  fileName?: string;
+  entity?: string;
+}
+export interface UploadWorkspaceDocumentRequest {
+  params: {
+    workspaceId: string;
+    sellerWorkspaceId: string;
+  };
+  body: {
+    files: UploadWorkspaceDocumentRequestBody[];
+    entity: string;
+  };
+}
+export interface PresignedUrl {
+  presignedUrl: string;
+  fileName: string;
+}
+export interface UploadWorkspaceDocumentResponse {
+  presignedUrls: PresignedUrl[];
+}
+export interface ConfigData {
+  userData?: {
+    selectedErpType?: string;
+    workspaceId?: string;
+  };
+  settings?: {
+    invoicedFolderPath?: string;
+    invoicedFolderPathCustom?: string;
+  };
+}
+
+export interface LocalFile {
+  base64Content: string;
+  fileName: string;
+  fileType: string;
+}
+
+export interface UploadStatus {
+  fileName: string;
+  status: 'synced' | 'notSynced';
+}
+
+export interface PresignedUrlResponse {
+  fileName: string;
+  presignedUrl: string;
 }

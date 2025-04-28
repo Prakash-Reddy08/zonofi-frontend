@@ -24,5 +24,7 @@ export * from './customer-firm-details';
 export * from './buyer-to-seller-stack';
 export * from './context';
 export * from './modals';
+export * from './error-boundary';
 export * from './campaign-stack';
 export * from './locales';
+export * from './customer-stack';

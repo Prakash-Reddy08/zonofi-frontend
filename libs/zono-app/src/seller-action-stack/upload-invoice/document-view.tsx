@@ -1,6 +1,5 @@
 import { useRef } from 'react';
 import {
-  ActivityIndicator,
   Image,
   ImageResizeMode,
   StyleProp,
@@ -8,6 +7,7 @@ import {
   View,
   ViewStyle,
 } from 'react-native';
+import { ActivityIndicator } from 'react-native-paper';
 import { UploadFile } from '../../types';
 import { colors, globalStyles } from '../../styles';
 import { ACTUAL_HEIGHT, ACTUAL_WIDTH } from '../../constants';

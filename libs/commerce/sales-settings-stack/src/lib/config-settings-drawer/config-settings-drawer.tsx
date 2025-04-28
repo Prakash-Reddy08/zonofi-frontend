@@ -206,21 +206,31 @@ export const ConfigSettingsDrawer: React.FC<ConfigSettingsDrawerProps> = ({
       settingsObj.createDate = getSelectedDay(
         configDetailsRes?.data?.updatedDate
       );
-      Object.keys(configDetailsRes?.data?.config)?.forEach((x: string) => {
+      const isCatelogueViewIncludes = Object.keys(
+        configDetailsRes?.data?.config ?? {}
+      )?.includes('catalogueView');
+      let configData = configDetailsRes?.data?.config;
+      if (
+        configDetailsRes?.data?.module === ConfigModule.CATALOGUE &&
+        !isCatelogueViewIncludes
+      ) {
+        configData = { ...configData, catalogueView: CatalogueView.ListView };
+      }
+      Object.keys(configData)?.forEach((x: string) => {
         if (name === x) {
           const id = settingsValues?.find(
             (z) =>
               z.mainText ===
               convertCamelCaseToRegularCase(
                 //@ts-ignore
-                configDetailsRes?.data?.config[x].toString()
+                configDetailsRes?.data?.config[x]?.toString() || ''
               )
           )?.id;
           settingsObj.settingValue = {
             id: id ?? name,
             mainText: convertCamelCaseToRegularCase(
               //@ts-ignore
-              configDetailsRes?.data?.config[x].toString()
+              configDetailsRes?.data?.config[x]?.toString() || ''
             ),
           };
         }
@@ -274,6 +284,7 @@ export const ConfigSettingsDrawer: React.FC<ConfigSettingsDrawerProps> = ({
       const hierarchySettingsList = settingsList.filter(
         (x) => x.hierarchy === hierarchy || hierarchy === Hierarchy.WORKSPACE
       );
+
       if (module === ConfigModule.CREDIT_LIMIT && !showCreditLimit) {
         const filteredList = hierarchySettingsList?.filter(
           (x) =>
@@ -339,7 +350,7 @@ export const ConfigSettingsDrawer: React.FC<ConfigSettingsDrawerProps> = ({
       value = x.settingValue.id;
       if (Number(value)) {
         value = Number(value);
-      } else if (['True', 'False'].includes(value)) {
+      } else if (['True', 'False', 'true', 'false'].includes(value)) {
         const regexPattern = new RegExp('true');
         value = regexPattern.test(value.toLowerCase());
       }
@@ -515,7 +526,7 @@ export const ConfigSettingsDrawer: React.FC<ConfigSettingsDrawerProps> = ({
                       {x.buttonVarient}
                     </p>
                     <div style={styles['container2']}>
-                      {isSearchInput ? (
+                      {isSearchInput || x.inputType === 'number' ? (
                         <TextField
                           variant="outlined"
                           inputProps={{
@@ -534,7 +545,8 @@ export const ConfigSettingsDrawer: React.FC<ConfigSettingsDrawerProps> = ({
                           onChange={(e) => {
                             const isNumberInput =
                               x.name === 'Rejected By Policy' ||
-                              x.name === 'Near Expiry Days';
+                              x.name === 'Near Expiry Days' ||
+                              x.inputType === 'number';
 
                             const val = e?.target?.value?.match(/\d+/g) || [];
                             let number = val[0] || '';

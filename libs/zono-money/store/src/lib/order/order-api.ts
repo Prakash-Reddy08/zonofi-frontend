@@ -29,6 +29,8 @@ import {
   GetCartSummaryResponse,
   GetCartSummaryRequest,
   DeleteLinesRequest,
+  EmbeddedSignupCallbackResponse,
+  EmbeddedSignupCallbackRequest,
 } from './order-model';
 
 export interface NotifyToBuyerRequest {
@@ -270,6 +272,16 @@ export const OrderApi = zonoApi.injectEndpoints({
         };
       },
     }),
+    embeddedSignupCallback: builder.mutation<
+      EmbeddedSignupCallbackResponse,
+      EmbeddedSignupCallbackRequest
+    >({
+      query: (args) => ({
+        url: `hub/orgs/api/whatsapp-config/embedded-signup-webhook`,
+        method: 'POST',
+        body: args,
+      }),
+    }),
   }),
 });
 
@@ -289,4 +301,5 @@ export const {
   useLazyGetCartQuery,
   useLazyGetCartSummaryQuery,
   useDeleteFromActiveOrderMutation,
+  useEmbeddedSignupCallbackMutation,
 } = OrderApi;

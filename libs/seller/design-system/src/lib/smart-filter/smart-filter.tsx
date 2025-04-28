@@ -81,7 +81,7 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
   baseColor,
   open,
   setOpen,
-  iconSize = 30,
+  iconSize = 24,
   SiftScreenType,
 }) => {
   const navigate = useNavigate();
@@ -118,19 +118,19 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
     },
     ...(isPharmConnect
       ? [
-          {
-            id: 'e-mail',
-            value: 'Email Order',
-            selected: false,
-            eitherOr: true,
-          },
-          {
-            id: 'dt-erp',
-            value: 'DT-ERP Order',
-            selected: false,
-            eitherOr: true,
-          },
-        ]
+        {
+          id: 'e-mail',
+          value: 'Email Order',
+          selected: false,
+          eitherOr: true,
+        },
+        {
+          id: 'dt-erp',
+          value: 'DT-ERP Order',
+          selected: false,
+          eitherOr: true,
+        },
+      ]
       : []),
   ];
 
@@ -407,24 +407,24 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
               addListInputItems({
                 key: ListInputItemOptions.onboardingStatus,
                 inputItems: [
-                  {
-                    id: 'NotInvited',
-                    value: 'Not Invited',
-                    selected: false,
-                    eitherOr: true,
-                  },
-                  {
-                    id: 'Invited',
-                    value: 'Invited',
-                    selected: false,
-                    eitherOr: true,
-                  },
-                  {
-                    id: 'Accepted',
-                    value: 'Accepted',
-                    selected: false,
-                    eitherOr: true,
-                  },
+                  // {
+                  //   id: 'NotInvited',
+                  //   value: 'Not Invited',
+                  //   selected: false,
+                  //   eitherOr: true,
+                  // },
+                  // {
+                  //   id: 'Invited',
+                  //   value: 'Invited',
+                  //   selected: false,
+                  //   eitherOr: true,
+                  // },
+                  // {
+                  //   id: 'Accepted',
+                  //   value: 'Accepted',
+                  //   selected: false,
+                  //   eitherOr: true,
+                  // },
                   {
                     id: 'New Entry',
                     value: 'New Entry',
@@ -737,7 +737,48 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
               })
             );
             break;
-
+          case ListInputItemOptions.TemplateStatus:
+            dispatch(
+              addListInputItems({
+                key: ListInputItemOptions.TemplateStatus,
+                inputItems: [
+                  { id: 'APPROVED', value: 'Approved', selected: false },
+                  { id: 'REJECTED', value: 'Rejected', selected: false },
+                  {
+                    id: 'PENDING_DELETION',
+                    value: 'Pending Deletion',
+                    selected: false,
+                  },
+                  { id: 'PENDING', value: 'Pending', selected: false },
+                  // { id: 'SUCCESS', value: 'Success', selected: false },
+                  // { id: 'FAIL', value: 'Rejected', selected: false },
+                ],
+              })
+            );
+            break;
+          case ListInputItemOptions.TemplateCategory:
+            dispatch(
+              addListInputItems({
+                key: ListInputItemOptions.TemplateCategory,
+                inputItems: [
+                  { id: 'UTILITY', value: 'Utility', selected: false },
+                  { id: 'MARKETING', value: 'Marketing', selected: false },
+                  // { id: 'authentication', value: 'Authentication', selected: false },
+                ],
+              })
+            );
+            break;
+          case ListInputItemOptions.Language:
+            dispatch(
+              addListInputItems({
+                key: ListInputItemOptions.Language,
+                inputItems: [
+                  { id: 'hi', value: 'Hindi', selected: false },
+                  { id: 'en', value: 'English', selected: false },
+                ],
+              })
+            );
+            break;
           default:
             break;
         }
@@ -825,14 +866,14 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
                     const newValue = filterArr?.map((item: any) => {
                       return item?.eitherOr
                         ? {
-                            ...item,
-                            selected: item.id === id ? !item.selected : false,
-                          }
+                          ...item,
+                          selected: item.id === id ? !item.selected : false,
+                        }
                         : {
-                            ...item,
-                            selected:
-                              item.id === id ? isSelected : item.selected,
-                          };
+                          ...item,
+                          selected:
+                            item.id === id ? isSelected : item.selected,
+                        };
                     });
                     if (item.eitherOr) {
                       setListKey(Math.random());
@@ -908,15 +949,15 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
                         const newValue = inputitem?.map((item: any) => {
                           return item?.eitherOr
                             ? {
-                                ...item,
-                                selected:
-                                  item.id === id ? !item.selected : false,
-                              }
+                              ...item,
+                              selected:
+                                item.id === id ? !item.selected : false,
+                            }
                             : {
-                                ...item,
-                                selected:
-                                  item.id === id ? isSelected : item.selected,
-                              };
+                              ...item,
+                              selected:
+                                item.id === id ? isSelected : item.selected,
+                            };
                         });
                         if (item.eitherOr) {
                           setListKey(Math.random());
@@ -1075,20 +1116,21 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
           <View
             style={[
               styles.filterButton,
+
               highlight
                 ? theme.filterButton.selected
                 : baseColor
-                ? { backgroundColor: baseColor, borderColor: baseColor }
-                : theme.filterButton.unselected,
+                  ? { backgroundColor: baseColor, borderColor: baseColor }
+                  : theme.filterButton.unselected,
             ]}
           >
             {icon ?? (
               <CustomSvg
-                svg={Z_SVGS.FilterNew}
-                height={iconSize}
-                width={iconSize}
+                svg={Z_SVGS.FilterNewIcon}
+                height={24}
+                width={24}
                 colors={{
-                  fill: highlight ? theme.filter.highlight : theme.filter.text,
+                  fill: highlight ? theme.filter.highlight : "#262626",
                 }}
               />
             )}
@@ -1227,8 +1269,10 @@ export const SmartFilter: React.FC<SmartFilterProps> = ({
 
 const styles = StyleSheet.create({
   filterButton: {
-    borderRadius: 6,
-    borderWidth: 1,
+    borderRadius: 4,
+    borderWidth: 0,
+    padding: 5,
+    paddingBottom: 3,
   },
   lightText: {
     fontSize: 12,

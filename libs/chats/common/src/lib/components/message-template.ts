@@ -11,6 +11,7 @@ type TemplateComponentsType =
   | 'body'
   | 'document'
   | 'banner'
+  | 'footer'
   | 'button';
 
 export type TemplateComponentsProps = Record<
@@ -61,10 +62,13 @@ export const useRenderComponent = (
         case 'HEADER':
           if (imageParameters.length > 0) templateType = 'image';
           else if (documentParameters.length > 0) templateType = 'document';
-          else if (textParameters.length > 0) templateType = 'header';
+          else templateType = 'header';
           break;
         case 'BODY':
           templateType = 'body';
+          break;
+        case 'FOOTER':
+          templateType = 'footer';
           break;
         case 'BUTTONS':
           templateType = 'button';

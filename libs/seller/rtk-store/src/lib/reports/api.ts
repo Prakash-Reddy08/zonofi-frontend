@@ -88,7 +88,8 @@ import {
   cfaCustomerWiseProductReportFilterResponse,
   cfaCustomerWiseProductReportFilterRequest,
   CampaignCustomersReportResponse,
-  CampaignCustomersReportRequest
+  CampaignCustomersReportRequest,
+  salesmenReportDownloadRequest
 } from './model';
 import {
   mapDataToInputItems,
@@ -333,6 +334,18 @@ export const reportsApi = Api.injectEndpoints({
         };
       },
     }),
+
+    downloadSalesmenReport:builder.mutation<string, salesmenReportDownloadRequest>({
+      query(arg) {
+        return {
+          url: `/hub/reports/api/v1/salesmen-detail-report/download`,
+          method: 'POST',
+          body: arg,
+          responseHandler: (response) => response.blob(),
+        };
+      },
+    }), 
+
     cfaCustomerWiseProductReport: builder.mutation<
       cfaCustomerWiseProductReportResponse,
       cfaCustomerWiseProductReportRequest
@@ -1046,17 +1059,17 @@ export const reportsApi = Api.injectEndpoints({
     }),
 
     campaignCustomersReport: builder.mutation<
-    CampaignCustomersReportResponse,
-    CampaignCustomersReportRequest
-  >({
-    query(arg) {
-      return {
-        url: '/hub/reports/api/v2/campaign',
-        method: 'POST',
-        body: arg,
-       };
-    },
-  }),
+      CampaignCustomersReportResponse,
+      CampaignCustomersReportRequest
+    >({
+      query(arg) {
+        return {
+          url: '/hub/reports/api/v2/campaign',
+          method: 'POST',
+          body: arg,
+        };
+      },
+    }),
 
     businessSummaryReport: builder.mutation<
       BusinessSummaryReportResponse,
@@ -1118,7 +1131,7 @@ export const reportsApi = Api.injectEndpoints({
       },
     }),
 
-    getDashboardFilters: builder.mutation<
+    listDashboardFilters: builder.mutation<
       DashboardFilterResponse,
       DashboardFilterRequest
     >({
@@ -1143,7 +1156,7 @@ export const reportsApi = Api.injectEndpoints({
         };
       },
     }),
-    appliedDashboardFilters: builder.query<
+    getAppliedDashboardFilters: builder.query<
       AppliedDashboardFiltersResponse,
       AppliedDashboardFiltersRequest
     >({
@@ -1205,9 +1218,10 @@ export const {
   useGetKpiDetailsMutation,
   useGetSegmentAnalysisMutation,
   useUpdateDashboardFiltersMutation,
-  useGetDashboardFiltersMutation,
-  useLazyAppliedDashboardFiltersQuery,
+  useListDashboardFiltersMutation,
+  useLazyGetAppliedDashboardFiltersQuery,
   useCfaCustomerWiseProductReportMutation,
   useCfaCustomerWiseProductReportFilterMutation,
-  useCampaignCustomersReportMutation
+  useCampaignCustomersReportMutation,
+  useDownloadSalesmenReportMutation
 } = reportsApi;

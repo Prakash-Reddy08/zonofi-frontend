@@ -1,6 +1,5 @@
 import React, { useMemo, useRef, useState } from 'react';
 import {
-  ActivityIndicator,
   Image,
   ImageSourcePropType,
   ImageStyle,
@@ -10,6 +9,7 @@ import {
   View,
   ViewStyle,
 } from 'react-native';
+import { ActivityIndicator } from 'react-native-paper';
 import { getFormattedAmount } from '@zonofi/common';
 import {
   ComOrderDataLine,
@@ -134,7 +134,6 @@ const ProductsInfoCardView: React.FC<ProductsInfoCardProps> = ({
     [item?.assets]
   );
   const [removeProductId, setRemoveProductsId] = useState<number>();
-
   const isSelected = selectedIds?.some(
     (selectedItem) => selectedItem === item.productVariantId
   );

@@ -124,7 +124,7 @@ export const QuickLinksGroup: React.FC<QuickLinksGroupProps> = ({
           });
         } else {
           //@ts-ignore
-          navigation.navigate(ZONOAPPROUTES.CUSTOMER_STACK, {
+          navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
             screen: ZONOAPPROUTES.CUSTOMERS_SELECTION_SCREEN,
             params: {
               navigationScreen: 'ledger',

@@ -4,7 +4,6 @@ import {
   ThemeContext,
   SHARED_SVGS,
   CustomSvg,
-  DateFilter,
   SelectedDateRange,
 } from '@zonofi/shared';
 import { useBusinessMetrics } from './hooks/useBusinessMetrics';
@@ -32,26 +31,11 @@ export const BusinessMetrics: React.FC<BusinessMetricsProps> = ({
     setFiltersEdit,
     setAppliedFiltersData,
     onToggleFilter,
+    isFilterOptionsLoading,
   } = useBusinessMetrics({
     selectedDate,
     compare,
   });
-
-  const getSelection = () => {
-    switch (selectedDate.label) {
-      case DateFilter.Last_Month:
-      case DateFilter.This_Month:
-        return 'Month';
-      case DateFilter.Last_Qtr:
-      case DateFilter.This_Qtr:
-        return 'Qtr';
-      case DateFilter.Last_Week:
-      case DateFilter.This_Week:
-        return 'Week';
-      default:
-        return '';
-    }
-  };
 
   return (
     <div className="business-metrics-root">
@@ -63,34 +47,36 @@ export const BusinessMetrics: React.FC<BusinessMetricsProps> = ({
           Business Summary
         </div>
         <div className="metrics-filters">
-          <div className="week-selection-filter">
-            <div className="week-selection-check" />
-            <div
-              className="week-selection-text seller-font-size-regular"
-              style={theme.fontConfig.regular}
-            >
-              Current Value
-              {/* {selectedDate.label === DateFilter.TODAY ||
-              selectedDate.label === DateFilter.YESTERDAY
-                ? 'Today'
-                : `This ${getSelection()}`} */}
-            </div>
-          </div>
-          {compare && (
+          <div className="week-selection-labels">
             <div className="week-selection-filter">
-              <div className="week-selection-uncheck" />
+              <div className="week-selection-check" />
               <div
                 className="week-selection-text seller-font-size-regular"
                 style={theme.fontConfig.regular}
               >
-                Previous Value
+                Current Value
                 {/* {selectedDate.label === DateFilter.TODAY ||
+              selectedDate.label === DateFilter.YESTERDAY
+                ? 'Today'
+                : `This ${getSelection()}`} */}
+              </div>
+            </div>
+            {compare && (
+              <div className="week-selection-filter">
+                <div className="week-selection-uncheck" />
+                <div
+                  className="week-selection-text seller-font-size-regular"
+                  style={theme.fontConfig.regular}
+                >
+                  Previous Value
+                  {/* {selectedDate.label === DateFilter.TODAY ||
                 selectedDate.label === DateFilter.YESTERDAY
                   ? 'Yesterday'
                   : `Last ${getSelection()}`} */}
+                </div>
               </div>
-            </div>
-          )}
+            )}
+          </div>
           <div
             className={
               filtersEdit ? 'filter-selection-active' : 'filter-selection'
@@ -98,7 +84,7 @@ export const BusinessMetrics: React.FC<BusinessMetricsProps> = ({
             onClick={onToggleFilter}
           >
             <CustomSvg
-              svg={SHARED_SVGS.FilterNew}
+              svg={SHARED_SVGS.FilterIcon}
               colors={{
                 fill: '#6A6A6A',
               }}
@@ -122,6 +108,7 @@ export const BusinessMetrics: React.FC<BusinessMetricsProps> = ({
           updateDashboardFiltersApi={updateDashboardFiltersApi}
           filtersEdit={filtersEdit}
           setAppliedFiltersData={setAppliedFiltersData}
+          isFilterOptionsLoading={isFilterOptionsLoading}
         />
       )}
       <div className="business-metrics-content">

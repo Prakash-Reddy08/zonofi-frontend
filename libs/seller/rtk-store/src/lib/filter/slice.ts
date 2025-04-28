@@ -95,10 +95,22 @@ const initialState: FiltersState = {
       startDate: new Date(moment().subtract(30, 'days').format('YYYY-MM-DD')),
       endDate: new Date(moment().format()),
     },
+    [EpochScreenType.CAMPAIGN_DAY_WISE]: {
+      startDate: new Date(moment().subtract(7, 'days').format('YYYY-MM-DD')),
+      endDate: new Date(moment().format()),
+    },
     [EpochScreenType.CAMPAIGN_REVENUE]: {
       startDate: new Date(moment().subtract(30, 'days').format('YYYY-MM-DD')),
       endDate: new Date(moment().format()),
     },
+    [EpochScreenType.HOME]: {
+      startDate: new Date(moment().startOf('week').toDate()),
+      endDate: new Date(moment().endOf('week').toDate()),
+    },
+    [EpochScreenType.CONSUMPTION_METRICS]:{
+      startDate:new Date(moment().startOf('week').toDate()),
+      endDate:new Date(moment().endOf('week').toDate())
+    }
   },
   sift: {
     [SiftScreenEnum.APPLIED_FILTERS]: {},
@@ -114,7 +126,9 @@ const initialState: FiltersState = {
     [SiftScreenEnum.CAMPAIGN_LIST_SCREEN]: undefined,
     [SiftScreenEnum.SEND_CAMPAIGN_SCREEN]: undefined,
     [SiftScreenEnum.CUSTOMER_SCREEN]: undefined,
+    [SiftScreenEnum.PRODUCTS_SCREEN]: undefined,
     [SiftScreenEnum.ORDER_LINE_SCREEN]: undefined,
+    [SiftScreenEnum.PAYMENTS_SCREEN]: undefined,
     [SiftScreenEnum.CUSTOMERS_ERP_SYNC_DETAILS]: {
       taskStatus: [
         {
@@ -149,7 +163,7 @@ const initialState: FiltersState = {
     cfaList: [],
     divisionList: [],
     issueThreadTransaction: [],
-    filteredChannels: [],
+    filteredChannels: null,
   },
   recentSearches: {
     products: [],

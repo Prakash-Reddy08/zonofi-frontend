@@ -22,6 +22,8 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Map;
 
+import com.newrelic.agent.android.NewRelic;
+
 public class MainActivity extends ReactActivity {
 
     private static final String TAG = "MAIN_ACTIVITY";
@@ -58,7 +60,10 @@ public class MainActivity extends ReactActivity {
 
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
+        super.onCreate(null);
+        String newRelicToken = BuildConfig.NEW_RELIC_ANDROID_TOKEN;
+        NewRelic.withApplicationToken(newRelicToken)
+                .start(this.getApplicationContext());
         Log.d(TAG, "onCreate: handling intent");
         if (getIntent() != null) {
             handleIncomingShareIntent(getIntent(), false);
@@ -81,14 +86,15 @@ public class MainActivity extends ReactActivity {
         String action = intent.getAction();
         String type = intent.getType();
 
-        Log.d(TAG, "handleIncomingShareIntent: action = " + action + ", type = " + type + " equals = " + Intent.ACTION_SEND.equals(action));
+        Log.d(TAG, "handleIncomingShareIntent: action = " + action + ", type = " + type + " equals = "
+                + Intent.ACTION_SEND.equals(action));
 
         if (Intent.ACTION_SEND.equals(action) && type != null) {
             Uri fileUri = intent.getParcelableExtra(Intent.EXTRA_STREAM);
             Log.d(TAG, "handleIncomingShareIntent:  uri0 = " + fileUri);
-            
+
             if (fileUri != null) {
-                 WritableNativeMap fileInfo = getFileInfo(fileUri);
+                WritableNativeMap fileInfo = getFileInfo(fileUri);
                 if (getReactInstanceManager().getCurrentReactContext() != null) {
                     Log.d(TAG, "handleIncomingShareIntent:  uri = " + fileUri);
                     getReactInstanceManager().getCurrentReactContext()
@@ -97,7 +103,7 @@ public class MainActivity extends ReactActivity {
                 } else if (!fromNewIntent) {
                     sharedFileInfo = fileInfo;
                 }
-                
+
             } else {
                 Log.d(TAG, "handleIncomingShareIntent: fileUri is null");
             }
@@ -111,38 +117,40 @@ public class MainActivity extends ReactActivity {
 
         Cursor cursor = contentResolver.query(fileUri, null, null, null, null);
         if (cursor != null && cursor.moveToFirst()) {
-        int displayNameIndex = cursor.getColumnIndex(OpenableColumns.DISPLAY_NAME);
-        int sizeIndex = cursor.getColumnIndex(OpenableColumns.SIZE);
+            int displayNameIndex = cursor.getColumnIndex(OpenableColumns.DISPLAY_NAME);
+            int sizeIndex = cursor.getColumnIndex(OpenableColumns.SIZE);
 
-        String displayName = cursor.getString(displayNameIndex);
-        long size = cursor.getLong(sizeIndex);
+            String displayName = cursor.getString(displayNameIndex);
+            long size = cursor.getLong(sizeIndex);
 
-        fileInfo.put("uri", fileUri.toString());
-        fileInfo.put("name", displayName);
-        fileInfo.put("size", size);
-        fileInfo.put("type", contentResolver.getType(fileUri));
-        cursor.close();
+            fileInfo.put("uri", fileUri.toString());
+            fileInfo.put("name", displayName);
+            fileInfo.put("size", size);
+            fileInfo.put("type", contentResolver.getType(fileUri));
+            cursor.close();
         }
-         WritableNativeMap writableMap = new WritableNativeMap();
-            for (Map.Entry<String, Object> entry : fileInfo.entrySet()) {
-                Object value = entry.getValue();
-                if (value instanceof String) {
-                    writableMap.putString(entry.getKey(), (String) value);
-                } else if (value instanceof Integer) {
-                    writableMap.putInt(entry.getKey(), (Integer) value);
-                } else if (value instanceof Long) {
-                    writableMap.putDouble(entry.getKey(), (Long) value);
-                } else if (value instanceof Double) {
-                    writableMap.putDouble(entry.getKey(), (Double) value);
-                } else if (value instanceof Boolean) {
-                    writableMap.putBoolean(entry.getKey(), (Boolean) value);
-                }
-                // Add more type handling as needed
+        WritableNativeMap writableMap = new WritableNativeMap();
+        for (Map.Entry<String, Object> entry : fileInfo.entrySet()) {
+            Object value = entry.getValue();
+            if (value instanceof String) {
+                writableMap.putString(entry.getKey(), (String) value);
+            } else if (value instanceof Integer) {
+                writableMap.putInt(entry.getKey(), (Integer) value);
+            } else if (value instanceof Long) {
+                writableMap.putDouble(entry.getKey(), (Long) value);
+            } else if (value instanceof Double) {
+                writableMap.putDouble(entry.getKey(), (Double) value);
+            } else if (value instanceof Boolean) {
+                writableMap.putBoolean(entry.getKey(), (Boolean) value);
             }
+            // Add more type handling as needed
+        }
         return writableMap;
     }
 
     public static WritableNativeMap getInitialIntent() {
-        return sharedFileInfo;
+        WritableNativeMap result = sharedFileInfo;
+        sharedFileInfo = null; // Clear after retrieval
+        return result;
     }
 }

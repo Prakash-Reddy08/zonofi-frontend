@@ -1,4 +1,4 @@
-import { Environment } from '@zonofi/shared';
+import { ALL_ROUTES, Environment } from '@zonofi/shared';
 import React, { useEffect, useMemo, useState } from 'react';
 import _, { isNumber } from 'lodash';
 import {
@@ -47,7 +47,7 @@ import {
   UseTableConfigSelector,
   useGetIsUserPermitted,
 } from '@zonofi/seller-utilities';
-import { useLocation } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { getConfigValue } from '@zonofi/common';
 import { fetchEventSource } from '@microsoft/fetch-event-source';
 
@@ -60,6 +60,7 @@ interface TostMsg {
 }
 
 export const useProductScreen = ({ extraComponents }) => {
+  const navigate = useNavigate();
   const [getConfigAPI, getConfigAPIResponse] = useLazyGetConfigDetailsQuery();
   const [fetchProducts, productsResponse] = useGetProductsListMutation();
   const [productSearch, productSearchResponse] = useGetProductsListMutation();
@@ -101,6 +102,7 @@ export const useProductScreen = ({ extraComponents }) => {
     type: 'new',
   });
   const [selectedId, setSelectedId] = useState(0);
+  const [selectedProductId, setSelectedProductId] = useState<number>(0);
   const [selectedIds, setSelectedIds] = useState([]);
   const [selectedRows, setSelectedRows] = useState([]);
   const [productsData, setProductsData] = useState<ProductVariants[]>([]);
@@ -214,6 +216,16 @@ export const useProductScreen = ({ extraComponents }) => {
     getConfigAPIResponse,
     getConfigAPIResponse,
   ]);
+
+  const getProductStatus = useMemo(() => {
+    if (enableProducts) return 'Enable Products';
+    if (disableProducts) return 'Disable Products';
+    if (categoryActionType === 'assign' && categoryEdit)
+      return 'Assign Category';
+    if (categoryActionType === 'remove' && categoryEdit)
+      return 'Remove Category';
+    return '';
+  }, [enableProducts, disableProducts, categoryActionType, categoryEdit]);
 
   console.log(
     'isLoading: ',
@@ -337,7 +349,7 @@ export const useProductScreen = ({ extraComponents }) => {
       let selectedSchemes: any[] = [];
 
       const findDiv = selectedFilters.find((x) => x[0] === 'Divisions');
-      const findCFA = selectedFilters.find((x) => x[0] === "CFAs");
+      const findCFA = selectedFilters.find((x) => x[0] === 'CFAs');
       const findStatus = selectedFilters.find((x) => x[0] === 'Status ');
       const findCollections = selectedFilters.find(
         (x) => x[0] === 'Collections'
@@ -449,6 +461,10 @@ export const useProductScreen = ({ extraComponents }) => {
     return navigateFunctions.navigateToUploadProducts();
   };
 
+  const goToUploadProductHistory = () => {
+    return navigateFunctions.navigateToUploadProductsHistory();
+  };
+
   const handleKeyEnter = () => {
     setShowSearchCard(false);
     dispatch(updateSearchActive(false));
@@ -538,12 +554,13 @@ export const useProductScreen = ({ extraComponents }) => {
     });
   };
 
-  const onClickEdit = (selectedProductId: number) => {
+  const onClickEdit = (selectedProductId: number, productId?: number) => {
     setIsOpenDrawer({
       open: true,
       type: 'edit',
     });
     setSelectedId(selectedProductId);
+    setSelectedProductId(productId);
     setEditOpenedFromList(true);
     productDetailsAPI({
       workspaceId: selectedPrincipal.sellerId || workspaceId,
@@ -562,7 +579,10 @@ export const useProductScreen = ({ extraComponents }) => {
     });
   };
 
-  const onClickDisableEnable = (selectedProductVariantId: number) => {
+  const onClickDisableEnable = (
+    selectedProductVariantId: number,
+    selectedProductId?: number
+  ) => {
     const selectedProduct = productsResponse?.data?.products?.find(
       (product) => {
         return (
@@ -576,6 +596,7 @@ export const useProductScreen = ({ extraComponents }) => {
       body: {
         parentSku: selectedProduct?.productVariants?.[0]?.sku,
         name: selectedProduct?.productVariants?.[0]?.name,
+        id: selectedProductId,
         productVariants: [
           {
             ...selectedProduct?.productVariants?.[0],
@@ -617,9 +638,10 @@ export const useProductScreen = ({ extraComponents }) => {
       },
     });
   };
-  const onOpenDrawer = (id: number) => {
+  const onOpenDrawer = (id: number, productId?: number) => {
     setIsOpenDeatilsDrawer(true);
     setSelectedId(id);
+    setSelectedProductId(productId);
   };
 
   const onCloseDrawer = () => {
@@ -631,8 +653,16 @@ export const useProductScreen = ({ extraComponents }) => {
     selectedTab === 1
       ? ['search']
       : cfaView
-      ? ['search', 'filter', , 'other', 'break', 'pagination']
-      : ['search', 'filter', 'download', 'other', 'break', 'pagination'];
+      ? ['search', 'filter', 'other', 'break', 'pagination']
+      : [
+          'search',
+          'filter',
+          'download',
+          'break',
+          'other',
+          'break',
+          'pagination',
+        ];
 
   // on component unmount
   useEffect(() => {
@@ -811,6 +841,10 @@ export const useProductScreen = ({ extraComponents }) => {
   }, [productsResponse, orderLines]);
 
   useEffect(() => {
+    (window as any).setIsProductDetailsDrawerOpen = setIsOpenDeatilsDrawer;
+  }, []);
+
+  useEffect(() => {
     if (selectedTab === 0 && searchKey) {
       setShowSearchCard(true);
       salesView
@@ -949,6 +983,7 @@ export const useProductScreen = ({ extraComponents }) => {
     isOpenDeatilsDrawer,
     onCloseDrawer,
     selectedId,
+    selectedProductId,
     isOpenDrawer,
     setIsOpenDrawer,
     productDetailsAPIResponse,
@@ -973,5 +1008,8 @@ export const useProductScreen = ({ extraComponents }) => {
     disableEnableProductResponse,
     showToastMessage,
     setShowToastMessage,
+    getProductStatus,
+    setSelectedProductId,
+    goToUploadProductHistory,
   };
 };

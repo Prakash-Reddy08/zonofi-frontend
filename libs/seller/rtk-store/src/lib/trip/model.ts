@@ -75,8 +75,6 @@ export interface TripClockoutRequest {
     sellerWorkspaceId: string;
   };
   body: {
-    clockOutTime: string;
-    teamMemberId: string;
     clockOutLocation: TripLocation;
     tripId: string;
   };
@@ -150,8 +148,10 @@ export interface DayActivity {
 export interface TripClockInHistoryRequest {
   sellerWorkspaceId: string;
   teamMemberId: string;
-  startDate: string; // format (YYYY-MM-DD)
-  endDate: string;
+  startDate?: string; // format (YYYY-MM-DD)
+  endDate?: string;
+  isActive?: boolean;
+  isToday?: boolean;
 }
 
 export interface ClockInData {
@@ -200,8 +200,8 @@ export interface TripCustomerDetails {
 }
 
 export interface TripCheckInHistoryRequest {
-  startDate: string; //2025-02-24
-  endDate: string; // 2025-02-24
+  startDate?: string; //2025-02-24
+  endDate?: string; // 2025-02-24
   sellerWorkspaceId: string;
   isActive?: boolean;
 }

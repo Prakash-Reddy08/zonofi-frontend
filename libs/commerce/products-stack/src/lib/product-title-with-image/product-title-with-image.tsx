@@ -1,8 +1,16 @@
-import React from 'react';
+import React, { useState, useEffect, useContext } from 'react';
 import './product-title-with-image.scss';
-import { ProductImage, TexWithTruncate, getTagItem } from '@zonofi/shared';
+import {
+  ProductImage,
+  TexWithTruncate,
+  getTagItem,
+  colors,
+  ThemeContext,
+} from '@zonofi/shared';
 import { ProductVariants, SchemeTypes } from '@zonofi/seller-rtk-store';
 import { OfferTooltip } from '@zonofi/seller-design-system';
+import Popup from 'reactjs-popup';
+import _ from 'lodash';
 
 interface ProductTitleWithImageProps {
   product: ProductVariants;
@@ -14,9 +22,38 @@ export const ProductTitleWithImage: React.FC<ProductTitleWithImageProps> = ({
   onClick,
 }) => {
   const additionalOffers = product?.promotions?.slice(2);
+
+  // **Determine how many tags to show based on screen width**
+  const [visibleTagsCount, setVisibleTagsCount] = useState(2);
+
+  // const updateVisibleTags = () => {
+  //   setVisibleTagsCount(window.innerWidth < 1279 ? 1 : 2);
+  // };
+  const updateVisibleTags = () => {
+    if (window.innerWidth < 1279) {
+      setVisibleTagsCount(1);
+    } else if (window.innerWidth >= 1280 && window.innerWidth <= 1479) {
+      setVisibleTagsCount(2);
+    } else {
+      setVisibleTagsCount(3);
+    }
+  };
+
+  useEffect(() => {
+    updateVisibleTags();
+    window.addEventListener('resize', updateVisibleTags);
+    return () => window.removeEventListener('resize', updateVisibleTags);
+  }, []);
+
+  const categories = product?.categories || [];
+  const visibleTags = categories.slice(0, visibleTagsCount);
+  const moreTags = categories.slice(visibleTagsCount);
+
   return (
     <div className="product-title-with-image" onClick={onClick}>
-      <ProductImage productImage={product?.assets?.[0]?.redirectUrl} />
+      <div className="proImage">
+        <ProductImage productImage={product?.assets?.[0]?.redirectUrl} />
+      </div>
       <div className="product-title-with-image-info">
         <div className="product-title-with-image-title">
           <span className="product-title-with-image-sku  primary-font-regular">
@@ -24,7 +61,7 @@ export const ProductTitleWithImage: React.FC<ProductTitleWithImageProps> = ({
               title={`SKU: ${product?.sku}`}
               truncateValue={28}
               color="#595959"
-              fontSize={11}
+              fontSize={12}
             />
           </span>
           {product?.promotions?.length !== 0 ? (
@@ -39,9 +76,10 @@ export const ProductTitleWithImage: React.FC<ProductTitleWithImageProps> = ({
                         : 'Discount'
                     }
                     text={
-                      item?.promotionType === SchemeTypes.BUYXGETY
-                        ? `Buy ${item?.minQtyASC} Qty, get ${item?.freeQtyASC} free`
-                        : `Buy ${item?.minQtyASC} Qty, get ${item?.discount} % off`
+                      item?.name
+                      // item?.promotionType === SchemeTypes.BUYXGETY
+                      //   ? `Buy ${item?.minQtyASC} Qty, get ${item?.freeQtyASC} free`
+                      //   : `Buy ${item?.minQtyASC} Qty, get ${item?.discount} % off`
                     }
                     promotionId={item?.id}
                   />
@@ -55,17 +93,87 @@ export const ProductTitleWithImage: React.FC<ProductTitleWithImageProps> = ({
             </>
           ) : null}
         </div>
-        <span className="product-title-with-image-name  primary-font-bold">
-          {product?.name}
+        <span className="product-title-with-image-name primary-font-semibold">
+          {_.startCase(product?.name)}
         </span>
-        <span className="product-title-with-image-categories  primary-font-regular">
-          {product?.categories?.map(
+        <span
+          className="product-title-with-image-categories  primary-font-regular"
+          style={{ gap: '4px' }}
+        >
+          {/* {product?.categories?.map(
             (item: any) =>
               item &&
               getTagItem(item['categoryName'], 20, false, false, () => null)
+          )} */}
+          {visibleTags.map((item, index) =>
+            item ? <TagItem key={index} mainText={item.categoryName} /> : null
           )}
+          {moreTags.length > 0 && <MoreCategories tags={moreTags} />}
         </span>
       </div>
     </div>
+  );
+};
+
+// **Single Tag Component**
+const TagItem: React.FC<{ mainText: string }> = ({ mainText }) => {
+  const backGrounds = colors.productTagColors;
+  const bgColor = backGrounds[mainText.length % backGrounds.length];
+  const { theme } = useContext(ThemeContext);
+
+  return (
+    <div
+      className="tag-item"
+      style={{
+        backgroundColor: bgColor.background,
+        padding: '2px 4px',
+        borderRadius: 4,
+        display: 'flex',
+        alignItems: 'center',
+      }}
+    >
+      <span
+        style={{
+          color: bgColor?.color ?? colors.white.color,
+          fontSize: 12,
+          ...theme.fontConfig.regular,
+        }}
+      >
+        {mainText}
+      </span>
+    </div>
+  );
+};
+
+// **Popup for More Categories**
+const MoreCategories: React.FC<{ tags: { categoryName: string }[] }> = ({
+  tags,
+}) => {
+  const { theme } = useContext(ThemeContext);
+
+  return (
+    <Popup
+      trigger={
+        <div
+          className="more-chip-tags-count"
+          style={{ ...theme.fontConfig.regular, color: theme.text.primary }}
+        >
+          {`+ ${tags.length}`}
+        </div>
+      }
+      on={['hover']}
+      closeOnEscape
+      arrow={false}
+      position="bottom left"
+    >
+      <div
+        className="more-chip-tags-popup"
+        style={{ width: 'auto', minWidth: '80px' }}
+      >
+        {tags.map((tag, index) => (
+          <TagItem key={index} mainText={tag.categoryName} />
+        ))}
+      </div>
+    </Popup>
   );
 };

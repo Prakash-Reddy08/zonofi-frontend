@@ -20,6 +20,7 @@ import {
   updateSearchKey,
   updateSearchActive,
   CampaignDetails,
+  WhatsappTemplateData,
 } from '@zonofi/seller-rtk-store';
 import { ImageUploadModalContent } from './views';
 import { DrawerWrapper } from '../../../drawer-wrapper';
@@ -43,13 +44,45 @@ export interface CampaignDataProps {
   productsIds?: string[];
   assignedProductIds?: string[];
   assignedCustomerIds?: string[];
+  assignedParsedCustomerIds?: string[];
+  selectedCampaignId?: string;
   customersIds?: string[];
+  draftCustomerIds?: string[];
+  isfooterIncludes?: boolean;
   uri?: string;
   imageUri?: string;
   fileError?: boolean;
   uploadFile?: File | undefined;
   publishNow: boolean;
   status?: PublishStatus;
+  messages?: { id: string; value: string; msgId: string; isActive: boolean }[];
+  template?: WhatsappTemplateData;
+  whatsAddEnabled?: boolean;
+  footerText?: string;
+  buttons?: string[];
+  headerDetails?: {
+    campaignHeaderFormat: string;
+    headerText: string;
+    dataUrl: any;
+  };
+  headerText?: string;
+  AddId?: string;
+  postId?: string;
+  templateDescription?: string;
+  scheduleEnable?: boolean;
+  startDate?: any;
+  endDate?: any;
+  startTime?: any;
+  endTime?: any;
+  totalCustomers?: number;
+
+  productList?: {
+    imgUrl: string;
+    messages: { id: string; value: string }[];
+    productDescription: string;
+  }[];
+  dateError: string;
+  
 }
 
 export const CreateCampaignDrawer: React.FC<CreateCampaignDrawerProps> = ({
@@ -186,12 +219,12 @@ export const CreateCampaignDrawer: React.FC<CreateCampaignDrawerProps> = ({
           />
         }
         customModalStyle={{
-          width: '48%',
-          height: '65%',
+          width: 730,
+          height: 550,
           borderRadius: 16,
           minWidth: 480,
           minHeight: 440,
-          padding: 50,
+          padding: 34,
           paddingRight: 70,
           paddingLeft: 70,
         }}

@@ -1,6 +1,6 @@
 import React, { useContext } from 'react';
 import './chat-action-message-info-drawer.scss';
-import { ThemeContext, colors } from '@zonofi/shared';
+import { SHARED_SVGS, ThemeContext, colors } from '@zonofi/shared';
 import { ChatSVGS } from '@zonofi/chats-common';
 import { MessageInsight } from './components/message-insight';
 import { useChatActionMessageInfoDrawer } from './hooks/useChatActionMessageInfoDrawer';
@@ -56,7 +56,7 @@ export const ChatActionMessageInfoDrawer: React.FC = () => {
       <div
         className="chat-action-message-info-preview"
         style={{
-          backgroundImage: `url(${ChatSVGS.ChatBackground})`,
+          backgroundImage: `url(${SHARED_SVGS.ChatBackground})`,
           backgroundRepeat: 'repeat',
           backgroundColor: '#FCF9F3',
         }}

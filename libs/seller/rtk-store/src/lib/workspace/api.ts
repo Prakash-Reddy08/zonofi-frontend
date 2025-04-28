@@ -10,6 +10,8 @@ import {
   SignedUrlResponse,
   Principal,
   CreatePrincipalWorkspaceResponse,
+  BillingAndPlanDetailsRequest,
+  BillingAndPlanDetailsResponse,
 } from './model';
 import { addWorkspace } from './slice';
 
@@ -172,6 +174,18 @@ export const workspaceApi = Api.injectEndpoints({
         };
       },
     }),
+    getBillingAndPlanDetails: builder.query<
+      BillingAndPlanDetailsResponse,
+      BillingAndPlanDetailsRequest
+    >({
+      query(arg) {
+        return {
+          url: `/hub/rewards-vault/api/billing/planDetails/${arg.sellerWorkspaceId}`,
+          method: 'GET',
+          params: { sellerWorkspaceId: arg.sellerWorkspaceId },
+        };
+      },
+    }),
   }),
 });
 
@@ -187,4 +201,5 @@ export const {
   useLazyDeleteDocumentQuery,
   useCreatePrincipalWorkspaceMutation,
   useLazyGetSignedUrlListQuery,
+  useLazyGetBillingAndPlanDetailsQuery,
 } = workspaceApi;

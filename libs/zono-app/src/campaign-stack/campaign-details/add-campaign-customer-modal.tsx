@@ -1,5 +1,6 @@
 import { Ref, forwardRef } from 'react';
-import { ActivityIndicator, FlatList, View } from 'react-native';
+import { FlatList, View } from 'react-native';
+import { ActivityIndicator } from 'react-native-paper';
 import { SVGS } from '../../assets';
 import { Strings } from '../../locales';
 import { getMetricValue } from '../../helpers';

@@ -25,12 +25,14 @@ export const useGetClockinTime = (
       ((duration?.minutes() || 0) + (totalWorkingHours?.minutes || 0)) % 60;
 
     const totalHours =
-      (duration?.hours() || 0) +
+      Math.floor(duration?.asHours() || 0) +
       (totalWorkingHours?.hours || 0) +
       remainingHours;
 
     return {
-      hours: isLastClockinSame ? duration?.hours() || 0 : totalHours,
+      hours: isLastClockinSame
+        ? Math.floor(duration?.asHours() || 0)
+        : totalHours,
       mins: isLastClockinSame ? duration?.minutes() || 0 : totalMinutes,
     };
   };

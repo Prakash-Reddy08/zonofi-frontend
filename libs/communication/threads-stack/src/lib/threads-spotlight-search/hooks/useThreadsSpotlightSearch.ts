@@ -1,34 +1,43 @@
 import {
   ChannelCustomType,
+  useGetChannelDetails,
   useGetPaginatedThreadsList,
 } from '@zonofi/chats-common';
 import { ChatActionType } from '@zonofi/common';
 import {
+  CustomerThreadItem,
   dispatch,
   getCustomerThreads,
   getSelectedPrincipalAccount,
   getWorkspaceId,
   updateChatActionDrawer,
   updateCurrentChannel,
+  updateNotFoundChannelId,
   useAppSelector,
   useLazySearchThreadsQuery,
 } from '@zonofi/seller-rtk-store';
-import React, { useEffect, useState, useCallback } from 'react';
+import React, { useEffect, useState, useCallback, useRef } from 'react';
 
 const BUTTONS_COUNT = 4;
 export const useThreadsSpotlightSearch = (
   isSpotlightSearchOpen: boolean,
-  closeSpotlightSearch: () => void
+  closeSpotlightSearch: () => void,
+  createCustomerDrawerOpen: boolean,
+  setCreateCustomerDrawerOpen: React.Dispatch<React.SetStateAction<boolean>>
 ) => {
   const sellerWorkSpaceId = useAppSelector(
     getSelectedPrincipalAccount
   ).principalWorkspaceId;
-  const { fetchChannelMetadataByIds } = useGetPaginatedThreadsList(
-    ChannelCustomType.CustomerThread
-  );
+  // const { fetchChannelMetadataByIds } = useGetPaginatedThreadsList(
+  //   ChannelCustomType.CustomerThread
+  // );
+  const inputRef = useRef<HTMLInputElement | null>(null);
   const [query, setQuery] = useState('');
   const [dropdownVisible, setDropdownVisible] = useState(false);
   const [isKeyboardFocus, setIsKeyboardFocus] = useState<boolean>(true);
+  const [customerThreadsItems, setCustomerThreadsItems] = useState<
+    CustomerThreadItem[]
+  >([]);
   const [searchThreadsAPI, searchThreadsAPIResponse] =
     useLazySearchThreadsQuery();
   const workSpaceId = useAppSelector(getWorkspaceId);
@@ -41,9 +50,11 @@ export const useThreadsSpotlightSearch = (
 
   const [focusedBtnIndex, setFocusedBtnIndex] = useState<number>(1);
 
-  useEffect(() => {
-    setDropdownVisible(query.trim().length > 0);
-  }, [query]);
+  const { getChannelDetails } = useGetChannelDetails({
+    onSuccess: (data) => {
+      console.log('data', data);
+    },
+  });
 
   const handleKeyDown = (event: React.KeyboardEvent) => {
     if (totalItems === 0) return;
@@ -93,6 +104,21 @@ export const useThreadsSpotlightSearch = (
     if (!isKeyboardFocus) setFocusedIndex(index);
   };
 
+  const onAddNewCustomerClick = () => {
+    closeSearch();
+    setCreateCustomerDrawerOpen(true);
+  };
+
+  const closeCreateCustomerDrawer = () => {
+    closeSearch();
+    setCreateCustomerDrawerOpen(false);
+  };
+
+  const closeSearch = () => {
+    closeSpotlightSearch();
+    setQuery('');
+  };
+
   const handleMouseHoverBtn = useCallback((index: number) => {
     setIsKeyboardFocus(false);
     setFocusedBtnIndex(index);
@@ -104,10 +130,12 @@ export const useThreadsSpotlightSearch = (
         (thread) => thread.id === channelId
       );
       if (!foundChannel) {
-        await fetchChannelMetadataByIds([channelId]);
+        // this triggers useeffect in threads-list-screen
+        dispatch(updateNotFoundChannelId(channelId));
       }
       dispatch(updateCurrentChannel(channelId));
-      closeSpotlightSearch();
+      closeSearch();
+      getChannelDetails(channelId);
     },
     [customerThreads]
   );
@@ -118,7 +146,7 @@ export const useThreadsSpotlightSearch = (
         (thread) => thread.id === channelId
       );
       if (!foundChannel) {
-        await fetchChannelMetadataByIds([channelId]);
+        // await fetchChannelMetadataByIds([channelId]);
       }
       await dispatch(updateCurrentChannel(channelId));
       await dispatch(
@@ -128,7 +156,7 @@ export const useThreadsSpotlightSearch = (
           customerId,
         })
       );
-      closeSpotlightSearch();
+      closeSearch();
     },
     [customerThreads]
   );
@@ -139,17 +167,17 @@ export const useThreadsSpotlightSearch = (
         (thread) => thread.id === channelId
       );
       if (!foundChannel) {
-        await fetchChannelMetadataByIds([channelId]);
+        // await fetchChannelMetadataByIds([channelId]);
       }
       await dispatch(updateCurrentChannel(channelId));
       await dispatch(
         updateChatActionDrawer({
           open: true,
-          type: ChatActionType.SEND_PAYMENT_RECEIPT,
+          type: ChatActionType.SEND_PAYMENT_REQUEST,
           customerId,
         })
       );
-      closeSpotlightSearch();
+      closeSearch();
     },
     [customerThreads]
   );
@@ -160,7 +188,7 @@ export const useThreadsSpotlightSearch = (
         (thread) => thread.id === channelId
       );
       if (!foundChannel) {
-        await fetchChannelMetadataByIds([channelId]);
+        // await fetchChannelMetadataByIds([channelId]);
       }
       await dispatch(updateCurrentChannel(channelId));
       await dispatch(
@@ -170,10 +198,20 @@ export const useThreadsSpotlightSearch = (
           customerId,
         })
       );
-      closeSpotlightSearch();
+      closeSearch();
     },
     [customerThreads]
   );
+
+  useEffect(() => {
+    if (isSpotlightSearchOpen && inputRef.current) {
+      inputRef.current.focus();
+    }
+  }, [isSpotlightSearchOpen]);
+
+  useEffect(() => {
+    setDropdownVisible(query.trim().length > 0);
+  }, [query]);
 
   useEffect(() => {
     const handleMouseMove = () => setIsKeyboardFocus(false);
@@ -182,6 +220,25 @@ export const useThreadsSpotlightSearch = (
       window.removeEventListener('mousemove', handleMouseMove);
     };
   }, []);
+
+  useEffect(() => {
+    if (searchThreadsAPIResponse?.data?.customerThreads) {
+      const customerThreads: CustomerThreadItem[] =
+        searchThreadsAPIResponse?.data?.customerThreads.map((item) => ({
+          channel_channelSubType: item?.channelSubType,
+          inviteId: item?.customerId,
+          phone: item?.customer?.phone,
+          channelId: item?.id,
+          channelName: item?.name,
+          createdAt: '',
+          name: item?.customer?.name,
+          distributorCode: item?.customer?.distributorCode,
+          companyName: item?.customer?.companyName,
+        }));
+
+      setCustomerThreadsItems(customerThreads);
+    }
+  }, [searchThreadsAPIResponse]);
 
   useEffect(() => {
     const handleKeyDownGlobal = (event: KeyboardEvent) => {
@@ -219,8 +276,7 @@ export const useThreadsSpotlightSearch = (
         focusedBtnIndex !== -1 &&
         event.key === 'Enter'
       ) {
-        const foundChannel =
-          searchThreadsAPIResponse?.data?.customerThreads?.[focusedIndex];
+        const foundChannel = customerThreadsItems?.[focusedIndex];
         if (focusedBtnIndex === 0) {
           handleCustomerClick(foundChannel?.channelId || '');
         }
@@ -260,6 +316,7 @@ export const useThreadsSpotlightSearch = (
     handleSendInvoice,
     handleSendPaymentRequest,
     searchThreadsAPIResponse,
+    customerThreadsItems,
     totalItems,
     isSpotlightSearchOpen,
     closeSpotlightSearch,
@@ -298,10 +355,16 @@ export const useThreadsSpotlightSearch = (
     focusedBtnIndex,
     setFocusedBtnIndex,
     searchThreadsAPIResponse,
+    customerThreadsItems,
     isSearching,
     handleCustomerClick,
     handleCreateOrderClick,
     handleSendPaymentRequest,
     handleSendInvoice,
+    createCustomerDrawerOpen,
+    onAddNewCustomerClick,
+    closeCreateCustomerDrawer,
+    closeSearch,
+    inputRef,
   };
 };

@@ -1,13 +1,9 @@
 import { createDrawerNavigator } from '@react-navigation/drawer';
-import {
-  getUserChannelGroups,
-  getUserId,
-  store,
-  useAppSelector,
-} from '@zonofi/seller-rtk-store';
+import { getUserChannelGroups, useAppSelector } from '@zonofi/seller-rtk-store';
 import {
   ACTUAL_WIDTH,
   LanguageSelectionModal,
+  ErrorBoundary,
   SideDrawer,
   ZONOAPPROUTES,
   colors,
@@ -23,7 +19,6 @@ const Drawer = createDrawerNavigator<SideDrawerStackParamList>();
 
 export const SideDrawerStack: React.FC = () => {
   const pubnub = usePubNub();
-  const userId = getUserId(store.getState());
   const channelGroups = useAppSelector(getUserChannelGroups);
   const ref = useRef<BottomSheetModal>(null);
 
@@ -32,20 +27,19 @@ export const SideDrawerStack: React.FC = () => {
   React.useEffect(() => {
     if (pubnub) {
       try {
-        const inboundChannel = `${userId}_inbound_v1`;
-        pubnub.subscribe({
-          channels: [`${userId}_zonofi_alerts`, inboundChannel],
-          channelGroups: channelGroups,
-          withPresence: true,
-        });
+        if (channelGroups.length !== 0) {
+          pubnub.subscribe({
+            channelGroups: channelGroups,
+          });
+        }
       } catch (e) {
         console.error(e);
       }
     }
-  }, [pubnub, userId]);
+  }, [channelGroups]);
 
   return (
-    <>
+    <ErrorBoundary>
       <Drawer.Navigator
         screenOptions={{
           headerShown: false,
@@ -71,6 +65,6 @@ export const SideDrawerStack: React.FC = () => {
         />
       </Drawer.Navigator>
       <LanguageSelectionModal ref={ref} />
-    </>
+    </ErrorBoundary>
   );
 };

@@ -13,7 +13,6 @@ import { colors, globalStyles } from '../../styles';
 import { InvoiceChartData } from '../../types';
 import { Box } from './commons';
 import { EmptyChartView } from './commons/empty-chart-view';
-import { LoadingChartView } from './commons/loading-chart-view';
 import { Text } from '../../common';
 import { Strings } from '../../locales';
 
@@ -99,9 +98,7 @@ export const InvoicesBarChart: React.FC<Props> = ({ data }) => {
           </View>
         </View>
       </View>
-      {data?.isLoading ? (
-        <LoadingChartView />
-      ) : maxInvoice <= 0 || chartData?.length === 0 ? (
+      {maxInvoice <= 0 || chartData?.length === 0 ? (
         <EmptyChartView />
       ) : (
         <VictoryChart

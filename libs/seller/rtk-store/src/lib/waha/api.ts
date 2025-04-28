@@ -15,6 +15,8 @@ import {
   DisconnectWahaRequest,
   GetWaGroupMessagesRequest,
   GetWaGroupMessagesResponse,
+  GenerateEmbeddedSignupLinkRequest,
+  GenerateEmbeddedSignupLinkResponse,
 } from './model';
 
 export const getConnectedUsersDataApi = Api.injectEndpoints({
@@ -30,6 +32,8 @@ export const getConnectedUsersDataApi = Api.injectEndpoints({
           params: args,
         };
       },
+
+      
     }),
     createLinkUserApi: builder.mutation<
       CreateLinkApiResponse,
@@ -114,6 +118,18 @@ export const getConnectedUsersDataApi = Api.injectEndpoints({
         };
       },
     }),
+    generateEmbeddedSignupLink: builder.query<
+      GenerateEmbeddedSignupLinkResponse,
+      GenerateEmbeddedSignupLinkRequest
+    >({
+      query(arg) {
+        return {
+          url: 'hub/orgs/api/whatsapp-config/generate-embedded-signup-link',
+          method: 'GET',
+          params: arg,
+        };
+      },
+    }),
   }),
 });
 
@@ -125,4 +141,5 @@ export const {
   useDisconnectWahaMutation,
   useMakeWabaAsDefaultMutation,
   useLazyGetWaGroupMessagesQuery,
+  useLazyGenerateEmbeddedSignupLinkQuery,
 } = getConnectedUsersDataApi;

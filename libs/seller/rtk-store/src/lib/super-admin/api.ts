@@ -22,7 +22,7 @@ export const superAdminApi = Api.injectEndpoints({
         };
       },
     }),
-    mappingReport:builder.mutation<any, any>({
+    mappingReport: builder.mutation<any, any>({
       query(body) {
         return {
           url: `reports/api/v2/mapping-report`,
@@ -31,14 +31,13 @@ export const superAdminApi = Api.injectEndpoints({
         };
       },
     }),
-    mappingDownload:builder.mutation<any, any>({
+    mappingDownload: builder.mutation<any, any>({
       query(body) {
         return {
           url: `reports/api/v2/mapping-report/download`,
           method: 'POST',
           body: body,
           responseHandler: (response) => response.arrayBuffer(),
-
         };
       },
     }),
@@ -59,6 +58,100 @@ export const superAdminApi = Api.injectEndpoints({
         };
       },
     }),
+    getWabaUsersList: builder.query<any, any>({
+      query(arg) {
+        const { params } = arg;
+        return {
+          url: `admin/whatsapp-config/v2`,
+          method: 'GET',
+          params: params,
+        };
+      },
+    }),
+    getWabaTemplateListByWabaId: builder.query<any, any>({
+      query(arg) {
+        const { wabaId } = arg;
+        return {
+          url: `admin/templates/platform/${wabaId}`,
+          method: 'GET',
+        };
+      },
+    }),
+    getWabaMasterTemplateList: builder.query<any, any>({
+      query(arg) {
+        const { params } = arg;
+        return {
+          url: `admin/templates`,
+          method: 'GET',
+          params: params,
+        };
+      },
+    }),
+    createOrUpdateTemplate: builder.mutation<any, any>({
+      query(arg) {
+        const data = arg;
+        return {
+          url: `admin/templates/platform/update`,
+          method: 'POST',
+          body: data,
+        };
+      },
+    }),
+    getTemplatesForEdit: builder.query<any, any>({
+      query(arg) {
+        const { sellerWorkspaceId } = arg;
+        const { params } = arg;
+        return {
+          url: `admin/templates/platform/${sellerWorkspaceId}`,
+          method: 'GET',
+          params: params,
+        };
+      },
+    }),
+    refreshTemplateList: builder.query<any, any>({
+      query(arg) {
+        const { sellerWorkspaceId } = arg;
+        return {
+          url: `admin/templates/refresh/${sellerWorkspaceId}`,
+          method: 'GET',
+        };
+      },
+    }),
+    getPRFileChanges: builder.query<any, any>({
+      query(arg) {
+        return {
+          url: `admin/platform/file-changes`,
+          method: 'GET',
+        };
+      },
+    }),
+    createVersion: builder.mutation<any, any>({
+      query(arg) {
+        return {
+          url: `admin/platform/version`,
+          method: 'POST',
+          body: arg,
+        };
+      },
+    }),
+    publishTemplates: builder.mutation<any, any>({
+      query(arg) {
+        const { sellerWorkspaceId, body } = arg;
+        return {
+          url: `admintemplates/platform/publish/${sellerWorkspaceId}`,
+          method: 'POST',
+          body: body,
+        };
+      },
+    }),
+    getVersionList: builder.query<any, void>({
+      query(arg) {
+        return {
+          url: `admin/platform/versions`,
+          method: 'GET',
+        };
+      },
+    }),
   }),
 });
 export const {
@@ -67,5 +160,15 @@ export const {
   useLazyGetWorkspaceRolesListQuery,
   useLazyGetUserSupportListQuery,
   useMappingReportMutation,
-useMappingDownloadMutation
+  useMappingDownloadMutation,
+  useLazyGetWabaUsersListQuery,
+  useLazyGetWabaTemplateListByWabaIdQuery,
+  useLazyGetVersionListQuery,
+  useLazyGetTemplatesForEditQuery,
+  useLazyGetPRFileChangesQuery,
+  useLazyRefreshTemplateListQuery,
+  useCreateOrUpdateTemplateMutation,
+  useCreateVersionMutation,
+  usePublishTemplatesMutation,
+  useLazyGetWabaMasterTemplateListQuery,
 } = superAdminApi;

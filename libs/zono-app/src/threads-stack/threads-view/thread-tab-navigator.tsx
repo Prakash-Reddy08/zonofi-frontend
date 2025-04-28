@@ -2,6 +2,7 @@ import React, { forwardRef, Ref, useMemo } from 'react';
 import { View, Text, StyleSheet, ScrollView } from 'react-native';
 import { colors, globalStyles } from '../../styles';
 import {
+  getShowRoutesState,
   getTotalUnreadCountByType,
   getWorkspace,
   TrackEventType,
@@ -15,7 +16,6 @@ import { Strings } from '../../locales';
 interface ThreadsTabNavigatorProps {
   selectedTab: number;
   onTabPress: (val: number) => void;
-  showRoutes?: boolean;
 }
 
 const MIN_TAB_WIDTH = ACTUAL_WIDTH / 3;
@@ -27,12 +27,10 @@ interface ThreadsTabData {
 }
 
 export const ThreadsTabNavigator = forwardRef(
-  (
-    { showRoutes = false, ...props }: ThreadsTabNavigatorProps,
-    ref: Ref<ScrollView>
-  ) => {
+  (props: ThreadsTabNavigatorProps, ref: Ref<ScrollView>) => {
     const workspace = useAppSelector(getWorkspace);
     const isBuyerAndSeller = workspace?.isBuyer && workspace?.isSeller;
+    const showRoutes = useAppSelector(getShowRoutesState);
 
     const {
       customerThreadUnreadCount,

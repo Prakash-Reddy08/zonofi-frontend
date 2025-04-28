@@ -1,4 +1,3 @@
-import { elementInViewport } from '@zonofi/common';
 import {
   WEBROUTES,
   dispatch,
@@ -25,6 +24,7 @@ import {
   useGetTrackPODetailsMutation,
   getCatalogPreference,
   updateCatalogPreference,
+  CategoryTreeItem,
 } from '@zonofi/zono-money-store';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
@@ -65,9 +65,10 @@ export const useCatalogScreen = () => {
   const [searchKey, setSearchKey] = useState('');
   const [productsList, setProductsList] = useState<CatalogListData[]>([]);
   const [selectedCategories, setSelectedCategories] = useState<
-    CategoryFilterItem[]
+    CategoryTreeItem[]
   >([]);
-  const [categories, setCategories] = useState<CategoryFilterItem[]>([]);
+
+  const [categories, setCategories] = useState<CategoryTreeItem>();
   const [error, setError] = useState({
     show: false,
     code: null,
@@ -251,22 +252,6 @@ export const useCatalogScreen = () => {
     }
   };
 
-  const onClickCategory = (item: CategoryFilterItem) => {
-    setSelectedCategories((prevState) => {
-      let temp = [...prevState];
-
-      const index = temp.findIndex(
-        (obj) => obj?.categoryId === item?.categoryId
-      );
-      if (index === -1) {
-        temp.push(item);
-      } else {
-        temp.splice(index, 1);
-      }
-      return temp;
-    });
-  };
-
   const getName = (name: string) => {
     let words = name.split(' ');
     return words.map((word) => word.charAt(0).toUpperCase()).join('');
@@ -290,12 +275,20 @@ export const useCatalogScreen = () => {
       }
     }
   };
-  const getProductsList = () => {
+  const getProductsList = (isPageChange?: boolean) => {
     setError({
       show: false,
       code: null,
       message: '',
     });
+    if (
+      isPageChange &&
+      listProductsAPIResponse?.isSuccess &&
+      listProductsAPIResponse?.data?.endRecord >=
+        listProductsAPIResponse?.data?.total
+    ) {
+      return;
+    }
     listProductsAPI({
       workspaceId,
       params: {
@@ -306,10 +299,14 @@ export const useCatalogScreen = () => {
       body: {
         ...(searchKey?.length !== 0 ? { searchKey: searchKey } : {}),
         sortDirection: 'ASC',
-        includeCategoryCodesList: true,
+        includeCategoryCodesList: false,
+        includeCategoryTreeList: true,
         ...(searchKey?.length === 0
-          ? { categoryCodes: selectedCategories?.map((i) => i?.categoryCode) }
+          ? {
+              categoryCodes: selectedCategories?.map((i) => i?.categoryCode),
+            }
           : {}),
+        ...(inviteData?.isMember ? { customerId: customerId } : {}),
       },
     });
   };
@@ -333,9 +330,10 @@ export const useCatalogScreen = () => {
         campaignType: getCampaignDetailsResponse?.data?.data?.type,
         pageNo,
         pageSize: 20,
-        // ...(searchKey?.length === 0
-        //   ? { categoryCodes: selectedCategories?.map((i) => i?.categoryCode) }
-        //   : {}),
+        includeCategoryTreeList: true,
+        ...(searchKey?.length === 0
+          ? { categoryCodes: selectedCategories?.map((i) => i?.categoryCode) }
+          : {}),
       });
     }
   };
@@ -427,18 +425,11 @@ export const useCatalogScreen = () => {
         },
       });
     }
-  }, [campaignId]);
+  }, [campaignId, customerId, getCampaignDetails, workspaceId]);
 
   useEffect(() => {
     if (isCatalogue) {
-      if (
-        listProductsAPIResponse?.isSuccess &&
-        listProductsAPIResponse?.data?.endRecord >=
-          listProductsAPIResponse?.data?.total
-      ) {
-        return;
-      }
-      getProductsList();
+      getProductsList(true);
     }
   }, [isCatalogue, pageNo]);
 
@@ -521,10 +512,10 @@ export const useCatalogScreen = () => {
         }
       }
       if (
-        listProductsAPIResponse?.data?.categoryCodes?.length >
-        categories?.length
+        listProductsAPIResponse?.data?.categoryTree?.[0]?.children?.length >
+        (categories?.children?.length || 0)
       ) {
-        setCategories(listProductsAPIResponse?.data?.categoryCodes);
+        setCategories(listProductsAPIResponse?.data?.categoryTree?.[0]);
       }
       if (selectedCategories?.length === 0) {
         setProductsList((prevState) => {
@@ -532,9 +523,15 @@ export const useCatalogScreen = () => {
         });
       } else {
         setIsEmpty(false);
-        setProductsList((prevState) => {
-          return [...productsToAdd];
-        });
+        if (listProductsAPIResponse?.originalArgs?.params?.pageNo !== 1) {
+          setProductsList((prevState) => {
+            return [...prevState, ...productsToAdd];
+          });
+        } else {
+          setProductsList((prevState) => {
+            return [...productsToAdd];
+          });
+        }
       }
     } else if (listProductsAPIResponse?.isError) {
       console.log('error: ', listProductsAPIResponse?.error);
@@ -782,7 +779,6 @@ export const useCatalogScreen = () => {
         workspaceId,
         sellerWorkspaceId: workspaceId,
       });
-
       const newData = getCampaignProductsAPIResponse?.data?.data?.products?.map(
         (item) => {
           let pv = item?.productVariants?.[0];
@@ -817,10 +813,12 @@ export const useCatalogScreen = () => {
         }
       }
       if (
-        listProductsAPIResponse?.data?.categoryCodes?.length >
-        categories?.length
+        getCampaignProductsAPIResponse?.data?.data?.categoryTree?.[0]?.children
+          ?.length > (categories?.children?.length || 0)
       ) {
-        setCategories(listProductsAPIResponse?.data?.categoryCodes);
+        setCategories(
+          getCampaignProductsAPIResponse?.data?.data?.categoryTree?.[0]
+        );
       }
       if (selectedCategories?.length === 0) {
         setProductsList((prevState) => {
@@ -828,9 +826,15 @@ export const useCatalogScreen = () => {
         });
       } else {
         setIsEmpty(false);
-        setProductsList((prevState) => {
-          return [...newData];
-        });
+        if (getCampaignProductsAPIResponse?.originalArgs?.pageNo !== 1) {
+          setProductsList((prevState) => {
+            return [...prevState, ...newData];
+          });
+        } else {
+          setProductsList((prevState) => {
+            return [...newData];
+          });
+        }
       }
     } else if (getCampaignDetailsResponse?.isError) {
       console.log('error: ', getCampaignDetailsResponse?.error);
@@ -1091,7 +1095,6 @@ export const useCatalogScreen = () => {
     setCategories,
     selectedCategories,
     setSelectedCategories,
-    onClickCategory,
     productsList,
     setProductsList,
     onScroll,

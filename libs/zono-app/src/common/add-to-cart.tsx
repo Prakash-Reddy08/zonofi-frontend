@@ -8,12 +8,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { flatMap, isUndefined } from 'lodash';
 import React, { useMemo, useState } from 'react';
-import {
-  ActivityIndicator,
-  StyleSheet,
-  TouchableOpacity,
-  View,
-} from 'react-native';
+import { StyleSheet, TouchableOpacity, View } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import { Strings } from '../locales';
 import Icon from 'react-native-easy-icon';
@@ -28,6 +23,7 @@ import {
 import { GradientButton } from './gradient-button';
 import { Text } from './text';
 import { TextInput } from './text-input';
+import { ACTUAL_WIDTH } from '../constants';
 
 enum AddToCartVariant {
   CART = 'cart',
@@ -422,7 +418,8 @@ const styles = (variant: AddToCartVariant) =>
     addToCartButton:
       variant === AddToCartVariant.DETAILS
         ? {
-            ...globalStyles.pV12,
+            ...globalStyles.pV8,
+            width: ACTUAL_WIDTH * 0.9,
             ...globalStyles.borderRd50,
           }
         : {

@@ -1,13 +1,13 @@
 import {
   ACTUAL_WIDTH,
   SVGS,
+  ScreenWrapper,
   Strings,
   Text,
-  ZONOAPPROUTES,
   colors,
   globalStyles,
 } from '@zonofi/zono-app';
-import { Linking, SafeAreaView, TouchableOpacity, View } from 'react-native';
+import { Linking, TouchableOpacity, View } from 'react-native';
 import { QuickLinksStackNavProps } from '@zonofi/zono-app';
 
 interface HelpCard {
@@ -58,18 +58,10 @@ export const HelpScreen: React.FC<QuickLinksStackNavProps<'HelpScreen'>> = ({
       Icon: <SVGS.MAIL />,
       text: Strings.EMAIL_US,
     },
-    {
-      onPress: () => navigation.navigate(ZONOAPPROUTES.FAQ_SCREEN),
-      Icon: <SVGS.FAQ />,
-      text: Strings.FAQ,
-    },
   ];
   return (
-    <SafeAreaView
-      style={[
-        globalStyles.flex1,
-        { backgroundColor: colors['lightTheme'].tertiary },
-      ]}
+    <ScreenWrapper
+      containerStyle={[{ backgroundColor: colors['lightTheme'].tertiary }]}
     >
       <View
         style={[
@@ -111,6 +103,6 @@ export const HelpScreen: React.FC<QuickLinksStackNavProps<'HelpScreen'>> = ({
           ))}
         </View>
       </View>
-    </SafeAreaView>
+    </ScreenWrapper>
   );
 };

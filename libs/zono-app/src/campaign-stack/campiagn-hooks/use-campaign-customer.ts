@@ -104,7 +104,7 @@ export const useCampaignCustomer = ({
       fetchCampaignCustomerApiCall(campaignId, statsToSend);
     }
   }, [campaignId, selectedStatsIds, pageNo, searchKey, selectedHeaderOptionId]);
-
+  
   useEffect(() => {
     if (
       !config.loading &&

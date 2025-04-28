@@ -1,9 +1,14 @@
-import React, { useContext, useState } from 'react';
-import { ThemeContext, AllInclusiveTable, SHARED_SVGS } from '@zonofi/shared';
+import React, { useState } from 'react';
+import { AllInclusiveTable, CustomSvg, SHARED_SVGS } from '@zonofi/shared';
 import { useReactTableCell } from '@zonofi/seller-utilities';
-import { PaymentList, ColumnKey, ColumnConfig } from '@zonofi/seller-rtk-store';
+import {
+  PaymentList,
+  ColumnKey,
+  ColumnConfig,
+} from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 import { PaymentStatusTags } from '@zonofi/commerce-common';
+import { getFormattedAmount, PaymentStatusCode } from '@zonofi/common';
 
 interface PaymentsListProps {
   paymentsList: PaymentList[];
@@ -12,6 +17,7 @@ interface PaymentsListProps {
   sortDirection: string;
   setSortDirection: (value: string) => void;
   handleNavigate: (id: string) => void;
+  onOpenDetails: (id: string, name: string) => void;
 }
 
 export const PaymentsList: React.FC<PaymentsListProps> = ({
@@ -21,9 +27,8 @@ export const PaymentsList: React.FC<PaymentsListProps> = ({
   sortDirection,
   setSortDirection,
   handleNavigate,
+  onOpenDetails,
 }) => {
-  const currentTheme = useContext(ThemeContext);
-  const { theme } = currentTheme;
   const [toast, setToast] = useState(false);
 
   React.useEffect(() => {
@@ -41,12 +46,21 @@ export const PaymentsList: React.FC<PaymentsListProps> = ({
           image: null,
           isHyperLink: true,
           navigate: () =>
-            handleNavigate(
-              item?.id
-              // item?.paymentRefCode
-            ),
+            // handleNavigate(
+            //   item?.id
+            //   // item?.paymentRefCode
+            // ),
+            onOpenDetails(item?.id, item?.customerName),
         },
-        docType: item?.doctype ?? '-',
+        docType:
+          item?.doctype === 'PYMNT'
+            ? 'Payment'
+            : item?.doctype === 'CN'
+            ? 'Credit Note'
+            : '-',
+        utr: item?.bankReference ?? '-',
+        InstrumentNo: item?.instrumentNumber ?? '-',
+        referenceTransactionNumber: item?.referenceTransactionNumber ?? '-',
         paymentDate: moment(item?.paymentDate).format('Do MMM, YYYY'),
         customerName: {
           companyName: item?.customerName ? item.customerName : '-',
@@ -58,8 +72,33 @@ export const PaymentsList: React.FC<PaymentsListProps> = ({
         },
         typeOfPayment: item?.paymentType ?? '-',
         modeOfPayment: item?.paymentMode ?? '-',
-        amount: item?.amountPaid,
+        amount: getFormattedAmount(Number(item?.amountPaid)),
         status: <PaymentStatusTags paymentStatus={item?.status} />,
+        action: (
+          <div
+            className=""
+            style={{
+              cursor: 'pointer',
+              color: '#34a7e8',
+              display: 'flex',
+              gap: 10,
+              alignItems: 'center',
+            }}
+            onClick={() => onOpenDetails(item?.id, item?.customerName)}
+          >
+            <span className="seller-font-size-medium primary-font-semibold">
+              View
+            </span>
+            <CustomSvg
+              svg={SHARED_SVGS.Right}
+              height={14}
+              width={14}
+              colors={{
+                fill: '#32A7E8',
+              }}
+            />
+          </div>
+        ),
       };
     });
   };

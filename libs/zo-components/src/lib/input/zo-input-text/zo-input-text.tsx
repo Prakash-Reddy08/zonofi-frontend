@@ -106,6 +106,7 @@ export interface InputTextProps {
   /**
    * Props to customizw the appearance of the label of the text field.
    */
+  customZoInputContainerStyle?: CSSProperties;
   inputLabelProps?: InputLabelProps;
   /**
    * Any additional elements or components to be rendered within this component.
@@ -142,6 +143,9 @@ export interface InputTextProps {
    */
   borderColor?: string;
   inputType?: 'string' | 'number' | 'password';
+  customZoInputContinaerTitle?: React.CSSProperties;
+  extraTitle?: React.JSX.Element;
+  extraDescription?: React.JSX.Element;
 }
 
 export const ZoInputText: React.FC<InputTextProps> = ({
@@ -173,6 +177,10 @@ export const ZoInputText: React.FC<InputTextProps> = ({
   inputLabelProps,
   title,
   inputType = 'string',
+  customZoInputContainerStyle,
+  customZoInputContinaerTitle,
+  extraTitle,
+  extraDescription,
 }) => {
   if (!ref) {
     ref = useRef<HTMLInputElement>(null);
@@ -197,7 +205,8 @@ export const ZoInputText: React.FC<InputTextProps> = ({
   }, [value, inputType]);
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const inputValue = inputType === 'number' ? Number(e.target.value) : e.target.value;
+    const inputValue =
+      inputType === 'number' ? Number(e.target.value) : e.target.value;
     setVal(inputValue);
   };
 
@@ -213,17 +222,31 @@ export const ZoInputText: React.FC<InputTextProps> = ({
   };
 
   return (
-    <div className="input_text font-regular">
-      {title && (
-        <span
-          className={`input_text__title ${
-            error ? 'input_text__error' : isFocused ? 'input_text__focused' : ''
-          }`}
-        >
-          {title}
-          {required && <span className="input_text__asterisk">*</span>}
-        </span>
-      )}
+    <div
+      className="input_text font-regular"
+      style={{ ...customZoInputContainerStyle }}
+    >
+      <span className="zo-input-text-container">
+        {title && (
+          <span
+            className={`input_text__title ${
+              error
+                ? 'input_text__error'
+                : isFocused
+                ? 'input_text__focused'
+                : ''
+            }`}
+            style={{
+              ...customZoInputContinaerTitle,
+            }}
+          >
+            {title}
+            {required && <span className="input_text__asterisk">*</span>}
+          </span>
+        )}
+        {extraTitle && <span>{extraTitle}</span>}
+      </span>
+      {extraDescription && <div>{extraDescription}</div>}
       <TextField
         label={label}
         value={val}

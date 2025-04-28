@@ -9,6 +9,8 @@ import {
   colors,
   globalStyles,
   useNotificationServices,
+  ErrorBoundary,
+  FallbackWithoutNavigation,
 } from '@zonofi/zono-app';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
@@ -47,15 +49,17 @@ const App = () => {
   }, []);
 
   return (
-    <Provider store={store}>
-      <GestureHandlerRootView style={[globalStyles.flex1]}>
-        <SafeAreaProvider>
-          <ThemeProvider theme={theme}>
-            <RootNavigator />
-          </ThemeProvider>
-        </SafeAreaProvider>
-      </GestureHandlerRootView>
-    </Provider>
+    <ErrorBoundary FallbackComponent={FallbackWithoutNavigation}>
+      <Provider store={store}>
+        <GestureHandlerRootView style={[globalStyles.flex1]}>
+          <SafeAreaProvider>
+            <ThemeProvider theme={theme}>
+              <RootNavigator />
+            </ThemeProvider>
+          </SafeAreaProvider>
+        </GestureHandlerRootView>
+      </Provider>
+    </ErrorBoundary>
   );
 };
 

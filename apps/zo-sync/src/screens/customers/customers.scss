@@ -120,7 +120,7 @@
           color: #8c8c8c;
           font-size: 14px;
           line-height: 20px;
-          width: 530px;
+          width: 260px;
           background-image: none;
           background: #fff;
           position: relative;
@@ -139,6 +139,12 @@
         width: 20px;
         height: 20px;
       }
+    }
+
+    .customer-head-right-section {
+      display: flex;
+      align-items: center;
+      gap: 20px;
     }
 
     .customer_list {
@@ -271,8 +277,8 @@
     background-color: #fff;
     display: flex;
     gap: 57px;
-    label{
-      input{
+    label {
+      input {
         margin-right: 5px;
       }
     }
@@ -291,4 +297,38 @@
   }
 }
 
-
+.top_notMapped {
+  height: 100%;
+  h2 {
+    font-size: 20px;
+    padding: 12px 24px 12px 24px;
+    margin: 0;
+    border-bottom: 1px solid #d9d9d9;
+    font-size: 20px;
+  }
+  .customerNotMapped {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    height: 100%;
+    justify-content: center;
+    .notMapped_text {
+      padding: 0;
+      margin: 0;
+      text-align: center;
+      h2 {
+        padding: 0 0 10px;
+        margin: 0;
+        font-size: 14px;
+        font-weight: bold;
+        border: 0;
+      }
+      h3 {
+        font-size: 14px;
+        font-weight: 400;
+        padding: 0;
+        margin: 0;
+      }
+    }
+  }
+}

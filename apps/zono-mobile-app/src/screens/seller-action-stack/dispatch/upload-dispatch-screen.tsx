@@ -2,12 +2,8 @@ import React from 'react';
 import moment from 'moment';
 import { v4 as uuidv4 } from 'uuid';
 import ReactNativeBlobUtil from 'react-native-blob-util';
-import {
-  ActivityIndicator,
-  ScrollView,
-  TouchableOpacity,
-  View,
-} from 'react-native';
+import { ScrollView, TouchableOpacity } from 'react-native';
+import { ActivityIndicator } from 'react-native-paper';
 import {
   dispatch,
   ErrorVariants,
@@ -27,10 +23,12 @@ import {
   Encoding,
   globalStyles,
   ListShimmerLoader,
+  ScreenWrapper,
   SellerActionStackNavProps,
   Strings,
   Text,
   TopHeader,
+  UploadDispatchError,
   UploadDispatchFrom,
   UploadFile,
   UploadFileToBotApi,
@@ -70,6 +68,13 @@ const initialUploadForm: UploadDispatchFrom = {
   updateCustomerMaster: false,
 };
 
+const initialDispatchError = {
+  dispatchDocNumber: '',
+  dispatchDate: '',
+  numOfBoxes: '',
+  totalWeightINKg: '',
+};
+
 export const UploadDispatchScreen: React.FC<
   SellerActionStackNavProps<'UploadDispatchScreen'>
 > = ({ navigation, route }) => {
@@ -77,6 +82,8 @@ export const UploadDispatchScreen: React.FC<
   const uploadActionModalRef = React.useRef<BottomSheetModal>(null);
   const [uploadForm, setUploadForm] =
     React.useState<UploadDispatchFrom>(initialUploadForm);
+  const [uploadError, setUploadError] =
+    React.useState<UploadDispatchError>(initialDispatchError);
   const [uploadedDoc, setUploadedDoc] = React.useState<UploadFile[]>([]);
   const [isFileParsing, setIsFileParsing] = React.useState<boolean>(false);
   const [isSubmitButtonLoading, setIsSubmitButtonLoading] =
@@ -91,6 +98,11 @@ export const UploadDispatchScreen: React.FC<
   const [uploadDocument] = useUploadWorkspaceDocumentsMutation();
   const [createDispatchNote] = useCreateDispatchNoteMutation();
   const [createDispatchNote2] = useCreateDispatchNoteMutation();
+
+  const isError = React.useMemo(
+    () => Object.values(uploadError).some(Boolean),
+    [uploadError]
+  );
 
   // Helper: dispatch error toast
   const showErrorToast = React.useCallback((errorMessage?: string) => {
@@ -227,6 +239,25 @@ export const UploadDispatchScreen: React.FC<
     }
   }, [route.params?.file, onUploadDispatchDoc]);
 
+  // Handle Error
+  React.useEffect(() => {
+    setUploadError((prev) => ({
+      ...prev,
+      dispatchDocNumber: uploadForm.dispatchDocNumber
+        ? ''
+        : Strings.FILL_MANDATORY_FIELD,
+      dispatchDate: uploadForm.dispatchDocNumber
+        ? ''
+        : Strings.FILL_MANDATORY_FIELD,
+      numOfBoxes:
+        uploadForm.numOfBoxes || uploadForm.totalWeightINKg
+          ? ''
+          : Strings.FILL_MANDATORY_FIELD,
+      totalWeightINKg:
+        uploadForm.numOfBoxes || uploadForm.totalWeightINKg ? '' : ' ',
+    }));
+  }, [uploadForm]);
+
   // Submit handler for creating dispatch note and uploading document
   const onSubmitButtonPress = React.useCallback(async () => {
     if (!uploadedDoc.length) {
@@ -234,22 +265,6 @@ export const UploadDispatchScreen: React.FC<
       return;
     }
 
-    const missingFields = [
-      !uploadForm.dispatchDocNumber && 'AWB / LR/ Docket Number',
-      !uploadForm.dispatchDate && 'Dispatch date',
-      !uploadForm.numOfBoxes &&
-        !uploadForm.totalWeightINKg &&
-        'Total box or total weight',
-    ].filter(Boolean);
-
-    if (missingFields.length) {
-      showErrorToast(
-        `Please fill mandatory fields:\n${missingFields
-          .map((field) => `• ${field}`)
-          .join('\n')}`
-      );
-      return;
-    }
     setIsSubmitButtonLoading(true);
     try {
       // Create initial dispatch note
@@ -348,12 +363,8 @@ export const UploadDispatchScreen: React.FC<
   ]);
 
   return (
-    <View
-      style={[
-        globalStyles.flex1,
-        // globalStyles.mB80,
-        { backgroundColor: colors['lightTheme'].background },
-      ]}
+    <ScreenWrapper
+      containerStyle={[{ backgroundColor: colors['lightTheme'].background }]}
     >
       <TopHeader
         headerText={Strings.UPLOAD_DISPATCH}
@@ -381,6 +392,7 @@ export const UploadDispatchScreen: React.FC<
         ) : (
           <>
             <DispatchDetailsEditSection
+              uploadError={uploadError}
               uploadForm={uploadForm}
               onUpdateForm={onUpdateForm}
               onOpenDatePicker={onOpenDatePicker}
@@ -408,7 +420,7 @@ export const UploadDispatchScreen: React.FC<
       </ScrollView>
 
       <TouchableOpacity
-        disabled={isFileParsing || isSubmitButtonLoading}
+        disabled={isFileParsing || isSubmitButtonLoading || isError}
         style={[
           globalStyles.flexRowAlCenterJcCenter,
           globalStyles.p16,
@@ -417,7 +429,7 @@ export const UploadDispatchScreen: React.FC<
           globalStyles.mB16,
           {
             backgroundColor:
-              isFileParsing || isSubmitButtonLoading
+              isFileParsing || isSubmitButtonLoading || isError
                 ? colors['lightTheme'].grey
                 : colors['lightTheme'].black,
           },
@@ -456,6 +468,6 @@ export const UploadDispatchScreen: React.FC<
         saveLabel="apply"
         label="Select Dispatch Date"
       />
-    </View>
+    </ScreenWrapper>
   );
 };
