@@ -33,7 +33,7 @@ export interface HomeScreenNewProps {
 export const RedirectChecklistRoutes = {
   'Build Customer List': CFA_COMMERCE_APP_ROUTES.CUSTOMERS_LIST,
   'Manage Catalogue Listing': CFA_COMMERCE_APP_ROUTES.PRODUCTS_LIST,
-  'Setup WABA': ALL_ROUTES.HOME_PAGE,
+  'Setup WABA': ALL_ROUTES.WHATSAPP_ONBOARDING_SCREEN,
   'Publish Campaign': CFA_COMMERCE_APP_ROUTES.CAMPAIGN_LIST,
 };
 
