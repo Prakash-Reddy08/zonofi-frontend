@@ -256,7 +256,7 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
                     backgroundColor: 'transparent',
                     borderRadius: '4px',
                     font: 'semibold',
-                    fontColor: '#32A7E8'
+                    fontColor: '#32A7E8',
                   }}
                   buttonStyles={{
                     ...globalStyles.mR16,
@@ -275,9 +275,9 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
                       : currentStep === 'Customers'
                       ? 'Next'
                       : currentStep === 'Preview'
-                      ? _.isEmpty(campaignData.startDate)
-                        ? 'Publish Campaign'
-                        : 'Save & Schedule'
+                      ? !_.isEmpty(campaignData.startDate)
+                        ? 'Save & Schedule'
+                        : 'Publish Campaign'
                       : 'Publish Campaign',
                   onClick: () => {
                     if (currentStep === 'Details') {
@@ -294,7 +294,11 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
                       onButtonClick();
                     }
                   },
-                  styles: { padding: '0px 16px' },
+                  styles: {
+                    ...(currentStep === 'Preview'
+                      ? { padding: '8px 16px' }
+                      : { padding: '0px 16px' }),
+                  },
                   font: 'semibold',
                   borderRadius: '4px',
                   disabled: !getPrimaryButtonStatus(),

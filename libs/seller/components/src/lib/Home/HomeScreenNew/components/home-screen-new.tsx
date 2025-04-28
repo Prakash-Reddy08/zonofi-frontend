@@ -33,7 +33,7 @@ export interface HomeScreenNewProps {
 export const RedirectChecklistRoutes = {
   'Build Customer List': CFA_COMMERCE_APP_ROUTES.CUSTOMERS_LIST,
   'Manage Catalogue Listing': CFA_COMMERCE_APP_ROUTES.PRODUCTS_LIST,
-  'Setup WABA': ALL_ROUTES.HOME_PAGE,
+  'Setup WABA': ALL_ROUTES.WHATSAPP_ONBOARDING_SCREEN,
   'Publish Campaign': CFA_COMMERCE_APP_ROUTES.CAMPAIGN_LIST,
 };
 
@@ -148,7 +148,16 @@ export const HomeScreenNew: React.FC<HomeScreenNewProps> = ({
                         ' redirect enum value : ',
                         RedirectChecklistRoutes[startCase(item?.name)]
                       );
-                      navigate(RedirectChecklistRoutes[startCase(item?.name)]);
+                      navigate(
+                        RedirectChecklistRoutes[startCase(item?.name)].route,
+                        {
+                          state: {
+                            action:
+                              RedirectChecklistRoutes[startCase(item?.name)]
+                                .action,
+                          },
+                        }
+                      );
                     }}
                     style={{
                       background: isCompleted
