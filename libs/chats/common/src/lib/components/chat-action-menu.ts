@@ -190,7 +190,7 @@ export const useGetChatActions = (
       onPress: () => actionPress(ChatActionType.SEND_ORDER_RECEIPT),
       color: colors.lavender,
       disabled: isMember,
-      hideInMobile: true,
+      hideInMobile: false,
       hideInWeb: false,
     },
     template: {
@@ -229,7 +229,7 @@ export const useGetChatActions = (
       onPress: () => actionPress(ChatActionType.SEND_PAYMENT_RECEIPT),
       color: colors.lavender,
       disabled: isMember,
-      hideInMobile: true,
+      hideInMobile: false,
       hideInWeb: false,
     },
     campaign: {

@@ -13,25 +13,34 @@ import {
 } from '@zonofi/zono-app';
 import {
   getCurrentChannel,
+  getUserData,
   MobileSiftScreen,
+  OrderData,
   useAppSelector,
 } from '@zonofi/seller-rtk-store';
+import { MessagePayload, MessageType } from '@zonofi/common';
+import moment from 'moment';
+import uuid from 'react-native-uuid';
+import { usePublishMessage } from '@zonofi/chats-common';
 
 export const SendOrderReceiptScreen: FC<
   SellerActionStackNavProps<'SendOrderReceiptScreen'>
 > = ({ navigation, route }) => {
   const channel = useAppSelector(getCurrentChannel);
   const { channelName } = channel || {};
+  const channelId = channel?.id;
+  const userDetails = useAppSelector(getUserData);
+  const { publishMessage } = usePublishMessage();
+  const userId = userDetails?.id;
   const ref = useRef<DaybookScreenModalRef>(null);
-
 
   const onGoBack = () => {
     navigation.canGoBack() && navigation.goBack();
   };
 
   const handlePresentModalPress = useCallback(() => {
-     ref.current?.onShowFilterModal();
-    }, []);
+    ref.current?.onShowFilterModal();
+  }, []);
 
   const handleAppliedFilterPress = useCallback(
     (filter: FilterSelectionItemOptions) => {
@@ -39,6 +48,47 @@ export const SendOrderReceiptScreen: FC<
     },
     []
   );
+
+  const sendOrderReceipt = async (
+    selectedIds: string[],
+    ordersData: OrderData[]
+  ) => {
+    const messageId = uuid.v4() as string;
+    const text = '';
+    const selectedIdSet = new Set(selectedIds);
+    const data = (ordersData ?? [])
+      .filter((item) => selectedIdSet.has(item.id.toString()))
+      .map((item) => ({
+        orderId: item.id,
+        orderDate: item.documentDate,
+        skuCount: item.skucount,
+        total: item.total,
+        discount: item.discount,
+        orderNumber: item.orderMetaData?.refOrderNumber ?? '',
+        poFileId: item.poFile?.id ?? '',
+      }));
+    const message: MessagePayload = {
+      cId: channelId ?? '',
+      sId: userId,
+      type: MessageType.ORDER_RECEIPT,
+      _id: messageId,
+      cAt: moment().valueOf(),
+      user: {
+        lName: userDetails?.lastName,
+        fName: userDetails?.firstName,
+        mbl: userDetails?.mobile,
+        email: userDetails?.email,
+        id: userDetails?.id,
+      },
+      chnType: channel?.channelType,
+      _v: 2,
+      data,
+      source: 'system',
+    };
+    await publishMessage(channelId ?? '', message).then(() => {
+      navigation.canGoBack() && navigation.goBack();
+    });
+  };
 
   return (
     <ScreenWrapper>
@@ -59,6 +109,8 @@ export const SendOrderReceiptScreen: FC<
         paddingTop={0}
         setDatesChanged={() => {}}
         datesChanged={true}
+        isSelectable={true}
+        sendOrderReceipt={sendOrderReceipt}
       />
       <DaybookModalGroup
         ref={ref}
