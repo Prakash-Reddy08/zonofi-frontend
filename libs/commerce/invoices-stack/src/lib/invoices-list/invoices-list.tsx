@@ -251,7 +251,8 @@ export const InvoicesList: React.FC<InvoicesListProps> = ({
 
   const getRowCellDataMap = (InvoicesList: Invoice[]) => {
     return InvoicesList.map((item: Invoice) => {
-      const disabled = item?.invoiceAmount === item?.paidAmount;
+      const disabled =
+        item?.invoiceStatus === 'PD' || item?.invoiceStatus === 'C';
       const messageStatus = item?.messageStatus
         ? item?.messageStatus?.MESSAGE_SEEN
           ? MessageStatus.MESSAGE_SEEN
