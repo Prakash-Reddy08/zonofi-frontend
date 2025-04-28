@@ -17,7 +17,11 @@ import { camelCase, isNull, isUndefined, startCase } from 'lodash';
 import { useReactTableCell } from '@zonofi/seller-utilities';
 import { ERPDataSyncColumnMappingConfig } from '../ERPColumnMapping/hooks/column-mapping';
 import { bulkOrderUploadConfig } from '@zonofi/seller-erp-stack';
-import { ALL_ROUTES, CFA_COMMERCE_APP_ROUTES } from '@zonofi/shared';
+import {
+  ALL_ROUTES,
+  CFA_COMMERCE_APP_ROUTES,
+  PRINCIPAL_COMMERCE_APP_ROUTES,
+} from '@zonofi/shared';
 
 export const useCustomersUpload = () => {
   const workspaceId = useAppSelector(getWorkspaceId);
@@ -235,7 +239,7 @@ export const useCustomersUpload = () => {
   const createBulkProduct = () => {
     const uploadBatchId = erpBatchDetailsAPIResponse?.data?.records?.find(
       (i) => {
-        return i.entity === MasterEnum.PRODUCT_MASTER;
+        return i.entity === MasterEnum.CUSTOMER_MASTER;
       }
     )?.id;
     updateRecordAPI({
@@ -278,7 +282,7 @@ export const useCustomersUpload = () => {
     updateColumnMappingAPI({
       params: {
         erpSyncBatchId: params.get('erpSyncBatchId') || '',
-        master: MasterEnum.PRODUCT_MASTER,
+        master: MasterEnum.CUSTOMER_MASTER,
         workspaceId,
       },
       body: {
@@ -290,13 +294,13 @@ export const useCustomersUpload = () => {
 
   useEffect(() => {
     if (updateColumnMappingAPIResponse.isSuccess) {
-      navigate(CFA_COMMERCE_APP_ROUTES.CUSTOMERS_LIST);
+      navigate(PRINCIPAL_COMMERCE_APP_ROUTES.CUSTOMERS_UPLOAD_HISTORY);
     }
   }, [updateColumnMappingAPIResponse]);
 
   useEffect(() => {
     if (updateRecordAPIResponse.isSuccess) {
-      navigate(CFA_COMMERCE_APP_ROUTES.CUSTOMERS_LIST);
+      navigate(PRINCIPAL_COMMERCE_APP_ROUTES.CUSTOMERS_UPLOAD_HISTORY);
     }
   }, [updateRecordAPIResponse]);
 
@@ -310,13 +314,13 @@ export const useCustomersUpload = () => {
       }
       if (
         uploadFileResponse?.data?.columnMappingDetails?.mastersWithNoColumnMapping?.includes(
-          MasterEnum.PRODUCT_MASTER
+          MasterEnum.CUSTOMER_MASTER
         )
       ) {
         setSteps((prev) => [...prev, 'Column Mapping']);
         setActiveStep('Column Mapping');
       } else {
-        navigate(CFA_COMMERCE_APP_ROUTES.CUSTOMERS_LIST);
+        navigate(PRINCIPAL_COMMERCE_APP_ROUTES.CUSTOMERS_UPLOAD_HISTORY);
       }
     }
   }, [uploadFileResponse]);

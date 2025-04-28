@@ -516,25 +516,41 @@ export const CustomerDetails: React.FC<CustomerDetailsProps> = ({
     {
       heading: 'Address Details',
       value: (
-        <div>
-          <DetailsItem heading={'Address'} value={customerDetails?.address} />
-          <div className="row" style={styles.row}>
-            <div style={styles.width}>
-              <DetailsItem
-                heading={'Pincode'}
-                value={customerDetails?.pincode}
+        // <div>
+        //   <DetailsItem heading={'Address'} value={customerDetails?.address} />
+        //   <div className="row" style={styles.row}>
+        //     <div style={styles.width}>
+        //       <DetailsItem
+        //         heading={'Pincode'}
+        //         value={customerDetails?.pincode}
+        //       />
+        //     </div>
+        //     <DetailsItem heading={'City'} value={customerDetails?.cityName} />
+        //   </div>
+        //   <div className="row" style={styles.row}>
+        //     <div className="width" style={styles.width}>
+        //       <DetailsItem heading={'State'} value={customerDetails?.state} />
+        //     </div>
+        //     <DetailsItem
+        //       heading={'Telephone Number'}
+        //       value={`+91 ${customerDetails?.telephone?.substring(3)}`}
+        //     />
+        //   </div>
+        // </div>
+        <div className='otherDetails_address'>
+          <div className='address_sec'>
+            <span><DetailsItem heading='' value={customerDetails?.address} />,</span>
+            <span><DetailsItem heading='' value={customerDetails?.cityName} />,</span>
+            <span><DetailsItem heading='' value={customerDetails?.state} />,</span>
+            <span><DetailsItem heading='' value={customerDetails?.pincode} />.</span>
+            <div>
+              <DetailsItem heading='' value={`+91 ${customerDetails?.telephone?.substring(3)}`}
               />
             </div>
-            <DetailsItem heading={'City'} value={customerDetails?.cityName} />
           </div>
-          <div className="row" style={styles.row}>
-            <div className="width" style={styles.width}>
-              <DetailsItem heading={'State'} value={customerDetails?.state} />
-            </div>
-            <DetailsItem
-              heading={'Telephone Number'}
-              value={`+91 ${customerDetails?.telephone?.substring(3)}`}
-            />
+          <div className='addressSame'>
+            <img src={SHARED_SVGS.InfoIconBlack} alt="" />
+            <span style={{ fontFamily: "'Segoe-UI', sans-serif", }}>Shipping address is same as physical address</span>
           </div>
         </div>
       ),
@@ -662,15 +678,18 @@ export const CustomerDetails: React.FC<CustomerDetailsProps> = ({
                                 {segment?.channelName.length > 15
                                   ? `${segment?.channelName.slice(0, 15)}...`
                                   : segment?.channelName}
-                                {/* <div
+                                <div
                                   className="closeIcon"
                                   onClick={() => segementOpenPopup(index)}
                                   style={{ cursor: 'pointer' }}
                                 >
-                                  <CloseIcon
+                                  {/* <CloseIcon
                                     style={{ width: 16, height: 16 }}
+                                  /> */}
+                                  <img
+                                    src={SHARED_SVGS.CloseIconNew} width={14} height={14}
                                   />
-                                </div> */}
+                                </div>
                               </li>
                             ))}
                         </ul>
@@ -695,6 +714,9 @@ export const CustomerDetails: React.FC<CustomerDetailsProps> = ({
 
                         {customerSegments.length > visibleSegments && (
                           <div className="more_segment_wrapper">
+                            <span className="more_segment">
+                              + {customerSegments.length - visibleSegments}
+                            </span>
                             <div className="hover_segments">
                               <ul>
                                 {customerSegments
@@ -702,7 +724,7 @@ export const CustomerDetails: React.FC<CustomerDetailsProps> = ({
                                   .map((segment, index) => (
                                     <li key={index}>
                                       {segment?.channelName}
-                                      {/* <div
+                                      <div
                                         className="closeIcon"
                                         onClick={() =>
                                           segementOpenPopup(
@@ -714,11 +736,12 @@ export const CustomerDetails: React.FC<CustomerDetailsProps> = ({
                                         <CloseIcon
                                           style={{ width: 16, height: 16 }}
                                         />
-                                      </div> */}
+                                      </div>
                                     </li>
                                   ))}
                               </ul>
                             </div>
+
                           </div>
                         )}
                       </>
@@ -727,10 +750,10 @@ export const CustomerDetails: React.FC<CustomerDetailsProps> = ({
                     )}
                   </div>
                 </div>
-                {/* {openDialog && (
+                {openDialog && (
                   <div className="popup_dialog">
                     <div className="popup_content">
-                      <h3>Delete Segment</h3>
+                      <h3 style={{ fontFamily: 'Segoe-UI-semiBold' }}>Delete Segment</h3>
                       <p>
                         Customer will be removed from this segment. Are you sure
                         you want to proceed?
@@ -739,19 +762,21 @@ export const CustomerDetails: React.FC<CustomerDetailsProps> = ({
                         <button
                           onClick={segementCloseDialog}
                           className="cancel_button"
+                          style={{ fontFamily: 'Segoe-UI-semiBold' }}
                         >
                           Cancel
                         </button>
                         <button
                           onClick={handleDeleteSegment}
                           className="delete_button"
+                          style={{ fontFamily: 'Segoe-UI-semiBold' }}
                         >
                           Delete
                         </button>
                       </div>
                     </div>
                   </div>
-                )} */}
+                )}
               </div>
               <div
                 className="form-field"
@@ -796,20 +821,23 @@ export const CustomerDetails: React.FC<CustomerDetailsProps> = ({
                                 {route?.channelName.length > 15
                                   ? `${route?.channelName.slice(0, 15)}...`
                                   : route?.channelName}
-                                {/* <div
+                                <div
                                   className="closeIcon"
                                   onClick={() => routeOpenPopup(index)}
                                   style={{ cursor: 'pointer' }}
                                 >
-                                  <CloseIcon
-                                    style={{ width: 16, height: 16 }}
+                                  <img
+                                    src={SHARED_SVGS.CloseIconNew} width={14} height={14}
                                   />
-                                </div> */}
+                                </div>
                               </li>
                             ))}
                         </ul>
                         {customerRoutes.length > visibleRoutes && (
                           <div className="more_segment_wrapper">
+                            <span className="more_segment">
+                              + {customerRoutes.length - visibleRoutes}
+                            </span>
                             <div className="hover_segments">
                               <ul>
                                 {customerRoutes
@@ -817,7 +845,7 @@ export const CustomerDetails: React.FC<CustomerDetailsProps> = ({
                                   .map((route, index) => (
                                     <li key={index}>
                                       {route?.channelName}
-                                      {/* <div
+                                      <div
                                         className="closeIcon"
                                         onClick={() =>
                                           routeOpenPopup(index + visibleRoutes)
@@ -827,7 +855,7 @@ export const CustomerDetails: React.FC<CustomerDetailsProps> = ({
                                         <CloseIcon
                                           style={{ width: 16, height: 16 }}
                                         />
-                                      </div> */}
+                                      </div>
                                     </li>
                                   ))}
                               </ul>
@@ -840,10 +868,10 @@ export const CustomerDetails: React.FC<CustomerDetailsProps> = ({
                     )}
                   </div>
                 </div>
-                {/* {openDialogRoute && (
+                {openDialogRoute && (
                   <div className="popup_dialog">
                     <div className="popup_content">
-                      <h3>Delete Route</h3>
+                      <h3 style={{ fontFamily: 'Segoe-UI-semiBold' }}>Delete Route</h3>
                       <p>
                         Customer will be removed from this route. Are you sure
                         you want to proceed?
@@ -852,19 +880,21 @@ export const CustomerDetails: React.FC<CustomerDetailsProps> = ({
                         <button
                           onClick={routeCloseDialog}
                           className="cancel_button"
+                          style={{ fontFamily: 'Segoe-UI-semiBold' }}
                         >
                           Cancel
                         </button>
                         <button
                           onClick={handleDeleteRoute}
                           className="delete_button"
+                          style={{ fontFamily: 'Segoe-UI-semiBold' }}
                         >
                           Delete
                         </button>
                       </div>
                     </div>
                   </div>
-                )} */}
+                )}
               </div>
             </FormControl>
           </div>

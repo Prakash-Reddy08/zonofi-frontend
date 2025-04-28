@@ -1,5 +1,6 @@
 import React from 'react';
 import { AllInclusiveTable, SHARED_SVGS, TableSkeleton } from '@zonofi/shared';
+import { BankAccountsEmptyState } from '@zonofi/bank-details-stack';
 import './bank-details-bank-accounts.scss';
 import { PaymentNotificationtype } from '@zonofi/seller-rtk-store';
 import { BankAccountsEmptyState } from '../../bank-accounts-empty-state/bank-accounts-empty-state';

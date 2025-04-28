@@ -161,6 +161,8 @@ interface OtherDetailsProps {
   onContinue: () => void;
   selectedDivisions: SelectedDivisions;
   setSelectedDivisions: (value: any) => void;
+  isSwitchOn: boolean;
+  setIsSwitchOn: (value: boolean) => void;
 }
 
 interface DivisionOption {
@@ -197,12 +199,13 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
   onContinue,
   selectedDivisions,
   setSelectedDivisions,
+  isSwitchOn,
+  setIsSwitchOn,
 }) => {
   // RTK Queries
 
   const [cfaSearchAPI, cfaSearchAPIResponse] = useLazyGetAllLocationsQuery();
 
-  const [isSwitchOn, setIsSwitchOn] = useState(true);
   const [getStatesAPI, getStatesAPIResponse] = useLazyGetAllStatesQuery();
   const [stateOptions, setStateOptions] = useState<
     {

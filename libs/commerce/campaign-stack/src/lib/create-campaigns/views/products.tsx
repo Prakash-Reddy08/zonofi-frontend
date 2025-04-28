@@ -45,7 +45,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
   openProductsDrawer,
   openProductUploadDrawer,
   setOpenProductUploadDrawer,
-  addProductSuccess
+  addProductSuccess,
 }) => {
   const { productsIds, assignedProductIds, draftProductIds } = campaignData;
   const {
@@ -67,7 +67,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
     isMappingLoading,
     searchAddProducts,
     parsedColumns,
-    removeProduct
+    removeProduct,
   } = useProductsList({
     campaignData,
     onChange,
@@ -75,7 +75,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
     setOpenProductsDrawer,
     openProductsDrawer,
     openProductUploadDrawer,
-    addProductSuccess
+    addProductSuccess,
   });
 
   const getProductData = () => {
@@ -124,7 +124,10 @@ export const ProductsList: React.FC<ProductsListProps> = ({
             ? []
             : ['search', 'other', 'filter', 'break', 'pagination']
         }
-        heading={{ text: 'Select Products', fontSize: 14 }}
+        heading={{
+          text: `${campaignProductsResponse?.data?.data?.total} Products Selected`,
+          fontSize: 14,
+        }}
         pagination={{
           startRecord: campaignProductsResponse?.data?.data?.startRecord || 0,
           endRecord: campaignProductsResponse?.data?.data?.endRecord || 0,

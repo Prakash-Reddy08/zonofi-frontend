@@ -170,13 +170,18 @@ export const SignUp: React.FC<{ initialStep?: SignUpStep }> = ({
     regenerateTokenAPI({ token, refreshToken });
   };
 
+  const checkingExistingUser = () => {
+    fetchWorkspacesAPI();
+  };
+
   const renderStep = () => {
     switch (step) {
       case SignUpStep.OTP:
         return (
           <SignUpNow
-            setIsOtpVerified={() => setStep(SignUpStep.GST_DETAILS)}
+            isWorkspaceApiLoading={fetchWorkspacesAPIResponse?.isLoading}
             onUpdateValue={onUpdateValue}
+            checkingExistingUser={checkingExistingUser}
           />
         );
       case SignUpStep.GST_DETAILS:
@@ -333,7 +338,9 @@ export const SignUp: React.FC<{ initialStep?: SignUpStep }> = ({
     ) {
       if (!isEmpty(fetchWorkspacesAPIResponse.data)) {
         dispatch(authenticate());
-        navigate(ALL_ROUTES.THREAD_BASE_ROUTE.path);
+        navigate(ALL_ROUTES.HOME_PAGE.path);
+      } else {
+        setStep(SignUpStep.GST_DETAILS);
       }
     }
   }, [fetchWorkspacesAPIResponse]);

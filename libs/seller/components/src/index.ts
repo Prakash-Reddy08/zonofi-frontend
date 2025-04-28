@@ -67,7 +67,6 @@ export * from './lib/SalesTeamScreen/views/activity-view';
 export * from './lib/SalesTeamScreen/views/map-view';
 export * from './lib/SalesTeamScreen/hooks/useActivityTab';
 export * from './lib/SalesTeamScreen/hooks/useGoogleMap';
-export * from './lib/BankDetails';
 export * from './lib/MessageBotsList/message-bots-list';
 export * from './lib/MessageBotsDefaultSetting/message-bots-default-setting';
 export * from './lib/MessageBotsWelcomeSetting/message-bots-welcome-setting';

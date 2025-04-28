@@ -576,11 +576,12 @@ export const InvoicesScreen: React.FC = () => {
                 setPageSize: onSelectPage,
               }}
               search={{
-                renderSearchCard: renderSearchCard,
+                renderSearchCard: () => null,
                 handleKeyEnter: handleKeyEnter,
-                showSearchCard: showSearchCard,
+                showSearchCard: false,
                 searchData: searchResponse?.data?.invoices ?? [],
                 isLoading: searchResponse?.isLoading,
+                showEnterIcon: true,
                 onCancelSearch: () => dispatch(updateSearchKey('')),
                 placeholderText: 'Search by customer name, Invoice Number',
               }}
@@ -677,6 +678,7 @@ export const InvoicesScreen: React.FC = () => {
               onClose={() => setOpenSendInvoiceDrawer(false)}
               selectedInvoiceId={selectedInvoiceId}
               setToast={setToast}
+              toast={toast}
             />
             <ZoToast
               toastMessage={toast.toastMessage}
@@ -687,6 +689,7 @@ export const InvoicesScreen: React.FC = () => {
               <PaymentReminderDrawer
                 open={openPaymentReminderDrawer}
                 onClose={() => setOpenPaymentReminderDrawer(false)}
+                setToast={setToast}
               />
             )}
           </div>

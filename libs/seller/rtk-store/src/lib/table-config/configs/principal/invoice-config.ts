@@ -5,7 +5,7 @@ export const principalInvoiceConfig: Record<
   ColumnConfig
 > = {
   invoiceNumberDate: {
-    name: 'Invoice Number',
+    name: 'Invoice No. & Date',
     // isCheckboxField: false,
     isComponent: true,
   },
@@ -52,7 +52,7 @@ export const principalInvoiceConfig: Record<
   // },
 
   reminders: {
-    name: 'Reminders',
+    name: 'Message Status',
     isComponent: true,
   },
   engaged: {

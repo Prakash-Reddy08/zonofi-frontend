@@ -162,7 +162,7 @@ const ImagesTab: React.FC<ProductImagesProps> = ({
         mimeType:
           fileExtensionFromFileName === 'jpg'
             ? 'image/jpg'
-            : imageFile.file.type,
+            : imageFile?.file.type,
         subType: 'featured',
         entityId: fileNameWithoutExtension,
         workspaceId: workspaceId,
@@ -355,9 +355,9 @@ const ImagesTab: React.FC<ProductImagesProps> = ({
   };
 
   React.useEffect(() => {
-    if (getPresignedUrlResponse.isSuccess && getPresignedUrlResponse.data) {
+    if (getPresignedUrlResponse?.isSuccess && getPresignedUrlResponse?.data) {
       const { presignedUrl } = getPresignedUrlResponse.data;
-      console.log('success in file uploade : ', getPresignedUrlResponse?.data);
+      console.log('success in file uploade : ', getPresignedUrlResponse.data);
       onUploadFile({
         presignedUrl,
         uploadType: reuploading ? 'reupload' : 'new_upload',

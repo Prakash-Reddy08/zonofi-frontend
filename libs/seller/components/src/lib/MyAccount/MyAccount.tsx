@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useContext } from 'react';
+import React, { useState, useEffect, useContext, useRef } from 'react';
 import LinearGradient from 'react-native-linear-gradient';
 import {
   useAppSelector,
@@ -11,6 +11,7 @@ import {
   dispatch,
   showToast,
   ErrorVariants,
+  useLazyGetPaymentStatusQuery,
 } from '@zonofi/seller-rtk-store';
 import { isValidName, isValidPostcode } from '@zonofi/seller-utilities';
 import { Text, View, ScrollView, Dimensions } from 'react-native';
@@ -39,8 +40,13 @@ import { ContactDetails } from './components/contact-details';
 import { ContactEditModal } from './components/contact-edit-modal';
 import { OtherDetailsEditModal } from './components/other-details-edit-modal';
 import { OtherDetails } from './components/other-details';
+import { TopUpPaymentLoader } from './components/top-up-payment-loader';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 
 export const MyAccount: React.FC = () => {
+  const [searchParams] = useSearchParams();
+  const navigate = useNavigate();
+  const sellerWorkspaceId = searchParams.get('workspaceId');
   const workspaceData = useAppSelector(getWorkspace);
   const [isSaveActive, setIsSaveActive] = useState(false);
   const [fetchWorkspace, workspaceResponse] = useLazyGetWorkspaceQuery();
@@ -49,9 +55,13 @@ export const MyAccount: React.FC = () => {
   const userData = useAppSelector(getUserData);
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
+  const hostedPageId = searchParams.get('hostedpage_id');
+  const intervalRef = useRef<NodeJS.Timeout | null>(null);
+  const timeoutRef = useRef<NodeJS.Timeout | null>(null);
   const [modal, setModal] = useState<boolean>(false);
   const [showState, setShowState] = useState(false);
   const [getHierarchyList] = useLazyGetHierarchyListQuery();
+  const [paymentStatusReq, paymentStatusRes] = useLazyGetPaymentStatusQuery();
   const [isUserUpdated, setIsUserUpdated] = useState(false);
   const [isworkspaceUpdated, setIsworkspaceUpdated] = useState(false);
   const [screenWidth, setScreenWidth] = useState(
@@ -101,7 +111,8 @@ export const MyAccount: React.FC = () => {
     showHierarchy: false,
     showRoutesHierarchy: false,
   });
-
+  const [paymentProcessing, setPaymentProcessing] = useState<boolean>(false);
+  const [paymentSuccess, setPaymentSuccess] = useState<boolean>(false);
   const [details, setDetails] = useState({
     timeZone: '',
     currency: '',
@@ -183,6 +194,48 @@ export const MyAccount: React.FC = () => {
   };
 
   useEffect(() => {
+    if (hostedPageId) {
+      const pollApi = async () => {
+        try {
+          await paymentStatusReq({
+            params: {
+              hostedPageId: hostedPageId!,
+              sellerWorkspaceId: workspaceId!,
+            },
+          });
+        } catch (error) {
+          console.error('Polling error:', error);
+        }
+      };
+
+      pollApi();
+      //@ts-ignore
+      intervalRef.current = setInterval(pollApi, 3000);
+
+      // Set timeout to stop polling after 60 seconds
+      //@ts-ignore
+      timeoutRef.current = setTimeout(() => {
+        if (intervalRef.current) {
+          clearInterval(intervalRef.current);
+        }
+      }, 60000); // 60,000 ms = 60 seconds
+    }
+    return () => {
+      if (intervalRef.current) clearInterval(intervalRef.current);
+      if (timeoutRef.current) clearTimeout(timeoutRef.current);
+    };
+  }, [hostedPageId, workspaceId]);
+
+  useEffect(() => {
+    if (paymentStatusRes?.data?.status === 'paid') {
+      if (intervalRef.current) clearInterval(intervalRef.current);
+      if (timeoutRef.current) clearTimeout(timeoutRef.current);
+      setPaymentProcessing(false);
+      setPaymentSuccess(true);
+    }
+  }, [paymentStatusRes]);
+
+  useEffect(() => {
     const firmDetaisLanguageConfig =
       firmDetails.language === 'English' ? 'en' : 'hi';
     if (
@@ -218,6 +271,12 @@ export const MyAccount: React.FC = () => {
   useEffect(() => {
     setFirmDetailsValues();
     setIsSaveActive(false);
+  }, []);
+
+  useEffect(() => {
+    if (sellerWorkspaceId) {
+      setPaymentProcessing(true);
+    }
   }, []);
 
   const setErrorMessage = (key: string, msg: string) => {
@@ -479,14 +538,13 @@ export const MyAccount: React.FC = () => {
               companyName={workspaceData?.businessDetails?.legalName}
               tradeName={workspaceData?.spaceName}
               gstin={workspaceData?.businessDetails?.gstin}
-              validTill={'01/12/2026'}
+              validTill={workspaceData?.gstValidityEndDate ?? '-'}
               address={
-                workspaceData?.businessDetails?.physicalAddress?.formatted
+                workspaceData?.businessDetails?.physicalAddress?.formatted ??
+                '-'
               }
-              email={workspaceData?.businessDetails?.companyEmail}
-              referenceCode={
-                workspaceData?.businessDetails?.companyRefCode || '-'
-              }
+              email={workspaceData?.businessDetails.companyEmail || '-'}
+              referenceCode={workspaceData?.code || '-'}
               onEdit={openCompanyEdit}
             />
           </div>
@@ -576,6 +634,7 @@ export const MyAccount: React.FC = () => {
             isSaving={updateWorkspaceDetailsResponse?.isLoading}
           />
         ) : null)}
+      {paymentProcessing && <TopUpPaymentLoader />}
     </div>
   );
 };

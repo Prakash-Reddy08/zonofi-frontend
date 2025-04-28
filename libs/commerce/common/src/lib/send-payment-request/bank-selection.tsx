@@ -7,7 +7,7 @@ import {
   TableSkeleton,
   globalStyles,
 } from '@zonofi/shared';
-import { BankAccountsEmptyState } from '@zonofi/seller-components';
+import { BankAccountsEmptyState } from '@zonofi/bank-details-stack';
 
 // Define TypeScript Interfaces
 export interface BankSelectionUPIAccount {
