@@ -401,6 +401,8 @@ export const CampaignScreen: React.FC<{}> = () => {
             }}
             actionType={actionType}
             setActionType={setActionType}
+            setSuccessModal={setSuccessModal}
+            successModal={successModal}
           />
         )}
       </div>
