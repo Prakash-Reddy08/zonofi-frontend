@@ -40,7 +40,6 @@ export const useSyncData = () => {
   const erpSystemCode = useAppSelector(getSelectedErpType);
   const [orderLoading, setOrderLoading] = useState(false);
   const [erpFileUploadAPI] = useErpFileUploadMutation();
-  // const [uploadDocument] = useUploadWorkspaceDocumentsMutation();
   const [salesOrderApi] = useGetSalesOrdersMutation();
   const companyCode = useAppSelector(getWorkspace)?.code;
   const userData = useAppSelector(getUserData);
@@ -181,7 +180,7 @@ export const useSyncData = () => {
           ?.unwrap()
           ?.then((res) => {
             console.log('voucher upload file response: ', res);
-            // toast.success('Successfully synced Invoices');
+            toast.success('Successfully synced Invoices');
 
             // @ts-ignore
             window.electron.setAlterId1({

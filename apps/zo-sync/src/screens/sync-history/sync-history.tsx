@@ -22,7 +22,7 @@ export const Synchistory: React.FC = () => {
     handleIconClick,
     appliedFilters,
     state,
-    ErpSystemCode,
+    erpSystemCode,
     isOnline,
     selectedErpType,
     calendarRef,
@@ -34,7 +34,7 @@ export const Synchistory: React.FC = () => {
 
   return (
     <div className="masters">
-      {ErpSystemCode === 'TALLY' ? (
+      {erpSystemCode === 'TALLY' ? (
         <div className="masters_top_sec">
           <div className="tally_logo">
             <img src={ZO_SVGS.TallyLogo} alt="Tally Logo" />
@@ -78,13 +78,6 @@ export const Synchistory: React.FC = () => {
           </div>
           <div className="tallyconnect_online">
             <ul>
-              <li>
-                <a href="/">
-                  <span className="connecticon">connect icon</span>Tally
-                  Connected
-                </a>
-                <span className="pipeline">|</span>
-              </li>
               <li>
                 <a>
                   <span className={isOnline ? 'onlineicon' : 'offlineicon'}>
