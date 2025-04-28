@@ -180,7 +180,9 @@ export const Companies: React.FC = () => {
                           {companyInfo && isActive && (
                             <>
                               <img src={ZO_SVGS.warning} alt="Company Info" />
-                              The last synced company is different.
+                              This company is not currently connected to ZoTok.
+                              Syncing it may result in overwriting & merging the
+                              current ZoTok dataset.
                             </>
                           )}
                           {companyInfo && isActive && (
@@ -215,7 +217,7 @@ export const Companies: React.FC = () => {
                       <span className="statusicon">.</span>
                       <span className="status-text">
                         {company.status === 'Connected' && companyInfo
-                          ? 'Active'
+                          ? 'Active in Tally'
                           : company.status}
                       </span>
                     </div>
