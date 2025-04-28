@@ -25,6 +25,7 @@ import Icon from 'react-native-easy-icon';
 import { AvatarSizeVariants, ZoAvatar } from '@zonofi/zo-components';
 import './customer-details-drawer.scss';
 
+
 export interface CustomerDetailsDrawer {
   open: boolean;
   closeDrawer: () => void;
