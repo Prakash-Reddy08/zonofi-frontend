@@ -72,7 +72,7 @@ import {
   PaymentReminderDrawer,
   SendInvoiceDrawer,
 } from '@zonofi/commerce-common';
-import { ZoTooltip } from '@zonofi/zo-components';
+import { ZoToast, ZoTooltip } from '@zonofi/zo-components';
 import { Tooltip } from '@mui/material';
 interface searchInvoice {
   workspaceId: string;
@@ -181,6 +181,13 @@ export const InvoicesScreen: React.FC = () => {
     { id: ''; docNumber: ''; inviteId: ''; amount: ''; invoiceDate: '' }[]
   >([]);
   const [multiSelection, setMultiSelection] = useState(false);
+  const [toast, setToast] = useState<{
+    toastMessage: string;
+    displayToast: boolean;
+  }>({
+    toastMessage: '',
+    displayToast: false,
+  });
   const [openSendInvoiceDrawer, setOpenSendInvoiceDrawer] =
     useState<boolean>(false);
   const [selectedInvoiceId, setSelectedInvoiceId] = useState<string>('');
@@ -669,11 +676,19 @@ export const InvoicesScreen: React.FC = () => {
               drawerOpen={openSendInvoiceDrawer}
               onClose={() => setOpenSendInvoiceDrawer(false)}
               selectedInvoiceId={selectedInvoiceId}
+              setToast={setToast}
+              toast={toast}
+            />
+            <ZoToast
+              toastMessage={toast.toastMessage}
+              displayToast={toast.displayToast}
+              startAdornment={<SHARED_SVGS.VerificationSuccess />}
             />
             {openPaymentReminderDrawer && (
               <PaymentReminderDrawer
                 open={openPaymentReminderDrawer}
                 onClose={() => setOpenPaymentReminderDrawer(false)}
+                setToast={setToast}
               />
             )}
           </div>

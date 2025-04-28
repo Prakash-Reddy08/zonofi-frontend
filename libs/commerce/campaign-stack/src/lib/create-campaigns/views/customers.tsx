@@ -145,7 +145,10 @@ export const CustomersList: React.FC<CustomersListProps> = ({
             ? []
             : ['search', 'other', 'break', 'pagination']
         }
-        heading={{ text: 'Customers', fontSize: 16 }}
+        heading={{
+          text: `${campaignCustomersResponse?.data?.data?.totalItems} Customers Selected`,
+          fontSize: 16,
+        }}
         customHeight={64}
         pagination={{
           startRecord: campaignCustomersResponse?.data?.data?.startRecord ?? 0,
@@ -201,17 +204,15 @@ export const CustomersList: React.FC<CustomersListProps> = ({
           selectAndSearchCustomersClick={setOpenCustomersDrawer}
         />
       ) : (
-   
-          <AllInclusiveTable
-            columns={parsedColumns}
-            data={getCustomerData(customersData ?? []) || []}
-            overrideCellWidth={true}
-            customStyles={{
-              borderTop: '1px solid #EEEFF2',
-              borderBottom: '1px solid #EEEFF2',
-            }}
-          />
-
+        <AllInclusiveTable
+          columns={parsedColumns}
+          data={getCustomerData(customersData ?? []) || []}
+          overrideCellWidth={true}
+          customStyles={{
+            borderTop: '1px solid #EEEFF2',
+            borderBottom: '1px solid #EEEFF2',
+          }}
+        />
       )}
 
       {actionToastData.visibility && (

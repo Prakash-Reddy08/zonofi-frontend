@@ -1,9 +1,9 @@
 export interface SendInvoice {
   id: string;
   inviteId: string;
-  invoiceAmount: string;
-  receivedAmount: string;
-  balanceAmount: string;
+  invoiceAmount: number;
+  receivedAmount: number;
+  balanceAmount: number;
   invoiceRaisedBy: string;
   lrNumber: string;
   docNumber: string;
@@ -13,4 +13,12 @@ export interface SendInvoice {
   invoiceStatus: string;
   customerName: string;
   raisedBy: string;
+}
+
+export interface LineItems {
+  sNo: number;
+  skuCode: string;
+  productTitle: string;
+  orderedQty: number;
+  invoiceAmount: number;
 }

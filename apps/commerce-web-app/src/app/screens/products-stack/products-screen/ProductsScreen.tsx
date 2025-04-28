@@ -181,7 +181,6 @@ export const ProductsScreen: React.FC = () => {
                 : {
                     paddingLeft: searchActive ? 12 : 0,
                     paddingVertical: 8,
-                    paddingBottom: searchActive ? 12 : 0,
                     paddingRight: 12,
                   }),
               // paddingLeft: userType === 'distributor' ? 12 : 0,
