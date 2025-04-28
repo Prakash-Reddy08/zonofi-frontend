@@ -135,7 +135,8 @@ export const InvoicesList: React.FC<InvoicesListProps> = ({
       if (
         selectedIds?.length ===
         invoicesList?.filter(
-          (invoice) => invoice.invoiceAmount - invoice.paidAmount > 0
+          (invoice) =>
+            invoice?.invoiceStatus === 'PD' || invoice?.invoiceStatus === 'C'
         ).length
       ) {
         setSelectedIds([]);
@@ -143,7 +144,9 @@ export const InvoicesList: React.FC<InvoicesListProps> = ({
         setSelectedIds(
           invoicesList
             ?.filter(
-              (invoice) => invoice.invoiceAmount - invoice.paidAmount > 0
+              (invoice) =>
+                invoice?.invoiceStatus === 'PP' ||
+                invoice?.invoiceStatus === 'P'
             )
             ?.map((invoice) => {
               return {
