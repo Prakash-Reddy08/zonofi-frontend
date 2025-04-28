@@ -461,8 +461,8 @@ export const CustomersData: React.FC<CustomerListProps> = ({
                 uri: !notInvited
                   ? SVGS.CheckBoxGrey
                   : isChecked
-                  ? SVGS.Checked
-                  : SVGS.DefaultCheck,
+                    ? SVGS.Checked
+                    : SVGS.DefaultCheck,
               }}
               style={[
                 {
@@ -532,8 +532,8 @@ export const CustomersData: React.FC<CustomerListProps> = ({
                 id: item?.id,
                 companyName:
                   !_.isUndefined(item?.companyName) &&
-                  !_.isEmpty(item?.companyName) &&
-                  !_.isNull(item?.companyName)
+                    !_.isEmpty(item?.companyName) &&
+                    !_.isNull(item?.companyName)
                     ? item?.companyName
                     : renderAddFirmName(item?.id, item?.distributorCode),
                 customerName: item?.name || 'N/A',
@@ -684,7 +684,7 @@ export const CustomersData: React.FC<CustomerListProps> = ({
 
         routes: <Chips tags={routeChips} />,
         segments: <Chips tags={segmentsChips} />,
-        priceList: <div>-</div>,
+        // priceList: <div>-</div>,
         mobileNumber: item?.phone,
         numberOfDivisions: item?.divisionCount,
         dlNumber: item.dlNumber,
@@ -748,7 +748,7 @@ export const CustomersData: React.FC<CustomerListProps> = ({
             />
           ),
           isHyperLink: true,
-          navigate: () => {},
+          navigate: () => { },
         },
         action: {
           rowData: item,
@@ -849,8 +849,8 @@ export const CustomersData: React.FC<CustomerListProps> = ({
           title: isLedgerFlow
             ? 'Go to Ledger'
             : isCfaReturnsToManualOrUploadReturnFlow
-            ? 'Place Return'
-            : 'Place Order',
+              ? 'Place Return'
+              : 'Place Order',
           image: (
             <Icon
               type="font-awesome5"
@@ -903,9 +903,8 @@ export const CustomersData: React.FC<CustomerListProps> = ({
   const shareInviteUrllink = React.useMemo(() => {
     const protocol =
       window.location.hostname === 'localhost' ? 'http' : 'https';
-    return `${protocol}://${window.location.host}/onboarding?inviteId=${
-      shareInviteResponse?.data?.inviteId ?? ''
-    }`;
+    return `${protocol}://${window.location.host}/onboarding?inviteId=${shareInviteResponse?.data?.inviteId ?? ''
+      }`;
   }, [shareInviteResponse]);
 
   const shareLinkedInputStyle = {
@@ -1039,8 +1038,8 @@ export const CustomersData: React.FC<CustomerListProps> = ({
       selectedRows?.length === customersList?.length
         ? SVGS.Checked
         : selectedRows?.length > 0
-        ? SVGS.Neutral
-        : SVGS.DefaultCheck,
+          ? SVGS.Neutral
+          : SVGS.DefaultCheck,
     handleCheckboxClick: () => {
       if (selectedRows?.length > 0) {
         setSelectedRows([]);
@@ -1063,7 +1062,7 @@ export const CustomersData: React.FC<CustomerListProps> = ({
     sortDirection,
     setSortDirection,
     SVGS.sortbyIcon,
-    () => {},
+    () => { },
     bulkInvite || assignSegments || removeSegments ? checkboxData : undefined
   );
 
