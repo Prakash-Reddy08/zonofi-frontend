@@ -22,7 +22,7 @@ import { CreateCampaign } from '@zonofi/commerce-campaign-stack';
 import moment from 'moment';
 import { GetStatus, GetString, KebabMenu } from '@zonofi/zo-components';
 import { EmptyView } from '@zonofi/commerce-design-system';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import {
   DayWiseReport,
   RevenueBreakdown,
@@ -38,6 +38,8 @@ import _ from 'lodash';
 import { CampaignDescription } from '../campaign-description/CampaignDescription';
 export const CampaignScreen: React.FC<{}> = () => {
   const navigate = useNavigate();
+
+  const location = useLocation();
   const {
     columns,
     campaignListResponse,
@@ -62,6 +64,8 @@ export const CampaignScreen: React.FC<{}> = () => {
     revenueBreakdownData,
     campaignDayWiseReport,
   } = useCampaingScreen();
+
+  const action = location.state && location.state.action;
 
   const getColumnData = () => {
     return campaignListResponse?.data?.data?.map((item) => ({
@@ -213,6 +217,9 @@ export const CampaignScreen: React.FC<{}> = () => {
   };
 
   const CreateCampaignModule = () => {
+    if (action) {
+      setOpenCreateCampaign(true);
+    }
     return (
       <div
         className="campaign-screen-create"
@@ -394,6 +401,8 @@ export const CampaignScreen: React.FC<{}> = () => {
             }}
             actionType={actionType}
             setActionType={setActionType}
+            setSuccessModal={setSuccessModal}
+            successModal={successModal}
           />
         )}
       </div>

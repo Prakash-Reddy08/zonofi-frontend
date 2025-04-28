@@ -52,7 +52,15 @@ export interface DetailsItemProps {
   poFileId?: string;
   updatePOFileAPI?: any;
   updatePOFileAPIResponse?: any;
+  ellipsisEnabled?: boolean;
 }
+
+const truncateText = (text: string, maxLength: number, ellipsisEnabled: boolean) => {
+  if (ellipsisEnabled && text.length > maxLength) {
+    return text.substring(0, maxLength) + '...';
+  }
+  return text;
+};
 
 export const DetailsItem: React.FC<DetailsItemProps> = ({
   heading,
@@ -75,6 +83,7 @@ export const DetailsItem: React.FC<DetailsItemProps> = ({
   poFileId,
   updatePOFileAPI,
   updatePOFileAPIResponse,
+  ellipsisEnabled = false,
 }) => {
   const [searchParams] = useSearchParams();
   const location = useLocation();
@@ -151,15 +160,13 @@ export const DetailsItem: React.FC<DetailsItemProps> = ({
             style={[
               headingFont ?? theme.fontConfig.regular,
               {
-                // color: headingColor ?? theme.text.primary,
                 color: '#8C8C8C',
                 paddingBottom: padding ? 0 : 4,
                 fontSize: headingFontSize ?? 12,
               },
-              // _.isUndefined(headingColor) && { opacity: 0.4 },
             ]}
           >
-            {heading}
+            {truncateText(heading, 15, ellipsisEnabled)}
           </Text>
         )}
         {!_.isNull(value) || !_.isUndefined(value) ? (
@@ -180,8 +187,9 @@ export const DetailsItem: React.FC<DetailsItemProps> = ({
                 },
               ]}
               nativeID={valueTextId}
+              title={ellipsisEnabled && typeof value === 'string' && value.length > 15 ? value : undefined}
             >
-              {value}
+              {typeof value === 'string' ? truncateText(value, 15, ellipsisEnabled) : value}
               {heading?.includes('PO Number') && showPOEdit && (
                 // <div
                 //   style={{

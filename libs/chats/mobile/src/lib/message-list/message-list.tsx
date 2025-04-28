@@ -158,7 +158,11 @@ export const MessageList: React.FC<MessageListProps> = ({
           >
             Message loading...
           </Text>
-          <ActivityIndicator size="large" color={theme.text.secondary} />
+          <ActivityIndicator
+            size={'small'}
+            color={theme.text.secondary}
+            style={{ marginTop: 10 }}
+          />
         </View>
       ) : (
         <View style={conversationStyles.flex1}>

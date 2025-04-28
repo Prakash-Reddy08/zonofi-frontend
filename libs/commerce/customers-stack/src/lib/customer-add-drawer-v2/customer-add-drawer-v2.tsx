@@ -15,6 +15,7 @@ import {
   useLazySearchCustomerQuery,
   useAddCustomersMutation,
   useCreateNewCustomerMutation,
+  OrderImportSourceEnum,
 } from '@zonofi/seller-rtk-store';
 import { Drawer } from '@mui/material';
 import { CustomerForm } from './components/CustomerForm/CustomerForm';
@@ -342,6 +343,7 @@ export const CustomerAddDrawerV2: React.FC<CustomerAddDrawerV2Props> = ({
           ...newCustomer?.customerDetails,
           id: customerDetails?.id,
           inviteId: customerDetails?.inviteId,
+          importSource: OrderImportSourceEnum.MANUAL,
         },
       };
     }
