@@ -120,12 +120,12 @@ export const ProductsList: React.FC<ProductsListProps> = ({
       <CustomHeader
         left={['heading']}
         right={
-          _.isEmpty(productsData)
+          productsData?.length === 0 || _.isUndefined(productsData)
             ? []
             : ['search', 'other', 'filter', 'break', 'pagination']
         }
         heading={{
-          text: `${campaignProductsResponse?.data?.data?.total} Products Selected`,
+          text: `${campaignProductsResponse?.data?.data?.total ?? 0} Products Selected`,
           fontSize: 14,
         }}
         pagination={{

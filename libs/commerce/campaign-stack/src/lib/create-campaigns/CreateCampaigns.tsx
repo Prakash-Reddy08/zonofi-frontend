@@ -157,6 +157,7 @@ export const CreateCampaign: React.FC<CreateCampaignProps> = ({
     setIsScheduled,
     customerRefresh,
     productRefresh,
+    setActionType
   });
 
   return (
