@@ -1,5 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { BackHandler, FlatList, View } from 'react-native';
+import { ActivityIndicator } from 'react-native-paper';
+import { useFocusEffect } from '@react-navigation/native';
+import { isEmpty, uniqBy } from 'lodash';
+
 import { FiltersPayload, useGetThreadsListFromApi } from '@zonofi/chats-common';
 import {
   AllContactsData,
@@ -37,25 +41,27 @@ import {
   globalStyles,
   hasAppliedFilters,
 } from '@zonofi/zono-app';
-import { useFocusEffect } from '@react-navigation/native';
-import { ActivityIndicator } from 'react-native-paper';
-import { isEmpty, uniqBy } from 'lodash';
 
 export const CreateOrderFromThreadScreen: React.FC<
   OrderStackNavProps<'CreateOrderFromThreadScreen'>
 > = ({ navigation }) => {
+  // Refs
   const flatListRef = useRef<FlatList>(null);
   const filterRef = useRef<SmartFilterRef>(null);
   const searchTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+  const nextPageTokenRef = useRef<string | undefined>();
 
+  // State
   const [currentSelectedIndex, setCurrentSelectedIndex] = useState<
     number | null
   >(null);
+  const [threads, setThreads] = useState<ThreadListChannel[]>([]);
+  const [convertedThreads, setConvertedThreads] = useState<AllContactsData[]>(
+    []
+  );
+  const [hasNextPage, setHasNextPage] = useState(false);
 
-  const { fetchThreadsData, isLoadingThreads } = useGetThreadsListFromApi();
-  const [fetchThreadFilters] = useGetThreadFiltersMutation();
-  const [fetchSearchThreads, searchResponse] = useLazySearchThreadsQuery();
-
+  // Selectors
   const selectedPrincipalAccount = useAppSelector(getSelectedPrincipalAccount);
   const workspaceId = useAppSelector(getWorkspaceId);
   const appliedFilters = useAppSelector(
@@ -63,15 +69,12 @@ export const CreateOrderFromThreadScreen: React.FC<
   );
   const searchKey = useAppSelector(getSearchKey);
 
-  const [threads, setThreads] = useState<ThreadListChannel[]>([]);
-  const [convertedThreads, setConvertedThreads] = useState<AllContactsData[]>(
-    []
-  );
-  const [hasNextPage, setHasNextPage] = useState(false);
+  // API Hooks
+  const { fetchThreadsData, isLoadingThreads } = useGetThreadsListFromApi();
+  const [fetchThreadFilters] = useGetThreadFiltersMutation();
+  const [fetchSearchThreads, searchResponse] = useLazySearchThreadsQuery();
 
-  const nextPageTokenRef = useRef<string | undefined>();
-
-  // RESET when navigating back
+  // Effects
   useFocusEffect(
     useCallback(() => {
       return () => {
@@ -94,20 +97,6 @@ export const CreateOrderFromThreadScreen: React.FC<
     }, [])
   );
 
-  const handleGoBack = () => {
-    if (navigation.canGoBack()) navigation.goBack();
-    dispatch(updateCurrentChannel(''));
-    dispatch(
-      updateSelectedPrincipal({
-        ...selectedPrincipalAccount,
-        inviteId: '',
-        principalWorkspaceId: '',
-        spaceName: '',
-      })
-    );
-    return true;
-  };
-
   useFocusEffect(
     useCallback(() => {
       const onBackPress = () => handleGoBack();
@@ -119,7 +108,6 @@ export const CreateOrderFromThreadScreen: React.FC<
     }, [])
   );
 
-  // Fetch thread filters only once
   useEffect(() => {
     fetchThreadFilters({
       workspaceId,
@@ -128,33 +116,12 @@ export const CreateOrderFromThreadScreen: React.FC<
     });
   }, []);
 
-  const fetchData = async (reset = false, filters?: FiltersPayload) => {
-    const response = await fetchThreadsData({
-      channelType: 'C',
-      nextPageToken: reset ? undefined : nextPageTokenRef.current,
-      ...(filters ? { filters } : {}),
-    });
-
-    if (response?.data) {
-      setThreads((prev) => {
-        const combined = reset ? response.data : [...prev, ...response.data];
-        return uniqBy(combined, 'id'); // Avoid duplicates
-      });
-      setHasNextPage(true);
-      nextPageTokenRef.current = response?.nextPage;
-      return;
-    }
-    setHasNextPage(false);
-  };
-
-  // On appliedFilters change
   useEffect(() => {
     const filters = buildCustomerThreadFilter(appliedFilters || {});
     nextPageTokenRef.current = undefined;
     fetchData(true, filters);
   }, [appliedFilters]);
 
-  // Handle search
   useEffect(() => {
     if (searchTimeoutRef.current) clearTimeout(searchTimeoutRef.current);
 
@@ -175,7 +142,6 @@ export const CreateOrderFromThreadScreen: React.FC<
     };
   }, [searchKey]);
 
-  // Convert threads for FlatList
   useEffect(() => {
     if (
       searchKey &&
@@ -209,6 +175,40 @@ export const CreateOrderFromThreadScreen: React.FC<
       setConvertedThreads(defaultThreads);
     }
   }, [searchResponse.data, searchKey, threads]);
+
+  // Handlers
+  const handleGoBack = () => {
+    if (navigation.canGoBack()) navigation.goBack();
+    dispatch(updateCurrentChannel(''));
+    dispatch(
+      updateSelectedPrincipal({
+        ...selectedPrincipalAccount,
+        inviteId: '',
+        principalWorkspaceId: '',
+        spaceName: '',
+      })
+    );
+    return true;
+  };
+
+  const fetchData = async (reset = false, filters?: FiltersPayload) => {
+    const response = await fetchThreadsData({
+      channelType: 'C',
+      nextPageToken: reset ? undefined : nextPageTokenRef.current,
+      ...(filters ? { filters } : {}),
+    });
+
+    if (response?.data) {
+      setThreads((prev) => {
+        const combined = reset ? response.data : [...prev, ...response.data];
+        return uniqBy(combined, 'id');
+      });
+      setHasNextPage(true);
+      nextPageTokenRef.current = response?.nextPage;
+      return;
+    }
+    setHasNextPage(false);
+  };
 
   const handleCustomerPress = useCallback(
     (item: AllContactsData, index: number) => {
@@ -253,6 +253,7 @@ export const CreateOrderFromThreadScreen: React.FC<
       fetchData(false);
     }
   };
+
   return (
     <ScreenWrapper
       containerStyle={[{ backgroundColor: colors['lightTheme'].background }]}
