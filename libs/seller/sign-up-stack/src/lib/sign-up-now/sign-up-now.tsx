@@ -40,11 +40,14 @@ export const SignUpNow: React.FC<SignUpNowProps> = ({
   } = useSignUpNow({ checkingExistingUser, onUpdateValue });
 
   return (
-    <SignUpContainer>
+    <SignUpContainer otpScreen={true}>
       <div className="sign-up-now">
         <div className="sign-up-now-heading">
-          <span className="primary-font-bold seller-font-size-heading">
-            Sign up now
+          <span className="primary-font-bold seller-font-size-heading heading">
+            Get started with your email or phone number
+          </span>
+          <span className="primary-font-regular seller-font-size-medium sub-heading">
+            Try it free for 15 days. Continue for 3 months at ₹20,000
           </span>
         </div>
         <div className="sign-up-now-inputs">
@@ -56,7 +59,6 @@ export const SignUpNow: React.FC<SignUpNowProps> = ({
               startAdornment={isEmail ? '' : '+91'}
               value={loginVal}
               onBlur={(val: string) => {}}
-              helperText="A 4 digit code will be sent"
               focusInput={!showOtpInput}
               disabled={showOtpInput}
               inputFieldProps={{
