@@ -39,8 +39,8 @@ interface CreateCampaignProps {
   customerRefresh?: () => void;
   productRefresh?: () => void;
   setActionType?: React.Dispatch<React.SetStateAction<CampaignActionType>>
-  setSuccessModal: React.Dispatch<React.SetStateAction<boolean>>;
-  successModal: boolean;
+  setSuccessModal?: React.Dispatch<React.SetStateAction<boolean>>;
+  successModal?: boolean;
 }
 
 export interface fileData {
@@ -761,7 +761,7 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
       if (
         currentStep === 'Preview'
       ) {
-        setSuccessModal(true);
+        setSuccessModal && setSuccessModal(true);
         cancelUpload();
         setCampaignData(campaignInitialState);
       }
@@ -799,8 +799,6 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
     setWarningModal,
     onCloseActionDrawer,
     onChange,
-    successModal,
-    setSuccessModal,
     openUploadModal,
     setOpenUploadModal,
     fileUploaded,
