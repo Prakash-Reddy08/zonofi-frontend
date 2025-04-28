@@ -1,4 +1,8 @@
-import { ALL_ROUTES, Environment } from '@zonofi/shared';
+import {
+  ALL_ROUTES,
+  Environment,
+  PRINCIPAL_COMMERCE_APP_ROUTES,
+} from '@zonofi/shared';
 import React, { useEffect, useMemo, useState } from 'react';
 import _, { isNumber } from 'lodash';
 import {
@@ -80,6 +84,9 @@ export const useProductScreen = ({ extraComponents }) => {
   const selectedPrincipal = useAppSelector(getPrincipalWorkspaceDetails);
   const workspaceId = useAppSelector(getWorkspaceId);
   const location = useLocation();
+
+  const [showBulkUploadSuccessModal, setShowBulkUploadSuccessModal] =
+    useState(false);
   const salesView = selectedPrincipal?.type === 'S';
   const userType = useGetLoggedInUserType();
   const cfaView = selectedPrincipal.isCfa || userType === 'sales';
@@ -663,7 +670,9 @@ export const useProductScreen = ({ extraComponents }) => {
           'break',
           'pagination',
         ];
-
+  const onViewUploadStatus = () => {
+    navigate(PRINCIPAL_COMMERCE_APP_ROUTES.PRODUCTS_UPLOAD_HISTORY);
+  };
   // on component unmount
   useEffect(() => {
     return () => {
@@ -918,6 +927,11 @@ export const useProductScreen = ({ extraComponents }) => {
     if (isNumber(location.state?.selectedTab)) {
       setSelectedTab(location.state?.selectedTab);
     }
+    if (location.state) {
+      setShowBulkUploadSuccessModal(
+        location.state.showBulkUploadSuccessModal || false
+      );
+    }
   }, [location.state]);
 
   useEffect(() => {
@@ -1011,5 +1025,8 @@ export const useProductScreen = ({ extraComponents }) => {
     getProductStatus,
     setSelectedProductId,
     goToUploadProductHistory,
+    showBulkUploadSuccessModal,
+    setShowBulkUploadSuccessModal,
+    onViewUploadStatus,
   };
 };

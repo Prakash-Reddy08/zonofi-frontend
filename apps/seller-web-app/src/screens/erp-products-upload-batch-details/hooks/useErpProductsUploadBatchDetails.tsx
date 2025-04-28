@@ -47,7 +47,7 @@ export const useErpProductsUploadBatchDetails = () => {
   const [selectedTab, setSelectedTab] = useState(0);
   const [pageNo, setPageNo] = useState(1);
   const [pageSize, setPageSize] = useState(20);
-  const [selectedRows, setSelectedRows] = useState<string[]>([]);
+  const [selectedRowIds, setSelectedRowIds] = useState<string[]>([]);
   const [getProductsPreviewAPI, getProductsPreviewAPIResponse] =
     useLazyGetBulkImportDataQuery();
   const tempConfig = useMemo(() => {
@@ -71,6 +71,13 @@ export const useErpProductsUploadBatchDetails = () => {
     }
     return temp;
   }, [status]);
+  const defaultItemsToBeProcessedIds = useMemo(() => {
+    return (
+      getProductsPreviewAPIResponse?.data?.records
+        ?.filter((item) => item?.toBeProcessed)
+        ?.map((item) => item?.id) ?? []
+    );
+  }, [getProductsPreviewAPIResponse?.data?.records]);
   const columns = useReactTableCell(
     tempConfig,
     undefined,
@@ -81,12 +88,12 @@ export const useErpProductsUploadBatchDetails = () => {
     {
       handleCheckboxClick: () => {
         if (
-          selectedRows.length ===
+          selectedRowIds.length ===
           getProductsPreviewAPIResponse?.data?.records?.length
         ) {
-          setSelectedRows([]);
+          setSelectedRowIds([]);
         } else {
-          setSelectedRows(
+          setSelectedRowIds(
             getProductsPreviewAPIResponse?.data?.records?.map(
               (x: any) => x?.id
             ) ?? []
@@ -94,7 +101,7 @@ export const useErpProductsUploadBatchDetails = () => {
         }
       },
       checkboxIcon:
-        selectedRows.length ===
+        selectedRowIds.length ===
         getProductsPreviewAPIResponse?.data?.records?.length
           ? SHARED_SVGS.CheckBoxZonoBlue
           : SHARED_SVGS.CheckBoxDefault,
@@ -119,19 +126,34 @@ export const useErpProductsUploadBatchDetails = () => {
 
   const uploadProducts = () => {
     const records = getProductsPreviewAPIResponse?.data?.records?.filter(
-      (item) => selectedRows.includes(item?.id)
+      (item) => selectedRowIds.includes(item?.id)
     );
-    const body = records?.map((item) => {
-      return {
-        id: item?.id,
-        phone: item?.phone,
-        distributorCode: item?.distributorCode,
-        customerDetails_companyName: item?.customerDetails_companyName,
-        mapping_status: item?.mapping_status,
-        mapping_criteria: item?.mapping_criteria,
-        mapping_selected: item?.mapping_selected,
-        toBeProcessed: item?.toBeProcessed,
-      };
+    const body = records
+      ?.filter((item) => !defaultItemsToBeProcessedIds.includes(item?.id))
+      ?.map((item) => {
+        return {
+          id: item?.id,
+          phone: item?.phone,
+          distributorCode: item?.distributorCode,
+          customerDetails_companyName: item?.customerDetails_companyName,
+          mapping_status: item?.mapping_status,
+          mapping_criteria: item?.mapping_criteria,
+          mapping_selected: item?.mapping_selected,
+          toBeProcessed: true,
+        };
+      });
+    defaultItemsToBeProcessedIds.forEach((id) => {
+      if (!selectedRowIds.includes(id)) {
+        const item = getProductsPreviewAPIResponse?.data?.records?.find(
+          (item) => item?.id === id
+        );
+        if (item) {
+          body.push({
+            ...item,
+            toBeProcessed: false,
+          });
+        }
+      }
     });
     updateRecordAPI({
       uploadBatchId: batchId,
@@ -189,10 +211,10 @@ export const useErpProductsUploadBatchDetails = () => {
   };
   const onToggle = (id: string) => {
     if (!id) return;
-    if (selectedRows.includes(id)) {
-      setSelectedRows(selectedRows.filter((row) => row !== id));
+    if (selectedRowIds.includes(id)) {
+      setSelectedRowIds(selectedRowIds.filter((row) => row !== id));
     } else {
-      setSelectedRows([...selectedRows, id]);
+      setSelectedRowIds([...selectedRowIds, id]);
     }
   };
   const getColumnData = useCallback(() => {
@@ -203,7 +225,7 @@ export const useErpProductsUploadBatchDetails = () => {
             alt="checkbox"
             className="erp-sync-checkbox"
             src={
-              selectedRows.includes(item?.id)
+              selectedRowIds.includes(item?.id)
                 ? SHARED_SVGS.CheckBoxZonoBlue
                 : SHARED_SVGS.CheckBoxDefault
             }
@@ -238,7 +260,7 @@ export const useErpProductsUploadBatchDetails = () => {
         taskStatus: item?.upload_status ? getTaskTag(item?.upload_status) : '',
       };
     });
-  }, [getProductsPreviewAPIResponse, selectedRows]);
+  }, [getProductsPreviewAPIResponse, selectedRowIds]);
   useEffect(() => {
     if (batchId) {
       getProductsPreviewAPI({
@@ -255,6 +277,14 @@ export const useErpProductsUploadBatchDetails = () => {
     }
   }, [pageNo, batchId, pageSize, selectedTab]);
 
+  useEffect(() => {
+    if (defaultItemsToBeProcessedIds.length) {
+      setSelectedRowIds((prev) =>
+        Array.from(new Set([...defaultItemsToBeProcessedIds, ...prev]))
+      );
+    }
+  }, [defaultItemsToBeProcessedIds]);
+  console.log(defaultItemsToBeProcessedIds, selectedRowIds, 'selectedRowIds');
   useEffect(() => {
     if (updateRecordAPIResponse?.isSuccess) {
       navigate(PRINCIPAL_COMMERCE_APP_ROUTES.PRODUCTS_UPLOAD_HISTORY);

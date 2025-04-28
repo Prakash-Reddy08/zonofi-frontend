@@ -493,7 +493,7 @@ import ExternalBlack from './svgs/external-link-black.svg';
 import LoadingAnimationGif from './gifs/loading-animation.gif';
 import BookOrderView from './svgs/book-order-view.svg';
 import BookEnquiries from './svgs/book-enquiries-view.svg';
-
+import BulkUploadSuccess from './svgs/bulk-upload-success.svg';
 export const SHARED_LOTTIES = {
   FreeBadgeLottie,
   OfferDiscountLottie,
@@ -991,4 +991,5 @@ export const SHARED_SVGS = {
   StartIcon,
   SettingsBlack,
   ExternalBlack,
+  BulkUploadSuccess,
 };
