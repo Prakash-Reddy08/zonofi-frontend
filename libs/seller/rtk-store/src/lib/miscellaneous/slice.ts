@@ -48,6 +48,7 @@ export const initialMiscellaneousState: Miscellaneous = {
     navigateToUploadCustomers: () => {},
     navigateToUploadProducts: () => {},
     navigateToUploadProductsHistory: () => {},
+    navigateToUploadCustomersHistory: () => {},
     navigateToUploadDivisions: () => {},
     navigateToUploadHeadDivisions: () => {},
     navigateToUploadSchemes: () => {},

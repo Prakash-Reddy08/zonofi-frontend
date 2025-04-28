@@ -141,11 +141,16 @@ export const CustomersList: React.FC<CustomersListProps> = ({
       <CustomHeader
         left={['heading']}
         right={
-          _.isEmpty(customersData)
+          customersData?.length === 0 || _.isUndefined(customersData)
             ? []
             : ['search', 'other', 'break', 'pagination']
         }
-        heading={{ text: 'Customers', fontSize: 16 }}
+        heading={{
+          text: `${
+            campaignCustomersResponse?.data?.data?.totalItems ?? 0
+          } Customers Selected`,
+          fontSize: 16,
+        }}
         customHeight={64}
         pagination={{
           startRecord: campaignCustomersResponse?.data?.data?.startRecord ?? 0,
@@ -201,17 +206,18 @@ export const CustomersList: React.FC<CustomersListProps> = ({
           selectAndSearchCustomersClick={setOpenCustomersDrawer}
         />
       ) : (
-   
-          <AllInclusiveTable
-            columns={parsedColumns}
-            data={getCustomerData(customersData ?? []) || []}
-            overrideCellWidth={true}
-            customStyles={{
-              borderTop: '1px solid #EEEFF2',
-              borderBottom: '1px solid #EEEFF2',
-            }}
-          />
-
+       !_.isUndefined(customersData) && customersData?.length > 0 ? (
+        <AllInclusiveTable
+        columns={parsedColumns}
+        data={getCustomerData(customersData ?? []) || []}
+        overrideCellWidth={true}
+        customStyles={{
+          borderTop: '1px solid #EEEFF2',
+          borderBottom: '1px solid #EEEFF2',
+        }}
+      />
+       ) : null
+      
       )}
 
       {actionToastData.visibility && (

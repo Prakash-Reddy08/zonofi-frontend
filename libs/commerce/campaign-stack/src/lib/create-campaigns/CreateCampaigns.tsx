@@ -39,6 +39,8 @@ interface CreateCampaignProps {
   setIsScheduled?: React.Dispatch<React.SetStateAction<boolean>>;
   customerRefresh?: () => void;
   productRefresh?: () => void;
+  setSuccessModal: React.Dispatch<React.SetStateAction<boolean>>;
+  successModal: boolean;
 }
 export interface CampaignDataProps {
   campaignName: string;
@@ -98,6 +100,8 @@ export const CreateCampaign: React.FC<CreateCampaignProps> = ({
   setIsScheduled,
   customerRefresh,
   productRefresh,
+  setSuccessModal,
+  successModal
 }) => {
   const {
     currentStep,
@@ -109,8 +113,6 @@ export const CreateCampaign: React.FC<CreateCampaignProps> = ({
     setWarningModal,
     onCloseActionDrawer,
     onChange,
-    successModal,
-    setSuccessModal,
     openUploadModal,
     setOpenUploadModal,
     fileUploaded,
@@ -157,6 +159,9 @@ export const CreateCampaign: React.FC<CreateCampaignProps> = ({
     setIsScheduled,
     customerRefresh,
     productRefresh,
+    setActionType,
+    setSuccessModal,
+    successModal
   });
 
   return (
@@ -193,6 +198,7 @@ export const CreateCampaign: React.FC<CreateCampaignProps> = ({
               setActionType && setActionType(CampaignActionType?.TEMPLATE_VIEW);
               dispatch(updateSearchActive(false));
               dispatch(updateSearchKey(''));
+              setSuccessModal(true);
             }
           }}
           setShowTemplateSelectWarning={setShowTemplateSelectWarning}
@@ -333,12 +339,12 @@ export const CreateCampaign: React.FC<CreateCampaignProps> = ({
           />
         }
         customModalStyle={{
-          width: '48%',
-          height: '65%',
+          width: 730,
+          height: 550,
           borderRadius: 16,
           minWidth: 480,
           minHeight: 440,
-          padding: 50,
+          padding: 34,
           paddingRight: 70,
           paddingLeft: 70,
         }}

@@ -11,6 +11,7 @@ interface getStringProps {
   onClick?: () => void;
   className?: string;
   icon?: string;
+  isTextCentered?: boolean;
 }
 export const GetString: React.FC<getStringProps> = ({
   text,
@@ -19,6 +20,7 @@ export const GetString: React.FC<getStringProps> = ({
   fontColor,
   onClick,
   style,
+  isTextCentered,
   showAvatar = false,
   showTextUnderLine = false,
   className,
@@ -34,7 +36,12 @@ export const GetString: React.FC<getStringProps> = ({
   return (
     <div
       className={className && className}
-      style={{ display: 'flex', gap: '8px', alignItems: 'center' }}
+      style={{
+        display: 'flex',
+        gap: '8px',
+        alignItems: 'center',
+        ...(isTextCentered ? { alignSelf: 'center' } : {}),
+      }}
       onClick={() => onClick && onClick()}
     >
       {showAvatar && <Avatar size={24} cfa={true} title={text} />}

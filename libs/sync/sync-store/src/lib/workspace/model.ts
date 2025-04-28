@@ -15,6 +15,7 @@ export interface Workspace {
   isBuyer: boolean;
   isSeller: boolean;
   defaultCurrencyCode: string;
+  gstValidityEndDate?: string;
   isoLanguageCode: null;
   isoCountryCode: null;
   businessDetails: BusinessDetails;

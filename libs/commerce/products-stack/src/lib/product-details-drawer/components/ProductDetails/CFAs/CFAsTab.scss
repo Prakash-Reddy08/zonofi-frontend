@@ -1,8 +1,11 @@
 .cfas-tab {
   font-family: 'Segoe-UI', sans-serif;
   display: flex;
+  padding-left: 16px;
+  padding-right: 16px;
+  box-sizing: border-box;
   flex-direction: column;
-  gap: 16px;
+  gap: 8px;
 
   .cfas-header {
     h3 {
@@ -27,6 +30,64 @@
     display: flex;
     flex-direction: column;
     gap: 8px;
+
+    .product-cfa-tab-container {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 8px;
+      padding-block: 12px;
+      box-sizing: border-box;
+
+      &-info {
+        display: flex;
+        flex-direction: row;
+        gap: 8px;
+        justify-content: flex-start;
+
+        &-details {
+          display: flex;
+          flex-direction: column;
+          align-items: flex-start;
+          font-size: 14px;
+          line-height: 20px;
+        }
+      }
+
+      &-divisions {
+        display: flex;
+        flex-direction: row;
+        gap: 4px;
+
+        &-label {
+          font-size: 10px;
+          line-height: 14px;
+          color: #8c8c8c;
+        }
+
+        &-list {
+          display: flex;
+          flex-direction: row;
+          justify-content: flex-start;
+          gap: 4px;
+        }
+      }
+    }
+    .product-cfa-tab-data-table .generic-table.table tr {
+      background-color: transparent !important;
+      border-bottom: 1px solid #f0f0f0 !important;
+    }
+    .product-cfa-tab-data-table .generic-table.table tr td {
+      background-color: inherit !important;
+    }
+    .product-cfa-tab-data-table .generic-table.table tbody tr:hover {
+      background-color: #ebf6fd !important;
+    }
+    .product-cfa-tab-data-table .generic-table.table tr th {
+      border-bottom: 1px solid #d9d9d9 !important;
+      border-top: none !important;
+      min-width: 0 !important;
+    }
   }
 
   .cfa-list {

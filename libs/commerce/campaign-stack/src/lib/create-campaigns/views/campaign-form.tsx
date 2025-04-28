@@ -118,12 +118,14 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
       case 'IMAGE':
       case 'LIST':
         return (
-          <div className="image-modal-uploaded-container">
-            <img
-              src={fileData?.uri ? fileData?.uri : campaignData.imageUri}
-              alt=""
-              style={{ width: '100%', height: '100%', borderRadius: 12 }}
-            />
+          <div
+            className="image-modal-uploaded-container"
+            style={{
+              backgroundImage: `url(${
+                fileData?.uri ? fileData?.uri : campaignData.imageUri
+              })`,
+            }}
+          >
             <div className="close-icon">
               <img
                 src={SHARED_SVGS.CloseCrossIcon}
@@ -324,7 +326,7 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
               onChange: (e) => onChange('campaignName', e.target.value),
               type: 'text',
             }}
-            placeholder='Enter name'
+            placeholder="Enter name"
             required={true}
             onFocus={() => {}}
             onBlur={() => {}}
@@ -344,7 +346,12 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
         {(campaignData.productView === 'LIST' ||
           (campaignData.productView === 'CUSTOM' &&
             campaignData.headerDetails?.campaignHeaderFormat === 'IMAGE')) && (
-          <div className="campaign-form-card">
+          <div
+            className="campaign-form-card"
+            style={{
+              ...(fileUploaded ? { flex: '0 0 auto', height: 400 } : {}),
+            }}
+          >
             <div>
               <GetString text="Header" fontStyle="semibold" />
               <GetString
@@ -440,34 +447,66 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
 
         <div className="campaign-form-card">
           <GetString text="Campaign Type" fontStyle="semibold" />
+          <GetString
+            text="Add a short line of text"
+            fontStyle="regular"
+            fontSize="12px"
+            fontColor="#8C8C8C"
+            style={{ lineHeight: '0px' }}
+          />
+
           <div
-            className="campaign-form-radio-btn"
-            style={
-              campaignData.campaignType !== 'ORDER'
-                ? { borderColor: '#D9D9D9', backgroundColor: '#ffffff' }
-                : {}
-            }
+            style={{
+              ...globalStyles.displayFlex,
+              ...globalStyles.flexRowAlCenter,
+              gap: '12px',
+            }}
           >
-            <Radio
-              checked={campaignData.campaignType === 'ORDER'}
-              size="small"
-              value={'ORDER'}
-              onChange={() => onChange('campaignType', 'ORDER')}
-              style={{
-                padding: '0px',
-                color: `${
-                  campaignData.campaignType !== 'ORDER' ? '#758195' : '#32A7E8'
-                }`,
-              }}
-            />
-            <div className="campaign-form-radio-text">
-              <GetString text="Book Order" fontStyle="semibold" />
-              <GetString
-                text="Display products with prices for buyer to place Order"
-                fontSize="12px"
+            <div
+              className="campaign-form-radio-btn"
+              style={
+                campaignData.campaignType !== 'ORDER'
+                  ? { borderColor: '#D9D9D9', backgroundColor: '#ffffff' }
+                  : {}
+              }
+            >
+              <img
+                src={SHARED_SVGS.BookOrderView}
+                alt=""
+                style={{ width: '100%' }}
               />
+              <div
+                style={{
+                  ...globalStyles.displayFlex,
+                  ...globalStyles.flexRowAlFlexStart,
+                }}
+              >
+                <Radio
+                  checked={campaignData.campaignType === 'ORDER'}
+                  size="small"
+                  value={'ORDER'}
+                  onChange={() => onChange('campaignType', 'ORDER')}
+                  style={{
+                    padding: '0px',
+                    color: `${
+                      campaignData.campaignType !== 'ORDER'
+                        ? '#758195'
+                        : '#32A7E8'
+                    }`,
+                  }}
+                />
+                <div
+                  className="campaign-form-radio-text"
+                  onClick={() => onChange('campaignType', 'ORDER')}
+                >
+                  <GetString text="Book Order" fontStyle="semibold" />
+                  <GetString
+                    text="Display products with prices for buyer to place Order"
+                    fontSize="12px"
+                  />
+                </div>
+              </div>
             </div>
-          </div>
 
             <div
               className="campaign-form-radio-btn"
@@ -477,31 +516,48 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
                   : {}
               }
             >
-              <Radio
-                checked={campaignData.campaignType === 'ENQUIRY'}
-                size="small"
-                value="ENQUIRY"
-                onChange={() => {
-                  onChange('campaignType', 'ENQUIRY');
-                }}
-                style={{
-                  padding: '0px',
-                  color: `${
-                    campaignData.campaignType !== 'ENQUIRY'
-                      ? '#758195'
-                      : '#32A7E8'
-                  }`,
-                }}
+              <img
+                src={SHARED_SVGS.BookEnquiries}
+                alt=""
+                style={{ width: '100%' }}
               />
-              <div className="campaign-form-radio-text">
-                <GetString text="Book Enquiries" fontStyle="semibold" />
-                <GetString
-                  text="Display products without prices for your buyers to enquire about prices"
-                  fontSize="12px"
+              <div
+                style={{
+                  ...globalStyles.displayFlex,
+                  ...globalStyles.flexRowAlFlexStart,
+                }}
+              >
+                <Radio
+                  checked={campaignData.campaignType === 'ENQUIRY'}
+                  size="small"
+                  value="ENQUIRY"
+                  onChange={() => {
+                    onChange('campaignType', 'ENQUIRY');
+                  }}
+                  style={{
+                    padding: '0px',
+                    color: `${
+                      campaignData.campaignType !== 'ENQUIRY'
+                        ? '#758195'
+                        : '#32A7E8'
+                    }`,
+                  }}
                 />
+                <div
+                  className="campaign-form-radio-text"
+                  onClick={() => {
+                    onChange('campaignType', 'ENQUIRY');
+                  }}
+                >
+                  <GetString text="Book Enquiries" fontStyle="semibold" />
+                  <GetString
+                    text="Display products without prices for your buyers to enquire about prices"
+                    fontSize="12px"
+                  />
+                </div>
               </div>
             </div>
-
+          </div>
         </div>
 
         {actionType === CampaignActionType.CAMPAIGN_EDIT && (

@@ -22,6 +22,7 @@ import {
   ListInputItemOptions,
   dispatch,
   updateActionToastDataVisibility,
+  CampaignActionType,
 } from '@zonofi/seller-rtk-store';
 import { ProductTitleWithImage } from '@zonofi/commerce-common';
 import { SearchSelectProductsDrawer } from './search-select-products-drawer';
@@ -37,6 +38,7 @@ interface ProductsListProps {
   openProductUploadDrawer: boolean;
   setOpenProductUploadDrawer: React.Dispatch<React.SetStateAction<boolean>>;
   addProductSuccess: () => void;
+  actionType: CampaignActionType;
 }
 export const ProductsList: React.FC<ProductsListProps> = ({
   campaignData,
@@ -45,7 +47,8 @@ export const ProductsList: React.FC<ProductsListProps> = ({
   openProductsDrawer,
   openProductUploadDrawer,
   setOpenProductUploadDrawer,
-  addProductSuccess
+  addProductSuccess,
+  actionType,
 }) => {
   const { productsIds, assignedProductIds, draftProductIds } = campaignData;
   const {
@@ -67,7 +70,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
     isMappingLoading,
     searchAddProducts,
     parsedColumns,
-    removeProduct
+    removeProduct,
   } = useProductsList({
     campaignData,
     onChange,
@@ -75,7 +78,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
     setOpenProductsDrawer,
     openProductsDrawer,
     openProductUploadDrawer,
-    addProductSuccess
+    addProductSuccess,
   });
 
   const getProductData = () => {
@@ -120,11 +123,16 @@ export const ProductsList: React.FC<ProductsListProps> = ({
       <CustomHeader
         left={['heading']}
         right={
-          _.isEmpty(productsData)
+          productsData?.length === 0 || _.isUndefined(productsData)
             ? []
             : ['search', 'other', 'filter', 'break', 'pagination']
         }
-        heading={{ text: 'Select Products', fontSize: 14 }}
+        heading={{
+          text: `${
+            campaignProductsResponse?.data?.data?.total ?? 0
+          } Products Selected`,
+          fontSize: 14,
+        }}
         pagination={{
           startRecord: campaignProductsResponse?.data?.data?.startRecord || 0,
           endRecord: campaignProductsResponse?.data?.data?.endRecord || 0,
@@ -167,7 +175,9 @@ export const ProductsList: React.FC<ProductsListProps> = ({
         ]}
       />
       <AppliedSmartFilterView />
-      {campaignProductsResponse.isLoading ? (
+      {campaignProductsResponse.isLoading ||
+      (actionType === CampaignActionType.CREATE_CAMPAIGN &&
+        _.isUndefined(campaignData?.selectedCampaignId)) ? (
         <div style={{ height: '100vh', display: 'flex' }}>
           <TableSkeleton columnCount={2} />
         </div>
@@ -176,7 +186,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
           setOpenProductUploadDrawer={setOpenProductUploadDrawer}
           selectAndSearchProductsClick={setOpenProductsDrawer}
         />
-      ) : (
+      ) : !_.isUndefined(productsData) && productsData?.length > 0 ? (
         <AllInclusiveTable
           columns={parsedColumns}
           data={getProductData() || []}
@@ -187,7 +197,7 @@ export const ProductsList: React.FC<ProductsListProps> = ({
           }}
           wrapperClassName={'fixActionColumn custom-table'}
         />
-      )}
+      ) : null}
 
       {actionToastData.visibility && (
         <MultiToast

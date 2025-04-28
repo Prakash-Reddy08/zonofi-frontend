@@ -36,6 +36,7 @@ import Sms from './svgs/sms.svg';
 import TickIcon from './svgs/tick-icon.svg';
 import CrossIcon from './svgs/cross-icon.svg';
 import CloseCrossIcon from './svgs/closeCrossIcon.svg';
+import { ReactComponent as CrossIconComponent }  from './svgs/closeCrossIcon.svg';
 import SuccessTick from './svgs/success-tick.svg';
 import CheckIconBlack from './svgs/checkIcon.svg';
 import CheckIconBlue from './svgs/check-blue-icon.svg';
@@ -371,6 +372,7 @@ import CampaignDefaultTemplateLocation from './svgs/campaign-default-template-lo
 import EditPencilIconWhite from './svgs/edit-pencil-white.svg';
 import DocumentColor from './svgs/document-color.svg';
 import DefaultCheckboxNew from './svgs/default-checkbox-new.svg';
+import SearchIconNew from './svgs/search_Icon_New.svg';
 import NoDivisionsIcon from './svgs/NoDivision_Icon.svg';
 import CheckedCheckboxNew from './svgs/checked-checkbox-new.svg';
 import NeutralCheckboxNew from './svgs/neutral-checkbox-new.svg';
@@ -488,9 +490,17 @@ import TickDoneCheck from './svgs/tick-done-check.svg';
 import ArrowRightWhite from './svgs/arrow_right_white.svg';
 import SettingsBlack from './svgs/settings-black.svg';
 import ExternalBlack from './svgs/external-link-black.svg';
+import LoadingAnimationGif from './gifs/loading-animation.gif';
+import BookOrderView from './svgs/book-order-view.svg';
+import BookEnquiries from './svgs/book-enquiries-view.svg';
+
 export const SHARED_LOTTIES = {
   FreeBadgeLottie,
   OfferDiscountLottie,
+};
+
+export const SHARED_GIFS = {
+  LoadingAnimationGif,
 };
 
 export const SHARED_PNGS = {
@@ -531,6 +541,8 @@ export const SHARED_SVGS = {
   DownloadFile: DownloadFile,
   PencilLargeWabaMaster: PencilLargeWabaMaster,
   DragHandle: DragHandleComp,
+  BookOrderView,
+  BookEnquiries,
   BulbIcon,
   Danger,
   Free,
@@ -583,6 +595,7 @@ export const SHARED_SVGS = {
   DocumentColor,
   DocIconComp: DocIconComp,
   DownloadComponent,
+  CrossIconComponent,
   // DownloadOutlineIcon,
   KebabMenu: KebabMenu,
   KebabMenuComp,
@@ -921,6 +934,7 @@ export const SHARED_SVGS = {
   CampaignDefaultTemplateLocation,
   ProductDefaultTemplate,
   DefaultCheckboxNew,
+  SearchIconNew,
   NoDivisionsIcon,
   CheckedCheckboxNew,
   NeutralCheckboxNew,

@@ -1,14 +1,15 @@
 .image-modal-uploaded-container {
-    height: 220px;
+    height: max-content;
     border: 1px solid #dfe0e0;
     border-radius: 4px;
-    align-items: center;
-    justify-content: center;
     cursor: pointer;
     display: flex;
     flex-direction: column;
     margin-top: 4px;
     border-radius: 12px;
+    width: auto;
+    height: 100%;
+    background-size: cover;
     .close-icon {
       height: 24px;
       width: 24px;
@@ -20,8 +21,8 @@
       border: 1px solid #dfe0e0;
       margin-bottom: auto;
       align-self: flex-end;
-      margin-top: -212px;
       margin-right: 8px;
+      margin-top: 8px;
     }
   }
   .image-modal-upload-container {
@@ -50,8 +51,6 @@
     width: 100% !important;
   }
   .cropper {
-    min-height: 211px;
-    min-width: 407px;
     position: absolute;
     left: 50%;
     top: 50%;
@@ -66,7 +65,7 @@
   .campaign-zoom-container {
     position: absolute;
     top: 40%;
-    left: 88%;
+    left: 88.5%;
     z-index: 1;
     width: 48px;
     height: 24px;

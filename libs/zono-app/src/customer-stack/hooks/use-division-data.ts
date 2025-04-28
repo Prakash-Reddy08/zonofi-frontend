@@ -19,6 +19,7 @@ import {
 import { useNavigation } from '@react-navigation/native';
 import { Strings } from '../../constants';
 import { handleCustomerCreation } from '../helper';
+import { ImportSourceEnum } from '../../types';
 
 export const useDivisionData = (data: any) => {
   const navigation = useNavigation();
@@ -75,6 +76,7 @@ export const useDivisionData = (data: any) => {
         companyName: String(newCustomerInfo?.firmName),
         telephone: '091' + newCustomerInfo?.mobile,
         customerCode: String(newCustomerInfo?.customerCode),
+        importSource: ImportSourceEnum.MANUAL,
       },
       cfa: newCfaData,
     };
