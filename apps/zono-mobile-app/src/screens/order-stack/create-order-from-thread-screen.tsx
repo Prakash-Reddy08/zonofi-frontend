@@ -6,6 +6,7 @@ import {
   BooleanFilterKeys,
   MobileSiftScreen,
   ThreadListChannel,
+  clearMobileAppliedFiltersByScreen,
   dispatch,
   getMobileAppliedFilterByScreen,
   getSearchKey,
@@ -68,13 +69,24 @@ export const CreateOrderFromThreadScreen: React.FC<
 
   const nextPageTokenRef = useRef<string | undefined>();
 
-  // 🔥 RESET when navigating back
+  // RESET when navigating back
   useFocusEffect(
     useCallback(() => {
       return () => {
+        dispatch(
+          updateMobileFiltersByScreen({
+            screen: MobileSiftScreen.CUSTOMER_THREADS,
+            loading: true,
+            filter: {},
+          })
+        );
+        dispatch(
+          clearMobileAppliedFiltersByScreen({
+            screen: MobileSiftScreen.CUSTOMER_THREADS,
+          })
+        );
         dispatch(updatedBuyerSelectedIds(null));
         setCurrentSelectedIndex(null);
-        setThreads([]);
         nextPageTokenRef.current = undefined;
       };
     }, [])
@@ -115,21 +127,14 @@ export const CreateOrderFromThreadScreen: React.FC<
     if (response?.data) {
       setThreads((prev) => {
         const combined = reset ? response.data : [...prev, ...response.data];
-        return uniqBy(combined, 'id'); // 🔥 Avoid duplicates
+        return uniqBy(combined, 'id'); // Avoid duplicates
       });
       nextPageTokenRef.current = response?.nextPage;
     }
   };
 
-  // 🔥 Fetch thread filters only once
+  // Fetch thread filters only once
   useEffect(() => {
-    dispatch(
-      updateMobileFiltersByScreen({
-        screen: MobileSiftScreen.CUSTOMER_THREADS,
-        loading: true,
-        filter: {},
-      })
-    );
     fetchThreadFilters({
       workspaceId,
       body: { filter: { channelType: 'C', status: {} } },
@@ -137,15 +142,14 @@ export const CreateOrderFromThreadScreen: React.FC<
     });
   }, []);
 
-  // 🔥 On appliedFilters change
+  // On appliedFilters change
   useEffect(() => {
     const filters = buildCustomerThreadFilter(appliedFilters || {});
     nextPageTokenRef.current = undefined;
-    setThreads([]); // Clear previous
     fetchData(true, filters);
   }, [appliedFilters]);
 
-  // 🔥 Handle search
+  // Handle search
   useEffect(() => {
     if (searchTimeoutRef.current) clearTimeout(searchTimeoutRef.current);
 
@@ -157,9 +161,7 @@ export const CreateOrderFromThreadScreen: React.FC<
         });
       }, 500);
     } else if (!searchKey) {
-      // 🔥 Reset list when search is cleared
       nextPageTokenRef.current = undefined;
-      setThreads([]);
       fetchData(true);
     }
 
@@ -168,7 +170,7 @@ export const CreateOrderFromThreadScreen: React.FC<
     };
   }, [searchKey]);
 
-  // 🔥 Convert threads for FlatList
+  // Convert threads for FlatList
   useEffect(() => {
     if (
       searchKey &&
