@@ -39,6 +39,8 @@ interface CreateCampaignProps {
   customerRefresh?: () => void;
   productRefresh?: () => void;
   setActionType?: React.Dispatch<React.SetStateAction<CampaignActionType>>
+  setSuccessModal: React.Dispatch<React.SetStateAction<boolean>>;
+  successModal: boolean;
 }
 
 export interface fileData {
@@ -99,7 +101,9 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
     setIsScheduled,
     customerRefresh,
     productRefresh,
-    setActionType
+    setActionType,
+    setSuccessModal,
+    successModal,
   } = props;
   const workspace = useAppSelector(getWorkspace);
   const [currentStep, setCurrentStep] = useState<string>(steps[0]);
@@ -111,7 +115,6 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
   const [campaignData, setCampaignData] =
     useState<CampaignDataProps>(campaignInitialState);
   const [warningModal, setWarningModal] = useState(false);
-  const [successModal, setSuccessModal] = useState(false);
   const [uploadedFileDetails, setUploadedFileDetails] = useState<File>();
   const [error, setError] = useState('');
   const [base64Uri, setBase64Uri] = useState<string>('');
@@ -765,7 +768,6 @@ export const useCreateCampaign = (props: CreateCampaignProps) => {
     }
   }, [createCampaignResponse]);
 
-  console.log('successModal', successModal)
 
   const openFileSelector = () => {
     getDocumentAsync({})
