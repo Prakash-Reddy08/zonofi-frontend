@@ -117,6 +117,15 @@ export const CreateOrderFromThreadScreen: React.FC<
     }, [])
   );
 
+  // Fetch thread filters only once
+  useEffect(() => {
+    fetchThreadFilters({
+      workspaceId,
+      body: { filter: { channelType: 'C', status: {} } },
+      params: { sellerWorkspaceId: workspaceId },
+    });
+  }, []);
+
   const fetchData = async (reset = false, filters?: FiltersPayload) => {
     const response = await fetchThreadsData({
       channelType: 'C',
@@ -132,15 +141,6 @@ export const CreateOrderFromThreadScreen: React.FC<
       nextPageTokenRef.current = response?.nextPage;
     }
   };
-
-  // Fetch thread filters only once
-  useEffect(() => {
-    fetchThreadFilters({
-      workspaceId,
-      body: { filter: { channelType: 'C', status: {} } },
-      params: { sellerWorkspaceId: workspaceId },
-    });
-  }, []);
 
   // On appliedFilters change
   useEffect(() => {
@@ -238,8 +238,8 @@ export const CreateOrderFromThreadScreen: React.FC<
   );
 
   const onEndReached = () => {
-    if (nextPageTokenRef.current) {
-      fetchData();
+    if (nextPageTokenRef.current && !searchKey) {
+      fetchData(false);
     }
   };
 
