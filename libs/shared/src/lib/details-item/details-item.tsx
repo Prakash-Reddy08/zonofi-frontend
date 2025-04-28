@@ -178,14 +178,12 @@ export const DetailsItem: React.FC<DetailsItemProps> = ({
             }}
           >
             <div
-              style={[
-                valueFont ?? theme.fontConfig.regular,
-                {
-                  color: textColor ?? theme.text.primary,
-                  fontSize: valueFontSize ?? 14,
-                  textDecorationLine: underline ? 'underline' : 'none',
-                },
-              ]}
+              style={{
+                ...(valueFont ?? theme.fontConfig.regular),
+                color: textColor ?? theme.text.primary,
+                fontSize: valueFontSize ?? 14,
+                textDecorationLine: underline ? 'underline' : 'none',
+              }}
               id={valueTextId}
               title={ellipsisEnabled && typeof value === 'string' && value.length > 15 ? value : undefined}
             >
