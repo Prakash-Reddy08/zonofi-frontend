@@ -49,7 +49,7 @@ export const useErpCustomersUploadBatchDetails = () => {
   const [pageSize, setPageSize] = useState(20);
   const [getCustomersPreviewAPI, getCustomersPreviewAPIResponse] =
     useLazyGetBulkImportDataQuery();
-  const [selectedRows, setSelectedRows] = useState<string[]>([]);
+  const [selectedRowIds, setSelectedRowIds] = useState<string[]>([]);
   const tempConfig = useMemo(() => {
     const temp: Record<any, ColumnConfig> = {
       ...ERPDataSyncCustomerConfig,
@@ -71,6 +71,13 @@ export const useErpCustomersUploadBatchDetails = () => {
     }
     return temp;
   }, [status]);
+  const defaultItemsToBeProcessedIds = useMemo(() => {
+    return (
+      getCustomersPreviewAPIResponse?.data?.records
+        ?.filter((item) => item?.toBeProcessed)
+        ?.map((item) => item?.id) ?? []
+    );
+  }, [getCustomersPreviewAPIResponse?.data?.records]);
   const columns = useReactTableCell(
     tempConfig,
     undefined,
@@ -81,12 +88,12 @@ export const useErpCustomersUploadBatchDetails = () => {
     {
       handleCheckboxClick: () => {
         if (
-          selectedRows.length ===
+          selectedRowIds.length ===
           getCustomersPreviewAPIResponse?.data?.records?.length
         ) {
-          setSelectedRows([]);
+          setSelectedRowIds([]);
         } else {
-          setSelectedRows(
+          setSelectedRowIds(
             getCustomersPreviewAPIResponse?.data?.records?.map(
               (x: any) => x?.id
             ) ?? []
@@ -94,7 +101,7 @@ export const useErpCustomersUploadBatchDetails = () => {
         }
       },
       checkboxIcon:
-        selectedRows.length ===
+        selectedRowIds.length ===
         getCustomersPreviewAPIResponse?.data?.records?.length
           ? SHARED_SVGS.CheckBoxZonoBlue
           : SHARED_SVGS.CheckBoxDefault,
@@ -119,19 +126,34 @@ export const useErpCustomersUploadBatchDetails = () => {
 
   const uploadProducts = () => {
     const records = getCustomersPreviewAPIResponse?.data?.records?.filter(
-      (item) => selectedRows.includes(item?.id)
+      (item) => selectedRowIds.includes(item?.id)
     );
-    const body = records?.map((item) => {
-      return {
-        id: item?.id,
-        phone: item?.phone,
-        distributorCode: item?.distributorCode,
-        customerDetails_companyName: item?.customerDetails_companyName,
-        mapping_status: item?.mapping_status,
-        mapping_criteria: item?.mapping_criteria,
-        mapping_selected: item?.mapping_selected,
-        toBeProcessed: item?.toBeProcessed,
-      };
+    const body = records
+      ?.filter((item) => !defaultItemsToBeProcessedIds.includes(item?.id))
+      ?.map((item) => {
+        return {
+          id: item?.id,
+          phone: item?.phone,
+          distributorCode: item?.distributorCode,
+          customerDetails_companyName: item?.customerDetails_companyName,
+          mapping_status: item?.mapping_status,
+          mapping_criteria: item?.mapping_criteria,
+          mapping_selected: item?.mapping_selected,
+          toBeProcessed: item?.toBeProcessed,
+        };
+      });
+    defaultItemsToBeProcessedIds.forEach((id) => {
+      if (!selectedRowIds.includes(id)) {
+        const item = getCustomersPreviewAPIResponse?.data?.records?.find(
+          (item) => item?.id === id
+        );
+        if (item) {
+          body.push({
+            ...item,
+            toBeProcessed: false,
+          });
+        }
+      }
     });
     updateRecordAPI({
       uploadBatchId: batchId,
@@ -189,10 +211,10 @@ export const useErpCustomersUploadBatchDetails = () => {
   };
   const onToggle = (id: string) => {
     if (!id) return;
-    if (selectedRows.includes(id)) {
-      setSelectedRows(selectedRows.filter((row) => row !== id));
+    if (selectedRowIds.includes(id)) {
+      setSelectedRowIds(selectedRowIds.filter((row) => row !== id));
     } else {
-      setSelectedRows([...selectedRows, id]);
+      setSelectedRowIds([...selectedRowIds, id]);
     }
   };
   const getColumnData = useCallback(() => {
@@ -203,7 +225,7 @@ export const useErpCustomersUploadBatchDetails = () => {
             alt="checkbox"
             className="erp-sync-checkbox"
             src={
-              selectedRows.includes(item?.id)
+              selectedRowIds.includes(item?.id)
                 ? SHARED_SVGS.CheckBoxZonoBlue
                 : SHARED_SVGS.CheckBoxDefault
             }
@@ -241,10 +263,38 @@ export const useErpCustomersUploadBatchDetails = () => {
             {item?.mdmerror?.message ?? '-'}
           </div>
         ),
+        customerName: item?.customerDetails?.name ?? '',
+        customerCode: item?.customerDetails.distributorCode ?? '',
+        email: item?.customerDetails.email ?? '',
+        gstNumber: item?.customerDetails.gstin ?? '',
+        cstNumber: item?.customerDetails.CSTNumber ?? '',
+        licenseNumber: item?.customerDetails.dlNumber ?? '',
+        licenseExpiryDate: item?.customerDetails.dlExpiry ?? '',
+        grossCreditLimit: item?.customerDetails.grossCreditLimit ?? '',
+        creditLimitPeriod: item?.customerDetails.creditLimitPeriod ?? '',
+        cfa:
+          item?.customerDetails.cfa
+            ?.map((i) => item?.customerDetails.cfaCode)
+            ?.join(',') || '',
+        division:
+          item?.customerDetails.cfa[0]?.divisionCodes
+            ?.map((i) => item?.customerDetails.code)
+            .join(',') || '',
+        addressLine1: item?.customerDetails.address1 ?? '',
+        addressLine2: item?.customerDetails.address2 ?? '',
+        pinCode: item?.customerDetails.postalCode ?? '',
+        state: item?.customerDetails.stateCode ?? '',
+        city: item?.customerDetails.cityName ?? '',
+        shippingAddressIsSameAsPhysicalAddress: '',
+        shippingAddressLine1: item?.customerDetails.shippingAddress1 ?? '',
+        shippingAddressLine2: item?.customerDetails.shippingAddress2 ?? '',
+        shippingPinCode: item?.customerDetails.pincode ?? '',
+        shippingCity: item?.customerDetails.city ?? '',
+        shippingState: item?.customerDetails.state ?? '',
         taskStatus: item?.upload_status ? getTaskTag(item?.upload_status) : '',
       };
     });
-  }, [getCustomersPreviewAPIResponse, selectedRows]);
+  }, [getCustomersPreviewAPIResponse, selectedRowIds]);
   useEffect(() => {
     if (batchId) {
       getCustomersPreviewAPI({
@@ -261,6 +311,13 @@ export const useErpCustomersUploadBatchDetails = () => {
     }
   }, [pageNo, batchId, pageSize, selectedTab]);
 
+  useEffect(() => {
+    if (defaultItemsToBeProcessedIds.length) {
+      setSelectedRowIds((prev) =>
+        Array.from(new Set([...defaultItemsToBeProcessedIds, ...prev]))
+      );
+    }
+  }, [defaultItemsToBeProcessedIds]);
   useEffect(() => {
     if (updateRecordAPIResponse?.isSuccess) {
       navigate(PRINCIPAL_COMMERCE_APP_ROUTES.CUSTOMERS_UPLOAD_HISTORY);

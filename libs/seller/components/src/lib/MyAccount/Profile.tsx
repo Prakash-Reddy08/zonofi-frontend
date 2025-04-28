@@ -18,6 +18,7 @@ import {
   useLazyGetDocumentsQuery,
   useLazyDeleteDocumentQuery,
   User,
+  getWorkspace,
 } from '@zonofi/seller-rtk-store';
 import { UserDetails } from './UserProfile';
 import { UploadToS3, RemoveFromS3 } from '@zonofi/common';
@@ -57,6 +58,7 @@ export const Profile: React.FC<ProfileProps> = ({
   const workspaceId = useAppSelector(getWorkspaceId);
   const [openWarningModal, setOpenWarningModal] = useState(false);
   const [warningMessage, setWarningMessage] = useState('');
+  const workspace = useAppSelector(getWorkspace);
 
   const pickImage = async () => {
     const media = await imagePicker();
@@ -76,6 +78,8 @@ export const Profile: React.FC<ProfileProps> = ({
       documentType: 'customer',
     });
   };
+
+
 
   React.useEffect(() => {
     fetchProfile();
@@ -281,7 +285,8 @@ export const Profile: React.FC<ProfileProps> = ({
                 },
               ]}
               source={{
-                uri: images[0]?.path ?? images[0]?.uri,
+                // uri: images[0]?.path ?? images[0]?.uri,
+                uri: workspace?.profilePic,
               }}
               resizeMode="cover"
             />

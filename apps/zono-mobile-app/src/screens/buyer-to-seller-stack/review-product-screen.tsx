@@ -69,7 +69,7 @@ export const ReviewProductScreen: React.FC<
   };
 
   const onProductSelectedPress = (id: number) => {
-    dispatch(updatedBuyerSelectedIds(id));
+    dispatch(updatedBuyerSelectedIds({ id }));
   };
 
   const handlePriceChange = (productVariantId: number, newPrice: number) => {

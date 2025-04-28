@@ -27,7 +27,11 @@ export const useGetOrderProcessed = ({
   const user = getUserData(store.getState());
   const { inviteId } = user || {};
   const currentChannel = useAppSelector(getCurrentChannel);
-  const { id: channelId, customerId, sellerWorkspaceId } = currentChannel || {};
+  const {
+    id: channelId = '',
+    customerId = '',
+    sellerWorkspaceId,
+  } = currentChannel || {};
   const { onParseFile } = useParseFile(workspaceId);
 
   const file = useMemo(

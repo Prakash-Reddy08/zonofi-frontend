@@ -230,9 +230,7 @@ export const ToastContent: React.FC<any> = ({
                     loggedInUserType === 'cfa' ||
                     loggedInUserType === 'principal'
                   ) {
-                    window.open(
-                      `${ALL_ROUTES.THREAD_BASE_ROUTE.path}?channelId=${channelId}`
-                    );
+                    window.open(`${ALL_ROUTES.HOME_PAGE.path}`);
                   }
                 }}
               >

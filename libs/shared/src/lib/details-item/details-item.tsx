@@ -52,7 +52,15 @@ export interface DetailsItemProps {
   poFileId?: string;
   updatePOFileAPI?: any;
   updatePOFileAPIResponse?: any;
+  ellipsisEnabled?: boolean;
 }
+
+const truncateText = (text: string, maxLength: number, ellipsisEnabled: boolean) => {
+  if (ellipsisEnabled && text.length > maxLength) {
+    return text.substring(0, maxLength) + '...';
+  }
+  return text;
+};
 
 export const DetailsItem: React.FC<DetailsItemProps> = ({
   heading,
@@ -75,6 +83,7 @@ export const DetailsItem: React.FC<DetailsItemProps> = ({
   poFileId,
   updatePOFileAPI,
   updatePOFileAPIResponse,
+  ellipsisEnabled = false,
 }) => {
   const [searchParams] = useSearchParams();
   const location = useLocation();
@@ -151,15 +160,13 @@ export const DetailsItem: React.FC<DetailsItemProps> = ({
             style={[
               headingFont ?? theme.fontConfig.regular,
               {
-                // color: headingColor ?? theme.text.primary,
                 color: '#8C8C8C',
                 paddingBottom: padding ? 0 : 4,
                 fontSize: headingFontSize ?? 12,
               },
-              // _.isUndefined(headingColor) && { opacity: 0.4 },
             ]}
           >
-            {heading}
+            {truncateText(heading, 15, ellipsisEnabled)}
           </Text>
         )}
         {!_.isNull(value) || !_.isUndefined(value) ? (
@@ -170,18 +177,17 @@ export const DetailsItem: React.FC<DetailsItemProps> = ({
               zIndex: 'auto' as any,
             }}
           >
-            <Text
-              style={[
-                valueFont ?? theme.fontConfig.regular,
-                {
-                  color: textColor ?? theme.text.primary,
-                  fontSize: valueFontSize ?? 14,
-                  textDecorationLine: underline ? 'underline' : 'none',
-                },
-              ]}
-              nativeID={valueTextId}
+            <div
+              style={{
+                ...(valueFont ?? theme.fontConfig.regular),
+                color: textColor ?? theme.text.primary,
+                fontSize: valueFontSize ?? 14,
+                textDecorationLine: underline ? 'underline' : 'none',
+              }}
+              id={valueTextId}
+              title={ellipsisEnabled && typeof value === 'string' && value.length > 15 ? value : undefined}
             >
-              {value}
+              {typeof value === 'string' ? truncateText(value, 15, ellipsisEnabled) : value}
               {heading?.includes('PO Number') && showPOEdit && (
                 // <div
                 //   style={{
@@ -282,7 +288,7 @@ export const DetailsItem: React.FC<DetailsItemProps> = ({
                   </div>
                 </Popup>
               )}
-            </Text>
+            </div>
             {heading?.includes('Scheme') &&
               orderLevelDiscountData?.enableDiscount() &&
               true && (

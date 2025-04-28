@@ -555,9 +555,12 @@ const CFAsTab: React.FC<{
     <div className="cfas-tab">
       <div className="cfas-header">
         {selectedCFAs.length > 0 && (
-          <>
-            <p>Below are CFAs assigned to this product.</p>
-          </>
+          <p
+            className="primary-font-regular"
+            style={{ fontSize: '12x', lineHeight: '16px' }}
+          >
+            Below are CFAs assigned to this product.
+          </p>
         )}
       </div>
 
