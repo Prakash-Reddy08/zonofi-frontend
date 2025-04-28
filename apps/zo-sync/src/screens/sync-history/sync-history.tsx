@@ -22,18 +22,19 @@ export const Synchistory: React.FC = () => {
     handleIconClick,
     appliedFilters,
     state,
-    ErpSystemCode,
+    erpSystemCode,
     isOnline,
     selectedErpType,
     calendarRef,
     handleSelect,
+    config,
   } = useSyncHistory();
 
   const { syncNow, SyncOrderCustom, isSyncing } = useSyncNowCustom();
 
   return (
     <div className="masters">
-      {ErpSystemCode === 'TALLY' ? (
+      {erpSystemCode === 'TALLY' ? (
         <div className="masters_top_sec">
           <div className="tally_logo">
             <img src={ZO_SVGS.TallyLogo} alt="Tally Logo" />
@@ -41,14 +42,22 @@ export const Synchistory: React.FC = () => {
           <div className="tallyconnect_online">
             <ul>
               <li>
-                <a href="/">
-                  <span className="connecticon">connect icon</span>Tally
-                  Connected
+                <a>
+                  <span
+                    className={
+                      config?.isTallyConnected ? 'connecticon' : 'offconnection'
+                    }
+                  ></span>
+                  <span>
+                    {config?.isTallyConnected
+                      ? 'Tally Connected'
+                      : 'Tally Disconnected'}
+                  </span>
                 </a>
                 <span className="pipeline">|</span>
               </li>
               <li>
-                <a href="/">
+                <a>
                   <span className={isOnline ? 'onlineicon' : 'offlineicon'}>
                     <img
                       src={isOnline ? ZO_SVGS.Vector : ZO_SVGS.Disconnected}
@@ -69,13 +78,6 @@ export const Synchistory: React.FC = () => {
           </div>
           <div className="tallyconnect_online">
             <ul>
-              <li>
-                <a href="/">
-                  <span className="connecticon">connect icon</span>Tally
-                  Connected
-                </a>
-                <span className="pipeline">|</span>
-              </li>
               <li>
                 <a>
                   <span className={isOnline ? 'onlineicon' : 'offlineicon'}>
