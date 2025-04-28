@@ -335,6 +335,7 @@ export const ProductsScreen: React.FC = () => {
               flex: 1,
               overflow: 'auto',
               position: 'relative',
+              flexDirection: 'column',
               zIndex: -1,
               display: 'flex',
             }}
