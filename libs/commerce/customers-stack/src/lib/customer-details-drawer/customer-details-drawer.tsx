@@ -351,7 +351,7 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
                   >
                     {truncateText(customerDetails.customerName || '', 15, ellipsisEnabled)}
                   </div>
-                  {customerDetails?.status === 'N' && (
+                  {/* {customerDetails?.status === 'N' && (
                     <span title={'WhatsApp Disabled'}>
                       <span
                         className="icon"
@@ -364,7 +364,7 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
                         />
                       </span>
                     </span>
-                  )}
+                  )} */}
                   <CustomerListStatusTag isActive={customerDetails.isActive} />
                   {/* <span className='headStatus'>
                     {customerDetails.invitationNotSent && (
