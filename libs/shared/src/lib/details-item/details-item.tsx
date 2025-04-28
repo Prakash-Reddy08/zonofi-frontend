@@ -177,7 +177,7 @@ export const DetailsItem: React.FC<DetailsItemProps> = ({
               zIndex: 'auto' as any,
             }}
           >
-            <Text
+            <div
               style={[
                 valueFont ?? theme.fontConfig.regular,
                 {
@@ -186,7 +186,7 @@ export const DetailsItem: React.FC<DetailsItemProps> = ({
                   textDecorationLine: underline ? 'underline' : 'none',
                 },
               ]}
-              nativeID={valueTextId}
+              id={valueTextId}
               title={ellipsisEnabled && typeof value === 'string' && value.length > 15 ? value : undefined}
             >
               {typeof value === 'string' ? truncateText(value, 15, ellipsisEnabled) : value}
@@ -290,7 +290,7 @@ export const DetailsItem: React.FC<DetailsItemProps> = ({
                   </div>
                 </Popup>
               )}
-            </Text>
+            </div>
             {heading?.includes('Scheme') &&
               orderLevelDiscountData?.enableDiscount() &&
               true && (
