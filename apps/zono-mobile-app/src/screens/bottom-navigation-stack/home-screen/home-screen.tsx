@@ -112,9 +112,12 @@ export const HomeScreen: React.FC<
 
   const onNavigateToFeeds = () => {
     // @ts-ignore
-    navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
-      screen: ZONOAPPROUTES.FEEDS_SCREEN,
-    });
+    // navigation.navigate(ZONOAPPROUTES.QUICK_LINKS_STACK, {
+    //   screen: ZONOAPPROUTES.FEEDS_SCREEN,
+    // });
+     navigation.navigate(ZONOAPPROUTES.SELLER_ACTION_STACK, {
+          screen: ZONOAPPROUTES.SEND_ORDER_RECEIPT_SCREEM,
+      });
   };
 
   const onRefresh = React.useCallback(() => {

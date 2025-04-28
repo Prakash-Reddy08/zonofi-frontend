@@ -92,7 +92,8 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
 
   const customerId = React.useMemo(
     () =>
-      routes.name === ZONOAPPROUTES.DAYBOOK_SCREEN
+      routes.name === ZONOAPPROUTES.DAYBOOK_SCREEN ||
+      routes.name === ZONOAPPROUTES.SEND_ORDER_RECEIPT_SCREEM
         ? ''
         : selectedPrincipal?.inviteId || workspaceId,
     [routes, selectedPrincipal, workspaceId]
@@ -273,6 +274,7 @@ export const OrdersView: React.FC<OrdersViewProps> = ({
           orderItem={item}
           onPress={navigateToOrderDetails}
           isLatest={false}
+          isSelectable={true}
         />
       );
     },

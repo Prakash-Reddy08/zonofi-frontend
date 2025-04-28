@@ -1329,5 +1329,7 @@
   "CLICK_TO_OPEN": "Click to download and view the file",
   "OPEN": "Open",
   "NO_APP_AVAILABLE": "No app available to open this file type.",
-  "FILE_DOWNLOAD_FAIL": "File download failed. Please try again."
+  "FILE_DOWNLOAD_FAIL": "File download failed. Please try again.",
+  "SEND_ORDER_RECEIPT": "Send Order Receipt",
+  "SEND_PAYMENT_RECEIPT": "Send Payment Receipt"
 }
