@@ -1,10 +1,11 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { BackHandler, FlatList, View } from 'react-native';
-import { ChannelCustomType } from '@zonofi/chats-common';
+import { FiltersPayload, useGetThreadsListFromApi } from '@zonofi/chats-common';
 import {
   AllContactsData,
   BooleanFilterKeys,
   MobileSiftScreen,
+  ThreadListChannel,
   dispatch,
   getMobileAppliedFilterByScreen,
   getSearchKey,
@@ -30,12 +31,13 @@ import {
   SmartFilterRef,
   Strings,
   TopHeader,
+  buildCustomerThreadFilter,
   colors,
   globalStyles,
-  useGetThreadsList,
 } from '@zonofi/zono-app';
 import { useFocusEffect } from '@react-navigation/native';
 import { ActivityIndicator } from 'react-native-paper';
+import { isEmpty } from 'lodash';
 
 export const CreateOrderFromThreadScreen: React.FC<
   OrderStackNavProps<'CreateOrderFromThreadScreen'>
@@ -47,10 +49,10 @@ export const CreateOrderFromThreadScreen: React.FC<
   const [currentSelectedIndex, setCurrentSelectedIndex] = useState<
     number | null
   >(null);
-  const { fetchThreadsList, isLoadingThreads, threads, isFilterApplied } =
-    useGetThreadsList({
-      screen: MobileSiftScreen.CUSTOMER_THREADS,
-    });
+
+  const { fetchThreadsData, isLoadingThreads } = useGetThreadsListFromApi();
+  const nextPageTokenRef = useRef<string | undefined>();
+
   const [fetchThreadFilters] = useGetThreadFiltersMutation();
   const [fetchSearchThreads, searchResponse] = useLazySearchThreadsQuery();
 
@@ -59,12 +61,12 @@ export const CreateOrderFromThreadScreen: React.FC<
   const appliedFilters = useAppSelector(
     getMobileAppliedFilterByScreen(MobileSiftScreen.CUSTOMER_THREADS)
   );
+
   const searchKey = useAppSelector(getSearchKey);
   const [convertedThreads, setConvertedThreads] = useState<AllContactsData[]>(
     []
   );
-
-  const threadLength = useMemo(() => threads.length, [threads.length]);
+  const [threads, setThreads] = useState<ThreadListChannel[] | undefined>([]);
 
   useFocusEffect(
     useCallback(() => {
@@ -100,40 +102,23 @@ export const CreateOrderFromThreadScreen: React.FC<
     }, [])
   );
 
-  const fetchData = () => {
-    fetchThreadsList({
-      type: ChannelCustomType.CustomerThread,
-      refresh: false,
+  const fetchData = (appliedFilters?: FiltersPayload) => {
+    fetchThreadsData({
+      channelType: 'C',
+      nextPageToken: nextPageTokenRef.current,
+      ...(appliedFilters ? { filters: appliedFilters } : {}),
+    }).then((response) => {
+      setThreads((prev) => [...prev, ...response?.data]);
+      nextPageTokenRef.current = response?.nextPage;
     });
   };
 
-  useFocusEffect(
-    useCallback(() => {
-      if (threadLength === 0) {
-        dispatch(
-          updateMobileFiltersByScreen({
-            screen: MobileSiftScreen.CUSTOMER_THREADS,
-            loading: true,
-            filter: {},
-          })
-        );
-        fetchData();
-        fetchThreadFilters({
-          workspaceId,
-          body: {
-            filter: { channelType: 'C', status: {} },
-          },
-          params: {
-            sellerWorkspaceId: workspaceId,
-          },
-        });
-      }
-    }, [threadLength])
-  );
-
   useEffect(() => {
-    fetchData();
-  }, [isFilterApplied, appliedFilters]);
+    const filters = buildCustomerThreadFilter(appliedFilters || {});
+    //reset before filter
+    nextPageTokenRef.current = undefined;
+    fetchData(filters);
+  }, [appliedFilters]);
 
   useEffect(() => {
     if (searchTimeoutRef.current) {
@@ -146,7 +131,9 @@ export const CreateOrderFromThreadScreen: React.FC<
           sellerWorkspaceId: workspaceId,
         });
       }, 500);
-    } else {
+    } else if (!searchKey) {
+      //reset after search clear
+      nextPageTokenRef.current = undefined;
       fetchData();
     }
 
@@ -156,6 +143,25 @@ export const CreateOrderFromThreadScreen: React.FC<
       }
     };
   }, [searchKey]);
+
+  useEffect(() => {
+    dispatch(
+      updateMobileFiltersByScreen({
+        screen: MobileSiftScreen.CUSTOMER_THREADS,
+        loading: true,
+        filter: {},
+      })
+    );
+    fetchThreadFilters({
+      workspaceId,
+      body: {
+        filter: { channelType: 'C', status: {} },
+      },
+      params: {
+        sellerWorkspaceId: workspaceId,
+      },
+    });
+  }, []);
 
   useEffect(() => {
     if (
@@ -176,15 +182,15 @@ export const CreateOrderFromThreadScreen: React.FC<
         })
       );
       setConvertedThreads(searchResults);
-    } else if (threads.length > 0) {
-      const newConvertedThreads = threads.map((thread) => ({
+    } else if (threads && threads?.length > 0) {
+      const newConvertedThreads = threads?.map((thread) => ({
         id: thread.id,
         phone: '',
         customerDetails: {
-          name: thread.channelName || '',
-          companyName: thread.channelName || '',
-          isActive: !thread.isLockedCustomer,
-          customerId: thread.customerId || '',
+          name: thread?.name || '',
+          companyName: thread?.name || '',
+          isActive: Boolean(thread?.customer?.isActive),
+          customerId: thread?.customer?.id || '',
         },
       }));
       setConvertedThreads(newConvertedThreads);
@@ -223,7 +229,7 @@ export const CreateOrderFromThreadScreen: React.FC<
   );
 
   const onEndReached = () => {
-    if (threadLength !== 0) {
+    if (nextPageTokenRef.current) {
       fetchData();
     }
   };
@@ -264,8 +270,7 @@ export const CreateOrderFromThreadScreen: React.FC<
           showFilter
           onShowFilterPress={() => filterRef?.current?.openFilterModal()}
         />
-        {(isLoadingThreads && threadLength === 0) ||
-        searchResponse.isLoading ? (
+        {(isLoadingThreads && isEmpty(threads)) || searchResponse.isLoading ? (
           <CampaignCustomerLoader length={10} />
         ) : (
           <View>
