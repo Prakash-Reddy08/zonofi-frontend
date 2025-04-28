@@ -37,11 +37,11 @@ import {
 } from '@zonofi/zono-app';
 import { useFocusEffect } from '@react-navigation/native';
 import { ActivityIndicator } from 'react-native-paper';
-import { isEmpty } from 'lodash';
+import { isEmpty, uniqBy } from 'lodash';
 
 export const CreateOrderFromThreadScreen: React.FC<
   OrderStackNavProps<'CreateOrderFromThreadScreen'>
-> = ({ navigation, route }) => {
+> = ({ navigation }) => {
   const flatListRef = useRef<FlatList>(null);
   const filterRef = useRef<SmartFilterRef>(null);
   const searchTimeoutRef = useRef<NodeJS.Timeout | null>(null);
@@ -51,8 +51,6 @@ export const CreateOrderFromThreadScreen: React.FC<
   >(null);
 
   const { fetchThreadsData, isLoadingThreads } = useGetThreadsListFromApi();
-  const nextPageTokenRef = useRef<string | undefined>();
-
   const [fetchThreadFilters] = useGetThreadFiltersMutation();
   const [fetchSearchThreads, searchResponse] = useLazySearchThreadsQuery();
 
@@ -61,24 +59,29 @@ export const CreateOrderFromThreadScreen: React.FC<
   const appliedFilters = useAppSelector(
     getMobileAppliedFilterByScreen(MobileSiftScreen.CUSTOMER_THREADS)
   );
-
   const searchKey = useAppSelector(getSearchKey);
+
+  const [threads, setThreads] = useState<ThreadListChannel[]>([]);
   const [convertedThreads, setConvertedThreads] = useState<AllContactsData[]>(
     []
   );
-  const [threads, setThreads] = useState<ThreadListChannel[] | undefined>([]);
 
+  const nextPageTokenRef = useRef<string | undefined>();
+
+  // 🔥 RESET when navigating back
   useFocusEffect(
     useCallback(() => {
       return () => {
         dispatch(updatedBuyerSelectedIds(null));
         setCurrentSelectedIndex(null);
+        setThreads([]);
+        nextPageTokenRef.current = undefined;
       };
     }, [])
   );
 
   const handleGoBack = () => {
-    navigation.canGoBack() && navigation.goBack();
+    if (navigation.canGoBack()) navigation.goBack();
     dispatch(updateCurrentChannel(''));
     dispatch(
       updateSelectedPrincipal({
@@ -102,48 +105,23 @@ export const CreateOrderFromThreadScreen: React.FC<
     }, [])
   );
 
-  const fetchData = (appliedFilters?: FiltersPayload) => {
-    fetchThreadsData({
+  const fetchData = async (reset = false, filters?: FiltersPayload) => {
+    const response = await fetchThreadsData({
       channelType: 'C',
-      nextPageToken: nextPageTokenRef.current,
-      ...(appliedFilters ? { filters: appliedFilters } : {}),
-    }).then((response) => {
-      setThreads((prev) => [...prev, ...response?.data]);
-      nextPageTokenRef.current = response?.nextPage;
+      nextPageToken: reset ? undefined : nextPageTokenRef.current,
+      ...(filters ? { filters } : {}),
     });
+
+    if (response?.data) {
+      setThreads((prev) => {
+        const combined = reset ? response.data : [...prev, ...response.data];
+        return uniqBy(combined, 'id'); // 🔥 Avoid duplicates
+      });
+      nextPageTokenRef.current = response?.nextPage;
+    }
   };
 
-  useEffect(() => {
-    const filters = buildCustomerThreadFilter(appliedFilters || {});
-    //reset before filter
-    nextPageTokenRef.current = undefined;
-    fetchData(filters);
-  }, [appliedFilters]);
-
-  useEffect(() => {
-    if (searchTimeoutRef.current) {
-      clearTimeout(searchTimeoutRef.current);
-    }
-    if (searchKey && searchKey.length > 2) {
-      searchTimeoutRef.current = setTimeout(() => {
-        fetchSearchThreads({
-          searchKey,
-          sellerWorkspaceId: workspaceId,
-        });
-      }, 500);
-    } else if (!searchKey) {
-      //reset after search clear
-      nextPageTokenRef.current = undefined;
-      fetchData();
-    }
-
-    return () => {
-      if (searchTimeoutRef.current) {
-        clearTimeout(searchTimeoutRef.current);
-      }
-    };
-  }, [searchKey]);
-
+  // 🔥 Fetch thread filters only once
   useEffect(() => {
     dispatch(
       updateMobileFiltersByScreen({
@@ -154,20 +132,48 @@ export const CreateOrderFromThreadScreen: React.FC<
     );
     fetchThreadFilters({
       workspaceId,
-      body: {
-        filter: { channelType: 'C', status: {} },
-      },
-      params: {
-        sellerWorkspaceId: workspaceId,
-      },
+      body: { filter: { channelType: 'C', status: {} } },
+      params: { sellerWorkspaceId: workspaceId },
     });
   }, []);
 
+  // 🔥 On appliedFilters change
+  useEffect(() => {
+    const filters = buildCustomerThreadFilter(appliedFilters || {});
+    nextPageTokenRef.current = undefined;
+    setThreads([]); // Clear previous
+    fetchData(true, filters);
+  }, [appliedFilters]);
+
+  // 🔥 Handle search
+  useEffect(() => {
+    if (searchTimeoutRef.current) clearTimeout(searchTimeoutRef.current);
+
+    if (searchKey && searchKey.length > 2) {
+      searchTimeoutRef.current = setTimeout(() => {
+        fetchSearchThreads({
+          searchKey,
+          sellerWorkspaceId: workspaceId,
+        });
+      }, 500);
+    } else if (!searchKey) {
+      // 🔥 Reset list when search is cleared
+      nextPageTokenRef.current = undefined;
+      setThreads([]);
+      fetchData(true);
+    }
+
+    return () => {
+      if (searchTimeoutRef.current) clearTimeout(searchTimeoutRef.current);
+    };
+  }, [searchKey]);
+
+  // 🔥 Convert threads for FlatList
   useEffect(() => {
     if (
-      searchResponse.data?.customerThreads &&
       searchKey &&
-      searchKey.length > 2
+      searchKey.length > 2 &&
+      searchResponse.data?.customerThreads
     ) {
       const searchResults = searchResponse.data.customerThreads.map(
         (thread) => ({
@@ -182,37 +188,38 @@ export const CreateOrderFromThreadScreen: React.FC<
         })
       );
       setConvertedThreads(searchResults);
-    } else if (threads && threads?.length > 0) {
-      const newConvertedThreads = threads?.map((thread) => ({
+    } else {
+      const defaultThreads = threads.map((thread) => ({
         id: thread.id,
         phone: '',
         customerDetails: {
-          name: thread?.name || '',
-          companyName: thread?.name || '',
-          isActive: Boolean(thread?.customer?.isActive),
-          customerId: thread?.customer?.id || '',
+          name: thread.name || '',
+          companyName: thread.name || '',
+          isActive: Boolean(thread.customer?.isActive),
+          customerId: thread.customer?.id || '',
         },
       }));
-      setConvertedThreads(newConvertedThreads);
+      setConvertedThreads(defaultThreads);
     }
   }, [searchResponse.data, searchKey, threads]);
 
   const handleCustomerPress = useCallback(
     (item: AllContactsData, index: number) => {
       const isSameItem = currentSelectedIndex === index;
+
       dispatch(
         updatedBuyerSelectedIds({
-          id: item?.id,
+          id: item.id,
           isSingleSelection: true,
         })
       );
-      dispatch(updateCurrentChannel(item?.id));
+      dispatch(updateCurrentChannel(item.id));
       dispatch(
         updateSelectedPrincipal({
           ...selectedPrincipalAccount,
-          inviteId: item?.customerDetails?.customerId,
+          inviteId: item.customerDetails.customerId,
           principalWorkspaceId: workspaceId,
-          spaceName: item?.customerDetails?.companyName,
+          spaceName: item.customerDetails.companyName,
         })
       );
 
@@ -268,66 +275,64 @@ export const CreateOrderFromThreadScreen: React.FC<
           hideVerticalSpace
           hideCancel
           showFilter
-          onShowFilterPress={() => filterRef?.current?.openFilterModal()}
+          onShowFilterPress={() => filterRef.current?.openFilterModal()}
         />
+
         {(isLoadingThreads && isEmpty(threads)) || searchResponse.isLoading ? (
           <CampaignCustomerLoader length={10} />
         ) : (
-          <View>
-            <FlatList
-              ref={flatListRef}
-              data={convertedThreads}
-              keyExtractor={(item) => item?.id?.toString()}
-              renderItem={({ item, index }) => (
-                <CustomerItemView
-                  key={index}
-                  item={item}
-                  index={index}
-                  datalength={convertedThreads?.length}
-                  onCustomerPress={(item) => {
-                    handleCustomerPress(item, index);
-                  }}
-                  showSelection
-                  labelStyles={globalStyles.ttHovesMedium12}
-                  selectionMode="single"
+          <FlatList
+            ref={flatListRef}
+            data={convertedThreads}
+            keyExtractor={(item) => item.id.toString()}
+            renderItem={({ item, index }) => (
+              <CustomerItemView
+                key={index}
+                item={item}
+                index={index}
+                datalength={convertedThreads.length}
+                onCustomerPress={() => handleCustomerPress(item, index)}
+                showSelection
+                labelStyles={globalStyles.ttHovesMedium12}
+                selectionMode="single"
+              />
+            )}
+            showsVerticalScrollIndicator={false}
+            ListFooterComponent={
+              isLoadingThreads ? (
+                <ActivityIndicator
+                  size="small"
+                  color={colors['lightTheme'].secondaryBlack}
+                  style={[globalStyles.mT10]}
                 />
-              )}
-              showsVerticalScrollIndicator={false}
-              ListFooterComponent={
-                isLoadingThreads ? (
-                  <ActivityIndicator
-                    size={'small'}
-                    color={colors['lightTheme'].secondaryBlack}
-                    style={[globalStyles.mT10]}
-                  />
-                ) : null
-              }
-              contentContainerStyle={[
-                globalStyles.pB100,
-                globalStyles.borderRdBottom12,
-              ]}
-              ListEmptyComponent={() => (
-                <EmptyStateView
-                  icon={<SVGS.NoProduct />}
-                  headerText={Strings.NO_CUSTOMERS_FOUND}
-                />
-              )}
-              onEndReachedThreshold={0.2}
-              onEndReached={onEndReached}
-              keyboardShouldPersistTaps="handled"
-              onScrollToIndexFailed={({ index, averageItemLength }) => {
-                flatListRef.current?.scrollToOffset({
-                  offset: index * averageItemLength,
-                  animated: true,
-                });
-                setTimeout(() => {
-                  flatListRef.current?.scrollToIndex({ index, animated: true });
-                }, 100);
-              }}
-            />
-          </View>
+              ) : null
+            }
+            contentContainerStyle={[
+              globalStyles.pB100,
+              globalStyles.borderRdBottom12,
+            ]}
+            ListEmptyComponent={() => (
+              <EmptyStateView
+                icon={<SVGS.NoProduct />}
+                headerText={Strings.NO_CUSTOMERS_FOUND}
+              />
+            )}
+            onEndReachedThreshold={0.2}
+            onEndReached={onEndReached}
+            keyboardShouldPersistTaps="handled"
+            onScrollToIndexFailed={({ index, averageItemLength }) => {
+              flatListRef.current?.scrollToOffset({
+                offset: index * averageItemLength,
+                animated: true,
+              });
+              setTimeout(() => {
+                flatListRef.current?.scrollToIndex({ index, animated: true });
+              }, 100);
+            }}
+          />
         )}
       </View>
+
       <SmartFilter
         ref={filterRef}
         screen={MobileSiftScreen.CUSTOMER_THREADS}
