@@ -21,7 +21,11 @@ import {
 import { getFormattedAmount } from '@zonofi/common';
 import moment from 'moment';
 import { isNaN } from 'lodash';
-import { InvoiceStatusTags, PaymentStatusTags } from '@zonofi/commerce-common';
+import {
+  InvoiceStatusTags,
+  OrderStatusTags,
+  PaymentStatusTags,
+} from '@zonofi/commerce-common';
 import _ from 'lodash';
 import { useNavigate } from 'react-router-dom';
 import { ReportType } from '../../model';
@@ -103,6 +107,19 @@ export const ReportList: React.FC<ReportListProps> = ({
     unavailable: { text: 'New Location', color: '#8C3CFF' },
   };
 
+  const getStatus = (status: string) => {
+    switch (status?.toUpperCase()) {
+      case 'SUBMITTEDBYCUSTOMER':
+        return 'SUBMITTED';
+      case 'APPROVED':
+        return 'APPROVED BY CFA';
+      case 'WaitingForCNF':
+        return 'WAITING FOR CNF';
+      default:
+        return status;
+    }
+  };
+
   const getTableData = (data: any[]) => {
     return data?.map((item, index) => ({
       sNo: item?.isFooter ? '' : startRecord + index,
@@ -127,6 +144,9 @@ export const ReportList: React.FC<ReportListProps> = ({
       checkInTime: item?.isFooter
         ? ''
         : moment(item?.checkInDate).format('hh:mm A') ?? '-',
+      orderStatus: (
+        <OrderStatusTags orderStatus={getStatus(item.status)} inList={true} />
+      ),
       customerName:
         typeof item?.customerfirmname === 'string' ||
         typeof item?.companyName === 'string' ||
