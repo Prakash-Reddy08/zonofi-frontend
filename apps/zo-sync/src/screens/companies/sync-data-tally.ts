@@ -198,11 +198,6 @@ export const useSyncData = () => {
           });
       };
 
-      const combinedXmlDataVouchers = await TallyAPIVouchers({
-        workspaceId: pref?.userData?.workspaceId,
-        config,
-        uploadVoucherDataCallback,
-      });
       const { combinedXmlDataVouchersProductsCustomers, validDataMaps } =
         await TallyVouchersProductsCustomersAPI({
           workspaceId: pref?.userData?.workspaceId,
@@ -256,6 +251,12 @@ export const useSyncData = () => {
             window.electron.setDateVoucherProduct();
           });
       }
+
+      const combinedXmlDataVouchers = await TallyAPIVouchers({
+        workspaceId: pref?.userData?.workspaceId,
+        config,
+        uploadVoucherDataCallback,
+      });
 
       if (erpSystemCode === 'TALLY' && config.syncType === 'Manual Sync') {
         navigate('/home?screen=syncHistory');

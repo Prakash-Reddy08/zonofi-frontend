@@ -184,14 +184,18 @@ export const SalesOrder: React.FC = () => {
           <div className="right">
             <select
               id="fileSelector"
-              value={selectedTimestamp || 'No order files'}
+              value={selectedTimestamp}
               onChange={handleDropdownChange}
             >
-              {timestamps.map((timestamp) => (
-                <option key={timestamp} value={timestamp}>
-                  {timestamp}
-                </option>
-              ))}
+              {timestamps.length > 0 ? (
+                timestamps.map((timestamp) => (
+                  <option key={timestamp} value={timestamp}>
+                    {timestamp}
+                  </option>
+                ))
+              ) : (
+                <option>No files found</option>
+              )}
             </select>
           </div>
         </div>
