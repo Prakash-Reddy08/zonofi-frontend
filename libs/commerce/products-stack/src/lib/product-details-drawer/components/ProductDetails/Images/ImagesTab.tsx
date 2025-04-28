@@ -22,6 +22,7 @@ import {
 import { UploadToS3, FileUploadOutput } from '@zonofi/common';
 import { getDocumentAsync, getFileInfo, getFileType } from '@zonofi/shared';
 import { Button, Menu, MenuItem, Dialog, DialogContent } from '@mui/material';
+import { SVGS } from '@zonofi/commerce-design-system';
 
 interface ProductImagesProps {
   images: any[];
@@ -161,7 +162,7 @@ const ImagesTab: React.FC<ProductImagesProps> = ({
         mimeType:
           fileExtensionFromFileName === 'jpg'
             ? 'image/jpg'
-            : imageFile.file.type,
+            : imageFile?.file.type,
         subType: 'featured',
         entityId: fileNameWithoutExtension,
         workspaceId: workspaceId,
@@ -354,9 +355,9 @@ const ImagesTab: React.FC<ProductImagesProps> = ({
   };
 
   React.useEffect(() => {
-    if (getPresignedUrlResponse.isSuccess && getPresignedUrlResponse.data) {
+    if (getPresignedUrlResponse?.isSuccess && getPresignedUrlResponse?.data) {
       const { presignedUrl } = getPresignedUrlResponse.data;
-      console.log('success in file uploade : ', getPresignedUrlResponse?.data);
+      console.log('success in file uploade : ', getPresignedUrlResponse.data);
       onUploadFile({
         presignedUrl,
         uploadType: reuploading ? 'reupload' : 'new_upload',
@@ -376,9 +377,11 @@ const ImagesTab: React.FC<ProductImagesProps> = ({
     return (
       <div className="empty-state-container">
         <img
-          src={noProductImage}
+          src={SVGS.NoProductSVG}
           alt="No images"
           className="empty-state-illustration"
+          width={140}
+          height={140}
         />
         <h2 className="empty-state-title">No Product Images Yet</h2>
         <p className="empty-state-description">

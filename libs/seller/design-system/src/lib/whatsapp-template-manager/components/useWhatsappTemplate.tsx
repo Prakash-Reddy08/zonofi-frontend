@@ -101,9 +101,7 @@ export const useWhatsappTemplate = () => {
   const [metricPageSize, setMetricPageSize] = useState(pagination);
   const [metricPageNo, setMetricPageNo] = useState(1);
   const navigate = useNavigate();
-
-  console.log(pageNo, setPageNo, 'return the pageNo setPageNo');
-  console.log('selected Tab : ', selectedTab);
+  const consumptionMtricColors=['#FFAB00','#8C3CFF','#0067FF','#2ABB7F']
 
   const defaultWabaTemplateResponse: WabaTemplateResponse = {
     id: '',
@@ -159,6 +157,7 @@ export const useWhatsappTemplate = () => {
       charge: string;
     }[]
   >([]);
+
 
   const metricDateSelectRange = useAppSelector(
     getEpochRangeWithScreen(EpochScreenType.CONSUMPTION_METRICS)
@@ -687,5 +686,6 @@ export const useWhatsappTemplate = () => {
     wabaTemplateConfig,
     consumptionMetricsResponse,
     metricSummary,
+    consumptionMtricColors
   };
 };

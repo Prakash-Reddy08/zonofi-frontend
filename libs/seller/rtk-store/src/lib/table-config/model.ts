@@ -923,6 +923,8 @@ export type CfaProductColumnKey =
   | 'taxCategory'
   | 'packSize';
 
+export type ProductCFATabTabelKey = 'cfaWithImage' | 'moq' | 'stock' | 'action';
+
 export type CfaReportsColumnKey =
   | 'sNo'
   | 'customerName'
@@ -979,7 +981,6 @@ export type ProductPerformanceReportColumnKey =
   | 'sku'
   | 'productName'
   | 'category'
-  | 'division'
   | 'noOfOrders'
   | 'totalQty'
   | 'totalValue'
@@ -1051,9 +1052,9 @@ export type InvoiceReportColumnKey =
   | 'invoiceOrderValue'
   | 'numberOfSKUs'
   | 'dispatchDocNumber'
-  | 'dispacthDate'
-  | 'paymentID'
-  | 'amountPaid';
+  | 'dispacthDate';
+// | 'paymentID'
+// | 'amountPaid';
 
 export type CfaAddProductToOrderConfig =
   | 'skuCodeSelection'
@@ -1313,7 +1314,8 @@ export type TableKey =
   | 'paymentReport'
   | 'wabaUser'
   | 'principalSellerPayments'
-  | 'sendInvoicedProducts';
+  | 'sendInvoicedProducts'
+  | 'productCFATableKey';
 
 export type BankAccountColumnKey =
   | 'bankName'

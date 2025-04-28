@@ -677,6 +677,7 @@ export const InvoicesScreen: React.FC = () => {
               onClose={() => setOpenSendInvoiceDrawer(false)}
               selectedInvoiceId={selectedInvoiceId}
               setToast={setToast}
+              toast={toast}
             />
             <ZoToast
               toastMessage={toast.toastMessage}
@@ -687,6 +688,7 @@ export const InvoicesScreen: React.FC = () => {
               <PaymentReminderDrawer
                 open={openPaymentReminderDrawer}
                 onClose={() => setOpenPaymentReminderDrawer(false)}
+                setToast={setToast}
               />
             )}
           </div>

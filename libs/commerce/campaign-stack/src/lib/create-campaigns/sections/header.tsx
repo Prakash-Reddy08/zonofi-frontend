@@ -59,7 +59,7 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
   error,
   onCloseDrawer,
   setCurrentStep,
-  setShowTemplateSelectWarning
+  setShowTemplateSelectWarning,
 }) => {
   const {
     openAddProductDrawer,
@@ -85,8 +85,8 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
     <div className="create-campaign-header-coin-close-btn">
       <img
         onClick={() => {
-          onCloseDrawer && onCloseDrawer()
-          onClose()
+          onCloseDrawer && onCloseDrawer();
+          onClose();
         }}
         alt="close"
         src={SHARED_SVGS.CloseIconNew}
@@ -112,7 +112,7 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
           <>
             <div className="create-campaign-header-back-icon-header">
               {currentStep !== 'Template' ? (
-               <img
+                <img
                   alt="back-btn"
                   src={SHARED_SVGS.LeftArrowIcon}
                   height={'20px'}
@@ -152,17 +152,17 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
               steps={steps ?? []}
               activeStep={currentStep ?? ''}
               setCurrentStep={(val: string) => {
-                setCurrentStep && setCurrentStep(val)
+                setCurrentStep && setCurrentStep(val);
                 if (val === 'Template') {
                   setActionType &&
-                  setActionType(CampaignActionType.TEMPLATE_VIEW);
+                    setActionType(CampaignActionType.TEMPLATE_VIEW);
                 }
               }}
             />
           </>
         ) : (
           <div style={{ display: 'flex', alignItems: 'center' }}>
-              <div style={{ ...globalStyles.mR10 }}>{renderColseIcon()}</div>
+            <div style={{ ...globalStyles.mR10 }}>{renderColseIcon()}</div>
             <GetString
               text={
                 actionType === CampaignActionType.UPLOAD_CUSTOMER
@@ -237,18 +237,37 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
         </div>
       ) : (
         <>
-          {actionType === CampaignActionType.CREATE_CAMPAIGN || actionType === CampaignActionType.TEMPLATE_VIEW ? (
+          {actionType === CampaignActionType.CREATE_CAMPAIGN ||
+          actionType === CampaignActionType.TEMPLATE_VIEW ? (
             <div
               style={{
                 ...globalStyles.displayFlex,
                 ...globalStyles.flexRowAlCenter,
               }}
             >
+              {currentStep === 'Products' && (
+                <DualButton
+                  primary={{
+                    text: 'Skip',
+                    onClick: () => {
+                      onButtonClick();
+                    },
+                    disabled: false,
+                    backgroundColor: 'transparent',
+                    borderRadius: '4px',
+                    font: 'semibold',
+                    fontColor: '#32A7E8'
+                  }}
+                  buttonStyles={{
+                    ...globalStyles.mR16,
+                  }}
+                />
+              )}
               <DualButton
                 primary={{
                   text:
-                  currentStep === 'Template' 
-                      ? 'Next' 
+                    currentStep === 'Template'
+                      ? 'Next'
                       : currentStep === 'Details'
                       ? 'Next'
                       : currentStep === 'Products'
@@ -269,8 +288,8 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
                         _.isEmpty(campaignData.startDate) ? true : false
                       );
                     } else if (currentStep === 'Template') {
-                      setShowTemplateSelectWarning && 
-                      setShowTemplateSelectWarning(true)
+                      setShowTemplateSelectWarning &&
+                        setShowTemplateSelectWarning(true);
                     } else {
                       onButtonClick();
                     }
@@ -286,40 +305,23 @@ export const CampaignHeader: React.FC<CampaignHeaderProps> = ({
                 showArrow={currentStep === 'Preview' ? false : true}
                 secondary={undefined}
               />
-              {currentStep === 'Products' && (
-                <DualButton
-                  primary={{
-                    text: 'Skip',
-                    onClick: () => {
-                      onButtonClick();
-                    },
-                    disabled: false,
-                    backgroundColor: '#32A7E8',
-                    borderRadius: '4px',
-                    font: 'semibold',
-                  }}
-                  buttonStyles={{
-                    ...globalStyles.mL16,
-                  }}
-                />
-              )}
             </div>
           ) : (
-             actionType === CampaignActionType.CAMPAIGN_EDIT && (
+            actionType === CampaignActionType.CAMPAIGN_EDIT && (
               <DualButton
                 primary={{
                   text: 'Save',
                   onClick: () => {
-                      onChange('publishNow', false);
-                      onClickPublish(false);
-                      onCloseDrawer && onCloseDrawer();
+                    onChange('publishNow', false);
+                    onClickPublish(false);
+                    onCloseDrawer && onCloseDrawer();
                   },
                   showTick: true,
                   disabled: isSaveDisabled,
                   backgroundColor: isSaveDisabled ? '#999' : '#32A7E8',
                   borderRadius: '4px',
                   font: 'semibold',
-                  width: '169px'
+                  width: '169px',
                 }}
               />
             )
