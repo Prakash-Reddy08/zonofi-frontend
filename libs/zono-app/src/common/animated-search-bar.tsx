@@ -39,6 +39,8 @@ interface AnimatedSearchBarProps {
   showBackIcon?: boolean;
   maxWidth?: number;
   needBottomSpace?: boolean;
+  showFilter?: boolean;
+  onShowFilterPress?: () => void;
 }
 
 export const AnimatedSearchBar: React.FC<AnimatedSearchBarProps> = ({
@@ -65,6 +67,8 @@ export const AnimatedSearchBar: React.FC<AnimatedSearchBarProps> = ({
   showBackIcon = false,
   maxWidth,
   needBottomSpace = false,
+  showFilter = false,
+  onShowFilterPress,
 }) => {
   const { search, updateSearchQuery } = useSearchDebounce(1000);
 
@@ -93,6 +97,7 @@ export const AnimatedSearchBar: React.FC<AnimatedSearchBarProps> = ({
     >
       <SearchBar
         hideCancel={hideCancel}
+        showFilter={showFilter}
         showSearchIcon={showSearchIcon}
         crossIcon={true}
         onCancel={onPress}
@@ -139,6 +144,7 @@ export const AnimatedSearchBar: React.FC<AnimatedSearchBarProps> = ({
         addHorizontalPadding={addHorizontalPadding}
         showImageSearch={showImageSearch}
         showBackIcon={showBackIcon}
+        onShowFilterPress={onShowFilterPress}
       />
     </Animated.View>
   );

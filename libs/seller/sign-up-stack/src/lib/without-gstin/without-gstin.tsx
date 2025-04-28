@@ -80,9 +80,14 @@ export const WithoutGstin: React.FC<WithoutGstinProps> = ({
   return (
     <SignUpContainer customClass="custom">
       <div className="without_gstin">
-        <h2 className="primary-font-semibold seller-font-size-heading">
-          Company Details
-        </h2>
+        <div className="without_gstin_header">
+          <h2 className="primary-font-semibold seller-font-size-heading">
+            Company Details
+          </h2>
+          <span className="primary-font-regular seller-font-size-medium sub-heading sub-heading">
+            Provide your registered company information.
+          </span>
+        </div>
         <div className="detailsSection">
           <div className="detailstop_sec">
             <h3 className="primary-font-semibold">Details</h3>

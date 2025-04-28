@@ -85,7 +85,13 @@ const handleAddSegment = () => {
 // Create a custom dropdown icon component
 const CustomDropdownIcon = () => (
   // <ChevronDown size={24} style={{ color: '#000000', marginRight: '6px' }} />
-  <img src={SHARED_SVGS.SelectArrowDown} width={16} height={16} style={{ marginRight: '8px' }} alt="" />
+  <img
+    src={SHARED_SVGS.SelectArrowDown}
+    width={16}
+    height={16}
+    style={{ marginRight: '8px' }}
+    alt=""
+  />
 );
 
 const getImageIcon = (src: string, marginRight?: string, size?: string) => {
@@ -179,6 +185,8 @@ interface OtherDetailsProps {
   onContinue: () => void;
   selectedDivisions: SelectedDivisions;
   setSelectedDivisions: (value: any) => void;
+  isSwitchOn: boolean;
+  setIsSwitchOn: (value: boolean) => void;
 }
 
 interface DivisionOption {
@@ -215,12 +223,13 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
   onContinue,
   selectedDivisions,
   setSelectedDivisions,
+  isSwitchOn,
+  setIsSwitchOn,
 }) => {
   // RTK Queries
 
   const [cfaSearchAPI, cfaSearchAPIResponse] = useLazyGetAllLocationsQuery();
 
-  const [isSwitchOn, setIsSwitchOn] = useState(true);
   const [getStatesAPI, getStatesAPIResponse] = useLazyGetAllStatesQuery();
   const [stateOptions, setStateOptions] = useState<
     {
@@ -470,14 +479,14 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
         <button
           className="close-button"
           onClick={onClose}
-        // style={{
-        //   backgroundColor: '#d9d9d9',
-        //   borderRadius: '50%',
-        //   padding: '4px',
-        //   display: 'flex',
-        //   alignItems: 'center',
-        //   justifyContent: 'center',
-        // }}
+          // style={{
+          //   backgroundColor: '#d9d9d9',
+          //   borderRadius: '50%',
+          //   padding: '4px',
+          //   display: 'flex',
+          //   alignItems: 'center',
+          //   justifyContent: 'center',
+          // }}
         >
           <img src={SHARED_SVGS.CloseIconNew} />
         </button>
@@ -693,7 +702,7 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
                   priceList: {
                     code: e?.id,
                     name: e?.title,
-                    criteria: e?.subtitle
+                    criteria: e?.subtitle,
                   },
                 });
               }}
@@ -810,7 +819,9 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
             </div>
             {!isSwitchOn && (
               <div className="shipping_address_sec">
-                <h3 style={{ marginTop: 16, marginBottom: 16 }}>Shipping Address</h3>
+                <h3 style={{ marginTop: 16, marginBottom: 16 }}>
+                  Shipping Address
+                </h3>
                 <div
                   className="form-field"
                   style={{
@@ -947,7 +958,9 @@ export const OtherDetails: React.FC<OtherDetailsProps> = ({
             </div>
           </section>
           <section className="credit-settings">
-            <h3 style={{ paddingBottom: 16, marginBottom: 0 }}>Language Setting</h3>
+            <h3 style={{ paddingBottom: 16, marginBottom: 0 }}>
+              Language Setting
+            </h3>
             <div
               style={{
                 flexDirection: 'column',

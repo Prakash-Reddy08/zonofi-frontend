@@ -7,44 +7,52 @@ export const cfaCustomerOrderReportConfig: Record<
   sNo: {
     name: 'S.No',
   },
+  productName: {
+    name: 'Product Name',
+    sortField: 'productname',
+  },
+  sku: {
+    name: 'SKU',
+  },
+  orderQty: {
+    name: 'Ordered Quantity',
+    alignment: 'flex-end',
+  },
+  orderValue: {
+    name: 'Order Value',
+    alignment: 'flex-end',
+  },
+  noOfOrders: {
+    name: 'Number of orders'
+  },
   cfaName: {
     name: 'CFA',
   },
   orderDate: {
     name: 'Date',
     sortField: 'orderdate',
+    isVisible: false,
   },
   customerName: {
     name: 'Customer',
-  },
-  productName: {
-    name: 'Product Name',
-    sortField: 'productname',
+    isVisible: false,
   },
 
-  orderQty: {
-    name: 'Ordered Qty',
-    alignment: 'flex-end',
-  },
-  orderValue: {
-    name: 'Ordered Value',
-    alignment: 'flex-end',
-  },
   refOrderNumber: {
     name: 'Order Number',
     sortField: 'refordernumbers',
+    isVisible: false,
   },
   totalOrderValue: {
-    name: 'Total Order Value'
+    name: 'Total Order Value',
+    isVisible: false,
   },
   totalSku: {
-    name: 'Total Sku Count'
+    name: 'Total Sku Count',
+    isVisible: false,
   },
   // totalOrders: {
   //   name: 'Total Orders',
   //   alignment: 'flex-end',
   // },
-  sku: {
-    name: 'SKU',
-  },
 };

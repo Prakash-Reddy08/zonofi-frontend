@@ -118,12 +118,14 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
       case 'IMAGE':
       case 'LIST':
         return (
-          <div className="image-modal-uploaded-container">
-            <img
-              src={fileData?.uri ? fileData?.uri : campaignData.imageUri}
-              alt=""
-              style={{ width: '100%', height: '100%', borderRadius: 12 }}
-            />
+          <div
+            className="image-modal-uploaded-container"
+            style={{
+              backgroundImage: `url(${
+                fileData?.uri ? fileData?.uri : campaignData.imageUri
+              })`,
+            }}
+          >
             <div className="close-icon">
               <img
                 src={SHARED_SVGS.CloseCrossIcon}
@@ -344,7 +346,12 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
         {(campaignData.productView === 'LIST' ||
           (campaignData.productView === 'CUSTOM' &&
             campaignData.headerDetails?.campaignHeaderFormat === 'IMAGE')) && (
-          <div className="campaign-form-card">
+          <div
+            className="campaign-form-card"
+            style={{
+              ...(fileUploaded ? { flex: '0 0 auto', height: 400 } : {}),
+            }}
+          >
             <div>
               <GetString text="Header" fontStyle="semibold" />
               <GetString
@@ -445,7 +452,7 @@ export const CampaignForm: React.FC<CampaignFormProps> = ({
             fontStyle="regular"
             fontSize="12px"
             fontColor="#8C8C8C"
-            style={{lineHeight: '0px'}}
+            style={{ lineHeight: '0px' }}
           />
 
           <div

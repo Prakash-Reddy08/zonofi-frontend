@@ -144,11 +144,10 @@ export const PlanYourBusiness: React.FC<PlanYourBusinessProps> = ({
                   {plan.zoButton && (
                     <ZoButton
                       label={plan.zoButton}
-                      onClick={() => {
+                      onClick={(e) => {
                         const planCode =
                           getBusinessPlanDetailsAPIResponse?.data?.plans?.find(
-                            (plan) =>
-                              plan?.name?.trim() === selectedPlanBusiness
+                            (item) => item?.name?.trim() === plan.id
                           )?.plan_code;
                         if (planCode) {
                           setSellerDetails((prev) => {

@@ -2,6 +2,7 @@ import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { ErrorBoundary, OrderStackParamList } from '@zonofi/zono-app';
 import React from 'react';
 import {
+  CreateOrderFromThreadScreen,
   OrderDetailsEditScreen,
   OrderTagAssignScreen,
   ReorderSuccessScreen,
@@ -27,6 +28,11 @@ export const OrderStack: React.FC = () => {
         <Stack.Screen
           name={ZONOAPPROUTES.ORDER_TAG_ASSIGN_SCREEN}
           component={OrderTagAssignScreen}
+          options={{ headerShown: false }}
+        />
+        <Stack.Screen
+          name={ZONOAPPROUTES.CREATE_ORDER_FROM_THREAD_SCREEN}
+          component={CreateOrderFromThreadScreen}
           options={{ headerShown: false }}
         />
       </Stack.Navigator>

@@ -463,6 +463,8 @@ export const CampaignDetail = () => {
           setRecentAddedProductIds={setRecentAddedProductIds}
           setIsDetailsUpdated={setIsDetailsUpdated}
           setIsScheduled={setIsScheduled}
+          setSuccessModal={setSuccessModal}
+          successModal={successModal}
         />
       )}
 

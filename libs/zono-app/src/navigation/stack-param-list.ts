@@ -392,6 +392,7 @@ export type OrderStackParamList = {
   OrderTagAssignScreen: {
     dateRange: DateRangeInString;
   };
+  CreateOrderFromThreadScreen: undefined;
 };
 
 /**
