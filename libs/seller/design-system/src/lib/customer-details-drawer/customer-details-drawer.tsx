@@ -337,7 +337,7 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
                     )}
                   </span> */}
 
-                  <Text
+                  <div
                     style={{
                       color: theme.text.primary,
                       fontFamily: theme.fontConfig.semiBold.fontFamily,
@@ -347,7 +347,7 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
                     title={ellipsisEnabled && customerDetails.customerName.length > 15 ? customerDetails.customerName : undefined}
                   >
                     {truncateText(customerDetails.customerName || '', 15, ellipsisEnabled)}
-                  </Text>
+                  </div>
                   {customerDetails?.status === 'N' && (
                     <span title={'WhatsApp Disabled'}>
                       <span
