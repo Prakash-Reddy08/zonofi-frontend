@@ -45,8 +45,6 @@
   width: 100% !important;
 }
 .cropper {
-  min-height: 211px;
-  min-width: 407px;
   position: absolute;
   left: 50%;
   top: 50%;
@@ -58,11 +56,19 @@
   z-index: 10;
 }
 
+.campaign-resolution-container {
+  position: absolute;
+  z-index: 200;
+  display: flex;
+  top: 30%;
+  left: 3.4%;
+  flex-direction: column;
+}
+
 .campaign-zoom-container {
   position: absolute;
   top: 40%;
-  left: 88%;
-  z-index: 1;
+  left: 88.5%;
   width: 48px;
   height: 24px;
   transform: rotate(270deg);

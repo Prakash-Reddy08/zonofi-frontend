@@ -5,7 +5,7 @@ export const customerInvoiceConfig: Record<
   ColumnConfig
 > = {
   invoiceNumberDate: {
-    name: 'Invoice Number',
+    name: 'Invoice No. & Date',
     isCheckboxField: true,
     isComponent: true,
   },

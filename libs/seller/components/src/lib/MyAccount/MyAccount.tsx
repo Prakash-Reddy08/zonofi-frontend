@@ -208,9 +208,11 @@ export const MyAccount: React.FC = () => {
     };
 
     pollApi();
+    //@ts-ignore
     intervalRef.current = setInterval(pollApi, 3000);
 
     // Set timeout to stop polling after 60 seconds
+    //@ts-ignore
     timeoutRef.current = setTimeout(() => {
       if (intervalRef.current) {
         clearInterval(intervalRef.current);

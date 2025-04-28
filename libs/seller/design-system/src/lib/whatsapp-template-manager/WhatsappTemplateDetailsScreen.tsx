@@ -107,7 +107,6 @@ export const WhatsappTemplateDetailsScreen: React.FC = () => {
           className="rupee-bar-container"
           style={{
             backgroundColor: '#DEDCE0',
-            
           }}
         />
       );
@@ -216,6 +215,9 @@ export const WhatsappTemplateDetailsScreen: React.FC = () => {
           ).fontColor
         }
         enableDivider={true}
+        pageNo={pageNo.toString()}
+        pageSize={pageSize.toString()}
+        id={id || ''}
       />
     );
   };

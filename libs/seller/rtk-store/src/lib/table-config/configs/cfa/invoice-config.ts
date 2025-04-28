@@ -2,7 +2,7 @@ import { ColumnConfig, CFAInvoiceColumnKey } from '../../model';
 
 export const cfaInvoiceConfig: Record<CFAInvoiceColumnKey, ColumnConfig> = {
   invoiceNumberDate: {
-    name: 'Invoice Number',
+    name: 'Invoice No. & Date',
     isCheckboxField: true,
     isComponent: true,
   },
