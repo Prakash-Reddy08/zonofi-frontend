@@ -42,6 +42,7 @@ export interface CustomerDetailsDrawer {
   setIsCustomerDetailsDrawerOpen?: React.Dispatch<
     React.SetStateAction<boolean>
   >;
+  ellipsisEnabled?: boolean;
 }
 
 export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
@@ -55,6 +56,7 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
   setIsCustomerDetailsDrawerOpen,
   setSegmentDrawerType,
   setTab,
+  ellipsisEnabled = false,
 }) => {
   const currentTheme = useContext(ThemeContext);
   const { theme } = currentTheme;
@@ -266,6 +268,13 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
     }
   };
 
+  const truncateText = (text: string, maxLength: number, ellipsisEnabled: boolean) => {
+    if (ellipsisEnabled && text.length > maxLength) {
+      return text.substring(0, maxLength) + '...';
+    }
+    return text;
+  };
+
   return (
     <Modal visible={openDrawer} transparent animationType="fade">
       <Drawer
@@ -331,25 +340,17 @@ export const CustomerDetailsDrawer: React.FC<CustomerDetailsDrawer> = ({
                     )}
                   </span> */}
 
-                  <Text
+                  <div
                     style={{
                       color: theme.text.primary,
                       fontFamily: theme.fontConfig.semiBold.fontFamily,
                       fontSize: 16,
                       textTransform: 'capitalize',
                     }}
+                    title={ellipsisEnabled && customerDetails.customerName.length > 15 ? customerDetails.customerName : undefined}
                   >
-                    <span title={customerDetails?.customerName}>
-                      <span>
-                        {customerDetails?.customerName?.length <= 30
-                          ? customerDetails?.customerName
-                          : `${customerDetails?.customerName?.substring(
-                              0,
-                              30
-                            )}...`}
-                      </span>
-                    </span>
-                  </Text>
+                    {truncateText(customerDetails.customerName || '', 15, ellipsisEnabled)}
+                  </div>
                   {customerDetails?.status === 'N' && (
                     <span title={'WhatsApp Disabled'}>
                       <span

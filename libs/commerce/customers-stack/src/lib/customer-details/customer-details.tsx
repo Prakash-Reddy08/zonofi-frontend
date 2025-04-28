@@ -301,6 +301,7 @@ export const CustomerDetails: React.FC<CustomerDetailsProps> = ({
         <div>
           <div className="row" style={styles.row}>
             <DetailsItem
+              ellipsisEnabled={true}
               heading={'Company Name'}
               value={customerDetails?.companyName}
             />
