@@ -61,8 +61,6 @@ export const CampaignScreen: React.FC<{}> = () => {
     setActionType,
     revenueBreakdownData,
     campaignDayWiseReport,
-    showSuccessModal, 
-    setShowSuccessModal
   } = useCampaingScreen();
 
   const getColumnData = () => {
