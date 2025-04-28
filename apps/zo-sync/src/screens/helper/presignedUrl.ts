@@ -167,7 +167,7 @@ export const useUploadFiles = () => {
         await window.electron?.createExcelFile(allUploadStatus);
       }
 
-      toast.success('All files uploaded successfully.');
+      toast.success('Sales vouchers uploaded successfully!.');
     } catch (error) {
       console.error('Error during fetch and upload process:', error);
       toast.error('File upload failed!');

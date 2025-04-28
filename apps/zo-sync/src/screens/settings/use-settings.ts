@@ -613,6 +613,15 @@ export const useSettings = () => {
     }
   }, [config]);
 
+  useEffect(() => {
+    if (!config?.isSyncVoucher) {
+      setConfig((prev) => ({
+        ...prev,
+        isInvoicedDocuments: false,
+      }));
+    }
+  }, [config]);
+
   return {
     getSettingsConfig,
     selectedErpType,

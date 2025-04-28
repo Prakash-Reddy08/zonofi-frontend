@@ -540,7 +540,7 @@ const TallyConfiguration: React.FC<Props> = ({
               className="line"
               style={{ marginTop: '30px', marginBottom: '25px' }}
             ></div>
-            <div className="form-group">
+            <div className="form-group" style={{ marginBottom: '3px' }}>
               <div
                 className="checkbox-container"
                 style={{ alignItems: 'center', marginLeft: 0 }}
@@ -623,6 +623,66 @@ const TallyConfiguration: React.FC<Props> = ({
               </div>
             </div>
           </div>
+
+          <div className="invoiceBlock">
+            <div
+              className="checkbox-container"
+              style={{ alignItems: 'center', marginLeft: 0 }}
+            >
+              <label
+                className={`checkBoxSettings ${
+                  !config?.isSyncVoucher ? 'disabled-field' : ''
+                }`}
+              >
+                <input
+                  className="checkBoxInput"
+                  type="checkbox"
+                  checked={config.isInvoicedDocuments}
+                  onChange={(e) =>
+                    onChangeVal('isInvoicedDocuments', e.target.checked)
+                  }
+                  disabled={!config.isSyncVoucher}
+                />
+                Sales voucher document
+              </label>
+            </div>
+
+            <div
+              className={`form-group folderPath tally ${
+                !config?.isInvoicedDocuments ? 'disabled-field' : ''
+              }`}
+              style={{ marginTop: '0', marginBottom: '0' }}
+            >
+              <label htmlFor="invoicedFolderPath">Folder Path:</label>
+              <div className="inputButtonBlock">
+                <input
+                  type="text"
+                  id="invoicedFolderPath"
+                  placeholder="Ex: D:/Documents/UserName/Desktop/Invoices"
+                  value={config?.invoicedFolderPath}
+                  onChange={(e) =>
+                    onChangeVal('invoicedFolderPath', e.target.value)
+                  }
+                  disabled={!config?.isInvoicedDocuments}
+                  className={
+                    !config?.isInvoicedDocuments ? 'disabled-field' : ''
+                  }
+                />
+                <button
+                  onClick={handleInvoicedFolderChange}
+                  className="select-folder-btn blue"
+                  type="button"
+                  disabled={!config?.isInvoicedDocuments}
+                >
+                  <span>
+                    {config?.invoicedFolderPath
+                      ? 'Change Folder'
+                      : 'Select Folder'}
+                  </span>
+                </button>
+              </div>
+            </div>
+          </div>
           <div className="form-group batchSize" style={{ marginTop: '15px' }}>
             <label htmlFor="batchSize">Batch Size:</label>
             {/* <span className="semiCol">:</span> */}
@@ -660,62 +720,6 @@ const TallyConfiguration: React.FC<Props> = ({
                   {batchSizeError}
                 </div>
               )}
-            </div>
-          </div>
-          <div
-            className="line"
-            style={{ marginTop: '10px', marginBottom: '10px' }}
-          ></div>
-          <div className="invoiceBlock">
-            <div
-              className="checkbox-container"
-              style={{ alignItems: 'center', marginLeft: 0 }}
-            >
-              <label className="checkBoxSettings">
-                <input
-                  className="checkBoxInput"
-                  type="checkbox"
-                  checked={config.isInvoicedDocuments}
-                  onChange={(e) =>
-                    onChangeVal('isInvoicedDocuments', e.target.checked)
-                  }
-                />
-                Invoice Documents
-              </label>
-            </div>
-            <div
-              className={`form-group folderPath tally ${
-                !config?.isInvoicedDocuments ? 'disabled-field' : ''
-              }`}
-            >
-              <label htmlFor="invoicedFolderPath">Folder Path:</label>
-              <div className="inputButtonBlock">
-                <input
-                  type="text"
-                  id="invoicedFolderPath"
-                  placeholder="Ex: D:/Documents/UserName/Desktop/Invoices"
-                  value={config?.invoicedFolderPath}
-                  onChange={(e) =>
-                    onChangeVal('invoicedFolderPath', e.target.value)
-                  }
-                  disabled={!config?.isInvoicedDocuments}
-                  className={
-                    !config?.isInvoicedDocuments ? 'disabled-field' : ''
-                  }
-                />
-                <button
-                  onClick={handleInvoicedFolderChange}
-                  className="select-folder-btn blue"
-                  type="button"
-                  disabled={!config?.isInvoicedDocuments}
-                >
-                  <span>
-                    {config?.invoicedFolderPath
-                      ? 'Change Folder'
-                      : 'Select Folder'}
-                  </span>
-                </button>
-              </div>
             </div>
           </div>
         </div>
