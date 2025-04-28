@@ -148,7 +148,16 @@ export const HomeScreenNew: React.FC<HomeScreenNewProps> = ({
                         ' redirect enum value : ',
                         RedirectChecklistRoutes[startCase(item?.name)]
                       );
-                      navigate(RedirectChecklistRoutes[startCase(item?.name)]);
+                      navigate(
+                        RedirectChecklistRoutes[startCase(item?.name)].route,
+                        {
+                          state: {
+                            action:
+                              RedirectChecklistRoutes[startCase(item?.name)]
+                                .action,
+                          },
+                        }
+                      );
                     }}
                     style={{
                       background: isCompleted
