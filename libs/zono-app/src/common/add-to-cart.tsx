@@ -13,6 +13,7 @@ import { colors, globalStyles } from '../styles';
 import { Strings } from '../locales';
 import Icon from 'react-native-easy-icon';
 import { SVGS } from '../assets';
+import { ActivityIndicator } from 'react-native-paper';
 import { useCart } from '../hooks';
 import {
   ImportSourceEnum,
