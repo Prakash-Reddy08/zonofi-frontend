@@ -5,15 +5,12 @@ import {
   TouchableOpacity,
   FlatList,
   ListRenderItemInfo,
-  StyleSheet,
 } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import { SVGS } from '../assets';
 import Icon from 'react-native-easy-icon';
 import { Channel, Folder } from '@zonofi/seller-rtk-store';
-import { Strings } from '../constants';
-import { FiltersLoader } from '../smart-filter/filter-loader';
-import { ActivityIndicator } from 'react-native-paper';
+import { Strings } from '../locales';
 
 interface SegmentGroupProps {
   folders?: Folder[];
@@ -23,7 +20,7 @@ interface SegmentGroupProps {
   toggleChecked: (id: string, value: boolean) => void;
   title: string;
   loading: Boolean;
-  isRoot: Boolean
+  isRoot: Boolean;
 }
 
 export const AddSegmentsTreeFilter: React.FC<SegmentGroupProps> = ({

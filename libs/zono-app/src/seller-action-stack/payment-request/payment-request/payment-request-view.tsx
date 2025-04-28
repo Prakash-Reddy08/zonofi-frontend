@@ -1,7 +1,7 @@
 import React from 'react';
 import { ScrollView, View } from 'react-native';
 import { colors, globalStyles } from '../../../styles';
-import { Strings } from '../../../constants';
+import { Strings } from '../../../locales';
 import { Invoice } from '@zonofi/seller-rtk-store';
 import { SectionHeader } from './payment-section-header';
 import { AmountInputSection } from './amount-input-section';

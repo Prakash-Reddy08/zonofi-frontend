@@ -5,8 +5,9 @@ import {
   updateAllSelectedItem,
   updateNewCustomerData,
 } from '@zonofi/seller-rtk-store';
-import { Strings, ZONOAPPROUTES } from '../../constants';
+import { ZONOAPPROUTES } from '../../constants';
 import { InviteUserType } from '../../types';
+import { Strings } from '../../locales';
 
 export const handleCustomerCreation = (
   createCustomersAPIResponse: any,

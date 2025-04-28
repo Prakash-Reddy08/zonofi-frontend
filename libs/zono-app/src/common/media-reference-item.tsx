@@ -3,7 +3,7 @@ import { View, Text, TouchableOpacity, Image } from 'react-native';
 import { colors, globalStyles } from '../styles';
 import { OrderSourceFiles } from '@zonofi/seller-rtk-store';
 import { SVGS } from '../assets';
-import { Strings } from '../constants';
+import { Strings } from '../locales';
 import { MediaReferenceType } from '../types';
 
 interface MediaReferenceItemProps {

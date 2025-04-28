@@ -14,7 +14,8 @@ import {
   useAssignTeamMemberOrCustomerMutation,
   useLazyGetChannelMembersSentInviteQuery,
 } from '@zonofi/seller-rtk-store';
-import { Strings, ZONOAPPROUTES } from '../../constants';
+import { ZONOAPPROUTES } from '../../constants';
+import { Strings } from '../../locales';
 
 export const useAssignMember = (inviteId: string) => {
   const navigation = useNavigation();

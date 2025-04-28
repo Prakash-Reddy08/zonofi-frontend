@@ -11,7 +11,7 @@ import {
   PaymentFieldKeys,
   PaymentModeType,
 } from '../../../types';
-import { Strings } from '../../../constants';
+import { Strings } from '../../../locales';
 import { formatTo12Hour } from '../../../helpers';
 import {
   ErrorVariants,

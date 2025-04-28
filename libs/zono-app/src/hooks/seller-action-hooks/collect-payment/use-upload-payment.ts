@@ -16,7 +16,7 @@ import {
   useCreatePaymentTransactionMutation,
   useUploadWorkspaceDocumentsMutation,
 } from '@zonofi/seller-rtk-store';
-import { Strings, ZONOAPPROUTES } from '../../../constants';
+import { ZONOAPPROUTES } from '../../../constants';
 import { convertToUTC, sanitizeValue } from '../../../helpers';
 import {
   Encoding,
@@ -29,6 +29,7 @@ import { UploadToS3 } from '@zonofi/common';
 import { useNavigation } from '@react-navigation/native';
 import ReactNativeBlobUtil from 'react-native-blob-util';
 import { isEmpty } from 'lodash';
+import { Strings } from '../../../locales';
 
 interface UseUploadPaymentProps {
   mediaState: MediaState;

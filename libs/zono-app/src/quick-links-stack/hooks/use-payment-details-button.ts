@@ -23,7 +23,8 @@ import {
   PaymentModeType,
 } from '../../types';
 import { convertToUTC, sanitizeValue } from '../../helpers';
-import { Strings, ZONOAPPROUTES } from '../../constants';
+import { ZONOAPPROUTES } from '../../constants';
+import { Strings } from '../../locales';
 
 interface usePaymentDetailsButtonProps {
   paymentDetails: PaymentFieldState[];

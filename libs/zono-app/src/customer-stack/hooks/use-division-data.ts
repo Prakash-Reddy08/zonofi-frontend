@@ -17,7 +17,7 @@ import {
   useCreateNewCustomerMutation,
 } from '@zonofi/seller-rtk-store';
 import { useNavigation } from '@react-navigation/native';
-import { Strings } from '../../constants';
+import { Strings } from '../../locales';
 import { handleCustomerCreation } from '../helper';
 
 export const useDivisionData = (data: any) => {
