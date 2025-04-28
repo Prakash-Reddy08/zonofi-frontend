@@ -263,6 +263,34 @@ export const useErpCustomersUploadBatchDetails = () => {
             {item?.mdmerror?.message ?? '-'}
           </div>
         ),
+        customerName: item?.customerDetails?.name ?? '',
+        customerCode: item?.customerDetails.distributorCode ?? '',
+        email: item?.customerDetails.email ?? '',
+        gstNumber: item?.customerDetails.gstin ?? '',
+        cstNumber: item?.customerDetails.CSTNumber ?? '',
+        licenseNumber: item?.customerDetails.dlNumber ?? '',
+        licenseExpiryDate: item?.customerDetails.dlExpiry ?? '',
+        grossCreditLimit: item?.customerDetails.grossCreditLimit ?? '',
+        creditLimitPeriod: item?.customerDetails.creditLimitPeriod ?? '',
+        cfa:
+          item?.customerDetails.cfa
+            ?.map((i) => item?.customerDetails.cfaCode)
+            ?.join(',') || '',
+        division:
+          item?.customerDetails.cfa[0]?.divisionCodes
+            ?.map((i) => item?.customerDetails.code)
+            .join(',') || '',
+        addressLine1: item?.customerDetails.address1 ?? '',
+        addressLine2: item?.customerDetails.address2 ?? '',
+        pinCode: item?.customerDetails.postalCode ?? '',
+        state: item?.customerDetails.stateCode ?? '',
+        city: item?.customerDetails.cityName ?? '',
+        shippingAddressIsSameAsPhysicalAddress: '',
+        shippingAddressLine1: item?.customerDetails.shippingAddress1 ?? '',
+        shippingAddressLine2: item?.customerDetails.shippingAddress2 ?? '',
+        shippingPinCode: item?.customerDetails.pincode ?? '',
+        shippingCity: item?.customerDetails.city ?? '',
+        shippingState: item?.customerDetails.state ?? '',
         taskStatus: item?.upload_status ? getTaskTag(item?.upload_status) : '',
       };
     });

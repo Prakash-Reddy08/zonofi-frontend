@@ -25,6 +25,9 @@ import {
   ThemeContext,
 } from '@zonofi/shared';
 import { getTaskTag } from '../../ERPDataSyncPreview/hooks/getTaskStatus';
+import moment from 'moment';
+import { getFormattedAmount } from '@zonofi/common';
+import { isArray, isString } from 'lodash';
 
 export const useErpProductsUploadBatchDetails = () => {
   const { theme } = useContext(ThemeContext);
@@ -218,48 +221,94 @@ export const useErpProductsUploadBatchDetails = () => {
     }
   };
   const getColumnData = useCallback(() => {
-    return getProductsPreviewAPIResponse?.data?.records?.map((item, index) => {
-      return {
-        update: (
-          <img
-            alt="checkbox"
-            className="erp-sync-checkbox"
-            src={
-              selectedRowIds.includes(item?.id)
-                ? SHARED_SVGS.CheckBoxZonoBlue
-                : SHARED_SVGS.CheckBoxDefault
-            }
-            onClick={() => onToggle(item?.id)}
-            style={{
-              paddingLeft: '5px',
-            }}
-          />
-        ),
-        sNo: getProductsPreviewAPIResponse?.data?.startRecord + index,
-        productName: item.name || '-',
-        sku: item?.parentSku,
-        description: item?.description || '-',
-        mappingStatus: (
-          <MappingStatusTag
-            status={
-              item?.mapping_status === 'MAPPING_NOT_FOUND'
-                ? 'NEW'
-                : item?.mapping_status
-            }
-            entity="PRODUCT"
-            subText={getMappingBasedOnText(item?.mapping_criteria?.criteria)}
-          />
-        ),
-        reason: (
-          <div
-            style={{ maxWidth: 200, fontSize: 12, ...theme.fontConfig.regular }}
-          >
-            {item?.mdmerror?.message ?? '-'}
-          </div>
-        ),
-        taskStatus: item?.upload_status ? getTaskTag(item?.upload_status) : '',
-      };
-    });
+    return getProductsPreviewAPIResponse?.data?.records?.map(
+      (item: any, index) => {
+        return {
+          update: (
+            <img
+              alt="checkbox"
+              className="erp-sync-checkbox"
+              src={
+                selectedRowIds.includes(item?.id)
+                  ? SHARED_SVGS.CheckBoxZonoBlue
+                  : SHARED_SVGS.CheckBoxDefault
+              }
+              onClick={() => onToggle(item?.id)}
+              style={{
+                paddingLeft: '5px',
+              }}
+            />
+          ),
+          sNo: getProductsPreviewAPIResponse?.data?.startRecord + index,
+          productName: item.name || '-',
+          sku: item?.parentSku,
+          description: item?.description || '-',
+          mappingStatus: (
+            <MappingStatusTag
+              status={
+                item?.mapping_status === 'MAPPING_NOT_FOUND'
+                  ? 'NEW'
+                  : item?.mapping_status
+              }
+              entity="PRODUCT"
+              subText={getMappingBasedOnText(item?.mapping_criteria?.criteria)}
+            />
+          ),
+          reason: (
+            <div
+              style={{
+                maxWidth: 200,
+                fontSize: 12,
+                ...theme.fontConfig.regular,
+              }}
+            >
+              {item?.mdmerror?.message ?? '-'}
+            </div>
+          ),
+          skuCode: item?.sku ?? '',
+          upcCode: item?.upcCode ?? '',
+          hsnCode: item?.hsnCode ?? '',
+          headDivisionCode: '',
+          divisionCode:
+            item?.divisionCFACodes?.map(() => item?.divisionCode)?.join(',') ||
+            '',
+          manufacturingDate: item?.manufacturingDate
+            ? moment(item?.manufacturingDate).format('DD-MM-YYYY')
+            : '',
+          expiryDate: item?.expiryDate
+            ? moment(item?.expiryDate).format('DD-MM-YYYY')
+            : '',
+          expiryBeforeAfter: item?.bestBeforeOrAfter ?? '',
+          expiryPeriod: item?.bestAfter ?? '',
+          buyerPrice: (item?.listPrice || 0) / 100 || '',
+          sellerPrice: (item?.PTR || 0) / 100 || '',
+          mrp: (item?.MRP || 0) / 100 || '',
+          taxCategory: item?.taxCategoryCode ?? '',
+          minOrderQuantity: item?.minOrderQty ?? '',
+          maxOrderQuantity: item?.maxOrderQty ?? '',
+          baseUnitOfMeasurement: item?.baseUom ?? '',
+          quantity: item?.quantity ?? '',
+          packSize: item?.packSize ?? '',
+          quantityMultiplier: item?.qtyMultiplier ?? '',
+          currentStock: item?.stock ?? '',
+          cfaInventory: '',
+          sales: item?.sales ?? '',
+          inventoryDays: '',
+          sortOrder: item?.sortOrder ?? '',
+          shelfLife: item?.minRemShelfLife ?? '',
+          conditions: item?.condition ?? '',
+          warrantyInformation: item?.warrentyInformation ?? '',
+          grossWeight: item?.grossWeight ?? '',
+          netWeight: item?.grossWeight ?? '',
+          volume: item?.volume ?? '',
+          cfa:
+            item?.divisionCFACodes?.map((i) => item?.cfaCode)?.join(',') || '',
+          taskStatus: item?.upload_status
+            ? getTaskTag(item?.upload_status)
+            : '',
+        };
+      }
+    );
   }, [getProductsPreviewAPIResponse, selectedRowIds]);
   useEffect(() => {
     if (batchId) {
