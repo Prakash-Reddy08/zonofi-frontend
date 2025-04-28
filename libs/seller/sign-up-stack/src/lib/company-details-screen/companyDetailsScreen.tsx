@@ -98,7 +98,7 @@ export const CompanyDetailsScreen: React.FC<CompanyDetailsScreenProps> = ({
                 </span>
                 <div className="content">
                   <label>Company Name</label>
-                  <span className="primary-font-regular seller-font-size-small company-detail-item-text">
+                  <span className="primary-font-regular seller-font-size-medium company-detail-item-text">
                     {sellerDetails?.companyName}
                   </span>
                 </div>
@@ -115,7 +115,7 @@ export const CompanyDetailsScreen: React.FC<CompanyDetailsScreenProps> = ({
                   </span>
                   <div className="content">
                     <label>GSTIN</label>
-                    <span className="primary-font-regular seller-font-size-small company-detail-item-text">
+                    <span className="primary-font-regular seller-font-size-medium company-detail-item-text">
                       {sellerDetails?.gstin}{' '}
                       <img
                         src={SVGS.SuccessTick}
@@ -139,7 +139,7 @@ export const CompanyDetailsScreen: React.FC<CompanyDetailsScreenProps> = ({
                   </span>
                   <div className="content">
                     <label>Valid Till</label>
-                    <span className="primary-font-regular seller-font-size-small company-detail-item-text">
+                    <span className="primary-font-regular seller-font-size-medium company-detail-item-text">
                       {sellerDetails?.gstValidTill}
                     </span>
                   </div>
